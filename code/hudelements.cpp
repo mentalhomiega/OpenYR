@@ -1,0 +1,292 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// The table of in-game interface elements. To add an element, add its id to HudElementId and its entry here, in the
+// same place. docs/INGAME_UI.md, "HUD framework", describes the fields.
+
+#include "always.h"
+
+#include "hudlayout.h"
+
+#include "hud.h"
+#include "sidebar.h"
+
+#include <iterator>
+
+
+namespace
+{
+
+using enum HudEdge;
+using enum HudPlace;
+
+struct LengthRule
+{
+	HudLength Length = HudLength::FIXED;
+	int Size = 0;
+	HudElementId SizeTarget = HUD_SCREEN;
+	HudEdge SizeEdge = START;
+	HudMeasure Measure = HudMeasure::NONE;
+};
+
+constexpr LengthRule Fixed(int size) {return(LengthRule{.Length = HudLength::FIXED, .Size = size});}
+constexpr LengthRule Rows(int size) {return(LengthRule{.Length = HudLength::ROWS, .Size = size});}
+constexpr LengthRule Match(HudElementId target, int extra) {return(LengthRule{.Length = HudLength::MATCH, .Size = extra, .SizeTarget = target});}
+constexpr LengthRule To(HudElementId target, HudEdge edge, int extra) {return(LengthRule{.Length = HudLength::TO, .Size = extra, .SizeTarget = target, .SizeEdge = edge});}
+constexpr LengthRule Measured(HudMeasure measure) {return(LengthRule{.Length = HudLength::MEASURED, .Measure = measure});}
+
+// The element's edge is held offset pixels from the target's edge, and its length follows the length rule.
+constexpr HudAxisRule At(HudElementId target, HudEdge target_edge, HudEdge edge, int offset, LengthRule length)
+{
+	return(HudAxisRule{.Target = target, .TargetEdge = target_edge, .Edge = edge, .Offset = offset, .Length = length.Length,
+		.Size = length.Size, .SizeTarget = length.SizeTarget, .SizeEdge = length.SizeEdge, .Measure = length.Measure});
+}
+
+constexpr HudPlacementRule Laid_Out(HudAxisRule x, HudAxisRule y, HudTip tip = HudTip::NONE)
+{
+	return(HudPlacementRule{.Place = LAYOUT, .X = x, .Y = y, .Tip = tip});
+}
+
+constexpr HudPlacementRule Reported(HudReport report, HudTip tip = HudTip::NONE)
+{
+	return(HudPlacementRule{.Place = REPORTED, .Report = report, .Tip = tip});
+}
+
+constexpr HudPlacementRule Placed(HudPlace place, HudTip tip = HudTip::NONE)
+{
+	return(HudPlacementRule{.Place = place, .Tip = tip});
+}
+
+constexpr HudPlacementRule Absent = {};
+
+constexpr int OPTIONS_GAP = 12;				// Between the repair button and the options button.
+constexpr int PANEL_BUTTONS = 4;			// Beacon, sell, power and repair.
+constexpr int PANEL_BUTTONS_WIDTH = PANEL_BUTTONS * HUD_BUTTON_SIZE + (PANEL_BUTTONS - 1) * HUD_BUTTON_GAP;
+constexpr int PANEL_INNER = HUD_PANEL_WIDTH - HUD_MARGIN * 2;
+constexpr int READOUT_WIDTH = (PANEL_INNER - 4) / 2;
+constexpr int RADAR_HEIGHT = 112;
+constexpr int READOUTS_HEIGHT = 20;
+constexpr int CAMEO_WIDTH = SidebarClass::StripClass::OBJECT_WIDTH;
+constexpr int CAMEO_HEIGHT = SidebarClass::StripClass::OBJECT_HEIGHT;
+constexpr int TIMERS_ABOVE_BOTTOM = SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN * 3;
+constexpr int CLASSIC_TIMERS_INSET = 3;
+
+constexpr unsigned ALL_SETTINGS = HUD_SETTING_OFFSET | HUD_SETTING_SCALE | HUD_SETTING_OPACITY | HUD_SETTING_VISIBLE;
+
+enum HudLayers
+{
+	LAYER_MAP = 0,
+	LAYER_WORLD = 1,
+	LAYER_COMMAND_BAR = 10,
+	LAYER_PANEL = 20,
+	LAYER_MESSAGES = 30,
+	LAYER_TIMERS = 40,
+	LAYER_DIAGNOSTICS = 50,
+	LAYER_REPLAY_LABEL = 60,
+	LAYER_TOOLTIP = 70,
+	LAYER_PERF_OVERLAY = 80,
+	LAYER_SCREENS = 90,
+	LAYER_CURSOR = 100
+};
+
+
+constexpr HudElementType Elements[] = {
+	{
+		.Id = HUD_MAP, .Name = "map", .Kind = HudKind::GAME,
+		.Modern = Reported(HudReport::MAP), .Classic = Reported(HudReport::MAP),
+		.Layer = LAYER_MAP,
+	},
+	{
+		.Id = HUD_BUILD_PANEL, .Name = "build-panel", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_SCREEN, END, END, 0, Fixed(HUD_PANEL_WIDTH)), At(HUD_SCREEN, START, START, 0, To(HUD_SCROLL_ARROWS, END, HUD_MARGIN)), HudTip::LEFT_OF_PANEL),
+		.Classic = Absent,
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		// The panel buttons and the options button as one centred row.
+		.Id = HUD_BUTTON_ROW, .Name = "button-row", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_BUILD_PANEL, CENTER, CENTER, 0, Fixed(PANEL_BUTTONS_WIDTH + OPTIONS_GAP + HUD_BUTTON_SIZE)), At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_BUTTON_SIZE))),
+		.Classic = Absent,
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_PANEL_BUTTONS, .Name = "panel-buttons", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_BUTTON_ROW, START, START, 0, Fixed(PANEL_BUTTONS_WIDTH)), At(HUD_BUTTON_ROW, START, START, 0, Match(HUD_BUTTON_ROW, 0)), HudTip::LEFT_OF_PANEL),
+		.Classic = Reported(HudReport::CLASSIC_BUTTONS, HudTip::UNDER_POINTER),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_OPTIONS_BUTTON, .Name = "options-button", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_BUTTON_ROW, END, END, 0, Fixed(HUD_BUTTON_SIZE)), At(HUD_BUTTON_ROW, START, START, 0, Fixed(HUD_BUTTON_SIZE)), HudTip::LEFT_OF_PANEL),
+		.Classic = Placed(OWN, HudTip::UNDER_POINTER),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_RADAR, .Name = "radar", .Kind = HudKind::GAME,
+		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_BUTTON_ROW, END, START, 4, Fixed(RADAR_HEIGHT))),
+		.Classic = Reported(HudReport::CLASSIC_RADAR),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_READOUTS, .Name = "readouts", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_RADAR, END, START, 4, Fixed(READOUTS_HEIGHT))),
+		.Classic = Absent,
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_CREDITS, .Name = "credits", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_READOUTS, START, START, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
+		.Classic = Placed(OWN),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_POWER_READOUT, .Name = "power-readout", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_READOUTS, END, END, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
+		.Classic = Absent,
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		// The power bar runs down the panel's left side to the bottom of the scroll arrows.
+		.Id = HUD_POWER_BAR, .Name = "power-bar", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_POWER_WIDTH)), At(HUD_READOUTS, END, START, 6, To(HUD_SCROLL_ARROWS, END, 0))),
+		.Classic = Reported(HudReport::CLASSIC_POWER_BAR),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_TABS, .Name = "tabs", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_POWER_BAR, END, START, 2, Fixed(HUD_TAB_WIDTH)), At(HUD_READOUTS, END, START, 6, Rows(CAMEO_HEIGHT)), HudTip::LEFT_OF_PANEL),
+		.Classic = Reported(HudReport::CLASSIC_TABS, HudTip::UNDER_POINTER),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_CAMEO_GRID, .Name = "cameo-grid", .Kind = HudKind::GAME,
+		.Modern = Laid_Out(At(HUD_TABS, END, START, 2, Fixed(HUD_GRID_COLUMNS * CAMEO_WIDTH)), At(HUD_READOUTS, END, START, 6, Rows(CAMEO_HEIGHT)), HudTip::LEFT_OF_PANEL),
+		.Classic = Reported(HudReport::CLASSIC_GRID, HudTip::UNDER_POINTER),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_SCROLL_ARROWS, .Name = "scroll-arrows", .Kind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_CAMEO_GRID, START, START, 0, Match(HUD_CAMEO_GRID, 0)), At(HUD_CAMEO_GRID, END, START, 2, Fixed(HUD_ARROWS_HEIGHT - 2))),
+		.Classic = Placed(OWN),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		// The classic sidebar column, which holds the classic radar, buttons, tabs and cameos.
+		.Id = HUD_SIDEBAR, .Name = "sidebar", .Kind = HudKind::OLD,
+		.Modern = Absent,
+		.Classic = Reported(HudReport::CLASSIC_SIDEBAR, HudTip::UNDER_POINTER),
+		.Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Kind = HudKind::OLD,
+		.Modern = Reported(HudReport::COMMAND_BAR_FRAME, HudTip::ABOVE_ELEMENT),
+		.Classic = Reported(HudReport::COMMAND_BAR_STRIP, HudTip::UNDER_POINTER),
+		.Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
+	},
+	{
+		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right.
+		.Id = HUD_TIMERS, .Name = "timers", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, -TIMERS_ABOVE_BOTTOM, Measured(HudMeasure::TIMER_HEIGHT))),
+		.Classic = Laid_Out(At(HUD_SCREEN, END, END, -CLASSIC_TIMERS_INSET, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::TIMER_HEIGHT))),
+		.Settings = ALL_SETTINGS, .Layer = LAYER_TIMERS,
+	},
+	{
+		// Chat and EVA text at the top left of the map, and the chat edit line.
+		.Id = HUD_MESSAGES, .Name = "messages", .Kind = HudKind::OLD,
+		.Modern = Placed(OWN), .Classic = Placed(OWN),
+		.Layer = LAYER_MESSAGES,
+	},
+	{
+		.Id = HUD_TOOLTIP, .Name = "tooltip", .Kind = HudKind::OLD,
+		.Modern = Placed(POINTER), .Classic = Placed(POINTER),
+		.Layer = LAYER_TOOLTIP,
+	},
+	{
+		.Id = HUD_FPS, .Name = "fps", .Kind = HudKind::OLD,
+		.Modern = Placed(OWN), .Classic = Placed(OWN),
+		.Layer = LAYER_DIAGNOSTICS,
+	},
+	{
+		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Kind = HudKind::OLD,
+		.Modern = Placed(OWN), .Classic = Placed(OWN),
+		.Layer = LAYER_DIAGNOSTICS,
+	},
+	{
+		.Id = HUD_REPLAY_LABEL, .Name = "replay-label", .Kind = HudKind::OLD,
+		.Modern = Placed(OWN), .Classic = Placed(OWN),
+		.Layer = LAYER_REPLAY_LABEL,
+	},
+	{
+		// Dear ImGui windows at the window's own resolution.
+		.Id = HUD_PERF_OVERLAY, .Name = "perf-overlay", .Kind = HudKind::OLD,
+		.Modern = Placed(OWN), .Classic = Placed(OWN),
+		.Layer = LAYER_PERF_OVERLAY,
+	},
+	{
+		// Selection boxes, health bars and pips.
+		.Id = HUD_OBJECT_MARKS, .Name = "object-marks", .Kind = HudKind::OLD,
+		.Modern = Placed(WORLD), .Classic = Placed(WORLD),
+		.Layer = LAYER_WORLD,
+	},
+	{
+		// Beacons and planning-mode lines.
+		.Id = HUD_BEACONS, .Name = "beacons", .Kind = HudKind::OLD,
+		.Modern = Placed(WORLD), .Classic = Placed(WORLD),
+		.Layer = LAYER_WORLD,
+	},
+	{
+		.Id = HUD_CURSOR, .Name = "cursor", .Kind = HudKind::OLD,
+		.Modern = Placed(POINTER), .Classic = Placed(POINTER),
+		.Layer = LAYER_CURSOR,
+	},
+	{
+		.Id = HUD_BRIEFING, .Name = "briefing", .Kind = HudKind::DOCUMENT,
+		.Modern = Placed(SCREEN), .Classic = Placed(SCREEN),
+		.Layer = LAYER_SCREENS,
+	},
+	{
+		// In-game options, abort, surrender, message boxes, save and load, desync and reconnect.
+		.Id = HUD_GAME_MENUS, .Name = "game-menus", .Kind = HudKind::DOCUMENT,
+		.Modern = Placed(SCREEN), .Classic = Placed(SCREEN),
+		.Layer = LAYER_SCREENS,
+	},
+	{
+		.Id = HUD_SCORE, .Name = "score", .Kind = HudKind::OLD,
+		.Modern = Placed(SCREEN), .Classic = Placed(SCREEN),
+		.Layer = LAYER_SCREENS,
+	},
+	{
+		// The wait box a long load shows. It follows the menu style, not the interface style: the classic menus show nothing.
+		.Id = HUD_LOADING_NOTICE, .Name = "loading-notice", .Kind = HudKind::DOCUMENT,
+		.Modern = Placed(SCREEN), .Classic = Placed(SCREEN),
+		.Layer = LAYER_SCREENS,
+	},
+};
+
+static_assert(std::size(Elements) == HUD_ELEMENT_COUNT, "HudElementId and the element table must list the same elements");
+
+constexpr bool Elements_In_Id_Order(void)
+{
+	for (int index = 0; index < HUD_ELEMENT_COUNT; index++) {
+		if (Elements[index].Id != index) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+static_assert(Elements_In_Id_Order(), "The element table must list the elements in HudElementId order");
+
+}
+
+
+std::span<HudElementType const> Hud_Elements(void)
+{
+	return(Elements);
+}

@@ -1,0 +1,435 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// Places the elements of hudelements.cpp, and keeps the player's settings for them (docs/INGAME_UI.md, "HUD framework").
+
+#include "always.h"
+
+#include "hudlayout.h"
+
+#include "_map.h"
+#include "_rect.h"
+#include "_tactica.h"
+#include "dialog.h"
+#include "font.h"
+#include "globals.h"
+#include "goptions.h"
+#include "hud.h"
+#include "settingregistry.h"
+#include "sidebar.h"
+#include "tab.h"
+#include "tactical.h"
+#include "ui/uisettingpreview.h"
+#include "viewzoom.h"
+
+#include <algorithm>
+#include <cctype>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <vector>
+
+
+namespace
+{
+
+// The rows every element's settings are made from. An element takes the rows whose bit its Settings field holds.
+constexpr Setting<HudElementSettings> Setting_Rows[] = {
+	{ .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096 },
+	{ .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096 },
+	{ .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400 },
+	{ .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100 },
+	{ .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true },
+};
+
+constexpr unsigned Setting_Row_Bits[] = {
+	HUD_SETTING_OFFSET,
+	HUD_SETTING_OFFSET,
+	HUD_SETTING_SCALE,
+	HUD_SETTING_OPACITY,
+	HUD_SETTING_VISIBLE,
+};
+
+constexpr int SETTING_ROWS = int(std::size(Setting_Rows));
+static_assert(std::size(Setting_Row_Bits) == SETTING_ROWS);
+
+
+// The settings sections, such as HudTimers for the element named "timers".
+std::string Section_Name(char const * name)
+{
+	std::string section = "Hud";
+	bool upper = true;
+	for (char const * letter = name; *letter != '\0'; letter++) {
+		if (*letter == '-') {
+			upper = true;
+			continue;
+		}
+		section += upper ? char(std::toupper((unsigned char)*letter)) : *letter;
+		upper = false;
+	}
+	return(section);
+}
+
+
+// The registry rows of each element, made once from the table: Setting_Rows with the element's section, for the
+// settings the element takes.
+class GeneratedRowsClass
+{
+	public:
+		GeneratedRowsClass(void)
+		{
+			for (HudElementType const & element : Hud_Elements()) {
+				Sections[element.Id] = Section_Name(element.Name);
+				for (int row = 0; row < SETTING_ROWS; row++) {
+					if ((element.Settings & Setting_Row_Bits[row]) != 0) {
+						Setting<HudElementSettings> setting = Setting_Rows[row];
+						setting.Section = Sections[element.Id].c_str();
+						Rows[element.Id].push_back(setting);
+						RowIndex[element.Id].push_back(row);
+					}
+				}
+			}
+		}
+
+		std::string Sections[HUD_ELEMENT_COUNT];
+		std::vector<Setting<HudElementSettings>> Rows[HUD_ELEMENT_COUNT];
+		std::vector<int> RowIndex[HUD_ELEMENT_COUNT];
+};
+
+
+GeneratedRowsClass const & Generated_Rows(void)
+{
+	static GeneratedRowsClass const _rows;
+	return(_rows);
+}
+
+
+HudElementSettings const & Default_Settings(void)
+{
+	static HudElementSettings const _defaults = []() {
+		HudElementSettings settings;
+		Settings_Reset(std::span<Setting<HudElementSettings> const>(Setting_Rows), settings);
+		return(settings);
+	}();
+	return(_defaults);
+}
+
+
+// The value a settings screen previews for each element and row, until it is reverted.
+std::optional<int> Previews[HUD_ELEMENT_COUNT][SETTING_ROWS];
+
+
+Rect Gadget_Rect(GadgetClass const & gadget)
+{
+	return(Rect(gadget.X, gadget.Y, gadget.Width, gadget.Height));
+}
+
+
+Rect Reported_Rect(HudReport report)
+{
+	switch (report) {
+		case HudReport::MAP:
+			return(Tactical_View_Rect());
+
+		case HudReport::CLASSIC_SIDEBAR:
+			return(SidebarRect);
+
+		case HudReport::CLASSIC_BUTTONS:
+			return(Union(Union(Gadget_Rect(SidebarClass::Repair), Gadget_Rect(SidebarClass::Upgrade)), Gadget_Rect(SidebarClass::Power)));
+
+		case HudReport::CLASSIC_RADAR:
+			return(Map.Radar_Button_Rect());
+
+		case HudReport::CLASSIC_POWER_BAR:
+			return(Map.Bar_Rect() + Point2D(Sidebar_Screen_X(), 0));
+
+		case HudReport::CLASSIC_TABS: {
+			Rect tabs = Gadget_Rect(SidebarClass::TabButton[0]);
+			for (ShapeButtonClass const & tab : SidebarClass::TabButton) {
+				tabs = Union(tabs, Gadget_Rect(tab));
+			}
+			return(tabs);
+		}
+
+		case HudReport::CLASSIC_GRID:
+			return(Map.Column[Map.ActiveTab].ObjectRect + SidebarRect.Top_Left());
+
+		case HudReport::COMMAND_BAR_FRAME:
+			return(TabClass::Command_Bar_Frame());
+
+		case HudReport::COMMAND_BAR_STRIP:
+			return(Rect(0, VisibleRect.Height - SidebarClass::COMMAND_BAR_HEIGHT, VisibleRect.Width - Sidebar_Surface_Width(), SidebarClass::COMMAND_BAR_HEIGHT));
+
+		case HudReport::NONE:
+			break;
+	}
+	return(Rect(0, 0, 0, 0));
+}
+
+}
+
+
+HudElementType const & Hud_Element(HudElementId id)
+{
+	return(Hud_Elements()[id]);
+}
+
+
+HudPlacementRule const & Hud_Placement_Rule(HudElementId id, bool modern)
+{
+	HudElementType const & element = Hud_Element(id);
+	return(modern ? element.Modern : element.Classic);
+}
+
+
+char const * Hud_Kind_Name(HudKind kind)
+{
+	switch (kind) {
+		case HudKind::DOCUMENT: return("document");
+		case HudKind::GAME: return("game");
+		case HudKind::OLD: return("old");
+	}
+	return("?");
+}
+
+
+char const * Hud_Place_Name(HudPlace place)
+{
+	switch (place) {
+		case HudPlace::ABSENT: return("absent");
+		case HudPlace::LAYOUT: return("layout");
+		case HudPlace::REPORTED: return("reported");
+		case HudPlace::OWN: return("own");
+		case HudPlace::WORLD: return("world");
+		case HudPlace::POINTER: return("pointer");
+		case HudPlace::SCREEN: return("screen");
+	}
+	return("?");
+}
+
+
+HudLayoutClass::HudLayoutClass(HudLayoutInput const & input) :
+	Input(input)
+{
+}
+
+
+HudAxisRule const & HudLayoutClass::Rule(HudElementId id, bool vertical) const
+{
+	HudPlacementRule const & rule = Hud_Placement_Rule(id, Input.Modern);
+	return(vertical ? rule.Y : rule.X);
+}
+
+
+HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
+{
+	HudElementSettings applied = Default_Settings();
+	if (Input.PlayerSettings) {
+		HudElementSettings const player = Hud_Effective_Settings(id);
+		for (int row = 0; row < SETTING_ROWS; row++) {
+			if ((Hud_Element(id).Settings & Setting_Row_Bits[row]) != 0) {
+				Setting_Set(Setting_Rows[row], applied, Setting_Value(Setting_Rows[row], player));
+			}
+		}
+	}
+	return(applied);
+}
+
+
+int HudLayoutClass::Edge_Position(HudElementId id, HudEdge edge, bool vertical)
+{
+	int start = 0;
+	int length = vertical ? Input.Height : Input.Width;
+	if (id != HUD_SCREEN) {
+		start = Start(id, vertical);
+		length = (edge == HudEdge::START) ? 0 : Length(id, vertical);
+	}
+	switch (edge) {
+		case HudEdge::START: return(start);
+		case HudEdge::CENTER: return(start + length / 2);
+		case HudEdge::END: return(start + length);
+	}
+	return(start);
+}
+
+
+int HudLayoutClass::Anchor(HudElementId id, bool vertical)
+{
+	HudAxisRule const & rule = Rule(id, vertical);
+	HudElementSettings const settings = Applied_Settings(id);
+	int const offset = rule.Offset + (vertical ? settings.OffsetY : settings.OffsetX);
+	return(Edge_Position(rule.Target, rule.TargetEdge, vertical) + offset);
+}
+
+
+int HudLayoutClass::Start(HudElementId id, bool vertical)
+{
+	Axis & axis = Axes[id][vertical];
+	if (axis.HasStart || Depth > HUD_ELEMENT_COUNT * 4) {
+		return(axis.Start);
+	}
+
+	Depth++;
+	int const anchor = Anchor(id, vertical);
+	switch (Rule(id, vertical).Edge) {
+		case HudEdge::START: axis.Start = anchor; break;
+		case HudEdge::CENTER: axis.Start = anchor - Length(id, vertical) / 2; break;
+		case HudEdge::END: axis.Start = anchor - Length(id, vertical); break;
+	}
+	axis.HasStart = true;
+	Depth--;
+	return(axis.Start);
+}
+
+
+int HudLayoutClass::Length(HudElementId id, bool vertical)
+{
+	Axis & axis = Axes[id][vertical];
+	if (axis.HasLength || Depth > HUD_ELEMENT_COUNT * 4) {
+		return(axis.Length);
+	}
+
+	Depth++;
+	HudAxisRule const & rule = Rule(id, vertical);
+	int length = 0;
+	bool scales = true;
+	switch (rule.Length) {
+		case HudLength::FIXED: length = rule.Size; break;
+		case HudLength::ROWS: length = rule.Size * Input.Rows; break;
+		case HudLength::MEASURED: length = Measured(rule.Measure); break;
+		case HudLength::MATCH:
+			length = Length(rule.SizeTarget, vertical) + rule.Size;
+			scales = false;
+			break;
+		case HudLength::TO:
+			length = Edge_Position(rule.SizeTarget, rule.SizeEdge, vertical) + rule.Size - Start(id, vertical);
+			scales = false;
+			break;
+	}
+	if (scales) {
+		length = length * Applied_Settings(id).Scale / 100;
+	}
+	axis.Length = length;
+	axis.HasLength = true;
+	Depth--;
+	return(axis.Length);
+}
+
+
+int HudLayoutClass::Measured(HudMeasure measure) const
+{
+	if (measure == HudMeasure::NONE || TacticalMap == nullptr) {
+		return(0);
+	}
+	std::vector<Tactical::SuperTimerLine> const lines = TacticalMap->Super_Timer_Lines();
+	if (measure == HudMeasure::TIMER_HEIGHT) {
+		return(int(lines.size()) * HUD_TIMER_LINE_HEIGHT);
+	}
+	FontClass const * font = Font_From_TPF(TPF_EFNT);
+	int widest = 0;
+	for (Tactical::SuperTimerLine const & line : lines) {
+		widest = std::max(widest, font->String_Pixel_Width(line.Text.c_str()));
+	}
+	return(widest);
+}
+
+
+HudPlacement HudLayoutClass::Place(HudElementId id)
+{
+	HudPlacementRule const & rule = Hud_Placement_Rule(id, Input.Modern);
+	HudElementSettings const settings = Applied_Settings(id);
+
+	HudPlacement placement;
+	placement.Place = rule.Place;
+	placement.Opacity = settings.Opacity;
+	placement.Visible = settings.Visible;
+	placement.Box = Rect(0, 0, 0, 0);
+	if (rule.Place == HudPlace::LAYOUT) {
+		placement.Box = Rect(Start(id, false), Start(id, true), Length(id, false), Length(id, true));
+	} else if (rule.Place == HudPlace::REPORTED) {
+		placement.Box = Reported_Rect(rule.Report);
+	}
+	return(placement);
+}
+
+
+HudLayoutInput Hud_Current_Input(bool player_settings)
+{
+	HudLayoutInput input;
+	input.Width = VisibleRect.Width;
+	input.Height = VisibleRect.Height;
+	input.Modern = Modern_Interface();
+	input.Rows = Hud_Rows();
+	input.PlayerSettings = player_settings;
+	return(input);
+}
+
+
+HudPlacement Hud_Place(HudElementId id)
+{
+	HudLayoutClass layout(Hud_Current_Input(true));
+	return(layout.Place(id));
+}
+
+
+HudElementSettings Hud_Effective_Settings(HudElementId id)
+{
+	HudElementSettings settings = Options.HudElements[id];
+	for (int row = 0; row < SETTING_ROWS; row++) {
+		if (Previews[id][row].has_value()) {
+			Setting_Set(Setting_Rows[row], settings, *Previews[id][row]);
+		}
+	}
+	return(settings);
+}
+
+
+void Hud_Settings_Reset(HudElementSettings (&settings)[HUD_ELEMENT_COUNT])
+{
+	for (HudElementSettings & element : settings) {
+		element = Default_Settings();
+	}
+}
+
+
+void Hud_Settings_Load(INIClass const & ini, HudElementSettings (&settings)[HUD_ELEMENT_COUNT])
+{
+	GeneratedRowsClass const & generated = Generated_Rows();
+	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
+		Settings_Load(std::span<Setting<HudElementSettings> const>(generated.Rows[id]), ini, settings[id]);
+	}
+}
+
+
+void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_ELEMENT_COUNT])
+{
+	GeneratedRowsClass const & generated = Generated_Rows();
+	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
+		Settings_Save(std::span<Setting<HudElementSettings> const>(generated.Rows[id]), ini, settings[id]);
+	}
+}
+
+
+void Hud_Register_Setting_Previews(void)
+{
+	GeneratedRowsClass const & generated = Generated_Rows();
+	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
+		for (size_t index = 0; index < generated.Rows[id].size(); index++) {
+			int const row = generated.RowIndex[id][index];
+			UISettingPreview preview;
+			preview.Preview = [id, row](int value) {
+				Previews[id][row] = value;
+			};
+			preview.Revert = [id, row]() {
+				Previews[id][row].reset();
+			};
+			UI_Setting_Preview_Register(generated.Sections[id] + "." + generated.Rows[id][index].Key, preview);
+		}
+	}
+}

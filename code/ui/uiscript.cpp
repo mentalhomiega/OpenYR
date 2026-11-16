@@ -563,6 +563,10 @@ void Log_Hud_Document_Texts(Rml::Context * context)
 		Rml::ElementDocument * document = context->GetDocument(index);
 		if (document != nullptr && document->IsVisible() && document->IsClassSet("hud")) {
 			DebugString("AUTOTEST hud document %s\n", document->GetSourceURL().c_str());
+			float const opacity = document->GetComputedValues().opacity();
+			if (opacity < 1.0f) {
+				DebugString("AUTOTEST hud document opacity %.2f\n", opacity);
+			}
 			Log_Hud_Texts(document, texts);
 			documents++;
 		}

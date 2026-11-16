@@ -67,6 +67,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "hud.h"
+#include "hudlayout.h"
 #include "super.h"
 #include "suprtype.h"
 #include "incdec.h"
@@ -4717,16 +4718,22 @@ static void Format_Timer_Line(char * buffer, std::size_t size, char const * labe
 
 
 /// <summary>
-/// Gives where the timer list stands. The timers are screen-space text at a fixed size, not part of the zoomed
-/// battlefield. The modern interface's build panel covers the bottom right, so its list stands in the bottom left
-/// above the command bar instead.
+/// Gives where the timer list stands, from the HUD layout's timers element with the default settings. The timers are
+/// screen-space text at a fixed size, not part of the zoomed battlefield. The modern interface's build panel covers the
+/// bottom right, so its list stands in the bottom left above the command bar instead.
 /// </summary>
 Tactical::SuperTimerLayout Tactical::Super_Timer_Layout(void)
 {
-	if (Modern_Interface()) {
-		return(SuperTimerLayout{false, HUD_MARGIN, SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN * 3, 16});
-	}
-	return(SuperTimerLayout{true, 3, 0, 16});
+	HudLayoutInput input;
+	input.Width = VisibleRect.Width;
+	input.Height = VisibleRect.Height;
+	input.Modern = Modern_Interface();
+	HudLayoutClass layout(input);
+
+	bool const right = Hud_Placement_Rule(HUD_TIMERS, input.Modern).X.Edge == HudEdge::END;
+	int const x = layout.Anchor(HUD_TIMERS, false);
+	int const bottom = layout.Anchor(HUD_TIMERS, true);
+	return(SuperTimerLayout{right, right ? input.Width - x : x, input.Height - bottom, HUD_TIMER_LINE_HEIGHT});
 }
 
 

@@ -88,6 +88,8 @@
 #include "super.h"
 #include "sidebar.h"
 #include "hud.h"
+#include "hudlayout.h"
+#include "ui/uisettingpreview.h"
 #include "linetrail.h"
 #include "ambient.h"
 #include "suprtype.h"
@@ -4836,6 +4838,50 @@ static void Timerlines_Step(StepType const &)
 }
 
 
+// hudlayout: writes each in-game interface element with its kind and its rectangle in frame pixels, as the HUD layout
+// places it with the player's settings, or how it is placed when the layout has no rectangle for it.
+static void Hudlayout_Step(StepType const &)
+{
+	HudLayoutClass layout(Hud_Current_Input(true));
+	HudLayoutInput const & input = layout.Layout_Input();
+	DebugString("AUTOTEST hudlayout frame %dx%d %s rows %d\n", input.Width, input.Height, input.Modern ? "Modern" : "Classic", input.Rows);
+	for (HudElementType const & element : Hud_Elements()) {
+		HudPlacement const placement = layout.Place(element.Id);
+		char const * kind = Hud_Kind_Name(element.Kind);
+		if (placement.Place != HudPlace::LAYOUT && placement.Place != HudPlace::REPORTED) {
+			DebugString("AUTOTEST hudlayout %s %s %s\n", element.Name, kind, Hud_Place_Name(placement.Place));
+			continue;
+		}
+		Rect const & box = placement.Box;
+		std::string look;
+		if (placement.Opacity != 100) {
+			look += " opacity " + std::to_string(placement.Opacity);
+		}
+		if (!placement.Visible) {
+			look += " hidden";
+		}
+		DebugString("AUTOTEST hudlayout %s %s %d,%d %dx%d%s\n", element.Name, kind, box.X, box.Y, box.Width, box.Height, look.c_str());
+	}
+}
+
+
+// hudpreview <setting> <value>: previews a HUD element setting, named as its section and key such as HudTimers.OffsetX,
+// as a settings screen does.
+static void Hudpreview_Step(StepType const & step)
+{
+	UI_Setting_Preview_Show(step.Argument, step.X);
+	DebugString("AUTOTEST hudpreview %s %d\n", step.Argument.c_str(), step.X);
+}
+
+
+// hudrevert: reverts every setting previewed, as Cancel on a settings screen does.
+static void Hudrevert_Step(StepType const &)
+{
+	UI_Setting_Preview_Revert();
+	DebugString("AUTOTEST hudrevert\n");
+}
+
+
 // hudtexts: writes the texts of the HUD documents on show with their boxes and colors, as the ui step of the same name does.
 static void Hudtexts_Step(StepType const &)
 {
@@ -7981,6 +8027,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"timers", Timers_Step},
 		{"timerlines", Timerlines_Step},
 		{"hudtexts", Hudtexts_Step},
+		{"hudlayout", Hudlayout_Step},
+		{"hudpreview", Hudpreview_Step},
+		{"hudrevert", Hudrevert_Step},
 		{"nukeflash", Nukeflash_Step},
 		{"aimcell", Aimcell_Step},
 		{"aimpick", Aimpick_Step},

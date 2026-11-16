@@ -277,6 +277,7 @@ OptionsClass::OptionsClass(void) :
 	LastAlliedMovie(-1)
 {
 	Settings_Reset(Option_Settings(), *this);
+	Hud_Settings_Reset(HudElements);
 }
 
 
@@ -741,6 +742,7 @@ void OptionsClass::Load_Settings(void)
 	RenderFrameRate = std::clamp(ConfigINI.Get_Int("Video", "RenderFrameRate", RenderFrameRate), -1, 1000);
 	FrameRateLimit = ConfigINI.Get_Int("Video", "FrameRateLimit", FrameRateLimit);
 	Settings_Load(Option_Settings(), ConfigINI, *this);
+	Hud_Settings_Load(ConfigINI, HudElements);
 
 	char highlightsname[16];
 	ConfigINI.Get_String("Video", "HDRHighlights", "Enhanced", highlightsname, sizeof(highlightsname));
@@ -942,6 +944,7 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Int("Video", "FrameRateLimit", FrameRateLimit);
 	ConfigINI.Put_Bool("Video", "VSync", VSync);
 	Settings_Save(Option_Settings(), ConfigINI, *this);
+	Hud_Settings_Save(ConfigINI, HudElements);
 	ConfigINI.Put_String("Video", "HDRHighlights", Enum_Name(HDR_Highlights_Names, HDRHighlights, "Enhanced"));
 	ConfigINI.Put_Int("Video", "Renderer", Renderer);
 	ConfigINI.Put_String("Video", "HDROutput", (char *)HDR_Output_Name(HDROutput));

@@ -189,6 +189,9 @@ class RadarClass: public DisplayClass
 
 		void Set_Radar_Scale(int scale) { RadarScale = scale; }
 
+		// The screen rectangle that takes the radar's clicks.
+		Rect Radar_Button_Rect(void) const { return(Rect(RadarButton.X, RadarButton.Y, RadarButton.Width, RadarButton.Height)); }
+
 	public:
 
 		/*

@@ -51,6 +51,19 @@ void UIHudElementClass::Show(bool)
 }
 
 
+bool UIHudElementClass::Set_Look(bool visible, int opacity)
+{
+	if (visible == LookVisible && opacity == LookOpacity) {
+		return(false);
+	}
+	LookVisible = visible;
+	LookOpacity = opacity;
+	Document()->SetProperty(Rml::PropertyId::Visibility, Rml::Property(visible ? Rml::Style::Visibility::Visible : Rml::Style::Visibility::Hidden));
+	Document()->SetProperty(Rml::PropertyId::Opacity, Rml::Property(opacity / 100.0f, Rml::Unit::NUMBER));
+	return(true);
+}
+
+
 namespace
 {
 
@@ -62,15 +75,15 @@ class UIHudPresenterClass : public UIPresenterClass
 };
 
 
-// Every element the HUD can show, in the order they are put up.
+// Every element the HUD shows as a document, in the order they are put up.
 struct UIHudEntry
 {
-	char const * Name;
+	HudElementId Id;
 	std::unique_ptr<UIHudElementClass> (*Make)(UIPresenterClass &);
 };
 
 constexpr UIHudEntry Entries[] = {
-	{ "timers", UI_Hud_Make_Timers },
+	{ HUD_TIMERS, UI_Hud_Make_Timers },
 };
 
 struct UIHudSlot
@@ -108,13 +121,16 @@ void UIHudClass::Update(void)
 	bool const wanted = Options.HudFramework && Match_On_Screen();
 	bool changed = false;
 	UIHudFrameType const frame = wanted ? Current_Frame() : UIHudFrameType();
+	HudLayoutClass layout(wanted ? Hud_Current_Input(true) : HudLayoutInput());
 
 	for (size_t index = 0; index < std::size(Entries); index++) {
 		UIHudSlot & slot = Slots[index];
+		HudElementId const id = Entries[index].Id;
+		char const * name = Hud_Element(id).Name;
 		if (!wanted) {
 			if (slot.Shown) {
 				UIShell.Hide_Hud(*slot.Element);
-				DebugString("UIHud: %s hidden\n", Entries[index].Name);
+				DebugString("UIHud: %s hidden\n", name);
 			}
 			slot = UIHudSlot();
 			continue;
@@ -124,11 +140,13 @@ void UIHudClass::Update(void)
 			slot.Element = Entries[index].Make(Presenter);
 			slot.Shown = UIShell.Show_Hud(*slot.Element);
 			slot.Failed = !slot.Shown;
-			DebugString(slot.Shown ? "UIHud: %s shown\n" : "UIHud: %s could not be shown\n", Entries[index].Name);
+			DebugString(slot.Shown ? "UIHud: %s shown\n" : "UIHud: %s could not be shown\n", name);
 			changed |= slot.Shown;
 		}
 		if (slot.Shown) {
-			changed |= slot.Element->Update(frame);
+			HudElementSettings const look = layout.Applied_Settings(id);
+			changed |= slot.Element->Set_Look(look.Visible, look.Opacity);
+			changed |= slot.Element->Update(frame, layout);
 		}
 	}
 	if (changed) {
@@ -150,7 +168,7 @@ void UIHudClass::Present_Changes(void)
 bool UIHudClass::Replaces(char const * name) const
 {
 	for (size_t index = 0; index < std::size(Entries); index++) {
-		if (Slots[index].Shown && std::string_view(Entries[index].Name) == name) {
+		if (Slots[index].Shown && std::string_view(Hud_Element(Entries[index].Id).Name) == name) {
 			return(true);
 		}
 	}

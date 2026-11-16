@@ -58,6 +58,9 @@ class PowerClass : public RadarClass
 		virtual void Reposition_Sidebar(void) override;
 		virtual char const * Help_Text(int id) override;
 
+		// The power bar's place on the sidebar surface.
+		Rect Bar_Rect(void) const;
+
 		bool IsToRedraw;
 
 	protected:
@@ -82,7 +85,6 @@ class PowerClass : public RadarClass
 	private:
 
 		int Max_Power_Height(void) const;
-		Rect Bar_Rect(void) const;
 		int Desired_Power_Height(void);
 		int Desired_Levels(int & green, int & yellow, int & red);
 		int Update_Delay(void);

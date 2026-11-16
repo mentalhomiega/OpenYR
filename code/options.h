@@ -35,6 +35,7 @@
 #include "custommusic.h"
 #include "keyboard.h"
 #include "video.h"
+#include "hudlayout.h"
 
 #include "diff.hh"
 #include "netsemantic.h"
@@ -390,6 +391,9 @@ class OptionsClass {
 		// Draws the in-game HUD elements that have a document (the superweapon and mission timers) with RmlUi
 		// instead of with code (docs/INGAME_UI.md).
 		bool HudFramework;
+
+		// The player's settings for each in-game interface element, in [Hud<Element>] sections (docs/INGAME_UI.md).
+		HudElementSettings HudElements[HUD_ELEMENT_COUNT];
 
 		// With GpuRender, rain or snow falls over the map, as a WeatherMode, at WeatherStrength percent.
 		int Weather;

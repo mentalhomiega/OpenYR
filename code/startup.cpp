@@ -81,6 +81,7 @@
 #include "fog.h"
 #include "gamedirs.h"
 #include "gamewindow.h"
+#include "hudlayout.h"
 #include "globals.h"
 #include "goptions.h"
 #include "optionsettings.h"
@@ -696,6 +697,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		}
 
 		UIShell.Init();
+		Hud_Register_Setting_Previews();
 		Startup_Mark("interface shell");
 
 		do {

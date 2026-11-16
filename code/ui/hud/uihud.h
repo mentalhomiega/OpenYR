@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "hudlayout.h"
 #include "ui/rml/rmlview.h"
 
 #include <memory>
@@ -30,15 +31,19 @@ struct UIHudFrameType
 
 
 // One HUD element: an RmlUi document and the data model it shows. Adding an element means writing a subclass that
-// binds its data, listing it in the Entries table of uihud.cpp, and writing the document.
+// binds its data, listing it in the Entries table of uihud.cpp, and writing the document. The element is also an entry
+// of the HUD element table (hudlayout.h), which places it.
 class UIHudElementClass : public UIRmlViewClass
 {
 	public:
 		UIHudElementClass(UIPresenterClass & presenter, char const * document, char const * model);
 
-		// Reads the game and sets the model variables whose value changed. Returns true when any did, which is the only
-		// thing that makes the overlay draw again.
-		virtual bool Update(UIHudFrameType const & frame) = 0;
+		// Reads the game and sets the model variables whose value changed, placing the document where the layout puts
+		// the element. Returns true when any changed, which is the only thing that makes the overlay draw again.
+		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) = 0;
+
+		// Shows or hides the document and sets its opacity in percent. Returns true when either changed.
+		bool Set_Look(bool visible, int opacity);
 
 		// A HUD document never takes the keyboard focus from the game.
 		virtual void Show(bool modal) override;
@@ -58,6 +63,10 @@ class UIHudElementClass : public UIRmlViewClass
 			Dirty({variable});
 			return(true);
 		}
+
+	private:
+		bool LookVisible = true;
+		int LookOpacity = 100;
 };
 
 

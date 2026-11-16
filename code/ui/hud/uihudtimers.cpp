@@ -16,6 +16,7 @@
 
 #include "_tactica.h"
 #include "globals.h"
+#include "hud.h"
 #include "playerdisplay.h"
 #include "scheme.h"
 #include "tactical.h"
@@ -66,7 +67,7 @@ class UIHudTimersClass : public UIHudElementClass
 		{
 		}
 
-		virtual bool Update(UIHudFrameType const & frame) override
+		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override
 		{
 			bool changed = false;
 
@@ -80,12 +81,17 @@ class UIHudTimersClass : public UIHudElementClass
 			}
 			changed |= Assign(State.Rows, rows, "rows");
 
-			Tactical::SuperTimerLayout const layout = Tactical::Super_Timer_Layout();
-			changed |= Assign(State.FontSize, Pixels(TEXT_SIZE, frame.Scale), "font_size");
-			changed |= Assign(State.LineHeight, Pixels((float)layout.LineHeight, frame.Scale), "line_height");
-			changed |= Assign(State.Left, layout.Right ? std::string("auto") : Pixels((float)layout.Inset, frame.Scale), "left");
-			changed |= Assign(State.Right, layout.Right ? Pixels((float)layout.Inset, frame.Scale) : std::string("auto"), "right");
-			changed |= Assign(State.Bottom, Pixels((float)layout.Bottom, frame.Scale), "bottom");
+			// The list grows up from its anchor, and away from the screen edge it is held to.
+			HudLayoutInput const & input = layout.Layout_Input();
+			bool const right = Hud_Placement_Rule(HUD_TIMERS, input.Modern).X.Edge == HudEdge::END;
+			int const x = layout.Anchor(HUD_TIMERS, false);
+			int const bottom = layout.Anchor(HUD_TIMERS, true);
+			float const size = frame.Scale * (layout.Applied_Settings(HUD_TIMERS).Scale / 100.0f);
+			changed |= Assign(State.FontSize, Pixels(TEXT_SIZE, size), "font_size");
+			changed |= Assign(State.LineHeight, Pixels((float)HUD_TIMER_LINE_HEIGHT, size), "line_height");
+			changed |= Assign(State.Left, right ? std::string("auto") : Pixels((float)x, frame.Scale), "left");
+			changed |= Assign(State.Right, right ? Pixels((float)(input.Width - x), frame.Scale) : std::string("auto"), "right");
+			changed |= Assign(State.Bottom, Pixels((float)(input.Height - bottom), frame.Scale), "bottom");
 			return(changed);
 		}
 

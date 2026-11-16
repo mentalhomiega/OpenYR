@@ -1,0 +1,284 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// The in-game HUD's element table and the layout that places its elements (docs/INGAME_UI.md, "HUD framework").
+
+#pragma once
+
+#include "rect.h"
+
+#include <span>
+
+class INIClass;
+
+
+// Every in-game interface element, in the order of the table in hudelements.cpp.
+enum HudElementId : int
+{
+	HUD_SCREEN = -1,		// Not an element: the frame, as an anchor target.
+	HUD_MAP,
+	HUD_BUILD_PANEL,
+	HUD_BUTTON_ROW,
+	HUD_PANEL_BUTTONS,
+	HUD_OPTIONS_BUTTON,
+	HUD_RADAR,
+	HUD_READOUTS,
+	HUD_CREDITS,
+	HUD_POWER_READOUT,
+	HUD_POWER_BAR,
+	HUD_TABS,
+	HUD_CAMEO_GRID,
+	HUD_SCROLL_ARROWS,
+	HUD_SIDEBAR,
+	HUD_COMMAND_BAR,
+	HUD_TIMERS,
+	HUD_MESSAGES,
+	HUD_TOOLTIP,
+	HUD_FPS,
+	HUD_FRAME_GRAPH,
+	HUD_REPLAY_LABEL,
+	HUD_PERF_OVERLAY,
+	HUD_OBJECT_MARKS,
+	HUD_BEACONS,
+	HUD_CURSOR,
+	HUD_BRIEFING,
+	HUD_GAME_MENUS,
+	HUD_SCORE,
+	HUD_LOADING_NOTICE,
+	HUD_ELEMENT_COUNT
+};
+
+
+// What draws an element.
+enum class HudKind : unsigned char
+{
+	DOCUMENT,	// An RmlUi document.
+	GAME,		// The game's own drawing, kept on purpose and placed by the layout: the cameo grid, the radar, the map.
+	OLD			// Code not yet converted to a document.
+};
+
+
+// Where an element stands in one interface style.
+enum class HudPlace : unsigned char
+{
+	ABSENT,		// The style does not show it.
+	LAYOUT,		// The layout places it from its X and Y rules.
+	REPORTED,	// Old code places it; the layout reports the rectangle that code uses.
+	OWN,		// Old code places it inside its drawing, with no rectangle to report.
+	WORLD,		// It follows objects on the map.
+	POINTER,	// It follows the mouse pointer.
+	SCREEN		// It is a screen or dialog of its own over the game.
+};
+
+
+enum class HudEdge : unsigned char
+{
+	START,		// Left or top.
+	CENTER,
+	END			// Right or bottom.
+};
+
+
+// How an element's length along one axis is found.
+enum class HudLength : unsigned char
+{
+	FIXED,		// Size pixels.
+	ROWS,		// Size pixels for each cameo row the grid shows.
+	MATCH,		// The length of SizeTarget plus Size.
+	TO,			// From the element's start to SizeTarget's SizeEdge plus Size.
+	MEASURED	// Measured from what the element shows now.
+};
+
+
+enum class HudMeasure : unsigned char
+{
+	NONE,
+	TIMER_WIDTH,	// The widest line of the timer list.
+	TIMER_HEIGHT	// The timer list's lines.
+};
+
+
+// Old code that places an element itself, whose rectangle the layout reports.
+enum class HudReport : unsigned char
+{
+	NONE,
+	MAP,
+	CLASSIC_SIDEBAR,
+	CLASSIC_BUTTONS,
+	CLASSIC_RADAR,
+	CLASSIC_POWER_BAR,
+	CLASSIC_TABS,
+	CLASSIC_GRID,
+	COMMAND_BAR_FRAME,
+	COMMAND_BAR_STRIP
+};
+
+
+// Where a tooltip for the element shows.
+enum class HudTip : unsigned char
+{
+	NONE,			// The element has no tooltips.
+	LEFT_OF_PANEL,	// On the map left of the build panel, level with the pointer.
+	ABOVE_ELEMENT,	// Just above the element, centred on the pointer.
+	UNDER_POINTER	// Under the pointer, or above it near the bottom of its area.
+};
+
+
+// The settings a player can give an element. Each is a key in the element's own section of RA2MD.INI.
+enum HudSettingBits : unsigned
+{
+	HUD_SETTING_OFFSET = 1,		// OffsetX and OffsetY, in frame pixels, right and down.
+	HUD_SETTING_SCALE = 2,		// Scale, in percent of the natural size.
+	HUD_SETTING_OPACITY = 4,	// Opacity, in percent.
+	HUD_SETTING_VISIBLE = 8		// Visible.
+};
+
+
+// One axis of an element's placement: the point of the target that the element's own edge is held to, and how long the
+// element is along the axis.
+struct HudAxisRule
+{
+	HudElementId Target = HUD_SCREEN;
+	HudEdge TargetEdge = HudEdge::START;
+	HudEdge Edge = HudEdge::START;
+	int Offset = 0;
+
+	HudLength Length = HudLength::FIXED;
+	int Size = 0;
+	HudElementId SizeTarget = HUD_SCREEN;
+	HudEdge SizeEdge = HudEdge::START;
+	HudMeasure Measure = HudMeasure::NONE;
+};
+
+
+// An element's placement in one interface style.
+struct HudPlacementRule
+{
+	HudPlace Place = HudPlace::ABSENT;
+	HudAxisRule X;
+	HudAxisRule Y;
+	HudReport Report = HudReport::NONE;
+	HudTip Tip = HudTip::NONE;
+};
+
+
+// One entry of the element table. Entries hold data only, so that a mod file can replace one by its name.
+struct HudElementType
+{
+	HudElementId Id = HUD_SCREEN;	// The entry's place in the table.
+
+	// The stable name, also the element's name in autotest logs. The settings section is "Hud" and the name in camel
+	// case, such as HudTimers.
+	char const * Name = nullptr;
+	HudKind Kind = HudKind::OLD;
+	HudPlacementRule Modern;
+	HudPlacementRule Classic;
+	unsigned Settings = 0;		// HudSettingBits.
+	int Layer = 0;				// Drawing order: a higher layer draws over a lower one.
+	bool TakesClicks = false;	// A click inside it goes to the element and never reaches the map.
+};
+
+
+// The player's settings for one element, as RA2MD.INI holds them.
+struct HudElementSettings
+{
+	int OffsetX;
+	int OffsetY;
+	int Scale;
+	int Opacity;
+	bool Visible;
+};
+
+
+// What the layout is worked out for.
+struct HudLayoutInput
+{
+	int Width = 0;				// The frame, in frame pixels.
+	int Height = 0;
+	bool Modern = true;
+	int Rows = 1;				// The cameo rows the grid shows.
+	bool PlayerSettings = false;	// Apply the player's settings and the previews shown; otherwise lay out the default look.
+};
+
+
+// An element as the layout places it.
+struct HudPlacement
+{
+	HudPlace Place = HudPlace::ABSENT;
+	Rect Box;				// In frame pixels. Empty for a place without a rectangle.
+	int Opacity = 100;
+	bool Visible = true;
+};
+
+
+std::span<HudElementType const> Hud_Elements(void);
+HudElementType const & Hud_Element(HudElementId id);
+HudPlacementRule const & Hud_Placement_Rule(HudElementId id, bool modern);
+char const * Hud_Kind_Name(HudKind kind);
+char const * Hud_Place_Name(HudPlace place);
+
+
+// Places elements for one input. Each element is worked out once, when it or an element anchored to it is first asked for.
+class HudLayoutClass
+{
+	public:
+		explicit HudLayoutClass(HudLayoutInput const & input);
+
+		HudLayoutInput const & Layout_Input(void) const {return(Input);}
+
+		HudPlacement Place(HudElementId id);
+		Rect Box(HudElementId id) {return(Place(id).Box);}
+
+		// The frame coordinate the element's own edge is held to along an axis, which does not move when the element
+		// changes size. Only for an element the layout places.
+		int Anchor(HudElementId id, bool vertical);
+
+		// The settings the layout applies to the element: the player's for the settings the element takes when the input
+		// asks for them, and the defaults otherwise.
+		HudElementSettings Applied_Settings(HudElementId id) const;
+
+	private:
+		struct Axis {
+			int Start = 0;
+			int Length = 0;
+			bool HasStart = false;
+			bool HasLength = false;
+		};
+
+		HudAxisRule const & Rule(HudElementId id, bool vertical) const;
+		int Start(HudElementId id, bool vertical);
+		int Length(HudElementId id, bool vertical);
+		int Edge_Position(HudElementId id, HudEdge edge, bool vertical);
+		int Measured(HudMeasure measure) const;
+
+		HudLayoutInput Input;
+		Axis Axes[HUD_ELEMENT_COUNT][2];
+
+		// How deep the rules being worked out are nested; a rule that leads back to itself stops at a limit.
+		int Depth = 0;
+};
+
+
+// The input for the screen as it stands: the frame size, the interface style and the cameo rows shown.
+HudLayoutInput Hud_Current_Input(bool player_settings);
+
+// The element as the layout places it on the screen as it stands, with the player's settings and the previews shown.
+HudPlacement Hud_Place(HudElementId id);
+
+// The player's settings for an element, with any value a settings screen previews in place of the saved one.
+HudElementSettings Hud_Effective_Settings(HudElementId id);
+
+// Sets, reads and writes the player's settings of every element that takes settings, through the settings registry.
+void Hud_Settings_Reset(HudElementSettings (&settings)[HUD_ELEMENT_COUNT]);
+void Hud_Settings_Load(INIClass const & ini, HudElementSettings (&settings)[HUD_ELEMENT_COUNT]);
+void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_ELEMENT_COUNT]);
+
+// Registers a settings preview for each setting, named as its section and key, such as "HudTimers.OffsetX". A preview
+// changes the layout at once; a revert puts back the saved value.
+void Hud_Register_Setting_Previews(void);
