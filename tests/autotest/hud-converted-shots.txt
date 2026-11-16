@@ -1,0 +1,14 @@
+; All converted HUD elements on one screen: the timers, the ShowFPS counts with the frame graph, and the command bar. Run it at 1920x1080 and 1280x720 with
+; HudFramework off and on and compare the pictures: each element stands at the same place and size, the bar's icons are as crisp, the texts as legible.
+; Expected: hudlayout and commandbuttons give the same boxes with the framework on and off; the pictures differ only in the font of the counts and timers.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-converted-shots.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`nHudFramework=yes`n[Video]`nShowFPS=yes`nShowFrameGraph=yes" -ShotDir <folder> -Filter "AUTOTEST   commandbuttons|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+40 grant NukeSpecial
+41 grant IronCurtainSpecial
+43 trigaction 27 600 0
+60 commandbuttons
+70 windowshot hud-converted
+80 quit

@@ -522,4 +522,11 @@ Measured on the superweapon timers (two ready weapons and a mission timer) in a 
 
 The two update and render calls cost under 0.03 ms a frame. Capped, the game frame rate, the 120 presents a second and the draw time are the same with and without the document. Uncapped, the first version of the document lost 11 percent of the game frame rate (245 to 218 at 1080). The cause was marking the overlay changed during the interface pass at the start of the frame: the message pump then presented the old picture before the draw, and that present waited for the display. The draw now marks the overlay (`UIHudClass::Present_Changes`), so the present that shows a change is the draw's own. After that the uncapped rate is within 1.5 percent (medians of three runs, ranges 243.6 to 244.0 against 244.7 to 247.2 at 1080, and 245.1 to 248.5 against 249.0 to 251.1 at 2160). Skipping the document's context update, its render or its overlay pass, or hiding it, did not change the loss; skipping the overlay mark removed it.
 
+With every converted element on (the timers, the ShowFPS counts with the frame graph, and the command bar; `tests/autotest/hud-converted-perf.txt`), uncapped, three alternating runs of each setting, medians of the game frames a second in the Perf lines:
+
+| Size | `HudFramework` | Game frames/s | Loss |
+|---|---|---|---|
+| 1080 | no / yes | 244 / 243 | 0.4 percent |
+| 2160 | no / yes | 244.5 / 242 | 1.0 percent |
+
 The HUD document does not force a present. It is not counted as an open screen, so `UIShell::Tick` does not mark the overlay changed because it is visible; only a changed value does, and then at the draw (about two passes per game second with the timers). A present that happens for another reason still runs RmlUi's render, which the document makes about 0.001 ms.

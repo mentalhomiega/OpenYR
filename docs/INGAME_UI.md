@@ -109,25 +109,56 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Document-drawn HUD (trial)
 
-`[Options] HudFramework=yes` draws the superweapon and mission timers from the RmlUi document `ui/hudtimers.rml`
-instead of with `Tactical::Draw_Super_Timers`. The default `no` loads no document and draws as before. The setting is a
-row on the Graphics page, and a change takes effect on the next interface pass.
+`[Options] HudFramework=yes` draws the superweapon and mission timers, the ShowFPS counts and the modern command bar from
+RmlUi documents in `ui/`, and places the frame graph by its element settings. The default `no` loads no document and
+draws as before. The setting is a row on the Graphics page, and a change takes effect on the next interface pass.
 
-The lines and their owner colours come from `Tactical::Super_Timer_Lines`, which both drawing paths read. The document
-is placed from the HUD layout's `timers` element in window pixels (frame pixels times the interface scale), so at the
-default settings it stands where the code-drawn list stands: bottom left above the command bar in the modern interface,
-and bottom right with right-aligned text in the classic one. It uses the interface font and a dark plate behind each line in place of the
-bitmap font's outline.
+| Element | Kind | Document | What shows |
+|---|---|---|---|
+| `timers` | document | `hudtimers.rml` | The lines of `Tactical::Super_Timer_Lines`, which both drawing paths read, in the owner's colors. |
+| `fps` | document | `hudfps.rml` | The two texts of `Hud_Frame_Rate_Lines`, which the code-drawn counts print too. It is up only while `ShowFPS` is on. |
+| `frame-graph` | game | none | The graph of `Draw_Frame_Graph`, still drawn on the frame, in the box the layout gives it under the counts. |
+| `command-bar` | document | `hudcommandbar.rml` | The buttons of the [AdvancedCommandBar] list in the modern interface. |
 
-`code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen and the
-setting is on, hides it at the menus, and calls the element's `Update` before every interface pass. An element is a
-subclass of `UIHudElementClass` with its data model, plus a document in `ui/`. The host applies the element's Visible
-and Opacity settings to the whole document; `Update` places the document from the layout and assigns model variables through
-`Assign`, which marks a variable changed only when its value differs, and returns true when something changed; only
-then does the host mark the overlay dirty, from the draw (`Present_Changes`) so that the draw's own present shows it. The timers' text changes once a second. A HUD document takes no input and
-does not count as an open screen: it has the class `hud`, `pointer-events: none`, and never takes the keyboard focus.
+The timers and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
+lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
+edge grows upward and one held by its right edge has right-aligned text. Each document uses the interface font and a dark plate
+behind each line in place of the bitmap font's outline. With the framework on the counts are at the layout's `fps` rectangle,
+at the same place as the code-drawn counts, but in the interface font.
 
-The autotest command `hudtexts` logs what the document shows ([AUTOTEST.md](AUTOTEST.md)).
+The frame graph's box follows the element's settings. A scale of 200 percent draws columns two pixels wide and twice as high.
+Below 100 percent opacity the black plate is left out, so the map shows through, and the columns are that share of white; the
+frame holds a key colour where the map shows, so the graph cannot blend with what it covers. The "40 ms" label keeps its size
+and stands right of the box. A graph with `Visible=no` is not drawn. With `HudFramework=no` the graph stands at 4,26 and
+ignores its settings.
+
+The command bar document is up in the modern interface when the bar has an icon sheet for every button it lists. Otherwise,
+and in the classic interface, the old command bar stays (the element's classic kind is `old`).
+The buttons are the same list, with the same icons: each button shows the normal, pressed or disabled frame of its
+`HUD<side><code>.png` sheet, hue-turned to the side's colour as the gadget's sheet is. A button under the pointer shows
+the thin ring of the build panel's buttons; a pressed or disabled button shows its own frame instead of the ring, and the
+frames differ in shape and brightness, not in colour alone. The buttons' places come from `TabClass::Command_Bar_Buttons`, so the
+game's tooltips (the `Tip:` labels, above the bar by the element's tooltip rule) and the autotest step `commandbutton` find the
+same rectangles as the document. A click reaches the document, not the map or a gadget: the bar's element takes clicks in the
+table, so `Point_Over_Map` is false over it, and the shell gives the document the mouse where one of its elements is under the pointer. The document
+queues a `command` intent with the button's number, and the host runs `TabClass::Press_Command_Button` at the next interface
+pass, which is the call the gadget's click makes. A disabled button does nothing.
+
+`code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen, the setting is on
+and the element's kind in the interface style is `document`, hides it at the menus, and calls the element's `Update` before every
+interface pass. An entry may name a `Wanted` function that must also return true. An element is a subclass of
+`UIHudElementClass` with its data model, plus a document in `ui/`. A model's name is its document's own, because a context
+holds one model of each name. The host applies the element's Visible and Opacity settings to the whole document; `Update` places the
+document from the layout and assigns model variables through `Assign`, which marks a variable changed only when its value differs,
+and returns true when something changed; only then does the host mark the overlay dirty, from the draw (`Present_Changes`) so
+that the draw's own present shows it.
+
+A HUD document does not count as an open screen: it has the class `hud`, `pointer-events: none` on its body, and never takes the keyboard
+focus or any key. An element whose table entry takes clicks also gets the mouse where its document has an element with
+`pointer-events: auto` under the pointer; every other mouse event stays with the game, and the overlay is drawn again only
+when the hover changes.
+
+The autotest commands `hudtexts`, `commandbuttons` and `commanddisable` log what the documents show ([AUTOTEST.md](AUTOTEST.md)).
 
 ## HUD framework
 
@@ -146,11 +177,12 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 |---|---|
 | `Id` | The element's `HudElementId`; the table lists the elements in id order. |
 | `Name` | The stable name, also the element's name in the `hudlayout` log, such as `build-panel`. |
-| `Kind` | `DOCUMENT` (an RmlUi document), `GAME` (the game's own drawing, kept on purpose: the map, the radar, the cameo grid) or `OLD` (code not yet converted). |
+| `Kind` | `DOCUMENT` (an RmlUi document), `GAME` (the game's own drawing, kept on purpose: the map, the radar, the cameo grid, the frame graph) or `OLD` (code not yet converted). |
+| `ClassicKind` | The kind in the classic interface style, when it differs: the command bar is a document in the modern style and `OLD` in the classic one. |
 | `Modern`, `Classic` | The placement in each interface style, below. |
 | `Settings` | The settings the player can give the element: offset, scale, opacity, visible. |
 | `Layer` | The drawing order; a higher layer draws over a lower one. |
-| `TakesClicks` | A click inside the element goes to it and never reaches the map. |
+| `TakesClicks` | A click inside the element goes to it and never reaches the map. `Point_Over_Map` reads it for every element, and a document element with the flag gets the mouse from the shell. |
 
 A placement's `Place` says how the element stands in that style:
 
@@ -176,8 +208,8 @@ The table lists the map; the build panel and its parts (`button-row`, `panel-but
 `readouts`, `credits`, `power-readout`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
 `object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
-layout places the build panel, its parts and the timers. The command bar and the classic sidebar's parts are reported
-from the old code; the rest have no rectangle yet.
+layout places the build panel, its parts, the modern command bar, the timers, the counts and the frame graph. The classic
+command strip and the classic sidebar's parts are reported from the old code; the rest have no rectangle yet.
 
 ### Adding an element
 
@@ -195,7 +227,7 @@ case, so the timers' keys are in `[HudTimers]`:
 
 | Key | Values | Default |
 |---|---|---|
-| `OffsetX`, `OffsetY` | Pixels of the frame to move the element right and down, -4096 to 4096. | 0 |
+| `OffsetX`, `OffsetY` | Interface units to move the element right and down, -4096 to 4096. | 0 |
 | `Scale` | The element's size in percent of its natural size, 25 to 400. | 100 |
 | `Opacity` | Percent, 0 to 100. | 100 |
 | `Visible` | `yes` or `no`. | `yes` |
@@ -206,9 +238,14 @@ section and key, such as `HudTimers.OffsetX`: a preview changes the layout at on
 settings screen does, puts back the saved value. The autotest commands `hudpreview` and `hudrevert` do the same. No
 settings page shows these keys yet.
 
-Only the timers take settings so far. With `HudFramework=yes` the timers document follows all four. With
-`HudFramework=no` the code-drawn timer list ignores them and stands at its default place, while `hudlayout` still
-reports the rectangle the settings give. The build panel's rows and opacity stay the `SidebarRows` and `SidebarOpacity`
+An interface unit is a pixel of the frame before `InterfaceScale` magnifies it: one unit is `InterfaceScale` window
+pixels. The layout works in these units, so one offset gives the same layout at 1080 and 2160 lines, where the
+automatic scale is 1 and 2 (`hud-offset-units`). A change of the `InterfaceScale` setting changes the frame, and the
+panels with it, so an offset keeps its size relative to them.
+
+The timers, the counts, the frame graph and the modern command bar take settings. With `HudFramework=yes` the documents
+follow all four, and the graph follows them as far as it can (see above). With `HudFramework=no` the old drawing
+ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's rows and opacity stay the `SidebarRows` and `SidebarOpacity`
 keys.
 
 ## Steps

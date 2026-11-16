@@ -345,6 +345,9 @@ a default and returns it when the section or entry is missing.
 | `Replay_Is_Playing()` | `replay.h` | A replay is playing back. |
 | `Shellmap_Running()`, `Shellmap_In_Scope()`, `Shellmap_Silent()` | `shellmap.h` | The menu battle is loaded, its session state is swapped in, and its sounds are off. |
 | `Modern_Interface()` | `hud.h` | The modern panel interface is on. |
+| `UIHudLinesClass` | `ui/hud/uihudlines.h` | A HUD document of a few lines of text placed at its element's anchor, such as the timers and the ShowFPS counts: a subclass gives `Lines`. `UI_Hud_Pixels(frames, scale)` in `uihud.h` makes the CSS length of a length in frames. |
+| `Hud_Drawn_Place(id)`, `Hud_Takes_Click_At(point)`, `Hud_Tip_Box(tip, point)` | `hudlayout.h` | An element as the old code draws it now (the player's settings apply only with `HudFramework=yes`), whether an element that takes clicks holds a frame point, and the box of the element whose tooltip rule is `tip` and holds it. |
+| `Hud_Icon_File(name, extension)` | `hud.h` | The file of an interface icon sheet for the player's side, with the `~T` hue request the picture loader (`UI_Load_Image`) and the shape loader both read. |
 | `Hud_Place(id)`, `HudLayoutClass`, `Hud_Effective_Settings(id)` | `hudlayout.h` | Where an in-game interface element stands, from the HUD element table, with the player's settings and any preview. Build one `HudLayoutClass` per frame when several elements are needed; see [INGAME_UI.md](INGAME_UI.md#hud-framework). |
 | `MPMode_Is_Cooperative()` | `mpmode.h` | The running match is Cooperative. |
 | `house->Player_View()`, `house->Is_Player_View()`, `house->Is_Ally_Of_Player_View()` | `house.h` | The human seat whose view a house feeds, and whether it is one or is allied with one. Every copy of a network game gives the same answers, unlike `PlayerPtr` or `Is_Player_Control()`, so use these in game logic that changes a house's shroud. |

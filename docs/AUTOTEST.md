@@ -35,6 +35,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `grantunit <TypeID> x y` | Like `spawn`, but the object belongs to the player, so `move` and `strike` order it |
 | `chargeai <SuperWeaponTypeID> <percent>` | Sets the charge of the first computer house's super weapon that has a construction yard, as a SetSuperCharge trigger action does (`SuperClass::Set_Charge`). The log gets `ready` and `suspended` |
 | `hudtexts` | Writes the texts of the HUD documents on show; see below |
+| `commandbuttons` | Writes each button the command bar shows, left to right, as `commandbuttons <Name> <x>,<y> <w>x<h> enabled\|disabled` in frame pixels, then `commandbuttons <count>`. The boxes are the gadgets' with `HudFramework=no` and the document's with it on |
+| `commanddisable <Name> <0\|1>` | Disables (1) or enables (0) the command bar button with that `ButtonList` name, as the gadget does, and logs `commanddisable <Name> <flag> set`, or `unknown` for a name no button has. The bar's `commandbutton` click on a disabled button does nothing |
 | `hudlayout` | Writes every element of the HUD element table as `hudlayout <name> <kind> <x>,<y> <w>x<h>` in frame pixels, with ` opacity <percent>` and ` hidden` when its settings say so, or `hudlayout <name> <kind> <place>` for an element the layout has no rectangle for (`absent`, `own`, `world`, `pointer`, `screen`). A first line gives the frame size, the interface style and the cameo rows ([INGAME_UI.md](INGAME_UI.md#hud-framework)) |
 | `hudpreview <setting> <value>` | Previews a HUD element setting named as its section and key, such as `HudTimers.OffsetX`, as a settings screen does; 0 and 1 for `Visible` |
 | `hudrevert` | Reverts every previewed setting, as Cancel on a settings screen does |

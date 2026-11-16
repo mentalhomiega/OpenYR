@@ -1,0 +1,13 @@
+; The cost of the document-drawn HUD with every converted element on: the timers, the ShowFPS counts with the frame graph, and the command bar. Run it
+; uncapped with HudFramework off and on and compare the game frames a second in the Perf lines (docs/PERFORMANCE.md).
+; Expected: the same game state either way; the "game frames" figure of the windows differs by about a percent.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-converted-perf.txt -Width 1920 -Height 1080 -Seconds 120 -Uncapped -Settings "[Options]`nHudFramework=yes`n[Video]`nShowFPS=yes`nShowFrameGraph=yes" -Filter "Perf: window|Exception"
+0 perflog 1
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+40 grant NukeSpecial
+41 grant IronCurtainSpecial
+43 trigaction 27 600 0
+2400 quit
