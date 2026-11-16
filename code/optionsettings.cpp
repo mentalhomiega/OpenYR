@@ -14,6 +14,7 @@
 #include "optionsettings.h"
 
 #include "gpuvoxel.h"
+#include "hud.h"
 
 
 namespace
@@ -210,6 +211,25 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::HudFramework, .Default = false,
 		.Page = GRAPHICS, .Group = "Diagnostics", .Label = "Document-drawn HUD (experimental)",
 		.Tip = "Draws the superweapon and mission timers from an interface document instead of with code, as a trial of drawing the whole in-game interface that way. Applies to the next game or when the game next draws a frame.",
+	},
+	{
+		// The Display page shows these two with rows of its own.
+		.Section = "Options", .Key = "SidebarRows",
+		.Number = &OptionsClass::SidebarRows, .Default = HUD_DEFAULT_ROWS,
+		.BeforeRenderer = true,
+	},
+	{
+		.Section = "Options", .Key = "SidebarOpacity",
+		.Number = &OptionsClass::SidebarOpacity, .Default = HUD_DEFAULT_OPACITY, .Min = 0, .Max = 100,
+		.BeforeRenderer = true,
+	},
+	{
+		.Section = "Video", .Key = "ShowFPS",
+		.Flag = &OptionsClass::ShowFPS, .Default = false,
+	},
+	{
+		.Section = "Video", .Key = "ShowFrameGraph",
+		.Flag = &OptionsClass::ShowFrameGraph, .Default = false,
 	},
 };
 

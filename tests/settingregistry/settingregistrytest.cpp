@@ -277,6 +277,10 @@ struct Old_Gpu
 	int PathThreads = 0;
 	int PerfOverlay = PERF_OVERLAY_OFF;
 	bool HudFramework = false;
+	int SidebarRows = 4;
+	int SidebarOpacity = 80;
+	bool ShowFPS = false;
+	bool ShowFrameGraph = false;
 };
 
 
@@ -314,6 +318,10 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Video", "PerfOverlay", "Off", name, sizeof(name));
 	old.PerfOverlay = Enum_From_Name(Overlay_Names, name, PERF_OVERLAY_OFF);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
+	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
+	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 80), 0, 100);
+	old.ShowFPS = ini.Get_Bool("Video", "ShowFPS", old.ShowFPS);
+	old.ShowFrameGraph = ini.Get_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 }
 
 
@@ -345,6 +353,10 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Options", "PathThreads", old.PathThreads);
 	ini.Put_String("Video", "PerfOverlay", Enum_Name(Overlay_Names, old.PerfOverlay, "Off"));
 	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
+	ini.Put_Int("Options", "SidebarRows", old.SidebarRows);
+	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
+	ini.Put_Bool("Video", "ShowFPS", old.ShowFPS);
+	ini.Put_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 }
 
 
@@ -406,6 +418,7 @@ void Test_Real_Table(void)
 		"GpuRender", "SoftShadows", "SoftShadowRadius", "Shockwaves", "Bloom", "BloomStrength", "WaterRipples", "WaterRippleStrength",
 		"CloudShadows", "CloudShadowStrength", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "Weather", "WeatherStrength",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "HudFramework",
+		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys");
 

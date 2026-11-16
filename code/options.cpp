@@ -214,8 +214,6 @@ OptionsClass::OptionsClass(void) :
 	CustomMusic(CUSTOM_MUSIC_BOTH),
 	ModernInterface(true),
 	IsModernInterfaceChosen(true),
-	SidebarRows(HUD_DEFAULT_ROWS),
-	SidebarOpacity(HUD_DEFAULT_OPACITY),
 	ShiftQueueCount(5),
 	DebugMode(false),
 	PlayerColorView(0),
@@ -245,8 +243,6 @@ OptionsClass::OptionsClass(void) :
 	WindowHeight(-1),
 	ScaleMode(VIDEO_SCALE_PIXELART),
 	IntegerScaling(false),
-	ShowFPS(false),
-	ShowFrameGraph(false),
 	RenderFrameRate(RENDER_FRAME_RATE_MATCH_DISPLAY),
 	FrameRateLimit(-1),
 	VSync(true),
@@ -737,8 +733,6 @@ void OptionsClass::Load_Settings(void)
 	DebugString("StretchMovies is %s\n", On_Off(StretchMovies));
 
 	IntegerScaling = ConfigINI.Get_Bool("Video", "IntegerScaling", IntegerScaling);
-	ShowFPS = ConfigINI.Get_Bool("Video", "ShowFPS", ShowFPS);
-	ShowFrameGraph = ConfigINI.Get_Bool("Video", "ShowFrameGraph", ShowFrameGraph);
 	RenderFrameRate = std::clamp(ConfigINI.Get_Int("Video", "RenderFrameRate", RenderFrameRate), -1, 1000);
 	FrameRateLimit = ConfigINI.Get_Int("Video", "FrameRateLimit", FrameRateLimit);
 	Settings_Load(Option_Settings(), ConfigINI, *this);
@@ -829,8 +823,6 @@ void OptionsClass::Load_Interface_Style(void)
 	ConfigINI.Get_String("Options", "InterfaceStyle", "Modern", style, sizeof(style));
 	ModernInterface = (stricmp(style, "Modern") == 0);
 	IsModernInterfaceChosen = ModernInterface;
-	SidebarRows = ConfigINI.Get_Int("Options", "SidebarRows", HUD_DEFAULT_ROWS);
-	SidebarOpacity = std::clamp(ConfigINI.Get_Int("Options", "SidebarOpacity", HUD_DEFAULT_OPACITY), 0, 100);
 	DebugString("Interface style is %s\n", ModernInterface ? "Modern" : "Classic");
 
 	// The defence range ring defaults to the interface style: on for Modern, off for Classic.
@@ -918,8 +910,6 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_String("Options", "MenuTheme", Enum_Name(Menu_Theme_Names, MenuTheme, "Random"));
 	ConfigINI.Put_Bool("Options", "MenuBattle", MenuBattle);
 	ConfigINI.Put_String("Options", "InterfaceStyle", IsModernInterfaceChosen ? "Modern" : "Classic");
-	ConfigINI.Put_Int("Options", "SidebarRows", SidebarRows);
-	ConfigINI.Put_Int("Options", "SidebarOpacity", SidebarOpacity);
 	ConfigINI.Put_Bool("Options", "DebugMode", DebugMode);
 	ConfigINI.Put_String("Options", "PlayerColors", Enum_Name(Player_Color_View_Names, PlayerColorView, "Default"));
 	ConfigINI.Put_Bool("Options", "ToolTips", ToolTips);
@@ -938,8 +928,6 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Int("Video", "WindowHeight", WindowHeight);
 	ConfigINI.Put_String("Video", "ScaleMode", (char *)Scale_Mode_Name(ScaleMode));
 	ConfigINI.Put_Bool("Video", "IntegerScaling", IntegerScaling);
-	ConfigINI.Put_Bool("Video", "ShowFPS", ShowFPS);
-	ConfigINI.Put_Bool("Video", "ShowFrameGraph", ShowFrameGraph);
 	ConfigINI.Put_Int("Video", "RenderFrameRate", RenderFrameRate);
 	ConfigINI.Put_Int("Video", "FrameRateLimit", FrameRateLimit);
 	ConfigINI.Put_Bool("Video", "VSync", VSync);
