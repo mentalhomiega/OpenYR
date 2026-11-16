@@ -74,7 +74,6 @@ class UIShellHostClass
 		// Is the menu battle drawn behind the menus, in place of the title art?
 		virtual bool Live_Background(void) const { return(false); }
 
-		// Brings the data of the HUD documents up to date before an interface pass. True when a value they show
-		// changed, so the overlay needs drawing again.
-		virtual bool Update_Hud(void) { return(false); }
+		// Brings the data of the HUD documents up to date before an interface pass.
+		virtual void Update_Hud(void) {}
 };

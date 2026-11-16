@@ -298,9 +298,9 @@ class UIEngineHostClass : public UIShellHostClass
 			return(UI_Theme_Reference_Height());
 		}
 
-		virtual bool Update_Hud(void) override
+		virtual void Update_Hud(void) override
 		{
-			return(UIHud.Update());
+			UIHud.Update();
 		}
 
 		virtual bool Game_Running(void) const override

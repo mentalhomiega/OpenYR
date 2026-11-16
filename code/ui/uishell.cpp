@@ -835,9 +835,7 @@ void UIShellClass::Tick(void)
 
 		UIReentryGuardClass ticking(InTick);
 
-		if (Host.Update_Hud()) {
-			Host.Mark_Overlay_Dirty();
-		}
+		Host.Update_Hud();
 
 		Drain_Deferred();
 		Reconcile_Held_Input();

@@ -124,7 +124,7 @@ bitmap font's outline.
 setting is on, hides it at the menus, and calls the element's `Update` before every interface pass. An element is a
 subclass of `UIHudElementClass` with its data model, plus a document in `ui/`. `Update` assigns model variables through
 `Assign`, which marks a variable changed only when its value differs, and returns true when something changed; only
-then does the host mark the overlay dirty. The timers' text changes once a second. A HUD document takes no input and
+then does the host mark the overlay dirty, from the draw (`Present_Changes`) so that the draw's own present shows it. The timers' text changes once a second. A HUD document takes no input and
 does not count as an open screen: it has the class `hud`, `pointer-events: none`, and never takes the keyboard focus.
 
 The autotest command `hudtexts` logs what the document shows ([AUTOTEST.md](AUTOTEST.md)).

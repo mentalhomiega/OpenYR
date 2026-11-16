@@ -789,6 +789,7 @@ void GScreenClass::Render(void)
 			if (!UIHud.Replaces("timers")) {
 				TacticalMap->Draw_Super_Timers();
 			}
+			UIHud.Present_Changes();
 		}
 		if (Session.DrawMPDebugStats) {
 			Multiplayer_Debug_Print();

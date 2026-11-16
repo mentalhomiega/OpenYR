@@ -517,9 +517,9 @@ Measured on the superweapon timers (two ready weapons and a mission timer) in a 
 |---|---|---|---|---|---|---|
 | 1080 | 60 fps cap | no / yes | 60 / 60 | 0 / 0.013 | 0 / 0.000 | 0.29 / 0.25 |
 | 2160 | 60 fps cap | no / yes | 60 / 60 | 0 / 0.022 | 0 / 0.001 | 0.33 / 0.30 |
-| 1080 | uncapped | no / yes | 245 / 218 | 0 / 0.010 | 0 / 0.000 | 3.85 / 3.89 |
-| 2160 | uncapped | no / yes | 258 / 228 | 0 / 0.011 | 0 / 0.000 | 3.58 / 3.77 |
+| 1080 | uncapped | no / yes | 245 / 244 | 0 / 0.010 | 0 / 0.000 | 3.85 / 3.89 |
+| 2160 | uncapped | no / yes | 249 / 245 | 0 / 0.011 | 0 / 0.000 | 3.58 / 3.77 |
 
-The two update and render calls cost under 0.03 ms a frame. Capped, the game frame rate, the 120 presents a second and the draw time are the same with and without the document. Uncapped, the game frame rate was 11 percent lower with the document in every run (ranges of off and on do not overlap, five runs at 1080 and three at 2160), a rise of about 0.5 ms in the game frame interval that the timed phases do not account for. The display limits presents to 240 a second in both settings. The cause is not found.
+The two update and render calls cost under 0.03 ms a frame. Capped, the game frame rate, the 120 presents a second and the draw time are the same with and without the document. Uncapped, the first version of the document lost 11 percent of the game frame rate (245 to 218 at 1080). The cause was marking the overlay changed during the interface pass at the start of the frame: the message pump then presented the old picture before the draw, and that present waited for the display. The draw now marks the overlay (`UIHudClass::Present_Changes`), so the present that shows a change is the draw's own. After that the uncapped rate is within 1.5 percent (medians of three runs, ranges 243.6 to 244.0 against 244.7 to 247.2 at 1080, and 245.1 to 248.5 against 249.0 to 251.1 at 2160). Skipping the document's context update, its render or its overlay pass, or hiding it, did not change the loss; skipping the overlay mark removed it.
 
-The HUD document does not force a present. It is not counted as an open screen, so `UIShell::Tick` does not mark the overlay changed because it is visible; only a changed value does (about two passes per game second with the timers). A present that happens for another reason still runs RmlUi's render, which the document makes about 0.001 ms.
+The HUD document does not force a present. It is not counted as an open screen, so `UIShell::Tick` does not mark the overlay changed because it is visible; only a changed value does, and then at the draw (about two passes per game second with the timers). A present that happens for another reason still runs RmlUi's render, which the document makes about 0.001 ms.

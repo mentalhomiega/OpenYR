@@ -103,7 +103,7 @@ UIHudFrameType Current_Frame(void)
 }
 
 
-bool UIHudClass::Update(void)
+void UIHudClass::Update(void)
 {
 	bool const wanted = Options.HudFramework && Match_On_Screen();
 	bool changed = false;
@@ -133,8 +133,17 @@ bool UIHudClass::Update(void)
 	}
 	if (changed) {
 		Perf_Count(PERF_COUNT_HUD_CHANGES);
+		Changed = true;
 	}
-	return(changed);
+}
+
+
+void UIHudClass::Present_Changes(void)
+{
+	if (Changed) {
+		Changed = false;
+		Video_Mark_Overlay_Dirty();
+	}
 }
 
 

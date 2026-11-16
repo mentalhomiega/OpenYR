@@ -65,13 +65,21 @@ class UIHudClass
 {
 	public:
 		// Shows or hides the elements for the state of the game, and updates their data. Called before each interface
-		// pass. Returns true when something an element shows changed.
-		bool Update(void);
+		// pass.
+		void Update(void);
+
+		// Marks the overlay changed when an element's value changed since the last call. The draw calls it, so the
+		// present that shows the change is the draw's own. A mark made earlier in the frame lets the message pump
+		// present the old picture first, and that extra present waits for the display.
+		void Present_Changes(void);
 
 		// Is the element's document up, so that the code that drew the same thing leaves it out?
 		bool Replaces(char const * name) const;
 
 		void Shutdown(void);
+
+	private:
+		bool Changed = false;
 };
 
 extern UIHudClass UIHud;
