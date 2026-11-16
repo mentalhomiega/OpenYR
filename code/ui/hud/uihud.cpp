@@ -26,6 +26,7 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <cmath>
 #include <iterator>
 #include <string_view>
 
@@ -33,9 +34,22 @@
 UIHudClass UIHud;
 
 
-UIHudElementClass::UIHudElementClass(UIPresenterClass & presenter, char const * document, char const * model) :
-	UIRmlViewClass(presenter, document, model)
+std::string UI_Hud_Pixels(float frames, float scale)
 {
+	return(std::to_string((int)std::lround(frames * scale)) + "px");
+}
+
+
+UIHudElementClass::UIHudElementClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model) :
+	UIRmlViewClass(presenter, document, model),
+	ElementId(id)
+{
+}
+
+
+bool UIHudElementClass::Takes_Pointer(void) const
+{
+	return(Hud_Element(ElementId).TakesClicks && LookVisible);
 }
 
 
@@ -70,20 +84,24 @@ namespace
 class UIHudPresenterClass : public UIPresenterClass
 {
 	public:
-		virtual void Execute(UIIntent const &) override {}
+		virtual void Execute(UIIntent const & intent) override {UIHud.Execute(intent);}
 		virtual void Refresh(void) override {}
 };
 
 
-// Every element the HUD shows as a document, in the order they are put up.
+// Every element the HUD shows as a document, in the order they are put up. An element with a Wanted function is up
+// only while it returns true.
 struct UIHudEntry
 {
 	HudElementId Id;
 	std::unique_ptr<UIHudElementClass> (*Make)(UIPresenterClass &);
+	bool (*Wanted)(void);
 };
 
 constexpr UIHudEntry Entries[] = {
-	{ HUD_TIMERS, UI_Hud_Make_Timers },
+	{ HUD_TIMERS, UI_Hud_Make_Timers, nullptr },
+	{ HUD_FPS, UI_Hud_Make_Fps, UI_Hud_Fps_Wanted },
+	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Bar, UI_Hud_Command_Bar_Wanted },
 };
 
 struct UIHudSlot
@@ -118,15 +136,20 @@ UIHudFrameType Current_Frame(void)
 
 void UIHudClass::Update(void)
 {
-	bool const wanted = Options.HudFramework && Match_On_Screen();
+	bool const on = Options.HudFramework && Match_On_Screen();
 	bool changed = false;
-	UIHudFrameType const frame = wanted ? Current_Frame() : UIHudFrameType();
-	HudLayoutClass layout(wanted ? Hud_Current_Input(true) : HudLayoutInput());
+	UIHudFrameType const frame = on ? Current_Frame() : UIHudFrameType();
+	HudLayoutClass layout(on ? Hud_Current_Input(true) : HudLayoutInput());
+	if (on) {
+		Presenter.Drain();
+	}
 
 	for (size_t index = 0; index < std::size(Entries); index++) {
 		UIHudSlot & slot = Slots[index];
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
+		bool const wanted = on && Hud_Kind(id, layout.Layout_Input().Modern) == HudKind::DOCUMENT
+			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
 		if (!wanted) {
 			if (slot.Shown) {
 				UIShell.Hide_Hud(*slot.Element);
@@ -161,6 +184,16 @@ void UIHudClass::Present_Changes(void)
 	if (Changed) {
 		Changed = false;
 		Video_Mark_Overlay_Dirty();
+	}
+}
+
+
+void UIHudClass::Execute(UIIntent const & intent)
+{
+	for (UIHudSlot const & slot : Slots) {
+		if (slot.Shown && slot.Element->Handle(intent)) {
+			return;
+		}
 	}
 }
 

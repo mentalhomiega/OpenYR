@@ -71,6 +71,7 @@
 #include "gadget.h"
 #include "globals.h"
 #include "hud.h"
+#include "hudlayout.h"
 #include "goptions.h"
 #include "keyboard.h"
 #include "logic.h"
@@ -566,47 +567,80 @@ static Rect Shown_Map_Part(Rect const & screen_part)
 /// <summary>
 /// Draws the frame-time graph: one column for each gap between presents, newest at the right.
 /// A column is 1 pixel per millisecond, and a gap of 40 ms or more fills the graph's full height.
-/// Gaps that have not yet been recorded leave their columns black.
+/// Gaps that have not yet been recorded leave their columns black. The element's box (the frame-graph element of the
+/// HUD table) gives the graph's place and size: a box twice the natural size draws columns 2 pixels wide and twice as
+/// high, and a hidden element draws nothing. Below 100 percent opacity the black plate is left out, so the map shows
+/// through, and the columns are that share of white. The frame holds the map layer's key where the map shows, so the
+/// graph cannot blend with what it covers.
 /// </summary>
 /// <param name="surface">The surface the graph is drawn on.</param>
-/// <param name="origin">The top left corner of the graph.</param>
-static void Draw_Frame_Graph(Surface & surface, Point2D const & origin)
+static void Draw_Frame_Graph(Surface & surface)
 {
 	constexpr int height = 40;
-	int const width = VIDEO_FRAME_TIME_HISTORY;
 
-	surface.Fill_Rect(Rect(origin.X, origin.Y, width, height), NormalDrawer->Convert_Pixel(TBLACK));
-
-	int const count = Video_Frame_Time_Count();
-	for (int index = 0; index < count; index++) {
-		int const bar = std::clamp((int)Video_Frame_Time(index), 1, height);
-		int const x = origin.X + width - count + index;
-		surface.Fill_Rect(Rect(x, origin.Y + height - bar, 1, bar), NormalDrawer->Convert_Pixel(WHITE));
+	HudPlacement const place = Hud_Drawn_Place(HUD_FRAME_GRAPH);
+	Rect const & box = place.Box;
+	if (!place.Visible || box.Width <= 0 || box.Height <= 0) {
+		return;
 	}
 
-	Fancy_Text_Print("40 ms", surface, surface.Get_Rect(), Point2D(origin.X + width + 4, origin.Y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
+	if (place.Opacity >= 100) {
+		surface.Fill_Rect(box, NormalDrawer->Convert_Pixel(TBLACK));
+	}
+
+	int const count = Video_Frame_Time_Count();
+	int const level = 255 * place.Opacity / 100;
+	int const white = place.Opacity >= 100 ? NormalDrawer->Convert_Pixel(WHITE) : DSurface::Build_Hicolor_Pixel(level, level, level);
+	for (int index = 0; index < count; index++) {
+		int const bar = std::clamp((int)Video_Frame_Time(index), 1, height) * box.Height / height;
+		int const left = box.X + (VIDEO_FRAME_TIME_HISTORY - count + index) * box.Width / VIDEO_FRAME_TIME_HISTORY;
+		int const right = box.X + (VIDEO_FRAME_TIME_HISTORY - count + index + 1) * box.Width / VIDEO_FRAME_TIME_HISTORY;
+		if (right > left && bar > 0) {
+			surface.Fill_Rect(Rect(left, box.Y + box.Height - bar, right - left, bar), white);
+		}
+	}
+
+	Fancy_Text_Print("40 ms", surface, surface.Get_Rect(), Point2D(box.X + box.Width + 4, box.Y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 }
 
 
 /// <summary>
-/// Draws the ShowFPS counts at the top left of the game view.
-/// The first line is the rendered rate: the presents per second that reached the display in
-/// the last complete second. The second line is the game rate: the game frames run in about the
+/// The ShowFPS counts, one text for each line. The first line is the rendered rate: the presents per second that
+/// reached the display in the last complete second. The second line is the game rate: the game frames run in about the
 /// last second, scaled to exactly one second.
+/// </summary>
+std::vector<std::string> Hud_Frame_Rate_Lines(void)
+{
+	char buffer[32];
+	std::vector<std::string> lines;
+
+	snprintf(buffer, sizeof(buffer), "Render %u FPS", Video_Presents_Per_Second());
+	lines.push_back(buffer);
+
+	snprintf(buffer, sizeof(buffer), "Game %u ticks/s", GameTicksPerSecond);
+	lines.push_back(buffer);
+	return(lines);
+}
+
+
+/// <summary>
+/// Draws the ShowFPS counts at the top left of the game view, unless the fps element's document shows them, and the
+/// frame graph under them.
 /// </summary>
 /// <param name="surface">The surface the counts are drawn on.</param>
 static void Draw_Frame_Rates(Surface & surface)
 {
-	char buffer[32];
-
-	snprintf(buffer, sizeof(buffer), "Render %u FPS", Video_Presents_Per_Second());
-	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(4, 4),Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
-
-	snprintf(buffer, sizeof(buffer), "Game %u ticks/s", GameTicksPerSecond);
-	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(4, 14), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
+	if (!UIHud.Replaces("fps")) {
+		Rect const box = Hud_Drawn_Place(HUD_FPS).Box;
+		int y = box.Y;
+		for (std::string const & text : Hud_Frame_Rate_Lines()) {
+			Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(box.X, y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW), text.c_str());
+			y += 10;
+		}
+	}
 
 	if (Options.ShowFrameGraph) {
-		Draw_Frame_Graph(surface, Point2D(4, 26));
+		Draw_Frame_Graph(surface);
 	}
 }
 

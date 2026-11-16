@@ -11,10 +11,10 @@
 <head>
 	<title>Timers</title>
 	<link type="text/rcss" href="hud.rcss"/>
-	<link type="text/rcss" href="hudtimers.rcss"/>
+	<link type="text/rcss" href="hudlines.rcss"/>
 </head>
 <body data-model="hudtimers">
-	<div id="timers" data-class-right="right != 'auto'" data-style-left="left" data-style-right="right" data-style-bottom="bottom" data-style-font-size="font_size" data-style-line-height="line_height">
+	<div id="lines" data-class-right="right != 'auto'" data-style-left="left" data-style-right="right" data-style-top="top" data-style-bottom="bottom" data-style-font-size="font_size" data-style-line-height="line_height">
 		<p class="line" data-for="row : rows"><span class="text" data-style-color="row.color">{{row.text}}</span></p>
 	</div>
 </body>

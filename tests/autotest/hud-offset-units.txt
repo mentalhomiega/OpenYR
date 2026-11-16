@@ -1,0 +1,13 @@
+; HudFramework=yes with [HudTimers] OffsetX=40 and OffsetY=-30 at two screen sizes. Offsets are interface units: pixels of the frame before
+; InterfaceScale, so one setting gives the same layout at 1080 and 2160 lines (the automatic scale is 1 and 2).
+; Expected: at both sizes the frame line reads 1920x1080 and hudlayout gives the timers 46,984 117x16. hudtexts gives window pixels, which
+; follow the window's size: the text starts at 46,984 in a 1920x1080 window and at the same place scaled by the window over the frame at 3840x2160.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-offset-units.txt -Width 3840 -Height 2160 -Seconds 120 -Settings "[Options]`nHudFramework=yes`n[HudTimers]`nOffsetX=40`nOffsetY=-30" -Filter "AUTOTEST hudlayout frame|AUTOTEST hudlayout timers|AUTOTEST hud text|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+40 grant NukeSpecial
+60 hudlayout
+61 hudtexts
+110 quit

@@ -160,9 +160,6 @@ Rect Reported_Rect(HudReport report)
 		case HudReport::CLASSIC_GRID:
 			return(Map.Column[Map.ActiveTab].ObjectRect + SidebarRect.Top_Left());
 
-		case HudReport::COMMAND_BAR_FRAME:
-			return(TabClass::Command_Bar_Frame());
-
 		case HudReport::COMMAND_BAR_STRIP:
 			return(Rect(0, VisibleRect.Height - SidebarClass::COMMAND_BAR_HEIGHT, VisibleRect.Width - Sidebar_Surface_Width(), SidebarClass::COMMAND_BAR_HEIGHT));
 
@@ -185,6 +182,13 @@ HudPlacementRule const & Hud_Placement_Rule(HudElementId id, bool modern)
 {
 	HudElementType const & element = Hud_Element(id);
 	return(modern ? element.Modern : element.Classic);
+}
+
+
+HudKind Hud_Kind(HudElementId id, bool modern)
+{
+	HudElementType const & element = Hud_Element(id);
+	return(modern ? element.Kind : element.ClassicKind.value_or(element.Kind));
 }
 
 
@@ -324,6 +328,9 @@ int HudLayoutClass::Length(HudElementId id, bool vertical)
 
 int HudLayoutClass::Measured(HudMeasure measure) const
 {
+	if (measure == HudMeasure::COMMAND_BAR_WIDTH) {
+		return(TabClass::Command_Bar_Frame().Width);
+	}
 	if (measure == HudMeasure::NONE || TacticalMap == nullptr) {
 		return(0);
 	}
@@ -375,6 +382,44 @@ HudPlacement Hud_Place(HudElementId id)
 {
 	HudLayoutClass layout(Hud_Current_Input(true));
 	return(layout.Place(id));
+}
+
+
+HudPlacement Hud_Drawn_Place(HudElementId id)
+{
+	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	return(layout.Place(id));
+}
+
+
+bool Hud_Takes_Click_At(Point2D const & point)
+{
+	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	for (HudElementType const & element : Hud_Elements()) {
+		if (element.TakesClicks) {
+			HudPlacement const placement = layout.Place(element.Id);
+			if (placement.Visible && placement.Box.Is_Point_Within(point)) {
+				return(true);
+			}
+		}
+	}
+	return(false);
+}
+
+
+Rect Hud_Tip_Box(HudTip tip, Point2D const & point)
+{
+	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	bool const modern = layout.Layout_Input().Modern;
+	for (HudElementType const & element : Hud_Elements()) {
+		if (Hud_Placement_Rule(element.Id, modern).Tip == tip) {
+			Rect const box = layout.Box(element.Id);
+			if (box.Is_Point_Within(point)) {
+				return(box);
+			}
+		}
+	}
+	return(Rect(0, 0, 0, 0));
 }
 
 

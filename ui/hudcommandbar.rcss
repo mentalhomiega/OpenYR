@@ -1,0 +1,86 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The bar, its buttons and their sizes are placed from the model, in window pixels. The bar takes the pointer, so a click
+   between the buttons does not reach the map. */
+#bar
+{
+	position: absolute;
+	display: block;
+	box-sizing: border-box;
+	pointer-events: auto;
+}
+
+/* The bar's second, darker line, just inside its border. */
+#inner
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+/* A button shows one frame of its sheet: normal, pressed while it is held down, and disabled. */
+.key
+{
+	position: absolute;
+	display: block;
+}
+
+.key img
+{
+	position: absolute;
+	display: none;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+.key img.up,
+.key:active img.down,
+.key.disabled img.dim
+{
+	display: block;
+}
+
+.key:active img.up,
+.key.disabled img.up,
+.key.disabled:active img.down
+{
+	display: none;
+}
+
+/* The mark of a button under the pointer: a thin line round its edge, as the build panel's buttons show. A pressed or
+   disabled button shows its own frame instead. */
+.ring
+{
+	position: absolute;
+	display: none;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+.key:hover .ring
+{
+	display: block;
+}
+
+.key:active .ring,
+.key.disabled .ring
+{
+	display: none;
+}

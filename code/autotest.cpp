@@ -4067,6 +4067,26 @@ static void Commandbutton_Step(StepType const & step)
 }
 
 
+// commandbuttons: writes each button the command bar shows, left to right, with its box in frame pixels and whether it is
+// disabled, as a gadget or the bar's document holds it.
+static void Commandbuttons_Step(StepType const &)
+{
+	std::vector<TabClass::CommandBarButton> const buttons = TabClass::Command_Bar_Buttons();
+	for (TabClass::CommandBarButton const & button : buttons) {
+		DebugString("AUTOTEST   commandbuttons %s %d,%d %dx%d %s\n", button.Name, button.Box.X, button.Box.Y, button.Box.Width, button.Box.Height, button.Disabled ? "disabled" : "enabled");
+	}
+	DebugString("AUTOTEST   commandbuttons %d\n", (int)buttons.size());
+}
+
+
+// commanddisable <Name> <0|1>: disables or enables the command bar's button with that ButtonList name.
+static void Commanddisable_Step(StepType const & step)
+{
+	bool const found = TabClass::Disable_Command_Button(step.Argument.c_str(), step.X != 0);
+	DebugString("AUTOTEST   commanddisable %s %d %s\n", step.Argument.c_str(), step.X, found ? "set" : "unknown");
+}
+
+
 // windowpress x y and windowrelease x y: move the pointer to that window pixel and press or release the left
 // button there, so a drag can start on the map and end over the command bar or the panel.
 static void Window_Press(StepType const & step, bool press)
@@ -4847,7 +4867,7 @@ static void Hudlayout_Step(StepType const &)
 	DebugString("AUTOTEST hudlayout frame %dx%d %s rows %d\n", input.Width, input.Height, input.Modern ? "Modern" : "Classic", input.Rows);
 	for (HudElementType const & element : Hud_Elements()) {
 		HudPlacement const placement = layout.Place(element.Id);
-		char const * kind = Hud_Kind_Name(element.Kind);
+		char const * kind = Hud_Kind_Name(Hud_Kind(element.Id, input.Modern));
 		if (placement.Place != HudPlace::LAYOUT && placement.Place != HudPlace::REPORTED) {
 			DebugString("AUTOTEST hudlayout %s %s %s\n", element.Name, kind, Hud_Place_Name(placement.Place));
 			continue;
@@ -7973,6 +7993,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowresize", Windowresize_Step},
 		{"windowclick", [](StepType const & step) {Window_Click(step, 1);}},
 		{"commandbutton", Commandbutton_Step},
+		{"commandbuttons", Commandbuttons_Step},
+		{"commanddisable", Commanddisable_Step},
 		{"beams", Beams_Step},
 		{"windowdouble", [](StepType const & step) {Window_Click(step, 2);}},
 		{"windowpress", [](StepType const & step) {Window_Press(step, true);}},

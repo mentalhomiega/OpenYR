@@ -1,0 +1,65 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// A HUD element that shows a few lines of text (docs/INGAME_UI.md): the superweapon timers and the frame-rate counts.
+// Each is a subclass that gives the lines; the document, the placement and the look are shared.
+
+#pragma once
+
+#include "ui/hud/uihud.h"
+
+#include <string>
+#include <vector>
+
+
+struct UIHudLine
+{
+	std::string Text;
+	std::string Color;		// A CSS color.
+
+	bool operator==(UIHudLine const &) const = default;
+};
+
+
+// The model of ui/hudlines.rml: the lines from the top down, and the CSS lengths that place and size them for the frame.
+struct UIHudLinesState
+{
+	std::vector<UIHudLine> Rows;
+	std::string FontSize;
+	std::string LineHeight;
+	std::string Left;
+	std::string Right;
+	std::string Top;
+	std::string Bottom;
+};
+
+
+class UIHudLinesClass : public UIHudElementClass
+{
+	public:
+		// The document, which uses ui/hudlines.rcss, and its data model, whose name is the document's own: a context holds
+		// one model of each name. The lines are laid out TextSize pixels high in lines of LineHeight pixels, both of the
+		// game's frame.
+		UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, float text_size, int line_height);
+
+		// Places the lines at the element's anchor: held to the edges its rules hold it to, so a list held by its bottom
+		// edge grows up from it, and one held by its right edge has its text right aligned.
+		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override;
+
+	protected:
+		virtual bool Bind(Rml::DataModelConstructor & model) override;
+
+		// The lines to show now, the top one first.
+		virtual std::vector<UIHudLine> Lines(void) = 0;
+
+	private:
+		float TextSize;
+		int LineHeight;
+		UIHudLinesState State;
+};

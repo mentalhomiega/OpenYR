@@ -91,10 +91,7 @@ bool Point_Over_Map(Point2D const & point)
 	if (!Modern_Interface()) {
 		return(true);
 	}
-	if (Hud_Layout().Panel.Is_Point_Within(point)) {
-		return(false);
-	}
-	return(!TabClass::Command_Bar_Frame().Is_Point_Within(point));
+	return(!Hud_Takes_Click_At(point));
 }
 
 
@@ -242,13 +239,7 @@ HudColors Side_Colors(void)
 }
 
 
-// The panel background and the wells on it. Blit_Hud_Panel finds these colours to make them translucent.
-RGBClass Hud_Fill_Color(void)
-{
-	return(RGBClass(20, 22, 26));
-}
-
-
+// The wells on the panel. Blit_Hud_Panel finds their colour, and the panel background's, to make them translucent.
 RGBClass Hud_Well_Color(void)
 {
 	return(RGBClass(8, 9, 11));
@@ -270,6 +261,12 @@ bool Is_Backing(int pixel)
 		&& Channel(pixel, DSurface::BlueRight, DSurface::BlueLeft) <= most);
 }
 
+}
+
+
+RGBClass Hud_Fill_Color(void)
+{
+	return(RGBClass(20, 22, 26));
 }
 
 
@@ -431,14 +428,28 @@ void Draw_Hud_Glyph(Surface & surface, Rect const & well, HudGlyphType glyph, RG
 }
 
 
-int Hud_Active_Pixel(void)
+RGBClass Hud_Active_Color(void)
 {
 	RGBClass const & border = Side_Colors().Border;
-	return(DSurface::Build_Hicolor_Pixel(RGBClass((border.Get_Red() + 255) / 2, (border.Get_Green() + 255) / 2, (border.Get_Blue() + 255) / 2)));
+	return(RGBClass((border.Get_Red() + 255) / 2, (border.Get_Green() + 255) / 2, (border.Get_Blue() + 255) / 2));
 }
 
 
-ShapeSet const * Hud_Icon(char const * name)
+int Hud_Active_Pixel(void)
+{
+	return(DSurface::Build_Hicolor_Pixel(Hud_Active_Color()));
+}
+
+
+void Hud_Frame_Colors(RGBClass & border, RGBClass & shade)
+{
+	HudColors const colors = Side_Colors();
+	border = colors.Border;
+	shade = colors.Shade;
+}
+
+
+std::string Hud_Icon_File(char const * name, char const * extension)
 {
 	// The hues of the interface the three stock sides' icon sheets are drawn in.
 	static char const _letters[] = {'A', 'S', 'Y'};
@@ -455,9 +466,15 @@ ShapeSet const * Hud_Icon(char const * name)
 			turn = (wanted - _hues[shape_side] + 540) % 360 - 180;
 		}
 	}
-	char file[16];
-	std::snprintf(file, sizeof(file), "HUD%c%s.SHP", _letters[shape_side], name);
-	return(static_cast<ShapeSet const *>(MFCD::Retrieve(TrueColour_Tinted_Name(file, turn).c_str())));
+	char file[32];
+	std::snprintf(file, sizeof(file), "HUD%c%s.%s", _letters[shape_side], name, extension);
+	return(TrueColour_Tinted_Name(file, turn));
+}
+
+
+ShapeSet const * Hud_Icon(char const * name)
+{
+	return(static_cast<ShapeSet const *>(MFCD::Retrieve(Hud_Icon_File(name, "SHP").c_str())));
 }
 
 

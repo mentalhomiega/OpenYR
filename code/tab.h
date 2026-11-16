@@ -35,6 +35,8 @@
 #include "credits.h"
 #include "sidebar.h"
 
+#include <vector>
+
 class TabClass: public SidebarClass
 {
 		typedef SidebarClass BASECLASS;
@@ -113,6 +115,9 @@ class TabClass: public SidebarClass
 		static void Use_Command_Icons(void);
 		static void Load_Command_Shapes(void);
 		static bool Command_Bar_Art_Ready(void);
+		static bool Command_Bar_Is_Document(void);
+		static Rect Command_Button_Rect(int index);
+		void Track_Command_Bar_Document(void);
 
 		static ShapeSet const * SpacerShape;
 		static ShapeSet const * LeftCapShape;
@@ -122,12 +127,35 @@ class TabClass: public SidebarClass
 		static ShapeButtonClass CommandButtons[COMMAND_COUNT];
 		static ShapeButtonClass ToggleButton;
 		static int CommandSlot[COMMAND_COUNT];
-		static bool IsCommandButtonListed[COMMAND_COUNT];
+		static bool IsCommandButtonListed[COMMAND_COUNT];		// The button's gadget is in the input list.
+		static bool IsCommandButtonShown[COMMAND_COUNT];		// The bar shows the button, as a gadget or in its document.
+		static bool WasCommandDocument;
+		static Rect CommandDocumentBox;
 		static bool IsToggleListed;
 		static bool IsCommandBarOpen;
 		static bool IsCommandIcons;
 
 	public:
+		// The modern command bar's frame at its natural size and place, which does not follow the HUD element's settings.
 		static Rect Command_Bar_Frame(void);
 		static bool Command_Button_Center(char const * name, Point2D & center);
+
+		// What the HUD document of the command bar (docs/INGAME_UI.md) shows: one entry for each button of the list.
+		struct CommandBarButton {
+			int Index;				// The button's number, which Press_Command_Button takes.
+			char const * Name;		// Its ButtonList name, such as "Deploy".
+			char const * Code;		// The code of its icon sheet, such as "DP".
+			Rect Box;				// In frame pixels, where the bar stands now.
+			bool Disabled;
+		};
+
+		// Can the bar be a document: does it have the art, and an icon sheet for each button it lists?
+		static bool Command_Bar_Uses_Icons(void);
+		static std::vector<CommandBarButton> Command_Bar_Buttons(void);
+
+		// Runs the button's command as a click on it does, unless the button is disabled.
+		static void Press_Command_Button(int index);
+
+		// Disables or enables a button by its ButtonList name, as the gadget does. Returns false for an unknown name.
+		static bool Disable_Command_Button(char const * name, bool disabled);
 };

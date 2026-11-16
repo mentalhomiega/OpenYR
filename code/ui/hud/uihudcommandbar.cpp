@@ -1,0 +1,157 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// The command bar of the modern interface (docs/INGAME_UI.md): the buttons of the [AdvancedCommandBar] list in a frame in
+// the bottom left corner. The buttons come from TabClass, which also runs a button's command.
+
+#include "always.h"
+
+#include "ui/hud/uihud.h"
+
+#include "hud.h"
+#include "rgb.h"
+#include "tab.h"
+#include "ui/screens/colorpick/uicolorpick.h"
+
+
+namespace
+{
+
+// One button as the document shows it. Left and Top are in the bar's own box and Size is its side, in CSS lengths of window
+// pixels.
+struct UIHudButton
+{
+	int Index = 0;
+	std::string Name;
+	std::string Icon;
+	std::string Left;
+	std::string Top;
+	std::string Size;
+	bool Disabled = false;
+
+	bool operator==(UIHudButton const &) const = default;
+};
+
+
+struct UIHudCommandBarState
+{
+	std::vector<UIHudButton> Buttons;
+	std::string Left;
+	std::string Top;
+	std::string Width;
+	std::string Height;
+	std::string Unit;		// One pixel of the game's frame, at the element's scale: the width of the frame's lines.
+	std::string Radius;
+	std::string Fill;
+	std::string Border;
+	std::string Shade;
+	std::string Ring;
+};
+
+class UIHudCommandBarClass : public UIHudElementClass
+{
+	public:
+		explicit UIHudCommandBarClass(UIPresenterClass & presenter) :
+			UIHudElementClass(presenter, HUD_COMMAND_BAR, "hudcommandbar.rml", "hudcommandbar")
+		{
+		}
+
+		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override
+		{
+			float const scale = frame.Scale;
+			Rect const box = layout.Box(HUD_COMMAND_BAR);
+			float const unit = layout.Applied_Settings(HUD_COMMAND_BAR).Scale / 100.0f;
+
+			std::vector<UIHudButton> buttons;
+			for (TabClass::CommandBarButton const & button : TabClass::Command_Bar_Buttons()) {
+				UIHudButton entry;
+				entry.Index = button.Index;
+				entry.Name = button.Name;
+				entry.Icon = Hud_Icon_File(button.Code, "png");
+				entry.Left = UI_Hud_Pixels((float)(button.Box.X - box.X), scale);
+				entry.Top = UI_Hud_Pixels((float)(button.Box.Y - box.Y), scale);
+				entry.Size = UI_Hud_Pixels((float)button.Box.Width, scale);
+				entry.Disabled = button.Disabled;
+				buttons.push_back(entry);
+			}
+
+			RGBClass border;
+			RGBClass shade;
+			Hud_Frame_Colors(border, shade);
+
+			bool changed = Assign(State.Buttons, buttons, "buttons");
+			changed |= Assign(State.Left, UI_Hud_Pixels((float)box.X, scale), "left");
+			changed |= Assign(State.Top, UI_Hud_Pixels((float)box.Y, scale), "top");
+			changed |= Assign(State.Width, UI_Hud_Pixels((float)box.Width, scale), "width");
+			changed |= Assign(State.Height, UI_Hud_Pixels((float)box.Height, scale), "height");
+			changed |= Assign(State.Unit, UI_Hud_Pixels(unit, scale), "unit");
+			changed |= Assign(State.Radius, UI_Hud_Pixels((float)(float)HUD_ICON_RADIUS * unit, scale), "radius");
+			changed |= Assign(State.Fill, UI_Color_CSS(Hud_Fill_Color()), "fill");
+			changed |= Assign(State.Border, UI_Color_CSS(border), "border");
+			changed |= Assign(State.Shade, UI_Color_CSS(shade), "shade");
+			changed |= Assign(State.Ring, UI_Color_CSS(Hud_Active_Color()), "ring");
+			return(changed);
+		}
+
+		// A click on a button runs its command through the same call as the gadget's click does.
+		virtual bool Handle(UIIntent const & intent) override
+		{
+			if (intent.Name != "command") {
+				return(false);
+			}
+			TabClass::Press_Command_Button(intent.Value);
+			return(true);
+		}
+
+	protected:
+		virtual bool Bind(Rml::DataModelConstructor & model) override
+		{
+			Rml::StructHandle<UIHudButton> button = model.RegisterStruct<UIHudButton>();
+			if (!button) {
+				return(false);
+			}
+			button.RegisterMember("index", &UIHudButton::Index);
+			button.RegisterMember("name", &UIHudButton::Name);
+			button.RegisterMember("icon", &UIHudButton::Icon);
+			button.RegisterMember("left", &UIHudButton::Left);
+			button.RegisterMember("top", &UIHudButton::Top);
+			button.RegisterMember("size", &UIHudButton::Size);
+			button.RegisterMember("disabled", &UIHudButton::Disabled);
+
+			return(model.RegisterArray<std::vector<UIHudButton>>()
+				&& model.Bind("buttons", &State.Buttons)
+				&& model.Bind("left", &State.Left)
+				&& model.Bind("top", &State.Top)
+				&& model.Bind("width", &State.Width)
+				&& model.Bind("height", &State.Height)
+				&& model.Bind("unit", &State.Unit)
+				&& model.Bind("radius", &State.Radius)
+				&& model.Bind("fill", &State.Fill)
+				&& model.Bind("border", &State.Border)
+				&& model.Bind("shade", &State.Shade)
+				&& model.Bind("ring", &State.Ring));
+		}
+
+	private:
+		UIHudCommandBarState State;
+};
+
+}
+
+
+bool UI_Hud_Command_Bar_Wanted(void)
+{
+	return(TabClass::Command_Bar_Uses_Icons());
+}
+
+
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter)
+{
+	return(std::make_unique<UIHudCommandBarClass>(presenter));
+}

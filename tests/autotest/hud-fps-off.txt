@@ -1,0 +1,9 @@
+; HudFramework=no with ShowFPS and ShowFrameGraph: the code-drawn counts and graph stand where dev puts them and ignore the [HudFps] and
+; [HudFrameGraph] settings, and no HUD document is shown.
+; Expected: no "UIHud" line and no hud document; the picture shows the counts at 4,4 and the graph at 4,26, as before.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-fps-off.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=no`n[Video]`nShowFPS=yes`nShowFrameGraph=yes`n[HudFps]`nOffsetX=20`nOffsetY=10`nScale=200" -Filter "AUTOTEST hud documents|UIHud|Exception"
+10 command CenterBase
+30 view 56 40
+60 hudtexts
+62 windowshot hud-fps-off-1
+110 quit

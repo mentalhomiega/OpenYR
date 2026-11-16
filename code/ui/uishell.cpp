@@ -1487,8 +1487,11 @@ bool UIShellClass::Handle_Window_Event(WindowEvent const & event)
 		return(false);
 	}
 
-	if (InContext || !Active()) {
+	if (InContext) {
 		return(false);
+	}
+	if (!Active()) {
+		return(Handle_Hud_Pointer(event));
 	}
 
 	if (ModalClosing) {
@@ -1503,6 +1506,40 @@ bool UIShellClass::Handle_Window_Event(WindowEvent const & event)
 	}
 
 	return(consumed);
+}
+
+
+/// <summary>
+/// Gives the mouse to a HUD document that takes the pointer, while no screen is open. The pointer reaches the documents
+/// only where one of their elements is under it, or while one has the hover or the press, so the game keeps every other
+/// mouse event and the overlay is redrawn only when the hover changes.
+/// </summary>
+bool UIShellClass::Handle_Hud_Pointer(WindowEvent const & event)
+{
+	bool takes = false;
+	for (UIViewClass const * view : Hud) {
+		takes = takes || view->Takes_Pointer();
+	}
+	if (!takes || (event.Type != WINDOW_EVENT_MOUSE_MOVE && event.Type != WINDOW_EVENT_MOUSE_DOWN && event.Type != WINDOW_EVENT_MOUSE_UP)) {
+		return(false);
+	}
+
+	UIPointerPosition const position = Pointer_Position(event.X, event.Y);
+	bool const over = position.Inside && Context->GetElementAtPoint(Rml::Vector2f((float)position.X, (float)position.Y)) != nullptr;
+
+	UIReentryGuardClass hooking(InHook);
+	if (event.Type != WINDOW_EVENT_MOUSE_MOVE) {
+		return((over || Input.Has_UI_Mouse()) && Handle_Input_Event(event));
+	}
+	if (over || Context->IsMouseInteracting()) {
+		Rml::Element const * before = Context->GetHoverElement();
+		Context->ProcessMouseMove(position.X, position.Y, Rml_Modifiers(event.Modifiers));
+		MouseInside = true;
+		if (Context->GetHoverElement() != before) {
+			Host.Mark_Overlay_Dirty();
+		}
+	}
+	return(false);
 }
 
 

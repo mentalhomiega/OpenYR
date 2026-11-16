@@ -12,6 +12,7 @@
 #include "rect.h"
 
 #include <string>
+#include <vector>
 
 class ConvertClass;
 class RGBClass;
@@ -105,13 +106,25 @@ void Draw_Hud_Cutout(Surface & surface, ConvertClass & drawer, ShapeSet const * 
 // Draws a ring of the given thickness just outside a rounded tile of the given corner radius.
 void Draw_Hud_Ring(Surface & surface, Rect const & tile, int radius, int pixel, int thickness);
 
+// The ShowFPS counts, one text for each line. The code-drawn counts and the fps document both show them.
+std::vector<std::string> Hud_Frame_Rate_Lines(void);
+
 // The modern interface's icon for the player's side, such as "T0" for the first tab, from the
 // sheets in the ui folder. NULL when there is no sheet for it.
 ShapeSet const * Hud_Icon(char const * name);
 
+// The file of that icon's sheet for the player's side, with the "~T" request that turns its hues to the side's colour
+// when the side's own colour differs from the sheet's: "HUDAT0.SHP", or "HUDAT0~T-38.png" with extension "png".
+std::string Hud_Icon_File(char const * name, char const * extension);
+
 // The hicolor pixels for an outline in the player's side colour and for a bright attention outline.
 int Hud_Side_Pixel(void);
 int Hud_Active_Pixel(void);		// The side colour lightened, to mark the chosen icon.
+
+// The same colours as RGB: a frame's border and inner line, the lightened mark and the panel background.
+void Hud_Frame_Colors(RGBClass & border, RGBClass & shade);
+RGBClass Hud_Active_Color(void);
+RGBClass Hud_Fill_Color(void);
 int Hud_Flash_Pixel(void);
 
 enum HudGlyphType {

@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 /* The lines are placed and sized from the model, in window pixels. */
-#timers
+#lines
 {
 	position: absolute;
 	display: block;

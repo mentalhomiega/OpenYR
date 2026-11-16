@@ -36,7 +36,9 @@ struct UIHudFrameType
 class UIHudElementClass : public UIRmlViewClass
 {
 	public:
-		UIHudElementClass(UIPresenterClass & presenter, char const * document, char const * model);
+		UIHudElementClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model);
+
+		HudElementId Id(void) const {return(ElementId);}
 
 		// Reads the game and sets the model variables whose value changed, placing the document where the layout puts
 		// the element. Returns true when any changed, which is the only thing that makes the overlay draw again.
@@ -45,9 +47,16 @@ class UIHudElementClass : public UIRmlViewClass
 		// Shows or hides the document and sets its opacity in percent. Returns true when either changed.
 		bool Set_Look(bool visible, int opacity);
 
+		// Acts on an intent the document queued, such as the click of a button. Returns true when the element took it.
+		virtual bool Handle(UIIntent const &) {return(false);}
+
 		// A HUD document never takes the keyboard focus from the game.
 		virtual void Show(bool modal) override;
 		virtual void Sync(void) override {}
+
+		// A shown element that the table marks as taking clicks gets the pointer where its document has something under
+		// it; the document's own rules (pointer-events) say where.
+		virtual bool Takes_Pointer(void) const override;
 
 	protected:
 		virtual void Loaded(void) override;
@@ -65,9 +74,14 @@ class UIHudElementClass : public UIRmlViewClass
 		}
 
 	private:
+		HudElementId ElementId;
 		bool LookVisible = true;
 		int LookOpacity = 100;
 };
+
+
+// A CSS length in window pixels for a length in frames, rounded to a whole pixel.
+std::string UI_Hud_Pixels(float frames, float scale);
 
 
 class UIHudClass
@@ -85,6 +99,9 @@ class UIHudClass
 		// Is the element's document up, so that the code that drew the same thing leaves it out?
 		bool Replaces(char const * name) const;
 
+		// Gives an intent a document queued to the element that takes it.
+		void Execute(UIIntent const & intent);
+
 		void Shutdown(void);
 
 	private:
@@ -94,3 +111,7 @@ class UIHudClass
 extern UIHudClass UIHud;
 
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Timers(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Fps(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter);
+bool UI_Hud_Fps_Wanted(void);
+bool UI_Hud_Command_Bar_Wanted(void);

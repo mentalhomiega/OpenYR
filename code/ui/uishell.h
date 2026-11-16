@@ -52,8 +52,9 @@ class UIShellClass
 		UIServiceCallback const * Running_Service(void) const;
 		bool Show_Modeless(UIViewClass & view);
 		void Hide_Modeless(UIViewClass & view);
-		// A HUD document stands over the game for as long as a match is on screen. Unlike a modeless screen it takes no
-		// input, does not make the interface active, and marks the overlay changed only when its owner says so.
+		// A HUD document stands over the game for as long as a match is on screen. Unlike a modeless screen it does not
+		// make the interface active, and it marks the overlay changed only when its owner says so. It takes the mouse only
+		// where its view says it takes the pointer and the document has an element under the pointer; it takes no keys.
 		bool Show_Hud(UIViewClass & view);
 		void Hide_Hud(UIViewClass & view);
 		void Refresh(void);
@@ -110,6 +111,7 @@ class UIShellClass
 		bool Show_Beside(UIViewClass & view, std::vector<UIViewClass *> & list);
 		void Uncover(UIViewClass * covered);
 		void Drain_Deferred(void);
+		bool Handle_Hud_Pointer(WindowEvent const & event);
 		bool Handle_Input_Event(WindowEvent const & event);
 		bool Handle_Mouse_Move(int x, int y, int modifiers);
 		bool Handle_Button_Down(int button, int x, int y, int modifiers);

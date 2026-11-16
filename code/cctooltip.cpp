@@ -21,6 +21,7 @@
 #include "hud.h"
 #include "house.h"
 #include "houstype.h"
+#include "hudlayout.h"
 #include "playercolor.h"
 #include "side.h"
 #include "scheme.h"
@@ -54,17 +55,19 @@ bool CCToolTip::Update(ToolTipText * text)
 
 		Rect * trect;
 		if (Modern_Interface()) {
-			// A tooltip for the build panel sits on the map to the panel's left, level with the pointer.
-			Rect const panel = Hud_Layout().Panel;
-			if (panel.Is_Point_Within(Point2D(text->Pos.X, text->Pos.Y))) {
+			// Each element's Tip rule says where its tooltips show. One for the build panel sits on the map to the panel's
+			// left, level with the pointer.
+			Point2D const at(text->Pos.X, text->Pos.Y);
+			Rect const panel = Hud_Tip_Box(HudTip::LEFT_OF_PANEL, at);
+			if (panel.Is_Valid()) {
 				text->Pos.X = panel.X - text->TextWidth - HUD_TIP_PADDING * 2 - HUD_MARGIN;
 				text->Pos.Y = std::clamp(text->Pos.Y - text->TextHeight / 2, 0, std::max(0, int(ScreenTacticalRect.Height) - text->TextHeight));
 				return(true);
 			}
 
-			// A tooltip for the command bar sits just above the bar.
-			Rect const bar = TabClass::Command_Bar_Frame();
-			if (bar.Is_Point_Within(Point2D(text->Pos.X, text->Pos.Y))) {
+			// One for the command bar sits just above the bar.
+			Rect const bar = Hud_Tip_Box(HudTip::ABOVE_ELEMENT, at);
+			if (bar.Is_Valid()) {
 				text->Pos.X = std::clamp(text->Pos.X - text->TextWidth / 2, 0, std::max(0, int(ScreenTacticalRect.Width) - text->TextWidth - HUD_TIP_PADDING * 2));
 				text->Pos.Y = std::max(0, bar.Y - text->TextHeight - HUD_TIP_PADDING - HUD_MARGIN);
 				return(true);

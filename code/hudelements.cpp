@@ -16,6 +16,7 @@
 
 #include "hud.h"
 #include "sidebar.h"
+#include "video.h"
 
 #include <iterator>
 
@@ -76,6 +77,16 @@ constexpr int CAMEO_WIDTH = SidebarClass::StripClass::OBJECT_WIDTH;
 constexpr int CAMEO_HEIGHT = SidebarClass::StripClass::OBJECT_HEIGHT;
 constexpr int TIMERS_ABOVE_BOTTOM = SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN * 3;
 constexpr int CLASSIC_TIMERS_INSET = 3;
+constexpr int COMMAND_BAR_FRAME_HEIGHT = SidebarClass::COMMAND_BAR_HEIGHT + 6;	// The strip and its frame's border above and below.
+constexpr int DIAGNOSTICS_INSET = 4;		// The frame-rate counts' distance from the screen's top left corner.
+constexpr int FPS_WIDTH = 100;
+constexpr int FPS_HEIGHT = 20;				// Two lines of 10 pixels.
+constexpr int FRAME_GRAPH_GAP = 2;
+constexpr int FRAME_GRAPH_HEIGHT = 40;
+
+// The frame-rate counts and the frame graph under them stand in the top left corner in both interface styles.
+constexpr HudPlacementRule Fps_Placement = Laid_Out(At(HUD_SCREEN, START, START, DIAGNOSTICS_INSET, Fixed(FPS_WIDTH)), At(HUD_SCREEN, START, START, DIAGNOSTICS_INSET, Fixed(FPS_HEIGHT)));
+constexpr HudPlacementRule Frame_Graph_Placement = Laid_Out(At(HUD_FPS, START, START, 0, Fixed(VIDEO_FRAME_TIME_HISTORY)), At(HUD_FPS, END, START, FRAME_GRAPH_GAP, Fixed(FRAME_GRAPH_HEIGHT)));
 
 constexpr unsigned ALL_SETTINGS = HUD_SETTING_OFFSET | HUD_SETTING_SCALE | HUD_SETTING_OPACITY | HUD_SETTING_VISIBLE;
 
@@ -184,10 +195,11 @@ constexpr HudElementType Elements[] = {
 		.Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
-		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Kind = HudKind::OLD,
-		.Modern = Reported(HudReport::COMMAND_BAR_FRAME, HudTip::ABOVE_ELEMENT),
+		// The modern bar is a document and takes the settings. The classic strip stays old code, which places its own buttons.
+		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::COMMAND_BAR_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(COMMAND_BAR_FRAME_HEIGHT)), HudTip::ABOVE_ELEMENT),
 		.Classic = Reported(HudReport::COMMAND_BAR_STRIP, HudTip::UNDER_POINTER),
-		.Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
 	},
 	{
 		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right.
@@ -208,14 +220,16 @@ constexpr HudElementType Elements[] = {
 		.Layer = LAYER_TOOLTIP,
 	},
 	{
-		.Id = HUD_FPS, .Name = "fps", .Kind = HudKind::OLD,
-		.Modern = Placed(OWN), .Classic = Placed(OWN),
-		.Layer = LAYER_DIAGNOSTICS,
+		// The ShowFPS counts: the render rate and the game rate.
+		.Id = HUD_FPS, .Name = "fps", .Kind = HudKind::DOCUMENT,
+		.Modern = Fps_Placement, .Classic = Fps_Placement,
+		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},
 	{
-		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Kind = HudKind::OLD,
-		.Modern = Placed(OWN), .Classic = Placed(OWN),
-		.Layer = LAYER_DIAGNOSTICS,
+		// The ShowFrameGraph graph, under the counts. The game draws it on the frame.
+		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Kind = HudKind::GAME,
+		.Modern = Frame_Graph_Placement, .Classic = Frame_Graph_Placement,
+		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},
 	{
 		.Id = HUD_REPLAY_LABEL, .Name = "replay-label", .Kind = HudKind::OLD,

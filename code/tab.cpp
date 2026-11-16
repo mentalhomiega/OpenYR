@@ -52,6 +52,7 @@
 #include "globals.h"
 #include "hud.h"
 #include "house.h"
+#include "hudlayout.h"
 #include "init.h"
 #include "language/language.h"
 #include "mixfile.h"
@@ -65,8 +66,10 @@
 #include "surface.h"
 #include "techno.h"
 #include "uicontrol.h"
+#include "ui/hud/uihud.h"
 #include "viewzoom.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
@@ -81,6 +84,9 @@ ShapeButtonClass TabClass::CommandButtons[COMMAND_COUNT];
 ShapeButtonClass TabClass::ToggleButton;
 int TabClass::CommandSlot[COMMAND_COUNT];
 bool TabClass::IsCommandButtonListed[COMMAND_COUNT];
+bool TabClass::IsCommandButtonShown[COMMAND_COUNT];
+bool TabClass::WasCommandDocument = false;
+Rect TabClass::CommandDocumentBox;
 bool TabClass::IsToggleListed = false;
 bool TabClass::IsCommandBarOpen = true;
 bool TabClass::IsCommandIcons = false;
@@ -252,6 +258,7 @@ void TabClass::AI(KeyNumType &input, Point2D const & xy)
 	}
 
 	Credits.AI();
+	Track_Command_Bar_Document();
 	if (IsCommandIcons) {
 		for (int index = 0; index < COMMAND_COUNT; index++) {
 			CommandButtons[index].Track_Hover(xy);
@@ -409,6 +416,7 @@ void TabClass::Init_IO(void)
 
 	for (int index = 0; index < COMMAND_COUNT; index++) {
 		IsCommandButtonListed[index] = false;
+		IsCommandButtonShown[index] = false;
 	}
 	IsToggleListed = false;
 	Place_Command_Buttons();
@@ -489,12 +497,98 @@ Rect TabClass::Command_Bar_Frame(void)
 bool TabClass::Command_Button_Center(char const * name, Point2D & center)
 {
 	for (int index = 0; index < COMMAND_COUNT; index++) {
-		if (std::strcmp(name, CommandNames[index]) == 0 && IsCommandButtonListed[index]) {
-			center = Point2D(CommandButtons[index].X + CommandButtons[index].Width / 2, CommandButtons[index].Y + CommandButtons[index].Height / 2);
+		if (std::strcmp(name, CommandNames[index]) == 0 && IsCommandButtonShown[index]) {
+			Rect const box = Command_Button_Rect(index);
+			center = Point2D(box.X + box.Width / 2, box.Y + box.Height / 2);
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Is the bar drawn by its HUD document, with its buttons as the document's, rather than by this class?
+/// </summary>
+bool TabClass::Command_Bar_Is_Document(void)
+{
+	return(UIHud.Replaces("command-bar"));
+}
+
+
+bool TabClass::Command_Bar_Uses_Icons(void)
+{
+	return(IsCommandIcons && Command_Bar_Art_Ready());
+}
+
+
+/// <summary>
+/// The button's place in frame pixels: its gadget's, or inside the HUD element's box when the document draws the bar,
+/// at the element's scale.
+/// </summary>
+Rect TabClass::Command_Button_Rect(int index)
+{
+	ShapeButtonClass const & button = CommandButtons[index];
+	if (!Command_Bar_Is_Document()) {
+		return(Rect(button.X, button.Y, button.Width, button.Height));
+	}
+
+	HudLayoutClass layout(Hud_Current_Input(true));
+	Rect const box = layout.Box(HUD_COMMAND_BAR);
+	int const scale = layout.Applied_Settings(HUD_COMMAND_BAR).Scale;
+	int const pitch = HUD_BUTTON_SIZE + HUD_BUTTON_GAP;
+	return(Rect(box.X + (COMMAND_ICON_PAD + CommandSlot[index] * pitch) * scale / 100, box.Y + COMMAND_ICON_PAD * scale / 100,
+		HUD_BUTTON_SIZE * scale / 100, HUD_BUTTON_SIZE * scale / 100));
+}
+
+
+std::vector<TabClass::CommandBarButton> TabClass::Command_Bar_Buttons(void)
+{
+	std::vector<CommandBarButton> buttons;
+	for (int index = 0; index < COMMAND_COUNT; index++) {
+		if (IsCommandButtonShown[index]) {
+			buttons.push_back({index, CommandNames[index], CommandIconCodes[index], Command_Button_Rect(index), CommandButtons[index].Is_Disabled()});
+		}
+	}
+	std::sort(buttons.begin(), buttons.end(), [](CommandBarButton const & left, CommandBarButton const & right) {
+		return(CommandSlot[left.Index] < CommandSlot[right.Index]);
+	});
+	return(buttons);
+}
+
+
+void TabClass::Press_Command_Button(int index)
+{
+	if (index >= 0 && index < COMMAND_COUNT && IsCommandButtonShown[index] && !CommandButtons[index].Is_Disabled()) {
+		Do_Command(CommandButtonType(index));
+	}
+}
+
+
+bool TabClass::Disable_Command_Button(char const * name, bool disabled)
+{
+	for (int index = 0; index < COMMAND_COUNT; index++) {
+		if (std::strcmp(name, CommandNames[index]) == 0) {
+			disabled ? CommandButtons[index].Disable() : CommandButtons[index].Enable();
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Hands the bar's buttons to its HUD document, or takes them back, when the document comes or goes or moves.
+/// </summary>
+void TabClass::Track_Command_Bar_Document(void)
+{
+	bool const document = Command_Bar_Is_Document();
+	Rect const box = document ? Hud_Place(HUD_COMMAND_BAR).Box : Rect(0, 0, 0, 0);
+	if (document != WasCommandDocument || box != CommandDocumentBox) {
+		WasCommandDocument = document;
+		CommandDocumentBox = box;
+		Place_Command_Buttons();
+	}
 }
 
 
@@ -525,6 +619,8 @@ void TabClass::Place_Command_Buttons(void)
 		IsToggleListed = toggle;
 	}
 
+	bool const document = Command_Bar_Is_Document();
+
 	// The modern icon bar has no end cap and stays open.
 	int backwidth = ready ? ButtonBackShape->Get_Width() : 0;
 	int pitch = IsCommandIcons ? HUD_BUTTON_SIZE + HUD_BUTTON_GAP : backwidth;
@@ -543,22 +639,26 @@ void TabClass::Place_Command_Buttons(void)
 		button.Set_Position(x, y);
 		button.Flag_To_Redraw();
 
-		if (shown != IsCommandButtonListed[index]) {
-			if (shown) {
+		// A document takes the clicks of its buttons, so only the tooltips stay with this class.
+		bool const listed = shown && !document;
+		if (listed != IsCommandButtonListed[index]) {
+			if (listed) {
 				button.Zap();
 				Add_A_Button(button);
 			} else {
 				Remove_A_Button(button);
 			}
-			IsCommandButtonListed[index] = shown;
+			IsCommandButtonListed[index] = listed;
 		}
+		IsCommandButtonShown[index] = shown;
 
 		if (ToolTips != NULL) {
 			if (shown) {
 				ToolTip tooltip;
 				tooltip.ID = button.ID;
 				tooltip.Text = TXT_NONE;
-				tooltip.Region.Set(button.X, button.Y, button.Width, button.Height);
+				Rect const box = Command_Button_Rect(index);
+				tooltip.Region.Set(box.X, box.Y, box.Width, box.Height);
 				ToolTips->Replace(&tooltip);
 			} else {
 				ToolTips->Remove(button.ID);
@@ -615,7 +715,9 @@ void TabClass::Draw_Command_Bar(void)
 			Map.Place_Command_Buttons();
 			layout = Command_Bar_Layout();
 		}
-		Draw_Hud_Frame(*CompositeSurface, Command_Bar_Frame());
+		if (!Command_Bar_Is_Document()) {
+			Draw_Hud_Frame(*CompositeSurface, Command_Bar_Frame());
+		}
 		if (IsCommandBarOpen && !IsCommandIcons) {
 			for (int slot = 0; slot < layout.Slots; slot++) {
 				Draw_Shape(*CompositeSurface, *SidebarDrawer, ButtonBackShape, 0, Point2D(layout.ButtonX + slot * ButtonBackShape->Get_Width(), layout.Y), clip);

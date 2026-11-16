@@ -737,6 +737,18 @@ void TrueColour_Note_Shape(void const * data, char const * name)
 /// Names the sheet of a shape with its hues turned by a number of degrees, for the shape lookups
 /// that stand in a PNG sheet for a missing SHP. A turn of zero returns the name unchanged.
 /// </summary>
+std::string TrueColour_Strip_Tint(std::string const & name, int & degrees)
+{
+	return(Strip_Tint(name, degrees));
+}
+
+
+void TrueColour_Tint_Pixels(std::vector<std::uint32_t> & pixels, int degrees)
+{
+	Tint_Pixels(pixels, degrees);
+}
+
+
 std::string TrueColour_Tinted_Name(char const * name, int degrees)
 {
 	std::string text = name;

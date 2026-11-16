@@ -15,6 +15,7 @@
 #include "data.h"
 #include "dbgprint.h"
 #include "rawfile.h"
+#include "truecolour.h"
 #include "ui/rml/rmlimage.h"
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -358,8 +359,10 @@ UIImageResult UI_Load_Image(char const * name, std::vector<unsigned char> & rgba
 		return(UI_IMAGE_UNREADABLE);
 	}
 
+	// A picture name may carry the "~T<degrees>" request that turns its hues, as the HUD's icon sheets do for the side.
+	int degrees = 0;
 	std::vector<unsigned char> encoded;
-	if (!Read_Whole_File(name, encoded)) {
+	if (!Read_Whole_File(TrueColour_Strip_Tint(name, degrees).c_str(), encoded)) {
 		return(UI_IMAGE_MISSING);
 	}
 
@@ -388,6 +391,13 @@ UIImageResult UI_Load_Image(char const * name, std::vector<unsigned char> & rgba
 
 	rgba.assign(pixels, pixels + (size_t)width * (size_t)height * 4);
 	stbi_image_free(pixels);
+
+	if (degrees != 0) {
+		std::vector<std::uint32_t> words((size_t)width * (size_t)height);
+		std::memcpy(words.data(), rgba.data(), rgba.size());
+		TrueColour_Tint_Pixels(words, degrees);
+		std::memcpy(rgba.data(), words.data(), rgba.size());
+	}
 
 	for (size_t index = 0; premultiply && index < rgba.size(); index += 4) {
 		unsigned int alpha = rgba[index + 3];

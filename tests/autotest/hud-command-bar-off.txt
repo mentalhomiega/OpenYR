@@ -1,0 +1,27 @@
+; The command bar with HudFramework no: the buttons' boxes, clicks on Team01 and a disabled button. Two player infantry are selected and a click on
+; Team01 makes them team 1. With the power plant selected instead, a second click on Team01 selects the team again, as the gadget's click does.
+; Expected: the same commandbuttons boxes and the same selected lines with the framework on and off (2 E1, then 1 GAPOWR, then 2 E1); the click on
+; Team01 once it is disabled changes nothing (selected stays 1 GAPOWR). Guard is shown disabled in the second picture.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-command-bar-off.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=no" -Filter "AUTOTEST   command|AUTOTEST   selected|AUTOTEST hudlayout command|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+25 grantunit E1 58 38
+26 grantunit E1 59 38
+30 view 56 40
+40 hudlayout
+50 commandbuttons
+60 select E1
+70 selected
+80 commandbutton Team01
+90 select GAPOWR
+100 selected
+110 commandbutton Team01
+120 selected
+130 select GAPOWR
+140 commanddisable Team01 1
+150 commanddisable Guard 1
+160 commandbutton Team01
+170 selected
+180 commandbuttons
+190 windowshot cbar-off-2
+200 quit

@@ -137,6 +137,7 @@ class GadgetClass : public LinkClass
 		*/
 		virtual void Disable(void);
 		virtual void Enable(void);
+		bool Is_Disabled(void) const {return(IsDisabled);}
 		virtual unsigned Get_ID(void) const {return(0);};
 		virtual void Flag_To_Redraw(void);
 		virtual void Peer_To_Peer(unsigned , KeyNumType & , ControlClass & ) {};

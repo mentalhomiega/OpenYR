@@ -13,6 +13,7 @@
 
 #include "rect.h"
 
+#include <optional>
 #include <span>
 
 class INIClass;
@@ -100,7 +101,8 @@ enum class HudMeasure : unsigned char
 {
 	NONE,
 	TIMER_WIDTH,	// The widest line of the timer list.
-	TIMER_HEIGHT	// The timer list's lines.
+	TIMER_HEIGHT,	// The timer list's lines.
+	COMMAND_BAR_WIDTH	// The command bar's frame around the buttons it shows.
 };
 
 
@@ -115,7 +117,6 @@ enum class HudReport : unsigned char
 	CLASSIC_POWER_BAR,
 	CLASSIC_TABS,
 	CLASSIC_GRID,
-	COMMAND_BAR_FRAME,
 	COMMAND_BAR_STRIP
 };
 
@@ -133,7 +134,7 @@ enum class HudTip : unsigned char
 // The settings a player can give an element. Each is a key in the element's own section of RA2MD.INI.
 enum HudSettingBits : unsigned
 {
-	HUD_SETTING_OFFSET = 1,		// OffsetX and OffsetY, in frame pixels, right and down.
+	HUD_SETTING_OFFSET = 1,		// OffsetX and OffsetY, in interface units, right and down.
 	HUD_SETTING_SCALE = 2,		// Scale, in percent of the natural size.
 	HUD_SETTING_OPACITY = 4,	// Opacity, in percent.
 	HUD_SETTING_VISIBLE = 8		// Visible.
@@ -177,6 +178,7 @@ struct HudElementType
 	// case, such as HudTimers.
 	char const * Name = nullptr;
 	HudKind Kind = HudKind::OLD;
+	std::optional<HudKind> ClassicKind;	// What draws it in the classic style when that differs from Kind.
 	HudPlacementRule Modern;
 	HudPlacementRule Classic;
 	unsigned Settings = 0;		// HudSettingBits.
@@ -220,6 +222,7 @@ struct HudPlacement
 std::span<HudElementType const> Hud_Elements(void);
 HudElementType const & Hud_Element(HudElementId id);
 HudPlacementRule const & Hud_Placement_Rule(HudElementId id, bool modern);
+HudKind Hud_Kind(HudElementId id, bool modern);
 char const * Hud_Kind_Name(HudKind kind);
 char const * Hud_Place_Name(HudPlace place);
 
@@ -270,6 +273,16 @@ HudLayoutInput Hud_Current_Input(bool player_settings);
 
 // The element as the layout places it on the screen as it stands, with the player's settings and the previews shown.
 HudPlacement Hud_Place(HudElementId id);
+
+// The element as it is drawn now. The player's settings apply only while HudFramework is on; with it off, the old code
+// draws the defaults and ignores them.
+HudPlacement Hud_Drawn_Place(HudElementId id);
+
+// Does an element that takes clicks hold the point, so that the map does not? A point is in frame pixels.
+bool Hud_Takes_Click_At(Point2D const & point);
+
+// The box of the element whose tooltips show by the given rule and that holds the point, or an empty rectangle.
+Rect Hud_Tip_Box(HudTip tip, Point2D const & point);
 
 // The player's settings for an element, with any value a settings screen previews in place of the saved one.
 HudElementSettings Hud_Effective_Settings(HudElementId id);

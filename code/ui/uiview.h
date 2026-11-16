@@ -30,6 +30,9 @@ class UIViewClass
 		virtual bool Is_Shown(void) const = 0;
 		virtual void Placed(void) {}
 
+		// Does the view, shown beside the game, take the pointer where something of it is under the pointer?
+		virtual bool Takes_Pointer(void) const { return(false); }
+
 		virtual float Reveal_Width(void) const { return(0.0f); }
 		virtual void Reveal_To(float width) { (void)width; }
 		virtual void Reveal_Done(void) {}
