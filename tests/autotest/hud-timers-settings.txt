@@ -1,0 +1,25 @@
+; HudFramework=yes with the timers moved 40 right and 30 up, at twice their size and half opacity, from the [HudTimers] settings. The player's Nuke and
+; Iron Curtain and the computer's Nuke are ready and a mission timer counts down. The Visible setting is then previewed off and reverted.
+; Expected: hudlayout gives the timers 46,904 234x96 with opacity 50 (anchored at 46,1000, three lines of 32 pixels); the document texts start at
+; 46,904 with lines 32 pixels apart, and the document logs opacity 0.50; with Visible previewed off the timers line ends in "hidden" and
+; hudtexts logs no document; after the revert the document shows the three texts again.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-timers-settings.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`nHudFramework=yes`n[HudTimers]`nOffsetX=40`nOffsetY=-30`nScale=200`nOpacity=50" -Filter "AUTOTEST hudlayout timers|AUTOTEST hud|AUTOTEST   timerlines|UIHud|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+40 grant NukeSpecial
+41 grant IronCurtainSpecial
+42 grantai NukeSpecial
+43 trigaction 27 600 0
+60 timerlines
+61 hudlayout
+62 hudtexts
+63 windowshot hud-timers-settings-1
+70 hudpreview HudTimers.Visible 0
+80 hudlayout
+81 hudtexts
+90 hudrevert
+100 hudlayout
+101 hudtexts
+110 quit

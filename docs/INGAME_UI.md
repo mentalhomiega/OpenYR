@@ -69,9 +69,8 @@ the same arrangement whether or not the map is zoomed:
 4. **Input.** The panel and the command bar are hit-tested before the map: a click inside a panel's
    rectangle goes to the panel's buttons and never reaches the map, and the mouse over a panel shows
    the normal arrow. Edge scrolling stays at the screen edges.
-5. **Layout.** One function computes every panel rectangle from the screen size (and later a UI
-   scale), and everything else reads those rectangles, so a resize or a change of side only reruns
-   it.
+5. **Layout.** The HUD layout computes every panel rectangle from the screen size, and everything
+   else reads those rectangles, so a resize or a change of side only reruns it (see "HUD framework").
 
 ## Option
 
@@ -115,19 +114,102 @@ instead of with `Tactical::Draw_Super_Timers`. The default `no` loads no documen
 row on the Graphics page, and a change takes effect on the next interface pass.
 
 The lines and their owner colours come from `Tactical::Super_Timer_Lines`, which both drawing paths read. The document
-is placed from `Tactical::Super_Timer_Layout` in window pixels (frame pixels times the interface scale), so it stands
-where the code-drawn list stands: bottom left above the command bar in the modern interface, and bottom right with
-right-aligned text in the classic one. It uses the interface font and a dark plate behind each line in place of the
+is placed from the HUD layout's `timers` element in window pixels (frame pixels times the interface scale), so at the
+default settings it stands where the code-drawn list stands: bottom left above the command bar in the modern interface,
+and bottom right with right-aligned text in the classic one. It uses the interface font and a dark plate behind each line in place of the
 bitmap font's outline.
 
 `code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen and the
 setting is on, hides it at the menus, and calls the element's `Update` before every interface pass. An element is a
-subclass of `UIHudElementClass` with its data model, plus a document in `ui/`. `Update` assigns model variables through
+subclass of `UIHudElementClass` with its data model, plus a document in `ui/`. The host applies the element's Visible
+and Opacity settings to the whole document; `Update` places the document from the layout and assigns model variables through
 `Assign`, which marks a variable changed only when its value differs, and returns true when something changed; only
 then does the host mark the overlay dirty, from the draw (`Present_Changes`) so that the draw's own present shows it. The timers' text changes once a second. A HUD document takes no input and
 does not count as an open screen: it has the class `hud`, `pointer-events: none`, and never takes the keyboard focus.
 
 The autotest command `hudtexts` logs what the document shows ([AUTOTEST.md](AUTOTEST.md)).
+
+## HUD framework
+
+Every in-game interface element is one entry of the table in `code/hudelements.cpp`. One layout, `HudLayoutClass` in
+`code/hudlayout.h`, turns that table, the frame size, the interface style, the cameo rows and the player's settings into
+rectangles in frame pixels. The build panel's rectangles (`Hud_Layout_For_Frame`), the code-drawn timer list
+(`Tactical::Super_Timer_Layout`) and the timers document all read it. At the default settings it gives the rectangles
+the hand-written layout gave, in both interface styles and at 640x480, 1280x720, 1920x1080 and 3840x2160; the scripts
+`hud-layout-modern` and `hud-layout-classic` pin them.
+
+### The element table
+
+An entry holds data only, so that a mod file can later replace an entry by its name. Its fields:
+
+| Field | Meaning |
+|---|---|
+| `Id` | The element's `HudElementId`; the table lists the elements in id order. |
+| `Name` | The stable name, also the element's name in the `hudlayout` log, such as `build-panel`. |
+| `Kind` | `DOCUMENT` (an RmlUi document), `GAME` (the game's own drawing, kept on purpose: the map, the radar, the cameo grid) or `OLD` (code not yet converted). |
+| `Modern`, `Classic` | The placement in each interface style, below. |
+| `Settings` | The settings the player can give the element: offset, scale, opacity, visible. |
+| `Layer` | The drawing order; a higher layer draws over a lower one. |
+| `TakesClicks` | A click inside the element goes to it and never reaches the map. |
+
+A placement's `Place` says how the element stands in that style:
+
+| Place | Meaning |
+|---|---|
+| `LAYOUT` | The layout places it from its `X` and `Y` rules. |
+| `REPORTED` | Old code places it, and the layout reports the rectangle that code uses (`Report` names which). |
+| `OWN` | Old code places it inside its drawing, with no rectangle to report. |
+| `WORLD`, `POINTER` | It follows objects on the map, or the mouse pointer. |
+| `SCREEN` | It is a screen or dialog of its own over the game. |
+| `ABSENT` | The style does not show it. |
+
+A placement's `Tip` says where the element's tooltips show: left of the build panel, just above the element, or under
+the pointer.
+
+Each axis rule (`X`, `Y`) holds one edge of the element (`Edge`: start, centre or end) a number of pixels (`Offset`)
+from an edge of a target (`Target`: the screen or another element, `TargetEdge`). It gives the element's length one of
+five ways: a fixed size, a size per cameo row, the length of another element plus some pixels, up to another element's
+edge, or measured from what the element shows. The held edge does not move when the element changes size, so the
+timers, held by their bottom edge, grow upward. An element anchored to another element moves with it.
+
+The table lists the map; the build panel and its parts (`button-row`, `panel-buttons`, `options-button`, `radar`,
+`readouts`, `credits`, `power-readout`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
+`command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
+`object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
+layout places the build panel, its parts and the timers. The command bar and the classic sidebar's parts are reported
+from the old code; the rest have no rectangle yet.
+
+### Adding an element
+
+1. Add its id to `HudElementId` in `code/hudlayout.h` and its entry to the table at the same place.
+2. Give it a placement for each interface style, its settings, its layer and whether it takes clicks.
+3. For a document, write the `UIHudElementClass` subclass and list it with its id in `Entries` in
+   `code/ui/hud/uihud.cpp`; its `Update` places the document from the `HudLayoutClass` it is given. For code drawing,
+   read the rectangle from `Hud_Place(id)`, or from one `HudLayoutClass` when several elements are needed in a frame.
+4. Run the `hudlayout` scripts at the sizes above and record their logs.
+
+### Settings
+
+Each setting an element takes is a key in its own section of `RA2MD.INI`, named `Hud` and the element's name in camel
+case, so the timers' keys are in `[HudTimers]`:
+
+| Key | Values | Default |
+|---|---|---|
+| `OffsetX`, `OffsetY` | Pixels of the frame to move the element right and down, -4096 to 4096. | 0 |
+| `Scale` | The element's size in percent of its natural size, 25 to 400. | 100 |
+| `Opacity` | Percent, 0 to 100. | 100 |
+| `Visible` | `yes` or `no`. | `yes` |
+
+The defaults leave the interface as it was. The keys are made from the table with the settings registry's `Setting`
+rows ([SETTINGS.md](SETTINGS.md)) and held in `Options.HudElements`. Each key is also a settings preview named after its
+section and key, such as `HudTimers.OffsetX`: a preview changes the layout at once, and a revert, as Cancel on a
+settings screen does, puts back the saved value. The autotest commands `hudpreview` and `hudrevert` do the same. No
+settings page shows these keys yet.
+
+Only the timers take settings so far. With `HudFramework=yes` the timers document follows all four. With
+`HudFramework=no` the code-drawn timer list ignores them and stands at its default place, while `hudlayout` still
+reports the rectangle the settings give. The build panel's rows and opacity stay the `SidebarRows` and `SidebarOpacity`
+keys.
 
 ## Steps
 

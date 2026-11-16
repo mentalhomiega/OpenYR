@@ -35,6 +35,9 @@ A command runs once the game frame reaches its frame, in file order.
 | `grantunit <TypeID> x y` | Like `spawn`, but the object belongs to the player, so `move` and `strike` order it |
 | `chargeai <SuperWeaponTypeID> <percent>` | Sets the charge of the first computer house's super weapon that has a construction yard, as a SetSuperCharge trigger action does (`SuperClass::Set_Charge`). The log gets `ready` and `suspended` |
 | `hudtexts` | Writes the texts of the HUD documents on show; see below |
+| `hudlayout` | Writes every element of the HUD element table as `hudlayout <name> <kind> <x>,<y> <w>x<h>` in frame pixels, with ` opacity <percent>` and ` hidden` when its settings say so, or `hudlayout <name> <kind> <place>` for an element the layout has no rectangle for (`absent`, `own`, `world`, `pointer`, `screen`). A first line gives the frame size, the interface style and the cameo rows ([INGAME_UI.md](INGAME_UI.md#hud-framework)) |
+| `hudpreview <setting> <value>` | Previews a HUD element setting named as its section and key, such as `HudTimers.OffsetX`, as a settings screen does; 0 and 1 for `Visible` |
+| `hudrevert` | Reverts every previewed setting, as Cancel on a settings screen does |
 | `timerlines` | Writes each line of the timer list the screen shows, lowest first, as `timerline <n> "<text>" scheme <name>`, then `timerlines <count>`. Both drawing paths show this list |
 | `timers` | Writes each present `ShowTimer=yes` super weapon of every house as `timer <type> of <country> player <0/1> ally <0/1> seen <0/1>`; `seen` tells whether the player sees its countdown under `SW.TimerVisibility` |
 | `nukeflash` | Writes `nukeflash frame <n> in <0/1> out <0/1>`: whether the map-wide nuclear flash is fading in or fading out |
@@ -395,7 +398,7 @@ The menu script step `ui hudrows` logs `AUTOTEST hud rows <rows> saved <setting>
 rows the build panel uses at that moment, including a preview still open. The second is the `SidebarRows` setting.
 Use it to check a settings screen after a `ui choose`, `ui click` or cancel.
 
-The `hudtexts` command, or the menu script step `ui hudtexts`, logs each text of the HUD documents on show as `AUTOTEST hud text "<text>" at <x>,<y> size <w>x<h> color #<rrggbb>`, with the border box in window pixels, then `AUTOTEST hud documents <n> texts <n>`. With `HudFramework=no` it logs no document.
+The `hudtexts` command, or the menu script step `ui hudtexts`, logs each text of the HUD documents on show as `AUTOTEST hud text "<text>" at <x>,<y> size <w>x<h> color #<rrggbb>`, with the border box in window pixels, then `AUTOTEST hud documents <n> texts <n>`. A document whose opacity is below 1 also logs `AUTOTEST hud document opacity <value>`, and a hidden one is left out. With `HudFramework=no` it logs no document.
 
 The menu script step `ui checked <id>` logs `AUTOTEST checked <id> 1` or `0`, for whether the element has its `checked`
 attribute. A check box has it while ticked.

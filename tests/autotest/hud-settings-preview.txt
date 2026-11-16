@@ -1,0 +1,19 @@
+; Previews HUD element settings as a settings screen does, then reverts them as Cancel does, with HudFramework at its default (off). The player's
+; Nuke is ready, so the timer list has a line and a size.
+; Expected: the timers rectangle goes from 6,654 117x16 to 106,638 234x32 while HudTimers.OffsetX and HudTimers.Scale are previewed (its
+; bottom left corner stays 100 pixels right of where it was), every other rectangle stays the same, and after hudrevert every rectangle
+; matches the first hudlayout again. The timer lines are the same throughout and
+; no HUD document is shown.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-settings-preview.txt -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST hud|AUTOTEST   timerlines|UIHud|Exception"
+10 command CenterBase
+20 grant NukeSpecial
+40 timerlines
+41 hudlayout
+50 hudpreview HudTimers.OffsetX 100
+51 hudpreview HudTimers.Scale 200
+60 hudlayout
+61 hudtexts
+70 hudrevert
+80 hudlayout
+81 timerlines
+90 quit

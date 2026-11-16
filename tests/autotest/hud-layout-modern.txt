@@ -1,0 +1,6 @@
+; Logs every in-game interface element of the HUD layout in the modern interface at its default settings: name, kind and rectangle in frame pixels,
+; or how the element is placed when the layout has no rectangle for it.
+; Expected: the build panel at the top right (1030,0 250x412 at 1280x720 with 4 rows), its parts inside it, the command bar and the timers' anchor at the bottom left.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-layout-modern.txt -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST hudlayout|Exception"
+30 hudlayout
+40 quit

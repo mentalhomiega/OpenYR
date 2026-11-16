@@ -4,7 +4,9 @@ Each converted client setting is one table entry in `code/optionsettings.cpp`. F
 engine reads and writes the `RA2MD.INI` key, builds its row on a settings page and greys the row.
 The registry code is in `code/settingregistry.h`, and the page rows are in `code/ui/uisettingrows.h`.
 
-Settings that are not converted stay in `OptionsClass::Load_Settings` and `Save_Settings`. Settings
+Settings that are not converted stay in `OptionsClass::Load_Settings` and `Save_Settings`. The in-game interface
+elements' own settings, such as `[HudTimers] OffsetX=`, are made from the HUD element table with the same `Setting`
+rows ([INGAME_UI.md](INGAME_UI.md#hud-framework)); they are not entries of `Settings[]`. Settings
 that affect simulation stay out of the registry: its load path is for presentation settings, and a
 converted setting must keep its key, default and value format.
 
@@ -101,5 +103,5 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted so far
 
-The `[Video]` GPU group (`GpuRender` to `WeatherStrength`, with the five GPU voxel keys), `SteadyVoxelPlacement`, `ShadowStacking`, `RenderThread`, `FastestGpu` and `PerfOverlay`, and the two `[Options]` path search keys `ParallelPaths` and `PathThreads`. `RenderThread`, `FastestGpu` and the path search keys are the rows of the Performance page. `HudFramework` is a row on the Graphics page. `.Names` and `.Number`
+The `[Video]` GPU group (`GpuRender` to `WeatherStrength`, with the five GPU voxel keys), `SteadyVoxelPlacement`, `ShadowStacking`, `RenderThread`, `FastestGpu` and `PerfOverlay`, and the two `[Options]` path search keys `ParallelPaths` and `PathThreads`. `RenderThread`, `FastestGpu` and the path search keys are the rows of the Performance page. `HudFramework` is a row on the Graphics page. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` are declared without rows, since the Display page shows them with its own. `.Names` and `.Number`
 cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.

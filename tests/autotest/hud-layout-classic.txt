@@ -1,0 +1,6 @@
+; Logs every in-game interface element of the HUD layout in the classic interface at its default settings: name, kind and rectangle in frame pixels,
+; or how the element is placed when the layout has no rectangle for it.
+; Expected: no build panel; the classic sidebar column, its radar, buttons, tabs and cameos as the old code places them; the timers' anchor at the bottom right.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-layout-classic.txt -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic" -Filter "AUTOTEST hudlayout|Exception"
+30 hudlayout
+40 quit
