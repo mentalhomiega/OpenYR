@@ -42799,7 +42799,7 @@ ShowFPS:
       default_candidate: 'no'
       declared_in: OptionsClass
       member: ShowFPS
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 ShowFrameGraph:
@@ -42817,7 +42817,7 @@ ShowFrameGraph:
       default_candidate: 'no'
       declared_in: OptionsClass
       member: ShowFrameGraph
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 ShowHidden:
@@ -43090,8 +43090,8 @@ SidebarOpacity:
     _provenance:
       default_candidate: null
       declared_in: OptionsClass
-      member: null
-      source: code/options.cpp
+      member: SidebarOpacity
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 SidebarPCX:
@@ -43126,7 +43126,7 @@ SidebarRows:
       default_candidate: null
       declared_in: OptionsClass
       member: SidebarRows
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 SidebarSorting:
