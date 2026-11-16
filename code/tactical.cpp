@@ -4717,27 +4717,28 @@ static void Format_Timer_Line(char * buffer, std::size_t size, char const * labe
 
 
 /// <summary>
-/// Lists the countdown of every ShowTimer superweapon a house holds, where SW.TimerVisibility lets the player see it, in the bottom right corner of the screen, one line each in the owner's colors, as "name  minutes:seconds", with hours
+/// Gives where the timer list stands. The timers are screen-space text at a fixed size, not part of the zoomed
+/// battlefield. The modern interface's build panel covers the bottom right, so its list stands in the bottom left
+/// above the command bar instead.
+/// </summary>
+Tactical::SuperTimerLayout Tactical::Super_Timer_Layout(void)
+{
+	if (Modern_Interface()) {
+		return(SuperTimerLayout{false, HUD_MARGIN, SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN * 3, 16});
+	}
+	return(SuperTimerLayout{true, 3, 0, 16});
+}
+
+
+/// <summary>
+/// Lists the countdown of every ShowTimer superweapon a house holds, where SW.TimerVisibility lets the player see it, one line each in the owner's colors, as "name  minutes:seconds", with hours
 /// in front once there are any (TacticalClass::DrawTimer, 0x6D4B50). Weapons
 /// of passive houses are left out, as is a suspended weapon that is still fully uncharged in a
-/// campaign.
+/// campaign. The mission timer leads the list.
 /// </summary>
-void Tactical::Draw_Super_Timers(void)
+std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 {
-	int line = 0;
-
-	// The timers are drawn on the screen surface at a fixed size, not on the zoomed battlefield.
-	// The modern interface's build panel covers the bottom right, so its list stands in the bottom
-	// left above the command bar instead.
-	Rect const screen = LogicalSurface->Get_Rect();
-	bool const modern = Modern_Interface();
-	TextPrintType const align = modern ? TextPrintType(0) : TPF_RIGHT;
-	auto place = [&](int index) {
-		if (modern) {
-			return(Point2D(HUD_MARGIN, screen.Height - SidebarClass::COMMAND_BAR_HEIGHT - HUD_MARGIN * 3 - 16 * (index + 1)));
-		}
-		return(Point2D(screen.Width - 3, screen.Height - 16 * (index + 1)));
-	};
+	std::vector<SuperTimerLine> lines;
 
 	/*
 	**	The mission timer leads the list, under the label a trigger action gave it, and turns red
@@ -4751,8 +4752,7 @@ void Tactical::Draw_Super_Timers(void)
 		bool const urgent = (int)Scen->MissionTimer < TICKS_PER_MINUTE * Rule->TimerWarning;
 		ColorScheme * scheme = urgent ? Fetch_Scheme_By_Name("Red") : NULL;
 		if (scheme == NULL) scheme = ColorSchemes[House_Display_Scheme(PlayerPtr)];
-		Simple_Text_Print(buffer, *LogicalSurface, screen, place(line), scheme, 0, (TextPrintType)(align | TPF_EFNT | TPF_FULLSHADOW), 1);
-		line++;
+		lines.push_back({buffer, scheme});
 	}
 
 	for (int h = 0; h < Houses.Count(); h++) {
@@ -4775,9 +4775,28 @@ void Tactical::Draw_Super_Timers(void)
 			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1)) {
 				scheme = Fetch_Scheme_By_Name("Grey");
 			}
-			Simple_Text_Print(buffer, *LogicalSurface, screen, place(line), scheme, 0, (TextPrintType)(align | TPF_EFNT | TPF_FULLSHADOW), 1);
-			line++;
+			lines.push_back({buffer, scheme});
 		}
+	}
+
+	return(lines);
+}
+
+
+/// <summary>
+/// Draws the timer list on the screen surface, the first line lowest.
+/// </summary>
+void Tactical::Draw_Super_Timers(void)
+{
+	Rect const screen = LogicalSurface->Get_Rect();
+	SuperTimerLayout const layout = Super_Timer_Layout();
+	TextPrintType const align = layout.Right ? TPF_RIGHT : TextPrintType(0);
+	int line = 0;
+	for (SuperTimerLine const & timer : Super_Timer_Lines()) {
+		int const x = layout.Right ? screen.Width - layout.Inset : layout.Inset;
+		Point2D const at(x, screen.Height - layout.Bottom - layout.LineHeight * (line + 1));
+		Simple_Text_Print(timer.Text.c_str(), *LogicalSurface, screen, at, timer.Scheme, 0, (TextPrintType)(align | TPF_EFNT | TPF_FULLSHADOW), 1);
+		line++;
 	}
 }
 

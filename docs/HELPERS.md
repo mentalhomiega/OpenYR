@@ -278,6 +278,8 @@ a default and returns it when the section or entry is missing.
 | `UI_Register_Color_Structs(model)` | `ui/screens/colorpick/uicolorpickview.h` | Registers the picker's preset and ramp-step structs with a document model. Returns false when RmlUi refuses either. |
 | `Load_Progress_Begin(text)`, `Load_Progress_Step(text, fraction)`, `Load_Progress_End()`, `LoadProgressScopeClass` | `loadprogress.h` | The loading notice with text and a bar over a long load, shown only with the modern menus. See [INGAME_UI.md](INGAME_UI.md#loading-notice). |
 | `Dirty({names...})` | `ui/rml/rmlview.h` | Marks several bound model variables changed in one call. A view with nothing to refresh needs no `Sync`. |
+| `UIHudElementClass`, `Assign(field, value, variable)` | `ui/hud/uihud.h` | A HUD document with its data model. `Assign` stores a value and marks its variable changed only when the value differs, so a document redraws only on change. Add an element by subclassing it and listing it in `uihud.cpp`; see [INGAME_UI.md](INGAME_UI.md#document-drawn-hud-trial). |
+| `Scheme_Text_RGB(scheme)`, `Scheme_Entry_RGB(scheme, entry)` | `playerdisplay.h` | The RGB a colour scheme prints plain text in, or draws a palette entry in, at the display's pixel format. `UI_Color_CSS(rgb)` (`ui/screens/colorpick/uicolorpick.h`) writes it as a style colour. |
 
 ## Lobby and network
 

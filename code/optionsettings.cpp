@@ -205,6 +205,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Shows the frame rates, a graph of recent frame times and where the time goes, over the top left of the map. The PerfOverlay key (Ctrl+Shift+P) also cycles it through Basic, Detailed and off.",
 		.SwitchOn = PERF_OVERLAY_BASIC,
 	},
+	{
+		.Section = "Options", .Key = "HudFramework",
+		.Flag = &OptionsClass::HudFramework, .Default = false,
+		.Page = GRAPHICS, .Group = "Diagnostics", .Label = "Document-drawn HUD (experimental)",
+		.Tip = "Draws the superweapon and mission timers from an interface document instead of with code, as a trial of drawing the whole in-game interface that way. Applies to the next game or when the game next draws a frame.",
+	},
 };
 
 }

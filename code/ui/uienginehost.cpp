@@ -38,6 +38,7 @@
 #include "session.h"
 #include "shellmap.h"
 #include "side.h"
+#include "ui/hud/uihud.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
@@ -295,6 +296,11 @@ class UIEngineHostClass : public UIShellHostClass
 		virtual float Menu_Reference_Height(void) const override
 		{
 			return(UI_Theme_Reference_Height());
+		}
+
+		virtual bool Update_Hud(void) override
+		{
+			return(UIHud.Update());
 		}
 
 		virtual bool Game_Running(void) const override

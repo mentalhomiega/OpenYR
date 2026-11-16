@@ -108,6 +108,27 @@ Set each step's fraction to the share of the load's time that the steps before i
 mod, so the bar moves at an even pace. The autotest command `loadsteps` logs each step and can save
 a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
+## Document-drawn HUD (trial)
+
+`[Options] HudFramework=yes` draws the superweapon and mission timers from the RmlUi document `ui/hudtimers.rml`
+instead of with `Tactical::Draw_Super_Timers`. The default `no` loads no document and draws as before. The setting is a
+row on the Graphics page, and a change takes effect on the next interface pass.
+
+The lines and their owner colours come from `Tactical::Super_Timer_Lines`, which both drawing paths read. The document
+is placed from `Tactical::Super_Timer_Layout` in window pixels (frame pixels times the interface scale), so it stands
+where the code-drawn list stands: bottom left above the command bar in the modern interface, and bottom right with
+right-aligned text in the classic one. It uses the interface font and a dark plate behind each line in place of the
+bitmap font's outline.
+
+`code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen and the
+setting is on, hides it at the menus, and calls the element's `Update` before every interface pass. An element is a
+subclass of `UIHudElementClass` with its data model, plus a document in `ui/`. `Update` assigns model variables through
+`Assign`, which marks a variable changed only when its value differs, and returns true when something changed; only
+then does the host mark the overlay dirty. The timers' text changes once a second. A HUD document takes no input and
+does not count as an open screen: it has the class `hud`, `pointer-events: none`, and never takes the keyboard focus.
+
+The autotest command `hudtexts` logs what the document shows ([AUTOTEST.md](AUTOTEST.md)).
+
 ## Steps
 
 1. **Full-screen map with the classic sidebar floating over it.** The view takes the whole screen;

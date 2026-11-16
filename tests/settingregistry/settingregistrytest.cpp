@@ -276,6 +276,7 @@ struct Old_Gpu
 	bool ParallelPaths = false;
 	int PathThreads = 0;
 	int PerfOverlay = PERF_OVERLAY_OFF;
+	bool HudFramework = false;
 };
 
 
@@ -312,6 +313,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.PathThreads = std::clamp(ini.Get_Int("Options", "PathThreads", old.PathThreads), 0, 32);
 	ini.Get_String("Video", "PerfOverlay", "Off", name, sizeof(name));
 	old.PerfOverlay = Enum_From_Name(Overlay_Names, name, PERF_OVERLAY_OFF);
+	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 }
 
 
@@ -342,6 +344,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "ParallelPaths", old.ParallelPaths);
 	ini.Put_Int("Options", "PathThreads", old.PathThreads);
 	ini.Put_String("Video", "PerfOverlay", Enum_Name(Overlay_Names, old.PerfOverlay, "Off"));
+	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
 }
 
 
@@ -402,7 +405,7 @@ void Test_Real_Table(void)
 	std::vector<std::string> const old_order = {
 		"GpuRender", "SoftShadows", "SoftShadowRadius", "Shockwaves", "Bloom", "BloomStrength", "WaterRipples", "WaterRippleStrength",
 		"CloudShadows", "CloudShadowStrength", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "Weather", "WeatherStrength",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "HudFramework",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys");
 
@@ -415,7 +418,7 @@ void Test_Real_Table(void)
 		"GPU drawing", "Draw units on the GPU", "Soft shadows", "Shockwaves", "Glow", "Water ripples", "Cloud shadows", "Weather",
 		"GPU voxels", "Draw voxels on the GPU", "Smooth voxel turning", "Voxel sharpness",
 		"Voxel drawing", "Steady voxel placement", "Stacked shadows",
-		"Diagnostics", "Performance overlay",
+		"Diagnostics", "Performance overlay", "Document-drawn HUD (experimental)",
 	};
 	Check(labels == page_order, "the Graphics page keeps the GPU drawing rows in their old order, with the voxel rows after them");
 

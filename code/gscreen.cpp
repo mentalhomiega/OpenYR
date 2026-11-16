@@ -79,6 +79,7 @@
 #include "session.h"
 #include "surface.h"
 #include "tactical.h"
+#include "ui/hud/uihud.h"
 #include "lstorm.h"
 #include "replay.h"
 #include "scenario.h"
@@ -785,7 +786,9 @@ void GScreenClass::Render(void)
 		*/
 		if (hud) {
 			Session.Messages.Draw();
-			TacticalMap->Draw_Super_Timers();
+			if (!UIHud.Replaces("timers")) {
+				TacticalMap->Draw_Super_Timers();
+			}
 		}
 		if (Session.DrawMPDebugStats) {
 			Multiplayer_Debug_Print();

@@ -151,6 +151,7 @@
 #include "tube.h"
 #include "tunnel.h"
 #include "tutorial.h"
+#include "ui/hud/uihud.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
 #include "unit.h"
@@ -226,6 +227,7 @@ void Reset_Surfaces(void)
 			VisibleSurface = NULL;
 		}
 
+		UIHud.Shutdown();
 		UIShell.Shutdown();
 		Video_Shutdown();
 

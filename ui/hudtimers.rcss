@@ -1,0 +1,35 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The lines are placed and sized from the model, in window pixels. */
+#timers
+{
+	position: absolute;
+	display: block;
+}
+
+.line
+{
+	display: block;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.right .line
+{
+	text-align: right;
+}
+
+/* A dark plate behind each line keeps it legible over the map. */
+.text
+{
+	background-color: #000000a0;
+	white-space: pre;
+	padding: 0 0.25em;
+}

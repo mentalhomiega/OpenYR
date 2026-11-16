@@ -181,11 +181,11 @@ void UIShellClass::Log(char const * format, ...)
 
 bool UIShellClass::Active(void) const
 {
-	return(Input.Any_Owned() || !Modals.empty() || Documents_Visible() || UIDev_Active());
+	return(Input.Any_Owned() || !Modals.empty() || Documents_Visible(false) || UIDev_Active());
 }
 
 
-bool UIShellClass::Documents_Visible(void) const
+bool UIShellClass::Documents_Visible(bool hud) const
 {
 	if (Context == nullptr) {
 		return(false);
@@ -193,7 +193,7 @@ bool UIShellClass::Documents_Visible(void) const
 
 	for (int index = 0; index < Context->GetNumDocuments(); index++) {
 		Rml::ElementDocument * document = Context->GetDocument(index);
-		if (document != nullptr && document->IsVisible()) {
+		if (document != nullptr && document->IsVisible() && (hud || !document->IsClassSet("hud"))) {
 			return(true);
 		}
 	}
@@ -706,6 +706,10 @@ void UIShellClass::Shutdown(void)
 		view->Release();
 	}
 	Modeless.clear();
+	for (UIViewClass * view : Hud) {
+		view->Release();
+	}
+	Hud.clear();
 
 	UIDev_Shutdown(*Render);
 
@@ -831,6 +835,10 @@ void UIShellClass::Tick(void)
 
 		UIReentryGuardClass ticking(InTick);
 
+		if (Host.Update_Hud()) {
+			Host.Mark_Overlay_Dirty();
+		}
+
 		Drain_Deferred();
 		Reconcile_Held_Input();
 
@@ -847,6 +855,9 @@ void UIShellClass::Tick(void)
 		for (UIViewClass * view : Modeless) {
 			view->Placed();
 		}
+		for (UIViewClass * view : Hud) {
+			view->Placed();
+		}
 
 		// Positions a view sets while placed are laid out before this pass is drawn.
 		{
@@ -858,7 +869,7 @@ void UIShellClass::Tick(void)
 		Apply_Cursor_Request();
 
 		bool devactive = UIDev_Drawing();
-		if (Documents_Visible() || devactive || DevWasActive) {
+		if (Documents_Visible(false) || devactive || DevWasActive) {
 			Host.Mark_Overlay_Dirty();
 		}
 		DevWasActive = devactive;
@@ -883,7 +894,7 @@ void UIShellClass::Render_Overlay(void)
 
 	Render->Begin_Frame(frame.X, frame.Y, frame.Width, frame.Height);
 
-	bool documents = Documents_Visible();
+	bool documents = Documents_Visible(true);
 	bool overlays = UIDev_Drawing();
 
 	if (documents) {
@@ -1295,6 +1306,20 @@ bool UIShellClass::Prepare_View(UIViewClass & view)
 /// <returns>False when the screen could not be opened, and nothing is shown.</returns>
 bool UIShellClass::Show_Modeless(UIViewClass & view)
 {
+	if (!Show_Beside(view, Modeless)) {
+		return(false);
+	}
+
+	Refresh();
+	return(true);
+}
+
+
+/// <summary>
+/// Prepares and shows a view beside the game and lists it, without presenting.
+/// </summary>
+bool UIShellClass::Show_Beside(UIViewClass & view, std::vector<UIViewClass *> & list)
+{
 	if (!Ready || !FontLoaded || InContext) {
 		return(false);
 	}
@@ -1309,13 +1334,33 @@ bool UIShellClass::Show_Modeless(UIViewClass & view)
 	view.Presenter().Refresh();
 	view.Sync();
 	view.Show(false);
-	Modeless.push_back(&view);
-	Refresh();
+	list.push_back(&view);
 
 	char label[160];
 	std::snprintf(label, sizeof(label), "%s shown beside the game", view.Name());
 	Render->Log_Resource_Counts(label);
 	return(true);
+}
+
+
+/// <summary>
+/// Puts a HUD document up over the game and returns at once. The caller owns the view and must keep it alive
+/// until Hide_Hud.
+/// </summary>
+/// <returns>False when the document could not be opened, and nothing is shown.</returns>
+bool UIShellClass::Show_Hud(UIViewClass & view)
+{
+	return(Show_Beside(view, Hud));
+}
+
+
+void UIShellClass::Hide_Hud(UIViewClass & view)
+{
+	Hud.erase(std::remove(Hud.begin(), Hud.end(), &view), Hud.end());
+	view.Release();
+	if (Ready) {
+		Host.Mark_Overlay_Dirty();
+	}
 }
 
 

@@ -1,0 +1,21 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Timers</title>
+	<link type="text/rcss" href="hud.rcss"/>
+	<link type="text/rcss" href="hudtimers.rcss"/>
+</head>
+<body data-model="hudtimers">
+	<div id="timers" data-class-right="right != 'auto'" data-style-left="left" data-style-right="right" data-style-bottom="bottom" data-style-font-size="font_size" data-style-line-height="line_height">
+		<p class="line" data-for="row : rows"><span class="text" data-style-color="row.color">{{row.text}}</span></p>
+	</div>
+</body>
+</rml>

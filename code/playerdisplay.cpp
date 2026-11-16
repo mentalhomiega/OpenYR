@@ -162,12 +162,30 @@ ColorScheme const * Player_Scheme(NodeNameType const * node)
 /// <returns>Returns with the RGB color.</returns>
 RGBClass Scheme_Remap_RGB(int scheme)
 {
-	ColorScheme * colors = ColorSchemes[scheme];
-	unsigned short c = colors->Converter->Convert_Pixel(colors->Bright);
+	ColorScheme const * colors = ColorSchemes[scheme];
+	return(Scheme_Entry_RGB(*colors, colors->Bright));
+}
+
+
+/// <summary>
+/// Gives the color a scheme draws an entry of its palette in, at the display's pixel format.
+/// </summary>
+RGBClass Scheme_Entry_RGB(ColorScheme const & scheme, int entry)
+{
+	unsigned short c = scheme.Converter->Convert_Pixel(entry);
 	int r = (c >> DSurface::RedRight) << DSurface::RedLeft;
 	int g = (c >> DSurface::GreenRight) << DSurface::GreenLeft;
 	int b = (c >> DSurface::BlueRight) << DSurface::BlueLeft;
 	return(RGBClass(r, g, b));
+}
+
+
+/// <summary>
+/// Gives the color a scheme prints plain text in, which is the color the document-drawn HUD copies.
+/// </summary>
+RGBClass Scheme_Text_RGB(ColorScheme const & scheme)
+{
+	return(Scheme_Entry_RGB(scheme, scheme.Color));
 }
 
 

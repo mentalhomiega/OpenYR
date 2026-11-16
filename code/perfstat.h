@@ -45,6 +45,7 @@ enum PerfPhase : unsigned char {
 	PERF_FRAME_QUEUE,           // Queue_AI(): player and network orders
 	PERF_FRAME_DETACH,          // Detach_This_From_All; nested in whatever removed the object
 	PERF_FRAME_WAIT,            // sleeping between game frames in Sync_Delay
+	PERF_FRAME_UI,              // UIShell.Tick: the HUD documents' data and RmlUi's update passes
 	PERF_DRAW_TOTAL,            // one GScreenClass::Render, including any present it makes
 	PERF_DRAW_TERRAIN,          // rebuild of the cached terrain pass, when the view needs one
 	PERF_DRAW_SHROUD,           // shroud layer; nested in DRAW_TERRAIN
@@ -60,6 +61,7 @@ enum PerfPhase : unsigned char {
 	PERF_PRESENT_TOTAL,         // one present, from the presenter's start to its end
 	PERF_PRESENT_UPLOAD,        // Backend_Present: texture uploads and the frame's passes
 	PERF_PRESENT_GPU,           // Backend_End_Frame: bgfx::frame, which can wait for the GPU
+	PERF_PRESENT_UI,            // UIShell.Render_Overlay: RmlUi drawing its visible documents
 	PERF_PRESENT_GPU_TIME,      // GPU time of the newest frame the GPU finished, as bgfx reports it
 	PERF_PHASE_COUNT
 };
@@ -102,6 +104,7 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_GPU_VOXEL_PARTS, // voxel parts of the passes the GPU drew
 	PERF_COUNT_GPU_VOXEL_DIRECT, // those parts a blit shows
 	PERF_COUNT_GPU_VOXEL_FACES, // cube faces those parts' draws submitted (a pass scale above 1)
+	PERF_COUNT_HUD_CHANGES,     // interface passes after which a HUD document showed a changed value, so the overlay was marked changed
 	PERF_COUNTER_COUNT
 };
 

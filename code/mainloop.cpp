@@ -458,7 +458,10 @@ bool Main_Loop(void)
 	if (Replay_Is_Paused()) {
 		Call_Back();
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {
-			UIShell.Tick();
+			{
+				PerfScope ui_scope(PERF_FRAME_UI);
+				UIShell.Tick();
+			}
 			Map.Input(input, x, y);
 			Hotkey_Poll();
 			if (input) {
@@ -529,7 +532,10 @@ bool Main_Loop(void)
 	*/
 	if (!Session.Play) {
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {
-			UIShell.Tick();
+			{
+				PerfScope ui_scope(PERF_FRAME_UI);
+				UIShell.Tick();
+			}
 			Map.Input(input, x, y);
 			Hotkey_Poll();
 			if (input) {

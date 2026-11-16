@@ -387,6 +387,10 @@ class OptionsClass {
 		// A PerfOverlayLevel: how much the performance overlay over the map view shows.
 		int PerfOverlay;
 
+		// Draws the in-game HUD elements that have a document (the superweapon and mission timers) with RmlUi
+		// instead of with code (docs/INGAME_UI.md).
+		bool HudFramework;
+
 		// With GpuRender, rain or snow falls over the map, as a WeatherMode, at WeatherStrength percent.
 		int Weather;
 		int WeatherStrength;

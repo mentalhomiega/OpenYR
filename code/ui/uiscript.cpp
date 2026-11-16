@@ -529,6 +529,55 @@ bool Step_Checked(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// Logs each text of a HUD document: the text, the border box of its element in window pixels and its color.
+void Log_Hud_Texts(Rml::Element * element, int & texts)
+{
+	bool only_text = true;
+	for (int child = 0; child < element->GetNumChildren(); child++) {
+		only_text = only_text && element->GetChild(child)->GetTagName() == "#text";
+	}
+	if (only_text) {
+		std::string const text = Plain_Text(element);
+		if (!text.empty()) {
+			Rml::Vector2f const offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+			Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+			Rml::Colourb const color = element->GetComputedValues().color();
+			DebugString("AUTOTEST hud text \"%s\" at %.0f,%.0f size %.0fx%.0f color #%02x%02x%02x\n", text.c_str(),
+				offset.x, offset.y, size.x, size.y, (unsigned)color.red, (unsigned)color.green, (unsigned)color.blue);
+			texts++;
+		}
+		return;
+	}
+	for (int child = 0; child < element->GetNumChildren(); child++) {
+		Log_Hud_Texts(element->GetChild(child), texts);
+	}
+}
+
+
+// Logs the texts of the HUD documents on show, then how many documents and texts that was.
+void Log_Hud_Document_Texts(Rml::Context * context)
+{
+	int documents = 0;
+	int texts = 0;
+	for (int index = 0; index < context->GetNumDocuments(); index++) {
+		Rml::ElementDocument * document = context->GetDocument(index);
+		if (document != nullptr && document->IsVisible() && document->IsClassSet("hud")) {
+			DebugString("AUTOTEST hud document %s\n", document->GetSourceURL().c_str());
+			Log_Hud_Texts(document, texts);
+			documents++;
+		}
+	}
+	DebugString("AUTOTEST hud documents %d texts %d\n", documents, texts);
+}
+
+
+bool Step_Hudtexts(Rml::Context * context, UIStepType const &, long long)
+{
+	Log_Hud_Document_Texts(context);
+	return(false);
+}
+
+
 bool Step_Hudrows(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("AUTOTEST hud rows %d saved %d\n", Hud_Rows(), Options.SidebarRows);
@@ -580,6 +629,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"movie", Step_Movie},
 		{"checked", Step_Checked},
 		{"hudrows", Step_Hudrows},
+		{"hudtexts", Step_Hudtexts},
 		{"updatecheck", Step_Updatecheck},
 		{"quit", Step_Quit},
 	};
@@ -597,6 +647,14 @@ StepHandler Find_Step_Handler(std::string const & command)
 void UIScript_Add(std::string const & command, std::string const & argument)
 {
 	Steps.push_back(UIStepType{command, argument});
+}
+
+
+void UIScript_Log_Hud_Texts(void)
+{
+	if (Rml::Context * context = UIShell.Rml_Context()) {
+		Log_Hud_Document_Texts(context);
+	}
 }
 
 

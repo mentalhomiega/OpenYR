@@ -716,6 +716,7 @@ static void Present(void)
 			_Dirty.Upload_Completed();
 			_FrameUploadCount++;
 		}
+		PerfScope ui_scope(PERF_PRESENT_UI);
 		UIShell.Render_Overlay();
 	}
 	{

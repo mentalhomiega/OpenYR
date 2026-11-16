@@ -25,6 +25,9 @@ bool UIScript_Pending(void);
 // Carries out the menu steps that are due; the shell calls it once per tick.
 void UIScript_Tick(Rml::Context * context);
 
+// Logs the texts of the HUD documents on show, then how many documents and texts that was.
+void UIScript_Log_Hud_Texts(void);
+
 // Carries out the steps that make sense while a movie or the credits fill the screen: wait, shot, quit and
 // "key escape", which ends them. It returns true when they should stop.
 bool UIScript_Fullscreen_Tick(void);

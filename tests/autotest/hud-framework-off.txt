@@ -1,0 +1,20 @@
+; HudFramework=no (the default) draws the superweapon timers with code and loads no HUD document. The player's Nuke and Iron Curtain are
+; ready and blink; the computer's Nuke is ready too, so the list also holds a second owner's line, and a mission timer counts down. The script logs the timer list and the HUD document texts, and
+; takes two window screenshots.
+; Expected: three timerlines and `hud documents 0 texts 0` at both checks.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-framework-off.txt -Width 1920 -Height 1080 -Seconds 120 -Filter "AUTOTEST   timerline|AUTOTEST hud|UIHud|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+40 grant NukeSpecial
+41 grant IronCurtainSpecial
+42 grantai NukeSpecial
+43 trigaction 27 600 0
+60 timerlines
+61 hudtexts
+62 windowshot hud-framework-off-1
+130 timerlines
+131 hudtexts
+132 windowshot hud-framework-off-2
+140 quit

@@ -4825,6 +4825,24 @@ static void Timers_Step(StepType const &)
 }
 
 
+// timerlines: writes the lines the timer list holds, from the lowest, and the scheme each prints in.
+static void Timerlines_Step(StepType const &)
+{
+	std::vector<Tactical::SuperTimerLine> const lines = TacticalMap->Super_Timer_Lines();
+	for (size_t index = 0; index < lines.size(); index++) {
+		DebugString("AUTOTEST   timerline %d \"%s\" scheme %s\n", (int)index, lines[index].Text.c_str(), lines[index].Scheme->Name);
+	}
+	DebugString("AUTOTEST   timerlines %d\n", (int)lines.size());
+}
+
+
+// hudtexts: writes the texts of the HUD documents on show with their boxes and colors, as the ui step of the same name does.
+static void Hudtexts_Step(StepType const &)
+{
+	UIScript_Log_Hud_Texts();
+}
+
+
 // aimcell <offensive|defensive|clear> x y: sets the first computer house's offensive or defensive super weapon cell, as trigger
 // actions 135 and 140 do, or clears both.
 static void Aimcell_Step(StepType const & step)
@@ -7961,6 +7979,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"grantai", Grantai_Step},
 		{"chargeai", Chargeai_Step},
 		{"timers", Timers_Step},
+		{"timerlines", Timerlines_Step},
+		{"hudtexts", Hudtexts_Step},
 		{"nukeflash", Nukeflash_Step},
 		{"aimcell", Aimcell_Step},
 		{"aimpick", Aimpick_Step},

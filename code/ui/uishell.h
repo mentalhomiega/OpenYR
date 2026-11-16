@@ -52,6 +52,10 @@ class UIShellClass
 		UIServiceCallback const * Running_Service(void) const;
 		bool Show_Modeless(UIViewClass & view);
 		void Hide_Modeless(UIViewClass & view);
+		// A HUD document stands over the game for as long as a match is on screen. Unlike a modeless screen it takes no
+		// input, does not make the interface active, and marks the overlay changed only when its owner says so.
+		bool Show_Hud(UIViewClass & view);
+		void Hide_Hud(UIViewClass & view);
 		void Refresh(void);
 
 		UIClockClass & Clock(void);
@@ -87,7 +91,8 @@ class UIShellClass
 
 		void Log(char const * format, ...);
 		bool Active(void) const;
-		bool Documents_Visible(void) const;
+		// With hud set, a HUD document counts as visible.
+		bool Documents_Visible(bool hud) const;
 		bool Text_Input_Focused(void) const;
 		void Apply_Dimensions(void);
 		void Drop_Cached_Files(void);
@@ -102,6 +107,7 @@ class UIShellClass
 		void Apply_Cursor_Request(void);
 		void Restore_Cursor(void);
 		bool Prepare_View(UIViewClass & view);
+		bool Show_Beside(UIViewClass & view, std::vector<UIViewClass *> & list);
 		void Uncover(UIViewClass * covered);
 		void Drain_Deferred(void);
 		bool Handle_Input_Event(WindowEvent const & event);
@@ -149,6 +155,7 @@ class UIShellClass
 		std::vector<UIServiceCallback const *> Services;
 		bool ModalClosing = false;
 		std::vector<UIViewClass *> Modeless;
+		std::vector<UIViewClass *> Hud;
 
 		float RevealShown = 0.0f;
 		int RevealStart = 0;

@@ -49,6 +49,7 @@ constexpr PerfPhaseInfo Phase_Table[PERF_PHASE_COUNT] = {
 	{"queue", NO_PARENT, false},
 	{"detach", NO_PARENT, true},
 	{"wait", NO_PARENT, false},
+	{"ui", NO_PARENT, false},
 	{"total", NO_PARENT, false},
 	{"terrain", PERF_DRAW_TOTAL, false},
 	{"shroud", PERF_DRAW_TERRAIN, false},
@@ -64,6 +65,7 @@ constexpr PerfPhaseInfo Phase_Table[PERF_PHASE_COUNT] = {
 	{"total", NO_PARENT, false},
 	{"upload", PERF_PRESENT_TOTAL, false},
 	{"gpu", PERF_PRESENT_TOTAL, false},
+	{"ui", PERF_PRESENT_TOTAL, false},
 	{"gputime", NO_PARENT, false},
 };
 
@@ -74,7 +76,7 @@ char const * const Counter_Names[PERF_COUNTER_COUNT] = {
 	"scans ring", "scans air", "scans full", "scan targeting", "scan mission", "scan team", "scan house",
 	"ring cells", "cell candidates", "object evals", "area modify", "weapon selects",
 	"detach calls", "detach visits", "detach bullet", "detach anim", "detach particle", "detach techno", "detach other",
-	"draws skipped", "presents busy", "gpu voxel parts", "gpu voxel direct", "gpu voxel faces",
+	"draws skipped", "presents busy", "gpu voxel parts", "gpu voxel direct", "gpu voxel faces", "hud changes",
 };
 
 // Enough for five seconds of draws at 400 a second.

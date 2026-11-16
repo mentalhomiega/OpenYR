@@ -20,10 +20,12 @@
 #include "timer.h"
 
 #include <memory>
+#include <string>
 #include <vector>
 
 template<class T> class DynamicVectorClass;
 class CellClass;
+class ColorScheme;
 class Cell;
 class HouseClass;
 class RGBClass;
@@ -199,6 +201,26 @@ class Tactical : public AbstractClass
 		void Draw_Hidden_Markers(void);
 		void Draw_Beacons(void);
 		void Draw_Super_Timers(void);
+
+		// One line of the timer list: its text and the scheme it prints in.
+		struct SuperTimerLine
+		{
+			std::string Text;
+			ColorScheme * Scheme;
+		};
+
+		// Where the list stands on a screen of the logical surface's size: Bottom pixels above the screen's bottom edge,
+		// Inset pixels from its left edge, or from its right edge with the text right aligned when Right is set.
+		struct SuperTimerLayout
+		{
+			bool Right;
+			int Inset;
+			int Bottom;
+			int LineHeight;
+		};
+
+		std::vector<SuperTimerLine> Super_Timer_Lines(void) const;
+		static SuperTimerLayout Super_Timer_Layout(void);
 		void Draw_Chrono_Screen_Effect(void);
 
 		/*
