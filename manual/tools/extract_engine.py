@@ -1144,6 +1144,91 @@ DECLARED_SETTING_TABLES = [
 DECLARED_SETTING_RE = re.compile(
     r'\.Section\s*=\s*"(?P<section>[^"]+)"\s*,\s*\.Key\s*=\s*"(?P<key>[^"]+)"')
 
+# The HUD element table (code/hudelements.cpp) gives each element that takes
+# settings its own section, from the rows of code/hudlayout.cpp. The keys are
+# generated at run time, so the catalog reads the two tables the same way.
+GENERATED_SETTING_TABLES = [
+    ("hudlayout.cpp", "hudelements.cpp", "HudElementSettings", {"group": "client settings"}),
+]
+
+GENERATED_ROW_RE = re.compile(
+    r'\.Key\s*=\s*"(?P<key>[^"]+)"\s*,\s*\.(?P<kind>Number|Flag)\s*=\s*&\s*\w+::(?P<member>\w+)'
+    r'\s*,\s*\.Default\s*=\s*(?P<default>[^,}]+?)\s*[,}]')
+GENERATED_ELEMENT_RE = re.compile(
+    r'\.Name\s*=\s*"(?P<name>[^"]+)".*?(?:\.Settings\s*=\s*(?P<settings>\w+))?\s*,?\s*\.Layer\b', re.S)
+
+
+def declared_record(path, cls, opts, line, key, section, suffix, member, default_expr):
+    """One catalog record for a declared setting of the client settings file."""
+    return {
+        "key": key,
+        "receiver": "ConfigINI",
+        "suffix": suffix,
+        "section_expr": section_selectors.classify(
+            f'"{section}"',
+            context=f"code/{os.path.basename(path)}:{line} key {key!r}"),
+        "default_expr": default_expr,
+        "local_lhs": False,
+        "member": member,
+        "value_type": VALUE_TYPES[suffix],
+        "declared_in": cls,
+        "guard": None,
+        "line": line,
+        "src": os.path.basename(path),
+        "group": opts.get("group", "client settings"),
+        "file_hint": opts.get("file"),
+    }
+
+
+def hud_section_name(name):
+    """The section of an element's settings, such as HudTimers for "timers"; hudlayout.cpp's Section_Name."""
+    return "Hud" + "".join(part[:1].upper() + part[1:] for part in name.split("-"))
+
+
+def extract_generated_settings(rows_path, table_path, cls, opts):
+    """Pull the keys the HUD element table generates.
+
+    Each row of Setting_Rows is a key every element offers whose Settings
+    field holds the row's bit (Setting_Row_Bits); ALL_SETTINGS holds them all.
+    """
+    with open(rows_path, encoding="latin-1") as stream:
+        rows_text = strip_comments(stream.read())
+    with open(table_path, encoding="latin-1") as stream:
+        table_text = strip_comments(stream.read())
+
+    rows_block = re.search(r"Setting_Rows\[\]\s*=\s*\{(.*?)\n\};", rows_text, re.S)
+    bits_block = re.search(r"Setting_Row_Bits\[\]\s*=\s*\{(.*?)\};", rows_text, re.S)
+    if not rows_block or not bits_block:
+        raise ValueError(f"code/{os.path.basename(rows_path)}: Setting_Rows or Setting_Row_Bits not found")
+    rows = list(GENERATED_ROW_RE.finditer(rows_block.group(1)))
+    bits = re.findall(r"HUD_SETTING_\w+", bits_block.group(1))
+    if len(rows) != len(bits):
+        raise ValueError("Setting_Rows and Setting_Row_Bits differ in length")
+    all_bits = set(re.findall(r"HUD_SETTING_\w+", re.search(
+        r"ALL_SETTINGS\s*=([^;]*);", table_text).group(1)))
+
+    records = []
+    defaults = {}
+    row_line = rows_text[:rows_block.start()].count("\n") + 1
+    for chunk in table_text.split(".Id = ")[1:]:
+        name = re.search(r'\.Name\s*=\s*"([^"]+)"', chunk)
+        settings = re.search(r"\.Settings\s*=\s*([\w| ]+?)\s*,", chunk)
+        if not name or not settings:
+            continue
+        held = set(re.findall(r"HUD_SETTING_\w+", settings.group(1)))
+        if "ALL_SETTINGS" in settings.group(1):
+            held |= all_bits
+        section = hud_section_name(name.group(1))
+        for row, bit in zip(rows, bits):
+            if bit not in held:
+                continue
+            suffix = "Bool" if row.group("kind") == "Flag" else "Int"
+            member = row.group("member")
+            defaults[member] = row.group("default").strip()
+            records.append(declared_record(
+                rows_path, cls, opts, row_line, row.group("key"), section, suffix, member, None))
+    return records, defaults
+
 
 def extract_declared_settings(path, cls, opts):
     """Pull the keys of one declared-settings table.
@@ -1187,24 +1272,8 @@ def extract_declared_settings(path, cls, opts):
             suffix = "Int"
             defaults[member] = default_expr
             default_expr = None
-        records.append({
-            "key": key,
-            "receiver": "ConfigINI",
-            "suffix": suffix,
-            "section_expr": section_selectors.classify(
-                f'"{match.group("section")}"',
-                context=f"code/{os.path.basename(path)}:{line} key {key!r}"),
-            "default_expr": default_expr,
-            "local_lhs": False,
-            "member": member,
-            "value_type": VALUE_TYPES[suffix],
-            "declared_in": cls,
-            "guard": None,
-            "line": line,
-            "src": os.path.basename(path),
-            "group": opts.get("group", "client settings"),
-            "file_hint": opts.get("file"),
-        })
+        records.append(declared_record(
+            path, cls, opts, line, key, match.group("section"), suffix, member, default_expr))
     return records, defaults
 
 

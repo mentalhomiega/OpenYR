@@ -234,6 +234,14 @@ def _extract_all(manifest):
         records_by_class[key] = records
         defaults_by_class[key] = defaults
 
+    for rows_file, table_file, cls, options in _engine.GENERATED_SETTING_TABLES:
+        rows_path = os.path.join(_engine.CODE_DIR, rows_file)
+        table_path = os.path.join(_engine.CODE_DIR, table_file)
+        records, defaults = _engine.extract_generated_settings(rows_path, table_path, cls, options)
+        key = f"{cls}/{table_file}"
+        records_by_class[key] = records
+        defaults_by_class[key] = defaults
+
     # An excluded read is kept out of the catalog even where a configured
     # reader owns its site, so one manifest governs the classification whether
     # or not the site happens to sit inside an enrolled unit.
