@@ -1,0 +1,37 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-queue-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic cameo queue for the Allied side at 800x600: three left clicks on the infantry cameo queue three soldiers (queuestate gives the count held,
+; in production and queued), a right click holds the build, a second right click takes one off the queue, and the vehicle strip builds on its own queue.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+50 windowclick 730 210
+55 tab
+60 windowclick 686 252
+70 queuestate E1
+80 windowclick 686 252
+90 queuestate E1
+100 windowclick 686 252
+110 queuestate E1
+120 queuestate E1
+140 sidebarstate
+150 cameopress E1 right
+160 queuestate E1
+170 cameopress E1 right
+180 queuestate E1
+190 cameopress E1 right
+200 queuestate E1
+210 cameopress E1 right
+220 queuestate E1
+240 windowclick 759 210
+250 tab
+260 windowclick 686 252
+270 queuestate MTNK
+280 windowclick 750 252
+290 queuestate FV
+300 cameopress MTNK right
+310 queuestate MTNK
+320 cameopress MTNK right
+330 queuestate MTNK
+340 sidebarstate
+400 quit

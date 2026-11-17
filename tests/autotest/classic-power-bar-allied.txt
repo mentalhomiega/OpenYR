@@ -1,0 +1,18 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-power-bar-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic power bar at 800x600: its pips (green, yellow, red) and the house's power and drain once the bar has settled, with one power plant and the
+; production buildings, then after the plant is destroyed and the house is in low power, and the bar's tooltip each time. The pips step on the system clock, so each
+; powerbar line is read 700 frames after the power last changed.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+24 own GAAIRC 56 34
+40 houses
+750 powerbar
+751 tooltip 640 300
+752 houses
+760 kill GAPOWR 1
+1500 powerbar
+1501 tooltip 640 300
+1502 houses
+1600 quit

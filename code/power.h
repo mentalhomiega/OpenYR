@@ -63,6 +63,9 @@ class PowerClass : public RadarClass
 
 		bool IsToRedraw;
 
+		// The pips of each colour the power bar shows now; for the autotests.
+		void Shown_Pips(int & green, int & yellow, int & red) const {green = GreenPipCount; yellow = YellowPipCount; red = RedPipCount;}
+
 	protected:
 		// Draws the pips into the sidebar surface. The sidebar calls it after its body, so a repaint
 		// of the body cannot cover the bar.

@@ -1,0 +1,24 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-cameo-disabled-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins clicks on Classic cameos that cannot start at 800x600: while the power plant builds, a click on another structure cameo starts nothing; with the player's
+; money at zero a click on a soldier cameo starts nothing; a click on an empty slot does nothing.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+50 windowclick 686 252
+60 queuestate GAPOWR
+70 windowclick 750 252
+80 queuestate GAREFN
+90 queuestate GAPOWR
+100 windowclick 686 402
+110 windowclick 750 402
+120 sidebarstate
+150 credits 0
+160 windowclick 730 210
+170 windowclick 686 252
+180 queuestate E1
+190 windowclick 750 252
+200 queuestate ENGINEER
+210 sidebarstate
+220 tab
+300 quit

@@ -87,9 +87,9 @@
 #include "script.h"
 #include "super.h"
 #include "sidebar.h"
-#include "hud.h"
 #include "_tooltip.h"
 #include "cctooltip.h"
+#include "hud.h"
 #include "hudlayout.h"
 #include "ui/uisettingpreview.h"
 #include "linetrail.h"
@@ -3214,6 +3214,17 @@ static void Camera_Step(StepType const &)
 }
 
 
+// cameradir: which way the view moved since the last cameradir step, as -1, 0 or 1 for each axis, for scrolling whose distance
+// depends on the clock. The first step after the game starts compares with the position the view then had.
+static void Cameradir_Step(StepType const &)
+{
+	static Point2D previous(0, 0);
+	Point2D const position = TacticalMap->Get_Tactical_Position();
+	DebugString("AUTOTEST   cameradir %d %d\n", std::clamp(position.X - previous.X, -1, 1), std::clamp(position.Y - previous.Y, -1, 1));
+	previous = position;
+}
+
+
 // wintype <text>: each character as a key press, the text event that carries the typed
 // character, and the release, all sent to the game window in the order a keyboard sends them.
 static void Wintype_Step(StepType const & step)
@@ -4031,10 +4042,10 @@ static void Windowresize_Step(StepType const & step)
 // windowclick x y: a left click at that window pixel, taken from the window the way the mouse gives it,
 // so it is converted to the frame as a player's click is. windowdouble x y is the same click as the second
 // of a quick pair, whose press SDL reports with Clicks 2.
-static void Window_Click(StepType const & step, int clicks)
+static void Window_Click(StepType const & step, int clicks, WindowMouseButton button = WINDOW_BUTTON_LEFT)
 {
 	WindowEvent event = Move_Pointer(step.Argument_Int(), step.X);
-	event.Button = WINDOW_BUTTON_LEFT;
+	event.Button = button;
 	event.Clicks = clicks;
 	Send_Click(event, ScriptReceiver::GAME_WINDOW);
 }
@@ -4139,36 +4150,6 @@ static void Hudclick_Step(StepType const & step)
 }
 
 
-// stripstate: writes the shown tab's strip: its first cameo shown, its cameos and the slots the panel shows.
-static void Stripstate_Step(StepType const &)
-{
-	SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
-	DebugString("AUTOTEST   stripstate tab %d top %d items %d slots %d\n", Map.ActiveTab, strip.TopIndex, strip.BuildableCount, Map.Max_Visible());
-}
-
-
-// hudtip <part>: brings up the tooltip at the centre of a part of the modern build panel that panelparts names, as the
-// hover delay does, and writes its text and the top left corner of its box, then takes it down.
-static void Hudtip_Step(StepType const & step)
-{
-	for (PanelPart const & part : Panel_Parts()) {
-		if (part.Name != step.Argument || ToolTips == NULL) {
-			continue;
-		}
-		ToolTips->Show_At(Point2D(part.Box.X + part.Box.Width / 2, part.Box.Y + part.Box.Height / 2));
-		ToolTipText const * shown = ToolTips->Current();
-		if (shown != NULL) {
-			DebugString("AUTOTEST   hudtip %s: \"%s\" at %d,%d\n", step.Argument.c_str(), shown->Text, shown->Pos.X, shown->Pos.Y);
-		} else {
-			DebugString("AUTOTEST   hudtip %s: none\n", step.Argument.c_str());
-		}
-		ToolTips->Reset_Current();
-		return;
-	}
-	DebugString("AUTOTEST   hudtip %s: no such part\n", step.Argument.c_str());
-}
-
-
 // commandbuttons: writes each button the command bar shows, left to right, with its box in frame pixels and whether it is
 // disabled, as a gadget or the bar's document holds it.
 static void Commandbuttons_Step(StepType const &)
@@ -4186,24 +4167,6 @@ static void Commanddisable_Step(StepType const & step)
 {
 	bool const found = TabClass::Disable_Command_Button(step.Argument.c_str(), step.X != 0);
 	DebugString("AUTOTEST   commanddisable %s %d %s\n", step.Argument.c_str(), step.X, found ? "set" : "unknown");
-}
-
-
-// tooltip <x> <y>: brings up the tooltip of the region at that frame pixel, as a rested pointer does, and writes its text and
-// the box the game placed it in, in frame pixels. tooltip with no point takes the tooltip down.
-static void Tooltip_Step(StepType const & step)
-{
-	if (step.Argument.empty()) {
-		ToolTips->Reset_Current();
-		DebugString("AUTOTEST   tooltip cleared\n");
-		return;
-	}
-	if (!ToolTips->Show_At(Point2D(step.Argument_Int(), step.X))) {
-		DebugString("AUTOTEST   tooltip %d,%d none\n", step.Argument_Int(), step.X);
-		return;
-	}
-	ToolTipText const * text = ToolTips->Current();
-	DebugString("AUTOTEST   tooltip %d,%d \"%s\" box %d,%d %dx%d\n", step.Argument_Int(), step.X, text->Text, text->Pos.X, text->Pos.Y, text->TextWidth + HUD_TIP_PADDING * 2, text->TextHeight + HUD_TIP_PADDING);
 }
 
 
@@ -6037,6 +6000,103 @@ static void Helptext_Step(StepType const & step)
 {
 	char const * text = Map.Help_Text(step.Argument_Int());
 	DebugString("AUTOTEST   helptext %d: %s\n", step.Argument_Int(), text != NULL ? text : "(none)");
+}
+
+
+// sidebarstate: the classic sidebar's own state: the tab shown, whether the radar is up, the credits readout, and each
+// strip's scroll position, cameo count, building flag, flashing cameo and the disabled state of its tab and arrows.
+static void Sidebarstate_Step(StepType const &)
+{
+	DebugString("AUTOTEST   sidebarstate tab %d radar active %d existing %d tactical %d credits shown %d wanted %d\n", Map.ActiveTab,
+		(int)Map.Is_Radar_Active(), (int)Map.Is_Radar_Existing(), (int)Map.Is_Radar_Tactical(), Map.Credits.Current, Map.Credits.Credits);
+	for (int column = 0; column < SidebarClass::COLUMNS; column++) {
+		SidebarClass::StripClass const & strip = Map.Column[column];
+		DebugString("AUTOTEST   sidebarstate strip %d count %d top %d slid %d scrolling %d building %d flasher %u tab disabled %d up disabled %d down disabled %d\n", column, strip.BuildableCount, strip.TopIndex,
+			strip.Slid, (int)strip.IsScrolling, (int)strip.IsBuilding, strip.Flasher, (int)Map.TabButton[column].Is_Disabled(),
+			(int)SidebarClass::StripClass::UpButton[column].Is_Disabled(), (int)SidebarClass::StripClass::DownButton[column].Is_Disabled());
+	}
+}
+
+
+// powerbar: the pips of each colour the power bar shows now, with the player's power and drain. The pips step toward
+// their level on the system clock, so a test reads them only well after the power last changed.
+static void Powerbar_Step(StepType const &)
+{
+	int green = 0;
+	int yellow = 0;
+	int red = 0;
+	Map.Shown_Pips(green, yellow, red);
+	DebugString("AUTOTEST   powerbar pips %d %d %d power %d drain %d\n", green, yellow, red, PlayerPtr->Power, PlayerPtr->Drain);
+}
+
+
+// A tooltip text with each line break shown as a bar, so a log line holds the whole text.
+static std::string One_Line_Text(char const * text)
+{
+	std::string line = text != NULL ? text : "(none)";
+	std::replace(line.begin(), line.end(), '\n', '|');
+	return(line);
+}
+
+
+// tooltip, tooltip <x> <y> or tooltip <part>: brings up the tooltip of the region at that window pixel, or at the centre of
+// a part of the modern build panel that panelparts names, as a rested pointer does, and writes its gadget id, region and
+// text, then the box the manager placed it in, in frame pixels. Writes `none` where no tooltip region lies. The tooltip stays
+// up, for hudtexts to list, until a tooltip step with no argument takes it down.
+static void Tooltip_Step(StepType const & step)
+{
+	if (ToolTips == NULL) {
+		return;
+	}
+	if (step.Argument.empty()) {
+		ToolTips->Reset_Current();
+		DebugString("AUTOTEST   tooltip cleared\n");
+		return;
+	}
+	Point2D point(0, 0);
+	std::string label = step.Argument + "," + std::to_string(step.X);
+	if (std::isdigit((unsigned char)step.Argument[0])) {
+		point = Point2D(step.Argument_Int(), step.X);
+		Window_Point_To_Game(point);
+	} else {
+		label = step.Argument;
+		bool found = false;
+		for (PanelPart const & part : Panel_Parts()) {
+			if (part.Name == step.Argument) {
+				point = Point2D(part.Box.X + part.Box.Width / 2, part.Box.Y + part.Box.Height / 2);
+				found = true;
+				break;
+			}
+		}
+		if (!found) {
+			DebugString("AUTOTEST   tooltip %s: no such part\n", label.c_str());
+			return;
+		}
+	}
+	Point2D panel_point = Hud_Panel_Input_Point(point);
+	ToolTip const * const tip = ToolTips->Find_From_Pos(panel_point);
+	if (tip == NULL || !ToolTips->Show_At(point)) {
+		ToolTips->Reset_Current();
+		DebugString("AUTOTEST   tooltip %s none\n", label.c_str());
+		return;
+	}
+	ToolTipText const * const shown = ToolTips->Current();
+	DebugString("AUTOTEST   tooltip %s id %u region %d,%d %dx%d text '%s' box %d,%d %dx%d\n", label.c_str(), tip->ID,
+		tip->Region.X, tip->Region.Y, tip->Region.Width, tip->Region.Height, One_Line_Text(shown->Text).c_str(),
+		shown->Pos.X, shown->Pos.Y, shown->TextWidth, shown->TextHeight);
+}
+
+
+// tooltips: every tooltip region the manager holds, in the order they were added, with the text each gives now.
+static void Tooltips_Step(StepType const &)
+{
+	int const count = ToolTips != NULL ? ToolTips->Get_Count() : 0;
+	for (int index = 0; index < count; index++) {
+		ToolTip const * const tip = ToolTips->Get_Entry(index);
+		char const * const text = tip->Text == 0 ? ToolTips->ToolTip_Text(tip->ID) : Fetch_String(tip->Text);
+		DebugString("AUTOTEST   tooltips id %u region %d,%d %dx%d text '%s'\n", tip->ID, tip->Region.X, tip->Region.Y, tip->Region.Width, tip->Region.Height, One_Line_Text(text).c_str());
+	}
+	DebugString("AUTOTEST   tooltips %d\n", count);
 }
 
 
@@ -8093,10 +8153,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowmove", Windowmove_Step},
 		{"windowresize", Windowresize_Step},
 		{"windowclick", [](StepType const & step) {Window_Click(step, 1);}},
+		{"windowrightclick", [](StepType const & step) {Window_Click(step, 1, WINDOW_BUTTON_RIGHT);}},
 		{"commandbutton", Commandbutton_Step},
 		{"commandbuttons", Commandbuttons_Step},
 		{"commanddisable", Commanddisable_Step},
-		{"tooltip", Tooltip_Step},
 		{"beams", Beams_Step},
 		{"windowdouble", [](StepType const & step) {Window_Click(step, 2);}},
 		{"windowpress", [](StepType const & step) {Window_Press(step, true);}},
@@ -8154,8 +8214,6 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"hudlayout", Hudlayout_Step},
 		{"panelparts", Panelparts_Step},
 		{"hudclick", Hudclick_Step},
-		{"hudtip", Hudtip_Step},
-		{"stripstate", Stripstate_Step},
 		{"hudpreview", Hudpreview_Step},
 		{"hudrevert", Hudrevert_Step},
 		{"nukeflash", Nukeflash_Step},
@@ -8220,6 +8278,11 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"animlog", Animlog_Step},
 		{"pickable", Pickable_Step},
 		{"helptext", Helptext_Step},
+		{"cameradir", Cameradir_Step},
+		{"tooltip", Tooltip_Step},
+		{"tooltips", Tooltips_Step},
+		{"sidebarstate", Sidebarstate_Step},
+		{"powerbar", Powerbar_Step},
 		{"cellpixel", Cellpixel_Step},
 		{"tilecheck", Tilecheck_Step},
 		{"settile", Settile_Step},

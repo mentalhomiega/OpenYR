@@ -1,0 +1,8 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-options-button-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|UISCRIPT +button|Exception"
+; Pins the Classic options button at 800x600: a click on it (the button at 715,20) opens the options menu, as Escape does, and the menu page is on show. ui ids lists the page's elements, of which the button lines are kept.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+60 windowclick 751 29
+ui wait 3000
+ui ids
+ui quit

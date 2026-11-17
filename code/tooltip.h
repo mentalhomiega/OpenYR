@@ -74,6 +74,7 @@ class ToolTipManager
 		void Set_Lifetime(int lifetime);
 
 		int Get_Count(void);
+		ToolTip const * Get_Entry(int index) {return(ToolTips[index]);}
 
 		bool Add(ToolTip const * tooltip);
 		void Remove(unsigned id);

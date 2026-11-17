@@ -1,0 +1,35 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-credits-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic credits readout at 800x600: after the player's money is set it counts toward the new value, down or up, and the shown and wanted values
+; are logged every 3 frames. Spending on a cameo moves the readout the same way.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+30 sidebarstate
+40 credits 5000
+42 sidebarstate
+45 sidebarstate
+48 sidebarstate
+51 sidebarstate
+54 sidebarstate
+57 sidebarstate
+60 sidebarstate
+63 sidebarstate
+66 sidebarstate
+69 sidebarstate
+72 sidebarstate
+75 sidebarstate
+100 credits 9000
+102 sidebarstate
+105 sidebarstate
+108 sidebarstate
+111 sidebarstate
+114 sidebarstate
+117 sidebarstate
+120 sidebarstate
+123 sidebarstate
+126 sidebarstate
+129 sidebarstate
+132 sidebarstate
+135 sidebarstate
+200 sidebarstate
+300 sidebarstate
+400 quit

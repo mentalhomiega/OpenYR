@@ -3,9 +3,9 @@
 ; radar is up, the radar with a GI selected. A click on the panel's background below the tabs reaches no part and leaves the GI
 ; alone; a click on the map left of the panel orders the GI to move. The repair tooltip stands left of the moved panel.
 ; Expected: build-panel 705,60 375x618 (right edge at 1080); tab shown 2; queuestate E1 pending 1; modes repair 1 then 0; the
-; hudtip x left of 705; where E1 shows Move after the radar click, the same nav after the background click, and a new nav after
+; tooltip x left of 705; where E1 shows Move after the radar click, the same nav after the background click, and a new nav after
 ; the map click.
-; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-moved.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nHudFramework=yes`n[HudBuildPanel]`nOffsetX=-200`nOffsetY=60`nScale=150" -Filter "AUTOTEST hudlayout build-panel|AUTOTEST   (panelpart|hudclick|queuestate|hudtip|where)|AUTOTEST (tab|modes)|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-moved.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nHudFramework=yes`n[HudBuildPanel]`nOffsetX=-200`nOffsetY=60`nScale=150" -Filter "AUTOTEST hudlayout build-panel|AUTOTEST   (panelpart|hudclick|queuestate|tooltip|where)|AUTOTEST (tab|modes)|Exception"
 10 own GACNST 50 30
 11 own GAPOWR 56 40
 12 own GAPILE 56 46
@@ -23,7 +23,7 @@
 80 modes
 90 hudclick repair
 100 modes
-110 hudtip repair
+110 tooltip repair
 400 select E1
 410 hudclick radar 30 30
 430 where E1

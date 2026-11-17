@@ -1,0 +1,38 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-tooltips-allied-800.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins Classic tooltip text and placement for the Allied side at 800x600: tooltip lines give, for a pointer position, the tooltip's gadget, region, text and the box the
+; manager would draw it in, over the tabs, cameos (before and while a structure builds), the repair, sell, options and diplomacy buttons, the power bar, the scroll arrows, the
+; command bar buttons, and the map beside the sidebar and at the screen's corners. A box that would cross the sidebar edge or the screen edge is moved inside it.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+60 tooltip 672 210
+62 tooltip 701 210
+64 tooltip 730 210
+66 tooltip 759 210
+68 tooltip 686 252
+70 tooltip 750 252
+72 tooltip 686 302
+74 tooltip 750 352
+76 tooltip 686 402
+78 tooltip 750 402
+80 tooltip 684 181
+82 tooltip 748 181
+84 tooltip 751 29
+86 tooltip 679 29
+88 tooltip 638 300
+90 tooltip 740 546
+92 tooltip 694 546
+94 tooltip 58 584
+96 tooltip 110 584
+98 tooltip 318 584
+100 tooltip 600 300
+102 tooltip 10 10
+104 tooltip 790 10
+106 tooltip 10 540
+108 tooltip 790 540
+110 tooltip 630 500
+112 windowclick 686 252
+142 tooltip 686 252
+144 tooltip 750 252
+152 quit

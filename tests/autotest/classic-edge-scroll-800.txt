@@ -1,0 +1,91 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-edge-scroll-800.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins edge scrolling in the Classic interface at 800x600: with the pointer resting at an edge of the screen the view scrolls (cameradir gives which way the view moved in 40 frames),
+; including the right edge beside the sidebar and the bottom edge over the command bar, and not when the pointer rests one pixel inside the map edge beside the sidebar. shape gives
+; the mouse shape shown at each place.
+30 view 46 40
+35 reveal
+40 view 46 40
+43 cameradir
+44 windowmove 799 300
+46 shape
+80 cameradir
+81 shape
+85 windowmove 400 300
+100 view 46 40
+103 cameradir
+104 windowmove 631 300
+106 shape
+140 cameradir
+141 shape
+145 windowmove 400 300
+160 view 46 40
+163 cameradir
+164 windowmove 400 300
+166 shape
+200 cameradir
+201 shape
+205 windowmove 400 300
+220 view 46 40
+223 cameradir
+224 windowmove 0 300
+226 shape
+260 cameradir
+261 shape
+265 windowmove 400 300
+280 view 46 40
+283 cameradir
+284 windowmove 400 0
+286 shape
+320 cameradir
+321 shape
+325 windowmove 400 300
+340 view 46 40
+343 cameradir
+344 windowmove 400 599
+346 shape
+380 cameradir
+381 shape
+385 windowmove 400 300
+400 view 46 40
+403 cameradir
+404 windowmove 300 590
+406 shape
+440 cameradir
+441 shape
+445 windowmove 400 300
+460 view 46 40
+463 cameradir
+464 windowmove 799 0
+466 shape
+500 cameradir
+501 shape
+505 windowmove 400 300
+520 view 46 40
+523 cameradir
+524 windowmove 0 599
+526 shape
+560 cameradir
+561 shape
+565 windowmove 400 300
+580 view 46 40
+583 cameradir
+584 windowmove 799 599
+586 shape
+620 cameradir
+621 shape
+625 windowmove 400 300
+640 view 46 40
+643 cameradir
+644 windowmove 633 200
+646 shape
+680 cameradir
+681 shape
+685 windowmove 400 300
+700 view 46 40
+703 cameradir
+704 windowmove 5 5
+706 shape
+740 cameradir
+741 shape
+745 windowmove 400 300
+760 quit

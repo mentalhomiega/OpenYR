@@ -1,0 +1,38 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-tooltips-yuri-1920.txt -Width 1920 -Height 1080 -Seconds 90 -Country 9 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins Classic tooltip text and placement for the Yuri side at 1920x1080: tooltip lines give, for a pointer position, the tooltip's gadget, region, text and the box the
+; manager would draw it in, over the tabs, cameos (before and while a structure builds), the repair, sell, options and diplomacy buttons, the power bar, the scroll arrows, the
+; command bar buttons, and the map beside the sidebar and at the screen's corners. A box that would cross the sidebar edge or the screen edge is moved inside it.
+20 own YACNST 50 30
+21 own YAPOWR 56 40
+22 own YABRCK 56 46
+23 own YAWEAP 62 46
+60 tooltip 1788 211
+62 tooltip 1820 211
+64 tooltip 1852 211
+66 tooltip 1884 211
+68 tooltip 1806 252
+70 tooltip 1870 252
+72 tooltip 1806 302
+74 tooltip 1870 352
+76 tooltip 1806 402
+78 tooltip 1870 402
+80 tooltip 1811 181
+82 tooltip 1863 181
+84 tooltip 1874 32
+86 tooltip 1802 32
+88 tooltip 1758 300
+90 tooltip 1859 1047
+92 tooltip 1814 1047
+94 tooltip 118 1064
+96 tooltip 170 1064
+98 tooltip 378 1064
+100 tooltip 1720 300
+102 tooltip 10 10
+104 tooltip 1910 10
+106 tooltip 10 1020
+108 tooltip 1910 1020
+110 tooltip 1750 980
+112 windowclick 1806 252
+142 tooltip 1806 252
+144 tooltip 1870 252
+152 quit

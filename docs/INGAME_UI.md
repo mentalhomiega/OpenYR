@@ -224,6 +224,10 @@ rectangles in frame pixels. The build panel's rectangles (`Hud_Layout_For_Frame`
 the hand-written layout gave, in both interface styles and at 640x480, 1280x720, 1920x1080 and 3840x2160; the scripts
 `hud-layout-modern` and `hud-layout-classic` pin them.
 
+The scripts `tests/autotest/classic-*.txt` pin the classic sidebar and command bar for the Allied, Soviet and Yuri art at 800x600
+and 1920x1080: the element rectangles and tooltip regions, the tabs, cameo clicks, strip scrolling, repair and sell, the radar, the
+power bar and credits, the command bar buttons and the clicks and edge scrolling around the sidebar.
+
 ### The element table
 
 An entry holds data only, so that a mod file can later replace an entry by its name. Its fields:

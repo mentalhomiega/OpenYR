@@ -1,5 +1,5 @@
 ; The tooltip with HudFramework off and on, for a command bar button, a panel button (the beacon button of the icon row) and a cameo. "tooltip x y"
-; brings the tooltip up as a rested pointer does and writes its text and box; "hudtexts" then writes what the framework's document shows.
+; brings the tooltip up as a rested pointer does and writes its text and box (the format is the classic-tooltips scripts' too); "hudtexts" then writes what the framework's document shows.
 ; Expected: the same tooltip lines with the framework off and on (text and box). With it on, hudtexts after each tooltip lists the document tooltip with the
 ; same text, and its box (at the frame's scale, 1 here) is the box of the tooltip line; with it off it lists no document of the tooltip. After "tooltip"
 ; with no point the text is gone from the document.

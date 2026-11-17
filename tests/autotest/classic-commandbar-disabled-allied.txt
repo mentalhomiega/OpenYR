@@ -1,0 +1,31 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-commandbar-disabled-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins disabled Classic command bar buttons at 800x600: commanddisable turns a button off, commandbuttons then lists it as disabled, and a click on it does nothing; enabling it
+; restores the click. An unknown name is reported. One soldier is picked by a click on it, so TypeSelect would add the other; a move order is given so Guard would change it.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+30 view 46 40
+35 reveal
+40 grantunit E1 44 40
+41 grantunit E1 45 40
+50 windowclick 256 254
+55 selected
+60 commandbuttons
+70 commanddisable Guard 1
+71 commanddisable TypeSelect 1
+72 commanddisable Nothing 1
+80 commandbuttons
+90 tooltip 266 584
+91 tooltip 162 584
+100 commandbutton TypeSelect
+110 selected
+112 commanddisable TypeSelect 0
+115 commandbutton TypeSelect
+125 selected
+130 move E1 48 44
+135 commandbutton Guard
+150 where E1
+155 commanddisable Guard 0
+156 commandbuttons
+160 commandbutton Guard
+190 where E1
+260 quit

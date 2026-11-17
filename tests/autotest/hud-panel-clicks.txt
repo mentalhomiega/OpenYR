@@ -4,9 +4,9 @@
 ; it); the structure tab, a click on the power plant cameo, a click on it once built (placement starts) and its placement; the
 ; down and up scroll buttons over a strip filled past the panel; repair, sell and beacon on and off; the tooltips of five
 ; parts; and a left and a right click on the radar with a GI selected.
-; Expected: every line but the frame times is the same with the framework on and off: the tab, queuestate, stripstate, modes,
-; hudtip, where and count lines.
-; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-clicks.txt -Width 1280 -Height 720 -Country 0 -Seconds 150 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (panelpart|hudclick|queuestate|stripstate|hudtip|where|count|tabflash|cameo )|AUTOTEST (tab|modes)|Exception"
+; Expected: every line but the frame times is the same with the framework on and off: the tab, queuestate, sidebarstate, modes,
+; tooltip, where and count lines.
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-clicks.txt -Width 1280 -Height 720 -Country 0 -Seconds 150 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (panelpart|hudclick|queuestate|sidebarstate|tooltip|where|count|tabflash|cameo )|AUTOTEST (tab|modes)|Exception"
 10 own GACNST 50 30
 11 own GAPOWR 56 40
 12 own GAPILE 56 46
@@ -36,11 +36,11 @@
 660 tab
 670 count GAPOWR
 700 stripfill 0 40
-710 stripstate
+710 sidebarstate
 720 hudclick down
-740 stripstate
+740 sidebarstate
 750 hudclick up
-770 stripstate
+770 sidebarstate
 800 hudclick repair
 810 modes
 820 hudclick repair
@@ -51,11 +51,11 @@
 870 modes
 880 hudclick beacon
 890 modes
-900 hudtip repair
-901 hudtip sell
-902 hudtip options
-903 hudtip tab1
-904 hudtip cameo0
+900 tooltip repair
+901 tooltip sell
+902 tooltip options
+903 tooltip tab1
+904 tooltip cameo0
 910 select E1
 920 hudclick radar 30 30
 940 where E1
