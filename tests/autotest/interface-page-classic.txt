@@ -1,5 +1,5 @@
 ; The Interface page from the classic menu style's options page, which has an Interface layout button next to Keyboard and Mods.
-; The page lists the same four elements, and Back drops a change as it does in the modern style.
+; The page lists the elements of the HUD table that take settings, and Back drops a change as it does in the modern style.
 ; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/interface-page-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|timers)|UISCRIPT (click|set|waitfor|shot)|no such|Exception"
 ; Expected: the timers rectangle is 6,670 0x0 before and after Back and 106,670 0x0 while the slider is at 100.
 ui waitfor backdrop

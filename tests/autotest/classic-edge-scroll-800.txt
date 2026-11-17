@@ -1,3 +1,4 @@
+; Regress: capped edge scrolling distance depends on the system clock
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-edge-scroll-800.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
 ; Pins edge scrolling in the Classic interface at 800x600: with the pointer resting at an edge of the screen the view scrolls (cameradir gives which way the view moved in 40 frames),
 ; including the right edge beside the sidebar and the bottom edge over the command bar, and not when the pointer rests one pixel inside the map edge beside the sidebar. shape gives

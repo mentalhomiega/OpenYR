@@ -1,3 +1,4 @@
+; Regress: capped strip scrolling and unit moves depend on the system clock
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-sidebar-clicks-800.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
 ; Pins that clicks on the Classic sidebar and command bar never reach the map at 800x600. A soldier is selected and each click below is on a part of the sidebar with no button
 ; (the radar before it is up, an empty cameo slot, the strip's border, the bar's empty stretch) or at the sidebar's first and last columns of pixels; where shows the soldier still on Guard

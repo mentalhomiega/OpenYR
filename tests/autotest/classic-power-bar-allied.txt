@@ -1,3 +1,4 @@
+; Regress: capped the power bar pips step on the system clock
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-power-bar-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
 ; Pins the Classic power bar at 800x600: its pips (green, yellow, red) and the house's power and drain once the bar has settled, with one power plant and the
 ; production buildings, then after the plant is destroyed and the house is in low power, and the bar's tooltip each time. The pips step on the system clock, so each

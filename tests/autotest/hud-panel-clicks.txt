@@ -6,6 +6,7 @@
 ; parts; and a left and a right click on the radar with a GI selected.
 ; Expected: every line but the frame times is the same with the framework on and off: the tab, queuestate, sidebarstate, modes,
 ; tooltip, where and count lines.
+; Regress: capped strip scrolling and unit moves depend on the system clock
 ; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-clicks.txt -Width 1280 -Height 720 -Country 0 -Seconds 150 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (panelpart|hudclick|queuestate|sidebarstate|tooltip|where|count|tabflash|cameo )|AUTOTEST (tab|modes)|Exception"
 10 own GACNST 50 30
 11 own GAPOWR 56 40

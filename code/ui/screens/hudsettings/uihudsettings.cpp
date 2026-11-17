@@ -51,6 +51,7 @@ struct MarkerStyle
 	float Dash;
 	float Gap;
 	float Tick;
+	float Smallest;	// the least width and height of the marker; a smaller box is marked by one this big around its centre
 };
 
 
@@ -78,6 +79,10 @@ void Add_Shape(UISettingPreviewScreen & screen, char const * kind, float x, floa
 // a shape in any colour.
 void Add_Marker(UISettingPreviewScreen & screen, float x, float y, float width, float height, MarkerStyle const & style, char const * unit)
 {
+	x -= std::max(0.0f, style.Smallest - width) / 2.0f;
+	y -= std::max(0.0f, style.Smallest - height) / 2.0f;
+	width = std::max(width, style.Smallest);
+	height = std::max(height, style.Smallest);
 	float const t = style.Thickness;
 	auto dashes = [&](bool horizontal, float fixed, float from, float length) {
 		float step = style.Dash + style.Gap;
@@ -411,7 +416,7 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 	if (box != nullptr && State.InGame) {
 		next.Caption = label;
 		if (!State.Elements[index].Ignored) {
-			MarkerStyle const style = { 2.0f * scale, 8.0f * scale, 6.0f * scale, 14.0f * scale };
+			MarkerStyle const style = { 2.0f * scale, 8.0f * scale, 6.0f * scale, 14.0f * scale, 28.0f * scale };
 			Add_Marker(next, box->X * scale, box->Y * scale, box->Width * scale, box->Height * scale, style, "px");
 			hit_left = Length_Text(box->X * scale, "px");
 			hit_top = Length_Text(box->Y * scale, "px");
@@ -437,7 +442,7 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 		}
 		place("mock-selected", *box);
 		// The marker stands a few dp outside the box, so that a small element is not covered by it.
-		MarkerStyle const style = { 1.0f, 3.0f, 2.0f, 5.0f };
+		MarkerStyle const style = { 1.0f, 3.0f, 2.0f, 5.0f, 14.0f };
 		float const margin = 3.0f;
 		Add_Marker(next, box->X * mock_scale - margin, MOCK_CAPTION + box->Y * mock_scale - margin, std::max(3.0f, box->Width * mock_scale) + 2 * margin,
 			std::max(3.0f, box->Height * mock_scale) + 2 * margin, style, "dp");
