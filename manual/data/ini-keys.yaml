@@ -33536,7 +33536,7 @@ OffsetX:
     file: ra2md.ini
     section: &id089
       kind: literal
-      name: HudFrameGraph
+      name: HudPerfOverlay
     value_type: integer
     status: generated
     _provenance:
@@ -33561,7 +33561,25 @@ OffsetX:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudMessages
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudFps
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFrameGraph
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReplayLabel
       value_type: integer
       applies_to: *id088
     - file: ra2md.ini
@@ -33578,7 +33596,7 @@ OffsetY:
     file: ra2md.ini
     section: &id091
       kind: literal
-      name: HudFrameGraph
+      name: HudPerfOverlay
     value_type: integer
     status: generated
     _provenance:
@@ -33603,7 +33621,25 @@ OffsetY:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudMessages
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudFps
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFrameGraph
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReplayLabel
       value_type: integer
       applies_to: *id090
     - file: ra2md.ini
@@ -33792,7 +33828,7 @@ Opacity:
     file: ra2md.ini
     section: &id093
       kind: literal
-      name: HudFrameGraph
+      name: HudPerfOverlay
     value_type: integer
     status: generated
     _provenance:
@@ -33817,7 +33853,25 @@ Opacity:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudMessages
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudFps
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFrameGraph
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReplayLabel
       value_type: integer
       applies_to: *id092
     - file: ra2md.ini
@@ -41143,7 +41197,7 @@ Scale:
     file: ra2md.ini
     section: &id097
       kind: literal
-      name: HudFrameGraph
+      name: HudPerfOverlay
     value_type: integer
     status: generated
     _provenance:
@@ -41168,7 +41222,25 @@ Scale:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudMessages
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudFps
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFrameGraph
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReplayLabel
       value_type: integer
       applies_to: *id096
     - file: ra2md.ini
@@ -53602,7 +53674,7 @@ Visible:
     file: ra2md.ini
     section: &id113
       kind: literal
-      name: HudFrameGraph
+      name: HudPerfOverlay
     value_type: boolean
     status: generated
     _provenance:
@@ -53627,7 +53699,25 @@ Visible:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudMessages
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudFps
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFrameGraph
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReplayLabel
       value_type: boolean
       applies_to: *id112
     - file: ra2md.ini
