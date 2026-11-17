@@ -107,6 +107,9 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_HUD_CHANGES,     // interface passes after which a HUD document showed a changed value, so the overlay was marked changed
 	PERF_COUNT_UI_UPLOAD_BYTES, // bytes the interface documents sent to textures, new textures and updates of a rectangle of rows
 	PERF_COUNT_UI_UPLOADS,      // texture creations and updates that sent them
+	PERF_COUNT_LOGIC_OVER_20,   // game frames whose logic took over 20 ms
+	PERF_COUNT_LOGIC_OVER_33,   // game frames whose logic took over 33 ms
+	PERF_COUNT_LOGIC_OVER_50,   // game frames whose logic took over 50 ms
 	PERF_COUNTER_COUNT
 };
 

@@ -54,7 +54,7 @@ is the nearest-rank 95th percentile. Counts are totals for the second.
 
 The `Pacing` line times the game frames themselves. `interval` is the time between the ends of two
 consecutive frame waits: its minimum, mean, maximum and standard deviation over the second, which show
-how evenly the game is paced. A solo game at game speed 1 should read a mean of 16.667 ms. `cpu` is the
+how evenly the game is paced. A skirmish at game speed 1 should read a mean of 16.000 ms, and at game speed 2, or in any campaign, 32.000 ms. A slow frame is not made up by shorter ones, so a mean above the target is expected after a spike and a mean below it never is. `cpu` is the
 processor time (kernel and user, all threads) that the process used in the window, so the waits are
 idle when it stays well below the window length.
 
@@ -167,6 +167,7 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `draws skipped` | Redraws that were due in the wait between game frames but had too little time left. See [Skipped draws](#skipped-draws) |
 | `presents busy` | Presents put off because the render thread had not finished the last frame. It stays at zero without `RenderThread`. See [RENDER_THREAD.md](RENDER_THREAD.md) |
 | `gpu voxel parts`, `gpu voxel direct`, `gpu voxel faces` | With `GpuVoxels=yes`, the voxel parts of the passes the GPU drew, those of them a blit shows, and the cube faces their draws submitted, counted only at a voxel scale above 1 and `GpuVoxelLayerDepth=Shared`. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md) |
+| `logic over 20 ms`, `logic over 33 ms`, `logic over 50 ms` | Game frames whose `frame.logic` took longer than 20, 33 or 50 ms. A frame over 50 ms counts in all three |
 
 The `ring cells` counter is taken only when the cell walk runs. Each radar-map ring cell the walk visits adds one
 counter increment while recording.
@@ -565,7 +566,7 @@ Type tests on the simulation's hot paths use `Fetch_RTTI()` or the exact locomot
 `Detach_This_From_All` has a `detach` frame phase and `detach calls`, `detach visits` and per-kind `detach` counters in the Perf lines. In `bench-mission-all02.txt` (ALL02UMD) a second holds about 260 broadcasts (121 animations, 64 bullets, 51 particles, 18 units, infantry, aircraft or buildings) and 394,000 `Detach` visits, which cost 0.17 ms per frame on average (p95 0.91 ms), 7% of logic. In `bench-bigmap-crossing.txt` (XMP22S8, one computer player) a second holds about 170 broadcasts and 201,000 visits, 0.035 ms per frame, 1% of logic. Bullets and particles cause most of the visits, because only animations have a short tracker of their own. Two kinds of removal now skip holders that cannot name the removed object:
 
 - **An animation nobody holds.** `AnimPtrTracker` lists every building, bullet and super weapon. An animation is named by one of them only after `AnimClass::Held` marked it, which every store of an animation pointer in those classes goes through (building animations and damage fires, the nuke warning, a bullet's next animation, the chrono placement marker, the drain animation). The mark remembers the object that stored the animation. The removal of an unmarked animation visits none of them, and the removal of one stored by a single object visits only that object, if it still exists. An animation stored by two different objects, and every loaded animation, visits them all.
-- **A bullet or a particle.** Units, infantry, aircraft, buildings, terrain objects, particles and bullets have no member that can point at one, so their `Detach` is not called for it; an animation is skipped for a particle only. Particle systems, waves, alpha shapes, houses, teams and factories are still visited.
+- **A bullet or a particle.** Units, infantry, aircraft, buildings, terrain objects, particles and bullets have no member that can point at one, so their `Detach` is not called for it; an animation is skipped for a particle only. Particle systems, waves, alpha shapes, houses, teams and factories are still visited. The kind of each holder in `ObjectPtrTracker` is kept in a byte array beside it, read from the holder at the first removal that needs it, so a skipped holder is not read at all. Every addition to and removal from `ObjectPtrTracker` goes through `Track_Object_Holder` and `Untrack_Object_Holder`, which keep the array in step.
 
 `OPENYR_DETACH_CHECK=1` visits every skipped holder as well, compares its bytes before and after, and logs `DETACH CHECK DIFFERENCE` for a holder the visit changed; `2` also stops the game there. With the check on, the late-game benchmark made 130 million skipped visits and the full regress ran, with no difference, and the benchmark's game-state hashes are the same as before the skips.
 
@@ -666,3 +667,36 @@ Three alternating runs of each setting at each size, uncapped, with another agen
 | Modern 1080 | 243 / 242 / 241 | 0 / 0.08 / 0.08 | 0.07 / 0.10 / 0.03 | 0 / 0.03 / 0.03 | n/a / n/a / 5.6 KB |
 
 Classic at 2160 is the only case that runs above the display's 240 presents a second, so it shows the cost directly: the loss against `HudFramework=no` fell from 12.5 to 4.7 percent (0.42 to 0.15 ms a game frame), `present.ui` fell to zero and `draw.ui` by 0.03 ms. The other three sit at the display rate, where a game frame rate cannot show 0.1 ms. Their phase times show it instead: the Modern `draw.ui` fell by 0.07 ms. The 5 percent that remains in the Classic 2160 case is the comparison of 8 bands every frame (about 0.04 ms), `frame.ui`, the overlay's own GPU work (`present.gputime` rises by about 0.1 ms), and the slower game phases beside them (`draw.tilecopy`, `draw.objects` and `frame.logic` each rise by 0.01 to 0.02 ms, probably from the cache the comparison reads through). A smaller comparison would need the game to report the rectangles it redraws, or the surface to list its written pages as the map surfaces do.
+## Game logic on a large Mental Omega mission
+
+On the Mental Omega Epsilon mission ETOTAL, played without input to frame 6,000 at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and the Perf lines on, a game frame's logic took 5.0 to 5.7 ms on average. About 2,800 objects run their AI each frame. Where it went, from the Perf lines and a sampling profiler that recorded the function and its caller about once a millisecond while logic ran:
+
+| Phase | ms a frame | Share of logic | What spends it |
+|---|---:|---:|---|
+| `threat` | 1.6 to 1.9 | 32% | 31 target scans a frame walk about 21,000 ring cells; the walk itself is 1.4 to 1.7 ms of it |
+| `building` | 1.7 to 1.9 | 33% | Base defences' target scans, and the count of soldiers overpowering a structure: about 12% of all logic, a pass over every unit, soldier and aircraft for each overpowerable structure each frame |
+| `infantry`, `unit` | 1.1, 1.0 | 23%, 20% | Spread over movement, vision and weapon choice; no single function above 2% |
+| `detach` | 0.8 | 16% | 39 removals a frame, mostly particles and bullets, each a walk over about 3,000 holders |
+| `other` | 0.8 | 15% | Particle systems, bullets and animations |
+
+Frames whose logic took over 30 ms were mostly not slow work. A per-frame check of the thread's processor time against the clock showed the game thread not running for most of such a frame while other programs used the machine. The frames that did that much work were one-offs: the mission start (reshrouding and revealing the map, 21 and 26 ms, and removing 4,975 overlay objects, 23 ms), a trigger that gives a group of units to another house (11 ms, and 535 target scans in that frame, 17 ms), and a time-freezing super weapon at about frame 1,010 whose blast reached several hundred objects (38 to 52 ms).
+
+Four changes leave the game state the same:
+
+- **Ring scans.** A ring cell with no occupier is no longer passed to `Evaluate_Cell`, which finds nothing there, and `Evaluate_Just_Cell` is called only for a computer house at a difficulty that destroys walls, the only case where it returns a value.
+- **Overpowering soldiers.** `BuildingClass::Overpowerer_Count` walks `Infantry` instead of `Technos`. Only soldiers overpower, and the two lists hold the same soldiers whenever the count is taken.
+- **Removal broadcast.** The kind of each holder is kept beside `ObjectPtrTracker` ([Object removal broadcast](#object-removal-broadcast)). While recording, the visit count used to take a second walk over every holder, which the `detach` phase and the overlay's logic time included; the walk now counts its own visits.
+- **Slow frame counts.** The `logic over 20 ms`, `logic over 33 ms` and `logic over 50 ms` counters ([Perf lines](#perf-lines)).
+
+Each change was compared with the build before it on ETOTAL and EMIGDAL to frame 6,000 (a `hash` every 30 frames, 200 lines each) and on the `camera-determinism-still.txt` skirmish (35 lines): every line was the same. During development the ring scan ran the old walk beside the new one, with the random-number state put back between them: 186,000 scans gave the same target, value and result. `OPENYR_DETACH_CHECK=1` over ETOTAL checked 230 million skipped visits with no difference, and a check of every cached holder kind against the holder found no difference.
+
+Two batches of three alternating pairs of ETOTAL runs, before and after, with two to four other games running on the machine. The table gives the means of the second batch (ms; a frame count is per run of about 5,400 frames):
+
+| | Logic average | p95 | Worst | Frames over 20 ms | over 33 ms | over 50 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Before | 5.7 | 10.8 | 48 | 4.3 | 1.7 | 0.3 |
+| After | 4.0 | 8.4 | 53 | 3.0 | 1.7 | 0.7 |
+
+In the first batch the averages were 5.5 and 4.1 ms; one of its pairs had other load in both runs and gave 108 and 69 frames over 20 ms. The worst frames are the one-off frames above and frames where the game thread did not run, so they did not change. `threat` fell from 1.95 to 1.34 ms, `building` from 1.89 to 1.09 ms and `detach` from 0.85 to 0.37 ms.
+
+What is left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic, a pass over the house's super weapons for each structure each frame), `HouseClass::Is_Being_Drained` (1%, a pass over every structure for each power plant), the `Map` cell lookup and `In_Radar`, which are not inlined (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the timers themselves: with recording on, the clock reads of the per-object and per-candidate scopes took about 9% of logic.
