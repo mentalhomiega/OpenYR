@@ -195,6 +195,7 @@ void UIHudClass::Update(void)
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
 		bool const wanted = on && Hud_Kind(id, layout.Layout_Input().Modern) == HudKind::DOCUMENT
+			&& Hud_Placement_Rule(id, layout.Layout_Input().Modern).Place != HudPlace::ABSENT
 			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
 		if (!wanted) {
 			if (slot.Shown) {

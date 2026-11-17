@@ -70,6 +70,8 @@ class UIHudSettingsServiceClass
 		virtual std::vector<UIHudElementType> Elements(void) = 0;
 		virtual std::span<Setting<HudElementSettings> const> Setting_Rows(int id) = 0;
 		virtual HudElementSettings Saved(int id) = 0;
+		// The settings Reset element gives: the built-in ones, or a mod's.
+		virtual HudElementSettings Defaults(int id) = 0;
 		// Why the element's settings do nothing with the framework as given, or an empty text.
 		virtual std::string Ignored_Reason(int id, bool framework) = 0;
 		// Where the layout puts the elements now, with the settings previewed.

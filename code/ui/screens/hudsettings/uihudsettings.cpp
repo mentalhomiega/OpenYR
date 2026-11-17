@@ -265,7 +265,10 @@ void UIHudSettingsPresenterClass::Preview_Element(int index)
 
 void UIHudSettingsPresenterClass::Reset_Element(int index)
 {
-	Settings_Reset(Service.Setting_Rows(Ids[index]), Pending[index]);
+	HudElementSettings const defaults = Service.Defaults(Ids[index]);
+	for (Setting<HudElementSettings> const & row : Service.Setting_Rows(Ids[index])) {
+		Setting_Set(row, Pending[index], Setting_Value(row, defaults));
+	}
 	Preview_Element(index);
 }
 

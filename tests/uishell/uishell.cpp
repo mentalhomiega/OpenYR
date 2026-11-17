@@ -4278,6 +4278,12 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		virtual std::vector<UIHudElementType> Elements(void) override { return(std::vector<UIHudElementType>{ UIHudElementType{ 5, "one", "One" }, UIHudElementType{ 6, "two", "Two" } }); }
 		virtual std::span<Setting<HudElementSettings> const> Setting_Rows(int) override { return(Hud_Test_Rows); }
 		virtual HudElementSettings Saved(int id) override { return(Kept[id - 5]); }
+		virtual HudElementSettings Defaults(int) override
+		{
+			HudElementSettings defaults{};
+			Settings_Reset(std::span<Setting<HudElementSettings> const>(Hud_Test_Rows), defaults);
+			return(defaults);
+		}
 		virtual std::string Ignored_Reason(int id, bool framework) override
 		{
 			return(!framework ? "Turn it on." : (id == 6 ? "Drawn by the classic interface." : ""));

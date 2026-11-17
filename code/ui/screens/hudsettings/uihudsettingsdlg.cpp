@@ -57,6 +57,11 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			return(Options.HudElements[id]);
 		}
 
+		virtual HudElementSettings Defaults(int id) override
+		{
+			return(Hud_Default_Settings((HudElementId)id));
+		}
+
 		virtual std::string Ignored_Reason(int id, bool framework) override
 		{
 			return(Hud_Settings_Ignored_Reason((HudElementId)id, Hud_Current_Input(true).Modern, framework));
