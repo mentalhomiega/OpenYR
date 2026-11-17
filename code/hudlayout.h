@@ -93,7 +93,7 @@ enum class HudLength : unsigned char
 {
 	FIXED,		// Size pixels.
 	ROWS,		// Size pixels for each cameo row the grid shows.
-	MATCH,		// The length of SizeTarget plus Size.
+	MATCH,		// The length of SizeTarget plus Size. The screen's length is taken at the element's scale.
 	TO,			// From the element's start to SizeTarget's SizeEdge plus Size.
 	MEASURED	// Measured from what the element shows now.
 };
@@ -113,7 +113,6 @@ enum class HudReport : unsigned char
 {
 	NONE,
 	MAP,
-	CLASSIC_SIDEBAR,
 	CLASSIC_BUTTONS,
 	CLASSIC_RADAR,
 	CLASSIC_POWER_BAR,
@@ -189,7 +188,9 @@ struct HudElementType
 
 	// The element this one is a part of, or HUD_SCREEN. A part takes its parent's scale, opacity and visibility on top of
 	// its own, so it moves and scales with the parent it is anchored to. In a style without the parent it follows nothing.
+	// A part the old code places, whose rectangle is reported, stands where its parent's box shows the parent's default box.
 	HudElementId Parent = HUD_SCREEN;
+	std::optional<HudElementId> ClassicParent;	// The parent in the classic style when that differs from Parent.
 	int Layer = 0;				// Drawing order: a higher layer draws over a lower one.
 	bool TakesClicks = false;	// A click inside it goes to the element and never reaches the map.
 };
@@ -282,6 +283,7 @@ class HudLayoutClass
 		int Start(HudElementId id, bool vertical);
 		int Length(HudElementId id, bool vertical);
 		int Edge_Position(HudElementId id, HudEdge edge, bool vertical);
+		int Match_Length(HudElementId target, bool vertical, int scale);
 		int Measured(HudMeasure measure) const;
 		HudElementId Parent(HudElementId id) const;	// The parent the element follows in this style.
 		int Parent_Scale(HudElementId id) const;
@@ -293,6 +295,9 @@ class HudLayoutClass
 		int Depth = 0;
 };
 
+
+// A rectangle inside from, moved and scaled as from would be to become to.
+Rect Hud_Rect_Mapped(Rect const & rect, Rect const & from, Rect const & to);
 
 // The input for the screen as it stands: the frame size, the interface style and the cameo rows shown.
 HudLayoutInput Hud_Current_Input(bool player_settings);
@@ -315,6 +320,9 @@ Rect Hud_Tip_Box(HudTip tip, Point2D const & point);
 
 // The player's settings for an element, with any value a settings screen previews in place of the saved one.
 HudElementSettings Hud_Effective_Settings(HudElementId id);
+
+// Do the element's effective settings leave it as its defaults do?
+bool Hud_Settings_At_Default(HudElementId id);
 
 // Sets, reads and writes the player's settings of every element that takes settings, through the settings registry.
 void Hud_Settings_Reset(HudElementSettings (&settings)[HUD_ELEMENT_COUNT]);

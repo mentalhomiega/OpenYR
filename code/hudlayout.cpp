@@ -157,9 +157,6 @@ Rect Reported_Rect(HudReport report)
 		case HudReport::MAP:
 			return(Tactical_View_Rect());
 
-		case HudReport::CLASSIC_SIDEBAR:
-			return(SidebarRect);
-
 		case HudReport::CLASSIC_BUTTONS:
 			return(Union(Union(Gadget_Rect(SidebarClass::Repair), Gadget_Rect(SidebarClass::Upgrade)), Gadget_Rect(SidebarClass::Power)));
 
@@ -250,6 +247,9 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 	}
 	if (Hud_Kind(id, modern) == HudKind::OLD) {
 		return("The classic interface draws this element itself, so these settings do not apply.");
+	}
+	if (Hud_Placement_Rule(id, modern).Place == HudPlace::ABSENT) {
+		return(modern ? "The modern interface does not show this element." : "The classic interface does not show this element.");
 	}
 	return(std::string());
 }
@@ -357,7 +357,8 @@ int HudLayoutClass::Edge_Position(HudElementId id, HudEdge edge, bool vertical)
 
 HudElementId HudLayoutClass::Parent(HudElementId id) const
 {
-	HudElementId const parent = Hud_Element(id).Parent;
+	HudElementType const & element = Hud_Element(id);
+	HudElementId const parent = Input.Modern ? element.Parent : element.ClassicParent.value_or(element.Parent);
 	if (parent == HUD_SCREEN || Hud_Placement_Rule(parent, Input.Modern).Place == HudPlace::ABSENT) {
 		return(HUD_SCREEN);
 	}
@@ -420,13 +421,22 @@ int HudLayoutClass::Length(HudElementId id, bool vertical)
 		case HudLength::FIXED: length = extra; break;
 		case HudLength::ROWS: length = extra * Input.Rows; break;
 		case HudLength::MEASURED: length = Measured(rule.Measure) * scale / 100; break;
-		case HudLength::MATCH: length = Length(rule.SizeTarget, vertical) + extra; break;
+		case HudLength::MATCH: length = Match_Length(rule.SizeTarget, vertical, scale) + extra; break;
 		case HudLength::TO: length = Edge_Position(rule.SizeTarget, rule.SizeEdge, vertical) + extra - Start(id, vertical); break;
 	}
 	axis.Length = length;
 	axis.HasLength = true;
 	Depth--;
 	return(axis.Length);
+}
+
+
+int HudLayoutClass::Match_Length(HudElementId target, bool vertical, int scale)
+{
+	if (target == HUD_SCREEN) {
+		return((vertical ? Input.Height : Input.Width) * scale / 100);
+	}
+	return(Length(target, vertical));
 }
 
 
@@ -470,8 +480,27 @@ HudPlacement HudLayoutClass::Place(HudElementId id)
 		placement.Box = Rect(Start(id, false), Start(id, true), Length(id, false), Length(id, true));
 	} else if (rule.Place == HudPlace::REPORTED) {
 		placement.Box = Reported_Rect(rule.Report);
+		HudElementId const parent = Parent(id);
+		if (Input.PlayerSettings && parent != HUD_SCREEN && Hud_Placement_Rule(parent, Input.Modern).Place == HudPlace::LAYOUT) {
+			HudLayoutInput natural = Input;
+			natural.PlayerSettings = false;
+			placement.Box = Hud_Rect_Mapped(placement.Box, HudLayoutClass(natural).Box(parent), Box(parent));
+		}
 	}
 	return(placement);
+}
+
+
+Rect Hud_Rect_Mapped(Rect const & rect, Rect const & from, Rect const & to)
+{
+	auto across = [](int at, int from_start, int to_start, int from_length, int to_length) {
+		return(to_start + (at - from_start) * to_length / std::max(1, from_length));
+	};
+	int const left = across(rect.X, from.X, to.X, from.Width, to.Width);
+	int const top = across(rect.Y, from.Y, to.Y, from.Height, to.Height);
+	int const right = across(rect.X + rect.Width, from.X, to.X, from.Width, to.Width);
+	int const bottom = across(rect.Y + rect.Height, from.Y, to.Y, from.Height, to.Height);
+	return(Rect(left, top, right - left, bottom - top));
 }
 
 
@@ -548,6 +577,15 @@ HudElementSettings Hud_Effective_Settings(HudElementId id)
 		}
 	}
 	return(settings);
+}
+
+
+bool Hud_Settings_At_Default(HudElementId id)
+{
+	HudElementSettings const settings = Hud_Effective_Settings(id);
+	HudElementSettings const & defaults = Default_Settings();
+	return(settings.OffsetX == defaults.OffsetX && settings.OffsetY == defaults.OffsetY && settings.Scale == defaults.Scale
+		&& settings.Opacity == defaults.Opacity && settings.Visible == defaults.Visible);
 }
 
 
