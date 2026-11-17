@@ -142,10 +142,31 @@ static int Hud_Max_Rows(void)
 }
 
 
+// With the framework on, a panel scaled up or moved down must still end above the bottom of the screen: the rows it shows
+// are the most that fit at its place and scale.
+static int Hud_Rows_Fitting_Place(int rows)
+{
+	HudLayoutInput input;
+	input.Width = VisibleRect.Width;
+	input.Height = VisibleRect.Height;
+	input.Modern = true;
+	input.PlayerSettings = true;
+	for (; rows > HUD_MIN_ROWS; rows--) {
+		input.Rows = rows;
+		Rect const box = HudLayoutClass(input).Place(HUD_BUILD_PANEL).Box;
+		if (box.Y + box.Height <= VisibleRect.Height) {
+			break;
+		}
+	}
+	return(rows);
+}
+
+
 int Hud_Rows(void)
 {
 	int const wanted = (HudPreviewRows > 0) ? HudPreviewRows : Options.SidebarRows;
-	return(std::clamp(wanted, int(HUD_MIN_ROWS), Hud_Max_Rows()));
+	int const rows = std::clamp(wanted, int(HUD_MIN_ROWS), Hud_Max_Rows());
+	return(Options.HudFramework ? Hud_Rows_Fitting_Place(rows) : rows);
 }
 
 

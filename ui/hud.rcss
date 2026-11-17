@@ -63,3 +63,63 @@ body.hud-modern .line
 	box-sizing: border-box;
 	pointer-events: none;
 }
+
+/* A button shows one frame of its sheet: normal, pressed while it is held down or while its mode is on, and disabled. The
+   thin line (ring) round a button under the pointer shows only on its normal frame. A button takes the pointer. */
+.key
+{
+	position: absolute;
+	display: block;
+	pointer-events: auto;
+}
+
+.key img
+{
+	position: absolute;
+	display: none;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.key img.up,
+.key:active img.down,
+.key.on img.down,
+.key.disabled img.dim
+{
+	display: block;
+}
+
+.key:active img.up,
+.key.on img.up,
+.key.disabled img.up,
+.key.disabled img.down
+{
+	display: none;
+}
+
+.ring
+{
+	position: absolute;
+	display: none;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+.key:hover .ring
+{
+	display: block;
+}
+
+.key:active .ring,
+.key.on .ring,
+.key.disabled .ring
+{
+	display: none;
+}

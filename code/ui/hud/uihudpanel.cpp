@@ -104,7 +104,8 @@ struct UIHudPanelState
 	std::string MarkOut;
 	std::string Radius;
 	std::string MarkRadius;
-	std::string FontSize;
+	std::string CreditsFontSize;
+	std::string PowerFontSize;
 	std::string Border;
 	std::string Shade;
 	std::string Fill;
@@ -320,7 +321,8 @@ class UIHudPanelClass : public UIHudElementClass
 				&& model.Bind("mark_out", &State.MarkOut)
 				&& model.Bind("radius", &State.Radius)
 				&& model.Bind("mark_radius", &State.MarkRadius)
-				&& model.Bind("font_size", &State.FontSize)
+				&& model.Bind("credits_font_size", &State.CreditsFontSize)
+				&& model.Bind("power_font_size", &State.PowerFontSize)
 				&& model.Bind("shadow", &State.Shadow)
 				&& model.Bind("border", &State.Border)
 				&& model.Bind("shade", &State.Shade)
@@ -413,7 +415,8 @@ class UIHudPanelClass : public UIHudElementClass
 			changed |= Assign(State.MarkOut, "-" + UI_Hud_Pixels(2.0f, unit), "mark_out");
 			changed |= Assign(State.Radius, UI_Hud_Pixels((float)HUD_ICON_RADIUS, unit), "radius");
 			changed |= Assign(State.MarkRadius, UI_Hud_Pixels((float)HUD_ICON_RADIUS + 2.0f, unit), "mark_radius");
-			changed |= Assign(State.FontSize, UI_Hud_Pixels(12.0f, unit), "font_size");
+			changed |= Assign(State.CreditsFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), unit), "credits_font_size");
+			changed |= Assign(State.PowerFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_8POINT)), unit), "power_font_size");
 			changed |= Assign(State.Shadow, "shadow(" + UI_Hud_Pixels(1.0f, unit) + " " + UI_Hud_Pixels(1.0f, unit) + " #000000)", "shadow");
 			changed |= Assign(State.Border, Css_Colour(border, 255), "border");
 			changed |= Assign(State.Shade, Css_Colour(shade, 255), "shade");
