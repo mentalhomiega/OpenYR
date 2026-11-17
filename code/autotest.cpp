@@ -8668,17 +8668,16 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 
 
 /// <summary>
-/// Reads a test script and turns unattended mode on. Steps are played in file order.
+/// Adds the steps of a script file, in file order. An include step adds the steps of the script it names, read as a
+/// step's input path is, in its place; includes nest at most four deep.
 /// </summary>
 /// <returns>False when the file cannot be read.</returns>
-bool AutoTest_Load(char const * filename)
+static bool Read_Script(char const * filename, int depth)
 {
 	FILE * file = std::fopen(filename, "r");
 	if (file == NULL) {
 		return(false);
 	}
-
-	AutoTest_Script_Folder = AutoTest_Folder_Of(filename);
 
 	char line[512];
 	while (std::fgets(line, sizeof(line), file) != NULL) {
@@ -8702,6 +8701,13 @@ bool AutoTest_Load(char const * filename)
 			text = rest + std::strspn(rest, " \t");
 			text.resize(Trim_End_Chars(text, TRIM_SPACE_TAB_EOL).size());
 		}
+		if (std::strcmp(command, "include") == 0) {
+			std::string const included = AutoTest_Input_Path(text);
+			if (depth >= 4 || !Read_Script(included.c_str(), depth + 1)) {
+				DebugString("AUTOTEST include %s: cannot be read\n", text.c_str());
+			}
+			continue;
+		}
 		if (Apply_Load_Time_Command(command, text)) {
 			continue;
 		}
@@ -8710,7 +8716,20 @@ bool AutoTest_Load(char const * filename)
 		Steps.push_back(StepType{frame, command, text, x, y, source, Line_Words(source)});
 	}
 	std::fclose(file);
+	return(true);
+}
 
+
+/// <summary>
+/// Reads a test script and turns unattended mode on. Steps are played in file order.
+/// </summary>
+/// <returns>False when the file cannot be read.</returns>
+bool AutoTest_Load(char const * filename)
+{
+	AutoTest_Script_Folder = AutoTest_Folder_Of(filename);
+	if (!Read_Script(filename, 0)) {
+		return(false);
+	}
 	Active = true;
 	return(true);
 }

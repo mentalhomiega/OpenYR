@@ -1,0 +1,4 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-fw-commandbar-disabled-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic`r`nHudFramework=yes" -Filter "AUTOTEST|Exception"
+; classic-commandbar-disabled-allied with HudFramework=yes at the default element settings, where the classic sidebar is shown by its document. Its log
+; matches that script's log.
+0 include classic-commandbar-disabled-allied.txt
