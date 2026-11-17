@@ -226,8 +226,8 @@ void UIHudClass::Update(void)
 		UIHudSlot & slot = Slots[index];
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
-		bool const modern = layout.Layout_Input().Modern;
-		bool const wanted = on && Hud_Kind(id, modern) != HudKind::OLD && Hud_Placement_Rule(id, modern).Place != HudPlace::ABSENT
+		bool const wanted = on && Hud_Kind(id, layout.Layout_Input().Modern) != HudKind::OLD
+			&& Hud_Placement_Rule(id, layout.Layout_Input().Modern).Place != HudPlace::ABSENT
 			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
 		if (!wanted) {
 			if (slot.Shown) {

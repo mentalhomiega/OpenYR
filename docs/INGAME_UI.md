@@ -419,6 +419,74 @@ The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check th
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
 `interface-page-classic-ingame` and `interface-page-classic-sidebar` in `tests/autotest/`.
 
+## Restyling the HUD from a mod
+
+A mod changes where the HUD's elements stand and how they look from data alone. Everything here applies only with
+`HudFramework=yes`; with it off the built-in table, defaults and colours are used, whatever a mod ships. A mod that ships
+nothing of this changes nothing.
+
+### The layout file
+
+The game reads `hud.ini` from the data directory first, then the file each active mod names with `Hud=` under `[Mod]` in
+its `mod.ini` (a path relative to the mod's folder, such as `Hud=hud.ini`), in mod order. A later file overrides an
+earlier one key by key, and every file overrides the built-in table. The files are read once, when the mods are installed
+at start-up, and mods change only at a restart, so nothing reads them while a game runs. They never reach the simulation,
+saves, replays or the network, and the mod signature a lobby compares leaves them out.
+
+An element's section is its table name, such as `[command-bar]`. Names and values are not case sensitive.
+
+| Section | Keys |
+| --- | --- |
+| `[<element>]` | `Layer` (0 to 200): the drawing order. `DefaultOffsetX`, `DefaultOffsetY` (-4096 to 4096), `DefaultScale` (25 to 400), `DefaultOpacity` (0 to 100), `DefaultVisible` (`yes` or `no`): the element's settings before the player changes them, only for the settings the element takes. |
+| `[<element>.Modern]`, `[<element>.Classic]` | The placement in that interface style: `Absent`, `Tip` and the axis keys below. |
+| `[Colors]` | `Fill`, `Well`, `WellLine`, `Flash`, and `Side0Border`, `Side0Shade`, `Side1Border`, `Side1Shade`, `Side2Border`, `Side2Shade` for the Allies, Soviets and Yuri, each as `red,green,blue` from 0 to 255. A side whose rules give it an interface colour keeps that colour. |
+
+Each axis key starts with `X.` or `Y.`:
+
+| Key | Values | Meaning |
+| --- | --- | --- |
+| `Target` | `screen` or an element name | What the element is anchored to. |
+| `TargetEdge` | `start`, `center`, `end` | The edge of the target. |
+| `Edge` | `start`, `center`, `end` | The element's own edge held there. |
+| `Offset` | -4096 to 4096 | Interface units from the target's edge. |
+| `Length` | `fixed`, `match`, `to` | How the length is found: `Size` pixels, the length of `SizeTarget` plus `Size`, or up to `SizeEdge` of `SizeTarget` plus `Size`. The built-in measured and per-row lengths cannot be chosen, but `Length=fixed` replaces one. |
+| `Size`, `SizeTarget`, `SizeEdge` | -4096 to 4096, as for `Target`, as for `TargetEdge` | The numbers `Length` uses. A measured length takes `Size` only after `Length` is set. `match` needs an element for `SizeTarget`. |
+
+`Absent=yes` takes the element out of that style. It works for an element the game draws as a document in that style and
+the layout places, such as `messages`, `timers`, `fps`, `replay-label` and the modern `command-bar`; a settings page
+lists it with the reason "This interface style does not show this element". `Absent=no` puts back the built-in placement. `Tip` is `none`,
+`left-of-panel`, `above-element` or `under-pointer`.
+
+Only an element the built-in table places by the layout in a style takes axis keys there, and only such an element can be
+a `Target` or `SizeTarget`. The classic sidebar element (kind `game`, placed by the table) takes axis keys in `[sidebar.Classic]` like any other; the elements the old code places, such as the classic command strip and the parts of the sidebar, keep their placement. `Absent=yes` is refused for it, since `Absent` works only for document elements.
+
+A key or section the reader does not know, a value out of its range or of the wrong form, and a rule that cannot work
+is logged as an `INI check:` line naming the file, section, key and value, and the built-in value stays. A rule that
+anchors an element to itself or round a loop of elements is put back to the built-in rule for the elements the file
+changed, and logged. A file larger than 64 KB, more than 160 sections, or more than 64 keys in a section is cut off at
+that limit. The log lists the first 100 findings of a file. The key list is checked by the reader, not by
+`inicheck-catalog.tsv`. The test mods in `tests/autotest/hud-mod-*` show each case.
+
+The settings the player sees stand on top of the mod's defaults. A key the player has not changed takes the mod's
+default, Reset element on the Interface page returns the mod's default, and a saved settings file leaves out a value
+that equals the mod's default, so a mod's change of default reaches a player who never moved the element. A player's
+own value, including one equal to the built-in default, stays in the file.
+
+### Documents and styles
+
+The HUD documents and their rules go through the same file search as the menu documents. A file in a mod's folder with the
+name of one in `ui/`, such as `hud.rcss`, `hudlines.rcss`, `hudtimers.rml` or an image, is read in its place, a later mod's
+ahead of an earlier one's. The replacement stands in for the whole file, so a mod copies ours and changes it. A document
+keeps the data model names it binds. The default documents keep shapes and symbols beside colour, and a mod that restyles
+them should as well.
+
+### Elements a mod adds
+
+Not built. The plan is a section such as `[Element:<name>]` with `Document=<file>.rml`, placed by the same keys, whose
+document binds a fixed read-only data model: the credits, the power made and used, the game time, the superweapon timer
+lines, and the player's side and colour. It would take no scripts and write nothing to the game. The table would need room
+for entries beyond `HudElementId`, which its arrays and the settings sections do not have yet.
+
 ## Steps
 
 1. **Full-screen map with the classic sidebar floating over it.** The view takes the whole screen;

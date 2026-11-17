@@ -22,6 +22,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "hud.h"
+#include "hudmod.h"
 #include "hudsettings.h"
 #include "settingregistry.h"
 #include "sidebar.h"
@@ -98,7 +99,7 @@ class GeneratedRowsClass
 	public:
 		GeneratedRowsClass(void)
 		{
-			for (HudElementType const & element : Hud_Elements()) {
+			for (HudElementType const & element : Hud_Builtin_Elements()) {
 				Sections[element.Id] = Section_Name(element.Name);
 				Labels[element.Id] = Hud_Element_Label(element.Id);
 				for (int row = 0; row < SETTING_ROWS; row++) {
@@ -189,6 +190,13 @@ Rect Reported_Rect(HudReport report)
 }
 
 
+std::span<HudElementType const> Hud_Elements(void)
+{
+	std::span<HudElementType const> const mod = Hud_Mod_Elements();
+	return(!mod.empty() && Hud_Framework_On() ? mod : Hud_Builtin_Elements());
+}
+
+
 HudElementType const & Hud_Element(HudElementId id)
 {
 	return(Hud_Elements()[id]);
@@ -249,7 +257,7 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 		return("The classic interface draws this element itself, so these settings do not apply.");
 	}
 	if (Hud_Placement_Rule(id, modern).Place == HudPlace::ABSENT) {
-		return(modern ? "The modern interface does not show this element." : "The classic interface does not show this element.");
+		return("This interface style does not show this element.");
 	}
 	return(std::string());
 }
@@ -325,7 +333,7 @@ HudAxisRule const & HudLayoutClass::Rule(HudElementId id, bool vertical) const
 
 HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 {
-	HudElementSettings applied = Default_Settings();
+	HudElementSettings applied = Hud_Framework_On() ? Hud_Default_Settings(id) : Default_Settings();
 	if (Input.PlayerSettings) {
 		HudElementSettings const player = Hud_Effective_Settings(id);
 		for (int row = 0; row < SETTING_ROWS; row++) {
@@ -424,7 +432,7 @@ int HudLayoutClass::Length(HudElementId id, bool vertical)
 		case HudLength::MATCH: length = Match_Length(rule.SizeTarget, vertical, scale) + extra; break;
 		case HudLength::TO: length = Edge_Position(rule.SizeTarget, rule.SizeEdge, vertical) + extra - Start(id, vertical); break;
 	}
-	axis.Length = length;
+	axis.Length = std::max(length, 0);
 	axis.HasLength = true;
 	Depth--;
 	return(axis.Length);
@@ -568,6 +576,12 @@ Rect Hud_Tip_Box(HudTip tip, Point2D const & point)
 }
 
 
+HudElementSettings Hud_Default_Settings(HudElementId id)
+{
+	return(Hud_Mod_Defaults(id).value_or(Default_Settings()));
+}
+
+
 HudElementSettings Hud_Effective_Settings(HudElementId id)
 {
 	HudElementSettings settings = Options.HudElements[id];
@@ -591,8 +605,8 @@ bool Hud_Settings_At_Default(HudElementId id)
 
 void Hud_Settings_Reset(HudElementSettings (&settings)[HUD_ELEMENT_COUNT])
 {
-	for (HudElementSettings & element : settings) {
-		element = Default_Settings();
+	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
+		settings[id] = Hud_Default_Settings(HudElementId(id));
 	}
 }
 
@@ -601,6 +615,7 @@ void Hud_Settings_Load(INIClass const & ini, HudElementSettings (&settings)[HUD_
 {
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
+		settings[id] = Hud_Default_Settings(HudElementId(id));
 		Settings_Load(std::span<Setting<HudElementSettings> const>(generated.Rows[id]), ini, settings[id]);
 	}
 }
@@ -610,7 +625,19 @@ void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_
 {
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
-		Settings_Save(std::span<Setting<HudElementSettings> const>(generated.Rows[id]), ini, settings[id]);
+		std::optional<HudElementSettings> const mod = Hud_Mod_Defaults(HudElementId(id));
+		if (!mod) {
+			Settings_Save(std::span<Setting<HudElementSettings> const>(generated.Rows[id]), ini, settings[id]);
+			continue;
+		}
+		// A value a mod gave is left out of the file, so that the mod's default keeps applying while the player does not change it.
+		for (Setting<HudElementSettings> const & row : generated.Rows[id]) {
+			if (Setting_Value(row, settings[id]) == Setting_Value(row, *mod)) {
+				ini.Clear(row.Section, row.Key);
+			} else {
+				Setting_Save(row, ini, settings[id]);
+			}
+		}
 	}
 }
 

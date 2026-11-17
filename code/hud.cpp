@@ -11,6 +11,7 @@
 
 #include "hud.h"
 #include "hudlayout.h"
+#include "hudmod.h"
 
 #include "_map.h"
 #include "_mixfile.h"
@@ -368,7 +369,10 @@ HudColors Side_Colors(void)
 	if (side < 0 || side >= int(sizeof(_colors) / sizeof(_colors[0]))) {
 		side = 0;
 	}
-	return(_colors[side]);
+	HudColors colors = _colors[side];
+	colors.Border = Hud_Mod_Color(HudColorKey(HUD_COLOR_SIDE0_BORDER + side * 2)).value_or(colors.Border);
+	colors.Shade = Hud_Mod_Color(HudColorKey(HUD_COLOR_SIDE0_SHADE + side * 2)).value_or(colors.Shade);
+	return(colors);
 }
 
 
@@ -392,25 +396,25 @@ bool Is_Backing(int pixel)
 
 RGBClass Hud_Fill_Color(void)
 {
-	return(RGBClass(20, 22, 26));
+	return(Hud_Mod_Color(HUD_COLOR_FILL).value_or(RGBClass(20, 22, 26)));
 }
 
 
 RGBClass Hud_Well_Color(void)
 {
-	return(RGBClass(8, 9, 11));
+	return(Hud_Mod_Color(HUD_COLOR_WELL).value_or(RGBClass(8, 9, 11)));
 }
 
 
 RGBClass Hud_Well_Line_Color(void)
 {
-	return(RGBClass(48, 52, 60));
+	return(Hud_Mod_Color(HUD_COLOR_WELL_LINE).value_or(RGBClass(48, 52, 60)));
 }
 
 
 RGBClass Hud_Flash_Color(void)
 {
-	return(RGBClass(235, 235, 235));
+	return(Hud_Mod_Color(HUD_COLOR_FLASH).value_or(RGBClass(235, 235, 235)));
 }
 
 

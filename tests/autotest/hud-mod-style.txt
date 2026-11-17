@@ -1,0 +1,16 @@
+; HudFramework=yes with the test mod hud-mod-style, whose hudlines.rcss centres the lines of the HUD text documents and makes their plates blue. The Nuclear Missile, Iron Curtain and mission timer lines are up.
+; Expected: hudtexts gives the three timer texts at x positions that differ with the text's width (centred in the widest line), where the same script without -Mods gives one common x; the window shot shows blue plates.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-mod-style.txt -Mods src-agent30/tests/autotest/hud-mod-style -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -ShotDir scratch-agent/shots-mod-style -Filter "AUTOTEST hudlayout timers|AUTOTEST hud text|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+40 grant NukeSpecial
+41 grant IronCurtainSpecial
+42 grantai NukeSpecial
+43 trigaction 27 600 0
+60 timerlines
+61 hudlayout
+62 hudtexts
+63 windowshot hud-mod-style-1
+110 quit

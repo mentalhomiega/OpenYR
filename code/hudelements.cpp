@@ -311,7 +311,7 @@ static_assert(Elements_In_Id_Order(), "The element table must list the elements 
 }
 
 
-std::span<HudElementType const> Hud_Elements(void)
+std::span<HudElementType const> Hud_Builtin_Elements(void)
 {
 	return(Elements);
 }

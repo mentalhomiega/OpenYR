@@ -103,6 +103,7 @@
 #include "mech.h"
 #include "misc.h"
 #include "mixfile.h"
+#include "hudmod.h"
 #include "mods.h"
 #include "movie.h"
 #include "msgloop.h"
@@ -587,6 +588,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		ConfigINI.Load(*cfile, false);
 		Init_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()).c_str());
 		Apply_Mod_Files(DeploymentConfig);
+		Hud_Mod_Load();
 		Startup_Mark("settings and mods");
 
 		std::string uidirectory = Terminate_Path(path) + "ui\\";

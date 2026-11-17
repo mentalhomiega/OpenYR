@@ -1,0 +1,59 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The lines are placed and sized from the model, in window pixels. */
+#lines
+{
+	position: absolute;
+	display: block;
+}
+
+.line
+{
+	display: block;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.right .line
+{
+	text-align: right;
+}
+
+.centre .line
+{
+	text-align: center;
+}
+
+/* A dark plate behind each line keeps it legible over the map. The plates make up one layer and the text a second layer over
+   it, so that a line's plate never covers the text of the line above, which stands closer than the glyphs are high. Each
+   plate is as high as the step between lines. It reaches a quarter em past the text on each side, and the negative margin
+   keeps the text itself where the code-drawn text stands. */
+.text
+{
+	white-space: pre;
+	padding: 0 0.25em;
+	margin: 0 -0.25em;
+}
+
+.plate .text
+{
+	display: inline-block;
+	background-color: #1040a0e0;
+	color: transparent;
+}
+
+.ink
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	width: 100%;
+}

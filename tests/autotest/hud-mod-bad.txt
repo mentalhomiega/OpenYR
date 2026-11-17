@@ -1,0 +1,8 @@
+; HudFramework=yes with the test mod hud-mod-bad, whose hud.ini has an unknown section, unknown keys, out-of-range values, a size that is measured and one that is absurd, an unknown anchor, a loop between the readouts and the credits, an element anchored to itself, an element the layout does not place, a length matched to the screen and bad colours.
+; Expected: one INI check finding for each of those lines (the loop and the self anchor are reported at [readouts.Modern] and [radar.Modern]), and every hudlayout line identical to the same script without -Mods.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-mod-bad.txt -Mods src-agent30/tests/autotest/hud-mod-bad -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST hudlayout|INI check: .*hud|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+40 hudlayout
+50 quit

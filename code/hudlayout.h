@@ -244,6 +244,9 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings);
 void Hud_Framework_Set(bool on);
 
+// The table as hudelements.cpp holds it, and the table in force: with HudFramework on and a mod's layout file read, the
+// built-in table with the file's changes (hudmod.h).
+std::span<HudElementType const> Hud_Builtin_Elements(void);
 std::span<HudElementType const> Hud_Elements(void);
 HudElementType const & Hud_Element(HudElementId id);
 HudPlacementRule const & Hud_Placement_Rule(HudElementId id, bool modern);
@@ -317,6 +320,9 @@ bool Hud_Takes_Click_At(Point2D const & point);
 
 // The box of the element whose tooltips show by the given rule and that holds the point, or an empty rectangle.
 Rect Hud_Tip_Box(HudTip tip, Point2D const & point);
+
+// The settings the element has when the player has changed none: the built-in ones, or those a mod's layout file gives.
+HudElementSettings Hud_Default_Settings(HudElementId id);
 
 // The player's settings for an element, with any value a settings screen previews in place of the saved one.
 HudElementSettings Hud_Effective_Settings(HudElementId id);

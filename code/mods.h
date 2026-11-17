@@ -28,6 +28,7 @@ enum class ModOverlayType {
 	RULES,
 	ART,
 	AI,
+	HUD,
 };
 
 class ModClass
@@ -44,6 +45,9 @@ class ModClass
 		std::string RulesFile;
 		std::string ArtFile;
 		std::string AIFile;
+
+		// The HUD layout file mod.ini names under [Mod] Hud=, read by hudmod.cpp; not a rules overlay.
+		std::string HudFile;
 
 		// The full path of mod.ini; empty when the folder has none.
 		std::string ManifestFile;

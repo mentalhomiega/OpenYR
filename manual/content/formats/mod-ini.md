@@ -6,6 +6,7 @@ kind: file
 source_files:
   - code/mods.cpp
   - code/mods.h
+  - code/hudmod.cpp
   - code/deploymentconfig.cpp
   - code/init.cpp
   - code/rules.cpp
@@ -44,8 +45,10 @@ AI=ai.ini
 | `Rules` | The rules overlay |
 | `Art` | The art overlay |
 | `AI` | The AI overlay |
+| `Hud` | The HUD layout file, which moves and restyles the in-game interface's elements when `HudFramework=yes` |
 
 Each overlay key names a file relative to the mod's folder, such as `rules.ini` or `INI\rules.ini`. The game opens the overlay at that path only. If no file is there, the debug log says so and the game reads nothing in its place: a file of the same name in another folder or in an archive is never read instead.
+`Hud` names a file of the in-game interface's layout, read only when `HudFramework` is `yes`; it is not read over a base file. The file's keys are described in the game's `docs/INGAME_UI.md`, under "Restyling the HUD from a mod".
 
 ## Replacing base files and archives
 
