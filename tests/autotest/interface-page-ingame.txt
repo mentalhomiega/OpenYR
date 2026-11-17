@@ -1,9 +1,9 @@
-; The Interface page in a game, with the document-drawn HUD, the frame counts and the frame graph on and the player's Nuke ready, so the
+; The Interface page in a game, with the document-drawn HUD, the frame graph on, the frame counts hidden (their text changes from run to run) and the player's Nuke ready, so the
 ; timer list has a line. The page leaves the screen clear and outlines the element picked with a dashed rectangle, corner brackets and its
 ; name. Setting the timers' horizontal position moves the real timer line and the outline together; a drag of the outline moves it again;
 ; a drag that ends near the screen's left edge snaps to it; an arrow key nudges it one unit; a drag far to the left leaves 16 pixels of it
 ; on screen; Reset element and Back put it back.
-; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/interface-page-ingame.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nHudFramework=yes`r`n[Video]`r`nShowFPS=yes`r`nShowFrameGraph=yes" -Filter "AUTOTEST hudlayout (frame|timers)|AUTOTEST hud |UISCRIPT (click|set|drag|key|waitfor|shot)|no such|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/interface-page-ingame.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nHudFramework=yes`r`n[Video]`r`nShowFPS=yes`r`nShowFrameGraph=yes`r`n[HudFps]`r`nVisible=no" -Filter "AUTOTEST hudlayout (frame|timers)|AUTOTEST hud |UISCRIPT (click|set|drag|key|waitfor|shot)|no such|Exception"
 ; Expected: the timers rectangle starts at x 6, is at 106 after the slider is set to 100, 126 after a drag of 20 pixels, 0 after a drag
 ; of 123 pixels to the left (snapped), 1 after the right arrow, -101 after a drag of 111 pixels to the left from the outline's right end, 6 after Reset element and 6
 ; after Back.
