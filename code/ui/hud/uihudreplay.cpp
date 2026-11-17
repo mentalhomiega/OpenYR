@@ -24,8 +24,8 @@
 namespace
 {
 
-// The font size, in pixels of the game's frame, that fits the 10 pixel line the code-drawn label uses.
-constexpr float TEXT_SIZE = 9.0f;
+// The font of the code-drawn label.
+constexpr TextPrintType FONT = (TextPrintType)(TPF_EFNT | TPF_NOSHADOW);
 constexpr int LINE_HEIGHT = 10;
 
 
@@ -33,7 +33,7 @@ class UIHudReplayClass : public UIHudLinesClass
 {
 	public:
 		explicit UIHudReplayClass(UIPresenterClass & presenter) :
-			UIHudLinesClass(presenter, HUD_REPLAY_LABEL, "hudreplay.rml", "hudreplay", TEXT_SIZE, LINE_HEIGHT)
+			UIHudLinesClass(presenter, HUD_REPLAY_LABEL, "hudreplay.rml", "hudreplay", FONT, LINE_HEIGHT)
 		{
 		}
 

@@ -27,15 +27,15 @@
 namespace
 {
 
-// The font size, in pixels of the game's frame, that fits the 14 pixel line of the message list.
-constexpr float TEXT_SIZE = 11.0f;
+// The font of the code-drawn messages.
+constexpr TextPrintType FONT = (TextPrintType)(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW);
 
 
 class UIHudMessagesClass : public UIHudLinesClass
 {
 	public:
 		explicit UIHudMessagesClass(UIPresenterClass & presenter) :
-			UIHudLinesClass(presenter, HUD_MESSAGES, "hudmessages.rml", "hudmessages", TEXT_SIZE, HUD_MESSAGE_LINE_HEIGHT)
+			UIHudLinesClass(presenter, HUD_MESSAGES, "hudmessages.rml", "hudmessages", FONT, HUD_MESSAGE_LINE_HEIGHT)
 		{
 		}
 
