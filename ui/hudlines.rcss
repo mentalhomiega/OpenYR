@@ -26,10 +26,29 @@
 	text-align: right;
 }
 
-/* A dark plate behind each line keeps it legible over the map. */
+/* A dark plate behind each line keeps it legible over the map. The plates make up one layer and the text a second layer over
+   it, so that a line's plate never covers the text of the line above, which stands closer than the glyphs are high. Each
+   plate is as high as the step between lines. It reaches a quarter em past the text on each side, and the negative margin
+   keeps the text itself where the code-drawn text stands. */
 .text
 {
-	background-color: #000000a0;
 	white-space: pre;
 	padding: 0 0.25em;
+	margin: 0 -0.25em;
+}
+
+.plate .text
+{
+	display: inline-block;
+	background-color: #000000a0;
+	color: transparent;
+}
+
+.ink
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	width: 100%;
 }

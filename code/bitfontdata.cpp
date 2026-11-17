@@ -82,3 +82,24 @@ unsigned char const * BitFontData::Glyph(char32_t code) const
 	}
 	return(&Bitmaps[(std::size_t)(Symbols[code] - 1) * GlyphSize]);
 }
+
+
+std::vector<std::uint8_t> BitFontData::Coverage(char32_t code, int columns) const
+{
+	std::vector<std::uint8_t> picture((std::size_t)columns * FontHeight, 0);
+	unsigned char const * glyph = Glyph(code);
+	if (glyph == NULL) {
+		return(picture);
+	}
+
+	int const width = glyph[0] < columns ? glyph[0] : columns;
+	for (int row = 0; row < FontHeight; row++) {
+		unsigned char const * bits = glyph + 1 + row * Stride;
+		for (int column = 0; column < width; column++) {
+			if ((bits[column >> 3] & (0x80 >> (column & 7))) != 0) {
+				picture[(std::size_t)row * columns + column] = 255;
+			}
+		}
+	}
+	return(picture);
+}

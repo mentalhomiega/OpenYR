@@ -12,11 +12,14 @@
 #include "ui/hud/uihud.h"
 
 #include "_ui.h"
+#include "bitfont.h"
 #include "dbgprint.h"
+#include "dialog.h"
 #include "globals.h"
 #include "goptions.h"
 #include "perfstat.h"
 #include "shellmap.h"
+#include "ui/rml/rmlfontgame.h"
 #include "ui/uishell.h"
 #include "video.h"
 
@@ -40,6 +43,12 @@ std::string UI_Hud_Pixels(float frames, float scale)
 }
 
 
+int UI_Hud_Text_Height(TextPrintType font)
+{
+	return(Font_From_TPF(font)->Get_Height());
+}
+
+
 UIHudElementClass::UIHudElementClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model) :
 	UIRmlViewClass(presenter, document, model),
 	ElementId(id)
@@ -56,6 +65,17 @@ bool UIHudElementClass::Takes_Pointer(void) const
 void UIHudElementClass::Loaded(void)
 {
 	Document()->SetClass("hud", true);
+}
+
+
+bool UIHudElementClass::Set_Font(bool bitmap)
+{
+	if (Document()->IsClassSet("hud-classic") == bitmap && Document()->IsClassSet("hud-modern") != bitmap) {
+		return(false);
+	}
+	Document()->SetClass("hud-classic", bitmap);
+	Document()->SetClass("hud-modern", !bitmap);
+	return(true);
 }
 
 
@@ -115,6 +135,26 @@ struct UIHudSlot
 
 UIHudPresenterClass Presenter;
 UIHudSlot Slots[std::size(Entries)];
+bool GameFontReady = false;
+
+// Gives the document engine the game's bitmap font, once, so that the classic interface style's documents print in the
+// glyphs the code-drawn HUD does. False when the game has no such font (the older fonts of the pre-Yuri data).
+bool Game_Font_Ready(void)
+{
+	if (!GameFontReady) {
+		BitFontClass const * font = dynamic_cast<BitFontClass const *>(Font_From_TPF(TPF_EFNT));
+		UIRasterStrike strike;
+		if (font == nullptr || !UI_Game_Font_Strike(*font, strike)) {
+			return(false);
+		}
+		GameFontReady = UIShell.Load_Game_Font(strike);
+		if (GameFontReady) {
+			DebugString("UIHud: game font loaded, %d pixels high\n", strike.Height);
+		}
+	}
+	return(GameFontReady);
+}
+
 
 // A match is on screen: the game runs and it is not the title menu's battle.
 bool Match_On_Screen(void)
@@ -142,8 +182,10 @@ void UIHudClass::Update(void)
 	bool changed = false;
 	UIHudFrameType const frame = on ? Current_Frame() : UIHudFrameType();
 	HudLayoutClass layout(on ? Hud_Current_Input(true) : HudLayoutInput());
+	bool bitmap_font = false;
 	if (on) {
 		Presenter.Drain();
+		bitmap_font = !layout.Layout_Input().Modern && Game_Font_Ready();
 	}
 
 	for (size_t index = 0; index < std::size(Entries); index++) {
@@ -170,6 +212,7 @@ void UIHudClass::Update(void)
 		}
 		if (slot.Shown) {
 			HudElementSettings const look = layout.Applied_Settings(id);
+			changed |= slot.Element->Set_Font(bitmap_font);
 			changed |= slot.Element->Set_Look(look.Visible, look.Opacity);
 			changed |= slot.Element->Update(frame, layout);
 		}
@@ -225,4 +268,5 @@ void UIHudClass::Shutdown(void)
 		}
 		slot = UIHudSlot();
 	}
+	GameFontReady = false;
 }

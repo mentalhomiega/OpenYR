@@ -18,7 +18,7 @@
 		<div class="frame" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
 			<div class="frame-inner" data-style-border-width="unit" data-style-border-color="shade"></div>
 		</div>
-		<div id="text" data-style-left="text_left" data-style-top="text_top" data-style-font-size="font_size" data-style-line-height="line_height" data-style-color="color">
+		<div id="text" data-style-left="text_left" data-style-top="text_top" data-style-font-size="font_size" data-style-line-height="font_size" data-style-color="color">
 			<p class="line" data-for="row : rows">{{row}}</p>
 		</div>
 	</div>

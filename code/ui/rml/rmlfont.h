@@ -31,7 +31,8 @@ class UIFontEngineClass : public Rml::FontEngineInterface
 		virtual ~UIFontEngineClass(void);
 
 		bool Load_Sheets(Rml::String const & family, UIImageIndexed const & index, UIImageIndexed const & alpha);
-		bool Load_Strikes(Rml::String const & family, std::vector<UIRasterStrike> const & strikes);
+		// A family that is always is drawn whatever the system font policy says; the HUD's game font is one.
+		bool Load_Strikes(Rml::String const & family, std::vector<UIRasterStrike> const & strikes, bool always = false);
 		void Set_Reference_Scale(float scale) { Reference = (scale > 0.0f) ? scale : 1.0f; }
 
 		void Set_Use_Strikes(bool use) { UseStrikes = use; }
@@ -63,6 +64,7 @@ class UIFontEngineClass : public Rml::FontEngineInterface
 		struct RasterFamily
 		{
 			Rml::String Name;
+			bool Always = false;
 			std::vector<UIRasterStrike> Strikes;
 		};
 

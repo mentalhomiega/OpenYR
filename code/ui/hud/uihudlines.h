@@ -28,6 +28,7 @@ struct UIHudLine
 
 
 // The model of ui/hudlines.rml: the lines from the top down, and the CSS lengths that place and size them for the frame.
+// FontSize is the height of a line of text and LineHeight the step from one line to the next.
 struct UIHudLinesState
 {
 	std::vector<UIHudLine> Rows;
@@ -44,9 +45,9 @@ class UIHudLinesClass : public UIHudElementClass
 {
 	public:
 		// The document, which uses ui/hudlines.rcss, and its data model, whose name is the document's own: a context holds
-		// one model of each name. The lines are laid out TextSize pixels high in lines of LineHeight pixels, both of the
-		// game's frame.
-		UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, float text_size, int line_height);
+		// one model of each name. The text is as high as the font of the print style the code-drawn lines use (see
+		// UI_Hud_Text_Height), and the lines step LineHeight pixels of the game's frame.
+		UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, TextPrintType font, int line_height);
 
 		// Places the lines at the element's anchor: held to the edges its rules hold it to, so a list held by its bottom
 		// edge grows up from it, and one held by its right edge has its text right aligned.
@@ -59,7 +60,7 @@ class UIHudLinesClass : public UIHudElementClass
 		virtual std::vector<UIHudLine> Lines(void) = 0;
 
 	private:
-		float TextSize;
+		TextPrintType Font;
 		int LineHeight;
 		UIHudLinesState State;
 };

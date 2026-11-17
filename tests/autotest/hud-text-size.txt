@@ -1,0 +1,25 @@
+; The text of the converted HUD elements stands as tall as the old drawing's at every size: the timers, the ShowFPS counts and the tooltip all
+; at once. "hudtexts" logs each text with its glyph height in window pixels (font), so a change of the rule shows in the log. Run it at 1280x720 and
+; 1920x1080 (the interface scale is 1 at both), and at 3840x2160, with HudFramework off and on, in both interface styles, and compare the pictures.
+; Expected: with the framework on, font is the height of the game's font times the interface scale for every line: 16 at 1280x720 and 1920x1080
+; in the classic style, 12 in the modern style (ui/hud.rcss fits its face to the same capital height, 0.8 of it), and at 3840x2160 with the interface
+; scale at Auto (1.875) 30 and 24. The tooltip's box is the box of the "tooltip" line with the framework off, and its rows stand 16 frame pixels
+; apart. In the pictures the classic text is the old text pixel for pixel, and the modern text has the old capitals' height and baseline.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-text-size.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes`n[Video]`nShowFPS=yes" -ShotDir <folder> -Filter "AUTOTEST   tooltip|AUTOTEST hud|UIHud|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 reveal
+36 stripfill 0 12
+40 grant NukeSpecial
+41 grant IronCurtainSpecial
+43 trigaction 27 600 0
+60 tooltip 1727 19
+72 hudtexts
+74 windowshot hud-text-size
+78 tooltip
+80 tooltip 1752 205
+92 hudtexts
+94 windowshot hud-text-size-cameo
+100 tooltip
+110 quit
