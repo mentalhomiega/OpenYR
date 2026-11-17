@@ -541,3 +541,14 @@ With the build panel document as well (`tests/autotest/hud-panel-perf.txt`: a sk
 | 2160 | no / yes | 253.5 / 251.5 | 0 / 0.06 | 0.09 / 0.11 | 0 / 0.03 |
 
 The loss is 1.4 percent at 1080 and 0.8 percent at 2160, inside the run-to-run spread (252 to 272 game frames a second with the framework off at 1080). These runs present at the display's 240 a second and spend about 3.5 ms a frame in `present.total`, most of it waiting for the GPU, so the panel's work mostly overlaps that wait. Its own cost is about 0.13 ms a frame: `frame.ui` holds the document's update and RmlUi's update, `draw.ui` gains the copy and comparison of the radar, power bar and cameo grid from the sidebar surface (about 0.03 ms), and `present.ui` is RmlUi's render of the document. The document recomputes its places and colours only when the panel moves, changes size or shows another tab; each frame it reads only the button and tab states and the readouts. A first version that rebuilt every box each frame spent 0.11 ms in `frame.ui`.
+
+### Classic sidebar document
+
+With the classic sidebar shown by its document (`tests/autotest/classic-sidebar-perf.txt`: the build panel script in the classic interface style, run to frame 6000), uncapped, three alternating runs of each setting, with one other game running on the machine. Medians of the game frames a second in the Perf lines and of the phase averages:
+
+| Size | `HudFramework` | Game frames/s | `frame.ui` ms | `draw.ui` ms | `present.ui` ms |
+|---|---|---|---|---|---|
+| 1080 | no / yes | 248 / 247 | 0 / 0.02 | 0.02 / 0.09 | 0 / 0.01 |
+| 2160 | no / yes | 320 / 322 | 0 / 0.02 | 0.02 / 0.10 | 0 / 0.02 |
+
+The rates are inside the run-to-run spread (245 to 278 at 1080, 298 to 370 at 2160). `draw.ui` gains the comparison of the sidebar surface with what was sent last and the widening of the bands that changed; the classic path stops copying the sidebar to the screen, so `draw.hud` falls by about 0.02 ms. A first version sent the whole column as one picture, widening each pixel by a function call: `draw.ui` was 0.47 ms at 1080 and 0.64 ms at 2160 and `present.ui` 0.3 to 0.4 ms. Eight bands sent only when they change, widened through a table, brought both down to the figures above.
