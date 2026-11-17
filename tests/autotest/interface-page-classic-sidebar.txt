@@ -1,0 +1,25 @@
+; The Interface page in a game in the classic interface style lists the classic sidebar with its settings, and the build panel with the note that the
+; classic interface does not use it. Moving the sidebar on the page moves it at once and gives the map the whole screen; Back puts both back.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/interface-page-classic-sidebar.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Classic`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|map|sidebar|build-panel)|UISCRIPT (click|set|shot)|no such|Exception"
+; Expected: the sidebar at 1112,0 168x720 and the map 0,0 1112x688; after the slider, the sidebar at 1012,0 and the map 0,0 1280x720; after Back, the
+; first two again. Both element-sidebar and element-build-panel clicks are logged.
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-build-panel
+ui wait 500
+ui click element-sidebar
+ui wait 500
+ui hudlayout
+ui set offset-x -100
+ui wait 500
+ui hudlayout
+ui shot interface-classic-sidebar
+ui click footer-cancel
+ui wait 1500
+ui hudlayout
+ui quit

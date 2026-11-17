@@ -1,0 +1,37 @@
+; The classic sidebar moved and scaled with HudFramework yes: HudSidebar OffsetX -400, OffsetY 40 and Scale 75 at 1280x720. The map takes the whole
+; screen, and clicks at the parts where the screen shows them land on those parts: the infantry tab, the first cameo and repair. A click on the radar
+; and one on the credits strip reach the sidebar, not the map under it, so they leave the selected GIs alone; a click in the sidebar's old column,
+; which the map now shows, orders them to move. The repair tooltip is drawn on the sidebar, so its box is in the column's
+; pixels and the screen shows it with the sidebar.
+; Expected: map 0,0 1280x720; sidebar 754,40 126x540 with its parts inside it; tab shown 2; queuestate E1 pending 1; modes repair 1 then 0; where E1
+; shows Guard after the radar and credits clicks and Move after the click in the old column.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-sidebar-moved.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudSidebar]`nOffsetX=-400`nOffsetY=40`nScale=75" -Filter "AUTOTEST hudlayout (frame|map|sidebar|radar|tabs|cameo-grid|panel-buttons|command-bar)|AUTOTEST   (panelpart|hudclick|queuestate|tooltip|where)|AUTOTEST (tab|modes)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAPILE 56 46
+13 own GAWEAP 62 46
+14 own GAAIRC 50 46
+20 view 56 40
+25 grantunit E1 52 44
+30 hudlayout
+35 panelparts
+40 hudclick tab2
+45 tab
+50 hudclick cameo0
+60 queuestate E1
+70 hudclick repair
+80 modes
+90 hudclick repair
+100 modes
+110 tooltip repair
+120 tooltip
+130 windowshot classic-sidebar-moved
+400 select E1
+410 hudclick radar 50 50
+420 where E1
+440 hudclick options 50 -40
+460 where E1
+470 select E1
+480 windowclick 1200 400
+500 where E1
+510 quit
