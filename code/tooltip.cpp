@@ -128,11 +128,9 @@ void ToolTipManager::Service(void)
 		int x = 0;
 		int y = 0;
 		Main_Window_Cursor_Position(x, y);
-		LastMousePos.X = x;
-		LastMousePos.Y = y;
-		Window_Point_To_Game(LastMousePos);
-		CurrentToolTip = Find_From_Pos(LastMousePos);
-		if (Process() == true) {
+		Point2D point(x, y);
+		Window_Point_To_Game(point);
+		if (Show_At(point)) {
 			Start_Timer(ToolTipLifetime);
 		}
 	}
@@ -372,6 +370,14 @@ bool ToolTipManager::Process(void)
 	}
 
 	return(CurrentToolTip != NULL);
+}
+
+
+bool ToolTipManager::Show_At(Point2D const & point)
+{
+	LastMousePos = point;
+	CurrentToolTip = Find_From_Pos(LastMousePos);
+	return(Process());
 }
 
 

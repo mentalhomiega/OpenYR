@@ -144,6 +144,16 @@ table, so `Point_Over_Map` is false over it, and the shell gives the document th
 queues a `command` intent with the button's number, and the host runs `TabClass::Press_Command_Button` at the next interface
 pass, which is the call the gadget's click makes. A disabled button does nothing.
 
+The tooltip is a document with `HudFramework=yes` in the modern interface. The classic interface, and `HudFramework=no`, keep the
+old drawing, which `CCToolTip::Draw` leaves out while the document is up. The tooltip manager keeps the timing as before: the
+tooltip appears after the pointer has rested for the hover delay, and it goes at the next mouse move or click, or after its
+lifetime. `CCToolTip::Update` still chooses the text and its box, from the `Tip` rule of the element under the pointer (beside
+the build panel, level with the pointer, or just above the command bar). The document shows that box with the frame of the
+build panel in the side's colours, and the text in the interface font at 80 percent of the game font's line height, which
+keeps it inside the box the game measured for its own font. A line of the model changes only when the tooltip's text, box or
+colours change, and the document holds no text while no tooltip is up. The autotest step `tooltip` brings one up for a frame
+point, so the scripts `hud-tooltip` compare the text and box with the framework off and on.
+
 `code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen, the setting is on
 and the element's kind in the interface style is `document`, hides it at the menus, and calls the element's `Update` before every
 interface pass. An entry may name a `Wanted` function that must also return true. An element is a subclass of

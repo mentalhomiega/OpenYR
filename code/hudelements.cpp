@@ -215,7 +215,8 @@ constexpr HudElementType Elements[] = {
 		.Layer = LAYER_MESSAGES,
 	},
 	{
-		.Id = HUD_TOOLTIP, .Name = "tooltip", .Kind = HudKind::OLD,
+		// The modern style shows it as a document; the classic style keeps the old drawing.
+		.Id = HUD_TOOLTIP, .Name = "tooltip", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Placed(POINTER), .Classic = Placed(POINTER),
 		.Layer = LAYER_TOOLTIP,
 	},

@@ -2,6 +2,7 @@
 ; Team01 makes them team 1. With the power plant selected instead, a second click on Team01 selects the team again, as the gadget's click does.
 ; Expected: the same commandbuttons boxes and the same selected lines with the framework on and off (2 E1, then 1 GAPOWR, then 2 E1); the click on
 ; Team01 once it is disabled changes nothing (selected stays 1 GAPOWR). Guard is shown disabled in the second picture.
+; A click between two buttons, on the bar, leaves the selected units as they are (2 E1 again); a click on the map at 900,400 deselects them (selected 0).
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-command-bar-on.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   command|AUTOTEST   selected|AUTOTEST hudlayout command|Exception"
 10 command CenterBase
 20 own GAPOWR 56 40
@@ -23,5 +24,11 @@
 160 commandbutton Team01
 170 selected
 180 commandbuttons
+181 select E1
+182 selected
+183 windowclick 41 1055
+184 selected
+185 windowclick 900 400
+186 selected
 190 windowshot cbar-on-2
 200 quit

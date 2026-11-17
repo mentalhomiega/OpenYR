@@ -91,7 +91,7 @@ class UIHudCommandBarClass : public UIHudElementClass
 			changed |= Assign(State.Width, UI_Hud_Pixels((float)box.Width, scale), "width");
 			changed |= Assign(State.Height, UI_Hud_Pixels((float)box.Height, scale), "height");
 			changed |= Assign(State.Unit, UI_Hud_Pixels(unit, scale), "unit");
-			changed |= Assign(State.Radius, UI_Hud_Pixels((float)(float)HUD_ICON_RADIUS * unit, scale), "radius");
+			changed |= Assign(State.Radius, UI_Hud_Pixels((float)HUD_ICON_RADIUS * unit, scale), "radius");
 			changed |= Assign(State.Fill, UI_Color_CSS(Hud_Fill_Color()), "fill");
 			changed |= Assign(State.Border, UI_Color_CSS(border), "border");
 			changed |= Assign(State.Shade, UI_Color_CSS(shade), "shade");
