@@ -819,7 +819,9 @@ void GScreenClass::Render(void)
 		**	This way, they'll Blit along with the rest of the map.
 		*/
 		if (hud) {
-			Session.Messages.Draw();
+			if (!UIHud.Replaces("messages")) {
+				Session.Messages.Draw();
+			}
 			if (!UIHud.Replaces("timers")) {
 				TacticalMap->Draw_Super_Timers();
 			}

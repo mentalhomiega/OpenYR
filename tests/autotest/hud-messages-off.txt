@@ -1,0 +1,41 @@
+; HudFramework=no: The message list at the top left of the map: a trigger text, an EVA line (the Nuke ready announcement), seven short lines that push the first off the list of six, a
+; line long enough to wrap, a line that expires after 20 ticks, and the chat line typed (To All: then the text AB) and closed, then a second chat line with a caret.
+; Expected: the messageline lines below, which the framework on gives the same; no hud document is listed.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-messages-off.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=no" -Filter "AUTOTEST   messageline|AUTOTEST hud|AUTOTEST hudlayout messages|UIHud|Exception"
+10 command CenterBase
+30 view 56 40
+35 reveal
+40 hudlayout
+50 message 900 Trigger text: the first message of the list
+52 trigaction 11 1 0
+54 grant NukeSpecial
+60 messagelines
+61 hudtexts
+62 windowshot hud-messages-1
+70 message 900 Second line
+71 message 900 Third line
+72 message 900 Fourth line
+73 message 900 Fifth line
+74 message 900 Sixth line
+75 message 900 Seventh line pushes the first off the list of six
+76 message 900 A long line that is more than wide enough to wrap at the width of the map view, so the list holds it as two lines: Command and Conquer Yuri's Revenge is a real time strategy game, and this text only fills the line out so that it is longer than the screen is wide, which makes the list break it in two lines at the last space that fits, and it goes on with more words after that until the line is long enough to be broken into three parts as well, for the check of the wrapping
+80 messagelines
+81 hudtexts
+82 windowshot hud-messages-2
+90 message 20 This line expires
+92 messagelines
+120 messagelines
+121 hudtexts
+130 messageedit To All: 
+132 wintype AB
+135 messagelines
+136 hudtexts
+137 windowshot hud-messages-3
+140 messageclose
+142 messagelines
+143 hudtexts
+150 messageedit caret To Allies: 
+152 messagelines
+153 hudtexts
+154 messageclose
+160 quit

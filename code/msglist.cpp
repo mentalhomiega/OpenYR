@@ -1304,6 +1304,24 @@ int MessageListClass::Num_Messages(void)
 }	// end of Num_Messages
 
 
+std::vector<MessageLineType> MessageListClass::Display_Lines(void)
+{
+	std::vector<MessageLineType> lines;
+	if (IsEdit) {
+		std::string text = EditLabel->Text;
+		if (CursorChar && (EditCurPos - EditInitPos) < (MaxChars - 1) && EditLabel->Has_Focus()) {
+			text += CursorChar;
+		}
+		lines.push_back({text, EditLabel->Color, true});
+	}
+	for (GadgetClass * gadget = MessageList; gadget != NULL; gadget = (GadgetClass *)gadget->Get_Next()) {
+		TextLabelClass const * label = (TextLabelClass *)gadget;
+		lines.push_back({label->Text, label->Color, false});
+	}
+	return(lines);
+}
+
+
 /***************************************************************************
  * MessageListClass::Set_Width -- sets allowable width of messages         *
  *                                                                         *

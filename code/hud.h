@@ -66,7 +66,9 @@ enum HudEnums {
 	HUD_BUTTON_GAP=4,
 	HUD_DEFAULT_OPACITY=80,	// The Sidebar opacity setting's default: the percent of the panel background that stays solid.
 	HUD_ICON_RADIUS=4,		// The corner radius of the icons in the ui folder.
-	HUD_TIMER_LINE_HEIGHT=16	// The height of a line of the superweapon and mission timers, before any scale.
+	HUD_TIMER_LINE_HEIGHT=16,	// The height of a line of the superweapon and mission timers, before any scale.
+	HUD_MESSAGE_LINES=6,		// The most lines the message list shows, with the chat line being typed.
+	HUD_MESSAGE_LINE_HEIGHT=14	// The height of a line of the message list, before any scale.
 };
 
 // The cameo row limit for a frame of the given height, which may be one the screen is not showing yet.

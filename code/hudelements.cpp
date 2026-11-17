@@ -81,6 +81,7 @@ constexpr int COMMAND_BAR_FRAME_HEIGHT = SidebarClass::COMMAND_BAR_HEIGHT + 6;	/
 constexpr int DIAGNOSTICS_INSET = 4;		// The frame-rate counts' distance from the screen's top left corner.
 constexpr int FPS_WIDTH = 100;
 constexpr int FPS_HEIGHT = 20;				// Two lines of 10 pixels.
+constexpr int MESSAGES_HEIGHT = HUD_MESSAGE_LINES * HUD_MESSAGE_LINE_HEIGHT;
 constexpr int FRAME_GRAPH_GAP = 2;
 constexpr int FRAME_GRAPH_HEIGHT = 40;
 
@@ -209,10 +210,11 @@ constexpr HudElementType Elements[] = {
 		.Settings = ALL_SETTINGS, .Layer = LAYER_TIMERS,
 	},
 	{
-		// Chat and EVA text at the top left of the map, and the chat edit line.
-		.Id = HUD_MESSAGES, .Name = "messages", .Kind = HudKind::OLD,
-		.Modern = Placed(OWN), .Classic = Placed(OWN),
-		.Layer = LAYER_MESSAGES,
+		// Chat and EVA text at the top left of the map, and the chat edit line. The classic map stops left of the sidebar.
+		.Id = HUD_MESSAGES, .Name = "messages", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, START, START, 0, To(HUD_SCREEN, END, 0)), At(HUD_SCREEN, START, START, 0, Fixed(MESSAGES_HEIGHT))),
+		.Classic = Laid_Out(At(HUD_SCREEN, START, START, 0, To(HUD_SCREEN, END, -SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP, Fixed(MESSAGES_HEIGHT))),
+		.Settings = ALL_SETTINGS, .Layer = LAYER_MESSAGES,
 	},
 	{
 		// The modern style shows it as a document; the classic style keeps the old drawing.
