@@ -717,12 +717,13 @@ body[data-model="hudsettings"] #schematic .setting-preview-caption
 	background-color: #000000b0;
 }
 
+/* Below the title art, which the mock's caption would otherwise stand on. */
 body[data-model="hudsettings"] #schematic
 {
 	left: 50%;
 	top: 50%;
 	margin-left: -380dp;
-	margin-top: -260dp;
+	margin-top: -190dp;
 }
 
 /* The CnCNet lobby is laid out for 900dp, wider than the classic stage. Its panel fills the stage and its
