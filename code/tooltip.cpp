@@ -129,15 +129,26 @@ void ToolTipManager::Service(void)
 		int x = 0;
 		int y = 0;
 		Main_Window_Cursor_Position(x, y);
-		LastMousePos.X = x;
-		LastMousePos.Y = y;
-		Window_Point_To_Game(LastMousePos);
-		Point2D panel_point = Hud_Panel_Input_Point(LastMousePos);
-		CurrentToolTip = Find_From_Pos(panel_point);
-		if (Process() == true) {
+		Point2D point(x, y);
+		Window_Point_To_Game(point);
+		if (Show_At(point)) {
 			Start_Timer(ToolTipLifetime);
 		}
 	}
+}
+
+
+/// <summary>
+/// Brings up the tooltip of the region under a frame point, as the hover delay does when it runs out with the mouse there.
+/// A point over the modern build panel finds the region of the gadget the screen shows there.
+/// </summary>
+/// <returns>Is a tooltip showing?</returns>
+bool ToolTipManager::Show_At(Point2D const & point)
+{
+	LastMousePos = point;
+	Point2D panel_point = Hud_Panel_Input_Point(point);
+	CurrentToolTip = Find_From_Pos(panel_point);
+	return(Process());
 }
 
 

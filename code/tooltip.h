@@ -87,6 +87,10 @@ class ToolTipManager
 		virtual void Reset(ToolTipText const *text);
 
 		bool Process(void);
+		bool Show_At(Point2D const & point);
+
+		// The tooltip showing now, with its text and its place, or NULL.
+		ToolTipText const * Current(void) const {return(CurrentToolTip != NULL ? &CurrentToolTipInfo : NULL);}
 
 		virtual void Draw_Current(bool refresh = false);
 		virtual void Draw(const ToolTipText *text);

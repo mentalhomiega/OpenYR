@@ -1,0 +1,35 @@
+; The build panel moved and scaled with HudFramework yes: HudBuildPanel OffsetX -200, OffsetY 60 and Scale 150 at 1280x720.
+; Clicks at the parts where the screen shows them land on those parts: the infantry tab, the first cameo, repair and, once the
+; radar is up, the radar with a GI selected. A click on the panel's background below the tabs reaches no part and leaves the GI
+; alone; a click on the map left of the panel orders the GI to move. The repair tooltip stands left of the moved panel.
+; Expected: build-panel 705,60 375x618 (right edge at 1080); tab shown 2; queuestate E1 pending 1; modes repair 1 then 0; the
+; hudtip x left of 705; where E1 shows Move after the radar click, the same nav after the background click, and a new nav after
+; the map click.
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-moved.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nHudFramework=yes`n[HudBuildPanel]`nOffsetX=-200`nOffsetY=60`nScale=150" -Filter "AUTOTEST hudlayout build-panel|AUTOTEST   (panelpart|hudclick|queuestate|hudtip|where)|AUTOTEST (tab|modes)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAPILE 56 46
+13 own GAWEAP 62 46
+14 own GAAIRC 50 46
+20 view 56 40
+25 grantunit E1 52 44
+30 hudlayout
+35 panelparts
+40 hudclick tab2
+45 tab
+50 hudclick cameo0
+60 queuestate E1
+70 hudclick repair
+80 modes
+90 hudclick repair
+100 modes
+110 hudtip repair
+400 select E1
+410 hudclick radar 30 30
+430 where E1
+440 hudclick tab3 50 250
+460 where E1
+470 select E1
+480 windowclick 300 620
+500 where E1
+510 quit

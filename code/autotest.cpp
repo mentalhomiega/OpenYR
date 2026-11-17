@@ -88,6 +88,8 @@
 #include "super.h"
 #include "sidebar.h"
 #include "hud.h"
+#include "_tooltip.h"
+#include "cctooltip.h"
 #include "hudlayout.h"
 #include "ui/uisettingpreview.h"
 #include "linetrail.h"
@@ -4064,6 +4066,106 @@ static void Commandbutton_Step(StepType const & step)
 	event.Button = WINDOW_BUTTON_LEFT;
 	event.Clicks = 1;
 	Send_Click(event, ScriptReceiver::GAME_WINDOW);
+}
+
+
+// One part of the modern build panel that a click can land on: a button, a tab, a scroll button of the shown strip, a
+// cameo slot or the radar, with its box where the screen shows it, in frame pixels.
+struct PanelPart
+{
+	std::string Name;
+	Rect Box;
+	bool Disabled = false;
+};
+
+
+static std::vector<PanelPart> Panel_Parts(void)
+{
+	auto part = [](std::string const & name, GadgetClass const & gadget) {
+		return(PanelPart{name, Hud_Panel_Shown_Rect(Rect(gadget.X, gadget.Y, gadget.Width, gadget.Height)), gadget.Is_Disabled()});
+	};
+	std::vector<PanelPart> parts = {
+		part("beacon", SidebarClass::BeaconButton), part("sell", SidebarClass::Upgrade), part("power", SidebarClass::Power),
+		part("repair", SidebarClass::Repair), part("options", SidebarClass::OptionsButton),
+		part("up", SidebarClass::StripClass::UpButton[Map.ActiveTab]), part("down", SidebarClass::StripClass::DownButton[Map.ActiveTab]),
+		PanelPart{"radar", Hud_Panel_Shown_Rect(Map.Radar_Button_Rect())},
+	};
+	for (int index = 0; index < SidebarClass::COLUMNS; index++) {
+		parts.push_back(part("tab" + std::to_string(index), SidebarClass::TabButton[index]));
+	}
+	for (int index = 0; index < Map.Max_Visible(); index++) {
+		parts.push_back(part("cameo" + std::to_string(index), SidebarClass::StripClass::SelectButton[Map.ActiveTab][index]));
+	}
+	return(parts);
+}
+
+
+// panelparts: writes each part of the modern build panel with its box where the screen shows it, in frame pixels, and
+// whether its gadget is disabled.
+static void Panelparts_Step(StepType const &)
+{
+	for (PanelPart const & part : Panel_Parts()) {
+		Rect const & box = part.Box;
+		DebugString("AUTOTEST   panelpart %s %d,%d %dx%d%s\n", part.Name.c_str(), box.X, box.Y, box.Width, box.Height, part.Disabled ? " disabled" : "");
+	}
+}
+
+
+// hudclick <part> [right] [x% y%]: moves the pointer to a part of the modern build panel that panelparts names and clicks
+// there through the game window, as a player's click arrives, so a document or a gadget takes it. The point is the
+// part's centre, or the given percentages of its box across and down.
+static void Hudclick_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 2);
+	bool const right = Word(step.Words, 3) == "right";
+	std::size_t const at = right ? 4 : 3;
+	int const across = Word(step.Words, at).empty() ? 50 : std::atoi(Word(step.Words, at).c_str());
+	int const down = Word(step.Words, at + 1).empty() ? 50 : std::atoi(Word(step.Words, at + 1).c_str());
+	for (PanelPart const & part : Panel_Parts()) {
+		if (part.Name != name) {
+			continue;
+		}
+		Rect const & box = part.Box;
+		Point2D point(box.X + box.Width * across / 100, box.Y + box.Height * down / 100);
+		DebugString("AUTOTEST   hudclick %s %s at %d,%d\n", name.c_str(), right ? "right" : "left", point.X, point.Y);
+		Game_Point_To_Window(point);
+		WindowEvent event = Move_Pointer(point.X, point.Y);
+		event.Button = right ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
+		event.Clicks = 1;
+		Send_Click(event, ScriptReceiver::GAME_WINDOW);
+		return;
+	}
+	DebugString("AUTOTEST   hudclick %s: no such part\n", name.c_str());
+}
+
+
+// stripstate: writes the shown tab's strip: its first cameo shown, its cameos and the slots the panel shows.
+static void Stripstate_Step(StepType const &)
+{
+	SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
+	DebugString("AUTOTEST   stripstate tab %d top %d items %d slots %d\n", Map.ActiveTab, strip.TopIndex, strip.BuildableCount, Map.Max_Visible());
+}
+
+
+// hudtip <part>: brings up the tooltip at the centre of a part of the modern build panel that panelparts names, as the
+// hover delay does, and writes its text and the top left corner of its box, then takes it down.
+static void Hudtip_Step(StepType const & step)
+{
+	for (PanelPart const & part : Panel_Parts()) {
+		if (part.Name != step.Argument || ToolTips == NULL) {
+			continue;
+		}
+		ToolTips->Show_At(Point2D(part.Box.X + part.Box.Width / 2, part.Box.Y + part.Box.Height / 2));
+		ToolTipText const * shown = ToolTips->Current();
+		if (shown != NULL) {
+			DebugString("AUTOTEST   hudtip %s: \"%s\" at %d,%d\n", step.Argument.c_str(), shown->Text, shown->Pos.X, shown->Pos.Y);
+		} else {
+			DebugString("AUTOTEST   hudtip %s: none\n", step.Argument.c_str());
+		}
+		ToolTips->Reset_Current();
+		return;
+	}
+	DebugString("AUTOTEST   hudtip %s: no such part\n", step.Argument.c_str());
 }
 
 
@@ -8050,6 +8152,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"timerlines", Timerlines_Step},
 		{"hudtexts", Hudtexts_Step},
 		{"hudlayout", Hudlayout_Step},
+		{"panelparts", Panelparts_Step},
+		{"hudclick", Hudclick_Step},
+		{"hudtip", Hudtip_Step},
+		{"stripstate", Stripstate_Step},
 		{"hudpreview", Hudpreview_Step},
 		{"hudrevert", Hudrevert_Step},
 		{"nukeflash", Nukeflash_Step},
