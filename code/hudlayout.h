@@ -60,7 +60,7 @@ enum HudElementId : int
 enum class HudKind : unsigned char
 {
 	DOCUMENT,	// An RmlUi document.
-	GAME,		// The game's own drawing, kept on purpose and placed by the layout: the cameo grid, the radar, the map.
+	GAME,		// The game's own drawing, kept on purpose and placed by the layout: the cameo grid, the radar, the power bar, the map.
 	OLD			// Code not yet converted to a document.
 };
 

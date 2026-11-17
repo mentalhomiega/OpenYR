@@ -50,6 +50,10 @@ class UIHudElementClass : public UIRmlViewClass
 		// Acts on an intent the document queued, such as the click of a button. Returns true when the element took it.
 		virtual bool Handle(UIIntent const &) {return(false);}
 
+		// Reads what the game drew this frame, such as a part of the sidebar surface the document shows. Called from the
+		// draw after the game's drawing, before the overlay is presented. Returns true when the document changed.
+		virtual bool Drawn(void) {return(false);}
+
 		// A HUD document never takes the keyboard focus from the game.
 		virtual void Show(bool modal) override;
 		virtual void Sync(void) override {}
@@ -91,9 +95,10 @@ class UIHudClass
 		// pass.
 		void Update(void);
 
-		// Marks the overlay changed when an element's value changed since the last call. The draw calls it, so the
-		// present that shows the change is the draw's own. A mark made earlier in the frame lets the message pump
-		// present the old picture first, and that extra present waits for the display.
+		// Lets each element read what the game drew, then marks the overlay changed when an element's value changed
+		// since the last call. The draw calls it, so the present that shows the change is the draw's own. A mark made
+		// earlier in the frame lets the message pump present the old picture first, and that extra present waits for the
+		// display.
 		void Present_Changes(void);
 
 		// Is the element's document up, so that the code that drew the same thing leaves it out?
@@ -113,5 +118,7 @@ extern UIHudClass UIHud;
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Timers(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Fps(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Panel(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);
 bool UI_Hud_Command_Bar_Wanted(void);
+bool UI_Hud_Panel_Wanted(void);

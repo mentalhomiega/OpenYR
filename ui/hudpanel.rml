@@ -1,0 +1,44 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Build panel</title>
+	<link type="text/rcss" href="hud.rcss"/>
+	<link type="text/rcss" href="hudpanel.rcss"/>
+</head>
+<body data-model="hudpanel">
+	<div class="box" data-for="box : fills" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-background-color="fill"></div>
+	<div class="box" data-for="box : solids" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-background-color="solid"></div>
+	<div class="box line" data-for="box : wells" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-background-color="well_fill" data-style-border-width="unit" data-style-border-color="well_line"></div>
+	<div id="frame" class="box line" data-style-left="frame.left" data-style-top="frame.top" data-style-width="frame.width" data-style-height="frame.height" data-style-border-width="unit" data-style-border-color="border">
+		<div id="inner" class="line" data-style-border-width="unit" data-style-border-color="shade"></div>
+	</div>
+	<surface id="radar" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height"/>
+	<surface id="powerbar" class="box" data-style-left="powerbar.left" data-style-top="powerbar.top" data-style-width="powerbar.width" data-style-height="powerbar.height"/>
+	<surface id="grid" class="box" data-style-left="grid.left" data-style-top="grid.top" data-style-width="grid.width" data-style-height="grid.height"/>
+	<surface id="credits-glyph" class="box" data-class-hidden="observer" data-style-left="credits_glyph.left" data-style-top="credits_glyph.top" data-style-width="credits_glyph.width" data-style-height="credits_glyph.height"/>
+	<surface id="power-glyph" class="box" data-style-left="power_glyph.left" data-style-top="power_glyph.top" data-style-width="power_glyph.width" data-style-height="power_glyph.height"/>
+	<div id="credits" class="box readout" data-style-left="credits.left" data-style-top="credits.top" data-style-width="credits.width" data-style-height="credits.height" data-style-line-height="credits.height" data-style-font-size="font_size" data-style-font-effect="shadow">{{credits_text}}</div>
+	<div id="power" class="box readout" data-class-short="short" data-style-left="power.left" data-style-top="power.top" data-style-width="power.width" data-style-height="power.height" data-style-line-height="power.height" data-style-font-size="font_size" data-style-font-effect="shadow">{{power_text}}</div>
+	<div class="box key" data-for="key : keys" data-class-on="key.on" data-class-disabled="key.disabled" data-style-left="key.box.left" data-style-top="key.box.top" data-style-width="key.box.width" data-style-height="key.box.height" data-event-click="queue('press', key.id)">
+		<img class="up" data-attr-src="key.icon" data-attr-rect="key.up"/>
+		<img class="down" data-attr-src="key.icon" data-attr-rect="key.down"/>
+		<img class="dim" data-attr-src="key.icon" data-attr-rect="key.dim"/>
+		<div class="ring line" data-style-border-width="unit" data-style-border-color="ring" data-style-border-radius="radius"></div>
+	</div>
+	<div class="box key tab" data-for="tab : tabs" data-class-active="tab.active" data-class-flash="tab.flash" data-class-disabled="tab.key.disabled" data-style-left="tab.key.box.left" data-style-top="tab.key.box.top" data-style-width="tab.key.box.width" data-style-height="tab.key.box.height" data-event-click="queue('press', tab.key.id)">
+		<img class="up" data-attr-src="tab.key.icon" data-attr-rect="tab.key.up"/>
+		<img class="down" data-attr-src="tab.key.icon" data-attr-rect="tab.key.down"/>
+		<img class="dim" data-attr-src="tab.key.icon" data-attr-rect="tab.key.dim"/>
+		<div class="ring line" data-style-border-width="unit" data-style-border-color="ring" data-style-border-radius="radius"></div>
+		<div class="mark line" data-style-left="mark_out" data-style-top="mark_out" data-style-right="mark_out" data-style-bottom="mark_out" data-style-border-width="mark" data-style-border-color="tab.active ? ring : flash" data-style-border-radius="mark_radius"></div>
+	</div>
+</body>
+</rml>

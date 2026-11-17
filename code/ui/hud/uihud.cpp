@@ -102,6 +102,7 @@ constexpr UIHudEntry Entries[] = {
 	{ HUD_TIMERS, UI_Hud_Make_Timers, nullptr },
 	{ HUD_FPS, UI_Hud_Make_Fps, UI_Hud_Fps_Wanted },
 	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Bar, UI_Hud_Command_Bar_Wanted },
+	{ HUD_BUILD_PANEL, UI_Hud_Make_Panel, UI_Hud_Panel_Wanted },
 };
 
 struct UIHudSlot
@@ -181,6 +182,12 @@ void UIHudClass::Update(void)
 
 void UIHudClass::Present_Changes(void)
 {
+	for (UIHudSlot const & slot : Slots) {
+		if (slot.Shown && slot.Element->Drawn()) {
+			Perf_Count(PERF_COUNT_HUD_CHANGES);
+			Changed = true;
+		}
+	}
 	if (Changed) {
 		Changed = false;
 		Video_Mark_Overlay_Dirty();

@@ -787,7 +787,7 @@ void GScreenClass::Render(void)
 		// The presenter draws the map under the frame at the window's own resolution. The translucent panel
 		// blends with the map, so the frame under the panel holds a copy of the map instead of the key.
 		CompositeSurface->Fill_Rect(ScreenTacticalRect, VIDEO_LAYER_KEY);
-		if (hud && Modern_Interface()) {
+		if (hud && Modern_Interface() && !UIHud.Replaces("build-panel")) {
 			Rect const panel = Hud_Layout().Panel;
 			CompositeSurface->Blit_From(panel, *MapCompositeSurface, Shown_Map_Part(panel));
 		}
