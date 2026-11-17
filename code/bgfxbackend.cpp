@@ -1766,6 +1766,12 @@ bool Backend_Frame_Is_Point_Sampled(void)
 }
 
 
+bool Backend_Frame_Is_565(void)
+{
+	return(_FrameIs565);
+}
+
+
 void Backend_End_Frame(void)
 {
 	if (!_Initialized || !_FramePending) {

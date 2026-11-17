@@ -17,6 +17,7 @@
 
 #include "_surface.h"
 #include "surface.h"
+#include "video.h"
 
 #include <cmath>
 
@@ -49,6 +50,12 @@ class UIHudSidebarClass : public UIHudElementClass
 
 		virtual bool Drawn(void) override
 		{
+			// The presenter widens the frame's colours one way or another as a map layer comes and goes.
+			bool const replicates = Video_Frame_Replicates_Bits();
+			if (replicates != Replicates) {
+				Replicates = replicates;
+				Picture.Resend();
+			}
 			return(SidebarSurface != NULL && Picture.Show(SidebarSurface->Get_Rect()));
 		}
 
@@ -73,6 +80,7 @@ class UIHudSidebarClass : public UIHudElementClass
 		std::string Width;
 		std::string Height;
 		UIHudPictureClass Picture = {"sidebar", HudPictureType::CLASSIC};
+		bool Replicates = false;
 };
 
 }

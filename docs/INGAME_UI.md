@@ -235,7 +235,8 @@ In the classic interface style with the framework on, the `sidebar` element is t
 the buttons, the tabs, the cameos and the power bar, 168 frame pixels wide and as tall as the screen, at its right edge. The game
 keeps drawing the column on the sidebar surface, and its gadgets keep their places in the column. The document `hudsidebar.rml`
 shows the surface in one `<surface>` element where the layout puts the element, and sends the surface again only when its pixels
-changed. The pixels are widened as the presenter widens the frame's (`Rgb565_Widen_Replicated`) and sampled by point, so at the
+changed. The pixels are widened to 8 bits a channel as the presenter widens the frame's at that moment (`Video_Frame_Replicates_Bits`:
+the GPU repeats each channel's top bits, but a frame drawn over a map layer is widened by the table) and sampled by point, so at the
 default settings the screen is the same pixel for pixel as with the framework off; the script `classic-sidebar-shots` takes the
 pictures to compare. At a fractional scale, point sampling leaves pixels of uneven size, as for the modern panel.
 

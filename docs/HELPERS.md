@@ -76,7 +76,7 @@ needs them.
 |---|---|---|
 | `Put_U16_LE(out, value)`, `Put_U32_LE(out, value)` | `littleendian.h` | Append a value least significant byte first to any `push_back` container (`std::vector<std::uint8_t>`, `std::string`). |
 | `Rgb565_Widen(pixel, r, g, b)` | `rgb565.h` | Widens a 16-bit RGB565 pixel to 8 bits per channel, with the top level giving 255. |
-| `Rgb565_Widen_Replicated(pixel, r, g, b)` | `rgb565.h` | Widens a 565 pixel by repeating each channel's top bits below it, which gives the colours the presenter shows the frame in. Use it for a picture that must match the frame pixel for pixel. |
+| `Rgb565_Widen_Replicated(pixel, r, g, b)` | `rgb565.h` | Widens a 565 pixel by repeating each channel's top bits below it, as the GPU widens the frame texture. `Video_Frame_Replicates_Bits()` in `video.h` says whether the presenter shows the frame that way now or as `Rgb565_Widen` widens it (over a map layer); use the two for a picture that must match the frame pixel for pixel. |
 | `Widen_Six_Bit_Palette(palette)` | `palette.h` | Widens 256 six-bit guns (0 to 63) to a `PaletteClass`. |
 
 ## Time and clocks

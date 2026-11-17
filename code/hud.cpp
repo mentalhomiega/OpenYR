@@ -662,9 +662,10 @@ bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<uns
 
 	rgba.resize(last.size() * 4);
 	if (type == HudPictureType::CLASSIC) {
+		auto const widen = Video_Frame_Replicates_Bits() ? Rgb565_Widen_Replicated : Rgb565_Widen;
 		for (size_t index = 0; index < last.size(); index++) {
 			std::uint8_t * out = &rgba[index * 4];
-			Rgb565_Widen_Replicated(last[index], out[0], out[1], out[2]);
+			widen(last[index], out[0], out[1], out[2]);
 			out[3] = 255;
 		}
 		return(true);

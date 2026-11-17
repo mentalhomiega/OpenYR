@@ -538,6 +538,12 @@ void Video_Set_Layer_Tint(int index, int red, int green, int blue, int opacity)
 }
 
 
+bool Video_Frame_Replicates_Bits(void)
+{
+	return(_LayerSurface == NULL && !_LayerGpu && Backend_Frame_Is_565());
+}
+
+
 void Video_Set_Gpu_Map_Layer(Rect const & source, Rect const & dest)
 {
 	_LayerSurface = NULL;

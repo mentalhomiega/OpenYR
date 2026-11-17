@@ -115,6 +115,10 @@ void Video_Set_Map_Layer(Surface const * surface, Rect const & source, Rect cons
 // until the next Video_Set_Map_Layer.
 void Video_Set_Gpu_Map_Layer(Rect const & source, Rect const & dest);
 
+// Does the presenter show the frame's pixels as Rgb565_Widen_Replicated widens them? Otherwise it shows them as
+// Rgb565_Widen does. It replicates while no map layer is drawn under the frame and the GPU takes the frame in 565.
+bool Video_Frame_Replicates_Bits(void);
+
 // Removes the map layer before its surface is freed; presents wait for the next map draw (see video.cpp).
 void Video_Drop_Map_Layer(void);
 

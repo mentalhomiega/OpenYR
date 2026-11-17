@@ -193,7 +193,7 @@ std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const &
 enum class HudPictureType {
 	PANEL,				// A part of the modern build panel, opaque.
 	PANEL_TRANSLUCENT,	// A part of the modern build panel whose background and well colours take Options.SidebarOpacity.
-	CLASSIC				// The classic sidebar, opaque, in the colours the presenter shows the frame's pixels in.
+	CLASSIC				// The classic sidebar, opaque, in the colours the presenter shows the frame's pixels in now.
 };
 
 // Copies a part of the sidebar surface as RGBA pixels with premultiplied alpha, for a document to show, when it differs
