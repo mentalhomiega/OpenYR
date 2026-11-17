@@ -23,6 +23,17 @@ class Surface;
 // Is the modern interface on: the map over the whole screen with the controls in panels over it?
 bool Modern_Interface(void);
 
+// Does the classic sidebar stand over the map instead of beside it? It does while HudFramework is on and its settings
+// differ from the defaults: moved, scaled, faded or hidden. The map then takes the whole screen.
+bool Classic_Sidebar_Floats(void);
+
+// Does the map take the whole screen with the interface over it: in the modern style, or while the classic sidebar floats?
+bool Map_Under_Hud(void);
+
+// Lays the tactical view out again when the classic sidebar starts or stops floating, so the map takes or gives back
+// the sidebar's column. Call it between frames.
+void Classic_View_Follow_Sidebar(void);
+
 // The screen rectangle of the tactical view for the current screen size and interface style.
 Rect Tactical_View_Rect(void);
 
@@ -92,8 +103,9 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height);
 // offset settings; its size is the natural one whatever the panel's scale.
 HudLayout Hud_Layout(void);
 
-// The build panel where the screen shows it (Shown) and where its gadgets and the sidebar surface lay it out (Laid, which
-// is Hud_Layout().Panel). They differ only while the panel's document shows it at another scale or hides it.
+// The build panel, or the classic sidebar, where the screen shows it (Shown) and where its gadgets and the sidebar surface
+// lay it out (Laid: Hud_Layout().Panel, or the sidebar's default column). They differ only while its document shows it
+// elsewhere, at another scale, or hides it.
 struct HudPanelPlace {
 	Rect Shown;
 	Rect Laid;
@@ -101,8 +113,9 @@ struct HudPanelPlace {
 };
 HudPanelPlace Hud_Panel_Place(void);
 
-// A screen point as the build panel's gadgets take it: a point the shown panel covers becomes the point of the laid-out
-// panel under it, and a point of the laid-out panel the screen does not show it at becomes one no gadget holds.
+// A screen point as the build panel's or the classic sidebar's gadgets take it: a point the shown panel covers becomes the
+// point of the laid-out panel under it, and a point of the laid-out panel the screen does not show it at becomes one no
+// gadget holds.
 Point2D Hud_Panel_Input_Point(Point2D const & point);
 
 // A rectangle of the laid-out panel, such as a gadget's, where the screen shows it.
@@ -176,11 +189,17 @@ void Draw_Hud_Glyph(Surface & surface, Rect const & well, HudGlyphType glyph, RG
 // The same symbol with its drop shadow as straight RGBA pixels, one pixel wider and taller than the symbol.
 std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const & color);
 
+// How a part of the sidebar surface becomes a document's picture.
+enum class HudPictureType {
+	PANEL,				// A part of the modern build panel, opaque.
+	PANEL_TRANSLUCENT,	// A part of the modern build panel whose background and well colours take Options.SidebarOpacity.
+	CLASSIC				// The classic sidebar, opaque, in the colours the presenter shows the frame's pixels in.
+};
+
 // Copies a part of the sidebar surface as RGBA pixels with premultiplied alpha, for a document to show, when it differs
-// from last, which then holds its pixels. With translucent set, the panel background and well colours take
-// Options.SidebarOpacity, as Blit_Hud_Panel blends them; every other pixel is opaque. Returns false when the part is
-// unchanged or not wholly on the surface, and rgba is then left as it was.
-bool Hud_Panel_Picture(Rect const & part, bool translucent, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba);
+// from last, which then holds its pixels. Returns false when the part is unchanged or not wholly on the surface, and rgba
+// is then left as it was.
+bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba);
 
 // Fills a rectangle with the panel background colour.
 void Draw_Hud_Fill(Surface & surface, Rect const & rect);

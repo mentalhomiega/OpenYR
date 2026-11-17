@@ -2161,14 +2161,13 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 void Bandbox_Selection_Callback(ObjectClass *object);
 
 /// <summary>
-/// Gives the part of the tactical view that the modern build panel covers, in view coordinates.
-/// A rubber band passes over this area without selecting what is drawn under it.
+/// Gives the part of the tactical view that the modern build panel or the floating classic sidebar covers, in view
+/// coordinates. A rubber band passes over this area without selecting what is drawn under it.
 /// </summary>
-/// <returns>The panel's rectangle, or an empty rectangle in the classic layout, whose sidebar
-/// is outside the view.</returns>
+/// <returns>The panel's rectangle, or an empty rectangle while the classic sidebar stands beside the view.</returns>
 static Rect Modern_Panel_View_Rect(void)
 {
-	if (!Modern_Interface()) {
+	if (!Map_Under_Hud()) {
 		return(Rect(0, 0, 0, 0));
 	}
 	Rect const panel = Hud_Panel_Place().Shown;

@@ -20,6 +20,7 @@
 #include "perfstat.h"
 #include "shellmap.h"
 #include "ui/rml/rmlfontgame.h"
+#include "ui/rml/rmlsurface.h"
 #include "ui/uishell.h"
 #include "video.h"
 
@@ -68,6 +69,33 @@ void UIHudElementClass::Loaded(void)
 }
 
 
+UIRmlSurfaceElementClass * UIHudElementClass::Surface_Element(char const * id)
+{
+	return(rmlui_dynamic_cast<UIRmlSurfaceElementClass *>(Document()->GetElementById(id)));
+}
+
+
+void UIHudPictureClass::Attach(UIRmlSurfaceElementClass * surface)
+{
+	Element = surface;
+	Last.clear();
+	if (Element != nullptr) {
+		Element->Set_Stretched(true);
+	}
+}
+
+
+bool UIHudPictureClass::Show(Rect const & part)
+{
+	std::vector<std::uint8_t> rgba;
+	if (Element == nullptr || !Hud_Sidebar_Picture(part, Type, Last, rgba)) {
+		return(false);
+	}
+	Element->Set_Image(part.Width, part.Height, std::move(rgba));
+	return(true);
+}
+
+
 bool UIHudElementClass::Set_Font(bool bitmap)
 {
 	if (Document()->IsClassSet("hud-classic") == bitmap && Document()->IsClassSet("hud-modern") != bitmap) {
@@ -109,8 +137,8 @@ class UIHudPresenterClass : public UIPresenterClass
 };
 
 
-// Every element the HUD shows as a document, in the order they are put up. An element with a Wanted function is up
-// only while it returns true.
+// Every element the HUD shows as a document, in the order they are put up. An element is up in an interface style where it
+// is shown and not drawn by old code; one with a Wanted function only while that returns true.
 struct UIHudEntry
 {
 	HudElementId Id;
@@ -125,6 +153,7 @@ constexpr UIHudEntry Entries[] = {
 	{ HUD_FPS, UI_Hud_Make_Fps, UI_Hud_Fps_Wanted },
 	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Bar, UI_Hud_Command_Bar_Wanted },
 	{ HUD_BUILD_PANEL, UI_Hud_Make_Panel, UI_Hud_Panel_Wanted },
+	{ HUD_SIDEBAR, UI_Hud_Make_Sidebar, UI_Hud_Panel_Wanted },
 	{ HUD_TOOLTIP, UI_Hud_Make_Tooltip, nullptr },
 };
 
@@ -180,6 +209,9 @@ UIHudFrameType Current_Frame(void)
 
 void UIHudClass::Update(void)
 {
+	if (Match_On_Screen()) {
+		Classic_View_Follow_Sidebar();
+	}
 	bool const on = Hud_Framework_On() && Match_On_Screen();
 	bool changed = false;
 	UIHudFrameType const frame = on ? Current_Frame() : UIHudFrameType();
@@ -194,7 +226,8 @@ void UIHudClass::Update(void)
 		UIHudSlot & slot = Slots[index];
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
-		bool const wanted = on && Hud_Kind(id, layout.Layout_Input().Modern) == HudKind::DOCUMENT
+		bool const modern = layout.Layout_Input().Modern;
+		bool const wanted = on && Hud_Kind(id, modern) != HudKind::OLD && Hud_Placement_Rule(id, modern).Place != HudPlace::ABSENT
 			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
 		if (!wanted) {
 			if (slot.Shown) {

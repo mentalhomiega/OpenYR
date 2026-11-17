@@ -145,8 +145,10 @@ void ToolTipManager::Service(void)
 /// <returns>Is a tooltip showing?</returns>
 bool ToolTipManager::Show_At(Point2D const & point)
 {
-	LastMousePos = point;
 	Point2D panel_point = Hud_Panel_Input_Point(point);
+	// A classic sidebar tooltip is drawn on the sidebar surface, so it stands at the point of the laid-out sidebar and is
+	// shown wherever the sidebar is.
+	LastMousePos = Modern_Interface() ? point : panel_point;
 	CurrentToolTip = Find_From_Pos(panel_point);
 	return(Process());
 }

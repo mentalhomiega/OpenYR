@@ -197,7 +197,8 @@ void TabClass::Draw_It(bool complete)
 	if (!Debug_Map) {
 		Credits.Graphic_Logic(complete || IsToRedraw);
 		IsToRedraw = false;
-		if (!Modern_Interface()) {
+		// Over the map, the bar is drawn after it, in Draw_Panel_Backdrops.
+		if (!Map_Under_Hud()) {
 			Draw_Command_Bar();
 		}
 	}
@@ -685,7 +686,8 @@ char const * TabClass::Help_Text(int id)
 
 
 /// <summary>
-/// Draws the command bar over the finished map, for the modern interface.
+/// Draws the command bar over the finished map, for the modern interface and for the classic one while the map takes the
+/// whole screen.
 /// </summary>
 void TabClass::Draw_Panel_Backdrops(Surface & surface)
 {

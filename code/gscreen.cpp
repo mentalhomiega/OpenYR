@@ -801,7 +801,7 @@ void GScreenClass::Render(void)
 
 	{
 		PerfScope ui_scope(PERF_DRAW_UI);
-		if (hud && Modern_Interface()) {
+		if (hud && Map_Under_Hud()) {
 			Draw_Panel_Backdrops(*CompositeSurface);
 		}
 		if (hud && Buttons) Buttons->Draw_All(false);

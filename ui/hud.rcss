@@ -39,6 +39,13 @@ body.hud-modern .line
 	font-size: 0.8em;
 }
 
+/* A picture the game drew, such as the classic sidebar, placed and sized from the model. */
+.picture
+{
+	position: absolute;
+	display: block;
+}
+
 /* A frame in the side's colors, filling the box it stands in: its border, with the inner line and the fill set from the
    model. Nothing but the inner line stands inside it, so that a child's position is not shifted by the border. */
 .frame

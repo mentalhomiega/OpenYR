@@ -12,6 +12,7 @@
 #include "hud.h"
 #include "hudlayout.h"
 
+#include "_map.h"
 #include "_mixfile.h"
 #include "_rect.h"
 #include "_surface.h"
@@ -23,7 +24,9 @@
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
+#include "init.h"
 #include "mixfile.h"
+#include "rgb565.h"
 #include "houstype.h"
 #include "side.h"
 #include "sidebar.h"
@@ -56,10 +59,22 @@ bool Modern_Interface(void)
 }
 
 
+bool Classic_Sidebar_Floats(void)
+{
+	return(!Modern_Interface() && Hud_Framework_On() && !Hud_Settings_At_Default(HUD_SIDEBAR));
+}
+
+
+bool Map_Under_Hud(void)
+{
+	return(Modern_Interface() || Classic_Sidebar_Floats());
+}
+
+
 Rect Tactical_View_Rect(void)
 {
 	Rect rect = VisibleRect;
-	if (Modern_Interface()) {
+	if (Map_Under_Hud()) {
 		return(rect);
 	}
 	rect.X = 0;
@@ -74,6 +89,10 @@ int Sidebar_Screen_X(void)
 {
 	if (Modern_Interface()) {
 		return(Hud_Layout().Panel.X);
+	}
+	// The floating sidebar's gadgets keep their column while the map takes the whole width.
+	if (Classic_Sidebar_Floats()) {
+		return(VisibleRect.Width - SidebarClass::SIDE_WIDTH);
 	}
 	return(ScreenTacticalRect.X + ScreenTacticalRect.Width);
 }
@@ -96,10 +115,26 @@ bool Point_Over_Map(Point2D const & point)
 	if (!ScreenTacticalRect.Is_Point_Within(point)) {
 		return(false);
 	}
-	if (!Modern_Interface()) {
+	if (!Map_Under_Hud()) {
 		return(true);
 	}
 	return(!Hud_Takes_Click_At(point));
+}
+
+
+void Classic_View_Follow_Sidebar(void)
+{
+	if (Modern_Interface() || Debug_Map || !GameActive || SidebarSurface == NULL || CompositeSurface == NULL) {
+		return;
+	}
+	bool const whole = ScreenTacticalRect.Width == VisibleRect.Width;
+	if (whole == Classic_Sidebar_Floats()) {
+		return;
+	}
+	Rect const view = Allocate_Tactical_Surfaces();
+	LogicalSurface = HiddenSurface;
+	Map.Set_View_Dimensions(view);
+	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 
 
@@ -228,11 +263,13 @@ HudLayout Hud_Layout(void)
 
 HudPanelPlace Hud_Panel_Place(void)
 {
+	bool const modern = Modern_Interface();
+	HudElementId const id = modern ? HUD_BUILD_PANEL : HUD_SIDEBAR;
 	HudPanelPlace place;
-	place.Laid = Hud_Layout().Panel;
+	place.Laid = modern ? Hud_Layout().Panel : HudLayoutClass(Hud_Current_Input(false)).Box(HUD_SIDEBAR);
 	place.Shown = place.Laid;
-	if (UIHud.Replaces("build-panel")) {
-		HudPlacement const shown = Hud_Place(HUD_BUILD_PANEL);
+	if (UIHud.Replaces(Hud_Element(id).Name)) {
+		HudPlacement const shown = Hud_Place(id);
 		place.Shown = shown.Box;
 		place.Visible = shown.Visible;
 	}
@@ -263,14 +300,7 @@ Point2D Hud_Panel_Input_Point(Point2D const & point)
 Rect Hud_Panel_Shown_Rect(Rect const & laid)
 {
 	HudPanelPlace const place = Hud_Panel_Place();
-	auto across = [](int at, int from, int to, int from_length, int to_length) {
-		return(to + (at - from) * to_length / std::max(1, from_length));
-	};
-	int const left = across(laid.X, place.Laid.X, place.Shown.X, place.Laid.Width, place.Shown.Width);
-	int const top = across(laid.Y, place.Laid.Y, place.Shown.Y, place.Laid.Height, place.Shown.Height);
-	int const right = across(laid.X + laid.Width, place.Laid.X, place.Shown.X, place.Laid.Width, place.Shown.Width);
-	int const bottom = across(laid.Y + laid.Height, place.Laid.Y, place.Shown.Y, place.Laid.Height, place.Shown.Height);
-	return(Rect(left, top, right - left, bottom - top));
+	return(Hud_Rect_Mapped(laid, place.Laid, place.Shown));
 }
 
 
@@ -591,7 +621,11 @@ std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const &
 }
 
 
-bool Hud_Panel_Picture(Rect const & part, bool translucent, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba)
+namespace {
+
+// Copies a part of the sidebar surface into last when it differs from what last holds. False when it is unchanged or not
+// wholly on the surface.
+bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last)
 {
 	Rect const area = SidebarSurface != NULL ? Intersect(SidebarSurface->Get_Rect(), part) : Rect(0, 0, 0, 0);
 	if (!area.Is_Valid() || area.Width != part.Width || area.Height != part.Height) {
@@ -614,11 +648,31 @@ bool Hud_Panel_Picture(Rect const & part, bool translucent, std::vector<unsigned
 		return(false);
 	}
 	last = std::move(pixels);
+	return(true);
+}
+
+}
+
+
+bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba)
+{
+	if (!Sidebar_Part_Changed(part, last)) {
+		return(false);
+	}
+
+	rgba.resize(last.size() * 4);
+	if (type == HudPictureType::CLASSIC) {
+		for (size_t index = 0; index < last.size(); index++) {
+			std::uint8_t * out = &rgba[index * 4];
+			Rgb565_Widen_Replicated(last[index], out[0], out[1], out[2]);
+			out[3] = 255;
+		}
+		return(true);
+	}
 
 	unsigned short const fill = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Fill_Color()));
 	unsigned short const well = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
-	int const alpha = translucent ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
-	rgba.resize(last.size() * 4);
+	int const alpha = type == HudPictureType::PANEL_TRANSLUCENT ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
 	for (size_t index = 0; index < last.size(); index++) {
 		unsigned short const pixel = last[index];
 		int const opacity = (pixel == fill || pixel == well) ? alpha : 255;

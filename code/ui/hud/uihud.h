@@ -10,12 +10,16 @@
 #pragma once
 
 #include "dialog.hh"
+#include "hud.h"
 #include "hudlayout.h"
 #include "ui/rml/rmlview.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
+
+class UIRmlSurfaceElementClass;
 
 
 // The picture the HUD is laid out for: its size in window pixels, and how many window pixels one pixel of the
@@ -70,6 +74,9 @@ class UIHudElementClass : public UIRmlViewClass
 	protected:
 		virtual void Loaded(void) override;
 
+		// The document's surface element with that id, or null.
+		UIRmlSurfaceElementClass * Surface_Element(char const * id);
+
 		// Stores value in field and marks the model variable changed, unless it holds that value already.
 		template<class T>
 		bool Assign(T & field, T const & value, char const * variable)
@@ -86,6 +93,30 @@ class UIHudElementClass : public UIRmlViewClass
 		HudElementId ElementId;
 		bool LookVisible = true;
 		int LookOpacity = 100;
+};
+
+
+// A part of the sidebar surface that a document shows in one of its surface elements, stretched over the element's box.
+class UIHudPictureClass
+{
+	public:
+		UIHudPictureClass(char const * id, HudPictureType type) : Id(id), Type(type) {}
+
+		// Shows the picture in that element of a document just loaded, or in none.
+		void Attach(UIRmlSurfaceElementClass * surface);
+
+		// Sends the part's pixels to the element when they changed since they were last sent. Returns true when sent.
+		bool Show(Rect const & part);
+
+		// Sends the part again at the next Show, as after a change of the look the picture is made with.
+		void Resend(void) {Last.clear();}
+
+		char const * Id;
+
+	private:
+		HudPictureType Type;
+		UIRmlSurfaceElementClass * Element = nullptr;
+		std::vector<unsigned short> Last;
 };
 
 
@@ -130,6 +161,7 @@ std::unique_ptr<UIHudElementClass> UI_Hud_Make_Messages(UIPresenterClass & prese
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Fps(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Panel(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Sidebar(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Tooltip(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Replay(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);

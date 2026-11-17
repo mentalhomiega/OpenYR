@@ -21,3 +21,15 @@ inline void Rgb565_Widen(std::uint16_t pixel, std::uint8_t & red, std::uint8_t &
 	green = (std::uint8_t)(((pixel >> 5) & 63) * 255 / 63);
 	blue = (std::uint8_t)((pixel & 31) * 255 / 31);
 }
+
+
+// Widens each channel by repeating its top bits below it, which gives the colours the presenter shows a 565 frame in.
+inline void Rgb565_Widen_Replicated(std::uint16_t pixel, std::uint8_t & red, std::uint8_t & green, std::uint8_t & blue)
+{
+	int const r = (pixel >> 11) & 31;
+	int const g = (pixel >> 5) & 63;
+	int const b = pixel & 31;
+	red = (std::uint8_t)((r << 3) | (r >> 2));
+	green = (std::uint8_t)((g << 2) | (g >> 4));
+	blue = (std::uint8_t)((b << 3) | (b >> 2));
+}

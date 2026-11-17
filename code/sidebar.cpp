@@ -1338,10 +1338,17 @@ void SidebarClass::Draw_Panels(Surface & surface)
 /// that changed?</param>
 void SidebarClass::Blit_Sidebar(bool complete)
 {
-	// The modern interface copies the sidebar onto the frame in Draw_Panels instead.
-	if (Modern_Interface()) {
+	// The modern interface copies the sidebar onto the frame in Draw_Panels instead, and the sidebar's HUD document shows
+	// the classic one. Once the document goes, the whole sidebar is copied again.
+	static bool _shown_by_document = false;
+	if (Modern_Interface() || UIHud.Replaces("sidebar")) {
+		_shown_by_document = !Modern_Interface();
 		IsToBlitSidebar = false;
 		return;
+	}
+	if (_shown_by_document) {
+		_shown_by_document = false;
+		complete = true;
 	}
 
 	if (IsSidebarActive && GameActive && ScenarioActive) {

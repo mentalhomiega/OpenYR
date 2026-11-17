@@ -187,16 +187,6 @@ struct UIHudPanelPlace
 };
 
 
-// A picture of a part of the sidebar surface, sent to its surface element when the part changes.
-struct UIHudPicture
-{
-	char const * Id;
-	bool Translucent;
-	UIRmlSurfaceElementClass * Element = nullptr;
-	std::vector<unsigned short> Last;
-};
-
-
 class UIHudPanelClass : public UIHudElementClass
 {
 	public:
@@ -225,12 +215,7 @@ class UIHudPanelClass : public UIHudElementClass
 			Rect const parts[] = {panel.Radar, panel.Power, Grid_Part(panel)};
 			bool changed = false;
 			for (size_t index = 0; index < std::size(Pictures); index++) {
-				UIHudPicture & picture = Pictures[index];
-				std::vector<std::uint8_t> rgba;
-				if (picture.Element != nullptr && Hud_Panel_Picture(parts[index], picture.Translucent, picture.Last, rgba)) {
-					picture.Element->Set_Image(parts[index].Width, parts[index].Height, std::move(rgba));
-					changed = true;
-				}
+				changed |= Pictures[index].Show(parts[index]);
 			}
 			return(changed);
 		}
@@ -254,11 +239,8 @@ class UIHudPanelClass : public UIHudElementClass
 		virtual void Loaded(void) override
 		{
 			UIHudElementClass::Loaded();
-			for (UIHudPicture & picture : Pictures) {
-				picture.Element = Surface(picture.Id);
-				if (picture.Element != nullptr) {
-					picture.Element->Set_Stretched(true);
-				}
+			for (UIHudPictureClass & picture : Pictures) {
+				picture.Attach(Surface_Element(picture.Id));
 			}
 			GlyphsSet = false;
 			Placed = UIHudPanelPlace();
@@ -428,8 +410,8 @@ class UIHudPanelClass : public UIHudElementClass
 			changed |= Assign(State.Flash, Css_Colour(Hud_Flash_Color(), 255), "flash");
 
 			// The pictures are sent again, at the opacity that may have changed.
-			for (UIHudPicture & picture : Pictures) {
-				picture.Last.clear();
+			for (UIHudPictureClass & picture : Pictures) {
+				picture.Resend();
 			}
 			return(changed);
 		}
@@ -530,16 +512,11 @@ class UIHudPanelClass : public UIHudElementClass
 			return(text);
 		}
 
-		UIRmlSurfaceElementClass * Surface(char const * id)
-		{
-			return(rmlui_dynamic_cast<UIRmlSurfaceElementClass *>(Document()->GetElementById(id)));
-		}
-
 		// The readout symbols, the power one with its bar broken while the base is short of power.
 		bool Show_Glyphs(void)
 		{
-			UIRmlSurfaceElementClass * credits = Surface("credits-glyph");
-			UIRmlSurfaceElementClass * power = Surface("power-glyph");
+			UIRmlSurfaceElementClass * credits = Surface_Element("credits-glyph");
+			UIRmlSurfaceElementClass * power = Surface_Element("power-glyph");
 			if (credits == nullptr || power == nullptr) {
 				return(false);
 			}
@@ -555,7 +532,7 @@ class UIHudPanelClass : public UIHudElementClass
 		UIHudPanelState State;
 		UIHudPanelPlace Placed;
 		std::vector<ShapeButtonClass const *> KeyButtons;	// The gadget of each entry of State.Keys.
-		UIHudPicture Pictures[3] = {{"radar", false}, {"powerbar", true}, {"grid", true}};
+		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};
 		bool GlyphShort = false;
 		bool GlyphsSet = false;
 };
