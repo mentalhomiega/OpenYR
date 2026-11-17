@@ -1,0 +1,16 @@
+; The performance overlay (Basic) with HudFramework=no. The ImGui overlay stays game-drawn; its box is the perf-overlay element's.
+; The [HudPerfOverlay] settings are ignored. Expected: the perfoverlay area line is the old overlay area, 6,6 1658x1024 (scale 100, opacity 100).
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-perf-overlay-off.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=no`n[HudPerfOverlay]`nOffsetX=40`nOffsetY=30`nScale=150`nOpacity=60" -Filter "AUTOTEST hudlayout perf|AUTOTEST   perfoverlay area|AUTOTEST perfoverlay area|AUTOTEST hud|Exception"
+10 command CenterBase
+30 view 56 40
+40 perfoverlay 1
+60 hudlayout
+80 windowshot hud-perf-overlay-1
+90 hudpreview HudPerfOverlay.Visible 0
+100 hudlayout
+120 windowshot hud-perf-overlay-2
+130 hudrevert
+140 hudlayout
+160 windowshot hud-perf-overlay-3
+170 perfoverlay 0
+180 quit

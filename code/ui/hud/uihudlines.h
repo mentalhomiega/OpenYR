@@ -38,6 +38,7 @@ struct UIHudLinesState
 	std::string Right;
 	std::string Top;
 	std::string Bottom;
+	std::string Width;		// "auto", or the element's width when its text is centred in it.
 };
 
 
@@ -50,7 +51,8 @@ class UIHudLinesClass : public UIHudElementClass
 		UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, TextPrintType font, int line_height);
 
 		// Places the lines at the element's anchor: held to the edges its rules hold it to, so a list held by its bottom
-		// edge grows up from it, and one held by its right edge has its text right aligned.
+		// edge grows up from it, and one held by its right edge has its text right aligned. An element held by its centre
+		// is as wide as its box and has its text centred.
 		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override;
 
 	protected:

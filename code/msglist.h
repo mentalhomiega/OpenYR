@@ -83,6 +83,9 @@
 
 #include "dialog.hh"
 
+#include <string>
+#include <vector>
+
 //***************************************************************************
 // Defines
 //***************************************************************************
@@ -107,6 +110,16 @@
 // Forward declarations
 //***************************************************************************
 class TextLabelClass;
+
+// One line of the list as it shows now: the text, the scheme it prints in, and whether it is the line being typed.
+struct MessageLineType
+{
+	std::string Text;
+	int Color = 0;
+	bool Edit = false;
+
+	bool operator==(MessageLineType const &) const = default;
+};
 
 //***************************************************************************
 // Class declaration
@@ -157,6 +170,10 @@ class MessageListClass {
 		int Input (KeyNumType &input);
 		void Draw(void);
 		int Num_Messages(void);
+
+		// The lines the list shows, from the top: the line being typed first, with its cursor character when it is
+		// drawn, then the messages in their order. The HUD's messages document shows these lines.
+		std::vector<MessageLineType> Display_Lines(void);
 		void Set_Width(int width);
 		void Set_Edit_Focus(void);
 		bool Has_Edit_Focus(void);

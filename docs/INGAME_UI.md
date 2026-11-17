@@ -33,7 +33,7 @@ At 1920x1080:
   from the string table as in Yuri's Revenge, shows just above the bar.
 - **Superweapon timers** and the mission timer stack in the bottom-left corner, above the command
   bar, one line each in the owner's colour.
-- **Messages** (chat, EVA text) keep their place at the top left of the map.
+- **Messages** (chat, EVA and trigger text) stand at the top left of the map.
 - **Tooltips** for the build panel show on the map to the panel's left, level with the pointer,
   in a frame of the side's colour.
 
@@ -109,25 +109,25 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Document-drawn HUD (trial)
 
-`[Options] HudFramework=yes` draws the superweapon and mission timers, the ShowFPS counts, the modern command bar and the
-modern build panel from RmlUi documents in `ui/`, and places the frame graph by its element settings. The default `no` loads no
-document and draws as before. The setting is a row on the Graphics page, and a change takes effect on the next interface pass.
-
-`[Options] HudFramework=yes` draws the superweapon and mission timers, the ShowFPS counts and the modern command bar from
-RmlUi documents in `ui/`, and places the frame graph by its element settings. The default `no` loads no document and
-draws as before. The switch is on the Interface page of the settings ([below](#the-interface-page)), and a change takes effect on the next interface pass.
+`[Options] HudFramework=yes` draws the superweapon and mission timers, the messages, the replay label, the ShowFPS counts,
+the modern command bar and the modern build panel from RmlUi documents in `ui/`, and places the frame graph and the performance
+overlay by their element settings. The default `no` loads no document and draws as before. The switch is on the Interface page
+of the settings ([below](#the-interface-page)), and a change takes effect on the next interface pass.
 
 | Element | Kind | Document | What shows |
 |---|---|---|---|
 | `timers` | document | `hudtimers.rml` | The lines of `Tactical::Super_Timer_Lines`, which both drawing paths read, in the owner's colors. |
+| `messages` | document | `hudmessages.rml` | The lines of `MessageListClass::Display_Lines`: the chat line being typed first, then the messages, each in its owner's color. |
+| `replay-label` | document | `hudreplay.rml` | The text of `Replay_Label_Text`, centred at the top of the map. It is up only while a replay plays. |
+| `perf-overlay` | game | none | The Dear ImGui overlay, still drawn by the game, in the box the layout gives it. |
 | `fps` | document | `hudfps.rml` | The two texts of `Hud_Frame_Rate_Lines`, which the code-drawn counts print too. It is up only while `ShowFPS` is on. |
 | `frame-graph` | game | none | The graph of `Draw_Frame_Graph`, still drawn on the frame, in the box the layout gives it under the counts. |
 | `command-bar` | document | `hudcommandbar.rml` | The buttons of the [AdvancedCommandBar] list in the modern interface. |
 | `build-panel` | document | `hudpanel.rml` | The modern build panel: its frame, background, buttons, readouts, tabs and scroll buttons, with the radar, the power bar and the cameo grid as the game draws them. |
 
-The timers and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
+The messages, the timers, the replay label and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
 lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
-edge grows upward and one held by its right edge has right-aligned text. Each document keeps a dark plate behind each line in
+edge grows upward and one held by its right edge has right-aligned text, and one held by the centre of its box has centred text. Each document keeps a dark plate behind each line in
 place of the bitmap font's outline: one layer of plates and a second layer of text over it, so that a plate never covers the
 line above it. With the framework on the counts are at the layout's `fps` rectangle, at the same place as the code-drawn
 counts, and their text starts where the old text does.
@@ -155,6 +155,21 @@ All HUD documents size and name their text by one rule.
 The scripts `hud-text-size` and the `hudtexts` step log each text's glyph height in window pixels (`font`), so a change of the
 rule shows in the logs. At 1280x720 and 1920x1080 the counts and timers log `font 16` in the classic style and `font 12` in the
 modern style; at 3840x2160 with the interface scale at Auto the scale is 1.875 and they log 30 and 24.
+
+The message list keeps its own logic. `MessageListClass` still wraps a line at the width of the map view, expires it after its
+timeout, drops the oldest line at six, and takes the keyboard for the chat line, so the document shows the same lines in the same
+order at the same 14 pixel spacing as the list draws without it. The document draws no outline, so each line has a dark plate,
+and a line's owner is told by its color and by the name that begins it, as before. The list holds no caret in a chat line; a line that has
+one shows it after the text. A message does not fade. Both interface styles show the document. The autotest steps `message`,
+`messageedit` and `messagelines` put lines on the list and log it, so the scripts `hud-messages-off` and `hud-messages-on`
+compare the list with the framework off and on and, with it on, the texts and boxes of the document.
+
+The replay label's box is 400 frame pixels wide, centred on the map, 6 pixels below its top; its text is centred in it, and the
+document is up only while a replay plays. The performance overlay's box is the part of the map the overlay may cover: it
+starts 6 pixels from the map's top left, and ends 6 pixels short of the build panel (the sidebar in the classic style) and of the
+bottom. The overlay's window is still at most that large and starts at its top left; a command bar that stands there lowers the bottom. Its
+settings move the box, scale the overlay's font and everything sized from it, fade it, and hide it. With `HudFramework=no`
+the label and the overlay stand at those default places, as before.
 
 The frame graph's box follows the element's settings. A scale of 200 percent draws columns two pixels wide and twice as high.
 Below 100 percent opacity the black plate is left out, so the map shows through, and the columns are that share of white; the
@@ -293,7 +308,8 @@ The table lists the map; the build panel and its parts (`button-row`, `panel-but
 `readouts`, `credits`, `power-readout`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
 `object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
-layout places the build panel, its parts, the modern command bar, the timers, the counts and the frame graph. The classic
+layout places the build panel, its parts, the modern command bar, the timers, the messages, the replay label, the counts, the frame graph
+and the performance overlay. The classic
 command strip and the classic sidebar's parts are reported from the old code; the rest have no rectangle yet.
 
 ### Adding an element
@@ -328,8 +344,8 @@ pixels. The layout works in these units, so one offset gives the same layout at 
 automatic scale is 1 and 2 (`hud-offset-units`). A change of the `InterfaceScale` setting changes the frame, and the
 panels with it, so an offset keeps its size relative to them.
 
-The timers, the counts, the frame graph, the modern command bar and the build panel take settings. With `HudFramework=yes` the documents
-follow all four, and the graph follows them as far as it can (see above). With `HudFramework=no` the old drawing
+The timers, the messages, the replay label, the counts, the frame graph, the performance overlay, the modern command bar and the build
+panel take settings. With `HudFramework=yes` the documents follow them, and the graph and the overlay follow them as far as they can (see above). With `HudFramework=no` the old drawing
 ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's
 `Opacity` applies to the whole panel; the opacity of its background stays the `SidebarOpacity` key, and its rows the
 `SidebarRows` key.

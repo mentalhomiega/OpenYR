@@ -120,6 +120,8 @@ struct UIHudEntry
 
 constexpr UIHudEntry Entries[] = {
 	{ HUD_TIMERS, UI_Hud_Make_Timers, nullptr },
+	{ HUD_MESSAGES, UI_Hud_Make_Messages, nullptr },
+	{ HUD_REPLAY_LABEL, UI_Hud_Make_Replay, UI_Hud_Replay_Wanted },
 	{ HUD_FPS, UI_Hud_Make_Fps, UI_Hud_Fps_Wanted },
 	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Bar, UI_Hud_Command_Bar_Wanted },
 	{ HUD_BUILD_PANEL, UI_Hud_Make_Panel, UI_Hud_Panel_Wanted },

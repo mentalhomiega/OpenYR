@@ -428,9 +428,9 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 	*/
 	Session.Messages.Init(
 		ScreenTacticalRect.X, ScreenTacticalRect.Y, // x,y for messages
-		6,                                  // max # msgs
+		HUD_MESSAGE_LINES,                  // max # msgs
 		98,                                 // max msg length, as gamemd's message list (0x62)
-		7 * 2/*RESFACTOR*/,                 // font height in pixels
+		HUD_MESSAGE_LINE_HEIGHT,            // font height in pixels
 		-1, -1,                             // x,y for edit line (appears above msgs)
 		0,                                  /// enable edit overflow
 		20,                                 // min,

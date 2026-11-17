@@ -304,6 +304,9 @@ HudPlacement Hud_Place(HudElementId id);
 // draws the defaults and ignores them.
 HudPlacement Hud_Drawn_Place(HudElementId id);
 
+// The settings the element is drawn with now: the player's while HudFramework is on, the defaults otherwise.
+HudElementSettings Hud_Drawn_Settings(HudElementId id);
+
 // Does an element that takes clicks hold the point, so that the map does not? A point is in frame pixels.
 bool Hud_Takes_Click_At(Point2D const & point);
 

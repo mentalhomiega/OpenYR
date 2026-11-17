@@ -501,6 +501,13 @@ HudPlacement Hud_Drawn_Place(HudElementId id)
 }
 
 
+HudElementSettings Hud_Drawn_Settings(HudElementId id)
+{
+	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	return(layout.Applied_Settings(id));
+}
+
+
 bool Hud_Takes_Click_At(Point2D const & point)
 {
 	HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));

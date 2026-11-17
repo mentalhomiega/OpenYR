@@ -1,0 +1,11 @@
+; HudFramework=yes: a replay plays and the label stands at the top centre of the map.
+; Expected: hudlayout gives replay-label 760,6 400x10 (frame 1920x1080) and hudtexts one document text, Replay and the frame, 67 pixels wide with its middle at x 960.
+; The [HudReplayLabel] settings (Run with them added to -Settings) move it, scale it and fade it as for the other text elements.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-replay-label-on.txt -Width 1920 -Height 1080 -Seconds 60 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST hudlayout replay|AUTOTEST hud|UIHud|Exception|REPLAY"
+0 playreplay hud-label.rep
+20 hudlayout
+21 hudtexts
+22 windowshot hud-replay-label-1
+50 hudlayout
+51 hudtexts
+55 quit

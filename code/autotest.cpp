@@ -20,6 +20,7 @@
 #include "laser.h"
 #include "perfstat.h"
 #include "sdl/sdlwindow.h"
+#include "playerdisplay.h"
 #include "session.h"
 #include "replay.h"
 #include "spawner.h"
@@ -4966,6 +4967,55 @@ static void Hudrevert_Step(StepType const &)
 }
 
 
+// The words of a step from word <first> on, joined with single spaces.
+static std::string Words_From(StepType const & step, size_t first)
+{
+	std::string text;
+	for (size_t word = first; word < step.Words.size(); word++) {
+		text += (text.empty() ? "" : " ") + step.Words[word];
+	}
+	return(text);
+}
+
+
+// message <ticks> <text>: adds a message to the list at the top left of the map in the player's color, which stays that many
+// game ticks (the frames of the script's own clock count the same), as an EVA or trigger text does.
+static void Message_Step(StepType const & step)
+{
+	Session.Messages.Add_Message(NULL, 0, Words_From(step, 3).c_str(), House_Display_Scheme(PlayerPtr),
+		TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), step.Argument_Int());
+}
+
+
+// messageedit [caret] <prefix>: opens the chat line with that prefix, as a chat key does (a chat line has no caret
+// character; "caret" gives it one). messageclose closes it.
+static void Messageedit_Step(StepType const & step)
+{
+	bool const caret = step.Words.size() > 2 && step.Words[2] == "caret";
+	std::string const prefix = Words_From(step, caret ? 3 : 2);
+	std::vector<char> text(prefix.begin(), prefix.end());
+	text.push_back('\0');
+	Session.Messages.Add_Edit(House_Display_Scheme(PlayerPtr), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), text.data(), caret ? '_' : 0, -1);
+}
+
+
+static void Messageclose_Step(StepType const &)
+{
+	Session.Messages.Remove_Edit();
+}
+
+
+// messagelines: writes the lines of the message list from the top, each with its scheme and whether it is the line being typed.
+static void Messagelines_Step(StepType const &)
+{
+	std::vector<MessageLineType> const lines = Session.Messages.Display_Lines();
+	for (size_t index = 0; index < lines.size(); index++) {
+		DebugString("AUTOTEST   messageline %d \"%s\" scheme %s edit %d\n", (int)index, lines[index].Text.c_str(), ColorSchemes[lines[index].Color]->Name, (int)lines[index].Edit);
+	}
+	DebugString("AUTOTEST   messagelines %d\n", (int)lines.size());
+}
+
+
 // hudtexts: writes the texts of the HUD documents on show with their boxes and colors, as the ui step of the same name does.
 static void Hudtexts_Step(StepType const &)
 {
@@ -8210,6 +8260,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"chargeai", Chargeai_Step},
 		{"timers", Timers_Step},
 		{"timerlines", Timerlines_Step},
+		{"message", Message_Step},
+		{"messageedit", Messageedit_Step},
+		{"messageclose", Messageclose_Step},
+		{"messagelines", Messagelines_Step},
 		{"hudtexts", Hudtexts_Step},
 		{"hudlayout", Hudlayout_Step},
 		{"panelparts", Panelparts_Step},
