@@ -1,0 +1,71 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-cameo-scroll-allied-800.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins Classic strip scrolling at 800x600 (six cameo slots show): with 20 cameos offered the arrows are enabled and a click on the down or up arrow moves the strip, which
+; stops at its first cameo and at its last full screen; a strip with 90 cameos offered holds 75 and refuses the rest. sidebarstate gives the top cameo, the slide
+; offset and the arrows' disabled state; the cameos lines give the order.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+50 stripfill 0 20
+55 sidebarstate
+60 tooltips
+70 windowclick 694 546
+77 sidebarstate
+85 windowclick 694 546
+92 sidebarstate
+100 windowclick 694 546
+107 sidebarstate
+115 windowclick 694 546
+122 sidebarstate
+130 windowclick 694 546
+137 sidebarstate
+145 windowclick 694 546
+152 sidebarstate
+160 windowclick 694 546
+167 sidebarstate
+175 windowclick 694 546
+182 sidebarstate
+190 windowclick 694 546
+197 sidebarstate
+205 windowclick 694 546
+212 sidebarstate
+220 windowclick 694 546
+227 sidebarstate
+235 windowclick 694 546
+242 sidebarstate
+250 windowclick 694 546
+257 sidebarstate
+265 windowclick 694 546
+272 sidebarstate
+300 windowclick 740 546
+307 sidebarstate
+315 windowclick 740 546
+322 sidebarstate
+330 windowclick 740 546
+337 sidebarstate
+345 windowclick 740 546
+352 sidebarstate
+360 windowclick 740 546
+367 sidebarstate
+375 windowclick 740 546
+382 sidebarstate
+390 windowclick 740 546
+397 sidebarstate
+405 windowclick 740 546
+412 sidebarstate
+420 windowclick 740 546
+427 sidebarstate
+435 windowclick 740 546
+442 sidebarstate
+450 windowclick 740 546
+457 sidebarstate
+465 windowclick 740 546
+472 sidebarstate
+480 windowclick 740 546
+487 sidebarstate
+495 windowclick 740 546
+502 sidebarstate
+560 stripfill 1 90
+561 sidebarstate
+570 windowclick 701 210
+580 quit

@@ -1,0 +1,49 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-production-soviet.txt -Width 800 -Height 600 -Seconds 90 -Country 8 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic structure cameo clicks for the Soviet side at 800x600: a left click on the first structure cameo starts the power plant,
+; a second click holds it, a third resumes it, a right click holds it, a second right click cancels it and refunds the money, and a click on the finished
+; cameo starts its placement, which a click on the map completes. queuestate gives the factory's count and the credits ten and twenty frames after each click.
+20 own NACNST 50 30
+21 own NAPOWR 56 40
+22 own NAHAND 56 46
+23 own NAWEAP 62 46
+50 cameos
+60 windowclick 686 252
+70 queuestate NAPOWR
+80 queuestate NAPOWR
+81 sidebarstate
+90 windowclick 686 252
+100 queuestate NAPOWR
+110 queuestate NAPOWR
+111 sidebarstate
+120 windowclick 686 252
+130 queuestate NAPOWR
+140 queuestate NAPOWR
+141 sidebarstate
+150 cameopress NAPOWR right
+160 queuestate NAPOWR
+170 queuestate NAPOWR
+171 sidebarstate
+180 cameopress NAPOWR right
+190 queuestate NAPOWR
+200 queuestate NAPOWR
+201 sidebarstate
+210 windowclick 686 252
+220 queuestate NAPOWR
+230 queuestate NAPOWR
+231 sidebarstate
+940 tab
+941 queuestate NAPOWR
+950 windowclick 686 252
+960 tab
+961 modes
+962 placement
+970 view 54 40
+975 cellpixel 58 38
+980 windowmove 496 314
+985 placement
+990 windowclick 496 314
+1000 placement
+1001 tab
+1002 landed NAPOWR
+1003 sidebarstate
+1040 quit

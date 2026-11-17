@@ -1,0 +1,35 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-radar-power-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic radar for the Allied side at 800x600: it is down with no radar building, comes up some frames after the radar building and enough power
+; are there (existing, then active, then tactical), and goes down again when the power plant is destroyed and the house is left with no power.
+; The sidebarstate lines give the radar flags every 30 frames, the houses lines the power and drain.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+30 sidebarstate
+40 own GAAIRC 56 34
+44 houses
+60 sidebarstate
+90 sidebarstate
+120 sidebarstate
+150 sidebarstate
+180 sidebarstate
+210 sidebarstate
+240 sidebarstate
+270 sidebarstate
+300 sidebarstate
+330 sidebarstate
+360 sidebarstate
+380 houses
+390 kill GAPOWR 1
+400 houses
+410 sidebarstate
+440 sidebarstate
+470 sidebarstate
+500 sidebarstate
+530 sidebarstate
+560 sidebarstate
+590 sidebarstate
+620 sidebarstate
+650 sidebarstate
+680 sidebarstate
+720 houses
+730 quit

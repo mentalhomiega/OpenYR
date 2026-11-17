@@ -1,0 +1,42 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-commandbar-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic command bar at 800x600: each [AdvancedCommandBar] button's click and its effect. TypeSelect selects every soldier of the type selected; Deploy deploys the
+; selected construction vehicle; Guard puts the selected soldiers on guard; Planning mode enters planning mode, where a move order is only recorded (the engineers keep their mission), and a second click leaves it; Team 01 and
+; Team 02 with no team set select nothing. selected, where and landed give the effects.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+30 view 46 40
+35 reveal
+40 grantunit E1 44 40
+41 grantunit E1 45 40
+42 grantunit AMCV 46 36
+43 grantunit E1 44 44
+60 commandbuttons
+70 select E1
+72 selected
+75 commandbutton Team01
+80 selected
+85 commandbutton Team02
+90 selected
+100 selectadd GAPOWR
+101 select E1
+102 move E1 48 44
+120 where E1
+130 commandbutton Guard
+145 where E1
+150 select AMCV
+155 selected
+160 commandbutton Deploy
+200 landed GACNST
+201 where AMCV
+220 grantunit ENGINEER 44 40
+221 grantunit ENGINEER 45 41
+230 select ENGINEER
+235 commandbutton TypeSelect
+240 selected
+250 commandbutton PlanningMode
+255 planmove ENGINEER 50 44
+270 where ENGINEER
+275 commandbutton PlanningMode
+300 where ENGINEER
+330 where ENGINEER
+360 quit

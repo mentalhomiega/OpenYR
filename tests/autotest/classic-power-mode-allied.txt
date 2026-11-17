@@ -1,0 +1,21 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-power-mode-allied.txt -Width 800 -Height 600 -Mods src-agent27/tests/autotest/toggle-power-allowed -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins power mode in the Classic interface at 800x600 where the rules allow it (TogglePowerAllowed=yes, set by the mod in toggle-power-allowed/): the sidebar still shows no power
+; button, the Power Mode command enters power mode, a click on the barracks switches it off, which lowers the house's drain, and a second click switches it on, and modes and houses give the flags and the power.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+50 view 54 40
+55 cellpixel 56 40
+60 sidebarbuttons
+70 command TogglePower
+80 modes
+90 windowclick 196 404
+100 modes
+110 houses
+120 command TogglePower
+130 modes
+140 command TogglePower
+150 windowclick 196 404
+160 houses
+170 modes
+200 quit

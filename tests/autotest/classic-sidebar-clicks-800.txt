@@ -1,0 +1,73 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-sidebar-clicks-800.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins that clicks on the Classic sidebar and command bar never reach the map at 800x600. A soldier is selected and each click below is on a part of the sidebar with no button
+; (the radar before it is up, an empty cameo slot, the strip's border, the bar's empty stretch) or at the sidebar's first and last columns of pixels; where shows the soldier still on Guard
+; and shape the mouse shape shown. The two control clicks, on the map one pixel left of the sidebar and one above the bar, order the soldier to move.
+30 view 46 40
+35 reveal
+40 grantunit E1 44 40
+50 select E1
+55 where E1
+60 windowmove 716 103
+62 shape
+64 windowclick 716 103
+74 where E1
+75 selected
+80 windowmove 716 300
+82 shape
+84 windowclick 716 300
+94 where E1
+95 selected
+100 windowmove 716 390
+102 shape
+104 windowclick 716 390
+114 where E1
+115 selected
+120 windowmove 634 300
+122 shape
+124 windowclick 634 300
+134 where E1
+135 selected
+140 windowmove 799 300
+142 shape
+144 windowclick 799 300
+154 where E1
+155 selected
+160 windowmove 716 597
+162 shape
+164 windowclick 716 597
+174 where E1
+175 selected
+180 windowmove 732 100
+182 shape
+184 windowclick 732 100
+194 where E1
+195 selected
+200 windowmove 400 584
+202 shape
+204 windowclick 400 584
+214 where E1
+215 selected
+220 windowmove 400 598
+222 shape
+224 windowclick 400 598
+234 where E1
+235 selected
+240 windowmove 0 599
+242 shape
+244 windowclick 0 599
+254 where E1
+255 selected
+260 windowmove 400 300
+261 view 46 40
+263 windowmove 631 300
+265 shape
+267 windowclick 631 300
+277 where E1
+280 select E1
+290 windowmove 400 300
+291 view 46 40
+293 windowmove 300 567
+295 shape
+297 windowclick 300 567
+307 where E1
+330 quit

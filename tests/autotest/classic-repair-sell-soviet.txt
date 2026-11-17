@@ -1,0 +1,34 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-repair-sell-soviet.txt -Width 800 -Height 600 -Seconds 90 -Country 8 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic repair and sell buttons for the Soviet side at 800x600: a click on the repair button turns repair mode on and a second click turns it off; with repair
+; mode on a click on a damaged building starts its repair (the wrench lines say whether it is repairing); a click on the sell button turns sell mode on and a click on a building
+; sells it. modes gives the flags after each click, canrepair and landed give the building's state.
+20 own NACNST 50 30
+21 own NAPOWR 56 40
+22 own NAHAND 56 46
+23 own NAWEAP 62 46
+50 view 54 40
+55 cellpixel 56 40
+60 damage NAPOWR 100
+70 windowclick 691 181
+80 modes
+90 windowclick 691 181
+100 modes
+110 windowclick 691 181
+120 modes
+125 canrepair 56 40
+130 windowclick 376 314
+140 wrench NAPOWR Russians
+141 modes
+200 wrench NAPOWR Russians
+210 windowclick 743 181
+220 modes
+230 windowclick 743 181
+240 modes
+250 windowclick 743 181
+260 modes
+270 landed NAHAND
+271 windowclick 196 404
+290 modes
+400 landed NAHAND
+401 cell 56 46
+500 quit

@@ -1,0 +1,73 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-sidebar-clicks-1920.txt -Width 1920 -Height 1080 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins that clicks on the Classic sidebar and command bar never reach the map at 1920x1080. A soldier is selected and each click below is on a part of the sidebar with no button
+; (the radar before it is up, an empty cameo slot, the strip's border, the bar's empty stretch) or at the sidebar's first and last columns of pixels; where shows the soldier still on Guard
+; and shape the mouse shape shown. The two control clicks, on the map one pixel left of the sidebar and one above the bar, order the soldier to move.
+30 view 46 40
+35 reveal
+40 grantunit E1 44 40
+50 select E1
+55 where E1
+60 windowmove 1836 103
+62 shape
+64 windowclick 1836 103
+74 where E1
+75 selected
+80 windowmove 1836 300
+82 shape
+84 windowclick 1836 300
+94 where E1
+95 selected
+100 windowmove 1836 870
+102 shape
+104 windowclick 1836 870
+114 where E1
+115 selected
+120 windowmove 1754 300
+122 shape
+124 windowclick 1754 300
+134 where E1
+135 selected
+140 windowmove 3039 300
+142 shape
+144 windowclick 3039 300
+154 where E1
+155 selected
+160 windowmove 1836 1077
+162 shape
+164 windowclick 1836 1077
+174 where E1
+175 selected
+180 windowmove 1852 340
+182 shape
+184 windowclick 1852 340
+194 where E1
+195 selected
+200 windowmove 400 1064
+202 shape
+204 windowclick 400 1064
+214 where E1
+215 selected
+220 windowmove 960 1078
+222 shape
+224 windowclick 960 1078
+234 where E1
+235 selected
+240 windowmove 0 1079
+242 shape
+244 windowclick 0 1079
+254 where E1
+255 selected
+260 windowmove 400 300
+261 view 46 40
+263 windowmove 1751 300
+265 shape
+267 windowclick 1751 300
+277 where E1
+280 select E1
+290 windowmove 400 300
+291 view 46 40
+293 windowmove 300 1047
+295 shape
+297 windowclick 300 1047
+307 where E1
+330 quit

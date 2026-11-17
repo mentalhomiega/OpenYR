@@ -1,0 +1,15 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-layout-yuri-1920.txt -Width 1920 -Height 1080 -Seconds 60 -Country 9 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic interface for the Yuri side at 1920x1080: the HUD element rectangles, the sidebar buttons and command bar buttons,
+; every tooltip region with its text, and the sidebar state of a base with a radar once the radar is up, before any production.
+20 own YACNST 50 30
+21 own YAPOWR 56 40
+22 own YABRCK 56 46
+23 own YAWEAP 62 46
+24 own NARADR 56 34
+60 hudlayout
+61 sidebarbuttons
+62 commandbuttons
+63 tooltips
+64 tab
+200 sidebarstate
+260 quit

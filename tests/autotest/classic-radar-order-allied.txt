@@ -1,0 +1,25 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-radar-order-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
+; Pins the Classic radar's right click at 800x600: with the radar up, a right click on it gives the selected soldier a move order to the cell under the click
+; and does not move the view; a left click on it does not order anything. where lines give the soldier's mission and destination.
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAAIRC 56 34
+30 view 50 30
+35 grantunit E1 44 40
+40 select E1
+45 where E1
+260 sidebarstate
+270 camera
+280 windowclick 700 80
+290 where E1
+300 windowrightclick 700 80
+310 where E1
+320 camera
+330 selected
+360 where E1
+380 windowrightclick 780 60
+400 where E1
+420 windowrightclick 640 150
+420 where E1
+430 camera
+500 quit
