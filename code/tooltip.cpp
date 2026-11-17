@@ -388,14 +388,6 @@ bool ToolTipManager::Process(void)
 }
 
 
-bool ToolTipManager::Show_At(Point2D const & point)
-{
-	LastMousePos = point;
-	CurrentToolTip = Find_From_Pos(LastMousePos);
-	return(Process());
-}
-
-
 /// <summary>
 /// Draws the tooltip currently pending, if there is one.
 /// This routine is called from the redraw path. Nothing is drawn unless the mouse has

@@ -4202,7 +4202,7 @@ static void Tooltip_Step(StepType const & step)
 		DebugString("AUTOTEST   tooltip %d,%d none\n", step.Argument_Int(), step.X);
 		return;
 	}
-	ToolTipText const * text = ToolTips->Current_Text();
+	ToolTipText const * text = ToolTips->Current();
 	DebugString("AUTOTEST   tooltip %d,%d \"%s\" box %d,%d %dx%d\n", step.Argument_Int(), step.X, text->Text, text->Pos.X, text->Pos.Y, text->TextWidth + HUD_TIP_PADDING * 2, text->TextHeight + HUD_TIP_PADDING);
 }
 

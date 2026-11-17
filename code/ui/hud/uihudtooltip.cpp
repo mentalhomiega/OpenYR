@@ -74,7 +74,7 @@ class UIHudTooltipClass : public UIHudElementClass
 
 		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass &) override
 		{
-			ToolTipText const * tip = ToolTips != nullptr ? ToolTips->Current_Text() : nullptr;
+			ToolTipText const * tip = ToolTips != nullptr ? ToolTips->Current() : nullptr;
 			bool changed = Assign(State.Shown, tip != nullptr, "shown");
 			if (tip == nullptr) {
 				return(changed | Assign(State.Rows, std::vector<std::string>(), "rows"));

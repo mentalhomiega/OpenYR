@@ -87,7 +87,6 @@ class ToolTipManager
 		virtual void Reset(ToolTipText const *text);
 
 		bool Process(void);
-		bool Show_At(Point2D const & point);
 
 		// The tooltip showing now, with its text and its place, or NULL.
 		ToolTipText const * Current(void) const {return(CurrentToolTip != NULL ? &CurrentToolTipInfo : NULL);}
@@ -95,9 +94,6 @@ class ToolTipManager
 		// Brings up the tooltip of the region that holds the game point, as when the pointer has rested there. Returns true
 		// when there is one to show.
 		bool Show_At(Point2D const & point);
-
-		// The tooltip on display, or NULL when none is.
-		ToolTipText const * Current_Text(void) const {return(CurrentToolTip != NULL ? &CurrentToolTipInfo : NULL);}
 
 		virtual void Draw_Current(bool refresh = false);
 		virtual void Draw(const ToolTipText *text);
