@@ -16,11 +16,13 @@
 #include "_map.h"
 #include "_rect.h"
 #include "_tactica.h"
+#include "dbgprint.h"
 #include "dialog.h"
 #include "font.h"
 #include "globals.h"
 #include "goptions.h"
 #include "hud.h"
+#include "hudsettings.h"
 #include "settingregistry.h"
 #include "sidebar.h"
 #include "tab.h"
@@ -40,12 +42,24 @@ namespace
 {
 
 // The rows every element's settings are made from. An element takes the rows whose bit its Settings field holds.
+constexpr char const * INTERFACE_PAGE = "interface";
+
 constexpr Setting<HudElementSettings> Setting_Rows[] = {
-	{ .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096 },
-	{ .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096 },
-	{ .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400 },
-	{ .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100 },
-	{ .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true },
+	{ .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096,
+		.Page = INTERFACE_PAGE, .Label = "Horizontal position",
+		.Tip = "Moves the element right, or left below zero, in interface units. One unit is one pixel of the interface before it is scaled." },
+	{ .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096,
+		.Page = INTERFACE_PAGE, .Label = "Vertical position",
+		.Tip = "Moves the element down, or up below zero, in interface units." },
+	{ .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400,
+		.Page = INTERFACE_PAGE, .Label = "Size",
+		.Tip = "The element's size in percent of its natural size.", .Unit = "%" },
+	{ .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100,
+		.Page = INTERFACE_PAGE, .Label = "Opacity",
+		.Tip = "How solid the element is. At 0 the map shows through it completely.", .Unit = "%" },
+	{ .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true,
+		.Page = INTERFACE_PAGE, .Label = "Show this element",
+		.Tip = "Turns the element off or on without losing its other settings." },
 };
 
 constexpr unsigned Setting_Row_Bits[] = {
@@ -86,10 +100,12 @@ class GeneratedRowsClass
 		{
 			for (HudElementType const & element : Hud_Elements()) {
 				Sections[element.Id] = Section_Name(element.Name);
+				Labels[element.Id] = Hud_Element_Label(element.Id);
 				for (int row = 0; row < SETTING_ROWS; row++) {
 					if ((element.Settings & Setting_Row_Bits[row]) != 0) {
 						Setting<HudElementSettings> setting = Setting_Rows[row];
 						setting.Section = Sections[element.Id].c_str();
+						setting.Group = Labels[element.Id].c_str();
 						Rows[element.Id].push_back(setting);
 						RowIndex[element.Id].push_back(row);
 					}
@@ -98,6 +114,7 @@ class GeneratedRowsClass
 		}
 
 		std::string Sections[HUD_ELEMENT_COUNT];
+		std::string Labels[HUD_ELEMENT_COUNT];
 		std::vector<Setting<HudElementSettings>> Rows[HUD_ELEMENT_COUNT];
 		std::vector<int> RowIndex[HUD_ELEMENT_COUNT];
 };
@@ -123,6 +140,9 @@ HudElementSettings const & Default_Settings(void)
 
 // The value a settings screen previews for each element and row, until it is reverted.
 std::optional<int> Previews[HUD_ELEMENT_COUNT][SETTING_ROWS];
+
+// The value a settings screen previews for HudFramework, until it is reverted.
+std::optional<bool> FrameworkPreview;
 
 
 Rect Gadget_Rect(GadgetClass const & gadget)
@@ -182,6 +202,78 @@ HudPlacementRule const & Hud_Placement_Rule(HudElementId id, bool modern)
 {
 	HudElementType const & element = Hud_Element(id);
 	return(modern ? element.Modern : element.Classic);
+}
+
+
+std::string Hud_Element_Label(HudElementId id)
+{
+	HudElementType const & element = Hud_Element(id);
+	if (element.Label != nullptr) {
+		return(element.Label);
+	}
+	std::string label = element.Name;
+	bool first = true;
+	for (char & letter : label) {
+		if (letter == '-') {
+			letter = ' ';
+		} else if (first) {
+			letter = char(std::toupper((unsigned char)letter));
+		}
+		first = false;
+	}
+	return(label);
+}
+
+
+std::vector<HudElementId> Hud_Settable_Elements(void)
+{
+	std::vector<HudElementId> settable;
+	for (HudElementType const & element : Hud_Elements()) {
+		if (element.Settings != 0) {
+			settable.push_back(element.Id);
+		}
+	}
+	return(settable);
+}
+
+
+bool Hud_Framework_On(void)
+{
+	return(FrameworkPreview.value_or(Options.HudFramework));
+}
+
+
+std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool framework)
+{
+	if (!framework) {
+		return("Turn on the document-drawn HUD to use these settings.");
+	}
+	if (Hud_Kind(id, modern) == HudKind::OLD) {
+		return("The classic interface draws this element itself, so these settings do not apply.");
+	}
+	return(std::string());
+}
+
+
+void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings)
+{
+	Options.HudElements[id] = settings;
+	for (std::optional<int> & preview : Previews[id]) {
+		preview.reset();
+	}
+}
+
+
+void Hud_Framework_Set(bool on)
+{
+	Options.HudFramework = on;
+	FrameworkPreview.reset();
+}
+
+
+std::span<Setting<HudElementSettings> const> Hud_Setting_Rows(HudElementId id)
+{
+	return(std::span<Setting<HudElementSettings> const>(Generated_Rows().Rows[id]));
 }
 
 
@@ -387,14 +479,14 @@ HudPlacement Hud_Place(HudElementId id)
 
 HudPlacement Hud_Drawn_Place(HudElementId id)
 {
-	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));
 	return(layout.Place(id));
 }
 
 
 bool Hud_Takes_Click_At(Point2D const & point)
 {
-	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));
 	for (HudElementType const & element : Hud_Elements()) {
 		if (element.TakesClicks) {
 			HudPlacement const placement = layout.Place(element.Id);
@@ -409,7 +501,7 @@ bool Hud_Takes_Click_At(Point2D const & point)
 
 Rect Hud_Tip_Box(HudTip tip, Point2D const & point)
 {
-	HudLayoutClass layout(Hud_Current_Input(Options.HudFramework));
+	HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));
 	bool const modern = layout.Layout_Input().Modern;
 	for (HudElementType const & element : Hud_Elements()) {
 		if (Hud_Placement_Rule(element.Id, modern).Tip == tip) {
@@ -461,8 +553,42 @@ void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_
 }
 
 
+void Hud_Log_Layout(void)
+{
+	HudLayoutClass layout(Hud_Current_Input(true));
+	HudLayoutInput const & input = layout.Layout_Input();
+	DebugString("AUTOTEST hudlayout frame %dx%d %s rows %d\n", input.Width, input.Height, input.Modern ? "Modern" : "Classic", input.Rows);
+	for (HudElementType const & element : Hud_Elements()) {
+		HudPlacement const placement = layout.Place(element.Id);
+		char const * kind = Hud_Kind_Name(Hud_Kind(element.Id, input.Modern));
+		if (placement.Place != HudPlace::LAYOUT && placement.Place != HudPlace::REPORTED) {
+			DebugString("AUTOTEST hudlayout %s %s %s\n", element.Name, kind, Hud_Place_Name(placement.Place));
+			continue;
+		}
+		Rect const & box = placement.Box;
+		std::string look;
+		if (placement.Opacity != 100) {
+			look += " opacity " + std::to_string(placement.Opacity);
+		}
+		if (!placement.Visible) {
+			look += " hidden";
+		}
+		DebugString("AUTOTEST hudlayout %s %s %d,%d %dx%d%s\n", element.Name, kind, box.X, box.Y, box.Width, box.Height, look.c_str());
+	}
+}
+
+
 void Hud_Register_Setting_Previews(void)
 {
+	UISettingPreview framework;
+	framework.Preview = [](int value) {
+		FrameworkPreview = (value != 0);
+	};
+	framework.Revert = []() {
+		FrameworkPreview.reset();
+	};
+	UI_Setting_Preview_Register("HudFramework", framework);
+
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
 		for (size_t index = 0; index < generated.Rows[id].size(); index++) {

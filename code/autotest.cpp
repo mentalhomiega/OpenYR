@@ -4862,26 +4862,7 @@ static void Timerlines_Step(StepType const &)
 // places it with the player's settings, or how it is placed when the layout has no rectangle for it.
 static void Hudlayout_Step(StepType const &)
 {
-	HudLayoutClass layout(Hud_Current_Input(true));
-	HudLayoutInput const & input = layout.Layout_Input();
-	DebugString("AUTOTEST hudlayout frame %dx%d %s rows %d\n", input.Width, input.Height, input.Modern ? "Modern" : "Classic", input.Rows);
-	for (HudElementType const & element : Hud_Elements()) {
-		HudPlacement const placement = layout.Place(element.Id);
-		char const * kind = Hud_Kind_Name(Hud_Kind(element.Id, input.Modern));
-		if (placement.Place != HudPlace::LAYOUT && placement.Place != HudPlace::REPORTED) {
-			DebugString("AUTOTEST hudlayout %s %s %s\n", element.Name, kind, Hud_Place_Name(placement.Place));
-			continue;
-		}
-		Rect const & box = placement.Box;
-		std::string look;
-		if (placement.Opacity != 100) {
-			look += " opacity " + std::to_string(placement.Opacity);
-		}
-		if (!placement.Visible) {
-			look += " hidden";
-		}
-		DebugString("AUTOTEST hudlayout %s %s %d,%d %dx%d%s\n", element.Name, kind, box.X, box.Y, box.Width, box.Height, look.c_str());
-	}
+	Hud_Log_Layout();
 }
 
 

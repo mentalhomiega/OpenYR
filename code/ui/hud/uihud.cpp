@@ -136,7 +136,7 @@ UIHudFrameType Current_Frame(void)
 
 void UIHudClass::Update(void)
 {
-	bool const on = Options.HudFramework && Match_On_Screen();
+	bool const on = Hud_Framework_On() && Match_On_Screen();
 	bool changed = false;
 	UIHudFrameType const frame = on ? Current_Frame() : UIHudFrameType();
 	HudLayoutClass layout(on ? Hud_Current_Input(true) : HudLayoutInput());

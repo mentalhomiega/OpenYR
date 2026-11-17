@@ -209,8 +209,8 @@ constexpr Setting<OptionsClass> Settings[] = {
 	{
 		.Section = "Options", .Key = "HudFramework",
 		.Flag = &OptionsClass::HudFramework, .Default = false,
-		.Page = GRAPHICS, .Group = "Diagnostics", .Label = "Document-drawn HUD (experimental)",
-		.Tip = "Draws the superweapon and mission timers from an interface document instead of with code, as a trial of drawing the whole in-game interface that way. Applies to the next game or when the game next draws a frame.",
+		.Page = "interface", .Group = "Experimental", .Label = "Document-drawn HUD (experimental)",
+		.Tip = "Draws the superweapon and mission timers, the frame rate counts and the command bar from interface documents instead of with code, and applies the settings of the elements below. Takes effect when the game next draws a frame.",
 	},
 	{
 		// The Display page shows these two with rows of its own.
