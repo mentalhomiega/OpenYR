@@ -42,6 +42,22 @@ class UIRmlRenderClass : public Rml::RenderInterface
 		virtual void Destroy_ImGui_Textures(void) = 0;
 
 		virtual int Texture_Limit(void) const = 0;
+
+		// A texture of RGBA pixels that Update_Streamed_Texture can change in place. Id names it for the update and is 0
+		// when this renderer makes an ordinary texture, which cannot be updated.
+		virtual Rml::TextureHandle Generate_Streamed_Texture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions, std::uint32_t & id)
+		{
+			id = 0;
+			return(GenerateTexture(source, dimensions));
+		}
+
+		// Replaces rows of the streamed texture, each width pixels wide, with the pixels given. False when the texture
+		// is gone, as after the renderer released its textures; the caller then makes it again.
+		virtual bool Update_Streamed_Texture(std::uint32_t id, int first_row, int rows, int width, Rml::byte const * pixels)
+		{
+			(void)id; (void)first_row; (void)rows; (void)width; (void)pixels;
+			return(false);
+		}
 		virtual void Log_Resource_Counts(char const * when) const = 0;
 		virtual void Set_Art_Magnification(int factor) { (void)factor; }
 
@@ -89,6 +105,8 @@ class UIRmlBgfxRenderClass : public UIRmlRenderClass
 		virtual void ReleaseGeometry(Rml::CompiledGeometryHandle geometry) override;
 		virtual Rml::TextureHandle LoadTexture(Rml::Vector2i & dimensions, Rml::String const & source) override;
 		virtual Rml::TextureHandle GenerateTexture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions) override;
+		virtual Rml::TextureHandle Generate_Streamed_Texture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions, std::uint32_t & id) override;
+		virtual bool Update_Streamed_Texture(std::uint32_t id, int first_row, int rows, int width, Rml::byte const * pixels) override;
 		virtual void ReleaseTexture(Rml::TextureHandle texture) override;
 		virtual void EnableScissorRegion(bool enable) override;
 		virtual void SetScissorRegion(Rml::Rectanglei region) override;
@@ -105,6 +123,7 @@ class UIRmlBgfxRenderClass : public UIRmlRenderClass
 		bool Draw_Available(void);
 		bool Submit_Geometry(Rml::CompiledGeometryHandle geometry, Rml::Vector2f translation, unsigned short texture, std::uint64_t state, std::uint32_t stencil);
 		bool Clear_Clip_Mask(void);
+		Rml::TextureHandle Make_Texture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions, bool updatable);
 		bool Record_Texture(unsigned short index, unsigned int bytes);
 		void Forget_Texture(unsigned short index);
 		void Destroy_ImGui_Texture(ImTextureData * texture);
@@ -134,6 +153,16 @@ class UIRmlBgfxRenderClass : public UIRmlRenderClass
 		std::uint8_t StencilReference;
 
 		std::unordered_map<unsigned short, unsigned int> TextureBytes;
+
+		// The streamed textures: their ids are never reused, so an id of a released texture finds nothing.
+		struct Streamed
+		{
+			unsigned short Texture;
+			int Width;
+			int Height;
+		};
+		std::unordered_map<std::uint32_t, Streamed> StreamedTextures;
+		std::uint32_t LastStreamId = 0;
 
 		bool DevShortageLogged;
 };

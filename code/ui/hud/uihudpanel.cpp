@@ -213,10 +213,18 @@ class UIHudPanelClass : public UIHudElementClass
 		{
 			HudLayout const panel = Hud_Layout();
 			Rect const parts[] = {panel.Radar, panel.Power, Grid_Part(panel)};
+			if (!std::equal(std::begin(parts), std::end(parts), std::begin(PartsShown))) {
+				std::copy(std::begin(parts), std::end(parts), std::begin(PartsShown));
+				Watch.Forget();
+			}
+			if (Watch.Unchanged()) {
+				return(false);
+			}
 			bool changed = false;
 			for (size_t index = 0; index < std::size(Pictures); index++) {
 				changed |= Pictures[index].Show(parts[index]);
 			}
+			Watch.Record();
 			return(changed);
 		}
 
@@ -242,6 +250,7 @@ class UIHudPanelClass : public UIHudElementClass
 			for (UIHudPictureClass & picture : Pictures) {
 				picture.Attach(Surface_Element(picture.Id));
 			}
+			Watch.Forget();
 			GlyphsSet = false;
 			Placed = UIHudPanelPlace();
 		}
@@ -413,6 +422,7 @@ class UIHudPanelClass : public UIHudElementClass
 			for (UIHudPictureClass & picture : Pictures) {
 				picture.Resend();
 			}
+			Watch.Forget();
 			return(changed);
 		}
 
@@ -533,6 +543,8 @@ class UIHudPanelClass : public UIHudElementClass
 		UIHudPanelPlace Placed;
 		std::vector<ShapeButtonClass const *> KeyButtons;	// The gadget of each entry of State.Keys.
 		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};
+		Rect PartsShown[3];
+		UIHudSidebarWatchClass Watch;
 		bool GlyphShort = false;
 		bool GlyphsSet = false;
 };

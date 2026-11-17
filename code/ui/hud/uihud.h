@@ -96,6 +96,29 @@ class UIHudElementClass : public UIRmlViewClass
 };
 
 
+// Tells whether the game drew on the sidebar surface since the pictures taken from it were last read, so that a frame where
+// it did not costs no comparison.
+class UIHudSidebarWatchClass
+{
+	public:
+		bool Unchanged(void) const {return(Known && Hud_Sidebar_Changes() == Seen);}
+
+		// Takes the count after the pictures were read, since reading counts as a draw.
+		void Record(void)
+		{
+			Seen = Hud_Sidebar_Changes();
+			Known = true;
+		}
+
+		// The next frame reads the pictures whatever was drawn, as after a change of what the pictures are made with.
+		void Forget(void) {Known = false;}
+
+	private:
+		unsigned Seen = 0;
+		bool Known = false;
+};
+
+
 // A part of the sidebar surface that a document shows in one of its surface elements, stretched over the element's box.
 class UIHudPictureClass
 {
@@ -105,7 +128,8 @@ class UIHudPictureClass
 		// Shows the picture in that element of a document just loaded, or in none.
 		void Attach(UIRmlSurfaceElementClass * surface);
 
-		// Sends the part's pixels to the element when they changed since they were last sent. Returns true when sent.
+		// Sends the part's pixels to the element when they changed since they were last sent, only the rows that changed.
+		// Returns true when sent.
 		bool Show(Rect const & part);
 
 		// Sends the part again at the next Show, as after a change of the look the picture is made with.
@@ -117,6 +141,7 @@ class UIHudPictureClass
 		HudPictureType Type;
 		UIRmlSurfaceElementClass * Element = nullptr;
 		std::vector<unsigned short> Last;
+		std::vector<std::uint8_t> Rgba;
 };
 
 

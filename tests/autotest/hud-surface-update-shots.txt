@@ -1,0 +1,59 @@
+; The sidebar's changing parts, for screenshots with HudFramework off and on: a countdown on every cameo cell (the build in progress),
+; a soldier walking across the radar, and the power bar after a power plant is lost. The player owns each side's construction yard, barracks, war
+; factory, radar and power plant. Each shot is taken as the last frames left the view (asis), on a fixed game frame, so a rectangle of the
+; sidebar that the document did not update shows as a difference. Run it for Allied (Country 0), Soviet (8) and Yuri (9) at 800x600, 1920x1080 and
+; 3840x2160 in the classic interface style and, at 1280x720 and up, the modern one, with the framework off and on, and compare the pictures
+; pixel by pixel: the sidebar is the same each time.
+; Expected: the same game state with the framework on and off.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-surface-update-shots.txt -Width 1920 -Height 1080 -Country 0 -Seconds 150 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST   (windowshot|panelpart)|Exception"
+10 own GACNST 50 30
+11 own GAPILE 56 30
+12 own GAWEAP 56 36
+13 own NACNST 44 30
+14 own NAHAND 44 36
+15 own NAWEAP 44 42
+16 own YACNST 62 30
+17 own YABRCK 62 36
+18 own YAWEAP 62 42
+19 own GAAIRC 50 44
+20 own GAPOWR 50 50
+21 own NAPOWR 44 50
+22 own YAPOWR 62 50
+23 view 54 36
+25 reveal
+30 grantunit E1 52 38
+31 grantunit E2 53 38
+32 grantunit INIT 54 38
+40 produce E1
+41 produce E2
+42 produce INIT
+43 produce E1
+44 produce E2
+45 produce INIT
+50 produce GAPOWR
+51 produce NAPOWR
+52 produce YAPOWR
+60 panelparts
+100 windowshot count-a asis
+103 windowshot count-b asis
+106 windowshot count-c asis
+109 windowshot count-d asis
+112 windowshot count-e asis
+300 select E1
+310 hudclick radar
+315 windowshot radar-a asis
+320 windowshot radar-b asis
+325 windowshot radar-c asis
+330 windowshot radar-d asis
+335 windowshot radar-e asis
+340 windowshot radar-f asis
+345 windowshot radar-g asis
+350 windowshot radar-h asis
+400 kill GAPOWR 1
+401 kill NAPOWR 1
+402 kill YAPOWR 1
+404 windowshot power-a asis
+410 windowshot power-b asis
+420 windowshot power-c asis
+430 windowshot power-d asis
+440 quit

@@ -19,6 +19,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Geometry.h>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 
@@ -31,6 +32,11 @@ class UIRmlSurfaceElementClass : public Rml::Element
 		virtual ~UIRmlSurfaceElementClass(void) override;
 		void Set_Image(int width, int height, std::vector<std::uint8_t> pixels);
 
+		// Changes rows first to end of the picture Set_Image gave, taking them from pixels, the whole picture in the same size.
+		// In a stretched picture the renderer changes those rows of its texture in place, with no new texture and no new
+		// geometry; otherwise, or when the size differs, this is Set_Image.
+		void Update_Rows(int width, int height, std::span<std::uint8_t const> pixels, int first, int end);
+
 		// Draws the picture at its own size stretched over the whole content box, so the renderer's sampling magnifies it,
 		// instead of a copy scaled to fit the box on the processor. For a picture that changes often.
 		void Set_Stretched(bool stretched);
@@ -41,11 +47,13 @@ class UIRmlSurfaceElementClass : public Rml::Element
 
 	private:
 		void Generate_Geometry(void);
+		bool Make_Streamed_Texture(Rml::CallbackTextureInterface const & interface);
 
 		int Width;
 		int Height;
 		int DrawnWidth;
 		int DrawnHeight;
+		std::uint32_t StreamId = 0;
 		std::vector<std::uint8_t> Pixels;
 		bool Stretched = false;
 		Rml::CallbackTexture Picture;

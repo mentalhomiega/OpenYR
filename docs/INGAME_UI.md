@@ -210,7 +210,8 @@ the screen shows changes.
   shortage shows by shape as well as colour.
 - **Drawn by the game:** the radar, the power bar and the cameo grid (cameos, names, countdown shading, queue counts, hold and
   ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts of the
-  sidebar surface whose pixels changed and shows it in a `<surface>` element at its own resolution, stretched over its box. The
+  sidebar surface whose pixels changed and shows it in a `<surface>` element at its own resolution, stretched over its box
+  ([What a changed picture costs](#what-a-changed-picture-costs)). The
   overlay samples them as the presenter samples the frame: with point sampling, unless the frame's scaling mode is the smooth
   (linear) one. At a whole `InterfaceScale` and a panel scale of 100 percent the cameos are as sharp as with the framework off;
   at a fractional panel scale such as 150 percent, point sampling leaves pixels of uneven size. In the cameo grid and the power
@@ -230,13 +231,34 @@ bottom of the screen. With `Visible=no` nothing of the panel is drawn and no par
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
 
+### What a changed picture costs
+
+The game's own drawing reaches a document through `UIHudPictureClass`, which the build panel (radar, power bar, cameo grid) and
+the classic sidebar (eight bands) share. After each frame's drawing it does the following, and stops at the first step that has
+nothing to do:
+
+1. `UIHudSidebarWatchClass` compares the change count of the sidebar surface (`DSurface::Change_Count`, which every lock, blit
+   and fill moves) with the count taken after the last read. When the game drew nothing since, no part is read. The count is
+   taken again after each read, since reading locks the surface; a change of what the pictures are made with (the sidebar
+   opacity, the colours, the frame's widening, a part that moved or changed size, or a document loaded again) makes the next
+   frame read them all.
+2. `Hud_Sidebar_Picture` compares each part with the 565 pixels last sent, row by row, and updates its copy only in the rows that
+   differ. It gives the first and the last changed row, widens those rows alone and leaves the rest of the picture as it was.
+3. `UIRmlSurfaceElementClass::Update_Rows` copies those rows into the element and sends them to the picture's texture in place
+   (`UIRmlRenderClass::Update_Streamed_Texture`, a sub-texture update). A texture is made again only when the picture's size
+   changes or the renderer released its textures. Neither the element's geometry nor the document's layout is touched.
+
+A cameo's countdown therefore sends the rows of its own cell: about 8 KB a change in the classic sidebar, where a whole band was
+about 90 KB. The script `hud-surface-update-shots` takes pictures of a countdown, a soldier walking on the radar and the power bar after a plant is lost, on fixed game frames, so a rectangle that was not updated shows when the framework-off and framework-on pictures are compared. The Perf counters `ui upload bytes` and `ui uploads` count what the documents send to textures
+([PERFORMANCE.md](PERFORMANCE.md#document-drawn-hud)).
+
 ### The classic sidebar
 
 In the classic interface style with the framework on, the `sidebar` element is the whole classic column: the credits, the radar,
 the buttons, the tabs, the cameos and the power bar, 168 frame pixels wide and as tall as the screen, at its right edge. The game
 keeps drawing the column on the sidebar surface, and its gadgets keep their places in the column. The document `hudsidebar.rml`
 shows the surface where the layout puts the element, in eight `<surface>` elements, each a band of its rows, and sends a band
-again only when its pixels changed, so a cameo's countdown sends one band. The pixels are widened to 8 bits a channel as the presenter widens the frame's at that moment (`Video_Frame_Replicates_Bits`:
+again only when its pixels changed, so a cameo's countdown sends the rows of one cell. The pixels are widened to 8 bits a channel as the presenter widens the frame's at that moment (`Video_Frame_Replicates_Bits`:
 the GPU repeats each channel's top bits, but a frame drawn over a map layer is widened as `Rgb565_Widen` does) and sampled by point, so at the
 default settings the screen is the same pixel for pixel as with the framework off; the script `classic-sidebar-shots` takes the
 pictures to compare. At a fractional scale, point sampling leaves pixels of uneven size, as for the modern panel.

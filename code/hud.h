@@ -196,10 +196,21 @@ enum class HudPictureType {
 	CLASSIC				// The classic sidebar, opaque, in the colours the presenter shows the frame's pixels in now.
 };
 
-// Copies a part of the sidebar surface as RGBA pixels with premultiplied alpha, for a document to show, when it differs
-// from last, which then holds its pixels. Returns false when the part is unchanged or not wholly on the surface, and rgba
-// is then left as it was.
-bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba);
+// The rows of a picture from First up to End.
+struct HudPictureRows {
+	int First;
+	int End;
+};
+
+// Brings rgba, the RGBA pixels with premultiplied alpha of a part of the sidebar surface for a document to show, up to date
+// with the surface: only the rows that differ from last, which holds the part's 565 pixels as they were, are copied and
+// widened, and rows gives them. A last of another size starts the picture again, all rows. Returns false when no row
+// changed or the part is not wholly on the surface, and nothing is then touched.
+bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba, HudPictureRows & rows);
+
+// A count that moves whenever anything draws on or reads the sidebar surface through a lock, 0 without a surface. The count
+// read after a picture's own read stays the same until the next draw.
+unsigned Hud_Sidebar_Changes(void);
 
 // The colour as the frame shows it: reduced to the frame's 565 pixel and widened as the presenter widens the frame.
 RGBClass Hud_Frame_Color(RGBClass const & rgb);
