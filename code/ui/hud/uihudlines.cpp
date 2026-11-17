@@ -30,7 +30,9 @@ bool UIHudLinesClass::Update(UIHudFrameType const & frame, HudLayoutClass & layo
 	HudPlacementRule const & rule = Hud_Placement_Rule(Id(), input.Modern);
 	bool const right = rule.X.Edge == HudEdge::END;
 	bool const bottom = rule.Y.Edge == HudEdge::END;
-	int const x = layout.Anchor(Id(), false);
+	bool const centre = rule.X.Edge == HudEdge::CENTER;
+	Rect const box = layout.Box(Id());
+	int const x = centre ? box.X : layout.Anchor(Id(), false);
 	int const y = layout.Anchor(Id(), true);
 	float const size = frame.Scale * (layout.Applied_Settings(Id()).Scale / 100.0f);
 	std::string const none = "auto";
@@ -39,6 +41,7 @@ bool UIHudLinesClass::Update(UIHudFrameType const & frame, HudLayoutClass & layo
 	changed |= Assign(State.LineHeight, UI_Hud_Pixels((float)LineHeight, size), "line_height");
 	changed |= Assign(State.Left, right ? none : UI_Hud_Pixels((float)x, frame.Scale), "left");
 	changed |= Assign(State.Right, right ? UI_Hud_Pixels((float)(input.Width - x), frame.Scale) : none, "right");
+	changed |= Assign(State.Width, centre ? UI_Hud_Pixels((float)box.Width, frame.Scale) : none, "width");
 	changed |= Assign(State.Top, bottom ? none : UI_Hud_Pixels((float)y, frame.Scale), "top");
 	changed |= Assign(State.Bottom, bottom ? UI_Hud_Pixels((float)(input.Height - y), frame.Scale) : none, "bottom");
 	return(changed);
@@ -60,6 +63,7 @@ bool UIHudLinesClass::Bind(Rml::DataModelConstructor & model)
 		&& model.Bind("line_height", &State.LineHeight)
 		&& model.Bind("left", &State.Left)
 		&& model.Bind("right", &State.Right)
+		&& model.Bind("width", &State.Width)
 		&& model.Bind("top", &State.Top)
 		&& model.Bind("bottom", &State.Bottom));
 }

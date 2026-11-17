@@ -82,6 +82,9 @@ constexpr int DIAGNOSTICS_INSET = 4;		// The frame-rate counts' distance from th
 constexpr int FPS_WIDTH = 100;
 constexpr int FPS_HEIGHT = 20;				// Two lines of 10 pixels.
 constexpr int MESSAGES_HEIGHT = HUD_MESSAGE_LINES * HUD_MESSAGE_LINE_HEIGHT;
+constexpr int REPLAY_LABEL_WIDTH = 400;		// Room for the longest label; the text is centred in it.
+constexpr int REPLAY_LABEL_TOP = 6;
+constexpr int REPLAY_LABEL_HEIGHT = 10;
 constexpr int FRAME_GRAPH_GAP = 2;
 constexpr int FRAME_GRAPH_HEIGHT = 40;
 
@@ -235,15 +238,19 @@ constexpr HudElementType Elements[] = {
 		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},
 	{
-		.Id = HUD_REPLAY_LABEL, .Name = "replay-label", .Kind = HudKind::OLD,
-		.Modern = Placed(OWN), .Classic = Placed(OWN),
-		.Layer = LAYER_REPLAY_LABEL,
+		// The label of a replay, centred on the map at its top.
+		.Id = HUD_REPLAY_LABEL, .Name = "replay-label", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Fixed(REPLAY_LABEL_WIDTH)), At(HUD_SCREEN, START, START, REPLAY_LABEL_TOP, Fixed(REPLAY_LABEL_HEIGHT))),
+		.Classic = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, -SidebarClass::SIDE_WIDTH / 2, Fixed(REPLAY_LABEL_WIDTH)), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP + REPLAY_LABEL_TOP, Fixed(REPLAY_LABEL_HEIGHT))),
+		.Settings = ALL_SETTINGS, .Layer = LAYER_REPLAY_LABEL,
 	},
 	{
-		// Dear ImGui windows at the window's own resolution.
-		.Id = HUD_PERF_OVERLAY, .Name = "perf-overlay", .Kind = HudKind::OLD,
-		.Modern = Placed(OWN), .Classic = Placed(OWN),
-		.Layer = LAYER_PERF_OVERLAY,
+		// Dear ImGui windows at the window's own resolution. The box is the part of the map they may cover: clear of the
+		// build panel in the modern style, the sidebar and the command strip in the classic one.
+		.Id = HUD_PERF_OVERLAY, .Name = "perf-overlay", .Kind = HudKind::GAME,
+		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, To(HUD_BUILD_PANEL, START, -HUD_MARGIN)), At(HUD_SCREEN, START, START, HUD_MARGIN, To(HUD_SCREEN, END, -HUD_MARGIN))),
+		.Classic = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, To(HUD_SCREEN, END, -(SidebarClass::SIDE_WIDTH + HUD_MARGIN))), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP + HUD_MARGIN, To(HUD_SCREEN, END, -(SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN)))),
+		.Settings = ALL_SETTINGS, .Layer = LAYER_PERF_OVERLAY,
 	},
 	{
 		// Selection boxes, health bars and pips.

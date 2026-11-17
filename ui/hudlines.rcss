@@ -26,6 +26,11 @@
 	text-align: right;
 }
 
+.centre .line
+{
+	text-align: center;
+}
+
 /* A dark plate behind each line keeps it legible over the map. */
 .text
 {

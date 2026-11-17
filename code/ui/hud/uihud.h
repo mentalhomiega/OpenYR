@@ -115,5 +115,7 @@ std::unique_ptr<UIHudElementClass> UI_Hud_Make_Messages(UIPresenterClass & prese
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Fps(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Tooltip(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Replay(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);
+bool UI_Hud_Replay_Wanted(void);
 bool UI_Hud_Command_Bar_Wanted(void);

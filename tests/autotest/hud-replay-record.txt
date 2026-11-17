@@ -1,0 +1,6 @@
+; Records the short skirmish the replay label tests (hud-replay-label-off.txt and hud-replay-label-on.txt) play back. Run it with the build under test first;
+; a replay is refused by a build other than the one that recorded it.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-replay-record.txt -Width 640 -Height 480 -Seconds 60
+0 recordreplay hud-label.rep
+10 command CenterBase
+200 quit

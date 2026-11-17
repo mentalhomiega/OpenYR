@@ -69,6 +69,7 @@ char const * const Level_Names[PERF_OVERLAY_LEVEL_COUNT] = {"Off", "Basic", "Det
 double BuildMs = 0.0;
 double DrawMs = 0.0;
 int LoggedLevel = PERF_OVERLAY_OFF;
+Rect LoggedArea;
 int ShownRows = 0;
 
 
@@ -278,22 +279,17 @@ void Draw_Setup_Lines(void)
 }
 
 
-// The part of the screen the overlay may cover, in frame pixels: the map view's top left, clear of the
-// modern build panel and the command bar.
+// The part of the screen the overlay may cover, in frame pixels: the box of the perf-overlay element, which is the map
+// view's top left clear of the build panel, and above the command bar when it stands there.
 Rect Overlay_Area(void)
 {
-	int const left = ScreenTacticalRect.X + HUD_MARGIN;
-	int const top = ScreenTacticalRect.Y + HUD_MARGIN;
-	int right = ScreenTacticalRect.X + ScreenTacticalRect.Width - HUD_MARGIN;
-	int bottom = ScreenTacticalRect.Y + ScreenTacticalRect.Height - HUD_MARGIN;
-	if (Modern_Interface()) {
-		right = std::min(right, Hud_Layout().Panel.X - HUD_MARGIN);
-	}
+	Rect const box = Hud_Drawn_Place(HUD_PERF_OVERLAY).Box;
+	int bottom = box.Y + box.Height;
 	Rect const bar = TabClass::Command_Bar_Frame();
 	if (bar.Height > 0) {
 		bottom = std::min(bottom, bar.Y - HUD_MARGIN);
 	}
-	return(Rect(left, top, std::max(0, right - left), std::max(0, bottom - top)));
+	return(Rect(box.X, box.Y, std::max(0, box.Width), std::max(0, bottom - box.Y)));
 }
 
 
@@ -363,24 +359,38 @@ bool UIPerf_Overlay_Build(void)
 		return(false);
 	}
 
+	HudPlacement const place = Hud_Drawn_Place(HUD_PERF_OVERLAY);
+	if (!place.Visible) {
+		return(false);
+	}
+
 	std::int64_t const start = Monotonic_Nanoseconds();
 	VideoScaleInfo const & scale = Video_Get_Scale_Info();
 	Rect const area = Overlay_Area();
-	float const unit = ImGui::GetFontSize() / BASE_FONT;
+	int const scale_percent = Hud_Drawn_Settings(HUD_PERF_OVERLAY).Scale;
+	float const font_size = ImGui::GetFontSize() * scale_percent / 100.0f;
+	if (!(area == LoggedArea)) {
+		LoggedArea = area;
+		AUTOTEST_LOG("perfoverlay area %d,%d %dx%d scale %d opacity %d\n", area.X, area.Y, area.Width, area.Height, scale_percent, place.Opacity);
+	}
+	float const unit = font_size / BASE_FONT;
 
 	ImGui::SetNextWindowPos(ImVec2(area.X * scale.ScaleX, area.Y * scale.ScaleY));
 	ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(area.Width * scale.ScaleX, area.Height * scale.ScaleY));
 	ImGui::SetNextWindowBgAlpha(0.75f);
+	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, place.Opacity / 100.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6 * unit, 4 * unit));
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6 * unit, 2 * unit));
 	ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(4 * unit, 0.0f));
 	ImGuiWindowFlags const flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings
 		| ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoBringToFrontOnFocus;
 	if (ImGui::Begin("##perfoverlay", nullptr, flags)) {
+		ImGui::PushFont(nullptr, font_size);
 		Draw_Contents(Options.PerfOverlay == PERF_OVERLAY_DETAILED);
+		ImGui::PopFont();
 	}
 	ImGui::End();
-	ImGui::PopStyleVar(3);
+	ImGui::PopStyleVar(4);
 
 	BuildMs = (Monotonic_Nanoseconds() - start) / 1e6;
 	return(true);

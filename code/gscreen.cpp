@@ -835,7 +835,7 @@ void GScreenClass::Render(void)
 			Draw_Frame_Rates(*LogicalSurface);
 		}
 
-		if (hud && Replay_Is_Playing()) {
+		if (hud && Replay_Is_Playing() && !UIHud.Replaces("replay-label")) {
 			Draw_Replay_Label(*LogicalSurface);
 		}
 
