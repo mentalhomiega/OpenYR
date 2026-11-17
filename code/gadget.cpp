@@ -58,6 +58,7 @@
 
 #include "_keyboar.h"
 #include "globals.h"
+#include "hud.h"
 #include "keyboard.h"
 #include "scheme.h"
 
@@ -529,6 +530,9 @@ KeyNumType GadgetClass::Input(void)
 	   mousex = Get_Mouse_X();
 	   mousey = Get_Mouse_Y();
 	}
+	Point2D const at = Hud_Panel_Input_Point(Point2D(mousex, mousey));
+	mousex = at.X;
+	mousey = at.Y;
 
 	/*
 	**	Set the mouse button state flags. These will be passed to the individual

@@ -17,6 +17,7 @@
 
 #include "data.h"
 #include "dbgprint.h"
+#include "hud.h"
 #include "sdl/sdlwindow.h"
 #include "vidscale.h"
 #include "windowevent.hh"
@@ -131,7 +132,8 @@ void ToolTipManager::Service(void)
 		LastMousePos.X = x;
 		LastMousePos.Y = y;
 		Window_Point_To_Game(LastMousePos);
-		CurrentToolTip = Find_From_Pos(LastMousePos);
+		Point2D panel_point = Hud_Panel_Input_Point(LastMousePos);
+		CurrentToolTip = Find_From_Pos(panel_point);
 		if (Process() == true) {
 			Start_Timer(ToolTipLifetime);
 		}

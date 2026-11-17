@@ -33,6 +33,7 @@
 #include "viewzoom.h"
 #include "video.h"
 #include "draw.h"
+#include "ui/hud/uihud.h"
 
 #include <algorithm>
 #include <cmath>
@@ -71,9 +72,15 @@ Rect Tactical_View_Rect(void)
 int Sidebar_Screen_X(void)
 {
 	if (Modern_Interface()) {
-		return(VisibleRect.Width - HUD_PANEL_WIDTH);
+		return(Hud_Layout().Panel.X);
 	}
 	return(ScreenTacticalRect.X + ScreenTacticalRect.Width);
+}
+
+
+int Sidebar_Screen_Y(void)
+{
+	return(Modern_Interface() ? Hud_Layout().Panel.Y : 0);
 }
 
 
@@ -187,7 +194,78 @@ static HudLayout Hud_Layout_For_Rows(int rows)
 
 HudLayout Hud_Layout(void)
 {
-	return(Hud_Layout_For_Rows(Hud_Rows()));
+	HudLayout layout = Hud_Layout_For_Rows(Hud_Rows());
+	if (Options.HudFramework) {
+		HudElementSettings const panel = Hud_Effective_Settings(HUD_BUILD_PANEL);
+		layout.Panel.X += panel.OffsetX;
+		layout.Panel.Y += panel.OffsetY;
+	}
+	return(layout);
+}
+
+
+HudPanelPlace Hud_Panel_Place(void)
+{
+	HudPanelPlace place;
+	place.Laid = Hud_Layout().Panel;
+	place.Shown = place.Laid;
+	if (UIHud.Replaces("build-panel")) {
+		HudPlacement const shown = Hud_Place(HUD_BUILD_PANEL);
+		place.Shown = shown.Box;
+		place.Visible = shown.Visible;
+	}
+	return(place);
+}
+
+
+Point2D Hud_Panel_Input_Point(Point2D const & point)
+{
+	if (!Options.HudFramework) {
+		return(point);
+	}
+	HudPanelPlace const place = Hud_Panel_Place();
+	bool const same = place.Visible && place.Shown.X == place.Laid.X && place.Shown.Y == place.Laid.Y
+		&& place.Shown.Width == place.Laid.Width && place.Shown.Height == place.Laid.Height;
+	if (same) {
+		return(point);
+	}
+	if (!place.Visible || !place.Shown.Is_Point_Within(point)) {
+		Point2D const nowhere(-0x4000, -0x4000);
+		return(place.Laid.Is_Point_Within(point) ? nowhere : point);
+	}
+	return(Point2D(place.Laid.X + (point.X - place.Shown.X) * place.Laid.Width / std::max(1, place.Shown.Width),
+		place.Laid.Y + (point.Y - place.Shown.Y) * place.Laid.Height / std::max(1, place.Shown.Height)));
+}
+
+
+Rect Hud_Panel_Shown_Rect(Rect const & laid)
+{
+	HudPanelPlace const place = Hud_Panel_Place();
+	auto across = [](int at, int from, int to, int from_length, int to_length) {
+		return(to + (at - from) * to_length / std::max(1, from_length));
+	};
+	int const left = across(laid.X, place.Laid.X, place.Shown.X, place.Laid.Width, place.Shown.Width);
+	int const top = across(laid.Y, place.Laid.Y, place.Shown.Y, place.Laid.Height, place.Shown.Height);
+	int const right = across(laid.X + laid.Width, place.Laid.X, place.Shown.X, place.Laid.Width, place.Shown.Width);
+	int const bottom = across(laid.Y + laid.Height, place.Laid.Y, place.Shown.Y, place.Laid.Height, place.Shown.Height);
+	return(Rect(left, top, right - left, bottom - top));
+}
+
+
+static unsigned HudPressedButton = 0;
+
+
+void Hud_Press_Button(unsigned id)
+{
+	HudPressedButton = id;
+}
+
+
+unsigned Hud_Take_Pressed_Button(void)
+{
+	unsigned const id = HudPressedButton;
+	HudPressedButton = 0;
+	return(id);
 }
 
 

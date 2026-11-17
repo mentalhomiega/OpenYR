@@ -25,8 +25,9 @@ bool Modern_Interface(void);
 // The screen rectangle of the tactical view for the current screen size and interface style.
 Rect Tactical_View_Rect(void);
 
-// The screen column of the sidebar's left edge.
+// The screen column of the sidebar's left edge, and the row of its top edge.
 int Sidebar_Screen_X(void);
+int Sidebar_Screen_Y(void);
 
 // The width of the surface the sidebar, radar and power bar draw into.
 int Sidebar_Surface_Width(void);
@@ -84,8 +85,30 @@ void Hud_Rows_Preview(int rows);
 // other than Panel are in the panel's own coordinates, as for Hud_Layout.
 HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height);
 
-// The build panel laid out for the rows the screen shows now.
+// The build panel laid out for the rows the screen shows now. With HudFramework on, Panel follows the build panel's
+// offset settings; its size is the natural one whatever the panel's scale.
 HudLayout Hud_Layout(void);
+
+// The build panel where the screen shows it (Shown) and where its gadgets and the sidebar surface lay it out (Laid, which
+// is Hud_Layout().Panel). They differ only while the panel's document shows it at another scale or hides it.
+struct HudPanelPlace {
+	Rect Shown;
+	Rect Laid;
+	bool Visible = true;
+};
+HudPanelPlace Hud_Panel_Place(void);
+
+// A screen point as the build panel's gadgets take it: a point the shown panel covers becomes the point of the laid-out
+// panel under it, and a point of the laid-out panel the screen does not show it at becomes one no gadget holds.
+Point2D Hud_Panel_Input_Point(Point2D const & point);
+
+// A rectangle of the laid-out panel, such as a gadget's, where the screen shows it.
+Rect Hud_Panel_Shown_Rect(Rect const & laid);
+
+// The game's next input takes the click of a build panel gadget that a document's button queued, as if the gadget were
+// clicked. Hud_Take_Pressed_Button returns the gadget's id once, or zero when none is queued.
+void Hud_Press_Button(unsigned id);
+unsigned Hud_Take_Pressed_Button(void);
 
 // Lays the build panel out again after its row count changes, at once rather than on the next frame.
 void Modern_Panel_Rows_Changed(void);

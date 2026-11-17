@@ -287,7 +287,7 @@ Rect Overlay_Area(void)
 	int right = ScreenTacticalRect.X + ScreenTacticalRect.Width - HUD_MARGIN;
 	int bottom = ScreenTacticalRect.Y + ScreenTacticalRect.Height - HUD_MARGIN;
 	if (Modern_Interface()) {
-		right = std::min(right, Hud_Layout().Panel.X - HUD_MARGIN);
+		right = std::min(right, Hud_Panel_Place().Shown.X - HUD_MARGIN);
 	}
 	Rect const bar = TabClass::Command_Bar_Frame();
 	if (bar.Height > 0) {

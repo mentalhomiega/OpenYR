@@ -182,6 +182,10 @@ struct HudElementType
 	HudPlacementRule Modern;
 	HudPlacementRule Classic;
 	unsigned Settings = 0;		// HudSettingBits.
+
+	// The element this one is a part of, or HUD_SCREEN. A part takes its parent's scale, opacity and visibility on top of
+	// its own, so it moves and scales with the parent it is anchored to. In a style without the parent it follows nothing.
+	HudElementId Parent = HUD_SCREEN;
 	int Layer = 0;				// Drawing order: a higher layer draws over a lower one.
 	bool TakesClicks = false;	// A click inside it goes to the element and never reaches the map.
 };
@@ -259,6 +263,8 @@ class HudLayoutClass
 		int Length(HudElementId id, bool vertical);
 		int Edge_Position(HudElementId id, HudEdge edge, bool vertical);
 		int Measured(HudMeasure measure) const;
+		HudElementId Parent(HudElementId id) const;	// The parent the element follows in this style.
+		int Parent_Scale(HudElementId id) const;
 
 		HudLayoutInput Input;
 		Axis Axes[HUD_ELEMENT_COUNT][2];

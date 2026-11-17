@@ -250,7 +250,7 @@ void RadarClass::Lay_Out_Radar(void)
 	}
 
 	RadarButton.X		= RadX + SidebarRect.X;
-	RadarButton.Y 		= RadY;
+	RadarButton.Y 		= RadY + Sidebar_Screen_Y();
 	RadarButton.Width 	= RadWidth;
 	RadarButton.Height 	= RadHeight;
 }
@@ -605,8 +605,9 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 		y = Get_Mouse_Y();
 	}
 
-
-	x -= Sidebar_Screen_X();
+	Point2D const at = Hud_Panel_Input_Point(Point2D(x, y));
+	x = at.X - Sidebar_Screen_X();
+	y = at.Y - Sidebar_Screen_Y();
 
 	/*
 	**	See if the mouse is over the radar general area, but not yet
@@ -916,7 +917,7 @@ void RadarClass::Draw_Names(void)
 void RadarClass::Reposition_Sidebar(void)
 {
 	BASECLASS::Reposition_Sidebar();
-	RadarButton.Set_Position(RadX + Sidebar_Screen_X(), RadY);
+	RadarButton.Set_Position(RadX + Sidebar_Screen_X(), RadY + Sidebar_Screen_Y());
 	RadarButton.Flag_To_Redraw();
 	FullRedraw = true;
 }

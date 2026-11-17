@@ -263,11 +263,31 @@ int HudLayoutClass::Edge_Position(HudElementId id, HudEdge edge, bool vertical)
 }
 
 
+HudElementId HudLayoutClass::Parent(HudElementId id) const
+{
+	HudElementId const parent = Hud_Element(id).Parent;
+	if (parent == HUD_SCREEN || Hud_Placement_Rule(parent, Input.Modern).Place == HudPlace::ABSENT) {
+		return(HUD_SCREEN);
+	}
+	return(parent);
+}
+
+
+int HudLayoutClass::Parent_Scale(HudElementId id) const
+{
+	int scale = 100;
+	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
+		scale = scale * Applied_Settings(parent).Scale / 100;
+	}
+	return(scale);
+}
+
+
 int HudLayoutClass::Anchor(HudElementId id, bool vertical)
 {
 	HudAxisRule const & rule = Rule(id, vertical);
 	HudElementSettings const settings = Applied_Settings(id);
-	int const offset = rule.Offset + (vertical ? settings.OffsetY : settings.OffsetX);
+	int const offset = rule.Offset * Parent_Scale(id) / 100 + (vertical ? settings.OffsetY : settings.OffsetX);
 	return(Edge_Position(rule.Target, rule.TargetEdge, vertical) + offset);
 }
 
@@ -301,23 +321,15 @@ int HudLayoutClass::Length(HudElementId id, bool vertical)
 
 	Depth++;
 	HudAxisRule const & rule = Rule(id, vertical);
+	int const scale = Applied_Settings(id).Scale * Parent_Scale(id) / 100;
+	int const extra = rule.Size * scale / 100;
 	int length = 0;
-	bool scales = true;
 	switch (rule.Length) {
-		case HudLength::FIXED: length = rule.Size; break;
-		case HudLength::ROWS: length = rule.Size * Input.Rows; break;
-		case HudLength::MEASURED: length = Measured(rule.Measure); break;
-		case HudLength::MATCH:
-			length = Length(rule.SizeTarget, vertical) + rule.Size;
-			scales = false;
-			break;
-		case HudLength::TO:
-			length = Edge_Position(rule.SizeTarget, rule.SizeEdge, vertical) + rule.Size - Start(id, vertical);
-			scales = false;
-			break;
-	}
-	if (scales) {
-		length = length * Applied_Settings(id).Scale / 100;
+		case HudLength::FIXED: length = extra; break;
+		case HudLength::ROWS: length = extra * Input.Rows; break;
+		case HudLength::MEASURED: length = Measured(rule.Measure) * scale / 100; break;
+		case HudLength::MATCH: length = Length(rule.SizeTarget, vertical) + extra; break;
+		case HudLength::TO: length = Edge_Position(rule.SizeTarget, rule.SizeEdge, vertical) + extra - Start(id, vertical); break;
 	}
 	axis.Length = length;
 	axis.HasLength = true;
@@ -356,6 +368,11 @@ HudPlacement HudLayoutClass::Place(HudElementId id)
 	placement.Place = rule.Place;
 	placement.Opacity = settings.Opacity;
 	placement.Visible = settings.Visible;
+	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
+		HudElementSettings const look = Applied_Settings(parent);
+		placement.Opacity = placement.Opacity * look.Opacity / 100;
+		placement.Visible = placement.Visible && look.Visible;
+	}
 	placement.Box = Rect(0, 0, 0, 0);
 	if (rule.Place == HudPlace::LAYOUT) {
 		placement.Box = Rect(Start(id, false), Start(id, true), Length(id, false), Length(id, true));

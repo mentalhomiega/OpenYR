@@ -469,6 +469,11 @@ void GScreenClass::Input(KeyNumType & key, int & x, int & y)
 		LogicalSurface = HiddenSurface;
 
 		key = Buttons->Input();
+		if (key == KN_NONE) {
+			if (unsigned const pressed = Hud_Take_Pressed_Button()) {
+				key = KeyNumType(pressed | KN_BUTTON);
+			}
+		}
 
 		LogicalSurface = oldpage;
 

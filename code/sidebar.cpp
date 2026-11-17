@@ -1428,13 +1428,14 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 
 	if (Modern_Interface()) {
 		Flash_Ready_Tabs();
+		Point2D const hover = Hud_Panel_Input_Point(xy);
 		for (ShapeButtonClass * button : {&OptionsButton, &DiplomacyButton, &Repair, &Upgrade, &Power, &BeaconButton}) {
-			button->Track_Hover(xy);
+			button->Track_Hover(hover);
 		}
 		for (int index = 0; index < COLUMNS; index++) {
-			TabButton[index].Track_Hover(xy);
-			StripClass::UpButton[index].Track_Hover(xy);
-			StripClass::DownButton[index].Track_Hover(xy);
+			TabButton[index].Track_Hover(hover);
+			StripClass::UpButton[index].Track_Hover(hover);
+			StripClass::DownButton[index].Track_Hover(hover);
 		}
 	}
 
@@ -3603,6 +3604,13 @@ void SidebarClass::Fit_Panel_To_Strip(void)
 	int const after = Max_Visible();
 	int const before = Registered_Slots;
 	if (after == before) {
+		// The panel's offset settings move it, and its gadgets with it.
+		Rect const panel = Hud_Layout().Panel;
+		if (Options.HudFramework && (panel.X != SidebarRect.X || panel.Y != SidebarRect.Y)) {
+			Reposition_Sidebar();
+			IsToRedraw = true;
+			Flag_To_Redraw(GS_REDRAW_ALL);
+		}
 		return;
 	}
 	Registered_Slots = after;

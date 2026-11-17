@@ -2171,7 +2171,7 @@ static Rect Modern_Panel_View_Rect(void)
 	if (!Modern_Interface()) {
 		return(Rect(0, 0, 0, 0));
 	}
-	Rect const panel = Hud_Layout().Panel;
+	Rect const panel = Hud_Panel_Place().Shown;
 	Point2D const top_left = Screen_To_View_Point(Point2D(panel.X, panel.Y));
 	Point2D const bottom_right = Screen_To_View_Point(Point2D(panel.X + panel.Width, panel.Y + panel.Height));
 	return(Rect(top_left.X, top_left.Y, bottom_right.X - top_left.X, bottom_right.Y - top_left.Y));

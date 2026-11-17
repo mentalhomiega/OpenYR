@@ -1590,7 +1590,7 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 			// gamemd centres the art in its view, which has no sidebar in it. Horizontally this is the
 			// map area left of the modern panel, or the classic layout's view; vertically it is the whole view.
 			Rect const view = Tactical_View_Rect();
-			int const right = Modern_Interface() ? Hud_Layout().Panel.X : view.X + view.Width;
+			int const right = Modern_Interface() ? Hud_Panel_Place().Shown.X : view.X + view.Width;
 			Point2D const centre = Screen_To_View_Offset(Point2D(view.X + (right - view.X) / 2 - ScreenTacticalRect.X, 0));
 			Point2D point(TacticalRect.X + centre.X - art->Get_Width() / 2, TacticalRect.Y + (TacticalRect.Height - art->Get_Height()) / 2);
 			Draw_Shape(*CompositeSurface, *GrfxTxtDrawer, art, CaptionStyle, point, TacticalRect, SHAPE_NORMAL);
