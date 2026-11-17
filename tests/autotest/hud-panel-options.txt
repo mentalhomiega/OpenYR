@@ -1,0 +1,12 @@
+; The options button of the modern build panel opens the in-game options screen with HudFramework off and on: a window click at
+; the button, then Resume Mission on the screen. The menu script waits for the screen before it presses Resume.
+; Expected: the same lines with the framework on and off: the hudclick line, the options screen shown and left, and the modes
+; line after the resume.
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-panel-options.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   hudclick|AUTOTEST modes|gameopt|UI: .*(Options|options)|Exception"
+ui waitfor resume
+ui click resume
+10 own GACNST 50 30
+20 view 50 30
+30 hudclick options
+200 modes
+220 quit

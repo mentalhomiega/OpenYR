@@ -33549,6 +33549,12 @@ OffsetX:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudBuildPanel
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudCommandBar
       value_type: integer
       applies_to: *id088
@@ -33588,6 +33594,12 @@ OffsetY:
       source: code/hudlayout.cpp
       guard: null
     read_from:
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildPanel
+      value_type: integer
+      applies_to: *id090
     - file: ra2md.ini
       section:
         kind: literal
@@ -33802,6 +33814,12 @@ Opacity:
       source: code/hudlayout.cpp
       guard: null
     read_from:
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildPanel
+      value_type: integer
+      applies_to: *id092
     - file: ra2md.ini
       section:
         kind: literal
@@ -41153,6 +41171,12 @@ Scale:
       source: code/hudlayout.cpp
       guard: null
     read_from:
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildPanel
+      value_type: integer
+      applies_to: *id096
     - file: ra2md.ini
       section:
         kind: literal
@@ -53612,6 +53636,12 @@ Visible:
       source: code/hudlayout.cpp
       guard: null
     read_from:
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildPanel
+      value_type: boolean
+      applies_to: *id112
     - file: ra2md.ini
       section:
         kind: literal

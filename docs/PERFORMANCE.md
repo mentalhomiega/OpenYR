@@ -530,3 +530,14 @@ With every converted element on (the timers, the ShowFPS counts with the frame g
 | 2160 | no / yes | 244.5 / 242 | 1.0 percent |
 
 The HUD document does not force a present. It is not counted as an open screen, so `UIShell::Tick` does not mark the overlay changed because it is visible; only a changed value does, and then at the draw (about two passes per game second with the timers). A present that happens for another reason still runs RmlUi's render, which the document makes about 0.001 ms.
+
+### Build panel document
+
+With the build panel document as well (`tests/autotest/hud-panel-perf.txt`: a skirmish in which the player builds GIs and tanks the whole time, so the cameo grid's countdown shading changes every game frame), uncapped, six alternating runs of each setting over two sessions, with one or two other games running on the machine. Medians of the game frames a second in the Perf lines and of the phase averages:
+
+| Size | `HudFramework` | Game frames/s | `frame.ui` ms | `draw.ui` ms | `present.ui` ms |
+|---|---|---|---|---|---|
+| 1080 | no / yes | 259 / 255.5 | 0 / 0.07 | 0.09 / 0.115 | 0 / 0.04 |
+| 2160 | no / yes | 253.5 / 251.5 | 0 / 0.06 | 0.09 / 0.11 | 0 / 0.03 |
+
+The loss is 1.4 percent at 1080 and 0.8 percent at 2160, inside the run-to-run spread (252 to 272 game frames a second with the framework off at 1080). These runs present at the display's 240 a second and spend about 3.5 ms a frame in `present.total`, most of it waiting for the GPU, so the panel's work mostly overlaps that wait. Its own cost is about 0.13 ms a frame: `frame.ui` holds the document's update and RmlUi's update, `draw.ui` gains the copy and comparison of the radar, power bar and cameo grid from the sidebar surface (about 0.03 ms), and `present.ui` is RmlUi's render of the document. The document recomputes its places and colours only when the panel moves, changes size or shows another tab; each frame it reads only the button and tab states and the readouts. A first version that rebuilt every box each frame spent 0.11 ms in `frame.ui`.

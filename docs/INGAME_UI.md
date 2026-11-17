@@ -109,9 +109,9 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Document-drawn HUD (trial)
 
-`[Options] HudFramework=yes` draws the superweapon and mission timers, the ShowFPS counts and the modern command bar from
-RmlUi documents in `ui/`, and places the frame graph by its element settings. The default `no` loads no document and
-draws as before. The setting is a row on the Graphics page, and a change takes effect on the next interface pass.
+`[Options] HudFramework=yes` draws the superweapon and mission timers, the ShowFPS counts, the modern command bar and the
+modern build panel from RmlUi documents in `ui/`, and places the frame graph by its element settings. The default `no` loads no
+document and draws as before. The setting is a row on the Graphics page, and a change takes effect on the next interface pass.
 
 | Element | Kind | Document | What shows |
 |---|---|---|---|
@@ -119,6 +119,7 @@ draws as before. The setting is a row on the Graphics page, and a change takes e
 | `fps` | document | `hudfps.rml` | The two texts of `Hud_Frame_Rate_Lines`, which the code-drawn counts print too. It is up only while `ShowFPS` is on. |
 | `frame-graph` | game | none | The graph of `Draw_Frame_Graph`, still drawn on the frame, in the box the layout gives it under the counts. |
 | `command-bar` | document | `hudcommandbar.rml` | The buttons of the [AdvancedCommandBar] list in the modern interface. |
+| `build-panel` | document | `hudpanel.rml` | The modern build panel: its frame, background, buttons, readouts, tabs and scroll buttons, with the radar, the power bar and the cameo grid as the game draws them. |
 
 The timers and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
 lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
@@ -144,6 +145,45 @@ table, so `Point_Over_Map` is false over it, and the shell gives the document th
 queues a `command` intent with the button's number, and the host runs `TabClass::Press_Command_Button` at the next interface
 pass, which is the call the gadget's click makes. A disabled button does nothing.
 
+### The build panel document
+
+With the framework on, the build panel document stands where the layout puts the `build-panel` element and follows its settings
+(below). The game keeps drawing the whole panel on the sidebar surface as before, and its gadgets keep their places; only what
+the screen shows changes.
+
+- **Drawn by the document:** the frame in the side's colours, the background at the `SidebarOpacity` percent, the readout wells,
+  the top row of buttons (place beacon, sell, power down when the rules set `TogglePowerAllowed=yes`, repair, options), the
+  credits and the power readout, the tabs and the shown strip's scroll buttons. The buttons, tabs and scroll buttons show the
+  normal, pressed or disabled frame of their `HUD<side><code>.png` sheets: a mode button whose mode is on shows its pressed frame,
+  and the thin ring of a button under the pointer shows only on the normal frame. The shown tab has a 2-pixel outline in the
+  lightened side colour; a tab that holds a finished item blinks a white outline at the game's rate; a tab with nothing to build
+  shows its disabled frame.
+- **Readouts:** the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
+  pace, and the document changes only when the number does. The power readout shows the power used and the power made. While
+  the base uses more power than it makes, the lightning bolt loses its middle bar and turns red, and the numbers turn red, so the
+  shortage shows by shape as well as colour.
+- **Drawn by the game:** the radar, the power bar and the cameo grid (cameos, names, countdown shading, queue counts, hold and
+  ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts of the
+  sidebar surface whose pixels changed and shows it in a `<surface>` element at its own resolution, stretched over its box. The
+  overlay samples them as the presenter samples the frame: with point sampling, unless the frame's scaling mode is the smooth
+  (linear) one. At a whole `InterfaceScale` and a panel scale of 100 percent the cameos are as sharp as with the framework off;
+  at a fractional panel scale such as 150 percent, point sampling leaves pixels of uneven size. In the cameo grid and the power
+  bar the background and the wells take the sidebar opacity; the radar is opaque, as with the framework off.
+- **Clicks:** a click on a button, a tab or a scroll button reaches the document, which queues a `press` intent with the gadget's
+  id. The game's next input takes it as that gadget's click (`Hud_Press_Button` in `code/hud.h`), so the sidebar's own code runs
+  it, with the same sounds and events; a disabled gadget ignores it. The rest of the panel takes no pointer in the document, so
+  clicks on the cameo grid and the radar, right clicks included, reach their gadgets as before, and the mouse wheel, the hover
+  cursor and the keys work as before.
+- **Scale:** the gadgets stay at their natural size at the panel's moved place. `Hud_Panel_Input_Point` turns a point the shown
+  panel covers into the point of the laid-out panel under it, for the gadget list, the radar, the button hover and the tooltip
+  search; a point of the laid-out panel that the screen does not show becomes one no gadget holds. Tooltips stand left of the
+  shown panel.
+
+The panel takes the cameo rows the screen height allows at its natural size, so a panel moved down or scaled up can run past the
+bottom of the screen. With `Visible=no` nothing of the panel is drawn and no part of it takes a click: the map takes clicks
+where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
+and ignores the settings.
+
 `code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen, the setting is on
 and the element's kind in the interface style is `document`, hides it at the menus, and calls the element's `Update` before every
 interface pass. An entry may name a `Wanted` function that must also return true. An element is a subclass of
@@ -151,7 +191,8 @@ interface pass. An entry may name a `Wanted` function that must also return true
 holds one model of each name. The host applies the element's Visible and Opacity settings to the whole document; `Update` places the
 document from the layout and assigns model variables through `Assign`, which marks a variable changed only when its value differs,
 and returns true when something changed; only then does the host mark the overlay dirty, from the draw (`Present_Changes`) so
-that the draw's own present shows it.
+that the draw's own present shows it. An element that shows what the game drew, as the build panel does, reads it in `Drawn`,
+which the draw calls before it marks the overlay.
 
 A HUD document does not count as an open screen: it has the class `hud`, `pointer-events: none` on its body, and never takes the keyboard
 focus or any key. An element whose table entry takes clicks also gets the mouse where its document has an element with
@@ -177,11 +218,12 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 |---|---|
 | `Id` | The element's `HudElementId`; the table lists the elements in id order. |
 | `Name` | The stable name, also the element's name in the `hudlayout` log, such as `build-panel`. |
-| `Kind` | `DOCUMENT` (an RmlUi document), `GAME` (the game's own drawing, kept on purpose: the map, the radar, the cameo grid, the frame graph) or `OLD` (code not yet converted). |
+| `Kind` | `DOCUMENT` (an RmlUi document), `GAME` (the game's own drawing, kept on purpose: the map, the radar, the power bar, the cameo grid, the frame graph) or `OLD` (code not yet converted). |
 | `ClassicKind` | The kind in the classic interface style, when it differs: the command bar is a document in the modern style and `OLD` in the classic one. |
 | `Modern`, `Classic` | The placement in each interface style, below. |
 | `Settings` | The settings the player can give the element: offset, scale, opacity, visible. |
 | `Layer` | The drawing order; a higher layer draws over a lower one. |
+| `Parent` | The element this one is a part of. A part takes its parent's scale for its lengths and its offsets from its anchor, and its parent's opacity and visibility, so the build panel's parts move and scale with the panel. A part has no settings of its own yet. In a style where the parent is absent, the part follows nothing. |
 | `TakesClicks` | A click inside the element goes to it and never reaches the map. `Point_Over_Map` reads it for every element, and a document element with the flag gets the mouse from the shell. |
 
 A placement's `Place` says how the element stands in that style:
@@ -243,10 +285,11 @@ pixels. The layout works in these units, so one offset gives the same layout at 
 automatic scale is 1 and 2 (`hud-offset-units`). A change of the `InterfaceScale` setting changes the frame, and the
 panels with it, so an offset keeps its size relative to them.
 
-The timers, the counts, the frame graph and the modern command bar take settings. With `HudFramework=yes` the documents
+The timers, the counts, the frame graph, the modern command bar and the build panel take settings. With `HudFramework=yes` the documents
 follow all four, and the graph follows them as far as it can (see above). With `HudFramework=no` the old drawing
-ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's rows and opacity stay the `SidebarRows` and `SidebarOpacity`
-keys.
+ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's
+`Opacity` applies to the whole panel; the opacity of its background stays the `SidebarOpacity` key, and its rows the
+`SidebarRows` key.
 
 ## Steps
 
