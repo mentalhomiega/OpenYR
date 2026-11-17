@@ -13,6 +13,13 @@
 	<link type="text/rcss" href="hud.rcss"/>
 </head>
 <body data-model="hudsidebar">
-	<surface id="sidebar" class="picture" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height"/>
+	<surface id="band0" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[0].top" data-style-height="bands[0].height"/>
+	<surface id="band1" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[1].top" data-style-height="bands[1].height"/>
+	<surface id="band2" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[2].top" data-style-height="bands[2].height"/>
+	<surface id="band3" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[3].top" data-style-height="bands[3].height"/>
+	<surface id="band4" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[4].top" data-style-height="bands[4].height"/>
+	<surface id="band5" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[5].top" data-style-height="bands[5].height"/>
+	<surface id="band6" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[6].top" data-style-height="bands[6].height"/>
+	<surface id="band7" class="picture" data-style-left="left" data-style-width="width" data-style-top="bands[7].top" data-style-height="bands[7].height"/>
 </body>
 </rml>

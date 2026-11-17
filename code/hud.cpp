@@ -127,8 +127,11 @@ void Classic_View_Follow_Sidebar(void)
 	if (Modern_Interface() || Debug_Map || !GameActive || SidebarSurface == NULL || CompositeSurface == NULL) {
 		return;
 	}
-	bool const whole = ScreenTacticalRect.Width == VisibleRect.Width;
-	if (whole == Classic_Sidebar_Floats()) {
+	// The surfaces can be older than the view: start-up allocates them before the settings of a match apply.
+	bool const whole = ScreenTacticalRect.Width == VisibleRect.Width && CompositeSurface->Get_Width() == VisibleRect.Width;
+	bool const column = ScreenTacticalRect.Width < VisibleRect.Width && CompositeSurface->Get_Width() < VisibleRect.Width;
+	bool const floats = Classic_Sidebar_Floats();
+	if ((floats && whole) || (!floats && column)) {
 		return;
 	}
 	Rect const view = Allocate_Tactical_Surfaces();
@@ -651,6 +654,23 @@ bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last)
 	return(true);
 }
 
+
+// The opaque RGBA bytes of every 565 pixel, widened as Rgb565_Widen_Replicated or as Rgb565_Widen does.
+std::uint32_t const * Classic_Picture_Colours(bool replicated)
+{
+	static std::vector<std::uint32_t> _tables[2];
+	std::vector<std::uint32_t> & table = _tables[replicated];
+	if (table.empty()) {
+		table.resize(65536);
+		for (int pixel = 0; pixel < 65536; pixel++) {
+			std::uint8_t bytes[4] = {0, 0, 0, 255};
+			(replicated ? Rgb565_Widen_Replicated : Rgb565_Widen)((std::uint16_t)pixel, bytes[0], bytes[1], bytes[2]);
+			std::memcpy(&table[pixel], bytes, 4);
+		}
+	}
+	return(table.data());
+}
+
 }
 
 
@@ -662,11 +682,9 @@ bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<uns
 
 	rgba.resize(last.size() * 4);
 	if (type == HudPictureType::CLASSIC) {
-		auto const widen = Video_Frame_Replicates_Bits() ? Rgb565_Widen_Replicated : Rgb565_Widen;
+		std::uint32_t const * const colours = Classic_Picture_Colours(Video_Frame_Replicates_Bits());
 		for (size_t index = 0; index < last.size(); index++) {
-			std::uint8_t * out = &rgba[index * 4];
-			widen(last[index], out[0], out[1], out[2]);
-			out[3] = 255;
+			std::memcpy(&rgba[index * 4], &colours[last[index]], 4);
 		}
 		return(true);
 	}
