@@ -110,8 +110,8 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 ## Document-drawn HUD (trial)
 
 `[Options] HudFramework=yes` draws the superweapon and mission timers, the messages, the replay label, the ShowFPS counts,
-the modern command bar and the modern build panel from RmlUi documents in `ui/`, and places the frame graph and the performance
-overlay by their element settings. The default `no` loads no document and draws as before. The switch is on the Interface page
+the modern command bar and the modern build panel from RmlUi documents in `ui/`, shows the classic sidebar through a document, and
+places the frame graph and the performance overlay by their element settings. The default `no` loads no document and draws as before. The switch is on the Interface page
 of the settings ([below](#the-interface-page)), and a change takes effect on the next interface pass.
 
 | Element | Kind | Document | What shows |
@@ -124,6 +124,7 @@ of the settings ([below](#the-interface-page)), and a change takes effect on the
 | `frame-graph` | game | none | The graph of `Draw_Frame_Graph`, still drawn on the frame, in the box the layout gives it under the counts. |
 | `command-bar` | document | `hudcommandbar.rml` | The buttons of the [AdvancedCommandBar] list in the modern interface. |
 | `build-panel` | document | `hudpanel.rml` | The modern build panel: its frame, background, buttons, readouts, tabs and scroll buttons, with the radar, the power bar and the cameo grid as the game draws them. |
+| `sidebar` | game | `hudsidebar.rml` | The classic sidebar as the game draws it on the sidebar surface ([below](#the-classic-sidebar)). |
 
 The messages, the timers, the replay label and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
 lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
@@ -228,6 +229,35 @@ bottom of the screen. With `Visible=no` nothing of the panel is drawn and no par
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
 
+### The classic sidebar
+
+In the classic interface style with the framework on, the `sidebar` element is the whole classic column: the credits, the radar,
+the buttons, the tabs, the cameos and the power bar, 168 frame pixels wide and as tall as the screen, at its right edge. The game
+keeps drawing the column on the sidebar surface, and its gadgets keep their places in the column. The document `hudsidebar.rml`
+shows the surface in one `<surface>` element where the layout puts the element, and sends the surface again only when its pixels
+changed. The pixels are widened as the presenter widens the frame's (`Rgb565_Widen_Replicated`) and sampled by point, so at the
+default settings the screen is the same pixel for pixel as with the framework off; the script `classic-sidebar-shots` takes the
+pictures to compare. At a fractional scale, point sampling leaves pixels of uneven size, as for the modern panel.
+
+- **Map:** at the default settings (no offset, 100 percent size and opacity, shown) the map keeps the classic layout, with the
+  column on the right and the command strip at the bottom outside it. Any other setting makes the sidebar float: the map takes
+  the whole screen, the sidebar stands over it, and the command strip is drawn over the bottom of the map, as wide as before, so
+  the map shows right of it. The view is laid out again between frames when the sidebar starts or stops floating, so a preview on
+  the Interface page moves the map at once. While the sidebar floats, a rubber band passes over it as over the modern panel.
+- **Clicks:** a point the shown sidebar covers is taken as the point of the column under it (`Hud_Panel_Input_Point`), so a click
+  lands on the gadget the screen shows there, with the same sounds and events. A point of the column where the screen no longer
+  shows the sidebar reaches the map. With `Visible=no` no part of the sidebar takes a click, and the tab and command keys still work.
+- **Parts:** the radar, the buttons, the tabs, the cameo grid and the power bar are placed by the old code; the layout reports
+  their rectangles where the screen shows them inside the sidebar, so `hudlayout` and `panelparts` give where a click lands.
+- **Tooltips:** a sidebar gadget's tooltip is drawn on the sidebar surface at the point of the column, so it moves and scales with
+  the sidebar. The `tooltip` step logs its box in the column's pixels. A tooltip of the map or the command strip is drawn on the
+  frame as before.
+
+The classic command strip stays old code (the element's classic kind is `old`): it and its buttons draw straight onto the frame, so
+showing it elsewhere would need a surface of its own. The classic tooltip also stays the old drawing, since the tooltip document's
+text has one colour where the game's font prints the scheme's shades. The timers and the messages are documents in both styles;
+the messages' dark plates are the one part of the classic screen that differs from the framework off at the default settings.
+
 The tooltip is a document with `HudFramework=yes` in the modern interface. The classic interface, and `HudFramework=no`, keep the
 old drawing, which `CCToolTip::Draw` leaves out while the document is up. The tooltip manager keeps the timing as before: the
 tooltip appears after the pointer has rested for the hover delay, and it goes at the next mouse move or click, or after its
@@ -266,7 +296,8 @@ the hand-written layout gave, in both interface styles and at 640x480, 1280x720,
 
 The scripts `tests/autotest/classic-*.txt` pin the classic sidebar and command bar for the Allied, Soviet and Yuri art at 800x600
 and 1920x1080: the element rectangles and tooltip regions, the tabs, cameo clicks, strip scrolling, repair and sell, the radar, the
-power bar and credits, the command bar buttons and the clicks and edge scrolling around the sidebar.
+power bar and credits, the command bar buttons and the clicks and edge scrolling around the sidebar. Each `classic-fw-*` script plays
+the matching one with `HudFramework=yes` through an `include` step, and its log is the same.
 
 ### The element table
 
@@ -281,7 +312,8 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 | `Modern`, `Classic` | The placement in each interface style, below. |
 | `Settings` | The settings the player can give the element: offset, scale, opacity, visible. |
 | `Layer` | The drawing order; a higher layer draws over a lower one. |
-| `Parent` | The element this one is a part of. A part takes its parent's scale for its lengths and its offsets from its anchor, and its parent's opacity and visibility, so the build panel's parts move and scale with the panel. A part has no settings of its own yet. In a style where the parent is absent, the part follows nothing. |
+| `Parent` | The element this one is a part of. A part takes its parent's scale for its lengths and its offsets from its anchor, and its parent's opacity and visibility, so the build panel's parts move and scale with the panel. A part whose rectangle the old code reports stands where the parent's box shows the parent's default box. A part has no settings of its own yet. In a style where the parent is absent, the part follows nothing. |
+| `ClassicParent` | The parent in the classic style, when it differs: the build panel's parts are parts of the classic `sidebar` there. |
 | `TakesClicks` | A click inside the element goes to it and never reaches the map. `Point_Over_Map` reads it for every element, and a document element with the flag gets the mouse from the shell. |
 
 A placement's `Place` says how the element stands in that style:
@@ -300,17 +332,17 @@ the pointer.
 
 Each axis rule (`X`, `Y`) holds one edge of the element (`Edge`: start, centre or end) a number of pixels (`Offset`)
 from an edge of a target (`Target`: the screen or another element, `TargetEdge`). It gives the element's length one of
-five ways: a fixed size, a size per cameo row, the length of another element plus some pixels, up to another element's
-edge, or measured from what the element shows. The held edge does not move when the element changes size, so the
+five ways: a fixed size, a size per cameo row, the length of another element plus some pixels (the screen's length taken at
+the element's scale), up to another element's edge, or measured from what the element shows. The held edge does not move when the element changes size, so the
 timers, held by their bottom edge, grow upward. An element anchored to another element moves with it.
 
 The table lists the map; the build panel and its parts (`button-row`, `panel-buttons`, `options-button`, `radar`,
 `readouts`, `credits`, `power-readout`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
 `object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
-layout places the build panel, its parts, the modern command bar, the timers, the messages, the replay label, the counts, the frame graph
-and the performance overlay. The classic
-command strip and the classic sidebar's parts are reported from the old code; the rest have no rectangle yet.
+layout places the build panel, its parts, the classic sidebar, the modern command bar, the timers, the messages, the replay label,
+the counts, the frame graph and the performance overlay. The classic command strip and the classic sidebar's parts are reported
+from the old code; the rest have no rectangle yet.
 
 ### Adding an element
 
@@ -344,8 +376,8 @@ pixels. The layout works in these units, so one offset gives the same layout at 
 automatic scale is 1 and 2 (`hud-offset-units`). A change of the `InterfaceScale` setting changes the frame, and the
 panels with it, so an offset keeps its size relative to them.
 
-The timers, the messages, the replay label, the counts, the frame graph, the performance overlay, the modern command bar and the build
-panel take settings. With `HudFramework=yes` the documents follow them, and the graph and the overlay follow them as far as they can (see above). With `HudFramework=no` the old drawing
+The timers, the messages, the replay label, the counts, the frame graph, the performance overlay, the modern command bar, the build
+panel and the classic sidebar take settings. With `HudFramework=yes` the documents follow them, and the graph and the overlay follow them as far as they can (see above). With `HudFramework=no` the old drawing
 ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's
 `Opacity` applies to the whole panel; the opacity of its background stays the `SidebarOpacity` key, and its rows the
 `SidebarRows` key.
@@ -365,7 +397,8 @@ of the options page at the main menu, and from the Interface button of the Game 
 
 An element whose settings are ignored stays in the list with a one-line reason under its name, struck through, and its
 controls are greyed. The reason is "Turn on the document-drawn HUD to use these settings." while the switch on the page is
-off, and a note that the classic interface draws the element itself when its kind in the interface style is `old`.
+off, a note that the classic interface draws the element itself when its kind in the interface style is `old`, and a note
+that the interface style does not show the element when it is absent there, as the classic sidebar is in the modern style.
 
 Each change goes through the settings preview hook: the page previews the changed key, so the element moves, grows or
 fades on the screen as the control moves, and Back reverts every preview. OK keeps the settings of every element and the
@@ -383,7 +416,7 @@ as the outline does. The mock does not take a drag.
 
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
-`interface-page-classic-ingame` in `tests/autotest/`.
+`interface-page-classic-ingame` and `interface-page-classic-sidebar` in `tests/autotest/`.
 
 ## Steps
 
