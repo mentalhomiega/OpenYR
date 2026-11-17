@@ -38,6 +38,7 @@
 #include "shapebtn.h"
 #include "stage.h"
 
+#include <string>
 #include <vector>
 
 #include "rtti.hh"
@@ -188,6 +189,13 @@ class SidebarClass : public PowerClass
 		void Flash_Ready_Tabs(void);
 		static unsigned Tab_Flash_Mask(void);
 		void Use_Hud_Icons(void);
+
+		struct PanelIcon {
+			ShapeButtonClass * Button;
+			std::string Code;
+		};
+		static std::vector<PanelIcon> Panel_Icons(void);
+		static std::vector<ShapeButtonClass *> Panel_Mode_Buttons(void);
 
 		/*
 		**	Each side strip is managed by this class. It handles all strip specific

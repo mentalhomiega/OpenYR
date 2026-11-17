@@ -124,6 +124,7 @@
 #include "swrules.h"
 #include "surface.h"
 #include "techtype.h"
+#include "ui/hud/uihud.h"
 #include "ui/uishell.h"
 #include "utf8.h"
 #include "viewzoom.h"
@@ -699,38 +700,58 @@ void SidebarClass::Init_For_House(void)
 /// </summary>
 void SidebarClass::Use_Hud_Icons(void)
 {
-	auto use = [](ShapeButtonClass & button, char const * name) {
-		ShapeSet const * shape = Hud_Icon(name);
-		if (shape != NULL) {
-			button.Set_Shape(const_cast<ShapeSet *>(shape));
-		}
-		button.IsHudIcon = shape != NULL;
-		return(shape != NULL);
-	};
-
-	use(Repair, "RP");
-	use(Upgrade, "SL");
-	use(Power, "PW");
 	BeaconButton.IsSticky = true;
 	BeaconButton.ID = BUTTON_BEACON;
 	BeaconButton.DrawOnSidebar = true;
 	BeaconButton.ShapeDrawer = SidebarDrawer;
 	BeaconButton.IsToggleType = true;
 	BeaconButton.ReflectButtonState = true;
-	use(BeaconButton, "BC");
-	if (use(OptionsButton, "OP")) {
-		OptionsButton.Label.clear();
-	}
+
 	bool tabs = true;
-	for (int i = 0; i < COLUMNS; i++) {
-		use(StripClass::UpButton[i], "UP");
-		use(StripClass::DownButton[i], "DN");
-		char name[4];
-		sprintf(name, "T%d", i);
-		tabs = use(TabButton[i], name) && tabs;
+	for (PanelIcon const & icon : Panel_Icons()) {
+		ShapeSet const * shape = Hud_Icon(icon.Code.c_str());
+		if (shape != NULL) {
+			icon.Button->Set_Shape(const_cast<ShapeSet *>(shape));
+		}
+		icon.Button->IsHudIcon = shape != NULL;
+		if (icon.Button == &OptionsButton && shape != NULL) {
+			OptionsButton.Label.clear();
+		}
+		bool const is_tab = icon.Button >= &TabButton[0] && icon.Button < &TabButton[COLUMNS];
+		tabs = tabs && (!is_tab || shape != NULL);
 	}
 	TabIcons = tabs;
 	HudIconSet = Hud_Icon("T0");
+}
+
+
+/// <summary>
+/// Every button of the modern build panel with the code of its icon sheet (Hud_Icon_File): the top row, each strip's
+/// scroll buttons and the tabs.
+/// </summary>
+std::vector<SidebarClass::PanelIcon> SidebarClass::Panel_Icons(void)
+{
+	std::vector<PanelIcon> icons = {{&Repair, "RP"}, {&Upgrade, "SL"}, {&Power, "PW"}, {&BeaconButton, "BC"}, {&OptionsButton, "OP"}};
+	for (int i = 0; i < COLUMNS; i++) {
+		icons.push_back({&StripClass::UpButton[i], "UP"});
+		icons.push_back({&StripClass::DownButton[i], "DN"});
+		icons.push_back({&TabButton[i], "T" + std::to_string(i)});
+	}
+	return(icons);
+}
+
+
+/// <summary>
+/// The modern panel's mode buttons left to right: place beacon, sell, power down when the rules allow it, and repair.
+/// </summary>
+std::vector<ShapeButtonClass *> SidebarClass::Panel_Mode_Buttons(void)
+{
+	std::vector<ShapeButtonClass *> buttons = {&BeaconButton, &Upgrade};
+	if (Shows_Power_Button()) {
+		buttons.push_back(&Power);
+	}
+	buttons.push_back(&Repair);
+	return(buttons);
 }
 
 
@@ -1299,7 +1320,7 @@ void SidebarClass::Draw_Build_Area(void)
 /// </summary>
 void SidebarClass::Draw_Panels(Surface & surface)
 {
-	if (IsSidebarActive && GameActive && ScenarioActive && SidebarSurface != NULL) {
+	if (IsSidebarActive && GameActive && ScenarioActive && SidebarSurface != NULL && !UIHud.Replaces("build-panel")) {
 		Rect const panel = Hud_Layout().Panel;
 		Rect const source(0, 0, panel.Width, panel.Height);
 		Blit_Hud_Panel(surface, panel, *SidebarSurface, source);
@@ -3437,10 +3458,7 @@ void SidebarClass::Reposition_Panel(void)
 	};
 
 	int x = layout.Buttons.X;
-	for (ShapeButtonClass * button : {&BeaconButton, &Upgrade, &Power, &Repair}) {
-		if (button == &Power && !Shows_Power_Button()) {
-			continue;
-		}
+	for (ShapeButtonClass * button : Panel_Mode_Buttons()) {
 		place(*button, x + (HUD_BUTTON_SIZE - button->Width) / 2, middle(layout.Buttons, button->Height));
 		x += HUD_BUTTON_SIZE + HUD_BUTTON_GAP;
 	}

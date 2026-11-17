@@ -14,6 +14,7 @@
 
 #include "_mixfile.h"
 #include "_rect.h"
+#include "_surface.h"
 #include "bsurface.h"
 #include "csf.h"
 #include "dsurface.h"
@@ -317,13 +318,6 @@ HudColors Side_Colors(void)
 }
 
 
-// The wells on the panel. Blit_Hud_Panel finds their colour, and the panel background's, to make them translucent.
-RGBClass Hud_Well_Color(void)
-{
-	return(RGBClass(8, 9, 11));
-}
-
-
 int Channel(int pixel, int right, int left)
 {
 	return(((pixel >> right) & (0xFF >> left)) << left);
@@ -348,6 +342,35 @@ RGBClass Hud_Fill_Color(void)
 }
 
 
+RGBClass Hud_Well_Color(void)
+{
+	return(RGBClass(8, 9, 11));
+}
+
+
+RGBClass Hud_Well_Line_Color(void)
+{
+	return(RGBClass(48, 52, 60));
+}
+
+
+RGBClass Hud_Flash_Color(void)
+{
+	return(RGBClass(235, 235, 235));
+}
+
+
+RGBClass Hud_Glyph_Color(HudGlyphType glyph)
+{
+	switch (glyph) {
+		case HUD_GLYPH_CREDITS: return(RGBClass(255, 170, 57));
+		case HUD_GLYPH_POWER: return(RGBClass(49, 190, 115));
+		case HUD_GLYPH_POWER_SHORT: return(RGBClass(231, 48, 41));
+	}
+	return(RGBClass(255, 255, 255));
+}
+
+
 void Draw_Hud_Frame(Surface & surface, Rect const & rect)
 {
 	HudColors const & colors = Side_Colors();
@@ -361,7 +384,7 @@ void Draw_Hud_Frame(Surface & surface, Rect const & rect)
 void Draw_Hud_Well(Surface & surface, Rect const & rect)
 {
 	surface.Fill_Rect(rect, DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
-	surface.Draw_Rect(rect, DSurface::Build_Hicolor_Pixel(RGBClass(48, 52, 60)));
+	surface.Draw_Rect(rect, DSurface::Build_Hicolor_Pixel(Hud_Well_Line_Color()));
 }
 
 
@@ -380,7 +403,7 @@ int Hud_Side_Pixel(void)
 
 int Hud_Flash_Pixel(void)
 {
-	return(DSurface::Build_Hicolor_Pixel(RGBClass(235, 235, 235)));
+	return(DSurface::Build_Hicolor_Pixel(Hud_Flash_Color()));
 }
 
 
@@ -460,49 +483,132 @@ void Draw_Hud_Ring(Surface & surface, Rect const & tile, int radius, int pixel, 
 }
 
 
+namespace {
+
+// The readout symbols, HUD_GLYPH_WIDTH by HUD_GLYPH_HEIGHT, in HudGlyphType order.
+char const * const Glyph_Rows[][HUD_GLYPH_HEIGHT] = {
+	{
+		"...##...",
+		".######.",
+		"##.##.##",
+		"##.##...",
+		".#####..",
+		"...####.",
+		"...##.##",
+		"##.##.##",
+		".######.",
+		"...##..."
+	},
+	{
+		"....####",
+		"...####.",
+		"..####..",
+		".####...",
+		"########",
+		"...####.",
+		"..####..",
+		".####...",
+		".##.....",
+		"#......."
+	},
+	{
+		"....####",
+		"...####.",
+		"..####..",
+		".###....",
+		"........",
+		"....###.",
+		"..####..",
+		".####...",
+		".##.....",
+		"#......."
+	}
+};
+
+}
+
+
 void Draw_Hud_Glyph(Surface & surface, Rect const & well, HudGlyphType glyph, RGBClass const & color)
 {
-	static char const * const _glyphs[][10] = {
-		{
-			"...##...",
-			".######.",
-			"##.##.##",
-			"##.##...",
-			".#####..",
-			"...####.",
-			"...##.##",
-			"##.##.##",
-			".######.",
-			"...##..."
-		},
-		{
-			"....####",
-			"...####.",
-			"..####..",
-			".####...",
-			"########",
-			"...####.",
-			"..####..",
-			".####...",
-			".##.....",
-			"#......."
-		}
-	};
-
-	char const * const * rows = _glyphs[glyph];
+	char const * const * rows = Glyph_Rows[glyph];
 	int const left = well.X + 5;
-	int const top = well.Y + (well.Height - 10) / 2;
+	int const top = well.Y + (well.Height - HUD_GLYPH_HEIGHT) / 2;
 	int const shadow = DSurface::Build_Hicolor_Pixel(RGBClass(0, 0, 0));
 	int const pixel = DSurface::Build_Hicolor_Pixel(color);
 	for (int pass = 0; pass < 2; pass++) {
-		for (int y = 0; y < 10; y++) {
-			for (int x = 0; x < 8; x++) {
+		for (int y = 0; y < HUD_GLYPH_HEIGHT; y++) {
+			for (int x = 0; x < HUD_GLYPH_WIDTH; x++) {
 				if (rows[y][x] == '#') {
 					surface.Put_Pixel(Point2D(left + x + 1 - pass, top + y + 1 - pass), pass == 0 ? shadow : pixel);
 				}
 			}
 		}
 	}
+}
+
+
+std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const & color)
+{
+	int const width = HUD_GLYPH_WIDTH + 1;
+	std::vector<std::uint8_t> rgba((size_t)width * (HUD_GLYPH_HEIGHT + 1) * 4, 0);
+	char const * const * rows = Glyph_Rows[glyph];
+	for (int pass = 0; pass < 2; pass++) {
+		RGBClass const ink = pass == 0 ? RGBClass(0, 0, 0) : color;
+		for (int y = 0; y < HUD_GLYPH_HEIGHT; y++) {
+			for (int x = 0; x < HUD_GLYPH_WIDTH; x++) {
+				if (rows[y][x] == '#') {
+					std::uint8_t * pixel = &rgba[((size_t)(y + 1 - pass) * width + (x + 1 - pass)) * 4];
+					pixel[0] = (std::uint8_t)ink.Get_Red();
+					pixel[1] = (std::uint8_t)ink.Get_Green();
+					pixel[2] = (std::uint8_t)ink.Get_Blue();
+					pixel[3] = 255;
+				}
+			}
+		}
+	}
+	return(rgba);
+}
+
+
+bool Hud_Panel_Picture(Rect const & part, bool translucent, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba)
+{
+	Rect const area = SidebarSurface != NULL ? Intersect(SidebarSurface->Get_Rect(), part) : Rect(0, 0, 0, 0);
+	if (!area.Is_Valid() || area.Width != part.Width || area.Height != part.Height) {
+		return(false);
+	}
+
+	std::vector<unsigned short> pixels((size_t)part.Width * part.Height);
+	{
+		SurfaceLock lock(*SidebarSurface);
+		unsigned short const * source = lock.As<unsigned short const>();
+		if (source == NULL || SidebarSurface->Bytes_Per_Pixel() != 2) {
+			return(false);
+		}
+		int const stride = SidebarSurface->Stride() / 2;
+		for (int y = 0; y < part.Height; y++) {
+			std::memcpy(&pixels[(size_t)y * part.Width], source + (part.Y + y) * stride + part.X, (size_t)part.Width * sizeof(unsigned short));
+		}
+	}
+	if (pixels == last) {
+		return(false);
+	}
+	last = std::move(pixels);
+
+	unsigned short const fill = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Fill_Color()));
+	unsigned short const well = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
+	int const alpha = translucent ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
+	rgba.resize(last.size() * 4);
+	for (size_t index = 0; index < last.size(); index++) {
+		unsigned short const pixel = last[index];
+		int const opacity = (pixel == fill || pixel == well) ? alpha : 255;
+		RGBClass const colour = DSurface::Deconstruct_Hicolor_Pixel(pixel);
+		std::uint8_t * out = &rgba[index * 4];
+		out[0] = (std::uint8_t)(colour.Get_Red() * opacity / 255);
+		out[1] = (std::uint8_t)(colour.Get_Green() * opacity / 255);
+		out[2] = (std::uint8_t)(colour.Get_Blue() * opacity / 255);
+		out[3] = (std::uint8_t)opacity;
+	}
+	return(true);
 }
 
 

@@ -218,7 +218,7 @@ void TabClass::Draw_Credits_Tab(void)
 	if (Modern_Interface()) {
 		Draw_Hud_Well(*SidebarSurface, Hud_Layout().Credits);
 		if (PlayerPtr != NULL && !PlayerPtr->IsObserver) {
-			Draw_Hud_Glyph(*SidebarSurface, Hud_Layout().Credits, HUD_GLYPH_CREDITS, RGBClass(255, 170, 57));
+			Draw_Hud_Glyph(*SidebarSurface, Hud_Layout().Credits, HUD_GLYPH_CREDITS, Hud_Glyph_Color(HUD_GLYPH_CREDITS));
 		}
 	} else if (CreditsShape != NULL) {
 		Draw_Shape(*SidebarSurface, *SidebarDrawer, CreditsShape, 0, Point2D(0, 0), SidebarSurface->Get_Rect());

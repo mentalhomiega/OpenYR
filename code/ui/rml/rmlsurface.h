@@ -31,6 +31,10 @@ class UIRmlSurfaceElementClass : public Rml::Element
 		virtual ~UIRmlSurfaceElementClass(void) override;
 		void Set_Image(int width, int height, std::vector<std::uint8_t> pixels);
 
+		// Draws the picture at its own size stretched over the whole content box, so the renderer's sampling magnifies it,
+		// instead of a copy scaled to fit the box on the processor. For a picture that changes often.
+		void Set_Stretched(bool stretched);
+
 	protected:
 		virtual void OnRender(void) override;
 		virtual void OnResize(void) override;
@@ -43,6 +47,7 @@ class UIRmlSurfaceElementClass : public Rml::Element
 		int DrawnWidth;
 		int DrawnHeight;
 		std::vector<std::uint8_t> Pixels;
+		bool Stretched = false;
 		Rml::CallbackTexture Picture;
 		Rml::Geometry Shape;
 		bool Dirty;

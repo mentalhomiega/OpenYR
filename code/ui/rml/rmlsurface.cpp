@@ -63,6 +63,16 @@ void UIRmlSurfaceElementClass::Set_Image(int width, int height, std::vector<std:
 }
 
 
+void UIRmlSurfaceElementClass::Set_Stretched(bool stretched)
+{
+	if (Stretched != stretched) {
+		Stretched = stretched;
+		Picture.Release();
+		Dirty = true;
+	}
+}
+
+
 void UIRmlSurfaceElementClass::OnRender(void)
 {
 	if (Dirty) {
@@ -101,20 +111,26 @@ void UIRmlSurfaceElementClass::Generate_Geometry(void)
 	int y = 0;
 	int width = 0;
 	int height = 0;
-	if (!UI_Surface_Fit(Width, Height, (int)size.x, (int)size.y, x, y, width, height)) {
+	if (Stretched) {
+		width = (int)size.x;
+		height = (int)size.y;
+	} else if (!UI_Surface_Fit(Width, Height, (int)size.x, (int)size.y, x, y, width, height)) {
 		Picture.Release();
 		return;
 	}
 
 	if (!Picture || DrawnWidth != width || DrawnHeight != height) {
 		std::vector<std::uint8_t> drawn;
-		if (!UI_Scale_RGBA_Nearest(std::span<std::uint8_t const>(Pixels.data(), Pixels.size()), Width, Height, width, height, drawn)) {
+		Rml::Vector2i dimensions(width, height);
+		if (Stretched) {
+			drawn = Pixels;
+			dimensions = Rml::Vector2i(Width, Height);
+		} else if (!UI_Scale_RGBA_Nearest(std::span<std::uint8_t const>(Pixels.data(), Pixels.size()), Width, Height, width, height, drawn)) {
 			Picture.Release();
 			return;
 		}
 
-		Rml::Vector2i dimensions(width, height);
-		Picture = manager->MakeCallbackTexture([drawn, dimensions](Rml::CallbackTextureInterface const & interface) {
+		Picture = manager->MakeCallbackTexture([drawn = std::move(drawn), dimensions](Rml::CallbackTextureInterface const & interface) {
 			return(interface.GenerateTexture(Rml::Span<const Rml::byte>(drawn.data(), drawn.size()), dimensions));
 		});
 		DrawnWidth = width;

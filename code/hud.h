@@ -11,6 +11,7 @@
 
 #include "rect.h"
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -148,15 +149,36 @@ int Hud_Active_Pixel(void);		// The side colour lightened, to mark the chosen ic
 void Hud_Frame_Colors(RGBClass & border, RGBClass & shade);
 RGBClass Hud_Active_Color(void);
 RGBClass Hud_Fill_Color(void);
+RGBClass Hud_Well_Color(void);
+RGBClass Hud_Well_Line_Color(void);
+RGBClass Hud_Flash_Color(void);		// The outline of a tab that holds a finished item.
 int Hud_Flash_Pixel(void);
 
 enum HudGlyphType {
 	HUD_GLYPH_CREDITS,
-	HUD_GLYPH_POWER
+	HUD_GLYPH_POWER,
+	HUD_GLYPH_POWER_SHORT		// The power symbol with its middle bar broken, for a base that uses more power than it makes.
 };
+
+enum HudGlyphSize {
+	HUD_GLYPH_WIDTH=8,
+	HUD_GLYPH_HEIGHT=10
+};
+
+// The colour each readout symbol is drawn in.
+RGBClass Hud_Glyph_Color(HudGlyphType glyph);
 
 // Draws a small credits or power symbol with a drop shadow at the left end of a readout well.
 void Draw_Hud_Glyph(Surface & surface, Rect const & well, HudGlyphType glyph, RGBClass const & color);
+
+// The same symbol with its drop shadow as straight RGBA pixels, one pixel wider and taller than the symbol.
+std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const & color);
+
+// Copies a part of the sidebar surface as RGBA pixels with premultiplied alpha, for a document to show, when it differs
+// from last, which then holds its pixels. With translucent set, the panel background and well colours take
+// Options.SidebarOpacity, as Blit_Hud_Panel blends them; every other pixel is opaque. Returns false when the part is
+// unchanged or not wholly on the surface, and rgba is then left as it was.
+bool Hud_Panel_Picture(Rect const & part, bool translucent, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba);
 
 // Fills a rectangle with the panel background colour.
 void Draw_Hud_Fill(Surface & surface, Rect const & rect);
