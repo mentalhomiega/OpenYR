@@ -1,0 +1,24 @@
+; The test mod hud-mod-layout gives the command bar DefaultScale=150. In a game with HudFramework=yes the Interface page sets the bar's size to 200, which is the player's value over the mod's default, and then Reset element, which returns the mod's default. OK then saves: the file holds no Scale key for the bar, since the value is the mod's default.
+; Expected: the command-bar line is 297x57 (150 percent) at the start, 396x76 (200 percent) after the slider is set, 297x57 after Reset element and again after OK, and the settings file line after OK reads "(none)" for HudCommandBar Scale. A second run with a settings file that holds [HudCommandBar] Scale=200 shows 396x76 at the start.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-mod-defaults.txt -Mods src-agent30/tests/autotest/hud-mod-layout -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST hudlayout command-bar|AUTOTEST settingsfile|UISCRIPT (click|set)|no such|Exception"
+10 command CenterBase
+20 hudlayout
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-command-bar
+ui wait 500
+ui set scale 200
+ui wait 500
+ui hudlayout
+ui click reset-element
+ui wait 500
+ui hudlayout
+ui click footer-ok
+ui wait 1000
+ui settingsfile HudCommandBar Scale
+ui hudlayout
+ui quit

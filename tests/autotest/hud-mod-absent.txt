@@ -1,0 +1,10 @@
+; HudFramework=yes with the test mod hud-mod-absent, whose hud.ini marks the messages absent in the modern style and tries the same for the radar, which the game draws itself. A chat line is up.
+; Expected: the hudlayout line for messages reads "messages document absent" and hudtexts logs no messages document text; the radar keeps its rectangle, and the log has one INI check finding for [radar.Modern] Absent=yes. Without -Mods the messages are laid out at 0,0 and the text is listed.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-mod-absent.txt -Mods src-agent30/tests/autotest/hud-mod-absent -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST hudlayout (messages|radar)|AUTOTEST hud (text|documents)|INI check: .*hud|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+40 message 900 Hello from the test
+50 hudlayout
+51 hudtexts
+60 quit
