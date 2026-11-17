@@ -39,6 +39,31 @@ body.hud-modern .line
 	font-size: 0.8em;
 }
 
+/* The classic interface style draws its lines as the old code does: the plate layer is the glyphs again in black, one pixel
+   to the right and below, and behind each line of a document marked "boxed" a solid black box exactly as wide as the text,
+   with no padding. The modern style keeps the translucent plate of hudlines.rcss. */
+body.hud-classic .text
+{
+	padding: 0;
+	margin: 0;
+}
+
+body.hud-classic .plate .text
+{
+	position: relative;
+	left: 1px;
+	top: 1px;
+	color: #000000;
+	background-color: transparent;
+}
+
+body.hud-classic.boxed .plate .text
+{
+	left: 0;
+	top: 0;
+	background-color: #000000;
+}
+
 /* A picture the game drew, such as the classic sidebar, placed and sized from the model. */
 .picture
 {

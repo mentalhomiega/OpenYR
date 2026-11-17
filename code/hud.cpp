@@ -678,6 +678,14 @@ std::uint32_t const * Picture_Colours(bool replicated)
 }
 
 
+RGBClass Hud_Frame_Color(RGBClass const & rgb)
+{
+	std::uint8_t bytes[4];
+	std::memcpy(bytes, &Picture_Colours(Video_Frame_Replicates_Bits())[DSurface::Build_Hicolor_Pixel(rgb) & 0xFFFF], 4);
+	return(RGBClass(bytes[0], bytes[1], bytes[2]));
+}
+
+
 bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba)
 {
 	if (!Sidebar_Part_Changed(part, last)) {

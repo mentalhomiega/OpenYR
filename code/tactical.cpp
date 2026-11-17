@@ -4725,15 +4725,17 @@ static void Format_Timer_Line(char * buffer, std::size_t size, char const * labe
 Tactical::SuperTimerLayout Tactical::Super_Timer_Layout(void)
 {
 	HudLayoutInput input;
-	input.Width = VisibleRect.Width;
-	input.Height = VisibleRect.Height;
 	input.Modern = Modern_Interface();
+	// The classic layout counts the sidebar, which the visible map leaves out.
+	int const side = input.Modern ? 0 : SidebarClass::SIDE_WIDTH;
+	input.Width = VisibleRect.Width + side;
+	input.Height = VisibleRect.Height;
 	HudLayoutClass layout(input);
 
 	bool const right = Hud_Placement_Rule(HUD_TIMERS, input.Modern).X.Edge == HudEdge::END;
 	int const x = layout.Anchor(HUD_TIMERS, false);
 	int const bottom = layout.Anchor(HUD_TIMERS, true);
-	return(SuperTimerLayout{right, right ? input.Width - x : x, input.Height - bottom, HUD_TIMER_LINE_HEIGHT});
+	return(SuperTimerLayout{right, right ? input.Width - side - x : x, input.Height - bottom, HUD_TIMER_LINE_HEIGHT});
 }
 
 

@@ -20,7 +20,6 @@
 #include "playerdisplay.h"
 #include "scheme.h"
 #include "tactical.h"
-#include "ui/screens/colorpick/uicolorpick.h"
 
 
 namespace
@@ -46,7 +45,7 @@ class UIHudTimersClass : public UIHudLinesClass
 			if (TacticalMap != nullptr) {
 				std::vector<Tactical::SuperTimerLine> const lines = TacticalMap->Super_Timer_Lines();
 				for (auto line = lines.rbegin(); line != lines.rend(); ++line) {
-					rows.push_back({line->Text, UI_Color_CSS(Scheme_Text_RGB(*line->Scheme))});
+					rows.push_back({line->Text, UI_Hud_Line_Color(Scheme_Text_RGB(*line->Scheme))});
 				}
 			}
 			return(rows);

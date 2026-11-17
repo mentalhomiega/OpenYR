@@ -13,6 +13,15 @@
 
 #include "ui/hud/uihudlines.h"
 
+#include "hud.h"
+#include "ui/screens/colorpick/uicolorpick.h"
+
+
+std::string UI_Hud_Line_Color(RGBClass const & rgb)
+{
+	return(UI_Color_CSS(Modern_Interface() ? rgb : Hud_Frame_Color(rgb)));
+}
+
 
 UIHudLinesClass::UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, TextPrintType font, int line_height) :
 	UIHudElementClass(presenter, id, document, model),

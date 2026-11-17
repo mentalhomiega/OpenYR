@@ -201,6 +201,9 @@ enum class HudPictureType {
 // is then left as it was.
 bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba);
 
+// The colour as the frame shows it: reduced to the frame's 565 pixel and widened as the presenter widens the frame.
+RGBClass Hud_Frame_Color(RGBClass const & rgb);
+
 // Fills a rectangle with the panel background colour.
 void Draw_Hud_Fill(Surface & surface, Rect const & rect);
 

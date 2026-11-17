@@ -18,7 +18,6 @@
 #include "playerdisplay.h"
 #include "replay.h"
 #include "scheme.h"
-#include "ui/screens/colorpick/uicolorpick.h"
 
 
 namespace
@@ -40,7 +39,7 @@ class UIHudReplayClass : public UIHudLinesClass
 	protected:
 		virtual std::vector<UIHudLine> Lines(void) override
 		{
-			return(std::vector<UIHudLine>{{Replay_Label_Text(), UI_Color_CSS(Scheme_Text_RGB(*Fetch_Scheme_By_Name("Yellow")))}});
+			return(std::vector<UIHudLine>{{Replay_Label_Text(), UI_Hud_Line_Color(Scheme_Text_RGB(*Fetch_Scheme_By_Name("Yellow")))}});
 		}
 };
 

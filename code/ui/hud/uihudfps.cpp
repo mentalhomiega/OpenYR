@@ -18,7 +18,6 @@
 #include "hud.h"
 #include "playerdisplay.h"
 #include "scheme.h"
-#include "ui/screens/colorpick/uicolorpick.h"
 
 
 namespace
@@ -40,7 +39,7 @@ class UIHudFpsClass : public UIHudLinesClass
 	protected:
 		virtual std::vector<UIHudLine> Lines(void) override
 		{
-			std::string const color = UI_Color_CSS(Scheme_Text_RGB(*Fetch_Scheme_By_Name("Grey")));
+			std::string const color = UI_Hud_Line_Color(Scheme_Text_RGB(*Fetch_Scheme_By_Name("Grey")));
 			std::vector<UIHudLine> rows;
 			for (std::string const & text : Hud_Frame_Rate_Lines()) {
 				rows.push_back({text, color});

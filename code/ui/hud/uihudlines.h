@@ -18,6 +18,11 @@
 #include <vector>
 
 
+// The CSS color of a line of text in the scheme's color. The classic style shows it as the code-drawn text does, as the
+// frame's pixel holds it (Hud_Frame_Color).
+std::string UI_Hud_Line_Color(RGBClass const & rgb);
+
+
 struct UIHudLine
 {
 	std::string Text;

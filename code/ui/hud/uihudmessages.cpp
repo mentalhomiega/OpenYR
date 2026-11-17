@@ -21,7 +21,6 @@
 #include "playerdisplay.h"
 #include "scheme.h"
 #include "session.h"
-#include "ui/screens/colorpick/uicolorpick.h"
 
 
 namespace
@@ -44,7 +43,7 @@ class UIHudMessagesClass : public UIHudLinesClass
 		{
 			std::vector<UIHudLine> rows;
 			for (MessageLineType const & line : Session.Messages.Display_Lines()) {
-				rows.push_back({line.Text, UI_Color_CSS(Scheme_Text_RGB(*ColorSchemes[line.Color]))});
+				rows.push_back({line.Text, UI_Hud_Line_Color(Scheme_Text_RGB(*ColorSchemes[line.Color]))});
 			}
 			return(rows);
 		}
