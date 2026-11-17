@@ -368,9 +368,7 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 
 	} else if (intent.Name == "resetall") {
 		for (std::size_t each = 0; each < Ids.size(); each++) {
-			if (!State.Elements[each].Ignored) {
-				Reset_Element((int)each);
-			}
+			Reset_Element((int)each);
 		}
 		Build_Rows();
 		Update_Preview();

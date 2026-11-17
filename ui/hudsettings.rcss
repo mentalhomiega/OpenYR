@@ -136,7 +136,7 @@ body.page-hud .section
 body.page-hud #elements
 {
 	width: 100%;
-	height: 140dp;
+	height: 184dp;
 	margin-bottom: 4dp;
 }
 

@@ -7,6 +7,6 @@ when_omitted:
   value: "no"
 ---
 
-`HudFramework=yes` draws the superweapon and mission timers from an interface document instead of with code. The key is read from the `[Options]` section of `RA2MD.INI`, and the Graphics page of the settings sets it with the switch **Document-drawn HUD (experimental)**.
+`HudFramework=yes` draws the superweapon and mission timers from an interface document instead of with code. The key is read from the `[Options]` section of `RA2MD.INI`, and the Interface page of the settings sets it with the switch **Document-drawn HUD (experimental)**.
 
 The timers show the same lines in the same place and colours, but in the interface font with a dark backing behind each line. The document is loaded when a game starts drawing frames after the change, and it is unloaded at the menus. With the key off, no document is loaded and the code draws the timers as before.

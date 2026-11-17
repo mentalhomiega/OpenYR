@@ -1,0 +1,36 @@
+; The Interface page with the document-drawn HUD off, which is the default. Each element is listed with a reason, its controls are greyed
+; and changing one does nothing: the timers rectangle stays at 6,670. Ticking the HUD switch frees the controls, which then move the
+; rectangle at once, and Back puts everything back, including the switch.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/interface-page-disabled.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST hudlayout (frame|timers)|AUTOTEST checked|UISCRIPT (click|set|waitfor|shot)|no such|Exception"
+; Expected: hud-framework 0, the timers at 6,670, still 6,670 after the greyed slider is set, hud-framework 1 after the tick, 106,670
+; after the slider is set again, and hud-framework 0 and 6,670 after Back and a reopen.
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui waitfor element-timers
+ui checked hud-framework
+ui click element-timers
+ui wait 500
+ui hudlayout
+ui set offset-x 100
+ui wait 500
+ui hudlayout
+ui shot interface-disabled
+ui click hud-framework
+ui wait 500
+ui checked hud-framework
+ui set offset-x 100
+ui wait 500
+ui hudlayout
+ui click footer-cancel
+ui wait 1000
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui checked hud-framework
+ui hudlayout
+ui quit

@@ -703,7 +703,7 @@ body.page-hud[data-model="hudsettings"] .setting > .value
 
 body.page-hud[data-model="hudsettings"] #elements
 {
-	height: 172dp;
+	height: 184dp;
 }
 
 body.page-hud[data-model="hudsettings"] #description

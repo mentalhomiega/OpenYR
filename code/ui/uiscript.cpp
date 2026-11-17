@@ -611,24 +611,34 @@ bool Step_Settingsfile(Rml::Context *, UIStepType const & step, long long)
 }
 
 
-// "id dx dy" drags from the centre of the element by that many window pixels, with the button held, as a player's drag arrives.
+// "id dx dy [fx fy]" drags from a point of the element, the centre unless fractions of its box are given, by that many window pixels
+// with the button held, as a player's drag arrives.
 bool Step_Drag(Rml::Context * context, UIStepType const & step, long long now)
 {
 	std::istringstream fields(step.Argument);
 	std::string id;
 	int dx = 0;
 	int dy = 0;
+	float fx = 0.5f;
+	float fy = 0.5f;
 	fields >> id >> dx >> dy;
+	bool const distance = !fields.fail();
+	float from_x = 0.0f;
+	float from_y = 0.0f;
+	if (fields >> from_x >> from_y) {
+		fx = from_x;
+		fy = from_y;
+	}
 	Rml::Element * element = Find_Element(context, id);
-	if (element == nullptr || fields.fail()) {
+	if (element == nullptr || !distance) {
 		Log_No_Element(step, " or no distance");
 		return(false);
 	}
 
 	Rml::Vector2f const origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
 	Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
-	int const x = (int)(origin.x + size.x / 2);
-	int const y = (int)(origin.y + size.y / 2);
+	int const x = (int)(origin.x + fx * size.x);
+	int const y = (int)(origin.y + fy * size.y);
 	context->ProcessMouseMove(x, y, 0);
 	context->ProcessMouseButtonDown(0, 0);
 	for (int part = 1; part <= 4; part++) {

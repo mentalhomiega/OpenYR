@@ -111,7 +111,7 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
 `[Options] HudFramework=yes` draws the superweapon and mission timers, the ShowFPS counts and the modern command bar from
 RmlUi documents in `ui/`, and places the frame graph by its element settings. The default `no` loads no document and
-draws as before. The setting is a row on the Graphics page, and a change takes effect on the next interface pass.
+draws as before. The switch is on the Interface page of the settings ([below](#the-interface-page)), and a change takes effect on the next interface pass.
 
 | Element | Kind | Document | What shows |
 |---|---|---|---|
@@ -235,8 +235,8 @@ case, so the timers' keys are in `[HudTimers]`:
 The defaults leave the interface as it was. The keys are made from the table with the settings registry's `Setting`
 rows ([SETTINGS.md](SETTINGS.md)) and held in `Options.HudElements`. Each key is also a settings preview named after its
 section and key, such as `HudTimers.OffsetX`: a preview changes the layout at once, and a revert, as Cancel on a
-settings screen does, puts back the saved value. The autotest commands `hudpreview` and `hudrevert` do the same. No
-settings page shows these keys yet.
+settings screen does, puts back the saved value. `HudFramework` has a preview of its own. The autotest commands
+`hudpreview` and `hudrevert` do the same. The Interface page shows these keys.
 
 An interface unit is a pixel of the frame before `InterfaceScale` magnifies it: one unit is `InterfaceScale` window
 pixels. The layout works in these units, so one offset gives the same layout at 1080 and 2160 lines, where the
@@ -247,6 +247,41 @@ The timers, the counts, the frame graph and the modern command bar take settings
 follow all four, and the graph follows them as far as it can (see above). With `HudFramework=no` the old drawing
 ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's rows and opacity stay the `SidebarRows` and `SidebarOpacity`
 keys.
+
+### The Interface page
+
+The Interface page of the settings screen is made from the element table; no element has code of its own on it. It is a
+tab of the Settings screen in the modern menu style. In the classic menu style it opens from the Interface layout button
+of the options page at the main menu, and from the Interface button of the Game Controls dialog in a game. It holds:
+
+- the `HudFramework` switch, labelled as experimental, from its row in `Settings[]`;
+- the list of elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
+  its `Name` with the dashes turned to spaces);
+- the controls of the picked element: horizontal and vertical position, size, opacity and whether it is shown, each only
+  when the element's `Settings` field names it, from the same generated rows the settings file keys are made from;
+- Reset element, which puts back the picked element's defaults, and Reset all, which puts back every element's.
+
+An element whose settings are ignored stays in the list with a one-line reason under its name, struck through, and its
+controls are greyed. The reason is "Turn on the document-drawn HUD to use these settings." while the switch on the page is
+off, and a note that the classic interface draws the element itself when its kind in the interface style is `old`.
+
+Each change goes through the settings preview hook: the page previews the changed key, so the element moves, grows or
+fades on the screen as the control moves, and Back reverts every preview. OK keeps the settings of every element and the
+switch, and the settings are saved when the Settings screen closes.
+
+In a game the page leaves the screen clear. The picked element is marked by a dashed rectangle with a bracket at each
+corner and its name above it, drawn as shapes in white with a black edge, so it reads without colour. Dragging the
+outline moves the element: the offsets follow the pointer in whole interface units, a screen edge or the screen's
+centre pulls the element's matching edge or centre when it is within 6 units, and at least 16 units of the element
+(or all of a smaller one) stay on the screen. With the outline focused, the arrow keys move the element 1 unit, and
+Shift 10. An element with no size now, such as the timers with none running, is marked as a box of 48 by 14 units held
+to the same edge. At the main menu the page draws a mock of the screen at the current frame size instead, with the
+build panel, the elements that take settings, and the picked one marked in the same way. The mock follows the controls
+as the outline does. The mock does not take a drag.
+
+The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
+scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
+`interface-page-classic-ingame` in `tests/autotest/`.
 
 ## Steps
 
