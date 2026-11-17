@@ -58,6 +58,23 @@ body.page-hud #tabs
 	pointer-events: none;
 }
 
+/* The widths of the tab column (with its padding and border) and the panel, in dp, are also in PAGE_TABS_DP and PAGE_PANEL_DP of uihudsettings.cpp. In a game the page
+   moves aside from a picked element it would cover: the tab column to the left of the panel, or the panel to the right of
+   the tab column. */
+.page-hud.dock-right #tabs
+{
+	left: auto;
+	right: 400dp;
+	border-right-width: 0;
+	border-left: 1dp var(--t-column-edge, #3b2f55);
+}
+
+.page-hud.dock-left #hudpanel
+{
+	right: auto;
+	left: 225dp;
+}
+
 .page-hud #hudstage
 {
 	position: absolute;

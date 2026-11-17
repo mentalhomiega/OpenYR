@@ -16,6 +16,7 @@
 #include "optionsettings.h"
 #include "ui/screens/hudsettings/uihudsettings.h"
 #include "ui/uienginehost.h"
+#include "ui/uitheme.h"
 #include "ui/uiview.h"
 #include "video.h"
 
@@ -76,6 +77,11 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			result.Height = input.Height;
 			float const scale = (float)Video_Get_Scale_Info().ScaleX;
 			result.Scale = (scale > 0.0f) ? scale : 1.0f;
+			float const reference_width = UI_Theme_Reference_Width();
+			float const reference_height = UI_Theme_Reference_Height();
+			if (!Options.IsClassicMenus && reference_width > 0.0f && reference_height > 0.0f && input.Width > 0 && input.Height > 0) {
+				result.PageRatio = std::min(input.Width * result.Scale / reference_width, input.Height * result.Scale / reference_height);
+			}
 
 			for (HudElementType const & element : Hud_Elements()) {
 				bool const settable = (element.Settings != 0);

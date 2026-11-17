@@ -415,9 +415,14 @@ to the same edge. At the main menu the page draws a mock of the screen at the cu
 build panel, the elements that take settings, and the picked one marked in the same way. The mock follows the controls
 as the outline does. The mock does not take a drag.
 
+In a game in the modern menu style the page is a tab column at the left edge and the settings panel at the right. When the
+picked element reaches under the tab column, both go to the right edge, the tab column beside the panel; when it reaches
+under the panel, both go to the left edge, the panel beside the tab column. An element under both leaves the page where
+it is (`interface-page-dock`).
+
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
-`interface-page-classic-ingame` and `interface-page-classic-sidebar` in `tests/autotest/`.
+`interface-page-classic-ingame`, `interface-page-classic-sidebar` and `interface-page-dock` in `tests/autotest/`.
 
 ## Restyling the HUD from a mod
 

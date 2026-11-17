@@ -57,6 +57,7 @@ struct UIHudLayoutType
 	int Width = 0;
 	int Height = 0;
 	float Scale = 1.0f;
+	float PageRatio = 0.0f;		// Window pixels in a dp of the page, or 0 where the page is not a tab column and a panel (the classic menu style).
 	std::vector<UIHudBoxType> Boxes;
 };
 
@@ -112,6 +113,10 @@ struct UIHudSettingsState
 	std::string HitWidth = "0px";
 	std::string HitHeight = "0px";
 	std::string HitClasses = "outline-hit hidden";
+	// In a game the page moves aside from the picked element: the tab column beside the build panel at the right edge, or
+	// the build panel beside the tab column at the left edge.
+	bool DockRight = false;
+	bool DockLeft = false;
 };
 
 

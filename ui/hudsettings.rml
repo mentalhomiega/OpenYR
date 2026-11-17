@@ -20,7 +20,7 @@
 	<link type="text/rcss" href="setting-preview.rcss"/>
 	<link type="text/rcss" href="hudsettings.rcss"/>
 </head>
-<body template="dialog" class="page-settings page-hud settings-backdrop" reveal="none" data-model="hudsettings" data-class-ingame="ingame">
+<body template="dialog" class="page-settings page-hud settings-backdrop" reveal="none" data-model="hudsettings" data-class-ingame="ingame" data-class-dock-right="dockright" data-class-dock-left="dockleft">
 	<div id="hudstage">
 		<div id="outline" data-if="ingame">
 			<div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div>

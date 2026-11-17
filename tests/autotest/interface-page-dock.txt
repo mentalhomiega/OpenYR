@@ -1,0 +1,35 @@
+; The Interface page in a game moves aside from the element picked. The timers stand at the left edge, under the tab column, so the tab column
+; goes to the left of the panel at the right edge; the build panel stands at the right edge, under the panel, so the panel goes to the right of
+; the tab column at the left edge; the messages stand across the screen under both, so the page stays where it is.
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/interface-page-dock.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (timers|build-panel|messages)|UISCRIPT   box #(tabs|hudpanel|outline-hit) |Exception"
+; Expected: with the timers picked, tabs stand at x 655, 225 wide, left of the panel at 880, and the outline at 6,654 clear of both; with the build panel picked,
+; hudpanel stands at x 225, right of the tabs at 0, and the outline at 1030,0 is clear of it; with the messages picked, which fill the screen's width, the tabs stand at 0 and hudpanel at 880.
+10 command CenterBase
+40 grant NukeSpecial
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-timers
+ui wait 500
+ui hudlayout
+ui box tabs
+ui box hudpanel
+ui box outline-hit
+ui click element-build-panel
+ui wait 500
+ui hudlayout
+ui box tabs
+ui box hudpanel
+ui box outline-hit
+ui click element-messages
+ui wait 500
+ui hudlayout
+ui box tabs
+ui box hudpanel
+ui box outline-hit
+ui click footer-cancel
+ui wait 1500
+ui quit

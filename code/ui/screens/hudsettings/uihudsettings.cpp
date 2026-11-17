@@ -41,6 +41,10 @@ constexpr int KEEP_ON_SCREEN = 16;
 
 constexpr int OFFSET_LIMIT = 4096;
 constexpr int MOCK_WIDTH = 360;
+
+// The widths of the page's tab column and panel in dp, as ui/themes/modern/theme.rcss and ui/hudsettings.rcss set them.
+constexpr float PAGE_TABS_DP = 225.0f;
+constexpr float PAGE_PANEL_DP = 400.0f;
 constexpr int MOCK_CAPTION = 16;
 constexpr int MAX_DASHES = 60;
 
@@ -451,7 +455,26 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 			std::max(3.0f, box->Height * mock_scale) + 2 * margin, style, "dp");
 	}
 
+	bool dock_right = false;
+	bool dock_left = false;
+	if (box != nullptr && State.InGame && !State.Elements[index].Ignored && Layout.PageRatio > 0.0f) {
+		// The page is a tab column at the left edge and the build panel at the right; where the element stands under one of
+		// them, both go to the other side.
+		float const ratio = Layout.PageRatio;
+		float const left = box->X * scale;
+		float const right = (box->X + box->Width) * scale;
+		bool const under_tabs = left < PAGE_TABS_DP * ratio;
+		bool const under_panel = right > Layout.Width * scale - PAGE_PANEL_DP * ratio;
+		dock_right = under_tabs && !under_panel;
+		dock_left = under_panel && !under_tabs;
+	}
+
 	UI_Setting_Preview_Pad(next, State.Preview.Shapes.size());
+	if (dock_right != State.DockRight || dock_left != State.DockLeft) {
+		State.DockRight = dock_right;
+		State.DockLeft = dock_left;
+		PreviewChanged = true;
+	}
 	if (next.Caption != State.Preview.Caption || next.Shapes != State.Preview.Shapes || hit_left != State.HitLeft || hit_top != State.HitTop
 		|| hit_width != State.HitWidth || hit_height != State.HitHeight || hit_classes != State.HitClasses) {
 		State.Preview = std::move(next);
@@ -485,7 +508,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			}
 			if (Data.PreviewChanged) {
 				Data.PreviewChanged = false;
-				Dirty({"preview", "hitleft", "hittop", "hitwidth", "hitheight", "hitclasses"});
+				Dirty({"preview", "hitleft", "hittop", "hitwidth", "hitheight", "hitclasses", "dockright", "dockleft"});
 			}
 		}
 
@@ -515,7 +538,9 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 				&& model.Bind("hittop", &state.HitTop)
 				&& model.Bind("hitwidth", &state.HitWidth)
 				&& model.Bind("hitheight", &state.HitHeight)
-				&& model.Bind("hitclasses", &state.HitClasses));
+				&& model.Bind("hitclasses", &state.HitClasses)
+				&& model.Bind("dockright", &state.DockRight)
+				&& model.Bind("dockleft", &state.DockLeft));
 		}
 
 		virtual void Loaded(void) override
