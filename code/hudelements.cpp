@@ -196,14 +196,14 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The modern bar is a document and takes the settings. The classic strip stays old code, which places its own buttons.
-		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Label = "Command bar", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::COMMAND_BAR_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(COMMAND_BAR_FRAME_HEIGHT)), HudTip::ABOVE_ELEMENT),
 		.Classic = Reported(HudReport::COMMAND_BAR_STRIP, HudTip::UNDER_POINTER),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
 	},
 	{
 		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right.
-		.Id = HUD_TIMERS, .Name = "timers", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_TIMERS, .Name = "timers", .Label = "Timers", .Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, -TIMERS_ABOVE_BOTTOM, Measured(HudMeasure::TIMER_HEIGHT))),
 		.Classic = Laid_Out(At(HUD_SCREEN, END, END, -CLASSIC_TIMERS_INSET, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::TIMER_HEIGHT))),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_TIMERS,
@@ -222,13 +222,13 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The ShowFPS counts: the render rate and the game rate.
-		.Id = HUD_FPS, .Name = "fps", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_FPS, .Name = "fps", .Label = "Frame rate counts", .Kind = HudKind::DOCUMENT,
 		.Modern = Fps_Placement, .Classic = Fps_Placement,
 		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},
 	{
 		// The ShowFrameGraph graph, under the counts. The game draws it on the frame.
-		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Kind = HudKind::GAME,
+		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Label = "Frame time graph", .Kind = HudKind::GAME,
 		.Modern = Frame_Graph_Placement, .Classic = Frame_Graph_Placement,
 		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},

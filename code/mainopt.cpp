@@ -37,6 +37,7 @@
 #include "surface.h"
 #include "ui/screens/classicopt/uiclassicopt.h"
 #include "ui/screens/display/uidisplay.h"
+#include "ui/screens/hudsettings/uihudsettings.h"
 #include "ui/screens/mainopt/uimainopt.h"
 #include "ui/screens/mods/uimods.h"
 #include "ui/screens/settingspage/uisettingspage.h"
@@ -84,6 +85,9 @@ static bool Classic_Options_Page(void)
 			reopen = true;
 		} else if (outcome.Next == UIClassicOptionsPresenterClass::NEXT_MODS) {
 			UI_Mods_Dialog();
+			reopen = true;
+		} else if (outcome.Next == UIClassicOptionsPresenterClass::NEXT_INTERFACE) {
+			UI_Hud_Settings_Dialog();
 			reopen = true;
 		}
 

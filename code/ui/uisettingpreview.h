@@ -32,6 +32,8 @@ struct UISettingPreviewShape
 	std::string Top;
 	std::string Width;
 	std::string Height;
+
+	bool operator==(UISettingPreviewShape const &) const = default;
 };
 
 // A mock of what a setting changes. The caption is drawn above the shapes, and the shapes are placed

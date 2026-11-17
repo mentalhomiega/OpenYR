@@ -71,7 +71,8 @@ class UIClassicOptionsPresenterClass : public UIPresenterClass
 		enum NextType {
 			NEXT_NONE,
 			NEXT_KEYBOARD,
-			NEXT_MODS
+			NEXT_MODS,
+			NEXT_INTERFACE
 		};
 
 		// The sound service is heard as the volumes move and puts them back on Cancel.

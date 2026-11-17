@@ -61,6 +61,11 @@ void UIClassicOptionsPresenterClass::Execute(UIIntent const & intent)
 		Next = NEXT_MODS;
 		Result = UI_RESULT_ACCEPTED;
 
+	} else if (intent.Name == "interface") {
+		Apply();
+		Next = NEXT_INTERFACE;
+		Result = UI_RESULT_ACCEPTED;
+
 	} else if (intent.Name == "cancel") {
 		Sound.Restore_Changed_Volumes();
 		Result = UI_RESULT_CANCELLED;

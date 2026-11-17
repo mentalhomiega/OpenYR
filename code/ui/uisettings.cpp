@@ -18,6 +18,7 @@
 #include "optionsettings.h"
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
+#include "ui/screens/hudsettings/uihudsettings.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "ui/screens/mods/uimods.h"
 #include "ui/screens/settingspage/uisettingspage.h"
@@ -45,6 +46,7 @@ struct UISettingsSessionClass
 	std::unique_ptr<UISoundPresenterClass> Sound;
 	std::unique_ptr<UIKeyboardPresenterClass> Keyboard;
 	std::unique_ptr<UIModsPresenterClass> Mods;
+	std::unique_ptr<UIHudSettingsPresenterClass> Interface;
 	std::unique_ptr<UISettingsPagePresenterClass> Declared;
 
 	std::vector<std::unique_ptr<UIViewClass>> Views;
@@ -112,6 +114,12 @@ void Build_Session(UISettingsSessionClass & session, unsigned offered, UISetting
 		Add_Presenter(session, session.Mods.get());
 	}
 
+	if ((offered & (1u << UI_TAB_INTERFACE)) != 0) {
+		session.Interface = UI_Hud_Settings_New_Presenter();
+		Add_Page(session, UI_TAB_INTERFACE, Own_View(session, UI_Hud_Settings_View(*session.Interface)));
+		Add_Presenter(session, session.Interface.get());
+	}
+
 	std::span<SettingPage const> const declared = Option_Setting_Pages();
 	if (!declared.empty()) {
 		session.Declared = UI_Settings_Page_New_Presenter();
@@ -145,7 +153,7 @@ void UI_Settings_Run(UISettingsTab first)
 {
 	bool const ingame = GameActive;
 
-	unsigned offered = (1u << UI_TAB_GAME) | (1u << UI_TAB_DISPLAY) | (1u << UI_TAB_GRAPHICS) | (1u << UI_TAB_KEYBOARD) | (1u << UI_TAB_ACCESSIBILITY);
+	unsigned offered = (1u << UI_TAB_GAME) | (1u << UI_TAB_DISPLAY) | (1u << UI_TAB_GRAPHICS) | (1u << UI_TAB_INTERFACE) | (1u << UI_TAB_KEYBOARD) | (1u << UI_TAB_ACCESSIBILITY);
 	if (AudioEngine.Is_Available()) {
 		offered |= (1u << UI_TAB_AUDIO);
 	}

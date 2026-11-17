@@ -1156,7 +1156,7 @@ body.netgame #go, body.netgame #accept { left: 892dp; }
 	border: 0dp #00000000;
 }
 
-.settings #buttons > #sound, .settings #buttons > #keyboard
+.settings #buttons > #sound, .settings #buttons > #keyboard, .settings #buttons > #interface
 {
 	display: none;
 }

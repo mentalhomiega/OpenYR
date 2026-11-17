@@ -28,6 +28,11 @@
 #include "goptions.h"
 #include "hangwatch.h"
 #include "hud.h"
+#include "hudlayout.h"
+#include "_deploymentconfig.h"
+#include "ccfile.h"
+#include "deploymentconfig.h"
+#include "ini.h"
 #include "init.h"
 #include "monotonic.h"
 
@@ -582,6 +587,68 @@ bool Step_Hudtexts(Rml::Context * context, UIStepType const &, long long)
 }
 
 
+bool Step_Hudlayout(Rml::Context *, UIStepType const &, long long)
+{
+	Hud_Log_Layout();
+	return(false);
+}
+
+
+// "Section Key" logs the value the settings file holds on disk.
+bool Step_Settingsfile(Rml::Context *, UIStepType const & step, long long)
+{
+	std::istringstream fields(step.Argument);
+	std::string section;
+	std::string key;
+	fields >> section >> key;
+	INIClass saved;
+	CCFileClass file(DeploymentConfig.SettingsFile.c_str());
+	saved.Load(file, false);
+	char value[64];
+	saved.Get_String(section.c_str(), key.c_str(), "(none)", value, sizeof(value));
+	DebugString("AUTOTEST settingsfile %s %s %s\n", section.c_str(), key.c_str(), value);
+	return(false);
+}
+
+
+// "id dx dy [fx fy]" drags from a point of the element, the centre unless fractions of its box are given, by that many window pixels
+// with the button held, as a player's drag arrives.
+bool Step_Drag(Rml::Context * context, UIStepType const & step, long long now)
+{
+	std::istringstream fields(step.Argument);
+	std::string id;
+	int dx = 0;
+	int dy = 0;
+	float fx = 0.5f;
+	float fy = 0.5f;
+	fields >> id >> dx >> dy;
+	bool const distance = !fields.fail();
+	float from_x = 0.0f;
+	float from_y = 0.0f;
+	if (fields >> from_x >> from_y) {
+		fx = from_x;
+		fy = from_y;
+	}
+	Rml::Element * element = Find_Element(context, id);
+	if (element == nullptr || !distance) {
+		Log_No_Element(step, " or no distance");
+		return(false);
+	}
+
+	Rml::Vector2f const origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+	Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+	int const x = (int)(origin.x + fx * size.x);
+	int const y = (int)(origin.y + fy * size.y);
+	context->ProcessMouseMove(x, y, 0);
+	context->ProcessMouseButtonDown(0, 0);
+	for (int part = 1; part <= 4; part++) {
+		context->ProcessMouseMove(x + dx * part / 4, y + dy * part / 4, 0);
+	}
+	context->ProcessMouseButtonUp(0, 0);
+	return(Settle(now));
+}
+
+
 bool Step_Hudrows(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("AUTOTEST hud rows %d saved %d\n", Hud_Rows(), Options.SidebarRows);
@@ -633,6 +700,9 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"movie", Step_Movie},
 		{"checked", Step_Checked},
 		{"hudrows", Step_Hudrows},
+		{"hudlayout", Step_Hudlayout},
+		{"settingsfile", Step_Settingsfile},
+		{"drag", Step_Drag},
 		{"hudtexts", Step_Hudtexts},
 		{"updatecheck", Step_Updatecheck},
 		{"quit", Step_Quit},

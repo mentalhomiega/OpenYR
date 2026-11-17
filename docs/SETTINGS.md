@@ -74,6 +74,11 @@ therefore reached from the modern menu style.
 
 Some parts stay written by hand:
 
+- The Interface page is its own screen (`code/ui/screens/hudsettings/`), like the Graphics page. Its `HudFramework`
+  switch is the one row whose `.Page` is `interface`; its other controls are the generated rows of the HUD element
+  settings, which `Hud_Setting_Rows` in `code/hudsettings.h` gives with labels, one set for each element that takes
+  settings ([INGAME_UI.md](INGAME_UI.md#the-interface-page)). It has a tab of its own, after Graphics, with no entry in
+  `Pages[]`.
 - The Graphics page is its own screen (`code/ui/screens/display/`), and the rows on `graphics` are listed among its
   hand-written rows. It is not in `Pages[]`.
 - The built-in tabs (Game, Display, Graphics, Audio, Keyboard, Accessibility, Mods) keep their `UISettingsTab` values,
@@ -103,5 +108,5 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted so far
 
-The `[Video]` GPU group (`GpuRender` to `WeatherStrength`, with the five GPU voxel keys), `SteadyVoxelPlacement`, `ShadowStacking`, `RenderThread`, `FastestGpu` and `PerfOverlay`, and the two `[Options]` path search keys `ParallelPaths` and `PathThreads`. `RenderThread`, `FastestGpu` and the path search keys are the rows of the Performance page. `HudFramework` is a row on the Graphics page. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` are declared without rows, since the Display page shows them with its own. `.Names` and `.Number`
+The `[Video]` GPU group (`GpuRender` to `WeatherStrength`, with the five GPU voxel keys), `SteadyVoxelPlacement`, `ShadowStacking`, `RenderThread`, `FastestGpu` and `PerfOverlay`, and the two `[Options]` path search keys `ParallelPaths` and `PathThreads`. `RenderThread`, `FastestGpu` and the path search keys are the rows of the Performance page. `HudFramework` is a row on the Interface page. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` are declared without rows, since the Display page shows them with its own. `.Names` and `.Number`
 cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.

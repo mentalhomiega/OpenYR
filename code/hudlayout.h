@@ -15,6 +15,8 @@
 
 #include <optional>
 #include <span>
+#include <string>
+#include <vector>
 
 class INIClass;
 
@@ -177,6 +179,8 @@ struct HudElementType
 	// The stable name, also the element's name in autotest logs. The settings section is "Hud" and the name in camel
 	// case, such as HudTimers.
 	char const * Name = nullptr;
+	// The name a settings page shows, or null to make one from Name.
+	char const * Label = nullptr;
 	HudKind Kind = HudKind::OLD;
 	std::optional<HudKind> ClassicKind;	// What draws it in the classic style when that differs from Kind.
 	HudPlacementRule Modern;
@@ -222,6 +226,22 @@ struct HudPlacement
 	bool Visible = true;
 };
 
+
+// The name a settings page shows for the element: its Label, or one made from its Name, so "frame-graph" gives "Frame graph".
+std::string Hud_Element_Label(HudElementId id);
+
+// The elements that take settings, in table order.
+std::vector<HudElementId> Hud_Settable_Elements(void);
+
+// Does the framework draw the elements as their settings say? That is Options.HudFramework, or the value a settings screen previews.
+bool Hud_Framework_On(void);
+
+// Why the element's settings have no effect in the interface style and framework state given, or an empty text when they do.
+std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool framework);
+
+// Keeps new settings for an element or for the framework, and drops the previews of them.
+void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings);
+void Hud_Framework_Set(bool on);
 
 std::span<HudElementType const> Hud_Elements(void);
 HudElementType const & Hud_Element(HudElementId id);
@@ -297,6 +317,10 @@ HudElementSettings Hud_Effective_Settings(HudElementId id);
 void Hud_Settings_Reset(HudElementSettings (&settings)[HUD_ELEMENT_COUNT]);
 void Hud_Settings_Load(INIClass const & ini, HudElementSettings (&settings)[HUD_ELEMENT_COUNT]);
 void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_ELEMENT_COUNT]);
+
+// Writes each element with its kind and its rectangle in frame pixels to the log, as the autotest steps hudlayout do:
+// "AUTOTEST hudlayout <name> <kind> <x>,<y> <w>x<h>", with the opacity and hidden state the settings give.
+void Hud_Log_Layout(void);
 
 // Registers a settings preview for each setting, named as its section and key, such as "HudTimers.OffsetX". A preview
 // changes the layout at once; a revert puts back the saved value.

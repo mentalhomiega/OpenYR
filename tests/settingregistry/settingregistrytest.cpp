@@ -431,9 +431,13 @@ void Test_Real_Table(void)
 		"GPU drawing", "Draw units on the GPU", "Soft shadows", "Shockwaves", "Glow", "Water ripples", "Cloud shadows", "Weather",
 		"GPU voxels", "Draw voxels on the GPU", "Smooth voxel turning", "Voxel sharpness",
 		"Voxel drawing", "Steady voxel placement", "Stacked shadows",
-		"Diagnostics", "Performance overlay", "Document-drawn HUD (experimental)",
+		"Diagnostics", "Performance overlay",
 	};
 	Check(labels == page_order, "the Graphics page keeps the GPU drawing rows in their old order, with the voxel rows after them");
+
+	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
+	Check(interface_rows.size() == 2 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
+		&& interface_rows[1].Label == "Document-drawn HUD (experimental)", "the Interface page's table rows are the experimental HUD switch");
 
 	char const * const texts[] = {
 		"[Video]\r\n",

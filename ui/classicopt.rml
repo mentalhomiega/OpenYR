@@ -58,6 +58,7 @@
 	<p id="title">{{labels.options}}</p>
 	<button id="keyboard" data-event-click="queue('keyboard')">{{labels.keyboard}}</button>
 	<button id="mods" data-event-click="queue('mods')">{{labels.mods}}</button>
+	<button id="interface" data-event-click="queue('interface')">Interface layout</button>
 	<div id="more">
 		<p class="caption" id="more-heading">{{labels.more}}</p>
 		<label class="check" id="switch-cameo"><input type="checkbox" id="cameo" data-attrif-checked="cameo" data-event-click="queue('cameo', cameo ? 0 : 1)"/>{{labels.cameotext}}</label>

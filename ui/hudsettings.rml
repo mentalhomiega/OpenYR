@@ -1,0 +1,54 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+
+	The Interface page: the HUD elements that take settings and the controls of the one picked. In a game the
+	page leaves the screen clear, outlines the element picked and lets it be dragged; at the main menu a mock of
+	the screen shows where it stands.
+-->
+<rml>
+<head>
+	<title>Interface</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/template" href="setting-rows.rml"/>
+	<link type="text/rcss" href="settings.rcss"/>
+	<link type="text/rcss" href="setting-preview.rcss"/>
+	<link type="text/rcss" href="hudsettings.rcss"/>
+</head>
+<body template="dialog" class="page-settings page-hud settings-backdrop" reveal="none" data-model="hudsettings" data-class-ingame="ingame">
+	<div id="hudstage">
+		<div id="outline" data-if="ingame">
+			<div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div>
+			<div id="outline-hit" data-attr-class="hitclasses" data-style-left="hitleft" data-style-top="hittop" data-style-width="hitwidth" data-style-height="hitheight"><span id="outline-name">{{preview.caption}}</span></div>
+		</div>
+		<div id="schematic" data-if="!ingame">
+			<p class="setting-preview-caption">{{preview.caption}}</p>
+			<div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div>
+		</div>
+	</div>
+	<div id="hudpanel">
+		<label class="check setting" id="switch-hud-framework" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
+		<p class="section">Elements</p>
+		<div id="elements" class="list"><div class="rows">
+			<div class="item" data-for="entry : elements" data-attr-id="entry.id" data-attr-desc="entry.reason" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="reason" data-if="entry.reason != ''">{{entry.reason}}</span></div>
+		</div></div>
+		<div id="controls">
+			<template src="setting-rows"/>
+		</div>
+		<p id="description">Point at a setting or select it to read what it does. In a game, drag the outlined element to place it, or use the arrow keys with the outline selected.</p>
+		<div id="hud-buttons">
+			<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')">Reset element</button>
+			<button id="reset-all" data-event-click="queue('resetall')">Reset all</button>
+		</div>
+		<div id="hud-footer">
+			<button id="footer-cancel" class="big" data-event-click="queue('cancel')">Back</button>
+			<button id="footer-ok" class="big primary" data-event-click="queue('ok')">[[TXT_OK]]</button>
+		</div>
+	</div>
+</body>
+</rml>

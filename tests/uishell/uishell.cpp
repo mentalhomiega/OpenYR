@@ -38,6 +38,7 @@
 #include "ui/screens/savegame/uisavegame.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/screens/skirmish/uiskirmish.h"
+#include "ui/screens/hudsettings/uihudsettings.h"
 #include "ui/screens/settingspage/uisettingspage.h"
 #include "ui/screens/sound/uisound.h"
 #include "ui/screens/version/uiversion.h"
@@ -3377,7 +3378,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		sync(weather);
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("gpu effects", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "gpu effects 1011111000000") != service.Calls.end(), "accepting applies the GPU drawing switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "gpu effects 101111100000") != service.Calls.end(), "accepting applies the GPU drawing switches together");
 
 		view->Release();
 		context.Update();
@@ -3822,7 +3823,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		char const * const order[] = {
 			"filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
-			"bitmap-font", "gpu-render", "soft-shadows", "shockwaves", "bloom", "water-ripples", "cloud-shadows", "weather", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking", "perf-overlay", "hud-framework", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
+			"bitmap-font", "gpu-render", "soft-shadows", "shockwaves", "bloom", "water-ripples", "cloud-shadows", "weather", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking", "perf-overlay", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
 		bool in_order = true;
@@ -4237,6 +4238,168 @@ static UISettingRow const * Declared_Row(std::vector<UISettingRow> const & rows,
 }
 
 
+/*
+ * The Interface page, against a service made for the test: two elements that take the settings, one of which the
+ * classic interface draws itself.
+ */
+namespace
+{
+
+constexpr Setting<HudElementSettings> Hud_Test_Rows[] = {
+	{ .Section = "HudOne", .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "One", .Label = "Horizontal position" },
+	{ .Section = "HudOne", .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "One", .Label = "Vertical position" },
+	{ .Section = "HudOne", .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400, .Page = "interface", .Group = "One", .Label = "Size", .Unit = "%" },
+	{ .Section = "HudOne", .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100, .Page = "interface", .Group = "One", .Label = "Opacity", .Unit = "%" },
+	{ .Section = "HudOne", .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true, .Page = "interface", .Group = "One", .Label = "Show this element" },
+};
+
+
+class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
+{
+	public:
+		FakeHudSettingsServiceClass(void)
+		{
+			Shown = HudElementSettings{ 0, 0, 100, 100, true };
+			Kept[0] = Kept[1] = Shown;
+			// The preview hook moves the first element, as the layout does.
+			for (Setting<HudElementSettings> const & row : Hud_Test_Rows) {
+				UISettingPreview preview;
+				preview.Preview = [this, &row](int value) { Setting_Set(row, Shown, value); };
+				preview.Revert = [this]() { Shown = Kept[0]; };
+				UI_Setting_Preview_Register(std::string("HudOne.") + row.Key, preview);
+			}
+			UISettingPreview framework;
+			framework.Preview = [this](int value) { FrameworkShown = (value != 0); };
+			framework.Revert = [this]() { FrameworkShown = FrameworkKept; };
+			UI_Setting_Preview_Register("HudFramework", framework);
+		}
+
+		virtual bool In_Game(void) override { return(Game); }
+		virtual std::vector<UIHudElementType> Elements(void) override { return(std::vector<UIHudElementType>{ UIHudElementType{ 5, "one", "One" }, UIHudElementType{ 6, "two", "Two" } }); }
+		virtual std::span<Setting<HudElementSettings> const> Setting_Rows(int) override { return(Hud_Test_Rows); }
+		virtual HudElementSettings Saved(int id) override { return(Kept[id - 5]); }
+		virtual std::string Ignored_Reason(int id, bool framework) override
+		{
+			return(!framework ? "Turn it on." : (id == 6 ? "Drawn by the classic interface." : ""));
+		}
+		virtual UIHudLayoutType Layout(void) override
+		{
+			UIHudLayoutType layout;
+			layout.Width = 1000;
+			layout.Height = 500;
+			layout.Scale = 2.0f;
+			layout.Boxes.push_back({ 5, 100 + Shown.OffsetX, 50 + Shown.OffsetY, 40, 20, true });
+			layout.Boxes.push_back({ 6, 300, 300, 40, 20, true });
+			return(layout);
+		}
+		virtual void Apply(int id, HudElementSettings const & settings) override { Kept[id - 5] = settings; Applied++; }
+		virtual void Apply_Framework(bool on) override { FrameworkKept = on; }
+
+		bool Game = true;
+		HudElementSettings Shown;
+		HudElementSettings Kept[2];
+		bool FrameworkShown = false;
+		bool FrameworkKept = false;
+		int Applied = 0;
+};
+
+
+UISettingRow Hud_Test_Framework_Row(void)
+{
+	UISettingRow row;
+	row.Key = "HudFramework";
+	row.Label = "Document-drawn HUD (experimental)";
+	return(row);
+}
+
+
+UISettingRow const * Hud_Row(UIHudSettingsPresenterClass const & presenter, char const * key)
+{
+	for (UISettingRow const & row : presenter.State.Rows) {
+		if (row.Key == key) {
+			return(&row);
+		}
+	}
+	return(nullptr);
+}
+
+}
+
+
+void Test_Hud_Settings_Presenter(void)
+{
+	Check(UI_Hud_Moved_Along_Axis(100, 40, 30, 1000, true) == 30, "a move away from every edge keeps its length");
+	Check(UI_Hud_Moved_Along_Axis(100, 40, -97, 1000, true) == -100, "a box near the left edge snaps to it");
+	Check(UI_Hud_Moved_Along_Axis(100, 40, -97, 1000, false) == -97, "without snapping the box stays where it was put");
+	Check(UI_Hud_Moved_Along_Axis(100, 40, 380, 1000, true) == 380, "a box away from the screen edges and centre is not snapped");
+	Check(UI_Hud_Moved_Along_Axis(100, 40, 5000, 1000, true) == 1000 - 16 - 100, "a box cannot be moved fully off the right edge");
+	Check(UI_Hud_Moved_Along_Axis(100, 40, -5000, 1000, true) == 16 - 40 - 100, "a box cannot be moved fully off the left edge");
+
+	FakeHudSettingsServiceClass service;
+	{
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
+		Check(presenter.State.Elements.size() == 2 && presenter.State.Elements[0].ElementId == "element-one" && presenter.State.Selected == 0
+			&& presenter.State.Rows.size() == 6 && presenter.State.Rows[0].Label == "One", "the page lists the elements of the service and shows the first one's rows under its name");
+		Check(presenter.State.Elements[0].Ignored && presenter.State.Elements[1].Reason == "Turn it on." && Hud_Row(presenter, "OffsetX")->Disabled
+			&& presenter.State.Reason == "Turn it on.", "with the framework off every element is greyed with its reason, and its rows are locked");
+		Drive(presenter, "offsetx", 50);
+		Check(service.Shown.OffsetX == 0 && presenter.Pending_Of(0).OffsetX == 0, "a greyed row ignores a change");
+
+		Drive(presenter, "hudframework", 1);
+		Check(presenter.Framework_On() && service.FrameworkShown && !presenter.State.Elements[0].Ignored && presenter.State.Elements[1].Reason == "Drawn by the classic interface."
+			&& presenter.State.Elements[1].Ignored && !Hud_Row(presenter, "OffsetX")->Disabled, "the framework switch is previewed and frees the elements the interface style allows");
+
+		Drive(presenter, "offsetx", 50);
+		Check(service.Shown.OffsetX == 50 && presenter.Pending_Of(0).OffsetX == 50 && Hud_Row(presenter, "OffsetX")->Value == 50, "a change reaches the preview and the pending values at once");
+		presenter.Refresh();
+		Check(presenter.State.HitLeft == "300.00px" && presenter.State.HitWidth == "80.00px" && presenter.State.HitClasses == "outline-hit" && presenter.State.Preview.Caption == "One",
+			"in a game the outline follows the element's rectangle, scaled to window pixels");
+		Check(presenter.State.Preview.Shapes.size() > 12, "the outline is dashes and corner brackets");
+
+		Drive(presenter, "dragstart", 300, "100");
+		Drive(presenter, "drag", 340, "100");
+		Check(presenter.Pending_Of(0).OffsetX == 70 && presenter.Pending_Of(0).OffsetY == 0, "a drag moves the element by the pointer's distance in frame pixels");
+		Drive(presenter, "dragend");
+		Drive(presenter, "nudge", -1, "0");
+		Check(presenter.Pending_Of(0).OffsetX == 69, "an arrow key moves it one unit");
+
+		Drive(presenter, "select", 1);
+		Drive(presenter, "dragstart", 0, "0");
+		Drive(presenter, "drag", 100, "100");
+		Check(presenter.Pending_Of(1).OffsetX == 0, "an element that is greyed is not dragged");
+		Drive(presenter, "select", 0);
+
+		Drive(presenter, "resetelement");
+		Check(presenter.Pending_Of(0).OffsetX == 0 && service.Shown.OffsetX == 0, "Reset element puts the element's defaults back");
+		Drive(presenter, "offsety", 12);
+		Drive(presenter, "resetall");
+		Check(presenter.Pending_Of(0).OffsetY == 0, "Reset all puts every element's defaults back");
+
+		Drive(presenter, "offsetx", 30);
+		Drive(presenter, "cancel");
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_CANCELLED && service.Applied == 0 && service.Kept[0].OffsetX == 0 && service.Shown.OffsetX == 0,
+			"Cancel reverts the previews and keeps nothing");
+	}
+
+	{
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
+		Drive(presenter, "hudframework", 1);
+		Drive(presenter, "offsetx", 30);
+		Drive(presenter, "visible", 0);
+		Drive(presenter, "ok");
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Kept[0].OffsetX == 30 && !service.Kept[0].Visible && service.FrameworkKept && service.Applied == 2,
+			"OK keeps every element's settings and the framework switch");
+	}
+
+	{
+		service.Game = false;
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
+		Check(!presenter.State.InGame && presenter.State.Preview.Caption == "One, 1000 x 500" && presenter.State.HitClasses == "outline-hit hidden" && presenter.State.Preview.Shapes.size() > 3,
+			"at the main menu the page shows a mock of the screen with the element marked, and no outline to drag");
+	}
+}
+
+
 void Test_Declared_Pages_Presenter(void)
 {
 	{
@@ -4590,7 +4753,7 @@ void Test_Settings_Tabs_Presenter(void)
 void Test_Settings_Tab_Buttons(void)
 {
 	struct { char const * Name; int Tab; } const builtin[] = {
-		{ "game", UI_TAB_GAME }, { "display", UI_TAB_DISPLAY }, { "graphics", UI_TAB_GRAPHICS }, { "audio", UI_TAB_AUDIO },
+		{ "game", UI_TAB_GAME }, { "display", UI_TAB_DISPLAY }, { "graphics", UI_TAB_GRAPHICS }, { "interface", UI_TAB_INTERFACE }, { "audio", UI_TAB_AUDIO },
 		{ "keyboard", UI_TAB_KEYBOARD }, { "accessibility", UI_TAB_ACCESSIBILITY }, { "mods", UI_TAB_MODS },
 	};
 
@@ -7009,11 +7172,17 @@ void Test_Documents(void)
 		// The colour picker's marker is bound by the lobby and skirmish presenters; the bare model needs it too.
 		static std::string marker_left = "0dp";
 		static std::string marker_top = "0dp";
+		static std::string hit_box = "0px";
 		if (!model.empty()) {
 			Rml::DataModelConstructor constructor = context->CreateDataModel(model, nullptr, true);
 			constructor.BindEventCallback("queue", [](Rml::DataModelHandle, Rml::Event &, Rml::VariantList const &) {});
 			constructor.Bind("pickmarkerleft", &marker_left);
 			constructor.Bind("pickmarkertop", &marker_top);
+			// The Interface page places its outline from these.
+			constructor.Bind("hitleft", &hit_box);
+			constructor.Bind("hittop", &hit_box);
+			constructor.Bind("hitwidth", &hit_box);
+			constructor.Bind("hitheight", &hit_box);
 		}
 
 		Rml::ElementDocument * document = context->LoadDocument(path.string());
@@ -8466,6 +8635,7 @@ int main(void)
 	Test_Settings_Tabs_Presenter();
 	Test_Settings_Host();
 	Test_Declared_Pages_Presenter();
+	Test_Hud_Settings_Presenter();
 	Test_Classic_Options_Presenter();
 	Test_Sound_Presenter();
 	Test_Map_Generator_Presenter();
