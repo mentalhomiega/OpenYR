@@ -660,7 +660,7 @@ bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last)
 
 
 // The opaque RGBA bytes of every 565 pixel, widened as Rgb565_Widen_Replicated or as Rgb565_Widen does.
-std::uint32_t const * Classic_Picture_Colours(bool replicated)
+std::uint32_t const * Picture_Colours(bool replicated)
 {
 	static std::vector<std::uint32_t> _tables[2];
 	std::vector<std::uint32_t> & table = _tables[replicated];
@@ -685,25 +685,35 @@ bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<uns
 	}
 
 	rgba.resize(last.size() * 4);
+	std::uint32_t const * const colours = Picture_Colours(Video_Frame_Replicates_Bits());
 	if (type == HudPictureType::CLASSIC) {
-		std::uint32_t const * const colours = Classic_Picture_Colours(Video_Frame_Replicates_Bits());
 		for (size_t index = 0; index < last.size(); index++) {
 			std::memcpy(&rgba[index * 4], &colours[last[index]], 4);
 		}
 		return(true);
 	}
 
-	unsigned short const fill = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Fill_Color()));
-	unsigned short const well = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
+	// A fill or well pixel that is not solid is the tint the presenter blends over the map, which takes the colour as it is
+	// set rather than as the 565 pixel holds it.
+	RGBClass const tints[2] = {Hud_Fill_Color(), Hud_Well_Color()};
+	unsigned short const tint_pixels[2] = {static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[0])), static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[1]))};
 	int const alpha = type == HudPictureType::PANEL_TRANSLUCENT ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
 	for (size_t index = 0; index < last.size(); index++) {
 		unsigned short const pixel = last[index];
-		int const opacity = (pixel == fill || pixel == well) ? alpha : 255;
-		RGBClass const colour = DSurface::Deconstruct_Hicolor_Pixel(pixel);
 		std::uint8_t * out = &rgba[index * 4];
-		out[0] = (std::uint8_t)(colour.Get_Red() * opacity / 255);
-		out[1] = (std::uint8_t)(colour.Get_Green() * opacity / 255);
-		out[2] = (std::uint8_t)(colour.Get_Blue() * opacity / 255);
+		std::memcpy(out, &colours[pixel], 4);
+		int opacity = 255;
+		for (int tint = 0; tint < 2 && alpha < 255; tint++) {
+			if (pixel == tint_pixels[tint]) {
+				opacity = alpha;
+				out[0] = (std::uint8_t)tints[tint].Get_Red();
+				out[1] = (std::uint8_t)tints[tint].Get_Green();
+				out[2] = (std::uint8_t)tints[tint].Get_Blue();
+			}
+		}
+		out[0] = (std::uint8_t)((out[0] * opacity + 127) / 255);
+		out[1] = (std::uint8_t)((out[1] * opacity + 127) / 255);
+		out[2] = (std::uint8_t)((out[2] * opacity + 127) / 255);
 		out[3] = (std::uint8_t)opacity;
 	}
 	return(true);
