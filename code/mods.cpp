@@ -39,6 +39,9 @@ std::string const & ModClass::Overlay(ModOverlayType type) const
 		case ModOverlayType::AI:
 			return(AIFile);
 
+		case ModOverlayType::HUD:
+			return(HudFile);
+
 		case ModOverlayType::RULES:
 		default:
 			return(RulesFile);
@@ -109,6 +112,7 @@ static void Read_Manifest(ModClass & mod)
 	mod.RulesFile = Overlay_Path(ini, mod.Folder, "Rules");
 	mod.ArtFile = Overlay_Path(ini, mod.Folder, "Art");
 	mod.AIFile = Overlay_Path(ini, mod.Folder, "AI");
+	mod.HudFile = Overlay_Path(ini, mod.Folder, "Hud");
 	mod.LobbyMapsFile = Overlay_Path(ini, mod.Folder, "Maps", "Lobby");
 	mod.LobbyOptionsFile = Overlay_Path(ini, mod.Folder, "Options", "Lobby");
 	mod.LobbyCustomMapModes = ini.Get_String("Lobby", "CustomMapModes");
@@ -307,6 +311,7 @@ void Init_Mods(char const * list)
 		Log_Overlay("rules", mod.RulesFile);
 		Log_Overlay("art", mod.ArtFile);
 		Log_Overlay("AI", mod.AIFile);
+		Log_Overlay("HUD", mod.HudFile);
 	}
 
 	if (!names.empty()) {
