@@ -14,9 +14,9 @@
 #include "ui/hud/uihudlines.h"
 
 
-UIHudLinesClass::UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, float text_size, int line_height) :
+UIHudLinesClass::UIHudLinesClass(UIPresenterClass & presenter, HudElementId id, char const * document, char const * model, TextPrintType font, int line_height) :
 	UIHudElementClass(presenter, id, document, model),
-	TextSize(text_size),
+	Font(font),
 	LineHeight(line_height)
 {
 }
@@ -35,7 +35,7 @@ bool UIHudLinesClass::Update(UIHudFrameType const & frame, HudLayoutClass & layo
 	float const size = frame.Scale * (layout.Applied_Settings(Id()).Scale / 100.0f);
 	std::string const none = "auto";
 
-	changed |= Assign(State.FontSize, UI_Hud_Pixels(TextSize, size), "font_size");
+	changed |= Assign(State.FontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(Font), size), "font_size");
 	changed |= Assign(State.LineHeight, UI_Hud_Pixels((float)LineHeight, size), "line_height");
 	changed |= Assign(State.Left, right ? none : UI_Hud_Pixels((float)x, frame.Scale), "left");
 	changed |= Assign(State.Right, right ? UI_Hud_Pixels((float)(input.Width - x), frame.Scale) : none, "right");

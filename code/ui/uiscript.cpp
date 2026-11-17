@@ -529,9 +529,14 @@ bool Step_Checked(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
-// Logs each text of a HUD document: the text, the border box of its element in window pixels and its color.
+// Logs each text of a HUD document: the text, the content box of its element in window pixels (where the glyphs start, not the
+// plate's padding), its color and the height of
+// its glyphs (the font size) in window pixels.
 void Log_Hud_Texts(Rml::Element * element, int & texts)
 {
+	if (element->IsClassSet("plate")) {
+		return;
+	}
 	bool only_text = true;
 	for (int child = 0; child < element->GetNumChildren(); child++) {
 		only_text = only_text && element->GetChild(child)->GetTagName() == "#text";
@@ -539,11 +544,12 @@ void Log_Hud_Texts(Rml::Element * element, int & texts)
 	if (only_text) {
 		std::string const text = Plain_Text(element);
 		if (!text.empty()) {
-			Rml::Vector2f const offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
-			Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+			Rml::Vector2f const offset = element->GetAbsoluteOffset(Rml::BoxArea::Content);
+			Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Content);
 			Rml::Colourb const color = element->GetComputedValues().color();
-			DebugString("AUTOTEST hud text \"%s\" at %.0f,%.0f size %.0fx%.0f color #%02x%02x%02x\n", text.c_str(),
-				offset.x, offset.y, size.x, size.y, (unsigned)color.red, (unsigned)color.green, (unsigned)color.blue);
+			DebugString("AUTOTEST hud text \"%s\" at %.0f,%.0f size %.0fx%.0f color #%02x%02x%02x font %.0f\n", text.c_str(),
+				offset.x, offset.y, size.x, size.y, (unsigned)color.red, (unsigned)color.green, (unsigned)color.blue,
+				element->GetComputedValues().font_size());
 			texts++;
 		}
 		return;

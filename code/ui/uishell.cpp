@@ -13,6 +13,7 @@
 #include "strutil.h"
 #include "ui/dev/uidev.h"
 #include "ui/rml/rmlfont.h"
+#include "ui/rml/rmlfontgame.h"
 #include "ui/rml/rmlkeys.h"
 #include "ui/rml/rmlrender.h"
 #include "ui/rml/rmlsystem.h"
@@ -471,6 +472,9 @@ static char const * const UI_SANS_RASTER_FILES[] = {
 };
 static char const * const UI_SANS_FONT_FILE = "micross.ttf";
 static char const * const UI_PRINT_FONT_FAMILY = "fullfnt";
+// The modern interface style's HUD text: the shipped face alone, loaded for every weight (it is a variable font), so that its
+// bold is the shipped bold on every machine.
+static char const * const UI_HUD_FONT_FAMILY = "hud-sans";
 static char const * const UI_PRINT_FONT_FILE = "arial.ttf";
 static char const * const UI_SHIPPED_FONT_FILE = "Arimo.ttf";
 
@@ -567,6 +571,8 @@ void UIShellClass::Register_Fonts(void)
 	UI_Add_Shipped_Weights(UI_SANS_FONT_FAMILY);
 
 	UI_Add_Shipped_Weights(UI_PRINT_FONT_FAMILY);
+
+	Rml::LoadFontFace(UI_SHIPPED_FONT_FILE, UI_HUD_FONT_FAMILY, Rml::Style::FontStyle::Normal, Rml::Style::FontWeight::Auto);
 
 	UI_Add_Shipped_Weights(UI_SHEET_FONT_FAMILY);
 }
@@ -1349,6 +1355,12 @@ bool UIShellClass::Show_Beside(UIViewClass & view, std::vector<UIViewClass *> & 
 bool UIShellClass::Show_Hud(UIViewClass & view)
 {
 	return(Show_Beside(view, Hud));
+}
+
+
+bool UIShellClass::Load_Game_Font(UIRasterStrike const & strike)
+{
+	return(Ready && Fonts->Load_Strikes(UI_GAME_FONT_FAMILY, {strike}, true));
 }
 
 

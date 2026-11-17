@@ -1,7 +1,7 @@
 ; HudFramework=yes with ShowFPS and ShowFrameGraph: the counts are a document and the graph is drawn by the game, both placed by their element
 ; settings. [HudFps] moves the counts 20 right and 10 down at twice their size; the graph is anchored under them, so it follows. [HudFrameGraph]
 ; adds its own offset and half opacity. The Visible setting of the graph is then previewed off and reverted.
-; Expected: hudlayout gives fps 24,14 200x40 and frame-graph 29,56 120x40 opacity 50; hudtexts counts a document with two texts at 24,13 and 24,33;
+; Expected: hudlayout gives fps 24,14 200x40 and frame-graph 29,56 120x40 opacity 50; hudtexts counts a document with two texts at 24,17 and 24,37 (25 pixels high);
 ; with the graph previewed hidden its line ends in "hidden", and after the revert it is back. The pictures show the counts at twice their size and the
 ; graph under them with dimmed columns and no black plate.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-fps-on.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes`n[Video]`nShowFPS=yes`nShowFrameGraph=yes`n[HudFps]`nOffsetX=20`nOffsetY=10`nScale=200`n[HudFrameGraph]`nOffsetX=5`nOpacity=50" -Filter "AUTOTEST hudlayout fps|AUTOTEST hudlayout frame|AUTOTEST hud documents|Exception"

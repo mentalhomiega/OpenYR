@@ -27,10 +27,6 @@
 namespace
 {
 
-// The font size as a share of the game font's line height, at which the document's face is no wider than the box
-// the game measured for its own.
-constexpr float TEXT_SIZE_RATIO = 0.8f;
-
 // The model: the text's lines, and the CSS lengths and colors that place and draw them for the frame.
 struct UIHudTooltipState
 {
@@ -43,7 +39,6 @@ struct UIHudTooltipState
 	std::string TextLeft;
 	std::string TextTop;
 	std::string FontSize;
-	std::string LineHeight;
 	std::string Unit;		// One pixel of the game's frame: the width of the frame's lines.
 	std::string Color;
 	std::string Fill;
@@ -83,7 +78,6 @@ class UIHudTooltipClass : public UIHudElementClass
 			// The frame is the one the old drawing makes: HUD_TIP_PADDING around the text, which stands 2 pixels in from it.
 			float const scale = frame.Scale;
 			std::vector<std::string> rows = Split_Lines(tip->Text);
-			int const line = (tip->TextHeight - 3) / std::max<int>(1, (int)rows.size());
 			RGBClass border;
 			RGBClass shade;
 			Hud_Frame_Colors(border, shade);
@@ -95,8 +89,7 @@ class UIHudTooltipClass : public UIHudElementClass
 			changed |= Assign(State.Height, UI_Hud_Pixels((float)(tip->TextHeight + HUD_TIP_PADDING), scale), "height");
 			changed |= Assign(State.TextLeft, UI_Hud_Pixels((float)(HUD_TIP_PADDING + 2), scale), "text_left");
 			changed |= Assign(State.TextTop, UI_Hud_Pixels((float)(HUD_TIP_PADDING / 2 + 1), scale), "text_top");
-			changed |= Assign(State.FontSize, UI_Hud_Pixels(line * TEXT_SIZE_RATIO, scale), "font_size");
-			changed |= Assign(State.LineHeight, UI_Hud_Pixels((float)line, scale), "line_height");
+			changed |= Assign(State.FontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(ToolTips->Text_Style()), scale), "font_size");
 			changed |= Assign(State.Unit, UI_Hud_Pixels(1.0f, scale), "unit");
 			changed |= Assign(State.Color, UI_Color_CSS(Scheme_Text_RGB(*Fetch_Scheme_By_Name("LightGrey"))), "color");
 			changed |= Assign(State.Fill, UI_Color_CSS(Hud_Fill_Color()), "fill");
@@ -118,7 +111,6 @@ class UIHudTooltipClass : public UIHudElementClass
 				&& model.Bind("text_left", &State.TextLeft)
 				&& model.Bind("text_top", &State.TextTop)
 				&& model.Bind("font_size", &State.FontSize)
-				&& model.Bind("line_height", &State.LineHeight)
 				&& model.Bind("unit", &State.Unit)
 				&& model.Bind("color", &State.Color)
 				&& model.Bind("fill", &State.Fill)

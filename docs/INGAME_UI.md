@@ -122,9 +122,34 @@ draws as before. The setting is a row on the Graphics page, and a change takes e
 
 The timers and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
 lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
-edge grows upward and one held by its right edge has right-aligned text. Each document uses the interface font and a dark plate
-behind each line in place of the bitmap font's outline. With the framework on the counts are at the layout's `fps` rectangle,
-at the same place as the code-drawn counts, but in the interface font.
+edge grows upward and one held by its right edge has right-aligned text. Each document keeps a dark plate behind each line in
+place of the bitmap font's outline: one layer of plates and a second layer of text over it, so that a plate never covers the
+line above it. With the framework on the counts are at the layout's `fps` rectangle, at the same place as the code-drawn
+counts, and their text starts where the old text does.
+
+### Text size and font
+
+All HUD documents size and name their text by one rule.
+
+- **Size.** Text is as high as the old drawing's text at the same screen size: the game font's line height
+  (`UI_Hud_Text_Height` of the print style the old drawing uses, 16 frame pixels for the game's font), times the frame's scale
+  (the interface scale, Auto included), times the element's own Scale setting. The code sets `font-size` on the document's text
+  container to that height, and the document sets its line height to it, so a glyph box stands where the old glyph box did.
+  The step from one line to the next is the old drawing's (16 for the timers, 10 for the counts, the font's own for the tooltip).
+  A tooltip's box is the box `CCToolTip::Update` measured with the game font, and its lines are the lines that function
+  wrapped, so a long text breaks where the old tooltip broke it.
+- **Font.** `ui/hud.rcss` names the font once, by the class the host gives each document. In the classic interface style the
+  class is `hud-classic` and the font is `hud-game`: the game's own bitmap font (`GAME.FNT`), loaded as a raster family by
+  `UI_Game_Font_Strike` (`code/ui/rml/rmlfontgame.h`), so that the glyphs are those of the old drawing, drawn at the frame's
+  scale. In the modern interface style the class is `hud-modern`: the shipped interface face (`hud-sans`, Arimo) in its bold
+  weight, at 0.8 of the box height and a hair lower, so that its capitals stand as tall as the game font's (nine pixels at scale 1)
+  and on the same baseline. The face is wider than the bitmap font, which matters only where a box is measured with the bitmap font,
+  as the tooltip's is: there the text takes the semi-bold weight and a letter spacing of 0.1 em (the engine takes whole pixels),
+  and stays inside the box. If the game has no such font file, the modern face is used in both styles.
+
+The scripts `hud-text-size` and the `hudtexts` step log each text's glyph height in window pixels (`font`), so a change of the
+rule shows in the logs. At 1280x720 and 1920x1080 the counts and timers log `font 16` in the classic style and `font 12` in the
+modern style; at 3840x2160 with the interface scale at Auto the scale is 1.875 and they log 30 and 24.
 
 The frame graph's box follows the element's settings. A scale of 200 percent draws columns two pixels wide and twice as high.
 Below 100 percent opacity the black plate is left out, so the map shows through, and the columns are that share of white; the
@@ -149,8 +174,8 @@ old drawing, which `CCToolTip::Draw` leaves out while the document is up. The to
 tooltip appears after the pointer has rested for the hover delay, and it goes at the next mouse move or click, or after its
 lifetime. `CCToolTip::Update` still chooses the text and its box, from the `Tip` rule of the element under the pointer (beside
 the build panel, level with the pointer, or just above the command bar). The document shows that box with the frame of the
-build panel in the side's colours, and the text in the interface font at 80 percent of the game font's line height, which
-keeps it inside the box the game measured for its own font. A line of the model changes only when the tooltip's text, box or
+build panel in the side's colours, and the text at the height of the game font's line, one line each 16 frame pixels apart
+(see "Text size and font"). A line of the model changes only when the tooltip's text, box or
 colours change, and the document holds no text while no tooltip is up. The autotest step `tooltip` brings one up for a frame
 point, so the scripts `hud-tooltip` compare the text and box with the framework off and on.
 

@@ -29,6 +29,7 @@ class UIRmlRenderClass;
 class UIRmlSystemClass;
 class UIViewClass;
 class UIShellHostClass;
+struct UIRasterStrike;
 struct WindowEvent;
 
 using UIServiceCallback = std::function<bool(void)>;
@@ -57,6 +58,8 @@ class UIShellClass
 		// where its view says it takes the pointer and the document has an element under the pointer; it takes no keys.
 		bool Show_Hud(UIViewClass & view);
 		void Hide_Hud(UIViewClass & view);
+		// Adds the game's bitmap font, as a strike (rmlfontgame.h), to the fonts documents can name. False until the shell is up.
+		bool Load_Game_Font(UIRasterStrike const & strike);
 		void Refresh(void);
 
 		UIClockClass & Clock(void);

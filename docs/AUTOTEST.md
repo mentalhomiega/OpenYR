@@ -401,7 +401,7 @@ The menu script step `ui hudrows` logs `AUTOTEST hud rows <rows> saved <setting>
 rows the build panel uses at that moment, including a preview still open. The second is the `SidebarRows` setting.
 Use it to check a settings screen after a `ui choose`, `ui click` or cancel.
 
-The `hudtexts` command, or the menu script step `ui hudtexts`, logs each text of the HUD documents on show as `AUTOTEST hud text "<text>" at <x>,<y> size <w>x<h> color #<rrggbb>`, with the border box in window pixels, then `AUTOTEST hud documents <n> texts <n>`. A document whose opacity is below 1 also logs `AUTOTEST hud document opacity <value>`, and a hidden one is left out. With `HudFramework=no` it logs no document.
+The `hudtexts` command, or the menu script step `ui hudtexts`, logs each text of the HUD documents on show as `AUTOTEST hud text "<text>" at <x>,<y> size <w>x<h> color #<rrggbb> font <px>`, with the content box in window pixels (where the glyphs start, not the plate's padding) and the glyph height (the font size), then `AUTOTEST hud documents <n> texts <n>`. A document whose opacity is below 1 also logs `AUTOTEST hud document opacity <value>`, and a hidden one is left out. With `HudFramework=no` it logs no document.
 
 The menu script step `ui checked <id>` logs `AUTOTEST checked <id> 1` or `0`, for whether the element has its `checked`
 attribute. A check box has it while ticked.

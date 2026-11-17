@@ -13,8 +13,30 @@ body
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
-	font-family: dlg-sans;
 	color: #ffffff;
+}
+
+/* The HUD text font, declared once for every HUD document. A document sets its text as high as the code-drawn text it
+   replaces stands (font-size on the container), and the face is fitted to that height here. The classic interface style
+   prints in the game's own bitmap font (the code gives a document that class only when the game's font is loaded), whose
+   glyphs are exactly as high as the box. The modern style keeps the interface font in its bold face, scaled so that its
+   capitals stand as tall as the bitmap font's, and a hair lower so that they stand on the bitmap capitals' baseline. */
+body.hud-classic
+{
+	font-family: hud-game;
+}
+
+body.hud-modern
+{
+	font-family: hud-sans;
+	font-weight: bold;
+}
+
+body.hud-modern .line
+{
+	position: relative;
+	top: 0.08em;
+	font-size: 0.8em;
 }
 
 /* A frame in the side's colors, filling the box it stands in: its border, with the inner line and the fill set from the

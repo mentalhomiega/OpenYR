@@ -26,15 +26,15 @@
 namespace
 {
 
-// The font size, in pixels of the game's frame, that fits the 16 pixel line the code-drawn timers use.
-constexpr float TEXT_SIZE = 13.0f;
+// The font of the code-drawn timers.
+constexpr TextPrintType FONT = (TextPrintType)(TPF_EFNT | TPF_FULLSHADOW);
 
 
 class UIHudTimersClass : public UIHudLinesClass
 {
 	public:
 		explicit UIHudTimersClass(UIPresenterClass & presenter) :
-			UIHudLinesClass(presenter, HUD_TIMERS, "hudtimers.rml", "hudtimers", TEXT_SIZE, HUD_TIMER_LINE_HEIGHT)
+			UIHudLinesClass(presenter, HUD_TIMERS, "hudtimers.rml", "hudtimers", FONT, HUD_TIMER_LINE_HEIGHT)
 		{
 		}
 

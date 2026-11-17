@@ -34,6 +34,8 @@ class CCToolTip : public ToolTipManager
 		virtual void Draw(const ToolTipText *text) override;
 		virtual const char *ToolTip_Text(int id) override;
 
+		TextPrintType Text_Style(void) const {return(Style);}
+
 	protected:
 		/*
 		 * If the draw in progress is destined for the sidebar surface, then this flag will

@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "dialog.hh"
 #include "hudlayout.h"
 #include "ui/rml/rmlview.h"
 
@@ -50,6 +51,10 @@ class UIHudElementClass : public UIRmlViewClass
 		// Acts on an intent the document queued, such as the click of a button. Returns true when the element took it.
 		virtual bool Handle(UIIntent const &) {return(false);}
 
+		// Sets the HUD text font the document uses (ui/hud.rcss names it): the game's own bitmap font when bitmap is true,
+		// the interface font otherwise. Returns true when that changed.
+		bool Set_Font(bool bitmap);
+
 		// A HUD document never takes the keyboard focus from the game.
 		virtual void Show(bool modal) override;
 		virtual void Sync(void) override {}
@@ -82,6 +87,11 @@ class UIHudElementClass : public UIRmlViewClass
 
 // A CSS length in window pixels for a length in frames, rounded to a whole pixel.
 std::string UI_Hud_Pixels(float frames, float scale);
+
+// The height of a line of text the code-drawn HUD prints in the font of a print style, in pixels of the game's frame. A
+// document sets its text this high, times the frame's scale and the element's own scale, so that it stands as tall as
+// that drawing at every size.
+int UI_Hud_Text_Height(TextPrintType font);
 
 
 class UIHudClass

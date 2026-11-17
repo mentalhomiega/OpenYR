@@ -30,6 +30,10 @@ class BitFontData
 		int Max_Width(void) const {return(FontWidth);}
 		unsigned char const * Glyph(char32_t code) const;
 
+		// The glyph's picture, a byte for each pixel (255 where it is set) in Height() rows of columns pixels. A character
+		// the font lacks, and the columns past the glyph's width, are clear.
+		std::vector<std::uint8_t> Coverage(char32_t code, int columns) const;
+
 	private:
 		int FontWidth = 0;
 		int Stride = 0;
@@ -60,6 +64,9 @@ class BitFontClass : public FontClass
 		virtual Point2D Print(char const * string, Surface & surface, Rect const & cliprect, Point2D const & point, ConvertClass const & converter, unsigned char const * remap=NULL) const override;
 		virtual int Set_XSpacing(int x) override;
 		virtual int Set_YSpacing(int y) override;
+
+		std::shared_ptr<BitFontData const> const & Font_Data(void) const {return(Data);}
+		int X_Spacing(void) const {return(XSpacing);}
 
 	private:
 		unsigned char const * Glyph_Or_Question(char32_t code) const;

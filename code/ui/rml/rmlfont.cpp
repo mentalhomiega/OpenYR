@@ -178,6 +178,7 @@ class UIRasterFaceClass
 
 		Rml::FontMetrics const & Metrics(void) const { return(Measurements); }
 		int Height(void) const { return(Strike.Height); }
+		std::string const & Name(void) const { return(Strike.Face); }
 
 		void Set_Magnification(int magnification)
 		{
@@ -362,10 +363,11 @@ bool UIFontEngineClass::Load_Sheets(Rml::String const & family, UIImageIndexed c
 }
 
 
-bool UIFontEngineClass::Load_Strikes(Rml::String const & family, std::vector<UIRasterStrike> const & strikes)
+bool UIFontEngineClass::Load_Strikes(Rml::String const & family, std::vector<UIRasterStrike> const & strikes, bool always)
 {
 	std::unique_ptr<RasterFamily> raster = std::make_unique<RasterFamily>();
 	raster->Name = Rml::StringUtilities::ToLower(family);
+	raster->Always = always;
 
 	for (UIRasterStrike const & strike : strikes) {
 		if (strike.Height > 0 && strike.Advance(U'M') > 0) {
@@ -496,8 +498,8 @@ bool UIFontEngineClass::LoadFontFace(Rml::Span<const Rml::byte> data, int facein
 
 Rml::FontFaceHandle UIFontEngineClass::GetFontFaceHandle(Rml::String const & family, Rml::Style::FontStyle style, Rml::Style::FontWeight weight, int size)
 {
-	RasterFamily const * raster = UseStrikes ? Find_Raster_Family(family) : nullptr;
-	if (raster != nullptr) {
+	RasterFamily const * raster = Find_Raster_Family(family);
+	if (raster != nullptr && (UseStrikes || raster->Always)) {
 		float wanted = (float)size / Reference;
 		UIRasterStrike const * chosen = &raster->Strikes[0];
 		for (UIRasterStrike const & strike : raster->Strikes) {
@@ -508,7 +510,7 @@ Rml::FontFaceHandle UIFontEngineClass::GetFontFaceHandle(Rml::String const & fam
 
 		float scale = (float)size / (float)chosen->Height;
 		for (std::unique_ptr<UIRasterFaceClass> const & face : RasterFaces) {
-			if (face->Height() == chosen->Height && face->Metrics().size == (int)(chosen->Height * scale)) {
+			if (face->Name() == chosen->Face && face->Height() == chosen->Height && face->Metrics().size == (int)(chosen->Height * scale)) {
 				return((Rml::FontFaceHandle)face.get());
 			}
 		}

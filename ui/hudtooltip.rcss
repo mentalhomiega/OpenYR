@@ -21,6 +21,14 @@
 	white-space: pre;
 }
 
+/* The box is measured with the game's bitmap font, and the modern face is wider. Its letters stand a pixel closer (the engine
+   takes letter spacing in whole pixels), in the semi-bold weight so that they stay apart, and the text stays inside the box. */
+body.hud-modern #text
+{
+	font-weight: 600;
+	letter-spacing: -0.1em;
+}
+
 .line
 {
 	display: block;
