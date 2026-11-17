@@ -13,6 +13,7 @@
 
 #include "bgfxbackend.h"
 #include "dbgprint.h"
+#include "perfstat.h"
 #include "ui/rml/rmlrendermath.h"
 #include "ui/rml/rmltexture.h"
 
@@ -272,6 +273,8 @@ bool UIRmlBgfxRenderClass::Record_Texture(unsigned short index, unsigned int byt
 	TextureBytes[index] = bytes;
 	Statistics.TextureCount++;
 	Statistics.TextureBytes += bytes;
+	Perf_Count(PERF_COUNT_UI_UPLOAD_BYTES, bytes);
+	Perf_Count(PERF_COUNT_UI_UPLOADS);
 	return(true);
 }
 
@@ -458,7 +461,7 @@ Rml::TextureHandle UIRmlBgfxRenderClass::LoadTexture(Rml::Vector2i & dimensions,
 }
 
 
-Rml::TextureHandle UIRmlBgfxRenderClass::GenerateTexture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions)
+Rml::TextureHandle UIRmlBgfxRenderClass::Make_Texture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions, bool updatable)
 {
 	if (!IsReady) {
 		return(0);
@@ -484,14 +487,52 @@ Rml::TextureHandle UIRmlBgfxRenderClass::GenerateTexture(Rml::Span<const Rml::by
 		return(0);
 	}
 
-	bgfx::TextureHandle texture = bgfx::createTexture2D((uint16_t)dimensions.x, (uint16_t)dimensions.y, false, 1, bgfx::TextureFormat::RGBA8, BGFX_TEXTURE_NONE | BGFX_SAMPLER_NONE, bgfx::copy(source.data(), size));
+	// A texture made with its pixels cannot be updated, so an updatable one is made empty and filled.
+	bgfx::TextureHandle texture = bgfx::createTexture2D((uint16_t)dimensions.x, (uint16_t)dimensions.y, false, 1, bgfx::TextureFormat::RGBA8, BGFX_TEXTURE_NONE | BGFX_SAMPLER_NONE, updatable ? nullptr : bgfx::copy(source.data(), size));
 	if (!bgfx::isValid(texture)) {
 		Fail("a texture could not be created");
 		return(0);
 	}
+	if (updatable) {
+		bgfx::updateTexture2D(texture, 0, 0, 0, 0, (uint16_t)dimensions.x, (uint16_t)dimensions.y, bgfx::copy(source.data(), size));
+	}
 
 	Record_Texture(texture.idx, size);
 	return((Rml::TextureHandle)texture.idx + 1);
+}
+
+
+Rml::TextureHandle UIRmlBgfxRenderClass::GenerateTexture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions)
+{
+	return(Make_Texture(source, dimensions, false));
+}
+
+
+Rml::TextureHandle UIRmlBgfxRenderClass::Generate_Streamed_Texture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions, std::uint32_t & id)
+{
+	id = 0;
+	Rml::TextureHandle const handle = Make_Texture(source, dimensions, true);
+	if (handle != 0) {
+		id = ++LastStreamId;
+		StreamedTextures[id] = {(unsigned short)(handle - 1), dimensions.x, dimensions.y};
+	}
+	return(handle);
+}
+
+
+bool UIRmlBgfxRenderClass::Update_Streamed_Texture(std::uint32_t id, int first_row, int rows, int width, Rml::byte const * pixels)
+{
+	std::unordered_map<std::uint32_t, Streamed>::const_iterator entry = StreamedTextures.find(id);
+	if (!IsReady || entry == StreamedTextures.end() || width != entry->second.Width || first_row < 0 || rows <= 0 || first_row + rows > entry->second.Height) {
+		return(false);
+	}
+
+	uint32_t const size = (uint32_t)width * (uint32_t)rows * 4;
+	bgfx::TextureHandle const texture = {entry->second.Texture};
+	bgfx::updateTexture2D(texture, 0, 0, 0, (uint16_t)first_row, (uint16_t)width, (uint16_t)rows, bgfx::copy(pixels, size));
+	Perf_Count(PERF_COUNT_UI_UPLOAD_BYTES, size);
+	Perf_Count(PERF_COUNT_UI_UPLOADS);
+	return(true);
 }
 
 
@@ -508,6 +549,7 @@ void UIRmlBgfxRenderClass::ReleaseTexture(Rml::TextureHandle texture)
 	}
 
 	Forget_Texture(handle.idx);
+	std::erase_if(StreamedTextures, [&](auto const & entry) {return(entry.second.Texture == handle.idx);});
 	bgfx::destroy(handle);
 }
 

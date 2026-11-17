@@ -105,6 +105,8 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_GPU_VOXEL_DIRECT, // those parts a blit shows
 	PERF_COUNT_GPU_VOXEL_FACES, // cube faces those parts' draws submitted (a pass scale above 1)
 	PERF_COUNT_HUD_CHANGES,     // interface passes after which a HUD document showed a changed value, so the overlay was marked changed
+	PERF_COUNT_UI_UPLOAD_BYTES, // bytes the interface documents sent to textures, new textures and updates of a rectangle of rows
+	PERF_COUNT_UI_UPLOADS,      // texture creations and updates that sent them
 	PERF_COUNTER_COUNT
 };
 

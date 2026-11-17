@@ -511,7 +511,7 @@ A map-wide scan (a hunt order) visits every object on the ground. In the late-ga
 
 ## Document-drawn HUD
 
-`HudFramework=yes` keeps one RmlUi document on screen for the whole match (docs/INGAME_UI.md). Two phases time its cost: `frame.ui` is `UIShell.Tick`, which holds the HUD data update and RmlUi's two update passes, and `present.ui` is `UIShell.Render_Overlay` inside a present. The counter `hud changes` counts the interface passes after which the document showed a changed value.
+`HudFramework=yes` keeps one RmlUi document on screen for the whole match (docs/INGAME_UI.md). Two phases time its cost: `frame.ui` is `UIShell.Tick`, which holds the HUD data update and RmlUi's two update passes, and `present.ui` is `UIShell.Render_Overlay` inside a present. The counter `hud changes` counts the interface passes after which the document showed a changed value, and `ui upload bytes` and `ui uploads` count the bytes and the texture creations and updates the documents sent to the GPU.
 
 Measured on the superweapon timers (two ready weapons and a mission timer) in a skirmish, at 1920x1080 and 3840x2160, three alternating runs of each setting, with no other game running. Medians:
 
@@ -554,3 +554,20 @@ With the classic sidebar shown by its document (`tests/autotest/classic-sidebar-
 | 2160 | no / yes | 320 / 322 | 0 / 0.02 | 0.02 / 0.10 | 0 / 0.02 |
 
 The rates are inside the run-to-run spread (245 to 278 at 1080, 298 to 370 at 2160). `draw.ui` gains the comparison of the sidebar surface with what was sent last and the widening of the bands that changed; the classic path stops copying the sidebar to the screen, so `draw.hud` falls by about 0.02 ms. A first version sent the whole column as one picture, widening each pixel by a function call: `draw.ui` was 0.47 ms at 1080 and 0.64 ms at 2160 and `present.ui` 0.3 to 0.4 ms. Eight bands sent only when they change, widened through a table, brought both down to the figures above.
+
+### Cost of a changing picture
+
+The build panel's radar, power bar and cameo grid, and the classic sidebar's eight bands, are pictures the game draws and the document shows ([INGAME_UI.md](INGAME_UI.md#what-a-changed-picture-costs)). With production running, a cameo's countdown shading changes every game frame, so these pictures are the worst case for the document's cost. A first version compared each part with the surface, copied and widened the whole part when any pixel differed, and made a new texture and new geometry for it: in the classic sidebar at 3840x2160 about 74 KB went through the copy and the widening in each game frame (a changed band is 168 by 135 pixels in the 1080-row surface), and the games ran 12 percent slower than with `HudFramework=no`.
+
+The comparison now goes row by row against the copy of the last picture and stops at nothing that did not change: only the rows from the first to the last changed one are copied, widened and sent, into the texture the element already holds. The element keeps its geometry, so RmlUi lays out and compiles nothing for a changed picture. A frame in which the game did not lock the sidebar surface reads nothing, but production keeps the surface drawn on nearly every frame (the check skipped about one frame in ten in the countdown script), so the gain there is small.
+
+Three alternating runs of each setting at each size, uncapped, with another agent's game on the machine (one to three other `Game.exe`, so the third run of each triple at 2160 ran slow for all three settings); medians of the Perf lines. `tests/autotest/classic-sidebar-perf.txt` (Classic) and `tests/autotest/hud-panel-perf.txt` (Modern); `HudFramework` no, then the first version, then the rows version:
+
+| Style, size | Game frames/s | `frame.ui` ms | `draw.ui` ms | `present.ui` ms | UI upload per game frame |
+|---|---|---|---|---|---|
+| Classic 2160 | 337 / 295 / 321 | 0 / 0.02 / 0.02 | 0.02 / 0.10 / 0.07 | 0 / 0.02 / 0.00 | n/a / n/a / 8.4 KB |
+| Classic 1080 | 244.5 / 246 / 244 | 0 / 0.02 / 0.02 | 0.02 / 0.08 / 0.06 | 0 / 0.01 / 0.00 | n/a / n/a / 8.0 KB |
+| Modern 2160 | 248.5 / 246 / 245 | 0 / 0.08 / 0.08 | 0.09 / 0.11 / 0.03 | 0 / 0.03 / 0.03 | n/a / n/a / 6.5 KB |
+| Modern 1080 | 243 / 242 / 241 | 0 / 0.08 / 0.08 | 0.07 / 0.10 / 0.03 | 0 / 0.03 / 0.03 | n/a / n/a / 5.6 KB |
+
+Classic at 2160 is the only case that runs above the display's 240 presents a second, so it shows the cost directly: the loss against `HudFramework=no` fell from 12.5 to 4.7 percent (0.42 to 0.15 ms a game frame), `present.ui` fell to zero and `draw.ui` by 0.03 ms. The other three sit at the display rate, where a game frame rate cannot show 0.1 ms. Their phase times show it instead: the Modern `draw.ui` fell by 0.07 ms. The 5 percent that remains in the Classic 2160 case is the comparison of 8 bands every frame (about 0.04 ms), `frame.ui`, the overlay's own GPU work (`present.gputime` rises by about 0.1 ms), and the slower game phases beside them (`draw.tilecopy`, `draw.objects` and `frame.logic` each rise by 0.01 to 0.02 ms, probably from the cache the comparison reads through). A smaller comparison would need the game to report the rectangles it redraws, or the surface to list its written pages as the map surfaces do.

@@ -87,11 +87,11 @@ void UIHudPictureClass::Attach(UIRmlSurfaceElementClass * surface)
 
 bool UIHudPictureClass::Show(Rect const & part)
 {
-	std::vector<std::uint8_t> rgba;
-	if (Element == nullptr || !Hud_Sidebar_Picture(part, Type, Last, rgba)) {
+	HudPictureRows rows;
+	if (Element == nullptr || !Hud_Sidebar_Picture(part, Type, Last, Rgba, rows)) {
 		return(false);
 	}
-	Element->Set_Image(part.Width, part.Height, std::move(rgba));
+	Element->Update_Rows(part.Width, part.Height, Rgba, rows.First, rows.End);
 	return(true);
 }
 

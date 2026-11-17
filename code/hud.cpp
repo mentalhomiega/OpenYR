@@ -630,32 +630,39 @@ std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const &
 
 namespace {
 
-// Copies a part of the sidebar surface into last when it differs from what last holds. False when it is unchanged or not
-// wholly on the surface.
-bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last)
+// Copies the rows of a part of the sidebar surface that differ from what last holds into last, and gives the first and the
+// end of those rows (the nearest rows around all the changes). An empty or differently sized last counts as all rows
+// changed. False when no row changed or the part is not wholly on the surface.
+bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last, HudPictureRows & rows)
 {
 	Rect const area = SidebarSurface != NULL ? Intersect(SidebarSurface->Get_Rect(), part) : Rect(0, 0, 0, 0);
 	if (!area.Is_Valid() || area.Width != part.Width || area.Height != part.Height) {
 		return(false);
 	}
 
-	std::vector<unsigned short> pixels((size_t)part.Width * part.Height);
-	{
-		SurfaceLock lock(*SidebarSurface);
-		unsigned short const * source = lock.As<unsigned short const>();
-		if (source == NULL || SidebarSurface->Bytes_Per_Pixel() != 2) {
-			return(false);
-		}
-		int const stride = SidebarSurface->Stride() / 2;
-		for (int y = 0; y < part.Height; y++) {
-			std::memcpy(&pixels[(size_t)y * part.Width], source + (part.Y + y) * stride + part.X, (size_t)part.Width * sizeof(unsigned short));
-		}
-	}
-	if (pixels == last) {
+	SurfaceLock lock(*SidebarSurface);
+	unsigned short const * source = lock.As<unsigned short const>();
+	if (source == NULL || SidebarSurface->Bytes_Per_Pixel() != 2) {
 		return(false);
 	}
-	last = std::move(pixels);
-	return(true);
+
+	bool const fresh = last.size() != (size_t)part.Width * part.Height;
+	if (fresh) {
+		last.assign((size_t)part.Width * part.Height, 0);
+	}
+	size_t const row_bytes = (size_t)part.Width * sizeof(unsigned short);
+	int const stride = SidebarSurface->Stride() / 2;
+	rows = {part.Height, 0};
+	for (int y = 0; y < part.Height; y++) {
+		unsigned short const * from = source + (part.Y + y) * stride + part.X;
+		unsigned short * to = &last[(size_t)y * part.Width];
+		if (fresh || std::memcmp(to, from, row_bytes) != 0) {
+			std::memcpy(to, from, row_bytes);
+			rows.First = std::min(rows.First, y);
+			rows.End = y + 1;
+		}
+	}
+	return(rows.First < rows.End);
 }
 
 
@@ -686,16 +693,25 @@ RGBClass Hud_Frame_Color(RGBClass const & rgb)
 }
 
 
-bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba)
+unsigned Hud_Sidebar_Changes(void)
 {
-	if (!Sidebar_Part_Changed(part, last)) {
+	DSurface const * const surface = dynamic_cast<DSurface const *>(SidebarSurface);
+	return(surface != NULL ? surface->Change_Count() : 0);
+}
+
+
+bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba, HudPictureRows & rows)
+{
+	if (!Sidebar_Part_Changed(part, last, rows)) {
 		return(false);
 	}
 
 	rgba.resize(last.size() * 4);
 	std::uint32_t const * const colours = Picture_Colours(Video_Frame_Replicates_Bits());
+	size_t const first = (size_t)rows.First * part.Width;
+	size_t const end = (size_t)rows.End * part.Width;
 	if (type == HudPictureType::CLASSIC) {
-		for (size_t index = 0; index < last.size(); index++) {
+		for (size_t index = first; index < end; index++) {
 			std::memcpy(&rgba[index * 4], &colours[last[index]], 4);
 		}
 		return(true);
@@ -706,7 +722,7 @@ bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<uns
 	RGBClass const tints[2] = {Hud_Fill_Color(), Hud_Well_Color()};
 	unsigned short const tint_pixels[2] = {static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[0])), static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[1]))};
 	int const alpha = type == HudPictureType::PANEL_TRANSLUCENT ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
-	for (size_t index = 0; index < last.size(); index++) {
+	for (size_t index = first; index < end; index++) {
 		unsigned short const pixel = last[index];
 		std::uint8_t * out = &rgba[index * 4];
 		std::memcpy(out, &colours[pixel], 4);

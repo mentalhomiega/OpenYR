@@ -10,9 +10,11 @@
 #include "ui/rml/rmlsurface.h"
 
 #include "ui/rml/rmlimage.h"
+#include "ui/rml/rmlrender.h"
 
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/ElementInstancer.h>
+#include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/Factory.h>
 #include <RmlUi/Core/Mesh.h>
 #include <RmlUi/Core/MeshUtilities.h>
@@ -23,6 +25,10 @@
 
 
 RMLUI_RTTI_Define(UIRmlSurfaceElementClass)
+
+
+// The StreamId of a texture the renderer cannot update in place.
+static constexpr std::uint32_t NOT_STREAMED = 0xFFFFFFFFu;
 
 
 UIRmlSurfaceElementClass::UIRmlSurfaceElementClass(Rml::String const & tag) :
@@ -60,6 +66,35 @@ void UIRmlSurfaceElementClass::Set_Image(int width, int height, std::vector<std:
 	DrawnWidth = 0;
 	DrawnHeight = 0;
 	Dirty = true;
+}
+
+
+void UIRmlSurfaceElementClass::Update_Rows(int width, int height, std::span<std::uint8_t const> pixels, int first, int end)
+{
+	std::size_t const row = (std::size_t)width * 4;
+	if (!Stretched || width != Width || height != Height || pixels.size() != row * (std::size_t)height || first < 0 || end > height || first >= end) {
+		Set_Image(width, height, std::vector<std::uint8_t>(pixels.begin(), pixels.end()));
+		return;
+	}
+
+	std::copy(pixels.begin() + first * row, pixels.begin() + end * row, Pixels.begin() + first * row);
+	if (!Picture) {
+		Dirty = true;
+		return;
+	}
+
+	// Until the texture is made on first use, the pixels above are all it needs.
+	if (StreamId == 0) {
+		return;
+	}
+	UIRmlRenderClass * const render = dynamic_cast<UIRmlRenderClass *>(Rml::GetRenderInterface());
+	if (render == nullptr || !render->Update_Streamed_Texture(StreamId, first, end - first, width, Pixels.data() + first * row)) {
+		Picture.Release();
+		StreamId = 0;
+		DrawnWidth = 0;
+		DrawnHeight = 0;
+		Dirty = true;
+	}
 }
 
 
@@ -119,22 +154,27 @@ void UIRmlSurfaceElementClass::Generate_Geometry(void)
 		return;
 	}
 
-	if (!Picture || DrawnWidth != width || DrawnHeight != height) {
-		std::vector<std::uint8_t> drawn;
-		Rml::Vector2i dimensions(width, height);
+	// A stretched picture's texture is at its own size, so it outlives a change of the box.
+	int const textureWidth = Stretched ? Width : width;
+	int const textureHeight = Stretched ? Height : height;
+	if (!Picture || DrawnWidth != textureWidth || DrawnHeight != textureHeight) {
+		StreamId = 0;
 		if (Stretched) {
-			drawn = Pixels;
-			dimensions = Rml::Vector2i(Width, Height);
-		} else if (!UI_Scale_RGBA_Nearest(std::span<std::uint8_t const>(Pixels.data(), Pixels.size()), Width, Height, width, height, drawn)) {
-			Picture.Release();
-			return;
+			Picture = manager->MakeCallbackTexture([this](Rml::CallbackTextureInterface const & interface) {
+				return(Make_Streamed_Texture(interface));
+			});
+		} else {
+			std::vector<std::uint8_t> drawn;
+			if (!UI_Scale_RGBA_Nearest(std::span<std::uint8_t const>(Pixels.data(), Pixels.size()), Width, Height, width, height, drawn)) {
+				Picture.Release();
+				return;
+			}
+			Picture = manager->MakeCallbackTexture([drawn = std::move(drawn), dimensions = Rml::Vector2i(width, height)](Rml::CallbackTextureInterface const & interface) {
+				return(interface.GenerateTexture(Rml::Span<const Rml::byte>(drawn.data(), drawn.size()), dimensions));
+			});
 		}
-
-		Picture = manager->MakeCallbackTexture([drawn = std::move(drawn), dimensions](Rml::CallbackTextureInterface const & interface) {
-			return(interface.GenerateTexture(Rml::Span<const Rml::byte>(drawn.data(), drawn.size()), dimensions));
-		});
-		DrawnWidth = width;
-		DrawnHeight = height;
+		DrawnWidth = textureWidth;
+		DrawnHeight = textureHeight;
 	}
 
 	Rml::ComputedValues const & computed = GetComputedValues();
@@ -143,6 +183,29 @@ void UIRmlSurfaceElementClass::Generate_Geometry(void)
 	Rml::MeshUtilities::GenerateQuad(mesh, offset + Rml::Vector2f((float)x, (float)y),
 		Rml::Vector2f((float)width, (float)height), color, Rml::Vector2f(0.0f, 0.0f), Rml::Vector2f(1.0f, 1.0f));
 	Shape = manager->MakeGeometry(std::move(mesh));
+}
+
+
+// Makes the texture of a stretched picture from the pixels it holds now, one the renderer can change in place when it can.
+bool UIRmlSurfaceElementClass::Make_Streamed_Texture(Rml::CallbackTextureInterface const & interface)
+{
+	Rml::Span<const Rml::byte> const source(Pixels.data(), Pixels.size());
+	Rml::Vector2i const dimensions(Width, Height);
+	UIRmlRenderClass * const render = dynamic_cast<UIRmlRenderClass *>(Rml::GetRenderInterface());
+	if (render == nullptr) {
+		StreamId = NOT_STREAMED;
+		return(interface.GenerateTexture(source, dimensions));
+	}
+
+	Rml::TextureHandle const handle = render->Generate_Streamed_Texture(source, dimensions, StreamId);
+	if (handle == 0) {
+		return(false);
+	}
+	if (StreamId == 0) {
+		StreamId = NOT_STREAMED;
+	}
+	interface.SetTextureHandle(handle, dimensions);
+	return(true);
 }
 
 

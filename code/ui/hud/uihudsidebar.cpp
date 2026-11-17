@@ -82,6 +82,12 @@ class UIHudSidebarClass : public UIHudElementClass
 			bool const replicates = Video_Frame_Replicates_Bits();
 			bool const resend = replicates != Replicates;
 			Replicates = replicates;
+			if (resend) {
+				Watch.Forget();
+			}
+			if (Watch.Unchanged()) {
+				return(false);
+			}
 			bool changed = false;
 			for (int band = 0; band < BANDS; band++) {
 				if (resend) {
@@ -89,6 +95,7 @@ class UIHudSidebarClass : public UIHudElementClass
 				}
 				changed |= Pictures[band].Show(Band_Rect(band, Surface_Rows()));
 			}
+			Watch.Record();
 			return(changed);
 		}
 
@@ -101,6 +108,7 @@ class UIHudSidebarClass : public UIHudElementClass
 				std::snprintf(id, sizeof(id), "band%d", band);
 				Pictures[band].Attach(Surface_Element(id));
 			}
+			Watch.Forget();
 		}
 
 		virtual bool Bind(Rml::DataModelConstructor & model) override
@@ -135,6 +143,7 @@ class UIHudSidebarClass : public UIHudElementClass
 		std::string Width;
 		std::vector<UIHudBandBox> Bands;
 		std::vector<UIHudPictureClass> Pictures = std::vector<UIHudPictureClass>(BANDS, UIHudPictureClass(nullptr, HudPictureType::CLASSIC));
+		UIHudSidebarWatchClass Watch;
 		bool Replicates = false;
 };
 
