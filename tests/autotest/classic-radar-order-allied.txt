@@ -1,6 +1,8 @@
+; Regress: capped the radar opens by the clock
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/classic-radar-order-allied.txt -Width 800 -Height 600 -Seconds 90 -Country 0 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST|Exception"
-; Pins the Classic radar's right click at 800x600: with the radar up, a right click on it gives the selected soldier a move order to the cell under the click
-; and does not move the view; a left click on it does not order anything. where lines give the soldier's mission and destination.
+; Pins the Classic radar's clicks at 800x600 once the radar is up (this script plays at normal speed because the radar opens by the clock, and sidebarstate
+; shows it active): with a soldier selected, a left click on the radar gives the soldier a move order to the cell under the click and does not move the view;
+; a right click on it cancels the selection and gives no order. where lines give the soldier's mission and destination, selected lines the selection.
 20 own GACNST 50 30
 21 own GAPOWR 56 40
 22 own GAAIRC 56 34
@@ -12,6 +14,7 @@
 270 camera
 280 windowclick 700 80
 290 where E1
+295 selected
 300 windowrightclick 700 80
 310 where E1
 320 camera
