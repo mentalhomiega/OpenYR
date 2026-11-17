@@ -62,11 +62,20 @@ void ShadowPlane_Sync(Surface const * composite, Surface const * tile, Surface c
 	_Bindings.Retain(keep, 4);
 	Surface const * const surfaces[4] = { composite, tile, map_composite, map_tile };
 	for (Surface const * surface : surfaces) {
-		if (surface == NULL) {
-			continue;
+		if (surface != NULL) {
+			ShadowPlane_Bind(*surface);
 		}
-		_Bindings.Acquire(surface, surface->Get_Width(), surface->Get_Height(), false);
 	}
+}
+
+
+EmissivePlane * ShadowPlane_Bind(Surface const & surface)
+{
+	if (!_Enabled) {
+		return(NULL);
+	}
+	Point2D const size = surface.Get_Capacity();
+	return(_Bindings.Acquire(&surface, size.X, size.Y, false));
 }
 
 
@@ -295,7 +304,8 @@ ShadowOnceRows::ShadowOnceRows(Surface const * dest, int x, int y) : X(x), Y(y)
 	if (!_OnceEnabled || _OnceScopes == 0 || dest == NULL || dest->Bytes_Per_Pixel() != 2) {
 		return;
 	}
-	Marks = _OnceMarks.Acquire(dest, dest->Get_Width(), dest->Get_Height(), false);
+	Point2D const size = dest->Get_Capacity();
+	Marks = _OnceMarks.Acquire(dest, size.X, size.Y, false);
 }
 
 

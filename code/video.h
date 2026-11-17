@@ -106,14 +106,15 @@ void Video_Set_Layer_Tint(int index, int red, int green, int blue, int opacity);
 // Whether the presenter can draw the map as its own layer under the frame.
 bool Video_Map_Layer_Supported(void);
 
-// Draws part of a surface under the frame area dest (in frame pixels) wherever the frame holds
-// VIDEO_LAYER_KEY, from the next present on. Call it after each draw of the surface; a NULL
-// surface removes the layer.
-void Video_Set_Map_Layer(Surface const * surface, Rect const & source, Rect const & dest);
+// Takes the part source of a surface as the map layer and draws its part shown under the frame area
+// dest (in frame pixels) wherever the frame holds VIDEO_LAYER_KEY, from the next present on. Call it
+// after each draw of the surface; a NULL surface removes the layer. While source keeps its size, a
+// change of shown alone sends no new picture to the GPU.
+void Video_Set_Map_Layer(Surface const * surface, Rect const & source, Rect const & shown, Rect const & dest);
 
-// Draws the GPU map texture (gpumap.h), drawn from the map area source, under the frame area dest
-// until the next Video_Set_Map_Layer.
-void Video_Set_Gpu_Map_Layer(Rect const & source, Rect const & dest);
+// Draws the part shown of the GPU map texture (gpumap.h), drawn from the map area source, under the
+// frame area dest until the next Video_Set_Map_Layer.
+void Video_Set_Gpu_Map_Layer(Rect const & source, Rect const & shown, Rect const & dest);
 
 // Does the presenter show the frame's pixels as Rgb565_Widen_Replicated widens them? Otherwise it shows them as
 // Rgb565_Widen does. It replicates while no map layer is drawn under the frame and the GPU takes the frame in 565.
@@ -156,8 +157,15 @@ void Video_Log_Present_Digest(DSurface const * surface, BackendLayer const * lay
 // The keyrect autotest step: how many pixels of the last presented frame in the rectangle hold the map layer key.
 unsigned long long Video_Count_Keyed_Pixels(Rect const & area);
 
-// The drawdigest autotest step: on logs a DRAW_DIGEST line for each map view passed to Video_Note_Draw_Digest.
-void Video_Set_Draw_Digest(bool enabled);
+// The drawdigest autotest step: which map views passed to Video_Note_Draw_Digest log a DRAW_DIGEST line. Changes
+// leaves out a draw with the game frame and hash of the line before it, so the clock-dependent number of draws that
+// repeat a picture between game frames leaves no trace.
+enum VideoDrawDigest {
+	VIDEO_DRAW_DIGEST_OFF,
+	VIDEO_DRAW_DIGEST_ALL,
+	VIDEO_DRAW_DIGEST_CHANGES,
+};
+void Video_Set_Draw_Digest(VideoDrawDigest mode);
 void Video_Note_Draw_Digest(Surface const & surface, Rect const & area);
 
 // The drawprobe autotest step: counts the call stacks that lock the target surface, logged when it is turned off.

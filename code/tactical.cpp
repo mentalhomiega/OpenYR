@@ -2069,6 +2069,36 @@ bool Tactical::Blit_Tiles(void)
 
 
 /// <summary>
+/// Where the corner of the last drawn picture lies in the view as it is now, in pixels from the view's corner.
+/// </summary>
+Point2D Tactical::Drawn_Picture_Offset(void) const
+{
+	return(Point2D(LastTacPixelX - TacPixelX, LastTacPixelY - TacPixelY));
+}
+
+
+/// <summary>
+/// Takes the layers as holding the last drawn picture moved to Drawn_Picture_Offset, as a zoom change copies it into
+/// new layers, with only the kept part of the view still valid. The next pass then draws the rest of the view and
+/// what the pending dirty areas cover, without a scroll.
+/// </summary>
+/// <param name="kept">The part of the view the layers still hold, in pixels from the view's corner.</param>
+void Tactical::Picture_Moved_To_View(Rect const & kept)
+{
+	Point2D const offset = Drawn_Picture_Offset();
+	for (int index = 0; index < DirtyAreas.Count(); index++) {
+		DirtyAreas[index].Area += offset;
+	}
+	LastTacPixelX = TacPixelX;
+	LastTacPixelY = TacPixelY;
+
+	For_Each_Rect_Outside(Rect(0, 0, TacticalDimensions.Width, TacticalDimensions.Height), kept, [this](Rect const & strip) {
+		Register_Dirty_Area(strip, true);
+	});
+}
+
+
+/// <summary>
 /// Sets the dimensions of the tactical view.
 /// This routine is called whenever the screen layout changes -- the sidebar sliding out, for
 /// example. The tactical position is reapplied so that the new dimensions cannot leave the

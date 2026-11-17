@@ -16,23 +16,32 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
+#include "_zbuffer.h"
+#include "abuffer.h"
 #include "dbgprint.h"
 #include "debugmode.h"
 #include "dsurface.h"
+#include "emissive.h"
+#include "emissive_surface.h"
 #include "ftimer.h"
 #include "globals.h"
 #include "goptions.h"
 #include "gscreen.h"
+#include "layerfade.h"
 #include "map.h"
 #include "mmsys.h"
+#include "monotonic.h"
 #include "rules.h"
 #include "session.h"
+#include "shadowplane.h"
 #include "tactical.h"
 #include "video.h"
 #include "vidscale.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <utility>
 
 
 double ViewZoom = 1.0;
@@ -193,27 +202,152 @@ std::unique_ptr<DSurface> Frame_With_Map_Layer(DSurface const & frame)
 }
 
 
-void Allocate_Map_Surfaces(void)
+bool Map_Layers_Keepable(void)
 {
-	Video_Drop_Map_Layer();
-	delete MapCompositeSurface;
-	MapCompositeSurface = NULL;
-	delete MapTileSurface;
-	MapTileSurface = NULL;
+	static bool const off = std::getenv("OPENYR_NO_ZOOM_KEEP") != NULL;
+	Surface const * const tiles = (MapTileSurface != NULL) ? MapTileSurface : TileSurface;
+	return(!off && TacticalMap != NULL && DepthBuffer != NULL && AlphaBuffer != NULL && tiles != NULL && !LayerFade_Active());
+}
 
-	// A glide to or from 1 still shows the map scaled, so it keeps the surfaces until it ends.
-	if (ViewZoom == 1.0 && !_Gliding) {
-		return;
+
+Point2D Largest_Map_View(void)
+{
+	double const zoom = std::min(View_Zoom_Min(), ViewZoom);
+	return(Point2D(std::max(TacticalRect.Width, int(ScreenTacticalRect.Width / zoom)), std::max(TacticalRect.Height, int(ScreenTacticalRect.Height / zoom))));
+}
+
+
+// What the zoom changes made of the map's buffers since the game started.
+static int _ZoomSteps = 0;
+static int _AllocatingSteps = 0;
+static int _MapBuffersMade = 0;
+static std::size_t _MapBufferBytes = 0;
+
+
+void Count_Map_Buffer(std::size_t bytes)
+{
+	_MapBuffersMade++;
+	_MapBufferBytes += bytes;
+}
+
+
+MapViewStep Begin_Map_View_Step(void)
+{
+	return(MapViewStep{ _MapBuffersMade, _MapBufferBytes, Monotonic_Nanoseconds() });
+}
+
+
+void End_Map_View_Step(MapViewStep const & step)
+{
+	int const made = _MapBuffersMade - step.Made;
+	_ZoomSteps++;
+	_AllocatingSteps += (made > 0) ? 1 : 0;
+	DebugString("Map view %dx%d for zoom %.2f: %d buffers made, %zu bytes, %.2f ms\n", TacticalRect.Width, TacticalRect.Height, ViewZoom, made,
+		_MapBufferBytes - step.Bytes, (Monotonic_Nanoseconds() - step.Started) / 1e6);
+}
+
+
+void Log_Map_Buffer_Counts(void)
+{
+	DebugString("AUTOTEST mapbuffers zoom steps %d, %d of them made buffers, %d buffers made\n", _ZoomSteps, _AllocatingSteps, _MapBuffersMade);
+}
+
+
+// Copies an area of a tile layer's picture, with its emissive and shadow planes, to the same place in another layer.
+static void Copy_Tile_Layer(Surface & dest, Surface const & source, Rect const & from, Point2D const & to)
+{
+	Rect const area(to.X, to.Y, from.Width, from.Height);
+	dest.Blit_From(area, source, from);
+	if (Emissive_Plane_For(&source) != NULL) {
+		Point2D const size = dest.Get_Capacity();
+		Emissive_Bind(&dest, size.X, size.Y);
 	}
+	if (ShadowPlane_For(&source) != NULL) {
+		ShadowPlane_Bind(dest);
+	}
+	Emissive_After_Bit_Blit(dest, to.X, to.Y, source, from.X, from.Y, from.Width, from.Height);
+	ShadowPlane_After_Bit_Blit(dest, to.X, to.Y, source, from.X, from.Y, from.Width, from.Height);
+	if (DSurface * const layer = dynamic_cast<DSurface *>(&dest)) {
+		layer->Note_Written(area);
+	}
+}
+
+
+// The screen's map area the map surfaces were made for; a change of it makes them again.
+static Rect _MapSurfacesScreen;
+
+
+// Fits the map surfaces to a picture of width by height, and moves the tile layer's picture and planes as kept says
+// without copying the picture. False means nothing changed and the surfaces must be made again.
+static bool Reframe_Map_Surfaces(KeptMapPicture const * kept, int width, int height)
+{
+	DSurface * const composite = dynamic_cast<DSurface *>(MapCompositeSurface);
+	DSurface * const tiles = dynamic_cast<DSurface *>(MapTileSurface);
+	if (ScreenTacticalRect != _MapSurfacesScreen) {
+		return(false);
+	}
+	for (DSurface const * surface : { composite, tiles }) {
+		if (surface == NULL || width > surface->Get_Capacity().X || height > surface->Get_Capacity().Y) {
+			return(false);
+		}
+	}
+	bool const keep = kept != nullptr && kept->From.Is_Valid();
+	Point2D const move = keep ? kept->To - kept->From.Top_Left() : Point2D(0, 0);
+	if (!tiles->Reframe(move.X, move.Y, width, height)) {
+		return(false);
+	}
+	Video_Drop_Map_Layer();
+	composite->Reframe(0, 0, width, height);
+	if (move.X != 0 || move.Y != 0) {
+		Rect const from = kept->From + TacticalRect.Top_Left();
+		for (EmissivePlane * plane : { Emissive_Plane_For(tiles), ShadowPlane_For(tiles) }) {
+			if (plane != NULL) {
+				Emissive_Copy_Rect(*plane, from.X + move.X, from.Y + move.Y, *plane, from.X, from.Y, from.Width, from.Height);
+			}
+		}
+	}
+	return(true);
+}
+
+
+void Allocate_Map_Surfaces(KeptMapPicture const * kept)
+{
+	// A glide to or from 1 still shows the map scaled, so it keeps the surfaces until it ends.
+	bool const wanted = ViewZoom != 1.0 || _Gliding;
 
 	// The map surfaces keep the screen composite's layout up to the map's corner, so TacticalRect means the same place in both.
 	int const width = TacticalRect.X + TacticalRect.Width;
 	int const height = TacticalRect.Y + TacticalRect.Height;
-	MapCompositeSurface = new DSurface(width, height);
-	MapCompositeSurface->Fill(0);
-	MapTileSurface = new DSurface(width, height, true, true);
-	MapTileSurface->Fill(0);
-	DebugString("Map surfaces %dx%d for zoom %.2f\n", width, height, ViewZoom);
+	if (wanted && Reframe_Map_Surfaces(kept, width, height)) {
+		return;
+	}
+
+	Video_Drop_Map_Layer();
+	delete MapCompositeSurface;
+	MapCompositeSurface = NULL;
+	std::unique_ptr<Surface> old_map_tiles(std::exchange(MapTileSurface, nullptr));
+
+	if (wanted) {
+		Point2D const capacity = TacticalRect.Top_Left() + Largest_Map_View();
+		_MapSurfacesScreen = ScreenTacticalRect;
+		DSurface * const composite = new DSurface(capacity.X, capacity.Y);
+		composite->Fill(0);
+		composite->Reframe(0, 0, width, height);
+		DSurface * const tiles = new DSurface(capacity.X, capacity.Y, true, true);
+		tiles->Reframe(0, 0, width, height);
+		MapCompositeSurface = composite;
+		MapTileSurface = tiles;
+		Count_Map_Buffer((std::size_t)composite->Stride() * capacity.Y);
+		Count_Map_Buffer(tiles->Get_Block_Size());
+		DebugString("Map surfaces %dx%d for zoom %.2f, made for %dx%d\n", width, height, ViewZoom, capacity.X, capacity.Y);
+	}
+
+	Surface const * const old_tiles = (old_map_tiles != nullptr) ? old_map_tiles.get() : TileSurface;
+	Surface * const new_tiles = (MapTileSurface != NULL) ? MapTileSurface : TileSurface;
+	if (kept != nullptr && kept->From.Is_Valid() && old_tiles != NULL && new_tiles != NULL && new_tiles != old_tiles) {
+		Point2D const corner = TacticalRect.Top_Left();
+		Copy_Tile_Layer(*new_tiles, *old_tiles, kept->From + corner, kept->To + corner);
+	}
 }
 
 
@@ -226,10 +360,34 @@ static void Set_Drawn_Zoom(double zoom, double middlex, double middley)
 	if (TacticalMap == NULL) {
 		return;
 	}
+	Point2D const middle{ int(middlex), int(middley) };
+	bool const keep = Map_Layers_Keepable();
+	if (keep) {
+		// Set_View_Dimensions places the kept picture where the view's corner lies, so the view moves there first.
+		TacticalMap->Set_Tactical_Position(middle);
+	}
 	ViewZoom = zoom;
 	Map.Set_View_Dimensions(ScreenTacticalRect);
-	TacticalMap->Set_Tactical_Position(Point2D(int(middlex), int(middley)));
-	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	TacticalMap->Set_Tactical_Position(middle);
+	if (keep) {
+		Map.Flag_To_Redraw_Kept_Map();
+	} else {
+		Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	}
+}
+
+
+// Builds or frees the map surfaces for a glide to or from a zoom of 1, which leaves the view's size alone.
+static void Allocate_Map_Surfaces_Same_View(void)
+{
+	if (!Map_Layers_Keepable()) {
+		Allocate_Map_Surfaces();
+		Map.Flag_To_Redraw(GS_REDRAW_ALL);
+		return;
+	}
+	KeptMapPicture const whole{ Rect(0, 0, TacticalRect.Width, TacticalRect.Height), Point2D(0, 0) };
+	Allocate_Map_Surfaces(&whole);
+	Map.Flag_To_Redraw_Kept_Map();
 }
 
 
@@ -395,8 +553,7 @@ void Apply_Pending_View_Zoom(void)
 			if (target < ViewZoom) {
 				Set_Drawn_Zoom(target, wantx, wanty);
 			} else if (MapCompositeSurface == NULL) {
-				Allocate_Map_Surfaces();
-				Map.Flag_To_Redraw(GS_REDRAW_ALL);
+				Allocate_Map_Surfaces_Same_View();
 			}
 
 			// Where the view will end: the wanted middle held inside what is drawn. _From and _To keep
@@ -417,8 +574,7 @@ void Apply_Pending_View_Zoom(void)
 		if (std::abs(_TargetZoom - ViewZoom) >= 0.001) {
 			Set_Drawn_Zoom(_TargetZoom, _ToMiddleX, _ToMiddleY);
 		} else if (ViewZoom == 1.0 && MapCompositeSurface != NULL) {
-			Allocate_Map_Surfaces();
-			Map.Flag_To_Redraw(GS_REDRAW_ALL);
+			Allocate_Map_Surfaces_Same_View();
 		}
 	}
 }
