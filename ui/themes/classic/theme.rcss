@@ -674,6 +674,57 @@ body[data-model="classicopt"] #more label.check
 	white-space: nowrap;
 }
 
+/* The Interface page keeps its panel in the right half of the stage and the mock of the screen in the left half. */
+body[data-model="hudsettings"] #hudpanel
+{
+	right: auto;
+	left: 50%;
+	top: 50%;
+	bottom: auto;
+	height: 600dp;
+	margin-top: -300dp;
+}
+
+body.page-hud[data-model="hudsettings"] .setting > .caption
+{
+	flex: 0 0 118dp;
+	width: 118dp;
+}
+
+body.page-hud[data-model="hudsettings"] .setting > input[type='range']
+{
+	width: 140dp;
+}
+
+body.page-hud[data-model="hudsettings"] .setting > .value
+{
+	width: 56dp;
+}
+
+body.page-hud[data-model="hudsettings"] #elements
+{
+	height: 172dp;
+}
+
+body.page-hud[data-model="hudsettings"] #description
+{
+	min-height: 0;
+	margin: 2dp 0 4dp 0;
+}
+
+body[data-model="hudsettings"] #schematic .setting-preview-caption
+{
+	background-color: #000000b0;
+}
+
+body[data-model="hudsettings"] #schematic
+{
+	left: 50%;
+	top: 50%;
+	margin-left: -380dp;
+	margin-top: -260dp;
+}
+
 /* The CnCNet lobby is laid out for 900dp, wider than the classic stage. Its panel fills the stage and its
    columns narrow to fit, so the search, the game list and the lobby chat stay inside the frame. */
 body[data-model="cncnetlobby"] #reveal

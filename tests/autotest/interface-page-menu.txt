@@ -1,0 +1,55 @@
+; The Interface page from the main menu, with the document-drawn HUD on. The page lists the four elements that take settings
+; and no other. Moving the timers' horizontal position changes the solver's rectangle at once (hudlayout) and Back restores it;
+; the same change kept with OK is in the settings file (settingsfile) and shows again when the page is reopened. Reset element
+; and Reset all put the defaults back, and the element list shows each element's reason when the framework is off.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/interface-page-menu.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nHudFramework=yes" -ShotDir "E:\Claude ra2 decomp\scratch-agent\shots30" -Filter "AUTOTEST hudlayout (frame|timers|fps)|AUTOTEST settingsfile|AUTOTEST checked|UISCRIPT (click|set|waitfor)|no such|Exception"
+; Expected: the timers rectangle is 6,654 117x16 at first, 106,654 117x16 after the slider is set to 100, 6,654 again after Back,
+; 106,654 after OK and a reopen, and 6,654 after Reset element. HudTimers OffsetX in the file is 100 after OK and 0 after the last OK.
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui waitfor element-timers
+ui waitfor element-fps
+ui waitfor element-frame-graph
+ui waitfor element-command-bar
+ui click element-timers
+ui wait 500
+ui checked hud-framework
+ui hudlayout
+ui set offset-x 100
+ui wait 500
+ui hudlayout
+ui shot interface-menu-modern-1280
+ui click footer-cancel
+ui wait 1000
+ui hudlayout
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui click element-timers
+ui wait 500
+ui set offset-x 100
+ui wait 500
+ui click footer-ok
+ui wait 1000
+ui settingsfile HudTimers OffsetX
+ui hudlayout
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui click element-timers
+ui wait 500
+ui set offset-x 100
+ui wait 500
+ui click reset-element
+ui wait 500
+ui hudlayout
+ui click footer-ok
+ui wait 1000
+ui settingsfile HudTimers OffsetX
+ui quit

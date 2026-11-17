@@ -1,0 +1,302 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The Interface page. A panel stands at the right edge and the rest of the screen stays clear: in a game the
+   outline of the picked element is drawn there, and at the main menu a mock of the screen. The outline and the
+   mock are made of shapes, so they read without colour: dashes along the edges and a bracket at each corner. */
+
+body.page-hud.settings-backdrop
+{
+	background-color: transparent;
+}
+
+.page-hud.ingame #screen-shade
+{
+	background-color: transparent;
+}
+
+.page-hud #wallpaper, .page-hud #glow, .page-hud #bar-left, .page-hud #bar-right
+{
+	display: none;
+}
+
+.page-hud #reveal, .settings.page-settings.page-hud #reveal
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: auto;
+	height: auto;
+	margin: 0;
+	clip: none;
+	overflow: visible;
+	pointer-events: none;
+}
+
+/* The elements at the left of the screen show through the tab column, and the outline stands over it. */
+body.page-hud #tabs
+{
+	z-index: 0;
+	background-color: #0a081466;
+}
+
+.page-hud #reveal
+{
+	z-index: 1;
+}
+
+.page-hud #chrome, .page-hud #content
+{
+	pointer-events: none;
+}
+
+.page-hud #hudstage
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+}
+
+.page-hud #hudpanel
+{
+	position: absolute;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	width: 400dp;
+	box-sizing: border-box;
+	padding: 10dp 14dp 0 14dp;
+	background-color: #0a0814f0;
+	border-left: 1dp #4d3d6b;
+	pointer-events: auto;
+	overflow-y: auto;
+}
+
+body.page-hud .setting
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	width: 100%;
+	margin: 0 0 3dp 0;
+	padding: 2dp 6dp;
+}
+
+body.page-hud .setting > .caption
+{
+	flex: 0 0 130dp;
+	width: 130dp;
+	line-height: 22dp;
+}
+
+body.page-hud .setting > input[type='range']
+{
+	width: 170dp;
+	height: 22dp;
+	margin: 0 8dp 0 0;
+}
+
+body.page-hud .setting > .value
+{
+	width: 56dp;
+	margin: 0;
+	line-height: 22dp;
+}
+
+body.page-hud label.check.setting > .caption
+{
+	flex: 1 1 auto;
+	width: auto;
+}
+
+body.page-hud label.check.setting > input[type='checkbox']
+{
+	margin: 0 10dp 0 0;
+}
+
+body.page-hud .section
+{
+	height: 24dp;
+	margin: 8dp 0 6dp 0;
+	line-height: 24dp;
+	font-size: 14dp;
+}
+
+body.page-hud #elements
+{
+	width: 100%;
+	height: 140dp;
+	margin-bottom: 4dp;
+}
+
+body.page-hud #elements .item
+{
+	height: auto;
+	min-height: 28dp;
+	padding: 3dp 8dp;
+}
+
+body.page-hud #elements .item .name
+{
+	display: block;
+	line-height: 22dp;
+}
+
+body.page-hud #elements .item .reason
+{
+	display: block;
+	font-size: 12dp;
+	line-height: 15dp;
+	color: #b9aad6;
+}
+
+body.page-hud #elements .item.ignored .name
+{
+	color: #8a82a6;
+	text-decoration: line-through;
+}
+
+body.page-hud #description
+{
+	min-height: 54dp;
+	margin: 6dp 0 6dp 0;
+	font-size: 13dp;
+	line-height: 17dp;
+}
+
+body.page-hud #hud-buttons, .page-hud #hud-footer
+{
+	display: flex;
+	flex-direction: row;
+	margin: 0 0 8dp 0;
+}
+
+body.page-hud #hud-buttons button
+{
+	flex: 1 1 0px;
+	height: 30dp;
+	margin: 0 6dp 0 0;
+}
+
+body.page-hud #hud-footer
+{
+	justify-content: flex-end;
+}
+
+body.page-hud #hud-footer button
+{
+	width: 120dp;
+	height: 34dp;
+	margin: 0 0 0 10dp;
+}
+
+/* The outline in a game. The hit box is invisible; the marker is the shapes. */
+.page-hud #outline
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.page-hud #outline-hit
+{
+	position: absolute;
+	pointer-events: auto;
+	tab-index: auto;
+	cursor: move;
+}
+
+.page-hud #outline-hit.hidden
+{
+	display: none;
+}
+
+.page-hud #outline-name
+{
+	position: absolute;
+	left: 0;
+	top: -22dp;
+	display: inline-block;
+	padding: 1dp 6dp;
+	font-size: 13dp;
+	line-height: 17dp;
+	white-space: nowrap;
+	color: #ffffff;
+	background-color: #000000e0;
+	border: 1dp #ffffff;
+}
+
+.page-hud #outline-hit.below #outline-name
+{
+	top: auto;
+	bottom: -22dp;
+}
+
+.page-hud #outline-hit:focus #outline-name
+{
+	border-width: 2dp;
+}
+
+.page-hud .mock-dash
+{
+	background-color: #ffffff;
+	border: 1px #000000;
+}
+
+.page-hud .mock-tick
+{
+	background-color: #ffffff;
+}
+
+/* The mock at the main menu: the screen's outline, the panel and the elements, with the picked one marked. */
+.page-hud #schematic
+{
+	position: absolute;
+	left: 240dp;
+	top: 60dp;
+	width: 360dp;
+	height: 240dp;
+}
+
+.page-hud #schematic .setting-preview-caption
+{
+	width: 360dp;
+	text-align: left;
+	line-height: 16dp;
+	color: #ffffff;
+}
+
+.page-hud .mock-screen
+{
+	background-color: #1a1626;
+	border: 1dp #b9aad6;
+}
+
+.page-hud .mock-context
+{
+	background-color: #3a3550;
+}
+
+.page-hud .mock-settable
+{
+	background-color: #6a6388;
+}
+
+.page-hud .mock-selected
+{
+	background-color: #9a90c0;
+}

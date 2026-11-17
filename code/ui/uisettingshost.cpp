@@ -22,6 +22,7 @@ std::vector<UISettingsTabEntry> UI_Settings_Tab_Bar(std::span<SettingPage const>
 		{ UI_TAB_GAME, "game", "Game" },
 		{ UI_TAB_DISPLAY, "display", "Display" },
 		{ UI_TAB_GRAPHICS, "graphics", "Graphics" },
+		{ UI_TAB_INTERFACE, "interface", "Interface" },
 		{ UI_TAB_AUDIO, "audio", "Audio" },
 		{ UI_TAB_KEYBOARD, "keyboard", "Keyboard" },
 		{ UI_TAB_ACCESSIBILITY, "accessibility", "Accessibility" },

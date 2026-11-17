@@ -1,0 +1,23 @@
+; The Interface page in a game with the classic menu style, opened from the Interface button of the in-game Game Controls dialog.
+; The outline and the live preview work as in the modern style.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/interface-page-classic-ingame.txt -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nHudFramework=yes`r`n[Video]`r`nShowFPS=yes" -Filter "AUTOTEST hudlayout (frame|timers)|UISCRIPT (click|set|drag|waitfor|shot)|no such|Exception"
+; Expected: the timers rectangle is 6,654 117x16, then 106,654 with the slider at 100, then 6,654 after Back.
+10 command CenterBase
+40 grant NukeSpecial
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click interface
+ui wait 1000
+ui click element-timers
+ui wait 500
+ui hudlayout
+ui set offset-x 100
+ui wait 500
+ui hudlayout
+ui shot interface-ingame-classic
+ui click footer-cancel
+ui wait 1500
+ui hudlayout
+ui quit

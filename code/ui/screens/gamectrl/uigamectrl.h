@@ -102,7 +102,8 @@ class UIGameControlsPresenterClass : public UIPresenterClass
 		enum NextType {
 			NEXT_NONE,
 			NEXT_SOUND,
-			NEXT_KEYBOARD
+			NEXT_KEYBOARD,
+			NEXT_INTERFACE
 		};
 
 		UIGameControlsPresenterClass(UIGameControlsServiceClass & service, UIGameControlsState state);

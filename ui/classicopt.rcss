@@ -144,6 +144,7 @@ button:active
 
 #keyboard { top: 198dp; }
 #mods { top: 242dp; }
+#interface { top: 286dp; }
 #cancel { top: 519dp; }
 #ok { top: 563dp; }
 

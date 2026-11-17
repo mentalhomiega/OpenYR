@@ -48,6 +48,7 @@
 			<div id="buttons">
 				<button id="sound" data-if="ingame" data-class-disabled="!soundenabled" data-event-click="queue('sound')">Sound</button>
 				<button id="keyboard" data-if="ingame" data-event-click="queue('keyboard')">Keyboard</button>
+				<button id="interface" data-if="ingame" data-event-click="queue('interface')">Interface</button>
 			</div>
 		</div>
 		<div id="side">

@@ -75,6 +75,10 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		Apply();
 		Next = NEXT_KEYBOARD;
 		Result = UI_RESULT_ACCEPTED;
+	} else if (intent.Name == "interface") {
+		Apply();
+		Next = NEXT_INTERFACE;
+		Result = UI_RESULT_ACCEPTED;
 	} else if (intent.Name == "reset") {
 		// The values Options starts from. Nothing is saved until OK.
 		State.Speed = 3;

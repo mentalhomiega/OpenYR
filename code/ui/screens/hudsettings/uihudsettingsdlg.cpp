@@ -1,0 +1,160 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "always.h"
+
+#include "globals.h"
+#include "goptions.h"
+#include "hudlayout.h"
+#include "hudsettings.h"
+#include "optionsettings.h"
+#include "ui/screens/hudsettings/uihudsettings.h"
+#include "ui/uienginehost.h"
+#include "ui/uiview.h"
+#include "video.h"
+
+#include <algorithm>
+
+
+namespace
+{
+
+// An element that takes settings is drawn at least this big in the outline and the mock, so that one with nothing to
+// show now, such as the timers with none running, can still be found.
+constexpr int MIN_BOX_WIDTH = 48;
+constexpr int MIN_BOX_HEIGHT = 14;
+
+class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
+{
+	public:
+		virtual bool In_Game(void) override
+		{
+			return(GameActive);
+		}
+
+		virtual std::vector<UIHudElementType> Elements(void) override
+		{
+			std::vector<UIHudElementType> elements;
+			for (HudElementId id : Hud_Settable_Elements()) {
+				elements.push_back({ (int)id, Hud_Element(id).Name, Hud_Element_Label(id) });
+			}
+			return(elements);
+		}
+
+		virtual std::span<Setting<HudElementSettings> const> Setting_Rows(int id) override
+		{
+			return(Hud_Setting_Rows((HudElementId)id));
+		}
+
+		virtual HudElementSettings Saved(int id) override
+		{
+			return(Options.HudElements[id]);
+		}
+
+		virtual std::string Ignored_Reason(int id, bool framework) override
+		{
+			return(Hud_Settings_Ignored_Reason((HudElementId)id, Hud_Current_Input(true).Modern, framework));
+		}
+
+		virtual UIHudLayoutType Layout(void) override
+		{
+			HudLayoutClass layout(Hud_Current_Input(true));
+			HudLayoutInput const & input = layout.Layout_Input();
+			UIHudLayoutType result;
+			result.Width = input.Width;
+			result.Height = input.Height;
+			float const scale = (float)Video_Get_Scale_Info().ScaleX;
+			result.Scale = (scale > 0.0f) ? scale : 1.0f;
+
+			for (HudElementType const & element : Hud_Elements()) {
+				bool const settable = (element.Settings != 0);
+				if (!settable && element.Id != HUD_BUILD_PANEL && element.Id != HUD_SIDEBAR) {
+					continue;
+				}
+				HudPlacement const placement = layout.Place(element.Id);
+				if (placement.Place != HudPlace::LAYOUT && placement.Place != HudPlace::REPORTED) {
+					continue;
+				}
+
+				Rect box = placement.Box;
+				if (settable) {
+					Grow_To_Minimum(box, Hud_Placement_Rule(element.Id, input.Modern));
+				}
+				if (box.Width > 0 && box.Height > 0) {
+					result.Boxes.push_back({ (int)element.Id, box.X, box.Y, box.Width, box.Height, settable });
+				}
+			}
+			return(result);
+		}
+
+		virtual void Apply(int id, HudElementSettings const & settings) override
+		{
+			Hud_Settings_Set((HudElementId)id, settings);
+		}
+
+		virtual void Apply_Framework(bool on) override
+		{
+			Hud_Framework_Set(on);
+		}
+
+	private:
+		// Grows an empty or tiny box away from the edge the element is held by, so that the box stays where the element is.
+		static void Grow_To_Minimum(Rect & box, HudPlacementRule const & rule)
+		{
+			Grow_Axis(box.X, box.Width, MIN_BOX_WIDTH, rule.X.Edge);
+			Grow_Axis(box.Y, box.Height, MIN_BOX_HEIGHT, rule.Y.Edge);
+		}
+
+		static void Grow_Axis(int & start, int & length, int minimum, HudEdge held)
+		{
+			if (length >= minimum) {
+				return;
+			}
+			switch (held) {
+				case HudEdge::START: break;
+				case HudEdge::CENTER: start -= (minimum - length) / 2; break;
+				case HudEdge::END: start -= minimum - length; break;
+			}
+			length = minimum;
+		}
+};
+
+UIHudSettingsEngineServiceClass _Service;
+
+
+std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(void)
+{
+	std::vector<UISettingRow> const rows = UI_Setting_Rows(Option_Settings(), "interface", [](Setting<OptionsClass> const & setting) {
+		return(Setting_Value(setting, Options));
+	});
+	UISettingRow framework;
+	for (UISettingRow const & row : rows) {
+		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudFramework") {
+			framework = row;
+		}
+	}
+	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework));
+}
+
+}
+
+
+std::unique_ptr<UIHudSettingsPresenterClass> UI_Hud_Settings_New_Presenter(void)
+{
+	return(New_Presenter());
+}
+
+
+void UI_Hud_Settings_Dialog(void)
+{
+	std::unique_ptr<UIHudSettingsPresenterClass> presenter = New_Presenter();
+	std::unique_ptr<UIViewClass> view = UI_Hud_Settings_View(*presenter);
+	UI_Run_Modal(*view);
+	Options.Save_Settings();
+}
