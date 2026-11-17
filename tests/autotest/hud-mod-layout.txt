@@ -1,6 +1,6 @@
 ; HudFramework=yes with the test mod hud-mod-layout, whose hud.ini holds the command bar in the bottom right corner (X.Edge=end) and gives it DefaultScale=150. The same script without -Mods gives the built-in layout.
-; Expected: with the mod the command-bar line stands at the right edge, 150 percent of its built-in size, and the clicks on its buttons still reach them (infstate changes after commandbutton Deploy and after the window click on the bar). Without the mod it stands bottom left.
-; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-mod-layout.txt -Mods src-agent30/tests/autotest/hud-mod-layout -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|command-bar|timers)|AUTOTEST   (selected|infstate)|HUD layout|INI check: .*hud|Exception"
+; Expected: with the mod the command-bar line reads 1615,1017 297x57 (bottom right, 150 percent), where the built-in layout gives 6,1036 198x38; the window click at 1760,1045 lands on the bar, so the infantry's second infstate still reads mission 5, where without the mod the click reaches the map and the infantry's mission is 2.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-mod-layout.txt -Mods src-agent30/tests/autotest/hud-mod-layout -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST hudlayout command-bar|AUTOTEST   infstate|Exception"
 10 command CenterBase
 20 own GAPOWR 56 40
 25 grantunit E1 58 38
