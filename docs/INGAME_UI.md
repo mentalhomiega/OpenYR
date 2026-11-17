@@ -128,9 +128,10 @@ of the settings ([below](#the-interface-page)), and a change takes effect on the
 
 The messages, the timers, the replay label and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
 lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
-edge grows upward and one held by its right edge has right-aligned text, and one held by the centre of its box has centred text. Each document keeps a dark plate behind each line in
-place of the bitmap font's outline: one layer of plates and a second layer of text over it, so that a plate never covers the
-line above it. With the framework on the counts are at the layout's `fps` rectangle, at the same place as the code-drawn
+edge grows upward and one held by its right edge has right-aligned text, and one held by the centre of its box has centred text. In the modern style each document keeps a dark plate behind each line: one layer of plates and a second layer of text over it,
+so that a plate never covers the line above it. In the classic style `ui/hud.rcss` draws the lines as the old code does: the
+plate layer is the glyphs again in black, one pixel right and below (a document marked `boxed`, the messages, has a solid black
+box as wide as the text instead), and the text colour is the scheme's colour as the frame's 565 pixel holds it (`Hud_Frame_Color`). With the framework on the counts are at the layout's `fps` rectangle, at the same place as the code-drawn
 counts, and their text starts where the old text does.
 
 ### Text size and font
@@ -159,7 +160,7 @@ modern style; at 3840x2160 with the interface scale at Auto the scale is 1.875 a
 
 The message list keeps its own logic. `MessageListClass` still wraps a line at the width of the map view, expires it after its
 timeout, drops the oldest line at six, and takes the keyboard for the chat line, so the document shows the same lines in the same
-order at the same 14 pixel spacing as the list draws without it. The document draws no outline, so each line has a dark plate,
+order at the same 14 pixel spacing as the list draws without it. In the modern style each line has a dark plate,
 and a line's owner is told by its color and by the name that begins it, as before. The list holds no caret in a chat line; a line that has
 one shows it after the text. A message does not fade. Both interface styles show the document. The autotest steps `message`,
 `messageedit` and `messagelines` put lines on the list and log it, so the scripts `hud-messages-off` and `hud-messages-on`
@@ -256,8 +257,8 @@ pictures to compare. At a fractional scale, point sampling leaves pixels of unev
 
 The classic command strip stays old code (the element's classic kind is `old`): it and its buttons draw straight onto the frame, so
 showing it elsewhere would need a surface of its own. The classic tooltip also stays the old drawing, since the tooltip document's
-text has one colour where the game's font prints the scheme's shades. The timers and the messages are documents in both styles;
-the messages' dark plates are the one part of the classic screen that differs from the framework off at the default settings.
+text has one colour where the game's font prints the scheme's shades. The timers and the messages are documents in both styles,
+and at the default settings the classic screen is pixel-identical to the framework off.
 
 The tooltip is a document with `HudFramework=yes` in the modern interface. The classic interface, and `HudFramework=no`, keep the
 old drawing, which `CCToolTip::Draw` leaves out while the document is up. The tooltip manager keeps the timing as before: the
