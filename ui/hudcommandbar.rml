@@ -14,8 +14,10 @@
 	<link type="text/rcss" href="hudcommandbar.rcss"/>
 </head>
 <body data-model="hudcommandbar">
-	<div id="bar" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
-		<div id="inner" data-style-border-width="unit" data-style-border-color="shade"></div>
+	<div id="bar" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height">
+		<div class="frame" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
+			<div class="frame-inner" data-style-border-width="unit" data-style-border-color="shade"></div>
+		</div>
 		<div class="key" data-for="button : buttons" data-class-disabled="button.disabled" data-style-left="button.left" data-style-top="button.top" data-style-width="button.size" data-style-height="button.size" data-event-click="queue('command', button.index)">
 			<img class="up" data-attr-src="button.icon" data-attr-rect="'0 0 28 28'" data-style-width="button.size" data-style-height="button.size"/>
 			<img class="down" data-attr-src="button.icon" data-attr-rect="'28 0 28 28'" data-style-width="button.size" data-style-height="button.size"/>

@@ -13,21 +13,7 @@
 {
 	position: absolute;
 	display: block;
-	box-sizing: border-box;
 	pointer-events: auto;
-}
-
-/* The bar's second, darker line, just inside its border. */
-#inner
-{
-	position: absolute;
-	display: block;
-	left: 0;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	box-sizing: border-box;
-	pointer-events: none;
 }
 
 /* A button shows one frame of its sheet: normal, pressed while it is held down, and disabled. */

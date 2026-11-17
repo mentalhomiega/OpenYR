@@ -1,0 +1,13 @@
+; The command bar's button states for the pictures, at 1920x1080 with the framework off and on: Guard disabled with the pointer over Team02 (the hover
+; line round it), then Deploy held down (the pressed frame). Compare the two runs: each state must differ from the plain button by brightness or shape.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-command-bar-states.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST   command|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+40 commanddisable Guard 1
+50 windowmove 57 1055
+80 windowshot cbar-hover
+90 windowpress 121 1055
+120 windowshot cbar-pressed
+130 windowrelease 960 400
+140 quit

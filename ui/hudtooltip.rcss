@@ -1,0 +1,27 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The tooltip's box is placed and sized from the model, in window pixels; its text may run past the frame's edge. */
+#tip
+{
+	position: absolute;
+	display: block;
+}
+
+#text
+{
+	position: absolute;
+	display: block;
+	white-space: pre;
+}
+
+.line
+{
+	display: block;
+}

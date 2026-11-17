@@ -103,6 +103,7 @@ constexpr UIHudEntry Entries[] = {
 	{ HUD_FPS, UI_Hud_Make_Fps, UI_Hud_Fps_Wanted },
 	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Bar, UI_Hud_Command_Bar_Wanted },
 	{ HUD_BUILD_PANEL, UI_Hud_Make_Panel, UI_Hud_Panel_Wanted },
+	{ HUD_TOOLTIP, UI_Hud_Make_Tooltip, nullptr },
 };
 
 struct UIHudSlot

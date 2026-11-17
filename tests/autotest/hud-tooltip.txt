@@ -1,0 +1,26 @@
+; The tooltip with HudFramework off and on, for a command bar button, a panel button (the beacon button of the icon row) and a cameo. "tooltip x y"
+; brings the tooltip up as a rested pointer does and writes its text and box; "hudtexts" then writes what the framework's document shows.
+; Expected: the same tooltip lines with the framework off and on (text and box). With it on, hudtexts after each tooltip lists the document tooltip with the
+; same text, and its box (at the frame's scale, 1 here) is the box of the tooltip line; with it off it lists no document of the tooltip. After "tooltip"
+; with no point the text is gone from the document.
+; With -ShotDir (the runner copies the pictures) the three tooltips are also captured: tip-bar, tip-panel and tip-cameo.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-tooltip.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   tooltip|AUTOTEST hud|AUTOTEST   commandbuttons|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+30 view 56 40
+35 stripfill 0 12
+40 hudlayout
+50 commandbuttons
+60 tooltip 57 1055
+72 hudtexts
+74 windowshot tip-bar
+80 tooltip
+92 hudtexts
+100 tooltip 1727 19
+112 hudtexts
+114 windowshot tip-panel
+120 tooltip 1752 205
+132 hudtexts
+134 windowshot tip-cameo
+140 tooltip
+150 quit

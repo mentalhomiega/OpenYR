@@ -26,6 +26,7 @@
 #include "side.h"
 #include "scheme.h"
 #include "tab.h"
+#include "ui/hud/uihud.h"
 #include "viewzoom.h"
 #include "wwfont.h"
 
@@ -166,6 +167,10 @@ void CCToolTip::Draw(const ToolTipText * text)
 	Rect drawrect;
 	Point2D point = Point2D(text->Pos.X, text->Pos.Y);
 	Surface * surface = NULL;
+
+	if (UIHud.Replaces("tooltip")) {
+		return;
+	}
 
 	if (Modern_Interface()) {
 		if (!UseSidebarSurface) {

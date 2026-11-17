@@ -4189,6 +4189,24 @@ static void Commanddisable_Step(StepType const & step)
 }
 
 
+// tooltip <x> <y>: brings up the tooltip of the region at that frame pixel, as a rested pointer does, and writes its text and
+// the box the game placed it in, in frame pixels. tooltip with no point takes the tooltip down.
+static void Tooltip_Step(StepType const & step)
+{
+	if (step.Argument.empty()) {
+		ToolTips->Reset_Current();
+		DebugString("AUTOTEST   tooltip cleared\n");
+		return;
+	}
+	if (!ToolTips->Show_At(Point2D(step.Argument_Int(), step.X))) {
+		DebugString("AUTOTEST   tooltip %d,%d none\n", step.Argument_Int(), step.X);
+		return;
+	}
+	ToolTipText const * text = ToolTips->Current_Text();
+	DebugString("AUTOTEST   tooltip %d,%d \"%s\" box %d,%d %dx%d\n", step.Argument_Int(), step.X, text->Text, text->Pos.X, text->Pos.Y, text->TextWidth + HUD_TIP_PADDING * 2, text->TextHeight + HUD_TIP_PADDING);
+}
+
+
 // windowpress x y and windowrelease x y: move the pointer to that window pixel and press or release the left
 // button there, so a drag can start on the map and end over the command bar or the panel.
 static void Window_Press(StepType const & step, bool press)
@@ -8097,6 +8115,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"commandbutton", Commandbutton_Step},
 		{"commandbuttons", Commandbuttons_Step},
 		{"commanddisable", Commanddisable_Step},
+		{"tooltip", Tooltip_Step},
 		{"beams", Beams_Step},
 		{"windowdouble", [](StepType const & step) {Window_Click(step, 2);}},
 		{"windowpress", [](StepType const & step) {Window_Press(step, true);}},

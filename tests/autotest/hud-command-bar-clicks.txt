@@ -1,0 +1,37 @@
+; A click on each command bar button by its ButtonList name, with HudFramework off (the gadgets) and on (the document). Each click is followed by the
+; selection and the state of the two player infantry, which is what the button's command changes.
+; Expected: the same selected and infstate lines with the framework off and on. The disabled click on Guard changes nothing (the disabled Team01 click of hud-command-bar-on does the
+; same with a visible effect). The click at 41,1055 is on the bar between two buttons and changes nothing; a click on the map at 900,400 (mapclick, the control) sends the infantry moving, so their doing changes.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-command-bar-clicks.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (selected|infstate|commandbutton)|Exception"
+10 command CenterBase
+20 own GAPOWR 56 40
+25 grantunit E1 58 38
+26 grantunit E1 59 38
+30 view 56 40
+40 select E1
+50 selected
+60 commandbutton Team01
+70 selected
+80 commandbutton Team02
+90 selected
+100 select E1
+110 commandbutton TypeSelect
+120 selected
+130 commandbutton Deploy
+140 infstate E1
+150 commandbutton Guard
+160 infstate E1
+170 commandbutton PlanningMode
+175 commandbutton PlanningMode
+180 selected
+190 commanddisable Guard 1
+200 select E1
+210 commandbutton Deploy
+220 commandbutton Guard
+230 infstate E1
+240 selected
+250 windowclick 41 1055
+260 infstate E1
+270 mapclick 900 400
+280 infstate E1
+290 quit
