@@ -6131,9 +6131,11 @@ static void Tooltip_Step(StepType const & step)
 		return;
 	}
 	ToolTipText const * const shown = ToolTips->Current();
+	// The manager places the box in the panel's own place; a moved or scaled panel shows it elsewhere.
+	Rect const box = Hud_Panel_Shown_Rect(Rect(shown->Pos.X, shown->Pos.Y, shown->TextWidth, shown->TextHeight));
 	DebugString("AUTOTEST   tooltip %s id %u region %d,%d %dx%d text '%s' box %d,%d %dx%d\n", label.c_str(), tip->ID,
 		tip->Region.X, tip->Region.Y, tip->Region.Width, tip->Region.Height, One_Line_Text(shown->Text).c_str(),
-		shown->Pos.X, shown->Pos.Y, shown->TextWidth, shown->TextHeight);
+		box.X, box.Y, box.Width, box.Height);
 }
 
 
