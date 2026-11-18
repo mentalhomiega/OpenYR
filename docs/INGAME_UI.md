@@ -363,7 +363,8 @@ pixel as with the framework off; the script `classic-strip-shots` takes the pict
   shows it, so `commandbuttons`, `commandbutton` and `hudclick command-<Name>` find it there.
 - **Place:** the layout places the element like any other: its left edge at the screen's, its bottom edge at the screen's, and
   its width the screen's less the sidebar's column. Its size setting holds the bottom left corner. A mod's `[command-bar.Classic]`
-  may place it with the axis keys; `Absent=yes` is refused, since the game draws the strip when its document is not up.
+  may place it with the axis keys; `Absent=yes` is refused, since the game draws the strip when its document is not up. The map
+  changes its size only for the player's settings, so a strip a mod moved leaves its old row empty.
 - **Clicks:** the strip is a second place beside the sidebar's in `Hud_Panel_Input_Point` (`Hud_Strip_Place`). A point the shown
   strip covers becomes the point of the strip where its gadgets stand, so a click lands on the button the screen shows there,
   with the same sounds and events. A point of the strip's natural place that the screen no longer shows it at reaches the map,
