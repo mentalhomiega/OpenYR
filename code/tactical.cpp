@@ -3560,8 +3560,8 @@ void Tactical::Modify_Rubber_Band(Point2D const & point)
 /// proper screen rectangle, handed to the region selector, and then cleared.
 /// </summary>
 /// <param name="select_callback">Routine to call for each object the band caught.</param>
-/// <param name="keep_out">View rectangle, such as the modern build panel, whose objects the band passes over; NULL for none.</param>
-void Tactical::Select_Rubber_Band(void (*select_callback)(ObjectClass * object), Rect const * keep_out)
+/// <param name="keep_out">View rectangles, such as the pieces of the build panel, whose objects the band passes over.</param>
+void Tactical::Select_Rubber_Band(void (*select_callback)(ObjectClass * object), std::span<Rect const> keep_out)
 {
 	if (RubberBandStart != Point2D(0, 0)) {
 
@@ -3811,7 +3811,7 @@ void Tactical::Detach(AbstractClass const * target, bool all)
  *   04/25/1995 JLB : Limited to non-building type.                                            *
  *   03/06/1996 JLB : Allows selection of aircraft with bounding box.                          *
  *=============================================================================================*/
-void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object), Rect const * keep_out)
+void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object), std::span<Rect const> keep_out)
 {
 	// A callback's selection decides for itself whether its objects speak.
 	if (select_callback == NULL) {
@@ -3845,8 +3845,8 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
 				continue;
 			}
 
-			// An object under the keep-out area is not caught, even where the region covers it.
-			if (keep_out != NULL && keep_out->Is_Point_Within(pos)) {
+			// An object under a keep-out rectangle is not caught, even where the region covers it.
+			if (std::any_of(keep_out.begin(), keep_out.end(), [&](Rect const & area) {return(area.Is_Point_Within(pos));})) {
 				continue;
 			}
 

@@ -13,6 +13,9 @@
 
 #include "dialog.hh"
 
+class ColorScheme;
+class RGBClass;
+
 
 class CCToolTip : public ToolTipManager
 {
@@ -35,6 +38,9 @@ class CCToolTip : public ToolTipManager
 		virtual const char *ToolTip_Text(int id) override;
 
 		TextPrintType Text_Style(void) const {return(Style);}
+
+		// The classic tooltip's border colour and the scheme its text is printed in: green, or the player's side's ToolTipColor.
+		static void Classic_Colors(RGBClass & border, ColorScheme * & scheme);
 
 	protected:
 		/*

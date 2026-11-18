@@ -201,19 +201,26 @@ void CCToolTip::Draw(const ToolTipText * text)
 		drawrect.Set(point.X, point.Y, text->TextWidth, text->TextHeight);
 		surface->Fill_Rect(drawrect, TBLACK);
 
-		// A side's ToolTipColor replaces the green of the border and the text.
-		int border = DSurface::Build_Hicolor_Pixel(0, 255, 0);
-		ColorScheme * scheme = Fetch_Scheme_By_Name("Green");
-		SideType const side = PlayerPtr != NULL ? PlayerPtr->Class->Side : SIDE_NONE;
-		if (side != SIDE_NONE && side < Sides.Count() && Sides[side]->IsToolTipColor) {
-			RGBClass const color(Sides[side]->ToolTipColor[0], Sides[side]->ToolTipColor[1], Sides[side]->ToolTipColor[2]);
-			border = DSurface::Build_Hicolor_Pixel(color);
-			scheme = ColorSchemes[Custom_Color_Scheme_Index(Player_Color_From_RGB(color))];
-		}
-		surface->Draw_Rect(drawrect, border);
+		RGBClass border;
+		ColorScheme * scheme;
+		Classic_Colors(border, scheme);
+		surface->Draw_Rect(drawrect, DSurface::Build_Hicolor_Pixel(border));
 		point.X = 2;
 		point.Y = 1;
 		Fancy_Text_Print(text->Text, *surface, drawrect, point, scheme, TBLACK, Style);
+	}
+}
+
+
+void CCToolTip::Classic_Colors(RGBClass & border, ColorScheme * & scheme)
+{
+	// A side's ToolTipColor replaces the green of the border and the text.
+	border = RGBClass(0, 255, 0);
+	scheme = Fetch_Scheme_By_Name("Green");
+	SideType const side = PlayerPtr != NULL ? PlayerPtr->Class->Side : SIDE_NONE;
+	if (side != SIDE_NONE && side < Sides.Count() && Sides[side]->IsToolTipColor) {
+		border = RGBClass(Sides[side]->ToolTipColor[0], Sides[side]->ToolTipColor[1], Sides[side]->ToolTipColor[2]);
+		scheme = ColorSchemes[Custom_Color_Scheme_Index(Player_Color_From_RGB(border))];
 	}
 }
 

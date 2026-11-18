@@ -1,0 +1,22 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-tooltip-doc.txt -Width 1920 -Height 1080 -Seconds 90 -Country 9 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST   tooltip|AUTOTEST hud (text|documents)|Exception"
+; The Classic tooltip's document with HudFramework=yes, at 1920x1080: after each tooltip the hudtexts step lists the document's text. Its position is the
+; text origin of the tooltip's box (box x + 2, y + 1), its size is the game font's line, and its colour is the green the old drawing prints in (the Yuri side sets no ToolTipColor).
+; The tooltips are a cameo, a command strip button, the options button and the disabled up arrow, whose second line starts at the box's edge as the old print places it.
+; Expected: one hud text line for each one-line tooltip at the box's x + 2, y + 1; two for the arrow, the second at x and y + 16; none after a tooltip is taken down.
+20 own YACNST 50 30
+21 own YAPOWR 56 40
+60 tooltip cameo0
+62 hudtexts
+64 tooltip
+66 hudtexts
+70 tooltip command-Team02
+72 hudtexts
+74 tooltip
+80 tooltip options
+82 hudtexts
+84 tooltip
+90 tooltip up
+92 hudtexts
+94 tooltip
+96 hudtexts
+110 quit
