@@ -38,6 +38,7 @@
 
 class ConvertClass;
 class ShapeSet;
+class Surface;
 
 class ShapeButtonClass : public ToggleClass
 {
@@ -87,6 +88,9 @@ class ShapeButtonClass : public ToggleClass
 		 * then this flag will be true.
 		 */
 		bool DrawOnSidebar;
+
+		// A surface this button draws onto in place of the sidebar's or the logical one, such as the command strip's.
+		Surface * Canvas = NULL;
 
 		/*
 		 * This is the converter that translates the shape's palette indices into screen

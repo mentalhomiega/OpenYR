@@ -23,15 +23,16 @@ class Surface;
 // Is the modern interface on: the map over the whole screen with the controls in panels over it?
 bool Modern_Interface(void);
 
-// Does the classic sidebar stand over the map instead of beside it? It does while HudFramework is on and its settings
-// differ from the defaults: moved, scaled, faded or hidden. The map then takes the whole screen.
-bool Classic_Sidebar_Floats(void);
+// Does the classic sidebar or the command strip stand over the map instead of beside it? One does while HudFramework is on
+// and its settings differ from the defaults: moved, scaled, faded or hidden. The map then takes the whole screen.
+bool Classic_Hud_Floats(void);
 
-// Does the map take the whole screen with the interface over it: in the modern style, or while the classic sidebar floats?
+// Does the map take the whole screen with the interface over it: in the modern style, or while the classic sidebar or
+// command strip floats?
 bool Map_Under_Hud(void);
 
-// Lays the tactical view out again when the classic sidebar starts or stops floating, so the map takes or gives back
-// the sidebar's column. Call it between frames.
+// Lays the tactical view out again when the classic sidebar or command strip starts or stops floating, so the map takes or
+// gives back their column and row. Call it between frames.
 void Classic_View_Follow_Sidebar(void);
 
 // The screen rectangle of the tactical view for the current screen size and interface style.
@@ -120,7 +121,8 @@ struct HudPanelPiece {
 // The build panel, or the classic sidebar, where the screen shows it (Shown) and where its gadgets and the sidebar surface
 // lay it out (Laid: Hud_Layout().Panel, or the sidebar's default column). They differ only while its document shows it
 // elsewhere, at another scale, or hides it. Pieces lists what the screen shows, topmost first: the whole panel, or with
-// HudSeparateParts the parts shown on their own and the frames round the parts left in the panel.
+// HudSeparateParts the parts shown on their own and the frames round the parts left in the panel. A piece of a hidden
+// panel has no area.
 struct HudPanelPlace {
 	Rect Shown;
 	Rect Laid;
@@ -129,17 +131,29 @@ struct HudPanelPlace {
 };
 HudPanelPlace Hud_Panel_Place(void);
 
-// A screen point as the build panel's or the classic sidebar's gadgets take it: a point a shown piece covers becomes the
-// point of the laid-out panel under it, and a point of the laid-out panel the screen does not show it at becomes one no
-// gadget holds.
+// The classic command strip in the same terms, while its document shows it: Laid is the strip where its gadgets stand and
+// its surface is drawn, Shown is where the screen shows it. It has no pieces in the modern style, or without the document.
+HudPanelPlace Hud_Strip_Place(void);
+
+// A screen point as the gadgets take it: a point a shown piece of the build panel, the classic sidebar or the classic command
+// strip covers becomes the point of the laid-out panel or strip under it, and a point of the laid-out panel or strip the
+// screen does not show it at becomes one no gadget holds.
 Point2D Hud_Panel_Input_Point(Point2D const & point);
 
-// The screen rectangles where the build panel's or the sidebar's pieces stand: what the map does not show, and what takes a
-// click instead of the map. None while the panel is hidden. A part moved out of the panel leaves no rectangle where it stood.
+// The screen rectangles where the build panel's, the sidebar's or the command strip's pieces stand: what the map does not
+// show, and what takes a click instead of the map. None while the panel or strip is hidden. A part moved out of the panel
+// leaves no rectangle where it stood.
 std::vector<Rect> Hud_Panel_Covered_Rects(void);
 
 // A rectangle of the laid-out panel, such as a gadget's, where the screen shows it.
 Rect Hud_Panel_Shown_Rect(Rect const & laid);
+
+// The same for a rectangle of the laid-out command strip, such as a button's.
+Rect Hud_Strip_Shown_Rect(Rect const & laid);
+
+// The box of a tooltip where the screen shows it, given the id of the gadget region it belongs to: a tooltip of a command
+// strip button moves and scales with the strip, any other with the panel or sidebar.
+Rect Hud_Tooltip_Shown_Rect(unsigned id, Rect const & laid);
 
 // The game's next input takes the click of a build panel gadget that a document's button queued, as if the gadget were
 // clicked. Hud_Take_Pressed_Button returns the gadget's id once, or zero when none is queued.
@@ -222,15 +236,15 @@ struct HudPictureRows {
 	int End;
 };
 
-// Brings rgba, the RGBA pixels with premultiplied alpha of a part of the sidebar surface for a document to show, up to date
-// with the surface: only the rows that differ from last, which holds the part's 565 pixels as they were, are copied and
+// Brings rgba, the RGBA pixels with premultiplied alpha of a part of the sidebar surface or the command strip's for a
+// document to show, up to date with the surface: only the rows that differ from last, which holds the part's 565 pixels as they were, are copied and
 // widened, and rows gives them. A last of another size starts the picture again, all rows. Returns false when no row
 // changed or the part is not wholly on the surface, and nothing is then touched.
-bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba, HudPictureRows & rows);
+bool Hud_Surface_Picture(Surface * surface, Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba, HudPictureRows & rows);
 
-// A count that moves whenever anything draws on or reads the sidebar surface through a lock, 0 without a surface. The count
-// read after a picture's own read stays the same until the next draw.
-unsigned Hud_Sidebar_Changes(void);
+// A count that moves whenever anything draws on or reads a surface through a lock (the sidebar's or the command strip's), 0
+// without a surface. The count read after a picture's own read stays the same until the next draw.
+unsigned Hud_Surface_Changes(Surface const * surface);
 
 // The colour as the frame shows it: reduced to the frame's 565 pixel and widened as the presenter widens the frame.
 RGBClass Hud_Frame_Color(RGBClass const & rgb);

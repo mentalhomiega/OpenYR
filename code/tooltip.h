@@ -92,6 +92,9 @@ class ToolTipManager
 		// The tooltip showing now, with its text and its place, or NULL.
 		ToolTipText const * Current(void) const {return(CurrentToolTip != NULL ? &CurrentToolTipInfo : NULL);}
 
+		// The region of the tooltip showing now, or NULL.
+		ToolTip const * Current_Region(void) const {return(CurrentToolTip);}
+
 		// Brings up the tooltip of the region that holds the game point, as when the pointer has rested there. Returns true
 		// when there is one to show.
 		bool Show_At(Point2D const & point);

@@ -644,7 +644,7 @@ class UIHudPanelClass : public UIHudElementClass
 		std::vector<ShapeButtonClass const *> KeyButtons;	// The gadget of each entry of State.Keys.
 		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};
 		Rect PartsShown[3];
-		UIHudSidebarWatchClass Watch;
+		UIHudSurfaceWatchClass Watch;
 		bool GlyphShort = false;
 		bool GlyphsSet = false;
 };

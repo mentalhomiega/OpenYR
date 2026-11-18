@@ -14,6 +14,9 @@ class Surface;
 extern Surface * TileSurface;
 extern Surface * SidebarSurface;
 
+// The classic command strip's own picture while its HUD document shows it; NULL otherwise. TabClass makes and frees it.
+extern Surface * CommandStripSurface;
+
 extern Surface * Unk1Surface; /// unused
 
 extern Surface * VisibleSurface;

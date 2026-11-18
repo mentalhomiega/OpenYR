@@ -48,6 +48,7 @@
 #include "cctooltip.h"
 #include "dialog.h"
 #include "draw.h"
+#include "dsurface.h"
 #include "goptions.h"
 #include "globals.h"
 #include "hud.h"
@@ -114,6 +115,15 @@ char const * const CommandIconCodes[] = {
 int const COMMAND_ICON_PAD = 5;
 
 ShapeSet const * CommandIconSet = NULL;
+
+// Has a command bar gadget draw onto a surface whose top left corner is the screen point origin, or onto the frame again
+// when the surface is NULL.
+void Set_Canvas(ShapeButtonClass & gadget, Surface * canvas, Point2D const & origin)
+{
+	gadget.Canvas = canvas;
+	gadget.DrawOffsetX = -origin.X;
+	gadget.DrawOffsetY = -origin.Y;
+}
 
 enum {
 	BUTTON_COMMAND = 300,
@@ -378,6 +388,7 @@ void TabClass::Use_Command_Icons(void)
 
 void TabClass::Clear_For_House(void)
 {
+	Release_Command_Strip();
 	TabShape = NULL;
 	CreditsShape = NULL;
 	SpacerShape = NULL;
@@ -499,7 +510,7 @@ bool TabClass::Command_Button_Center(char const * name, Point2D & center)
 {
 	for (int index = 0; index < COMMAND_COUNT; index++) {
 		if (std::strcmp(name, CommandNames[index]) == 0 && IsCommandButtonShown[index]) {
-			Rect const box = Command_Button_Rect(index);
+			Rect const box = Command_Button_Shown_Rect(index);
 			center = Point2D(box.X + box.Width / 2, box.Y + box.Height / 2);
 			return(true);
 		}
@@ -509,11 +520,32 @@ bool TabClass::Command_Button_Center(char const * name, Point2D & center)
 
 
 /// <summary>
-/// Is the bar drawn by its HUD document, with its buttons as the document's, rather than by this class?
+/// Is the modern bar drawn by its HUD document, with its buttons as the document's, rather than by this class?
 /// </summary>
 bool TabClass::Command_Bar_Is_Document(void)
 {
-	return(UIHud.Replaces("command-bar"));
+	return(Modern_Interface() && UIHud.Replaces("command-bar"));
+}
+
+
+/// <summary>
+/// Does the classic strip's HUD document show its picture? The strip's gadgets stay where they are laid out.
+/// </summary>
+bool TabClass::Command_Strip_Is_Document(void)
+{
+	return(!Modern_Interface() && UIHud.Replaces("command-bar"));
+}
+
+
+Rect TabClass::Command_Strip_Rect(void)
+{
+	return(Rect(0, VisibleRect.Height - SidebarClass::COMMAND_BAR_HEIGHT, VisibleRect.Width - Sidebar_Surface_Width(), SidebarClass::COMMAND_BAR_HEIGHT));
+}
+
+
+bool TabClass::Is_Command_Button_Id(unsigned id)
+{
+	return(id >= BUTTON_COMMAND && id < BUTTON_COMMAND + COMMAND_COUNT);
 }
 
 
@@ -524,8 +556,8 @@ bool TabClass::Command_Bar_Uses_Icons(void)
 
 
 /// <summary>
-/// The button's place in frame pixels: its gadget's, or inside the HUD element's box when the document draws the bar,
-/// at the element's scale.
+/// The button's place in frame pixels where its gadget lays it out, or inside the HUD element's box when the modern
+/// document draws the bar, at the element's scale.
 /// </summary>
 Rect TabClass::Command_Button_Rect(int index)
 {
@@ -543,12 +575,23 @@ Rect TabClass::Command_Button_Rect(int index)
 }
 
 
+/// <summary>
+/// The button's place in frame pixels where the screen shows it, which differs from its gadget's while the classic strip's
+/// document moves or scales the strip.
+/// </summary>
+Rect TabClass::Command_Button_Shown_Rect(int index)
+{
+	Rect const box = Command_Button_Rect(index);
+	return(Command_Strip_Is_Document() ? Hud_Strip_Shown_Rect(box) : box);
+}
+
+
 std::vector<TabClass::CommandBarButton> TabClass::Command_Bar_Buttons(void)
 {
 	std::vector<CommandBarButton> buttons;
 	for (int index = 0; index < COMMAND_COUNT; index++) {
 		if (IsCommandButtonShown[index]) {
-			buttons.push_back({index, CommandNames[index], CommandIconCodes[index], Command_Button_Rect(index), CommandButtons[index].Is_Disabled()});
+			buttons.push_back({index, CommandNames[index], CommandIconCodes[index], Command_Button_Shown_Rect(index), CommandButtons[index].Is_Disabled()});
 		}
 	}
 	std::sort(buttons.begin(), buttons.end(), [](CommandBarButton const & left, CommandBarButton const & right) {
@@ -697,6 +740,96 @@ void TabClass::Draw_Panel_Backdrops(Surface & surface)
 
 
 /// <summary>
+/// Draws the classic strip's spacer, button backgrounds and right end cap onto a surface whose top left corner is the
+/// screen point origin.
+/// </summary>
+void TabClass::Draw_Classic_Backdrop(Surface & surface, Point2D const & origin, CommandBarLayout const & layout)
+{
+	Rect const clip = surface.Get_Rect();
+	Draw_Shape(surface, *SidebarDrawer, SpacerShape, 0, Point2D(0, layout.Y) - origin, clip);
+	if (IsCommandBarOpen) {
+		for (int slot = 0; slot < layout.Slots; slot++) {
+			Draw_Shape(surface, *SidebarDrawer, ButtonBackShape, 0, Point2D(layout.ButtonX + slot * ButtonBackShape->Get_Width(), layout.Y) - origin, clip);
+		}
+	}
+	Draw_Shape(surface, *SidebarDrawer, RightCapShape, 0, Point2D(layout.RightCapX, layout.Y) - origin, clip);
+}
+
+
+/// <summary>
+/// Draws the classic strip onto its own surface, for its HUD document to show, when something on it changed: the layout, the
+/// end cap that opens or closes it, or a button that was drawn, pressed, released or enabled or disabled since. Otherwise the
+/// surface is left as it is, so that the document sends nothing.
+/// </summary>
+void TabClass::Draw_Command_Strip(void)
+{
+	Rect const strip = Command_Strip_Rect();
+	CommandBarLayout const layout = Command_Bar_Layout();
+
+	// What the surface was last drawn for, and the gadgets whose state it shows: the end cap and each button listed.
+	struct DrawnKey {
+		int Y, ButtonX, Slots, RightCapX;
+		bool Open;
+		bool operator==(DrawnKey const &) const = default;
+	};
+	static DrawnKey _drawn {};
+	DrawnKey const key {layout.Y, layout.ButtonX, layout.Slots, layout.RightCapX, IsCommandBarOpen};
+
+	bool dirty = key != _drawn;
+	if (CommandStripSurface == NULL || CommandStripSurface->Get_Width() != strip.Width || CommandStripSurface->Get_Height() != strip.Height) {
+		delete CommandStripSurface;
+		CommandStripSurface = new DSurface(strip.Width, strip.Height);
+		dirty = true;
+	}
+
+	ShapeButtonClass * gadgets[COMMAND_COUNT + 1];
+	int count = 0;
+	if (IsToggleListed) {
+		gadgets[count++] = &ToggleButton;
+	}
+	for (int index = 0; index < COMMAND_COUNT; index++) {
+		if (IsCommandButtonListed[index]) {
+			gadgets[count++] = &CommandButtons[index];
+		}
+	}
+	for (int index = 0; index < count; index++) {
+		Set_Canvas(*gadgets[index], CommandStripSurface, strip.Top_Left());
+		dirty |= gadgets[index]->IsDrawn || gadgets[index]->Is_To_Redraw();
+	}
+	if (!dirty) {
+		return;
+	}
+
+	_drawn = key;
+	CommandStripSurface->Fill(0);
+	Draw_Classic_Backdrop(*CommandStripSurface, strip.Top_Left(), layout);
+	for (int index = 0; index < count; index++) {
+		gadgets[index]->Draw_Me(true);
+		gadgets[index]->IsDrawn = false;
+	}
+}
+
+
+/// <summary>
+/// Gives back the strip's own surface and lets its buttons draw onto the frame again, once the strip's document is gone.
+/// </summary>
+void TabClass::Release_Command_Strip(void)
+{
+	if (CommandStripSurface == NULL) {
+		return;
+	}
+	delete CommandStripSurface;
+	CommandStripSurface = NULL;
+	for (ShapeButtonClass & button : CommandButtons) {
+		Set_Canvas(button, NULL, Point2D(0, 0));
+		button.Flag_To_Redraw();
+	}
+	Set_Canvas(ToggleButton, NULL, Point2D(0, 0));
+	ToggleButton.Flag_To_Redraw();
+}
+
+
+/// <summary>
 /// Draws the command bar's background under its buttons, as TabClass::Draw (0x6D0A20) does.
 /// The bar is redrawn every frame because the tactical view's background pass can cover it.
 /// </summary>
@@ -705,6 +838,12 @@ void TabClass::Draw_Command_Bar(void)
 	if (SpacerShape == NULL || ButtonBackShape == NULL || RightCapShape == NULL || CompositeSurface == NULL) {
 		return;
 	}
+
+	if (Command_Strip_Is_Document()) {
+		Draw_Command_Strip();
+		return;
+	}
+	Release_Command_Strip();
 
 	CommandBarLayout layout = Command_Bar_Layout();
 	Rect clip = CompositeSurface->Get_Rect();
@@ -726,13 +865,7 @@ void TabClass::Draw_Command_Bar(void)
 			}
 		}
 	} else {
-		Draw_Shape(*CompositeSurface, *SidebarDrawer, SpacerShape, 0, Point2D(0, layout.Y), clip);
-		if (IsCommandBarOpen) {
-			for (int slot = 0; slot < layout.Slots; slot++) {
-				Draw_Shape(*CompositeSurface, *SidebarDrawer, ButtonBackShape, 0, Point2D(layout.ButtonX + slot * ButtonBackShape->Get_Width(), layout.Y), clip);
-			}
-		}
-		Draw_Shape(*CompositeSurface, *SidebarDrawer, RightCapShape, 0, Point2D(layout.RightCapX, layout.Y), clip);
+		Draw_Classic_Backdrop(*CompositeSurface, Point2D(0, 0), layout);
 	}
 
 	ToggleButton.Flag_To_Redraw();

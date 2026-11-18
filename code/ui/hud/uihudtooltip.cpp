@@ -20,6 +20,7 @@
 #include "hud.h"
 #include "playerdisplay.h"
 #include "scheme.h"
+#include "tab.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 
 #include <sstream>
@@ -98,15 +99,16 @@ class UIHudTooltipClass : public UIHudElementClass
 				// A black box in a one pixel border. The old print starts each line after the first at the box's edge.
 				hang = -text_at.X;
 
-				// A tooltip of the sidebar is placed in the sidebar's own pixels, so it moves and scales with the sidebar;
-				// one across the sidebar's edge was never drawn.
+				// A tooltip of the sidebar is placed in the sidebar's own pixels, and one of a command strip button in the strip's,
+				// so it moves and scales with them; one across the sidebar's edge was never drawn.
+				bool const on_strip = TabClass::Is_Command_Button_Id(ToolTips->Current_Region()->ID);
 				bool const on_sidebar = box.X >= Sidebar_Screen_X();
-				bool const across = !on_sidebar && box.X + box.Width > Sidebar_Screen_X();
+				bool const across = !on_sidebar && !on_strip && box.X + box.Width > Sidebar_Screen_X();
 				if (across) {
 					return(changed | Assign(State.Shown, false, "shown"));
 				}
-				if (on_sidebar) {
-					Rect const shown = Hud_Panel_Shown_Rect(box);
+				if (on_sidebar || on_strip) {
+					Rect const shown = Hud_Tooltip_Shown_Rect(ToolTips->Current_Region()->ID, box);
 					scale *= (float)shown.Width / std::max(1, box.Width);
 					box.X = shown.X;
 					box.Y = shown.Y;
