@@ -1,0 +1,25 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-strip-layout.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|map|command-bar|timers)|AUTOTEST   (commandbuttons)|Exception"
+; The classic command strip is a document in the HUD layout, at 1280x720 with HudFramework=yes. It stands at 0,688 1112x32 (the screen's width less the sidebar's column, along the bottom) with its
+; buttons inside it; a preview of its settings moves, scales and hides it at once, and the map takes the whole screen while it does not stand at its default; a revert puts it back.
+; 1. The default settings: the map is 0,0 1112x688 and the strip is a document at 0,688 1112x32.
+; 2. HudCommandBar.OffsetX 100 and OffsetY -380: the strip is at 100,308 and the map is 0,0 1280x720.
+; 3. Scale 150: the strip is 1668x48 and each button box 78x48, held by the strip's bottom left corner, so the strip stands at 100,292.
+; 4. Visible 0: the strip is hidden, and its buttons are laid out as before.
+; 5. After the revert the first layout is back.
+; Expected: command-bar document 0,688 1112x32 and map 0,0 1112x688; then 100,308 1112x32 and map 0,0 1280x720; then 100,292 1668x48; then hidden; then the first again.
+10 view 56 40
+20 hudlayout
+30 commandbuttons
+40 hudpreview HudCommandBar.OffsetX 100
+41 hudpreview HudCommandBar.OffsetY -380
+50 hudlayout
+60 commandbuttons
+70 hudpreview HudCommandBar.Scale 150
+80 hudlayout
+90 commandbuttons
+100 hudpreview HudCommandBar.Visible 0
+110 hudlayout
+120 hudrevert
+130 hudlayout
+140 commandbuttons
+150 quit

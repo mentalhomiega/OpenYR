@@ -1,4 +1,4 @@
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-command-strip-clicks.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST   (selected|infstate|commandbutton)|Exception"
-; hud-command-bar-clicks in the Classic interface with HudFramework=yes, where the command strip is still drawn and clicked by the old code and the rest of the HUD
-; is the framework's. A click on each strip button by name reaches its command as in the modern bar. Its log matches the log of the same script with HudFramework=no.
+; hud-command-bar-clicks in the Classic interface with HudFramework=yes, where the command strip is the picture its document shows at the default place, clicked through its gadgets,
+; and the rest of the HUD is the framework's. A click on each strip button by name reaches its command as in the modern bar. Its log matches the log of the same script with HudFramework=no.
 0 include hud-command-bar-clicks.txt

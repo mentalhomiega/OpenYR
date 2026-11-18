@@ -1,0 +1,17 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-strip-tooltip.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCommandBar]`nOffsetX=100`nOffsetY=-380" -Filter "AUTOTEST   tooltips id 30[0-9]|AUTOTEST   tooltip |AUTOTEST hud (text|documents)|Exception"
+; The tooltip of a command strip button with the strip moved to 100,308 (HudCommandBar OffsetX 100 and OffsetY -380), at 1280x720. The tooltip regions (tooltips) stay where the strip's gadgets lay the buttons out, at the strip's default place; the tooltip step finds
+; each button where the screen shows it, so the region is the natural one (id 301 at 96,688 52x32 for Team02) and the box is at the shown strip, moved with it. hudtexts lists the document's text, which sits at the box's
+; x + 2, y + 1 in window pixels. A tooltip step at 120,700, where the Team02 button used to stand, finds no region.
+; Expected: tooltips lists the six buttons' regions (ids 300 to 309) at the natural places; the Team02 tooltip box is above the shown button, 100 pixels right and 380 up from the one at the natural place; the text of its hudtexts line is at that box's origin plus 2,1; the tooltip at 120,700 is none.
+10 view 56 40
+20 own GACNST 50 30
+30 tooltips
+40 tooltip command-Team02
+50 hudtexts
+60 tooltip
+70 tooltip command-PlanningMode
+80 hudtexts
+90 tooltip
+100 tooltip 120 700
+110 tooltip
+120 quit

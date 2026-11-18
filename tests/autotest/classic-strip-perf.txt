@@ -1,0 +1,13 @@
+; Regress: capped the Perf lines hold timings
+; The cost of the classic command strip shown by its document: a skirmish in the classic interface style where nothing changes on the strip, so the document must not redraw or send it. Run it uncapped with
+; HudFramework=yes on the build before the strip became a document and on this one, and compare the draw.hud, draw.ui and frame.ui phases and the ui upload counters in the Perf lines (docs/PERFORMANCE.md).
+; Expected: the same game state either way; after the first frames the ui uploads counter stays flat with the strip shown by the document.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-strip-perf.txt -Width 1920 -Height 1080 -Seconds 150 -Uncapped -Settings "[Options]`
+InterfaceStyle=Classic`
+HudFramework=yes" -Filter "Perf: |Exception"
+0 perflog 1
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+20 view 56 40
+25 reveal
+4000 quit
