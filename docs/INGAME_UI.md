@@ -281,6 +281,11 @@ part's keys are written to the settings file only when they differ from the defa
 - **Classic style.** The classic sidebar stays one element. The Interface page lists the parts there, with the switch on, with the
   reason "The classic sidebar moves as one element, so these settings do not apply."
 
+The cost, from `hud-panel-perf` uncapped with production running, three alternating runs each, with the radar on its own
+against the switch off: the game frame rate stayed within the run-to-run spread (median 251 against 247 game frames a second at
+1920x1080, 256 against 253 at 3840x2160, all runs near the display's 240 presents a second), and the CPU time of `frame.ui` and
+`draw.hud` rose by about 0.02 ms each, together about 1 percent of a frame.
+
 The autotest step `panelframes` writes the frames. The scripts `hud-parts-radar` (the radar alone in the bottom right corner),
 `hud-parts-moved` (the buttons at the left edge, the readouts moved, scaled and faded, the build area hidden), `hud-parts-rows`,
 `hud-parts-mod` and `hud-parts-mod-off`, `hud-parts-page` (the Interface page) and `hud-parts-clicks` (every part in the panel, with
