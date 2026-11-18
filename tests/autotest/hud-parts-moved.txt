@@ -5,6 +5,7 @@
 ; right of the moved row, since the screen has no room on its left. The readouts' texts are half as large again. A click on the
 ; moved readouts reaches no part and leaves the GI's order alone; a click where the hidden build area stood reaches the map and
 ; orders the GI there.
+; Regress: unit moves depend on the system clock
 ; Expected: panelframe panel 1030,32 250x124, button-row 0,0 250x40, readouts 408,545 375x48 and build-area hidden; readouts
 ; 417,554 357x30 opacity 60 and the readout texts at font 19; modes repair 1 then 0; the repair tooltip's box at x 256, right of the
 ; row's frame; the GI's nav 57,49 after the map click at 400,500, the same after the click on the readouts, and 63,30 after the
