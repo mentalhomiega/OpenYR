@@ -1,0 +1,37 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/interface-page-classic-strip.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Classic`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|map|command-bar)|AUTOTEST settingsfile|UISCRIPT (click|set|drag|shot)|no such|Exception"
+; The Interface page in a game in the classic interface style lists the command strip and lets it be previewed like any other element: its sliders move, scale and fade the shown strip at once, its outline can be dragged,
+; and Reset element and Back put it back. The strip takes settings now, so it carries no note that the classic interface draws it.
+; Expected: the strip at 0,688 1112x32 and the map 0,0 1112x688; after offset-x 100 and offset-y -380 the strip at 100,308 and the map 0,0 1280x720; after scale 150 the strip 1668x48 at 100,292; after a drag of the outline by 40,-20
+; window pixels the strip at 140,272; after Reset element the first layout; after Back the first layout; the settings file holds HudCommandBar OffsetX (none) after Back.
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-command-bar
+ui wait 500
+ui hudlayout
+ui set offset-x 100
+ui wait 300
+ui set offset-y -380
+ui wait 500
+ui hudlayout
+ui set scale 150
+ui wait 500
+ui hudlayout
+ui shot interface-classic-strip
+ui drag outline-hit 40 -20
+ui wait 500
+ui hudlayout
+ui click reset-element
+ui wait 500
+ui hudlayout
+ui set offset-x 100
+ui wait 500
+ui click footer-cancel
+ui wait 1500
+ui hudlayout
+ui settingsfile HudCommandBar OffsetX
+ui quit

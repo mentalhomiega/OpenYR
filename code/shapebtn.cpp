@@ -185,6 +185,9 @@ int ShapeButtonClass::Draw_Me(int forced)
 		if (!DrawOnSidebar) {
 			surf = LogicalSurface;
 		}
+		if (Canvas != NULL) {
+			surf = Canvas;
+		}
 
 		if (IsCutout) {
 			Draw_Hud_Cutout(*surf, *ShapeDrawer, ShapeData, shapenum, Point2D(DrawOffsetX + X, DrawOffsetY + Y), Width, Height, OutlinePixel);

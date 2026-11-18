@@ -207,10 +207,11 @@ constexpr HudElementType Elements[] = {
 		.Settings = ALL_SETTINGS, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
-		// The modern bar is a document and takes the settings. The classic strip stays old code, which places its own buttons.
-		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Label = "Command bar", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		// The modern bar is a document of its own. The classic strip is the game's picture of it on a surface of its own, shown
+		// by a document, along the bottom left of the screen as wide as the map is without the sidebar.
+		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Label = "Command bar", .Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::COMMAND_BAR_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(COMMAND_BAR_FRAME_HEIGHT)), HudTip::ABOVE_ELEMENT),
-		.Classic = Reported(HudReport::COMMAND_BAR_STRIP, HudTip::UNDER_POINTER),
+		.Classic = Laid_Out(At(HUD_SCREEN, START, START, 0, Match(HUD_SCREEN, -SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, END, END, 0, Fixed(SidebarClass::COMMAND_BAR_HEIGHT)), HudTip::UNDER_POINTER),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
 	},
 	{

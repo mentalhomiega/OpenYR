@@ -1,0 +1,20 @@
+; Regress: capped pictures are compared by hand, not as a log
+; The Classic command strip as a picture, for a comparison of the old drawing (HudFramework=no) with the strip's document (HudFramework=yes). The player owns each
+; side's construction yard so the strip has its buttons; it is shown plain, then with Guard disabled, then with the tooltip of Team02 up. Run it for Allied (Country 0),
+; Soviet (8) and Yuri (9) at 800x600, 1920x1080 and 3840x2160 (the interface scale at its default, Auto) with the framework off and on, and compare the pictures
+; pixel by pixel: at the default settings they are the same.
+; Expected: the commandbuttons lines and the tooltip line are the same with the framework on and off.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-strip-shots.txt -Width 800 -Height 600 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic" -ShotDir <folder> -Filter "AUTOTEST   (commandbuttons|tooltip)|Exception"
+10 own GACNST 50 30
+11 own NACNST 44 30
+12 own YACNST 62 30
+13 own GAPOWR 56 40
+20 view 54 36
+60 commandbuttons
+100 windowshot strip-a
+110 commanddisable Guard 1
+120 windowshot strip-b
+130 tooltip command-Team02
+140 windowshot strip-c
+150 tooltip
+160 quit

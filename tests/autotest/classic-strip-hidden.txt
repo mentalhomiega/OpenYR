@@ -1,0 +1,24 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-strip-hidden.txt -Width 1280 -Height 720 -Country 0 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCommandBar]`nVisible=no" -Filter "AUTOTEST   (selected|where|tooltip )|AUTOTEST hudlayout (map|command-bar)|Exception"
+; A hidden command strip covers nothing, at 1280x720 with HudCommandBar Visible=no. The strip is not drawn, the map takes the whole screen, and no button takes a click: a click where the Guard button would stand
+; reaches the map and orders the selected GI to move, and a band over the strip's old row selects the unit standing there. The tooltip of a button finds no region.
+; Expected: command-bar hidden and map 0,0 1280x720; GGI at cell 55,56 (window 430,705, under the strip's row) selected by the band; E1 shows Move after the click at 278,704, not Guard; the tooltip at 278,704 is none.
+10 view 46 40
+15 reveal
+20 own E1 46 40
+21 own GGI 55 56
+30 hudlayout
+40 select E1
+50 commandbutton Guard
+51 commandbutton Guard
+60 where E1
+70 tooltip 278 704
+71 tooltip
+100 windowpress 300 600
+101 hold 01
+102 windowmove 600 650
+103 windowmove 800 719
+104 windowmove 800 719
+105 windowrelease 800 719
+106 release 01
+130 selected
+140 quit

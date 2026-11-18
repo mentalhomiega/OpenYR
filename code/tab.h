@@ -110,13 +110,18 @@ class TabClass: public SidebarClass
 		static CommandBarLayout Command_Bar_Layout(void);
 		void Place_Command_Buttons(void);
 		static void Draw_Command_Bar(void);
+		static void Draw_Classic_Backdrop(Surface & surface, Point2D const & origin, CommandBarLayout const & layout);
+		static void Draw_Command_Strip(void);
+		static void Release_Command_Strip(void);
 		void Command_Bar_AI(KeyNumType & input);
 		static void Do_Command(CommandButtonType command);
 		static void Use_Command_Icons(void);
 		static void Load_Command_Shapes(void);
 		static bool Command_Bar_Art_Ready(void);
 		static bool Command_Bar_Is_Document(void);
+		static bool Command_Strip_Is_Document(void);
 		static Rect Command_Button_Rect(int index);
+		static Rect Command_Button_Shown_Rect(int index);
 		void Track_Command_Bar_Document(void);
 
 		static ShapeSet const * SpacerShape;
@@ -140,7 +145,15 @@ class TabClass: public SidebarClass
 		static Rect Command_Bar_Frame(void);
 		static bool Command_Button_Center(char const * name, Point2D & center);
 
-		// What the HUD document of the command bar (docs/INGAME_UI.md) shows: one entry for each button of the list.
+		// The classic command strip where its gadgets stand and its picture is drawn, at its natural size: the bottom rows left
+		// of the sidebar's column. Its HUD document shows the picture where the element's settings put it.
+		static Rect Command_Strip_Rect(void);
+
+		// Is the gadget region with that id one of the command bar's buttons, whose tooltip moves with the strip?
+		static bool Is_Command_Button_Id(unsigned id);
+
+		// What the HUD document of the command bar (docs/INGAME_UI.md) shows: one entry for each button of the list. The box is
+		// where the screen shows the button.
 		struct CommandBarButton {
 			int Index;				// The button's number, which Press_Command_Button takes.
 			char const * Name;		// Its ButtonList name, such as "Deploy".

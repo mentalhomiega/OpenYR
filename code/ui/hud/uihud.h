@@ -10,6 +10,7 @@
 #pragma once
 
 #include "dialog.hh"
+#include "_surface.h"
 #include "hud.h"
 #include "hudlayout.h"
 #include "ui/rml/rmlview.h"
@@ -99,17 +100,19 @@ class UIHudElementClass : public UIRmlViewClass
 };
 
 
-// Tells whether the game drew on the sidebar surface since the pictures taken from it were last read, so that a frame where
-// it did not costs no comparison.
-class UIHudSidebarWatchClass
+// Tells whether the game drew on a surface since the pictures taken from it were last read, so that a frame where it did not
+// costs no comparison. The surface is the sidebar's unless the variable that holds it is given.
+class UIHudSurfaceWatchClass
 {
 	public:
-		bool Unchanged(void) const {return(Known && Hud_Sidebar_Changes() == Seen);}
+		explicit UIHudSurfaceWatchClass(Surface * const * source = &SidebarSurface) : Source(source) {}
+
+		bool Unchanged(void) const {return(Known && Hud_Surface_Changes(*Source) == Seen);}
 
 		// Takes the count after the pictures were read, since reading counts as a draw.
 		void Record(void)
 		{
-			Seen = Hud_Sidebar_Changes();
+			Seen = Hud_Surface_Changes(*Source);
 			Known = true;
 		}
 
@@ -117,16 +120,18 @@ class UIHudSidebarWatchClass
 		void Forget(void) {Known = false;}
 
 	private:
+		Surface * const * Source;
 		unsigned Seen = 0;
 		bool Known = false;
 };
 
 
-// A part of the sidebar surface that a document shows in one of its surface elements, stretched over the element's box.
+// A part of the sidebar surface, or of another surface the game draws on, that a document shows in one of its surface
+// elements, stretched over the element's box.
 class UIHudPictureClass
 {
 	public:
-		UIHudPictureClass(char const * id, HudPictureType type) : Id(id), Type(type) {}
+		UIHudPictureClass(char const * id, HudPictureType type, Surface * const * source = &SidebarSurface) : Id(id), Type(type), Source(source) {}
 
 		// Shows the picture in that element of a document just loaded, or in none.
 		void Attach(UIRmlSurfaceElementClass * surface);
@@ -142,6 +147,7 @@ class UIHudPictureClass
 
 	private:
 		HudPictureType Type;
+		Surface * const * Source;
 		UIRmlSurfaceElementClass * Element = nullptr;
 		std::vector<unsigned short> Last;
 		std::vector<std::uint8_t> Rgba;
@@ -190,9 +196,11 @@ std::unique_ptr<UIHudElementClass> UI_Hud_Make_Fps(UIPresenterClass & presenter)
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Panel(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Sidebar(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Strip(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Tooltip(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Replay(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);
 bool UI_Hud_Replay_Wanted(void);
 bool UI_Hud_Command_Bar_Wanted(void);
+bool UI_Hud_Command_Strip_Wanted(void);
 bool UI_Hud_Panel_Wanted(void);

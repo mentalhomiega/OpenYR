@@ -110,7 +110,7 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 ## Document-drawn HUD (trial)
 
 `[Options] HudFramework=yes` draws the superweapon and mission timers, the messages, the replay label, the ShowFPS counts,
-the modern command bar and the modern build panel from RmlUi documents in `ui/`, shows the classic sidebar through a document, and
+the modern command bar and the modern build panel from RmlUi documents in `ui/`, shows the classic sidebar and the classic command strip through documents, and
 places the frame graph and the performance overlay by their element settings. The default `no` loads no document and draws as before. The switch is on the Interface page
 of the settings ([below](#the-interface-page)), and a change takes effect on the next interface pass.
 
@@ -123,6 +123,7 @@ of the settings ([below](#the-interface-page)), and a change takes effect on the
 | `fps` | document | `hudfps.rml` | The two texts of `Hud_Frame_Rate_Lines`, which the code-drawn counts print too. It is up only while `ShowFPS` is on. |
 | `frame-graph` | game | none | The graph of `Draw_Frame_Graph`, still drawn on the frame, in the box the layout gives it under the counts. |
 | `command-bar` | document | `hudcommandbar.rml` | The buttons of the [AdvancedCommandBar] list in the modern interface. |
+| `command-bar` (classic) | document | `hudcommandstrip.rml` | The classic command strip as the game draws it on a surface of its own ([below](#the-classic-command-strip)). |
 | `build-panel` | document | `hudpanel.rml` | The modern build panel: its frame, background, buttons, readouts, tabs and scroll buttons, with the radar, the power bar and the cameo grid as the game draws them. |
 | `sidebar` | game | `hudsidebar.rml` | The classic sidebar as the game draws it on the sidebar surface ([below](#the-classic-sidebar)). |
 
@@ -179,8 +180,8 @@ frame holds a key colour where the map shows, so the graph cannot blend with wha
 and stands right of the box. A graph with `Visible=no` is not drawn. With `HudFramework=no` the graph stands at 4,26 and
 ignores its settings.
 
-The command bar document is up in the modern interface when the bar has an icon sheet for every button it lists. Otherwise,
-and in the classic interface, the old command bar stays (the element's classic kind is `old`).
+The command bar document is up in the modern interface when the bar has an icon sheet for every button it lists. Otherwise
+the game draws the old command bar.
 The buttons are the same list, with the same icons: each button shows the normal, pressed or disabled frame of its
 `HUD<side><code>.png` sheet, hue-turned to the side's colour as the gadget's sheet is. A button under the pointer shows
 the thin ring of the build panel's buttons; a pressed or disabled button shows its own frame instead of the ring, and the
@@ -299,15 +300,15 @@ the log of `hud-panel-clicks`) test it.
 ### What a changed picture costs
 
 The game's own drawing reaches a document through `UIHudPictureClass`, which the build panel (radar, power bar, cameo grid) and
-the classic sidebar (eight bands) share. After each frame's drawing it does the following, and stops at the first step that has
+the classic sidebar (eight bands) and the classic command strip (one picture) share. After each frame's drawing it does the following, and stops at the first step that has
 nothing to do:
 
-1. `UIHudSidebarWatchClass` compares the change count of the sidebar surface (`DSurface::Change_Count`, which every lock, blit
+1. `UIHudSurfaceWatchClass` compares the change count of the sidebar surface, or of the command strip's (`DSurface::Change_Count`, which every lock, blit
    and fill moves) with the count taken after the last read. When the game drew nothing since, no part is read. The count is
    taken again after each read, since reading locks the surface; a change of what the pictures are made with (the sidebar
    opacity, the colours, the frame's widening, a part that moved or changed size, or a document loaded again) makes the next
    frame read them all.
-2. `Hud_Sidebar_Picture` compares each part with the 565 pixels last sent, row by row, and updates its copy only in the rows that
+2. `Hud_Surface_Picture` compares each part with the 565 pixels last sent, row by row, and updates its copy only in the rows that
    differ. It gives the first and the last changed row, widens those rows alone and leaves the rest of the picture as it was.
 3. `UIRmlSurfaceElementClass::Update_Rows` copies those rows into the element and sends them to the picture's texture in place
    (`UIRmlRenderClass::Update_Streamed_Texture`, a sub-texture update). A texture is made again only when the picture's size
@@ -329,10 +330,10 @@ default settings the screen is the same pixel for pixel as with the framework of
 pictures to compare. At a fractional scale, point sampling leaves pixels of uneven size, as for the modern panel.
 
 - **Map:** at the default settings (no offset, 100 percent size and opacity, shown) the map keeps the classic layout, with the
-  column on the right and the command strip at the bottom outside it. Any other setting makes the sidebar float: the map takes
-  the whole screen, the sidebar stands over it, and the command strip is drawn over the bottom of the map, as wide as before, so
-  the map shows right of it. The view is laid out again between frames when the sidebar starts or stops floating, so a preview on
-  the Interface page moves the map at once. While the sidebar floats, a rubber band passes over it as over the modern panel.
+  column on the right and the command strip at the bottom outside it. Any other setting of the sidebar or of the command strip
+  makes it float: the map takes the whole screen, and the sidebar and the strip stand over it, the strip as wide as before, so
+  the map shows right of it. The view is laid out again between frames when either starts or stops floating, so a preview on
+  the Interface page moves the map at once. While one floats, a rubber band passes over it as over the modern panel.
 - **Clicks:** a point the shown sidebar covers is taken as the point of the column under it (`Hud_Panel_Input_Point`), so a click
   lands on the gadget the screen shows there, with the same sounds and events. A point of the column where the screen no longer
   shows the sidebar reaches the map. With `Visible=no` no part of the sidebar takes a click, and the tab and command keys still work.
@@ -341,13 +342,45 @@ pictures to compare. At a fractional scale, point sampling leaves pixels of unev
 - **Tooltips:** a sidebar gadget's tooltip is shown at the point of the column, so it moves and scales with the sidebar. The
   `tooltip` step logs its box in the column's pixels.
 
-The classic command strip stays old code (the element's classic kind is `old`): it and its buttons draw straight onto the frame.
-A document for it would show a picture of the strip drawn on a surface of its own, and would also have to carry its gadgets'
-input, tooltips and the map's click test to wherever its settings put it, as the sidebar's code does for the panel. The timers, the
-messages and the tooltip are documents in both styles, and at the default settings the classic screen is pixel-identical to the
-framework off, except that the picture of a tooltip at a fractional interface scale (such as 1.875 at 3840x2160 in a window
+The timers, the messages, the tooltip and the command strip ([below](#the-classic-command-strip)) are documents in both
+styles, and at the default settings the classic screen is pixel-identical to the framework off, except that the picture of a tooltip at a fractional interface scale (such as 1.875 at 3840x2160 in a window
 smaller than the screen) differs from the old drawing's by a pixel at the edges of the glyphs and the border, because the
 document scales the text and the border itself where the old drawing's frame was scaled as a picture.
+
+### The classic command strip
+
+In the classic interface style with the framework on, the `command-bar` element is the strip along the bottom of the screen that
+holds the [AdvancedCommandBar] buttons: 32 frame pixels high, as wide as the screen less the sidebar's column, at the left edge.
+The game draws the strip on a surface of its own (`CommandStripSurface`, the strip's natural size) and only when something on it
+changed: its layout, the end cap that opens or closes it, or a button that was drawn, pressed, released, enabled or disabled
+since. The document `hudcommandstrip.rml` shows that surface in one `<surface>` element where the layout puts the element,
+and sends it as the sidebar's bands are sent ([What a changed picture costs](#what-a-changed-picture-costs)): rows that
+changed, widened as the presenter widens the frame, sampled by point. At the default settings the screen is the same pixel for
+pixel as with the framework off; the script `classic-strip-shots` takes the pictures to compare.
+
+- **Buttons:** the end cap and the command buttons stay gadgets at their natural places in the strip and in the input list, and
+  draw onto the strip's surface (`ShapeButtonClass::Canvas`). `Command_Bar_Buttons` gives each button's box where the screen
+  shows it, so `commandbuttons`, `commandbutton` and `hudclick command-<Name>` find it there.
+- **Place:** the layout places the element like any other: its left edge at the screen's, its bottom edge at the screen's, and
+  its width the screen's less the sidebar's column. Its size setting holds the bottom left corner. A mod's `[command-bar.Classic]`
+  may place it with the axis keys; `Absent=yes` is refused, since the game draws the strip when its document is not up. The map
+  changes its size only for the player's settings, so a strip a mod moved leaves its old row empty.
+- **Clicks:** the strip is a second place beside the sidebar's in `Hud_Panel_Input_Point` (`Hud_Strip_Place`). A point the shown
+  strip covers becomes the point of the strip where its gadgets stand, so a click lands on the button the screen shows there,
+  with the same sounds and events. A point of the strip's natural place that the screen no longer shows it at reaches the map,
+  and the buttons do not take it. Where the sidebar and the strip overlap, the sidebar takes the click, as it is drawn over the
+  strip. With `Visible=no` no part of the strip takes a click.
+- **Map:** the shown strip takes clicks away from the map (`Point_Over_Map`). A rubber band skips the units under it
+  (`Hud_Panel_Covered_Rects`) and selects the units where it used to stand, and a band, a left release or a right click that
+  starts or ends over it gives no order, as over the sidebar.
+- **Tooltips:** the regions stay where the gadgets stand. The box of a strip button's tooltip is placed at the natural strip, and
+  `Hud_Tooltip_Shown_Rect` moves and scales it with the strip, as the sidebar's tooltips are.
+- **Layers:** the strip's document stands under the timers, the messages and the tooltip, as the old strip was drawn under them,
+  and under the sidebar's.
+
+The scripts `classic-strip-layout`, `classic-strip-clicks`, `classic-strip-scaled-clicks`, `classic-strip-tooltip`,
+`classic-strip-tooltip-scaled`, `classic-strip-map`, `classic-strip-hidden` and `interface-page-classic-strip` test it, and
+`classic-strip-perf` measures its cost ([PERFORMANCE.md](PERFORMANCE.md#classic-command-strip-document)).
 
 The tooltip is a document with `HudFramework=yes` in both interface styles. `HudFramework=no` keeps the
 old drawing, which `CCToolTip::Draw` leaves out while the document is up. The tooltip manager keeps the timing as before: the
@@ -404,7 +437,7 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 | `Id` | The element's `HudElementId`; the table lists the elements in id order. |
 | `Name` | The stable name, also the element's name in the `hudlayout` log, such as `build-panel`. |
 | `Kind` | `DOCUMENT` (an RmlUi document), `GAME` (the game's own drawing, kept on purpose: the map, the radar, the power bar, the cameo grid, the frame graph) or `OLD` (code not yet converted). |
-| `ClassicKind` | The kind in the classic interface style, when it differs: the command bar is a document in the modern style and `OLD` in the classic one. |
+| `ClassicKind` | The kind in the classic interface style, when it differs: the build panel is a document in the modern style and `OLD` in the classic one. |
 | `Modern`, `Classic` | The placement in each interface style, below. |
 | `Settings` | The settings the player can give the element: offset, scale, opacity, visible. |
 | `Layer` | The drawing order; a higher layer draws over a lower one. |
@@ -438,9 +471,9 @@ The table lists the map; the build panel and its parts (`button-row`, `panel-but
 `readouts`, `credits`, `power-readout`, `build-area`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
 `object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
-layout places the build panel, its parts, the classic sidebar, the modern command bar, the timers, the messages, the replay label,
-the counts, the frame graph and the performance overlay. The classic command strip and the classic sidebar's parts are reported
-from the old code; the rest have no rectangle yet.
+layout places the build panel, its parts, the classic sidebar, the command bar in both styles, the timers, the messages, the replay label,
+the counts, the frame graph and the performance overlay. The classic sidebar's parts are reported from the old code; the rest
+have no rectangle yet.
 
 ### Adding an element
 
@@ -563,7 +596,7 @@ lists it with the reason "This interface style does not show this element". `Abs
 `left-of-panel`, `above-element` or `under-pointer`.
 
 Only an element the built-in table places by the layout in a style takes axis keys there, and only such an element can be
-a `Target` or `SizeTarget`. The classic sidebar element (kind `game`, placed by the table) takes axis keys in `[sidebar.Classic]` like any other; the elements the old code places, such as the classic command strip and the parts of the sidebar, keep their placement. `Absent=yes` is refused for it, since `Absent` works only for document elements.
+a `Target` or `SizeTarget`. The classic sidebar element (kind `game`, placed by the table) takes axis keys in `[sidebar.Classic]` like any other, and so does the classic command strip in `[command-bar.Classic]`; the elements the old code places, such as the parts of the sidebar, keep their placement. `Absent=yes` is refused for the sidebar, since `Absent` works only for document elements, and for the classic command strip, since the game draws it when its document is not up.
 
 A key or section the reader does not know, a value out of its range or of the wrong form, and a rule that cannot work
 is logged as an `INI check:` line naming the file, section, key and value, and the built-in value stays. A rule that

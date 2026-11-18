@@ -143,7 +143,7 @@ class UIHudSidebarClass : public UIHudElementClass
 		std::string Width;
 		std::vector<UIHudBandBox> Bands;
 		std::vector<UIHudPictureClass> Pictures = std::vector<UIHudPictureClass>(BANDS, UIHudPictureClass(nullptr, HudPictureType::CLASSIC));
-		UIHudSidebarWatchClass Watch;
+		UIHudSurfaceWatchClass Watch;
 		bool Replicates = false;
 };
 

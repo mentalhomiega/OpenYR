@@ -1,0 +1,56 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/classic-strip-map.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCommandBar]`nOffsetX=100`nOffsetY=-380" -Filter "AUTOTEST   (selected|where|cellpixel)|AUTOTEST hudlayout (map|command-bar)|Exception"
+; Map input round a command strip that was moved, at 1280x720: HudCommandBar OffsetX 100 and OffsetY -380 puts the strip at 100,308 1112x32 over the middle of the map, and the map takes the whole screen. Four units, at the window
+; pixels cellpixel gives for them: E1 at 640,330 and E2 at 760,330 under the strip, FV at 460,420 below it, and GGI at 430,705 where the strip used to stand.
+; 1. A band from 300,250 to 900,450 passes over the strip: it selects FV, and skips E1 and E2 under the strip.
+; 2. A band from 300,600 to 800,719 over the strip's old place selects GGI: the map shows there now.
+; 3. With GGI selected, a press on the strip at 500,324 dragged to 900,450 and released there starts no band: GGI stays selected.
+; 4. A right click on the strip at 500,324 leaves GGI selected; a right click on the map at 900,200 deselects it.
+; 5. With GGI selected, a click at 500,324 orders nothing, and a click at 600,700, where the strip used to stand, orders it to move.
+; Expected: selected 1: FV at 70, selected 1: GGI at 130, selected 1: GGI at 200 and 230, selected 0 at 250, GGI Guard at 280 (no order from the strip) and Move at 320.
+10 view 46 40
+15 reveal
+20 own E1 46 40
+21 own E2 48 38
+22 own FV 46 46
+23 own GGI 55 56
+24 cellpixel 46 40
+25 cellpixel 48 38
+26 cellpixel 46 46
+27 cellpixel 55 56
+30 hudlayout
+50 windowpress 300 250
+51 hold 01
+52 windowmove 600 350
+53 windowmove 900 450
+54 windowmove 900 450
+55 windowrelease 900 450
+56 release 01
+70 selected
+100 windowpress 300 600
+101 hold 01
+102 windowmove 600 650
+103 windowmove 800 719
+104 windowmove 800 719
+105 windowrelease 800 719
+106 release 01
+130 selected
+150 windowpress 500 324
+151 hold 01
+152 windowmove 700 400
+153 windowmove 900 450
+154 windowmove 900 450
+155 windowrelease 900 450
+156 release 01
+200 selected
+210 windowrightclick 500 324
+230 selected
+240 windowrightclick 900 200
+250 selected
+260 select GGI
+270 windowclick 500 324
+271 windowclick 500 324
+280 where GGI
+290 windowclick 600 700
+291 windowclick 600 700
+320 where GGI
+340 quit

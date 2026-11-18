@@ -181,9 +181,6 @@ Rect Reported_Rect(HudReport report)
 		case HudReport::CLASSIC_GRID:
 			return(Map.Column[Map.ActiveTab].ObjectRect + SidebarRect.Top_Left());
 
-		case HudReport::COMMAND_BAR_STRIP:
-			return(Rect(0, VisibleRect.Height - SidebarClass::COMMAND_BAR_HEIGHT, VisibleRect.Width - Sidebar_Surface_Width(), SidebarClass::COMMAND_BAR_HEIGHT));
-
 		case HudReport::NONE:
 			break;
 	}

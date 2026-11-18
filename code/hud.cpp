@@ -45,6 +45,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <optional>
 #include <span>
 #include <utility>
 #include <vector>
@@ -61,15 +62,15 @@ bool Modern_Interface(void)
 }
 
 
-bool Classic_Sidebar_Floats(void)
+bool Classic_Hud_Floats(void)
 {
-	return(!Modern_Interface() && Hud_Framework_On() && !Hud_Settings_At_Default(HUD_SIDEBAR));
+	return(!Modern_Interface() && Hud_Framework_On() && (!Hud_Settings_At_Default(HUD_SIDEBAR) || !Hud_Settings_At_Default(HUD_COMMAND_BAR)));
 }
 
 
 bool Map_Under_Hud(void)
 {
-	return(Modern_Interface() || Classic_Sidebar_Floats());
+	return(Modern_Interface() || Classic_Hud_Floats());
 }
 
 
@@ -93,7 +94,7 @@ int Sidebar_Screen_X(void)
 		return(Hud_Layout().Panel.X);
 	}
 	// The floating sidebar's gadgets keep their column while the map takes the whole width.
-	if (Classic_Sidebar_Floats()) {
+	if (Classic_Hud_Floats()) {
 		return(VisibleRect.Width - SidebarClass::SIDE_WIDTH);
 	}
 	return(ScreenTacticalRect.X + ScreenTacticalRect.Width);
@@ -132,7 +133,7 @@ void Classic_View_Follow_Sidebar(void)
 	// The surfaces can be older than the view: start-up allocates them before the settings of a match apply.
 	bool const whole = ScreenTacticalRect.Width == VisibleRect.Width && CompositeSurface->Get_Width() == VisibleRect.Width;
 	bool const column = ScreenTacticalRect.Width < VisibleRect.Width && CompositeSurface->Get_Width() < VisibleRect.Width;
-	bool const floats = Classic_Sidebar_Floats();
+	bool const floats = Classic_Hud_Floats();
 	if ((floats && whole) || (!floats && column)) {
 		return;
 	}
@@ -330,24 +331,41 @@ HudPanelPlace Hud_Panel_Place(void)
 	if (moved == 0) {
 		place.Pieces.push_back(HudPanelPiece{place.Shown, place.Shown, place.Laid, place.Laid});
 	}
+	if (!place.Visible) {
+		for (HudPanelPiece & piece : place.Pieces) {
+			piece.Area = Rect(0, 0, 0, 0);
+		}
+	}
 	return(place);
 }
 
 
-Point2D Hud_Panel_Input_Point(Point2D const & point)
+HudPanelPlace Hud_Strip_Place(void)
 {
-	if (!Options.HudFramework) {
-		return(point);
+	HudPanelPlace place;
+	place.Laid = Rect(0, 0, 0, 0);
+	place.Shown = place.Laid;
+	if (Modern_Interface() || !UIHud.Replaces(Hud_Element(HUD_COMMAND_BAR).Name)) {
+		return(place);
 	}
-	HudPanelPlace const place = Hud_Panel_Place();
-	bool const same = place.Visible && place.Pieces.size() == 1 && place.Shown.X == place.Laid.X && place.Shown.Y == place.Laid.Y
-		&& place.Shown.Width == place.Laid.Width && place.Shown.Height == place.Laid.Height;
-	if (same) {
-		return(point);
-	}
+	HudPlacement const shown = HudLayoutClass(Hud_Current_Input(true)).Place(HUD_COMMAND_BAR);
+	place.Laid = TabClass::Command_Strip_Rect();
+	place.Shown = shown.Box;
+	place.Visible = shown.Visible;
+	place.Pieces.push_back(HudPanelPiece{shown.Visible ? shown.Box : Rect(0, 0, 0, 0), shown.Box, place.Laid, place.Laid});
+	return(place);
+}
+
+
+namespace {
+
+// The point of a place's laid-out rectangle that a screen point lands on: one a piece shows maps to its place, and one no gadget
+// holds stands for a piece whose gadgets the point does not reach. Empty when no piece of the place covers the point.
+std::optional<Point2D> Place_Input_Point(HudPanelPlace const & place, Point2D const & point)
+{
 	Point2D const nowhere(-0x4000, -0x4000);
 	for (HudPanelPiece const & piece : place.Pieces) {
-		if (!place.Visible || !piece.Area.Is_Point_Within(point)) {
+		if (!piece.Area.Is_Point_Within(point)) {
 			continue;
 		}
 		Point2D const laid(piece.Laid.X + (point.X - piece.Shown.X) * piece.Laid.Width / std::max(1, piece.Shown.Width),
@@ -358,17 +376,51 @@ Point2D Hud_Panel_Input_Point(Point2D const & point)
 		}
 		return(reaches ? laid : nowhere);
 	}
-	return(place.Laid.Is_Point_Within(point) ? nowhere : point);
+	return(std::nullopt);
+}
+
+// Does the screen show the place where its gadgets lay it out, as one piece?
+bool Place_Is_Natural(HudPanelPlace const & place)
+{
+	return(place.Pieces.empty() || (place.Visible && place.Pieces.size() == 1 && place.Shown == place.Laid));
+}
+
+}
+
+
+Point2D Hud_Panel_Input_Point(Point2D const & point)
+{
+	if (!Options.HudFramework) {
+		return(point);
+	}
+	// The sidebar stands over the strip where they meet.
+	HudPanelPlace const places[2] = {Hud_Panel_Place(), Hud_Strip_Place()};
+	if (Place_Is_Natural(places[0]) && Place_Is_Natural(places[1])) {
+		return(point);
+	}
+	for (HudPanelPlace const & place : places) {
+		std::optional<Point2D> const laid = Place_Input_Point(place, point);
+		if (laid) {
+			return(*laid);
+		}
+	}
+	for (HudPanelPlace const & place : places) {
+		if (place.Laid.Is_Point_Within(point)) {
+			return(Point2D(-0x4000, -0x4000));
+		}
+	}
+	return(point);
 }
 
 
 std::vector<Rect> Hud_Panel_Covered_Rects(void)
 {
-	HudPanelPlace const place = Hud_Panel_Place();
 	std::vector<Rect> rects;
-	for (HudPanelPiece const & piece : place.Pieces) {
-		if (place.Visible && piece.Area.Is_Valid()) {
-			rects.push_back(piece.Area);
+	for (HudPanelPlace const & place : {Hud_Panel_Place(), Hud_Strip_Place()}) {
+		for (HudPanelPiece const & piece : place.Pieces) {
+			if (piece.Area.Is_Valid()) {
+				rects.push_back(piece.Area);
+			}
 		}
 	}
 	return(rects);
@@ -384,6 +436,19 @@ Rect Hud_Panel_Shown_Rect(Rect const & laid)
 		}
 	}
 	return(Hud_Rect_Mapped(laid, place.Laid, place.Shown));
+}
+
+
+Rect Hud_Strip_Shown_Rect(Rect const & laid)
+{
+	HudPanelPlace const place = Hud_Strip_Place();
+	return(place.Pieces.empty() ? laid : Hud_Rect_Mapped(laid, place.Laid, place.Shown));
+}
+
+
+Rect Hud_Tooltip_Shown_Rect(unsigned id, Rect const & laid)
+{
+	return(TabClass::Is_Command_Button_Id(id) ? Hud_Strip_Shown_Rect(laid) : Hud_Panel_Shown_Rect(laid));
 }
 
 
@@ -709,19 +774,19 @@ std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const &
 
 namespace {
 
-// Copies the rows of a part of the sidebar surface that differ from what last holds into last, and gives the first and the
-// end of those rows (the nearest rows around all the changes). An empty or differently sized last counts as all rows
-// changed. False when no row changed or the part is not wholly on the surface.
-bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last, HudPictureRows & rows)
+// Copies the rows of a part of a surface (the sidebar's or the command strip's) that differ from what last holds into last,
+// and gives the first and the end of those rows (the nearest rows around all the changes). An empty or differently sized
+// last counts as all rows changed. False when no row changed or the part is not wholly on the surface.
+bool Surface_Part_Changed(Surface * surface, Rect const & part, std::vector<unsigned short> & last, HudPictureRows & rows)
 {
-	Rect const area = SidebarSurface != NULL ? Intersect(SidebarSurface->Get_Rect(), part) : Rect(0, 0, 0, 0);
+	Rect const area = surface != NULL ? Intersect(surface->Get_Rect(), part) : Rect(0, 0, 0, 0);
 	if (!area.Is_Valid() || area.Width != part.Width || area.Height != part.Height) {
 		return(false);
 	}
 
-	SurfaceLock lock(*SidebarSurface);
+	SurfaceLock lock(*surface);
 	unsigned short const * source = lock.As<unsigned short const>();
-	if (source == NULL || SidebarSurface->Bytes_Per_Pixel() != 2) {
+	if (source == NULL || surface->Bytes_Per_Pixel() != 2) {
 		return(false);
 	}
 
@@ -730,7 +795,7 @@ bool Sidebar_Part_Changed(Rect const & part, std::vector<unsigned short> & last,
 		last.assign((size_t)part.Width * part.Height, 0);
 	}
 	size_t const row_bytes = (size_t)part.Width * sizeof(unsigned short);
-	int const stride = SidebarSurface->Stride() / 2;
+	int const stride = surface->Stride() / 2;
 	rows = {part.Height, 0};
 	for (int y = 0; y < part.Height; y++) {
 		unsigned short const * from = source + (part.Y + y) * stride + part.X;
@@ -772,16 +837,16 @@ RGBClass Hud_Frame_Color(RGBClass const & rgb)
 }
 
 
-unsigned Hud_Sidebar_Changes(void)
+unsigned Hud_Surface_Changes(Surface const * surface)
 {
-	DSurface const * const surface = dynamic_cast<DSurface const *>(SidebarSurface);
-	return(surface != NULL ? surface->Change_Count() : 0);
+	DSurface const * const drawn = dynamic_cast<DSurface const *>(surface);
+	return(drawn != NULL ? drawn->Change_Count() : 0);
 }
 
 
-bool Hud_Sidebar_Picture(Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba, HudPictureRows & rows)
+bool Hud_Surface_Picture(Surface * surface, Rect const & part, HudPictureType type, std::vector<unsigned short> & last, std::vector<std::uint8_t> & rgba, HudPictureRows & rows)
 {
-	if (!Sidebar_Part_Changed(part, last, rows)) {
+	if (!Surface_Part_Changed(surface, part, last, rows)) {
 		return(false);
 	}
 

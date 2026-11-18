@@ -88,7 +88,7 @@ void UIHudPictureClass::Attach(UIRmlSurfaceElementClass * surface)
 bool UIHudPictureClass::Show(Rect const & part)
 {
 	HudPictureRows rows;
-	if (Element == nullptr || !Hud_Sidebar_Picture(part, Type, Last, Rgba, rows)) {
+	if (Element == nullptr || !Hud_Surface_Picture(*Source, part, Type, Last, Rgba, rows)) {
 		return(false);
 	}
 	Element->Update_Rows(part.Width, part.Height, Rgba, rows.First, rows.End);
@@ -153,6 +153,8 @@ struct UIHudEntry
 };
 
 constexpr UIHudEntry Entries[] = {
+	// The classic strip comes first, so that the timers stand over it as they were drawn over the old strip.
+	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Strip, UI_Hud_Command_Strip_Wanted },
 	{ HUD_TIMERS, UI_Hud_Make_Timers, nullptr },
 	{ HUD_MESSAGES, UI_Hud_Make_Messages, nullptr },
 	{ HUD_REPLAY_LABEL, UI_Hud_Make_Replay, UI_Hud_Replay_Wanted },

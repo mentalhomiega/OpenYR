@@ -118,8 +118,7 @@ enum class HudReport : unsigned char
 	CLASSIC_RADAR,
 	CLASSIC_POWER_BAR,
 	CLASSIC_TABS,
-	CLASSIC_GRID,
-	COMMAND_BAR_STRIP
+	CLASSIC_GRID
 };
 
 

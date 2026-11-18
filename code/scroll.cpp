@@ -573,7 +573,7 @@ void ScrollClass::Scroll_AI(void)
 				Map.Mouse_Left_Up(cell, shadow, object, What_Action(cell, object, true));
 			} else {
 				HoverObject = NULL;
-				if (Modern_Interface() && !Point_Over_Map(mouse)) {
+				if (Map_Under_Hud() && !Point_Over_Map(mouse)) {
 					Override_Mouse_Shape(MOUSE_NORMAL, false);
 				}
 			}
@@ -674,9 +674,10 @@ void ScrollClass::Handle_Window_Event(WindowEvent const & event)
 
 			point = Screen_To_View_Point(Point2D(event.X, event.Y));
 
-			// In the modern interface a release over the command bar or panel orders nothing and places nothing, except
-			// that a rubber band in progress still finishes, and it skips the objects under the panel.
-			bool const over_hud = Modern_Interface() && !Point_Over_Map(Point2D(event.X, event.Y));
+			// With the map under the interface, a release over the command bar, the panel or the floating classic sidebar or
+			// strip orders nothing and places nothing, except that a rubber band in progress still finishes, and it skips the
+			// objects under them.
+			bool const over_hud = Map_Under_Hud() && !Point_Over_Map(Point2D(event.X, event.Y));
 			if (!over_hud || (IsRubberBand && Map.PendingObjectPtr == NULL)) {
 				Resolve_Point(point, cell, coord, object, fog, shadow);
 				Map.Mouse_Left_Release(coord, cell, object, What_Action(cell, object, false));
