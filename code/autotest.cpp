@@ -4174,6 +4174,18 @@ static std::vector<PanelPart> Panel_Parts(void)
 }
 
 
+// The parts a pointer step can name: the build panel's parts, then the command bar's buttons as "command-<Name>", such as
+// command-Guard.
+static std::vector<PanelPart> Pointer_Parts(void)
+{
+	std::vector<PanelPart> parts = Panel_Parts();
+	for (TabClass::CommandBarButton const & button : TabClass::Command_Bar_Buttons()) {
+		parts.push_back(PanelPart{std::string("command-") + button.Name, button.Box, button.Disabled});
+	}
+	return(parts);
+}
+
+
 // panelparts: writes each part of the modern build panel with its box where the screen shows it, in frame pixels, and
 // whether its gadget is disabled.
 static void Panelparts_Step(StepType const &)
@@ -4208,7 +4220,7 @@ static void Hudclick_Step(StepType const & step)
 	std::size_t const at = right ? 4 : 3;
 	int const across = Word(step.Words, at).empty() ? 50 : std::atoi(Word(step.Words, at).c_str());
 	int const down = Word(step.Words, at + 1).empty() ? 50 : std::atoi(Word(step.Words, at + 1).c_str());
-	for (PanelPart const & part : Panel_Parts()) {
+	for (PanelPart const & part : Pointer_Parts()) {
 		if (part.Name != name) {
 			continue;
 		}
@@ -6224,7 +6236,7 @@ static void Tooltip_Step(StepType const & step)
 	} else {
 		label = step.Argument;
 		bool found = false;
-		for (PanelPart const & part : Panel_Parts()) {
+		for (PanelPart const & part : Pointer_Parts()) {
 			if (part.Name == step.Argument) {
 				point = Point2D(part.Box.X + part.Box.Width / 2, part.Box.Y + part.Box.Height / 2);
 				found = true;

@@ -107,6 +107,12 @@ bool UIHudElementClass::Set_Font(bool bitmap)
 }
 
 
+void UIHudElementClass::Raise(void)
+{
+	Document()->PullToFront();
+}
+
+
 void UIHudElementClass::Show(bool)
 {
 	Document()->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
@@ -244,6 +250,13 @@ void UIHudClass::Update(void)
 			slot.Failed = !slot.Shown;
 			DebugString(slot.Shown ? "UIHud: %s shown\n" : "UIHud: %s could not be shown\n", name);
 			changed |= slot.Shown;
+
+			// A document shown later stands over the earlier ones, so the table's later entries are raised over this one.
+			for (size_t later = index + 1; slot.Shown && later < std::size(Entries); later++) {
+				if (Slots[later].Shown) {
+					Slots[later].Element->Raise();
+				}
+			}
 		}
 		if (slot.Shown) {
 			HudElementSettings const look = layout.Applied_Settings(id);

@@ -63,6 +63,9 @@ class UIHudElementClass : public UIRmlViewClass
 		// the interface font otherwise. Returns true when that changed.
 		bool Set_Font(bool bitmap);
 
+		// Puts the document over the others, as a document shown last stands.
+		void Raise(void);
+
 		// A HUD document never takes the keyboard focus from the game.
 		virtual void Show(bool modal) override;
 		virtual void Sync(void) override {}

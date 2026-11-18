@@ -262,6 +262,11 @@ part's keys are written to the settings file only when they differ from the defa
   the old one by construction. All frames come from one list in `hudpanel.rml`, with the same markup and the `ui/hud.rcss` rules
   (`.frame-inner`) as before; the frame of a part out of the panel takes the part's stacking order, opacity and visibility.
 - **Gaps.** Where a part stood before it was moved, the map shows and takes clicks.
+- **Band selection.** A press on a part or a frame starts no band and gives no order. A band started on the map continues over
+  the pieces and ends where the button is released, as it does over the whole panel: it skips the units under a piece
+  (`Hud_Panel_Covered_Rects`) and selects those in a gap, since the map shows there. A hidden panel covers nothing. A right click
+  on a piece does nothing, and edge scrolling follows the screen's edge wherever it is, as it does over the classic sidebar. The
+  scripts `hud-parts-band` and `hud-panel-band-hidden` test it.
 - **Opacity.** The background of every frame is at the `SidebarOpacity` percent. A part's own `Opacity` fades its frame and what
   it shows; a part left in the panel fades only what it shows.
 - **Order.** Parts out of the panel are drawn over the panel's frames, the buttons lowest and the build area highest.
@@ -333,24 +338,31 @@ pictures to compare. At a fractional scale, point sampling leaves pixels of unev
   shows the sidebar reaches the map. With `Visible=no` no part of the sidebar takes a click, and the tab and command keys still work.
 - **Parts:** the radar, the buttons, the tabs, the cameo grid and the power bar are placed by the old code; the layout reports
   their rectangles where the screen shows them inside the sidebar, so `hudlayout` and `panelparts` give where a click lands.
-- **Tooltips:** a sidebar gadget's tooltip is drawn on the sidebar surface at the point of the column, so it moves and scales with
-  the sidebar. The `tooltip` step logs its box in the column's pixels. A tooltip of the map or the command strip is drawn on the
-  frame as before.
+- **Tooltips:** a sidebar gadget's tooltip is shown at the point of the column, so it moves and scales with the sidebar. The
+  `tooltip` step logs its box in the column's pixels.
 
-The classic command strip stays old code (the element's classic kind is `old`): it and its buttons draw straight onto the frame, so
-showing it elsewhere would need a surface of its own. The classic tooltip also stays the old drawing, since the tooltip document's
-text has one colour where the game's font prints the scheme's shades. The timers and the messages are documents in both styles,
-and at the default settings the classic screen is pixel-identical to the framework off.
+The classic command strip stays old code (the element's classic kind is `old`): it and its buttons draw straight onto the frame.
+A document for it would show a picture of the strip drawn on a surface of its own, and would also have to carry its gadgets'
+input, tooltips and the map's click test to wherever its settings put it, as the sidebar's code does for the panel. The timers, the
+messages and the tooltip are documents in both styles, and at the default settings the classic screen is pixel-identical to the
+framework off, except that the picture of a tooltip at a fractional interface scale (such as 1.875 at 3840x2160 in a window
+smaller than the screen) differs from the old drawing's by a pixel at the edges of the glyphs and the border, because the
+document scales the text and the border itself where the old drawing's frame was scaled as a picture.
 
-The tooltip is a document with `HudFramework=yes` in the modern interface. The classic interface, and `HudFramework=no`, keep the
+The tooltip is a document with `HudFramework=yes` in both interface styles. `HudFramework=no` keeps the
 old drawing, which `CCToolTip::Draw` leaves out while the document is up. The tooltip manager keeps the timing as before: the
 tooltip appears after the pointer has rested for the hover delay, and it goes at the next mouse move or click, or after its
 lifetime. `CCToolTip::Update` still chooses the text and its box, from the `Tip` rule of the element under the pointer (beside
-the build panel, level with the pointer, or just above the command bar). The document shows that box with the frame of the
-build panel in the side's colours, and the text at the height of the game font's line, one line each 16 frame pixels apart
+the build panel, level with the pointer, or just above the command bar). In the modern style the document shows that box with
+the frame of the build panel in the side's colours. In the classic style it shows the old drawing's box: black in a one pixel
+border of green or of the side's `ToolTipColor` (`CCToolTip::Classic_Colors`), with the text in the matching scheme, and each
+line after the first starts at the box's edge, as the old print starts it. A classic tooltip of the sidebar is shown through
+`Hud_Panel_Shown_Rect`, so it moves and scales with the sidebar; one that crosses the sidebar's left edge is not shown, as before.
+The text stands at the height of the game font's line, one line each 16 frame pixels apart
 (see "Text size and font"). A line of the model changes only when the tooltip's text, box or
 colours change, and the document holds no text while no tooltip is up. The autotest step `tooltip` brings one up for a frame
-point, so the scripts `hud-tooltip` compare the text and box with the framework off and on.
+point, so the scripts `hud-tooltip` compare the text and box with the framework off and on, and `classic-tooltip-shots` saves
+pictures of four classic tooltips for a comparison of the old drawing with the document.
 
 `code/ui/hud/` holds the host. `UIHud` loads each element in its `Entries` table while a match is on screen, the setting is on
 and the element's kind in the interface style is `document`, hides it at the menus, and calls the element's `Update` before every
