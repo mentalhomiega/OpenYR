@@ -325,18 +325,17 @@ view alone took about 31 ms.
 A change of the zoom keeps the map's drawn picture and draws only the edges the old view did not show. A
 step inward draws nothing new unless the map's edge moves the view. While a zoom glides, the map is drawn
 every frame at the zoom the glide drew last, so objects keep moving, and the presenter scales the part of
-that picture the glide shows. The GPU pass and the presenter's map texture keep the size of the whole drawn
+that picture the glide shows. The GPU pass's scene target and the presenter's map texture keep the size of the whole drawn
 view through a glide.
 
-The map's two surfaces and its depth and alpha buffers are made once, at the first zoom change that needs
-them, for the largest map view the player's zoom allows on that screen. By default that view is 2560x1440 map pixels, since `ZoomOutView` ([manual](../manual/content/keys/zoomoutview--client-settings.md)) limits the zoom out to what the original game shows at 2560x1440; `ZoomOutView=4K` makes it 3840x2160, and Debug mode in a single-player game lifts the limit to the range of 0.5. A scripted scene that zooms past the limit makes the surfaces again at its size. Each later change of the zoom uses part of
+The map's two surfaces and its depth and alpha buffers are made once, at load, for the largest map view the player's zoom allows on that screen. By default that view is 2560x1440 map pixels, since `ZoomOutView` ([manual](../manual/content/keys/zoomoutview--client-settings.md)) limits the zoom out to what the original game shows at 2560x1440; `ZoomOutView=4K` makes it 3840x2160, and Debug mode in a single-player game lifts the limit to the range of 0.5. A scripted scene that zooms past the limit makes the surfaces again at its size. Each later change of the zoom uses part of
 them: the tile layer, the depth buffer and the alpha buffer keep their contents where they are in memory,
 and only the place where the view starts moves, as a scroll moves it. The part of the picture both views
 show, with its emissive and shadow planes, is therefore neither copied nor sent to the GPU again; while the
 GPU reads the tile layer in place, only the new edges of the three go up. The surfaces and buffers are made
 again when the screen's map area changes size or place, and when the largest view grows past them, since
-the zoom range follows the map's visible area. When the zoom returns to 1, the map surfaces are freed and
-the depth and alpha buffers keep their size until the screen's map area changes. The picture is drawn whole,
+the zoom range follows the map's visible area. When the zoom returns to 1, the map surfaces are kept unused for the next zoom out, and
+the depth and alpha buffers keep their size, until the screen's map area changes. The picture is drawn whole,
 in the same buffers, while a light fade is deferred and with `OPENYR_NO_ZOOM_KEEP=1` in the environment.
 
 Memory the map surfaces and the depth and alpha buffers use once the zoom has changed, as the `Map view` and
@@ -397,12 +396,93 @@ What is sent after a step is now the edges of the tile layer and of the depth an
 that was named twice, as the strips a step brings in are by both the buffers and the background pass, goes
 up once. The first step sends the whole of the new tile layer and buffers.
 
-Some costs remain. The GPU pass's textures and the presenter's map texture are still made again when the
-drawn view's size changes, which happens at each step; this is GPU memory and was not measured. In software
-drawing the presenter sends the whole map picture with every present, zoomed or not. At 3840x2160 on XMP04T8
-the view shot as the glide out left it differs from a run with `OPENYR_NO_ZOOM_KEEP=1` in 57 pixels, and the
-settled view after the glide in differs in 66 pixels even when it is redrawn whole; the build before this
+Some costs remain. In software drawing the presenter sends the whole map picture with every present, zoomed or not.
+At 3840x2160 on XMP04T8 the view shot as the glide out left it differs from a run with `OPENYR_NO_ZOOM_KEEP=1` in 57
+pixels, and the settled view after the glide in differs in 66 pixels even when it is redrawn whole; the build before this
 change shows the same pictures as this one, and the cause is not yet known.
+
+### GPU textures at a zoom step
+
+A step used to make about ten GPU textures again when the drawn view changed size: the scene target, its depth
+attachment, the post target, the readback, the snapshot, the two soft shadow masks, the tile shadow plane, the emissive
+mask and the two glow pictures. In a ten-notch glide out at 3840x2160 that was 90 textures and 830 MB made, on ETOTAL with
+`ZoomOutView=4K` and `InterfaceScale=2`. The first step also made the stores of the map surfaces and sent them whole, which
+took about 42 ms to present and 35 ms to draw.
+
+Now a texture is made when a pass first uses it. The soft shadow masks are made for the largest view the zoom allows and
+used from their corner, so a step makes none of them. The scene target, the post target, the emissive mask target and the
+depth attachments keep the exact size of the pass, because the presenter finds a map pixel by texture coordinate, and a
+larger texture moves some pixels (a magnification of 1.5 puts a texel boundary on every third column). The same ten-notch
+glide makes 10 textures (150 MB), one scene target for each size the view takes. The first step presents in about 16 ms and
+draws in about 25 ms, since the map surfaces are made at load and kept as spares while the zoom is 1 (the depth and alpha
+buffers are made at load for the largest view the limit allows), so the first wheel notch makes no buffer.
+
+The remaining cost of a step is the software drawing of the edges the new view adds, which grows with each step from 4 to
+29 ms of `draw.terrain` at the 3840x2160 view (about 20 ms for each million new pixels). It is not on the presentation side,
+and we have not changed it.
+
+`tests/autotest/zoom-glide.txt`-style glides of ten notches out on ETOTAL after its opening scene, one build before and one
+after, two runs of each, with the machine busy (three to five other games and compilers). Worst frame and stall are from
+the `perfwindow` line of the glide out, in ms; a run with another program's hitch is marked with an asterisk. Video memory
+is the textures and render targets bgfx holds after the glide, in MB, and the textures made are those of the glide.
+
+| Screen, `ZoomOutView` | Drawing | Worst frame before | after | Stall before | after | Memory before | after | Made before | after |
+|---|---|---|---|---|---|---|---|---|---|
+| 3840x2160, 4K | software | 51, 56 | 177*, 48 | 178, 216 | 855*, 158 | 196 | 196 | 20 | 20 |
+| 3840x2160, 4K | GPU | 42, 174* | 32, 36 | 244, 2064* | 206, 206 | 406 | 275 | 101 | 11 |
+| 3840x2160, 4K | GPU voxels | 58, 48 | 45, 49 | 263, 264 | 246, 242 | 573 | 450 | 131 | 51 |
+| 3840x2160, Original | software | 154*, 28 | 27, 67* | 1112*, 135 | 151, 633* | 182 | 182 | 10 | 10 |
+| 3840x2160, Original | GPU | 21, 22 | 16, 21 | 99, 142 | 88, 133 | 279 | 221 | 51 | 6 |
+| 3840x2160, Original | GPU voxels | 27, 31 | 139*, 22 | 122, 134 | 1428*, 102 | 576 | 437 | 66 | 26 |
+| 1920x1080, Original | software | 31, 32 | 30, 35 | 125, 117 | 134, 115 | 64 | 64 | 6 | 6 |
+| 1920x1080, Original | GPU | 35, 28 | 27, 19 | 124, 119 | 99, 87 | 160 | 102 | 33 | 4 |
+| 1920x1080, Original | GPU voxels | 41, 48 | 27, 23 | 137, 179 | 124, 132 | 289 | 234 | 42 | 16 |
+
+The worst frame and the stall fall where the GPU draws, by about a fifth at 3840x2160 with the 4K limit and by more at
+1920x1080, and stay within the spread of the runs elsewhere. A step costs about what it did, because the new edges take
+most of it. The default view (the 2560x1440 limit) holds about 60 MB less video memory with GPU drawing than before, and
+about 140 MB less with `GpuVoxels`. The render thread was off in these runs.
+
+### Soft shadows
+
+`SoftShadows=yes` draws the shadows of the pass and the tile layer's shadow plane into a mask, blurs the mask along x and
+then along y (radius 3 by default), and darkens the ground through it in the base pass. The mask is as large as the map
+view, so the blur grows with the pixels of the view. Measured on the large battle of `bench-large-battle-xmp04-zoomed-out.txt`
+at a 3840x2160 view (`InterfaceScale=2`, `ZoomOutView=4K`, frames 1,500 to 3,000), GPU time from bgfx's per-view timers on a
+GeForce RTX 4090 and processor time from the Perf lines, in ms a pass or draw:
+
+| Part | Before | After |
+|---|---|---|
+| Mask draw (GPU) | 0.028 | 0.028 |
+| Blur along x and y (GPU) | 0.076 + 0.076 | 0.038 + 0.038 |
+| Submitting the shadow draws (CPU) | 0.02 | 0.005 |
+| Reading the shadow plane, `draw.gpumap` (CPU) | 0.33 | 0.02 |
+| Recording the shadow blits, in `draw.objects` (CPU) | 0.2 | 0.2 |
+
+All three passes run for every pass the GPU draws, whether or not a shadow changed. They run at the map's own pixels, whatever
+the voxel scale. The cost with the setting on was therefore mostly on the processor: the shadow plane (one byte for each pixel
+of the tile layer) was compared with its copy row by row whenever the tile layer changed. The plane now lives in
+write-watched memory and only the rows its written pages touch are compared. The blur was already separable. Its loop runs
+over the radius and no longer over 33 taps, and the mask draws of one run of shadow blits go in one draw call; the picture is
+the same, because the taps are summed in the same order and every mask draw writes the same value.
+
+We left out two cuts. Skipping the blur where the mask has no coverage needs the coverage of the tile layer's plane, and at
+0.08 ms of GPU time on this card the bookkeeping would cost more processor time than it saves. Reusing the last blurred mask
+is exact only while no shadow blit changed, and the mask also depends on the depth buffer, the shape atlas and the voxel parts,
+so any moving object changes it.
+
+An option that changes the picture, not shipped: blurring a half-size mask when the view is zoomed out would cut the blur to
+a quarter of its pixels, but it moves the edge of every shadow by up to a pixel, and we have not measured its gain.
+
+### Checking the pictures
+
+We took window shots at the settled 1920x1080 view, mid-glide, settled after the glide out and after the glide back in, with
+the glide result as left, after a full redraw and after setting the zoom directly in the same game frame, on a stock skirmish
+(XMP04T8) and on ETOTAL, at the 3840x2160 and 2560x1440 views, with `GpuRender` yes and no, the render thread on and off,
+`SoftShadows` on and off and `GpuVoxels` on and off. Apart from the sidebar, whose animation depends on the clock, every
+shot of the skirmish equals the shot of the build before the change, pixel for pixel. The shots of ETOTAL differ in a few
+dozen pixels in the same three or four blocks of 16 by 16 pixels, as two runs of the build before the change do. A glide's
+result equals a full redraw and, apart from those blocks, setting the zoom directly.
 
 The picture was first kept across zoom changes in an earlier change, which still made new surfaces and
 buffers at each step and copied the kept part of the picture into them. Before that change, one step at
@@ -652,7 +732,58 @@ Measured on ETOTAL at 3840x2160 with the settings above, from game frame 60 to 4
 
 The 2560x1440 rows are two runs each. Other games ran on the computer during some runs, and the runs of one setting spread by up to 2 ms. With the frame limit on, the game held 44 to 45 frames a second in all runs; the hidden test window does not wait for the display, so the drawn rate is not what a visible window shows. `present.gputime` did not fall. It read about the same before and after with the frame limit on and at 3840x2160, and rose from 3.3 to 5.0 ms in the unlimited runs at the 4500x2531 view; we have not found why.
 
-What is left, in the order of the time it would save: the object walk visits every object of the map each draw (3.5 ms with 2,900 objects); with `GpuVoxels=no`, about 1 ms of it renders voxel bodies that have no cached image; the voxel parts take about 0.5 ms of draw calls and 0.25 ms in `GpuVoxel_Submit`; reading the emissive mask still compares the whole view (0.7 ms) where the lit columns could narrow it; the pixel store of the blits (about 700 KB) is copied and sent again every pass (0.25 ms).
+What is left, in the order of the time it would save: recording the objects (3.5 ms), most of it the drawing of the objects in view ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)); the voxel parts take about 0.5 ms of draw calls and 0.25 ms in `GpuVoxel_Submit`; reading the emissive mask still compares the whole view (0.7 ms) where the lit columns could narrow it; the pixel store of the blits (about 700 KB) is copied and sent again every pass (0.25 ms).
+
+## The object walk on a large Mental Omega mission
+
+Most of the time `Tactical::Draw_Objects` (`draw.objects`) takes on ETOTAL goes to drawing the objects in view; the objects out of view cost about 0.15 ms a draw. We measured this with the mission not revealed, from game frame 1,320 to 4,000 with no input, `GpuRender=yes` and `GpuVoxels=yes`, in a build with a processor-cycle timer around each step of each object and a sampling profiler that recorded the function and its callers about once a millisecond inside the walk. An object is in view when its centre is, in the edge band when only the band `Coord_To_Pixel` adds around the view takes it, and out of view otherwise. The counts are the same in every run.
+
+| Objects | 3840x2160 view: count | ms a draw | µs an object | 2560x1440 view: count | ms a draw |
+|---|---:|---:|---:|---:|---:|
+| Vehicles in view | 206 | 1.2 to 1.5 | 5.7 to 7.2 | 110 | 0.58 |
+| Animations in view | 298 | 0.77 to 0.98 | 2.6 to 3.3 | 175 | 0.42 |
+| Soldiers in view | 261 | 0.57 to 0.73 | 2.2 to 2.8 | 169 | 0.33 |
+| Building lights in view | 13 | 0.13 to 0.16 | 10 to 12 | | |
+| Structures in view (their extras; the body is drawn by the background pass) | 217 | 0.10 to 0.12 | 0.5 | | |
+| Everything in view | 1,009 | 2.7 to 3.5 | | 579 | 1.45 |
+| Everything in the edge band | 213 | 0.30 to 0.37 | 1.4 to 1.7 | 239 | 0.32 |
+| Everything out of view | 1,801 | 0.14 to 0.16 | 0.08 | 2,205 | 0.14 |
+| Selection marks, health bars and pips (`Draw_Post_Render`) | | 0.10 to 0.14 | | | 0.06 |
+| Walk, with the timers | 3,023 | 3.6 to 4.5 | | 3,023 | 2.2 |
+
+An object out of view costs the layer loop, for vehicles, soldiers and aircraft a fog look-up and a `Destination_Coord` call whose result is discarded, and one `Coord_To_Pixel`; animations and structures also enter their `Render`, which returns at its own view test. A spatial index over the layers would save at most that 0.15 ms, so we did not build one. The ground layer's sort is a single pass of the game logic each game frame, not part of the draw.
+
+Inside the walk at the 3840x2160 view, the profiler gave these shares:
+
+| What | Share of the walk |
+|---|---:|
+| Emissive mask: clearing the values under each shape row by row (`Emissive_RLE_Row` with its depth test, the `Bytes_Are_Zero` row test), and copying and clearing it under turret composites (`Emissive_Copy_Rect`, `Emissive_Fill_Rect`) | 21 to 22% |
+| Walking shapes for the GPU recorder (`Draw_Shape`, `RLE_Blit` set-up and row skips) | 19 to 21% |
+| Recording blits and voxel parts (`Atlas_Image`, the prepared voxel look-up, list growth) | 17 to 18% |
+| Screen position and depth of each object (`Coord_To_Pixel`, `Get_Z_Adjust`, `Get_Z_Fudge_Cliff`, `Get_Z_Fudge_Column`, cell heights), some of it the timers' own position test | about 20% |
+| Voxel draw matrices | 4% |
+| Fog and shroud look-ups | 1.4% |
+
+The emissive values under a drawn shape are mostly set: in a test build that cleared only the columns from a row's first value to its last, that span covered nearly the whole shape and the time did not change. One change leaves every pixel as it was:
+
+- **Emissive rows.** `Emissive_RLE_Row` indexes the mask, depth and depth-shape entries of a row directly when the row's depth entries do not run past the end of the depth buffer, instead of testing for that wrap at every pixel. A draw with strength zero skips the depth test where the value is already zero, since it would write zero over zero. The function's share of the walk fell from about 10.7% to 8.9%, about 0.08 ms a draw.
+
+With `GpuVoxels=no`, the `voxels` phase takes about 1.2 ms a draw at the 3840x2160 view. About 4 voxel bodies a draw are drawn without the cache, and all of them are of one Mental Omega vehicle type that sets `DisableVoxelCache=yes`, which gamemd honours too; every other body was found in the cache or added to it, with about 0.2 misses a draw.
+
+The change gave the same pictures as the build before it. We took window shots at the 3840x2160, 2560x1440 and 1920x1080 views and logged `drawdigest 2` on ETOTAL (from frame 1,400) and on the stock skirmish map XMP29U2 with three computer players, with `GpuRender` on and off, `GpuVoxels` on and off and the render thread on and off, twice with the build before the change and once with it. Two runs of the build before the change already differ, in the same 16 by 16 blocks every time: on ETOTAL in three blocks along the base of one structure at the 3840x2160 view (40 to 85 pixels, brightness steps of up to about 50), fewer at 2560x1440 and none at 1920x1080; on the skirmish in four to nine blocks around small objects in a town. Every block the changed build differs in is one of those blocks. With `GpuRender` on, the ETOTAL map digests matched draw for draw across all three runs, so there the run-to-run difference arises after the map is recorded; we have not found its cause. The game state hashes of the skirmish matched in all runs, while its map digests differ between any two runs from the second frame they log, in every mode, as do the software digests on ETOTAL in most draws. That fits a draw between two game frames placing moving objects part way by the clock; the window shots are drawn at the game frame itself. The GPU, emissive, upload, zoom, digest, camera-determinism and selection autotests gave the same logs before and after, except for counts that follow the number of draws (`uploadverify checks`, the frames `gpu-voxel-compare` samples), with no upload mismatch in either.
+
+ETOTAL at 3840x2160, three alternating runs of each build without the frame limit and one with it, with one to seven other games running on the computer (ms a draw, mean of the runs):
+
+| Map view, `GpuVoxels` | Draw avg before | after | p95 before | after | `draw.objects` before | after | Drawn a second before | after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840x2160, yes | 6.8 | 7.3 | 9.5 | 12.5 | 3.4 | 3.7 | 79 | 76 |
+| 3840x2160, no | 4.2 | 6.3 | 5.5 | 11.5 | 2.8 | 3.9 | 110 | 79 |
+| 2560x1440, yes | 4.4 | 3.9 | 7.2 | 5.8 | 2.4 | 2.1 | 100 | 107 |
+| 2560x1440, no | 2.1 | 3.0 | 3.1 | 4.1 | 1.4 | 1.9 | 142 | 115 |
+
+The runs of one setting spread by up to 4 ms a draw (3840x2160 without `GpuVoxels`: 4.2, 7.8 and 6.8 ms after the change), far more than the change, so these runs show the load on the computer rather than the change; the profiler share above is the measure of it. The quietest run of each setting gave 5.8 and 5.3 ms (3840x2160, `GpuVoxels=yes`, before and after), 4.0 and 4.2 ms (`GpuVoxels=no`), 3.3 and 3.1 ms and 2.1 and 1.8 ms at 2560x1440.
+
+What is left in the walk, in the order of the time it would save: the emissive mask under shapes (about 0.9 ms at the 3840x2160 view), which a GPU pass could clear itself instead of the processor clearing it pixel by pixel; under a turret composite that the GPU draws, the mask is copied from the scratch surface and then filled with the composite mark, so where the two rectangles match the copy (about 0.2 ms) does no lasting work; the screen position and depth of each object, worked out again every draw although most objects did not move; and the GPU recorder's atlas look-up per shape.
 
 ## Target scans
 
