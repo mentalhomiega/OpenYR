@@ -1,0 +1,16 @@
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-parts-rows.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nHudFramework=yes`nHudSeparateParts=yes`n[HudBuildArea]`nOffsetY=320" -Filter "AUTOTEST hudlayout (frame|build-panel|build-area|cameo-grid)|AUTOTEST   panelframe|AUTOTEST hudpreview|Exception"
+; The cameo rows follow the place of the build area while it stands on its own. Moved 320 pixels down at 1280x720, four rows would
+; take its frame past the bottom of the screen, so the grid shows three. Moving the radar on its own does not take a row away, and
+; with the build area back in the panel (its offset previewed as 0) the grid shows four again.
+; Expected: rows 3 with the build-area frame 1030,494 250x188; rows 3 again after the radar is moved; rows 4 after the build area's
+; offset is previewed as 0, with the frames panel 1030,0 250x40, panel 1030,148 250x264 round the readouts and the build area, and
+; radar 1030,532 250x124.
+10 command CenterBase
+20 hudlayout
+30 panelframes
+40 hudpreview HudRadar.OffsetY 500
+50 hudlayout
+60 hudpreview HudBuildArea.OffsetY 0
+70 hudlayout
+80 panelframes
+90 quit

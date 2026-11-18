@@ -1,0 +1,5 @@
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-parts-clicks.txt -Width 1280 -Height 720 -Country 0 -Seconds 150 -Settings "[Options]`nHudFramework=yes`nHudSeparateParts=yes" -Filter "AUTOTEST   (panelpart|hudclick|queuestate|sidebarstate|tooltip|where|count|tabflash|cameo )|AUTOTEST (tab|modes)|Exception"
+; hud-panel-clicks with HudSeparateParts on and every part at its defaults, so every part stays in the panel. Its log matches that
+; script's log.
+; Regress: capped strip scrolling and unit moves depend on the system clock
+0 include hud-panel-clicks.txt

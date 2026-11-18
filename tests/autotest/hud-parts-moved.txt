@@ -1,0 +1,38 @@
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-parts-moved.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nHudFramework=yes`nHudSeparateParts=yes`n[HudButtonRow]`nOffsetX=-1030`n[HudReadouts]`nOffsetX=-500`nOffsetY=400`nScale=150`nOpacity=60`n[HudBuildArea]`nVisible=no" -Filter "AUTOTEST hudlayout (build-panel|button-row|panel-buttons|radar|readouts|credits|power-readout|build-area|cameo-grid)|AUTOTEST   (panelframe|panelpart (repair|radar)|hudclick|tooltip|where)|AUTOTEST (modes|hud text)|Exception"
+; With HudSeparateParts: the button row moved to the left edge of the screen (HudButtonRow OffsetX -1030), the credits and power
+; readouts moved down and left and scaled to 150 percent at 60 percent opacity, and the build area hidden, at 1280x720. The radar
+; stays in the panel and keeps a frame of its own size there. The repair button works where it is shown and its tooltip stands
+; right of the moved row, since the screen has no room on its left. The readouts' texts are half as large again. A click on the
+; moved readouts reaches no part and leaves the GI's order alone; a click where the hidden build area stood reaches the map and
+; orders the GI there.
+; Expected: panelframe panel 1030,32 250x124, button-row 0,0 250x40, readouts 408,545 375x48 and build-area hidden; readouts
+; 417,554 357x30 opacity 60 and the readout texts at font 19; modes repair 1 then 0; the repair tooltip's box at x 256, right of the
+; row's frame; the GI's nav 57,49 after the map click at 400,500, the same after the click on the readouts, and 63,30 after the
+; click where the build area stood.
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAPILE 56 46
+13 own GAWEAP 62 46
+20 view 56 40
+25 grantunit E1 52 44
+30 hudlayout
+31 panelframes
+35 panelparts
+40 hudtexts
+50 hudclick repair
+60 modes
+70 hudclick repair
+80 modes
+90 tooltip repair
+95 tooltip
+100 windowshot parts-moved
+110 select E1
+120 windowclick 400 500
+140 where E1
+150 select E1
+160 windowclick 450 570
+180 where E1
+190 select E1
+200 windowclick 1150 300
+220 where E1
+240 quit

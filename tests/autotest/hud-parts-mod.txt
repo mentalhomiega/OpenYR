@@ -1,0 +1,10 @@
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-parts-mod.txt -Mods src-agent28/tests/autotest/hud-parts-mod -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nHudFramework=yes`nHudSeparateParts=yes" -Filter "AUTOTEST hudlayout (frame|build-panel|radar)|AUTOTEST   (panelframe|panelpart radar)|INI check: .*hud\.ini|Exception"
+; The test mod hud-parts-mod places the radar with DefaultOffsetY=564 in [radar]. With HudSeparateParts on, the radar stands on its own
+; in the bottom right corner at 1280x720, as if the player had moved it; hud-parts-mod-off plays this script with the switch off,
+; and the radar stays in the panel.
+; Expected: radar 1036,602 238x112 and the frames panel 1030,0 250x40, panel 1030,148 250x264 and radar 1030,596 250x124; no INI check line.
+10 command CenterBase
+20 hudlayout
+30 panelframes
+40 panelparts
+60 quit

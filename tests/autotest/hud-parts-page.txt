@@ -1,0 +1,68 @@
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-parts-page.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`nInterfaceStyle=Modern`nHudFramework=yes" -Filter "AUTOTEST hudlayout (build-panel|radar|readouts)|AUTOTEST (checked|settingsfile)|UISCRIPT (click|set|drag|shot)|box #element-radar|no such|Exception"
+; The Interface page in a game with the separate parts switch, which is off at first. The panel's parts are not listed until the
+; switch is ticked; then the radar is listed under the build panel and its vertical position moves it at once, as does a drag of its
+; outline; Reset element puts it back in the panel. Reset all puts back the readouts' size and the radar's place. Unticking the
+; switch takes the parts off the list again: a click where the radar's line was leaves the build panel picked. OK keeps the radar moved and the switch on, and the settings file holds only the keys
+; that differ from the defaults.
+; Expected: hud-parts 0 and the element-radar box 0x0 (not shown); hud-parts 1 and the box shown, then radar 1036,602 after the slider, 1036,622 after the drag of 20
+; pixels, 1036,38 after Reset element; readouts 917,154 357x30 after the size is set, 1036,154 238x20 and radar 1036,38 after Reset
+; all; after the untick the vertical position moves the build panel to 1030,50 (radar 1036,88); after OK radar 1036,602, the settings file HudRadar OffsetY 564, HudRadar Scale (none),
+; HudReadouts Scale (none) and Options HudSeparateParts yes.
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui checked hud-parts
+ui box element-radar
+ui click hud-parts
+ui wait 500
+ui checked hud-parts
+ui box element-radar
+ui click element-radar
+ui wait 500
+ui set offset-y 564
+ui wait 500
+ui hudlayout
+ui shot parts-page-1
+ui drag outline-hit 0 20
+ui wait 500
+ui hudlayout
+ui click reset-element
+ui wait 500
+ui hudlayout
+ui set offset-y 300
+ui wait 300
+ui click element-readouts
+ui wait 500
+ui set scale 150
+ui wait 500
+ui hudlayout
+ui click reset-all
+ui wait 500
+ui hudlayout
+ui click hud-parts
+ui wait 500
+ui click element-radar
+ui wait 300
+ui set offset-y 50
+ui wait 500
+ui hudlayout
+ui click reset-element
+ui wait 300
+ui click hud-parts
+ui wait 500
+ui click element-radar
+ui wait 500
+ui set offset-y 564
+ui wait 500
+ui click footer-ok
+ui wait 1000
+ui settingsfile HudRadar OffsetY
+ui settingsfile HudRadar Scale
+ui settingsfile HudReadouts Scale
+ui settingsfile Options HudSeparateParts
+ui hudlayout
+ui quit

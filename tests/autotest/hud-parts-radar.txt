@@ -1,0 +1,44 @@
+; Run: scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/hud-parts-radar.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nHudFramework=yes`nHudSeparateParts=yes`n[HudRadar]`nOffsetY=564" -Filter "AUTOTEST hudlayout (build-panel|button-row|radar|readouts|build-area|cameo-grid)|AUTOTEST   (panelframe|panelpart radar|panelpart cameo0|hudclick|queuestate|tooltip|where|camera)|AUTOTEST tab|Exception"
+; With HudSeparateParts the radar moved on its own to the bottom right corner (HudRadar OffsetY 564 at 1280x720), the rest of the
+; panel left in place. The panel is drawn as two frames, one round the buttons and one round the readouts and the build area, and
+; the radar has its own frame, whose bottom right corner is the screen's. A left click on the moved radar with nothing selected
+; moves the view; with a GI selected a left click orders it there and a right click leaves the order as it was, as on the docked
+; radar (hud-panel-clicks). A cameo click starts a GI, a right click holds it and a second one cancels it. The cameo's tooltip stands
+; left of the panel. A click where the radar used to stand reaches the map and orders the GI there.
+; Expected: panelframe panel 1030,0 250x40, panelframe panel 1030,148 250x264, panelframe radar 1030,596 250x124; radar 1036,602
+; 238x112; the camera moves after the first radar click; queuestate E1 pending 1, then on hold, then gone; the GI's nav after the
+; left click on the radar, the same nav after the right click, and a new nav near the top right of the view after the last click.
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAPILE 56 46
+13 own GAWEAP 62 46
+14 own GAAIRC 50 46
+20 view 56 40
+25 grantunit E1 52 44
+30 hudlayout
+31 panelframes
+35 panelparts
+40 hudclick tab2
+45 tab
+50 hudclick cameo0
+60 queuestate E1
+70 hudclick cameo0 right
+80 queuestate E1
+90 hudclick cameo0 right
+100 queuestate E1
+110 tooltip cameo0
+111 tooltip repair
+112 tooltip
+400 windowshot parts-radar
+405 camera
+410 hudclick radar 30 30
+430 camera
+440 select E1
+450 hudclick radar 30 30
+470 where E1
+480 hudclick radar right 70 70
+500 where E1
+510 select E1
+520 windowclick 1150 90
+540 where E1
+560 quit
