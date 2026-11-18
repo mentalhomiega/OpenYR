@@ -1,0 +1,8 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-mod-classic-strip.txt -Mods src-agent31/tests/autotest/hud-mod-classic-strip -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST hudlayout (map|command-bar)|AUTOTEST   commandbuttons|INI check: .*hud|Exception"
+; HudFramework=yes in the classic interface style with the test mod hud-mod-classic-strip, whose hud.ini holds the command strip 40 pixels below the top of the screen and asks for it to be removed. The strip is placed by the layout, so the
+; mod's axis keys move it; the game draws it when its document is not up, so Absent=yes is refused with an INI check finding and the strip stays. The map keeps the classic layout, since the settings are the defaults, so the old row of the strip stays empty.
+; Expected: one INI check finding for Absent=yes; command-bar document 0,40 1112x32 where the built-in layout gives 0,688; the command buttons at y 40, where the document shows them (their gadgets stay at 688).
+10 view 56 40
+20 hudlayout
+60 commandbuttons
+80 quit
