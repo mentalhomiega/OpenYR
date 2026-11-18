@@ -965,6 +965,19 @@ Three alternating runs of each setting at each size, uncapped, with another agen
 | Modern 1080 | 243 / 242 / 241 | 0 / 0.08 / 0.08 | 0.07 / 0.10 / 0.03 | 0 / 0.03 / 0.03 | n/a / n/a / 5.6 KB |
 
 Classic at 2160 is the only case that runs above the display's 240 presents a second, so it shows the cost directly: the loss against `HudFramework=no` fell from 12.5 to 4.7 percent (0.42 to 0.15 ms a game frame), `present.ui` fell to zero and `draw.ui` by 0.03 ms. The other three sit at the display rate, where a game frame rate cannot show 0.1 ms. Their phase times show it instead: the Modern `draw.ui` fell by 0.07 ms. The 5 percent that remains in the Classic 2160 case is the comparison of 8 bands every frame (about 0.04 ms), `frame.ui`, the overlay's own GPU work (`present.gputime` rises by about 0.1 ms), and the slower game phases beside them (`draw.tilecopy`, `draw.objects` and `frame.logic` each rise by 0.01 to 0.02 ms, probably from the cache the comparison reads through). A smaller comparison would need the game to report the rectangles it redraws, or the surface to list its written pages as the map surfaces do.
+### Classic command strip document
+
+The classic command strip is drawn on a surface of its own, and only when it changed, and its document shows that surface ([INGAME_UI.md](INGAME_UI.md#the-classic-command-strip)). Before, the old code drew the strip and redrew its buttons into the frame on every frame the HUD redrew, and production on the sidebar makes that every frame. Both builds below have `HudFramework=yes` and the classic interface style, and the sidebar is a document in both, so the difference is the strip alone. `tests/autotest/classic-sidebar-perf.txt` (production) and `tests/autotest/classic-strip-perf.txt` (nothing changing), uncapped, medians of three runs, one build after the other:
+
+| Script, size | Build | Game frames/s | `frame.ui` ms | `draw.hud` ms | `draw.ui` ms | `present.ui` ms | UI upload per second |
+|---|---|---|---|---|---|---|---|
+| Production, 1080 | before / after | 248 / 250 | 0.02 / 0.02 | 0.194 / 0.042 | 0.055 / 0.025 | 0.00 / 0.00 | 1.66 MB / 1.69 MB |
+| Production, 2160 | before / after | 252 to 336 / 241 to 267 | 0.02 / 0.02 | 0.185 / 0.042 | 0.053 / 0.025 | 0.00 / 0.00 | 1.83 MB / 1.77 MB |
+| Idle, 1080 | before / after | 242 / 237 | 0.00 / 0.00 | 0.001 / 0.001 | 0.076 / 0.075 | 0.00 / 0.00 | none / none |
+| Idle, 2160 | before / after | 242 / 241 | 0.05 / 0.05 | 0.001 / 0.001 | 0.077 / 0.076 | 0.02 / 0.02 | none / none |
+
+With production running the strip costs 0.14 ms less in `draw.hud` (the backdrop) and 0.03 ms less in `draw.ui` (the buttons, drawn by the gadget list) a game frame, and the document sends nothing for it: the upload counters are those of the sidebar alone. With nothing changing, neither build redraws the strip and the phases are the same. The game frame rate at 2160 swings more between runs than the saving: four sets of three alternating runs gave 252 to 336 before and 241 to 267 after, and two copies of the same earlier binary, played from different folders in one set, gave 265 and 281. The GPU time of a frame (`present.gputime`) was 4.11 to 4.13 ms in every build. At 1080 the display's 240 presents a second hides the saving in the frame rate.
+
 ## Game logic on a large Mental Omega mission
 
 On the Mental Omega Epsilon mission ETOTAL, played without input to frame 6,000 at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and the Perf lines on, a game frame's logic took 5.0 to 5.7 ms on average. About 2,800 objects run their AI each frame. Where it went, from the Perf lines and a sampling profiler that recorded the function and its caller about once a millisecond while logic ran:
