@@ -746,8 +746,8 @@ HudElementSettings Hud_Drawn_Settings(HudElementId id)
 namespace
 {
 
-// The box of the element that holds the point, shown or not: for the build panel with parts out of it, the frame that holds
-// it.
+// The element's placement when its box holds the point, shown or not. For the build panel with parts out of it, the box is
+// the frame that holds the point.
 std::optional<HudPlacement> Placement_Holding(HudLayoutClass & layout, HudElementId id, Point2D const & point)
 {
 	if (id == HUD_BUILD_PANEL && layout.Moved_Parts() != 0) {
@@ -858,7 +858,7 @@ void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_
 			continue;
 		}
 		// A value a mod gave is left out of the file, so that the mod's default keeps applying while the player does not
-		// change it. A panel part's sections are written only when the player moved the part.
+		// change it. A key of a build panel part is written only when it differs from the default.
 		for (Setting<HudElementSettings> const & row : generated.Rows[id]) {
 			if (Setting_Value(row, settings[id]) == Setting_Value(row, *defaults)) {
 				ini.Clear(row.Section, row.Key);
