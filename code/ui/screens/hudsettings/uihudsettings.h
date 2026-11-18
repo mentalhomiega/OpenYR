@@ -36,6 +36,7 @@ struct UIHudElementType
 	int Id = 0;
 	std::string Name;
 	std::string Label;
+	bool Part = false;	// A part of the build panel, listed only while the separate parts switch is on.
 };
 
 
@@ -77,9 +78,10 @@ class UIHudSettingsServiceClass
 		virtual std::string Ignored_Reason(int id, bool framework) = 0;
 		// Where the layout puts the elements now, with the settings previewed.
 		virtual UIHudLayoutType Layout(void) = 0;
-		// Keeps the settings of an element, or of the framework.
+		// Keeps the settings of an element, of the framework, or of the separate parts switch.
 		virtual void Apply(int id, HudElementSettings const & settings) = 0;
 		virtual void Apply_Framework(bool on) = 0;
+		virtual void Apply_Parts(bool on) = 0;
 };
 
 
@@ -91,14 +93,18 @@ struct UIHudElementEntry
 	// Why the element's settings do nothing now; empty when they apply.
 	std::string Reason;
 	bool Ignored = false;
+	bool Part = false;		// Shown indented under the build panel.
+	bool Listed = true;		// False for a part while the separate parts switch is off.
 };
 
 
 struct UIHudSettingsState
 {
 	bool InGame = false;
-	// The switch of HudFramework, as the registry's row gives it.
+	// The switches of HudFramework and HudSeparateParts, as the registry's rows give them. A page without the second has an
+	// empty row.
 	UISettingRow Framework;
+	UISettingRow Parts;
 	std::vector<UIHudElementEntry> Elements;
 	int Selected = -1;
 	std::string Reason;
@@ -123,7 +129,7 @@ struct UIHudSettingsState
 class UIHudSettingsPresenterClass : public UIPresenterClass
 {
 	public:
-		UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework);
+		UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts = UISettingRow());
 		virtual void Execute(UIIntent const & intent) override;
 		virtual void Refresh(void) override;
 
@@ -135,6 +141,7 @@ class UIHudSettingsPresenterClass : public UIPresenterClass
 		// The values pending for the element at the index of State.Elements.
 		HudElementSettings Pending_Of(int index) const;
 		bool Framework_On(void) const;
+		bool Parts_On(void) const;
 
 	private:
 		void Select(int index);

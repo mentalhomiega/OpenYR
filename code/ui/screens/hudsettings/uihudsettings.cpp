@@ -170,16 +170,18 @@ int UI_Hud_Moved_Along_Axis(int start, int length, int delta, int extent, bool s
 }
 
 
-UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework) :
+UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts) :
 	Service(service)
 {
 	State.InGame = service.In_Game();
 	State.Framework = std::move(framework);
+	State.Parts = std::move(parts);
 	for (UIHudElementType const & element : service.Elements()) {
 		Ids.push_back(element.Id);
 		UIHudElementEntry entry;
 		entry.ElementId = "element-" + element.Name;
 		entry.Label = element.Label;
+		entry.Part = element.Part;
 		State.Elements.push_back(entry);
 		Saved.push_back(service.Saved(element.Id));
 	}
@@ -201,8 +203,18 @@ bool UIHudSettingsPresenterClass::Framework_On(void) const
 }
 
 
+bool UIHudSettingsPresenterClass::Parts_On(void) const
+{
+	return(!State.Parts.Key.empty() && State.Parts.Value != State.Parts.Off);
+}
+
+
 void UIHudSettingsPresenterClass::Select(int index)
 {
+	// A part that is not listed passes the selection to the entry above it, the build panel.
+	while (Index_In_Range(index, Ids.size()) && index > 0 && !State.Elements[index].Listed) {
+		index--;
+	}
 	State.Selected = Index_In_Range(index, Ids.size()) ? index : -1;
 	Dragging = false;
 	Refresh_Entries();
@@ -214,11 +226,16 @@ void UIHudSettingsPresenterClass::Select(int index)
 
 void UIHudSettingsPresenterClass::Refresh_Entries(void)
 {
-	Refresh_Single(State.Framework);
+	// Refreshed together, so that the parts switch is greyed while the framework switch it needs is off.
+	std::vector<UISettingRow> switches = {State.Framework, State.Parts};
+	UI_Setting_Rows_Refresh(switches, [](SettingCondition) { return(true); });
+	State.Framework = switches[0];
+	State.Parts = switches[1];
 	for (std::size_t index = 0; index < Ids.size(); index++) {
 		UIHudElementEntry & entry = State.Elements[index];
 		entry.Reason = Service.Ignored_Reason(Ids[index], Framework_On());
 		entry.Ignored = !entry.Reason.empty();
+		entry.Listed = !entry.Part || Parts_On();
 	}
 	State.Reason = Index_In_Range(State.Selected, State.Elements.size()) ? State.Elements[State.Selected].Reason : std::string();
 }
@@ -315,6 +332,9 @@ void UIHudSettingsPresenterClass::Apply(void)
 		Service.Apply(Ids[index], Pending[index]);
 	}
 	Service.Apply_Framework(Framework_On());
+	if (!State.Parts.Key.empty()) {
+		Service.Apply_Parts(Parts_On());
+	}
 	UI_Setting_Preview_Commit();
 }
 
@@ -333,6 +353,14 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 		Build_Rows();
 		Update_Preview();
 		Changed = true;
+
+	} else if (intent.Name == "hudparts") {
+		if (!State.Parts.Key.empty()) {
+			State.Parts.Value = (intent.Value != 0) ? State.Parts.SwitchOn : State.Parts.Off;
+			UI_Setting_Preview_Show("HudSeparateParts", Parts_On() ? 1 : 0);
+			Refresh_Entries();
+			Select(State.Selected);
+		}
 
 	} else if (intent.Name == "dragstart") {
 		UIHudBoxType const * box = nullptr;
@@ -504,7 +532,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 		{
 			if (Data.Changed) {
 				Data.Changed = false;
-				Dirty({"settingrows", "framework", "elements", "selected", "reason"});
+				Dirty({"settingrows", "framework", "parts", "elements", "selected", "reason"});
 			}
 			if (Data.PreviewChanged) {
 				Data.PreviewChanged = false;
@@ -528,9 +556,12 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			entry.RegisterMember("label", &UIHudElementEntry::Label);
 			entry.RegisterMember("reason", &UIHudElementEntry::Reason);
 			entry.RegisterMember("ignored", &UIHudElementEntry::Ignored);
+			entry.RegisterMember("part", &UIHudElementEntry::Part);
+			entry.RegisterMember("listed", &UIHudElementEntry::Listed);
 
 			return(model.Bind("elements", &state.Elements)
 				&& model.Bind("framework", &state.Framework)
+				&& model.Bind("parts", &state.Parts)
 				&& model.Bind("selected", &state.Selected)
 				&& model.Bind("reason", &state.Reason)
 				&& model.Bind("ingame", &state.InGame)

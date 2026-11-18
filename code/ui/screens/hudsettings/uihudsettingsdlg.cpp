@@ -43,7 +43,7 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 		{
 			std::vector<UIHudElementType> elements;
 			for (HudElementId id : Hud_Settable_Elements()) {
-				elements.push_back({ (int)id, Hud_Element(id).Name, Hud_Element_Label(id) });
+				elements.push_back({ (int)id, Hud_Element(id).Name, Hud_Element_Label(id), Hud_Element(id).Part });
 			}
 			return(elements);
 		}
@@ -84,7 +84,7 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			}
 
 			for (HudElementType const & element : Hud_Elements()) {
-				bool const settable = (element.Settings != 0);
+				bool const settable = (element.Settings != 0) && (!element.Part || Hud_Separate_Parts_On());
 				if (!settable && element.Id != HUD_BUILD_PANEL && element.Id != HUD_SIDEBAR) {
 					continue;
 				}
@@ -93,7 +93,8 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 					continue;
 				}
 
-				Rect box = placement.Box;
+				// A part of the build panel is outlined and dragged by its frame, so that the frame snaps to the screen's edges.
+				Rect box = (element.Part && input.Modern) ? layout.Part_Frame(element.Id) : placement.Box;
 				if (settable) {
 					Grow_To_Minimum(box, Hud_Placement_Rule(element.Id, input.Modern));
 				}
@@ -112,6 +113,11 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 		virtual void Apply_Framework(bool on) override
 		{
 			Hud_Framework_Set(on);
+		}
+
+		virtual void Apply_Parts(bool on) override
+		{
+			Hud_Separate_Parts_Set(on);
 		}
 
 	private:
@@ -145,12 +151,16 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(void)
 		return(Setting_Value(setting, Options));
 	});
 	UISettingRow framework;
+	UISettingRow parts;
 	for (UISettingRow const & row : rows) {
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudFramework") {
 			framework = row;
 		}
+		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudSeparateParts") {
+			parts = row;
+		}
 	}
-	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework));
+	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts));
 }
 
 }

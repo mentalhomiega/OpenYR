@@ -4333,12 +4333,14 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		}
 		virtual void Apply(int id, HudElementSettings const & settings) override { Kept[id - 5] = settings; Applied++; }
 		virtual void Apply_Framework(bool on) override { FrameworkKept = on; }
+		virtual void Apply_Parts(bool on) override { PartsKept = on; }
 
 		bool Game = true;
 		HudElementSettings Shown;
 		HudElementSettings Kept[2];
 		bool FrameworkShown = false;
 		bool FrameworkKept = false;
+		bool PartsKept = false;
 		int Applied = 0;
 };
 

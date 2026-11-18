@@ -164,6 +164,13 @@ body.page-hud #elements .item
 	padding: 3dp 8dp;
 }
 
+/* A part of the build panel stands indented under the panel, with a bar at its left, so the grouping shows by shape. */
+body.page-hud #elements .item.part
+{
+	margin-left: 16dp;
+	border-left: 3dp #6c5d94;
+}
+
 body.page-hud #elements .item .name
 {
 	display: block;
