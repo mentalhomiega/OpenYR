@@ -125,71 +125,78 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The panel buttons and the options button as one centred row.
-		.Id = HUD_BUTTON_ROW, .Name = "button-row", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_BUTTON_ROW, .Name = "button-row", .Label = "Buttons", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, CENTER, CENTER, 0, Fixed(PANEL_BUTTONS_WIDTH + OPTIONS_GAP + HUD_BUTTON_SIZE)), At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_BUTTON_SIZE))),
 		.Classic = Absent,
-		.Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
 	},
 	{
 		.Id = HUD_PANEL_BUTTONS, .Name = "panel-buttons", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUTTON_ROW, START, START, 0, Fixed(PANEL_BUTTONS_WIDTH)), At(HUD_BUTTON_ROW, START, START, 0, Match(HUD_BUTTON_ROW, 0)), HudTip::LEFT_OF_PANEL),
 		.Classic = Reported(HudReport::CLASSIC_BUTTONS, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		.Id = HUD_OPTIONS_BUTTON, .Name = "options-button", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUTTON_ROW, END, END, 0, Fixed(HUD_BUTTON_SIZE)), At(HUD_BUTTON_ROW, START, START, 0, Fixed(HUD_BUTTON_SIZE)), HudTip::LEFT_OF_PANEL),
 		.Classic = Placed(OWN, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
-		.Id = HUD_RADAR, .Name = "radar", .Kind = HudKind::GAME,
+		.Id = HUD_RADAR, .Name = "radar", .Label = "Radar", .Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_BUTTON_ROW, END, START, 4, Fixed(RADAR_HEIGHT))),
 		.Classic = Reported(HudReport::CLASSIC_RADAR),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
 	},
 	{
-		.Id = HUD_READOUTS, .Name = "readouts", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_READOUTS, .Name = "readouts", .Label = "Credits and power", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_RADAR, END, START, 4, Fixed(READOUTS_HEIGHT))),
 		.Classic = Absent,
-		.Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
 	},
 	{
 		.Id = HUD_CREDITS, .Name = "credits", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_READOUTS, START, START, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
 		.Classic = Placed(OWN),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_READOUTS, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		.Id = HUD_POWER_READOUT, .Name = "power-readout", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_READOUTS, END, END, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
 		.Classic = Absent,
-		.Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_READOUTS, .Layer = LAYER_PANEL, .TakesClicks = true,
+	},
+	{
+		// The power bar, the tabs, the cameo grid and the scroll arrows as one part of the panel.
+		.Id = HUD_BUILD_AREA, .Name = "build-area", .Label = "Build area", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, To(HUD_CAMEO_GRID, END, 0)), At(HUD_READOUTS, END, START, 6, To(HUD_SCROLL_ARROWS, END, 0))),
+		.Classic = Absent,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .PartOnly = true,
 	},
 	{
 		// The power bar runs down the panel's left side to the bottom of the scroll arrows.
 		.Id = HUD_POWER_BAR, .Name = "power-bar", .Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_POWER_WIDTH)), At(HUD_READOUTS, END, START, 6, To(HUD_SCROLL_ARROWS, END, 0))),
 		.Classic = Reported(HudReport::CLASSIC_POWER_BAR),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		.Id = HUD_TABS, .Name = "tabs", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_POWER_BAR, END, START, 2, Fixed(HUD_TAB_WIDTH)), At(HUD_READOUTS, END, START, 6, Rows(CAMEO_HEIGHT)), HudTip::LEFT_OF_PANEL),
 		.Classic = Reported(HudReport::CLASSIC_TABS, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		.Id = HUD_CAMEO_GRID, .Name = "cameo-grid", .Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_TABS, END, START, 2, Fixed(HUD_GRID_COLUMNS * CAMEO_WIDTH)), At(HUD_READOUTS, END, START, 6, Rows(CAMEO_HEIGHT)), HudTip::LEFT_OF_PANEL),
 		.Classic = Reported(HudReport::CLASSIC_GRID, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		.Id = HUD_SCROLL_ARROWS, .Name = "scroll-arrows", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_CAMEO_GRID, START, START, 0, Match(HUD_CAMEO_GRID, 0)), At(HUD_CAMEO_GRID, END, START, 2, Fixed(HUD_ARROWS_HEIGHT - 2))),
 		.Classic = Placed(OWN),
-		.Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		// The classic sidebar column, which holds the credits, the classic radar, buttons, tabs and cameos. The game draws
@@ -307,6 +314,17 @@ constexpr bool Elements_In_Id_Order(void)
 }
 
 static_assert(Elements_In_Id_Order(), "The element table must list the elements in HudElementId order");
+
+constexpr int Part_Count(void)
+{
+	int count = 0;
+	for (HudElementType const & element : Elements) {
+		count += element.Part ? 1 : 0;
+	}
+	return(count);
+}
+
+static_assert(Part_Count() == HUD_PANEL_PARTS, "HudLayout::Parts holds a rectangle for each part of the build panel");
 
 }
 

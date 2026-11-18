@@ -45,6 +45,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -166,7 +167,7 @@ static HudLayoutClass Panel_Layout(int rows, int frame_width, int frame_height)
 int Hud_Max_Rows_For_Frame(int frame_height)
 {
 	// The part of the panel above the cameo grid is the same for every row count and frame.
-	static int const top = Panel_Layout(HUD_MIN_ROWS, HUD_PANEL_WIDTH, frame_height).Box(HUD_CAMEO_GRID).Y;
+	static int const top = Panel_Layout(HUD_MIN_ROWS, HUD_PANEL_WIDTH, frame_height).Docked(HUD_CAMEO_GRID).Y;
 	int const fit = (frame_height - top - HUD_ARROWS_HEIGHT - HUD_MARGIN) / SidebarClass::StripClass::OBJECT_HEIGHT;
 	int const most = SidebarClass::StripClass::MAX_SLOTS / HUD_GRID_COLUMNS;
 	return(std::clamp(fit, int(HUD_MIN_ROWS), most));
@@ -181,8 +182,22 @@ static int Hud_Max_Rows(void)
 }
 
 
+// The frame that holds the cameo grid: the panel's, or the build area's own while it is out of the panel.
+static Rect Grid_Frame(HudLayoutClass & layout)
+{
+	std::span<HudElementId const> const parts = Hud_Panel_Parts();
+	unsigned const grid = 1u << (std::find(parts.begin(), parts.end(), HUD_BUILD_AREA) - parts.begin());
+	for (HudPanelFrame const & frame : layout.Panel_Frames(layout.Moved_Parts())) {
+		if ((frame.Parts & grid) != 0) {
+			return(frame.Box);
+		}
+	}
+	return(layout.Box(HUD_BUILD_PANEL));
+}
+
+
 // With the framework on, a panel scaled up or moved down must still end above the bottom of the screen: the rows it shows
-// are the most that fit at its place and scale.
+// are the most that fit at its place and scale, or at the place and scale of the build area while that is out of the panel.
 static int Hud_Rows_Fitting_Place(int rows)
 {
 	HudLayoutInput input;
@@ -192,7 +207,8 @@ static int Hud_Rows_Fitting_Place(int rows)
 	input.PlayerSettings = true;
 	for (; rows > HUD_MIN_ROWS; rows--) {
 		input.Rows = rows;
-		Rect const box = HudLayoutClass(input).Place(HUD_BUILD_PANEL).Box;
+		HudLayoutClass layout(input);
+		Rect const box = Grid_Frame(layout);
 		if (box.Y + box.Height <= VisibleRect.Height) {
 			break;
 		}
@@ -223,19 +239,24 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height)
 	HudLayout layout {};
 	layout.Rows = std::clamp(rows, int(HUD_MIN_ROWS), Hud_Max_Rows_For_Frame(frame_height));
 
+	// The gadgets and the sidebar surface keep every part in the panel; the document shows a part elsewhere.
 	HudLayoutClass solved = Panel_Layout(layout.Rows, frame_width, frame_height);
-	layout.Panel = solved.Box(HUD_BUILD_PANEL);
+	layout.Panel = solved.Docked(HUD_BUILD_PANEL);
 	Point2D const origin = layout.Panel.Top_Left();
-	layout.Buttons = solved.Box(HUD_PANEL_BUTTONS) - origin;
-	layout.Options = solved.Box(HUD_OPTIONS_BUTTON) - origin;
-	layout.Radar = solved.Box(HUD_RADAR) - origin;
-	layout.Readouts = solved.Box(HUD_READOUTS) - origin;
-	layout.Credits = solved.Box(HUD_CREDITS) - origin;
-	layout.PowerReadout = solved.Box(HUD_POWER_READOUT) - origin;
-	layout.Power = solved.Box(HUD_POWER_BAR) - origin;
-	layout.Tabs = solved.Box(HUD_TABS) - origin;
-	layout.Grid = solved.Box(HUD_CAMEO_GRID) - origin;
-	layout.Arrows = solved.Box(HUD_SCROLL_ARROWS) - origin;
+	layout.Buttons = solved.Docked(HUD_PANEL_BUTTONS) - origin;
+	layout.Options = solved.Docked(HUD_OPTIONS_BUTTON) - origin;
+	layout.Radar = solved.Docked(HUD_RADAR) - origin;
+	layout.Readouts = solved.Docked(HUD_READOUTS) - origin;
+	layout.Credits = solved.Docked(HUD_CREDITS) - origin;
+	layout.PowerReadout = solved.Docked(HUD_POWER_READOUT) - origin;
+	layout.Power = solved.Docked(HUD_POWER_BAR) - origin;
+	layout.Tabs = solved.Docked(HUD_TABS) - origin;
+	layout.Grid = solved.Docked(HUD_CAMEO_GRID) - origin;
+	layout.Arrows = solved.Docked(HUD_SCROLL_ARROWS) - origin;
+	std::span<HudElementId const> const parts = Hud_Panel_Parts();
+	for (size_t index = 0; index < parts.size(); index++) {
+		layout.Parts[index] = solved.Docked(parts[index]) - origin;
+	}
 
 	_last_rows = rows;
 	_last_width = frame_width;
@@ -265,6 +286,35 @@ HudLayout Hud_Layout(void)
 }
 
 
+// The pieces of the modern panel while some of its parts are shown on their own: each such part, topmost first, then the
+// frames round the parts left in the panel. A hidden part keeps a piece with no area, so that no other piece reaches its
+// gadgets.
+static std::vector<HudPanelPiece> Separate_Pieces(HudLayoutClass & layout, unsigned moved, HudPanelPlace const & place)
+{
+	HudLayout const laid = Hud_Layout();
+	std::span<HudElementId const> const parts = Hud_Panel_Parts();
+	std::vector<HudPanelFrame> const frames = layout.Panel_Frames(moved);
+	std::vector<HudPanelPiece> pieces;
+	for (auto frame = frames.rbegin(); frame != frames.rend(); ++frame) {
+		HudPanelPiece piece;
+		piece.Area = frame->Visible ? frame->Box : Rect(0, 0, 0, 0);
+		if (frame->Part == HUD_BUILD_PANEL) {
+			piece.Shown = place.Shown;
+			piece.Laid = place.Laid;
+			piece.Holds = Hud_Rect_Mapped(frame->Box, place.Shown, place.Laid);
+		} else {
+			size_t const index = std::find(parts.begin(), parts.end(), frame->Part) - parts.begin();
+			piece.Shown = layout.Box(frame->Part);
+			piece.Laid = laid.Parts[index] + laid.Panel.Top_Left();
+			piece.Holds = piece.Laid;
+			piece.Own = true;
+		}
+		pieces.push_back(piece);
+	}
+	return(pieces);
+}
+
+
 HudPanelPlace Hud_Panel_Place(void)
 {
 	bool const modern = Modern_Interface();
@@ -272,10 +322,19 @@ HudPanelPlace Hud_Panel_Place(void)
 	HudPanelPlace place;
 	place.Laid = modern ? Hud_Layout().Panel : HudLayoutClass(Hud_Current_Input(false)).Box(HUD_SIDEBAR);
 	place.Shown = place.Laid;
+	unsigned moved = 0;
 	if (UIHud.Replaces(Hud_Element(id).Name)) {
-		HudPlacement const shown = Hud_Place(id);
+		HudLayoutClass layout(Hud_Current_Input(true));
+		HudPlacement const shown = layout.Place(id);
 		place.Shown = shown.Box;
 		place.Visible = shown.Visible;
+		moved = layout.Moved_Parts();
+		if (moved != 0) {
+			place.Pieces = Separate_Pieces(layout, moved, place);
+		}
+	}
+	if (moved == 0) {
+		place.Pieces.push_back(HudPanelPiece{place.Shown, place.Shown, place.Laid, place.Laid});
 	}
 	return(place);
 }
@@ -287,23 +346,36 @@ Point2D Hud_Panel_Input_Point(Point2D const & point)
 		return(point);
 	}
 	HudPanelPlace const place = Hud_Panel_Place();
-	bool const same = place.Visible && place.Shown.X == place.Laid.X && place.Shown.Y == place.Laid.Y
+	bool const same = place.Visible && place.Pieces.size() == 1 && place.Shown.X == place.Laid.X && place.Shown.Y == place.Laid.Y
 		&& place.Shown.Width == place.Laid.Width && place.Shown.Height == place.Laid.Height;
 	if (same) {
 		return(point);
 	}
-	if (!place.Visible || !place.Shown.Is_Point_Within(point)) {
-		Point2D const nowhere(-0x4000, -0x4000);
-		return(place.Laid.Is_Point_Within(point) ? nowhere : point);
+	Point2D const nowhere(-0x4000, -0x4000);
+	for (HudPanelPiece const & piece : place.Pieces) {
+		if (!place.Visible || !piece.Area.Is_Point_Within(point)) {
+			continue;
+		}
+		Point2D const laid(piece.Laid.X + (point.X - piece.Shown.X) * piece.Laid.Width / std::max(1, piece.Shown.Width),
+			piece.Laid.Y + (point.Y - piece.Shown.Y) * piece.Laid.Height / std::max(1, piece.Shown.Height));
+		bool reaches = piece.Holds.Is_Point_Within(laid);
+		for (HudPanelPiece const & other : place.Pieces) {
+			reaches = reaches && (piece.Own || !other.Own || !other.Holds.Is_Point_Within(laid));
+		}
+		return(reaches ? laid : nowhere);
 	}
-	return(Point2D(place.Laid.X + (point.X - place.Shown.X) * place.Laid.Width / std::max(1, place.Shown.Width),
-		place.Laid.Y + (point.Y - place.Shown.Y) * place.Laid.Height / std::max(1, place.Shown.Height)));
+	return(place.Laid.Is_Point_Within(point) ? nowhere : point);
 }
 
 
 Rect Hud_Panel_Shown_Rect(Rect const & laid)
 {
 	HudPanelPlace const place = Hud_Panel_Place();
+	for (HudPanelPiece const & piece : place.Pieces) {
+		if (piece.Own && piece.Holds.Is_Point_Within(laid.Top_Left())) {
+			return(Hud_Rect_Mapped(laid, piece.Laid, piece.Shown));
+		}
+	}
 	return(Hud_Rect_Mapped(laid, place.Laid, place.Shown));
 }
 

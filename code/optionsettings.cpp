@@ -236,6 +236,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,
 	},
+	{
+		.Section = "Options", .Key = "HudSeparateParts",
+		.Flag = &OptionsClass::HudSeparateParts, .Default = false,
+		.Page = "interface", .Group = "Experimental", .Label = "Separate build panel parts (experimental)",
+		.Tip = "Lists the build panel's buttons, radar, credits and power, and build area as elements of their own, so each can be moved, sized, faded and hidden apart from the panel. Needs the document-drawn HUD and the modern interface.",
+		.Needs = "HudFramework",
+	},
 };
 
 }

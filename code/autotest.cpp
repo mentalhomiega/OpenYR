@@ -4158,6 +4158,19 @@ static void Panelparts_Step(StepType const &)
 }
 
 
+// panelframes: writes each frame the modern build panel is drawn with, in drawing order: the part it frames on its own, or
+// "panel" for a frame round parts left in the panel, its box in frame pixels, and "hidden" when it is not shown.
+static void Panelframes_Step(StepType const &)
+{
+	HudLayoutClass layout(Hud_Current_Input(true));
+	for (HudPanelFrame const & frame : layout.Panel_Frames(layout.Moved_Parts())) {
+		Rect const & box = frame.Box;
+		DebugString("AUTOTEST   panelframe %s %d,%d %dx%d%s\n", frame.Part == HUD_BUILD_PANEL ? "panel" : Hud_Element(frame.Part).Name,
+			box.X, box.Y, box.Width, box.Height, frame.Visible ? "" : " hidden");
+	}
+}
+
+
 // hudclick <part> [right] [x% y%]: moves the pointer to a part of the modern build panel that panelparts names and clicks
 // there through the game window, as a player's click arrives, so a document or a gadget takes it. The point is the
 // part's centre, or the given percentages of its box across and down.
@@ -8375,6 +8388,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"hudtexts", Hudtexts_Step},
 		{"hudlayout", Hudlayout_Step},
 		{"panelparts", Panelparts_Step},
+		{"panelframes", Panelframes_Step},
 		{"hudclick", Hudclick_Step},
 		{"hudpreview", Hudpreview_Step},
 		{"hudrevert", Hudrevert_Step},

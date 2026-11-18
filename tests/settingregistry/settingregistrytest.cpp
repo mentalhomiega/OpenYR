@@ -282,6 +282,7 @@ struct Old_Gpu
 	bool ShowFPS = false;
 	bool ShowFrameGraph = false;
 	bool ClassicGameSpeeds = false;
+	bool HudSeparateParts = false;
 };
 
 
@@ -324,6 +325,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.ShowFPS = ini.Get_Bool("Video", "ShowFPS", old.ShowFPS);
 	old.ShowFrameGraph = ini.Get_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
+	old.HudSeparateParts = ini.Get_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
 }
 
 
@@ -360,6 +362,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Video", "ShowFPS", old.ShowFPS);
 	ini.Put_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 	ini.Put_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
+	ini.Put_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
 }
 
 
@@ -421,9 +424,9 @@ void Test_Real_Table(void)
 		"GpuRender", "SoftShadows", "SoftShadowRadius", "Shockwaves", "Bloom", "BloomStrength", "WaterRipples", "WaterRippleStrength",
 		"CloudShadows", "CloudShadowStrength", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "Weather", "WeatherStrength",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "HudFramework",
-		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds",
+		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts",
 	};
-	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys and the game speed switch");
+	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the game speed switch and the HUD switches");
 
 	std::vector<UISettingRow> rows = UI_Setting_Rows(settings, "graphics", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
 	std::vector<std::string> labels;
@@ -439,8 +442,9 @@ void Test_Real_Table(void)
 	Check(labels == page_order, "the Graphics page keeps the GPU drawing rows in their old order, with the voxel rows after them");
 
 	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
-	Check(interface_rows.size() == 2 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
-		&& interface_rows[1].Label == "Document-drawn HUD (experimental)", "the Interface page's table rows are the experimental HUD switch");
+	Check(interface_rows.size() == 3 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
+		&& interface_rows[1].Label == "Document-drawn HUD (experimental)" && interface_rows[2].Key == "HudSeparateParts"
+		&& interface_rows[2].Label == "Separate build panel parts (experimental)", "the Interface page's table rows are the two experimental HUD switches");
 
 	char const * const texts[] = {
 		"[Video]\r\n",

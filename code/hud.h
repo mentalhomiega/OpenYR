@@ -47,6 +47,9 @@ int Sidebar_Surface_Width(void);
 // Is the screen point over the map, and not over the sidebar, the command bar or a panel drawn on the map?
 bool Point_Over_Map(Point2D const & point);
 
+// The parts of the build panel that can be moved on their own (Hud_Panel_Parts).
+constexpr int HUD_PANEL_PARTS = 4;
+
 // The modern interface's build panel, laid out for the current screen. Panel is in screen
 // coordinates; the other rectangles are in the panel's own coordinates, which are also the
 // sidebar surface's.
@@ -62,6 +65,7 @@ struct HudLayout {
 	Rect Tabs;			// The category tabs, one above the other.
 	Rect Grid;			// The cameo slots.
 	Rect Arrows;		// The cameo scroll buttons, directly under the grid.
+	Rect Parts[HUD_PANEL_PARTS];		// The parts HudSeparateParts lets the player move, in the order of Hud_Panel_Parts.
 	int Rows;			// The cameo rows the grid shows.
 };
 
@@ -103,17 +107,29 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height);
 // offset settings; its size is the natural one whatever the panel's scale.
 HudLayout Hud_Layout(void);
 
+// A piece of the build panel, or the classic sidebar, that the screen shows: a point inside Area is taken as the point of
+// the laid-out panel that Shown maps to Laid, and reaches a gadget there only inside Holds.
+struct HudPanelPiece {
+	Rect Area;		// Where the screen shows the piece, frame included.
+	Rect Shown;		// A rectangle where the screen shows it,
+	Rect Laid;		// and the same rectangle where the gadgets lay it out.
+	Rect Holds;		// The laid-out part whose gadgets the piece reaches.
+	bool Own = false;	// A part shown on its own: no other piece reaches its gadgets.
+};
+
 // The build panel, or the classic sidebar, where the screen shows it (Shown) and where its gadgets and the sidebar surface
 // lay it out (Laid: Hud_Layout().Panel, or the sidebar's default column). They differ only while its document shows it
-// elsewhere, at another scale, or hides it.
+// elsewhere, at another scale, or hides it. Pieces lists what the screen shows, topmost first: the whole panel, or with
+// HudSeparateParts the parts shown on their own and the frames round the parts left in the panel.
 struct HudPanelPlace {
 	Rect Shown;
 	Rect Laid;
 	bool Visible = true;
+	std::vector<HudPanelPiece> Pieces;
 };
 HudPanelPlace Hud_Panel_Place(void);
 
-// A screen point as the build panel's or the classic sidebar's gadgets take it: a point the shown panel covers becomes the
+// A screen point as the build panel's or the classic sidebar's gadgets take it: a point a shown piece covers becomes the
 // point of the laid-out panel under it, and a point of the laid-out panel the screen does not show it at becomes one no
 // gadget holds.
 Point2D Hud_Panel_Input_Point(Point2D const & point);

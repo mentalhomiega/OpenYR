@@ -396,6 +396,9 @@ class OptionsClass {
 		// instead of with code (docs/INGAME_UI.md).
 		bool HudFramework;
 
+		// With HudFramework, each part of the modern build panel takes settings of its own and can be moved on its own.
+		bool HudSeparateParts;
+
 		// The player's settings for each in-game interface element, in [Hud<Element>] sections (docs/INGAME_UI.md).
 		HudElementSettings HudElements[HUD_ELEMENT_COUNT];
 

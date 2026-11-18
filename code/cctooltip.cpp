@@ -57,11 +57,16 @@ bool CCToolTip::Update(ToolTipText * text)
 		Rect * trect;
 		if (Modern_Interface()) {
 			// Each element's Tip rule says where its tooltips show. One for the build panel sits on the map to the panel's
-			// left, level with the pointer.
+			// left, level with the pointer. With the panel's parts separate, it stands beside the part's frame, on its right
+			// when the left has no room for it.
 			Point2D const at(text->Pos.X, text->Pos.Y);
 			Rect const panel = Hud_Tip_Box(HudTip::LEFT_OF_PANEL, at);
 			if (panel.Is_Valid()) {
-				text->Pos.X = panel.X - text->TextWidth - HUD_TIP_PADDING * 2 - HUD_MARGIN;
+				int const width = text->TextWidth + HUD_TIP_PADDING * 2;
+				text->Pos.X = panel.X - width - HUD_MARGIN;
+				if (Hud_Separate_Parts_On() && text->Pos.X < 0) {
+					text->Pos.X = panel.X + panel.Width + HUD_MARGIN;
+				}
 				text->Pos.Y = std::clamp(text->Pos.Y - text->TextHeight / 2, 0, std::max(0, int(ScreenTacticalRect.Height) - text->TextHeight));
 				return(true);
 			}

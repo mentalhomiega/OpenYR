@@ -34,6 +34,7 @@ enum HudElementId : int
 	HUD_READOUTS,
 	HUD_CREDITS,
 	HUD_POWER_READOUT,
+	HUD_BUILD_AREA,
 	HUD_POWER_BAR,
 	HUD_TABS,
 	HUD_CAMEO_GRID,
@@ -193,6 +194,12 @@ struct HudElementType
 	std::optional<HudElementId> ClassicParent;	// The parent in the classic style when that differs from Parent.
 	int Layer = 0;				// Drawing order: a higher layer draws over a lower one.
 	bool TakesClicks = false;	// A click inside it goes to the element and never reaches the map.
+
+	// A part of the modern build panel that HudSeparateParts lets the player move on its own. Its settings apply only while
+	// that switch is on, and then move it from its place in the panel, with the elements whose parent it is.
+	bool Part = false;
+	// The element exists only to group other elements into a part: the hudlayout log leaves it out while HudSeparateParts is off.
+	bool PartOnly = false;
 };
 
 
@@ -228,6 +235,17 @@ struct HudPlacement
 };
 
 
+// A frame the modern build panel is drawn with, in frame pixels.
+struct HudPanelFrame
+{
+	HudElementId Part = HUD_BUILD_PANEL;	// The part it frames on its own, or HUD_BUILD_PANEL for a frame round parts left in the panel.
+	Rect Box;
+	Rect Band;				// Where the panel holds the frame, before the part's own settings move it.
+	unsigned Parts = 0;		// The parts inside it, a bit for each index of Hud_Panel_Parts.
+	bool Visible = true;
+};
+
+
 // The name a settings page shows for the element: its Label, or one made from its Name, so "frame-graph" gives "Frame graph".
 std::string Hud_Element_Label(HudElementId id);
 
@@ -240,9 +258,17 @@ bool Hud_Framework_On(void);
 // Why the element's settings have no effect in the interface style and framework state given, or an empty text when they do.
 std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool framework);
 
-// Keeps new settings for an element or for the framework, and drops the previews of them.
+// Can each part of the modern build panel be moved on its own, with settings of its own? That is Options.HudSeparateParts, or
+// the value a settings screen previews.
+bool Hud_Separate_Parts_On(void);
+
+// The parts of the modern build panel that can be moved on their own, top to bottom.
+std::span<HudElementId const> Hud_Panel_Parts(void);
+
+// Keeps new settings for an element, for the framework or for the separate parts, and drops the previews of them.
 void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings);
 void Hud_Framework_Set(bool on);
+void Hud_Separate_Parts_Set(bool on);
 
 // The table as hudelements.cpp holds it, and the table in force: with HudFramework on and a mod's layout file read, the
 // built-in table with the file's changes (hudmod.h).
@@ -274,6 +300,24 @@ class HudLayoutClass
 		// asks for them, and the defaults otherwise.
 		HudElementSettings Applied_Settings(HudElementId id) const;
 
+		// The panel's parts that their settings take out of the panel: moved, scaled or hidden while HudSeparateParts is on
+		// in the modern style. A bit for each index of Hud_Panel_Parts.
+		unsigned Moved_Parts(void);
+
+		// The frames the build panel is drawn with while the parts given are out of it, in drawing order: one round each
+		// run of neighbouring parts left in the panel, then one round each part out of it, moved with the part. With no part
+		// out, the panel's own box.
+		std::vector<HudPanelFrame> Panel_Frames(unsigned moved);
+
+		// Where the layout places an element while every part is in the panel, before a part's own settings move it.
+		Rect Docked(HudElementId id);
+
+		// The frame round a part, where the part's settings put it: its strip of the panel, moved and scaled with the part.
+		Rect Part_Frame(HudElementId part);
+
+		// The frame that holds the point, of the frames Panel_Frames gives for the parts moved now, or none.
+		std::optional<HudPanelFrame> Panel_Frame_At(Point2D const & point);
+
 	private:
 		struct Axis {
 			int Start = 0;
@@ -290,6 +334,11 @@ class HudLayoutClass
 		int Measured(HudMeasure measure) const;
 		HudElementId Parent(HudElementId id) const;	// The parent the element follows in this style.
 		int Parent_Scale(HudElementId id) const;
+		HudElementSettings Chain_Settings(HudElementId id) const;	// The settings the rules see: a part's own offset and scale stay out.
+		HudElementId Part_Of(HudElementId id) const;	// The panel part the element is or belongs to, or HUD_SCREEN.
+		bool Is_Moved(HudElementId part) const;
+		Rect Moved_Box(HudElementId part, Rect const & docked) const;
+		Rect Part_Band(HudElementId part);
 
 		HudLayoutInput Input;
 		Axis Axes[HUD_ELEMENT_COUNT][2];

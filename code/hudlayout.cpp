@@ -145,6 +145,9 @@ std::optional<int> Previews[HUD_ELEMENT_COUNT][SETTING_ROWS];
 // The value a settings screen previews for HudFramework, until it is reverted.
 std::optional<bool> FrameworkPreview;
 
+// The value a settings screen previews for HudSeparateParts, until it is reverted.
+std::optional<bool> PartsPreview;
+
 
 Rect Gadget_Rect(GadgetClass const & gadget)
 {
@@ -248,10 +251,37 @@ bool Hud_Framework_On(void)
 }
 
 
+bool Hud_Separate_Parts_On(void)
+{
+	return(PartsPreview.value_or(Options.HudSeparateParts));
+}
+
+
+std::span<HudElementId const> Hud_Panel_Parts(void)
+{
+	static std::vector<HudElementId> const _parts = []() {
+		std::vector<HudElementId> parts;
+		for (HudElementType const & element : Hud_Builtin_Elements()) {
+			if (element.Part) {
+				parts.push_back(element.Id);
+			}
+		}
+		return(parts);
+	}();
+	return(_parts);
+}
+
+
 std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool framework)
 {
 	if (!framework) {
 		return("Turn on the document-drawn HUD to use these settings.");
+	}
+	if (Hud_Element(id).Part && !modern) {
+		return("The classic sidebar moves as one element, so these settings do not apply.");
+	}
+	if (Hud_Element(id).Part && !Hud_Separate_Parts_On()) {
+		return("Turn on separate build panel parts to use these settings.");
 	}
 	if (Hud_Kind(id, modern) == HudKind::OLD) {
 		return("The classic interface draws this element itself, so these settings do not apply.");
@@ -276,6 +306,13 @@ void Hud_Framework_Set(bool on)
 {
 	Options.HudFramework = on;
 	FrameworkPreview.reset();
+}
+
+
+void Hud_Separate_Parts_Set(bool on)
+{
+	Options.HudSeparateParts = on;
+	PartsPreview.reset();
 }
 
 
@@ -333,6 +370,9 @@ HudAxisRule const & HudLayoutClass::Rule(HudElementId id, bool vertical) const
 
 HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 {
+	if (Hud_Element(id).Part && !(Input.Modern && Hud_Separate_Parts_On())) {
+		return(Default_Settings());
+	}
 	HudElementSettings applied = Hud_Framework_On() ? Hud_Default_Settings(id) : Default_Settings();
 	if (Input.PlayerSettings) {
 		HudElementSettings const player = Hud_Effective_Settings(id);
@@ -343,6 +383,159 @@ HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 		}
 	}
 	return(applied);
+}
+
+
+HudElementSettings HudLayoutClass::Chain_Settings(HudElementId id) const
+{
+	HudElementSettings settings = Applied_Settings(id);
+	if (Hud_Element(id).Part) {
+		settings.OffsetX = 0;
+		settings.OffsetY = 0;
+		settings.Scale = 100;
+	}
+	return(settings);
+}
+
+
+HudElementId HudLayoutClass::Part_Of(HudElementId id) const
+{
+	for (; id != HUD_SCREEN; id = Parent(id)) {
+		if (Hud_Element(id).Part) {
+			return(id);
+		}
+	}
+	return(HUD_SCREEN);
+}
+
+
+bool HudLayoutClass::Is_Moved(HudElementId part) const
+{
+	HudElementSettings const settings = Applied_Settings(part);
+	return(settings.OffsetX != 0 || settings.OffsetY != 0 || settings.Scale != 100 || !settings.Visible);
+}
+
+
+unsigned HudLayoutClass::Moved_Parts(void)
+{
+	unsigned moved = 0;
+	std::span<HudElementId const> const parts = Hud_Panel_Parts();
+	for (size_t index = 0; index < parts.size(); index++) {
+		if (Hud_Placement_Rule(parts[index], Input.Modern).Place == HudPlace::LAYOUT && Is_Moved(parts[index])) {
+			moved |= 1u << index;
+		}
+	}
+	return(moved);
+}
+
+
+// The part at its own scale, held by the edges the panel is held by, then moved by its offset.
+Rect HudLayoutClass::Moved_Box(HudElementId part, Rect const & docked) const
+{
+	HudElementSettings const settings = Applied_Settings(part);
+	HudPlacementRule const & panel = Hud_Placement_Rule(HUD_BUILD_PANEL, Input.Modern);
+	auto held = [](int start, int length, int scaled, HudEdge edge) {
+		switch (edge) {
+			case HudEdge::CENTER: return(start + (length - scaled) / 2);
+			case HudEdge::END: return(start + length - scaled);
+			case HudEdge::START: break;
+		}
+		return(start);
+	};
+	int const width = docked.Width * settings.Scale / 100;
+	int const height = docked.Height * settings.Scale / 100;
+	return(Rect(held(docked.X, docked.Width, width, panel.X.Edge) + settings.OffsetX,
+		held(docked.Y, docked.Height, height, panel.Y.Edge) + settings.OffsetY, width, height));
+}
+
+
+Rect HudLayoutClass::Docked(HudElementId id)
+{
+	if (Hud_Placement_Rule(id, Input.Modern).Place != HudPlace::LAYOUT) {
+		return(Rect(0, 0, 0, 0));
+	}
+	return(Rect(Start(id, false), Start(id, true), Length(id, false), Length(id, true)));
+}
+
+
+// The strip of the panel a part's frame takes: the panel's width, from a margin above the part to a margin below it, or to
+// the panel's own edge for the top and the bottom part.
+Rect HudLayoutClass::Part_Band(HudElementId part)
+{
+	Rect const panel = Docked(HUD_BUILD_PANEL);
+	Rect const docked = Docked(part);
+	std::span<HudElementId const> const parts = Hud_Panel_Parts();
+	int const margin = HUD_MARGIN * Parent_Scale(part) / 100;
+	int const top = (part == parts.front()) ? panel.Y : docked.Y - margin;
+	int const bottom = (part == parts.back()) ? panel.Y + panel.Height : docked.Y + docked.Height + margin;
+	return(Rect(panel.X, top, panel.Width, bottom - top));
+}
+
+
+std::vector<HudPanelFrame> HudLayoutClass::Panel_Frames(unsigned moved)
+{
+	bool const visible = Place(HUD_BUILD_PANEL).Visible;
+	std::span<HudElementId const> const parts = Hud_Panel_Parts();
+	std::vector<HudPanelFrame> frames;
+	if (moved == 0) {
+		Rect const panel = Docked(HUD_BUILD_PANEL);
+		frames.push_back(HudPanelFrame{HUD_BUILD_PANEL, panel, panel, (1u << parts.size()) - 1, visible});
+		return(frames);
+	}
+
+	// The parts left in the panel share a frame with their neighbours that are left too.
+	std::optional<HudPanelFrame> run;
+	for (size_t index = 0; index < parts.size(); index++) {
+		if ((moved & (1u << index)) != 0) {
+			if (run) {
+				frames.push_back(*run);
+				run.reset();
+			}
+			continue;
+		}
+		// The bands are strips of the panel's width, one under the next.
+		Rect const band = Part_Band(parts[index]);
+		if (!run) {
+			run = HudPanelFrame{HUD_BUILD_PANEL, band, band, 0, visible};
+		}
+		run->Box.Height = band.Y + band.Height - run->Box.Y;
+		run->Band = run->Box;
+		run->Parts |= 1u << index;
+	}
+	if (run) {
+		frames.push_back(*run);
+	}
+
+	for (size_t index = 0; index < parts.size(); index++) {
+		if ((moved & (1u << index)) != 0) {
+			HudElementId const part = parts[index];
+			frames.push_back(HudPanelFrame{part, Part_Frame(part), Part_Band(part), 1u << index, Place(part).Visible});
+		}
+	}
+	return(frames);
+}
+
+
+Rect HudLayoutClass::Part_Frame(HudElementId part)
+{
+	Rect const band = Part_Band(part);
+	if (!Is_Moved(part)) {
+		return(band);
+	}
+	Rect const docked = Docked(part);
+	return(Hud_Rect_Mapped(band, docked, Moved_Box(part, docked)));
+}
+
+
+std::optional<HudPanelFrame> HudLayoutClass::Panel_Frame_At(Point2D const & point)
+{
+	std::vector<HudPanelFrame> const frames = Panel_Frames(Moved_Parts());
+	for (auto frame = frames.rbegin(); frame != frames.rend(); ++frame) {
+		if (frame->Visible && frame->Box.Is_Point_Within(point)) {
+			return(*frame);
+		}
+	}
+	return(std::nullopt);
 }
 
 
@@ -378,7 +571,7 @@ int HudLayoutClass::Parent_Scale(HudElementId id) const
 {
 	int scale = 100;
 	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
-		scale = scale * Applied_Settings(parent).Scale / 100;
+		scale = scale * Chain_Settings(parent).Scale / 100;
 	}
 	return(scale);
 }
@@ -387,7 +580,7 @@ int HudLayoutClass::Parent_Scale(HudElementId id) const
 int HudLayoutClass::Anchor(HudElementId id, bool vertical)
 {
 	HudAxisRule const & rule = Rule(id, vertical);
-	HudElementSettings const settings = Applied_Settings(id);
+	HudElementSettings const settings = Chain_Settings(id);
 	int const offset = rule.Offset * Parent_Scale(id) / 100 + (vertical ? settings.OffsetY : settings.OffsetX);
 	return(Edge_Position(rule.Target, rule.TargetEdge, vertical) + offset);
 }
@@ -422,7 +615,7 @@ int HudLayoutClass::Length(HudElementId id, bool vertical)
 
 	Depth++;
 	HudAxisRule const & rule = Rule(id, vertical);
-	int const scale = Applied_Settings(id).Scale * Parent_Scale(id) / 100;
+	int const scale = Chain_Settings(id).Scale * Parent_Scale(id) / 100;
 	int const extra = rule.Size * scale / 100;
 	int length = 0;
 	switch (rule.Length) {
@@ -485,7 +678,12 @@ HudPlacement HudLayoutClass::Place(HudElementId id)
 	}
 	placement.Box = Rect(0, 0, 0, 0);
 	if (rule.Place == HudPlace::LAYOUT) {
-		placement.Box = Rect(Start(id, false), Start(id, true), Length(id, false), Length(id, true));
+		placement.Box = Docked(id);
+		HudElementId const part = Part_Of(id);
+		if (part != HUD_SCREEN && Is_Moved(part)) {
+			Rect const docked = Docked(part);
+			placement.Box = Hud_Rect_Mapped(placement.Box, docked, Moved_Box(part, docked));
+		}
 	} else if (rule.Place == HudPlace::REPORTED) {
 		placement.Box = Reported_Rect(rule.Report);
 		HudElementId const parent = Parent(id);
@@ -545,13 +743,39 @@ HudElementSettings Hud_Drawn_Settings(HudElementId id)
 }
 
 
+namespace
+{
+
+// The box of the element that holds the point, shown or not: for the build panel with parts out of it, the frame that holds
+// it.
+std::optional<HudPlacement> Placement_Holding(HudLayoutClass & layout, HudElementId id, Point2D const & point)
+{
+	if (id == HUD_BUILD_PANEL && layout.Moved_Parts() != 0) {
+		std::optional<HudPanelFrame> const frame = layout.Panel_Frame_At(point);
+		if (!frame) {
+			return(std::nullopt);
+		}
+		HudPlacement placement = layout.Place(id);
+		placement.Box = frame->Box;
+		return(placement);
+	}
+	HudPlacement const placement = layout.Place(id);
+	if (!placement.Box.Is_Point_Within(point)) {
+		return(std::nullopt);
+	}
+	return(placement);
+}
+
+}
+
+
 bool Hud_Takes_Click_At(Point2D const & point)
 {
 	HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));
 	for (HudElementType const & element : Hud_Elements()) {
 		if (element.TakesClicks) {
-			HudPlacement const placement = layout.Place(element.Id);
-			if (placement.Visible && placement.Box.Is_Point_Within(point)) {
+			std::optional<HudPlacement> const placement = Placement_Holding(layout, element.Id, point);
+			if (placement && placement->Visible) {
 				return(true);
 			}
 		}
@@ -566,9 +790,9 @@ Rect Hud_Tip_Box(HudTip tip, Point2D const & point)
 	bool const modern = layout.Layout_Input().Modern;
 	for (HudElementType const & element : Hud_Elements()) {
 		if (Hud_Placement_Rule(element.Id, modern).Tip == tip) {
-			Rect const box = layout.Box(element.Id);
-			if (box.Is_Point_Within(point)) {
-				return(box);
+			std::optional<HudPlacement> const placement = Placement_Holding(layout, element.Id, point);
+			if (placement) {
+				return(placement->Box);
 			}
 		}
 	}
@@ -625,14 +849,18 @@ void Hud_Settings_Save(INIClass & ini, HudElementSettings const (&settings)[HUD_
 {
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
-		std::optional<HudElementSettings> const mod = Hud_Mod_Defaults(HudElementId(id));
-		if (!mod) {
+		std::optional<HudElementSettings> defaults = Hud_Mod_Defaults(HudElementId(id));
+		if (!defaults && Hud_Builtin_Elements()[id].Part) {
+			defaults = Default_Settings();
+		}
+		if (!defaults) {
 			Settings_Save(std::span<Setting<HudElementSettings> const>(generated.Rows[id]), ini, settings[id]);
 			continue;
 		}
-		// A value a mod gave is left out of the file, so that the mod's default keeps applying while the player does not change it.
+		// A value a mod gave is left out of the file, so that the mod's default keeps applying while the player does not
+		// change it. A panel part's sections are written only when the player moved the part.
 		for (Setting<HudElementSettings> const & row : generated.Rows[id]) {
-			if (Setting_Value(row, settings[id]) == Setting_Value(row, *mod)) {
+			if (Setting_Value(row, settings[id]) == Setting_Value(row, *defaults)) {
 				ini.Clear(row.Section, row.Key);
 			} else {
 				Setting_Save(row, ini, settings[id]);
@@ -648,6 +876,9 @@ void Hud_Log_Layout(void)
 	HudLayoutInput const & input = layout.Layout_Input();
 	DebugString("AUTOTEST hudlayout frame %dx%d %s rows %d\n", input.Width, input.Height, input.Modern ? "Modern" : "Classic", input.Rows);
 	for (HudElementType const & element : Hud_Elements()) {
+		if (element.PartOnly && !Hud_Separate_Parts_On()) {
+			continue;
+		}
 		HudPlacement const placement = layout.Place(element.Id);
 		char const * kind = Hud_Kind_Name(Hud_Kind(element.Id, input.Modern));
 		if (placement.Place != HudPlace::LAYOUT && placement.Place != HudPlace::REPORTED) {
@@ -677,6 +908,15 @@ void Hud_Register_Setting_Previews(void)
 		FrameworkPreview.reset();
 	};
 	UI_Setting_Preview_Register("HudFramework", framework);
+
+	UISettingPreview parts;
+	parts.Preview = [](int value) {
+		PartsPreview = (value != 0);
+	};
+	parts.Revert = []() {
+		PartsPreview.reset();
+	};
+	UI_Setting_Preview_Register("HudSeparateParts", parts);
 
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {
