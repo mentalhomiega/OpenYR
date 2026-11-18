@@ -78,7 +78,7 @@ needs them.
 | `Rgb565_Widen(pixel, r, g, b)` | `rgb565.h` | Widens a 16-bit RGB565 pixel to 8 bits per channel, with the top level giving 255. |
 | `Rgb565_Widen_Replicated(pixel, r, g, b)` | `rgb565.h` | Widens a 565 pixel by repeating each channel's top bits below it, as the GPU widens the frame texture. `Video_Frame_Replicates_Bits()` in `video.h` says whether the presenter shows the frame that way now or as `Rgb565_Widen` widens it (over a map layer); use the two for a picture that must match the frame pixel for pixel. |
 | `Widen_Six_Bit_Palette(palette)` | `palette.h` | Widens 256 six-bit guns (0 to 63) to a `PaletteClass`. |
-| `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)` | `tilediff.h` | Compare a run of bytes with another or with zero 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
+| `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)`, `Bytes_Are_All(values, count, value)` | `tilediff.h` | Compare a run of bytes with another, with zero or with one value 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
 
 ## Time and clocks
 
