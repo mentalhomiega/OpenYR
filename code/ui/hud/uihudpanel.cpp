@@ -10,7 +10,8 @@
 // The build panel of the modern interface (docs/INGAME_UI.md, "HUD framework"). The document draws the frame, the button
 // row, the credits and power readouts, the tabs and the scroll buttons. The radar, the power bar and the cameo grid stay the
 // game's own drawing on the sidebar surface and are shown through surface elements. The gadgets stay where Hud_Layout puts
-// them; a click on one of the document's buttons reaches the game as that gadget's click.
+// them; a click on one of the document's buttons reaches the game as that gadget's click. With HudSeparateParts, a part the
+// player moved is drawn at its own place with a frame of its own (HudLayoutClass::Panel_Frames).
 
 #include "always.h"
 
@@ -41,13 +42,18 @@
 namespace
 {
 
-// A box of the document, in CSS lengths of window pixels.
+// A box of the document, in CSS lengths of window pixels, with the look of the part it belongs to: its stacking order, its
+// opacity, whether it is hidden, and the length of one frame pixel at its scale.
 struct UIHudBox
 {
 	std::string Left;
 	std::string Top;
 	std::string Width;
 	std::string Height;
+	std::string Z = "auto";
+	std::string Opacity = "1";
+	bool Hidden = false;
+	std::string Unit;
 
 	bool operator==(UIHudBox const &) const = default;
 };
@@ -63,6 +69,10 @@ struct UIHudKey
 	std::string Down;
 	std::string Dim;
 	UIHudBox Box;
+	std::string Radius;
+	std::string Mark;
+	std::string MarkOut;
+	std::string MarkRadius;
 	bool On = false;
 	bool Disabled = false;
 
@@ -82,7 +92,7 @@ struct UIHudTab
 
 struct UIHudPanelState
 {
-	UIHudBox Frame;
+	std::vector<UIHudBox> Frames;
 	std::vector<UIHudBox> Fills;
 	std::vector<UIHudBox> Solids;
 	std::vector<UIHudBox> Wells;
@@ -99,11 +109,6 @@ struct UIHudPanelState
 	std::string PowerText;
 	bool Short = false;
 	bool Observer = false;
-	std::string Unit;
-	std::string Mark;
-	std::string MarkOut;
-	std::string Radius;
-	std::string MarkRadius;
 	std::string CreditsFontSize;
 	std::string PowerFontSize;
 	std::string Border;
@@ -163,12 +168,35 @@ std::string Css_Colour(RGBClass const & colour, int alpha)
 }
 
 
-// What the document's places and colours follow: the panel where the screen shows it and where it is laid out, the frame, the
-// tab shown, the side's colour and the sidebar opacity.
+// How the screen shows one part of the panel: where the panel holds it and where it is shown, both in frame pixels, and its
+// own opacity and visibility.
+struct UIHudPartLook
+{
+	bool Moved = false;
+	Rect Docked;
+	Rect Shown;
+	int Opacity = 100;
+	bool Visible = true;
+
+	bool operator==(UIHudPartLook const & other) const
+	{
+		return(Moved == other.Moved && Same(Docked, other.Docked) && Same(Shown, other.Shown) && Opacity == other.Opacity && Visible == other.Visible);
+	}
+
+	static bool Same(Rect const & one, Rect const & two)
+	{
+		return(one.X == two.X && one.Y == two.Y && one.Width == two.Width && one.Height == two.Height);
+	}
+};
+
+
+// What the document's places and colours follow: the panel where the screen shows it and where it is laid out, its parts, the
+// frame, the tab shown, the side's colour and the sidebar opacity.
 struct UIHudPanelPlace
 {
 	Rect Shown;
 	Rect Laid;
+	UIHudPartLook Parts[HUD_PANEL_PARTS];
 	UIHudFrameType Frame;
 	int Tab = -1;
 	int Side = 0;
@@ -176,8 +204,8 @@ struct UIHudPanelPlace
 
 	bool operator==(UIHudPanelPlace const & other) const
 	{
-		return(Same(Shown, other.Shown) && Same(Laid, other.Laid) && Frame == other.Frame && Tab == other.Tab && Side == other.Side
-			&& Opacity == other.Opacity);
+		return(Same(Shown, other.Shown) && Same(Laid, other.Laid) && std::equal(std::begin(Parts), std::end(Parts), std::begin(other.Parts))
+			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity);
 	}
 
 	static bool Same(Rect const & one, Rect const & two)
@@ -198,11 +226,20 @@ class UIHudPanelClass : public UIHudElementClass
 		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override
 		{
 			HudLayout const panel = Hud_Layout();
-			UIHudPanelPlace const place = {layout.Box(HUD_BUILD_PANEL), panel.Panel, frame, Map.ActiveTab, Hud_Side_Pixel(), Options.SidebarOpacity};
+			UIHudPanelPlace place = {layout.Box(HUD_BUILD_PANEL), panel.Panel, {}, frame, Map.ActiveTab, Hud_Side_Pixel(), Options.SidebarOpacity};
+			unsigned const moved = layout.Moved_Parts();
+			std::span<HudElementId const> const parts = Hud_Panel_Parts();
+			for (size_t index = 0; index < parts.size(); index++) {
+				HudElementSettings const settings = layout.Applied_Settings(parts[index]);
+				place.Parts[index] = {(moved & (1u << index)) != 0, layout.Docked(parts[index]), layout.Box(parts[index]), settings.Opacity, settings.Visible};
+			}
 			bool changed = false;
 			if (!(place == Placed)) {
 				Placed = place;
-				changed |= Place(frame, panel);
+				HudLayoutInput input = layout.Layout_Input();
+				input.PlayerSettings = false;
+				HudLayoutClass natural(input);
+				changed |= Place(frame, panel, natural.Panel_Frames(moved), natural.Docked(HUD_BUILD_PANEL).Top_Left());
 			}
 			changed |= Refresh();
 			return(changed);
@@ -265,6 +302,10 @@ class UIHudPanelClass : public UIHudElementClass
 			box.RegisterMember("top", &UIHudBox::Top);
 			box.RegisterMember("width", &UIHudBox::Width);
 			box.RegisterMember("height", &UIHudBox::Height);
+			box.RegisterMember("z", &UIHudBox::Z);
+			box.RegisterMember("opacity", &UIHudBox::Opacity);
+			box.RegisterMember("hidden", &UIHudBox::Hidden);
+			box.RegisterMember("unit", &UIHudBox::Unit);
 
 			Rml::StructHandle<UIHudKey> key = model.RegisterStruct<UIHudKey>();
 			if (!key) {
@@ -276,6 +317,10 @@ class UIHudPanelClass : public UIHudElementClass
 			key.RegisterMember("down", &UIHudKey::Down);
 			key.RegisterMember("dim", &UIHudKey::Dim);
 			key.RegisterMember("box", &UIHudKey::Box);
+			key.RegisterMember("radius", &UIHudKey::Radius);
+			key.RegisterMember("mark", &UIHudKey::Mark);
+			key.RegisterMember("mark_out", &UIHudKey::MarkOut);
+			key.RegisterMember("mark_radius", &UIHudKey::MarkRadius);
 			key.RegisterMember("on", &UIHudKey::On);
 			key.RegisterMember("disabled", &UIHudKey::Disabled);
 
@@ -290,7 +335,7 @@ class UIHudPanelClass : public UIHudElementClass
 			return(model.RegisterArray<std::vector<UIHudBox>>()
 				&& model.RegisterArray<std::vector<UIHudKey>>()
 				&& model.RegisterArray<std::vector<UIHudTab>>()
-				&& model.Bind("frame", &State.Frame)
+				&& model.Bind("frames", &State.Frames)
 				&& model.Bind("fills", &State.Fills)
 				&& model.Bind("solids", &State.Solids)
 				&& model.Bind("wells", &State.Wells)
@@ -307,11 +352,6 @@ class UIHudPanelClass : public UIHudElementClass
 				&& model.Bind("power_text", &State.PowerText)
 				&& model.Bind("short", &State.Short)
 				&& model.Bind("observer", &State.Observer)
-				&& model.Bind("unit", &State.Unit)
-				&& model.Bind("mark", &State.Mark)
-				&& model.Bind("mark_out", &State.MarkOut)
-				&& model.Bind("radius", &State.Radius)
-				&& model.Bind("mark_radius", &State.MarkRadius)
 				&& model.Bind("credits_font_size", &State.CreditsFontSize)
 				&& model.Bind("power_font_size", &State.PowerFontSize)
 				&& model.Bind("shadow", &State.Shadow)
@@ -326,27 +366,69 @@ class UIHudPanelClass : public UIHudElementClass
 		}
 
 	private:
-		// Places every part of the document and gives it its colours. Called when the panel moves, changes size or shows
-		// another tab, or the side or the opacity changes.
-		bool Place(UIHudFrameType const & frame, HudLayout const & panel)
+		// The part of the panel whose rectangle holds the centre of a rectangle of the laid-out panel, or -1 for none.
+		static int Part_Of(HudLayout const & panel, Rect const & rect)
+		{
+			Point2D const centre(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+			for (int index = 0; index < HUD_PANEL_PARTS; index++) {
+				if (panel.Parts[index].Is_Point_Within(centre)) {
+					return(index);
+				}
+			}
+			return(-1);
+		}
+
+		// Places every part of the document and gives it its colours. Called when the panel or one of its parts moves, changes
+		// size or look, or the panel shows another tab, or the side or the opacity changes. The frames are those of the panel
+		// laid out at its natural place, whose top left corner is origin, as Panel_Frames gives them.
+		bool Place(UIHudFrameType const & frame, HudLayout const & panel, std::vector<HudPanelFrame> const & frames, Point2D const & origin)
 		{
 			Rect const & shown = Placed.Shown;
 			float const across = shown.Width / (float)std::max(1, panel.Panel.Width);
 			float const down = shown.Height / (float)std::max(1, panel.Panel.Height);
+			// The length of one frame pixel in window pixels, for the panel or for a part (an index of Hud_Panel_Parts, or -1 for
+			// the panel itself) at the part's own scale.
+			auto unit_of = [&](int part) {
+				float const unit = across * frame.Scale;
+				return((part >= 0 && Placed.Parts[part].Moved) ? unit * Placed.Parts[part].Shown.Width / (float)std::max(1, Placed.Parts[part].Docked.Width) : unit);
+			};
 
-			// A rectangle of the laid-out panel, in its own coordinates, where the document draws it.
-			auto box = [&](Rect const & part) {
-				auto edge = [&](int at, int start, float step) {
-					return((int)std::lround((start + at * step) * frame.Scale));
+			// A rectangle of the laid-out panel, in its own coordinates, where the document draws it: shown with the panel, then
+			// with the part when the part is moved.
+			auto box_in = [&](Rect const & rect, int part) {
+				UIHudPartLook const * look = (part >= 0 && Placed.Parts[part].Moved) ? &Placed.Parts[part] : nullptr;
+				auto edge = [&](int at, int start, float step, bool vertical) {
+					float position = start + at * step;
+					if (look != nullptr) {
+						int const from = vertical ? look->Docked.Y : look->Docked.X;
+						int const to = vertical ? look->Shown.Y : look->Shown.X;
+						float const ratio = vertical ? look->Shown.Height / (float)std::max(1, look->Docked.Height) : look->Shown.Width / (float)std::max(1, look->Docked.Width);
+						position = to + (position - from) * ratio;
+					}
+					return((int)std::lround(position * frame.Scale));
 				};
-				int const left = edge(part.X, shown.X, across);
-				int const top = edge(part.Y, shown.Y, down);
+				int const left = edge(rect.X, shown.X, across, false);
+				int const top = edge(rect.Y, shown.Y, down, true);
 				UIHudBox result;
 				result.Left = std::to_string(left) + "px";
 				result.Top = std::to_string(top) + "px";
-				result.Width = std::to_string(edge(part.X + part.Width, shown.X, across) - left) + "px";
-				result.Height = std::to_string(edge(part.Y + part.Height, shown.Y, down) - top) + "px";
+				result.Width = std::to_string(edge(rect.X + rect.Width, shown.X, across, false) - left) + "px";
+				result.Height = std::to_string(edge(rect.Y + rect.Height, shown.Y, down, true) - top) + "px";
+				result.Unit = UI_Hud_Pixels(1.0f, unit_of(part));
+				if (look != nullptr) {
+					result.Z = std::to_string(part + 1);
+				}
+				if (part >= 0) {
+					UIHudPartLook const & part_look = Placed.Parts[part];
+					if (part_look.Opacity != 100) {
+						result.Opacity = std::to_string(part_look.Opacity / 100.0f);
+					}
+					result.Hidden = !part_look.Visible;
+				}
 				return(result);
+			};
+			auto box = [&](Rect const & rect) {
+				return(box_in(rect, Part_Of(panel, rect)));
 			};
 			auto key = [&](ShapeButtonClass const & button, char const * code) {
 				UIHudKey entry;
@@ -357,7 +439,14 @@ class UIHudPanelClass : public UIHudElementClass
 					std::snprintf(sheet, sizeof(sheet), "%d 0 %d %d", frame_index * button.Width, button.Width, button.Height);
 					(frame_index == 0 ? entry.Up : frame_index == 1 ? entry.Down : entry.Dim) = sheet;
 				}
-				entry.Box = box(Rect(button.X - panel.Panel.X, button.Y - panel.Panel.Y, button.Width, button.Height));
+				Rect const laid(button.X - panel.Panel.X, button.Y - panel.Panel.Y, button.Width, button.Height);
+				int const part = Part_Of(panel, laid);
+				float const key_unit = unit_of(part);
+				entry.Box = box_in(laid, part);
+				entry.Radius = UI_Hud_Pixels((float)HUD_ICON_RADIUS, key_unit);
+				entry.Mark = UI_Hud_Pixels(2.0f, key_unit);
+				entry.MarkOut = "-" + entry.Mark;
+				entry.MarkRadius = UI_Hud_Pixels((float)HUD_ICON_RADIUS + 2.0f, key_unit);
 				return(entry);
 			};
 
@@ -375,20 +464,36 @@ class UIHudPanelClass : public UIHudElementClass
 				}
 			}
 
+			// Each frame is filled except where a part's well, picture or buttons stand. The frame of a part moved on its own
+			// takes the part's look; a frame round parts left in the panel takes the panel's.
 			Rect const grid = Grid_Part(panel);
 			Rect const holes[] = {panel.Buttons, panel.Options, panel.Radar, panel.Credits, panel.PowerReadout, panel.Power, grid};
+			std::span<HudElementId const> const parts = Hud_Panel_Parts();
+			std::vector<UIHudBox> frame_boxes;
 			std::vector<UIHudBox> fills;
-			for (Rect const & part : Uncovered(Rect(2, 2, panel.Panel.Width - 4, panel.Panel.Height - 4), holes)) {
-				fills.push_back(box(part));
+			for (HudPanelFrame const & each : frames) {
+				int const part = (each.Part == HUD_BUILD_PANEL) ? -1 : int(std::find(parts.begin(), parts.end(), each.Part) - parts.begin());
+				Rect const band = each.Band - origin;
+				frame_boxes.push_back(box_in(band, part));
+				std::vector<Rect> inside;
+				for (Rect const & hole : holes) {
+					int const hole_part = Part_Of(panel, hole);
+					if (hole_part >= 0 && (each.Parts & (1u << hole_part)) != 0) {
+						inside.push_back(hole);
+					}
+				}
+				for (Rect const & rest : Uncovered(Rect(band.X + 2, band.Y + 2, band.Width - 4, band.Height - 4), inside)) {
+					fills.push_back(box_in(rest, part));
+				}
 			}
 
-			float const unit = across * frame.Scale;
 			RGBClass border;
 			RGBClass shade;
 			Hud_Frame_Colors(border, shade);
 			int const alpha = std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100;
+			float const readout_unit = unit_of(Part_Of(panel, panel.Readouts));
 
-			bool changed = Assign(State.Frame, box(Rect(0, 0, panel.Panel.Width, panel.Panel.Height)), "frame");
+			bool changed = Assign(State.Frames, frame_boxes, "frames");
 			changed |= Assign(State.Fills, fills, "fills");
 			changed |= Assign(State.Solids, std::vector<UIHudBox>{box(panel.Buttons), box(panel.Options)}, "solids");
 			changed |= Assign(State.Wells, std::vector<UIHudBox>{box(panel.Credits), box(panel.PowerReadout)}, "wells");
@@ -401,14 +506,9 @@ class UIHudPanelClass : public UIHudElementClass
 			changed |= Assign(State.CreditsGlyph, box(Glyph_Part(panel.Credits)), "credits_glyph");
 			changed |= Assign(State.Power, box(panel.PowerReadout), "power");
 			changed |= Assign(State.PowerGlyph, box(Glyph_Part(panel.PowerReadout)), "power_glyph");
-			changed |= Assign(State.Unit, UI_Hud_Pixels(1.0f, unit), "unit");
-			changed |= Assign(State.Mark, UI_Hud_Pixels(2.0f, unit), "mark");
-			changed |= Assign(State.MarkOut, "-" + UI_Hud_Pixels(2.0f, unit), "mark_out");
-			changed |= Assign(State.Radius, UI_Hud_Pixels((float)HUD_ICON_RADIUS, unit), "radius");
-			changed |= Assign(State.MarkRadius, UI_Hud_Pixels((float)HUD_ICON_RADIUS + 2.0f, unit), "mark_radius");
-			changed |= Assign(State.CreditsFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), unit), "credits_font_size");
-			changed |= Assign(State.PowerFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_8POINT)), unit), "power_font_size");
-			changed |= Assign(State.Shadow, "shadow(" + UI_Hud_Pixels(1.0f, unit) + " " + UI_Hud_Pixels(1.0f, unit) + " #000000)", "shadow");
+			changed |= Assign(State.CreditsFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), readout_unit), "credits_font_size");
+			changed |= Assign(State.PowerFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_8POINT)), readout_unit), "power_font_size");
+			changed |= Assign(State.Shadow, "shadow(" + UI_Hud_Pixels(1.0f, readout_unit) + " " + UI_Hud_Pixels(1.0f, readout_unit) + " #000000)", "shadow");
 			changed |= Assign(State.Border, Css_Colour(border, 255), "border");
 			changed |= Assign(State.Shade, Css_Colour(shade, 255), "shade");
 			changed |= Assign(State.Fill, Css_Colour(Hud_Fill_Color(), alpha), "fill");

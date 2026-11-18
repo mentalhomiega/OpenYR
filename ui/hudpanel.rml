@@ -14,31 +14,32 @@
 	<link type="text/rcss" href="hudpanel.rcss"/>
 </head>
 <body data-model="hudpanel">
-	<div class="box" data-for="box : fills" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-background-color="fill"></div>
-	<div class="box" data-for="box : solids" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-background-color="solid"></div>
-	<div class="box edge" data-for="box : wells" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-background-color="well_fill" data-style-border-width="unit" data-style-border-color="well_line"></div>
-	<div id="frame" class="box edge" data-style-left="frame.left" data-style-top="frame.top" data-style-width="frame.width" data-style-height="frame.height" data-style-border-width="unit" data-style-border-color="border">
-		<div class="frame-inner" data-style-border-width="unit" data-style-border-color="shade"></div>
+	<!-- Every box takes the look of the part of the panel it belongs to: its stacking order (z), opacity and visibility. -->
+	<div class="box" data-for="box : fills" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-background-color="fill"></div>
+	<div class="box" data-for="box : solids" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-background-color="solid"></div>
+	<div class="box edge" data-for="box : wells" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-background-color="well_fill" data-style-border-width="box.unit" data-style-border-color="well_line"></div>
+	<div class="box edge" data-for="box : frames" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-border-width="box.unit" data-style-border-color="border">
+		<div class="frame-inner" data-style-border-width="box.unit" data-style-border-color="shade"></div>
 	</div>
-	<surface id="radar" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height"/>
-	<surface id="powerbar" class="box" data-style-left="powerbar.left" data-style-top="powerbar.top" data-style-width="powerbar.width" data-style-height="powerbar.height"/>
-	<surface id="grid" class="box" data-style-left="grid.left" data-style-top="grid.top" data-style-width="grid.width" data-style-height="grid.height"/>
-	<surface id="credits-glyph" class="box" data-class-hidden="observer" data-style-left="credits_glyph.left" data-style-top="credits_glyph.top" data-style-width="credits_glyph.width" data-style-height="credits_glyph.height"/>
-	<surface id="power-glyph" class="box" data-style-left="power_glyph.left" data-style-top="power_glyph.top" data-style-width="power_glyph.width" data-style-height="power_glyph.height"/>
-	<div id="credits" class="box readout" data-style-left="credits.left" data-style-top="credits.top" data-style-width="credits.width" data-style-height="credits.height" data-style-line-height="credits.height" data-style-font-size="credits_font_size" data-style-font-effect="shadow"><div class="line">{{credits_text}}</div></div>
-	<div id="power" class="box readout" data-class-short="short" data-style-left="power.left" data-style-top="power.top" data-style-width="power.width" data-style-height="power.height" data-style-line-height="power.height" data-style-font-size="power_font_size" data-style-font-effect="shadow"><div class="line">{{power_text}}</div></div>
-	<div class="box key" data-for="key : keys" data-class-on="key.on" data-class-disabled="key.disabled" data-style-left="key.box.left" data-style-top="key.box.top" data-style-width="key.box.width" data-style-height="key.box.height" data-event-click="queue('press', key.id)">
+	<surface id="radar" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height" data-style-z-index="radar.z" data-style-opacity="radar.opacity" data-class-hidden="radar.hidden"/>
+	<surface id="powerbar" class="box" data-style-left="powerbar.left" data-style-top="powerbar.top" data-style-width="powerbar.width" data-style-height="powerbar.height" data-style-z-index="powerbar.z" data-style-opacity="powerbar.opacity" data-class-hidden="powerbar.hidden"/>
+	<surface id="grid" class="box" data-style-left="grid.left" data-style-top="grid.top" data-style-width="grid.width" data-style-height="grid.height" data-style-z-index="grid.z" data-style-opacity="grid.opacity" data-class-hidden="grid.hidden"/>
+	<surface id="credits-glyph" class="box" data-class-hidden="observer || credits_glyph.hidden" data-style-left="credits_glyph.left" data-style-top="credits_glyph.top" data-style-width="credits_glyph.width" data-style-height="credits_glyph.height" data-style-z-index="credits_glyph.z" data-style-opacity="credits_glyph.opacity"/>
+	<surface id="power-glyph" class="box" data-style-left="power_glyph.left" data-style-top="power_glyph.top" data-style-width="power_glyph.width" data-style-height="power_glyph.height" data-style-z-index="power_glyph.z" data-style-opacity="power_glyph.opacity" data-class-hidden="power_glyph.hidden"/>
+	<div id="credits" class="box readout" data-style-left="credits.left" data-style-top="credits.top" data-style-width="credits.width" data-style-height="credits.height" data-style-z-index="credits.z" data-style-opacity="credits.opacity" data-class-hidden="credits.hidden" data-style-line-height="credits.height" data-style-font-size="credits_font_size" data-style-font-effect="shadow"><div class="line">{{credits_text}}</div></div>
+	<div id="power" class="box readout" data-class-short="short" data-style-left="power.left" data-style-top="power.top" data-style-width="power.width" data-style-height="power.height" data-style-z-index="power.z" data-style-opacity="power.opacity" data-class-hidden="power.hidden" data-style-line-height="power.height" data-style-font-size="power_font_size" data-style-font-effect="shadow"><div class="line">{{power_text}}</div></div>
+	<div class="box key" data-for="key : keys" data-class-on="key.on" data-class-disabled="key.disabled" data-style-left="key.box.left" data-style-top="key.box.top" data-style-width="key.box.width" data-style-height="key.box.height" data-style-z-index="key.box.z" data-style-opacity="key.box.opacity" data-class-hidden="key.box.hidden" data-event-click="queue('press', key.id)">
 		<img class="up" data-attr-src="key.icon" data-attr-rect="key.up"/>
 		<img class="down" data-attr-src="key.icon" data-attr-rect="key.down"/>
 		<img class="dim" data-attr-src="key.icon" data-attr-rect="key.dim"/>
-		<div class="ring edge" data-style-border-width="unit" data-style-border-color="ring" data-style-border-radius="radius"></div>
+		<div class="ring edge" data-style-border-width="key.box.unit" data-style-border-color="ring" data-style-border-radius="key.radius"></div>
 	</div>
-	<div class="box key tab" data-for="tab : tabs" data-class-active="tab.active" data-class-flash="tab.flash" data-class-disabled="tab.key.disabled" data-style-left="tab.key.box.left" data-style-top="tab.key.box.top" data-style-width="tab.key.box.width" data-style-height="tab.key.box.height" data-event-click="queue('press', tab.key.id)">
+	<div class="box key tab" data-for="tab : tabs" data-class-active="tab.active" data-class-flash="tab.flash" data-class-disabled="tab.key.disabled" data-style-left="tab.key.box.left" data-style-top="tab.key.box.top" data-style-width="tab.key.box.width" data-style-height="tab.key.box.height" data-style-z-index="tab.key.box.z" data-style-opacity="tab.key.box.opacity" data-class-hidden="tab.key.box.hidden" data-event-click="queue('press', tab.key.id)">
 		<img class="up" data-attr-src="tab.key.icon" data-attr-rect="tab.key.up"/>
 		<img class="down" data-attr-src="tab.key.icon" data-attr-rect="tab.key.down"/>
 		<img class="dim" data-attr-src="tab.key.icon" data-attr-rect="tab.key.dim"/>
-		<div class="ring edge" data-style-border-width="unit" data-style-border-color="ring" data-style-border-radius="radius"></div>
-		<div class="mark edge" data-style-left="mark_out" data-style-top="mark_out" data-style-right="mark_out" data-style-bottom="mark_out" data-style-border-width="mark" data-style-border-color="tab.active ? ring : flash" data-style-border-radius="mark_radius"></div>
+		<div class="ring edge" data-style-border-width="tab.key.box.unit" data-style-border-color="ring" data-style-border-radius="tab.key.radius"></div>
+		<div class="mark edge" data-style-left="tab.key.mark_out" data-style-top="tab.key.mark_out" data-style-right="tab.key.mark_out" data-style-bottom="tab.key.mark_out" data-style-border-width="tab.key.mark" data-style-border-color="tab.active ? ring : flash" data-style-border-radius="tab.key.mark_radius"></div>
 	</div>
 </body>
 </rml>
