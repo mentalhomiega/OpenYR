@@ -45,10 +45,17 @@ constexpr NameEntry PerfOverlay_Names[] = {
 };
 
 
+constexpr NameEntry ZoomOutView_Names[] = {
+	{ "Original", ZOOM_OUT_VIEW_ORIGINAL },
+	{ "4K", ZOOM_OUT_VIEW_4K },
+};
+
+
 constexpr char const * GRAPHICS = "graphics";
 constexpr char const * GPU_DRAWING = "GPU drawing";
 constexpr char const * GPU_VOXELS = "GPU voxels";
 constexpr char const * VOXEL_DRAWING = "Voxel drawing";
+constexpr char const * STOCK_ART = "Stock art";
 constexpr char const * PERFORMANCE = "performance";
 constexpr char const * RENDERING = "Rendering";
 constexpr char const * PATH_SEARCHES = "Path searches";
@@ -162,6 +169,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Overlapping vehicle and aircraft shadows darken the ground again under each, as in the original game. Off darkens it once, so a crowd of aircraft leaves a grey patch instead of a black one.",
 	},
 	{
+		.Section = "Video", .Key = "StockArtFixes",
+		.Flag = &OptionsClass::StockArtFixes, .Default = true,
+		.Page = GRAPHICS, .Group = STOCK_ART, .Label = "Fix stock art",
+		.Tip = "Draws stock art that the original game draws wrongly the way it was meant to look, such as the grey apartment blocks, which the original shows as speckled noise. Off draws it as the original game does.",
+		.NeedsRestart = true,
+	},
+	{
 		.Section = "Video", .Key = "Weather",
 		.Number = &OptionsClass::Weather, .Default = WEATHER_NONE, .Names = Weather_Names,
 		.Page = GRAPHICS, .Group = GPU_DRAWING, .Label = "Weather",
@@ -205,6 +219,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Page = GRAPHICS, .Group = "Diagnostics", .Label = "Performance overlay",
 		.Tip = "Shows the frame rates, a graph of recent frame times and where the time goes, over the top left of the map. The PerfOverlay key (Ctrl+Shift+P) also cycles it through Basic, Detailed and off.",
 		.SwitchOn = PERF_OVERLAY_BASIC,
+	},
+	{
+		.Section = "Video", .Key = "ZoomOutView",
+		.Number = &OptionsClass::ZoomOutView, .Default = ZOOM_OUT_VIEW_ORIGINAL, .Names = ZoomOutView_Names,
+		.Page = GRAPHICS, .Group = "Camera", .Label = "Zoom out to a 4K view",
+		.Tip = "Lets the mouse wheel zoom out until the view shows what the original game shows at 3840x2160, the most the game allows. Off stops at what it shows at 2560x1440. A screen smaller than the view has no more range than before.",
+		.SwitchOn = ZOOM_OUT_VIEW_4K,
 	},
 	{
 		.Section = "Options", .Key = "HudFramework",

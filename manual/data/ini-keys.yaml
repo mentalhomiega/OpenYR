@@ -47187,6 +47187,24 @@ Sticky:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+StockArtFixes:
+  key: StockArtFixes
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Video
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: StockArtFixes
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 StopSound:
   key: StopSound
   scopes:
@@ -57093,3 +57111,21 @@ ZoomInFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ZoomOutView:
+  key: ZoomOutView
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Video
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: Original
+      declared_in: OptionsClass
+      member: null
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass

@@ -67,6 +67,13 @@ enum PerfOverlayLevel {
 	PERF_OVERLAY_LEVEL_COUNT
 };
 
+// How far out the player's own zoom may go (docs/SETTINGS.md): the most map a view shows, in map pixels, which is what
+// the original game shows at that screen size. Original is 2560x1440 and 4K is 3840x2160, the most any setting allows.
+enum ZoomOutViewLimit {
+	ZOOM_OUT_VIEW_ORIGINAL,
+	ZOOM_OUT_VIEW_4K
+};
+
 // How GpuVoxels orders the layers of one object: Shared by their depth, Ordered as the software draws them, each
 // over the ones before it (docs/GPU_DIRECT_VOXELS.md).
 enum GpuVoxelLayerDepthMode {
@@ -380,6 +387,9 @@ class OptionsClass {
 		// Off makes overlapping voxel shadows darken the ground once; on darkens it again under each, as the original game does (docs/GPU_VOXELS.md).
 		bool ShadowStacking;
 
+		// Draws stock art that the original data draws wrongly the way it was meant to look (stockartfixes.h). Read when the rules are read.
+		bool StockArtFixes;
+
 		// Runs the graphics device on its own thread; read at startup (docs/RENDER_THREAD.md).
 		bool RenderThread;
 		bool FastestGpu;
@@ -401,6 +411,9 @@ class OptionsClass {
 
 		// The player's settings for each in-game interface element, in [Hud<Element>] sections (docs/INGAME_UI.md).
 		HudElementSettings HudElements[HUD_ELEMENT_COUNT];
+
+		// A ZoomOutViewLimit: the most map the player's zoom-out shows.
+		int ZoomOutView;
 
 		// With GpuRender, rain or snow falls over the map, as a WeatherMode, at WeatherStrength percent.
 		int Weather;
