@@ -22751,6 +22751,24 @@ HudFramework:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+HudSeparateParts:
+  key: HudSeparateParts
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: HudSeparateParts
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 HunterSeeker:
   key: HunterSeeker
   scopes:
@@ -33573,6 +33591,30 @@ OffsetX:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudButtonRow
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudRadar
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReadouts
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildArea
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudSidebar
       value_type: integer
       applies_to: *id088
@@ -33640,6 +33682,30 @@ OffsetY:
       section:
         kind: literal
         name: HudBuildPanel
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudButtonRow
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudRadar
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReadouts
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildArea
       value_type: integer
       applies_to: *id090
     - file: ra2md.ini
@@ -33884,6 +33950,30 @@ Opacity:
       section:
         kind: literal
         name: HudBuildPanel
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudButtonRow
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudRadar
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReadouts
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildArea
       value_type: integer
       applies_to: *id092
     - file: ra2md.ini
@@ -41265,6 +41355,30 @@ Scale:
       section:
         kind: literal
         name: HudBuildPanel
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudButtonRow
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudRadar
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReadouts
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildArea
       value_type: integer
       applies_to: *id096
     - file: ra2md.ini
@@ -53754,6 +53868,30 @@ Visible:
       section:
         kind: literal
         name: HudBuildPanel
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudButtonRow
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudRadar
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReadouts
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildArea
       value_type: boolean
       applies_to: *id112
     - file: ra2md.ini

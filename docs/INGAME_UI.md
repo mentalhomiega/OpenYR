@@ -231,6 +231,61 @@ bottom of the screen. With `Visible=no` nothing of the panel is drawn and no par
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
 
+### Moving the panel's parts
+
+`[Options] HudSeparateParts=yes` lets each of the build panel's four parts be moved, sized, faded and hidden on its own, in the
+modern interface style with `HudFramework=yes`. The default `no` keeps the panel one element: the parts take no settings, the
+Interface page does not list them, and the screen, the logs and the settings file are the same as without the switch. The switch
+is on the Interface page, labelled as experimental; it is off by default while we try it out.
+
+| Part | Settings section | What it carries |
+|---|---|---|
+| `button-row` (Buttons) | `[HudButtonRow]` | Place beacon, sell, power down and repair, and the options button. |
+| `radar` (Radar) | `[HudRadar]` | The radar in its well. |
+| `readouts` (Credits and power) | `[HudReadouts]` | The credits and the power readout, one strip. |
+| `build-area` (Build area) | `[HudBuildArea]` | The power bar, the column of tabs, the cameo grid and the scroll buttons. The power bar belongs here, since it runs down the left of the tabs from the top of the grid to the bottom of the scroll buttons. |
+
+The keys are those of every element (`OffsetX`, `OffsetY`, `Scale`, `Opacity`, `Visible`; see [Settings](#settings)), and a
+part's keys are written to the settings file only when they differ from the defaults.
+
+- **Place.** A part's offset counts from its place in the panel, so Reset element puts it back in the panel. The panel stays the
+  group: moving or scaling the panel moves and scales every part, and a part moved on its own keeps its offset from its place in the
+  panel. A part's `Scale` multiplies the panel's, held at the panel's top right corner. The panel's `Opacity` and `Visible` apply to
+  every part on top of the part's own.
+- **Out of the panel.** A part whose offset is not zero, whose scale is not 100 percent or that is hidden stands on its own. A part
+  that is only faded stays in the panel.
+- **Frames.** The panel draws one frame round each run of neighbouring parts left in it, and each part out of the panel draws a
+  frame of its own. A part's frame is its strip of the panel: the panel's width, from 6 pixels above the part to 6 below it (to the
+  panel's top edge for the buttons and its bottom edge for the build area), moved and scaled with the part. With every part in the
+  panel, the one frame is the panel's own box, so the picture is the same as with the switch off. We chose this over giving every
+  part a frame and merging the borders of neighbours: frames appear only where the screen shows a gap, and the default picture is
+  the old one by construction. All frames come from one list in `hudpanel.rml`, with the same markup and the `ui/hud.rcss` rules
+  (`.frame-inner`) as before; the frame of a part out of the panel takes the part's stacking order, opacity and visibility.
+- **Gaps.** Where a part stood before it was moved, the map shows and takes clicks.
+- **Opacity.** The background of every frame is at the `SidebarOpacity` percent. A part's own `Opacity` fades its frame and what
+  it shows; a part left in the panel fades only what it shows.
+- **Order.** Parts out of the panel are drawn over the panel's frames, the buttons lowest and the build area highest.
+- **Clicks.** The game keeps its gadgets and the sidebar surface where the panel holds every part (`Hud_Layout`). `Hud_Panel_Place`
+  lists the pieces the screen shows, topmost first: each part out of the panel, then the frames left in it. A point inside a
+  piece becomes the point of the laid-out panel under it, and reaches a gadget only inside that part; a frame left in the panel
+  never reaches the gadgets of a part out of it, and a point the screen shows no piece at reaches the map. The classic sidebar and
+  the panel with the switch off are a single piece, so the same code serves them. Clicks, right clicks, the wheel, the hover cursor
+  and the keys therefore work on a moved part as on the panel: the radar moves the view or orders the selection, a right click on
+  a cameo holds and cancels, and the tab and command keys work.
+- **Tooltips.** A tooltip of a part stands beside the frame under the pointer, on its left, or on its right when the screen has
+  no room on the left.
+- **Rows.** The cameo grid shows the most rows that fit above the bottom of the screen at the build area's frame, wherever the
+  build area stands.
+- **Mods.** A mod's `hud.ini` may give a part default settings in its section, such as `[radar]` `DefaultOffsetY=564`. They apply
+  only while the switch is on; with it off the part stays in the panel.
+- **Classic style.** The classic sidebar stays one element. The Interface page lists the parts there, with the switch on, with the
+  reason "The classic sidebar moves as one element, so these settings do not apply."
+
+The autotest step `panelframes` writes the frames. The scripts `hud-parts-radar` (the radar alone in the bottom right corner),
+`hud-parts-moved` (the buttons at the left edge, the readouts moved, scaled and faded, the build area hidden), `hud-parts-rows`,
+`hud-parts-mod` and `hud-parts-mod-off`, `hud-parts-page` (the Interface page) and `hud-parts-clicks` (every part in the panel, with
+the log of `hud-panel-clicks`) test it.
+
 ### What a changed picture costs
 
 The game's own drawing reaches a document through `UIHudPictureClass`, which the build panel (radar, power bar, cameo grid) and
@@ -336,7 +391,9 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 | `Modern`, `Classic` | The placement in each interface style, below. |
 | `Settings` | The settings the player can give the element: offset, scale, opacity, visible. |
 | `Layer` | The drawing order; a higher layer draws over a lower one. |
-| `Parent` | The element this one is a part of. A part takes its parent's scale for its lengths and its offsets from its anchor, and its parent's opacity and visibility, so the build panel's parts move and scale with the panel. A part whose rectangle the old code reports stands where the parent's box shows the parent's default box. A part has no settings of its own yet. In a style where the parent is absent, the part follows nothing. |
+| `Parent` | The element this one is a part of. A part takes its parent's scale for its lengths and its offsets from its anchor, and its parent's opacity and visibility, so the build panel's parts move and scale with the panel. A part whose rectangle the old code reports stands where the parent's box shows the parent's default box. In a style where the parent is absent, the part follows nothing. |
+| `Part` | One of the build panel's parts that `HudSeparateParts` lets the player move on its own ([above](#moving-the-panels-parts)). Its own offset and scale move it, and the elements whose parent it is, after the layout places it in the panel; the rules of other elements never see them. |
+| `PartOnly` | The element only groups others into a part, as `build-area` does. The `hudlayout` log leaves it out while `HudSeparateParts` is off. |
 | `ClassicParent` | The parent in the classic style, when it differs: the build panel's parts are parts of the classic `sidebar` there. |
 | `TakesClicks` | A click inside the element goes to it and never reaches the map. `Point_Over_Map` reads it for every element, and a document element with the flag gets the mouse from the shell. |
 
@@ -361,7 +418,7 @@ the element's scale), up to another element's edge, or measured from what the el
 timers, held by their bottom edge, grow upward. An element anchored to another element moves with it.
 
 The table lists the map; the build panel and its parts (`button-row`, `panel-buttons`, `options-button`, `radar`,
-`readouts`, `credits`, `power-readout`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
+`readouts`, `credits`, `power-readout`, `build-area`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
 `object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
 layout places the build panel, its parts, the classic sidebar, the modern command bar, the timers, the messages, the replay label,
@@ -401,7 +458,7 @@ automatic scale is 1 and 2 (`hud-offset-units`). A change of the `InterfaceScale
 panels with it, so an offset keeps its size relative to them.
 
 The timers, the messages, the replay label, the counts, the frame graph, the performance overlay, the modern command bar, the build
-panel and the classic sidebar take settings. With `HudFramework=yes` the documents follow them, and the graph and the overlay follow them as far as they can (see above). With `HudFramework=no` the old drawing
+panel and the classic sidebar take settings, and with `HudSeparateParts=yes` the build panel's four parts do too. With `HudFramework=yes` the documents follow them, and the graph and the overlay follow them as far as they can (see above). With `HudFramework=no` the old drawing
 ignores them and stands at its default place, while `hudlayout` still reports the rectangle the settings give. The build panel's
 `Opacity` applies to the whole panel; the opacity of its background stays the `SidebarOpacity` key, and its rows the
 `SidebarRows` key.
@@ -412,9 +469,12 @@ The Interface page of the settings screen is made from the element table; no ele
 tab of the Settings screen in the modern menu style. In the classic menu style it opens from the Interface layout button
 of the options page at the main menu, and from the Interface button of the Game Controls dialog in a game. It holds:
 
-- the `HudFramework` switch, labelled as experimental, from its row in `Settings[]`;
+- the `HudFramework` switch and the `HudSeparateParts` switch, each labelled as experimental, from their rows in `Settings[]`;
+  the second is greyed while the first is off;
 - the list of elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
-  its `Name` with the dashes turned to spaces);
+  its `Name` with the dashes turned to spaces). The build panel's parts are listed only while the `HudSeparateParts` switch on
+  the page is ticked, under the build panel, indented and marked by a bar at their left; unticking it takes them off the list
+  and picks the build panel if a part was picked;
 - the controls of the picked element: horizontal and vertical position, size, opacity and whether it is shown, each only
   when the element's `Settings` field names it, from the same generated rows the settings file keys are made from;
 - Reset element, which puts back the picked element's defaults, and Reset all, which puts back every element's.
@@ -433,7 +493,7 @@ corner and its name above it, drawn as shapes in white with a black edge, so it 
 outline moves the element: the offsets follow the pointer in whole interface units, a screen edge or the screen's
 centre pulls the element's matching edge or centre when it is within 6 units, and at least 16 units of the element
 (or all of a smaller one) stay on the screen. With the outline focused, the arrow keys move the element 1 unit, and
-Shift 10. An element with no size now, such as the timers with none running, is marked as a box of 48 by 14 units held
+Shift 10. A part of the build panel is outlined and dragged by its frame, so the frame snaps to the screen's edges. An element with no size now, such as the timers with none running, is marked as a box of 48 by 14 units held
 to the same edge. At the main menu the page draws a mock of the screen at the current frame size instead, with the
 build panel, the elements that take settings, and the picked one marked in the same way. The mock follows the controls
 as the outline does. The mock does not take a drag.
@@ -499,6 +559,9 @@ The settings the player sees stand on top of the mod's defaults. A key the playe
 default, Reset element on the Interface page returns the mod's default, and a saved settings file leaves out a value
 that equals the mod's default, so a mod's change of default reaches a player who never moved the element. A player's
 own value, including one equal to the built-in default, stays in the file.
+
+The build panel's parts (`button-row`, `radar`, `readouts`, `build-area`) take the `Default` keys too. Their defaults apply only
+while `HudSeparateParts` is on; with it off every part stays in the panel ([Moving the panel's parts](#moving-the-panels-parts)).
 
 ### Documents and styles
 
