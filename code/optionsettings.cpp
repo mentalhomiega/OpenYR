@@ -231,6 +231,11 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "ShowFrameGraph",
 		.Flag = &OptionsClass::ShowFrameGraph, .Default = false,
 	},
+	{
+		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
+		.Section = "Options", .Key = "ClassicGameSpeeds",
+		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,
+	},
 };
 
 }

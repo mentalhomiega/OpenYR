@@ -281,6 +281,7 @@ struct Old_Gpu
 	int SidebarOpacity = 80;
 	bool ShowFPS = false;
 	bool ShowFrameGraph = false;
+	bool ClassicGameSpeeds = false;
 };
 
 
@@ -322,6 +323,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 80), 0, 100);
 	old.ShowFPS = ini.Get_Bool("Video", "ShowFPS", old.ShowFPS);
 	old.ShowFrameGraph = ini.Get_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
+	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 }
 
 
@@ -357,6 +359,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
 	ini.Put_Bool("Video", "ShowFPS", old.ShowFPS);
 	ini.Put_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
+	ini.Put_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 }
 
 
@@ -418,9 +421,9 @@ void Test_Real_Table(void)
 		"GpuRender", "SoftShadows", "SoftShadowRadius", "Shockwaves", "Bloom", "BloomStrength", "WaterRipples", "WaterRippleStrength",
 		"CloudShadows", "CloudShadowStrength", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "Weather", "WeatherStrength",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "HudFramework",
-		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph",
+		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds",
 	};
-	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys");
+	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys and the game speed switch");
 
 	std::vector<UISettingRow> rows = UI_Setting_Rows(settings, "graphics", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
 	std::vector<std::string> labels;
