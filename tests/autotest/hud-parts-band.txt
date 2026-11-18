@@ -1,0 +1,89 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-parts-band.txt -Width 1280 -Height 720 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes`nHudSeparateParts=yes`n[HudRadar]`nOffsetX=-700" -Filter "AUTOTEST   (panelframe|selected|where|tooltip|cameradir)|Exception"
+; Map input over a part that HudSeparateParts moved out of the panel, at 1280x720. The radar stands at 336,38 238x112 in a frame at
+; 330,32 250x124, over the map. The rest of the panel stays at the right: its frames are 1030,0 250x40 and 1030,148 250x264, so the
+; map shows in the gap between them, where the radar used to stand. Five units, at the window pixels cellpixel gives for them:
+; MTNK under the radar's frame (430,105), E2 left of it (250,105), GGI right of it (730,105), FV below it (460,210) and E1 in
+; the gap at the right (1150,105).
+; 1. A band from 200,60 to 800,230 passes over the radar's frame: it selects E2, GGI and FV and skips MTNK under the frame.
+; 2. A band from 200,60 that ends on the frame at 500,120 selects E2 and skips MTNK.
+; 3. With E1 selected, a press on the frame's margin at 333,100, dragged to 800,230 and released there, starts no band: E1 stays selected.
+; 4. With GGI selected, a click on the margin orders nothing and a press on it released on the map orders nothing: GGI
+;    keeps Guard and stays selected. A right click on the margin leaves it selected.
+; 5. A band from 900,100 to 1250,130 over the gap selects E1: the gap is map, so a unit there is not hidden. A click in the gap at
+;    1150,70 with GGI selected orders it to move, and a right click in the gap deselects.
+; 6. Edge scrolling follows the screen's edge, as it does beside and over the classic sidebar: with the pointer at the right edge
+;    over the panel's lower frame (1279,300) the view scrolls right.
+; The tooltip of the gap and of the frame's margin is none: the map has no tooltip.
+; Expected: selected 3: E2 GGI FV at 90, selected 1: E2 at 130, selected 1: E1 at 170, GGI Guard and selected at 230 to 260,
+; selected 1: E1 at 300, GGI Move at 330 and selected 0 at 350, cameradir 1 0 at 390.
+; Before the fix the keep-out for a band was the whole panel's box, so cases 1 and 2 also select MTNK and case 5 selects nothing.
+; Regress: capped edge scrolling distance depends on the system clock
+10 view 46 40
+15 reveal
+20 own MTNK 35 36
+21 own E2 32 39
+22 own GGI 40 31
+23 own FV 39 39
+24 own E1 47 24
+30 panelframes
+40 tooltip 1150 70
+41 tooltip
+42 tooltip 333 100
+43 tooltip
+60 windowpress 200 60
+61 hold 01
+62 windowmove 400 150
+63 windowmove 800 230
+64 windowmove 800 230
+65 windowrelease 800 230
+66 release 01
+90 selected
+100 windowpress 200 60
+101 hold 01
+102 windowmove 400 100
+103 windowmove 500 120
+104 windowmove 500 120
+105 windowrelease 500 120
+106 release 01
+130 selected
+140 select E1
+141 windowpress 333 100
+142 hold 01
+143 windowmove 500 160
+144 windowmove 800 230
+145 windowmove 800 230
+146 windowrelease 800 230
+147 release 01
+150 where E1
+170 selected
+200 select GGI
+205 where GGI
+210 windowclick 333 100
+220 where GGI
+225 selected
+230 windowpress 333 100
+235 windowrelease 700 300
+240 where GGI
+245 selected
+250 windowrightclick 333 100
+255 selected
+260 where GGI
+280 windowpress 900 100
+281 hold 01
+282 windowmove 1100 120
+283 windowmove 1250 130
+284 windowmove 1250 130
+285 windowrelease 1250 130
+286 release 01
+300 selected
+310 select GGI
+320 windowclick 1150 70
+330 where GGI
+340 windowrightclick 1150 70
+350 selected
+360 view 46 40
+363 cameradir
+364 windowmove 1279 300
+380 cameradir
+385 windowmove 640 360
+390 quit

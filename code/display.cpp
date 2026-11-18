@@ -2192,19 +2192,23 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 void Bandbox_Selection_Callback(ObjectClass *object);
 
 /// <summary>
-/// Gives the part of the tactical view that the modern build panel or the floating classic sidebar covers, in view
-/// coordinates. A rubber band passes over this area without selecting what is drawn under it.
+/// Gives the parts of the tactical view that the modern build panel or the floating classic sidebar covers, in view
+/// coordinates: each piece the screen shows, so the gap a moved part leaves is not in it. A rubber band passes over these
+/// areas without selecting what is drawn under them.
 /// </summary>
-/// <returns>The panel's rectangle, or an empty rectangle while the classic sidebar stands beside the view.</returns>
-static Rect Modern_Panel_View_Rect(void)
+/// <returns>The rectangles of the shown pieces, or none while the classic sidebar stands beside the view.</returns>
+static std::vector<Rect> Panel_View_Rects(void)
 {
+	std::vector<Rect> rects;
 	if (!Map_Under_Hud()) {
-		return(Rect(0, 0, 0, 0));
+		return(rects);
 	}
-	Rect const panel = Hud_Panel_Place().Shown;
-	Point2D const top_left = Screen_To_View_Point(Point2D(panel.X, panel.Y));
-	Point2D const bottom_right = Screen_To_View_Point(Point2D(panel.X + panel.Width, panel.Y + panel.Height));
-	return(Rect(top_left.X, top_left.Y, bottom_right.X - top_left.X, bottom_right.Y - top_left.Y));
+	for (Rect const & area : Hud_Panel_Covered_Rects()) {
+		Point2D const top_left = Screen_To_View_Point(Point2D(area.X, area.Y));
+		Point2D const bottom_right = Screen_To_View_Point(Point2D(area.X + area.Width, area.Y + area.Height));
+		rects.push_back(Rect(top_left.X, top_left.Y, bottom_right.X - top_left.X, bottom_right.Y - top_left.Y));
+	}
+	return(rects);
 }
 
 /***********************************************************************************************
@@ -2320,8 +2324,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 				Unselect_All();
 			}
 
-			Rect const panel = Modern_Panel_View_Rect();
-			TacticalMap->Select_Rubber_Band(Bandbox_Selection_Callback, panel.Is_Valid() ? &panel : NULL);
+			TacticalMap->Select_Rubber_Band(Bandbox_Selection_Callback, Panel_View_Rects());
 			TechnoClass::Reset_Action_Line_Timer();
 
 			IsRubberBand = false;

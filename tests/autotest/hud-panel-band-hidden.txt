@@ -1,0 +1,25 @@
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/hud-panel-band-hidden.txt -Width 1280 -Height 720 -Country 0 -Seconds 60 -Settings "[Options]`nHudFramework=yes`n[HudBuildPanel]`nVisible=no" -Filter "AUTOTEST   (selected|where)|Exception"
+; A band over a hidden build panel at 1280x720. Nothing of the panel is drawn or takes a click, so the map shows where it stood and a
+; band selects the units there. E1 stands at 1150,105 (cell 47,24), where the panel's radar would be, and GGI at 1150,255 (cell 52,29)
+; where its cameo grid would be.
+; 1. A band from 900,60 to 1250,300 selects E1 and GGI.
+; 2. A click at 1150,200 with E1 selected, where the panel stood, orders it to move there.
+; Expected: selected 2: E1 GGI at 70, E1 Move to 50,27 at 105.
+10 view 46 40
+15 reveal
+20 own E1 47 24
+21 own GGI 52 29
+60 windowpress 900 60
+61 hold 01
+62 windowmove 1100 200
+63 windowmove 1250 300
+64 windowmove 1250 300
+65 windowrelease 1250 300
+66 release 01
+70 selected
+80 select E1
+85 selected
+90 windowclick 1150 200
+100 windowclick 1150 200
+105 where E1
+140 quit
