@@ -5,7 +5,7 @@
 ; moves the view; with a GI selected a left click orders it there and a right click leaves the order as it was, as on the docked
 ; radar (hud-panel-clicks). A cameo click starts a GI, a right click holds it and a second one cancels it. The cameo's tooltip stands
 ; left of the panel. A click where the radar used to stand reaches the map and orders the GI there.
-; Regress: unit moves depend on the system clock
+; Regress: capped the radar opens by the clock, and unit moves depend on it
 ; Expected: panelframe panel 1030,0 250x40, panelframe panel 1030,148 250x264, panelframe radar 1030,596 250x124; radar 1036,602
 ; 238x112; the camera moves after the first radar click; queuestate E1 pending 1, then on hold, then gone; the GI's nav after the
 ; left click on the radar, the same nav after the right click, and a new nav near the top right of the view after the last click.

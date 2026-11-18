@@ -182,17 +182,11 @@ static int Hud_Max_Rows(void)
 }
 
 
-// The frame that holds the cameo grid: the panel's, or the build area's own while it is out of the panel.
+// A frame whose bottom edge is that of the frame round the cameo grid: the panel's, or with HudSeparateParts the build area's
+// own frame, which ends where the panel does while the build area is in it.
 static Rect Grid_Frame(HudLayoutClass & layout)
 {
-	std::span<HudElementId const> const parts = Hud_Panel_Parts();
-	unsigned const grid = 1u << (std::find(parts.begin(), parts.end(), HUD_BUILD_AREA) - parts.begin());
-	for (HudPanelFrame const & frame : layout.Panel_Frames(layout.Moved_Parts())) {
-		if ((frame.Parts & grid) != 0) {
-			return(frame.Box);
-		}
-	}
-	return(layout.Box(HUD_BUILD_PANEL));
+	return(Hud_Separate_Parts_On() ? layout.Part_Frame(HUD_BUILD_AREA) : layout.Place(HUD_BUILD_PANEL).Box);
 }
 
 
