@@ -110,7 +110,7 @@ a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 ## Document-drawn HUD (trial)
 
 `[Options] HudFramework=yes` draws the superweapon and mission timers, the messages, the replay label, the ShowFPS counts,
-the modern command bar and the modern build panel from RmlUi documents in `ui/`, shows the classic sidebar and the classic command strip through documents, and
+the modern command bar and the modern build panel from RmlUi documents in `ui/`, shows the classic sidebar, the classic command strip and the classic credits through documents, and
 places the frame graph and the performance overlay by their element settings. The default `no` loads no document and draws as before. The switch is on the Interface page
 of the settings ([below](#the-interface-page)), and a change takes effect on the next interface pass.
 
@@ -125,7 +125,8 @@ of the settings ([below](#the-interface-page)), and a change takes effect on the
 | `command-bar` | document | `hudcommandbar.rml` | The buttons of the [AdvancedCommandBar] list in the modern interface. |
 | `command-bar` (classic) | document | `hudcommandstrip.rml` | The classic command strip as the game draws it on a surface of its own ([below](#the-classic-command-strip)). |
 | `build-panel` | document | `hudpanel.rml` | The modern build panel: its frame, background, buttons, readouts, tabs and scroll buttons, with the radar, the power bar and the cameo grid as the game draws them. |
-| `sidebar` | game | `hudsidebar.rml` | The classic sidebar as the game draws it on the sidebar surface ([below](#the-classic-sidebar)). |
+| `sidebar` | game | `hudsidebar.rml` | The classic sidebar as the game draws it on the sidebar surface ([below](#the-classic-sidebar)), without the credits' rows. |
+| `credits` (classic) | document | `hudcredits.rml` | The classic credits readout as the game draws it on a surface of its own ([below](#the-classic-credits)). |
 
 The messages, the timers, the replay label and the counts share `UIHudLinesClass` (`code/ui/hud/uihudlines.h`) and `ui/hudlines.rcss`: a subclass gives its
 lines, and the base class places them at the element's anchor, held to the edges its rules hold it to. A list held by its bottom
@@ -300,7 +301,7 @@ the log of `hud-panel-clicks`) test it.
 ### What a changed picture costs
 
 The game's own drawing reaches a document through `UIHudPictureClass`, which the build panel (radar, power bar, cameo grid) and
-the classic sidebar (eight bands) and the classic command strip (one picture) share. After each frame's drawing it does the following, and stops at the first step that has
+the classic sidebar (eight bands), the classic command strip and the classic credits (one picture each) share. After each frame's drawing it does the following, and stops at the first step that has
 nothing to do:
 
 1. `UIHudSurfaceWatchClass` compares the change count of the sidebar surface, or of the command strip's (`DSurface::Change_Count`, which every lock, blit
@@ -323,7 +324,7 @@ about 90 KB. The script `hud-surface-update-shots` takes pictures of a countdown
 In the classic interface style with the framework on, the `sidebar` element is the whole classic column: the credits, the radar,
 the buttons, the tabs, the cameos and the power bar, 168 frame pixels wide and as tall as the screen, at its right edge. The game
 keeps drawing the column on the sidebar surface, and its gadgets keep their places in the column. The document `hudsidebar.rml`
-shows the surface where the layout puts the element, in eight `<surface>` elements, each a band of its rows, and sends a band
+shows the surface where the layout puts the element, in eight `<surface>` elements, each a band of its rows below the credits' 16 (the credits' document shows those), and sends a band
 again only when its pixels changed, so a cameo's countdown sends the rows of one cell. The pixels are widened to 8 bits a channel as the presenter widens the frame's at that moment (`Video_Frame_Replicates_Bits`:
 the GPU repeats each channel's top bits, but a frame drawn over a map layer is widened as `Rgb565_Widen` does) and sampled by point, so at the
 default settings the screen is the same pixel for pixel as with the framework off; the script `classic-sidebar-shots` takes the
@@ -342,8 +343,8 @@ pictures to compare. At a fractional scale, point sampling leaves pixels of unev
 - **Tooltips:** a sidebar gadget's tooltip is shown at the point of the column, so it moves and scales with the sidebar. The
   `tooltip` step logs its box in the column's pixels.
 
-The timers, the messages, the tooltip and the command strip ([below](#the-classic-command-strip)) are documents in both
-styles, and at the default settings the classic screen is pixel-identical to the framework off, except that the picture of a tooltip at a fractional interface scale (such as 1.875 at 3840x2160 in a window
+The timers, the messages, the tooltip, the command strip ([below](#the-classic-command-strip)) and the credits
+([below](#the-classic-credits)) are documents in both styles, and at the default settings the classic screen is pixel-identical to the framework off, except that the picture of a tooltip at a fractional interface scale (such as 1.875 at 3840x2160 in a window
 smaller than the screen) differs from the old drawing's by a pixel at the edges of the glyphs and the border, because the
 document scales the text and the border itself where the old drawing's frame was scaled as a picture.
 
@@ -381,6 +382,36 @@ pixel as with the framework off; the script `classic-strip-shots` takes the pict
 The scripts `classic-strip-layout`, `classic-strip-clicks`, `classic-strip-scaled-clicks`, `classic-strip-tooltip`,
 `classic-strip-tooltip-scaled`, `classic-strip-map`, `classic-strip-hidden` and `interface-page-classic-strip` test it, and
 `classic-strip-perf` measures its cost ([PERFORMANCE.md](PERFORMANCE.md#classic-command-strip-document)).
+
+### The classic credits
+
+In the classic interface style with the framework on, the `credits` element is the readout in the top 16 rows of the sidebar's
+column: the plate and the count of credits, 168 frame pixels wide, or the elapsed time of an observer. The game draws it on a
+surface of its own (`CreditsSurface`, 168 by 16), and only when the count moves, when a mission timer runs, or when the surface
+is made again. `CreditClass` still counts the display up and down and plays the tick sounds as before. The document
+`hudcredits.rml` shows the surface in one `<surface>` element where the layout puts the element, and sends it as the sidebar's
+bands are sent ([What a changed picture costs](#what-a-changed-picture-costs)). At the default settings the screen is the same
+pixel for pixel as with the framework off; the script `classic-credits-shots` takes the pictures to compare.
+
+- **Place:** the layout places the element like any other: its top left corner at the sidebar's, 168 by 16 frame pixels, at the
+  sidebar's scale. Its offset, size, opacity and visible settings (`[HudCredits]`) apply in the classic style only. The modern
+  build panel shows the credits inside its `readouts` part, and the Interface page lists the element there with the reason. The
+  credits' opacity and visibility come on top of the sidebar's, so a faded or hidden sidebar fades or hides them too. A mod's
+  `[credits.Classic]` may place the element with the axis keys; `Absent=yes` is refused, since the game draws the credits on the
+  sidebar when their document is not up.
+- **Sidebar:** the sidebar's document shows the rows below the readout, so a moved, scaled or hidden readout leaves a gap there
+  where the map shows. Any setting of the credits other than the defaults makes the map float, as one of the sidebar or the
+  command strip does ([the classic sidebar](#the-classic-sidebar)).
+- **Clicks:** the readout has no gadget. A point it covers reaches none (`Hud_Credits_Place`), and nothing under it takes a
+  click or a band; with `Visible=no` it covers nothing. The sidebar's own piece leaves out its top rows, so a click in the
+  gap goes to the map (`Point_Over_Map`) and a rubber band over it selects what stands there. A shown readout takes clicks
+  away from the map and a rubber band skips the units under it (`Hud_Panel_Covered_Rects`).
+- **Layers:** the credits' document stands over the sidebar's.
+
+The scripts `classic-credits-layout`, `classic-credits-moved`, `classic-credits-clicks`, `classic-credits-scaled-clicks`,
+`classic-credits-hidden`, `classic-credits-map`, `interface-page-classic-credits` and `hud-mod-classic-credits` test it, and
+`classic-credits-perf` and `classic-credits-idle-perf` measure its cost
+([PERFORMANCE.md](PERFORMANCE.md#classic-credits-document)).
 
 The tooltip is a document with `HudFramework=yes` in both interface styles. `HudFramework=no` keeps the
 old drawing, which `CCToolTip::Draw` leaves out while the document is up. The tooltip manager keeps the timing as before: the
@@ -471,8 +502,8 @@ The table lists the map; the build panel and its parts (`button-row`, `panel-but
 `readouts`, `credits`, `power-readout`, `build-area`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
 `object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
-layout places the build panel, its parts, the classic sidebar, the command bar in both styles, the timers, the messages, the replay label,
-the counts, the frame graph and the performance overlay. The classic sidebar's parts are reported from the old code; the rest
+layout places the build panel, its parts, the classic sidebar and credits, the command bar in both styles, the timers, the messages, the replay label,
+the counts, the frame graph and the performance overlay. The classic sidebar's parts, other than the credits, are reported from the old code; the rest
 have no rectangle yet.
 
 ### Adding an element
@@ -532,7 +563,7 @@ of the options page at the main menu, and from the Interface button of the Game 
 An element whose settings are ignored stays in the list with a one-line reason under its name, struck through, and its
 controls are greyed. The reason is "Turn on the document-drawn HUD to use these settings." while the switch on the page is
 off, a note that the classic interface draws the element itself when its kind in the interface style is `old`, and a note
-that the interface style does not show the element when it is absent there, as the classic sidebar is in the modern style.
+that the interface style does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
 
 Each change goes through the settings preview hook: the page previews the changed key, so the element moves, grows or
 fades on the screen as the control moves, and Back reverts every preview. OK keeps the settings of every element and the
@@ -596,7 +627,7 @@ lists it with the reason "This interface style does not show this element". `Abs
 `left-of-panel`, `above-element` or `under-pointer`.
 
 Only an element the built-in table places by the layout in a style takes axis keys there, and only such an element can be
-a `Target` or `SizeTarget`. The classic sidebar element (kind `game`, placed by the table) takes axis keys in `[sidebar.Classic]` like any other, and so does the classic command strip in `[command-bar.Classic]`; the elements the old code places, such as the parts of the sidebar, keep their placement. `Absent=yes` is refused for the sidebar, since `Absent` works only for document elements, and for the classic command strip, since the game draws it when its document is not up.
+a `Target` or `SizeTarget`. The classic sidebar element (kind `game`, placed by the table) takes axis keys in `[sidebar.Classic]` like any other, and so does the classic command strip in `[command-bar.Classic]` and the classic credits in `[credits.Classic]`; the elements the old code places, such as the other parts of the sidebar, keep their placement. `Absent=yes` is refused for the sidebar, since `Absent` works only for document elements, and for the classic command strip and the classic credits, since the game draws them when their documents are not up.
 
 A key or section the reader does not know, a value out of its range or of the wrong form, and a rule that cannot work
 is logged as an `INI check:` line naming the file, section, key and value, and the built-in value stays. A rule that

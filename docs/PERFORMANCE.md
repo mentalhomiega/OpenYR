@@ -1054,6 +1054,18 @@ The classic command strip is drawn on a surface of its own, and only when it cha
 
 With production running the strip costs 0.14 ms less in `draw.hud` (the backdrop) and 0.03 ms less in `draw.ui` (the buttons, drawn by the gadget list) a game frame, and the document sends nothing for it: the upload counters are those of the sidebar alone. With nothing changing, neither build redraws the strip and the phases are the same. At 2160 the first version of the strip document lowered the game frame rate from 281 to 247 (medians of six alternating runs): the cheaper frames let presents outrun the display, and each present then waited for it ([Presents faster than the display](#presents-faster-than-the-display)). With presents paced on the nanosecond clock the same script runs at 733, and `draw.hud` after the first five seconds reads 0.03 to 0.05 ms against 0.17 to 0.18 ms before the strip document. At 1080 the display's 240 presents a second hides the saving in the frame rate.
 
+### Classic credits document
+
+The classic credits readout is drawn on a surface of its own, and only when the count moves or a mission timer runs, and its document shows that surface ([INGAME_UI.md](INGAME_UI.md#the-classic-credits)). Before, the readout was the top 16 rows of the sidebar surface, so every change of the count made the sidebar's first band compare its rows and the document send the changed ones. Both builds below have `HudFramework=yes` and the classic interface style, and the sidebar is a document in both. At 1920x1080, uncapped, medians of three alternating runs, one build after the other (`classic-credits-perf`: the count rises and falls on nearly every game frame; `classic-sidebar-perf`: production, where each purchase moves the count; `classic-credits-idle-perf`: nothing changes):
+
+| Script | Build | Game frames/s | `frame.ui` ms | `draw.hud` ms | `draw.ui` ms | `present.ui` ms | UI upload per second |
+|---|---|---|---|---|---|---|---|
+| Count changing | before / after | 1441 / 1472 | 0.01 / 0.02 | 0.02 / 0.02 | 0.03 / 0.01 | 0.00 / 0.00 | 5.6 MB / 5.8 MB |
+| Production | before / after | 995 / 998 | 0.02 / 0.025 | 0.21 / 0.215 | 0.04 / 0.03 | 0.00 / 0.00 | 9.1 MB / 6.3 MB |
+| Idle | before / after | 1578 / 1550 | 0.01 / 0.02 | 0.01 / 0.01 | 0.01 / 0.01 | 0.00 / 0.00 | none / none |
+
+While the count changes, the document sends the readout's changed rows, the same bytes a game frame (3.9 KB) as the sidebar's first band did, and `draw.ui` falls by 0.02 ms because the sidebar's bands are compared without the readout's rows. With production the upload falls by a third: a band sends the rows from its first to its last changed row, so a change of the count and one lower in the same band (the radar) sent everything between them, and now each sends its own rows. The rates are inside the run-to-run spread. While nothing changes the document sends nothing, as before; the one extra document costs about 0.01 ms a frame in RmlUi's update pass (`frame.ui` reads 0.01 before and 0.02 after, and the idle frame rate is 1.8 percent lower, with other games running on the machine). The document places itself again only when its box or the frame's scale changed.
+
 ## Game logic on a large Mental Omega mission
 
 On the Mental Omega Epsilon mission ETOTAL, played without input to frame 6,000 at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and the Perf lines on, a game frame's logic took 5.0 to 5.7 ms on average. About 2,800 objects run their AI each frame. Where it went, from the Perf lines and a sampling profiler that recorded the function and its caller about once a millisecond while logic ran:
