@@ -584,6 +584,11 @@ picked element reaches under the tab column, both go to the right edge, the tab 
 under the panel, both go to the left edge, the panel beside the tab column. An element under both leaves the page where
 it is (`interface-page-dock`).
 
+The page fits at 800x600, 1280x720, 1920x1080 and 3840x2160, in the menu and in a game: the Back and OK buttons stand at the
+panel's bottom edge, each slider's value stays inside the panel, and the element list takes the height the controls leave, down
+to three rows. Below that the part above the footer scrolls. `interface-page-fit` and `interface-page-fit-ingame` pin the
+boxes with `ui inside`.
+
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
 `interface-page-classic-ingame`, `interface-page-classic-sidebar` and `interface-page-dock` in `tests/autotest/`.

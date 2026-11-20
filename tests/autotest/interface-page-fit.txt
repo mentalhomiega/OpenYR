@@ -1,0 +1,31 @@
+; The Interface page from the main menu fits the screen: the Back and OK buttons, the value beside each slider and the element list lie wholly inside the panel, and the list takes the height the controls leave.
+; Each AUTOTEST inside line ends in 1 when the box is inside. Run once per size, a script run at 800x600, 1280x720, 1920x1080 and 3840x2160 (scripts/run_autotest.ps1 -Menus -MenuStyle Modern).
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-page-fit.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nHudFramework=yes`r`nHudSeparateParts=yes" -Filter "AUTOTEST inside|no such|Exception"
+; Expected: every line ends in 1; the list (elements) is at least 96 dp high, about 4 times the height of one row at the smallest size.
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-radar
+ui wait 500
+ui inside footer-cancel hudpanel
+ui inside footer-ok hudpanel
+ui inside elements hudpanel
+ui inside value-offset-x hudpanel
+ui inside value-offset-y hudpanel
+ui inside value-scale hudpanel
+ui inside value-opacity hudpanel
+ui shot fit-interface-menu
+ui click element-build-panel
+ui wait 500
+ui inside footer-cancel hudpanel
+ui inside footer-ok hudpanel
+ui inside elements hudpanel
+ui inside value-offset-x hudpanel
+ui inside value-offset-y hudpanel
+ui inside value-scale hudpanel
+ui inside value-opacity hudpanel
+ui shot fit-interface-menu-panel
+ui quit

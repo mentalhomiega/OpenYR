@@ -447,6 +447,8 @@ The menu script step `ui inside <id> [<container id>]` logs `AUTOTEST inside <id
 element's box lies wholly inside the container's box (the screen when no container is named), and `: 0` when any edge falls
 outside. The sizes are in pixels, so they change with the window size; `tests/autotest/menu-layout-fit.txt` uses it to keep
 the title menu's version text and the Settings footer buttons on screen.
+`interface-page-fit.txt` and `interface-page-fit-ingame.txt` use it for the Interface page's footer buttons, element list
+and slider values (the span `value-<setting id>` beside each slider) inside the panel.
 
 ### File paths
 

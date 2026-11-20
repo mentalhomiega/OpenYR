@@ -97,7 +97,25 @@ body.page-hud #tabs
 	background-color: #0a0814f0;
 	border-left: 1dp #4d3d6b;
 	pointer-events: auto;
+	display: flex;
+	flex-direction: column;
+}
+
+/* The footer buttons stand at the panel's bottom edge on every screen size. Everything above them shares the rest of
+   the height: the element list takes what the controls leave, down to three rows, and below that the part above the
+   footer scrolls. */
+body.page-hud #hudscroll
+{
+	flex: 1 1 0px;
+	min-height: 0px;
+	display: flex;
+	flex-direction: column;
 	overflow-y: auto;
+}
+
+body.page-hud #hudscroll > *
+{
+	flex: 0 0 auto;
 }
 
 body.page-hud .setting
@@ -105,21 +123,24 @@ body.page-hud .setting
 	display: flex;
 	flex-direction: row;
 	align-items: center;
+	flex-wrap: nowrap;
 	width: 100%;
-	margin: 0 0 3dp 0;
-	padding: 2dp 6dp;
+	height: 30dp;
+	min-height: 0;
+	margin: 0 0 2dp 0;
+	padding: 1dp 6dp;
 }
 
 body.page-hud .setting > .caption
 {
-	flex: 0 0 130dp;
-	width: 130dp;
+	flex: 0 0 120dp;
+	width: 120dp;
 	line-height: 22dp;
 }
 
 body.page-hud .setting > input[type='range']
 {
-	width: 170dp;
+	width: 160dp;
 	height: 22dp;
 	margin: 0 8dp 0 0;
 }
@@ -129,6 +150,7 @@ body.page-hud .setting > .value
 	width: 56dp;
 	margin: 0;
 	line-height: 22dp;
+	white-space: nowrap;
 }
 
 body.page-hud label.check.setting > .caption
@@ -153,7 +175,9 @@ body.page-hud .section
 body.page-hud #elements
 {
 	width: 100%;
-	height: 184dp;
+	height: auto;
+	min-height: 96dp;
+	flex: 1 1 120dp;
 	margin-bottom: 4dp;
 }
 
