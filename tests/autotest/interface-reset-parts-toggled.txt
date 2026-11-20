@@ -1,0 +1,119 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-reset-parts-toggled.txt -Width 1280 -Height 720 -Seconds 150 -Settings "[Options]`nInterfaceStyle=Modern`nHudFramework=yes`nHudSeparateParts=yes" -Filter "AUTOTEST hudlayout (build-panel|button-row|radar|readouts|build-area|messages|timers)|AUTOTEST settingsfile|no such|Exception"
+; Reset all after the separate parts switch is unticked: the panel and its parts are moved with the switch ticked, the switch is unticked, the messages are moved, and Reset all puts back the panel, the parts that are no longer listed and the messages.
+; Expected: the second group of hudlayout lines is the default layout; after OK the settings file holds HudSeparateParts no, the defaults for the panel and the messages and no key for the parts, and the third layout is the default again.
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-build-panel
+ui wait 300
+ui set offset-x -124
+ui wait 100
+ui set offset-y 594
+ui wait 100
+ui set scale 60
+ui wait 100
+ui set opacity 41
+ui wait 200
+ui click element-button-row
+ui wait 300
+ui set offset-x 20
+ui wait 100
+ui set offset-y 30
+ui wait 100
+ui set scale 150
+ui wait 100
+ui set opacity 70
+ui wait 200
+ui click element-radar
+ui wait 300
+ui set offset-x 15
+ui wait 100
+ui set offset-y 40
+ui wait 100
+ui set scale 120
+ui wait 100
+ui set opacity 60
+ui wait 200
+ui click element-readouts
+ui wait 300
+ui set offset-x 10
+ui wait 100
+ui set offset-y 10
+ui wait 100
+ui set scale 110
+ui wait 100
+ui set opacity 80
+ui wait 200
+ui click element-build-area
+ui wait 300
+ui set offset-x -30
+ui wait 100
+ui set offset-y 25
+ui wait 100
+ui set scale 90
+ui wait 100
+ui set opacity 90
+ui wait 200
+ui click hud-parts
+ui wait 500
+ui click element-messages
+ui wait 300
+ui set offset-x 50
+ui wait 100
+ui set offset-y 60
+ui wait 100
+ui set scale 150
+ui wait 100
+ui set opacity 50
+ui wait 200
+ui click element-build-panel
+ui wait 300
+ui hudlayout
+ui click reset-all
+ui wait 500
+ui hudlayout
+ui click footer-ok
+ui wait 1000
+ui settingsfile HudBuildPanel OffsetX
+ui settingsfile HudBuildPanel OffsetY
+ui settingsfile HudBuildPanel Scale
+ui settingsfile HudBuildPanel Opacity
+ui settingsfile HudBuildPanel Visible
+ui settingsfile HudButtonRow OffsetX
+ui settingsfile HudButtonRow OffsetY
+ui settingsfile HudButtonRow Scale
+ui settingsfile HudButtonRow Opacity
+ui settingsfile HudButtonRow Visible
+ui settingsfile HudRadar OffsetX
+ui settingsfile HudRadar OffsetY
+ui settingsfile HudRadar Scale
+ui settingsfile HudRadar Opacity
+ui settingsfile HudRadar Visible
+ui settingsfile HudReadouts OffsetX
+ui settingsfile HudReadouts OffsetY
+ui settingsfile HudReadouts Scale
+ui settingsfile HudReadouts Opacity
+ui settingsfile HudReadouts Visible
+ui settingsfile HudBuildArea OffsetX
+ui settingsfile HudBuildArea OffsetY
+ui settingsfile HudBuildArea Scale
+ui settingsfile HudBuildArea Opacity
+ui settingsfile HudBuildArea Visible
+ui settingsfile HudMessages OffsetX
+ui settingsfile HudMessages OffsetY
+ui settingsfile HudMessages Scale
+ui settingsfile HudMessages Opacity
+ui settingsfile HudMessages Visible
+ui settingsfile HudTimers OffsetX
+ui settingsfile HudTimers OffsetY
+ui settingsfile HudTimers Scale
+ui settingsfile HudTimers Opacity
+ui settingsfile HudTimers Visible
+ui settingsfile Options HudSeparateParts
+ui settingsfile Options HudFramework
+ui hudlayout
+ui quit

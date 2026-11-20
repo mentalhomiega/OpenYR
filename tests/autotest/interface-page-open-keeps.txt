@@ -1,0 +1,45 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-page-open-keeps.txt -Width 1280 -Height 720 -Seconds 150 -Settings "[Options]`nInterfaceStyle=Modern`nHudFramework=yes`nHudSeparateParts=yes`n[HudBuildPanel]`nOffsetX=-124`nOffsetY=594`nOpacity=41`n[HudRadar]`nOffsetY=100`nScale=120`n[HudMessages]`nOffsetX=50`nOffsetY=60" -Filter "AUTOTEST hudlayout (build-panel|radar|messages)|no such|Exception"
+; Opening the Interface page leaves the stored settings as they are. The page's sliders have ranges that change with the element picked, and a slider that clamped a value its document gave it used to report that as a change the player made, which
+; moved the panel and the messages as soon as the page opened. The page is opened and closed with Back four times, each time with the Interface tab shown, and the layout is logged before and after.
+; Expected: every build-panel line reads 906,594 250x262 at 41 percent, every radar line 865,732 285x134 at 41 percent and every messages line 50,60 1230x84.
+10 command CenterBase
+30 hudlayout
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui hudlayout
+ui click tab-interface
+ui wait 800
+ui hudlayout
+ui click footer-cancel
+ui wait 1200
+ui hudlayout
+ui press Game Controls
+ui wait 1500
+ui hudlayout
+ui click tab-interface
+ui wait 800
+ui hudlayout
+ui click footer-cancel
+ui wait 1200
+ui hudlayout
+ui press Game Controls
+ui wait 1500
+ui hudlayout
+ui click tab-interface
+ui wait 800
+ui hudlayout
+ui click footer-cancel
+ui wait 1200
+ui hudlayout
+ui press Game Controls
+ui wait 1500
+ui hudlayout
+ui click tab-interface
+ui wait 800
+ui hudlayout
+ui click footer-cancel
+ui wait 1200
+ui hudlayout
+ui quit

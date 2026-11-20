@@ -67,7 +67,10 @@ bool UIRmlViewClass::Prepare(Rml::Context & context)
 	ModelCreated = true;
 
 	bool bound = Bind(constructor);
-	bound = constructor.BindEventCallback("queue", [this](Rml::DataModelHandle, Rml::Event &, Rml::VariantList const & arguments) {
+	bound = constructor.BindEventCallback("queue", [this](Rml::DataModelHandle, Rml::Event & event, Rml::VariantList const & arguments) {
+		if (IgnoreModelChanges && event.GetId() == Rml::EventId::Change && ((Shell != nullptr && Shell->In_Context()) || !Is_Shown())) {
+			return;
+		}
 		if (!arguments.empty()) {
 			Rml::String const name = arguments[0].Get<Rml::String>();
 			Rml::String text;
