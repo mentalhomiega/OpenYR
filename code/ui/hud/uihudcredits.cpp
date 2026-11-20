@@ -36,6 +36,12 @@ class UIHudCreditsClass : public UIHudElementClass
 		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override
 		{
 			Rect const box = layout.Box(HUD_CREDITS);
+			if (Placed && box == PlacedBox && frame.Scale == PlacedScale) {
+				return(false);
+			}
+			Placed = true;
+			PlacedBox = box;
+			PlacedScale = frame.Scale;
 			// A window pixel edge of the shown readout.
 			auto edge = [&](int start, int length) {
 				return((int)std::lround((double)(start + length) * frame.Scale) - (int)std::lround((double)start * frame.Scale));
@@ -73,6 +79,7 @@ class UIHudCreditsClass : public UIHudElementClass
 		{
 			UIHudElementClass::Loaded();
 			Picture.Attach(Surface_Element("credits"));
+			Placed = false;
 			Watch.Forget();
 		}
 
@@ -85,6 +92,9 @@ class UIHudCreditsClass : public UIHudElementClass
 		}
 
 	private:
+		bool Placed = false;
+		Rect PlacedBox;
+		float PlacedScale = 1.0f;
 		std::string Left;
 		std::string Top;
 		std::string Width;

@@ -263,7 +263,7 @@ void UIHudClass::Update(void)
 		}
 		if (slot.Shown) {
 			// The look includes the parents' own: the classic credits fade and hide with the sidebar.
-			HudPlacement const look = layout.Place(id);
+			HudElementSettings const look = layout.Look(id);
 			changed |= slot.Element->Set_Font(bitmap_font);
 			changed |= slot.Element->Set_Look(look.Visible, look.Opacity);
 			changed |= slot.Element->Update(frame, layout);

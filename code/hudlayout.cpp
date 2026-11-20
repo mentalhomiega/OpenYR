@@ -396,6 +396,18 @@ HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 }
 
 
+HudElementSettings HudLayoutClass::Look(HudElementId id) const
+{
+	HudElementSettings look = Applied_Settings(id);
+	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
+		HudElementSettings const above = Applied_Settings(parent);
+		look.Opacity = look.Opacity * above.Opacity / 100;
+		look.Visible = look.Visible && above.Visible;
+	}
+	return(look);
+}
+
+
 HudElementSettings HudLayoutClass::Chain_Settings(HudElementId id) const
 {
 	HudElementSettings settings = Applied_Settings(id);
@@ -675,17 +687,12 @@ int HudLayoutClass::Measured(HudMeasure measure) const
 HudPlacement HudLayoutClass::Place(HudElementId id)
 {
 	HudPlacementRule const & rule = Hud_Placement_Rule(id, Input.Modern);
-	HudElementSettings const settings = Applied_Settings(id);
+	HudElementSettings const look = Look(id);
 
 	HudPlacement placement;
 	placement.Place = rule.Place;
-	placement.Opacity = settings.Opacity;
-	placement.Visible = settings.Visible;
-	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
-		HudElementSettings const look = Applied_Settings(parent);
-		placement.Opacity = placement.Opacity * look.Opacity / 100;
-		placement.Visible = placement.Visible && look.Visible;
-	}
+	placement.Opacity = look.Opacity;
+	placement.Visible = look.Visible;
 	placement.Box = Rect(0, 0, 0, 0);
 	if (rule.Place == HudPlace::LAYOUT) {
 		placement.Box = Docked(id);

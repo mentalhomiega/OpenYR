@@ -304,6 +304,10 @@ class HudLayoutClass
 		// asks for them, and the defaults otherwise.
 		HudElementSettings Applied_Settings(HudElementId id) const;
 
+		// How the element looks: its opacity and visibility as its parents' take part in them, so that a part fades and hides
+		// with the element it belongs to.
+		HudElementSettings Look(HudElementId id) const;
+
 		// The panel's parts that their settings take out of the panel: moved, scaled or hidden while HudSeparateParts is on
 		// in the modern style. A bit for each index of Hud_Panel_Parts.
 		unsigned Moved_Parts(void);
