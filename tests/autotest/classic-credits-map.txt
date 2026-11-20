@@ -1,0 +1,33 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/classic-credits-map.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCredits]`nOffsetX=-500`nOffsetY=318`nScale=200" -Filter "AUTOTEST   (selected|where|cellpixel)|AUTOTEST hudlayout (map|credits)|Exception"
+; Map input round the classic credits moved over the map, at 1280x720: HudCredits OffsetX -500, OffsetY 318 and Scale 200 put the readout at 612,318 336x32, over the units E1 (cell 46,40, window 640,330) and E2 (48,38, 760,330);
+; FV (46,46) stands below it at 460,420.
+; 1. A band from 300,250 to 900,450 passes over the readout: it selects FV and skips E1 and E2 under it.
+; 2. With FV selected, a press on the readout at 700,330 dragged to 900,450 and released there starts no band: FV stays selected.
+; Expected: selected 1: FV after the first band and after the second.
+10 view 46 40
+15 reveal
+20 own E1 46 40
+21 own E2 48 38
+22 own FV 46 46
+24 cellpixel 46 40
+25 cellpixel 48 38
+26 cellpixel 46 46
+30 hudlayout
+50 windowpress 300 250
+51 hold 01
+52 windowmove 600 350
+53 windowmove 900 450
+54 windowmove 900 450
+55 windowrelease 900 450
+56 release 01
+70 selected
+100 select FV
+120 windowpress 700 330
+121 hold 01
+122 windowmove 800 400
+123 windowmove 900 450
+124 windowmove 900 450
+125 windowrelease 900 450
+126 release 01
+150 selected
+170 quit

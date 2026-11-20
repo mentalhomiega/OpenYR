@@ -1,0 +1,21 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/classic-credits-layout.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|map|credits|sidebar|command-bar)|Exception"
+; The classic credits readout is a document in the HUD layout, at 1280x720 with HudFramework=yes. It stands at 1112,0 168x16, the top rows of the sidebar's column; a preview of its settings moves, scales and hides it at
+; once, and the map takes the whole screen while it does not stand at its default; a revert puts it back. The sidebar and the command strip stay where they were.
+; 1. The default settings: the map is 0,0 1112x688 and the credits are a document at 1112,0 168x16.
+; 2. HudCredits.OffsetX -400 and OffsetY 200: the credits are at 712,200 and the map is 0,0 1280x720.
+; 3. Scale 200: the credits are 336x32, held by their top left corner, so they stand at 712,200.
+; 4. Visible 0: the credits are hidden.
+; 5. After the revert the first layout is back.
+; Expected: credits document 1112,0 168x16 and map 0,0 1112x688; then 712,200 168x16 and map 0,0 1280x720; then 712,200 336x32; then hidden; then the first again. The sidebar and command-bar lines do not change.
+10 view 56 40
+20 hudlayout
+40 hudpreview HudCredits.OffsetX -400
+41 hudpreview HudCredits.OffsetY 200
+50 hudlayout
+70 hudpreview HudCredits.Scale 200
+80 hudlayout
+100 hudpreview HudCredits.Visible 0
+110 hudlayout
+120 hudrevert
+130 hudlayout
+150 quit

@@ -1,0 +1,14 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/classic-credits-moved.txt -Width 1280 -Height 720 -Country 0 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCredits]`nOffsetX=-400`nOffsetY=200`nScale=200`nOpacity=60" -ShotDir <folder> -Filter "AUTOTEST hudlayout (map|credits|sidebar)|Exception"
+; The classic credits moved, scaled and faded at 1280x720: HudCredits OffsetX -400, OffsetY 200, Scale 200 and Opacity 60. The readout stands over the map at 712,200 336x32 at 60 percent, the sidebar's top rows where it
+; stood show the map, and the count goes up to 20000 and down to 345 as before. The picture is saved for a look by eye.
+; Expected: credits document 712,200 336x32 and map 0,0 1280x720; the readout in the shot counts and shows no copy of itself at the sidebar's top.
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+20 view 54 36
+30 hudlayout
+40 credits 20000
+60 windowshot credits-moved-a
+400 windowshot credits-moved-b
+410 credits 345
+440 windowshot credits-moved-c
+800 quit

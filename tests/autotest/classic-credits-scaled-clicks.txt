@@ -1,0 +1,24 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/classic-credits-scaled-clicks.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCredits]`nOffsetX=-200`nScale=200" -Filter "AUTOTEST   (where|selected)|AUTOTEST hudlayout (map|credits)|Exception"
+; Clicks around the classic credits scaled: HudCredits OffsetX -200 and Scale 200 at 1280x720, so the readout stands at 912,0 336x32 and covers the sidebar's top rows and the map left of them. A selected GI is the probe.
+; 1. A click on the readout at 1000,10 orders nothing. A click on its part over the sidebar, at 1150,10, orders nothing either.
+; 2. A click just below the readout, at 1000,40, orders the GI to move.
+; 3. A click on the sidebar's top rows right of the readout, at 1270,10, where the readout no longer stands, orders the GI to move.
+; Expected: E1 keeps Guard after the first two clicks, shows Move after the third, and Move to another cell after the fourth.
+10 view 56 40
+15 reveal
+20 own E1 58 38
+30 hudlayout
+40 select E1
+50 windowclick 1000 10
+51 windowclick 1000 10
+52 windowclick 1150 10
+53 windowclick 1150 10
+60 where E1
+70 windowclick 1000 40
+71 windowclick 1000 40
+80 where E1
+90 select E1
+100 windowclick 1270 10
+101 windowclick 1270 10
+110 where E1
+120 quit

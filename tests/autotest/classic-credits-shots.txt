@@ -1,0 +1,25 @@
+; Regress: capped pictures are compared by hand, not as a log
+; The Classic credits readout as a picture, for a comparison of the old drawing (HudFramework=no) with the credits' document (HudFramework=yes). The player owns each side's construction yard; the readout is shown
+; at the starting money, then part way through the count up to 20000, then settled, and the same going down to 345 and with an observer-free three digit count. Run it for Allied (Country 0), Soviet (8) and
+; Yuri (9) at 800x600, 1920x1080 and 3840x2160 (the interface scale at its default, Auto) and at 2560x1440 with InterfaceScale=2, with the framework off and on, and compare the pictures pixel by pixel: at the
+; default settings they are the same, except at a fractional scale, where point sampling and the old frame's scaling differ.
+; Expected: the sidebarstate lines (the shown and wanted credits) are the same with the framework on and off.
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/classic-credits-shots.txt -Width 800 -Height 600 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic" -ShotDir <folder> -Filter "AUTOTEST   sidebarstate|Exception"
+10 own GACNST 50 30
+11 own NACNST 44 30
+12 own YACNST 62 30
+13 own GAPOWR 56 40
+20 view 54 36
+30 sidebarstate
+40 windowshot credits-a
+50 credits 20000
+60 sidebarstate
+70 windowshot credits-b
+400 sidebarstate
+410 windowshot credits-c
+420 credits 345
+430 sidebarstate
+440 windowshot credits-d
+800 sidebarstate
+810 windowshot credits-e
+820 quit
