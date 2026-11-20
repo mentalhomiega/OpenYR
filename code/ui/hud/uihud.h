@@ -197,10 +197,12 @@ std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & pr
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Panel(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Sidebar(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Strip(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Credits(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Tooltip(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Replay(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);
 bool UI_Hud_Replay_Wanted(void);
 bool UI_Hud_Command_Bar_Wanted(void);
 bool UI_Hud_Command_Strip_Wanted(void);
+bool UI_Hud_Credits_Wanted(void);
 bool UI_Hud_Panel_Wanted(void);

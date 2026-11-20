@@ -84,7 +84,7 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			}
 
 			for (HudElementType const & element : Hud_Elements()) {
-				bool const settable = (element.Settings != 0) && (!element.Part || Hud_Separate_Parts_On());
+				bool const settable = Hud_Takes_Settings(element.Id, input.Modern) && (!element.Part || Hud_Separate_Parts_On());
 				if (!settable && element.Id != HUD_BUILD_PANEL && element.Id != HUD_SIDEBAR) {
 					continue;
 				}

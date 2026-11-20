@@ -17,6 +17,9 @@ extern Surface * SidebarSurface;
 // The classic command strip's own picture while its HUD document shows it; NULL otherwise. TabClass makes and frees it.
 extern Surface * CommandStripSurface;
 
+// The classic credits readout's own picture while its HUD document shows it; NULL otherwise. TabClass makes and frees it.
+extern Surface * CreditsSurface;
+
 extern Surface * Unk1Surface; /// unused
 
 extern Surface * VisibleSurface;

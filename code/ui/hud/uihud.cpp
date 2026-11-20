@@ -162,6 +162,7 @@ constexpr UIHudEntry Entries[] = {
 	{ HUD_COMMAND_BAR, UI_Hud_Make_Command_Bar, UI_Hud_Command_Bar_Wanted },
 	{ HUD_BUILD_PANEL, UI_Hud_Make_Panel, UI_Hud_Panel_Wanted },
 	{ HUD_SIDEBAR, UI_Hud_Make_Sidebar, UI_Hud_Panel_Wanted },
+	{ HUD_CREDITS, UI_Hud_Make_Credits, UI_Hud_Credits_Wanted },
 	{ HUD_TOOLTIP, UI_Hud_Make_Tooltip, nullptr },
 };
 
@@ -261,7 +262,8 @@ void UIHudClass::Update(void)
 			}
 		}
 		if (slot.Shown) {
-			HudElementSettings const look = layout.Applied_Settings(id);
+			// The look includes the parents' own: the classic credits fade and hide with the sidebar.
+			HudElementSettings const look = layout.Look(id);
 			changed |= slot.Element->Set_Font(bitmap_font);
 			changed |= slot.Element->Set_Look(look.Visible, look.Opacity);
 			changed |= slot.Element->Update(frame, layout);

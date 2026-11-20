@@ -192,6 +192,8 @@ void TabClass::Serialize(SaveStreamClass & stream)
  *=============================================================================================*/
 void TabClass::Draw_It(bool complete)
 {
+	// The credits are drawn again on the other surface when their document comes up or goes.
+	bool const credits_switched = !Debug_Map && Prepare_Credits_Surface();
 	if (!Debug_Map) {
 
 		/*
@@ -199,13 +201,13 @@ void TabClass::Draw_It(bool complete)
 		**	to be redrawn.
 		*/
 		// Yuri's Revenge has no tab bar above the tactical view; only the credit readout remains.
-		if (complete || IsToRedraw) {
+		if (complete || IsToRedraw || credits_switched) {
 			Draw_Credits_Tab();
 		}
 	}
 
 	if (!Debug_Map) {
-		Credits.Graphic_Logic(complete || IsToRedraw);
+		Credits.Graphic_Logic(complete || IsToRedraw || credits_switched);
 		IsToRedraw = false;
 		// Over the map, the bar is drawn after it, in Draw_Panel_Backdrops.
 		if (!Map_Under_Hud()) {
@@ -225,6 +227,7 @@ void TabClass::Draw_It(bool complete)
 /// </summary>
 void TabClass::Draw_Credits_Tab(void)
 {
+	Surface & canvas = Credits_Canvas();
 	// Yuri's Revenge clears the readout with its own backdrop; TS used a frame of the tab art.
 	if (Modern_Interface()) {
 		Draw_Hud_Well(*SidebarSurface, Hud_Layout().Credits);
@@ -232,12 +235,54 @@ void TabClass::Draw_Credits_Tab(void)
 			Draw_Hud_Glyph(*SidebarSurface, Hud_Layout().Credits, HUD_GLYPH_CREDITS, Hud_Glyph_Color(HUD_GLYPH_CREDITS));
 		}
 	} else if (CreditsShape != NULL) {
-		Draw_Shape(*SidebarSurface, *SidebarDrawer, CreditsShape, 0, Point2D(0, 0), SidebarSurface->Get_Rect());
+		Draw_Shape(canvas, *SidebarDrawer, CreditsShape, 0, Point2D(0, 0), canvas.Get_Rect());
 	} else {
-		Draw_Shape(*SidebarSurface, *SidebarDrawer, TabShape, 2, Point2D(0, 0), SidebarSurface->Get_Rect());
+		Draw_Shape(canvas, *SidebarDrawer, TabShape, 2, Point2D(0, 0), canvas.Get_Rect());
 	}
 
 	BASECLASS::IsToBlitSidebar = true;
+}
+
+
+/// <summary>
+/// Does the classic credits' HUD document show their picture? The sidebar's document shows the rest of the column.
+/// </summary>
+bool TabClass::Credits_Are_Document(void)
+{
+	return(!Modern_Interface() && UIHud.Replaces("credits") && UIHud.Replaces("sidebar"));
+}
+
+
+Surface & TabClass::Credits_Canvas(void)
+{
+	return(Credits_Are_Document() && CreditsSurface != NULL ? *CreditsSurface : *SidebarSurface);
+}
+
+
+/// <summary>
+/// Makes the credits' own surface while their document shows them, and gives it back once it is gone.
+/// </summary>
+/// <returns>True when the surface came or went, so the credits must be drawn again on the surface they now use.</returns>
+bool TabClass::Prepare_Credits_Surface(void)
+{
+	if (!Credits_Are_Document()) {
+		bool const had = CreditsSurface != NULL;
+		Release_Credits_Surface();
+		return(had);
+	}
+	if (CreditsSurface != NULL && CreditsSurface->Get_Width() == SIDE_WIDTH && CreditsSurface->Get_Height() == CREDITS_HEIGHT) {
+		return(false);
+	}
+	delete CreditsSurface;
+	CreditsSurface = new DSurface(SIDE_WIDTH, CREDITS_HEIGHT);
+	return(true);
+}
+
+
+void TabClass::Release_Credits_Surface(void)
+{
+	delete CreditsSurface;
+	CreditsSurface = NULL;
 }
 
 
@@ -389,6 +434,7 @@ void TabClass::Use_Command_Icons(void)
 void TabClass::Clear_For_House(void)
 {
 	Release_Command_Strip();
+	Release_Credits_Surface();
 	TabShape = NULL;
 	CreditsShape = NULL;
 	SpacerShape = NULL;

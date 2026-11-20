@@ -242,6 +242,13 @@ std::vector<HudElementId> Hud_Settable_Elements(void)
 }
 
 
+bool Hud_Takes_Settings(HudElementId id, bool modern)
+{
+	HudElementType const & element = Hud_Element(id);
+	return(element.Settings != 0 && !(element.ClassicOnlySettings && modern));
+}
+
+
 bool Hud_Framework_On(void)
 {
 	return(FrameworkPreview.value_or(Options.HudFramework));
@@ -273,6 +280,9 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 {
 	if (!framework) {
 		return("Turn on the document-drawn HUD to use these settings.");
+	}
+	if (Hud_Element(id).ClassicOnlySettings && modern) {
+		return("The modern build panel shows the credits as part of its readouts, so these settings do not apply.");
 	}
 	if (Hud_Element(id).Part && !modern) {
 		return("The classic sidebar moves as one element, so these settings do not apply.");
@@ -370,6 +380,9 @@ HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 	if (Hud_Element(id).Part && !(Input.Modern && Hud_Separate_Parts_On())) {
 		return(Default_Settings());
 	}
+	if (Hud_Element(id).ClassicOnlySettings && Input.Modern) {
+		return(Default_Settings());
+	}
 	HudElementSettings applied = Hud_Framework_On() ? Hud_Default_Settings(id) : Default_Settings();
 	if (Input.PlayerSettings) {
 		HudElementSettings const player = Hud_Effective_Settings(id);
@@ -380,6 +393,18 @@ HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 		}
 	}
 	return(applied);
+}
+
+
+HudElementSettings HudLayoutClass::Look(HudElementId id) const
+{
+	HudElementSettings look = Applied_Settings(id);
+	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
+		HudElementSettings const above = Applied_Settings(parent);
+		look.Opacity = look.Opacity * above.Opacity / 100;
+		look.Visible = look.Visible && above.Visible;
+	}
+	return(look);
 }
 
 
@@ -662,17 +687,12 @@ int HudLayoutClass::Measured(HudMeasure measure) const
 HudPlacement HudLayoutClass::Place(HudElementId id)
 {
 	HudPlacementRule const & rule = Hud_Placement_Rule(id, Input.Modern);
-	HudElementSettings const settings = Applied_Settings(id);
+	HudElementSettings const look = Look(id);
 
 	HudPlacement placement;
 	placement.Place = rule.Place;
-	placement.Opacity = settings.Opacity;
-	placement.Visible = settings.Visible;
-	for (HudElementId parent = Parent(id); parent != HUD_SCREEN; parent = Parent(parent)) {
-		HudElementSettings const look = Applied_Settings(parent);
-		placement.Opacity = placement.Opacity * look.Opacity / 100;
-		placement.Visible = placement.Visible && look.Visible;
-	}
+	placement.Opacity = look.Opacity;
+	placement.Visible = look.Visible;
 	placement.Box = Rect(0, 0, 0, 0);
 	if (rule.Place == HudPlace::LAYOUT) {
 		placement.Box = Docked(id);
@@ -704,6 +724,12 @@ Rect Hud_Rect_Mapped(Rect const & rect, Rect const & from, Rect const & to)
 	int const right = across(rect.X + rect.Width, from.X, to.X, from.Width, to.Width);
 	int const bottom = across(rect.Y + rect.Height, from.Y, to.Y, from.Height, to.Height);
 	return(Rect(left, top, right - left, bottom - top));
+}
+
+
+Rect Hud_Classic_Credits_Slot(Rect const & sidebar, int frame_height)
+{
+	return(Rect(sidebar.X, sidebar.Y, sidebar.Width, SidebarClass::CREDITS_HEIGHT * sidebar.Height / std::max(1, frame_height)));
 }
 
 
@@ -758,6 +784,11 @@ std::optional<HudPlacement> Placement_Holding(HudLayoutClass & layout, HudElemen
 	}
 	HudPlacement const placement = layout.Place(id);
 	if (!placement.Box.Is_Point_Within(point)) {
+		return(std::nullopt);
+	}
+	// The classic credits' document shows the sidebar's top rows, so the sidebar holds no click there.
+	HudLayoutInput const & input = layout.Layout_Input();
+	if (id == HUD_SIDEBAR && !input.Modern && Hud_Framework_On() && Hud_Classic_Credits_Slot(placement.Box, input.Height).Is_Point_Within(point)) {
 		return(std::nullopt);
 	}
 	return(placement);

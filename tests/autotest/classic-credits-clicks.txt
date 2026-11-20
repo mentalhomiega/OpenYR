@@ -1,0 +1,24 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/classic-credits-clicks.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes`n[HudCredits]`nOffsetX=-400`nOffsetY=200" -Filter "AUTOTEST   (where|selected|hudclick)|AUTOTEST hudlayout (map|credits)|Exception"
+; Clicks over and around the classic credits with the readout moved: HudCredits OffsetX -400 and OffsetY 200 at 1280x720, so it stands at 712,200 168x16 over the map and the sidebar's top rows, 1112,0 168x16,
+; show the map. A selected GI is the probe: it is ordered to move by a click on the map and by nothing else.
+; 1. A click on the readout at 780,208 orders nothing.
+; 2. A click on the map beside the readout at 780,240 orders the GI to move.
+; 3. A click on the gap the readout left, at 1200,8, reaches the map and orders the GI to move.
+; Expected: E1 keeps Guard after the first click and shows Move, to a cell of the map, after the second and the third.
+10 view 56 40
+15 reveal
+20 own E1 58 38
+30 hudlayout
+40 select E1
+50 where E1
+60 windowclick 780 208
+61 windowclick 780 208
+70 where E1
+80 windowclick 780 240
+81 windowclick 780 240
+90 where E1
+100 select E1
+110 windowclick 1200 8
+111 windowclick 1200 8
+120 where E1
+130 quit

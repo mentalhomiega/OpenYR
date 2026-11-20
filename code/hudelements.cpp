@@ -155,10 +155,12 @@ constexpr HudElementType Elements[] = {
 		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
 	},
 	{
-		.Id = HUD_CREDITS, .Name = "credits", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		// The modern readout is a part of the build panel's document. The classic credits are the game's picture of the sidebar's
+		// top rows on a surface of its own, shown by a document that stands over the sidebar's.
+		.Id = HUD_CREDITS, .Name = "credits", .Label = "Credits", .Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_READOUTS, START, START, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
-		.Classic = Placed(OWN),
-		.Parent = HUD_READOUTS, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Classic = Laid_Out(At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::SIDE_WIDTH)), At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::CREDITS_HEIGHT))),
+		.Settings = ALL_SETTINGS, .ClassicOnlySettings = true, .Parent = HUD_READOUTS, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		.Id = HUD_POWER_READOUT, .Name = "power-readout", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,

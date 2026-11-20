@@ -1,0 +1,8 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/hud-mod-classic-credits.txt -Mods src-agent33/tests/autotest/hud-mod-classic-credits -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST hudlayout (map|credits|sidebar)|INI check: .*hud|Exception"
+; HudFramework=yes in the classic interface style with the test mod hud-classic-credits, whose hud.ini holds the credits 100 pixels below the top of the sidebar and asks for them to be removed. The credits are placed by the
+; layout, so the mod's axis keys move them; the game draws them when their document is not up, so Absent=yes is refused with an INI check finding and the readout stays. The map keeps the classic layout, since the settings
+; are the defaults.
+; Expected: one INI check finding for Absent=yes; credits document 1112,100 168x16 where the built-in layout gives 1112,0.
+10 view 56 40
+20 hudlayout
+80 quit

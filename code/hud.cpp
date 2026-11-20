@@ -64,7 +64,7 @@ bool Modern_Interface(void)
 
 bool Classic_Hud_Floats(void)
 {
-	return(!Modern_Interface() && Hud_Framework_On() && (!Hud_Settings_At_Default(HUD_SIDEBAR) || !Hud_Settings_At_Default(HUD_COMMAND_BAR)));
+	return(!Modern_Interface() && Hud_Framework_On() && (!Hud_Settings_At_Default(HUD_SIDEBAR) || !Hud_Settings_At_Default(HUD_COMMAND_BAR) || !Hud_Settings_At_Default(HUD_CREDITS)));
 }
 
 
@@ -330,6 +330,13 @@ HudPanelPlace Hud_Panel_Place(void)
 	}
 	if (moved == 0) {
 		place.Pieces.push_back(HudPanelPiece{place.Shown, place.Shown, place.Laid, place.Laid});
+		// The credits' own piece stands where the sidebar's top rows are, so the sidebar's piece leaves them out.
+		if (!modern && UIHud.Replaces(Hud_Element(HUD_CREDITS).Name)) {
+			Rect & area = place.Pieces.front().Area;
+			int const slot = Hud_Classic_Credits_Slot(place.Shown, VisibleRect.Height).Height;
+			area.Y += slot;
+			area.Height -= slot;
+		}
 	}
 	if (!place.Visible) {
 		for (HudPanelPiece & piece : place.Pieces) {
@@ -353,6 +360,24 @@ HudPanelPlace Hud_Strip_Place(void)
 	place.Shown = shown.Box;
 	place.Visible = shown.Visible;
 	place.Pieces.push_back(HudPanelPiece{shown.Visible ? shown.Box : Rect(0, 0, 0, 0), shown.Box, place.Laid, place.Laid});
+	return(place);
+}
+
+
+HudPanelPlace Hud_Credits_Place(void)
+{
+	HudPanelPlace place;
+	place.Laid = Rect(0, 0, 0, 0);
+	place.Shown = place.Laid;
+	if (Modern_Interface() || !UIHud.Replaces(Hud_Element(HUD_CREDITS).Name)) {
+		return(place);
+	}
+	HudPlacement const shown = HudLayoutClass(Hud_Current_Input(true)).Place(HUD_CREDITS);
+	place.Laid = HudLayoutClass(Hud_Current_Input(false)).Box(HUD_CREDITS);
+	place.Shown = shown.Box;
+	place.Visible = shown.Visible;
+	// The credits show a count and no gadget stands under them, so a point they cover reaches none.
+	place.Pieces.push_back(HudPanelPiece{shown.Visible ? shown.Box : Rect(0, 0, 0, 0), shown.Box, place.Laid, Rect(0, 0, 0, 0)});
 	return(place);
 }
 
@@ -393,9 +418,9 @@ Point2D Hud_Panel_Input_Point(Point2D const & point)
 	if (!Options.HudFramework) {
 		return(point);
 	}
-	// The sidebar stands over the strip where they meet.
-	HudPanelPlace const places[2] = {Hud_Panel_Place(), Hud_Strip_Place()};
-	if (Place_Is_Natural(places[0]) && Place_Is_Natural(places[1])) {
+	// The credits stand over the sidebar, and the sidebar over the strip, where they meet.
+	HudPanelPlace const places[3] = {Hud_Credits_Place(), Hud_Panel_Place(), Hud_Strip_Place()};
+	if (Place_Is_Natural(places[0]) && Place_Is_Natural(places[1]) && Place_Is_Natural(places[2])) {
 		return(point);
 	}
 	for (HudPanelPlace const & place : places) {
@@ -416,7 +441,7 @@ Point2D Hud_Panel_Input_Point(Point2D const & point)
 std::vector<Rect> Hud_Panel_Covered_Rects(void)
 {
 	std::vector<Rect> rects;
-	for (HudPanelPlace const & place : {Hud_Panel_Place(), Hud_Strip_Place()}) {
+	for (HudPanelPlace const & place : {Hud_Credits_Place(), Hud_Panel_Place(), Hud_Strip_Place()}) {
 		for (HudPanelPiece const & piece : place.Pieces) {
 			if (piece.Area.Is_Valid()) {
 				rects.push_back(piece.Area);
