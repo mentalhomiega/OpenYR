@@ -4268,21 +4268,6 @@ void FootClass::AI(void)
 	if (IsActive) {
 		IsIdle = false;
 
-		if (TClass->IsTiberiumHeal || Has_Ability(ABILITY_TIBERIUM_HEAL)) {
-			if (Strength > 0 && HealthRatio < Rule->ConditionGreen) {
-				if (Map[Center_Coord()].Land_Type() == LAND_TIBERIUM) {
-					if ((Frame % int(Rule->TiberiumHeal * TICKS_PER_MINUTE)) == 0) {
-						int step = TClass->Repair_Step();
-						step = std::max(step, 1);
-						Strength += step;
-						if (HealthRatio > Rule->ConditionGreen) {
-							Strength = Techno_Type_Class()->MaxStrength;
-						}
-					}
-				}
-			}
-		}
-
 		bool stepped = false;
 
 		// A DirectRocker-linked unit that is not Pushy runs no locomotor step (FootClass::Update, 0x4DA530).
@@ -4456,11 +4441,12 @@ int FootClass::Get_Z_Adjust(void) const
 		adjust = Locomotion->Z_Adjust();
 	}
 
-	int column = TClass->ZFudgeColumn * Get_Z_Fudge_Column();
+	bool const under_bridge = Is_Z_Fudge_Bridge();
+	int column = TClass->ZFudgeColumn * Get_Z_Fudge_Column(under_bridge);
 	int tunnel = TClass->ZFudgeTunnel * Get_Z_Fudge_Tunnel();
 	int cliff = TClass->ZFudgeCliff * Get_Z_Fudge_Cliff();
 	int bridge = 0;
-	if (Is_Z_Fudge_Bridge()) {
+	if (under_bridge) {
 		bridge = TClass->ZFudgeBridge;
 	}
 
