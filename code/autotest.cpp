@@ -16,6 +16,7 @@
 #include "isotype.h"
 #include "theater.h"
 #include "mainloop.h"
+#include "nettiming.h"
 #include "netsemantic.h"
 #include "combat.h"
 #include "ebolt.h"
@@ -25,6 +26,7 @@
 #include "sdl/sdlwindow.h"
 #include "playerdisplay.h"
 #include "session.h"
+#include "shellmap.h"
 #include "replay.h"
 #include "spawner.h"
 #include "statehash.h"
@@ -40,6 +42,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "audio/audioengine.h"
+#include "audio/audiotrace.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
@@ -166,7 +169,6 @@
 #include "mapgen.h"
 #include "strutil.h"
 #include "emissive.h"
-#include "shadowplane.h"
 #include "surface.h"
 #include "dsurface.h"
 #include "truecolour.h"
@@ -188,6 +190,7 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <numeric>
 #include <set>
 #include <span>
 #include <sstream>
@@ -2098,6 +2101,25 @@ static void Placement_Step(StepType const &)
 	DebugString("AUTOTEST placement pending %s zone %d,%d marked %d mouse %d,%d in_tactical %d over_map %d\n",
 		Map.PendingObject != NULL ? Map.PendingObject->Name() : "none", Map.ZoneCell.X, Map.ZoneCell.Y, marked,
 		mouse.X, mouse.Y, (int)TacticalRect.Is_Point_Within(mouse), (int)Point_Over_Map(mouse));
+}
+
+
+// Writes the height level each marked cell of the placement footprint is drawn at, beside the cell's own height and slope.
+static void Placement_Marks_Step(StepType const &)
+{
+	if (Map.CursorSize == NULL || Map.ZoneCell == CELL_NONE) {
+		DebugString("AUTOTEST placementmarks none\n");
+		return;
+	}
+	int const flat_level = TacticalMap->Placement_Flat_Level();
+	DebugString("AUTOTEST placementmarks flat %d level %d\n", (int)(flat_level >= 0), flat_level);
+	for (Cell const * ptr = Map.CursorSize; *ptr != REFRESH_EOL; ptr++) {
+		Cell const cell = Cell(Map.ZoneCell + Map.ZoneOffset + *ptr);
+		if (Map.In_Radar(cell) && Map[cell].IsCursorHere) {
+			DebugString("AUTOTEST placementmarks cell %d,%d height %d ramp %d drawn at %d\n", cell.X, cell.Y,
+				(int)Map[cell].Height, (int)Map[cell].Ramp, TacticalMap->Placement_Mark_Level(cell));
+		}
+	}
 }
 
 
@@ -4428,15 +4450,22 @@ static void Raise_Step(StepType const & step)
 	int const width = Number(step.Words, 4, 0);
 	int const height = Number(step.Words, 5, 0);
 	int const level = Number(step.Words, 6, 0);
+	int const ramp = Number(step.Words, 7, -1);
 	for (int y = top; y < top + height; y++) {
 		for (int x = left; x < left + width; x++) {
 			Cell const cell(x, y);
 			if (Map.Is_Valid(cell)) {
 				Map[cell].Height = (char)level;
+				if (ramp >= 0) {
+					Map[cell].Ramp = ramp;
+				}
 			}
 		}
 	}
 	DebugString("AUTOTEST   raise %d,%d %dx%d to level %d\n", left, top, width, height, level);
+	if (ramp >= 0) {
+		DebugString("AUTOTEST   raise slope %d\n", ramp);
+	}
 }
 
 
@@ -4838,6 +4867,24 @@ static void Ini_Step(StepType const & step)
 static void Speak_Step(StepType const & step)
 {
 	Speak_Eva(step.Argument.c_str());
+}
+
+
+// speakas <standard|queue|interrupt|queued_interrupt> <EVA name>: asks for that announcer line with that Type in place
+// of its own, as some of gamemd's callers do.
+static void Speakas_Step(StepType const & step)
+{
+	// In VoxControlType order.
+	static char const * const TYPES[] = {"standard", "queue", "interrupt", "queued_interrupt"};
+	std::string const type = step.Words.size() > 2 ? step.Words[2] : "";
+	std::string const name = step.Words.size() > 3 ? step.Words[3] : "";
+	for (int index = 0; index < (int)std::size(TYPES); index++) {
+		if (_stricmp(type.c_str(), TYPES[index]) == 0) {
+			Speak_Eva_Index_As(Eva_Line(name.c_str()), index, -1);
+			return;
+		}
+	}
+	DebugString("AUTOTEST   speakas: no type %s\n", type.c_str());
 }
 
 
@@ -7574,6 +7621,13 @@ static void Holdmove_Step(StepType const & step)
 }
 
 
+static void Combatfirst_Step(StepType const & step)
+{
+	Options.CombatSelectionFirst = step.Argument != "0";
+	DebugString("AUTOTEST combatfirst %d\n", (int)Options.CombatSelectionFirst);
+}
+
+
 static void Record_Step(StepType const & step)
 {
 	RecordInterval = std::max(0, step.Argument_Int());
@@ -7587,10 +7641,186 @@ static void Fps_Step(StepType const &)
 }
 
 
-// sounds <0|1>: stops or starts writing every sound effect played to the log.
+// sounds <0|1|2>: stops or starts writing every sound effect played to the log; 2 also writes the audio test log there.
 static void Sounds_Step(StepType const & step)
 {
 	LogSoundEffects = step.Argument_Int() != 0;
+	AudioTrace.Set_Debug_Log(step.Argument_Int() >= 2);
+	AudioEngine.Trace_Changed();
+}
+
+
+// The recording audiocapture started, by the name its files carry, or empty.
+static std::string CaptureName;
+
+
+// The game frames a second as num / den, from the frame length a skirmish or campaign is paced at.
+static void Paced_Frame_Rate(unsigned & num, unsigned & den)
+{
+	NetTiming::FramePeriod const period = NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds);
+	if (period.Nanoseconds <= 0) {
+		num = 60;
+		den = 1;
+		return;
+	}
+	std::uint64_t const n = 1000000000ull * period.Frames;
+	std::uint64_t const d = (std::uint64_t)period.Nanoseconds;
+	std::uint64_t const g = std::gcd(n, d);
+	num = (unsigned)(n / g);
+	den = (unsigned)(d / g);
+}
+
+
+// audiocapture <name>|stop: records the mix and the audio test log as <name>.wav and <name>.log in the AudioTest
+// folder, or ends the recording and writes the sounds it played, decoded, into <name>.sounds.
+static void Audiocapture_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 2);
+	if (name.empty() || name == "stop") {
+		if (CaptureName.empty()) {
+			DebugString("AUTOTEST   audiocapture stop: none running\n");
+			return;
+		}
+		std::string const folder = Audio_Test_Name((CaptureName + ".sounds").c_str()) + (char)std::filesystem::path::preferred_separator;
+		AudioEngine.Stop_Capture(folder);
+		AudioTrace.Close_File();
+		AudioEngine.Trace_Changed();
+		DebugString("AUTOTEST   audiocapture %s stopped\n", CaptureName.c_str());
+		CaptureName.clear();
+		return;
+	}
+	if (!CaptureName.empty()) {
+		DebugString("AUTOTEST   audiocapture %s: %s is still running\n", name.c_str(), CaptureName.c_str());
+		return;
+	}
+	unsigned num = 0;
+	unsigned den = 0;
+	Paced_Frame_Rate(num, den);
+	AudioTrace.Open_File(Audio_Test_Name((name + ".log").c_str()));
+	AudioEngine.Trace_Changed();
+	if (!AudioEngine.Start_Capture(Audio_Test_Name((name + ".wav").c_str()), num, den)) {
+		AudioTrace.Close_File();
+		AudioEngine.Trace_Changed();
+		DebugString("AUTOTEST   audiocapture %s: failed\n", name.c_str());
+		return;
+	}
+	CaptureName = name;
+	DebugString("AUTOTEST   audiocapture %s started, %u/%u frames a second\n", name.c_str(), num, den);
+}
+
+
+// volume <sound|voice|unitvoice|music|movie> <0..1>: sets that volume option, as its slider does.
+static void Volume_Step(StepType const & step)
+{
+	struct VolumeType {
+		char const * Name;
+		void (OptionsClass::*Set)(float, bool);
+	};
+	static VolumeType const VOLUMES[] = {
+		{"sound", &OptionsClass::Set_Sound_Volume},
+		{"voice", &OptionsClass::Set_Voice_Volume},
+		{"unitvoice", &OptionsClass::Set_Unit_Voice_Volume},
+		{"music", &OptionsClass::Set_Score_Volume},
+		{"movie", &OptionsClass::Set_Movie_Volume},
+	};
+	std::string const name = Word(step.Words, 2);
+	float const level = (float)std::atof(Word(step.Words, 3).c_str());
+	for (VolumeType const & volume : VOLUMES) {
+		if (_stricmp(name.c_str(), volume.Name) == 0) {
+			(Options.*volume.Set)(level, false);
+			DebugString("AUTOTEST   volume %s %.2f\n", volume.Name, level);
+			return;
+		}
+	}
+	DebugString("AUTOTEST   volume %s: unknown\n", name.c_str());
+}
+
+
+// playsound <Sound> [x y]: plays that sound effect, at the cell when one is given, as a weapon or a building would.
+static void Playsound_Step(StepType const & step)
+{
+	VocType const voc = VocClass::From_Name(Word(step.Words, 2).c_str());
+	if (voc == VOC_NONE) {
+		DebugString("AUTOTEST   playsound %s: no such sound\n", Word(step.Words, 2).c_str());
+		return;
+	}
+	std::string const x = Word(step.Words, 3);
+	if (x.empty()) {
+		Sound_Effect(voc);
+	} else {
+		Sound_Effect(voc, Cell(std::atoi(x.c_str()), std::atoi(Word(step.Words, 4).c_str())).As_Coord());
+	}
+}
+
+
+// music <theme>|<number>|stop: plays that score, named or by its place in the score list, from its start, or stops the music.
+static void Music_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 2);
+	if (name == "stop") {
+		Theme.Stop();
+		return;
+	}
+	ThemeType const theme = !name.empty() && std::isdigit((unsigned char)name[0]) ? ThemeType(std::atoi(name.c_str())) : Theme.From_Name(name.c_str());
+	if (theme == THEME_NONE) {
+		DebugString("AUTOTEST   music %s: no such score\n", name.c_str());
+		return;
+	}
+	Theme.Play_Song(theme);
+}
+
+
+// The sound names a dump step covers: every sound of the sound list, or those of the named entry.
+static void Dump_Sound_Names(std::string const & name, std::set<std::string> & names)
+{
+	for (int index = 0; index < Voc_Count(); index++) {
+		AudioEventTypeClass const * type = Voc_Type_Data((VocType)index);
+		if (type == nullptr || (name != "*" && _stricmp(name.c_str(), Voc_Name((VocType)index)) != 0)) {
+			continue;
+		}
+		for (unsigned sound = 0; sound < type->SoundCount; sound++) {
+			names.insert(type->Sounds[sound]);
+		}
+	}
+}
+
+
+// audiodump <sound|eva|file> <name|*>: writes decoded copies of sounds into the AudioTest\library folder for the
+// analysis tool: a sound list entry's sounds, an announcer line's sample in the current voice, or a stream file.
+static void Audiodump_Step(StepType const & step)
+{
+	std::string const kind = Word(step.Words, 2);
+	std::string const name = Word(step.Words, 3);
+	std::string const folder = Audio_Test_Name("library") + (char)std::filesystem::path::preferred_separator;
+	std::filesystem::create_directories(folder);
+	int written = 0;
+	int missing = 0;
+	auto count = [&](bool ok) { ok ? written++ : missing++; };
+	if (kind == "sound") {
+		std::set<std::string> names;
+		Dump_Sound_Names(name, names);
+		for (std::string const & sound : names) {
+			count(AudioEngine.Dump_Sound(sound.c_str(), folder + sound + ".wav"));
+		}
+	} else if (kind == "eva") {
+		for (int index = 0; index < Eva_Line_Count(); index++) {
+			std::string const line = Eva_Line_Name(index);
+			std::string const file = Eva_Sample_File(line.c_str());
+			if ((name == "*" || _stricmp(name.c_str(), line.c_str()) == 0) && !file.empty()) {
+				count(AudioEngine.Dump_Stream(file.c_str(), folder + std::filesystem::path(file).stem().string() + ".wav", 600.0f));
+			}
+		}
+	} else if (kind == "file") {
+		count(AudioEngine.Dump_Stream(name.c_str(), folder + std::filesystem::path(name).stem().string() + ".wav", 600.0f));
+	}
+	DebugString("AUTOTEST   audiodump %s %s: %d written, %d not found\n", kind.c_str(), name.c_str(), written, missing);
+}
+
+
+// speaknow <EVA name>: queues that announcer line ahead of the waiting lines, as a line asked for at once is.
+static void Speaknow_Step(StepType const & step)
+{
+	Speak_Eva(step.Argument.c_str(), true);
 }
 
 
@@ -7684,16 +7914,14 @@ static void Log_Mask(char const * name, EmissivePlane const * plane)
 }
 
 
-// spareplanes: while the zoom is 1, logs the emissive and shadow masks bound to the spare map surfaces that wait for the
-// next zoom out, which must be bound and zero so that the first step allocates and clears none.
+// spareplanes: while the zoom is 1, logs the emissive masks bound to the spare map surfaces that wait for the next zoom
+// out, which must be bound and zero so that the first step allocates and clears none.
 static void Spareplanes_Step(StepType const &)
 {
 	Surface const * const composite = Map_Or_Spare_Composite();
 	Surface const * const tiles = Map_Or_Spare_Tiles();
 	Log_Mask("composite emissive", Emissive_Plane_For(composite));
-	Log_Mask("composite shadow", ShadowPlane_For(composite));
 	Log_Mask("tiles emissive", Emissive_Plane_For(tiles));
-	Log_Mask("tiles shadow", ShadowPlane_For(tiles));
 }
 
 
@@ -7709,6 +7937,20 @@ static void Zoom_Step(StepType const & step)
 {
 	Set_View_Zoom(std::atof(step.Argument.c_str()));
 	DebugString("AUTOTEST zoom %.2f view %dx%d on screen %dx%d\n", ViewZoom * InterfaceScale, TacticalRect.Width, TacticalRect.Height, ScreenTacticalRect.Width, ScreenTacticalRect.Height);
+}
+
+
+// viewstate: logs the map view zoom and size and the game speed, and whether the menu battle holds the player's zoom aside.
+static void Viewstate_Step(StepType const &)
+{
+	Shellmap_Log_View();
+}
+
+
+// shellmaps: logs which listed maps the menu battle's automatic pick takes and which it rejects, and why.
+static void Shellmaps_Step(StepType const &)
+{
+	Shellmap_Log_Map_Choices();
 }
 
 
@@ -8411,6 +8653,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"modes", Modes_Step},
 		{"sidebarbuttons", Sidebar_Buttons_Step},
 		{"placement", Placement_Step},
+		{"placementmarks", Placement_Marks_Step},
 		{"modsig", Mod_Signature_Step},
 		{"stockcheck", Stock_Check_Step},
 		{"previewtime", Preview_Time_Step},
@@ -8532,6 +8775,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"reveal", Reveal_Step},
 		{"ini", Ini_Step},
 		{"speak", Speak_Step},
+		{"speaknow", Speaknow_Step},
+		{"speakas", Speakas_Step},
+		{"stopspeaking", [](StepType const &) {Stop_Speaking();}},
+		{"evalines", [](StepType const &) {Log_Eva_Lines();}},
 		{"evafile", Evafile_Step},
 		{"musicstage", Musicstage_Step},
 		{"musicscan", Musicscan_Step},
@@ -8694,10 +8941,16 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"wall", Wall_Step},
 		{"ewall", Ewall_Step},
 		{"holdmove", Holdmove_Step},
+		{"combatfirst", Combatfirst_Step},
 		{"record", Record_Step},
 		{"fps", Fps_Step},
 		{"dump", Dump_Step},
 		{"sounds", Sounds_Step},
+		{"audiocapture", Audiocapture_Step},
+		{"audiodump", Audiodump_Step},
+		{"volume", Volume_Step},
+		{"playsound", Playsound_Step},
+		{"music", Music_Step},
 		{"movie", Movie_Step},
 		{"ranking", Ranking_Step},
 		{"skipscore", Skipscore_Step},
@@ -8710,6 +8963,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"zoom", Zoom_Step},
 		{"interfacescale", Interfacescale_Step},
 		{"wheel", Wheel_Step},
+		{"viewstate", Viewstate_Step},
+		{"shellmaps", Shellmaps_Step},
 		{"options", Options_Step},
 		{"windowshot", Windowshot_Step},
 		{"windowdark", Windowdark_Step},

@@ -1,0 +1,19 @@
+; Three STANDARD announcer lines asked for in the same frame, as gamemd's VoxClass::PlayIndex (0x752480) takes them.
+; EVA_ConstructionComplete starts at once, since the announcer is free (FUN_00752760). EVA_UnitReady is held as the
+; one waiting STANDARD line, and EVA_InsufficientFunds, of higher priority, replaces it (FUN_00752590), so it plays
+; after EVA_ConstructionComplete and EVA_UnitReady never plays. The run records the mix with audiocapture, so the
+; frames below follow the recorded audio, not the wall clock.
+; Expected log at frame 40: "eva start" for EVA_ConstructionComplete, "eva queued" for EVA_UnitReady and
+; EVA_InsufficientFunds, "eva dropped line=EVA_UnitReady reason=replaced"; then "eva start" for EVA_InsufficientFunds
+; half a second after EVA_ConstructionComplete ends.
+; Run: scripts/run_autotest.ps1 -Build agent29 -Script src-agent29/tests/autotest/audio-eva-three.txt -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "AUTOTEST|AUDIOLOG.* eva |Exception"
+10 sounds 2
+10 audiocapture audio-eva-three
+20 volume voice 1
+20 volume sound 1
+40 speak EVA_ConstructionComplete
+40 speak EVA_UnitReady
+40 speak EVA_InsufficientFunds
+500 audiocapture stop
+510 sounds 0
+520 quit

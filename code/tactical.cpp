@@ -16,7 +16,7 @@
 
 #include "playerdisplay.h"
 #include "gpudraw.h"
-#include "shadowplane.h"
+#include "shadowonce.h"
 #include "tactical.h"
 #include "layerfade.h"
 #include "flyingtext.h"
@@ -98,6 +98,7 @@
 #include "utf8.h"
 #include "vector.h"
 #include "vein.h"
+#include "vox.h"
 #include "waypoint.h"
 #include "zbuffer.h"
 
@@ -1135,11 +1136,8 @@ static bool Scroll_Tile_Layer(int xoffset, int yoffset, Rect const & destrect, R
 	if (off || tiles == NULL || !tiles->Scroll(xoffset, yoffset)) {
 		return(false);
 	}
-	EmissivePlane * const planes[2] = { Emissive_Plane_For(TileSurface), ShadowPlane_For(TileSurface) };
-	for (EmissivePlane * plane : planes) {
-		if (plane != NULL) {
-			Emissive_Copy_Rect(*plane, destrect.X, destrect.Y, *plane, sourcerect.X, sourcerect.Y, sourcerect.Width, sourcerect.Height);
-		}
+	if (EmissivePlane * const plane = Emissive_Plane_For(TileSurface)) {
+		Emissive_Copy_Rect(*plane, destrect.X, destrect.Y, *plane, sourcerect.X, sourcerect.Y, sourcerect.Width, sourcerect.Height);
 	}
 	return(true);
 }
@@ -1383,8 +1381,6 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 
 			Emissive_After_Fill(*LogicalSurface, xpanrect);
 			Emissive_After_Fill(*LogicalSurface, ypanrect);
-			ShadowPlane_After_Fill(*LogicalSurface, fullredraw ? TacticalRect : xpanrect);
-			ShadowPlane_After_Fill(*LogicalSurface, ypanrect);
 			Wipe_Depth(fullredraw, xoffset, yoffset, bounds);
 			Note_Layer_Writes(xpanrect, ypanrect, fullredraw);
 			{
@@ -1419,9 +1415,6 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 	if ((drawpass == DRAW_PASS_BACKGROUND && !GpuDraw_Tiles_Left()) || drawpass == DRAW_PASS_FULL) {
 		PerfScope tilecopy_scope(PERF_DRAW_TILECOPY);
 		LogicalSurface->Blit_From(TacticalRect, *TileSurface, TacticalRect);
-		if (drawpass == DRAW_PASS_FULL || !GpuDraw_Planned()) {
-			ShadowPlane_Darken(*LogicalSurface, TacticalRect, DSurface::Get_Halfbright_Mask());
-		}
 	} else if (drawpass == DRAW_PASS_BACKGROUND && Emissive_Is_Enabled()) {
 		// The pixels stay behind for the GPU pass, but the emissive values the last frame's objects left must go.
 		Emissive_After_Bit_Blit(*LogicalSurface, TacticalRect.X, TacticalRect.Y, *TileSurface, TacticalRect.X, TacticalRect.Y, TacticalRect.Width, TacticalRect.Height);
@@ -1613,6 +1606,31 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 
 
 /// <summary>
+/// The height level the placement squares are drawn at when they ignore the terrain, or -1 when
+/// each square follows its own cell as in gamemd.
+/// The squares are flat in the modern interface style while FlatPlacementGrid is on; they then all
+/// sit at the height of the cell under the pointer.
+/// </summary>
+int Tactical::Placement_Flat_Level(void) const
+{
+	if (!Modern_Interface() || !Options.FlatPlacementGrid || Map.ZoneCell == CELL_NONE || !Map.In_Radar(Map.ZoneCell)) {
+		return(-1);
+	}
+	return(Map[Map.ZoneCell].Height);
+}
+
+
+/// <summary>
+/// The height level a placement square on the cell is drawn at.
+/// </summary>
+int Tactical::Placement_Mark_Level(Cell const & cell) const
+{
+	int const flat_level = Placement_Flat_Level();
+	return(flat_level >= 0 ? flat_level : Map[cell].Height);
+}
+
+
+/// <summary>
 /// Draws the placement cursor for the object waiting to be built.
 /// This routine is used while a pending object is being positioned under the mouse. Every
 /// cell of its footprint is marked to show whether it will accept the object, and a wall,
@@ -1648,6 +1666,7 @@ void Tactical::Draw_Placement(bool drawtrans)
 	/*
 	 * Mark every cell of the footprint, remembering whether they all accepted the object.
 	 */
+	int const flat_level = Placement_Flat_Level();
 	bool all_valid = true;
 	for (int cx = start.X; cx < dims.X; cx++) {
 		for (int cy = start.Y; cy < dims.Y; cy++) {
@@ -1658,7 +1677,7 @@ void Tactical::Draw_Placement(bool drawtrans)
 			pixel.X = ISO_TILE_PIXEL_W / -2 + pixel.X;
 			if (Map.In_Radar(cell)) {
 				CellClass * cellptr = &Map[cell];
-				all_valid = cellptr->Draw_Placement_Cursor(pixel, TacticalRect, drawtrans) && all_valid;
+				all_valid = cellptr->Draw_Placement_Cursor(pixel, TacticalRect, drawtrans, flat_level) && all_valid;
 			}
 		}
 	}
@@ -1917,8 +1936,8 @@ void Tactical::Draw_Fence_Placement(bool drawtrans, Cell cell)
 								  : (SHAPE_NONZERO_ALPHA | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_TRANSLUCENT75);
 			Cell drawcell = Adjacent_Cell(cell, facing);
 			for (int i = count; i > 0; i--) {
-				int yoff = -1 - LEVEL_PIXEL_H_1 * Map[drawcell].Height;
-				int zoff = -2 - LEVEL_PIXEL_H_1 * Map[drawcell].Height;
+				int yoff = -1 - LEVEL_PIXEL_H_1 * Placement_Mark_Level(drawcell);
+				int zoff = -2 - LEVEL_PIXEL_H_1 * Placement_Mark_Level(drawcell);
 				Coord coord = Coord_Whole(Coord(drawcell));
 				Point2D pixel;
 				Coord_To_Pixel(coord, pixel);
@@ -1979,8 +1998,8 @@ void Tactical::Draw_Firestorm_Wall_Placement(bool drawtrans, Cell cell)
 								  : (SHAPE_NONZERO_ALPHA | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_TRANSLUCENT75);
 			Cell drawcell = Adjacent_Cell(cell, facing);
 			for (int i = count; i > 0; i--) {
-				int yoff = -1 - LEVEL_PIXEL_H_1 * Map[drawcell].Height;
-				int zoff = -2 - LEVEL_PIXEL_H_1 * Map[drawcell].Height;
+				int yoff = -1 - LEVEL_PIXEL_H_1 * Placement_Mark_Level(drawcell);
+				int zoff = -2 - LEVEL_PIXEL_H_1 * Placement_Mark_Level(drawcell);
 				Coord coord = Coord_Whole(Coord(drawcell));
 				Point2D pixel;
 				Coord_To_Pixel(coord, pixel);
@@ -2045,8 +2064,8 @@ void Tactical::Draw_Wall_Placement(bool drawtrans, Cell cell)
 								  : (SHAPE_NONZERO_ALPHA | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_TRANSLUCENT75);
 			Cell drawcell = Adjacent_Cell(cell, facing);
 			for (int i = count; i > 0; i--) {
-				int yoff = -1 - LEVEL_PIXEL_H_1 * Map[drawcell].Height;
-				int zoff = -2 - LEVEL_PIXEL_H_1 * Map[drawcell].Height;
+				int yoff = -1 - LEVEL_PIXEL_H_1 * Placement_Mark_Level(drawcell);
+				int zoff = -2 - LEVEL_PIXEL_H_1 * Placement_Mark_Level(drawcell);
 				Coord coord = Coord_Whole(Coord(drawcell));
 				Point2D pixel;
 				Coord_To_Pixel(coord, pixel);
@@ -2100,7 +2119,7 @@ Rect Tactical::Drawn_Picture_Part(int width, int height) const
 
 /// <summary>
 /// Registers the parts of the view that a zoom change left undrawn as dirty, as far as the next draw needs them: what
-/// the presenter shows during a glide, with a margin for the GPU effects that sample around a pixel, or all of them
+/// the presenter shows during a glide, with a margin for draws that read the pixels around the ones they change, or all of them
 /// once the glide has ended, at a full redraw, a scroll or a deferred light fade.
 /// </summary>
 void Tactical::Register_Undrawn_Edges(bool fullredraw)
@@ -2108,7 +2127,7 @@ void Tactical::Register_Undrawn_Edges(bool fullredraw)
 	if (!_EdgesUndrawn) {
 		return;
 	}
-	// The bloom glow, shockwave bends and soft shadows reach at most about 40 map pixels from where they are drawn.
+	// A sonic wave reads pixels a few map pixels from the ones it changes; the margin leaves room for that.
 	int const MARGIN = 64;
 	Rect const view(0, 0, TacticalDimensions.Width, TacticalDimensions.Height);
 	Rect wanted = view;
@@ -3792,6 +3811,16 @@ void Tactical::Detach(AbstractClass const * target, bool all)
 }
 
 
+std::vector<bool> Combat_Selection_Kept(std::vector<ObjectClass *> const & caught)
+{
+	std::vector<bool> noncombat;
+	for (ObjectClass const * object : caught) {
+		noncombat.push_back(Options.CombatSelectionFirst && !(object->Is_Techno() && static_cast<TechnoClass const *>(object)->Is_Combat_Unit()));
+	}
+	return(ObjectKeyRules::Selection_Kept(noncombat));
+}
+
+
 /***********************************************************************************************
  * DisplayClass::Select_These -- All selectable objects in region are selected.                *
  *                                                                                             *
@@ -3877,9 +3906,18 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
 			}
 		}
 
-		std::vector<bool> const kept = ObjectKeyRules::Selection_Kept(low_priority);
+		// Unarmed objects go first, then the low priority ones among the objects left.
+		std::vector<bool> const fighters = Combat_Selection_Kept(picks);
+		std::vector<bool> low_of_fighters;
 		for (size_t index = 0; index < picks.size(); index++) {
-			if (kept[index] && picks[index]->Select()) {
+			if (fighters[index]) {
+				low_of_fighters.push_back(low_priority[index]);
+			}
+		}
+		std::vector<bool> const kept = ObjectKeyRules::Selection_Kept(low_of_fighters);
+		size_t next = 0;
+		for (size_t index = 0; index < picks.size(); index++) {
+			if (fighters[index] && kept[next++] && picks[index]->Select()) {
 				AllowVoice = false;
 			}
 		}
@@ -4935,6 +4973,8 @@ void Start_Chrono_Screen_Effect(int frames)
 		Sound_Effect(Rule->LetsDoTheTimeWarpOutAgain, 1.0f, SOUND_PAN_CENTER, &ChronoSound);
 	}
 	Scripted_View_Zoom(true);
+	// The radar lifts the block once the effect has ended.
+	Block_Speech();
 }
 
 

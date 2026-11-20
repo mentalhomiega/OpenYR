@@ -281,6 +281,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `alliance <house>` | queues the alliance toggle for the house with that index, so every copy of a match makes it on one frame |
 | `tab` | writes the sidebar tab shown, how many items each tab lists, and the object pending placement |
 | `placement` | writes the object pending placement, the cell its cursor is on, how many cells of its footprint are marked, and whether the pointer is over the tactical view and over the map |
+| `placementmarks` | writes whether the placement squares are drawn flat and at which height level, then for each marked cell of the footprint its own height and slope and the height level its square is drawn at |
 | `windowpress x y` | moves the pointer to that window pixel and presses the left button there, as the start of a drag does |
 | `windowrelease x y` | moves the pointer to that window pixel and releases the left button there, as the end of a drag does |
 | `windowcell <click\|press\|move\|release> x y [dx dy]` | `windowclick`, `windowpress`, `windowmove` or `windowrelease` at the window pixel of the centre of that cell under the current view, moved by dx dy window pixels. The pixel is read when the step runs, so a script follows the cell through a zoom or a scroll, and in a window larger than the frame it is the pixel the frame pixel covers |
@@ -363,6 +364,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `glideclock` | times zoom glides by game frames instead of real time, for recordings |
 | `overlaypresent` | marks the UI overlay changed and runs the window message handler, which presents the frame if the refresh interval allows. It is the present a window message makes between draws |
 | `helptext <id>` | writes the tooltip text the map gives for the mouse position now, or `(none)` |
+| `combatfirst <0\|1>` | Turns the `CombatSelectionFirst` setting off or on for the rest of the run, and writes the setting |
 | `holdmove <0\|1>` | Turns `MissileLaunchHoldsMove` off or on for the rest of the run, and writes the setting |
 | `hoverat x y` | moves the pointer to the centre of that cell, as `windowmove` does, so the object there is hovered from the next frame, and writes the pointer position |
 | `infstate <TypeID>` | writes each soldier of that type with its cell, sequence, stage, shape, facing, whether it is prone, mission, height, fear, whether its type turns as a jump jet, and the direction to its target or -1 |
@@ -373,14 +375,14 @@ A command runs once the game frame reaches its frame, in file order.
 | `gpumemory <label>` | writes `AUTOTEST gpumemory <label>: N textures A MB, render targets B MB, GPU in use C MB; made so far M textures, D MB`: what bgfx holds, the GPU memory the process uses, and how many textures the map passes and the presenter have made since the game started. The memory figures depend on the machine and the other programs using the GPU |
 | `texturecheck start`, `texturecheck <most> <label>` | The first remembers how many textures the map passes and the presenter have made. The second logs `AUTOTEST texturecheck <label> ok` when they made at most `<most>` since, and otherwise how many they made |
 | `mapbuffers` | writes `mapbuffers zoom steps N, A of them made buffers, B buffers made`: the zoom changes since the game started, how many of them made a map surface or a depth or alpha buffer, and how many they made in all ([PERFORMANCE.md](PERFORMANCE.md#zoom-changes)) |
-| `spareplanes` | at a zoom of 1, writes `spareplanes <surface> <mask> WxH, N bytes not zero` (or `unbound`) for the emissive and shadow masks of the spare map composite and tile surfaces. They must be bound and zero, so the first zoom out allocates and clears none ([PERFORMANCE.md](PERFORMANCE.md#drawing-the-new-edges)) |
+| `spareplanes` | at a zoom of 1, writes `spareplanes <surface> <mask> WxH, N bytes not zero` (or `unbound`) for the emissive masks of the spare map composite and tile surfaces. They must be bound and zero, so the first zoom out allocates and clears none ([PERFORMANCE.md](PERFORMANCE.md#drawing-the-new-edges)) |
 | `mapclick x y` | a left click at that screen point, given straight to the map as the window gives it |
 | `padstate <TypeID>` | writes each building of that type, whoever owns it, with its owner, cell, link count and the type of the object in each radio slot, `-` for an empty slot |
 | `pips <TypeID> x y` | writes the inputs of the occupant pip gate for the building of that type on that cell: owner, passive, allied, pips for all, can be occupied, shows pips, maximum and current occupants, hover, selection, whether the pips are visible to the player, and whether occupant pips are drawn. A cell with another building or none gives `no such building` |
 | `pitch <dir256> x y` | sets the barrel pitch of the player's objects on that cell to that direction in 256 steps, 64 level and 0 straight up, and writes each |
 | `planes` | writes each aircraft on the map with its cell, mission and passenger count |
 | `playanim <AnimTypeID> x y` | plays one loop of that animation over the cell |
-| `raise x y width height level` | sets the ground height of that block of cells to the level, so a test can put a cliff under a building. Cells off the map are skipped, and the rest are not redrawn or re-zoned |
+| `raise x y width height level [slope]` | sets the ground height of that block of cells to the level, so a test can put a cliff under a building. A fifth number sets the slope shape of the cells too, where it is left alone otherwise. Cells off the map are skipped, and the rest are not redrawn or re-zoned |
 | `repairmission <TypeID>` | puts the player's foot objects of that type on the repair mission, so the depot search of `UnitClass::Do_MISSION_REPAIR` runs |
 | `scriptedzoom <0\|1>` | Turns the scripted scene zoom option off or on, and writes the setting |
 | `sceneheight <map pixels>` | sets the rules' `ScriptedCameraHeight`, the height of map a scripted scene shows, for the rest of the run |
@@ -404,6 +406,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `windowred <name> <x> <y> <w> <h>` | logs `AUTOTEST windowred <name> x,y WxH red R green G blue B reddish N`: the mean of each colour (0 to 255) over that window rectangle, counted from the top left, and the number of its pixels whose red is 192 or more and exceeds both green and blue by 64 or more. Unlike `windowdark`, the view is not redrawn whole before the capture, so the line counts what the player sees, including parts of the cached map layer that no redraw has refreshed. The step holds the script until the line is logged (see below) |
 | `windowshot <name> [asis]` | saves what the window shows, map layer included, as `<name>.tga` in the screenshots folder. The view is drawn afresh first; with `asis` it is shown as the last frames left it, so a part of the tile layer that should have been redrawn and was not shows in the picture, and a deferred light fade ([GPU_MAP.md](GPU_MAP.md#light-fades)) shows its scaled picture. The step holds the script until the file is written (see below) |
 | `xbutton <1\|2>` | A press and release of side button 1 or 2 at the pointer, given to the window as the mouse gives it |
+| `viewstate` | Logs `AUTOTEST viewstate battle <0\|1> held <0\|1> zoom <z> display <z> view <w>x<h> screen <w>x<h> speed <n> session <n> player speed <n> battle rate <fps> fps`: whether a menu battle runs, whether it holds the player's zoom aside, the map view zoom (as `zoom` gives it) and the zoomed and on-screen view sizes, the game speed and session game speed the battle runs with (-1 with no battle), the game speed option, and the battle's frame rate. The menu script's `ui battleview` step logs the same line. See `tests/autotest/menu-battle-zoom-skirmish.txt` |
+| `shellmaps` | Logs one `AUTOTEST shellmap <file> <accepted\|rejected> theater <t> starts <n> modes [<list>] visible <w>x<h> gap <min> to <max>` line for each listed map, with a `reason` line for a rejected one, then the counts: whether the menu battle's automatic pick takes the map. The gaps are the shortest and longest distance between two start positions in map pixels. See `tests/autotest/menu-battle-maps.txt` |
 | `zoom <factor>` | sets the map view zoom at once, measured from the screen's own pixels (0.5 shows twice as much), and writes the view and screen sizes. It is held to the player's zoom-out limit, so a script that zooms out further needs `DebugMode=yes` in its `-Settings` (`[Options]`) |
 
 Some steps count the objects of a house the map marks `PlayerControl=yes` as the player's, and others do not. `select`, `selectadd`, `waitcell`, `strike`, `strikeobj` with an attacker type, `spy` and `teamspy` count those houses' objects as the player's. `move` and `attack` select them too, but they order only the player's own objects (`Is_Player_Object`), in local and network runs alike. `order`, `planmove`, `planguard`, `forceattack` and `capture` order only the player's own objects.
@@ -440,6 +444,8 @@ while it is open. `ui drag <id> <dx> <dy> [<fx> <fy>]` presses the mouse at a po
 fractions of its box are given, moves it by that many window pixels in four steps and releases it. `ui settingsfile <Section>
 <Key>` logs `AUTOTEST settingsfile <Section> <Key> <value>` for what the settings file holds on disk, or `(none)`.
 
+The menu script step `ui value <id>` logs `AUTOTEST value <id> <value>` for a drop-down or other form control: for a drop-down, the value of the chosen item. `ui setting <Key> [<Key> ...]` logs `AUTOTEST setting <Key>=<value> ...` in one line, the value each named client setting of `code/optionsettings.cpp` holds now (a switch is 0 or 1, a named setting its number, and an unknown key `?`). `ui set <id> <value>` on a drop-down picks the item with that value as a click on it would, which `ui choose` does not do reliably for every drop-down. `tests/autotest/graphics-presets-page.txt` uses these three steps to walk the Graphics quality presets and log the switches each one sets, and `tests/autotest/graphics-presets-shots.txt` takes shots of the page for each preset with Advanced closed and open.
+
 The menu script step `ui checked <id>` logs `AUTOTEST checked <id> 1` or `0`, for whether the element has its `checked`
 attribute. A check box has it while ticked.
 
@@ -449,6 +455,11 @@ outside. The sizes are in pixels, so they change with the window size; `tests/au
 the title menu's version text and the Settings footer buttons on screen.
 `interface-page-fit.txt` and `interface-page-fit-ingame.txt` use it for the Interface page's footer buttons, element list
 and slider values (the span `value-<setting id>` beside each slider) inside the panel.
+
+The menu script step `ui battleview` logs the `viewstate` line of the game script, so a menu script can check the view the
+menu battle shows. `tests/autotest/menu-battle-zoom-skirmish.txt` and `menu-battle-zoom-campaign.txt` play a match at zoom 2
+and game speed 5, return to the menus, and check that the battle behind them shows zoom 1 at its own speed while the
+player's game speed option and zoom come back for the next match.
 
 ### File paths
 
@@ -478,6 +489,26 @@ Each wait adds the frames it took to every later line, so a line keeps its spaci
 ```
 
 If `Start_Briefing` springs at frame 130, the wait ends at 130 and the move runs at frame 140. A timed-out wait counts its full timeout in the same way.
+
+## Audio
+
+These steps record and log sound for [AUDIO_TESTING.md](AUDIO_TESTING.md). Test runs start with every volume option
+at 0, so raise the ones a test needs with `volume`.
+
+| Command | Effect |
+| --- | --- |
+| `sounds <0\|1\|2>` | `1` writes each sound effect played to the log. `2` also copies each audio log line into the log with an `AUDIOLOG ` prefix; `0` stops both |
+| `audiocapture <name>` | Records the mix to `AudioTest\<name>.wav` in the user folder and writes the audio log to `AudioTest\<name>.log`. The recording follows game frames, and the run stays silent |
+| `audiocapture stop` | Ends the recording and the log, and writes the sounds and streams it used, decoded, into `AudioTest\<name>.sounds\` |
+| `audiodump <sound\|eva\|file> <name\|*>` | Writes decoded copies into `AudioTest\library\`: a sound list entry's sounds, an announcer line's sample in the current voice, or a stream file. `*` takes every sound or line. The log gets how many were written and how many were not found |
+| `volume <sound\|voice\|unitvoice\|music\|movie> <level>` | Sets that volume option, from 0 to 1, as its slider does |
+| `playsound <Sound> [x y]` | Plays that sound list entry, at the cell when one is given, as a weapon or a building would |
+| `music <theme\|number\|stop>` | Plays that score, by name or by its place in the score list, from its start; `stop` stops the music |
+| `speak <EVA name>` | Asks for that announcer line |
+| `speaknow <EVA name>` | Asks for that announcer line as the radar asks for its incoming-transmission line: STANDARD, with CRITICAL priority |
+| `speakas <standard\|queue\|interrupt\|queued_interrupt> <EVA name>` | Asks for that announcer line with that Type in place of its own, as the Play Speech trigger action asks for its line as INTERRUPT |
+| `stopspeaking` | Stops the announcer and clears its waiting lines |
+| `evalines` | Writes each announcer line with its priority, type, volume and sample in the current voice, or `-` when it has none |
 
 ## Campaign missions
 

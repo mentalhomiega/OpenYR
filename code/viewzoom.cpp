@@ -37,7 +37,6 @@
 #include "rules.h"
 #include "session.h"
 #include "sidebar.h"
-#include "shadowplane.h"
 #include "tactical.h"
 #include "video.h"
 #include "vidscale.h"
@@ -261,7 +260,7 @@ void Log_Map_Buffer_Counts(void)
 }
 
 
-// Copies an area of a tile layer's picture, with its emissive and shadow planes, to the same place in another layer.
+// Copies an area of a tile layer's picture, with its emissive plane, to the same place in another layer.
 static void Copy_Tile_Layer(Surface & dest, Surface const & source, Rect const & from, Point2D const & to)
 {
 	Rect const area(to.X, to.Y, from.Width, from.Height);
@@ -270,11 +269,7 @@ static void Copy_Tile_Layer(Surface & dest, Surface const & source, Rect const &
 		Point2D const size = dest.Get_Capacity();
 		Emissive_Bind(&dest, size.X, size.Y);
 	}
-	if (ShadowPlane_For(&source) != NULL) {
-		ShadowPlane_Bind(dest);
-	}
 	Emissive_After_Bit_Blit(dest, to.X, to.Y, source, from.X, from.Y, from.Width, from.Height);
-	ShadowPlane_After_Bit_Blit(dest, to.X, to.Y, source, from.X, from.Y, from.Width, from.Height);
 	if (DSurface * const layer = dynamic_cast<DSurface *>(&dest)) {
 		layer->Note_Written(area);
 	}
@@ -308,10 +303,8 @@ static bool Reframe_Map_Surfaces(KeptMapPicture const * kept, int width, int hei
 	composite->Reframe(0, 0, width, height);
 	if (move.X != 0 || move.Y != 0) {
 		Rect const from = kept->From + TacticalRect.Top_Left();
-		for (EmissivePlane * plane : { Emissive_Plane_For(tiles), ShadowPlane_For(tiles) }) {
-			if (plane != NULL) {
-				Emissive_Copy_Rect(*plane, from.X + move.X, from.Y + move.Y, *plane, from.X, from.Y, from.Width, from.Height);
-			}
+		if (EmissivePlane * const plane = Emissive_Plane_For(tiles)) {
+			Emissive_Copy_Rect(*plane, from.X + move.X, from.Y + move.Y, *plane, from.X, from.Y, from.Width, from.Height);
 		}
 	}
 	return(true);
@@ -338,13 +331,11 @@ Surface const * Map_Or_Spare_Tiles(void)
 }
 
 
-// Sets the emissive and shadow masks of a surface to zero, as a plane allocated for it would be.
+// Sets the emissive mask of a surface to zero, as a plane allocated for it would be.
 static void Clear_Masks(Surface const & surface)
 {
-	for (EmissivePlane * plane : { Emissive_Plane_For(&surface), ShadowPlane_For(&surface) }) {
-		if (plane != NULL) {
-			Emissive_Fill_Rect(*plane, 0, 0, plane->Width, plane->Height, 0);
-		}
+	if (EmissivePlane * const plane = Emissive_Plane_For(&surface)) {
+		Emissive_Fill_Rect(*plane, 0, 0, plane->Width, plane->Height, 0);
 	}
 }
 
@@ -591,8 +582,19 @@ double View_Zoom_Max(void)
 }
 
 
+// The player's zoom while the menu battle runs at its own, see Hold_Player_View_Zoom.
+struct AsideZoom
+{
+	double View, Display, Target, GlideFrom, PlayerZoom;
+	bool Gliding, ScriptedSaved, Scene;
+};
+static AsideZoom _Aside;
+static bool _HasAside = false;
+
+
 void Reset_View_Zoom(void)
 {
+	_HasAside = false;
 	double const start = View_Zoom_Native();
 	ViewZoom = start;
 	DisplayZoom = start;
@@ -616,6 +618,87 @@ void Hold_View_Zoom_To_Limit(void)
 		_TargetZoom = limit;
 		_GlideFrom = limit;
 	}
+}
+
+
+// Makes the map draw at the given zoom, which is already the one in the zoom variables, with the view's middle kept.
+static void Redraw_At_Zoom(double zoom)
+{
+	if (ScreenTacticalRect.Width <= 0 || ScreenTacticalRect.Height <= 0) {
+		ViewZoom = zoom;
+		return;
+	}
+	if (TacticalMap == NULL) {
+		ViewZoom = zoom;
+		Map.Set_View_Dimensions(ScreenTacticalRect);
+		return;
+	}
+	double middlex, middley;
+	Shown_Middle(middlex, middley);
+	Set_Drawn_Zoom(zoom, middlex, middley);
+}
+
+
+void Hold_Player_View_Zoom(void)
+{
+	if (_HasAside) {
+		return;
+	}
+	_Aside = AsideZoom{ ViewZoom, DisplayZoom, _TargetZoom, _GlideFrom, _PlayerZoom, _Gliding, _ScriptedZoomSaved, _SceneZoom };
+	_HasAside = true;
+
+	double const drawn = ViewZoom;
+	double const start = View_Zoom_Native();
+	DisplayZoom = start;
+	_TargetZoom = start;
+	_GlideFrom = start;
+	_PendingZoomStep = 0.0;
+	_Gliding = false;
+	_GlideProgress = 1.0;
+	_ScriptedZoomSaved = false;
+	_ZoomHeld = false;
+	_SceneZoom = false;
+	if (drawn != start) {
+		Redraw_At_Zoom(start);
+	}
+}
+
+
+void Release_Player_View_Zoom(void)
+{
+	if (!_HasAside) {
+		return;
+	}
+	_HasAside = false;
+
+	double const drawn = ViewZoom;
+	_PendingZoomStep = 0.0;
+	_ZoomHeld = false;
+	DisplayZoom = _Aside.Display;
+	_TargetZoom = _Aside.Target;
+	_GlideFrom = _Aside.GlideFrom;
+	_PlayerZoom = _Aside.PlayerZoom;
+	_Gliding = _Aside.Gliding;
+	_GlideProgress = _Aside.Gliding ? 0.0 : 1.0;
+	_ScriptedZoomSaved = _Aside.ScriptedSaved;
+	_SceneZoom = _Aside.Scene;
+	// A glide that was under way ends where it was headed, since its start time is gone.
+	if (_Gliding) {
+		_Gliding = false;
+		DisplayZoom = _TargetZoom;
+		_Aside.View = _TargetZoom;
+	}
+	if (drawn != _Aside.View) {
+		Redraw_At_Zoom(_Aside.View);
+	} else {
+		ViewZoom = _Aside.View;
+	}
+}
+
+
+bool Player_View_Zoom_Held(void)
+{
+	return(_HasAside);
 }
 
 
