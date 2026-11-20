@@ -1,0 +1,23 @@
+; The Interface page in a game fits the screen: the Back and OK buttons, the slider values and the element list lie wholly inside the panel, with the form the game shows (the tab column and the panel stand over the map).
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-page-fit-ingame.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nHudFramework=yes`r`nHudSeparateParts=yes" -Filter "AUTOTEST inside|no such|Exception"
+; Expected: every line ends in 1.
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-radar
+ui wait 500
+ui inside footer-cancel hudpanel
+ui inside footer-ok hudpanel
+ui inside elements hudpanel
+ui inside value-offset-x hudpanel
+ui inside value-offset-y hudpanel
+ui inside value-scale hudpanel
+ui inside value-opacity hudpanel
+ui shot fit-interface-ingame
+ui click footer-cancel
+ui wait 800
+ui quit

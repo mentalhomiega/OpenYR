@@ -558,12 +558,18 @@ of the options page at the main menu, and from the Interface button of the Game 
   and picks the build panel if a part was picked;
 - the controls of the picked element: horizontal and vertical position, size, opacity and whether it is shown, each only
   when the element's `Settings` field names it, from the same generated rows the settings file keys are made from;
-- Reset element, which puts back the picked element's defaults, and Reset all, which puts back every element's.
+- Reset element, which puts back the picked element's defaults, and Reset all, which puts back every element's and every part's,
+  whatever the list shows: the parts of the build panel and the elements the interface style does not show are reset too. Neither
+  changes the two switches. A reset is kept by OK and undone by Back, like any other change on the page.
 
 An element whose settings are ignored stays in the list with a one-line reason under its name, struck through, and its
 controls are greyed. The reason is "Turn on the document-drawn HUD to use these settings." while the switch on the page is
 off, a note that the classic interface draws the element itself when its kind in the interface style is `old`, and a note
 that the interface style does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
+
+The sliders' ranges change with the element picked, and a slider that clamps a value its document gave it reports a change. The
+page's view drops changes reported while the shell updates the document or before the page is shown (`IgnoreModelChanges`), so
+opening the page or picking an element never rewrites a stored setting (`interface-page-open-keeps`).
 
 Each change goes through the settings preview hook: the page previews the changed key, so the element moves, grows or
 fades on the screen as the control moves, and Back reverts every preview. OK keeps the settings of every element and the
@@ -583,6 +589,15 @@ In a game in the modern menu style the page is a tab column at the left edge and
 picked element reaches under the tab column, both go to the right edge, the tab column beside the panel; when it reaches
 under the panel, both go to the left edge, the panel beside the tab column. An element under both leaves the page where
 it is (`interface-page-dock`).
+
+The page fits at 800x600, 1280x720, 1920x1080 and 3840x2160, in the menu and in a game: the Back and OK buttons stand at the
+panel's bottom edge, each slider's value stays inside the panel, and the element list takes the height the controls leave, down
+to three rows. Below that the part above the footer scrolls. `interface-page-fit` and `interface-page-fit-ingame` pin the
+boxes with `ui inside`.
+
+The scripts `interface-reset-moved`, `interface-reset-parts-toggled`, `interface-reset-stored`, `interface-reset-dragged` and
+`interface-reset-drag-end` pin Reset all and Reset element, with the parts switch ticked, unticked after the moves and off while
+the settings file already holds moved parts.
 
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and

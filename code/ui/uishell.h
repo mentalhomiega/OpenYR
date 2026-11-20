@@ -48,6 +48,10 @@ class UIShellClass
 		void Shutdown(void);
 
 		bool Screen_Shown(void) const;
+
+		// Is the shell updating or drawing the documents? A control that reports a change then reports a value its own
+		// document's update gave it, not one the player chose.
+		bool In_Context(void) const {return(InContext);}
 		void Serve_Shown_Screen(void);
 		UIResult Run_Modal(UIViewClass & view, UIServiceCallback const & service, bool hideparent = false);
 		UIServiceCallback const * Running_Service(void) const;

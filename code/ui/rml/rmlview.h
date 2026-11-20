@@ -73,6 +73,10 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 
 		Rml::DataModelHandle Model;
 
+		// Set by a view whose controls take their values from its model: a change a control reports while the shell updates the
+		// document, or before the view is shown, is the control clamping a value the model gave it, and is not queued.
+		bool IgnoreModelChanges = false;
+
 	private:
 		static bool Sounds_A_Click(Rml::Element const * element);
 		static bool Takes_Enter(Rml::Element const * element);

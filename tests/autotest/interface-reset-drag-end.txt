@@ -1,0 +1,25 @@
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-reset-drag-end.txt -Width 1280 -Height 720 -Seconds 150 -Settings "[Options]`nInterfaceStyle=Modern`nHudFramework=yes`nHudSeparateParts=yes" -Filter "AUTOTEST hudlayout (build-panel|button-row|radar|readouts|build-area|messages|timers)|AUTOTEST settingsfile|no such|Exception"
+; A drag of the panel's outline that ends over a control of the page ends there: a later drag that starts on a button moves nothing, and Reset all and Reset element put the panel back and keep it there.
+; Expected: build-panel 335,224 after the first drag and the same after the second; 1030,0 after Reset all and after the last drag.
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui click element-build-panel
+ui wait 300
+ui drag outline-hit -695 224
+ui wait 400
+ui hudlayout
+ui drag reset-all -150 -120
+ui wait 400
+ui hudlayout
+ui click reset-all
+ui wait 400
+ui hudlayout
+ui drag reset-element -150 -120
+ui wait 400
+ui hudlayout
+ui quit

@@ -399,6 +399,8 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 		Changed = true;
 
 	} else if (intent.Name == "resetelement") {
+		// A drag that never saw its button released must not carry the old offsets back over the reset.
+		Dragging = false;
 		if (Index_In_Range(index, Ids.size()) && !State.Elements[index].Ignored) {
 			Reset_Element(index);
 			Build_Rows();
@@ -407,6 +409,7 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 		}
 
 	} else if (intent.Name == "resetall") {
+		Dragging = false;
 		for (std::size_t each = 0; each < Ids.size(); each++) {
 			Reset_Element((int)each);
 		}
@@ -526,6 +529,8 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			UIRmlViewClass(presenter, "hudsettings.rml", "hudsettings"),
 			Data(presenter)
 		{
+			// The sliders' ranges change with the element picked, so a slider can clamp the value the model gives it and report that.
+			IgnoreModelChanges = true;
 		}
 
 		virtual void Sync(void) override
@@ -576,7 +581,8 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 
 		virtual void Loaded(void) override
 		{
-			Document()->AddEventListener(Rml::EventId::Mouseup, this);
+			// Captured, so that a release over a control that stops the event still ends the drag.
+			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
 		}
 
 		virtual void ProcessEvent(Rml::Event & event) override
