@@ -33609,6 +33609,12 @@ OffsetX:
     - file: ra2md.ini
       section:
         kind: literal
+        name: HudCredits
+      value_type: integer
+      applies_to: *id088
+    - file: ra2md.ini
+      section:
+        kind: literal
         name: HudBuildArea
       value_type: integer
       applies_to: *id088
@@ -33700,6 +33706,12 @@ OffsetY:
       section:
         kind: literal
         name: HudReadouts
+      value_type: integer
+      applies_to: *id090
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudCredits
       value_type: integer
       applies_to: *id090
     - file: ra2md.ini
@@ -33968,6 +33980,12 @@ Opacity:
       section:
         kind: literal
         name: HudReadouts
+      value_type: integer
+      applies_to: *id092
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudCredits
       value_type: integer
       applies_to: *id092
     - file: ra2md.ini
@@ -41373,6 +41391,12 @@ Scale:
       section:
         kind: literal
         name: HudReadouts
+      value_type: integer
+      applies_to: *id096
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudCredits
       value_type: integer
       applies_to: *id096
     - file: ra2md.ini
@@ -53904,6 +53928,12 @@ Visible:
       section:
         kind: literal
         name: HudReadouts
+      value_type: boolean
+      applies_to: *id112
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudCredits
       value_type: boolean
       applies_to: *id112
     - file: ra2md.ini
