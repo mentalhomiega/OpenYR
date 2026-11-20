@@ -242,6 +242,13 @@ std::vector<HudElementId> Hud_Settable_Elements(void)
 }
 
 
+bool Hud_Takes_Settings(HudElementId id, bool modern)
+{
+	HudElementType const & element = Hud_Element(id);
+	return(element.Settings != 0 && !(element.ClassicOnlySettings && modern));
+}
+
+
 bool Hud_Framework_On(void)
 {
 	return(FrameworkPreview.value_or(Options.HudFramework));
@@ -273,6 +280,9 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 {
 	if (!framework) {
 		return("Turn on the document-drawn HUD to use these settings.");
+	}
+	if (Hud_Element(id).ClassicOnlySettings && modern) {
+		return("The modern build panel shows the credits as part of its readouts, so these settings do not apply.");
 	}
 	if (Hud_Element(id).Part && !modern) {
 		return("The classic sidebar moves as one element, so these settings do not apply.");
@@ -368,6 +378,9 @@ HudAxisRule const & HudLayoutClass::Rule(HudElementId id, bool vertical) const
 HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 {
 	if (Hud_Element(id).Part && !(Input.Modern && Hud_Separate_Parts_On())) {
+		return(Default_Settings());
+	}
+	if (Hud_Element(id).ClassicOnlySettings && Input.Modern) {
 		return(Default_Settings());
 	}
 	HudElementSettings applied = Hud_Framework_On() ? Hud_Default_Settings(id) : Default_Settings();
@@ -707,6 +720,12 @@ Rect Hud_Rect_Mapped(Rect const & rect, Rect const & from, Rect const & to)
 }
 
 
+Rect Hud_Classic_Credits_Slot(Rect const & sidebar, int frame_height)
+{
+	return(Rect(sidebar.X, sidebar.Y, sidebar.Width, SidebarClass::CREDITS_HEIGHT * sidebar.Height / std::max(1, frame_height)));
+}
+
+
 HudLayoutInput Hud_Current_Input(bool player_settings)
 {
 	HudLayoutInput input;
@@ -758,6 +777,11 @@ std::optional<HudPlacement> Placement_Holding(HudLayoutClass & layout, HudElemen
 	}
 	HudPlacement const placement = layout.Place(id);
 	if (!placement.Box.Is_Point_Within(point)) {
+		return(std::nullopt);
+	}
+	// The classic credits' document shows the sidebar's top rows, so the sidebar holds no click there.
+	HudLayoutInput const & input = layout.Layout_Input();
+	if (id == HUD_SIDEBAR && !input.Modern && Hud_Framework_On() && Hud_Classic_Credits_Slot(placement.Box, input.Height).Is_Point_Within(point)) {
 		return(std::nullopt);
 	}
 	return(placement);

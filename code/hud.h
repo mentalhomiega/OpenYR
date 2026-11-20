@@ -135,12 +135,16 @@ HudPanelPlace Hud_Panel_Place(void);
 // its surface is drawn, Shown is where the screen shows it. It has no pieces in the modern style, or without the document.
 HudPanelPlace Hud_Strip_Place(void);
 
-// A screen point as the gadgets take it: a point a shown piece of the build panel, the classic sidebar or the classic command
+// The classic credits in the same terms, while their document shows them: Laid is the credits' slot in the sidebar's top rows,
+// Shown is where the screen shows them. They have no pieces in the modern style, or without the document.
+HudPanelPlace Hud_Credits_Place(void);
+
+// A screen point as the gadgets take it: a point a shown piece of the build panel, the classic sidebar, the classic credits or the classic command
 // strip covers becomes the point of the laid-out panel or strip under it, and a point of the laid-out panel or strip the
 // screen does not show it at becomes one no gadget holds.
 Point2D Hud_Panel_Input_Point(Point2D const & point);
 
-// The screen rectangles where the build panel's, the sidebar's or the command strip's pieces stand: what the map does not
+// The screen rectangles where the build panel's, the sidebar's, the credits' or the command strip's pieces stand: what the map does not
 // show, and what takes a click instead of the map. None while the panel or strip is hidden. A part moved out of the panel
 // leaves no rectangle where it stood.
 std::vector<Rect> Hud_Panel_Covered_Rects(void);

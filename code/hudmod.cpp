@@ -339,9 +339,9 @@ void HudModFileClass::Apply_Style(HudElementId id, bool modern, char const * sec
 				} else if (letter == 'n' || letter == 'f' || letter == '0') {
 					rule.Place = builtin.Place;
 					Data.Used = true;
-				} else if (id == HUD_COMMAND_BAR && !modern) {
-					// The game draws the classic strip itself when its document is not up, so the strip would stay.
-					Finding(section, key, value, "the classic command strip cannot be removed");
+				} else if ((id == HUD_COMMAND_BAR || id == HUD_CREDITS) && !modern) {
+					// The game draws the classic strip and credits itself when their documents are not up, so they would stay.
+					Finding(section, key, value, id == HUD_CREDITS ? "the classic credits cannot be removed" : "the classic command strip cannot be removed");
 				} else if (Hud_Kind(id, modern) != HudKind::DOCUMENT || builtin.Place != HudPlace::LAYOUT) {
 					Finding(section, key, value, "only an element drawn as a document and placed by the layout can be removed");
 				} else {

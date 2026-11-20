@@ -50,6 +50,9 @@ class TabClass: public SidebarClass
 		virtual void Draw_It(bool complete=false) override;
 		virtual void Draw_Panel_Backdrops(Surface & surface) override;
 		static void Draw_Credits_Tab(void);
+
+		// The surface the credits readout draws on: the credits' own while their HUD document shows them, the sidebar's otherwise.
+		static Surface & Credits_Canvas(void);
 		void Flash_Money(void);
 
 		virtual void One_Time(void) override;							// One-time inits
@@ -120,6 +123,9 @@ class TabClass: public SidebarClass
 		static bool Command_Bar_Art_Ready(void);
 		static bool Command_Bar_Is_Document(void);
 		static bool Command_Strip_Is_Document(void);
+		static bool Credits_Are_Document(void);
+		static bool Prepare_Credits_Surface(void);
+		static void Release_Credits_Surface(void);
 		static Rect Command_Button_Rect(int index);
 		static Rect Command_Button_Shown_Rect(int index);
 		void Track_Command_Bar_Document(void);

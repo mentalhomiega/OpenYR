@@ -52,6 +52,7 @@ class UIHudSidebarClass : public UIHudElementClass
 		{
 			Rect const box = layout.Box(HUD_SIDEBAR);
 			int const rows = Surface_Rows();
+			int const first = First_Row();
 			// A window pixel edge of the shown sidebar, for a column or a row of the surface.
 			auto across = [&](int column) {
 				return((int)std::lround((box.X + (double)column * box.Width / SidebarClass::SIDE_WIDTH) * frame.Scale));
@@ -62,7 +63,7 @@ class UIHudSidebarClass : public UIHudElementClass
 
 			std::vector<UIHudBandBox> bands;
 			for (int band = 0; band < BANDS; band++) {
-				Rect const part = Band_Rect(band, rows);
+				Rect const part = Band_Rect(band, first, rows);
 				int const top = down(part.Y);
 				bands.push_back({std::to_string(top) + "px", std::to_string(down(part.Y + part.Height) - top) + "px"});
 			}
@@ -82,7 +83,10 @@ class UIHudSidebarClass : public UIHudElementClass
 			bool const replicates = Video_Frame_Replicates_Bits();
 			bool const resend = replicates != Replicates;
 			Replicates = replicates;
-			if (resend) {
+			// The bands cover other rows once the credits' document takes the top ones.
+			int const first = First_Row();
+			if (resend || first != ShownFirst) {
+				ShownFirst = first;
 				Watch.Forget();
 			}
 			if (Watch.Unchanged()) {
@@ -93,7 +97,7 @@ class UIHudSidebarClass : public UIHudElementClass
 				if (resend) {
 					Pictures[band].Resend();
 				}
-				changed |= Pictures[band].Show(Band_Rect(band, Surface_Rows()));
+				changed |= Pictures[band].Show(Band_Rect(band, first, Surface_Rows()));
 			}
 			Watch.Record();
 			return(changed);
@@ -131,11 +135,17 @@ class UIHudSidebarClass : public UIHudElementClass
 			return(SidebarSurface != NULL ? SidebarSurface->Get_Height() : 0);
 		}
 
-		// The rows of the sidebar surface that a band shows.
-		static Rect Band_Rect(int band, int rows)
+		// The first row of the sidebar surface the bands show: the credits' document shows the rows above it.
+		static int First_Row(void)
 		{
-			int const top = rows * band / BANDS;
-			int const bottom = rows * (band + 1) / BANDS;
+			return(UIHud.Replaces("credits") ? SidebarClass::CREDITS_HEIGHT : 0);
+		}
+
+		// The rows of the sidebar surface that a band shows, of those from first on.
+		static Rect Band_Rect(int band, int first, int rows)
+		{
+			int const top = first + (rows - first) * band / BANDS;
+			int const bottom = first + (rows - first) * (band + 1) / BANDS;
 			return(Rect(0, top, SidebarClass::SIDE_WIDTH, bottom - top));
 		}
 
@@ -145,6 +155,7 @@ class UIHudSidebarClass : public UIHudElementClass
 		std::vector<UIHudPictureClass> Pictures = std::vector<UIHudPictureClass>(BANDS, UIHudPictureClass(nullptr, HudPictureType::CLASSIC));
 		UIHudSurfaceWatchClass Watch;
 		bool Replicates = false;
+		int ShownFirst = 0;
 };
 
 }

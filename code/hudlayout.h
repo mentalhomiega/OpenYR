@@ -185,6 +185,7 @@ struct HudElementType
 	HudPlacementRule Modern;
 	HudPlacementRule Classic;
 	unsigned Settings = 0;		// HudSettingBits.
+	bool ClassicOnlySettings = false;	// The settings apply in the classic style only; the modern build panel shows the element as part of another.
 
 	// The element this one is a part of, or HUD_SCREEN. A part takes its parent's scale, opacity and visibility on top of
 	// its own, so it moves and scales with the parent it is anchored to. In a style without the parent it follows nothing.
@@ -250,6 +251,10 @@ std::string Hud_Element_Label(HudElementId id);
 
 // The elements that take settings, in table order.
 std::vector<HudElementId> Hud_Settable_Elements(void);
+
+// Does the element take settings in the interface style? False for an element without settings and for one whose settings
+// apply to the other style only.
+bool Hud_Takes_Settings(HudElementId id, bool modern);
 
 // Does the framework draw the elements as their settings say? That is Options.HudFramework, or the value a settings screen previews.
 bool Hud_Framework_On(void);
@@ -349,6 +354,10 @@ class HudLayoutClass
 
 // A rectangle inside from, moved and scaled as from would be to become to.
 Rect Hud_Rect_Mapped(Rect const & rect, Rect const & from, Rect const & to);
+
+// The sidebar's top rows that hold the credits, as a sidebar shown in the box covers them. The sidebar's picture and its clicks
+// leave them to the credits' document, so a moved or hidden credits leave a gap there.
+Rect Hud_Classic_Credits_Slot(Rect const & sidebar, int frame_height);
 
 // The input for the screen as it stands: the frame size, the interface style and the cameo rows shown.
 HudLayoutInput Hud_Current_Input(bool player_settings);
