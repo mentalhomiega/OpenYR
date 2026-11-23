@@ -239,6 +239,7 @@ Bounty.Value=200
 | [`ChronoInfantryCrush`](../manual/content/keys/chronoinfantrycrush.md) | `yes` | Sets whether a chronoshifted infantryman destroys a vehicle or aircraft on its landing cell, or dies instead. | Ares |
 | [`EnemyInsignia`](../manual/content/keys/enemyinsignia.md) | `yes` | Whether players not allied with an object's owner see its rank insignia, unless the type decides. | Ares, Phobos |
 | [`LargeSidebarStrips`](../manual/content/keys/largesidebarstrips--global-rules.md) | `no` | Lets each sidebar strip hold 225 cameos instead of 75. | OpenYR |
+| [`MoveToCellWide`](../manual/content/keys/movetocellwide--global-rules.md) | computed | Whether a Move to Cell team script line on a map with `NewINIFormat=4` or higher gives its cell as `1000 * Y + X`. | OpenYR |
 | [`MultipleFactoryCap`](../manual/content/keys/multiplefactorycap--global-rules.md) | `0` | The most factories of one category that count toward the MultipleFactory build-time adjustment. | OpenTS |
 | [`MutateFriendly`](../manual/content/keys/mutatefriendly.md) | `yes` | Whether the genetic mutator also mutates infantry of the firing house and its allies. | OpenYR |
 | [`RecheckPrerequisites`](../manual/content/keys/recheckprerequisites--global-rules.md) | `yes` | Removes a type's sidebar cameo and cancels its production once the house no longer meets the type's prerequisites, tech level or ownership rules. | OpenTS |
@@ -316,7 +317,6 @@ SystemCursor=no
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
-| [`AltToRally`](../manual/content/keys/alttorally.md) | `no` | Makes the force-move key set a factory's rally point and the plain click move the structure. | OpenTS |
 | [`AutoSaveInterval`](../manual/content/keys/autosaveinterval.md) | `10800` | How many frames pass between one automatic save and the next in a game started from the menu, or zero for none. | OpenTS |
 | [`BitmapSystemFont`](../manual/content/keys/bitmapsystemfont--client-settings.md) | `no` | `BitmapSystemFont=yes` draws the lists, text boxes, tooltips, hotkey fields and group headings of the game's screens in the fixed-size bitmap face that Windows ships, the face the ... | OpenTS |
 | [`DebugMode`](../manual/content/keys/debugmode--client-settings.md) | `no` | `DebugMode=yes` turns on the debug cheat commands for single-player games, which are campaign and skirmish games. | OpenYR |

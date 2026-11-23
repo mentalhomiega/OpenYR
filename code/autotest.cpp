@@ -1678,6 +1678,12 @@ static HouseClass * Named_House(std::string name)
 static TriggerClass * TaggedTrigger = NULL;
 static TechnoClass * TaggedObject = NULL;
 
+// TaggedTrigger while the game still holds it; a trigger that does not repeat is deleted once it has sprung.
+static TriggerClass * Live_Tagged_Trigger(void)
+{
+	return(Triggers.ID(TaggedTrigger) != -1 ? TaggedTrigger : NULL);
+}
+
 // tagtype <TypeID>: attaches one test tag, with one test trigger, to every object of the type whoever owns it, so that
 // an action that works on the objects attached to its trigger has some. The trigger belongs to no map; trigaction
 // passes it to the action along with the first object tagged.
@@ -1716,7 +1722,7 @@ static void Trigger_Action_Line_Step(StepType const & step)
 	std::strtok(text.data(), ",");
 	TActionClass * action = new TActionClass;
 	action->Read_INI();
-	bool const done = (*action)(PlayerPtr, TaggedObject, TaggedTrigger, Cell(0, 0));
+	bool const done = (*action)(PlayerPtr, TaggedObject, Live_Tagged_Trigger(), Cell(0, 0));
 	DebugString("AUTOTEST   trigactionline %s: action %d, value %d, extra %d, %s\n", step.Argument.c_str(), (int)action->Action, action->Data.Value, action->Extra, done ? "done" : "failed");
 	delete action;
 }
@@ -1740,7 +1746,7 @@ static void Trigger_Action_Step(StepType const & step)
 	if (at != std::string::npos) {
 		house = Named_House(step.Argument.substr(at + 1));
 	}
-	bool const done = house != NULL && (*action)(house, TaggedObject, TaggedTrigger, Cell(0, 0));
+	bool const done = house != NULL && (*action)(house, TaggedObject, Live_Tagged_Trigger(), Cell(0, 0));
 	Point2D const view = TacticalMap->Get_Tactical_Position();
 	DebugString("AUTOTEST   trigaction %d value %d waypoint %d: %s, view %d,%d, scenario tint %d,%d,%d, first tile tint %d,%d,%d, waypoint cell %d,%d, lightning storm active %d pending %d\n", (int)action->Action, step.X, step.Y, done ? "done" : "failed", view.X, view.Y,
 		Scen->RedTint, Scen->GreenTint, Scen->BlueTint,
@@ -1753,9 +1759,9 @@ static void Trigger_Action_Step(StepType const & step)
 
 // tagevent <TypeID|general>[@<House>] <event fields> [<persistence> [x y]]: makes a trigger owned by the house (the
 // player's when none is named) that waits on the one event, written as a map's [Events] line writes it after the
-// count, such as 81,2,1,GAPOWR. Its tag rides on every object of the type, only the one on cell x,y when a cell is
-// given, or with "general" joins the general tags that are polled every frame. The persistence is 0 (volatile, the
-// default), 1 or 2, as a map's [Tags] gives it. The trigger has no actions; the log gets an AUTOTEST sprung line
+// count, such as 81,2,1,GAPOWR. The next trigaction runs with this trigger. Its tag rides on every object of the type, only the one on cell x,y when a cell is
+// given, or with "general" joins the general tags that are polled every frame, or with "cell" rides on the cell x,y
+// itself. The persistence is 0 (volatile, the default), 1 or 2, as a map's [Tags] gives it. The trigger has no actions; the log gets an AUTOTEST sprung line
 // each time it springs.
 std::string Word(std::vector<std::string> const & words, std::size_t index);
 
@@ -1798,6 +1804,11 @@ static void Tag_Event_Step(StepType const & step)
 	if (stricmp(target.c_str(), "general") == 0) {
 		LogicTags.Add(Find_Or_Make(tagtype));
 		attached = 1;
+	} else if (stricmp(target.c_str(), "cell") == 0) {
+		if (on_cell) {
+			Map[cell].Attach_Tag(Find_Or_Make(tagtype));
+			attached = 1;
+		}
 	} else {
 		for (int index = 0; index < Technos.Count(); index++) {
 			TechnoClass * techno = Technos[index];
@@ -1807,6 +1818,7 @@ static void Tag_Event_Step(StepType const & step)
 			}
 		}
 	}
+	TaggedTrigger = Find_Or_Make(trigtype);
 	DebugString("AUTOTEST   tagevent %s event %s house %s on %s: %d attached\n", name.c_str(), fields.c_str(), house->Class->Name(), target.c_str(), attached);
 }
 
@@ -4385,6 +4397,13 @@ static void Forceattack_Step(StepType const & step)
 				techno->Player_Assign_Mission(MISSION_ATTACK, target);
 			}
 		});
+}
+
+
+// missiontimer: writes whether the mission timer runs, the frames it has left and its label key (empty for the default label).
+static void Mission_Timer_Step(StepType const &)
+{
+	DebugString("AUTOTEST   missiontimer %s left %d label '%s'\n", Scen->MissionTimer.Is_Active() ? "running" : "stopped", Scen->MissionTimer.Value(), Scen->MissionTimerText);
 }
 
 
@@ -9330,6 +9349,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"planguard", Planguard_Step},
 		{"forceattack", Forceattack_Step},
 		{"counts", Counts_Step},
+		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
 		{"enemies", Enemies_Step},

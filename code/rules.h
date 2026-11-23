@@ -1803,6 +1803,10 @@ class RulesClass
 		bool IsEMEffectPulse;
 		bool IsEMEffectPulseSet;
 
+		// Whether a Move to Cell team script line reads its cell as 1000 * Y + X on a map with NewINIFormat 4 or higher.
+		bool IsMoveToCellWide;
+		bool IsMoveToCellWideSet;
+
 		/*
 		 * The structure type whose towers charge each other before firing, the percent of extra
 		 * damage each supporting tower adds, how many may support one shot, the frames a
@@ -2244,9 +2248,8 @@ class RulesClass
 		*/
 		TypeList<int> TeamDelays;
 
-		// [General] TeamRetaliate (Ares): set, an idle team turns on whoever hurts a member (yes) or keeps its orders
-		// (no). Unset keeps the engine's own response (docs/LOBBY_MODES.md).
-		bool IsTeamRetaliateSet = false;
+		// [General] TeamRetaliate (Ares): yes makes an idle team turn on whoever hurts a member. The default, no, is
+		// gamemd's response, which only regroups an annoyed team.
 		bool IsTeamRetaliate = false;
 
 		// [General] FirestormTriggerHumans (ours): the Activate and Deactivate Firestorm trigger actions also work on a

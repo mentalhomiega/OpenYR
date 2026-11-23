@@ -121,7 +121,12 @@ bool Point_Over_Map(Point2D const & point)
 	if (!Map_Under_Hud()) {
 		return(true);
 	}
-	return(!Hud_Takes_Click_At(point));
+	if (!Hud_Takes_Click_At(point)) {
+		return(true);
+	}
+	// The see-through parts of the modern build panel pass clicks to the map.
+	Point2D const laid = Hud_Panel_Input_Point(point);
+	return(Modern_Interface() && Hud_Layout().Panel.Is_Point_Within(laid) && !Map.Panel_Blocks_Point(laid));
 }
 
 

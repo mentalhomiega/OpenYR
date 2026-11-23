@@ -2194,23 +2194,15 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 void Bandbox_Selection_Callback(ObjectClass *object);
 
 /// <summary>
-/// Gives the parts of the tactical view that the modern build panel or the floating classic sidebar covers, in view
-/// coordinates: each piece the screen shows, so the gap a moved part leaves is not in it. A rubber band passes over these
-/// areas without selecting what is drawn under them.
+/// Tells whether an object at a view point lies under a part of the HUD that takes clicks.
+/// A rubber band passes over such an object without selecting it, and catches one that shows through the
+/// modern build panel's empty slots and background.
 /// </summary>
-/// <returns>The rectangles of the shown pieces, or none while the classic sidebar stands beside the view.</returns>
-static std::vector<Rect> Panel_View_Rects(void)
+/// <param name="view_point">The point in view coordinates.</param>
+/// <returns>bool; Does the HUD hide the point? Always false while the classic sidebar stands beside the view.</returns>
+static bool Under_Opaque_Panel(Point2D const & view_point)
 {
-	std::vector<Rect> rects;
-	if (!Map_Under_Hud()) {
-		return(rects);
-	}
-	for (Rect const & area : Hud_Panel_Covered_Rects()) {
-		Point2D const top_left = Screen_To_View_Point(Point2D(area.X, area.Y));
-		Point2D const bottom_right = Screen_To_View_Point(Point2D(area.X + area.Width, area.Y + area.Height));
-		rects.push_back(Rect(top_left.X, top_left.Y, bottom_right.X - top_left.X, bottom_right.Y - top_left.Y));
-	}
-	return(rects);
+	return(Map_Under_Hud() && !Point_Over_Map(View_To_Screen_Point(view_point)));
 }
 
 /***********************************************************************************************
@@ -2327,7 +2319,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			}
 
 			BandCaught.clear();
-			TacticalMap->Select_Rubber_Band(Bandbox_Selection_Callback, Panel_View_Rects());
+			TacticalMap->Select_Rubber_Band(Bandbox_Selection_Callback, Under_Opaque_Panel);
 			Select_Band_Caught();
 			TechnoClass::Reset_Action_Line_Timer();
 

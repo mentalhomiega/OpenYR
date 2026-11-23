@@ -94,20 +94,20 @@ static Cell FiredCell;
 
 
 /// <summary>
-/// Counts the vehicles a house owns that are, or are not, naval. A naval vehicle that carries
-/// passengers counts as not naval, as the owned navy count leaves it out (HouseClass::AddTracking).
+/// Counts the naval vehicles a house owns, as gamemd's owned navy count does (HouseClass::AddTracking,
+/// 0x4FF700). A naval vehicle that carries passengers is left out, and so is a type that is Insignificant
+/// or DontScore, which no owned count takes in.
 /// </summary>
 /// <param name="house">The house whose vehicles are counted.</param>
-/// <param name="naval">Whether to count the naval vehicles or the others.</param>
-/// <returns>int; How many vehicles of that kind the house owns.</returns>
-static int Count_Units_Of_House(HouseClass const * house, bool naval)
+/// <returns>int; How many naval vehicles the house owns.</returns>
+static int Count_Naval_Units_Of_House(HouseClass const * house)
 {
 	int count = 0;
 	for (int index = 0; index < Units.Count(); index++) {
 		UnitClass const * unit = Units[index];
 		if (unit == NULL || !unit->IsActive || unit->House != house) continue;
-		bool const counts_as_naval = unit->Class->IsNaval && unit->Class->MaxPassengers == 0;
-		if (counts_as_naval == naval) {
+		if (unit->Class->IsInsignificant || unit->Class->IsDontScore) continue;
+		if (unit->Class->IsNaval && unit->Class->MaxPassengers == 0) {
 			count++;
 		}
 	}
@@ -229,7 +229,8 @@ TEventClass::TEventClass(void) :
 	Event(TEVENT_NONE),
 	Team(NULL),
 	TechnoType(NULL),
-	IsTechnoTypeResolved(false)
+	IsTechnoTypeResolved(false),
+	TriggeringHouse(HOUSE_NONE)
 {
 	TechnoName[0] = '\0';
 	Events.Add(this);
@@ -390,6 +391,8 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 	**	necessary to check for those trigger events that are presumed to be
 	**	true just by the fact that this routine is called with the appropriate
 	**	event identifier.
+	**	Unlike the other build events, Yuri's Revenge tests Build Aircraft (22) against the
+	**	event it is called with as well; nothing in the game calls with 22, so it never springs.
 	*/
 	if (Event != TEVENT_ATTACKED_BY &&
 		Event != TEVENT_PLAYER_ENTERED &&
@@ -401,7 +404,6 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 		Event != TEVENT_BUILD &&
 		Event != TEVENT_BUILD_UNIT &&
 		Event != TEVENT_BUILD_INFANTRY &&
-		Event != TEVENT_BUILD_AIRCRAFT &&
 		Is_Time_Based()) {
 		if ((event != Event) || Debug_Map) {
 			return(false);
@@ -421,6 +423,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			if (owner == NULL || object->Owner() != owner->HeapID) return(false);
 		}
 		tripped = true;
+		TriggeringHouse = object->Owner();
 		return(true);
 	}
 	else if (Event == TEVENT_NEAR_WAYPOINT) {
@@ -639,14 +642,16 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			**	Verify that no naval unit is left.
 			*/
 			case TEVENT_NAVAL_UNITS_DESTROYED:
-				if (Count_Units_Of_House(house, true) > 0) return(false);
+				if (Count_Naval_Units_Of_House(house) > 0) return(false);
 				break;
 
 			/*
-			**	Verify that no land unit or infantry is left.
+			**	Verify that no land unit or infantry is left. The vehicles are the owned units less the naval
+			**	ones (0x71F16F), so a structure that counts as a vehicle, such as a deployed Slave Miner,
+			**	is a unit here.
 			*/
 			case TEVENT_LAND_UNITS_DESTROYED:
-				if (house->CurInfantry > 0 || Count_Units_Of_House(house, false) > 0) return(false);
+				if (house->CurUnits - Count_Naval_Units_Of_House(house) > 0 || house->CurInfantry > 0) return(false);
 				break;
 
 			/*
@@ -1124,6 +1129,7 @@ void TEventClass::Serialize(SaveStreamClass & stream)
 	 */
 	stream.Serialize_Bytes(&Data, sizeof(Data));
 	stream.Serialize_Bytes(TechnoName, sizeof(TechnoName));
+	stream.Serialize(TriggeringHouse);
 	TechnoType = NULL;
 	IsTechnoTypeResolved = false;
 }

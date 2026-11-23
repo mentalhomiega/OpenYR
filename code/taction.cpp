@@ -1023,6 +1023,10 @@ bool TActionClass::TAction_REMOVE_PARTICLE_ANIM(HouseClass * , ObjectClass * , T
 /// </summary>
 bool TActionClass::TAction_PARTICLE_ANIM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
+	if ((unsigned)Data.PAnim >= (unsigned)ParticleSystemTypes.Count()) {
+		DebugString("TAction: particle system %d is not in the particle system list\n", (int)Data.PAnim);
+		return(true);
+	}
 	Cell cell2 = Scen->Get_Waypoint_Cell(EffectLocation);
 	Coord coord = Coord(cell2);
 	coord.Z = Map.Get_Height_GL(cell2);
@@ -1343,7 +1347,7 @@ bool TActionClass::TAction_CHANGE_HOUSE(HouseClass * , ObjectClass * , TriggerCl
 {
 	bool success = false;
 
-	HouseClass * newowner = House_From_HousesType(Data.House);
+	HouseClass * newowner = Named_House(trig);
 	if (newowner == NULL) {
 		return(false);
 	}
@@ -1388,7 +1392,7 @@ bool TActionClass::TAction_ALL_CHANGE_HOUSE(HouseClass * house, ObjectClass * , 
 {
 	bool retval = false;
 
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr == NULL) {
 		return(false);
 	}
@@ -1445,7 +1449,7 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 /// </summary>
 bool TActionClass::TAction_MAKE_ALLY(HouseClass * house, ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * house2 = House_From_HousesType(Data.House);
+	HouseClass * house2 = Named_House(trig);
 	if (house2 != NULL) {
 		house->Make_Ally(house2);
 		house2->Make_Ally(house);
@@ -1461,7 +1465,7 @@ bool TActionClass::TAction_MAKE_ALLY(HouseClass * house, ObjectClass * , Trigger
 /// </summary>
 bool TActionClass::TAction_MAKE_ENEMY(HouseClass * house, ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * house2 = House_From_HousesType(Data.House);
+	HouseClass * house2 = Named_House(trig);
 	if (house2 != NULL) {
 		house->Make_Enemy(house2);
 		house2->Make_Enemy(house);
@@ -1632,13 +1636,12 @@ bool TActionClass::TAction_REVEAL_ALL(HouseClass * , ObjectClass * , TriggerClas
 
 /// <summary>
 /// Starts the mission countdown timer.
-/// This routine handles the trigger action that sets a timed objective running. The player
-/// is told over the EVA channel and the tab is refreshed so the clock appears.
+/// This routine handles the trigger action that sets a timed objective running. The tab is
+/// refreshed so the clock appears. A timer that is already running is left as it is.
 /// </summary>
 bool TActionClass::TAction_START_TIMER(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (!Scen->MissionTimer.Is_Active()) {
-		Speak(VOX_TIMER_STARTED);
 		Scen->MissionTimer.Start();
 		Map.Redraw_Tab();
 	}
@@ -1648,13 +1651,12 @@ bool TActionClass::TAction_START_TIMER(HouseClass * , ObjectClass * , TriggerCla
 
 /// <summary>
 /// Stops the mission countdown timer.
-/// This routine handles the trigger action that calls off a timed objective. The player is
-/// told over the EVA channel and the tab is refreshed so the clock disappears.
+/// This routine handles the trigger action that calls off a timed objective. The tab is
+/// refreshed so the clock disappears.
 /// </summary>
 bool TActionClass::TAction_STOP_TIMER(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Scen->MissionTimer.Is_Active()) {
-		Speak(VOX_TIMER_STOPPED);
 		Scen->MissionTimer.Stop();
 		Map.Redraw_Tab();
 	}
@@ -1692,14 +1694,14 @@ bool TActionClass::TAction_SUB_TIMER(HouseClass * , ObjectClass * , TriggerClass
 
 /// <summary>
 /// Starts the mission timer running.
-/// The timer is set to the number of seconds the action calls for and EVA announces
-/// the countdown to the player.
+/// The timer is set to the number of seconds the action calls for, and a label that Timer
+/// Text gave goes back to the default.
 /// </summary>
 bool TActionClass::TAction_SET_TIMER(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Speak(VOX_TIMER_STARTED);
 	Scen->MissionTimer = Data.Value * TICKS_PER_SECOND;
 	Scen->MissionTimer.Start();
+	Scen->MissionTimerText[0] = '\0';
 	Map.Redraw_Tab();
 	return(true);
 }
@@ -1832,6 +1834,9 @@ bool TActionClass::TAction_PLAY_SPEECH(HouseClass * , ObjectClass * , TriggerCla
 /// </summary>
 bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
+	if (Super_Of_House(house) == NULL) {
+		return(false);
+	}
 	house->SuperWeapon[Data.Special]->Enable(true, false);
 
 	if (PlayerPtr == house) {
@@ -1849,6 +1854,9 @@ bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , Trigger
 /// </summary>
 bool TActionClass::TAction_FULL_SPECIAL(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
+	if (Super_Of_House(house) == NULL) {
+		return(false);
+	}
 	house->SuperWeapon[Data.Special]->Enable(false, false);
 	house->SuperWeapon[Data.Special]->NeedsBuilding = false;
 
@@ -1921,7 +1929,7 @@ bool TActionClass::TAction_LOSE(HouseClass * , ObjectClass * , TriggerClass * tr
 /// </summary>
 bool TActionClass::TAction_BEGIN_PRODUCTION(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr != NULL) {
 		hptr->Begin_Production();
 	}
@@ -1936,7 +1944,7 @@ bool TActionClass::TAction_BEGIN_PRODUCTION(HouseClass * , ObjectClass * , Trigg
 /// </summary>
 bool TActionClass::TAction_FIRE_SALE(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr != NULL) {
 		hptr->State = STATE_ENDGAME;
 	}
@@ -1951,7 +1959,7 @@ bool TActionClass::TAction_FIRE_SALE(HouseClass * , ObjectClass * , TriggerClass
 /// </summary>
 bool TActionClass::TAction_AUTOCREATE(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr != NULL) {
 		hptr->IsAlerted = true;
 	}
@@ -2143,7 +2151,7 @@ bool TActionClass::TAction_REINFORCEMENTS_SPECIAL(HouseClass * , ObjectClass * ,
 /// </summary>
 bool TActionClass::TAction_ALL_HUNT(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr == NULL) {
 		return(false);
 	}
@@ -2212,8 +2220,7 @@ bool TActionClass::TAction_CHANGE_ZOOM(HouseClass * , ObjectClass * , TriggerCla
 /// Resizes the playable area of the map.
 /// This routine is used to open up (or close down) part of the map part way through a
 /// mission. The cells, movement zones, radar and every building's radar position are
-/// brought back into step with the new bounds, and EVA tells the player that new
-/// terrain is available.
+/// brought back into step with the new bounds.
 /// </summary>
 bool TActionClass::TAction_RESIZE_PLAYER_VIEW(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
@@ -2242,7 +2249,6 @@ bool TActionClass::TAction_RESIZE_PLAYER_VIEW(HouseClass * , ObjectClass * , Tri
 		Buildings[i]->Update_Radar_Position(true);
 	}
 
-	Speak(VOX_NEW_TERRAIN);
 	return(true);
 }
 
@@ -2311,11 +2317,14 @@ bool TActionClass::TAction_DO_EXPLOSION(HouseClass * , ObjectClass * , TriggerCl
 
 /// <summary>
 /// Drops a meteor onto the trigger's waypoint.
-/// The meteor lands at ground level, or on top of a bridge if one covers the cell,
-/// and EVA warns the player that a meteor storm is under way.
+/// The meteor lands at ground level, or on top of a bridge if one covers the cell.
 /// </summary>
 bool TActionClass::TAction_METEOR_IMPACT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
+	if ((unsigned)Data.VAnim >= (unsigned)VoxelAnimTypes.Count()) {
+		DebugString("TAction: meteor voxel animation %d is not in the voxel animation list\n", (int)Data.VAnim);
+		return(true);
+	}
 	Cell waypoint = Scen->Get_Waypoint_Cell(EffectLocation);
 	Coord coord = Coord (waypoint);
 	coord.Z = Map.Get_Height_GL(coord);
@@ -2323,8 +2332,6 @@ bool TActionClass::TAction_METEOR_IMPACT(HouseClass * , ObjectClass * , TriggerC
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 	new VoxelAnimClass(VoxelAnimTypes[Data.VAnim], coord, NULL);
-
-	Speak(VOX_METEOR_STORM);
 	return(true);
 }
 
@@ -2364,12 +2371,10 @@ bool TActionClass::TAction_ION_STORM_STOP(HouseClass * , ObjectClass * , Trigger
 /// Takes control of the game away from the player.
 /// This routine is used ahead of a scripted sequence so that the player cannot
 /// interfere with it. Any pending build placement or special mouse mode is cleared
-/// first, and EVA announces that control has been taken.
+/// first.
 /// </summary>
 bool TActionClass::TAction_LOCK_INPUT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Speak(VOX_CONTROL_ESTABLISHED);
-
 	Map.PendingObjectPtr = NULL;
 	Map.PendingObject = NULL;
 	Map.PendingHouse = HOUSE_NONE;
@@ -2629,8 +2634,7 @@ bool TActionClass::TAction_CLEAR_LOCAL(HouseClass * , ObjectClass * , TriggerCla
 
 /// <summary>
 /// Rains a shower of meteors down around the action's waypoint.
-/// The meteors are scattered about the waypoint in a mixture of sizes, and the player is
-/// warned that the storm has begun.
+/// The meteors are scattered about the waypoint in a mixture of sizes.
 /// </summary>
 bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
@@ -2643,19 +2647,28 @@ bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerC
 	if ( Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge ) {
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
+	if ((unsigned)Data.MeteorShower >= (unsigned)SHOWER_COUNT) {
+		DebugString("TAction: meteor shower size %d is not a known size\n", (int)Data.MeteorShower);
+		return(true);
+	}
 	int count = _counts[Data.MeteorShower] + abs(Scen->RandomNumber) % 3;
 	AnimType met_large = Anim_From_Name("METLARGE");
 	AnimType met_small = Anim_From_Name("METSMALL");
 
 	int distance = count * _scale;
 	for (int i = 0; i < count; i++) {
-		Coord meteor_coord = coord + Coord(Scen->RandomNumber % distance, Scen->RandomNumber % distance);
+		// The east-west offset is drawn before the north-south one, as in gamemd (0x6E2C40).
+		int const x_offset = Scen->RandomNumber % distance;
+		int const y_offset = Scen->RandomNumber % distance;
+		Coord meteor_coord = coord + Coord(x_offset, y_offset);
 		meteor_coord.Z = Map.Get_Height_GL(meteor_coord);
 
-		new AnimClass(AnimTypes[abs(Scen->RandomNumber) % 2 ? met_large : met_small], meteor_coord);
+		AnimType const meteor = abs(Scen->RandomNumber) % 2 ? met_large : met_small;
+		if ((unsigned)meteor < (unsigned)AnimTypes.Count()) {
+			new AnimClass(AnimTypes[meteor], meteor_coord);
+		}
 	}
 
-	Speak(VOX_METEOR_STORM);
 	return(true);
 }
 
@@ -2706,7 +2719,7 @@ bool TActionClass::TAction_SET_AMBIENT_LIGHT(HouseClass * , ObjectClass * , Trig
 /// </summary>
 bool TActionClass::TAction_BEGIN_AI_TRIGGERS(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr != NULL) {
 		hptr->IsAITriggersOn = true;
 	}
@@ -2721,7 +2734,7 @@ bool TActionClass::TAction_BEGIN_AI_TRIGGERS(HouseClass * , ObjectClass * , Trig
 /// </summary>
 bool TActionClass::TAction_STOP_AI_TRIGGERS(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * hptr = House_From_HousesType(Data.House);
+	HouseClass * hptr = Named_House(trig);
 	if (hptr != NULL) {
 		hptr->IsAITriggersOn = false;
 	}
@@ -3134,10 +3147,9 @@ bool TActionClass::TAction_MAKE_ENEMY_ONE_WAY(HouseClass * house, ObjectClass * 
 	return(true);
 }
 
-// Returns false and runs nothing when the house type names no house.
-static bool Run_On_House_Of(HousesType house_type, void (HouseClass::* action)(void))
+// Returns false and runs nothing when there is no house.
+static bool Run_On_House_Of(HouseClass * hptr, void (HouseClass::* action)(void))
 {
-	HouseClass * hptr = House_From_HousesType(house_type);
 	if (hptr == NULL) {
 		return(false);
 	}
@@ -3150,9 +3162,9 @@ static bool Run_On_House_Of(HousesType house_type, void (HouseClass::* action)(v
 /// Makes the infantry of the named house cheer, as Yuri's Revenge's action 113 does.
 /// </summary>
 /// <returns>bool; Is the named house in play?</returns>
-bool TActionClass::TAction_CHEER(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_CHEER(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	return(Run_On_House_Of(Data.House, &HouseClass::Cheer));
+	return(Run_On_House_Of(Named_House(trig), &HouseClass::Cheer));
 }
 
 
@@ -3160,9 +3172,9 @@ bool TActionClass::TAction_CHEER(HouseClass * , ObjectClass * , TriggerClass * ,
 /// Destroys everything the named house owns, without marking the house as defeated.
 /// </summary>
 /// <returns>bool; Is the named house in play?</returns>
-bool TActionClass::TAction_DESTROY_ALL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_DESTROY_ALL(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	return(Run_On_House_Of(Data.House, &HouseClass::Destroy_All));
+	return(Run_On_House_Of(Named_House(trig), &HouseClass::Destroy_All));
 }
 
 
@@ -3170,9 +3182,9 @@ bool TActionClass::TAction_DESTROY_ALL(HouseClass * , ObjectClass * , TriggerCla
 /// Destroys every building the named house owns.
 /// </summary>
 /// <returns>bool; Is the named house in play?</returns>
-bool TActionClass::TAction_DESTROY_ALL_BUILDINGS(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_DESTROY_ALL_BUILDINGS(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	return(Run_On_House_Of(Data.House, &HouseClass::Destroy_All_Buildings));
+	return(Run_On_House_Of(Named_House(trig), &HouseClass::Destroy_All_Buildings));
 }
 
 
@@ -3180,9 +3192,9 @@ bool TActionClass::TAction_DESTROY_ALL_BUILDINGS(HouseClass * , ObjectClass * , 
 /// Destroys every infantry, aircraft and vehicle the named house owns, apart from the naval ones.
 /// </summary>
 /// <returns>bool; Is the named house in play?</returns>
-bool TActionClass::TAction_DESTROY_ALL_LAND_UNITS(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_DESTROY_ALL_LAND_UNITS(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	return(Run_On_House_Of(Data.House, &HouseClass::Destroy_All_Non_Buildings_Non_Naval));
+	return(Run_On_House_Of(Named_House(trig), &HouseClass::Destroy_All_Non_Buildings_Non_Naval));
 }
 
 
@@ -3190,15 +3202,66 @@ bool TActionClass::TAction_DESTROY_ALL_LAND_UNITS(HouseClass * , ObjectClass * ,
 /// Destroys every naval vehicle the named house owns.
 /// </summary>
 /// <returns>bool; Is the named house in play?</returns>
-bool TActionClass::TAction_DESTROY_ALL_NAVAL_UNITS(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_DESTROY_ALL_NAVAL_UNITS(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	return(Run_On_House_Of(Data.House, &HouseClass::Destroy_All_Non_Buildings_Naval));
+	return(Run_On_House_Of(Named_House(trig), &HouseClass::Destroy_All_Non_Buildings_Naval));
+}
+
+
+/// <summary>
+/// Sets a building down on its waypoint as gamemd's BuildingClass::ForceCreate does (0x458A80). The foundation must hold
+/// nothing but soldiers, vehicles and aircraft: a structure, a tree or anything else that is not one of those makes the
+/// building impossible. Those that stand there are lifted off, and once the building is up each is set down again on the
+/// nearest cell it can stand on, or destroyed when there is none. If the building cannot go up they are put back.
+/// </summary>
+/// <param name="building">The building that has been created and not yet placed.</param>
+/// <param name="coord">The coordinate its first foundation cell is at.</param>
+/// <returns>bool; Is the building on the map?</returns>
+static bool Force_Create_Building(BuildingClass * building, Coord const & coord)
+{
+	Cell const origin = coord.As_Cell();
+	std::vector<FootClass *> lifted;
+	for (Cell const * offset = building->Class->Occupy_List(true); *offset != REFRESH_EOL; offset++) {
+		for (ObjectClass * object = Map[origin + *offset].Cell_Occupier(); object != NULL; object = object->Next) {
+			if (!object->Is_Foot()) {
+				return(false);
+			}
+			if (std::find(lifted.begin(), lifted.end(), object) == lifted.end()) {
+				lifted.push_back(static_cast<FootClass *>(object));
+			}
+		}
+	}
+
+	std::vector<Coord> places;
+	for (FootClass * foot : lifted) {
+		places.push_back(foot->Center_Coord());
+		foot->Limbo();
+	}
+
+	if (!building->Unlimbo(coord)) {
+		for (std::size_t index = lifted.size(); index-- > 0;) {
+			if (!lifted[index]->Unlimbo(places[index])) {
+				lifted[index]->Delete_Me();
+			}
+		}
+		return(false);
+	}
+
+	for (std::size_t index = lifted.size(); index-- > 0;) {
+		FootClass * foot = lifted[index];
+		Cell const nearby = Map.Nearby_Location(places[index].As_Cell(), foot->TClass->Speed);
+		if (nearby == CELL_NONE || !foot->Unlimbo(Map[nearby].Cell_Coord())) {
+			foot->Delete_Me();
+		}
+	}
+	return(true);
 }
 
 
 /// <summary>
 /// Places the building the action names for the trigger's house at the action's waypoint, as
-/// Yuri's Revenge's action 125 does. The building goes straight up without a build-up.
+/// Yuri's Revenge's action 125 does. The building goes straight up without a build-up. Soldiers
+/// and vehicles that stand on its foundation are moved aside; any other object there stops it.
 /// </summary>
 /// <returns>bool; Was the building placed?</returns>
 bool TActionClass::TAction_CREATE_BUILDING(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
@@ -3214,7 +3277,7 @@ bool TActionClass::TAction_CREATE_BUILDING(HouseClass * house, ObjectClass * , T
 
 	ScenarioInitScope const scope;
 	BuildingClass * building = new BuildingClass(BuildingTypes[type], house);
-	bool placed = building != nullptr && building->Unlimbo(Coord(Scen->Get_Waypoint_Cell(EffectLocation)));
+	bool placed = building != nullptr && Force_Create_Building(building, Coord(Scen->Get_Waypoint_Cell(EffectLocation)));
 	if (!placed) delete building;
 	return(placed);
 }
@@ -3334,14 +3397,16 @@ bool TActionClass::TAction_LIGHTNING_STORM_STRIKE(HouseClass * house, ObjectClas
 
 
 /// <summary>
-/// Fetches the house the action names. Number 8997 names the trigger's own house.
+/// Fetches the house the action names. Number 8997 names the triggering house, the owner of
+/// the object that last satisfied one of the trigger's entry, zone or line-crossing events.
 /// </summary>
-/// <param name="trigger_house">The house that owns the trigger.</param>
-/// <returns>HouseClass *; The house, or NULL when the action names none in play.</returns>
-HouseClass * TActionClass::Named_House(HouseClass * trigger_house) const
+/// <param name="trig">The trigger the action runs for.</param>
+/// <returns>HouseClass *; The house, or NULL when the action names none in play. Number 8997
+/// names none while the trigger is missing or no such event has been satisfied.</returns>
+HouseClass * TActionClass::Named_House(TriggerClass const * trig) const
 {
 	if (Data.Value == 8997) {
-		return(trigger_house);
+		return(trig != NULL ? trig->Triggering_House() : NULL);
 	}
 	if (Data.Value == -1) {
 		return(NULL);
@@ -3356,9 +3421,9 @@ HouseClass * TActionClass::Named_House(HouseClass * trigger_house) const
 /// announced.
 /// </summary>
 /// <returns>bool; Does the trigger have a house, and is the named house in play?</returns>
-bool TActionClass::TAction_MIND_CONTROL_BASE(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_MIND_CONTROL_BASE(HouseClass * house, ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * target = Named_House(house);
+	HouseClass * target = Named_House(trig);
 	if (target == NULL) {
 		return(false);
 	}
@@ -3374,9 +3439,9 @@ bool TActionClass::TAction_MIND_CONTROL_BASE(HouseClass * house, ObjectClass * ,
 /// Base. Structures that changed hands another way since stay where they are.
 /// </summary>
 /// <returns>bool; Does the trigger have a house, and is the named house in play?</returns>
-bool TActionClass::TAction_RESTORE_MIND_CONTROLLED_BASE(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_RESTORE_MIND_CONTROLLED_BASE(HouseClass * house, ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * target = Named_House(house);
+	HouseClass * target = Named_House(trig);
 	if (target == NULL) {
 		return(false);
 	}
@@ -3390,9 +3455,9 @@ bool TActionClass::TAction_RESTORE_MIND_CONTROLLED_BASE(HouseClass * house, Obje
 /// structures, vehicles, infantry and aircraft, each in its starting cell.
 /// </summary>
 /// <returns>bool; Does the trigger have a house, and is the named house in play?</returns>
-bool TActionClass::TAction_RESTORE_STARTING_UNITS(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_RESTORE_STARTING_UNITS(HouseClass * house, ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	HouseClass * target = Named_House(house);
+	HouseClass * target = Named_House(trig);
 	if (target == NULL) {
 		return(false);
 	}
@@ -3800,9 +3865,9 @@ bool TActionClass::TAction_RESHROUD_AT(HouseClass * , ObjectClass * , TriggerCla
 /// is built again where it stood, and one that still stands is mended.
 /// </summary>
 /// <returns>bool; Is the named house in play?</returns>
-bool TActionClass::TAction_RESTORE_STARTING_BUILDINGS(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_RESTORE_STARTING_BUILDINGS(HouseClass * , ObjectClass * , TriggerClass * trig, Cell const & )
 {
-	return(Run_On_House_Of(Data.House, &HouseClass::Restore_Starting_Buildings));
+	return(Run_On_House_Of(Named_House(trig), &HouseClass::Restore_Starting_Buildings));
 }
 
 
