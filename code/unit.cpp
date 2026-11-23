@@ -1024,6 +1024,13 @@ void UnitClass::Firing_AI(void)
 				// its target does (UnitClass::UpdateFiring, 0x736DF0).
 				IsFiring = false;
 				break;
+
+			case FIRE_CANT:
+				// A spawner that cannot fire recalls its spawns (UnitClass::UpdateFiring, 0x736DF0, case 6).
+				if (SpawnManager) {
+					SpawnManager->Reset_Target();
+				}
+				break;
 		}
 
 		/*
@@ -1295,6 +1302,8 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 			if (from->RTTI == RTTI_UNIT && !Class->IsVehicleTransport) return(RADIO_STATIC);
 			// A vehicle with a parasite inside it may not board (UnitClass radio handler, 0x737602).
 			if (from->Is_Foot() && ((FootClass *)from)->ParasiteEatingMe != NULL) return(RADIO_STATIC);
+			// A mind controller holding units may not board either (0x737602).
+			if (from->Is_Foot() && ((FootClass *)from)->CaptureManager && ((FootClass *)from)->CaptureManager->Controlled_Count() > 0) return(RADIO_NEGATIVE);
 			if (Can_Fit_Passenger(from)) {
 				return(RADIO_ROGER);
 			}

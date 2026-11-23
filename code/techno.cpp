@@ -301,6 +301,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	RadarFlashTimer(),
 	SelfHealDelayTimer(),
 	TargetingTimer(45),
+	IsOpportunityTarget(false),
 	IronCurtainTimer(),
 	IronTintTimer(),
 	IronTintStage(10),
@@ -1039,7 +1040,9 @@ int TechnoClass::Time_To_Build(void) const
 	// The zero-speed floor is gamemd's float32 0.01 (TechnoClass::TimeToBuild, 0x7F4E34), not the double.
 	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), Rule->LowPowerPenaltyModifier, Rule->MinLowPowerProductionSpeed, Rule->MaxLowPowerProductionSpeed);
 
-	int extra = House->Factory_Count(RTTI) - 1;
+	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
+	bool const naval = RTTI == RTTI_UNIT && TClass != NULL && TClass->IsNaval;
+	int extra = House->Factory_Count(RTTI, naval) - 1;
 	if (Rule->MultipleFactoryCap > 0) {
 		extra = std::min(extra, Rule->MultipleFactoryCap - 1);
 	}
@@ -1390,6 +1393,12 @@ void TechnoClass::Try_To_Cloak(void)
 	int i;
 
 	CellClass & cell = Map[Center_Coord().As_Cell()];
+
+	// A cloaked object of another house drops out of the player's selection when the player no longer senses its cell
+	// (TechnoClass::Sensed, 0x6F4EB0).
+	if (Cloak == CLOAKED && PlayerPtr != NULL && House != PlayerPtr && !cell.Is_Sensed(PlayerPtr)) {
+		Unselect();
+	}
 	if (cell.Is_Cloaked(House) && Is_Ready_To_Cloak()) {
 		DynamicVectorClass<TechnoClass *> targeting_me;
 		for (i = Technos.Count() - 1; i >= 0; i--) {
@@ -3290,7 +3299,8 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 			} else {
 				crange = std::max(Weapon_Range(0), Weapon_Range(1)) / CELL_LEPTON;
 			}
-			crange++;
+			// The scan reaches AirRangeBonus farther, in whole cells (TechnoClass::GreatestThreat, 0x6F8DF0).
+			crange += 1 + TClass->AirRangeBonus / CELL_LEPTON;
 		}
 
 		// A garrison searches OccupyWeaponRange cells beyond half its narrower side, as
@@ -4060,7 +4070,8 @@ void TechnoClass::AI(void)
 			int const sound = BombWeapon != NULL && BombWeapon->IvanTickingSound != WeaponTypeClass::IVAN_SOUND_UNSET ? BombWeapon->IvanTickingSound : Rule->BombTickingSound;
 			Play_If_In_Range((VocType)sound, Center_Coord(), &BombSound, true);
 		}
-		if (Frame > BombDetonateFrame) {
+		// A bomb on an object that is off the map, such as a soldier in a transport, waits and goes off once the object is back (TechnoClass::Update, 0x6F9E50).
+		if (Frame > BombDetonateFrame && !IsInLimbo) {
 			Detonate_Bomb();
 			if (!IsActive) {
 				return;
@@ -4164,6 +4175,28 @@ void TechnoClass::AI(void)
 		}
 	}
 
+	// A target the on-the-move scan chose is dropped once the mission is one that fires at nothing (TechnoClass::Update, 0x6FA5F0).
+	if (TarCom != NULL && IsOpportunityTarget) {
+		switch (CurrentMission) {
+			case MISSION_SLEEP:
+			case MISSION_ENTER:
+			case MISSION_STOP:
+			case MISSION_AMBUSH:
+			case MISSION_UNLOAD:
+			case MISSION_CONSTRUCTION:
+			case MISSION_DECONSTRUCTION:
+			case MISSION_REPAIR:
+			case MISSION_MISSILE:
+			case MISSION_HARMLESS:
+			case MISSION_WAIT:
+			case MISSION_OPEN:
+				Assign_Target(NULL);
+				break;
+			default:
+				break;
+		}
+	}
+
 	MissionAccumulateTime++;
 	BASECLASS::AI();
 
@@ -4176,7 +4209,10 @@ void TechnoClass::AI(void)
 	 * FootClass::Do_MISSION_ATTACK_MOVE. The attack-move mega mission check that gamemd runs first is not mirrored here.
 	 */
 	if (Targeting_Timer_Finished() && (Mission == MISSION_MOVE || Mission == MISSION_HARVEST || Mission == MISSION_GUARD) && Can_Opportunity_Fire()) {
-		Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE);
+		AbstractClass * const before = TarCom;
+		if (Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE) && TarCom != before) {
+			IsOpportunityTarget = true;
+		}
 	}
 
 	/*
@@ -4406,7 +4442,7 @@ void TechnoClass::Cloaking_AI(bool)
 	**	is a good time do so, then begin cloaking.
 	*/
 	if (Cloak == UNCLOAKED) {
-		if ((Is_Allowed_To_Recloak() && !Is_Immobilized()) || Has_Ability(ABILITY_CLOAK)) {
+		if ((Is_Allowed_To_Recloak() && !Is_Cloak_Suppressed()) || Has_Ability(ABILITY_CLOAK)) {
 			RadioClass * radio = Contact_With_Whom();
 			if (radio == NULL || !(radio->RTTI == RTTI_BUILDING && ((BuildingClass *)radio)->Class->IsWeaponsFactory)) {
 				CloakingDevice.Graphic_Logic();
@@ -4440,7 +4476,8 @@ void TechnoClass::Cloaking_AI(bool)
 						CloakingDevice.Set_Rate(0);
 						CloakingDevice.Set_Stage(0);	// re-start the stage counter
 						Cloak = UNCLOAKED;
-						// A longer delay that a Sonar.Duration hit or a sonar pulse set stays.
+						// The delay before the next cloak starts when the decloak ends (TechnoClass::UpdateCloak, 0x6FB740);
+						// a longer delay that a Sonar.Duration hit or a sonar pulse set stays.
 						if ((int)CloakDelay < Rule->CloakDelay * TICKS_PER_MINUTE) {
 							CloakDelay = Rule->CloakDelay * TICKS_PER_MINUTE;
 						}
@@ -4526,6 +4563,16 @@ void TechnoClass::Cloaking_AI(bool)
 
 
 /// <summary>
+/// Does something keep this object from cloaking, or force it out of its cloak?
+/// An EMP, a paralysis, and a chrono or temporal warp do (TechnoClass::ShouldNotBeCloaked, 0x6FBC90).
+/// </summary>
+bool TechnoClass::Is_Cloak_Suppressed(void) const
+{
+	return(StunDuration > 0 || (Is_Foot() && static_cast<FootClass const *>(this)->ParalysisTimer != 0) || IsBeingWarpedOut || Is_Chrono_Warping());
+}
+
+
+/// <summary>
 /// Should this object drop its cloak?
 /// An object that has lost the right to stay hidden -- because it may no longer recloak, is
 /// not a cloaking type at all, or has been immobilized -- must decloak, unless it carries
@@ -4538,7 +4585,7 @@ bool TechnoClass::Should_Uncloak(void) const
 		return(true);
 	}
 	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
-	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Immobilized()) {
+	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
 		if (Has_Ability(ABILITY_CLOAK)) return(false);
 		if (!cloaked) return(true);
 	}
@@ -4722,6 +4769,11 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 
 	// A Natural object never fires at an Unnatural one (TechnoClass::GetFireError, 0x6FC0B0).
 	if (techno != NULL && TClass->IsNatural && techno->TClass->IsUnnatural) {
+		return(FIRE_ILLEGAL);
+	}
+
+	// A computer house's weapons leave an Iron Curtained object alone (TechnoClass::GetFireError, 0x6FC24D).
+	if (techno != NULL && !House->Is_Human_Player() && techno->Is_Iron_Curtained()) {
 		return(FIRE_ILLEGAL);
 	}
 
@@ -5049,6 +5101,8 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 
 	AbstractClass * old_target = TarCom;
 
+	// Every assignment clears the flag, the same target included (TechnoClass::SetTarget, 0x6FCDB0).
+	IsOpportunityTarget = false;
 	if (target == TarCom) return;
 
 	Clear_Airstrike_Designation();
@@ -5948,13 +6002,19 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		}
 	}
 
+	// The occupants of a garrison take turns to fire. The turn passes on as the shot leaves, so the reload below is
+	// worked out from the next occupant's weapon (TechnoClass::Fire, 0x6FDD50, moves the index before it calls GetROF).
+	bool const garrison_fire = Is_Firing_Garrison();
+	if (garrison_fire) {
+		garrison->FiringOccupantIndex = (garrison->FiringOccupantIndex + 1) % garrison->Occupants.Count();
+	}
+
 	LastFireFrame = Frame;
 	BurstIndex++;
 	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * Rule->BerserkROFMultiplier) : Rearm_Delay(which);
 	ChargeTurretDelay = (int)Arm;
 	BurstIndex %= weapon->Burst;
 
-	bool const garrison_fire = Is_Firing_Garrison();
 	Play_Fire_Anim_And_Sound(weapon, fire_coord, garrison, garrison_fire);
 
 	// A DistributedFire object moves on to another target after each shot, unless it was
@@ -5965,11 +6025,6 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 			AttackedTargets.push_back(shot);
 		}
 		Assign_Target(NULL);
-	}
-
-	// The occupants of a garrison take turns to fire.
-	if (garrison_fire) {
-		garrison->FiringOccupantIndex = (garrison->FiringOccupantIndex + 1) % garrison->Occupants.Count();
 	}
 
 	Start_Beam_Effects(target, weapon, which, fire_coord, target_coord);
@@ -7704,7 +7759,8 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 				if (target != NULL) {
 					int which = What_Weapon_Should_I_Use(target);
-					bool retaliate = In_Range(target, which);
+					// The weapon must reach the attacker with a clear line (TechnoClass::ReceiveDamage, 0x701900, IsCloseEnough).
+					bool retaliate = Is_Close_Enough(target, which);
 					if (!retaliate) {
 						if (House->Is_Human_Player()) {
 							retaliate = ((double)(int)Distance(target->Center_Coord()) <= ((double)TClass->SightRange + 0.5) * CELL_LEPTON);
@@ -8091,10 +8147,6 @@ Cell TechnoClass::Nearby_Location(TechnoClass const * techno) const
  *=============================================================================================*/
 void TechnoClass::Do_Uncloak(bool silent)
 {
-	if ((int)CloakDelay < Rule->CloakDelay * TICKS_PER_MINUTE) {
-		CloakDelay = Rule->CloakDelay * TICKS_PER_MINUTE;
-	}
-
 	if (Cloak == CLOAKED || Cloak == CLOAKING) {
 		Cloak = UNCLOAKING;
 		CloakingDevice.Set_Stage(Cloaking_Stages() - 1);
@@ -9922,15 +9974,15 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 
 
 /// <summary>
-/// Whether this transport accepts the passenger: not one under mind control, as in Yuri's
-/// Revenge; its kind against IsVehicleTransport; and its Size against both the room left in
+/// Whether this transport accepts the passenger: not one under mind control or taken by the
+/// psychic dominator (TechnoClass::IsMindControlled, 0x7105E0); its kind against IsVehicleTransport; and its Size against both the room left in
 /// the hold and this transport's SizeLimit.
 /// Every route into a hold consults this, from a player's order to the check on arrival.
 /// </summary>
 bool TechnoClass::Can_Fit_Passenger(ObjectClass const * passenger) const
 {
 	if (passenger == NULL) return(false);
-	if (passenger->Is_Techno() && ((TechnoClass const *)passenger)->MindControlledBy != NULL) return(false);
+	if (passenger->Is_Techno() && ((TechnoClass const *)passenger)->Is_Mind_Controlled()) return(false);
 
 	TechnoTypeClass const * ptype = passenger->TClass;
 	if (ptype == NULL) return(false);
@@ -10392,6 +10444,12 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 
 	// Neither a slave nor a miner that keeps slaves fires back (TechnoClass::CanRetaliateToAttacker).
 	if (SlaveOwner != NULL || SlaveManager) return(false);
+
+	// A computer object draining power, a controller that cannot take another victim, and a carrier do not fire back
+	// either (TechnoClass::CanRetaliateToAttacker, 0x7087C0).
+	if (DrainTarget != NULL && !House->Is_Human_Player()) return(false);
+	if (CaptureManager.has_value() && CaptureManager->Cannot_Control_Any_More()) return(false);
+	if (SpawnManager.has_value()) return(false);
 
 	bool has_navqueue = Is_Foot() && ((FootClass const *)this)->NavCom != NULL;
 	if (warhead != NULL && warhead->IsVeinhole && (!has_navqueue || !House->Is_Human_Player())) {
@@ -10938,19 +10996,7 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 {
 	threat = ThreatType(threat & (THREAT_RANGE|THREAT_AREA));
 
-	/*
-	**	Determine that if there is an existing target it is still legal
-	**	and within range.
-	*/
-	if (TarCom != NULL) {
-		if ((threat & THREAT_RANGE)) {
-			int primary = What_Weapon_Should_I_Use(TarCom);
-			if (!In_Range(TarCom, primary)) {
-				Assign_Target(NULL);
-			}
-		}
-	}
-
+	// An existing target is kept unless Target_And_Estimate_Damage gave it up as an on-the-move choice that is now out of reach.
 	/*
 	**	If there is no target, then try to find one and assign it as
 	**	the target for this unit.
@@ -10985,6 +11031,18 @@ bool TechnoClass::Target_And_Estimate_Damage(Coord const & coord, ThreatType thr
 {
 	int const delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
 	TargetingTimer = delay + Random_Pick(0, 2);
+
+	// A target the on-the-move scan chose is given up when the weapon cannot fire at it or reach it. A carrier
+	// whose weapon is merely disabled recalls its spawn and keeps the target.
+	if (TarCom != NULL && IsOpportunityTarget) {
+		FireErrorType const error = Can_Fire(TarCom, What_Weapon_Should_I_Use(TarCom));
+		if (error == FIRE_CANT && SpawnManager) {
+			SpawnManager->Reset_Target();
+		} else if (error == FIRE_ILLEGAL || error == FIRE_CANT || error == FIRE_RANGE) {
+			Assign_Target(NULL);
+		}
+	}
+
 	return(Target_Something_Nearby(coord, threat, true));
 }
 
@@ -12161,6 +12219,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RadarFlashTimer);
 	stream.Serialize(SelfHealDelayTimer);
 	stream.Serialize(TargetingTimer);
+	stream.Serialize(IsOpportunityTarget);
 	stream.Serialize(IronCurtainTimer);
 	stream.Serialize(IronTintTimer);
 	stream.Serialize(IronTintStage);

@@ -174,6 +174,14 @@ class TechnoClass :	public RadioClass,
 		CDTimerClass<FrameTimerClass> TargetingTimer;
 
 		/*
+		 * Set when the on-the-move scan of a Move, Harvest or Guard mission replaced this object's target
+		 * (gamemd's ShouldLoseTargetNow). Such a target is dropped at the next scan once the weapon cannot
+		 * fire at it or reach it, and at once when the mission becomes one that takes no target. Any
+		 * assignment of a target clears it.
+		 */
+		bool IsOpportunityTarget;
+
+		/*
 		 * While the Iron Curtain timer runs, this object takes no damage. The tint stage and
 		 * its timer step the object's brightness through the curtain's pulse.
 		 */
@@ -193,6 +201,7 @@ class TechnoClass :	public RadioClass,
 		std::optional<CaptureManagerClass> CaptureManager;
 		TechnoClass * MindControlledBy;
 		bool IsPermaControlled;
+		bool Is_Mind_Controlled(void) const {return(MindControlledBy != NULL || IsPermaControlled);}
 
 		// Whether the owner's infantry count includes this soldier. An InfantryAbsorb structure drops it while the soldier is inside.
 		bool CountedAsOwnedInfantry;
@@ -791,6 +800,7 @@ class TechnoClass :	public RadioClass,
 		virtual bool Is_Ready_To_Move(void) const;
 		virtual bool Is_Ready_To_Cloak(void) const;
 		virtual bool Should_Uncloak(void) const;
+		bool Is_Cloak_Suppressed(void) const;
 		virtual DirType Turret_Facing(void) const;
 		virtual bool Is_Weapon_Equipped(void) const;
 		bool Is_Combat_Unit(void) const;
@@ -821,6 +831,8 @@ class TechnoClass :	public RadioClass,
 		virtual bool Is_Chrono_Warping(void) const {return(false);}
 		// Warping out, or held by a chrono teleport.
 		bool Is_Warp_Fading(void) const {return(IsBeingWarpedOut || Is_Chrono_Warping());}
+		// Ordered to chronoshift and still waiting on its cell: gamemd's IsImmobilized flag (0x27C), set by the chrono order and cleared when the unit leaves.
+		bool Is_Chrono_Immobilized(void) const {return(IsBeingWarpedOut && Is_Chrono_Warping());}
 		void Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weapon = NULL);
 		int Bomb_Delay(void) const;
 		bool Can_Detonate_Bomb(void) const;

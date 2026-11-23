@@ -502,7 +502,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				// gamemd refuses an infantry that holds a mind-controlled unit or is mind controlled (QueryCanEnter, 0x43C2D0).
 				TechnoClass const * infantry = (TechnoClass const *)from;
 				bool const controlling = infantry->CaptureManager && infantry->CaptureManager->Controlled_Count() > 0;
-				bool const controlled = infantry->MindControlledBy != NULL || infantry->IsPermaControlled;
+				bool const controlled = infantry->Is_Mind_Controlled();
 				if (!controlling && !controlled && Ammo != 0 && Mission != MISSION_REPAIR) {
 					return(RADIO_ROGER);
 				}
@@ -2027,7 +2027,7 @@ void BuildingClass::AI(void)
 void BuildingClass::Update_Service_State(void)
 {
 	// A structure that comes into or drops out of service plays its WorkingSound or NotWorkingSound (BuildingClass::Update, 0x43FB20).
-	bool const online = Is_Online();
+	bool const online = Is_Powered_On();
 	if (Class->PowersUnit != NULL) {
 		Update_Powered_Unit_Source(online && Strength > 0 && !IsInLimbo);
 	}
@@ -2041,7 +2041,33 @@ void BuildingClass::Update_Service_State(void)
 			CaptureManager->Free_All();
 		}
 		Update_Power_Anims(online);
+		if (online) {
+			Start_Powered_Functions();
+		}
 		WasOnline = online;
+	}
+}
+
+
+/// <summary>
+/// Starts what a structure that has just come into service does with power. A cloak generator grows its
+/// field again as BuildingClass::UpdatePowerState (0x4549B0) does. The fence post, sensor array and disguise
+/// detector are brought up here too, because the activation when the build-up ends finds the structure
+/// still out of service (BuildingClass::IsPowerOnline, 0x4555D0, tests the current mission).
+/// </summary>
+void BuildingClass::Start_Powered_Functions(void)
+{
+	if (Class->IsCloakGenerator && CloakGeneratorState <= 0 && CurrentCloakRadius != Class->CloakRadiusInCells) {
+		Enable_Cloak_Generator();
+	}
+	if (Class->IsLaserFencePost) {
+		Toggle_Laser_Fence_Post(false);
+	}
+	if (Class->IsSensorArray) {
+		Enable_Sensor_Array();
+	}
+	if (Class->IsDetectDisguise) {
+		Disguise_Detector(true);
 	}
 }
 
@@ -2882,7 +2908,8 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 					**	Generate a random rotation effect since there is nothing else that this
 					**	building can do.
 					*/
-					if (!PrimaryFacing.Is_Rotating()) {
+					// Only a structure in service turns (BuildingClass::ReceiveDamage, 0x442230, IsPowerOnline).
+					if (!PrimaryFacing.Is_Rotating() && Is_Powered_On()) {
 						PrimaryFacing.Set_Desired(Random_Dir(DIR_N, DIR_MAX));
 					}
 				}
@@ -3273,10 +3300,9 @@ AbstractClass * BuildingClass::Rally_Point_For(TechnoClass const * techno) const
  *=============================================================================================*/
 void BuildingClass::Assign_Target(AbstractClass * target)
 {
-	if (CurrentMission == MISSION_DECONSTRUCTION) {
-		if (target != NULL) {
-			target = NULL;
-		}
+	// A structure that is being sold, or is out of service, takes no target (BuildingClass::SetTarget, 0x443B90).
+	if (CurrentMission == MISSION_DECONSTRUCTION || !Is_Powered_On()) {
+		target = NULL;
 	} else {
 		// A target the weapon cannot reach with a clear line is refused (BuildingClass::SetTarget, 0x443B90, IsCloseEnoughToAttack).
 		if (target != NULL && PrimaryWeapon != NULL && !PrimaryWeapon->Bullet->IsAntiAircraft && !Is_Close_Enough_With_Selected_Weapon(target)) {
@@ -3874,6 +3900,16 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 
 				if (base->CurrentMission == MISSION_NONE && base->MissionQueue == MISSION_CONSTRUCTION) {
 					base->Commence();
+				}
+
+				/*
+				**	A wall piece joins the walls of its owner in line with it, as the player's wall does: each
+				**	gap of up to the wall's guard range in cells is filled at once (MapClass::BuildingToWall,
+				**	0x588750, called by BuildingClass::KickOutUnit). The ring of a base plan is so built from
+				**	a few pieces.
+				*/
+				if (buildingtype->ToOverlay != NULL && buildingtype->ToOverlay->IsWall && !buildingtype->IsFirestormWall) {
+					Map.Place_Wall(placementcoord.As_Cell(), House, buildingtype);
 				}
 
 				/*
@@ -4695,7 +4731,7 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 		}
 	} else if (action == ACTION_SELF) {
 		int index;
-		if (StunDuration == 0 && Class->Is_Factory() && PlayerPtr == House && *House->Factory_Counter(Class->ToBuild) > 1) {
+		if (StunDuration == 0 && Class->Is_Factory() && PlayerPtr == House && *House->Factory_Counter(Class->ToBuild, Class->IsNaval) > 1) {
 			switch (Class->ToBuild) {
 				case RTTI_INFANTRYTYPE:
 				case RTTI_INFANTRY:
@@ -5006,6 +5042,12 @@ Coord BuildingClass::Destination_Coord_For(RadioClass const * docker) const
  *=============================================================================================*/
 FireErrorType BuildingClass::Can_Fire(AbstractClass * target, int which) const
 {
+	// A garrisonable structure fires only through its occupants: one with no occupant, or whose type has CanOccupyFire=no,
+	// does not fire its own weapon either (BuildingClass::GetFireError, 0x447F10).
+	if (Class->IsCanBeOccupied && !Can_Occupy_Fire()) {
+		return(FIRE_ILLEGAL);
+	}
+
 	// A structure under a drain weapon is disabled until the drain ends (BuildingClass::GetFireError, 0x447F10).
 	if (DrainingMe != NULL) {
 		return(FIRE_ILLEGAL);
@@ -5193,6 +5235,11 @@ bool BuildingClass::Change_Owner(HouseClass * newowner, bool announce, bool capt
 {
 	if (newowner == House) {
 		return(false);
+	}
+
+	// A structure that changes hands loses an Ivan bomb, unless soldiers can garrison it (BuildingClass::SetOwningHouse, 0x448260).
+	if (BombDetonateFrame != -1 && !Class->IsCanBeOccupied) {
+		Disarm_Bomb();
 	}
 
 	Grant_Cloak_And_Clear_Spy_Bits(newowner);
@@ -5998,29 +6045,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				Eject_Occupants(true);
 			}
 
-			/*
-			**	Special check for the repair bay which has the ability to sell
-			**	whatever is on it. If there is something on the repair bay, then
-			**	it will be sold. If there is nothing on the repair bay, then
-			**	the repair bay itself will be sold.
-			*/
-			if (Class->IsCanUnitRepair) {
-				bool sold = false;
-				for (int slot = 0; slot < Link_Count(); slot++) {
-					TechnoClass * tech = Link(slot);
-					if (tech != NULL && Transmit_Message(RADIO_NEED_TO_MOVE, tech) == RADIO_ROGER && ::Distance(Center_Coord(), tech->Center_Coord()) < CELL_LEPTON / 2) {
-						Transmit_Message(RADIO_OVER_OUT, tech);
-						if (IsOwnedByPlayer) Speak(VOX_UNIT_SOLD);
-						tech->Sell_Back(1);
-						sold = true;
-					}
-				}
-				if (sold) {
-					Assign_Mission(MISSION_GUARD);
-					return(1);
-				}
-			}
-
+			// A service depot is sold like any other structure. A vehicle on its pad is sent away with the other dockers below and is not sold with it (BuildingClass::Mission_Selling, 0x449C30).
 			if (UpgradeLevel) {
 				const BuildingTypeClass *upgrade = Upgrades[UpgradeLevel - 1];
 				BuildingClass *uptr = (BuildingClass *)upgrade->Create_One_Of(House);
@@ -10152,7 +10177,7 @@ bool BuildingClass::Can_Be_Occupied_By(InfantryClass const * infantry) const
 	if (House != infantry->House && !House->Class->IsMultiplayPassive) {
 		return(false);
 	}
-	if (infantry->MindControlledBy != NULL) {
+	if (infantry->Is_Mind_Controlled()) {
 		return(false);
 	}
 	return(Occupants.Count() < Class->MaxNumberOccupants && HealthRatio > Rule->ConditionRed);
@@ -11322,11 +11347,11 @@ void BuildingClass::Toggle_Laser_Fence_Post(bool force)
 		range = std::max(range, 1);
 
 		/*
-		 * The fence should be up only if this post is powered up, online, and
-		 * not in the process of construction or deconstruction.
+		 * The fence should be up only if this post is in service (which excludes
+		 * construction and deconstruction) and switched on.
 		 */
 		bool on = false;
-		if (Is_Powered_On() && IsPoweredOn && Mission != MISSION_DECONSTRUCTION && Mission != MISSION_CONSTRUCTION) {
+		if (Is_Powered_On() && IsPoweredOn) {
 			on = true;
 		}
 
@@ -11376,8 +11401,7 @@ void BuildingClass::Toggle_Laser_Fence_Post(bool force)
 			 * fence run is also powered up and online.
 			 */
 			bool post_on = false;
-			if (on && post != NULL && post->Is_Powered_On() && post->IsPoweredOn
-					&& post->Mission != MISSION_DECONSTRUCTION && post->Mission != MISSION_CONSTRUCTION) {
+			if (on && post != NULL && post->Is_Powered_On() && post->IsPoweredOn) {
 
 				post_on = true;
 				switch (dir) {
@@ -12214,8 +12238,8 @@ bool BuildingClass::Is_Damaged_Art(void) const
 /// <summary>
 /// Is this building up and running?
 /// A building is only considered operational when the player has not switched it off, it
-/// is not stunned, it is still standing, and the owning house is supplying enough power to
-/// run it.
+/// is not stunned, it is still standing, the owning house is supplying enough power to
+/// run it, and it is neither being built up nor sold.
 /// </summary>
 /// <returns>bool; Is the building powered on and able to perform its function?</returns>
 bool BuildingClass::Is_Powered_On(void) const
@@ -12241,6 +12265,10 @@ bool BuildingClass::Is_Powered_On(void) const
 	}
 	// A NeedsEngineer structure is out of service until an engineer has captured it (IsPowerOnline, 0x455686).
 	if (Class->IsNeedsEngineer && !HasEngineer) {
+		return(false);
+	}
+	// A structure under construction or being sold is out of service (IsPowerOnline, 0x4555D0, on the current mission).
+	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION) {
 		return(false);
 	}
 	return(true);
@@ -12843,7 +12871,8 @@ void BuildingClass::Draw_Radial_Indicator(void) const
 	if (Class->RadialIndicatorRadius > 0.0) {
 		range = Class->RadialIndicatorRadius;
 	}
-	if (range <= 0 || !Is_Powered_On() || !House->Is_Player_Control()) {
+	// gamemd tests the structure's own switch here, not its power supply (BuildingClass::DrawRadialIndicator, 0x456750).
+	if (range <= 0 || !IsOn || !House->Is_Player_Control()) {
 		return;
 	}
 

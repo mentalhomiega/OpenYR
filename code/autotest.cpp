@@ -87,6 +87,7 @@
 #include "tiberium.h"
 #include "scheme.h"
 #include "side.h"
+#include "revent.h"
 #include "rules.h"
 #include "saveload.h"
 #include "syncrechook.h"
@@ -325,12 +326,26 @@ int VeterancySampleInterval = 0;
 // The frames between the samplesuper step's logs, 0 when it is off.
 int SuperSampleInterval = 0;
 
+// The frames between the samplebullets step's logs, 0 when it is off.
+int BulletSampleInterval = 0;
+
+// The frames between the sampleslaves step's logs, 0 when it is off.
+int SlaveSampleInterval = 0;
+
+// The frames between the samplecrates step's logs, 0 when it is off.
+int CrateSampleInterval = 0;
+
+// The frames between the sampleai step's logs, 0 when it is off.
+int AiSampleInterval = 0;
+
 // The frames between the sampleharvest step's logs, 0 when it is off, and the block of cells whose tiberium it counts.
 int HarvestSampleInterval = 0;
 Rect HarvestSampleBlock;
 
 // The frames between the sampletrace step's logs, 0 when it is off.
 int TraceSampleInterval = 0;
+// The frames between the sampletarget step's logs, 0 when it is off.
+int TargetSampleInterval = 0;
 
 // The type the view keeps centred on, or empty when it stays put.
 std::string FollowType;
@@ -1155,7 +1170,7 @@ static void Log_Samples(void)
 	For_Technos(
 		[&](TechnoClass * techno) {
 			return(!techno->IsInLimbo && std::any_of(SampleTypes.begin(), SampleTypes.end(),
-				[&](std::string const & name) {return(Is_Techno_Named(techno, name));}));
+				[&](std::string const & name) {return(name == "*" || Is_Techno_Named(techno, name));}));
 		},
 		[&](TechnoClass * techno) {
 			Coord const at = techno->Center_Coord();
@@ -1167,7 +1182,7 @@ static void Log_Samples(void)
 }
 
 
-// sample <TypeID> <interval>: adds the type to the sampled types, which are logged on every frame that is a multiple
+// sample <TypeID> <interval>: adds the type (or * for every type) to the sampled types, which are logged on every frame that is a multiple
 // of the interval. An interval of 0 stops the samples and clears the types.
 static void Sample_Step(StepType const & step)
 {
@@ -1215,6 +1230,38 @@ static void Sampletrace_Step(StepType const & step)
 
 
 /// <summary>
+/// Logs each object of the sampled types with what it is targeting: its mission, its target's object number and type (0
+/// and "-" for none, -1 and "cell" for a cell), the frames left on its rearm timer, its opportunity target flag and its
+/// position in leptons. The gamemd comparison harness reads the same fields from Yuri's Revenge, so the fields and their
+/// units must stay as they are.
+/// </summary>
+static void Log_Targets(void)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {
+			return(!techno->IsInLimbo && std::any_of(SampleTypes.begin(), SampleTypes.end(),
+				[&](std::string const & name) {return(name == "*" || Is_Techno_Named(techno, name));}));
+		},
+		[&](TechnoClass * techno) {
+			Coord const at = techno->Center_Coord();
+			TechnoClass * target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
+			int const targetID = target != NULL ? target->ID : (techno->TarCom != NULL ? -1 : 0);
+			char const * targetType = target != NULL ? target->TClass->Name() : (techno->TarCom != NULL ? "cell" : "-");
+			DebugString("AUTOTEST target frame %d id %d type %s house %s mission %d tid %d ttype %s rearm %d lose %d x %d y %d\n",
+				Frame, techno->ID, techno->TClass->Name(), techno->House->Class->Name(), (int)techno->Get_Mission(), targetID, targetType,
+				(int)techno->Arm.Value(), (int)techno->IsOpportunityTarget, at.X, at.Y);
+		});
+}
+
+
+// sampletarget <interval>: logs the targets of the sampled types on every frame that is a multiple of the interval; 0 stops.
+static void Sampletarget_Step(StepType const & step)
+{
+	TargetSampleInterval = std::max(0, step.Argument_Int());
+}
+
+
+/// <summary>
 /// Logs each house's cash, power and factory buildings, and each factory's production: its object number, the object
 /// on the line, its step out of 54, the frames per step, the money still owed and whether the line is finished or
 /// waiting. The gamemd
@@ -1224,9 +1271,21 @@ static void Log_Production(void)
 {
 	for (int index = 0; index < Houses.Count(); index++) {
 		HouseClass const * house = Houses[index];
-		DebugString("AUTOTEST prodhouse frame %d house %s credits %d power %d drain %d barracks %d warfactories %d conyards %d\n",
+		DebugString("AUTOTEST prodhouse frame %d house %s credits %d power %d drain %d barracks %d warfactories %d conyards %d nodes %d\n",
 			Frame, house->Class->Name(), house->Credits, house->Power, house->Drain, house->Factory_Count(RTTI_INFANTRYTYPE),
-			house->Factory_Count(RTTI_UNITTYPE), house->Factory_Count(RTTI_BUILDINGTYPE));
+			house->Factory_Count(RTTI_UNITTYPE), house->Factory_Count(RTTI_BUILDINGTYPE), house->Base.Nodes.Count());
+		// The base plan is written whenever its length changes: a structure's name, or -1 for a defense and -3 for a wall.
+		static std::map<int, int> logged;
+		int const nodes = house->Base.Nodes.Count();
+		if (nodes > 0 && logged[index] != nodes) {
+			logged[index] = nodes;
+			std::string plan;
+			for (int n = 0; n < nodes; n++) {
+				int const type = (int)house->Base.Nodes[n].Type;
+				plan += (n > 0 ? "," : "") + (type >= 0 && type < BuildingTypes.Count() ? std::string(BuildingTypes[type]->Name()) : std::to_string(type));
+			}
+			DebugString("AUTOTEST basenodes frame %d house %s count %d plan %s\n", Frame, house->Class->Name(), nodes, plan.c_str());
+		}
 	}
 	for (int index = 0; index < Factories.Count(); index++) {
 		FactoryClass * factory = Factories[index];
@@ -1296,6 +1355,87 @@ static void Log_Supers(void)
 static void Samplesuper_Step(StepType const & step)
 {
 	SuperSampleInterval = std::max(0, step.Argument_Int());
+}
+
+
+/// <summary>
+/// Logs each live projectile: its object number, type and position in leptons. The gamemd comparison harness reads the
+/// same values from Yuri's Revenge's projectile list, so the fields and their units must stay as they are.
+/// </summary>
+static void Log_Bullets(void)
+{
+	for (int index = 0; index < Bullets.Count(); index++) {
+		BulletClass const * bullet = Bullets[index];
+		if (bullet->Class == NULL) continue;
+		Coord const at = bullet->Center_Coord();
+		DebugString("AUTOTEST bullet frame %d id %d type %s x %d y %d z %d\n", Frame, bullet->ID, bullet->Class->Name(), at.X, at.Y, at.Z);
+	}
+}
+
+
+// samplebullets <interval>: logs every live projectile (see Log_Bullets) on each frame that is a multiple of the interval; 0 stops.
+static void Samplebullets_Step(StepType const & step)
+{
+	BulletSampleInterval = std::max(0, step.Argument_Int());
+}
+
+
+/// <summary>
+/// Logs the expert system timer of every computer house: the frames left until its next AI pass, which is when it fires a
+/// charged super weapon. The gamemd comparison harness reads the same field from Yuri's Revenge, so the fields must stay as
+/// they are.
+/// </summary>
+static void Log_Ai_Timers(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * house = Houses[index];
+		if (!house->Is_Human_Player() && !house->Class->IsMultiplayPassive) {
+			DebugString("AUTOTEST ai frame %d house %s left %d\n", Frame, house->Class->Name(), house->AITimer.Value());
+		}
+	}
+}
+
+
+// sampleai <interval>: logs the AI timer of every computer house (see Log_Ai_Timers) on each frame that is a multiple of the interval; 0 stops.
+static void Sampleai_Step(StepType const & step)
+{
+	AiSampleInterval = std::max(0, step.Argument_Int());
+}
+
+
+/// <summary>
+/// Logs every crate on the map: its slot, cell and the frames left on its timer. The gamemd comparison harness reads the
+/// same fields from Yuri's Revenge, so the fields must stay as they are.
+/// </summary>
+static void Log_Crates(void)
+{
+	Map.Log_Crates();
+}
+
+
+// samplecrates <interval>: logs every crate on the map (see Log_Crates) on each frame that is a multiple of the interval; 0 stops.
+static void Samplecrates_Step(StepType const & step)
+{
+	CrateSampleInterval = std::max(0, step.Argument_Int());
+}
+
+
+/// <summary>
+/// Logs the slave manager of every object that has one (see SlaveManagerClass::Log_Sample). The gamemd comparison
+/// harness reads the same fields from Yuri's Revenge, so the fields must stay as they are.
+/// </summary>
+static void Log_Slaves(void)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->SlaveManager.has_value());},
+		[&](TechnoClass * techno) {techno->SlaveManager->Log_Sample();});
+}
+
+
+// sampleslaves <interval>: logs every slave manager (see Log_Slaves) on each frame that is a multiple of the interval; 0 stops.
+static void Sampleslaves_Step(StepType const & step)
+{
+	SlaveSampleInterval = std::max(0, step.Argument_Int());
 }
 
 
@@ -2974,6 +3114,21 @@ static void Enemy_Strike_Step(StepType const & step)
 }
 
 
+// enemymove <TypeID> x y: orders the first foot object of that type that the player does not own to move to that cell.
+static void Enemy_Move_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (techno->House != PlayerPtr && techno->Is_Foot() && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			techno->Assign_Target(NULL);
+			static_cast<FootClass *>(techno)->Assign_Destination(&Map[Cell(step.X, step.Y)]);
+			techno->Assign_Mission(MISSION_MOVE);
+			return;
+		}
+	}
+}
+
+
 /// <summary>
 /// Logs the action the player's object of a type gets over the building on a cell, under the label. With click, the object then clicks
 /// that building with the action, through the object path a real click takes.
@@ -3720,8 +3875,8 @@ static void Infiltrate_Step(StepType const & step)
 }
 
 
-// crate <Powerup> x y: puts a crate that holds that powerup on the nearest free cell to the cell.
-static void Crate_Step(StepType const & step)
+// The powerup a crate step names, as the crate list spells it, or -1 when there is none such.
+static int Crate_Powerup_From_Name(std::string const & name)
 {
 	static struct {
 		char const * Name;
@@ -3735,16 +3890,61 @@ static void Crate_Step(StepType const & step)
 	};
 	int powerup = -1;
 	for (auto const & entry : powerups) {
-		if (stricmp(entry.Name, step.Argument.c_str()) == 0) {
+		if (stricmp(entry.Name, name.c_str()) == 0) {
 			powerup = entry.Powerup;
 		}
 	}
+	return(powerup);
+}
+
+
+// crate <Powerup> x y: puts a crate that holds that powerup on the nearest free cell to the cell.
+static void Crate_Step(StepType const & step)
+{
+	int const powerup = Crate_Powerup_From_Name(step.Argument);
 	if (powerup >= 0) {
 		bool const placed = Map.Place_Crate(Cell(step.X, step.Y), powerup);
 		DebugString("AUTOTEST crate %s near %d,%d: %s\n", step.Argument.c_str(), step.X, step.Y, placed ? "placed" : "failed");
 	} else {
 		DebugString("AUTOTEST crate %s: no such powerup\n", step.Argument.c_str());
 	}
+}
+
+
+// crateat <Powerup> x y: sets the cell's overlay to the wood crate holding that powerup, whatever the cell is, as a map's overlay would.
+static void Crateat_Step(StepType const & step)
+{
+	int const powerup = Crate_Powerup_From_Name(step.Argument);
+	if (powerup >= 0 && Rule->WoodCrateImg != NULL) {
+		CellClass & cell = Map[Cell(step.X, step.Y)];
+		cell.Overlay = Rule->WoodCrateImg->HeapID;
+		cell.OverlayData = (unsigned char)powerup;
+		DebugString("AUTOTEST crateat %s at %d,%d: land %d\n", step.Argument.c_str(), step.X, step.Y, (int)cell.Land_Type());
+	} else {
+		DebugString("AUTOTEST crateat %s: no such powerup\n", step.Argument.c_str());
+	}
+}
+
+
+// cratecensus <count>: places that many random crates, as the crate timers and the map start do, then writes each crate on the map
+// with its cell, the land type of the cell and its overlay.
+static void Cratecensus_Step(StepType const & step)
+{
+	int placed = 0;
+	for (int index = 0; index < step.Argument_Int(); index++) {
+		placed += Map.Place_Random_Crate() ? 1 : 0;
+	}
+	int found = 0;
+	Map.Reset_Iterator();
+	for (CellClass * cptr = Map.Iterate(); cptr != NULL; cptr = Map.Iterate()) {
+		if (cptr->Overlay != OVERLAY_NONE && OverlayTypes[cptr->Overlay]->IsCrate) {
+			DebugString("AUTOTEST   crate at %d,%d land %d overlay %s\n", (int)cptr->CellID.X, (int)cptr->CellID.Y, (int)cptr->Land_Type(), OverlayTypes[cptr->Overlay]->Name());
+			found++;
+		}
+	}
+	DebugString("AUTOTEST cratecensus: placed %d, found %d, wood %s, silver %s, water %s (crate %d)\n", placed, found,
+		Rule->WoodCrateImg != NULL ? Rule->WoodCrateImg->Name() : "none", Rule->CrateImg != NULL ? Rule->CrateImg->Name() : "none",
+		Rule->WaterCrateImg != NULL ? Rule->WaterCrateImg->Name() : "none", Rule->WaterCrateImg != NULL ? (int)Rule->WaterCrateImg->IsCrate : -1);
 }
 
 
@@ -4029,6 +4229,33 @@ static void Selectadd_Step(StepType const & step)
 }
 
 
+// psychic <TypeID>: for each foot object of that type, whoever owns it, writes whether the player's psychic detectors cover what it
+// is ordered to attack or go to, so its order line is drawn (Tactical::Is_Psychic_Seen).
+static void Psychic_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->Is_Foot() && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
+		[&](TechnoClass * techno) {
+			FootClass const * foot = static_cast<FootClass const *>(techno);
+			DebugString("AUTOTEST   psychic %s of %s at %d,%d: seen %d target %d destination %d queued %d\n", techno->TClass->Name(), techno->House->Class->Name(),
+				techno->Get_Cell().X, techno->Get_Cell().Y, (int)Tactical::Is_Psychic_Seen(*foot), (int)(foot->TarCom != NULL), (int)(foot->NavCom != NULL), foot->NavQueue.Count());
+		});
+}
+
+
+// selectany <TypeID>: adds every object of that type to the selection whoever owns it, as a click on a visible enemy does, and
+// writes whether each one took the selection.
+static void Selectany_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
+		[&](TechnoClass * techno) {
+			bool const selected = techno->Select();
+			DebugString("AUTOTEST   selectany %s of %s at %d,%d: selected %d\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)selected);
+		});
+}
+
+
 static void Produce_Step(StepType const & step)
 {
 	TechnoTypeClass const * type = Find_Type(step.Argument);
@@ -4100,8 +4327,8 @@ static void Planmove_Step(StepType const & step)
 }
 
 
-// plantbomb <TypeID>: fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier.
-static void Plantbomb_Step(StepType const & step)
+// Fixes an Ivan bomb, planted by the player's first soldier, to each object of the type that passes the owner test.
+static void Plant_Bomb_On_Named(StepType const & step, bool any_owner)
 {
 	TechnoClass * planter = NULL;
 	for (int index = 0; planter == NULL && index < Infantry.Count(); index++) {
@@ -4111,11 +4338,25 @@ static void Plantbomb_Step(StepType const & step)
 	}
 	if (planter == NULL) return;
 	For_Technos(
-		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {return(any_owner ? Is_Techno_On_Map_Named(techno, step.Argument) : Is_Player_Techno_Named(techno, step.Argument));},
 		[&](TechnoClass * techno) {
 			techno->Plant_Bomb(planter);
 			DebugString("AUTOTEST   plantbomb %s at %d,%d detonates at frame %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, techno->BombDetonateFrame);
 		});
+}
+
+
+// plantbomb <TypeID>: fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier.
+static void Plantbomb_Step(StepType const & step)
+{
+	Plant_Bomb_On_Named(step, false);
+}
+
+
+// plantbombany <TypeID>: the same, for the objects of that type on the map whoever owns them.
+static void Plantbombany_Step(StepType const & step)
+{
+	Plant_Bomb_On_Named(step, true);
 }
 
 
@@ -5760,6 +6001,31 @@ static void Hit_Step(StepType const & step)
 			DebugString("AUTOTEST   hit %s of %s took %d strength %d berzerk %d for %d firer %s stun %d curtain %d disabled %d\n", techno->TClass->Name(), techno->House->Class->Name(), damage, (int)techno->Strength, (int)techno->IsBerzerk, techno->BerzerkDuration, firer != NULL ? firer->TClass->Name() : "none", (int)techno->StunDuration, (int)techno->IronCurtainTimer, techno->WeaponsDisabledFrames);
 		}
 	}
+}
+
+
+// reaction <TypeID>: writes each object of the type, whoever owns it, with its mission, its target, and whether that target was
+// chosen by an on-the-move scan (gamemd's ShouldLoseTargetNow). Put it after a hit step to see whether the object turned on its attacker.
+static void Reaction_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			ObjectClass const * target = dynamic_cast<ObjectClass const *>(techno->TarCom);
+			DebugString("AUTOTEST   reaction %s of %s mission %s tarcom %s opportunity %d\n", techno->TClass->Name(), techno->House->Class->Name(),
+				MissionClass::Mission_Name(techno->Get_Mission()), target != NULL ? target->Class_Of()->Name() : "-", (int)techno->IsOpportunityTarget);
+		});
+}
+
+
+// radarevents: writes each radar event now in play with its kind and cell, then how many there are.
+static void Radarevents_Step(StepType const &)
+{
+	for (int index = 0; index < RadarEventClass::RadarEvents.Count(); index++) {
+		RadarEventClass const * event = RadarEventClass::RadarEvents[index];
+		DebugString("AUTOTEST   radarevent kind %d at %d,%d\n", (int)event->Type, (int)event->Location.X, (int)event->Location.Y);
+	}
+	DebugString("AUTOTEST   radarevents %d\n", RadarEventClass::RadarEvents.Count());
 }
 
 
@@ -7506,6 +7772,19 @@ static void Banims_Step(StepType const &)
 }
 
 
+// poweronline <TypeID>: for each building of that type, whether it is in service (Is_Powered_On, BuildingClass::IsPowerOnline 0x4555D0),
+// its mission and building state, whether its gap field runs and whether its sensor array is switched on.
+static void Poweronline_Step(StepType const & step)
+{
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+		DebugString("AUTOTEST   poweronline %s at %d,%d mission %d bstate %d online %d gap %d sensing %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
+			(int)building->Mission, (int)building->BState, (int)building->Is_Powered_On(), (int)building->IsGeneratingGap, (int)building->IsSensing);
+	}
+}
+
+
 // banimstate <TypeID>: for each building of that type, the animation in each slot with its stage, rate and whether it is held still.
 static void Banimstate_Step(StepType const & step)
 {
@@ -8926,6 +9205,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"passable", Passable_Step},
 		{"targetaction", Target_Action_Step},
 		{"enemystrike", Enemy_Strike_Step},
+		{"enemymove", Enemy_Move_Step},
 		{"hutaction", Hut_Action_Step},
 		{"hutclick", Hut_Click_Step},
 		{"cloudcheck", Cloud_Check_Step},
@@ -8952,9 +9232,14 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"speed", Speed_Probe},
 		{"sample", Sample_Step},
 		{"sampletrace", Sampletrace_Step},
+		{"sampletarget", Sampletarget_Step},
 		{"sampleprod", Sampleprod_Step},
 		{"samplevet", Samplevet_Step},
 		{"samplesuper", Samplesuper_Step},
+		{"samplebullets", Samplebullets_Step},
+		{"sampleslaves", Sampleslaves_Step},
+		{"samplecrates", Samplecrates_Step},
+		{"sampleai", Sampleai_Step},
 		{"sampleharvest", Sampleharvest_Step},
 		{"stop", Stop_Step},
 		{"strikeobj", Strikeobj_Step},
@@ -9003,6 +9288,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"infiltrate", Infiltrate_Step},
 		{"iq", Iq_Step},
 		{"crate", Crate_Step},
+		{"crateat", Crateat_Step},
+		{"cratecensus", Cratecensus_Step},
 		{"occupy", Occupy_Step},
 		{"rank", Rank_Step},
 		{"veterancy", Veterancy_Step},
@@ -9023,6 +9310,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"command", Command_Step},
 		{"select", Select_Step},
 		{"selectadd", Selectadd_Step},
+		{"selectany", Selectany_Step},
+		{"psychic", Psychic_Step},
 		{"produce", Produce_Step},
 		{"produceai", Produceai_Step},
 		{"place", Place_Step},
@@ -9037,6 +9326,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"strike", Strike_Step},
 		{"planmove", Planmove_Step},
 		{"plantbomb", Plantbomb_Step},
+		{"plantbombany", Plantbombany_Step},
 		{"planguard", Planguard_Step},
 		{"forceattack", Forceattack_Step},
 		{"counts", Counts_Step},
@@ -9160,6 +9450,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
 		{"overpower", Overpower_Step},
+		{"reaction", Reaction_Step},
+		{"radarevents", Radarevents_Step},
 		{"ruleanims", Ruleanims_Step},
 		{"canfire", Canfire_Step},
 		{"blast", Blast_Step},
@@ -9245,6 +9537,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"teams", Teams_Step},
 		{"banims", Banims_Step},
 		{"banimstate", Banimstate_Step},
+		{"poweronline", Poweronline_Step},
 		{"bshape", Bshape_Step},
 		{"bshadow", Bshadow_Step},
 		{"infstate", Infstate_Step},
@@ -9754,6 +10047,10 @@ void AutoTest_Frame(void)
 		Log_Trace();
 	}
 
+	if (TargetSampleInterval > 0 && (Frame % TargetSampleInterval) == 0) {
+		Log_Targets();
+	}
+
 	if (ProductionSampleInterval > 0 && (Frame % ProductionSampleInterval) == 0) {
 		Log_Production();
 	}
@@ -9768,6 +10065,22 @@ void AutoTest_Frame(void)
 
 	if (SuperSampleInterval > 0 && (Frame % SuperSampleInterval) == 0) {
 		Log_Supers();
+	}
+
+	if (BulletSampleInterval > 0 && (Frame % BulletSampleInterval) == 0) {
+		Log_Bullets();
+	}
+
+	if (SlaveSampleInterval > 0 && (Frame % SlaveSampleInterval) == 0) {
+		Log_Slaves();
+	}
+
+	if (CrateSampleInterval > 0 && (Frame % CrateSampleInterval) == 0) {
+		Log_Crates();
+	}
+
+	if (AiSampleInterval > 0 && (Frame % AiSampleInterval) == 0) {
+		Log_Ai_Timers();
 	}
 }
 
