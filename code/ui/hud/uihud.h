@@ -126,12 +126,20 @@ class UIHudSurfaceWatchClass
 };
 
 
+// A picture the game draws at the size of the element that shows it: given that size in window pixels, the surface that
+// holds the picture at that size, or null while there is none yet. A size of 0 by 0 says the element shows it no more.
+using HudScreenPicture = Surface * (*)(int width, int height);
+
+
 // A part of the sidebar surface, or of another surface the game draws on, that a document shows in one of its surface
-// elements, stretched over the element's box.
+// elements, stretched over the element's box. A picture with a screen source shows that source instead, pixel for pixel, once
+// the game draws it at the element's size, and the part until then.
 class UIHudPictureClass
 {
 	public:
 		UIHudPictureClass(char const * id, HudPictureType type, Surface * const * source = &SidebarSurface) : Id(id), Type(type), Source(source) {}
+		UIHudPictureClass(char const * id, HudPictureType type, HudScreenPicture screen) : Id(id), Type(type), Source(&SidebarSurface), Screen(screen) {}
+		~UIHudPictureClass(void);
 
 		// Shows the picture in that element of a document just loaded, or in none.
 		void Attach(UIRmlSurfaceElementClass * surface);
@@ -140,14 +148,24 @@ class UIHudPictureClass
 		// Returns true when sent.
 		bool Show(Rect const & part);
 
+		// Asks the screen source for the picture at the element's size. True when the game drew on that picture since it was
+		// last sent, or the picture came or went, so the next Show sends it even when the sidebar surface did not change.
+		bool Due(void);
+
 		// Sends the part again at the next Show, as after a change of the look the picture is made with.
 		void Resend(void) {Last.clear();}
 
 		char const * Id;
 
 	private:
+		bool Show_From(Surface * source, Rect const & part);
+
 		HudPictureType Type;
 		Surface * const * Source;
+		HudScreenPicture Screen = nullptr;
+		Surface * ScreenSource = nullptr;	// What the screen source gave at the last Due, null for the part.
+		bool ScreenSent = false;
+		unsigned ScreenSeen = 0;
 		UIRmlSurfaceElementClass * Element = nullptr;
 		std::vector<unsigned short> Last;
 		std::vector<std::uint8_t> Rgba;

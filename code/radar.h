@@ -44,6 +44,7 @@
 #include "bsize.hh"
 
 class DSurface;
+class Surface;
 class BSurface;
 class ConvertClass;
 template<class T> class DynamicVectorClass;
@@ -191,6 +192,28 @@ class RadarClass: public DisplayClass
 
 		// The screen rectangle that takes the radar's clicks.
 		Rect Radar_Button_Rect(void) const { return(Rect(RadarButton.X, RadarButton.Y, RadarButton.Width, RadarButton.Height)); }
+
+		Surface * Screen_Picture(int width, int height);
+		bool Is_Screen_Radar(void) const { return(ScreenSurface != NULL); }
+
+		// The width in pixels of the radar's outlines and blips on the surface the radar draws on: 1 on the sidebar surface.
+		int Radar_Line_Width(void) const { return(ScreenLine); }
+
+		// How many pixels of the surface the radar draws on stand for one pixel of the sidebar surface.
+		float Radar_Pixel_Scale(void) const { return(ScreenScale); }
+
+		// The pixels a unit's blip covers besides the one at its radar position, as offsets from it. Empty on the sidebar surface.
+		FOUNDATION_LIST const & Unit_Blip_Extra(void) const { return(UnitBlipExtra); }
+
+		// Tracks an object at one more pixel of its blip. A pixel off the radar picture is left out.
+		void Radar_Track_Pixel(TechnoClass * techno, Point2D const & point);
+
+		// The radar picture's place on the surface the radar draws on, and its cells per pixel across.
+		Rect Radar_Picture_Rect(void) const { return(RadarRect); }
+		float Radar_Zoom(void) const { return(ZoomFactor); }
+
+		// The radar well on the surface the radar draws on: the whole screen picture, or the well of the sidebar surface.
+		Rect Radar_Well_Rect(void) const;
 
 	public:
 
@@ -396,9 +419,34 @@ class RadarClass: public DisplayClass
 		 */
 		CDTimerClass<SystemTimerClass> RadarAnimTimer;
 
+		/*
+		 * The surface the radar draws its picture on for a document that shows the radar at screen resolution: the whole
+		 * radar well at the size the document asked for (ScreenWidth by ScreenHeight). It is NULL while the radar draws on
+		 * the sidebar surface. Apply_Screen_Size switches between the two at the start of a draw.
+		 */
+		DSurface * ScreenSurface = NULL;
+		int ScreenWidth = 0;
+		int ScreenHeight = 0;
+		int ScreenLine = 1;
+		float ScreenScale = 1.0f;
+		FOUNDATION_LIST UnitBlipExtra;
+
+		void Apply_Screen_Size(void);
+		void Refit_Radar(void);
+		void Fit_Radar_To_Local(void);
+		Surface & Radar_Target(void) const;
+		Rect Image_Area(void) const;
+		Point2D Target_Point(Point2D const & point) const;
+		void Draw_Screen_Well(void);
+		void Draw_Outline(Rect const & rect, int color);
+
 		static void const * RadarAnim;
 
 		// The palette of the radar logo when it is not the sidebar's.
 		static ConvertClass * RadarAnimDrawer;
 		static void const * TopShape;
 };
+
+// The radar picture at screen resolution for a document's element (RadarClass::Screen_Picture on the map), as a HUD
+// picture's screen source.
+Surface * Radar_Screen_Picture(int width, int height);

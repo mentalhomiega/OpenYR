@@ -1,0 +1,20 @@
+; Regress: capped the radar opens by the clock
+; The modern panel's radar at screen resolution on a large map (Bay of Pigs, 127 by 129 cells shown), where several cells
+; share a pixel of the radar at 1280x720. As minimap-shots-small: the player's base with a radar, units of both sides, a ping,
+; the rest shrouded.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/minimap-shots-large.txt -Map BayOPigs.mmx -Width 3840 -Height 2160 -Seconds 120 -Country 0 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST (minimap|camera)|Exception"
+; Expected: as minimap-shots-small.
+10 own GACNST 176 170
+11 own GAPOWR 176 176
+12 own GAAIRC 168 174
+13 own GAPOWR 172 178
+20 grantunit MTNK 178 180
+21 grantunit MTNK 179 180
+22 grantunit E1 180 182
+30 view 178 176
+400 enemy HTNK 182 170
+401 enemy HTNK 183 171
+600 minimap
+880 radarping 150 150
+900 windowshot minimap-large
+910 quit

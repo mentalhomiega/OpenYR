@@ -211,9 +211,10 @@ the screen shows changes.
   the base uses more power than it makes, the lightning bolt loses its middle bar and turns red, and the numbers turn red, so the
   shortage shows by shape as well as colour.
 - **Drawn by the game:** the radar, the power bar and the cameo grid (cameos, names, countdown shading, queue counts, hold and
-  ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts of the
-  sidebar surface whose pixels changed and shows it in a `<surface>` element at its own resolution, stretched over its box
-  ([What a changed picture costs](#what-a-changed-picture-costs)). The
+  ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts whose
+  pixels changed and shows it in a `<surface>` element. The power bar and the cameo grid are parts of the sidebar surface at
+  its own resolution, stretched over their boxes ([What a changed picture costs](#what-a-changed-picture-costs)); the radar is
+  drawn at the size of its box in window pixels ([below](#the-radar-at-screen-resolution)). The
   overlay samples them as the presenter samples the frame: with point sampling, unless the frame's scaling mode is the smooth
   (linear) one. At a whole `InterfaceScale` and a panel scale of 100 percent the cameos are as sharp as with the framework off;
   at a fractional panel scale such as 150 percent, point sampling leaves pixels of uneven size. In the cameo grid and the power
@@ -232,6 +233,54 @@ The panel takes the cameo rows the screen height allows at its natural size, so 
 bottom of the screen. With `Visible=no` nothing of the panel is drawn and no part of it takes a click: the map takes clicks
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
+
+### The radar at screen resolution
+
+With the build panel document up, the game draws the radar at the size of its box on the screen, in window pixels, so the
+map picture stays sharp at any window size and interface scale. With `HudFramework=no`, and in the classic interface style,
+the radar is drawn on the sidebar surface as before, and its pixels are the same as before.
+
+- **What it shows.** The same picture as the radar on the sidebar surface: the terrain colour of each cell, the shroud, a
+  blip in its owner's colour for each unit and structure the player may see, the view outline, the radar events and the
+  beacons. Only the number of pixels differs. The map is fitted into the box and centred as before, with one cell spread over
+  more pixels; on a large map, where several cells share a pixel of the sidebar picture, each pixel now averages fewer cells.
+- **Line width.** The view outline, the outline round the map picture, the radar event boxes and a unit's blip are as many
+  pixels wide as one pixel of the frame covers, rounded (`ScreenLine`): 1 at 1280x720 and 1920x1080, 2 at 3840x2160 with the
+  interface scale at Auto. They therefore stand as large on the screen as before, without the blur or uneven steps of a
+  stretched picture. A structure covers its footprint, as before. The view outline is white, the brightest colour on the
+  radar, so it shows by brightness, not by hue.
+- **Radar events.** An event's box closes in at the same number of frames as before: the rules' `RadarEventSpeed` and
+  `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker keeps its own size in
+  pixels, so it looks smaller at a large interface scale.
+- **Opening, closing, names and movies.** While the radar is not the map (before a radar structure is up, while it opens or
+  closes, the player names and the radar movies) the game draws the well on the sidebar surface as before, and the picture
+  shows it scaled to the box.
+- **Clicks.** A click is first a point of the frame, as before. The radar takes the top left corner of that frame pixel in its
+  own picture, so a click lands on the cell the frame pixel stands for. It can land one cell away from where the sidebar picture
+  takes it, since the two pictures round the map's edges to whole pixels differently. The script `hud-minimap-clicks` clicks
+  the same places of the radar with the framework on and off.
+- **Size changes.** When the box changes size (a new window size, interface scale or panel or radar `Scale`), or the
+  document goes or comes back, the game builds the radar picture again at the start of the next draw and places every blip
+  and radar event on it again.
+- **Saved games.** A game saved with one picture loads with the other. The load drops the radar pixels the save listed for
+  redrawing, since the whole radar is redrawn after a load, and places each structure's blip and each radar event on the
+  picture the radar now draws. The script `hud-minimap-saveload` saves and loads across the two.
+- **Simulation.** Building the picture again touches only the radar: its picture, its blips and the radar positions the
+  objects keep for it. It does not set the map's local area again, so no object is locked or looks around from a draw.
+- **Zoom.** The radar has no zoom levels: in both styles the map is fitted into the box (`RadarScale` is set for large maps
+  but nothing reads it). There is nothing to carry over.
+
+How it is built: the radar's entry in the panel's picture list (`code/ui/hud/uihudpanel.cpp`) names a screen source,
+`Radar_Screen_Picture`, instead of a part of the sidebar surface. `UIHudPictureClass` asks the source for the picture at the
+size of its `<surface>` element; `RadarClass::Screen_Picture` keeps that size, and the radar's next draw moves its drawing to a
+surface of that size (`RadarClass::Apply_Screen_Size`). Until the radar has drawn at that size the element shows the sidebar
+part, as before. The element shows the picture pixel for pixel, sends only the rows that changed, and reads nothing on a frame
+where the game drew nothing on the picture. The radar keeps its own updates by cell and pixel: a frame redraws only the pixels
+of the cells, blips and outlines that changed.
+
+The scripts `minimap-shots-small` (New Heights, 46 by 45 cells) and `minimap-shots-large` (Bay of Pigs, 127 by 129 cells) take
+pictures at each window size, `minimap-classic-shots` takes the pictures that must not change, and `bench-minimap-perf` measures
+the cost ([PERFORMANCE.md](PERFORMANCE.md#radar-at-screen-resolution)).
 
 ### Moving the panel's parts
 

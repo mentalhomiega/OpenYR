@@ -254,7 +254,11 @@ class UIHudPanelClass : public UIHudElementClass
 				std::copy(std::begin(parts), std::end(parts), std::begin(PartsShown));
 				Watch.Forget();
 			}
-			if (Watch.Unchanged()) {
+			bool due = false;
+			for (UIHudPictureClass & picture : Pictures) {
+				due |= picture.Due();
+			}
+			if (Watch.Unchanged() && !due) {
 				return(false);
 			}
 			bool changed = false;
@@ -642,7 +646,8 @@ class UIHudPanelClass : public UIHudElementClass
 		UIHudPanelState State;
 		UIHudPanelPlace Placed;
 		std::vector<ShapeButtonClass const *> KeyButtons;	// The gadget of each entry of State.Keys.
-		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};
+		// The radar is drawn at the size of its box on the screen, the power bar and the cameo grid at the panel's own size.
+		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL, Radar_Screen_Picture}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};
 		Rect PartsShown[3];
 		UIHudSurfaceWatchClass Watch;
 		bool GlyphShort = false;

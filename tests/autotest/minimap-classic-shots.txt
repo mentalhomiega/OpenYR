@@ -1,0 +1,21 @@
+; Regress: capped the radar opens by the clock
+; Pictures of the radar with the screen-resolution minimap in the build: the classic sidebar (framework off and on) and the
+; modern panel with the framework off draw the radar on the sidebar surface as before, so each picture is the same, pixel for
+; pixel, as the build before the minimap change took. Player and enemy units stand on the radar, part of the map is shrouded.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/minimap-classic-shots.txt -Width 1280 -Height 720 -Seconds 120 -Country 0 -Settings "[Options]`nInterfaceStyle=Classic" -ShotDir <folder> -Filter "AUTOTEST (minimap|camera)|Exception"
+; Run it with InterfaceStyle=Classic, with InterfaceStyle=Classic and HudFramework=yes, and with HudFramework=no in the modern style.
+; Expected: minimap sidebar (the radar draws on the sidebar surface) in every run; minimap-classic.tga the same as the build
+; before the change took it.
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAAIRC 56 34
+13 own GAPILE 56 46
+20 grantunit MTNK 52 44
+21 grantunit MTNK 53 44
+22 grantunit E1 54 46
+30 view 56 40
+400 enemy HTNK 60 44
+401 enemy HTNK 61 45
+600 minimap
+900 windowshot minimap-classic
+910 quit
