@@ -23,6 +23,7 @@
 #include "vector.h"
 
 #include <algorithm>
+#include <vector>
 
 DynamicVectorClass<RadarEventClass *> RadarEventClass::RadarEvents;
 
@@ -107,6 +108,29 @@ Cell Next_Radar_Event_Jump_Cell(unsigned long now)
 }
 
 
+// The shifts each line of an event's box is drawn at, so that the box is as wide as the radar's outlines: (0,0) alone on the
+// sidebar surface.
+static std::vector<Point2D> Line_Shifts(void)
+{
+	std::vector<Point2D> shifts = {Point2D(0, 0)};
+	for (int step = 1; step < Map.Radar_Line_Width(); step++) {
+		shifts.push_back(Point2D(step, 0));
+		shifts.push_back(Point2D(0, step));
+	}
+	return(shifts);
+}
+
+
+void RadarEventClass::Refit_All(float ratio)
+{
+	for (int index = 0; index < RadarEvents.Count(); index++) {
+		RadarEventClass * event = RadarEvents[index];
+		event->Offset = Map.Cell_To_Radar_Pixel(event->Location).TopLeft - Map.RadarRect.TopLeft;
+		event->Radius *= ratio;
+	}
+}
+
+
 /// <summary>
 /// Plots a single radar event pixel.
 /// This routine is handed to the line plotter as its callback, so that the event box
@@ -183,10 +207,12 @@ void RadarEventClass::Process(void)
 		}
 
 		Plot();
-		Radius = std::max<float>(Radius - Rule->RadarEventSpeed, Rule->RadarEventMinRadius);
+		// The rules give the speed and the smallest box in pixels of the sidebar surface's radar.
+		float const scale = Map.Radar_Pixel_Scale();
+		Radius = std::max<float>(Radius - Rule->RadarEventSpeed * scale, Rule->RadarEventMinRadius * scale);
 		float normalized_angle = RotationAngle + (M_PI / 4) - (int)((RotationAngle + (M_PI / 4)) * (2 / M_PI)) * M_PI / 2;
 		if (IsRotating) {
-			if (fabs(Radius - Rule->RadarEventMinRadius) < 0.01) {
+			if (fabs(Radius - Rule->RadarEventMinRadius * scale) < 0.01) {
 				if (normalized_angle < RotationSpeed) {
 					RotationAngle = normalized_angle + RotationAngle;
 					IsRotating = false;
@@ -265,8 +291,15 @@ void RadarEventClass::Draw(void)
 	RGBClass color1 = Get_Max_Color();
 	RGBClass color2 = Get_Min_Color();
 
-	for (i = 0; i < ARRAY_SIZE(event_rect); i++) {
-		Map.RadarSurface->Draw_Ping_Pong_Gradient_Line(Map.RadarSurface->Get_Rect(), event_rect[i], event_rect[(i + 1) % 4], color1, color2, rate, color_factor);
+	// Each line carries the gradient on to the next, and every shifted copy of the box starts it where the box does.
+	float const first_rate = rate;
+	float const first_factor = color_factor;
+	for (Point2D const & shift : Line_Shifts()) {
+		rate = first_rate;
+		color_factor = first_factor;
+		for (i = 0; i < ARRAY_SIZE(event_rect); i++) {
+			Map.RadarSurface->Draw_Ping_Pong_Gradient_Line(Map.RadarSurface->Get_Rect(), event_rect[i] + shift, event_rect[(i + 1) % 4] + shift, color1, color2, rate, color_factor);
+		}
 	}
 
 	for (i = 0; i < ARRAY_SIZE(event_rect); i++) {
@@ -325,8 +358,17 @@ void RadarEventClass::Plot(void)
 		event_rect[i] += Offset;
 	}
 
-	for (i = 0; i < ARRAY_SIZE(event_rect); i++) {
-		Map.RadarSurface->Plot_Line(Map.RadarSurface->Get_Rect(), event_rect[i], event_rect[(i + 1) % 4], Plot_Radar_Event_Point);
+	// Plot_Line clips its end points in place, so the lines at no shift take the corners themselves, as they always have.
+	for (Point2D const & shift : Line_Shifts()) {
+		for (i = 0; i < ARRAY_SIZE(event_rect); i++) {
+			if (shift.X == 0 && shift.Y == 0) {
+				Map.RadarSurface->Plot_Line(Map.RadarSurface->Get_Rect(), event_rect[i], event_rect[(i + 1) % 4], Plot_Radar_Event_Point);
+			} else {
+				Point2D start = event_rect[i] + shift;
+				Point2D end = event_rect[(i + 1) % 4] + shift;
+				Map.RadarSurface->Plot_Line(Map.RadarSurface->Get_Rect(), start, end, Plot_Radar_Event_Point);
+			}
+		}
 	}
 
 	for (i = 0; i < ARRAY_SIZE(event_rect); i++) {

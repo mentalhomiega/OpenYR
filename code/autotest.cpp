@@ -5063,6 +5063,34 @@ static void Radar_Step(StepType const & step)
 }
 
 
+// minimap: where the radar draws (screen at screen resolution, sidebar on the sidebar surface), the size of the surface it
+// draws on for the screen, the radar picture's rectangle on that surface, its cells per pixel across and its outline width.
+static void Minimap_Step(StepType const &)
+{
+	Rect const picture = Map.Radar_Picture_Rect();
+	Rect const well = Map.Radar_Well_Rect();
+	DebugString("AUTOTEST   minimap %s %dx%d picture %d,%d %dx%d zoom %.3f line %d\n", Map.Is_Screen_Radar() ? "screen" : "sidebar", well.Width, well.Height,
+		picture.X, picture.Y, picture.Width, picture.Height, Map.Radar_Zoom(), Map.Radar_Line_Width());
+}
+
+
+// hudframework <0|1>: turns the document-drawn HUD off or on, as the Interface page's switch does.
+static void Hudframework_Step(StepType const & step)
+{
+	Hud_Framework_Set(step.Argument_Int() != 0);
+	DebugString("AUTOTEST   hudframework %d\n", step.Argument_Int() != 0 ? 1 : 0);
+}
+
+
+// radarping <x> <y>: raises a combat radar event at that cell, as a fight there does.
+static void Radarping_Step(StepType const & step)
+{
+	Cell const cell = step.Argument_Cell();
+	bool const raised = Submit_Radar_Event(RADAREVENT_COMBAT, cell);
+	DebugString("AUTOTEST   radarping %d,%d %s\n", cell.X, cell.Y, raised ? "raised" : "suppressed");
+}
+
+
 // radarall <TypeID>: each object of that type whoever owns it, with its owner, its cell and whether Is_Radar_Visible plots it.
 static void Radarall_Step(StepType const & step)
 {
@@ -9392,6 +9420,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"garrisons", Garrisons_Step},
 		{"radar", Radar_Step},
 		{"radarall", Radarall_Step},
+		{"minimap", Minimap_Step},
+		{"radarping", Radarping_Step},
+		{"hudframework", Hudframework_Step},
 		{"stripfill", Stripfill_Step},
 		{"spawn", [](StepType const & step) {Spawn_Object(step, false);}},
 		{"grantunit", [](StepType const & step) {Spawn_Object(step, true);}},

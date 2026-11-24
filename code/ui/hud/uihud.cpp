@@ -19,6 +19,7 @@
 #include "goptions.h"
 #include "perfstat.h"
 #include "shellmap.h"
+#include "surface.h"
 #include "ui/rml/rmlfontgame.h"
 #include "ui/rml/rmlsurface.h"
 #include "ui/uishell.h"
@@ -79,16 +80,57 @@ void UIHudPictureClass::Attach(UIRmlSurfaceElementClass * surface)
 {
 	Element = surface;
 	Last.clear();
+	ScreenSent = false;
 	if (Element != nullptr) {
 		Element->Set_Stretched(true);
 	}
 }
 
 
+UIHudPictureClass::~UIHudPictureClass(void)
+{
+	if (Screen != nullptr) {
+		Screen(0, 0);
+	}
+}
+
+
+bool UIHudPictureClass::Due(void)
+{
+	if (Screen == nullptr) {
+		return(false);
+	}
+	Surface * source = nullptr;
+	if (Element != nullptr) {
+		Rml::Vector2f const size = Element->GetBox().GetSize();
+		source = Screen((int)std::lround(size.x), (int)std::lround(size.y));
+	}
+	bool const due = source != ScreenSource || (source != nullptr && (!ScreenSent || Hud_Surface_Changes(source) != ScreenSeen));
+	ScreenSource = source;
+	return(due);
+}
+
+
 bool UIHudPictureClass::Show(Rect const & part)
 {
+	if (ScreenSource == nullptr) {
+		ScreenSent = false;
+		return(Show_From(*Source, part));
+	}
+	if (ScreenSent && Hud_Surface_Changes(ScreenSource) == ScreenSeen) {
+		return(false);
+	}
+	bool const shown = Show_From(ScreenSource, ScreenSource->Get_Rect());
+	ScreenSent = true;
+	ScreenSeen = Hud_Surface_Changes(ScreenSource);
+	return(shown);
+}
+
+
+bool UIHudPictureClass::Show_From(Surface * source, Rect const & part)
+{
 	HudPictureRows rows;
-	if (Element == nullptr || !Hud_Surface_Picture(*Source, part, Type, Last, Rgba, rows)) {
+	if (Element == nullptr || !Hud_Surface_Picture(source, part, Type, Last, Rgba, rows)) {
 		return(false);
 	}
 	Element->Update_Rows(part.Width, part.Height, Rgba, rows.First, rows.End);

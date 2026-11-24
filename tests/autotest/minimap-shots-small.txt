@@ -1,0 +1,22 @@
+; Regress: capped the radar opens by the clock
+; The modern panel's radar at screen resolution on a small map (New Heights, 46 by 45 cells shown). The player's base with a
+; radar, two tanks and a soldier, two enemy tanks beside them, a ping, and the rest of the map shrouded. Run it at 1280x720,
+; 1920x1080 and 3840x2160 with the framework on, and once with it off for the picture the panel shows without the change.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/minimap-shots-small.txt -Map NewHghts.mmx -Width 3840 -Height 2160 -Seconds 120 -Country 0 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST (minimap|camera)|Exception"
+; Expected: with the framework on, minimap screen with a picture the size of the panel's radar box in window pixels (at
+; 1920x1080 the box itself, at 3840x2160 1.875 times it with Auto scale) and lines 1, 1 and 2 pixels wide; with it off minimap
+; sidebar. The shot shows the terrain at the window's pixel size, the white view outline and the ping box.
+10 own GACNST 84 46
+11 own GAPOWR 84 52
+12 own GAAIRC 80 48
+13 own GAPOWR 80 54
+20 grantunit MTNK 86 56
+21 grantunit MTNK 87 56
+22 grantunit E1 88 58
+30 view 86 52
+400 enemy HTNK 90 46
+401 enemy HTNK 91 47
+600 minimap
+880 radarping 70 40
+900 windowshot minimap-small
+910 quit

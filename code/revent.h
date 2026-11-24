@@ -46,6 +46,9 @@ class RadarEventClass
 		static void Remove_Finished(void);
 		static void Clear(void);
 
+		// Places every event again on a radar picture built anew, its box scaled by ratio, the new picture's pixels per old pixel.
+		static void Refit_All(float ratio);
+
 	public:
 		/*
 		 * This is the kind of thing the event is flagging. It picks the colors the ping

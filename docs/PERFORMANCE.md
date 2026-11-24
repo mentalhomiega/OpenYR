@@ -1050,6 +1050,17 @@ The classic credits readout is drawn on a surface of its own, and only when the 
 
 While the count changes, the document sends the readout's changed rows, the same bytes a game frame (3.9 KB) as the sidebar's first band did, and `draw.ui` falls by 0.02 ms because the sidebar's bands are compared without the readout's rows. With production the upload falls by a third: a band sends the rows from its first to its last changed row, so a change of the count and one lower in the same band (the radar) sent everything between them, and now each sends its own rows. The rates are inside the run-to-run spread. While nothing changes the document sends nothing, as before; the one extra document costs about 0.01 ms a frame in RmlUi's update pass (`frame.ui` reads 0.01 before and 0.02 after, and the idle frame rate is 1.8 percent lower, with other games running on the machine). The document places itself again only when its box or the frame's scale changed.
 
+### Radar at screen resolution
+
+With the build panel document up, the radar is drawn at the size of its box in window pixels ([INGAME_UI.md](INGAME_UI.md#the-radar-at-screen-resolution)), 447 by 210 at 3840x2160 against the 238 by 112 sidebar part that was stretched before. `tests/autotest/bench-minimap-perf.txt` plays Bay of Pigs (127 by 129 cells shown, the largest stock map we have) revealed, with 24 tanks driving across it and the view panned every 20 game frames, uncapped at 3840x2160 with `HudFramework=yes`. Three runs of the build before the change and three after, with other games running on the machine; medians over each run's seconds:
+
+| Build | Game frames/s | `draw.hud` ms | `draw.ui` ms | `frame.ui` ms | `present.ui` ms | `ui upload bytes` a draw |
+|---|---|---|---|---|---|---|
+| before | 1239 / 1417 / 1377 | 0.00 | 0.01 | 0.06 to 0.07 | 0.03 | about 2,000 |
+| after | 1470 / 1465 / 1475 | 0.00 to 0.01 | 0.02 | 0.05 | 0.03 | about 9,600 |
+
+The frame rate moved within the spread of the runs. The radar's own drawing (`draw.hud`, which holds the sidebar and the radar) stays under 0.01 ms a draw: the radar still redraws only the pixels of the cells, blips and outlines that changed, and on this map a picture with 3.5 times the pixels costs no more than the rounding of the Perf lines shows. `draw.ui` rises by about 0.01 ms: the picture is compared and sent from the radar's own surface, only when the game drew on it, and only its changed rows. The upload grows about fivefold, to about 9.6 KB a draw (about five rows of 447 pixels), because the rows between a moving blip and the view outline are now 1.9 times as long and there are 1.9 times as many of them. A change of size builds the picture again once, which redraws every pixel (`Complete_Radar_Refresh`).
+
 ## Game logic on a large Mental Omega mission
 
 On the Mental Omega Epsilon mission ETOTAL, played without input to frame 6,000 at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and the Perf lines on, a game frame's logic took 5.0 to 5.7 ms on average. About 2,800 objects run their AI each frame. Where it went, from the Perf lines and a sampling profiler that recorded the function and its caller about once a millisecond while logic ran:

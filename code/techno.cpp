@@ -12605,6 +12605,10 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 void TechnoClass::Radar_Track(void)
 {
 	Map.Radar_Track(this, RadarPos);
+	FOUNDATION_LIST const & extra = Map.Unit_Blip_Extra();
+	for (int i = 0; i < extra.Count(); i++) {
+		Map.Radar_Track_Pixel(this, RadarPos + extra[i]);
+	}
 	IsRadarTracked = true;
 }
 
@@ -12615,6 +12619,10 @@ void TechnoClass::Radar_Track(void)
 void TechnoClass::Radar_Untrack(void)
 {
 	Map.Radar_Untrack(this, RadarPos);
+	FOUNDATION_LIST const & extra = Map.Unit_Blip_Extra();
+	for (int i = 0; i < extra.Count(); i++) {
+		Map.Radar_Untrack(this, RadarPos + extra[i]);
+	}
 	IsRadarTracked = false;
 }
 
@@ -12625,6 +12633,10 @@ void TechnoClass::Radar_Untrack(void)
 void TechnoClass::Plot_On_Radar(void) const
 {
 	Map.Radar_Pixel(RadarPos);
+	FOUNDATION_LIST const & extra = Map.Unit_Blip_Extra();
+	for (int i = 0; i < extra.Count(); i++) {
+		Map.Radar_Pixel(RadarPos + extra[i]);
+	}
 }
 
 

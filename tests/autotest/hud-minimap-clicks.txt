@@ -1,0 +1,28 @@
+; Clicks on the modern panel's radar reach the same cells whether the radar is drawn at screen resolution (HudFramework=yes)
+; or on the sidebar surface (HudFramework=no). Each click is a window click at a place of the radar given in percent of its
+; box, so it lands on the same pixel of the panel either way. With nothing selected a left click moves the view; with a tank
+; selected a left click orders it to the cell and a right click leaves the order alone. Run it at 1280x720 and 3840x2160, with
+; the framework on and off.
+; Expected: minimap screen with the framework on and sidebar with it off; the camera and where lines the same with the
+; framework on and off at one size, or one cell apart where the two pictures round a click to neighbouring cells.
+; Regress: capped the radar opens by the clock
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-minimap-clicks.txt -Width 3840 -Height 2160 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (minimap|camera|hudclick|where)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAAIRC 50 46
+20 view 56 40
+25 grantunit MTNK 52 44
+600 minimap
+605 camera
+610 hudclick radar 30 30
+620 camera
+630 hudclick radar 70 60
+640 camera
+650 hudclick radar 12 85
+660 camera
+700 select MTNK
+710 hudclick radar 40 40
+730 where MTNK
+740 hudclick radar right 80 20
+760 where MTNK
+800 quit

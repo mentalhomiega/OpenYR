@@ -114,6 +114,7 @@
 #include "vqa.h"
 
 #include <algorithm>
+#include <cmath>
 
 
 RadarClass::RTacticalClass RadarClass::RadarButton;
@@ -194,6 +195,7 @@ RadarClass::RadarClass(void) :
 RadarClass::~RadarClass(void)
 {
 	Clear_Radar();
+	delete ScreenSurface;
 }
 
 
@@ -277,6 +279,176 @@ void RadarClass::Draw_Open_Housing(void)
 		Draw_Hud_Well(*SidebarSurface, Hud_Layout().Radar);
 	} else {
 		Draw_Shape(*SidebarSurface, RadarAnimDrawer != NULL ? *RadarAnimDrawer : *SidebarDrawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
+	}
+}
+
+
+/// <summary>
+/// Asks for the radar picture at screen resolution, for a document that shows the radar in a box of width by height window
+/// pixels (docs/INGAME_UI.md, "The radar at screen resolution"). The radar switches to it at the start of its next draw, in
+/// the modern interface style only. A size of 0 by 0 hands the radar back to the sidebar surface.
+/// </summary>
+/// <returns>The surface that holds the whole radar well at that size, or NULL while the radar has not been drawn at it.</returns>
+Surface * RadarClass::Screen_Picture(int width, int height)
+{
+	ScreenWidth = std::max(0, width);
+	ScreenHeight = std::max(0, height);
+	if (ScreenSurface != NULL && ScreenSurface->Get_Width() == ScreenWidth && ScreenSurface->Get_Height() == ScreenHeight) {
+		return(ScreenSurface);
+	}
+	return(NULL);
+}
+
+
+Surface * Radar_Screen_Picture(int width, int height)
+{
+	return(Map.Screen_Picture(width, height));
+}
+
+
+/// <summary>
+/// Moves the radar to the surface Screen_Picture asked for, or back to the sidebar surface, and builds its picture again at
+/// the new size when the size changed.
+/// </summary>
+void RadarClass::Apply_Screen_Size(void)
+{
+	bool const wanted = ScreenWidth > 0 && ScreenHeight > 0 && Modern_Interface();
+	if (wanted == (ScreenSurface != NULL) && (!wanted || (ScreenSurface->Get_Width() == ScreenWidth && ScreenSurface->Get_Height() == ScreenHeight))) {
+		return;
+	}
+
+	delete ScreenSurface;
+	ScreenSurface = NULL;
+	ScreenLine = 1;
+	ScreenScale = 1.0f;
+	UnitBlipExtra.Clear();
+
+	if (wanted) {
+		Rect const box = Hud_Layout().Radar;
+		ScreenSurface = new DSurface(ScreenWidth, ScreenHeight);
+		ScreenScale = std::min(ScreenWidth / (float)std::max(1, box.Width), ScreenHeight / (float)std::max(1, box.Height));
+		ScreenLine = std::max(1, (int)std::lround(ScreenScale));
+
+		// A unit's blip is a square as wide as the outlines, so that it stands as large on the screen as on the sidebar surface.
+		for (int y = 0; y < ScreenLine; y++) {
+			for (int x = 0; x < ScreenLine; x++) {
+				if (x != 0 || y != 0) {
+					UnitBlipExtra.Add(Point2D(x, y));
+				}
+			}
+		}
+		DebugString("Radar: drawn at screen resolution, %dx%d\n", ScreenWidth, ScreenHeight);
+	} else {
+		DebugString("Radar: drawn on the sidebar surface\n");
+	}
+
+	if (RadarSurface != NULL && RadarRect.Is_Valid()) {
+		Refit_Radar();
+	}
+	IsToRedraw = true;
+	FullRedraw = true;
+}
+
+
+/// <summary>
+/// Builds the radar picture again for the surface the radar now draws on, and tracks every object that was tracked at its
+/// place in the new picture.
+/// </summary>
+void RadarClass::Refit_Radar(void)
+{
+	std::vector<TechnoClass *> tracked;
+	for (int i = 0; i < Technos.Count(); i++) {
+		if (Technos[i]->IsRadarTracked) {
+			tracked.push_back(Technos[i]);
+		}
+	}
+	float const old_zoom = ZoomFactor;
+
+	// Reset_Radar would also set the map's local area again, which locks objects and has them look around: that belongs
+	// to the game's own passes, never to a draw.
+	PixelStack.Clear();
+	Init_Radar();
+	Fit_Radar_To_Local();
+	Compute_Radar_Image();
+	for (TechnoClass * techno : tracked) {
+		techno->IsRadarTracked = false;
+	}
+
+	Rect const surface_rect = RadarSurface->Get_Rect();
+	for (TechnoClass * techno : tracked) {
+		Point2D point = Coord_To_Radar_Pixel(techno->PositionCoord, false);
+		if (!surface_rect.Is_Point_Within(point)) {
+			point = Coord_To_Radar_Pixel(techno->Get_Coord(), true);
+		}
+		techno->RadarPos = point;
+		techno->Radar_Track();
+	}
+	Complete_Radar_Refresh();
+	RadarEventClass::Refit_All(old_zoom > 0.0f ? ZoomFactor / old_zoom : 1.0f);
+}
+
+
+/// <summary>
+/// The surface the radar map and its outlines are drawn on: the screen picture, or the sidebar surface.
+/// </summary>
+Surface & RadarClass::Radar_Target(void) const
+{
+	return(ScreenSurface != NULL ? *ScreenSurface : *SidebarSurface);
+}
+
+
+Rect RadarClass::Radar_Well_Rect(void) const
+{
+	return(ScreenSurface != NULL ? ScreenSurface->Get_Rect() : Rect(RadX, RadY, RadWidth, RadHeight));
+}
+
+
+/// <summary>
+/// The rectangle of the surface the radar draws on that the radar picture is fitted into and centred in.
+/// </summary>
+Rect RadarClass::Image_Area(void) const
+{
+	if (ScreenSurface != NULL) {
+		return(Rect(ScreenLine, ScreenLine, ScreenSurface->Get_Width() - 2 * ScreenLine, ScreenSurface->Get_Height() - 2 * ScreenLine));
+	}
+	return(Rect(RadX + RadOffX, RadY + RadOffY, RadIWidth, RadIHeight));
+}
+
+
+/// <summary>
+/// Converts a point of the sidebar surface into the surface the radar draws on, at the top left corner of the sidebar pixel as
+/// the radar's own pixels are taken.
+/// </summary>
+Point2D RadarClass::Target_Point(Point2D const & point) const
+{
+	if (ScreenSurface == NULL) {
+		return(point);
+	}
+	Rect const box = Hud_Layout().Radar;
+	int const width = std::max(1, box.Width);
+	int const height = std::max(1, box.Height);
+	return(Point2D((point.X - box.X) * ScreenSurface->Get_Width() / width, (point.Y - box.Y) * ScreenSurface->Get_Height() / height));
+}
+
+
+/// <summary>
+/// Draws the empty radar well over the whole screen picture, its outline as wide as the radar's outlines.
+/// </summary>
+void RadarClass::Draw_Screen_Well(void)
+{
+	ScreenSurface->Fill(DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
+	Draw_Outline(ScreenSurface->Get_Rect(), DSurface::Build_Hicolor_Pixel(Hud_Well_Line_Color()));
+}
+
+
+/// <summary>
+/// Draws an outline ScreenLine pixels wide on the inside of a rectangle of the surface the radar draws on.
+/// </summary>
+void RadarClass::Draw_Outline(Rect const & rect, int color)
+{
+	Surface & target = Radar_Target();
+	for (int inset = 0; inset < ScreenLine; inset++) {
+		target.Draw_Rect(Rect(rect.X + inset, rect.Y + inset, rect.Width - 2 * inset, rect.Height - 2 * inset), color);
 	}
 }
 
@@ -388,6 +560,8 @@ void RadarClass::Draw_It(bool forced)
 		return;
 	}
 
+	Apply_Screen_Size();
+
 	FullRedraw = FullRedraw == true || forced == true;
 	IsToRedraw = IsToRedraw == true || FullRedraw == true;
 
@@ -458,6 +632,12 @@ void RadarClass::Draw_It(bool forced)
 				}
 				break;
 		}
+	}
+
+	// What the radar well shows while it is not the map (opening, closing, names, a movie) is drawn on the sidebar surface
+	// and shown on the screen picture scaled up.
+	if (ScreenSurface != NULL && !Is_Radar_Tactical() && LastDrawRect.Is_Valid()) {
+		ScreenSurface->Blit_From(ScreenSurface->Get_Rect(), *SidebarSurface, Hud_Layout().Radar);
 	}
 
 	if (FullRedraw == true) {
@@ -625,8 +805,9 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 	}
 
 	Point2D const at = Hud_Panel_Input_Point(Point2D(x, y));
-	x = at.X - Sidebar_Screen_X();
-	y = at.Y - Sidebar_Screen_Y();
+	Point2D const on_radar = Map.Target_Point(Point2D(at.X - Sidebar_Screen_X(), at.Y - Sidebar_Screen_Y()));
+	x = on_radar.X;
+	y = on_radar.Y;
 
 	/*
 	**	See if the mouse is over the radar general area, but not yet
@@ -951,7 +1132,15 @@ void RadarClass::Reposition_Sidebar(void)
 void RadarClass::Set_Local_Dimensions(Rect const & size)
 {
 	BASECLASS::Set_Local_Dimensions(size);
+	Fit_Radar_To_Local();
+}
 
+
+/// <summary>
+/// Works out the radar cell space and the radar rectangle of the local map. It changes nothing but the radar.
+/// </summary>
+void RadarClass::Fit_Radar_To_Local(void)
+{
 	RadarRect.Y = 10000;
 	RadarRect.X = 10000;
 	RadarRect.Height = 0;
@@ -1032,14 +1221,15 @@ void RadarClass::Compute_Radar_Image(void)
 	RadarRect.Width = BackgroundSurface->Get_Width();
 	RadarRect.Height = BackgroundSurface->Get_Height();
 
-	RadarRect.X = RadX + RadOffX;
-	if (RadarRect.Width < RadIWidth) {
-		RadarRect.X += (RadIWidth - RadarRect.Width) / 2;
+	Rect const area = Image_Area();
+	RadarRect.X = area.X;
+	if (RadarRect.Width < area.Width) {
+		RadarRect.X += (area.Width - RadarRect.Width) / 2;
 	}
 
-	RadarRect.Y = RadY + RadOffY;
-	if (RadarRect.Height < RadIHeight) {
-		RadarRect.Y += (RadIHeight - RadarRect.Height) / 2;
+	RadarRect.Y = area.Y;
+	if (RadarRect.Height < area.Height) {
+		RadarRect.Y += (area.Height - RadarRect.Height) / 2;
 	}
 
 	if (RadarSurface != NULL) {
@@ -1105,24 +1295,25 @@ Rect RadarClass::Compute_Background(Rect const & cell_rect, Rect & update_rect, 
 		/*
 		 * If the drawing surface does not exist, calculate zoom and surface size.
 		 */
-		zoom_scale = RadIWidth / (float)rect1_width;
+		Rect const area = Image_Area();
+		zoom_scale = area.Width / (float)rect1_width;
 		float scaled_height = cell_rect.Height * zoom_scale;
-		if (scaled_height < RadIHeight) {
+		if (scaled_height < area.Height) {
 
 			/*
 			 * Height fits within limit.
 			 */
-			surface_width = RadIWidth;
+			surface_width = area.Width;
 			surface_height = scaled_height;
 		} else {
 
 			/*
 			 * Otherwise scale to fit height and adjust width.
 			 */
-			zoom_scale = RadIHeight / (float)cell_rect.Height;
+			zoom_scale = area.Height / (float)cell_rect.Height;
 			float scaled_width = rect1_width * zoom_scale;
 			surface_width = scaled_width;
-			surface_height = RadIHeight;
+			surface_height = area.Height;
 		}
 		ZoomFactor = zoom_scale;
 
@@ -1471,6 +1662,15 @@ void RadarClass::Radar_Track(TechnoClass * techno, Point2D point)
 }
 
 
+void RadarClass::Radar_Track_Pixel(TechnoClass * techno, Point2D const & point)
+{
+	if (RadarSurface->Get_Rect().Is_Point_Within(point) && RadarTracking.Track(point, techno, techno->House == PlayerPtr)) {
+		Radar_Pixel(point);
+		IsToRedraw = true;
+	}
+}
+
+
 /// <summary>
 /// Removes an object from the radar tracking.
 /// This routine is called when a tracked object moves off a radar pixel or leaves the game.
@@ -1649,9 +1849,17 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 	Map.Set_Local_Dimensions(Map.LocalRect);
 	Compute_Radar_Image();
 
+	// The saved radar pixels belong to the picture the game was saved with, which may have had another size (the radar at
+	// screen resolution, or another window). Complete_Radar_Refresh draws every pixel after the load, and a structure's blip
+	// is placed from its radar position, so that is measured again on this picture.
+	PixelStack.Clear();
 	for (int i = 0; i < Technos.Count(); i++) {
 		Technos[i]->IsRadarTracked = false;
+		if (Technos[i]->RTTI == RTTI_BUILDING) {
+			Technos[i]->RadarPos = Coord_To_Radar_Pixel(Technos[i]->PositionCoord, false);
+		}
 	}
+	RadarEventClass::Refit_All(1.0f);
 	if (RadarMode == RMODE_MOVIE) {
 		Release_Movie_Speech();
 		RadarState = RSTATE_MOVIE_DONE;
@@ -2241,7 +2449,7 @@ void RadarClass::Draw_Beacon_Blips(void)
 
 	Beacons.For_Each_Visible([&](int, BeaconClass & beacon) {
 		Rect const pixel = Cell_To_Radar_Pixel(beacon.Where.As_Cell());
-		Draw_Shape(*SidebarSurface, *SidebarDrawer, shapes, phase, Point2D(pixel.X, pixel.Y), SidebarSurface->Get_Rect(), (ShapeFlags_Type)SHAPE_CENTER);
+		Draw_Shape(Radar_Target(), *SidebarDrawer, shapes, phase, Point2D(pixel.X, pixel.Y), Radar_Target().Get_Rect(), (ShapeFlags_Type)SHAPE_CENTER);
 	});
 }
 
@@ -2257,6 +2465,9 @@ void RadarClass::Render_Radar(void)
 	int i;
 	Rect prev_rect = LastDrawRect;
 	bool is_tactical = Is_Radar_Tactical();
+	if (ScreenSurface != NULL) {
+		LastDrawRect = RECT_NONE;
+	}
 
 	Cell center = Map[TacticalMap->Pixel_To_Cell(Point2D(TacticalRect.X + TacticalRect.Width / 2, TacticalRect.Y + TacticalRect.Height / 2))].Fetch_CellID();
 
@@ -2309,27 +2520,31 @@ void RadarClass::Render_Radar(void)
 		bool moved = false;
 		if (OldRadarViewRect != RadarViewRect) {
 			Point2D pt;
-			for (i = 0; i < OldRadarViewRect.Height; i++) {
-				pt.Y = i + OldRadarViewRect.Y;
-				pt.X = OldRadarViewRect.X - RadarRect.X;
-				pt.Y -= RadarRect.Y;
-				Radar_Pixel(pt);
-				pt.X = OldRadarViewRect.X + OldRadarViewRect.Width - 1;
-				pt.Y = i + OldRadarViewRect.Y;
-				pt.X -= RadarRect.X;
-				pt.Y -= RadarRect.Y;
-				Radar_Pixel(pt);
-			}
-			for (i = 0; i < OldRadarViewRect.Width; i++) {
-				pt.X = i + OldRadarViewRect.X;
-				pt.Y = OldRadarViewRect.Y - RadarRect.Y;
-				pt.X -= RadarRect.X;
-				Radar_Pixel(pt);
-				pt.X = i + OldRadarViewRect.X;
-				pt.Y = OldRadarViewRect.Y + OldRadarViewRect.Height - 1;
-				pt.X -= RadarRect.X;
-				pt.Y -= RadarRect.Y;
-				Radar_Pixel(pt);
+			// The outline is ScreenLine pixels wide, drawn inward from the view rectangle.
+			for (int inset = 0; inset < ScreenLine; inset++) {
+				Rect const old(OldRadarViewRect.X + inset, OldRadarViewRect.Y + inset, OldRadarViewRect.Width - 2 * inset, OldRadarViewRect.Height - 2 * inset);
+				for (i = 0; i < old.Height; i++) {
+					pt.Y = i + old.Y;
+					pt.X = old.X - RadarRect.X;
+					pt.Y -= RadarRect.Y;
+					Radar_Pixel(pt);
+					pt.X = old.X + old.Width - 1;
+					pt.Y = i + old.Y;
+					pt.X -= RadarRect.X;
+					pt.Y -= RadarRect.Y;
+					Radar_Pixel(pt);
+				}
+				for (i = 0; i < old.Width; i++) {
+					pt.X = i + old.X;
+					pt.Y = old.Y - RadarRect.Y;
+					pt.X -= RadarRect.X;
+					Radar_Pixel(pt);
+					pt.X = i + old.X;
+					pt.Y = old.Y + old.Height - 1;
+					pt.X -= RadarRect.X;
+					pt.Y -= RadarRect.Y;
+					Radar_Pixel(pt);
+				}
 			}
 			moved = true;
 		}
@@ -2357,25 +2572,30 @@ void RadarClass::Render_Radar(void)
 		RadarEventClass::Draw_Events();
 
 		if (is_tactical) {
+			Surface & target = Radar_Target();
 			if (FullRedraw) {
 				LastDrawRect = RadarRect;
-				Draw_Open_Housing();
+				if (ScreenSurface != NULL) {
+					Draw_Screen_Well();
+				} else {
+					Draw_Open_Housing();
+				}
 			}
 
 			if (LastDrawRect.Is_Valid()) {
-				SidebarSurface->Blit_From(LastDrawRect, *RadarSurface, LastDrawRect - RadarRect.TopLeft);
+				target.Blit_From(LastDrawRect, *RadarSurface, LastDrawRect - RadarRect.TopLeft);
 			}
 
 			// The blips are drawn over the radar, so the radar is copied again before them each pass.
 			if (Beacons.Has_Visible()) {
-				SidebarSurface->Blit_From(RadarRect, *RadarSurface, RadarRect - RadarRect.TopLeft);
+				target.Blit_From(RadarRect, *RadarSurface, RadarRect - RadarRect.TopLeft);
 				Draw_Beacon_Blips();
 			}
 
-			SidebarSurface->Draw_Rect(RadarViewRect, DSurface::Build_Hicolor_Pixel(255, 255, 255));
+			Draw_Outline(RadarViewRect, DSurface::Build_Hicolor_Pixel(255, 255, 255));
 			Rect r = RadarRect;
-			Rect rr = Rect(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2);
-			SidebarSurface->Draw_Rect(rr, DSurface::Build_Hicolor_Pixel(255, 255, 255));
+			Rect rr = Rect(r.X - ScreenLine, r.Y - ScreenLine, r.Width + 2 * ScreenLine, r.Height + 2 * ScreenLine);
+			Draw_Outline(rr, DSurface::Build_Hicolor_Pixel(255, 255, 255));
 		}
 
 		if (moved) {
@@ -2390,7 +2610,8 @@ void RadarClass::Render_Radar(void)
 		memset(PixelFlags, 0, RadarSurface->Get_Height() * RadarSurface->Get_Width() / 8 + 1);
 	}
 
-	if (!is_tactical) {
+	// LastDrawRect is the sidebar surface's; the screen picture is compared row by row instead.
+	if (!is_tactical || ScreenSurface != NULL) {
 		LastDrawRect = prev_rect;
 	}
 }
