@@ -1,0 +1,13 @@
+; A game saved and loaded with the HUD framework on: the loading screen's progress steps pump the HUD documents while the
+; houses are half read, and no document reads the game until the load is complete. The game then runs on: the load logs
+; its end, the frame count goes on and the framework's documents are shown again.
+; Expected: LOADING GAME ... Complete; no Exception; frames after the load; the timers document shown.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-load-framework.txt -Width 1280 -Height 720 -Country 0 -Seconds 200 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (hudframework|frame)|LOADING GAME|Exception|UIHud"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+20 view 56 40
+300 hudframework 1
+310 command QuickSave
+350 command QuickLoad
+400 hudframework 1
+500 quit

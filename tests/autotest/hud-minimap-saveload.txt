@@ -2,9 +2,9 @@
 ; surface, and the structures' and units' radar positions are those of that picture, the same as the positions logged before
 ; the load in that mode. The saved radar pixels of the other picture are dropped at the load, which redraws every pixel. The
 ; framework is then turned on again, and the radar positions are those logged at screen resolution before the save.
-; The load is made with the framework off because a load with the framework on stops in the timers document
-; (Tactical::Super_Timer_Lines reads the houses while the load is under way), which is not the radar's doing.
-; Expected: minimap screen, then sidebar after hudframework 0 and after the load, then screen again; each radar line equals
+; A game saved with the framework off is then loaded with it on: the HUD documents read nothing during the load, and the radar
+; positions are those logged in sidebar mode before the save.
+; Expected: minimap screen, then sidebar after hudframework 0 and after the load, then screen again, then screen after the save made with the framework off is loaded with it on; each radar line equals
 ; the radar line logged in the same mode before; LOADING GAME ... Complete; no Exception.
 ; Regress: capped the radar opens by the clock
 ; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-minimap-saveload.txt -Width 3840 -Height 2160 -Country 0 -Seconds 200 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (minimap|radar |hudframework)|LOADING GAME|Exception"
@@ -30,4 +30,11 @@
 830 minimap
 835 radar GAAIRC
 836 radar MTNK
-900 quit
+840 hudframework 0
+850 command QuickSave
+855 hudframework 1
+860 command QuickLoad
+900 minimap
+905 radar GAAIRC
+906 radar MTNK
+950 quit
