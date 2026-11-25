@@ -40,9 +40,11 @@
 #include "queue.h"
 #include "rocket.h"
 #include "_rules.h"
+#include "_surface.h"
 #include "_tactica.h"
 #include "audio/audioengine.h"
 #include "audio/audiotrace.h"
+#include "audio/audiowav.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
@@ -66,6 +68,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "gscreen.h"
+#include "inline.h"
 #include "playerdisplay.h"
 #include "gpudraw.h"
 #include "gpumap.h"
@@ -493,6 +496,19 @@ static void For_Techno_Pairs(OuterFilter outer_filter, PairFilter pair_filter, A
 				[&](TechnoClass * other) {return(other != techno && pair_filter(techno, other));},
 				[&](TechnoClass * other) {action(techno, other);});
 		});
+}
+
+
+// Runs the action on every building on the map, of any owner, whose type has that ID, in list order.
+template<class Action>
+static void For_Placed_Buildings_Named(std::string const & name, Action action)
+{
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (!building->IsInLimbo && stricmp(building->Class->Name(), name.c_str()) == 0) {
+			action(building);
+		}
+	}
 }
 
 
@@ -1162,6 +1178,14 @@ static void Speed_Probe(StepType const & step)
 }
 
 
+// Whether the techno is on the map and of a type a sample step named, or any type when it named *.
+static bool Is_Sampled(TechnoClass * techno)
+{
+	return(!techno->IsInLimbo && std::any_of(SampleTypes.begin(), SampleTypes.end(),
+		[&](std::string const & name) {return(name == "*" || Is_Techno_Named(techno, name));}));
+}
+
+
 /// <summary>
 /// Logs one line for each object of the sampled types on the map, whoever owns it: its exact position in leptons,
 /// strength, mission number and raw body and turret facings. The gamemd comparison harness reads the same values
@@ -1170,10 +1194,7 @@ static void Speed_Probe(StepType const & step)
 static void Log_Samples(void)
 {
 	For_Technos(
-		[&](TechnoClass * techno) {
-			return(!techno->IsInLimbo && std::any_of(SampleTypes.begin(), SampleTypes.end(),
-				[&](std::string const & name) {return(name == "*" || Is_Techno_Named(techno, name));}));
-		},
+		Is_Sampled,
 		[&](TechnoClass * techno) {
 			Coord const at = techno->Center_Coord();
 			DebugString("AUTOTEST sample frame %d id %d type %s house %s x %d y %d z %d health %d mission %d facing %d turret %d\n",
@@ -1240,10 +1261,7 @@ static void Sampletrace_Step(StepType const & step)
 static void Log_Targets(void)
 {
 	For_Technos(
-		[&](TechnoClass * techno) {
-			return(!techno->IsInLimbo && std::any_of(SampleTypes.begin(), SampleTypes.end(),
-				[&](std::string const & name) {return(name == "*" || Is_Techno_Named(techno, name));}));
-		},
+		Is_Sampled,
 		[&](TechnoClass * techno) {
 			Coord const at = techno->Center_Coord();
 			TechnoClass * target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
@@ -1557,9 +1575,7 @@ void Log_Ore_Cells(int limit, Cell const * from)
 // shield <TypeID>: for each building of that type, its Iron Curtain and Force Shield state, the shield tint flag, whether its body draws with the shield tint, and each animation's drawer.
 static void Shield_Step(StepType const & step)
 {
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+	For_Placed_Buildings_Named(step.Argument, [&](BuildingClass const * building) {
 		ConvertClass * scheme = building->Remap_Converter();
 		ConvertClass * tinted = building->Tinted_Converter(scheme);
 		int red;
@@ -1576,7 +1592,7 @@ static void Shield_Step(StepType const & step)
 			char const * drawn_by = drawn == AnimDrawer ? "anim" : (drawn == ColorSchemes[0]->Converter ? "alt" : (drawn == Custom_Palette_Drawer(anim->Class->CustomPalette) ? "custom" : (drawn == scheme ? "scheme" : "tinted")));
 			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s drawn %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->IsShouldUseCellDrawer, drawer, drawn_by, (int)anim->AlternativeBrightness);
 		}
-	}
+	});
 }
 
 
@@ -3525,6 +3541,17 @@ static void Shape_Step(StepType const &)
 }
 
 
+// shapechanges: logs how many times the pointer's shape changed since the last shapechanges step. A pointer that rests in
+// one place keeps one shape, so a count above 1 over many frames means two pieces of code are swapping it.
+static void Shapechanges_Step(StepType const &)
+{
+	static unsigned last = 0;
+	unsigned const now = Mouse_Shape_Changes();
+	DebugString("AUTOTEST   shapechanges %u\n", now - last);
+	last = now;
+}
+
+
 // tilecells: logs how many cells the tile layer has drawn since the game started, and how many since the last tilecells step.
 static void Tilecells_Step(StepType const & step)
 {
@@ -5460,26 +5487,12 @@ static void Musicstage_Step(StepType const &)
 			continue;
 		}
 		unsigned const rate = 22050, channels = stereo ? 2 : 1, frames = rate;
-		std::vector<unsigned char> wav;
-		wav.insert(wav.end(), { 'R', 'I', 'F', 'F' });
-		Put_U32_LE(wav, 36 + frames * channels * 2);
-		wav.insert(wav.end(), { 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ' });
-		Put_U32_LE(wav, 16);
-		Put_U16_LE(wav, 1);
-		Put_U16_LE(wav, channels);
-		Put_U32_LE(wav, rate);
-		Put_U32_LE(wav, rate * channels * 2);
-		Put_U16_LE(wav, channels * 2);
-		Put_U16_LE(wav, 16);
-		wav.insert(wav.end(), { 'd', 'a', 't', 'a' });
-		Put_U32_LE(wav, frames * channels * 2);
+		std::vector<int16_t> pcm;
 		for (unsigned frame = 0; frame < frames; frame++) {
-			int const sample = ((frame / 25) & 1) ? 6000 : -6000;
-			for (unsigned channel = 0; channel < channels; channel++) {
-				Put_U16_LE(wav, (unsigned)(sample & 0xFFFF));
-			}
+			int16_t const sample = ((frame / 25) & 1) ? 6000 : -6000;
+			pcm.insert(pcm.end(), channels, sample);
 		}
-		Write_Binary_File(path, wav.data(), wav.size());
+		Audio_Write_Wav(path, pcm.data(), frames, rate, channels);
 	}
 	Write_Disk_File(folder + "Stage Empty.mp3", "");
 	Write_Disk_File(folder + "Stage Broken.ogg", "This is not an Ogg file.");
@@ -6935,6 +6948,86 @@ static void Cellpixel_Step(StepType const & step)
 }
 
 
+// shroudholes <name>: logs how many cells of the map view lie in solid shroud (the cell and those of its eight neighbours that
+// are on the map fully shrouded for the player) and how many of them show ground in the cached tile layer through
+// their corners or across the seams with their neighbours, which the shroud should cover in black.
+// The tile layer holds the same picture whichever way it was drawn, so this sees shroud missing from both a strip and a full draw.
+static void Shroudholes_Step(StepType const & step)
+{
+	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
+	Surface const * const tiles = (MapTileSurface != NULL) ? MapTileSurface : TileSurface;
+	if (TacticalMap == NULL || tiles == NULL) {
+		DebugString("AUTOTEST shroudholes %s FAILED no map view\n", name.c_str());
+		return;
+	}
+	auto solid = [](Cell const & cell) {
+		for (int dy = -1; dy <= 1; dy++) {
+			for (int dx = -1; dx <= 1; dx++) {
+				Cell const next = cell + Cell(dx, dy);
+				if (Map.In_Radar(next) && TacticalMap->Cell_Shadow(next, false, PlayerPtr) != -2) {
+					return(false);
+				}
+			}
+		}
+		return(true);
+	};
+	int shrouded = 0;
+	int open = 0;
+	int left = TacticalRect.Width, right = -1, top = TacticalRect.Height, bottom = -1;
+	Map.Reset_Iterator();
+	for (CellClass const * cellptr = Map.Iterate(); cellptr != NULL; cellptr = Map.Iterate()) {
+		Cell const cell = cellptr->Fetch_CellID();
+		Point2D pixel;
+		TacticalMap->Coord_To_Pixel(Coord_Whole(Coord(cell)), pixel);
+		// The middle of the flat diamond that Draw_Shroud covers for the cell.
+		Point2D const middle(pixel.X, pixel.Y + ISO_TILE_PIXEL_H / 2);
+		if (middle.X < 0 || middle.Y < 0 || middle.X >= TacticalRect.Width || middle.Y >= TacticalRect.Height || !Map.In_Radar(cell) || !solid(cell)) {
+			continue;
+		}
+		shrouded++;
+		// A column through the cell's top and bottom corners and rows through its side corners, reaching half a cell into the
+		// neighbours, which are shrouded too or off the map: a seam between the cell and its neighbour shows there.
+		auto ground = [&](int x, int y) {
+			return(x >= 0 && y >= 0 && x < TacticalRect.Width && y < TacticalRect.Height && tiles->Get_Pixel(Point2D(x, y) + TacticalRect.Top_Left()) != 0);
+		};
+		bool bare = false;
+		for (int y = pixel.Y - ISO_TILE_PIXEL_H / 2; y < pixel.Y + ISO_TILE_PIXEL_H * 3 / 2 && !bare; y++) {
+			bare = ground(pixel.X, y);
+		}
+		for (int row : { pixel.Y, middle.Y }) {
+			for (int x = pixel.X - ISO_TILE_PIXEL_W * 3 / 4; x <= pixel.X + ISO_TILE_PIXEL_W * 3 / 4 && !bare; x++) {
+				bare = ground(x, row);
+			}
+		}
+		if (bare) {
+			open++;
+			left = std::min(left, middle.X);
+			right = std::max(right, middle.X);
+			top = std::min(top, middle.Y);
+			bottom = std::max(bottom, middle.Y);
+		}
+	}
+	// The cells under the view's top corners, in leptons over 256, show how far the view reaches past the map's cells.
+	Point2D const topleft = TacticalMap->Pixel_To_Lepton(Point2D(TacticalMap->TacPixelX, TacticalMap->TacPixelY));
+	Point2D const topright = TacticalMap->Pixel_To_Lepton(Point2D(TacticalMap->TacPixelX + TacticalRect.Width, TacticalMap->TacPixelY));
+	DebugString("AUTOTEST shroudholes %s shrouded %d open %d corners %.1f,%.1f %.1f,%.1f\n", name.c_str(), shrouded, open,
+		topleft.X / 256.0, topleft.Y / 256.0, topright.X / 256.0, topright.Y / 256.0);
+	if (open != 0) {
+		DebugString("AUTOTEST   shroudholes %s open cells lie in x %d-%d y %d-%d of the view\n", name.c_str(), left, right, top, bottom);
+	}
+}
+
+
+// dirtyarea <x> <y> <w> <h>: asks for that rectangle of the map view to be redrawn into the tile layer, in view pixels as the last
+// drawn frame placed them, as a change to the ground there does.
+static void Dirtyarea_Step(StepType const & step)
+{
+	Rect const area(Number(step.Words, 2, 0), Number(step.Words, 3, 0), Number(step.Words, 4, 0), Number(step.Words, 5, 0));
+	TacticalMap->Register_Dirty_Area(area);
+	DebugString("AUTOTEST   dirtyarea %d,%d %dx%d\n", area.X, area.Y, area.Width, area.Height);
+}
+
+
 // tilecheck [tile ...]: logs how the map's tiles stand once it is loaded: the cells the playing area holds, how many of
 // them hold a tile type with no artwork, how many the map lets ice grow on, and whether the theater's ice behavior is
 // on. Each tile number after the command also gets the count of cells that hold it. A map tile that was rewritten
@@ -7869,12 +7962,10 @@ static void Banims_Step(StepType const &)
 // its mission and building state, whether its gap field runs and whether its sensor array is switched on.
 static void Poweronline_Step(StepType const & step)
 {
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+	For_Placed_Buildings_Named(step.Argument, [&](BuildingClass const * building) {
 		DebugString("AUTOTEST   poweronline %s at %d,%d mission %d bstate %d online %d gap %d sensing %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
 			(int)building->Mission, (int)building->BState, (int)building->Is_Powered_On(), (int)building->IsGeneratingGap, (int)building->IsSensing);
-	}
+	});
 }
 
 
@@ -7882,21 +7973,17 @@ static void Poweronline_Step(StepType const & step)
 // then the house's power, drain and whether the house is short of power. Reads the totals gamemd's HouseClass::UpdatePower (0x508C30) sums.
 static void Powerreadout_Step(StepType const & step)
 {
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+	For_Placed_Buildings_Named(step.Argument, [&](BuildingClass const * building) {
 		HouseClass const * house = building->House;
 		DebugString("AUTOTEST   powerreadout %s frame %d mission %d bstate %d output %d drain %d online %d house power %d drain %d low %d\n", building->Class->Name(), (int)Frame, (int)building->Mission, (int)building->BState, building->Power_Output(), building->Power_Drain(), (int)building->Is_Powered_On(), house->Power, house->Drain, (int)(house->Power_Fraction() < 1.0));
-	}
+	});
 }
 
 
 // banimstate <TypeID>: for each building of that type, the animation in each slot with its stage, rate and whether it is held still.
 static void Banimstate_Step(StepType const & step)
 {
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+	For_Placed_Buildings_Named(step.Argument, [&](BuildingClass const * building) {
 		DebugString("AUTOTEST   banimstate %s at %d,%d health %d/%d bstate %d stage %d rate %d power %d house %s\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
 			(int)building->Strength, (int)building->Class->MaxStrength, (int)building->BState, building->Fetch_Stage(), building->Fetch_Rate(), (int)building->Is_Powered_On(), building->House->Class->Name());
 		DebugString("AUTOTEST     buildup start %d count %d rate %d ready %d mission %d queue %d\n", building->Class->Anims[BSTATE_CONSTRUCTION].Start, building->Class->Anims[BSTATE_CONSTRUCTION].Count,
@@ -7908,35 +7995,31 @@ static void Banimstate_Step(StepType const & step)
 			DebugString("AUTOTEST     slot %d wants %s damaged %s: %s stage %d rate %d disabled %d\n", slot, wanted, building->Class->AnimData[slot].AnimDamaged,
 				anim != NULL ? anim->Class->Name() : "(none)", anim != NULL ? anim->Fetch_Stage() : -1, anim != NULL ? anim->Fetch_Rate() : -1, anim != NULL ? (int)anim->Is_Disabled() : -1);
 		}
-	}
+	});
 }
 
 
 // bshape <TypeID>: for each building of that type, its health, state and mission, whether its animations are the damaged forms, and the body frame drawn, as BuildingClass::Body_Frame gives it for the image's frame count.
 static void Bshape_Step(StepType const & step)
 {
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+	For_Placed_Buildings_Named(step.Argument, [&](BuildingClass const * building) {
 		ShapeSet const * image = (ShapeSet const *)building->Get_Image_Data();
 		int shape = building->Shape_Number();
 		int frames = image != NULL ? image->Get_Count() : 0;
 		int drawn = frames > 0 ? building->Body_Frame(frames) : shape;
 		DebugString("AUTOTEST   bshape %s at %d,%d health %.3f yellow %.3f bstate %d mission %d shape %d drawn %d frames %d damaged anims %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
 			building->HealthRatio, Rule->ConditionYellow, (int)building->BState, (int)building->Mission, shape, drawn, frames, (int)building->IsDamagedAnims);
-	}
+	});
 }
 
 
 // bshadow <TypeID>: for each building of that type, the frame its body is drawn from, the frame its shadow is drawn from (half the image's frames further on), and how many pixels that shadow frame sets.
 static void Bshadow_Step(StepType const & step)
 {
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+	For_Placed_Buildings_Named(step.Argument, [&](BuildingClass const * building) {
 		ShapeSet const * image = (ShapeSet const *)building->Get_Image_Data();
 		int const frames = image != NULL ? image->Get_Count() : 0;
-		if (frames == 0) continue;
+		if (frames == 0) return;
 
 		int const body = building->Body_Frame(frames);
 		int const shadow = body + frames / 2;
@@ -7959,7 +8042,7 @@ static void Bshadow_Step(StepType const & step)
 		}
 		DebugString("AUTOTEST   bshadow %s at %d,%d body frame %d shadow frame %d of %d is %dx%d with %d pixels\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
 			body, shadow, frames, rect.Width, rect.Height, pixels);
-	}
+	});
 }
 
 
@@ -9525,6 +9608,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"wpcell", Wpcell_Step},
 		{"cursor", Cursor_Step},
 		{"shape", Shape_Step},
+		{"shapechanges", Shapechanges_Step},
 		{"swaim", Swaim_Step},
 		{"speed", Speed_Probe},
 		{"sample", Sample_Step},
@@ -9796,6 +9880,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sidebarstate", Sidebarstate_Step},
 		{"powerbar", Powerbar_Step},
 		{"cellpixel", Cellpixel_Step},
+		{"shroudholes", Shroudholes_Step},
+		{"dirtyarea", Dirtyarea_Step},
 		{"tilecheck", Tilecheck_Step},
 		{"settile", Settile_Step},
 		{"hoverat", Hoverat_Step},
