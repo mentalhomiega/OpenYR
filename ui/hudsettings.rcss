@@ -252,8 +252,7 @@ body.page-hud #picked #picked-name
 
 body.page-hud #picked #picked-name.ignored
 {
-	color: #8a82a6;
-	text-decoration: line-through;
+	color: #b9aad6;
 }
 
 body.page-hud #picked-reason, body.page-hud #picked-snap
@@ -313,12 +312,12 @@ body.page-hud label.check.setting > input[type='checkbox']
 	margin: 0 10dp 0 0;
 }
 
-body.page-hud #controls .fold-row, body.page-hud #advanced .fold
+body.page-hud #controls .fold-row, body.page-hud #advanced-part .fold
 {
 	margin: 2dp 0 4dp 0;
 }
 
-body.page-hud #controls .fold-row > button.fold, body.page-hud #advanced .fold
+body.page-hud #controls .fold-row > button.fold, body.page-hud #advanced-part .fold
 {
 	height: 26dp;
 	line-height: 26dp;
@@ -330,7 +329,7 @@ body.page-hud #controls .folded
 	display: none;
 }
 
-body.page-hud #advanced .fold
+body.page-hud #advanced-part .fold
 {
 	display: block;
 	box-sizing: border-box;
@@ -342,7 +341,7 @@ body.page-hud #advanced .fold
 	border-radius: 4dp;
 }
 
-body.page-hud #advanced .fold:hover, body.page-hud #advanced .fold:focus
+body.page-hud #advanced-part .fold:hover, body.page-hud #advanced-part .fold:focus
 {
 	background-color: #3b2f63;
 	border-color: #c8b8ff;
@@ -406,10 +405,10 @@ body.page-hud #elements .item .state
 	color: #b9aad6;
 }
 
+/* A locked element keeps a readable name, dimmer, with the word "locked" beside it; the reason shows under Selected part. */
 body.page-hud #elements .item.ignored .name
 {
-	color: #8a82a6;
-	text-decoration: line-through;
+	color: #b9aad6;
 }
 
 body.page-hud #description
@@ -488,16 +487,27 @@ body.page-hud #hud-footer button
 	cursor: default;
 }
 
+/* An element's name is a framed tag as wide as its text. It stands 9 dp clear of the element, so it never covers the
+   corner handle, which reaches 7 dp out: above the element, or under it near the stage's top, or inside a tall element;
+   from the element's left edge, or from its right edge in the right half of the screen, so it stays on the stage. */
 .page-hud .hud-box .name
 {
 	display: none;
 	position: absolute;
 	left: 0;
-	top: -25dp;
+	bottom: 100%;
+	width: 600dp;
+	margin-bottom: 9dp;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+.page-hud .hud-box .name .tag
+{
+	display: inline-block;
 	padding: 1dp 6dp;
 	font-size: 13dp;
 	line-height: 17dp;
-	white-space: nowrap;
 	color: #ffffff;
 	background-color: #000000e0;
 	border: 1dp #ffffff;
@@ -505,22 +515,43 @@ body.page-hud #hud-footer button
 
 .page-hud .hud-box.name-below .name
 {
-	top: auto;
-	bottom: -25dp;
+	bottom: auto;
+	top: 100%;
+	margin-bottom: 0;
+	margin-top: 9dp;
 }
 
-.page-hud .hud-box:hover .name, .page-hud .hud-box:focus .name, /* The picked element stands over the rest, so a press on it drags it even where one of its parts lies over it. */
+.page-hud .hud-box.name-inside .name
+{
+	bottom: auto;
+	top: 50%;
+	margin: 0 0 0 12dp;
+}
+
+.page-hud .hud-box.name-right .name
+{
+	left: auto;
+	right: 0;
+	text-align: right;
+}
+
+.page-hud .hud-box.name-right.name-inside .name
+{
+	margin: 0 12dp 0 0;
+}
+
+.page-hud .hud-box:hover .name, .page-hud .hud-box:focus .name, .page-hud .hud-box.selected .name
+{
+	display: block;
+}
+
+/* The picked element stands over the rest, so a press on it drags it even where one of its parts lies over it. */
 .page-hud .hud-box.selected
 {
 	z-index: 1;
 }
 
-.page-hud .hud-box.selected .name
-{
-	display: block;
-}
-
-.page-hud .hud-box.selected .name
+.page-hud .hud-box.selected .name .tag
 {
 	border-width: 2dp;
 	font-weight: bold;

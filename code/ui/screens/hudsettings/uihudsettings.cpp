@@ -51,8 +51,9 @@ constexpr int OFFSET_LIMIT = 4096;
 constexpr int MOCK_WIDTH = 360;
 constexpr int MOCK_HEIGHT = 240;
 
-// An element nearer the stage's top than this, in dp, shows its name under it.
-constexpr int NAME_ROOM = 24;
+// An element nearer the stage's top than this, in dp, shows its name under it, since the name stands clear of the
+// corner handle and needs this much room above the element.
+constexpr int NAME_ROOM = 34;
 
 // A drag of the corner handle and the + and - keys change the size in steps of this many percent.
 constexpr int SCALE_STEP = 5;
@@ -431,6 +432,23 @@ void UIHudSettingsPresenterClass::Apply_Preset(int index)
 }
 
 
+// Where an element's name stands so that it stays on the stage: above the element, or under it near the stage's top, or
+// inside an element taller than half the screen; and from the element's left edge, or from its right edge in the right half.
+std::string UIHudSettingsPresenterClass::Name_Place(UIHudBoxType const & box, float top, float unit) const
+{
+	std::string place;
+	if (box.Height * 2 > Layout.Height) {
+		place = " name-inside";
+	} else if (top < NAME_ROOM * unit) {
+		place = " name-below";
+	}
+	if ((box.X + box.Width / 2) * 2 > Layout.Width) {
+		place += " name-right";
+	}
+	return(place);
+}
+
+
 float UIHudSettingsPresenterClass::Stage_Scale(void) const
 {
 	if (State.InGame) {
@@ -766,7 +784,7 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 		stage.Label = entry.Ignored ? entry.Label + " (locked)" : entry.Label;
 		stage.Classes = std::string("hud-box") + (mock ? " mock" : " ingame") + (picked ? " selected" : "") + (entry.Ignored ? " locked" : "")
 			+ (large(each) ? " large" : "")
-			+ (each.HeldX == HudEdge::END ? " grip-left" : "") + (each.HeldY == HudEdge::END ? " grip-top" : "") + (y < NAME_ROOM * unit ? " name-below" : "");
+			+ (each.HeldX == HudEdge::END ? " grip-left" : "") + (each.HeldY == HudEdge::END ? " grip-top" : "") + Name_Place(each, y, unit);
 		stage.Left = Length_Text(x, "px");
 		stage.Top = Length_Text(y, "px");
 		stage.Width = Length_Text(each.Width * scale, "px");

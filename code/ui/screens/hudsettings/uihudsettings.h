@@ -252,6 +252,7 @@ class UIHudSettingsPresenterClass : public UIPresenterClass
 		void Scale_Selected(int step);
 		void Mark_Snap(int line_x, int line_y);
 		float Stage_Scale(void) const;
+		std::string Name_Place(UIHudBoxType const & box, float top, float unit) const;
 
 		UIHudSettingsServiceClass & Service;
 		UIHudStyleLink Style;

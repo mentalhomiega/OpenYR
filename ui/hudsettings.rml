@@ -27,7 +27,7 @@
 		<p id="stage-caption" class="setting-preview-caption" data-if="!ingame">{{preview.caption}}</p>
 		<div id="stage">
 			<div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div>
-			<div data-for="box : boxes" data-attr-id="box.id" data-attr-class="box.classes" data-attr-index="box.index" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height"><div class="edge"></div><span class="name">{{box.label}}</span><div class="grip" data-attr-id="box.grip"></div></div>
+			<div data-for="box : boxes" data-attr-id="box.id" data-attr-class="box.classes" data-attr-index="box.index" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height"><div class="edge"></div><div class="name"><span class="tag">{{box.label}}</span></div><div class="grip" data-attr-id="box.grip"></div></div>
 		</div>
 	</div>
 	<div id="hudpanel">
@@ -57,10 +57,10 @@
 			</div>
 			<p class="section">All parts</p>
 			<div id="elements" class="list"><div class="rows">
-				<div class="item" data-for="entry : elements" data-if="entry.listed" data-class-part="entry.part" data-attr-id="entry.id" data-attr-desc="entry.reason" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="state" data-if="entry.ignored">locked</span></div>
+				<div class="item" data-for="entry : elements" data-if="entry.listed" data-class-part="entry.part" data-attr-id="entry.id" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="state" data-if="entry.ignored">locked</span></div>
 			</div></div>
-			<div id="advanced">
-				<button class="fold" id="advanced-fold" data-event-click="queue('advanced', advanced ? 0 : 1)" desc="Shows or hides the switches that turn the document-drawn HUD and the separate build panel parts on and off.">{{advanced ? '[-] Hide advanced' : '[+] Show advanced'}}</button>
+			<div id="advanced-part">
+				<button class="fold" id="advanced-fold" data-class-open="advanced" data-event-click="queue('advanced', advanced ? 0 : 1)" desc="Shows or hides the switches that turn the document-drawn HUD and the separate build panel parts on and off."><span class="fold-mark"></span>Advanced</button>
 				<label class="check setting" id="switch-hud-framework" data-if="advanced" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
 				<label class="check setting" id="switch-hud-parts" data-if="advanced && parts.label != ''" data-attr-desc="parts.tip"><span class="caption">{{parts.label}}</span><input type="checkbox" id="hud-parts" data-attrif-checked="parts.on" data-attrif-disabled="parts.disabled" data-event-click="queue('hudparts', parts.on ? 0 : 1)"/></label>
 			</div>
