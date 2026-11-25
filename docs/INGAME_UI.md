@@ -276,11 +276,12 @@ the radar is drawn on the sidebar surface as before, and its pixels are the same
   stretched picture. A structure covers its footprint, as before. The view outline is white, the brightest colour on the
   radar, so it shows by brightness, not by hue.
 - **Radar events.** An event's box closes in at the same number of frames as before: the rules' `RadarEventSpeed` and
-  `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker keeps its own size in
-  pixels, so it looks smaller at a large interface scale.
-- **Opening, closing, names and movies.** While the radar is not the map (before a radar structure is up, while it opens or
-  closes, the player names and the radar movies) the game draws the well on the sidebar surface as before, and the picture
-  shows it scaled to the box.
+  `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker is drawn with each of
+  its pixels as a square as wide as the outlines, so it stands as large on the screen as on the sidebar surface.
+- **No radar, opening and closing.** While the radar shows no map, the game draws the well by code on the picture instead of the
+  radar animation's art ([below](#the-radar-well)).
+- **Names and movies.** The player names and the radar movies are drawn on the sidebar surface as before, and the picture
+  shows them scaled to the box.
 - **Clicks.** A click is first a point of the frame, as before. The radar takes the top left corner of that frame pixel in its
   own picture, so a click lands on the cell the frame pixel stands for. It can land one cell away from where the sidebar picture
   takes it, since the two pictures round the map's edges to whole pixels differently. The script `hud-minimap-clicks` clicks
@@ -307,6 +308,32 @@ of the cells, blips and outlines that changed.
 The scripts `minimap-shots-small` (New Heights, 46 by 45 cells) and `minimap-shots-large` (Bay of Pigs, 127 by 129 cells) take
 pictures at each window size, `minimap-classic-shots` takes the pictures that must not change, and `bench-minimap-perf` measures
 the cost ([PERFORMANCE.md](PERFORMANCE.md#radar-at-screen-resolution)).
+
+### The radar well
+
+While the radar draws at screen resolution and shows no map, the game draws the well by code at the size of its box, so it is
+as sharp as the map. The radar animation keeps its frames and its pace on the system clock (32 frames of 4 ticks, about two
+seconds), so the radar becomes usable, takes clicks and plays its sounds and EVA lines when it did before; only the picture of
+each frame differs.
+
+| What the radar does | What the well shows | Label |
+|---|---|---|
+| No radar structure, or the radar shows nothing | The empty well with a ring, a dot at its centre and a line striking it through. | No radar |
+| Opening, frames 0 to 28 | The ring and dot with a sweep line instead of the strike, and a bar under it that fills as the frames pass. | Radar starting |
+| Opening, frames 28 to 32 | The map picture wiping in from the centre line, between two white lines that move apart, over about 270 ms. | none |
+| Closing, frames 32 to 28 | The map wiping out to the centre line the same way. | none |
+| Closing, frames 28 to 0 | The empty well as with no radar. | No radar |
+
+The mark is light grey on the dark well, and its lines are as wide as the radar's outlines (`ScreenLine`). The label is a text
+of the panel document in the readouts' font, centred in a band from 68 percent of the well's height down. The well is drawn
+again only when the state, the opening frame or the wipe changes. With Reduce motion (`[Options] ReduceMotion=yes`) there is no
+wipe: the opening shows the mark and bar until the radar becomes usable, and the closing shows the empty well at once.
+
+With `HudFramework=no`, and in the classic interface style, the radar draws on the sidebar surface, and its well shows the radar
+animation's art as before. The player names and the radar movies keep their drawing in both.
+
+The script `hud-radar-well` logs each state (`radarwell`) and the label's classes, holds the animation at a frame for the
+pictures (`radaranim`), and places a beacon for the marker's size.
 
 ### Moving the panel's parts
 

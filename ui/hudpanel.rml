@@ -22,6 +22,8 @@
 		<div class="frame-inner" data-style-border-width="box.unit" data-style-border-color="shade"></div>
 	</div>
 	<surface id="radar" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height" data-style-z-index="radar.z" data-style-opacity="radar.opacity" data-class-hidden="radar.hidden"/>
+	<!-- The text under the mark the game draws in the radar well while it shows no map. -->
+	<div id="radar-label" class="box radar-label" data-class-hidden="radar_label == '' || radar.hidden" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height" data-style-z-index="radar.z" data-style-opacity="radar.opacity" data-style-font-size="power_font_size" data-style-font-effect="shadow"><div class="label-band"><div class="line">{{radar_label}}</div></div></div>
 	<surface id="powerbar" class="box" data-style-left="powerbar.left" data-style-top="powerbar.top" data-style-width="powerbar.width" data-style-height="powerbar.height" data-style-z-index="powerbar.z" data-style-opacity="powerbar.opacity" data-class-hidden="powerbar.hidden"/>
 	<surface id="grid" class="box" data-style-left="grid.left" data-style-top="grid.top" data-style-width="grid.width" data-style-height="grid.height" data-style-z-index="grid.z" data-style-opacity="grid.opacity" data-class-hidden="grid.hidden"/>
 	<surface id="credits-glyph" class="box" data-class-hidden="observer || credits_glyph.hidden" data-style-left="credits_glyph.left" data-style-top="credits_glyph.top" data-style-width="credits_glyph.width" data-style-height="credits_glyph.height" data-style-z-index="credits_glyph.z" data-style-opacity="credits_alpha"/>

@@ -125,6 +125,7 @@ struct UIHudPanelState
 	std::string CreditsAlpha = "1";
 	std::string PowerMark;
 	std::string CreditsMark;
+	std::string RadarLabel;
 	std::string CreditsFontSize;
 	std::string PowerFontSize;
 	std::string Border;
@@ -385,6 +386,7 @@ class UIHudPanelClass : public UIHudElementClass
 				&& model.Bind("credits_alpha", &State.CreditsAlpha)
 				&& model.Bind("power_mark", &State.PowerMark)
 				&& model.Bind("credits_mark", &State.CreditsMark)
+				&& model.Bind("radar_label", &State.RadarLabel)
 				&& model.Bind("credits_font_size", &State.CreditsFontSize)
 				&& model.Bind("power_font_size", &State.PowerFontSize)
 				&& model.Bind("shadow", &State.Shadow)
@@ -610,6 +612,8 @@ class UIHudPanelClass : public UIHudElementClass
 				changed |= Show_Glyphs();
 			}
 			changed |= Refresh_Cues(observer, short_of_power);
+			char const * const radar_label = Map.Is_Screen_Radar() ? Map.Screen_Well_Label() : nullptr;
+			changed |= Assign(State.RadarLabel, std::string(radar_label != nullptr ? radar_label : ""), "radar_label");
 			return(changed);
 		}
 
