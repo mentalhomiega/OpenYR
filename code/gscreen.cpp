@@ -621,6 +621,18 @@ static void Draw_Frame_Graph(Surface & surface)
 
 
 /// <summary>
+/// <summary>
+/// The screen row where the ShowFPS counts start when they stand at the top of the view: the top, or just below the
+/// message list while it shows a line, so the counts never print over a message.
+/// </summary>
+int Frame_Rates_Top(void)
+{
+	constexpr int margin = 4;
+	return(std::max(margin, Session.Messages.Bottom_Y() + margin));
+}
+
+
+/// <summary>
 /// The ShowFPS counts, one text for each line. The first line is the rendered rate: the presents per second that
 /// reached the display in the last complete second. The second line is the game rate: the game frames run in about the
 /// last second, scaled to exactly one second.
@@ -648,7 +660,8 @@ static void Draw_Frame_Rates(Surface & surface)
 {
 	if (!UIHud.Replaces("fps")) {
 		Rect const box = Hud_Drawn_Place(HUD_FPS).Box;
-		int y = box.Y;
+		// Counts placed in the rows the message list uses start below its last line.
+		int y = std::max(box.Y, box.Y < Session.Messages.Bottom_Y() ? Frame_Rates_Top() : box.Y);
 		for (std::string const & text : Hud_Frame_Rate_Lines()) {
 			Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(box.X, y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW), text.c_str());
 			y += 10;
@@ -701,6 +714,13 @@ void GScreenClass::Render(void)
 
 	Surface * oldpage = LogicalSurface;
 	LogicalSurface = CompositeSurface;
+
+	// A renderer restarted after a lost graphics device holds none of the map's pictures.
+	static unsigned int restarts_drawn = 0;
+	if (Video_Device_Restarts() != restarts_drawn) {
+		restarts_drawn = Video_Device_Restarts();
+		Flag_To_Redraw(GS_REDRAW_ALL);
+	}
 
 	bool const redraw = DrawFlags != GS_REDRAW_DIRTY;
 	bool complete = DrawFlags == GS_REDRAW_ALL;

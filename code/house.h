@@ -32,7 +32,9 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "_house.h"
@@ -443,6 +445,12 @@ class HouseClass : public AbstractClass
 		**	be set to true.
 		*/
 		bool IsBuiltSomething;
+
+		/*
+		**	Has the local player been told about the current spell of low power? It is
+		**	not saved, as the announcement is only speech and a message.
+		*/
+		bool IsLowPowerAnnounced;
 
 		/*
 		**	Did this house lose via resignation?
@@ -1015,7 +1023,7 @@ class HouseClass : public AbstractClass
 		int Count_Resource_Gatherers(void) const;
 		bool Is_Harvester_Unit(UnitTypeClass const * type) const;
 		template<typename T> T const * Get_Preferred(DynamicVectorClass<T const *> const & list) const;
-		template<typename T> bool Owns_Any(CounterClass const & tally, TypeList<T const *> const & list) const;
+		template<typename T> bool Owns_Any(CounterClass const & tally, TypeList<T const *> const & list, int first = -1) const;
 		template<typename T> int Count_Owned(CounterClass const & tally, TypeList<T const *> const & list) const;
 		bool Team_Breaks_Build_Limit(TeamTypeClass const & team) const;
 		bool AI_Has_Prerequisites(TechnoTypeClass const * type, DynamicVectorClass<BuildingTypeClass const *> & owned, int ownedcount) const;
@@ -1271,8 +1279,7 @@ class HouseClass : public AbstractClass
 		HouseSet Allies;
 
 		/*
-		**	General low-power related damaged is doled out whenever this timer
-		**	expires.
+		**	Low power no longer damages structures, so nothing reads this timer.
 		*/
 		CDTimerClass<FrameTimerClass> DamageTime;
 
@@ -1291,7 +1298,7 @@ class HouseClass : public AbstractClass
 		**	variables are used as countdown timers so that these announcements are paced
 		**	far enough apart to reduce annoyance.
 		*/
-		CDTimerClass<FrameTimerClass> SpeakPowerDelay;
+		CDTimerClass<FrameTimerClass> SpeakPowerDelay;			// Not read: the low power warning repeats only after power returns.
 		CDTimerClass<FrameTimerClass> SpeakMoneyDelay;
 		CDTimerClass<FrameTimerClass> SpeakMaxedDelay;
 
@@ -1383,9 +1390,10 @@ class HouseClass : public AbstractClass
 
 // The caller's tally decides whether a type still under construction counts.
 template<typename T>
-inline bool HouseClass::Owns_Any(CounterClass const & tally, TypeList<T const *> const & list) const
+inline bool HouseClass::Owns_Any(CounterClass const & tally, TypeList<T const *> const & list, int first) const
 {
-	for (int index = 0; index < list.Count(); index++) {
+	int const count = first < 0 ? list.Count() : std::min(first, list.Count());
+	for (int index = 0; index < count; index++) {
 		if (tally.Value(list[index]->HeapID) > 0) {
 			return(true);
 		}
@@ -1405,6 +1413,9 @@ inline int HouseClass::Count_Owned(CounterClass const & tally, TypeList<T const 
 }
 
 
+bool Is_Withheld_Superweapon_Building(BuildingTypeClass const * type);
+
+
 // Whether the country this house builds for may own the entry and plan for it: the Ownable,
 // RequiredHouses, ForbiddenHouses and AIBasePlanningSide tests that Get_First_Acted applies.
 template<typename T>
@@ -1420,12 +1431,16 @@ inline bool HouseClass::Is_Acted_Candidate(T const * type) const
 
 
 // The first entry the country this house builds for may own and plan for, or NULL when there is
-// none (HouseClass::FirstBuildableFromArray, 0x5051E0 in gamemd).
+// none (HouseClass::FirstBuildableFromArray, 0x5051E0 in gamemd). A structure whose superweapon the
+// game option withholds is skipped.
 template<typename T>
 inline T const * HouseClass::Get_First_Acted(DynamicVectorClass<T const *> const & list) const
 {
 	for (int index = 0; index < list.Count(); index++) {
 		T const * type = list[index];
+		if constexpr (std::is_same_v<T, BuildingTypeClass>) {
+			if (Is_Withheld_Superweapon_Building(type)) continue;
+		}
 		if (Is_Acted_Candidate(type)) {
 			return(type);
 		}

@@ -14,6 +14,7 @@
 #include "_ui.h"
 #include "bgfxbackend.h"
 #include "ui/uishell.h"
+#include "ui/rml/rmlsystem.h"
 #include "dbgprint.h"
 #include "gamedirs.h"
 #include "movie.h"
@@ -744,6 +745,14 @@ bool Step_Setting(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// Logs how many warnings and errors RmlUi has reported so far, as AUTOTEST ui problems <count>.
+bool Step_Problems(Rml::Context *, UIStepType const &, long long)
+{
+	DebugString("AUTOTEST ui problems %d\n", UI_Problem_Count());
+	return(false);
+}
+
+
 bool Step_Hudrows(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("AUTOTEST hud rows %d saved %d\n", Hud_Rows(), Options.SidebarRows);
@@ -768,6 +777,29 @@ bool Step_Updatecheck(Rml::Context *, UIStepType const & step, long long)
 		return(false);
 	}
 	Update_Check_Begin(step.Argument.substr(0, space), step.Argument.substr(space + 1));
+	return(false);
+}
+
+
+// "[refusals]": the next present reports a lost graphics device, and the next refusals restarts fail.
+bool Step_Devicelost(Rml::Context *, UIStepType const & step, long long)
+{
+	Video_Simulate_Device_Loss(std::atoi(step.Argument.c_str()));
+	return(false);
+}
+
+
+bool Step_Devicestate(Rml::Context *, UIStepType const &, long long)
+{
+	Video_Log_Device_State();
+	return(false);
+}
+
+
+// "0" or "1": presents are skipped as for a minimised window while it is 1.
+bool Step_Minimised(Rml::Context *, UIStepType const & step, long long)
+{
+	Video_Pretend_Minimized(std::atoi(step.Argument.c_str()) != 0);
 	return(false);
 }
 
@@ -806,6 +838,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"inside", Step_Inside},
 		{"value", Step_Value},
 		{"setting", Step_Setting},
+		{"problems", Step_Problems},
 		{"hudrows", Step_Hudrows},
 		{"hudlayout", Step_Hudlayout},
 		{"settingsfile", Step_Settingsfile},
@@ -813,6 +846,9 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"hudtexts", Step_Hudtexts},
 		{"battleview", Step_Battleview},
 		{"updatecheck", Step_Updatecheck},
+		{"devicelost", Step_Devicelost},
+		{"devicestate", Step_Devicestate},
+		{"minimised", Step_Minimised},
 		{"quit", Step_Quit},
 	};
 	for (auto const & entry : handlers) {
@@ -986,6 +1022,11 @@ bool UIScript_Fullscreen_Tick(void)
 			Backend_Request_Window_Capture(ShotPath.c_str());
 			Video_Mark_Overlay_Dirty();
 			WaitUntil = now + 500;
+			return(false);
+		} else if (step.Command == "devicelost" || step.Command == "devicestate") {
+			Next++;
+			DebugString("UISCRIPT %s %s\n", step.Command.c_str(), step.Argument.c_str());
+			Find_Step_Handler(step.Command)(nullptr, step, now);
 			return(false);
 		} else if (step.Command == "key" && step.Argument == "escape") {
 			Next++;

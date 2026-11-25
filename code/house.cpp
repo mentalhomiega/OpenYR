@@ -298,6 +298,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	IsSpied(false),
 	IsThieved(false),
 	IsBuiltSomething(false),
+	IsLowPowerAnnounced(false),
 	IsResigner(false),
 	IsGiverUpper(false),
 	IsAllToHunt(false),
@@ -1012,7 +1013,7 @@ HouseStaticClass::HouseStaticClass(void) :
 /// superweapon the shell can disable. Withheld, it cannot be built, and its superweapon is not
 /// granted, while the option is off. A building the rules list in BuildTech is never withheld.
 /// </summary>
-static bool Is_Withheld_Superweapon_Building(BuildingTypeClass const * type)
+bool Is_Withheld_Superweapon_Building(BuildingTypeClass const * type)
 {
 	if (Session.Options.SWAllowed || type->SuperWeapon == SUPER_NONE) return(false);
 	if (Rule->BuildTech.Is_In_List(type)) return(false);
@@ -1644,33 +1645,6 @@ void HouseClass::AI(void)
 	}
 
 	/*
-	**	If there is insufficient power, then all buildings that are above
-	**	half strength take a little bit of damage.
-	*/
-	if (DamageTime == 0) {
-
-		/*
-		**	When the power is below required, then the buildings will take damage over
-		**	time.
-		*/
-		if (Power_Fraction() < 1) {
-			for (int index = 0; index < Buildings.Count(); index++) {
-				BuildingClass & b = *Buildings[index];
-
-				if (b.House == this && b.HealthRatio > Rule->ConditionYellow) {
-					// BG: Only damage buildings that require power, to keep the
-					//     land mines from blowing up under low-power conditions
-					if (b.Class->Drain) {
-						int damage = 1;
-						b.Take_Damage(damage, 0, Rule->C4Warhead, 0);
-					}
-				}
-			}
-		}
-		DamageTime = int(TICKS_PER_MINUTE * Rule->DamageDelay);
-	}
-
-	/*
 	**	If there are no more buildings to sell, then automatically cancel the
 	**	sell mode.
 	*/
@@ -1697,13 +1671,14 @@ void HouseClass::AI(void)
 				SpeakMaxedDelay = Options.Normalize_Delay(int(TICKS_PER_MINUTE * Rule->SpeakDelay));
 			}
 		}
-		if (SpeakPowerDelay == 0 && Power_Fraction() < 1) {
-			if (Owns_Any(ABQuantity, Rule->BuildConst)) {
-				Speak(VOX_LOW_POWER);
-				SpeakPowerDelay = Options.Normalize_Delay(int(TICKS_PER_MINUTE * Rule->SpeakDelay));
-//				Map.Flash_Power();
-				Session.Messages.Add_Message(NULL, 0, Fetch_String(TXT_LOW_POWER), House_Display_Scheme(this), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE));
-			}
+		// The warning plays once for each spell of low power (gamemd HouseClass::Update, 0x4F8D02); full power rearms it. It
+		// needs one of the first three construction yard types, as gamemd looks no further down the BuildConst list.
+		if (Power_Fraction() >= 1) {
+			IsLowPowerAnnounced = false;
+		} else if (Owns_Any(ABQuantity, Rule->BuildConst, 3) && !IsLowPowerAnnounced) {
+			Speak(VOX_LOW_POWER);
+			Session.Messages.Add_Message(NULL, 0, Fetch_String(TXT_LOW_POWER), House_Display_Scheme(this), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE));
+			IsLowPowerAnnounced = true;
 		}
 	}
 
@@ -5469,9 +5444,9 @@ int HouseClass::AI_Building(void)
 
 	/*
 	**	Try to build a power plant if there is insufficient power. A house in a power blackout, or
-	**	one with a power plant being drained, inserts no plant.
+	**	one with a power plant being drained, inserts no plant. gamemd does so in every game mode (0x4FE3E0).
 	*/
-	if (!Scen->Is_Campaign_Base_AI() && b->Drain + Drain > Power - PowerSurplus && !Rule->BuildConst.Is_In_List(b) && b->Drain > 0 && !Is_Power_Blackout() && !Is_Being_Drained()) {
+	if (b->Drain + Drain > Power - PowerSurplus && !Rule->BuildConst.Is_In_List(b) && b->Drain > 0 && !Is_Power_Blackout() && !Is_Being_Drained()) {
 
 		SideClass const * side = Acted_Side();
 		BuildingTypeClass const * regular = side != NULL ? side->RegularPowerPlant : NULL;
@@ -11031,8 +11006,8 @@ void HouseClass::AI_Chem_Missile(SuperClass * super)
 /// Invalidates the base node that a building occupies.
 /// This routine is called when a building leaves the map. Any other node laying claim to
 /// the same spot is released so the computer may build there again, and base defense
-/// nodes are retired outright when the computer is not following a scenario's base plan,
-/// since it then picks those spots for itself.
+/// nodes are retired outright outside a campaign, since the computer then picks those spots
+/// for itself (0x50A490).
 /// </summary>
 /// <param name="building">The building whose base node location is to be invalidated.</param>
 void HouseClass::Invalidate_Base_Node_Position(BuildingClass * building)
@@ -11047,7 +11022,7 @@ void HouseClass::Invalidate_Base_Node_Position(BuildingClass * building)
 						Base.Nodes[j].CellID = CELL_NONE;
 					}
 				}
-				if (building->Class->IsBaseDefense && !Scen->Is_Campaign_Base_AI()) {
+				if (building->Class->IsBaseDefense && Session.Type != GAME_NORMAL) {
 					Base.Nodes[i].Type = STRUCT_NONE;
 					Base.Nodes[i].CellID = CELL_NONE;
 				}

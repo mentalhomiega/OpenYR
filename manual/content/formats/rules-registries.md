@@ -78,6 +78,20 @@ Projectiles have no registration section. A projectile is created the first time
 
 `[WeaponTypes]`, the Ares name for the weapon list, registers weapons the same way as `[Weapons]`, and a file may use both.
 
-A weapon that neither list names is created like a projectile, the first time one of these keys names it: [`Primary=`](/keys/primary/), [`Secondary=`](/keys/secondary/), [`Elite=`](/keys/elite/), [`WeaponType=`](/keys/weapontype/), [`DropPodWeapon=`](/keys/droppodweapon/) or [`AirburstWeapon=`](/keys/airburstweapon/).
+A weapon that neither list names is created like a projectile, the first time one of these keys names it: [`Primary=`](/keys/primary/), [`Secondary=`](/keys/secondary/), [`Elite=`](/keys/elite/), [`WeaponType=`](/keys/weapontype/), [`DropPodWeapon=`](/keys/droppodweapon/), [`DeathWeapon=`](/keys/deathweapon/), `OccupyWeapon=`, `AirburstWeapon=` or `ShrapnelWeapon=`.
 
-A weapon that only a projectile's `AirburstWeapon=` names is created while the projectiles are read, and its section is read right after them, in the same rules file. The same holds for a projectile that such a weapon names.
+### When a created type is read
+
+A rules file is read in this order: `[General]` and the registration lists, then the superweapons, animations, structures, aircraft, vehicles and infantry, then the weapons, the projectiles, the warheads and the remaining kinds. `[CombatDamage]`, `[SpecialWeapons]` and the other sections follow. Each kind's pass reads the types that exist by then, so these types are read in that pass:
+
+- A weapon that `[General]` (`DropPodWeapon=`), an object type (`Primary=`, `ElitePrimary=`, `DeathWeapon=`, `OccupyWeapon=`) or a superweapon (`WeaponType=`) names.
+- A projectile and a warhead that such a weapon names.
+- Every warhead created before `[SpecialWeapons]` is read, because that section reads all warheads again. `[CombatDamage]` warhead keys such as `FlameDamage=` and the `[SpecialWeapons]` warhead keys count.
+
+These types are created too late for their kind's pass:
+
+- A weapon that `[CombatDamage]` `DeathWeapon=` names.
+- A weapon that a projectile's `AirburstWeapon=` or `ShrapnelWeapon=` names, because the weapons are read before the projectiles.
+- A projectile that a `[SpecialWeapons]` key names, such as `NukeProjectile=`.
+
+By default the game reads the sections of these late types after the other sections of the same rules file, and then any type those reads create. With [`ReadLateTypes=no`](/keys/readlatetypes/#scope-global-rules), as in gamemd, they keep the built-in defaults of their kind until a rules file read afterwards reads them: each file reads every registered type from its own sections, but the section in the file that created the type is not read. A weapon left at its defaults has `Damage=0` and fires the default projectile and warhead, where gamemd would crash when it fires. To have its section read under `ReadLateTypes=no`, list the weapon in `[Weapons]` or attach it to an object type.

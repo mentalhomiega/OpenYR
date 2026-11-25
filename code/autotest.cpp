@@ -65,6 +65,8 @@
 #include "event.h"
 #include "globals.h"
 #include "goptions.h"
+#include "gscreen.h"
+#include "playerdisplay.h"
 #include "gpudraw.h"
 #include "gpumap.h"
 #include "hangwatch.h"
@@ -1560,13 +1562,19 @@ static void Shield_Step(StepType const & step)
 		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
 		ConvertClass * scheme = building->Remap_Converter();
 		ConvertClass * tinted = building->Tinted_Converter(scheme);
-		DebugString("AUTOTEST   shield %s at %d,%d curtain %d forceshield %d tinted flag %d body tinted %d stage %d timer %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
-			(int)building->Is_Iron_Curtained(), (int)building->IsForceShielded, (int)building->IsShieldTinted, tinted != scheme, building->IronTintStage, (int)building->IronTintTimer);
+		int red;
+		int green;
+		int blue;
+		ConvertClass * palette_tinted = building->Effect_Tint(red, green, blue) ? building->Palette_Converter(red, green, blue) : NULL;
+		DebugString("AUTOTEST   shield %s at %d,%d curtain %d forceshield %d tinted flag %d body tinted %d palette %d tinted palette %d stage %d timer %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
+			(int)building->Is_Iron_Curtained(), (int)building->IsForceShielded, (int)building->IsShieldTinted, tinted != scheme, building->Palette_Converter() != NULL, palette_tinted != NULL && tinted == palette_tinted, building->IronTintStage, (int)building->IronTintTimer);
 		for (int slot = 0; slot < BANIM_COUNT; slot++) {
 			AnimClass const * anim = building->Anims[slot];
 			if (anim == NULL) continue;
 			char const * drawer = anim->AlternativeDrawer == NULL ? "none" : (anim->AlternativeDrawer == tinted && tinted != scheme ? "shield" : (anim->AlternativeDrawer == scheme ? "scheme" : "other"));
-			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->IsShouldUseCellDrawer, drawer, (int)anim->AlternativeBrightness);
+			ConvertClass const * drawn = anim->Draw_Converter();
+			char const * drawn_by = drawn == AnimDrawer ? "anim" : (drawn == ColorSchemes[0]->Converter ? "alt" : (drawn == Custom_Palette_Drawer(anim->Class->CustomPalette) ? "custom" : (drawn == scheme ? "scheme" : "tinted")));
+			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s drawn %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->IsShouldUseCellDrawer, drawer, drawn_by, (int)anim->AlternativeBrightness);
 		}
 	}
 }
@@ -6202,6 +6210,14 @@ static void Ruleanims_Step(StepType const &)
 }
 
 
+// cloakcell <x> <y>: whether the cell carries the player's cloak generator mark.
+static void Cloakcell_Step(StepType const & step)
+{
+	Cell const cell = step.Argument_Cell();
+	DebugString("AUTOTEST   cloakcell %d,%d cloaked %d\n", cell.X, cell.Y, (int)Map[cell].Is_Cloaked(PlayerPtr));
+}
+
+
 static void Canfire_Step(StepType const & step)
 {
 	TechnoClass * target = Techno_Over_Cell(Cell(step.X, step.Y));
@@ -7862,6 +7878,19 @@ static void Poweronline_Step(StepType const & step)
 }
 
 
+// powerreadout <TypeID>: for each building of that type, its mission and what it adds to its house (Power_Output, Power_Drain, whether it is in service),
+// then the house's power, drain and whether the house is short of power. Reads the totals gamemd's HouseClass::UpdatePower (0x508C30) sums.
+static void Powerreadout_Step(StepType const & step)
+{
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->IsInLimbo || stricmp(building->Class->Name(), step.Argument.c_str()) != 0) continue;
+		HouseClass const * house = building->House;
+		DebugString("AUTOTEST   powerreadout %s frame %d mission %d bstate %d output %d drain %d online %d house power %d drain %d low %d\n", building->Class->Name(), (int)Frame, (int)building->Mission, (int)building->BState, building->Power_Output(), building->Power_Drain(), (int)building->Is_Powered_On(), house->Power, house->Drain, (int)(house->Power_Fraction() < 1.0));
+	}
+}
+
+
 // banimstate <TypeID>: for each building of that type, the animation in each slot with its stage, rate and whether it is held still.
 static void Banimstate_Step(StepType const & step)
 {
@@ -8506,6 +8535,31 @@ static void Gpumemory_Step(StepType const & step)
 }
 
 
+// devicelost [refusals]: the next present reports a lost graphics device, as a failed Direct3D 11 present would, and
+// the next refusals restarts of the renderer fail.
+static void Devicelost_Step(StepType const & step)
+{
+	int const refusals = std::atoi(step.Argument.c_str());
+	DebugString("AUTOTEST devicelost simulated, %d restarts refused\n", refusals);
+	Video_Simulate_Device_Loss(refusals);
+}
+
+
+static void Devicestate_Step(StepType const &)
+{
+	Video_Log_Device_State();
+}
+
+
+// minimised <0|1>: presents are skipped as for a minimised window while it is 1.
+static void Minimised_Step(StepType const & step)
+{
+	bool const minimised = std::atoi(step.Argument.c_str()) != 0;
+	DebugString("AUTOTEST minimised %d\n", minimised ? 1 : 0);
+	Video_Pretend_Minimized(minimised);
+}
+
+
 static long long _TexturesAtStart = 0;
 
 // texturecheck start | texturecheck <most> <label>: start remembers how many textures the map passes and the presenter have made; the
@@ -8623,6 +8677,8 @@ struct PendingCapture
 	bool Red = false;
 	// A shot as the view stands is taken without a full redraw too.
 	bool AsIs = false;
+	// The second capture of a windowcompare holds the path of the first, which it is compared with once it is written.
+	std::string ComparePath;
 };
 static std::deque<PendingCapture> PendingCaptures;
 
@@ -8638,6 +8694,138 @@ static void Windowshot_Step(StepType const & step)
 	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
 	bool const asis = step.Words.size() > 3 && step.Words[3] == "asis";
 	PendingCaptures.push_back({false, Rect(), name, Screenshot_Name((name + ".tga").c_str()), 0, false, asis});
+}
+
+
+// Reads an uncompressed true colour TGA, as the window capture writes it. False when the file is missing or of another kind.
+static bool Read_Tga(std::string const & path, int & width, int & height, std::vector<unsigned char> & pixels)
+{
+	FILE * file = std::fopen(path.c_str(), "rb");
+	if (file == NULL) {
+		return(false);
+	}
+	unsigned char header[18];
+	bool ok = std::fread(header, 1, sizeof(header), file) == sizeof(header) && header[2] == 2 && (header[16] == 24 || header[16] == 32);
+	if (ok) {
+		width = header[12] | (header[13] << 8);
+		height = header[14] | (header[15] << 8);
+		std::fseek(file, header[0], SEEK_CUR);
+		pixels.resize((std::size_t)width * height * (header[16] / 8));
+		ok = std::fread(pixels.data(), 1, pixels.size(), file) == pixels.size();
+	}
+	std::fclose(file);
+	return(ok);
+}
+
+
+// Logs how the two captures of a windowcompare differ: the pixels that differ, and the rectangle and first column they cover.
+static void Compare_Captures(std::string const & label, std::string const & first, std::string const & second, Rect const & area)
+{
+	int width = 0, height = 0, otherwidth = 0, otherheight = 0;
+	std::vector<unsigned char> before, after;
+	if (!Read_Tga(first, width, height, before) || !Read_Tga(second, otherwidth, otherheight, after) || width != otherwidth || height != otherheight || before.size() != after.size()) {
+		DebugString("AUTOTEST windowcompare %s FAILED could not read two captures of one size\n", label.c_str());
+		return;
+	}
+	std::size_t const bytes = before.size() / ((std::size_t)width * height);
+	int differing = 0;
+	std::vector<int> columns(width, 0);
+	std::vector<int> rows(height, 0);
+	int left = width, top = height, right = -1, bottom = -1;
+	Rect const region = area.Is_Valid() ? Intersect(area, Rect(0, 0, width, height)) : Rect(0, 0, width, height);
+	for (int y = region.Y; y < region.Y + region.Height; y++) {
+		for (int x = region.X; x < region.X + region.Width; x++) {
+			std::size_t const at = ((std::size_t)y * width + x) * bytes;
+			if (std::memcmp(&before[at], &after[at], 3) != 0) {
+				differing++;
+				columns[x]++;
+				rows[y]++;
+				left = std::min(left, x);
+				right = std::max(right, x);
+				top = std::min(top, y);
+				bottom = std::max(bottom, y);
+			}
+		}
+	}
+	// A strip a scroll left stale makes whole columns or rows differ, where an animation changes a few scattered pixels.
+	int const stale_line = 48;
+	int const stale_columns = (int)std::count_if(columns.begin(), columns.end(), [&](int count) {return(count >= stale_line);});
+	int const stale_rows = (int)std::count_if(rows.begin(), rows.end(), [&](int count) {return(count >= stale_line);});
+	DebugString("AUTOTEST windowcompare %s %dx%d differing %d stale columns %d stale rows %d\n", label.c_str(), width, height, differing, stale_columns, stale_rows);
+	if (differing != 0) {
+		DebugString("AUTOTEST   windowcompare %s differs in x %d-%d y %d-%d\n", label.c_str(), left, right, top, bottom);
+	}
+}
+
+
+// windowcompare <name> [x y w h]: captures the window as the last frames left it, then drawn afresh, and logs one `AUTOTEST windowcompare` line
+// with the number of pixels that differ and the rectangle they cover. A window rectangle limits the pixels compared. A part of the tile layer that a scroll left stale shows as a difference.
+static void Windowcompare_Step(StepType const & step)
+{
+	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
+	std::string const first = Screenshot_Name((name + "-asis.tga").c_str());
+	std::string const second = Screenshot_Name((name + "-fresh.tga").c_str());
+	Rect const area(Number(step.Words, 3, 0), Number(step.Words, 4, 0), Number(step.Words, 5, 0), Number(step.Words, 6, 0));
+	PendingCaptures.push_back({false, area, name, first, 0, false, true});
+	PendingCaptures.push_back({false, area, name, second, 0, false, false, first});
+}
+
+
+// The right button drag a rightdrag step is playing, one move of the pointer per game frame.
+struct RightDrag
+{
+	bool Active = false;
+	Point2D Start;
+	Point2D Offset;
+	int Ramp = 0;
+	int Hold = 0;
+	int Frame = 0;
+};
+static RightDrag Drag;
+
+
+// rightdrag <dx> <dy> <ramp> [hold]: presses the right button in the middle of the map view, as a player starts a drag scroll, then
+// moves the pointer toward that offset in equal steps over ramp game frames, one move a frame, keeps it there for hold frames
+// and releases. The map scrolls through the coast scroll the mouse drives. The offset sets the speed: a few pixels past the
+// drag threshold is slow, a few hundred is fast.
+static void Rightdrag_Step(StepType const & step)
+{
+	Point2D centre = View_To_Screen_Point(Point2D(TacticalRect.Width / 2, TacticalRect.Height / 2));
+	Game_Point_To_Window(centre);
+	Drag.Start = centre;
+	Drag.Offset = Point2D(Number(step.Words, 2, 0), Number(step.Words, 3, 0));
+	Drag.Ramp = std::max(Number(step.Words, 4, 1), 1);
+	Drag.Hold = std::max(Number(step.Words, 5, 0), 0);
+	Drag.Frame = 0;
+	Drag.Active = true;
+	ScriptHeldKeys[VK_RBUTTON] = true;
+	WindowEvent event = Move_Pointer(centre.X, centre.Y);
+	event.Type = WINDOW_EVENT_MOUSE_DOWN;
+	event.Button = WINDOW_BUTTON_RIGHT;
+	event.Clicks = 1;
+	Send_Window_Event(event, ScriptReceiver::GAME_WINDOW);
+	DebugString("AUTOTEST   rightdrag start at window %d,%d offset %d,%d ramp %d hold %d view %d,%d\n", centre.X, centre.Y, Drag.Offset.X, Drag.Offset.Y, Drag.Ramp, Drag.Hold, TacticalMap->Get_Tactical_Position().X, TacticalMap->Get_Tactical_Position().Y);
+}
+
+
+// Moves the pointer of a rightdrag one step, and releases the button after the last.
+static void Advance_Right_Drag(void)
+{
+	if (!Drag.Active) {
+		return;
+	}
+	Drag.Frame++;
+	int const along = std::min(Drag.Frame, Drag.Ramp);
+	WindowEvent event = Move_Pointer(Drag.Start.X + Drag.Offset.X * along / Drag.Ramp, Drag.Start.Y + Drag.Offset.Y * along / Drag.Ramp);
+	if (Drag.Frame >= Drag.Ramp + Drag.Hold) {
+		event.Type = WINDOW_EVENT_MOUSE_UP;
+		event.Button = WINDOW_BUTTON_RIGHT;
+		event.Clicks = 1;
+		ScriptHeldKeys[VK_RBUTTON] = false;
+		Send_Window_Event(event, ScriptReceiver::GAME_WINDOW);
+		Drag.Active = false;
+		DebugString("AUTOTEST   rightdrag released view %d,%d\n", TacticalMap->Get_Tactical_Position().X, TacticalMap->Get_Tactical_Position().Y);
+	}
 }
 
 
@@ -8821,6 +9009,30 @@ static void Perfwindow_Step(StepType const & step)
 static void Gamespeed_Step(StepType const & step)
 {
 	Options.GameSpeed = NetSemantic::Clamp_Game_Speed(step.Argument_Int());
+}
+
+
+// message <text>: shows the text in the message list for ten seconds, as a mission's text action does.
+static void Message_Step(StepType const & step)
+{
+	DebugString("AUTOTEST message \"%s\"\n", step.Argument.c_str());
+	Post_Player_Message(step.Argument.c_str(), TICKS_PER_SECOND * 10);
+}
+
+
+// showfps <0|1>: sets the ShowFPS option, which draws the render and game rates at the top left.
+static void Showfps_Step(StepType const & step)
+{
+	Options.ShowFPS = step.Argument_Int() != 0;
+}
+
+
+// fpslayout: logs the row where the ShowFPS counts start and the row below the message list, and whether they overlap.
+static void Fpslayout_Step(StepType const &)
+{
+	int const messages = Session.Messages.Bottom_Y();
+	int const counts = Frame_Rates_Top();
+	DebugString("AUTOTEST fpslayout counts %d messages %d overlap %d\n", counts, messages, (int)(counts < messages));
 }
 
 
@@ -9546,6 +9758,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"radarevents", Radarevents_Step},
 		{"ruleanims", Ruleanims_Step},
 		{"canfire", Canfire_Step},
+		{"cloakcell", Cloakcell_Step},
 		{"blast", Blast_Step},
 		{"shake", Shake_Step},
 		{"screen", Screen_Step},
@@ -9606,6 +9819,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"trails", Trails_Step},
 		{"ammo", Ammo_Step},
 		{"houses", Houses_Step},
+		{"powerreadout", Powerreadout_Step},
 		{"country", Country_Step},
 		{"census", Census_Step},
 		{"count", Count_Step},
@@ -9669,6 +9883,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"lansession", Lansession_Step},
 		{"zoomlevel", Zoomlevel_Step},
 		{"gpumemory", Gpumemory_Step},
+		{"devicelost", Devicelost_Step},
+		{"devicestate", Devicestate_Step},
+		{"minimised", Minimised_Step},
 		{"texturecheck", Texturecheck_Step},
 		{"mapbuffers", Mapbuffers_Step},
 		{"spareplanes", Spareplanes_Step},
@@ -9679,6 +9896,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shellmaps", Shellmaps_Step},
 		{"options", Options_Step},
 		{"windowshot", Windowshot_Step},
+		{"windowcompare", Windowcompare_Step},
+		{"rightdrag", Rightdrag_Step},
 		{"windowdark", Windowdark_Step},
 		{"windowred", Windowred_Step},
 		{"laserpin", Laserpin_Step},
@@ -9696,6 +9915,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perfoverlay", Perfoverlay_Step},
 		{"perfwindow", Perfwindow_Step},
 		{"gamespeed", Gamespeed_Step},
+		{"message", Message_Step},
+		{"showfps", Showfps_Step},
+		{"fpslayout", Fpslayout_Step},
 		{"classicspeeds", Classicspeeds_Step},
 		{"pace", Pace_Step},
 		{"paceprobe", Paceprobe_Step},
@@ -9880,7 +10102,7 @@ static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
-		"binding", "scheme"};
+		"binding", "scheme", "message"};
 	return(names.contains(command));
 }
 
@@ -10045,6 +10267,9 @@ bool AutoTest_Capture_Hold(void)
 			return(!PendingCaptures.empty());
 		}
 	} else if (!Backend_Window_Capture_Pending()) {
+		if (!capture.ComparePath.empty()) {
+			Compare_Captures(capture.Label, capture.ComparePath, capture.Path, capture.Area);
+		}
 		PendingCaptures.pop_front();
 		return(!PendingCaptures.empty());
 	} else if (timeGetTime() - capture.Started > Capture_Timeout) {
@@ -10071,6 +10296,7 @@ void AutoTest_Frame(void)
 		DebugString("AUTOTEST steps done\n");
 		std::exit(0);
 	}
+	Advance_Right_Drag();
 	while (Next < Steps.size() && Steps[Next].Frame + WaitShift <= Frame) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {

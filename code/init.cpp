@@ -113,6 +113,7 @@
 #include "command.h"
 #include "conquer.h"
 #include "csf.h"
+#include "custompalette.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "debugmode.h"
@@ -1432,6 +1433,9 @@ restart:
 	DebugString("IsTSpread = %d\n", Special.IsTSpread);
 
 	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && !Session.Play) {
+		if (!Spawner_Verify_Peers()) {
+			return(false);
+		}
 		Session.Create_Connections();
 		Spawner_Announce_Master();
 		SaveManager.Multiplayer_Saves_Begin_Match(gameloaded || Session.LoadGame);
@@ -2839,6 +2843,7 @@ static bool Bootstrap(void)
 
 	Read_Palette(pal, "ANIM.PAL");
 	AnimDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, NUM_INTENSITY_LEVELS);
+	Remember_Drawer_Palette(AnimDrawer, pal);
 
 	Read_Palette(pal, "PALETTE.PAL");
 	NormalDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, NUM_INTENSITY_LEVELS);

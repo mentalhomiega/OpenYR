@@ -174,6 +174,7 @@ class MessageListClass {
 		// The lines the list shows, from the top: the line being typed first, with its cursor character when it is
 		// drawn, then the messages in their order. The HUD's messages document shows these lines.
 		std::vector<MessageLineType> Display_Lines(void);
+		int Bottom_Y(void);
 		void Set_Width(int width);
 		void Set_Edit_Focus(void);
 		bool Has_Edit_Focus(void);
