@@ -28,6 +28,9 @@ void UIScript_Tick(Rml::Context * context);
 // Logs the texts of the HUD documents on show, then how many documents and texts that was.
 void UIScript_Log_Hud_Texts(void);
 
+// Logs the classes of the elements with these ids (separated by spaces) in the documents on show, or that none has the id.
+void UIScript_Log_Hud_Classes(std::string const & ids);
+
 // Carries out the steps that make sense while a movie or the credits fill the screen: wait, shot, quit and
 // "key escape", which ends them. It returns true when they should stop.
 bool UIScript_Fullscreen_Tick(void);

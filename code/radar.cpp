@@ -453,6 +453,166 @@ void RadarClass::Draw_Outline(Rect const & rect, int color)
 }
 
 
+namespace {
+
+// The last frames of the opening animation, and the first of the closing one, in which the map wipes in or out from the centre
+// line, and the system ticks each frame lasts: 16 ticks, about 270 ms.
+constexpr int WIPE_FRAMES = 4;
+constexpr int WIPE_FRAME_TICKS = 4;
+constexpr int WIPE_STEPS = WIPE_FRAMES * WIPE_FRAME_TICKS;
+
+}
+
+
+char const * Radar_Well_Name(RadarWellType well)
+{
+	switch (well) {
+		case RadarWellType::MAP: return("map");
+		case RadarWellType::NONE: return("none");
+		case RadarWellType::OPENING: return("opening");
+		case RadarWellType::CLOSING: return("closing");
+		case RadarWellType::OTHER: break;
+	}
+	return("other");
+}
+
+
+/// <summary>
+/// What the radar well shows now. A radar that is up but shows neither the map, the player names nor a movie shows nothing.
+/// </summary>
+RadarWellType RadarClass::Radar_Well(void) const
+{
+	switch (RadarState) {
+		case RSTATE_INACTIVE:
+			return(RadarWellType::NONE);
+		case RSTATE_ACTIVATING:
+			return(RadarWellType::OPENING);
+		case RSTATE_DEACTIVATING:
+			return(RadarWellType::CLOSING);
+		case RSTATE_ACTIVE:
+			if (RadarMode == RMODE_TACTICAL) {
+				return(RadarWellType::MAP);
+			}
+			if (RadarMode == RMODE_PLAYER_NAMES || RadarMode == RMODE_MOVIE) {
+				return(RadarWellType::OTHER);
+			}
+			return(RadarWellType::NONE);
+	}
+	return(RadarWellType::OTHER);
+}
+
+
+/// <summary>
+/// Whether the screen picture shows the code-drawn well (docs/INGAME_UI.md, "The radar well"): the radar draws at screen
+/// resolution and shows no map, or is opening or closing.
+/// </summary>
+bool RadarClass::Draws_Screen_Transition(void) const
+{
+	RadarWellType const well = Radar_Well();
+	return(ScreenSurface != NULL && (well == RadarWellType::NONE || well == RadarWellType::OPENING || well == RadarWellType::CLOSING));
+}
+
+
+/// <summary>
+/// How far the map has wiped in, from 0 (none of it) to WIPE_STEPS (all of it), during the last frames of the opening
+/// animation or the first of the closing one. The animation's own frames and timer pace it, so the radar becomes usable when
+/// it did before. Always 0 with ReduceMotion.
+/// </summary>
+int RadarClass::Wipe_Step(void) const
+{
+	int const first = MAX_RADAR_FRAMES - WIPE_FRAMES;
+	if (Options.ReduceMotion || RadarAnimFrame < first) {
+		return(0);
+	}
+	int const ticks = std::clamp((int)RadarAnimTimer, 0, WIPE_FRAME_TICKS);
+	int step = 0;
+	if (RadarState == RSTATE_ACTIVATING) {
+		step = (RadarAnimFrame - first) * WIPE_FRAME_TICKS + (WIPE_FRAME_TICKS - ticks);
+	} else if (RadarState == RSTATE_DEACTIVATING) {
+		step = (RadarAnimFrame - first) * WIPE_FRAME_TICKS + ticks;
+	}
+	return(std::clamp(step, 0, WIPE_STEPS));
+}
+
+
+char const * RadarClass::Screen_Well_Label(void) const
+{
+	if (!Draws_Screen_Transition() || Wipe_Step() > 0) {
+		return(NULL);
+	}
+	return(Radar_Well() == RadarWellType::OPENING ? "Radar starting" : "No radar");
+}
+
+
+/// <summary>
+/// Draws the radar well of the screen picture while it shows no map: the empty well with the mark, or the map wiping in or out
+/// between two white lines that meet at the centre line.
+/// </summary>
+void RadarClass::Draw_Screen_Transition(void)
+{
+	Draw_Screen_Well();
+	int const step = Wipe_Step();
+	if (step == 0 || RadarSurface == NULL || !RadarRect.Is_Valid()) {
+		Draw_No_Radar_Mark(Radar_Well() == RadarWellType::OPENING);
+		return;
+	}
+
+	int const half = (RadarRect.Height * step + WIPE_STEPS) / (2 * WIPE_STEPS);
+	int const middle = RadarRect.Y + RadarRect.Height / 2;
+	Rect const band = Intersect(Rect(RadarRect.X, middle - half, RadarRect.Width, 2 * half), RadarRect);
+	if (band.Is_Valid()) {
+		ScreenSurface->Blit_From(band, *RadarSurface, band - RadarRect.TopLeft);
+	}
+	Rect const picture = ScreenSurface->Get_Rect();
+	int const white = DSurface::Build_Hicolor_Pixel(255, 255, 255);
+	ScreenSurface->Fill_Rect(picture, Rect(RadarRect.X, middle - half - ScreenLine, RadarRect.Width, ScreenLine), white);
+	ScreenSurface->Fill_Rect(picture, Rect(RadarRect.X, middle + half, RadarRect.Width, ScreenLine), white);
+}
+
+
+/// <summary>
+/// Draws the radar mark in the empty well: a ring with a dot at its centre, struck through while there is no radar, or with a
+/// sweep line and a bar that fills as the animation runs while the radar opens. Lines are ScreenLine pixels wide.
+/// </summary>
+void RadarClass::Draw_No_Radar_Mark(bool opening)
+{
+	Rect const well = ScreenSurface->Get_Rect();
+	int const ink = DSurface::Build_Hicolor_Pixel(170, 176, 188);
+	int const cx = well.Width / 2;
+	int const cy = well.Height * 2 / 5;
+	int const radius = std::max(4, std::min(well.Width, well.Height) / 6);
+
+	int const points = 8 * radius;
+	for (int inset = 0; inset < ScreenLine; inset++) {
+		for (int index = 0; index < points; index++) {
+			double const angle = index * 6.283185307179586 / points;
+			ScreenSurface->Put_Pixel(Point2D(cx + (int)std::lround((radius - inset) * std::cos(angle)), cy + (int)std::lround((radius - inset) * std::sin(angle))), ink);
+		}
+	}
+	ScreenSurface->Fill_Rect(well, Rect(cx - ScreenLine, cy - ScreenLine, 2 * ScreenLine, 2 * ScreenLine), ink);
+
+	int const reach = (int)std::lround(radius * 0.72);
+	for (int offset = 0; offset < ScreenLine + 1; offset++) {
+		if (opening) {
+			ScreenSurface->Draw_Line(well, Point2D(cx + offset, cy), Point2D(cx + offset + reach, cy - reach), ink);
+		} else {
+			ScreenSurface->Draw_Line(well, Point2D(cx - reach + offset, cy - reach), Point2D(cx + reach + offset, cy + reach), ink);
+		}
+	}
+
+	if (opening) {
+		int const first = MAX_RADAR_FRAMES - WIPE_FRAMES;
+		Rect const track(cx - well.Width / 4, well.Height * 31 / 50, well.Width / 2, 6 * ScreenLine);
+		Draw_Outline(track, ink);
+		int const inside = track.Width - 4 * ScreenLine;
+		int const filled = inside * std::clamp(RadarAnimFrame, 0, first) / first;
+		if (filled > 0) {
+			ScreenSurface->Fill_Rect(well, Rect(track.X + 2 * ScreenLine, track.Y + 2 * ScreenLine, filled, 2 * ScreenLine), DSurface::Build_Hicolor_Pixel(235, 235, 235));
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * RadarClass::Init_Clear -- Sets the radar map to a known state.                              *
  *                                                                                             *
@@ -634,10 +794,21 @@ void RadarClass::Draw_It(bool forced)
 		}
 	}
 
-	// What the radar well shows while it is not the map (opening, closing, names, a movie) is drawn on the sidebar surface
-	// and shown on the screen picture scaled up.
-	if (ScreenSurface != NULL && !Is_Radar_Tactical() && LastDrawRect.Is_Valid()) {
-		ScreenSurface->Blit_From(ScreenSurface->Get_Rect(), *SidebarSurface, Hud_Layout().Radar);
+	// On the screen picture the well without a map, opening and closing is drawn by code, again only when what it shows
+	// changes; the player names and a movie are drawn on the sidebar surface and shown scaled up.
+	if (Draws_Screen_Transition()) {
+		RadarWellType const well = Radar_Well();
+		int const frame = well == RadarWellType::OPENING ? RadarAnimFrame : 0;
+		int const key = ((int)well * 100 + frame) * 100 + Wipe_Step();
+		if (key != ScreenWellKey || FullRedraw) {
+			ScreenWellKey = key;
+			Draw_Screen_Transition();
+		}
+	} else {
+		ScreenWellKey = -1;
+		if (ScreenSurface != NULL && !Is_Radar_Tactical() && LastDrawRect.Is_Valid()) {
+			ScreenSurface->Blit_From(ScreenSurface->Get_Rect(), *SidebarSurface, Hud_Layout().Radar);
+		}
 	}
 
 	if (FullRedraw == true) {
@@ -2447,9 +2618,36 @@ void RadarClass::Draw_Beacon_Blips(void)
 		return;
 	}
 
+	if (ScreenLine <= 1) {
+		Beacons.For_Each_Visible([&](int, BeaconClass & beacon) {
+			Rect const pixel = Cell_To_Radar_Pixel(beacon.Where.As_Cell());
+			Draw_Shape(Radar_Target(), *SidebarDrawer, shapes, phase, Point2D(pixel.X, pixel.Y), Radar_Target().Get_Rect(), (ShapeFlags_Type)SHAPE_CENTER);
+		});
+		return;
+	}
+
+	// On the screen picture each pixel of the marker becomes a square ScreenLine pixels wide, so that the marker stands as
+	// large on the screen as on the sidebar surface. The marker is drawn once on a small surface keyed with a colour the
+	// shape does not use.
+	int const width = shapes->Get_Width();
+	int const height = shapes->Get_Height();
+	DSurface marker(width, height);
+	int const key = DSurface::Build_Hicolor_Pixel(255, 0, 255);
+	marker.Fill(key);
+	Draw_Shape(marker, *SidebarDrawer, shapes, phase, Point2D(width / 2, height / 2), marker.Get_Rect(), (ShapeFlags_Type)SHAPE_CENTER);
+	Rect const target = ScreenSurface->Get_Rect();
 	Beacons.For_Each_Visible([&](int, BeaconClass & beacon) {
 		Rect const pixel = Cell_To_Radar_Pixel(beacon.Where.As_Cell());
-		Draw_Shape(Radar_Target(), *SidebarDrawer, shapes, phase, Point2D(pixel.X, pixel.Y), Radar_Target().Get_Rect(), (ShapeFlags_Type)SHAPE_CENTER);
+		int const left = pixel.X - width / 2 * ScreenLine;
+		int const top = pixel.Y - height / 2 * ScreenLine;
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				int const color = marker.Get_Pixel(Point2D(x, y));
+				if (color != key) {
+					ScreenSurface->Fill_Rect(target, Rect(left + x * ScreenLine, top + y * ScreenLine, ScreenLine, ScreenLine), color);
+				}
+			}
+		}
 	});
 }
 

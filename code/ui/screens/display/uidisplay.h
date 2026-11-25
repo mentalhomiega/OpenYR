@@ -71,6 +71,7 @@ class UIDisplayServiceClass
 		virtual void Set_Player_Colors(int view) = 0;
 		virtual void Set_Screen_Shake(bool on) = 0;
 		virtual void Set_Scripted_Camera_Zoom(bool on) = 0;
+		virtual void Set_Reduce_Motion(bool on) = 0;
 
 		// Shows the colour adjustment on the frame now, without saving it. Cancel puts the saved values back
 		// through the same call.
@@ -159,6 +160,8 @@ struct UIDisplayState
 	bool ScreenShake = true;
 	// Whether scripted scenes zoom the map view to one height, whatever zoom the player picked.
 	bool ScriptedCameraZoom = true;
+	// Whether the interface shows steady marks in place of pulses, flashes and transitions.
+	bool ReduceMotion = false;
 	// The automatic paper white and peak brightness, which Reset to defaults puts back, in nits.
 	int DefaultPaperWhite = 0;
 	int DefaultPeakBrightness = 0;

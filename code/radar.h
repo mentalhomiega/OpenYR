@@ -88,6 +88,20 @@ class RadarTrackingClass
 		std::map<std::pair<int, int>, std::vector<TechnoClass *>> Blips;
 };
 
+
+// What the radar well shows: the map, nothing (no radar, or the radar has no map to show), the radar opening or closing, or
+// the player names or a movie.
+enum class RadarWellType {
+	MAP,
+	NONE,
+	OPENING,
+	CLOSING,
+	OTHER
+};
+
+char const * Radar_Well_Name(RadarWellType well);
+
+
 class RadarClass: public DisplayClass
 {
 		typedef DisplayClass BASECLASS;
@@ -195,6 +209,17 @@ class RadarClass: public DisplayClass
 
 		Surface * Screen_Picture(int width, int height);
 		bool Is_Screen_Radar(void) const { return(ScreenSurface != NULL); }
+
+		RadarWellType Radar_Well(void) const;
+
+		// How far the map has wiped in on the screen picture while the radar opens or closes, from 0 to 16.
+		int Radar_Wipe_Step(void) const { return(Wipe_Step()); }
+
+		// The text the document shows under the mark of the code-drawn well, or NULL while the well shows no mark.
+		char const * Screen_Well_Label(void) const;
+
+		// Puts the opening or closing animation at a frame for that many system ticks, for the autotest pictures.
+		void Hold_Animation(int frame, int ticks) { RadarAnimFrame = frame; RadarAnimTimer = ticks; IsToRedraw = true; }
 
 		// The width in pixels of the radar's outlines and blips on the surface the radar draws on: 1 on the sidebar surface.
 		int Radar_Line_Width(void) const { return(ScreenLine); }
@@ -439,6 +464,13 @@ class RadarClass: public DisplayClass
 		Point2D Target_Point(Point2D const & point) const;
 		void Draw_Screen_Well(void);
 		void Draw_Outline(Rect const & rect, int color);
+		bool Draws_Screen_Transition(void) const;
+		int Wipe_Step(void) const;
+		void Draw_Screen_Transition(void);
+		void Draw_No_Radar_Mark(bool opening);
+
+		// What the code-drawn well last showed (well type, animation frame and wipe step), so it is drawn again only on a change.
+		int ScreenWellKey = -1;
 
 		static void const * RadarAnim;
 

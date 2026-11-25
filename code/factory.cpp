@@ -200,6 +200,21 @@ void FactoryClass::AI(void)
 }
 
 
+/// <summary>
+/// Tells whether production stands still because the house cannot pay for the next step: AI then takes the step back and
+/// tries again on the next one. Production on hold by the player, finished or with nothing to build is not waiting.
+/// </summary>
+bool FactoryClass::Is_Waiting_For_Money(void) const
+{
+	if (IsSuspended || Object == NULL || Fetch_Rate() == 0 || Fetch_Stage() >= STEP_COUNT || House == NULL) {
+		return(false);
+	}
+	int const steps = STEP_COUNT - Fetch_Stage();
+	int const cost = std::min(Balance / steps, Balance);
+	return(cost > House->Available_Money());
+}
+
+
 /***********************************************************************************************
  * FactoryClass::Has_Changed -- Checks to see if a production step has occurred?               *
  *                                                                                             *

@@ -5074,6 +5074,25 @@ static void Minimap_Step(StepType const &)
 }
 
 
+// radarwell: what the radar well shows (map, none, opening, closing or other), whether the radar draws at screen resolution,
+// how far the map has wiped in (0 to 16) and the label the panel shows under the well's mark.
+static void Radarwell_Step(StepType const &)
+{
+	char const * label = Map.Screen_Well_Label();
+	DebugString("AUTOTEST   radarwell %s screen %d wipe %d label \"%s\"\n", Radar_Well_Name(Map.Radar_Well()), (int)Map.Is_Screen_Radar(),
+		Map.Radar_Wipe_Step(), label != NULL ? label : "");
+}
+
+
+// radaranim <frame> <ticks>: puts the radar's opening or closing animation at that frame, held for that many system ticks
+// (60 a second); 0 ticks lets it run on.
+static void Radaranim_Step(StepType const & step)
+{
+	Map.Hold_Animation(step.Argument_Int(), step.X);
+	DebugString("AUTOTEST radaranim %d %d\n", step.Argument_Int(), step.X);
+}
+
+
 // hudframework <0|1>: turns the document-drawn HUD off or on, as the Interface page's switch does.
 static void Hudframework_Step(StepType const & step)
 {
@@ -5716,6 +5735,17 @@ static void Messagelines_Step(StepType const &)
 static void Hudtexts_Step(StepType const &)
 {
 	UIScript_Log_Hud_Texts();
+}
+
+
+// hudclasses <id> [id ...]: writes the classes of the HUD document elements with those ids.
+static void Hudclasses_Step(StepType const & step)
+{
+	std::string ids;
+	for (size_t index = 2; index < step.Words.size(); index++) {
+		ids += step.Words[index] + " ";
+	}
+	UIScript_Log_Hud_Classes(ids);
 }
 
 
@@ -8667,6 +8697,14 @@ static void Scriptedzoom_Step(StepType const & step)
 }
 
 
+// reducemotion <0|1>: turns the reduce motion option off or on.
+static void Reducemotion_Step(StepType const & step)
+{
+	Options.ReduceMotion = step.Argument_Int() != 0;
+	DebugString("AUTOTEST reducemotion %d\n", (int)Options.ReduceMotion);
+}
+
+
 // sceneheight <map pixels>: sets the rules' ScriptedCameraHeight, the height of map a scripted scene shows.
 static void Sceneheight_Step(StepType const & step)
 {
@@ -9421,6 +9459,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"radar", Radar_Step},
 		{"radarall", Radarall_Step},
 		{"minimap", Minimap_Step},
+		{"radarwell", Radarwell_Step},
+		{"radaranim", Radaranim_Step},
 		{"radarping", Radarping_Step},
 		{"hudframework", Hudframework_Step},
 		{"stripfill", Stripfill_Step},
@@ -9465,6 +9505,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"messageclose", Messageclose_Step},
 		{"messagelines", Messagelines_Step},
 		{"hudtexts", Hudtexts_Step},
+		{"hudclasses", Hudclasses_Step},
 		{"hudlayout", Hudlayout_Step},
 		{"panelparts", Panelparts_Step},
 		{"panelframes", Panelframes_Step},
@@ -9644,6 +9685,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"glideclock", Glideclock_Step},
 		{"overlaypresent", Overlay_Present_Step},
 		{"scriptedzoom", Scriptedzoom_Step},
+		{"reducemotion", Reducemotion_Step},
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
 		{"scriptzoom", Scriptzoom_Step},

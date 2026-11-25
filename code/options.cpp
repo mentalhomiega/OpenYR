@@ -223,6 +223,7 @@ OptionsClass::OptionsClass(void) :
 	ShowHidden(false),
 	ShowDefenceRange(true),
 	ScreenShake(true),
+	ReduceMotion(false),
 	IsClassicMenus(false),
 	MenuTheme(MENU_THEME_RANDOM),
 	MenuBattle(true),
@@ -676,6 +677,7 @@ void OptionsClass::Load_Settings(void)
 
 	ShowHidden = ConfigINI.Get_Bool("Options", "ShowHidden", ShowHidden);
 	ScreenShake = ConfigINI.Get_Bool("Options", "ScreenShake", ScreenShake);
+	ReduceMotion = ConfigINI.Get_Bool("Options", "ReduceMotion", ReduceMotion);
 	DebugString("ShowHidden is %s\n", On_Off(ShowHidden));
 
 	Load_Menu_Style();
@@ -905,6 +907,7 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "ShowHidden", ShowHidden);
 	ConfigINI.Put_Bool("Options", "ShowDefenceRange", ShowDefenceRange);
 	ConfigINI.Put_Bool("Options", "ScreenShake", ScreenShake);
+	ConfigINI.Put_Bool("Options", "ReduceMotion", ReduceMotion);
 	ConfigINI.Put_String("Options", "MenuStyle", IsClassicMenus ? "Classic" : "Modern");
 	ConfigINI.Put_String("Options", "MenuTheme", Enum_Name(Menu_Theme_Names, MenuTheme, "Random"));
 	ConfigINI.Put_Bool("Options", "MenuBattle", MenuBattle);

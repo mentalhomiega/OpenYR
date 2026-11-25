@@ -210,7 +210,10 @@ int Hud_Flash_Pixel(void);
 enum HudGlyphType {
 	HUD_GLYPH_CREDITS,
 	HUD_GLYPH_POWER,
-	HUD_GLYPH_POWER_SHORT		// The power symbol with its middle bar broken, for a base that uses more power than it makes.
+	HUD_GLYPH_POWER_SHORT,		// The power symbol with its middle bar broken, for a base that uses more power than it makes.
+	HUD_GLYPH_NO_FUNDS,			// The credits symbol struck through, for production waiting for money.
+	HUD_GLYPH_RISING,			// An arrow up and an arrow down beside the credits while the count moves fast.
+	HUD_GLYPH_FALLING
 };
 
 enum HudGlyphSize {

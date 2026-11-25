@@ -57,3 +57,19 @@
 {
 	display: block;
 }
+
+/* The label under the radar well's mark: a band from 68 percent of the well's height down, the text centred in it. */
+.radar-label
+{
+	text-align: center;
+	white-space: nowrap;
+	color: #d8dce4;
+}
+
+.label-band
+{
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 68%;
+}

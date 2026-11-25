@@ -209,7 +209,7 @@ the screen shows changes.
 - **Readouts:** the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
   pace, and the document changes only when the number does. The power readout shows the power used and the power made. While
   the base uses more power than it makes, the lightning bolt loses its middle bar and turns red, and the numbers turn red, so the
-  shortage shows by shape as well as colour.
+  shortage shows by shape as well as colour. The readouts also carry the status cues ([below](#status-cues)).
 - **Drawn by the game:** the radar, the power bar and the cameo grid (cameos, names, countdown shading, queue counts, hold and
   ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts whose
   pixels changed and shows it in a `<surface>` element. The power bar and the cameo grid are parts of the sidebar surface at
@@ -234,6 +234,32 @@ bottom of the screen. With `Visible=no` nothing of the panel is drawn and no par
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
 
+### Status cues
+
+In the modern interface style the build panel marks the states a player must not miss. Each shows by brightness, shape or text,
+never by colour alone. The document shows the readout cues, so they need `HudFramework=yes`; the cameo mark is the game's own
+drawing and shows in the modern style with the framework on or off. The classic style is unchanged.
+
+| State | When | What shows |
+|---|---|---|
+| Short of power | The base uses more power than it makes. | The power numbers and the broken bolt pulse in brightness, from 45 to 100 percent and back once a second. |
+| Power changes | The base goes short of power or recovers. | A strong outline, two frame pixels wide, round the power well for 450 ms, with the readout at full brightness; the pulse starts after it. |
+| Waiting for money | One of the player's factories stands still because the house cannot pay the next production step (`FactoryClass::Is_Waiting_For_Money`). | The credits and their symbol pulse as above. The cameo being built shows the credits symbol struck through and "No funds" across its middle, where a cameo on hold shows "On Hold". |
+| Credits move fast | The count shown is 50 credits or more away from the money. | An arrow up or down at the right end of the credits well, which stays until the count reaches the money. |
+
+Waiting for money is the state the classic sidebar shows only by a countdown that stops and the EVA line "Insufficient funds":
+production does not go on hold, and it carries on by itself at the next step the house can pay for. A cameo the player put on hold
+keeps its "On Hold" text and shows no money mark. Yuri's Revenge has no full silos: delivered ore is paid out at once with no
+storage limit (`HouseClass::Harvested`), so there is no cue for it.
+
+The option **Reduce motion** on the Accessibility page (`[Options] ReduceMotion=yes`, default `no`) shows each pulse as a thin
+steady outline round its well instead, and drops the flash. The arrows and the cameo mark do not move, so they stay.
+
+A pulse sets the opacity of the readout's text and symbol in steps of 0.05, about twenty changes a second, and only while its
+state holds; a cue that starts or stops sets a class. Neither lays the document out again. The script `hud-cues` plays each
+state and logs every change of a cue (`hudcue` lines) and the classes the document shows (`hudclasses`), and `hud-cues-steady`
+does the same with Reduce motion on.
+
 ### The radar at screen resolution
 
 With the build panel document up, the game draws the radar at the size of its box on the screen, in window pixels, so the
@@ -250,11 +276,12 @@ the radar is drawn on the sidebar surface as before, and its pixels are the same
   stretched picture. A structure covers its footprint, as before. The view outline is white, the brightest colour on the
   radar, so it shows by brightness, not by hue.
 - **Radar events.** An event's box closes in at the same number of frames as before: the rules' `RadarEventSpeed` and
-  `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker keeps its own size in
-  pixels, so it looks smaller at a large interface scale.
-- **Opening, closing, names and movies.** While the radar is not the map (before a radar structure is up, while it opens or
-  closes, the player names and the radar movies) the game draws the well on the sidebar surface as before, and the picture
-  shows it scaled to the box.
+  `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker is drawn with each of
+  its pixels as a square as wide as the outlines, so it stands as large on the screen as on the sidebar surface.
+- **No radar, opening and closing.** While the radar shows no map, the game draws the well by code on the picture instead of the
+  radar animation's art ([below](#the-radar-well)).
+- **Names and movies.** The player names and the radar movies are drawn on the sidebar surface as before, and the picture
+  shows them scaled to the box.
 - **Clicks.** A click is first a point of the frame, as before. The radar takes the top left corner of that frame pixel in its
   own picture, so a click lands on the cell the frame pixel stands for. It can land one cell away from where the sidebar picture
   takes it, since the two pictures round the map's edges to whole pixels differently. The script `hud-minimap-clicks` clicks
@@ -281,6 +308,32 @@ of the cells, blips and outlines that changed.
 The scripts `minimap-shots-small` (New Heights, 46 by 45 cells) and `minimap-shots-large` (Bay of Pigs, 127 by 129 cells) take
 pictures at each window size, `minimap-classic-shots` takes the pictures that must not change, and `bench-minimap-perf` measures
 the cost ([PERFORMANCE.md](PERFORMANCE.md#radar-at-screen-resolution)).
+
+### The radar well
+
+While the radar draws at screen resolution and shows no map, the game draws the well by code at the size of its box, so it is
+as sharp as the map. The radar animation keeps its frames and its pace on the system clock (32 frames of 4 ticks, about two
+seconds), so the radar becomes usable, takes clicks and plays its sounds and EVA lines when it did before; only the picture of
+each frame differs.
+
+| What the radar does | What the well shows | Label |
+|---|---|---|
+| No radar structure, or the radar shows nothing | The empty well with a ring, a dot at its centre and a line striking it through. | No radar |
+| Opening, frames 0 to 28 | The ring and dot with a sweep line instead of the strike, and a bar under it that fills as the frames pass. | Radar starting |
+| Opening, frames 28 to 32 | The map picture wiping in from the centre line, between two white lines that move apart, over about 270 ms. | none |
+| Closing, frames 32 to 28 | The map wiping out to the centre line the same way. | none |
+| Closing, frames 28 to 0 | The empty well as with no radar. | No radar |
+
+The mark is light grey on the dark well, and its lines are as wide as the radar's outlines (`ScreenLine`). The label is a text
+of the panel document in the readouts' font, centred in a band from 68 percent of the well's height down. The well is drawn
+again only when the state, the opening frame or the wipe changes. With Reduce motion (`[Options] ReduceMotion=yes`) there is no
+wipe: the opening shows the mark and bar until the radar becomes usable, and the closing shows the empty well at once.
+
+With `HudFramework=no`, and in the classic interface style, the radar draws on the sidebar surface, and its well shows the radar
+animation's art as before. The player names and the radar movies keep their drawing in both.
+
+The script `hud-radar-well` logs each state (`radarwell`) and the label's classes, holds the animation at a frame for the
+pictures (`radaranim`), and places a beacon for the marker's size.
 
 ### Moving the panel's parts
 
