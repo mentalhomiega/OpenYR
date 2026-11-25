@@ -966,6 +966,7 @@ class RecordingDisplayServiceClass : public UIDisplayServiceClass
 		virtual void Set_Player_Colors(int view) override { Calls.push_back("player colors " + std::to_string(view)); }
 		virtual void Set_Screen_Shake(bool on) override { Calls.push_back(on ? "shake on" : "shake off"); }
 		virtual void Set_Scripted_Camera_Zoom(bool on) override { Calls.push_back(on ? "scripted zoom on" : "scripted zoom off"); }
+		virtual void Set_Reduce_Motion(bool on) override { Calls.push_back(on ? "reduce motion on" : "reduce motion off"); }
 		virtual void Preview_Colour(int mode, int strength, int brightness, int gamma) override
 		{
 			Calls.push_back("preview " + std::to_string(mode) + " " + std::to_string(strength) + " " + std::to_string(brightness) + " " + std::to_string(gamma));
@@ -3975,7 +3976,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		};
 
 		char const * const order[] = {
-			"colorblind", "colorblind-strength", "player-colors", "shake", "scripted-zoom", "footer-reset", "footer-cancel", "footer-ok"
+			"colorblind", "colorblind-strength", "player-colors", "shake", "scripted-zoom", "reduce-motion", "footer-reset", "footer-cancel", "footer-ok"
 		};
 		bool in_order = true;
 		for (char const * id : order) {

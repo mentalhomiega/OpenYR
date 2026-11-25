@@ -209,7 +209,7 @@ the screen shows changes.
 - **Readouts:** the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
   pace, and the document changes only when the number does. The power readout shows the power used and the power made. While
   the base uses more power than it makes, the lightning bolt loses its middle bar and turns red, and the numbers turn red, so the
-  shortage shows by shape as well as colour.
+  shortage shows by shape as well as colour. The readouts also carry the status cues ([below](#status-cues)).
 - **Drawn by the game:** the radar, the power bar and the cameo grid (cameos, names, countdown shading, queue counts, hold and
   ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts whose
   pixels changed and shows it in a `<surface>` element. The power bar and the cameo grid are parts of the sidebar surface at
@@ -233,6 +233,32 @@ The panel takes the cameo rows the screen height allows at its natural size, so 
 bottom of the screen. With `Visible=no` nothing of the panel is drawn and no part of it takes a click: the map takes clicks
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
+
+### Status cues
+
+In the modern interface style the build panel marks the states a player must not miss. Each shows by brightness, shape or text,
+never by colour alone. The document shows the readout cues, so they need `HudFramework=yes`; the cameo mark is the game's own
+drawing and shows in the modern style with the framework on or off. The classic style is unchanged.
+
+| State | When | What shows |
+|---|---|---|
+| Short of power | The base uses more power than it makes. | The power numbers and the broken bolt pulse in brightness, from 45 to 100 percent and back once a second. |
+| Power changes | The base goes short of power or recovers. | A strong outline, two frame pixels wide, round the power well for 450 ms, with the readout at full brightness; the pulse starts after it. |
+| Waiting for money | One of the player's factories stands still because the house cannot pay the next production step (`FactoryClass::Is_Waiting_For_Money`). | The credits and their symbol pulse as above. The cameo being built shows the credits symbol struck through and "No funds" across its middle, where a cameo on hold shows "On Hold". |
+| Credits move fast | The count shown is 50 credits or more away from the money. | An arrow up or down at the right end of the credits well, which stays until the count reaches the money. |
+
+Waiting for money is the state the classic sidebar shows only by a countdown that stops and the EVA line "Insufficient funds":
+production does not go on hold, and it carries on by itself at the next step the house can pay for. A cameo the player put on hold
+keeps its "On Hold" text and shows no money mark. Yuri's Revenge has no full silos: delivered ore is paid out at once with no
+storage limit (`HouseClass::Harvested`), so there is no cue for it.
+
+The option **Reduce motion** on the Accessibility page (`[Options] ReduceMotion=yes`, default `no`) shows each pulse as a thin
+steady outline round its well instead, and drops the flash. The arrows and the cameo mark do not move, so they stay.
+
+A pulse sets the opacity of the readout's text and symbol in steps of 0.05, about twenty changes a second, and only while its
+state holds; a cue that starts or stops sets a class. Neither lays the document out again. The script `hud-cues` plays each
+state and logs every change of a cue (`hudcue` lines) and the classes the document shows (`hudclasses`), and `hud-cues-steady`
+does the same with Reduce motion on.
 
 ### The radar at screen resolution
 

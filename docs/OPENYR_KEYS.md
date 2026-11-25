@@ -323,6 +323,7 @@ SystemCursor=no
 | [`InterfaceStyle`](../manual/content/keys/interfacestyle--client-settings.md) | `Modern` | `InterfaceStyle=` chooses how the in-game interface is laid out. | OpenYR |
 | [`MenuStyle`](../manual/content/keys/menustyle--client-settings.md) | `Modern` | `MenuStyle=` chooses how the menus look. | OpenYR |
 | [`Mods`](../manual/content/keys/mods--client-settings.md) | The list in `Mods=` under `[Paths]` in `OPENTS.INI`, or no mods when that file gives none | The mods this player starts the game with, in the order they are read. | OpenYR |
+| [`ReduceMotion`](../manual/content/keys/reducemotion--client-settings.md) | `no` | `ReduceMotion=yes` shows the modern build panel's alerts without movement. | OpenYR |
 | [`ScreenShake`](../manual/content/keys/screenshake--client-settings.md) | `yes` | `ScreenShake=yes` shakes the picture when a warhead or an ion blast detonates. | OpenYR |
 | [`ScriptedCameraZoom`](../manual/content/keys/scriptedcamerazoom.md) | `yes` | Zooms the map to the scene height while a scripted scene takes the input or moves the camera. | OpenYR |
 | [`SidebarRows`](../manual/content/keys/sidebarrows--client-settings.md) | `4` | `SidebarRows=` sets how many rows of cameos the modern build panel shows at once. | OpenYR |

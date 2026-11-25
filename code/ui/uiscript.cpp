@@ -838,6 +838,27 @@ void UIScript_Log_Hud_Texts(void)
 }
 
 
+void UIScript_Log_Hud_Classes(std::string const & ids)
+{
+	Rml::Context * context = UIShell.Rml_Context();
+	for (std::string const & id : Split_List(ids, ' ', TRIM_SPACE_TAB, true)) {
+		Rml::Element * element = context != nullptr ? Find_Element(context, id) : nullptr;
+		if (element == nullptr) {
+			DebugString("AUTOTEST   hudclass %s missing\n", id.c_str());
+		} else {
+			// Sorted, since the order of the classes depends on the order the bindings set them in.
+			std::vector<std::string> names = Split_List(element->GetClassNames(), ' ', TRIM_SPACE_TAB, true);
+			std::sort(names.begin(), names.end());
+			std::string classes;
+			for (std::string const & name : names) {
+				classes += (classes.empty() ? "" : " ") + name;
+			}
+			DebugString("AUTOTEST   hudclass %s [%s]\n", id.c_str(), classes.c_str());
+		}
+	}
+}
+
+
 bool UIScript_Pending(void)
 {
 	return(Next < Steps.size());

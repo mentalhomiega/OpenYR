@@ -2396,6 +2396,16 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 }
 
 
+// Marks a cameo of the modern panel whose production waits for money: the credits symbol struck through and "No funds" across
+// its middle. The point is the cameo's top left corner within the clip rectangle.
+static void Draw_No_Funds_Mark(Point2D const & cameo, Rect const & cliprect)
+{
+	int const line = cameo.Y + 18;
+	Draw_Hud_Glyph(*SidebarSurface, Rect(cliprect.X + cameo.X - 4, cliprect.Y + line, HUD_GLYPH_WIDTH, HUD_GLYPH_HEIGHT), HUD_GLYPH_NO_FUNDS, Hud_Glyph_Color(HUD_GLYPH_NO_FUNDS));
+	Fancy_Text_Print("No funds", *SidebarSurface, cliprect, Point2D(cameo.X + 11, line),Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_FULLSHADOW|TPF_8POINT));
+}
+
+
 /***********************************************************************************************
  * SidebarClass::StripClass::Draw_It -- Render the sidebar display.                            *
  *                                                                                             *
@@ -2621,6 +2631,8 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						} else {
 							Fancy_Text_Print(TXT_HOLD, *SidebarSurface, cliprect, Point2D(x, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_FULLSHADOW|TPF_8POINT));
 						}
+					} else if (factory && Modern_Interface() && factory->Is_Waiting_For_Money()) {
+						Draw_No_Funds_Mark(Point2D(x, y), cliprect);
 					}
 				}
 			}

@@ -598,6 +598,9 @@ RGBClass Hud_Glyph_Color(HudGlyphType glyph)
 		case HUD_GLYPH_CREDITS: return(RGBClass(255, 170, 57));
 		case HUD_GLYPH_POWER: return(RGBClass(49, 190, 115));
 		case HUD_GLYPH_POWER_SHORT: return(RGBClass(231, 48, 41));
+		case HUD_GLYPH_NO_FUNDS: return(RGBClass(255, 170, 57));
+		case HUD_GLYPH_RISING:
+		case HUD_GLYPH_FALLING: return(RGBClass(235, 235, 235));
 	}
 	return(RGBClass(255, 255, 255));
 }
@@ -754,6 +757,42 @@ char const * const Glyph_Rows[][HUD_GLYPH_HEIGHT] = {
 		".####...",
 		".##.....",
 		"#......."
+	},
+	{
+		"#..##...",
+		".#.####.",
+		"###.#.##",
+		"###.#...",
+		".###.#..",
+		"...##.#.",
+		"...###.#",
+		"##.###.#",
+		".######.",
+		"...##..#"
+	},
+	{
+		"...##...",
+		"..####..",
+		".######.",
+		"########",
+		"...##...",
+		"...##...",
+		"...##...",
+		"...##...",
+		"...##...",
+		"........"
+	},
+	{
+		"........",
+		"...##...",
+		"...##...",
+		"...##...",
+		"...##...",
+		"...##...",
+		"########",
+		".######.",
+		"..####..",
+		"...##..."
 	}
 };
 

@@ -18,11 +18,15 @@
 #include "ui/hud/uihud.h"
 
 #include "_map.h"
+#include "autotest.h"
+#include "dbgprint.h"
+#include "factory.h"
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
 #include "houstype.h"
 #include "hud.h"
+#include "monotonic.h"
 #include "rgb.h"
 #include "sidebar.h"
 #include "ui/rml/rmlsurface.h"
@@ -105,10 +109,22 @@ struct UIHudPanelState
 	UIHudBox CreditsGlyph;
 	UIHudBox Power;
 	UIHudBox PowerGlyph;
+	UIHudBox CreditsUp;
+	UIHudBox CreditsDown;
 	std::string CreditsText;
 	std::string PowerText;
 	bool Short = false;
 	bool Observer = false;
+	bool NoFunds = false;
+	bool Steady = false;
+	bool PowerPulse = false;
+	bool CreditsPulse = false;
+	bool PowerFlash = false;
+	int Trend = 0;
+	std::string PowerAlpha = "1";
+	std::string CreditsAlpha = "1";
+	std::string PowerMark;
+	std::string CreditsMark;
 	std::string CreditsFontSize;
 	std::string PowerFontSize;
 	std::string Border;
@@ -293,6 +309,7 @@ class UIHudPanelClass : public UIHudElementClass
 			}
 			Watch.Forget();
 			GlyphsSet = false;
+			CuesKnown = false;
 			Placed = UIHudPanelPlace();
 		}
 
@@ -356,6 +373,18 @@ class UIHudPanelClass : public UIHudElementClass
 				&& model.Bind("power_text", &State.PowerText)
 				&& model.Bind("short", &State.Short)
 				&& model.Bind("observer", &State.Observer)
+				&& model.Bind("credits_up", &State.CreditsUp)
+				&& model.Bind("credits_down", &State.CreditsDown)
+				&& model.Bind("nofunds", &State.NoFunds)
+				&& model.Bind("steady", &State.Steady)
+				&& model.Bind("power_pulse", &State.PowerPulse)
+				&& model.Bind("credits_pulse", &State.CreditsPulse)
+				&& model.Bind("power_flash", &State.PowerFlash)
+				&& model.Bind("trend", &State.Trend)
+				&& model.Bind("power_alpha", &State.PowerAlpha)
+				&& model.Bind("credits_alpha", &State.CreditsAlpha)
+				&& model.Bind("power_mark", &State.PowerMark)
+				&& model.Bind("credits_mark", &State.CreditsMark)
 				&& model.Bind("credits_font_size", &State.CreditsFontSize)
 				&& model.Bind("power_font_size", &State.PowerFontSize)
 				&& model.Bind("shadow", &State.Shadow)
@@ -510,6 +539,9 @@ class UIHudPanelClass : public UIHudElementClass
 			changed |= Assign(State.CreditsGlyph, box(Glyph_Part(panel.Credits)), "credits_glyph");
 			changed |= Assign(State.Power, box(panel.PowerReadout), "power");
 			changed |= Assign(State.PowerGlyph, box(Glyph_Part(panel.PowerReadout)), "power_glyph");
+			changed |= Assign(State.CreditsUp, box(Trend_Part(panel.Credits)), "credits_up");
+			changed |= Assign(State.CreditsDown, box(Trend_Part(panel.Credits)), "credits_down");
+			MarkUnit = readout_unit;
 			changed |= Assign(State.CreditsFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), readout_unit), "credits_font_size");
 			changed |= Assign(State.PowerFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_8POINT)), readout_unit), "power_font_size");
 			changed |= Assign(State.Shadow, "shadow(" + UI_Hud_Pixels(1.0f, readout_unit) + " " + UI_Hud_Pixels(1.0f, readout_unit) + " #000000)", "shadow");
@@ -577,7 +609,93 @@ class UIHudPanelClass : public UIHudElementClass
 				GlyphShort = short_of_power;
 				changed |= Show_Glyphs();
 			}
+			changed |= Refresh_Cues(observer, short_of_power);
 			return(changed);
+		}
+
+		// The status cues (docs/INGAME_UI.md, "Status cues"): the power readout pulses while the base is short of power and
+		// flashes when it goes short or recovers, the credits pulse while production waits for money, and an arrow shows while
+		// the count moves fast. With ReduceMotion each pulse becomes a steady outline and there is no flash.
+		bool Refresh_Cues(bool observer, bool short_of_power)
+		{
+			long long const now = Monotonic_Milliseconds();
+			bool const steady = Options.ReduceMotion;
+			if (CuesKnown && short_of_power != CueShort && !steady) {
+				FlashUntil = now + CUE_FLASH_MS;
+			}
+			CueShort = short_of_power;
+			CuesKnown = true;
+			bool const flash = !steady && now < FlashUntil;
+			bool const no_funds = !observer && Production_Waits_For_Money();
+
+			// The arrow shows once the count is CUE_FAST_GAP away from the money and stays until the count reaches it.
+			int trend = 0;
+			if (!observer) {
+				int const gap = Map.Credits.Credits - Map.Credits.Current;
+				if (std::abs(gap) >= CUE_FAST_GAP) {
+					trend = gap > 0 ? 1 : -1;
+				} else if (gap != 0 && (gap > 0) == (State.Trend > 0)) {
+					trend = State.Trend;
+				}
+			}
+
+			float const pulse = Pulse(now);
+			bool const power_pulse = short_of_power && !steady && !flash;
+			bool const credits_pulse = no_funds && !steady;
+			std::string const strong = UI_Hud_Pixels(2.0f, MarkUnit);
+			std::string const thin = UI_Hud_Pixels(1.0f, MarkUnit);
+
+			auto log = [](char const * cue, int before, int after) {
+				if (before != after) {
+					AUTOTEST_LOG("hudcue %s %d\n", cue, after);
+				}
+			};
+			log("nofunds", State.NoFunds, no_funds);
+			log("power-pulse", State.PowerPulse, power_pulse);
+			log("credits-pulse", State.CreditsPulse, credits_pulse);
+			log("power-flash", State.PowerFlash, flash);
+			log("trend", State.Trend, trend);
+			log("power-steady", !State.PowerMark.empty() && !State.PowerFlash, steady && short_of_power);
+			log("credits-steady", !State.CreditsMark.empty(), steady && no_funds);
+
+			bool changed = Assign(State.NoFunds, no_funds, "nofunds");
+			changed |= Assign(State.Steady, steady, "steady");
+			changed |= Assign(State.PowerPulse, power_pulse, "power_pulse");
+			changed |= Assign(State.CreditsPulse, credits_pulse, "credits_pulse");
+			changed |= Assign(State.PowerFlash, flash, "power_flash");
+			changed |= Assign(State.Trend, trend, "trend");
+			changed |= Assign(State.PowerAlpha, Alpha(State.Power.Opacity, power_pulse ? pulse : 1.0f), "power_alpha");
+			changed |= Assign(State.CreditsAlpha, Alpha(State.Credits.Opacity, credits_pulse ? pulse : 1.0f), "credits_alpha");
+			changed |= Assign(State.PowerMark, flash ? strong : (steady && short_of_power) ? thin : std::string(), "power_mark");
+			changed |= Assign(State.CreditsMark, (steady && no_funds) ? thin : std::string(), "credits_mark");
+			return(changed);
+		}
+
+		static bool Production_Waits_For_Money(void)
+		{
+			for (int index = 0; index < Factories.Count(); index++) {
+				FactoryClass * factory = Factories[index];
+				if (factory != NULL && factory->Get_House() == PlayerPtr && factory->Is_Waiting_For_Money()) {
+					return(true);
+				}
+			}
+			return(false);
+		}
+
+		// The brightness of a pulse at a time, from 0.45 to 1 and back once a CUE_PULSE_MS, in steps of 0.05 so that the
+		// document changes about twenty times a second.
+		static float Pulse(long long now)
+		{
+			double const phase = (now % CUE_PULSE_MS) / (double)CUE_PULSE_MS;
+			double const wave = 0.5 + 0.5 * std::cos(phase * 2.0 * 3.14159265358979);
+			return((float)(std::lround((0.45 + 0.55 * wave) * 20.0) / 20.0));
+		}
+
+		static std::string Alpha(std::string const & opacity, float pulse)
+		{
+			char text[16];
+			std::snprintf(text, sizeof(text), "%.2f", std::strtof(opacity.c_str(), nullptr) * pulse);
+			return(text);
 		}
 
 		static int Tab_Index(ShapeButtonClass const & button)
@@ -609,6 +727,12 @@ class UIHudPanelClass : public UIHudElementClass
 			return(Rect(panel.Grid.X - 1, panel.Grid.Y - 1, panel.Grid.Width + 1, panel.Grid.Height + 1));
 		}
 
+		// The arrow at the right end of the credits well while the count moves fast.
+		static Rect Trend_Part(Rect const & well)
+		{
+			return(Rect(well.X + well.Width - 5 - HUD_GLYPH_WIDTH - 1, well.Y + (well.Height - HUD_GLYPH_HEIGHT) / 2, HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1));
+		}
+
 		// Where Draw_Hud_Glyph puts a readout's symbol in its well.
 		static Rect Glyph_Part(Rect const & well)
 		{
@@ -631,8 +755,15 @@ class UIHudPanelClass : public UIHudElementClass
 		{
 			UIRmlSurfaceElementClass * credits = Surface_Element("credits-glyph");
 			UIRmlSurfaceElementClass * power = Surface_Element("power-glyph");
-			if (credits == nullptr || power == nullptr) {
+			UIRmlSurfaceElementClass * up = Surface_Element("credits-up");
+			UIRmlSurfaceElementClass * down = Surface_Element("credits-down");
+			if (credits == nullptr || power == nullptr || up == nullptr || down == nullptr) {
 				return(false);
+			}
+			for (UIRmlSurfaceElementClass * arrow : {up, down}) {
+				HudGlyphType const glyph = arrow == up ? HUD_GLYPH_RISING : HUD_GLYPH_FALLING;
+				arrow->Set_Stretched(true);
+				arrow->Set_Image(HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1, Hud_Glyph_Picture(glyph, Hud_Glyph_Color(glyph)));
 			}
 			credits->Set_Stretched(true);
 			power->Set_Stretched(true);
@@ -652,6 +783,14 @@ class UIHudPanelClass : public UIHudElementClass
 		UIHudSurfaceWatchClass Watch;
 		bool GlyphShort = false;
 		bool GlyphsSet = false;
+
+		static constexpr long long CUE_FLASH_MS = 450;
+		static constexpr long long CUE_PULSE_MS = 1000;
+		static constexpr int CUE_FAST_GAP = 50;
+		float MarkUnit = 1.0f;			// One frame pixel of the readouts, in window pixels.
+		bool CuesKnown = false;
+		bool CueShort = false;
+		long long FlashUntil = 0;
 };
 
 }

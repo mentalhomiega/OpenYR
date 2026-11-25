@@ -231,6 +231,10 @@ class OptionsClass {
 		// If warhead and ion blast shakes move the view, then this flag will be true. The simulation never reads it.
 		bool ScreenShake;
 
+		// If the modern interface's pulses, flashes and transitions are to be shown as steady marks instead, then this flag will be
+		// true. The simulation never reads it.
+		bool ReduceMotion;
+
 		// The look of the menus: false for Yuri's Revenge art in a modern layout, true for
 		// Yuri's Revenge's own screens (MenuStyle=Modern or Classic in the settings).
 		bool IsClassicMenus;

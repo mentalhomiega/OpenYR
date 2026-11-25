@@ -239,6 +239,11 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 			Options.ScriptedCameraZoom = on;
 		}
 
+		virtual void Set_Reduce_Motion(bool on) override
+		{
+			Options.ReduceMotion = on;
+		}
+
 		virtual void Set_Brightness_Gamma(int brightness, int gamma) override
 		{
 			Options.Brightness = brightness;
@@ -562,6 +567,7 @@ void UI_Display_State(UIDisplayState & state)
 	state.DefaultPeakBrightness = HDR_Resolve_Peak(0, HDR_Current_Display().PeakNits, state.DefaultPaperWhite);
 	state.ScreenShake = Options.ScreenShake;
 	state.ScriptedCameraZoom = Options.ScriptedCameraZoom;
+	state.ReduceMotion = Options.ReduceMotion;
 	state.SidebarOpacity = Options.SidebarOpacity;
 
 	// The rows the current screen fits, from one up. The page starts on the saved count, or on the most

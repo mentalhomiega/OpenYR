@@ -1,0 +1,25 @@
+; The steps of hud-cues with ReduceMotion on: each pulse becomes a steady outline round the readout and nothing flashes.
+; Expected: hudcue credits-steady 1 with nofunds 1, then credits-steady 0 with nofunds 0; power-steady 1 when the plant is
+; destroyed and power-steady 0 when the second plant ends the shortage; the trend lines as in hud-cues; no power-flash, power-pulse or
+; credits-pulse line. The hudclass lines show steady on #power-mark and #credits-mark, without hidden while the outline is up.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-cues-steady.txt -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST hudcue|AUTOTEST   hudclass|AUTOTEST reducemotion|Exception"
+5 reducemotion 1
+10 own GAPOWR 50 36
+11 own GACNST 50 30
+12 own GAPILE 56 30
+20 view 54 34
+25 reveal
+40 hudclasses credits power power-mark credits-mark credits-up credits-down
+50 produce E1
+60 credits 0
+120 hudclasses credits credits-mark
+125 hudclick tab2
+130 windowshot cues-steady-nofunds
+300 credits 3000
+500 hudclasses credits credits-mark
+510 kill GAPOWR 1
+570 hudclasses power power-mark
+580 windowshot cues-steady-short
+600 own GAPOWR 50 40
+660 hudclasses power power-mark
+700 quit

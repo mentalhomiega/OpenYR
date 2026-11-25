@@ -1,0 +1,31 @@
+; The modern build panel's status cues with the framework on. The player owns a construction yard, a barracks and a power plant.
+; An infantry is started, then the money is set to 0: the count falls fast (the down arrow), and the barracks waits for money,
+; so the credits pulse and the cameo shows the "No funds" mark. Money comes back: the mark and the pulse go, the count rises fast
+; (the up arrow) until it reaches the money. The power plant is destroyed: the power readout flashes once, then pulses while
+; the base is short of power; a second power plant ends the shortage with another flash and no pulse.
+; Expected: hudcue trend -1, then 0; nofunds 1 and credits-pulse 1; nofunds 0 and credits-pulse 0 with trend 1, then 0;
+; power-flash 1, power-flash 0, power-pulse 1; then power-pulse 0, power-flash 1, power-flash 0. The hudclass lines show the classes
+; of each state (pulse and nofunds on #credits, hidden on the arrow that is not up, short and pulse on #power), and no hudcue
+; power-steady or credits-steady line. The pictures show the cameo mark (nofunds) and the pulsing readout (short).
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-cues.txt -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST hudcue|AUTOTEST   hudclass|Exception"
+10 own GAPOWR 50 36
+11 own GACNST 50 30
+12 own GAPILE 56 30
+20 view 54 34
+25 reveal
+40 hudclasses credits power power-mark credits-mark credits-up credits-down
+50 produce E1
+60 credits 0
+63 hudclasses credits-up credits-down
+120 hudclasses credits credits-mark
+125 hudclick tab2
+130 windowshot cues-nofunds
+300 credits 3000
+303 hudclasses credits credits-up credits-down
+500 hudclasses credits credits-up credits-down
+510 kill GAPOWR 1
+570 hudclasses power power-mark
+580 windowshot cues-short
+600 own GAPOWR 50 40
+660 hudclasses power power-mark
+700 quit

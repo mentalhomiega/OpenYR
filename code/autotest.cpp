@@ -5719,6 +5719,17 @@ static void Hudtexts_Step(StepType const &)
 }
 
 
+// hudclasses <id> [id ...]: writes the classes of the HUD document elements with those ids.
+static void Hudclasses_Step(StepType const & step)
+{
+	std::string ids;
+	for (size_t index = 2; index < step.Words.size(); index++) {
+		ids += step.Words[index] + " ";
+	}
+	UIScript_Log_Hud_Classes(ids);
+}
+
+
 // aimcell <offensive|defensive|clear> x y: sets the first computer house's offensive or defensive super weapon cell, as trigger
 // actions 135 and 140 do, or clears both.
 static void Aimcell_Step(StepType const & step)
@@ -8667,6 +8678,14 @@ static void Scriptedzoom_Step(StepType const & step)
 }
 
 
+// reducemotion <0|1>: turns the reduce motion option off or on.
+static void Reducemotion_Step(StepType const & step)
+{
+	Options.ReduceMotion = step.Argument_Int() != 0;
+	DebugString("AUTOTEST reducemotion %d\n", (int)Options.ReduceMotion);
+}
+
+
 // sceneheight <map pixels>: sets the rules' ScriptedCameraHeight, the height of map a scripted scene shows.
 static void Sceneheight_Step(StepType const & step)
 {
@@ -9465,6 +9484,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"messageclose", Messageclose_Step},
 		{"messagelines", Messagelines_Step},
 		{"hudtexts", Hudtexts_Step},
+		{"hudclasses", Hudclasses_Step},
 		{"hudlayout", Hudlayout_Step},
 		{"panelparts", Panelparts_Step},
 		{"panelframes", Panelframes_Step},
@@ -9644,6 +9664,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"glideclock", Glideclock_Step},
 		{"overlaypresent", Overlay_Present_Step},
 		{"scriptedzoom", Scriptedzoom_Step},
+		{"reducemotion", Reducemotion_Step},
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
 		{"scriptzoom", Scriptzoom_Step},

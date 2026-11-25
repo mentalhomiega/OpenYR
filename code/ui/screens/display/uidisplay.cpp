@@ -215,6 +215,7 @@ void UIDisplayPresenterClass::Reset_Page(void)
 		State.PlayerColors = Index_Of(State.PlayerColorChoices, 0, State.PlayerColors);
 		State.ScreenShake = true;
 		State.ScriptedCameraZoom = true;
+		State.ReduceMotion = false;
 		Show_Colour_Preview();
 	}
 }
@@ -290,6 +291,9 @@ void UIDisplayPresenterClass::Apply_Settings(void)
 	}
 	if (State.ScriptedCameraZoom != Start.ScriptedCameraZoom) {
 		Service.Set_Scripted_Camera_Zoom(State.ScriptedCameraZoom);
+	}
+	if (State.ReduceMotion != Start.ReduceMotion) {
+		Service.Set_Reduce_Motion(State.ReduceMotion);
 	}
 	if (State.Fullscreen != Start.Fullscreen) {
 		Service.Set_Fullscreen(State.Fullscreen);
@@ -396,6 +400,7 @@ const UIDisplayFlagIntentClass Flag_Intents[] = {
 	{ "showfps", &UIDisplayState::ShowFPS },
 	{ "screenshake", &UIDisplayState::ScreenShake },
 	{ "scriptedzoom", &UIDisplayState::ScriptedCameraZoom },
+	{ "reducemotion", &UIDisplayState::ReduceMotion },
 	{ "fullscreen", &UIDisplayState::Fullscreen },
 	{ "vsync", &UIDisplayState::VSync },
 	{ "integerscaling", &UIDisplayState::IntegerScaling },
@@ -664,6 +669,7 @@ class UIDisplayViewClass : public UIRmlViewClass
 			Model.DirtyVariable("colorblindstrength");
 			Model.DirtyVariable("screenshake");
 			Model.DirtyVariable("scriptedzoom");
+			Model.DirtyVariable("reducemotion");
 			Update_Gamma_Label(Data.State);
 			Model.DirtyVariable("brightness");
 			Model.DirtyVariable("gamma");
@@ -747,6 +753,7 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("gammalabel", &state.GammaLabel)
 				&& model.Bind("screenshake", &state.ScreenShake)
 				&& model.Bind("scriptedzoom", &state.ScriptedCameraZoom)
+				&& model.Bind("reducemotion", &state.ReduceMotion)
 				&& model.Bind("hdractive", &state.HDRActive)
 				&& model.Bind("hdroutputtip", &state.HDROutputTip)
 				&& model.Bind("highlightstip", &state.HighlightsTip)

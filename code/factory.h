@@ -69,6 +69,7 @@ class FactoryClass : public AbstractClass, private StageClass
 		bool Has_Completed(void);
 		bool Is_Building(void) const {return(Fetch_Rate() != 0 && !IsSuspended);};
 		bool Is_Suspended(void) const {return(Object != NULL && IsSuspended);}
+		bool Is_Waiting_For_Money(void) const;
 		bool Set(TechnoTypeClass const & object, HouseClass & house, bool resume);
 		bool Set(int const & type, HouseClass & house);
 		bool Start(bool onhold);
