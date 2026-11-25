@@ -94,7 +94,8 @@ Some parts stay written by hand:
 
 A page can fold groups of rows under a heading that opens and closes them. Give each row of those groups the same
 `.Fold` text, such as `.Fold = ADVANCED`. The page shows the fold's groups together, at the place its first group
-would be, under a button reading "[+] Show Advanced" while they are hidden and "[-] Hide Advanced" while they show.
+would be, under a button with the fold's name after a triangle, pointing right while they are hidden and down while they
+show (`arrow-right.png` and `arrow-down.png`, by the button's `open` class).
 A fold is closed each time the page opens, a hidden row cannot be tabbed to, and opening or closing a fold is not a
 setting change: Reset to defaults leaves the fold as it is, and Back and OK ignore it.
 

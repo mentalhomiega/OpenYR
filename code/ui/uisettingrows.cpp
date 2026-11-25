@@ -195,7 +195,7 @@ void UI_Setting_Rows_Refresh(std::vector<UISettingRow> & rows, UISettingConditio
 		row.ElementId = UI_Setting_Element_Id(row.Key);
 		row.RowId = (row.Kind == UISettingRowKind::SWITCH) ? "switch-" + row.ElementId : row.ElementId + "-row";
 		if (row.Kind == UISettingRowKind::FOLD) {
-			row.ValueText = std::string(row.On ? "[-] Hide " : "[+] Show ") + row.Label;
+			row.ValueText = row.Label;
 		} else if (row.Kind == UISettingRowKind::CHOICE) {
 			row.ValueText = Index_In_Range(row.Value, row.Items.size()) ? row.Items[row.Value] : std::string();
 		} else {

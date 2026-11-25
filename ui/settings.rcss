@@ -144,7 +144,8 @@
 	margin-top: 0;
 }
 
-/* The heading that opens and closes a fold of rows: a full-width button whose text says what pressing it does, with a + or - mark. */
+/* The heading that opens and closes a fold of rows: a full-width button with the fold's name after a triangle that points right
+   while the fold is closed and down while it is open, so the state shows by shape. */
 .page-settings .fold-row
 {
 	display: block;
@@ -172,6 +173,21 @@
 {
 	background-color: #3b2f63;
 	border-color: #c8b8ff;
+}
+
+.page-settings button.fold .fold-mark
+{
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	margin: 0 0.5em 0 0;
+	vertical-align: middle;
+	decorator: image(arrow-right.png fill);
+}
+
+.page-settings button.fold.open .fold-mark
+{
+	decorator: image(arrow-down.png fill);
 }
 
 /* A row inside a closed fold is not drawn and cannot be tabbed to. */
