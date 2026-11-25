@@ -58,6 +58,8 @@ ui set scale 90
 ui wait 100
 ui set opacity 90
 ui wait 200
+ui click advanced-fold
+ui wait 300
 ui click hud-parts
 ui wait 500
 ui click element-messages
