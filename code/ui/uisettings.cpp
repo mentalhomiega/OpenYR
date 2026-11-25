@@ -115,7 +115,16 @@ void Build_Session(UISettingsSessionClass & session, unsigned offered, UISetting
 	}
 
 	if ((offered & (1u << UI_TAB_INTERFACE)) != 0) {
-		session.Interface = UI_Hud_Settings_New_Presenter();
+		// The Graphics page holds the interface style, so a preset of the Interface page changes it there.
+		UIHudStyleLink style;
+		style.Get = [display]() { return(display->State.ModernInterface); };
+		style.Set = [display](bool modern) {
+			UIIntent intent;
+			intent.Name = "moderninterface";
+			intent.Value = modern ? 1 : 0;
+			display->Execute(intent);
+		};
+		session.Interface = UI_Hud_Settings_New_Presenter(style);
 		Add_Page(session, UI_TAB_INTERFACE, Own_View(session, UI_Hud_Settings_View(*session.Interface)));
 		Add_Presenter(session, session.Interface.get());
 	}

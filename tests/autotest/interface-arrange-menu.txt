@@ -1,0 +1,63 @@
+; The Interface page at the main menu arranges the HUD on its mock of the screen, with the document-drawn HUD on. A drag of the
+; picked element's box on the mock moves the element by the pointer's distance at the mock's scale, and OK keeps it; Reset this
+; part puts it back. A drag of the command bar's corner handle resizes it. The Classic sidebar preset puts every element back and
+; clears the Graphics page's Modern in-game interface box; the Modern compact preset ticks it again. Back keeps nothing.
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-arrange-menu.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (timers|command-bar)|AUTOTEST settingsfile|AUTOTEST checked|UISCRIPT (click|drag|waitfor)|no such|Exception"
+; Expected: the timers at 6,670 (no timer runs at the menu); at 89,670 after the drag of 40 pixels (83 units at the mock's scale
+; of 0.48), with no move down; HudTimers OffsetX 83 in the file after OK; 89,670 again when the page is reopened and 6,670 after
+; Reset this part; the command bar 6,627 0x87 (held by its bottom edge, 230 percent) after its handle is dragged 30 pixels right,
+; and 6,676 0x38 after the Modern compact preset; modern-interface 0 after the Classic sidebar preset and 1 after the Modern
+; compact preset; after Back the timers at 89,670, as OK kept them.
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui waitfor element-timers
+ui click element-timers
+ui wait 500
+ui hudlayout
+ui drag outline-hit 40 0
+ui wait 500
+ui hudlayout
+ui shot arrange-menu-dragged
+ui click footer-ok
+ui wait 1000
+ui settingsfile HudTimers OffsetX
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 700
+ui click element-timers
+ui wait 500
+ui hudlayout
+ui click reset-element
+ui wait 500
+ui hudlayout
+ui click element-command-bar
+ui wait 500
+ui drag outline-grip 30 0
+ui wait 500
+ui hudlayout
+ui shot arrange-menu-resized
+ui click preset-modern
+ui wait 500
+ui hudlayout
+ui click preset-classic
+ui wait 500
+ui shot arrange-menu-classic
+ui click tab-graphics
+ui wait 700
+ui checked modern-interface
+ui click tab-interface
+ui wait 700
+ui click preset-modern
+ui wait 500
+ui click tab-graphics
+ui wait 700
+ui checked modern-interface
+ui click footer-cancel
+ui wait 1000
+ui hudlayout
+ui quit

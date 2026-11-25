@@ -17,6 +17,8 @@ ui click tab-interface
 ui wait 800
 ui checked hud-parts
 ui box element-radar
+ui click advanced-fold
+ui wait 300
 ui click hud-parts
 ui wait 500
 ui checked hud-parts

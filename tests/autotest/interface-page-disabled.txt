@@ -19,6 +19,8 @@ ui set offset-x 100
 ui wait 500
 ui hudlayout
 ui shot interface-disabled
+ui click advanced-fold
+ui wait 300
 ui click hud-framework
 ui wait 500
 ui checked hud-framework

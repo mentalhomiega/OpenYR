@@ -22,9 +22,12 @@
 #include <RmlUi/Core/Input.h>
 
 #include <algorithm>
+#include <climits>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <memory>
 #include <utility>
 
 
@@ -33,19 +36,30 @@ namespace
 
 constexpr char const * PAGE = "interface";
 
-// A box snaps to the screen's edges and centre when it is this close, in frame pixels.
+// A box snaps to the screen's edges and centre when it is this close, in frame pixels, and to another element's edges
+// when it is this close. The second is smaller than the 6 units the built-in layout leaves between elements, so an element
+// at its own place does not jump onto its neighbour.
 constexpr int SNAP_UNITS = 6;
+constexpr int ELEMENT_SNAP_UNITS = 4;
 
 // At least this much of a box stays on the screen, so that it can always be dragged back.
 constexpr int KEEP_ON_SCREEN = 16;
 
 constexpr int OFFSET_LIMIT = 4096;
+
+// The mock's area before the view has measured it, in window pixels.
 constexpr int MOCK_WIDTH = 360;
+constexpr int MOCK_HEIGHT = 240;
+
+// An element nearer the stage's top than this, in dp, shows its name under it.
+constexpr int NAME_ROOM = 24;
+
+// A drag of the corner handle and the + and - keys change the size in steps of this many percent.
+constexpr int SCALE_STEP = 5;
 
 // The widths of the page's tab column and panel in dp, as ui/themes/modern/theme.rcss and ui/hudsettings.rcss set them.
 constexpr float PAGE_TABS_DP = 225.0f;
 constexpr float PAGE_PANEL_DP = 400.0f;
-constexpr int MOCK_CAPTION = 16;
 constexpr int MAX_DASHES = 60;
 
 // The marker's sizes in the unit of the shapes that draw it.
@@ -145,34 +159,67 @@ void Refresh_Single(UISettingRow & row)
 }
 
 
-int UI_Hud_Moved_Along_Axis(int start, int length, int delta, int extent, bool snap)
+std::vector<UIHudSnapLine> UI_Hud_Screen_Lines(int extent, bool vertical)
 {
-	int position = start + delta;
-	if (snap) {
-		int best = SNAP_UNITS + 1;
-		int shift = 0;
-		int const edges[3] = { 0, length / 2, length };
-		int const targets[3] = { 0, extent / 2, extent };
-		for (int index = 0; index < 3; index++) {
-			int const gap = targets[index] - (position + edges[index]);
-			if (std::abs(gap) < best) {
-				best = std::abs(gap);
-				shift = gap;
-			}
-		}
-		if (best <= SNAP_UNITS) {
-			position += shift;
-		}
-	}
-	int const keep = std::min(std::max(length, 1), KEEP_ON_SCREEN);
-	position = Clamp_Low_Wins(position, keep - length, extent - keep);
-	return(position - start);
+	return(std::vector<UIHudSnapLine>{
+		{ 0, HudEdge::START, true, vertical ? "the screen's top edge" : "the screen's left edge" },
+		{ extent / 2, HudEdge::CENTER, true, "the screen's centre" },
+		{ extent, HudEdge::END, true, vertical ? "the screen's bottom edge" : "the screen's right edge" },
+	});
 }
 
 
-UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts) :
-	Service(service)
+UIHudAxisMove UI_Hud_Move_Along_Axis(int start, int length, int delta, int extent, std::span<UIHudSnapLine const> lines)
 {
+	UIHudAxisMove move;
+	int position = start + delta;
+	int best = INT_MAX;
+	int shift = 0;
+	HudEdge const edges[3] = { HudEdge::START, HudEdge::CENTER, HudEdge::END };
+	int const at[3] = { 0, length / 2, length };
+	for (int line = 0; line < (int)lines.size(); line++) {
+		for (int edge = 0; edge < 3; edge++) {
+			bool const centre = (edges[edge] == HudEdge::CENTER);
+			bool const pairs = lines[line].Screen ? (edges[edge] == lines[line].Edge) : (centre == (lines[line].Edge == HudEdge::CENTER));
+			int const gap = lines[line].At - (position + at[edge]);
+			int const reach = lines[line].Screen ? SNAP_UNITS : ELEMENT_SNAP_UNITS;
+			if (pairs && delta != 0 && std::abs(gap) <= reach && std::abs(gap) < best) {
+				best = std::abs(gap);
+				shift = gap;
+				move.Snapped = line;
+			}
+		}
+	}
+	position += shift;
+	int const keep = std::min(std::max(length, 1), KEEP_ON_SCREEN);
+	int const kept = Clamp_Low_Wins(position, keep - length, extent - keep);
+	if (kept != position) {
+		move.Snapped = -1;
+	}
+	move.Delta = kept - start;
+	return(move);
+}
+
+
+int UI_Hud_Moved_Along_Axis(int start, int length, int delta, int extent, bool snap)
+{
+	std::vector<UIHudSnapLine> const lines = snap ? UI_Hud_Screen_Lines(extent, false) : std::vector<UIHudSnapLine>();
+	return(UI_Hud_Move_Along_Axis(start, length, delta, extent, lines).Delta);
+}
+
+
+UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts, UIHudStyleLink style) :
+	Service(service),
+	Style(std::move(style)),
+	GuideX(INT_MIN),
+	GuideY(INT_MIN)
+{
+	OwnStyle = !(Style.Get && Style.Set);
+	if (OwnStyle) {
+		std::shared_ptr<bool> const chosen = std::make_shared<bool>(service.Chosen_Modern());
+		Style.Get = [chosen]() { return(*chosen); };
+		Style.Set = [chosen](bool modern) { *chosen = modern; };
+	}
 	State.InGame = service.In_Game();
 	State.Framework = std::move(framework);
 	State.Parts = std::move(parts);
@@ -182,11 +229,16 @@ UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceCla
 		entry.ElementId = "element-" + element.Name;
 		entry.Label = element.Label;
 		entry.Part = element.Part;
+		entry.Description = element.Description;
 		State.Elements.push_back(entry);
 		Saved.push_back(service.Saved(element.Id));
 	}
 	Pending = Saved;
-	Layout = service.Layout();
+	PresetTypes = service.Presets();
+	for (UIHudPresetType const & preset : PresetTypes) {
+		State.Presets.push_back({ "preset-" + preset.Name, preset.Label, preset.Description, false });
+	}
+	Layout = service.Layout(Shown_Modern());
 	Select(Ids.empty() ? -1 : 0);
 }
 
@@ -209,6 +261,18 @@ bool UIHudSettingsPresenterClass::Parts_On(void) const
 }
 
 
+bool UIHudSettingsPresenterClass::Style_Modern(void) const
+{
+	return(Style.Get());
+}
+
+
+bool UIHudSettingsPresenterClass::Shown_Modern(void) const
+{
+	return(State.InGame ? Service.Running_Modern() : Style_Modern());
+}
+
+
 void UIHudSettingsPresenterClass::Select(int index)
 {
 	// A part that is not listed passes the selection to the entry above it, the build panel.
@@ -216,9 +280,11 @@ void UIHudSettingsPresenterClass::Select(int index)
 		index--;
 	}
 	State.Selected = Index_In_Range(index, Ids.size()) ? index : -1;
-	Dragging = false;
+	Dragging = DragMode::NONE;
+	State.Snap.clear();
 	Refresh_Entries();
 	Build_Rows();
+	Refresh_Presets();
 	Update_Preview();
 	Changed = true;
 }
@@ -233,14 +299,44 @@ void UIHudSettingsPresenterClass::Refresh_Entries(void)
 	State.Parts = switches[1];
 	for (std::size_t index = 0; index < Ids.size(); index++) {
 		UIHudElementEntry & entry = State.Elements[index];
-		entry.Reason = Service.Ignored_Reason(Ids[index], Framework_On());
+		entry.Reason = Service.Ignored_Reason(Ids[index], Framework_On(), Shown_Modern());
 		entry.Ignored = !entry.Reason.empty();
 		entry.Listed = !entry.Part || Parts_On();
 	}
-	State.Reason = Index_In_Range(State.Selected, State.Elements.size()) ? State.Elements[State.Selected].Reason : std::string();
+	bool const picked = Index_In_Range(State.Selected, State.Elements.size());
+	State.Reason = picked ? State.Elements[State.Selected].Reason : std::string();
+	State.Description = picked ? State.Elements[State.Selected].Description : std::string();
+	State.Name = picked ? State.Elements[State.Selected].Label : std::string();
 }
 
 
+void UIHudSettingsPresenterClass::Refresh_Presets(void)
+{
+	bool defaults = true;
+	for (std::size_t index = 0; index < Ids.size() && defaults; index++) {
+		HudElementSettings const & pending = Pending[index];
+		HudElementSettings const wanted = Service.Defaults(Ids[index]);
+		defaults = pending.OffsetX == wanted.OffsetX && pending.OffsetY == wanted.OffsetY && pending.Scale == wanted.Scale
+			&& pending.Opacity == wanted.Opacity && pending.Visible == wanted.Visible;
+	}
+
+	bool const modern = Style_Modern();
+	std::string note = std::string("In use: your own layout, in the ") + (modern ? "modern" : "classic") + " interface style.";
+	for (std::size_t index = 0; index < PresetTypes.size(); index++) {
+		State.Presets[index].Current = defaults && PresetTypes[index].Modern == modern;
+		if (State.Presets[index].Current) {
+			note = "In use: " + PresetTypes[index].Label + ".";
+		}
+	}
+	State.PresetNote = note;
+	State.StyleNote.clear();
+	if (State.InGame && modern != Service.Running_Modern()) {
+		State.StyleNote = modern ? "The modern interface takes over when you return to the main menu." : "The classic sidebar takes over when you return to the main menu.";
+	}
+}
+
+
+// The position rows fold away under the controls a player uses most, so the page leads with dragging.
 void UIHudSettingsPresenterClass::Build_Rows(void)
 {
 	State.Rows.clear();
@@ -249,20 +345,28 @@ void UIHudSettingsPresenterClass::Build_Rows(void)
 	}
 
 	int const index = State.Selected;
-	State.Rows = UI_Setting_Rows(Service.Setting_Rows(Ids[index]), PAGE, [this, index](Setting<HudElementSettings> const & setting) {
+	std::vector<UISettingRow> const rows = UI_Setting_Rows(Service.Setting_Rows(Ids[index]), PAGE, [this, index](Setting<HudElementSettings> const & setting) {
 		return(Setting_Value(setting, Pending[index]));
 	});
-	for (UISettingRow & row : State.Rows) {
+	std::vector<UISettingRow> folded;
+	for (UISettingRow row : rows) {
 		if (row.Kind == UISettingRowKind::HEADING) {
 			continue;
 		}
-		row.Locked = State.Elements[index].Ignored;
+		if (row.Kind == UISettingRowKind::FOLD) {
+			row.Value = PositionOpen ? 1 : 0;
+		} else {
+			row.Locked = State.Elements[index].Ignored;
+		}
 		if (Layout.Width > 0 && (row.Key == "OffsetX" || row.Key == "OffsetY")) {
 			int const extent = (row.Key == "OffsetX") ? Layout.Width : Layout.Height;
 			row.Min = -extent;
 			row.Max = extent;
 		}
+		bool const fold = (row.Kind == UISettingRowKind::FOLD || !row.Fold.empty());
+		(fold ? folded : State.Rows).push_back(row);
 	}
+	State.Rows.insert(State.Rows.end(), folded.begin(), folded.end());
 	UI_Setting_Rows_Refresh(State.Rows, [](SettingCondition) { return(true); });
 }
 
@@ -272,6 +376,11 @@ void UIHudSettingsPresenterClass::Store_Rows(void)
 	int const index = State.Selected;
 	if (Index_In_Range(index, Ids.size())) {
 		UI_Setting_Rows_Apply(Service.Setting_Rows(Ids[index]), State.Rows, Pending[index]);
+	}
+	for (UISettingRow const & row : State.Rows) {
+		if (row.Kind == UISettingRowKind::FOLD) {
+			PositionOpen = (row.Value != 0);
+		}
 	}
 }
 
@@ -294,6 +403,121 @@ void UIHudSettingsPresenterClass::Reset_Element(int index)
 }
 
 
+// After a change of the picked element's settings: shows it, and brings the rows, the presets and the stage up to date.
+void UIHudSettingsPresenterClass::Changed_Element(void)
+{
+	if (Index_In_Range(State.Selected, Ids.size())) {
+		Preview_Element(State.Selected);
+	}
+	Build_Rows();
+	Refresh_Presets();
+	Update_Preview();
+	Changed = true;
+}
+
+
+void UIHudSettingsPresenterClass::Apply_Preset(int index)
+{
+	if (!Index_In_Range(index, PresetTypes.size())) {
+		return;
+	}
+	if (PresetTypes[index].Modern != Style_Modern()) {
+		Style.Set(PresetTypes[index].Modern);
+	}
+	for (std::size_t each = 0; each < Ids.size(); each++) {
+		Reset_Element((int)each);
+	}
+	Select(State.Selected);
+}
+
+
+float UIHudSettingsPresenterClass::Stage_Scale(void) const
+{
+	if (State.InGame) {
+		return((Layout.Scale > 0.0f) ? Layout.Scale : 1.0f);
+	}
+	if (Layout.Width <= 0 || Layout.Height <= 0) {
+		return(1.0f);
+	}
+	float const width = (StageWidth > 0) ? (float)StageWidth : (float)MOCK_WIDTH;
+	float const height = (StageHeight > 0) ? (float)StageHeight : (float)MOCK_HEIGHT;
+	return(std::min(width / Layout.Width, height / Layout.Height));
+}
+
+
+bool UIHudSettingsPresenterClass::Start_Drag(DragMode mode, int x, int y)
+{
+	int const index = State.Selected;
+	Dragging = DragMode::NONE;
+	if (!Index_In_Range(index, Ids.size()) || State.Elements[index].Ignored) {
+		return(false);
+	}
+	Layout = Service.Layout(Shown_Modern());
+	UIHudBoxType const * box = Box_Of(Layout, Ids[index]);
+	if (box == nullptr) {
+		return(false);
+	}
+
+	Dragging = mode;
+	DragBox = *box;
+	DragX = x;
+	DragY = y;
+	DragStart = Pending[index];
+	GuideX = INT_MIN;
+	GuideY = INT_MIN;
+	State.Snap.clear();
+
+	// Elements inside the dragged one move with it, so they are no line to snap to.
+	LinesX = UI_Hud_Screen_Lines(Layout.Width, false);
+	LinesY = UI_Hud_Screen_Lines(Layout.Height, true);
+	for (UIHudBoxType const & other : Layout.Boxes) {
+		bool const inside = other.X >= box->X && other.Y >= box->Y && other.X + other.Width <= box->X + box->Width && other.Y + other.Height <= box->Y + box->Height;
+		if (other.Id == box->Id || inside) {
+			continue;
+		}
+		auto const found = std::find(Ids.begin(), Ids.end(), other.Id);
+		std::string const name = "the " + ((found != Ids.end()) ? State.Elements[found - Ids.begin()].Label : std::string("build panel")) + "'s ";
+		LinesX.push_back({ other.X, HudEdge::START, false, name + "left edge" });
+		LinesX.push_back({ other.X + other.Width / 2, HudEdge::CENTER, false, name + "centre" });
+		LinesX.push_back({ other.X + other.Width, HudEdge::END, false, name + "right edge" });
+		LinesY.push_back({ other.Y, HudEdge::START, false, name + "top edge" });
+		LinesY.push_back({ other.Y + other.Height / 2, HudEdge::CENTER, false, name + "middle" });
+		LinesY.push_back({ other.Y + other.Height, HudEdge::END, false, name + "bottom edge" });
+	}
+	return(true);
+}
+
+
+void UIHudSettingsPresenterClass::Drag_To(int x, int y)
+{
+	float const scale = Stage_Scale();
+	int const dx = (int)std::lround((x - DragX) / scale);
+	int const dy = (int)std::lround((y - DragY) / scale);
+	if (Dragging == DragMode::MOVE) {
+		Move_Selected(dx, dy, true);
+	} else if (Dragging == DragMode::RESIZE) {
+		Resize_Selected(dx, dy);
+	}
+}
+
+
+void UIHudSettingsPresenterClass::Mark_Snap(int line_x, int line_y)
+{
+	GuideX = (line_x >= 0) ? LinesX[line_x].At : INT_MIN;
+	GuideY = (line_y >= 0) ? LinesY[line_y].At : INT_MIN;
+	State.Snap.clear();
+	if (line_x >= 0) {
+		State.Snap = LinesX[line_x].Name;
+	}
+	if (line_y >= 0) {
+		State.Snap += (State.Snap.empty() ? "" : " and ") + LinesY[line_y].Name;
+	}
+	if (!State.Snap.empty()) {
+		State.Snap = "Lined up with " + State.Snap + ".";
+	}
+}
+
+
 void UIHudSettingsPresenterClass::Move_Selected(int dx, int dy, bool drag)
 {
 	int const index = State.Selected;
@@ -302,10 +526,11 @@ void UIHudSettingsPresenterClass::Move_Selected(int dx, int dy, bool drag)
 	}
 
 	UIHudBoxType box = DragBox;
-	int offset_x = DragOffsetX;
-	int offset_y = DragOffsetY;
+	int offset_x = DragStart.OffsetX;
+	int offset_y = DragStart.OffsetY;
+	std::vector<UIHudSnapLine> const none;
 	if (!drag) {
-		Layout = Service.Layout();
+		Layout = Service.Layout(Shown_Modern());
 		UIHudBoxType const * found = Box_Of(Layout, Ids[index]);
 		if (found == nullptr) {
 			return;
@@ -315,14 +540,55 @@ void UIHudSettingsPresenterClass::Move_Selected(int dx, int dy, bool drag)
 		offset_y = Pending[index].OffsetY;
 	}
 
-	int const moved_x = UI_Hud_Moved_Along_Axis(box.X, box.Width, dx, Layout.Width, drag);
-	int const moved_y = UI_Hud_Moved_Along_Axis(box.Y, box.Height, dy, Layout.Height, drag);
-	Pending[index].OffsetX = std::clamp(offset_x + moved_x, -OFFSET_LIMIT, OFFSET_LIMIT);
-	Pending[index].OffsetY = std::clamp(offset_y + moved_y, -OFFSET_LIMIT, OFFSET_LIMIT);
-	Preview_Element(index);
-	Build_Rows();
-	Update_Preview();
-	Changed = true;
+	UIHudAxisMove const moved_x = UI_Hud_Move_Along_Axis(box.X, box.Width, dx, Layout.Width, drag ? LinesX : none);
+	UIHudAxisMove const moved_y = UI_Hud_Move_Along_Axis(box.Y, box.Height, dy, Layout.Height, drag ? LinesY : none);
+	Pending[index].OffsetX = std::clamp(offset_x + moved_x.Delta, -OFFSET_LIMIT, OFFSET_LIMIT);
+	Pending[index].OffsetY = std::clamp(offset_y + moved_y.Delta, -OFFSET_LIMIT, OFFSET_LIMIT);
+	if (drag) {
+		Mark_Snap(moved_x.Snapped, moved_y.Snapped);
+	} else {
+		State.Snap.clear();
+	}
+	Changed_Element();
+}
+
+
+// The handle stands at the corner away from the edges the element is held by, so the box grows towards it. The size follows
+// the axis the pointer moved further along, in steps of 5 percent.
+void UIHudSettingsPresenterClass::Resize_Selected(int dx, int dy)
+{
+	int const index = State.Selected;
+	if (!Index_In_Range(index, Ids.size()) || State.Elements[index].Ignored) {
+		return;
+	}
+	auto const ratio = [](int length, HudEdge held, int delta) {
+		int const sign = (held == HudEdge::END) ? -1 : 1;
+		int const sides = (held == HudEdge::CENTER) ? 2 : 1;
+		return((float)(std::max(length, 1) + sign * sides * delta) / (float)std::max(length, 1));
+	};
+	float const across = ratio(DragBox.Width, DragBox.HeldX, dx);
+	float const down = ratio(DragBox.Height, DragBox.HeldY, dy);
+	float const factor = (std::fabs(across - 1.0f) >= std::fabs(down - 1.0f)) ? across : down;
+	Pending[index].Scale = DragStart.Scale;
+	Scale_Selected((int)std::lround(DragStart.Scale * factor) - DragStart.Scale);
+}
+
+
+void UIHudSettingsPresenterClass::Scale_Selected(int step)
+{
+	int const index = State.Selected;
+	if (!Index_In_Range(index, Ids.size()) || State.Elements[index].Ignored) {
+		return;
+	}
+	for (Setting<HudElementSettings> const & setting : Service.Setting_Rows(Ids[index])) {
+		if (setting.Number == &HudElementSettings::Scale) {
+			int const wanted = (int)std::lround((Pending[index].Scale + step) / (float)SCALE_STEP) * SCALE_STEP;
+			Pending[index].Scale = std::clamp(wanted, setting.Min, setting.Max);
+			State.Snap.clear();
+			Changed_Element();
+			return;
+		}
+	}
 }
 
 
@@ -335,6 +601,9 @@ void UIHudSettingsPresenterClass::Apply(void)
 	if (!State.Parts.Key.empty()) {
 		Service.Apply_Parts(Parts_On());
 	}
+	if (OwnStyle) {
+		Service.Apply_Style(Style_Modern());
+	}
 	UI_Setting_Preview_Commit();
 }
 
@@ -342,17 +611,22 @@ void UIHudSettingsPresenterClass::Apply(void)
 void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 {
 	int const index = State.Selected;
+	int text_x = 0;
+	int text_y = 0;
+	std::sscanf(intent.Text.c_str(), "%d %d", &text_x, &text_y);
 
 	if (intent.Name == "select") {
 		Select(intent.Value);
 
+	} else if (intent.Name == "stage") {
+		StageWidth = intent.Value;
+		StageHeight = text_x;
+		Update_Preview();
+
 	} else if (intent.Name == "hudframework") {
 		State.Framework.Value = (intent.Value != 0) ? State.Framework.SwitchOn : State.Framework.Off;
 		UI_Setting_Preview_Show("HudFramework", Framework_On() ? 1 : 0);
-		Refresh_Entries();
-		Build_Rows();
-		Update_Preview();
-		Changed = true;
+		Select(State.Selected);
 
 	} else if (intent.Name == "hudparts") {
 		if (!State.Parts.Key.empty()) {
@@ -362,60 +636,66 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 			Select(State.Selected);
 		}
 
-	} else if (intent.Name == "dragstart") {
-		UIHudBoxType const * box = nullptr;
-		Layout = Service.Layout();
-		if (Index_In_Range(index, Ids.size()) && !State.Elements[index].Ignored) {
-			box = Box_Of(Layout, Ids[index]);
+	} else if (intent.Name == "advanced") {
+		State.Advanced = (intent.Value != 0);
+		Changed = true;
+
+	} else if (intent.Name == "preset") {
+		Apply_Preset(intent.Value);
+
+	} else if (intent.Name == "grab") {
+		// A press on an element picks it and starts a drag; the text holds the pointer's x and y.
+		if (intent.Value != State.Selected) {
+			Select(intent.Value);
 		}
-		Dragging = (box != nullptr);
-		if (Dragging) {
-			DragBox = *box;
-			DragX = intent.Value;
-			DragY = std::atoi(intent.Text.c_str());
-			DragOffsetX = Pending[index].OffsetX;
-			DragOffsetY = Pending[index].OffsetY;
+		if (Start_Drag(DragMode::MOVE, text_x, text_y)) {
+			Update_Preview();
 		}
 
+	} else if (intent.Name == "dragstart") {
+		Start_Drag(DragMode::MOVE, intent.Value, text_x);
+
+	} else if (intent.Name == "resizestart") {
+		Start_Drag(DragMode::RESIZE, intent.Value, text_x);
+
 	} else if (intent.Name == "drag") {
-		if (Dragging) {
-			float const scale = (Layout.Scale > 0.0f) ? Layout.Scale : 1.0f;
-			Move_Selected((int)std::lround((intent.Value - DragX) / scale), (int)std::lround((std::atoi(intent.Text.c_str()) - DragY) / scale), true);
+		if (Dragging != DragMode::NONE) {
+			Drag_To(intent.Value, text_x);
 		}
 
 	} else if (intent.Name == "dragend") {
-		Dragging = false;
+		Dragging = DragMode::NONE;
+		GuideX = INT_MIN;
+		GuideY = INT_MIN;
+		Update_Preview();
+		Changed = true;
 
 	} else if (intent.Name == "nudge") {
-		Move_Selected(intent.Value, std::atoi(intent.Text.c_str()), false);
+		Move_Selected(intent.Value, text_x, false);
+
+	} else if (intent.Name == "scaleby") {
+		Scale_Selected(intent.Value);
 
 	} else if (UI_Setting_Row_Execute(State.Rows, intent.Name, intent.Value)) {
 		Store_Rows();
-		if (Index_In_Range(index, Ids.size())) {
-			Preview_Element(index);
-		}
-		Build_Rows();
-		Update_Preview();
-		Changed = true;
+		Changed_Element();
 
 	} else if (intent.Name == "resetelement") {
 		// A drag that never saw its button released must not carry the old offsets back over the reset.
-		Dragging = false;
+		Dragging = DragMode::NONE;
 		if (Index_In_Range(index, Ids.size()) && !State.Elements[index].Ignored) {
 			Reset_Element(index);
-			Build_Rows();
-			Update_Preview();
-			Changed = true;
+			State.Snap.clear();
+			Changed_Element();
 		}
 
 	} else if (intent.Name == "resetall") {
-		Dragging = false;
+		Dragging = DragMode::NONE;
 		for (std::size_t each = 0; each < Ids.size(); each++) {
 			Reset_Element((int)each);
 		}
-		Build_Rows();
-		Update_Preview();
-		Changed = true;
+		State.Snap.clear();
+		Changed_Element();
 
 	} else if (intent.Name == "ok") {
 		Apply();
@@ -430,7 +710,7 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 
 void UIHudSettingsPresenterClass::Refresh(void)
 {
-	if (!Dragging) {
+	if (Dragging == DragMode::NONE) {
 		Update_Preview();
 	}
 }
@@ -438,52 +718,86 @@ void UIHudSettingsPresenterClass::Refresh(void)
 
 void UIHudSettingsPresenterClass::Update_Preview(void)
 {
-	Layout = Service.Layout();
+	Layout = Service.Layout(Shown_Modern());
 	int const index = Index_In_Range(State.Selected, Ids.size()) ? State.Selected : -1;
 	UIHudBoxType const * box = (index >= 0) ? Box_Of(Layout, Ids[index]) : nullptr;
-	std::string const label = (box != nullptr) ? State.Elements[index].Label : std::string();
-	float const scale = (Layout.Scale > 0.0f) ? Layout.Scale : 1.0f;
+	float const scale = Stage_Scale();
+	float const unit = (Layout.PageRatio > 1.0f) ? Layout.PageRatio : 1.0f;
+	bool const mock = !State.InGame;
+	float const left = mock ? std::max(0.0f, ((StageWidth > 0 ? StageWidth : MOCK_WIDTH) - Layout.Width * scale) / 2.0f) : 0.0f;
+	float const top = 0.0f;
 
 	UISettingPreviewScreen next;
-	std::string hit_left = "0px";
-	std::string hit_top = "0px";
-	std::string hit_width = "0px";
-	std::string hit_height = "0px";
-	std::string hit_classes = "outline-hit hidden";
-
-	if (box != nullptr && State.InGame) {
-		next.Caption = label;
-		if (!State.Elements[index].Ignored) {
-			MarkerStyle const style = { 2.0f * scale, 8.0f * scale, 6.0f * scale, 14.0f * scale, 28.0f * scale };
-			Add_Marker(next, box->X * scale, box->Y * scale, box->Width * scale, box->Height * scale, style, "px");
-			hit_left = Length_Text(box->X * scale, "px");
-			hit_top = Length_Text(box->Y * scale, "px");
-			hit_width = Length_Text(box->Width * scale, "px");
-			hit_height = Length_Text(box->Height * scale, "px");
-			hit_classes = (box->Y < 28) ? "outline-hit below" : "outline-hit";
-		}
-
-	} else if (box != nullptr && Layout.Width > 0 && Layout.Height > 0) {
-		float const mock_scale = (float)MOCK_WIDTH / Layout.Width;
-		float const mock_height = Layout.Height * mock_scale;
-		next.Caption = label + ", " + std::to_string(Layout.Width) + " x " + std::to_string(Layout.Height);
-		auto place = [&](char const * kind, UIHudBoxType const & each) {
-			float const width = std::max(3.0f, each.Width * mock_scale);
-			float const height = std::max(3.0f, each.Height * mock_scale);
-			Add_Shape(next, kind, each.X * mock_scale, MOCK_CAPTION + each.Y * mock_scale, width, height, "dp");
-		};
-		Add_Shape(next, "mock-screen", 0.0f, (float)MOCK_CAPTION, (float)MOCK_WIDTH, mock_height, "dp");
+	std::vector<UIHudStageBox> boxes;
+	if (mock && Layout.Width > 0 && Layout.Height > 0) {
+		next.Caption = ((box != nullptr) ? State.Elements[index].Label + ", " : std::string()) + std::to_string(Layout.Width) + " x " + std::to_string(Layout.Height);
+		Add_Shape(next, "mock-screen", left, top, Layout.Width * scale, Layout.Height * scale, "px");
 		for (UIHudBoxType const & each : Layout.Boxes) {
-			if (each.Id != box->Id) {
-				place(each.Settable ? "mock-settable" : "mock-context", each);
+			if (!each.Settable) {
+				Add_Shape(next, "mock-context", left + each.X * scale, top + each.Y * scale, each.Width * scale, each.Height * scale, "px");
 			}
 		}
-		place("mock-selected", *box);
-		// The marker stands a few dp outside the box, so that a small element is not covered by it.
-		MarkerStyle const style = { 1.0f, 3.0f, 2.0f, 5.0f, 14.0f };
-		float const margin = 3.0f;
-		Add_Marker(next, box->X * mock_scale - margin, MOCK_CAPTION + box->Y * mock_scale - margin, std::max(3.0f, box->Width * mock_scale) + 2 * margin,
-			std::max(3.0f, box->Height * mock_scale) + 2 * margin, style, "dp");
+	} else if (box != nullptr) {
+		next.Caption = State.Elements[index].Label;
+	}
+
+	// In table order, where a part follows the panel it belongs to, so that it stands over the panel and takes the press; an
+	// element that covers much of the screen goes under the rest. The order stays when an element is picked or resized, so
+	// the box that has the keyboard focus keeps standing for the same element.
+	auto const large = [this](UIHudBoxType const & each) { return(each.Width * each.Height * 4 > Layout.Width * Layout.Height); };
+	std::vector<UIHudBoxType> order;
+	for (UIHudBoxType const & each : Layout.Boxes) {
+		auto const found = std::find(Ids.begin(), Ids.end(), each.Id);
+		if (each.Settable && found != Ids.end() && State.Elements[found - Ids.begin()].Listed) {
+			order.push_back(each);
+		}
+	}
+	std::stable_partition(order.begin(), order.end(), large);
+	for (UIHudBoxType const & each : order) {
+		int const at = (int)(std::find(Ids.begin(), Ids.end(), each.Id) - Ids.begin());
+		UIHudElementEntry const & entry = State.Elements[at];
+		bool const picked = (at == index);
+		float const x = left + each.X * scale;
+		float const y = top + each.Y * scale;
+		UIHudStageBox stage;
+		stage.Index = at;
+		stage.ElementId = picked ? "outline-hit" : "box-" + entry.ElementId.substr(std::strlen("element-"));
+		stage.GripId = picked ? "outline-grip" : "";
+		stage.Label = entry.Ignored ? entry.Label + " (locked)" : entry.Label;
+		stage.Classes = std::string("hud-box") + (mock ? " mock" : " ingame") + (picked ? " selected" : "") + (entry.Ignored ? " locked" : "")
+			+ (large(each) ? " large" : "")
+			+ (each.HeldX == HudEdge::END ? " grip-left" : "") + (each.HeldY == HudEdge::END ? " grip-top" : "") + (y < NAME_ROOM * unit ? " name-below" : "");
+		stage.Left = Length_Text(x, "px");
+		stage.Top = Length_Text(y, "px");
+		stage.Width = Length_Text(each.Width * scale, "px");
+		stage.Height = Length_Text(each.Height * scale, "px");
+		boxes.push_back(stage);
+	}
+
+	if (box != nullptr && !State.Elements[index].Ignored) {
+		// The marker stands a few pixels outside the box at the menu, so that a small element is not covered by it.
+		float const margin = mock ? 3.0f * unit : 0.0f;
+		MarkerStyle const style = mock ? MarkerStyle{ 1.0f * unit, 3.0f * unit, 2.0f * unit, 5.0f * unit, 14.0f * unit }
+			: MarkerStyle{ 2.0f * scale, 8.0f * scale, 6.0f * scale, 14.0f * scale, 28.0f * scale };
+		Add_Marker(next, left + box->X * scale - margin, top + box->Y * scale - margin, box->Width * scale + 2 * margin, box->Height * scale + 2 * margin, style, "px");
+	}
+
+	// A snap shows as a line across the screen, white on a black edge, so it reads without colour.
+	float const guide = 2.0f * std::max(unit, mock ? 1.0f : scale);
+	if (Dragging == DragMode::MOVE && GuideX != INT_MIN) {
+		Add_Shape(next, "mock-guide", left + GuideX * scale - guide / 2, top, guide, Layout.Height * scale, "px");
+	}
+	if (Dragging == DragMode::MOVE && GuideY != INT_MIN) {
+		Add_Shape(next, "mock-guide", left, top + GuideY * scale - guide / 2, Layout.Width * scale, guide, "px");
+	}
+
+	std::string status;
+	if (box != nullptr) {
+		HudElementSettings const & pending = Pending[index];
+		status = "Left " + std::to_string(box->X) + ", top " + std::to_string(box->Y) + " of " + std::to_string(Layout.Width) + " x " + std::to_string(Layout.Height)
+			+ ", size " + std::to_string(pending.Scale) + "%, opacity " + std::to_string(pending.Opacity) + "%" + (pending.Visible ? "." : ", hidden.");
+	} else if (index >= 0) {
+		status = "Not on the screen in this interface style.";
 	}
 
 	bool dock_right = false;
@@ -492,10 +806,10 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 		// The page is a tab column at the left edge and the build panel at the right; where the element stands under one of
 		// them, both go to the other side.
 		float const ratio = Layout.PageRatio;
-		float const left = box->X * scale;
-		float const right = (box->X + box->Width) * scale;
-		bool const under_tabs = left < PAGE_TABS_DP * ratio;
-		bool const under_panel = right > Layout.Width * scale - PAGE_PANEL_DP * ratio;
+		float const box_left = box->X * scale;
+		float const box_right = (box->X + box->Width) * scale;
+		bool const under_tabs = box_left < PAGE_TABS_DP * ratio;
+		bool const under_panel = box_right > Layout.Width * scale - PAGE_PANEL_DP * ratio;
 		dock_right = under_tabs && !under_panel;
 		dock_left = under_panel && !under_tabs;
 	}
@@ -506,14 +820,13 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 		State.DockLeft = dock_left;
 		PreviewChanged = true;
 	}
-	if (next.Caption != State.Preview.Caption || next.Shapes != State.Preview.Shapes || hit_left != State.HitLeft || hit_top != State.HitTop
-		|| hit_width != State.HitWidth || hit_height != State.HitHeight || hit_classes != State.HitClasses) {
+	if (status != State.Status) {
+		State.Status = status;
+		Changed = true;
+	}
+	if (next.Caption != State.Preview.Caption || next.Shapes != State.Preview.Shapes || boxes != State.Boxes) {
 		State.Preview = std::move(next);
-		State.HitLeft = hit_left;
-		State.HitTop = hit_top;
-		State.HitWidth = hit_width;
-		State.HitHeight = hit_height;
-		State.HitClasses = hit_classes;
+		State.Boxes = std::move(boxes);
 		PreviewChanged = true;
 	}
 }
@@ -535,13 +848,15 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 
 		virtual void Sync(void) override
 		{
+			Measure_Stage();
 			if (Data.Changed) {
 				Data.Changed = false;
-				Dirty({"settingrows", "framework", "parts", "elements", "selected", "reason"});
+				Dirty({"settingrows", "framework", "parts", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
+					"presetnote", "stylenote"});
 			}
 			if (Data.PreviewChanged) {
 				Data.PreviewChanged = false;
-				Dirty({"preview", "hitleft", "hittop", "hitwidth", "hitheight", "hitclasses", "dockright", "dockleft"});
+				Dirty({"preview", "boxes", "dockright", "dockleft"});
 			}
 		}
 
@@ -564,17 +879,44 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			entry.RegisterMember("part", &UIHudElementEntry::Part);
 			entry.RegisterMember("listed", &UIHudElementEntry::Listed);
 
+			Rml::StructHandle<UIHudStageBox> box = model.RegisterStruct<UIHudStageBox>();
+			if (!box || !model.RegisterArray<std::vector<UIHudStageBox>>()) {
+				return(false);
+			}
+			box.RegisterMember("id", &UIHudStageBox::ElementId);
+			box.RegisterMember("grip", &UIHudStageBox::GripId);
+			box.RegisterMember("label", &UIHudStageBox::Label);
+			box.RegisterMember("classes", &UIHudStageBox::Classes);
+			box.RegisterMember("left", &UIHudStageBox::Left);
+			box.RegisterMember("top", &UIHudStageBox::Top);
+			box.RegisterMember("width", &UIHudStageBox::Width);
+			box.RegisterMember("height", &UIHudStageBox::Height);
+			box.RegisterMember("index", &UIHudStageBox::Index);
+
+			Rml::StructHandle<UIHudPresetEntry> preset = model.RegisterStruct<UIHudPresetEntry>();
+			if (!preset || !model.RegisterArray<std::vector<UIHudPresetEntry>>()) {
+				return(false);
+			}
+			preset.RegisterMember("id", &UIHudPresetEntry::ElementId);
+			preset.RegisterMember("label", &UIHudPresetEntry::Label);
+			preset.RegisterMember("description", &UIHudPresetEntry::Description);
+			preset.RegisterMember("current", &UIHudPresetEntry::Current);
+
 			return(model.Bind("elements", &state.Elements)
+				&& model.Bind("boxes", &state.Boxes)
+				&& model.Bind("presets", &state.Presets)
+				&& model.Bind("presetnote", &state.PresetNote)
+				&& model.Bind("stylenote", &state.StyleNote)
 				&& model.Bind("framework", &state.Framework)
 				&& model.Bind("parts", &state.Parts)
+				&& model.Bind("advanced", &state.Advanced)
 				&& model.Bind("selected", &state.Selected)
+				&& model.Bind("name", &state.Name)
 				&& model.Bind("reason", &state.Reason)
+				&& model.Bind("description", &state.Description)
+				&& model.Bind("status", &state.Status)
+				&& model.Bind("snap", &state.Snap)
 				&& model.Bind("ingame", &state.InGame)
-				&& model.Bind("hitleft", &state.HitLeft)
-				&& model.Bind("hittop", &state.HitTop)
-				&& model.Bind("hitwidth", &state.HitWidth)
-				&& model.Bind("hitheight", &state.HitHeight)
-				&& model.Bind("hitclasses", &state.HitClasses)
 				&& model.Bind("dockright", &state.DockRight)
 				&& model.Bind("dockleft", &state.DockLeft));
 		}
@@ -587,11 +929,19 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 
 		virtual void ProcessEvent(Rml::Event & event) override
 		{
+			Rml::Element const * const target = event.GetTargetElement();
 			switch (event.GetId()) {
 				case Rml::EventId::Mousedown:
-					if (event.GetParameter<int>("button", 0) == 0 && On_Outline(event.GetTargetElement())) {
-						Dragging = true;
-						Queue("dragstart", Mouse(event, "mouse_x"), std::to_string(Mouse(event, "mouse_y")).c_str());
+					if (event.GetParameter<int>("button", 0) == 0) {
+						int const x = Mouse(event, "mouse_x");
+						int const y = Mouse(event, "mouse_y");
+						if (Has_Ancestor_Id(target, "outline-grip")) {
+							Dragging = true;
+							Queue("resizestart", x, std::to_string(y).c_str());
+						} else if (Rml::Element const * box = Stage_Box(target)) {
+							Dragging = true;
+							Queue("grab", Box_Index(box), (std::to_string(x) + " " + std::to_string(y)).c_str());
+						}
 					}
 					break;
 
@@ -608,8 +958,15 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 					}
 					break;
 
+				case Rml::EventId::Focus:
+					// Tab walks the elements on the stage, and the one that takes the focus is picked.
+					if (Rml::Element const * box = Stage_Box(target); box != nullptr && Box_Index(box) != Data.State.Selected) {
+						Queue("select", Box_Index(box));
+					}
+					break;
+
 				case Rml::EventId::Keydown:
-					if (On_Outline(event.GetTargetElement()) && Nudge(event)) {
+					if (Stage_Box(target) != nullptr && Key(event)) {
 						event.StopPropagation();
 						return;
 					}
@@ -627,20 +984,54 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			return((int)std::lround(event.GetParameter<float>(name, 0.0f)));
 		}
 
-		static bool On_Outline(Rml::Element const * element)
+		static bool Has_Ancestor_Id(Rml::Element const * element, char const * id)
 		{
 			for (; element != nullptr; element = element->GetParentNode()) {
-				if (element->GetId() == "outline-hit") {
+				if (element->GetId() == id) {
 					return(true);
 				}
 			}
 			return(false);
 		}
 
-		// The arrow keys move the outlined element one unit, ten with Shift.
-		bool Nudge(Rml::Event const & event)
+		static Rml::Element const * Stage_Box(Rml::Element const * element)
 		{
-			int const step = event.GetParameter<bool>("shift_key", false) ? 10 : 1;
+			for (; element != nullptr; element = element->GetParentNode()) {
+				if (element->IsClassSet("hud-box")) {
+					return(element);
+				}
+			}
+			return(nullptr);
+		}
+
+		static int Box_Index(Rml::Element const * box)
+		{
+			return(box->GetAttribute<int>("index", -1));
+		}
+
+		// Tells the presenter the size of the stage, the screen in a game and the mock's area at the menu, when it changes.
+		void Measure_Stage(void)
+		{
+			Rml::Element * const stage = (Document() != nullptr) ? Document()->GetElementById("stage") : nullptr;
+			if (stage == nullptr) {
+				return;
+			}
+			Rml::Vector2f const size = stage->GetBox().GetSize(Rml::BoxArea::Content);
+			int const width = (int)std::lround(size.x);
+			int const height = (int)std::lround(size.y);
+			if (width > 0 && height > 0 && (width != StageWidth || height != StageHeight)) {
+				StageWidth = width;
+				StageHeight = height;
+				Queue("stage", width, std::to_string(height).c_str());
+			}
+		}
+
+		// The arrow keys move the picked element one unit, ten with Shift; + and - change its size by 5 percent, 25 with Shift.
+		bool Key(Rml::Event const & event)
+		{
+			bool const shift = event.GetParameter<bool>("shift_key", false);
+			int const step = shift ? 10 : 1;
+			int const size = shift ? 25 : 5;
 			int dx = 0;
 			int dy = 0;
 			switch (event.GetParameter<int>("key_identifier", 0)) {
@@ -648,7 +1039,16 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 				case Rml::Input::KI_RIGHT: dx = step; break;
 				case Rml::Input::KI_UP: dy = -step; break;
 				case Rml::Input::KI_DOWN: dy = step; break;
-				default: return(false);
+				case Rml::Input::KI_OEM_PLUS:
+				case Rml::Input::KI_ADD:
+					Queue("scaleby", size);
+					return(true);
+				case Rml::Input::KI_OEM_MINUS:
+				case Rml::Input::KI_SUBTRACT:
+					Queue("scaleby", -size);
+					return(true);
+				default:
+					return(false);
 			}
 			Queue("nudge", dx, std::to_string(dy).c_str());
 			return(true);
@@ -656,6 +1056,8 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 
 		UIHudSettingsPresenterClass & Data;
 		bool Dragging = false;
+		int StageWidth = 0;
+		int StageHeight = 0;
 };
 
 }

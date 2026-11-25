@@ -212,6 +212,8 @@ bool Key_From_Name(std::string const & name, Rml::Input::KeyIdentifier & key)
 		{"shift", Rml::Input::KI_LSHIFT},
 		{"ctrl", Rml::Input::KI_LCONTROL},
 		{"alt", Rml::Input::KI_LMENU},
+		{"plus", Rml::Input::KI_OEM_PLUS},
+		{"minus", Rml::Input::KI_OEM_MINUS},
 	};
 	for (auto const & entry : keys) {
 		if (name == entry.Name) {

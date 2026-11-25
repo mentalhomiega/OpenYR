@@ -287,7 +287,7 @@ the cost ([PERFORMANCE.md](PERFORMANCE.md#radar-at-screen-resolution)).
 `[Options] HudSeparateParts=yes` lets each of the build panel's four parts be moved, sized, faded and hidden on its own, in the
 modern interface style with `HudFramework=yes`. The default `no` keeps the panel one element: the parts take no settings, the
 Interface page does not list them, and the screen, the logs and the settings file are the same as without the switch. The switch
-is on the Interface page, labelled as experimental; it is off by default while we try it out.
+is under Advanced on the Interface page, labelled as experimental; it is off by default while we try it out.
 
 | Part | Settings section | What it carries |
 |---|---|---|
@@ -299,7 +299,7 @@ is on the Interface page, labelled as experimental; it is off by default while w
 The keys are those of every element (`OffsetX`, `OffsetY`, `Scale`, `Opacity`, `Visible`; see [Settings](#settings)), and a
 part's keys are written to the settings file only when they differ from the defaults.
 
-- **Place.** A part's offset counts from its place in the panel, so Reset element puts it back in the panel. The panel stays the
+- **Place.** A part's offset counts from its place in the panel, so Reset this part puts it back in the panel. The panel stays the
   group: moving or scaling the panel moves and scales every part, and a part moved on its own keeps its offset from its place in the
   panel. A part's `Scale` multiplies the panel's, held at the panel's top right corner. The panel's `Opacity` and `Visible` apply to
   every part on top of the part's own.
@@ -595,62 +595,127 @@ ignores them and stands at its default place, while `hudlayout` still reports th
 
 ### The Interface page
 
-The Interface page of the settings screen is made from the element table; no element has code of its own on it. It is a
-tab of the Settings screen in the modern menu style. In the classic menu style it opens from the Interface layout button
-of the options page at the main menu, and from the Interface button of the Game Controls dialog in a game. It holds:
+The Interface page of the settings screen arranges the HUD by dragging. It is made from the element table and the presets
+table (`Hud_Layout_Presets` in `code/hudelements.cpp`); no element has code of its own on it. It is a tab of the Settings
+screen in the modern menu style. In the classic menu style it opens from the Interface layout button of the options page at
+the main menu, and from the Interface button of the Game Controls dialog in a game. The page is a stage, where the elements
+are moved, and a panel at the right edge.
 
-- the `HudFramework` switch and the `HudSeparateParts` switch, each labelled as experimental, from their rows in `Settings[]`;
-  the second is greyed while the first is off;
-- the list of elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
-  its `Name` with the dashes turned to spaces). The build panel's parts are listed only while the `HudSeparateParts` switch on
-  the page is ticked, under the build panel, indented and marked by a bar at their left; unticking it takes them off the list
-  and picks the build panel if a part was picked;
-- the controls of the picked element: horizontal and vertical position, size, opacity and whether it is shown, each only
-  when the element's `Settings` field names it, from the same generated rows the settings file keys are made from;
-- Reset element, which puts back the picked element's defaults, and Reset all, which puts back every element's and every part's,
-  whatever the list shows: the parts of the build panel and the elements the interface style does not show are reset too. Neither
-  changes the two switches. A reset is kept by OK and undone by Back, like any other change on the page.
+#### The stage
 
-An element whose settings are ignored stays in the list with a one-line reason under its name, struck through, and its
-controls are greyed. The reason is "Turn on the document-drawn HUD to use these settings." while the switch on the page is
-off, a note that the classic interface draws the element itself when its kind in the interface style is `old`, and a note
-that the interface style does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
+In a game the stage is the screen itself, over the real HUD. At the main menu it is a mock of the screen at the current frame
+size, in the interface style the page has chosen, fitted into the room between the tab column and the panel: each element
+that takes settings is a filled box, the elements that take none are darker boxes, and an element that covers more than a
+quarter of the screen, such as the performance overlay's area, is an outline only.
+
+Each element that takes settings and is listed (below) is a box on the stage. The boxes stand in table order, so a part of the
+build panel stands over the panel and takes the press, except that an element covering more than a quarter of the screen
+stands under the rest, and the picked element stands over all of them, so a press on it drags it even where one of its parts
+lies over it. Every state reads without colour:
+
+| State | How it shows |
+|---|---|
+| Pointed at, or holding the keyboard | A solid white outline on a black edge, and the element's name in a framed tag above it (below it near the top of the stage). |
+| Picked | A dashed rectangle with a bracket at each corner, drawn in white with a black edge; the name tag with a thicker frame and bold text; a square handle at one corner. |
+| Locked (its settings do nothing now) | Dimmer, and the name ends with "(locked)". It takes no drag and has no handle. |
+| Lined up during a drag | A white guide line with a black edge across the stage, and the panel names the line. |
+
+- **Press and drag.** A press on a box picks the element and starts a drag. The offsets follow the pointer in whole interface
+  units, at the mock's scale at the menu. An edge or the centre of the element lines up with a line of the screen within 6
+  units and with a line of another element within 4: an edge of the screen with the same edge of the element and the screen's
+  centre with its centre, and the edges and the centre of every other element on the stage, except those inside the dragged
+  one, which move with it. The 4 units are less than the 6 the built-in layout leaves between elements, so an element dragged
+  from its own place does not jump onto its neighbour, and an axis the pointer has not moved along does not line up. Either edge of the element meets either
+  edge of another, so two elements can line up or meet; a centre meets only a centre. At least 16 units of the element (or all
+  of a smaller one) stay on the screen. A part of the build panel is outlined and dragged by its frame, so the frame lines up.
+- **Resize.** The handle stands at the corner away from the edges the element's place is held by, so the timers, held by
+  their bottom left corner, have it at the top right. Dragging it changes the element's `Scale` by the share its box grew along
+  the axis the pointer moved further, in steps of 5 percent, within the setting's limits; the held edges stay where they are.
+- **Keys.** Tab moves the keyboard from box to box in the order above, and the box that takes it is picked. The arrow keys move
+  the picked element 1 unit, and 10 with Shift; plus and minus change its size by 5 percent, and 25 with Shift. Keys move
+  without lining up.
+- **Small elements.** An element with no size now, such as the timers with none running, is a box of 48 by 14 units held to
+  the same edge.
+
+#### The panel
+
+From the top:
+
+- a line on how to drag, resize and use the keys;
+- while the `HudFramework` switch is off, a notice that moving and resizing need the document-drawn HUD, with a Turn it on
+  button that ticks the switch;
+- **Layout**: a button for each preset, with "In use" under the name of the one in use and a thicker frame, or "Apply". A line
+  under them says "In use:" and the preset, or that the layout is the player's own and in which interface style. In a game, a
+  second line says when the chosen interface style takes over (below);
+- **Selected part**: the picked element's name, its description (the table's `Description`), the reason its settings do
+  nothing when they do nothing, a line with its place in interface units, size and opacity, such as "Left 6, top 654 of
+  1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity
+  and shown controls, each only when the element's `Settings` field names it, from the same generated rows the settings file
+  keys are made from; then the **Position** fold, closed when the page opens, with the horizontal and vertical position;
+  then Reset this part and Reset all parts;
+- **All parts**: the elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
+  its `Name` with the dashes turned to spaces). An element whose settings do nothing is struck through and tagged "locked".
+  The build panel's parts are listed only while the `HudSeparateParts` switch on the page is ticked, under the build panel,
+  indented and marked by a bar at their left; unticking it takes them off the list and the stage and picks the build panel if a
+  part was picked;
+- the **Advanced** fold, closed when the page opens, with the `HudFramework` and `HudSeparateParts` switches, each labelled as
+  experimental, from their rows in `Settings[]`; the second is greyed while the first is off;
+- the description of the control under the pointer, and Back and OK.
+
+The reasons are "Turn on the document-drawn HUD to use these settings." while the switch on the page is off, a note that the
+classic interface draws the element itself when its kind in the interface style is `old`, and a note that the interface style
+does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply
+in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
+
+Reset this part puts back the picked element's defaults, and Reset all parts puts back every element's and every part's,
+whatever the list shows: the parts of the build panel and the elements the interface style does not show are reset too.
+Neither changes the two switches or the interface style. A reset is kept by OK and undone by Back, like any other change on
+the page.
+
+#### Presets
+
+| Preset | Interface style | Elements |
+|---|---|---|
+| Modern compact | Modern | Every element at its defaults. |
+| Classic sidebar | Classic | Every element at its defaults. |
+
+A preset puts every element back as Reset all parts does and picks its interface style. A preset reads as in use while the
+chosen style is its style and every element is at its defaults; a mod's defaults count as the defaults. The interface style is
+the choice of the Graphics page's Modern in-game interface box, so a preset changes that box and that page's quality preset
+follows it. The Interface page opened on its own, in the classic menu style, keeps the choice itself and OK writes it. The
+style takes effect as a change of that box does: when the settings close at the main menu, where the mock shows the chosen
+style at once, and on the way back to the main menu in a game, where the page says so and the stage keeps the running style.
+
+#### Live changes, saving and fit
 
 The sliders' ranges change with the element picked, and a slider that clamps a value its document gave it reports a change. The
 page's view drops changes reported while the shell updates the document or before the page is shown (`IgnoreModelChanges`), so
 opening the page or picking an element never rewrites a stored setting (`interface-page-open-keeps`).
 
 Each change goes through the settings preview hook: the page previews the changed key, so the element moves, grows or
-fades on the screen as the control moves, and Back reverts every preview. OK keeps the settings of every element and the
-switch, and the settings are saved when the Settings screen closes.
-
-In a game the page leaves the screen clear. The picked element is marked by a dashed rectangle with a bracket at each
-corner and its name above it, drawn as shapes in white with a black edge, so it reads without colour. Dragging the
-outline moves the element: the offsets follow the pointer in whole interface units, a screen edge or the screen's
-centre pulls the element's matching edge or centre when it is within 6 units, and at least 16 units of the element
-(or all of a smaller one) stay on the screen. With the outline focused, the arrow keys move the element 1 unit, and
-Shift 10. A part of the build panel is outlined and dragged by its frame, so the frame snaps to the screen's edges. An element with no size now, such as the timers with none running, is marked as a box of 48 by 14 units held
-to the same edge. At the main menu the page draws a mock of the screen at the current frame size instead, with the
-build panel, the elements that take settings, and the picked one marked in the same way. The mock follows the controls
-as the outline does. The mock does not take a drag.
+fades on the screen as the control moves or the box is dragged, and Back reverts every preview. OK keeps the settings of every
+element and the switches, and the settings are saved when the Settings screen closes.
 
 In a game in the modern menu style the page is a tab column at the left edge and the settings panel at the right. When the
 picked element reaches under the tab column, both go to the right edge, the tab column beside the panel; when it reaches
 under the panel, both go to the left edge, the panel beside the tab column. An element under both leaves the page where
-it is (`interface-page-dock`).
+it is (`interface-page-dock`). An element under the panel that is not picked is reached from the list.
 
-The page fits at 800x600, 1280x720, 1920x1080 and 3840x2160, in the menu and in a game: the Back and OK buttons stand at the
-panel's bottom edge, each slider's value stays inside the panel, and the element list takes the height the controls leave, down
+The page fits at 1280x720, 1920x1080 and 3840x2160, in the menu and in a game: the Back and OK buttons stand at the
+panel's bottom edge, each slider's value stays inside the panel, and the element list takes the height the rest leaves, down
 to three rows. Below that the part above the footer scrolls. `interface-page-fit` and `interface-page-fit-ingame` pin the
 boxes with `ui inside`.
 
 The scripts `interface-reset-moved`, `interface-reset-parts-toggled`, `interface-reset-stored`, `interface-reset-dragged` and
-`interface-reset-drag-end` pin Reset all and Reset element, with the parts switch ticked, unticked after the moves and off while
-the settings file already holds moved parts.
+`interface-reset-drag-end` pin Reset all parts and Reset this part, with the parts switch ticked, unticked after the moves and
+off while the settings file already holds moved parts.
 
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
-`interface-page-classic-ingame`, `interface-page-classic-sidebar` and `interface-page-dock` in `tests/autotest/`.
+`interface-page-classic-ingame`, `interface-page-classic-sidebar`, `interface-page-dock`, `interface-arrange-menu` (a drag and
+a resize on the mock, Reset this part and the presets with the Graphics page's box) and `interface-arrange-keys` (the keys,
+Tab and a drag that lines up with the command bar, in a game) in `tests/autotest/`, and the presenter's unit test in
+`tests/uishell`.
 
 ## Restyling the HUD from a mod
 
@@ -701,7 +766,7 @@ that limit. The log lists the first 100 findings of a file. The key list is chec
 `inicheck-catalog.tsv`. The test mods in `tests/autotest/hud-mod-*` show each case.
 
 The settings the player sees stand on top of the mod's defaults. A key the player has not changed takes the mod's
-default, Reset element on the Interface page returns the mod's default, and a saved settings file leaves out a value
+default, Reset this part on the Interface page returns the mod's default, and a saved settings file leaves out a value
 that equals the mod's default, so a mod's change of default reaches a player who never moved the element. A player's
 own value, including one equal to the built-in default, stays in the file.
 

@@ -32,6 +32,8 @@ ui wait 300
 ui drag outline-hit 30 40
 ui wait 400
 ui hudlayout
+ui click advanced-fold
+ui wait 300
 ui click hud-parts
 ui wait 300
 ui hudlayout

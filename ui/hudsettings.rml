@@ -7,9 +7,11 @@
 
 	See LICENSE.md for applicable additional terms and warranty disclaimers.
 
-	The Interface page: the HUD elements that take settings and the controls of the one picked. In a game the
-	page leaves the screen clear, outlines the element picked and lets it be dragged; at the main menu a mock of
-	the screen shows where it stands.
+	The Interface page. The stage shows the HUD elements that take settings: in a game it is the screen
+	itself, over the real HUD, and at the main menu a mock of the screen. Each element on it is a box that
+	can be pressed and dragged, resized by its corner handle and moved with the keys. The panel beside it
+	holds the layout presets, the controls of the element picked, the list of elements and, folded, the
+	two switches.
 -->
 <rml>
 <head>
@@ -22,31 +24,47 @@
 </head>
 <body template="dialog" class="page-settings page-hud settings-backdrop" reveal="none" data-model="hudsettings" data-class-ingame="ingame" data-class-dock-right="dockright" data-class-dock-left="dockleft">
 	<div id="hudstage">
-		<div id="outline" data-if="ingame">
+		<p id="stage-caption" class="setting-preview-caption" data-if="!ingame">{{preview.caption}}</p>
+		<div id="stage">
 			<div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div>
-			<div id="outline-hit" data-attr-class="hitclasses" data-style-left="hitleft" data-style-top="hittop" data-style-width="hitwidth" data-style-height="hitheight"><span id="outline-name">{{preview.caption}}</span></div>
-		</div>
-		<div id="schematic" data-if="!ingame">
-			<p class="setting-preview-caption">{{preview.caption}}</p>
-			<div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div>
+			<div data-for="box : boxes" data-attr-id="box.id" data-attr-class="box.classes" data-attr-index="box.index" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height"><div class="edge"></div><span class="name">{{box.label}}</span><div class="grip" data-attr-id="box.grip"></div></div>
 		</div>
 	</div>
 	<div id="hudpanel">
 		<div id="hudscroll">
-			<label class="check setting" id="switch-hud-framework" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
-			<label class="check setting" id="switch-hud-parts" data-if="parts.label != ''" data-attr-desc="parts.tip"><span class="caption">{{parts.label}}</span><input type="checkbox" id="hud-parts" data-attrif-checked="parts.on" data-attrif-disabled="parts.disabled" data-event-click="queue('hudparts', parts.on ? 0 : 1)"/></label>
-			<p class="section">Elements</p>
-			<div id="elements" class="list"><div class="rows">
-				<div class="item" data-for="entry : elements" data-if="entry.listed" data-class-part="entry.part" data-attr-id="entry.id" data-attr-desc="entry.reason" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="reason" data-if="entry.reason != ''">{{entry.reason}}</span></div>
-			</div></div>
+			<p id="hud-hint">Drag a part of the HUD to move it and its corner handle to resize it. Tab picks the next part; then the arrow keys move it and + and - resize it.</p>
+			<div id="framework-notice" data-if="!framework.on"><p>Moving and resizing the HUD needs the document-drawn HUD, which is still experimental.</p><button id="framework-on" data-event-click="queue('hudframework', 1)">Turn it on</button></div>
+			<p class="section">Layout</p>
+			<div id="presets">
+				<button data-for="preset : presets" data-attr-id="preset.id" data-class-current="preset.current" data-attr-desc="preset.description" data-event-click="queue('preset', it_index)"><span class="preset-name">{{preset.label}}</span><span class="preset-state">{{preset.current ? 'In use' : 'Apply'}}</span></button>
+			</div>
+			<p id="preset-note" class="note-line">{{presetnote}}</p>
+			<p id="style-note" class="note-line" data-if="stylenote != ''">{{stylenote}}</p>
+			<p class="section">Selected part</p>
+			<div id="picked">
+				<p id="picked-name" data-class-ignored="reason != ''">{{name}}</p>
+				<p id="picked-description">{{description}}</p>
+				<p id="picked-reason" data-if="reason != ''">{{reason}}</p>
+				<p id="picked-status" data-if="reason == ''">{{status}}</p>
+				<p id="picked-snap" data-if="snap != ''">{{snap}}</p>
+			</div>
 			<div id="controls">
 				<template src="setting-rows"/>
 			</div>
-			<p id="description">Point at a setting or select it to read what it does. In a game, drag the outlined element to place it, or use the arrow keys with the outline selected.</p>
 			<div id="hud-buttons">
-				<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')">Reset element</button>
-				<button id="reset-all" data-event-click="queue('resetall')">Reset all</button>
+				<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')" desc="Puts the selected part back where the interface style places it, at its natural size.">Reset this part</button>
+				<button id="reset-all" data-event-click="queue('resetall')" desc="Puts every part of the HUD back where the interface style places it, at its natural size. The two switches under Advanced stay as they are.">Reset all parts</button>
 			</div>
+			<p class="section">All parts</p>
+			<div id="elements" class="list"><div class="rows">
+				<div class="item" data-for="entry : elements" data-if="entry.listed" data-class-part="entry.part" data-attr-id="entry.id" data-attr-desc="entry.reason" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="state" data-if="entry.ignored">locked</span></div>
+			</div></div>
+			<div id="advanced">
+				<button class="fold" id="advanced-fold" data-event-click="queue('advanced', advanced ? 0 : 1)" desc="Shows or hides the switches that turn the document-drawn HUD and the separate build panel parts on and off.">{{advanced ? '[-] Hide advanced' : '[+] Show advanced'}}</button>
+				<label class="check setting" id="switch-hud-framework" data-if="advanced" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
+				<label class="check setting" id="switch-hud-parts" data-if="advanced && parts.label != ''" data-attr-desc="parts.tip"><span class="caption">{{parts.label}}</span><input type="checkbox" id="hud-parts" data-attrif-checked="parts.on" data-attrif-disabled="parts.disabled" data-event-click="queue('hudparts', parts.on ? 0 : 1)"/></label>
+			</div>
+			<p id="description">Point at a setting or select it to read what it does.</p>
 		</div>
 		<div id="hud-footer">
 			<button id="footer-cancel" class="big" data-event-click="queue('cancel')">Back</button>

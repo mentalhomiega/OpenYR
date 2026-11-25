@@ -45,16 +45,19 @@ namespace
 // The rows every element's settings are made from. An element takes the rows whose bit its Settings field holds.
 constexpr char const * INTERFACE_PAGE = "interface";
 
+// The position rows fold away on the Interface page, where dragging the element is the usual way to place it.
+constexpr char const * POSITION_FOLD = "Position";
+
 constexpr Setting<HudElementSettings> Setting_Rows[] = {
 	{ .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096,
 		.Page = INTERFACE_PAGE, .Label = "Horizontal position",
-		.Tip = "Moves the element right, or left below zero, in interface units. One unit is one pixel of the interface before it is scaled." },
+		.Tip = "Moves the element right, or left below zero, in interface units. One unit is one pixel of the interface before it is scaled.", .Fold = POSITION_FOLD },
 	{ .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096,
 		.Page = INTERFACE_PAGE, .Label = "Vertical position",
-		.Tip = "Moves the element down, or up below zero, in interface units." },
+		.Tip = "Moves the element down, or up below zero, in interface units.", .Fold = POSITION_FOLD },
 	{ .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400,
 		.Page = INTERFACE_PAGE, .Label = "Size",
-		.Tip = "The element's size in percent of its natural size.", .Unit = "%" },
+		.Tip = "The element's size in percent of its natural size. Dragging the corner handle of the element changes it too.", .Unit = "%" },
 	{ .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100,
 		.Page = INTERFACE_PAGE, .Label = "Opacity",
 		.Tip = "How solid the element is. At 0 the map shows through it completely.", .Unit = "%" },
@@ -106,7 +109,8 @@ class GeneratedRowsClass
 					if ((element.Settings & Setting_Row_Bits[row]) != 0) {
 						Setting<HudElementSettings> setting = Setting_Rows[row];
 						setting.Section = Sections[element.Id].c_str();
-						setting.Group = Labels[element.Id].c_str();
+						// A folded row takes a group of its own, since a page shows each group whole, in or out of a fold.
+						setting.Group = (setting.Fold != nullptr) ? setting.Fold : Labels[element.Id].c_str();
 						Rows[element.Id].push_back(setting);
 						RowIndex[element.Id].push_back(row);
 					}

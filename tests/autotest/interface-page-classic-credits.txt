@@ -1,8 +1,8 @@
 ; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-page-classic-credits.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Classic`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|map|credits)|AUTOTEST settingsfile|UISCRIPT (click|set|drag|shot)|no such|Exception"
 ; The Interface page in a game in the classic interface style lists the credits readout and lets it be previewed like any other element: its sliders move, scale and fade the shown readout at once, its outline can be
-; dragged, and Reset element and Back put it back. The readout takes settings, so it carries no note that the classic interface draws it.
+; dragged, and Reset this part and Back put it back. The readout takes settings, so it carries no note that the classic interface draws it.
 ; Expected: the credits at 1112,0 168x16 and the map 0,0 1112x688; after offset-x -400 and offset-y 200 the credits at 712,200 and the map 0,0 1280x720; after scale 200 the credits 336x32 at 712,200; after a drag of the outline
-; by 40,-20 window pixels the credits at 752,180; after Reset element the first layout; after Back the first layout; the settings file holds HudCredits OffsetX 0 after Back.
+; by 40,-20 window pixels the credits at 756,180, their left edge lined up with the replay label's right edge 4 units past where the pointer left it; after Reset this part the first layout; after Back the first layout; the settings file holds HudCredits OffsetX 0 after Back.
 10 command CenterBase
 60 options
 ui wait 5000
