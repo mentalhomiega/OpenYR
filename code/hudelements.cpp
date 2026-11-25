@@ -118,14 +118,18 @@ constexpr HudElementType Elements[] = {
 		.Layer = LAYER_MAP,
 	},
 	{
-		.Id = HUD_BUILD_PANEL, .Name = "build-panel", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_BUILD_PANEL, .Name = "build-panel", .Label = "Build panel",
+		.Description = "The buttons, radar, credits and power, and the build area in one framed panel.",
+		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_SCREEN, END, END, 0, Fixed(HUD_PANEL_WIDTH)), At(HUD_SCREEN, START, START, 0, To(HUD_SCROLL_ARROWS, END, HUD_MARGIN)), HudTip::LEFT_OF_PANEL),
 		.Classic = Absent,
 		.Settings = ALL_SETTINGS, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		// The panel buttons and the options button as one centred row.
-		.Id = HUD_BUTTON_ROW, .Name = "button-row", .Label = "Buttons", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_BUTTON_ROW, .Name = "button-row", .Label = "Buttons",
+		.Description = "Place beacon, sell, power down, repair and the options button.",
+		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, CENTER, CENTER, 0, Fixed(PANEL_BUTTONS_WIDTH + OPTIONS_GAP + HUD_BUTTON_SIZE)), At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_BUTTON_SIZE))),
 		.Classic = Absent,
 		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
@@ -143,13 +147,17 @@ constexpr HudElementType Elements[] = {
 		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
-		.Id = HUD_RADAR, .Name = "radar", .Label = "Radar", .Kind = HudKind::GAME,
+		.Id = HUD_RADAR, .Name = "radar", .Label = "Radar",
+		.Description = "The map overview in its frame.",
+		.Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_BUTTON_ROW, END, START, 4, Fixed(RADAR_HEIGHT))),
 		.Classic = Reported(HudReport::CLASSIC_RADAR),
 		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
 	},
 	{
-		.Id = HUD_READOUTS, .Name = "readouts", .Label = "Credits and power", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_READOUTS, .Name = "readouts", .Label = "Credits and power",
+		.Description = "Your credits and the power your base makes and uses.",
+		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_RADAR, END, START, 4, Fixed(READOUTS_HEIGHT))),
 		.Classic = Absent,
 		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
@@ -157,7 +165,9 @@ constexpr HudElementType Elements[] = {
 	{
 		// The modern readout is a part of the build panel's document. The classic credits are the game's picture of the sidebar's
 		// top rows on a surface of its own, shown by a document that stands over the sidebar's.
-		.Id = HUD_CREDITS, .Name = "credits", .Label = "Credits", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_CREDITS, .Name = "credits", .Label = "Credits",
+		.Description = "Your credits at the top of the classic sidebar.",
+		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_READOUTS, START, START, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
 		.Classic = Laid_Out(At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::SIDE_WIDTH)), At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::CREDITS_HEIGHT))),
 		.Settings = ALL_SETTINGS, .ClassicOnlySettings = true, .Parent = HUD_READOUTS, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
@@ -170,7 +180,9 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The power bar, the tabs, the cameo grid and the scroll arrows as one part of the panel.
-		.Id = HUD_BUILD_AREA, .Name = "build-area", .Label = "Build area", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
+		.Id = HUD_BUILD_AREA, .Name = "build-area", .Label = "Build area",
+		.Description = "The power bar, the tabs, the buildings and units you can build and their scroll buttons.",
+		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, To(HUD_CAMEO_GRID, END, 0)), At(HUD_READOUTS, END, START, 6, To(HUD_SCROLL_ARROWS, END, 0))),
 		.Classic = Absent,
 		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .PartOnly = true,
@@ -203,7 +215,9 @@ constexpr HudElementType Elements[] = {
 	{
 		// The classic sidebar column, which holds the credits, the classic radar, buttons, tabs and cameos. The game draws
 		// it on the sidebar surface.
-		.Id = HUD_SIDEBAR, .Name = "sidebar", .Label = "Sidebar", .Kind = HudKind::GAME,
+		.Id = HUD_SIDEBAR, .Name = "sidebar", .Label = "Classic sidebar",
+		.Description = "The whole classic sidebar: radar, buttons, tabs, cameos and power bar.",
+		.Kind = HudKind::GAME,
 		.Modern = Absent,
 		.Classic = Laid_Out(At(HUD_SCREEN, END, END, 0, Fixed(SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, START, START, 0, Match(HUD_SCREEN, 0)), HudTip::UNDER_POINTER),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_PANEL, .TakesClicks = true,
@@ -211,21 +225,27 @@ constexpr HudElementType Elements[] = {
 	{
 		// The modern bar is a document of its own. The classic strip is the game's picture of it on a surface of its own, shown
 		// by a document, along the bottom left of the screen as wide as the map is without the sidebar.
-		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Label = "Command bar", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_COMMAND_BAR, .Name = "command-bar", .Label = "Command bar",
+		.Description = "The command buttons in the bottom left corner.",
+		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::COMMAND_BAR_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(COMMAND_BAR_FRAME_HEIGHT)), HudTip::ABOVE_ELEMENT),
 		.Classic = Laid_Out(At(HUD_SCREEN, START, START, 0, Match(HUD_SCREEN, -SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, END, END, 0, Fixed(SidebarClass::COMMAND_BAR_HEIGHT)), HudTip::UNDER_POINTER),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
 	},
 	{
 		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right of the map, left of the sidebar.
-		.Id = HUD_TIMERS, .Name = "timers", .Label = "Timers", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_TIMERS, .Name = "timers", .Label = "Superweapon timers",
+		.Description = "The superweapon and mission countdowns.",
+		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, -TIMERS_ABOVE_BOTTOM, Measured(HudMeasure::TIMER_HEIGHT))),
 		.Classic = Laid_Out(At(HUD_SCREEN, END, END, -(SidebarClass::SIDE_WIDTH + CLASSIC_TIMERS_INSET), Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::TIMER_HEIGHT))),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_TIMERS,
 	},
 	{
 		// Chat and EVA text at the top left of the map, and the chat edit line. The classic map stops left of the sidebar.
-		.Id = HUD_MESSAGES, .Name = "messages", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_MESSAGES, .Name = "messages", .Label = "Messages",
+		.Description = "Chat, announcer text and mission messages.",
+		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, 0, To(HUD_SCREEN, END, 0)), At(HUD_SCREEN, START, START, 0, Fixed(MESSAGES_HEIGHT))),
 		.Classic = Laid_Out(At(HUD_SCREEN, START, START, 0, To(HUD_SCREEN, END, -SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP, Fixed(MESSAGES_HEIGHT))),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_MESSAGES,
@@ -237,19 +257,25 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The ShowFPS counts: the render rate and the game rate.
-		.Id = HUD_FPS, .Name = "fps", .Label = "Frame rate counts", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_FPS, .Name = "fps", .Label = "Frame rate counts",
+		.Description = "The frame rate numbers, shown while Show FPS is on.",
+		.Kind = HudKind::DOCUMENT,
 		.Modern = Fps_Placement, .Classic = Fps_Placement,
 		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},
 	{
 		// The ShowFrameGraph graph, under the counts. The game draws it on the frame.
-		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Label = "Frame time graph", .Kind = HudKind::GAME,
+		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Label = "Frame time graph",
+		.Description = "The graph of recent frame times, shown while the frame graph is on.",
+		.Kind = HudKind::GAME,
 		.Modern = Frame_Graph_Placement, .Classic = Frame_Graph_Placement,
 		.Settings = ALL_SETTINGS, .Layer = LAYER_DIAGNOSTICS,
 	},
 	{
 		// The label of a replay, centred on the map at its top.
-		.Id = HUD_REPLAY_LABEL, .Name = "replay-label", .Kind = HudKind::DOCUMENT,
+		.Id = HUD_REPLAY_LABEL, .Name = "replay-label", .Label = "Replay title",
+		.Description = "The name of the replay, shown while one plays.",
+		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Fixed(REPLAY_LABEL_WIDTH)), At(HUD_SCREEN, START, START, REPLAY_LABEL_TOP, Fixed(REPLAY_LABEL_HEIGHT))),
 		.Classic = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, -SidebarClass::SIDE_WIDTH / 2, Fixed(REPLAY_LABEL_WIDTH)), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP + REPLAY_LABEL_TOP, Fixed(REPLAY_LABEL_HEIGHT))),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_REPLAY_LABEL,
@@ -257,7 +283,9 @@ constexpr HudElementType Elements[] = {
 	{
 		// Dear ImGui windows at the window's own resolution. The box is the part of the map they may cover: clear of the
 		// build panel in the modern style, the sidebar and the command strip in the classic one.
-		.Id = HUD_PERF_OVERLAY, .Name = "perf-overlay", .Kind = HudKind::GAME,
+		.Id = HUD_PERF_OVERLAY, .Name = "perf-overlay", .Label = "Performance overlay",
+		.Description = "The frame rates and timings overlay, shown while it is turned on.",
+		.Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, To(HUD_BUILD_PANEL, START, -HUD_MARGIN)), At(HUD_SCREEN, START, START, HUD_MARGIN, To(HUD_SCREEN, END, -HUD_MARGIN))),
 		.Classic = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, To(HUD_SCREEN, END, -(SidebarClass::SIDE_WIDTH + HUD_MARGIN))), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP + HUD_MARGIN, To(HUD_SCREEN, END, -(SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN)))),
 		.Settings = ALL_SETTINGS, .Layer = LAYER_PERF_OVERLAY,
@@ -303,6 +331,20 @@ constexpr HudElementType Elements[] = {
 	},
 };
 
+// The Interface page's presets, in the order it shows them.
+constexpr HudLayoutPreset Layout_Presets[] = {
+	{
+		.Name = "modern", .Label = "Modern compact",
+		.Description = "The map fills the screen, with a compact build panel in the top right corner.",
+		.Modern = true,
+	},
+	{
+		.Name = "classic", .Label = "Classic sidebar",
+		.Description = "The Yuri's Revenge sidebar down the right side of the screen.",
+		.Modern = false,
+	},
+};
+
 static_assert(std::size(Elements) == HUD_ELEMENT_COUNT, "HudElementId and the element table must list the same elements");
 
 constexpr bool Elements_In_Id_Order(void)
@@ -334,4 +376,10 @@ static_assert(Part_Count() == HUD_PANEL_PARTS, "HudLayout::Parts holds a rectang
 std::span<HudElementType const> Hud_Builtin_Elements(void)
 {
 	return(Elements);
+}
+
+
+std::span<HudLayoutPreset const> Hud_Layout_Presets(void)
+{
+	return(Layout_Presets);
 }

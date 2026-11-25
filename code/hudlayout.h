@@ -180,6 +180,8 @@ struct HudElementType
 	char const * Name = nullptr;
 	// The name a settings page shows, or null to make one from Name.
 	char const * Label = nullptr;
+	// What the element shows, in a sentence a settings page shows under its name, or null.
+	char const * Description = nullptr;
 	HudKind Kind = HudKind::OLD;
 	std::optional<HudKind> ClassicKind;	// What draws it in the classic style when that differs from Kind.
 	HudPlacementRule Modern;
@@ -251,6 +253,17 @@ std::string Hud_Element_Label(HudElementId id);
 
 // The elements that take settings, in table order.
 std::vector<HudElementId> Hud_Settable_Elements(void);
+
+// A starting layout the Interface page offers: an interface style with every element at its default settings.
+struct HudLayoutPreset
+{
+	char const * Name = nullptr;		// Stable, for the page's markup and autotests.
+	char const * Label = nullptr;
+	char const * Description = nullptr;
+	bool Modern = true;
+};
+
+std::span<HudLayoutPreset const> Hud_Layout_Presets(void);
 
 // Does the element take settings in the interface style? False for an element without settings and for one whose settings
 // apply to the other style only.
