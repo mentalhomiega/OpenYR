@@ -3452,9 +3452,10 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		};
 		Rml::Element * advanced = document->GetElementById("advanced");
 		Check(advanced != nullptr && gpu != nullptr && gpu->GetClientHeight() == 0.0f, "the graphics page opens with the Advanced rows hidden");
-		Check(advanced != nullptr && advanced->GetInnerRML().find("[+] Show Advanced") != Rml::String::npos, "the Advanced button says Show with a plus mark while closed");
+		Check(advanced != nullptr && advanced->GetInnerRML().find("Advanced") != Rml::String::npos && advanced->GetInnerRML().find("[+]") == Rml::String::npos
+			&& !advanced->IsClassSet("open"), "the Advanced button names the fold and has its closed mark, a triangle pointing right");
 		sync(advanced);
-		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1 && advanced != nullptr && advanced->GetInnerRML().find("[-] Hide Advanced") != Rml::String::npos && gpu != nullptr && gpu->GetClientHeight() > 0.0f, "pressing Advanced shows its rows, and the button says Hide with a minus mark");
+		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1 && advanced != nullptr && advanced->IsClassSet("open") && gpu != nullptr && gpu->GetClientHeight() > 0.0f, "pressing Advanced shows its rows, and the button takes its open mark, a triangle pointing down");
 		Check(gpu != nullptr && voxels != nullptr && !gpu->HasAttribute("disabled") && voxels->HasAttribute("disabled"), "the vehicle switches are greyed while GPU drawing is off");
 
 		sync(voxels);

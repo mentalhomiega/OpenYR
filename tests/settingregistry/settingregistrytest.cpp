@@ -566,11 +566,11 @@ void Test_Presets(void)
 	auto met = [](SettingCondition) { return(true); };
 	UI_Setting_Rows_Refresh(rows, met);
 	UISettingRow * fold = Row_Of(rows, "Advanced");
-	Check(fold != nullptr && fold->Kind == UISettingRowKind::FOLD && fold->Value == 0 && fold->ValueText == "[+] Show Advanced", "the Advanced fold starts closed and says what pressing it does");
+	Check(fold != nullptr && fold->Kind == UISettingRowKind::FOLD && fold->Value == 0 && !fold->On && fold->ValueText == "Advanced", "the Advanced fold starts closed and shows its name");
 	Check(Row_Of(rows, "GpuRender")->Hidden && Row_Of(rows, "GpuRender")->Classes.find("folded") != std::string::npos && !Row_Of(rows, "ZoomOutView")->Hidden && !Quality(rows)->Hidden, "a closed fold hides its rows, and the others show");
 	UI_Setting_Row_Execute(rows, "advanced", 1);
 	UI_Setting_Rows_Refresh(rows, met);
-	Check(Row_Of(rows, "Advanced")->ValueText == "[-] Hide Advanced" && !Row_Of(rows, "GpuRender")->Hidden, "opening the fold shows its rows");
+	Check(Row_Of(rows, "Advanced")->On && Row_Of(rows, "Advanced")->ValueText == "Advanced" && !Row_Of(rows, "GpuRender")->Hidden, "opening the fold shows its rows");
 	Check(!UI_Setting_Rows_Changed(rows), "opening a fold is not a change");
 	UI_Setting_Rows_Reset(rows);
 	Check(Row_Of(rows, "Advanced")->Value == 1, "Reset to defaults leaves the fold as it is");
