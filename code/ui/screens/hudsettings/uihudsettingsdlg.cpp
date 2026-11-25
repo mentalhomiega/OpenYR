@@ -21,6 +21,7 @@
 #include "video.h"
 
 #include <algorithm>
+#include <utility>
 
 
 namespace
@@ -43,7 +44,8 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 		{
 			std::vector<UIHudElementType> elements;
 			for (HudElementId id : Hud_Settable_Elements()) {
-				elements.push_back({ (int)id, Hud_Element(id).Name, Hud_Element_Label(id), Hud_Element(id).Part });
+				HudElementType const & element = Hud_Element(id);
+				elements.push_back({ (int)id, element.Name, Hud_Element_Label(id), element.Part, (element.Description != nullptr) ? element.Description : "" });
 			}
 			return(elements);
 		}
@@ -63,14 +65,16 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			return(Hud_Default_Settings((HudElementId)id));
 		}
 
-		virtual std::string Ignored_Reason(int id, bool framework) override
+		virtual std::string Ignored_Reason(int id, bool framework, bool modern) override
 		{
-			return(Hud_Settings_Ignored_Reason((HudElementId)id, Hud_Current_Input(true).Modern, framework));
+			return(Hud_Settings_Ignored_Reason((HudElementId)id, modern, framework));
 		}
 
-		virtual UIHudLayoutType Layout(void) override
+		virtual UIHudLayoutType Layout(bool modern) override
 		{
-			HudLayoutClass layout(Hud_Current_Input(true));
+			HudLayoutInput shown = Hud_Current_Input(true);
+			shown.Modern = modern;
+			HudLayoutClass layout(shown);
 			HudLayoutInput const & input = layout.Layout_Input();
 			UIHudLayoutType result;
 			result.Width = input.Width;
@@ -99,7 +103,8 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 					Grow_To_Minimum(box, Hud_Placement_Rule(element.Id, input.Modern));
 				}
 				if (box.Width > 0 && box.Height > 0) {
-					result.Boxes.push_back({ (int)element.Id, box.X, box.Y, box.Width, box.Height, settable });
+					HudPlacementRule const & rule = Hud_Placement_Rule(element.Id, input.Modern);
+					result.Boxes.push_back({ (int)element.Id, box.X, box.Y, box.Width, box.Height, settable, rule.X.Edge, rule.Y.Edge });
 				}
 			}
 			return(result);
@@ -118,6 +123,30 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 		virtual void Apply_Parts(bool on) override
 		{
 			Hud_Separate_Parts_Set(on);
+		}
+
+		virtual std::vector<UIHudPresetType> Presets(void) override
+		{
+			std::vector<UIHudPresetType> presets;
+			for (HudLayoutPreset const & preset : Hud_Layout_Presets()) {
+				presets.push_back({ preset.Name, preset.Label, preset.Description, preset.Modern });
+			}
+			return(presets);
+		}
+
+		virtual bool Running_Modern(void) override
+		{
+			return(Options.ModernInterface);
+		}
+
+		virtual bool Chosen_Modern(void) override
+		{
+			return(Options.IsModernInterfaceChosen);
+		}
+
+		virtual void Apply_Style(bool modern) override
+		{
+			Options.IsModernInterfaceChosen = modern;
 		}
 
 	private:
@@ -145,7 +174,7 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 UIHudSettingsEngineServiceClass _Service;
 
 
-std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(void)
+std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 {
 	std::vector<UISettingRow> const rows = UI_Setting_Rows(Option_Settings(), "interface", [](Setting<OptionsClass> const & setting) {
 		return(Setting_Value(setting, Options));
@@ -160,21 +189,21 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(void)
 			parts = row;
 		}
 	}
-	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts));
+	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style)));
 }
 
 }
 
 
-std::unique_ptr<UIHudSettingsPresenterClass> UI_Hud_Settings_New_Presenter(void)
+std::unique_ptr<UIHudSettingsPresenterClass> UI_Hud_Settings_New_Presenter(UIHudStyleLink style)
 {
-	return(New_Presenter());
+	return(New_Presenter(std::move(style)));
 }
 
 
 void UI_Hud_Settings_Dialog(void)
 {
-	std::unique_ptr<UIHudSettingsPresenterClass> presenter = New_Presenter();
+	std::unique_ptr<UIHudSettingsPresenterClass> presenter = New_Presenter(UIHudStyleLink());
 	std::unique_ptr<UIViewClass> view = UI_Hud_Settings_View(*presenter);
 	UI_Run_Modal(*view);
 	Options.Save_Settings();

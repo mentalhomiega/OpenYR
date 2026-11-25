@@ -7,9 +7,11 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-/* The Interface page. A panel stands at the right edge and the rest of the screen stays clear: in a game the
-   outline of the picked element is drawn there, and at the main menu a mock of the screen. The outline and the
-   mock are made of shapes, so they read without colour: dashes along the edges and a bracket at each corner. */
+/* The Interface page. A panel stands at the right edge and the rest of the screen is the stage: in a game the
+   screen itself, over the real HUD, and at the main menu a mock of the screen. Every state of an element on the
+   stage is told by shape and text as well as colour: a hovered one has a solid outline and its name, the picked
+   one a dashed outline with corner brackets, its name in a heavier frame and a corner handle, a locked one is
+   dimmer and its name says so, and a snap shows a guide line across the screen. */
 
 body.page-hud.settings-backdrop
 {
@@ -41,7 +43,7 @@ body.page-hud.settings-backdrop
 	pointer-events: none;
 }
 
-/* The elements at the left of the screen show through the tab column, and the outline stands over it. */
+/* The elements at the left of the screen show through the tab column, and the stage stands over it. */
 body.page-hud #tabs
 {
 	z-index: 0;
@@ -85,6 +87,35 @@ body.page-hud #tabs
 	pointer-events: none;
 }
 
+/* At the menu the stage is the room between the tab column and the panel; the mock is fitted into it. */
+.page-hud #stage
+{
+	position: absolute;
+	left: 245dp;
+	top: 40dp;
+	right: 420dp;
+	bottom: 20dp;
+	pointer-events: none;
+}
+
+.page-hud.ingame #stage
+{
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+.page-hud #stage-caption
+{
+	left: 245dp;
+	top: 16dp;
+	width: 615dp;
+	text-align: left;
+	line-height: 18dp;
+	color: #ffffff;
+}
+
 .page-hud #hudpanel
 {
 	position: absolute;
@@ -93,7 +124,7 @@ body.page-hud #tabs
 	bottom: 0;
 	width: 400dp;
 	box-sizing: border-box;
-	padding: 10dp 14dp 0 14dp;
+	padding: 8dp 14dp 0 14dp;
 	background-color: #0a0814f0;
 	border-left: 1dp #4d3d6b;
 	pointer-events: auto;
@@ -102,8 +133,8 @@ body.page-hud #tabs
 }
 
 /* The footer buttons stand at the panel's bottom edge on every screen size. Everything above them shares the rest of
-   the height: the element list takes what the controls leave, down to three rows, and below that the part above the
-   footer scrolls. */
+   the height: the element list takes what the rest leaves, down to three rows, and below that the part above the footer
+   scrolls. */
 body.page-hud #hudscroll
 {
 	flex: 1 1 0px;
@@ -118,6 +149,124 @@ body.page-hud #hudscroll > *
 	flex: 0 0 auto;
 }
 
+body.page-hud #hud-hint
+{
+	margin: 0 0 6dp 0;
+	font-size: 13dp;
+	line-height: 17dp;
+	color: #ffffff;
+}
+
+body.page-hud #framework-notice
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	margin: 0 0 4dp 0;
+	padding: 4dp 6dp 4dp 10dp;
+	border-left: 4dp #c8b8ff;
+	background-color: #2a2145;
+}
+
+body.page-hud #framework-notice p
+{
+	flex: 1 1 auto;
+	font-size: 13dp;
+	line-height: 16dp;
+}
+
+body.page-hud #framework-notice button
+{
+	flex: 0 0 auto;
+	width: 100dp;
+	height: 30dp;
+	margin: 0 0 0 8dp;
+}
+
+body.page-hud .section
+{
+	height: 20dp;
+	margin: 6dp 0 4dp 0;
+	line-height: 20dp;
+	font-size: 14dp;
+}
+
+/* Each preset is a button with its name and, under it, "In use" or "Apply". The one in use has a thick frame. */
+body.page-hud #presets
+{
+	display: flex;
+	flex-direction: row;
+	margin: 0 0 2dp 0;
+}
+
+body.page-hud #presets button
+{
+	flex: 1 1 0px;
+	white-space: nowrap;
+	height: 44dp;
+	margin: 0 6dp 0 0;
+	padding: 3dp 6dp;
+	box-sizing: border-box;
+	text-align: center;
+	border-width: 1dp;
+}
+
+body.page-hud #presets button.current
+{
+	border-width: 3dp;
+	border-color: #ffffff;
+}
+
+body.page-hud #presets .preset-name
+{
+	display: block;
+	font-size: 14dp;
+	line-height: 18dp;
+}
+
+body.page-hud #presets .preset-state
+{
+	display: block;
+	font-size: 11dp;
+	line-height: 14dp;
+}
+
+body.page-hud .note-line, body.page-hud #picked p
+{
+	margin: 0;
+	font-size: 12dp;
+	line-height: 16dp;
+}
+
+body.page-hud #style-note
+{
+	color: #ffffff;
+}
+
+body.page-hud #picked #picked-name
+{
+	font-size: 15dp;
+	line-height: 20dp;
+	color: #ffffff;
+}
+
+body.page-hud #picked #picked-name.ignored
+{
+	color: #8a82a6;
+	text-decoration: line-through;
+}
+
+body.page-hud #picked-reason, body.page-hud #picked-snap
+{
+	padding-left: 6dp;
+	border-left: 3dp #c8b8ff;
+}
+
+body.page-hud #controls
+{
+	margin: 4dp 0 0 0;
+}
+
 body.page-hud .setting
 {
 	display: flex;
@@ -125,7 +274,7 @@ body.page-hud .setting
 	align-items: center;
 	flex-wrap: nowrap;
 	width: 100%;
-	height: 30dp;
+	height: 28dp;
 	min-height: 0;
 	margin: 0 0 2dp 0;
 	padding: 1dp 6dp;
@@ -164,28 +313,76 @@ body.page-hud label.check.setting > input[type='checkbox']
 	margin: 0 10dp 0 0;
 }
 
-body.page-hud .section
+body.page-hud #controls .fold-row, body.page-hud #advanced .fold
 {
-	height: 24dp;
-	margin: 8dp 0 6dp 0;
-	line-height: 24dp;
-	font-size: 14dp;
+	margin: 2dp 0 4dp 0;
+}
+
+body.page-hud #controls .fold-row > button.fold, body.page-hud #advanced .fold
+{
+	height: 26dp;
+	line-height: 26dp;
+	font-size: 13dp;
+}
+
+body.page-hud #controls .folded
+{
+	display: none;
+}
+
+body.page-hud #advanced .fold
+{
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 0 12dp;
+	text-align: left;
+	background-color: #2a2145;
+	border: 2dp #8b78c4;
+	border-radius: 4dp;
+}
+
+body.page-hud #advanced .fold:hover, body.page-hud #advanced .fold:focus
+{
+	background-color: #3b2f63;
+	border-color: #c8b8ff;
+}
+
+body.page-hud #hud-buttons
+{
+	display: flex;
+	flex-direction: row;
+	margin: 2dp 0 0 0;
+}
+
+body.page-hud #hud-buttons button
+{
+	flex: 1 1 0px;
+	height: 28dp;
+	margin: 0 6dp 0 0;
+}
+
+body.page-hud #hud-buttons button:last-child
+{
+	margin-right: 0;
 }
 
 body.page-hud #elements
 {
 	width: 100%;
 	height: auto;
-	min-height: 96dp;
-	flex: 1 1 120dp;
-	margin-bottom: 4dp;
+	min-height: 84dp;
+	flex: 1 1 100dp;
+	margin-bottom: 6dp;
 }
 
 body.page-hud #elements .item
 {
+	display: flex;
+	flex-direction: row;
 	height: auto;
-	min-height: 28dp;
-	padding: 3dp 8dp;
+	min-height: 26dp;
+	padding: 2dp 8dp;
 }
 
 /* A part of the build panel stands indented under the panel, with a bar at its left, so the grouping shows by shape. */
@@ -197,15 +394,15 @@ body.page-hud #elements .item.part
 
 body.page-hud #elements .item .name
 {
-	display: block;
+	flex: 1 1 auto;
 	line-height: 22dp;
 }
 
-body.page-hud #elements .item .reason
+body.page-hud #elements .item .state
 {
-	display: block;
+	flex: 0 0 auto;
 	font-size: 12dp;
-	line-height: 15dp;
+	line-height: 22dp;
 	color: #b9aad6;
 }
 
@@ -217,29 +414,18 @@ body.page-hud #elements .item.ignored .name
 
 body.page-hud #description
 {
-	min-height: 54dp;
-	margin: 6dp 0 6dp 0;
+	min-height: 34dp;
+	margin: 4dp 0 4dp 0;
 	font-size: 13dp;
 	line-height: 17dp;
 }
 
-body.page-hud #hud-buttons, .page-hud #hud-footer
+.page-hud #hud-footer
 {
 	display: flex;
 	flex-direction: row;
-	margin: 0 0 8dp 0;
-}
-
-body.page-hud #hud-buttons button
-{
-	flex: 1 1 0px;
-	height: 30dp;
-	margin: 0 6dp 0 0;
-}
-
-body.page-hud #hud-footer
-{
 	justify-content: flex-end;
+	margin: 0 0 8dp 0;
 }
 
 body.page-hud #hud-footer button
@@ -249,18 +435,8 @@ body.page-hud #hud-footer button
 	margin: 0 0 0 10dp;
 }
 
-/* The outline in a game. The hit box is invisible; the marker is the shapes. */
-.page-hud #outline
-{
-	position: absolute;
-	left: 0;
-	top: 0;
-	width: 100%;
-	height: 100%;
-	pointer-events: none;
-}
-
-.page-hud #outline-hit
+/* An element on the stage. The box takes presses and the keys; its edge, name and handle show its state. */
+.page-hud .hud-box
 {
 	position: absolute;
 	pointer-events: auto;
@@ -268,17 +444,56 @@ body.page-hud #hud-footer button
 	cursor: move;
 }
 
-.page-hud #outline-hit.hidden
-{
-	display: none;
-}
-
-.page-hud #outline-name
+.page-hud .hud-box .edge
 {
 	position: absolute;
 	left: 0;
-	top: -22dp;
-	display: inline-block;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+.page-hud .hud-box.mock .edge
+{
+	background-color: #6a6388;
+	border: 1dp #b9aad6;
+}
+
+/* An element that covers much of the screen, such as the performance overlay's area, is an outline only, so the
+   elements under it stay in view. */
+.page-hud .hud-box.mock.large .edge
+{
+	background-color: transparent;
+}
+
+.page-hud .hud-box.mock.locked .edge
+{
+	background-color: #3a3550;
+	border-color: #6a6388;
+}
+
+.page-hud .hud-box:hover .edge, .page-hud .hud-box:focus .edge
+{
+	border: 2dp #ffffff;
+}
+
+.page-hud .hud-box:hover, .page-hud .hud-box:focus
+{
+	border: 1dp #000000;
+}
+
+.page-hud .hud-box.locked
+{
+	opacity: 0.7;
+	cursor: default;
+}
+
+.page-hud .hud-box .name
+{
+	display: none;
+	position: absolute;
+	left: 0;
+	top: -25dp;
 	padding: 1dp 6dp;
 	font-size: 13dp;
 	line-height: 17dp;
@@ -288,15 +503,69 @@ body.page-hud #hud-footer button
 	border: 1dp #ffffff;
 }
 
-.page-hud #outline-hit.below #outline-name
+.page-hud .hud-box.name-below .name
 {
 	top: auto;
-	bottom: -22dp;
+	bottom: -25dp;
 }
 
-.page-hud #outline-hit:focus #outline-name
+.page-hud .hud-box:hover .name, .page-hud .hud-box:focus .name, /* The picked element stands over the rest, so a press on it drags it even where one of its parts lies over it. */
+.page-hud .hud-box.selected
+{
+	z-index: 1;
+}
+
+.page-hud .hud-box.selected .name
+{
+	display: block;
+}
+
+.page-hud .hud-box.selected .name
 {
 	border-width: 2dp;
+	font-weight: bold;
+}
+
+.page-hud .hud-box.selected.locked .edge
+{
+	border: 3dp #ffffff;
+}
+
+/* The corner handle of the picked element, at the corner away from the edges its place is held by. */
+.page-hud .hud-box .grip
+{
+	display: none;
+	position: absolute;
+	right: -7dp;
+	bottom: -7dp;
+	width: 14dp;
+	height: 14dp;
+	box-sizing: border-box;
+	background-color: #ffffff;
+	border: 2dp #000000;
+	cursor: move;
+}
+
+.page-hud .hud-box.selected .grip
+{
+	display: block;
+}
+
+.page-hud .hud-box.selected.locked .grip
+{
+	display: none;
+}
+
+.page-hud .hud-box.grip-left .grip
+{
+	left: -7dp;
+	right: auto;
+}
+
+.page-hud .hud-box.grip-top .grip
+{
+	top: -7dp;
+	bottom: auto;
 }
 
 .page-hud .mock-dash
@@ -310,22 +579,10 @@ body.page-hud #hud-footer button
 	background-color: #ffffff;
 }
 
-/* The mock at the main menu: the screen's outline, the panel and the elements, with the picked one marked. */
-.page-hud #schematic
+.page-hud .mock-guide
 {
-	position: absolute;
-	left: 240dp;
-	top: 60dp;
-	width: 360dp;
-	height: 240dp;
-}
-
-.page-hud #schematic .setting-preview-caption
-{
-	width: 360dp;
-	text-align: left;
-	line-height: 16dp;
-	color: #ffffff;
+	background-color: #ffffff;
+	border: 1px #000000;
 }
 
 .page-hud .mock-screen
@@ -337,14 +594,4 @@ body.page-hud #hud-footer button
 .page-hud .mock-context
 {
 	background-color: #3a3550;
-}
-
-.page-hud .mock-settable
-{
-	background-color: #6a6388;
-}
-
-.page-hud .mock-selected
-{
-	background-color: #9a90c0;
 }

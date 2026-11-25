@@ -4362,8 +4362,8 @@ namespace
 {
 
 constexpr Setting<HudElementSettings> Hud_Test_Rows[] = {
-	{ .Section = "HudOne", .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "One", .Label = "Horizontal position" },
-	{ .Section = "HudOne", .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "One", .Label = "Vertical position" },
+	{ .Section = "HudOne", .Key = "OffsetX", .Number = &HudElementSettings::OffsetX, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "Position", .Label = "Horizontal position", .Fold = "Position" },
+	{ .Section = "HudOne", .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "Position", .Label = "Vertical position", .Fold = "Position" },
 	{ .Section = "HudOne", .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400, .Page = "interface", .Group = "One", .Label = "Size", .Unit = "%" },
 	{ .Section = "HudOne", .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100, .Page = "interface", .Group = "One", .Label = "Opacity", .Unit = "%" },
 	{ .Section = "HudOne", .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true, .Page = "interface", .Group = "One", .Label = "Show this element" },
@@ -4400,25 +4400,35 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 			Settings_Reset(std::span<Setting<HudElementSettings> const>(Hud_Test_Rows), defaults);
 			return(defaults);
 		}
-		virtual std::string Ignored_Reason(int id, bool framework) override
+		virtual std::string Ignored_Reason(int id, bool framework, bool) override
 		{
 			return(!framework ? "Turn it on." : (id == 6 ? "Drawn by the classic interface." : ""));
 		}
-		virtual UIHudLayoutType Layout(void) override
+		virtual UIHudLayoutType Layout(bool modern) override
 		{
 			UIHudLayoutType layout;
 			layout.Width = 1000;
 			layout.Height = 500;
 			layout.Scale = 2.0f;
-			layout.Boxes.push_back({ 5, 100 + Shown.OffsetX, 50 + Shown.OffsetY, 40, 20, true });
+			LaidOutModern = modern;
+			layout.Boxes.push_back({ 5, 100 + Shown.OffsetX, 50 + Shown.OffsetY, 40 * Shown.Scale / 100, 20 * Shown.Scale / 100, true });
 			layout.Boxes.push_back({ 6, 300, 300, 40, 20, true });
 			return(layout);
 		}
 		virtual void Apply(int id, HudElementSettings const & settings) override { Kept[id - 5] = settings; Applied++; }
 		virtual void Apply_Framework(bool on) override { FrameworkKept = on; }
 		virtual void Apply_Parts(bool on) override { PartsKept = on; }
+		virtual std::vector<UIHudPresetType> Presets(void) override
+		{
+			return(std::vector<UIHudPresetType>{ { "modern", "Modern compact", "", true }, { "classic", "Classic sidebar", "", false } });
+		}
+		virtual bool Running_Modern(void) override { return(true); }
+		virtual bool Chosen_Modern(void) override { return(StyleKept); }
+		virtual void Apply_Style(bool modern) override { StyleKept = modern; }
 
 		bool Game = true;
+		bool StyleKept = true;
+		bool LaidOutModern = true;
 		HudElementSettings Shown;
 		HudElementSettings Kept[2];
 		bool FrameworkShown = false;
@@ -4434,6 +4444,17 @@ UISettingRow Hud_Test_Framework_Row(void)
 	row.Key = "HudFramework";
 	row.Label = "Document-drawn HUD (experimental)";
 	return(row);
+}
+
+
+UIHudStageBox const * Hud_Stage_Box(UIHudSettingsPresenterClass const & presenter, char const * id)
+{
+	for (UIHudStageBox const & box : presenter.State.Boxes) {
+		if (box.ElementId == id) {
+			return(&box);
+		}
+	}
+	return(nullptr);
 }
 
 
@@ -4459,11 +4480,21 @@ void Test_Hud_Settings_Presenter(void)
 	Check(UI_Hud_Moved_Along_Axis(100, 40, 5000, 1000, true) == 1000 - 16 - 100, "a box cannot be moved fully off the right edge");
 	Check(UI_Hud_Moved_Along_Axis(100, 40, -5000, 1000, true) == 16 - 40 - 100, "a box cannot be moved fully off the left edge");
 
+	std::vector<UIHudSnapLine> const neighbour = { { 146, HudEdge::START, false, "the Two's left edge" } };
+	Check(UI_Hud_Move_Along_Axis(100, 40, 0, 1000, neighbour).Delta == 0 && UI_Hud_Move_Along_Axis(100, 40, 1, 1000, neighbour).Delta == 1,
+		"an element 6 units from a neighbour stays put when it has not moved along that axis, and a move of 1 is not pulled onto it");
+	Check(UI_Hud_Move_Along_Axis(100, 40, 3, 1000, neighbour).Delta == 6 && UI_Hud_Move_Along_Axis(100, 40, 3, 1000, neighbour).Snapped == 0,
+		"within 4 units its edge meets the neighbour's");
+
 	FakeHudSettingsServiceClass service;
 	{
 		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
 		Check(presenter.State.Elements.size() == 2 && presenter.State.Elements[0].ElementId == "element-one" && presenter.State.Selected == 0
-			&& presenter.State.Rows.size() == 6 && presenter.State.Rows[0].Label == "One", "the page lists the elements of the service and shows the first one's rows under its name");
+			&& presenter.State.Rows.size() == 6 && presenter.State.Rows[0].Key == "Scale" && presenter.State.Rows[3].Kind == UISettingRowKind::FOLD,
+			"the page lists the elements of the service and shows the first one's size, opacity and shown rows, then the position rows in a fold");
+		Check(Hud_Row(presenter, "OffsetX")->Hidden && presenter.State.Presets.size() == 2 && presenter.State.Presets[0].ElementId == "preset-modern"
+			&& presenter.State.Presets[0].Current && !presenter.State.Presets[1].Current && presenter.State.PresetNote == "In use: Modern compact.",
+			"the position rows start folded, and the preset whose layout is on the page is marked in use");
 		Check(presenter.State.Elements[0].Ignored && presenter.State.Elements[1].Reason == "Turn it on." && Hud_Row(presenter, "OffsetX")->Disabled
 			&& presenter.State.Reason == "Turn it on.", "with the framework off every element is greyed with its reason, and its rows are locked");
 		Drive(presenter, "offsetx", 50);
@@ -4475,9 +4506,12 @@ void Test_Hud_Settings_Presenter(void)
 
 		Drive(presenter, "offsetx", 50);
 		Check(service.Shown.OffsetX == 50 && presenter.Pending_Of(0).OffsetX == 50 && Hud_Row(presenter, "OffsetX")->Value == 50, "a change reaches the preview and the pending values at once");
+		Check(!presenter.State.Presets[0].Current && presenter.State.PresetNote == "In use: your own layout, in the modern interface style.", "a moved element leaves the presets");
 		presenter.Refresh();
-		Check(presenter.State.HitLeft == "300.00px" && presenter.State.HitWidth == "80.00px" && presenter.State.HitClasses == "outline-hit" && presenter.State.Preview.Caption == "One",
-			"in a game the outline follows the element's rectangle, scaled to window pixels");
+		UIHudStageBox const * picked = Hud_Stage_Box(presenter, "outline-hit");
+		Check(picked != nullptr && picked->Left == "300.00px" && picked->Width == "80.00px" && picked->GripId == "outline-grip" && picked->Classes.find("selected") != std::string::npos
+			&& Hud_Stage_Box(presenter, "box-two") != nullptr && Hud_Stage_Box(presenter, "box-two")->Classes.find("locked") != std::string::npos && presenter.State.Preview.Caption == "One",
+			"in a game each element is a box on the stage, scaled to window pixels; the picked one carries the handle and the locked one says so");
 		Check(presenter.State.Preview.Shapes.size() > 12, "the outline is dashes and corner brackets");
 
 		Drive(presenter, "dragstart", 300, "100");
@@ -4486,6 +4520,26 @@ void Test_Hud_Settings_Presenter(void)
 		Drive(presenter, "dragend");
 		Drive(presenter, "nudge", -1, "0");
 		Check(presenter.Pending_Of(0).OffsetX == 69, "an arrow key moves it one unit");
+
+		// The box is at 169,50; the other element's left edge is at 300.
+		Drive(presenter, "grab", 0, "400 100");
+		Drive(presenter, "drag", 400 + 2 * 128, "100");
+		Check(presenter.Pending_Of(0).OffsetX == 200 && presenter.State.Snap == "Lined up with the Two's left edge.", "a drag that ends near another element's edge snaps to it and says so");
+		bool guide = false;
+		for (UISettingPreviewShape const & shape : presenter.State.Preview.Shapes) {
+			guide = guide || shape.Classes.find("mock-guide") != std::string::npos;
+		}
+		Check(guide, "a snap shows a guide line while the drag goes on");
+		Drive(presenter, "dragend");
+
+		Drive(presenter, "resizestart", 0, "0");
+		Drive(presenter, "drag", 80, "0");
+		Drive(presenter, "dragend");
+		Check(presenter.Pending_Of(0).Scale == 200 && service.Shown.Scale == 200, "dragging the corner handle by the box's width doubles its size");
+		Drive(presenter, "scaleby", -5);
+		Check(presenter.Pending_Of(0).Scale == 195, "the - key makes it 5 percent smaller");
+		Drive(presenter, "position", 1);
+		Check(!Hud_Row(presenter, "OffsetX")->Hidden, "opening the fold shows the position rows");
 
 		Drive(presenter, "select", 1);
 		Drive(presenter, "dragstart", 0, "0");
@@ -4499,6 +4553,12 @@ void Test_Hud_Settings_Presenter(void)
 		Drive(presenter, "resetall");
 		Check(presenter.Pending_Of(0).OffsetY == 0, "Reset all puts every element's defaults back");
 
+		Drive(presenter, "preset", 1);
+		Check(!presenter.Style_Modern() && presenter.State.Presets[1].Current && presenter.State.StyleNote == "The classic sidebar takes over when you return to the main menu."
+			&& presenter.Pending_Of(0).Scale == 100 && presenter.Pending_Of(0).OffsetX == 0, "a preset puts every element back and picks its interface style, which a game takes on at the menu");
+		Drive(presenter, "preset", 0);
+		Check(presenter.Style_Modern() && presenter.State.Presets[0].Current && presenter.State.StyleNote.empty(), "the other preset turns the style back");
+
 		Drive(presenter, "offsetx", 30);
 		Drive(presenter, "cancel");
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_CANCELLED && service.Applied == 0 && service.Kept[0].OffsetX == 0 && service.Shown.OffsetX == 0,
@@ -4509,17 +4569,40 @@ void Test_Hud_Settings_Presenter(void)
 		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
 		Drive(presenter, "hudframework", 1);
 		Drive(presenter, "offsetx", 30);
+		Drive(presenter, "preset", 1);
+		Drive(presenter, "offsetx", 30);
 		Drive(presenter, "visible", 0);
 		Drive(presenter, "ok");
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Kept[0].OffsetX == 30 && !service.Kept[0].Visible && service.FrameworkKept && service.Applied == 2,
 			"OK keeps every element's settings and the framework switch");
+		Check(!service.StyleKept, "OK keeps the interface style a preset picked, when no other page holds it");
+		service.StyleKept = true;
 	}
 
 	{
 		service.Game = false;
 		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
-		Check(!presenter.State.InGame && presenter.State.Preview.Caption == "One, 1000 x 500" && presenter.State.HitClasses == "outline-hit hidden" && presenter.State.Preview.Shapes.size() > 3,
-			"at the main menu the page shows a mock of the screen with the element marked, and no outline to drag");
+		Check(!presenter.State.InGame && presenter.State.Preview.Caption == "One, 1000 x 500" && !presenter.State.Preview.Shapes.empty()
+			&& presenter.State.Preview.Shapes[0].Classes.find("mock-screen") != std::string::npos
+			&& Hud_Stage_Box(presenter, "outline-hit") != nullptr && Hud_Stage_Box(presenter, "outline-hit")->Classes.find("mock") != std::string::npos,
+			"at the main menu the page shows a mock of the screen with each element as a box");
+		Drive(presenter, "stage", 500, "300");
+		Drive(presenter, "hudframework", 1);
+		Check(Hud_Stage_Box(presenter, "outline-hit")->Left == "65.00px", "the mock is fitted into the stage the view measured");
+		Drive(presenter, "grab", 0, "0 0");
+		Drive(presenter, "drag", 10, "0");
+		Check(presenter.Pending_Of(0).OffsetX == 50, "a drag on the mock moves the element by the pointer's distance at the mock's scale");
+		Drive(presenter, "dragend");
+		bool linked = true;
+		UIHudStyleLink style;
+		style.Get = [&linked]() { return(linked); };
+		style.Set = [&linked](bool modern) { linked = modern; };
+		UIHudSettingsPresenterClass other(service, Hud_Test_Framework_Row(), UISettingRow(), style);
+		Drive(other, "preset", 1);
+		Check(!linked && !service.LaidOutModern, "with a style link a preset changes the linked style, and the mock shows that style");
+		Drive(other, "ok");
+		Check(service.StyleKept, "with a style link OK leaves the style to the page that holds it");
+		Drive(presenter, "cancel");
 	}
 }
 
