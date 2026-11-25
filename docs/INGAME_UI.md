@@ -615,10 +615,14 @@ lies over it. Every state reads without colour:
 
 | State | How it shows |
 |---|---|
-| Pointed at, or holding the keyboard | A solid white outline on a black edge, and the element's name in a framed tag above it (below it near the top of the stage). |
+| Pointed at, or holding the keyboard | A solid white outline on a black edge, and the element's name in a framed tag as wide as the text. |
 | Picked | A dashed rectangle with a bracket at each corner, drawn in white with a black edge; the name tag with a thicker frame and bold text; a square handle at one corner. |
 | Locked (its settings do nothing now) | Dimmer, and the name ends with "(locked)". It takes no drag and has no handle. |
 | Lined up during a drag | A white guide line with a black edge across the stage, and the panel names the line. |
+
+The name tag stands 9 dp clear of the element, so it never covers the handle: above the element, under it within 34 dp of
+the stage's top, or inside an element taller than half the screen. It starts at the element's left edge, or ends at its right
+edge when the element's centre is in the right half of the screen, so it stays on the stage.
 
 - **Press and drag.** A press on a box picks the element and starts a drag. The offsets follow the pointer in whole interface
   units, at the mock's scale at the menu. An edge or the centre of the element lines up with a line of the screen within 6
@@ -654,7 +658,7 @@ From the top:
   keys are made from; then the **Position** fold, closed when the page opens, with the horizontal and vertical position;
   then Reset this part and Reset all parts;
 - **All parts**: the elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
-  its `Name` with the dashes turned to spaces). An element whose settings do nothing is struck through and tagged "locked".
+  its `Name` with the dashes turned to spaces). An element whose settings do nothing is dimmer and tagged "locked"; its reason shows only under Selected part.
   The build panel's parts are listed only while the `HudSeparateParts` switch on the page is ticked, under the build panel,
   indented and marked by a bar at their left; unticking it takes them off the list and the stage and picks the build panel if a
   part was picked;
