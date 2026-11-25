@@ -245,6 +245,15 @@ bool Match_On_Screen(void)
 }
 
 
+// The game's state may be read: a scenario is in play and none is being started, loaded or torn down. A load takes the
+// scenario out of play before it replaces the houses, objects and map, and a start or end does the same around its work, yet
+// each of their progress steps lets the interface run. The documents then keep what they last showed and read nothing.
+bool Game_State_Readable(void)
+{
+	return(ScenarioActive && ScenarioInit == 0);
+}
+
+
 UIHudFrameType Current_Frame(void)
 {
 	VideoScaleInfo const & scale = Video_Get_Scale_Info();
@@ -260,6 +269,9 @@ UIHudFrameType Current_Frame(void)
 
 void UIHudClass::Update(void)
 {
+	if (Match_On_Screen() && !Game_State_Readable()) {
+		return;
+	}
 	if (Match_On_Screen()) {
 		Classic_View_Follow_Sidebar();
 	}
@@ -335,6 +347,9 @@ void UIHudClass::Present_Changes(void)
 
 void UIHudClass::Execute(UIIntent const & intent)
 {
+	if (Match_On_Screen() && !Game_State_Readable()) {
+		return;
+	}
 	for (UIHudSlot const & slot : Slots) {
 		if (slot.Shown && slot.Element->Handle(intent)) {
 			return;
