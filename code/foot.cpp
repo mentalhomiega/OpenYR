@@ -4280,6 +4280,7 @@ void FootClass::AI(void)
 				IsPiggybackEndPending = false;
 				IPiggyback * piggy = Piggyback_Of(Locomotion.get());
 				if (piggy != NULL && piggy->Is_Piggybacking()) {
+					Locomotion->Mark_All_Occupation_Bits(0);
 					Locomotion = piggy->End_Piggyback();
 					Assign_Mission(MISSION_ENTER);
 				}
@@ -4454,9 +4455,6 @@ int FootClass::Get_Z_Adjust(void) const
 
 	adjust += BASECLASS::Get_Z_Adjust();
 	adjust += max_fudge;
-	if (Is_Bunkered() && BunkerLinkedItem->RTTI == RTTI_BUILDING) {
-		adjust -= TacticalMap->Z_Lepton_To_Pixel(((BuildingClass const *)BunkerLinkedItem)->Class->OccupyHeight * LEVEL_LEPTON_H);
-	}
 	return(adjust);
 }
 
@@ -5505,7 +5503,10 @@ bool FootClass::Is_LZ_Clear(AbstractClass * target) const
 		if (Contact_With_Whom() == object) {
 			return(true);
 		}
-		return(false);
+
+		// A spawned aircraft may land on its spawner or on another spawned aircraft (FootClass::IsLandZoneClear, 0x4DDC60).
+		TechnoClass const * occupier = object->As_TechnoClass();
+		return(TClass->IsSpawned && occupier != NULL && (occupier->SpawnManager || occupier->TClass->IsSpawned));
 	}
 
 	if (!Map[cell].Is_Clear_To_Move(SPEED_TRACK, false, false)) return(false);
