@@ -96,7 +96,8 @@ enum class HudLength : unsigned char
 	ROWS,		// Size pixels for each cameo row the grid shows.
 	MATCH,		// The length of SizeTarget plus Size. The screen's length is taken at the element's scale.
 	TO,			// From the element's start to SizeTarget's SizeEdge plus Size.
-	MEASURED	// Measured from what the element shows now.
+	MEASURED,	// Measured from what the element shows now.
+	MAP			// Takes the shape of the map: see HudLayoutClass::Map_Length. Both axes of the element use it.
 };
 
 
@@ -156,6 +157,8 @@ struct HudAxisRule
 	HudElementId SizeTarget = HUD_SCREEN;
 	HudEdge SizeEdge = HudEdge::START;
 	HudMeasure Measure = HudMeasure::NONE;
+	int Min = 0;	// A MAP length's least: the narrowest on the horizontal axis, the shortest on the vertical one.
+	int Max = 0;	// A MAP length's most on the vertical axis. The horizontal axis takes the most from SizeTarget and Size.
 };
 
 
@@ -188,6 +191,7 @@ struct HudElementType
 	HudPlacementRule Classic;
 	unsigned Settings = 0;		// HudSettingBits.
 	bool ClassicOnlySettings = false;	// The settings apply in the classic style only; the modern build panel shows the element as part of another.
+	bool FollowsHudScale = false;		// The modern style multiplies the element's Scale by the HUD size setting.
 
 	// The element this one is a part of, or HUD_SCREEN. A part takes its parent's scale, opacity and visibility on top of
 	// its own, so it moves and scales with the parent it is anchored to. In a style without the parent it follows nothing.
@@ -223,6 +227,8 @@ struct HudLayoutInput
 	int Height = 0;
 	bool Modern = true;
 	int Rows = 1;				// The cameo rows the grid shows.
+	int MapWidth = 0;			// The shape of the map the radar shows, in any one unit; zero while there is none.
+	int MapHeight = 0;
 	bool PlayerSettings = false;	// Apply the player's settings and the previews shown; otherwise lay out the default look.
 };
 
@@ -286,11 +292,16 @@ bool Hud_Classic_Panel_Art(void);
 // The parts of the modern build panel that can be moved on their own, top to bottom.
 std::span<HudElementId const> Hud_Panel_Parts(void);
 
+// The HUD size in percent: Options.HudScale, or the value a settings screen previews. The modern build panel, command bar and
+// superweapon timers are drawn that much larger than their own Scale says, when the player's settings apply.
+int Hud_Scale_Percent(void);
+
 // Keeps new settings for an element, for the framework or for the separate parts, and drops the previews of them.
 void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings);
 void Hud_Framework_Set(bool on);
 void Hud_Separate_Parts_Set(bool on);
 void Hud_Panel_Art_Set(bool classic);
+void Hud_Scale_Set(int percent);
 
 // The table as hudelements.cpp holds it, and the table in force: with HudFramework on and a mod's layout file read, the
 // built-in table with the file's changes (hudmod.h).
@@ -357,6 +368,7 @@ class HudLayoutClass
 		int Length(HudElementId id, bool vertical);
 		int Edge_Position(HudElementId id, HudEdge edge, bool vertical);
 		int Match_Length(HudElementId target, bool vertical, int scale);
+		int Map_Length(HudElementId id, bool vertical, int scale);
 		int Measured(HudMeasure measure) const;
 		HudElementId Parent(HudElementId id) const;	// The parent the element follows in this style.
 		int Parent_Scale(HudElementId id) const;

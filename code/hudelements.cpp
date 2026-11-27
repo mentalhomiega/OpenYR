@@ -34,6 +34,8 @@ struct LengthRule
 	HudElementId SizeTarget = HUD_SCREEN;
 	HudEdge SizeEdge = START;
 	HudMeasure Measure = HudMeasure::NONE;
+	int Min = 0;
+	int Max = 0;
 };
 
 constexpr LengthRule Fixed(int size) {return(LengthRule{.Length = HudLength::FIXED, .Size = size});}
@@ -42,11 +44,16 @@ constexpr LengthRule Match(HudElementId target, int extra) {return(LengthRule{.L
 constexpr LengthRule To(HudElementId target, HudEdge edge, int extra) {return(LengthRule{.Length = HudLength::TO, .Size = extra, .SizeTarget = target, .SizeEdge = edge});}
 constexpr LengthRule Measured(HudMeasure measure) {return(LengthRule{.Length = HudLength::MEASURED, .Measure = measure});}
 
+// The radar's box: at most as wide as the target plus extra, in the map's shape. With no map the box is that wide and
+// fallback high. A map's shape keeps the height between min_height and max_height and the width at least min_width.
+constexpr LengthRule Map_Width(HudElementId target, int extra, int min_width) {return(LengthRule{.Length = HudLength::MAP, .Size = extra, .SizeTarget = target, .Min = min_width});}
+constexpr LengthRule Map_Height(int fallback, int min_height, int max_height) {return(LengthRule{.Length = HudLength::MAP, .Size = fallback, .Min = min_height, .Max = max_height});}
+
 // The element's edge is held offset pixels from the target's edge, and its length follows the length rule.
 constexpr HudAxisRule At(HudElementId target, HudEdge target_edge, HudEdge edge, int offset, LengthRule length)
 {
 	return(HudAxisRule{.Target = target, .TargetEdge = target_edge, .Edge = edge, .Offset = offset, .Length = length.Length,
-		.Size = length.Size, .SizeTarget = length.SizeTarget, .SizeEdge = length.SizeEdge, .Measure = length.Measure});
+		.Size = length.Size, .SizeTarget = length.SizeTarget, .SizeEdge = length.SizeEdge, .Measure = length.Measure, .Min = length.Min, .Max = length.Max});
 }
 
 constexpr HudPlacementRule Laid_Out(HudAxisRule x, HudAxisRule y, HudTip tip = HudTip::NONE)
@@ -71,7 +78,10 @@ constexpr int PANEL_BUTTONS = 4;			// Beacon, sell, power and repair.
 constexpr int PANEL_BUTTONS_WIDTH = PANEL_BUTTONS * HUD_BUTTON_SIZE + (PANEL_BUTTONS - 1) * HUD_BUTTON_GAP;
 constexpr int PANEL_INNER = HUD_PANEL_WIDTH - HUD_MARGIN * 2;
 constexpr int READOUT_WIDTH = (PANEL_INNER - 4) / 2;
-constexpr int RADAR_HEIGHT = 112;
+constexpr int RADAR_HEIGHT = 112;			// The radar box's height while no map is loaded.
+constexpr int RADAR_MIN_HEIGHT = 64;		// The map's shape keeps the radar box between these heights, and at least RADAR_MIN_WIDTH wide.
+constexpr int RADAR_MAX_HEIGHT = 150;
+constexpr int RADAR_MIN_WIDTH = 64;
 constexpr int READOUTS_HEIGHT = 20;
 constexpr int CAMEO_WIDTH = SidebarClass::StripClass::OBJECT_WIDTH;
 constexpr int CAMEO_HEIGHT = SidebarClass::StripClass::OBJECT_HEIGHT;
@@ -123,7 +133,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_SCREEN, END, END, 0, Fixed(HUD_PANEL_WIDTH)), At(HUD_SCREEN, START, START, 0, To(HUD_SCROLL_ARROWS, END, HUD_MARGIN)), HudTip::LEFT_OF_PANEL),
 		.Classic = Absent,
-		.Settings = ALL_SETTINGS, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true,
 	},
 	{
 		// The panel buttons and the options button as one centred row.
@@ -150,7 +160,7 @@ constexpr HudElementType Elements[] = {
 		.Id = HUD_RADAR, .Name = "radar", .Label = "Radar",
 		.Description = "The map overview in its frame.",
 		.Kind = HudKind::GAME,
-		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_BUTTON_ROW, END, START, 4, Fixed(RADAR_HEIGHT))),
+		.Modern = Laid_Out(At(HUD_BUILD_PANEL, CENTER, CENTER, 0, Map_Width(HUD_BUILD_PANEL, -HUD_MARGIN * 2, RADAR_MIN_WIDTH)), At(HUD_BUTTON_ROW, END, START, 4, Map_Height(RADAR_HEIGHT, RADAR_MIN_HEIGHT, RADAR_MAX_HEIGHT))),
 		.Classic = Reported(HudReport::CLASSIC_RADAR),
 		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
 	},
@@ -230,7 +240,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::COMMAND_BAR_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(COMMAND_BAR_FRAME_HEIGHT)), HudTip::ABOVE_ELEMENT),
 		.Classic = Laid_Out(At(HUD_SCREEN, START, START, 0, Match(HUD_SCREEN, -SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, END, END, 0, Fixed(SidebarClass::COMMAND_BAR_HEIGHT)), HudTip::UNDER_POINTER),
-		.Settings = ALL_SETTINGS, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
 	},
 	{
 		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right of the map, left of the sidebar.
@@ -239,7 +249,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, -TIMERS_ABOVE_BOTTOM, Measured(HudMeasure::TIMER_HEIGHT))),
 		.Classic = Laid_Out(At(HUD_SCREEN, END, END, -(SidebarClass::SIDE_WIDTH + CLASSIC_TIMERS_INSET), Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::TIMER_HEIGHT))),
-		.Settings = ALL_SETTINGS, .Layer = LAYER_TIMERS,
+		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_TIMERS,
 	},
 	{
 		// Chat and EVA text at the top left of the map, and the chat edit line. The classic map stops left of the sidebar.

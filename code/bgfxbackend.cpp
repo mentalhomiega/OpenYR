@@ -79,6 +79,7 @@ static bool _FrameUploaded = false;
 
 static bool _FramePending = false;
 static bool _FramePointSampled = false;
+static bool _FramePixelArt = false;
 
 static int _PrescaleWidth = 0;
 static int _PrescaleHeight = 0;
@@ -1740,6 +1741,7 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 
 	unsigned int const framesampler = clamp | (mode == BACKEND_SCALE_LINEAR ? 0 : BGFX_SAMPLER_POINT);
 	_FramePointSampled = (framesampler & BGFX_SAMPLER_POINT) != 0;
+	_FramePixelArt = (mode == BACKEND_SCALE_PIXELART);
 	if (masks && _KeyedMaskUploaded) {
 		Submit_Mask(_KeyedMaskTexture, (float)destx, (float)desty, (float)destwidth, (float)destheight, true, false);
 	}
@@ -1872,6 +1874,7 @@ bool Backend_Present(void const * pixels, int pitch, int destx, int desty, int d
 	Set_View_Transform(VIEW_PRESENT, _DrawableWidth, _DrawableHeight);
 
 	_FramePointSampled = (samplerflags & BGFX_SAMPLER_POINT) != 0;
+	_FramePixelArt = (mode == BACKEND_SCALE_PIXELART);
 
 	bool flipv = from_prescale && bgfx::getCaps()->originBottomLeft;
 	if (Present_Shift_Is_Fractional()) {
@@ -1926,6 +1929,12 @@ void Backend_Set_Emissive_View(bool masks)
 bool Backend_Frame_Is_Point_Sampled(void)
 {
 	return(_FramePointSampled);
+}
+
+
+bool Backend_Frame_Is_Pixel_Art(void)
+{
+	return(_FramePixelArt);
 }
 
 

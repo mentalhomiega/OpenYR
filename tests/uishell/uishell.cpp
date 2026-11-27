@@ -4380,6 +4380,10 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 			framework.Preview = [this](int value) { FrameworkShown = (value != 0); };
 			framework.Revert = [this]() { FrameworkShown = FrameworkKept; };
 			UI_Setting_Preview_Register("HudFramework", framework);
+			UISettingPreview size;
+			size.Preview = [this](int value) { SizeShown = value; };
+			size.Revert = [this]() { SizeShown = SizeKept; };
+			UI_Setting_Preview_Register("HudScale", size);
 		}
 
 		virtual bool In_Game(void) override { return(Game); }
@@ -4411,6 +4415,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		virtual void Apply_Framework(bool on) override { FrameworkKept = on; }
 		virtual void Apply_Parts(bool on) override { PartsKept = on; }
 		virtual void Apply_Art(bool classic) override { ArtKept = classic; }
+		virtual void Apply_Size(int percent) override { SizeKept = percent; }
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			return(std::vector<UIHudPresetType>{ { "modern", "Modern compact", "", true }, { "classic", "Classic sidebar", "", false } });
@@ -4428,6 +4433,8 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		bool FrameworkKept = false;
 		bool PartsKept = false;
 		bool ArtKept = false;
+		int SizeShown = 100;
+		int SizeKept = 100;
 		int Applied = 0;
 };
 
@@ -4585,7 +4592,7 @@ void Test_Hud_Settings_Presenter(void)
 	}
 
 	{
-		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), Hud_Test_Art_Row());
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), UISettingRow(), Hud_Test_Art_Row());
 		Check(!presenter.Art_On() && presenter.State.Art.Disabled, "the classic panel art switch starts off and greyed while the framework is off");
 		Drive(presenter, "hudframework", 1);
 		Check(!presenter.State.Art.Disabled, "the framework switch frees the panel art switch");
@@ -4626,6 +4633,42 @@ void Test_Hud_Settings_Presenter(void)
 		Drive(other, "ok");
 		Check(service.StyleKept, "with a style link OK leaves the style to the page that holds it");
 		Drive(presenter, "cancel");
+	}
+
+	{
+		service.Game = true;
+		UISettingRow size;
+		size.Key = "HudScale";
+		size.Label = "HUD size";
+		size.Value = size.Start = size.Default = 100;
+		size.Min = 50;
+		size.Max = 200;
+		size.Needs = "HudFramework";
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), size);
+		Drive(presenter, "hudsize", 150);
+		Check(presenter.State.Size.Disabled && service.SizeShown == 100, "the HUD size is greyed while the framework is off and ignores a choice");
+		Drive(presenter, "hudframework", 1);
+		Drive(presenter, "hudsize", 150);
+		Check(!presenter.State.Size.Disabled && presenter.State.Size.Value == 150 && service.SizeShown == 150, "a HUD size is previewed at once");
+		Drive(presenter, "hudsize", 900);
+		Check(presenter.State.Size.Value == 200 && service.SizeShown == 200, "a HUD size is held to the row's range");
+		Drive(presenter, "cancel");
+		Check(service.SizeShown == 100 && service.SizeKept == 100, "Cancel reverts the HUD size and keeps nothing");
+	}
+
+	{
+		UISettingRow size;
+		size.Key = "HudScale";
+		size.Label = "HUD size";
+		size.Value = size.Start = size.Default = 100;
+		size.Min = 50;
+		size.Max = 200;
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), size);
+		Drive(presenter, "hudsize", 125);
+		Drive(presenter, "ok");
+		Check(service.SizeKept == 125, "OK keeps the HUD size");
+		service.SizeKept = 100;
+		service.SizeShown = 100;
 	}
 }
 

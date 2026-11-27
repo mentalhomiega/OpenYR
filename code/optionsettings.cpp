@@ -254,6 +254,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Needs = "HudFramework",
 		.SwitchOn = PANEL_ART_CLASSIC,
 	},
+	{
+		.Section = "Options", .Key = "HudScale",
+		.Number = &OptionsClass::HudScale, .Default = 100, .Min = 50, .Max = 200,
+		.Page = "interface", .Group = "Size", .Label = "HUD size",
+		.Tip = "Draws the build panel, the command bar and the superweapon timers this much larger or smaller than the interface scale gives. 100% is the default size. Needs the document-drawn HUD and the modern interface.",
+		.Needs = "HudFramework", .Unit = "%",
+	},
 };
 
 }

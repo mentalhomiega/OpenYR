@@ -167,14 +167,28 @@ static HudLayoutClass Panel_Layout(int rows, int frame_width, int frame_height)
 	input.Height = frame_height;
 	input.Modern = true;
 	input.Rows = rows;
+	Map.Radar_Shape(input.MapWidth, input.MapHeight);
 	return(HudLayoutClass(input));
 }
 
 
 int Hud_Max_Rows_For_Frame(int frame_height)
 {
-	// The part of the panel above the cameo grid is the same for every row count and frame.
-	static int const top = Panel_Layout(HUD_MIN_ROWS, HUD_PANEL_WIDTH, frame_height).Docked(HUD_CAMEO_GRID).Y;
+	// The part of the panel above the cameo grid is the same for every row count; the map's shape sets the radar's height.
+	static int _last_height = -1;
+	static int _last_shape_width = -1;
+	static int _last_shape_height = -1;
+	static int _last_top = 0;
+	int shape_width = 0;
+	int shape_height = 0;
+	Map.Radar_Shape(shape_width, shape_height);
+	if (frame_height != _last_height || shape_width != _last_shape_width || shape_height != _last_shape_height) {
+		_last_top = Panel_Layout(HUD_MIN_ROWS, HUD_PANEL_WIDTH, frame_height).Docked(HUD_CAMEO_GRID).Y;
+		_last_height = frame_height;
+		_last_shape_width = shape_width;
+		_last_shape_height = shape_height;
+	}
+	int const top = _last_top;
 	int const fit = (frame_height - top - HUD_ARROWS_HEIGHT - HUD_MARGIN) / SidebarClass::StripClass::OBJECT_HEIGHT;
 	int const most = SidebarClass::StripClass::MAX_SLOTS / HUD_GRID_COLUMNS;
 	return(std::clamp(fit, int(HUD_MIN_ROWS), most));
@@ -206,6 +220,7 @@ static int Hud_Rows_Fitting_Place(int rows)
 	input.Height = VisibleRect.Height;
 	input.Modern = true;
 	input.PlayerSettings = true;
+	Map.Radar_Shape(input.MapWidth, input.MapHeight);
 	for (; rows > HUD_MIN_ROWS; rows--) {
 		input.Rows = rows;
 		HudLayoutClass layout(input);
@@ -228,12 +243,17 @@ int Hud_Rows(void)
 
 HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height)
 {
-	// The panel's code asks for the same layout many times a frame, and nothing but these three numbers changes it.
+	// The panel's code asks for the same layout many times a frame, and nothing but these numbers changes it.
 	static int _last_rows = -1;
 	static int _last_width = -1;
 	static int _last_height = -1;
+	static int _last_shape_width = -1;
+	static int _last_shape_height = -1;
 	static HudLayout _last {};
-	if (rows == _last_rows && frame_width == _last_width && frame_height == _last_height) {
+	int shape_width = 0;
+	int shape_height = 0;
+	Map.Radar_Shape(shape_width, shape_height);
+	if (rows == _last_rows && frame_width == _last_width && frame_height == _last_height && shape_width == _last_shape_width && shape_height == _last_shape_height) {
 		return(_last);
 	}
 
@@ -262,6 +282,8 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height)
 	_last_rows = rows;
 	_last_width = frame_width;
 	_last_height = frame_height;
+	_last_shape_width = shape_width;
+	_last_shape_height = shape_height;
 	_last = layout;
 	return(layout);
 }

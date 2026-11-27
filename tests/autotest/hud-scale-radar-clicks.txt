@@ -1,0 +1,26 @@
+; The radar's clicks after the box takes the map's shape and the HUD size changes it: the same clicks as hud-minimap-clicks with HudScale 150
+; at 1920x1080 and HudFramework=yes. Each click is a place of the radar given in percent of its box, so the picture, which fills the box, gives
+; the same map cells at 100 and 150 percent. Run the script again with HudScale=100 (or hud-minimap-clicks at 1920x1080) to compare.
+; Expected: minimap screen with the radar box's size in window pixels (the picture's rectangle fills it inside the outline) and the camera and where lines
+; of the run at 100 percent, or one cell apart where the two sizes round a click to neighbouring cells.
+; Regress: capped the radar opens by the clock
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-scale-radar-clicks.txt -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes`nHudScale=150" -Filter "AUTOTEST   (minimap|camera|hudclick|where)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAAIRC 50 46
+20 view 56 40
+25 grantunit MTNK 52 44
+600 minimap
+605 camera
+610 hudclick radar 30 30
+620 camera
+630 hudclick radar 70 60
+640 camera
+650 hudclick radar 12 85
+660 camera
+700 select MTNK
+710 hudclick radar 40 40
+730 where MTNK
+740 hudclick radar right 80 20
+760 where MTNK
+800 quit

@@ -137,6 +137,9 @@ void Backend_Build_Ortho_Projection(float * result, int width, int height);
 
 bool Backend_Frame_Is_Point_Sampled(void);
 
+// Was the frame last presented with the pixel art scaling filter?
+bool Backend_Frame_Is_Pixel_Art(void);
+
 // Does the frame texture hold the frame's 565 pixels, for the GPU to widen? Otherwise they are widened by Rgb565_Widen.
 bool Backend_Frame_Is_565(void);
 

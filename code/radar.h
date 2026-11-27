@@ -207,6 +207,10 @@ class RadarClass: public DisplayClass
 		// The screen rectangle that takes the radar's clicks.
 		Rect Radar_Button_Rect(void) const { return(Rect(RadarButton.X, RadarButton.Y, RadarButton.Width, RadarButton.Height)); }
 
+		// The shape of the radar picture of the local map, in radar cells, or zero by zero while there is no map. The modern
+		// build panel's radar box takes this shape.
+		void Radar_Shape(int & width, int & height) const { width = ShapeWidth; height = ShapeHeight; }
+
 		Surface * Screen_Picture(int width, int height);
 		bool Is_Screen_Radar(void) const { return(ScreenSurface != NULL); }
 
@@ -312,6 +316,8 @@ class RadarClass: public DisplayClass
 		*/
 		int RadarCellWidth;
 		int RadarCellHeight;
+		int ShapeWidth = 0;
+		int ShapeHeight = 0;
 		Rect CellRedrawRect;
 
 		// Kept so that drawing the blips and resolving a radar click never walk every object

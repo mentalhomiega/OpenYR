@@ -19,6 +19,8 @@
 #include <RmlUi/Core/Mesh.h>
 #include <RmlUi/Core/MeshUtilities.h>
 #include <RmlUi/Core/RenderManager.h>
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <span>
 #include <utility>
@@ -88,7 +90,15 @@ void UIRmlSurfaceElementClass::Update_Rows(int width, int height, std::span<std:
 		return;
 	}
 	UIRmlRenderClass * const render = dynamic_cast<UIRmlRenderClass *>(Rml::GetRenderInterface());
-	if (render == nullptr || !render->Update_Streamed_Texture(StreamId, first, end - first, width, Pixels.data() + first * row)) {
+	bool updated = false;
+	if (render != nullptr && Magnify > 1) {
+		std::vector<std::uint8_t> magnified;
+		updated = UI_Scale_RGBA_Nearest(std::span<std::uint8_t const>(Pixels.data() + first * row, (end - first) * row), width, end - first, width * Magnify, (end - first) * Magnify, magnified)
+			&& render->Update_Streamed_Texture(StreamId, first * Magnify, (end - first) * Magnify, width * Magnify, magnified.data());
+	} else if (render != nullptr) {
+		updated = render->Update_Streamed_Texture(StreamId, first, end - first, width, Pixels.data() + first * row);
+	}
+	if (!updated) {
 		Picture.Release();
 		StreamId = 0;
 		DrawnWidth = 0;
@@ -154,11 +164,13 @@ void UIRmlSurfaceElementClass::Generate_Geometry(void)
 		return;
 	}
 
-	// A stretched picture's texture is at its own size, so it outlives a change of the box.
-	int const textureWidth = Stretched ? Width : width;
-	int const textureHeight = Stretched ? Height : height;
+	// A stretched picture's texture is at its own size, or a whole multiple of it, so it outlives a change of the box.
+	int const wanted = Stretched ? Wanted_Magnification(size.x, size.y) : 1;
+	int const textureWidth = Stretched ? Width * wanted : width;
+	int const textureHeight = Stretched ? Height * wanted : height;
 	if (!Picture || DrawnWidth != textureWidth || DrawnHeight != textureHeight) {
 		StreamId = 0;
+		Magnify = wanted;
 		if (Stretched) {
 			Picture = manager->MakeCallbackTexture([this](Rml::CallbackTextureInterface const & interface) {
 				return(Make_Streamed_Texture(interface));
@@ -189,8 +201,12 @@ void UIRmlSurfaceElementClass::Generate_Geometry(void)
 // Makes the texture of a stretched picture from the pixels it holds now, one the renderer can change in place when it can.
 bool UIRmlSurfaceElementClass::Make_Streamed_Texture(Rml::CallbackTextureInterface const & interface)
 {
-	Rml::Span<const Rml::byte> const source(Pixels.data(), Pixels.size());
-	Rml::Vector2i const dimensions(Width, Height);
+	std::vector<std::uint8_t> magnified;
+	if (Magnify > 1 && !UI_Scale_RGBA_Nearest(std::span<std::uint8_t const>(Pixels.data(), Pixels.size()), Width, Height, Width * Magnify, Height * Magnify, magnified)) {
+		Magnify = 1;
+	}
+	Rml::Span<const Rml::byte> const source = (Magnify > 1) ? Rml::Span<const Rml::byte>(magnified.data(), magnified.size()) : Rml::Span<const Rml::byte>(Pixels.data(), Pixels.size());
+	Rml::Vector2i const dimensions(Width * Magnify, Height * Magnify);
 	UIRmlRenderClass * const render = dynamic_cast<UIRmlRenderClass *>(Rml::GetRenderInterface());
 	if (render == nullptr) {
 		StreamId = NOT_STREAMED;
@@ -204,8 +220,35 @@ bool UIRmlSurfaceElementClass::Make_Streamed_Texture(Rml::CallbackTextureInterfa
 	if (StreamId == 0) {
 		StreamId = NOT_STREAMED;
 	}
+	render->Set_Texture_Smooth(handle, Magnify > 1);
 	interface.SetTextureHandle(handle, dimensions);
 	return(true);
+}
+
+
+// The pixel art filter's rule for a picture drawn larger than it is by a fraction: made at the next whole multiple of its
+// pixels and sampled smoothly, which keeps edges sharp without the uneven pixel rows point sampling gives. A whole scale keeps
+// point sampling, and so does any other scaling filter.
+int UIRmlSurfaceElementClass::Wanted_Magnification(float box_width, float box_height) const
+{
+	UIRmlRenderClass const * const render = dynamic_cast<UIRmlRenderClass const *>(Rml::GetRenderInterface());
+	if (render == nullptr || !render->Pixel_Art_Filter() || Width <= 0 || Height <= 0) {
+		return(1);
+	}
+	float const across = box_width / Width;
+	float const down = box_height / Height;
+	auto whole = [](float scale) {
+		return(std::fabs(scale - std::round(scale)) < 0.02f);
+	};
+	float const most = std::max(across, down);
+	if (most <= 1.02f || (whole(across) && whole(down))) {
+		return(1);
+	}
+	int factor = (int)std::ceil(most - 0.02f);
+	while (factor > 1 && (Width * factor > 4096 || Height * factor > 4096)) {
+		factor--;
+	}
+	return(factor);
 }
 
 

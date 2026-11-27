@@ -188,6 +188,9 @@ static bool TabDisabled[SidebarClass::COLUMNS] = {};
 // modern build panel adds or removes the difference.
 static int Registered_Slots = 0;
 
+// The radar box the modern panel's gadgets were last laid out for; the map's shape changes it.
+static Rect Laid_Radar;
+
 // Whether each classic strip's two scroll arrows are disabled, as they were last set in AI.
 static bool ArrowsDisabled[SidebarClass::COLUMNS] = {};
 
@@ -3517,6 +3520,7 @@ void SidebarClass::Reposition_Panel(void)
 {
 	HudLayout const layout = Hud_Layout();
 	Point2D const origin(SidebarRect.X, SidebarRect.Y);
+	Laid_Radar = layout.Radar;
 
 	auto place = [&](ShapeButtonClass & button, int x, int y) {
 		button.Set_Position(origin.X + x, origin.Y + y);
@@ -3695,7 +3699,8 @@ void SidebarClass::Fit_Panel_To_Strip(void)
 	if (after == before) {
 		// The panel's offset settings move it, and its gadgets with it.
 		Rect const panel = Hud_Layout().Panel;
-		if (Options.HudFramework && (panel.X != SidebarRect.X || panel.Y != SidebarRect.Y)) {
+		bool const moved = Options.HudFramework && (panel.X != SidebarRect.X || panel.Y != SidebarRect.Y);
+		if (moved || Hud_Layout().Radar != Laid_Radar) {
 			Reposition_Sidebar();
 			IsToRedraw = true;
 			Flag_To_Redraw(GS_REDRAW_ALL);

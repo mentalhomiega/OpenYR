@@ -130,6 +130,11 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			Hud_Panel_Art_Set(classic);
 		}
 
+		virtual void Apply_Size(int percent) override
+		{
+			Hud_Scale_Set(percent);
+		}
+
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			std::vector<UIHudPresetType> presets;
@@ -187,6 +192,7 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 	UISettingRow framework;
 	UISettingRow parts;
 	UISettingRow art;
+	UISettingRow size;
 	for (UISettingRow const & row : rows) {
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudFramework") {
 			framework = row;
@@ -194,11 +200,14 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudSeparateParts") {
 			parts = row;
 		}
+		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudScale") {
+			size = row;
+		}
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "PanelArt") {
 			art = row;
 		}
 	}
-	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style), std::move(art)));
+	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style), size, std::move(art)));
 }
 
 }

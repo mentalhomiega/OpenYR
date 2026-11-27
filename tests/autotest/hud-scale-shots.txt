@@ -1,0 +1,15 @@
+; Pictures of the modern HUD at 1920x1080 with HudFramework=yes: run it with HudScale=100 and HudScale=150 (-Settings "[Options]`nHudFramework=yes`nHudScale=150")
+; and -ShotDir. The player's base has a radar, so the radar shows the map. The window shot shows the panel, the command bar and the cameo grid at that size.
+; Expected: the panel 250 frame pixels wide at 100 percent and 375 at 150, in the top right corner, with the radar filling its box and the cameos
+; in rows of even pixels at both sizes.
+; Regress: capped the radar opens by the clock
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-scale-shots.txt -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes`nHudScale=150" -ShotDir <folder> -Filter "AUTOTEST hudlayout (build-panel|radar)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAPILE 56 46
+13 own GAWEAP 62 46
+14 own GAAIRC 50 46
+20 view 56 40
+30 hudlayout
+600 windowshot hud-scale
+610 quit

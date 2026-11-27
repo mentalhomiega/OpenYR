@@ -221,11 +221,12 @@ struct UIHudPanelPlace
 	int Side = 0;
 	int Opacity = -1;
 	bool Art = false;
+	Rect Radar;		// The radar's box, which follows the map's shape and sets where the art puts its frame.
 
 	bool operator==(UIHudPanelPlace const & other) const
 	{
 		return(Same(Shown, other.Shown) && Same(Laid, other.Laid) && std::equal(std::begin(Parts), std::end(Parts), std::begin(other.Parts))
-			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity && Art == other.Art);
+			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity && Art == other.Art && Same(Radar, other.Radar));
 	}
 
 	static bool Same(Rect const & one, Rect const & two)
@@ -254,6 +255,7 @@ class UIHudPanelClass : public UIHudElementClass
 				place.Parts[index] = {(moved & (1u << index)) != 0, layout.Docked(parts[index]), layout.Box(parts[index]), settings.Opacity, settings.Visible};
 			}
 			place.Art = Hud_Classic_Panel_Art() && moved == 0;
+			place.Radar = panel.Radar;
 			bool changed = false;
 			if (!(place == Placed)) {
 				Placed = place;

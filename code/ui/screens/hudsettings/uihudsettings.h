@@ -98,6 +98,8 @@ class UIHudSettingsServiceClass
 		virtual void Apply_Framework(bool on) = 0;
 		virtual void Apply_Parts(bool on) = 0;
 		virtual void Apply_Art(bool classic) = 0;
+		// Keeps the HUD size in percent.
+		virtual void Apply_Size(int percent) = 0;
 		virtual std::vector<UIHudPresetType> Presets(void) = 0;
 		// The interface style the game shows now, the one chosen for the next time the menus are left, and keeping a new choice.
 		virtual bool Running_Modern(void) = 0;
@@ -167,6 +169,8 @@ struct UIHudSettingsState
 	UISettingRow Parts;
 	// The switch of PanelArt, as the registry's row gives it, or an empty row on a page without it.
 	UISettingRow Art;
+	// The HUD size row (HudScale). A page without it has an empty row.
+	UISettingRow Size;
 	// Whether the Advanced part of the page, which holds the two switches, is open.
 	bool Advanced = false;
 	std::vector<UIHudPresetEntry> Presets;
@@ -217,7 +221,7 @@ struct UIHudAxisMove
 class UIHudSettingsPresenterClass : public UIPresenterClass
 {
 	public:
-		UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts = UISettingRow(), UIHudStyleLink style = UIHudStyleLink(), UISettingRow art = UISettingRow());
+		UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts = UISettingRow(), UIHudStyleLink style = UIHudStyleLink(), UISettingRow size = UISettingRow(), UISettingRow art = UISettingRow());
 		virtual void Execute(UIIntent const & intent) override;
 		virtual void Refresh(void) override;
 

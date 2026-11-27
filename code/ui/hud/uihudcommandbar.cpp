@@ -21,6 +21,8 @@
 #include "ui/rml/rmlsurface.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 
+#include <cmath>
+
 
 namespace
 {
@@ -88,7 +90,7 @@ class UIHudCommandBarClass : public UIHudElementClass
 			RGBClass shade;
 			Hud_Frame_Colors(border, shade);
 
-			bool changed = Assign(State.Art, Show_Art(box), "art");
+			bool changed = Assign(State.Art, Show_Art(box, unit), "art");
 			changed |= Assign(State.Buttons, buttons, "buttons");
 			changed |= Assign(State.Left, UI_Hud_Pixels((float)box.X, scale), "left");
 			changed |= Assign(State.Top, UI_Hud_Pixels((float)box.Y, scale), "top");
@@ -154,7 +156,9 @@ class UIHudCommandBarClass : public UIHudElementClass
 
 	private:
 		// Gives the document's art element the classic plate at the bar's size, and says whether the plate stands.
-		bool Show_Art(Rect const & box)
+		// The plate is made at the bar's natural size and the document stretches it over the box, so a HUD size shows its pixels
+		// as the cameos', not a thinner bevel.
+		bool Show_Art(Rect const & box, float unit)
 		{
 			UIRmlSurfaceElementClass * element = Surface_Element("art");
 			if (!Hud_Classic_Panel_Art() || element == nullptr) {
@@ -164,15 +168,17 @@ class UIHudCommandBarClass : public UIHudElementClass
 				ArtSet = Hud_Art_Load();
 				ArtWidth = 0;
 			}
-			if (ArtWidth != box.Width || ArtHeight != box.Height) {
-				HudArtImage const plate = Hud_Art_Command_Bar(ArtSet, box.Width, box.Height);
+			int const natural_width = (int)std::lround(box.Width / unit);
+			int const natural_height = (int)std::lround(box.Height / unit);
+			if (ArtWidth != natural_width || ArtHeight != natural_height) {
+				HudArtImage const plate = Hud_Art_Command_Bar(ArtSet, natural_width, natural_height);
 				if (plate.Empty()) {
 					return(false);
 				}
 				element->Set_Stretched(true);
 				element->Set_Image(plate.Width, plate.Height, plate.Rgba);
-				ArtWidth = box.Width;
-				ArtHeight = box.Height;
+				ArtWidth = natural_width;
+				ArtHeight = natural_height;
 			}
 			return(true);
 		}
