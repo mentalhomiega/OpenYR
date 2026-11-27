@@ -1,0 +1,42 @@
+; Pictures of the modern HUD for a look at its design. The player owns a base with a radar and each side's construction yard.
+; design-shroud: the radar under the shroud, with the pointer over the sell button. design-flash: the pointer away, and the second
+; tab flashing if its pillbox is finished. design-tip: the map revealed, the third tab shown and the sell button's tooltip.
+; design-bar: the tooltip of the command bar's Guard button. design-short: sell mode on, the power plants gone, so no radar and
+; a base short of power. Run it with HudFramework=yes for each side (Country 0, 8, 9), at 1920x1080 and 3840x2160, with HudScale
+; 100 and 150, and with PanelArt=Classic for the classic panel art; look at the pictures. The pictures are saved as TGA files in
+; the settings folder's Screenshots. The pointer step names the sell button's place at 1920x1080 and a HUD size of 100.
+; Expected: the hudlayout lines give the panel 250 frame pixels wide at 100 percent, in the top right corner.
+; Regress: capped the radar opens by the clock
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/hud-design-shots.txt -Width 1920 -Height 1080 -Country 0 -Seconds 150 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST hudlayout build-panel|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAPILE 56 30
+13 own GAWEAP 62 46
+14 own GAAIRC 50 46
+15 own NACNST 44 30
+16 own NAHAND 44 36
+17 own YACNST 62 30
+18 own GAPOWR 56 44
+19 own GAPOWR 60 40
+20 view 56 40
+23 produce GAPILL
+30 produce E1
+40 produce GAPOWR
+50 hudlayout
+300 windowmove 1759 20
+310 windowshot design-shroud
+312 windowmove 60 60
+314 windowshot design-flash
+320 reveal
+330 hudclick tab2
+340 tooltip sell
+350 windowshot design-tip
+360 tooltip
+370 hudclick tab0
+380 tooltip command-Guard
+390 windowshot design-bar
+400 tooltip
+410 hudclick sell
+420 kill GAPOWR 1
+480 windowshot design-short
+490 quit

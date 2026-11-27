@@ -18,6 +18,12 @@
 		<div class="frame" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
 			<div class="frame-inner" data-style-border-width="unit" data-style-border-color="shade"></div>
 		</div>
+		<!-- The modern style adds the dark outer line, the sheen and the cap of the panels' chrome (hud.rcss). -->
+		<div class="frame tip-chrome" data-style-font-size="unit">
+			<div class="chrome-outer"></div>
+			<div class="chrome-shade"></div>
+			<div class="chrome-cap" data-style-background-color="border"></div>
+		</div>
 		<div id="text" data-style-left="text_left" data-style-top="text_top" data-style-font-size="font_size" data-style-line-height="font_size" data-style-color="color">
 			<p class="line" data-for="row : rows" data-style-margin-left="it_index > 0 ? hang : '0px'">{{row}}</p>
 		</div>

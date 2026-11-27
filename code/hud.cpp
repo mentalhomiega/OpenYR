@@ -10,7 +10,6 @@
 #include "always.h"
 
 #include "hud.h"
-#include "hudart.h"
 #include "hudlayout.h"
 #include "hudmod.h"
 
@@ -591,6 +590,12 @@ bool Is_Backing(int pixel)
 }
 
 
+Rect Hud_Header_Rect(HudLayout const & layout)
+{
+	return(Rect(HUD_MARGIN, layout.Buttons.Y - 2, layout.Panel.Width - HUD_MARGIN * 2, layout.Buttons.Height + 4));
+}
+
+
 RGBClass Hud_Fill_Color(void)
 {
 	return(Hud_Mod_Color(HUD_COLOR_FILL).value_or(RGBClass(20, 22, 26)));
@@ -622,8 +627,6 @@ RGBClass Hud_Glyph_Color(HudGlyphType glyph)
 		case HUD_GLYPH_POWER: return(RGBClass(49, 190, 115));
 		case HUD_GLYPH_POWER_SHORT: return(RGBClass(231, 48, 41));
 		case HUD_GLYPH_NO_FUNDS: return(RGBClass(255, 170, 57));
-		case HUD_GLYPH_RISING:
-		case HUD_GLYPH_FALLING: return(RGBClass(235, 235, 235));
 	}
 	return(RGBClass(255, 255, 255));
 }
@@ -792,30 +795,6 @@ char const * const Glyph_Rows[][HUD_GLYPH_HEIGHT] = {
 		"##.###.#",
 		".######.",
 		"...##..#"
-	},
-	{
-		"...##...",
-		"..####..",
-		".######.",
-		"########",
-		"...##...",
-		"...##...",
-		"...##...",
-		"...##...",
-		"...##...",
-		"........"
-	},
-	{
-		"........",
-		"...##...",
-		"...##...",
-		"...##...",
-		"...##...",
-		"...##...",
-		"########",
-		".######.",
-		"..####..",
-		"...##..."
 	}
 };
 
@@ -838,29 +817,6 @@ void Draw_Hud_Glyph(Surface & surface, Rect const & well, HudGlyphType glyph, RG
 			}
 		}
 	}
-}
-
-
-std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const & color)
-{
-	int const width = HUD_GLYPH_WIDTH + 1;
-	std::vector<std::uint8_t> rgba((size_t)width * (HUD_GLYPH_HEIGHT + 1) * 4, 0);
-	char const * const * rows = Glyph_Rows[glyph];
-	for (int pass = 0; pass < 2; pass++) {
-		RGBClass const ink = pass == 0 ? RGBClass(0, 0, 0) : color;
-		for (int y = 0; y < HUD_GLYPH_HEIGHT; y++) {
-			for (int x = 0; x < HUD_GLYPH_WIDTH; x++) {
-				if (rows[y][x] == '#') {
-					std::uint8_t * pixel = &rgba[((size_t)(y + 1 - pass) * width + (x + 1 - pass)) * 4];
-					pixel[0] = (std::uint8_t)ink.Get_Red();
-					pixel[1] = (std::uint8_t)ink.Get_Green();
-					pixel[2] = (std::uint8_t)ink.Get_Blue();
-					pixel[3] = 255;
-				}
-			}
-		}
-	}
-	return(rgba);
 }
 
 
@@ -953,30 +909,22 @@ bool Hud_Surface_Picture(Surface * surface, Rect const & part, HudPictureType ty
 		return(true);
 	}
 
-	// A fill or well pixel that is not solid is the tint the presenter blends over the map, which takes the colour as it is
-	// set rather than as the 565 pixel holds it.
-	RGBClass const tints[2] = {Hud_Fill_Color(), Hud_Well_Color()};
-	unsigned short const tint_pixels[2] = {static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[0])), static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[1]))};
-	// With the classic panel art the fill and wells are the art behind the picture, so their pixels show it.
-	bool const bare = type == HudPictureType::PANEL_TRANSLUCENT && Hud_Art_Shown();
-	int const alpha = bare ? 0 : type == HudPictureType::PANEL_TRANSLUCENT ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
+	// The document draws the background, the wells and their outlines itself, under the picture, so a cutout leaves out the
+	// pixels the game drew in those three colours.
+	unsigned short const cut_pixels[] = {
+		static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Fill_Color())),
+		static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Well_Color())),
+		static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Well_Line_Color())),
+	};
+	bool const cutout = type == HudPictureType::PANEL_CUTOUT;
 	for (size_t index = first; index < end; index++) {
 		unsigned short const pixel = last[index];
 		std::uint8_t * out = &rgba[index * 4];
-		std::memcpy(out, &colours[pixel], 4);
-		int opacity = 255;
-		for (int tint = 0; tint < 2 && alpha < 255; tint++) {
-			if (pixel == tint_pixels[tint]) {
-				opacity = alpha;
-				out[0] = (std::uint8_t)tints[tint].Get_Red();
-				out[1] = (std::uint8_t)tints[tint].Get_Green();
-				out[2] = (std::uint8_t)tints[tint].Get_Blue();
-			}
+		if (cutout && std::find(std::begin(cut_pixels), std::end(cut_pixels), pixel) != std::end(cut_pixels)) {
+			std::memset(out, 0, 4);
+		} else {
+			std::memcpy(out, &colours[pixel], 4);
 		}
-		out[0] = (std::uint8_t)((out[0] * opacity + 127) / 255);
-		out[1] = (std::uint8_t)((out[1] * opacity + 127) / 255);
-		out[2] = (std::uint8_t)((out[2] * opacity + 127) / 255);
-		out[3] = (std::uint8_t)opacity;
 	}
 	return(true);
 }
@@ -1003,7 +951,7 @@ void Hud_Frame_Colors(RGBClass & border, RGBClass & shade)
 }
 
 
-std::string Hud_Icon_File(char const * name, char const * extension)
+std::string Hud_Icon_File(char const * name, char const * extension, char const * request)
 {
 	// The hues of the interface the three stock sides' icon sheets are drawn in.
 	static char const _letters[] = {'A', 'S', 'Y'};
@@ -1020,8 +968,8 @@ std::string Hud_Icon_File(char const * name, char const * extension)
 			turn = (wanted - _hues[shape_side] + 540) % 360 - 180;
 		}
 	}
-	char file[32];
-	std::snprintf(file, sizeof(file), "HUD%c%s.%s", _letters[shape_side], name, extension);
+	char file[64];
+	std::snprintf(file, sizeof(file), "HUD%c%s%s.%s", _letters[shape_side], name, request, extension);
 	return(TrueColour_Tinted_Name(file, turn));
 }
 

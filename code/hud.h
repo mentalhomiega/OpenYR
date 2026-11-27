@@ -104,6 +104,9 @@ void Hud_Rows_Preview(int rows);
 // other than Panel are in the panel's own coordinates, as for Hud_Layout.
 HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height);
 
+// The strip behind the build panel's top row of buttons, from margin to margin, in the panel's own coordinates.
+Rect Hud_Header_Rect(HudLayout const & layout);
+
 // The build panel laid out for the rows the screen shows now. With HudFramework on, Panel follows the build panel's
 // offset settings; its size is the natural one whatever the panel's scale.
 HudLayout Hud_Layout(void);
@@ -191,8 +194,10 @@ std::vector<std::string> Hud_Frame_Rate_Lines(void);
 ShapeSet const * Hud_Icon(char const * name);
 
 // The file of that icon's sheet for the player's side, with the "~T" request that turns its hues to the side's colour
-// when the side's own colour differs from the sheet's: "HUDAT0.SHP", or "HUDAT0~T-38.png" with extension "png".
-std::string Hud_Icon_File(char const * name, char const * extension);
+// when the side's own colour differs from the sheet's: "HUDAT0.SHP", or "HUDAT0~T-38.png" with extension "png". A
+// request goes between the name and the tint: "-classic" for the sheet drawn for the classic panel art, and "~H42" for the
+// sheet resized to 42 pixels high, as a document shows it (UI_Load_Image), so "HUDAT0-classic~H42~T-38.png".
+std::string Hud_Icon_File(char const * name, char const * extension, char const * request = "");
 
 // The hicolor pixels for an outline in the player's side colour and for a bright attention outline.
 int Hud_Side_Pixel(void);
@@ -211,9 +216,7 @@ enum HudGlyphType {
 	HUD_GLYPH_CREDITS,
 	HUD_GLYPH_POWER,
 	HUD_GLYPH_POWER_SHORT,		// The power symbol with its middle bar broken, for a base that uses more power than it makes.
-	HUD_GLYPH_NO_FUNDS,			// The credits symbol struck through, for production waiting for money.
-	HUD_GLYPH_RISING,			// An arrow up and an arrow down beside the credits while the count moves fast.
-	HUD_GLYPH_FALLING
+	HUD_GLYPH_NO_FUNDS			// The credits symbol struck through, for production waiting for money.
 };
 
 enum HudGlyphSize {
@@ -227,13 +230,10 @@ RGBClass Hud_Glyph_Color(HudGlyphType glyph);
 // Draws a small credits or power symbol with a drop shadow at the left end of a readout well.
 void Draw_Hud_Glyph(Surface & surface, Rect const & well, HudGlyphType glyph, RGBClass const & color);
 
-// The same symbol with its drop shadow as straight RGBA pixels, one pixel wider and taller than the symbol.
-std::vector<std::uint8_t> Hud_Glyph_Picture(HudGlyphType glyph, RGBClass const & color);
-
 // How a part of the sidebar surface becomes a document's picture.
 enum class HudPictureType {
 	PANEL,				// A part of the modern build panel, opaque.
-	PANEL_TRANSLUCENT,	// A part of the modern build panel whose background and well colours take Options.SidebarOpacity.
+	PANEL_CUTOUT,		// A part of the modern build panel with its background and wells left out, since the document draws them.
 	CLASSIC				// The classic sidebar, opaque, in the colours the presenter shows the frame's pixels in now.
 };
 

@@ -14,16 +14,22 @@
 	<link type="text/rcss" href="hudcommandbar.rcss"/>
 </head>
 <body data-model="hudcommandbar">
-	<div id="bar" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height">
+	<!-- The bar's font size is one pixel of the game's frame at the bar's scale, so the chrome's and the buttons' rules are in em (hud.rcss). -->
+	<div id="bar" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height" data-style-font-size="unit">
 		<surface id="art" class="frame" data-class-hidden="!art"/>
-		<div class="frame" data-class-hidden="art" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
-			<div class="frame-inner" data-style-border-width="unit" data-style-border-color="shade"></div>
+		<div class="frame chrome" data-class-hidden="art">
+			<div class="chrome-outer"></div>
+			<div class="chrome-fill" data-style-background-color="fill"></div>
+			<div class="chrome-shade"></div>
+			<div class="chrome-edge" data-style-border-color="border"></div>
+			<div class="chrome-inner" data-style-border-color="shade"></div>
+			<div class="chrome-cap" data-style-background-color="border"></div>
 		</div>
 		<div class="key" data-for="button : buttons" data-class-disabled="button.disabled" data-style-left="button.left" data-style-top="button.top" data-style-width="button.size" data-style-height="button.size" data-event-click="queue('command', button.index)">
-			<img class="up" data-attr-src="button.icon" data-attr-rect="'0 0 28 28'" data-style-width="button.size" data-style-height="button.size"/>
-			<img class="down" data-attr-src="button.icon" data-attr-rect="'28 0 28 28'" data-style-width="button.size" data-style-height="button.size"/>
-			<img class="dim" data-attr-src="button.icon" data-attr-rect="'56 0 28 28'" data-style-width="button.size" data-style-height="button.size"/>
-			<div class="ring" data-style-border-width="unit" data-style-border-color="ring" data-style-border-radius="radius"></div>
+			<img class="up" data-attr-src="button.icon" data-attr-rect="button.up"/>
+			<img class="down" data-attr-src="button.icon" data-attr-rect="button.down"/>
+			<img class="dim" data-attr-src="button.icon" data-attr-rect="button.dim"/>
+			<div class="ring" data-style-border-color="ring"></div>
 		</div>
 	</div>
 </body>

@@ -459,6 +459,7 @@ class RadarClass: public DisplayClass
 		int ScreenWidth = 0;
 		int ScreenHeight = 0;
 		int ScreenLine = 1;
+		static constexpr int SHROUD_LINE_STEP = 6;
 		float ScreenScale = 1.0f;
 		FOUNDATION_LIST UnitBlipExtra;
 
@@ -469,6 +470,7 @@ class RadarClass: public DisplayClass
 		Rect Image_Area(void) const;
 		Point2D Target_Point(Point2D const & point) const;
 		void Draw_Screen_Well(void);
+		int Shroud_Pixel(Point2D const & point) const;
 		void Draw_Outline(Rect const & rect, int color);
 		bool Draws_Screen_Transition(void) const;
 		int Wipe_Step(void) const;

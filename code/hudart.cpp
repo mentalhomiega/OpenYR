@@ -34,15 +34,19 @@ constexpr HudArtPieceType Pieces[] = {
 	{"interior", "SIDE2.SHP", {54, 25, 1, 1}, HudArtFit::FLAT, {}},
 	{"frame-left", "SIDE2.SHP", {0, 0, 6, 50}, HudArtFit::TILE, {}},
 	{"frame-right", "SIDE2.SHP", {160, 0, 8, 50}, HudArtFit::TILE, {}},
-	{"frame-top", "SIDE1.SHP", {0, 0, 168, 6}, HudArtFit::TILE, {}},
-	{"frame-bottom", "ADDON.SHP", {0, 57, 168, 6}, HudArtFit::TILE, {}},
+	{"frame-top", "SIDE1.SHP", {0, 0, 168, 6}, HudArtFit::NINE, {12, 0, 12, 0}},
+	{"frame-bottom", "SIDE1.SHP", {0, 0, 168, 6}, HudArtFit::NINE, {12, 0, 12, 0}, true},
 	{"radar-frame", "SIDE2.SHP", {22, 0, 64, 50}, HudArtFit::NINE, {4, 4, 4, 4}},
 	{"readout-well", "CREDITS.SHP", {0, 0, 168, 16}, HudArtFit::NINE, {7, 4, 7, 4}},
+	{"button-row", "CREDITS.SHP", {0, 0, 168, 16}, HudArtFit::NINE, {7, 4, 7, 4}},
 	{"cameo-slot", "SIDE2.SHP", {22, 0, 64, 50}, HudArtFit::TILE, {}},
 	{"command-bar", "BTTNBKGD.SHP", {0, 0, 52, 32}, HudArtFit::NINE, {0, 4, 0, 4}},
 };
 
 bool Shown = false;
+
+// How far outside the radar's box its frame of art reaches: the bevel of the cameo slot it is cut from.
+constexpr int RADAR_FRAME = 3;
 
 
 // Frame 0 of the shape as RGBA, as large as the shape's own size, with palette index 0 transparent.
@@ -137,9 +141,9 @@ void Draw(HudArtImage & dest, HudArtRect const & area, HudArtLoadedPiece const &
 std::vector<HudArtFallback> const & Hud_Art_Fallbacks(void)
 {
 	static std::vector<HudArtFallback> const _fallbacks = {
-		{"button-row", "The classic buttons are larger than the panel's and have no plain backing, so the row keeps its code-drawn backing and icons."},
-		{"tabs", "The classic tab buttons are 27 pixels tall with their own icons, against the panel's 50, so the tabs keep their icons."},
-		{"scroll-arrows", "The classic scroll buttons are 46 pixels wide, wider than the panel's, so the arrows keep their icons."},
+		{"buttons", "The classic buttons are larger than the panel's, so the row's buttons are our own icons drawn in the classic look."},
+		{"tabs", "The classic tab buttons are 27 pixels tall with their own icons, against the panel's 50, so the tabs are our own icons drawn in the classic look."},
+		{"scroll-arrows", "The classic scroll buttons are 46 pixels wide, wider than the panel's, so the arrows are our own icons drawn in the classic look."},
 		{"power-bar", "The bar is the game's own pips (POWERP.SHP), which cover its whole box."},
 	};
 	return(_fallbacks);
@@ -167,6 +171,9 @@ HudArtSet Hud_Art_Load(void)
 		if (shape != NULL && six_bit != NULL) {
 			piece.Source = Decode(*shape, palette);
 			piece.Found = Hud_Art_Holds(piece.Source, type.Part);
+			if (piece.Found && type.Flipped) {
+				Hud_Art_Flip(piece.Source, type.Part);
+			}
 		}
 		set.Pieces.push_back(std::move(piece));
 	}
@@ -193,6 +200,9 @@ HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout)
 		HudArtLoadedPiece const & top = *Find(set, "frame-top");
 		HudArtLoadedPiece const & bottom = *Find(set, "frame-bottom");
 		Draw(result.Image, whole, *Find(set, "interior"));
+		if (HudArtLoadedPiece const * row = Find(set, "button-row")) {
+			Draw(result.Image, Rect_Of(Hud_Header_Rect(layout)), *row);
+		}
 		Draw(result.Image, {0, 0, left.Type->Part.Width, height}, left);
 		Draw(result.Image, {width - right.Type->Part.Width, 0, right.Type->Part.Width, height}, right);
 		Draw(result.Image, {0, 0, width, top.Type->Part.Height}, top);
@@ -201,7 +211,7 @@ HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout)
 
 	if (HudArtLoadedPiece const * radar = Find(set, "radar-frame")) {
 		HudArtRect area = Rect_Of(layout.Radar);
-		area = {area.X - 2, area.Y - 2, area.Width + 4, area.Height + 4};
+		area = {area.X - RADAR_FRAME, area.Y - RADAR_FRAME, area.Width + RADAR_FRAME * 2, area.Height + RADAR_FRAME * 2};
 		Draw(result.Image, area, *radar);
 	}
 

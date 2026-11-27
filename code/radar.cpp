@@ -573,7 +573,8 @@ void RadarClass::Draw_Screen_Transition(void)
 
 /// <summary>
 /// Draws the radar mark in the empty well: a ring with a dot at its centre, struck through while there is no radar, or with a
-/// sweep line and a bar that fills as the animation runs while the radar opens. Lines are ScreenLine pixels wide.
+/// sweep line and a bar that fills as the animation runs while the radar opens. The ring and the line through it are two
+/// ScreenLine pixels wide, the bar's outline one.
 /// </summary>
 void RadarClass::Draw_No_Radar_Mark(bool opening)
 {
@@ -583,8 +584,8 @@ void RadarClass::Draw_No_Radar_Mark(bool opening)
 	int const cy = well.Height * 2 / 5;
 	int const radius = std::max(4, std::min(well.Width, well.Height) / 6);
 
-	int const points = 8 * radius;
-	for (int inset = 0; inset < ScreenLine; inset++) {
+	int const points = 16 * radius;
+	for (int inset = 0; inset < 2 * ScreenLine; inset++) {
 		for (int index = 0; index < points; index++) {
 			double const angle = index * 6.283185307179586 / points;
 			ScreenSurface->Put_Pixel(Point2D(cx + (int)std::lround((radius - inset) * std::cos(angle)), cy + (int)std::lround((radius - inset) * std::sin(angle))), ink);
@@ -593,7 +594,7 @@ void RadarClass::Draw_No_Radar_Mark(bool opening)
 	ScreenSurface->Fill_Rect(well, Rect(cx - ScreenLine, cy - ScreenLine, 2 * ScreenLine, 2 * ScreenLine), ink);
 
 	int const reach = (int)std::lround(radius * 0.72);
-	for (int offset = 0; offset < ScreenLine + 1; offset++) {
+	for (int offset = -ScreenLine; offset < ScreenLine + 1; offset++) {
 		if (opening) {
 			ScreenSurface->Draw_Line(well, Point2D(cx + offset, cy), Point2D(cx + offset + reach, cy - reach), ink);
 		} else {
@@ -2115,12 +2116,27 @@ void RadarClass::Plot_Radar_Pixel(Point2D const & point)
 			if (!shadow) {
 				RadarSurface->Put_Pixel(point, BackgroundSurface->Get_Pixel(point));
 			} else {
-				RadarSurface->Put_Pixel(point, 0);
+				RadarSurface->Put_Pixel(point, Shroud_Pixel(point));
 			}
 		}
 
 		LastDrawRect = Union(LastDrawRect, Rect(point, 1, 1) + RadarRect.Top_Left());
 	}
+}
+
+
+/// <summary>
+/// The pixel a shrouded cell gets at that point of the radar picture: black on the sidebar surface, as in gamemd. On the
+/// screen picture it is near black with faint diagonal lines every sixth line width, so a map still under the shroud reads
+/// as covered ground and not as an empty well.
+/// </summary>
+int RadarClass::Shroud_Pixel(Point2D const & point) const
+{
+	if (ScreenSurface == NULL) {
+		return(0);
+	}
+	bool const line = ((point.X + point.Y) / ScreenLine) % SHROUD_LINE_STEP == 0;
+	return(line ? DSurface::Build_Hicolor_Pixel(26, 30, 38) : DSurface::Build_Hicolor_Pixel(9, 11, 14));
 }
 
 
@@ -2809,7 +2825,8 @@ void RadarClass::Render_Radar(void)
 			Draw_Outline(RadarViewRect, DSurface::Build_Hicolor_Pixel(255, 255, 255));
 			Rect r = RadarRect;
 			Rect rr = Rect(r.X - ScreenLine, r.Y - ScreenLine, r.Width + 2 * ScreenLine, r.Height + 2 * ScreenLine);
-			Draw_Outline(rr, DSurface::Build_Hicolor_Pixel(255, 255, 255));
+			// On the screen picture the panel's own frame stands round the map, so the outline is dim and the view's stays the brightest line.
+			Draw_Outline(rr, ScreenSurface != NULL ? DSurface::Build_Hicolor_Pixel(92, 100, 114) : DSurface::Build_Hicolor_Pixel(255, 255, 255));
 		}
 
 		if (moved) {

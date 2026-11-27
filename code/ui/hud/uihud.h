@@ -175,6 +175,10 @@ class UIHudPictureClass
 // A CSS length in window pixels for a length in frames, rounded to a whole pixel.
 std::string UI_Hud_Pixels(float frames, float scale);
 
+// The CSS length of the chrome's unit at a scale: one pixel of the game's frame in whole window pixels, at least one. A
+// half rounds down, so the lines stay thin at a HUD size of 150 percent.
+std::string UI_Hud_Unit(float scale);
+
 // The height of a line of text the code-drawn HUD prints in the font of a print style, in pixels of the game's frame. A
 // document sets its text this high, times the frame's scale and the element's own scale, so that it stands as tall as
 // that drawing at every size.

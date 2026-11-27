@@ -96,8 +96,79 @@ body.hud-classic.boxed .plate .text
 	pointer-events: none;
 }
 
+/* The chrome of the modern HUD's panels: the build panel, the command bar and the tooltip. Its box has a font size of one
+   pixel of the game's frame at the panel's scale, so every length here is in em and the lines stay whole pixels at each
+   HUD size. From the outside in: a dark line that sets the panel off from a bright map, the border in the side's colour
+   with a thicker cap along the top, and the inner line in its shade. The fill is the panel's background colour at the
+   sidebar opacity, under a shade that darkens it a little at the top and more at the bottom. The model gives the colours. */
+.chrome
+{
+	box-sizing: border-box;
+}
+
+.chrome-outer,
+.chrome-fill,
+.chrome-shade,
+.chrome-edge,
+.chrome-inner,
+.chrome-cap
+{
+	position: absolute;
+	display: block;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+.chrome-outer
+{
+	left: -1em;
+	top: -1em;
+	right: -1em;
+	bottom: -1em;
+	border: 1em #000000a8;
+}
+
+.chrome-fill,
+.chrome-shade,
+.chrome-edge
+{
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+.chrome-shade
+{
+	decorator: vertical-gradient(#00000038 #00000078);
+}
+
+.chrome-edge
+{
+	border-width: 1em;
+}
+
+.chrome-inner
+{
+	left: 1em;
+	top: 1em;
+	right: 1em;
+	bottom: 1em;
+	border-width: 1em;
+}
+
+.chrome-cap
+{
+	left: 1em;
+	top: 1em;
+	right: 1em;
+	height: 2em;
+}
+
 /* A button shows one frame of its sheet: normal, pressed while it is held down or while its mode is on, and disabled. The
-   thin line (ring) round a button under the pointer shows only on its normal frame. A button takes the pointer. */
+   pressed frame is the bright one, so a mode that is on shows by brightness. A button under the pointer is lighter inside a
+   thin line (ring), on its normal frame only. A button takes the pointer, and its font size is one frame pixel, as the
+   chrome's. */
 .key
 {
 	position: absolute;
@@ -141,6 +212,9 @@ body.hud-classic.boxed .plate .text
 	right: 0;
 	bottom: 0;
 	box-sizing: border-box;
+	border-width: 1em;
+	border-radius: 4em;
+	background-color: #ffffff20;
 	pointer-events: none;
 }
 

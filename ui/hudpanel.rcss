@@ -8,7 +8,8 @@
  ******************************************************************************/
 
 /* Every part is placed and sized from the model, in window pixels. Only the buttons and the tabs take the pointer; a
-   click anywhere else on the panel goes to the game, whose gadgets take it and whose map leaves it alone. */
+   click anywhere else on the panel goes to the game, whose gadgets take it and whose map leaves it alone. A box of the
+   chrome has a font size of one frame pixel at its part's scale, so the lengths below are in em (hud.rcss). */
 .box
 {
 	position: absolute;
@@ -25,37 +26,185 @@
 	display: none;
 }
 
+/* The strip behind the top row of buttons and the column behind the tabs: darker than the panel, so the buttons read as
+   one group, with a light line under the strip. */
+.strip
+{
+	box-sizing: border-box;
+	background-color: #00000058;
+}
+
+#header
+{
+	border-bottom: 1em #ffffff1c;
+}
+
+/* A well holds a readout or the power bar: the well colour inside a line, darker under its top edge. */
+.well
+{
+	box-sizing: border-box;
+	border-width: 1em;
+}
+
+.well-shade
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 45%;
+	decorator: vertical-gradient(#00000078 #00000000);
+}
+
+/* A slot of the cameo grid. A cameo covers all of its slot but the line round it, which is near black so that the
+   picture stands out. An empty slot is a shallow dark recess with a faint line and a fainter one inside it, so the rows
+   to come read as places for cameos without drawing the eye. */
+.cell
+{
+	box-sizing: border-box;
+	border: 1em #000000d0;
+	background-color: #000000a0;
+}
+
+.cell.empty
+{
+	border-color: #ffffff16;
+	background-color: #00000050;
+}
+
+.cell-socket
+{
+	position: absolute;
+	display: none;
+	left: 3em;
+	top: 3em;
+	right: 3em;
+	bottom: 3em;
+	box-sizing: border-box;
+	border: 1em #ffffff0c;
+}
+
+.cell.empty .cell-socket
+{
+	display: block;
+}
+
+/* The radar's frame: a line in the side's colour two frame pixels outside the picture, black between them, and a short
+   bracket in the lightened colour round each corner. */
+#bezel
+{
+	box-sizing: border-box;
+	border-width: 1em;
+	background-color: #000000;
+}
+
+.bracket
+{
+	position: absolute;
+	display: block;
+	width: 8em;
+	height: 8em;
+	box-sizing: border-box;
+	border-width: 0;
+}
+
+.bracket.top
+{
+	top: -2em;
+	border-top-width: 2em;
+}
+
+.bracket.bottom
+{
+	bottom: -2em;
+	border-bottom-width: 2em;
+}
+
+.bracket.left
+{
+	left: -2em;
+	border-left-width: 2em;
+}
+
+.bracket.right
+{
+	right: -2em;
+	border-right-width: 2em;
+}
+
+/* The classic panel art draws the frame, the wells, the radar's frame and the cameo slots itself. */
+body.art .strip,
+body.art .cell,
+body.art #power-well,
+body.art #bezel
+{
+	display: none;
+}
+
+/* The readouts' numbers, in the colours of their symbols (tools/hudicons). */
 .readout
 {
 	text-align: center;
 	white-space: nowrap;
-	color: #ffaa39;
+	color: #ffb240;
 }
 
 #power
 {
-	color: #31be73;
+	color: #40d080;
 }
 
 #power.short
 {
-	color: #e73029;
+	color: #f04034;
 }
 
-/* The tab's outline, in the thin line's place: shown only for the shown tab and for a tab that holds a finished item. */
+/* The shown tab shows its bright pressed frame with a thin outline in the lightened side colour. A tab that holds a
+   finished item blinks a thicker white outline. */
+.tab.active img.up
+{
+	display: none;
+}
+
+.tab.active img.down
+{
+	display: block;
+}
+
+.tab.active.disabled img.down
+{
+	display: none;
+}
+
 .mark
 {
 	position: absolute;
 	display: none;
+	left: -1em;
+	top: -1em;
+	right: -1em;
+	bottom: -1em;
+	box-sizing: border-box;
+	border-width: 1em;
+	border-radius: 5em;
 	pointer-events: none;
 }
 
-/* The shown tab, and a tab that holds a finished item, carry a thicker outline just outside the icon: the shown tab's in
-   the lightened side colour, the finished one's in white while it blinks. */
 .tab.active .mark,
 .tab.flash .mark
 {
 	display: block;
+}
+
+.tab.flash .mark
+{
+	left: -2em;
+	top: -2em;
+	right: -2em;
+	bottom: -2em;
+	border-width: 2em;
+	border-radius: 6em;
 }
 
 /* The label under the radar well's mark: a band from 68 percent of the well's height down, the text centred in it. */

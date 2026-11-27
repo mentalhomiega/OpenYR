@@ -36,6 +36,7 @@ struct HudArtPieceType
 	HudArtRect Part;
 	HudArtFit Fit;
 	HudArtInsets Insets;
+	bool Flipped = false;	// The part is used upside down.
 };
 
 
@@ -87,6 +88,6 @@ HudArtImage Hud_Art_Command_Bar(HudArtSet const & set, int width, int height);
 // Logs each piece with the file, frame and part it resolved to, and each piece that falls back to code.
 void Hud_Art_Log(HudArtSet const & set);
 
-// Whether the build panel document shows the art now, which makes the cameo grid's backing see-through.
+// Whether the build panel document shows the art now. The art is opaque, so the whole panel then blocks the map.
 void Hud_Art_Set_Shown(bool shown);
 bool Hud_Art_Shown(void);

@@ -7,9 +7,9 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// The build panel of the modern interface (docs/INGAME_UI.md, "HUD framework"). The document draws the frame, the button
-// row, the credits and power readouts, the tabs and the scroll buttons. The radar, the power bar and the cameo grid stay the
-// game's own drawing on the sidebar surface and are shown through surface elements. The gadgets stay where Hud_Layout puts
+// The build panel of the modern interface (docs/INGAME_UI.md, "HUD framework"). The document draws the frame, the wells,
+// the button row, the credits and power readouts, the tabs and the scroll buttons. The radar, the power bar's pips and the
+// cameos stay the game's own drawing on the sidebar surface and are shown through surface elements. The gadgets stay where Hud_Layout puts
 // them; a click on one of the document's buttons reaches the game as that gadget's click. With HudSeparateParts, a part the
 // player moved is drawn at its own place with a frame of its own (HudLayoutClass::Panel_Frames).
 
@@ -59,8 +59,19 @@ struct UIHudBox
 	std::string Opacity = "1";
 	bool Hidden = false;
 	std::string Unit;
+	int PixelHeight = 0;	// The height in window pixels, for a picture asked for at that size.
 
 	bool operator==(UIHudBox const &) const = default;
+};
+
+
+// A slot of the cameo grid: its well, and whether the shown strip has no cameo for it.
+struct UIHudCell
+{
+	UIHudBox Box;
+	bool Empty = false;
+
+	bool operator==(UIHudCell const &) const = default;
 };
 
 
@@ -69,15 +80,12 @@ struct UIHudBox
 struct UIHudKey
 {
 	int Id = 0;
+	std::string Code;		// The code of the icon's sheet, such as "SL" for sell, which names the element "key-SL".
 	std::string Icon;
 	std::string Up;
 	std::string Down;
 	std::string Dim;
 	UIHudBox Box;
-	std::string Radius;
-	std::string Mark;
-	std::string MarkOut;
-	std::string MarkRadius;
 	bool On = false;
 	bool Disabled = false;
 
@@ -98,9 +106,12 @@ struct UIHudTab
 struct UIHudPanelState
 {
 	std::vector<UIHudBox> Frames;
-	std::vector<UIHudBox> Fills;
-	std::vector<UIHudBox> Solids;
 	std::vector<UIHudBox> Wells;
+	std::vector<UIHudCell> Cells;
+	UIHudBox Header;
+	UIHudBox Rail;
+	UIHudBox Bezel;
+	UIHudBox PowerWell;
 	std::vector<UIHudKey> Keys;
 	std::vector<UIHudTab> Tabs;
 	UIHudBox Art;
@@ -128,55 +139,22 @@ struct UIHudPanelState
 	std::string PowerMark;
 	std::string CreditsMark;
 	std::string RadarLabel;
-	std::string CreditsFontSize;
-	std::string PowerFontSize;
+	std::string CreditsIcon;
+	std::string PowerIcon;
+	std::string PowerShortIcon;
+	std::string RisingIcon;
+	std::string FallingIcon;
+	bool ArtOn = false;
+	std::string FontSize;
 	std::string Border;
 	std::string Shade;
 	std::string Fill;
-	std::string Solid;
 	std::string WellFill;
 	std::string WellLine;
 	std::string Ring;
 	std::string Flash;
 	std::string Shadow;
 };
-
-
-// The parts of area that none of the holes cover, as rectangles that do not overlap.
-std::vector<Rect> Uncovered(Rect const & area, std::span<Rect const> holes)
-{
-	std::vector<int> cuts = {area.Y, area.Y + area.Height};
-	for (Rect const & hole : holes) {
-		cuts.push_back(std::clamp(hole.Y, area.Y, area.Y + area.Height));
-		cuts.push_back(std::clamp(hole.Y + hole.Height, area.Y, area.Y + area.Height));
-	}
-	std::sort(cuts.begin(), cuts.end());
-	cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
-
-	std::vector<Rect> parts;
-	for (size_t band = 0; band + 1 < cuts.size(); band++) {
-		int const top = cuts[band];
-		int const bottom = cuts[band + 1];
-		std::vector<std::pair<int, int>> covered;
-		for (Rect const & hole : holes) {
-			if (hole.Y <= top && hole.Y + hole.Height >= bottom) {
-				covered.push_back({hole.X, hole.X + hole.Width});
-			}
-		}
-		std::sort(covered.begin(), covered.end());
-		int x = area.X;
-		for (auto const & [left, right] : covered) {
-			if (left > x) {
-				parts.push_back(Rect(x, top, std::min(left, area.X + area.Width) - x, bottom - top));
-			}
-			x = std::max(x, right);
-		}
-		if (x < area.X + area.Width) {
-			parts.push_back(Rect(x, top, area.X + area.Width - x, bottom - top));
-		}
-	}
-	return(parts);
-}
 
 
 std::string Css_Colour(RGBClass const & colour, int alpha)
@@ -315,7 +293,6 @@ class UIHudPanelClass : public UIHudElementClass
 				picture.Attach(Surface_Element(picture.Id));
 			}
 			Watch.Forget();
-			GlyphsSet = false;
 			CuesKnown = false;
 			Placed = UIHudPanelPlace();
 			ArtSet = HudArtSet();
@@ -337,20 +314,24 @@ class UIHudPanelClass : public UIHudElementClass
 			box.RegisterMember("hidden", &UIHudBox::Hidden);
 			box.RegisterMember("unit", &UIHudBox::Unit);
 
+			Rml::StructHandle<UIHudCell> cell = model.RegisterStruct<UIHudCell>();
+			if (!cell) {
+				return(false);
+			}
+			cell.RegisterMember("box", &UIHudCell::Box);
+			cell.RegisterMember("empty", &UIHudCell::Empty);
+
 			Rml::StructHandle<UIHudKey> key = model.RegisterStruct<UIHudKey>();
 			if (!key) {
 				return(false);
 			}
 			key.RegisterMember("id", &UIHudKey::Id);
+			key.RegisterMember("code", &UIHudKey::Code);
 			key.RegisterMember("icon", &UIHudKey::Icon);
 			key.RegisterMember("up", &UIHudKey::Up);
 			key.RegisterMember("down", &UIHudKey::Down);
 			key.RegisterMember("dim", &UIHudKey::Dim);
 			key.RegisterMember("box", &UIHudKey::Box);
-			key.RegisterMember("radius", &UIHudKey::Radius);
-			key.RegisterMember("mark", &UIHudKey::Mark);
-			key.RegisterMember("mark_out", &UIHudKey::MarkOut);
-			key.RegisterMember("mark_radius", &UIHudKey::MarkRadius);
 			key.RegisterMember("on", &UIHudKey::On);
 			key.RegisterMember("disabled", &UIHudKey::Disabled);
 
@@ -363,12 +344,17 @@ class UIHudPanelClass : public UIHudElementClass
 			tab.RegisterMember("flash", &UIHudTab::Flash);
 
 			return(model.RegisterArray<std::vector<UIHudBox>>()
+				&& model.RegisterArray<std::vector<UIHudCell>>()
 				&& model.RegisterArray<std::vector<UIHudKey>>()
 				&& model.RegisterArray<std::vector<UIHudTab>>()
 				&& model.Bind("frames", &State.Frames)
-				&& model.Bind("fills", &State.Fills)
-				&& model.Bind("solids", &State.Solids)
 				&& model.Bind("wells", &State.Wells)
+				&& model.Bind("cells", &State.Cells)
+				&& model.Bind("header", &State.Header)
+				&& model.Bind("rail", &State.Rail)
+				&& model.Bind("bezel", &State.Bezel)
+				&& model.Bind("power_well", &State.PowerWell)
+				&& model.Bind("art_on", &State.ArtOn)
 				&& model.Bind("keys", &State.Keys)
 				&& model.Bind("tabs", &State.Tabs)
 				&& model.Bind("art", &State.Art)
@@ -396,13 +382,16 @@ class UIHudPanelClass : public UIHudElementClass
 				&& model.Bind("power_mark", &State.PowerMark)
 				&& model.Bind("credits_mark", &State.CreditsMark)
 				&& model.Bind("radar_label", &State.RadarLabel)
-				&& model.Bind("credits_font_size", &State.CreditsFontSize)
-				&& model.Bind("power_font_size", &State.PowerFontSize)
+				&& model.Bind("credits_icon", &State.CreditsIcon)
+				&& model.Bind("power_icon", &State.PowerIcon)
+				&& model.Bind("power_short_icon", &State.PowerShortIcon)
+				&& model.Bind("rising_icon", &State.RisingIcon)
+				&& model.Bind("falling_icon", &State.FallingIcon)
+				&& model.Bind("font_size", &State.FontSize)
 				&& model.Bind("shadow", &State.Shadow)
 				&& model.Bind("border", &State.Border)
 				&& model.Bind("shade", &State.Shade)
 				&& model.Bind("fill", &State.Fill)
-				&& model.Bind("solid", &State.Solid)
 				&& model.Bind("well_fill", &State.WellFill)
 				&& model.Bind("well_line", &State.WellLine)
 				&& model.Bind("ring", &State.Ring)
@@ -457,8 +446,9 @@ class UIHudPanelClass : public UIHudElementClass
 				result.Left = std::to_string(left) + "px";
 				result.Top = std::to_string(top) + "px";
 				result.Width = std::to_string(edge(rect.X + rect.Width, shown.X, across, false) - left) + "px";
-				result.Height = std::to_string(edge(rect.Y + rect.Height, shown.Y, down, true) - top) + "px";
-				result.Unit = UI_Hud_Pixels(1.0f, unit_of(part));
+				result.PixelHeight = edge(rect.Y + rect.Height, shown.Y, down, true) - top;
+				result.Height = std::to_string(result.PixelHeight) + "px";
+				result.Unit = UI_Hud_Unit(unit_of(part));
 				if (look != nullptr) {
 					result.Z = std::to_string(part + 1);
 				}
@@ -474,23 +464,30 @@ class UIHudPanelClass : public UIHudElementClass
 			auto box = [&](Rect const & rect) {
 				return(box_in(rect, Part_Of(panel, rect)));
 			};
+			UIHudBox art_box;
+			art_box.Hidden = true;
+			bool const art = Placed.Art && Show_Art(panel);
+			if (art) {
+				art_box = box_in(Rect(0, 0, panel.Panel.Width, panel.Panel.Height), -1);
+			} else {
+				Hud_Art_Set_Shown(false);
+			}
+
+			// A button shows its sheet resized to the button's height on the screen, so each of its pixels is a window pixel.
 			auto key = [&](ShapeButtonClass const & button, char const * code) {
 				UIHudKey entry;
 				entry.Id = (int)button.ID;
-				entry.Icon = Hud_Icon_File(code, "png");
-				char sheet[64];
-				for (int frame_index = 0; frame_index < 3; frame_index++) {
-					std::snprintf(sheet, sizeof(sheet), "%d 0 %d %d", frame_index * button.Width, button.Width, button.Height);
-					(frame_index == 0 ? entry.Up : frame_index == 1 ? entry.Down : entry.Dim) = sheet;
-				}
+				entry.Code = code;
 				Rect const laid(button.X - panel.Panel.X, button.Y - panel.Panel.Y, button.Width, button.Height);
 				int const part = Part_Of(panel, laid);
-				float const key_unit = unit_of(part);
 				entry.Box = box_in(laid, part);
-				entry.Radius = UI_Hud_Pixels((float)HUD_ICON_RADIUS, key_unit);
-				entry.Mark = UI_Hud_Pixels(2.0f, key_unit);
-				entry.MarkOut = "-" + entry.Mark;
-				entry.MarkRadius = UI_Hud_Pixels((float)HUD_ICON_RADIUS + 2.0f, key_unit);
+				int const size = std::max(1, entry.Box.PixelHeight);
+				entry.Icon = Hud_Icon_File(code, "png", ((art ? "-classic~H" : "~H") + std::to_string(size)).c_str());
+				char sheet[64];
+				for (int frame_index = 0; frame_index < 3; frame_index++) {
+					std::snprintf(sheet, sizeof(sheet), "%d 0 %d %d", frame_index * size, size, size);
+					(frame_index == 0 ? entry.Up : frame_index == 1 ? entry.Down : entry.Dim) = sheet;
+				}
 				return(entry);
 			};
 
@@ -508,27 +505,17 @@ class UIHudPanelClass : public UIHudElementClass
 				}
 			}
 
-			// Each frame is filled except where a part's well, picture or buttons stand. The frame of a part moved on its own
-			// takes the part's look; a frame round parts left in the panel takes the panel's.
-			Rect const grid = Grid_Part(panel);
-			Rect const holes[] = {panel.Buttons, panel.Options, panel.Radar, panel.Credits, panel.PowerReadout, panel.Power, grid};
+			// The frame of a part moved on its own takes the part's look; a frame round parts left in the panel takes the panel's.
 			std::span<HudElementId const> const parts = Hud_Panel_Parts();
 			std::vector<UIHudBox> frame_boxes;
-			std::vector<UIHudBox> fills;
 			for (HudPanelFrame const & each : frames) {
 				int const part = (each.Part == HUD_BUILD_PANEL) ? -1 : int(std::find(parts.begin(), parts.end(), each.Part) - parts.begin());
-				Rect const band = each.Band - origin;
-				frame_boxes.push_back(box_in(band, part));
-				std::vector<Rect> inside;
-				for (Rect const & hole : holes) {
-					int const hole_part = Part_Of(panel, hole);
-					if (hole_part >= 0 && (each.Parts & (1u << hole_part)) != 0) {
-						inside.push_back(hole);
-					}
-				}
-				for (Rect const & rest : Uncovered(Rect(band.X + 2, band.Y + 2, band.Width - 4, band.Height - 4), inside)) {
-					fills.push_back(box_in(rest, part));
-				}
+				frame_boxes.push_back(box_in(each.Band - origin, part));
+			}
+
+			std::vector<UIHudCell> cells;
+			for (int slot = 0; slot < panel.Rows * HUD_GRID_COLUMNS; slot++) {
+				cells.push_back({box(Cell_Part(panel, slot)), false});
 			}
 
 			RGBClass border;
@@ -538,45 +525,51 @@ class UIHudPanelClass : public UIHudElementClass
 			float const readout_unit = unit_of(Part_Of(panel, panel.Readouts));
 
 			std::vector<UIHudBox> wells = {box(panel.Credits), box(panel.PowerReadout)};
-			UIHudBox art_box;
-			art_box.Hidden = true;
-			if (Placed.Art && Show_Art(panel)) {
-				art_box = box_in(Rect(0, 0, panel.Panel.Width, panel.Panel.Height), -1);
-				if (ArtPanel.Frame) {
-					frame_boxes.clear();
-					fills.clear();
-				}
-				if (ArtPanel.Wells) {
-					wells.clear();
-				}
-			} else {
-				Hud_Art_Set_Shown(false);
+			if (art && ArtPanel.Frame) {
+				frame_boxes.clear();
+			}
+			if (art && ArtPanel.Wells) {
+				wells.clear();
 			}
 
+			UIHudBox const credits_glyph = box(Glyph_Part(panel.Credits));
+			UIHudBox const power_glyph = box(Glyph_Part(panel.PowerReadout));
+			UIHudBox const trend = box(Trend_Part(panel.Credits));
+			auto glyph = [](char const * name, UIHudBox const & at) {
+				return("hudglyph-" + std::string(name) + "~H" + std::to_string(std::max(1, at.PixelHeight)) + ".png");
+			};
+
 			bool changed = Assign(State.Art, art_box, "art");
+			changed |= Assign(State.ArtOn, art, "art_on");
 			changed |= Assign(State.Frames, frame_boxes, "frames");
-			changed |= Assign(State.Fills, fills, "fills");
-			changed |= Assign(State.Solids, std::vector<UIHudBox>{box(panel.Buttons), box(panel.Options)}, "solids");
 			changed |= Assign(State.Wells, wells, "wells");
+			changed |= Assign(State.Cells, cells, "cells");
+			changed |= Assign(State.Header, box(Hud_Header_Rect(panel)), "header");
+			changed |= Assign(State.Rail, box(Grown(panel.Tabs, 1)), "rail");
+			changed |= Assign(State.Bezel, box(Grown(panel.Radar, 2)), "bezel");
+			changed |= Assign(State.PowerWell, box(panel.Power), "power_well");
 			changed |= Assign(State.Keys, keys, "keys");
 			changed |= Assign(State.Tabs, tabs, "tabs");
 			changed |= Assign(State.Radar, box(panel.Radar), "radar");
 			changed |= Assign(State.PowerBar, box(panel.Power), "powerbar");
-			changed |= Assign(State.Grid, box(grid), "grid");
+			changed |= Assign(State.Grid, box(Grid_Part(panel)), "grid");
 			changed |= Assign(State.Credits, box(panel.Credits), "credits");
-			changed |= Assign(State.CreditsGlyph, box(Glyph_Part(panel.Credits)), "credits_glyph");
+			changed |= Assign(State.CreditsGlyph, credits_glyph, "credits_glyph");
 			changed |= Assign(State.Power, box(panel.PowerReadout), "power");
-			changed |= Assign(State.PowerGlyph, box(Glyph_Part(panel.PowerReadout)), "power_glyph");
-			changed |= Assign(State.CreditsUp, box(Trend_Part(panel.Credits)), "credits_up");
-			changed |= Assign(State.CreditsDown, box(Trend_Part(panel.Credits)), "credits_down");
+			changed |= Assign(State.PowerGlyph, power_glyph, "power_glyph");
+			changed |= Assign(State.CreditsUp, trend, "credits_up");
+			changed |= Assign(State.CreditsDown, trend, "credits_down");
+			changed |= Assign(State.CreditsIcon, glyph("credits", credits_glyph), "credits_icon");
+			changed |= Assign(State.PowerIcon, glyph("power", power_glyph), "power_icon");
+			changed |= Assign(State.PowerShortIcon, glyph("power-short", power_glyph), "power_short_icon");
+			changed |= Assign(State.RisingIcon, glyph("up", trend), "rising_icon");
+			changed |= Assign(State.FallingIcon, glyph("down", trend), "falling_icon");
 			MarkUnit = readout_unit;
-			changed |= Assign(State.CreditsFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), readout_unit), "credits_font_size");
-			changed |= Assign(State.PowerFontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_8POINT)), readout_unit), "power_font_size");
+			changed |= Assign(State.FontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), readout_unit), "font_size");
 			changed |= Assign(State.Shadow, "shadow(" + UI_Hud_Pixels(1.0f, readout_unit) + " " + UI_Hud_Pixels(1.0f, readout_unit) + " #000000)", "shadow");
 			changed |= Assign(State.Border, Css_Colour(border, 255), "border");
 			changed |= Assign(State.Shade, Css_Colour(shade, 255), "shade");
 			changed |= Assign(State.Fill, Css_Colour(Hud_Fill_Color(), alpha), "fill");
-			changed |= Assign(State.Solid, Css_Colour(Hud_Fill_Color(), 255), "solid");
 			changed |= Assign(State.WellFill, Css_Colour(Hud_Well_Color(), alpha), "well_fill");
 			changed |= Assign(State.WellLine, Css_Colour(Hud_Well_Line_Color(), 255), "well_line");
 			changed |= Assign(State.Ring, Css_Colour(Hud_Active_Color(), 255), "ring");
@@ -620,7 +613,7 @@ class UIHudPanelClass : public UIHudElementClass
 				ShapeButtonClass const & button = *KeyButtons[index];
 				UIHudKey & key = State.Keys[index];
 				bool const on = button.ReflectButtonState && button.IsOn;
-				bool const disabled = button.Is_Disabled();
+				bool const disabled = button.Is_Disabled() || Cannot_Scroll(button);
 				keys = keys || key.On != on || key.Disabled != disabled;
 				key.On = on;
 				key.Disabled = disabled;
@@ -636,11 +629,21 @@ class UIHudPanelClass : public UIHudElementClass
 				tab.Active = active;
 				tab.Flash = flash;
 			}
+			bool cells = false;
+			SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
+			for (size_t slot = 0; slot < State.Cells.size(); slot++) {
+				bool const empty = (int)slot + strip.TopIndex >= strip.BuildableCount;
+				cells = cells || State.Cells[slot].Empty != empty;
+				State.Cells[slot].Empty = empty;
+			}
 			if (keys) {
 				Dirty({"keys"});
 			}
 			if (tabs) {
 				Dirty({"tabs"});
+			}
+			if (cells) {
+				Dirty({"cells"});
 			}
 
 			bool const observer = PlayerPtr != NULL && PlayerPtr->IsObserver;
@@ -650,15 +653,11 @@ class UIHudPanelClass : public UIHudElementClass
 			char power[32];
 			std::snprintf(power, sizeof(power), "%d / %d", drain, output);
 
-			bool changed = keys || tabs;
+			bool changed = keys || tabs || cells;
 			changed |= Assign(State.CreditsText, observer ? Observer_Time(Map.Credits.Current) : std::to_string(Map.Credits.Current), "credits_text");
 			changed |= Assign(State.PowerText, std::string(power), "power_text");
 			changed |= Assign(State.Short, short_of_power, "short");
 			changed |= Assign(State.Observer, observer, "observer");
-			if (short_of_power != GlyphShort || !GlyphsSet) {
-				GlyphShort = short_of_power;
-				changed |= Show_Glyphs();
-			}
 			changed |= Refresh_Cues(observer, short_of_power);
 			char const * const radar_label = Map.Is_Screen_Radar() ? Map.Screen_Well_Label() : nullptr;
 			changed |= Assign(State.RadarLabel, std::string(radar_label != nullptr ? radar_label : ""), "radar_label");
@@ -773,22 +772,49 @@ class UIHudPanelClass : public UIHudElementClass
 			return(std::find(modes.begin(), modes.end(), &button) != modes.end());
 		}
 
+		// Is the button a scroll button of the shown strip with nothing further to scroll to? It then shows its disabled
+		// frame, while its gadget still takes the click and does nothing.
+		static bool Cannot_Scroll(ShapeButtonClass const & button)
+		{
+			SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
+			if (&button == &SidebarClass::StripClass::UpButton[Map.ActiveTab]) {
+				return(strip.TopIndex <= 0);
+			}
+			if (&button == &SidebarClass::StripClass::DownButton[Map.ActiveTab]) {
+				return(strip.TopIndex + Map.Max_Visible() >= strip.BuildableCount);
+			}
+			return(false);
+		}
+
 		// The cameo grid with the wells round its cameos, which reach one pixel left of and above the grid.
 		static Rect Grid_Part(HudLayout const & panel)
 		{
 			return(Rect(panel.Grid.X - 1, panel.Grid.Y - 1, panel.Grid.Width + 1, panel.Grid.Height + 1));
 		}
 
-		// The arrow at the right end of the credits well while the count moves fast.
-		static Rect Trend_Part(Rect const & well)
+		// The well of a slot of the cameo grid: the cameo with a line of one pixel round it, as Draw_Build_Area lays it out.
+		static Rect Cell_Part(HudLayout const & panel, int slot)
 		{
-			return(Rect(well.X + well.Width - 5 - HUD_GLYPH_WIDTH - 1, well.Y + (well.Height - HUD_GLYPH_HEIGHT) / 2, HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1));
+			int const x = panel.Grid.X + (slot % HUD_GRID_COLUMNS) * SidebarClass::StripClass::Column_Step();
+			int const y = panel.Grid.Y + (slot / HUD_GRID_COLUMNS) * SidebarClass::StripClass::OBJECT_HEIGHT;
+			return(Rect(x - 1, y - 1, SidebarClass::StripClass::OBJECT_WIDTH - 2, SidebarClass::StripClass::OBJECT_HEIGHT));
 		}
 
-		// Where Draw_Hud_Glyph puts a readout's symbol in its well.
+		static Rect Grown(Rect const & rect, int by)
+		{
+			return(Rect(rect.X - by, rect.Y - by, rect.Width + by * 2, rect.Height + by * 2));
+		}
+
+		// A readout's symbol, a square at the left end of its well, and the arrow at the right end of the credits well while
+		// the count moves fast.
 		static Rect Glyph_Part(Rect const & well)
 		{
-			return(Rect(well.X + 5, well.Y + (well.Height - HUD_GLYPH_HEIGHT) / 2, HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1));
+			return(Rect(well.X + GLYPH_INSET, well.Y + (well.Height - GLYPH_SIZE) / 2, GLYPH_SIZE, GLYPH_SIZE));
+		}
+
+		static Rect Trend_Part(Rect const & well)
+		{
+			return(Rect(well.X + well.Width - GLYPH_INSET - GLYPH_SIZE, well.Y + (well.Height - GLYPH_SIZE) / 2, GLYPH_SIZE, GLYPH_SIZE));
 		}
 
 		static std::string Observer_Time(int seconds)
@@ -802,41 +828,18 @@ class UIHudPanelClass : public UIHudElementClass
 			return(text);
 		}
 
-		// The readout symbols, the power one with its bar broken while the base is short of power.
-		bool Show_Glyphs(void)
-		{
-			UIRmlSurfaceElementClass * credits = Surface_Element("credits-glyph");
-			UIRmlSurfaceElementClass * power = Surface_Element("power-glyph");
-			UIRmlSurfaceElementClass * up = Surface_Element("credits-up");
-			UIRmlSurfaceElementClass * down = Surface_Element("credits-down");
-			if (credits == nullptr || power == nullptr || up == nullptr || down == nullptr) {
-				return(false);
-			}
-			for (UIRmlSurfaceElementClass * arrow : {up, down}) {
-				HudGlyphType const glyph = arrow == up ? HUD_GLYPH_RISING : HUD_GLYPH_FALLING;
-				arrow->Set_Stretched(true);
-				arrow->Set_Image(HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1, Hud_Glyph_Picture(glyph, Hud_Glyph_Color(glyph)));
-			}
-			credits->Set_Stretched(true);
-			power->Set_Stretched(true);
-			HudGlyphType const bolt = GlyphShort ? HUD_GLYPH_POWER_SHORT : HUD_GLYPH_POWER;
-			credits->Set_Image(HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1, Hud_Glyph_Picture(HUD_GLYPH_CREDITS, Hud_Glyph_Color(HUD_GLYPH_CREDITS)));
-			power->Set_Image(HUD_GLYPH_WIDTH + 1, HUD_GLYPH_HEIGHT + 1, Hud_Glyph_Picture(bolt, Hud_Glyph_Color(bolt)));
-			GlyphsSet = true;
-			return(true);
-		}
-
 		UIHudPanelState State;
 		UIHudPanelPlace Placed;
 		HudArtSet ArtSet;
 		HudArtPanel ArtPanel;
 		std::vector<ShapeButtonClass const *> KeyButtons;	// The gadget of each entry of State.Keys.
 		// The radar is drawn at the size of its box on the screen, the power bar and the cameo grid at the panel's own size.
-		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL, Radar_Screen_Picture}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};
+		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL, Radar_Screen_Picture}, {"powerbar", HudPictureType::PANEL_CUTOUT}, {"grid", HudPictureType::PANEL_CUTOUT}};
 		Rect PartsShown[3];
 		UIHudSurfaceWatchClass Watch;
-		bool GlyphShort = false;
-		bool GlyphsSet = false;
+
+		static constexpr int GLYPH_SIZE = 12;	// The readout symbols' size in frame pixels, as tools/hudicons draws them.
+		static constexpr int GLYPH_INSET = 4;
 
 		static constexpr long long CUE_FLASH_MS = 450;
 		static constexpr long long CUE_PULSE_MS = 1000;

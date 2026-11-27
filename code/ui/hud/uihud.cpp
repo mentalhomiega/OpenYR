@@ -45,6 +45,12 @@ std::string UI_Hud_Pixels(float frames, float scale)
 }
 
 
+std::string UI_Hud_Unit(float scale)
+{
+	return(std::to_string(std::max(1, (int)std::ceil(scale - 0.5f))) + "px");
+}
+
+
 int UI_Hud_Text_Height(TextPrintType font)
 {
 	return(Font_From_TPF(font)->Get_Height());

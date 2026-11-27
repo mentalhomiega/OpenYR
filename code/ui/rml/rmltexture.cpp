@@ -14,6 +14,7 @@
 #include "ccfile.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "hudartslice.h"
 #include "rawfile.h"
 #include "truecolour.h"
 #include "ui/rml/rmlimage.h"
@@ -44,6 +45,53 @@ static bool Read_Whole_File(char const * name, std::vector<unsigned char> & byte
 {
 	CCFileClass file(name);
 	return(Read_File_Bytes(file, bytes));
+}
+
+
+// A name such as "HUDAT0~H42.png" asks for HUDAT0.png resized to 42 pixels high. Returns the name without the request and
+// sets height to the pixels, zero when the name has none.
+static std::string Strip_Height(std::string const & name, int & height)
+{
+	height = 0;
+	size_t const dot = name.rfind('.');
+	size_t const mark = dot == std::string::npos ? dot : name.rfind("~H", dot);
+	if (mark == std::string::npos) {
+		return(name);
+	}
+	char * end = NULL;
+	long const value = std::strtol(name.c_str() + mark + 2, &end, 10);
+	if (end != name.c_str() + dot || value <= 0 || value > 4096) {
+		return(name);
+	}
+	height = (int)value;
+	return(name.substr(0, mark) + name.substr(dot));
+}
+
+
+static std::string Folder_Of(CCFileClass & file)
+{
+	if (!file.Is_Available()) {
+		return(std::string());
+	}
+	std::string const path = file.File_Name();
+	size_t const slash = path.find_last_of("\\/");
+	return(slash == std::string::npos ? std::string() : path.substr(0, slash));
+}
+
+
+// The file a resized picture is made from: "<name>-large.<extension>", the same picture drawn larger, when it stands in
+// the folder the plain file was found in or the plain file is missing. A mod that replaces only the plain file is
+// therefore shown, not the larger picture it did not replace.
+static std::string Resize_Source(std::string const & name)
+{
+	size_t const dot = name.rfind('.');
+	std::string const large = name.substr(0, dot) + "-large" + name.substr(dot);
+	CCFileClass plain_file(name.c_str());
+	CCFileClass large_file(large.c_str());
+	if (!large_file.Is_Available()) {
+		return(name);
+	}
+	return(!plain_file.Is_Available() || _stricmp(Folder_Of(plain_file).c_str(), Folder_Of(large_file).c_str()) == 0 ? large : name);
 }
 
 
@@ -359,10 +407,16 @@ UIImageResult UI_Load_Image(char const * name, std::vector<unsigned char> & rgba
 		return(UI_IMAGE_UNREADABLE);
 	}
 
-	// A picture name may carry the "~T<degrees>" request that turns its hues, as the HUD's icon sheets do for the side.
+	// A picture name may carry the "~T<degrees>" request that turns its hues, as the HUD's icon sheets do for the side,
+	// and before it the "~H<pixels>" request that resizes it to a height.
 	int degrees = 0;
+	int wanted_height = 0;
+	std::string file_name = Strip_Height(TrueColour_Strip_Tint(name, degrees), wanted_height);
+	if (wanted_height > 0) {
+		file_name = Resize_Source(file_name);
+	}
 	std::vector<unsigned char> encoded;
-	if (!Read_Whole_File(TrueColour_Strip_Tint(name, degrees).c_str(), encoded)) {
+	if (!Read_Whole_File(file_name.c_str(), encoded)) {
 		return(UI_IMAGE_MISSING);
 	}
 
@@ -391,6 +445,18 @@ UIImageResult UI_Load_Image(char const * name, std::vector<unsigned char> & rgba
 
 	rgba.assign(pixels, pixels + (size_t)width * (size_t)height * 4);
 	stbi_image_free(pixels);
+
+	if (wanted_height > 0 && wanted_height != height) {
+		HudArtImage picture;
+		picture.Width = width;
+		picture.Height = height;
+		picture.Rgba = std::move(rgba);
+		int const wanted_width = std::max(1, (int)((long long)width * wanted_height / height));
+		picture = Hud_Art_Resized(picture, wanted_width, wanted_height);
+		width = picture.Width;
+		height = picture.Height;
+		rgba = std::move(picture.Rgba);
+	}
 
 	if (degrees != 0) {
 		std::vector<std::uint32_t> words((size_t)width * (size_t)height);

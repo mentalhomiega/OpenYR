@@ -1,0 +1,18 @@
+; The modern build panel's document marks the cameo slots the shown tab has no cameo for, shows the shown tab by its class, and
+; dims a scroll button of a strip with nothing further to scroll to. The player owns an Allied construction yard, so the first
+; tab lists one building and the second none; fourteen building types are then offered to the first strip, which fills every
+; slot and lets the strip scroll down. Run it with HudFramework=yes.
+; Expected: at first cell0 has no class "empty" and cell11 has it, key-T0 is "active", and key-UP and key-DN are "disabled".
+; After the tab click key-T1 is "active" and "disabled", key-T0 is not "active", and cell0 is "empty". After stripfill on the
+; first tab cell11 is not "empty", key-DN is not "disabled" and key-UP is.
+; Regress: log only
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/hud-panel-cells.txt -Width 1280 -Height 720 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -Filter "hudclass|stripfill|Exception"
+10 own GACNST 50 30
+20 view 54 34
+40 hudclasses cell0 cell11 key-T0 key-T1 key-UP key-DN
+50 hudclick tab1
+60 hudclasses cell0 cell11 key-T0 key-T1
+70 hudclick tab0
+80 stripfill 0 14
+90 hudclasses cell0 cell11 key-UP key-DN
+100 quit

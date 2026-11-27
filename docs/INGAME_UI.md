@@ -20,8 +20,8 @@ At 1920x1080:
     `TogglePower` command does. There is no diplomacy button;
   - the radar, whose map picture fills its box as far as the map's shape allows;
   - the credits on the left and the power used and the power made on the right, each after a small
-    symbol: a gold dollar sign, and a lightning bolt that turns from green to red when the base uses
-    more power than it makes;
+    symbol: a gold dollar sign, and a green lightning bolt that turns red and breaks in two when the
+    base uses more power than it makes;
   - the build area: the power bar on the left edge, the category tabs in a column beside it, and
     the cameos of the chosen tab in a grid of three columns. Each cameo carries its name and, while
     it builds, the countdown shading. The grid has as many rows as the chosen tab's cameos need,
@@ -64,9 +64,10 @@ the same arrangement whether or not the map is zoomed:
    or `Y`) and the icon's code, such as `HUDSPW.png` for the Soviet power-down button. The command
    bar's codes are `C1` to `C3` for the teams, then `TS`, `DP`, `AM`, `GD`, `BC`, `ST`, `PL` and `CH`
    in [AdvancedCommandBar] order; the beacon shares the panel's sheet. Each sheet
-   holds three square frames: normal, pressed and disabled. `tools/hudicons/make_hud_icons.py`
-   draws the current set. A panel button whose sheet is missing keeps Yuri's Revenge's art; the
-   command bar keeps Yuri's Revenge's art for every button unless each listed button has a sheet.
+   holds three square frames: normal, pressed and disabled ([Icon sheets](#icon-sheets)).
+   `tools/hudicons/make_hud_icons.py` draws the current set. A panel button whose sheet is missing
+   keeps Yuri's Revenge's art; the command bar keeps Yuri's Revenge's art for every button unless
+   each listed button has a sheet.
 4. **Input.** The panel and the command bar are hit-tested before the map: a click inside a panel's
    rectangle goes to the panel's buttons and never reaches the map, and the mouse over a panel shows
    the normal arrow. Edge scrolling stays at the screen edges.
@@ -154,8 +155,8 @@ All HUD documents size and name their text by one rule.
   scale. In the modern interface style the class is `hud-modern`: the shipped interface face (`hud-sans`, Arimo) in its bold
   weight, at 0.8 of the box height and a hair lower, so that its capitals stand as tall as the game font's (nine pixels at scale 1)
   and on the same baseline. The face is wider than the bitmap font, which matters only where a box is measured with the bitmap font,
-  as the tooltip's is: there the text takes the semi-bold weight and a letter spacing of 0.1 em (the engine takes whole pixels),
-  and stays inside the box. If the game has no such font file, the modern face is used in both styles.
+  as the tooltip's is: there the text takes the semi-bold weight at 0.73 of the box height, a little smaller than the other
+  texts, and stays inside the box. If the game has no such font file, the modern face is used in both styles.
 
 The scripts `hud-text-size` and the `hudtexts` step log each text's glyph height in window pixels (`font`), so a change of the
 rule shows in the logs. At 1280x720 and 1920x1080 the counts and timers log `font 16` in the classic style and `font 12` in the
@@ -200,26 +201,32 @@ With the framework on, the build panel document stands where the layout puts the
 (below). The game keeps drawing the whole panel on the sidebar surface as before, and its gadgets keep their places; only what
 the screen shows changes.
 
-- **Drawn by the document:** the frame in the side's colours, the background at the `SidebarOpacity` percent, the readout wells,
-  the top row of buttons (place beacon, sell, power down when the rules set `TogglePowerAllowed=yes`, repair, options), the
-  credits and the power readout, the tabs and the shown strip's scroll buttons. The buttons, tabs and scroll buttons show the
-  normal, pressed or disabled frame of their `HUD<side><code>.png` sheets: a mode button whose mode is on shows its pressed frame,
-  and the thin ring of a button under the pointer shows only on the normal frame. The shown tab has a 2-pixel outline in the
-  lightened side colour; a tab that holds a finished item blinks a white outline at the game's rate; a tab with nothing to build
-  shows its disabled frame.
+- **Drawn by the document:** the frame in the side's colours, the background at the `SidebarOpacity` percent, the strip behind
+  the top row of buttons, the radar's frame, the wells of the readouts and of the power bar, the column behind the tabs, the
+  slots of the cameo grid, the top row of buttons (place beacon, sell, power down when the rules set `TogglePowerAllowed=yes`,
+  repair, options), the credits and the power readout, the tabs and the shown strip's scroll buttons
+  ([The look of the panels](#the-look-of-the-panels)). The buttons, tabs and scroll buttons show the normal, pressed or disabled
+  frame of their sheets ([Icon sheets](#icon-sheets)): a mode button whose mode is on shows its pressed frame, and a button
+  under the pointer is lighter inside a thin ring, on the normal frame only. The shown tab shows its pressed frame inside a
+  thin outline in the lightened side colour; a tab that holds a finished item blinks a white outline two frame pixels wide at
+  the game's rate; a tab with nothing to build shows its disabled frame. A scroll button of a strip with nothing further to
+  scroll to shows its disabled frame; its gadget still takes the click and does nothing.
 - **Readouts:** the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
-  pace, and the document changes only when the number does. The power readout shows the power used and the power made. While
-  the base uses more power than it makes, the lightning bolt loses its middle bar and turns red, and the numbers turn red, so the
-  shortage shows by shape as well as colour. The readouts also carry the status cues ([below](#status-cues)).
-- **Drawn by the game:** the radar, the power bar and the cameo grid (cameos, names, countdown shading, queue counts, hold and
-  ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts whose
+  pace, and the document changes only when the number does. The power readout shows the power used and the power made. Both
+  numbers are the same size. While the base uses more power than it makes, the lightning bolt is in two pieces and red, and the
+  numbers are red, so the shortage shows by shape as well as colour. The symbols are the pictures `ui/hudglyph-*-large.png`,
+  resized to their size on the screen as the icons are. The readouts also carry the status cues ([below](#status-cues)).
+- **Drawn by the game:** the radar, the power bar's pips and the cameos (pictures, names, countdown shading, queue counts, hold
+  and ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts whose
   pixels changed and shows it in a `<surface>` element. The power bar and the cameo grid are parts of the sidebar surface at
   its own resolution, stretched over their boxes ([What a changed picture costs](#what-a-changed-picture-costs)); the radar is
   drawn at the size of its box in window pixels ([below](#the-radar-at-screen-resolution)). The
   overlay samples them as the presenter samples the frame: with point sampling, unless the frame's scaling mode is the smooth
   (linear) one. At a whole `InterfaceScale` and a panel scale of 100 percent the cameos are as sharp as with the framework off;
-  at a fractional panel scale such as 150 percent, the pixel art scaling filter keeps them even ([HUD size](#hud-size)); the nearest filter leaves pixels of uneven size. In the cameo grid and the power
-  bar the background and the wells take the sidebar opacity; the radar is opaque, as with the framework off.
+  at a fractional panel scale such as 150 percent, the pixel art scaling filter keeps them even ([HUD size](#hud-size)); the nearest filter leaves pixels of uneven size. The
+  pictures of the power bar and the cameo grid leave out the pixels the game drew in the background colour, the well colour
+  and the well's line colour, since the document draws the wells and slots under them; a cameo pixel of exactly one of those
+  three colours shows the slot behind it. The radar is opaque, as with the framework off.
 - **Clicks:** a click on a button, a tab or a scroll button reaches the document, which queues a `press` intent with the gadget's
   id. The game's next input takes it as that gadget's click (`Hud_Press_Button` in `code/hud.h`), so the sidebar's own code runs
   it, with the same sounds and events; a disabled gadget ignores it. The rest of the panel takes no pointer in the document, so
@@ -235,6 +242,67 @@ bottom of the screen. With `Visible=no` nothing of the panel is drawn and no par
 where it stood, and the tab and command keys still work. With the framework off, the old drawing stands at its default place
 and ignores the settings.
 
+### The look of the panels
+
+The build panel, the command bar and the modern tooltip share one chrome, which the rules of `ui/hud.rcss` (`.chrome`) draw from
+the colours the game gives. Every state below differs in brightness or shape, not in colour alone.
+
+| Layer, from the outside in | What shows |
+|---|---|
+| Outer line | One frame pixel of near black round the panel, which sets its edge off from a bright map. |
+| Border | One pixel in the side's colour, three pixels along the top edge. |
+| Inner line | One pixel in the side's dark shade. |
+| Background | The background colour at the Sidebar opacity percent, under a shade that darkens it a little at the top and more at the bottom. |
+
+Inside the build panel, from `ui/hudpanel.rcss`:
+
+| Part | What shows |
+|---|---|
+| Top row | A darker strip from margin to margin behind the buttons, with a faint light line under it. |
+| Radar | A line in the side's colour two frame pixels outside the picture, black between them, and a short bracket in the lightened side colour round each corner. |
+| Readouts and power bar | A well: the well colour inside a line, darker under its top edge. |
+| Tabs | A darker column behind them. |
+| Cameo slot with a cameo | A near-black line round the picture. |
+| Empty cameo slot | A shallow dark recess inside a faint line, with a fainter rectangle three pixels in. The slots the shown tab does not fill read as places for cameos without drawing the eye. |
+
+A button's three frames are a dark tile in the side's colour with a white symbol (normal), a bright tile with a dark symbol
+one pixel lower (pressed, a mode that is on, the shown tab) and a dark grey tile with a grey symbol (disabled).
+
+The chrome's lengths are in em, and the document sets the font size of each chrome box to its unit: one pixel of the game's
+frame at the part's scale, in whole window pixels (`UI_Hud_Unit`). A half rounds down, so the unit is 1 pixel at 1920x1080 at a
+HUD size of 100, 125 and 150 percent and 2 pixels at 3840x2160 with the interface scale at Auto, and the lines stay sharp at
+every size.
+
+The script `hud-design-shots` takes pictures of the panel, the command bar and a tooltip for a look at the design: the radar under
+the shroud and revealed, a button under the pointer, a flashing tab, a mode that is on and a base short of power. Run it for each
+side at 1920x1080 and 3840x2160, with `HudScale` 100 and 150 and with `PanelArt=Classic`. The script `hud-panel-cells` logs the
+classes of the cameo slots, the tabs and the scroll buttons.
+
+### Icon sheets
+
+Each icon of the panel and the command bar has three files in `ui`, drawn by `tools/hudicons/make_hud_icons.py`:
+
+| File | Size of a frame | Used by |
+|---|---|---|
+| `HUD<side><code>.png` | 28 pixels, 24 for the scroll arrows | The gadgets of the code-drawn panel and command bar (`HudFramework=no`), whose size is the frame's. |
+| `HUD<side><code>-large.png` | Three times that | The documents. |
+| `HUD<side><code>-classic-large.png` | Three times that | The documents with the classic panel art: a glossy tile with a recessed symbol, after Yuri's Revenge's buttons, whose pressed frame is the lit one. |
+
+A document shows a sheet resized to the button's height in window pixels, so a pixel of the picture is a pixel of the window
+at every HUD size and interface scale. It asks for the sheet by a name with the height in it, such as `HUDSPW~H42.png`, and the
+picture loader (`UI_Load_Image`) makes it: each pixel is the average of the pixels of the larger sheet it covers
+(`Hud_Art_Resized`). The loader reads `<name>-large.png` when that file stands in the folder the plain `<name>.png` was found
+in, or when there is no plain file, and the plain file otherwise.
+
+- A mod that ships only `HUDSPW.png` therefore sees its own sheet in the documents, resized from 28 pixels.
+- A mod that ships `HUDSPW-large.png` beside it gets the sharper picture. The large sheet may be any size; its frames are a
+  third of its width.
+- With the classic panel art the documents ask for `HUDSPW-classic`, which has no plain file. A mod changes those icons with its
+  own `HUDSPW-classic-large.png`.
+
+The readout symbols are single pictures used the same way: `hudglyph-credits-large.png`, `hudglyph-power-large.png`,
+`hudglyph-power-short-large.png` (the bolt in two pieces), `hudglyph-up-large.png` and `hudglyph-down-large.png`.
+
 ### Status cues
 
 In the modern interface style the build panel marks the states a player must not miss. Each shows by brightness, shape or text,
@@ -243,10 +311,10 @@ drawing and shows in the modern style with the framework on or off. The classic 
 
 | State | When | What shows |
 |---|---|---|
-| Short of power | The base uses more power than it makes. | The power numbers and the broken bolt pulse in brightness, from 45 to 100 percent and back once a second. |
+| Short of power | The base uses more power than it makes. | The power numbers and the bolt in two pieces pulse in brightness, from 45 to 100 percent and back once a second. |
 | Power changes | The base goes short of power or recovers. | A strong outline, two frame pixels wide, round the power well for 450 ms, with the readout at full brightness; the pulse starts after it. |
 | Waiting for money | One of the player's factories stands still because the house cannot pay the next production step (`FactoryClass::Is_Waiting_For_Money`). | The credits and their symbol pulse as above. The cameo being built shows the credits symbol struck through and "No funds" across its middle, where a cameo on hold shows "On Hold". |
-| Credits move fast | The count shown is 50 credits or more away from the money. | An arrow up or down at the right end of the credits well, which stays until the count reaches the money. |
+| Credits move fast | The count shown is 50 credits or more away from the money. | A white arrow up or down at the right end of the credits well, which stays until the count reaches the money. |
 
 Waiting for money is the state the classic sidebar shows only by a countdown that stops and the EVA line "Insufficient funds":
 production does not go on hold, and it carries on by itself at the next step the house can pay for. A cameo the player put on hold
@@ -269,13 +337,17 @@ the radar is drawn on the sidebar surface as before, and its pixels are the same
 
 - **What it shows.** The same picture as the radar on the sidebar surface: the terrain colour of each cell, the shroud, a
   blip in its owner's colour for each unit and structure the player may see, the view outline, the radar events and the
-  beacons. Only the number of pixels differs. The map is fitted into the box and centred as before, with one cell spread over
+  beacons. The number of pixels differs, and the shroud and the outline round the map below. The map is fitted into the box and centred as before, with one cell spread over
   more pixels, and the box has the map's shape ([below](#the-radar-box)); on a large map, where several cells share a pixel of the sidebar picture, each pixel now averages fewer cells.
 - **Line width.** The view outline, the outline round the map picture, the radar event boxes and a unit's blip are as many
   pixels wide as one pixel of the frame covers, rounded (`ScreenLine`): 1 at 1280x720 and 1920x1080, 2 at 3840x2160 with the
   interface scale at Auto. They therefore stand as large on the screen as before, without the blur or uneven steps of a
   stretched picture. A structure covers its footprint, as before. The view outline is white, the brightest colour on the
-  radar, so it shows by brightness, not by hue.
+  radar, so it shows by brightness, not by hue. The outline round the map picture is a dim grey here, since the panel's own
+  frame stands round the radar; on the sidebar surface it stays white.
+- **Shroud.** A shrouded cell is near black with faint diagonal lines, one every sixth line width, where the sidebar picture
+  has plain black. A map still under the shroud therefore reads as covered ground, not as an empty well, and the empty well
+  (below) has no lines.
 - **Radar events.** An event's box closes in at the same number of frames as before: the rules' `RadarEventSpeed` and
   `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker is drawn with each of
   its pixels as a square as wide as the outlines, so it stands as large on the screen as on the sidebar surface.
@@ -358,7 +430,8 @@ each frame differs.
 | Closing, frames 32 to 28 | The map wiping out to the centre line the same way. | none |
 | Closing, frames 28 to 0 | The empty well as with no radar. | No radar |
 
-The mark is light grey on the dark well, and its lines are as wide as the radar's outlines (`ScreenLine`). The label is a text
+The mark is light grey on the dark well. Its ring and the line through it are twice as wide as the radar's outlines
+(`ScreenLine`), and the bar's outline is as wide as they are. The label is a text
 of the panel document in the readouts' font, centred in a band from 68 percent of the well's height down. The well is drawn
 again only when the state, the opening frame or the wipe changes. With Reduce motion (`[Options] ReduceMotion=yes`) there is no
 wipe: the opening shows the mark and bar until the radar becomes usable, and the closing shows the empty well at once.
@@ -398,7 +471,7 @@ part's keys are written to the settings file only when they differ from the defa
   panel, the one frame is the panel's own box, so the picture is the same as with the switch off. We chose this over giving every
   part a frame and merging the borders of neighbours: frames appear only where the screen shows a gap, and the default picture is
   the old one by construction. All frames come from one list in `hudpanel.rml`, with the same markup and the `ui/hud.rcss` rules
-  (`.frame-inner`) as before; the frame of a part out of the panel takes the part's stacking order, opacity and visibility.
+  (`.chrome`) for each; the frame of a part out of the panel takes the part's stacking order, opacity and visibility.
 - **Gaps.** Where a part stood before it was moved, the map shows and takes clicks.
 - **Band selection.** A press on a part or a frame starts no band and gives no order. A band started on the map continues over
   the pieces and ends where the button is released, as it does over the whole panel: it skips the units under a piece
@@ -598,10 +671,11 @@ is transparent. The pieces below are frame 0 of the shape, cut to the part given
 | `interior` | `SIDE2.SHP`, the pixel at 54,25 | The panel's background between its parts. | One colour |
 | `frame-left` | `SIDE2.SHP`, 0,0 6x50 | The panel's left edge, 6 pixels wide. | Tiled down |
 | `frame-right` | `SIDE2.SHP`, 160,0 8x50 | The right edge, 8 pixels wide. | Tiled down |
-| `frame-top` | `SIDE1.SHP`, 0,0 168x6 | The top edge, 6 pixels tall. | Tiled across |
-| `frame-bottom` | `ADDON.SHP`, 0,57 168x6 | The bottom edge, 6 pixels tall. | Tiled across |
-| `radar-frame` | `SIDE2.SHP`, the cameo slot at 22,0 64x50 | A bevel 2 pixels outside the radar's box. | Nine-slice, corners of 4 |
+| `frame-top` | `SIDE1.SHP`, 0,0 168x6 | The top edge, 6 pixels tall. | Nine-slice, ends of 12, stretched across |
+| `frame-bottom` | `SIDE1.SHP`, 0,0 168x6, upside down | The bottom edge, 6 pixels tall. | Nine-slice, ends of 12, stretched across |
+| `radar-frame` | `SIDE2.SHP`, the cameo slot at 22,0 64x50 | A bevel 3 pixels outside the radar's box. | Nine-slice, corners of 4 |
 | `readout-well` | `CREDITS.SHP`, 0,0 168x16 | The credits well and the power readout well. | Nine-slice, ends of 7 and rows of 4 |
+| `button-row` | `CREDITS.SHP`, 0,0 168x16 | The strip behind the top row of buttons, from margin to margin. | Nine-slice, ends of 7 and rows of 4 |
 | `cameo-slot` | `SIDE2.SHP`, 22,0 64x50 | Each cell of the cameo grid, as the classic sidebar lays the slot out. | One copy per cell |
 | `command-bar` | `BTTNBKGD.SHP`, 0,0 52x32 | The command bar's plate. | Nine-slice, rows of 4, stretched across |
 
@@ -610,20 +684,21 @@ other box, scaled as the cameos are: by point sampling at a whole scale, and by 
 as a HUD size of 150 percent ([HUD size](#hud-size)). The radar frame follows the radar box, which takes the map's shape, so the
 picture is composed again when that box changes. The command bar's plate is composed at the bar's natural size too. The command bar's document does the same
 with its own plate. The frame group (`interior` and the four edges) replaces the code-drawn frame and fill only when all five pieces
-are found, and `readout-well` replaces the code-drawn wells; a piece whose shape is missing or smaller than its part is logged as
-missing and its code-drawn counterpart stays.
+are found, and `button-row` is drawn with it; `readout-well` replaces the code-drawn wells. A piece whose shape is missing or smaller
+than its part is logged as missing and its code-drawn counterpart stays. The top and bottom edges keep their end caps and stretch
+between them, so the 168 pixel piece shows no seam on the wider panel.
 
-These stay as the modern panel draws them, since the classic shape has no piece that fits:
+The classic shapes have no piece that fits these, so they are our own drawing:
 
 | Piece | Why |
 |---|---|
-| `button-row` | The classic sell and repair buttons are 52 to 64 pixels wide with their own art; the row keeps its backing and icons. |
-| `tabs` | The classic tab buttons are 27 to 28 pixels tall with their own icons, where the panel's tabs are 50 tall. |
-| `scroll-arrows` | The classic scroll buttons are 46 pixels wide and the panel's arrows 24 pixels high. |
+| `buttons` | The classic sell and repair buttons are 52 to 64 pixels wide with their own art. The row's buttons are our icons in the classic look ([Icon sheets](#icon-sheets)). |
+| `tabs` | The classic tab buttons are 27 to 28 pixels tall with their own icons, where the panel's tabs are 28 square. The tabs are our icons in the classic look. |
+| `scroll-arrows` | The classic scroll buttons are 46 pixels wide and the panel's arrows 24 pixels square. The arrows are our icons in the classic look. |
 | `power-bar` | The bar is the game's own pips (`POWERP.SHP`), which already cover its box. |
 
-The art is opaque: the Sidebar opacity setting applies to the code-drawn background only, and the cameo grid and power bar pictures
-leave their fill and wells see-through so that the art shows. The active tab's outline, the flash and the status cues keep the
+The art is opaque: the Sidebar opacity setting applies to the code-drawn background only. With the art shown, the document leaves
+out its strips, the radar's frame, the power bar's well and the cameo slots, which the art shows instead. The active tab's outline, the flash and the status cues keep the
 side's colours. The classic art is not tinted for Yuri, who shares the Soviet shapes in the classic sidebar too. The art is drawn
 only while the build panel stays in one piece: with `HudSeparateParts` and a part moved, the frames are code-drawn. A mod's
 replacement `hudpanel.rml` or `hudcommandbar.rml` wins over the built-in documents, and the layout file's placement and colours apply
@@ -749,8 +824,10 @@ that places the panel's document. The elements are the ones whose table entry ha
   shows larger by a fraction, such as the cameo grid, the power bar and the credits and power symbols at 125 and 150 percent, is
   made at the next whole multiple of its pixels (`UIRmlSurfaceElementClass::Wanted_Magnification`) and sampled smoothly, as the
   filter does for the frame, so its pixels are of even size and its edges stay sharp. A whole scale, such as 100 and 200 percent
-  at a whole frame scale, keeps point sampling, and so does the nearest filter. The button and tab icons keep the sampling the
-  interface art has. The radar picture is drawn at the size of its box in window pixels, so it stays sharp at every size.
+  at a whole frame scale, keeps point sampling, and so does the nearest filter. The button and tab icons and the readout
+  symbols are resized to their size in window pixels ([Icon sheets](#icon-sheets)), and the chrome's lines are whole pixels
+  ([The look of the panels](#the-look-of-the-panels)), so both are sharp at every size. The radar picture is drawn at the size
+  of its box in window pixels, so it stays sharp at every size.
 - **Map.** The map takes the whole screen, whatever the size; nothing of it is drawn at a lower resolution.
 - **Modern style only.** The classic sidebar, the classic command strip and the classic credits ignore the value, as does the
   layout with no player settings (`HudLayoutInput::PlayerSettings` false), which the code-drawn counts and timers use.
@@ -957,6 +1034,10 @@ ahead of an earlier one's. The replacement stands in for the whole file, so a mo
 keeps the data model names it binds. The default documents keep shapes and symbols beside colour, and a mod that restyles
 them should as well.
 
+The panels' chrome is in `hud.rcss` (`.chrome` and its layers, and the buttons' states under `.key`), and the build panel's own
+parts are in `hudpanel.rcss` (`.strip`, `.well`, `.cell`, `#bezel`, `.bracket`, `.readout`, `.mark`). Their lengths are in em
+of the chrome's unit ([The look of the panels](#the-look-of-the-panels)), so a restyled line keeps whole pixels at every HUD
+size. The icons are replaced by their files ([Icon sheets](#icon-sheets)).
 ### Elements a mod adds
 
 Not built. The plan is a section such as `[Element:<name>]` with `Document=<file>.rml`, placed by the same keys, whose

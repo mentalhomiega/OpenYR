@@ -34,6 +34,9 @@ struct UIHudButton
 	int Index = 0;
 	std::string Name;
 	std::string Icon;
+	std::string Up;
+	std::string Down;
+	std::string Dim;
 	std::string Left;
 	std::string Top;
 	std::string Size;
@@ -51,7 +54,6 @@ struct UIHudCommandBarState
 	std::string Width;
 	std::string Height;
 	std::string Unit;		// One pixel of the game's frame, at the element's scale: the width of the frame's lines.
-	std::string Radius;
 	std::string Fill;
 	std::string Border;
 	std::string Shade;
@@ -73,15 +75,22 @@ class UIHudCommandBarClass : public UIHudElementClass
 			Rect const box = layout.Box(HUD_COMMAND_BAR);
 			float const unit = layout.Applied_Settings(HUD_COMMAND_BAR).Scale / 100.0f;
 
+			bool const art = Show_Art(box, unit);
 			std::vector<UIHudButton> buttons;
 			for (TabClass::CommandBarButton const & button : TabClass::Command_Bar_Buttons()) {
 				UIHudButton entry;
 				entry.Index = button.Index;
 				entry.Name = button.Name;
-				entry.Icon = Hud_Icon_File(button.Code, "png");
+				// The sheet is resized to the button's size on the screen, so each of its pixels is a window pixel.
+				int const size = std::max(1, (int)std::lround(button.Box.Width * scale));
+				std::string const frame_size = " 0 " + std::to_string(size) + " " + std::to_string(size);
+				entry.Icon = Hud_Icon_File(button.Code, "png", ((art ? "-classic~H" : "~H") + std::to_string(size)).c_str());
+				entry.Up = "0" + frame_size;
+				entry.Down = std::to_string(size) + frame_size;
+				entry.Dim = std::to_string(size * 2) + frame_size;
 				entry.Left = UI_Hud_Pixels((float)(button.Box.X - box.X), scale);
 				entry.Top = UI_Hud_Pixels((float)(button.Box.Y - box.Y), scale);
-				entry.Size = UI_Hud_Pixels((float)button.Box.Width, scale);
+				entry.Size = std::to_string(size) + "px";
 				entry.Disabled = button.Disabled;
 				buttons.push_back(entry);
 			}
@@ -90,14 +99,13 @@ class UIHudCommandBarClass : public UIHudElementClass
 			RGBClass shade;
 			Hud_Frame_Colors(border, shade);
 
-			bool changed = Assign(State.Art, Show_Art(box, unit), "art");
+			bool changed = Assign(State.Art, art, "art");
 			changed |= Assign(State.Buttons, buttons, "buttons");
 			changed |= Assign(State.Left, UI_Hud_Pixels((float)box.X, scale), "left");
 			changed |= Assign(State.Top, UI_Hud_Pixels((float)box.Y, scale), "top");
 			changed |= Assign(State.Width, UI_Hud_Pixels((float)box.Width, scale), "width");
 			changed |= Assign(State.Height, UI_Hud_Pixels((float)box.Height, scale), "height");
-			changed |= Assign(State.Unit, UI_Hud_Pixels(unit, scale), "unit");
-			changed |= Assign(State.Radius, UI_Hud_Pixels((float)HUD_ICON_RADIUS * unit, scale), "radius");
+			changed |= Assign(State.Unit, UI_Hud_Unit(unit * scale), "unit");
 			changed |= Assign(State.Fill, UI_Color_CSS(Hud_Fill_Color()), "fill");
 			changed |= Assign(State.Border, UI_Color_CSS(border), "border");
 			changed |= Assign(State.Shade, UI_Color_CSS(shade), "shade");
@@ -125,6 +133,9 @@ class UIHudCommandBarClass : public UIHudElementClass
 			button.RegisterMember("index", &UIHudButton::Index);
 			button.RegisterMember("name", &UIHudButton::Name);
 			button.RegisterMember("icon", &UIHudButton::Icon);
+			button.RegisterMember("up", &UIHudButton::Up);
+			button.RegisterMember("down", &UIHudButton::Down);
+			button.RegisterMember("dim", &UIHudButton::Dim);
 			button.RegisterMember("left", &UIHudButton::Left);
 			button.RegisterMember("top", &UIHudButton::Top);
 			button.RegisterMember("size", &UIHudButton::Size);
@@ -137,7 +148,6 @@ class UIHudCommandBarClass : public UIHudElementClass
 				&& model.Bind("width", &State.Width)
 				&& model.Bind("height", &State.Height)
 				&& model.Bind("unit", &State.Unit)
-				&& model.Bind("radius", &State.Radius)
 				&& model.Bind("fill", &State.Fill)
 				&& model.Bind("border", &State.Border)
 				&& model.Bind("shade", &State.Shade)
