@@ -21,6 +21,13 @@ opents_add_test(LauncherModsTests
     LIBRARIES OpenYRLauncherCore advapi32 shell32
 )
 
+opents_add_test(LauncherPatchTests
+    NAME launcherpatch
+    SOURCES launcher_patch_tests.cpp
+    INCLUDES "${CMAKE_SOURCE_DIR}/tools/common"
+    LIBRARIES OpenYRLauncherPatch advapi32 shell32 ole32 uuid
+)
+
 add_dependencies(LauncherTests OpenYRLauncher OpenYRSetup)
 
 add_test(NAME launcher_e2e

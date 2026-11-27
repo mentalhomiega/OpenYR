@@ -41,6 +41,7 @@ bool Started = false;
 bool Dismissed = false;
 std::wstring InstalledBuild;
 std::wstring Feed;
+unsigned PatchMaxPercent = launcher::DefaultPatchMaxPercent;
 launcher::UpdateType Update;
 std::string FailureText;
 
@@ -129,6 +130,7 @@ void Update_Check_Begin(void)
 		return;
 	}
 
+	PatchMaxPercent = config.PatchMaxPercent;
 	Begin(build, config.FeedUrl);
 }
 
@@ -151,7 +153,7 @@ UpdateOfferType Update_Offer(void)
 		if (!job->Error.empty()) {
 			DebugString("UPDATE feed failed: %s\n", job->Error.c_str());
 		} else {
-			Update = launcher::Evaluate_Feed(InstalledBuild, Feed, job->Body);
+			Update = launcher::Evaluate_Feed(InstalledBuild, Feed, job->Body, PatchMaxPercent);
 			std::string const reason = launcher::Wide_To_Utf8(Update.Reason);
 			DebugString("UPDATE %s: %s\n", Update.Offer ? "offered" : "not offered", reason.c_str());
 		}
@@ -162,6 +164,9 @@ UpdateOfferType Update_Offer(void)
 		offer.Visible = true;
 		offer.Title = launcher::Wide_To_Utf8(launcher::Beta_Label(Update.Offered)) + " is available";
 		offer.Line = "You have " + launcher::Wide_To_Utf8(launcher::Beta_Label(Update.Installed));
+		if (Update.DownloadBytes != 0) {
+			offer.Line += ", " + launcher::Wide_To_Utf8(launcher::Download_Size_Text(Update.DownloadBytes)) + " download";
+		}
 		offer.Error = FailureText;
 	}
 	return(offer);

@@ -20,6 +20,21 @@ target_compile_options(OpenYRLauncherCore PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf
 set_property(TARGET OpenYRLauncherCore PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRLauncherCore PROPERTIES FOLDER "Tools")
 
+# The file-level update: the file list, the patch zip and the swap with rollback. It uses the setup's
+# install record and file helpers and miniz (from bimg, as the engine does) to read deflated patch zips.
+# The engine does not link it, so miniz's symbols stay out of Game.exe.
+add_library(OpenYRLauncherPatch STATIC
+    launcher_patch.cpp
+    "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps/miniz/miniz.c"
+)
+target_include_directories(OpenYRLauncherPatch PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps")
+target_compile_features(OpenYRLauncherPatch PUBLIC cxx_std_20)
+target_link_libraries(OpenYRLauncherPatch PUBLIC OpenYRLauncherCore OpenYRSetupCore bcrypt advapi32 shell32 ole32 uuid)
+target_compile_definitions(OpenYRLauncherPatch PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(OpenYRLauncherPatch PRIVATE $<$<COMPILE_LANGUAGE:CXX>:$<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>>)
+set_property(TARGET OpenYRLauncherPatch PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set_target_properties(OpenYRLauncherPatch PROPERTIES FOLDER "Tools")
+
 # OpenYR.exe: the launcher's window, WinHTTP, BCrypt and the process code, on top of the core library.
 add_executable(OpenYRLauncher WIN32
     launcher_main.cpp
@@ -30,7 +45,7 @@ add_executable(OpenYRLauncher WIN32
 target_compile_features(OpenYRLauncher PRIVATE cxx_std_20)
 target_compile_definitions(OpenYRLauncher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRLauncher PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
-target_link_libraries(OpenYRLauncher PRIVATE OpenYRLauncherCore comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
+target_link_libraries(OpenYRLauncher PRIVATE OpenYRLauncherCore OpenYRLauncherPatch comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
 set_property(TARGET OpenYRLauncher PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRLauncher PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

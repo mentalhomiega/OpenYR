@@ -489,6 +489,10 @@ bool Parse_Release(std::string const & json, ReleaseType & release, std::wstring
 		for (JsonValueType const & item : assets->Items) {
 			AssetType asset;
 			if (item.Kind == JsonValueType::KindType::Object && String_Member(item, "name", asset.Name) && String_Member(item, "browser_download_url", asset.Url)) {
+				JsonValueType const * size = item.Find("size");
+				if (size != nullptr && size->Kind == JsonValueType::KindType::Number && size->Number >= 0 && size->Number < 1e15) {
+					asset.Size = static_cast<std::uint64_t>(size->Number);
+				}
 				release.Assets.push_back(asset);
 			}
 		}
@@ -521,6 +525,34 @@ bool Choose_Release_Assets(ReleaseType const & release, AssetType & setup, Asset
 		error = L"The release has no " + checksum_name + L", so the download cannot be checked.";
 	}
 	return found_setup && found_checksum;
+}
+
+
+std::wstring Files_Asset_Name(std::wstring const & tag)
+{
+	return L"OpenYR-" + tag + L"-files.json";
+}
+
+
+std::wstring Patch_Asset_Name(std::wstring const & tag, std::wstring const & installed)
+{
+	return L"OpenYR-" + tag + L"-patch-from-" + installed + L".zip";
+}
+
+
+std::wstring Download_Size_Text(std::uint64_t bytes)
+{
+	wchar_t text[32] = {};
+	if (bytes >= 1024 * 1024) {
+		// Whole numbers, because the game runs the x87 unit in chop mode and would print 3.0 for 3.1.
+		std::uint64_t const tenths = (bytes * 10 + 512 * 1024) / (1024 * 1024);
+		swprintf(text, 32, L"%u.%u MB", static_cast<unsigned>(tenths / 10), static_cast<unsigned>(tenths % 10));
+	} else if (bytes >= 1024) {
+		swprintf(text, 32, L"%u KB", static_cast<unsigned>((bytes + 1023) / 1024));
+	} else {
+		swprintf(text, 32, L"%u bytes", static_cast<unsigned>(bytes));
+	}
+	return text;
 }
 
 
@@ -571,7 +603,37 @@ bool Parse_Checksum(std::string const & text, std::string & digest)
 }
 
 
-UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release)
+namespace {
+
+// Finds the release's file list and its patch from the installed build. The patch is used when the
+// feed's sizes show it saves enough; a feed without sizes does not limit it.
+void Choose_Patch(ReleaseType const & release, std::wstring const & installed, unsigned patch_max_percent, UpdateType & update)
+{
+	std::wstring const files_name = Files_Asset_Name(release.Tag);
+	std::wstring const patch_name = Patch_Asset_Name(release.Tag, installed);
+
+	bool found_files = false;
+	bool found_patch = false;
+	for (AssetType const & asset : release.Assets) {
+		if (Same_Text(asset.Name, files_name)) {
+			update.Files = asset;
+			found_files = true;
+		} else if (Same_Text(asset.Name, patch_name)) {
+			update.Patch = asset;
+			found_patch = true;
+		}
+	}
+
+	bool const small_enough = update.Setup.Size == 0 || update.Patch.Size == 0
+		|| update.Patch.Size * 100 <= update.Setup.Size * patch_max_percent;
+	update.UsePatch = found_files && found_patch && patch_max_percent > 0 && small_enough;
+	update.DownloadBytes = update.UsePatch ? update.Patch.Size : update.Setup.Size;
+}
+
+}
+
+
+UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release, unsigned patch_max_percent)
 {
 	UpdateType update;
 
@@ -601,6 +663,7 @@ UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & rel
 		return update;
 	}
 
+	Choose_Patch(release, installed, patch_max_percent, update);
 	update.Offer = true;
 	update.Tag = release.Tag;
 	update.Reason = Beta_Label(update.Offered) + L" is available; this install has " + Beta_Label(update.Installed) + L".";
@@ -608,7 +671,7 @@ UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & rel
 }
 
 
-UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body)
+UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent)
 {
 	UpdateType update;
 	ReleaseType release;
@@ -618,7 +681,7 @@ UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & fe
 		return update;
 	}
 
-	update = Decide_Update(installed, release);
+	update = Decide_Update(installed, release, patch_max_percent);
 	if (update.Offer && !Asset_Sources_Allowed(feed, update, error)) {
 		update.Offer = false;
 		update.Reason = L"Update check skipped: " + error;
@@ -650,6 +713,10 @@ bool Asset_Sources_Allowed(std::wstring const & feed, UpdateType const & update,
 	}
 	if (Source_Kind(update.Checksum.Url) != SourceType::Https) {
 		reason = L"The feed names a checksum address that is not https://, which a web feed may not do.";
+		return false;
+	}
+	if (update.UsePatch && (Source_Kind(update.Patch.Url) != SourceType::Https || Source_Kind(update.Files.Url) != SourceType::Https)) {
+		reason = L"The feed names a patch or file list address that is not https://, which a web feed may not do.";
 		return false;
 	}
 	return true;
@@ -719,6 +786,12 @@ ConfigType Read_Config(std::wstring const & ini_text)
 	if (Ini_Value(ini_text, L"Update", L"AskInLauncher", value)) {
 		std::wstring const word = Lower_Wide(value);
 		config.AskInLauncher = (word == L"yes" || word == L"1" || word == L"on" || word == L"true");
+	}
+
+	// A number from 0 to 100; anything else keeps the default.
+	if (Ini_Value(ini_text, L"Update", L"PatchMaxPercent", value) && !value.empty() && value.size() <= 3
+		&& value.find_first_not_of(L"0123456789") == std::wstring::npos && std::wcstoul(value.c_str(), nullptr, 10) <= 100) {
+		config.PatchMaxPercent = static_cast<unsigned>(std::wcstoul(value.c_str(), nullptr, 10));
 	}
 
 	return config;

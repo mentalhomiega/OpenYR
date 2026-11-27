@@ -30,8 +30,10 @@
  *                        close, then update without asking
  *
  * Other arguments are passed to Game.exe, and so is anything after "--". The update copy takes its own
- * switches, /UPDATE=, /SETUPURL=, /SUMURL=, /FOLDER=, /YR= and /WAITFOR=, which the launcher writes
- * itself. /WAITFOR names the launcher's process, which the copy waits for before the setup runs.
+ * switches, /UPDATE=, /SETUPURL=, /SUMURL=, /PATCHURL=, /FILESURL=, /FOLDER=, /YR= and /WAITFOR=, which the
+ * launcher writes itself. /WAITFOR names the launcher's process, which the copy waits for before the
+ * install changes. With /PATCHURL= and /FILESURL= the copy first tries to patch only the files that
+ * differ; any failure there leaves the install as it was and the copy runs the setup instead.
  *
  * Exit codes: 0 when the launcher is done, 1 when the update copy failed.
  */
@@ -39,6 +41,7 @@
 #include "dll_search.h"
 #include "launcher_core.h"
 #include "launcher_mods.h"
+#include "launcher_patch.h"
 #include "launcher_system.h"
 
 #include <commctrl.h>
@@ -78,6 +81,8 @@ struct OptionsType
 	std::wstring Tag;
 	std::wstring SetupUrl;
 	std::wstring SumUrl;
+	std::wstring PatchUrl;
+	std::wstring FilesUrl;
 	std::wstring Folder;
 	std::wstring Yuri;
 	DWORD WaitFor = 0;
@@ -136,6 +141,10 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.SetupUrl = value;
 		} else if (Switch_Value(arg, L"/SUMURL=", value)) {
 			options.SumUrl = value;
+		} else if (Switch_Value(arg, L"/PATCHURL=", value)) {
+			options.PatchUrl = value;
+		} else if (Switch_Value(arg, L"/FILESURL=", value)) {
+			options.FilesUrl = value;
 		} else if (Switch_Value(arg, L"/FOLDER=", value)) {
 			options.Folder = value;
 		} else if (Switch_Value(arg, L"/YR=", value)) {
@@ -239,6 +248,10 @@ std::wstring Update_Command(OptionsType const & options, std::wstring const & fo
 	command += L" " + launcher::Quote_Argument(L"/UPDATE=" + tag);
 	command += L" " + launcher::Quote_Argument(L"/SETUPURL=" + update.Setup.Url);
 	command += L" " + launcher::Quote_Argument(L"/SUMURL=" + update.Checksum.Url);
+	if (update.UsePatch) {
+		command += L" " + launcher::Quote_Argument(L"/PATCHURL=" + update.Patch.Url);
+		command += L" " + launcher::Quote_Argument(L"/FILESURL=" + update.Files.Url);
+	}
 	command += L" " + launcher::Quote_Argument(L"/FOLDER=" + folder);
 	command += L" " + launcher::Quote_Argument(L"/YR=" + config.DataDirectory);
 	command += L" " + launcher::Quote_Argument(L"/LOG=" + log);
@@ -483,7 +496,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return Start_Game(options, folder, log);
 	}
 
-	UpdateType const update = launcher::Evaluate_Feed(build, feed, body);
+	UpdateType const update = launcher::Evaluate_Feed(build, feed, body, config.PatchMaxPercent);
 	Say(options, log, update.Reason);
 	if (!update.Offer) {
 		if (options.UpdateNow) {
@@ -501,6 +514,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 	std::wstring const installed = launcher::Beta_Label(update.Installed);
 	if (options.CheckOnly) {
 		Say(options, log, L"CHECKONLY: would ask to update from " + installed + L" to " + offered + L" with " + update.Setup.Name + L". Nothing was downloaded or changed.");
+		Say(options, log, L"CHECKONLY: the download is " + (update.UsePatch ? update.Patch.Name : update.Setup.Name) + (update.DownloadBytes != 0 ? L", " + launcher::Download_Size_Text(update.DownloadBytes) : std::wstring()) + L".");
 		Say(options, log, L"CHECKONLY: the update copy would start as: " + Update_Command(options, folder, log, config, L"<temp>\\OpenYR-Update.exe", update.Tag, update));
 		return 0;
 	}
@@ -515,7 +529,8 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return Start_Game(options, folder, log);
 	}
 
-	if (!launcher::Ask_Update(offered + L" is available (you have " + installed + L"). Update now?")) {
+	std::wstring const size = update.DownloadBytes != 0 ? L", " + launcher::Download_Size_Text(update.DownloadBytes) + L" download" : std::wstring();
+	if (!launcher::Ask_Update(offered + L" is available (you have " + installed + size + L"). Update now?")) {
 		Say(options, log, L"Update declined.");
 		return Start_Game(options, folder, log);
 	}
@@ -525,17 +540,100 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 }
 
 
-std::wstring Megabytes(std::uint64_t bytes)
+// Waits for the launcher that started the update copy, which has OpenYR.exe in the install open. False,
+// after telling the player, when it does not close.
+bool Wait_For_Launcher(OptionsType const & options, std::wstring const & label, std::wstring const & log, launcher::ProgressWindowType & window)
 {
-	wchar_t text[32] = {};
-	swprintf(text, 32, L"%.1f MB", static_cast<double>(bytes) / (1024.0 * 1024.0));
-	return text;
+	if (options.WaitFor == 0) {
+		return true;
+	}
+
+	HANDLE const launcher_process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, options.WaitFor);
+	if (launcher_process == nullptr) {
+		return true;
+	}
+
+	DWORD launcher_code = 0;
+	bool const closed = launcher::Wait_For_Process(launcher_process, 60 * 1000, launcher_code);
+	CloseHandle(launcher_process);
+	if (!closed) {
+		window.Close();
+		Tell(options, log, L"OpenYR did not close, so the update to " + label + L" did not start.", true);
+		return false;
+	}
+	Say(options, log, L"The launcher (process " + std::to_wstring(options.WaitFor) + L") has closed.");
+	return true;
+}
+
+
+// Result of the patch route. Failed leaves the install as it was, and the setup takes over.
+enum class PatchResultType { Applied, Failed, Aborted };
+
+
+/*
+ * Brings the install to the release's file list by downloading only the files that differ: the list,
+ * then the patch zip when the files on disk need it. Every file is checked against the list before the
+ * install changes. Aborted means the launcher did not close, and the update is over.
+ */
+PatchResultType Try_Patch(OptionsType const & options, std::wstring const & label, std::wstring const & log, std::wstring const & self_folder, launcher::ProgressWindowType & window)
+{
+	std::wstring error;
+	std::string text;
+	launcher::FileListType target;
+	setup::InstalledType const installed = setup::Read_Installed(options.Folder);
+	if (!installed.Present || !launcher::Fetch_Text(options.FilesUrl, text, error) || !launcher::Parse_File_List(text, target, error)) {
+		Say(options, log, L"No patch: " + (error.empty() ? std::wstring(L"this install has no record") : error));
+		return PatchResultType::Failed;
+	}
+	if (_wcsicmp(target.Build.c_str(), options.Tag.c_str()) != 0) {
+		Say(options, log, L"No patch: the file list is for " + target.Build + L", not " + options.Tag + L".");
+		return PatchResultType::Failed;
+	}
+
+	window.Set_Line(L"Checking the installed files...");
+	launcher::PatchPlanType const plan = launcher::Plan_Patch(target, installed, options.Folder);
+	Say(options, log, L"Patch plan: " + std::to_wstring(plan.Changed.size()) + L" file(s) to write, " + std::to_wstring(plan.Removed.size()) + L" to remove.");
+
+	std::vector<setup::PayloadFileType> payload;
+	if (!plan.Changed.empty()) {
+		std::wstring const patch = self_folder + L"\patch.zip";
+		window.Set_Line(L"Downloading " + label + L"...");
+		std::string archive;
+		bool ok = launcher::Download_File(options.PatchUrl, patch, [&window, &label](std::uint64_t done, std::uint64_t total) {
+			if (total > 0) {
+				window.Set_Percent(static_cast<int>(done * 100 / total));
+				window.Set_Line(L"Downloading " + label + L" (" + launcher::Download_Size_Text(done) + L" of " + launcher::Download_Size_Text(total) + L")");
+			}
+		}, error);
+		ok = ok && launcher::Read_Bytes(patch, archive, launcher::DownloadLimit) && launcher::Load_Patch_Zip(archive, payload, error);
+		if (!ok) {
+			Say(options, log, L"No patch: " + (error.empty() ? std::wstring(L"the patch could not be read.") : error));
+			return PatchResultType::Failed;
+		}
+	}
+
+	if (!Wait_For_Launcher(options, label, log, window)) {
+		return PatchResultType::Aborted;
+	}
+
+	window.Set_Line(L"Installing " + label + L"...");
+	window.Set_Percent(-1);
+	if (!launcher::Apply_Patch(options.Folder, target, plan, payload, installed, error)) {
+		Say(options, log, L"No patch: " + error + L" The install is unchanged.");
+		return PatchResultType::Failed;
+	}
+
+	if (!options.NoShortcuts) {
+		setup::Update_Display_Version(setup::LocationType(), target.Build);
+	}
+	return PatchResultType::Applied;
 }
 
 
 /*
- * The update copy: downloads the setup and its checksum, checks the download, runs the setup silently
- * over the install, and starts Game.exe whether or not the update worked.
+ * The update copy: patches the changed files when the release offers a patch, and otherwise downloads
+ * the setup and its checksum, checks the download and runs the setup silently over the install. It
+ * starts Game.exe whether or not the update worked.
  */
 int Run_Update(OptionsType const & options)
 {
@@ -568,10 +666,28 @@ int Run_Update(OptionsType const & options)
 		return 1;
 	}
 
+	if (!options.PatchUrl.empty() && !options.FilesUrl.empty()) {
+		PatchResultType const patched = Try_Patch(options, label, log, self_folder, window);
+		if (patched == PatchResultType::Aborted) {
+			launcher::Schedule_Folder_Removal(self_folder);
+			return 1;
+		}
+		if (patched == PatchResultType::Applied) {
+			window.Close();
+			Say(options, log, L"Updated to " + label + L" (patch).");
+			Start_Game(options, options.Folder, log);
+			launcher::Schedule_Folder_Removal(self_folder);
+			return 0;
+		}
+		Say(options, log, L"The update continues with the full setup.");
+		window.Set_Percent(0);
+		window.Set_Line(L"Downloading " + label + L"...");
+	}
+
 	bool ok = launcher::Download_File(options.SetupUrl, setup, [&window, &label](std::uint64_t done, std::uint64_t total) {
 		if (total > 0) {
 			window.Set_Percent(static_cast<int>(done * 100 / total));
-			window.Set_Line(L"Downloading " + label + L" (" + Megabytes(done) + L" of " + Megabytes(total) + L")");
+			window.Set_Line(L"Downloading " + label + L" (" + launcher::Download_Size_Text(done) + L" of " + launcher::Download_Size_Text(total) + L")");
 		}
 	}, error);
 	if (ok) {
@@ -604,20 +720,9 @@ int Run_Update(OptionsType const & options)
 	}
 
 	// The setup replaces OpenYR.exe, which the launcher that started this copy still has open.
-	if (options.WaitFor != 0) {
-		HANDLE const launcher_process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, options.WaitFor);
-		if (launcher_process != nullptr) {
-			DWORD launcher_code = 0;
-			bool const closed = launcher::Wait_For_Process(launcher_process, 60 * 1000, launcher_code);
-			CloseHandle(launcher_process);
-			if (!closed) {
-				window.Close();
-				Tell(options, log, L"OpenYR did not close, so the update to " + label + L" did not start.", true);
-				launcher::Schedule_Folder_Removal(self_folder);
-				return 1;
-			}
-			Say(options, log, L"The launcher (process " + std::to_wstring(options.WaitFor) + L") has closed.");
-		}
+	if (!Wait_For_Launcher(options, label, log, window)) {
+		launcher::Schedule_Folder_Removal(self_folder);
+		return 1;
 	}
 
 	window.Set_Line(L"Installing " + label + L"...");

@@ -327,6 +327,73 @@ void Test_Asset_Sources(void)
 }
 
 
+// A release that offers a file list and patches. Sizes are in bytes.
+launcher::ReleaseType Patch_Release(std::uint64_t setup_size, std::uint64_t patch_size, bool with_files, std::wstring const & from)
+{
+	launcher::ReleaseType release;
+	release.Tag = L"beta35";
+	release.Assets.push_back({L"OpenYR-beta35-Setup.exe", L"https://h/s.exe", setup_size});
+	release.Assets.push_back({L"OpenYR-beta35-Setup.exe.sha256", L"https://h/s.sha256", 90});
+	if (with_files) {
+		release.Assets.push_back({L"OpenYR-beta35-files.json", L"https://h/files.json", 4000});
+	}
+	release.Assets.push_back({L"OpenYR-beta35-patch-from-" + from + L".zip", L"https://h/p.zip", patch_size});
+	return release;
+}
+
+
+// The update uses a patch for the installed build when the release has one and it saves enough.
+void Test_Patch_Choice(void)
+{
+	using launcher::Decide_Update;
+	launcher::UpdateType update = Decide_Update(L"beta34.1", Patch_Release(20000000, 3000000, true, L"beta34.1"));
+	Check(update.Offer && update.UsePatch && update.Patch.Url == L"https://h/p.zip" && update.Files.Url == L"https://h/files.json", "a patch for the installed build and the file list are chosen");
+	Check(update.DownloadBytes == 3000000 && update.Setup.Url == L"https://h/s.exe", "the download size is the patch's, and the setup stays as the fallback");
+
+	update = Decide_Update(L"beta34", Patch_Release(20000000, 3000000, true, L"beta34.1"));
+	Check(update.Offer && !update.UsePatch && update.DownloadBytes == 20000000, "a patch from another build is not used: the full setup is");
+
+	update = Decide_Update(L"beta34.1", Patch_Release(20000000, 3000000, false, L"beta34.1"));
+	Check(update.Offer && !update.UsePatch && update.DownloadBytes == 20000000, "a patch without the file list is not used");
+
+	update = Decide_Update(L"Beta34.1", Patch_Release(20000000, 3000000, true, L"beta34.1"));
+	Check(update.UsePatch, "the installed build name is compared without regard to case");
+
+	update = Decide_Update(L"beta34.1", Patch_Release(20000000, 17000000, true, L"beta34.1"));
+	Check(update.Offer && !update.UsePatch && update.DownloadBytes == 20000000, "a patch over 80 percent of the setup is not worth it");
+	update = Decide_Update(L"beta34.1", Patch_Release(20000000, 17000000, true, L"beta34.1"), 90);
+	Check(update.UsePatch, "and the limit is a setting: at 90 percent it is used");
+	update = Decide_Update(L"beta34.1", Patch_Release(20000000, 1000, true, L"beta34.1"), 0);
+	Check(update.Offer && !update.UsePatch, "a limit of 0 turns patches off");
+
+	update = Decide_Update(L"beta34.1", Patch_Release(0, 0, true, L"beta34.1"));
+	Check(update.UsePatch && update.DownloadBytes == 0, "a feed that gives no sizes does not limit the patch");
+
+	update = Decide_Update(L"2026-10-14i", Patch_Release(20000000, 3000000, true, L"2026-10-14i"));
+	Check(!update.Offer && !update.UsePatch, "an installed build that is not a beta gets no offer, so no patch");
+
+	launcher::ReleaseType release = Patch_Release(20000000, 3000000, true, L"beta34.1");
+	update = launcher::Evaluate_Feed(L"beta34.1", L"https://api.github.com/x", "{\"tag_name\":\"beta35\",\"assets\":[{\"name\":\"OpenYR-beta35-Setup.exe\",\"size\":20000000,\"browser_download_url\":\"https://h/s.exe\"},{\"name\":\"OpenYR-beta35-Setup.exe.sha256\",\"size\":90,\"browser_download_url\":\"https://h/s.sha256\"},{\"name\":\"OpenYR-beta35-files.json\",\"size\":400,\"browser_download_url\":\"https://h/f.json\"},{\"name\":\"OpenYR-beta35-patch-from-beta34.1.zip\",\"size\":2000000,\"browser_download_url\":\"https://h/p.zip\"}]}");
+	Check(update.Offer && update.UsePatch && update.DownloadBytes == 2000000, "a feed's asset sizes are read and the patch is chosen from them");
+
+	std::wstring error;
+	launcher::UpdateType local_patch = update;
+	local_patch.Patch.Url = L"C:\\evil\\p.zip";
+	Check(!launcher::Asset_Sources_Allowed(launcher::DefaultFeedUrl, local_patch, error) && error.find(L"patch") != std::wstring::npos, "a local patch path from an https feed is refused");
+	local_patch = update;
+	local_patch.Files.Url = L"http://h/f.json";
+	Check(!launcher::Asset_Sources_Allowed(launcher::DefaultFeedUrl, local_patch, error), "a plain http file list from an https feed is refused");
+	Check(launcher::Asset_Sources_Allowed(L"C:\\feed\\latest.json", local_patch, error), "a local feed may name local patch files");
+
+	Check(launcher::Read_Config(L"[Update]\r\nPatchMaxPercent=60\r\n").PatchMaxPercent == 60, "[Update] PatchMaxPercent= is read");
+	Check(launcher::Read_Config(L"[Update]\r\nPatchMaxPercent=0\r\n").PatchMaxPercent == 0, "and 0 is allowed");
+	Check(launcher::Read_Config(L"[Update]\r\nPatchMaxPercent=101\r\n").PatchMaxPercent == 80 && launcher::Read_Config(L"[Update]\r\nPatchMaxPercent=many\r\n").PatchMaxPercent == 80 && launcher::Read_Config(L"").PatchMaxPercent == 80, "a value over 100, text, or no key keeps 80");
+
+	Check(launcher::Download_Size_Text(3250000) == L"3.1 MB" && launcher::Download_Size_Text(820 * 1024) == L"820 KB" && launcher::Download_Size_Text(12) == L"12 bytes", "download sizes read as MB, KB or bytes");
+	Check(launcher::Files_Asset_Name(L"beta35") == L"OpenYR-beta35-files.json" && launcher::Patch_Asset_Name(L"beta35", L"beta34.1") == L"OpenYR-beta35-patch-from-beta34.1.zip", "the asset names follow the documented pattern");
+}
+
+
 // A download stops at the limit, and at the length the server declared.
 void Test_Download_Size(void)
 {
@@ -606,6 +673,7 @@ int main()
 	Test_Checksum();
 	Test_Decision();
 	Test_Asset_Sources();
+	Test_Patch_Choice();
 	Test_Download_Size();
 	Test_Sources_And_Config();
 	Test_Game_Offer();

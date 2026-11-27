@@ -20,7 +20,7 @@ struct UpdateOfferType
 	// Whether the title menus show the offer panel.
 	bool Visible = false;
 
-	// "Beta 34 is available" and "You have Beta 33".
+	// "Beta 34 is available" and "You have Beta 33", with ", 3.1 MB download" when the feed gives the size.
 	std::string Title;
 	std::string Line;
 
