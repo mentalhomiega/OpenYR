@@ -125,6 +125,11 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			Hud_Separate_Parts_Set(on);
 		}
 
+		virtual void Apply_Art(bool classic) override
+		{
+			Hud_Panel_Art_Set(classic);
+		}
+
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			std::vector<UIHudPresetType> presets;
@@ -181,6 +186,7 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 	});
 	UISettingRow framework;
 	UISettingRow parts;
+	UISettingRow art;
 	for (UISettingRow const & row : rows) {
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudFramework") {
 			framework = row;
@@ -188,8 +194,11 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudSeparateParts") {
 			parts = row;
 		}
+		if (row.Kind != UISettingRowKind::HEADING && row.Key == "PanelArt") {
+			art = row;
+		}
 	}
-	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style)));
+	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style), std::move(art)));
 }
 
 }

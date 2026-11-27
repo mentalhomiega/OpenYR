@@ -105,6 +105,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "hud.h"
+#include "hudart.h"
 #include "incdec.h"
 #include "init.h"
 #include "language/language.h"
@@ -1329,7 +1330,7 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 	if (!layout.Panel.Is_Point_Within(screen_point)) {
 		return(false);
 	}
-	if (Options.SidebarOpacity >= 100) {
+	if (Options.SidebarOpacity >= 100 || Hud_Art_Shown()) {
 		return(true);
 	}
 

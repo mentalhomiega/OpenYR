@@ -56,7 +56,8 @@ the same arrangement whether or not the map is zoomed:
    top-right corner, so it sits over the map in both layers. The command bar and the superweapon
    timers draw straight onto the composite after the map. The classic `Blit_Sidebar` copy to the
    visible surface is skipped.
-3. **Frames.** The panel frames are drawn by code (filled boxes, borders and corner cuts in the
+3. **Frames.** With `PanelArt=Classic` they are cut from the sidebar shapes instead ([Classic panel art](#classic-panel-art)).
+   Otherwise the panel frames are drawn by code (filled boxes, borders and corner cuts in the
    side's colours from a small table), not from SIDEGDI shapes, so they fit any panel size. The
    cameos, power pips and radar keep the game's own art. The tab, button and scroll icons are
    PNG sheets in the `ui` folder, one set per side, named `HUD` plus the side letter (`A`, `S`
@@ -547,6 +548,56 @@ when the hover changes.
 
 The autotest commands `hudtexts`, `commandbuttons` and `commanddisable` log what the documents show ([AUTOTEST.md](AUTOTEST.md)).
 
+### Classic panel art
+
+`[Options] PanelArt=Modern|Classic` (default `Modern`) chooses where the modern interface's frames come from. Modern draws them with
+code as above. Classic cuts them from the Yuri's Revenge sidebar shapes of the player's side, so the panel and the command bar look
+like the classic sidebar while keeping the modern layout, icons and cameo grid. The Interface page shows the key as the Classic panel
+art switch above the selected part. It needs `HudFramework=yes` and the modern interface style, since the document draws the frames;
+without them the switch is greyed and the code-drawn frames stay.
+
+The game reads the shapes from the side's mounted archives (`SIDEC01.MIX` for the Allies, `SIDEC02.MIX` for the Soviets and for Yuri,
+whose own `SIDEC02MD.MIX` adds only the radar logo), so a mod that replaces a shape or an archive changes the art. Palette index 0
+is transparent. The pieces below are frame 0 of the shape, cut to the part given:
+
+| Piece | Shape and part | Covers | Fit |
+|---|---|---|---|
+| `interior` | `SIDE2.SHP`, the pixel at 54,25 | The panel's background between its parts. | One colour |
+| `frame-left` | `SIDE2.SHP`, 0,0 6x50 | The panel's left edge, 6 pixels wide. | Tiled down |
+| `frame-right` | `SIDE2.SHP`, 160,0 8x50 | The right edge, 8 pixels wide. | Tiled down |
+| `frame-top` | `SIDE1.SHP`, 0,0 168x6 | The top edge, 6 pixels tall. | Tiled across |
+| `frame-bottom` | `ADDON.SHP`, 0,57 168x6 | The bottom edge, 6 pixels tall. | Tiled across |
+| `radar-frame` | `SIDE2.SHP`, the cameo slot at 22,0 64x50 | A bevel 2 pixels outside the radar's box. | Nine-slice, corners of 4 |
+| `readout-well` | `CREDITS.SHP`, 0,0 168x16 | The credits well and the power readout well. | Nine-slice, ends of 7 and rows of 4 |
+| `cameo-slot` | `SIDE2.SHP`, 22,0 64x50 | Each cell of the cameo grid, as the classic sidebar lays the slot out. | One copy per cell |
+| `command-bar` | `BTTNBKGD.SHP`, 0,0 52x32 | The command bar's plate. | Nine-slice, rows of 4, stretched across |
+
+The pieces are composed into one picture of the panel at its natural size, which the document shows in its `art` surface under every
+other box with point sampling, so it is as sharp as the cameos at interface scale 1 and 2. The command bar's document does the same
+with its own plate. The frame group (`interior` and the four edges) replaces the code-drawn frame and fill only when all five pieces
+are found, and `readout-well` replaces the code-drawn wells; a piece whose shape is missing or smaller than its part is logged as
+missing and its code-drawn counterpart stays.
+
+These stay as the modern panel draws them, since the classic shape has no piece that fits:
+
+| Piece | Why |
+|---|---|
+| `button-row` | The classic sell and repair buttons are 52 to 64 pixels wide with their own art; the row keeps its backing and icons. |
+| `tabs` | The classic tab buttons are 27 to 28 pixels tall with their own icons, where the panel's tabs are 50 tall. |
+| `scroll-arrows` | The classic scroll buttons are 46 pixels wide and the panel's arrows 24 pixels high. |
+| `power-bar` | The bar is the game's own pips (`POWERP.SHP`), which already cover its box. |
+
+The art is opaque: the Sidebar opacity setting applies to the code-drawn background only, and the cameo grid and power bar pictures
+leave their fill and wells see-through so that the art shows. The active tab's outline, the flash and the status cues keep the
+side's colours. The classic art is not tinted for Yuri, who shares the Soviet shapes in the classic sidebar too. The art is drawn
+only while the build panel stays in one piece: with `HudSeparateParts` and a part moved, the frames are code-drawn. A mod's
+replacement `hudpanel.rml` or `hudcommandbar.rml` wins over the built-in documents, and the layout file's placement and colours apply
+as before.
+
+The script `hud-classic-art` logs each piece with its shape, frame and part (`hudart piece`), the pieces that stay code-drawn
+(`hudart fallback`) and what the panel and bar pictures cover, with the setting on, previewed off and reverted. Its pictures at
+1920x1080 and 3840x2160 show the panel for each side. The unit test `hudartslice` pins the tiling and nine-slice fit.
+
 ## HUD framework
 
 Every in-game interface element is one entry of the table in `code/hudelements.cpp`. One layout, `HudLayoutClass` in
@@ -693,6 +744,9 @@ edge when the element's centre is in the right half of the screen, so it stays o
   without lining up.
 - **Small elements.** An element with no size now, such as the timers with none running, is a box of 48 by 14 units held to
   the same edge.
+
+The Classic panel art switch (`PanelArt`, [above](#classic-panel-art)) stands in the panel above the selected part, greyed until the
+document-drawn HUD is on. A change previews at once and reverts on Back.
 
 #### The panel
 
@@ -868,5 +922,3 @@ and at 1280x720, plus the campaign wins, since every mission is played through t
   is still open.
 - **Radar size.** The radar's map picture is scaled to fit its box and centred in it, so a square
   map leaves dark bars at the sides. Whether the box should follow the map's shape is still open.
-- **Classic art option.** Whether the modern layout should also offer the Yuri's Revenge sidebar
-  art (SIDEGDI) as its frames, instead of code-drawn ones.

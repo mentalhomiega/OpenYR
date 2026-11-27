@@ -209,7 +209,7 @@ int UI_Hud_Moved_Along_Axis(int start, int length, int delta, int extent, bool s
 }
 
 
-UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts, UIHudStyleLink style) :
+UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts, UIHudStyleLink style, UISettingRow art) :
 	Service(service),
 	Style(std::move(style)),
 	GuideX(INT_MIN),
@@ -224,6 +224,7 @@ UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceCla
 	State.InGame = service.In_Game();
 	State.Framework = std::move(framework);
 	State.Parts = std::move(parts);
+	State.Art = std::move(art);
 	for (UIHudElementType const & element : service.Elements()) {
 		Ids.push_back(element.Id);
 		UIHudElementEntry entry;
@@ -262,6 +263,12 @@ bool UIHudSettingsPresenterClass::Parts_On(void) const
 }
 
 
+bool UIHudSettingsPresenterClass::Art_On(void) const
+{
+	return(!State.Art.Key.empty() && State.Art.Value != State.Art.Off);
+}
+
+
 bool UIHudSettingsPresenterClass::Style_Modern(void) const
 {
 	return(Style.Get());
@@ -294,10 +301,11 @@ void UIHudSettingsPresenterClass::Select(int index)
 void UIHudSettingsPresenterClass::Refresh_Entries(void)
 {
 	// Refreshed together, so that the parts switch is greyed while the framework switch it needs is off.
-	std::vector<UISettingRow> switches = {State.Framework, State.Parts};
+	std::vector<UISettingRow> switches = {State.Framework, State.Parts, State.Art};
 	UI_Setting_Rows_Refresh(switches, [](SettingCondition) { return(true); });
 	State.Framework = switches[0];
 	State.Parts = switches[1];
+	State.Art = switches[2];
 	for (std::size_t index = 0; index < Ids.size(); index++) {
 		UIHudElementEntry & entry = State.Elements[index];
 		entry.Reason = Service.Ignored_Reason(Ids[index], Framework_On(), Shown_Modern());
@@ -619,6 +627,9 @@ void UIHudSettingsPresenterClass::Apply(void)
 	if (!State.Parts.Key.empty()) {
 		Service.Apply_Parts(Parts_On());
 	}
+	if (!State.Art.Key.empty()) {
+		Service.Apply_Art(Art_On());
+	}
 	if (OwnStyle) {
 		Service.Apply_Style(Style_Modern());
 	}
@@ -652,6 +663,14 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 			UI_Setting_Preview_Show("HudSeparateParts", Parts_On() ? 1 : 0);
 			Refresh_Entries();
 			Select(State.Selected);
+		}
+
+	} else if (intent.Name == "panelart") {
+		if (!State.Art.Key.empty()) {
+			State.Art.Value = (intent.Value != 0) ? State.Art.SwitchOn : State.Art.Off;
+			UI_Setting_Preview_Show("PanelArt", Art_On() ? State.Art.SwitchOn : State.Art.Off);
+			Refresh_Entries();
+			Changed = true;
 		}
 
 	} else if (intent.Name == "advanced") {
@@ -869,7 +888,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			Measure_Stage();
 			if (Data.Changed) {
 				Data.Changed = false;
-				Dirty({"settingrows", "framework", "parts", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
+				Dirty({"settingrows", "framework", "parts", "art", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
 					"presetnote", "stylenote"});
 			}
 			if (Data.PreviewChanged) {
@@ -927,6 +946,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 				&& model.Bind("stylenote", &state.StyleNote)
 				&& model.Bind("framework", &state.Framework)
 				&& model.Bind("parts", &state.Parts)
+				&& model.Bind("art", &state.Art)
 				&& model.Bind("advanced", &state.Advanced)
 				&& model.Bind("selected", &state.Selected)
 				&& model.Bind("name", &state.Name)

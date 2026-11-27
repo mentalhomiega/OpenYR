@@ -1,0 +1,35 @@
+; Regress: log only
+; The modern build panel with the classic panel art: logs the pieces each side's art resolved to (file, frame and part), the pieces that
+; stay code-drawn, and what the panel and command bar pictures cover, then takes the panel with the art (PanelArt=Classic) and, after a preview
+; of Modern, without it, then the preview reverts. The player owns each side's construction yard, barracks, war factory and a radar, so the
+; strips list cameos; one infantry and one power plant are started.
+; Expected: hudart setting Classic with shown 1, then Modern with shown 0, then Classic with shown 1 again. Every piece lists its file
+; and part and none is missing; the fallback lines name button-row, tabs, scroll-arrows and power-bar. The panel covers 250 pixels wide with
+; frame 1 and wells 1. Run it for Allied (Country 0), Soviet (8) and Yuri (9): the Yuri lines name the same SIDEC02 archive as the Soviet ones.
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/hud-classic-art.txt -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes`nPanelArt=Classic" -ShotDir <folder> -Filter "AUTOTEST hudart|AUTOTEST hudpreview|AUTOTEST hudrevert|Exception"
+10 own GACNST 50 30
+11 own GAPILE 56 30
+12 own GAWEAP 56 36
+13 own NACNST 44 30
+14 own NAHAND 44 36
+15 own NAWEAP 44 42
+16 own YACNST 62 30
+17 own YABRCK 62 36
+18 own YAWEAP 62 42
+19 own GAAIRC 50 44
+20 view 54 36
+25 reveal
+30 produce E1
+31 produce E2
+32 produce INIT
+40 produce GAPOWR
+41 produce NAPOWR
+42 produce YAPOWR
+120 hudart
+200 windowshot art-classic
+210 hudpreview PanelArt 0
+230 hudart
+240 windowshot art-modern
+250 hudrevert
+270 hudart
+280 quit

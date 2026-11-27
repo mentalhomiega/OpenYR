@@ -152,6 +152,9 @@ std::optional<bool> FrameworkPreview;
 // The value a settings screen previews for HudSeparateParts, until it is reverted.
 std::optional<bool> PartsPreview;
 
+// The value a settings screen previews for PanelArt, until it is reverted.
+std::optional<bool> ArtPreview;
+
 
 Rect Gadget_Rect(GadgetClass const & gadget)
 {
@@ -265,6 +268,12 @@ bool Hud_Separate_Parts_On(void)
 }
 
 
+bool Hud_Classic_Panel_Art(void)
+{
+	return(ArtPreview.value_or(Options.PanelArt == PANEL_ART_CLASSIC));
+}
+
+
 std::span<HudElementId const> Hud_Panel_Parts(void)
 {
 	static std::vector<HudElementId> const _parts = []() {
@@ -324,6 +333,13 @@ void Hud_Separate_Parts_Set(bool on)
 {
 	Options.HudSeparateParts = on;
 	PartsPreview.reset();
+}
+
+
+void Hud_Panel_Art_Set(bool classic)
+{
+	Options.PanelArt = classic ? PANEL_ART_CLASSIC : PANEL_ART_MODERN;
+	ArtPreview.reset();
 }
 
 
@@ -949,6 +965,15 @@ void Hud_Register_Setting_Previews(void)
 		PartsPreview.reset();
 	};
 	UI_Setting_Preview_Register("HudSeparateParts", parts);
+
+	UISettingPreview art;
+	art.Preview = [](int value) {
+		ArtPreview = (value == PANEL_ART_CLASSIC);
+	};
+	art.Revert = []() {
+		ArtPreview.reset();
+	};
+	UI_Setting_Preview_Register("PanelArt", art);
 
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {

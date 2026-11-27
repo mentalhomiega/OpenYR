@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "hud.h"
+#include "hudart.h"
 #include "hudlayout.h"
 #include "hudmod.h"
 
@@ -934,7 +935,9 @@ bool Hud_Surface_Picture(Surface * surface, Rect const & part, HudPictureType ty
 	// set rather than as the 565 pixel holds it.
 	RGBClass const tints[2] = {Hud_Fill_Color(), Hud_Well_Color()};
 	unsigned short const tint_pixels[2] = {static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[0])), static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(tints[1]))};
-	int const alpha = type == HudPictureType::PANEL_TRANSLUCENT ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
+	// With the classic panel art the fill and wells are the art behind the picture, so their pixels show it.
+	bool const bare = type == HudPictureType::PANEL_TRANSLUCENT && Hud_Art_Shown();
+	int const alpha = bare ? 0 : type == HudPictureType::PANEL_TRANSLUCENT ? std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100 : 255;
 	for (size_t index = first; index < end; index++) {
 		unsigned short const pixel = last[index];
 		std::uint8_t * out = &rgba[index * 4];

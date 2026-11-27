@@ -279,6 +279,10 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 // the value a settings screen previews.
 bool Hud_Separate_Parts_On(void);
 
+// Do the build panel and the command bar take their frames from the classic art? That is Options.PanelArt, or the value a
+// settings screen previews.
+bool Hud_Classic_Panel_Art(void);
+
 // The parts of the modern build panel that can be moved on their own, top to bottom.
 std::span<HudElementId const> Hud_Panel_Parts(void);
 
@@ -286,6 +290,7 @@ std::span<HudElementId const> Hud_Panel_Parts(void);
 void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings);
 void Hud_Framework_Set(bool on);
 void Hud_Separate_Parts_Set(bool on);
+void Hud_Panel_Art_Set(bool classic);
 
 // The table as hudelements.cpp holds it, and the table in force: with HudFramework on and a mod's layout file read, the
 // built-in table with the file's changes (hudmod.h).

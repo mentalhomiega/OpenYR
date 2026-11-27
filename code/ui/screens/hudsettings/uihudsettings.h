@@ -97,6 +97,7 @@ class UIHudSettingsServiceClass
 		virtual void Apply(int id, HudElementSettings const & settings) = 0;
 		virtual void Apply_Framework(bool on) = 0;
 		virtual void Apply_Parts(bool on) = 0;
+		virtual void Apply_Art(bool classic) = 0;
 		virtual std::vector<UIHudPresetType> Presets(void) = 0;
 		// The interface style the game shows now, the one chosen for the next time the menus are left, and keeping a new choice.
 		virtual bool Running_Modern(void) = 0;
@@ -164,6 +165,8 @@ struct UIHudSettingsState
 	// empty row.
 	UISettingRow Framework;
 	UISettingRow Parts;
+	// The switch of PanelArt, as the registry's row gives it, or an empty row on a page without it.
+	UISettingRow Art;
 	// Whether the Advanced part of the page, which holds the two switches, is open.
 	bool Advanced = false;
 	std::vector<UIHudPresetEntry> Presets;
@@ -214,7 +217,7 @@ struct UIHudAxisMove
 class UIHudSettingsPresenterClass : public UIPresenterClass
 {
 	public:
-		UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts = UISettingRow(), UIHudStyleLink style = UIHudStyleLink());
+		UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts = UISettingRow(), UIHudStyleLink style = UIHudStyleLink(), UISettingRow art = UISettingRow());
 		virtual void Execute(UIIntent const & intent) override;
 		virtual void Refresh(void) override;
 
@@ -227,6 +230,7 @@ class UIHudSettingsPresenterClass : public UIPresenterClass
 		HudElementSettings Pending_Of(int index) const;
 		bool Framework_On(void) const;
 		bool Parts_On(void) const;
+		bool Art_On(void) const;
 		// The interface style chosen on the page, and the one the stage shows: the running one in a game.
 		bool Style_Modern(void) const;
 		bool Shown_Modern(void) const;

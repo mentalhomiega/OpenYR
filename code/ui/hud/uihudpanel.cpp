@@ -24,6 +24,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
+#include "hudart.h"
 #include "houstype.h"
 #include "hud.h"
 #include "monotonic.h"
@@ -102,6 +103,7 @@ struct UIHudPanelState
 	std::vector<UIHudBox> Wells;
 	std::vector<UIHudKey> Keys;
 	std::vector<UIHudTab> Tabs;
+	UIHudBox Art;
 	UIHudBox Radar;
 	UIHudBox PowerBar;
 	UIHudBox Grid;
@@ -218,11 +220,12 @@ struct UIHudPanelPlace
 	int Tab = -1;
 	int Side = 0;
 	int Opacity = -1;
+	bool Art = false;
 
 	bool operator==(UIHudPanelPlace const & other) const
 	{
 		return(Same(Shown, other.Shown) && Same(Laid, other.Laid) && std::equal(std::begin(Parts), std::end(Parts), std::begin(other.Parts))
-			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity);
+			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity && Art == other.Art);
 	}
 
 	static bool Same(Rect const & one, Rect const & two)
@@ -250,6 +253,7 @@ class UIHudPanelClass : public UIHudElementClass
 				HudElementSettings const settings = layout.Applied_Settings(parts[index]);
 				place.Parts[index] = {(moved & (1u << index)) != 0, layout.Docked(parts[index]), layout.Box(parts[index]), settings.Opacity, settings.Visible};
 			}
+			place.Art = Hud_Classic_Panel_Art() && moved == 0;
 			bool changed = false;
 			if (!(place == Placed)) {
 				Placed = place;
@@ -312,6 +316,8 @@ class UIHudPanelClass : public UIHudElementClass
 			GlyphsSet = false;
 			CuesKnown = false;
 			Placed = UIHudPanelPlace();
+			ArtSet = HudArtSet();
+			Hud_Art_Set_Shown(false);
 		}
 
 		virtual bool Bind(Rml::DataModelConstructor & model) override
@@ -363,6 +369,7 @@ class UIHudPanelClass : public UIHudElementClass
 				&& model.Bind("wells", &State.Wells)
 				&& model.Bind("keys", &State.Keys)
 				&& model.Bind("tabs", &State.Tabs)
+				&& model.Bind("art", &State.Art)
 				&& model.Bind("radar", &State.Radar)
 				&& model.Bind("powerbar", &State.PowerBar)
 				&& model.Bind("grid", &State.Grid)
@@ -528,10 +535,27 @@ class UIHudPanelClass : public UIHudElementClass
 			int const alpha = std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100;
 			float const readout_unit = unit_of(Part_Of(panel, panel.Readouts));
 
-			bool changed = Assign(State.Frames, frame_boxes, "frames");
+			std::vector<UIHudBox> wells = {box(panel.Credits), box(panel.PowerReadout)};
+			UIHudBox art_box;
+			art_box.Hidden = true;
+			if (Placed.Art && Show_Art(panel)) {
+				art_box = box_in(Rect(0, 0, panel.Panel.Width, panel.Panel.Height), -1);
+				if (ArtPanel.Frame) {
+					frame_boxes.clear();
+					fills.clear();
+				}
+				if (ArtPanel.Wells) {
+					wells.clear();
+				}
+			} else {
+				Hud_Art_Set_Shown(false);
+			}
+
+			bool changed = Assign(State.Art, art_box, "art");
+			changed |= Assign(State.Frames, frame_boxes, "frames");
 			changed |= Assign(State.Fills, fills, "fills");
 			changed |= Assign(State.Solids, std::vector<UIHudBox>{box(panel.Buttons), box(panel.Options)}, "solids");
-			changed |= Assign(State.Wells, std::vector<UIHudBox>{box(panel.Credits), box(panel.PowerReadout)}, "wells");
+			changed |= Assign(State.Wells, wells, "wells");
 			changed |= Assign(State.Keys, keys, "keys");
 			changed |= Assign(State.Tabs, tabs, "tabs");
 			changed |= Assign(State.Radar, box(panel.Radar), "radar");
@@ -562,6 +586,28 @@ class UIHudPanelClass : public UIHudElementClass
 			}
 			Watch.Forget();
 			return(changed);
+		}
+
+		// Composes the classic art for the panel and gives it to the document's art element. False when no piece of the side's art
+		// was found, so that the code-drawn frames stay.
+		bool Show_Art(HudLayout const & panel)
+		{
+			UIRmlSurfaceElementClass * element = Surface_Element("art");
+			if (element == nullptr) {
+				return(false);
+			}
+			if (ArtSet.Pieces.empty() || ArtSet.Archive != Hud_Art_Archive()) {
+				ArtSet = Hud_Art_Load();
+			}
+			bool const any = std::any_of(ArtSet.Pieces.begin(), ArtSet.Pieces.end(), [](HudArtLoadedPiece const & piece) {return(piece.Found);});
+			if (!any) {
+				return(false);
+			}
+			ArtPanel = Hud_Art_Panel(ArtSet, panel);
+			element->Set_Stretched(true);
+			element->Set_Image(ArtPanel.Image.Width, ArtPanel.Image.Height, ArtPanel.Image.Rgba);
+			Hud_Art_Set_Shown(true);
+			return(true);
 		}
 
 		// Brings the buttons' and the tabs' states and the readouts up to date.
@@ -780,6 +826,8 @@ class UIHudPanelClass : public UIHudElementClass
 
 		UIHudPanelState State;
 		UIHudPanelPlace Placed;
+		HudArtSet ArtSet;
+		HudArtPanel ArtPanel;
 		std::vector<ShapeButtonClass const *> KeyButtons;	// The gadget of each entry of State.Keys.
 		// The radar is drawn at the size of its box on the screen, the power bar and the cameo grid at the panel's own size.
 		UIHudPictureClass Pictures[3] = {{"radar", HudPictureType::PANEL, Radar_Screen_Picture}, {"powerbar", HudPictureType::PANEL_TRANSLUCENT}, {"grid", HudPictureType::PANEL_TRANSLUCENT}};

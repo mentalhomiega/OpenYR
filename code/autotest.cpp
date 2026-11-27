@@ -104,6 +104,7 @@
 #include "_tooltip.h"
 #include "cctooltip.h"
 #include "hud.h"
+#include "hudart.h"
 #include "hudlayout.h"
 #include "ui/uisettingpreview.h"
 #include "linetrail.h"
@@ -5748,6 +5749,20 @@ static void Hudlayout_Step(StepType const &)
 }
 
 
+// hudart: logs the side's classic panel art for the modern build panel and command bar: the setting, each piece with the file,
+// frame and part it resolved to, the pieces that stay code-drawn, and what the panel and bar pictures cover.
+static void Hudart_Step(StepType const &)
+{
+	HudArtSet const set = Hud_Art_Load();
+	DebugString("AUTOTEST hudart side %d archive SIDEC%02d setting %s shown %d\n", (int)PlayerPtr->Class->Side, set.Archive, Hud_Classic_Panel_Art() ? "Classic" : "Modern", (int)Hud_Art_Shown());
+	Hud_Art_Log(set);
+	HudArtPanel const panel = Hud_Art_Panel(set, Hud_Layout());
+	DebugString("AUTOTEST hudart panel %dx%d frame %d wells %d\n", panel.Image.Width, panel.Image.Height, (int)panel.Frame, (int)panel.Wells);
+	HudArtImage const bar = Hud_Art_Command_Bar(set, 198, 38);
+	DebugString("AUTOTEST hudart bar %dx%d\n", bar.Width, bar.Height);
+}
+
+
 // hudpreview <setting> <value>: previews a HUD element setting, named as its section and key such as HudTimers.OffsetX,
 // as a settings screen does.
 static void Hudpreview_Step(StepType const & step)
@@ -9866,6 +9881,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"hudtexts", Hudtexts_Step},
 		{"hudclasses", Hudclasses_Step},
 		{"hudlayout", Hudlayout_Step},
+		{"hudart", Hudart_Step},
 		{"panelparts", Panelparts_Step},
 		{"panelframes", Panelframes_Step},
 		{"hudclick", Hudclick_Step},

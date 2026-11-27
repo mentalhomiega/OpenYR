@@ -65,6 +65,13 @@ enum ZoomOutViewLimit {
 	ZOOM_OUT_VIEW_4K
 };
 
+// Where the modern build panel and command bar get their frames (docs/INGAME_UI.md, "Classic panel art"): Modern draws them
+// with code, Classic cuts them from the side's Yuri's Revenge sidebar art.
+enum PanelArtType {
+	PANEL_ART_MODERN,
+	PANEL_ART_CLASSIC
+};
+
 // How GpuVoxels orders the layers of one object: Shared by their depth, Ordered as the software draws them, each
 // over the ones before it (docs/GPU_DIRECT_VOXELS.md).
 enum GpuVoxelLayerDepthMode {
@@ -387,6 +394,9 @@ class OptionsClass {
 
 		// With HudFramework, each part of the modern build panel takes settings of its own and can be moved on its own.
 		bool HudSeparateParts;
+
+		// A PanelArtType, for the document-drawn HUD.
+		int PanelArt;
 
 		// The player's settings for each in-game interface element, in [Hud<Element>] sections (docs/INGAME_UI.md).
 		HudElementSettings HudElements[HUD_ELEMENT_COUNT];

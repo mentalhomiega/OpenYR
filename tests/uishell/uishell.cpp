@@ -4410,6 +4410,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		virtual void Apply(int id, HudElementSettings const & settings) override { Kept[id - 5] = settings; Applied++; }
 		virtual void Apply_Framework(bool on) override { FrameworkKept = on; }
 		virtual void Apply_Parts(bool on) override { PartsKept = on; }
+		virtual void Apply_Art(bool classic) override { ArtKept = classic; }
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			return(std::vector<UIHudPresetType>{ { "modern", "Modern compact", "", true }, { "classic", "Classic sidebar", "", false } });
@@ -4426,6 +4427,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		bool FrameworkShown = false;
 		bool FrameworkKept = false;
 		bool PartsKept = false;
+		bool ArtKept = false;
 		int Applied = 0;
 };
 
@@ -4435,6 +4437,17 @@ UISettingRow Hud_Test_Framework_Row(void)
 	UISettingRow row;
 	row.Key = "HudFramework";
 	row.Label = "Document-drawn HUD (experimental)";
+	return(row);
+}
+
+
+UISettingRow Hud_Test_Art_Row(void)
+{
+	UISettingRow row;
+	row.Key = "PanelArt";
+	row.Label = "Classic panel art";
+	row.Needs = "HudFramework";
+	row.SwitchOn = 1;
 	return(row);
 }
 
@@ -4569,6 +4582,24 @@ void Test_Hud_Settings_Presenter(void)
 			"OK keeps every element's settings and the framework switch");
 		Check(!service.StyleKept, "OK keeps the interface style a preset picked, when no other page holds it");
 		service.StyleKept = true;
+	}
+
+	{
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), Hud_Test_Art_Row());
+		Check(!presenter.Art_On() && presenter.State.Art.Disabled, "the classic panel art switch starts off and greyed while the framework is off");
+		Drive(presenter, "hudframework", 1);
+		Check(!presenter.State.Art.Disabled, "the framework switch frees the panel art switch");
+		Drive(presenter, "panelart", 1);
+		Check(presenter.Art_On(), "the panel art switch turns on");
+		Drive(presenter, "ok");
+		Check(service.ArtKept, "OK keeps the panel art setting");
+		service.StyleKept = true;
+	}
+
+	{
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
+		Drive(presenter, "panelart", 1);
+		Check(!presenter.Art_On(), "a page without the panel art row ignores its intent");
 	}
 
 	{

@@ -9,6 +9,11 @@
 
 /* The bar, its buttons and their sizes are placed from the model, in window pixels. The bar takes the pointer, so a click
    between the buttons does not reach the map. */
+.hidden
+{
+	display: none;
+}
+
 #bar
 {
 	position: absolute;

@@ -40,6 +40,7 @@
 			</div>
 			<p id="preset-note" class="note-line">{{presetnote}}</p>
 			<p id="style-note" class="note-line" data-if="stylenote != ''">{{stylenote}}</p>
+			<label class="check setting" id="switch-panel-art" data-if="art.label != ''" data-attr-desc="art.tip"><span class="caption">{{art.label}}</span><input type="checkbox" id="panel-art" data-attrif-checked="art.on" data-attrif-disabled="art.disabled" data-event-click="queue('panelart', art.on ? 0 : 1)"/></label>
 			<p class="section">Selected part</p>
 			<div id="picked">
 				<p id="picked-name" data-class-ignored="reason != ''">{{name}}</p>

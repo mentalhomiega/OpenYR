@@ -14,6 +14,8 @@
 	<link type="text/rcss" href="hudpanel.rcss"/>
 </head>
 <body data-model="hudpanel">
+	<!-- The classic panel art, a picture of the whole panel that stands under every other box while the Classic panel art setting is on. -->
+	<surface id="art" class="box" data-style-left="art.left" data-style-top="art.top" data-style-width="art.width" data-style-height="art.height" data-style-z-index="art.z" data-style-opacity="art.opacity" data-class-hidden="art.hidden"/>
 	<!-- Every box takes the look of the part of the panel it belongs to: its stacking order (z), opacity and visibility. -->
 	<div class="box" data-for="box : fills" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-background-color="fill"></div>
 	<div class="box" data-for="box : solids" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-background-color="solid"></div>

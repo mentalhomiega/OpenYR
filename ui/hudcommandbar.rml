@@ -15,7 +15,8 @@
 </head>
 <body data-model="hudcommandbar">
 	<div id="bar" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height">
-		<div class="frame" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
+		<surface id="art" class="frame" data-class-hidden="!art"/>
+		<div class="frame" data-class-hidden="art" data-style-border-width="unit" data-style-border-color="border" data-style-background-color="fill">
 			<div class="frame-inner" data-style-border-width="unit" data-style-border-color="shade"></div>
 		</div>
 		<div class="key" data-for="button : buttons" data-class-disabled="button.disabled" data-style-left="button.left" data-style-top="button.top" data-style-width="button.size" data-style-height="button.size" data-event-click="queue('command', button.index)">

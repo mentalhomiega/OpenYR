@@ -17,6 +17,8 @@
 #include "hud.h"
 #include "rgb.h"
 #include "tab.h"
+#include "hudart.h"
+#include "ui/rml/rmlsurface.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 
 
@@ -52,6 +54,7 @@ struct UIHudCommandBarState
 	std::string Border;
 	std::string Shade;
 	std::string Ring;
+	bool Art = false;		// The classic panel art stands in place of the code-drawn frame.
 };
 
 class UIHudCommandBarClass : public UIHudElementClass
@@ -85,7 +88,8 @@ class UIHudCommandBarClass : public UIHudElementClass
 			RGBClass shade;
 			Hud_Frame_Colors(border, shade);
 
-			bool changed = Assign(State.Buttons, buttons, "buttons");
+			bool changed = Assign(State.Art, Show_Art(box), "art");
+			changed |= Assign(State.Buttons, buttons, "buttons");
 			changed |= Assign(State.Left, UI_Hud_Pixels((float)box.X, scale), "left");
 			changed |= Assign(State.Top, UI_Hud_Pixels((float)box.Y, scale), "top");
 			changed |= Assign(State.Width, UI_Hud_Pixels((float)box.Width, scale), "width");
@@ -135,11 +139,48 @@ class UIHudCommandBarClass : public UIHudElementClass
 				&& model.Bind("fill", &State.Fill)
 				&& model.Bind("border", &State.Border)
 				&& model.Bind("shade", &State.Shade)
-				&& model.Bind("ring", &State.Ring));
+				&& model.Bind("ring", &State.Ring)
+				&& model.Bind("art", &State.Art));
+		}
+
+	protected:
+		virtual void Loaded(void) override
+		{
+			UIHudElementClass::Loaded();
+			ArtSet = HudArtSet();
+			ArtWidth = 0;
+			ArtHeight = 0;
 		}
 
 	private:
+		// Gives the document's art element the classic plate at the bar's size, and says whether the plate stands.
+		bool Show_Art(Rect const & box)
+		{
+			UIRmlSurfaceElementClass * element = Surface_Element("art");
+			if (!Hud_Classic_Panel_Art() || element == nullptr) {
+				return(false);
+			}
+			if (ArtSet.Pieces.empty() || ArtSet.Archive != Hud_Art_Archive()) {
+				ArtSet = Hud_Art_Load();
+				ArtWidth = 0;
+			}
+			if (ArtWidth != box.Width || ArtHeight != box.Height) {
+				HudArtImage const plate = Hud_Art_Command_Bar(ArtSet, box.Width, box.Height);
+				if (plate.Empty()) {
+					return(false);
+				}
+				element->Set_Stretched(true);
+				element->Set_Image(plate.Width, plate.Height, plate.Rgba);
+				ArtWidth = box.Width;
+				ArtHeight = box.Height;
+			}
+			return(true);
+		}
+
 		UIHudCommandBarState State;
+		HudArtSet ArtSet;
+		int ArtWidth = 0;
+		int ArtHeight = 0;
 };
 
 }

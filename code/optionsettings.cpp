@@ -43,6 +43,12 @@ constexpr NameEntry ZoomOutView_Names[] = {
 };
 
 
+constexpr NameEntry PanelArt_Names[] = {
+	{ "Modern", PANEL_ART_MODERN },
+	{ "Classic", PANEL_ART_CLASSIC },
+};
+
+
 constexpr char const * GRAPHICS = "graphics";
 constexpr char const * QUALITY = "Graphics quality";
 constexpr char const * ADVANCED = "Advanced";
@@ -238,6 +244,15 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Page = "interface", .Group = "Experimental", .Label = "Separate build panel parts (experimental)",
 		.Tip = "Lists the build panel's buttons, radar, credits and power, and build area as elements of their own, so each can be moved, sized, faded and hidden apart from the panel. Needs the document-drawn HUD and the modern interface.",
 		.Needs = "HudFramework",
+	},
+	{
+		// The Interface page shows this one with a row of its own.
+		.Section = "Options", .Key = "PanelArt",
+		.Number = &OptionsClass::PanelArt, .Default = PANEL_ART_MODERN, .Names = PanelArt_Names,
+		.Page = "interface", .Group = "Experimental", .Label = "Classic panel art",
+		.Tip = "Draws the build panel's frame, the radar's frame, the credits and power wells, the cameo slots and the command bar with the art of the side's Yuri's Revenge sidebar, instead of with code. The buttons, tabs and scroll arrows keep their icons. Needs the document-drawn HUD and the modern interface.",
+		.Needs = "HudFramework",
+		.SwitchOn = PANEL_ART_CLASSIC,
 	},
 };
 
