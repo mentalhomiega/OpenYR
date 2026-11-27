@@ -1,0 +1,17 @@
+; The modern panel's radar box on a tall map (EB5.mmx) at 1920x1080 with HudFramework=yes: the box takes the map's shape, so the radar picture fills it.
+; The player's base has a radar. hudlayout and panelparts give the radar box, minimap the picture's rectangle on the screen picture and its size.
+; Expected: radar 127x150 frame pixels at 100 percent; minimap screen with the box's size in window pixels and a picture rectangle that fills the
+; picture inside its outline (one pixel on each side at this size), with no bars; the click at the radar's centre moves the view to the map's centre.
+; Regress: capped the radar opens by the clock
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-radar-shape-tall.txt -Map EB5.mmx -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST (hudlayout radar|panelpart radar|minimap|camera|hudclick)|Exception"
+10 own GACNST 109 74
+11 own GAPOWR 109 80
+12 own GAAIRC 105 78
+20 view 109 76
+600 hudlayout
+601 panelparts
+610 minimap
+620 hudclick radar 50 50
+630 camera
+900 windowshot radar-shape-tall
+910 quit

@@ -239,6 +239,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Lists the build panel's buttons, radar, credits and power, and build area as elements of their own, so each can be moved, sized, faded and hidden apart from the panel. Needs the document-drawn HUD and the modern interface.",
 		.Needs = "HudFramework",
 	},
+	{
+		.Section = "Options", .Key = "HudScale",
+		.Number = &OptionsClass::HudScale, .Default = 100, .Min = 50, .Max = 200,
+		.Page = "interface", .Group = "Size", .Label = "HUD size",
+		.Tip = "Draws the build panel, the command bar and the superweapon timers this much larger or smaller than the interface scale gives. 100% is the default size. Needs the document-drawn HUD and the modern interface.",
+		.Needs = "HudFramework", .Unit = "%",
+	},
 };
 
 }

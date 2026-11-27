@@ -40,6 +40,16 @@
 			</div>
 			<p id="preset-note" class="note-line">{{presetnote}}</p>
 			<p id="style-note" class="note-line" data-if="stylenote != ''">{{stylenote}}</p>
+			<div data-if="hudsize.label != ''">
+				<p class="section">HUD size</p>
+				<div id="hud-size" data-class-disabled="hudsize.disabled" data-attr-desc="hudsize.tip">
+					<button id="size-100" data-class-current="hudsize.value == 100" data-event-click="queue('hudsize', 100)"><span class="preset-name">100%</span><span class="preset-state">{{hudsize.value == 100 ? 'In use' : 'Apply'}}</span></button>
+					<button id="size-125" data-class-current="hudsize.value == 125" data-event-click="queue('hudsize', 125)"><span class="preset-name">125%</span><span class="preset-state">{{hudsize.value == 125 ? 'In use' : 'Apply'}}</span></button>
+					<button id="size-150" data-class-current="hudsize.value == 150" data-event-click="queue('hudsize', 150)"><span class="preset-name">150%</span><span class="preset-state">{{hudsize.value == 150 ? 'In use' : 'Apply'}}</span></button>
+					<button id="size-200" data-class-current="hudsize.value == 200" data-event-click="queue('hudsize', 200)"><span class="preset-name">200%</span><span class="preset-state">{{hudsize.value == 200 ? 'In use' : 'Apply'}}</span></button>
+				</div>
+				<p id="size-note" class="note-line" data-if="hudsize.value != 100 && hudsize.value != 125 && hudsize.value != 150 && hudsize.value != 200">{{hudsize.valuetext}} in use.</p>
+			</div>
 			<p class="section">Selected part</p>
 			<div id="picked">
 				<p id="picked-name" data-class-ignored="reason != ''">{{name}}</p>

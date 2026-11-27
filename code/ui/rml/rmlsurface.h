@@ -48,12 +48,14 @@ class UIRmlSurfaceElementClass : public Rml::Element
 	private:
 		void Generate_Geometry(void);
 		bool Make_Streamed_Texture(Rml::CallbackTextureInterface const & interface);
+		int Wanted_Magnification(float box_width, float box_height) const;
 
 		int Width;
 		int Height;
 		int DrawnWidth;
 		int DrawnHeight;
 		std::uint32_t StreamId = 0;
+		int Magnify = 1;	// The whole multiple of its pixels a stretched picture's texture is made at.
 		std::vector<std::uint8_t> Pixels;
 		bool Stretched = false;
 		Rml::CallbackTexture Picture;

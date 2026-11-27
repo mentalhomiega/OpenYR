@@ -152,6 +152,9 @@ std::optional<bool> FrameworkPreview;
 // The value a settings screen previews for HudSeparateParts, until it is reverted.
 std::optional<bool> PartsPreview;
 
+// The value a settings screen previews for HudScale, until it is reverted.
+std::optional<int> ScalePreview;
+
 
 Rect Gadget_Rect(GadgetClass const & gadget)
 {
@@ -265,6 +268,12 @@ bool Hud_Separate_Parts_On(void)
 }
 
 
+int Hud_Scale_Percent(void)
+{
+	return(ScalePreview.value_or(Options.HudScale));
+}
+
+
 std::span<HudElementId const> Hud_Panel_Parts(void)
 {
 	static std::vector<HudElementId> const _parts = []() {
@@ -324,6 +333,13 @@ void Hud_Separate_Parts_Set(bool on)
 {
 	Options.HudSeparateParts = on;
 	PartsPreview.reset();
+}
+
+
+void Hud_Scale_Set(int percent)
+{
+	Options.HudScale = percent;
+	ScalePreview.reset();
 }
 
 
@@ -394,6 +410,9 @@ HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 			if ((Hud_Element(id).Settings & Setting_Row_Bits[row]) != 0) {
 				Setting_Set(Setting_Rows[row], applied, Setting_Value(Setting_Rows[row], player));
 			}
+		}
+		if (Input.Modern && Hud_Element(id).FollowsHudScale) {
+			applied.Scale = applied.Scale * Hud_Scale_Percent() / 100;
 		}
 	}
 	return(applied);
@@ -649,6 +668,7 @@ int HudLayoutClass::Length(HudElementId id, bool vertical)
 		case HudLength::ROWS: length = extra * Input.Rows; break;
 		case HudLength::MEASURED: length = Measured(rule.Measure) * scale / 100; break;
 		case HudLength::MATCH: length = Match_Length(rule.SizeTarget, vertical, scale) + extra; break;
+		case HudLength::MAP: length = Map_Length(id, vertical, scale); break;
 		case HudLength::TO: length = Edge_Position(rule.SizeTarget, rule.SizeEdge, vertical) + extra - Start(id, vertical); break;
 	}
 	axis.Length = std::max(length, 0);
@@ -664,6 +684,29 @@ int HudLayoutClass::Match_Length(HudElementId target, bool vertical, int scale)
 		return((vertical ? Input.Height : Input.Width) * scale / 100);
 	}
 	return(Length(target, vertical));
+}
+
+
+// The box takes the map's shape inside limits: the widest it may be is the horizontal rule's target length plus its Size, the
+// height stays between the vertical rule's Min and Max, and the width between the horizontal rule's Min and that widest. A
+// shape past the limits leaves bars in the box. With no map, or when the other axis does not use MAP too, the horizontal axis
+// is as wide as it may be and the vertical one is its Size high.
+int HudLayoutClass::Map_Length(HudElementId id, bool vertical, int scale)
+{
+	HudAxisRule const & across = Rule(id, false);
+	HudAxisRule const & down = Rule(id, true);
+	int const widest = Match_Length(across.SizeTarget, false, scale) + across.Size * scale / 100;
+	if (across.Length != HudLength::MAP || down.Length != HudLength::MAP || Input.MapWidth <= 0 || Input.MapHeight <= 0) {
+		return(vertical ? down.Size * scale / 100 : widest);
+	}
+	int const shortest = down.Min * scale / 100;
+	int const tallest = std::max(shortest, down.Max * scale / 100);
+	int const height = std::clamp((widest * Input.MapHeight + Input.MapWidth / 2) / Input.MapWidth, shortest, tallest);
+	if (vertical) {
+		return(height);
+	}
+	int const narrowest = std::min(across.Min * scale / 100, widest);
+	return(std::clamp((height * Input.MapWidth + Input.MapHeight / 2) / Input.MapHeight, narrowest, widest));
 }
 
 
@@ -744,6 +787,7 @@ HudLayoutInput Hud_Current_Input(bool player_settings)
 	input.Height = VisibleRect.Height;
 	input.Modern = Modern_Interface();
 	input.Rows = Hud_Rows();
+	Map.Radar_Shape(input.MapWidth, input.MapHeight);
 	input.PlayerSettings = player_settings;
 	return(input);
 }
@@ -949,6 +993,15 @@ void Hud_Register_Setting_Previews(void)
 		PartsPreview.reset();
 	};
 	UI_Setting_Preview_Register("HudSeparateParts", parts);
+
+	UISettingPreview scale;
+	scale.Preview = [](int value) {
+		ScalePreview = value;
+	};
+	scale.Revert = []() {
+		ScalePreview.reset();
+	};
+	UI_Setting_Preview_Register("HudScale", scale);
 
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {

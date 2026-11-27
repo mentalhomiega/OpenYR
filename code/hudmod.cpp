@@ -49,6 +49,7 @@ constexpr NameEntry Length_Names[] = {
 	{ "fixed", int(HudLength::FIXED) },
 	{ "match", int(HudLength::MATCH) },
 	{ "to", int(HudLength::TO) },
+	{ "map", int(HudLength::MAP) },
 };
 
 constexpr NameEntry Tip_Names[] = {
@@ -292,10 +293,14 @@ void HudModFileClass::Apply_Axis_Key(HudElementId id, bool modern, bool vertical
 		std::string const text(value);
 		int const length = Enum_From_Name(Length_Names, text.c_str(), -1);
 		if (length < 0) {
-			Finding(section, key, value, "expected fixed, match or to");
+			Finding(section, key, value, "expected fixed, match, to or map");
 		} else {
 			axis.Length = HudLength(length);
 			axis.Measure = HudMeasure::NONE;
+		}
+	} else if (Equals_No_Case(sub, "Min") || Equals_No_Case(sub, "Max")) {
+		if (Read_Int(section, key, value, 0, OFFSET_LIMIT, number)) {
+			(Equals_No_Case(sub, "Min") ? axis.Min : axis.Max) = number;
 		}
 	} else if (Equals_No_Case(sub, "Size")) {
 		if (axis.Length == HudLength::MEASURED) {
@@ -440,7 +445,7 @@ bool HudModFileClass::Find_Cycle(bool modern, bool vertical, std::vector<HudElem
 		path.push_back(id);
 		HudElementType const & element = Data.Elements[id];
 		HudAxisRule const & rule = Axis_Rule(Style_Rule(element, modern), vertical);
-		HudElementId const needs[2] = { rule.Target, (rule.Length == HudLength::MATCH || rule.Length == HudLength::TO) ? rule.SizeTarget : HUD_SCREEN };
+		HudElementId const needs[2] = { rule.Target, (rule.Length == HudLength::MATCH || rule.Length == HudLength::TO || rule.Length == HudLength::MAP) ? rule.SizeTarget : HUD_SCREEN };
 		for (HudElementId next : needs) {
 			if (next == HUD_SCREEN) {
 				continue;

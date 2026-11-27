@@ -22733,6 +22733,24 @@ HudFramework:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+HudScale:
+  key: HudScale
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '100'
+      declared_in: OptionsClass
+      member: HudScale
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 HudSeparateParts:
   key: HudSeparateParts
   scopes:

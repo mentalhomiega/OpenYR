@@ -381,7 +381,8 @@ bool UIRmlBgfxRenderClass::Submit_Geometry(Rml::CompiledGeometryHandle handle, R
 	bgfx::setTransform(model);
 	bgfx::setVertexBuffer(0, geometry->Vertices);
 	bgfx::setIndexBuffer(geometry->Indices);
-	bgfx::setTexture(0, sampler, sampled, Backend_Frame_Is_Point_Sampled() ? BGFX_SAMPLER_POINT : BGFX_SAMPLER_NONE);
+	bool const point = Backend_Frame_Is_Point_Sampled() && !SmoothTextures.contains(texture);
+	bgfx::setTexture(0, sampler, sampled, point ? BGFX_SAMPLER_POINT : BGFX_SAMPLER_NONE);
 	bgfx::setState(state);
 	bgfx::setStencil(stencil);
 	bgfx::submit(VIEW_UI, program);
@@ -520,6 +521,26 @@ Rml::TextureHandle UIRmlBgfxRenderClass::Generate_Streamed_Texture(Rml::Span<con
 }
 
 
+bool UIRmlBgfxRenderClass::Pixel_Art_Filter(void) const
+{
+	return(Backend_Frame_Is_Pixel_Art());
+}
+
+
+void UIRmlBgfxRenderClass::Set_Texture_Smooth(Rml::TextureHandle texture, bool smooth)
+{
+	if (texture == 0) {
+		return;
+	}
+	unsigned short const index = Texture_Handle(texture).idx;
+	if (smooth) {
+		SmoothTextures.insert(index);
+	} else {
+		SmoothTextures.erase(index);
+	}
+}
+
+
 bool UIRmlBgfxRenderClass::Update_Streamed_Texture(std::uint32_t id, int first_row, int rows, int width, Rml::byte const * pixels)
 {
 	std::unordered_map<std::uint32_t, Streamed>::const_iterator entry = StreamedTextures.find(id);
@@ -549,6 +570,7 @@ void UIRmlBgfxRenderClass::ReleaseTexture(Rml::TextureHandle texture)
 	}
 
 	Forget_Texture(handle.idx);
+	SmoothTextures.erase(handle.idx);
 	std::erase_if(StreamedTextures, [&](auto const & entry) {return(entry.second.Texture == handle.idx);});
 	bgfx::destroy(handle);
 }

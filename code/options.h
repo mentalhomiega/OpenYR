@@ -388,6 +388,10 @@ class OptionsClass {
 		// With HudFramework, each part of the modern build panel takes settings of its own and can be moved on its own.
 		bool HudSeparateParts;
 
+		// The size of the modern build panel, command bar and superweapon timers in percent, on top of the interface scale and
+		// each element's own Scale (docs/INGAME_UI.md, "HUD size").
+		int HudScale;
+
 		// The player's settings for each in-game interface element, in [Hud<Element>] sections (docs/INGAME_UI.md).
 		HudElementSettings HudElements[HUD_ELEMENT_COUNT];
 

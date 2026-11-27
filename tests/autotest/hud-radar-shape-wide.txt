@@ -1,0 +1,17 @@
+; The modern panel's radar box on a wide map (Roulette.mmx) at 1920x1080 with HudFramework=yes: the box takes the map's shape, so the radar picture fills it.
+; The player's base has a radar. hudlayout and panelparts give the radar box, minimap the picture's rectangle on the screen picture and its size.
+; Expected: radar 238x119 frame pixels at 100 percent; minimap screen with the box's size in window pixels and a picture rectangle that fills the
+; picture inside its outline (one pixel on each side at this size), with no bars; the click at the radar's centre moves the view to the map's centre.
+; Regress: capped the radar opens by the clock
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/hud-radar-shape-wide.txt -Map Roulette.mmx -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -ShotDir <folder> -Filter "AUTOTEST (hudlayout radar|panelpart radar|minimap|camera|hudclick)|Exception"
+10 own GACNST 54 138
+11 own GAPOWR 54 144
+12 own GAAIRC 50 142
+20 view 54 140
+600 hudlayout
+601 panelparts
+610 minimap
+620 hudclick radar 50 50
+630 camera
+900 windowshot radar-shape-wide
+910 quit

@@ -217,7 +217,7 @@ the screen shows changes.
   drawn at the size of its box in window pixels ([below](#the-radar-at-screen-resolution)). The
   overlay samples them as the presenter samples the frame: with point sampling, unless the frame's scaling mode is the smooth
   (linear) one. At a whole `InterfaceScale` and a panel scale of 100 percent the cameos are as sharp as with the framework off;
-  at a fractional panel scale such as 150 percent, point sampling leaves pixels of uneven size. In the cameo grid and the power
+  at a fractional panel scale such as 150 percent, the pixel art scaling filter keeps them even ([HUD size](#hud-size)); the nearest filter leaves pixels of uneven size. In the cameo grid and the power
   bar the background and the wells take the sidebar opacity; the radar is opaque, as with the framework off.
 - **Clicks:** a click on a button, a tab or a scroll button reaches the document, which queues a `press` intent with the gadget's
   id. The game's next input takes it as that gadget's click (`Hud_Press_Button` in `code/hud.h`), so the sidebar's own code runs
@@ -269,7 +269,7 @@ the radar is drawn on the sidebar surface as before, and its pixels are the same
 - **What it shows.** The same picture as the radar on the sidebar surface: the terrain colour of each cell, the shroud, a
   blip in its owner's colour for each unit and structure the player may see, the view outline, the radar events and the
   beacons. Only the number of pixels differs. The map is fitted into the box and centred as before, with one cell spread over
-  more pixels; on a large map, where several cells share a pixel of the sidebar picture, each pixel now averages fewer cells.
+  more pixels, and the box has the map's shape ([below](#the-radar-box)); on a large map, where several cells share a pixel of the sidebar picture, each pixel now averages fewer cells.
 - **Line width.** The view outline, the outline round the map picture, the radar event boxes and a unit's blip are as many
   pixels wide as one pixel of the frame covers, rounded (`ScreenLine`): 1 at 1280x720 and 1920x1080, 2 at 3840x2160 with the
   interface scale at Auto. They therefore stand as large on the screen as before, without the blur or uneven steps of a
@@ -297,6 +297,8 @@ the radar is drawn on the sidebar surface as before, and its pixels are the same
 - **Zoom.** The radar has no zoom levels: in both styles the map is fitted into the box (`RadarScale` is set for large maps
   but nothing reads it). There is nothing to carry over.
 
+In the modern interface style the box itself takes the map's shape ([The radar box](#the-radar-box)), so the fitted picture fills it.
+
 How it is built: the radar's entry in the panel's picture list (`code/ui/hud/uihudpanel.cpp`) names a screen source,
 `Radar_Screen_Picture`, instead of a part of the sidebar surface. `UIHudPictureClass` asks the source for the picture at the
 size of its `<surface>` element; `RadarClass::Screen_Picture` keeps that size, and the radar's next draw moves its drawing to a
@@ -308,6 +310,37 @@ of the cells, blips and outlines that changed.
 The scripts `minimap-shots-small` (New Heights, 46 by 45 cells) and `minimap-shots-large` (Bay of Pigs, 127 by 129 cells) take
 pictures at each window size, `minimap-classic-shots` takes the pictures that must not change, and `bench-minimap-perf` measures
 the cost ([PERFORMANCE.md](PERFORMANCE.md#radar-at-screen-resolution)).
+
+### The radar box
+
+In the modern interface style the radar's box takes the aspect ratio of the map's radar picture, so the picture fills the box
+inside its outline and leaves no dark bars. The panel's width is fixed, so a wide map gives a wide, low box and a square map a
+square one, centred in the panel; the parts below the radar move up or down with it.
+
+| Limit | Value (interface units) | Where it applies |
+|---|---|---|
+| Widest | The panel's width less two 6 unit margins (238) | A wide map; the box is that wide and as high as the map's shape gives. |
+| Shortest | 64 | A map wider than 238 to 64 (3.7 to 1) leaves bars above and below the picture. |
+| Tallest | 150 | A tall map gives a box 150 high and as wide as its shape gives. |
+| Narrowest | 64 | A map narrower than 64 to 150 (0.43 to 1) leaves bars at the sides. |
+
+With no map loaded the box is 238 by 112, as it was before the box followed the map. The limits are values of the `radar`
+element's rules in `code/hudelements.cpp`: the vertical rule's `Min` and `Max` and the horizontal rule's `Min`, in the
+layout file's keys (`Y.Min`, `Y.Max`, `X.Min`) when a mod sets `Length=map` ([below](#the-layout-file)). The limits are in
+interface units and follow the panel's scale, so the shape is the same at every HUD size.
+
+- **Shape.** The shape is the size of the radar picture in radar cells, which `RadarClass::Fit_Radar_To_Local` works out for the
+  local map (`RadarClass::Radar_Shape`). The layout reads it as `HudLayoutInput::MapWidth` and `MapHeight`, so the box changes
+  when a map loads or its local area changes, and the build panel, its gadgets and the radar are laid out again at the next
+  frame. The natural layout (`Hud_Layout`) and the layout with the player's settings share the shape, so the radar's
+  gadget, its clicks, the well, the radar animation and the see-through test of the panel use the same box.
+- **Frame.** The radar's border is the outline of the well at `ScreenLine` pixels; the picture fills the box inside it. The
+  box's rounding can leave a one pixel gap on one side.
+- **Clicks.** The radar's gadget covers the whole box, so a click anywhere on the picture moves the view or orders the
+  selection to the cell under it. The script `hud-radar-shape-clicks` clicks the same places of a wide map at two HUD sizes.
+- **Classic style.** The classic sidebar's radar keeps its box, and the picture is fitted and centred in it.
+
+The scripts `hud-radar-shape-wide` and `hud-radar-shape-tall` log the box and the picture for a wide and a tall map.
 
 ### The radar well
 
@@ -579,6 +612,7 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 | `PartOnly` | The element only groups others into a part, as `build-area` does. The `hudlayout` log leaves it out while `HudSeparateParts` is off. |
 | `ClassicParent` | The parent in the classic style, when it differs: the build panel's parts are parts of the classic `sidebar` there. |
 | `TakesClicks` | A click inside the element goes to it and never reaches the map. `Point_Over_Map` reads it for every element, and a document element with the flag gets the mouse from the shell. |
+| `FollowsHudScale` | In the modern style the layout multiplies the element's `Scale` by the HUD size ([below](#hud-size)). The build panel, the command bar and the timers have it. |
 
 A placement's `Place` says how the element stands in that style:
 
@@ -646,6 +680,32 @@ ignores them and stands at its default place, while `hudlayout` still reports th
 `Opacity` applies to the whole panel; the opacity of its background stays the `SidebarOpacity` key, and its rows the
 `SidebarRows` key.
 
+### HUD size
+
+`[Options] HudScale=` (50 to 200, default 100) makes the modern build panel, the command bar and the superweapon timers larger or
+smaller than the interface scale makes them, and the Interface page's **HUD size** buttons set it to 100%, 125%, 150% and 200%.
+The value multiplies each of those elements' own `Scale` after the layout has applied the player's settings
+(`HudLayoutClass::Applied_Settings`), so the panel's parts, its text, the command bar's buttons and the timers' lines all follow, and
+`Hud_Panel_Input_Point`, `Panel_Blocks_Point`, the tooltips and the band selection see the shown size through the same layout
+that places the panel's document. The elements are the ones whose table entry has `FollowsHudScale`.
+
+- **Relative to the interface scale.** The layout works in frame pixels, so 150 percent at a frame scale of 1 (1920x1080) and
+  at a frame scale of 2 (3840x2160) shows the same layout; the panel is 375 frame pixels wide at 150 percent.
+- **Rows.** The panel shows the most cameo rows that fit above the bottom of the screen at its size (`Hud_Rows`), down to one.
+- **Sampling.** With the pixel art scaling filter (the Graphics page's Scaling filter), a picture the game draws that the panel
+  shows larger by a fraction, such as the cameo grid, the power bar and the credits and power symbols at 125 and 150 percent, is
+  made at the next whole multiple of its pixels (`UIRmlSurfaceElementClass::Wanted_Magnification`) and sampled smoothly, as the
+  filter does for the frame, so its pixels are of even size and its edges stay sharp. A whole scale, such as 100 and 200 percent
+  at a whole frame scale, keeps point sampling, and so does the nearest filter. The button and tab icons keep the sampling the
+  interface art has. The radar picture is drawn at the size of its box in window pixels, so it stays sharp at every size.
+- **Map.** The map takes the whole screen, whatever the size; nothing of it is drawn at a lower resolution.
+- **Modern style only.** The classic sidebar, the classic command strip and the classic credits ignore the value, as does the
+  layout with no player settings (`HudLayoutInput::PlayerSettings` false), which the code-drawn counts and timers use.
+- **Without the framework.** The value needs `HudFramework=yes`: the old drawing ignores it. The buttons are greyed while the
+  switch is off. A change is previewed at once, undone by Back and kept by OK. Reset all parts leaves it as it is.
+
+The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-scale-clicks` the panel's clicks and the band selection.
+
 ### The Interface page
 
 The Interface page of the settings screen arranges the HUD by dragging. It is made from the element table and the presets
@@ -704,6 +764,8 @@ From the top:
 - **Layout**: a button for each preset, with "In use" under the name of the one in use and a thicker frame, or "Apply". A line
   under them says "In use:" and the preset, or that the layout is the player's own and in which interface style. In a game, a
   second line says when the chosen interface style takes over (below);
+- **HUD size**: the buttons 100%, 125%, 150% and 200%, each with "In use" or "Apply" under it and a thicker frame on the one in
+  use, greyed while the document-drawn HUD is off ([HUD size](#hud-size));
 - **Selected part**: the picked element's name, its description (the table's `Description`), the reason its settings do
   nothing when they do nothing, a line with its place in interface units, size and opacity, such as "Left 6, top 654 of
   1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity
@@ -804,8 +866,9 @@ Each axis key starts with `X.` or `Y.`:
 | `TargetEdge` | `start`, `center`, `end` | The edge of the target. |
 | `Edge` | `start`, `center`, `end` | The element's own edge held there. |
 | `Offset` | -4096 to 4096 | Interface units from the target's edge. |
-| `Length` | `fixed`, `match`, `to` | How the length is found: `Size` pixels, the length of `SizeTarget` plus `Size`, or up to `SizeEdge` of `SizeTarget` plus `Size`. The built-in measured and per-row lengths cannot be chosen, but `Length=fixed` replaces one. |
+| `Length` | `fixed`, `match`, `to`, `map` | How the length is found: `Size` pixels, the length of `SizeTarget` plus `Size`, up to `SizeEdge` of `SizeTarget` plus `Size`, or the map's shape. The built-in measured and per-row lengths cannot be chosen, but `Length=fixed` replaces one. |
 | `Size`, `SizeTarget`, `SizeEdge` | -4096 to 4096, as for `Target`, as for `TargetEdge` | The numbers `Length` uses. A measured length takes `Size` only after `Length` is set. `match` needs an element for `SizeTarget`. |
+| `Min`, `Max` | 0 to 4096 | The limits of a `map` length ([The radar box](#the-radar-box)). `Length=map` needs both axes of the element to use it: on the horizontal axis `SizeTarget` and `Size` give the widest the element is and `Min` the narrowest; on the vertical axis `Min` and `Max` give the shortest and the tallest, and `Size` the height while no map is loaded. |
 
 `Absent=yes` takes the element out of that style. It works for an element the game draws as a document in that style and
 the layout places, such as `messages`, `timers`, `fps`, `replay-label` and the modern `command-bar`; a settings page
@@ -862,11 +925,5 @@ and at 1280x720, plus the campaign wins, since every mission is played through t
 
 ## Open questions
 
-- **Cameo size.** The game's cameos are 60x48, so three columns make a panel 250 pixels wide.
-  `[Video] InterfaceScale=` enlarges the panels with the rest of the frame (2x at 2160 lines), while
-  the map keeps the screen's own detail. Whether 1080p wants a 1.5x panel, closer to OpenRA's look,
-  is still open.
-- **Radar size.** The radar's map picture is scaled to fit its box and centred in it, so a square
-  map leaves dark bars at the sides. Whether the box should follow the map's shape is still open.
 - **Classic art option.** Whether the modern layout should also offer the Yuri's Revenge sidebar
   art (SIDEGDI) as its frames, instead of code-drawn ones.

@@ -276,6 +276,7 @@ struct Old_Gpu
 	bool ShowFrameGraph = false;
 	bool ClassicGameSpeeds = false;
 	bool HudSeparateParts = false;
+	int HudScale = 100;
 };
 
 
@@ -309,6 +310,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.ShowFrameGraph = ini.Get_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 	old.HudSeparateParts = ini.Get_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
+	old.HudScale = std::clamp(ini.Get_Int("Options", "HudScale", old.HudScale), 50, 200);
 }
 
 
@@ -337,6 +339,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 	ini.Put_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 	ini.Put_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
+	ini.Put_Int("Options", "HudScale", old.HudScale);
 }
 
 
@@ -397,7 +400,7 @@ void Test_Real_Table(void)
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "HudFramework",
-		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts",
+		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "HudScale",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the game speed switch and the HUD switches");
 
@@ -432,9 +435,11 @@ void Test_Real_Table(void)
 	Check(folded.size() == 10 && folded.front() == "Graphics card" && folded.back() == "Darker overlapping shadows", "every row and heading from the GPU drawing group to the vehicle details sits under the Advanced fold, and no other does");
 
 	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
-	Check(interface_rows.size() == 3 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
+	Check(interface_rows.size() == 5 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
 		&& interface_rows[1].Label == "Document-drawn HUD (experimental)" && interface_rows[2].Key == "HudSeparateParts"
-		&& interface_rows[2].Label == "Separate build panel parts (experimental)", "the Interface page's table rows are the two experimental HUD switches");
+		&& interface_rows[2].Label == "Separate build panel parts (experimental)" && interface_rows[3].Label == "Size" && interface_rows[4].Key == "HudScale"
+		&& interface_rows[4].Kind == UISettingRowKind::SLIDER && interface_rows[4].Min == 50 && interface_rows[4].Max == 200 && interface_rows[4].Default == 100 && interface_rows[4].Needs == "HudFramework",
+		"the Interface page's table rows are the two experimental HUD switches and the HUD size slider");
 
 	char const * const texts[] = {
 		"[Video]\r\n",

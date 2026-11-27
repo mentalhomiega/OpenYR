@@ -250,14 +250,15 @@ void RadarClass::Lay_Out_Radar(void)
 	RadIWidth			 = 70 * 2/*RESFACTOR*/;
 	RadIHeight			 = 54 * 2/*RESFACTOR*/;
 
-	// The modern build panel centres the radar's housing in its radar box.
+	// The modern build panel's radar box takes the map's shape; the housing is the box and the picture fills it inside a border.
 	if (Modern_Interface()) {
 		Rect const box = Hud_Layout().Radar;
-		RadWidth = SidebarClass::SIDE_WIDTH;
-		RadX = box.X + (box.Width - RadWidth) / 2;
-		RadY = box.Y + (box.Height - RadHeight) / 2;
-		RadOffX = box.X + 1 - RadX;
-		RadOffY = box.Y + 1 - RadY;
+		RadX = box.X;
+		RadY = box.Y;
+		RadWidth = box.Width;
+		RadHeight = box.Height;
+		RadOffX = 1;
+		RadOffY = 1;
 		RadPWidth = RadIWidth = box.Width - 2;
 		RadPHeight = RadIHeight = box.Height - 2;
 	}
@@ -1288,6 +1289,16 @@ void RadarClass::Draw_Names(void)
 void RadarClass::Reposition_Sidebar(void)
 {
 	BASECLASS::Reposition_Sidebar();
+
+	// The modern panel's radar box follows the map's shape, so the radar is laid out again and its picture built again when the box changed.
+	if (Modern_Interface() && SidebarSurface != NULL) {
+		int const width = RadPWidth;
+		int const height = RadPHeight;
+		Lay_Out_Radar();
+		if ((RadPWidth != width || RadPHeight != height) && RadarSurface != NULL && RadarRect.Is_Valid()) {
+			Refit_Radar();
+		}
+	}
 	RadarButton.Set_Position(RadX + Sidebar_Screen_X(), RadY + Sidebar_Screen_Y());
 	RadarButton.Flag_To_Redraw();
 	FullRedraw = true;
@@ -1356,6 +1367,9 @@ void RadarClass::Fit_Radar_To_Local(void)
 		}
 		iter = Iterate();
 	}
+
+	ShapeWidth = std::max(0, RadarRect.Width);
+	ShapeHeight = std::max(0, RadarRect.Height);
 }
 
 
@@ -1997,6 +2011,8 @@ void RadarClass::Clear_Radar(void)
 		delete BackgroundColors;
 		BackgroundColors = NULL;
 	}
+	ShapeWidth = 0;
+	ShapeHeight = 0;
 	RadarTracking.Clear();
 	if (PixelFlags != NULL) {
 		delete [] PixelFlags;

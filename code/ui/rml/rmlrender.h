@@ -12,6 +12,7 @@
 #include <RmlUi/Core/RenderInterface.h>
 #include <cstdint>
 #include <unordered_map>
+#include <unordered_set>
 
 struct ImDrawData;
 struct ImTextureData;
@@ -61,6 +62,13 @@ class UIRmlRenderClass : public Rml::RenderInterface
 		virtual void Log_Resource_Counts(char const * when) const = 0;
 		virtual void Set_Art_Magnification(int factor) { (void)factor; }
 
+		// Samples the texture smoothly even while the frame is sampled by point. A picture magnified to a whole multiple of
+		// its pixels and drawn smaller than that keeps its edges sharp without uneven pixel sizes, as the pixel art filter does.
+		virtual void Set_Texture_Smooth(Rml::TextureHandle texture, bool smooth) { (void)texture; (void)smooth; }
+
+		// Is the frame scaled with the pixel art filter, so that a picture drawn larger by a fraction is magnified to a whole multiple?
+		virtual bool Pixel_Art_Filter(void) const { return(false); }
+
 		char const * Error(void) const { return(ErrorText); }
 		void Clear_Error(void) { ErrorText[0] = '\0'; }
 		UIRenderStats const & Stats(void) const { return(Statistics); }
@@ -99,6 +107,8 @@ class UIRmlBgfxRenderClass : public UIRmlRenderClass
 		virtual int Texture_Limit(void) const override;
 		virtual void Log_Resource_Counts(char const * when) const override;
 		virtual void Set_Art_Magnification(int factor) override { ArtMagnification = factor < 1 ? 1 : factor; }
+		virtual void Set_Texture_Smooth(Rml::TextureHandle texture, bool smooth) override;
+		virtual bool Pixel_Art_Filter(void) const override;
 
 		virtual Rml::CompiledGeometryHandle CompileGeometry(Rml::Span<const Rml::Vertex> vertices, Rml::Span<const int> indices) override;
 		virtual void RenderGeometry(Rml::CompiledGeometryHandle geometry, Rml::Vector2f translation, Rml::TextureHandle texture) override;
@@ -145,6 +155,7 @@ class UIRmlBgfxRenderClass : public UIRmlRenderClass
 		bool ScissorEnabled;
 		Rml::Rectanglei Scissor;
 		int ArtMagnification = 1;
+		std::unordered_set<unsigned short> SmoothTextures;
 
 		bool TransformEnabled;
 		float Transform[16];
