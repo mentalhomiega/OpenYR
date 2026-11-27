@@ -145,3 +145,89 @@ void Hud_Art_Nine_Slice(HudArtImage & dest, HudArtRect const & area, HudArtImage
 		}
 	}
 }
+
+
+void Hud_Art_Flip(HudArtImage & image, HudArtRect const & part)
+{
+	if (!Hud_Art_Holds(image, part)) {
+		return;
+	}
+	for (int row = 0; row < part.Height / 2; row++) {
+		std::uint8_t * upper = image.Pixel(part.X, part.Y + row);
+		std::uint8_t * lower = image.Pixel(part.X, part.Y + part.Height - 1 - row);
+		std::swap_ranges(upper, upper + (size_t)part.Width * 4, lower);
+	}
+}
+
+
+namespace
+{
+
+// How much of each source pixel one pixel of a line resized from length to count covers: the first source pixel and the share
+// of each one from there on, which add up to one.
+struct HudArtSpan
+{
+	int First = 0;
+	std::vector<double> Shares;
+};
+
+
+std::vector<HudArtSpan> Spans(int length, int count)
+{
+	std::vector<HudArtSpan> spans((size_t)count);
+	double const step = (double)length / count;
+	for (int index = 0; index < count; index++) {
+		double const start = index * step;
+		double const end = std::min((double)length, start + step);
+		HudArtSpan & span = spans[(size_t)index];
+		span.First = std::min((int)start, length - 1);
+		for (int pixel = span.First; pixel < length && pixel < end; pixel++) {
+			double const covered = std::min(end, pixel + 1.0) - std::max(start, (double)pixel);
+			span.Shares.push_back(std::max(covered, 0.0) / step);
+		}
+	}
+	return(spans);
+}
+
+}
+
+
+HudArtImage Hud_Art_Resized(HudArtImage const & source, int width, int height)
+{
+	if (source.Empty() || width <= 0 || height <= 0) {
+		return(Hud_Art_Blank(0, 0));
+	}
+	if (width == source.Width && height == source.Height) {
+		return(source);
+	}
+
+	std::vector<HudArtSpan> const columns = Spans(source.Width, width);
+	std::vector<HudArtSpan> const rows = Spans(source.Height, height);
+	HudArtImage result = Hud_Art_Blank(width, height);
+	for (int y = 0; y < height; y++) {
+		HudArtSpan const & row = rows[(size_t)y];
+		for (int x = 0; x < width; x++) {
+			HudArtSpan const & column = columns[(size_t)x];
+			double sum[3] = {};
+			double alpha = 0.0;
+			for (size_t down = 0; down < row.Shares.size(); down++) {
+				for (size_t across = 0; across < column.Shares.size(); across++) {
+					std::uint8_t const * pixel = source.Pixel(column.First + (int)across, row.First + (int)down);
+					double const weight = row.Shares[down] * column.Shares[across] * pixel[3];
+					sum[0] += pixel[0] * weight;
+					sum[1] += pixel[1] * weight;
+					sum[2] += pixel[2] * weight;
+					alpha += weight;
+				}
+			}
+			std::uint8_t * out = result.Pixel(x, y);
+			if (alpha > 0.0) {
+				for (int channel = 0; channel < 3; channel++) {
+					out[channel] = (std::uint8_t)std::clamp((int)(sum[channel] / alpha + 0.5), 0, 255);
+				}
+				out[3] = (std::uint8_t)std::clamp((int)(alpha + 0.5), 0, 255);
+			}
+		}
+	}
+	return(result);
+}

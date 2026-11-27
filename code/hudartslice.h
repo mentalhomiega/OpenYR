@@ -66,5 +66,13 @@ void Hud_Art_Tile(HudArtImage & dest, HudArtRect const & area, HudArtImage const
 // are taken by the nearest, so the art stays as sharp as it was drawn.
 void Hud_Art_Nine_Slice(HudArtImage & dest, HudArtRect const & area, HudArtImage const & source, HudArtRect const & part, HudArtInsets const & insets);
 
+// Turns the part of the picture upside down in place. A part that reaches outside the picture is left as it is.
+void Hud_Art_Flip(HudArtImage & image, HudArtRect const & part);
+
 // Does the part lie wholly inside the picture, with a size?
 bool Hud_Art_Holds(HudArtImage const & source, HudArtRect const & part);
+
+// The picture at another size. Each pixel is the average of the source pixels it covers, weighted by how much of each it
+// covers and by their alpha, so a picture made smaller keeps thin lines and soft edges without uneven steps. An empty
+// picture, or a size without area, gives an empty picture.
+HudArtImage Hud_Art_Resized(HudArtImage const & source, int width, int height);

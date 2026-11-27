@@ -118,10 +118,58 @@ void Test_Fill_And_Clip(void)
 }
 
 
+// A picture resized is the coverage- and alpha-weighted average of the pixels each new pixel covers.
+void Test_Resized(void)
+{
+	// Four columns, opaque red 0, 100, 200 and a transparent one, two rows alike.
+	HudArtImage source = Hud_Art_Blank(4, 2);
+	int const reds[] = {0, 100, 200, 50};
+	for (int y = 0; y < 2; y++) {
+		for (int x = 0; x < 4; x++) {
+			std::uint8_t * pixel = source.Pixel(x, y);
+			pixel[0] = (std::uint8_t)reds[x];
+			pixel[3] = (std::uint8_t)(x == 3 ? 0 : 255);
+		}
+	}
+
+	HudArtImage const half = Hud_Art_Resized(source, 2, 1);
+	Check(half.Width == 2 && half.Height == 1, "resized: the picture has the size asked for");
+	Check(half.Pixel(0, 0)[0] == 50 && half.Pixel(0, 0)[3] == 255, "resized: two opaque pixels average");
+	Check(half.Pixel(1, 0)[0] == 200 && half.Pixel(1, 0)[3] == 128, "resized: a transparent pixel gives no colour and halves the alpha");
+
+	// Three pixels from four: the middle one covers half of the second and half of the third.
+	HudArtImage const three = Hud_Art_Resized(source, 3, 2);
+	Check(three.Pixel(0, 0)[0] == 25, "resized: a pixel covering one and a third takes a quarter of the second");
+	Check(three.Pixel(1, 1)[0] == 150 && three.Pixel(1, 1)[3] == 255, "resized: a pixel across two halves averages them");
+
+	HudArtImage const twice = Hud_Art_Resized(source, 8, 4);
+	Check(twice.Pixel(2, 3)[0] == 100 && twice.Pixel(3, 0)[0] == 100 && twice.Pixel(4, 2)[0] == 200, "resized: a larger picture repeats each pixel");
+	Check(twice.Pixel(7, 0)[3] == 0, "resized: a transparent pixel stays transparent");
+
+	HudArtImage const same = Hud_Art_Resized(source, 4, 2);
+	Check(same.Rgba == source.Rgba, "resized: the same size gives the same picture");
+	Check(Hud_Art_Resized(source, 0, 2).Empty() && Hud_Art_Resized(Hud_Art_Blank(0, 0), 2, 2).Empty(), "resized: no area gives an empty picture");
+}
+
+
+void Test_Flip(void)
+{
+	HudArtImage image = Gradient(4, 5);
+	Hud_Art_Flip(image, {1, 1, 2, 3});
+	Check(Is(image, 1, 1, 10, 30) && Is(image, 2, 3, 20, 10) && Is(image, 1, 2, 10, 20), "flip: the part's rows change places top to bottom");
+	Check(Is(image, 0, 1, 0, 10) && Is(image, 3, 3, 30, 30) && Is(image, 1, 0, 10, 0) && Is(image, 1, 4, 10, 40), "flip: pixels outside the part stay");
+	HudArtImage const before = image;
+	Hud_Art_Flip(image, {2, 2, 4, 2});
+	Check(image.Rgba == before.Rgba, "flip: a part that reaches outside the picture changes nothing");
+}
+
+
 int main(void)
 {
 	Test_Tile();
 	Test_Nine_Slice();
 	Test_Fill_And_Clip();
+	Test_Resized();
+	Test_Flip();
 	return(Failures == 0 ? 0 : 1);
 }
