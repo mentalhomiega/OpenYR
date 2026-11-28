@@ -1,0 +1,15 @@
+; Orders a soldier and a tank to cells of the map's cell grid outside the playfield square. The zone check of their path search used to read past
+; the cell zone table for such a cell; on a large Mental Omega Gedo Edition co-op mission that read crashed the game in
+; MapClass::Get_Cell_Zone. A cell outside the square now has no zone, so the orders are refused or kept without a read
+; outside the table, and the game plays on to the quit.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/offmap-move-zone.txt -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST quit|Exception"
+1 reveal
+5 grantunit E1 61 30
+5 grantunit MTNK 63 30
+20 move E1 511 511
+20 move MTNK 511 511
+60 move E1 400 3
+60 move MTNK 3 400
+200 where E1
+200 where MTNK
+201 quit
