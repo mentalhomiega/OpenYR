@@ -1,0 +1,17 @@
+; Needs the Mental Omega Gedo Edition mod in game\Mods\GedoEdition (Mental Omega 3.3.6 with the Gedo overlay; its
+; rulesmo.ini leaves Grey out of [Colors], which stock Mental Omega keeps). A computer house gets three Tesla Reactors and
+; an Iron Curtain, and its IronCurtainSpecial (ShowTimer=yes) is charged; with no units to shield, the house keeps it
+; ready, so its timer blinks every other second at the bottom of the screen. Before the fix the blink asked for the
+; missing Grey scheme and the game crashed in the text drawing within two seconds; now both timers lines are logged and
+; the game plays on to the quit.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/gedo-super-timer-no-grey.txt -Mods GedoEdition -Seconds 240 -Filter "AUTOTEST   timer|chargeai|AUTOTEST quit|Exception"
+1 reveal
+20 houseunit NAIRON@#1 56 31
+20 houseunit NAPOWR@#1 60 36
+20 houseunit NAPOWR@#1 63 36
+20 houseunit NAPOWR@#1 64 30
+300 chargeai IronCurtainSpecial 100
+310 aimpick IronCurtainSpecial
+310 timers
+600 timers
+601 quit

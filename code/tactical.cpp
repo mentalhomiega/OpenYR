@@ -4890,8 +4890,9 @@ void Tactical::Draw_Super_Timers(void)
 			// A ready weapon's timer blinks once a second between the house colour and a grey (the original blinks
 			// between the house colour and a palette entry of its scheme).
 			ColorScheme * scheme = ColorSchemes[House_Display_Scheme(house)];
-			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1)) {
-				scheme = Fetch_Scheme_By_Name("Grey");
+			ColorScheme * const grey = Fetch_Scheme_By_Name("Grey");
+			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1) && grey != NULL) {
+				scheme = grey;
 			}
 			Simple_Text_Print(buffer, *LogicalSurface, screen, place(line), scheme, 0, (TextPrintType)(align | TPF_EFNT | TPF_FULLSHADOW), 1);
 			line++;
