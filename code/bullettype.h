@@ -220,6 +220,10 @@ class BulletTypeClass : public ObjectTypeClass
 		// The weapon a projectile of this type fires from where it hits at up to ShrapnelCount nearby enemies.
 		WeaponTypeClass *ShrapnelWeapon;
 		int ShrapnelCount;
+		// Shrapnel.AffectsGround and Shrapnel.AffectsBuildings (Phobos): 1 or 0 as the type says, or -1 for the
+		// [CombatDamage] value. They let the ShrapnelWeapon go off on a cell with no object, or on a structure.
+		int ShrapnelAffectsGround;
+		int ShrapnelAffectsBuildings;
 
 		/*
 		 * This is the fraction of its speed that a bouncy projectile keeps when it rebounds

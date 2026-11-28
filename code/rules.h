@@ -216,6 +216,11 @@ class RulesClass
 		bool IsAutoDeathTechnosDontExistAllowLimboed;
 		bool IsAutoDeathTechnosExistAllowLimboed;
 
+		// The [CombatDamage] Shrapnel.AffectsGround and Shrapnel.AffectsBuildings values for projectiles that do not set
+		// their own (Phobos).
+		bool IsShrapnelAffectsGround;
+		bool IsShrapnelAffectsBuildings;
+
 		// A vehicle in a bunker multiplies its damage and rate of fire by these and reaches this many cells farther.
 		double BunkerDamageMultiplier;
 		double BunkerROFMultiplier;
@@ -2562,6 +2567,8 @@ class RulesClass
 		 */
 		int HarvesterLoadRate;
 		double HarvesterDumpRate;
+		// HarvesterScanAfterUnload (Phobos), for harvester types that do not set it.
+		bool IsHarvesterScanAfterUnload;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The

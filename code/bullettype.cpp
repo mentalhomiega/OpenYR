@@ -111,6 +111,8 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	AirburstWeapon(NULL),
 	ShrapnelWeapon(NULL),
 	ShrapnelCount(0),
+	ShrapnelAffectsGround(-1),
+	ShrapnelAffectsBuildings(-1),
 	Elasticity(.75),
 	Acceleration(3),
 	CourseLockDuration(0),
@@ -237,6 +239,12 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		AirburstWeapon = TGet_Class(ini, Name(), "AirburstWeapon", AirburstWeapon);
 		ShrapnelWeapon = TGet_Class(ini, Name(), "ShrapnelWeapon", ShrapnelWeapon);
 		ShrapnelCount = ini.Get_Int(Name(), "ShrapnelCount", ShrapnelCount);
+		if (ini.Is_Present(Name(), "Shrapnel.AffectsGround")) {
+			ShrapnelAffectsGround = ini.Get_Bool(Name(), "Shrapnel.AffectsGround", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "Shrapnel.AffectsBuildings")) {
+			ShrapnelAffectsBuildings = ini.Get_Bool(Name(), "Shrapnel.AffectsBuildings", false) ? 1 : 0;
+		}
 
 		AnimLow = ArtINI.Get_Int(Graphic_Name(), "AnimLow", AnimLow);
 		AnimHigh = ArtINI.Get_Int(Graphic_Name(), "AnimHigh", AnimHigh);
@@ -417,6 +425,8 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AirburstWeapon);
 	stream.Serialize(ShrapnelWeapon);
 	stream.Serialize(ShrapnelCount);
+	stream.Serialize(ShrapnelAffectsGround);
+	stream.Serialize(ShrapnelAffectsBuildings);
 	stream.Serialize(Elasticity);
 	stream.Serialize(Acceleration);
 	stream.Serialize(CourseLockDuration);

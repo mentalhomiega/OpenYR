@@ -247,6 +247,7 @@ RulesClass::RulesClass(void) :
 	BuildupTime(.05),
 	HarvesterLoadRate(2),
 	HarvesterDumpRate(.016),
+	IsHarvesterScanAfterUnload(false),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -400,6 +401,8 @@ RulesClass::RulesClass(void) :
 	IsAutoDeathAllowLimboed(true),
 	IsAutoDeathTechnosDontExistAllowLimboed(false),
 	IsAutoDeathTechnosExistAllowLimboed(false),
+	IsShrapnelAffectsGround(false),
+	IsShrapnelAffectsBuildings(false),
 	BunkerDamageMultiplier(1.0),
 	BunkerROFMultiplier(1.0),
 	BunkerWeaponRangeBonus(2),
@@ -1662,6 +1665,8 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsAutoDeathAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.AllowLimboed", IsAutoDeathAllowLimboed);
 		IsAutoDeathTechnosDontExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosDontExist.AllowLimboed", IsAutoDeathTechnosDontExistAllowLimboed);
 		IsAutoDeathTechnosExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosExist.AllowLimboed", IsAutoDeathTechnosExistAllowLimboed);
+		IsShrapnelAffectsGround = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsGround", IsShrapnelAffectsGround);
+		IsShrapnelAffectsBuildings = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsBuildings", IsShrapnelAffectsBuildings);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -2230,6 +2235,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		BuildupTime = ini.Get_Float(GENERAL, "BuildupTime", BuildupTime);
 		HarvesterDumpRate = ini.Get_Float(GENERAL, "HarvesterDumpRate", HarvesterDumpRate);
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
+		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -3267,6 +3273,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsAutoDeathAllowLimboed);
 	stream.Serialize(IsAutoDeathTechnosDontExistAllowLimboed);
 	stream.Serialize(IsAutoDeathTechnosExistAllowLimboed);
+	stream.Serialize(IsShrapnelAffectsGround);
+	stream.Serialize(IsShrapnelAffectsBuildings);
 	stream.Serialize(BunkerDamageMultiplier);
 	stream.Serialize(BunkerROFMultiplier);
 	stream.Serialize(BunkerWeaponRangeBonus);
@@ -3890,6 +3898,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BuildupTime);
 	stream.Serialize(HarvesterLoadRate);
 	stream.Serialize(HarvesterDumpRate);
+	stream.Serialize(IsHarvesterScanAfterUnload);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);

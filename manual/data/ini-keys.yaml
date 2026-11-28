@@ -22514,6 +22514,38 @@ HarvesterLoadRate:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+HarvesterScanAfterUnload:
+  key: HarvesterScanAfterUnload
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: HarvesterScanAfterUnload
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsHarvesterScanAfterUnload
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 HarvesterTooFarDistance:
   key: HarvesterTooFarDistance
   scopes:
@@ -43344,6 +43376,70 @@ ShowTimer:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+Shrapnel.AffectsBuildings:
+  key: Shrapnel.AffectsBuildings
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: BulletTypeClass
+      member: ShrapnelAffectsBuildings
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsShrapnelAffectsBuildings
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Shrapnel.AffectsGround:
+  key: Shrapnel.AffectsGround
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: BulletTypeClass
+      member: ShrapnelAffectsGround
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsShrapnelAffectsGround
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 ShrapnelCount:
   key: ShrapnelCount
   scopes:

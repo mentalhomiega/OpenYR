@@ -2242,7 +2242,8 @@ void BulletClass::Nuke_Maker(void)
 
 /// <summary>
 /// Throws this projectile's ShrapnelWeapon from where it hits (BulletClass::Shrapnel, 0x46A310).
-/// Nothing is thrown unless something other than a structure stands in the cell it hits. The cells
+/// Nothing is thrown unless something other than a structure stands in the cell it hits, or Shrapnel.AffectsGround or
+/// Shrapnel.AffectsBuildings (Phobos) allows an empty cell or a structure. The cells
 /// around the impact cell are searched in CellSpreadTable order, from ring 1 out to the shrapnel weapon's
 /// range (the impact cell is not searched), and each techno found that is neither the firer nor an ally of
 /// the firer's house takes a piece. A piece the search does not place lands on a random cell within two
@@ -2270,10 +2271,20 @@ void BulletClass::Shrapnel(void)
 		}
 	}
 
+	// A cell with no object, or a structure, throws shrapnel only with Shrapnel.AffectsGround or Shrapnel.AffectsBuildings
+	// (Phobos). The structure struck is then left out of the pieces' targets.
 	Cell const center = Get_Cell();
 	ObjectClass const * occupier = Map[center].Cell_Occupier();
-	if (occupier == NULL || occupier->RTTI == RTTI_BUILDING) {
-		return;
+	ObjectClass const * struck_building = NULL;
+	if (occupier == NULL) {
+		if (!(Class->ShrapnelAffectsGround < 0 ? Rule->IsShrapnelAffectsGround : Class->ShrapnelAffectsGround != 0)) {
+			return;
+		}
+	} else if (occupier->RTTI == RTTI_BUILDING) {
+		if (!(Class->ShrapnelAffectsBuildings < 0 ? Rule->IsShrapnelAffectsBuildings : Class->ShrapnelAffectsBuildings != 0)) {
+			return;
+		}
+		struck_building = occupier;
 	}
 
 	/*
@@ -2308,7 +2319,7 @@ void BulletClass::Shrapnel(void)
 			Cell const cell = center + Cell_Spread_Offset(index);
 			if (!Map.In_Radar(cell)) continue;
 			TechnoClass * target = Map[cell].Cell_Techno();
-			if (target == NULL || target == Payback || Payback->House->Is_Ally(target->House)) continue;
+			if (target == NULL || target == Payback || target == struck_building || Payback->House->Is_Ally(target->House)) continue;
 
 			DebugString("Shrapnel: %s throws %s at %s on %d,%d\n", Class->Name(), weapon->Name(), target->TClass->Name(), cell.X, cell.Y);
 			throw_piece(target, target->Center_Coord());

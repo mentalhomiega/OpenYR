@@ -4297,6 +4297,29 @@ int UnitClass::Unload_Harvester(void)
 }
 
 
+/// <summary>
+/// Picks where a harvester that has unloaded goes back to: the ore cell it last mined, or with HarvesterScanAfterUnload
+/// (Phobos) the ore nearest to it within TiberiumLongScan when that is closer. A weeder always goes back.
+/// </summary>
+AbstractClass * UnitClass::Ore_After_Unload(AbstractClass * last_ore)
+{
+	bool const scan = Class->HarvesterScanAfterUnload < 0 ? Rule->IsHarvesterScanAfterUnload : Class->HarvesterScanAfterUnload != 0;
+	if (!scan || Class->IsToVeinHarvest) {
+		return(last_ore);
+	}
+	Cell const found = Search_For_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W);
+	if (found == CELL_NONE || !Map.Is_Valid(found)) {
+		return(last_ore);
+	}
+	CellClass * cell = &Map[found];
+	int const to_found = Distance(cell->Center_Coord());
+	if (to_found > 0 && to_found < Distance(last_ore->Center_Coord())) {
+		return(cell);
+	}
+	return(last_ore);
+}
+
+
 /***********************************************************************************************
  * UnitClass::Mission_Harvest -- Handles the harvesting process used by harvesters.            *
  *                                                                                             *
@@ -4382,7 +4405,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				**	Look for ore where we last found some - mine the same patch
 				*/
 				if (ArchiveTarget != NULL) {
-					Assign_Destination(ArchiveTarget);
+					Assign_Destination(Ore_After_Unload(ArchiveTarget));
 					ArchiveTarget = 0;
 				}
 				IsHarvesting = false;
