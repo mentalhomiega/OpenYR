@@ -199,12 +199,13 @@ struct UIHudPanelPlace
 	int Side = 0;
 	int Opacity = -1;
 	bool Art = false;
+	int Filled = 0;		// The cameo slots the shown tab fills, which the art keeps opaque.
 	Rect Radar;		// The radar's box, which follows the map's shape and sets where the art puts its frame.
 
 	bool operator==(UIHudPanelPlace const & other) const
 	{
 		return(Same(Shown, other.Shown) && Same(Laid, other.Laid) && std::equal(std::begin(Parts), std::end(Parts), std::begin(other.Parts))
-			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity && Art == other.Art && Same(Radar, other.Radar));
+			&& Frame == other.Frame && Tab == other.Tab && Side == other.Side && Opacity == other.Opacity && Art == other.Art && Filled == other.Filled && Same(Radar, other.Radar));
 	}
 
 	static bool Same(Rect const & one, Rect const & two)
@@ -234,6 +235,8 @@ class UIHudPanelClass : public UIHudElementClass
 			}
 			place.Art = Hud_Classic_Panel_Art() && moved == 0;
 			place.Radar = panel.Radar;
+			SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
+			place.Filled = std::max(0, strip.BuildableCount - strip.TopIndex);
 			bool changed = false;
 			if (!(place == Placed)) {
 				Placed = place;
@@ -598,7 +601,8 @@ class UIHudPanelClass : public UIHudElementClass
 			if (!any) {
 				return(false);
 			}
-			ArtPanel = Hud_Art_Panel(ArtSet, panel);
+			SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
+			ArtPanel = Hud_Art_Panel(ArtSet, panel, std::clamp(Options.SidebarOpacity, 0, 100), std::max(0, strip.BuildableCount - strip.TopIndex));
 			element->Set_Stretched(true);
 			element->Set_Image(ArtPanel.Image.Width, ArtPanel.Image.Height, ArtPanel.Image.Rgba);
 			Hud_Art_Set_Shown(true);

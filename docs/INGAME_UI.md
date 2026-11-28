@@ -697,12 +697,22 @@ The classic shapes have no piece that fits these, so they are our own drawing:
 | `scroll-arrows` | The classic scroll buttons are 46 pixels wide and the panel's arrows 24 pixels square. The arrows are our icons in the classic look. |
 | `power-bar` | The bar is the game's own pips (`POWERP.SHP`), which already cover its box. |
 
-The art is opaque: the Sidebar opacity setting applies to the code-drawn background only. With the art shown, the document leaves
+The art's background follows the Sidebar opacity setting, so units under the panel show at the percent the player chose: the
+interior colour, the fill of the button strip, the fill of the two wells and the fill of each cameo slot that holds no cameo (the last
+three inside a 3 pixel bevel that stays opaque). The frame's edges, the radar's frame, the buttons, the tabs, the icons, the text and
+the slots that hold a cameo stay opaque. The panel's picture is composed again when the number of filled slots changes, since the empty
+slots fade. The split is `ART_TRIM` and the piece list in `code/hudart.cpp`. With the art shown, the document leaves
 out its strips, the radar's frame, the power bar's well and the cameo slots, which the art shows instead. The active tab's outline, the flash and the status cues keep the
 side's colours. The classic art is not tinted for Yuri, who shares the Soviet shapes in the classic sidebar too. The art is drawn
 only while the build panel stays in one piece: with `HudSeparateParts` and a part moved, the frames are code-drawn. A mod's
 replacement `hudpanel.rml` or `hudcommandbar.rml` wins over the built-in documents, and the layout file's placement and colours apply
 as before.
+
+The map takes clicks and bands through the panel with the classic art wherever it does with the modern art: the interior, the empty
+cameo slots and the gaps between the parts. The radar, the buttons, the tabs, the readouts, the power bar, the scroll buttons, the
+slots that hold a cameo and the frame's outer 2 pixels take them, and at a Sidebar opacity of 100 the whole panel does
+(`Panel_Blocks_Point`). The scripts `panel-art-see-through` and `panel-art-see-through-150` put units under each kind of part at
+HudScale 100 and 150, log what a click and a band select with the art on and off, then click a button and a cameo.
 
 The script `hud-classic-art` logs each piece with its shape, frame and part (`hudart piece`), the pieces that stay code-drawn
 (`hudart fallback`) and what the panel and bar pictures cover, with the setting on, previewed off and reverted. Its pictures at

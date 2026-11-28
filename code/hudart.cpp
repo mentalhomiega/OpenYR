@@ -48,6 +48,9 @@ bool Shown = false;
 // How far outside the radar's box its frame of art reaches: the bevel of the cameo slot it is cut from.
 constexpr int RADAR_FRAME = 3;
 
+// The width of the bevel at the edge of a well, a slot or the button strip, which stays opaque when the background fades.
+constexpr int ART_TRIM = 3;
+
 
 // Frame 0 of the shape as RGBA, as large as the shape's own size, with palette index 0 transparent.
 HudArtImage Decode(ShapeSet const & shape, PaletteClass const & palette)
@@ -181,7 +184,7 @@ HudArtSet Hud_Art_Load(void)
 }
 
 
-HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout)
+HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout, int opacity, int filled_slots)
 {
 	HudArtPanel result;
 	result.Image = Hud_Art_Blank(layout.Panel.Width, layout.Panel.Height);
@@ -200,8 +203,11 @@ HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout)
 		HudArtLoadedPiece const & top = *Find(set, "frame-top");
 		HudArtLoadedPiece const & bottom = *Find(set, "frame-bottom");
 		Draw(result.Image, whole, *Find(set, "interior"));
+		Hud_Art_Fade(result.Image, whole, 0, opacity);
 		if (HudArtLoadedPiece const * row = Find(set, "button-row")) {
-			Draw(result.Image, Rect_Of(Hud_Header_Rect(layout)), *row);
+			HudArtRect const strip = Rect_Of(Hud_Header_Rect(layout));
+			Draw(result.Image, strip, *row);
+			Hud_Art_Fade(result.Image, strip, ART_TRIM, opacity);
 		}
 		Draw(result.Image, {0, 0, left.Type->Part.Width, height}, left);
 		Draw(result.Image, {width - right.Type->Part.Width, 0, right.Type->Part.Width, height}, right);
@@ -216,8 +222,10 @@ HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout)
 	}
 
 	if (HudArtLoadedPiece const * well = Find(set, "readout-well")) {
-		Draw(result.Image, Rect_Of(layout.Credits), *well);
-		Draw(result.Image, Rect_Of(layout.PowerReadout), *well);
+		for (Rect const & box : {layout.Credits, layout.PowerReadout}) {
+			Draw(result.Image, Rect_Of(box), *well);
+			Hud_Art_Fade(result.Image, Rect_Of(box), ART_TRIM, opacity);
+		}
 		result.Wells = true;
 	}
 
@@ -226,7 +234,11 @@ HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout)
 			for (int column = 0; column < HUD_GRID_COLUMNS; column++) {
 				int const x = layout.Grid.X + column * SidebarClass::StripClass::Column_Step();
 				int const y = layout.Grid.Y + row * SidebarClass::StripClass::OBJECT_HEIGHT;
-				Draw(result.Image, {x, y, slot->Type->Part.Width, slot->Type->Part.Height}, *slot);
+				HudArtRect const cell = {x, y, slot->Type->Part.Width, slot->Type->Part.Height};
+				Draw(result.Image, cell, *slot);
+				if (row * HUD_GRID_COLUMNS + column >= filled_slots) {
+					Hud_Art_Fade(result.Image, cell, ART_TRIM, opacity);
+				}
 			}
 		}
 	}

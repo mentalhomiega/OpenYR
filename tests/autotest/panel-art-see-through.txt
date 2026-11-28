@@ -1,0 +1,68 @@
+; Selecting under the build panel's see-through parts with the classic panel art (PanelArt=Classic) and the modern art, at HudScale 100, in a 1920x1080 frame in a 2560x1440 window, SidebarOpacity=80.
+; An Allied Construction Yard gives the build tab one cameo (GAPOWR, slot 0). E1 and E2 stand under empty cameo slots and BORIS under the panel's background; GGI stands under the filled cameo and ENGINEER under the radar; DOG stands on open map.
+; Expected, with PanelArt=Classic and with Modern alike: a click and a small band on E1, E2 and BORIS select the one unit ('selected 1: <type>'), DOG is always selected, GGI and ENGINEER are never selected ('selected 0:' or the earlier unit stays).
+; Then the control: a click on repair (hudclick repair) turns repair mode on in the modes line and a click on the first cameo starts GAPOWR in the queuestate line, as before.
+; Before the change the classic art blocked the whole panel, so E1, E2 and BORIS were never selected with PanelArt=Classic.
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/panel-art-see-through.txt -Map XMP04T8.MAP -AIPlayers 0 -Width 1920 -Height 1080 -WindowWidth 2560 -WindowHeight 1440 -Seconds 120 -Settings "[Options]`nInterfaceStyle=Modern`nSidebarOpacity=80`nSidebarRows=4`nDebugMode=yes`nHudFramework=yes`nHudScale=100`nPanelArt=Classic" -Filter "AUTOTEST   (selected|hudclick|queuestate)|AUTOTEST modes|Exception"
+1 glideclock
+1 view 75 75
+2 reveal
+5 own GACNST 70 70
+20 grantunit E1 104 76
+21 grantunit E2 104 78
+22 grantunit GGI 99 73
+23 grantunit ENGINEER 96 68
+24 grantunit DOG 113 85
+25 grantunit BORIS 104 74
+78 cameos
+79 panelparts
+80 log E1
+81 windowcell click 104 76
+83 selected
+86 log E2
+87 windowcell click 104 78
+89 selected
+92 log GGI
+93 windowcell click 99 73
+95 selected
+98 log ENGINEER
+99 windowcell click 96 68
+101 selected
+104 log DOG
+105 windowcell click 113 85
+107 selected
+110 log BORIS
+111 windowcell click 104 74
+113 selected
+116 log band E1
+117 windowcell press 104 76 -20 -20
+118 hold 01
+119 windowcell move 104 76
+120 windowcell move 104 76 20 20
+121 windowcell move 104 76 20 20
+122 windowcell release 104 76 20 20
+123 release 01
+125 selected
+130 log band E2
+131 windowcell press 104 78 -20 -20
+132 hold 01
+133 windowcell move 104 78
+134 windowcell move 104 78 20 20
+135 windowcell move 104 78 20 20
+136 windowcell release 104 78 20 20
+137 release 01
+139 selected
+144 log band BORIS
+145 windowcell press 104 74 -20 -20
+146 hold 01
+147 windowcell move 104 74
+148 windowcell move 104 74 20 20
+149 windowcell move 104 74 20 20
+150 windowcell release 104 74 20 20
+151 release 01
+153 selected
+158 hudclick repair
+163 modes
+168 hudclick cameo0
+175 queuestate GAPOWR
+185 quit

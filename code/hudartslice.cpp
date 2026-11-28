@@ -147,6 +147,25 @@ void Hud_Art_Nine_Slice(HudArtImage & dest, HudArtRect const & area, HudArtImage
 }
 
 
+void Hud_Art_Fade(HudArtImage & image, HudArtRect const & area, int inset, int percent)
+{
+	if (percent >= 100) {
+		return;
+	}
+	percent = std::max(percent, 0);
+	int const left = std::max(area.X + inset, 0);
+	int const top = std::max(area.Y + inset, 0);
+	int const right = std::min(area.X + area.Width - inset, image.Width);
+	int const bottom = std::min(area.Y + area.Height - inset, image.Height);
+	for (int row = top; row < bottom; row++) {
+		for (int column = left; column < right; column++) {
+			std::uint8_t * pixel = image.Pixel(column, row);
+			pixel[3] = (std::uint8_t)(pixel[3] * percent / 100);
+		}
+	}
+}
+
+
 void Hud_Art_Flip(HudArtImage & image, HudArtRect const & part)
 {
 	if (!Hud_Art_Holds(image, part)) {

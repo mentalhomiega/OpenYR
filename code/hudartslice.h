@@ -69,6 +69,10 @@ void Hud_Art_Nine_Slice(HudArtImage & dest, HudArtRect const & area, HudArtImage
 // Turns the part of the picture upside down in place. A part that reaches outside the picture is left as it is.
 void Hud_Art_Flip(HudArtImage & image, HudArtRect const & part);
 
+// Scales the alpha of the pixels inside the area, shrunk by inset pixels on each side, to percent of what it was. The area is cut
+// to the picture's edges; a percent of 100 or more changes nothing.
+void Hud_Art_Fade(HudArtImage & image, HudArtRect const & area, int inset, int percent);
+
 // Does the part lie wholly inside the picture, with a size?
 bool Hud_Art_Holds(HudArtImage const & source, HudArtRect const & part);
 

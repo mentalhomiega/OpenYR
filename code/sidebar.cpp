@@ -1333,7 +1333,7 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 	if (!layout.Panel.Is_Point_Within(screen_point)) {
 		return(false);
 	}
-	if (Options.SidebarOpacity >= 100 || Hud_Art_Shown()) {
+	if (Options.SidebarOpacity >= 100) {
 		return(true);
 	}
 

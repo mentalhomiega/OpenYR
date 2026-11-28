@@ -164,6 +164,21 @@ void Test_Flip(void)
 }
 
 
+void Test_Fade(void)
+{
+	HudArtImage image = Hud_Art_Blank(4, 4);
+	Hud_Art_Fill(image, {0, 0, 4, 4}, 10, 20, 30);
+	Hud_Art_Fade(image, {0, 0, 4, 4}, 1, 50);
+	Check(image.Pixel(1, 1)[3] == 127 && image.Pixel(2, 2)[3] == 127, "fade: the pixels inside the inset take the percent of their alpha");
+	Check(image.Pixel(0, 0)[3] == 255 && image.Pixel(3, 2)[3] == 255 && image.Pixel(1, 1)[0] == 10, "fade: the inset ring and the colour stay");
+	HudArtImage const before = image;
+	Hud_Art_Fade(image, {0, 0, 4, 4}, 0, 100);
+	Check(image.Rgba == before.Rgba, "fade: 100 percent changes nothing");
+	Hud_Art_Fade(image, {-2, -2, 20, 20}, 0, 0);
+	Check(image.Pixel(0, 0)[3] == 0 && image.Pixel(3, 3)[3] == 0, "fade: an area past the edges is cut to the picture");
+}
+
+
 int main(void)
 {
 	Test_Tile();
@@ -171,5 +186,6 @@ int main(void)
 	Test_Fill_And_Clip();
 	Test_Resized();
 	Test_Flip();
+	Test_Fade();
 	return(Failures == 0 ? 0 : 1);
 }

@@ -80,7 +80,9 @@ struct HudArtPanel
 	bool Wells = false;		// The credits and power readout wells come from art.
 };
 
-HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout);
+// The background fades to opacity percent: the interior, the button strip's fill, the wells' fill and the cameo slots from filled_slots on.
+// The frame's edges, the bevels, the radar's frame and the slots that hold a cameo stay opaque.
+HudArtPanel Hud_Art_Panel(HudArtSet const & set, HudLayout const & layout, int opacity = 100, int filled_slots = 1000);
 
 // The command bar's plate at the size of its box; empty when the art has no piece for it.
 HudArtImage Hud_Art_Command_Bar(HudArtSet const & set, int width, int height);
@@ -88,6 +90,6 @@ HudArtImage Hud_Art_Command_Bar(HudArtSet const & set, int width, int height);
 // Logs each piece with the file, frame and part it resolved to, and each piece that falls back to code.
 void Hud_Art_Log(HudArtSet const & set);
 
-// Whether the build panel document shows the art now. The art is opaque, so the whole panel then blocks the map.
+// Whether the build panel document shows the art now.
 void Hud_Art_Set_Shown(bool shown);
 bool Hud_Art_Shown(void);
