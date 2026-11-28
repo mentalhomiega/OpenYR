@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 37 of 106 (35%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 48 of 106 (45%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 25 of 51 (49%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 93 of 2205 (4.2%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 113 of 2205 (5.1%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -29,18 +29,27 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Single-colour lasers | `IsSingleColor` | autotest `phobos-singlecolor` | not yet |
 | Harvester rescan | `HarvesterScanAfterUnload` (`[General]` and VehicleType) | autotest `phobos-harvester-rescan` | not yet |
 | Shrapnel targets | `Shrapnel.AffectsGround`, `Shrapnel.AffectsBuildings` (`[CombatDamage]` and projectile) | autotest `phobos-shrapnel` | not yet |
+| Warhead side effects | `RemoveDisguise`, `RemoveMindControl`, `RemoveMindControl.Silent`, `MindControl.Permanent.ReplaceSilent`, `DecloakDamagedTargets` (warhead and `[General]`) | unit `phobosrules`; autotest `phobos-warhead-effects` | not yet |
+| Cluster scatter | `ClusterScatter.Min`, `ClusterScatter.Max` | autotest `phobos-cluster-scatter` | not yet |
+| Radial indicator visibility | `RadialIndicatorVisibility` | autotest `phobos-radial-visibility` | not yet |
+| No manual move | `NoManualMove` | autotest `phobos-nomanualmove` | not yet |
+| AreaFire target | `AreaFire.Target` | unit `phobosrules`; autotest `phobos-areafire-target` | not yet |
+| Open-topped range | `OpenTopped.IgnoreRangefinding` (type and `[General]`) | autotest `phobos-opentopped-range` | not yet |
+| Mind control enhancements | `MultiMindControl.ReleaseVictim`, `MindControl.IgnoreSize`, `MindControlLink.VisibleToHouse` (type and `[General]`), `MindControlSize`, `MindControlRangeLimit` | unit `phobosrules`; autotest `phobos-mind-control` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
 The save revision went from 154 to 155 with the first feature; later features on the branch add to the same revision.
 
-Two autotest steps were added for these tests: `firelog 1` logs each projectile's firing frame, burst index and starting point, and `lasers` logs the colour mode and thickness of every laser on the map.
+Autotest steps added for these tests: `firelog 1` logs each projectile's firing frame, burst index and starting point, `lasers` logs the colour mode and thickness of every laser on the map, `radial` whether the player sees a structure's radial indicator, and `canmove` whether an object takes the player's move orders.
 
 Known differences from Phobos:
 
 - AutoDeath checks each object in its own AI pass; Phobos checks the existence and power conditions once per type and owner, so an object can end one frame earlier or later.
 - AutoDeath checks passengers only once they have been on the map; garrison occupants are not checked.
 - `CanTarget` does not switch Gattling stages or the weapons of multi-turret objects.
+- `RadialIndicatorVisibility` changes nothing until a mod sets it. Phobos defaults it to `allies`, which would show allied structures' rings in stock games; the owner always sees the ring.
+- `MindControlLink.VisibleToHouse` has no autotest, since the links are only drawn.
 
 Findings outside the Phobos keys:
 
@@ -73,13 +82,10 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 | 14 | Sidebar order | `CameoPriority` | 10 |
 | 15 | Tooltip text | `UIDescription` | 29 |
 | 16 | Split projectile retarget | `RetargetSelf` (Ares has the same key) | 15 |
-| 17 | Multi mind control | `MultiMindControl.ReleaseVictim` | 3 |
 | 18 | Critical hits | `Crit.Chance`, `Crit.ExtraDamage`, `Crit.AnimList`, `ImmuneToCrit` | 2, 2, 2, 1 |
-| 19 | Warhead side effects | `RemoveDisguise`, `RemoveMindControl`, `DecloakDamagedTargets` | 2, 1, 1 |
-| 20 | Cluster scatter | `ClusterScatter.Min`, `ClusterScatter.Max` | 2 each |
 | 21 | Warhead-launched superweapons | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
 | 22 | Extra warheads | `ExtraWarheads`, `ExtraWarheads.DamageOverrides` | 1 each |
-| 23 | Smaller switches | `NoManualMove`, `OpenTopped.IgnoreRangefinding`, `SubjectToGround`, `AreaFire.Target`, `RadialIndicatorVisibility` | 1 each |
+| 23 | Ground line of fire | `SubjectToGround` | 1 |
 | 24 | Shields | `ShieldType`, `Shield.Penetrate`, `Shield.Steal`, `Shield.Assimilate` | 1 each; the one map names a shield type it never defines |
 
 After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`](priorities.md).
