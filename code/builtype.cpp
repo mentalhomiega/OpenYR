@@ -398,6 +398,9 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsArtillary(false),
 	IsHelipad(false),
 	NumberOfDocks(1),
+	DockUnloadCell(3, 1),
+	IsDockUnloadCellSet(false),
+	DockUnloadFacing(-1),
 	IsGDIBarracks(false),
 	IsNODBarracks(false),
 	IsYuriBarracks(false),
@@ -1691,6 +1694,11 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			std::snprintf(entry, sizeof(entry), "DockingOffset%d", dock);
 			DockingOffsets[dock] = ArtINI.Get_Point(Graphic_Name(), entry, DockingOffsets[dock]);
 		}
+		if (ArtINI.Is_Present(Graphic_Name(), "DockUnloadCell")) {
+			DockUnloadCell = ArtINI.Get_Point(Graphic_Name(), "DockUnloadCell", TPoint2D<int>(3, 1));
+			IsDockUnloadCellSet = true;
+		}
+		DockUnloadFacing = ArtINI.Get_Int(Graphic_Name(), "DockUnloadFacing", DockUnloadFacing);
 		DelayedFireDelay = ArtINI.Get_Int(Graphic_Name(), "DelayedFireDelay", DelayedFireDelay);
 		IsAnimDelayedFire = ArtINI.Get_Bool(Graphic_Name(), "IsAnimDelayedFire", IsAnimDelayedFire);
 		IsRecoilless = ArtINI.Get_Bool(Graphic_Name(), "Recoilless", IsRecoilless);
@@ -2753,6 +2761,9 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHelipad);
 	stream.Serialize(NumberOfDocks);
 	stream.Serialize(DockingOffsets);
+	stream.Serialize(DockUnloadCell);
+	stream.Serialize(IsDockUnloadCellSet);
+	stream.Serialize(DockUnloadFacing);
 	stream.Serialize(IsGDIBarracks);
 	stream.Serialize(IsNODBarracks);
 	stream.Serialize(IsYuriBarracks);

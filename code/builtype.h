@@ -867,6 +867,13 @@ class BuildingTypeClass : public TechnoTypeClass
 		int NumberOfDocks;
 		std::vector<TPoint3D<int>> DockingOffsets;
 
+		// The foundation cell a harvester drives to before it backs into this refinery, and whether the art sets it (Ares DockUnloadCell).
+		TPoint2D<int> DockUnloadCell;
+		bool IsDockUnloadCellSet;
+
+		// The facing, from 0 to 31, a harvester turns to as it backs in to unload, or -1 for east (Ares DockUnloadFacing).
+		int DockUnloadFacing;
+
 		/*
 		 * If this building is the GDI barracks, then this flag will be true. Infantry leaving
 		 * it prefer the cell one in and two down, shifted by the ExitCoordinate.

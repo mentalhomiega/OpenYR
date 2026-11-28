@@ -744,7 +744,8 @@ RadioMessageType BuildingClass::Receive_Docking(RadioClass * from, intptr_t & pa
 			// The harvester stops at the first column its refinery lets it drive on, in the middle row. For the stock
 			// 4x3 refineries that is cell 3,1 of the foundation, one cell short of the dock coordinate (cell 2,1), which is where
 			// gamemd's harvesters were measured to start unloading.
-			param = (intptr_t)&Map[Get_Cell() + (Class->IsWeeder ? Cell(2, 1) : Cell(Class->Width() - 1, Class->Height(0) / 2))];
+			// The art's DockUnloadCell names the cell instead (Ares).
+			param = (intptr_t)&Map[Get_Cell() + Dock_Unload_Cell()];
 
 			/*
 			**	Tell the harvester to move to the docking pad of the building.
@@ -4970,6 +4971,27 @@ Coord BuildingClass::Docking_Coord(void) const
 /// center plus its dock's DockingOffset; with several docks, a docker that holds no radio
 /// slot here, or no docker, gets the center.
 /// </summary>
+Cell BuildingClass::Dock_Unload_Cell(void) const
+{
+	if (Class->IsWeeder) {
+		return(Cell(2, 1));
+	}
+	if (Class->IsDockUnloadCellSet) {
+		return(Cell(Class->DockUnloadCell.X, Class->DockUnloadCell.Y));
+	}
+	return(Cell(Class->Width() - 1, Class->Height(0) / 2));
+}
+
+
+DirType BuildingClass::Dock_Unload_Dir(void) const
+{
+	if (!Class->IsWeeder && Class->DockUnloadFacing >= 0) {
+		return(DirType(Dir32(Class->DockUnloadFacing & 31)));
+	}
+	return(DirType(DIR_E));
+}
+
+
 Coord BuildingClass::Docking_Coord_For(RadioClass const * docker) const
 {
 	if (Class->IsWeeder) {

@@ -1313,10 +1313,12 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		**	The refinery has told this harvester that it should begin the backup procedure
 		**	so that proper unloading may take place.
 		*/
-		case RADIO_BACKUP_NOW:
+		case RADIO_BACKUP_NOW: {
 			BASECLASS::Receive_Message(from, message, param);
-			if (!IsRotating && PrimaryFacing.Current() != DIR_E) {
-				Locomotion->Do_Turn(DirType(DIR_E));
+			BuildingClass const * dock = from != NULL ? from->As_BuildingClass() : NULL;
+			DirType const backup = dock != NULL ? dock->Dock_Unload_Dir() : DirType(DIR_E);
+			if (!IsRotating && PrimaryFacing.Current() != backup) {
+				Locomotion->Do_Turn(backup);
 			} else {
 				if (!Locomotion->Is_Moving()) {
 					TechnoClass	* whom = Contact_With_Whom();
@@ -1330,6 +1332,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				}
 			}
 			return(RADIO_ROGER);
+		}
 
 		/*
 		**	This message is sent by the passenger when it determines that it has
@@ -4257,9 +4260,11 @@ int UnitClass::Unload_Harvester(void)
 		return(1);
 	}
 
-	if (PrimaryFacing.Current().As_Dir256() != DIR_E) {
+	BuildingClass const * dock = Contact_With_Whom() != NULL ? Contact_With_Whom()->As_BuildingClass() : NULL;
+	DirType const unload = dock != NULL ? dock->Dock_Unload_Dir() : DirType(DIR_E);
+	if (PrimaryFacing.Current().As_Dir256() != unload.As_Dir256()) {
 		if (!IsRotating) {
-			Locomotion->Do_Turn(DirType(DIR_E));
+			Locomotion->Do_Turn(unload);
 		}
 		return(5);
 	}

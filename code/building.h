@@ -830,6 +830,10 @@ class BuildingClass : public TechnoClass
 		void Cancel_Placement_If_Yard_Lost(HouseClass * oldowner);
 		void Take_Over_Production(HouseClass * oldowner, bool capture);
 		void Join_Yard_And_Lab_Lists(HouseClass * newowner);
+
+		// The foundation cell a harvester drives to before it backs in to unload, and the facing it backs in with.
+		Cell Dock_Unload_Cell(void) const;
+		DirType Dock_Unload_Dir(void) const;
 		void Refresh_Factory_Lists(HouseClass * oldowner, HouseClass * newowner);
 		void Welcome_Captured_Dockers(std::vector<CapturedDocker> const & dockers);
 
