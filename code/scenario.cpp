@@ -89,6 +89,7 @@
 #include "beacon.h"
 #include "aitrig.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "building.h"
@@ -160,6 +161,7 @@
 #include "score.h"
 #include "script.h"
 #include "sdl/sdlwindow.h"
+#include "secretlab.h"
 #include "session.h"
 #include "smudge.h"
 #include "spawnhouse.h"
@@ -1952,6 +1954,11 @@ char const * Load_Background_Name(int player, int choice, Point2D & pos)
 /// </summary>
 void Pick_Secret_Lab_Items(void)
 {
+	if (Are_Ares_Rules()) {
+		Pick_Ares_Secret_Lab_Items();
+		return;
+	}
+
 	int const infantry = Rule->SecretInfantry.Count();
 	int const units = Rule->SecretUnits.Count();
 	int const total = infantry + units + Rule->SecretBuildings.Count();

@@ -223,6 +223,12 @@ A drawn entry stays in the list, so two labs can draw the same item. Each lab dr
 
 A campaign mission draws nothing, and neither does a lab that appears after the game has started. Such a lab offers an item only through the three keys. A lab keeps its drawn item when it changes hands, and a saved game keeps it.
 
+### The draw under Ares rules
+
+When the rules declare [`[ArmorTypes]`](/systems/armor-types/), a lab draws its item when a country that is not [`MultiplayPassive=yes`](/keys/multiplaypassive/) gets it, in place of the draw above: when that country owns the lab as a skirmish or network game starts, builds it, captures it or is given it. A lab that a passive country such as Neutral owns offers nothing until a playing country takes it. The lab keeps its item through later changes of hands, unless its type sets [`SecretLab.GenerateOnCapture=yes`](/keys/secretlab.generateoncapture/), which draws again for each playing country that takes it. A draw that finds no item leaves the lab empty, and the next playing country to take the lab draws again.
+
+Each draw picks uniformly from the lab type's [`SecretLab.PossibleBoons`](/keys/secretlab.possibleboons/), or, when the type has none, from the `[General]` lists above. It leaves out every item the new owner can already build and every item whose [`SecretLab.RequiredHouses`](/keys/secretlab.requiredhouses/) or [`SecretLab.ForbiddenHouses`](/keys/secretlab.forbiddenhouses/) refuses the owner's country. Labs draw independently of each other, so several labs can offer the same item and any number of labs can draw. A campaign mission draws only when a lab is built or changes hands during play.
+
 ## Build limits
 
 The sign of [`BuildLimit=`](/keys/buildlimit/) chooses what the limit counts.

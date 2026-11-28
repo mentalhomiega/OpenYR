@@ -1221,6 +1221,12 @@ class BuildingTypeClass : public TechnoTypeClass
 		UnitTypeClass const * SecretUnit;
 		BuildingTypeClass const * SecretBuilding;
 
+		// The type names a lab may draw its item from under Ares rules, or empty for the [General] secret lists (Ares SecretLab.PossibleBoons).
+		std::vector<std::string> SecretLabPossibleBoons;
+
+		// Whether the lab draws a new item each time a playing country takes it, not only the first time (Ares SecretLab.GenerateOnCapture).
+		bool IsSecretLabGenerateOnCapture;
+
 		/*
 		 * This is the theater qualified name of the building's shape file, recorded as the
 		 * art is resolved. A type that defers loading its image uses this to find the file

@@ -170,6 +170,7 @@
 #include "scheme.h"
 #include "dialog.h"
 #include "flyingtext.h"
+#include "secretlab.h"
 #include "session.h"
 #include "shapeset.h"
 #include "smudtype.h"
@@ -2467,6 +2468,10 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (Class->IsSecretLab) {
 			House->SecretLabs.Add(this);
+			// A lab built in play draws its item now; one on the map draws at game start.
+			if (!ScenarioInit && SecretProduct == NULL) {
+				Secret_Lab_Joined_Owner(*this, *House);
+			}
 		}
 
 		House->Update_Factories(Class->ToBuild, Class->IsNaval);
@@ -5546,6 +5551,7 @@ void BuildingClass::Join_Yard_And_Lab_Lists(HouseClass * newowner)
 	}
 	if (Class->IsSecretLab) {
 		newowner->SecretLabs.Add(this);
+		Secret_Lab_Joined_Owner(*this, *newowner);
 	}
 }
 

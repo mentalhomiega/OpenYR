@@ -1204,6 +1204,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		int RequiredHouses;
 		int ForbiddenHouses;
 
+		// The countries a secret lab may give this type to when it draws its item, in the Ownable layout; -1 places no limit (Ares SecretLab.RequiredHouses, SecretLab.ForbiddenHouses).
+		int SecretLabRequiredHouses;
+		int SecretLabForbiddenHouses;
+
 		/*
 		 * The side whose computer houses put this type in their base plans, or -1 for any side.
 		 */
@@ -1548,6 +1552,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual void Compute_CRC(CRCEngine & crc) const override;
 		bool Is_Two_Shooter(void) const;
 		bool Allows_Country_Mask(int mask) const;
+		bool Allows_Secret_Lab_Country_Mask(int mask) const;
 		virtual bool Is_Immune_To_EMP(void) const;
 		virtual bool Legal_Placement(Cell const & pos, HouseClass * house) const;
 		virtual int Raw_Cost(void) const;

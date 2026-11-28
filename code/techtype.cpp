@@ -442,6 +442,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsNaval(false),
 	RequiredHouses(-1),
 	ForbiddenHouses(-1),
+	SecretLabRequiredHouses(-1),
+	SecretLabForbiddenHouses(-1),
 	AIBasePlanningSide(-1),
 	IsRequiresStolenAlliedTech(false),
 	IsRequiresStolenSovietTech(false),
@@ -875,11 +877,27 @@ bool TechnoTypeClass::Is_Two_Shooter(void) const
 /// <param name="mask">The country bits to test, in the Ownable layout.</param>
 /// <returns>Returns false when RequiredHouses is set and shares no bit with the mask, or when
 /// ForbiddenHouses is set and shares a bit with it. A value of -1 places no limit.</returns>
+static bool Country_Mask_Allowed(int required, int forbidden, int mask)
+{
+	if (required != -1 && (required & mask) == 0) return(false);
+	if (forbidden != -1 && (forbidden & mask) != 0) return(false);
+	return(true);
+}
+
+
 bool TechnoTypeClass::Allows_Country_Mask(int mask) const
 {
-	if (RequiredHouses != -1 && (RequiredHouses & mask) == 0) return(false);
-	if (ForbiddenHouses != -1 && (ForbiddenHouses & mask) != 0) return(false);
-	return(true);
+	return(Country_Mask_Allowed(RequiredHouses, ForbiddenHouses, mask));
+}
+
+
+/// <summary>
+/// Tests a country's Ownable bits against this type's SecretLab.RequiredHouses and SecretLab.ForbiddenHouses.
+/// </summary>
+/// <returns>Returns false when a secret lab may not give this type to that country.</returns>
+bool TechnoTypeClass::Allows_Secret_Lab_Country_Mask(int mask) const
+{
+	return(Country_Mask_Allowed(SecretLabRequiredHouses, SecretLabForbiddenHouses, mask));
 }
 
 
@@ -1769,6 +1787,8 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	Soylent = ini.Get_Int(Name(), "Soylent", Soylent);
 	Ownable = ini.Get_Owners(Name(), "Owner", Ownable);
 	RequiredHouses = ini.Get_Owners(Name(), "RequiredHouses", RequiredHouses);
+	SecretLabRequiredHouses = ini.Get_Owners(Name(), "SecretLab.RequiredHouses", SecretLabRequiredHouses);
+	SecretLabForbiddenHouses = ini.Get_Owners(Name(), "SecretLab.ForbiddenHouses", SecretLabForbiddenHouses);
 	ForbiddenHouses = ini.Get_Owners(Name(), "ForbiddenHouses", ForbiddenHouses);
 	AIBasePlanningSide = ini.Get_Int(Name(), "AIBasePlanningSide", AIBasePlanningSide);
 	IsRequiresStolenAlliedTech = ini.Get_Bool(Name(), "RequiresStolenAlliedTech", IsRequiresStolenAlliedTech);
@@ -2571,6 +2591,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNaval);
 	stream.Serialize(RequiredHouses);
 	stream.Serialize(ForbiddenHouses);
+	stream.Serialize(SecretLabRequiredHouses);
+	stream.Serialize(SecretLabForbiddenHouses);
 	stream.Serialize(AIBasePlanningSide);
 	stream.Serialize(IsRequiresStolenAlliedTech);
 	stream.Serialize(IsRequiresStolenSovietTech);

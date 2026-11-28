@@ -480,7 +480,7 @@ class BuildingClass : public TechnoClass
 		// MultiplayPassive country. Kept as a number so that the saved layout stays one byte.
 		signed char InitialOwnerID;
 
-		// The item a tech secret lab drew when the game started; null for a lab placed later.
+		// The item a tech secret lab drew when the game started, or under Ares rules when a playing country took it; null for none.
 		TechnoTypeClass const * SecretProduct;
 
 		/*---------------------------------------------------------------------

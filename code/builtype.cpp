@@ -474,7 +474,9 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsSecretLab(false),
 	SecretInfantry(NULL),
 	SecretUnit(NULL),
-	SecretBuilding(NULL)
+	SecretBuilding(NULL),
+	SecretLabPossibleBoons(),
+	IsSecretLabGenerateOnCapture(false)
 {
 	// Buildings default to ImmuneToPsionics=yes in gamemd's constructor; an INI key overrides it.
 	IsImmuneToPsionics = true;
@@ -1665,6 +1667,10 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		SecretInfantry = TGet_Class(ini, Name(), "SecretInfantry", SecretInfantry);
 		SecretUnit = TGet_Class(ini, Name(), "SecretUnit", SecretUnit);
 		SecretBuilding = TGet_Class(ini, Name(), "SecretBuilding", SecretBuilding);
+		if (ini.Is_Present(Name(), "SecretLab.PossibleBoons")) {
+			SecretLabPossibleBoons = ObjectKeyRules::Split_List(ini.Get_String(Name(), "SecretLab.PossibleBoons"));
+		}
+		IsSecretLabGenerateOnCapture = ini.Get_Bool(Name(), "SecretLab.GenerateOnCapture", IsSecretLabGenerateOnCapture);
 
 		Rotation = IsTurretEquipped ? 32 : 1;
 
@@ -2832,6 +2838,8 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SecretInfantry);
 	stream.Serialize(SecretUnit);
 	stream.Serialize(SecretBuilding);
+	stream.Serialize(SecretLabPossibleBoons);
+	stream.Serialize(IsSecretLabGenerateOnCapture);
 	stream.Serialize(TheaterImageFile);
 }
 
