@@ -62,14 +62,16 @@ Each type goes to one tab:
 
 Each new cameo is inserted before the first cameo on its strip that it sorts ahead of, so a strip stays in the same order whatever order its cameos were added in. Two cameos are compared on each of the following in turn, and the first difference decides:
 
-1. **Superweapons** come before everything else. Among superweapons, the shorter [`RechargeTime=`](/keys/rechargetime/) comes first.
-2. **The player's side.** A type whose [`AIBasePlanningSide=`](/keys/aibaseplanningside/) is the player's side comes before one whose value is not.
-3. **Ground, air, water**, on the vehicle strip: ground vehicles, then types with [`ConsideredAircraft=yes`](/keys/consideredaircraft/), then [`Naval=yes`](/keys/naval/) types. Every AircraftType counts as an aircraft unless it sets `ConsideredAircraft=no`.
-4. **[`TechLevel=`](/keys/techlevel/#scope-aircrafttype)**, lowest first.
-5. **Cost** to the player, after the country's cost modifiers, lowest first.
-6. **Name**, the name the player sees, in character-code order.
+1. **[`CameoPriority=`](/keys/cameopriority/)**, highest first. A type or superweapon that does not set it has 0.
+2. **Superweapons** come before every other type. Among superweapons, the shorter [`RechargeTime=`](/keys/rechargetime/) comes first.
+3. **The player's side.** A type whose [`AIBasePlanningSide=`](/keys/aibaseplanningside/) is the player's side comes before one whose value is not.
+4. **Ground, air, water**, on the vehicle strip: ground vehicles, then types with [`ConsideredAircraft=yes`](/keys/consideredaircraft/), then [`Naval=yes`](/keys/naval/) types. Every AircraftType counts as an aircraft unless it sets `ConsideredAircraft=no`.
+5. **[`TechLevel=`](/keys/techlevel/#scope-aircrafttype)**, lowest first.
+6. **Cost** to the player, after the country's cost modifiers, lowest first. Superweapons skip this and the three rules before it.
+7. **Type ID**, only with [`SortCameoByName=yes`](/keys/sortcameobyname/): the section name, in character-code order.
+8. **Name**, the name the player sees, in character-code order.
 
-When two cameos tie on all six, the one added later goes first.
+When two cameos tie on all of these, the one added later goes first.
 
 [`UseCameoSortOrder=yes`](/keys/usecameosortorder/) replaces this order with one set by the rules alone. Entries are then compared on each of the following in turn, and no two entries can tie on all four:
 

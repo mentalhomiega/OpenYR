@@ -1,0 +1,12 @@
+; CameoPriority (Phobos) puts a cameo with a greater value first, before every other sidebar ordering rule. The
+; overlay phobos-cameo-priority.ini gives the engineer CameoPriority=10. The player gets a power plant and a
+; barracks, and the cameos step lists the strips.
+; Expected: on the infantry strip, ENGINEER is listed first. Without the key it comes after the cheaper GI and
+; attack dog.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-cameo-priority.txt -Seconds 20 -Filter "AUTOTEST   cameo|AUTOTEST cameos|Exception"
+10 rules phobos-cameo-priority.ini
+30 command CenterBase
+40 own GAPOWR 56 40
+41 own GAPILE 60 40
+60 cameos
+80 quit

@@ -145,6 +145,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	CameoData(NULL),
 	AltCameoData(NULL),
 	CameoSortOrder(0),
+	CameoPriority(0),
 	Rotation(0),
 	ROT(0),
 	TurretROT(-1),
@@ -1792,6 +1793,7 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	}
 	BuildLimit = ini.Get_Int(Name(), "BuildLimit", BuildLimit);
 	CameoSortOrder = ini.Get_Int(Name(), "CameoSortOrder", CameoSortOrder);
+	CameoPriority = ini.Get_Int(Name(), "CameoPriority", CameoPriority);
 	Prerequisite = ini.Get_BuildingType_List(ini, IniName, "Prerequisite", Prerequisite);
 	Prerequisite = ini.Get_BuildingType_List(ini, IniName, "Prerequisite.List0", Prerequisite);
 	PrerequisiteLists.resize(std::max(0, ini.Get_Int(Name(), "Prerequisite.Lists", (int)PrerequisiteLists.size())));
@@ -2643,6 +2645,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CameoFilename);
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
+	stream.Serialize(CameoPriority);
 	stream.Serialize(Rotation);
 	stream.Serialize(ROT);
 	stream.Serialize(TurretROT);

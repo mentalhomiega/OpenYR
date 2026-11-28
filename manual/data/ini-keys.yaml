@@ -8613,6 +8613,37 @@ CameoPCX:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+CameoPriority:
+  key: CameoPriority
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: TechnoTypeClass
+      member: CameoPriority
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: SuperWeaponTypeClass
+      member: CameoPriority
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
 CameoSortOrder:
   key: CameoSortOrder
   scopes:
@@ -44874,6 +44905,24 @@ SortCameoAsBaseDefense:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SortCameoByName:
+  key: SortCameoByName
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsSortCameoByName
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Sound:
   key: Sound
   scopes:

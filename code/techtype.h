@@ -1034,6 +1034,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		 */
 		int CameoSortOrder;
 
+		// CameoPriority (Phobos): in Yuri's Revenge's sidebar order, a greater value goes first, before any other rule.
+		int CameoPriority;
+
 		/*
 		**	The number of animation frames allotted to rotation is specified here.
 		**	For an object that has no rotation, this value will be 1. For normal

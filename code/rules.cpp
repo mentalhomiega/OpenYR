@@ -264,6 +264,7 @@ RulesClass::RulesClass(void) :
 	IsRecheckPrerequisites(true),
 	IsLargeSidebarStrips(false),
 	IsUseCameoSortOrder(false),
+	IsSortCameoByName(false),
 	AircraftWaypointReload(true),
 	WaypointAttackFromFirst(true),
 	IsBlendedFog(true),
@@ -2173,6 +2174,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsRecheckPrerequisites = ini.Get_Bool(GENERAL, "RecheckPrerequisites", IsRecheckPrerequisites);
 		IsLargeSidebarStrips = ini.Get_Bool(GENERAL, "LargeSidebarStrips", IsLargeSidebarStrips);
 		IsUseCameoSortOrder = ini.Get_Bool(GENERAL, "UseCameoSortOrder", IsUseCameoSortOrder);
+		IsSortCameoByName = ini.Get_Bool(GENERAL, "SortCameoByName", IsSortCameoByName);
 		AircraftWaypointReload = ini.Get_Bool(GENERAL, "AircraftWaypointReload", AircraftWaypointReload);
 		WaypointAttackFromFirst = ini.Get_Bool(GENERAL, "WaypointAttackFromFirst", WaypointAttackFromFirst);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
@@ -4015,6 +4017,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRecheckPrerequisites);
 	stream.Serialize(IsLargeSidebarStrips);
 	stream.Serialize(IsUseCameoSortOrder);
+	stream.Serialize(IsSortCameoByName);
 	stream.Serialize(IsBlendedFog);
 	stream.Serialize(IsCompEasyBonus);
 	stream.Serialize(IsFineDifficulty);

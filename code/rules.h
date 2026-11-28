@@ -2988,6 +2988,9 @@ class RulesClass
 		 */
 		bool IsUseCameoSortOrder;
 
+		// SortCameoByName (Phobos): Yuri's Revenge's order compares type IDs before the names shown.
+		bool IsSortCameoByName;
+
 		/*
 		 * If true, an ammunition-limited armed aircraft may take planned orders in planning mode, and
 		 * goes to a dock to rearm when its ammunition runs out, then carries on with the order it left.

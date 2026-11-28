@@ -331,17 +331,48 @@ static CameoOrderType Cameo_Order(SidebarClass::StripClass::BuildType const & en
 }
 
 
+// The entry's CameoPriority (Phobos), 0 for a type the rules do not have.
+static int Cameo_Priority(SidebarClass::StripClass::BuildType const & entry)
+{
+	if (entry.BuildableType == RTTI_SPECIAL) {
+		return((unsigned)entry.BuildableID < (unsigned)SuperWeaponTypes.Count() ? SuperWeaponTypes[entry.BuildableID]->CameoPriority : 0);
+	}
+	TechnoTypeClass const * tech = Fetch_Techno_Type(entry.BuildableType, entry.BuildableID);
+	return(tech != NULL ? tech->CameoPriority : 0);
+}
+
+
+// Whether two type IDs settle the order under SortCameoByName (Phobos), and if so whether left goes first.
+static bool Sorted_By_Id(char const * left, char const * right, bool & before)
+{
+	if (!Rule->IsSortCameoByName) {
+		return(false);
+	}
+	int const compare = strcmp(left, right);
+	before = compare < 0;
+	return(compare != 0);
+}
+
+
 /// <summary>
 /// Whether the left cameo goes before the right one in Yuri's Revenge's sidebar order
-/// (BuildType::SortsBefore, 0x6A8420). Superweapons come first by recharge time; then the
-/// player's own side's types; then ground types, aircraft and ships; then technology level,
-/// cost to the player and name. Two entries that tie on all of these return true both ways.
+/// (BuildType::SortsBefore, 0x6A8420). A greater CameoPriority (Phobos) goes first. Then
+/// superweapons come first by recharge time; then the player's own side's types; then ground
+/// types, aircraft and ships; then technology level, cost to the player, the type ID with
+/// SortCameoByName (Phobos), and name. Two entries that tie on all of these return true both ways.
 /// </summary>
 static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & left, SidebarClass::StripClass::BuildType const & right)
 {
 	if (right.BuildableType == RTTI_NONE) {
 		return(true);
 	}
+
+	int const left_priority = Cameo_Priority(left);
+	int const right_priority = Cameo_Priority(right);
+	if (left_priority != right_priority) {
+		return(left_priority > right_priority);
+	}
+	bool before = false;
 
 	bool const left_special = left.BuildableType == RTTI_SPECIAL;
 	bool const right_special = right.BuildableType == RTTI_SPECIAL;
@@ -360,6 +391,9 @@ static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & lef
 		SuperWeaponTypeClass const * rsuper = SuperWeaponTypes[right.BuildableID];
 		if (lsuper->RechargeTime != rsuper->RechargeTime) {
 			return(lsuper->RechargeTime < rsuper->RechargeTime);
+		}
+		if (Sorted_By_Id(lsuper->Name(), rsuper->Name(), before)) {
+			return(before);
 		}
 		return(strcmp(lsuper->Full_Name(), rsuper->Full_Name()) <= 0);
 	}
@@ -413,6 +447,9 @@ static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & lef
 	int const rcost = rtech->Cost_Of(PlayerPtr);
 	if (lcost != rcost) {
 		return(lcost < rcost);
+	}
+	if (Sorted_By_Id(ltech->Name(), rtech->Name(), before)) {
+		return(before);
 	}
 
 	return(strcmp(ltech->Full_Name(), rtech->Full_Name()) <= 0);

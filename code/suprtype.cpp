@@ -94,6 +94,7 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const * ininame) :
 	RechargeTime(4500),
 	CameoData(NULL),
 	CameoSortOrder(0),
+	CameoPriority(0),
 	Action(ACTION_NONE),
 	StartSound(VOC_NONE),
 	SpecialSound(VOC_NONE),
@@ -172,6 +173,7 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Type);
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
+	stream.Serialize(CameoPriority);
 	stream.Serialize(Action);
 	stream.Serialize(StartSound);
 	stream.Serialize(SpecialSound);
@@ -296,6 +298,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 			if (type != SUPER_NONE) PreDependent = type;
 		}
 		CameoSortOrder = ini.Get_Int(IniName, "CameoSortOrder", CameoSortOrder);
+		CameoPriority = ini.Get_Int(IniName, "CameoPriority", CameoPriority);
 		Range = (float)ini.Get_Float(IniName, "Range", Range);
 		LineMultiplier = ini.Get_Int(IniName, "LineMultiplier", LineMultiplier);
 

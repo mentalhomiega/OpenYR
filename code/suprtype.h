@@ -121,6 +121,9 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		 */
 		int CameoSortOrder;
 
+		// CameoPriority (Phobos): in Yuri's Revenge's sidebar order, a greater value goes first, before any other rule.
+		int CameoPriority;
+
 		/*
 		 * This is the mouse action the player performs to aim this super weapon. It decides
 		 * the cursor shown over the map and is how the click finds its way back here.
