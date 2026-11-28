@@ -397,6 +397,9 @@ RulesClass::RulesClass(void) :
 	OpenToppedRangeBonus(0),
 	OpenTransportRangeBonus(0),
 	OpenTransportDamageMultiplier(1.0),
+	IsAutoDeathAllowLimboed(true),
+	IsAutoDeathTechnosDontExistAllowLimboed(false),
+	IsAutoDeathTechnosExistAllowLimboed(false),
 	BunkerDamageMultiplier(1.0),
 	BunkerROFMultiplier(1.0),
 	BunkerWeaponRangeBonus(2),
@@ -1656,6 +1659,9 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		OpenToppedRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenToppedRangeBonus", OpenToppedRangeBonus);
 		OpenTransportRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenTransport.RangeBonus", OpenTransportRangeBonus);
 		OpenTransportDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "OpenTransport.DamageMultiplier", OpenTransportDamageMultiplier);
+		IsAutoDeathAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.AllowLimboed", IsAutoDeathAllowLimboed);
+		IsAutoDeathTechnosDontExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosDontExist.AllowLimboed", IsAutoDeathTechnosDontExistAllowLimboed);
+		IsAutoDeathTechnosExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosExist.AllowLimboed", IsAutoDeathTechnosExistAllowLimboed);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -3258,6 +3264,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OpenToppedRangeBonus);
 	stream.Serialize(OpenTransportRangeBonus);
 	stream.Serialize(OpenTransportDamageMultiplier);
+	stream.Serialize(IsAutoDeathAllowLimboed);
+	stream.Serialize(IsAutoDeathTechnosDontExistAllowLimboed);
+	stream.Serialize(IsAutoDeathTechnosExistAllowLimboed);
 	stream.Serialize(BunkerDamageMultiplier);
 	stream.Serialize(BunkerROFMultiplier);
 	stream.Serialize(BunkerWeaponRangeBonus);

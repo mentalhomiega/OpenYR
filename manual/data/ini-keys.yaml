@@ -4941,6 +4941,374 @@ AutoCrush:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AutoDeath.AfterDelay:
+  key: AutoDeath.AfterDelay
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AfterDelay
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.AllowLimboed:
+  key: AutoDeath.AllowLimboed
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: rules.AllowLimboed
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsAutoDeathAllowLimboed
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+AutoDeath.Behavior:
+  key: AutoDeath.Behavior
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: autodeath behavior
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Behavior
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.OnAmmoDepletion:
+  key: AutoDeath.OnAmmoDepletion
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.OnAmmoDepletion
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.OnOwnerChange:
+  key: AutoDeath.OnOwnerChange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.OnOwnerChange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.OnOwnerChange.ComputerToHuman:
+  key: AutoDeath.OnOwnerChange.ComputerToHuman
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.OnOwnerChangeComputerToHuman
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.OnOwnerChange.HumanToComputer:
+  key: AutoDeath.OnOwnerChange.HumanToComputer
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.OnOwnerChangeHumanToComputer
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.PlayerMoney.Max:
+  key: AutoDeath.PlayerMoney.Max
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.PlayerMoneyMax
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.PlayerMoney.Min:
+  key: AutoDeath.PlayerMoney.Min
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.PlayerMoneyMin
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.PlayerPowerState:
+  key: AutoDeath.PlayerPowerState
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: power state
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.PlayerPowerState
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.TechnosDontExist:
+  key: AutoDeath.TechnosDontExist
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: technotype list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TechnosDontExist
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.TechnosDontExist.AllowLimboed:
+  key: AutoDeath.TechnosDontExist.AllowLimboed
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.TechnosDontExistAllowLimboed
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAutoDeathTechnosDontExistAllowLimboed
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+AutoDeath.TechnosDontExist.Any:
+  key: AutoDeath.TechnosDontExist.Any
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TechnosDontExistAny
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.TechnosDontExist.Houses:
+  key: AutoDeath.TechnosDontExist.Houses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TechnosDontExistHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.TechnosExist:
+  key: AutoDeath.TechnosExist
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: technotype list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TechnosExist
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.TechnosExist.AllowLimboed:
+  key: AutoDeath.TechnosExist.AllowLimboed
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.TechnosExistAllowLimboed
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAutoDeathTechnosExistAllowLimboed
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+AutoDeath.TechnosExist.Any:
+  key: AutoDeath.TechnosExist.Any
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TechnosExistAny
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.TechnosExist.Houses:
+  key: AutoDeath.TechnosExist.Houses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TechnosExistHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AutoDeath.VanishAnimation:
+  key: AutoDeath.VanishAnimation
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.VanishAnimations
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 AutoSaveInterval:
   key: AutoSaveInterval
   scopes:

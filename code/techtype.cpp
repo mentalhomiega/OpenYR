@@ -29,6 +29,7 @@
 #include "combat.h"
 #include "dbgprint.h"
 #include "findmake.h"
+#include "phobostarget.h"
 #include "globals.h"
 #include "houstype.h"
 #include "infatype.h"
@@ -995,6 +996,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Bounty_INI(ini);
 		Read_Insignia_INI(ini);
 		Read_Attach_Effect_INI(ini);
+		Read_AutoDeath_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
 		Read_Airstrike_INI(ini);
@@ -1361,6 +1363,44 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 		InsigniaShowEnemy = ini.Get_Bool(Name(), "Insignia.ShowEnemy", true) ? 1 : 0;
 	}
 	Load_Insignia_Shapes();
+}
+
+
+void TechnoTypeClass::Read_AutoDeath_INI(CCINIClass const & ini)
+{
+	AutoDeathRules & rules = AutoDeath;
+	rules.Behavior = Get_AutoDeath_Behavior(ini, Name(), "AutoDeath.Behavior", rules.Behavior);
+	if (ini.Is_Present(Name(), "AutoDeath.AllowLimboed")) {
+		rules.AllowLimboed = ini.Get_Bool(Name(), "AutoDeath.AllowLimboed", true) ? 1 : 0;
+	}
+	rules.VanishAnimations = TGet_TypeList<AnimTypeClass>(ini, Name(), "AutoDeath.VanishAnimation", rules.VanishAnimations);
+	rules.OnAmmoDepletion = ini.Get_Bool(Name(), "AutoDeath.OnAmmoDepletion", rules.OnAmmoDepletion);
+	rules.OnOwnerChange = ini.Get_Bool(Name(), "AutoDeath.OnOwnerChange", rules.OnOwnerChange);
+	if (ini.Is_Present(Name(), "AutoDeath.OnOwnerChange.HumanToComputer")) {
+		rules.OnOwnerChangeHumanToComputer = ini.Get_Bool(Name(), "AutoDeath.OnOwnerChange.HumanToComputer", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "AutoDeath.OnOwnerChange.ComputerToHuman")) {
+		rules.OnOwnerChangeComputerToHuman = ini.Get_Bool(Name(), "AutoDeath.OnOwnerChange.ComputerToHuman", false) ? 1 : 0;
+	}
+	rules.AfterDelay = ini.Get_Int(Name(), "AutoDeath.AfterDelay", rules.AfterDelay);
+	rules.TechnosDontExist = ini.Get_TechnoType_List(Name(), "AutoDeath.TechnosDontExist", rules.TechnosDontExist);
+	rules.TechnosDontExistAny = ini.Get_Bool(Name(), "AutoDeath.TechnosDontExist.Any", rules.TechnosDontExistAny);
+	if (ini.Is_Present(Name(), "AutoDeath.TechnosDontExist.AllowLimboed")) {
+		rules.TechnosDontExistAllowLimboed = ini.Get_Bool(Name(), "AutoDeath.TechnosDontExist.AllowLimboed", false) ? 1 : 0;
+	}
+	rules.TechnosDontExistHouses = Get_Affected_Houses(ini, Name(), "AutoDeath.TechnosDontExist.Houses", rules.TechnosDontExistHouses);
+	rules.TechnosExist = ini.Get_TechnoType_List(Name(), "AutoDeath.TechnosExist", rules.TechnosExist);
+	rules.TechnosExistAny = ini.Get_Bool(Name(), "AutoDeath.TechnosExist.Any", rules.TechnosExistAny);
+	if (ini.Is_Present(Name(), "AutoDeath.TechnosExist.AllowLimboed")) {
+		rules.TechnosExistAllowLimboed = ini.Get_Bool(Name(), "AutoDeath.TechnosExist.AllowLimboed", false) ? 1 : 0;
+	}
+	rules.TechnosExistHouses = Get_Affected_Houses(ini, Name(), "AutoDeath.TechnosExist.Houses", rules.TechnosExistHouses);
+	rules.PlayerPowerState = Get_Power_State(ini, Name(), "AutoDeath.PlayerPowerState", rules.PlayerPowerState);
+	rules.PlayerMoneyMax = ini.Get_Int(Name(), "AutoDeath.PlayerMoney.Max", rules.PlayerMoneyMax);
+	rules.PlayerMoneyMin = ini.Get_Int(Name(), "AutoDeath.PlayerMoney.Min", rules.PlayerMoneyMin);
+	if (rules.Is_Set()) {
+		AutoDeath_Type_Uses();
+	}
 }
 
 
@@ -2368,6 +2408,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EMPModifier);
 	stream.Serialize(EMPThreshold);
 	stream.Serialize(AttachEffect);
+	stream.Serialize(AutoDeath);
 	stream.Serialize(IsCanBeReversed);
 	stream.Serialize(ReversedAs);
 	stream.Serialize(GroupAs);

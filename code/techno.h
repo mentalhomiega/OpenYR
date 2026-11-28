@@ -566,6 +566,13 @@ class TechnoClass :	public RadioClass,
 		bool IsBurstResetPending;
 		CDTimerClass<FrameTimerClass> BurstResetTimer;
 
+		// AutoDeath (Phobos): the frame AutoDeath.AfterDelay runs out, or -1 before its count starts; whether an owner
+		// change has marked the object to die on its next check; and whether it has been on the map, so that it is still
+		// checked as a passenger.
+		int AutoDeathFrame;
+		bool IsAutoDeathPending;
+		bool IsAutoDeathTracked;
+
 		/*
 		 * This is the countdown that keeps the targeting laser drawn from this object to
 		 * whatever it is shooting at. It is restarted with every shot, but only for the object

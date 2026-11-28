@@ -90,6 +90,38 @@ void Test_Target_Filters(void)
 	Check(House_Allowed(HOUSE_OWNER, true, true, true), "owner allows the owner");
 }
 
+
+
+void Test_AutoDeath(void)
+{
+	using namespace PhobosRules;
+	bool ok = false;
+	Check(Parse_Choice(" Consumer ", POWER_STATE_NAMES, POWER_STATE_NONE, ok) == POWER_STATE_LOW && ok, "consumer is low power");
+	Check(Parse_Choice("brownout", POWER_STATE_NAMES, POWER_STATE_FULL, ok) == POWER_STATE_FULL && !ok, "an unknown state keeps the fallback");
+
+	Check(Power_State_Kills(POWER_STATE_LOW, true) && !Power_State_Kills(POWER_STATE_LOW, false), "low kills only in low power");
+	Check(Power_State_Kills(POWER_STATE_FULL, false) && !Power_State_Kills(POWER_STATE_FULL, true), "full kills only in full power");
+	Check(!Power_State_Kills(POWER_STATE_NONE, true), "none never kills");
+
+	Check(Money_Kills(500, 500, -1) && !Money_Kills(501, 500, -1), "Max alone kills at or below it");
+	Check(Money_Kills(500, -1, 500) && !Money_Kills(499, -1, 500), "Min alone kills at or above it");
+	Check(Money_Kills(300, 500, 100) && !Money_Kills(600, 500, 100), "both kill inside the range");
+	Check(!Money_Kills(300, 100, 500), "a Min above Max never kills");
+	Check(!Money_Kills(0, -1, -1), "no limits never kill");
+
+	Check(Exist_Kills(1, 3, true) && !Exist_Kills(0, 3, true), "TechnosExist.Any kills when one type exists");
+	Check(Exist_Kills(3, 3, false) && !Exist_Kills(2, 3, false), "TechnosExist without Any needs every type");
+	Check(Dont_Exist_Kills(0, 2, false) && !Dont_Exist_Kills(1, 2, false), "TechnosDontExist without Any needs every type gone");
+	Check(Dont_Exist_Kills(1, 2, true) && !Dont_Exist_Kills(2, 2, true), "TechnosDontExist.Any kills when one type is gone");
+	Check(!Exist_Kills(0, 0, true) && !Dont_Exist_Kills(0, 0, false), "an empty list never kills");
+
+	Check(Owner_Change_Kills(true, true, true, true), "both directions kill on any change");
+	Check(Owner_Change_Kills(true, false, true, false) && !Owner_Change_Kills(true, false, false, true), "HumanToComputer alone kills only that way");
+	Check(!Owner_Change_Kills(true, false, true, true), "HumanToComputer alone ignores a change between humans");
+	Check(Owner_Change_Kills(false, true, false, true), "ComputerToHuman alone kills that way");
+	Check(!Owner_Change_Kills(false, false, true, false), "neither direction never kills");
+}
+
 }
 
 
@@ -98,6 +130,7 @@ int main(void)
 	Test_Burst_Delay();
 	Test_Affected_Lists();
 	Test_Target_Filters();
+	Test_AutoDeath();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

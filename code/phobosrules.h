@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cctype>
+#include <cstddef>
 #include <string_view>
 
 
@@ -125,6 +126,27 @@ namespace PhobosRules
 		return(flags);
 	}
 
+	// The value of the one name text holds, matched without regard to case and around spaces, or fallback with ok
+	// cleared when the table lacks it.
+	template<size_t N>
+	unsigned Parse_Choice(std::string_view text, FlagName const (&names)[N], unsigned fallback, bool & ok)
+	{
+		while (!text.empty() && std::isspace((unsigned char)text.front())) {
+			text.remove_prefix(1);
+		}
+		while (!text.empty() && std::isspace((unsigned char)text.back())) {
+			text.remove_suffix(1);
+		}
+		for (FlagName const & entry : names) {
+			if (Same_Name(text, entry.Name)) {
+				ok = true;
+				return(entry.Value);
+			}
+		}
+		ok = false;
+		return(fallback);
+	}
+
 	// Whether an affected-target list allows a cell. An empty cell needs empty when explicit_empty is set. Land or
 	// water in the list limits the cell to that kind; a list with neither allows any cell it allows at all.
 	inline bool Cell_Allowed(unsigned allowed, bool has_techno, bool water, bool explicit_empty)
@@ -186,5 +208,63 @@ namespace PhobosRules
 			return((flags & HOUSE_ALLIES) != 0);
 		}
 		return((flags & HOUSE_ENEMIES) != 0);
+	}
+
+	// AutoDeath.PlayerPowerState: none, low (or consumer) and full (or normal).
+	enum PowerState : int {
+		POWER_STATE_NONE,
+		POWER_STATE_LOW,
+		POWER_STATE_FULL
+	};
+
+	inline constexpr FlagName POWER_STATE_NAMES[] = {
+		{"none", POWER_STATE_NONE}, {"low", POWER_STATE_LOW}, {"consumer", POWER_STATE_LOW},
+		{"full", POWER_STATE_FULL}, {"normal", POWER_STATE_FULL}
+	};
+
+	// Whether the owner's power kills under AutoDeath.PlayerPowerState.
+	inline bool Power_State_Kills(int state, bool low_power)
+	{
+		return((state == POWER_STATE_LOW && low_power) || (state == POWER_STATE_FULL && !low_power));
+	}
+
+	// Whether the owner's money kills under AutoDeath.PlayerMoney.Max and .Min, a negative limit being unset: at or below
+	// Max alone, at or above Min alone, and inside the range, ends included, with both.
+	inline bool Money_Kills(int money, int maximum, int minimum)
+	{
+		if (maximum < 0 && minimum < 0) {
+			return(false);
+		}
+		return((maximum < 0 || money <= maximum) && (minimum < 0 || money >= minimum));
+	}
+
+	// Whether AutoDeath.TechnosExist kills, given how many of the listed types exist: any one of them with any, or
+	// all of them without. An empty list never kills.
+	inline bool Exist_Kills(int existing, int listed, bool any)
+	{
+		return(listed > 0 && (any ? existing > 0 : existing == listed));
+	}
+
+	// Whether AutoDeath.TechnosDontExist kills: any one of the listed types missing with any, or all of them missing
+	// without. An empty list never kills.
+	inline bool Dont_Exist_Kills(int existing, int listed, bool any)
+	{
+		return(listed > 0 && (any ? existing < listed : existing == 0));
+	}
+
+	// Whether AutoDeath.OnOwnerChange kills on a change between these kinds of owner. With both directions on, any
+	// change does; with one, only a change of control in that direction does.
+	inline bool Owner_Change_Kills(bool human_to_computer, bool computer_to_human, bool was_human, bool is_human)
+	{
+		if (human_to_computer && computer_to_human) {
+			return(true);
+		}
+		if (human_to_computer) {
+			return(was_human && !is_human);
+		}
+		if (computer_to_human) {
+			return(!was_human && is_human);
+		}
+		return(false);
 	}
 }

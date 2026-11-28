@@ -1,0 +1,19 @@
+; AutoDeath (Phobos) ends an object when a condition is met. The overlay phobos-autodeath.ini gives the Grizzly tank
+; AutoDeath.Behavior=kill with AutoDeath.AfterDelay=100, and the civilian truck AutoDeath.Behavior=vanish with
+; AutoDeath.TechnosExist=HTNK and AutoDeath.TechnosExist.Houses=enemies. The player gets a Grizzly at frame 40 and a
+; truck at frame 41; at frame 150 an enemy Apocalypse tank is put on the map.
+; Expected: "autodeath MTNK ... behavior 1" 100 frames after the tank's first frame (frame 140 or 141), and
+; "autodeath TRUCKB ... behavior 2" on the frame after the Apocalypse tank arrives; the where lines at frame 160 list
+; neither the tank nor the truck. Without the keys both stay on the map.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-autodeath.txt -Seconds 60 -Filter "AUTOTEST autodeath|AUTOTEST   where|Exception"
+10 rules phobos-autodeath.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 own TRUCKB 60 33
+100 where MTNK
+100 where TRUCKB
+150 enemy HTNK 70 40
+160 where MTNK
+160 where TRUCKB
+200 quit

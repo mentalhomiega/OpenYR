@@ -389,6 +389,9 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	SprayIndex(0),
 	IsBurstResetPending(false),
 	BurstResetTimer(),
+	AutoDeathFrame(-1),
+	IsAutoDeathPending(false),
+	IsAutoDeathTracked(false),
 	TargetingLaserTimer(),
 	SinkingYOffset(0),
 	IsSinking(false),
@@ -2123,6 +2126,10 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (!IsActive) {
 			return(true);
+		}
+
+		if (TClass->AutoDeath.Is_Set()) {
+			IsAutoDeathTracked = true;
 		}
 
 		// A mind control primary weapon holds up to its Damage in units (TechnoClass::Init, 0x6F3F40).
@@ -3977,6 +3984,10 @@ void TechnoClass::Powered_Unit_AI(void)
 
 void TechnoClass::AI(void)
 {
+	if (AutoDeath_AI(this)) {
+		return;
+	}
+
 	Turret_Recoil_AI();
 
 	Retire_Airstrike_Planes();
@@ -7086,6 +7097,8 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	if (newowner == NULL || newowner == House) {
 		return(false);
 	}
+
+	AutoDeath_Owner_Changed(this, House, newowner);
 
 	if (IsSelected && House == PlayerPtr) {
 		Unselect();
@@ -12362,6 +12375,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SprayIndex);
 	stream.Serialize(IsBurstResetPending);
 	stream.Serialize(BurstResetTimer);
+	stream.Serialize(AutoDeathFrame);
+	stream.Serialize(IsAutoDeathPending);
+	stream.Serialize(IsAutoDeathTracked);
 	stream.Serialize(TargetingLaserTimer);
 	stream.Serialize(SoundRandomSeed);
 	stream.Serialize(SinkingYOffset);

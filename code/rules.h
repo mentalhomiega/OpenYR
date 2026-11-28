@@ -210,6 +210,12 @@ class RulesClass
 		int OpenTransportRangeBonus;
 		double OpenTransportDamageMultiplier;
 
+		// The [CombatDamage] AutoDeath.AllowLimboed, AutoDeath.TechnosDontExist.AllowLimboed and
+		// AutoDeath.TechnosExist.AllowLimboed values for types that do not set their own (Phobos).
+		bool IsAutoDeathAllowLimboed;
+		bool IsAutoDeathTechnosDontExistAllowLimboed;
+		bool IsAutoDeathTechnosExistAllowLimboed;
+
 		// A vehicle in a bunker multiplies its damage and rate of fire by these and reaches this many cells farther.
 		double BunkerDamageMultiplier;
 		double BunkerROFMultiplier;
