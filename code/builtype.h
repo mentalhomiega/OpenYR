@@ -24,6 +24,8 @@
 
 #include <vector>
 
+#include "prismforward.h"
+
 class OverlayTypeClass;
 class IsometricTileTypeClass;
 class BSurface;
@@ -825,6 +827,9 @@ class BuildingTypeClass : public TechnoTypeClass
 
 		// Does the SpecialAnim play as a charge and hold the weapon back for DelayedFireDelay frames, as a Tesla coil's or prism tower's does?
 		bool IsAnimDelayedFire;
+
+		// The structure's part in an Ares prism network, read only under Ares rules (PrismForwarding.*).
+		PrismForwardingKeys PrismForwarding;
 
 		// Can soldiers with an ElectricAssault weapon charge this structure?
 		bool IsOverpowerable;

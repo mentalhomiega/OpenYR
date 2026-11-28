@@ -5360,7 +5360,7 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 	// only sonic and magnetron waves.
 	if (RTTI == RTTI_BUILDING) {
 		BuildingClass const * building = (BuildingClass const *)this;
-		if (Rule->PrismType != NULL && building->Class == Rule->PrismType) {
+		if (building->Is_Prism_Firer()) {
 			beam->Thickness = 3;
 			if (building->SupportingPrisms > 0) {
 				beam->IsSupported = true;

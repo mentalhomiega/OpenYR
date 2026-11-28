@@ -1,0 +1,16 @@
+; PrismForwarding.MaxChainLength, PrismForwarding.MaxFeeds and PrismForwarding.DamageAdd (Ares) with the ares-prism-forwarding mod, which also
+; marks the rules as Ares rules. Three Prism Towers (ATESLA) stand in a column 3 cells apart, powered by two power plants, and an enemy GI
+; walks up to the front one. Expected: one "Prism: tower at 55,44 gathers 2 supporting in 2 links" line, since each tower takes one feeder
+; and the chain may be two links long; the stock network would gather both rear towers as direct feeders. The `where E1` line at 300 shows
+; the GI gone.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-prism-forwarding.txt -Mods tests/autotest/ares-prism-forwarding -Seconds 90 -Filter "Prism: |AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 own GAPOWR 50 40
+41 own GAPOWR 50 43
+42 own ATESLA 55 44
+43 own ATESLA 55 47
+44 own ATESLA 55 50
+100 enemy E1 62 44
+300 where E1
+350 quit

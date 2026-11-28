@@ -293,6 +293,10 @@ class BuildingClass : public TechnoClass
 		Coord PrismTargetCoord;
 		int SupportingPrisms;
 
+		// The DamageAdd and SupportModifier totals of the Ares prism network gathered for this tower's shot.
+		int PrismDamageAdd;
+		double PrismModifierSum;
+
 		/*
 		 * The steps by which a Bunker=yes structure takes a vehicle in, in the order they run, as
 		 * gamemd's TankBunkerState (BuildingClass::UpdateBunker, 0x458E50) keeps them. Idle waits for the
@@ -321,9 +325,14 @@ class BuildingClass : public TechnoClass
 
 		int Overpowerer_Count(void) const;
 
-		void Start_Delayed_Fire(PrismStageType stage);
+		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);
 		bool Prism_Charge(int weapon);
 		void Prism_AI(void);
+		bool Uses_Ares_Prism(void) const;
+		PrismRoleType Prism_Role(void) const;
+		bool Is_Prism_Firer(void) const;
+		void Ares_Prism_Charge(int weapon);
+		void Ares_Prism_Support(void);
 		bool IsCharged;
 
 		/*

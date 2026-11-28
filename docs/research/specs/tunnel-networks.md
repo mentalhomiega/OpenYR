@@ -2,7 +2,7 @@
 
 Source: https://ares-developers.github.io/Ares-docs/new/buildings/tunnels.html
 
-Not implemented. This file records what the Ares tunnel network needs from our engine, so the work can be planned. The key rows are in `docs/research/ares-tags.md` (`Tunnel`, `[TunnelTypes]`, `Passengers`, `MaxSize`).
+Implemented in `code/tunnelnet.cpp` and the absorber paths of `code/building.cpp` (see `docs/research/ares-progress.md`): one hold per house and network, ejection from the entrance that unloads, occupants killed with the last destroyed entrance and released by the last sold one. The open questions below are settled that way until a black-box run with Ares says otherwise. The key rows are in `docs/research/ares-tags.md` (`Tunnel`, `[TunnelTypes]`, `Passengers`, `MaxSize`).
 
 ## What Ares documents
 

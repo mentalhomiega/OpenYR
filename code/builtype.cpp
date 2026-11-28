@@ -1536,6 +1536,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsNukeSilo = ini.Get_Bool(Name(), "NukeSilo", IsNukeSilo);
 		IsRefinery = ini.Get_Bool(Name(), "Refinery", IsRefinery);
 		IsRefineryUseStorage = ini.Get_Bool(Name(), "Refinery.UseStorage", IsRefineryUseStorage);
+		PrismForwarding.Read(ini, Name());
 		IsWeaponsFactory = ini.Get_Bool(Name(), "WeaponsFactory", IsWeaponsFactory);
 		IsLaserFencePost = ini.Get_Bool(Name(), "LaserFencePost", IsLaserFencePost);
 		IsLaserFence = ini.Get_Bool(Name(), "LaserFence", IsLaserFence);
@@ -2731,6 +2732,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNukeSilo);
 	stream.Serialize(IsRefinery);
 	stream.Serialize(IsRefineryUseStorage);
+	stream.Serialize(PrismForwarding);
 	stream.Serialize(IsWeeder);
 	stream.Serialize(IsWeaponsFactory);
 	stream.Serialize(IsLaserFencePost);

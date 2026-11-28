@@ -2,7 +2,7 @@
 
 Source: https://ares-developers.github.io/Ares-docs/new/buildings/prismforwarding.html
 
-Not implemented. This file records what the Ares prism network needs from our engine, so the work can be planned. The key list with defaults is in `docs/research/ares-tags.md` (the `PrismForwarding.*` rows).
+Implemented under Ares rules in `code/prismforward.cpp` (see `docs/research/ares-progress.md`), except `PrismForwarding.Intensity`, `Overpowerable` on prism towers, the `AlternateFLH` beam origins and electric bolt or radiation beam support weapons. The sections below record the planning notes and the questions a black-box run with Ares still has to settle. The key list with defaults is in `docs/research/ares-tags.md` (the `PrismForwarding.*` rows).
 
 ## What we have
 

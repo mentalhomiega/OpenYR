@@ -257,6 +257,8 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	PrismDelay(0),
 	PrismTargetCoord(),
 	SupportingPrisms(0),
+	PrismDamageAdd(0),
+	PrismModifierSum(0.0),
 	BunkerState(BUNKER_IDLE),
 	IsOverpowered(false),
 	PoweredUnitHouse(NULL),
@@ -6567,6 +6569,8 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 					Fire_At(TarCom, 0);
 					Fire_At(TarCom, 1);
 				}
+			} else if (Uses_Ares_Prism() && PrismRules::Fires(Prism_Role())) {
+				Ares_Prism_Charge(primary);
 			} else if (Class->IsAnimDelayedFire || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
 				Prism_Charge(Class == Rule->PrismType ? 0 : primary);
 			} else {
@@ -11768,6 +11772,8 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PrismDelay);
 	stream.Serialize(PrismTargetCoord);
 	stream.Serialize(SupportingPrisms);
+	stream.Serialize(PrismDamageAdd);
+	stream.Serialize(PrismModifierSum);
 	stream.Serialize(BunkerState);
 	stream.Serialize(IsOverpowered);
 	stream.Serialize(PoweredUnitHouse);
@@ -13812,10 +13818,11 @@ void BuildingClass::Iron_Curtain(int duration, HouseClass * source, bool force_s
 /// when the SpecialAnim has run its course the ActiveAnim comes back.
 /// </summary>
 /// <param name="stage">What the structure does when the delay is over.</param>
-void BuildingClass::Start_Delayed_Fire(PrismStageType stage)
+/// <param name="extra_delay">Frames added to the delay, which an Ares prism network uses to stagger its members.</param>
+void BuildingClass::Start_Delayed_Fire(PrismStageType stage, int extra_delay)
 {
 	PrismStage = stage;
-	PrismDelay = Class->DelayedFireDelay;
+	PrismDelay = Class->DelayedFireDelay + extra_delay;
 	End_Anim(BANIM_ACTIVE_ONE);
 	Begin_Anim(BANIM_SPECIAL_ONE, Is_Damaged_Art());
 }
@@ -13889,13 +13896,24 @@ void BuildingClass::Prism_AI(void)
 			BulletClass * bullet = Fire_At(TarCom, weapon);
 			DebugString("Prism: tower at %d,%d fires with %d supporting\n", Get_Cell().X, Get_Cell().Y, SupportingPrisms);
 
+			// An Ares network adds its DamageAdd total and then its SupportModifier total to the shot.
+			if (bullet != NULL && Uses_Ares_Prism()) {
+				if (SupportingPrisms != 0 || PrismDamageAdd != 0) {
+					bullet->Strength = PrismRules::Network_Damage(bullet->Strength, PrismDamageAdd, PrismModifierSum);
+				}
+				SupportingPrisms = 0;
+				PrismDamageAdd = 0;
+				PrismModifierSum = 0.0;
+			}
 			// The count stays when nothing was fired, and is spent only on a bullet; the damage factor has 8 fraction bits (0x4504A0).
-			if (bullet != NULL && SupportingPrisms != 0) {
+			else if (bullet != NULL && SupportingPrisms != 0) {
 				unsigned const factor = (unsigned)((100 + Rule->PrismSupportModifier * SupportingPrisms) * 256) / 100;
 				bullet->Strength = (bullet->Strength * (int)factor) >> 8;
 				SupportingPrisms = 0;
 			}
 		}
+	} else if (stage == PRISM_SLAVE && Uses_Ares_Prism()) {
+		Ares_Prism_Support();
 	} else if (stage == PRISM_SLAVE) {
 		// The support beam takes the house's laser color, as BuildingClass::FireLaser (0x44ABD0) does.
 		LaserDrawClass * beam = new LaserDrawClass(Turret_Coord(0), PrismTargetCoord, 0, House->Laser_Color(), RGBClass(0, 0, 0), RGBClass(0, 0, 0), Rule->PrismSupportDuration, false, true, 1.0f, 0.0f);
@@ -13904,6 +13922,15 @@ void BuildingClass::Prism_AI(void)
 		Arm = Rule->PrismSupportDelay;
 		SupportingPrisms = 0;
 	}
+}
+
+
+bool BuildingClass::Is_Prism_Firer(void) const
+{
+	if (Uses_Ares_Prism()) {
+		return(PrismRules::Fires(Prism_Role()));
+	}
+	return(Rule->PrismType != NULL && Class == Rule->PrismType);
 }
 
 
