@@ -243,6 +243,7 @@ a default and returns it when the section or entry is missing.
 | `ColorBlind_Simulation_Matrix`, `COLORBLIND_PROTANOPIA_SIMULATION_D`, `COLORBLIND_DEUTERANOPIA_SIMULATION_D` | `colourblind.h` | The simulation matrices, as float and double. |
 | `HDR_COLOUR_ADJUST_IDENTITY` | `hdrcolour.h` | The identity colour adjustment. |
 | `Weapon_Beam_Colors(weapon, house, inner, outer)` | `laser.h` | The inner and outer beam colours of a weapon. |
+| `Rad_Beam_Color(weapon, house, fallback)` | `radbeam.h` | The colour of a weapon's radiation beam: the house's laser colour with `Beam.IsHouseColor`, else `Beam.Color`, else `fallback`. |
 | `Shape_Opacity(flags)` | `draw.h` | Opacity 0 to 255 of a translucency flag; 255 without one. |
 
 ## Surfaces and drawing

@@ -292,7 +292,7 @@ void BuildingClass::Ares_Prism_Support(void)
 		} else if (weapon->IsElectricBolt) {
 			EBoltClass::Fire_For_Weapon(weapon, origin, PrismTargetCoord, 0);
 		} else if (weapon->IsRadBeam) {
-			RadBeamClass::Fire(origin, PrismTargetCoord, weapon->HasBeamColor ? weapon->BeamColor : Rule->RadColor, weapon->BeamDuration, weapon->BeamAmplitude);
+			RadBeamClass::Fire(origin, PrismTargetCoord, Rad_Beam_Color(weapon, House, Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 		}
 		if (weapon->Sound.Count() > 0) {
 			Sound_Effect((VocType)weapon->Sound[Sim_Random_Pick(0, weapon->Sound.Count() - 1)], Center_Coord());

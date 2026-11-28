@@ -5632,6 +5632,23 @@ Beam.Duration:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Beam.IsHouseColor:
+  key: Beam.IsHouseColor
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WeaponTypeClass
+      member: IsBeamHouseColor
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 BehavesLike:
   key: BehavesLike
   scopes:

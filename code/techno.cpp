@@ -5822,12 +5822,12 @@ void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass con
 	// As TechnoClass::Fire (0x6FDD50): a temporal warhead's beam takes ChronoBeamColor. A laser or bolt weapon makes no radiation beam.
 	if (weapon->IsRadBeam && !weapon->IsLaser && !weapon->IsElectricBolt) {
 		bool const temporal = weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsTemporal;
-		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), weapon->HasBeamColor ? weapon->BeamColor : (temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), Rad_Beam_Color(weapon, House, temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	// An eruption weapon throws arching beams to the cells around the firer, as many cells out as the warhead's whole CellSpread (TechnoClass::Fire, 0x6FDD50).
 	if (weapon->IsRadEruption && !weapon->IsLaser && !weapon->IsElectricBolt && !weapon->IsRadBeam && weapon->WarheadPtr != NULL) {
-		RadBeamClass::Fire_Eruption(Center_Coord(), (int)weapon->WarheadPtr->CellSpread, weapon->HasBeamColor ? weapon->BeamColor : Rule->RadColor, weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire_Eruption(Center_Coord(), (int)weapon->WarheadPtr->CellSpread, Rad_Beam_Color(weapon, House, Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	/*

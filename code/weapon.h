@@ -233,6 +233,9 @@ class WeaponTypeClass : public AbstractTypeClass
 		bool HasBeamColor;
 		RGBClass BeamColor;
 
+		// Beam.IsHouseColor (Ares): the radiation beam takes the firer's house laser colour, in place of any other.
+		bool IsBeamHouseColor;
+
 		// Beam.Duration and Beam.Amplitude (Ares): how long a radiation beam shows and how far it arches; -1 keeps the stock values.
 		int BeamDuration;
 		double BeamAmplitude;

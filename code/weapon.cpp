@@ -155,6 +155,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsDetachedRailgun(false),
 	BoltColorMask(0),
 	HasBeamColor(false),
+	IsBeamHouseColor(false),
 	BeamDuration(-1),
 	BeamAmplitude(-1.0),
 	LaserThickness(1),
@@ -358,6 +359,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			BeamColor = ini.Get_RGBClass(IniName, "Beam.Color", BeamColor);
 			HasBeamColor = true;
 		}
+		IsBeamHouseColor = ini.Get_Bool(IniName, "Beam.IsHouseColor", IsBeamHouseColor);
 		IsLobber = ini.Get_Bool(IniName, "Lobber", IsLobber);
 
 		LaserInnerColor = ini.Get_RGBClass(IniName, "LaserInnerColor", LaserInnerColor);
@@ -700,6 +702,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BoltColor[2]);
 	stream.Serialize(HasBeamColor);
 	stream.Serialize(BeamColor);
+	stream.Serialize(IsBeamHouseColor);
 	stream.Serialize(BeamDuration);
 	stream.Serialize(BeamAmplitude);
 	stream.Serialize(LaserThickness);
