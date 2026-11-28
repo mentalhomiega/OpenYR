@@ -1749,7 +1749,7 @@ void UnitClass::Resolve_Crew_And_Crate_On_Death(bool no_crew, bool select)
 
 	if (EnteredByInfType == INFANTRY_NONE) {
 		if (!no_crew && Class->IsCrew) {
-			int const count = ObjectKeyRules::Pilot_Count(Class->SurvivorPilots, Class->Max_Passengers() == 0);
+			int const count = ObjectKeyRules::Pilots_Left(ObjectKeyRules::Pilot_Count(Class->SurvivorPilots, Class->Max_Passengers() == 0), PilotsKilled);
 			double const escape = ObjectKeyRules::Pilot_Escape_Fraction(Class->SurvivorPilotChance[ObjectKeyRules::Rank_Index(Veterancy.Is_Veteran(), Veterancy.Is_Elite())], Rule->CrewEscape);
 			for (int pilot = 0; pilot < count; pilot++) {
 				if (escape > Random_Double(0.0, 1.0)) {

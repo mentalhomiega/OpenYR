@@ -381,6 +381,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	RockingSidewaysPerFrame(0.0),
 	RockingForwardsPerFrame(0.0),
 	EnteredByInfType(INFANTRY_NONE),
+	PilotsKilled(0),
 	Storage(),
 	Door(),
 	BarrelPitch(3),
@@ -12324,6 +12325,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RockingSidewaysPerFrame);
 	stream.Serialize(RockingForwardsPerFrame);
 	stream.Serialize(EnteredByInfType);
+	stream.Serialize(PilotsKilled);
 	stream.Serialize(Storage);
 	stream.Serialize(Door);
 	stream.Serialize(BarrelPitch);

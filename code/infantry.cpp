@@ -122,6 +122,7 @@
 #include "lightcon.h"
 #include "mixfile.h"
 #include "mono.h"
+#include "objectkeyrules.h"
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
@@ -1139,6 +1140,9 @@ bool InfantryClass::Capture_Arrival(CellClass * cellptr)
 					}
 					Break_Mind_Control_For_Theft(tech);
 					tech->Captured(House);
+					if (Class->IsVehicleThief) {
+						tech->PilotsKilled = ObjectKeyRules::Pilots_Killed_After_Theft(tech->PilotsKilled, Class->VehicleThiefKillPilots);
+					}
 					if (!Class->IsVehicleThief || !Class->IsVehicleThiefOneTime) {
 						tech->EnteredByInfType = Class->HeapID;
 					}

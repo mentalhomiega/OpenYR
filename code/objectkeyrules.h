@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <string>
@@ -214,6 +215,24 @@ namespace ObjectKeyRules
 			return(explicit_count);
 		}
 		return(stock_crew_leaves ? 1 : 0);
+	}
+
+	// The pilots killed in a vehicle after a thief kills `kill` more of them; -1 for either means all of them (Ares VehicleThief.KillPilots).
+	inline int Pilots_Killed_After_Theft(int killed, int kill)
+	{
+		if (killed < 0 || kill < 0) {
+			return(-1);
+		}
+		return(killed + kill);
+	}
+
+	// How many of a vehicle's count pilots are left to try to escape when killed of them died inside it; -1 kills all.
+	inline int Pilots_Left(int count, int killed)
+	{
+		if (killed < 0) {
+			return(0);
+		}
+		return(std::max(0, count - killed));
 	}
 
 	// Whether a passenger survives its transport's destruction given a roll from 0 to 99. A negative chance

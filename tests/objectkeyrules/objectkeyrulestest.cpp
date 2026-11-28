@@ -47,6 +47,15 @@ void Test_Survivors(void)
 	Check(ObjectKeyRules::Pilot_Count(3, false) == 3, "Survivor.Pilots lifts the transport rule");
 	Check(ObjectKeyRules::Pilot_Count(0, true) == 0, "Survivor.Pilots=0 leaves none");
 
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(0, 0) == 0, "a thief without VehicleThief.KillPilots kills nobody");
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(1, 2) == 3, "a second theft adds to the pilots already killed");
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(1, -1) == -1, "VehicleThief.KillPilots=-1 kills them all");
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(-1, 2) == -1, "all stay killed after a later theft");
+	Check(ObjectKeyRules::Pilots_Left(3, 0) == 3, "no killed pilot leaves the count alone");
+	Check(ObjectKeyRules::Pilots_Left(3, 2) == 1, "two killed pilots leave one of three");
+	Check(ObjectKeyRules::Pilots_Left(1, 4) == 0, "more killed pilots than there are leave none");
+	Check(ObjectKeyRules::Pilots_Left(3, -1) == 0, "all killed leaves none");
+
 	Check(ObjectKeyRules::Passenger_Survives(-1, 99), "an unset chance leaves the stock rule alone");
 	Check(!ObjectKeyRules::Passenger_Survives(0, 0), "a chance of 0 kills every passenger");
 	Check(ObjectKeyRules::Passenger_Survives(100, 99), "a chance of 100 saves every passenger");

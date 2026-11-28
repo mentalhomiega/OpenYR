@@ -188,6 +188,9 @@ class InfantryTypeClass : public TechnoTypeClass
 		// VehicleThief.OneTime (Ares): the soldier is used up by the theft and does not step out when the vehicle dies.
 		bool IsVehicleThiefOneTime;
 
+		// VehicleThief.KillPilots (Ares): how many of the vehicle's pilots the theft kills, so they cannot escape it later; -1 kills them all.
+		int VehicleThiefKillPilots;
+
 		// An Occupier=yes soldier can garrison a CanBeOccupied structure and fires OccupyWeapon,
 		// or EliteOccupyWeapon at elite rank, from inside it.
 		bool IsOccupier;

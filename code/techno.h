@@ -512,6 +512,9 @@ class TechnoClass :	public RadioClass,
 		 */
 		InfantryType EnteredByInfType;
 
+		// The pilots that vehicle thieves have killed inside this object, which no longer try to escape it, or -1 for all of them (Ares VehicleThief.KillPilots).
+		int PilotsKilled;
+
 		/*
 		**	This is a count of the # of loads of the various minerals that the
 		**	unit has harvested.

@@ -107,6 +107,7 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	VehicleThiefLeaveSound(VOC_NONE),
 	IsVehicleThiefBreakMindControl(true),
 	IsVehicleThiefOneTime(false),
+	VehicleThiefKillPilots(0),
 	IsOccupier(false),
 	IsAssaulter(false),
 	OccupyWeapon(),
@@ -463,6 +464,7 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		VehicleThiefLeaveSound = ini.Get_VocType(Name(), "VehicleThief.LeaveSound", VehicleThiefLeaveSound);
 		IsVehicleThiefBreakMindControl = ini.Get_Bool(Name(), "VehicleThief.BreakMindControl", IsVehicleThiefBreakMindControl);
 		IsVehicleThiefOneTime = ini.Get_Bool(Name(), "VehicleThief.OneTime", IsVehicleThiefOneTime);
+		VehicleThiefKillPilots = ini.Get_Int(Name(), "VehicleThief.KillPilots", VehicleThiefKillPilots);
 		IsOccupier = ini.Get_Bool(Name(), "Occupier", IsOccupier);
 		IsAssaulter = ini.Get_Bool(Name(), "Assaulter", IsAssaulter);
 		IsDeployer = ini.Get_Bool(Name(), "Deployer", IsDeployer);
@@ -642,6 +644,7 @@ void InfantryTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VehicleThiefLeaveSound);
 	stream.Serialize(IsVehicleThiefBreakMindControl);
 	stream.Serialize(IsVehicleThiefOneTime);
+	stream.Serialize(VehicleThiefKillPilots);
 	stream.Serialize(IsOccupier);
 	stream.Serialize(IsAssaulter);
 	stream.Serialize(IsDeployer);
