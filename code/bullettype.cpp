@@ -108,6 +108,8 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	BallisticScatterMax(-1),
 	IsAntiVehicle(false),
 	Cluster(1),
+	ClusterScatterMin(CELL_LEPTON),
+	ClusterScatterMax(CELL_LEPTON * 2),
 	AirburstWeapon(NULL),
 	ShrapnelWeapon(NULL),
 	ShrapnelCount(0),
@@ -211,6 +213,8 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		IsBouncy = ini.Get_Bool(Name(), "Bouncy", IsBouncy);
 		IsAirburst = ini.Get_Bool(Name(), "Airburst", IsAirburst);
 		Cluster = ini.Get_Int(Name(), "Cluster", Cluster);
+		ClusterScatterMin = ini.Get_Lepton(Name(), "ClusterScatter.Min", ClusterScatterMin);
+		ClusterScatterMax = ini.Get_Lepton(Name(), "ClusterScatter.Max", ClusterScatterMax);
 		IsAntiVehicle = ini.Get_Bool(Name(), "AV", IsAntiVehicle);
 		IsSplits = ini.Get_Bool(Name(), "Splits", IsSplits);
 		{
@@ -422,6 +426,8 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSplits);
 	stream.Serialize(IsAntiVehicle);
 	stream.Serialize(Cluster);
+	stream.Serialize(ClusterScatterMin);
+	stream.Serialize(ClusterScatterMax);
 	stream.Serialize(AirburstWeapon);
 	stream.Serialize(ShrapnelWeapon);
 	stream.Serialize(ShrapnelCount);

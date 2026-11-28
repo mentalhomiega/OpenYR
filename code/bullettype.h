@@ -206,10 +206,14 @@ class BulletTypeClass : public ObjectTypeClass
 
 		/*
 		 * This is the number of separate detonations this projectile produces. An ordinary
-		 * projectile applies its warhead this many times, scattering each blast a cell or two
-		 * from the last. A splitting projectile instead releases this many bomblets.
+		 * projectile applies its warhead this many times, putting each later blast a random
+		 * distance between ClusterScatterMin and ClusterScatterMax from the first. A splitting
+		 * projectile instead releases this many bomblets.
 		 */
 		int Cluster;
+		// ClusterScatter.Min and ClusterScatter.Max (Phobos), in leptons: 1 and 2 cells unless set.
+		int ClusterScatterMin;
+		int ClusterScatterMax;
 
 		/*
 		 * This is the weapon supplying the bomblets that a splitting projectile releases. Each

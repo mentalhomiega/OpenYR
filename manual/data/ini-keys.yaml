@@ -10715,6 +10715,40 @@ Cluster:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+ClusterScatter.Max:
+  key: ClusterScatter.Max
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: ClusterScatterMax
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+ClusterScatter.Min:
+  key: ClusterScatter.Min
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: '256'
+      declared_in: BulletTypeClass
+      member: ClusterScatterMin
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
 CollapseChance:
   key: CollapseChance
   scopes:

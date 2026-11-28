@@ -1465,7 +1465,7 @@ void BulletClass::Bullet_Explodes(bool forced)
 			if (!IsActive) {
 				break;
 			}
-			coord = Coord_Scatter(newcoord, Random_Pick(CELL_LEPTON, CELL_LEPTON * 2));
+			coord = Coord_Scatter(newcoord, Random_Pick(Class->ClusterScatterMin, Class->ClusterScatterMax));
 		}
 	} else {
 		Detonate(coord);
