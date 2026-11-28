@@ -264,6 +264,7 @@ a default and returns it when the section or entry is missing.
 | `ZBuffer::Copy_From(source, from, to)`, `ABuffer::Copy_From(source, from, to)` | `zbuffer.h`, `abuffer.h` | Copies an area of another buffer of any size to a place in this one. Depths are rewritten for this buffer's scroll bias and row. `Copy_Ring_Rows` in `ringrows.h` does the copy for both. |
 | `Draw_Shape(...)`, `Blit_Block(...)` | `draw.h` | Draw a shape or surface block with a convert table and clip window. |
 | `Video_Mark_Dirty()` | `video.h` | Records that the visible surface was drawn to since the last present. |
+| `Gpu_Voxel_Cull_Hidden(voxels, sizes, draws)`, `Gpu_Voxel_Cull_Holds(projection, lit, sizes)`, `Gpu_Voxel_Walk_Nears(object)` | `gpuvoxel.h` | A voxel layer's walk without the voxels its seven neighbours toward the viewer cover, and the two tests that say the culled walk draws the same picture at scale 1: the projection puts a neighbour on every pixel, and the walk runs toward the viewer ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done)). |
 | `Release_Handle(handle)` | `bgfxviews.hh` | Destroys a valid bgfx handle and resets it to invalid; an invalid handle is left alone. |
 
 ## Save and load

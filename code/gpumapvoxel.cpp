@@ -81,7 +81,7 @@ static uint8_t const DIRECT_MODEL_STAGE = 11;
 static uint8_t const DIRECT_PALETTE_STAGE = 12;
 static bool _SharedDepth = true;
 static bool _CloakRipple = false;
-static bool _CullHidden = false;
+static bool _CullHidden = true;
 static bool _VisibleSets = true;
 
 // The program that draws a layer's faces, valid only with the face texture, which it reads at the model's stage.
@@ -94,6 +94,10 @@ static bgfx::TextureHandle _FaceStore = BGFX_INVALID_HANDLE;
 static unsigned char _PaletteCopy[MAX_PALETTE_LOOKUP_ENTRIES * VOXEL_PALETTE_SIZE];
 static unsigned char _TranslatorCopy[VOXEL_PALETTE_SIZE];
 static bool _PaletteUploaded = false;
+// The colours that keep an index other than 0 through every lighting row and the scratch translation.
+// fs_voxelscene.sc draws nothing for index 0, so only a voxel of such a colour hides the voxel behind it
+// (Gpu_Voxel_Cull_Hidden).
+static bool _ColourDraws[VOXEL_PALETTE_SIZE];
 
 // The palette texture holds the lighting rows and an identity row, then the same rows through the scratch
 // surface's translation: PALETTE_BLOCK rows each.
@@ -159,6 +163,15 @@ static std::unordered_map<std::uint64_t, int> _ModelSizes;
 
 // The passes refused so far, for the log line that says which store was too small.
 static int _Refusals = 0;
+
+
+// Forgets every walk and visible set in the model texture, so the next pass loads its layers again.
+static void Empty_Model_Store(void)
+{
+	_Models.clear();
+	_Visible.clear();
+	_ModelNext = 0;
+}
 
 // The place of a layer's faces in the face texture: its first face, and where each direction's faces start after it.
 struct FaceSlot
@@ -329,14 +342,23 @@ static void Upload_Palette(void)
 	std::memcpy(_PaletteCopy, VoxelPaletteTranslateTable, sizeof(_PaletteCopy));
 	std::memcpy(_TranslatorCopy, translator, sizeof(translator));
 	bgfx::Memory const * memory = bgfx::alloc(VOXEL_PALETTE_SIZE * PALETTE_BLOCK * 2);
+	bool draws[VOXEL_PALETTE_SIZE];
+	std::fill(std::begin(draws), std::end(draws), true);
 	for (int block = 0; block < 2; block++) {
 		for (int row = 0; row < PALETTE_BLOCK; row++) {
 			unsigned char * out = memory->data + (block * PALETTE_BLOCK + row) * VOXEL_PALETTE_SIZE;
 			for (int colour = 0; colour < VOXEL_PALETTE_SIZE; colour++) {
 				int const index = row < MAX_PALETTE_LOOKUP_ENTRIES ? _PaletteCopy[row * VOXEL_PALETTE_SIZE + colour] : colour;
 				out[colour] = block == 0 ? (unsigned char)index : _TranslatorCopy[index];
+				draws[colour] = draws[colour] && out[colour] != 0;
 			}
 		}
+	}
+	if (!std::equal(std::begin(draws), std::end(draws), std::begin(_ColourDraws))) {
+		// The culled walks in the model store were made for the colours that drew before.
+		std::copy(std::begin(draws), std::end(draws), std::begin(_ColourDraws));
+		Empty_Model_Store();
+		_ModelSizes.clear();
 	}
 	bgfx::updateTexture2D(_Palette, 0, 0, 0, 0, VOXEL_PALETTE_SIZE, PALETTE_BLOCK * 2, memory);
 	_PaletteUploaded = true;
@@ -351,7 +373,7 @@ struct LayerDraw
 	bool Lit;
 	bool Reversed;
 	bool Shadow;
-	// The walk is stored without its hidden voxels (Gpu_Voxel_Cull_Hidden).
+	// The layer draws its walk without the hidden voxels (Gpu_Voxel_Cull_Hidden), stored under a key of its own.
 	bool Culled = false;
 	// The index of the layer's piece in its part.
 	int Piece;
@@ -382,7 +404,9 @@ static void Walk_Layer(LayerDraw const & layer, std::vector<GpuVoxelInstance> & 
 	} else {
 		Gpu_Voxel_Walk(layer.Setup.Arg, layer.Reversed, layer.Lit, voxels);
 		if (layer.Culled) {
-			Gpu_Voxel_Cull_Hidden(voxels);
+			VoxelFuncArgumentStruct const & arg = layer.Setup.Arg;
+			int const sizes[3] = { arg.XSize, arg.YSize, arg.ZSize };
+			Gpu_Voxel_Cull_Hidden(voxels, sizes, _ColourDraws);
 		}
 	}
 }
@@ -435,9 +459,7 @@ static bool Load_Models(std::vector<std::vector<LayerDraw>> const & parts)
 			Log_Refusal("voxels", needed, MODEL_VOXELS);
 			return(false);
 		}
-		_Models.clear();
-		_Visible.clear();
-		_ModelNext = 0;
+		Empty_Model_Store();
 	}
 	return(false);
 }
@@ -649,8 +671,50 @@ static bool Load_Lights(GpuDrawList const & list, std::vector<std::vector<LayerD
 }
 
 
+static bool Same_Projection(Vector3i16 const (&a)[4], Vector3i16 const (&b)[4])
+{
+	return(std::memcmp(a, b, sizeof(a)) == 0);
+}
+
+
+// One answer of Gpu_Voxel_Cull_Holds, kept because most layers of a pass ask with a projection asked before.
+struct CullAnswer
+{
+	Vector3i16 Projection[4];
+	int Sizes[3];
+	bool Lit;
+	bool Known = false;
+	bool Holds;
+};
+
+static CullAnswer _CullAnswers[1024];
+
+
+// True when the object layer may be drawn without its hidden voxels and show the same picture: at scale 1, where a
+// voxel is a line, under a projection that puts a neighbour's line on every pixel of a hidden voxel's line.
+static bool Cull_Wanted(LayerDraw const & layer, VoxelRenderStruct const & object, int scale)
+{
+	// By view depth a neighbour wins the pixel only when it is as near; by drawing order it always does.
+	if (!_CullHidden || scale != 1 || (_SharedDepth && !Gpu_Voxel_Walk_Nears(object))) {
+		return(false);
+	}
+	VoxelFuncArgumentStruct const & arg = layer.Setup.Arg;
+	int const sizes[3] = { arg.XSize, arg.YSize, arg.ZSize };
+	std::uint64_t const hash = Hash_Words(Hash_Words(FNV64_BASIS, arg.TransformMatrix, sizeof(arg.TransformMatrix)), sizes, sizeof(sizes));
+	CullAnswer & answer = _CullAnswers[(hash ^ (layer.Lit ? 1 : 0)) % std::size(_CullAnswers)];
+	if (!answer.Known || answer.Lit != layer.Lit || !Same_Projection(answer.Projection, arg.TransformMatrix) || std::memcmp(answer.Sizes, sizes, sizeof(sizes)) != 0) {
+		std::memcpy(answer.Projection, arg.TransformMatrix, sizeof(answer.Projection));
+		std::memcpy(answer.Sizes, sizes, sizeof(sizes));
+		answer.Lit = layer.Lit;
+		answer.Holds = Gpu_Voxel_Cull_Holds(arg.TransformMatrix, layer.Lit, sizes);
+		answer.Known = true;
+	}
+	return(answer.Holds);
+}
+
+
 // The layers of a part in drawing order: each piece's shadows, then its objects.
-static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part)
+static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part, int scale)
 {
 	std::vector<LayerDraw> layers;
 	for (std::size_t p = 0; p < part.Pieces.size(); p++) {
@@ -669,11 +733,10 @@ static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part)
 		for (VoxelRenderStruct const & object : scene.Objects) {
 			LayerDraw layer;
 			layer.Setup = object.VoxLib->Setup_Object(object, scene.Center);
-			// With drawing order as depth, a hidden voxel can be the last drawn on its pixel, so the walk stays whole.
-			layer.Culled = _CullHidden && _SharedDepth;
-			layer.Key = Model_Key(object.VoxLib->Get_Serial(), object.Layer, object.Info, object.AnchorCornerIndex | (layer.Culled ? CULLED_WALK : 0));
 			layer.Lit = (layer.Setup.Function & 12) == 4;
 			layer.Reversed = (layer.Setup.Function & 1) != 0;
+			layer.Culled = Cull_Wanted(layer, object, scale);
+			layer.Key = Model_Key(object.VoxLib->Get_Serial(), object.Layer, object.Info, object.AnchorCornerIndex | (layer.Culled ? CULLED_WALK : 0));
 			layer.Shadow = false;
 			layer.Piece = (int)p;
 			layer.Object = &object;
@@ -712,12 +775,6 @@ static void Set_Layer_Depths(std::vector<LayerDraw> & layers)
 		layer.Depth = Gpu_Voxel_Ordered_Depth(first, total);
 		first += layer.Slot.Count;
 	}
-}
-
-
-static bool Same_Projection(Vector3i16 const (&a)[4], Vector3i16 const (&b)[4])
-{
-	return(std::memcmp(a, b, sizeof(a)) == 0);
 }
 
 
@@ -851,24 +908,23 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 			shown[blit.Voxel] = 1;
 		}
 	}
+	// The palette decides whether a layer may be drawn without its hidden voxels.
+	Upload_Palette();
 	std::vector<std::vector<LayerDraw>> parts(list.Voxels.size());
 	std::size_t shown_parts = 0;
 	for (std::size_t i = 0; i < list.Voxels.size(); i++) {
 		if (shown[i] != 0) {
-			parts[i] = Layers_Of(list.Voxels[i]);
+			parts[i] = Layers_Of(list.Voxels[i], scale);
 			shown_parts++;
 		}
 	}
-	Upload_Palette();
 	Perf_Count(PERF_COUNT_GPU_VOXEL_PARTS, list.Voxels.size());
 	Perf_Count(PERF_COUNT_GPU_VOXEL_DIRECT, shown_parts);
 
 	_DirectLayers.assign(list.Voxels.size(), std::vector<LayerDraw>());
 	_DrawCount = GpuVoxelDrawCount();
 	if (_VisibleFull && _VisiblePass - _VisibleEmptied >= VISIBLE_KEEP_PASSES) {
-		_Models.clear();
-		_Visible.clear();
-		_ModelNext = 0;
+		Empty_Model_Store();
 		_VisibleEmptied = _VisiblePass;
 	}
 	_VisibleFull = false;
@@ -906,6 +962,7 @@ struct WalkBatch
 	int Layers = 0;
 	int Shadows = 0;
 	int FromSets = 0;
+	int Culled = 0;
 	uint32_t Vertices = 0;
 	int Left = 0;
 	int Top = 0;
@@ -943,6 +1000,7 @@ static void Submit_Walks(WalkBatch & batch, GpuVoxelDirectBlit const & blit, int
 	Perf_Count(PERF_COUNT_GPU_VOXEL_SHADOW_LAYERS, batch.Shadows);
 	_DrawCount.Layers += batch.Layers;
 	_DrawCount.FromSets += batch.FromSets;
+	_DrawCount.Culled += batch.Culled;
 	_DrawCount.Draws++;
 	_DrawCount.Vertices += batch.Vertices;
 	bgfx::submit((bgfx::ViewId)view, _DirectProgram);
@@ -1051,6 +1109,7 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 		batch.Vertices += Vertex_Count(slot, scale);
 		batch.Shadows += layer.Shadow ? 1 : 0;
 		batch.FromSets += layer.FromSet ? 1 : 0;
+		batch.Culled += layer.Culled ? 1 : 0;
 		batch.Layers++;
 	}
 	Submit_Walks(batch, blit, scale, view, bind);
@@ -1060,6 +1119,52 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 GpuVoxelDrawCount GpuVoxel_Draw_Count(void)
 {
 	return(_DrawCount);
+}
+
+
+// The voxels of a walk that win a pixel under the layer's projection and depth, without those whose colour draws
+// nothing.
+static std::vector<GpuVoxelInstance> Shown_Voxels(LayerDraw const & layer, std::vector<GpuVoxelInstance> walk)
+{
+	std::erase_if(walk, [](GpuVoxelInstance const & voxel) { return(!_ColourDraws[voxel.Colour]); });
+	GpuVoxelLayerDepth const depth = _SharedDepth ? layer.Depth : Gpu_Voxel_Ordered_Depth(0, (int)walk.size());
+	std::vector<GpuVoxelInstance> shown;
+	Gpu_Voxel_Visible(walk, layer.Setup.Arg.TransformMatrix, layer.Lit, depth, 0.0f, shown);
+	return(shown);
+}
+
+
+GpuVoxelCullCheck GpuVoxel_Check_Cull(void)
+{
+	GpuVoxelCullCheck check;
+	for (std::vector<LayerDraw> const & layers : _DirectLayers) {
+		for (LayerDraw const & drawn : layers) {
+			if (drawn.Shadow) {
+				continue;
+			}
+			check.Layers++;
+			if (!drawn.Culled) {
+				continue;
+			}
+			LayerDraw whole = drawn;
+			whole.Culled = false;
+			std::vector<GpuVoxelInstance> walk;
+			std::vector<GpuVoxelInstance> culled;
+			Walk_Layer(whole, walk);
+			Walk_Layer(drawn, culled);
+			check.Culled++;
+			check.Voxels += (long long)walk.size();
+			check.Kept += (long long)culled.size();
+			// Every pixel shows the same voxel exactly when the same voxels win a pixel, because the culled walk is
+			// a part of the whole one.
+			std::vector<GpuVoxelInstance> const all = Shown_Voxels(drawn, std::move(walk));
+			std::vector<GpuVoxelInstance> const part = Shown_Voxels(drawn, std::move(culled));
+			if (all.size() != part.size() || (!all.empty() && std::memcmp(all.data(), part.data(), all.size() * sizeof(GpuVoxelInstance)) != 0)) {
+				check.Differing++;
+			}
+		}
+	}
+	return(check);
 }
 
 
@@ -1087,6 +1192,7 @@ void GpuVoxel_Shutdown(void)
 	_LightIndex.clear();
 	_DirectLayers.clear();
 	_PaletteUploaded = false;
+	std::fill(std::begin(_ColourDraws), std::end(_ColourDraws), false);
 	_UnfitLogged = false;
 	_Ready = false;
 	_Failed = false;

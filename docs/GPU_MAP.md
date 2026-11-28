@@ -145,7 +145,7 @@ lines in the file.
 | `GpuVoxelSmooth` | `no` | With `GpuVoxels`, an object the GPU draws from its voxels turns to its exact facing instead of the nearest of 32. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelScale` | `0` | With `GpuVoxels`, 1 to 4: draws the map pass at that many times the map's pixels, with each voxel as its cube, so voxel objects stay sharp in a zoomed map view. 0, shown as **Auto**, takes the scale from the zoom: the screen pixels a map pixel covers, rounded to the nearest whole number from 1 to 4. A very large map view draws at a lower scale (Limits). See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
-| `GpuVoxelCull` | `no` | With `GpuVoxels`, `yes` leaves out the voxels their neighbours hide, which is faster for solid models and can leave specks in a vehicle. No row on the Graphics page. |
+| `GpuVoxelCull` | `yes` | With `GpuVoxels`, a voxel object drawn at one target pixel a map pixel is drawn without the voxels that those in front of them cover, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done). |
 | `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
 
 ## Limits

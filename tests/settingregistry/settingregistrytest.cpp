@@ -260,7 +260,7 @@ struct Old_Gpu
 	int GpuVoxelScale = 0;
 	int GpuVoxelLayerDepth = GPU_VOXEL_LAYER_DEPTH_SHARED;
 	int GpuVoxelCloak = GPU_VOXEL_CLOAK_TRANSLUCENT;
-	bool GpuVoxelCull = false;
+	bool GpuVoxelCull = true;
 	bool GpuVoxelVisibleSets = true;
 	bool GpuBlitGrouping = true;
 	bool SteadyVoxelPlacement = true;

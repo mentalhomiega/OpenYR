@@ -354,7 +354,7 @@ class OptionsClass {
 		// With GpuVoxels, a GpuVoxelLayerDepthMode and a GpuVoxelCloakMode.
 		int GpuVoxelLayerDepth;
 		int GpuVoxelCloak;
-		// With GpuVoxels and shared layer depth, the GPU leaves out the voxels that others of their layer hide.
+		// With GpuVoxels, the GPU leaves out the voxels that others of their layer hide, where the picture stays the same.
 		bool GpuVoxelCull;
 		// With GpuVoxels, a layer that stands still is drawn from the voxels of it that show, for the same picture.
 		bool GpuVoxelVisibleSets;

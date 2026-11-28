@@ -21376,7 +21376,7 @@ GpuVoxelCull:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: 'yes'
       declared_in: OptionsClass
       member: GpuVoxelCull
       source: code/optionsettings.cpp

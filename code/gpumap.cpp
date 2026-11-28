@@ -1985,11 +1985,18 @@ void GpuMap_Set_Blit_Grouping(bool group)
 }
 
 
+void GpuMap_Log_Cull_Check(void)
+{
+	GpuVoxelCullCheck const check = GpuVoxel_Check_Cull();
+	DebugString("GPU_CULL object layers %d culled %d voxels %lld kept %lld differing %d\n", check.Layers, check.Culled, check.Voxels, check.Kept, check.Differing);
+}
+
+
 void GpuMap_Log_Draws(void)
 {
 	GpuVoxelDrawCount const voxels = GpuVoxel_Draw_Count();
-	DebugString("GPU_DRAWS blits %d quad draws %d voxel layers %d from sets %d voxel draws %d vertices %lld\n", _DrawnBlits, _QuadDraws,
-		voxels.Layers, voxels.FromSets, voxels.Draws, voxels.Vertices);
+	DebugString("GPU_DRAWS blits %d quad draws %d voxel layers %d from sets %d culled %d voxel draws %d vertices %lld\n", _DrawnBlits, _QuadDraws,
+		voxels.Layers, voxels.FromSets, voxels.Culled, voxels.Draws, voxels.Vertices);
 }
 
 

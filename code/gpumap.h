@@ -124,8 +124,14 @@ bool GpuMap_Supported(void);
 void GpuMap_Set_Blit_Grouping(bool group);
 
 // Logs one GPU_DRAWS line for the pass the GPU drew last: its blits, the draw calls its quads took, and the layers,
-// draw calls and vertices of its voxel parts, with the layers drawn from a visible set.
+// draw calls and vertices of its voxel parts, with the layers drawn from a visible set and those drawn without their
+// hidden voxels.
 void GpuMap_Log_Draws(void);
+
+// Logs one GPU_CULL line for the pass the GPU drew last: its object layers, how many draw without their hidden voxels,
+// the voxels those layers have and keep, and how many of them would show another picture than their whole walk
+// (GpuVoxel_Check_Cull).
+void GpuMap_Log_Cull_Check(void);
 
 // Draws the map pass, and the voxel objects in it, at scale times the map's own pixels (1 to 4). A pass whose picture
 // at that scale would be over 16384 pixels a side or 2^27 pixels is drawn at the largest scale under both. Only the

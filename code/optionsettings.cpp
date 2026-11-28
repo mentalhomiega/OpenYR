@@ -143,7 +143,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 	},
 	{
 		.Section = "Video", .Key = "GpuVoxelCull",
-		.Flag = &OptionsClass::GpuVoxelCull, .Default = false,
+		.Flag = &OptionsClass::GpuVoxelCull, .Default = true,
 	},
 	{
 		.Section = "Video", .Key = "GpuVoxelVisibleSets",

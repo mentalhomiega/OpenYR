@@ -10,4 +10,4 @@ credit:
 - MentalHomiega
 ---
 
-[`GpuVoxelCull=yes`](/keys/gpuvoxelcull/) makes [`GpuVoxels=yes`](/keys/gpuvoxels/) leave out the voxels that their neighbours hide, which is faster for solid models and can leave specks in a vehicle's picture. The default `no` changes nothing.
+[`GpuVoxelCull`](/keys/gpuvoxelcull/) makes [`GpuVoxels=yes`](/keys/gpuvoxels/) leave out the voxels inside a solid model that the voxels in front of them cover. The picture is unchanged, and `yes` is the default. `GpuVoxelCull=no` draws every voxel.

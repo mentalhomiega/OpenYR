@@ -36,10 +36,22 @@ int Gpu_Voxel_Pass_Scale(int setting, double screen_zoom);
 // overwrites an earlier one that lands on the same pixel. Lit layers carry a normal byte per voxel.
 void Gpu_Voxel_Walk(VoxelFuncArgumentStruct const & arg, bool reversed, bool lit, std::vector<GpuVoxelInstance> & out);
 
-// Removes from a walk the voxels with a voxel next to them along each of I, J and K, and keeps the order of the rest.
-// A walk runs toward the viewer along its three axes, so those neighbours cover the three sides of a voxel's cube that
-// face the viewer in every view of the walk's orientation.
-void Gpu_Voxel_Cull_Hidden(std::vector<GpuVoxelInstance> & voxels);
+// Removes from the walk of a layer of sizes voxels along I, J and K each voxel whose seven neighbours one step on
+// along one, two or all three of I, J and K are in the layer with a colour that draws, and keeps the order of the
+// rest. draws names the colours that never come out as the transparent index 0. The seven are walked after the voxel,
+// and none is farther from the viewer while the walk nears the viewer (Gpu_Voxel_Walk_Nears), so each of them wins a
+// pixel it shares with the voxel.
+void Gpu_Voxel_Cull_Hidden(std::vector<GpuVoxelInstance> & voxels, int const (&sizes)[3], bool const (&draws)[VOXEL_PALETTE_SIZE]);
+
+// True when, under projection at scale 1, every pixel on the line of a voxel Gpu_Voxel_Cull_Hidden removes is also on
+// the line of one of its seven neighbours, wherever inside its pixel the voxel falls. The culled walk then draws the
+// picture of the whole walk, by drawing order and by any depth that does not grow along I, J or K. False for a lit
+// layer that runs past an end of the buffer's 16-bit row position.
+bool Gpu_Voxel_Cull_Holds(Vector3i16 const (&projection)[4], bool lit, int const (&sizes)[3]);
+
+// True when the prepared layer's view depth does not fall along any axis of its walk, so that under
+// Gpu_Voxel_Shared_Depth a voxel is never nearer than the voxel one step on.
+bool Gpu_Voxel_Walk_Nears(VoxelRenderStruct const & object);
 
 // Lists one voxel for each occupied column of a shadow's layer, with K 0, colour 1 and normal 0, in the order
 // VoxelLibrary::Render_Shadow stamps them.

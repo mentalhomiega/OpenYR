@@ -76,28 +76,140 @@ void Gpu_Voxel_Walk(VoxelFuncArgumentStruct const & arg, bool reversed, bool lit
 }
 
 
-/// <summary>
-/// Removes the voxels of a walk that its orientation hides behind their neighbours.
-/// </summary>
-void Gpu_Voxel_Cull_Hidden(std::vector<GpuVoxelInstance> & voxels)
+// Gpu_Voxel_Cull_Hidden asks for seven voxels beside a voxel: those one step on along one, two or all three axes.
+static int const CULL_NEIGHBOURS = 7;
+
+static int Cull_Step(int neighbour, int axis)
 {
-	int sizes[3] = { 0, 0, 0 };
-	for (GpuVoxelInstance const & voxel : voxels) {
-		sizes[0] = std::max<int>(sizes[0], voxel.I + 1);
-		sizes[1] = std::max<int>(sizes[1], voxel.J + 1);
-		sizes[2] = std::max<int>(sizes[2], voxel.K + 1);
+	return(((neighbour + 1) >> axis) & 1);
+}
+
+
+/// <summary>
+/// Removes the voxels of a walk that have a voxel of a colour that draws at each of the seven places one step on.
+/// </summary>
+void Gpu_Voxel_Cull_Hidden(std::vector<GpuVoxelInstance> & voxels, int const (&sizes)[3], bool const (&draws)[VOXEL_PALETTE_SIZE])
+{
+	if (sizes[0] <= 0 || sizes[1] <= 0 || sizes[2] <= 0) {
+		return;
 	}
 	std::vector<unsigned char> filled((std::size_t)sizes[0] * sizes[1] * sizes[2], 0);
 	auto const place = [&sizes](int i, int j, int k) {
 		return(((std::size_t)k * sizes[1] + j) * sizes[0] + i);
 	};
 	for (GpuVoxelInstance const & voxel : voxels) {
-		filled[place(voxel.I, voxel.J, voxel.K)] = 1;
+		// A column whose runs pass the layer's height has voxels outside the box, which have no place here.
+		if (draws[voxel.Colour] && voxel.I < sizes[0] && voxel.J < sizes[1] && voxel.K < sizes[2]) {
+			filled[place(voxel.I, voxel.J, voxel.K)] = 1;
+		}
 	}
 	std::erase_if(voxels, [&](GpuVoxelInstance const & voxel) {
-		return(voxel.I + 1 < sizes[0] && voxel.J + 1 < sizes[1] && voxel.K + 1 < sizes[2]
-			&& filled[place(voxel.I + 1, voxel.J, voxel.K)] && filled[place(voxel.I, voxel.J + 1, voxel.K)] && filled[place(voxel.I, voxel.J, voxel.K + 1)]);
+		if (voxel.I + 1 >= sizes[0] || voxel.J + 1 >= sizes[1] || voxel.K + 1 >= sizes[2]) {
+			return(false);
+		}
+		for (int neighbour = 0; neighbour < CULL_NEIGHBOURS; neighbour++) {
+			if (!filled[place(voxel.I + Cull_Step(neighbour, 0), voxel.J + Cull_Step(neighbour, 1), voxel.K + Cull_Step(neighbour, 2))]) {
+				return(false);
+			}
+		}
+		return(true);
 	});
+}
+
+
+// The positions inside a pixel, in 1/256 pixels from its top left, at which one neighbour's line covers the pixel.
+struct CullSpan
+{
+	int Left;
+	int Right;
+	int Top;
+	int Bottom;
+};
+
+
+// True when the spans together hold every position inside a pixel, 0 to 255 each way.
+static bool Spans_Cover_Pixel(CullSpan const (&spans)[CULL_NEIGHBOURS])
+{
+	int const side = 256;
+	int cuts[2 * CULL_NEIGHBOURS + 2] = { 0, side };
+	int count = 2;
+	for (CullSpan const & span : spans) {
+		cuts[count++] = std::clamp(span.Top, 0, side);
+		cuts[count++] = std::clamp(span.Bottom, 0, side);
+	}
+	std::sort(cuts, cuts + count);
+	for (int cut = 0; cut + 1 < count; cut++) {
+		int const top = cuts[cut];
+		int const bottom = cuts[cut + 1];
+		if (top == bottom) {
+			continue;
+		}
+		// Between two cuts the same spans reach across, so the rows are covered when those join up from left to right.
+		int reach = 0;
+		while (reach < side) {
+			int next = reach;
+			for (CullSpan const & span : spans) {
+				if (span.Top <= top && span.Bottom >= bottom && span.Left <= reach) {
+					next = std::max(next, span.Right);
+				}
+			}
+			if (next == reach) {
+				return(false);
+			}
+			reach = next;
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Says whether a walk without its hidden voxels draws the whole walk's picture under the projection at scale 1.
+/// </summary>
+bool Gpu_Voxel_Cull_Holds(Vector3i16 const (&projection)[4], bool lit, int const (&sizes)[3])
+{
+	if (lit) {
+		// A lit voxel's second pixel is clipped at the end of a buffer row, so the voxel left of a removed one has to
+		// be on the same row: the layer may not run past either end of the 16-bit row position.
+		int left = (unsigned short)projection[0].I;
+		int right = left;
+		for (int axis = 0; axis < 3; axis++) {
+			int const across = (std::max(sizes[axis], 1) - 1) * (short)projection[axis + 1].I;
+			left += std::min(across, 0);
+			right += std::max(across, 0);
+		}
+		if (left < 0 || right > USHRT_MAX) {
+			return(false);
+		}
+	}
+	// A removed voxel can fall anywhere inside its pixel. A neighbour's line starts in the pixel its own position
+	// falls in, so it covers the removed voxel's pixel over a rectangle of those positions, and the seven rectangles
+	// have to hold every position. A lit voxel's line is two pixels long: its first pixel is also covered by a line
+	// that starts one pixel to the left, and its second by a line that starts in either of the two.
+	CullSpan first[CULL_NEIGHBOURS];
+	CullSpan second[CULL_NEIGHBOURS];
+	for (int neighbour = 0; neighbour < CULL_NEIGHBOURS; neighbour++) {
+		int x = 0;
+		int y = 0;
+		for (int axis = 0; axis < 3; axis++) {
+			x += Cull_Step(neighbour, axis) * (short)projection[axis + 1].I;
+			y += Cull_Step(neighbour, axis) * (short)projection[axis + 1].J;
+		}
+		// Positions wrap at 16 bits, as the drawer's do.
+		x = (short)x;
+		y = (short)y;
+		first[neighbour] = CullSpan{ (lit ? -256 : 0) - x, 256 - x, -y, 256 - y };
+		second[neighbour] = CullSpan{ -x, 512 - x, -y, 256 - y };
+	}
+	return(Spans_Cover_Pixel(first) && (!lit || Spans_Cover_Pixel(second)));
+}
+
+
+bool Gpu_Voxel_Walk_Nears(VoxelRenderStruct const & object)
+{
+	VoxelRenderOrientation const & orientation = VoxelRenderOrientations[object.AnchorCornerIndex];
+	float const origin = object.BoxCorner[orientation.Corner0].Z;
+	return(object.BoxCorner[orientation.CornerX].Z >= origin && object.BoxCorner[orientation.CornerY].Z >= origin && object.BoxCorner[orientation.CornerZ].Z >= origin);
 }
 
 

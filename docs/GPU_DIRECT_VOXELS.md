@@ -1117,7 +1117,7 @@ removed in stage 8; the game ignores it in an existing `RA2MD.INI`.
 | `GpuVoxelLayerDepth` | `Ordered`, `Shared` | `Shared` | Added in stage 1: a developer key with no row; `Ordered` is the exact mode the checks use |
 | `GpuVoxelCloak` | `Translucent`, `Ripple` | `Translucent` | Added after stage 4: a developer key with no row; `Ripple` needs `GpuVoxels=yes` |
 | `GpuVoxelVisibleSets` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. At scale 1 a layer that keeps its projection is drawn from the voxels of its walk that show; the picture is the same |
-| `GpuVoxelCull` | `yes`, `no` | `no` | Added with the cost work: a developer key with no row. Leaves out every voxel with a neighbour on each side that faces the viewer; faster for solid models, and it can leave specks in a vehicle |
+| `GpuVoxelCull` | `yes`, `no` | `yes` | Added with the cost work and made exact after it ("An exact cull"): a developer key with no row. At scale 1 a layer is drawn without the voxels whose seven neighbours toward the viewer cover them; the picture is the same |
 | `GpuBlitGrouping` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. A pass with voxel parts draws the blits of one program and state together where the picture allows |
 | `GpuVoxelSmoothTilt` | `yes`, `no` | `no` | Later |
 | `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini`, and per type in `artmd.ini` | `Row`, `Voxel` | `Row` | Later mod key: the row test as now, or the per-voxel footprint depth. A mod sets it because its `ZFudge*` values decide whether `Voxel` looks right |

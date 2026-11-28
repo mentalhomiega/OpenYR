@@ -39,8 +39,8 @@ void GpuVoxel_Set_Shared_Depth(bool shared);
 void GpuVoxel_Set_Cloak_Ripple(bool ripple);
 bool GpuVoxel_Cloak_Ripple(void);
 
-// With cull (GpuVoxelCull=yes) and shared depth, a layer is drawn without the voxels its orientation hides behind
-// their neighbours (Gpu_Voxel_Cull_Hidden).
+// With cull (GpuVoxelCull=yes), a layer is drawn at scale 1 without the voxels its neighbours hide
+// (Gpu_Voxel_Cull_Hidden) whenever its projection leaves the picture as it is (Gpu_Voxel_Cull_Holds).
 void GpuVoxel_Set_Cull_Hidden(bool cull);
 
 // With visible (GpuVoxelVisibleSets=yes), a layer that keeps its projection is drawn at scale 1 from the voxels of its
@@ -88,15 +88,32 @@ struct GpuVoxelDirectBlit
 void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind);
 
 // What the voxel draws submitted since the last GpuVoxel_Submit hold: the layers, how many of them were drawn from a
-// visible set, the draw calls and their vertices.
+// visible set and how many without their hidden voxels, the draw calls and their vertices.
 struct GpuVoxelDrawCount
 {
 	int Layers = 0;
 	int FromSets = 0;
+	int Culled = 0;
 	int Draws = 0;
 	long long Vertices = 0;
 };
 
 GpuVoxelDrawCount GpuVoxel_Draw_Count(void);
+
+// What GpuVoxel_Check_Cull found in the object layers of the pass GpuVoxel_Submit took last: the layers, how many of
+// them draw without their hidden voxels, the voxels of those layers' whole walks and how many of them the culled walks
+// keep, and the culled layers whose picture differs from their whole walk's.
+struct GpuVoxelCullCheck
+{
+	int Layers = 0;
+	int Culled = 0;
+	long long Voxels = 0;
+	long long Kept = 0;
+	int Differing = 0;
+};
+
+// Draws each culled layer of the last pass on the CPU, as its whole walk and as its culled walk, and compares which
+// voxel each pixel shows. Call it between passes; it walks every culled layer twice.
+GpuVoxelCullCheck GpuVoxel_Check_Cull(void);
 
 void GpuVoxel_Shutdown(void);
