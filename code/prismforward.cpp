@@ -12,7 +12,6 @@
 #include "prismforward.h"
 
 #include "armortypes.h"
-#include "audio.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccini.h"
@@ -24,10 +23,12 @@
 #include "laser.h"
 #include "objectkeyrules.h"
 #include "rules.h"
+#include "voc.h"
 #include "weapon.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <utility>
 
 
@@ -257,7 +258,7 @@ void BuildingClass::Ares_Prism_Support(void)
 			}
 		}
 		if (weapon->Sound.Count() > 0) {
-			Sound_Effect(weapon->Sound[Sim_Random_Pick(0, weapon->Sound.Count() - 1)], Center_Coord());
+			Sound_Effect((VocType)weapon->Sound[Sim_Random_Pick(0, weapon->Sound.Count() - 1)], Center_Coord());
 		}
 		Arm = weapon->ROF;
 	}

@@ -18,8 +18,10 @@
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
+#include "infatype.h"
 #include "rules.h"
 #include "techtype.h"
+#include "unittype.h"
 
 #include <string>
 #include <vector>
