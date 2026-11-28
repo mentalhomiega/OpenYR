@@ -490,6 +490,10 @@ class RulesClass
 		// a permanent capture that replaces it, skips the release sound.
 		bool IsRemoveMindControlSilent;
 		bool IsMindControlPermanentReplaceSilent;
+		// RadialIndicatorVisibility (Phobos): the houses, as seen from a structure's owner, that see its radial indicator
+		// besides the owner. Read only when set, which also shows the indicator to observers.
+		bool IsRadialIndicatorVisibilitySet;
+		unsigned RadialIndicatorVisibility;
 		VocType MasterMindOverloadDeathSound;
 		// Mind control: how long the link line shows after a capture.
 		int MindControlAttackLineFrames;

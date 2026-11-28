@@ -9082,6 +9082,19 @@ static void Wrench_Step(StepType const & step)
 }
 
 
+// radial <TypeID>: writes each structure of that type with its owner and whether the player sees its radial indicator.
+static void Radial_Step(StepType const & step)
+{
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (!building->IsInLimbo && stricmp(building->Class->Name(), step.Argument.c_str()) == 0) {
+			DebugString("AUTOTEST   radial %s at %d,%d owner %s shown %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
+				building->House->Class->Name(), (int)building->Is_Radial_Indicator_Shown());
+		}
+	}
+}
+
+
 static void Exp_Step(StepType const & step)
 {
 	for (int index = 0; index < Technos.Count(); index++) {
@@ -9263,6 +9276,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cellattack", Cellattack_Step},
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
+		{"radial", Radial_Step},
 		{"attackvoice", Attackvoice_Step},
 		{"exp", Exp_Step},
 		{"fall", Fall_Step},

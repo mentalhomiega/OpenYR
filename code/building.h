@@ -603,6 +603,7 @@ class BuildingClass : public TechnoClass
 		void Draw_Defence_Range(void) const;
 		virtual void Draw_Wrench_Icon(Rect const & cliprect) const override;
 		bool Is_Wrench_Shown_To(HouseClass const * viewer) const;
+		bool Is_Radial_Indicator_Shown(void) const;
 		void Draw_Overlays(Point2D const & point, Rect const & cliprect) const;
 		void Begin_Mode(BStateType bstate);
 		virtual void Draw_Extras(Point2D &point, Rect &rect);

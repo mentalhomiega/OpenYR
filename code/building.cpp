@@ -160,6 +160,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobostarget.h"
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
@@ -12887,9 +12888,9 @@ void BuildingClass::Plot_On_Radar(void) const
 
 /// <summary>
 /// Draws this structure's range ring in its house's colour while it is selected, as
-/// BuildingClass::DrawRadialIndicator (0x456750) does. Only the owning player sees it, and only
-/// while the structure has power. A ConcentricRadialIndicator structure's ring blinks, and a
-/// second ring grows out from the centre to meet it about every two seconds.
+/// BuildingClass::DrawRadialIndicator (0x456750) does, to the players Is_Radial_Indicator_Shown
+/// names and only while the structure has power. A ConcentricRadialIndicator structure's ring
+/// blinks, and a second ring grows out from the centre to meet it about every two seconds.
 /// </summary>
 void BuildingClass::Draw_Radial_Indicator(void) const
 {
@@ -12902,7 +12903,7 @@ void BuildingClass::Draw_Radial_Indicator(void) const
 		range = Class->RadialIndicatorRadius;
 	}
 	// gamemd tests the structure's own switch here, not its power supply (BuildingClass::DrawRadialIndicator, 0x456750).
-	if (range <= 0 || !IsOn || !House->Is_Player_Control()) {
+	if (range <= 0 || !IsOn || !Is_Radial_Indicator_Shown()) {
 		return;
 	}
 
@@ -12930,6 +12931,23 @@ void BuildingClass::Draw_Radial_Indicator(void) const
 	if (pulse > 32) {
 		TacticalMap->Draw_Range_Ring_Pixels(Center_Coord(), pulse, color);
 	}
+}
+
+
+/// <summary>
+/// Does the local player see this structure's radial indicator? The owning player does. With [AudioVisual]
+/// RadialIndicatorVisibility set (Phobos), so does an observer, and a player whose house the list allows as seen from
+/// the structure's owner.
+/// </summary>
+bool BuildingClass::Is_Radial_Indicator_Shown(void) const
+{
+	if (House->Is_Player_Control()) {
+		return(true);
+	}
+	if (!Rule->IsRadialIndicatorVisibilitySet || PlayerPtr == NULL) {
+		return(false);
+	}
+	return(PlayerPtr->IsObserver || Phobos_House_Allowed(Rule->RadialIndicatorVisibility, House, PlayerPtr));
 }
 
 

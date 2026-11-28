@@ -38823,6 +38823,24 @@ RadialIndicatorRadius:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+RadialIndicatorVisibility:
+  key: RadialIndicatorVisibility
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: PhobosRules::HOUSE_ALLIES
+      declared_in: RulesClass
+      member: RadialIndicatorVisibility
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Radiation:
   key: Radiation
   scopes:

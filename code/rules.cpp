@@ -49,6 +49,7 @@
 #include "always.h"
 
 #include "armortypes.h"
+#include "phobostarget.h"
 #include "rules.h"
 #include "mpmode.h"
 
@@ -537,6 +538,8 @@ RulesClass::RulesClass(void) :
 	MindClearedSound(VOC_NONE),
 	IsRemoveMindControlSilent(false),
 	IsMindControlPermanentReplaceSilent(false),
+	IsRadialIndicatorVisibilitySet(false),
+	RadialIndicatorVisibility(PhobosRules::HOUSE_ALLIES),
 	MasterMindOverloadDeathSound(VOC_NONE),
 	MindControlAttackLineFrames(0),
 	OverloadCount(),
@@ -1506,6 +1509,10 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		MindClearedSound = ini.Get_VocType(AUDIOVISUAL, "MindClearedSound", MindClearedSound);
 		IsRemoveMindControlSilent = ini.Get_Bool(AUDIOVISUAL, "RemoveMindControl.Silent", IsRemoveMindControlSilent);
 		IsMindControlPermanentReplaceSilent = ini.Get_Bool(AUDIOVISUAL, "MindControl.Permanent.ReplaceSilent", IsMindControlPermanentReplaceSilent);
+		if (ini.Is_Present(AUDIOVISUAL, "RadialIndicatorVisibility")) {
+			IsRadialIndicatorVisibilitySet = true;
+			RadialIndicatorVisibility = Get_Affected_Houses(ini, AUDIOVISUAL, "RadialIndicatorVisibility", RadialIndicatorVisibility);
+		}
 		MasterMindOverloadDeathSound = ini.Get_VocType(AUDIOVISUAL, "MasterMindOverloadDeathSound", MasterMindOverloadDeathSound);
 		ChronoOutSound = ini.Get_VocType(AUDIOVISUAL, "ChronoOutSound", ChronoOutSound);
 		LetsDoTheTimeWarpOutAgain = ini.Get_VocType(AUDIOVISUAL, "LetsDoTheTimeWarpOutAgain", LetsDoTheTimeWarpOutAgain);
@@ -3409,6 +3416,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MindClearedSound);
 	stream.Serialize(IsRemoveMindControlSilent);
 	stream.Serialize(IsMindControlPermanentReplaceSilent);
+	stream.Serialize(IsRadialIndicatorVisibilitySet);
+	stream.Serialize(RadialIndicatorVisibility);
 	stream.Serialize(MasterMindOverloadDeathSound);
 	stream.Serialize(MindControlAttackLineFrames);
 	stream.Serialize(OverloadCount);
