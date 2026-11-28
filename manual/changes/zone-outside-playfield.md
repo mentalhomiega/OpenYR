@@ -3,8 +3,8 @@ title: Give a cell outside the playfield no movement zone instead of reading pas
 category: fix
 release: 0.2.0
 targets:
-- type: format
-  id: scenario-terrain
+- type: system
+  id: movement-and-terrain
   effect: changed
 credit:
 - MentalHomiega
