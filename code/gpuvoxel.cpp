@@ -265,6 +265,10 @@ void Gpu_Voxel_Visible(std::vector<GpuVoxelInstance> const & walk, Vector3i16 co
 
 bool Gpu_Voxel_Visible_Holds(float const (&made)[3], float const (&now)[3])
 {
+	// A layer that stands still asks with the steps its list was made under.
+	if (made[0] == now[0] && made[1] == now[1] && made[2] == now[2]) {
+		return(true);
+	}
 	float const made_length = std::sqrt(made[0] * made[0] + made[1] * made[1] + made[2] * made[2]);
 	float const now_length = std::sqrt(now[0] * now[0] + now[1] * now[1] + now[2] * now[2]);
 	if (!(made_length > 0.0f) || !(now_length >= made_length * 0.5f)) {

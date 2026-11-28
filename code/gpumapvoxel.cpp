@@ -113,6 +113,8 @@ static int const LIGHT_ROWS = PALETTE_ROWS - LIGHT_FIRST;
 // The tables in the palette texture's rows from LIGHT_FIRST, in row order, and the rows that hold a table of each hash.
 static std::vector<unsigned char> _Lights;
 static std::unordered_multimap<std::uint64_t, int> _LightIndex;
+// Counts the emptyings of the lighting rows, as _StoreEpoch does for the model texture.
+static int _LightEpoch = 0;
 
 // The place of a layer's voxels in the model texture, counted in voxels from its start.
 struct ModelSlot
@@ -142,6 +144,8 @@ struct VisibleSet
 
 static std::unordered_map<std::uint64_t, VisibleSet> _Visible;
 static int _VisiblePass = 0;
+// Counts the times sets were forgotten, so a set found in an earlier pass can be told from one that is gone.
+static int _VisibleEpoch = 0;
 static GpuVoxelDrawCount _DrawCount;
 // Set when a set did not fit the model texture, which the next pass then empties, at most once in
 // VISIBLE_KEEP_PASSES passes, so that sets no layer uses any more make room.
@@ -165,12 +169,17 @@ static std::unordered_map<std::uint64_t, int> _ModelSizes;
 static int _Refusals = 0;
 
 
+// Counts the emptyings of the model texture, so a place in it kept from an earlier pass can be told from a stale one.
+static int _StoreEpoch = 0;
+
 // Forgets every walk and visible set in the model texture, so the next pass loads its layers again.
 static void Empty_Model_Store(void)
 {
 	_Models.clear();
 	_Visible.clear();
 	_ModelNext = 0;
+	_StoreEpoch++;
+	_VisibleEpoch++;
 }
 
 // The place of a layer's faces in the face texture: its first face, and where each direction's faces start after it.
@@ -365,6 +374,8 @@ static void Upload_Palette(void)
 }
 
 
+struct PreparedLayers;
+
 // One layer of a part as the shader draws it.
 struct LayerDraw
 {
@@ -385,7 +396,42 @@ struct LayerDraw
 	// The prepared layer of an object, NULL for a shadow, and its place in the part's depth.
 	VoxelRenderStruct const * Object = NULL;
 	GpuVoxelLayerDepth Depth;
+	// The layer's copy in the layers kept for its prepared object. In that copy, Slot is the layer's walk in the model
+	// store while SlotEpoch is _StoreEpoch, and Set the place of its visible set while SetEpoch is _VisibleEpoch.
+	PreparedLayers * Kept = NULL;
+	int KeptIndex = 0;
+	int SlotEpoch = -1;
+	VisibleSet * Set = NULL;
+	int SetEpoch = -1;
 };
+
+// The layers of one prepared object, kept from pass to pass with what a pass would otherwise work out again for each
+// part that shows the object: the layers' setups, the lighting row of the object's table and the layers' places in the
+// model store. A prepared object never changes, and objects that look the same share one.
+struct PreparedLayers
+{
+	// Holding the object keeps its address from naming another one.
+	GpuVoxelPreparedRef Prepared;
+	std::vector<LayerDraw> Layers;
+	// What the layers were made under: the scale, the cull and depth settings and the drawers' switches.
+	int Scale = 0;
+	int Settings = -1;
+	bool Lighting = false;
+	bool ZBuffer = false;
+	// The palette texture row of the object's lighting table while LightEpoch is _LightEpoch.
+	int LightRow = IDENTITY_LIGHT_ROW;
+	int LightEpoch = -1;
+	// The pass that asked for the layers last.
+	int LastPass = 0;
+};
+
+static std::unordered_map<GpuVoxelPrepared const *, PreparedLayers> _Prepared;
+// Counts the changes of the settings that decide a layer's key.
+static int _LayerSettings = 0;
+// Past this many prepared objects, those no pass asked for in the last PREPARED_KEEP_PASSES are forgotten. An object
+// that turns is prepared anew for every pass, so the unused ones do not wait as long as visible sets do.
+static std::size_t const PREPARED_KEPT = 2048;
+static int const PREPARED_KEEP_PASSES = 8;
 
 // The layers of each part of the pass GpuVoxel_Submit took last, in the list's order; empty for a part no blit shows.
 static std::vector<std::vector<LayerDraw>> _DirectLayers;
@@ -394,6 +440,23 @@ static ModelSlot const * Find_Slot(std::uint64_t key)
 {
 	auto const found = _Models.find(key);
 	return(found != _Models.end() ? &found->second : NULL);
+}
+
+
+// The layer's walk in the model store, or NULL while the store lacks it. The store is searched once for each of its
+// emptyings; after that the kept layer answers.
+static ModelSlot const * Walk_Slot(LayerDraw const & layer)
+{
+	LayerDraw & kept = layer.Kept->Layers[layer.KeptIndex];
+	if (kept.SlotEpoch != _StoreEpoch) {
+		ModelSlot const * const slot = Find_Slot(layer.Key);
+		if (slot == NULL) {
+			return(NULL);
+		}
+		kept.Slot = *slot;
+		kept.SlotEpoch = _StoreEpoch;
+	}
+	return(&kept.Slot);
 }
 
 
@@ -432,7 +495,7 @@ static bool Load_Models(std::vector<std::vector<LayerDraw>> const & parts)
 		long long needed = 0;
 		for (std::vector<LayerDraw> const & part : parts) {
 			for (LayerDraw const & layer : part) {
-				if (Find_Slot(layer.Key) != NULL || !missing.emplace(layer.Key, &layer).second) {
+				if (Walk_Slot(layer) != NULL || !missing.emplace(layer.Key, &layer).second) {
 					continue;
 				}
 				auto size = _ModelSizes.find(layer.Key);
@@ -525,6 +588,7 @@ static void Load_Faces(std::vector<std::vector<LayerDraw>> const & parts)
 
 void GpuVoxel_Set_Shared_Depth(bool shared)
 {
+	_LayerSettings += shared != _SharedDepth ? 1 : 0;
 	_SharedDepth = shared;
 }
 
@@ -537,6 +601,7 @@ void GpuVoxel_Set_Cloak_Ripple(bool ripple)
 
 void GpuVoxel_Set_Cull_Hidden(bool cull)
 {
+	_LayerSettings += cull != _CullHidden ? 1 : 0;
 	_CullHidden = cull;
 }
 
@@ -628,14 +693,13 @@ static bool Load_Lights(GpuDrawList const & list, std::vector<std::vector<LayerD
 		int const kept = (int)(_Lights.size() / VOXEL_PALETTE_SIZE);
 		bool fits = true;
 		for (std::size_t i = 0; i < parts.size() && fits; i++) {
-			int piece = -1;
-			int row = IDENTITY_LIGHT_ROW;
 			for (LayerDraw & layer : parts[i]) {
 				if (layer.Shadow || !layer.Lit) {
 					continue;
 				}
-				if (layer.Piece != piece) {
-					unsigned char const * table = list.Voxels[i].Pieces[layer.Piece].Prepared->Lighting;
+				PreparedLayers & prepared = *layer.Kept;
+				if (prepared.LightEpoch != _LightEpoch) {
+					unsigned char const * table = prepared.Prepared->Lighting;
 					std::uint64_t const hash = Hash_Words(FNV64_BASIS, table, VOXEL_PALETTE_SIZE);
 					int index = Find_Light(hash, table);
 					if (index < 0) {
@@ -647,10 +711,10 @@ static bool Load_Lights(GpuDrawList const & list, std::vector<std::vector<LayerD
 						_Lights.insert(_Lights.end(), table, table + VOXEL_PALETTE_SIZE);
 						_LightIndex.emplace(hash, index);
 					}
-					piece = layer.Piece;
-					row = LIGHT_FIRST + index;
+					prepared.LightRow = LIGHT_FIRST + index;
+					prepared.LightEpoch = _LightEpoch;
 				}
-				layer.LightRow = row;
+				layer.LightRow = prepared.LightRow;
 			}
 		}
 		if (fits) {
@@ -662,6 +726,7 @@ static bool Load_Lights(GpuDrawList const & list, std::vector<std::vector<LayerD
 		}
 		_Lights.clear();
 		_LightIndex.clear();
+		_LightEpoch++;
 		if (kept == 0) {
 			break;
 		}
@@ -713,34 +778,77 @@ static bool Cull_Wanted(LayerDraw const & layer, VoxelRenderStruct const & objec
 }
 
 
+// Lists the layers of a prepared object in drawing order: its shadows, then its objects.
+static void List_Layers(PreparedLayers & prepared, int scale)
+{
+	VoxelScene const & scene = prepared.Prepared->Scene;
+	prepared.Layers.clear();
+	for (VoxelShadowRenderStruct const & shadow : scene.Shadows) {
+		LayerDraw layer;
+		layer.Setup = shadow.VoxLib->Setup_Shadow(shadow, scene.Center);
+		layer.Key = Model_Key(shadow.VoxLib->Get_Serial(), shadow.Layer, shadow.Info, SHADOW_WALK);
+		// A shadow stamps two pixels a column, as a lit voxel does, with no shading.
+		layer.Lit = true;
+		layer.Reversed = false;
+		layer.Shadow = true;
+		prepared.Layers.push_back(layer);
+	}
+	for (VoxelRenderStruct const & object : scene.Objects) {
+		LayerDraw layer;
+		layer.Setup = object.VoxLib->Setup_Object(object, scene.Center);
+		layer.Lit = (layer.Setup.Function & 12) == 4;
+		layer.Reversed = (layer.Setup.Function & 1) != 0;
+		layer.Culled = Cull_Wanted(layer, object, scale);
+		layer.Key = Model_Key(object.VoxLib->Get_Serial(), object.Layer, object.Info, object.AnchorCornerIndex | (layer.Culled ? CULLED_WALK : 0));
+		layer.Shadow = false;
+		layer.Object = &object;
+		prepared.Layers.push_back(layer);
+	}
+	for (std::size_t i = 0; i < prepared.Layers.size(); i++) {
+		prepared.Layers[i].Kept = &prepared;
+		prepared.Layers[i].KeptIndex = (int)i;
+	}
+}
+
+
+// The layers kept for a prepared object, listed again when the scale, a setting that decides a layer's key or a
+// switch VoxelLibrary::Setup_Object reads is not what they were listed under.
+static PreparedLayers const & Kept_Layers(GpuVoxelPreparedRef const & object, int scale)
+{
+	PreparedLayers & prepared = _Prepared[object.get()];
+	bool const lighting = VoxelDrawSystem::EnableLighting != 0;
+	bool const zbuffer = VoxelDrawSystem::EnableZBuffer != 0;
+	if (prepared.Prepared != object || prepared.Scale != scale || prepared.Settings != _LayerSettings || prepared.Lighting != lighting || prepared.ZBuffer != zbuffer) {
+		prepared.Prepared = object;
+		prepared.Scale = scale;
+		prepared.Settings = _LayerSettings;
+		prepared.Lighting = lighting;
+		prepared.ZBuffer = zbuffer;
+		prepared.LightEpoch = -1;
+		List_Layers(prepared, scale);
+	}
+	prepared.LastPass = _VisiblePass;
+	return(prepared);
+}
+
+
+static void Forget_Old_Prepared(void)
+{
+	if (_Prepared.size() > PREPARED_KEPT) {
+		std::erase_if(_Prepared, [](auto const & entry) { return(entry.second.LastPass < _VisiblePass - PREPARED_KEEP_PASSES); });
+	}
+}
+
+
 // The layers of a part in drawing order: each piece's shadows, then its objects.
 static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part, int scale)
 {
 	std::vector<LayerDraw> layers;
 	for (std::size_t p = 0; p < part.Pieces.size(); p++) {
-		VoxelScene const & scene = part.Pieces[p].Prepared->Scene;
-		for (VoxelShadowRenderStruct const & shadow : scene.Shadows) {
-			LayerDraw layer;
-			layer.Setup = shadow.VoxLib->Setup_Shadow(shadow, scene.Center);
-			layer.Key = Model_Key(shadow.VoxLib->Get_Serial(), shadow.Layer, shadow.Info, SHADOW_WALK);
-			// A shadow stamps two pixels a column, as a lit voxel does, with no shading.
-			layer.Lit = true;
-			layer.Reversed = false;
-			layer.Shadow = true;
-			layer.Piece = (int)p;
-			layers.push_back(layer);
-		}
-		for (VoxelRenderStruct const & object : scene.Objects) {
-			LayerDraw layer;
-			layer.Setup = object.VoxLib->Setup_Object(object, scene.Center);
-			layer.Lit = (layer.Setup.Function & 12) == 4;
-			layer.Reversed = (layer.Setup.Function & 1) != 0;
-			layer.Culled = Cull_Wanted(layer, object, scale);
-			layer.Key = Model_Key(object.VoxLib->Get_Serial(), object.Layer, object.Info, object.AnchorCornerIndex | (layer.Culled ? CULLED_WALK : 0));
-			layer.Shadow = false;
-			layer.Piece = (int)p;
-			layer.Object = &object;
-			layers.push_back(layer);
+		PreparedLayers const & prepared = Kept_Layers(part.Pieces[p].Prepared, scale);
+		for (LayerDraw const & kept : prepared.Layers) {
+			layers.push_back(kept);
+			layers.back().Piece = (int)p;
 		}
 	}
 	return(layers);
@@ -782,6 +890,7 @@ static void Forget_Old_Visible_Sets(void)
 {
 	if (_Visible.size() > VISIBLE_SETS) {
 		std::erase_if(_Visible, [](auto const & entry) { return(entry.second.LastPass < _VisiblePass - VISIBLE_KEEP_PASSES); });
+		_VisibleEpoch++;
 	}
 }
 
@@ -793,11 +902,16 @@ static void Forget_Old_Visible_Sets(void)
 static void Use_Visible_Set(LayerDraw & layer, bool ordered, int & budget)
 {
 	Vector3i16 const (&projection)[4] = layer.Setup.Arg.TransformMatrix;
-	unsigned char const flags[2] = { (unsigned char)(layer.Lit ? 1 : 0), (unsigned char)(ordered ? 1 : 0) };
-	std::uint64_t hash = Fnv64_Add_Bytes(FNV64_BASIS, &layer.Key, sizeof(layer.Key));
-	hash = Fnv64_Add_Bytes(hash, projection, sizeof(projection));
-	hash = Fnv64_Add_Bytes(hash, flags, sizeof(flags));
-	VisibleSet & set = _Visible[hash];
+	LayerDraw & kept = layer.Kept->Layers[layer.KeptIndex];
+	if (kept.SetEpoch != _VisibleEpoch) {
+		unsigned char const flags[2] = { (unsigned char)(layer.Lit ? 1 : 0), (unsigned char)(ordered ? 1 : 0) };
+		std::uint64_t hash = Hash_Words(FNV64_BASIS, &layer.Key, sizeof(layer.Key));
+		hash = Hash_Words(hash, projection, sizeof(projection));
+		hash = Hash_Words(hash, flags, sizeof(flags));
+		kept.Set = &_Visible[hash];
+		kept.SetEpoch = _VisibleEpoch;
+	}
+	VisibleSet & set = *kept.Set;
 	if (set.LastPass < 0 || set.Layer != layer.Key || !Same_Projection(set.Projection, projection)) {
 		set = VisibleSet();
 		set.Layer = layer.Key;
@@ -851,7 +965,7 @@ static void Choose_Slots(std::vector<std::vector<LayerDraw>> & parts, int scale)
 	int budget = VISIBLE_PASS_BUDGET;
 	for (std::vector<LayerDraw> & layers : parts) {
 		for (LayerDraw & layer : layers) {
-			ModelSlot const * slot = Find_Slot(layer.Key);
+			ModelSlot const * slot = Walk_Slot(layer);
 			layer.Slot = slot != NULL ? *slot : ModelSlot{ 0, 0 };
 		}
 		// The shared depth of a layer decides its set; the ordered depth follows from the voxels the layers draw.
@@ -910,6 +1024,9 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 	}
 	// The palette decides whether a layer may be drawn without its hidden voxels.
 	Upload_Palette();
+	// The last pass's layers point into the kept ones, so they go first.
+	_DirectLayers.assign(list.Voxels.size(), std::vector<LayerDraw>());
+	Forget_Old_Prepared();
 	std::vector<std::vector<LayerDraw>> parts(list.Voxels.size());
 	std::size_t shown_parts = 0;
 	for (std::size_t i = 0; i < list.Voxels.size(); i++) {
@@ -921,7 +1038,6 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 	Perf_Count(PERF_COUNT_GPU_VOXEL_PARTS, list.Voxels.size());
 	Perf_Count(PERF_COUNT_GPU_VOXEL_DIRECT, shown_parts);
 
-	_DirectLayers.assign(list.Voxels.size(), std::vector<LayerDraw>());
 	_DrawCount = GpuVoxelDrawCount();
 	if (_VisibleFull && _VisiblePass - _VisibleEmptied >= VISIBLE_KEEP_PASSES) {
 		Empty_Model_Store();
@@ -1184,13 +1300,13 @@ void GpuVoxel_Shutdown(void)
 	Release_Handle(_FaceStore);
 	_Faces.clear();
 	_FaceNext = 0;
-	_Models.clear();
-	_Visible.clear();
+	Empty_Model_Store();
 	_VisibleFull = false;
-	_ModelNext = 0;
 	_Lights.clear();
 	_LightIndex.clear();
+	_LightEpoch++;
 	_DirectLayers.clear();
+	_Prepared.clear();
 	_PaletteUploaded = false;
 	std::fill(std::begin(_ColourDraws), std::end(_ColourDraws), false);
 	_UnfitLogged = false;
