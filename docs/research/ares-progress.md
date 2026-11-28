@@ -17,8 +17,8 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 470 (99.6%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 628 (78.4%) |
-| Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 704 |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 644 (80.4%) |
+| Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 720 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
 
@@ -35,24 +35,25 @@ The figures under "Read now" count the commits listed under [Not yet built or te
 
 ## Parts of done features still missing
 
-- `PrismForwarding.Intensity`, `PrismForwarding.Overpowerable` and the `AlternateFLH` beam origin are not read. A support weapon that is an electric bolt or a radiation beam draws no beam.
+- Prism forwarding: `PrismForwarding.Intensity` is read from the firing tower for every beam of its network, and each beam's gain counts the longest chain behind the tower that draws it. Both are our reading of the Ares page and need a black-box check.
+- Culling: the health is checked before the hit lands, as the stock squid checks it; whether Ares checks a conventional hit before or after its damage needs a black-box check.
+- Promotion types: only the locomotor and the passenger space are checked before a change. The other Ares refusals (an infantryman in a full transport, a gained temporal, mind control or parasite weapon) are not, and prerequisites are not checked again after a change.
 
 ## Other unread Ares tags
 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
-1. Veterancy, experience and bounty: `Promote.VeteranType`, `Promote.EliteType`, `Promote.VeteranExperience`, `Promote.EliteExperience`, `Promote.IncludePassengers`, `Culling.*`.
-2. Small per-type switches: `ImmuneToBerserk`, `Berserk.ROFMultiplier`, `ImmuneToSaboteurs`, `Cloakable.Deployed`, `Cloakable.Powered`, `CloakHeight`, `Damage.Deployed`, `QuickExit`, `RetargetSelf`, `TypeSelectUseDeploy`, `VoiceAirstrikeAbort`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
-3. Weapons and warheads: `IvanBomb.DeathBomb`, `IvanBomb.DeathBombOnAllies`, `IvanBomb.CanDetonateDeathBomb`, `IvanBomb.FlickerRate`, `Beam.IsHouseColor`, `Wave.IsHouseColor`, `Wave.IsLaser`, `Bolt.ParticleSystem`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `DamageAirConsiderBridges`, `BridgeAbsoluteDestroyer`, `IonCannon.*`, `SolidLevel`.
-4. Superweapons: `SW.AnimationVisibility`, `HunterSeeker.AscentSpeed`, `HunterSeeker.DescentSpeed`, `HunterSeeker.DescendProximity`, `HunterSeeker.DetonateProximity`, `HunterSeeker.EmergeSpeed`, `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes`.
-5. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `FactoryPlant.Multiplier`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.KeepRadar`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `UnitsUnsellable`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
-6. Harvesters: `Harvester.KickDelay`, `Harvester.LongScan`, `Harvester.ShortScan`, `Harvester.ScanCorrection`, `Harvester.TooFarDistance`.
-7. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `ExplosionDamage`, `ExplosionWarhead`, `OverlayExplodeThreshold`, `Heal.*`.
-8. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
-9. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`, `ClonedAs`.
-10. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `YuriLoad`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
+1. Small per-type switches: `ImmuneToSaboteurs`, `Cloakable.Deployed`, `Cloakable.Powered`, `CloakHeight`, `Damage.Deployed`, `QuickExit`, `RetargetSelf`, `TypeSelectUseDeploy`, `VoiceAirstrikeAbort`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
+2. Weapons and warheads: `IvanBomb.DeathBomb`, `IvanBomb.DeathBombOnAllies`, `IvanBomb.CanDetonateDeathBomb`, `IvanBomb.FlickerRate`, `Wave.IsHouseColor`, `Wave.IsLaser`, `Bolt.ParticleSystem`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `DamageAirConsiderBridges`, `BridgeAbsoluteDestroyer`, `IonCannon.*`, `SolidLevel`.
+3. Superweapons: `SW.AnimationVisibility`, `HunterSeeker.AscentSpeed`, `HunterSeeker.DescentSpeed`, `HunterSeeker.DescendProximity`, `HunterSeeker.DetonateProximity`, `HunterSeeker.EmergeSpeed`, `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes`.
+4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `FactoryPlant.Multiplier`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.KeepRadar`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `UnitsUnsellable`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+5. Harvesters: `Harvester.KickDelay`, `Harvester.LongScan`, `Harvester.ShortScan`, `Harvester.ScanCorrection`, `Harvester.TooFarDistance`.
+6. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `ExplosionDamage`, `ExplosionWarhead`, `OverlayExplodeThreshold`, `Heal.*`.
+7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
+8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`, `ClonedAs`.
+9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `YuriLoad`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
 
-The remaining unread names (`AllowHiResModes`, `DirectX.Force`, `ares.csf`, `debug.log`, `except.txt`, `FA2Ext.dll`) are files, obsolete settings or launcher options with no game rule to implement.
+The remaining unread names (`AllowHiResModes`, `DirectX.Force`, `ares.csf`, `debug.log`, `except.txt`, `FA2Ext.dll`, and `PrismForwarding.MyHeight`, which Ares 3.0 removed) are files, obsolete settings or launcher options with no game rule to implement.
 
 ## Behaviour changes without a tag
 
@@ -78,7 +79,15 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Add Ares prism forwarding networks under Ares rules | `PrismForwarding` and eleven `PrismForwarding.*` keys | `tests/prismrules`, `ares-prism-forwarding.txt` | not built |
 | Include the headers the secret lab and prism files use | - | - | not built |
 | Catalog the prism forwarding and tunnel network reads | - | `manage.py update` | update passes; `check` not run |
+| Tick the Ares tags the tunnel, prism and storage work reads | - | - | done |
+| Update the Ares progress page for the tunnel, prism and storage work | - | - | done |
+| Read Ares prism Intensity, AlternateFLH beams and bolt or rad support | `PrismForwarding.Intensity`, `AlternateFLH0`/`AlternateFLH1` as beam origins, `Overpowerable` on firing towers, bolt and radiation support weapons | `tests/prismrules`, `ares-prism-forwarding.txt` | not built |
+| Read the Ares Culling thresholds and cull on any weapon under Ares rules | `Culling.RookieBelowHealth`, `Culling.VeteranBelowHealth`, `Culling.EliteBelowHealth`, `Culling.Chance`, `Culling.RookieChance`, `Culling.VeteranChance`, `Culling.EliteChance` | `tests/objectkeyrules`, `ares-culling.txt` | not built |
+| Change type on promotion with Ares Promote.VeteranType and EliteType | `Promote.VeteranType`, `Promote.EliteType`, `Promote.VeteranExperience`, `Promote.EliteExperience` | `ares-promote-types.txt` | not built |
+| Give passengers the transport's rank with Ares Promote.IncludePassengers | `Promote.IncludePassengers` | `ares-promote-passengers.txt` | not built |
+| Read Ares ImmuneToBerserk and Berserk.ROFMultiplier | `ImmuneToBerserk`, `Berserk.ROFMultiplier` | `ares-berserk-keys.txt` | not built |
+| Draw radiation beams in the house colour with Ares Beam.IsHouseColor | `Beam.IsHouseColor` | `ares-beam-house-color.txt` (window shots) | not built |
 
 ## Not yet built or tested
 
-Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them.
+Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them; the later commits add saved members within that revision. The stock-sensitive changes to check first are the giant squid's culling, now through `TechnoClass::Is_Culled_By` with defaults that must give the stock result and no random draw, the berserk reload time, now through `Berserk.ROFMultiplier` with the `[CombatDamage]` fallback, and the promotion rank check, which now stores the rank after any `Promote.*Experience`.
