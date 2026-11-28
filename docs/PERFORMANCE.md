@@ -792,6 +792,8 @@ With `GpuVoxels=yes`, a pass whose voxel layers do not fit the model texture is 
 
 A map pass that holds a draw the GPU record cannot replay is drawn in software, and the `GPU_RENDER` line counts it under `fallback`. `OPENYR_GPU_WHY=1` logs, for one such pass in 150, a `GPU_WHY frame` line with the counts and up to 12 `GPU_WHY kind` lines: the call stack of a surface lock no recorded blit accounts for (kind 0) or of a blit whose blitter has no `Describe` (kind 1), as addresses relative to the module base, to look up in `Game.map` at base 0x400000. `GPU_WHY blitter` names the blitter class. Two such draws were found this way on a large Mental Omega mission and now go to the GPU: the searchlight's depth glow lines, recorded as a light of the line's strength, and the rank insignia, drawn with `RLEBlitTransXlat`, which lacked `Describe`. A third was the flying text (the credits and damage numbers over objects), printed with `BitFontClass::Print` straight into the surface: on the Mental Omega mission STROPH three of four passes fell back for it. Each run of set glyph pixels is now recorded as a fill, and `GPU_RENDER` shows no fallback there.
 
+A true-colour sprite ([TRUECOLOUR.md](TRUECOLOUR.md)) drawn in the map view also sends its whole pass to the software, because its blitter (`TrueColourBlitter` in `truecolour.cpp`) has no `Describe`. On ETOTAL at the 3840x2160 view, with PNG sheets for `SPHERE.SHP`, `PRISMHE1.SHP` and two other effects left in the game folder by a test, every pass from about frame 1,200 to 2,400 fell back: a draw took 28 to 32 ms against about 4 ms with the sheets removed, 20 to 22 ms of it in the software replay (`Replay` in `gpudraw.cpp`). Delete stray PNG sheets from a build folder before timing it.
+
 ## Zoomed out on a large Mental Omega mission
 
 We measured the Mental Omega mission ETOTAL at 3840x2160, revealed and zoomed as far out as the build then allowed (a 4500x2531 map view), from game frame 1,400 to 4,000 with no input, with `GpuRender=yes`, `RenderThread=yes`, `CloudShadows=yes`, Enhanced HDR highlights, `GpuVoxelSmooth=yes` and the frame limit off. A draw visited about 2,940 objects, recorded about 2,100 blits and 520 voxel parts, and drew one GPU pass, with no pass drawn in software. Where the draw time went before the changes below, from one run with temporary timers around each part and a sampling profiler (ms a draw):
@@ -956,6 +958,60 @@ ETOTAL at 3840x2160, `GpuRender=yes`, `GpuVoxels=yes`, no input, no frame limit,
 | Both changes | 564 | 487, 427 | 7,902, 7,276 |
 
 `Get_Z_Adjust` falls by about 35%, from about 9.1% of the walk to about 6%. The walk itself varies by about 8% between runs of one build, more than the 0.25 million cycles saved, so its total did not measurably change.
+
+## Main-thread costs outside the voxels
+
+We looked for small costs on the main thread outside voxel drawing with a sampling profiler that recorded the function and its callers about once a millisecond and tagged each sample with the part of the frame it fell in (logic, draw or present). The scenes were ETOTAL from game frame 1,400 to 4,000 with no input at the 3840x2160 view (`ZoomOutView=4K`) and at the 2560x1440 view, and the two skirmish benchmarks on XMP08T2 and XMP04T8 ([Benchmark](#benchmark)) with the default zoom limit, each with `GpuVoxels=no` and `yes`, `GpuRender=yes`, no frame limit, a 3840x2160 window and the automatic interface scale.
+
+The skirmish benchmarks run at 800 to 1,150 frames a second, with logic of 0.2 to 0.4 ms and a draw of 0.6 to 0.7 ms, so ETOTAL decides what is worth changing. There a game frame's logic takes about 3.4 to 3.8 ms in every setting. At the 3840x2160 view a draw takes 4.4 ms with `GpuVoxels=no` and 5.5 ms with `yes`, of which the present is 1.5 and 3.1 ms; at the 2560x1440 view 2.2 and 3.2 ms, of which the present is 0.8 and 1.6 ms.
+
+What the profiler found outside the voxels and the GPU map pass, at the 3840x2160 view. A share of logic is of `frame.logic`, a share of the draw of `draw.total` without the present:
+
+| Cost | Where | Share | About |
+|---|---|---:|---:|
+| Ring scans of the target search (`Scan_Threats_Ring`) | Logic | 9% | 0.3 ms a frame |
+| Removal broadcast (`Detach_This_From_All`, the holders' `Detach`) | Logic | 4% | 0.15 ms |
+| Casts in `FootClass::AI` (`Piggyback_Of`, the teleport test of `Is_Chrono_Warping`) and in `Evaluate_Cell` | Logic | 2.5% | 0.08 ms |
+| `HouseClass::Battery_Affects`, a walk over the house's super weapons for each structure each frame | Logic | 2% | 0.07 ms |
+| `HouseClass::Is_Being_Drained`, a walk over the house's structures for each power plant | Logic | 1.3% | 0.04 ms |
+| `BuildingClass::Overpowerer_Count`, a walk over every soldier for each overpowerable structure | Logic | 1.2% | 0.04 ms |
+| `FootClass::Is_Recruitable` from the computer houses' production | Logic | 1% | 0.03 ms |
+| Message text (`TextLabelClass`, `BitFontClass::Print`) | Draw, `ui` | 5 to 10% | 0.2 ms a draw |
+| The true-colour sheet of each shape drawn, looked up by an upper-case copy of its name (`Record_For` in `truecolour.cpp`) | Draw, `objects` and `ui` | 3% | 0.1 ms |
+| Psychic detector lines: every structure tested for every enemy soldier and vehicle | Draw, `fx` | 2 to 4% | 0.08 ms |
+| The two modern HUD icon checks of each draw (`Hud_Icon` in `Draw_Build_Area` and `Draw_Command_Bar`), each a file lookup through every MIX file | Draw | 1.5 to 2.5% | 0.08 ms |
+| The GPU recorder's atlas look-up of each shape (`Atlas_Image`) | Draw, `objects` | 3 to 4% | 0.15 ms |
+| Health bars, pips and selection marks (`Draw_Post_Render`) | Draw, `objects` | 2.5 to 3% | 0.12 ms |
+
+The present's own time goes mostly to bgfx (draw submission and state hashing) and to the GPU map pass's stores, which this work left alone.
+
+Three changes leave every picture and the game state as they were:
+
+- **Sheet records.** Each shape keeps a pointer to its true-colour sheet record, found once, instead of making an upper-case copy of its file name and hashing it on every draw. Records are never removed, so the pointer stays valid; a shape noted again starts without one. `tests/autotest/truecolour-record-cache.txt` reports a PNG-only HUD icon and a plain shape before and after the interface has drawn them.
+- **Psychic detectors.** `Tactical::Draw_Psychic_Lines` lists the player's working detectors once per draw and returns at once when there are none, instead of testing every structure for every enemy soldier and vehicle. `Is_Psychic_Seen` gives the same answer as before. The `psychiclines` autotest step logs how many order lines the last draw showed, and `tests/autotest/psychic-sensor-orders.txt` expects 0 before the orders and 2 after them.
+- **Glyph runs.** `BitFontClass::Draw_Glyph` clips the rows and columns once per glyph and walks each row by runs, skipping empty bytes (`For_Each_Glyph_Run` in `bitfont.h`), instead of testing the clip and the bit of every column. The `bitfontcontract` unit test compares the runs with a column-by-column walk for 400 rows and every clip.
+
+Three alternating runs of the build before and after for each setting, with no other game running, means of the one-second windows from frame 1,400 to 4,000 (ms; the skirmish rows cover their whole benchmark):
+
+| Scene, `GpuVoxels` | Frames a second before | after | `draw.total` before | after | `fx` before | after | `ui` before | after | `objects` before | after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ETOTAL 3840x2160 view, no | 123 | 128 | 4.40 | 4.17 | 0.077 | 0.009 | 0.227 | 0.181 | 2.15 | 2.07 |
+| ETOTAL 3840x2160 view, yes | 107 | 113 | 5.47 | 5.17 | 0.078 | 0.008 | 0.221 | 0.182 | 1.64 | 1.55 |
+| ETOTAL 2560x1440 view, no | 170 | 164 | 2.23 | 2.18 | 0.077 | 0.010 | 0.230 | 0.190 | 0.89 | 0.90 |
+| ETOTAL 2560x1440 view, yes | 139 | 147 | 3.24 | 3.00 | 0.081 | 0.008 | 0.240 | 0.189 | 0.95 | 0.90 |
+| XMP08T2 battle, no | 1,137 | 1,140 | 0.60 | 0.60 | 0.000 | 0.000 | 0.075 | 0.077 | 0.071 | 0.071 |
+| XMP04T8 battle, no | 837 | 858 | 0.72 | 0.70 | 0.006 | 0.000 | 0.076 | 0.073 | 0.164 | 0.153 |
+
+`fx` and `ui` fell by the same amount in every run. The frame rates and `draw.total` follow the logic, which none of the changes touch and which varied between runs by up to 0.5 ms; the 2560x1440 view without `GpuVoxels` happened to have slower logic in the runs after the change.
+
+We compared window shots of ETOTAL at frames 400, 900, 1,500, 2,500 and 3,500 at the 3840x2160 view with `GpuRender` on and off, and of the psychic sensor test with its order lines on screen. The GPU map digests of all 3,500 ETOTAL draws match. Every shot differs from the build before only in blocks where two runs of that build differ too: on ETOTAL at the base of one structure ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)), in the psychic test in the radar's opening animation, which follows the clock.
+
+What is left, in the order of the time it would save:
+
+- Message text costs about 0.15 ms a draw even after the change. Most of it is drawing every glyph again each frame; keeping each message's drawn rows would save most of it.
+- The atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`.
+- `Battery_Affects`, `Is_Being_Drained` and `Overpowerer_Count` (about 0.15 ms a frame together) each walk a whole list for every structure. A list of the battery super weapons per house, or counts kept as objects change, would remove the walks, but they are in the game logic, so each needs the determinism checks.
+- The two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
 
 ## Target scans
 

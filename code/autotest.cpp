@@ -4327,6 +4327,13 @@ static void Psychic_Step(StepType const & step)
 }
 
 
+// psychiclines: writes how many order lines the last draw showed through the player's psychic detectors.
+static void Psychiclines_Step(StepType const &)
+{
+	DebugString("AUTOTEST   psychiclines %d\n", Tactical::Psychic_Lines_Drawn());
+}
+
+
 // selectany <TypeID>: adds every object of that type to the selection whoever owns it, as a click on a visible enemy does, and
 // writes whether each one took the selection.
 static void Selectany_Step(StepType const & step)
@@ -9384,6 +9391,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"selectadd", Selectadd_Step},
 		{"selectany", Selectany_Step},
 		{"psychic", Psychic_Step},
+		{"psychiclines", Psychiclines_Step},
 		{"produce", Produce_Step},
 		{"produceai", Produceai_Step},
 		{"place", Place_Step},

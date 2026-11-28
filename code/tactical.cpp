@@ -5240,6 +5240,48 @@ void Tactical::Draw_Hidden_Markers(void)
 }
 
 
+namespace {
+
+bool Is_Working_Psychic_Detector(BuildingClass const & building)
+{
+	return(building.House == PlayerPtr && building.Class->PsychicDetectionRadius > 0 && !building.IsInLimbo && building.Is_Powered_On());
+}
+
+
+// Can the player see this foot's order lines at all, whatever the detectors cover?
+bool Is_Psychic_Candidate(FootClass const & foot)
+{
+	return(PlayerPtr != NULL && !PlayerPtr->Is_Ally(foot.House) && !foot.House->Is_Player_Control() && !foot.IsInLimbo);
+}
+
+
+bool Psychic_Detector_Covers(BuildingClass const & detector, FootClass const & foot)
+{
+	AbstractClass const * const queued = foot.NavQueue.Count() > 0 ? foot.NavQueue[foot.NavQueue.Count() - 1] : foot.NavCom;
+	Coord const center = detector.Center_Coord();
+	int const reach = detector.Class->PsychicDetectionRadius * CELL_LEPTON_W;
+	AbstractClass const * const goals[2] = {foot.TarCom, queued};
+	for (AbstractClass const * goal : goals) {
+		if (goal == NULL || (goal->RTTI != RTTI_CELL && !goal->Is_Techno())) {
+			continue;
+		}
+		Coord const place = goal->Center_Coord();
+		double const dx = center.X - place.X;
+		double const dy = center.Y - place.Y;
+		double const dz = center.Z - place.Z;
+		if ((int)std::sqrt(dx * dx + dy * dy + dz * dz) <= reach) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+int PsychicLinesDrawn = 0;
+
+}
+
+
 /// <summary>
 /// Does one of the player's working psychic detectors cover what this enemy soldier or vehicle is
 /// ordered to go to or attack (BuildingClass psychic range test, 0x43B150)? The player's allies and
@@ -5249,30 +5291,13 @@ void Tactical::Draw_Hidden_Markers(void)
 /// </summary>
 bool Tactical::Is_Psychic_Seen(FootClass const & foot)
 {
-	if (PlayerPtr == NULL || PlayerPtr->Is_Ally(foot.House) || foot.House->Is_Player_Control() || foot.IsInLimbo) {
+	if (!Is_Psychic_Candidate(foot)) {
 		return(false);
 	}
-
-	AbstractClass const * const queued = foot.NavQueue.Count() > 0 ? foot.NavQueue[foot.NavQueue.Count() - 1] : foot.NavCom;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * detector = Buildings[index];
-		if (detector->House != PlayerPtr || detector->Class->PsychicDetectionRadius <= 0 || detector->IsInLimbo || !detector->Is_Powered_On()) {
-			continue;
-		}
-		Coord const center = detector->Center_Coord();
-		int const reach = detector->Class->PsychicDetectionRadius * CELL_LEPTON_W;
-		AbstractClass const * const goals[2] = {foot.TarCom, queued};
-		for (AbstractClass const * goal : goals) {
-			if (goal == NULL || (goal->RTTI != RTTI_CELL && !goal->Is_Techno())) {
-				continue;
-			}
-			Coord const place = goal->Center_Coord();
-			double const dx = center.X - place.X;
-			double const dy = center.Y - place.Y;
-			double const dz = center.Z - place.Z;
-			if ((int)std::sqrt(dx * dx + dy * dy + dz * dz) <= reach) {
-				return(true);
-			}
+		if (Is_Working_Psychic_Detector(*detector) && Psychic_Detector_Covers(*detector, foot)) {
+			return(true);
 		}
 	}
 	return(false);
@@ -5285,10 +5310,45 @@ bool Tactical::Is_Psychic_Seen(FootClass const & foot)
 /// </summary>
 void Tactical::Draw_Psychic_Lines(void)
 {
-	for (int index = 0; index < Technos.Count(); index++) {
-		TechnoClass const * techno = Technos[index];
-		if (techno->Is_Foot() && Is_Psychic_Seen(*static_cast<FootClass const *>(techno))) {
-			static_cast<FootClass const *>(techno)->Draw_Order_Line(*LogicalSurface);
+	PsychicLinesDrawn = 0;
+
+	// Most games have no detector, so the walk over every soldier and vehicle is skipped.
+	static std::vector<BuildingClass const *> detectors;
+	detectors.clear();
+	if (PlayerPtr != NULL) {
+		for (int index = 0; index < Buildings.Count(); index++) {
+			if (Is_Working_Psychic_Detector(*Buildings[index])) {
+				detectors.push_back(Buildings[index]);
+			}
 		}
 	}
+	if (detectors.empty()) {
+		return;
+	}
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (!techno->Is_Foot()) {
+			continue;
+		}
+		FootClass const & foot = *static_cast<FootClass const *>(techno);
+		if (!Is_Psychic_Candidate(foot)) {
+			continue;
+		}
+		for (BuildingClass const * detector : detectors) {
+			if (Psychic_Detector_Covers(*detector, foot)) {
+				foot.Draw_Order_Line(*LogicalSurface);
+				PsychicLinesDrawn++;
+				break;
+			}
+		}
+	}
+}
+
+
+/// <summary>
+/// The number of order lines the last Draw_Psychic_Lines drew.
+/// </summary>
+int Tactical::Psychic_Lines_Drawn(void)
+{
+	return(PsychicLinesDrawn);
 }
