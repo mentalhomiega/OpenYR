@@ -69,7 +69,10 @@ SideClass::SideClass(char const * ininame) :
 	MultiplayerScoreLoseTheme(),
 	CampaignScoreBackground(),
 	CampaignScoreAnimation(),
-	CampaignScorePalette()
+	CampaignScorePalette(),
+	CampaignScoreTransition(),
+	CampaignScoreUnderParTheme(),
+	CampaignScoreOverParTheme()
 {
 	Create_ID();
 	Sides.Add(this);
@@ -349,6 +352,9 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	CampaignScoreBackground = ini.Get_String(Name(), "CampaignScore.Background", CampaignScoreBackground.c_str());
 	CampaignScoreAnimation = ini.Get_String(Name(), "CampaignScore.Animation", CampaignScoreAnimation.c_str());
 	CampaignScorePalette = ini.Get_String(Name(), "CampaignScore.Palette", CampaignScorePalette.c_str());
+	CampaignScoreTransition = ini.Get_String(Name(), "CampaignScore.Transition", CampaignScoreTransition.c_str());
+	CampaignScoreUnderParTheme = ini.Get_String(Name(), "CampaignScore.UnderParTheme", CampaignScoreUnderParTheme.c_str());
+	CampaignScoreOverParTheme = ini.Get_String(Name(), "CampaignScore.OverParTheme", CampaignScoreOverParTheme.c_str());
 	return(true);
 }
 
@@ -403,4 +409,7 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CampaignScoreBackground);
 	stream.Serialize(CampaignScoreAnimation);
 	stream.Serialize(CampaignScorePalette);
+	stream.Serialize(CampaignScoreTransition);
+	stream.Serialize(CampaignScoreUnderParTheme);
+	stream.Serialize(CampaignScoreOverParTheme);
 }

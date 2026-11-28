@@ -1,0 +1,9 @@
+; CampaignScore.UnderParTheme (Ares) with the ares-campaign-score mod. The Allied mission ALL01UMD is won by the Win Mission cheat
+; after a few seconds, well under its par time, and the run continues to the score screen.
+; Expected: "AUTOTEST game over frame N: won", then "AUTOTEST score screen shown frame N", and the score screen's music start line
+; names theme=INTRO. Without the mod it names theme=SCORE.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-campaign-score.txt -Campaign -Map ALL01UMD.MAP -Mods tests/autotest/ares-campaign-score -Width 800 -Height 600 -Seconds 300 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST game over|AUTOTEST score|AUDIOLOG.*music start|Exception"
+ui briefing
+0 continuewin
+10 sounds 2
+400 command DebugWinMission

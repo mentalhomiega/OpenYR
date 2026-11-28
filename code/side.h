@@ -174,4 +174,7 @@ class SideClass : public AbstractTypeClass
 		std::string CampaignScoreBackground;
 		std::string CampaignScoreAnimation;
 		std::string CampaignScorePalette;
+		std::string CampaignScoreTransition;
+		std::string CampaignScoreUnderParTheme;
+		std::string CampaignScoreOverParTheme;
 };

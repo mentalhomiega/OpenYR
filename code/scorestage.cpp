@@ -32,6 +32,7 @@
 #include "pcx.h"
 #include "shapeset.h"
 #include "side.h"
+#include "theme.h"
 #include "video.h"
 
 #include <algorithm>
@@ -716,6 +717,18 @@ SideClass const * ScoreStageClass::Player_Side(void)
 	}
 	SideType const side = PlayerPtr->Class->Side;
 	return(side >= 0 && side < Sides.Count() ? Sides[side] : NULL);
+}
+
+
+ThemeType ScoreStageClass::Score_Theme(std::string const & side_theme)
+{
+	if (!side_theme.empty()) {
+		ThemeType const chosen = Theme.From_Name(side_theme.c_str());
+		if (chosen != THEME_NONE) {
+			return(chosen);
+		}
+	}
+	return(Theme.From_Name("SCORE"));
 }
 
 
