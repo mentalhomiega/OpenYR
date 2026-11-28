@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 48 of 106 (45%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 51 of 106 (48%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 25 of 51 (49%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 113 of 2205 (5.1%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 121 of 2205 (5.5%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -35,6 +35,8 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | No manual move | `NoManualMove` | autotest `phobos-nomanualmove` | not yet |
 | AreaFire target | `AreaFire.Target` | unit `phobosrules`; autotest `phobos-areafire-target` | not yet |
 | Open-topped range | `OpenTopped.IgnoreRangefinding` (type and `[General]`) | autotest `phobos-opentopped-range` | not yet |
+| Sidebar order | `CameoPriority` (type and superweapon), `SortCameoByName` | autotest `phobos-cameo-priority` | not yet |
+| Extra warheads | `ExtraWarheads`, `.DamageOverrides`, `.DetonationChances`, `.FullDetonation`, `.RollChances`, `.RandomWeights<n>` | unit `phobosrules`; autotest `phobos-extra-warheads` | not yet |
 | Mind control enhancements | `MultiMindControl.ReleaseVictim`, `MindControl.IgnoreSize`, `MindControlLink.VisibleToHouse` (type and `[General]`), `MindControlSize`, `MindControlRangeLimit` | unit `phobosrules`; autotest `phobos-mind-control` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
@@ -50,11 +52,15 @@ Known differences from Phobos:
 - `CanTarget` does not switch Gattling stages or the weapons of multi-turret objects.
 - `RadialIndicatorVisibility` changes nothing until a mod sets it. Phobos defaults it to `allies`, which would show allied structures' rings in stock games; the owner always sees the ring.
 - `MindControlLink.VisibleToHouse` has no autotest, since the links are only drawn.
+- The shots of an `AirburstWeapon` that bursts over cells set off that weapon's `ExtraWarheads`; Phobos sets off none for any `AirburstWeapon`. The bomblets of a `Splits=yes` projectile set off none, as in Phobos.
+- `CameoPriority` and `SortCameoByName` apply to Yuri's Revenge's order only, not to `UseCameoSortOrder=yes`.
 
 Findings outside the Phobos keys:
 
 - The engine never kills the passengers of an object with `Explodes=yes` or a suicide weapon, which the original game does. `Explodes.KillPassengers` waits on that fix.
 - Gedo's laser trail art (`[SMELMISL]`) is not set on any projectile, so laser trails change nothing in Gedo yet.
+- `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter` and `AmphibiousUnload` (all on in Gedo's `[General]`) wait on the stock unload and boarding paths. Phobos changes gamemd's checks in `UnitClass::Mission_Unload` (0x73D630), `TechnoClass::CanDeploySlashUnload` (0x70107A) and the boarding radio handler (0x73796B), but the engine's unload is the older queue-and-door sequence and has no water check at those points. Matching the stock behaviour first needs runtime comparison.
+- `UIDescription` shows only in Phobos extended tooltips, which Gedo leaves off (`ExtendedToolTips=no`), so it changes nothing in Gedo.
 
 ## Still to do, ranked
 
@@ -79,12 +85,10 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 | Rank | Feature | Tags | Gedo map occurrences |
 |---|---|---|---|
 | 13 | Passengers of an exploding transport | `Explodes.KillPassengers` | 11 |
-| 14 | Sidebar order | `CameoPriority` | 10 |
 | 15 | Tooltip text | `UIDescription` | 29 |
 | 16 | Split projectile retarget | `RetargetSelf` (Ares has the same key) | 15 |
 | 18 | Critical hits | `Crit.Chance`, `Crit.ExtraDamage`, `Crit.AnimList`, `ImmuneToCrit` | 2, 2, 2, 1 |
 | 21 | Warhead-launched superweapons | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
-| 22 | Extra warheads | `ExtraWarheads`, `ExtraWarheads.DamageOverrides` | 1 each |
 | 23 | Ground line of fire | `SubjectToGround` | 1 |
 | 24 | Shields | `ShieldType`, `Shield.Penetrate`, `Shield.Steal`, `Shield.Assimilate` | 1 each; the one map names a shield type it never defines |
 
