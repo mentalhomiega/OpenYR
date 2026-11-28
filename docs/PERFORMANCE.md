@@ -62,6 +62,12 @@ idle when it stays well below the window length.
 measures it a frame or more behind the present that records it, so read it as the GPU cost per present,
 not as part of `present.total`. A present whose renderer gives no GPU timer adds zero.
 
+`present.gpumapshadow`, `present.gpumapdraw` and `present.gpumapmask` are the parts of that time the views of the
+GPU map pass took: the shadow mask, the scene with its sonic wave views, and the emissive plane and mask. bgfx times
+a view between two GPU timestamps, so while the GPU waits for work a view's time is mostly the time the renderer took
+to hand over its draw calls, and it falls with the number of draw calls and state changes rather than with the
+pixels drawn. The game turns bgfx's view timers on only while the Perf lines or the overlay record.
+
 The gap line has one sample per present that reaches the presenter: the time from that present's start
 to the start of the next one. Its worst value is the longest interval between two presents in the second.
 
@@ -167,6 +173,8 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `draws skipped` | Redraws that were due in the wait between game frames but had too little time left. See [Skipped draws](#skipped-draws) |
 | `presents busy` | Presents put off because the render thread had not finished the last frame. It stays at zero without `RenderThread`. See [RENDER_THREAD.md](RENDER_THREAD.md) |
 | `gpu voxel parts`, `gpu voxel direct`, `gpu voxel faces` | With `GpuVoxels=yes`, the voxel parts of the passes the GPU drew, those of them a blit shows, and the cube faces their draws submitted, counted only at a voxel scale above 1 and `GpuVoxelLayerDepth=Shared`. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md) |
+| `gpu voxel draws`, `gpu voxel layers`, `gpu voxel shadow layers`, `gpu voxel vertices` | With `GpuVoxels=yes`, the draw calls submitted for voxel layers, the layers those calls hold, the shadow layers among them, and the vertices of the calls. |
+| `gpu voxel visible made` | The visible sets made for layers that kept their projection (`GpuVoxelVisibleSets`, [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). A second with many is one in which the view met many new objects or angles. |
 | `logic over 20 ms`, `logic over 33 ms`, `logic over 50 ms` | Game frames whose `frame.logic` took longer than 20, 33 or 50 ms. A frame over 50 ms counts in all three |
 | `presents held` | Presents whose hand-over to the renderer (`present.gpu`) took longer than a quarter of the present interval, so the display held them. See [Presents faster than the display](#presents-faster-than-the-display) |
 
@@ -837,6 +845,27 @@ Measured on ETOTAL at 3840x2160 with the settings above, from game frame 60 to 4
 The 2560x1440 rows are two runs each. Other games ran on the computer during some runs, and the runs of one setting spread by up to 2 ms. With the frame limit on, the game held 44 to 45 frames a second in all runs; the hidden test window does not wait for the display, so the drawn rate is not what a visible window shows. `present.gputime` did not fall. It read about the same before and after with the frame limit on and at 3840x2160, and rose from 3.3 to 5.0 ms in the unlimited runs at the 4500x2531 view; we have not found why.
 
 What is left, in the order of the time it would save: recording the objects (3.5 ms), most of it the drawing of the objects in view ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)); the voxel parts take about 0.5 ms of draw calls and 0.25 ms in `GpuVoxel_Submit`; reading the emissive mask still compares the whole view (0.7 ms) where the lit columns could narrow it; the pixel store of the blits (about 700 KB) is copied and sent again every pass (0.25 ms).
+
+## GPU voxels at a 4K map view
+
+On the ETOTAL intro at a 3840x2160 map view, `GpuVoxels=yes` drew 89 pictures a second and `GpuVoxels=no` 121. A
+picture submitted 1,196 draw calls and 30.6 million vertices for 384 voxel parts, 499 of the calls to draw every layer
+a second time into the emissive mask, and the pass changed between quads and voxel draws about 490 times.
+[GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#cost-at-a-4k-view-done) has the breakdown and the four changes: the mask
+reads the highlights from an attachment of the scene, a layer that stands still is drawn from the voxels that show, a
+part's layers go out in one draw, and the pass draws its blits in runs of one state. None changes a pixel.
+
+Three runs of each, taken in turns, with no other game running:
+
+| Map view, `GpuVoxels` | Pictures a second before | after | `draw.total` before | after | `present.gputime` before | after |
+|---|---:|---:|---:|---:|---:|---:|
+| 3840x2160, yes | 89.0 | 127.6 | 5.08 ms | 3.59 ms | 4.22 ms | 2.08 ms |
+| 3840x2160, no | 121.1 | 121.2 | 4.00 ms | 4.00 ms | 2.22 ms | 1.86 ms |
+| 2560x1440, yes | 161.7 | 200.6 | 2.79 ms | 2.16 ms | 2.38 ms | 1.80 ms |
+| 2560x1440, no | 214.4 | 208.9 | 1.93 ms | 2.01 ms | 0.71 ms | 0.92 ms |
+
+The `GpuVoxels=no` figures before are one run. `present.gputime` is bgfx's time between two GPU timestamps and
+moved by up to 1.2 ms between runs of one setting here.
 
 ## The object walk on a large Mental Omega mission
 

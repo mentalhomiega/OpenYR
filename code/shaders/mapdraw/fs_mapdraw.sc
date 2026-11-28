@@ -18,6 +18,8 @@ $input v_texcoord0, v_texcoord1, v_texcoord2, v_texcoord3
 // pixels whose index is the colour weight plus 1 (v_texcoord1.z holds 0xRRGGBB; the target's weight goes out in alpha),
 // 14 sonic wave pixels whose index is the amplitude plus 1, shifted and tinted from s_snapshot (v_texcoord1.z holds
 // the facing plus 8 for a magnetron beam or 16 for a custom colour, w the tint at amplitude 0).
+// The second output is for the scene target's voxel attachment (code/gpumap.cpp): the base picture empties it, and the
+// blend keeps it under every other blit.
 // u_scale: x the scale the target is drawn at, 1 to 4 (a blit's coordinates stay in map pixels, so the target shows
 // each of them as scale by scale pixels).
 
@@ -38,6 +40,7 @@ uniform vec4 u_fade;
 
 void main()
 {
+	gl_FragData[1] = vec4_splat(0.0);
 	int kind = int(v_texcoord3.z + 0.5);
 	ivec2 local = ivec2(floor(v_texcoord0.xy));
 	ivec2 area = ivec2(floor(v_texcoord0.zw));
@@ -50,12 +53,12 @@ void main()
 		if (kind == 9) {
 			base *= 1.0 - 0.5 * texelFetch(s_shadow, area, 0).x;
 		}
-		gl_FragColor = vec4(base, 1.0);
+		gl_FragData[0] = vec4(base, 1.0);
 		return;
 	}
 
 	if (kind == 7) {
-		gl_FragColor = vec4(Rgb565(int(v_texcoord1.x + 0.5)), 1.0);
+		gl_FragData[0] = vec4(Rgb565(int(v_texcoord1.x + 0.5)), 1.0);
 		return;
 	}
 
@@ -76,16 +79,16 @@ void main()
 		vec3 scale = vec3(1.0 / (8.0 * 31.0), 1.0 / (4.0 * 63.0), 1.0 / (8.0 * 31.0));
 		if (fade >= 256) {
 			if (index == 127) {
-				gl_FragColor = vec4(Rgb565(c), 0.0);
+				gl_FragData[0] = vec4(Rgb565(c), 0.0);
 				return;
 			}
 			ivec3 shaded = (c8 * index) / 128;
-			gl_FragColor = vec4(min(vec3(shaded / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), vec3_splat(1.0)), 0.0);
+			gl_FragData[0] = vec4(min(vec3(shaded / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), vec3_splat(1.0)), 0.0);
 			return;
 		}
 		int amount = max(fade, 0);
 		vec3 source = vec3((c8 * amount) / 256) * (float(index) / 128.0);
-		gl_FragColor = vec4(source * scale, float((256 - amount) * index) / 32768.0);
+		gl_FragData[0] = vec4(source * scale, float((256 - amount) * index) / 32768.0);
 		return;
 	}
 
@@ -116,7 +119,7 @@ void main()
 			c8.y = min(255, c8.y + (c8.y * mult) / 256);
 			c8.z = min(255, c8.z + (c8.z * mult) / 256);
 		}
-		gl_FragColor = vec4(vec3(c8 / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), 1.0);
+		gl_FragData[0] = vec4(vec3(c8 / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), 1.0);
 		return;
 	}
 
@@ -126,7 +129,7 @@ void main()
 		vec3 scale = vec3(1.0 / (8.0 * 31.0), 1.0 / (4.0 * 63.0), 1.0 / (8.0 * 31.0));
 		if (kind == 12) {
 			ivec3 added = (c8 * index) / 128;
-			gl_FragColor = vec4(vec3(added / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), 0.0);
+			gl_FragData[0] = vec4(vec3(added / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), 0.0);
 			return;
 		}
 		int weight = index - 1;
@@ -134,14 +137,14 @@ void main()
 		float front = floor((t * t * t + 1.0) * 128.0);
 		float back = floor((1.0 - t * t * t) * 128.0);
 		float cov = float(Fetch16(s_abuf, Ring(area, u_ring[1])));
-		gl_FragColor = vec4(vec3(c8) * (cov * front / 32768.0) * scale, cov * back / 32768.0);
+		gl_FragData[0] = vec4(vec3(c8) * (cov * front / 32768.0) * scale, cov * back / 32768.0);
 		return;
 	}
 
 	if (kind == 10) {
 		int flags = int(v_texcoord1.z + 0.5);
 		vec3 enabled = vec3(float((flags / 2) % 2 == 0), float((flags / 4) % 2 == 0), float((flags / 8) % 2 == 0));
-		gl_FragColor = vec4(enabled * (float(index) / 256.0), 0.0);
+		gl_FragData[0] = vec4(enabled * (float(index) / 256.0), 0.0);
 		return;
 	}
 
@@ -150,18 +153,18 @@ void main()
 	}
 
 	if (kind == 8) {
-		gl_FragColor = vec4_splat(1.0);
+		gl_FragData[0] = vec4_splat(1.0);
 		return;
 	}
 	if (kind == 1) {
-		gl_FragColor = vec4(0.25 / 31.0, 0.25 / 63.0, 0.25 / 31.0, 0.5);
+		gl_FragData[0] = vec4(0.25 / 31.0, 0.25 / 63.0, 0.25 / 31.0, 0.5);
 		return;
 	}
 
 	int colour = Translated_Colour(index, area, v_texcoord1);
 	if (kind == 0 || kind == 6) {
-		gl_FragColor = vec4(Rgb565(colour), 1.0);
+		gl_FragData[0] = vec4(Rgb565(colour), 1.0);
 		return;
 	}
-	gl_FragColor = Translucent_Output(kind, colour);
+	gl_FragData[0] = Translucent_Output(kind, colour);
 }

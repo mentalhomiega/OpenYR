@@ -23,6 +23,14 @@ tile layer. Each frame the GPU receives that picture, the depth buffer and, when
 the alpha buffer, then draws the objects over it. When the map view is drawn more than once before
 a frame is presented, only the last pass goes to the GPU.
 
+A pass draws its blits in the order they were recorded, and neighbouring quads that share a blend state go out in one
+draw call. A pass with GPU voxel parts first gathers the blits that take the same program and state
+(`Gpu_Blit_Order` in `code/gpuorder.cpp`, key `GpuBlitGrouping`), because every change between a voxel part's draws
+and the quads costs time. Each blit joins the earliest run of its state that comes after every blit whose rectangle
+it touches, so the picture is the one the recorded order gives. The rectangles are compared on a grid of 128 by 128
+cells over the area, and two blits in one cell count as touching. A sonic wave and a rippled cloak show the picture
+under them, so no blit moves across one.
+
 After 30 passes in a row that the GPU drew, the tile layer is no longer copied into the frame; the
 GPU reads it from the tile layer directly. On Windows the GPU keeps a texture of the tile layer's
 memory as it lies, and a scroll moves the layer's picture inside that memory without copying it, so
@@ -74,7 +82,9 @@ direction under the check.
 ## Textures
 
 A pass makes a texture when it first needs it. The scene target, which the presenter shows, and the emissive
-mask target have the size of the pass's area, with a depth attachment of the same size when voxel parts are drawn, because
+mask target have the size of the pass's area. When voxel parts are drawn the scene target also has a depth and
+stencil attachment and an RG8 voxel attachment of its size, which holds the highlight strength of the voxel each pixel
+shows ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). The targets keep the exact size because
 the presenter finds a pixel by its texture coordinate and a larger texture would round some pixels to other texels. They are
 made again when the area changes, so a zoom step makes the scene target of its size. The shadow mask of
 `ShadowStacking=no` is read by pixel position, so it is made for the largest area so far or the view `GpuMap_Reserve`
@@ -134,6 +144,9 @@ lines in the file.
 | `GpuVoxels` | `no` | With `GpuRender`, vehicles, aircraft, their shadows, voxel animations and bullets are drawn from their voxels on the GPU, and vehicles and aircraft with no turret feed their highlights to HDR Enhanced. The Graphics page sets it. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelSmooth` | `no` | With `GpuVoxels`, an object the GPU draws from its voxels turns to its exact facing instead of the nearest of 32. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelScale` | `0` | With `GpuVoxels`, 1 to 4: draws the map pass at that many times the map's pixels, with each voxel as its cube, so voxel objects stay sharp in a zoomed map view. 0, shown as **Auto**, takes the scale from the zoom: the screen pixels a map pixel covers, rounded to the nearest whole number from 1 to 4. A very large map view draws at a lower scale (Limits). See [GPU_VOXELS.md](GPU_VOXELS.md). |
+| `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
+| `GpuVoxelCull` | `no` | With `GpuVoxels`, `yes` leaves out the voxels their neighbours hide, which is faster for solid models and can leave specks in a vehicle. No row on the Graphics page. |
+| `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
 
 ## Limits
 

@@ -21310,6 +21310,24 @@ GivesBounty:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
+GpuBlitGrouping:
+  key: GpuBlitGrouping
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Video
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: GpuBlitGrouping
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 GpuRender:
   key: GpuRender
   scopes:
@@ -21343,6 +21361,24 @@ GpuVoxelCloak:
       default_candidate: Translucent
       declared_in: OptionsClass
       member: null
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
+GpuVoxelCull:
+  key: GpuVoxelCull
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Video
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: GpuVoxelCull
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
@@ -21415,6 +21451,24 @@ GpuVoxelSubpixel:
       default_candidate: 'no'
       declared_in: OptionsClass
       member: GpuVoxelSubpixel
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
+GpuVoxelVisibleSets:
+  key: GpuVoxelVisibleSets
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Video
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: GpuVoxelVisibleSets
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass

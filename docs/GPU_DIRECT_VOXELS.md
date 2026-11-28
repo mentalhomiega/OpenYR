@@ -4,7 +4,8 @@ With `GpuVoxels=yes`, each voxel object is drawn as geometry into the map pass's
 blit in the pass, with a depth and stencil buffer for the voxels' own depth. Sharpness is the resolution of the scene
 target, and hull, turret and barrel hide each other by real depth. All eight stages are built. Stage 8 deleted the
 image route this design replaced, with its voxel image, tiles and overflow, and the `GpuVoxelPath` key that chose
-between the two routes.
+between the two routes. A later pass over the cost of a 4K map view ("Cost at a 4K view (done)") changed how the
+highlights reach the mask, which voxels a pass draws and in how many draw calls; the picture stayed the same.
 
 The sections up to the Stages table are the design as we proposed it: a "we propose" there is a choice made before
 its stage was built. The "(done)" sections after the table say what each stage delivered and measured, and where it
@@ -218,7 +219,8 @@ writes no mask on the image route because the scratch surface has none; a direct
 vehicles get highlights too. That is a deliberate change from the software.
 
 Stage 5 built the alternative above in place of the RG8 attachment: a second draw of the direct geometry, into the
-mask target, with that target's own depth attachment; "Stage 5 (done)" describes it.
+mask target, with that target's own depth attachment; "Stage 5 (done)" describes it. The cost work then replaced that
+second draw with the attachment proposed here ("Cost at a 4K view (done)").
 
 ### Facing and tilt
 
@@ -836,14 +838,161 @@ What stage 8 deleted:
 | `pacing-determinism.txt` with `GpuRender=yes` and `HDRHighlights=Classic`, `GpuVoxels=yes` against `no`, compared with `compare_digests.py --hash` | The 1,500 hash lines are identical. With `GpuVoxels=yes` every `GPU_RENDER` line counts 600 passes drawn, 0 that fell back and 2,400 voxel blits. Neither run logged an `AUTOTEST syncrec outside frame logic` line |
 | Unit tests, the two test missions and the netsync run of the branch check | 119 tests pass, both missions won, in sync over 5,257 ticks |
 
+### Cost at a 4K view (done)
+
+**State.** Built on branch `gpu-voxel-4k`. On the intro of the Mental Omega mission ETOTAL at a 3840x2160 map view,
+`GpuVoxels=yes` draws 127.6 pictures a second where it drew 89.0, and `GpuVoxels=no` draws 121.2. The picture is the
+one the route drew before. At a 2560x1440 view of the same scene `GpuVoxels=yes` is still behind `GpuVoxels=no`
+("What remains").
+
+**Where the time went.** Before this work a picture of that view held 384 voxel parts, 166 of them shadows, and
+submitted 1,196 draw calls for their layers with 30.6 million vertices: 532 object layers and 166 shadow layers into
+the scene, and 499 layers a second time into the emissive mask. `present.gputime` was 4.22 ms, of which the scene
+view took 2.05 ms and the mask view 1.71 ms; `GpuVoxels=no` read 1.0 to 2.2 ms. The rows below are single runs on a quiet
+PC, each with one more change than the row above. The view times are bgfx's, taken between two GPU timestamps
+([PERFORMANCE.md](PERFORMANCE.md#perf-lines)).
+
+| Build | Voxel draw calls | Vertices | Scene view | Mask view |
+|---|---:|---:|---:|---:|
+| Before | 697 and 499 | 30.6 million | 2.05 ms | 1.71 ms |
+| Highlights from the scene attachment | 698 | 11.0 million | 2.31 ms | 0.15 ms |
+| and visible sets | 698 | 1.70 million | 1.86 ms | 0.27 ms |
+| and a part's layers in one draw | 410 | 1.70 million | 1.79 ms | 0.26 ms |
+| the same without the shadow draws | 245 | 0.82 million | 1.25 ms | |
+| the same without the object draws | 166 | 0.88 million | 1.60 ms | |
+| and blit grouping | 410 | 1.70 million | 1.17 ms | 0.28 ms |
+| `GpuVoxels=no` | | | 0.3 to 1.2 ms | 0 |
+
+- **The mask drew everything twice.** The second draw of each layer into the mask was 42% of the draw calls and half
+  of the vertices, and all of the mask view's time.
+- **Most voxels cannot show.** Mental Omega's models are solid. Of the 4.18 million voxels in the 187 layer walks the
+  intro loads, 3.49 million have a voxel on each of the three sides turned toward the viewer, and 3.10 million on all
+  six sides. One layer holds 491,225 voxels. The GPU still worked little on them: 6.5 times fewer vertices took
+  0.45 ms off the scene view.
+- **Draw calls alone cost little.** 288 fewer draw calls took 0.07 ms off.
+- **Changes between quads and voxel draws cost the most.** The pass draws each object's shadow and then its image
+  between runs of quads, about 490 runs in a picture. The shadow draws alone left 1.60 ms of scene view and the
+  object draws alone 1.25 ms, against 1.79 ms with both, so the time followed the runs and not the draws: with
+  either kind left out the pass still changes program and state as often. Gathering the runs took 0.6 ms off the
+  scene view and 0.55 ms off `present.gpu`, the time `bgfx::frame` takes on the main thread.
+- **What cost nothing we could measure.** The depth and stencil attachment is emptied once a pass, by the view's
+  clear. No pass of the intro reaches the 4,096 voxel blits or the 255 stencil values that empty them again. The model
+  store, the palette and the lighting rows send nothing in a steady view: the uploads a picture were 6 and about
+  1.0 MB with `GpuVoxels=yes` and 6 and 1.16 MB with `no`, and the extra `present.upload` time was the submitting of
+  the draws. We did not measure the row test's discard or the overdraw apart from the rest.
+
+**What we built.**
+
+1. **Highlights from the scene.** The scene target has the RG8 attachment the design proposed, made with the depth
+   attachment (`Size_Target`, `code/gpumap.cpp`). `fs_voxelscene.sc` writes a voxel's highlight strength and the low
+   byte of its blit's ordinal there, the base quad empties it, and every other draw leaves it as it is through a
+   blend of its own (`KEEP_VOXEL_TOP`). The mask pass is one draw: the copy of the CPU plane and a quad for each
+   voxel blit, which gives a pixel that still holds the mark the strength of the voxel the scene shows there when
+   that blit drew it, and 0 otherwise (`fs_mapmask.sc`). The mask target's depth attachment, the mask draws of the
+   layers and their shader kind are gone.
+2. **Visible sets.** At scale 1 a layer that has had the same projection in three passes is drawn from the voxels of
+   its walk that can show (`Gpu_Voxel_Visible` in `code/gpuvoxel.cpp`, `Use_Visible_Set` in `code/gpumapvoxel.cpp`,
+   key `GpuVoxelVisibleSets`). A voxel can show when, on a pixel of its line, it is within four depth steps of the
+   nearest voxel there and no voxel drawn after it is as near or nearer; the GPU shows the last drawn of the voxels
+   whose stored depths are equal, so the set holds every voxel the whole walk can put on the screen. The set goes into
+   the model store beside the walks and is kept for the layer and projection it was made for. It is made again when
+   the layer's depth steps become shorter than half of what they were, which happens when a part's other pieces move
+   apart. With `Ordered` the set is the voxels drawn last on a pixel. A pass walks at most 100,000 voxels to make
+   sets, and a layer with more voxels than that only as the first of a pass, so a new scene reaches its lowest cost
+   over its first pictures.
+3. **A part's layers in one draw.** `vs_voxelscene.sc` takes the rows of up to eight layers and finds a vertex's
+   layer from its place in the draw. The draw's scissor is the rectangle that holds every layer's clip, and the
+   fragment shader discards what lies outside the layer's own.
+4. **Blit grouping.** A pass with voxel parts draws its blits in runs of one program and state
+   (`Gpu_Blit_Order`, `code/gpuorder.cpp`, key `GpuBlitGrouping`; [GPU_MAP.md](GPU_MAP.md) describes the rule). A
+   voxel blit's ordinal still counts along the list, as the mask pass does.
+5. **`GpuVoxelCull`.** `yes` stores a walk without the voxels that have a neighbour on each side turned toward the
+   viewer (`Gpu_Voxel_Cull_Hidden`), which is 83% of the voxels above. It is off by default because the picture
+   changes: the lines of a model's surface voxels leave some pixels uncovered at scale 1, and the voxel behind them
+   then no longer fills the pixel. In `gpu-voxel-turrets.txt` at scale 1, 829 pixels of an 800x600 window differed
+   and the tanks showed dark specks.
+6. **Measuring.** The `Perf` present line has the GPU time of the map pass's views, the count line has the voxel
+   draw calls, layers, vertices and sets made ([PERFORMANCE.md](PERFORMANCE.md#perf-lines)), and the `gpudrawcount`
+   autotest step logs the draw calls of one pass.
+
+What differs from before:
+
+- **Ordinals.** The attachment keeps eight bits of a blit's ordinal. Where a blit's rectangle covers a pixel that
+  shows a voxel of another blit 256 or a multiple of it earlier in the pass, the mask takes that voxel's strength
+  where it took 0 before.
+- **Highlights above scale 1.** The mask takes the strength at the middle of each map pixel's block of the scene.
+  Before, it drew the layers again at scale 1.
+- **A voxel whose colour is transparent** writes no strength, because the scene shows no voxel there.
+
+**Checks.**
+
+| Check | Result |
+|---|---|
+| `gpuvoxel` unit tests | Pass, with two new ones: "a culled walk lacks only its hidden voxels" and "a walk's visible voxels draw the whole walk's picture", by drawing order, by depth and with depth steps half as long |
+| `gpuorder` unit test (new) | Pass: the order holds every blit once, keeps a blit after the blits it touches and on its side of a barrier, and paints the same picture, over 200 random passes |
+| `gpu-voxel-compare.txt` under `gpucheck`, `GpuRender=no`, `EmissiveDebugView=yes`, `Ordered`, scale 1 | 90 `GPU_MASK` lines, all 0 differing. `GPU_DIFF`: at most 7 pixels a pass, none more than one step, as with `GpuVoxelVisibleSets=no` and as before |
+| `gpu-voxel-turrets.txt`, `GpuRender=yes`, scale 1, window shot | Identical with `GpuVoxelVisibleSets` on and off, and with `GpuBlitGrouping` on and off |
+| `gpu-voxel-still.txt` (new, log in `tests/autotest/`): 150 tanks standing still | 600 voxel layers, 450 from sets, 300 voxel draws, 582,834 vertices, 3 quad draws; 150 shadows, 0 pixels darkened twice. With `GpuVoxelVisibleSets=no`: 0 from sets and 1,939,800 vertices. With `GpuBlitGrouping=no`: 6 quad draws |
+| The ETOTAL intro at 1920x1080, one window shot at game frame 1,700 | With visible sets and grouping on and off the shots differ in 10 and 15 pixels; two runs of one setting differ in 14 and 16 |
+| `regress.py` on the GPU voxel, cloak, warp, shadow and emissive scripts | 26 scripts: 25 `same`, among them `gpu-voxel-overflow`, the shadow, warp, cloak and emissive scripts and `pacing-determinism`; `gpu-voxel-still` is new |
+| `pacing-determinism.txt` with `GpuRender=yes` and `HDRHighlights=Classic`, `GpuVoxels=yes` against `no`, compared with `compare_digests.py --hash` | The 1,500 hash lines are identical; every `GPU_RENDER` line of the `yes` run counts 0 passes that fell back |
+| Unit tests, the two test missions and the netsync run of the branch check | 133 tests pass, both missions won, in sync |
+
+**Measurements.** 3840x2160 screen, `GpuRender=yes`, `GpuVoxelSmooth=yes`, `VSync=no`, `FrameRateLimit=0`, this
+PC's other defaults (HDR Enhanced highlights, so the emissive mask is on), no other game running. The ETOTAL rows are
+the intro from game frame 1,400 to 4,000 with no input; the 3840x2160 view is the furthest zoom with `ZoomOutView=4K`
+and the 2560x1440 view the furthest without. The battles are `bench-large-battle.txt` on XMP08T2 and
+`bench-large-battle-xmp04-zoomed-out.txt` on XMP04T8 with `ZoomOutView=4K`. Each figure is the mean of three runs,
+taken in turns with the other builds and settings, of the per-second `Perf` lines after the first two; the
+`GpuVoxels=no` rows of the build before are one run.
+
+| Scene | Build, `GpuVoxels` | Pictures a second | `draw.total` | `present.upload` | `present.gpu` | `present.gputime` |
+|---|---|---:|---:|---:|---:|---:|
+| ETOTAL, 3840x2160 view | Before, `yes` | 89.0 | 5.08 ms | 1.38 ms | 1.59 ms | 4.22 ms |
+| | After, `yes` | 127.6 | 3.59 ms | 1.04 ms | 0.49 ms | 2.08 ms |
+| | Before, `no` | 121.1 | 4.00 ms | 0.76 ms | 0.65 ms | 2.22 ms |
+| | After, `no` | 121.2 | 4.00 ms | 0.79 ms | 0.64 ms | 1.86 ms |
+| ETOTAL, 2560x1440 view | Before, `yes` | 161.7 | 2.79 ms | 0.63 ms | 0.84 ms | 2.38 ms |
+| | After, `yes` | 200.6 | 2.16 ms | 0.49 ms | 0.34 ms | 1.80 ms |
+| | Before, `no` | 214.4 | 1.93 ms | 0.29 ms | 0.34 ms | 0.71 ms |
+| | After, `no` | 208.9 | 2.01 ms | 0.35 ms | 0.34 ms | 0.92 ms |
+| Large battle, XMP08T2 | Before, `yes` | 767.7 | 0.71 ms | 0.17 ms | 0.19 ms | 0.50 ms |
+| | After, `yes` | 822.7 | 0.66 ms | 0.17 ms | 0.14 ms | 0.41 ms |
+| | Before, `no` | 1,006.8 | 0.53 ms | 0.13 ms | 0.12 ms | 0.27 ms |
+| | After, `no` | 1,018.5 | 0.54 ms | 0.12 ms | 0.14 ms | 0.27 ms |
+| Large battle, XMP04T8 | Before, `yes` | 448.9 | 1.21 ms | 0.33 ms | 0.33 ms | 1.00 ms |
+| | After, `yes` | 529.4 | 1.01 ms | 0.30 ms | 0.16 ms | 0.74 ms |
+| | Before, `no` | 742.1 | 0.71 ms | 0.19 ms | 0.14 ms | 0.49 ms |
+| | After, `no` | 760.6 | 0.69 ms | 0.18 ms | 0.14 ms | 0.49 ms |
+
+The three runs of a row lie within 3% of each other in pictures a second, except `GpuVoxels=no` at the two ETOTAL
+views (117 to 123 and 194 to 220). `present.gputime` moves more than that between runs of one setting: with
+`GpuVoxels=no` at the 4K view it read 1.0 to 2.2 ms and its scene view 0.3 to 1.2 ms.
+
+**What remains.**
+
+- **The 2560x1440 view.** On a 3840x2160 screen that view is drawn at scale 2, so its layers are faces, which take no visible sets: 8.0 million vertices a picture. `GpuVoxels=yes` draws 200.6 pictures a second there against 208.9, and the difference is 0.14 ms of `present.upload`, the main thread submitting the pass. With `GpuVoxels=no` the software draws most of these objects from its image cache, so `draw.objects` is the same for both. The skirmish battles gained 7% and 18% and stay at 81% and 70% of `GpuVoxels=no`: 25 and 85 parts cost 0.05 and 0.12 ms more to submit and 0.06 and 0.17 ms more to record, out of pictures that take 0.5 and 0.7 ms.
+- **The main thread.** At the 4K view a pass spends about 0.22 ms in `GpuVoxel_Submit` (the layers of 384 parts,
+  their lighting rows and their slots), 0.09 ms ordering 1,400 blits and 0.21 ms submitting the draws. The work in
+  `GpuVoxel_Submit` is the same in every picture of a still scene and could be kept from one pass to the next.
+- **One draw for a run of voxel blits.** Each voxel blit is still a draw of its own, 410 a picture here. The blit's
+  values would have to reach the fragment shader as varyings, and a shadow would need its own depth slice in place of
+  its stencil value.
+- **Layers that change in every picture.** A layer that turns or animates in every pass is drawn from its whole
+  walk. In the intro one such layer has 491,225 voxels. `GpuVoxelCull=yes` cuts it to an eighth at the price above;
+  a cull that keeps the picture would have to know which pixels the surface leaves uncovered.
+- **`present.gputime`** stays above `GpuVoxels=no`, by about 0.2 ms at the 4K view.
+
 ## Risks and open questions
 
 - **Draw order and depth.** Slices keep the painter's order between objects, and only direct voxel draws touch the
   depth buffer, so a sprite, a translucent effect or an additive line keeps its place. Voxel blits have no additive
   kind (`BlitDesc::KindType`). The new behaviour is inside one object, which the `Ordered` mode can always turn back.
   A pass with more than 4,096 voxel blits, or more than 255 that need a stencil value, empties depth and stencil and
-  carries on (stage 8). `gpu-voxel-overflow.txt` checks the stencil case; the 4,096-blit case and the same reset in
-  the mask view have no test.
+  carries on (stage 8). `gpu-voxel-overflow.txt` checks the stencil case; the 4,096-blit case has no test. The mask
+  view draws no layers since the cost work, so it has no reset. With `GpuBlitGrouping` a blit can be drawn earlier
+  than it was recorded, but never before a blit whose rectangle it touches, so the painter's order holds wherever two
+  blits can share a pixel.
 - **Fallback still switches look.** A pass `Pass_Fits` refuses (more than 8 sonic waves, a map view wider or taller
   than 16,384 pixels, the chronoshift effect, an unsupported draw, or a voxel blit `GpuVoxel_Fits` does not accept) is
   drawn in software and shows the classic voxels for that frame. A pass whose voxel layers do not fit an empty model
@@ -948,6 +1097,10 @@ The large battle is `bench-large-battle-xmp04-zoomed-out.txt`: the forces of `be
 | Direct, scale 1 | 219 | 2.85 / 7.04 ms | 252 | 3.42 / 5.56 ms | 0.74 ms | 1.07 ms |
 | Direct, scale 2 | 229 | 2.58 / 6.38 ms | 251 | 3.44 / 5.47 ms | 0.73 ms | 1.84 ms |
 
+"Cost at a 4K view (done)" has the newest measurement, on the ETOTAL intro and on both battles: the direct route is
+ahead of `GpuVoxels=no` at ETOTAL's 3840x2160 view (127.6 pictures a second against 121.2, `draw.total` 3.59 ms)
+and behind it at the 2560x1440 view and in the battles.
+
 `draw.voxels` is 0.12 to 0.14 ms on every voxel route. Direct does not reach 240 draws a second capped, and uncapped it takes 3.97 ms a picture against the 4.17 ms budget with a p95 of 5.5 ms. Of its 3.42 ms draw, the present takes 1.71 ms (`present.upload` 0.80, `present.gpu` 0.90), `draw.gpumap` 0.74 ms and `draw.objects` 0.58 ms; `frame.logic` adds 0.50 ms. "Stage 6 (done)" has a later measurement of the same scene under less load, with the direct route at 309 to 319 draws a second.
 
 
@@ -963,6 +1116,9 @@ removed in stage 8; the game ignores it in an existing `RA2MD.INI`.
 | `GpuVoxelScale` | 0 to 4 | `0` | Since stage 7, 0 takes the scale from the zoom and is the default; 1 to 4 are unchanged |
 | `GpuVoxelLayerDepth` | `Ordered`, `Shared` | `Shared` | Added in stage 1: a developer key with no row; `Ordered` is the exact mode the checks use |
 | `GpuVoxelCloak` | `Translucent`, `Ripple` | `Translucent` | Added after stage 4: a developer key with no row; `Ripple` needs `GpuVoxels=yes` |
+| `GpuVoxelVisibleSets` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. At scale 1 a layer that keeps its projection is drawn from the voxels of its walk that show; the picture is the same |
+| `GpuVoxelCull` | `yes`, `no` | `no` | Added with the cost work: a developer key with no row. Leaves out every voxel with a neighbour on each side that faces the viewer; faster for solid models, and it can leave specks in a vehicle |
+| `GpuBlitGrouping` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. A pass with voxel parts draws the blits of one program and state together where the picture allows |
 | `GpuVoxelSmoothTilt` | `yes`, `no` | `no` | Later |
 | `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini`, and per type in `artmd.ini` | `Row`, `Voxel` | `Row` | Later mod key: the row test as now, or the per-voxel footprint depth. A mod sets it because its `ZFudge*` values decide whether `Voxel` looks right |
 

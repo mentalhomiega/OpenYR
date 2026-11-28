@@ -19,9 +19,16 @@ struct GpuDrawList;
 
 
 // The value a voxel part leaves in the target's emissive plane under its blit while the GPU draws it. A pixel still
-// holding it at the end of the pass takes the part's highlight strength from the part's layers (fs_mapmask.sc and
-// fs_voxelscene.sc use the same value).
+// holding it at the end of the pass takes its highlight strength from the voxel the scene shows there (fs_mapmask.sc
+// uses the same value).
 inline constexpr unsigned char GPU_VOXEL_MASK_MARK = 1;
+
+// What the scene target's voxel attachment keeps of the ordinal of a pass's voxel blit, counted over its copy and
+// translucent blits: the low byte. The emissive mask takes a voxel's highlight only under a blit of the same value.
+inline constexpr int Voxel_Ordinal(int ordinal)
+{
+	return(ordinal & 0xFF);
+}
 
 // With shared (GpuVoxelLayerDepth=Shared), the layers of a part hide each other by depth rather than by drawing order
 // in the passes that follow (docs/GPU_DIRECT_VOXELS.md).
@@ -31,6 +38,14 @@ void GpuVoxel_Set_Shared_Depth(bool shared);
 // translucent blend.
 void GpuVoxel_Set_Cloak_Ripple(bool ripple);
 bool GpuVoxel_Cloak_Ripple(void);
+
+// With cull (GpuVoxelCull=yes) and shared depth, a layer is drawn without the voxels its orientation hides behind
+// their neighbours (Gpu_Voxel_Cull_Hidden).
+void GpuVoxel_Set_Cull_Hidden(bool cull);
+
+// With visible (GpuVoxelVisibleSets=yes), a layer that keeps its projection is drawn at scale 1 from the voxels of its
+// walk that can show (Gpu_Voxel_Visible), which leaves the picture as it is.
+void GpuVoxel_Set_Visible_Sets(bool visible);
 
 // The stencil values a pass has for the blits that blend once a pixel, hard shadows and translucent blits: each such
 // blit passes through its own value from 1 to this, and the pass empties the stencil when the values run out.
@@ -58,6 +73,9 @@ struct GpuVoxelDirectBlit
 	int Slice = 0;
 	float Values[16] = {};
 	std::uint64_t State = 0;
+	// The second argument of bgfx::setState: with BGFX_STATE_BLEND_INDEPENDENT in State, the blend of the target's
+	// second colour attachment.
+	std::uint32_t Blend = 0;
 	std::uint32_t Stencil = 0;
 	// Draws the layers and their voxels last first, so a draw that passes each pixel once takes the voxel the walk
 	// draws last among those at the nearest depth, the one a LEQUAL draw in walk order leaves.
@@ -68,5 +86,17 @@ struct GpuVoxelDirectBlit
 // depth and stencil attachment when the blit's state or stencil uses one. bind is called before each draw to set the
 // map pass's stores (mapcommon.sh). Call it after GpuVoxel_Submit in the same pass.
 void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind);
+
+// What the voxel draws submitted since the last GpuVoxel_Submit hold: the layers, how many of them were drawn from a
+// visible set, the draw calls and their vertices.
+struct GpuVoxelDrawCount
+{
+	int Layers = 0;
+	int FromSets = 0;
+	int Draws = 0;
+	long long Vertices = 0;
+};
+
+GpuVoxelDrawCount GpuVoxel_Draw_Count(void);
 
 void GpuVoxel_Shutdown(void);

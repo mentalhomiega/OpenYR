@@ -744,6 +744,9 @@ void GScreenClass::Render(void)
 	GpuMap_Set_Voxel_Scale(Options.GpuVoxels ? Gpu_Voxel_Pass_Scale(Options.GpuVoxelScale, DisplayZoom * InterfaceScale) : 1);
 	GpuVoxel_Set_Shared_Depth(Options.GpuVoxelLayerDepth == GPU_VOXEL_LAYER_DEPTH_SHARED);
 	GpuVoxel_Set_Cloak_Ripple(Options.GpuVoxelCloak == GPU_VOXEL_CLOAK_RIPPLE);
+	GpuVoxel_Set_Cull_Hidden(Options.GpuVoxelCull);
+	GpuVoxel_Set_Visible_Sets(Options.GpuVoxelVisibleSets);
+	GpuMap_Set_Blit_Grouping(Options.GpuBlitGrouping);
 	GpuDraw_Begin(*CompositeSurface, gpu_area, gpu_render);
 	TacticalMap->Render(*CompositeSurface, map_redraw, DRAW_PASS_FOREGROUND);
 	bool gpu_drawn = false;

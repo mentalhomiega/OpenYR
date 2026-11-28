@@ -119,6 +119,14 @@ void GpuMap_Set_Union_Shadows(bool union_shadows);
 // True when the renderer is running and can draw map passes.
 bool GpuMap_Supported(void);
 
+// With group (GpuBlitGrouping=yes), a pass with voxel parts draws the blits that share a program and state together
+// where that leaves the picture unchanged, instead of in the order they were recorded.
+void GpuMap_Set_Blit_Grouping(bool group);
+
+// Logs one GPU_DRAWS line for the pass the GPU drew last: its blits, the draw calls its quads took, and the layers,
+// draw calls and vertices of its voxel parts, with the layers drawn from a visible set.
+void GpuMap_Log_Draws(void);
+
 // Draws the map pass, and the voxel objects in it, at scale times the map's own pixels (1 to 4). A pass whose picture
 // at that scale would be over 16384 pixels a side or 2^27 pixels is drawn at the largest scale under both. Only the
 // presenter shows the finer picture; the software result and the GPU_DIFF check stay at scale 1.

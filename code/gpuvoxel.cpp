@@ -12,6 +12,7 @@
 #include "gpuvoxel.h"
 
 #include <algorithm>
+#include <cfloat>
 #include <climits>
 #include <cmath>
 
@@ -72,6 +73,97 @@ void Gpu_Voxel_Walk(VoxelFuncArgumentStruct const & arg, bool reversed, bool lit
 		}
 		index = arg.StrideY + row;
 	}
+}
+
+
+/// <summary>
+/// Removes the voxels of a walk that its orientation hides behind their neighbours.
+/// </summary>
+void Gpu_Voxel_Cull_Hidden(std::vector<GpuVoxelInstance> & voxels)
+{
+	int sizes[3] = { 0, 0, 0 };
+	for (GpuVoxelInstance const & voxel : voxels) {
+		sizes[0] = std::max<int>(sizes[0], voxel.I + 1);
+		sizes[1] = std::max<int>(sizes[1], voxel.J + 1);
+		sizes[2] = std::max<int>(sizes[2], voxel.K + 1);
+	}
+	std::vector<unsigned char> filled((std::size_t)sizes[0] * sizes[1] * sizes[2], 0);
+	auto const place = [&sizes](int i, int j, int k) {
+		return(((std::size_t)k * sizes[1] + j) * sizes[0] + i);
+	};
+	for (GpuVoxelInstance const & voxel : voxels) {
+		filled[place(voxel.I, voxel.J, voxel.K)] = 1;
+	}
+	std::erase_if(voxels, [&](GpuVoxelInstance const & voxel) {
+		return(voxel.I + 1 < sizes[0] && voxel.J + 1 < sizes[1] && voxel.K + 1 < sizes[2]
+			&& filled[place(voxel.I + 1, voxel.J, voxel.K)] && filled[place(voxel.I, voxel.J + 1, voxel.K)] && filled[place(voxel.I, voxel.J, voxel.K + 1)]);
+	});
+}
+
+
+/// <summary>
+/// Lists the voxels of a walk that are nearest, within a tolerance, on a pixel of their line.
+/// </summary>
+void Gpu_Voxel_Visible(std::vector<GpuVoxelInstance> const & walk, Vector3i16 const (&projection)[4], bool lit, GpuVoxelLayerDepth const & depth, float tolerance, std::vector<GpuVoxelInstance> & out)
+{
+	// A lit voxel in the last column has its second pixel one past the row, which the GPU clips.
+	int const width = VOXEL_BITMAP_WIDTH + 1;
+	auto const pixel = [&projection, width](GpuVoxelInstance const & voxel) {
+		int const index = Gpu_Voxel_Buffer_Index(projection, voxel);
+		return((index >> 8) * width + (index & 0xFF));
+	};
+	auto const place = [&depth](std::size_t index, GpuVoxelInstance const & voxel) {
+		float const d = depth.Origin + (float)index * depth.PerVoxel + voxel.I * depth.Step[0] + voxel.J * depth.Step[1] + voxel.K * depth.Step[2];
+		return(std::clamp(d, 0.0f, 1.0f));
+	};
+	static std::vector<float> nearest;
+	nearest.assign((std::size_t)width * VOXEL_BITMAP_HEIGHT, FLT_MAX);
+	int const pixels = lit ? 2 : 1;
+	for (std::size_t index = 0; index < walk.size(); index++) {
+		int const at = pixel(walk[index]);
+		float const d = place(index, walk[index]);
+		for (int p = 0; p < pixels; p++) {
+			nearest[at + p] = std::min(nearest[at + p], d);
+		}
+	}
+	// Walked from the end, later holds the nearest depth of the voxels drawn after this one on each pixel. One of them
+	// at this voxel's depth or nearer covers it there whatever the steps of the stored depth.
+	static std::vector<float> later;
+	later.assign(nearest.size(), FLT_MAX);
+	static std::vector<unsigned char> shows;
+	shows.assign(walk.size(), 0);
+	for (std::size_t index = walk.size(); index-- > 0;) {
+		int const at = pixel(walk[index]);
+		float const d = place(index, walk[index]);
+		for (int p = 0; p < pixels; p++) {
+			if (d < later[at + p]) {
+				shows[index] |= (d - tolerance <= nearest[at + p]) ? 1 : 0;
+				later[at + p] = d;
+			}
+		}
+	}
+	out.clear();
+	for (std::size_t index = 0; index < walk.size(); index++) {
+		if (shows[index]) {
+			out.push_back(walk[index]);
+		}
+	}
+}
+
+
+bool Gpu_Voxel_Visible_Holds(float const (&made)[3], float const (&now)[3])
+{
+	float const made_length = std::sqrt(made[0] * made[0] + made[1] * made[1] + made[2] * made[2]);
+	float const now_length = std::sqrt(now[0] * now[0] + now[1] * now[1] + now[2] * now[2]);
+	if (!(made_length > 0.0f) || !(now_length >= made_length * 0.5f)) {
+		return(made_length == now_length);
+	}
+	for (int axis = 0; axis < 3; axis++) {
+		if (std::fabs(made[axis] / made_length - now[axis] / now_length) > 1.0e-4f) {
+			return(false);
+		}
+	}
+	return(true);
 }
 
 

@@ -61,6 +61,9 @@ enum PerfPhase : unsigned char {
 	PERF_PRESENT_UPLOAD,        // Backend_Present: texture uploads and the frame's passes
 	PERF_PRESENT_GPU,           // Backend_End_Frame: bgfx::frame, which can wait for the GPU
 	PERF_PRESENT_GPU_TIME,      // GPU time of the newest frame the GPU finished, as bgfx reports it
+	PERF_GPU_MAP_SHADOW,        // GPU time of that frame's shadow mask view of the map pass
+	PERF_GPU_MAP_DRAW,          // GPU time of its map pass views that draw the scene, sonic wave views included
+	PERF_GPU_MAP_MASK,          // GPU time of its emissive plane and mask views
 	PERF_PHASE_COUNT
 };
 
@@ -102,6 +105,11 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_GPU_VOXEL_PARTS, // voxel parts of the passes the GPU drew
 	PERF_COUNT_GPU_VOXEL_DIRECT, // those parts a blit shows
 	PERF_COUNT_GPU_VOXEL_FACES, // cube faces those parts' draws submitted (a pass scale above 1)
+	PERF_COUNT_GPU_VOXEL_DRAWS, // draw calls submitted for voxel layers, in every view
+	PERF_COUNT_GPU_VOXEL_LAYERS, // the layers those draw calls hold
+	PERF_COUNT_GPU_VOXEL_SHADOW_LAYERS, // the shadow layers among them, in the scene and the shadow mask
+	PERF_COUNT_GPU_VOXEL_VERTICES, // vertices of those draw calls
+	PERF_COUNT_GPU_VOXEL_VISIBLE_MADE, // visible sets made for layers that stand still (GpuVoxelVisibleSets)
 	PERF_COUNT_LOGIC_OVER_20,   // game frames whose logic took over 20 ms
 	PERF_COUNT_LOGIC_OVER_33,   // game frames whose logic took over 33 ms
 	PERF_COUNT_LOGIC_OVER_50,   // game frames whose logic took over 50 ms

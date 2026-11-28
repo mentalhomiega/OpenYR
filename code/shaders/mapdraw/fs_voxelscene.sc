@@ -1,13 +1,15 @@
-$input v_texcoord1
+$input v_texcoord1, v_texcoord2
 
 // Writes a fragment of a voxel part into the map pass's scene target the way fs_mapdraw.sc writes a blit's pixel:
 // index 0 is transparent and the blit's row depth test applies; a copy's index goes through the blit's lighting band
 // and translator, then is written by a copy or, for the translucent kinds 2 to 4, blended (Translucent_Output); a
-// shadow (kind 1) darkens, and a soft shadow (kind 8) writes 1 into the shadow mask. Kind 16 writes the voxel's
-// highlight strength into the emissive mask where the CPU plane s_glowmask holds the mark, for index 0 too.
+// shadow (kind 1) darkens, and a soft shadow (kind 8) writes 1 into the shadow mask. The second output goes to the
+// scene target's voxel attachment, which fs_mapmask.sc reads: the voxel's highlight strength and its blit's ordinal. A
+// shadow's blend keeps that attachment unchanged.
 //   v_texcoord1.x  the palette index vs_voxelscene.sc chose, y: its highlight strength
+//   v_texcoord2    the clip of the fragment's layer in target pixels: left, top, right and bottom
 //   u_vblit[0..2]  the blit's values, as fs_mapdraw.sc describes v_texcoord1 to v_texcoord3, with u_vblit[0].y the
-//                  blit's width
+//                  blit's width and u_vblit[0].x the low byte of the blit's ordinal among the pass's voxel blits
 //   u_vblit[3]     xy: the blit's top left in area pixels, z: the scale the target is drawn at, w: for a cloaked object
 //                  drawn with the ripple, its predator offset plus 1, else 0. Such a blit blends in the shader: it reads
 //                  the target from s_snapshot, a copy taken before the blit, and the translucent kinds add their source
@@ -17,13 +19,9 @@ $input v_texcoord1
 #include "bgfx_shader.sh"
 #include "mapcommon.sh"
 
-SAMPLER2D(s_glowmask, 6);
 SAMPLER2D(s_snapshot, 8);
 uniform vec4 u_vblit[4];
 uniform vec4 u_world;
-
-// GPU_VOXEL_MASK_MARK in code/gpumapvoxel.h.
-#define VOXEL_MARK 1
 
 // The translucent output of a cloaked fragment drawn with the ripple: the pixel under it is the one a wave of the
 // object's phase and the time moves up to two map pixels from, so the target is shown through the object, bent.
@@ -42,7 +40,7 @@ void main()
 {
 	int index = int(v_texcoord1.x + 0.5);
 	int kind = int(u_vblit[2].z + 0.5);
-	if (index == 0 && kind != 16) {
+	if (index == 0 || gl_FragCoord.x < v_texcoord2.x || gl_FragCoord.y < v_texcoord2.y || gl_FragCoord.x > v_texcoord2.z || gl_FragCoord.y > v_texcoord2.w) {
 		discard;
 	}
 	int scale = int(u_vblit[3].z + 0.5);
@@ -51,27 +49,21 @@ void main()
 	if (u_vblit[2].w < 0.5 && !Row_Depth_Passes(local, area, int(u_vblit[0].y + 0.5), u_vblit[1], u_vblit[2])) {
 		discard;
 	}
+	gl_FragData[1] = vec4(v_texcoord1.y / 255.0, u_vblit[0].x / 255.0, 0.0, 0.0);
 	if (kind == 1) {
 		// A shadow darkens the target in the blend, as fs_mapdraw.sc's darken kind does.
-		gl_FragColor = vec4(0.25 / 31.0, 0.25 / 63.0, 0.25 / 31.0, 0.5);
+		gl_FragData[0] = vec4(0.25 / 31.0, 0.25 / 63.0, 0.25 / 31.0, 0.5);
 		return;
 	}
 	if (kind == 8) {
-		gl_FragColor = vec4_splat(1.0);
-		return;
-	}
-	if (kind == 16) {
-		if (int(texelFetch(s_glowmask, area, 0).x * 255.0 + 0.5) != VOXEL_MARK) {
-			discard;
-		}
-		gl_FragColor = vec4_splat(v_texcoord1.y / 255.0);
+		gl_FragData[0] = vec4_splat(1.0);
 		return;
 	}
 	int colour = Translated_Colour(index, area, u_vblit[0]);
 	if (kind >= 2 && kind <= 4) {
 		vec4 translucent = Translucent_Output(kind, colour);
-		gl_FragColor = u_vblit[3].w > 0.5 ? Cloak_Ripple(translucent, gl_FragCoord.xy, scale) : translucent;
+		gl_FragData[0] = u_vblit[3].w > 0.5 ? Cloak_Ripple(translucent, gl_FragCoord.xy, scale) : translucent;
 		return;
 	}
-	gl_FragColor = vec4(Rgb565(colour), 1.0);
+	gl_FragData[0] = vec4(Rgb565(colour), 1.0);
 }
