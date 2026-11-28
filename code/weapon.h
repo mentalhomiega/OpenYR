@@ -48,6 +48,8 @@ class AnimTypeClass;
 class WarheadTypeClass;
 class BulletTypeClass;
 class ShapeSet;
+class HouseClass;
+class AbstractClass;
 
 
 /**********************************************************************
@@ -107,6 +109,10 @@ class WeaponTypeClass : public AbstractTypeClass
 		// Burst.Delays (Phobos): frames after each burst shot, the last value repeating for later shots. Empty, or a
 		// negative value, keeps the stock delay for that shot.
 		TypeList<int> BurstDelays;
+		// CanTarget and CanTargetHouses (Phobos): the targets and target houses the weapon may fire at, as PhobosRules
+		// AffectedTarget and AffectedHouse flags. Both default to all.
+		unsigned CanTarget;
+		unsigned CanTargetHouses;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
@@ -259,6 +265,10 @@ class WeaponTypeClass : public AbstractTypeClass
 		bool Wave_Is_Reversed_Against(int rtti) const;
 		// The Burst.Delays frames after the given number of burst shots, or -1 for the stock delay.
 		int Burst_Delay(int shots_fired) const;
+		// Whether CanTarget or CanTargetHouses leaves out anything.
+		bool Has_Target_Filter(void) const;
+		// Whether CanTarget and CanTargetHouses let a weapon of the house fire at the target.
+		bool Allows_Target(HouseClass const * house, AbstractClass const * target) const;
 
 		// Cursor.Attack and Cursor.AttackOutOfRange (Ares): the mouse cursor names for a target in range and out of range.
 		std::string CursorAttack;

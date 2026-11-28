@@ -1,0 +1,120 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "phobostarget.h"
+
+#include "builtype.h"
+#include "building.h"
+#include "ccini.h"
+#include "cell.h"
+#include "dbgprint.h"
+#include "house.h"
+#include "houstype.h"
+#include "object.h"
+#include "techno.h"
+
+#include <string>
+
+
+template<size_t N>
+static unsigned Read_Flags(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, PhobosRules::FlagName const (&names)[N])
+{
+	std::string const text = ini.Get_String(section, entry);
+	if (text.empty()) {
+		return(fallback);
+	}
+	bool ok = true;
+	unsigned const flags = PhobosRules::Parse_Flags(text, names, ok);
+	if (!ok) {
+		DebugString("[%s] %s=%s names something it does not know; those names are ignored.\n", section, entry, text.c_str());
+	}
+	return(flags);
+}
+
+
+unsigned Get_Affected_Targets(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	return(Read_Flags(ini, section, entry, fallback, PhobosRules::TARGET_NAMES));
+}
+
+
+unsigned Get_Affected_Houses(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	return(Read_Flags(ini, section, entry, fallback, PhobosRules::HOUSE_NAMES));
+}
+
+
+bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty)
+{
+	if (allowed == PhobosRules::TARGET_ALL || cell == NULL) {
+		return(true);
+	}
+	ObjectClass const * first = cell->Cell_Occupier();
+	bool const has_techno = first != NULL && first->As_TechnoClass() != NULL;
+	// A bridge over water counts as land.
+	bool const water = cell->Land_Type() == LAND_WATER && !cell->Is_Bridge_Here();
+	return(PhobosRules::Cell_Allowed(allowed, has_techno, water, explicit_empty));
+}
+
+
+bool Phobos_Techno_Allowed(TechnoClass const * techno, unsigned allowed, bool aircraft_separately)
+{
+	if (allowed == PhobosRules::TARGET_ALL || techno == NULL) {
+		return(true);
+	}
+	PhobosRules::TargetKind kind = PhobosRules::KIND_UNIT;
+	switch (techno->What_Am_I()) {
+		case RTTI_INFANTRY:
+			kind = PhobosRules::KIND_INFANTRY;
+			break;
+		case RTTI_AIRCRAFT:
+			kind = PhobosRules::KIND_AIRCRAFT;
+			break;
+		case RTTI_BUILDING:
+			// A one-cell structure that undeploys into a vehicle counts as a vehicle.
+			kind = static_cast<BuildingClass const *>(techno)->Class->Is_Single_Cell_Vehicle() ? PhobosRules::KIND_UNIT : PhobosRules::KIND_BUILDING;
+			break;
+		default:
+			break;
+	}
+	return(PhobosRules::Techno_Allowed(allowed, kind, aircraft_separately));
+}
+
+
+bool Phobos_House_Allowed(unsigned flags, HouseClass const * owner, HouseClass const * target)
+{
+	if (flags == PhobosRules::HOUSE_ALL || owner == NULL || target == NULL) {
+		return(true);
+	}
+	bool const neutral = target->Class != NULL && target->Class->IsMultiplayPassive;
+	return(PhobosRules::House_Allowed(flags, owner == target, neutral, owner->Is_Ally(target)));
+}
+
+
+bool Phobos_Target_Allowed(AbstractClass const * target, HouseClass const * firer_house, unsigned allowed, unsigned houses)
+{
+	if (target == NULL || (allowed == PhobosRules::TARGET_ALL && houses == PhobosRules::HOUSE_ALL)) {
+		return(true);
+	}
+	TechnoClass const * techno = target->As_TechnoClass();
+	CellClass const * cell = target->As_CellClass();
+	ObjectClass const * object = target->As_ObjectClass();
+	if (object != NULL && (techno == NULL || !techno->In_Air())) {
+		cell = object->Get_Cell_Ptr();
+	}
+	if (cell != NULL && !Phobos_Cell_Allowed(cell, allowed, true)) {
+		return(false);
+	}
+	if (techno != NULL) {
+		if (!Phobos_Techno_Allowed(techno, allowed) || !Phobos_House_Allowed(houses, firer_house, techno->House)) {
+			return(false);
+		}
+	}
+	return(true);
+}

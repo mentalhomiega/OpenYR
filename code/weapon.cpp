@@ -61,7 +61,7 @@
 #include "tracker.h"
 #include "emissive.h"
 #include "objectkeyrules.h"
-#include "phobosrules.h"
+#include "phobostarget.h"
 #include "rtti.hh"
 #include "warhead.h"
 
@@ -137,6 +137,8 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	Burst(1),
 	StrafingShots(5),
 	BurstDelays(),
+	CanTarget(PhobosRules::TARGET_ALL),
+	CanTargetHouses(PhobosRules::HOUSE_ALL),
 	AmmoUse(1),
 	Bullet(NULL),
 	Attack(0),
@@ -265,6 +267,8 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		StrafingShots = std::max(1, ini.Get_Int(IniName, "Strafing.Shots", StrafingShots));
 		BurstDelays = ini.Get_IntList(IniName, "Burst.Delays", BurstDelays);
+		CanTarget = Get_Affected_Targets(ini, IniName, "CanTarget", CanTarget);
+		CanTargetHouses = Get_Affected_Houses(ini, IniName, "CanTargetHouses", CanTargetHouses);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -619,6 +623,8 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Burst);
 	stream.Serialize(StrafingShots);
 	stream.Serialize(BurstDelays);
+	stream.Serialize(CanTarget);
+	stream.Serialize(CanTargetHouses);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -755,6 +761,18 @@ int WeaponTypeClass::Burst_Delay(int shots_fired) const
 {
 	int const count = BurstDelays.Count();
 	return(PhobosRules::Burst_Delay(count > 0 ? &BurstDelays[0] : nullptr, count, shots_fired));
+}
+
+
+bool WeaponTypeClass::Has_Target_Filter(void) const
+{
+	return(CanTarget != PhobosRules::TARGET_ALL || CanTargetHouses != PhobosRules::HOUSE_ALL);
+}
+
+
+bool WeaponTypeClass::Allows_Target(HouseClass const * house, AbstractClass const * target) const
+{
+	return(!Has_Target_Filter() || Phobos_Target_Allowed(target, house, CanTarget, CanTargetHouses));
 }
 
 

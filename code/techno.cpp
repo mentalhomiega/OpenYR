@@ -654,6 +654,15 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(1);
 	}
 
+	// A weapon whose CanTarget or CanTargetHouses refuses the target leaves it to the other, the second weapon
+	// tested first (Phobos).
+	if (!second->Allows_Target(House, target)) {
+		return(0);
+	}
+	if (!first->Allows_Target(House, target)) {
+		return(1);
+	}
+
 	// A naval object with LandTargeting=2 fires its second weapon at a land cell.
 	CellClass const * cell = target->As_CellClass();
 	if (cell != NULL) {
@@ -2604,6 +2613,10 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	if (Is_Weapon_Equipped()) {
 		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
 		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Class_Of()->Armor)) {
+			return(false);
+		}
+		// A weapon whose CanTarget or CanTargetHouses refuses the object would not fire at it (Phobos).
+		if (weapon != NULL && !weapon->Allows_Target(House, object)) {
 			return(false);
 		}
 	}
@@ -4753,6 +4766,10 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		return(FIRE_ILLEGAL);
 	}
 
+	if (!weapon->Allows_Target(House, target)) {
+		return(FIRE_ILLEGAL);
+	}
+
 	// NavalTargeting can forbid firing at something on water, and LandTargeting=1 at anything on
 	// land (TechnoClass::GetFireError, 0x6FC339).
 	{
@@ -5982,7 +5999,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	}
 
 	if (AutoTest_Active() && AutoTest_Fire_Logging()) {
-		DebugString("AUTOTEST fire frame %d %s weapon %s burst %d from %d,%d,%d\n", (int)Frame, TClass->Name(), weapon->Name(), BurstIndex, turret_coord.X, turret_coord.Y, turret_coord.Z);
+		TechnoClass const * aimed = target->As_TechnoClass();
+		DebugString("AUTOTEST fire frame %d %s weapon %s burst %d from %d,%d,%d at %s\n", (int)Frame, TClass->Name(), weapon->Name(), BurstIndex,
+			turret_coord.X, turret_coord.Y, turret_coord.Z, aimed != NULL ? aimed->TClass->Name() : "cell");
 	}
 
 	// gamemd starts the recoil of any object with a turret in TechnoClass::Fire (0x6FDD50), for units and buildings alike.

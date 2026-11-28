@@ -8668,6 +8668,40 @@ CanRetaliate:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+CanTarget:
+  key: CanTarget
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: PhobosRules::TARGET_ALL
+      declared_in: WeaponTypeClass
+      member: CanTarget
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+CanTargetHouses:
+  key: CanTargetHouses
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: PhobosRules::HOUSE_ALL
+      declared_in: WeaponTypeClass
+      member: CanTargetHouses
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 Capturable:
   key: Capturable
   scopes:
