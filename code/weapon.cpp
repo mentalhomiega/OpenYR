@@ -273,6 +273,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		CanTargetHouses = Get_Affected_Houses(ini, IniName, "CanTargetHouses", CanTargetHouses);
 		IsSingleColor = ini.Get_Bool(IniName, "IsSingleColor", IsSingleColor);
 		AreaFireTarget = Get_Area_Fire_Target(ini, IniName, "AreaFire.Target", AreaFireTarget);
+		Read_Extra_Warheads_INI(ini);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -631,6 +632,12 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CanTargetHouses);
 	stream.Serialize(IsSingleColor);
 	stream.Serialize(AreaFireTarget);
+	stream.Serialize(ExtraWarheads);
+	stream.Serialize(ExtraWarheadsDamageOverrides);
+	stream.Serialize(ExtraWarheadsDetonationChances);
+	stream.Serialize(ExtraWarheadsFullDetonation);
+	stream.Serialize(ExtraWarheadsRollChances);
+	stream.Serialize(ExtraWarheadsRandomWeights);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -767,6 +774,40 @@ int WeaponTypeClass::Burst_Delay(int shots_fired) const
 {
 	int const count = BurstDelays.Count();
 	return(PhobosRules::Burst_Delay(count > 0 ? &BurstDelays[0] : nullptr, count, shots_fired));
+}
+
+
+// Reads the ExtraWarheads keys (Phobos). The numbered RandomWeights lists are read until one is absent, and an
+// unnumbered RandomWeights replaces RandomWeights0, as Phobos reads them.
+void WeaponTypeClass::Read_Extra_Warheads_INI(CCINIClass const & ini)
+{
+	ExtraWarheads = TGet_TypeList<WarheadTypeClass>(ini, IniName, "ExtraWarheads", ExtraWarheads);
+	ExtraWarheadsDamageOverrides = Get_Int_Vector(ini, IniName, "ExtraWarheads.DamageOverrides", ExtraWarheadsDamageOverrides);
+	ExtraWarheadsDetonationChances = Get_Percent_List(ini, IniName, "ExtraWarheads.DetonationChances", ExtraWarheadsDetonationChances);
+	ExtraWarheadsFullDetonation = Get_Switch_List(ini, IniName, "ExtraWarheads.FullDetonation", ExtraWarheadsFullDetonation);
+	ExtraWarheadsRollChances = Get_Percent_List(ini, IniName, "ExtraWarheads.RollChances", ExtraWarheadsRollChances);
+
+	std::vector<std::vector<int>> weights;
+	for (int roll = 0; ; roll++) {
+		char key[64];
+		snprintf(key, sizeof(key), "ExtraWarheads.RandomWeights%d", roll);
+		std::vector<int> list = Get_Int_Vector(ini, IniName, key, {});
+		if (list.empty()) {
+			break;
+		}
+		weights.push_back(std::move(list));
+	}
+	std::vector<int> first = Get_Int_Vector(ini, IniName, "ExtraWarheads.RandomWeights", {});
+	if (!first.empty()) {
+		if (weights.empty()) {
+			weights.push_back(std::move(first));
+		} else {
+			weights[0] = std::move(first);
+		}
+	}
+	if (!weights.empty()) {
+		ExtraWarheadsRandomWeights = std::move(weights);
+	}
 }
 
 

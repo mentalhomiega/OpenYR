@@ -111,6 +111,8 @@ class BulletClass : public ObjectClass
 		bool Is_Homing(void) const;
 		void Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const & transform, Point2D const & drawpoint, Rect const & cliprect, int frame, ShapeFlags_Type flags, int brightness) const;
 		void Detonate(Coord const & coord);
+		void Detonate_Extra_Warheads(Coord const & coord);
+		void Detonate_Extra_Warhead(Coord const & coord, int index);
 		void Shrapnel(void);
 		void Nuke_Maker(void);
 		void Direct_Rock(void);

@@ -48,6 +48,45 @@ namespace PhobosRules
 		return(infinite || used + size <= max || (releases && size <= max));
 	}
 
+	// The entry of a per-item list for the item at index: the entry in that place, the last entry for a place beyond
+	// the list, or fallback when the list is empty.
+	template<typename T>
+	T List_Entry(std::span<T const> list, size_t index, T fallback)
+	{
+		if (list.empty()) {
+			return(fallback);
+		}
+		return(list[index < list.size() ? index : list.size() - 1]);
+	}
+
+	// The sum of the weights above 0.
+	inline int Weight_Sum(std::span<int const> weights)
+	{
+		int sum = 0;
+		for (int weight : weights) {
+			if (weight > 0) {
+				sum += weight;
+			}
+		}
+		return(sum);
+	}
+
+	// The place a weighted pick lands on for a draw from 0 to Weight_Sum less 1, or -1 when no weight is above 0 or the
+	// draw is out of range.
+	inline int Weighted_Index(std::span<int const> weights, int draw)
+	{
+		for (size_t index = 0; index < weights.size(); index++) {
+			if (weights[index] <= 0) {
+				continue;
+			}
+			if (draw < weights[index]) {
+				return(draw < 0 ? -1 : (int)index);
+			}
+			draw -= weights[index];
+		}
+		return(-1);
+	}
+
 	// The kinds of target a Phobos affected-target list names (CanTarget and its kin).
 	enum AffectedTarget : unsigned {
 		TARGET_NONE = 0x00,

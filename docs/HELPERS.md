@@ -339,6 +339,8 @@ a default and returns it when the section or entry is missing.
 | `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
 | `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
 | `Phobos_Cell_And_Objects_Allowed` | `phobostarget.h` | Whether a cell and every object in it pass a Phobos affected-target list, and with an owner the affected-house list, as Phobos tests the cell an AreaFire shot strikes. |
+| `Get_Int_Vector`, `Get_Percent_List`, `Get_Switch_List` | `phobostarget.h` | Read a Phobos per-item list of whole numbers, chances (`50%` or `0.5`) or switches into a `std::vector`. |
+| `PhobosRules::List_Entry(list, index, fallback)`, `Weight_Sum`, `Weighted_Index` | `phobosrules.h` | Take a per-item list's entry for an item (the last entry past the end), and pick a place by weights. |
 | `PhobosRules::Set_Or(value, fallback)` | `phobosrules.h` | Resolves a switch stored as 1 or 0 when a type sets it and -1 when it does not, such as a warhead key that defaults to a `[General]` key. |
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |

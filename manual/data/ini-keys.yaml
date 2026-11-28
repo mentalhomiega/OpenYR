@@ -19412,6 +19412,108 @@ ExtraUnitLight:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ExtraWarheads:
+  key: ExtraWarheads
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of WarheadTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ExtraWarheads
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+ExtraWarheads.DamageOverrides:
+  key: ExtraWarheads.DamageOverrides
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ExtraWarheadsDamageOverrides
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+ExtraWarheads.DetonationChances:
+  key: ExtraWarheads.DetonationChances
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ExtraWarheadsDetonationChances
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+ExtraWarheads.FullDetonation:
+  key: ExtraWarheads.FullDetonation
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: switch list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ExtraWarheadsFullDetonation
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+ExtraWarheads.RandomWeights:
+  key: ExtraWarheads.RandomWeights
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: first
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+ExtraWarheads.RollChances:
+  key: ExtraWarheads.RollChances
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: ExtraWarheadsRollChances
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 FShift:
   key: FShift
   scopes:

@@ -111,6 +111,23 @@ void Test_Capture_Allowed(void)
 }
 
 
+void Test_Extra_Warhead_Lists(void)
+{
+	using namespace PhobosRules;
+	int const damages[] = {50, 20};
+	Check(List_Entry<int>(damages, 0, 99) == 50 && List_Entry<int>(damages, 1, 99) == 20, "each place takes its entry");
+	Check(List_Entry<int>(damages, 5, 99) == 20, "a place beyond the list takes the last entry");
+	Check(List_Entry<int>(std::span<int const>(), 0, 99) == 99, "an empty list takes the fallback");
+
+	int const weights[] = {0, 3, 1};
+	Check(Weight_Sum(weights) == 4, "the weights add up");
+	Check(Weighted_Index(weights, 0) == 1 && Weighted_Index(weights, 2) == 1 && Weighted_Index(weights, 3) == 2, "a draw lands on the weight that covers it");
+	Check(Weighted_Index(weights, 4) == -1 && Weighted_Index(weights, -1) == -1, "a draw out of range picks nothing");
+	int const none[] = {0, 0};
+	Check(Weight_Sum(none) == 0 && Weighted_Index(none, 0) == -1, "zero weights pick nothing");
+}
+
+
 void Test_Area_Fire_Target(void)
 {
 	using namespace PhobosRules;
@@ -162,6 +179,7 @@ int main(void)
 	Test_Set_Or();
 	Test_Area_Fire_Target();
 	Test_Capture_Allowed();
+	Test_Extra_Warhead_Lists();
 	Test_AutoDeath();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);

@@ -12,6 +12,7 @@
 #include "phobosrules.h"
 
 #include <span>
+#include <vector>
 
 class AbstractClass;
 class CCINIClass;
@@ -33,6 +34,12 @@ unsigned Get_Phobos_Choice(CCINIClass const & ini, char const * section, char co
 
 // Reads AreaFire.Target (base, self or random) as a PhobosRules::AreaFireTarget, as Get_Phobos_Choice reads its key.
 unsigned Get_Area_Fire_Target(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback);
+
+// Read Phobos per-item lists, or return fallback when the key is absent or empty. A percentage list takes 50% or 0.5
+// for one half; a switch list holds 1 or 0 for each entry.
+std::vector<int> Get_Int_Vector(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
+std::vector<double> Get_Percent_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<double> const & fallback);
+std::vector<int> Get_Switch_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
 
 // Whether an affected-target list allows a cell, judged by its land type and whether an object stands on it. A bridge
 // over water counts as land unless bridge_is_land is cleared.

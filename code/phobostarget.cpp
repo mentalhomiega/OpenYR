@@ -19,8 +19,11 @@
 #include "house.h"
 #include "houstype.h"
 #include "object.h"
+#include "strutil.h"
 #include "techno.h"
 
+#include <cctype>
+#include <cstdlib>
 #include <string>
 
 
@@ -52,6 +55,56 @@ unsigned Get_Phobos_Choice(CCINIClass const & ini, char const * section, char co
 		DebugString("[%s] %s=%s is not a value it takes; it is ignored.\n", section, entry, text.c_str());
 	}
 	return(value);
+}
+
+
+// The trimmed, non-empty items of a comma-separated value, or nothing when the key is absent or empty.
+static std::vector<std::string> List_Items(CCINIClass const & ini, char const * section, char const * entry)
+{
+	return(Split_List(ini.Get_String(section, entry), ',', " \t", true));
+}
+
+
+std::vector<int> Get_Int_Vector(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	std::vector<std::string> const items = List_Items(ini, section, entry);
+	if (items.empty()) {
+		return(fallback);
+	}
+	std::vector<int> values;
+	for (std::string const & item : items) {
+		values.push_back(atoi(item.c_str()));
+	}
+	return(values);
+}
+
+
+std::vector<double> Get_Percent_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<double> const & fallback)
+{
+	std::vector<std::string> const items = List_Items(ini, section, entry);
+	if (items.empty()) {
+		return(fallback);
+	}
+	std::vector<double> values;
+	for (std::string const & item : items) {
+		values.push_back(item.find('%') != std::string::npos ? atof(item.c_str()) / 100.0 : atof(item.c_str()));
+	}
+	return(values);
+}
+
+
+std::vector<int> Get_Switch_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	std::vector<std::string> const items = List_Items(ini, section, entry);
+	if (items.empty()) {
+		return(fallback);
+	}
+	std::vector<int> values;
+	for (std::string const & item : items) {
+		char const first = (char)std::toupper((unsigned char)item[0]);
+		values.push_back(first == 'Y' || first == 'T' || first == '1' ? 1 : 0);
+	}
+	return(values);
 }
 
 

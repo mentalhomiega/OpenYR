@@ -33,6 +33,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "abstype.h"
 #include "rgb.h"
@@ -117,6 +118,15 @@ class WeaponTypeClass : public AbstractTypeClass
 		bool IsSingleColor;
 		// AreaFire.Target (Phobos): where an AreaFire weapon strikes, as a PhobosRules::AreaFireTarget.
 		unsigned AreaFireTarget;
+		// ExtraWarheads (Phobos): warheads that go off after the main one where the projectile bursts, each with its
+		// damage, chance and kind of detonation; with RollChances, each roll that succeeds picks one of them by
+		// RandomWeights<n> instead.
+		TypeList<WarheadTypeClass const *> ExtraWarheads;
+		std::vector<int> ExtraWarheadsDamageOverrides;
+		std::vector<double> ExtraWarheadsDetonationChances;
+		std::vector<int> ExtraWarheadsFullDetonation;
+		std::vector<double> ExtraWarheadsRollChances;
+		std::vector<std::vector<int>> ExtraWarheadsRandomWeights;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
@@ -271,6 +281,7 @@ class WeaponTypeClass : public AbstractTypeClass
 		int Burst_Delay(int shots_fired) const;
 		// Whether CanTarget or CanTargetHouses leaves out anything.
 		bool Has_Target_Filter(void) const;
+		void Read_Extra_Warheads_INI(CCINIClass const & ini);
 		// Whether CanTarget and CanTargetHouses let a weapon of the house fire at the target.
 		bool Allows_Target(HouseClass const * house, AbstractClass const * target) const;
 

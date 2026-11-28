@@ -1667,6 +1667,13 @@ void BulletClass::Detonate(Coord const & coord)
 		Throw_Warhead_Debris(warhead, PositionCoord);
 	}
 
+	if (Weapon != NULL && Weapon->ExtraWarheads.Count() > 0) {
+		Detonate_Extra_Warheads(coord);
+		if (!IsActive) {
+			return;
+		}
+	}
+
 	if (Class->Bursts_Over_Cells()) {
 		Airburst();
 	}
@@ -1674,6 +1681,81 @@ void BulletClass::Detonate(Coord const & coord)
 	if (Class->IsSplits) {
 		Split();
 	}
+}
+
+
+/// <summary>
+/// Sets off the firing weapon's ExtraWarheads where this projectile burst, after its own warhead (Phobos). Without
+/// ExtraWarheads.RollChances each listed warhead goes off in turn; with it, each roll that succeeds picks one warhead
+/// by that roll's weights. Either way a warhead goes off only on its ExtraWarheads.DetonationChances.
+/// </summary>
+void BulletClass::Detonate_Extra_Warheads(Coord const & coord)
+{
+	WeaponTypeClass const * weapon = Weapon;
+	if (weapon->ExtraWarheadsRollChances.empty()) {
+		for (int index = 0; index < weapon->ExtraWarheads.Count() && IsActive; index++) {
+			Detonate_Extra_Warhead(coord, index);
+		}
+		return;
+	}
+	std::span<std::vector<int> const> const all_weights(weapon->ExtraWarheadsRandomWeights);
+	for (size_t roll = 0; roll < weapon->ExtraWarheadsRollChances.size() && IsActive; roll++) {
+		if (Random_Double(0.0, 1.0) >= weapon->ExtraWarheadsRollChances[roll]) {
+			continue;
+		}
+		std::vector<int> const empty;
+		std::vector<int> const & weights = all_weights.empty() ? empty : all_weights[roll < all_weights.size() ? roll : all_weights.size() - 1];
+		int const sum = PhobosRules::Weight_Sum(weights);
+		int const index = sum > 0 ? PhobosRules::Weighted_Index(weights, Random_Pick(0, sum - 1)) : -1;
+		if (index >= 0 && index < weapon->ExtraWarheads.Count()) {
+			Detonate_Extra_Warhead(coord, index);
+		}
+	}
+}
+
+
+// The rules' Invisible projectile, which Phobos bursts for a full detonation of a lone warhead, or NULL without one.
+static BulletTypeClass const * Invisible_Bullet_Type(void)
+{
+	for (int index = 0; index < BulletTypes.Count(); index++) {
+		if (stricmp(BulletTypes[index]->Name(), "Invisible") == 0) {
+			return(BulletTypes[index]);
+		}
+	}
+	return(NULL);
+}
+
+
+/// <summary>
+/// Sets off one of the firing weapon's ExtraWarheads at the point, on its detonation chance. A full detonation is a
+/// burst of an Invisible projectile with no weapon, so its animation, light and debris show; otherwise the warhead
+/// only deals its blast damage.
+/// </summary>
+void BulletClass::Detonate_Extra_Warhead(Coord const & coord, int index)
+{
+	WeaponTypeClass const * weapon = Weapon;
+	WarheadTypeClass const * warhead = weapon->ExtraWarheads[index];
+	if (warhead == NULL) {
+		return;
+	}
+	double const chance = PhobosRules::List_Entry<double>(weapon->ExtraWarheadsDetonationChances, (size_t)index, 1.0);
+	if (chance < 1.0 && Random_Double(0.0, 1.0) >= chance) {
+		return;
+	}
+	int const damage = PhobosRules::List_Entry<int>(weapon->ExtraWarheadsDamageOverrides, (size_t)index, weapon->Attack);
+	bool const full = PhobosRules::List_Entry<int>(weapon->ExtraWarheadsFullDetonation, (size_t)index, 1) != 0;
+	BulletTypeClass const * dummy = full ? Invisible_Bullet_Type() : NULL;
+	AUTOTEST_LOG("extra warhead %s of %s damage %d full %d at %d,%d,%d\n", warhead->Name(), weapon->Name(), damage, (int)(dummy != NULL), coord.X, coord.Y, coord.Z);
+	if (dummy != NULL) {
+		BulletClass * bullet = Create_Bullet(dummy, TarCom, Payback, damage, warhead, 0, weapon->IsBright);
+		if (bullet != NULL) {
+			bullet->CreditedHouse = Payback != NULL ? Payback->House : CreditedHouse;
+			bullet->Detonate(coord);
+			delete bullet;
+		}
+		return;
+	}
+	Explosion_Damage(coord, damage, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class);
 }
 
 

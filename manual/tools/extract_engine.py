@@ -371,6 +371,9 @@ READ_INI_HELPERS = {
         "Read_Production_INI", "Read_AI_INI", "Read_Sounds_INI",
         "Read_Art_INI", "Read_Weapon_FLH_INI",
     ],
+    ("weapon.cpp", "WeaponTypeClass"): [
+        "Read_Extra_Warheads_INI",
+    ],
 }
 
 
