@@ -333,6 +333,8 @@ a default and returns it when the section or entry is missing.
 | `Team_Has_Members(team)` | `init.h` | True when a player-controlled, non-limbo object belongs to the team. |
 | `Strike_Cell_Damage(...)`, `Wide_Area_Damage(...)`, `Explosion_Damage(...)` | `combat.h` | Cell, area and blast damage. |
 | `Aim_Coord(target)`, `Beam_Coord(target)` | `object.h` | The point a projectile homes on, and the point a beam is drawn to. They differ for a cell on a bridge. |
+| `ProductionRules::Type_Or_Rule(type_value, rule_value)` | `productionrules.h` | A type's own setting, or the rules value when the type's is below 0, as the Ares per-type overrides of global keys fall back. |
+| `ProductionRules::Base_Build_Time(cost, speed, frames_per_minute)` | `productionrules.h` | The unmodified build time in frames of an object of that cost at that `BuildSpeed`. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |

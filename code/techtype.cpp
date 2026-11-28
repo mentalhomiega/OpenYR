@@ -35,6 +35,7 @@
 #include "mixfile.h"
 #include "objectkeyrules.h"
 #include "psystype.h"
+#include "productionrules.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -262,6 +263,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsVehicleThiefAllowed(true),
 	IsCanBeDriven(true),
 	BuildTimeMultipleFactory(-1.0),
+	BuildTimeSpeed(-1.0),
+	BuildTimeCost(-1),
+	BuildTimeLowPowerPenalty(-1.0),
+	BuildTimeMinLowPower(-1.0),
+	BuildTimeMaxLowPower(-1.0),
 	IsCrashable(false),
 	IsConsideredAircraft(false),
 	PromoteVeteranSound(VOC_NONE),
@@ -593,7 +599,9 @@ int TechnoTypeClass::Get_Ownable(void) const
  *=============================================================================================*/
 int TechnoTypeClass::Time_To_Build(void) const
 {
-	return(Cost * Rule->BuildSpeedBias * (TICKS_PER_MINUTE / 1000.));
+	int const cost = ProductionRules::Type_Or_Rule(BuildTimeCost, Cost);
+	double const speed = ProductionRules::Type_Or_Rule(BuildTimeSpeed, Rule->BuildSpeedBias);
+	return(ProductionRules::Base_Build_Time(cost, speed, TICKS_PER_MINUTE));
 }
 
 
@@ -1647,6 +1655,11 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	char value[64];
 	IsDoubleOwned = ini.Get_Bool(Name(), "DoubleOwned", IsDoubleOwned);
 	BuildTimeMultipleFactory = ini.Get_Float(Name(), "BuildTime.MultipleFactory", BuildTimeMultipleFactory);
+	BuildTimeSpeed = ini.Get_Float(Name(), "BuildTime.Speed", BuildTimeSpeed);
+	BuildTimeCost = ini.Get_Int(Name(), "BuildTime.Cost", BuildTimeCost);
+	BuildTimeLowPowerPenalty = ini.Get_Float(Name(), "BuildTime.LowPowerPenalty", BuildTimeLowPowerPenalty);
+	BuildTimeMinLowPower = ini.Get_Float(Name(), "BuildTime.MinLowPower", BuildTimeMinLowPower);
+	BuildTimeMaxLowPower = ini.Get_Float(Name(), "BuildTime.MaxLowPower", BuildTimeMaxLowPower);
 
 	// gamemd multiplies build time by this float32, truncated from the INI value (TechnoClass::TimeToBuild, 0x6F47A0, fmul dword [type+0x608]).
 	BuildTimeMultiplier = Truncate_To_Single(ini.Get_Double(Name(), "BuildTimeMultiplier", BuildTimeMultiplier));
@@ -2299,6 +2312,11 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsVehicleThiefAllowed);
 	stream.Serialize(IsCanBeDriven);
 	stream.Serialize(BuildTimeMultipleFactory);
+	stream.Serialize(BuildTimeSpeed);
+	stream.Serialize(BuildTimeCost);
+	stream.Serialize(BuildTimeLowPowerPenalty);
+	stream.Serialize(BuildTimeMinLowPower);
+	stream.Serialize(BuildTimeMaxLowPower);
 	stream.Serialize(IsCrashable);
 	stream.Serialize(IsConsideredAircraft);
 	stream.Serialize(PromoteVeteranSound);

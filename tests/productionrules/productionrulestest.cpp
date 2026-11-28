@@ -133,6 +133,25 @@ void Test_Single_Precision(void)
 	Check(Speed(1.0 - 1.0e-12) != Speed(1.0), "so it differs from full power");
 }
 
+
+void Test_Build_Time_Keys(void)
+{
+	// TICKS_PER_MINUTE at 15 frames a second.
+	int const minute = 900;
+	Check(ProductionRules::Base_Build_Time(1000, 1.0, minute) == 900, "1000 credits at one minute per 1000 take a minute");
+	Check(ProductionRules::Base_Build_Time(500, 2.0, minute) == 900, "500 credits at two minutes per 1000 take a minute");
+	Check(ProductionRules::Base_Build_Time(333, 1.0, minute) == 299, "299.7 frames are cut to 299");
+	Check(ProductionRules::Base_Build_Time(0, 1.0, minute) == 0, "a BuildTime.Cost of 0 builds at once");
+
+	// A type value below 0 is unset and gives the rules value; 0 is a real setting.
+	Check(ProductionRules::Type_Or_Rule(-1, 800) == 800, "an unset BuildTime.Cost gives Cost");
+	Check(ProductionRules::Type_Or_Rule(1200, 800) == 1200, "a BuildTime.Cost replaces Cost");
+	Check(ProductionRules::Type_Or_Rule(0, 800) == 0, "a BuildTime.Cost of 0 is kept");
+	Check(ProductionRules::Type_Or_Rule(-1.0, 0.7) == 0.7, "an unset BuildTime.Speed gives BuildSpeed");
+	Check(ProductionRules::Type_Or_Rule(2.0, 0.7) == 2.0, "a BuildTime.Speed replaces BuildSpeed");
+	Check(ProductionRules::Low_Power_Build_Time(1000, 0.75, ProductionRules::Type_Or_Rule(2.0, 1.0), 0.0, 0.9) == 2000, "a BuildTime.LowPowerPenalty of 2 doubles a 25 percent shortfall");
+}
+
 }
 
 
@@ -144,6 +163,7 @@ int main(void)
 	Test_Limits();
 	Test_Zero_Speed();
 	Test_Single_Precision();
+	Test_Build_Time_Keys();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

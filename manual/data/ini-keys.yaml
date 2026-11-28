@@ -7093,6 +7093,74 @@ BuildTime:
       source: code/rules.cpp
       guard: null
     level: DifficultyClass
+BuildTime.Cost:
+  key: BuildTime.Cost
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: BuildTimeCost
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+BuildTime.LowPowerPenalty:
+  key: BuildTime.LowPowerPenalty
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: BuildTimeLowPowerPenalty
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+BuildTime.MaxLowPower:
+  key: BuildTime.MaxLowPower
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: BuildTimeMaxLowPower
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+BuildTime.MinLowPower:
+  key: BuildTime.MinLowPower
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: BuildTimeMinLowPower
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 BuildTime.MultipleFactory:
   key: BuildTime.MultipleFactory
   scopes:
@@ -7107,6 +7175,23 @@ BuildTime.MultipleFactory:
       default_candidate: null
       declared_in: TechnoTypeClass
       member: BuildTimeMultipleFactory
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+BuildTime.Speed:
+  key: BuildTime.Speed
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: BuildTimeSpeed
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass

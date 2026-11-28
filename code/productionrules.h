@@ -35,6 +35,19 @@ namespace ProductionRules
 		return(speed);
 	}
 
+	// A type's own setting, or the rules value when the type sets none (a value below 0), as the Ares BuildTime keys fall back.
+	template<typename T>
+	inline T Type_Or_Rule(T type_value, T rule_value)
+	{
+		return(type_value >= 0 ? type_value : rule_value);
+	}
+
+	// The unmodified build time in frames of an object costing cost credits, at speed minutes per 1000 credits, cut to a whole number.
+	inline int Base_Build_Time(int cost, double speed, int frames_per_minute)
+	{
+		return((int)(cost * speed * (frames_per_minute / 1000.)));
+	}
+
 	// A build time in frames divided by the production speed, cut to a whole number.
 	inline int Low_Power_Build_Time(int time, double power_fraction, double penalty_modifier, double min_speed, double max_speed)
 	{

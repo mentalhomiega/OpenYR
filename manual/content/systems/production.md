@@ -255,12 +255,12 @@ A computer house's factories never check the limit, so the computer keeps produc
 
 Build time is counted in game frames. It is computed in this order and truncated to a whole number after each step:
 
-1. Start from the object's [`Cost=`](/keys/cost/#scope-aircrafttype), multiplied by [`BuildSpeed`](/keys/buildspeed/) and by 0.9 frames per credit. A structure uses its `Cost=` as written, which includes the price of any [`FreeUnit`](/keys/freeunit/) or pad aircraft that comes with it. (Repair costs use the price without them.)
+1. Start from the object's [`Cost=`](/keys/cost/#scope-aircrafttype), multiplied by [`BuildSpeed`](/keys/buildspeed/) and by 0.9 frames per credit. A structure uses its `Cost=` as written, which includes the price of any [`FreeUnit`](/keys/freeunit/) or pad aircraft that comes with it. (Repair costs use the price without them.) A type's [`BuildTime.Cost`](/keys/buildtime.cost/) replaces `Cost=` here, and its [`BuildTime.Speed`](/keys/buildtime.speed/) replaces `BuildSpeed`.
 2. Multiply by the owner country's build-time multiplier for the object's kind: [`BuildTimeInfantryMult`](/keys/buildtimeinfantrymult/), [`BuildTimeUnitsMult`](/keys/buildtimeunitsmult/), [`BuildTimeAircraftMult`](/keys/buildtimeaircraftmult/), [`BuildTimeBuildingsMult`](/keys/buildtimebuildingsmult/) or [`BuildTimeDefensesMult`](/keys/buildtimedefensesmult/).
 3. Multiply by the type's [`BuildTimeMultiplier`](/keys/buildtimemultiplier/).
 4. Divide by the house's [production speed](#power).
 5. Multiply by the [multiple-factory adjustment](#more-than-one-factory).
-6. For a [`Wall=yes`](/keys/wall/#scope-buildingtype) BuildingType, multiply by [`WallBuildSpeedCoefficient`](/keys/wallbuildspeedcoefficient/).
+6. For a [`Wall=yes`](/keys/wall/#scope-buildingtype) BuildingType, multiply by [`WallBuildSpeedCoefficient`](/keys/wallbuildspeedcoefficient/), unless the wall sets its own `BuildTime.Speed`.
 
 ### Production steps
 
@@ -285,7 +285,7 @@ A value of `1` changes nothing, and a value above `1` makes each extra factory l
 
 ### Power
 
-A house short of power builds more slowly. Its build time is divided by its production speed, which [the power page](/systems/power/#production) sets from the house's power fraction and three rule keys: [`LowPowerPenaltyModifier`](/keys/lowpowerpenaltymodifier/), [`MinLowPowerProductionSpeed`](/keys/minlowpowerproductionspeed/) and [`MaxLowPowerProductionSpeed`](/keys/maxlowpowerproductionspeed/).
+A house short of power builds more slowly. Its build time is divided by its production speed, which [the power page](/systems/power/#production) sets from the house's power fraction and three rule keys: [`LowPowerPenaltyModifier`](/keys/lowpowerpenaltymodifier/), [`MinLowPowerProductionSpeed`](/keys/minlowpowerproductionspeed/) and [`MaxLowPowerProductionSpeed`](/keys/maxlowpowerproductionspeed/). A type can replace each of the three with [`BuildTime.LowPowerPenalty`](/keys/buildtime.lowpowerpenalty/), [`BuildTime.MinLowPower`](/keys/buildtime.minlowpower/) and [`BuildTime.MaxLowPower`](/keys/buildtime.maxlowpower/).
 
 The speed is refreshed whenever the house's power is recalculated: when a structure is placed, lost, damaged, or switched on or off, even if the power balance does not change. A running build picks up the new step interval at that recalculation. A build also takes a fresh interval when it resumes from hold or suspension. Either way it keeps the step it had reached, so low power slows it in place without restarting it.
 

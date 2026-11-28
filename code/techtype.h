@@ -502,6 +502,17 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The build time factor per extra factory, or below 0 for [General] MultipleFactory (Ares BuildTime.MultipleFactory).
 		double BuildTimeMultipleFactory;
 
+		// Minutes to build 1000 credits' worth, or below 0 for [General] BuildSpeed (Ares BuildTime.Speed).
+		double BuildTimeSpeed;
+
+		// The credits the build time is worked out from, or below 0 for Cost (Ares BuildTime.Cost).
+		int BuildTimeCost;
+
+		// The low power limits on this type's production, or below 0 for the [General] value (Ares BuildTime.LowPowerPenalty, BuildTime.MinLowPower, BuildTime.MaxLowPower).
+		double BuildTimeLowPowerPenalty;
+		double BuildTimeMinLowPower;
+		double BuildTimeMaxLowPower;
+
 		// Whether a destroyed aircraft falls and crashes; when not, it is destroyed where it flies (Ares Crashable).
 		bool IsCrashable;
 

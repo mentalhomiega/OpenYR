@@ -1038,7 +1038,10 @@ int TechnoClass::Time_To_Build(void) const
 	*/
 	// gamemd stores the power ratio as a float32 truncated toward zero (TechnoClass::TimeToBuild, 0x6F4808).
 	// The zero-speed floor is gamemd's float32 0.01 (TechnoClass::TimeToBuild, 0x7F4E34), not the double.
-	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), Rule->LowPowerPenaltyModifier, Rule->MinLowPowerProductionSpeed, Rule->MaxLowPowerProductionSpeed);
+	double const penalty = ProductionRules::Type_Or_Rule(TClass->BuildTimeLowPowerPenalty, Rule->LowPowerPenaltyModifier);
+	double const min_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMinLowPower, Rule->MinLowPowerProductionSpeed);
+	double const max_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMaxLowPower, Rule->MaxLowPowerProductionSpeed);
+	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), penalty, min_speed, max_speed);
 
 	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
 	bool const naval = RTTI == RTTI_UNIT && TClass != NULL && TClass->IsNaval;
@@ -1052,7 +1055,8 @@ int TechnoClass::Time_To_Build(void) const
 			val *= multiple;
 		}
 	}
-	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall) {
+	// A wall with its own BuildTime.Speed keeps that time (Ares).
+	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall && TClass->BuildTimeSpeed < 0) {
 		val *= Rule->WallBuildSpeedCoefficient;
 	}
 	return(val);
