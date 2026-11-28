@@ -7687,6 +7687,23 @@ Burst:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Burst.Delays:
+  key: Burst.Delays
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: WeaponTypeClass
+      member: BurstDelays
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 BurstDelay0:
   key: BurstDelay0
   scopes:

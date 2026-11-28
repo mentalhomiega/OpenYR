@@ -104,6 +104,9 @@ class WeaponTypeClass : public AbstractTypeClass
 
 		// Strafing.Shots (Phobos): shots an aircraft fires in one strafing run with this weapon, at least 1.
 		int StrafingShots;
+		// Burst.Delays (Phobos): frames after each burst shot, the last value repeating for later shots. Empty, or a
+		// negative value, keeps the stock delay for that shot.
+		TypeList<int> BurstDelays;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
@@ -254,6 +257,8 @@ class WeaponTypeClass : public AbstractTypeClass
 		int WaveReverseAircraft;
 		int WaveReverseOthers;
 		bool Wave_Is_Reversed_Against(int rtti) const;
+		// The Burst.Delays frames after the given number of burst shots, or -1 for the stock delay.
+		int Burst_Delay(int shots_fired) const;
 
 		// Cursor.Attack and Cursor.AttackOutOfRange (Ares): the mouse cursor names for a target in range and out of range.
 		std::string CursorAttack;

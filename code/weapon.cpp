@@ -61,6 +61,7 @@
 #include "tracker.h"
 #include "emissive.h"
 #include "objectkeyrules.h"
+#include "phobosrules.h"
 #include "rtti.hh"
 #include "warhead.h"
 
@@ -135,6 +136,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsIonSensitive(false),
 	Burst(1),
 	StrafingShots(5),
+	BurstDelays(),
 	AmmoUse(1),
 	Bullet(NULL),
 	Attack(0),
@@ -262,6 +264,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			Burst = 1;
 		}
 		StrafingShots = std::max(1, ini.Get_Int(IniName, "Strafing.Shots", StrafingShots));
+		BurstDelays = ini.Get_IntList(IniName, "Burst.Delays", BurstDelays);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -615,6 +618,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AmbientDamage);
 	stream.Serialize(Burst);
 	stream.Serialize(StrafingShots);
+	stream.Serialize(BurstDelays);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -744,6 +748,13 @@ bool WeaponTypeClass::Wave_Is_Reversed_Against(int rtti) const
 			break;
 	}
 	return(setting < 0 ? by_default : setting != 0);
+}
+
+
+int WeaponTypeClass::Burst_Delay(int shots_fired) const
+{
+	int const count = BurstDelays.Count();
+	return(PhobosRules::Burst_Delay(count > 0 ? &BurstDelays[0] : nullptr, count, shots_fired));
 }
 
 

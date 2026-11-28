@@ -17,4 +17,4 @@ BurstDelay0=4 ; four frames between the first shot and the second
 
 The wait applies only when the weapon's [`Burst`](/keys/burst/) is above `1`. With `Burst=1`, the first shot is the last of the burst and is followed by [`ROF`](/keys/rof/#scope-weapontype) instead.
 
-Any value other than `-1` is used as written. The house rate-of-fire bias, the random extra frames and the veteran rate-of-fire ability change only the `ROF` wait. Infantry, aircraft and structures have no such setting, so every gap in their bursts is a random three to five frames. [`Burst`](/keys/burst/) lists the weapons and structures that never use the short gap.
+Any value other than `-1` is used as written. The house rate-of-fire bias, the random extra frames and the veteran rate-of-fire ability change only the `ROF` wait. Infantry, aircraft and structures have no such setting, so every gap in their bursts is a random three to five frames. A weapon's [`Burst.Delays`](/keys/burst.delays/) replaces this setting for the shots it lists, except on an aircraft. [`Burst`](/keys/burst/) lists the weapons and structures that never use the short gap.

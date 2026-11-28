@@ -897,6 +897,14 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 	TechnoTypeClass const * tclass = TClass;
 	TPoint3D<int> flh = Weapon_FLH(which);
 
+	// A mounting named for this burst shot is used as it is, without the lateral flip of alternate shots (Phobos).
+	TPoint3D<int> const * burst_flh = tclass->Burst_FLH(which, Veterancy.Is_Elite(), BurstIndex);
+	int lateral_sign = BurstIndex % 2 != 0 ? -1 : 1;
+	if (burst_flh != NULL) {
+		flh = *burst_flh;
+		lateral_sign = 1;
+	}
+
 	Matrix3D matrix;
 	double angle = 0;
 	FootClass const * foot = As_FootClass();
@@ -911,7 +919,7 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 	// TurretOffset lies along the body, so it is applied before the turret turns (GetFLH, 0x6F3AD0).
 	matrix.Translate_X(tclass->TurretOffset);
 	matrix.Rotate_Z(Turret_Facing().As_Radian32() - angle);
-	matrix.Translate(flh.X + base.X, (flh.Y + base.Y) * (BurstIndex % 2 != 0 ? -1 : 1), flh.Z + base.Z);
+	matrix.Translate(flh.X + base.X, (flh.Y + base.Y) * lateral_sign, flh.Z + base.Z);
 
 	Vector3 firevec = matrix * Vector3(0, 0, 0);
 	Coord coord(firevec.X, -firevec.Y, firevec.Z);
@@ -5213,8 +5221,9 @@ int TechnoClass::Rearm_Delay(int which) const
 	}
 
 	if (BurstIndex < weapon->Burst) {
-		int delay = -1;
-		if (BurstIndex > 0 && BurstIndex <= 4 && What_Am_I() == RTTI_UNIT) {
+		// Burst.Delays does not apply to aircraft, which fire through their own attack runs (Phobos).
+		int delay = RTTI != RTTI_AIRCRAFT ? weapon->Burst_Delay(BurstIndex) : -1;
+		if (delay < 0 && BurstIndex > 0 && BurstIndex <= 4 && What_Am_I() == RTTI_UNIT) {
 			delay = static_cast<UnitClass const *>(this)->Class->BurstDelay[BurstIndex - 1];
 		}
 		if (delay == -1) delay = Random_Pick(3, 5);
@@ -5970,6 +5979,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 
 	if (bullet->Class->IsInvisible && object != NULL && object->IsOnBridge) {
 		bullet->IsOnBridge = true;
+	}
+
+	if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+		DebugString("AUTOTEST fire frame %d %s weapon %s burst %d from %d,%d,%d\n", (int)Frame, TClass->Name(), weapon->Name(), BurstIndex, turret_coord.X, turret_coord.Y, turret_coord.Z);
 	}
 
 	// gamemd starts the recoil of any object with a turret in TechnoClass::Fire (0x6FDD50), for units and buildings alike.

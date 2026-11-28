@@ -8088,6 +8088,21 @@ static void Fps_Step(StepType const &)
 
 
 // sounds <0|1|2>: stops or starts writing every sound effect played to the log; 2 also writes the audio test log there.
+static bool FireLogging = false;
+
+
+bool AutoTest_Fire_Logging(void)
+{
+	return(FireLogging);
+}
+
+
+static void Firelog_Step(StepType const & step)
+{
+	FireLogging = step.Argument_Int() != 0;
+}
+
+
 static void Sounds_Step(StepType const & step)
 {
 	LogSoundEffects = step.Argument_Int() != 0;
@@ -9624,6 +9639,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"fps", Fps_Step},
 		{"dump", Dump_Step},
 		{"sounds", Sounds_Step},
+		{"firelog", Firelog_Step},
 		{"audiocapture", Audiocapture_Step},
 		{"audiodump", Audiodump_Step},
 		{"volume", Volume_Step},

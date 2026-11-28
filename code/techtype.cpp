@@ -1916,12 +1916,69 @@ void TechnoTypeClass::Read_Weapon_FLH_INI(void)
 		}
 	}
 
+	BurstFLH.clear();
+	if (!Has_Multiple_Turrets()) {
+		Read_Burst_FLH_INI(0, "PrimaryFire");
+		Read_Burst_FLH_INI(1, "SecondaryFire");
+	} else {
+		char slot_key[16];
+		for (int slot = 0; slot < std::min<int>(WeaponCount, WEAPON_SLOT_COUNT); slot++) {
+			snprintf(slot_key, sizeof(slot_key), "Weapon%d", slot + 1);
+			Read_Burst_FLH_INI(slot, slot_key);
+		}
+	}
+
 	// Each passenger seat of an open-topped transport has its own mounting. A seat with no entry uses the primary mounting.
 	for (int seat = 0; seat < 5; seat++) {
 		char buf[32];
 		sprintf(buf, "AlternateFLH%d", seat);
 		AlternativeFLH[seat] = ArtINI.Get_Point(Graphic_Name(), buf, Weapons[0].FireFLH);
 	}
+}
+
+
+/// <summary>
+/// Reads the <key>FLH.Burst<n> and Elite<key>FLH.Burst<n> mountings of one weapon slot, for n from 0 until neither key
+/// is present (Phobos). A missing normal mounting is the slot's FireFLH, and a missing elite one the normal one.
+/// </summary>
+void TechnoTypeClass::Read_Burst_FLH_INI(int slot, char const * key)
+{
+	std::vector<TPoint3D<int>> normal;
+	std::vector<TPoint3D<int>> elite;
+	char entry[64];
+	char elite_entry[64];
+	for (int burst = 0; ; burst++) {
+		snprintf(entry, sizeof(entry), "%sFLH.Burst%d", key, burst);
+		snprintf(elite_entry, sizeof(elite_entry), "Elite%sFLH.Burst%d", key, burst);
+		bool const has_normal = ArtINI.Is_Present(Graphic_Name(), entry);
+		if (!has_normal && !ArtINI.Is_Present(Graphic_Name(), elite_entry)) {
+			break;
+		}
+		normal.push_back(ArtINI.Get_Point(Graphic_Name(), entry, Weapons[slot].FireFLH));
+		elite.push_back(ArtINI.Get_Point(Graphic_Name(), elite_entry, normal.back()));
+	}
+	if (normal.empty()) {
+		return;
+	}
+	size_t const index = (size_t)slot * 2;
+	if (BurstFLH.size() < index + 2) {
+		BurstFLH.resize(index + 2);
+	}
+	BurstFLH[index] = std::move(normal);
+	BurstFLH[index + 1] = std::move(elite);
+}
+
+
+TPoint3D<int> const * TechnoTypeClass::Burst_FLH(int which, bool elite, int burst) const
+{
+	if (which < 0 || burst < 0) {
+		return(NULL);
+	}
+	size_t const index = (size_t)which * 2 + (elite ? 1 : 0);
+	if (index >= BurstFLH.size() || (size_t)burst >= BurstFLH[index].size()) {
+		return(NULL);
+	}
+	return(&BurstFLH[index][burst]);
 }
 
 
@@ -2540,6 +2597,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Weapons);
 	stream.Serialize(EliteWeapons);
 	stream.Serialize(AlternativeFLH);
+	stream.Serialize(BurstFLH);
 	stream.Serialize(IsTypeImmune);
 	stream.Serialize(IsDamageReducesReadiness);
 	stream.Serialize(IsSprayAttack);
