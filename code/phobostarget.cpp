@@ -40,6 +40,27 @@ static unsigned Read_Flags(CCINIClass const & ini, char const * section, char co
 }
 
 
+unsigned Get_Phobos_Choice(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, std::span<PhobosRules::FlagName const> names)
+{
+	std::string const text = ini.Get_String(section, entry);
+	if (text.empty()) {
+		return(fallback);
+	}
+	bool ok = true;
+	unsigned const value = PhobosRules::Parse_Choice(text, names, fallback, ok);
+	if (!ok) {
+		DebugString("[%s] %s=%s is not a value it takes; it is ignored.\n", section, entry, text.c_str());
+	}
+	return(value);
+}
+
+
+unsigned Get_Area_Fire_Target(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	return(Get_Phobos_Choice(ini, section, entry, fallback, PhobosRules::AREA_FIRE_TARGET_NAMES));
+}
+
+
 unsigned Get_Affected_Targets(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
 {
 	return(Read_Flags(ini, section, entry, fallback, PhobosRules::TARGET_NAMES));
@@ -52,16 +73,33 @@ unsigned Get_Affected_Houses(CCINIClass const & ini, char const * section, char 
 }
 
 
-bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty)
+bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty, bool bridge_is_land)
 {
 	if (allowed == PhobosRules::TARGET_ALL || cell == NULL) {
 		return(true);
 	}
 	ObjectClass const * first = cell->Cell_Occupier();
 	bool const has_techno = first != NULL && first->As_TechnoClass() != NULL;
-	// A bridge over water counts as land.
-	bool const water = cell->Land_Type() == LAND_WATER && !cell->Is_Bridge_Here();
+	bool const water = cell->Land_Type() == LAND_WATER && !(bridge_is_land && cell->Is_Bridge_Here());
 	return(PhobosRules::Cell_Allowed(allowed, has_techno, water, explicit_empty));
+}
+
+
+bool Phobos_Cell_And_Objects_Allowed(CellClass const * cell, unsigned allowed, unsigned houses, HouseClass const * owner, bool explicit_empty, bool bridge_is_land)
+{
+	if (cell == NULL || !Phobos_Cell_Allowed(cell, allowed, explicit_empty, bridge_is_land)) {
+		return(false);
+	}
+	for (ObjectClass const * object = cell->Cell_Occupier(); object != NULL; object = object->Next) {
+		TechnoClass const * techno = object->As_TechnoClass();
+		if (techno == NULL) {
+			continue;
+		}
+		if ((owner != NULL && !Phobos_House_Allowed(houses, owner, techno->House)) || !Phobos_Techno_Allowed(techno, allowed)) {
+			return(false);
+		}
+	}
+	return(true);
 }
 
 

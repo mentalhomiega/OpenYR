@@ -197,6 +197,7 @@
 #include "navalweapon.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
 #include "queue.h"
@@ -5562,9 +5563,49 @@ AbstractClass * TechnoClass::Spray_Or_Area_Fire_Target(AbstractClass * target, W
 		}
 		target = &Map[Get_Coord() + spray[SprayIndex]];
 	} else if (weapon->IsAreaFire) {
-		target = &Map[Get_Cell()];
+		target = Area_Fire_Target(weapon);
 	}
 	return(target);
+}
+
+
+/// <summary>
+/// Picks where an AreaFire weapon strikes (Phobos AreaFire.Target): the firer's cell, the firer itself, or a cell
+/// drawn at random within the weapon's range. Returns NULL, so that no shot is fired, when the cell and its objects
+/// fail the weapon's CanTarget, or for a random cell when no cell in range passes CanTarget and CanTargetHouses.
+/// </summary>
+AbstractClass * TechnoClass::Area_Fire_Target(WeaponTypeClass const * weapon)
+{
+	CellClass * cell = &Map[Get_Cell()];
+	if (weapon->AreaFireTarget == PhobosRules::AREA_FIRE_BASE && !weapon->Has_Target_Filter()) {
+		return(cell);
+	}
+	// A bridge counts as land for a firer on it, or for a cell whose bridge deck is level with the firer's cell.
+	auto const bridge_is_land = [&](CellClass const * where) {
+		return(where->Is_Bridge_Here() && (IsOnBridge || where->Height + BRIDGE_LEPTON_HEIGHT / LEVEL_LEPTON_H == cell->Height));
+	};
+	switch (weapon->AreaFireTarget) {
+		case PhobosRules::AREA_FIRE_RANDOM: {
+			int const count = Cell_Spread_Count((int)((double)weapon->Range / CELL_LEPTON_W + 0.99));
+			for (int step = 0; step < count; step++) {
+				Cell const where = Get_Cell() + Cell_Spread_Offset((step + Random_Pick(0, count - 1)) % count);
+				if (!Map.Is_Valid(where)) {
+					continue;
+				}
+				CellClass * candidate = &Map[where];
+				if (Phobos_Cell_And_Objects_Allowed(candidate, weapon->CanTarget, weapon->CanTargetHouses, House, true, bridge_is_land(candidate))) {
+					return(candidate);
+				}
+			}
+			return(NULL);
+		}
+
+		case PhobosRules::AREA_FIRE_SELF:
+			return(Phobos_Cell_And_Objects_Allowed(cell, weapon->CanTarget, weapon->CanTargetHouses, NULL, false, IsOnBridge) ? this : NULL);
+
+		default:
+			return(Phobos_Cell_And_Objects_Allowed(cell, weapon->CanTarget, weapon->CanTargetHouses, NULL, false, bridge_is_land(cell)) ? cell : NULL);
+	}
 }
 
 
@@ -5933,7 +5974,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	}
 
 	target = Spray_Or_Area_Fire_Target(target, weapon);
-	if (Fire_Without_Projectile(target, weapon, which)) {
+	if (target == NULL || Fire_Without_Projectile(target, weapon, which)) {
 		return(NULL);
 	}
 

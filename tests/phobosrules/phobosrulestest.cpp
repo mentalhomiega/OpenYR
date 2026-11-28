@@ -100,6 +100,16 @@ void Test_Set_Or(void)
 }
 
 
+void Test_Area_Fire_Target(void)
+{
+	using namespace PhobosRules;
+	bool ok = false;
+	Check(Parse_Choice("Random", AREA_FIRE_TARGET_NAMES, AREA_FIRE_BASE, ok) == AREA_FIRE_RANDOM && ok, "random is read in any case");
+	Check(Parse_Choice("self", AREA_FIRE_TARGET_NAMES, AREA_FIRE_BASE, ok) == AREA_FIRE_SELF && ok, "self is read");
+	Check(Parse_Choice("cell", AREA_FIRE_TARGET_NAMES, AREA_FIRE_BASE, ok) == AREA_FIRE_BASE && !ok, "an unknown target keeps base");
+}
+
+
 void Test_AutoDeath(void)
 {
 	using namespace PhobosRules;
@@ -139,6 +149,7 @@ int main(void)
 	Test_Affected_Lists();
 	Test_Target_Filters();
 	Test_Set_Or();
+	Test_Area_Fire_Target();
 	Test_AutoDeath();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);

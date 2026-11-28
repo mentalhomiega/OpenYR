@@ -337,6 +337,8 @@ a default and returns it when the section or entry is missing.
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
 | `Get_Affected_Targets(ini, section, entry, fallback)`, `Get_Affected_Houses(...)` | `phobostarget.h` | Read a Phobos affected-target list (`land`, `units` and so on) or affected-house list (`owner`, `enemies`, `team` and so on) as `PhobosRules` flags. |
 | `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
+| `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
+| `Phobos_Cell_And_Objects_Allowed` | `phobostarget.h` | Whether a cell and every object in it pass a Phobos affected-target list, and with an owner the affected-house list, as Phobos tests the cell an AreaFire shot strikes. |
 | `PhobosRules::Set_Or(value, fallback)` | `phobosrules.h` | Resolves a switch stored as 1 or 0 when a type sets it and -1 when it does not, such as a warhead key that defaults to a `[General]` key. |
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |

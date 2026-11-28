@@ -11,6 +11,7 @@
 
 #include <cctype>
 #include <cstddef>
+#include <span>
 #include <string_view>
 
 
@@ -134,8 +135,7 @@ namespace PhobosRules
 
 	// The value of the one name text holds, matched without regard to case and around spaces, or fallback with ok
 	// cleared when the table lacks it.
-	template<size_t N>
-	unsigned Parse_Choice(std::string_view text, FlagName const (&names)[N], unsigned fallback, bool & ok)
+	inline unsigned Parse_Choice(std::string_view text, std::span<FlagName const> names, unsigned fallback, bool & ok)
 	{
 		while (!text.empty() && std::isspace((unsigned char)text.front())) {
 			text.remove_prefix(1);
@@ -221,6 +221,17 @@ namespace PhobosRules
 		POWER_STATE_NONE,
 		POWER_STATE_LOW,
 		POWER_STATE_FULL
+	};
+
+	// Where an AreaFire weapon strikes (AreaFire.Target): the firer's cell, the firer itself, or a random cell in range.
+	enum AreaFireTarget : unsigned {
+		AREA_FIRE_BASE,
+		AREA_FIRE_SELF,
+		AREA_FIRE_RANDOM
+	};
+
+	inline constexpr FlagName AREA_FIRE_TARGET_NAMES[] = {
+		{"base", AREA_FIRE_BASE}, {"self", AREA_FIRE_SELF}, {"random", AREA_FIRE_RANDOM}
 	};
 
 	inline constexpr FlagName POWER_STATE_NAMES[] = {

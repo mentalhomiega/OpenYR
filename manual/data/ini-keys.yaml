@@ -4026,6 +4026,23 @@ AreaFire:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+AreaFire.Target:
+  key: AreaFire.Target
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: area fire target
+    status: generated
+    _provenance:
+      default_candidate: PhobosRules::AREA_FIRE_BASE
+      declared_in: WeaponTypeClass
+      member: AreaFireTarget
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 Arm:
   key: Arm
   scopes:

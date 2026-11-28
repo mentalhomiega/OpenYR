@@ -11,6 +11,8 @@
 
 #include "phobosrules.h"
 
+#include <span>
+
 class AbstractClass;
 class CCINIClass;
 class CellClass;
@@ -25,8 +27,19 @@ unsigned Get_Affected_Targets(CCINIClass const & ini, char const * section, char
 // none), or returns fallback when the key is absent or empty. An unknown name is logged and adds nothing.
 unsigned Get_Affected_Houses(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback);
 
-// Whether an affected-target list allows a cell, judged by its land type and whether an object stands on it.
-bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty);
+// Reads one of the names in the table, or returns fallback when the key is absent or empty. An unknown name is logged
+// and leaves fallback.
+unsigned Get_Phobos_Choice(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, std::span<PhobosRules::FlagName const> names);
+
+// Reads AreaFire.Target (base, self or random) as a PhobosRules::AreaFireTarget, as Get_Phobos_Choice reads its key.
+unsigned Get_Area_Fire_Target(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback);
+
+// Whether an affected-target list allows a cell, judged by its land type and whether an object stands on it. A bridge
+// over water counts as land unless bridge_is_land is cleared.
+bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty, bool bridge_is_land = true);
+
+// Whether a cell and every object in it pass an affected-target list, and with an owner also an affected-house list.
+bool Phobos_Cell_And_Objects_Allowed(CellClass const * cell, unsigned allowed, unsigned houses, HouseClass const * owner, bool explicit_empty, bool bridge_is_land);
 
 // Whether an affected-target list allows an object by its kind.
 bool Phobos_Techno_Allowed(TechnoClass const * techno, unsigned allowed, bool aircraft_separately = false);

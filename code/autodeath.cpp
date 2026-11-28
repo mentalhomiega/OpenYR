@@ -27,8 +27,6 @@
 #include "techno.h"
 #include "techtype.h"
 
-#include <string>
-
 namespace {
 
 bool AutoDeathInUse = false;
@@ -36,22 +34,6 @@ bool AutoDeathInUse = false;
 PhobosRules::FlagName const BEHAVIOR_NAMES[] = {
 	{"kill", AUTODEATH_KILL}, {"vanish", AUTODEATH_VANISH}, {"sell", AUTODEATH_SELL}
 };
-
-
-template<size_t N>
-int Get_Choice(CCINIClass const & ini, char const * section, char const * entry, int fallback, PhobosRules::FlagName const (&names)[N])
-{
-	std::string const text = ini.Get_String(section, entry);
-	if (text.empty()) {
-		return(fallback);
-	}
-	bool ok = true;
-	int const value = (int)PhobosRules::Parse_Choice(text, names, (unsigned)fallback, ok);
-	if (!ok) {
-		DebugString("[%s] %s=%s is not a value it takes; it is ignored.\n", section, entry, text.c_str());
-	}
-	return(value);
-}
 
 
 // Whether the house, or with houses other than owner alone every house that list allows, has an object of the type.
@@ -205,13 +187,13 @@ bool End(TechnoClass * techno, AutoDeathRules const & rules)
 
 int Get_AutoDeath_Behavior(CCINIClass const & ini, char const * section, char const * entry, int fallback)
 {
-	return(Get_Choice(ini, section, entry, fallback, BEHAVIOR_NAMES));
+	return((int)Get_Phobos_Choice(ini, section, entry, (unsigned)fallback, BEHAVIOR_NAMES));
 }
 
 
 int Get_Power_State(CCINIClass const & ini, char const * section, char const * entry, int fallback)
 {
-	return(Get_Choice(ini, section, entry, fallback, PhobosRules::POWER_STATE_NAMES));
+	return((int)Get_Phobos_Choice(ini, section, entry, (unsigned)fallback, PhobosRules::POWER_STATE_NAMES));
 }
 
 

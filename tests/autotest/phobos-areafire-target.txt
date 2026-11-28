@@ -1,0 +1,19 @@
+; AreaFire.Target (Phobos) picks where an AreaFire weapon strikes. The overlay phobos-areafire-target.ini gives the
+; Grizzly tank an AreaFire weapon with AreaFire.Target=random and a range of 3, the Rhino tank one with
+; AreaFire.Target=self, and the IFV one on its own cell with CanTarget=land,empty. Each is ordered to attack the empty land
+; cell beside it; the IFV's own cell holds the IFV, which CanTarget leaves out.
+; Expected: "fire" lines for MTNK at cell, with TestAreaShell "detonate" points spread over cells up to 3 away from
+; the tank; "fire" lines for HTNK at HTNK; and no "fire" line for FV. Without the keys MTNK's and HTNK's shots land
+; on their own cells and FV fires too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-areafire-target.txt -Seconds 40 -Filter "AUTOTEST fire|detonate frame|Exception"
+10 rules phobos-areafire-target.ini
+30 command CenterBase
+35 reveal
+36 firelog 1
+40 grantunit MTNK 60 30
+41 grantunit HTNK 60 34
+42 grantunit FV 60 38
+60 forceattack MTNK 61 30
+61 forceattack HTNK 61 34
+62 forceattack FV 61 38
+300 quit

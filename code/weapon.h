@@ -115,6 +115,8 @@ class WeaponTypeClass : public AbstractTypeClass
 		unsigned CanTargetHouses;
 		// IsSingleColor (Phobos): a laser drawn as a house colored one, in LaserInnerColor.
 		bool IsSingleColor;
+		// AreaFire.Target (Phobos): where an AreaFire weapon strikes, as a PhobosRules::AreaFireTarget.
+		unsigned AreaFireTarget;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
