@@ -13,6 +13,8 @@ void Read(INIClass & ini) {
     sprintf(entry, "Versus.%s", armor);
     sprintf(entry, "%s", name);
     Note("Escaped \\" quote", "Insignia.Rookie");
+    Flight.Read(ini, Name(), "Missile.");
+    PauseFrames = ini.Get_Int(section, key("PauseFrames").c_str(), PauseFrames);
 }
 '''
 
@@ -36,6 +38,10 @@ class TagProgressTest(unittest.TestCase):
     def test_format_literal(self):
         self.assertTrue(self.reader.reads("Versus.heavy"))
         self.assertTrue(self.reader.reads_name("Versus.<x>"))
+
+    def test_prefix_literal(self):
+        self.assertTrue(self.reader.reads("Missile.PauseFrames"))
+        self.assertFalse(self.reader.reads("Missile.TurnRate"))
 
     def test_bare_placeholder_matches_nothing(self):
         self.assertFalse(self.reader.reads("Anything.At.All"))

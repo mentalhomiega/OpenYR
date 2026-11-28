@@ -4,8 +4,9 @@
 Usage: python tag_progress.py [--origin ares] [--code DIR] [--tick TABLE] MOD_FOLDER...
 
 A tag counts as read when a string literal in the engine source (code/*.cpp,
-code/*.h) names it, either exactly or through a printf-style pattern such as
-"Versus.%s". This finds tags the engine asks the INI for; it cannot tell
+code/*.h) names it, exactly, through a printf-style pattern such as
+"Versus.%s", or as a literal prefix such as "Missile." joined to a second
+literal such as "Damage". This finds tags the engine asks the INI for; it cannot tell
 whether the behaviour behind a read tag is complete.
 
 Each tag name in data/<origin>.txt is one row: a name with <x> stands for the
@@ -26,6 +27,7 @@ TOOLS = Path(__file__).resolve().parent
 DEFAULT_CODE = TOOLS.parents[2] / "code"
 LITERAL = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"((?:[^\"\\\n]|\\.)*)\"")
 FORMAT = re.compile(r"%[-+ 0-9.]*[sdiux]")
+PREFIX = re.compile(r"^[a-z][a-z0-9]*\.$")
 TICK = "✔"
 
 
@@ -61,12 +63,17 @@ class Reader:
     def __init__(self, code_dir):
         self.strings = code_strings(code_dir)
         self.patterns = format_patterns(self.strings)
+        # Literals such as "Missile." that a reader joins to a second literal to build each key of a family.
+        self.prefixes = [s for s in self.strings if PREFIX.match(s)]
 
     def reads(self, key):
         low = key.lower()
         variants = {low, re.sub(r"\d+$", "", low), re.sub(r"\(\w+\)$", "", low)}
         if variants & self.strings:
             return True
+        for prefix in self.prefixes:
+            if any(v.startswith(prefix) and v[len(prefix):] in self.strings for v in variants):
+                return True
         return any(p.match(v) for p in self.patterns for v in variants)
 
     def reads_name(self, name):
