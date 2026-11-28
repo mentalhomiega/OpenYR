@@ -119,6 +119,7 @@
 #include "airctype.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "blight.h"
 #include "bsurface.h"
 #include "builtype.h"
@@ -10502,6 +10503,19 @@ bool BuildingClass::Can_Absorb(FootClass const * object) const
 		return(TunnelNetworks::Admits(Rule->TunnelTypes[Class->TunnelIndex], Held_Cargo().How_Many(), object->TClass->Size));
 	}
 	return(Cargo.How_Many() < Class->Max_Passengers());
+}
+
+
+/// <summary>
+/// Whether this PipScale=Tiberium structure shows its stored ore as pips: under Ares rules, when it has Storage and is
+/// no refinery, or is one with Refinery.UseStorage=yes, since stock refineries also carry PipScale=Tiberium and Storage.
+/// </summary>
+bool BuildingClass::Shows_Storage_Pips(void) const
+{
+	if (!Are_Ares_Rules() || Class->Capacity <= 0) {
+		return(false);
+	}
+	return(!(Class->IsRefinery || Class->IsDockUnload) || Class->IsRefineryUseStorage);
 }
 
 

@@ -362,6 +362,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsConstructionYard(false),
 	IsNukeSilo(false),
 	IsRefinery(false),
+	IsRefineryUseStorage(false),
 	IsWeeder(false),
 	IsWeaponsFactory(false),
 	IsLaserFencePost(false),
@@ -1534,6 +1535,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsConstructionYard = ini.Get_Bool(Name(), "ConstructionYard", IsConstructionYard);
 		IsNukeSilo = ini.Get_Bool(Name(), "NukeSilo", IsNukeSilo);
 		IsRefinery = ini.Get_Bool(Name(), "Refinery", IsRefinery);
+		IsRefineryUseStorage = ini.Get_Bool(Name(), "Refinery.UseStorage", IsRefineryUseStorage);
 		IsWeaponsFactory = ini.Get_Bool(Name(), "WeaponsFactory", IsWeaponsFactory);
 		IsLaserFencePost = ini.Get_Bool(Name(), "LaserFencePost", IsLaserFencePost);
 		IsLaserFence = ini.Get_Bool(Name(), "LaserFence", IsLaserFence);
@@ -2728,6 +2730,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsConstructionYard);
 	stream.Serialize(IsNukeSilo);
 	stream.Serialize(IsRefinery);
+	stream.Serialize(IsRefineryUseStorage);
 	stream.Serialize(IsWeeder);
 	stream.Serialize(IsWeaponsFactory);
 	stream.Serialize(IsLaserFencePost);

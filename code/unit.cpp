@@ -4214,7 +4214,12 @@ int UnitClass::Dump_Harvester_Load(void)
 				if (Class->IsToVeinHarvest) {
 					payee->Harvested_Weed(amount, slot);
 				} else {
-					payee->Harvested(amount, (TiberiumType)slot);
+					// The purifier bonus is paid to the bank even when the ore itself is stored (Ares Refinery.UseStorage).
+					if (building->Class->IsRefineryUseStorage) {
+						payee->Store_Harvested(amount, (TiberiumType)slot);
+					} else {
+						payee->Harvested(amount, (TiberiumType)slot);
+					}
 					payee->Purified(amount, (TiberiumType)slot);
 				}
 				DebugString("Harvester: frame %d %s unloads %d of ore type %d for %d credits\n", Frame, Class->Name(), amount, slot, payee->Credits - before);

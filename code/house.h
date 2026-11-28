@@ -1108,6 +1108,7 @@ class HouseClass : public AbstractClass
 		Coord Starting_Coord_Or_Default(void) const;
 		bool Does_Enemy_Building_Exist(StructType) const;
 		void Harvested(int tiberium, TiberiumType slot);
+		void Store_Harvested(int tiberium, TiberiumType slot);
 		void Purified(int tiberium, TiberiumType slot);
 		void Apply_Academy(TechnoClass * techno) const;
 		int Self_Heal_Points(bool infantry) const;

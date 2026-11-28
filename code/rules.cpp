@@ -2225,6 +2225,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		HarvesterDumpRate = ini.Get_Float(GENERAL, "HarvesterDumpRate", HarvesterDumpRate);
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
+		MessageSilosNeeded = ini.Get_String(GENERAL, "Message.SilosNeeded", MessageSilosNeeded.c_str());
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
 		RefundPercent = ini.Get_Float(GENERAL, "RefundPercent", RefundPercent);
@@ -3869,6 +3870,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MPBuildLevel);
 	stream.Serialize(DropZoneRadius);
 	stream.Serialize(MessageDelay);
+	stream.Serialize(MessageSilosNeeded);
 	stream.Serialize(SavourDelay);
 	stream.Serialize(MaxPlayers);
 	stream.Serialize(BaseDefenseDelay);

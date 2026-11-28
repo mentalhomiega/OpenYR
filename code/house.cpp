@@ -1686,6 +1686,9 @@ void HouseClass::AI(void)
 			//IsMaxedOut = false;
 			if ((Capacity - Tiberium.Get_Total_Amount()) < 30/*0*/ && Capacity > 50/*0*/ /*&& (ActiveBScan & (STRUCTF_REFINERY | STRUCTF_CONST))*/) {
 				Speak(VOX_NEED_MO_CAPACITY);
+				if (!Rule->MessageSilosNeeded.empty()) {
+					Session.Messages.Add_Message(NULL, 0, Fetch_String_UTF8(Rule->MessageSilosNeeded.c_str()).c_str(), House_Display_Scheme(this), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE));
+				}
 				SpeakMaxedDelay = Options.Normalize_Delay(int(TICKS_PER_MINUTE * Rule->SpeakDelay));
 			}
 		}
@@ -2137,6 +2140,31 @@ void HouseClass::Harvested(int tiberium, TiberiumType slot)
 
 	// Delivered ore is paid out at once with no storage limit, as HouseClass::GiveTiberium (0x4F9610) does.
 	Credits += (int)(Tiberiums[slot]->CreditValue * Class->IncomeMult * tiberium);
+}
+
+
+/// <summary>
+/// Puts ore unloaded at a Refinery.UseStorage=yes refinery into this house's storage structures, filling them in the order
+/// they were built, as Tiberian Sun stores it (Ares). What does not fit is lost. The ore scores as it does when paid out.
+/// </summary>
+void HouseClass::Store_Harvested(int tiberium, TiberiumType slot)
+{
+	PointTotal += tiberium * 5;
+
+	int const oldtib = Tiberium.Get_Total_Amount();
+	for (int index = 0; index < Buildings.Count() && tiberium > 0; index++) {
+		BuildingClass * const store = Buildings[index];
+		if (store->House != this || store->IsInLimbo || store->Class->Capacity <= 0) {
+			continue;
+		}
+		int const put = std::min(tiberium, store->Class->Capacity - store->Storage.Get_Total_Amount());
+		if (put > 0) {
+			store->Storage.Increase_Amount(put, slot);
+			Tiberium.Increase_Amount(put, slot);
+			tiberium -= put;
+		}
+	}
+	Silo_Redraw_Check(oldtib, Capacity);
 }
 
 

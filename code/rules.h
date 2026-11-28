@@ -2507,6 +2507,9 @@ class RulesClass
 		*/
 		double MessageDelay;
 
+		// The CSF label printed with the silos needed warning, or empty for no message (Ares Message.SilosNeeded).
+		std::string MessageSilosNeeded;
+
 		/*
 		**	Savour delay between when scenario detects end and the actual
 		**	end of the play.

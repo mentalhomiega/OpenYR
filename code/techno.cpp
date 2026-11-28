@@ -11381,8 +11381,11 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 	ShapeSet const * pips2 = (ShapeSet const *)Class_Of()->Pip2Shapes;
 
 	// A structure on the Tiberium scale, a refinery or a silo, shows no pips and no group number
-	// (TechnoClass::DrawPipScalePips, 0x709A90).
+	// (TechnoClass::DrawPipScalePips, 0x709A90). Under Ares rules one that stores ore shows how full it is.
 	if (RTTI == RTTI_BUILDING && TClass->PipScale == PIPSCALE_TIBERIUM) {
+		if (((BuildingClass const *)this)->Shows_Storage_Pips()) {
+			Draw_Tiberium_Pips(xy, offset, pip_shapes, rect);
+		}
 		return;
 	}
 

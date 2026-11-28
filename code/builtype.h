@@ -708,6 +708,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		 */
 		bool IsRefinery;
 
+		// Whether ore a harvester unloads here goes into its owner's storage structures instead of the bank (Ares Refinery.UseStorage).
+		bool IsRefineryUseStorage;
+
 		/*
 		 * If this building processes veins rather than tiberium, then this flag will be true.
 		 * It is the weed harvester's counterpart to a refinery.

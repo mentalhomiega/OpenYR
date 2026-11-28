@@ -697,6 +697,7 @@ class BuildingClass : public TechnoClass
 		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
 
 		// What this absorber holds: its own cargo, or for a tunnel entrance its owner's hold in the network.
+		bool Shows_Storage_Pips(void) const;
 		CargoClass & Held_Cargo(void);
 		CargoClass const & Held_Cargo(void) const;
 		void Release_Tunnel_On_Loss(TechnoClass * source, bool sold);
