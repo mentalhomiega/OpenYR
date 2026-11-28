@@ -995,6 +995,7 @@ class TechnoClass :	public RadioClass,
 		bool Is_Immune_To_Poison(void) const;
 		bool Is_Immune_To_Psionic_Weapons(void) const;
 		bool Is_Immune_To_Psionics(void) const;
+		bool Is_Immune_To_Berserk(void) const;
 		bool Should_Use_High_Arc(int which) const;
 		double Target_Threat(TechnoClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
 

@@ -5683,6 +5683,23 @@ Behind:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Berserk.ROFMultiplier:
+  key: Berserk.ROFMultiplier
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: TechnoTypeClass
+      member: BerserkROFMultiplier
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 BerserkColor:
   key: BerserkColor
   scopes:
@@ -23957,6 +23974,23 @@ ImmuneToAbduction:
       default_candidate: 'no'
       declared_in: TechnoTypeClass
       member: IsImmuneToAbduction
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ImmuneToBerserk:
+  key: ImmuneToBerserk
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: IsImmuneToBerserk
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass

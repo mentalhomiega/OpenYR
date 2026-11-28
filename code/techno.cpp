@@ -6032,7 +6032,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 
 	LastFireFrame = Frame;
 	BurstIndex++;
-	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * Rule->BerserkROFMultiplier) : Rearm_Delay(which);
+	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * ProductionRules::Type_Or_Rule(TClass->BerserkROFMultiplier, Rule->BerserkROFMultiplier)) : Rearm_Delay(which);
 	ChargeTurretDelay = (int)Arm;
 	BurstIndex %= weapon->Burst;
 
@@ -7419,7 +7419,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
 		bool const ally = source != NULL && House->Is_Ally(source->House);
-		if (!ally && !Is_Immune_To_Psionics() && RTTI != RTTI_BUILDING) {
+		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			BerzerkDuration = Modify_Damage(damage, warhead, TClass->Armor, distance);
 			if (!IsBerzerk) {
 				IsBerzerk = true;
@@ -12903,6 +12903,19 @@ bool TechnoClass::Is_Immune_To_Psionic_Weapons(void) const
 bool TechnoClass::Is_Immune_To_Psionics(void) const
 {
 	return(TClass->IsImmuneToPsionics || Has_Ability(ABILITY_PSIONICS_IMMUNE));
+}
+
+
+/// <summary>
+/// Is this object out of reach of Psychedelic=yes warheads? A type's ImmuneToBerserk decides when set; otherwise
+/// the object is immune exactly when it is immune to psionics (Ares).
+/// </summary>
+bool TechnoClass::Is_Immune_To_Berserk(void) const
+{
+	if (TClass->IsImmuneToBerserkSet) {
+		return(TClass->IsImmuneToBerserk);
+	}
+	return(Is_Immune_To_Psionics());
 }
 
 

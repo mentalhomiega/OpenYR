@@ -209,6 +209,9 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsOrganic(false),
 	IsDamageSelf(false),
 	IsImmuneToPsionics(false),
+	IsImmuneToBerserkSet(false),
+	IsImmuneToBerserk(false),
+	BerserkROFMultiplier(-1.0),
 	IsBerserkFriendly(false),
 	IsImmuneToPsionicWeapons(false),
 	IsImmuneToPoison(false),
@@ -1245,6 +1248,11 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsOrganic = ini.Get_Bool(Name(), "Organic", IsOrganic);
 	IsDamageSelf = ini.Get_Bool(Name(), "DamageSelf", IsDamageSelf);
 	IsImmuneToPsionics = ini.Get_Bool(Name(), "ImmuneToPsionics", IsImmuneToPsionics);
+	if (ini.Is_Present(Name(), "ImmuneToBerserk")) {
+		IsImmuneToBerserk = ini.Get_Bool(Name(), "ImmuneToBerserk", IsImmuneToBerserk);
+		IsImmuneToBerserkSet = true;
+	}
+	BerserkROFMultiplier = ini.Get_Double(Name(), "Berserk.ROFMultiplier", BerserkROFMultiplier);
 	IsBerserkFriendly = ini.Get_Bool(Name(), "BerserkFriendly", IsBerserkFriendly);
 	IsImmuneToPsionicWeapons = ini.Get_Bool(Name(), "ImmuneToPsionicWeapons", IsImmuneToPsionicWeapons);
 	IsImmuneToPoison = ini.Get_Bool(Name(), "ImmuneToPoison", IsImmuneToPoison);
@@ -2300,6 +2308,9 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOrganic);
 	stream.Serialize(IsDamageSelf);
 	stream.Serialize(IsImmuneToPsionics);
+	stream.Serialize(IsImmuneToBerserkSet);
+	stream.Serialize(IsImmuneToBerserk);
+	stream.Serialize(BerserkROFMultiplier);
 	stream.Serialize(IsBerserkFriendly);
 	stream.Serialize(IsImmuneToPsionicWeapons);
 	stream.Serialize(IsImmuneToPoison);

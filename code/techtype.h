@@ -338,6 +338,14 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The psychic dominator cannot take over an ImmuneToPsionics or BalloonHover object.
 		bool IsImmuneToPsionics;
 
+		// Whether Psychedelic=yes warheads cannot drive an object of this type berserk, when set; unset follows
+		// ImmuneToPsionics and the PSIONICSIMMUNE ability (Ares ImmuneToBerserk).
+		bool IsImmuneToBerserkSet;
+		bool IsImmuneToBerserk;
+
+		// The reload time multiplier while berserk, or below 0 for [CombatDamage] BerserkROFMultiplier (Ares Berserk.ROFMultiplier).
+		double BerserkROFMultiplier;
+
 		// Does a berzerk object refuse to fire at objects of this type?
 		bool IsBerserkFriendly;
 
