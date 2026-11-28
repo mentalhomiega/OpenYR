@@ -109,34 +109,26 @@ void BitFontClass::Draw_Glyph(unsigned char const * glyph, void * buffer, Surfac
 	int const width = glyph[0];
 	int const bbp = surface.Bytes_Per_Pixel();
 	unsigned char const * rows = glyph + 1;
+	int const first = std::max(0, cliprect.X - x);
+	int const last = std::min(width, cliprect.X + cliprect.Width - x);
+	int const top = std::max(0, cliprect.Y - y);
+	int const bottom = std::min(Data->FontHeight, cliprect.Y + cliprect.Height - y);
 
-	for (int row = 0; row < Data->FontHeight; row++) {
+	for (int row = top; row < bottom; row++) {
 		int const py = y + row;
-		if (py < cliprect.Y || py >= cliprect.Y + cliprect.Height) continue;
-
-		unsigned char const * bits = rows + row * Data->Stride;
 		char * line = static_cast<char *>(buffer) + py * surface.Stride();
-		int runstart = -1;
-		for (int column = 0; column <= width; column++) {
-			int const px = x + column;
-			bool const set = column < width && px >= cliprect.X && px < cliprect.X + cliprect.Width
-				&& (bits[column >> 3] & (0x80 >> (column & 7))) != 0;
-			if (set) {
-				if (runstart < 0) runstart = px;
-			} else if (runstart >= 0) {
-				// A recorded map pass takes each run as a fill; the GPU draws it when it renders the pass.
-				if (bbp != 2 || !GpuDraw_Fill(surface, Rect(runstart, py, px - runstart, 1), (unsigned short)pixel)) {
-					for (int at = runstart; at < px; at++) {
-						if (bbp == 2) {
-							*(short *)(line + at * 2) = (short)pixel;
-						} else {
-							*(line + at) = (char)pixel;
-						}
+		For_Each_Glyph_Run(rows + row * Data->Stride, first, last, [&](int start, int end) {
+			// A recorded map pass takes each run as a fill; the GPU draws it when it renders the pass.
+			if (bbp != 2 || !GpuDraw_Fill(surface, Rect(x + start, py, end - start, 1), (unsigned short)pixel)) {
+				for (int at = x + start; at < x + end; at++) {
+					if (bbp == 2) {
+						*(short *)(line + at * 2) = (short)pixel;
+					} else {
+						*(line + at) = (char)pixel;
 					}
 				}
-				runstart = -1;
 			}
-		}
+		});
 	}
 }
 

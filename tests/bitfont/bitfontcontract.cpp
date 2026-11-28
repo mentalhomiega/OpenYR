@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <utility>
 #include <vector>
 
 #include "bitfont.h"
@@ -76,11 +77,56 @@ std::vector<unsigned char> Build(std::vector<std::uint16_t> const & codes, bool 
 	return(out);
 }
 
+
+// Every run of set pixels in columns first to last - 1, found one column at a time.
+std::vector<std::pair<int, int>> Reference_Runs(unsigned char const * bits, int first, int last)
+{
+	std::vector<std::pair<int, int>> runs;
+	int start = -1;
+	for (int column = first; column <= last; column++) {
+		bool const set = column < last && (bits[column >> 3] & (0x80 >> (column & 7))) != 0;
+		if (set && start < 0) {
+			start = column;
+		} else if (!set && start >= 0) {
+			runs.push_back({start, column});
+			start = -1;
+		}
+	}
+	return(runs);
+}
+
+
+// For_Each_Glyph_Run finds the same runs as a column-by-column walk, for every clip of a set of rows.
+bool Glyph_Runs_Match(void)
+{
+	std::uint32_t seed = 12345;
+	auto next = [&seed]() {seed = seed * 1103515245 + 12345; return((seed >> 16) & 0xFF);};
+	for (int trial = 0; trial < 400; trial++) {
+		unsigned char bits[3];
+		for (unsigned char & byte : bits) {
+			int const kind = next() % 4;
+			byte = kind == 0 ? 0x00 : kind == 1 ? 0xFF : (unsigned char)next();
+		}
+		for (int first = 0; first <= 24; first++) {
+			for (int last = first; last <= 24; last++) {
+				std::vector<std::pair<int, int>> runs;
+				For_Each_Glyph_Run(bits, first, last, [&runs](int start, int end) {runs.push_back({start, end});});
+				if (runs != Reference_Runs(bits, first, last)) {
+					return(false);
+				}
+			}
+		}
+	}
+	return(true);
+}
+
 }
 
 
 int main()
 {
+	Check(Glyph_Runs_Match(), "glyph runs match a pixel by pixel walk for every clip");
+
 	std::vector<unsigned char> image = Build({'A', '?', 0x0416});
 	std::shared_ptr<BitFontData const> font = BitFontData::Parse(image.data(), image.size());
 	Check(font != nullptr, "a complete fonT image parses");
