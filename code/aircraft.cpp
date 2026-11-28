@@ -4562,3 +4562,15 @@ ObjectTypeClass const * AircraftClass::Class_Of(void) const
 {
 	return(Class);
 }
+
+
+/// <summary>
+/// Turns this aircraft into another aircraft type where it is, as FootClass::Convert_Class describes.
+/// </summary>
+/// <returns>bool; Did the aircraft change type?</returns>
+bool AircraftClass::Convert_To(AircraftTypeClass const * type)
+{
+	return(Convert_Class(type, [](FootClass & self, TechnoTypeClass const * to) {
+		static_cast<AircraftClass &>(self).Class = const_cast<AircraftTypeClass *>(static_cast<AircraftTypeClass const *>(to));
+	}));
+}

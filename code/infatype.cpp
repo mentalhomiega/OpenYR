@@ -488,6 +488,8 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		if (IsAgent) IsCapture = true;
 		IsWebImmune = ini.Get_Bool(Name(), "IsWebImmune", IsWebImmune);
 		ConvertScript = TGet_Class(ini, Name(), "Convert.Script", ConvertScript);
+		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<InfantryTypeClass const *>(PromoteVeteranType));
+		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<InfantryTypeClass const *>(PromoteEliteType));
 		IsCrawling = ArtINI.Get_Bool(Graphic_Name(), "Crawls", IsCrawling);
 		FireLaunch = ArtINI.Get_Int(Graphic_Name(), "FireUp", FireLaunch);
 		ProneLaunch = ArtINI.Get_Int(Graphic_Name(), "FireProne", ProneLaunch);

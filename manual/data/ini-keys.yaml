@@ -37773,6 +37773,23 @@ ProjectileRange:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Promote.EliteExperience:
+  key: Promote.EliteExperience
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: PromoteEliteExperience
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 Promote.EliteFlash:
   key: Promote.EliteFlash
   scopes:
@@ -37804,6 +37821,68 @@ Promote.EliteSound:
       default_candidate: null
       declared_in: TechnoTypeClass
       member: PromoteEliteSound
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Promote.EliteType:
+  key: Promote.EliteType
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: AircraftTypeClass
+      member: PromoteEliteType
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+  - applies_to: *id013
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: InfantryTypeClass
+      member: PromoteEliteType
+      source: code/infatype.cpp
+      guard: null
+    level: InfantryTypeClass
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitTypeClass
+      member: PromoteEliteType
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
+Promote.VeteranExperience:
+  key: Promote.VeteranExperience
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: PromoteVeteranExperience
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
@@ -37841,6 +37920,51 @@ Promote.VeteranSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Promote.VeteranType:
+  key: Promote.VeteranType
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: AircraftTypeClass
+      member: PromoteVeteranType
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+  - applies_to: *id013
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: InfantryTypeClass
+      member: PromoteVeteranType
+      source: code/infatype.cpp
+      guard: null
+    level: InfantryTypeClass
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitTypeClass
+      member: PromoteVeteranType
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 ProneDamage:
   key: ProneDamage
   scopes:

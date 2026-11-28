@@ -529,6 +529,15 @@ class TechnoTypeClass : public ObjectTypeClass
 		int PromoteVeteranFlash;
 		int PromoteEliteFlash;
 
+		// The type of the same kind an infantryman, vehicle or aircraft becomes on promotion to veteran and to elite, or
+		// NULL to stay (Ares Promote.VeteranType and Promote.EliteType). Each kind's own reader fills these.
+		TechnoTypeClass const * PromoteVeteranType;
+		TechnoTypeClass const * PromoteEliteType;
+
+		// The experience added after such a change, in ranks: -1.0 takes one back (Ares Promote.*Experience).
+		double PromoteVeteranExperience;
+		double PromoteEliteExperience;
+
 		// Whether the health bar is left undrawn (Phobos HealthBar.Hide).
 		bool IsHealthBarHidden;
 

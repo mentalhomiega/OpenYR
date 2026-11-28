@@ -4130,8 +4130,12 @@ void TechnoClass::AI(void)
 					FlashCount = flash;
 				}
 			}
+			if (rank > CurrentRank) {
+				Convert_On_Promotion(rank);
+			}
 		}
-		CurrentRank = rank;
+		// The rank after any Promote.*Experience, so a rank taken back is no new promotion and no second change.
+		CurrentRank = Veterancy.Rank();
 	}
 
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
@@ -7518,6 +7522,41 @@ bool TechnoClass::Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass con
 		return(Percent_Chance(chance));
 	}
 	return(chance > 0);
+}
+
+
+/// <summary>
+/// Changes this infantryman, vehicle or aircraft into its type's Promote.EliteType when it has become elite, or its
+/// Promote.VeteranType when it has become a veteran, then adds the old type's matching Promote.*Experience (Ares). A
+/// rookie that becomes elite at once takes only the elite change. Nothing changes when the new type has another
+/// locomotor, or holds less passenger space than this object's passengers take.
+/// </summary>
+/// <param name="rank">The rank reached: 1 for veteran, 2 for elite.</param>
+void TechnoClass::Convert_On_Promotion(int rank)
+{
+	TechnoTypeClass const * to = rank == 2 ? TClass->PromoteEliteType : TClass->PromoteVeteranType;
+	double const experience = rank == 2 ? TClass->PromoteEliteExperience : TClass->PromoteVeteranExperience;
+	if (to == NULL || to->MaxPassengers < Cargo.Total_Size()) {
+		return;
+	}
+
+	bool converted = false;
+	switch (RTTI) {
+		case RTTI_UNIT:
+			converted = static_cast<UnitClass *>(this)->Convert_To(static_cast<UnitTypeClass const *>(to));
+			break;
+		case RTTI_INFANTRY:
+			converted = static_cast<InfantryClass *>(this)->Convert_To(static_cast<InfantryTypeClass const *>(to));
+			break;
+		case RTTI_AIRCRAFT:
+			converted = static_cast<AircraftClass *>(this)->Convert_To(static_cast<AircraftTypeClass const *>(to));
+			break;
+		default:
+			break;
+	}
+	if (converted && experience != 0.0) {
+		Veterancy.Experience = std::max(0.0, Veterancy.Experience + experience);
+	}
 }
 
 

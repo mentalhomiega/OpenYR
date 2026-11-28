@@ -16,7 +16,9 @@ keys:
   - InsigniaFrame
   - InsigniaFrames
   - Promote.EliteSound
+  - Promote.EliteType
   - Promote.VeteranSound
+  - Promote.VeteranType
   - Trainable
   - VeteranAbilities
   - VeteranArmor
@@ -231,6 +233,14 @@ Promotion bonuses apply the next time the object fires, takes damage, or moves. 
 Extra sight reveals more terrain the next time the object reveals its surroundings. Promotion itself does not reveal the larger area.
 
 When one of the player's objects becomes a veteran or elite, the player hears the type's [`Promote.VeteranSound`](/keys/promote.veteransound/) or [`Promote.EliteSound`](/keys/promote.elitesound/) at the object, or [`UpgradeVeteranSound`](/keys/upgradeveteransound/) or [`UpgradeEliteSound`](/keys/upgradeelitesound/) when the type sets none, and with [EVAMD.INI](/formats/eva-ini/), `EVA_UnitPromoted`, or the line [`EVA.VeteranPromoted`](/keys/eva.veteranpromoted/) or [`EVA.ElitePromoted`](/keys/eva.elitepromoted/) names. Any object that becomes elite, whoever owns it, flashes for [`EliteFlashTimer`](/keys/eliteflashtimer/) frames. An object created at a rank is not announced.
+
+### Changing type on promotion
+
+An infantryman, vehicle or aircraft whose type sets [`Promote.VeteranType`](/keys/promote.veterantype/) becomes that type when it becomes a veteran, and one whose type sets [`Promote.EliteType`](/keys/promote.elitetype/) becomes that type when it becomes elite. A rookie that becomes elite at once takes only the elite change. The object keeps its share of full strength, its owner, its place and its passengers; ammunition above the new type's `Ammo` is lost.
+
+After the change the object gains the old type's [`Promote.VeteranExperience`](/keys/promote.veteranexperience/) or [`Promote.EliteExperience`](/keys/promote.eliteexperience/), counted in ranks, so `-1.0` makes a new veteran a rookie of the new type. Experience never falls below a rookie's. A rank taken away this way is not a new promotion, so the new type's own `Promote.*Type` waits until it earns that rank itself.
+
+The change does not happen when the new type moves with another locomotor, or holds less passenger space than the object's passengers take. These are Ares keys.
 
 ## Carrying rank between objects
 

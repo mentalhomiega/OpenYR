@@ -276,6 +276,10 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	VoiceAirstrikeAttack(VOC_NONE),
 	PromoteVeteranFlash(-1),
 	PromoteEliteFlash(-1),
+	PromoteVeteranType(NULL),
+	PromoteEliteType(NULL),
+	PromoteVeteranExperience(0.0),
+	PromoteEliteExperience(0.0),
 	IsHealthBarHidden(false),
 	EMPModifier(1.0),
 	EMPThreshold(0),
@@ -1840,6 +1844,8 @@ void TechnoTypeClass::Read_Sounds_INI(CCINIClass const & ini)
 	}
 	PromoteVeteranFlash = ini.Get_Int(Name(), "Promote.VeteranFlash", PromoteVeteranFlash);
 	PromoteEliteFlash = ini.Get_Int(Name(), "Promote.EliteFlash", PromoteEliteFlash);
+	PromoteVeteranExperience = ini.Get_Double(Name(), "Promote.VeteranExperience", PromoteVeteranExperience);
+	PromoteEliteExperience = ini.Get_Double(Name(), "Promote.EliteExperience", PromoteEliteExperience);
 	ChronoInSound = ini.Get_VocType(Name(), "ChronoInSound", ChronoInSound);
 	ChronoOutSound = ini.Get_VocType(Name(), "ChronoOutSound", ChronoOutSound);
 	CreateSound = ini.Get_VocType(Name(), "CreateSound", CreateSound);
@@ -2361,6 +2367,10 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VoiceAirstrikeAttack);
 	stream.Serialize(PromoteVeteranFlash);
 	stream.Serialize(PromoteEliteFlash);
+	stream.Serialize(PromoteVeteranType);
+	stream.Serialize(PromoteEliteType);
+	stream.Serialize(PromoteVeteranExperience);
+	stream.Serialize(PromoteEliteExperience);
 	stream.Serialize(IsHealthBarHidden);
 	stream.Serialize(EMPModifier);
 	stream.Serialize(EMPThreshold);
