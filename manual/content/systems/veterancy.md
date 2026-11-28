@@ -17,6 +17,7 @@ keys:
   - InsigniaFrames
   - Promote.EliteSound
   - Promote.EliteType
+  - Promote.IncludePassengers
   - Promote.VeteranSound
   - Promote.VeteranType
   - Trainable
@@ -247,6 +248,8 @@ The change does not happen when the new type moves with another locomotor, or ho
 A vehicle keeps its experience when it deploys into a building, and the building passes that experience back when it undeploys. Capturing an object also preserves its rank and any abilities or elite weapon that rank grants.
 
 Passengers who survive a destroyed transport keep their ranks. Crew created when a vehicle or building is destroyed start at rookie.
+
+A transport whose type sets [`Promote.IncludePassengers=yes`](/keys/promote.includepassengers/) gives its rank to every `Trainable=yes` passenger whenever its own rank changes, up or down, and the passengers' own experience is lost. A passenger that boards later keeps its rank until the transport's next change. This suits transports filled by an initial payload; on a transport the player loads, an elite passenger can lose its rank.
 
 ## Rank display
 

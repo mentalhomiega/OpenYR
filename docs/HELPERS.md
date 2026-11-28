@@ -337,6 +337,8 @@ a default and returns it when the section or entry is missing.
 | `ProductionRules::Base_Build_Time(cost, speed, frames_per_minute)` | `productionrules.h` | The unmodified build time in frames of an object of that cost at that `BuildSpeed`. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
+| `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
+| `TechnoClass::Is_Culled_By(warhead, firer)` | `techno.h` | Whether a hit by a `Culling=yes` warhead from that firer culls the object; may roll the synchronized random number generator. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |

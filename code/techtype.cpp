@@ -280,6 +280,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	PromoteEliteType(NULL),
 	PromoteVeteranExperience(0.0),
 	PromoteEliteExperience(0.0),
+	IsPromoteIncludePassengers(false),
 	IsHealthBarHidden(false),
 	EMPModifier(1.0),
 	EMPThreshold(0),
@@ -1846,6 +1847,7 @@ void TechnoTypeClass::Read_Sounds_INI(CCINIClass const & ini)
 	PromoteEliteFlash = ini.Get_Int(Name(), "Promote.EliteFlash", PromoteEliteFlash);
 	PromoteVeteranExperience = ini.Get_Double(Name(), "Promote.VeteranExperience", PromoteVeteranExperience);
 	PromoteEliteExperience = ini.Get_Double(Name(), "Promote.EliteExperience", PromoteEliteExperience);
+	IsPromoteIncludePassengers = ini.Get_Bool(Name(), "Promote.IncludePassengers", IsPromoteIncludePassengers);
 	ChronoInSound = ini.Get_VocType(Name(), "ChronoInSound", ChronoInSound);
 	ChronoOutSound = ini.Get_VocType(Name(), "ChronoOutSound", ChronoOutSound);
 	CreateSound = ini.Get_VocType(Name(), "CreateSound", CreateSound);
@@ -2371,6 +2373,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PromoteEliteType);
 	stream.Serialize(PromoteVeteranExperience);
 	stream.Serialize(PromoteEliteExperience);
+	stream.Serialize(IsPromoteIncludePassengers);
 	stream.Serialize(IsHealthBarHidden);
 	stream.Serialize(EMPModifier);
 	stream.Serialize(EMPThreshold);

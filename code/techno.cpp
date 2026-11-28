@@ -4135,7 +4135,15 @@ void TechnoClass::AI(void)
 			}
 		}
 		// The rank after any Promote.*Experience, so a rank taken back is no new promotion and no second change.
-		CurrentRank = Veterancy.Rank();
+		int const reached = Veterancy.Rank();
+		if (TClass->IsPromoteIncludePassengers && (CurrentRank != -1 || reached > 0)) {
+			Cargo.For_Each_Attached([reached](FootClass * passenger) {
+				if (passenger->TClass->IsTrainable) {
+					passenger->Veterancy.Set_Rank(reached);
+				}
+			});
+		}
+		CurrentRank = reached;
 	}
 
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {

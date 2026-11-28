@@ -265,6 +265,12 @@ void VeterancyClass::Set_Elite(bool set)
 }
 
 
+void VeterancyClass::Set_Rank(int rank)
+{
+	Experience = rank >= 2 ? 2 : (rank == 1 ? 1 : 0);
+}
+
+
 /// <summary>
 /// Converts the veterancy into a whole number.
 /// This routine is used when the veterancy must be stored somewhere that cannot hold a

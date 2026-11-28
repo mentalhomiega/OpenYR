@@ -538,6 +538,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		double PromoteVeteranExperience;
 		double PromoteEliteExperience;
 
+		// Whether every Trainable passenger takes this transport's rank whenever that rank changes (Ares Promote.IncludePassengers).
+		bool IsPromoteIncludePassengers;
+
 		// Whether the health bar is left undrawn (Phobos HealthBar.Hide).
 		bool IsHealthBarHidden;
 

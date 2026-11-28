@@ -73,6 +73,9 @@ class VeterancyClass
 		void Set_Veteran(bool set);
 		void Set_Elite(bool set);
 
+		// Sets the experience to the start of a rank: 0 rookie, 1 veteran, 2 elite.
+		void Set_Rank(int rank);
+
 		/*
 		 * I/O.
 		 */
