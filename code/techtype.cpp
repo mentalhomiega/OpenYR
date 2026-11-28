@@ -251,6 +251,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	MindControlRingOffset(140),
 	MindClearedSound(VOC_NONE),
 	LeptonMindControlOffset(70),
+	MindControlRangeLimit(-1.0),
+	MindControlIgnoreSize(-1),
+	MindControlLinkVisibleToHouse(-1),
+	MultiMindControlReleaseVictim(-1),
+	MindControlSize(1),
 	IsTeleporter(false),
 	IsChronoshiftAllowed(true),
 	IsChronoshiftCrushable(true),
@@ -1069,6 +1074,17 @@ void TechnoTypeClass::Read_General_INI(CCINIClass const & ini)
 	IsRejoinTeamIfLimboed = ini.Get_Bool(Name(), "RejoinTeamIfLimboed", IsRejoinTeamIfLimboed);
 	MindControlRingOffset = ini.Get_Int(Name(), "MindControlRingOffset", MindControlRingOffset);
 	LeptonMindControlOffset = ini.Get_Int(Name(), "LeptonMindControlOffset", LeptonMindControlOffset);
+	MindControlRangeLimit = ini.Get_Float(Name(), "MindControlRangeLimit", MindControlRangeLimit);
+	if (ini.Is_Present(Name(), "MindControl.IgnoreSize")) {
+		MindControlIgnoreSize = ini.Get_Bool(Name(), "MindControl.IgnoreSize", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "MindControlLink.VisibleToHouse")) {
+		MindControlLinkVisibleToHouse = (int)Get_Affected_Houses(ini, Name(), "MindControlLink.VisibleToHouse", PhobosRules::HOUSE_ALL);
+	}
+	if (ini.Is_Present(Name(), "MultiMindControl.ReleaseVictim")) {
+		MultiMindControlReleaseVictim = ini.Get_Bool(Name(), "MultiMindControl.ReleaseVictim", false) ? 1 : 0;
+	}
+	MindControlSize = ini.Get_Int(Name(), "MindControlSize", MindControlSize);
 	IsHealthBarHidden = ini.Get_Bool(Name(), "HealthBar.Hide", IsHealthBarHidden);
 	IsSelectableCombatant = ini.Get_Bool(Name(), "IsSelectableCombatant", IsSelectableCombatant);
 
@@ -2390,6 +2406,11 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MindControlRingOffset);
 	stream.Serialize(MindClearedSound);
 	stream.Serialize(LeptonMindControlOffset);
+	stream.Serialize(MindControlRangeLimit);
+	stream.Serialize(MindControlIgnoreSize);
+	stream.Serialize(MindControlLinkVisibleToHouse);
+	stream.Serialize(MultiMindControlReleaseVictim);
+	stream.Serialize(MindControlSize);
 	stream.Serialize(IsTeleporter);
 	stream.Serialize(IsChronoshiftAllowed);
 	stream.Serialize(IsChronoshiftCrushable);

@@ -30954,6 +30954,38 @@ MindControl:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+MindControl.IgnoreSize:
+  key: MindControl.IgnoreSize
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: MindControlIgnoreSize
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsMindControlIgnoreSize
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 MindControl.Permanent:
   key: MindControl.Permanent
   scopes:
@@ -31024,6 +31056,55 @@ MindControlDecision:
       source: code/teamtype.cpp
       guard: null
     level: TeamTypeClass
+MindControlLink.VisibleToHouse:
+  key: MindControlLink.VisibleToHouse
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: MindControlLinkVisibleToHouse
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: PhobosRules::HOUSE_ALL
+      declared_in: RulesClass
+      member: MindControlLinkVisibleToHouse
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+MindControlRangeLimit:
+  key: MindControlRangeLimit
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: MindControlRangeLimit
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 MindControlRingOffset:
   key: MindControlRingOffset
   scopes:
@@ -31038,6 +31119,23 @@ MindControlRingOffset:
       default_candidate: null
       declared_in: TechnoTypeClass
       member: MindControlRingOffset
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+MindControlSize:
+  key: MindControlSize
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: MindControlSize
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
@@ -31950,6 +32048,38 @@ MultiMCV:
       default_candidate: 'no'
       declared_in: RulesClass
       member: IsMultiMCV
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+MultiMindControl.ReleaseVictim:
+  key: MultiMindControl.ReleaseVictim
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: MultiMindControlReleaseVictim
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsMultiMindControlReleaseVictim
       source: code/rules.cpp
       guard: null
     level: RulesClass

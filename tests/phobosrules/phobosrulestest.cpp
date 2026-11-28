@@ -100,6 +100,17 @@ void Test_Set_Or(void)
 }
 
 
+void Test_Capture_Allowed(void)
+{
+	using namespace PhobosRules;
+	Check(Capture_Allowed(1, 1, 2, false, false) && !Capture_Allowed(2, 1, 2, false, false), "a unit fits only in a free slot");
+	Check(Capture_Allowed(1, 1, 1, false, true), "a one-slot controller that lets go may take another unit");
+	Check(Capture_Allowed(2, 2, 2, false, true) && !Capture_Allowed(0, 3, 2, false, true), "letting go makes room only up to the slots there are");
+	Check(!Capture_Allowed(0, 1, 0, false, true), "a controller with no slots takes nothing");
+	Check(Capture_Allowed(9, 3, 2, true, false), "an infinite controller takes any unit");
+}
+
+
 void Test_Area_Fire_Target(void)
 {
 	using namespace PhobosRules;
@@ -150,6 +161,7 @@ int main(void)
 	Test_Target_Filters();
 	Test_Set_Or();
 	Test_Area_Fire_Target();
+	Test_Capture_Allowed();
 	Test_AutoDeath();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);

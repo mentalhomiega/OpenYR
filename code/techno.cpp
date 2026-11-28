@@ -4034,6 +4034,7 @@ void TechnoClass::AI(void)
 		if (!IsActive) {
 			return;
 		}
+		CaptureManager->Release_Out_Of_Range();
 	}
 
 	if (SpawnManager) {
@@ -11657,7 +11658,7 @@ void TechnoClass::Draw_Mind_Control_Pips(Point2D const & xy, Point2D const & off
 {
 	if (CaptureManager) {
 		int const count = CaptureManager->Max_Nodes();
-		int const held = CaptureManager->Controlled_Count();
+		int const held = CaptureManager->Used_Slots();
 		for (int index = 0; index < count; index++) {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < held ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 		}

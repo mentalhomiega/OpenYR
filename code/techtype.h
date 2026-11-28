@@ -463,6 +463,15 @@ class TechnoTypeClass : public ObjectTypeClass
 		// How far above the object a mind control link line ends, in leptons.
 		int LeptonMindControlOffset;
 
+		// Phobos mind control keys. For a controller: MindControlRangeLimit, in cells, frees a unit farther away when
+		// above 0; MindControl.IgnoreSize, MindControlLink.VisibleToHouse and MultiMindControl.ReleaseVictim are -1
+		// for the [General] value. For a unit taken: MindControlSize, the control slots it fills.
+		double MindControlRangeLimit;
+		int MindControlIgnoreSize;
+		int MindControlLinkVisibleToHouse;
+		int MultiMindControlReleaseVictim;
+		int MindControlSize;
+
 		/*
 		 * A teleporter survives the chronosphere even when organic. A teleporting vehicle
 		 * also drives wherever it is sent, carrying its own locomotor, except onto the dock

@@ -41,6 +41,13 @@ namespace PhobosRules
 		return(value < 0 ? fallback : value != 0);
 	}
 
+	// Whether a mind controller with max slots, used of them filled, may take a unit that fills size slots: the unit
+	// fits, or the controller lets go of its oldest units for it and size is within max. An infinite one always may.
+	constexpr bool Capture_Allowed(int used, int size, int max, bool infinite, bool releases)
+	{
+		return(infinite || used + size <= max || (releases && size <= max));
+	}
+
 	// The kinds of target a Phobos affected-target list names (CanTarget and its kin).
 	enum AffectedTarget : unsigned {
 		TARGET_NONE = 0x00,

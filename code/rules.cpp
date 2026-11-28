@@ -251,6 +251,9 @@ RulesClass::RulesClass(void) :
 	IsHarvesterScanAfterUnload(false),
 	IsDecloakDamagedTargets(true),
 	IsOpenToppedIgnoreRangefinding(false),
+	IsMindControlIgnoreSize(true),
+	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
+	IsMultiMindControlReleaseVictim(false),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -2251,6 +2254,9 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
+		IsMindControlIgnoreSize = ini.Get_Bool(GENERAL, "MindControl.IgnoreSize", IsMindControlIgnoreSize);
+		MindControlLinkVisibleToHouse = Get_Affected_Houses(ini, GENERAL, "MindControlLink.VisibleToHouse", MindControlLinkVisibleToHouse);
+		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -3920,6 +3926,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHarvesterScanAfterUnload);
 	stream.Serialize(IsDecloakDamagedTargets);
 	stream.Serialize(IsOpenToppedIgnoreRangefinding);
+	stream.Serialize(IsMindControlIgnoreSize);
+	stream.Serialize(MindControlLinkVisibleToHouse);
+	stream.Serialize(IsMultiMindControlReleaseVictim);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);
