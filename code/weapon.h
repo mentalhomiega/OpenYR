@@ -113,6 +113,8 @@ class WeaponTypeClass : public AbstractTypeClass
 		// AffectedTarget and AffectedHouse flags. Both default to all.
 		unsigned CanTarget;
 		unsigned CanTargetHouses;
+		// IsSingleColor (Phobos): a laser drawn as a house colored one, in LaserInnerColor.
+		bool IsSingleColor;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 

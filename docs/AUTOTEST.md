@@ -209,6 +209,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `animpalette <TypeID>` | Writes each live animation of that type with its `CustomPalette` key, whether the palette file was found, whether an AttachEffect or a cell holds it, and whether it draws through the palette's converter |
 | `voxelfile <NAME.VXL>` | Loads the voxel file the way a unit type does and writes one line per layer with its size and its number of voxels. With `StockArtFixes=yes`, `LTNKBARL.VXL` layer 0 has 0 voxels instead of 178 (`tests/autotest/lasher-barrel-fix.txt`) |
 | `buildingpalette <TypeID> x y` | Writes the building of that type on that cell with its art `Palette` key, the palette file that key names in this theater, and whether it draws through that palette, the terrain palette or its house colour scheme (`palette`, `terrain`, `house`). It writes `no building` when the cell holds none or one of another type |
+| `lasers` | Writes one `laser` line for each live laser beam: whether it is drawn as a house colored beam, its line count, whether it is drawn as a supported beam, and its inner color |
 | `beams` | Writes the emissive mask strength of each live electric bolt and laser beam, one `beam` line each, and nothing while there are none |
 | `beacon place x y` | Queues a beacon for the player on that cell, as a click in beacon mode does. In a network game the other copies place it too |
 | `beacon select x y` | Selects the beacon within 128 leptons of that cell's centre, or writes that none is there. Clears the unit selection |

@@ -1,0 +1,19 @@
+; IsSingleColor (Phobos) draws a laser as a house colored one, in its own LaserInnerColor, with LaserThickness lines.
+; The overlay phobos-singlecolor.ini gives the player's Grizzly tank a laser with IsSingleColor=yes, LaserThickness=5
+; and LaserInnerColor=74,81,189. The tank force-fires at an enemy power plant from frame 60; the lasers step lists the
+; live beams every 10 frames.
+; Expected: once the tank has fired, "laser housecolor 1 thickness 5 supported 1 inner 74,81,189" while the beam lasts.
+; Without the key the line reads "housecolor 0 thickness 1 supported 0".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-singlecolor.txt -Seconds 60 -Filter "AUTOTEST   laser|AUTOTEST fire|Exception"
+10 rules phobos-singlecolor.ini
+30 command CenterBase
+35 reveal
+36 firelog 1
+40 grantunit MTNK 60 30
+41 enemy GAPOWR 63 30
+60 forceattack MTNK 63 30
+70 lasers
+80 lasers
+90 lasers
+100 lasers
+120 quit

@@ -4684,6 +4684,17 @@ static void Beams_Step(StepType const &)
 }
 
 
+// lasers: logs how each live laser beam is drawn: house colored or not, its line count, support and inner color.
+static void Lasers_Step(StepType const &)
+{
+	for (int index = 0; index < LaserDrawClass::LaserDraws.Count(); index++) {
+		LaserDrawClass const * laser = LaserDrawClass::LaserDraws[index];
+		DebugString("AUTOTEST   laser housecolor %d thickness %d supported %d inner %d,%d,%d\n", (int)laser->IsHouseColor, laser->Thickness,
+			(int)laser->IsSupported, laser->InnerColor.Get_Red(), laser->InnerColor.Get_Green(), laser->InnerColor.Get_Blue());
+	}
+}
+
+
 // animemissive <TypeID>: logs the emissive mask strength of each live animation of that type, whether an AttachEffect shows it, and whether its type has an Emissive= key.
 static void Animemissive_Step(StepType const & step)
 {
@@ -9432,6 +9443,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowclick", [](StepType const & step) {Window_Click(step, 1);}},
 		{"commandbutton", Commandbutton_Step},
 		{"beams", Beams_Step},
+		{"lasers", Lasers_Step},
 		{"animemissive", Animemissive_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},

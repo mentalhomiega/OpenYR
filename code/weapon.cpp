@@ -139,6 +139,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	BurstDelays(),
 	CanTarget(PhobosRules::TARGET_ALL),
 	CanTargetHouses(PhobosRules::HOUSE_ALL),
+	IsSingleColor(false),
 	AmmoUse(1),
 	Bullet(NULL),
 	Attack(0),
@@ -269,6 +270,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		BurstDelays = ini.Get_IntList(IniName, "Burst.Delays", BurstDelays);
 		CanTarget = Get_Affected_Targets(ini, IniName, "CanTarget", CanTarget);
 		CanTargetHouses = Get_Affected_Houses(ini, IniName, "CanTargetHouses", CanTargetHouses);
+		IsSingleColor = ini.Get_Bool(IniName, "IsSingleColor", IsSingleColor);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -625,6 +627,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BurstDelays);
 	stream.Serialize(CanTarget);
 	stream.Serialize(CanTargetHouses);
+	stream.Serialize(IsSingleColor);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);

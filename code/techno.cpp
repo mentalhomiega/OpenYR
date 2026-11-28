@@ -5402,6 +5402,18 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 	} else if (weapon->IsHouseColor) {
 		beam->Thickness = 2;
 	}
+
+	// An IsSingleColor laser is drawn as a house colored one in its own inner color, LaserThickness lines out, and
+	// brightened as a supported beam when that is more than 3 (Phobos).
+	if (weapon->IsSingleColor && !weapon->IsHouseColor) {
+		beam->IsHouseColor = true;
+		if (weapon->LaserThickness > 1) {
+			beam->Thickness = weapon->LaserThickness;
+		} else if (RTTI != RTTI_BUILDING) {
+			beam->Thickness = 2;
+		}
+		beam->IsSupported = beam->Thickness > 3;
+	}
 }
 
 

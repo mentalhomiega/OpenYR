@@ -26432,6 +26432,23 @@ IsSimpleDeployer:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+IsSingleColor:
+  key: IsSingleColor
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WeaponTypeClass
+      member: IsSingleColor
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 IsSonic:
   key: IsSonic
   scopes:
