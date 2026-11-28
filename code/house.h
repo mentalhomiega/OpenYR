@@ -40,6 +40,7 @@
 #include "_house.h"
 #include "base.h"
 #include "builtype.h"
+#include "cargo.h"
 #include "coord.h"
 #include "counter.h"
 #include "credits.h"
@@ -184,6 +185,9 @@ class HouseClass : public AbstractClass
 
 		// The tech secret labs this house owns; each offers one item to build whatever its prerequisites.
 		DynamicVectorClass<BuildingClass *> SecretLabs;
+
+		// What this house holds in each Ares tunnel network, by index into RulesClass::TunnelTypes; shorter when the house has used no later network.
+		std::vector<CargoClass> TunnelCargo;
 
 		/*
 		**	This is the handicap (difficulty level) assigned to this house.
@@ -1082,6 +1086,10 @@ class HouseClass : public AbstractClass
 		void Production_Status_Changed(void) {IsRecalcNeeded = true;}
 		bool Is_Reversed(ObjectTypeClass const * type) const;
 		bool Is_Secret_Item(ObjectTypeClass const * type) const;
+
+		// This house's hold in the tunnel network with that index. The const form gives an empty hold for a network the house has not used.
+		CargoClass & Tunnel_Cargo(int network);
+		CargoClass const & Tunnel_Cargo(int network) const;
 		bool Owns_Prerequisite_Override(TechnoTypeClass const * type) const;
 		// How many objects of the type the house has in service, as the A*Quantity counts hold them.
 		int Active_Count(TechnoTypeClass const * type) const;

@@ -332,6 +332,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsSpyable(false),
 	IsUnitAbsorb(false),
 	ExtraPowerBonus(0),
+	TunnelIndex(-1),
 	ExtraPowerDrain(0),
 	IsFactoryPlant(false),
 	DamageFireOffset{},
@@ -1483,6 +1484,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsInfantryAbsorb = ini.Get_Bool(Name(), "InfantryAbsorb", IsInfantryAbsorb);
 		IsSpyable = ini.Get_Bool(Name(), "Spyable", IsSpyable);
 		IsUnitAbsorb = ini.Get_Bool(Name(), "UnitAbsorb", IsUnitAbsorb);
+		if (ini.Is_Present(Name(), "Tunnel")) {
+			TunnelIndex = TunnelNetworks::Find(Rule->TunnelTypes, ini.Get_String(Name(), "Tunnel").c_str());
+		}
 		int extra_power = ExtraPowerBonus;
 		if (extra_power < 1) {
 			extra_power = -ExtraPowerDrain;
@@ -2693,6 +2697,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsInfantryAbsorb);
 	stream.Serialize(IsSpyable);
 	stream.Serialize(IsUnitAbsorb);
+	stream.Serialize(TunnelIndex);
 	stream.Serialize(ExtraPowerBonus);
 	stream.Serialize(ExtraPowerDrain);
 	stream.Serialize(IsFactoryPlant);

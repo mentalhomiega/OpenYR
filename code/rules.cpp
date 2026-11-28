@@ -3650,6 +3650,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AlliedBaseDefenses);
 	stream.Serialize(SovietBaseDefenses);
 	stream.Serialize(ThirdBaseDefenses);
+	stream.Serialize(TunnelTypes);
 	stream.Serialize(AIForcePredictionFudge);
 	stream.Serialize(AISafeDistance);
 	stream.Serialize(AIFriendlyDistance);
@@ -4253,6 +4254,9 @@ bool RulesClass::Objects(CCINIClass const & ini)
 	for (int side = 0; side < Sides.Count(); side++) {
 		Sides[side]->Read_INI(ini);
 	}
+
+	// Structures name their tunnel network when they read, so the networks come first.
+	TunnelNetworks::Read(ini, TunnelTypes);
 
 	/*
 	**	Fetch the game object values from the rules file.

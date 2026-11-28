@@ -2650,7 +2650,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 					Transmit_Message(RADIO_OVER_OUT, grinder);
 				}
 			}
-			if (grinder->Class->IsUnitAbsorb && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
+			if (grinder->Class->Absorbs_Units() && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
 				NavCom = NULL;
 				ArchiveTarget = NULL;
 				grinder->Absorb(this);
@@ -4936,7 +4936,7 @@ std::optional<MoveType> UnitClass::Building_Occupant_Verdict(ObjectClass * obj, 
 	 * UnitClass::CanReach (0x73F0A0, type flag 0x16AE) allows. A repair bay keeps its blocked columns closed
 	 * to it and is entered from the cells beside them.
 	 */
-	if (dir != FACING_NONE && bptr->Class->IsUnitAbsorb && Mission == MISSION_ENTER && obj == NavCom) {
+	if (dir != FACING_NONE && bptr->Class->Absorbs_Units() && Mission == MISSION_ENTER && obj == NavCom) {
 		skip = true;
 		return(std::nullopt);
 	}

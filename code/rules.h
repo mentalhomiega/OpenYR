@@ -35,6 +35,7 @@
 #include "ccini.h"
 #include "face.h"
 #include "mission.hh"
+#include "tunnelnet.h"
 
 #include "diff.hh"
 
@@ -1612,6 +1613,9 @@ class RulesClass
 		TypeList<BuildingTypeClass const *> AlliedBaseDefenses;
 		TypeList<BuildingTypeClass const *> SovietBaseDefenses;
 		TypeList<BuildingTypeClass const *> ThirdBaseDefenses;
+
+		// The tunnel networks [TunnelTypes] lists, in their order there (Ares).
+		std::vector<TunnelTypeStruct> TunnelTypes;
 
 		// [AI] AIForcePredictionFudge: Yuri's Revenge reads and saves these numbers and nothing uses them.
 		std::vector<int> AIForcePredictionFudge;

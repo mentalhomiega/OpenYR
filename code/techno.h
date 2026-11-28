@@ -844,6 +844,7 @@ class TechnoClass :	public RadioClass,
 		bool Is_Bomb_Visible(void) const;
 		void Fire_Death_Weapon(void);
 		void Play_Transport_Sound(bool entering) const;
+		static void Kill_All_In(CargoClass & cargo, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
 		void Gattling_Rate_Up(int frames);

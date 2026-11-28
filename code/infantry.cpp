@@ -1226,7 +1226,7 @@ bool InfantryClass::Transport_Arrival(void)
 				((BuildingClass *)techno)->Grind(this);
 				return(true);
 			}
-			if (((BuildingClass *)techno)->Class->IsInfantryAbsorb && techno == Get_Cell_Ptr()->Cell_Building()) {
+			if (((BuildingClass *)techno)->Class->Absorbs_Infantry() && techno == Get_Cell_Ptr()->Cell_Building()) {
 				if (((BuildingClass *)techno)->Can_Absorb(this)) {
 					NavCom = NULL;
 					ArchiveTarget = NULL;
@@ -3429,7 +3429,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_ENTER);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsInfantryAbsorb && ((BuildingClass const *)object)->House == House) {
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && ((BuildingClass const *)object)->House == House) {
 		return(((BuildingClass const *)object)->Can_Absorb(this) ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 

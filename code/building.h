@@ -694,7 +694,12 @@ class BuildingClass : public TechnoClass
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
 		bool Takes_Walk_Ins(FootClass const * object) const;
-		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Cargo.How_Many() > 0);}
+		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
+
+		// What this absorber holds: its own cargo, or for a tunnel entrance its owner's hold in the network.
+		CargoClass & Held_Cargo(void);
+		CargoClass const & Held_Cargo(void) const;
+		void Release_Tunnel_On_Loss(TechnoClass * source, bool sold);
 		bool Can_Bunker(FootClass const * object) const;
 		bool Blocks_Cell(CellClass const * cell) const;
 		void Update_Bunker(void);

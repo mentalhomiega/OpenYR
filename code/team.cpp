@@ -4326,7 +4326,7 @@ void TeamClass::TMission_ENTER_TANK_BUNKER(TeamMissionClass *, bool)
 void TeamClass::TMission_ENTER_BIO_REACTOR(TeamMissionClass *, bool)
 {
 	Send_Members_Into([](BuildingClass const * building, FootClass const * member, int sent) {
-		return(building->Can_Absorb(member) && building->Cargo.How_Many() + sent < building->Class->Max_Passengers());
+		return(building->Can_Absorb(member) && (building->Class->Is_Tunnel_Entrance() || building->Cargo.How_Many() + sent < building->Class->Max_Passengers()));
 	});
 }
 

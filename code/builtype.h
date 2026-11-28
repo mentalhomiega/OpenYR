@@ -604,6 +604,10 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool IsUnitAbsorb;
 		int ExtraPowerBonus;
 
+		// The tunnel network this structure is an entrance to, as an index into RulesClass::TunnelTypes, or -1 (Ares Tunnel).
+		// An entrance takes in its owner's infantry and vehicles into the network's hold that the owner shares among its entrances.
+		int TunnelIndex;
+
 		// A negative ExtraPower is the power a charged gap generator draws on top of its Power (BuildingTypeClass::ExtraPowerDrain).
 		int ExtraPowerDrain;
 
@@ -1293,7 +1297,10 @@ class BuildingTypeClass : public TechnoTypeClass
 		// A vehicle deploying into this type stands on its top-left cell when the foundation is at most 2x2, else on the cell
 		// south-east of it (UnitClass::TryToDeploy, 0x7393C0; BuildingClass::Mission_Selling, 0x449C30).
 		bool Vehicle_On_Corner(void) const {return(Width() <= 2 && Height(false) <= 2);}
-		bool Is_Absorber(void) const {return(IsInfantryAbsorb || IsUnitAbsorb);}
+		bool Is_Tunnel_Entrance(void) const {return(TunnelIndex >= 0);}
+		bool Absorbs_Infantry(void) const {return(IsInfantryAbsorb || Is_Tunnel_Entrance());}
+		bool Absorbs_Units(void) const {return(IsUnitAbsorb || Is_Tunnel_Entrance());}
+		bool Is_Absorber(void) const {return(Absorbs_Infantry() || Absorbs_Units());}
 		bool Is_Walk_In_Facility(void) const {return(IsGrinding || Is_Absorber());}
 		virtual int Raw_Cost(void) const override;
 

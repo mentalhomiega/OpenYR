@@ -9919,9 +9919,18 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
  *=============================================================================================*/
 void TechnoClass::Kill_Cargo(TechnoClass * source)
 {
-	while (Cargo.Is_Something_Attached()) {
-		Cargo.Attached_Object()->Remove_From_Team();
-		FootClass * foot = Cargo.Detach_Object();
+	Kill_All_In(Cargo, source);
+}
+
+
+/// <summary>
+/// Destroys every object in the hold and their own cargo, crediting the kills to source.
+/// </summary>
+void TechnoClass::Kill_All_In(CargoClass & cargo, TechnoClass * source)
+{
+	while (cargo.Is_Something_Attached()) {
+		cargo.Attached_Object()->Remove_From_Team();
+		FootClass * foot = cargo.Detach_Object();
 		if (foot != NULL) {
 			foot->Kill_Cargo(foot);
 			foot->Record_The_Kill(source);
@@ -11488,10 +11497,11 @@ void TechnoClass::Draw_Passenger_Pips(Point2D const & xy, Point2D const & offset
 	int const count = std::max(Class_Of()->Max_Pips(), 0);
 	std::vector<int> slots(count, PIP_EMPTY);
 	bool const absorber = RTTI == RTTI_BUILDING && ((BuildingClass const *)this)->Class->Is_Absorber();
+	CargoClass const & held = absorber ? ((BuildingClass const *)this)->Held_Cargo() : Cargo;
 
-	ObjectClass const * object = Cargo.Attached_Object();
-	int last = absorber ? 0 : Cargo.Total_Size() - 1;
-	for (int passengers = 0; object != NULL && passengers < Cargo.How_Many(); passengers++, object = object->Next) {
+	ObjectClass const * object = held.Attached_Object();
+	int last = absorber ? 0 : held.Total_Size() - 1;
+	for (int passengers = 0; object != NULL && passengers < held.How_Many(); passengers++, object = object->Next) {
 		int const shape = object->RTTI == RTTI_INFANTRY ? (int)((InfantryClass const *)object)->Class->Pip : (object->RTTI == RTTI_UNIT ? 5 : 1);
 		if (absorber) {
 			if (last < count) slots[last] = object->RTTI == RTTI_INFANTRY ? shape : (object->RTTI == RTTI_UNIT ? 4 : 1);

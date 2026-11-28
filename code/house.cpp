@@ -243,6 +243,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	HouseTags(),
 	ConYards(),
 	SecretLabs(),
+	TunnelCargo(),
 	Difficulty(Scen->CDifficulty),
 	FirepowerBias(1.0),
 	GroundspeedBias(1.0),
@@ -1038,6 +1039,23 @@ bool HouseClass::Has_Keep_Alive(void) const
 		}
 	}
 	return(false);
+}
+
+
+CargoClass & HouseClass::Tunnel_Cargo(int network)
+{
+	assert(network >= 0);
+	if ((int)TunnelCargo.size() <= network) {
+		TunnelCargo.resize(network + 1);
+	}
+	return(TunnelCargo[network]);
+}
+
+
+CargoClass const & HouseClass::Tunnel_Cargo(int network) const
+{
+	static CargoClass const empty;
+	return(network >= 0 && network < (int)TunnelCargo.size() ? TunnelCargo[network] : empty);
 }
 
 
@@ -7968,6 +7986,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HouseTags);
 	stream.Serialize(ConYards);
 	stream.Serialize(SecretLabs);
+	stream.Serialize(TunnelCargo);
 	stream.Serialize(Difficulty);
 	stream.Serialize(FirepowerBias);
 	stream.Serialize(GroundspeedBias);

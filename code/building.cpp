@@ -2566,6 +2566,7 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 	**	Destroy all attached objects.
 	*/
 	Kill_Cargo(source);
+	Release_Tunnel_On_Loss(source, false);
 
 	/*
 	**	Destruction of a radar facility or advanced communications
@@ -6062,8 +6063,10 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				Queue_Voice(Deploy_Voice());
 			}
 
-			// Selling an absorber lets everyone inside out first.
-			if (Class->Is_Absorber()) {
+			// Selling an absorber lets everyone inside out first; a tunnel entrance does so only as its owner's last one.
+			if (Class->Is_Tunnel_Entrance()) {
+				Release_Tunnel_On_Loss(NULL, true);
+			} else if (Class->Is_Absorber()) {
 				while (Release_Passenger()) {
 				}
 			}
@@ -10490,8 +10493,46 @@ bool BuildingClass::Can_Absorb(FootClass const * object) const
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION) {
 		return(false);
 	}
-	bool kind = (object->RTTI == RTTI_INFANTRY && Class->IsInfantryAbsorb) || (object->RTTI == RTTI_UNIT && Class->IsUnitAbsorb);
-	return(kind && Cargo.How_Many() < Class->Max_Passengers());
+	bool kind = (object->RTTI == RTTI_INFANTRY && Class->Absorbs_Infantry()) || (object->RTTI == RTTI_UNIT && Class->Absorbs_Units());
+	if (!kind) {
+		return(false);
+	}
+	// A tunnel entrance takes objects up to its network's MaxSize while the owner's hold has room under its Passengers (Ares).
+	if (Class->Is_Tunnel_Entrance()) {
+		return(TunnelNetworks::Admits(Rule->TunnelTypes[Class->TunnelIndex], Held_Cargo().How_Many(), object->TClass->Size));
+	}
+	return(Cargo.How_Many() < Class->Max_Passengers());
+}
+
+
+CargoClass & BuildingClass::Held_Cargo(void)
+{
+	return(Class->Is_Tunnel_Entrance() ? House->Tunnel_Cargo(Class->TunnelIndex) : Cargo);
+}
+
+
+CargoClass const & BuildingClass::Held_Cargo(void) const
+{
+	return(Class->Is_Tunnel_Entrance() ? ((HouseClass const *)House)->Tunnel_Cargo(Class->TunnelIndex) : Cargo);
+}
+
+
+/// <summary>
+/// Settles the tunnel network hold of a structure's owner when the structure dies or is sold. While another
+/// entrance of the network still stands for the owner nothing happens; otherwise a destroyed entrance kills
+/// everyone inside, crediting the destroyer, and a sold one lets them out beside it (Ares).
+/// </summary>
+void BuildingClass::Release_Tunnel_On_Loss(TechnoClass * source, bool sold)
+{
+	if (!Class->Is_Tunnel_Entrance() || TunnelNetworks::Has_Other_Entrance(*this)) {
+		return;
+	}
+	if (sold) {
+		while (Release_Passenger()) {
+		}
+		return;
+	}
+	Kill_All_In(Held_Cargo(), source);
 }
 
 
@@ -10501,11 +10542,13 @@ bool BuildingClass::Can_Absorb(FootClass const * object) const
 void BuildingClass::Absorb(FootClass * object)
 {
 	// gamemd's InfantryClass arrival (0x51A30A) plays this for infantry only, at the infantry's own position.
-	if (object->RTTI == RTTI_INFANTRY) {
+	if (Class->Is_Tunnel_Entrance()) {
+		Play_Transport_Sound(true);
+	} else if (object->RTTI == RTTI_INFANTRY) {
 		Sound_Effect(Rule->EnterBioReactorSound, object->Center_Coord());
 	}
 	object->Limbo();
-	Cargo.Attach(object);
+	Held_Cargo().Attach(object);
 	object->House->Tracking_Absorb(object);
 	House->RecalcPower = true;
 	Mark(MARK_CHANGE);
@@ -10537,14 +10580,16 @@ bool BuildingClass::Place_Beside_Structure(FootClass * who, SpeedType speed, boo
 /// <returns>bool; Is anyone still inside?</returns>
 bool BuildingClass::Release_Passenger(void)
 {
-	FootClass * passenger = Cargo.Detach_Object();
+	FootClass * passenger = Held_Cargo().Detach_Object();
 	if (passenger != NULL) {
 		bool placed = Place_Beside_Structure(passenger, passenger->TClass->Speed, false);
 		if (placed) {
 			passenger->House->Tracking_Release(passenger);
 			passenger->Enter_Idle_Mode();
 			// gamemd's BuildingClass::Mission_Unload (0x44DBAF) checks the structure's InfantryAbsorb flag, not the passenger's kind.
-			if (Class->IsInfantryAbsorb) {
+			if (Class->Is_Tunnel_Entrance()) {
+				Play_Transport_Sound(false);
+			} else if (Class->IsInfantryAbsorb) {
 				Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
 			}
 		} else {
@@ -10553,7 +10598,7 @@ bool BuildingClass::Release_Passenger(void)
 		House->RecalcPower = true;
 		Mark(MARK_CHANGE);
 	}
-	return(Cargo.How_Many() > 0);
+	return(Held_Cargo().How_Many() > 0);
 }
 
 
