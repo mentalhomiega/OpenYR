@@ -5,6 +5,7 @@ category: buildings-economy
 keys:
   - Tunnel
   - MaxSize
+  - Passengers
 related:
   - type: system
     id: transports
@@ -18,7 +19,7 @@ List each network in `[TunnelTypes]` in the rules or in a map's rule overrides, 
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `Passengers` | `0` | The most objects the hold takes, each one place whatever its `Size` |
+| [`Passengers`](/keys/passengers/#scope-tunneltype) | `0` | The most objects the hold takes, each one place whatever its `Size` |
 | [`MaxSize`](/keys/maxsize/) | `0` | The largest `Size` that may enter |
 
 A name listed again keeps its place and reads its section again. A `Tunnel=` value that names no listed network makes nothing an entrance.

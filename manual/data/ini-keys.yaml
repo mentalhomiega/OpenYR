@@ -87,6 +87,41 @@ AG:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+AI.BaseDefenseCounts:
+  key: AI.BaseDefenseCounts
+  scopes:
+  - applies_to: &id002
+    - Side
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: AIBaseDefenseCounts
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+AI.BaseDefenses:
+  key: AI.BaseDefenses
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of BuildingTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: AIBaseDefenses
+      source: code/side.cpp
+      guard: null
+    level: SideClass
 AI.PowerPlants:
   key: AI.PowerPlants
   scopes:
@@ -144,8 +179,7 @@ AIAutoDeployFrameDelay:
 AIBaseDefenseCoefficient:
   key: AIBaseDefenseCoefficient
   scopes:
-  - applies_to: &id002
-    - Side
+  - applies_to: *id002
     file: rules.ini
     section:
       kind: identifier
@@ -8432,6 +8466,23 @@ CampaignScore.Background:
       source: code/side.cpp
       guard: null
     level: SideClass
+CampaignScore.OverParTheme:
+  key: CampaignScore.OverParTheme
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: CampaignScoreOverParTheme
+      source: code/side.cpp
+      guard: null
+    level: SideClass
 CampaignScore.Palette:
   key: CampaignScore.Palette
   scopes:
@@ -8446,6 +8497,40 @@ CampaignScore.Palette:
       default_candidate: null
       declared_in: SideClass
       member: CampaignScorePalette
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+CampaignScore.Transition:
+  key: CampaignScore.Transition
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: CampaignScoreTransition
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+CampaignScore.UnderParTheme:
+  key: CampaignScore.UnderParTheme
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: CampaignScoreUnderParTheme
       source: code/side.cpp
       guard: null
     level: SideClass
@@ -14760,6 +14845,74 @@ Dig:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DigIn:
+  key: DigIn
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: DigInAnim
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+DigInSound:
+  key: DigInSound
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: TechnoTypeClass
+      member: DigInSound
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+DigOut:
+  key: DigOut
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: DigOutAnim
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+DigOutSound:
+  key: DigOutSound
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: TechnoTypeClass
+      member: DigOutSound
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 DigSound:
   key: DigSound
   scopes:
@@ -15229,6 +15382,40 @@ DockUnload:
       default_candidate: null
       declared_in: BuildingTypeClass
       member: IsDockUnload
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
+DockUnloadCell:
+  key: DockUnloadCell
+  scopes:
+  - applies_to: *id003
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: DockUnloadCell
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
+DockUnloadFacing:
+  key: DockUnloadFacing
+  scopes:
+  - applies_to: *id003
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: DockUnloadFacing
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -29599,6 +29786,24 @@ MaxPlayers:
       source: code/session.cpp
       guard: null
     level: MultiMission
+MaxSize:
+  key: MaxSize
+  scopes:
+  - applies_to:
+    - TunnelType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TunnelNetworks
+      member: type
+      source: code/tunnelnet.cpp
+      guard: null
+    level: TunnelNetworks
 MaxTrees:
   key: MaxTrees
   scopes:
@@ -30139,6 +30344,24 @@ Message.Ready:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+Message.SilosNeeded:
+  key: Message.SilosNeeded
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: MessageSilosNeeded
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 MessageDelay:
   key: MessageDelay
   scopes:
@@ -34890,7 +35113,7 @@ Passengers:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: TechnoTypeClass
@@ -34898,6 +35121,21 @@ Passengers:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - TunnelType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TunnelNetworks
+      member: type
+      source: code/tunnelnet.cpp
+      guard: null
+    level: TunnelNetworks
 Passengers.Allowed:
   key: Passengers.Allowed
   scopes:
@@ -36734,6 +36972,222 @@ PrioritySelectionFiltering:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+PrismForwarding:
+  key: PrismForwarding
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: null
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.BreakSupport:
+  key: PrismForwarding.BreakSupport
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: IsBreakSupport
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.ChargeDelay:
+  key: PrismForwarding.ChargeDelay
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: ChargeDelay
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.DamageAdd:
+  key: PrismForwarding.DamageAdd
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: DamageAdd
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.EliteSupportWeapon:
+  key: PrismForwarding.EliteSupportWeapon
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: EliteSupportWeapon
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.MaxChainLength:
+  key: PrismForwarding.MaxChainLength
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: MaxChainLength
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.MaxFeeds:
+  key: PrismForwarding.MaxFeeds
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: MaxFeeds
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.MaxNetworkSize:
+  key: PrismForwarding.MaxNetworkSize
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: MaxNetworkSize
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.SupportModifier:
+  key: PrismForwarding.SupportModifier
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: SupportModifier
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.SupportWeapon:
+  key: PrismForwarding.SupportWeapon
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: SupportWeapon
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.Targets:
+  key: PrismForwarding.Targets
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: null
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
+PrismForwarding.ToAllies:
+  key: PrismForwarding.ToAllies
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: IsToAllies
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
 PrismSupportDelay:
   key: PrismSupportDelay
   scopes:
@@ -38907,6 +39361,23 @@ Refinery:
       default_candidate: null
       declared_in: BuildingTypeClass
       member: IsRefinery
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
+Refinery.UseStorage:
+  key: Refinery.UseStorage
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: IsRefineryUseStorage
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -41807,6 +42278,74 @@ SecretLab:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SecretLab.ForbiddenHouses:
+  key: SecretLab.ForbiddenHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of HouseTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: SecretLabForbiddenHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+SecretLab.GenerateOnCapture:
+  key: SecretLab.GenerateOnCapture
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: IsSecretLabGenerateOnCapture
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
+SecretLab.PossibleBoons:
+  key: SecretLab.PossibleBoons
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: null
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
+SecretLab.RequiredHouses:
+  key: SecretLab.RequiredHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of HouseTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: SecretLabRequiredHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 SecretUnit:
   key: SecretUnit
   scopes:
@@ -51035,6 +51574,23 @@ TruckCrate:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+Tunnel:
+  key: Tunnel
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: null
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 TunnelSpeed:
   key: TunnelSpeed
   scopes:
@@ -52894,6 +53450,23 @@ VehicleThief.EnterSound:
       default_candidate: none
       declared_in: InfantryTypeClass
       member: VehicleThiefEnterSound
+      source: code/infatype.cpp
+      guard: null
+    level: InfantryTypeClass
+VehicleThief.KillPilots:
+  key: VehicleThief.KillPilots
+  scopes:
+  - applies_to: *id013
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: InfantryTypeClass
+      member: VehicleThiefKillPilots
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass

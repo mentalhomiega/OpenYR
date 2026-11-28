@@ -9,6 +9,10 @@ targets:
 - type: key
   id: MaxSize
   effect: added
+- type: key
+  id: Passengers
+  scope: tunneltype
+  effect: added
 - type: system
   id: tunnel-networks
   effect: added
