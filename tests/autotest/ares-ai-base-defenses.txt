@@ -1,0 +1,7 @@
+; AI.BaseDefenseCounts and AI.BaseDefenses (Ares) with the ares-ai-base-defenses mod. The computer plays the Africans (-AICountries 5), a
+; Soviet country, so its plan reads the Nod side's keys.
+; Expected: the basenodes line at frame 50 lists no defense structure and none of the -1 to -3 defense placeholders that
+; SovietBaseDefenseCounts adds to the stock plan. Without the mod it lists the stock placeholders.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-ai-base-defenses.txt -Mods tests/autotest/ares-ai-base-defenses -AICountries 5 -Uncapped -Seconds 120 -Filter "AUTOTEST basenodes|Exception"
+5 sampleprod 50
+60 quit

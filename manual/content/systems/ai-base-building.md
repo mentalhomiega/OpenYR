@@ -191,7 +191,7 @@ The same `3 - Difficulty` term caps the [wall defenses](#walls-and-gates) a hous
 
 ### The counted plan
 
-A house whose own country is on the first, second or third side in `[Sides]` uses the Yuri's Revenge plan when that side's count list is set: [`AlliedBaseDefenseCounts`](/keys/alliedbasedefensecounts/), [`SovietBaseDefenseCounts`](/keys/sovietbasedefensecounts/) or [`ThirdBaseDefenseCounts`](/keys/thirdbasedefensecounts/). Steps 1 and 2 are unchanged, and the rest differ:
+A house uses the Yuri's Revenge plan when the side of its own country sets [`AI.BaseDefenseCounts`](/keys/ai.basedefensecounts/), or when that side is the first, second or third in `[Sides]` and its `[General]` count list is set: [`AlliedBaseDefenseCounts`](/keys/alliedbasedefensecounts/), [`SovietBaseDefenseCounts`](/keys/sovietbasedefensecounts/) or [`ThirdBaseDefenseCounts`](/keys/thirdbasedefensecounts/). The side's own list wins. Steps 1 and 2 are unchanged, and the rest differ:
 
 - Step 3 queues no extra copies of a `Helipad=yes` type.
 - Step 4 inserts the [`AIExtraRefineries`](/keys/aiextrarefineries/) entry for the house's slot as the number of extra refineries, when the acted country may own any [`HarvesterUnit`](/keys/harvesterunit/) entry. Otherwise it inserts one fewer than the [`AISlaveMinerNumber`](/keys/aislaveminernumber/) entry.
@@ -302,7 +302,7 @@ The planner then picks the defense category with the smallest share of that quad
 
 A BuildingType is a candidate for that category when all of these hold:
 
-- the `[AI]` base defense list for the side of the house's own country names it: [`AlliedBaseDefenses`](/keys/alliedbasedefenses/) for the first side in `[Sides]`, [`SovietBaseDefenses`](/keys/sovietbasedefenses/) for the second, and [`ThirdBaseDefenses`](/keys/thirdbasedefenses/) for any other;
+- the base defense list for the side of the house's own country names it: the side's [`AI.BaseDefenses`](/keys/ai.basedefenses/) when it sets one, otherwise the `[AI]` list [`AlliedBaseDefenses`](/keys/alliedbasedefenses/) for the first side in `[Sides]`, [`SovietBaseDefenses`](/keys/sovietbasedefenses/) for the second, and [`ThirdBaseDefenses`](/keys/thirdbasedefenses/) for any other;
 - the country the house acts as may own it;
 - its value in that category is above zero;
 - its `TechLevel` is within the house's tech level;

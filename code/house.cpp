@@ -8609,10 +8609,14 @@ bool HouseClass::AI_Has_Prerequisites(TechnoTypeClass const * type, DynamicVecto
 
 /// <summary>
 /// Fetches the per-difficulty base defense counts for a side, as HouseClass::Make_Base_Nodes
-/// (0x5054B0) picks them: Allied for side 0, Soviet for side 1 and Third for side 2.
+/// (0x5054B0) picks them: Allied for side 0, Soviet for side 1 and Third for side 2. A side's own
+/// AI.BaseDefenseCounts comes first (Ares).
 /// </summary>
 static TypeList<int> const * Side_Base_Defense_Counts(int side)
 {
+	if (side >= 0 && side < Sides.Count() && Sides[side]->AIBaseDefenseCounts.Count() > 0) {
+		return(&Sides[side]->AIBaseDefenseCounts);
+	}
 	if (side == 0) {
 		return(&Rule->AlliedBaseDefenseCounts);
 	}
@@ -9576,6 +9580,9 @@ bool HouseClass::AI_Build_Defense(int nodeindex, DynamicVectorClass<Cell> * cell
 
 static TypeList<BuildingTypeClass const *> const & Side_Base_Defenses(int side)
 {
+	if (side >= 0 && side < Sides.Count() && Sides[side]->AIBaseDefenses.Count() > 0) {
+		return(Sides[side]->AIBaseDefenses);
+	}
 	if (side == 0) {
 		return(Rule->AlliedBaseDefenses);
 	}
@@ -9605,8 +9612,8 @@ static DynamicVectorClass<BuildingTypeClass *> Collect_Anti_Defenses(HouseClass 
 
 /// <summary>
 /// Fetches the anti-aircraft defenses this house could build.
-/// The candidates come from the AlliedBaseDefenses, SovietBaseDefenses or ThirdBaseDefenses
-/// list for this house's side. Only structures this house may own, that are within its tech
+/// The candidates come from the side's AI.BaseDefenses, or else the AlliedBaseDefenses,
+/// SovietBaseDefenses or ThirdBaseDefenses list for this house's side. Only structures this house may own, that are within its tech
 /// level, and whose prerequisites are already accounted for, are listed.
 /// </summary>
 /// <param name="owned">The structures to count as owned when testing prerequisites.</param>
@@ -9619,8 +9626,8 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Air_Defense_Buildin
 
 /// <summary>
 /// Fetches the anti-armor defenses this house could build.
-/// The candidates come from the AlliedBaseDefenses, SovietBaseDefenses or ThirdBaseDefenses
-/// list for this house's side. Only structures this house may own, that are within its tech
+/// The candidates come from the side's AI.BaseDefenses, or else the AlliedBaseDefenses,
+/// SovietBaseDefenses or ThirdBaseDefenses list for this house's side. Only structures this house may own, that are within its tech
 /// level, and whose prerequisites are already accounted for, are listed.
 /// </summary>
 /// <param name="owned">The structures to count as owned when testing prerequisites.</param>
@@ -9633,8 +9640,8 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Armor_Defense_Build
 
 /// <summary>
 /// Fetches the anti-infantry defenses this house could build.
-/// The candidates come from the AlliedBaseDefenses, SovietBaseDefenses or ThirdBaseDefenses
-/// list for this house's side. Only structures this house may own, that are within its tech
+/// The candidates come from the side's AI.BaseDefenses, or else the AlliedBaseDefenses,
+/// SovietBaseDefenses or ThirdBaseDefenses list for this house's side. Only structures this house may own, that are within its tech
 /// level, and whose prerequisites are already accounted for, are listed.
 /// </summary>
 /// <param name="owned">The structures to count as owned when testing prerequisites.</param>

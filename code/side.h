@@ -177,4 +177,9 @@ class SideClass : public AbstractTypeClass
 		std::string CampaignScoreTransition;
 		std::string CampaignScoreUnderParTheme;
 		std::string CampaignScoreOverParTheme;
+
+		// The base defenses a computer player of this side plans and its per-difficulty limit on them, or empty for the
+		// [AI] and [General] lists of the side's place in [Sides] (Ares AI.BaseDefenses, AI.BaseDefenseCounts).
+		TypeList<BuildingTypeClass const *> AIBaseDefenses;
+		TypeList<int> AIBaseDefenseCounts;
 };
