@@ -594,6 +594,16 @@ class TechnoTypeClass : public ObjectTypeClass
 		VocType SlamSound;
 		bool IsSlamSoundSet;
 
+		// The animations a Tunnel locomotor plays as this object digs in and digs out, or NULL for [AudioVisual] Dig (Ares DigIn, DigOut).
+		AnimTypeClass const * DigInAnim;
+		AnimTypeClass const * DigOutAnim;
+
+		// The sounds it plays then, and whether the type sets them; VOC_NONE with the flag set is silent (Ares DigInSound, DigOutSound).
+		VocType DigInSound;
+		VocType DigOutSound;
+		bool IsDigInSoundSet;
+		bool IsDigOutSoundSet;
+
 		// The radius in cells of the ring drawn around this object while it is selected, or 0 for none (Ares RadialIndicatorRadius).
 		double RadialIndicatorRadius;
 

@@ -295,6 +295,12 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ParachuteAnim(NULL),
 	SlamSound(VOC_NONE),
 	IsSlamSoundSet(false),
+	DigInAnim(NULL),
+	DigOutAnim(NULL),
+	DigInSound(VOC_NONE),
+	DigOutSound(VOC_NONE),
+	IsDigInSoundSet(false),
+	IsDigOutSoundSet(false),
 	RadialIndicatorRadius(0.0),
 	WaterImage(NULL),
 	IsCloneable(true),
@@ -1708,6 +1714,16 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 		SlamSound = ini.Get_VocType(Name(), "SlamSound", VOC_NONE);
 		IsSlamSoundSet = true;
 	}
+	DigInAnim = TGet_Class(ini, Name(), "DigIn", DigInAnim);
+	DigOutAnim = TGet_Class(ini, Name(), "DigOut", DigOutAnim);
+	if (ini.Is_Present(Name(), "DigInSound")) {
+		DigInSound = ini.Get_VocType(Name(), "DigInSound", VOC_NONE);
+		IsDigInSoundSet = true;
+	}
+	if (ini.Is_Present(Name(), "DigOutSound")) {
+		DigOutSound = ini.Get_VocType(Name(), "DigOutSound", VOC_NONE);
+		IsDigOutSoundSet = true;
+	}
 	RadialIndicatorRadius = ini.Get_Float(Name(), "RadialIndicatorRadius", RadialIndicatorRadius);
 	WaterImage = TGet_Class(ini, Name(), "WaterImage", WaterImage);
 	IsCloneable = ini.Get_Bool(Name(), "Cloneable", IsCloneable);
@@ -2398,6 +2414,12 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ParachuteAnim);
 	stream.Serialize(SlamSound);
 	stream.Serialize(IsSlamSoundSet);
+	stream.Serialize(DigInAnim);
+	stream.Serialize(DigOutAnim);
+	stream.Serialize(DigInSound);
+	stream.Serialize(DigOutSound);
+	stream.Serialize(IsDigInSoundSet);
+	stream.Serialize(IsDigOutSoundSet);
 	stream.Serialize(RadialIndicatorRadius);
 	stream.Serialize(WaterImage);
 	stream.Serialize(IsCloneable);

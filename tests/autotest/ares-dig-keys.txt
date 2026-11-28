@@ -1,0 +1,15 @@
+; DigIn, DigOut, DigInSound and DigOutSound (Ares) with the ares-dig-keys mod, which gives the Grizzly (MTNK) the Tunnel locomotor.
+; The player's Grizzly is sent 12 cells east. Expected: while it digs in, `liveanims PIFFPIFF` lists the dig-in animation at its start cell and
+; the log has "Sound: ConscriptFear" twice there; as it digs out, `liveanims EXPLOSML` lists one at the far cell and no dig sound plays.
+; Neither run lists the [AudioVisual] Dig animation.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-dig-keys.txt -Mods tests/autotest/ares-dig-keys -Seconds 90 -Filter "AUTOTEST   (liveanims|anim |where)|Sound: |Exception"
+30 command CenterBase
+35 reveal
+40 own MTNK 60 36
+60 sounds 1
+70 move MTNK 72 36
+90 liveanims PIFFPIFF
+300 where MTNK
+301 liveanims EXPLOSML
+600 where MTNK
+650 quit

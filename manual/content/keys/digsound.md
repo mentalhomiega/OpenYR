@@ -18,6 +18,6 @@ A vehicle with the tunnel [`Locomotor`](/keys/locomotor/) plays this sound at it
 2. when the nose-down dig-in finishes and it starts to sink;
 3. when, rising at its destination, it comes within 50 leptons of ground level.
 
-[`Dig`](/keys/dig/) lists the points a cancelled move skips.
+[`Dig`](/keys/dig/) lists the points a cancelled move skips. A vehicle type's [`DigInSound`](/keys/diginsound/) replaces the sound at the first two points and its [`DigOutSound`](/keys/digoutsound/) at the third.
 
 A nuclear missile superweapon plays this sound at its target cell when it is launched, from its silo or from the map edge. The stock rules set it to `NukeSiren`, the air-raid siren.
