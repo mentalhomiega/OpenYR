@@ -136,6 +136,7 @@
 #include "_voxel.h"
 #include "unittype.h"
 #include "waypoint.h"
+#include "voxelcachekey.h"
 #include "weapon.h"
 
 #include <algorithm>
@@ -472,7 +473,10 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		if (key != -1) {
 			// The locomotor's key leaves out the airborne state that decides the tilt, and the body frame.
 			bool const airborne = HeightAGL > 0 || Class->IsDropship;
-			key = body_frame < 32 ? (body_frame | (key << 5) | (airborne ? 1 << 13 : 0)) : -1;
+			key = Voxel_Frame_Cache_Key(key, body_frame);
+			if (key != -1 && airborne) {
+				key |= 1 << 13;
+			}
 		}
 		Draw_Voxel(Class->Voxel, body_frame, key, &Class->VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL);
 	}

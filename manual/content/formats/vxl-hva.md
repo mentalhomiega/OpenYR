@@ -117,6 +117,8 @@ When a pair is loaded, the translation of every transform is multiplied by the s
 
 Frames are taken modulo the frame count, so an animation that runs past its last frame starts again at the first. A file that declares no frames or no layers fails to load, as a file too short for its counts does.
 
+A vehicle's body advances one frame on each [walk step](/keys/walkrate/), so its `.HVA` can hold a walk cycle, and a cycle of any length plays in full. Yuri's Revenge keeps only five bits of a vehicle's frame in the key of its picture cache, so a vehicle with more than 32 frames shows the cached pictures of frames 0 onward in place of frames 32 onward. This game draws frames 32 onward without the cache.
+
 :::caution[A damaged model or motion file fails to load]
 A `.VXL` or `.HVA` that is empty, or whose counts ask for more than the file holds, fails to load, like one that ends early. A `.VXL` also fails when its header counts below zero, when a layer names an info record that does not exist, or when a layer's span tables or voxel data lie outside the voxel body.
 :::
