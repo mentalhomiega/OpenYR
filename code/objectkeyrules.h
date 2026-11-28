@@ -194,6 +194,29 @@ namespace ObjectKeyRules
 		return(true);
 	}
 
+	// Whether a victim at this health ratio is below a Culling.*BelowHealth threshold (Ares): 1 to 100 is a percentage
+	// of full health, 0 the ConditionRed level, -1 the ConditionYellow level, and -2 or less any health. A value
+	// above 100 counts as 100.
+	inline bool Culling_Health_Reached(double ratio, int threshold, double condition_red, double condition_yellow)
+	{
+		if (threshold > 0) {
+			return(ratio * 100.0 < (threshold > 100 ? 100 : threshold));
+		}
+		if (threshold == 0) {
+			return(ratio <= condition_red);
+		}
+		if (threshold == -1) {
+			return(ratio <= condition_yellow);
+		}
+		return(true);
+	}
+
+	// Whether a Culling.*Chance needs a roll: 100 or more always culls and 0 or less never does, both without a roll.
+	inline bool Culling_Needs_Roll(int chance)
+	{
+		return(chance > 0 && chance < 100);
+	}
+
 	// The place of a veteran level among the three per-rank keys: 0 rookie, 1 veteran, 2 elite.
 	inline int Rank_Index(bool veteran, bool elite)
 	{

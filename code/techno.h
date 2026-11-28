@@ -999,6 +999,7 @@ class TechnoClass :	public RadioClass,
 		double Target_Threat(TechnoClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
 
 		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * sourcehouse=NULL) override;
+		bool Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const;
 		bool Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const ** object, int & value, int zone=0) const;
 		bool Evaluate_Object(ThreatType method, int mask, int range, TechnoClass const * object, int & value, int zone=-1, Coord const & coord=COORD_NONE) const;
 		bool Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const;

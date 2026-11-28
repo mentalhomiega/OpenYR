@@ -213,6 +213,28 @@ void Test_Cloning_Facility(void)
 }
 
 
+void Test_Culling(void)
+{
+	double const red = 0.25;
+	double const yellow = 0.5;
+	Check(ObjectKeyRules::Culling_Health_Reached(0.25, 0, red, yellow), "0 culls at the red level");
+	Check(!ObjectKeyRules::Culling_Health_Reached(0.3, 0, red, yellow), "0 spares a yellow victim");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.5, -1, red, yellow), "-1 culls at the yellow level");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.1, -1, red, yellow), "-1 culls a red victim too");
+	Check(!ObjectKeyRules::Culling_Health_Reached(0.6, -1, red, yellow), "-1 spares a green victim");
+	Check(ObjectKeyRules::Culling_Health_Reached(1.0, -2, red, yellow), "-2 culls at any health");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.39, 40, red, yellow), "40 culls below 40%");
+	Check(!ObjectKeyRules::Culling_Health_Reached(0.4, 40, red, yellow), "40 spares a victim at 40%");
+	Check(!ObjectKeyRules::Culling_Health_Reached(1.0, 250, red, yellow), "a threshold above 100 counts as 100");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.99, 250, red, yellow), "100 culls any damaged victim");
+
+	Check(!ObjectKeyRules::Culling_Needs_Roll(100), "a chance of 100 needs no roll");
+	Check(!ObjectKeyRules::Culling_Needs_Roll(0), "a chance of 0 needs no roll");
+	Check(!ObjectKeyRules::Culling_Needs_Roll(-5), "a negative chance needs no roll");
+	Check(ObjectKeyRules::Culling_Needs_Roll(70), "a chance of 70 is rolled");
+}
+
+
 int main(void)
 {
 	Test_Survivors();
@@ -226,6 +248,7 @@ int main(void)
 	Test_EMP_Recover_Mission();
 	Test_Shut_Down();
 	Test_Cloning_Facility();
+	Test_Culling();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

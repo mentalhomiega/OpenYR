@@ -228,6 +228,11 @@ class WarheadTypeClass : public AbstractTypeClass
 		// A Culling warhead of a giant squid's grapple kills a victim already in poor health instead of damaging it.
 		bool IsCulling;
 
+		// The Culling.*BelowHealth thresholds and Culling.*Chance odds in percent for a rookie, veteran and elite
+		// firer (Ares). The defaults give the stock squid: red victims, or yellow ones too for an elite firer.
+		int CullingBelowHealth[3];
+		int CullingChance[3];
+
 		// An Ivan bomb warhead fixes a time bomb to its target instead of hurting it.
 		bool IsIvanBomb;
 

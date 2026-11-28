@@ -2391,7 +2391,7 @@ AffectsAllies:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsAffectsAllies
       source: code/warhead.cpp
@@ -2408,7 +2408,7 @@ AffectsEnemies:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsAffectsEnemies
       source: code/warhead.cpp
@@ -2425,7 +2425,7 @@ AffectsOwner:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsAffectsOwner
       source: code/warhead.cpp
@@ -2738,7 +2738,7 @@ Airstrike:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsAirstrike
       source: code/warhead.cpp
@@ -3150,7 +3150,7 @@ AllowZeroDamage:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsAllowZeroDamage
       source: code/warhead.cpp
@@ -6049,7 +6049,7 @@ BombDisarm:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsBombDisarm
       source: code/warhead.cpp
@@ -6773,7 +6773,7 @@ Bright:
     value_type: boolean
     status: reviewed
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsBright
       source: code/warhead.cpp
@@ -7641,7 +7641,7 @@ Bullets:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsBullets
       source: code/warhead.cpp
@@ -7986,7 +7986,7 @@ CLDisableBlue:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsCLDisableBlue
       source: code/warhead.cpp
@@ -8003,7 +8003,7 @@ CLDisableGreen:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsCLDisableGreen
       source: code/warhead.cpp
@@ -8020,7 +8020,7 @@ CLDisableRed:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsCLDisableRed
       source: code/warhead.cpp
@@ -8983,7 +8983,7 @@ CausesDelayKill:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsCausesDelayKill
       source: code/warhead.cpp
@@ -9069,7 +9069,7 @@ CellSpread.MaxAffect:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: CellSpreadMaxAffect
       source: code/warhead.cpp
@@ -10659,7 +10659,7 @@ CombatLightSize:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: '0.0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: CombatLightSize
       source: code/warhead.cpp
@@ -10958,7 +10958,7 @@ Conventional:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsConventional
       source: code/warhead.cpp
@@ -12298,6 +12298,125 @@ Culling:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Culling.Chance:
+  key: Culling.Chance
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: chance
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Culling.EliteBelowHealth:
+  key: Culling.EliteBelowHealth
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: CullingBelowHealth
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Culling.EliteChance:
+  key: Culling.EliteChance
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: CullingChance
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Culling.RookieBelowHealth:
+  key: Culling.RookieBelowHealth
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: CullingBelowHealth
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Culling.RookieChance:
+  key: Culling.RookieChance
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: CullingChance
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Culling.VeteranBelowHealth:
+  key: Culling.VeteranBelowHealth
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: CullingBelowHealth
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Culling.VeteranChance:
+  key: Culling.VeteranChance
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: CullingChance
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 CurleyShuffle:
   key: CurleyShuffle
   scopes:
@@ -12983,7 +13102,7 @@ DamageAirThreshold:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: DamageAirThreshold
       source: code/warhead.cpp
@@ -13387,7 +13506,7 @@ DeathWeapon.SuppressInfantry:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsDeathWeaponSuppressInfantry
       source: code/warhead.cpp
@@ -13404,7 +13523,7 @@ DeathWeapon.SuppressVehicles:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsDeathWeaponSuppressVehicles
       source: code/warhead.cpp
@@ -13990,7 +14109,7 @@ DelayKillAtMax:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: '1.0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: DelayKillAtMax
       source: code/warhead.cpp
@@ -14007,7 +14126,7 @@ DelayKillFrames:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: DelayKillFrames
       source: code/warhead.cpp
@@ -14942,7 +15061,7 @@ DirectRocker:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsDirectRocker
       source: code/warhead.cpp
@@ -15119,7 +15238,7 @@ DisableWeapons.Duration:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: DisableWeaponsDuration
       source: code/warhead.cpp
@@ -16563,7 +16682,7 @@ EMEffect:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsEMEffect
       source: code/warhead.cpp
@@ -16598,7 +16717,7 @@ EMP.Cap:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: EMPCap
       source: code/warhead.cpp
@@ -16615,7 +16734,7 @@ EMP.Duration:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: EMPDuration
       source: code/warhead.cpp
@@ -16649,7 +16768,7 @@ EMP.Sparkles:
     value_type: class
     status: generated
     _provenance:
-      default_candidate: none
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: EMPSparkles
       source: code/warhead.cpp
@@ -17075,7 +17194,7 @@ EffectsRequireDamage:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsEffectsRequireDamage
       source: code/warhead.cpp
@@ -17092,7 +17211,7 @@ EffectsRequireVerses:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsEffectsRequireVerses
       source: code/warhead.cpp
@@ -17154,7 +17273,7 @@ ElectricAssault:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsElectricAssault
       source: code/warhead.cpp
@@ -19699,7 +19818,7 @@ Fire:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsFire
       source: code/warhead.cpp
@@ -20303,7 +20422,7 @@ Flash.Duration:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: FlashDuration
       source: code/warhead.cpp
@@ -24140,7 +24259,7 @@ InfDeathAnim:
     value_type: class
     status: generated
     _provenance:
-      default_candidate: none
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: InfDeathAnim
       source: code/warhead.cpp
@@ -25052,7 +25171,7 @@ IonCannon.Ripple:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IonRipple
       source: code/warhead.cpp
@@ -25415,7 +25534,7 @@ IronCurtain.Cap:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IronCurtainCap
       source: code/warhead.cpp
@@ -25432,7 +25551,7 @@ IronCurtain.Duration:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IronCurtainDuration
       source: code/warhead.cpp
@@ -25449,7 +25568,7 @@ IronCurtain.Flash:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IronCurtainFlash
       source: code/warhead.cpp
@@ -25991,7 +26110,7 @@ IsLocomotor:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsLocomotor
       source: code/warhead.cpp
@@ -26545,7 +26664,7 @@ IvanBomb:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsIvanBomb
       source: code/warhead.cpp
@@ -27043,7 +27162,7 @@ KillDriver:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsKillDriver
       source: code/warhead.cpp
@@ -27060,7 +27179,7 @@ KillDriver.Chance:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: '1.0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: KillDriverChance
       source: code/warhead.cpp
@@ -27077,7 +27196,7 @@ KillDriver.KillBelowPercent:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: '1.0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: KillDriverBelowPercent
       source: code/warhead.cpp
@@ -27111,7 +27230,7 @@ KillDriver.RemoveVeterancy:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsKillDriverRemoveVeterancy
       source: code/warhead.cpp
@@ -28828,7 +28947,7 @@ Locomotor:
     value_type: Locomotor class identifier
     status: needs_review
     _provenance:
-      default_candidate: the Teleport locomotor
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: Locomotor
       source: code/warhead.cpp
@@ -29374,7 +29493,7 @@ MakesDisguise:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsMakesDisguise
       source: code/warhead.cpp
@@ -29391,7 +29510,7 @@ Malicious:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsMalicious
       source: code/warhead.cpp
@@ -29630,7 +29749,7 @@ MaxDebris:
     value_type: integer
     status: needs_review
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: MaxDebris
       source: code/warhead.cpp
@@ -30539,7 +30658,7 @@ MinDebris:
     value_type: integer
     status: needs_review
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: MinDebris
       source: code/warhead.cpp
@@ -30722,7 +30841,7 @@ MindControl.Permanent:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsMindControlPermanent
       source: code/warhead.cpp
@@ -33472,7 +33591,7 @@ NukeFlash.Duration:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: NukeFlashDuration
       source: code/warhead.cpp
@@ -34943,7 +35062,7 @@ Paralyzes:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: Paralyzes
       source: code/warhead.cpp
@@ -35341,7 +35460,7 @@ PenetratesBunker:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsPenetratesBunker
       source: code/warhead.cpp
@@ -35952,7 +36071,7 @@ Poison:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsPoison
       source: code/warhead.cpp
@@ -36276,7 +36395,7 @@ PreImpactAnim:
     value_type: class
     status: generated
     _provenance:
-      default_candidate: none
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: PreImpactAnim
       source: code/warhead.cpp
@@ -36830,7 +36949,7 @@ PreventScatter:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsPreventScatter
       source: code/warhead.cpp
@@ -37922,7 +38041,7 @@ Psychedelic:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsPsychedelic
       source: code/warhead.cpp
@@ -37939,7 +38058,7 @@ PsychicDamage:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsPsychicDamage
       source: code/warhead.cpp
@@ -39635,7 +39754,7 @@ RelativeDamage:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsRelativeDamage
       source: code/warhead.cpp
@@ -39652,7 +39771,7 @@ RelativeDamage.Aircraft:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: RelativeDamageAircraft
       source: code/warhead.cpp
@@ -39669,7 +39788,7 @@ RelativeDamage.Buildings:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: RelativeDamageBuildings
       source: code/warhead.cpp
@@ -39686,7 +39805,7 @@ RelativeDamage.Infantry:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: RelativeDamageInfantry
       source: code/warhead.cpp
@@ -39703,7 +39822,7 @@ RelativeDamage.Vehicles:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: RelativeDamageVehicles
       source: code/warhead.cpp
@@ -40501,7 +40620,7 @@ Ripple.Radius:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IonRipple
       source: code/warhead.cpp
@@ -40518,7 +40637,7 @@ Rocker:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsRocker
       source: code/warhead.cpp
@@ -43131,7 +43250,7 @@ ShakeXhi:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: ShakeXhi
       source: code/warhead.cpp
@@ -43148,7 +43267,7 @@ ShakeXlo:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: ShakeXlo
       source: code/warhead.cpp
@@ -43165,7 +43284,7 @@ ShakeYhi:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: ShakeYhi
       source: code/warhead.cpp
@@ -43182,7 +43301,7 @@ ShakeYlo:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: ShakeYlo
       source: code/warhead.cpp
@@ -44563,7 +44682,7 @@ Sonar.Duration:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: SonarDuration
       source: code/warhead.cpp
@@ -44597,7 +44716,7 @@ Sonic:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsSonic
       source: code/warhead.cpp
@@ -44863,7 +44982,7 @@ Sparky:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsSparky
       source: code/warhead.cpp
@@ -49895,7 +50014,7 @@ Temporal.HealthFactor:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: '0.0'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: TemporalHealthFactor
       source: code/warhead.cpp
@@ -50424,7 +50543,7 @@ Tiberium:
     value_type: boolean
     status: reviewed
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsTiberiumDestroyer
       source: code/warhead.cpp
@@ -52534,7 +52653,7 @@ UnitLost.Suppress:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsUnitLostSuppress
       source: code/warhead.cpp
@@ -53605,7 +53724,7 @@ Veinhole:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsVeinhole
       source: code/warhead.cpp
@@ -56724,7 +56843,7 @@ Wood:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'no'
+      default_candidate: null
       declared_in: WarheadTypeClass
       member: IsWoodDestroyer
       source: code/warhead.cpp

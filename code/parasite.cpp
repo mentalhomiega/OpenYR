@@ -332,11 +332,10 @@ void ParasiteClass::Update_Squid(void)
 					}
 				}
 
-				// A Culling warhead sinks a red victim, or a yellow one when the squid is elite, instead of damaging it.
+				// A Culling warhead sinks a victim below its Culling.*BelowHealth threshold instead of damaging it: by default a
+				// red one, or a yellow one too when the squid is elite.
 				if (warhead->IsCulling) {
-					bool const red = victim->Strength > 0 && victim->HealthRatio <= Rule->ConditionRed;
-					bool const yellow = victim->HealthRatio > Rule->ConditionRed && victim->HealthRatio <= Rule->ConditionYellow;
-					if (red || (yellow && Owner->Veterancy.Is_Elite())) {
+					if (victim->Is_Culled_By(warhead, Owner)) {
 						if (Owner->TClass->IsTrainable) {
 							Owner->Veterancy.Made_A_Kill(Owner->TClass->Cost_Of(Owner->House), victim->TClass->Cost_Of(victim->House));
 						}

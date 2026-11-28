@@ -124,6 +124,8 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsRadiation(false),
 	IsParasite(false),
 	IsCulling(false),
+	CullingBelowHealth{0, 0, -1},
+	CullingChance{100, 100, 100},
 	IsIvanBomb(false),
 	IsAffectsAllies(true),
 	IsAffectsEnemies(true),
@@ -288,6 +290,18 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsRadiation = ini.Get_Bool(Name(), "Radiation", IsRadiation);
 		IsParasite = ini.Get_Bool(Name(), "Parasite", IsParasite);
 		IsCulling = ini.Get_Bool(Name(), "Culling", IsCulling);
+		CullingBelowHealth[0] = ini.Get_Int(Name(), "Culling.RookieBelowHealth", CullingBelowHealth[0]);
+		CullingBelowHealth[1] = ini.Get_Int(Name(), "Culling.VeteranBelowHealth", CullingBelowHealth[1]);
+		CullingBelowHealth[2] = ini.Get_Int(Name(), "Culling.EliteBelowHealth", CullingBelowHealth[2]);
+		if (ini.Is_Present(Name(), "Culling.Chance")) {
+			int const chance = ini.Get_Int(Name(), "Culling.Chance", 100);
+			CullingChance[0] = chance;
+			CullingChance[1] = chance;
+			CullingChance[2] = chance;
+		}
+		CullingChance[0] = ini.Get_Int(Name(), "Culling.RookieChance", CullingChance[0]);
+		CullingChance[1] = ini.Get_Int(Name(), "Culling.VeteranChance", CullingChance[1]);
+		CullingChance[2] = ini.Get_Int(Name(), "Culling.EliteChance", CullingChance[2]);
 		IsIvanBomb = ini.Get_Bool(Name(), "IvanBomb", IsIvanBomb);
 		IsAffectsAllies = ini.Get_Bool(Name(), "AffectsAllies", IsAffectsAllies);
 		IsAffectsEnemies = ini.Get_Bool(Name(), "AffectsEnemies", IsAffectsEnemies);
@@ -656,6 +670,12 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRadiation);
 	stream.Serialize(IsParasite);
 	stream.Serialize(IsCulling);
+	stream.Serialize(CullingBelowHealth[0]);
+	stream.Serialize(CullingBelowHealth[1]);
+	stream.Serialize(CullingBelowHealth[2]);
+	stream.Serialize(CullingChance[0]);
+	stream.Serialize(CullingChance[1]);
+	stream.Serialize(CullingChance[2]);
 	stream.Serialize(IsIvanBomb);
 	stream.Serialize(IsAffectsAllies);
 	stream.Serialize(IsAffectsEnemies);

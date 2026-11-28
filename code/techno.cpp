@@ -7499,6 +7499,28 @@ void TechnoClass::Spawn_Death_Debris(void)
 }
 
 
+/// <summary>
+/// Whether a hit by a Culling warhead from this firer kills this object outright: its health is below the warhead's
+/// Culling.*BelowHealth threshold for the firer's veterancy, and the firer's Culling.*Chance roll succeeds. A chance
+/// below 100 draws from the synchronized random number generator, so only game logic may ask.
+/// </summary>
+bool TechnoClass::Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const
+{
+	if (Strength <= 0) {
+		return(false);
+	}
+	int const rank = ObjectKeyRules::Rank_Index(firer->Veterancy.Is_Veteran(), firer->Veterancy.Is_Elite());
+	if (!ObjectKeyRules::Culling_Health_Reached(HealthRatio, warhead->CullingBelowHealth[rank], Rule->ConditionRed, Rule->ConditionYellow)) {
+		return(false);
+	}
+	int const chance = warhead->CullingChance[rank];
+	if (ObjectKeyRules::Culling_Needs_Roll(chance)) {
+		return(Percent_Chance(chance));
+	}
+	return(chance > 0);
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Take_Damage -- Records damage assessed to this object.                       *
  *                                                                                             *
@@ -7538,6 +7560,15 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply)) {
 		trace("refused");
 		return(RESULT_NONE);
+	}
+
+	// Under Ares rules a Culling warhead on any weapon kills a victim already below its firer's threshold, when the hit
+	// would hurt it. A squid's grapple culls on its own, so its hits are left alone here.
+	if (!negative && damage > 0 && warhead != NULL && warhead->IsCulling && source != NULL && source != ParasiteEatingMe && Are_Ares_Rules() && !TClass->IsImmune) {
+		if (Modify_Damage(damage, warhead, TClass->Armor, distance) > 0 && Is_Culled_By(warhead, source)) {
+			damage = Strength;
+			forced = true;
+		}
 	}
 
 	/*
