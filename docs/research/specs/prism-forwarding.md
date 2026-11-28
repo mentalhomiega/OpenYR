@@ -2,7 +2,7 @@
 
 Source: https://ares-developers.github.io/Ares-docs/new/buildings/prismforwarding.html
 
-Implemented under Ares rules in `code/prismforward.cpp` (see `docs/research/ares-progress.md`), except `PrismForwarding.Intensity`, `Overpowerable` on prism towers, the `AlternateFLH` beam origins and electric bolt or radiation beam support weapons. The sections below record the planning notes and the questions a black-box run with Ares still has to settle. The key list with defaults is in `docs/research/ares-tags.md` (the `PrismForwarding.*` rows).
+Implemented under Ares rules in `code/prismforward.cpp` (see `docs/research/ares-progress.md`). `Beam.IsHouseColor` on a radiation beam support weapon is not read yet. `PrismForwarding.Intensity` is read from the firing tower for every beam of its network, and a beam's gain counts the longest chain behind the tower that draws it; both are our reading of the page and need a black-box check. The sections below record the planning notes and the questions a black-box run with Ares still has to settle. The key list with defaults is in `docs/research/ares-tags.md` (the `PrismForwarding.*` rows).
 
 ## What we have
 

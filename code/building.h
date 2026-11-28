@@ -297,6 +297,9 @@ class BuildingClass : public TechnoClass
 		int PrismDamageAdd;
 		double PrismModifierSum;
 
+		// The pixels the tower's next prism beam gains from PrismForwarding.Intensity.
+		int PrismBeamBoost;
+
 		/*
 		 * The steps by which a Bunker=yes structure takes a vehicle in, in the order they run, as
 		 * gamemd's TankBunkerState (BuildingClass::UpdateBunker, 0x458E50) keeps them. Idle waits for the

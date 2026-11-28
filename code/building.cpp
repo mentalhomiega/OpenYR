@@ -259,6 +259,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	SupportingPrisms(0),
 	PrismDamageAdd(0),
 	PrismModifierSum(0.0),
+	PrismBeamBoost(0),
 	BunkerState(BUNKER_IDLE),
 	IsOverpowered(false),
 	PoweredUnitHouse(NULL),
@@ -6570,7 +6571,8 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 					Fire_At(TarCom, 1);
 				}
 			} else if (Uses_Ares_Prism() && PrismRules::Fires(Prism_Role())) {
-				Ares_Prism_Charge(primary);
+				// A firing tower fires its Primary, or its Secondary while overpowered (Ares Overpowerable).
+				Ares_Prism_Charge(IsOverpowered && SecondaryWeapon != NULL ? 1 : 0);
 			} else if (Class->IsAnimDelayedFire || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
 				Prism_Charge(Class == Rule->PrismType ? 0 : primary);
 			} else {
@@ -11774,6 +11776,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SupportingPrisms);
 	stream.Serialize(PrismDamageAdd);
 	stream.Serialize(PrismModifierSum);
+	stream.Serialize(PrismBeamBoost);
 	stream.Serialize(BunkerState);
 	stream.Serialize(IsOverpowered);
 	stream.Serialize(PoweredUnitHouse);
@@ -13904,6 +13907,7 @@ void BuildingClass::Prism_AI(void)
 				SupportingPrisms = 0;
 				PrismDamageAdd = 0;
 				PrismModifierSum = 0.0;
+				PrismBeamBoost = 0;
 			}
 			// The count stays when nothing was fired, and is spent only on a bullet; the damage factor has 8 fraction bits (0x4504A0).
 			else if (bullet != NULL && SupportingPrisms != 0) {

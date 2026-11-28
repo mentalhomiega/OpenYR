@@ -39,7 +39,10 @@ targets:
 - type: key
   id: PrismForwarding.EliteSupportWeapon
   effect: added
+- type: key
+  id: PrismForwarding.Intensity
+  effect: added
 credit: [MentalHomiega]
 ---
 
-Under Ares rules, prism towers gather their supporters with the `PrismForwarding.*` keys: any structure type can take part with its own role, towers can feed each other in chains limited per tower and per network, supporters can be allied, and each supporter adds its own damage and multiplier to the shot. A support weapon sets the support range, rest time, sound and laser. Rules without `[ArmorTypes]` keep the stock prism support.
+Under Ares rules, prism towers gather their supporters with the `PrismForwarding.*` keys: any structure type can take part with its own role, towers can feed each other in chains limited per tower and per network, supporters can be allied, and each supporter adds its own damage and multiplier to the shot. A support weapon sets the support range, rest time, sound and beam, drawn from `AlternateFLH0` or `AlternateFLH1`, and `PrismForwarding.Intensity` thickens the beams of long chains. An overpowered firing tower fires its `Secondary`. Rules without `[ArmorTypes]` keep the stock prism support.

@@ -77,6 +77,24 @@ void Test_Chain_Wait(void)
 	Check(PrismRules::Chain_Wait(0, 0, 1) == 0, "a lone tower waits for its own charge only");
 }
 
+
+void Test_Beam_Boost(void)
+{
+	// The default -2 gives the stock beams: 3 pixels, or 5 for a supported firing tower.
+	Check(PrismRules::Beam_Boost(-2, 1, true, true) == 2, "a supported firing beam gains 2 by default");
+	Check(PrismRules::Beam_Boost(-2, 0, true, false) == 0, "an unsupported firing beam gains nothing");
+	Check(PrismRules::Beam_Boost(-2, 3, false, true) == 0, "a support beam gains nothing with a negative intensity");
+	Check(PrismRules::Beam_Boost(-5, 1, true, true) == 5, "a negative intensity is the firing beam's gain");
+
+	// Intensity 1 on a chain of three towers behind the firing one.
+	Check(PrismRules::Beam_Boost(1, 0, false, true) == 0, "the farthest beam gains nothing");
+	Check(PrismRules::Beam_Boost(1, 1, false, true) == 1, "the next one gains 1");
+	Check(PrismRules::Beam_Boost(1, 2, false, true) == 2, "the nearest support beam gains 2");
+	Check(PrismRules::Beam_Boost(1, 3, true, true) == 3, "the firing beam gains 3");
+	Check(PrismRules::Beam_Boost(2, 3, true, true) == 6, "the gain scales with the intensity");
+	Check(PrismRules::Beam_Boost(0, 3, true, true) == 0, "intensity 0 thickens nothing");
+}
+
 }
 
 
@@ -86,6 +104,7 @@ int main(void)
 	Test_Limits();
 	Test_Damage();
 	Test_Chain_Wait();
+	Test_Beam_Boost();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

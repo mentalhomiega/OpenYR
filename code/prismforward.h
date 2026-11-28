@@ -46,6 +46,10 @@ struct PrismForwardingKeys {
 	bool IsToAllies = false;
 	bool IsBreakSupport = false;
 	int ChargeDelay = 1;
+
+	// Below 0, the thickness a supported firing beam gains; above 0, the gain per link behind each beam.
+	int Intensity = -2;
+
 	WeaponTypeClass * SupportWeapon = nullptr;
 	WeaponTypeClass * EliteSupportWeapon = nullptr;
 
@@ -65,6 +69,7 @@ struct PrismForwardingKeys {
 		stream.Serialize(IsToAllies);
 		stream.Serialize(IsBreakSupport);
 		stream.Serialize(ChargeDelay);
+		stream.Serialize(Intensity);
 		stream.Serialize(SupportWeapon);
 		stream.Serialize(EliteSupportWeapon);
 	}
@@ -112,5 +117,15 @@ namespace PrismRules
 	inline int Chain_Wait(int deepest, int depth, int charge_delay)
 	{
 		return((deepest - depth) * (charge_delay < 1 ? 1 : charge_delay));
+	}
+
+	// The pixels a beam gains over its stock thickness. `height` is the most links behind the tower that draws it, 0
+	// for a tower nothing feeds. A negative intensity thickens only the firing beam, and only when it is supported.
+	inline int Beam_Boost(int intensity, int height, bool is_firing, bool is_supported)
+	{
+		if (intensity < 0) {
+			return(is_firing && is_supported ? -intensity : 0);
+		}
+		return(height * intensity);
 	}
 }

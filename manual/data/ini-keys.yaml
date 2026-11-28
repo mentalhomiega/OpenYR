@@ -37062,6 +37062,24 @@ PrismForwarding.EliteSupportWeapon:
       source: code/prismforward.cpp
       guard: null
     level: PrismForwardingKeys
+PrismForwarding.Intensity:
+  key: PrismForwarding.Intensity
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PrismForwardingKeys
+      member: Intensity
+      source: code/prismforward.cpp
+      guard: null
+    level: PrismForwardingKeys
 PrismForwarding.MaxChainLength:
   key: PrismForwarding.MaxChainLength
   scopes:

@@ -17,11 +17,13 @@
 #include "ccini.h"
 #include "ccrand.h"
 #include "dbgprint.h"
+#include "ebolt.h"
 #include "findmake.h"
 #include "globals.h"
 #include "house.h"
 #include "laser.h"
 #include "objectkeyrules.h"
+#include "radbeam.h"
 #include "rules.h"
 #include "voc.h"
 #include "weapon.h"
@@ -51,6 +53,7 @@ void PrismForwardingKeys::Read(CCINIClass const & ini, char const * section)
 	IsToAllies = ini.Get_Bool(section, "PrismForwarding.ToAllies", IsToAllies);
 	IsBreakSupport = ini.Get_Bool(section, "PrismForwarding.BreakSupport", IsBreakSupport);
 	ChargeDelay = ini.Get_Int(section, "PrismForwarding.ChargeDelay", ChargeDelay);
+	Intensity = ini.Get_Int(section, "PrismForwarding.Intensity", Intensity);
 	SupportWeapon = TGet_Class(ini, section, "PrismForwarding.SupportWeapon", SupportWeapon);
 	EliteSupportWeapon = TGet_Class(ini, section, "PrismForwarding.EliteSupportWeapon", EliteSupportWeapon);
 }
@@ -71,6 +74,23 @@ WeaponTypeClass const * Support_Weapon(BuildingClass const * tower)
 		return(keys.EliteSupportWeapon);
 	}
 	return(keys.SupportWeapon);
+}
+
+
+// The art's AlternateFLH0, or AlternateFLH1 while elite; one left at 0,0,0 or unset gives the primary weapon's mounting.
+Coord Support_Origin(BuildingClass const * tower)
+{
+	bool const elite = tower->Veterancy.Is_Elite();
+	std::vector<TPoint3D<int>> const & seats = tower->Class->AlternativeFLH;
+	size_t const seat = elite ? 1 : 0;
+	if (seat < seats.size()) {
+		TPoint3D<int> const flh = seats[seat];
+		bool const unset = flh == TPoint3D<int>(0, 0, 0) || flh == tower->Class->Weapons[0].FireFLH;
+		if (!unset) {
+			return(tower->TechnoClass::Turret_Coord(-1 - (int)seat));
+		}
+	}
+	return(tower->Turret_Coord(0));
 }
 
 
@@ -166,10 +186,11 @@ void BuildingClass::Ares_Prism_Charge(int weapon)
 {
 	struct Member {
 		BuildingClass * Tower;
-		BuildingClass * Fed;
+		int FedIndex;
 		int Depth;
+		int Height;
 	};
-	std::vector<Member> network = {{this, NULL, 0}};
+	std::vector<Member> network = {{this, -1, 0, 0}};
 	int const network_limit = PrismRules::Limit(Class->PrismForwarding.MaxNetworkSize, Rule->PrismSupportMax);
 
 	for (size_t at = 0; at < network.size(); at++) {
@@ -195,7 +216,7 @@ void BuildingClass::Ares_Prism_Charge(int weapon)
 			if (!PrismRules::Within((int)network.size() - 1, network_limit) || !PrismRules::Within(feeds, feed_limit)) {
 				break;
 			}
-			network.push_back({candidate.second, fed, network[at].Depth + 1});
+			network.push_back({candidate.second, (int)at, network[at].Depth + 1, 0});
 			feeds++;
 		}
 	}
@@ -205,17 +226,27 @@ void BuildingClass::Ares_Prism_Charge(int weapon)
 		deepest = std::max(deepest, member.Depth);
 	}
 
+	// Every feeder follows the tower it feeds, so walking back gives each tower the longest chain behind it.
+	for (size_t index = network.size() - 1; index > 0; index--) {
+		Member & fed = network[network[index].FedIndex];
+		fed.Height = std::max(fed.Height, network[index].Height + 1);
+	}
+	int const intensity = Class->PrismForwarding.Intensity;
+	bool const supported = network.size() > 1;
+
 	PrismDamageAdd = 0;
 	PrismModifierSum = 0.0;
 	for (size_t index = 1; index < network.size(); index++) {
 		Member const & member = network[index];
 		PrismDamageAdd += Keys(member.Tower).DamageAdd;
 		PrismModifierSum += Support_Modifier(member.Tower);
-		member.Tower->PrismTargetCoord = member.Fed->Turret_Coord(0);
+		member.Tower->PrismTargetCoord = network[member.FedIndex].Tower->Turret_Coord(0);
+		member.Tower->PrismBeamBoost = PrismRules::Beam_Boost(intensity, member.Height, false, supported);
 		member.Tower->Start_Delayed_Fire(PRISM_SLAVE, PrismRules::Chain_Wait(deepest, member.Depth, Keys(member.Tower).ChargeDelay));
 	}
 	SupportingPrisms = (int)network.size() - 1;
-	DebugString("Prism: tower at %d,%d gathers %d supporting in %d links\n", Get_Cell().X, Get_Cell().Y, SupportingPrisms, deepest);
+	PrismBeamBoost = PrismRules::Beam_Boost(intensity, network[0].Height, true, supported);
+	DebugString("Prism: tower at %d,%d gathers %d supporting in %d links, beam +%d\n", Get_Cell().X, Get_Cell().Y, SupportingPrisms, deepest, PrismBeamBoost);
 
 	// The weapon to fire is kept in the target coordinate, which only a supporting tower uses.
 	PrismTargetCoord = Coord(weapon, 0, 0);
@@ -224,15 +255,17 @@ void BuildingClass::Ares_Prism_Charge(int weapon)
 
 
 /// <summary>
-/// Fires the support beam of an Ares prism network member at the tower it feeds, from its support weapon's laser
-/// or else the stock house-colored laser, and rests it for the weapon's ROF or [General] PrismSupportDelay. A
-/// member with PrismForwarding.BreakSupport=yes that can fire at a target of its own fires at it instead.
+/// Fires the support beam of an Ares prism network member at the tower it feeds, from its support weapon's laser,
+/// electric bolt or radiation beam, or else the stock house-colored laser, and rests it for the weapon's ROF or
+/// [General] PrismSupportDelay. A member with PrismForwarding.BreakSupport=yes that can fire at a target of its
+/// own fires at it instead.
 /// </summary>
 void BuildingClass::Ares_Prism_Support(void)
 {
 	if (Class->PrismForwarding.IsBreakSupport && PrismRules::Fires(Prism_Role()) && TarCom != NULL) {
 		int const weapon = What_Weapon_Should_I_Use(TarCom);
 		if (Can_Fire(TarCom, weapon) == FIRE_OK) {
+			PrismBeamBoost = 0;
 			Fire_At(TarCom, weapon);
 			SupportingPrisms = 0;
 			return;
@@ -240,22 +273,26 @@ void BuildingClass::Ares_Prism_Support(void)
 	}
 
 	WeaponTypeClass const * weapon = Support_Weapon(this);
+	Coord const origin = Support_Origin(this);
 	if (weapon == nullptr) {
-		LaserDrawClass * beam = new LaserDrawClass(Turret_Coord(0), PrismTargetCoord, 0, House->Laser_Color(), RGBClass(0, 0, 0), RGBClass(0, 0, 0), Rule->PrismSupportDuration, false, true, 1.0f, 0.0f);
+		LaserDrawClass * beam = new LaserDrawClass(origin, PrismTargetCoord, 0, House->Laser_Color(), RGBClass(0, 0, 0), RGBClass(0, 0, 0), Rule->PrismSupportDuration, false, true, 1.0f, 0.0f);
 		beam->IsHouseColor = true;
-		beam->Thickness = 3;
+		beam->Thickness = 3 + PrismBeamBoost;
 		Arm = Rule->PrismSupportDelay;
 	} else {
+		// A laser wins over a bolt and a bolt over a radiation beam, as when a weapon fires.
 		if (weapon->IsLaser) {
 			RGBClass inner;
 			RGBClass outer;
 			Weapon_Beam_Colors(weapon, House, inner, outer);
-			LaserDrawClass * beam = new LaserDrawClass(Turret_Coord(0), PrismTargetCoord, 0, inner, outer, weapon->LaserOuterSpread, weapon->LaserDuration, false, true, 1.0f, 0.0f);
+			LaserDrawClass * beam = new LaserDrawClass(origin, PrismTargetCoord, 0, inner, outer, weapon->LaserOuterSpread, weapon->LaserDuration, false, true, 1.0f, 0.0f);
 			beam->IsHouseColor = weapon->IsHouseColor;
 			beam->CoreThickness = weapon->LaserThickness;
-			if (weapon->IsHouseColor) {
-				beam->Thickness = std::max(1, weapon->LaserThickness);
-			}
+			beam->Thickness = (weapon->IsHouseColor ? std::max(1, weapon->LaserThickness) : beam->Thickness) + PrismBeamBoost;
+		} else if (weapon->IsElectricBolt) {
+			EBoltClass::Fire_For_Weapon(weapon, origin, PrismTargetCoord, 0);
+		} else if (weapon->IsRadBeam) {
+			RadBeamClass::Fire(origin, PrismTargetCoord, weapon->HasBeamColor ? weapon->BeamColor : Rule->RadColor, weapon->BeamDuration, weapon->BeamAmplitude);
 		}
 		if (weapon->Sound.Count() > 0) {
 			Sound_Effect((VocType)weapon->Sound[Sim_Random_Pick(0, weapon->Sound.Count() - 1)], Center_Coord());
@@ -263,4 +300,5 @@ void BuildingClass::Ares_Prism_Support(void)
 		Arm = weapon->ROF;
 	}
 	SupportingPrisms = 0;
+	PrismBeamBoost = 0;
 }
