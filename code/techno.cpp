@@ -6653,6 +6653,9 @@ ActionType TechnoClass::What_Action(Cell const & cell, bool check_fog, bool disa
  *=============================================================================================*/
 bool TechnoClass::Can_Player_Move(void) const
 {
+	if (TClass->IsNoManualMove) {
+		return(false);
+	}
 	// A deployed simple deployer must pack up before it can move.
 	if (RTTI == RTTI_UNIT && ((UnitClass const *)this)->IsSimpleDeployed) {
 		return(false);

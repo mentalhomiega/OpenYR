@@ -811,6 +811,18 @@ static void Harvestmission_Step(StepType const & step)
 }
 
 
+// canmove <TypeID>: writes whether each of the player's objects of that type on the map takes a move order from the
+// player (TechnoClass::Can_Player_Move).
+static void Canmove_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			DebugString("AUTOTEST   canmove %s at %d,%d: %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)techno->Can_Player_Move());
+		});
+}
+
+
 /// <summary>
 /// Queues the Stop command's idle event for the player's objects of that type that can move or fire.
 /// </summary>
@@ -9274,6 +9286,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
 		{"radial", Radial_Step},
+		{"canmove", Canmove_Step},
 		{"attackvoice", Attackvoice_Step},
 		{"exp", Exp_Step},
 		{"fall", Fall_Step},

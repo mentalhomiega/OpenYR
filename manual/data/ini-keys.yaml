@@ -33073,6 +33073,23 @@ NoManualFire:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+NoManualMove:
+  key: NoManualMove
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: IsNoManualMove
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 NoManualUnload:
   key: NoManualUnload
   scopes:

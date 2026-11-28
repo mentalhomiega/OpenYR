@@ -8315,7 +8315,7 @@ VocType BuildingClass::Deploy_Voice(void) const
  *=============================================================================================*/
 bool BuildingClass::Can_Player_Move(void) const
 {
-	if (StunDuration > 0) {
+	if (StunDuration > 0 || Class->IsNoManualMove) {
 		return(false);
 	}
 

@@ -492,7 +492,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ExperienceMindControlVictimModifier(1.0),
 	ExperienceSpawnOwnerModifier(0.0),
 	ExperienceSpawnModifier(1.0),
-	IsLowSelectionPriority(false)
+	IsLowSelectionPriority(false),
+	IsNoManualMove(false)
 {
 	IsSentient = true;
 
@@ -1155,6 +1156,7 @@ void TechnoTypeClass::Read_Movement_INI(CCINIClass const & ini)
 	IsNoManualUnload = ini.Get_Bool(Name(), "NoManualUnload", IsNoManualUnload);
 	IsCivilianEnemy = ini.Get_Bool(Name(), "CivilianEnemy", IsCivilianEnemy);
 	IsLowSelectionPriority = ini.Get_Bool(Name(), "LowSelectionPriority", IsLowSelectionPriority);
+	IsNoManualMove = ini.Get_Bool(Name(), "NoManualMove", IsNoManualMove);
 	IsPassengersBySize = ini.Get_Bool(Name(), "Passengers.BySize", IsPassengersBySize);
 	if (ini.Is_Present(Name(), "Passengers.Allowed")) {
 		PassengersAllowed = ObjectKeyRules::Split_List(ini.Get_String(Name(), "Passengers.Allowed"));
@@ -2454,6 +2456,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EnemyUIName);
 	stream.Serialize(FakeOf);
 	stream.Serialize(IsLowSelectionPriority);
+	stream.Serialize(IsNoManualMove);
 	stream.Serialize(PaletteName);
 	stream.Serialize(ParachuteAnim);
 	stream.Serialize(SlamSound);
