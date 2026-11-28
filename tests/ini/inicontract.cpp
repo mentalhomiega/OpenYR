@@ -279,6 +279,20 @@ int main(void)
 	}
 
 	{
+		// Ares's "+= value" adds to a list; each one gets a key of its own, in order, and a later file adds on.
+		int repeats = Log_Lines("repeats");
+		INIClass ini;
+		Read(ini, "[VehicleTypes]\n0=MTNK\n+=HTNK\n+ = APOC\n");
+		Read(ini, "[VehicleTypes]\n+=FV\n");
+		Check(ini.Entry_Count("VehicleTypes") == 4, "every += entry is kept");
+		Check(Value_Is(ini, "VehicleTypes", ini.Get_Entry("VehicleTypes", 1), "HTNK")
+			&& Value_Is(ini, "VehicleTypes", ini.Get_Entry("VehicleTypes", 2), "APOC")
+			&& Value_Is(ini, "VehicleTypes", ini.Get_Entry("VehicleTypes", 3), "FV"),
+			"+= entries follow the list in the order read");
+		Check(Log_Lines("repeats") == repeats, "+= entries are not reported as repeats");
+	}
+
+	{
 		INIClass ini;
 		Read(ini, _Plain);
 

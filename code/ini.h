@@ -269,4 +269,7 @@ class INIClass {
 		// diagnostic can name the file a value came from. Generation zero is the engine.
 		std::vector<std::string> SourceNames;
 		unsigned LoadGeneration = 0;
+
+		// The number of "+" entries named so far, which gives each the next key.
+		unsigned AppendedCount = 0;
 };

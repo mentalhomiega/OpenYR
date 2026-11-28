@@ -90,6 +90,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <string_view>
 
 /***********************************************************************************************
@@ -445,12 +446,22 @@ int INIClass::Load(Straw & ffile, bool keepcomments, char const * source)
 			current->Generation = LoadGeneration;
 		}
 
-		INIEntry * existing = current->Find_Entry(buffer);
-		if (existing != NULL && existing->Generation == LoadGeneration) {
-			DebugString("INI: %s[%s] repeats %s; the later value wins and the key moves to the end.\n", prefix.c_str(), current->Section.c_str(), buffer);
+		// An entry named "+" (Ares's "+= value") is stored under a key of its own, so each one adds to a list.
+		std::string appended;
+		char const * key = buffer;
+		if (strcmp(buffer, "+") == 0) {
+			do {
+				appended = "+" + std::to_string(++AppendedCount);
+			} while (current->Find_Entry(appended.c_str()) != NULL);
+			key = appended.c_str();
 		}
 
-		INIEntry & entry = Store_Entry(*current, buffer, divider);
+		INIEntry * existing = current->Find_Entry(key);
+		if (existing != NULL && existing->Generation == LoadGeneration) {
+			DebugString("INI: %s[%s] repeats %s; the later value wins and the key moves to the end.\n", prefix.c_str(), current->Section.c_str(), key);
+		}
+
+		INIEntry & entry = Store_Entry(*current, key, divider);
 		entry.Generation = LoadGeneration;
 
 		if (keepcomments) {
