@@ -17,6 +17,29 @@
 
 #include "voxel.hh"
 
+#include <vector>
+
+/// One voxel of a layer, as its column stores it.
+struct StockVoxel {
+	unsigned char X;
+	unsigned char Y;
+	unsigned char Z;
+	unsigned char Colour;
+	unsigned char Normal;
+};
+
+/*
+ * The stock corrections to voxel layers (stockartfixes.cpp), which the game registers when it starts. A voxel library
+ * consults them after it loads a file; a program that registers none, such as a test tool, gets the file as stored.
+ * Possible says whether any correction names the file. Fix removes voxels from one layer's list, column by column with
+ * the lowest Z first in each, and returns whether any went.
+ */
+struct StockVoxelFixes {
+	bool (*Possible)(char const * file_name);
+	bool (*Fix)(char const * file_name, int layer, unsigned char x_size, unsigned char y_size, unsigned char z_size, std::vector<StockVoxel> & voxels);
+};
+extern StockVoxelFixes VoxelStockFixes;
+
 class FileClass;
 class Vector3;
 
@@ -112,6 +135,9 @@ class VoxelLibrary
 		VoxelDrawSetup Setup_Shadow(VoxelShadowRenderStruct const & voxel, Vector3 const & center);
 		void Compute_Bounding_Box(void);
 
+		// The voxels of a layer's info record, for the stock corrections and for tests.
+		unsigned int Voxel_Count(int info) const;
+
 		bool Load_Failed(void) const { return(LoadFailed); }
 		unsigned int Get_Layer_Count(void) const { return(LayerCount); }
 
@@ -121,6 +147,10 @@ class VoxelLibrary
 		int Get_Data_Size(void) const { return(DataSize); }
 
 	private:
+		void Apply_Stock_Fixes(char const * file_name);
+		std::vector<StockVoxel> Decode_Layer(unsigned int info) const;
+		void Replace_Layer_Voxels(unsigned int info, std::vector<StockVoxel> const & voxels);
+
 		/*
 		 * If the voxel object could not be read out of its file, then this flag will be true.
 		 * The library is left empty in that case, so a caller must check it before drawing.

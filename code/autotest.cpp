@@ -4724,6 +4724,22 @@ static void Buildingpalette_Step(StepType const & step)
 }
 
 
+// voxelfile <NAME.VXL>: loads the voxel file the way a unit type does and logs, for each of its layers, its size and its number of voxels.
+static void Voxelfile_Step(StepType const & step)
+{
+	CCFileClass file(step.Argument.c_str());
+	VoxelLibrary library;
+	if (!file.Is_Available() || !library.Read_File(file, false)) {
+		DebugString("AUTOTEST   voxelfile %s not loaded\n", step.Argument.c_str());
+		return;
+	}
+	for (unsigned int info = 0; info < library.Get_Layer_Info_Count(); info++) {
+		VoxelLibrary::LayerInfoStruct const & layer = library.Get_Layer_Info(0, (int)info);
+		DebugString("AUTOTEST   voxelfile %s layer %u size %dx%dx%d voxels %u\n", step.Argument.c_str(), info, layer.XSize, layer.YSize, layer.ZSize, library.Voxel_Count((int)info));
+	}
+}
+
+
 // commandbutton <Name>: a left click at the centre of the command bar's button with that ButtonList name,
 // or a line saying the bar does not show it.
 static void Commandbutton_Step(StepType const & step)
@@ -9404,6 +9420,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"animemissive", Animemissive_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},
+		{"voxelfile", Voxelfile_Step},
 		{"windowdouble", [](StepType const & step) {Window_Click(step, 2);}},
 		{"windowpress", [](StepType const & step) {Window_Press(step, true);}},
 		{"windowrelease", [](StepType const & step) {Window_Press(step, false);}},
