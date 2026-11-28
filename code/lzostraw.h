@@ -57,6 +57,8 @@ class LZOStraw : public Straw
 
 		// Get's byte count is the same whether the stream ended or a block was rejected.
 		bool Is_Damaged(void) const { return(IsDamaged); }
+		// True when the damage is a stream that ends inside a block header or a block's compressed bytes.
+		bool Is_Cut(void) const { return(IsCut); }
 
 	private:
 
@@ -66,6 +68,7 @@ class LZOStraw : public Straw
 		CompControl Control;
 
 		bool IsDamaged;
+		bool IsCut;
 
 		/*
 		**	The number of bytes accumulated into the staging buffer.

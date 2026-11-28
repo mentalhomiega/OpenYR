@@ -2276,7 +2276,11 @@ static bool Read_Binary_Cells(MapClass & target, Straw & straw)
 			}
 		});
 	new (&BlubCell) CellClass;
-	return(whole && !decomp.Is_Damaged());
+	// gamemd ends the stream at a block cut short and keeps the cells read before it.
+	if (whole && decomp.Is_Cut()) {
+		DebugString("Terrain pack ends inside an LZO block after its last whole cell record; the cells read are kept.\n");
+	}
+	return(whole && (!decomp.Is_Damaged() || decomp.Is_Cut()));
 }
 
 
