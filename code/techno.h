@@ -352,6 +352,8 @@ class TechnoClass :	public RadioClass,
 		// The soldier and house this object looks like to houses that are not its owner's allies.
 		InfantryTypeClass const * DisguiseType;
 		HouseClass * DisguiseHouse;
+		// A RemoveDisguise warhead (Phobos) has taken a PermaDisguise object's disguise, which then does not come back.
+		bool IsPermaDisguiseRemoved;
 
 		// The Ivan bomb on this object: who planted it, for which house, and when it goes off (BombDetonateFrame is -1 with no bomb).
 		TechnoClass * BombOwner;
@@ -844,6 +846,7 @@ class TechnoClass :	public RadioClass,
 		int Bomb_Delay(void) const;
 		bool Can_Detonate_Bomb(void) const;
 		bool Is_Disguised_To_Player(void) const;
+		void Clear_Disguise(void);
 		bool Looks_Friendly_To(HouseClass const * viewer) const;
 		bool Is_Bomb_Visible(void) const;
 		void Fire_Death_Weapon(void);

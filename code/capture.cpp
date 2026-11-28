@@ -94,17 +94,18 @@ bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * targ
 
 /// <summary>
 /// Takes the target over for good for the firer's house, as the psychic dominator does (Ares
-/// MindControl.Permanent): a controller holding it lets it go first, it shows PermaControlledAnimationType,
-/// and a foot unit taken by a computer house hunts. The firer holds no link to it.
+/// MindControl.Permanent): a controller holding it lets it go first, with no release sound when silent is set,
+/// it shows PermaControlledAnimationType, and a foot unit taken by a computer house hunts. The firer holds no link
+/// to it.
 /// </summary>
 /// <returns>bool; Was the target taken over?</returns>
-bool Capture_Permanently(TechnoClass * firer, TechnoClass * target)
+bool Capture_Permanently(TechnoClass * firer, TechnoClass * target, bool silent)
 {
 	if (!Can_Capture_Permanently(firer, target)) {
 		return(false);
 	}
 	if (target->MindControlledBy != NULL && target->MindControlledBy->CaptureManager) {
-		target->MindControlledBy->CaptureManager->Free_Unit(target);
+		target->MindControlledBy->CaptureManager->Free_Unit(target, silent);
 	}
 	if (target->House != firer->House && !target->Set_Owning_House(firer->House, true)) {
 		return(false);
@@ -194,10 +195,10 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 
 /// <summary>
 /// Lets the unit go (CaptureManagerClass::FreeUnit, 0x471FF0): its ring goes, it plays its
-/// MindClearedSound, or the rules' sound when it names none, and it returns to the house it
-/// was taken from, if that house is still in the game.
+/// MindClearedSound, or the rules' sound when it names none, unless silent is set, and it returns to the house
+/// it was taken from, if that house is still in the game.
 /// </summary>
-void CaptureManagerClass::Free_Unit(TechnoClass * unit)
+void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 {
 	if (unit == NULL) {
 		return;
@@ -214,8 +215,10 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit)
 				Anims[anim]->Delete_Me();
 			}
 		}
-		VocType const sound = unit->TClass->MindClearedSound != VOC_NONE ? unit->TClass->MindClearedSound : Rule->MindClearedSound;
-		Sound_Effect(sound, unit->Center_Coord());
+		if (!silent) {
+			VocType const sound = unit->TClass->MindClearedSound != VOC_NONE ? unit->TClass->MindClearedSound : Rule->MindClearedSound;
+			Sound_Effect(sound, unit->Center_Coord());
+		}
 
 		AUTOTEST_LOG("mind control released %s to %s\n", unit->TClass->Name(), original != NULL ? original->Class->Name() : "-");
 		if (original != NULL) {

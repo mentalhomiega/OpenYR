@@ -34,6 +34,12 @@ namespace PhobosRules
 		return(delays[index] < 0 ? -1 : delays[index]);
 	}
 
+	// A switch read as 1 or 0 when a type sets it and -1 when it does not, with the value that applies when it is unset.
+	constexpr bool Set_Or(int value, bool fallback)
+	{
+		return(value < 0 ? fallback : value != 0);
+	}
+
 	// The kinds of target a Phobos affected-target list names (CanTarget and its kin).
 	enum AffectedTarget : unsigned {
 		TARGET_NONE = 0x00,

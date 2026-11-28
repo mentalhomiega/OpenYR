@@ -85,6 +85,7 @@
 #include "revent.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosrules.h"
 #include "playerdisplay.h"
 #include "psystype.h"
 #include "radsite.h"
@@ -1705,7 +1706,7 @@ bool BulletClass::Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * w
 				}
 			}
 			bool const players = Payback->House->Is_Player_Control() || target->House->Is_Player_Control();
-			bool const taken = target->IsActive && (permanent ? Capture_Permanently(Payback, target) : Payback->CaptureManager->Capture_Unit(target));
+			bool const taken = target->IsActive && (permanent ? Capture_Permanently(Payback, target, warhead->Is_Mind_Control_Removal_Silent(true)) : Payback->CaptureManager->Capture_Unit(target));
 			if (taken && players) {
 				Sound_Effect(Rule->YuriMindControlSound, target->PositionCoord);
 			}
@@ -2277,11 +2278,11 @@ void BulletClass::Shrapnel(void)
 	ObjectClass const * occupier = Map[center].Cell_Occupier();
 	ObjectClass const * struck_building = NULL;
 	if (occupier == NULL) {
-		if (!(Class->ShrapnelAffectsGround < 0 ? Rule->IsShrapnelAffectsGround : Class->ShrapnelAffectsGround != 0)) {
+		if (!PhobosRules::Set_Or(Class->ShrapnelAffectsGround, Rule->IsShrapnelAffectsGround)) {
 			return;
 		}
 	} else if (occupier->RTTI == RTTI_BUILDING) {
-		if (!(Class->ShrapnelAffectsBuildings < 0 ? Rule->IsShrapnelAffectsBuildings : Class->ShrapnelAffectsBuildings != 0)) {
+		if (!PhobosRules::Set_Or(Class->ShrapnelAffectsBuildings, Rule->IsShrapnelAffectsBuildings)) {
 			return;
 		}
 		struck_building = occupier;

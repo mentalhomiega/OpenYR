@@ -248,6 +248,7 @@ RulesClass::RulesClass(void) :
 	HarvesterLoadRate(2),
 	HarvesterDumpRate(.016),
 	IsHarvesterScanAfterUnload(false),
+	IsDecloakDamagedTargets(true),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -534,6 +535,8 @@ RulesClass::RulesClass(void) :
 	ForceShieldColor(0),
 	BerserkColor(0),
 	MindClearedSound(VOC_NONE),
+	IsRemoveMindControlSilent(false),
+	IsMindControlPermanentReplaceSilent(false),
 	MasterMindOverloadDeathSound(VOC_NONE),
 	MindControlAttackLineFrames(0),
 	OverloadCount(),
@@ -1501,6 +1504,8 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		BombTickingSound = ini.Get_VocType(AUDIOVISUAL, "BombTickingSound", BombTickingSound);
 		BombAttachSound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", BombAttachSound);
 		MindClearedSound = ini.Get_VocType(AUDIOVISUAL, "MindClearedSound", MindClearedSound);
+		IsRemoveMindControlSilent = ini.Get_Bool(AUDIOVISUAL, "RemoveMindControl.Silent", IsRemoveMindControlSilent);
+		IsMindControlPermanentReplaceSilent = ini.Get_Bool(AUDIOVISUAL, "MindControl.Permanent.ReplaceSilent", IsMindControlPermanentReplaceSilent);
 		MasterMindOverloadDeathSound = ini.Get_VocType(AUDIOVISUAL, "MasterMindOverloadDeathSound", MasterMindOverloadDeathSound);
 		ChronoOutSound = ini.Get_VocType(AUDIOVISUAL, "ChronoOutSound", ChronoOutSound);
 		LetsDoTheTimeWarpOutAgain = ini.Get_VocType(AUDIOVISUAL, "LetsDoTheTimeWarpOutAgain", LetsDoTheTimeWarpOutAgain);
@@ -2236,6 +2241,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		HarvesterDumpRate = ini.Get_Float(GENERAL, "HarvesterDumpRate", HarvesterDumpRate);
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
 		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
+		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -3401,6 +3407,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ColorAdd);
 	stream.Serialize(LaserTargetColor);
 	stream.Serialize(MindClearedSound);
+	stream.Serialize(IsRemoveMindControlSilent);
+	stream.Serialize(IsMindControlPermanentReplaceSilent);
 	stream.Serialize(MasterMindOverloadDeathSound);
 	stream.Serialize(MindControlAttackLineFrames);
 	stream.Serialize(OverloadCount);
@@ -3899,6 +3907,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HarvesterLoadRate);
 	stream.Serialize(HarvesterDumpRate);
 	stream.Serialize(IsHarvesterScanAfterUnload);
+	stream.Serialize(IsDecloakDamagedTargets);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);

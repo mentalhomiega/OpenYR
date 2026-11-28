@@ -486,6 +486,10 @@ class RulesClass
 		WarheadTypeClass const * RadSiteWarhead;
 		// Mind control: the sounds of a release and of an overloaded controller's death.
 		VocType MindClearedSound;
+		// RemoveMindControl.Silent and MindControl.Permanent.ReplaceSilent (Phobos): a warhead that ends mind control, or
+		// a permanent capture that replaces it, skips the release sound.
+		bool IsRemoveMindControlSilent;
+		bool IsMindControlPermanentReplaceSilent;
 		VocType MasterMindOverloadDeathSound;
 		// Mind control: how long the link line shows after a capture.
 		int MindControlAttackLineFrames;
@@ -2569,6 +2573,8 @@ class RulesClass
 		double HarvesterDumpRate;
 		// HarvesterScanAfterUnload (Phobos), for harvester types that do not set it.
 		bool IsHarvesterScanAfterUnload;
+		// DecloakDamagedTargets (Phobos), for warheads that do not set it.
+		bool IsDecloakDamagedTargets;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The

@@ -392,6 +392,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	AutoDeathFrame(-1),
 	IsAutoDeathPending(false),
 	IsAutoDeathTracked(false),
+	IsPermaDisguiseRemoved(false),
 	TargetingLaserTimer(),
 	SinkingYOffset(0),
 	IsSinking(false),
@@ -4011,7 +4012,7 @@ void TechnoClass::AI(void)
 	}
 
 	// A PermaDisguise object always looks like its side's default soldier when it has no other disguise (TechnoClass::Init, 0x6F3F40).
-	if (DisguiseType == NULL && TClass->IsCanDisguise && TClass->IsPermaDisguise) {
+	if (DisguiseType == NULL && TClass->IsCanDisguise && TClass->IsPermaDisguise && !IsPermaDisguiseRemoved) {
 		SideType const side = House->Class->Side;
 		DisguiseType = side >= 0 && side < Sides.Count() ? Sides[side]->Disguise_Type() : Rule->ThirdDisguise;
 		DisguiseHouse = House;
@@ -7369,6 +7370,20 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		WeaponsDisabledFrames = std::max(WeaponsDisabledFrames, warhead->DisableWeaponsDuration);
 	}
 
+	// A RemoveDisguise warhead strips the disguise of a soldier or vehicle, a permanent one included (Phobos).
+	if (warhead != NULL && warhead->IsRemoveDisguise && Strength > 0 && effects_apply && Is_Foot()) {
+		AUTOTEST_LOG("disguise removed %s by %s\n", TClass->Name(), warhead->Name());
+		Clear_Disguise();
+		if (TClass->IsPermaDisguise) {
+			IsPermaDisguiseRemoved = true;
+		}
+	}
+
+	// A RemoveMindControl warhead frees an object from conventional mind control; a permanent capture stays (Phobos).
+	if (warhead != NULL && warhead->IsRemoveMindControl && Strength > 0 && effects_apply && MindControlledBy != NULL && MindControlledBy->CaptureManager) {
+		MindControlledBy->CaptureManager->Free_Unit(this, warhead->Is_Mind_Control_Removal_Silent(false));
+	}
+
 	/*
 	 * The Iron Curtain turns away any damage that is not forced. Healing still gets through.
 	 */
@@ -7638,20 +7653,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	// A hit that hurts a disguised object strips its disguise, unless the disguise is permanent (TechnoClass::ReceiveDamage, 0x701900).
 	if (result != RESULT_NONE && result != RESULT_DESTROYED && TClass->IsCanDisguise && !TClass->IsPermaDisguise) {
-		if (DisguiseType != NULL) {
-			DisguiseType = NULL;
-			DisguiseHouse = NULL;
-			Mark(MARK_CHANGE);
-		}
-		// A DisguiseWhenStill vehicle's terrain look goes too (UnitClass::ClearDisguise, 0x746720), and it cannot take a
-		// new one for twice the damage in frames (InfantryBlinkTimer, 0x702012).
+		Clear_Disguise();
+		// A DisguiseWhenStill vehicle cannot take a new look for twice the damage in frames (InfantryBlinkTimer, 0x702012).
 		if (RTTI == RTTI_UNIT) {
-			UnitClass * unit = (UnitClass *)this;
-			if (unit->MirageType != NULL) {
-				unit->MirageType = NULL;
-				Mark(MARK_CHANGE);
-			}
-			unit->MirageBlockedUntil = Frame + std::max(damage, 0) * 2;
+			((UnitClass *)this)->MirageBlockedUntil = Frame + std::max(damage, 0) * 2;
 		}
 	}
 
@@ -7778,7 +7783,12 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				IsTickedOff = true;
 			}
 		}
-		Do_Shimmer();
+		// DecloakDamagedTargets=no (Phobos) leaves the cloak alone.
+		if (warhead == NULL || warhead->Is_Decloaking_Damaged_Targets()) {
+			Do_Shimmer();
+		} else if (Cloak == CLOAKED || Cloak == CLOAKING) {
+			AUTOTEST_LOG("cloak kept %s hit by %s\n", TClass->Name(), warhead->Name());
+		}
 
 		if (HealthRatio > Rule->ConditionYellow) {
 			if (ParticleSystems[3] != NULL) {
@@ -12390,6 +12400,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AutoDeathFrame);
 	stream.Serialize(IsAutoDeathPending);
 	stream.Serialize(IsAutoDeathTracked);
+	stream.Serialize(IsPermaDisguiseRemoved);
 	stream.Serialize(TargetingLaserTimer);
 	stream.Serialize(SoundRandomSeed);
 	stream.Serialize(SinkingYOffset);
@@ -13836,6 +13847,27 @@ void TechnoClass::Set_Talker(TechnoClass * techno, TalkType bubble)
 		TalkBubbleType = TALK_NONE;
 		TalkBubbleOwner = NULL;
 		TalkBubbleTimer = 0;
+	}
+}
+
+
+/// <summary>
+/// Drops the object's disguise, and a DisguiseWhenStill vehicle's terrain look (UnitClass::ClearDisguise, 0x746720).
+/// A vehicle takes a new terrain look once it stands still again.
+/// </summary>
+void TechnoClass::Clear_Disguise(void)
+{
+	if (DisguiseType != NULL) {
+		DisguiseType = NULL;
+		DisguiseHouse = NULL;
+		Mark(MARK_CHANGE);
+	}
+	if (RTTI == RTTI_UNIT) {
+		UnitClass * unit = (UnitClass *)this;
+		if (unit->MirageType != NULL) {
+			unit->MirageType = NULL;
+			Mark(MARK_CHANGE);
+		}
 	}
 }
 

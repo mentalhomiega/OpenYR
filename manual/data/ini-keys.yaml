@@ -13825,6 +13825,38 @@ Decay:
       source: code/vocini.cpp
       guard: null
     level: VocClass
+DecloakDamagedTargets:
+  key: DecloakDamagedTargets
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: WarheadTypeClass
+      member: DecloakDamagedTargets
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsDecloakDamagedTargets
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 DecloakSound:
   key: DecloakSound
   scopes:
@@ -30888,6 +30920,24 @@ MindControl.Permanent:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+MindControl.Permanent.ReplaceSilent:
+  key: MindControl.Permanent.ReplaceSilent
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsMindControlPermanentReplaceSilent
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 MindControlAttackLineFrames:
   key: MindControlAttackLineFrames
   scopes:
@@ -39721,6 +39771,72 @@ Remapable:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+RemoveDisguise:
+  key: RemoveDisguise
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: IsRemoveDisguise
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+RemoveMindControl:
+  key: RemoveMindControl
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: IsRemoveMindControl
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+RemoveMindControl.Silent:
+  key: RemoveMindControl.Silent
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: WarheadTypeClass
+      member: RemoveMindControlSilent
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsRemoveMindControlSilent
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 RenderFrameRate:
   key: RenderFrameRate
   scopes:

@@ -54,6 +54,7 @@
 #include "globals.h"
 #include "numparse.h"
 #include "partsys.h"
+#include "phobosrules.h"
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
@@ -189,6 +190,10 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	RelativeDamageInfantry(0),
 	RelativeDamageVehicles(0),
 	IsUnitLostSuppress(false),
+	IsRemoveDisguise(false),
+	IsRemoveMindControl(false),
+	RemoveMindControlSilent(-1),
+	DecloakDamagedTargets(-1),
 	IsDieSoundOverridden(false),
 	DieSoundOverride(VOC_NONE),
 	IsVoiceDieOverridden(false),
@@ -348,6 +353,14 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		DisableWeaponsDuration = ini.Get_Int(Name(), "DisableWeapons.Duration", DisableWeaponsDuration);
 		CellSpreadMaxAffect = ini.Get_Int(Name(), "CellSpread.MaxAffect", CellSpreadMaxAffect);
 		IsUnitLostSuppress = ini.Get_Bool(Name(), "UnitLost.Suppress", IsUnitLostSuppress);
+		IsRemoveDisguise = ini.Get_Bool(Name(), "RemoveDisguise", IsRemoveDisguise);
+		IsRemoveMindControl = ini.Get_Bool(Name(), "RemoveMindControl", IsRemoveMindControl);
+		if (ini.Is_Present(Name(), "RemoveMindControl.Silent")) {
+			RemoveMindControlSilent = ini.Get_Bool(Name(), "RemoveMindControl.Silent", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "DecloakDamagedTargets")) {
+			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "DieSound.Override")) {
 			IsDieSoundOverridden = true;
 			DieSoundOverride = ini.Get_VocType(Name(), "DieSound.Override", VOC_NONE);
@@ -556,6 +569,27 @@ void WarheadTypeClass::Size_Armor_Tables(void)
 
 
 // A declared armor type without its own Versus.<armor> follows its [ArmorTypes] default.
+/// <summary>
+/// Does freeing an object from mind control through this warhead skip the release sound (Phobos
+/// RemoveMindControl.Silent)? A warhead that does not set it uses [AudioVisual] RemoveMindControl.Silent, or
+/// MindControl.Permanent.ReplaceSilent when a permanent capture takes the object over.
+/// </summary>
+bool WarheadTypeClass::Is_Mind_Control_Removal_Silent(bool permanent) const
+{
+	return(PhobosRules::Set_Or(RemoveMindControlSilent, permanent ? Rule->IsMindControlPermanentReplaceSilent : Rule->IsRemoveMindControlSilent));
+}
+
+
+/// <summary>
+/// Does a hit from this warhead make a cloaked object it damages shimmer out of its cloak (Phobos
+/// DecloakDamagedTargets, [General] DecloakDamagedTargets when the warhead does not set it)?
+/// </summary>
+bool WarheadTypeClass::Is_Decloaking_Damaged_Targets(void) const
+{
+	return(PhobosRules::Set_Or(DecloakDamagedTargets, Rule->IsDecloakDamagedTargets));
+}
+
+
 double WarheadTypeClass::Versus(ArmorType armor) const
 {
 	if (armor >= ARMOR_FIRST && armor < ARMOR_COUNT) {
@@ -731,6 +765,10 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RelativeDamageInfantry);
 	stream.Serialize(RelativeDamageVehicles);
 	stream.Serialize(IsUnitLostSuppress);
+	stream.Serialize(IsRemoveDisguise);
+	stream.Serialize(IsRemoveMindControl);
+	stream.Serialize(RemoveMindControlSilent);
+	stream.Serialize(DecloakDamagedTargets);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);
 	stream.Serialize(IsVoiceDieOverridden);

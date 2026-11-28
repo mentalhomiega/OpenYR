@@ -1,0 +1,22 @@
+; RemoveDisguise, RemoveMindControl and DecloakDamagedTargets (Phobos) are warhead side effects. The overlay
+; phobos-warhead-effects.ini gives the player's Grizzly tank a weapon whose warhead sets all three, and makes the IFV
+; cloakable. The tank force-fires at a disguised enemy spy, then at an enemy GI that the player's Yuri has taken over,
+; then at the player's own cloaked IFV.
+; Expected: "disguise removed SPY by TestEffectWH", then "mind control E1 taken from" followed by "mind control
+; released E1" once the tank hits the GI, then "cloak kept FV hit by TestEffectWH" lines. Without the keys none of
+; the "disguise removed", "released" or "cloak kept" lines appear.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-warhead-effects.txt -Seconds 60 -Filter "AUTOTEST   disguise|disguise removed|mind control|cloak kept|Exception"
+10 rules phobos-warhead-effects.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 enemy SPY 63 30
+42 own YURI 60 36
+43 enemy E1 62 36
+44 own FV 57 30
+45 disguise SPY
+60 forceattack MTNK 63 30
+120 strike YURI 62 36
+240 forceattack MTNK 62 36
+420 forceattack MTNK 57 30
+560 quit

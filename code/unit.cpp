@@ -148,6 +148,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosrules.h"
 #include "revent.h"
 #include "rules.h"
 #include "savestream.h"
@@ -4303,7 +4304,7 @@ int UnitClass::Unload_Harvester(void)
 /// </summary>
 AbstractClass * UnitClass::Ore_After_Unload(AbstractClass * last_ore)
 {
-	bool const scan = Class->HarvesterScanAfterUnload < 0 ? Rule->IsHarvesterScanAfterUnload : Class->HarvesterScanAfterUnload != 0;
+	bool const scan = PhobosRules::Set_Or(Class->HarvesterScanAfterUnload, Rule->IsHarvesterScanAfterUnload);
 	if (!scan || Class->IsToVeinHarvest) {
 		return(last_ore);
 	}

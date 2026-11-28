@@ -92,6 +92,14 @@ void Test_Target_Filters(void)
 
 
 
+void Test_Set_Or(void)
+{
+	using namespace PhobosRules;
+	Check(Set_Or(-1, true) && !Set_Or(-1, false), "an unset switch takes the fallback");
+	Check(Set_Or(1, false) && !Set_Or(0, true), "a set switch overrides the fallback");
+}
+
+
 void Test_AutoDeath(void)
 {
 	using namespace PhobosRules;
@@ -130,6 +138,7 @@ int main(void)
 	Test_Burst_Delay();
 	Test_Affected_Lists();
 	Test_Target_Filters();
+	Test_Set_Or();
 	Test_AutoDeath();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);

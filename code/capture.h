@@ -32,7 +32,7 @@ class CaptureManagerClass
 
 		bool Can_Capture(TechnoClass const * target) const;
 		bool Capture_Unit(TechnoClass * target);
-		void Free_Unit(TechnoClass * unit);
+		void Free_Unit(TechnoClass * unit, bool silent = false);
 		void Free_All(void);
 		void Handle_Overload(void);
 		bool Is_Overloading(void) const;
@@ -71,4 +71,4 @@ class CaptureManagerClass
 
 void Attach_Control_Ring(TechnoClass * techno, AnimTypeClass const * type);
 bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * target);
-bool Capture_Permanently(TechnoClass * firer, TechnoClass * target);
+bool Capture_Permanently(TechnoClass * firer, TechnoClass * target, bool silent = false);

@@ -79,6 +79,8 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// The damage multiplier against an armor type; 1 for a type this warhead has not read.
 		double Versus(ArmorType armor) const;
+		bool Is_Mind_Control_Removal_Silent(bool permanent) const;
+		bool Is_Decloaking_Damaged_Targets(void) const;
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
 		bool Can_Force_Fire(ArmorType armor) const;
@@ -461,6 +463,13 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// UnitLost.Suppress (Ares): a unit this warhead kills does not make EVA announce a lost unit.
 		bool IsUnitLostSuppress;
+
+		// RemoveDisguise and RemoveMindControl (Phobos): a hit strips a disguise or ends conventional mind control.
+		// RemoveMindControl.Silent and DecloakDamagedTargets are 1 or 0 when set, -1 for the rules value.
+		bool IsRemoveDisguise;
+		bool IsRemoveMindControl;
+		int RemoveMindControlSilent;
+		int DecloakDamagedTargets;
 
 		// DieSound.Override and VoiceDie.Override (Ares): the sound and voice an object this warhead kills plays instead of its
 		// own; VOC_NONE when set is silence.

@@ -54,12 +54,6 @@ int Get_Choice(CCINIClass const & ini, char const * section, char const * entry,
 }
 
 
-bool Allowed(int own, bool global)
-{
-	return(own < 0 ? global : own != 0);
-}
-
-
 // Whether the house, or with houses other than owner alone every house that list allows, has an object of the type.
 bool Type_Exists(TechnoTypeClass const * type, HouseClass const * owner, unsigned houses, bool allow_limboed)
 {
@@ -103,14 +97,14 @@ bool Owner_Condition_Met(TechnoClass const * techno, AutoDeathRules const & rule
 		return(true);
 	}
 	if (rules.TechnosDontExist.Count() > 0) {
-		bool const limboed = Allowed(rules.TechnosDontExistAllowLimboed, Rule->IsAutoDeathTechnosDontExistAllowLimboed);
+		bool const limboed = PhobosRules::Set_Or(rules.TechnosDontExistAllowLimboed, Rule->IsAutoDeathTechnosDontExistAllowLimboed);
 		int const existing = Existing_Types(rules.TechnosDontExist, house, rules.TechnosDontExistHouses, limboed);
 		if (PhobosRules::Dont_Exist_Kills(existing, rules.TechnosDontExist.Count(), rules.TechnosDontExistAny)) {
 			return(true);
 		}
 	}
 	if (rules.TechnosExist.Count() > 0) {
-		bool const limboed = Allowed(rules.TechnosExistAllowLimboed, Rule->IsAutoDeathTechnosExistAllowLimboed);
+		bool const limboed = PhobosRules::Set_Or(rules.TechnosExistAllowLimboed, Rule->IsAutoDeathTechnosExistAllowLimboed);
 		int const existing = Existing_Types(rules.TechnosExist, house, rules.TechnosExistHouses, limboed);
 		if (PhobosRules::Exist_Kills(existing, rules.TechnosExist.Count(), rules.TechnosExistAny)) {
 			return(true);
@@ -233,7 +227,7 @@ bool AutoDeath_AI(TechnoClass * techno)
 	if (!rules.Is_Set() || !techno->IsActive) {
 		return(false);
 	}
-	if (techno->IsInLimbo && !Allowed(rules.AllowLimboed, Rule->IsAutoDeathAllowLimboed)) {
+	if (techno->IsInLimbo && !PhobosRules::Set_Or(rules.AllowLimboed, Rule->IsAutoDeathAllowLimboed)) {
 		return(false);
 	}
 	if (techno->IsAutoDeathPending) {
@@ -281,11 +275,11 @@ void AutoDeath_Owner_Changed(TechnoClass * techno, HouseClass const * from, Hous
 	if (!rules.Is_Set() || from == NULL || to == NULL || from == to) {
 		return;
 	}
-	if (techno->IsInLimbo && !Allowed(rules.AllowLimboed, Rule->IsAutoDeathAllowLimboed)) {
+	if (techno->IsInLimbo && !PhobosRules::Set_Or(rules.AllowLimboed, Rule->IsAutoDeathAllowLimboed)) {
 		return;
 	}
-	bool const human_to_computer = Allowed(rules.OnOwnerChangeHumanToComputer, rules.OnOwnerChange);
-	bool const computer_to_human = Allowed(rules.OnOwnerChangeComputerToHuman, rules.OnOwnerChange);
+	bool const human_to_computer = PhobosRules::Set_Or(rules.OnOwnerChangeHumanToComputer, rules.OnOwnerChange);
+	bool const computer_to_human = PhobosRules::Set_Or(rules.OnOwnerChangeComputerToHuman, rules.OnOwnerChange);
 	if (PhobosRules::Owner_Change_Kills(human_to_computer, computer_to_human, from->Is_Human_Player(), to->Is_Human_Player())) {
 		techno->IsAutoDeathPending = true;
 	}
