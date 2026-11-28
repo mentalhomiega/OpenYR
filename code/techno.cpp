@@ -6934,8 +6934,9 @@ int TechnoClass::Weapon_Range(int which) const
 		return(0);
 	}
 
-	// As TechnoClass::GetWeaponRange (0x7012C0): an open-topped transport reaches no farther than its passengers' primary weapons.
-	if (TClass->IsOpenTopped) {
+	// As TechnoClass::GetWeaponRange (0x7012C0): an open-topped transport reaches no farther than its passengers' primary
+	// weapons, unless OpenTopped.IgnoreRangefinding is set (Phobos).
+	if (TClass->IsOpenTopped && !PhobosRules::Set_Or(TClass->OpenToppedIgnoreRangefinding, Rule->IsOpenToppedIgnoreRangefinding)) {
 		int range = weapon->Range;
 		Cargo.For_Each_Attached([&range](FootClass * passenger) {
 			WeaponTypeClass const * primary = passenger->Get_Class_Weapon_Data(0)->Weapon;

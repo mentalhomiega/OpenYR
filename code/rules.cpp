@@ -250,6 +250,7 @@ RulesClass::RulesClass(void) :
 	HarvesterDumpRate(.016),
 	IsHarvesterScanAfterUnload(false),
 	IsDecloakDamagedTargets(true),
+	IsOpenToppedIgnoreRangefinding(false),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -2249,6 +2250,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
 		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
+		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -3917,6 +3919,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HarvesterDumpRate);
 	stream.Serialize(IsHarvesterScanAfterUnload);
 	stream.Serialize(IsDecloakDamagedTargets);
+	stream.Serialize(IsOpenToppedIgnoreRangefinding);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);

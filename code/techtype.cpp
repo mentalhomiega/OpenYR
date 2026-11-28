@@ -405,6 +405,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	AirRangeBonus(0),
 	RadialFireSegments(0),
 	IsOpenTopped(false),
+	OpenToppedIgnoreRangefinding(-1),
 	OpenTransportWeapon(-1),
 	FlightLevel(-1),
 	IsAllowedToStartInMultiplayer(true),
@@ -1574,6 +1575,9 @@ void TechnoTypeClass::Read_Transport_INI(CCINIClass const & ini)
 		OpenTransportDamageMultiplier = ini.Get_Float(Name(), "OpenTransport.DamageMultiplier", 1.0);
 	}
 	IsOpenTopped = ini.Get_Bool(Name(), "OpenTopped", IsOpenTopped);
+	if (ini.Is_Present(Name(), "OpenTopped.IgnoreRangefinding")) {
+		OpenToppedIgnoreRangefinding = ini.Get_Bool(Name(), "OpenTopped.IgnoreRangefinding", false) ? 1 : 0;
+	}
 	OpenTransportWeapon = ini.Get_Int(Name(), "OpenTransportWeapon", OpenTransportWeapon);
 	MaxPassengers = ini.Get_Int(Name(), "Passengers", MaxPassengers);
 	Size = ini.Get_Int(Name(), "Size", Size);
@@ -2584,6 +2588,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OpenTransportDamageMultiplier);
 	stream.Serialize(TurretWeapon);
 	stream.Serialize(IsOpenTopped);
+	stream.Serialize(OpenToppedIgnoreRangefinding);
 	stream.Serialize(OpenTransportWeapon);
 	stream.Serialize(MaxPassengers);
 	stream.Serialize(Size);

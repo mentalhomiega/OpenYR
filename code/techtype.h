@@ -859,6 +859,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The passengers of an open-topped transport fire from inside it; OpenTransportWeapon picks their weapon there.
 		bool IsOpenTopped;
 		int OpenTransportWeapon;
+		// OpenTopped.IgnoreRangefinding (Phobos): 1 or 0 when set, -1 for the [General] value. With it, an open-topped
+		// transport keeps its own weapon range instead of its passengers' shortest.
+		int OpenToppedIgnoreRangefinding;
 
 		/*
 		**	If this is a transporter object (e.g., hovercraft, chinook, APC), then this

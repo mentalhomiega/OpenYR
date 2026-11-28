@@ -34338,6 +34338,38 @@ OpenTopped.DamageMultiplier:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+OpenTopped.IgnoreRangefinding:
+  key: OpenTopped.IgnoreRangefinding
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: OpenToppedIgnoreRangefinding
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsOpenToppedIgnoreRangefinding
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 OpenTopped.RangeBonus:
   key: OpenTopped.RangeBonus
   scopes:

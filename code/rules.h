@@ -2579,6 +2579,8 @@ class RulesClass
 		bool IsHarvesterScanAfterUnload;
 		// DecloakDamagedTargets (Phobos), for warheads that do not set it.
 		bool IsDecloakDamagedTargets;
+		// OpenTopped.IgnoreRangefinding (Phobos), for transport types that do not set it.
+		bool IsOpenToppedIgnoreRangefinding;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The
