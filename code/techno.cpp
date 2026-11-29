@@ -10142,6 +10142,9 @@ void TechnoClass::Kill_Cargo(TechnoClass * source)
 		Cargo.Attached_Object()->Remove_From_Team();
 		FootClass * foot = Cargo.Detach_Object();
 		if (foot != NULL) {
+			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+				DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
+			}
 			foot->Kill_Cargo(foot);
 			foot->Record_The_Kill(source);
 			foot->Delete_Me();
