@@ -445,7 +445,8 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		OccupyPip = ini.Get_PipEnum(Name(), "OccupyPip", OccupyPip);
 		VoiceComment = ini.Get_VocType_List(ini, IniName, "VoiceComment", VoiceComment);
 		IsCyborg = ini.Get_Bool(Name(), "Cyborg", IsCyborg);
-		if (IsCyborg) IsDamageSparks = true;
+		// A Cyborg throws sparks unless the type writes DamageSparks (Ares).
+		if (IsCyborg && !ini.Is_Present(Name(), "DamageSparks")) IsDamageSparks = true;
 		IsFearless = ini.Get_Bool(Name(), "Fearless", IsFearless);
 		IsFraidyCat = ini.Get_Bool(Name(), "Fraidycat", IsFraidyCat);
 		IsCow = ini.Get_Bool(Name(), "IsCow", IsCow);

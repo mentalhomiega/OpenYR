@@ -1680,6 +1680,7 @@ void TechnoTypeClass::Read_Effects_INI(CCINIClass const & ini)
 	RefinerySmokeOffset[3] = ini.Get_Offset(Name(), "RefinerySmokeOffsetFour", RefinerySmokeOffset[3]);
 	NaturalParticleLocation = ini.Get_Offset(Name(), "NaturalParticleLocation", NaturalParticleLocation);
 	DamageParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DamageParticleSystems", DamageParticleSystems);
+	IsDamageSparks = ini.Get_Bool(Name(), "DamageSparks", IsDamageSparks);
 	DamageSmokeOffset = ini.Get_Offset(Name(), "DamageSmokeOffset", DamageSmokeOffset);
 	DamSmkOffScrnRel = ini.Get_Bool(Name(), "DamSmkOffScrnRel", DamSmkOffScrnRel);
 	DestroyParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DestroyParticleSystems", DestroyParticleSystems);

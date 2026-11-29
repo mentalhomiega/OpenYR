@@ -13515,6 +13515,23 @@ DamageSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageSparks:
+  key: DamageSparks
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: IsDamageSparks
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 DamageToFirestormDamageCoefficient:
   key: DamageToFirestormDamageCoefficient
   scopes:
