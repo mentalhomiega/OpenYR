@@ -2130,8 +2130,7 @@ void BulletClass::Split(void)
 		if (target != NULL) {
 			if (AutoTest_Active()) {
 				TechnoClass const * const techno = target->As_TechnoClass();
-				DebugString("AUTOTEST split bomblet at %s%s
-", techno != NULL ? techno->TClass->Name() : "a cell", techno != NULL && techno == Payback ? " (the firer)" : "");
+				DebugString("AUTOTEST split bomblet at %s%s\n", techno != NULL ? techno->TClass->Name() : "a cell", techno != NULL && techno == Payback ? " (the firer)" : "");
 			}
 			const BulletTypeClass * btype = weapon->Bullet;
 			BulletClass * bullet = Create_Bullet(btype, target, Payback, weapon->Attack, weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
