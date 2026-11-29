@@ -371,7 +371,8 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(IniName, "Bolt.ParticleSystem")) {
 			char sparks[64] = "";
 			ini.Get_String(IniName, "Bolt.ParticleSystem", "", sparks, sizeof(sparks));
-			ParticleSystemType const system = ParticleSystemTypeClass::From_Name(sparks);
+			// "none" starts no system, where From_Name would make a type of that name.
+			ParticleSystemType const system = stricmp(sparks, "none") == 0 ? PARTSYS_NONE : ParticleSystemTypeClass::From_Name(sparks);
 			BoltParticleSystem = (system != PARTSYS_NONE) ? ParticleSystemTypes[system] : NULL;
 			HasBoltParticleSystem = true;
 		}
