@@ -9024,6 +9024,23 @@ Carryall:
       source: code/airctype.cpp
       guard: null
     level: AircraftTypeClass
+Carryall.Allowed:
+  key: Carryall.Allowed
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: CarryallAllowed
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 Category:
   key: Category
   scopes:

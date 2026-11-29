@@ -100,6 +100,7 @@
 #include "airctype.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
 #include "bullet.h"
@@ -1453,7 +1454,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 				House->Is_Ally(target) &&
 				(!target->Is_Techno() || target->Owner_HouseClass()->Is_Ally(this))
 				&& target->RTTI == RTTI_UNIT
-				&& ((UnitClass *)target)->Class->IsTotable) {
+				&& Can_Tote((UnitClass const *)target)) {
 				DebugString("Do_MISSION_MOVE_Carryall - VALIDATE_LZ - target != NULL\n");
 				if (Contact_With_Whom() != target) {
 					Transmit_Message(RADIO_OVER_OUT);
@@ -2049,6 +2050,23 @@ void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * t
 }
 
 
+/// <summary>
+/// Whether this carryall may lift the vehicle: its Totable, and its Carryall.Allowed, which under Ares rules refuses an
+/// Organic=yes or NonVehicle=yes vehicle when it is not written.
+/// </summary>
+bool AircraftClass::Can_Tote(UnitClass const * unit) const
+{
+	UnitTypeClass const * type = unit->Class;
+	if (!type->IsTotable) {
+		return(false);
+	}
+	if (type->CarryallAllowed >= 0) {
+		return(type->CarryallAllowed != 0);
+	}
+	return(!Are_Ares_Rules() || (!type->IsOrganic && !type->IsNonVehicle));
+}
+
+
 /***********************************************************************************************
  * AircraftClass::What_Action -- Determines what action to perform.                            *
  *                                                                                             *
@@ -2074,7 +2092,7 @@ ActionType AircraftClass::What_Action(ObjectClass const * target, bool disallow_
 		if (action == ACTION_SELECT || action == ACTION_NONE) {
 			if (House->Is_Ally(target)) {
 				if (!target->Is_Techno() || target->Owner_HouseClass()->Is_Ally(this)) {
-					if (!Cargo.Is_Something_Attached() && target->RTTI == RTTI_UNIT && ((UnitClass const *)target)->Class->IsTotable) {
+					if (!Cargo.Is_Something_Attached() && target->RTTI == RTTI_UNIT && Can_Tote((UnitClass const *)target)) {
 						action = ACTION_TOTE;
 					}
 				}
@@ -3031,7 +3049,7 @@ bool AircraftClass::Cell_Seems_Ok(Cell const & cell, bool strict) const
 		}
 	}
 
-	bool is_toting = (Class->IsCarryall && NavCom != NULL && NavCom->RTTI == RTTI_UNIT && ((UnitClass const *)NavCom)->Class->IsTotable);
+	bool is_toting = (Class->IsCarryall && NavCom != NULL && NavCom->RTTI == RTTI_UNIT && Can_Tote((UnitClass const *)NavCom));
 
 	/*
 	**	Make sure that no other aircraft are heading to the selected location. If they

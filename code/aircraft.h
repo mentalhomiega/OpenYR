@@ -116,6 +116,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		bool Convert_To(AircraftTypeClass const * type);
 		virtual char const * Full_Name(void) const override;
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const override;
+		bool Can_Tote(UnitClass const * unit) const;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		virtual FacingType Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) const override;
 		AbstractClass * Good_Fire_Location(AbstractClass * target) const;

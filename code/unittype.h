@@ -155,6 +155,9 @@ class UnitTypeClass : public TechnoTypeClass
 		 */
 		bool IsTotable;
 
+		// Carryall.Allowed (Ares): 1 or 0 when written; -1 leaves Ares rules refusing Organic=yes and NonVehicle=yes vehicles.
+		int CarryallAllowed;
+
 		/*
 		 * If this type is the small visceroid, then this flag will be true. A small
 		 * visceroid crawls where it pleases, walks through others of its own kind, and

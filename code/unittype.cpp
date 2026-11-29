@@ -127,6 +127,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	IsUseTurretShadow(false),
 	IsTooBigToFitUnderBridge(false),
 	IsTotable(true),
+	CarryallAllowed(-1),
 	IsSmallVisceroid(false),
 	IsLargeVisceroid(false),
 	IsCarriesCrate(false),
@@ -417,6 +418,9 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		IsTurretBob = ini.Get_Bool(Name(), "TurretBob", IsTurretBob);
 		IsTooBigToFitUnderBridge = ini.Get_Bool(Name(), "TooBigToFitUnderBridge", IsTooBigToFitUnderBridge);
 		IsTotable = ini.Get_Bool(Name(), "Totable", IsTotable);
+		if (ini.Is_Present(Name(), "Carryall.Allowed")) {
+			CarryallAllowed = ini.Get_Bool(Name(), "Carryall.Allowed", true) ? 1 : 0;
+		}
 
 		HalfDamageSmokeLocation = ini.Get_Point(Name(), "HalfDamageSmokeLocation", HalfDamageSmokeLocation);
 
@@ -684,6 +688,7 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsUseTurretShadow);
 	stream.Serialize(IsTooBigToFitUnderBridge);
 	stream.Serialize(IsTotable);
+	stream.Serialize(CarryallAllowed);
 	stream.Serialize(IsSmallVisceroid);
 	stream.Serialize(IsLargeVisceroid);
 	stream.Serialize(IsCarriesCrate);
