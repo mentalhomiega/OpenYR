@@ -1296,6 +1296,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		 */
 		bool IsTiberiumHeal;
 
+		// Harvester.LongScan (Ares): how far in cells this ore gatherer looks for a new ore field, below 0 for the [General] distance.
+		int HarvesterLongScan;
+
 		/*
 		 * If this object must come to a halt before it may cloak again, then this flag will be
 		 * true. It is what keeps a cloaking unit exposed for as long as it keeps moving.

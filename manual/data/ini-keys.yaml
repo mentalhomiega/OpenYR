@@ -22745,6 +22745,23 @@ Harvester:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Harvester.LongScan:
+  key: Harvester.LongScan
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: HarvesterLongScan
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 HarvesterDumpRate:
   key: HarvesterDumpRate
   scopes:

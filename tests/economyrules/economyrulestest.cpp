@@ -179,6 +179,15 @@ void Test_Harvester_Target(void)
 	Check(as_documented, "HarvestersPerRefinery=2,2,1 keeps 6, 6, 3 and 0 gatherers for 3 refineries at slots 0 to 3");
 }
 
+
+void Test_Harvester_Cells(void)
+{
+	Check(EconomyRules::Harvester_Cells(-1, 32 * 256) == 32, "an unset type key keeps the [General] distance in cells");
+	Check(EconomyRules::Harvester_Cells(-1, 6 * 256 + 128) == 6, "the [General] distance is cut to whole cells");
+	Check(EconomyRules::Harvester_Cells(10, 32 * 256) == 10, "a type key replaces the [General] distance");
+	Check(EconomyRules::Harvester_Cells(0, 32 * 256) == 0, "a type key of 0 is a distance of 0");
+}
+
 }
 
 
@@ -190,6 +199,7 @@ int main(void)
 	Test_Purifier_Single_Precision();
 	Test_Difficulty_Entry();
 	Test_Harvester_Target();
+	Test_Harvester_Cells();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

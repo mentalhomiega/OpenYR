@@ -17,6 +17,7 @@
 #include "builtype.h"
 #include "cell.h"
 #include "dbgprint.h"
+#include "economyrules.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -563,7 +564,7 @@ void SlaveManagerClass::Miner_Seeking(void)
 		MinerStatus = MINER_MOVING;
 		return;
 	}
-	Cell const ore = Find_Ore(Rule->SlaveMinerLongScan / CELL_LEPTON_W);
+	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	if (spot == CELL_NONE) {
 		Go_Idle();
@@ -648,7 +649,7 @@ void SlaveManagerClass::Miner_Working(void)
 		Release_Slaves();
 		return;
 	}
-	Cell const ore = Find_Ore(Rule->SlaveMinerLongScan / CELL_LEPTON_W);
+	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	Cell const here = Dock_Cell();
 	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= Rule->SlaveMinerScanCorrection / CELL_LEPTON_W) {

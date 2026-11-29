@@ -470,6 +470,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsTargetLaser(false),
 	IsImmuneToVeins(false),
 	IsTiberiumHeal(false),
+	HarvesterLongScan(-1),
 	IsCloakStop(false),
 	IsTrain(false),
 	IsDropship(false),
@@ -1329,6 +1330,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsOmniHealer = ini.Get_Bool(Name(), "OmniHealer", IsOmniHealer);
 	IsDisableable = ini.Get_Bool(Name(), "Disableable", IsDisableable);
 	IsTiberiumHeal = ini.Get_Bool(Name(), "TiberiumHeal", IsTiberiumHeal);
+	HarvesterLongScan = ini.Get_Int(Name(), "Harvester.LongScan", HarvesterLongScan);
 	IsImmuneToVeins = ini.Get_Bool(Name(), "ImmuneToVeins", IsImmuneToVeins);
 	if (ini.Is_Present(Name(), "ImmuneToEMP")) {
 		IsImmuneToEMP = ini.Get_Bool(Name(), "ImmuneToEMP", false);
@@ -2661,6 +2663,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsImmuneToVeins);
 	stream.Serialize(IsImmuneToEMP);
 	stream.Serialize(IsTiberiumHeal);
+	stream.Serialize(HarvesterLongScan);
 	stream.Serialize(IsCloakStop);
 	stream.Serialize(IsTrain);
 	stream.Serialize(IsDropship);

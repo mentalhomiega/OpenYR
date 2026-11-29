@@ -130,6 +130,7 @@
 #include "objectkeyrules.h"
 #include "draw.h"
 #include "drive.h"
+#include "economyrules.h"
 #include "emissive.h"
 #include "emissive_surface.h"
 #include "fog.h"
@@ -4398,9 +4399,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				IsHarvesting = false;
 				bool ok = false;
 				if (Class->IsToVeinHarvest) {
-					ok = Goto_Weed(Rule->TiberiumLongScan / CELL_LEPTON_W);
+					ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				} else {
-					ok = Goto_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W);
+					ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				}
 				if (ok) {
 					IsHarvesting = true;

@@ -57,4 +57,11 @@ namespace EconomyRules
 	{
 		return(refinery_buildable ? per_refinery * refineries : slave_miners);
 	}
+
+	// The distance in cells of an ore gatherer's scan (Ares Harvester.*): the type's own setting when it writes one, 0 or
+	// more, else the [General] distance, which the rules hold in leptons (256 to a cell) and gamemd cuts to whole cells.
+	inline int Harvester_Cells(int type_cells, int rule_leptons)
+	{
+		return(type_cells >= 0 ? type_cells : rule_leptons / 256);
+	}
 }
