@@ -68,6 +68,8 @@ class PhobosEffectsClass
 		// A critical hit chance after the Crit.Multiplier and Crit.ExtraChance of the active effects that allow the warhead.
 		double Crit_Chance(double chance, WarheadTypeClass const * warhead) const;
 		bool Meets_Requirements(EffectRequirementRules const & rules, TechnoClass const * firer, AbstractClass const * source) const;
+		// The LaserTrail.Type of each instance that has one, in instance order, working or not.
+		std::vector<int> Laser_Trail_Types(void) const;
 
 	private:
 		struct EffectStruct

@@ -17,6 +17,7 @@
 #include "conquer.h"
 #include "findmake.h"
 #include "infatype.h"
+#include "lasertrail.h"
 #include "mission.h"
 #include "namedtypes.h"
 #include "phobostarget.h"
@@ -227,6 +228,7 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 
 	IsDisableWeapons = ini.Get_Bool(section, "DisableWeapons", IsDisableWeapons);
 	IsUnkillable = ini.Get_Bool(section, "Unkillable", IsUnkillable);
+	LaserTrailType = Get_Laser_Trail_Type(ini, section, "LaserTrail.Type", LaserTrailType);
 	Groups = Get_Effect_Group_List(ini, section, "Groups", Groups);
 
 	IsRestrictedArmorMultiplier = ArmorMultiplierHitAnim.Count() > 0 || (ArmorMultiplier != 1.0
@@ -312,6 +314,7 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CritDisallowWarheads);
 	stream.Serialize(IsDisableWeapons);
 	stream.Serialize(IsUnkillable);
+	stream.Serialize(LaserTrailType);
 	stream.Serialize(Groups);
 	stream.Serialize(IsRestrictedArmorMultiplier);
 }

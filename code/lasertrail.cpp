@@ -152,19 +152,29 @@ void LaserTrailsClass::Extend(LaserTrailTypeClass const & type, std::optional<Co
 /// </summary>
 void LaserTrailsClass::Update_Techno(TechnoClass const * techno)
 {
-	std::vector<LaserTrailMount> const & mounts = techno->TClass->LaserTrails;
-	if (mounts.empty()) {
+	std::vector<LaserTrailMount> const & own = techno->TClass->LaserTrails;
+	std::vector<int> const effects = techno->AttachedEffects.Phobos.Laser_Trail_Types();
+	size_t const count = own.size() + effects.size();
+	if (count == 0) {
+		Last.clear();
 		return;
 	}
-	if (Last.size() != mounts.size() || techno->IsInLimbo) {
-		Last.assign(mounts.size(), std::nullopt);
-		if (techno->IsInLimbo) {
-			return;
-		}
+	if (techno->IsInLimbo) {
+		Last.assign(count, std::nullopt);
+		return;
 	}
+	// The attached effects' trails follow the type's own; as they all start at the centre, an effect that ends only
+	// moves the later ones' last points between trails at the same place.
+	Last.resize(count);
 
-	for (size_t index = 0; index < mounts.size(); index++) {
-		LaserTrailTypeClass const * const type = Laser_Trail_Type(mounts[index].Type);
+	for (size_t index = 0; index < count; index++) {
+		LaserTrailMount mount;
+		if (index < own.size()) {
+			mount = own[index];
+		} else {
+			mount.Type = effects[index - own.size()];
+		}
+		LaserTrailTypeClass const * const type = Laser_Trail_Type(mount.Type);
 		if (type == nullptr) {
 			continue;
 		}
@@ -176,7 +186,7 @@ void LaserTrailsClass::Update_Techno(TechnoClass const * techno)
 				hidden = !Map[techno->Get_Cell()].Is_Sensed(PlayerPtr);
 			}
 		}
-		Coord const at = techno->FLH_Coord(mounts[index].FLH, mounts[index].IsOnTurret);
+		Coord const at = techno->FLH_Coord(mount.FLH, mount.IsOnTurret);
 		if (techno->Cloak == UNCLOAKING && !type->IsCloakVisible) {
 			Last[index] = at;
 		} else {

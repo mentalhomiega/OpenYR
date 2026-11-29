@@ -138,6 +138,8 @@ class EffectTypeClass
 
 		bool IsDisableWeapons = false;
 		bool IsUnkillable = false;
+		// A laser trail type number, drawn from the object's centre while it holds the effect, or -1.
+		int LaserTrailType = -1;
 		// Numbers in the effect group name list.
 		std::vector<int> Groups;
 

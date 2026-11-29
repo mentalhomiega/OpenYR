@@ -1014,6 +1014,19 @@ bool Effect_Requirements_Allow(EffectRequirementRules const & rules, WarheadType
 }
 
 
+std::vector<int> PhobosEffectsClass::Laser_Trail_Types(void) const
+{
+	std::vector<int> types;
+	for (EffectStruct const & effect : Effects) {
+		int const type = effect.Kind().LaserTrailType;
+		if (type >= 0) {
+			types.push_back(type);
+		}
+	}
+	return(types);
+}
+
+
 void PhobosEffectsClass::Remove_Types(TechnoClass * owner, EffectAttachRules const & rules, std::vector<int> const & types)
 {
 	for (size_t index = 0; index < types.size(); index++) {
