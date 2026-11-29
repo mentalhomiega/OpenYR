@@ -302,6 +302,7 @@ RulesClass::RulesClass(void) :
 	RepairStep(5),
 	RepairPercent(.25),
 	IRepairStep(1),
+	URepairStep(-1),
 	CampaignMoneyDeltaEasy(5000),
 	CampaignMoneyDeltaHard(-5000),
 	RepairRate(.016),
@@ -2255,6 +2256,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		RepairPercent = ini.Get_Float(GENERAL, "RepairPercent", RepairPercent);
 		RepairStep = ini.Get_Int(GENERAL, "RepairStep", RepairStep);
 		IRepairStep = ini.Get_Int(GENERAL, "IRepairStep", IRepairStep);
+		URepairStep = ini.Get_Int(GENERAL, "URepairStep", URepairStep);
 		CampaignMoneyDeltaEasy = ini.Get_Int(GENERAL, "CampaignMoneyDeltaEasy", CampaignMoneyDeltaEasy);
 		CampaignMoneyDeltaHard = ini.Get_Int(GENERAL, "CampaignMoneyDeltaHard", CampaignMoneyDeltaHard);
 		RepairRate = ini.Get_Float(GENERAL, "RepairRate", RepairRate);
@@ -3956,6 +3958,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RepairStep);
 	stream.Serialize(RepairPercent);
 	stream.Serialize(IRepairStep);
+	stream.Serialize(URepairStep);
 	stream.Serialize(CampaignMoneyDeltaEasy);
 	stream.Serialize(CampaignMoneyDeltaHard);
 	stream.Serialize(RepairRate);

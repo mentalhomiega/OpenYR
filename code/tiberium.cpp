@@ -127,6 +127,7 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		HealDelay = ini.Get_Float(IniName, "Heal.Delay", HealDelay);
 		HealStep = ini.Get_Int(IniName, "Heal.Step", HealStep);
 		HealIStep = ini.Get_Int(IniName, "Heal.IStep", HealIStep);
+		HealUStep = ini.Get_Int(IniName, "Heal.UStep", HealUStep);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:

@@ -23256,6 +23256,23 @@ Heal.Step:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Heal.UStep:
+  key: Heal.UStep
+  scopes:
+  - applies_to: *id042
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: TiberiumClass
+      member: HealUStep
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 HealCrateSound:
   key: HealCrateSound
   scopes:
@@ -53600,6 +53617,24 @@ URepairRate:
       default_candidate: '.016'
       declared_in: RulesClass
       member: URepairRate
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+URepairStep:
+  key: URepairStep
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: RulesClass
+      member: URepairStep
       source: code/rules.cpp
       guard: null
     level: RulesClass

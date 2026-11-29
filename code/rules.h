@@ -2723,6 +2723,8 @@ class RulesClass
 		int RepairStep;
 		double RepairPercent;
 		int IRepairStep;
+		// URepairStep (Ares): the vehicle heal step on tiberium, below 0 for RepairStep.
+		int URepairStep;
 
 		// Credits a campaign house with PlayerControl=yes gains (or loses) on Easy and on Hard, at the scenario's start.
 		int CampaignMoneyDeltaEasy;
