@@ -1014,6 +1014,7 @@ int BulletClass::Shape_Number(void) const
 
 	if (!Class->IsFaceless) {
 		shapenum = UnitClass::BodyShape[DirType(std::atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
+		shapenum = ProjectileRules::Rotating_Frame(shapenum, Class->AnimLength, Class->AnimRate, Frame);
 	}
 
 	if (Class->AnimLow || Class->AnimHigh) {

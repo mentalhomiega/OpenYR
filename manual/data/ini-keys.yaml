@@ -3787,6 +3787,23 @@ AnimIdle:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+AnimLength:
+  key: AnimLength
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '1'
+      declared_in: BulletTypeClass
+      member: AnimLength
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
 AnimList:
   key: AnimList
   scopes:
