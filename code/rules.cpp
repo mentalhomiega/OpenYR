@@ -2246,6 +2246,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsDegradeEnabled = ini.Get_Bool(GENERAL, "Degrade.Enabled", IsDegradeEnabled);
 		DegradePercentage = ini.Get_Float(GENERAL, "Degrade.Percentage", DegradePercentage);
 		DegradeAmountNormal = ini.Get_Int(GENERAL, "Degrade.AmountNormal", DegradeAmountNormal);
+		DegradeAmountConsumer = ini.Get_Int(GENERAL, "Degrade.AmountConsumer", DegradeAmountConsumer);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
 		RefundPercent = ini.Get_Float(GENERAL, "RefundPercent", RefundPercent);
 		RepairPercent = ini.Get_Float(GENERAL, "RepairPercent", RepairPercent);

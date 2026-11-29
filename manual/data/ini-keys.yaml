@@ -14322,6 +14322,24 @@ Degenerates:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+Degrade.AmountConsumer:
+  key: Degrade.AmountConsumer
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '1'
+      declared_in: RulesClass
+      member: DegradeAmountConsumer
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Degrade.AmountNormal:
   key: Degrade.AmountNormal
   scopes:
