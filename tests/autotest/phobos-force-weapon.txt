@@ -1,0 +1,20 @@
+; ForceWeapon.* (Phobos) replaces an object's usual weapon choice against some targets. The overlay
+; phobos-force-weapon.ini gives the Grizzly tank a cannon and a gun with the same warhead, ForceWeapon.InRange=1 with
+; ForceWeapon.InRange.Overrides=3, and ForceWeapon.Infantry=1. One Grizzly attacks a soldier 6 cells away, then a Rhino
+; tank 2 cells away, then a Rhino tank 6 cells away.
+; Expected: "fire frame ... MTNK weapon TestFwGun ... at E1" lines from frame 60, "MTNK weapon TestFwGun ... at HTNK"
+;   lines from frame 140, and "MTNK weapon TestFwCannon ... at HTNK" lines from frame 220. Without the ForceWeapon
+;   keys every MTNK line names TestFwCannon.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-force-weapon.txt -Seconds 50 -Filter "AUTOTEST fire frame|AUTOTEST   forceattack|Exception"
+10 rules phobos-force-weapon.ini
+20 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 56 30
+44 enemy E1 62 30
+45 enemy HTNK 56 32
+46 enemy HTNK 56 24
+60 forceattack MTNK 62 30
+140 forceattack MTNK 56 32
+220 forceattack MTNK 56 24
+320 quit

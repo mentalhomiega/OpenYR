@@ -350,6 +350,8 @@ The effectiveness terms and every range test in the rejection table use the weap
 - Against an object on the ground elsewhere, `LandTargeting=2` picks the secondary.
 - Against an object in the air, the secondary is used when its projectile is `AA=yes`.
 
+The Phobos [`ForceWeapon` keys](/systems/forced-weapons/) of the object's type are tested before this list and before the gattling, open-topped, overpowered, `Airstrike` and drain weapon rules, and a weapon they force decides.
+
 The primary slot does not always hold [`Primary`](/keys/primary/). An elite object uses its [`ElitePrimary`](/keys/eliteprimary/) weapon in that slot when it has one, and a building's plugged-in upgrades can replace the weapon in either case; [the elite weapons](/systems/veterancy/#the-elite-weapons) covers both. On this page, "primary weapon" means whatever weapon that slot holds.
 
 ## Picking the winner

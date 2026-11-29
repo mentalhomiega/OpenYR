@@ -23177,6 +23177,123 @@ ForbiddenHouses:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+ForceAAWeapon.Aircraft:
+  key: ForceAAWeapon.Aircraft
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AAAircraft
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceAAWeapon.InRange:
+  key: ForceAAWeapon.InRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AAInRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceAAWeapon.InRange.ApplyRangeModifiers:
+  key: ForceAAWeapon.InRange.ApplyRangeModifiers
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.AAInRangeApplyRangeModifiers
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsForceAAWeaponInRangeApplyRangeModifiers
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+ForceAAWeapon.InRange.Overrides:
+  key: ForceAAWeapon.InRange.Overrides
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AAInRangeOverrides
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceAAWeapon.Infantry:
+  key: ForceAAWeapon.Infantry
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AAInfantry
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceAAWeapon.Units:
+  key: ForceAAWeapon.Units
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AAUnits
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 ForceBigCraters:
   key: ForceBigCraters
   scopes:
@@ -23337,6 +23454,274 @@ ForceShieldRadius:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ForceWeapon.Aircraft:
+  key: ForceWeapon.Aircraft
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Aircraft
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Buildings:
+  key: ForceWeapon.Buildings
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Buildings
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Cloaked:
+  key: ForceWeapon.Cloaked
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Cloaked
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Defenses:
+  key: ForceWeapon.Defenses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Defenses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Disguised:
+  key: ForceWeapon.Disguised
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Disguised
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.InRange:
+  key: ForceWeapon.InRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.InRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.InRange.ApplyRangeModifiers:
+  key: ForceWeapon.InRange.ApplyRangeModifiers
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.InRangeApplyRangeModifiers
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsForceWeaponInRangeApplyRangeModifiers
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+ForceWeapon.InRange.Overrides:
+  key: ForceWeapon.InRange.Overrides
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.InRangeOverrides
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.InRange.TechnoOnly:
+  key: ForceWeapon.InRange.TechnoOnly
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.InRangeTechnoOnly
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsForceWeaponInRangeTechnoOnly
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+ForceWeapon.Infantry:
+  key: ForceWeapon.Infantry
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Infantry
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Naval.Decloaked:
+  key: ForceWeapon.Naval.Decloaked
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.NavalDecloaked
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Naval.Units:
+  key: ForceWeapon.Naval.Units
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.NavalUnits
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.UnderEMP:
+  key: ForceWeapon.UnderEMP
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.UnderEMP
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ForceWeapon.Units:
+  key: ForceWeapon.Units
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Units
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 Foundation:
   key: Foundation
   scopes:
