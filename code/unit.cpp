@@ -445,7 +445,7 @@ void UnitClass::Tunnel_AI(void)
 
 		DirType direction_temp;
 		DirType direction = direction_temp.Direction(Center_Coord(), LastTubeCoord);
-		int speed = (int)(Class->MaxSpeed * 1.5);
+		int speed = (int)(static_cast<int>(Class->MaxSpeed) * 1.5);
 
 		Coord exit(tube->Exit);
 		Coord enter(tube->Enter);

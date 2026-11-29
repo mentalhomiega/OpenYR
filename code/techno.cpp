@@ -12562,7 +12562,7 @@ Coord TechnoClass::Predict_Target_Coord(void) const
 				int distance = Distance(TarCom);
 				WeaponTypeClass const * weapon = PrimaryWeapon;
 				if (weapon != NULL) {
-					int travel = (distance / (weapon->MaxSpeed * 0.9) * speed);
+					int travel = (distance / (static_cast<int>(weapon->MaxSpeed) * 0.9) * speed);
 					double dir = unit->PrimaryFacing.Current().As_Radian();
 					coord.Y -= std::sin(dir) * travel;
 					coord.X += std::cos(dir) * travel;

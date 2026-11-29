@@ -1716,7 +1716,7 @@ void FlyLocomotionClass::Tumble(void)
 /// <returns>Returns with the distance the aircraft will cover in one game frame.</returns>
 int FlyLocomotionClass::Apparent_Speed(void)
 {
-	return(LinkedTo->TClass->MaxSpeed * CurrentSpeed);
+	return(static_cast<int>(LinkedTo->TClass->MaxSpeed) * CurrentSpeed);
 }
 
 
