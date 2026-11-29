@@ -159,6 +159,7 @@ class UnitTypeClass : public TechnoTypeClass
 		int CarryallAllowed;
 
 		// HunterSeeker.* (Ares): a hunter seeker's own flight settings, each below 0 for the [General] HunterSeeker* setting.
+		int HunterSeekerAscentSpeed;	// the climb per frame to a higher flight level
 		int HunterSeekerEmergeSpeed;	// the climb per frame when it leaves its launch site
 
 		/*

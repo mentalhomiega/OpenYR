@@ -23396,6 +23396,23 @@ HunterSeeker:
       source: code/side.cpp
       guard: null
     level: SideClass
+HunterSeeker.AscentSpeed:
+  key: HunterSeeker.AscentSpeed
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: HunterSeekerAscentSpeed
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 HunterSeeker.Buildings:
   key: HunterSeeker.Buildings
   scopes:

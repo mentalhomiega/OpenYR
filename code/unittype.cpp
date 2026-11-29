@@ -128,6 +128,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	IsTooBigToFitUnderBridge(false),
 	IsTotable(true),
 	CarryallAllowed(-1),
+	HunterSeekerAscentSpeed(-1),
 	HunterSeekerEmergeSpeed(-1),
 	IsSmallVisceroid(false),
 	IsLargeVisceroid(false),
@@ -422,6 +423,7 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(Name(), "Carryall.Allowed")) {
 			CarryallAllowed = ini.Get_Bool(Name(), "Carryall.Allowed", true) ? 1 : 0;
 		}
+		HunterSeekerAscentSpeed = ini.Get_Int(Name(), "HunterSeeker.AscentSpeed", HunterSeekerAscentSpeed);
 		HunterSeekerEmergeSpeed = ini.Get_Int(Name(), "HunterSeeker.EmergeSpeed", HunterSeekerEmergeSpeed);
 
 		HalfDamageSmokeLocation = ini.Get_Point(Name(), "HalfDamageSmokeLocation", HalfDamageSmokeLocation);
@@ -691,6 +693,7 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsTooBigToFitUnderBridge);
 	stream.Serialize(IsTotable);
 	stream.Serialize(CarryallAllowed);
+	stream.Serialize(HunterSeekerAscentSpeed);
 	stream.Serialize(HunterSeekerEmergeSpeed);
 	stream.Serialize(IsSmallVisceroid);
 	stream.Serialize(IsLargeVisceroid);

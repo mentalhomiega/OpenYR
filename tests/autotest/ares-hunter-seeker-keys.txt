@@ -1,7 +1,9 @@
 ; The HunterSeeker.* vehicle keys (Ares) with the overlay ares-hunter-seeker-keys.ini. The player's test hunter seeker (HSTEST,
 ; on the Fly locomotor) at 50,40 is sent at a computer power plant (GAPOWR) at 66,40, and its height is logged every 5 frames.
 ; Expected: while it lifts off, the height lines climb 2 leptons a frame (10 between lines, HunterSeeker.EmergeSpeed=2) instead of
-; the [General] 6. The vehicle type is made for this test (Image=SCHP), so check first that it lifts off at all.
+; the [General] 6.
+; After lift-off, each climb to a higher flight level is at most 20 leptons a frame (HunterSeeker.AscentSpeed) instead of 40.
+; The vehicle type is made for this test (Image=SCHP), so check first that it lifts off at all.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-hunter-seeker-keys.txt -Seconds 60 -Filter "AUTOTEST   (height|where|own)|AUTOTEST forceattack|Exception"
 10 rules ares-hunter-seeker-keys.ini
 30 command CenterBase

@@ -688,7 +688,7 @@ void FlyLocomotionClass::Movement_AI(void)
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
 				int climb = FlightLevel - current_height;
-				climb = std::min(Rule->HunterSeekerAscentSpeed, climb);
+				climb = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerAscentSpeed, Rule->HunterSeekerAscentSpeed), climb);
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			}
 		} else {
