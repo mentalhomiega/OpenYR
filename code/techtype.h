@@ -563,6 +563,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The multiplier on how long an EM pulse stuns this object (Ares EMP.Modifier).
 		double EMPModifier;
 
+		// How much of the factory plants' price bonus this type gets: 1.0 all of it, 0.0 none (Ares FactoryPlant.Multiplier).
+		double FactoryPlantMultiplier;
+
 		/*
 		 * The longest stun the object survives: above a positive value an EM pulse destroys it, above
 		 * the size of a negative value only while it is in the air, and 0 never (Ares EMP.Threshold,

@@ -15,6 +15,7 @@
 
 #include "productionrules.h"
 
+#include <cmath>
 #include <cstdio>
 
 namespace {
@@ -155,6 +156,18 @@ void Test_Build_Time_Keys(void)
 }
 
 
+void Test_Plant_Multiplier(void)
+{
+	// The Ares page's example: a bonus of 0.6 at a multiplier of 0.5 makes the price 80%.
+	Check(std::fabs(ProductionRules::Scaled_Plant_Bonus(0.6, 0.5) - 0.8) < 1e-12, "half the effect of a 0.6 bonus is 0.8");
+	Check(ProductionRules::Scaled_Plant_Bonus(0.6, 1.0) == 0.6, "a multiplier of 1 keeps the bonus exactly");
+	Check(ProductionRules::Scaled_Plant_Bonus(0.36, 1.0) == 0.36, "two plants' 0.36 is kept exactly at 1");
+	Check(ProductionRules::Scaled_Plant_Bonus(0.6, 0.0) == 1.0, "a multiplier of 0 cancels the bonus");
+	Check(ProductionRules::Scaled_Plant_Bonus(0.75, -1.0) == 1.25, "a multiplier of -1 reverses the bonus");
+	Check(ProductionRules::Scaled_Plant_Bonus(1.0, 0.5) == 1.0, "no bonus stays no bonus");
+}
+
+
 int main(void)
 {
 	Test_Defaults();
@@ -164,6 +177,7 @@ int main(void)
 	Test_Zero_Speed();
 	Test_Single_Precision();
 	Test_Build_Time_Keys();
+	Test_Plant_Multiplier();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

@@ -174,6 +174,7 @@
 #include "mpmode.h"
 #include "overtype.h"
 #include "playerdisplay.h"
+#include "productionrules.h"
 #include "quarry.h"
 #include "revent.h"
 #include "rules.h"
@@ -2328,7 +2329,7 @@ double HouseClass::Country_Build_Time_Multiplier(TechnoTypeClass const * type) c
 
 /// <summary>
 /// Fetches the bonus of every factory plant this house has on the map for the type's category,
-/// as HouseClass::Plant_Cost_Multiplier (0x50BEB0) reads it.
+/// as HouseClass::Plant_Cost_Multiplier (0x50BEB0) reads it, scaled by the type's FactoryPlant.Multiplier (Ares).
 /// </summary>
 double HouseClass::Plant_Cost_Multiplier(TechnoTypeClass const * type) const
 {
@@ -2345,7 +2346,7 @@ double HouseClass::Plant_Cost_Multiplier(TechnoTypeClass const * type) const
 			multiplier *= bonus[category];
 		}
 	}
-	return(multiplier);
+	return(ProductionRules::Scaled_Plant_Bonus(multiplier, type->FactoryPlantMultiplier));
 }
 
 

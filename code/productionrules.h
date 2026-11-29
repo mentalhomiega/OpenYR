@@ -42,6 +42,16 @@ namespace ProductionRules
 		return(type_value >= 0 ? type_value : rule_value);
 	}
 
+	// A factory plant price factor with its effect scaled by a type's FactoryPlant.Multiplier (Ares): 1.0 keeps the factor
+	// unchanged, 0.0 cancels it and -1.0 reverses it. The multiplier works on the total of all the house's plants.
+	inline double Scaled_Plant_Bonus(double bonus, double multiplier)
+	{
+		if (multiplier == 1.0) {
+			return(bonus);
+		}
+		return(1.0 - (1.0 - bonus) * multiplier);
+	}
+
 	// The unmodified build time in frames of an object costing cost credits, at speed minutes per 1000 credits, cut to a whole number.
 	inline int Base_Build_Time(int cost, double speed, int frames_per_minute)
 	{

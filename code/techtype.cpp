@@ -289,6 +289,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsPromoteIncludePassengers(false),
 	IsHealthBarHidden(false),
 	EMPModifier(1.0),
+	FactoryPlantMultiplier(1.0),
 	EMPThreshold(0),
 	IsCanBeReversed(true),
 	KeepAlive(-1),
@@ -1291,6 +1292,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsVehicleThiefAllowed = ini.Get_Bool(Name(), "VehicleThief.Allowed", IsVehicleThiefAllowed);
 	IsCanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", IsCanBeDriven);
 	EMPModifier = ini.Get_Float(Name(), "EMP.Modifier", EMPModifier);
+	FactoryPlantMultiplier = ini.Get_Double(Name(), "FactoryPlant.Multiplier", FactoryPlantMultiplier);
 	IsCanBeReversed = ini.Get_Bool(Name(), "CanBeReversed", IsCanBeReversed);
 
 	char value[64];
@@ -2397,6 +2399,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPromoteIncludePassengers);
 	stream.Serialize(IsHealthBarHidden);
 	stream.Serialize(EMPModifier);
+	stream.Serialize(FactoryPlantMultiplier);
 	stream.Serialize(EMPThreshold);
 	stream.Serialize(AttachEffect);
 	stream.Serialize(IsCanBeReversed);

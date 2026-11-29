@@ -19494,6 +19494,23 @@ FactoryPlant:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+FactoryPlant.Multiplier:
+  key: FactoryPlant.Multiplier
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: FactoryPlantMultiplier
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 FadeOut:
   key: FadeOut
   scopes:

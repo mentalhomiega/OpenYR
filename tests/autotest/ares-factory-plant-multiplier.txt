@@ -1,0 +1,16 @@
+; FactoryPlant.Multiplier (Ares) with the overlay ares-factory-plant-multiplier.ini, for a Soviet player who gets an Industrial
+; Plant (NAINDP; UnitsCostBonus is 0.75 in stock rules). Expected after the plant stands: the `price HTNK` line (Rhino tank,
+; multiplier 0.5) shows its listed price times 0.875, half the 25% discount; `price HTK` (Flak Track, multiplier 0) shows its
+; listed price; `price DRON` (Terror Drone, no key) shows its listed price times 0.75, as in stock rules. Before the plant all
+; three show their listed prices.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-factory-plant-multiplier.txt -Country 6 -Seconds 40 -Filter "AUTOTEST   price|Exception"
+10 rules ares-factory-plant-multiplier.ini
+30 command CenterBase
+40 price HTNK
+41 price HTK
+42 price DRON
+50 own NAINDP 64 40
+80 price HTNK
+81 price HTK
+82 price DRON
+100 quit
