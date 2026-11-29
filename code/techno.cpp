@@ -2485,6 +2485,21 @@ double TechnoClass::Area_Modify(Cell const & cell) const
 }
 
 
+/// <summary>
+/// Whether this object treats the object given as an enemy when it picks a target, though the object is a civilian: one of a
+/// MultiplayPassive house, attacking an object of this object's house or an ally, while [CombatDamage] AutoRepel is set for a
+/// computer house (Ares).
+/// </summary>
+bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
+{
+	if (!object->House->Class->IsMultiplayPassive || object->TarCom == NULL) {
+		return(false);
+	}
+	bool const repel = !House->Is_Human_Player() && Rule->IsAutoRepel;
+	return(repel && House->Is_Ally(object->TarCom));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
@@ -2627,8 +2642,9 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 		return(false);
 	}
 
-	// A CivilianEnemy type is a target even when its owner is a neutral house (Ares).
-	if (Session.Type != GAME_NORMAL && object->House->Class->IsMultiplayPassive && !Session.Options.AttackNeutralUnits && !object->TClass->IsCivilianEnemy) {
+	// A CivilianEnemy type, or a civilian that AutoRepel turns on, is a target even when its owner is a neutral house (Ares).
+	if (Session.Type != GAME_NORMAL && object->House->Class->IsMultiplayPassive && !Session.Options.AttackNeutralUnits && !object->TClass->IsCivilianEnemy
+		&& !Is_Repelled_Civilian(object)) {
 		return(false);
 	}
 
@@ -2638,7 +2654,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	(TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
 	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
-		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive)) {
+		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)) {
 		bool capturable = false;
 		if (!House->Is_Human_Player() && Session.Type != GAME_NORMAL && RTTI == RTTI_INFANTRY && object->RTTI == RTTI_BUILDING) {
 			BuildingClass const * building = static_cast<BuildingClass const *>(object);

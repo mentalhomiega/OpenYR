@@ -5167,6 +5167,22 @@ static HouseClass * Civilian_House()
 }
 
 
+// neutralstrike <TypeID> x y: the civilian house's objects of that type attack what stands on that cell.
+static void Neutralstrike_Step(StepType const & step)
+{
+	TechnoClass * target = Map[Cell(step.X, step.Y)].Cell_Techno();
+	HouseClass * civilian = Civilian_House();
+	DebugString("AUTOTEST neutralstrike %s -> %s\n", step.Argument.c_str(), target != NULL ? target->TClass->Name() : "(none)");
+	for (int index = 0; target != NULL && civilian != NULL && index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (techno->House == civilian && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			techno->Assign_Target(target);
+			techno->Assign_Mission(MISSION_ATTACK);
+		}
+	}
+}
+
+
 // face <dir256> x y: turns the body and turret of the player's objects on that cell to that facing.
 static void Face_Step(StepType const & step)
 {
@@ -9418,6 +9434,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"listhouse", Listhouse_Step},
 		{"enemies", Enemies_Step},
 		{"threatscan", Threatscan_Step},
+		{"neutralstrike", Neutralstrike_Step},
 		{"bunkers", Bunkers_Step},
 		{"owners", Owners_Step},
 		{"view", View_Step},

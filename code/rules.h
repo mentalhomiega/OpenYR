@@ -245,6 +245,9 @@ class RulesClass
 		// The same for a death bomb, which only Ares IvanBomb.DeathBomb weapons plant.
 		bool IsCanDetonateDeathBomb;
 
+		// AutoRepel (Ares): a computer house's objects pick a civilian attacking one of its allies' objects as a target.
+		bool IsAutoRepel;
+
 		// Whether chronoshifted infantry destroys a vehicle it lands on; when not, the infantry dies (Ares ChronoInfantryCrush).
 		bool IsChronoInfantryCrush;
 

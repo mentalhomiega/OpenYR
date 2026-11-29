@@ -4975,6 +4975,24 @@ AutoCrush:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AutoRepel:
+  key: AutoRepel
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAutoRepel
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AutoSaveInterval:
   key: AutoSaveInterval
   scopes:
