@@ -7,7 +7,7 @@ when_omitted:
   value: "0"
 ---
 
-`OverlayExplodeThreshold` in `[General]` is an Ares key. An overlay type with [`Explodes=yes`](/keys/explodes--overlaytype/), such as an explosive barrel, goes off only when a blast in its cell is stronger than this, as the blast's damage before armor counts; a weaker blast leaves it standing. At 0, the default, any blast sets it off, as without Ares.
+`OverlayExplodeThreshold` in `[General]` is an Ares key. An overlay type with [`Explodes=yes`](/keys/explodes/#scope-overlaytype), such as an explosive barrel, goes off only when a blast in its cell is stronger than this, as the blast's damage before armor counts; a weaker blast leaves it standing. At 0, the default, any blast sets it off, as without Ares.
 
 ```ini title="rulesmd.ini"
 [General]
