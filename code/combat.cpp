@@ -469,9 +469,13 @@ static void Damage_Blast_Bridges(Coord const & coord, Cell const & cell, CellCla
 }
 
 
-// Detonates the explosive barrel at the cell, if there is one, and sets fire to explosive neighbours.
-static void Explode_Barrel(Coord const & coord, CellClass * cellptr)
+// Detonates the explosive barrel at the cell, if there is one, and sets fire to explosive neighbours. A blast at or below a
+// positive [General] OverlayExplodeThreshold leaves it be (Ares).
+static void Explode_Barrel(Coord const & coord, CellClass * cellptr, int strength)
 {
+	if (Rule->OverlayExplodeThreshold > 0 && strength <= Rule->OverlayExplodeThreshold) {
+		return;
+	}
 	if (cellptr->Overlay != OVERLAY_NONE && OverlayTypes[cellptr->Overlay]->IsExplosive) {
 		cellptr->Register_For_Redraw();
 		cellptr->Overlay = OVERLAY_NONE;
@@ -678,7 +682,7 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 	Deal_Blast_Damage(hits, coord, strength, source, warhead, sourcehouse, range, curtain_hit);
 	Rock_Blast_Cells(coord, cell, strength, source, warhead, isbridge);
 	Damage_Blast_Bridges(coord, cell, cellptr, strength, warhead);
-	Explode_Barrel(coord, cellptr);
+	Explode_Barrel(coord, cellptr, strength);
 	Apply_Blast_Terrain_Effects(coord, cellptr, strength, warhead, sourcehouse);
 	return(curtain_hit);
 }

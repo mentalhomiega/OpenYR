@@ -190,6 +190,10 @@ class RulesClass
 		 */
 		int AmmoCrateDamage;
 
+		// OverlayExplodeThreshold (Ares): an Explodes=yes overlay goes off only from a blast stronger than this; 0 keeps the stock
+		// rule that any blast sets it off.
+		int OverlayExplodeThreshold;
+
 		// A garrisoned structure multiplies its occupants' damage by OccupyDamageMultiplier,
 		// divides their reload time by OccupyROFMultiplier and searches OccupyWeaponRange cells.
 		double OccupyDamageMultiplier;

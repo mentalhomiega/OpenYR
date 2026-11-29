@@ -35227,6 +35227,24 @@ OverParTitle:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+OverlayExplodeThreshold:
+  key: OverlayExplodeThreshold
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: RulesClass
+      member: OverlayExplodeThreshold
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 OverloadCount:
   key: OverloadCount
   scopes:

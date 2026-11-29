@@ -395,6 +395,7 @@ RulesClass::RulesClass(void) :
 	IsTypeSelectUseDeploy(true),
 	IsEnemyWrench(true),
 	AmmoCrateDamage(100),
+	OverlayExplodeThreshold(0),
 	OccupyDamageMultiplier(1.0),
 	OpenToppedDamageMultiplier(1.0),
 	BerserkROFMultiplier(0.5),
@@ -2317,6 +2318,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		MaximumQueuedObjects = ini.Get_Int(GENERAL, "MaximumQueuedObjects", MaximumQueuedObjects);
 		MaxWaypointPathLength = ini.Get_Int(GENERAL, "MaxWaypointPathLength", MaxWaypointPathLength);
 		TreeStrength = ini.Get_Int(GENERAL, "TreeStrength", TreeStrength);
+		OverlayExplodeThreshold = ini.Get_Int(GENERAL, "OverlayExplodeThreshold", OverlayExplodeThreshold);
 		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodInfantryMinimum", DropPodInfantryMinimum);
 		// Ares names the squad bounds DropPodMinimum and DropPodMaximum; the Ares name wins when both are written.
 		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodMinimum", DropPodInfantryMinimum);
@@ -3271,6 +3273,7 @@ void RulesClass::Load(SaveStreamClass & stream)
 void RulesClass::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(AmmoCrateDamage);
+	stream.Serialize(OverlayExplodeThreshold);
 	stream.Serialize(OccupyDamageMultiplier);
 	stream.Serialize(OpenToppedDamageMultiplier);
 	stream.Serialize(BerserkROFMultiplier);
