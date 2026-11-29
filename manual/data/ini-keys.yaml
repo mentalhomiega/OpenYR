@@ -2556,6 +2556,104 @@ Airburst:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+Airburst.RandomClusters:
+  key: Airburst.RandomClusters
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: IsAirburstRandomClusters
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Airburst.TargetAsSource:
+  key: Airburst.TargetAsSource
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: IsAirburstTargetAsSource
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Airburst.TargetAsSource.SkipHeight:
+  key: Airburst.TargetAsSource.SkipHeight
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: AirburstTargetAsSourceSkipHeight
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAirburstTargetAsSourceSkipHeight
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Airburst.UseCluster:
+  key: Airburst.UseCluster
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: AirburstUseCluster
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAirburstUseCluster
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AirburstSpread:
   key: AirburstSpread
   scopes:
@@ -2587,6 +2685,72 @@ AirburstWeapon:
       default_candidate: none
       declared_in: BulletTypeClass
       member: AirburstWeapon
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+AirburstWeapon.ApplyFirepowerMult:
+  key: AirburstWeapon.ApplyFirepowerMult
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: AirburstWeaponApplyFirepowerMult
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAirburstWeaponApplyFirepowerMult
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+AirburstWeapon.SourceScatterMax:
+  key: AirburstWeapon.SourceScatterMax
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: AirburstWeaponSourceScatterMax
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+AirburstWeapon.SourceScatterMin:
+  key: AirburstWeapon.SourceScatterMin
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: AirburstWeaponSourceScatterMin
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
@@ -51122,6 +51286,136 @@ Splits:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+Splits.AllowRepeatTargets:
+  key: Splits.AllowRepeatTargets
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: SplitsAllowRepeatTargets
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsSplitsAllowRepeatTargets
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Splits.TargetCellRange:
+  key: Splits.TargetCellRange
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: SplitsTargetCellRange
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Splits.TargetingDistance:
+  key: Splits.TargetingDistance
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: SplitsTargetingDistance
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Splits.TargetingDistance.Cylindrical:
+  key: Splits.TargetingDistance.Cylindrical
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: SplitsTargetingDistanceCylindrical
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsSplitsTargetingDistanceCylindrical
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Splits.UseWeaponTargeting:
+  key: Splits.UseWeaponTargeting
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: SplitsUseWeaponTargeting
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsSplitsUseWeaponTargeting
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Spotlight.Distance:
   key: Spotlight.Distance
   scopes:
