@@ -4089,6 +4089,7 @@ void TechnoClass::AI(void)
 	Shield.AI(this);
 	LaserTrails.Update_Techno(this);
 	Interceptor_AI();
+	Passenger_Deletion_AI(this);
 
 	// A charge turret shows the turret that matches how much of its rearm is left (TechnoClass::AI, 0x6F9E50).
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
@@ -12451,6 +12452,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DiskLaser);
 	stream.Serialize(AttachedEffects);
 	stream.Serialize(Shield);
+	stream.Serialize(PassengerDeletion);
 	stream.Serialize(LocomotorTarget);
 	stream.Serialize(LocomotorSource);
 	stream.Serialize(DirectRockerLinkedUnit);
@@ -12588,6 +12590,7 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
 	crc(FirepowerBias);
 	AttachedEffects.Compute_CRC(crc);
 	Shield.Compute_CRC(crc);
+	PassengerDeletion.Compute_CRC(crc);
 	crc((int)IdleTimer);
 	crc((int)TargetingTimer);
 	SpiedBy.Compute_CRC(crc);

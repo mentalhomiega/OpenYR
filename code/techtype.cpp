@@ -1011,6 +1011,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_AutoDeath_INI(ini);
 		Read_Interceptor_INI(ini);
 		Read_Force_Weapon_INI(ini);
+		Read_Passenger_Deletion_INI(ini);
 		Read_Effect_Attach_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
@@ -1395,6 +1396,28 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 		InsigniaShowEnemy = ini.Get_Bool(Name(), "Insignia.ShowEnemy", true) ? 1 : 0;
 	}
 	Load_Insignia_Shapes();
+}
+
+
+// Reads the PassengerDeletion.* keys (Phobos); a key the section leaves out keeps its value.
+void TechnoTypeClass::Read_Passenger_Deletion_INI(CCINIClass const & ini)
+{
+	PassengerDeletionRules & rules = PassengerDeletion;
+	rules.Rate = ini.Get_Int(Name(), "PassengerDeletion.Rate", rules.Rate);
+	rules.IsRateSizeMultiply = ini.Get_Bool(Name(), "PassengerDeletion.Rate.SizeMultiply", rules.IsRateSizeMultiply);
+	rules.IsUseCostAsRate = ini.Get_Bool(Name(), "PassengerDeletion.UseCostAsRate", rules.IsUseCostAsRate);
+	rules.CostMultiplier = ini.Get_Double(Name(), "PassengerDeletion.CostMultiplier", rules.CostMultiplier);
+	rules.CostRateCap = ini.Get_Int(Name(), "PassengerDeletion.CostRateCap", rules.CostRateCap);
+	rules.AllowedHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.AllowedHouses", rules.AllowedHouses);
+	rules.IsDontScore = ini.Get_Bool(Name(), "PassengerDeletion.DontScore", rules.IsDontScore);
+	rules.IsSoylent = ini.Get_Bool(Name(), "PassengerDeletion.Soylent", rules.IsSoylent);
+	rules.SoylentMultiplier = ini.Get_Double(Name(), "PassengerDeletion.SoylentMultiplier", rules.SoylentMultiplier);
+	rules.SoylentAllowedHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.SoylentAllowedHouses", rules.SoylentAllowedHouses);
+	rules.IsDisplaySoylent = ini.Get_Bool(Name(), "PassengerDeletion.DisplaySoylent", rules.IsDisplaySoylent);
+	rules.DisplaySoylentToHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.DisplaySoylentToHouses", rules.DisplaySoylentToHouses);
+	rules.ReportSound = ini.Get_VocType(Name(), "PassengerDeletion.ReportSound", (VocType)rules.ReportSound);
+	rules.Anims = TGet_TypeList<AnimTypeClass>(ini, Name(), "PassengerDeletion.Anim", rules.Anims);
+	rules.IsUnderEMP = ini.Get_Bool(Name(), "PassengerDeletion.UnderEMP", rules.IsUnderEMP);
 }
 
 
@@ -2569,6 +2592,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	}
 	stream.Serialize(Interceptor);
 	stream.Serialize(ForceWeapon);
+	stream.Serialize(PassengerDeletion);
 	stream.Serialize(EffectAttach);
 	stream.Serialize(RevengeWeapon);
 	stream.Serialize(RevengeWeaponHouses);

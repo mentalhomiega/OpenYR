@@ -112,7 +112,13 @@ void Remove_Occupants(TechnoClass * techno)
 }
 
 
-// Takes a passenger out of its transport's hold before it is removed, handing the gunner's place on as an unload does.
+}
+
+
+/// <summary>
+/// Takes a passenger out of its Transporter's hold before it is removed, handing the gunner's place on as an unload
+/// does. An object without a Transporter is left alone.
+/// </summary>
 void Leave_Transport(TechnoClass * techno)
 {
 	FootClass * foot = techno->As_FootClass();
@@ -132,6 +138,9 @@ void Leave_Transport(TechnoClass * techno)
 		}
 	}
 }
+
+
+namespace {
 
 
 // Removes the object without a death: no death weapon, explosion or wreck. Its passengers and occupants die with it,

@@ -354,6 +354,11 @@ void Test_Attached_Effect_Rules(void)
 	Check(Range_Discards(false, true, 512, 512) && !Range_Discards(false, true, 511, 512), "outofrange includes the weapon's own range");
 	Check(Range_Discards(false, true, 0, -1) && !Range_Discards(true, false, 0, -1), "with no weapon only outofrange ends an effect");
 
+	Check(Passenger_Deletion_Time(false, 0, 1.0, -1, 100, true, 3) == 300 && Passenger_Deletion_Time(false, 0, 1.0, -1, 100, false, 3) == 100,
+		"the deletion rate is multiplied by a size above 1 only with SizeMultiply");
+	Check(Passenger_Deletion_Time(true, 800, 0.5, -1, 100, true, 3) == 400 && Passenger_Deletion_Time(true, 800, 0.5, 250, 100, true, 3) == 250,
+		"the cost-based deletion time ignores size and is capped");
+
 	std::vector<int> const forced = {2, -1, 1};
 	std::vector<int> const decision = {512, 1024, 2048};
 	Check(Force_In_Range_Choice(forced, decision, 512) == 2, "the first in-range weapon is forced, its own range included");

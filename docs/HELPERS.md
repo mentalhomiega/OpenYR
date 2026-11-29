@@ -356,6 +356,7 @@ a default and returns it when the section or entry is missing.
 | `Effect_Types_In_Groups(groups)` | `effecttype.h` | The numbers of the Phobos attached effect types in any of the groups, in definition order. |
 | `Effect_Requirements_Allow(rules, warhead, firer, target)` | `phoboseffect.h` | Whether a weapon's Phobos `AttachEffect.Required*` and `.Disallowed*` keys let the firer shoot at the target. `WeaponTypeClass::Allows_Target` calls it. |
 | `Forced_Weapon(techno, target)` | `forceweapon.h` | The weapon number an object's Phobos `ForceWeapon.*` keys force against the target, or -1. `What_Weapon_Should_I_Use` calls it once both weapons exist. |
+| `Leave_Transport(techno)` | `autodeath.h` | Takes a passenger out of its `Transporter`'s hold, handing the gunner's place on as an unload does, before the passenger is removed. |
 | `InfantryTypeClass::Sequence_From_Name(name)` | `infatype.h` | The infantry sequence (`DoType`) with an art sequence name such as `Walk`, or `DO_NOTHING`. |
 | `TechnoClass::FLH_Coord(flh, on_turret)` | `techno.h` | The world point at a forward, lateral, height offset from an object as drawn, turned with its turret too when asked. `Turret_Coord` adds the weapon mounting and burst side to it. |
 | `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |

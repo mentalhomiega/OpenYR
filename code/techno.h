@@ -257,6 +257,9 @@ class TechnoClass :	public RadioClass,
 		// The Phobos shield on this object, empty unless its type has a ShieldType.
 		ShieldClass Shield;
 
+		// The countdown to erasing the next passenger, for a type with PassengerDeletion.* keys (Phobos).
+		PassengerDeletionTimer PassengerDeletion;
+
 		// The object's Phobos laser trails. Draw-only; not saved.
 		LaserTrailsClass LaserTrails;
 

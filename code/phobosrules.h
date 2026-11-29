@@ -556,6 +556,17 @@ namespace PhobosRules
 		return(-1);
 	}
 
+	// The frames a PassengerDeletion transport takes to erase a passenger: its cost times the multiplier, capped by a cap
+	// of 0 or more, with use_cost, and otherwise the rate, times a size above 1 with size_multiply.
+	inline int Passenger_Deletion_Time(bool use_cost, int cost, double cost_multiplier, int cap, int rate, bool size_multiply, int size)
+	{
+		if (use_cost) {
+			int const time = (int)(cost * cost_multiplier);
+			return(cap >= 0 && cap < time ? cap : time);
+		}
+		return(size_multiply && size > 1 ? rate * size : rate);
+	}
+
 	// Whether ammo is inside the DiscardOn.Ammo bounds, a negative bound being unset.
 	inline bool Ammo_In_Bounds(int ammo, int minimum, int maximum)
 	{

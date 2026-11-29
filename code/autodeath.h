@@ -95,5 +95,7 @@ bool AutoDeath_AI(TechnoClass * techno);
 // Does nothing while no type sets AutoDeath.Behavior.
 void AutoDeath_Limbo_AI(void);
 
+void Leave_Transport(TechnoClass * techno);
+
 // Marks the object to die on its next check when AutoDeath.OnOwnerChange covers a change from one owner to the other.
 void AutoDeath_Owner_Changed(TechnoClass * techno, HouseClass const * from, HouseClass const * to);

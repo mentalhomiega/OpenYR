@@ -27,6 +27,7 @@ class ShapeSet;
 #include "forceweapon.h"
 #include "interceptor.h"
 #include "lasertrail.h"
+#include "passengerdeletion.h"
 #include "objtype.h"
 #include "typelist.h"
 
@@ -561,6 +562,9 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The ForceWeapon.* and ForceAAWeapon.* keys (Phobos).
 		ForceWeaponRules ForceWeapon;
+
+		// The PassengerDeletion.* keys (Phobos).
+		PassengerDeletionRules PassengerDeletion;
 
 		// The AttachEffect.AttachTypes effects this object keeps on itself (Phobos), with their durations and delays.
 		EffectAttachRules EffectAttach;
@@ -1696,6 +1700,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_AutoDeath_INI(CCINIClass const & ini);
 		void Read_Interceptor_INI(CCINIClass const & ini);
 		void Read_Force_Weapon_INI(CCINIClass const & ini);
+		void Read_Passenger_Deletion_INI(CCINIClass const & ini);
 		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		void Read_Spawns_INI(CCINIClass const & ini);
 		void Read_Jumpjet_INI(CCINIClass const & ini);
