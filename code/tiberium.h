@@ -133,6 +133,10 @@ class TiberiumClass : public AbstractTypeClass
 		// Debris.Chance (Ares): the percent chance that a chain reaction in a cell of this tiberium throws off debris.
 		int DebrisChance;
 
+		// ExplosionDamage (Ares): the damage a chain reaction does in a cell of this tiberium, below 0 for [CombatDamage]
+		// TiberiumExplosionDamage.
+		int ExplosionDamage;
+
 		/*
 		 * This points to the first of the run of overlay types that this tiberium is drawn
 		 * with. The Variety and RampVariety counts say how many follow it.

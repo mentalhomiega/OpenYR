@@ -1370,7 +1370,9 @@ void AnimClass::Start(void)
 				debris->AlternativeBrightness = cptr->Brightness;
 			}
 
-			Explosion_Damage(PositionCoord, Rule->TiberiumExplosionDamage, NULL, Rule->C4Warhead, false);
+			// The tiberium's own ExplosionDamage, else [CombatDamage] TiberiumExplosionDamage (Ares).
+			int const damage = tiberium->ExplosionDamage >= 0 ? tiberium->ExplosionDamage : Rule->TiberiumExplosionDamage;
+			Explosion_Damage(PositionCoord, damage, NULL, Rule->C4Warhead, false);
 
 			cptr->Recalc_Attributes();
 			Map.Update_Cell_Zone(cptr->CellID);

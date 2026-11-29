@@ -19426,6 +19426,23 @@ Explosion:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+ExplosionDamage:
+  key: ExplosionDamage
+  scopes:
+  - applies_to: *id042
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: TiberiumClass
+      member: ExplosionDamage
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 ExplosiveVoxelDebris:
   key: ExplosiveVoxelDebris
   scopes:
