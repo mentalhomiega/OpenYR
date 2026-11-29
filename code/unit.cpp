@@ -7907,8 +7907,13 @@ void UnitClass::Explode(void)
 			// Ares rules deal the blast through TiberiumExplosiveWarhead and its own CellSpread, and only a positive one.
 			if (!Are_Ares_Rules()) {
 				Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
-			} else if (Rule->TiberiumExplosiveWarhead != NULL && power > 0) {
-				Explosion_Damage(PositionCoord, power, this, Rule->TiberiumExplosiveWarhead);
+			} else {
+				if (Rule->TiberiumExplosiveAnim != NULL) {
+					new AnimClass(Rule->TiberiumExplosiveAnim, PositionCoord);
+				}
+				if (Rule->TiberiumExplosiveWarhead != NULL && power > 0) {
+					Explosion_Damage(PositionCoord, power, this, Rule->TiberiumExplosiveWarhead);
+				}
 			}
 		}
 

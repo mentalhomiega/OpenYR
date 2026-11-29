@@ -3042,6 +3042,8 @@ class RulesClass
 
 		// TiberiumExplosiveWarhead (Ares): under Ares rules the warhead of that blast, with its own CellSpread; NULL deals no damage.
 		WarheadTypeClass const * TiberiumExplosiveWarhead;
+		// TiberiumExplosiveAnim (Ares): under Ares rules the animation of that blast, shown even when it deals no damage.
+		AnimTypeClass const * TiberiumExplosiveAnim;
 
 		/*
 		**	Show the health bar on the enemy units?
