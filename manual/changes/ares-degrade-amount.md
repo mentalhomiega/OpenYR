@@ -6,6 +6,10 @@ targets:
 - type: key
   id: Degrade.Amount
   effect: added
+- type: key
+  id: Degrade.Percentage
+  effect: added
+  scope: buildingtype
 credit: [MentalHomiega]
 ---
 

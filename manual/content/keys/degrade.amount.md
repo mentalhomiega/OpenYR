@@ -7,7 +7,7 @@ when_omitted:
   note: "`[General]` `Degrade.AmountNormal` for `Power` of 0 or more, else `Degrade.AmountConsumer`."
 ---
 
-`Degrade.Amount` is an Ares key for a structure type: the hitpoints it loses every [`DamageDelay`](/keys/damagedelay/) of [low-power structure wear](/systems/low-power-degrade/), in place of [`Degrade.AmountNormal`](/keys/degrade.amountnormal/) or [`Degrade.AmountConsumer`](/keys/degrade.amountconsumer/). 0 spares it. The type can also write its own [`Degrade.Percentage`](/keys/degrade.percentage/).
+`Degrade.Amount` is an Ares key for a structure type: the hitpoints it loses every [`DamageDelay`](/keys/damagedelay/) of [low-power structure wear](/systems/low-power-degrade/), in place of [`Degrade.AmountNormal`](/keys/degrade.amountnormal/) or [`Degrade.AmountConsumer`](/keys/degrade.amountconsumer/). 0 spares it. The type can also write its own [`Degrade.Percentage`](/keys/degrade.percentage/#scope-buildingtype).
 
 ```ini title="rulesmd.ini"
 [GAPILE] ; a BuildingType

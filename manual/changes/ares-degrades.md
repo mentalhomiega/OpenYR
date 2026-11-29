@@ -6,6 +6,11 @@ targets:
 - type: key
   id: Degrades
   effect: added
+  scope: housetype
+- type: key
+  id: Degrades
+  effect: added
+  scope: house-per-scenario
 credit: [MentalHomiega]
 ---
 

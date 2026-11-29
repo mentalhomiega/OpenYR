@@ -6,6 +6,7 @@ targets:
 - type: key
   id: Degrade.Percentage
   effect: added
+  scope: global-rules
 credit: [MentalHomiega]
 ---
 
