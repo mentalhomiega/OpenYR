@@ -10,6 +10,7 @@
  * EA's GPLv3 Section 7 additional terms and supplemental warranty
  * disclaimers apply; see LICENSE.md.
  ******************************************************************************/
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 /* $Header: /CounterStrike/WARHEAD.CPP 1     3/03/97 10:26a Joe_bostic $ */
 /***********************************************************************************************
@@ -61,7 +62,11 @@
 #include "rules.h"
 #include "savestream.h"
 #include "shieldtype.h"
+#include "house.h"
 #include "stimer.h"
+#include "super.h"
+#include "strutil.h"
+#include "suprtype.h"
 #include "sun.h"
 #include "swizzle.h"
 #include "techtype.h"
@@ -214,6 +219,9 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsRemoveMindControl(false),
 	RemoveMindControlSilent(-1),
 	DecloakDamagedTargets(-1),
+	IsLaunchSWRealLaunch(true),
+	IsLaunchSWIgnoreInhibitors(false),
+	IsLaunchSWIgnoreDesignators(true),
 	IsShieldPenetrate(false),
 	IsShieldBreak(false),
 	IsShieldSkipHitAnim(false),
@@ -426,6 +434,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(Name(), "DecloakDamagedTargets")) {
 			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
 		}
+		Read_Launch_SW_INI(ini);
 		Read_Shield_INI(ini);
 		Read_Crit_INI(ini);
 		Read_Effect_Attach_INI(ini);
@@ -594,6 +603,12 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsDeathWeaponSuppressVehicles);
 	crc(IsDeathWeaponSuppressInfantry);
 	crc(IsMindControlPermanent);
+	if (!LaunchSW.empty()) {
+		crc((int)LaunchSW.size());
+		crc(IsLaunchSWRealLaunch);
+		crc(IsLaunchSWIgnoreInhibitors);
+		crc(IsLaunchSWIgnoreDesignators);
+	}
 	crc(InfDeathAnim != NULL);
 	crc(PreImpactAnim != NULL);
 	crc(MaxDebris);
@@ -655,6 +670,41 @@ bool WarheadTypeClass::Is_Mind_Control_Removal_Silent(bool permanent) const
 bool WarheadTypeClass::Is_Decloaking_Damaged_Targets(void) const
 {
 	return(PhobosRules::Set_Or(DecloakDamagedTargets, Rule->IsDecloakDamagedTargets));
+}
+
+
+// Reads LaunchSW and its switches (Phobos); a key the section leaves out keeps its value. A name that is no super weapon
+// type is dropped.
+void WarheadTypeClass::Read_Launch_SW_INI(CCINIClass const & ini)
+{
+	if (ini.Is_Present(Name(), "LaunchSW")) {
+		LaunchSW.clear();
+		for (std::string const & name : Split_List(ini.Get_String(Name(), "LaunchSW"), ',', TRIM_SPACE_TAB, true)) {
+			SuperWeaponType const type = SuperWeaponTypeClass::From_Name(name.c_str());
+			if (type != SUPER_NONE) {
+				LaunchSW.push_back((int)type);
+			}
+		}
+	}
+	IsLaunchSWRealLaunch = ini.Get_Bool(Name(), "LaunchSW.RealLaunch", IsLaunchSWRealLaunch);
+	IsLaunchSWIgnoreInhibitors = ini.Get_Bool(Name(), "LaunchSW.IgnoreInhibitors", IsLaunchSWIgnoreInhibitors);
+	IsLaunchSWIgnoreDesignators = ini.Get_Bool(Name(), "LaunchSW.IgnoreDesignators", IsLaunchSWIgnoreDesignators);
+}
+
+
+/// <summary>
+/// Fires each LaunchSW weapon for the house at the cell of the burst, in the order listed.
+/// </summary>
+void WarheadTypeClass::Launch_Super_Weapons(Coord const & coord, HouseClass * house) const
+{
+	if (house == NULL) {
+		return;
+	}
+	for (int const type : LaunchSW) {
+		if (type < house->SuperWeapon.Count()) {
+			house->SuperWeapon[type]->Launch_From_Warhead(coord.As_Cell(), IsLaunchSWRealLaunch, IsLaunchSWIgnoreInhibitors, IsLaunchSWIgnoreDesignators);
+		}
+	}
 }
 
 
@@ -994,6 +1044,10 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRemoveMindControl);
 	stream.Serialize(RemoveMindControlSilent);
 	stream.Serialize(DecloakDamagedTargets);
+	stream.Serialize(LaunchSW);
+	stream.Serialize(IsLaunchSWRealLaunch);
+	stream.Serialize(IsLaunchSWIgnoreInhibitors);
+	stream.Serialize(IsLaunchSWIgnoreDesignators);
 	stream.Serialize(IsShieldPenetrate);
 	stream.Serialize(IsShieldBreak);
 	stream.Serialize(ShieldBreakAnim);
