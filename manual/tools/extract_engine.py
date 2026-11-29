@@ -1115,6 +1115,8 @@ GLOBAL_UNITS = [
     ("shieldtype.cpp", "ShieldTypeClass", ["Read_INI"],
      {"group": "ShieldType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    # The [AudioVisual] keys that shield types without their own values follow.
+    ("shieldtype.cpp", "ShieldDefaults", ["Read_INI"], None),
     # Each Phobos attached effect type's section, named by [AttachEffectTypes] or an AttachEffect.*Types key.
     ("effecttype.cpp", "EffectTypeClass", ["Read_INI"],
      {"group": "AttachEffectType",

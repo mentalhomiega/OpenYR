@@ -3341,6 +3341,72 @@ AllowToPlace:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+AllowTransfer:
+  key: AllowTransfer
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ShieldTypeClass
+      member: AllowTransfer
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: EffectTypeClass
+      member: AllowTransfer
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+AllowTransfer.Convert:
+  key: AllowTransfer.Convert
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ShieldTypeClass
+      member: AllowTransferConvert
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: EffectTypeClass
+      member: AllowTransferConvert
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 AllowZeroDamage:
   key: AllowZeroDamage
   scopes:
@@ -4070,6 +4136,24 @@ Animation:
       default_candidate: null
       declared_in: EffectTypeClass
       member: Animation
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+Animation.HideIfAttachedWith:
+  key: Animation.HideIfAttachedWith
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: AnimationHideIfAttachedWith
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
@@ -8016,6 +8100,24 @@ BountyEnablers:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+BracketDelta:
+  key: BracketDelta
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: BracketDelta
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
 BrainBlastTurretIndex:
   key: BrainBlastTurretIndex
   scopes:
@@ -12513,7 +12615,7 @@ ConditionRed:
       kind: literal
       name: AudioVisual
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '.5'
       declared_in: RulesClass
@@ -12521,6 +12623,21 @@ ConditionRed:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: ConditionRed
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
 ConditionRedSparkingProbability:
   key: ConditionRedSparkingProbability
   scopes:
@@ -12549,7 +12666,7 @@ ConditionYellow:
       kind: literal
       name: AudioVisual
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '.5'
       declared_in: RulesClass
@@ -12557,6 +12674,21 @@ ConditionYellow:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: ConditionYellow
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
 ConditionYellowSparkingProbability:
   key: ConditionYellowSparkingProbability
   scopes:
@@ -14484,6 +14616,60 @@ Cumulative.MaxCount:
       default_candidate: null
       declared_in: EffectTypeClass
       member: CumulativeMaxCount
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+CumulativeAnimations:
+  key: CumulativeAnimations
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: typelist
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: CumulativeAnimations
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+CumulativeAnimations.CountIncrement:
+  key: CumulativeAnimations.CountIncrement
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: CumulativeAnimationsCountIncrement
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+CumulativeAnimations.RestartOnChange:
+  key: CumulativeAnimations.RestartOnChange
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: IsCumulativeAnimationsRestartOnChange
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
@@ -26939,7 +27125,7 @@ IdleAnim:
       kind: image
       fallback: object-type
     value_type: string
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -26947,6 +27133,93 @@ IdleAnim:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnim
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+IdleAnim.ConditionRed:
+  key: IdleAnim.ConditionRed
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimRed
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+IdleAnim.ConditionYellow:
+  key: IdleAnim.ConditionYellow
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimYellow
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+IdleAnim.OfflineAction:
+  key: IdleAnim.OfflineAction
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos choice
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimOfflineAction
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+IdleAnim.TemporalAction:
+  key: IdleAnim.TemporalAction
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos choice
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimTemporalAction
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
 IdleAnimDamaged:
   key: IdleAnimDamaged
   scopes:
@@ -26956,7 +27229,7 @@ IdleAnimDamaged:
       kind: image
       fallback: object-type
     value_type: string
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -26964,6 +27237,57 @@ IdleAnimDamaged:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimDamaged
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+IdleAnimDamaged.ConditionRed:
+  key: IdleAnimDamaged.ConditionRed
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimDamagedRed
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+IdleAnimDamaged.ConditionYellow:
+  key: IdleAnimDamaged.ConditionYellow
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IdleAnimDamagedYellow
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
 IdleAnimGarrisoned:
   key: IdleAnimGarrisoned
   scopes:
@@ -38286,6 +38610,38 @@ OpenTopped:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+OpenTopped.CheckTransportDisableWeapons:
+  key: OpenTopped.CheckTransportDisableWeapons
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: OpenToppedCheckTransportDisableWeapons
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsOpenToppedCheckTransportDisableWeapons
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 OpenTopped.DamageMultiplier:
   key: OpenTopped.DamageMultiplier
   scopes:
@@ -38352,6 +38708,38 @@ OpenTopped.RangeBonus:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+OpenTopped.UseTransportRangeModifiers:
+  key: OpenTopped.UseTransportRangeModifiers
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: OpenToppedUseTransportRangeModifiers
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsOpenToppedUseTransportRangeModifiers
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 OpenTopped.WarpDistance:
   key: OpenTopped.WarpDistance
   scopes:
@@ -40143,6 +40531,168 @@ PipWrap:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Pips:
+  key: Pips
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: null
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+Pips.Background:
+  key: Pips.Background
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: background
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+Pips.Building:
+  key: Pips.Building
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: null
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+Pips.Building.Empty:
+  key: Pips.Building.Empty
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: PipsBuildingEmpty
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+Pips.HideIfNoStrength:
+  key: Pips.HideIfNoStrength
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IsPipsHideIfNoStrength
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+Pips.Shield:
+  key: Pips.Shield
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldDefaults
+      member: null
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldDefaults
+Pips.Shield.Background:
+  key: Pips.Shield.Background
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldDefaults
+      member: background
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldDefaults
+Pips.Shield.Building:
+  key: Pips.Shield.Building
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldDefaults
+      member: null
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldDefaults
+Pips.Shield.Building.Empty:
+  key: Pips.Shield.Building.Empty
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldDefaults
+      member: PipsBuildingEmpty
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldDefaults
 PipsDrawForAll:
   key: PipsDrawForAll
   scopes:
@@ -48336,6 +48886,23 @@ Shield.AffectTypes:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Shield.AttachTypes:
+  key: Shield.AttachTypes
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: shield type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.AttachTypes
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 Shield.Break:
   key: Shield.Break
   scopes:
@@ -48404,6 +48971,42 @@ Shield.BreakWeapon:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Shield.ConditionRed:
+  key: Shield.ConditionRed
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldDefaults
+      member: ConditionRed
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldDefaults
+Shield.ConditionYellow:
+  key: Shield.ConditionYellow
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldDefaults
+      member: ConditionYellow
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldDefaults
 Shield.HitAnim:
   key: Shield.HitAnim
   scopes:
@@ -48435,6 +49038,40 @@ Shield.HitFlash:
       default_candidate: 'yes'
       declared_in: WarheadTypeClass
       member: IsShieldHitFlash
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.InheritStateOnReplace:
+  key: Shield.InheritStateOnReplace
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.IsInheritStateOnReplace
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.MinimumReplaceDelay:
+  key: Shield.MinimumReplaceDelay
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.MinimumReplaceDelay
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
@@ -48554,6 +49191,346 @@ Shield.ReceivedDamage.Minimum:
       default_candidate: null
       declared_in: WarheadTypeClass
       member: ShieldReceivedDamageMinimum
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.RemoveAll:
+  key: Shield.RemoveAll
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.IsRemoveAll
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.RemoveTypes:
+  key: Shield.RemoveTypes
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: shield type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.RemoveTypes
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.ReplaceNonRespawning:
+  key: Shield.ReplaceNonRespawning
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.IsReplaceNonRespawning
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.ReplaceOnly:
+  key: Shield.ReplaceOnly
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldAttach.IsReplaceOnly
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.Amount:
+  key: Shield.Respawn.Amount
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.Amount
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.Anim:
+  key: Shield.Respawn.Anim
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.Anim
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.Duration:
+  key: Shield.Respawn.Duration
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.Duration
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.Rate:
+  key: Shield.Respawn.Rate
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: WarheadTypeClass
+      member: null
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.RestartInCombat:
+  key: Shield.Respawn.RestartInCombat
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.IsRestartInCombat
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.RestartInCombatDelay:
+  key: Shield.Respawn.RestartInCombatDelay
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.RestartInCombatDelay
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.RestartTimer:
+  key: Shield.Respawn.RestartTimer
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.IsRestartTimer
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.Types:
+  key: Shield.Respawn.Types
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: shield type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.Types
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.Respawn.Weapon:
+  key: Shield.Respawn.Weapon
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of WeaponTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldRespawn.Weapon
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.Amount:
+  key: Shield.SelfHealing.Amount
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldSelfHealing.Amount
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.Duration:
+  key: Shield.SelfHealing.Duration
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldSelfHealing.Duration
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.Rate:
+  key: Shield.SelfHealing.Rate
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: WarheadTypeClass
+      member: null
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.RestartInCombat:
+  key: Shield.SelfHealing.RestartInCombat
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadTypeClass
+      member: ShieldSelfHealing.IsRestartInCombat
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.RestartInCombatDelay:
+  key: Shield.SelfHealing.RestartInCombatDelay
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldSelfHealing.RestartInCombatDelay
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.RestartTimer:
+  key: Shield.SelfHealing.RestartTimer
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldSelfHealing.IsRestartTimer
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Shield.SelfHealing.Types:
+  key: Shield.SelfHealing.Types
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: shield type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ShieldSelfHealing.Types
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
@@ -56959,6 +57936,123 @@ TimerWarning:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Tint.Color:
+  key: Tint.Color
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: tint_color
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: tint_color
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+Tint.Cumulative:
+  key: Tint.Cumulative
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: IsTintCumulative
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+Tint.Intensity:
+  key: Tint.Intensity
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: Tint
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: Tint
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+Tint.VisibleToHouses:
+  key: Tint.VisibleToHouses
+  scopes:
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: Tint
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: Tint
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 TireVoxelDebris:
   key: TireVoxelDebris
   scopes:

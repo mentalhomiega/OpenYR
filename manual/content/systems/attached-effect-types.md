@@ -4,6 +4,18 @@ summary: "Phobos AttachEffectTypes: named effects that object types, weapons and
 category: combat-targeting
 keys:
   - AttachEffect.AttachTypes
+  - Tint.Color
+  - Tint.Intensity
+  - Tint.VisibleToHouses
+  - Tint.Cumulative
+  - CumulativeAnimations
+  - CumulativeAnimations.RestartOnChange
+  - CumulativeAnimations.CountIncrement
+  - Animation.HideIfAttachedWith
+  - AllowTransfer
+  - AllowTransfer.Convert
+  - OpenTopped.UseTransportRangeModifiers
+  - OpenTopped.CheckTransportDisableWeapons
   - AttachEffect.DurationOverrides
   - AttachEffect.Delays
   - AttachEffect.InitialDelays
@@ -243,7 +255,17 @@ An `ArmorMultiplier` other than 1 with any of [`ArmorMultiplier.AllowWarheads`](
 
 [`LaserTrail.Type`](/keys/lasertrail.type/) draws a [laser trail](/systems/laser-trails/) from the object's centre for as long as the object holds the effect, working or not.
 
-[`Animation`](/keys/animation/) loops on the object while the effect works and the object is on the map and not cloaked. With [`Animation.OfflineAction=Hides`](/keys/animation.offlineaction/), the default, it is removed while a `Powered` effect does nothing, and with [`Animation.TemporalAction=Hides`](/keys/animation.temporalaction/) while a temporal weapon warps the object out. Their other values, `None`, `Temporal`, `Paused` and `PausedTemporal`, leave the animation playing. The animation belongs to the object's owner, or with [`Animation.UseInvokerAsOwner=yes`](/keys/animation.useinvokerasowner/) to the invoker's house.
+[`Animation`](/keys/animation/) loops on the object while the effect works and the object is on the map and not cloaked. With [`Animation.OfflineAction=Hides`](/keys/animation.offlineaction/), the default, it is removed while a `Powered` effect does nothing, and with [`Animation.TemporalAction=Hides`](/keys/animation.temporalaction/) while a temporal weapon warps the object out. Their other values act on the animation while that state lasts: `Paused` stops it, `Temporal` draws it as an object held by a temporal weapon is drawn, `PausedTemporal` does both, and `None` leaves it playing. The animation belongs to the object's owner, or with [`Animation.UseInvokerAsOwner=yes`](/keys/animation.useinvokerasowner/) to the invoker's house.
+
+[`Animation.HideIfAttachedWith`](/keys/animation.hideifattachedwith/) removes the animation while the object has an active instance of any type it lists.
+
+`Animation.DrawOffset0`, `Animation.DrawOffset1` and so on each give a pixel offset, `X,Y`, from where the animation would be drawn. Reading stops at the first number that is missing or is `0,0`. The first offset whose `Animation.DrawOffset<n>.RequiredTypes` are all active on the object applies, and an offset with no required types always does; with none, the animation is drawn in place. The offset is tested every frame the effect works.
+
+[`CumulativeAnimations`](/keys/cumulativeanimations/) replaces `Animation` for a type with `Cumulative=yes`. One animation shows for all the type's active instances, held by the instance with the most time left, an endless one outlasting the rest. It follows the number of active instances: the first entry for one, the second for two, and the last for any more, or at every [`CumulativeAnimations.CountIncrement`](/keys/cumulativeanimations.countincrement/) instances when that is above 1. When the holder ends, the animation passes to the instance that now lasts longest. A new animation starts from its first frame, or with [`CumulativeAnimations.RestartOnChange=no`](/keys/cumulativeanimations.restartonchange/) from the same share of its length as the one it replaces.
+
+### Tint
+
+An active effect with [`Tint.Color`](/keys/tint.color/#scope-attacheffecttype) adds that colour to the object's drawing, and [`Tint.Intensity`](/keys/tint.intensity/#scope-attacheffecttype) adds to its brightness. The local player sees the tint when its relation to the object's owner is in [`Tint.VisibleToHouses`](/keys/tint.visibletohouses/#scope-attacheffecttype). Every active instance of a cumulative type adds its tint, or the type adds it once with [`Tint.Cumulative=no`](/keys/tint.cumulative/). The tints of all the object's effects and its shield combine: the colours bit by bit, the intensities by adding them. The tint changes only the picture.
 
 ## Ending
 
@@ -291,6 +313,16 @@ A weapon's or warhead's `AttachEffect.RemoveTypes` removes the instance of a typ
 
 The `ExpireWeapon` goes off at the object's centre, aimed at the object, with the weapon's damage. It belongs to the object and its owner, or with [`ExpireWeapon.UseInvokerAsOwner=yes`](/keys/expireweapon.useinvokerasowner/) to the invoker, or to the invoker's house once the invoker is gone. With [`ExpireWeapon.CumulativeOnlyOnce=yes`](/keys/expireweapon.cumulativeonlyonce/), a cumulative type fires once on death, on `expire` and `remove` only when no other instance of it is still working, and on `discard` not at all while the discarded instance works.
 
+## Changing type
+
+When a vehicle deploys into a structure or a structure undeploys, the new object takes over the effects of the old one that [`AllowTransfer`](/keys/allowtransfer/#scope-attacheffecttype) lets move: by default every effect except those the old object's own type attached, which the new object's type attaches again for itself. An effect the new object's type does not suit, by `AffectTypes`, `IgnoreTypes` or `AffectsTarget`, does not move. A type the new object already has is not added twice: a type that is not cumulative, or a cumulative one at its `Cumulative.MaxCount`, keeps the longer duration of the two. A moved effect keeps its duration and delays, and when the old object was its invoker or source the new one is.
+
+When an Ares conversion changes an object's type where it stands, an effect ends, setting off its `ExpireWeapon` for expiry, unless the new type suits it and either [`AllowTransfer.Convert`](/keys/allowtransfer.convert/#scope-attacheffecttype) (else `AllowTransfer`) lets it stay or the new type's `AttachEffect.AttachTypes` lists it. The new type's own effects are then attached, and a type the object already has takes the longer duration.
+
+## Open-topped transports
+
+[`OpenTopped.UseTransportRangeModifiers=yes`](/keys/opentopped.usetransportrangemodifiers/) on a transport makes a passenger firing out of it use the transport's `WeaponRange.Multiplier` and `WeaponRange.ExtraRange` effects in place of its own. [`OpenTopped.CheckTransportDisableWeapons=yes`](/keys/opentopped.checktransportdisableweapons/) makes a passenger hold fire while an active `DisableWeapons` effect holds the transport's weapons. Both default to the `[General]` keys of the same names, which default to no.
+
 ## Keys this engine does not read
 
-The Phobos keys for tints, cumulative animations, animation draw offsets and `Animation.HideIfAttachedWith`, effect transfer and `DiscardOn.OwnerChange.IgnoreRevertOnExit` are not read. An object that changes type keeps the effects of its old type.
+`DiscardOn.OwnerChange.IgnoreRevertOnExit` is not read.
