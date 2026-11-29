@@ -23447,6 +23447,23 @@ HunterSeeker.DescentSpeed:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+HunterSeeker.DetonateProximity:
+  key: HunterSeeker.DetonateProximity
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: HunterSeekerDetonateProximity
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 HunterSeeker.EmergeSpeed:
   key: HunterSeeker.EmergeSpeed
   scopes:

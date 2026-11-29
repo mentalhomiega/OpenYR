@@ -1226,7 +1226,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 		Coord dst = DestinationCoord;
 		int proximity = (Point2D(here) - Point2D(dst)).Gamemd_Length();
 
-		if (proximity < Rule->HunterSeekerDetonateProximity) {
+		if (proximity < Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDetonateProximity, Rule->HunterSeekerDetonateProximity)) {
 
 			/*
 			 * Close enough to detonate. Take the target with it.
