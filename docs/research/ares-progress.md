@@ -17,7 +17,7 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 716 (89.4%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 718 (89.6%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
@@ -41,6 +41,7 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Carryalls: Ares also refuses a vehicle with a parasite inside; that rule is not applied yet.
 - Drop pods: `[General]` `DropPodMinimum` and `DropPodMaximum` keep our defaults of 3 and 5 when unset, where the Ares page gives 0, so rules that set neither drop as before.
 - `PreImpactAnim.Moves`: the projectile takes the animation's position each frame and aims at its cell at the end; no stock animation moves, so the move itself needs a moving test animation.
+- Random country weights: a pick is weighted in three places, each drawing as before when every weight is 1: a computer player's country in `Assign_Houses` (`scenario.cpp`, the game's own random numbers, `AIRandomSelectionWeight`), the person's Random choice in the skirmish menu, and Random seats in the CnCNet room (both off the game's random numbers, `RandomSelectionWeight`). A seat the spawn file or lobby names keeps its country; for a computer seat the roll is still made, as before. With every weight 0 the pick ignores the weights. Where Ares itself rolls is not documented, so the real game may weight a different step.
 - Harvester explosion: under Ares rules (rules with `[ArmorTypes]`) the Tiberian Sun 1.5-cell C4Warhead blast is replaced by `TiberiumExplosiveWarhead` with its own `CellSpread`, so Ares rules with `TiberiumExplosive=yes` and no warhead deal no blast damage, as the Ares page says; neither the stock rules nor Mental Omega's set `TiberiumExplosive=yes`. The strength stays the sum of load times `Power`; the Ares page gives no formula.
 - `FactoryOwners.Permanent`: the kept plans count for every kind of factory, and the first owner is the structure's recorded original owner, else its owner at capture.
 - `SpawnsParticle.Range*`: a random distance between the two in a random direction; a maximum below the minimum counts as the minimum.
@@ -69,7 +70,7 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 5. Harvesters: none left.
 6. Tiberium: `TiberiumSpill`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
-8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`.
+8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AllowMultiEngineer`, `BuiltAt`.
 9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
 
 ### Skipped until a runtime comparison
@@ -90,7 +91,6 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | `SW.AnimationVisibility` | The default depends on the superweapon type and the Ares page does not list it, nor what `allies` and `team` each include. |
 | `Rubble.Destroyed.*`, `Rubble.Intact.*`, `RepairTrench`, `IsTrench` | A structure that turns into another structure on death and back under an Engineer, with owner, strength and foundation rules, a forced Engineer cursor and occupants moving between trench pieces: a large feature whose capture, cursor and occupant steps need the real game to match. |
 | `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled` | Drawing changes that need screenshots to check. |
-| `RandomSelectionWeight`, `AIRandomSelectionWeight` | The random country pick for a Random slot happens in the lobby and spawner code, which needs locating and a check of where Ares rolls. |
 | `StartInMultiplayer.*`, `StartInMultiplayerUnitCost`, `BuiltAt` | The starting-unit purchase and factory choice need runtime comparison of which units each country gets and which factory builds. |
 | `AllowMultiEngineer` | A skirmish menu checkbox; interface family. |
 | `HoverSound` | No campaign menu, classic or modern, plays a sound on hover yet, and the Ares defaults for the original campaigns would add sounds to stock menus; it needs the hover hook and a listening check. |
@@ -181,10 +181,23 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares ClonedAs for cloning structures | `ClonedAs` | `ares-cloned-as.txt` | not built |
 | Read Ares DamageSparks, DamageSparksParticleSystems and DamageSmokeParticleSystems, one commit each | `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems` | `ares-damage-particles.txt` | not built |
 | Read Ares SpawnsParticle.RangeMinimum and RangeMaximum for animations | `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum` | none: the scatter needs a screenshot or a particle position log | not built |
+| Read Ares RandomSelectionWeight and AIRandomSelectionWeight, one commit each | `RandomSelectionWeight`, `AIRandomSelectionWeight` | `tests/objectkeyrules`; no autotest, as the computer's country also depends on the launch setup | not built |
 | Read Ares FactoryOwners.Permanent for captured structures | `FactoryOwners.Permanent` | `ares-factoryowners-permanent.txt` | not built |
 | Read Ares SpyEffect.SuperWeapon and SpyEffect.SuperWeaponPermanent, one commit each | `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent` | `spy-superweapon.txt`, `spy-superweapon-permanent.txt` | not built |
 
 ## Not yet built or tested
+
+### Build step for batches 1 to 11
+
+The work is on branch `ares-complete` in the worktree `src-agent31`, on top of `gedo-test`; build into `build-agent31`. Nothing from the commits marked "not built" has been compiled or run. To do the build step:
+
+1. List the commits with `git log --oneline gedo-test..HEAD` from `src-agent31`; the table under [Done](#done) gives each one's tags and tests, and the commits whose subject starts with "Fix" are review fixes to earlier ones in the same range.
+2. Build both supported configurations as [`docs/BUILDING.md`](../BUILDING.md) describes. Spots that only a compiler can confirm: the `TechnoTypeClass const *` save of `ClonedAs`; `TGet_Class` on the `const` warhead and animation pointers in `rules.cpp` and `tiberium.cpp`; the new last argument of `CnCNet_Settle_Match`; the `static_cast<UnitClass const *>` in `fly.cpp` and `slaveman.cpp`; `Strength` arithmetic in `FootClass::Tiberium_Heal`.
+3. Run the unit tests. The ones this work adds to or creates: `tests/economyrules`, `tests/warheadrules`, `tests/objectkeyrules`, `tests/ivanrules`, `tests/loadscreenrules` (new), `tests/productionrules`, `tests/tunnelnet`, `tests/prismrules`, and `tools/tests/test_tag_progress.py`; `tests/cncnet` must pass unchanged.
+4. Run the new autotests: `git diff --name-only --diff-filter=A gedo-test..HEAD -- tests/autotest` lists them (about 70 scripts with their `.ini` overlays and mod folders). Each script's `Run:` line gives its map, mod folder, country and log filter, and its `Expected:` lines say what to look for. Their cells and frames were picked without running the game, so a script whose objects land on a blocked cell may need a new cell before its result means anything.
+5. Run the regress suite against `regress/expected-dev`. The expected change is none to the existing logs: every row of the table below keeps stock data on its old path. The regress runner also picks up the new scripts from their `Run:` lines, so new logs appear for them; record those as the new expected logs once their `Expected:` lines hold. A changed existing log points at one of the rows below.
+6. Run `python manual/tools/manage.py check` once; `update` passed after every commit, but `check` was not run.
+7. Then the black-box comparisons with the real game listed under [Parts of done features still missing](#parts-of-done-features-still-missing) and in the notes above them.
 
 Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them; the later commits add saved members within that revision.
 
@@ -244,5 +257,6 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Damage sparks and smoke (`TechnoClass`) | Cyborg sparks; Spark and Smoke systems from `DamageParticleSystems`. | No stock type writes `DamageSparks` or the two lists, so the same systems and draws. |
 | Animation particles (`AnimClass::Start`) | Particles on the centre. | No scatter and no extra draw while both ranges are 0. |
 | Capture (`Change_Owner`) and `Can_Build` | Factories' first owners only. | The plan list stays empty without `FactoryOwners.Permanent`. |
+| Computer country pick (`Assign_Houses`), skirmish Random, CnCNet Random seats (`CnCNet_Settle_Match`) | One roll over the Multiplay=yes countries. | No stock country writes a weight, so every weight is 1 and `Weighted_Index` returns the roll itself: the same draw and the same country. The CnCNet settle function takes the weights as a new last argument with an empty default, so its unit tests are unchanged. |
 | House low power (`HouseClass::AI`) | `DamageTime` counts down and is never read. | It is read and reset only with `Degrade.Enabled=yes`. |
 | Target scan of civilians (`Passes_Before_Disguise_Roll`) | Passive houses' objects and insignificant units are refused. | `Is_Repelled_Civilian` is the last test of each condition and returns false with `AutoRepel` and `PlayerAutoRepel` off; it draws no random number. |
