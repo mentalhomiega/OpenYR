@@ -46,7 +46,7 @@ void UI_Campaign_State(UICampaignState & state)
 		// Yuri's Revenge names a campaign by a string table label; a value no label matches is shown as written.
 		UICampaignEntry entry;
 		entry.Description = StringTable.Find_UTF8(campaign->Description, campaign->Description);
-		if (!campaign->Summary.empty()) {
+		if (UIControls.IsShowSummary && !campaign->Summary.empty()) {
 			entry.Summary = StringTable.Find_UTF8(campaign->Summary.c_str(), campaign->Summary.c_str());
 			state.HasSummary = true;
 		}

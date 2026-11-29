@@ -1,7 +1,7 @@
 ---
 key: ShowDebugCampaigns
 summary: Also lists the campaigns marked DebugOnly in the campaign list.
-see_also: [DebugOnly]
+see_also: [DebugOnly, ShowSummary]
 when_omitted:
   kind: value
   value: "no"

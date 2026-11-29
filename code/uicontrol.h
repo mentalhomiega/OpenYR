@@ -154,6 +154,9 @@ class UIControlsClass
 		// Whether the campaign list also offers the campaigns marked DebugOnly (Ares ShowDebugCampaigns).
 		bool IsShowDebugCampaigns = false;
 
+		// Whether the campaign list shows a campaign's summary under the difficulty (Ares ShowSummary).
+		bool IsShowSummary = true;
+
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;
 		std::vector<std::string> MultiplayerCommandBarButtons;
