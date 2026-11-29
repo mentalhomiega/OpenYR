@@ -4962,6 +4962,10 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	if (Is_Foot() && IsAttackedByLocomotor) {
 		return(FIRE_ILLEGAL);
 	}
+	// A Phobos DisableWeapons effect holds fire as a reload does, so the object keeps its target.
+	if (Get_Class_Weapon_Data(which)->Weapon != NULL && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsDisableWeapons)) {
+		return(FIRE_REARM);
+	}
 	if (LocomotorTarget == target) {
 		return(FIRE_REARM);
 	}
@@ -6982,9 +6986,9 @@ int TechnoClass::Weapon_Range(int which) const
 				range = std::min(range, primary->Range);
 			}
 		});
-		return(range);
+		return(AttachedEffects.Phobos.Weapon_Range(range, weapon));
 	}
-	return(weapon->Range);
+	return(AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
 }
 
 /***************************************************************************
@@ -7377,7 +7381,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	if (!forced && !negative && !(damage == 0 && warhead != NULL && (warhead->IsWebby || warhead->IsAllowZeroDamage || warhead->AttachEffect.Is_Defined()))) {
 		// An attached effect with an armor multiplier of zero or less takes all the damage away, which is how a mod
 		// makes an object invulnerable for the effect's time; dividing by it would give no number at all.
-		double const effect_armor = AttachedEffects.Armor_Multiplier();
+		double const effect_armor = AttachedEffects.Armor_Multiplier(this, warhead, sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL));
 		if (effect_armor <= 0.0) {
 			damage = 0;
 		} else {
@@ -7698,6 +7702,13 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply, shield_took_all)) {
 		trace("refused");
 		return(RESULT_NONE);
+	}
+
+	// A Phobos Unkillable effect leaves an object that the hit would kill with 1 point of strength and takes the hit away.
+	if (!negative && damage != 0 && Strength > 0 && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable)
+		&& (forced ? damage : Modify_Damage(damage, warhead, TClass->Armor, distance)) >= Strength) {
+		Strength = 1;
+		damage = 0;
 	}
 
 	/*
@@ -12627,6 +12638,10 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
  *=============================================================================================*/
 bool TechnoClass::Is_Allowed_To_Recloak(void) const
 {
+	// A Phobos ForceDecloak effect keeps the object from cloaking while it lasts.
+	if (AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsForceDecloak)) {
+		return(false);
+	}
 	if (IsCloakable || AttachedEffects.Is_Cloakable()) {
 		return(true);
 	}
