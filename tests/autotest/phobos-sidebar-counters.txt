@@ -6,7 +6,7 @@
 ; (frame 330) the power counter shows a negative number in red. After the miner is killed (frame 380) the harvester counter shows 0/0.
 ; The ScreenCapture lines write pictures to look at: in the classic interface the numbers sit at the left and right ends of the
 ; credit strip, in the modern one along the bottom of the radar.
-; Run, classic: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-sidebar-counters.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST   sidecounter|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-sidebar-counters.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +sidecounter|Exception"
 ; Run, modern: the same with -Settings "[Options]`r`nInterfaceStyle=Modern"
 10 uimd phobos-sidebar-counters-uimd.ini
 30 reveal

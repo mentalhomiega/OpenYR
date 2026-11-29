@@ -11,7 +11,7 @@
 ;   ToggleSuperWeaponSidebar, then superbar: shown 0 and count 2; the command again, then superbar: shown 1.
 ;   SuperWeaponSidebarFire2 then modes: targeting 1 (the second listed weapon started aiming).
 ; The ScreenCapture lines write pictures: the first shows two cameos at the top left, the second (cameos hidden) shows none.
-; Run, classic: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-superweapon-sidebar.txt -Width 1280 -Height 720 -Seconds 60 -Filter "AUTOTEST   (superbar|modes)|AUTOTEST modes|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-superweapon-sidebar.txt -Width 1280 -Height 720 -Seconds 60 -Filter "AUTOTEST   (superbar|modes)|AUTOTEST modes|Exception"
 ; Run, modern: the same with -Settings "[Options]`r`nInterfaceStyle=Modern"
 10 rules phobos-superweapon-sidebar.ini
 11 uimd phobos-superweapon-sidebar-uimd.ini
