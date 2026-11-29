@@ -23205,6 +23205,23 @@ HasTurretTooltips:
     note: 'read twice from the same rules section: once into the stored flag and once more with a fixed
       default whose result is discarded'
     level: TechnoTypeClass
+Heal.Delay:
+  key: Heal.Delay
+  scopes:
+  - applies_to: *id042
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: TiberiumClass
+      member: HealDelay
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 HealCrateSound:
   key: HealCrateSound
   scopes:

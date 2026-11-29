@@ -124,6 +124,7 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		ExplosionWarhead = TGet_Class(ini, IniName, "ExplosionWarhead", ExplosionWarhead);
 		ContactDamage = ini.Get_Int(IniName, "Damage", ContactDamage);
 		ContactWarhead = TGet_Class(ini, IniName, "Warhead", ContactWarhead);
+		HealDelay = ini.Get_Float(IniName, "Heal.Delay", HealDelay);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:
