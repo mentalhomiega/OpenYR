@@ -8951,6 +8951,15 @@ static void Fpslayout_Step(StepType const &)
 }
 
 
+// fpscolumn: logs the row below the ShowFPS block, the top row of the superweapon column and whether they overlap.
+static void Fpscolumn_Step(StepType const &)
+{
+	int const counts = Frame_Rates_Bottom();
+	int const column = Super_Bar_Top();
+	DebugString("AUTOTEST fpscolumn counts %d column %d overlap %d\n", counts, column, (int)(counts > 0 && column >= 0 && column < counts));
+}
+
+
 // classicspeeds <0|1>: sets the ClassicGameSpeeds option, which picks gamemd's own solo frame lengths.
 static void Classicspeeds_Step(StepType const & step)
 {
@@ -9834,6 +9843,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"missiontext", Missiontext_Step},
 		{"showfps", Showfps_Step},
 		{"fpslayout", Fpslayout_Step},
+		{"fpscolumn", Fpscolumn_Step},
 		{"classicspeeds", Classicspeeds_Step},
 		{"pace", Pace_Step},
 		{"paceprobe", Paceprobe_Step},

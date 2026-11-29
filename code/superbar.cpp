@@ -19,6 +19,7 @@
 #include "dialog.h"
 #include "gadget.h"
 #include "globals.h"
+#include "gscreen.h"
 #include "house.h"
 #include "houstype.h"
 #include "hud.h"
@@ -56,6 +57,7 @@ struct BarStateType
 	Point2D Origin;				// The corner places are measured from: the top left of the first cameo.
 	Rect Toggle;				// The toggle button, or an empty rectangle without its picture.
 	std::vector<Rect> Columns;	// The backing of each column that holds a cameo.
+	int Top = -1;				// The screen row the column starts at, or -1 while it draws nothing.
 };
 
 BarStateType State;
@@ -220,9 +222,9 @@ void Super_Bar_Activate(bool on)
 
 
 /// <summary>
-/// Lays the column out for this frame and draws it. The first cameo's corner is the top left of the map area,
-/// below the toggle button and the top piece of the backing, and the area ends above the command bar. The
-/// column is a third of the map area wide at most.
+/// Lays the column out for this frame and draws it. The column starts at the top left of the map area, or below
+/// the ShowFPS counts when they are on, and its toggle button sits at that corner. The area ends above the command
+/// bar. The column is a third of the map area wide at most.
 /// </summary>
 void Super_Bar_Draw(Surface & surface)
 {
@@ -230,6 +232,7 @@ void Super_Bar_Draw(Surface & surface)
 	State.Places.clear();
 	State.Columns.clear();
 	State.Toggle = Rect(0, 0, 0, 0);
+	State.Top = -1;
 	if (!Super_Bar_Enabled()) {
 		return;
 	}
@@ -239,7 +242,8 @@ void Super_Bar_Draw(Surface & surface)
 	bool const modern = Modern_Interface();
 	int const margin = modern ? HUD_MARGIN : 2;
 	int const left = view.X + margin;
-	int const top = view.Y + margin;
+	int const top = std::max(view.Y, Frame_Rates_Bottom()) + margin;
+	State.Top = top;
 	int const bottom = view.Y + view.Height - (modern ? SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN * 3 : margin);
 
 	Surface const * toggle = Side_Picture(IsHidden ? &SideClass::SuperBarOffPCX : &SideClass::SuperBarOnPCX);
@@ -344,6 +348,12 @@ bool Super_Bar_Center(int place, Point2D & center)
 		return(true);
 	}
 	return(false);
+}
+
+
+int Super_Bar_Top(void)
+{
+	return(State.Top);
 }
 
 

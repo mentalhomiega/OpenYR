@@ -44,6 +44,9 @@ void Super_Bar_Activate(bool on);
 // in the last frame. Returns false when nothing is drawn there.
 bool Super_Bar_Center(int place, Point2D & center);
 
+// The screen row the column starts at, or -1 while the column draws nothing.
+int Super_Bar_Top(void);
+
 // The weapons the column lists for the local player, in order, as the autotests read them.
 int Super_Bar_Count(void);
 int Super_Bar_Weapon_At(int place);

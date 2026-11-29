@@ -1,0 +1,27 @@
+; The ShowFPS counts and the superweapon column share the top left of the view. With the counts on, the column starts below
+; their block, so the counts never print under the column's toggle button, with or without messages above them.
+; Expected: each fpscolumn line shows overlap 0 and a column row below the counts; each superbar line shows enabled 1 and count 3
+; (Iron Curtain, Chronosphere and Nuclear Missile). The first fpscolumn runs with no messages, the second with three message lines.
+; The windowshot writes fps-superbar-layout.tga: the counts sit at the top left under the message lines, and the column's cameos start below them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/fps-superbar-layout.txt -Width 640 -Height 480 -Seconds 60 -Filter "AUTOTEST +(superbar|fpscolumn|missiontext)|Exception"
+10 uimd fps-superbar-uimd.ini
+20 command CenterBase
+21 own NAIRON 50 27
+22 own GACSPH 50 33
+23 own NAMISL 55 36
+24 own GAPOWR 53 30
+25 own GAPOWR 56 33
+26 own GAPOWR 46 27
+30 showfps 1
+33 grant IronCurtainSpecial
+34 grant ChronoSphereSpecial
+35 grant NukeSpecial
+40 superbar
+41 fpscolumn
+50 missiontext Objective: Locate Premier Romanov before Yuri's troops do
+52 missiontext Second line of text
+54 missiontext Third line of text
+80 superbar
+81 fpscolumn
+90 windowshot fps-superbar-layout
+120 quit
