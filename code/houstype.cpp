@@ -120,6 +120,7 @@ HouseTypeClass::HouseTypeClass(char const * ininame) :
 	IsMultiplay(false),
 	IsMultiplayPassive(false),
 	RandomSelectionWeight(1),
+	AIRandomSelectionWeight(-1),
 	Degrades(-1),
 	CanBeDriven(-1),
 	IsGivesBounty(true),
@@ -280,6 +281,7 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 		IsMultiplay = ini.Get_Bool(Name(), "Multiplay", IsMultiplay);
 		IsMultiplayPassive = ini.Get_Bool(Name(), "MultiplayPassive", IsMultiplayPassive);
 		RandomSelectionWeight = ini.Get_Int(Name(), "RandomSelectionWeight", RandomSelectionWeight);
+		AIRandomSelectionWeight = ini.Get_Int(Name(), "AIRandomSelectionWeight", AIRandomSelectionWeight);
 		if (ini.Is_Present(Name(), "Degrades")) {
 			Degrades = ini.Get_Bool(Name(), "Degrades", true) ? 1 : 0;
 		}
@@ -524,6 +526,7 @@ void HouseTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMultiplay);
 	stream.Serialize(IsMultiplayPassive);
 	stream.Serialize(RandomSelectionWeight);
+	stream.Serialize(AIRandomSelectionWeight);
 	stream.Serialize(Degrades);
 	stream.Serialize(CanBeDriven);
 	stream.Serialize(IsGivesBounty);

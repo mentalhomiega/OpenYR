@@ -2835,7 +2835,8 @@ void Assign_Houses(void)
 	for (int country = HOUSE_FIRST; country < HouseTypes.Count(); country++) {
 		if (HouseTypes[country]->IsMultiplay) {
 			playable.Add((HousesType)country);
-			weights.push_back(HouseTypes[country]->RandomSelectionWeight);
+			HouseTypeClass const * type = HouseTypes[country];
+			weights.push_back(type->AIRandomSelectionWeight >= 0 ? type->AIRandomSelectionWeight : type->RandomSelectionWeight);
 		}
 	}
 	int const weight_total = ObjectKeyRules::Weight_Total(weights);
