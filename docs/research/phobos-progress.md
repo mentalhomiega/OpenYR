@@ -184,7 +184,11 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 
 `LaunchSW` fires a superweapon through `SuperClass::Launch` and `Reset` and, with `RealLaunch=no`, puts its recharge timer back; Phobos notes that Ares crashes unless the weapon is first set ready. How the engine's `Place` path, money and EVA lines behave for a superweapon the house does not own needs a comparison with gamemd, Ares and Phobos. `SubjectToGround` moves the line-of-fire start by the firer's FLH and tests terrain height along the line (Phobos `BulletObstacleHelper`); the geometry needs a comparison too. `Shield.Steal` and `Shield.Assimilate` are not Phobos keys.
 
-After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`](priorities.md).
+After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`](priorities.md). Three systems from that order wait for other work:
+
+- Anim-to-unit (`CreateUnit.*`, 15 keys): where the unit is placed, its facing, the parachute and the free-cell search need a runtime comparison.
+- Combat alerts (`CombatAlert.*`, 17 keys): radar events, voices and the on-screen test are presentation, checked with screenshots and sound.
+- Script attack actions 10000 to 10049: they need saved team state (the chosen target and its list position) and the `[AITargetTypes]` lists, a new save contract.
 
 ## Shields design
 
