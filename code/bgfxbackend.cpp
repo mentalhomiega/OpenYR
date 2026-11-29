@@ -1197,6 +1197,30 @@ static void Start_Capture(void)
 }
 
 
+static bool _ViewTimes = false;
+
+static void Add_Map_View_Times(bgfx::Stats const & stats)
+{
+	if (stats.gpuTimerFreq <= 0) {
+		return;
+	}
+	for (int i = 0; i < stats.numViews; i++) {
+		bgfx::ViewStats const & view = stats.viewStats[i];
+		if (view.gpuTimeEnd <= view.gpuTimeBegin) {
+			continue;
+		}
+		double const milliseconds = (double)(view.gpuTimeEnd - view.gpuTimeBegin) * 1000.0 / (double)stats.gpuTimerFreq;
+		if (view.view == VIEW_MAPSHADOW) {
+			Perf_Add_Time(PERF_GPU_MAP_SHADOW, milliseconds);
+		} else if (view.view >= VIEW_MAPDRAW && view.view <= VIEW_MAPWAVE_LAST) {
+			Perf_Add_Time(PERF_GPU_MAP_DRAW, milliseconds);
+		} else if (view.view == VIEW_MAPPLANE || view.view == VIEW_MAPMASK) {
+			Perf_Add_Time(PERF_GPU_MAP_MASK, milliseconds);
+		}
+	}
+}
+
+
 static uint32_t Submit_Frame(void)
 {
 	uint32_t const frame = bgfx::frame();
@@ -1964,6 +1988,12 @@ void Backend_End_Frame(void)
 		if (stats->gpuTimerFreq > 0 && stats->gpuTimeEnd > stats->gpuTimeBegin) {
 			Perf_Add_Time(PERF_PRESENT_GPU_TIME, (double)(stats->gpuTimeEnd - stats->gpuTimeBegin) * 1000.0 / (double)stats->gpuTimerFreq);
 		}
+		Add_Map_View_Times(*stats);
+	}
+	// bgfx times each view only with its profiler on, which the Perf lines' map pass rows need.
+	if (_ViewTimes != Perf_Enabled) {
+		_ViewTimes = Perf_Enabled;
+		bgfx::setDebug(_ViewTimes ? BGFX_DEBUG_PROFILER : BGFX_DEBUG_NONE);
 	}
 }
 

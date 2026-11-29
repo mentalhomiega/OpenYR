@@ -260,6 +260,9 @@ struct Old_Gpu
 	int GpuVoxelScale = 0;
 	int GpuVoxelLayerDepth = GPU_VOXEL_LAYER_DEPTH_SHARED;
 	int GpuVoxelCloak = GPU_VOXEL_CLOAK_TRANSLUCENT;
+	bool GpuVoxelCull = true;
+	bool GpuVoxelVisibleSets = true;
+	bool GpuBlitGrouping = true;
 	bool SteadyVoxelPlacement = true;
 	bool ShadowStacking = true;
 	bool StockArtFixes = true;
@@ -285,6 +288,9 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GpuVoxelLayerDepth = Enum_From_Name(Layer_Depth_Names, name, GPU_VOXEL_LAYER_DEPTH_SHARED);
 	ini.Get_String("Video", "GpuVoxelCloak", "Translucent", name, sizeof(name));
 	old.GpuVoxelCloak = Enum_From_Name(Cloak_Names, name, GPU_VOXEL_CLOAK_TRANSLUCENT);
+	old.GpuVoxelCull = ini.Get_Bool("Video", "GpuVoxelCull", old.GpuVoxelCull);
+	old.GpuVoxelVisibleSets = ini.Get_Bool("Video", "GpuVoxelVisibleSets", old.GpuVoxelVisibleSets);
+	old.GpuBlitGrouping = ini.Get_Bool("Video", "GpuBlitGrouping", old.GpuBlitGrouping);
 	old.SteadyVoxelPlacement = ini.Get_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	old.ShadowStacking = ini.Get_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	old.StockArtFixes = ini.Get_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -309,6 +315,9 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Video", "GpuVoxelScale", old.GpuVoxelScale);
 	ini.Put_String("Video", "GpuVoxelLayerDepth", Enum_Name(Layer_Depth_Names, old.GpuVoxelLayerDepth, "Shared"));
 	ini.Put_String("Video", "GpuVoxelCloak", Enum_Name(Cloak_Names, old.GpuVoxelCloak, "Translucent"));
+	ini.Put_Bool("Video", "GpuVoxelCull", old.GpuVoxelCull);
+	ini.Put_Bool("Video", "GpuVoxelVisibleSets", old.GpuVoxelVisibleSets);
+	ini.Put_Bool("Video", "GpuBlitGrouping", old.GpuBlitGrouping);
 	ini.Put_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	ini.Put_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	ini.Put_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -377,7 +386,7 @@ void Test_Real_Table(void)
 	}
 
 	std::vector<std::string> const old_order = {
-		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
+		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "ClassicGameSpeeds",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys and the game speed switch");

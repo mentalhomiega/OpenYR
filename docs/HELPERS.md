@@ -82,6 +82,7 @@ needs them.
 | `Add_To_Palette(palette, red, green, blue)` | `scheme.h` | Adds an amount to every entry of a palette, each gun held at 255. |
 | `Tinted_Drawer(drawer, red, green, blue)` | `custompalette.h` | A cached copy of a plain drawer with colours added to its palette; the drawer's palette is recorded with `Remember_Drawer_Palette`. |
 | `Cameo_Palette_Drawer(filename)` | `custompalette.h` | The drawer for a sidebar cameo's palette file (Ares `CameoPalette`, `SidebarPalette`), or `CameoDrawer` for an empty name or a missing file. |
+| `Gpu_Blit_Order(blits, width, height)` | `gpuorder.h` | The order to draw rectangles in so that those of one state follow each other and none moves across one it touches. Use it before adding another way to group the draws of a GPU pass. |
 | `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)`, `Bytes_Are_All(values, count, value)` | `tilediff.h` | Compare a run of bytes with another, with zero or with one value 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
 
 ## Time and clocks
@@ -272,6 +273,7 @@ a default and returns it when the section or entry is missing.
 | `SidebarClass::Press_Super_Weapon(spc, right)` | `sidebar.h` | What a click on a superweapon cameo does: aim, fire, answer impatiently or leave targeting mode. Call it instead of repeating the click code. |
 | `Super_Bar_Places(layout, count, width, height)`, `Super_Bar_Hit(places, x, y)` | `superbarlayout.h` | The cameo places of the superweapon sidebar for an area, and which one a point falls on. Plain arithmetic with a contract test. |
 | `Video_Mark_Dirty()` | `video.h` | Records that the visible surface was drawn to since the last present. |
+| `Gpu_Voxel_Cull_Hidden(voxels, sizes, draws)`, `Gpu_Voxel_Cull_Holds(projection, lit, sizes)`, `Gpu_Voxel_Walk_Nears(object)` | `gpuvoxel.h` | A voxel layer's walk without the voxels its seven neighbours toward the viewer cover, and the two tests that say the culled walk draws the same picture at scale 1: the projection puts a neighbour on every pixel, and the walk runs toward the viewer ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done)). |
 | `Release_Handle(handle)` | `bgfxviews.hh` | Destroys a valid bgfx handle and resets it to invalid; an invalid handle is left alone. |
 | `Stock_Voxel_Fix(file, layer, x, y, z, voxels)`, `StockVoxel` | `stockartfixes.h`, `voxlib.h` | Removes the voxels a stock correction names from a decoded voxel layer, when the layer matches the stock one by size and hash. `VoxelLibrary::Voxel_Count(info)` counts a layer's voxels. |
 | `Voxel_Frame_Cache_Key(pose_key, frame)` | `voxelcachekey.h` | The voxel picture cache key of a body at an HVA frame, or -1 to draw it without the cache when the pose is uncacheable or the frame is 32 or later. |

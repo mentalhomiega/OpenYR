@@ -14,6 +14,7 @@
 #include "bgfxbackend.h"
 #include "dbgprint.h"
 #include "gpudraw.h"
+#include "gpuorder.h"
 #include "gpumapvoxel.h"
 #include "gpuvoxel.h"
 #include "monotonic.h"
@@ -22,6 +23,7 @@
 #include "writewatch.h"
 
 #include <algorithm>
+#include <numeric>
 #include <atomic>
 #include <bgfx/bgfx.h>
 #include <bgfx/embedded_shader.h>
@@ -78,9 +80,6 @@ enum ShaderKind
 	KIND_ADDITIVE_LINE,
 	KIND_ANTIALIASED_LINE,
 	KIND_SONIC,
-	// Only fs_voxelscene.sc draws this kind, which it knows by this number: a voxel's highlight strength into the
-	// emissive mask.
-	KIND_VOXEL_STRENGTH = 16,
 };
 
 enum SamplerSlot
@@ -115,6 +114,10 @@ static bgfx::VertexLayout _Layout;
 static bgfx::TextureHandle _TargetTexture = BGFX_INVALID_HANDLE;
 // The target's depth and stencil attachment, made for the first pass with voxel parts and kept from then on.
 static bgfx::TextureHandle _DepthTexture = BGFX_INVALID_HANDLE;
+// The target's second colour attachment, made with the depth attachment: under each voxel the scene shows, the voxel's
+// highlight strength and the low byte of its blit's ordinal (Voxel_Ordinal), which the mask pass reads as s_voxeltop.
+static bgfx::TextureHandle _VoxelTopTexture = BGFX_INVALID_HANDLE;
+static bgfx::UniformHandle _VoxelTopSampler = BGFX_INVALID_HANDLE;
 static bgfx::FrameBufferHandle _Target = BGFX_INVALID_HANDLE;
 static bgfx::TextureHandle _Readback = BGFX_INVALID_HANDLE;
 static int _TargetWidth = 0;
@@ -158,12 +161,12 @@ static bgfx::UniformHandle _EmissivePlaneSampler = BGFX_INVALID_HANDLE;
 static bgfx::TextureHandle _EmissivePlane = BGFX_INVALID_HANDLE;
 static bool _EmissivePlaneTracked = false;
 
-// The emissive mask of a pass with GPU voxels, built from the CPU plane and the voxel parts' layers; made on first use.
+// The emissive mask of a pass with GPU voxels, built from the CPU plane and the target's voxel attachment; made on
+// first use.
 static bgfx::ProgramHandle _MaskProgram = BGFX_INVALID_HANDLE;
 // Sets the depth of every pixel of a quad to the far plane and, where the state asks, its stencil value to 0.
 static bgfx::ProgramHandle _ClearProgram = BGFX_INVALID_HANDLE;
 static bgfx::TextureHandle _MaskTexture = BGFX_INVALID_HANDLE;
-static bgfx::TextureHandle _MaskDepth = BGFX_INVALID_HANDLE;
 static bgfx::FrameBufferHandle _MaskTarget = BGFX_INVALID_HANDLE;
 static bgfx::TextureHandle _MaskReadback = BGFX_INVALID_HANDLE;
 static bool _MaskBuilt = false;
@@ -261,6 +264,7 @@ static bool Start(void)
 	_ScaleUniform = bgfx::createUniform("u_scale", bgfx::UniformType::Vec4);
 	_WorldUniform = bgfx::createUniform("u_world", bgfx::UniformType::Vec4);
 	_EmissivePlaneSampler = bgfx::createUniform("s_glowmask", bgfx::UniformType::Sampler);
+	_VoxelTopSampler = bgfx::createUniform("s_voxeltop", bgfx::UniformType::Sampler);
 	_MaskProgram = Create_Embedded_Program(_MapShaders, "vs_mapdraw", _MapShaders, "fs_mapmask");
 	if (!bgfx::isValid(_MaskProgram)) {
 		DebugString("GPU_DIFF: the voxel mask program did not build, so GPU voxels add no emissive mask\n");
@@ -297,9 +301,8 @@ static uint64_t const POINT_CLAMP = BGFX_SAMPLER_MIN_POINT | BGFX_SAMPLER_MAG_PO
 // first uses them.
 static int _ReservedWidth = 0;
 static int _ReservedHeight = 0;
-// Set once a pass has needed a depth attachment: the scene target, and the mask target, keep one from then on.
+// Set once a pass has needed a depth attachment: the scene target keeps one from then on.
 static bool _DepthWanted = false;
-static bool _MaskDepthWanted = false;
 static int _ShadowWidth = 0;
 static int _ShadowHeight = 0;
 
@@ -351,7 +354,7 @@ static void Destroy_Scene(void)
 	Release_Handle(_Target);
 	Release_Handle(_TargetTexture);
 	Release_Handle(_DepthTexture);
-	Release_Handle(_MaskDepth);
+	Release_Handle(_VoxelTopTexture);
 	Release_Handle(_Readback);
 	Release_Handle(_ShadowCount.Readback);
 	Release_Handle(_Snapshot);
@@ -369,14 +372,13 @@ static void Destroy_Target(void)
 	Destroy_Scene();
 	Release_Colour_Target(_ShadowTexture, _ShadowTarget);
 	_DepthWanted = false;
-	_MaskDepthWanted = false;
 	_ShadowWidth = 0;
 	_ShadowHeight = 0;
 }
 
 
 // The scene and snapshot are scale times the area; every other texture is the area's size. With depth, the scene target
-// also has a depth and stencil attachment of its size.
+// also has a voxel attachment and a depth and stencil attachment of its size.
 static bool Size_Target(int width, int height, int scale, bool depth)
 {
 	if (width == _TargetWidth && height == _TargetHeight && scale == _TargetScale && depth == _DepthWanted && bgfx::isValid(_Target)) {
@@ -384,12 +386,15 @@ static bool Size_Target(int width, int height, int scale, bool depth)
 	}
 	Destroy_Scene();
 	_TargetTexture = Create_Texture(width * scale, height * scale, bgfx::TextureFormat::RGBA8, BGFX_TEXTURE_RT | POINT_CLAMP);
-	if (!bgfx::isValid(_TargetTexture) || (depth && !Make_Depth(_DepthTexture, width * scale, height * scale))) {
+	if (depth) {
+		_VoxelTopTexture = Create_Texture(width * scale, height * scale, bgfx::TextureFormat::RG8, BGFX_TEXTURE_RT | POINT_CLAMP);
+	}
+	if (!bgfx::isValid(_TargetTexture) || (depth && (!bgfx::isValid(_VoxelTopTexture) || !Make_Depth(_DepthTexture, width * scale, height * scale)))) {
 		Destroy_Scene();
 		return(false);
 	}
-	bgfx::TextureHandle const attachments[2] = { _TargetTexture, _DepthTexture };
-	_Target = bgfx::createFrameBuffer(depth ? 2 : 1, attachments, false);
+	bgfx::TextureHandle const attachments[3] = { _TargetTexture, _VoxelTopTexture, _DepthTexture };
+	_Target = bgfx::createFrameBuffer(depth ? 3 : 1, attachments, false);
 	if (!bgfx::isValid(_Target)) {
 		Destroy_Scene();
 		return(false);
@@ -1063,43 +1068,32 @@ static int Count_Mask_Quads(GpuDrawList const & list)
 }
 
 
-// Makes the mask target at the area's size, with a depth attachment when depth is set; false when it cannot be made.
-static bool Size_Mask_Target(Rect const & area, bool depth)
+// Makes the mask target at the area's size; false when it cannot be made.
+static bool Size_Mask_Target(Rect const & area)
 {
-	if (bgfx::isValid(_MaskTarget) && depth == _MaskDepthWanted) {
+	if (bgfx::isValid(_MaskTarget)) {
 		return(true);
 	}
-	Release_Handle(_MaskTarget);
 	Release_Handle(_MaskTexture);
-	Release_Handle(_MaskDepth);
 	_MaskTexture = Create_Texture(area.Width, area.Height, bgfx::TextureFormat::R8, BGFX_TEXTURE_RT | POINT_CLAMP);
-	if (bgfx::isValid(_MaskTexture) && (!depth || Make_Depth(_MaskDepth, area.Width, area.Height))) {
-		bgfx::TextureHandle const attachments[2] = { _MaskTexture, _MaskDepth };
-		_MaskTarget = bgfx::createFrameBuffer(depth ? 2 : 1, attachments, false);
+	if (bgfx::isValid(_MaskTexture)) {
+		_MaskTarget = bgfx::createFrameBuffer(1, &_MaskTexture, false);
 	}
 	if (!bgfx::isValid(_MaskTarget)) {
 		Release_Handle(_MaskTexture);
-		Release_Handle(_MaskDepth);
 		return(false);
 	}
-	_MaskDepthWanted = depth;
 	return(true);
 }
 
-
-// fs_voxelscene.sc reads the CPU plane at this stage.
-static uint8_t const DIRECT_PLANE_STAGE = 6;
-
-// Sets the depth of view's target to the far plane and, with stencil, its stencil values to 0. The first quad of
-// buffer must cover the target.
-static void Submit_Depth_Reset(bgfx::ViewId view, bgfx::TransientVertexBuffer const & buffer, bool stencil)
+// Sets the depth of view's target to the far plane and its stencil values to 0. The first quad of buffer must cover
+// the target.
+static void Submit_Depth_Reset(bgfx::ViewId view, bgfx::TransientVertexBuffer const & buffer)
 {
 	bgfx::setVertexBuffer(0, &buffer, 0, 6);
 	bgfx::setState(BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_ALWAYS);
-	if (stencil) {
-		bgfx::setStencil(BGFX_STENCIL_TEST_ALWAYS | BGFX_STENCIL_FUNC_REF(0) | BGFX_STENCIL_FUNC_RMASK(0xFF)
-			| BGFX_STENCIL_OP_FAIL_S_REPLACE | BGFX_STENCIL_OP_FAIL_Z_REPLACE | BGFX_STENCIL_OP_PASS_Z_REPLACE);
-	}
+	bgfx::setStencil(BGFX_STENCIL_TEST_ALWAYS | BGFX_STENCIL_FUNC_REF(0) | BGFX_STENCIL_FUNC_RMASK(0xFF)
+		| BGFX_STENCIL_OP_FAIL_S_REPLACE | BGFX_STENCIL_OP_FAIL_Z_REPLACE | BGFX_STENCIL_OP_PASS_Z_REPLACE);
 	bgfx::submit(view, _ClearProgram);
 }
 
@@ -1203,16 +1197,15 @@ static void Read_Plane_Back(GpuMapPass const & pass)
 }
 
 
-// Fills the emissive mask of a pass with GPU voxels: the plane, then, in blit order, the highlight strengths of each
-// voxel blit where the plane still holds the mark (GPU_VOXEL_MASK_MARK). A blit zeroes the marked pixels of its
-// rectangle and draws its part's layers at scale 1, each pixel taking the voxel the scene shows there. False when the
-// mask cannot be drawn.
-static bool Submit_Voxel_Mask(GpuMapPass const & pass, float const * projection, float const * ring, bgfx::TextureHandle plane)
+// Fills the emissive mask of a pass with GPU voxels: the plane, then, in blit order, each voxel blit's rectangle
+// where the plane still holds the mark (GPU_VOXEL_MASK_MARK). A marked pixel takes the highlight strength of the
+// voxel the scene shows there when the blit drew that voxel, and 0 otherwise. Call it after Submit_Draws, which fills
+// the target's voxel attachment at scale. False when the mask cannot be drawn.
+static bool Submit_Voxel_Mask(GpuMapPass const & pass, int scale, float const * projection, bgfx::TextureHandle plane)
 {
 	GpuDrawList const & list = *pass.List;
 	Rect const & area = pass.Area;
-	bool const voxels = !list.Voxels.empty();
-	if (!Size_Mask_Target(area, voxels || _MaskDepthWanted)) {
+	if (!Size_Mask_Target(area)) {
 		return(false);
 	}
 	int const quads = Count_Mask_Quads(list);
@@ -1221,50 +1214,28 @@ static bool Submit_Voxel_Mask(GpuMapPass const & pass, float const * projection,
 	if (vertex == NULL) {
 		return(false);
 	}
-	// The blit each quad draws, NULL for the copy of the plane.
-	std::vector<GpuBlit const *> blits(quads, NULL);
 	int quad = 1;
+	int ordinal = 0;
 	for (GpuBlit const & blit : list.Blits) {
 		if (blit.Voxel < 0) {
 			continue;
 		}
-		float const zero[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
+		bool const image = blit.Class() == GPU_BLIT_IMAGE;
+		// A pass gpucheck compares with the software, whose composites have no highlights, gives them none.
+		bool const highlights = image && (pass.Persistent || !list.Voxels[blit.Voxel].Scratch);
+		float const values[4] = { (float)Voxel_Ordinal(ordinal), highlights ? 1.0f : 0.0f, 1.0f, (float)scale };
 		float const none[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-		Set_Quad(vertex + quad * 6, area, blit.X, blit.Y, blit.Width, blit.Height, zero, none, none);
-		blits[quad] = &blit;
+		Set_Quad(vertex + quad * 6, area, blit.X, blit.Y, blit.Width, blit.Height, values, none, none);
+		ordinal += image;
 		quad++;
 	}
 	Set_Map_View(VIEW_MAPMASK, _MaskTarget, area, projection);
-	if (voxels) {
-		bgfx::setViewClear(VIEW_MAPMASK, BGFX_CLEAR_DEPTH, 0, 1.0f, 0);
-	}
-	MapVertex strength = {};
-	strength.T3[2] = (float)KIND_VOXEL_STRENGTH;
-	// The plane's mark already shows where the blit passed the map's depth test, so the layers skip it.
-	strength.T3[3] = 1.0f;
-	int slices = 0;
-	for (int i = 0; i < quads; i++) {
-		bgfx::setVertexBuffer(0, &buffer, (uint32_t)i * 6, 6);
-		bgfx::setTexture(0, _EmissivePlaneSampler, plane);
-		bgfx::setState(BGFX_STATE_WRITE_R);
-		bgfx::submit(VIEW_MAPMASK, _MaskProgram);
-		GpuBlit const * blit = blits[i];
-		// A pass gpucheck compares with the software, whose composites have no highlights, gives them none.
-		bool const highlights = pass.Persistent || (blit != NULL && !list.Voxels[blit->Voxel].Scratch);
-		if (blit != NULL && blit->Class() == GPU_BLIT_IMAGE && highlights) {
-			if (slices == GPU_VOXEL_SLICES) {
-				Submit_Depth_Reset(VIEW_MAPMASK, buffer, false);
-				slices = 0;
-			}
-			GpuVoxelDirectBlit drawn = Direct_Blit(*blit, strength, area, 1);
-			drawn.Slice = slices++;
-			drawn.State = BGFX_STATE_WRITE_R | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LEQUAL;
-			GpuVoxel_Draw_Direct(list, drawn, 1, VIEW_MAPMASK, [ring, plane]() {
-				Bind_Stores(ring);
-				bgfx::setTexture(DIRECT_PLANE_STAGE, _EmissivePlaneSampler, plane);
-			});
-		}
-	}
+	// The quads of one draw are drawn in their order, so a later blit's quad replaces an earlier one's pixels.
+	bgfx::setVertexBuffer(0, &buffer, 0, (uint32_t)quads * 6);
+	bgfx::setTexture(0, _EmissivePlaneSampler, plane);
+	bgfx::setTexture(1, _VoxelTopSampler, bgfx::isValid(_VoxelTopTexture) ? _VoxelTopTexture : plane);
+	bgfx::setState(BGFX_STATE_WRITE_R);
+	bgfx::submit(VIEW_MAPMASK, _MaskProgram);
 	return(true);
 }
 
@@ -1440,7 +1411,24 @@ static bool Upload_Pass_Stores(GpuMapPass const & pass, std::vector<unsigned sho
 
 // Writes the base quad, then one quad per blit, into vertex. Returns each blit's shader kind in blit
 // order; the draw loop reads these back.
-static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, Rect const & area, bool shadowed, MapVertex * vertex, std::unordered_map<unsigned short const *, std::pair<int, int>> & lutrow, std::unordered_map<AlphaLightingRemapClass const *, int> & alutbase)
+// The shader kind of a blit's quad.
+static int Blit_Kind(GpuBlit const & blit)
+{
+	switch (blit.Class()) {
+		case GPU_BLIT_LIGHT:
+			return(KIND_BRIGHTEN);
+		case GPU_BLIT_LINE:
+			return(KIND_LINE + blit.LineKind);
+		case GPU_BLIT_FILL:
+			return(KIND_PIXEL);
+		default:
+			return(Shader_Kind(blit.Desc));
+	}
+}
+
+
+// Writes the base quad and then the quad of each blit in the order given, and returns the kinds of those quads.
+static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector<int> const & order, Rect const & area, bool shadowed, MapVertex * vertex, std::unordered_map<unsigned short const *, std::pair<int, int>> & lutrow, std::unordered_map<AlphaLightingRemapClass const *, int> & alutbase)
 {
 	{
 		float const t1[4] = { 0.0f, 0.0f, 0.0f, -1.0f };
@@ -1450,15 +1438,16 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, Rect const 
 	}
 	std::vector<int> kinds(list.Blits.size(), KIND_BASE);
 	for (std::size_t i = 0; i < list.Blits.size(); i++) {
-		GpuBlit const & blit = list.Blits[i];
+		GpuBlit const & blit = list.Blits[order[i]];
 		BlitDesc const & desc = blit.Desc;
 		GpuBlitClass const blitclass = blit.Class();
+		int const kind = Blit_Kind(blit);
+		kinds[i] = kind;
 		if (blitclass == GPU_BLIT_LIGHT) {
 			float const t1[4] = { Index_Offset(blit), (float)blit.Pitch, (float)blit.Brighten, -1.0f };
 			float const t2[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
 			float const t3[4] = { 0.0f, -1.0f, (float)KIND_BRIGHTEN, 1.0f };
 			Set_Quad(vertex + (i + 1) * 6, area, blit.X, blit.Y, blit.Width, blit.Height, t1, t2, t3);
-			kinds[i] = KIND_BRIGHTEN;
 			continue;
 		}
 		if (blitclass == GPU_BLIT_LINE) {
@@ -1475,7 +1464,6 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, Rect const 
 				t3[1] = (float)blit.Tint[5];
 			}
 			Set_Quad(vertex + (i + 1) * 6, area, blit.X, blit.Y, blit.Width, blit.Height, t1, t2, t3);
-			kinds[i] = KIND_LINE + blit.LineKind;
 			continue;
 		}
 		if (blitclass == GPU_BLIT_FILL) {
@@ -1483,7 +1471,6 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, Rect const 
 			float const t2[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
 			float const t3[4] = { 0.0f, -1.0f, (float)KIND_PIXEL, 0.0f };
 			Set_Quad(vertex + (i + 1) * 6, area, blit.X, blit.Y, blit.Width, blit.Height, t1, t2, t3);
-			kinds[i] = KIND_PIXEL;
 			continue;
 		}
 		float lutfirst = 0.0f;
@@ -1495,8 +1482,6 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, Rect const 
 				alutrow = (float)(alutbase[desc.AlphaRemap] + std::min((261 * level) >> 11, 254));
 			}
 		}
-		int const kind = Shader_Kind(desc);
-		kinds[i] = kind;
 		float const t1[4] = { Index_Offset(blit), (float)blit.Pitch, lutfirst, alutrow };
 		float const t2[4] = { (float)blit.ZFirst, (float)blit.ZFraction, (float)std::max(blit.ZNumerator, 1), (float)blit.ZDenominator };
 		float const t3[4] = { (float)blit.ZWrap, (float)blit.ZShape, (float)kind, desc.ZRead ? 0.0f : 1.0f };
@@ -1546,19 +1531,28 @@ static uint32_t Once_Stencil(int & stencils)
 }
 
 
+// The blend of the target's voxel attachment that leaves it as it is, for a draw that is no voxel.
+static uint32_t const KEEP_VOXEL_TOP = BGFX_STATE_BLEND_FUNC_RT_1(BGFX_STATE_BLEND_ZERO, BGFX_STATE_BLEND_ONE);
+
+
 // A voxel blit drawn into the scene. A copy writes the next depth slice. A translucent blit takes the next slice too
 // and blends once a pixel where the depth its pre-pass wrote (Depth_Pre_Pass) is equal, which is its nearest voxel,
 // drawing last first so that of voxels at equal depth the one a copy would show blends. A shadow darkens each pixel
-// once. slices must be below GPU_VOXEL_SLICES and stencils below GPU_VOXEL_STENCILS.
-static GpuVoxelDirectBlit Scene_Blit(GpuBlit const & blit, MapVertex const & quad, Rect const & area, int scale, int & slices, int & stencils)
+// once. A copy or translucent blit, the ordinal-th of the list, replaces the voxel attachment under its voxels; a
+// shadow keeps it. slices must be below GPU_VOXEL_SLICES and stencils below GPU_VOXEL_STENCILS.
+static GpuVoxelDirectBlit Scene_Blit(GpuBlit const & blit, MapVertex const & quad, Rect const & area, int scale, int & slices, int & stencils, int ordinal)
 {
 	GpuVoxelDirectBlit direct = Direct_Blit(blit, quad, area, scale);
 	if (blit.Class() == GPU_BLIT_SHADOW) {
-		direct.State = Blend_State_For(KIND_DARKEN, 0);
+		direct.State = Blend_State_For(KIND_DARKEN, 0) | BGFX_STATE_BLEND_INDEPENDENT;
+		direct.Blend = KEEP_VOXEL_TOP;
 		direct.Stencil = Once_Stencil(stencils);
-	} else if (Is_Translucent(blit)) {
+		return(direct);
+	}
+	direct.Values[0] = (float)Voxel_Ordinal(ordinal);
+	if (Is_Translucent(blit)) {
 		direct.Slice = slices++;
-		direct.State = Blend_State_For(Shader_Kind(blit.Desc), 0) | BGFX_STATE_DEPTH_TEST_EQUAL;
+		direct.State = Blend_State_For(Shader_Kind(blit.Desc), 0) | BGFX_STATE_DEPTH_TEST_EQUAL | BGFX_STATE_BLEND_INDEPENDENT;
 		direct.Stencil = Once_Stencil(stencils);
 		direct.LastFirst = true;
 	} else {
@@ -1621,11 +1615,56 @@ static GpuVoxelDirectBlit Depth_Pre_Pass(GpuVoxelDirectBlit const & blended)
 }
 
 
+// The states Draw_Order gives the voxel blits, which no blend state of a quad equals.
+static std::uint64_t const ORDER_VOXEL_SHADOW = (std::uint64_t(1) << 63) | 1;
+static std::uint64_t const ORDER_VOXEL_COPY = (std::uint64_t(1) << 63) | 2;
+static std::uint64_t const ORDER_VOXEL_BLEND = (std::uint64_t(1) << 63) | 3;
+static bool _GroupBlits = true;
+// The blits and the draw calls of quads that Submit_Draws submitted last, for GpuMap_Log_Draws.
+static int _DrawnBlits = 0;
+static int _QuadDraws = 0;
+
+
+// The order Submit_Draws draws the list's blits in. A pass with voxel parts gathers the blits that take the same
+// program and state (Gpu_Blit_Order), because each change between a voxel part's draws and the quads costs time;
+// a sonic wave and a rippled cloak read the picture before them, so nothing moves across them. Any other pass keeps
+// the list's order.
+static std::vector<int> Draw_Order(GpuDrawList const & list, Rect const & area, bool shadowed)
+{
+	if (!_GroupBlits || list.Voxels.empty()) {
+		std::vector<int> order(list.Blits.size());
+		std::iota(order.begin(), order.end(), 0);
+		return(order);
+	}
+	std::vector<GpuOrderBlit> blits(list.Blits.size());
+	for (std::size_t i = 0; i < blits.size(); i++) {
+		GpuBlit const & blit = list.Blits[i];
+		GpuOrderBlit & placed = blits[i];
+		int const kind = Blit_Kind(blit);
+		placed.X = blit.X - area.X;
+		placed.Y = blit.Y - area.Y;
+		placed.Width = blit.Width;
+		placed.Height = blit.Height;
+		if (blit.Voxel >= 0) {
+			placed.State = blit.Class() == GPU_BLIT_SHADOW ? ORDER_VOXEL_SHADOW : (Is_Translucent(blit) ? ORDER_VOXEL_BLEND : ORDER_VOXEL_COPY);
+			placed.Barrier = GpuVoxel_Cloak_Ripple() && Is_Cloaked(blit) && blit.Predator >= 0;
+		} else if (kind == KIND_DARKEN && shadowed) {
+			// Submit_Draws leaves this blit out, so it holds nothing back.
+			placed.Width = 0;
+		} else {
+			placed.State = Blend_State_For(kind, blit.Fade);
+			placed.Barrier = kind == KIND_SONIC;
+		}
+	}
+	return(Gpu_Blit_Order(blits, area.Width, area.Height));
+}
+
+
 // Whether the quad of the blit before quad can join a draw of blit quads with the given blend state. Quads drawn in one
 // draw blend in their order, as separate draws would, because none of them tests or writes depth or stencil.
-static bool Joins_Draw(GpuDrawList const & list, std::vector<int> const & kinds, int quad, uint64_t state, bool shadowed)
+static bool Joins_Draw(GpuDrawList const & list, std::vector<int> const & order, std::vector<int> const & kinds, int quad, uint64_t state, bool shadowed)
 {
-	GpuBlit const & blit = list.Blits[quad - 1];
+	GpuBlit const & blit = list.Blits[order[quad - 1]];
 	int const kind = kinds[quad - 1];
 	if (blit.Voxel >= 0 || kind == KIND_SONIC || (kind == KIND_DARKEN && shadowed)) {
 		return(false);
@@ -1634,11 +1673,18 @@ static bool Joins_Draw(GpuDrawList const & list, std::vector<int> const & kinds,
 }
 
 
-// Draws the base quad and then each blit's quad into the target, in blit order; a voxel blit submits its part's layers
-// instead. A sonic wave copies the target first, so it reads everything drawn before it. Neighbouring blit quads with
-// the same blend state go in one draw.
-static void Submit_Draws(GpuDrawList const & list, int scale, std::vector<int> const & kinds, bgfx::TransientVertexBuffer const & buffer, Rect const & area, float const * projection, float const * ring, float const * world, bool shadowed, bool faded)
+// Draws the base quad and then each blit's quad into the target, in the order given, which buffer's quads and kinds
+// follow; a voxel blit submits its part's layers instead. A sonic wave copies the target first, so it reads everything
+// drawn before it. Neighbouring blit quads with the same blend state go in one draw.
+static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & order, int scale, std::vector<int> const & kinds, bgfx::TransientVertexBuffer const & buffer, Rect const & area, float const * projection, float const * ring, float const * world, bool shadowed, bool faded)
 {
+	// A voxel blit's ordinal counts the list's copy and translucent voxel blits before it, as the mask pass counts them.
+	std::vector<int> ordinals(list.Blits.size(), 0);
+	int images = 0;
+	for (std::size_t i = 0; i < list.Blits.size(); i++) {
+		ordinals[i] = images;
+		images += (list.Blits[i].Voxel >= 0 && list.Blits[i].Class() == GPU_BLIT_IMAGE) ? 1 : 0;
+	}
 	int const quads = (int)list.Blits.size() + 1;
 	Set_Map_View(VIEW_MAPDRAW, _Target, area, projection, scale);
 	if (!list.Voxels.empty()) {
@@ -1647,7 +1693,11 @@ static void Submit_Draws(GpuDrawList const & list, int scale, std::vector<int> c
 	MapVertex const * const vertices = (MapVertex const *)buffer.data;
 	int slices = 0;
 	int stencils = 0;
+	// Only the base quad, which empties the voxel attachment, and the voxel draws write it.
+	bool const keep_voxel_top = bgfx::isValid(_VoxelTopTexture);
 	bgfx::ViewId view = VIEW_MAPDRAW;
+	_DrawnBlits = (int)list.Blits.size();
+	_QuadDraws = 0;
 	// The views left for rippled cloaks once every sonic wave has its own.
 	int ripple_views = GpuVoxel_Cloak_Ripple() ? VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1 - Count_Sonic_Waves(list) : 0;
 	_CloakCount = CloakCount();
@@ -1659,15 +1709,15 @@ static void Submit_Draws(GpuDrawList const & list, int scale, std::vector<int> c
 		if (kind == KIND_DARKEN && shadowed) {
 			continue;
 		}
-		if (i > 0 && list.Blits[i - 1].Voxel >= 0) {
-			GpuBlit const & blit = list.Blits[i - 1];
+		if (i > 0 && list.Blits[order[i - 1]].Voxel >= 0) {
+			GpuBlit const & blit = list.Blits[order[i - 1]];
 			// No blit reads the depth or stencil value an earlier blit left, so emptying both changes no pixel.
 			if (slices == GPU_VOXEL_SLICES || stencils == GPU_VOXEL_STENCILS) {
-				Submit_Depth_Reset(view, buffer, true);
+				Submit_Depth_Reset(view, buffer);
 				slices = 0;
 				stencils = 0;
 			}
-			GpuVoxelDirectBlit drawn = Scene_Blit(blit, vertices[i * 6], area, scale, slices, stencils);
+			GpuVoxelDirectBlit drawn = Scene_Blit(blit, vertices[i * 6], area, scale, slices, stencils, ordinals[order[i - 1]]);
 			bool const cloaked = Is_Cloaked(blit);
 			bool const rippled = cloaked && blit.Predator >= 0 && ripple_views > 0;
 			_CloakCount.Blits += cloaked;
@@ -1690,10 +1740,10 @@ static void Submit_Draws(GpuDrawList const & list, int scale, std::vector<int> c
 			GpuVoxel_Draw_Direct(list, drawn, scale, view, bind);
 			continue;
 		}
-		uint64_t const state = Blend_State_For(kind, i > 0 ? list.Blits[i - 1].Fade : 0);
+		uint64_t const state = Blend_State_For(kind, i > 0 ? list.Blits[order[i - 1]].Fade : 0);
 		int joined = 1;
 		if (i > 0 && kind != KIND_SONIC) {
-			while (i + joined < quads && Joins_Draw(list, kinds, i + joined, state, shadowed)) {
+			while (i + joined < quads && Joins_Draw(list, order, kinds, i + joined, state, shadowed)) {
 				joined++;
 			}
 		}
@@ -1719,8 +1769,13 @@ static void Submit_Draws(GpuDrawList const & list, int scale, std::vector<int> c
 		}
 		bgfx::setUniform(_RingUniform, ring, 2);
 		bgfx::setUniform(_BaseRingUniform, ring + 8);
-		bgfx::setState(state);
+		if (i > 0 && keep_voxel_top) {
+			bgfx::setState(state | BGFX_STATE_BLEND_INDEPENDENT, KEEP_VOXEL_TOP);
+		} else {
+			bgfx::setState(state);
+		}
 		bgfx::submit(view, _Program);
+		_QuadDraws++;
 		i += joined - 1;
 	}
 }
@@ -1794,14 +1849,15 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 
 	bgfx::TransientVertexBuffer buffer;
 	bgfx::allocTransientVertexBuffer(&buffer, quads * 6, _Layout);
-	std::vector<int> const kinds = Fill_Pass_Vertices(list, area, shadowed, (MapVertex *)buffer.data, lutrow, alutbase);
+	std::vector<int> const order = Draw_Order(list, area, shadowed);
+	std::vector<int> const kinds = Fill_Pass_Vertices(list, order, area, shadowed, (MapVertex *)buffer.data, lutrow, alutbase);
 
 	float projection[16];
 	Backend_Build_Ortho_Projection(projection, area.Width, area.Height);
 	if (shadowed) {
 		Submit_Shadows(list, scale, area, projection, ring, shadowquads);
 	}
-	Submit_Draws(list, scale, kinds, buffer, area, projection, ring, world, shadowed, faded);
+	Submit_Draws(list, order, scale, kinds, buffer, area, projection, ring, world, shadowed, faded);
 
 	bgfx::TextureHandle emissive = _EmissivePlane;
 	if (planed) {
@@ -1811,7 +1867,7 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		emissive = _PlaneTexture;
 		Read_Plane_Back(pass);
 	}
-	_MaskBuilt = planed && pass.Mask && bgfx::isValid(_MaskProgram) && Submit_Voxel_Mask(pass, projection, ring, emissive);
+	_MaskBuilt = planed && pass.Mask && bgfx::isValid(_MaskProgram) && Submit_Voxel_Mask(pass, scale, projection, emissive);
 	return(true);
 }
 
@@ -1920,6 +1976,27 @@ void GpuMap_Reserve(int width, int height)
 void GpuMap_Set_Union_Shadows(bool union_shadows)
 {
 	_UnionShadows = union_shadows;
+}
+
+
+void GpuMap_Set_Blit_Grouping(bool group)
+{
+	_GroupBlits = group;
+}
+
+
+void GpuMap_Log_Cull_Check(void)
+{
+	GpuVoxelCullCheck const check = GpuVoxel_Check_Cull();
+	DebugString("GPU_CULL object layers %d culled %d voxels %lld kept %lld differing %d\n", check.Layers, check.Culled, check.Voxels, check.Kept, check.Differing);
+}
+
+
+void GpuMap_Log_Draws(void)
+{
+	GpuVoxelDrawCount const voxels = GpuVoxel_Draw_Count();
+	DebugString("GPU_DRAWS blits %d quad draws %d voxel layers %d from sets %d culled %d voxel draws %d vertices %lld\n", _DrawnBlits, _QuadDraws,
+		voxels.Layers, voxels.FromSets, voxels.Culled, voxels.Draws, voxels.Vertices);
 }
 
 
@@ -2200,7 +2277,7 @@ void GpuMap_Shutdown(void)
 		Release_Handle(*program);
 	}
 	for (bgfx::UniformHandle * uniform : { &_ShadowSampler, &_RingUniform, &_BaseRingUniform, &_SnapshotSampler, &_FadeSampler, &_FadeUniform,
-		&_ScaleUniform, &_WorldUniform, &_EmissivePlaneSampler, &_MaskValueSampler }) {
+		&_ScaleUniform, &_WorldUniform, &_EmissivePlaneSampler, &_MaskValueSampler, &_VoxelTopSampler }) {
 		Release_Handle(*uniform);
 	}
 	_Ready = false;

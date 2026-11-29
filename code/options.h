@@ -354,6 +354,12 @@ class OptionsClass {
 		// With GpuVoxels, a GpuVoxelLayerDepthMode and a GpuVoxelCloakMode.
 		int GpuVoxelLayerDepth;
 		int GpuVoxelCloak;
+		// With GpuVoxels, the GPU leaves out the voxels that others of their layer hide, where the picture stays the same.
+		bool GpuVoxelCull;
+		// With GpuVoxels, a layer that stands still is drawn from the voxels of it that show, for the same picture.
+		bool GpuVoxelVisibleSets;
+		// With GpuVoxels, a pass draws the blits that share a state together where the picture allows.
+		bool GpuBlitGrouping;
 		// Places a voxel object's picture on a whole pixel, so a turning object does not wobble by a pixel.
 		// Off places it as the original game does, with the fraction of the scene centre cut off (docs/GPU_VOXELS.md).
 		bool SteadyVoxelPlacement;

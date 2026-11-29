@@ -142,6 +142,18 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Number = &OptionsClass::GpuVoxelCloak, .Default = GPU_VOXEL_CLOAK_TRANSLUCENT, .Names = GpuVoxelCloak_Names,
 	},
 	{
+		.Section = "Video", .Key = "GpuVoxelCull",
+		.Flag = &OptionsClass::GpuVoxelCull, .Default = true,
+	},
+	{
+		.Section = "Video", .Key = "GpuVoxelVisibleSets",
+		.Flag = &OptionsClass::GpuVoxelVisibleSets, .Default = true,
+	},
+	{
+		.Section = "Video", .Key = "GpuBlitGrouping",
+		.Flag = &OptionsClass::GpuBlitGrouping, .Default = true,
+	},
+	{
 		.Section = "Video", .Key = "SteadyVoxelPlacement",
 		.Flag = &OptionsClass::SteadyVoxelPlacement, .Default = true,
 		.Page = GRAPHICS, .Group = VOXEL_DRAWING, .Label = "Steady vehicle placement",

@@ -36,6 +36,23 @@ int Gpu_Voxel_Pass_Scale(int setting, double screen_zoom);
 // overwrites an earlier one that lands on the same pixel. Lit layers carry a normal byte per voxel.
 void Gpu_Voxel_Walk(VoxelFuncArgumentStruct const & arg, bool reversed, bool lit, std::vector<GpuVoxelInstance> & out);
 
+// Removes from the walk of a layer of sizes voxels along I, J and K each voxel whose seven neighbours one step on
+// along one, two or all three of I, J and K are in the layer with a colour that draws, and keeps the order of the
+// rest. draws names the colours that never come out as the transparent index 0. The seven are walked after the voxel,
+// and none is farther from the viewer while the walk nears the viewer (Gpu_Voxel_Walk_Nears), so each of them wins a
+// pixel it shares with the voxel.
+void Gpu_Voxel_Cull_Hidden(std::vector<GpuVoxelInstance> & voxels, int const (&sizes)[3], bool const (&draws)[VOXEL_PALETTE_SIZE]);
+
+// True when, under projection at scale 1, every pixel on the line of a voxel Gpu_Voxel_Cull_Hidden removes is also on
+// the line of one of its seven neighbours, wherever inside its pixel the voxel falls. The culled walk then draws the
+// picture of the whole walk, by drawing order and by any depth that does not grow along I, J or K. False for a lit
+// layer that runs past an end of the buffer's 16-bit row position.
+bool Gpu_Voxel_Cull_Holds(Vector3i16 const (&projection)[4], bool lit, int const (&sizes)[3]);
+
+// True when the prepared layer's view depth does not fall along any axis of its walk, so that under
+// Gpu_Voxel_Shared_Depth a voxel is never nearer than the voxel one step on.
+bool Gpu_Voxel_Walk_Nears(VoxelRenderStruct const & object);
+
 // Lists one voxel for each occupied column of a shadow's layer, with K 0, colour 1 and normal 0, in the order
 // VoxelLibrary::Render_Shadow stamps them.
 void Gpu_Voxel_Walk_Shadow(VoxelFuncArgumentStruct const & arg, std::vector<GpuVoxelInstance> & out);
@@ -84,6 +101,21 @@ GpuVoxelLayerDepth Gpu_Voxel_Shared_Depth(VoxelRenderStruct const & object, Voxe
 // layer of a part, hull, turret and barrel alike, widens the same pair, because their corners share one view space.
 void Gpu_Voxel_Widen_Depth_Range(VoxelRenderStruct const & object, float & nearest, float & farthest);
 
+
+// The voxels of a walk that can show at scale 1 under projection and depth, in walk order: a voxel is kept when, on a
+// pixel of its line, its depth is within tolerance of the nearest depth any voxel of the walk has there and no voxel
+// drawn after it is as near or nearer. The GPU shows the last drawn of the voxels whose stored depths are equal, and
+// a stored depth has steps of up to 1 / 2048 of a slice, so a tolerance of GPU_VOXEL_VISIBLE_TOLERANCE keeps every
+// voxel the whole walk can show. With an ordered depth the kept voxels are those drawn last on a pixel.
+void Gpu_Voxel_Visible(std::vector<GpuVoxelInstance> const & walk, Vector3i16 const (&projection)[4], bool lit, GpuVoxelLayerDepth const & depth, float tolerance, std::vector<GpuVoxelInstance> & out);
+
+// Four depth steps, which leaves a list made with it complete while the layer's depth steps are at least half of
+// what they were (Gpu_Voxel_Visible_Holds).
+inline constexpr float GPU_VOXEL_VISIBLE_TOLERANCE = 4.0f / 2048.0f;
+
+// True when a list Gpu_Voxel_Visible made with GPU_VOXEL_VISIBLE_TOLERANCE under the depth steps made is still
+// complete under the steps now: both point the same way, and now is at least half as long as made.
+bool Gpu_Voxel_Visible_Holds(float const (&made)[3], float const (&now)[3]);
 
 inline constexpr int GPU_VOXEL_DIRECTIONS = 6;
 

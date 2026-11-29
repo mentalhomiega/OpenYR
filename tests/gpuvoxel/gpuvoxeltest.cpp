@@ -16,6 +16,10 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <set>
+#include <vector>
+#include <algorithm>
+#include <iterator>
 
 #include "gpuvoxel.h"
 #include "voxdrsys.h"
@@ -174,6 +178,69 @@ void Solid_Layer(VoxelFuncArgumentStruct & arg, int size)
 bool Cell_Filled(int x, int y, int z)
 {
 	return(x >= 0 && x < XSIZE && y >= 0 && y < YSIZE && z >= 0 && z < ZSIZE && CellColours[z][y][x] != 0);
+}
+
+
+// The colours that draw: all but 0 and two others, as a palette can turn any colour into the transparent index.
+bool Colour_Draws(int colour)
+{
+	return(colour != 0 && colour != 250 && colour != 200);
+}
+
+
+unsigned Voxel_Name(GpuVoxelInstance const & voxel)
+{
+	return(1u + voxel.I + (voxel.J << 8) + (voxel.K << 16));
+}
+
+
+// Names, on each pixel, the voxel the GPU shows at scale 1: the last drawn of the voxels at the nearest depth. A voxel
+// shows nowhere unless draws names its colour. A row is one pixel wider than the buffer, for the second pixel of a lit
+// voxel in the last column, which the GPU clips.
+void Draw_Owners(std::vector<GpuVoxelInstance> const & voxels, Vector3i16 const (&projection)[4], bool lit, GpuVoxelLayerDepth const & depth, bool const (&draws)[VOXEL_PALETTE_SIZE], std::vector<unsigned> & picture)
+{
+	int const width = VOXEL_BITMAP_WIDTH + 1;
+	std::vector<float> nearest((std::size_t)width * VOXEL_BITMAP_HEIGHT, FLT_MAX);
+	picture.assign(nearest.size(), 0);
+	for (GpuVoxelInstance const & voxel : voxels) {
+		if (!draws[voxel.Colour]) {
+			continue;
+		}
+		unsigned short const x = (unsigned short)(projection[0].I + voxel.I * projection[1].I + voxel.J * projection[2].I + voxel.K * projection[3].I);
+		unsigned short const y = (unsigned short)(projection[0].J + voxel.I * projection[1].J + voxel.J * projection[2].J + voxel.K * projection[3].J);
+		float const d = std::clamp(depth.Origin + voxel.I * depth.Step[0] + voxel.J * depth.Step[1] + voxel.K * depth.Step[2], 0.0f, 1.0f);
+		for (int p = 0; p < (lit ? 2 : 1); p++) {
+			std::size_t const at = (std::size_t)(y >> 8) * width + (x >> 8) + p;
+			if (d <= nearest[at]) {
+				nearest[at] = d;
+				picture[at] = Voxel_Name(voxel);
+			}
+		}
+	}
+}
+
+
+// A walk of a layer of sizes voxels in which about one cell in gaps is empty and one voxel in 23 has a colour that
+// does not draw.
+void Random_Walk(int const (&sizes)[3], unsigned gaps, std::vector<GpuVoxelInstance> & walk)
+{
+	walk.clear();
+	for (int j = 0; j < sizes[1]; j++) {
+		for (int i = 0; i < sizes[0]; i++) {
+			for (int k = 0; k < sizes[2]; k++) {
+				if (Next_Random() % gaps != 0) {
+					unsigned char const colour = (Next_Random() % 23 == 0) ? (unsigned char)(Next_Random() % 2 * 250) : (unsigned char)(1 + Next_Random() % 255);
+					walk.push_back(GpuVoxelInstance{ (unsigned char)i, (unsigned char)j, (unsigned char)k, colour, (unsigned char)(Next_Random() % 244) });
+				}
+			}
+		}
+	}
+}
+
+
+Vector3i16 Step_Of(int x, int y)
+{
+	return(Vector3i16((unsigned short)x, (unsigned short)y, 0));
 }
 
 }	// namespace
@@ -372,6 +439,220 @@ int main(void)
 		Vector3 const rounded = VoxelDrawSystem::Scene_Center(Vector3(0.0f, 0.0f, 0.0f), Vector3(7.0f, 9.0f, 4.0f), true);
 		ok = ok && rounded.X == 4.0f && rounded.Y == 5.0f;
 		std::printf("%-52s %s\n", "steady scene centre is a whole pixel, classic is exact", ok ? "ok" : "FAILED");
+		failures += ok ? 0 : 1;
+	}
+
+	{
+		// A walk without its hidden voxels keeps, in order, exactly the voxels that lack a voxel of a colour that
+		// draws at one of the seven places one step on along the walk's axes.
+		bool ok = true;
+		int removed = 0;
+		bool draws[VOXEL_PALETTE_SIZE];
+		for (int colour = 0; colour < VOXEL_PALETTE_SIZE; colour++) {
+			draws[colour] = Colour_Draws(colour);
+		}
+		for (unsigned int seed = 1; seed <= 48 && ok; seed++) {
+			Seed = seed * 32452843u;
+			int const sizes[3] = { 3 + (int)(Next_Random() % 6), 3 + (int)(Next_Random() % 6), 3 + (int)(Next_Random() % 6) };
+			std::vector<GpuVoxelInstance> walk;
+			Random_Walk(sizes, 2 + seed % 9, walk);
+			// A voxel past the layer's height is kept and hides nothing.
+			walk.push_back(GpuVoxelInstance{ 0, 0, (unsigned char)sizes[2], 5, 0 });
+			std::set<unsigned> coloured;
+			for (GpuVoxelInstance const & voxel : walk) {
+				if (Colour_Draws(voxel.Colour) && voxel.K < sizes[2]) {
+					coloured.insert(Voxel_Name(voxel));
+				}
+			}
+			std::vector<GpuVoxelInstance> kept = walk;
+			Gpu_Voxel_Cull_Hidden(kept, sizes, draws);
+			std::size_t next = 0;
+			for (GpuVoxelInstance const & voxel : walk) {
+				bool hidden = true;
+				for (int step = 1; step < 8; step++) {
+					GpuVoxelInstance const beside = { (unsigned char)(voxel.I + (step & 1)), (unsigned char)(voxel.J + ((step >> 1) & 1)), (unsigned char)(voxel.K + (step >> 2)), 0, 0 };
+					hidden = hidden && coloured.count(Voxel_Name(beside)) == 1;
+				}
+				if (hidden) {
+					removed++;
+					continue;
+				}
+				ok = ok && next < kept.size() && std::memcmp(&kept[next], &voxel, sizeof(voxel)) == 0;
+				next++;
+			}
+			ok = ok && next == kept.size();
+		}
+		VoxelFuncArgumentStruct arg;
+		Solid_Layer(arg, 3);
+		arg.StrideX = 1;
+		arg.StrideY = 3;
+		std::vector<GpuVoxelInstance> block;
+		Gpu_Voxel_Walk(arg, false, true, block);
+		int const cube[3] = { 3, 3, 3 };
+		Gpu_Voxel_Cull_Hidden(block, cube, draws);
+		ok = ok && removed > 0 && block.size() == 19;
+		std::printf("%-52s %s\n", "a culled walk lacks only its hidden voxels", ok ? "ok" : "FAILED");
+		failures += ok ? 0 : 1;
+	}
+
+	{
+		// Under a projection Gpu_Voxel_Cull_Holds accepts, the culled walk shows the whole walk's picture, by drawing
+		// order and by a depth that falls along the walk. Under one it refuses the pictures can differ.
+		bool ok = true;
+		int held = 0;
+		int removed = 0;
+		int refused_differ = 0;
+		bool draws[VOXEL_PALETTE_SIZE];
+		for (int colour = 0; colour < VOXEL_PALETTE_SIZE; colour++) {
+			draws[colour] = Colour_Draws(colour);
+		}
+		for (unsigned int seed = 1; seed <= 600 && ok; seed++) {
+			Seed = seed * 86028121u;
+			bool const lit = (seed & 1) != 0;
+			int const sizes[3] = { 4 + (int)(Next_Random() % 9), 4 + (int)(Next_Random() % 9), 4 + (int)(Next_Random() % 9) };
+			std::vector<GpuVoxelInstance> walk;
+			Random_Walk(sizes, 6 + seed % 40, walk);
+			// Two seeds in three take steps like a vehicle's, two axes across the picture and one up it, in any order;
+			// the third takes any steps of up to a pixel and a half. Now and then the layer lies at the end of the
+			// buffer's rows.
+			Vector3i16 projection[4];
+			if (seed % 3 != 0) {
+				int const side = (Next_Random() & 1) ? 1 : -1;
+				int const first = 1 + (int)(Next_Random() % 3);
+				projection[first] = Step_Of(side * (int)(Next_Random() % 256), (int)(Next_Random() % 129));
+				projection[1 + first % 3] = Step_Of(-side * (int)(Next_Random() % 256), (int)(Next_Random() % 129));
+				projection[1 + (first + 1) % 3] = Step_Of(0, -(int)(140 + Next_Random() % 100));
+			} else {
+				for (int row = 1; row < 4; row++) {
+					projection[row] = Step_Of((int)(Next_Random() % 769) - 384, (int)(Next_Random() % 769) - 384);
+				}
+			}
+			projection[0] = Step_Of((seed % 7 == 0) ? (int)(Next_Random() % 0x10000) : 0x6000 + (int)(Next_Random() % 0x4000), 0x6000 + (int)(Next_Random() % 0x4000));
+			std::vector<GpuVoxelInstance> culled = walk;
+			Gpu_Voxel_Cull_Hidden(culled, sizes, draws);
+			GpuVoxelLayerDepth by_order;
+			GpuVoxelLayerDepth by_depth;
+			by_depth.Origin = 0.95f;
+			for (float & step : by_depth.Step) {
+				step = (Next_Random() % 4 == 0) ? 0.0f : -(float)(Next_Random() % 1000) * 1.0e-5f;
+			}
+			bool same = true;
+			for (GpuVoxelLayerDepth const & depth : { by_order, by_depth }) {
+				std::vector<unsigned> full;
+				std::vector<unsigned> part;
+				Draw_Owners(walk, projection, lit, depth, draws, full);
+				Draw_Owners(culled, projection, lit, depth, draws, part);
+				same = same && full == part;
+			}
+			if (Gpu_Voxel_Cull_Holds(projection, lit, sizes)) {
+				ok = ok && same;
+				held++;
+				removed += (int)(walk.size() - culled.size());
+			} else {
+				refused_differ += same ? 0 : 1;
+			}
+		}
+		// The steps of a vehicle that faces a map corner cover, lit or not. They do not when the layer runs past the
+		// end of the buffer's rows, or when its voxels lie more than a pixel apart.
+		Vector3i16 game[4] = { Step_Of(0x8000, 0x8000), Step_Of(-181, 90), Step_Of(181, 90), Step_Of(0, -221) };
+		int const tank[3] = { 30, 16, 12 };
+		ok = ok && Gpu_Voxel_Cull_Holds(game, true, tank) && Gpu_Voxel_Cull_Holds(game, false, tank);
+		game[0] = Step_Of(0xFF00, 0x8000);
+		ok = ok && !Gpu_Voxel_Cull_Holds(game, true, tank) && Gpu_Voxel_Cull_Holds(game, false, tank);
+		Vector3i16 const wide[4] = { Step_Of(0x8000, 0x8000), Step_Of(-300, 150), Step_Of(300, 150), Step_Of(0, -221) };
+		ok = ok && !Gpu_Voxel_Cull_Holds(wide, true, tank) && !Gpu_Voxel_Cull_Holds(wide, false, tank);
+		ok = ok && held > 100 && removed > 10000 && refused_differ > 0;
+		std::printf("%-52s %s\n", "a culled walk draws the whole walk's picture", ok ? "ok" : "FAILED");
+		failures += ok ? 0 : 1;
+	}
+
+	{
+		// A walk nears the viewer when no corner along its axes lies deeper than its first corner.
+		bool ok = true;
+		for (int orientation = 0; orientation < VOXEL_BOUNDS_COUNT; orientation++) {
+			VoxelRenderOrientation const & o = VoxelRenderOrientations[orientation];
+			VoxelRenderStruct object;
+			std::memset(&object, 0, sizeof(object));
+			object.AnchorCornerIndex = orientation;
+			object.BoxCorner[o.Corner0] = Vector3(0.0f, 0.0f, 2.0f);
+			object.BoxCorner[o.CornerX] = Vector3(0.0f, 0.0f, 2.0f);
+			object.BoxCorner[o.CornerY] = Vector3(0.0f, 0.0f, 3.0f);
+			object.BoxCorner[o.CornerZ] = Vector3(0.0f, 0.0f, 9.0f);
+			ok = ok && Gpu_Voxel_Walk_Nears(object);
+			object.BoxCorner[o.CornerY] = Vector3(0.0f, 0.0f, 1.5f);
+			ok = ok && !Gpu_Voxel_Walk_Nears(object);
+		}
+		std::printf("%-52s %s\n", "a walk nears the viewer from its first corner", ok ? "ok" : "FAILED");
+		failures += ok ? 0 : 1;
+	}
+
+	{
+		// The picture of a walk's visible voxels is the picture of the whole walk, by drawing order and by depth, and
+		// every voxel kept by drawing order is the last drawn on one of its pixels.
+		bool ok = true;
+		std::size_t whole = 0;
+		std::size_t kept = 0;
+		bool every[VOXEL_PALETTE_SIZE];
+		std::fill(std::begin(every), std::end(every), true);
+		auto const draw = [&every](std::vector<GpuVoxelInstance> const & voxels, Vector3i16 const (&projection)[4], bool lit, GpuVoxelLayerDepth const & depth, std::vector<unsigned> & picture) {
+			Draw_Owners(voxels, projection, lit, depth, every, picture);
+		};
+		for (unsigned int seed = 1; seed <= 48 && ok; seed++) {
+			bool const lit = (seed & 1) != 0;
+			int const orientation = (int)(seed % VOXEL_BOUNDS_COUNT);
+			Build_Layer(seed * 49979687u, lit);
+			VoxelFuncArgumentStruct arg;
+			Setup(arg, orientation);
+			std::vector<GpuVoxelInstance> walk;
+			Gpu_Voxel_Walk(arg, VoxelRenderOrientations[orientation].Reversed != 0, lit, walk);
+
+			std::vector<GpuVoxelInstance> last;
+			Gpu_Voxel_Visible(walk, arg.TransformMatrix, lit, Gpu_Voxel_Ordered_Depth(0, (int)walk.size()), 0.0f, last);
+			static unsigned char full[VOXEL_BITMAP_WIDTH * VOXEL_BITMAP_HEIGHT];
+			static unsigned char part[VOXEL_BITMAP_WIDTH * VOXEL_BITMAP_HEIGHT];
+			std::memset(full, 0, sizeof(full));
+			std::memset(part, 0, sizeof(part));
+			Gpu_Voxel_Draw_Reference(walk, arg.TransformMatrix, lit, VoxelNormalTranslateTable, full);
+			Gpu_Voxel_Draw_Reference(last, arg.TransformMatrix, lit, VoxelNormalTranslateTable, part);
+			ok = ok && std::memcmp(full, part, sizeof(full)) == 0 && last.size() <= walk.size();
+			std::vector<unsigned> owners;
+			draw(walk, arg.TransformMatrix, lit, GpuVoxelLayerDepth(), owners);
+			std::set<unsigned> shown(owners.begin(), owners.end());
+			for (GpuVoxelInstance const & voxel : last) {
+				ok = ok && shown.count(1u + voxel.I + (voxel.J << 8) + (voxel.K << 16)) == 1;
+			}
+			whole += walk.size();
+			kept += last.size();
+
+			GpuVoxelLayerDepth depth;
+			depth.Origin = 0.9f;
+			depth.Step[0] = -0.07f + 0.01f * (float)(seed % 5);
+			depth.Step[1] = -0.05f;
+			depth.Step[2] = -0.03f - 0.002f * (float)(seed % 7);
+			std::vector<GpuVoxelInstance> close;
+			Gpu_Voxel_Visible(walk, arg.TransformMatrix, lit, depth, GPU_VOXEL_VISIBLE_TOLERANCE, close);
+			std::vector<unsigned> full_depth;
+			std::vector<unsigned> part_depth;
+			draw(walk, arg.TransformMatrix, lit, depth, full_depth);
+			draw(close, arg.TransformMatrix, lit, depth, part_depth);
+			ok = ok && full_depth == part_depth && close.size() <= walk.size();
+			// The same list under depth steps half as long: still every voxel the whole walk shows.
+			GpuVoxelLayerDepth half = depth;
+			for (float & step : half.Step) {
+				step *= 0.5f;
+			}
+			draw(walk, arg.TransformMatrix, lit, half, full_depth);
+			draw(close, arg.TransformMatrix, lit, half, part_depth);
+			ok = ok && full_depth == part_depth && Gpu_Voxel_Visible_Holds(depth.Step, half.Step);
+		}
+		float const made[3] = { -0.02f, 0.01f, -0.03f };
+		float const longer[3] = { -0.04f, 0.02f, -0.06f };
+		float const shorter[3] = { -0.008f, 0.004f, -0.012f };
+		float const turned[3] = { -0.02f, 0.012f, -0.03f };
+		float const none[3] = { 0.0f, 0.0f, 0.0f };
+		ok = ok && kept < whole && Gpu_Voxel_Visible_Holds(made, made) && Gpu_Voxel_Visible_Holds(made, longer) && !Gpu_Voxel_Visible_Holds(made, shorter)
+			&& !Gpu_Voxel_Visible_Holds(made, turned) && Gpu_Voxel_Visible_Holds(none, none) && !Gpu_Voxel_Visible_Holds(none, made);
+		std::printf("%-52s %s\n", "a walk's visible voxels draw the whole walk's picture", ok ? "ok" : "FAILED");
 		failures += ok ? 0 : 1;
 	}
 
