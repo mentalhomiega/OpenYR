@@ -277,6 +277,23 @@ void Test_Shield_Hits(void)
 	Check(result.Strength == 100 && result.Passed == 0, "a hit the shield armor stops does nothing to the object");
 }
 
+
+void Test_Laser_Trail_Segments(void)
+{
+	using namespace PhobosRules;
+
+	Check(!Trail_Segment_Due(128, 0, 0, 128) && Trail_Segment_Due(129, 0, 0, 128), "a segment is due past SegmentLength, not at it");
+	Check(Trail_Segment_Due(80, 80, 80, 128), "the length is measured in three dimensions");
+	Check(Trail_Segment_Due(0, 0, -200, 128), "a climb or fall counts toward the length");
+	Check(Trail_Segment_Due(100000, 100000, 0, 128), "a long jump does not overflow");
+
+	Check(Trail_Segment_Drawn(0, 0, false), "a due segment is drawn without IgnoreVertical");
+	Check(!Trail_Segment_Drawn(16, -16, true), "IgnoreVertical hides a segment that moved 16 leptons or less across the ground");
+	Check(Trail_Segment_Drawn(-17, 0, true) && Trail_Segment_Drawn(0, 17, true), "IgnoreVertical draws one that moved further on either axis");
+
+	Check(LASER_TRAIL_DRAW_NAMES[0].Value == LASER_TRAIL_LASER && LASER_TRAIL_DRAW_NAMES[2].Value == LASER_TRAIL_RADBEAM, "DrawType names map to their kinds");
+}
+
 }
 
 
@@ -292,6 +309,7 @@ int main(void)
 	Test_AutoDeath();
 	Test_Shield_Numbers();
 	Test_Shield_Hits();
+	Test_Laser_Trail_Segments();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

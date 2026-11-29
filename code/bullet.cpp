@@ -447,6 +447,7 @@ void BulletClass::AI(void)
 		Fly_Ballistic(coord, forced, collided, impact);
 	}
 
+	LaserTrails.Update_Projectile(Class->LaserTrailTypes, PositionCoord, coord, Payback != NULL ? Payback->House : CreditedHouse);
 	Resolve_Impact(coord, forced, collided, impact);
 }
 

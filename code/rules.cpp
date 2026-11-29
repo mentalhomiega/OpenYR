@@ -76,6 +76,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "infatype.h"
+#include "lasertrail.h"
 #include "levitate.h"
 #include "mapgen.h"
 #include "mission.h"
@@ -1035,6 +1036,7 @@ void RulesClass::Initialize(CCINIClass const & ini)
 	}
 	Clear_Armor_Types();
 	Clear_Shield_Types();
+	Clear_Laser_Trail_Types();
 	while (VoxelAnimTypes.Count()) {
 		delete VoxelAnimTypes[0];
 	}
@@ -1241,6 +1243,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	// Declared armor types and shield types come first, so warheads and objects can name them.
 	Read_Armor_Types(ini);
 	Declare_Shield_Types(ini);
+	Declare_Laser_Trail_Types(ArtINI);
 
 	// Named cursors come before the superweapons that choose them.
 	MouseClass::Read_Cursors(ini);
@@ -1285,6 +1288,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 
 	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
 	Read_Shield_Types(ini);
+	Read_Laser_Trail_Types(ArtINI);
 
 	// Combat_Damage and the sections after Objects can create types after the read loops in Objects. They are read unless
 	// ReadLateTypes=no keeps them at their defaults, as gamemd does; a weapon that still names no projectile takes the default one.
@@ -3947,6 +3951,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(IsShieldApplyArmorMult);
 	Serialize_Shield_Types(stream);
+	Serialize_Laser_Trail_Types(stream);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);

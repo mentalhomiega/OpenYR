@@ -1954,6 +1954,23 @@ void TechnoTypeClass::Read_Art_INI(void)
 	TurretNotExportedOnGround = ArtINI.Get_Bool(Graphic_Name(), "TurretNotExportedOnGround", TurretNotExportedOnGround);
 	// gamemd reads the second launch point from the art section only (TechnoTypeClass::LoadFromINI, 0x712170).
 	SecondSpawnOffset = ArtINI.Get_Point(Graphic_Name(), "SecondSpawnOffset", SecondSpawnOffset);
+
+	// The numbered trails end at the first LaserTrailN.Type that names no type [LaserTrailTypes] lists (Phobos).
+	LaserTrails.clear();
+	for (int index = 0; ; index++) {
+		char entry[48];
+		snprintf(entry, sizeof(entry), "LaserTrail%d.Type", index);
+		LaserTrailMount mount;
+		mount.Type = Get_Laser_Trail_Type(ArtINI, Graphic_Name(), entry, -1);
+		if (mount.Type < 0) {
+			break;
+		}
+		snprintf(entry, sizeof(entry), "LaserTrail%d.FLH", index);
+		mount.FLH = ArtINI.Get_Point(Graphic_Name(), entry, mount.FLH);
+		snprintf(entry, sizeof(entry), "LaserTrail%d.IsOnTurret", index);
+		mount.IsOnTurret = ArtINI.Get_Bool(Graphic_Name(), entry, mount.IsOnTurret);
+		LaserTrails.push_back(mount);
+	}
 }
 
 
@@ -2549,6 +2566,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SpawnRegenRate);
 	stream.Serialize(SpawnReloadRate);
 	stream.Serialize(SecondSpawnOffset);
+	stream.Serialize(LaserTrails);
 	stream.Serialize(IsSpawned);
 	stream.Serialize(IsMissileSpawn);
 	stream.Serialize(IsDrainable);

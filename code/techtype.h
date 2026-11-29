@@ -23,6 +23,7 @@ class ShapeSet;
 #include "attacheffect.h"
 #include "autodeath.h"
 #include "classids.h"
+#include "lasertrail.h"
 #include "objtype.h"
 #include "typelist.h"
 
@@ -718,6 +719,9 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// Where the second of a pair of spawned missiles leaves, relative to the object's center.
 		TPoint3D<int> SecondSpawnOffset;
+
+		// The art's LaserTrail0, LaserTrail1 and later entries (Phobos): the laser trails an object of this type draws.
+		std::vector<LaserTrailMount> LaserTrails;
 
 		// The object is launched by a spawner; a MissileSpawn one flies as a missile and is spent on impact.
 		bool IsSpawned;

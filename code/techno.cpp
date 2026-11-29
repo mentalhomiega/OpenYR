@@ -2098,6 +2098,7 @@ bool TechnoClass::Limbo(void)
 	Stop_Turret_Sound();
 
 	AttachedEffects.Limbo(this);
+	LaserTrails.Reset();
 
 	if (!IsInLimbo) {
 		House->Tracking_Active_Remove(this, false);
@@ -4070,6 +4071,7 @@ void TechnoClass::AI(void)
 
 	AttachedEffects.AI(this);
 	Shield.AI(this);
+	LaserTrails.Update_Techno(this);
 
 	// A charge turret shows the turret that matches how much of its rearm is left (TechnoClass::AI, 0x6F9E50).
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {

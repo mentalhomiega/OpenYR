@@ -34,9 +34,9 @@ class NamedTypeList
 			return(index >= 0 && index < (int)Types.size() ? &Types[index] : nullptr);
 		}
 
-		// The number of the type with the name, ignoring case, adding a new type with default keys when none has it.
-		// Returns -1 for an empty name, "none" or "<none>".
-		int Find_Or_Add(char const * name)
+		// The number of the type with the name, ignoring case, or -1 when none has it. With add, a name no type has gets
+		// a new type with default keys. An empty name, "none" or "<none>" gives -1 either way.
+		int Find(char const * name, bool add)
 		{
 			if (name == nullptr || *name == '\0' || stricmp(name, "none") == 0 || stricmp(name, "<none>") == 0) {
 				return(-1);
@@ -46,19 +46,25 @@ class NamedTypeList
 					return(index);
 				}
 			}
+			if (!add) {
+				return(-1);
+			}
 			Types.emplace_back(name);
 			return((int)Types.size() - 1);
 		}
+		int Find_Or_Add(char const * name) {return(Find(name, true));}
 
-		// Reads one type name as its number, or returns fallback when the key is absent or empty.
-		int Get_One(CCINIClass const & ini, char const * section, char const * entry, int fallback)
+		// Reads one type name as its number, or returns fallback when the key is absent or empty. Without add, a name
+		// no type has gives -1.
+		int Get_One(CCINIClass const & ini, char const * section, char const * entry, int fallback, bool add = true)
 		{
 			std::string const value = ini.Get_String(section, entry);
-			return(value.empty() ? fallback : Find_Or_Add(value.c_str()));
+			return(value.empty() ? fallback : Find(value.c_str(), add));
 		}
 
-		// Reads a list of type names as their numbers, or returns fallback when the key is absent or empty.
-		std::vector<int> Get_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+		// Reads a list of type names as their numbers, or returns fallback when the key is absent or empty. Without
+		// add, names no type has are dropped.
+		std::vector<int> Get_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback, bool add = true)
 		{
 			std::string const value = ini.Get_String(section, entry);
 			if (value.empty()) {
@@ -66,7 +72,7 @@ class NamedTypeList
 			}
 			std::vector<int> list;
 			for (std::string const & name : Split_List(value, ',', TRIM_SPACE_TAB, true)) {
-				int const index = Find_Or_Add(name.c_str());
+				int const index = Find(name.c_str(), add);
 				if (index >= 0) {
 					list.push_back(index);
 				}

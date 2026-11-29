@@ -333,6 +333,32 @@ namespace PhobosRules
 		return(false);
 	}
 
+	// How a laser trail is drawn (DrawType): as a laser, an electric bolt or a radiation beam.
+	enum LaserTrailDraw : unsigned {
+		LASER_TRAIL_LASER,
+		LASER_TRAIL_EBOLT,
+		LASER_TRAIL_RADBEAM
+	};
+
+	inline constexpr FlagName LASER_TRAIL_DRAW_NAMES[] = {
+		{"laser", LASER_TRAIL_LASER}, {"ebolt", LASER_TRAIL_EBOLT}, {"radbeam", LASER_TRAIL_RADBEAM}
+	};
+
+	// Whether a laser trail has moved far enough from the end of its last segment to lay the next one: further than
+	// segment_length in a straight line.
+	inline bool Trail_Segment_Due(int dx, int dy, int dz, int segment_length)
+	{
+		long long const length = segment_length;
+		return((long long)dx * dx + (long long)dy * dy + (long long)dz * dz > length * length);
+	}
+
+	// Whether a due segment is drawn: always, or under IgnoreVertical only when it moved more than 16 leptons across
+	// the ground along one of the map axes.
+	inline bool Trail_Segment_Drawn(int dx, int dy, bool ignore_vertical)
+	{
+		return(!ignore_vertical || dx > 16 || dx < -16 || dy > 16 || dy < -16);
+	}
+
 	// The value times the factor, held inside the range of an int, with its fraction dropped.
 	inline int Saturating_Multiply(int value, double factor)
 	{

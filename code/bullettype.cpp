@@ -48,6 +48,7 @@
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
+#include "lasertrail.h"
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
@@ -255,6 +256,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		AnimRate = ArtINI.Get_Int(Graphic_Name(), "AnimRate", AnimRate);
 
 		IsAnimPalette = ArtINI.Get_Bool(Graphic_Name(), "AnimPalette", IsAnimPalette);
+		LaserTrailTypes = Get_Laser_Trail_Type_List(ArtINI, Graphic_Name(), "LaserTrail.Types", LaserTrailTypes);
 
 		if (!IsInvisible) {
 			Fetch_Normal_Image();
@@ -428,6 +430,7 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Cluster);
 	stream.Serialize(ClusterScatterMin);
 	stream.Serialize(ClusterScatterMax);
+	stream.Serialize(LaserTrailTypes);
 	stream.Serialize(AirburstWeapon);
 	stream.Serialize(ShrapnelWeapon);
 	stream.Serialize(ShrapnelCount);

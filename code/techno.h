@@ -257,6 +257,9 @@ class TechnoClass :	public RadioClass,
 		// The Phobos shield on this object, empty unless its type has a ShieldType.
 		ShieldClass Shield;
 
+		// The object's Phobos laser trails. Draw-only; not saved.
+		LaserTrailsClass LaserTrails;
+
 		// The vehicle this object holds with a locomotor warhead, the object holding this one, whether
 		// this one is being held, whether it was let go and may hand its locomotor back on landing
 		// (IsLetGoByLocomotor, 0x6AE), and whether it is falling after a let go in the air (IsCrashing, 0x425).

@@ -35,6 +35,7 @@
 #include "facing.h"
 #include "fly.h"
 #include "fuse.h"
+#include "lasertrail.h"
 #include "object.h"
 #include "velocity.h"
 
@@ -169,6 +170,9 @@ class BulletClass : public ObjectClass
 
 		// The house credited with a blast of a projectile that has no firer, such as one an animation's Weapon makes. Not saved: that projectile detonates as it is made.
 		HouseClass * CreditedHouse = NULL;
+
+		// The projectile's Phobos laser trails. Draw-only; not saved.
+		LaserTrailsClass LaserTrails;
 
 	private:
 		/*

@@ -15,6 +15,8 @@
 
 #include "objtype.h"
 
+#include <vector>
+
 #include "bullet.hh"
 #include "scheme.hh"
 
@@ -214,6 +216,9 @@ class BulletTypeClass : public ObjectTypeClass
 		// ClusterScatter.Min and ClusterScatter.Max (Phobos), in leptons: 1 and 2 cells unless set.
 		int ClusterScatterMin;
 		int ClusterScatterMax;
+
+		// LaserTrail.Types (Phobos): the numbers of the laser trail types the projectile draws, from its art.
+		std::vector<int> LaserTrailTypes;
 
 		/*
 		 * This is the weapon supplying the bomblets that a splitting projectile releases. Each
