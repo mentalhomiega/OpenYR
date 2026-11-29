@@ -14128,6 +14128,261 @@ CreateSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+CreateUnit:
+  key: CreateUnit
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.AIMission:
+  key: CreateUnit.AIMission
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.AlwaysSpawnOnGround:
+  key: CreateUnit.AlwaysSpawnOnGround
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsAlwaysSpawnOnGround
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.ConsiderPathfinding:
+  key: CreateUnit.ConsiderPathfinding
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsConsiderPathfinding
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.Facing:
+  key: CreateUnit.Facing
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.Facing
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.InheritFacings:
+  key: CreateUnit.InheritFacings
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsInheritFacings
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.InheritTurretFacings:
+  key: CreateUnit.InheritTurretFacings
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsInheritTurretFacings
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.Mission:
+  key: CreateUnit.Mission
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.Owner:
+  key: CreateUnit.Owner
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.RandomFacing:
+  key: CreateUnit.RandomFacing
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsRandomFacing
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.RemapAnim:
+  key: CreateUnit.RemapAnim
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsRemapAnim
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.RequireOwner:
+  key: CreateUnit.RequireOwner
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsRequireOwner
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.SpawnAnim:
+  key: CreateUnit.SpawnAnim
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.SpawnAnim
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.SpawnHeight:
+  key: CreateUnit.SpawnHeight
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.SpawnHeight
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.SpawnParachutedInAir:
+  key: CreateUnit.SpawnParachutedInAir
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsSpawnParachutedInAir
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
 CreateUnitSound:
   key: CreateUnitSound
   scopes:

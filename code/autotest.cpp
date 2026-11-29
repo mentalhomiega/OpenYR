@@ -7952,12 +7952,16 @@ static void Rockerlink_Step(StepType const & step)
 }
 
 
-// playanim <AnimTypeID> x y: plays one loop of that animation over the cell.
+// playanim <AnimTypeID> x y [house]: plays one loop of that animation over the cell, owned by the house when one is named.
 static void Playanim_Step(StepType const & step)
 {
 	AnimTypeClass const * type = AnimTypeClass::Find_Or_Make(step.Argument.c_str());
 	if (type != NULL) {
-		new AnimClass(type, Map[Cell(step.X, step.Y)].Center_Coord());
+		AnimClass * anim = new AnimClass(type, Map[Cell(step.X, step.Y)].Center_Coord());
+		HouseClass const * owner = step.Words.size() > 5 ? Named_House(step.Words[5]) : NULL;
+		if (owner != NULL) {
+			anim->OwnerHouse = (HousesType)owner->HeapID;
+		}
 	}
 }
 

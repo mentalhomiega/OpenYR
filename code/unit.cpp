@@ -7958,7 +7958,14 @@ void UnitClass::Explode(void)
 
 	// Plays with or without an Explosion list; gamemd (0x738680) draws this pick after the explosion effects.
 	if (Class->DestroyAnim.Count() > 0) {
-		new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		AnimClass * const wreck = new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		if (wreck->Class->CreateUnit.Type != NULL) {
+			wreck->OwnerHouse = (HousesType)House->HeapID;
+			wreck->IsFromDeathUnit = true;
+			wreck->DeathFacing = PrimaryFacing.Current().As_Dir256();
+			wreck->DeathHasTurret = Class->IsTurretEquipped;
+			wreck->DeathTurretFacing = SecondaryFacing.Current().As_Dir256();
+		}
 	}
 }
 
