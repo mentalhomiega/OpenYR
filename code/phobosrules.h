@@ -374,6 +374,32 @@ namespace PhobosRules
 		return(left < 0 ? 0 : left);
 	}
 
+	// Whether a critical hit roll from 0 to 1 lands against the chance.
+	inline bool Crit_Roll_Lands(double chance, double roll)
+	{
+		return(roll <= chance);
+	}
+
+	// A critical hit chance after the firer's VeteranCritChance, which applies with the CRITCHANCE ability and counts
+	// as 0 when negative.
+	inline double Crit_Chance_For_Firer(double chance, bool has_ability, double multiplier)
+	{
+		return(has_ability ? chance * (multiplier > 0.0 ? multiplier : 0.0) : chance);
+	}
+
+	// Whether a health ratio passes Crit.AffectsAbovePercent and Crit.AffectsBelowPercent: above the first and at
+	// most the second. An object with no health left passes either way.
+	inline bool Crit_Health_Allowed(double ratio, double above, double below)
+	{
+		return(ratio <= 0.0 || (ratio > above && ratio <= below));
+	}
+
+	// Crit.ExtraDamage, times the firepower multiplier with the fraction dropped when ApplyFirepowerMult is on.
+	inline int Crit_Damage(int damage, bool apply_firepower, double firepower)
+	{
+		return(apply_firepower ? (int)(damage * firepower) : damage);
+	}
+
 	// The value times the factor, held inside the range of an int, with its fraction dropped.
 	inline int Saturating_Multiply(int value, double factor)
 	{

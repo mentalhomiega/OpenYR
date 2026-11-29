@@ -310,6 +310,27 @@ void Test_Interception(void)
 	Check(Intercepted_Strength(10, 30, 1.0) == 0, "strength stops at 0");
 }
 
+
+void Test_Critical_Hits(void)
+{
+	using namespace PhobosRules;
+
+	Check(Crit_Roll_Lands(0.25, 0.25) && !Crit_Roll_Lands(0.25, 0.2500001), "a roll lands up to the chance itself");
+	Check(Crit_Roll_Lands(1.0, 1.0), "a chance of 1 always lands");
+
+	Check(Crit_Chance_For_Firer(0.5, false, 2.0) == 0.5, "VeteranCritChance needs the CRITCHANCE ability");
+	Check(Crit_Chance_For_Firer(0.25, true, 2.0) == 0.5, "the ability multiplies the chance");
+	Check(Crit_Chance_For_Firer(0.25, true, -1.0) == 0.0, "a negative multiplier cancels the chance");
+
+	Check(Crit_Health_Allowed(1.0, 0.0, 1.0) && Crit_Health_Allowed(0.01, 0.0, 1.0), "the default limits allow any living object");
+	Check(!Crit_Health_Allowed(0.5, 0.5, 1.0) && Crit_Health_Allowed(0.51, 0.5, 1.0), "AffectsAbovePercent leaves out its own value");
+	Check(Crit_Health_Allowed(0.5, 0.0, 0.5) && !Crit_Health_Allowed(0.51, 0.0, 0.5), "AffectsBelowPercent includes its own value");
+	Check(Crit_Health_Allowed(0.0, 0.5, 0.6), "an object without health passes the limits");
+
+	Check(Crit_Damage(100, false, 1.5) == 100 && Crit_Damage(100, true, 1.5) == 150, "firepower applies only when asked");
+	Check(Crit_Damage(15, true, 1.1) == 16 && Crit_Damage(10, true, 0.25) == 2, "the multiplied damage drops its fraction");
+}
+
 }
 
 
@@ -327,6 +348,7 @@ int main(void)
 	Test_Shield_Hits();
 	Test_Laser_Trail_Segments();
 	Test_Interception();
+	Test_Critical_Hits();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

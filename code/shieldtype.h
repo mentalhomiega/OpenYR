@@ -83,6 +83,7 @@ class ShieldTypeClass
 		int ReceivedDamageMinimum = INT_MIN;
 		int ReceivedDamageMaximum = INT_MAX;
 		bool IsImmuneToBerserk = false;
+		bool IsImmuneToCrit = false;
 };
 
 

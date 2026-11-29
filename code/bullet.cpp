@@ -68,6 +68,7 @@
 #include "_rand.h"
 #include "cell.h"
 #include "combat.h"
+#include "crit.h"
 #include "convert.h"
 #include "draw.h"
 #include "empulse.h"
@@ -1604,6 +1605,9 @@ void BulletClass::Detonate(Coord const & coord)
 		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel);
 	}
 
+	// Phobos deals critical hits before the warhead's own damage, so one can finish a target the blast would not.
+	bool const critical = Apply_Critical_Hits(coord);
+
 	// The warhead effect that applies takes the shot; the blast damage below runs only when none does.
 	// Nullified is set only by that blast damage.
 	if (!Apply_Warhead_Effect(coord, warhead, direct_rocks)) {
@@ -1634,7 +1638,7 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	// gamemd selects the blast animation before it checks for a nullified shot, so an EMEffect warhead draws its random animation either way (BulletClass::Detonate, 0x469BCF).
-	const AnimTypeClass * anim = Combat_Anim(Strength, Warhead, land, PositionCoord);
+	const AnimTypeClass * anim = Combat_Anim(Strength, Warhead, land, PositionCoord, critical);
 	AUTOTEST_LOG("explode frame %d %s warhead %s land %d damage %d anim %s at %d,%d,%d\n", (int)Frame, Class->Name(), Warhead != NULL ? Warhead->Name() : "none", (int)land, Strength, anim != NULL ? anim->Name() : "none", PositionCoord.X, PositionCoord.Y, PositionCoord.Z);
 
 	// A shot the Iron Curtain turned away shows WeaponNullifyAnim alone, with no light, blast or debris (BulletClass::Detonate, 0x469BDE and 0x46A2A1).
@@ -1654,6 +1658,9 @@ void BulletClass::Detonate(Coord const & coord)
 
 	if (anim != NULL) {
 		AnimClass * aptr = new AnimClass(anim, blast_coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(blast_coord));
+		if (critical && !nullified) {
+			Create_Crit_Blast_Anims(Warhead, anim, blast_coord);
+		}
 		/*
 		**	Special case trap: if they're making the nuclear explosion,
 		**	and no anim is available, force the nuclear damage anyway
@@ -1751,10 +1758,21 @@ void BulletClass::Detonate_Extra_Warhead(Coord const & coord, int index)
 	}
 	int const damage = PhobosRules::List_Entry<int>(weapon->ExtraWarheadsDamageOverrides, (size_t)index, weapon->Attack);
 	bool const full = PhobosRules::List_Entry<int>(weapon->ExtraWarheadsFullDetonation, (size_t)index, 1) != 0;
+	AUTOTEST_LOG("extra warhead %s of %s damage %d full %d at %d,%d,%d\n", warhead->Name(), weapon->Name(), damage, (int)(full && Invisible_Bullet_Type() != NULL), coord.X, coord.Y, coord.Z);
+	Detonate_Lone_Warhead(coord, TarCom, warhead, damage, full, weapon->IsBright);
+}
+
+
+/// <summary>
+/// Sets off a warhead for this projectile's firer at the point, aimed at the target. A full detonation is a burst of
+/// an Invisible projectile with no weapon, so its animation, light and debris show; when it is not full, or the rules
+/// have no Invisible projectile, the warhead only deals its blast damage.
+/// </summary>
+void BulletClass::Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright)
+{
 	BulletTypeClass const * dummy = full ? Invisible_Bullet_Type() : NULL;
-	AUTOTEST_LOG("extra warhead %s of %s damage %d full %d at %d,%d,%d\n", warhead->Name(), weapon->Name(), damage, (int)(dummy != NULL), coord.X, coord.Y, coord.Z);
 	if (dummy != NULL) {
-		BulletClass * bullet = Create_Bullet(dummy, TarCom, Payback, damage, warhead, 0, weapon->IsBright);
+		BulletClass * bullet = Create_Bullet(dummy, target, Payback, damage, warhead, 0, bright);
 		if (bullet != NULL) {
 			bullet->CreditedHouse = Payback != NULL ? Payback->House : CreditedHouse;
 			bullet->Detonate(coord);

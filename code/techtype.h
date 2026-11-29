@@ -376,6 +376,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		// An ImmuneToAbduction type (Ares) is never taken aboard by an Abductor weapon, which damages it as any other weapon does.
 		bool IsImmuneToAbduction;
 
+		// ImmuneToCrit (Phobos): Crit.* critical hits never land on the type.
+		bool IsImmuneToCrit;
+		// VeteranCritChance (Phobos): the critical hit chance multiplier with the CRITCHANCE ability; unset follows [General].
+		std::optional<double> VeteranCritChance;
+
 		// Does any weapon slot of the type, elite ones included, hold an Abductor weapon?
 		bool Has_Abductor_Weapon(void) const;
 

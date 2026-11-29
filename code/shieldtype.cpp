@@ -100,6 +100,7 @@ void ShieldTypeClass::Read_INI(CCINIClass const & ini)
 	ReceivedDamageMinimum = ini.Get_Int(section, "ReceivedDamage.Minimum", ReceivedDamageMinimum);
 	ReceivedDamageMaximum = ini.Get_Int(section, "ReceivedDamage.Maximum", ReceivedDamageMaximum);
 	IsImmuneToBerserk = ini.Get_Bool(section, "ImmuneToBerserk", IsImmuneToBerserk);
+	IsImmuneToCrit = ini.Get_Bool(section, "ImmuneToCrit", IsImmuneToCrit);
 }
 
 
@@ -140,6 +141,7 @@ void ShieldTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ReceivedDamageMinimum);
 	stream.Serialize(ReceivedDamageMaximum);
 	stream.Serialize(IsImmuneToBerserk);
+	stream.Serialize(IsImmuneToCrit);
 }
 
 

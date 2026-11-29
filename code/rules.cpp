@@ -260,6 +260,10 @@ RulesClass::RulesClass(void) :
 	IsProjectileInterceptable(false),
 	IsInterceptorGuardRangeCylindrical(false),
 	IsInterceptorApplyFirepowerMult(true),
+	IsCritApplyChancePerTarget(false),
+	IsCritExtraDamageApplyFirepowerMult(false),
+	IsCritAnimOnAffectedTargets(false),
+	IsCritSuppressWhenIntercepted(false),
 	IsBuildingTypeSelectable(false),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
@@ -709,6 +713,7 @@ RulesClass::RulesClass(void) :
 	CliffBackImpassability(0),
 	VeteranRatio(10),
 	VeteranCombat(1),
+	VeteranCritChance(1.0),
 	VeteranSpeed(1),
 	VeteranSight(1),
 	VeteranArmor(1),
@@ -1704,6 +1709,10 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsProjectileInterceptable = ini.Get_Bool(COMBATDAMAGE, "ProjectileInterceptable", IsProjectileInterceptable);
 		IsInterceptorGuardRangeCylindrical = ini.Get_Bool(COMBATDAMAGE, "Interceptor.GuardRange.IsCylindrical", IsInterceptorGuardRangeCylindrical);
 		IsInterceptorApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Interceptor.ApplyFirepowerMult", IsInterceptorApplyFirepowerMult);
+		IsCritApplyChancePerTarget = ini.Get_Bool(COMBATDAMAGE, "Crit.ApplyChancePerTarget", IsCritApplyChancePerTarget);
+		IsCritExtraDamageApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Crit.ExtraDamage.ApplyFirepowerMult", IsCritExtraDamageApplyFirepowerMult);
+		IsCritAnimOnAffectedTargets = ini.Get_Bool(COMBATDAMAGE, "Crit.AnimOnAffectedTargets", IsCritAnimOnAffectedTargets);
+		IsCritSuppressWhenIntercepted = ini.Get_Bool(COMBATDAMAGE, "Crit.SuppressWhenIntercepted", IsCritSuppressWhenIntercepted);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -2119,6 +2128,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		HoverBrake = ini.Get_Float(GENERAL, "HoverBrake", HoverBrake);
 		VeteranRatio = ini.Get_Float(GENERAL, "VeteranRatio", VeteranRatio);
 		VeteranCombat = ini.Get_Float(GENERAL, "VeteranCombat", VeteranCombat);
+		VeteranCritChance = ini.Get_Double(GENERAL, "VeteranCritChance", VeteranCritChance);
 		VeteranSpeed = ini.Get_Float(GENERAL, "VeteranSpeed", VeteranSpeed);
 		VeteranSight = ini.Get_Float(GENERAL, "VeteranSight", VeteranSight);
 		VeteranArmor = ini.Get_Float(GENERAL, "VeteranArmor", VeteranArmor);
@@ -3609,6 +3619,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CliffBackImpassability);
 	stream.Serialize(VeteranRatio);
 	stream.Serialize(VeteranCombat);
+	stream.Serialize(VeteranCritChance);
 	stream.Serialize(VeteranSpeed);
 	stream.Serialize(VeteranSight);
 	stream.Serialize(VeteranArmor);
@@ -3959,6 +3970,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsProjectileInterceptable);
 	stream.Serialize(IsInterceptorGuardRangeCylindrical);
 	stream.Serialize(IsInterceptorApplyFirepowerMult);
+	stream.Serialize(IsCritApplyChancePerTarget);
+	stream.Serialize(IsCritExtraDamageApplyFirepowerMult);
+	stream.Serialize(IsCritAnimOnAffectedTargets);
+	stream.Serialize(IsCritSuppressWhenIntercepted);
 	Serialize_Shield_Types(stream);
 	Serialize_Laser_Trail_Types(stream);
 	stream.Serialize(AtomDamage);

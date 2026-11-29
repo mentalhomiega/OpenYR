@@ -224,6 +224,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsWarpable(true),
 	IsImmuneToRadiation(false),
 	IsImmuneToAbduction(false),
+	IsImmuneToCrit(false),
+	VeteranCritChance(),
 	IsProtectedDriver(false),
 	ProtectedDriverMinHealth(1.0),
 	IronCurtainModifier(1.0),
@@ -1242,6 +1244,10 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IronCurtainModifier = ini.Get_Float(Name(), "IronCurtain.Modifier", IronCurtainModifier);
 	ForceShieldModifier = ini.Get_Float(Name(), "ForceShield.Modifier", ForceShieldModifier);
 	IsImmuneToAbduction = ini.Get_Bool(Name(), "ImmuneToAbduction", IsImmuneToAbduction);
+	IsImmuneToCrit = ini.Get_Bool(Name(), "ImmuneToCrit", IsImmuneToCrit);
+	if (ini.Is_Present(Name(), "VeteranCritChance")) {
+		VeteranCritChance = ini.Get_Double(Name(), "VeteranCritChance", 1.0);
+	}
 	IsProtectedDriver = ini.Get_Bool(Name(), "ProtectedDriver", IsProtectedDriver);
 	ProtectedDriverMinHealth = WarheadRules::Protected_Driver_Min_Health(IsProtectedDriver, ini.Is_Present(Name(), "ProtectedDriver.MinHealth"), ini.Get_Float(Name(), "ProtectedDriver.MinHealth", 0.0));
 	IsGapGenerator = ini.Get_Bool(Name(), "GapGenerator", IsGapGenerator);
@@ -2443,6 +2449,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsWarpable);
 	stream.Serialize(IsImmuneToRadiation);
 	stream.Serialize(IsImmuneToAbduction);
+	stream.Serialize(IsImmuneToCrit);
+	stream.Serialize(VeteranCritChance);
 	stream.Serialize(IsProtectedDriver);
 	stream.Serialize(ProtectedDriverMinHealth);
 	stream.Serialize(IronCurtainModifier);

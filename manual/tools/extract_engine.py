@@ -375,7 +375,7 @@ READ_INI_HELPERS = {
         "Read_Extra_Warheads_INI",
     ],
     ("warhead.cpp", "WarheadTypeClass"): [
-        "Read_Shield_INI",
+        "Read_Shield_INI", "Read_Crit_INI",
     ],
 }
 

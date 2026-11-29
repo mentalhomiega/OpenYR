@@ -56,6 +56,7 @@
 #include "numparse.h"
 #include "partsys.h"
 #include "phobosrules.h"
+#include "phobostarget.h"
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
@@ -372,6 +373,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
 		}
 		Read_Shield_INI(ini);
+		Read_Crit_INI(ini);
 		if (ini.Is_Present(Name(), "DieSound.Override")) {
 			IsDieSoundOverridden = true;
 			DieSoundOverride = ini.Get_VocType(Name(), "DieSound.Override", VOC_NONE);
@@ -631,6 +633,41 @@ void WarheadTypeClass::Read_Shield_INI(CCINIClass const & ini)
 }
 
 
+// Reads the Crit.* keys (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Crit_INI(CCINIClass const & ini)
+{
+	CritRules & crit = Crit;
+	crit.Chance = ini.Get_Double(Name(), "Crit.Chance", crit.Chance);
+	if (ini.Is_Present(Name(), "Crit.ApplyChancePerTarget")) {
+		crit.ApplyChancePerTarget = ini.Get_Bool(Name(), "Crit.ApplyChancePerTarget", false) ? 1 : 0;
+	}
+	crit.ExtraDamage = ini.Get_Int(Name(), "Crit.ExtraDamage", crit.ExtraDamage);
+	if (ini.Is_Present(Name(), "Crit.ExtraDamage.ApplyFirepowerMult")) {
+		crit.ExtraDamageApplyFirepowerMult = ini.Get_Bool(Name(), "Crit.ExtraDamage.ApplyFirepowerMult", false) ? 1 : 0;
+	}
+	crit.Warhead = TGet_Class(ini, Name(), "Crit.Warhead", crit.Warhead);
+	crit.IsWarheadFullDetonation = ini.Get_Bool(Name(), "Crit.Warhead.FullDetonation", crit.IsWarheadFullDetonation);
+	crit.AffectsTarget = Get_Affected_Targets(ini, Name(), "Crit.AffectsTarget", crit.AffectsTarget);
+	crit.AffectsHouses = Get_Affected_Houses(ini, Name(), "Crit.AffectsHouse", crit.AffectsHouses);
+	crit.AffectsBelowPercent = ini.Get_Double(Name(), "Crit.AffectsBelowPercent", crit.AffectsBelowPercent);
+	crit.AffectsAbovePercent = ini.Get_Double(Name(), "Crit.AffectsAbovePercent", crit.AffectsAbovePercent);
+	crit.AnimList = TGet_TypeList<AnimTypeClass>(ini, Name(), "Crit.AnimList", crit.AnimList);
+	if (ini.Is_Present(Name(), "Crit.AnimList.PickRandom")) {
+		crit.AnimListPickRandom = ini.Get_Bool(Name(), "Crit.AnimList.PickRandom", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Crit.AnimList.CreateAll")) {
+		crit.AnimListCreateAll = ini.Get_Bool(Name(), "Crit.AnimList.CreateAll", false) ? 1 : 0;
+	}
+	crit.ActiveChanceAnims = TGet_TypeList<AnimTypeClass>(ini, Name(), "Crit.ActiveChanceAnims", crit.ActiveChanceAnims);
+	if (ini.Is_Present(Name(), "Crit.AnimOnAffectedTargets")) {
+		crit.AnimOnAffectedTargets = ini.Get_Bool(Name(), "Crit.AnimOnAffectedTargets", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Crit.SuppressWhenIntercepted")) {
+		crit.SuppressWhenIntercepted = ini.Get_Bool(Name(), "Crit.SuppressWhenIntercepted", false) ? 1 : 0;
+	}
+}
+
+
 double WarheadTypeClass::Versus(ArmorType armor) const
 {
 	if (armor >= ARMOR_FIRST && armor < ARMOR_COUNT) {
@@ -826,6 +863,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ShieldAffectTypes);
 	stream.Serialize(ShieldPenetrateTypes);
 	stream.Serialize(ShieldBreakTypes);
+	stream.Serialize(Crit);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);
 	stream.Serialize(IsVoiceDieOverridden);

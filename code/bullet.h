@@ -115,6 +115,9 @@ class BulletClass : public ObjectClass
 		void Detonate(Coord const & coord);
 		void Detonate_Extra_Warheads(Coord const & coord);
 		void Detonate_Extra_Warhead(Coord const & coord, int index);
+		void Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright);
+		bool Apply_Critical_Hits(Coord const & coord);
+		bool Apply_Critical_Hit(TechnoClass * target, double chance, double roll);
 		void Shrapnel(void);
 		void Nuke_Maker(void);
 		void Direct_Rock(void);

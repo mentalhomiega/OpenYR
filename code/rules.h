@@ -1200,6 +1200,10 @@ class RulesClass
 		 */
 		double VeteranCombat;
 
+		// VeteranCritChance (Phobos): the critical hit chance multiplier of an object with the CRITCHANCE ability, for
+		// types that do not set their own.
+		double VeteranCritChance;
+
 		/*
 		 * This is the fraction of extra speed granted to an object that has earned the
 		 * faster movement ability.
@@ -2593,6 +2597,11 @@ class RulesClass
 		bool IsProjectileInterceptable;
 		bool IsInterceptorGuardRangeCylindrical;
 		bool IsInterceptorApplyFirepowerMult;
+		// The Crit.* [CombatDamage] keys (Phobos): the values for warheads that do not set them.
+		bool IsCritApplyChancePerTarget;
+		bool IsCritExtraDamageApplyFirepowerMult;
+		bool IsCritAnimOnAffectedTargets;
+		bool IsCritSuppressWhenIntercepted;
 		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
 		bool IsBuildingTypeSelectable;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
