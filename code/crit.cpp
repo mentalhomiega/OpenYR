@@ -25,6 +25,7 @@
 #include "techno.h"
 #include "techtype.h"
 #include "warhead.h"
+#include "warheadrules.h"
 
 #include <algorithm>
 #include <vector>
@@ -101,31 +102,59 @@ void Create_Crit_Blast_Anims(WarheadTypeClass const * warhead, AnimTypeClass con
 
 
 /// <summary>
-/// Deals the warhead's Phobos critical hits where the projectile bursts, before its own damage. A warhead with no
-/// Crit.Chance makes no random rolls. Otherwise one roll decides for every object, or one roll per object with
-/// Crit.ApplyChancePerTarget. A warhead without CellSpread can hit only its target, within 64 leptons of the burst;
-/// one with CellSpread can hit every object in it.
+/// Applies the warhead's per-object Phobos effects where the projectile bursts, before its own damage: to each object
+/// it reaches, first its AttachEffect.* keys and then its critical hits. A warhead with neither does nothing, and one
+/// with no critical hit chance makes no random rolls. Otherwise one roll decides the critical hits of every object,
+/// or one roll per object with Crit.ApplyChancePerTarget.
 /// </summary>
 /// <returns>bool; Did a critical hit land on any object, so that Crit.AnimList takes over the blast animation?</returns>
-bool BulletClass::Apply_Critical_Hits(Coord const & coord)
+bool BulletClass::Apply_Target_Effects(Coord const & coord)
 {
 	CritRules const & crit = Warhead->Crit;
+	EffectAttachRules const & attach = Warhead->EffectAttach;
 	double const chance = Crit_Chance(Warhead, Payback);
-	if (chance <= 0.0) {
+	bool const attaches = attach.Is_Set();
+	if (chance <= 0.0 && !attaches) {
 		return(false);
 	}
+
+	bool crits = chance > 0.0;
 	bool const per_target = PhobosRules::Set_Or(crit.ApplyChancePerTarget, Rule->IsCritApplyChancePerTarget);
-	double const shared_roll = per_target ? 0.0 : Random_Double(0.0, 1.0);
-
-	if (crit.ActiveChanceAnims.Count() > 0) {
-		int const index = crit.ActiveChanceAnims.Count() > 1 ? Random_Pick(0, crit.ActiveChanceAnims.Count() - 1) : 0;
-		Create_Owned_Anim(crit.ActiveChanceAnims[index], coord, Owner_House());
+	double shared_roll = 0.0;
+	if (crits) {
+		shared_roll = per_target ? 0.0 : Random_Double(0.0, 1.0);
+		if (crit.ActiveChanceAnims.Count() > 0) {
+			int const index = crit.ActiveChanceAnims.Count() > 1 ? Random_Pick(0, crit.ActiveChanceAnims.Count() - 1) : 0;
+			Create_Owned_Anim(crit.ActiveChanceAnims[index], coord, Owner_House());
+		}
+		if ((InterceptFlags & INTERCEPT_INTERCEPTED) != 0 && PhobosRules::Set_Or(crit.SuppressWhenIntercepted, Rule->IsCritSuppressWhenIntercepted)) {
+			crits = false;
+		}
 	}
 
-	if ((InterceptFlags & INTERCEPT_INTERCEPTED) != 0 && PhobosRules::Set_Or(crit.SuppressWhenIntercepted, Rule->IsCritSuppressWhenIntercepted)) {
-		return(false);
+	HouseClass * const house = Payback != NULL ? Payback->House : CreditedHouse;
+	bool landed = false;
+	for (TechnoClass * const target : Detonation_Targets(coord)) {
+		// The effects reach an object on the map that is alive, not being warped out, of a house the warhead affects
+		// and, with EffectsRequireVerses, of an armor its Verses do not leave at 0%.
+		if (attaches && target->IsActive && !target->IsInLimbo && target->Strength > 0 && !target->IsBeingWarpedOut
+			&& Warhead_Affects_House(Warhead, target, house) && !(Warhead->IsEffectsRequireVerses && Warhead->Versus(target->TClass->Armor) == 0.0)) {
+			target->AttachedEffects.Phobos.Apply_Hit(target, attach, Payback, house, Warhead);
+		}
+		if (!crits || !target->IsActive || target->IsInLimbo || Crit_In_Progress(Warhead)) {
+			continue;
+		}
+		double const roll = per_target ? Random_Double(0.0, 1.0) : shared_roll;
+		landed = Apply_Critical_Hit(target, chance, roll) || landed;
 	}
+	return(landed);
+}
 
+
+// The objects the warhead's per-object Phobos effects can reach: every one in its CellSpread, or without CellSpread
+// only its target, within 64 leptons of the burst.
+std::vector<TechnoClass *> BulletClass::Detonation_Targets(Coord const & coord) const
+{
 	std::vector<TechnoClass *> targets;
 	if (Warhead->CellSpread > 0) {
 		double const reach = (double)Warhead->CellSpread * CELL_LEPTON_W;
@@ -141,16 +170,7 @@ bool BulletClass::Apply_Critical_Hits(Coord const & coord)
 			targets.push_back(techno);
 		}
 	}
-
-	bool landed = false;
-	for (TechnoClass * const target : targets) {
-		if (!target->IsActive || target->IsInLimbo || Crit_In_Progress(Warhead)) {
-			continue;
-		}
-		double const roll = per_target ? Random_Double(0.0, 1.0) : shared_roll;
-		landed = Apply_Critical_Hit(target, chance, roll) || landed;
-	}
-	return(landed);
+	return(targets);
 }
 
 

@@ -1,0 +1,159 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include "effecttype.h"
+
+#include <vector>
+
+class AbstractClass;
+class AnimClass;
+class CRCEngine;
+class HouseClass;
+class SaveStreamClass;
+class TechnoClass;
+class WarheadTypeClass;
+class WeaponTypeClass;
+
+
+// The Phobos attached effect instances on one object (AttachEffectTypes), apart from the Ares AttachEffect ones.
+class PhobosEffectsClass
+{
+	public:
+		// For a weapon fired at the object or a warhead that hits it: attaches AttachEffect.AttachTypes, then removes
+		// AttachEffect.RemoveTypes and the types in AttachEffect.RemoveGroups.
+		void Apply_Hit(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source);
+
+		void AI(TechnoClass * owner);
+		void Limbo(TechnoClass * owner);
+		// Sets off the ExpireWeapon of every effect that fires on death; call it once, as the object dies.
+		void Destroyed(TechnoClass * owner);
+		void Clear(void);
+		void Detach(AbstractClass const * target);
+		void Serialize(SaveStreamClass & stream);
+		void Compute_CRC(CRCEngine & crc) const;
+
+		bool Is_Empty(void) const {return(Effects.empty());}
+
+		// The object fired a shot, for DiscardOn=firing.
+		void Note_Fired(void);
+		// The object took damage from that house, for DiscardOn=receiveddamage.
+		void Note_Damaged(TechnoClass const * owner, HouseClass const * source_house);
+		void Note_Owner_Change(bool was_human, bool is_human);
+
+		// The product of the member over the active effects. ArmorMultiplier leaves out the effects whose multiplier
+		// depends on the hit; Hit_Armor_Multiplier gives those.
+		double Product(double EffectTypeClass::* member) const;
+		// The armor multiplier of the effects limited by warhead, chance, delay or house for one hit that lands; a
+		// multiplier that applies starts its ArmorMultiplier.Delay and plays its HitAnim.
+		double Hit_Armor_Multiplier(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker);
+		bool Any_Active(bool EffectTypeClass::* member) const;
+		int Weapon_Range(int range, WeaponTypeClass const * weapon) const;
+		// A critical hit chance after the Crit.Multiplier and Crit.ExtraChance of the active effects that allow the warhead.
+		double Crit_Chance(double chance, WarheadTypeClass const * warhead) const;
+
+	private:
+		struct EffectStruct
+		{
+			int Type = -1;
+			// Frames left; -1 lasts until the effect is removed.
+			int Duration = 0;
+			int DurationOverride = 0;
+			// -1 for an effect that ends when its duration runs out; otherwise the frames before it comes back.
+			int Delay = -1;
+			int CurrentDelay = 0;
+			int InitialDelay = 0;
+			// -1 when a removed or discarded effect does not come back.
+			int RecreationDelay = -1;
+			// The frame before which a limited ArmorMultiplier does not apply again.
+			int ArmorReadyFrame = 0;
+			int FiringCount = 0;
+			int ReceivedDamageCount = 0;
+			bool IsSelfOwned = false;
+			bool IsInitialized = false;
+			bool IsRefreshPending = false;
+			bool IsDiscardPending = false;
+			bool IsOnline = true;
+			TechnoClass * Invoker = nullptr;
+			HouseClass * InvokerHouse = nullptr;
+			AbstractClass const * Source = nullptr;
+			AnimClass * Anim = nullptr;
+
+			EffectTypeClass const & Kind(void) const {return(*Effect_Type(Type));}
+			bool Is_Active_Ignoring_Power(void) const;
+			bool Is_Active(void) const {return(IsOnline && Is_Active_Ignoring_Power());}
+			bool Has_Expired(void) const {return(Delay < 0 && Duration == 0);}
+			bool Is_From(TechnoClass const * invoker, AbstractClass const * source) const {return(Invoker == invoker && Source == source);}
+
+			template<class STREAM>
+			void Serialize(STREAM & stream)
+			{
+				stream.Serialize(Type);
+				stream.Serialize(Duration);
+				stream.Serialize(DurationOverride);
+				stream.Serialize(Delay);
+				stream.Serialize(CurrentDelay);
+				stream.Serialize(InitialDelay);
+				stream.Serialize(RecreationDelay);
+				stream.Serialize(ArmorReadyFrame);
+				stream.Serialize(FiringCount);
+				stream.Serialize(ReceivedDamageCount);
+				stream.Serialize(IsSelfOwned);
+				stream.Serialize(IsInitialized);
+				stream.Serialize(IsRefreshPending);
+				stream.Serialize(IsDiscardPending);
+				stream.Serialize(IsOnline);
+				stream.Serialize(Invoker);
+				stream.Serialize(InvokerHouse);
+				stream.Serialize(Source);
+				stream.Serialize(Anim);
+			}
+		};
+
+		// The attach parameters of one AttachEffect.AttachTypes entry.
+		struct AttachParams
+		{
+			int DurationOverride = 0;
+			int Delay = -1;
+			int InitialDelay = 0;
+			int RecreationDelay = -1;
+			int CumulativeSourceMaxCount = -1;
+			bool IsCumulativeRefreshAll = false;
+			bool IsCumulativeRefreshAllOnAttach = false;
+			bool IsCumulativeRefreshSameSourceOnly = true;
+			bool IsReplaceLongerDuration = false;
+		};
+
+		// An ExpireWeapon to set off once the effect list is no longer being changed.
+		struct ExpireShot
+		{
+			WeaponTypeClass * Weapon;
+			TechnoClass * Firer;
+			HouseClass * House;
+		};
+
+		void Attach_List(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, bool self_owned);
+		bool Attach(TechnoClass * owner, int type, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, AttachParams const & params, bool self_owned);
+		void Remove_Types(TechnoClass * owner, EffectAttachRules const & rules, std::vector<int> const & types);
+		int Remove_All_Of_Type(TechnoClass * owner, int type, int min_count, int max_count, std::vector<ExpireShot> & shots);
+		void Update(TechnoClass * owner, EffectStruct & effect);
+		void Refresh(TechnoClass * owner, EffectStruct & effect, int duration_override);
+		bool Discard_Now(TechnoClass const * owner, EffectStruct const & effect) const;
+		bool Reset_If_Recreatable(EffectStruct & effect);
+		void Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
+		int Active_Count(int type) const;
+		void Add_Expire_Shot(TechnoClass * owner, EffectStruct const & effect, unsigned trigger, std::vector<ExpireShot> & shots, bool ignore_count) const;
+		static void Fire_Expire_Shots(TechnoClass * owner, std::vector<ExpireShot> const & shots);
+
+		std::vector<EffectStruct> Effects;
+
+		// Whether the object's own AttachEffect.AttachTypes have been attached; they are attached on its first AI frame.
+		bool IsSelfAttached = false;
+};

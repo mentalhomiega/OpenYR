@@ -1605,8 +1605,9 @@ void BulletClass::Detonate(Coord const & coord)
 		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel);
 	}
 
-	// Phobos deals critical hits before the warhead's own damage, so one can finish a target the blast would not.
-	bool const critical = Apply_Critical_Hits(coord);
+	// Phobos attaches effects and deals critical hits before the warhead's own damage, so a critical hit can finish a
+	// target the blast would not.
+	bool const critical = Apply_Target_Effects(coord);
 
 	// The warhead effect that applies takes the shot; the blast damage below runs only when none does.
 	// Nullified is set only by that blast damage.

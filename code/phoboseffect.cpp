@@ -1,0 +1,751 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "always.h"
+
+#include "phoboseffect.h"
+
+#include "anim.h"
+#include "attacheffect.h"
+#include "autotest.h"
+#include "building.h"
+#include "ccrand.h"
+#include "crc.h"
+#include "foot.h"
+#include "globals.h"
+#include "house.h"
+#include "iloco.h"
+#include "phobosobject.h"
+#include "phobostarget.h"
+#include "rules.h"
+#include "savestream.h"
+#include "techno.h"
+#include "techtype.h"
+#include "warhead.h"
+#include "weapon.h"
+
+#include <algorithm>
+
+
+namespace {
+
+void Decloak_If_Forced(TechnoClass * owner, PhobosEffectsClass const & effects)
+{
+	if (owner->Cloak == CLOAKED && effects.Any_Active(&EffectTypeClass::IsForceDecloak)) {
+		owner->Do_Uncloak();
+	}
+}
+
+
+// The ROFMultiplier of an effect that starts working now, for ROFMultiplier.ApplyOnCurrentTimer.
+double Current_Timer_ROF(EffectTypeClass const & type)
+{
+	return(type.ROFMultiplier > 0.0 && type.IsROFMultiplierApplyOnCurrentTimer ? type.ROFMultiplier : 1.0);
+}
+
+
+void Scale_Rearm(TechnoClass * owner, double factor)
+{
+	if (factor != 1.0) {
+		owner->Arm = (int)((int)owner->Arm * factor);
+	}
+}
+
+}
+
+
+bool PhobosEffectsClass::EffectStruct::Is_Active_Ignoring_Power(void) const
+{
+	if (IsSelfOwned || Delay >= 0) {
+		return(InitialDelay <= 0 && CurrentDelay == 0 && IsInitialized && !IsRefreshPending);
+	}
+	return(Duration != 0);
+}
+
+
+void PhobosEffectsClass::Apply_Hit(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source)
+{
+	Attach_List(owner, rules, invoker, invoker_house, source, false);
+	Remove_Types(owner, rules, rules.RemoveTypes);
+	if (!rules.RemoveGroups.empty()) {
+		std::vector<int> types;
+		for (EffectStruct const & effect : Effects) {
+			if (effect.Kind().Is_In_Group(rules.RemoveGroups)) {
+				types.push_back(effect.Type);
+			}
+		}
+		Remove_Types(owner, rules, types);
+	}
+}
+
+
+void PhobosEffectsClass::Attach_List(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, bool self_owned)
+{
+	if (rules.AttachTypes.empty()) {
+		return;
+	}
+	bool const replace_longer = !self_owned && PhobosRules::Set_Or(rules.ReplaceLongerDuration, Rule->IsAttachEffectReplaceLongerDuration);
+	double rof = 1.0;
+	bool attached = false;
+	for (size_t index = 0; index < rules.AttachTypes.size(); index++) {
+		AttachParams params;
+		params.DurationOverride = PhobosRules::List_Entry<int>(rules.DurationOverrides, index, 0);
+		if (self_owned) {
+			params.Delay = PhobosRules::List_Entry<int>(rules.Delays, index, 0);
+			params.InitialDelay = PhobosRules::List_Entry<int>(rules.InitialDelays, index, 0);
+			params.RecreationDelay = PhobosRules::List_Entry<int>(rules.RecreationDelays, index, -1);
+		} else {
+			params.CumulativeSourceMaxCount = rules.CumulativeSourceMaxCount;
+			params.IsCumulativeRefreshAll = rules.IsCumulativeRefreshAll;
+			params.IsCumulativeRefreshAllOnAttach = rules.IsCumulativeRefreshAllOnAttach;
+			params.IsCumulativeRefreshSameSourceOnly = rules.IsCumulativeRefreshSameSourceOnly;
+			params.IsReplaceLongerDuration = replace_longer;
+		}
+		int const type = rules.AttachTypes[index];
+		if (Attach(owner, type, invoker, invoker_house, source, params, self_owned)) {
+			attached = true;
+			if (params.InitialDelay <= 0) {
+				rof *= Current_Timer_ROF(*Effect_Type(type));
+			}
+		}
+	}
+	Scale_Rearm(owner, rof);
+	if (attached) {
+		Decloak_If_Forced(owner, *this);
+	}
+}
+
+
+/// <summary>
+/// Attaches one effect as Phobos does. A type that is not cumulative restarts the instance the object has, when the
+/// new duration is at least the one left or with ReplaceLongerDuration. A cumulative type at its Cumulative.MaxCount
+/// or AttachEffect.CumulativeSourceMaxCount restarts the shortest instance, or every one with CumulativeRefreshAll.
+/// </summary>
+/// <returns>bool; Was a new instance added?</returns>
+bool PhobosEffectsClass::Attach(TechnoClass * owner, int type_index, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, AttachParams const & params, bool self_owned)
+{
+	EffectTypeClass const * const type = Effect_Type(type_index);
+	if (type == nullptr) {
+		return(false);
+	}
+	if (owner->Is_Iron_Curtained()) {
+		bool const penetrates = owner->IsForceShielded ? PhobosRules::Set_Or(type->PenetratesForceShield, type->IsPenetratesIronCurtain) : type->IsPenetratesIronCurtain;
+		if (!penetrates) {
+			return(false);
+		}
+	}
+	TechnoTypeClass * const own_type = const_cast<TechnoTypeClass *>(owner->TClass);
+	if (!Phobos_Techno_Allowed(owner, type->AffectsTarget, true)
+		|| (type->AffectTypes.Count() > 0 && !type->AffectTypes.Is_In_List(own_type)) || type->IgnoreTypes.Is_In_List(own_type)) {
+		return(false);
+	}
+
+	int const duration = params.DurationOverride != 0 ? params.DurationOverride : type->Duration;
+	int type_count = 0;
+	int source_count = 0;
+	std::vector<size_t> matches;
+	size_t shortest = Effects.size();
+	for (size_t index = 0; index < Effects.size(); index++) {
+		EffectStruct & effect = Effects[index];
+		if (effect.Type != type_index) {
+			continue;
+		}
+		type_count++;
+		if (!type->IsCumulative) {
+			if (PhobosRules::Refresh_Restarts(duration, effect.Duration, params.IsReplaceLongerDuration)) {
+				Refresh(owner, effect, params.DurationOverride);
+			} else if (type->IsAnimationResetOnReapply) {
+				Remove_Status_Anim(effect.Anim);
+			}
+			return(false);
+		}
+		bool const same_source = effect.Is_From(invoker, source);
+		if (same_source) {
+			source_count++;
+		}
+		if (!params.IsCumulativeRefreshSameSourceOnly || same_source) {
+			matches.push_back(index);
+			if (shortest == Effects.size() || effect.Duration < Effects[shortest].Duration) {
+				shortest = index;
+			}
+		}
+	}
+
+	if (type->IsCumulative) {
+		PhobosRules::EffectAttachChoice const choice = PhobosRules::Cumulative_Choice(type_count, type->CumulativeMaxCount, source_count, params.CumulativeSourceMaxCount, params.IsCumulativeRefreshAll);
+		if (choice == PhobosRules::EFFECT_ATTACH_REFRESH_ALL) {
+			for (size_t index : matches) {
+				Refresh(owner, Effects[index], params.DurationOverride);
+			}
+			return(false);
+		}
+		if (choice == PhobosRules::EFFECT_ATTACH_REFRESH_ONE) {
+			if (shortest < Effects.size()) {
+				EffectStruct & match = Effects[shortest];
+				if (PhobosRules::Refresh_Restarts(duration, match.Duration, params.IsReplaceLongerDuration)) {
+					Refresh(owner, match, params.DurationOverride);
+				} else if (type->IsAnimationResetOnReapply) {
+					Remove_Status_Anim(match.Anim);
+				}
+			}
+			return(false);
+		}
+		if (params.IsCumulativeRefreshAll && params.IsCumulativeRefreshAllOnAttach) {
+			for (size_t index : matches) {
+				Refresh(owner, Effects[index], params.DurationOverride);
+			}
+		}
+	}
+
+	EffectStruct added;
+	added.Type = type_index;
+	added.DurationOverride = params.DurationOverride;
+	added.Delay = params.Delay;
+	added.InitialDelay = params.InitialDelay;
+	added.RecreationDelay = params.RecreationDelay;
+	added.IsSelfOwned = self_owned;
+	added.IsInitialized = params.InitialDelay <= 0;
+	added.Invoker = invoker;
+	added.InvokerHouse = invoker_house;
+	added.Source = source;
+
+	// The new effect's own armor multiplier counts for Duration.ApplyArmorMultOnTarget, a limited one when it would
+	// apply to a hit from the invoker's house.
+	double armor = 1.0;
+	if (type->IsDurationApplyArmorMultOnTarget && duration > 0) {
+		armor = Damage_Armor_Multiplier(owner);
+		bool applies = !type->IsRestrictedArmorMultiplier;
+		if (!applies) {
+			applies = (type->ArmorMultiplierChance >= 1.0 || Random_Double(0.0, 1.0) <= type->ArmorMultiplierChance)
+				&& Phobos_House_Allowed(type->ArmorMultiplierHouses, owner->House, invoker_house);
+			if (applies && type->ArmorMultiplierDelay > 0) {
+				added.ArmorReadyFrame = Frame + type->ArmorMultiplierDelay;
+			}
+		}
+		if (applies) {
+			armor *= type->ArmorMultiplier;
+		}
+	}
+	bool const apply_firepower = type->IsDurationApplyFirepowerMult && invoker != nullptr;
+	added.Duration = PhobosRules::Effect_Duration(duration, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(invoker) : 1.0, type->IsDurationApplyArmorMultOnTarget, armor);
+	Effects.push_back(added);
+	AUTOTEST_LOG("attached effect %s on %s duration %d\n", type->Name.c_str(), owner->TClass->Name(), added.Duration);
+	return(true);
+}
+
+
+// Restarts an instance's duration, without counting its own armor multiplier again.
+void PhobosEffectsClass::Refresh(TechnoClass * owner, EffectStruct & effect, int duration_override)
+{
+	EffectTypeClass const & type = effect.Kind();
+	int duration = duration_override != 0 ? duration_override : (effect.DurationOverride != 0 ? effect.DurationOverride : type.Duration);
+	bool const apply_firepower = type.IsDurationApplyFirepowerMult && effect.Invoker != nullptr;
+	bool const apply_armor = type.IsDurationApplyArmorMultOnTarget && duration > 0;
+	duration = PhobosRules::Effect_Duration(duration, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(effect.Invoker) : 1.0,
+		apply_armor, apply_armor ? Damage_Armor_Multiplier(owner) : 1.0);
+	effect.Duration = duration;
+	if (type.IsAnimationResetOnReapply) {
+		Remove_Status_Anim(effect.Anim);
+	}
+}
+
+
+bool PhobosEffectsClass::Reset_If_Recreatable(EffectStruct & effect)
+{
+	if (effect.RecreationDelay < 0) {
+		return(false);
+	}
+	Remove_Status_Anim(effect.Anim);
+	effect.Duration = 0;
+	effect.CurrentDelay = effect.RecreationDelay;
+	effect.IsRefreshPending = true;
+	return(true);
+}
+
+
+/// <summary>
+/// One frame of one instance: its InitialDelay, then its delay before it comes back, then its duration. An instance
+/// with a delay that runs out starts the delay again; one without stays at 0 until the list removes it.
+/// </summary>
+void PhobosEffectsClass::Update(TechnoClass * owner, EffectStruct & effect)
+{
+	EffectTypeClass const & type = effect.Kind();
+	if (effect.InitialDelay > 0) {
+		effect.InitialDelay--;
+		return;
+	}
+	if (!effect.IsInitialized) {
+		effect.IsInitialized = true;
+		Scale_Rearm(owner, Current_Timer_ROF(type));
+		Decloak_If_Forced(owner, *this);
+	}
+	if (effect.CurrentDelay > 0) {
+		if (!Discard_Now(owner, effect)) {
+			effect.CurrentDelay--;
+			if (effect.CurrentDelay == 0) {
+				effect.IsRefreshPending = true;
+			}
+		}
+		return;
+	}
+	if (effect.IsRefreshPending) {
+		if (!Discard_Now(owner, effect)) {
+			Refresh(owner, effect, 0);
+			effect.IsRefreshPending = false;
+			Decloak_If_Forced(owner, *this);
+		}
+		return;
+	}
+	if (effect.Duration > 0) {
+		effect.Duration--;
+	}
+	if (effect.Duration == 0) {
+		if (effect.Delay < 0) {
+			return;
+		}
+		effect.CurrentDelay = effect.Delay;
+		if (effect.Delay > 0 || Discard_Now(owner, effect)) {
+			Remove_Status_Anim(effect.Anim);
+			if (effect.Delay == 0) {
+				effect.IsRefreshPending = true;
+			}
+		} else {
+			Refresh(owner, effect, 0);
+		}
+		return;
+	}
+	if (type.IsPowered) {
+		effect.IsOnline = Phobos_Powered_Online(owner);
+	}
+	Update_Anim(owner, effect, false);
+}
+
+
+/// <summary>
+/// Whether a DiscardOn condition the engine tests holds for the object now. The conditions DISCARD_SUPPORTED leaves
+/// out never end an effect.
+/// </summary>
+bool PhobosEffectsClass::Discard_Now(TechnoClass const * owner, EffectStruct const & effect) const
+{
+	if (effect.IsDiscardPending) {
+		return(true);
+	}
+	EffectTypeClass const & type = effect.Kind();
+	unsigned const discard = type.DiscardOn;
+	if (discard == 0) {
+		return(false);
+	}
+	FootClass const * const foot = owner->As_FootClass();
+	if (foot != NULL && (discard & (PhobosRules::DISCARD_MOVE | PhobosRules::DISCARD_STATIONARY)) != 0) {
+		bool const moving = foot->Locomotion != nullptr && foot->Locomotion->Is_Really_Moving_Now();
+		if ((discard & (moving ? PhobosRules::DISCARD_MOVE : PhobosRules::DISCARD_STATIONARY)) != 0) {
+			return(true);
+		}
+	}
+	BuildingClass const * const building = owner->As_BuildingClass();
+	if (building != NULL && building->Get_Mission() == MISSION_DECONSTRUCTION) {
+		unsigned const condition = building->ArchiveTarget != NULL ? PhobosRules::DISCARD_UNDEPLOYING : PhobosRules::DISCARD_SELLING;
+		if ((discard & condition) != 0) {
+			return(true);
+		}
+	}
+	if ((discard & PhobosRules::DISCARD_AMMO) != 0 && PhobosRules::Ammo_In_Bounds(owner->Ammo, type.DiscardOnAmmoMinimum, type.DiscardOnAmmoMaximum)) {
+		return(true);
+	}
+	if ((discard & PhobosRules::DISCARD_HEALTH) != 0 && PhobosRules::Health_In_Threshold(owner->Get_Health_Ratio(), type.DiscardOnHealthAbove, type.DiscardOnHealthBelow)) {
+		return(true);
+	}
+	return(false);
+}
+
+
+/*
+ * The animation shows while the effect runs and the object is on the map and uncloaked. Animation.OfflineAction and
+ * Animation.TemporalAction hide it for Hides; their other values leave it showing.
+ */
+void PhobosEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped)
+{
+	EffectTypeClass const & type = effect.Kind();
+	bool const show = type.Animation != nullptr && !owner->IsInLimbo && owner->Cloak == UNCLOAKED
+		&& (effect.IsOnline || type.AnimationOfflineAction != PhobosRules::EFFECT_ANIM_HIDES)
+		&& (!warped || type.AnimationTemporalAction != PhobosRules::EFFECT_ANIM_HIDES);
+	if (!show) {
+		Remove_Status_Anim(effect.Anim);
+	} else if (effect.Anim == nullptr) {
+		HouseClass const * const house = type.IsAnimationUseInvokerAsOwner && effect.InvokerHouse != nullptr ? effect.InvokerHouse : owner->House;
+		effect.Anim = Create_Status_Anim(owner, type.Animation, house);
+	}
+}
+
+
+/// <summary>
+/// Counts down every instance and ends those that expired or met a DiscardOn condition, firing their ExpireWeapon.
+/// The object's own AttachEffect.AttachTypes are attached on its first frame. Nothing counts down while the object
+/// is off the map or being warped out by a temporal weapon.
+/// </summary>
+void PhobosEffectsClass::AI(TechnoClass * owner)
+{
+	if (!IsSelfAttached) {
+		IsSelfAttached = true;
+		Attach_List(owner, owner->TClass->EffectAttach, owner, owner->House, owner, true);
+	}
+	if (Effects.empty() || owner->IsInLimbo) {
+		return;
+	}
+	if (owner->IsBeingWarpedOut) {
+		for (EffectStruct & effect : Effects) {
+			if (effect.Anim != nullptr) {
+				Update_Anim(owner, effect, true);
+			}
+		}
+		return;
+	}
+
+	std::vector<ExpireShot> shots;
+	for (size_t index = 0; index < Effects.size();) {
+		EffectStruct & effect = Effects[index];
+		Update(owner, effect);
+		bool const expired = effect.Has_Expired();
+		bool const discard = effect.Is_Active_Ignoring_Power() && Discard_Now(owner, effect);
+		if (!expired && !discard) {
+			index++;
+			continue;
+		}
+		effect.IsDiscardPending = false;
+		Add_Expire_Shot(owner, effect, expired ? PhobosRules::EXPIRE_ON_EXPIRE : PhobosRules::EXPIRE_ON_DISCARD, shots, false);
+		if (discard && Reset_If_Recreatable(effect)) {
+			index++;
+			continue;
+		}
+		Remove_Status_Anim(effect.Anim);
+		Effects.erase(Effects.begin() + index);
+	}
+	Fire_Expire_Shots(owner, shots);
+}
+
+
+/*
+ * Removes the animations of an object leaving the map, and ends the effects with DiscardOn=entry. An ended effect
+ * with an AttachEffect.RecreationDelay comes back after it; the others fire their ExpireWeapon for discard. No
+ * weapon fires while a scenario is set up or cleared.
+ */
+void PhobosEffectsClass::Limbo(TechnoClass * owner)
+{
+	std::vector<ExpireShot> shots;
+	for (size_t index = 0; index < Effects.size();) {
+		EffectStruct & effect = Effects[index];
+		Remove_Status_Anim(effect.Anim);
+		if ((effect.Kind().DiscardOn & PhobosRules::DISCARD_ENTRY) == 0 || Reset_If_Recreatable(effect)) {
+			index++;
+			continue;
+		}
+		Add_Expire_Shot(owner, effect, PhobosRules::EXPIRE_ON_DISCARD, shots, false);
+		Effects.erase(Effects.begin() + index);
+	}
+	if (!ScenarioInit && owner->Strength > 0) {
+		Fire_Expire_Shots(owner, shots);
+	}
+}
+
+
+void PhobosEffectsClass::Destroyed(TechnoClass * owner)
+{
+	std::vector<ExpireShot> shots;
+	std::vector<int> fired_once;
+	for (EffectStruct const & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if (type.ExpireWeapon == nullptr || (type.ExpireWeaponTriggerOn & PhobosRules::EXPIRE_ON_DEATH) == 0) {
+			continue;
+		}
+		if (type.IsCumulative && type.IsExpireWeaponCumulativeOnlyOnce) {
+			if (std::find(fired_once.begin(), fired_once.end(), effect.Type) != fired_once.end()) {
+				continue;
+			}
+			fired_once.push_back(effect.Type);
+		}
+		Add_Expire_Shot(owner, effect, PhobosRules::EXPIRE_ON_DEATH, shots, true);
+	}
+	Fire_Expire_Shots(owner, shots);
+}
+
+
+void PhobosEffectsClass::Clear(void)
+{
+	for (EffectStruct & effect : Effects) {
+		Remove_Status_Anim(effect.Anim);
+	}
+	Effects.clear();
+}
+
+
+// Forgets a removed animation or invoker. An effect with DiscardOn=invokerdie ends when its invoker is removed.
+void PhobosEffectsClass::Detach(AbstractClass const * target)
+{
+	for (EffectStruct & effect : Effects) {
+		if (effect.Anim == target) {
+			effect.Anim = nullptr;
+		}
+		if (effect.Source == target) {
+			effect.Source = nullptr;
+		}
+		if (effect.Invoker == target) {
+			effect.Invoker = nullptr;
+			if ((effect.Kind().DiscardOn & PhobosRules::DISCARD_INVOKERDIE) != 0) {
+				effect.IsDiscardPending = true;
+			}
+		}
+	}
+}
+
+
+void PhobosEffectsClass::Serialize(SaveStreamClass & stream)
+{
+	stream.Serialize(Effects);
+	stream.Serialize(IsSelfAttached);
+}
+
+
+void PhobosEffectsClass::Compute_CRC(CRCEngine & crc) const
+{
+	crc(int(Effects.size()));
+	for (EffectStruct const & effect : Effects) {
+		crc(effect.Type);
+		crc(effect.Duration);
+		crc(effect.CurrentDelay);
+		crc(effect.InitialDelay);
+	}
+}
+
+
+void PhobosEffectsClass::Note_Fired(void)
+{
+	for (EffectStruct & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if ((type.DiscardOn & PhobosRules::DISCARD_FIRING) != 0 && ++effect.FiringCount >= type.DiscardOnFiringCount) {
+			effect.IsDiscardPending = true;
+		}
+	}
+}
+
+
+void PhobosEffectsClass::Note_Damaged(TechnoClass const * owner, HouseClass const * source_house)
+{
+	for (EffectStruct & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if ((type.DiscardOn & PhobosRules::DISCARD_RECEIVEDDAMAGE) != 0 && Phobos_House_Allowed(type.DiscardOnReceivedDamageHouses, owner->House, source_house)
+			&& ++effect.ReceivedDamageCount >= type.DiscardOnReceivedDamageCount) {
+			effect.IsDiscardPending = true;
+		}
+	}
+}
+
+
+void PhobosEffectsClass::Note_Owner_Change(bool was_human, bool is_human)
+{
+	for (EffectStruct & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if ((type.DiscardOn & PhobosRules::DISCARD_OWNERCHANGE) != 0
+			&& PhobosRules::Owner_Change_Kills(type.IsDiscardOnOwnerChangeHumanToComputer, type.IsDiscardOnOwnerChangeComputerToHuman, was_human, is_human)) {
+			effect.IsDiscardPending = true;
+		}
+	}
+}
+
+
+double PhobosEffectsClass::Product(double EffectTypeClass::* member) const
+{
+	bool const armor = member == &EffectTypeClass::ArmorMultiplier;
+	double value = 1.0;
+	for (EffectStruct const & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if (effect.Is_Active() && !(armor && type.IsRestrictedArmorMultiplier)) {
+			value *= type.*member;
+		}
+	}
+	return(value);
+}
+
+
+double PhobosEffectsClass::Hit_Armor_Multiplier(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker)
+{
+	double value = 1.0;
+	for (EffectStruct & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if (!effect.Is_Active() || !type.IsRestrictedArmorMultiplier || Frame < effect.ArmorReadyFrame) {
+			continue;
+		}
+		if (type.ArmorMultiplierChance < 1.0 && Random_Double(0.0, 1.0) > type.ArmorMultiplierChance) {
+			continue;
+		}
+		if (!Phobos_House_Allowed(type.ArmorMultiplierHouses, attacker, owner->House)) {
+			continue;
+		}
+		if (warhead != NULL && (type.ArmorMultiplierDisallowWarheads.Is_In_List(warhead)
+			|| (type.ArmorMultiplierAllowWarheads.Count() > 0 && !type.ArmorMultiplierAllowWarheads.Is_In_List(warhead)))) {
+			continue;
+		}
+		value *= type.ArmorMultiplier;
+		if (type.ArmorMultiplierDelay > 0) {
+			effect.ArmorReadyFrame = Frame + type.ArmorMultiplierDelay;
+		}
+		Play_Random_Anim(type.ArmorMultiplierHitAnim, owner);
+	}
+	return(value);
+}
+
+
+bool PhobosEffectsClass::Any_Active(bool EffectTypeClass::* member) const
+{
+	return(std::any_of(Effects.begin(), Effects.end(), [member](EffectStruct const & effect) {
+		return(effect.Is_Active() && effect.Kind().*member);
+	}));
+}
+
+
+/// <summary>
+/// The weapon's range after the WeaponRange.Multiplier and WeaponRange.ExtraRange of the active effects that allow
+/// it. A range of -512, which reaches everywhere, is left alone.
+/// </summary>
+int PhobosEffectsClass::Weapon_Range(int range, WeaponTypeClass const * weapon) const
+{
+	if (Effects.empty() || range == -512) {
+		return(range);
+	}
+	std::vector<double> multipliers;
+	double extra = 0.0;
+	for (EffectStruct const & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if (!effect.Is_Active() || (type.WeaponRangeMultiplier == 1.0 && type.WeaponRangeExtra == 0.0)) {
+			continue;
+		}
+		if ((type.WeaponRangeAllowWeapons.Count() > 0 && !type.WeaponRangeAllowWeapons.Is_In_List(weapon)) || type.WeaponRangeDisallowWeapons.Is_In_List(weapon)) {
+			continue;
+		}
+		multipliers.push_back(type.WeaponRangeMultiplier);
+		extra += type.WeaponRangeExtra;
+	}
+	if (multipliers.empty()) {
+		return(range);
+	}
+	return(PhobosRules::Effect_Weapon_Range(range, multipliers, extra));
+}
+
+
+double PhobosEffectsClass::Crit_Chance(double chance, WarheadTypeClass const * warhead) const
+{
+	double extra = 0.0;
+	for (EffectStruct const & effect : Effects) {
+		EffectTypeClass const & type = effect.Kind();
+		if (!effect.Is_Active() || (type.CritMultiplier == 1.0 && type.CritExtraChance == 0.0)) {
+			continue;
+		}
+		if ((type.CritAllowWarheads.Count() > 0 && !type.CritAllowWarheads.Is_In_List(warhead)) || type.CritDisallowWarheads.Is_In_List(warhead)) {
+			continue;
+		}
+		chance *= type.CritMultiplier > 0.0 ? type.CritMultiplier : 0.0;
+		extra += type.CritExtraChance;
+	}
+	return(chance + extra);
+}
+
+
+void PhobosEffectsClass::Remove_Types(TechnoClass * owner, EffectAttachRules const & rules, std::vector<int> const & types)
+{
+	for (size_t index = 0; index < types.size(); index++) {
+		int const min_count = PhobosRules::List_Entry<int>(rules.CumulativeRemoveMinCounts, index, -1);
+		int const max_count = PhobosRules::List_Entry<int>(rules.CumulativeRemoveMaxCounts, index, -1);
+		std::vector<ExpireShot> shots;
+		Remove_All_Of_Type(owner, types[index], min_count, max_count, shots);
+		Fire_Expire_Shots(owner, shots);
+	}
+}
+
+
+/// <summary>
+/// Removes the instances of a type, as AttachEffect.RemoveTypes does: one of a type that is not cumulative, and of a
+/// cumulative one none when fewer than min_count are active and at most max_count otherwise (0 or less for no limit).
+/// An instance with an AttachEffect.RecreationDelay stays and comes back after it.
+/// </summary>
+/// <returns>int; The number of instances removed or reset.</returns>
+int PhobosEffectsClass::Remove_All_Of_Type(TechnoClass * owner, int type, int min_count, int max_count, std::vector<ExpireShot> & shots)
+{
+	EffectTypeClass const * const kind = Effect_Type(type);
+	if (kind == nullptr) {
+		return(0);
+	}
+	int stack = kind->IsCumulative ? Active_Count(type) : -1;
+	if (min_count > 0 && stack > -1 && min_count > stack) {
+		return(0);
+	}
+	int removed = 0;
+	for (size_t index = 0; index < Effects.size();) {
+		if (max_count > 0 && removed >= max_count) {
+			break;
+		}
+		EffectStruct & effect = Effects[index];
+		if (effect.Type != type) {
+			index++;
+			continue;
+		}
+		removed++;
+		Add_Expire_Shot(owner, effect, PhobosRules::EXPIRE_ON_REMOVE, shots, stack != 1);
+		if (Reset_If_Recreatable(effect)) {
+			index++;
+			continue;
+		}
+		Remove_Status_Anim(effect.Anim);
+		Effects.erase(Effects.begin() + index);
+		if (!kind->IsCumulative) {
+			break;
+		}
+		stack--;
+	}
+	return(removed);
+}
+
+
+int PhobosEffectsClass::Active_Count(int type) const
+{
+	return((int)std::count_if(Effects.begin(), Effects.end(), [type](EffectStruct const & effect) {
+		return(effect.Type == type && effect.Is_Active());
+	}));
+}
+
+
+/*
+ * Queues the effect's ExpireWeapon when it fires on this trigger. A cumulative ExpireWeapon.CumulativeOnlyOnce type
+ * fires only when no other instance of it is active, and never when ignore_count is set. The weapon belongs to the
+ * object, or with ExpireWeapon.UseInvokerAsOwner to the invoker, or to the invoker's house once the invoker is gone.
+ */
+void PhobosEffectsClass::Add_Expire_Shot(TechnoClass * owner, EffectStruct const & effect, unsigned trigger, std::vector<ExpireShot> & shots, bool ignore_count) const
+{
+	EffectTypeClass const & type = effect.Kind();
+	if (type.ExpireWeapon == nullptr || (type.ExpireWeaponTriggerOn & trigger) == 0) {
+		return;
+	}
+	if (trigger != PhobosRules::EXPIRE_ON_DEATH && type.IsCumulative && type.IsExpireWeaponCumulativeOnlyOnce && (ignore_count || Active_Count(effect.Type) >= 1)) {
+		return;
+	}
+	if (!type.IsExpireWeaponUseInvokerAsOwner) {
+		shots.push_back({type.ExpireWeapon, owner, owner->House});
+	} else if (effect.Invoker != nullptr) {
+		shots.push_back({type.ExpireWeapon, effect.Invoker, effect.Invoker->House});
+	} else {
+		shots.push_back({type.ExpireWeapon, nullptr, effect.InvokerHouse});
+	}
+}
+
+
+void PhobosEffectsClass::Fire_Expire_Shots(TechnoClass * owner, std::vector<ExpireShot> const & shots)
+{
+	for (ExpireShot const & shot : shots) {
+		AUTOTEST_LOG("effect expire weapon %s on %s\n", shot.Weapon->Name(), owner->TClass->Name());
+		owner->Detonate_Weapon_On_Self(shot.Weapon, shot.Weapon->Attack, shot.Firer, shot.House);
+	}
+}

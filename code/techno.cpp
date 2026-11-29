@@ -6000,6 +6000,11 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
+	// A weapon's AttachEffect.* keys (Phobos) act on the object it is fired at, also for a shot without a projectile.
+	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
+		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
+	}
+
 	target = Spray_Or_Area_Fire_Target(target, weapon);
 	if (target == NULL || Fire_Without_Projectile(target, weapon, which)) {
 		return(NULL);
@@ -7756,6 +7761,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	switch (result) {
 		case RESULT_DESTROYED:
+			AttachedEffects.Phobos.Destroyed(this);
 			Release_Dependents_On_Death(source);
 			Play_Death_Voices(warhead);
 
@@ -14050,12 +14056,21 @@ void TechnoClass::Fire_Death_Weapon(void)
 
 void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage)
 {
+	Detonate_Weapon_On_Self(weapon, damage, this, House);
+}
+
+
+void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house)
+{
 	if (weapon == NULL || weapon->Bullet == NULL) {
 		return;
 	}
-	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
+	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, firer, damage, weapon->WarheadPtr, 0, weapon->IsBright);
 	if (bullet != NULL) {
 		bullet->Weapon = weapon;
+		if (firer == NULL) {
+			bullet->CreditedHouse = house;
+		}
 		bullet->Detonate(Center_Coord());
 		delete bullet;
 	}
