@@ -74,12 +74,16 @@ bool CritRules::Replaces_Blast_Anim(void) const
 
 double Crit_Chance(WarheadTypeClass const * warhead, TechnoClass const * firer)
 {
-	double const chance = warhead->Crit.Chance;
-	if (firer == NULL || chance <= 0.0) {
-		return(chance);
+	CritRules const & crit = warhead->Crit;
+	if (!crit.Can_Crit()) {
+		return(0.0);
+	}
+	if (firer == NULL) {
+		return(crit.Chance);
 	}
 	double const multiplier = firer->TClass->VeteranCritChance.value_or(Rule->VeteranCritChance);
-	return(PhobosRules::Crit_Chance_For_Firer(chance, firer->Has_Ability(ABILITY_CRIT_CHANCE), multiplier));
+	double const chance = PhobosRules::Crit_Chance_For_Firer(crit.Chance, firer->Has_Ability(ABILITY_CRIT_CHANCE), multiplier);
+	return(firer->AttachedEffects.Phobos.Crit_Chance(chance, warhead));
 }
 
 

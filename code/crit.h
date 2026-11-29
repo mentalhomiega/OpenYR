@@ -42,6 +42,9 @@ struct CritRules
 	int AnimOnAffectedTargets = -1;
 	int SuppressWhenIntercepted = -1;
 
+	// Whether the warhead has anything a critical hit does: Crit.ExtraDamage above 0, Crit.Warhead or an animation
+	// list. Without it the warhead deals no critical hits whatever its chance.
+	bool Can_Crit(void) const {return(ExtraDamage > 0 || Warhead != nullptr || ActiveChanceAnims.Count() > 0 || AnimList.Count() > 0);}
 	bool Anim_On_Targets(void) const;
 	// Whether a critical hit replaces the warhead's AnimList with Crit.AnimList for the blast animation.
 	bool Replaces_Blast_Anim(void) const;
@@ -69,7 +72,8 @@ struct CritRules
 };
 
 
-// The critical hit chance of the warhead when the firer, which may be null, shoots it.
+// The critical hit chance of the warhead when the firer, which may be null, shoots it: Crit.Chance, then the firer's
+// VeteranCritChance, then the Crit.Multiplier and Crit.ExtraChance of the firer's Phobos attached effects.
 double Crit_Chance(WarheadTypeClass const * warhead, TechnoClass const * firer);
 
 // With Crit.AnimList.CreateAll, plays the rest of Crit.AnimList beside the chosen blast animation of a critical hit.
