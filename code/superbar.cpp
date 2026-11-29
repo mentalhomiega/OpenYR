@@ -306,7 +306,15 @@ void Super_Bar_Draw(Surface & surface)
 	Gadget().Y = bounds.Y;
 	Gadget().Width = bounds.Width;
 	Gadget().Height = bounds.Height;
+}
 
+
+/// <summary>
+/// Draws the name of the weapon under the mouse beside its cameo. Call it after the messages are drawn: the label
+/// of a cameo in the rightmost column starts where the message text starts.
+/// </summary>
+void Super_Bar_Draw_Hover(Surface & surface)
+{
 	int const hover = Hit_At(Get_Mouse_X(), Get_Mouse_Y());
 	if (hover >= 0) {
 		Draw_Hover_Label(surface, hover);

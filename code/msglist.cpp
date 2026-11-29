@@ -70,6 +70,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <vector>
 
 
 /**************************** Globals **************************************/
@@ -1239,13 +1240,139 @@ int MessageListClass::Line_Width(void)
 }
 
 
+int MessageListClass::Text_Right(void)
+{
+	int right = Text_Left();
+	GadgetClass * gadg = MessageList;
+	while (gadg) {
+		TextLabelClass const * label = (TextLabelClass const *)gadg;
+		right = std::max(right, label->X + Font_From_TPF(label->Style)->String_Pixel_Width(label->Text));
+		gadg = (GadgetClass *)gadg->Get_Next();
+	}
+	return(right);
+}
+
+
+int MessageListClass::Text_Limit(void)
+{
+	return(Text_Left() + Line_Width());
+}
+
+
+// The point where text breaks to fit the width: its last space that fits, else the first character that does not.
+// Returns the text when not even its first character fits.
+static char * Break_Point(FontClass * font, char * text, int width)
+{
+	int used = 0;
+	char * space = NULL;
+	char * at = text;
+	while (*at) {
+		int length = 0;
+		used += font->Char_Pixel_Width(UTF8::Peek(at, length));
+		if (used > width) {
+			break;
+		}
+		if (*at == ' ' && at != text) {
+			space = at;
+		}
+		at += length;
+	}
+	return(space != NULL ? space : at);
+}
+
+
+int MessageListClass::Free_Buffer(void)
+{
+	for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
+		if (BufferAvail[i]) {
+			return(i);
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Splits each message line wider than the width at its last space that fits, and moves the rest of the line into a
+/// new line below it. When no message buffer is free, the lines left wide keep their text and Place_Labels clips them.
+/// </summary>
+void MessageListClass::Rewrap_Labels(int width)
+{
+	std::vector<TextLabelClass *> lines;
+	for (GadgetClass * gadg = MessageList; gadg; gadg = (GadgetClass *)gadg->Get_Next()) {
+		lines.push_back((TextLabelClass *)gadg);
+	}
+
+	bool changed = false;
+	for (size_t i = 0; i < lines.size(); i++) {
+		TextLabelClass * label = lines[i];
+		FontClass * font = Font_From_TPF(label->Style);
+		if (font->String_Pixel_Width(label->Text) <= width) {
+			continue;
+		}
+		char * const cut = Break_Point(font, label->Text, width);
+		if (cut == label->Text) {
+			continue;
+		}
+		int const slot = Free_Buffer();
+		if (slot < 0) {
+			break;
+		}
+		char * const rest = *cut == ' ' ? cut + 1 : cut;
+		if (*rest == '\0') {
+			continue;
+		}
+		snprintf(MessageBuffers[slot], sizeof(MessageBuffers[slot]), "%s", rest);
+		*cut = '\0';
+
+		TextLabelClass * tail = new TextLabelClass(MessageBuffers[slot], label->X, label->Y, label->Color, label->Style);
+		tail->UserData1 = label->UserData1;
+		tail->UserData2 = label->UserData2;
+		BufferAvail[slot] = 0;
+		lines.insert(lines.begin() + i + 1, tail);
+		changed = true;
+	}
+	if (!changed) {
+		return;
+	}
+
+	for (TextLabelClass * label : lines) {
+		label->Zap();
+	}
+	while (MaxMessages > 0 && (int)lines.size() > MaxMessages) {
+		TextLabelClass * oldest = lines.front();
+		lines.erase(lines.begin());
+		for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
+			if (oldest->Text == MessageBuffers[i]) {
+				BufferAvail[i] = 1;
+			}
+		}
+		delete oldest;
+	}
+
+	MessageList = NULL;
+	for (TextLabelClass * label : lines) {
+		if (MessageList) {
+			label->Add_Tail(*MessageList);
+		} else {
+			MessageList = label;
+		}
+	}
+	Compute_Y();
+}
+
+
 /// <summary>
 /// Moves the message labels and an edit line attached to the list to the text edge and line width of this frame.
+/// While the superweapon column moves the text edge, the lines are re-wrapped to the line width first.
 /// </summary>
 void MessageListClass::Place_Labels(void)
 {
 	int const left = Text_Left();
 	int const width = Line_Width();
+	if (left != MessageX) {
+		Rewrap_Labels(width);
+	}
 	if (MessageList) {
 		GadgetClass * gadg = MessageList;
 		while (gadg) {

@@ -160,6 +160,9 @@ class MessageListClass {
 		int Bottom_Y(void);
 		// The left edge of the message text this frame: the stock edge, or right of the superweapon column while it is drawn.
 		int Text_Left(void);
+		// The rightmost pixel the message text would reach if drawn unclipped, and the rightmost pixel a line may reach.
+		int Text_Right(void);
+		int Text_Limit(void);
 		void Set_Width(int width);
 		void Set_Edit_Focus(void);
 		bool Has_Edit_Focus(void);
@@ -180,6 +183,9 @@ class MessageListClass {
 		// The width a line may take beside the superweapon column, and the move of the labels to Text_Left().
 		int Line_Width(void);
 		void Place_Labels(void);
+		// Splits the lines wider than the width into new lines, while a message buffer is free.
+		void Rewrap_Labels(int width);
+		int Free_Buffer(void);
 
 		//.....................................................................
 		// Private Data

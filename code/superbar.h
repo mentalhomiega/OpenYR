@@ -29,6 +29,9 @@ void Super_Bar_Toggle(void);
 // Draws the column and its toggle button onto the frame for this tick. Does nothing while the column is off.
 void Super_Bar_Draw(Surface & surface);
 
+// Draws the name of the cameo under the mouse. Call it after the messages, so the label is not covered by them.
+void Super_Bar_Draw_Hover(Surface & surface);
+
 // Does the column or its toggle button cover this screen point, so the map must not take a click there?
 bool Super_Bar_Blocks_Point(Point2D const & screen_point);
 

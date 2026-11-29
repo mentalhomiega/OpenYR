@@ -3,8 +3,10 @@
 ; The first fpscolumn runs with no messages, the second with three message lines, the third with ShowFPS off, and the toggle-only line
 ; (the column hidden, only its toggle button drawn) shows a right edge of the toggle button. Each superbar line shows enabled 1 and
 ; count 3 (Iron Curtain, Chronosphere and Nuclear Missile).
-; The windowshots write fps-superbar-on.tga (ShowFPS on, three message lines) and fps-superbar-off.tga (ShowFPS off, the same lines).
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/fps-superbar-layout.txt -Width 640 -Height 480 -Seconds 60 -Filter "AUTOTEST +(superbar|fpscolumn|missiontext)|Exception"
+; The windowshots write fps-superbar-on.tga (ShowFPS on, three message lines), fps-superbar-off.tga (ShowFPS off, the same lines) and
+; fps-superbar-hover.tga (the pointer on the Nuke cameo, the rightmost column, with a long message added while the column was hidden).
+; Each msgedge line shows the message text's natural right edge against its limit; the second should show over 0 when it wraps past the limit.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/fps-superbar-layout.txt -Width 640 -Height 480 -Seconds 60 -Filter "AUTOTEST +(superbar|fpscolumn|msgedge|missiontext)|Exception"
 10 rules fps-superbar-rules.ini
 11 uimd fps-superbar-uimd.ini
 20 command CenterBase
@@ -35,4 +37,12 @@
 119 superbar
 122 command ToggleSuperWeaponSidebar
 125 superbar
-130 quit
+126 command ToggleSuperWeaponSidebar
+127 missiontext Premier Romanov has fled into the mountains past the western ridge, and Yuri's troops are moving to cut off every road out of the valley before the convoy arrives
+128 command ToggleSuperWeaponSidebar
+129 superbar
+130 msgedge
+131 windowmove 100 30
+132 windowshot fps-superbar-hover
+133 msgedge
+134 quit

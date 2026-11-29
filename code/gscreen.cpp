@@ -819,6 +819,7 @@ void GScreenClass::Render(void)
 			Super_Bar_Draw(*LogicalSurface);
 			Sidebar_Counters_Draw_Panel(*LogicalSurface);
 			Session.Messages.Draw();
+			Super_Bar_Draw_Hover(*LogicalSurface);
 			TacticalMap->Draw_Super_Timers();
 		}
 		if (Session.DrawMPDebugStats) {

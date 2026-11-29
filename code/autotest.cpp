@@ -8980,6 +8980,15 @@ static void Fpscolumn_Step(StepType const &)
 }
 
 
+// msgedge: logs the rightmost pixel the message text would reach unclipped and the rightmost pixel a line may reach, and whether the text overruns it.
+static void Msgedge_Step(StepType const &)
+{
+	int const right = Session.Messages.Text_Right();
+	int const limit = Session.Messages.Text_Limit();
+	DebugString("AUTOTEST msgedge right %d limit %d over %d\n", right, limit, (int)(right > limit));
+}
+
+
 // classicspeeds <0|1>: sets the ClassicGameSpeeds option, which picks gamemd's own solo frame lengths.
 static void Classicspeeds_Step(StepType const & step)
 {
@@ -9867,6 +9876,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"showfps", Showfps_Step},
 		{"fpslayout", Fpslayout_Step},
 		{"fpscolumn", Fpscolumn_Step},
+		{"msgedge", Msgedge_Step},
 		{"classicspeeds", Classicspeeds_Step},
 		{"pace", Pace_Step},
 		{"paceprobe", Paceprobe_Step},
