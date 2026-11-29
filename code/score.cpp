@@ -22,6 +22,7 @@
 #include "autotest.h"
 #include "conquer.h"
 #include "csf.h"
+#include "dbgprint.h"
 #include "dsurface.h"
 #include "globals.h"
 #include "side.h"
@@ -483,7 +484,9 @@ void ScoreClass::Presentation(void)
 
 	// A side may name its own theme for a mission won under and over par time; each defaults to SCORE.
 	Theme.Stop();
-	Theme.Play_Song(ScoreStageClass::Score_Theme(own == NULL ? std::string() : (figures.IsUnderPar ? own->CampaignScoreUnderParTheme : own->CampaignScoreOverParTheme)));
+	ThemeType const score_theme = ScoreStageClass::Score_Theme(own == NULL ? std::string() : (figures.IsUnderPar ? own->CampaignScoreUnderParTheme : own->CampaignScoreOverParTheme));
+	AUTOTEST_LOG("score theme %s\n", Theme.Base_Name(score_theme) != NULL ? Theme.Base_Name(score_theme) : "-");
+	Theme.Play_Song(score_theme);
 
 	int const side = Side_Index();
 	ShellArt shell;
