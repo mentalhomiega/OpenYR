@@ -92,6 +92,12 @@ void Test_Disabled(void)
 	Check(!colors.Print_Color_For(UI_CONTROL_BUTTON, true).has_value(), "Color.Disabled leaves a disabled button alone");
 	Check(!colors.Print_Color_For(UI_CONTROL_OBSERVER, true).has_value(), "Color.Disabled leaves a disabled observer dropdown alone");
 	Check(colors.Print_Color_For(UI_CONTROL_LIST, false) == RGBClass(1, 2, 3), "Color.Disabled leaves an enabled list alone");
+
+	colors.KindDisabled[UI_CONTROL_BUTTON] = RGBClass(167, 0, 0);
+	Check(colors.Print_Color_For(UI_CONTROL_BUTTON, true) == RGBClass(167, 0, 0), "Color.Button.Disabled colors a disabled button");
+	colors.KindDisabled[UI_CONTROL_LIST] = RGBClass(7, 7, 7);
+	Check(colors.Print_Color_For(UI_CONTROL_LIST, true) == RGBClass(7, 7, 7), "Color.List.Disabled wins over Color.Disabled");
+	Check(colors.Print_Color_For(UI_CONTROL_LABEL, true) == RGBClass(159, 0, 0), "Color.List.Disabled leaves a label alone");
 }
 
 }

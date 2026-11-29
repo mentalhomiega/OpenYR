@@ -85,6 +85,7 @@ The menus read the actions each time the player enters them, from the file read 
 | `Color.Selection` | The background of the selected entry of a list or dropdown list. A dropdown list in observer mode never takes it. |
 | `Color.<kind>.Selection` | The selected-entry background for one kind of control, in place of `Color.Selection`. The kind is `List`, `Combobox` or `Observer`. `Observer` is read, but no observer dropdown uses it yet. |
 | `Color.Disabled` | The text color of a disabled label, list or dropdown list. Disabled buttons and observer dropdowns never take it. A disabled control without a color keeps the one its scheme gives it. |
+| `Color.<kind>.Disabled` | The text color of a disabled control of one kind, in place of `Color.Disabled`, and the only way to color a disabled button or observer dropdown. The kind is `Button`, `Label`, `List`, `Checkbox`, `Combobox`, `Observer` or `Slider`. `Checkbox`, `Observer` and `Slider` are read, but no control of those kinds prints text with them yet. |
 | `Color.<kind>.Text` | The text color for one kind of control, in place of `Color.Text`. The kind is `Button`, `Label`, `List`, `Checkbox`, `Combobox` (dropdown lists), `Observer` (dropdown lists in observer mode), `Groupbox`, `Slider` or `Edit`. `Checkbox`, `Observer`, `Groupbox` and `Slider` are read, but no control of those kinds prints text with them yet. |
 
 ```ini title="UIMD.INI"

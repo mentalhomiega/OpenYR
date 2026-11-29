@@ -49,6 +49,11 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 	Read_Color(ini, "Color.Border2", Border2);
 	Read_Color(ini, "Color.Text", Text);
 	Read_Color(ini, "Color.Disabled", Disabled);
+	for (UIControlKind kind : {UI_CONTROL_BUTTON, UI_CONTROL_LABEL, UI_CONTROL_LIST, UI_CONTROL_CHECKBOX, UI_CONTROL_COMBOBOX, UI_CONTROL_OBSERVER, UI_CONTROL_SLIDER}) {
+		char key[48];
+		std::snprintf(key, sizeof(key), "Color.%s.Disabled", KIND_NAMES[kind]);
+		Read_Color(ini, key, KindDisabled[kind]);
+	}
 	Read_Color(ini, "Color.Selection", Selection);
 	for (UIControlKind kind : {UI_CONTROL_LIST, UI_CONTROL_COMBOBOX, UI_CONTROL_OBSERVER}) {
 		char key[48];
