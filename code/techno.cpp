@@ -7909,6 +7909,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	};
 
+	if (Rule->IsCombatAlert && damage > 1) {
+		Raise_Combat_Alert(warhead, source, sourcehouse);
+	}
+
 	// A Phobos shield takes its share of an unforced hit first; a hit it takes whole is not raised to one point.
 	bool shield_took_all = false;
 	if (!forced && Shield.Type() != nullptr) {

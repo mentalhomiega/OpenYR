@@ -8104,6 +8104,8 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(StolenTechs);
 	stream.Serialize(PowerBlackout);
 	stream.Serialize(IsPowerBlackout);
+	stream.Serialize(CombatAlertTimer.Start);
+	stream.Serialize(CombatAlertTimer.Length);
 	stream.Serialize(PoweredUnitCenters);
 	stream.Serialize(CountResourceGatherers);
 	stream.Serialize(CountResourceDestinations);

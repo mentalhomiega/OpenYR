@@ -216,6 +216,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	RelativeDamageTerrain(0),
 	IsUnitLostSuppress(false),
 	IsRemoveDisguise(false),
+	CombatAlertSuppress(-1),
 	IsRemoveMindControl(false),
 	RemoveMindControlSilent(-1),
 	DecloakDamagedTargets(-1),
@@ -427,6 +428,9 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		CellSpreadMaxAffect = ini.Get_Int(Name(), "CellSpread.MaxAffect", CellSpreadMaxAffect);
 		IsUnitLostSuppress = ini.Get_Bool(Name(), "UnitLost.Suppress", IsUnitLostSuppress);
 		IsRemoveDisguise = ini.Get_Bool(Name(), "RemoveDisguise", IsRemoveDisguise);
+		if (ini.Is_Present(Name(), "CombatAlert.Suppress")) {
+			CombatAlertSuppress = ini.Get_Bool(Name(), "CombatAlert.Suppress", false) ? 1 : 0;
+		}
 		IsRemoveMindControl = ini.Get_Bool(Name(), "RemoveMindControl", IsRemoveMindControl);
 		if (ini.Is_Present(Name(), "RemoveMindControl.Silent")) {
 			RemoveMindControlSilent = ini.Get_Bool(Name(), "RemoveMindControl.Silent", false) ? 1 : 0;
@@ -1041,6 +1045,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RelativeDamageTerrain);
 	stream.Serialize(IsUnitLostSuppress);
 	stream.Serialize(IsRemoveDisguise);
+	stream.Serialize(CombatAlertSuppress);
 	stream.Serialize(IsRemoveMindControl);
 	stream.Serialize(RemoveMindControlSilent);
 	stream.Serialize(DecloakDamagedTargets);

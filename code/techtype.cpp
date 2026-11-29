@@ -542,6 +542,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ExperienceSpawnModifier(1.0),
 	IsLowSelectionPriority(false),
 	IsNoManualMove(false),
+	CombatAlert(-1),
+	CombatAlertNotBuilding(-1),
+	CombatAlertUseFeedbackVoice(-1),
+	CombatAlertUseAttackVoice(-1),
+	CombatAlertUseEVA(-1),
 	ShieldType(-1)
 {
 	IsSentient = true;
@@ -1239,6 +1244,24 @@ void TechnoTypeClass::Read_Movement_INI(CCINIClass const & ini)
 	IsCivilianEnemy = ini.Get_Bool(Name(), "CivilianEnemy", IsCivilianEnemy);
 	IsLowSelectionPriority = ini.Get_Bool(Name(), "LowSelectionPriority", IsLowSelectionPriority);
 	IsNoManualMove = ini.Get_Bool(Name(), "NoManualMove", IsNoManualMove);
+	if (ini.Is_Present(Name(), "CombatAlert")) {
+		CombatAlert = ini.Get_Bool(Name(), "CombatAlert", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "CombatAlert.NotBuilding")) {
+		CombatAlertNotBuilding = ini.Get_Bool(Name(), "CombatAlert.NotBuilding", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "CombatAlert.UseFeedbackVoice")) {
+		CombatAlertUseFeedbackVoice = ini.Get_Bool(Name(), "CombatAlert.UseFeedbackVoice", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "CombatAlert.UseAttackVoice")) {
+		CombatAlertUseAttackVoice = ini.Get_Bool(Name(), "CombatAlert.UseAttackVoice", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "CombatAlert.UseEVA")) {
+		CombatAlertUseEVA = ini.Get_Bool(Name(), "CombatAlert.UseEVA", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "CombatAlert.EVA")) {
+		CombatAlertEVA = Trimmed(ini.Get_String(Name(), "CombatAlert.EVA"), TRIM_SPACE_TAB);
+	}
 	ShieldType = Get_Shield_Type(ini, Name(), "ShieldType", ShieldType);
 	IsPassengersBySize = ini.Get_Bool(Name(), "Passengers.BySize", IsPassengersBySize);
 	if (ini.Is_Present(Name(), "Passengers.Allowed")) {
@@ -2777,6 +2800,12 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FakeOf);
 	stream.Serialize(IsLowSelectionPriority);
 	stream.Serialize(IsNoManualMove);
+	stream.Serialize(CombatAlert);
+	stream.Serialize(CombatAlertNotBuilding);
+	stream.Serialize(CombatAlertUseFeedbackVoice);
+	stream.Serialize(CombatAlertUseAttackVoice);
+	stream.Serialize(CombatAlertUseEVA);
+	stream.Serialize(CombatAlertEVA);
 	stream.Serialize(ShieldType);
 	stream.Serialize(PaletteName);
 	stream.Serialize(ParachuteAnim);

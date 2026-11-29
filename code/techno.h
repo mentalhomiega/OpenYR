@@ -899,6 +899,7 @@ class TechnoClass :	public RadioClass,
 		virtual Cell Find_Exit_Cell(TechnoClass const * techno) const;
 		virtual Coord Turret_Coord(int which=0, TPoint3D<int> base=TPoint3D<int>(0, 0, 0)) const;
 		TPoint3D<int> Weapon_FLH(int which) const;
+		void Raise_Combat_Alert(WarheadTypeClass const * warhead, TechnoClass const * source, HouseClass const * sourcehouse);
 		bool Is_Line_Below_Ground(Coord const & source, AbstractClass const * target, WeaponTypeClass const * weapon) const;
 		Coord FLH_Coord(TPoint3D<int> flh, bool on_turret) const;
 		void Interceptor_AI(void);

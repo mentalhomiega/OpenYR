@@ -520,6 +520,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		// RemoveDisguise and RemoveMindControl (Phobos): a hit strips a disguise or ends conventional mind control.
 		// RemoveMindControl.Silent and DecloakDamagedTargets are 1 or 0 when set, -1 for the rules value.
 		bool IsRemoveDisguise;
+
+		// CombatAlert.Suppress (Phobos): 1 or 0 when set. Unset, a hit from a warhead with Malicious=no raises no combat alert.
+		int CombatAlertSuppress;
 		bool IsRemoveMindControl;
 		int RemoveMindControlSilent;
 		int DecloakDamagedTargets;

@@ -1767,6 +1767,15 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsLowSelectionPriority;
 		// NoManualMove (Phobos): the player cannot order this object to move, nor a structure of this type to undeploy.
 		bool IsNoManualMove;
+
+		// The CombatAlert keys (Phobos); each tri-state is 1 or 0 when set and -1 for the [AudioVisual] value. CombatAlertNotBuilding keeps
+		// a structure on the alert list, and CombatAlertEVA names the EVA line, EVA_UnitsInCombat when empty.
+		int CombatAlert;
+		int CombatAlertNotBuilding;
+		int CombatAlertUseFeedbackVoice;
+		int CombatAlertUseAttackVoice;
+		int CombatAlertUseEVA;
+		std::string CombatAlertEVA;
 		// ShieldType (Phobos): the number of the shield type an object of this type starts with, or -1 for none.
 		int ShieldType;
 
