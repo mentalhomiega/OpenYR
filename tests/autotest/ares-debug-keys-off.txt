@@ -1,0 +1,9 @@
+; [GlobalControls] DebugKeysEnabled=no (Ares) with the overlay ares-debug-keys-off.ini. Expected: no "Dump Types" or "Dump AI Base
+; Plan" line; the commands show the disabled message in white instead. ares-debug-keys-on.txt shows the lines with the key at its
+; default.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-debug-keys-off.txt -Seconds 40 -Filter "Dump Types|Dump AI Base Plan|Exception"
+10 rules ares-debug-keys-off.ini
+30 command CenterBase
+40 command DumpTypes
+41 command DumpAIBasePlan
+60 quit

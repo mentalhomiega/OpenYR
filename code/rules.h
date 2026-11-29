@@ -2274,6 +2274,9 @@ class RulesClass
 		// [GlobalControls] AllowParallelAIQueues (Ares): no lets a computer house build in one factory of a kind at a time.
 		bool IsAllowParallelAIQueues = true;
 
+		// [GlobalControls] DebugKeysEnabled (Ares): no turns the Dump Types and Dump AI Base Plan commands into a message.
+		bool IsDebugKeysEnabled = true;
+
 		// [GlobalControls] AllowBypassBuildLimit (Ares), one per difficulty in the order of TeamDelays: no keeps a computer
 		// house from creating a team that would take a type past its BuildLimit. Unset lets every difficulty do so.
 		bool IsBypassBuildLimitSet = false;

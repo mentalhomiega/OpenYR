@@ -13676,6 +13676,24 @@ DebrisTypes:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DebugKeysEnabled:
+  key: DebugKeysEnabled
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: IsDebugKeysEnabled
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 DebugMode:
   key: DebugMode
   scopes:

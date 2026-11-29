@@ -14,6 +14,36 @@ registered_commands:
     source: code/init.cpp
     class: FollowCommandClass
     guard: null
+- id: DumpTypes
+  route_id: dumptypes
+  kind: registered
+  title: Dump Types
+  description: Writes the type counts and the current weight of every AI trigger to the debug log.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DumpTypesCommandClass
+    guard: null
+- id: DumpAIBasePlan
+  route_id: dumpaibaseplan
+  kind: registered
+  title: Dump AI Base Plan
+  description: Writes each computer player's base plan, node by node, to the debug log.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DumpAIBasePlanCommandClass
+    guard: null
 - id: ReloadRules
   route_id: reloadrules
   kind: registered

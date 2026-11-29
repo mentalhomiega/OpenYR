@@ -91,6 +91,7 @@
 #include "autotest.h"
 #include "aircraft.h"
 #include "airctype.h"
+#include "aitrig.h"
 #include "alphashp.h"
 #include "anim.h"
 #include "audio/audioengine.h"
@@ -137,6 +138,7 @@
 #include "gamedlg.h"
 #include "getcpu.h"
 #include "globals.h"
+#include "house.h"
 #include "houstype.h"
 #include "hud.h"
 #include "incdec.h"
@@ -5353,6 +5355,92 @@ class ReloadRulesCommandClass : public CommandClass
 };
 
 
+// Whether an Ares debug command may run. When [GlobalControls] DebugKeysEnabled=no, shows TXT_COMMAND_DISABLED in white
+// instead, with its first %s replaced by the command's name.
+static bool Debug_Command_Allowed(char const * name)
+{
+	if (Rule == NULL || Rule->IsDebugKeysEnabled) {
+		return(true);
+	}
+	std::string text = StringTable.Find_UTF8("TXT_COMMAND_DISABLED", "%s is disabled.");
+	size_t const at = text.find("%s");
+	if (at != std::string::npos) {
+		text.replace(at, 2, name);
+	}
+	int scheme = Fetch_Scheme_Index_By_Name("White");
+	if (scheme < 0) {
+		scheme = PlayerPtr != NULL ? House_Display_Scheme(PlayerPtr) : 3;
+	}
+	Session.Messages.Add_Message(NULL, 0, text.c_str(), scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), TICKS_PER_SECOND * 5);
+	return(false);
+}
+
+
+class DumpTypesCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("DumpTypes");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Dump Types");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Writes the type counts and the current weight of every AI trigger to the debug log.");
+		}
+
+		virtual void Execute(void) const {
+			if (!Debug_Command_Allowed(Get_Display_Name())) {
+				return;
+			}
+			DebugString("Dump Types: %d BuildingTypes, %d VehicleTypes, %d InfantryTypes, %d AircraftTypes, %d AITriggerTypes\n",
+				BuildingTypes.Count(), UnitTypes.Count(), InfantryTypes.Count(), AircraftTypes.Count(), AITriggerTypes.Count());
+			for (int index = 0; index < AITriggerTypes.Count(); index++) {
+				DebugString("Dump Types: AI trigger %s weight %.3f\n", AITriggerTypes[index]->Name(), AITriggerTypes[index]->Get_Current_Weight());
+			}
+		}
+};
+
+
+class DumpAIBasePlanCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("DumpAIBasePlan");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Dump AI Base Plan");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Writes each computer player's base plan, node by node, to the debug log.");
+		}
+
+		virtual void Execute(void) const {
+			if (!Debug_Command_Allowed(Get_Display_Name())) {
+				return;
+			}
+			for (int house_index = 0; house_index < Houses.Count(); house_index++) {
+				HouseClass * house = Houses[house_index];
+				if (house->Is_Human_Player() || house->Base.Nodes.Count() == 0) {
+					continue;
+				}
+				DebugString("Dump AI Base Plan: %s, %d nodes\n", house->Class->Name(), house->Base.Nodes.Count());
+				for (int node = 0; node < house->Base.Nodes.Count(); node++) {
+					BaseNodeClass const & entry = house->Base.Nodes[node];
+					char const * name = entry.Type >= STRUCT_FIRST && entry.Type < BuildingTypes.Count() ? BuildingTypes[entry.Type]->Name() : "none";
+					DebugString("Dump AI Base Plan: %s node %d %s at %d,%d %s\n", house->Class->Name(), node, name, entry.CellID.X, entry.CellID.Y, house->Base.Is_Built(node) ? "built" : "not built");
+				}
+			}
+		}
+};
+
+
 class FollowCommandClass : public CommandClass
 {
 	public:
@@ -7156,6 +7244,8 @@ static void Claim_Debug_Key(KeyNumType letter, CommandClass const * command)
 static void Init_Commands(void)
 {
 	AllCommands.Add(new FollowCommandClass);
+	AllCommands.Add(new DumpTypesCommandClass);
+	AllCommands.Add(new DumpAIBasePlanCommandClass);
 	CommandClass * reloadcmd = new ReloadRulesCommandClass;
 	AllCommands.Add(reloadcmd);
 

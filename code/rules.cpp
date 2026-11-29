@@ -1291,6 +1291,7 @@ bool RulesClass::Global_Controls(CCINIClass const & ini)
 	}
 
 	IsAllowParallelAIQueues = ini.Get_Bool(GLOBALCONTROLS, "AllowParallelAIQueues", IsAllowParallelAIQueues);
+	IsDebugKeysEnabled = ini.Get_Bool(GLOBALCONTROLS, "DebugKeysEnabled", IsDebugKeysEnabled);
 	if (ini.Is_Present(GLOBALCONTROLS, "AllowBypassBuildLimit")) {
 		IsBypassBuildLimitSet = true;
 		std::vector<std::string> const values = Split_List(ini.Get_String(GLOBALCONTROLS, "AllowBypassBuildLimit"), ',', TRIM_SPACE_TAB, false);
@@ -4022,6 +4023,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsTeamRetaliate);
 	stream.Serialize(IsFirestormTriggerHumans);
 	stream.Serialize(IsAllowParallelAIQueues);
+	stream.Serialize(IsDebugKeysEnabled);
 	stream.Serialize(IsBypassBuildLimitSet);
 	stream.Serialize(AllowBypassBuildLimit);
 }
