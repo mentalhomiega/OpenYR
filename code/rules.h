@@ -540,8 +540,8 @@ class RulesClass
 		double TunnelSpeed;
 
 		/*
-		 * The TiberiumHeal interval, expressed in minutes. It is loaded and checksummed, but
-		 * nothing acts on it: gamemd never reads it.
+		 * The TiberiumHeal interval, expressed in minutes, between Ares tiberium heal steps
+		 * (TiberiumHealEnabled); gamemd never reads it.
 		 */
 		double TiberiumHeal;
 
@@ -2657,6 +2657,9 @@ class RulesClass
 
 		// TiberiumDamageEnabled (Ares): objects that are not tiberium-proof are hurt on entering a tiberium cell.
 		bool IsTiberiumDamageEnabled;
+
+		// TiberiumHealEnabled (Ares): objects that heal on tiberium mend while they stand on it.
+		bool IsTiberiumHealEnabled;
 
 		/*
 		**	This specifies the minutes of delay between recharges for these

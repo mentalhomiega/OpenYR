@@ -1,4 +1,4 @@
 ---
 key: TiberiumHeal
-summary: Read for a type and for the rules, but nothing mends on Tiberium.
+summary: Lets a type mend on Tiberium, and sets how often, with Ares TiberiumHealEnabled; otherwise nothing mends on it.
 ---

@@ -2138,6 +2138,33 @@ void FootClass::Tiberium_Transmogrify(Coord const & where)
 }
 
 
+/// <summary>
+/// Mends this object on a tiberium cell (Ares TiberiumHealEnabled) when its type has TiberiumHeal=yes or it has the
+/// TIBERIUM_HEAL veteran ability, unless it is on a bridge or above HoverHeight. It mends on the frames that are a whole
+/// number of the tiberium's heal delays into the game.
+/// </summary>
+void FootClass::Tiberium_Heal(void)
+{
+	if (Strength <= 0 || Strength >= TClass->MaxStrength || !(TClass->IsTiberiumHeal || Has_Ability(ABILITY_TIBERIUM_HEAL))) {
+		return;
+	}
+	TiberiumType const tib = Map[Center_Coord()].Tiberium_Type_Here();
+	if (tib == TIBERIUM_NONE || IsOnBridge || Get_Height_AGL() > Rule->HoverHeight) {
+		return;
+	}
+	TiberiumClass const * tiberium = Tiberiums[tib];
+	double const minutes = ProductionRules::Type_Or_Rule(tiberium->HealDelay, Rule->TiberiumHeal);
+	if (Frame % std::max((int)(minutes * TICKS_PER_MINUTE), 1) != 0) {
+		return;
+	}
+	int step = Rule->RepairStep;
+	if (RTTI == RTTI_INFANTRY) {
+		step = Rule->IRepairStep;
+	}
+	Strength = std::min(Strength + step, TClass->MaxStrength);
+}
+
+
 ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
 	// A sonic warhead drives out a parasite eating this foot, and the attacker drops its target (FootClass::ReceiveDamage, 0x4D7330).
@@ -4313,6 +4340,9 @@ void FootClass::AI(void)
 		if (IsActive && !IsInLimbo) {
 			Tiberium_Contact_Damage();
 		}
+	}
+	if (Rule->IsTiberiumHealEnabled && IsActive && !IsInLimbo) {
+		Tiberium_Heal();
 	}
 
 	/*

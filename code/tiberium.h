@@ -146,6 +146,13 @@ class TiberiumClass : public AbstractTypeClass
 		int ContactDamage;
 		WarheadTypeClass const * ContactWarhead;
 
+		// Heal.Delay, Heal.Step, Heal.IStep and Heal.UStep (Ares): the minutes between heal steps on this tiberium and the
+		// hitpoints an aircraft, an infantryman and a vehicle mend a step; each below 0 for the [General] value.
+		double HealDelay;
+		int HealStep;
+		int HealIStep;
+		int HealUStep;
+
 		/*
 		 * This points to the first of the run of overlay types that this tiberium is drawn
 		 * with. The Variety and RampVariety counts say how many follow it.

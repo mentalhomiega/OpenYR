@@ -283,6 +283,7 @@ RulesClass::RulesClass(void) :
 	TimerWarning(2),
 	TiberiumTransmogrify(0),
 	IsTiberiumDamageEnabled(false),
+	IsTiberiumHealEnabled(false),
 	NukeTime(14),
 	EMPulseTime(5),
 	IonCannonTime(10),
@@ -2271,6 +2272,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		LeptonsPerSightIncrease = ini.Get_Int(GENERAL, "LeptonsPerSightIncrease", LeptonsPerSightIncrease);
 		TiberiumTransmogrify = ini.Get_Int(GENERAL, "TiberiumTransmogrify", TiberiumTransmogrify);
 		IsTiberiumDamageEnabled = ini.Get_Bool(GENERAL, "TiberiumDamageEnabled", IsTiberiumDamageEnabled);
+		IsTiberiumHealEnabled = ini.Get_Bool(GENERAL, "TiberiumHealEnabled", IsTiberiumHealEnabled);
 		LightningFrequency = int(ini.Get_Float(GENERAL, "IonLightningFrequency", LightningFrequency / 10) * 10);
 		LightningRandomness = ini.Get_Int(GENERAL, "IonLightningRandomness", LightningRandomness);
 		LightningDamage = ini.Get_Int(GENERAL, "IonLightningDamage", LightningDamage);
@@ -3935,6 +3937,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(TimerWarning);
 	stream.Serialize(TiberiumTransmogrify);
 	stream.Serialize(IsTiberiumDamageEnabled);
+	stream.Serialize(IsTiberiumHealEnabled);
 	stream.Serialize(NukeTime);
 	stream.Serialize(EMPulseTime);
 	stream.Serialize(IonCannonTime);

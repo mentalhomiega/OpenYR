@@ -654,6 +654,7 @@ class FootClass : public TechnoClass
 		// Ares tiberium effects on the cell this object stands in.
 		void Tiberium_Contact_Damage(void);
 		void Tiberium_Transmogrify(Coord const & where);
+		void Tiberium_Heal(void);
 		virtual void Overrun_Square(Cell const & cell, bool threaten) {};
 		virtual int Current_Speed(void);
 		virtual void Approach_Target(void);

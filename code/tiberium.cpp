@@ -61,6 +61,10 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	ExplosionWarhead(NULL),
 	ContactDamage(-1),
 	ContactWarhead(NULL),
+	HealDelay(-1.0),
+	HealStep(-1),
+	HealIStep(-1),
+	HealUStep(-1),
 	Overlay(NULL),
 	FrameCount(0),
 	Variety(0),
@@ -266,6 +270,10 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExplosionWarhead);
 	stream.Serialize(ContactDamage);
 	stream.Serialize(ContactWarhead);
+	stream.Serialize(HealDelay);
+	stream.Serialize(HealStep);
+	stream.Serialize(HealIStep);
+	stream.Serialize(HealUStep);
 	stream.Serialize(Overlay);
 	stream.Serialize(FrameCount);
 	stream.Serialize(Variety);
