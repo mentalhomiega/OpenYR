@@ -100,6 +100,7 @@
 #include "script.h"
 #include "super.h"
 #include "sidebar.h"
+#include "sidecounters.h"
 #include "superbar.h"
 #include "_uicontrol.h"
 #include "hud.h"
@@ -4162,6 +4163,20 @@ static void Superbarclick_Step(StepType const & step)
 	event.Button = step.X == 1 ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
 	event.Clicks = 1;
 	Send_Click(event, ScriptReceiver::GAME_WINDOW);
+}
+
+
+// sidecounters: the text and colour each sidebar counter shows, as the last count left them.
+static void Sidecounters_Step(StepType const &)
+{
+	Sidebar_Counters_Update();
+	for (int which = 0; which < 2; which++) {
+		std::string text;
+		std::string colour;
+		if (Sidebar_Counter_Text(which, text, colour)) {
+			DebugString("AUTOTEST   sidecounter %s %s %s\n", which == 0 ? "power" : "harvesters", text.c_str(), colour.c_str());
+		}
+	}
 }
 
 
@@ -9470,6 +9485,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"superbar", Superbar_Step},
 		{"superbarclick", Superbarclick_Step},
 		{"superbarfire", Superbarfire_Step},
+		{"sidecounters", Sidecounters_Step},
 		{"poweroff", Poweroff_Step},
 		{"rally", Rally_Step},
 		{"rallyclick", Rallyclick_Step},

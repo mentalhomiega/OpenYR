@@ -71,6 +71,7 @@
 #include "gadget.h"
 #include "globals.h"
 #include "hud.h"
+#include "sidecounters.h"
 #include "superbar.h"
 #include "goptions.h"
 #include "keyboard.h"
@@ -803,6 +804,7 @@ void GScreenClass::Render(void)
 		*/
 		if (hud) {
 			Super_Bar_Draw(*LogicalSurface);
+			Sidebar_Counters_Draw_Panel(*LogicalSurface);
 			Session.Messages.Draw();
 			TacticalMap->Draw_Super_Timers();
 		}
