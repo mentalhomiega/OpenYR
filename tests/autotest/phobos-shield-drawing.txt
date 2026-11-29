@@ -1,0 +1,40 @@
+; Phobos shields, drawing. The overlay phobos-shield-drawing.ini gives the player's Grizzly tank (56,30) and Power Plant
+; (60,34) BarShield and the Rhino tank (58,30) OneShotShield; all three are selected so that their bars show. The C4
+; warhead of the damage steps has 100% against every armor. Each shield fills a share of its bar by its strength.
+; Expected log lines:
+;   frame 100: "shield hit MTNK ... strength 100->60" and "shield hit GAPOWR ... strength 100->60".
+;   frame 130: both shields at 20. frame 160: "shield broken MTNK", "shield broken GAPOWR" and "shield broken HTNK".
+;   about frame 340: "shield respawned MTNK strength 100" and the same for GAPOWR; HTNK never respawns.
+; Expected screenshots (shot folder, names as in the windowshot steps), each to be read by pip frame and position:
+;   shield-bar-full: a full bar of pips.shp frame 3 above each health bar (Grizzly) and a pip row beside the health
+;       pips of the Power Plant; the Grizzly and the Power Plant tinted blue; a RING1 animation on each.
+;   shield-bar-yellow: the bars at 60 percent in frame 2.   shield-bar-red: the bars at 20 percent in frame 1, with
+;       SMOKEY in place of RING1 on the Grizzly.
+;   shield-bar-empty: the Grizzly and Power Plant bars show only their frame and empty pips, with no tint and no
+;       animation; the Rhino tank shows no shield bar at all.
+;   shield-bar-respawned: the bars full again, the tint and ring back.
+; Without the overlay none of these lines appears and no shield bar is drawn.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-drawing.txt -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST   shield|AUTOTEST   windowshot|Exception"
+10 rules phobos-shield-drawing.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 56 30
+42 grantunit HTNK 58 30
+44 own GAPOWR 60 34
+50 view 58 32
+60 select MTNK
+61 selectadd HTNK
+62 selectadd GAPOWR
+70 windowshot shield-bar-full
+100 damage MTNK 40
+100 damage GAPOWR 40
+110 windowshot shield-bar-yellow
+130 damage MTNK 40
+130 damage GAPOWR 40
+140 windowshot shield-bar-red
+160 damage MTNK 100
+160 damage GAPOWR 100
+160 damage HTNK 100
+170 windowshot shield-bar-empty
+380 windowshot shield-bar-respawned
+420 quit

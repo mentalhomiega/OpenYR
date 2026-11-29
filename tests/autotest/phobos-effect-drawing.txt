@@ -1,0 +1,27 @@
+; Phobos attached effects, phase 3: tints, cumulative animations, hiding, draw offsets and transfer. The overlay
+; phobos-effect-drawing.ini gives each player unit the effects its header describes; the units stand in a row and the
+; windowshot steps show them before and after frame 200.
+; Expected log lines:
+;   "attached effect TestTint on MTNK", three "attached effect TestStack on HTNK" and "cumulative animation WARPOUT on
+;       HTNK for 3 instances" (the SMOKEY and RING1 animations may show for a frame while the instances arrive).
+;   frame 200 on: "attached effect TestHider on APOC" and on E2.
+;   frame 260 (the MCV deploys): "effect TestKeep moved to GACNST" and no such line for TestDrop.
+; Expected screenshots:
+;   effect-draw-a (frame 120): the Grizzly tinted red and a little brighter; a WARPOUT ring on the Rhino; RING1 on
+;       the Apocalypse tank; RING1 forty pixels above the Conscript.
+;   effect-draw-b (frame 230): no animation on the Apocalypse tank; RING1 forty pixels to the right of the Conscript.
+; Without the overlay none of these lines appears and nothing is tinted or animated.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-effect-drawing.txt -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST   (attached|effect|cumulative)|AUTOTEST   windowshot|Exception"
+10 rules phobos-effect-drawing.ini
+20 firelog 1
+35 reveal
+40 grantunit MTNK 56 30
+41 grantunit HTNK 58 30
+42 grantunit APOC 60 30
+43 grantunit E2 62 30
+50 view 59 31
+120 windowshot effect-draw-a
+230 windowshot effect-draw-b
+250 select AMCV
+252 command DeployObject
+400 quit
