@@ -151,6 +151,9 @@ class UIControlsClass
 		// The colors the dialogs' controls are drawn in, from the Ares Color.* keys of [UISettings].
 		UIDialogColorsType DialogColors;
 
+		// Whether the campaign list also offers the campaigns marked DebugOnly (Ares ShowDebugCampaigns).
+		bool IsShowDebugCampaigns = false;
+
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;
 		std::vector<std::string> MultiplayerCommandBarButtons;

@@ -11,6 +11,7 @@
 
 #include "_surface.h"
 #include "_ui.h"
+#include "_uicontrol.h"
 #include "campaign.h"
 #include "campaignname.hh"
 #include "csf.h"
@@ -25,6 +26,7 @@
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
+#include "uicontrol.h"
 #include "vector.h"
 
 #include <utility>
@@ -37,7 +39,7 @@ void UI_Campaign_State(UICampaignState & state)
 	for (int index = 0; index < Campaigns.Count(); index++) {
 		CampaignClass * campaign = Campaigns[index];
 		// A battle file's headers and movie sequences name no map, so they cannot start a mission and are left out.
-		if (campaign == NULL || campaign->DebugOnly || !Campaign_Is_Offered(campaign)) {
+		if (campaign == NULL || (campaign->DebugOnly && !UIControls.IsShowDebugCampaigns) || !Campaign_Is_Offered(campaign)) {
 			continue;
 		}
 

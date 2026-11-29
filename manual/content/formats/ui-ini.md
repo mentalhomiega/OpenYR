@@ -73,6 +73,10 @@ ViewCreditsButton=message
 
 The menus read the actions each time the player enters them, from the file read last. A mod's [`FollowMenuButtons=no`](/formats/mod-ini/) makes the menus ignore them. The CnCNet button has no key, and a key for the Westwood Online button, `WWOnlineButton`, is read but there is no such button to change.
 
+## Campaign list
+
+`[UISettings]` also changes the campaign list. [`ShowDebugCampaigns`](/keys/showdebugcampaigns/) adds the campaigns marked `DebugOnly=yes` to it.
+
 ## Dialog colors
 
 `[UISettings]` also sets the colors of the controls in the classic dialogs, as Ares does. A key the file leaves out keeps the color of the dialog's color scheme. Each value is written like the other colors, as red, green and blue from 0 to 255.

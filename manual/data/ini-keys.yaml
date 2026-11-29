@@ -44933,6 +44933,24 @@ ShouldUseCellDrawer:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+ShowDebugCampaigns:
+  key: ShowDebugCampaigns
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: UISettings
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: IsShowDebugCampaigns
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 ShowDefenceRange:
   key: ShowDefenceRange
   scopes:
