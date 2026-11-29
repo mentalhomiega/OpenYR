@@ -194,7 +194,10 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	if (ini.Is_Present(section, "AllowTransfer.Convert")) {
 		AllowTransferConvert = ini.Get_Bool(section, "AllowTransfer.Convert", false) ? 1 : 0;
 	}
-	Read_Tint_Rules(ini, section, Tint);
+	std::vector<int> const tint_color = Get_Int_Vector(ini, section, "Tint.Color", {});
+	Tint.Set_Color(tint_color.data(), tint_color.size());
+	Tint.Intensity = ini.Get_Double(section, "Tint.Intensity", Tint.Intensity);
+	Tint.Houses = Get_Affected_Houses(ini, section, "Tint.VisibleToHouses", Tint.Houses);
 	IsTintCumulative = ini.Get_Bool(section, "Tint.Cumulative", IsTintCumulative);
 
 	ExpireWeapon = TGet_Class<WeaponTypeClass>(ini, section, "ExpireWeapon", ExpireWeapon);

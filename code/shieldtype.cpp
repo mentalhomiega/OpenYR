@@ -40,10 +40,9 @@ int Get_Game_Minutes(CCINIClass const & ini, char const * section, char const * 
 }
 
 
-// Reads one pips.shp frame for every condition, or a list of the frames for green, yellow and red.
-PhobosRules::PipFrames Get_Pip_Frames(CCINIClass const & ini, char const * section, char const * entry, PhobosRules::PipFrames const & fallback)
+// A Pips list of one frame for every condition, or the frames for green, yellow and red.
+PhobosRules::PipFrames Pip_Frames_From(std::vector<int> const & values, PhobosRules::PipFrames const & fallback)
 {
-	std::vector<int> const values = Get_Int_Vector(ini, section, entry, {});
 	if (values.empty()) {
 		return(fallback);
 	}
@@ -63,16 +62,15 @@ PhobosRules::PipFrames Get_Pip_Frames(CCINIClass const & ini, char const * secti
 
 void ShieldDefaults::Read_INI(CCINIClass const & ini)
 {
-	static char const * const AUDIOVISUAL = "AudioVisual";
-	ConditionYellow = ini.Get_Double(AUDIOVISUAL, "Shield.ConditionYellow", ConditionYellow);
-	ConditionRed = ini.Get_Double(AUDIOVISUAL, "Shield.ConditionRed", ConditionRed);
-	Pips = Get_Pip_Frames(ini, AUDIOVISUAL, "Pips.Shield", Pips);
-	PipsBuilding = Get_Pip_Frames(ini, AUDIOVISUAL, "Pips.Shield.Building", PipsBuilding);
-	std::string const background = ini.Get_String(AUDIOVISUAL, "Pips.Shield.Background");
+	ConditionYellow = ini.Get_Double("AudioVisual", "Shield.ConditionYellow", ConditionYellow);
+	ConditionRed = ini.Get_Double("AudioVisual", "Shield.ConditionRed", ConditionRed);
+	Pips = Pip_Frames_From(Get_Int_Vector(ini, "AudioVisual", "Pips.Shield", {}), Pips);
+	PipsBuilding = Pip_Frames_From(Get_Int_Vector(ini, "AudioVisual", "Pips.Shield.Building", {}), PipsBuilding);
+	std::string const background = ini.Get_String("AudioVisual", "Pips.Shield.Background");
 	if (!background.empty()) {
 		PipsBackground = background;
 	}
-	PipsBuildingEmpty = ini.Get_Int(AUDIOVISUAL, "Pips.Shield.Building.Empty", PipsBuildingEmpty);
+	PipsBuildingEmpty = ini.Get_Int("AudioVisual", "Pips.Shield.Building.Empty", PipsBuildingEmpty);
 }
 
 
@@ -84,38 +82,6 @@ void ShieldDefaults::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PipsBuilding);
 	stream.Serialize(PipsBackground);
 	stream.Serialize(PipsBuildingEmpty);
-}
-
-
-// Reads the keys that begin with prefix, such as Shield.Respawn., from a warhead section.
-void ShieldModifierRules::Read_INI(CCINIClass const & ini, char const * section, char const * prefix, bool respawn)
-{
-	auto const key = [prefix](char const * name) {return(std::string(prefix) + name);};
-	Duration = ini.Get_Int(section, key("Duration").c_str(), Duration);
-	Amount = ini.Get_Double(section, key("Amount").c_str(), Amount);
-	Rate = Get_Game_Minutes(ini, section, key("Rate").c_str(), Rate);
-	if (ini.Is_Present(section, key("RestartInCombat").c_str())) {
-		IsRestartInCombat = ini.Get_Bool(section, key("RestartInCombat").c_str(), true);
-	}
-	RestartInCombatDelay = ini.Get_Int(section, key("RestartInCombatDelay").c_str(), RestartInCombatDelay);
-	IsRestartTimer = ini.Get_Bool(section, key("RestartTimer").c_str(), IsRestartTimer);
-	if (respawn) {
-		Anim = TGet_TypeList<AnimTypeClass>(ini, section, key("Anim").c_str(), Anim);
-		Weapon = TGet_Class<WeaponTypeClass>(ini, section, key("Weapon").c_str(), Weapon);
-	}
-	Types = Get_Shield_Type_List(ini, section, key("Types").c_str(), Types);
-}
-
-
-void ShieldAttachRules::Read_INI(CCINIClass const & ini, char const * section)
-{
-	AttachTypes = Get_Shield_Type_List(ini, section, "Shield.AttachTypes", AttachTypes);
-	RemoveTypes = Get_Shield_Type_List(ini, section, "Shield.RemoveTypes", RemoveTypes);
-	IsRemoveAll = ini.Get_Bool(section, "Shield.RemoveAll", IsRemoveAll);
-	IsReplaceOnly = ini.Get_Bool(section, "Shield.ReplaceOnly", IsReplaceOnly);
-	IsReplaceNonRespawning = ini.Get_Bool(section, "Shield.ReplaceNonRespawning", IsReplaceNonRespawning);
-	MinimumReplaceDelay = ini.Get_Int(section, "Shield.MinimumReplaceDelay", MinimumReplaceDelay);
-	IsInheritStateOnReplace = ini.Get_Bool(section, "Shield.InheritStateOnReplace", IsInheritStateOnReplace);
 }
 
 
@@ -230,8 +196,8 @@ void ShieldTypeClass::Read_INI(CCINIClass const & ini)
 	}
 
 	BracketDelta = ini.Get_Int(section, "BracketDelta", BracketDelta);
-	Pips = Get_Pip_Frames(ini, section, "Pips", Pips);
-	PipsBuilding = Get_Pip_Frames(ini, section, "Pips.Building", PipsBuilding);
+	Pips = Pip_Frames_From(Get_Int_Vector(ini, section, "Pips", {}), Pips);
+	PipsBuilding = Pip_Frames_From(Get_Int_Vector(ini, section, "Pips.Building", {}), PipsBuilding);
 	std::string const background = ini.Get_String(section, "Pips.Background");
 	if (!background.empty()) {
 		PipsBackground = background;
@@ -248,7 +214,10 @@ void ShieldTypeClass::Read_INI(CCINIClass const & ini)
 	IdleAnimOfflineAction = Get_Phobos_Choice(ini, section, "IdleAnim.OfflineAction", IdleAnimOfflineAction, PhobosRules::EFFECT_ANIM_ACTION_NAMES);
 	IdleAnimTemporalAction = Get_Phobos_Choice(ini, section, "IdleAnim.TemporalAction", IdleAnimTemporalAction, PhobosRules::EFFECT_ANIM_ACTION_NAMES);
 
-	Read_Tint_Rules(ini, section, Tint);
+	std::vector<int> const tint_color = Get_Int_Vector(ini, section, "Tint.Color", {});
+	Tint.Set_Color(tint_color.data(), tint_color.size());
+	Tint.Intensity = ini.Get_Double(section, "Tint.Intensity", Tint.Intensity);
+	Tint.Houses = Get_Affected_Houses(ini, section, "Tint.VisibleToHouses", Tint.Houses);
 }
 
 

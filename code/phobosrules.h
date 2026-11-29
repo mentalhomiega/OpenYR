@@ -852,6 +852,16 @@ namespace PhobosRules
 		unsigned Houses = HOUSE_ALL;
 
 		bool Is_Set(void) const {return(IsColorSet || Intensity != 0.0);}
+		// Sets the colour from a Tint.Color list of red, green and blue; a shorter list leaves it as it was.
+		void Set_Color(int const * values, size_t count)
+		{
+			if (count >= 3) {
+				IsColorSet = true;
+				Red = values[0];
+				Green = values[1];
+				Blue = values[2];
+			}
+		}
 		TintAmount Amount(void) const {return(Tint_Of(Red, Green, Blue, Intensity));}
 
 		template<class STREAM>

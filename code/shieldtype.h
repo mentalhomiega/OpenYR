@@ -64,7 +64,6 @@ struct ShieldModifierRules
 	std::vector<int> Types;
 
 	bool Is_Set(void) const {return(Duration > 0 || IsRestartTimer);}
-	void Read_INI(CCINIClass const & ini, char const * section, char const * prefix, bool respawn);
 
 	template<class STREAM>
 	void Serialize(STREAM & stream)
@@ -96,7 +95,6 @@ struct ShieldAttachRules
 	bool IsInheritStateOnReplace = false;
 
 	bool Is_Set(void) const {return(!AttachTypes.empty() || !RemoveTypes.empty() || IsRemoveAll);}
-	void Read_INI(CCINIClass const & ini, char const * section);
 
 	template<class STREAM>
 	void Serialize(STREAM & stream)

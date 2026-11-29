@@ -631,9 +631,40 @@ void WarheadTypeClass::Read_Shield_INI(CCINIClass const & ini)
 	ShieldAffectTypes = Get_Shield_Type_List(ini, Name(), "Shield.AffectTypes", ShieldAffectTypes);
 	ShieldPenetrateTypes = Get_Shield_Type_List(ini, Name(), "Shield.Penetrate.Types", ShieldPenetrateTypes);
 	ShieldBreakTypes = Get_Shield_Type_List(ini, Name(), "Shield.Break.Types", ShieldBreakTypes);
-	ShieldRespawn.Read_INI(ini, Name(), "Shield.Respawn.", true);
-	ShieldSelfHealing.Read_INI(ini, Name(), "Shield.SelfHealing.", false);
-	ShieldAttach.Read_INI(ini, Name());
+
+	ShieldRespawn.Duration = ini.Get_Int(Name(), "Shield.Respawn.Duration", ShieldRespawn.Duration);
+	ShieldRespawn.Amount = ini.Get_Double(Name(), "Shield.Respawn.Amount", ShieldRespawn.Amount);
+	if (ini.Is_Present(Name(), "Shield.Respawn.Rate")) {
+		ShieldRespawn.Rate = (int)(ini.Get_Double(Name(), "Shield.Respawn.Rate", -1.0) * 900.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.Respawn.RestartInCombat")) {
+		ShieldRespawn.IsRestartInCombat = ini.Get_Bool(Name(), "Shield.Respawn.RestartInCombat", true);
+	}
+	ShieldRespawn.RestartInCombatDelay = ini.Get_Int(Name(), "Shield.Respawn.RestartInCombatDelay", ShieldRespawn.RestartInCombatDelay);
+	ShieldRespawn.IsRestartTimer = ini.Get_Bool(Name(), "Shield.Respawn.RestartTimer", ShieldRespawn.IsRestartTimer);
+	ShieldRespawn.Anim = TGet_TypeList<AnimTypeClass>(ini, Name(), "Shield.Respawn.Anim", ShieldRespawn.Anim);
+	ShieldRespawn.Weapon = TGet_Class<WeaponTypeClass>(ini, Name(), "Shield.Respawn.Weapon", ShieldRespawn.Weapon);
+	ShieldRespawn.Types = Get_Shield_Type_List(ini, Name(), "Shield.Respawn.Types", ShieldRespawn.Types);
+
+	ShieldSelfHealing.Duration = ini.Get_Int(Name(), "Shield.SelfHealing.Duration", ShieldSelfHealing.Duration);
+	ShieldSelfHealing.Amount = ini.Get_Double(Name(), "Shield.SelfHealing.Amount", ShieldSelfHealing.Amount);
+	if (ini.Is_Present(Name(), "Shield.SelfHealing.Rate")) {
+		ShieldSelfHealing.Rate = (int)(ini.Get_Double(Name(), "Shield.SelfHealing.Rate", -1.0) * 900.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.SelfHealing.RestartInCombat")) {
+		ShieldSelfHealing.IsRestartInCombat = ini.Get_Bool(Name(), "Shield.SelfHealing.RestartInCombat", true);
+	}
+	ShieldSelfHealing.RestartInCombatDelay = ini.Get_Int(Name(), "Shield.SelfHealing.RestartInCombatDelay", ShieldSelfHealing.RestartInCombatDelay);
+	ShieldSelfHealing.IsRestartTimer = ini.Get_Bool(Name(), "Shield.SelfHealing.RestartTimer", ShieldSelfHealing.IsRestartTimer);
+	ShieldSelfHealing.Types = Get_Shield_Type_List(ini, Name(), "Shield.SelfHealing.Types", ShieldSelfHealing.Types);
+
+	ShieldAttach.AttachTypes = Get_Shield_Type_List(ini, Name(), "Shield.AttachTypes", ShieldAttach.AttachTypes);
+	ShieldAttach.RemoveTypes = Get_Shield_Type_List(ini, Name(), "Shield.RemoveTypes", ShieldAttach.RemoveTypes);
+	ShieldAttach.IsRemoveAll = ini.Get_Bool(Name(), "Shield.RemoveAll", ShieldAttach.IsRemoveAll);
+	ShieldAttach.IsReplaceOnly = ini.Get_Bool(Name(), "Shield.ReplaceOnly", ShieldAttach.IsReplaceOnly);
+	ShieldAttach.IsReplaceNonRespawning = ini.Get_Bool(Name(), "Shield.ReplaceNonRespawning", ShieldAttach.IsReplaceNonRespawning);
+	ShieldAttach.MinimumReplaceDelay = ini.Get_Int(Name(), "Shield.MinimumReplaceDelay", ShieldAttach.MinimumReplaceDelay);
+	ShieldAttach.IsInheritStateOnReplace = ini.Get_Bool(Name(), "Shield.InheritStateOnReplace", ShieldAttach.IsInheritStateOnReplace);
 }
 
 

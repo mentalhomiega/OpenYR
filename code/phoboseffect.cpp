@@ -592,6 +592,7 @@ void PhobosEffectsClass::Update_Cumulative_Anim(TechnoClass * owner, EffectStruc
 	if (effect.Anim == nullptr) {
 		HouseClass const * const house = type.IsAnimationUseInvokerAsOwner && effect.InvokerHouse != nullptr ? effect.InvokerHouse : owner->House;
 		effect.Anim = Create_Status_Anim(owner, wanted, house);
+		AUTOTEST_LOG("cumulative animation %s on %s for %d instances\n", wanted->Name(), owner->TClass->Name(), count);
 		if (effect.Anim != nullptr && share_stage >= 0) {
 			effect.Anim->Set_Stage(share_stage * effect.Anim->Stage_Count() / share_count);
 		}
@@ -1325,6 +1326,7 @@ void PhobosEffectsClass::Convert(TechnoClass * owner)
 			continue;
 		}
 		Add_Expire_Shot(owner, effect, PhobosRules::EXPIRE_ON_EXPIRE, shots, false);
+		AUTOTEST_LOG("effect %s ended by the change to %s\n", kind.Name.c_str(), owner->TClass->Name());
 		Hand_On_Anim(effect);
 		Remove_Status_Anim(effect.Anim);
 		Effects.erase(Effects.begin() + index);
@@ -1379,5 +1381,6 @@ void PhobosEffectsClass::Take_Over(TechnoClass * owner, TechnoClass * from)
 			copy.Source = owner;
 		}
 		Effects.push_back(copy);
+		AUTOTEST_LOG("effect %s moved to %s\n", kind.Name.c_str(), owner->TClass->Name());
 	}
 }
