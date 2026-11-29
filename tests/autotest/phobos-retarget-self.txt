@@ -1,0 +1,12 @@
+; RetargetSelf=no (Phobos, also Ares) keeps the bomblets of a Splits=yes projectile off the carrier's firer. The overlay
+; phobos-retarget-self.ini gives a Rhino tank a shell that splits into eight bomblets, none of which keeps the target
+; (RetargetAccuracy=0), and the tank fires at a power plant four cells away, so the tank is among the candidates.
+; Expected: an "AUTOTEST split SplitSelfShellP ..." line, then eight "AUTOTEST split bomblet at" lines, none of them
+;   ending in "(the firer)". With RetargetSelf=yes, the default, some bomblets can name HTNK (the firer).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-retarget-self.txt -Seconds 60 -Filter "AUTOTEST split|Exception"
+5 rules phobos-retarget-self.ini
+30 command CenterBase
+100 own HTNK 62 36
+101 spawn GAPOWR 66 36
+200 strike HTNK 66 36
+400 quit

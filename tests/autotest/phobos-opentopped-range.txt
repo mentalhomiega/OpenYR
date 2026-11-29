@@ -1,0 +1,19 @@
+; OpenTopped.IgnoreRangefinding (Phobos) lets an open-topped transport keep its own weapon range; without it the
+; transport reaches no farther than its passengers' primary weapons. The overlay phobos-opentopped-range.ini gives the
+; Battle Fortress a gun with a range of 9 and sets the key. A GI boards it, and it is ordered to attack an enemy
+; power plant 8 cells away.
+; Expected: "fire" lines for BFRT weapon TestFortressGun from frame 300 on, and "where BFRT" still at 62,24 at
+; frame 420. Without the key the fortress drives toward the plant until it is within the GI's range before firing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-opentopped-range.txt -Seconds 60 -Filter "AUTOTEST fire|AUTOTEST +where|Exception"
+10 rules phobos-opentopped-range.ini
+20 command CenterBase
+30 reveal
+35 firelog 1
+40 grantunit BFRT 62 24
+50 grantunit E1 60 22
+60 enemy GAPOWR 70 24
+120 enter E1 62 24
+280 where BFRT
+300 forceattack BFRT 70 24
+420 where BFRT
+440 quit

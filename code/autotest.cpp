@@ -100,6 +100,9 @@
 #include "script.h"
 #include "super.h"
 #include "sidebar.h"
+#include "sidecounters.h"
+#include "superbar.h"
+#include "_uicontrol.h"
 #include "hud.h"
 #include "linetrail.h"
 #include "ambient.h"
@@ -127,6 +130,7 @@
 #include "vein.h"
 #include "anim.h"
 #include "voc.h"
+#include "uicontrol.h"
 #include "unit.h"
 #include "viewzoom.h"
 #include "modsync.h"
@@ -215,6 +219,7 @@ static std::map<HouseClass const *, ProducedTallyStruct> Produced_Tally;
 
 // The folder of the script being read, absolute and ending in a separator. Empty before a script is read.
 static std::string AutoTest_Script_Folder;
+namespace { static bool Load_Input_Ini(char const * label, std::string const & argument, CCINIClass & ini); }
 
 // The folder of a script file as an absolute path with a trailing separator; empty when that cannot be worked out.
 static std::string AutoTest_Folder_Of(char const * filename)
@@ -807,6 +812,18 @@ static void Harvestmission_Step(StepType const & step)
 		[&](TechnoClass * techno) {return(techno->Is_Foot() && Is_Player_Techno_Named(techno, name));},
 		[](TechnoClass * techno) {
 			static_cast<FootClass *>(techno)->Assign_Mission(MISSION_HARVEST);
+		});
+}
+
+
+// canmove <TypeID>: writes whether each of the player's objects of that type on the map takes a move order from the
+// player (TechnoClass::Can_Player_Move).
+static void Canmove_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			DebugString("AUTOTEST   canmove %s at %d,%d: %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)techno->Can_Player_Move());
 		});
 }
 
@@ -4112,6 +4129,66 @@ static void Repairon_Step(StepType const & step)
 }
 
 
+// uimd <path>: reads that file's keys as UIMD.INI does, over the values now in force.
+static void Uimd_Step(StepType const & step)
+{
+	CCINIClass ini;
+	if (Load_Input_Ini("uimd", step.Argument, ini)) {
+		UIControls.Read_INI(ini);
+	}
+}
+
+
+// superbar: whether the superweapon sidebar is on and shown, and the weapons it lists in order.
+static void Superbar_Step(StepType const &)
+{
+	std::string names;
+	for (int place = 0; place < Super_Bar_Count(); place++) {
+		int const spc = Super_Bar_Weapon_At(place);
+		Point2D center(0, 0);
+		Super_Bar_Center(place, center);
+		names += std::string(" ") + SuperWeaponTypes[spc]->Name() + "@" + std::to_string(center.X) + "," + std::to_string(center.Y);
+	}
+	DebugString("AUTOTEST   superbar enabled %d shown %d count %d%s\n", (int)Super_Bar_Enabled(), (int)Super_Bar_Shown(), Super_Bar_Count(), names.c_str());
+}
+
+
+// superbarclick <place> [1]: clicks the middle of the cameo at the place (-1 is the toggle button) through the game window; a 1 after the place makes it a right click.
+static void Superbarclick_Step(StepType const & step)
+{
+	Point2D center(0, 0);
+	if (!Super_Bar_Center(step.Argument_Int(), center)) {
+		DebugString("AUTOTEST   superbarclick %d: nothing drawn there\n", step.Argument_Int());
+		return;
+	}
+	WindowEvent event = Move_Pointer(center.X, center.Y);
+	event.Button = step.X == 1 ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
+	event.Clicks = 1;
+	Send_Click(event, ScriptReceiver::GAME_WINDOW);
+}
+
+
+// sidecounters: the text and colour each sidebar counter shows, as the last count left them.
+static void Sidecounters_Step(StepType const &)
+{
+	Sidebar_Counters_Update();
+	for (int which = 0; which < 2; which++) {
+		std::string text;
+		std::string colour;
+		if (Sidebar_Counter_Text(which, text, colour)) {
+			DebugString("AUTOTEST   sidecounter %s %s %s\n", which == 0 ? "power" : "harvesters", text.c_str(), colour.c_str());
+		}
+	}
+}
+
+
+// superbarfire <place>: fires the weapon at the place as its hotkey does.
+static void Superbarfire_Step(StepType const & step)
+{
+	Super_Bar_Fire(step.Argument_Int());
+}
+
+
 // credits <amount>: sets the player's credits to that amount, taking stored ore out of the count.
 static void Credits_Step(StepType const & step)
 {
@@ -4687,6 +4764,17 @@ static void Beams_Step(StepType const &)
 	}
 	for (int index = 0; index < LaserDrawClass::LaserDraws.Count(); index++) {
 		DebugString("AUTOTEST   beam laser emissive %d\n", (int)LaserDrawClass::LaserDraws[index]->EmissiveStrength);
+	}
+}
+
+
+// lasers: logs how each live laser beam is drawn: house colored or not, its line count, support and inner color.
+static void Lasers_Step(StepType const &)
+{
+	for (int index = 0; index < LaserDrawClass::LaserDraws.Count(); index++) {
+		LaserDrawClass const * laser = LaserDrawClass::LaserDraws[index];
+		DebugString("AUTOTEST   laser housecolor %d thickness %d supported %d inner %d,%d,%d\n", (int)laser->IsHouseColor, laser->Thickness,
+			(int)laser->IsSupported, laser->InnerColor.Get_Red(), laser->InnerColor.Get_Green(), laser->InnerColor.Get_Blue());
 	}
 }
 
@@ -8095,6 +8183,15 @@ static void Fps_Step(StepType const &)
 
 
 // sounds <0|1|2>: stops or starts writing every sound effect played to the log; 2 also writes the audio test log there.
+static bool FireLogging = false;
+
+
+static void Firelog_Step(StepType const & step)
+{
+	FireLogging = step.Argument_Int() != 0;
+}
+
+
 static void Sounds_Step(StepType const & step)
 {
 	LogSoundEffects = step.Argument_Int() != 0;
@@ -9063,6 +9160,16 @@ static void Wrench_Step(StepType const & step)
 }
 
 
+// radial <TypeID>: writes each structure of that type with its owner and whether the player sees its radial indicator.
+static void Radial_Step(StepType const & step)
+{
+	For_Placed_Buildings_Named(step.Argument, [](BuildingClass const * building) {
+		DebugString("AUTOTEST   radial %s at %d,%d owner %s shown %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
+			building->House->Class->Name(), (int)building->Is_Radial_Indicator_Shown());
+	});
+}
+
+
 static void Exp_Step(StepType const & step)
 {
 	for (int index = 0; index < Technos.Count(); index++) {
@@ -9244,6 +9351,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cellattack", Cellattack_Step},
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
+		{"radial", Radial_Step},
+		{"canmove", Canmove_Step},
 		{"attackvoice", Attackvoice_Step},
 		{"exp", Exp_Step},
 		{"fall", Fall_Step},
@@ -9375,6 +9484,11 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sell", Sell_Step},
 		{"repairon", Repairon_Step},
 		{"credits", Credits_Step},
+		{"uimd", Uimd_Step},
+		{"superbar", Superbar_Step},
+		{"superbarclick", Superbarclick_Step},
+		{"superbarfire", Superbarfire_Step},
+		{"sidecounters", Sidecounters_Step},
 		{"poweroff", Poweroff_Step},
 		{"rally", Rally_Step},
 		{"rallyclick", Rallyclick_Step},
@@ -9425,6 +9539,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowclick", [](StepType const & step) {Window_Click(step, 1);}},
 		{"commandbutton", Commandbutton_Step},
 		{"beams", Beams_Step},
+		{"lasers", Lasers_Step},
 		{"animemissive", Animemissive_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},
@@ -9632,6 +9747,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"fps", Fps_Step},
 		{"dump", Dump_Step},
 		{"sounds", Sounds_Step},
+		{"firelog", Firelog_Step},
 		{"audiocapture", Audiocapture_Step},
 		{"audiodump", Audiodump_Step},
 		{"volume", Volume_Step},
@@ -9733,6 +9849,12 @@ void AutoTest_Cursor_Position(int & x, int & y)
 {
 	x = Pointer_X;
 	y = Pointer_Y;
+}
+
+
+bool AutoTest_Fire_Logging(void)
+{
+	return(FireLogging);
 }
 
 
@@ -9859,7 +9981,7 @@ static void Add_UI_Script_Line(char const * line)
 // Whether the command takes the rest of its script line as its argument, so the argument may hold spaces.
 static bool Takes_Rest_Of_Line(char const * command)
 {
-	static std::set<std::string_view> const names = {"rules", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
+	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
 		"binding", "scheme", "missiontext"};
 	return(names.contains(command));

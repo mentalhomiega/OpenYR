@@ -130,6 +130,7 @@ fixed-point class.
 | `Truncate_To_Single(value)` | `always.h` | Rounds a double toward zero to single precision, as gamemd's float stores do. |
 | `Parse_Nearest_Double`, `Parse_Nearest_Single`, `Snprintf_Nearest` | `numparse.h` | Number text read and written under round-to-nearest, whatever the FPU mode. |
 | `Distance(cell1, cell2)`, `Distance(coord1, coord2)` | `inline.h` | Distance in cells or leptons. Uses `Length`, so it is not gamemd-exact. |
+| `Coord::Distance_Squared(other)` | `coord.h` | The exact squared lepton distance as a `long long`, for range tests that must not round or overflow. |
 | `Cell_To_Lepton`, `Lepton_To_Cell` | `inline.h` | Cell counts and leptons. |
 | `Coord_Snap`, `Coord_Fraction`, `Coord_Whole`, `Coord_Mid` | `inline.h` | Cell centre, the offset inside the cell, the cell's corner, and the midpoint of two coordinates. |
 | `Move_Coord(start, dir, distance)`, `Move_Cell(start, dir, distance)` | `inline.h` | Moves a point along a direction. `Move_Coord` uses the gamemd sine and cosine. |
@@ -263,6 +264,9 @@ a default and returns it when the section or entry is missing.
 | `ZBuffer::Copy_From(source, from, to)`, `ABuffer::Copy_From(source, from, to)` | `zbuffer.h`, `abuffer.h` | Copies an area of another buffer of any size to a place in this one. Depths are rewritten for this buffer's scroll bias and row. `Copy_Ring_Rows` in `ringrows.h` does the copy for both. |
 | `Draw_Shape(...)`, `Blit_Block(...)` | `draw.h` | Draw a shape or surface block with a convert table and clip window. |
 | `For_Each_Glyph_Run(bits, first, last, each)` | `bitfont.h` | Passes each run of set pixels in a range of columns of a one-bit-per-pixel row, most significant bit first, as `(start, end)`. |
+| `SidebarClass::StripClass::Draw_Special_Cameo(surface, at, spc)` | `sidebar.h` | Draws a superweapon's cameo for the local player onto any surface, with its charge clock, caption and darkening. |
+| `SidebarClass::Press_Super_Weapon(spc, right)` | `sidebar.h` | What a click on a superweapon cameo does: aim, fire, answer impatiently or leave targeting mode. Call it instead of repeating the click code. |
+| `Super_Bar_Places(layout, count, width, height)`, `Super_Bar_Hit(places, x, y)` | `superbarlayout.h` | The cameo places of the superweapon sidebar for an area, and which one a point falls on. Plain arithmetic with a contract test. |
 | `Video_Mark_Dirty()` | `video.h` | Records that the visible surface was drawn to since the last present. |
 | `Release_Handle(handle)` | `bgfxviews.hh` | Destroys a valid bgfx handle and resets it to invalid; an invalid handle is left alone. |
 | `Stock_Voxel_Fix(file, layer, x, y, z, voxels)`, `StockVoxel` | `stockartfixes.h`, `voxlib.h` | Removes the voxels a stock correction names from a decoded voxel layer, when the layer matches the stock one by size and hash. `VoxelLibrary::Voxel_Count(info)` counts a layer's voxels. |
@@ -336,6 +340,40 @@ a default and returns it when the section or entry is missing.
 | `Aim_Coord(target)`, `Beam_Coord(target)` | `object.h` | The point a projectile homes on, and the point a beam is drawn to. They differ for a cell on a bridge. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
+| `Get_Affected_Targets(ini, section, entry, fallback)`, `Get_Affected_Houses(...)` | `phobostarget.h` | Read a Phobos affected-target list (`land`, `units` and so on) or affected-house list (`owner`, `enemies`, `team` and so on) as `PhobosRules` flags. |
+| `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
+| `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
+| `Get_Phobos_Flags(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a comma-separated list of names from a `PhobosRules::FlagName` table as flags, logging an unknown name. |
+| `Phobos_Cell_And_Objects_Allowed` | `phobostarget.h` | Whether a cell and every object in it pass a Phobos affected-target list, and with an owner the affected-house list, as Phobos tests the cell an AreaFire shot strikes. |
+| `Get_Int_Vector`, `Get_Percent_List`, `Get_Switch_List` | `phobostarget.h` | Read a Phobos per-item list of whole numbers, chances (`50%` or `0.5`) or switches into a `std::vector`. |
+| `PhobosRules::List_Entry(list, index, fallback)`, `Weight_Sum`, `Weighted_Index` | `phobosrules.h` | Take a per-item list's entry for an item (the last entry past the end), and pick a place by weights. |
+| `PhobosRules::Set_Or(value, fallback)` | `phobosrules.h` | Resolves a switch stored as 1 or 0 when a type sets it and -1 when it does not, such as a warhead key that defaults to a `[General]` key. |
+| `PhobosRules::FrameTimer` | `phobosrules.h` | A countdown in game frames that can be paused and resumed and is saved as two ints; a stopped timer that resumes completes at once, as Phobos timers do. |
+| `PhobosRules::Saturating_Multiply(value, factor)` | `phobosrules.h` | An int times a double, held inside the range of an int. |
+| `PhobosRules::Health_In_Threshold(ratio, minimum, maximum)` | `phobosrules.h` | Whether a health ratio is above a lower and at most an upper Phobos percentage, an object with no health left passing a lower bound of 0 or less. |
+| `PhobosRules::Shield_Amount(value, strength)` | `phobosrules.h` | The points a Phobos percentage-or-absolute amount stands for: a share of the strength for -1 to 1, else the number itself. |
+| `PhobosRules::Shield_Condition`, `Shield_Pip_Frame`, `Shield_Pip_Count`, `Shield_Border_Frame`, `Condition_Entry` | `phobosrules.h` | The colour condition of a shield, the pip frame, number of full pips and border frame of its bar, and the entry a condition picks from a green, yellow and red list. |
+| `PhobosRules::Shield_Transfer_Strength`, `Rescale_Frames` | `phobosrules.h` | A shield's strength share on a type of another strength, and a running timer's frames after its rate changes. |
+| `PhobosRules::TintRules`, `TintAmount`, `Tint_Of`, `Tint_Combine`, `Tinted_Brightness` | `phobosrules.h` | The Phobos `Tint.*` keys of a type, a tint as palette amounts and brightness, how tints combine, and the brightness after a tint. |
+| `PhobosRules::Cumulative_Anim_Index(count, increment, size)` | `phobosrules.h` | The `CumulativeAnimations` entry for a number of active instances. |
+| `Phobos_Tint(owner)`, `Phobos_Tinted_Brightness`, `Phobos_Tint_Visible`, `Phobos_Tint_Changed` | `phobosobject.h` | The tint the local player sees on an object from its shield and attached effects, the brightness after it, and the redraw a structure needs when it changes. |
+| `Warhead_Affects_House`, `Play_Random_Anim`, `Damage_Armor_Multiplier`, `Firer_Damage_Multiplier`, `Phobos_Powered_Online` | `phobosobject.h` | Phobos object helpers: whether a warhead's AffectsAllies, AffectsOwner and AffectsEnemies reach an object, a random animation from a list, an object's armor and firepower multipliers as Phobos counts them, and whether a `Powered` shield or effect works. |
+| `NamedTypeList<T>` | `namedtypes.h` | Types of one kind that a list section declares and keys name by number, held by value: find or add by name, read one name or a list, read every section, save. |
+| `Shield_Type(index)`, `Get_Shield_Type`, `Get_Shield_Type_List` | `shieldtype.h` | A Phobos shield type by number, and the readers for a `ShieldType` name or a list of them, which add a type the rules have not listed. |
+| `Create_Status_Anim(owner, type, house)`, `Remove_Status_Anim(anim)` | `attacheffect.h` | A looping animation attached to an object as a status effect, as attached effects show them, and its safe removal. `Apply_Anim_Action(anim, action)` pauses or warps it for an off-line or warped object. |
+| `Effect_Type(index)`, `Get_Effect_Type_List`, `Get_Effect_Group_List` | `effecttype.h` | A Phobos attached effect type by number, and the readers for a list of type names, which add a type the rules have not listed, or of effect group names. |
+| `Effect_Types_In_Groups(groups)` | `effecttype.h` | The numbers of the Phobos attached effect types in any of the groups, in definition order. |
+| `Effect_Requirements_Allow(rules, warhead, firer, target)` | `phoboseffect.h` | Whether a weapon's Phobos `AttachEffect.Required*` and `.Disallowed*` keys let the firer shoot at the target. `WeaponTypeClass::Allows_Target` calls it. |
+| `Forced_Weapon(techno, target)` | `forceweapon.h` | The weapon number an object's Phobos `ForceWeapon.*` keys force against the target, or -1. `What_Weapon_Should_I_Use` calls it once both weapons exist. |
+| `Leave_Transport(techno)` | `autodeath.h` | Takes a passenger out of its `Transporter`'s hold, handing the gunner's place on as an unload does, before the passenger is removed. |
+| `InfantryTypeClass::Sequence_From_Name(name)` | `infatype.h` | The infantry sequence (`DoType`) with an art sequence name such as `Walk`, or `DO_NOTHING`. |
+| `TechnoClass::FLH_Coord(flh, on_turret)` | `techno.h` | The world point at a forward, lateral, height offset from an object as drawn, turned with its turret too when asked. `Turret_Coord` adds the weapon mounting and burst side to it. |
+| `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |
+| `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |
+| `BulletClass::Detonate_Lone_Warhead(coord, target, warhead, damage, full, bright)` | `bullet.h` | Sets off a warhead alone for a projectile's firer: a full detonation bursts an Invisible projectile, otherwise it deals blast damage only. Extra warheads and Crit.Warhead use it. |
+| `Detonate_Warhead_At(coord, target, warhead, damage, firer, house, full, bright, projectile)` | `bullet.h` | The same for any firer and house, with no projectile needed; the firer may be null. |
+| `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |
+| `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |

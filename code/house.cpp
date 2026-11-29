@@ -3030,7 +3030,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 	**	return with this failure code, unless we are restarting production.
 	*/
 	if (fptr != NULL) {
-		if (fptr->Is_Building() && type == RTTI_BUILDINGTYPE) {
+		if (fptr->Is_Building() && type == RTTI_BUILDINGTYPE && !Rule->IsBuildingProductionQueue) {
 			DebugString("Request to Begin_Production of '%s' was rejected. Cannot queue buildings.\n", (const char *)tech->GivenName);
 			return(PROD_CANT);
 		}

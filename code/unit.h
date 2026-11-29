@@ -267,6 +267,7 @@ class UnitClass : public FootClass
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual int Do_MISSION_GUARD(void) override;
 		virtual int Do_MISSION_HARVEST(void) override;
+		AbstractClass * Ore_After_Unload(AbstractClass * last_ore);
 		virtual int Do_MISSION_HUNT(void) override;
 		virtual int Do_MISSION_REPAIR(void) override;
 		virtual int Do_MISSION_MOVE(void) override;

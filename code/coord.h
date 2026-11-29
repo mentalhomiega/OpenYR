@@ -66,6 +66,15 @@ class Coord : public Point3D
 		Cell As_Cell(void) const;
 
 		int As_Int(void) { return((X / 10) + ((Y / 10) << 16)); }
+
+		// The exact squared distance to the point in leptons, without overflow at any map distance.
+		long long Distance_Squared(Coord const & that) const
+		{
+			long long const dx = X - that.X;
+			long long const dy = Y - that.Y;
+			long long const dz = Z - that.Z;
+			return(dx * dx + dy * dy + dz * dz);
+		}
 };
 
 

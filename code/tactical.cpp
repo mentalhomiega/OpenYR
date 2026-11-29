@@ -4556,7 +4556,7 @@ void Tactical::Draw_Mind_Control_Links(void)
 {
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
-		if (!techno->CaptureManager || techno->CaptureManager->Controlled_Count() == 0 || techno->IsInLimbo) {
+		if (!techno->CaptureManager || techno->CaptureManager->Controlled_Count() == 0 || techno->IsInLimbo || !techno->CaptureManager->Is_Link_Visible_To(PlayerPtr)) {
 			continue;
 		}
 		CaptureManagerClass const & manager = *techno->CaptureManager;

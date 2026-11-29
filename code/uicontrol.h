@@ -15,6 +15,7 @@
 #include "rgb.h"
 #include "rtti.hh"
 #include "stimer.h"
+#include "superbarlayout.h"
 
 #include <string>
 #include <vector>
@@ -143,6 +144,21 @@ class UIControlsClass
 		int LobbyColorCount = PLAYER_COLOR_SEATS;
 		UILobbyColorType LobbyColors[PLAYER_COLOR_LISTED_MAX];
 		UILobbyColorType ObserverColor;
+
+		// The [Sidebar] keys of Phobos. The superweapon column is off until SuperWeaponSidebar says otherwise.
+		bool IsSuperBar = false;
+		SuperBarLayoutType SuperBarLayout;
+
+		// The power surplus and harvester counters near the credits, both off by default. A counter turns
+		// yellow, then red, as its fraction passes the condition: the power used over the power made for
+		// the power counter (above), and the harvesters at work over all harvesters for the other (at or below).
+		bool IsPowerDeltaShown = false;
+		double PowerDeltaYellow = 0.75;
+		double PowerDeltaRed = 1.0;
+		bool IsHarvesterCounterShown = false;
+		std::string HarvesterCounterLabel;
+		double HarvesterCounterYellow = 0.99;
+		double HarvesterCounterRed = 0.5;
 
 		// What [UISettings] says each title menu button does, UI_ACTION_DEFAULT when it says nothing.
 		UIMenuActionType MenuButtonActions[UI_BUTTON_COUNT] = {};

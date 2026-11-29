@@ -29,6 +29,7 @@
 #include "combat.h"
 #include "dbgprint.h"
 #include "findmake.h"
+#include "phobostarget.h"
 #include "globals.h"
 #include "houstype.h"
 #include "infatype.h"
@@ -38,6 +39,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "shieldtype.h"
 #include "session.h"
 #include "stockartfixes.h"
 #include "strutil.h"
@@ -87,6 +89,7 @@ void const * TechnoTypeClass::WakeShapes = NULL;
  *   05/11/1996 JLB : Moderated risk calc so range doesn't dominate.                           *
  *=============================================================================================*/
 bool TechnoTypeClass::RadarJammersExist = false;
+bool TechnoTypeClass::InterceptorsExist = false;
 
 
 TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
@@ -144,6 +147,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	CameoData(NULL),
 	AltCameoData(NULL),
 	CameoSortOrder(0),
+	CameoPriority(0),
 	Rotation(0),
 	ROT(0),
 	TurretROT(-1),
@@ -221,6 +225,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsWarpable(true),
 	IsImmuneToRadiation(false),
 	IsImmuneToAbduction(false),
+	IsImmuneToCrit(false),
+	VeteranCritChance(),
 	IsProtectedDriver(false),
 	ProtectedDriverMinHealth(1.0),
 	IronCurtainModifier(1.0),
@@ -250,6 +256,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	MindControlRingOffset(140),
 	MindClearedSound(VOC_NONE),
 	LeptonMindControlOffset(70),
+	MindControlRangeLimit(-1.0),
+	MindControlIgnoreSize(-1),
+	MindControlLinkVisibleToHouse(-1),
+	MultiMindControlReleaseVictim(-1),
+	MindControlSize(1),
 	IsTeleporter(false),
 	IsChronoshiftAllowed(true),
 	IsChronoshiftCrushable(true),
@@ -404,6 +415,9 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	AirRangeBonus(0),
 	RadialFireSegments(0),
 	IsOpenTopped(false),
+	OpenToppedIgnoreRangefinding(-1),
+	OpenToppedUseTransportRangeModifiers(-1),
+	OpenToppedCheckTransportDisableWeapons(-1),
 	OpenTransportWeapon(-1),
 	FlightLevel(-1),
 	IsAllowedToStartInMultiplayer(true),
@@ -491,7 +505,9 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ExperienceMindControlVictimModifier(1.0),
 	ExperienceSpawnOwnerModifier(0.0),
 	ExperienceSpawnModifier(1.0),
-	IsLowSelectionPriority(false)
+	IsLowSelectionPriority(false),
+	IsNoManualMove(false),
+	ShieldType(-1)
 {
 	IsSentient = true;
 
@@ -995,6 +1011,11 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Bounty_INI(ini);
 		Read_Insignia_INI(ini);
 		Read_Attach_Effect_INI(ini);
+		Read_AutoDeath_INI(ini);
+		Read_Interceptor_INI(ini);
+		Read_Force_Weapon_INI(ini);
+		Read_Passenger_Deletion_INI(ini);
+		Read_Effect_Attach_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
 		Read_Airstrike_INI(ini);
@@ -1065,6 +1086,17 @@ void TechnoTypeClass::Read_General_INI(CCINIClass const & ini)
 	IsRejoinTeamIfLimboed = ini.Get_Bool(Name(), "RejoinTeamIfLimboed", IsRejoinTeamIfLimboed);
 	MindControlRingOffset = ini.Get_Int(Name(), "MindControlRingOffset", MindControlRingOffset);
 	LeptonMindControlOffset = ini.Get_Int(Name(), "LeptonMindControlOffset", LeptonMindControlOffset);
+	MindControlRangeLimit = ini.Get_Float(Name(), "MindControlRangeLimit", MindControlRangeLimit);
+	if (ini.Is_Present(Name(), "MindControl.IgnoreSize")) {
+		MindControlIgnoreSize = ini.Get_Bool(Name(), "MindControl.IgnoreSize", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "MindControlLink.VisibleToHouse")) {
+		MindControlLinkVisibleToHouse = (int)Get_Affected_Houses(ini, Name(), "MindControlLink.VisibleToHouse", PhobosRules::HOUSE_ALL);
+	}
+	if (ini.Is_Present(Name(), "MultiMindControl.ReleaseVictim")) {
+		MultiMindControlReleaseVictim = ini.Get_Bool(Name(), "MultiMindControl.ReleaseVictim", false) ? 1 : 0;
+	}
+	MindControlSize = ini.Get_Int(Name(), "MindControlSize", MindControlSize);
 	IsHealthBarHidden = ini.Get_Bool(Name(), "HealthBar.Hide", IsHealthBarHidden);
 	IsSelectableCombatant = ini.Get_Bool(Name(), "IsSelectableCombatant", IsSelectableCombatant);
 
@@ -1153,6 +1185,8 @@ void TechnoTypeClass::Read_Movement_INI(CCINIClass const & ini)
 	IsNoManualUnload = ini.Get_Bool(Name(), "NoManualUnload", IsNoManualUnload);
 	IsCivilianEnemy = ini.Get_Bool(Name(), "CivilianEnemy", IsCivilianEnemy);
 	IsLowSelectionPriority = ini.Get_Bool(Name(), "LowSelectionPriority", IsLowSelectionPriority);
+	IsNoManualMove = ini.Get_Bool(Name(), "NoManualMove", IsNoManualMove);
+	ShieldType = Get_Shield_Type(ini, Name(), "ShieldType", ShieldType);
 	IsPassengersBySize = ini.Get_Bool(Name(), "Passengers.BySize", IsPassengersBySize);
 	if (ini.Is_Present(Name(), "Passengers.Allowed")) {
 		PassengersAllowed = ObjectKeyRules::Split_List(ini.Get_String(Name(), "Passengers.Allowed"));
@@ -1216,6 +1250,10 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IronCurtainModifier = ini.Get_Float(Name(), "IronCurtain.Modifier", IronCurtainModifier);
 	ForceShieldModifier = ini.Get_Float(Name(), "ForceShield.Modifier", ForceShieldModifier);
 	IsImmuneToAbduction = ini.Get_Bool(Name(), "ImmuneToAbduction", IsImmuneToAbduction);
+	IsImmuneToCrit = ini.Get_Bool(Name(), "ImmuneToCrit", IsImmuneToCrit);
+	if (ini.Is_Present(Name(), "VeteranCritChance")) {
+		VeteranCritChance = ini.Get_Double(Name(), "VeteranCritChance", 1.0);
+	}
 	IsProtectedDriver = ini.Get_Bool(Name(), "ProtectedDriver", IsProtectedDriver);
 	ProtectedDriverMinHealth = WarheadRules::Protected_Driver_Min_Health(IsProtectedDriver, ini.Is_Present(Name(), "ProtectedDriver.MinHealth"), ini.Get_Float(Name(), "ProtectedDriver.MinHealth", 0.0));
 	IsGapGenerator = ini.Get_Bool(Name(), "GapGenerator", IsGapGenerator);
@@ -1364,6 +1402,160 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 }
 
 
+// Reads the PassengerDeletion.* keys (Phobos); a key the section leaves out keeps its value.
+void TechnoTypeClass::Read_Passenger_Deletion_INI(CCINIClass const & ini)
+{
+	PassengerDeletionRules & rules = PassengerDeletion;
+	rules.Rate = ini.Get_Int(Name(), "PassengerDeletion.Rate", rules.Rate);
+	rules.IsRateSizeMultiply = ini.Get_Bool(Name(), "PassengerDeletion.Rate.SizeMultiply", rules.IsRateSizeMultiply);
+	rules.IsUseCostAsRate = ini.Get_Bool(Name(), "PassengerDeletion.UseCostAsRate", rules.IsUseCostAsRate);
+	rules.CostMultiplier = ini.Get_Double(Name(), "PassengerDeletion.CostMultiplier", rules.CostMultiplier);
+	rules.CostRateCap = ini.Get_Int(Name(), "PassengerDeletion.CostRateCap", rules.CostRateCap);
+	rules.AllowedHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.AllowedHouses", rules.AllowedHouses);
+	rules.IsDontScore = ini.Get_Bool(Name(), "PassengerDeletion.DontScore", rules.IsDontScore);
+	rules.IsSoylent = ini.Get_Bool(Name(), "PassengerDeletion.Soylent", rules.IsSoylent);
+	rules.SoylentMultiplier = ini.Get_Double(Name(), "PassengerDeletion.SoylentMultiplier", rules.SoylentMultiplier);
+	rules.SoylentAllowedHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.SoylentAllowedHouses", rules.SoylentAllowedHouses);
+	rules.IsDisplaySoylent = ini.Get_Bool(Name(), "PassengerDeletion.DisplaySoylent", rules.IsDisplaySoylent);
+	rules.DisplaySoylentToHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.DisplaySoylentToHouses", rules.DisplaySoylentToHouses);
+	rules.ReportSound = ini.Get_VocType(Name(), "PassengerDeletion.ReportSound", (VocType)rules.ReportSound);
+	rules.Anims = TGet_TypeList<AnimTypeClass>(ini, Name(), "PassengerDeletion.Anim", rules.Anims);
+	rules.IsUnderEMP = ini.Get_Bool(Name(), "PassengerDeletion.UnderEMP", rules.IsUnderEMP);
+}
+
+
+// Reads the ForceWeapon.* and ForceAAWeapon.* keys (Phobos); a key the section leaves out keeps its value.
+void TechnoTypeClass::Read_Force_Weapon_INI(CCINIClass const & ini)
+{
+	ForceWeaponRules & rules = ForceWeapon;
+	rules.NavalDecloaked = ini.Get_Int(Name(), "ForceWeapon.Naval.Decloaked", rules.NavalDecloaked);
+	rules.Cloaked = ini.Get_Int(Name(), "ForceWeapon.Cloaked", rules.Cloaked);
+	rules.Disguised = ini.Get_Int(Name(), "ForceWeapon.Disguised", rules.Disguised);
+	rules.UnderEMP = ini.Get_Int(Name(), "ForceWeapon.UnderEMP", rules.UnderEMP);
+	rules.InRange = Get_Int_Vector(ini, Name(), "ForceWeapon.InRange", rules.InRange);
+	if (ini.Is_Present(Name(), "ForceWeapon.InRange.TechnoOnly")) {
+		rules.InRangeTechnoOnly = ini.Get_Bool(Name(), "ForceWeapon.InRange.TechnoOnly", false) ? 1 : 0;
+	}
+	rules.InRangeOverrides = Get_Percent_List(ini, Name(), "ForceWeapon.InRange.Overrides", rules.InRangeOverrides);
+	if (ini.Is_Present(Name(), "ForceWeapon.InRange.ApplyRangeModifiers")) {
+		rules.InRangeApplyRangeModifiers = ini.Get_Bool(Name(), "ForceWeapon.InRange.ApplyRangeModifiers", false) ? 1 : 0;
+	}
+	rules.AAInRange = Get_Int_Vector(ini, Name(), "ForceAAWeapon.InRange", rules.AAInRange);
+	rules.AAInRangeOverrides = Get_Percent_List(ini, Name(), "ForceAAWeapon.InRange.Overrides", rules.AAInRangeOverrides);
+	if (ini.Is_Present(Name(), "ForceAAWeapon.InRange.ApplyRangeModifiers")) {
+		rules.AAInRangeApplyRangeModifiers = ini.Get_Bool(Name(), "ForceAAWeapon.InRange.ApplyRangeModifiers", false) ? 1 : 0;
+	}
+	rules.Buildings = ini.Get_Int(Name(), "ForceWeapon.Buildings", rules.Buildings);
+	rules.Defenses = ini.Get_Int(Name(), "ForceWeapon.Defenses", rules.Defenses);
+	rules.Infantry = ini.Get_Int(Name(), "ForceWeapon.Infantry", rules.Infantry);
+	rules.NavalUnits = ini.Get_Int(Name(), "ForceWeapon.Naval.Units", rules.NavalUnits);
+	rules.Units = ini.Get_Int(Name(), "ForceWeapon.Units", rules.Units);
+	rules.Aircraft = ini.Get_Int(Name(), "ForceWeapon.Aircraft", rules.Aircraft);
+	rules.AAInfantry = ini.Get_Int(Name(), "ForceAAWeapon.Infantry", rules.AAInfantry);
+	rules.AAUnits = ini.Get_Int(Name(), "ForceAAWeapon.Units", rules.AAUnits);
+	rules.AAAircraft = ini.Get_Int(Name(), "ForceAAWeapon.Aircraft", rules.AAAircraft);
+}
+
+
+/// <summary>
+/// Reads the Interceptor.* keys (Phobos). Interceptor.GuardRange and Interceptor.MinimumGuardRange set the range of
+/// every rank, and the Rookie, Veteran and Elite forms then set one rank each.
+/// </summary>
+void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
+{
+	InterceptorRules & rules = Interceptor;
+	rules.IsInterceptor = ini.Get_Bool(Name(), "Interceptor", rules.IsInterceptor);
+	if (rules.IsInterceptor) {
+		InterceptorsExist = true;
+	}
+	rules.Weapon = ini.Get_Int(Name(), "Interceptor.Weapon", rules.Weapon);
+	rules.TargetingDelay = ini.Get_Int(Name(), "Interceptor.TargetingDelay", rules.TargetingDelay);
+	if (rules.TargetingDelay < 1) {
+		DebugString("[%s] Interceptor.TargetingDelay=%d is below 1; 1 is used.\n", Name(), rules.TargetingDelay);
+		rules.TargetingDelay = 1;
+	}
+	rules.CanTargetHouses = Get_Affected_Houses(ini, Name(), "Interceptor.CanTargetHouses", rules.CanTargetHouses);
+	if (ini.Is_Present(Name(), "Interceptor.GuardRange")) {
+		int const range = ini.Get_Lepton(Name(), "Interceptor.GuardRange", 0);
+		rules.GuardRange[0] = rules.GuardRange[1] = rules.GuardRange[2] = range;
+	}
+	rules.GuardRange[0] = ini.Get_Lepton(Name(), "Interceptor.RookieGuardRange", rules.GuardRange[0]);
+	rules.GuardRange[1] = ini.Get_Lepton(Name(), "Interceptor.VeteranGuardRange", rules.GuardRange[1]);
+	rules.GuardRange[2] = ini.Get_Lepton(Name(), "Interceptor.EliteGuardRange", rules.GuardRange[2]);
+	if (ini.Is_Present(Name(), "Interceptor.MinimumGuardRange")) {
+		int const range = ini.Get_Lepton(Name(), "Interceptor.MinimumGuardRange", 0);
+		rules.MinimumGuardRange[0] = rules.MinimumGuardRange[1] = rules.MinimumGuardRange[2] = range;
+	}
+	rules.MinimumGuardRange[0] = ini.Get_Lepton(Name(), "Interceptor.RookieMinimumGuardRange", rules.MinimumGuardRange[0]);
+	rules.MinimumGuardRange[1] = ini.Get_Lepton(Name(), "Interceptor.VeteranMinimumGuardRange", rules.MinimumGuardRange[1]);
+	rules.MinimumGuardRange[2] = ini.Get_Lepton(Name(), "Interceptor.EliteMinimumGuardRange", rules.MinimumGuardRange[2]);
+	if (ini.Is_Present(Name(), "Interceptor.GuardRange.IsCylindrical")) {
+		rules.GuardRangeIsCylindrical = ini.Get_Bool(Name(), "Interceptor.GuardRange.IsCylindrical", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Interceptor.ApplyFirepowerMult")) {
+		rules.ApplyFirepowerMult = ini.Get_Bool(Name(), "Interceptor.ApplyFirepowerMult", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Interceptor.DeleteOnIntercept")) {
+		rules.DeleteOnIntercept = ini.Get_Bool(Name(), "Interceptor.DeleteOnIntercept", false) ? 1 : 0;
+	}
+	rules.WeaponOverride = TGet_Class(ini, Name(), "Interceptor.WeaponOverride", rules.WeaponOverride);
+	rules.IsWeaponReplaceProjectile = ini.Get_Bool(Name(), "Interceptor.WeaponReplaceProjectile", rules.IsWeaponReplaceProjectile);
+	rules.IsWeaponCumulativeDamage = ini.Get_Bool(Name(), "Interceptor.WeaponCumulativeDamage", rules.IsWeaponCumulativeDamage);
+	rules.IsKeepIntact = ini.Get_Bool(Name(), "Interceptor.KeepIntact", rules.IsKeepIntact);
+}
+
+
+// Reads the Phobos AttachEffect.* keys of the effects the object keeps on itself; a key the section leaves out keeps
+// its value.
+void TechnoTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", rules.DurationOverrides);
+	rules.Delays = Get_Int_Vector(ini, Name(), "AttachEffect.Delays", rules.Delays);
+	rules.InitialDelays = Get_Int_Vector(ini, Name(), "AttachEffect.InitialDelays", rules.InitialDelays);
+	rules.RecreationDelays = Get_Int_Vector(ini, Name(), "AttachEffect.RecreationDelays", rules.RecreationDelays);
+}
+
+
+void TechnoTypeClass::Read_AutoDeath_INI(CCINIClass const & ini)
+{
+	AutoDeathRules & rules = AutoDeath;
+	rules.Behavior = Get_AutoDeath_Behavior(ini, Name(), "AutoDeath.Behavior", rules.Behavior);
+	if (ini.Is_Present(Name(), "AutoDeath.AllowLimboed")) {
+		rules.AllowLimboed = ini.Get_Bool(Name(), "AutoDeath.AllowLimboed", true) ? 1 : 0;
+	}
+	rules.VanishAnimations = TGet_TypeList<AnimTypeClass>(ini, Name(), "AutoDeath.VanishAnimation", rules.VanishAnimations);
+	rules.OnAmmoDepletion = ini.Get_Bool(Name(), "AutoDeath.OnAmmoDepletion", rules.OnAmmoDepletion);
+	rules.OnOwnerChange = ini.Get_Bool(Name(), "AutoDeath.OnOwnerChange", rules.OnOwnerChange);
+	if (ini.Is_Present(Name(), "AutoDeath.OnOwnerChange.HumanToComputer")) {
+		rules.OnOwnerChangeHumanToComputer = ini.Get_Bool(Name(), "AutoDeath.OnOwnerChange.HumanToComputer", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "AutoDeath.OnOwnerChange.ComputerToHuman")) {
+		rules.OnOwnerChangeComputerToHuman = ini.Get_Bool(Name(), "AutoDeath.OnOwnerChange.ComputerToHuman", false) ? 1 : 0;
+	}
+	rules.AfterDelay = ini.Get_Int(Name(), "AutoDeath.AfterDelay", rules.AfterDelay);
+	rules.TechnosDontExist = ini.Get_TechnoType_List(Name(), "AutoDeath.TechnosDontExist", rules.TechnosDontExist);
+	rules.TechnosDontExistAny = ini.Get_Bool(Name(), "AutoDeath.TechnosDontExist.Any", rules.TechnosDontExistAny);
+	if (ini.Is_Present(Name(), "AutoDeath.TechnosDontExist.AllowLimboed")) {
+		rules.TechnosDontExistAllowLimboed = ini.Get_Bool(Name(), "AutoDeath.TechnosDontExist.AllowLimboed", false) ? 1 : 0;
+	}
+	rules.TechnosDontExistHouses = Get_Affected_Houses(ini, Name(), "AutoDeath.TechnosDontExist.Houses", rules.TechnosDontExistHouses);
+	rules.TechnosExist = ini.Get_TechnoType_List(Name(), "AutoDeath.TechnosExist", rules.TechnosExist);
+	rules.TechnosExistAny = ini.Get_Bool(Name(), "AutoDeath.TechnosExist.Any", rules.TechnosExistAny);
+	if (ini.Is_Present(Name(), "AutoDeath.TechnosExist.AllowLimboed")) {
+		rules.TechnosExistAllowLimboed = ini.Get_Bool(Name(), "AutoDeath.TechnosExist.AllowLimboed", false) ? 1 : 0;
+	}
+	rules.TechnosExistHouses = Get_Affected_Houses(ini, Name(), "AutoDeath.TechnosExist.Houses", rules.TechnosExistHouses);
+	rules.PlayerPowerState = Get_Power_State(ini, Name(), "AutoDeath.PlayerPowerState", rules.PlayerPowerState);
+	rules.PlayerMoneyMax = ini.Get_Int(Name(), "AutoDeath.PlayerMoney.Max", rules.PlayerMoneyMax);
+	rules.PlayerMoneyMin = ini.Get_Int(Name(), "AutoDeath.PlayerMoney.Min", rules.PlayerMoneyMin);
+	if (rules.Is_Set()) {
+		AutoDeath_Type_Uses();
+	}
+}
+
+
 void TechnoTypeClass::Read_Attach_Effect_INI(CCINIClass const & ini)
 {
 	AttachEffect.Animation = TGet_Class(ini, Name(), "AttachEffect.Animation", AttachEffect.Animation);
@@ -1455,6 +1647,9 @@ void TechnoTypeClass::Read_Airstrike_INI(CCINIClass const & ini)
 void TechnoTypeClass::Read_Destruction_INI(CCINIClass const & ini)
 {
 	IsExploding = ini.Get_Bool(Name(), "Explodes", IsExploding);
+	if (ini.Is_Present(Name(), "Explodes.KillPassengers")) {
+		ExplodesKillPassengers = ini.Get_Bool(Name(), "Explodes.KillPassengers", true) ? 1 : 0;
+	}
 	MaxDebris = ini.Get_Int(Name(), "MaxDebris", MaxDebris);
 	MinDebris = ini.Get_Int(Name(), "MinDebris", MinDebris);
 	if (MinDebris < 0) {
@@ -1469,6 +1664,9 @@ void TechnoTypeClass::Read_Destruction_INI(CCINIClass const & ini)
 	DebrisMaximums = ini.Get_IntList(IniName, "DebrisMaximums", DebrisMaximums);
 	DebrisAnims = TGet_TypeList<AnimTypeClass>(ini, IniName, "DebrisAnims", DebrisAnims);
 	DestroyAnim = TGet_TypeList<AnimTypeClass>(ini, IniName, "DestroyAnim", DestroyAnim);
+	RevengeWeapon = TGet_Class<WeaponTypeClass>(ini, IniName, "RevengeWeapon", RevengeWeapon);
+	RevengeWeaponHouses = Get_Affected_Houses(ini, IniName, "RevengeWeapon.AffectsHouses", RevengeWeaponHouses);
+	RevengeWeaponHouses = Get_Affected_Houses(ini, IniName, "RevengeWeapon.AffectsHouse", RevengeWeaponHouses);
 }
 
 
@@ -1532,6 +1730,15 @@ void TechnoTypeClass::Read_Transport_INI(CCINIClass const & ini)
 		OpenTransportDamageMultiplier = ini.Get_Float(Name(), "OpenTransport.DamageMultiplier", 1.0);
 	}
 	IsOpenTopped = ini.Get_Bool(Name(), "OpenTopped", IsOpenTopped);
+	if (ini.Is_Present(Name(), "OpenTopped.IgnoreRangefinding")) {
+		OpenToppedIgnoreRangefinding = ini.Get_Bool(Name(), "OpenTopped.IgnoreRangefinding", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "OpenTopped.UseTransportRangeModifiers")) {
+		OpenToppedUseTransportRangeModifiers = ini.Get_Bool(Name(), "OpenTopped.UseTransportRangeModifiers", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "OpenTopped.CheckTransportDisableWeapons")) {
+		OpenToppedCheckTransportDisableWeapons = ini.Get_Bool(Name(), "OpenTopped.CheckTransportDisableWeapons", false) ? 1 : 0;
+	}
 	OpenTransportWeapon = ini.Get_Int(Name(), "OpenTransportWeapon", OpenTransportWeapon);
 	MaxPassengers = ini.Get_Int(Name(), "Passengers", MaxPassengers);
 	Size = ini.Get_Int(Name(), "Size", Size);
@@ -1730,6 +1937,7 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	}
 	BuildLimit = ini.Get_Int(Name(), "BuildLimit", BuildLimit);
 	CameoSortOrder = ini.Get_Int(Name(), "CameoSortOrder", CameoSortOrder);
+	CameoPriority = ini.Get_Int(Name(), "CameoPriority", CameoPriority);
 	Prerequisite = ini.Get_BuildingType_List(ini, IniName, "Prerequisite", Prerequisite);
 	Prerequisite = ini.Get_BuildingType_List(ini, IniName, "Prerequisite.List0", Prerequisite);
 	PrerequisiteLists.resize(std::max(0, ini.Get_Int(Name(), "Prerequisite.Lists", (int)PrerequisiteLists.size())));
@@ -1887,6 +2095,23 @@ void TechnoTypeClass::Read_Art_INI(void)
 	TurretNotExportedOnGround = ArtINI.Get_Bool(Graphic_Name(), "TurretNotExportedOnGround", TurretNotExportedOnGround);
 	// gamemd reads the second launch point from the art section only (TechnoTypeClass::LoadFromINI, 0x712170).
 	SecondSpawnOffset = ArtINI.Get_Point(Graphic_Name(), "SecondSpawnOffset", SecondSpawnOffset);
+
+	// The numbered trails end at the first LaserTrailN.Type that names no type [LaserTrailTypes] lists (Phobos).
+	LaserTrails.clear();
+	for (int index = 0; ; index++) {
+		char entry[48];
+		snprintf(entry, sizeof(entry), "LaserTrail%d.Type", index);
+		LaserTrailMount mount;
+		mount.Type = Get_Laser_Trail_Type(ArtINI, Graphic_Name(), entry, -1);
+		if (mount.Type < 0) {
+			break;
+		}
+		snprintf(entry, sizeof(entry), "LaserTrail%d.FLH", index);
+		mount.FLH = ArtINI.Get_Point(Graphic_Name(), entry, mount.FLH);
+		snprintf(entry, sizeof(entry), "LaserTrail%d.IsOnTurret", index);
+		mount.IsOnTurret = ArtINI.Get_Bool(Graphic_Name(), entry, mount.IsOnTurret);
+		LaserTrails.push_back(mount);
+	}
 }
 
 
@@ -1916,12 +2141,69 @@ void TechnoTypeClass::Read_Weapon_FLH_INI(void)
 		}
 	}
 
+	BurstFLH.clear();
+	if (!Has_Multiple_Turrets()) {
+		Read_Burst_FLH_INI(0, "PrimaryFire");
+		Read_Burst_FLH_INI(1, "SecondaryFire");
+	} else {
+		char slot_key[16];
+		for (int slot = 0; slot < std::min<int>(WeaponCount, WEAPON_SLOT_COUNT); slot++) {
+			snprintf(slot_key, sizeof(slot_key), "Weapon%d", slot + 1);
+			Read_Burst_FLH_INI(slot, slot_key);
+		}
+	}
+
 	// Each passenger seat of an open-topped transport has its own mounting. A seat with no entry uses the primary mounting.
 	for (int seat = 0; seat < 5; seat++) {
 		char buf[32];
 		sprintf(buf, "AlternateFLH%d", seat);
 		AlternativeFLH[seat] = ArtINI.Get_Point(Graphic_Name(), buf, Weapons[0].FireFLH);
 	}
+}
+
+
+/// <summary>
+/// Reads the <key>FLH.Burst<n> and Elite<key>FLH.Burst<n> mountings of one weapon slot, for n from 0 until neither key
+/// is present (Phobos). A missing normal mounting is the slot's FireFLH, and a missing elite one the normal one.
+/// </summary>
+void TechnoTypeClass::Read_Burst_FLH_INI(int slot, char const * key)
+{
+	std::vector<TPoint3D<int>> normal;
+	std::vector<TPoint3D<int>> elite;
+	char entry[64];
+	char elite_entry[64];
+	for (int burst = 0; ; burst++) {
+		snprintf(entry, sizeof(entry), "%sFLH.Burst%d", key, burst);
+		snprintf(elite_entry, sizeof(elite_entry), "Elite%sFLH.Burst%d", key, burst);
+		bool const has_normal = ArtINI.Is_Present(Graphic_Name(), entry);
+		if (!has_normal && !ArtINI.Is_Present(Graphic_Name(), elite_entry)) {
+			break;
+		}
+		normal.push_back(ArtINI.Get_Point(Graphic_Name(), entry, Weapons[slot].FireFLH));
+		elite.push_back(ArtINI.Get_Point(Graphic_Name(), elite_entry, normal.back()));
+	}
+	if (normal.empty()) {
+		return;
+	}
+	size_t const index = (size_t)slot * 2;
+	if (BurstFLH.size() < index + 2) {
+		BurstFLH.resize(index + 2);
+	}
+	BurstFLH[index] = std::move(normal);
+	BurstFLH[index + 1] = std::move(elite);
+}
+
+
+TPoint3D<int> const * TechnoTypeClass::Burst_FLH(int which, bool elite, int burst) const
+{
+	if (which < 0 || burst < 0) {
+		return(NULL);
+	}
+	size_t const index = (size_t)which * 2 + (elite ? 1 : 0);
+	if (index >= BurstFLH.size() || (size_t)burst >= BurstFLH[index].size()) {
+		return(NULL);
+	}
+	return(&BurstFLH[index][burst]);
 }
 
 
@@ -2256,6 +2538,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsWarpable);
 	stream.Serialize(IsImmuneToRadiation);
 	stream.Serialize(IsImmuneToAbduction);
+	stream.Serialize(IsImmuneToCrit);
+	stream.Serialize(VeteranCritChance);
 	stream.Serialize(IsProtectedDriver);
 	stream.Serialize(ProtectedDriverMinHealth);
 	stream.Serialize(IronCurtainModifier);
@@ -2287,6 +2571,11 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MindControlRingOffset);
 	stream.Serialize(MindClearedSound);
 	stream.Serialize(LeptonMindControlOffset);
+	stream.Serialize(MindControlRangeLimit);
+	stream.Serialize(MindControlIgnoreSize);
+	stream.Serialize(MindControlLinkVisibleToHouse);
+	stream.Serialize(MultiMindControlReleaseVictim);
+	stream.Serialize(MindControlSize);
 	stream.Serialize(IsTeleporter);
 	stream.Serialize(IsChronoshiftAllowed);
 	stream.Serialize(IsChronoshiftCrushable);
@@ -2311,6 +2600,17 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EMPModifier);
 	stream.Serialize(EMPThreshold);
 	stream.Serialize(AttachEffect);
+	stream.Serialize(AutoDeath);
+	// The rules are not read again for a loaded game, so a loaded AutoDeath type turns on the passenger checks here.
+	if (stream.Is_Loading() && AutoDeath.Is_Set()) {
+		AutoDeath_Type_Uses();
+	}
+	stream.Serialize(Interceptor);
+	stream.Serialize(ForceWeapon);
+	stream.Serialize(PassengerDeletion);
+	stream.Serialize(EffectAttach);
+	stream.Serialize(RevengeWeapon);
+	stream.Serialize(RevengeWeaponHouses);
 	stream.Serialize(IsCanBeReversed);
 	stream.Serialize(ReversedAs);
 	stream.Serialize(GroupAs);
@@ -2356,6 +2656,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EnemyUIName);
 	stream.Serialize(FakeOf);
 	stream.Serialize(IsLowSelectionPriority);
+	stream.Serialize(IsNoManualMove);
+	stream.Serialize(ShieldType);
 	stream.Serialize(PaletteName);
 	stream.Serialize(ParachuteAnim);
 	stream.Serialize(SlamSound);
@@ -2417,6 +2719,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SpawnRegenRate);
 	stream.Serialize(SpawnReloadRate);
 	stream.Serialize(SecondSpawnOffset);
+	stream.Serialize(LaserTrails);
 	stream.Serialize(IsSpawned);
 	stream.Serialize(IsMissileSpawn);
 	stream.Serialize(IsDrainable);
@@ -2483,6 +2786,9 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OpenTransportDamageMultiplier);
 	stream.Serialize(TurretWeapon);
 	stream.Serialize(IsOpenTopped);
+	stream.Serialize(OpenToppedIgnoreRangefinding);
+	stream.Serialize(OpenToppedUseTransportRangeModifiers);
+	stream.Serialize(OpenToppedCheckTransportDisableWeapons);
 	stream.Serialize(OpenTransportWeapon);
 	stream.Serialize(MaxPassengers);
 	stream.Serialize(Size);
@@ -2516,6 +2822,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CameoFilename);
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
+	stream.Serialize(CameoPriority);
 	stream.Serialize(Rotation);
 	stream.Serialize(ROT);
 	stream.Serialize(TurretROT);
@@ -2540,6 +2847,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Weapons);
 	stream.Serialize(EliteWeapons);
 	stream.Serialize(AlternativeFLH);
+	stream.Serialize(BurstFLH);
 	stream.Serialize(IsTypeImmune);
 	stream.Serialize(IsDamageReducesReadiness);
 	stream.Serialize(IsSprayAttack);
@@ -2605,6 +2913,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMechanic);
 	stream.Serialize(IsOmniHealer);
 	stream.Serialize(IsExploding);
+	stream.Serialize(ExplodesKillPassengers);
 	stream.Serialize(IsNoAutoFire);
 	stream.Serialize(IsRadarEquipped);
 	stream.Serialize(IsRegulated);

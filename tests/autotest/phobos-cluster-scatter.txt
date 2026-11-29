@@ -1,0 +1,13 @@
+; ClusterScatter.Min and ClusterScatter.Max (Phobos) set how far the later blasts of a Cluster projectile land from
+; the first. The overlay phobos-cluster-scatter.ini gives the player's Grizzly tank an instant shell with Cluster=4
+; and both keys at 3 cells, and the tank force-fires at an empty cell.
+; Expected: "detonate" lines for TestClusterShell in groups of four on one frame; the last three of each group lie 768
+; leptons (3 cells) from the first in X and Y, give or take a lepton of rounding. Without the keys they lie 256 to 512
+; leptons away.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-cluster-scatter.txt -Seconds 40 -Filter "detonate frame|Exception"
+10 rules phobos-cluster-scatter.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+60 forceattack MTNK 64 30
+300 quit

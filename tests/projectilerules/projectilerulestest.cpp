@@ -78,6 +78,14 @@ void Test_Airburst_Offsets(void)
 	auto const stock = ProjectileRules::Airburst_Stock_Offsets();
 	Check(stock.size() == 9, "the stock airburst targets nine cells");
 	Check(stock.front() == std::make_pair(0, -1) && stock.back() == std::make_pair(0, 0), "the stock airburst runs from the north neighbour to the centre cell");
+
+	Check(ProjectileRules::Airburst_Even_Picks(9, 3) == std::vector<int>({0, 4, 8}), "three of nine cells are the first, the middle and the last");
+	Check(ProjectileRules::Airburst_Even_Picks(9, 1) == std::vector<int>({0}), "one bomblet takes the first cell");
+	Check(ProjectileRules::Airburst_Even_Picks(2, 4) == std::vector<int>({0, 0, 1, 1}), "more bomblets than cells repeat cells");
+	Check(ProjectileRules::Airburst_Even_Picks(0, 3).empty() && ProjectileRules::Airburst_Even_Picks(9, 0).empty(), "no cells or no bomblets pick nothing");
+	auto const out = ProjectileRules::Centre_Out(ProjectileRules::Airburst_Offsets(1.5));
+	Check(out.front() == std::make_pair(0, 0) && out[1] == std::make_pair(0, -1), "the centre comes first, then its nearest neighbours in their old order");
+	Check(out.back().first != 0 && out.back().second != 0, "the corners come last");
 }
 
 }

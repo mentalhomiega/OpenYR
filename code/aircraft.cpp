@@ -277,6 +277,7 @@ void AircraftClass::Init(void)
 		Ammo = Class->Initial_Ammo();
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 	}
 
 	if (House != NULL) {

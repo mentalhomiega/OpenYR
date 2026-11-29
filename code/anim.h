@@ -90,6 +90,10 @@ class AnimClass : public ObjectClass, public StageClass
 		// The strength this animation's picture takes in the emissive mask before any translucency scales it.
 		ConvertClass * Draw_Converter(void) const;
 
+		// A pixel offset from where the animation would be drawn. An attached effect sets it each frame it keeps the animation,
+		// so it is kept out of saves and the checksum.
+		Point2D DrawOffset{0, 0};
+
 		unsigned char Emissive_Strength(void) const { return(IsStatusEffect && !Class->IsEmissiveKeyed ? (unsigned char)0 : Class->EmissiveStrength); }
 		void Play_Backward(void);
 		void Make_Invisible(void) {IsInvisible = true;};

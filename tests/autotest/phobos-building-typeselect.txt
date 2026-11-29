@@ -1,0 +1,18 @@
+; BuildingTypeSelectable (Phobos) lets the type-select key select structures that do not undeploy. The overlay
+; phobos-building-typeselect.ini sets it. The player gets two power plants in view; both are selected, SelectOneLess
+; leaves one, and a tap of T (virtual-key code 84) selects the matching structures on screen.
+; Expected: the last "selected" lines list both GAPOWR. Without the key, as in Yuri's Revenge, only one GAPOWR stays
+; selected after the tap.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-building-typeselect.txt -Seconds 20 -Filter "AUTOTEST|Exception"
+10 rules phobos-building-typeselect.ini
+30 view 60 42
+35 reveal
+40 own GAPOWR 58 42
+41 own GAPOWR 62 42
+50 select GAPOWR
+55 selected
+57 command SelectOneLess
+58 selected
+60 key 84
+65 selected
+80 quit

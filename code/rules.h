@@ -210,6 +210,17 @@ class RulesClass
 		int OpenTransportRangeBonus;
 		double OpenTransportDamageMultiplier;
 
+		// The [CombatDamage] AutoDeath.AllowLimboed, AutoDeath.TechnosDontExist.AllowLimboed and
+		// AutoDeath.TechnosExist.AllowLimboed values for types that do not set their own (Phobos).
+		bool IsAutoDeathAllowLimboed;
+		bool IsAutoDeathTechnosDontExistAllowLimboed;
+		bool IsAutoDeathTechnosExistAllowLimboed;
+
+		// The [CombatDamage] Shrapnel.AffectsGround and Shrapnel.AffectsBuildings values for projectiles that do not set
+		// their own (Phobos).
+		bool IsShrapnelAffectsGround;
+		bool IsShrapnelAffectsBuildings;
+
 		// A vehicle in a bunker multiplies its damage and rate of fire by these and reaches this many cells farther.
 		double BunkerDamageMultiplier;
 		double BunkerROFMultiplier;
@@ -475,6 +486,14 @@ class RulesClass
 		WarheadTypeClass const * RadSiteWarhead;
 		// Mind control: the sounds of a release and of an overloaded controller's death.
 		VocType MindClearedSound;
+		// RemoveMindControl.Silent and MindControl.Permanent.ReplaceSilent (Phobos): a warhead that ends mind control, or
+		// a permanent capture that replaces it, skips the release sound.
+		bool IsRemoveMindControlSilent;
+		bool IsMindControlPermanentReplaceSilent;
+		// RadialIndicatorVisibility (Phobos): the houses, as seen from a structure's owner, that see its radial indicator
+		// besides the owner. Read only when set, which also shows the indicator to observers.
+		bool IsRadialIndicatorVisibilitySet;
+		unsigned RadialIndicatorVisibility;
 		VocType MasterMindOverloadDeathSound;
 		// Mind control: how long the link line shows after a capture.
 		int MindControlAttackLineFrames;
@@ -545,6 +564,12 @@ class RulesClass
 
 		// Whether bounty earned is shown where the victim died, for types that do not say (Ares BountyDisplay).
 		bool IsBountyDisplay;
+
+		// Phobos superweapon sidebar: whether a superweapon that does not say is listed in the column (SuperWeaponSidebar.AllowByDefault),
+		// and the [GlobalControls] switches for the hotkeys that fire the first ten weapons and that hide or show the column.
+		bool IsSuperBarAllowByDefault;
+		bool IsSuperBarKeys;
+		bool IsSuperBarToggleKey;
 
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
@@ -1180,6 +1205,10 @@ class RulesClass
 		 * the combat ability, so a value of one doubles the damage it deals.
 		 */
 		double VeteranCombat;
+
+		// VeteranCritChance (Phobos): the critical hit chance multiplier of an object with the CRITCHANCE ability, for
+		// types that do not set their own.
+		double VeteranCritChance;
 
 		/*
 		 * This is the fraction of extra speed granted to an object that has earned the
@@ -2556,6 +2585,62 @@ class RulesClass
 		 */
 		int HarvesterLoadRate;
 		double HarvesterDumpRate;
+		// HarvesterScanAfterUnload (Phobos), for harvester types that do not set it.
+		bool IsHarvesterScanAfterUnload;
+		// DecloakDamagedTargets (Phobos), for warheads that do not set it.
+		bool IsDecloakDamagedTargets;
+		// OpenTopped.IgnoreRangefinding (Phobos), for transport types that do not set it.
+		bool IsOpenToppedIgnoreRangefinding;
+		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos), for transport types that
+		// do not set them.
+		bool IsOpenToppedUseTransportRangeModifiers;
+		bool IsOpenToppedCheckTransportDisableWeapons;
+		// MindControl.IgnoreSize, MindControlLink.VisibleToHouse and MultiMindControl.ReleaseVictim (Phobos), for
+		// controller types that do not set them.
+		bool IsMindControlIgnoreSize;
+		unsigned MindControlLinkVisibleToHouse;
+		bool IsMultiMindControlReleaseVictim;
+		// ShieldApplyArmorMult (Phobos): a shield's damage is divided by its object's armor multipliers, for a shield type that does not set ApplyArmorMult.
+		bool IsShieldApplyArmorMult;
+		// ProjectileInterceptable, Interceptor.GuardRange.IsCylindrical and Interceptor.ApplyFirepowerMult (Phobos): the
+		// values for projectiles and interceptors that do not set them.
+		bool IsProjectileInterceptable;
+		bool IsInterceptorGuardRangeCylindrical;
+		bool IsInterceptorApplyFirepowerMult;
+		// The Crit.* [CombatDamage] keys (Phobos): the values for warheads that do not set them.
+		bool IsCritApplyChancePerTarget;
+		bool IsCritExtraDamageApplyFirepowerMult;
+		// Splits.TargetingDistance.Cylindrical, Splits.AllowRepeatTargets, Splits.UseWeaponTargeting, Airburst.UseCluster,
+		// Airburst.TargetAsSource.SkipHeight and AirburstWeapon.ApplyFirepowerMult (Phobos): the values for projectiles
+		// that do not set them.
+		bool IsSplitsTargetingDistanceCylindrical;
+		bool IsSplitsAllowRepeatTargets;
+		bool IsSplitsUseWeaponTargeting;
+		bool IsAirburstUseCluster;
+		bool IsAirburstTargetAsSourceSkipHeight;
+		bool IsAirburstWeaponApplyFirepowerMult;
+		bool IsCritAnimOnAffectedTargets;
+		bool IsCritSuppressWhenIntercepted;
+		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
+		bool IsBuildingTypeSelectable;
+		// AttachEffect.ReplaceLongerDuration (Phobos): the value for warheads that do not set it.
+		bool IsAttachEffectReplaceLongerDuration;
+		// DiscardOn.Sequences.Immediate, DiscardOn.MoveBasedOnDestination and DiscardOn.ConsiderHarvestingAsStationary
+		// (Phobos): the values for attached effect types that do not set them.
+		bool IsDiscardOnSequencesImmediate;
+		bool IsDiscardOnMoveBasedOnDestination;
+		bool IsDiscardOnConsiderHarvestingAsStationary;
+		// AttachEffects.AttachOnOwnerChange (Phobos): the value for countries that do not set AttachEffect.AttachOnOwnerChange.
+		bool IsAttachEffectsAttachOnOwnerChange;
+		// ForceWeapon.InRange.TechnoOnly, ForceWeapon.InRange.ApplyRangeModifiers and
+		// ForceAAWeapon.InRange.ApplyRangeModifiers (Phobos): the values for techno types that do not set them.
+		bool IsForceWeaponInRangeTechnoOnly;
+		bool IsForceWeaponInRangeApplyRangeModifiers;
+		bool IsForceAAWeaponInRangeApplyRangeModifiers;
+		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
+		bool IsBuildingProductionQueue;
+		// Explodes.KillPassengers (Phobos): whether an exploding object kills its passengers, for types that do not say.
+		bool IsExplodesKillPassengers;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The
@@ -2957,6 +3042,9 @@ class RulesClass
 		 * Otherwise they keep Yuri's Revenge's order.
 		 */
 		bool IsUseCameoSortOrder;
+
+		// SortCameoByName (Phobos): Yuri's Revenge's order compares type IDs before the names shown.
+		bool IsSortCameoByName;
 
 		/*
 		 * If true, an ammunition-limited armed aircraft may take planned orders in planning mode, and

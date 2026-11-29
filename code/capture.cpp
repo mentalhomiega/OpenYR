@@ -24,6 +24,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "partsys.h"
+#include "phobostarget.h"
 #include "rules.h"
 #include "savestream.h"
 #include "team.h"
@@ -34,6 +35,8 @@
 #include "unit.h"
 #include "unittype.h"
 #include "voc.h"
+
+#include <algorithm>
 
 
 CaptureManagerClass::CaptureManagerClass(TechnoClass * owner, int maxnodes, bool infinite) :
@@ -94,17 +97,18 @@ bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * targ
 
 /// <summary>
 /// Takes the target over for good for the firer's house, as the psychic dominator does (Ares
-/// MindControl.Permanent): a controller holding it lets it go first, it shows PermaControlledAnimationType,
-/// and a foot unit taken by a computer house hunts. The firer holds no link to it.
+/// MindControl.Permanent): a controller holding it lets it go first, with no release sound when silent is set,
+/// it shows PermaControlledAnimationType, and a foot unit taken by a computer house hunts. The firer holds no link
+/// to it.
 /// </summary>
 /// <returns>bool; Was the target taken over?</returns>
-bool Capture_Permanently(TechnoClass * firer, TechnoClass * target)
+bool Capture_Permanently(TechnoClass * firer, TechnoClass * target, bool silent)
 {
 	if (!Can_Capture_Permanently(firer, target)) {
 		return(false);
 	}
 	if (target->MindControlledBy != NULL && target->MindControlledBy->CaptureManager) {
-		target->MindControlledBy->CaptureManager->Free_Unit(target);
+		target->MindControlledBy->CaptureManager->Free_Unit(target, silent);
 	}
 	if (target->House != firer->House && !target->Set_Owning_House(firer->House, true)) {
 		return(false);
@@ -125,8 +129,9 @@ bool Capture_Permanently(TechnoClass * firer, TechnoClass * target)
 /// Can this manager take the target over (CaptureManagerClass::CanCapture, 0x471C90)? Not an
 /// object of the firer's own house, an ImmuneToPsionics type, a vehicle linked to a bunker, an
 /// object already under mind control or taken for good by the psychic dominator, one under the
-/// Iron Curtain, or a structure being built or sold. A full manager refuses, unless it holds a
-/// single unit, which it lets go for the new one.
+/// Iron Curtain, or a structure being built or sold. A manager without room for the target refuses,
+/// unless it lets go of its oldest units for the new one: a one-slot manager does, and so does one
+/// with MultiMindControl.ReleaseVictim (Phobos).
 /// </summary>
 bool CaptureManagerClass::Can_Capture(TechnoClass const * target) const
 {
@@ -142,10 +147,77 @@ bool CaptureManagerClass::Can_Capture(TechnoClass const * target) const
 	if (target->Is_Iron_Curtained()) {
 		return(false);
 	}
-	if (Cannot_Control_Any_More() && MaxControlNodes != 1) {
+	// A full manager may still take the target when it lets go of units to make room (MultiMindControl.ReleaseVictim,
+	// Phobos), but not a target that needs more slots than it has.
+	if (!PhobosRules::Capture_Allowed(Used_Slots(), Control_Size(target), MaxControlNodes, IsInfinite, Releases_Victims())) {
 		return(false);
 	}
 	return(!Is_Being_Built_Or_Sold(target));
+}
+
+
+/// <summary>
+/// The control slots a unit fills in this manager: its MindControlSize, or 1 when the controller's
+/// MindControl.IgnoreSize holds (Phobos).
+/// </summary>
+int CaptureManagerClass::Control_Size(TechnoClass const * unit) const
+{
+	bool const ignore = Owner == NULL || PhobosRules::Set_Or(Owner->TClass->MindControlIgnoreSize, Rule->IsMindControlIgnoreSize);
+	return(ignore ? 1 : std::max(unit->TClass->MindControlSize, 0));
+}
+
+
+// The control slots the units held fill.
+int CaptureManagerClass::Used_Slots(void) const
+{
+	int used = 0;
+	for (NodeType const & node : Nodes) {
+		used += node.Unit != NULL ? Control_Size(node.Unit) : 1;
+	}
+	return(used);
+}
+
+
+// Whether a full manager lets go of its oldest units for a new one: a one-slot manager always does, a larger one
+// with MultiMindControl.ReleaseVictim (Phobos).
+bool CaptureManagerClass::Releases_Victims(void) const
+{
+	if (MaxControlNodes == 1) {
+		return(true);
+	}
+	return(Owner != NULL && PhobosRules::Set_Or(Owner->TClass->MultiMindControlReleaseVictim, Rule->IsMultiMindControlReleaseVictim));
+}
+
+
+/// <summary>
+/// Frees every unit farther from the controller than its type's MindControlRangeLimit, when that is above 0 (Phobos).
+/// </summary>
+void CaptureManagerClass::Release_Out_Of_Range(void)
+{
+	if (Owner == NULL || Owner->TClass->MindControlRangeLimit <= 0.0) {
+		return;
+	}
+	int const limit = (int)(Owner->TClass->MindControlRangeLimit * CELL_LEPTON_W);
+	for (int index = (int)Nodes.size() - 1; index >= 0; index--) {
+		TechnoClass * unit = Nodes[index].Unit;
+		if (unit != NULL && Owner->Distance(unit) > limit) {
+			Free_Unit(unit);
+		}
+	}
+}
+
+
+/// <summary>
+/// Whether the house sees this controller's links: MindControlLink.VisibleToHouse, or the [General] value, as seen
+/// from the controller's owner (Phobos).
+/// </summary>
+bool CaptureManagerClass::Is_Link_Visible_To(HouseClass const * viewer) const
+{
+	if (Owner == NULL) {
+		return(true);
+	}
+	int const own = Owner->TClass->MindControlLinkVisibleToHouse;
+	return(Phobos_House_Allowed(own >= 0 ? (unsigned)own : Rule->MindControlLinkVisibleToHouse, Owner->House, viewer));
 }
 
 
@@ -163,6 +235,15 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 	}
 	if (MaxControlNodes == 1) {
 		Free_All();
+	} else if (!IsInfinite && Releases_Victims()) {
+		while (!Nodes.empty() && Used_Slots() + Control_Size(target) > MaxControlNodes) {
+			TechnoClass * oldest = Nodes.front().Unit;
+			if (oldest == NULL) {
+				Nodes.erase(Nodes.begin());
+			} else {
+				Free_Unit(oldest);
+			}
+		}
 	}
 
 	HouseClass * const original = target->House;
@@ -194,10 +275,10 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 
 /// <summary>
 /// Lets the unit go (CaptureManagerClass::FreeUnit, 0x471FF0): its ring goes, it plays its
-/// MindClearedSound, or the rules' sound when it names none, and it returns to the house it
-/// was taken from, if that house is still in the game.
+/// MindClearedSound, or the rules' sound when it names none, unless silent is set, and it returns to the house
+/// it was taken from, if that house is still in the game.
 /// </summary>
-void CaptureManagerClass::Free_Unit(TechnoClass * unit)
+void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 {
 	if (unit == NULL) {
 		return;
@@ -214,8 +295,10 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit)
 				Anims[anim]->Delete_Me();
 			}
 		}
-		VocType const sound = unit->TClass->MindClearedSound != VOC_NONE ? unit->TClass->MindClearedSound : Rule->MindClearedSound;
-		Sound_Effect(sound, unit->Center_Coord());
+		if (!silent) {
+			VocType const sound = unit->TClass->MindClearedSound != VOC_NONE ? unit->TClass->MindClearedSound : Rule->MindClearedSound;
+			Sound_Effect(sound, unit->Center_Coord());
+		}
 
 		AUTOTEST_LOG("mind control released %s to %s\n", unit->TClass->Name(), original != NULL ? original->Class->Name() : "-");
 		if (original != NULL) {
@@ -337,7 +420,7 @@ bool CaptureManagerClass::Is_Overloading(void) const
 /// </summary>
 bool CaptureManagerClass::Cannot_Control_Any_More(void) const
 {
-	return(!IsInfinite && (int)Nodes.size() >= MaxControlNodes);
+	return(!IsInfinite && Used_Slots() >= MaxControlNodes);
 }
 
 

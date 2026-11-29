@@ -149,6 +149,8 @@ The burst counter runs from `0` up to one less than the weapon's [`Burst`](/keys
 
 A structure with a voxel barrel uses its barrel offset instead. Its first shot comes from one side of that offset, its second from the other, and its third and later shots from the centerline.
 
+A mounting named for one shot replaces both rules for that shot (Phobos). In the art section, `PrimaryFireFLH.Burst0`, `PrimaryFireFLH.Burst1` and so on give the mounting of the first, second and later shots of the primary weapon, counting from `0`, and the same suffix works on `SecondaryFireFLH` and, for a type with [`TurretCount`](/keys/turretcount/) above `0`, on `Weapon1FLH` and the other numbered keys. Each is an `X,Y,Z` offset used as written: its `Y` is not reversed on odd shots. The keys are read in order until one number is missing from both the normal key and its `Elite` form, such as `ElitePrimaryFireFLH.Burst0`. A missing normal key is the slot's own firing offset, and a missing elite key is the normal one. A shot past the end of the list uses the usual offset and its alternation.
+
 :::caution[A burst weapon's beam and its shell can leave from opposite sides of the gun]
 Step 10 advances the burst counter partway through the shot, so the parts of one shot are placed with two different counter values:
 

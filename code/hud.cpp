@@ -26,6 +26,7 @@
 #include "houstype.h"
 #include "side.h"
 #include "sidebar.h"
+#include "superbar.h"
 #include "hsv.h"
 #include "truecolour.h"
 #include "shapeset.h"
@@ -86,6 +87,9 @@ int Sidebar_Surface_Width(void)
 bool Point_Over_Map(Point2D const & point)
 {
 	if (!ScreenTacticalRect.Is_Point_Within(point)) {
+		return(false);
+	}
+	if (Super_Bar_Blocks_Point(point)) {
 		return(false);
 	}
 	if (!Modern_Interface()) {

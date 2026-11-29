@@ -58,6 +58,7 @@
 
 #include "init.h"
 #include "sidebargrid.h"
+#include "superbar.h"
 #include "playerdisplay.h"
 #include "rulescheck.h"
 #include "rulesreload.h"
@@ -4846,6 +4847,73 @@ class HeldModifierCommandClass : public CommandClass
 };
 
 
+// Fires the weapon at a place of the superweapon sidebar's list. Listed only while the rules enable the keys.
+class SuperBarFireCommandClass : public CommandClass
+{
+	public:
+		SuperBarFireCommandClass(char const * name, char const * display, char const * description) :
+			Name(name),
+			Display(display),
+			Description(description)
+		{
+		}
+
+		virtual char const * Get_Unique_Name(void) const {
+			return(Name);
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return(Display);
+		}
+		// The name ends in the weapon's place, counted from 1: SuperWeaponSidebarFire3 fires the third.
+		virtual void Execute(void) const {
+			if (Is_Listed()) {
+				Super_Bar_Fire(std::atoi(Name + std::strlen("SuperWeaponSidebarFire")) - 1);
+			}
+		}
+		virtual bool Is_Listed(void) const {
+			return(Rule != NULL && Rule->IsSuperBarKeys);
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const {
+			return(Description);
+		}
+
+	private:
+		char const * Name;
+		char const * Display;
+		char const * Description;
+};
+
+
+// Hides or shows the superweapon sidebar's cameos. Listed only while the rules enable the key.
+class SuperBarToggleCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("ToggleSuperWeaponSidebar");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Toggle superweapon sidebar");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Hides or shows the cameos of the superweapon sidebar.");
+		}
+		virtual void Execute(void) const {
+			if (Is_Listed() && Super_Bar_Enabled()) {
+				Super_Bar_Toggle();
+			}
+		}
+		virtual bool Is_Listed(void) const {
+			return(Rule != NULL && Rule->IsSuperBarToggleKey);
+		}
+};
+
+
 class ScrollNCommandClass : public CommandClass
 {
 	public:
@@ -6965,14 +7033,19 @@ class TypeSelectCommandClass : public CommandClass
 			return(names);
 		}
 
-		// A sought name matches a unit that can be selected now, or a structure that undeploys (0x732C30).
+		// A sought name matches a unit that can be selected now, or a structure that undeploys (0x732C30). gamemd never
+		// counts another structure as selectable here (BuildingClass::CanBeSelectedNow, 0x459C00); with
+		// BuildingTypeSelectable (Phobos) every structure that can be selected matches.
 		static bool Matches(TechnoClass const * techno, std::set<std::string> const & sought)
 		{
 			if (sought.count(Type_Name(techno->TClass)) == 0) {
 				return(false);
 			}
 			bool const can_select = techno->Transporter == NULL && !techno->IsAttackedByLocomotor && techno->Class_Of()->IsSelectable;
-			return(can_select || (techno->What_Am_I() == RTTI_BUILDING && techno->TClass->UndeploysInto != NULL));
+			if (techno->What_Am_I() == RTTI_BUILDING) {
+				return(techno->TClass->UndeploysInto != NULL || (Rule->IsBuildingTypeSelectable && can_select));
+			}
+			return(can_select);
 		}
 
 		static TechnoClass * Player_Techno(ObjectClass * obj)
@@ -7211,6 +7284,17 @@ static void Init_Commands(void)
 	AllCommands.Add(new HeldModifierCommandClass("SelectModifier", "Add to selection", "Hold to add or remove units from the selection."));
 	AllCommands.Add(new HeldModifierCommandClass("QueueMove", "Queue move", "Hold to queue a move after the current order."));
 	AllCommands.Add(new HeldModifierCommandClass("GridBuildModifier", "Grid build modifier", "Hold, then press Q W E R, A S D F or Z X C V to start the sidebar cameos in that order."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire1", "Fire superweapon 1", "Fires superweapon 1 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire2", "Fire superweapon 2", "Fires superweapon 2 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire3", "Fire superweapon 3", "Fires superweapon 3 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire4", "Fire superweapon 4", "Fires superweapon 4 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire5", "Fire superweapon 5", "Fires superweapon 5 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire6", "Fire superweapon 6", "Fires superweapon 6 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire7", "Fire superweapon 7", "Fires superweapon 7 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire8", "Fire superweapon 8", "Fires superweapon 8 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire9", "Fire superweapon 9", "Fires superweapon 9 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire10", "Fire superweapon 10", "Fires superweapon 10 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarToggleCommandClass);
 	AllCommands.Add(new DefenseTabCommandClass);
 	AllCommands.Add(new InfantryTabCommandClass);
 	AllCommands.Add(new UnitTabCommandClass);

@@ -58,9 +58,12 @@
 #include "savestream.h"
 #include "sun.h"
 #include "swizzle.h"
+#include "techno.h"
 #include "tracker.h"
 #include "emissive.h"
 #include "objectkeyrules.h"
+#include "phoboseffect.h"
+#include "phobostarget.h"
 #include "rtti.hh"
 #include "warhead.h"
 
@@ -135,6 +138,11 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsIonSensitive(false),
 	Burst(1),
 	StrafingShots(5),
+	BurstDelays(),
+	CanTarget(PhobosRules::TARGET_ALL),
+	CanTargetHouses(PhobosRules::HOUSE_ALL),
+	IsSingleColor(false),
+	AreaFireTarget(PhobosRules::AREA_FIRE_BASE),
 	AmmoUse(1),
 	Bullet(NULL),
 	Attack(0),
@@ -262,6 +270,14 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			Burst = 1;
 		}
 		StrafingShots = std::max(1, ini.Get_Int(IniName, "Strafing.Shots", StrafingShots));
+		BurstDelays = ini.Get_IntList(IniName, "Burst.Delays", BurstDelays);
+		CanTarget = Get_Affected_Targets(ini, IniName, "CanTarget", CanTarget);
+		CanTargetHouses = Get_Affected_Houses(ini, IniName, "CanTargetHouses", CanTargetHouses);
+		IsSingleColor = ini.Get_Bool(IniName, "IsSingleColor", IsSingleColor);
+		AreaFireTarget = Get_Area_Fire_Target(ini, IniName, "AreaFire.Target", AreaFireTarget);
+		Read_Extra_Warheads_INI(ini);
+		Read_Effect_Attach_INI(ini);
+		Read_Effect_Requirement_INI(ini);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -615,6 +631,19 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AmbientDamage);
 	stream.Serialize(Burst);
 	stream.Serialize(StrafingShots);
+	stream.Serialize(BurstDelays);
+	stream.Serialize(CanTarget);
+	stream.Serialize(CanTargetHouses);
+	stream.Serialize(IsSingleColor);
+	stream.Serialize(AreaFireTarget);
+	stream.Serialize(ExtraWarheads);
+	stream.Serialize(ExtraWarheadsDamageOverrides);
+	stream.Serialize(ExtraWarheadsDetonationChances);
+	stream.Serialize(ExtraWarheadsFullDetonation);
+	stream.Serialize(ExtraWarheadsRollChances);
+	stream.Serialize(ExtraWarheadsRandomWeights);
+	stream.Serialize(EffectAttach);
+	stream.Serialize(EffectRequire);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -744,6 +773,104 @@ bool WeaponTypeClass::Wave_Is_Reversed_Against(int rtti) const
 			break;
 	}
 	return(setting < 0 ? by_default : setting != 0);
+}
+
+
+int WeaponTypeClass::Burst_Delay(int shots_fired) const
+{
+	int const count = BurstDelays.Count();
+	return(PhobosRules::Burst_Delay(count > 0 ? &BurstDelays[0] : nullptr, count, shots_fired));
+}
+
+
+// Reads the AttachEffect.* keys (Phobos); a key the section leaves out keeps its value.
+void WeaponTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.CumulativeSourceMaxCount = ini.Get_Int(IniName, "AttachEffect.CumulativeSourceMaxCount", rules.CumulativeSourceMaxCount);
+	rules.IsCumulativeRefreshAll = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll", rules.IsCumulativeRefreshAll);
+	rules.IsCumulativeRefreshAllOnAttach = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll.OnAttach", rules.IsCumulativeRefreshAllOnAttach);
+	rules.IsCumulativeRefreshSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshSameSourceOnly", rules.IsCumulativeRefreshSameSourceOnly);
+	if (ini.Is_Present(IniName, "AttachEffect.ReplaceLongerDuration")) {
+		rules.ReplaceLongerDuration = ini.Get_Bool(IniName, "AttachEffect.ReplaceLongerDuration", false) ? 1 : 0;
+	}
+	rules.RemoveTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RemoveTypes", rules.RemoveTypes);
+	rules.RemoveGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RemoveGroups", rules.RemoveGroups);
+	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
+	rules.CumulativeRemoveMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMaxCounts", rules.CumulativeRemoveMaxCounts);
+	rules.DurationOverrides = Get_Int_Vector(ini, IniName, "AttachEffect.DurationOverrides", rules.DurationOverrides);
+}
+
+
+// Reads the AttachEffect.Required* and Disallowed* keys (Phobos); a key the section leaves out keeps its value.
+void WeaponTypeClass::Read_Effect_Requirement_INI(CCINIClass const & ini)
+{
+	EffectRequirementRules & rules = EffectRequire;
+	rules.RequiredTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RequiredTypes", rules.RequiredTypes);
+	rules.DisallowedTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.DisallowedTypes", rules.DisallowedTypes);
+	rules.RequiredGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RequiredGroups", rules.RequiredGroups);
+	rules.DisallowedGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.DisallowedGroups", rules.DisallowedGroups);
+	rules.RequiredMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.RequiredMinCounts", rules.RequiredMinCounts);
+	rules.RequiredMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.RequiredMaxCounts", rules.RequiredMaxCounts);
+	rules.IsRequiredAny = ini.Get_Bool(IniName, "AttachEffect.Required.Any", rules.IsRequiredAny);
+	rules.RequiredHouses = Get_Affected_Houses(ini, IniName, "AttachEffect.Required.Houses", rules.RequiredHouses);
+	rules.DisallowedMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.DisallowedMinCounts", rules.DisallowedMinCounts);
+	rules.DisallowedMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.DisallowedMaxCounts", rules.DisallowedMaxCounts);
+	rules.IsDisallowedAny = ini.Get_Bool(IniName, "AttachEffect.Disallowed.Any", rules.IsDisallowedAny);
+	rules.DisallowedHouses = Get_Affected_Houses(ini, IniName, "AttachEffect.Disallowed.Houses", rules.DisallowedHouses);
+	rules.IsCheckOnFirer = ini.Get_Bool(IniName, "AttachEffect.CheckOnFirer", rules.IsCheckOnFirer);
+	rules.IsIgnoreFromSameSource = ini.Get_Bool(IniName, "AttachEffect.IgnoreFromSameSource", rules.IsIgnoreFromSameSource);
+	rules.IsSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.SameSourceOnly", rules.IsSameSourceOnly);
+}
+
+
+// Reads the ExtraWarheads keys (Phobos). The numbered RandomWeights lists are read until one is absent, and an
+// unnumbered RandomWeights replaces RandomWeights0, as Phobos reads them.
+void WeaponTypeClass::Read_Extra_Warheads_INI(CCINIClass const & ini)
+{
+	ExtraWarheads = TGet_TypeList<WarheadTypeClass>(ini, IniName, "ExtraWarheads", ExtraWarheads);
+	ExtraWarheadsDamageOverrides = Get_Int_Vector(ini, IniName, "ExtraWarheads.DamageOverrides", ExtraWarheadsDamageOverrides);
+	ExtraWarheadsDetonationChances = Get_Percent_List(ini, IniName, "ExtraWarheads.DetonationChances", ExtraWarheadsDetonationChances);
+	ExtraWarheadsFullDetonation = Get_Switch_List(ini, IniName, "ExtraWarheads.FullDetonation", ExtraWarheadsFullDetonation);
+	ExtraWarheadsRollChances = Get_Percent_List(ini, IniName, "ExtraWarheads.RollChances", ExtraWarheadsRollChances);
+
+	std::vector<std::vector<int>> weights;
+	for (int roll = 0; ; roll++) {
+		char key[64];
+		snprintf(key, sizeof(key), "ExtraWarheads.RandomWeights%d", roll);
+		std::vector<int> list = Get_Int_Vector(ini, IniName, key, {});
+		if (list.empty()) {
+			break;
+		}
+		weights.push_back(std::move(list));
+	}
+	std::vector<int> first = Get_Int_Vector(ini, IniName, "ExtraWarheads.RandomWeights", {});
+	if (!first.empty()) {
+		if (weights.empty()) {
+			weights.push_back(std::move(first));
+		} else {
+			weights[0] = std::move(first);
+		}
+	}
+	if (!weights.empty()) {
+		ExtraWarheadsRandomWeights = std::move(weights);
+	}
+}
+
+
+bool WeaponTypeClass::Has_Target_Filter(void) const
+{
+	return(CanTarget != PhobosRules::TARGET_ALL || CanTargetHouses != PhobosRules::HOUSE_ALL);
+}
+
+
+bool WeaponTypeClass::Allows_Target(TechnoClass const * firer, AbstractClass const * target) const
+{
+	if (Has_Target_Filter() && !Phobos_Target_Allowed(target, firer->House, CanTarget, CanTargetHouses)) {
+		return(false);
+	}
+	return(Effect_Requirements_Allow(EffectRequire, WarheadPtr, firer, target));
 }
 
 

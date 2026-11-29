@@ -49,6 +49,8 @@
 #include "always.h"
 
 #include "armortypes.h"
+#include "effecttype.h"
+#include "phobostarget.h"
 #include "rules.h"
 #include "mpmode.h"
 
@@ -75,6 +77,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "infatype.h"
+#include "lasertrail.h"
 #include "levitate.h"
 #include "mapgen.h"
 #include "mission.h"
@@ -90,6 +93,7 @@
 #include "scheme.h"
 #include "script.h"
 #include "session.h"
+#include "shieldtype.h"
 #include "side.h"
 #include "smudtype.h"
 #include "stimer.h"
@@ -247,6 +251,39 @@ RulesClass::RulesClass(void) :
 	BuildupTime(.05),
 	HarvesterLoadRate(2),
 	HarvesterDumpRate(.016),
+	IsHarvesterScanAfterUnload(false),
+	IsDecloakDamagedTargets(true),
+	IsOpenToppedIgnoreRangefinding(false),
+	IsOpenToppedUseTransportRangeModifiers(false),
+	IsOpenToppedCheckTransportDisableWeapons(false),
+	IsMindControlIgnoreSize(true),
+	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
+	IsMultiMindControlReleaseVictim(false),
+	IsShieldApplyArmorMult(false),
+	IsProjectileInterceptable(false),
+	IsInterceptorGuardRangeCylindrical(false),
+	IsInterceptorApplyFirepowerMult(true),
+	IsCritApplyChancePerTarget(false),
+	IsCritExtraDamageApplyFirepowerMult(false),
+	IsSplitsTargetingDistanceCylindrical(false),
+	IsSplitsAllowRepeatTargets(false),
+	IsSplitsUseWeaponTargeting(false),
+	IsAirburstUseCluster(false),
+	IsAirburstTargetAsSourceSkipHeight(false),
+	IsAirburstWeaponApplyFirepowerMult(false),
+	IsCritAnimOnAffectedTargets(false),
+	IsCritSuppressWhenIntercepted(false),
+	IsBuildingTypeSelectable(false),
+	IsAttachEffectReplaceLongerDuration(false),
+	IsDiscardOnSequencesImmediate(true),
+	IsDiscardOnMoveBasedOnDestination(false),
+	IsDiscardOnConsiderHarvestingAsStationary(true),
+	IsAttachEffectsAttachOnOwnerChange(false),
+	IsForceWeaponInRangeTechnoOnly(true),
+	IsForceWeaponInRangeApplyRangeModifiers(false),
+	IsForceAAWeaponInRangeApplyRangeModifiers(false),
+	IsBuildingProductionQueue(false),
+	IsExplodesKillPassengers(true),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -257,6 +294,7 @@ RulesClass::RulesClass(void) :
 	IsRecheckPrerequisites(true),
 	IsLargeSidebarStrips(false),
 	IsUseCameoSortOrder(false),
+	IsSortCameoByName(false),
 	AircraftWaypointReload(true),
 	WaypointAttackFromFirst(true),
 	IsBlendedFog(true),
@@ -397,6 +435,11 @@ RulesClass::RulesClass(void) :
 	OpenToppedRangeBonus(0),
 	OpenTransportRangeBonus(0),
 	OpenTransportDamageMultiplier(1.0),
+	IsAutoDeathAllowLimboed(true),
+	IsAutoDeathTechnosDontExistAllowLimboed(false),
+	IsAutoDeathTechnosExistAllowLimboed(false),
+	IsShrapnelAffectsGround(false),
+	IsShrapnelAffectsBuildings(false),
 	BunkerDamageMultiplier(1.0),
 	BunkerROFMultiplier(1.0),
 	BunkerWeaponRangeBonus(2),
@@ -414,6 +457,9 @@ RulesClass::RulesClass(void) :
 	IsCloningFacilityIgnoresFactories(true),
 	DisplayCreditsDelay(0.02),
 	IsBountyDisplay(false),
+	IsSuperBarAllowByDefault(true),
+	IsSuperBarKeys(false),
+	IsSuperBarToggleKey(false),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -528,6 +574,10 @@ RulesClass::RulesClass(void) :
 	ForceShieldColor(0),
 	BerserkColor(0),
 	MindClearedSound(VOC_NONE),
+	IsRemoveMindControlSilent(false),
+	IsMindControlPermanentReplaceSilent(false),
+	IsRadialIndicatorVisibilitySet(false),
+	RadialIndicatorVisibility(PhobosRules::HOUSE_ALLIES),
 	MasterMindOverloadDeathSound(VOC_NONE),
 	MindControlAttackLineFrames(0),
 	OverloadCount(),
@@ -684,6 +734,7 @@ RulesClass::RulesClass(void) :
 	CliffBackImpassability(0),
 	VeteranRatio(10),
 	VeteranCombat(1),
+	VeteranCritChance(1.0),
 	VeteranSpeed(1),
 	VeteranSight(1),
 	VeteranArmor(1),
@@ -1013,6 +1064,9 @@ void RulesClass::Initialize(CCINIClass const & ini)
 		delete ::Warheads[0];
 	}
 	Clear_Armor_Types();
+	Clear_Shield_Types();
+	Clear_Effect_Types();
+	Clear_Laser_Trail_Types();
 	while (VoxelAnimTypes.Count()) {
 		delete VoxelAnimTypes[0];
 	}
@@ -1216,8 +1270,11 @@ bool RulesClass::Addition(CCINIClass const & ini)
 {
 	BStart(BENCH_RULES);
 
-	// Declared armor types come first, so warheads and objects can name them.
+	// Declared armor types and shield types come first, so warheads and objects can name them.
 	Read_Armor_Types(ini);
+	Declare_Shield_Types(ini);
+	Declare_Effect_Types(ini);
+	Declare_Laser_Trail_Types(ArtINI);
 
 	// Named cursors come before the superweapons that choose them.
 	MouseClass::Read_Cursors(ini);
@@ -1259,6 +1316,11 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Special_Weapons(ini);
 	Radiation(ini);
 	Elevation_Model(ini);
+
+	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
+	Read_Shield_Types(ini);
+	Read_Effect_Types(ini);
+	Read_Laser_Trail_Types(ArtINI);
 
 	// Combat_Damage and the sections after Objects can create types after the read loops in Objects. They are read unless
 	// ReadLateTypes=no keeps them at their defaults, as gamemd does; a weapon that still names no projectile takes the default one.
@@ -1343,7 +1405,12 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	static char const * const AUDIOVISUAL = "AudioVisual";
 	// Yuri's Revenge moved these animations to [General]; a [General] entry overrides the [AudioVisual] one.
 	static char const * const YR_GENERAL = "General";
+
+	// The superweapon sidebar's hotkey switches sit in their own section but belong with its other keys.
+	IsSuperBarKeys = ini.Get_Bool("GlobalControls", "SuperWeaponSidebarKeysEnabled", IsSuperBarKeys);
+	IsSuperBarToggleKey = ini.Get_Bool("GlobalControls", "ToggleSuperWeaponSidebarKeyEnabled", IsSuperBarToggleKey);
 	if (ini.Is_Present(AUDIOVISUAL)) {
+		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
 		UnloadingHarvester = TGet_Class(ini, AUDIOVISUAL, "UnloadingHarvester", UnloadingHarvester);
 		IsBountyDisplay = ini.Get_Bool(AUDIOVISUAL, "BountyDisplay", IsBountyDisplay);
 		DisplayCreditsDelay = ini.Get_Float(AUDIOVISUAL, "DisplayCreditsDelay", DisplayCreditsDelay);
@@ -1495,6 +1562,12 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		BombTickingSound = ini.Get_VocType(AUDIOVISUAL, "BombTickingSound", BombTickingSound);
 		BombAttachSound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", BombAttachSound);
 		MindClearedSound = ini.Get_VocType(AUDIOVISUAL, "MindClearedSound", MindClearedSound);
+		IsRemoveMindControlSilent = ini.Get_Bool(AUDIOVISUAL, "RemoveMindControl.Silent", IsRemoveMindControlSilent);
+		IsMindControlPermanentReplaceSilent = ini.Get_Bool(AUDIOVISUAL, "MindControl.Permanent.ReplaceSilent", IsMindControlPermanentReplaceSilent);
+		if (ini.Is_Present(AUDIOVISUAL, "RadialIndicatorVisibility")) {
+			IsRadialIndicatorVisibilitySet = true;
+			RadialIndicatorVisibility = Get_Affected_Houses(ini, AUDIOVISUAL, "RadialIndicatorVisibility", RadialIndicatorVisibility);
+		}
 		MasterMindOverloadDeathSound = ini.Get_VocType(AUDIOVISUAL, "MasterMindOverloadDeathSound", MasterMindOverloadDeathSound);
 		ChronoOutSound = ini.Get_VocType(AUDIOVISUAL, "ChronoOutSound", ChronoOutSound);
 		LetsDoTheTimeWarpOutAgain = ini.Get_VocType(AUDIOVISUAL, "LetsDoTheTimeWarpOutAgain", LetsDoTheTimeWarpOutAgain);
@@ -1656,6 +1729,25 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		OpenToppedRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenToppedRangeBonus", OpenToppedRangeBonus);
 		OpenTransportRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenTransport.RangeBonus", OpenTransportRangeBonus);
 		OpenTransportDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "OpenTransport.DamageMultiplier", OpenTransportDamageMultiplier);
+		IsAutoDeathAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.AllowLimboed", IsAutoDeathAllowLimboed);
+		IsAutoDeathTechnosDontExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosDontExist.AllowLimboed", IsAutoDeathTechnosDontExistAllowLimboed);
+		IsAutoDeathTechnosExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosExist.AllowLimboed", IsAutoDeathTechnosExistAllowLimboed);
+		IsShrapnelAffectsGround = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsGround", IsShrapnelAffectsGround);
+		IsShrapnelAffectsBuildings = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsBuildings", IsShrapnelAffectsBuildings);
+		IsShieldApplyArmorMult = ini.Get_Bool(COMBATDAMAGE, "ShieldApplyArmorMult", IsShieldApplyArmorMult);
+		IsProjectileInterceptable = ini.Get_Bool(COMBATDAMAGE, "ProjectileInterceptable", IsProjectileInterceptable);
+		IsInterceptorGuardRangeCylindrical = ini.Get_Bool(COMBATDAMAGE, "Interceptor.GuardRange.IsCylindrical", IsInterceptorGuardRangeCylindrical);
+		IsInterceptorApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Interceptor.ApplyFirepowerMult", IsInterceptorApplyFirepowerMult);
+		IsCritApplyChancePerTarget = ini.Get_Bool(COMBATDAMAGE, "Crit.ApplyChancePerTarget", IsCritApplyChancePerTarget);
+		IsCritExtraDamageApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Crit.ExtraDamage.ApplyFirepowerMult", IsCritExtraDamageApplyFirepowerMult);
+		IsSplitsTargetingDistanceCylindrical = ini.Get_Bool(COMBATDAMAGE, "Splits.TargetingDistance.Cylindrical", IsSplitsTargetingDistanceCylindrical);
+		IsSplitsAllowRepeatTargets = ini.Get_Bool(COMBATDAMAGE, "Splits.AllowRepeatTargets", IsSplitsAllowRepeatTargets);
+		IsSplitsUseWeaponTargeting = ini.Get_Bool(COMBATDAMAGE, "Splits.UseWeaponTargeting", IsSplitsUseWeaponTargeting);
+		IsAirburstUseCluster = ini.Get_Bool(COMBATDAMAGE, "Airburst.UseCluster", IsAirburstUseCluster);
+		IsAirburstTargetAsSourceSkipHeight = ini.Get_Bool(COMBATDAMAGE, "Airburst.TargetAsSource.SkipHeight", IsAirburstTargetAsSourceSkipHeight);
+		IsAirburstWeaponApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "AirburstWeapon.ApplyFirepowerMult", IsAirburstWeaponApplyFirepowerMult);
+		IsCritAnimOnAffectedTargets = ini.Get_Bool(COMBATDAMAGE, "Crit.AnimOnAffectedTargets", IsCritAnimOnAffectedTargets);
+		IsCritSuppressWhenIntercepted = ini.Get_Bool(COMBATDAMAGE, "Crit.SuppressWhenIntercepted", IsCritSuppressWhenIntercepted);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -2071,6 +2163,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		HoverBrake = ini.Get_Float(GENERAL, "HoverBrake", HoverBrake);
 		VeteranRatio = ini.Get_Float(GENERAL, "VeteranRatio", VeteranRatio);
 		VeteranCombat = ini.Get_Float(GENERAL, "VeteranCombat", VeteranCombat);
+		VeteranCritChance = ini.Get_Double(GENERAL, "VeteranCritChance", VeteranCritChance);
 		VeteranSpeed = ini.Get_Float(GENERAL, "VeteranSpeed", VeteranSpeed);
 		VeteranSight = ini.Get_Float(GENERAL, "VeteranSight", VeteranSight);
 		VeteranArmor = ini.Get_Float(GENERAL, "VeteranArmor", VeteranArmor);
@@ -2146,6 +2239,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsRecheckPrerequisites = ini.Get_Bool(GENERAL, "RecheckPrerequisites", IsRecheckPrerequisites);
 		IsLargeSidebarStrips = ini.Get_Bool(GENERAL, "LargeSidebarStrips", IsLargeSidebarStrips);
 		IsUseCameoSortOrder = ini.Get_Bool(GENERAL, "UseCameoSortOrder", IsUseCameoSortOrder);
+		IsSortCameoByName = ini.Get_Bool(GENERAL, "SortCameoByName", IsSortCameoByName);
 		AircraftWaypointReload = ini.Get_Bool(GENERAL, "AircraftWaypointReload", AircraftWaypointReload);
 		WaypointAttackFromFirst = ini.Get_Bool(GENERAL, "WaypointAttackFromFirst", WaypointAttackFromFirst);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
@@ -2224,6 +2318,25 @@ bool RulesClass::General(CCINIClass const & ini)
 		BuildupTime = ini.Get_Float(GENERAL, "BuildupTime", BuildupTime);
 		HarvesterDumpRate = ini.Get_Float(GENERAL, "HarvesterDumpRate", HarvesterDumpRate);
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
+		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
+		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
+		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
+		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
+		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
+		IsMindControlIgnoreSize = ini.Get_Bool(GENERAL, "MindControl.IgnoreSize", IsMindControlIgnoreSize);
+		MindControlLinkVisibleToHouse = Get_Affected_Houses(ini, GENERAL, "MindControlLink.VisibleToHouse", MindControlLinkVisibleToHouse);
+		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
+		IsBuildingTypeSelectable = ini.Get_Bool(GENERAL, "BuildingTypeSelectable", IsBuildingTypeSelectable);
+		IsAttachEffectReplaceLongerDuration = ini.Get_Bool(GENERAL, "AttachEffect.ReplaceLongerDuration", IsAttachEffectReplaceLongerDuration);
+		IsDiscardOnSequencesImmediate = ini.Get_Bool(GENERAL, "DiscardOn.Sequences.Immediate", IsDiscardOnSequencesImmediate);
+		IsDiscardOnMoveBasedOnDestination = ini.Get_Bool(GENERAL, "DiscardOn.MoveBasedOnDestination", IsDiscardOnMoveBasedOnDestination);
+		IsDiscardOnConsiderHarvestingAsStationary = ini.Get_Bool(GENERAL, "DiscardOn.ConsiderHarvestingAsStationary", IsDiscardOnConsiderHarvestingAsStationary);
+		IsAttachEffectsAttachOnOwnerChange = ini.Get_Bool(GENERAL, "AttachEffects.AttachOnOwnerChange", IsAttachEffectsAttachOnOwnerChange);
+		IsForceWeaponInRangeTechnoOnly = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.TechnoOnly", IsForceWeaponInRangeTechnoOnly);
+		IsForceWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.ApplyRangeModifiers", IsForceWeaponInRangeApplyRangeModifiers);
+		IsForceAAWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceAAWeapon.InRange.ApplyRangeModifiers", IsForceAAWeaponInRangeApplyRangeModifiers);
+		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
+		IsExplodesKillPassengers = ini.Get_Bool(GENERAL, "Explodes.KillPassengers", IsExplodesKillPassengers);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -3258,6 +3371,11 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OpenToppedRangeBonus);
 	stream.Serialize(OpenTransportRangeBonus);
 	stream.Serialize(OpenTransportDamageMultiplier);
+	stream.Serialize(IsAutoDeathAllowLimboed);
+	stream.Serialize(IsAutoDeathTechnosDontExistAllowLimboed);
+	stream.Serialize(IsAutoDeathTechnosExistAllowLimboed);
+	stream.Serialize(IsShrapnelAffectsGround);
+	stream.Serialize(IsShrapnelAffectsBuildings);
 	stream.Serialize(BunkerDamageMultiplier);
 	stream.Serialize(BunkerROFMultiplier);
 	stream.Serialize(BunkerWeaponRangeBonus);
@@ -3384,6 +3502,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ColorAdd);
 	stream.Serialize(LaserTargetColor);
 	stream.Serialize(MindClearedSound);
+	stream.Serialize(IsRemoveMindControlSilent);
+	stream.Serialize(IsMindControlPermanentReplaceSilent);
+	stream.Serialize(IsRadialIndicatorVisibilitySet);
+	stream.Serialize(RadialIndicatorVisibility);
 	stream.Serialize(MasterMindOverloadDeathSound);
 	stream.Serialize(MindControlAttackLineFrames);
 	stream.Serialize(OverloadCount);
@@ -3409,6 +3531,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BountyEnablers);
 	stream.Serialize(DisplayCreditsDelay);
 	stream.Serialize(IsBountyDisplay);
+	stream.Serialize(IsSuperBarAllowByDefault);
+	stream.Serialize(IsSuperBarKeys);
+	stream.Serialize(IsSuperBarToggleKey);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);
@@ -3543,6 +3668,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CliffBackImpassability);
 	stream.Serialize(VeteranRatio);
 	stream.Serialize(VeteranCombat);
+	stream.Serialize(VeteranCritChance);
 	stream.Serialize(VeteranSpeed);
 	stream.Serialize(VeteranSight);
 	stream.Serialize(VeteranArmor);
@@ -3881,6 +4007,42 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BuildupTime);
 	stream.Serialize(HarvesterLoadRate);
 	stream.Serialize(HarvesterDumpRate);
+	stream.Serialize(IsHarvesterScanAfterUnload);
+	stream.Serialize(IsDecloakDamagedTargets);
+	stream.Serialize(IsOpenToppedIgnoreRangefinding);
+	stream.Serialize(IsOpenToppedUseTransportRangeModifiers);
+	stream.Serialize(IsOpenToppedCheckTransportDisableWeapons);
+	stream.Serialize(IsMindControlIgnoreSize);
+	stream.Serialize(MindControlLinkVisibleToHouse);
+	stream.Serialize(IsMultiMindControlReleaseVictim);
+	stream.Serialize(IsBuildingTypeSelectable);
+	stream.Serialize(IsAttachEffectReplaceLongerDuration);
+	stream.Serialize(IsDiscardOnSequencesImmediate);
+	stream.Serialize(IsDiscardOnMoveBasedOnDestination);
+	stream.Serialize(IsDiscardOnConsiderHarvestingAsStationary);
+	stream.Serialize(IsAttachEffectsAttachOnOwnerChange);
+	stream.Serialize(IsForceWeaponInRangeTechnoOnly);
+	stream.Serialize(IsForceWeaponInRangeApplyRangeModifiers);
+	stream.Serialize(IsForceAAWeaponInRangeApplyRangeModifiers);
+	stream.Serialize(IsBuildingProductionQueue);
+	stream.Serialize(IsExplodesKillPassengers);
+	stream.Serialize(IsShieldApplyArmorMult);
+	stream.Serialize(IsProjectileInterceptable);
+	stream.Serialize(IsInterceptorGuardRangeCylindrical);
+	stream.Serialize(IsInterceptorApplyFirepowerMult);
+	stream.Serialize(IsCritApplyChancePerTarget);
+	stream.Serialize(IsCritExtraDamageApplyFirepowerMult);
+	stream.Serialize(IsSplitsTargetingDistanceCylindrical);
+	stream.Serialize(IsSplitsAllowRepeatTargets);
+	stream.Serialize(IsSplitsUseWeaponTargeting);
+	stream.Serialize(IsAirburstUseCluster);
+	stream.Serialize(IsAirburstTargetAsSourceSkipHeight);
+	stream.Serialize(IsAirburstWeaponApplyFirepowerMult);
+	stream.Serialize(IsCritAnimOnAffectedTargets);
+	stream.Serialize(IsCritSuppressWhenIntercepted);
+	Serialize_Shield_Types(stream);
+	Serialize_Effect_Types(stream);
+	Serialize_Laser_Trail_Types(stream);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);
@@ -3967,6 +4129,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRecheckPrerequisites);
 	stream.Serialize(IsLargeSidebarStrips);
 	stream.Serialize(IsUseCameoSortOrder);
+	stream.Serialize(IsSortCameoByName);
 	stream.Serialize(IsBlendedFog);
 	stream.Serialize(IsCompEasyBonus);
 	stream.Serialize(IsFineDifficulty);

@@ -117,6 +117,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	DeployingAnim(NULL),
 	IsToHarvest(false),
 	IsToVeinHarvest(false),
+	HarvesterScanAfterUnload(-1),
 	IsFireAnim(false),
 	IsTilter(true),
 	DeathFrameRate(1),
@@ -397,6 +398,9 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		IsDeployToFire = ini.Get_Bool(Name(), "DeployToFire", IsDeployToFire);
 		IsToHarvest = ini.Get_Bool(Name(), "Harvester", IsToHarvest);
 		IsToVeinHarvest = ini.Get_Bool(Name(), "Weeder", IsToVeinHarvest);
+		if (ini.Is_Present(Name(), "HarvesterScanAfterUnload")) {
+			HarvesterScanAfterUnload = ini.Get_Bool(Name(), "HarvesterScanAfterUnload", false) ? 1 : 0;
+		}
 
 		/*
 		**	If this unit can drive over walls, then mark it as recognizing the crusher zone.
@@ -671,6 +675,7 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeployingAnim);
 	stream.Serialize(IsToHarvest);
 	stream.Serialize(IsToVeinHarvest);
+	stream.Serialize(HarvesterScanAfterUnload);
 	stream.Serialize(IsFireAnim);
 	stream.Serialize(IsLockTurret);
 	stream.Serialize(IsNoFireWhileMoving);

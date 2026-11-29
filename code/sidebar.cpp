@@ -76,6 +76,7 @@
 
 #include "sidebar.h"
 #include "sidebargrid.h"
+#include "superbar.h"
 #include "cameopcx.h"
 
 #include "_bench.h"
@@ -331,17 +332,48 @@ static CameoOrderType Cameo_Order(SidebarClass::StripClass::BuildType const & en
 }
 
 
+// The entry's CameoPriority (Phobos), 0 for a type the rules do not have.
+static int Cameo_Priority(SidebarClass::StripClass::BuildType const & entry)
+{
+	if (entry.BuildableType == RTTI_SPECIAL) {
+		return((unsigned)entry.BuildableID < (unsigned)SuperWeaponTypes.Count() ? SuperWeaponTypes[entry.BuildableID]->CameoPriority : 0);
+	}
+	TechnoTypeClass const * tech = Fetch_Techno_Type(entry.BuildableType, entry.BuildableID);
+	return(tech != NULL ? tech->CameoPriority : 0);
+}
+
+
+// Whether two type IDs settle the order under SortCameoByName (Phobos), and if so whether left goes first.
+static bool Sorted_By_Id(char const * left, char const * right, bool & before)
+{
+	if (!Rule->IsSortCameoByName) {
+		return(false);
+	}
+	int const compare = strcmp(left, right);
+	before = compare < 0;
+	return(compare != 0);
+}
+
+
 /// <summary>
 /// Whether the left cameo goes before the right one in Yuri's Revenge's sidebar order
-/// (BuildType::SortsBefore, 0x6A8420). Superweapons come first by recharge time; then the
-/// player's own side's types; then ground types, aircraft and ships; then technology level,
-/// cost to the player and name. Two entries that tie on all of these return true both ways.
+/// (BuildType::SortsBefore, 0x6A8420). A greater CameoPriority (Phobos) goes first. Then
+/// superweapons come first by recharge time; then the player's own side's types; then ground
+/// types, aircraft and ships; then technology level, cost to the player, the type ID with
+/// SortCameoByName (Phobos), and name. Two entries that tie on all of these return true both ways.
 /// </summary>
 static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & left, SidebarClass::StripClass::BuildType const & right)
 {
 	if (right.BuildableType == RTTI_NONE) {
 		return(true);
 	}
+
+	int const left_priority = Cameo_Priority(left);
+	int const right_priority = Cameo_Priority(right);
+	if (left_priority != right_priority) {
+		return(left_priority > right_priority);
+	}
+	bool before = false;
 
 	bool const left_special = left.BuildableType == RTTI_SPECIAL;
 	bool const right_special = right.BuildableType == RTTI_SPECIAL;
@@ -360,6 +392,9 @@ static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & lef
 		SuperWeaponTypeClass const * rsuper = SuperWeaponTypes[right.BuildableID];
 		if (lsuper->RechargeTime != rsuper->RechargeTime) {
 			return(lsuper->RechargeTime < rsuper->RechargeTime);
+		}
+		if (Sorted_By_Id(lsuper->Name(), rsuper->Name(), before)) {
+			return(before);
 		}
 		return(strcmp(lsuper->Full_Name(), rsuper->Full_Name()) <= 0);
 	}
@@ -413,6 +448,9 @@ static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & lef
 	int const rcost = rtech->Cost_Of(PlayerPtr);
 	if (lcost != rcost) {
 		return(lcost < rcost);
+	}
+	if (Sorted_By_Id(ltech->Name(), rtech->Name(), before)) {
+		return(before);
 	}
 
 	return(strcmp(ltech->Full_Name(), rtech->Full_Name()) <= 0);
@@ -1700,6 +1738,7 @@ bool SidebarClass::Activate(int control)
 			Add_A_Button(Background);
 			RadarButton.Zap();
 			Add_A_Button(RadarButton);
+			Super_Bar_Activate(true);
 		} else {
 			Stop_Ingame_Movie();
 			Remove_A_Button(Repair);
@@ -1717,6 +1756,7 @@ bool SidebarClass::Activate(int control)
 			Remove_A_Button(Background);
 			Column[ActiveTab].Deactivate();
 			Remove_A_Button(RadarButton);
+			Super_Bar_Activate(false);
 		}
 
 		/*
@@ -2619,6 +2659,43 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 }
 
 
+/// <summary>
+/// Draws a superweapon's cameo as the strip does, at screen coordinates of the given surface.
+/// </summary>
+/// <param name="surface">The surface to draw on; the point is relative to its corner.</param>
+/// <param name="at">The cameo's top left corner.</param>
+/// <param name="spc">The weapon; one the local player has no state for draws nothing.</param>
+void SidebarClass::StripClass::Draw_Special_Cameo(Surface & surface, Point2D const & at, SuperWeaponType spc)
+{
+	if (PlayerPtr == NULL || (unsigned)spc >= (unsigned)SuperWeaponTypes.Count() || (unsigned)spc >= (unsigned)PlayerPtr->SuperWeapon.Count()) {
+		return;
+	}
+	SuperWeaponTypeClass const * type = SuperWeaponTypes[spc];
+	SuperClass const * super = PlayerPtr->SuperWeapon[spc];
+	Rect const window = surface.Get_Rect();
+
+	Surface const * pcx = PCX_Cameo(type->SidebarPCX);
+	if (pcx != NULL) {
+		Draw_PCX_Cameo(surface, *pcx, at, window);
+	} else if (type->CameoData != NULL) {
+		Draw_Shape(surface, *CameoDrawer, type->CameoData, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
+	}
+
+	if (!SuperRules::Can_Afford(PlayerPtr->Available_Money(), type->Keys.MoneyAmount)) {
+		Rect const dark = Intersect(Rect(at.X, at.Y, OBJECT_WIDTH, OBJECT_HEIGHT), window);
+		Draw_Shape(surface, *SidebarDrawer, DarkenShapes, 0, Point2D(at.X - dark.X, at.Y - dark.Y), dark, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_DARKEN));
+	}
+
+	char const * state = super->Caption();
+	if (state != NULL) {
+		Fancy_Text_Print(state, surface, window, Point2D(at.X + TEXT_X_OFFSET, at.Y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightBlue"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_8POINT));
+	}
+	if (super->Is_Charging()) {
+		Draw_Shape(surface, *SidebarDrawer, super->Can_Place() ? RechargeClockShapes : ClockShapes, super->Anim_Stage() + 1, at, window, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_TRANSLUCENT50));
+	}
+}
+
+
 static int Pending_Count(RTTIType type, int id, TechnoTypeClass const * tech)
 {
 	FactoryClass * fptr = PlayerPtr->Fetch_Factory(type, id);
@@ -2927,15 +3004,17 @@ void Queue_Produce(RTTIType type, int id, int count)
 
 /// <summary>
 /// What a left click on a cameo whose type is not the one its strip is building does: a structure refuses
-/// while another is under way, a unit or infantry type queues the Shift count (or one) more, and otherwise
-/// production starts with the announcement.
+/// while another is under way, unless BuildingProductionQueue (Phobos) is set; a unit or infantry type, or a
+/// structure that queues, queues the Shift count (or one) more; and otherwise production starts with the
+/// announcement.
 /// </summary>
 static void Click_Cameo_Produce(RTTIType otype, int oid)
 {
 	FactoryClass const * factory = PlayerPtr->Fetch_Factory(otype, oid);
-	int const count = (otype != RTTI_BUILDINGTYPE) ? Cameo_Produce_Count(factory) : 1;
+	bool const queues = otype != RTTI_BUILDINGTYPE || Rule->IsBuildingProductionQueue;
+	int const count = queues ? Cameo_Produce_Count(factory) : 1;
 	if (factory != NULL && (factory->Is_Building() || factory->Has_Production_Target())) {
-		if (otype == RTTI_BUILDINGTYPE) {
+		if (!queues) {
 			Speak(VOX_NO_FACTORY);
 		} else {
 			Send_Produce(otype, oid, count);
@@ -2960,6 +3039,60 @@ static void Cameo_Abandon(RTTIType otype, int oid, TechnoTypeClass const * choic
 		}
 	}
 	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON, otype, oid));
+}
+
+
+/// <summary>
+/// Lists the superweapons the sidebar holds a cameo for, in the order of the strip that carries them.
+/// </summary>
+/// <param name="list">Replaced by the weapons, which are the ones the house has been granted.</param>
+void SidebarClass::Super_Cameos(std::vector<SuperWeaponType> & list)
+{
+	list.clear();
+	StripClass const & strip = Column[Which_Column(RTTI_SPECIAL, 0)];
+	for (int index = 0; index < strip.BuildableCount; index++) {
+		if (strip.Buildables[index].BuildableType == RTTI_SPECIAL && (unsigned)strip.Buildables[index].BuildableID < (unsigned)SuperWeaponTypes.Count()) {
+			list.push_back(SuperWeaponType(strip.Buildables[index].BuildableID));
+		}
+	}
+}
+
+
+/// <summary>
+/// Does what a press on a superweapon cameo does, wherever the cameo is drawn. A right press leaves
+/// targeting mode. A left press fires a weapon that is ready and needs no target, starts aiming one that does,
+/// and makes the weapon's impatient reply when it is still charging; a weapon that fires on its own ignores it.
+/// </summary>
+/// <param name="spc">The weapon the cameo stands for.</param>
+/// <param name="right">Was it the right button?</param>
+void SidebarClass::Press_Super_Weapon(SuperWeaponType spc, bool right)
+{
+	if (right) {
+		Map.IsTargettingMode = SUPER_NONE;
+		return;
+	}
+
+	if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
+		if (PlayerPtr->SuperWeapon[spc]->Can_Place()) {
+			if (PlayerPtr->SuperWeapon[spc]->Class->Keys.AutoFire && !PlayerPtr->SuperWeapon[spc]->Class->Keys.ManualFire) {
+				// The weapon fires on its own when it is ready.
+			} else if (!PlayerPtr->SuperWeapon[spc]->Class->Needs_Target()) {
+				OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, PlayerPtr->SuperWeapon[spc]->Class->HeapID, Cell(0, 0)));
+			} else {
+				Map.Place_Beacon_Mode_Control(0);
+				Map.IsTargettingMode = spc;
+				Unselect_All();
+				SuperWeaponKeys const & select = PlayerPtr->SuperWeapon[spc]->Class->Keys;
+				if (select.EvaSelectTarget.empty()) {
+					Speak(VOX_SELECT_TARGET);
+				} else if (!SuperRules::Same(select.EvaSelectTarget, "none")) {
+					Speak_Eva(select.EvaSelectTarget.c_str());
+				}
+			}
+		} else {
+			PlayerPtr->SuperWeapon[spc]->Impatient_Click();
+		}
+	}
 }
 
 
@@ -3014,40 +3147,11 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 			flags &= ~LEFTUP;
 		}
 
-		/*
-		**	A right mouse button signals "cancel".  If we are in targeting
-		**	mode then we don't want to be any more.
-		*/
 		if (flags & RIGHTPRESS) {
-			Map.IsTargettingMode = SUPER_NONE;
+			Press_Super_Weapon(spc, true);
 		}
-		/*
-		**	A left mouse press signal "activate".  If our weapon type is
-		**	available then we should activate it.
-		*/
 		if (flags & LEFTPRESS) {
-
-			if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
-				if (PlayerPtr->SuperWeapon[spc]->Can_Place()) {
-					if (PlayerPtr->SuperWeapon[spc]->Class->Keys.AutoFire && !PlayerPtr->SuperWeapon[spc]->Class->Keys.ManualFire) {
-						// The weapon fires on its own when it is ready.
-					} else if (!PlayerPtr->SuperWeapon[spc]->Class->Needs_Target()) {
-						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, PlayerPtr->SuperWeapon[spc]->Class->HeapID, Cell(0, 0)));
-					} else {
-						Map.Place_Beacon_Mode_Control(0);
-						Map.IsTargettingMode = spc;
-						Unselect_All();
-						SuperWeaponKeys const & select = PlayerPtr->SuperWeapon[spc]->Class->Keys;
-						if (select.EvaSelectTarget.empty()) {
-							Speak(VOX_SELECT_TARGET);
-						} else if (!SuperRules::Same(select.EvaSelectTarget, "none")) {
-							Speak_Eva(select.EvaSelectTarget.c_str());
-						}
-					}
-				} else {
-					PlayerPtr->SuperWeapon[spc]->Impatient_Click();
-				}
-			}
+			Press_Super_Weapon(spc, false);
 		}
 
 	} else {

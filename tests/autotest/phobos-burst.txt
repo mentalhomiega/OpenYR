@@ -1,0 +1,17 @@
+; Burst.Delays (Phobos) sets the wait after each shot of a burst, and PrimaryFireFLH.Burst<n> (Phobos) gives one burst
+; shot a mounting of its own. The overlay phobos-burst.ini gives the player's Grizzly tank a three-shot burst with
+; Burst.Delays=2,8, a primary mounting of 100,20,60 and PrimaryFireFLH.Burst1=50,-60,60. The tank force-fires at an enemy
+; power plant three cells away and stays put.
+; Expected: "fire" lines in groups of three. Within a group the second shot is 2 frames after the first and the third
+; 8 frames after the second, and the next group starts 60 to 62 frames after the third shot. Shot 0 and shot 2 leave from
+; mirror points of the 20-lepton lateral mounting; shot 1 leaves from the Burst1 mounting, further back and to the
+; other side. Without the keys the gaps are 3 to 5 frames and shot 1 mirrors shot 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-burst.txt -Seconds 60 -Filter "AUTOTEST fire|Exception"
+10 art phobos-burst.ini
+30 command CenterBase
+35 reveal
+36 firelog 1
+40 grantunit MTNK 60 30
+41 enemy GAPOWR 63 30
+60 forceattack MTNK 63 30
+260 quit

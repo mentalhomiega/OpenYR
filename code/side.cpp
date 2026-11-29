@@ -62,6 +62,11 @@ SideClass::SideClass(char const * ininame) :
 	IsHudColor(false),
 	HudColor{0, 0, 0},
 	LoadingTheme(),
+	SuperBarOnPCX(),
+	SuperBarOffPCX(),
+	SuperBarTopPCX(),
+	SuperBarCenterPCX(),
+	SuperBarBottomPCX(),
 	MultiplayerScoreBackground(),
 	MultiplayerScorePalette(),
 	MultiplayerScoreBars(),
@@ -341,6 +346,11 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 		HudColor[2] = color.Get_Blue();
 	}
 	LoadingTheme = ini.Get_String(Name(), "LoadingTheme", LoadingTheme.c_str());
+	SuperBarOnPCX = ini.Get_String(Name(), "SuperWeaponSidebar.OnPCX", SuperBarOnPCX.c_str());
+	SuperBarOffPCX = ini.Get_String(Name(), "SuperWeaponSidebar.OffPCX", SuperBarOffPCX.c_str());
+	SuperBarTopPCX = ini.Get_String(Name(), "SuperWeaponSidebar.TopPCX", SuperBarTopPCX.c_str());
+	SuperBarCenterPCX = ini.Get_String(Name(), "SuperWeaponSidebar.CenterPCX", SuperBarCenterPCX.c_str());
+	SuperBarBottomPCX = ini.Get_String(Name(), "SuperWeaponSidebar.BottomPCX", SuperBarBottomPCX.c_str());
 	MultiplayerScoreBackground = ini.Get_String(Name(), "MultiplayerScore.Background", MultiplayerScoreBackground.c_str());
 	MultiplayerScorePalette = ini.Get_String(Name(), "MultiplayerScore.Palette", MultiplayerScorePalette.c_str());
 	MultiplayerScoreBars = ini.Get_String(Name(), "MultiplayerScore.Bars", MultiplayerScoreBars.c_str());
@@ -395,6 +405,11 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHudColor);
 	stream.Serialize(HudColor);
 	stream.Serialize(LoadingTheme);
+	stream.Serialize(SuperBarOnPCX);
+	stream.Serialize(SuperBarOffPCX);
+	stream.Serialize(SuperBarTopPCX);
+	stream.Serialize(SuperBarCenterPCX);
+	stream.Serialize(SuperBarBottomPCX);
 	stream.Serialize(MultiplayerScoreBackground);
 	stream.Serialize(MultiplayerScorePalette);
 	stream.Serialize(MultiplayerScoreBars);

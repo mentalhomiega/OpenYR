@@ -34,17 +34,22 @@
 
 #include "abstype.h"
 #include "attacheffect.h"
+#include "crit.h"
+#include "effecttype.h"
+#include "shieldtype.h"
 #include "typelist.h"
 
 #include "armor.hh"
 #include "voc.hh"
 
+#include <optional>
 #include <vector>
 
 class AnimTypeClass;
 class TechnoTypeClass;
 class ParticleSystemTypeClass;
 class VoxelAnimTypeClass;
+class WeaponTypeClass;
 
 // The house a vehicle goes to when a KillDriver warhead takes its driver.
 enum KillDriverOwnerType {
@@ -79,6 +84,11 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// The damage multiplier against an armor type; 1 for a type this warhead has not read.
 		double Versus(ArmorType armor) const;
+		bool Is_Mind_Control_Removal_Silent(bool permanent) const;
+		bool Is_Decloaking_Damaged_Targets(void) const;
+		void Read_Shield_INI(CCINIClass const & ini);
+		void Read_Crit_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
 		bool Can_Force_Fire(ArmorType armor) const;
@@ -461,6 +471,46 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// UnitLost.Suppress (Ares): a unit this warhead kills does not make EVA announce a lost unit.
 		bool IsUnitLostSuppress;
+
+		// RemoveDisguise and RemoveMindControl (Phobos): a hit strips a disguise or ends conventional mind control.
+		// RemoveMindControl.Silent and DecloakDamagedTargets are 1 or 0 when set, -1 for the rules value.
+		bool IsRemoveDisguise;
+		bool IsRemoveMindControl;
+		int RemoveMindControlSilent;
+		int DecloakDamagedTargets;
+
+		// The Shield.* keys (Phobos): how the warhead treats a Phobos shield. An unset override keeps the shield type's
+		// value; the Types lists hold shield type numbers, and an empty one leaves Shield.AffectTypes to decide.
+		bool IsShieldPenetrate;
+		bool IsShieldBreak;
+		TypeList<AnimTypeClass const *> ShieldBreakAnim;
+		TypeList<AnimTypeClass const *> ShieldHitAnim;
+		bool IsShieldSkipHitAnim;
+		bool IsShieldHitFlash;
+		WeaponTypeClass * ShieldBreakWeapon;
+		std::optional<double> ShieldAbsorbPercent;
+		std::optional<double> ShieldPassPercent;
+		std::optional<int> ShieldReceivedDamageMinimum;
+		std::optional<int> ShieldReceivedDamageMaximum;
+		double ShieldReceivedDamageMinMultiplier;
+		double ShieldReceivedDamageMaxMultiplier;
+		std::vector<int> ShieldAffectTypes;
+		std::vector<int> ShieldPenetrateTypes;
+		std::vector<int> ShieldBreakTypes;
+		// The Shield.Respawn.*, Shield.SelfHealing.* and Shield.AttachTypes keys: what the warhead changes about the
+		// shields of the objects it hits.
+		ShieldModifierRules ShieldRespawn;
+		ShieldModifierRules ShieldSelfHealing;
+		ShieldAttachRules ShieldAttach;
+		// Whether the warhead attaches, removes or retimes the shield of an object it hits.
+		bool Has_Shield_Modifiers(void) const {return(ShieldRespawn.Is_Set() || ShieldSelfHealing.Is_Set() || ShieldAttach.Is_Set());}
+
+		// The Crit.* keys (Phobos): chance-based extra damage on the objects the warhead hits.
+		CritRules Crit;
+
+		// The AttachEffect.* keys (Phobos): the effects the warhead attaches to and removes from the objects it hits.
+		EffectAttachRules EffectAttach;
+		EffectSuppressRules EffectSuppress;
 
 		// DieSound.Override and VoiceDie.Override (Ares): the sound and voice an object this warhead kills plays instead of its
 		// own; VOC_NONE when set is silence.

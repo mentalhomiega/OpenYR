@@ -269,6 +269,8 @@ class InfantryTypeClass : public TechnoTypeClass
 		virtual int Fetch_Heap_ID(void) const override;
 
 		static InfantryType From_Name(char const * name);
+		// The sequence with the art name (Ready, Walk and so on), or DO_NOTHING for an unknown name.
+		static DoType Sequence_From_Name(char const * name);
 		static void Init(TheaterType ) {};
 		static InfantryTypeClass * Find_Or_Make(char const * name);
 

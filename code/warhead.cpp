@@ -39,6 +39,7 @@
 
 #include "armortypes.h"
 #include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <cstring>
 #include <string_view>
@@ -54,9 +55,12 @@
 #include "globals.h"
 #include "numparse.h"
 #include "partsys.h"
+#include "phobosrules.h"
+#include "phobostarget.h"
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
+#include "shieldtype.h"
 #include "stimer.h"
 #include "sun.h"
 #include "swizzle.h"
@@ -65,6 +69,7 @@
 #include "vanimtype.h"
 #include "vector.h"
 #include "warheadrules.h"
+#include "weapon.h"
 
 
 /// <summary>
@@ -189,6 +194,17 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	RelativeDamageInfantry(0),
 	RelativeDamageVehicles(0),
 	IsUnitLostSuppress(false),
+	IsRemoveDisguise(false),
+	IsRemoveMindControl(false),
+	RemoveMindControlSilent(-1),
+	DecloakDamagedTargets(-1),
+	IsShieldPenetrate(false),
+	IsShieldBreak(false),
+	IsShieldSkipHitAnim(false),
+	IsShieldHitFlash(true),
+	ShieldBreakWeapon(nullptr),
+	ShieldReceivedDamageMinMultiplier(1.0),
+	ShieldReceivedDamageMaxMultiplier(1.0),
 	IsDieSoundOverridden(false),
 	DieSoundOverride(VOC_NONE),
 	IsVoiceDieOverridden(false),
@@ -348,6 +364,17 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		DisableWeaponsDuration = ini.Get_Int(Name(), "DisableWeapons.Duration", DisableWeaponsDuration);
 		CellSpreadMaxAffect = ini.Get_Int(Name(), "CellSpread.MaxAffect", CellSpreadMaxAffect);
 		IsUnitLostSuppress = ini.Get_Bool(Name(), "UnitLost.Suppress", IsUnitLostSuppress);
+		IsRemoveDisguise = ini.Get_Bool(Name(), "RemoveDisguise", IsRemoveDisguise);
+		IsRemoveMindControl = ini.Get_Bool(Name(), "RemoveMindControl", IsRemoveMindControl);
+		if (ini.Is_Present(Name(), "RemoveMindControl.Silent")) {
+			RemoveMindControlSilent = ini.Get_Bool(Name(), "RemoveMindControl.Silent", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "DecloakDamagedTargets")) {
+			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
+		}
+		Read_Shield_INI(ini);
+		Read_Crit_INI(ini);
+		Read_Effect_Attach_INI(ini);
 		if (ini.Is_Present(Name(), "DieSound.Override")) {
 			IsDieSoundOverridden = true;
 			DieSoundOverride = ini.Get_VocType(Name(), "DieSound.Override", VOC_NONE);
@@ -556,6 +583,153 @@ void WarheadTypeClass::Size_Armor_Tables(void)
 
 
 // A declared armor type without its own Versus.<armor> follows its [ArmorTypes] default.
+/// <summary>
+/// Does freeing an object from mind control through this warhead skip the release sound (Phobos
+/// RemoveMindControl.Silent)? A warhead that does not set it uses [AudioVisual] RemoveMindControl.Silent, or
+/// MindControl.Permanent.ReplaceSilent when a permanent capture takes the object over.
+/// </summary>
+bool WarheadTypeClass::Is_Mind_Control_Removal_Silent(bool permanent) const
+{
+	return(PhobosRules::Set_Or(RemoveMindControlSilent, permanent ? Rule->IsMindControlPermanentReplaceSilent : Rule->IsRemoveMindControlSilent));
+}
+
+
+/// <summary>
+/// Does a hit from this warhead make a cloaked object it damages shimmer out of its cloak (Phobos
+/// DecloakDamagedTargets, [General] DecloakDamagedTargets when the warhead does not set it)?
+/// </summary>
+bool WarheadTypeClass::Is_Decloaking_Damaged_Targets(void) const
+{
+	return(PhobosRules::Set_Or(DecloakDamagedTargets, Rule->IsDecloakDamagedTargets));
+}
+
+
+// Reads the Shield.* keys (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Shield_INI(CCINIClass const & ini)
+{
+	IsShieldPenetrate = ini.Get_Bool(Name(), "Shield.Penetrate", IsShieldPenetrate);
+	IsShieldBreak = ini.Get_Bool(Name(), "Shield.Break", IsShieldBreak);
+	ShieldBreakAnim = TGet_TypeList<AnimTypeClass>(ini, Name(), "Shield.BreakAnim", ShieldBreakAnim);
+	ShieldHitAnim = TGet_TypeList<AnimTypeClass>(ini, Name(), "Shield.HitAnim", ShieldHitAnim);
+	IsShieldSkipHitAnim = ini.Get_Bool(Name(), "Shield.SkipHitAnim", IsShieldSkipHitAnim);
+	IsShieldHitFlash = ini.Get_Bool(Name(), "Shield.HitFlash", IsShieldHitFlash);
+	ShieldBreakWeapon = TGet_Class<WeaponTypeClass>(ini, Name(), "Shield.BreakWeapon", ShieldBreakWeapon);
+	if (ini.Is_Present(Name(), "Shield.AbsorbPercent")) {
+		ShieldAbsorbPercent = ini.Get_Double(Name(), "Shield.AbsorbPercent", 1.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.PassPercent")) {
+		ShieldPassPercent = ini.Get_Double(Name(), "Shield.PassPercent", 0.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.ReceivedDamage.Minimum")) {
+		ShieldReceivedDamageMinimum = ini.Get_Int(Name(), "Shield.ReceivedDamage.Minimum", INT_MIN);
+	}
+	if (ini.Is_Present(Name(), "Shield.ReceivedDamage.Maximum")) {
+		ShieldReceivedDamageMaximum = ini.Get_Int(Name(), "Shield.ReceivedDamage.Maximum", INT_MAX);
+	}
+	ShieldReceivedDamageMinMultiplier = ini.Get_Double(Name(), "Shield.ReceivedDamage.MinMultiplier", ShieldReceivedDamageMinMultiplier);
+	ShieldReceivedDamageMaxMultiplier = ini.Get_Double(Name(), "Shield.ReceivedDamage.MaxMultiplier", ShieldReceivedDamageMaxMultiplier);
+	ShieldAffectTypes = Get_Shield_Type_List(ini, Name(), "Shield.AffectTypes", ShieldAffectTypes);
+	ShieldPenetrateTypes = Get_Shield_Type_List(ini, Name(), "Shield.Penetrate.Types", ShieldPenetrateTypes);
+	ShieldBreakTypes = Get_Shield_Type_List(ini, Name(), "Shield.Break.Types", ShieldBreakTypes);
+
+	ShieldRespawn.Duration = ini.Get_Int(Name(), "Shield.Respawn.Duration", ShieldRespawn.Duration);
+	ShieldRespawn.Amount = ini.Get_Double(Name(), "Shield.Respawn.Amount", ShieldRespawn.Amount);
+	if (ini.Is_Present(Name(), "Shield.Respawn.Rate")) {
+		ShieldRespawn.Rate = (int)(ini.Get_Double(Name(), "Shield.Respawn.Rate", -1.0) * 900.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.Respawn.RestartInCombat")) {
+		ShieldRespawn.IsRestartInCombat = ini.Get_Bool(Name(), "Shield.Respawn.RestartInCombat", true);
+	}
+	ShieldRespawn.RestartInCombatDelay = ini.Get_Int(Name(), "Shield.Respawn.RestartInCombatDelay", ShieldRespawn.RestartInCombatDelay);
+	ShieldRespawn.IsRestartTimer = ini.Get_Bool(Name(), "Shield.Respawn.RestartTimer", ShieldRespawn.IsRestartTimer);
+	ShieldRespawn.Anim = TGet_TypeList<AnimTypeClass>(ini, Name(), "Shield.Respawn.Anim", ShieldRespawn.Anim);
+	ShieldRespawn.Weapon = TGet_Class<WeaponTypeClass>(ini, Name(), "Shield.Respawn.Weapon", ShieldRespawn.Weapon);
+	ShieldRespawn.Types = Get_Shield_Type_List(ini, Name(), "Shield.Respawn.Types", ShieldRespawn.Types);
+
+	ShieldSelfHealing.Duration = ini.Get_Int(Name(), "Shield.SelfHealing.Duration", ShieldSelfHealing.Duration);
+	ShieldSelfHealing.Amount = ini.Get_Double(Name(), "Shield.SelfHealing.Amount", ShieldSelfHealing.Amount);
+	if (ini.Is_Present(Name(), "Shield.SelfHealing.Rate")) {
+		ShieldSelfHealing.Rate = (int)(ini.Get_Double(Name(), "Shield.SelfHealing.Rate", -1.0) * 900.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.SelfHealing.RestartInCombat")) {
+		ShieldSelfHealing.IsRestartInCombat = ini.Get_Bool(Name(), "Shield.SelfHealing.RestartInCombat", true);
+	}
+	ShieldSelfHealing.RestartInCombatDelay = ini.Get_Int(Name(), "Shield.SelfHealing.RestartInCombatDelay", ShieldSelfHealing.RestartInCombatDelay);
+	ShieldSelfHealing.IsRestartTimer = ini.Get_Bool(Name(), "Shield.SelfHealing.RestartTimer", ShieldSelfHealing.IsRestartTimer);
+	ShieldSelfHealing.Types = Get_Shield_Type_List(ini, Name(), "Shield.SelfHealing.Types", ShieldSelfHealing.Types);
+
+	ShieldAttach.AttachTypes = Get_Shield_Type_List(ini, Name(), "Shield.AttachTypes", ShieldAttach.AttachTypes);
+	ShieldAttach.RemoveTypes = Get_Shield_Type_List(ini, Name(), "Shield.RemoveTypes", ShieldAttach.RemoveTypes);
+	ShieldAttach.IsRemoveAll = ini.Get_Bool(Name(), "Shield.RemoveAll", ShieldAttach.IsRemoveAll);
+	ShieldAttach.IsReplaceOnly = ini.Get_Bool(Name(), "Shield.ReplaceOnly", ShieldAttach.IsReplaceOnly);
+	ShieldAttach.IsReplaceNonRespawning = ini.Get_Bool(Name(), "Shield.ReplaceNonRespawning", ShieldAttach.IsReplaceNonRespawning);
+	ShieldAttach.MinimumReplaceDelay = ini.Get_Int(Name(), "Shield.MinimumReplaceDelay", ShieldAttach.MinimumReplaceDelay);
+	ShieldAttach.IsInheritStateOnReplace = ini.Get_Bool(Name(), "Shield.InheritStateOnReplace", ShieldAttach.IsInheritStateOnReplace);
+}
+
+
+// Reads the Crit.* keys (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Crit_INI(CCINIClass const & ini)
+{
+	CritRules & crit = Crit;
+	crit.Chance = ini.Get_Double(Name(), "Crit.Chance", crit.Chance);
+	if (ini.Is_Present(Name(), "Crit.ApplyChancePerTarget")) {
+		crit.ApplyChancePerTarget = ini.Get_Bool(Name(), "Crit.ApplyChancePerTarget", false) ? 1 : 0;
+	}
+	crit.ExtraDamage = ini.Get_Int(Name(), "Crit.ExtraDamage", crit.ExtraDamage);
+	if (ini.Is_Present(Name(), "Crit.ExtraDamage.ApplyFirepowerMult")) {
+		crit.ExtraDamageApplyFirepowerMult = ini.Get_Bool(Name(), "Crit.ExtraDamage.ApplyFirepowerMult", false) ? 1 : 0;
+	}
+	crit.Warhead = TGet_Class(ini, Name(), "Crit.Warhead", crit.Warhead);
+	crit.IsWarheadFullDetonation = ini.Get_Bool(Name(), "Crit.Warhead.FullDetonation", crit.IsWarheadFullDetonation);
+	crit.AffectsTarget = Get_Affected_Targets(ini, Name(), "Crit.AffectsTarget", crit.AffectsTarget);
+	crit.AffectsHouses = Get_Affected_Houses(ini, Name(), "Crit.AffectsHouse", crit.AffectsHouses);
+	crit.AffectsBelowPercent = ini.Get_Double(Name(), "Crit.AffectsBelowPercent", crit.AffectsBelowPercent);
+	crit.AffectsAbovePercent = ini.Get_Double(Name(), "Crit.AffectsAbovePercent", crit.AffectsAbovePercent);
+	crit.AnimList = TGet_TypeList<AnimTypeClass>(ini, Name(), "Crit.AnimList", crit.AnimList);
+	if (ini.Is_Present(Name(), "Crit.AnimList.PickRandom")) {
+		crit.AnimListPickRandom = ini.Get_Bool(Name(), "Crit.AnimList.PickRandom", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Crit.AnimList.CreateAll")) {
+		crit.AnimListCreateAll = ini.Get_Bool(Name(), "Crit.AnimList.CreateAll", false) ? 1 : 0;
+	}
+	crit.ActiveChanceAnims = TGet_TypeList<AnimTypeClass>(ini, Name(), "Crit.ActiveChanceAnims", crit.ActiveChanceAnims);
+	if (ini.Is_Present(Name(), "Crit.AnimOnAffectedTargets")) {
+		crit.AnimOnAffectedTargets = ini.Get_Bool(Name(), "Crit.AnimOnAffectedTargets", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Crit.SuppressWhenIntercepted")) {
+		crit.SuppressWhenIntercepted = ini.Get_Bool(Name(), "Crit.SuppressWhenIntercepted", false) ? 1 : 0;
+	}
+}
+
+
+// Reads the AttachEffect.* keys and the keys that suppress effect weapons (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.CumulativeSourceMaxCount = ini.Get_Int(Name(), "AttachEffect.CumulativeSourceMaxCount", rules.CumulativeSourceMaxCount);
+	rules.IsCumulativeRefreshAll = ini.Get_Bool(Name(), "AttachEffect.CumulativeRefreshAll", rules.IsCumulativeRefreshAll);
+	rules.IsCumulativeRefreshAllOnAttach = ini.Get_Bool(Name(), "AttachEffect.CumulativeRefreshAll.OnAttach", rules.IsCumulativeRefreshAllOnAttach);
+	rules.IsCumulativeRefreshSameSourceOnly = ini.Get_Bool(Name(), "AttachEffect.CumulativeRefreshSameSourceOnly", rules.IsCumulativeRefreshSameSourceOnly);
+	if (ini.Is_Present(Name(), "AttachEffect.ReplaceLongerDuration")) {
+		rules.ReplaceLongerDuration = ini.Get_Bool(Name(), "AttachEffect.ReplaceLongerDuration", false) ? 1 : 0;
+	}
+	rules.RemoveTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.RemoveTypes", rules.RemoveTypes);
+	rules.RemoveGroups = Get_Effect_Group_List(ini, Name(), "AttachEffect.RemoveGroups", rules.RemoveGroups);
+	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, Name(), "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
+	rules.CumulativeRemoveMaxCounts = Get_Int_Vector(ini, Name(), "AttachEffect.CumulativeRemoveMaxCounts", rules.CumulativeRemoveMaxCounts);
+	rules.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", rules.DurationOverrides);
+
+	EffectSuppressRules & suppress = EffectSuppress;
+	suppress.IsSuppressRevengeWeapons = ini.Get_Bool(Name(), "SuppressRevengeWeapons", suppress.IsSuppressRevengeWeapons);
+	suppress.SuppressRevengeWeaponsTypes = TGet_TypeList<WeaponTypeClass>(ini, Name(), "SuppressRevengeWeapons.Types", suppress.SuppressRevengeWeaponsTypes);
+	suppress.IsSuppressReflectDamage = ini.Get_Bool(Name(), "SuppressReflectDamage", suppress.IsSuppressReflectDamage);
+	suppress.SuppressReflectDamageTypes = Get_Effect_Type_List(ini, Name(), "SuppressReflectDamage.Types", suppress.SuppressReflectDamageTypes);
+	suppress.SuppressReflectDamageGroups = Get_Effect_Group_List(ini, Name(), "SuppressReflectDamage.Groups", suppress.SuppressReflectDamageGroups);
+}
+
+
 double WarheadTypeClass::Versus(ArmorType armor) const
 {
 	if (armor >= ARMOR_FIRST && armor < ARMOR_COUNT) {
@@ -731,6 +905,32 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RelativeDamageInfantry);
 	stream.Serialize(RelativeDamageVehicles);
 	stream.Serialize(IsUnitLostSuppress);
+	stream.Serialize(IsRemoveDisguise);
+	stream.Serialize(IsRemoveMindControl);
+	stream.Serialize(RemoveMindControlSilent);
+	stream.Serialize(DecloakDamagedTargets);
+	stream.Serialize(IsShieldPenetrate);
+	stream.Serialize(IsShieldBreak);
+	stream.Serialize(ShieldBreakAnim);
+	stream.Serialize(ShieldHitAnim);
+	stream.Serialize(IsShieldSkipHitAnim);
+	stream.Serialize(IsShieldHitFlash);
+	stream.Serialize(ShieldBreakWeapon);
+	stream.Serialize(ShieldAbsorbPercent);
+	stream.Serialize(ShieldPassPercent);
+	stream.Serialize(ShieldReceivedDamageMinimum);
+	stream.Serialize(ShieldReceivedDamageMaximum);
+	stream.Serialize(ShieldReceivedDamageMinMultiplier);
+	stream.Serialize(ShieldReceivedDamageMaxMultiplier);
+	stream.Serialize(ShieldAffectTypes);
+	stream.Serialize(ShieldPenetrateTypes);
+	stream.Serialize(ShieldBreakTypes);
+	stream.Serialize(ShieldRespawn);
+	stream.Serialize(ShieldSelfHealing);
+	stream.Serialize(ShieldAttach);
+	stream.Serialize(Crit);
+	stream.Serialize(EffectAttach);
+	stream.Serialize(EffectSuppress);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);
 	stream.Serialize(IsVoiceDieOverridden);

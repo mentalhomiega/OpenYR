@@ -30,7 +30,7 @@ An infantry type fires from the same point. A passenger of an open-topped transp
 
 ## Burst weapons
 
-`Y` is reversed on every second shot of a [`Burst`](/keys/burst/) weapon. A nonzero `Y` therefore gives a burst weapon two mountings, one on each side of the centerline. [How a burst alternates sides](/systems/firing-geometry/#how-a-burst-alternates-sides) covers the order and its exceptions.
+`Y` is reversed on every second shot of a [`Burst`](/keys/burst/) weapon. A nonzero `Y` therefore gives a burst weapon two mountings, one on each side of the centerline. [How a burst alternates sides](/systems/firing-geometry/#how-a-burst-alternates-sides) covers the order and its exceptions, including the `PrimaryFireFLH.Burst<n>` keys that give single shots a mounting of their own.
 
 ## Other slots and overrides
 

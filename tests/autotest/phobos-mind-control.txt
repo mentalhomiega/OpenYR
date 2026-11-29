@@ -1,0 +1,21 @@
+; MultiMindControl.ReleaseVictim, MindControl.IgnoreSize, MindControlSize and MindControlRangeLimit (Phobos) extend
+; mind control. The overlay phobos-mind-control.ini gives Yuri two control slots with ReleaseVictim, counts sizes,
+; makes the civilian truck fill two slots and frees units over 6 cells away. Yuri takes two civilians, then the
+; truck, and the truck is then driven 9 cells away.
+; Expected: "taken from" lines for CIV1 near frames 100 and 200; near frame 300 two "released CIV1" lines followed by
+; "taken from" for TRUCKA; after frame 450 a "released TRUCKA" line. Without the keys Yuri is full after the second
+; capture, so the truck is never taken and no unit is freed.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-mind-control.txt -Seconds 70 -Filter "mind control|AUTOTEST +where|Exception"
+10 rules phobos-mind-control.ini
+20 command CenterBase
+30 reveal
+40 own YURI 60 36
+41 enemy CIV1 62 36
+42 enemy CIV1 63 37
+43 enemy TRUCKA 62 38
+100 strike YURI 62 36
+200 strike YURI 63 37
+300 strike YURI 62 38
+450 move TRUCKA 69 38
+700 where TRUCKA
+720 quit

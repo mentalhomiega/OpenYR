@@ -1319,6 +1319,8 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	if (House != NULL) {
 		House->Tracking_Add(this);
 	}
+	Shield.Convert(this);
+	AttachedEffects.Phobos.Convert(this);
 	Strength = ObjectKeyRules::Converted_Strength(Strength, old_type->MaxStrength, type->MaxStrength);
 	EstimatedHealth = Strength;
 	if (type->MaxAmmo >= 0 && Ammo > type->MaxAmmo) {

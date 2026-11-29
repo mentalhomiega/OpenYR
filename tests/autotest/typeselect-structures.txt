@@ -1,0 +1,16 @@
+; The type-select key leaves out structures that do not undeploy, as Yuri's Revenge does (BuildingClass::CanBeSelectedNow,
+; 0x459C00). The player gets two power plants in view; both are selected, SelectOneLess leaves one, and a tap of T
+; (virtual-key code 84) selects the matching objects on screen.
+; Expected: the last "selected" lines list one GAPOWR. Before the fix the tap selected the second power plant too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/typeselect-structures.txt -Seconds 20 -Filter "AUTOTEST|Exception"
+30 view 60 42
+35 reveal
+40 own GAPOWR 58 42
+41 own GAPOWR 62 42
+50 select GAPOWR
+55 selected
+57 command SelectOneLess
+58 selected
+60 key 84
+65 selected
+80 quit

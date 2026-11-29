@@ -152,6 +152,7 @@ void AttachedEffectsClass::AI(TechnoClass * owner)
 		Clear();
 		return;
 	}
+	Phobos.AI(owner);
 	if (owner->IsInLimbo || owner->IsBeingWarpedOut) {
 		for (EffectStruct & effect : Effects) {
 			Update_Anim(owner, effect);
@@ -212,6 +213,7 @@ void AttachedEffectsClass::Limbo(TechnoClass * owner)
 		}
 	}
 	std::erase_if(Effects, [](EffectStruct const & effect) { return(effect.Type().IsDiscardOnEntry); });
+	Phobos.Limbo(owner);
 }
 
 
@@ -221,6 +223,7 @@ void AttachedEffectsClass::Clear(void)
 		Remove_Anim(effect);
 	}
 	Effects.clear();
+	Phobos.Clear();
 }
 
 
@@ -231,6 +234,7 @@ void AttachedEffectsClass::Detach(AbstractClass const * target)
 			effect.Anim = nullptr;
 		}
 	}
+	Phobos.Detach(target);
 }
 
 
@@ -239,6 +243,7 @@ void AttachedEffectsClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Effects);
 	stream.Serialize(SelfDelay);
 	stream.Serialize(IsSelfStarted);
+	stream.Serialize(Phobos);
 }
 
 
@@ -251,6 +256,9 @@ void AttachedEffectsClass::Compute_CRC(CRCEngine & crc) const
 	}
 	crc(SelfDelay);
 	crc(IsSelfStarted);
+	if (!Phobos.Is_Empty()) {
+		Phobos.Compute_CRC(crc);
+	}
 }
 
 
@@ -266,31 +274,39 @@ double AttachedEffectsClass::Product(double AttachEffectTypeClass::* member) con
 
 double AttachedEffectsClass::Speed_Multiplier(void) const
 {
-	return(Product(&AttachEffectTypeClass::SpeedMultiplier));
+	return(Product(&AttachEffectTypeClass::SpeedMultiplier) * Phobos.Product(&EffectTypeClass::SpeedMultiplier));
 }
 
 
 double AttachedEffectsClass::Armor_Multiplier(void) const
 {
-	return(Product(&AttachEffectTypeClass::ArmorMultiplier));
+	return(Product(&AttachEffectTypeClass::ArmorMultiplier) * Phobos.Product(&EffectTypeClass::ArmorMultiplier));
+}
+
+
+double AttachedEffectsClass::Armor_Multiplier(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker)
+{
+	double const multiplier = Armor_Multiplier();
+	return(Phobos.Is_Empty() ? multiplier : multiplier * Phobos.Hit_Armor_Multiplier(owner, warhead, attacker));
 }
 
 
 double AttachedEffectsClass::Firepower_Multiplier(void) const
 {
-	return(Product(&AttachEffectTypeClass::FirepowerMultiplier));
+	return(Product(&AttachEffectTypeClass::FirepowerMultiplier) * Phobos.Product(&EffectTypeClass::FirepowerMultiplier));
 }
 
 
 double AttachedEffectsClass::ROF_Multiplier(void) const
 {
-	return(Product(&AttachEffectTypeClass::ROFMultiplier));
+	return(Product(&AttachEffectTypeClass::ROFMultiplier) * Phobos.Product(&EffectTypeClass::ROFMultiplier));
 }
 
 
 bool AttachedEffectsClass::Is_Cloakable(void) const
 {
-	return(std::any_of(Effects.begin(), Effects.end(), [](EffectStruct const & effect) { return(effect.Type().IsCloakable); }));
+	return(std::any_of(Effects.begin(), Effects.end(), [](EffectStruct const & effect) { return(effect.Type().IsCloakable); })
+		|| Phobos.Any_Active(&EffectTypeClass::IsCloakable));
 }
 
 
@@ -307,11 +323,7 @@ void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effec
 		&& !(type.IsTemporalHidesAnim && owner->IsBeingWarpedOut);
 
 	if (show && effect.Anim == nullptr) {
-		effect.Anim = AnimClass::Held(new AnimClass(type.Animation, owner->Center_Coord()), owner);
-		if (effect.Anim != nullptr) {
-			effect.Anim->Attach_To(owner);
-			effect.Anim->Loops = UCHAR_MAX;
-		}
+		effect.Anim = Create_Status_Anim(owner, type.Animation, nullptr);
 	} else if (!show) {
 		Remove_Anim(effect);
 	}
@@ -326,12 +338,40 @@ void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effec
 
 void AttachedEffectsClass::Remove_Anim(EffectStruct & effect)
 {
-	if (effect.Anim != nullptr) {
-		if (Anims.ID(effect.Anim) < 0) {
+	Remove_Status_Anim(effect.Anim);
+}
+
+
+AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseClass const * house)
+{
+	AnimClass * const anim = AnimClass::Held(new AnimClass(type, owner->Center_Coord()), owner);
+	if (anim != nullptr) {
+		anim->Attach_To(owner);
+		anim->Loops = UCHAR_MAX;
+		anim->IsStatusEffect = true;
+		if (house != nullptr) {
+			anim->OwnerHouse = house->HeapID;
+		}
+	}
+	return(anim);
+}
+
+
+void Apply_Anim_Action(AnimClass * anim, unsigned action)
+{
+	anim->Set_Paused(action == PhobosRules::EFFECT_ANIM_PAUSED || action == PhobosRules::EFFECT_ANIM_PAUSED_TEMPORAL);
+	anim->Set_Under_Temporal(action == PhobosRules::EFFECT_ANIM_TEMPORAL || action == PhobosRules::EFFECT_ANIM_PAUSED_TEMPORAL);
+}
+
+
+void Remove_Status_Anim(AnimClass * & anim)
+{
+	if (anim != nullptr) {
+		if (Anims.ID(anim) < 0) {
 			DebugString("AttachEffect: an animation that no longer exists was still attached.\n");
 		} else {
-			effect.Anim->Delete_Me();
+			anim->Delete_Me();
 		}
-		effect.Anim = nullptr;
+		anim = nullptr;
 	}
 }

@@ -45,7 +45,7 @@ BulletTypeClass const * Exploding_Projectile(void);
 int Cell_Spread_Count(int radius);
 Cell Cell_Spread_Offset(int index);
 
-AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord);
+AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord, bool critical = false);
 void Combat_Lighting(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced=false, int disabled_channels=0);
 // Damages one cell that a lightning bolt struck, and throws debris up if the cell changed.
 void Strike_Cell_Damage(CellClass & cellptr, Coord const & coord, int damage, WarheadTypeClass const * warhead, HouseClass * owner, bool debris_over_infantry, TypeList<AnimTypeClass const *> const & debris_types, int least, int most);

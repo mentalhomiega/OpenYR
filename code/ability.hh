@@ -45,6 +45,10 @@ enum AbilityType {
 	ABILITY_PSIONICS_IMMUNE,
 	ABILITY_PROTECTED_DRIVER,
 
+	// Phobos: CRITIMMUNE grants ImmuneToCrit, and CRITCHANCE applies VeteranCritChance to the object's critical hits.
+	ABILITY_CRIT_IMMUNE,
+	ABILITY_CRIT_CHANCE,
+
 	ABILITY_COUNT,
 	ABILITY_FIRST = 0
 };

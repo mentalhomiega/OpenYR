@@ -55,6 +55,7 @@
 #include "findmake.h"
 #include "globals.h"
 #include "infatype.h"
+#include "phobostarget.h"
 #include "savestream.h"
 #include "side.h"
 #include "sun.h"
@@ -281,6 +282,14 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 			CanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", false) ? 1 : 0;
 		}
 		IsGivesBounty = ini.Get_Bool(Name(), "GivesBounty", IsGivesBounty);
+		EffectAttach.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", EffectAttach.AttachTypes);
+		EffectAttach.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", EffectAttach.DurationOverrides);
+		EffectAttach.Delays = Get_Int_Vector(ini, Name(), "AttachEffect.Delays", EffectAttach.Delays);
+		EffectAttach.InitialDelays = Get_Int_Vector(ini, Name(), "AttachEffect.InitialDelays", EffectAttach.InitialDelays);
+		EffectAttach.RecreationDelays = Get_Int_Vector(ini, Name(), "AttachEffect.RecreationDelays", EffectAttach.RecreationDelays);
+		if (ini.Is_Present(Name(), "AttachEffect.AttachOnOwnerChange")) {
+			AttachEffectAttachOnOwnerChange = ini.Get_Bool(Name(), "AttachEffect.AttachOnOwnerChange", false) ? 1 : 0;
+		}
 		IsWallOwner = ini.Get_Bool(Name(), "WallOwner", IsWallOwner);
 		IsSmartAI = ini.Get_Bool(Name(), "SmartAI", IsSmartAI);
 
@@ -518,6 +527,8 @@ void HouseTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMultiplayPassive);
 	stream.Serialize(CanBeDriven);
 	stream.Serialize(IsGivesBounty);
+	stream.Serialize(EffectAttach);
+	stream.Serialize(AttachEffectAttachOnOwnerChange);
 	stream.Serialize(IsWallOwner);
 	stream.Serialize(IsSmartAI);
 	stream.Serialize(VeteranInfantry);

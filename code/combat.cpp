@@ -694,7 +694,7 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
  * HISTORY:                                                                                    *
  *   05/19/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord)
+AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord, bool critical)
 {
 	enum {
 		DAMAGE_PER_SPLASH_ANIM = 35,
@@ -721,12 +721,15 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 		return(Rule->WeatherConBoltExplosion);
 	}
 
-	if (warhead->ExplosionSet.Count()) {
-		if (warhead->Is_EM_Pulse()) {
-			return(warhead->ExplosionSet[Random_Pick(0, warhead->ExplosionSet.Count() - 1)]);
+	// A Phobos critical hit takes the animation from Crit.AnimList instead of AnimList.
+	bool const crit_list = critical && warhead->Crit.Replaces_Blast_Anim();
+	TypeList<AnimTypeClass const *> const & set = crit_list ? warhead->Crit.AnimList : warhead->ExplosionSet;
+	if (set.Count()) {
+		if (warhead->Is_EM_Pulse() || (crit_list && PhobosRules::Set_Or(warhead->Crit.AnimListPickRandom, false))) {
+			return(set[Random_Pick(0, set.Count() - 1)]);
 		}
-		int val = std::max(0, std::min(damage, DAMAGE_PER_EXPLOSION_ANIM * warhead->ExplosionSet.Count() - 1));
-		return(warhead->ExplosionSet[val / DAMAGE_PER_EXPLOSION_ANIM]);
+		int val = std::max(0, std::min(damage, DAMAGE_PER_EXPLOSION_ANIM * set.Count() - 1));
+		return(set[val / DAMAGE_PER_EXPLOSION_ANIM]);
 	}
 
 	return(NULL);

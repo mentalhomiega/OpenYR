@@ -43,10 +43,34 @@ keys:
   - SpawnDelay
   - Speed
   - Splits
+  - Splits.TargetingDistance
+  - Splits.TargetCellRange
+  - Airburst.RandomClusters
+  - Airburst.TargetAsSource
+  - AirburstWeapon.SourceScatterMin
+  - AirburstWeapon.SourceScatterMax
   - Trailer
   - VeryHigh
   - Voxel
 related:
+  - type: key
+    id: Splits.TargetingDistance.Cylindrical
+    scope: bullettype
+  - type: key
+    id: Splits.AllowRepeatTargets
+    scope: bullettype
+  - type: key
+    id: Splits.UseWeaponTargeting
+    scope: bullettype
+  - type: key
+    id: Airburst.UseCluster
+    scope: bullettype
+  - type: key
+    id: Airburst.TargetAsSource.SkipHeight
+    scope: bullettype
+  - type: key
+    id: AirburstWeapon.ApplyFirepowerMult
+    scope: bullettype
   - type: system
     id: firing-geometry
   - type: system
@@ -270,11 +294,29 @@ An ordinary projectile repeats its whole detonation `Cluster` times. The first b
 A splitting projectile detonates once and then releases `Cluster` bomblets of its [`AirburstWeapon`](/keys/airburstweapon/). The split runs in this order, which decides what a bomblet can still target:
 
 1. The carrier's blast, explosion and lighting flash happen.
-2. The candidate list is built from the objects within five cells of the carrier's target, or of the carrier itself when its target is a cell. Objects the carrier's blast destroyed are already gone.
+2. The candidate list is built from the objects within five cells, or [`Splits.TargetingDistance`](/keys/splits.targetingdistance/), of the carrier's target, or of the carrier itself when its target is a cell. Objects the carrier's blast destroyed are already gone.
 3. Each bomblet keeps the carrier's target at the [`RetargetAccuracy`](/keys/retargetaccuracy/) chance, and otherwise draws from the list.
 4. The bomblets are created at the carrier's position, pointing straight down. That position ignores the 32-lepton move onto the target.
 
 An `Airburst=yes` projectile that does not split detonates once and then fires its `AirburstWeapon` once at each of the nine cells around the burst, with the weapon's `Damage` as written.
+
+### Phobos cluster keys
+
+These Phobos keys change the bomblets of a splitting or `Airburst=yes` projectile. A projectile that sets none of them, with none of their `[CombatDamage]` defaults set, behaves as described above.
+
+| Key | What it changes |
+| --- | --- |
+| [`Splits.TargetingDistance`](/keys/splits.targetingdistance/) | The five-cell candidate distance |
+| [`Splits.TargetingDistance.Cylindrical`](/keys/splits.targetingdistance.cylindrical/#scope-bullettype) | Leaves height out of that distance |
+| [`Splits.TargetCellRange`](/keys/splits.targetcellrange/) | The three-cell reach of the random cell targets; below 0, no cells |
+| [`Splits.AllowRepeatTargets`](/keys/splits.allowrepeattargets/#scope-bullettype) | Bomblets cycle through the candidates instead of using each once |
+| [`Splits.UseWeaponTargeting`](/keys/splits.useweapontargeting/#scope-bullettype) | Only objects the `AirburstWeapon` could target are candidates |
+| [`Airburst.UseCluster`](/keys/airburst.usecluster/#scope-bullettype) | An Airburst fires at only `Cluster` of its cells, picked evenly or with [`Airburst.RandomClusters`](/keys/airburst.randomclusters/) at random |
+| [`Airburst.TargetAsSource`](/keys/airburst.targetassource/) | Bomblets start at their targets, at the projectile's height with [`Airburst.TargetAsSource.SkipHeight`](/keys/airburst.targetassource.skipheight/#scope-bullettype) |
+| [`AirburstWeapon.SourceScatterMin`](/keys/airburstweapon.sourcescattermin/) and [`AirburstWeapon.SourceScatterMax`](/keys/airburstweapon.sourcescattermax/) | Bomblets start a random distance away |
+| [`AirburstWeapon.ApplyFirepowerMult`](/keys/airburstweapon.applyfirepowermult/#scope-bullettype) | Bomblets carry the firer's firepower |
+
+A candidate is still any object placed on the map that has finished entering it and has strength left; Phobos also leaves out sinking objects. Phobos also tests the carrier's own projectile `AA` and the warhead's house keys when `Splits.UseWeaponTargeting` is off; this engine does not. The Phobos keys `AirburstWeapon.UseFiringEffects`, `AirburstWeapon.HeadToTarget` and `AirburstWeapon.RadialFireSegments` are not read, so bomblets show no firing animation or sound and start pointing down.
 
 ## Where a projectile's artwork is read from
 

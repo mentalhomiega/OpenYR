@@ -21,7 +21,13 @@ class ShapeSet;
 
 #include "_weapon.h"
 #include "attacheffect.h"
+#include "autodeath.h"
+#include "effecttype.h"
 #include "classids.h"
+#include "forceweapon.h"
+#include "interceptor.h"
+#include "lasertrail.h"
+#include "passengerdeletion.h"
 #include "objtype.h"
 #include "typelist.h"
 
@@ -93,6 +99,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// that are not allied with its owner.
 		int RadarJamRadius;
 		static bool RadarJammersExist;
+		// Whether any type has been read with Interceptor=yes; such an object can hold a projectile as its target.
+		static bool InterceptorsExist;
 
 		// A PipsDrawForAll=yes object shows its pips to every player, not only its owner's allies.
 		bool IsPipsDrawForAll;
@@ -373,6 +381,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		// An ImmuneToAbduction type (Ares) is never taken aboard by an Abductor weapon, which damages it as any other weapon does.
 		bool IsImmuneToAbduction;
 
+		// ImmuneToCrit (Phobos): Crit.* critical hits never land on the type.
+		bool IsImmuneToCrit;
+		// VeteranCritChance (Phobos): the critical hit chance multiplier with the CRITCHANCE ability; unset follows [General].
+		std::optional<double> VeteranCritChance;
+
 		// Does any weapon slot of the type, elite ones included, hold an Abductor weapon?
 		bool Has_Abductor_Weapon(void) const;
 
@@ -462,6 +475,15 @@ class TechnoTypeClass : public ObjectTypeClass
 		// How far above the object a mind control link line ends, in leptons.
 		int LeptonMindControlOffset;
 
+		// Phobos mind control keys. For a controller: MindControlRangeLimit, in cells, frees a unit farther away when
+		// above 0; MindControl.IgnoreSize, MindControlLink.VisibleToHouse and MultiMindControl.ReleaseVictim are -1
+		// for the [General] value. For a unit taken: MindControlSize, the control slots it fills.
+		double MindControlRangeLimit;
+		int MindControlIgnoreSize;
+		int MindControlLinkVisibleToHouse;
+		int MultiMindControlReleaseVictim;
+		int MindControlSize;
+
 		/*
 		 * A teleporter survives the chronosphere even when organic. A teleporting vehicle
 		 * also drives wherever it is sent, carrying its own locomotor, except onto the dock
@@ -533,6 +555,26 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The effect this object attaches to itself (Ares AttachEffect).
 		AttachEffectTypeClass AttachEffect;
+
+		// The AutoDeath.* keys (Phobos).
+		AutoDeathRules AutoDeath;
+
+		// The Interceptor.* keys (Phobos).
+		InterceptorRules Interceptor;
+
+		// The ForceWeapon.* and ForceAAWeapon.* keys (Phobos).
+		ForceWeaponRules ForceWeapon;
+
+		// The PassengerDeletion.* keys (Phobos).
+		PassengerDeletionRules PassengerDeletion;
+
+		// The AttachEffect.AttachTypes effects this object keeps on itself (Phobos), with their durations and delays.
+		EffectAttachRules EffectAttach;
+
+		// RevengeWeapon (Phobos): the weapon set off on the object that destroys this one, when RevengeWeapon.AffectsHouse
+		// allows that object's owner.
+		WeaponTypeClass * RevengeWeapon = nullptr;
+		unsigned RevengeWeaponHouses = PhobosRules::HOUSE_ALL;
 
 		// Whether grinding this object in a reverse engineering building teaches its type (Ares CanBeReversed).
 		bool IsCanBeReversed;
@@ -706,6 +748,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// Where the second of a pair of spawned missiles leaves, relative to the object's center.
 		TPoint3D<int> SecondSpawnOffset;
 
+		// The art's LaserTrail0, LaserTrail1 and later entries (Phobos): the laser trails an object of this type draws.
+		std::vector<LaserTrailMount> LaserTrails;
+
 		// The object is launched by a spawner; a MissileSpawn one flies as a missile and is spent on impact.
 		bool IsSpawned;
 		bool IsMissileSpawn;
@@ -855,6 +900,14 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The passengers of an open-topped transport fire from inside it; OpenTransportWeapon picks their weapon there.
 		bool IsOpenTopped;
 		int OpenTransportWeapon;
+		// OpenTopped.IgnoreRangefinding (Phobos): 1 or 0 when set, -1 for the [General] value. With it, an open-topped
+		// transport keeps its own weapon range instead of its passengers' shortest.
+		int OpenToppedIgnoreRangefinding;
+		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos): 1 or 0 when set, -1 for
+		// the [General] value. With the first, passengers that fire out take the range modifiers of this transport's attached
+		// effects in place of their own; with the second, they hold fire while a DisableWeapons effect holds this transport's.
+		int OpenToppedUseTransportRangeModifiers;
+		int OpenToppedCheckTransportDisableWeapons;
 
 		/*
 		**	If this is a transporter object (e.g., hovercraft, chinook, APC), then this
@@ -1018,6 +1071,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		 */
 		int CameoSortOrder;
 
+		// CameoPriority (Phobos): in Yuri's Revenge's sidebar order, a greater value goes first, before any other rule.
+		int CameoPriority;
+
 		/*
 		**	The number of animation frames allotted to rotation is specified here.
 		**	For an object that has no rotation, this value will be 1. For normal
@@ -1130,6 +1186,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The passenger seats of an open-topped transport, AlternateFLH0 to AlternateFLH4, and one more for each seat
 		// beyond five that Passengers allows (Ares). Weapon index -1 reads seat 1, the first entry, in TechnoClass::Weapon_FLH.
 		std::vector<TPoint3D<int>> AlternativeFLH;
+
+		// The <weapon>FLH.Burst<n> mountings (Phobos), at index slot * 2 plus 1 for the elite weapon, each listing a
+		// mounting per burst shot. Empty unless the art names one.
+		std::vector<std::vector<TPoint3D<int>>> BurstFLH;
 
 		/*
 		 * If this object cannot be harmed by another object of its own type and house, then
@@ -1425,6 +1485,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		*/
 		bool IsExploding;
 
+		// Explodes.KillPassengers (Phobos): 1 or 0 when set, -1 for the [General] value.
+		int ExplodesKillPassengers = -1;
+
 		/*
 		 * If this object never chooses targets for itself while a human player owns it, then
 		 * this flag will be true. The threat scan gives up immediately, so the object fires
@@ -1561,6 +1624,8 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		WeaponDataStruct const * Get_Weapon(int which) const;
 		WeaponDataStruct const * Get_Elite_Weapon(int which) const;
+		// The mounting a burst shot fires from, counting shots from 0, or NULL when the art names none for that shot.
+		TPoint3D<int> const * Burst_FLH(int which, bool elite, int burst) const;
 		Coord Particle_System_Offset(void) const;
 		bool Has_Multiple_Turrets(void) const { return(TurretCount > 0); }
 
@@ -1619,6 +1684,10 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// LowSelectionPriority (Phobos): a drag selection leaves this object out when it also catches one without the flag.
 		bool IsLowSelectionPriority;
+		// NoManualMove (Phobos): the player cannot order this object to move, nor a structure of this type to undeploy.
+		bool IsNoManualMove;
+		// ShieldType (Phobos): the number of the shield type an object of this type starts with, or -1 for none.
+		int ShieldType;
 
 		// The art Palette: a palette file (without extension) the object is drawn with in place of its house colour scheme palette; empty for none.
 		std::string PaletteName;
@@ -1638,6 +1707,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Bounty_INI(CCINIClass const & ini);
 		void Read_Insignia_INI(CCINIClass const & ini);
 		void Read_Attach_Effect_INI(CCINIClass const & ini);
+		void Read_AutoDeath_INI(CCINIClass const & ini);
+		void Read_Interceptor_INI(CCINIClass const & ini);
+		void Read_Force_Weapon_INI(CCINIClass const & ini);
+		void Read_Passenger_Deletion_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		void Read_Spawns_INI(CCINIClass const & ini);
 		void Read_Jumpjet_INI(CCINIClass const & ini);
 		void Read_Airstrike_INI(CCINIClass const & ini);
@@ -1654,4 +1728,5 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Sounds_INI(CCINIClass const & ini);
 		void Read_Art_INI(void);
 		void Read_Weapon_FLH_INI(void);
+		void Read_Burst_FLH_INI(int slot, char const * key);
 };

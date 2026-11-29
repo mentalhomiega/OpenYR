@@ -33,8 +33,10 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "abstype.h"
+#include "effecttype.h"
 #include "rgb.h"
 #include "typelist.h"
 
@@ -48,6 +50,9 @@ class AnimTypeClass;
 class WarheadTypeClass;
 class BulletTypeClass;
 class ShapeSet;
+class HouseClass;
+class AbstractClass;
+class TechnoClass;
 
 
 /**********************************************************************
@@ -104,6 +109,29 @@ class WeaponTypeClass : public AbstractTypeClass
 
 		// Strafing.Shots (Phobos): shots an aircraft fires in one strafing run with this weapon, at least 1.
 		int StrafingShots;
+		// Burst.Delays (Phobos): frames after each burst shot, the last value repeating for later shots. Empty, or a
+		// negative value, keeps the stock delay for that shot.
+		TypeList<int> BurstDelays;
+		// CanTarget and CanTargetHouses (Phobos): the targets and target houses the weapon may fire at, as PhobosRules
+		// AffectedTarget and AffectedHouse flags. Both default to all.
+		unsigned CanTarget;
+		unsigned CanTargetHouses;
+		// IsSingleColor (Phobos): a laser drawn as a house colored one, in LaserInnerColor.
+		bool IsSingleColor;
+		// AreaFire.Target (Phobos): where an AreaFire weapon strikes, as a PhobosRules::AreaFireTarget.
+		unsigned AreaFireTarget;
+		// ExtraWarheads (Phobos): warheads that go off after the main one where the projectile bursts, each with its
+		// damage, chance and kind of detonation; with RollChances, each roll that succeeds picks one of them by
+		// RandomWeights<n> instead.
+		TypeList<WarheadTypeClass const *> ExtraWarheads;
+		std::vector<int> ExtraWarheadsDamageOverrides;
+		std::vector<double> ExtraWarheadsDetonationChances;
+		std::vector<int> ExtraWarheadsFullDetonation;
+		std::vector<double> ExtraWarheadsRollChances;
+		std::vector<std::vector<int>> ExtraWarheadsRandomWeights;
+		// The AttachEffect.* keys (Phobos): the effects a shot attaches to and removes from the object it is fired at.
+		EffectAttachRules EffectAttach;
+		EffectRequirementRules EffectRequire;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
@@ -254,6 +282,15 @@ class WeaponTypeClass : public AbstractTypeClass
 		int WaveReverseAircraft;
 		int WaveReverseOthers;
 		bool Wave_Is_Reversed_Against(int rtti) const;
+		// The Burst.Delays frames after the given number of burst shots, or -1 for the stock delay.
+		int Burst_Delay(int shots_fired) const;
+		// Whether CanTarget or CanTargetHouses leaves out anything.
+		bool Has_Target_Filter(void) const;
+		void Read_Extra_Warheads_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
+		void Read_Effect_Requirement_INI(CCINIClass const & ini);
+		// Whether CanTarget, CanTargetHouses and the AttachEffect.Required* and Disallowed* keys let the firer shoot at the target.
+		bool Allows_Target(TechnoClass const * firer, AbstractClass const * target) const;
 
 		// Cursor.Attack and Cursor.AttackOutOfRange (Ares): the mouse cursor names for a target in range and out of range.
 		std::string CursorAttack;

@@ -16,6 +16,31 @@ keys:
   - SidebarCameoText
   - SidebarSorting
   - SortCameoAsBaseDefense
+  - SuperWeaponSidebar
+  - SuperWeaponSidebar.Allow
+  - SuperWeaponSidebar.AllowByDefault
+  - SuperWeaponSidebar.BottomPCX
+  - SuperWeaponSidebar.CameoHeight
+  - SuperWeaponSidebar.CenterPCX
+  - SuperWeaponSidebar.Interval
+  - SuperWeaponSidebar.LeftOffset
+  - SuperWeaponSidebar.Max
+  - SuperWeaponSidebar.MaxColumns
+  - SuperWeaponSidebar.OffPCX
+  - SuperWeaponSidebar.OnPCX
+  - SuperWeaponSidebar.PriorityHouses
+  - SuperWeaponSidebar.Pyramid
+  - SuperWeaponSidebar.RequiredHouses
+  - SuperWeaponSidebar.TopPCX
+  - SuperWeaponSidebarKeysEnabled
+  - ToggleSuperWeaponSidebarKeyEnabled
+  - PowerDelta.Show
+  - PowerDelta.ConditionYellow
+  - PowerDelta.ConditionRed
+  - HarvesterCounter.Show
+  - HarvesterCounter.Label
+  - HarvesterCounter.ConditionYellow
+  - HarvesterCounter.ConditionRed
   - UseCameoSortOrder
 related:
   - type: system
@@ -62,14 +87,16 @@ Each type goes to one tab:
 
 Each new cameo is inserted before the first cameo on its strip that it sorts ahead of, so a strip stays in the same order whatever order its cameos were added in. Two cameos are compared on each of the following in turn, and the first difference decides:
 
-1. **Superweapons** come before everything else. Among superweapons, the shorter [`RechargeTime=`](/keys/rechargetime/) comes first.
-2. **The player's side.** A type whose [`AIBasePlanningSide=`](/keys/aibaseplanningside/) is the player's side comes before one whose value is not.
-3. **Ground, air, water**, on the vehicle strip: ground vehicles, then types with [`ConsideredAircraft=yes`](/keys/consideredaircraft/), then [`Naval=yes`](/keys/naval/) types. Every AircraftType counts as an aircraft unless it sets `ConsideredAircraft=no`.
-4. **[`TechLevel=`](/keys/techlevel/#scope-aircrafttype)**, lowest first.
-5. **Cost** to the player, after the country's cost modifiers, lowest first.
-6. **Name**, the name the player sees, in character-code order.
+1. **[`CameoPriority=`](/keys/cameopriority/)**, highest first. A type or superweapon that does not set it has 0.
+2. **Superweapons** come before every other type. Among superweapons, the shorter [`RechargeTime=`](/keys/rechargetime/) comes first.
+3. **The player's side.** A type whose [`AIBasePlanningSide=`](/keys/aibaseplanningside/) is the player's side comes before one whose value is not.
+4. **Ground, air, water**, on the vehicle strip: ground vehicles, then types with [`ConsideredAircraft=yes`](/keys/consideredaircraft/), then [`Naval=yes`](/keys/naval/) types. Every AircraftType counts as an aircraft unless it sets `ConsideredAircraft=no`.
+5. **[`TechLevel=`](/keys/techlevel/#scope-aircrafttype)**, lowest first.
+6. **Cost** to the player, after the country's cost modifiers, lowest first. Superweapons skip this and the three rules before it.
+7. **Type ID**, only with [`SortCameoByName=yes`](/keys/sortcameobyname/): the section name, in character-code order.
+8. **Name**, the name the player sees, in character-code order.
 
-When two cameos tie on all six, the one added later goes first.
+When two cameos tie on all of these, the one added later goes first.
 
 [`UseCameoSortOrder=yes`](/keys/usecameosortorder/) replaces this order with one set by the rules alone. Entries are then compared on each of the following in turn, and no two entries can tie on all four:
 
@@ -248,6 +275,32 @@ The two buttons above the radar pane are diplomacy on the left and options on th
 ### The mode buttons
 
 The two buttons above the tabs toggle the same modes as [Repair Mode](/commands/togglerepair/) and [Sell Mode](/commands/togglesell/), in that order from the left. Clicking either one plays `GUIMainButtonSound`. [Power Mode](/commands/togglepower/) and [Waypoint Mode](/commands/waypointmode/) have no button and are reached only through their commands.
+
+## The superweapon sidebar
+
+With [`SuperWeaponSidebar=yes`](/keys/superweaponsidebar/) in the `[Sidebar]` section of UIMD.INI, the local player's superweapon cameos are also drawn in columns at the left of the map area, in the classic and the modern interface. The cameos on the second tab stay where they are. The column is not drawn for an observer or while the sidebar is closed with Tab.
+
+A weapon is listed when the sidebar holds its cameo and its type allows it. [`SuperWeaponSidebar.Allow`](/keys/superweaponsidebar.allow/) decides, and a weapon that does not say follows [`SuperWeaponSidebar.AllowByDefault`](/keys/superweaponsidebar.allowbydefault/). A weapon whose [`SuperWeaponSidebar.RequiredHouses`](/keys/superweaponsidebar.requiredhouses/) is not empty is listed only for the countries in it. The list keeps the order of the second tab, except that weapons whose [`SuperWeaponSidebar.PriorityHouses`](/keys/superweaponsidebar.priorityhouses/) name the player's country come first.
+
+Each cameo is 60 pixels wide and 48 tall and shows the weapon's cameo with the same charge clock, caption and darkening as on the tab. The first cameo's top left corner is 2 pixels from the top left of the map area in the classic interface and 6 in the modern one, below the toggle button and the top picture when the side has them. The columns end above the command bar, and the whole column area is at most a third of the map area wide.
+
+- A column holds [`SuperWeaponSidebar.Max`](/keys/superweaponsidebar.max/) cameos in its first column, or as many as fit the height when that is 0. With [`SuperWeaponSidebar.Pyramid=yes`](/keys/superweaponsidebar.pyramid/) each later column holds one fewer; with `no` each holds the same number.
+- Cameos fill the first column from the top, then the next column. At most [`SuperWeaponSidebar.MaxColumns`](/keys/superweaponsidebar.maxcolumns/) columns are used, fewer when the width does not allow them. A cameo that fits in no column is not shown.
+- A cameo's rows are [`SuperWeaponSidebar.CameoHeight`](/keys/superweaponsidebar.cameoheight/) pixels apart. Columns are 60 pixels wide plus [`SuperWeaponSidebar.Interval`](/keys/superweaponsidebar.interval/), and a cameo sits [`SuperWeaponSidebar.LeftOffset`](/keys/superweaponsidebar.leftoffset/) pixels inside its column.
+
+A side can add pictures, named in its own section in the rules. [`SuperWeaponSidebar.TopPCX`](/keys/superweaponsidebar.toppcx/), [`SuperWeaponSidebar.CenterPCX`](/keys/superweaponsidebar.centerpcx/) and [`SuperWeaponSidebar.BottomPCX`](/keys/superweaponsidebar.bottompcx/) are drawn at the left edge of each column that holds a cameo: the top above the first cameo, the middle at every row and the bottom below the last. [`SuperWeaponSidebar.OnPCX`](/keys/superweaponsidebar.onpcx/) and [`SuperWeaponSidebar.OffPCX`](/keys/superweaponsidebar.offpcx/) are the toggle button in the top left corner of the area, shown while the cameos are shown and hidden. A left click on it hides every cameo, and the button stays so that another click shows them again. The setting is not saved.
+
+A left click on a cameo does what a left click on the weapon's cameo on the second tab does, and a right click cancels aiming. Moving the mouse over a cameo shows the weapon's name to its right. The cameos, the pictures and the toggle button take clicks, so the map does not select or order under them, and the pointer is the normal arrow over them. The gaps between columns pass clicks to the map.
+
+With [`SuperWeaponSidebarKeysEnabled=yes`](/keys/superweaponsidebarkeysenabled/) in `[GlobalControls]`, the commands [`SuperWeaponSidebarFire1`](/commands/superweaponsidebarfire1/) to [`SuperWeaponSidebarFire10`](/commands/superweaponsidebarfire10/) fire the first ten listed weapons. With [`ToggleSuperWeaponSidebarKeyEnabled=yes`](/keys/togglesuperweaponsidebarkeyenabled/), [`ToggleSuperWeaponSidebar`](/commands/togglesuperweaponsidebar/) hides and shows the cameos.
+
+## The power and harvester counters
+
+Two optional readouts show beside the credits. Both are off until UIMD.INI turns them on in `[Sidebar]`, and neither is drawn for an observer or while the sidebar is closed. In the classic interface they are printed at the two ends of the credit readout, power at the left and harvesters at the right. In the modern interface they are printed along the bottom of the radar pane, power at the left and harvesters at the right.
+
+[`PowerDelta.Show=yes`](/keys/powerdelta.show/) shows the power the local player makes minus the power its structures use, with a plus sign when it is zero or more. The number is green while the power used is no more than [`PowerDelta.ConditionYellow`](/keys/powerdelta.conditionyellow/) of the power made, yellow above that, and red above [`PowerDelta.ConditionRed`](/keys/powerdelta.conditionred/). It is yellow when nothing is made and nothing is used, and grey while a power blackout is running.
+
+[`HarvesterCounter.Show=yes`](/keys/harvestercounter.show/) shows the harvesters at work and all harvesters as `active/total`, after the text of [`HarvesterCounter.Label`](/keys/harvestercounter.label/) when it is set. The count covers the player's vehicles whose type has [`Harvester=yes`](/keys/harvester/) or [`Enslaves=`](/keys/enslaves/). One is at work while its mission is harvest, return, unload, move or enter, and the count is taken twice a second. The number is red when the harvesters at work are [`HarvesterCounter.ConditionRed`](/keys/harvestercounter.conditionred/) of the total or fewer, yellow when they are [`HarvesterCounter.ConditionYellow`](/keys/harvestercounter.conditionyellow/) of the total or fewer, and green otherwise.
 
 ## The command bar
 

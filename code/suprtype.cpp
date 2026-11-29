@@ -94,6 +94,8 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const * ininame) :
 	RechargeTime(4500),
 	CameoData(NULL),
 	CameoSortOrder(0),
+	CameoPriority(0),
+	SuperBarAllow(-1),
 	Action(ACTION_NONE),
 	StartSound(VOC_NONE),
 	SpecialSound(VOC_NONE),
@@ -172,6 +174,10 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Type);
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
+	stream.Serialize(CameoPriority);
+	stream.Serialize(SuperBarAllow);
+	stream.Serialize(SuperBarPriorityHouses);
+	stream.Serialize(SuperBarRequiredHouses);
 	stream.Serialize(Action);
 	stream.Serialize(StartSound);
 	stream.Serialize(SpecialSound);
@@ -296,6 +302,12 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 			if (type != SUPER_NONE) PreDependent = type;
 		}
 		CameoSortOrder = ini.Get_Int(IniName, "CameoSortOrder", CameoSortOrder);
+		CameoPriority = ini.Get_Int(IniName, "CameoPriority", CameoPriority);
+		if (ini.Is_Present(IniName, "SuperWeaponSidebar.Allow")) {
+			SuperBarAllow = ini.Get_Bool(IniName, "SuperWeaponSidebar.Allow", SuperBarAllow != 0) ? 1 : 0;
+		}
+		SuperBarPriorityHouses = ini.Get_House_List(IniName, "SuperWeaponSidebar.PriorityHouses", SuperBarPriorityHouses);
+		SuperBarRequiredHouses = ini.Get_House_List(IniName, "SuperWeaponSidebar.RequiredHouses", SuperBarRequiredHouses);
 		Range = (float)ini.Get_Float(IniName, "Range", Range);
 		LineMultiplier = ini.Get_Int(IniName, "LineMultiplier", LineMultiplier);
 

@@ -57,6 +57,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `musicopen <n>` | Opens the n-th custom track's stream at no volume, counting from 0, logs `opened` or `failed`, and closes it |
 | `perflog <0\|1>` | Turns the once-a-second Perf lines on or off, as `PerfLog=` under `[Options]` does. The format is in [PERFORMANCE.md](PERFORMANCE.md) |
 | `perfwindow <start\|report> [name]` | `start` marks the start of a window. `report` logs `AUTOTEST perfwindow <name> <ms> ms frames N avg A worst W stall S presents P gap avg G worst H`: the game frame intervals and the gaps between presents recorded since the mark, in milliseconds, with the stall, the time the frames take beyond the window's median frame, as the `Pacing` and `Perf gap` lines measure them. Recording must be on (`perflog 1`). The numbers depend on the machine |
+| `firelog <0\|1>` | `1` writes `AUTOTEST fire frame <n> <type> weapon <weapon> burst <i> from x,y,z at <target>` each time an object fires a projectile: the game frame, the shot's place in its burst counting from 0, the point the projectile starts from, and the target's type, or `cell`. `0` stops the lines |
 | `missiontext <text>` | Shows the whole rest of the line (spaces kept) in the message list for ten seconds, as a mission's text action does, and logs `AUTOTEST message "<text>"` |
 | `showfps <0\|1>` | Sets the `ShowFPS` option |
 | `fpslayout` | Logs `AUTOTEST fpslayout counts <row> messages <row> overlap <0\|1>`: the row where the `ShowFPS` counts start, the row below the message list (0 when it is empty), and whether the counts start above that row. `tests/autotest/fps-counter-messages.txt` expects overlap 0 |
@@ -120,6 +121,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `aistrike <TypeID> x y` | the computer players' objects of that type attack what stands on that cell, as strike does for the player's |
 | `cameopcx <TypeID>` | writes the PCX cameo name the sidebar draws for the type, and whether its alternate cameo is showing |
 | `wrench <TypeID> <House>` | writes each structure of that type, whoever owns it, with its owner, whether it is repairing, and whether the named house sees its repair wrench when the cell is not shrouded (`EnemyWrench`) |
+| `radial <TypeID>` | writes each structure of that type with its owner and whether the player sees its radial indicator (`BuildingClass::Is_Radial_Indicator_Shown`) |
+| `canmove <TypeID>` | writes whether each of the player's objects of that type on the map takes a move order from the player (`TechnoClass::Can_Player_Move`); for a structure, whether it can undeploy |
 | `attackvoice <TypeID> x y` | writes the weapon-specific reply each of the player's objects of that type gives to an order to attack what stands on the cell (`VoiceIFVRepair`, the weapon attack voices), or `none` when its `VoiceAttack` answers |
 | `exp <TypeID>` | writes the experience of the player's objects of that type |
 | `fall <TypeID> <height>` | puts the player's objects of that type that high in the air, falling, with or without a parachute as the type's animations decide |
@@ -209,6 +212,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `animpalette <TypeID>` | Writes each live animation of that type with its `CustomPalette` key, whether the palette file was found, whether an AttachEffect or a cell holds it, and whether it draws through the palette's converter |
 | `voxelfile <NAME.VXL>` | Loads the voxel file the way a unit type does and writes one line per layer with its size and its number of voxels. With `StockArtFixes=yes`, `LTNKBARL.VXL` layer 0 has 0 voxels instead of 178 (`tests/autotest/lasher-barrel-fix.txt`) |
 | `buildingpalette <TypeID> x y` | Writes the building of that type on that cell with its art `Palette` key, the palette file that key names in this theater, and whether it draws through that palette, the terrain palette or its house colour scheme (`palette`, `terrain`, `house`). It writes `no building` when the cell holds none or one of another type |
+| `lasers` | Writes one `laser` line for each live laser beam: whether it is drawn as a house colored beam, its line count, whether it is drawn as a supported beam, and its inner color |
 | `beams` | Writes the emissive mask strength of each live electric bolt and laser beam, one `beam` line each, and nothing while there are none |
 | `beacon place x y` | Queues a beacon for the player on that cell, as a click in beacon mode does. In a network game the other copies place it too |
 | `beacon select x y` | Selects the beacon within 128 leptons of that cell's centre, or writes that none is there. Clears the unit selection |

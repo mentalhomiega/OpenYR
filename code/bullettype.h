@@ -15,6 +15,8 @@
 
 #include "objtype.h"
 
+#include <vector>
+
 #include "bullet.hh"
 #include "scheme.hh"
 
@@ -206,10 +208,25 @@ class BulletTypeClass : public ObjectTypeClass
 
 		/*
 		 * This is the number of separate detonations this projectile produces. An ordinary
-		 * projectile applies its warhead this many times, scattering each blast a cell or two
-		 * from the last. A splitting projectile instead releases this many bomblets.
+		 * projectile applies its warhead this many times, putting each later blast a random
+		 * distance between ClusterScatterMin and ClusterScatterMax from the first. A splitting
+		 * projectile instead releases this many bomblets.
 		 */
 		int Cluster;
+		// ClusterScatter.Min and ClusterScatter.Max (Phobos), in leptons: 1 and 2 cells unless set.
+		int ClusterScatterMin;
+		int ClusterScatterMax;
+
+		// LaserTrail.Types (Phobos): the numbers of the laser trail types the projectile draws, from its art.
+		std::vector<int> LaserTrailTypes;
+
+		// Interceptable (Phobos): 1 or 0 when set, -1 for [CombatDamage] ProjectileInterceptable. An interceptor hit
+		// takes Strength down only when the projectile sets Armor (IsInterceptArmored).
+		int Interceptable;
+		bool IsInterceptableDeleteOnIntercept;
+		WeaponTypeClass * InterceptableWeaponOverride;
+		bool IsInterceptArmored;
+		bool Is_Interceptable(void) const;
 
 		/*
 		 * This is the weapon supplying the bomblets that a splitting projectile releases. Each
@@ -220,6 +237,10 @@ class BulletTypeClass : public ObjectTypeClass
 		// The weapon a projectile of this type fires from where it hits at up to ShrapnelCount nearby enemies.
 		WeaponTypeClass *ShrapnelWeapon;
 		int ShrapnelCount;
+		// Shrapnel.AffectsGround and Shrapnel.AffectsBuildings (Phobos): 1 or 0 as the type says, or -1 for the
+		// [CombatDamage] value. They let the ShrapnelWeapon go off on a cell with no object, or on a structure.
+		int ShrapnelAffectsGround;
+		int ShrapnelAffectsBuildings;
 
 		/*
 		 * This is the fraction of its speed that a bouncy projectile keeps when it rebounds
@@ -290,6 +311,31 @@ class BulletTypeClass : public ObjectTypeClass
 		 * standing near the point of impact, which spreads the cluster over the group.
 		 */
 		float RetargetAccuracy;
+
+		// RetargetSelf and RetargetSelf.Probability (Phobos): whether a bomblet can pick the carrier's firer, and the
+		// chance that it keeps the firer once picked instead of picking again.
+		bool IsRetargetSelf = true;
+		double RetargetSelfProbability = 0.5;
+
+		// The Splits.* keys (Phobos): how far from the search point, in leptons, a bomblet's object target may be, whether
+		// height counts, how many cells around it a cell target may be (none below 0), whether objects may be picked again,
+		// and whether the AirburstWeapon's own targeting decides. A tri-state is 1 or 0 when set, -1 for [CombatDamage].
+		int SplitsTargetingDistance = 1280;
+		int SplitsTargetingDistanceCylindrical = -1;
+		int SplitsTargetCellRange = 3;
+		int SplitsAllowRepeatTargets = -1;
+		int SplitsUseWeaponTargeting = -1;
+
+		// The Airburst.* and AirburstWeapon.* keys (Phobos): only Cluster of the cells, picked at random or evenly; bomblets
+		// that start at their target, at the projectile's height with SkipHeight; the firer's firepower on their damage; and a
+		// scatter of their start, in leptons. A tri-state is 1 or 0 when set, -1 for [CombatDamage].
+		int AirburstUseCluster = -1;
+		bool IsAirburstRandomClusters = false;
+		bool IsAirburstTargetAsSource = false;
+		int AirburstTargetAsSourceSkipHeight = -1;
+		int AirburstWeaponApplyFirepowerMult = -1;
+		int AirburstWeaponSourceScatterMin = 0;
+		int AirburstWeaponSourceScatterMax = 0;
 
 		/*
 		**	Some projectiles have a built in arming distance that must elapse before the

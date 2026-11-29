@@ -148,6 +148,8 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
+#include "phobosrules.h"
 #include "revent.h"
 #include "rules.h"
 #include "savestream.h"
@@ -298,6 +300,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 		IsCloakable = Class->IsCloakable;
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 	}
 
 	Reload = 0;
@@ -2392,6 +2395,8 @@ bool UnitClass::Try_To_Deploy(void)
 					building->ActLike = ActLike;
 					building->Group = Group;
 					building->Veterancy = Veterancy;
+					building->Shield.Take_Over(building, Shield, false);
+					building->AttachedEffects.Phobos.Take_Over(building, this);
 					building->LimpetType = LimpetType;
 					building->LimpetSpeedFactor = LimpetSpeedFactor;
 
@@ -3512,7 +3517,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA));
 		}
 
-		int apparent_brightness = Apparent_Brightness(brightness);
+		int apparent_brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 		Unit_Blit_Voxel(*old_surface, xdrawpoint, xcliprect, apparent_brightness);
 		LogicalSurface->Fill_Rect(UnitCompositeDirtyRect, 0);
 		LogicalSurface = old_surface;
@@ -4297,6 +4302,29 @@ int UnitClass::Unload_Harvester(void)
 }
 
 
+/// <summary>
+/// Picks where a harvester that has unloaded goes back to: the ore cell it last mined, or with HarvesterScanAfterUnload
+/// (Phobos) the ore nearest to it within TiberiumLongScan when that is closer. A weeder always goes back.
+/// </summary>
+AbstractClass * UnitClass::Ore_After_Unload(AbstractClass * last_ore)
+{
+	bool const scan = PhobosRules::Set_Or(Class->HarvesterScanAfterUnload, Rule->IsHarvesterScanAfterUnload);
+	if (!scan || Class->IsToVeinHarvest) {
+		return(last_ore);
+	}
+	Cell const found = Search_For_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W);
+	if (found == CELL_NONE || !Map.Is_Valid(found)) {
+		return(last_ore);
+	}
+	CellClass * cell = &Map[found];
+	int const to_found = Distance(cell->Center_Coord());
+	if (to_found > 0 && to_found < Distance(last_ore->Center_Coord())) {
+		return(cell);
+	}
+	return(last_ore);
+}
+
+
 /***********************************************************************************************
  * UnitClass::Mission_Harvest -- Handles the harvesting process used by harvesters.            *
  *                                                                                             *
@@ -4382,7 +4410,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				**	Look for ore where we last found some - mine the same patch
 				*/
 				if (ArchiveTarget != NULL) {
-					Assign_Destination(ArchiveTarget);
+					Assign_Destination(Ore_After_Unload(ArchiveTarget));
 					ArchiveTarget = 0;
 				}
 				IsHarvesting = false;

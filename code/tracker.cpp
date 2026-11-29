@@ -63,6 +63,7 @@
 #include "rules.h"
 #include "tactical.h"
 #include "tagtype.h"
+#include "techtype.h"
 #include "taction.h"
 #include "tevent.h"
 #include "trigtype.h"
@@ -262,9 +263,13 @@ static void Check_Unheld_Anim(AbstractClass const * target, bool all, AbstractCl
 // A particle is named only by its particle system.
 // A bullet is named by an animation attached to it, by a particle system, a wave or an alpha
 // shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
-// which is never a bullet or a particle.
+// which is never a bullet or a particle, except that an interceptor targets a bullet and its shot
+// names that bullet.
 static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed)
 {
+	if (removed == RTTI_BULLET && TechnoTypeClass::InterceptorsExist) {
+		return(holder == RTTI_TERRAIN || holder == RTTI_PARTICLE);
+	}
 	switch (holder) {
 		case RTTI_UNIT:
 		case RTTI_INFANTRY:

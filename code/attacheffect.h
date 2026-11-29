@@ -9,12 +9,15 @@
 
 #pragma once
 
+#include "phoboseffect.h"
+
 #include <vector>
 
 class AbstractClass;
 class AnimClass;
 class AnimTypeClass;
 class CRCEngine;
+class HouseClass;
 class SaveStreamClass;
 class TechnoClass;
 class TechnoTypeClass;
@@ -58,6 +61,15 @@ class AttachEffectTypeClass
 };
 
 
+// Creates a looping animation attached to the object as a status effect, owned by house when it is not null.
+AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseClass const * house);
+// Applies what an off-line or warped object does to a status animation (PhobosRules::EffectAnimAction): pauses it,
+// draws it as warped, both or neither. Hiding is the caller's to do.
+void Apply_Anim_Action(AnimClass * anim, unsigned action);
+// Removes a status animation and clears the pointer; a pointer to an animation that no longer exists is only cleared.
+void Remove_Status_Anim(AnimClass * & anim);
+
+
 // The AttachEffect instances on one object, from warheads that hit it and from its own type.
 class AttachedEffectsClass
 {
@@ -78,7 +90,14 @@ class AttachedEffectsClass
 		double Firepower_Multiplier(void) const;
 		double ROF_Multiplier(void) const;
 
+		// The armor multiplier for a hit that lands: the product above times that of the Phobos effects whose
+		// ArmorMultiplier depends on the warhead, chance, delay or house.
+		double Armor_Multiplier(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker);
+
 		bool Is_Cloakable(void) const;
+
+		// The Phobos attached effects (AttachEffectTypes).
+		PhobosEffectsClass Phobos;
 
 	private:
 		struct EffectStruct

@@ -39,6 +39,7 @@
 
 #include "_bench.h"
 #include "pathahead.h"
+#include "autodeath.h"
 #include "_kamikaze.h"
 #include "_map.h"
 #include "_rules.h"
@@ -445,6 +446,8 @@ void LogicClass::AI(void)
 	Kamikaze.Update();
 
 	Path_Ahead_Frame();
+
+	AutoDeath_Limbo_AI();
 
 	/*
 	**	AI for all sentient objects is processed.

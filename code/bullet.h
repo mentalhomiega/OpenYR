@@ -35,13 +35,17 @@
 #include "facing.h"
 #include "fly.h"
 #include "fuse.h"
+#include "lasertrail.h"
 #include "object.h"
 #include "velocity.h"
 
 #include "draw.hh"
 
+#include <vector>
+
 
 class BulletTypeClass;
+class TechnoTypeClass;
 class TechnoClass;
 class WeaponTypeClass;
 class AnimClass;
@@ -111,6 +115,12 @@ class BulletClass : public ObjectClass
 		bool Is_Homing(void) const;
 		void Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const & transform, Point2D const & drawpoint, Rect const & cliprect, int frame, ShapeFlags_Type flags, int brightness) const;
 		void Detonate(Coord const & coord);
+		void Detonate_Extra_Warheads(Coord const & coord);
+		void Detonate_Extra_Warhead(Coord const & coord, int index);
+		void Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright);
+		bool Apply_Target_Effects(Coord const & coord);
+		std::vector<TechnoClass *> Detonation_Targets(Coord const & coord) const;
+		bool Apply_Critical_Hit(TechnoClass * target, double chance, double roll);
 		void Shrapnel(void);
 		void Nuke_Maker(void);
 		void Direct_Rock(void);
@@ -167,6 +177,23 @@ class BulletClass : public ObjectClass
 
 		// The house credited with a blast of a projectile that has no firer, such as one an animation's Weapon makes. Not saved: that projectile detonates as it is made.
 		HouseClass * CreditedHouse = NULL;
+
+		// The projectile's Phobos laser trails. Draw-only; not saved.
+		LaserTrailsClass LaserTrails;
+
+		// Phobos interception: the techno type whose interceptor fired this projectile, or null; its InterceptStatus
+		// flags; whether it bursts when shot down; and its strength against interceptors, -1 before the first hit.
+		TechnoTypeClass const * InterceptorType = NULL;
+		unsigned InterceptFlags = 0;
+		bool IsDetonateOnIntercept = true;
+		int InterceptStrength = -1;
+
+		void Start_Intercept(TechnoClass const * firer, BulletClass * prey, WeaponTypeClass const * weapon);
+		bool Intercept_AI(void);
+		void Intercept_Projectiles(Coord const & coord);
+		void Be_Intercepted(TechnoClass * source, BulletClass const * interceptor);
+		// The house that fired the projectile: its firer's, else the house it is credited to; null for neither.
+		HouseClass const * Owner_House(void) const;
 
 	private:
 		/*
@@ -259,3 +286,4 @@ class BulletClass : public ObjectClass
 
 
 BulletClass * Create_Bullet(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright);
+void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, TechnoClass * firer, HouseClass * house, bool full, bool bright, BulletTypeClass const * projectile = NULL);

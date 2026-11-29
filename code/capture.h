@@ -32,12 +32,15 @@ class CaptureManagerClass
 
 		bool Can_Capture(TechnoClass const * target) const;
 		bool Capture_Unit(TechnoClass * target);
-		void Free_Unit(TechnoClass * unit);
+		void Free_Unit(TechnoClass * unit, bool silent = false);
 		void Free_All(void);
 		void Handle_Overload(void);
 		bool Is_Overloading(void) const;
 		bool Cannot_Control_Any_More(void) const;
 		int Controlled_Count(void) const {return((int)Nodes.size());}
+		int Used_Slots(void) const;
+		void Release_Out_Of_Range(void);
+		bool Is_Link_Visible_To(HouseClass const * viewer) const;
 		int Max_Nodes(void) const {return(MaxControlNodes);}
 		bool Is_Overload_Pip_Lit(void) const {return(OverloadPipState > 0);}
 		TechnoClass * Controlled(int index) const {return(Nodes[index].Unit);}
@@ -49,6 +52,8 @@ class CaptureManagerClass
 
 	private:
 		void Decide_Unit_Fate(TechnoClass * unit) const;
+		int Control_Size(TechnoClass const * unit) const;
+		bool Releases_Victims(void) const;
 
 		struct NodeType {
 			TechnoClass * Unit = nullptr;
@@ -71,4 +76,4 @@ class CaptureManagerClass
 
 void Attach_Control_Ring(TechnoClass * techno, AnimTypeClass const * type);
 bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * target);
-bool Capture_Permanently(TechnoClass * firer, TechnoClass * target);
+bool Capture_Permanently(TechnoClass * firer, TechnoClass * target, bool silent = false);

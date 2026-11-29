@@ -156,6 +156,12 @@ class SidebarClass : public PowerClass
 		// Starts the cameo that the grid key at the index starts, as a left click on that cameo does. A key with no cameo does nothing.
 		void Grid_Build(int index);
 
+		// Presses a superweapon's cameo, as a click on it does. The superweapon sidebar uses it for its own cameos.
+		static void Press_Super_Weapon(SuperWeaponType spc, bool right);
+
+		// Lists the superweapons the sidebar holds a cameo for, in the order of its strip.
+		void Super_Cameos(std::vector<SuperWeaponType> & list);
+
 		// Makes the cameo of the object type given flash for a number of frames.
 		void Flash_Cameo(TechnoTypeClass const * type, int frames);
 
@@ -246,6 +252,10 @@ class SidebarClass : public PowerClass
 				void Flash_Cameo(TechnoTypeClass const * type, int frames);
 				bool Is_Cameo_Flashing(TechnoTypeClass const * type) const;
 				ShapeSet const * Get_Special_Cameo(SuperWeaponType type);
+
+				// Draws a superweapon's cameo for the local player with its corner at the point, onto any surface,
+				// with the charge clock, the state text and the darkening of a weapon the house cannot pay for.
+				static void Draw_Special_Cameo(Surface & surface, Point2D const & at, SuperWeaponType spc);
 				static int Column_Step(void);
 				static int Slot_Columns(void);
 

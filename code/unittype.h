@@ -99,6 +99,9 @@ class UnitTypeClass : public TechnoTypeClass
 		 */
 		bool IsToVeinHarvest;
 
+		// HarvesterScanAfterUnload (Phobos): 1 or 0 as the type says, or -1 for the [General] value.
+		int HarvesterScanAfterUnload;
+
 		/*
 		**	If this unit has a firing animation, this flag is true. Infantry and some special
 		**	vehicles are the ones with firing animations.

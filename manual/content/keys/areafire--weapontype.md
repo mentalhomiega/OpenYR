@@ -8,7 +8,7 @@ when_omitted:
   value: "no"
 ---
 
-With `yes`, every shot of the weapon lands on the firer's own cell, whatever it was aimed at, so the warhead's spread hits everything around the firer. Yuri's psychic wave and the Desolator's radiation work this way.
+With `yes`, every shot of the weapon lands on the firer's own cell, whatever it was aimed at, so the warhead's spread hits everything around the firer. [`AreaFire.Target`](/keys/areafire.target/) can move the shot to the firer itself or to a random cell in range. Yuri's psychic wave and the Desolator's radiation work this way.
 
 ```ini title="rulesmd.ini"
 [MyPulse] ; example Weapon
