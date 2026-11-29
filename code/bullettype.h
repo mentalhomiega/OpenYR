@@ -291,6 +291,9 @@ class BulletTypeClass : public ObjectTypeClass
 		 */
 		float RetargetAccuracy;
 
+		// Whether a splitting projectile's bomblets may pick its firer as a new target (Ares RetargetSelf).
+		bool IsRetargetSelf;
+
 		/*
 		**	Some projectiles have a built in arming distance that must elapse before the
 		**	projectile may explode. If this value is non-zero, then this override is

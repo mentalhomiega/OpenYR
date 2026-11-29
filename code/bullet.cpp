@@ -1978,6 +1978,10 @@ void BulletClass::Split(void)
 	int i;
 	for (i = 0; i < Technos.Count(); i++) {
 		TechnoClass * tptr = Technos[i];
+		// With RetargetSelf=no the firer is never picked, though a random cell can still be its own (Ares).
+		if (!Class->IsRetargetSelf && tptr == Payback) {
+			continue;
+		}
 		if (tptr->IsLocked && tptr->IsDown && tptr->Strength > 0) {
 			if (split_coord.Gamemd_Distance_To(tptr->PositionCoord) < CELL_LEPTON * 5) {
 				targets.Add(tptr);

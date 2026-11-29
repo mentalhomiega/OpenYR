@@ -125,6 +125,7 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	IsFirersPalette(false),
 	ROT(0),
 	RetargetAccuracy(0),
+	IsRetargetSelf(true),
 	Arming(0),
 	AnimLow(0),
 	AnimHigh(0),
@@ -223,6 +224,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 			BallisticScatterMax = scatter_max >= 0.0 ? (int)(scatter_max * CELL_LEPTON_W) : -1;
 		}
 		RetargetAccuracy = ini.Get_Float(Name(), "RetargetAccuracy", RetargetAccuracy);
+		IsRetargetSelf = ini.Get_Bool(Name(), "RetargetSelf", IsRetargetSelf);
 		AttachedSystem = TGet_Class(ini, Name(), "AttachedSystem", AttachedSystem);
 
 		IsScalable = ini.Get_Bool(Name(), "Scalable", IsScalable);
@@ -427,6 +429,7 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AttachedSystem);
 	stream.Serialize(ROT);
 	stream.Serialize(RetargetAccuracy);
+	stream.Serialize(IsRetargetSelf);
 	stream.Serialize(Arming);
 	stream.Serialize(AnimLow);
 	stream.Serialize(AnimHigh);

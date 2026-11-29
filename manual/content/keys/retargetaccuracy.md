@@ -1,7 +1,7 @@
 ---
 key: RetargetAccuracy
 summary: The chance that a bomblet from a splitting projectile keeps the carrier's target.
-see_also: [Splits, AirburstWeapon, Cluster]
+see_also: [Splits, AirburstWeapon, Cluster, RetargetSelf]
 when_omitted:
   kind: value
   value: "0"
@@ -19,5 +19,5 @@ Each bomblet is decided separately:
 The candidate list holds every object within five cells of the carrier's target. When the carrier was aimed at a cell, or has lost its target, the list is built around the carrier's position instead. If fewer than [`Cluster`](/keys/cluster/) objects are there, the list is padded with random cells up to three cells away in each direction from the same point, so every bomblet has something to aim at.
 
 :::caution[Bomblets can target the firer's own side]
-The candidate list includes the firer, its other vehicles, infantry, aircraft and structures, and those of its allies, when they are within five cells of the point the list is built around. A bomblet that draws the firer draws again on an even chance, and the second draw can pick the firer too. A low figure against a target close to friendly units scatters bomblets onto them.
+The candidate list includes the firer, its other vehicles, infantry, aircraft and structures, and those of its allies, when they are within five cells of the point the list is built around. A bomblet that draws the firer draws again on an even chance, and the second draw can pick the firer too. [`RetargetSelf=no`](/keys/retargetself/) takes the firer off the list. A low figure against a target close to friendly units scatters bomblets onto them.
 :::

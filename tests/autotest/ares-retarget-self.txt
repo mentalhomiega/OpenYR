@@ -1,0 +1,13 @@
+; RetargetSelf=no (Ares) with the overlay ares-retarget-self.ini. A Rhino tank (HTNK) at 59,36 fires a shell at a power plant
+; four cells away; the shell splits into eight bomblets that all pick new targets (RetargetAccuracy=0) among the objects within
+; five cells and random cells within three of the plant. Expected: "AUTOTEST split SelfSplitShellP ...", eight bomblet
+; explosions, and no DAMAGETRACE line for the tank. The random cells reach no closer than 60,36, so only a pick of the tank
+; itself could hit it; with RetargetSelf=yes, the default, some runs show the tank hit.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-retarget-self.txt -Seconds 60 -Filter "AUTOTEST split|Cannon warhead|DAMAGETRACE|Exception"
+5 rules ares-retarget-self.ini
+30 command CenterBase
+100 own HTNK 59 36
+101 spawn GAPOWR 63 36
+110 damagetrace HTNK
+200 strike HTNK 63 36
+400 quit
