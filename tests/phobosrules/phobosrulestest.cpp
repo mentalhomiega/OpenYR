@@ -279,6 +279,96 @@ void Test_Shield_Hits(void)
 }
 
 
+void Test_Shield_Drawing(void)
+{
+	using namespace PhobosRules;
+
+	Check(Shield_Condition(100, 100, 0.5, 0.25) == 0 && Shield_Condition(51, 100, 0.5, 0.25) == 0, "a shield above the yellow share is green");
+	Check(Shield_Condition(50, 100, 0.5, 0.25) == 1 && Shield_Condition(26, 100, 0.5, 0.25) == 1, "a shield at the yellow share is yellow");
+	Check(Shield_Condition(25, 100, 0.5, 0.25) == 2 && Shield_Condition(0, 100, 0.5, 0.25) == 2, "a shield at the red share is red");
+
+	PipFrames const none;
+	PipFrames one;
+	one.Green = 7;
+	PipFrames three;
+	three.Green = 1;
+	three.Yellow = 2;
+	three.Red = 3;
+	Check(Shield_Pip_Frame(none, none, 0, 16) == 16 && Shield_Pip_Frame(none, none, 2, 5) == 5, "no frame set gives the built-in frame");
+	Check(Shield_Pip_Frame(one, none, 0, 16) == 7 && Shield_Pip_Frame(one, none, 1, 16) == 7 && Shield_Pip_Frame(one, none, 2, 16) == 7, "one frame serves every condition");
+	Check(Shield_Pip_Frame(three, none, 0, 16) == 1 && Shield_Pip_Frame(three, none, 1, 16) == 2 && Shield_Pip_Frame(three, none, 2, 16) == 3, "three frames follow the condition");
+	Check(Shield_Pip_Frame(none, three, 1, 16) == 2, "a type that sets no frame follows the global frames");
+	Check(Shield_Pip_Frame(one, three, 2, 16) == 7, "a type that sets a frame ignores the global frames");
+	PipFrames partial;
+	partial.Green = 4;
+	partial.Red = 9;
+	Check(Shield_Pip_Frame(partial, none, 1, 16) == 4 && Shield_Pip_Frame(partial, none, 2, 16) == 9, "an unset yellow frame takes the green one");
+
+	Check(Shield_Pip_Count(false, 50, 100, 17) == 0, "a shield that is down fills no pips");
+	Check(Shield_Pip_Count(true, 100, 100, 17) == 17 && Shield_Pip_Count(true, 50, 100, 17) == 9, "a share of the length rounds to the nearest pip");
+	Check(Shield_Pip_Count(true, 1, 1000, 17) == 1, "a shield with strength fills at least one pip");
+	Check(Shield_Pip_Count(true, 500, 100, 8) == 8, "the fill never passes the length");
+
+	Check(Shield_Border_Frame(4, false) == 2 && Shield_Border_Frame(4, true) == 3, "a full sheet uses its third and fourth frames");
+	Check(Shield_Border_Frame(2, false) == 0 && Shield_Border_Frame(2, true) == 1, "a short sheet uses its first and second frames");
+
+	Check(Condition_Entry(10, 20, 30, 0, -1) == 10 && Condition_Entry(10, 20, 30, 1, -1) == 20 && Condition_Entry(10, 20, 30, 2, -1) == 30, "each condition picks its own entry");
+	Check(Condition_Entry(10, -1, 30, 1, -1) == 10, "an unset yellow entry takes the green one");
+	Check(Condition_Entry(10, 20, -1, 2, -1) == 20, "an unset red entry takes the yellow one");
+	Check(Condition_Entry(10, -1, -1, 2, -1) == 10, "an unset red and yellow entry take the green one");
+}
+
+
+void Test_Shield_Modifiers(void)
+{
+	using namespace PhobosRules;
+
+	Check(Shield_Transfer_Strength(50, 100, 300) == 150, "a shield keeps its share of the new maximum");
+	Check(Shield_Transfer_Strength(1, 3, 2) == 1 && Shield_Transfer_Strength(1, 100, 10) == 0, "the transferred strength rounds to the nearest point");
+	Check(Shield_Transfer_Strength(0, 100, 300) == 0, "a shield that is down stays down");
+
+	Check(Rescale_Frames(100, 200, 400) == 200 && Rescale_Frames(100, 400, 200) == 50, "a timer keeps its share of the new rate");
+	Check(Rescale_Frames(100, 0, 200) == 100, "a timer paced by no rate keeps its time");
+	Check(Rescale_Frames(100, 200, 0) == 0, "an instant rate completes the timer");
+}
+
+
+void Test_Tint_Rules(void)
+{
+	using namespace PhobosRules;
+
+	TintAmount const none;
+	Check(none.Is_Empty() && Tint_Of(0, 0, 0, 0.0).Is_Empty(), "no colour and no intensity is no tint");
+	TintAmount const red = Tint_Of(255, 0, 0, 0.0);
+	Check(red.Red == 248 && red.Green == 0 && red.Blue == 0, "a channel is cut to the bits the palette keeps");
+	TintAmount const green = Tint_Of(0, 255, 0, 0.0);
+	Check(green.Green == 252, "green keeps six bits");
+	Check(Tint_Of(-5, 300, 8, 0.0).Red == 0 && Tint_Of(-5, 300, 8, 0.0).Green == 252 && Tint_Of(-5, 300, 8, 0.0).Blue == 8, "channels are held between 0 and 255");
+	Check(Tint_Of(0, 0, 0, 0.5).Intensity == 500 && Tint_Of(0, 0, 0, -0.25).Intensity == -250, "intensity is in thousandths");
+
+	TintAmount total;
+	Tint_Combine(total, Tint_Of(0x10, 0x00, 0x08, 0.5));
+	Tint_Combine(total, Tint_Of(0x08, 0x20, 0x08, 0.25));
+	Check(total.Red == 0x18 && total.Green == 0x20 && total.Blue == 0x08, "colours combine bit by bit");
+	Check(total.Intensity == 750, "intensities add");
+
+	Check(Tinted_Brightness(1000, 500) == 1500 && Tinted_Brightness(1000, -400) == 600, "intensity moves the brightness");
+	Check(Tinted_Brightness(1500, 900) == 2000 && Tinted_Brightness(200, -900) == 0, "the brightness stays between 0 and 2000");
+}
+
+
+void Test_Cumulative_Animations(void)
+{
+	using namespace PhobosRules;
+
+	Check(Cumulative_Anim_Index(1, 1, 3) == 0 && Cumulative_Anim_Index(2, 1, 3) == 1 && Cumulative_Anim_Index(3, 1, 3) == 2, "each instance steps to the next animation");
+	Check(Cumulative_Anim_Index(9, 1, 3) == 2, "the last animation serves beyond the list");
+	Check(Cumulative_Anim_Index(1, 2, 3) == 0 && Cumulative_Anim_Index(2, 2, 3) == 0 && Cumulative_Anim_Index(3, 2, 3) == 1 && Cumulative_Anim_Index(5, 2, 3) == 2, "a count increment steps the list on every few instances");
+	Check(Cumulative_Anim_Index(2, 0, 3) == 1 && Cumulative_Anim_Index(2, -4, 3) == 1, "an increment below 1 counts as 1");
+	Check(Cumulative_Anim_Index(0, 1, 3) == 0, "no active instance uses the first animation");
+}
+
+
 void Test_Laser_Trail_Segments(void)
 {
 	using namespace PhobosRules;
@@ -419,6 +509,10 @@ int main(void)
 	Test_AutoDeath();
 	Test_Shield_Numbers();
 	Test_Shield_Hits();
+	Test_Shield_Drawing();
+	Test_Shield_Modifiers();
+	Test_Tint_Rules();
+	Test_Cumulative_Animations();
 	Test_Laser_Trail_Segments();
 	Test_Interception();
 	Test_Critical_Hits();

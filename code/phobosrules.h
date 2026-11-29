@@ -725,4 +725,143 @@ namespace PhobosRules
 		}
 		return(result);
 	}
+
+	// The pips.shp frames a shield bar uses at green, yellow and red condition; -1 leaves a frame to the next source.
+	struct PipFrames
+	{
+		int Green = -1;
+		int Yellow = -1;
+		int Red = -1;
+
+		template<class STREAM>
+		void Serialize(STREAM & stream)
+		{
+			stream.Serialize(Green);
+			stream.Serialize(Yellow);
+			stream.Serialize(Red);
+		}
+	};
+
+	// How full a shield is: 0 while its strength is above the yellow share of its maximum, 1 while above the red share,
+	// and 2 otherwise.
+	inline int Shield_Condition(int strength, int max_strength, double yellow, double red)
+	{
+		if ((double)strength > yellow * (double)max_strength) {
+			return(0);
+		}
+		return((double)strength > red * (double)max_strength ? 1 : 2);
+	}
+
+	// The pips.shp frame for a shield at a condition. The type's frames apply when it sets the green one and the global
+	// ones otherwise; an unset yellow or red frame takes the green one, and the built-in frame serves when none is set.
+	inline int Shield_Pip_Frame(PipFrames const & type, PipFrames const & global, int condition, int builtin)
+	{
+		PipFrames const & frames = type.Green != -1 ? type : global;
+		if (condition == 0 && frames.Green != -1) {
+			return(frames.Green);
+		}
+		if (condition <= 1 && (frames.Yellow != -1 || frames.Green != -1)) {
+			return(frames.Yellow == -1 ? frames.Green : frames.Yellow);
+		}
+		if (frames.Red != -1 || frames.Green != -1) {
+			return(frames.Red == -1 ? frames.Green : frames.Red);
+		}
+		return(builtin);
+	}
+
+	// How many of length pips a shield fills: none while it is down, otherwise its share of the length rounded to the
+	// nearest pip, at least 1.
+	inline int Shield_Pip_Count(bool active, int strength, int max_strength, int length)
+	{
+		if (!active || max_strength <= 0 || length <= 0) {
+			return(0);
+		}
+		int const count = (int)std::lround((double)strength / (double)max_strength * (double)length);
+		return(count < 1 ? 1 : (count > length ? length : count));
+	}
+
+	// The frame of the shield bar's frame sheet: the fourth for infantry and the third for other objects, or the second
+	// and the first when the sheet has no more than two frames.
+	inline int Shield_Border_Frame(int frame_count, bool infantry)
+	{
+		return((frame_count > 2 ? 2 : 0) + (infantry ? 1 : 0));
+	}
+
+	// The entry a condition picks from a green, yellow and red list: red falls back to yellow and yellow to green. A
+	// list entry equals none when it is unset.
+	template<class T>
+	inline T Condition_Entry(T green, T yellow, T red, int condition, T none)
+	{
+		if (condition >= 2 && red != none) {
+			return(red);
+		}
+		if (condition >= 1 && yellow != none) {
+			return(yellow);
+		}
+		return(green);
+	}
+
+	// The strength a shield keeps when its object changes to a type with another shield strength: the same share of the
+	// new maximum, rounded to the nearest point. A shield that is down stays down.
+	inline int Shield_Transfer_Strength(int strength, int old_max, int new_max)
+	{
+		if (strength <= 0 || old_max <= 0) {
+			return(0);
+		}
+		return((int)std::lround((double)strength * (double)new_max / (double)old_max));
+	}
+
+	// The frames a running respawn or self-healing timer has left once the rate that paces it changes: the same share of
+	// the new rate. A timer paced by no rate keeps its time.
+	inline int Rescale_Frames(int left, int from_rate, int to_rate)
+	{
+		return(from_rate > 0 ? (int)((double)left * (double)to_rate / (double)from_rate) : left);
+	}
+
+	// A tint colour and brightness change an object is drawn with. The colour channels are 8-bit palette amounts cut to
+	// the 5, 6 and 5 bits the palette keeps; the intensity is in thousandths of the normal object lighting.
+	struct TintAmount
+	{
+		int Red = 0;
+		int Green = 0;
+		int Blue = 0;
+		int Intensity = 0;
+
+		bool Is_Empty(void) const {return(Red == 0 && Green == 0 && Blue == 0 && Intensity == 0);}
+	};
+
+	inline TintAmount Tint_Of(int red, int green, int blue, double intensity)
+	{
+		TintAmount tint;
+		tint.Red = (red < 0 ? 0 : (red > 255 ? 255 : red)) & 0xF8;
+		tint.Green = (green < 0 ? 0 : (green > 255 ? 255 : green)) & 0xFC;
+		tint.Blue = (blue < 0 ? 0 : (blue > 255 ? 255 : blue)) & 0xF8;
+		tint.Intensity = (int)(intensity * 1000.0);
+		return(tint);
+	}
+
+	// Adds a tint to a total: the colours combine bit by bit, as palette colours do, and the intensities add.
+	inline void Tint_Combine(TintAmount & total, TintAmount const & added)
+	{
+		total.Red |= added.Red;
+		total.Green |= added.Green;
+		total.Blue |= added.Blue;
+		total.Intensity += added.Intensity;
+	}
+
+	// The brightness an object is drawn with after its tint intensity, kept between 0 and twice the normal lighting.
+	inline int Tinted_Brightness(int brightness, int intensity)
+	{
+		int const result = brightness + intensity;
+		return(result < 0 ? 0 : (result > 2000 ? 2000 : result));
+	}
+
+	// The index in a CumulativeAnimations list for a number of active instances: the list steps on at every
+	// count_increment instances, and its last entry serves beyond its end. The list must not be empty.
+	inline size_t Cumulative_Anim_Index(int count, int count_increment, size_t list_size)
+	{
+		int const step = count_increment < 1 ? 1 : count_increment;
+		size_t const index = count < 1 ? 0 : (size_t)((count - 1) / step);
+		return(index >= list_size ? list_size - 1 : index);
+	}
 }
