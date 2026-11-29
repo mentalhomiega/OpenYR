@@ -18,6 +18,21 @@ keys:
   - OpenToppedAnim
   - OpenToppedDamageMultiplier
   - OpenToppedRangeBonus
+  - PassengerDeletion.Rate
+  - PassengerDeletion.Rate.SizeMultiply
+  - PassengerDeletion.UseCostAsRate
+  - PassengerDeletion.CostMultiplier
+  - PassengerDeletion.CostRateCap
+  - PassengerDeletion.AllowedHouses
+  - PassengerDeletion.DontScore
+  - PassengerDeletion.Soylent
+  - PassengerDeletion.SoylentMultiplier
+  - PassengerDeletion.SoylentAllowedHouses
+  - PassengerDeletion.DisplaySoylent
+  - PassengerDeletion.DisplaySoylentToHouses
+  - PassengerDeletion.ReportSound
+  - PassengerDeletion.Anim
+  - PassengerDeletion.UnderEMP
 ---
 
 A vehicle or aircraft with a [`Passengers`](/keys/passengers/) budget above zero is a transport. A structure or infantry type that sets `Passengers` admits nobody, except a structure with [`InfantryAbsorb=yes`](/keys/infantryabsorb/) or [`UnitAbsorb=yes`](/keys/unitabsorb/), which its owner's infantry or vehicles can enter. A player can order infantry and vehicles aboard a transport, but not aircraft.
@@ -111,6 +126,25 @@ A passenger killed with a vehicle transport, or with an aircraft transport shot 
 A vehicle whose artwork sets [`DeathFrames`](/keys/deathframes/) becomes a wreck when it is destroyed. It settles its passengers at that moment, as an outright death does, unless its type sets [`WreckReleasesPassengers=no`](/keys/wreckreleasespassengers/#scope-unittype). With that setting, passengers still aboard when the wreck explodes die with it.
 
 Any vehicle with `Passengers` above zero produces no escaping crew when it is destroyed, whether or not it carries anyone. [`CrewEscape`](/keys/crewescape/) covers that exclusion. A transport taken by a vehicle thief still [releases the thief](/systems/capture/#stealing-a-vehicle).
+
+## Erasing passengers
+
+A transport whose type sets the Phobos key [`PassengerDeletion.Rate`](/keys/passengerdeletion.rate/) above 0, or [`PassengerDeletion.UseCostAsRate=yes`](/keys/passengerdeletion.usecostasrate/), erases its passengers one at a time. Any object type with passengers can do this, including a structure that infantry or vehicles enter.
+
+```ini title="rulesmd.ini"
+[MYGRINDER]                         ; example VehicleType
+Passengers=3
+PassengerDeletion.Rate=150          ; frames for each passenger of Size 1
+PassengerDeletion.Soylent=yes       ; pays for enemy passengers
+```
+
+1. The transport picks the passenger that entered first among those [`PassengerDeletion.AllowedHouses`](/keys/passengerdeletion.allowedhouses/) allows, and starts a countdown for it: `PassengerDeletion.Rate` frames, times its `Size` with [`PassengerDeletion.Rate.SizeMultiply`](/keys/passengerdeletion.rate.sizemultiply/), or its `Cost` with `PassengerDeletion.UseCostAsRate`.
+2. When the countdown runs out, the passenger that entered first among the allowed ones is erased, which is a different passenger when that one has left. The transport hands the gunner's place on as an unload does.
+3. The countdown starts again for the next allowed passenger. It stops while no passenger is allowed, and waits while the transport is out of the map, or while it is deactivated or disabled by an EMP unless [`PassengerDeletion.UnderEMP=yes`](/keys/passengerdeletion.underemp/).
+
+An erased passenger dies with its own passengers, plays [`PassengerDeletion.ReportSound`](/keys/passengerdeletion.reportsound/) and one [`PassengerDeletion.Anim`](/keys/passengerdeletion.anim/) at the transport, and counts as killed by the transport unless [`PassengerDeletion.DontScore=yes`](/keys/passengerdeletion.dontscore/). A parasite inside it gets out first. [`PassengerDeletion.Soylent=yes`](/keys/passengerdeletion.soylent/) pays the transport's owner for it.
+
+With [`PassengerDeletion.DisplaySoylent=yes`](/keys/passengerdeletion.displaysoylent/) the amount shows at the transport's centre in its owner's colour; the Phobos key `PassengerDeletion.DisplaySoylentOffset` is not read.
 
 ## Showing the hold
 

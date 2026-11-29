@@ -39276,6 +39276,261 @@ PassPercent:
       source: code/shieldtype.cpp
       guard: null
     level: ShieldTypeClass
+PassengerDeletion.AllowedHouses:
+  key: PassengerDeletion.AllowedHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.AllowedHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.Anim:
+  key: PassengerDeletion.Anim
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Anims
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.CostMultiplier:
+  key: PassengerDeletion.CostMultiplier
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.CostMultiplier
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.CostRateCap:
+  key: PassengerDeletion.CostRateCap
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.CostRateCap
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.DisplaySoylent:
+  key: PassengerDeletion.DisplaySoylent
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsDisplaySoylent
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.DisplaySoylentToHouses:
+  key: PassengerDeletion.DisplaySoylentToHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.DisplaySoylentToHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.DontScore:
+  key: PassengerDeletion.DontScore
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsDontScore
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.Rate:
+  key: PassengerDeletion.Rate
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Rate
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.Rate.SizeMultiply:
+  key: PassengerDeletion.Rate.SizeMultiply
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsRateSizeMultiply
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.ReportSound:
+  key: PassengerDeletion.ReportSound
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.ReportSound
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.Soylent:
+  key: PassengerDeletion.Soylent
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsSoylent
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.SoylentAllowedHouses:
+  key: PassengerDeletion.SoylentAllowedHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.SoylentAllowedHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.SoylentMultiplier:
+  key: PassengerDeletion.SoylentMultiplier
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.SoylentMultiplier
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.UnderEMP:
+  key: PassengerDeletion.UnderEMP
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsUnderEMP
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+PassengerDeletion.UseCostAsRate:
+  key: PassengerDeletion.UseCostAsRate
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsUseCostAsRate
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 PassengerTurret:
   key: PassengerTurret
   scopes:
