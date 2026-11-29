@@ -1104,6 +1104,10 @@ GLOBAL_UNITS = [
       "section_vars": {"section": section_selectors.identifier("sound")}}),
     ("themeini.cpp", "ThemeClass", ["Read_General"],
      {"file": "theme01.ini", "group": "Themes"}),
+    # Each Phobos laser trail type's art section, named by [LaserTrailTypes].
+    ("lasertrail.cpp", "LaserTrailTypeClass", ["Read_INI"],
+     {"file": "art.ini", "group": "LaserTrailType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
     # Each Phobos shield type's section, named by [ShieldTypes] or a ShieldType key.
     ("shieldtype.cpp", "ShieldTypeClass", ["Read_INI"],
      {"group": "ShieldType",

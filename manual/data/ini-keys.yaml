@@ -10680,6 +10680,42 @@ CloakStop:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+CloakVisible:
+  key: CloakVisible
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: IsCloakVisible
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
+CloakVisible.DetectedOnly:
+  key: CloakVisible.DetectedOnly
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: IsCloakVisibleDetectedOnly
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 Cloakable:
   key: Cloakable
   scopes:
@@ -11050,6 +11086,21 @@ Color:
       source: code/session.cpp
       guard: null
     level: SessionClass
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: Color
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 ColorBlindMode:
   key: ColorBlindMode
   scopes:
@@ -16519,6 +16570,24 @@ DrawFlat:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+DrawType:
+  key: DrawType
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos choice
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: DrawType
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 DropPod:
   key: DropPod
   scopes:
@@ -19758,6 +19827,24 @@ FactoryPlant:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+FadeDuration:
+  key: FadeDuration
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: FadeDuration
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 FadeOut:
   key: FadeOut
   scopes:
@@ -24346,6 +24433,24 @@ IgnoreGlobalAITriggers:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+IgnoreVertical:
+  key: IgnoreVertical
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: IsIgnoreVertical
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 IgnoresFirestorm:
   key: IgnoresFirestorm
   scopes:
@@ -26639,7 +26744,7 @@ IsHouseColor:
       kind: identifier
       source: object-type
     value_type: boolean
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: WeaponTypeClass
@@ -26647,6 +26752,21 @@ IsHouseColor:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: IsHouseColor
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 IsIceGrowthEnabled:
   key: IsIceGrowthEnabled
   scopes:
@@ -26664,6 +26784,24 @@ IsIceGrowthEnabled:
       source: code/theater.cpp
       guard: null
     level: TheaterClass
+IsIntense:
+  key: IsIntense
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: IsIntense
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 IsJuggernaut:
   key: IsJuggernaut
   scopes:
@@ -28176,6 +28314,22 @@ LaserThickness:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+LaserTrail.Types:
+  key: LaserTrail.Types
+  scopes:
+  - applies_to: *id001
+    file: art.ini
+    section:
+      kind: image
+    value_type: laser trail type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: LaserTrailTypes
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
 LastMission:
   key: LastMission
   scopes:
@@ -43274,6 +43428,24 @@ Seed:
       source: code/mapgen.cpp
       guard: null
     level: MapSeedClass
+SegmentLength:
+  key: SegmentLength
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: SegmentLength
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 Selectable:
   key: Selectable
   scopes:
@@ -51567,6 +51739,24 @@ Theme:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+Thickness:
+  key: Thickness
+  scopes:
+  - applies_to:
+    - LaserTrailType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: LaserTrailTypeClass
+      member: Thickness
+      source: code/lasertrail.cpp
+      guard: null
+    level: LaserTrailTypeClass
 Thief:
   key: Thief
   scopes:

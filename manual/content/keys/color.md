@@ -3,7 +3,7 @@ key: Color
 summary: Color scheme for a projectile, house, or Tiberium type; the multiplayer setting holds the index of the player's preferred color.
 ---
 
-This page covers five `Color=` settings. Four take a color scheme name and one takes a number, so the file you are writing decides what a valid value looks like.
+This page covers six `Color=` settings. Four take a color scheme name, one takes red, green and blue, and one takes a number, so the file you are writing decides what a valid value looks like.
 
 The four scheme names, each written in the section of the type or house it colors:
 
@@ -13,6 +13,8 @@ The four scheme names, each written in the section of the type or house it color
 - [Tiberium remap](/keys/color/#scope-tiberium): a Tiberium type's section in the rules. It colors the Tiberium overlay and the animations it creates.
 
 Each name is looked up, in any letter case, among the schemes the rules declare in `[Colors]`. Each entry there names a color scheme and gives the hue, saturation and value its colors are built from.
+
+The red, green and blue are a [laser trail's color](/keys/color/#scope-lasertrailtype), in a laser trail type's section of the art file.
 
 The number is the [preferred multiplayer color](/keys/color/#scope-multiplayer-settings). It lives in `[MultiPlayer]` of the player's settings file, `RA2MD.INI`, and is a position in the lobby's eight-color list, not a name the rules know.
 
