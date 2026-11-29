@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 69 of 106 (65%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 70 of 106 (66%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 37 of 51 (73%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 368 of 2205 (16.7%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 370 of 2205 (16.8%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -47,6 +47,7 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Attached effects, phase 1 | `[AttachEffectTypes]` and 54 effect type keys, the techno type `AttachEffect.AttachTypes`, `.DurationOverrides`, `.Delays`, `.InitialDelays`, `.RecreationDelays`, the 11 weapon and 11 warhead `AttachEffect.*` keys, `[General]` `AttachEffect.ReplaceLongerDuration`; critical hit chances take the firer's effects | unit `phobosrules`; autotest `phobos-attached-effects` | not yet |
 | Attached effects, phase 2 | the 15 weapon `AttachEffect.Required*`, `.Disallowed*`, `.CheckOnFirer`, `.IgnoreFromSameSource` and `.SameSourceOnly` keys; `RevengeWeapon`, `.AffectsHouse` and `.AffectsHouses` (techno type and effect type), `.UseInvokerAsOwner`; the 10 `ReflectDamage*` keys; warhead `SuppressRevengeWeapons`, `.Types`, `SuppressReflectDamage`, `.Types`, `.Groups`; the 8 remaining `DiscardOn.*` settings and their 3 `[General]` defaults, so every `DiscardOn` condition works | unit `phobosrules`; autotest `phobos-attached-effects-2` | not yet |
 | Country effects and effect trails | the country `AttachEffect.AttachTypes`, `.DurationOverrides`, `.Delays`, `.InitialDelays`, `.RecreationDelays`, `.AttachOnOwnerChange`, `[General]` `AttachEffects.AttachOnOwnerChange`; the effect type `LaserTrail.Type`; shrapnel now tests `CanTarget`, `CanTargetHouses` and the effect requirements | autotest `phobos-country-effects` | not yet |
+| Split retarget of the firer | `RetargetSelf` (also Ares), `RetargetSelf.Probability` (projectile) | autotest `phobos-retarget-self` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
@@ -136,6 +137,7 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Cluster scatter (`Bullet_Explodes`) | `Random_Pick(CELL_LEPTON, CELL_LEPTON * 2)`. | `ClusterScatter.Min` and `.Max` default to the same two numbers, so the same draw. |
 | Burst (`BulletClass::Detonate`) | Shrapnel, shake, radiation, warhead effect, animation, debris, airburst, splits. | `Intercept_Projectiles` returns (no `InterceptorType`). `Apply_Target_Effects` returns before any roll: `Can_Crit` is false and no warhead has `AttachEffect.*` keys. `Combat_Anim` gets `critical=false`, so the same list and the same random pick for EMEffect. `ExtraWarheads` is empty. |
 | Mind control warhead (`Apply_Warhead_Effect`) | `Capture_Permanently(firer, target)`. | The new `silent` argument is the rules' `MindControl.Permanent.ReplaceSilent`, no by default. |
+| Split bomblets (`BulletClass::Split`) | Locked objects within five cells, firer rerolled on `Random_Double > 0.5`. | `RetargetSelf` is yes, so the firer stays a candidate, and `RetargetSelf.Probability` is 0.5, so the same roll; the new log line is written only in autotests. |
 | Shrapnel (`BulletClass::Shrapnel`) | None on an empty cell or a structure. | `Shrapnel.AffectsGround` and `.AffectsBuildings` follow `[CombatDamage]`, no by default, so the same returns. `Allows_Target` passes every object for a weapon without target filters or effect requirements, so the same pieces at the same objects. |
 | Radial indicator (`BuildingClass` draw) | Owner only. | `Is_Radial_Indicator_Shown` is the owner test unless `[AudioVisual]` `RadialIndicatorVisibility` is set. |
 | Structure production (`FactoryClass`, sidebar click) | Structures never queue. | `BuildingProductionQueue` is no, so `queues` matches the old test. |
@@ -172,10 +174,11 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 |---|---|---|---|
 | 13 | Passengers of an exploding transport | `Explodes.KillPassengers` | 11 |
 | 15 | Tooltip text | `UIDescription` | 29 |
-| 16 | Split projectile retarget | `RetargetSelf` (Ares has the same key) | 15 |
-| 21 | Warhead-launched superweapons | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
-| 23 | Ground line of fire | `SubjectToGround` | 1 |
+| 21 | Warhead-launched superweapons (needs a runtime comparison) | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
+| 23 | Ground line of fire (needs a runtime comparison) | `SubjectToGround` | 1 |
 | 24 | Shields, Ares keys | `Shield.Steal`, `Shield.Assimilate` (`ShieldType` and `Shield.Penetrate` are done) | 1 each; the one map names a shield type it never defines |
+
+`LaunchSW` fires a superweapon through `SuperClass::Launch` and `Reset` and, with `RealLaunch=no`, puts its recharge timer back; Phobos notes that Ares crashes unless the weapon is first set ready. How the engine's `Place` path, money and EVA lines behave for a superweapon the house does not own needs a comparison with gamemd, Ares and Phobos. `SubjectToGround` moves the line-of-fire start by the firer's FLH and tests terrain height along the line (Phobos `BulletObstacleHelper`); the geometry needs a comparison too. `Shield.Steal` and `Shield.Assimilate` are not Phobos keys.
 
 After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`](priorities.md).
 

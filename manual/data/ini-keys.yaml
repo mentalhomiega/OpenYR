@@ -44253,6 +44253,40 @@ RetargetAccuracy:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+RetargetSelf:
+  key: RetargetSelf
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: IsRetargetSelf
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+RetargetSelf.Probability:
+  key: RetargetSelf.Probability
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: RetargetSelfProbability
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
 RevealByHeight:
   key: RevealByHeight
   scopes:
