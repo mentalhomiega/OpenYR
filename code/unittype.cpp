@@ -387,6 +387,9 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		ConvertScript = TGet_Class(ini, Name(), "Convert.Script", ConvertScript);
 		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<UnitTypeClass const *>(PromoteVeteranType));
 		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<UnitTypeClass const *>(PromoteEliteType));
+		if (ini.Is_Present(Name(), "Unsellable")) {
+			UnsellableAtDock = ini.Get_Bool(Name(), "Unsellable", false) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "VoiceIFVRepair")) {
 			IsVoiceIFVRepairSet = true;
 			VoiceIFVRepair = ini.Get_VocType(Name(), "VoiceIFVRepair", VoiceIFVRepair);

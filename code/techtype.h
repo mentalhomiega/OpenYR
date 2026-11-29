@@ -532,6 +532,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsVoiceAirstrikeAttackSet;
 		VocType VoiceAirstrikeAttack;
 
+		// Unsellable on a vehicle or aircraft type (Ares): 1 when it cannot be sold at UnitSell docks, 0 when it can, and
+		// -1 to follow [General] UnitsUnsellable. Each kind's own reader fills it.
+		int UnsellableAtDock;
+
 		// VoiceAirstrikeAbort (Ares): the sound played to the owner when this designator is lost while its strike is out.
 		bool IsVoiceAirstrikeAbortSet;
 		VocType VoiceAirstrikeAbort;

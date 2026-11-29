@@ -304,6 +304,9 @@ bool AircraftTypeClass::Read_INI(CCINIClass const & ini)
 		IsLandable = ini.Get_Bool(Name(), "Landable", IsLandable);
 		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<AircraftTypeClass const *>(PromoteVeteranType));
 		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<AircraftTypeClass const *>(PromoteEliteType));
+		if (ini.Is_Present(Name(), "Unsellable")) {
+			UnsellableAtDock = ini.Get_Bool(Name(), "Unsellable", false) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "Smoke.Anim")) {
 			SmokeAnim = TGet_Class(ini, Name(), "Smoke.Anim", SmokeAnim);
 			IsSmokeAnimSet = true;

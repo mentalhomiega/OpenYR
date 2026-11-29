@@ -3160,6 +3160,9 @@ class RulesClass
 		// Yuri's Revenge has no power mode.
 		bool IsTogglePowerAllowed;
 
+		// UnitsUnsellable (Ares): whether vehicles and aircraft that set no Unsellable cannot be sold at UnitSell docks.
+		bool IsUnitsUnsellable;
+
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;
 };

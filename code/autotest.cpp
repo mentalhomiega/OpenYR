@@ -6003,6 +6003,16 @@ static void Canrepair_Step(StepType const & step)
 }
 
 
+// candemolish <TypeID>: whether each of the player's objects of that type can be sold now, as the sell cursor asks.
+static void Candemolish_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Object_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {DebugString("AUTOTEST   candemolish %s at %d,%d %d
+", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)techno->Can_Demolish());});
+}
+
+
 static void Overpower_Step(StepType const & step)
 {
 	BuildingClass const * building = Map[step.Argument_Cell()].Cell_Building();
@@ -9508,6 +9518,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"load", Load_Step},
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
+		{"candemolish", Candemolish_Step},
 		{"overpower", Overpower_Step},
 		{"reaction", Reaction_Step},
 		{"radarevents", Radarevents_Step},

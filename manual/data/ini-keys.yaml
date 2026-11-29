@@ -53024,6 +53024,24 @@ UnitsGainSelfHeal:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+UnitsUnsellable:
+  key: UnitsUnsellable
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsUnitsUnsellable
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 UnloadingClass:
   key: UnloadingClass
   scopes:
@@ -53085,7 +53103,7 @@ Unsellable:
       kind: identifier
       source: object-type
     value_type: boolean
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: 'no'
       declared_in: BuildingTypeClass
@@ -53093,6 +53111,34 @@ Unsellable:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AircraftTypeClass
+      member: UnsellableAtDock
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitTypeClass
+      member: UnsellableAtDock
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 UpgradeEliteSound:
   key: UpgradeEliteSound
   scopes:

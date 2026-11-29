@@ -277,6 +277,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	PromoteEliteSound(VOC_NONE),
 	IsVoiceAirstrikeAttackSet(false),
 	VoiceAirstrikeAttack(VOC_NONE),
+	UnsellableAtDock(-1),
 	IsVoiceAirstrikeAbortSet(false),
 	VoiceAirstrikeAbort(VOC_NONE),
 	PromoteVeteranFlash(-1),
@@ -2384,6 +2385,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PromoteEliteSound);
 	stream.Serialize(IsVoiceAirstrikeAttackSet);
 	stream.Serialize(VoiceAirstrikeAttack);
+	stream.Serialize(UnsellableAtDock);
 	stream.Serialize(IsVoiceAirstrikeAbortSet);
 	stream.Serialize(VoiceAirstrikeAbort);
 	stream.Serialize(PromoteVeteranFlash);

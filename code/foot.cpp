@@ -3781,7 +3781,8 @@ bool FootClass::Can_Demolish(void) const
 			if (In_Radio_Contact() &&
 				Contact_With_Whom()->RTTI == RTTI_BUILDING &&
 				((BuildingClass *)Contact_With_Whom())->Class->IsUnitSell &&
-				Distance(Contact_With_Whom()->Center_Coord()) < CELL_LEPTON / 2) {
+				Distance(Contact_With_Whom()->Center_Coord()) < CELL_LEPTON / 2 &&
+				!(TClass->UnsellableAtDock < 0 ? Rule->IsUnitsUnsellable : TClass->UnsellableAtDock != 0)) {
 
 				return(true);
 			}
