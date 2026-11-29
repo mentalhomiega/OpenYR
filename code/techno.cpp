@@ -13887,11 +13887,22 @@ void TechnoClass::Scatter_Incoming_Infantry(void) const
 
 // Plays the line for an object the local player has just detected, when the rules are Ares rules. The line is
 // EVA_CloakedUnitDetected or EVA_SubterraneanUnitDetected; stock evamd.ini has neither, so nothing is said without a mod's entry.
+// A kind of line waits for its [AudioVisual] speak delay after it plays. The frames are local to this machine and never saved.
 static void Announce_Detected(DetectedType detected)
 {
-	if (Are_Ares_Rules()) {
-		Speak_Eva(detected == DETECTED_SUBTERRANEAN ? "EVA_SubterraneanUnitDetected" : "EVA_CloakedUnitDetected");
+	if (!Are_Ares_Rules()) {
+		return;
 	}
+	bool const underground = detected == DETECTED_SUBTERRANEAN;
+	double const minutes = underground ? 0.0 : Rule->StealthSpeakDelay;
+	static int lastspoken[2] = {-1, -1};
+	int & last = lastspoken[underground ? 1 : 0];
+	// A frame count that has gone backwards belongs to an earlier game.
+	if (last >= 0 && last <= Frame && Frame - last < Options.Normalize_Delay(int(TICKS_PER_MINUTE * minutes))) {
+		return;
+	}
+	last = Frame;
+	Speak_Eva(underground ? "EVA_SubterraneanUnitDetected" : "EVA_CloakedUnitDetected");
 }
 
 

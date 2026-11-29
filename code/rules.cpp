@@ -292,6 +292,7 @@ RulesClass::RulesClass(void) :
 	FirestormTime(10),
 	SpeakDelay(2),
 	DamageDelay(1),
+	StealthSpeakDelay(0),
 	IsDegradeEnabled(false),
 	DegradePercentage(-1.0),
 	DegradeAmountNormal(0),
@@ -1565,6 +1566,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		AmbientLightChangeRate = ini.Get_Float(AUDIOVISUAL, "AmbientChangeRate", AmbientLightChangeRate);
 		AmbientLightChangeStep = ini.Get_Float(AUDIOVISUAL, "AmbientChangeStep", AmbientLightChangeStep);
 		SpeakDelay = ini.Get_Float(AUDIOVISUAL, "SpeakDelay", SpeakDelay);
+		StealthSpeakDelay = ini.Get_Float(AUDIOVISUAL, "StealthSpeakDelay", StealthSpeakDelay);
 		TimerWarning = ini.Get_Float(AUDIOVISUAL, "TimerWarning", TimerWarning);
 
 		ExtraUnitLight = (int)(NORMAL_LIGHT * ini.Get_Float(AUDIOVISUAL, "ExtraUnitLight", ExtraUnitLight / NORMAL_LIGHT));
@@ -3950,6 +3952,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FirestormTime);
 	stream.Serialize(SpeakDelay);
 	stream.Serialize(DamageDelay);
+	stream.Serialize(StealthSpeakDelay);
 	stream.Serialize(IsDegradeEnabled);
 	stream.Serialize(DegradePercentage);
 	stream.Serialize(DegradeAmountNormal);

@@ -48880,6 +48880,24 @@ SteadyVoxelPlacement:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+StealthSpeakDelay:
+  key: StealthSpeakDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: RulesClass
+      member: StealthSpeakDelay
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Sticky:
   key: Sticky
   scopes:

@@ -2676,6 +2676,9 @@ class RulesClass
 		double SpeakDelay;
 		double DamageDelay;
 
+		// StealthSpeakDelay (Ares): the minutes before the cloaked unit detected line may play again.
+		double StealthSpeakDelay;
+
 		/*
 		 * Degrade.* (Ares): with IsDegradeEnabled, a house short of power loses DegradeAmountConsumer hitpoints on each structure
 		 * that needs power, and DegradeAmountNormal on each other one, every DamageDelay minutes, while the structure is above
