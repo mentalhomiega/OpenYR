@@ -6965,14 +6965,18 @@ class TypeSelectCommandClass : public CommandClass
 			return(names);
 		}
 
-		// A sought name matches a unit that can be selected now, or a structure that undeploys (0x732C30).
+		// A sought name matches a unit that can be selected now, or a structure that undeploys (0x732C30). gamemd never
+		// counts another structure as selectable here (BuildingClass::CanBeSelectedNow, 0x459C00).
 		static bool Matches(TechnoClass const * techno, std::set<std::string> const & sought)
 		{
 			if (sought.count(Type_Name(techno->TClass)) == 0) {
 				return(false);
 			}
 			bool const can_select = techno->Transporter == NULL && !techno->IsAttackedByLocomotor && techno->Class_Of()->IsSelectable;
-			return(can_select || (techno->What_Am_I() == RTTI_BUILDING && techno->TClass->UndeploysInto != NULL));
+			if (techno->What_Am_I() == RTTI_BUILDING) {
+				return(techno->TClass->UndeploysInto != NULL);
+			}
+			return(can_select);
 		}
 
 		static TechnoClass * Player_Techno(ObjectClass * obj)
