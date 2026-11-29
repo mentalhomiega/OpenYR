@@ -8177,6 +8177,7 @@ static void Init_Threads(void)
 /// upon.</remarks>
 void Delete_All_Objects(void)
 {
+	ObjectTeardown const teardown;
 	ScenarioInit++;
 
 	ObjectsToDelete.Clear();

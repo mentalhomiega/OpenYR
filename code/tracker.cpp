@@ -354,6 +354,26 @@ TypeTeardown::~TypeTeardown(void)
 }
 
 
+static int ObjectTeardownDepth = 0;
+
+ObjectTeardown::ObjectTeardown(void)
+{
+	ObjectTeardownDepth++;
+}
+
+
+ObjectTeardown::~ObjectTeardown(void)
+{
+	ObjectTeardownDepth--;
+}
+
+
+bool ObjectTeardown::Is_Active(void)
+{
+	return(ObjectTeardownDepth > 0);
+}
+
+
 static bool Trigger_Parts_May_Name(AbstractClass const * target)
 {
 	return(TypesNamedByTriggerParts == NULL || TypesNamedByTriggerParts->count(target) != 0);

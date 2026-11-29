@@ -10249,7 +10249,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 	if (TarCom == target && clear_target && (all || target->Owner_HouseClass() != House)) {
 		Shorten_Targeting_Delay();
 		Assign_Target(NULL);
-		if (Has_Suspended_Mission()) {
+		if (Has_Suspended_Mission() && !ObjectTeardown::Is_Active()) {
 			Restore_Mission();
 			if (RTTI == RTTI_AIRCRAFT && CurrentMission == MISSION_PATROL) {
 				Status = 0;
