@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 51 of 106 (48%) |
-| Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 25 of 51 (49%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 121 of 2205 (5.5%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 55 of 106 (52%) |
+| Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 27 of 51 (53%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 175 of 2205 (7.9%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -40,6 +40,7 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Mind control enhancements | `MultiMindControl.ReleaseVictim`, `MindControl.IgnoreSize`, `MindControlLink.VisibleToHouse` (type and `[General]`), `MindControlSize`, `MindControlRangeLimit` | unit `phobosrules`; autotest `phobos-mind-control` | not yet |
 | Type-select of structures | `BuildingTypeSelectable` (`[General]`) | autotests `phobos-building-typeselect`, `typeselect-structures` | not yet |
 | Structure queue | `BuildingProductionQueue` (`[General]`) | autotest `phobos-building-queue` | not yet |
+| Shields, first part | `ShieldType`, `[ShieldTypes]` and 34 shield type keys, 16 warhead `Shield.*` keys, `[CombatDamage]` `ShieldApplyArmorMult` (see [Shields design](#shields-design)) | unit `phobosrules`; autotests `phobos-shields`, `phobos-shield-targeting` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
@@ -94,7 +95,7 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 | 18 | Critical hits | `Crit.Chance`, `Crit.ExtraDamage`, `Crit.AnimList`, `ImmuneToCrit` | 2, 2, 2, 1 |
 | 21 | Warhead-launched superweapons | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
 | 23 | Ground line of fire | `SubjectToGround` | 1 |
-| 24 | Shields | `ShieldType`, `Shield.Penetrate`, `Shield.Steal`, `Shield.Assimilate` | 1 each; the one map names a shield type it never defines |
+| 24 | Shields, Ares keys | `Shield.Steal`, `Shield.Assimilate` (`ShieldType` and `Shield.Penetrate` are done) | 1 each; the one map names a shield type it never defines |
 
 After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`](priorities.md).
 
@@ -109,7 +110,7 @@ A shield is a second strength pool with its own armor, set on a techno type by `
 | Shield types | `shieldtype.h/.cpp`: the `[ShieldTypes]` list and each type's keys, held in a list indexed by number like the declared armor types. A name that another key uses but `[ShieldTypes]` does not list is added too, as Phobos does. The list is saved with the rules. |
 | Shield state | `shield.h/.cpp`: `ShieldClass`, one per techno (`TechnoClass::Shield`), modelled on `AttachedEffectsClass`. It holds the type number (-1 for none), the shield's strength, whether it is online, and the respawn, self-heal and combat-restart timers as frame stamps that can be paused, so they keep running while the object is in limbo, as Phobos timers do. |
 | Damage | At the start of `TechnoClass::Take_Damage`, before `Apply_Damage_Modifiers`: an unforced hit on an active shield is split into shield damage (with the shield armor, `AbsorbPercent`, `ReceivedDamage.*`) and damage passed on (`PassPercent`, and what is left over when the shield breaks unless `AbsorbOverDamage`). A hit the shield takes whole is not raised to one point. Healing restores a damaged shield and passes on only when the shield is full. |
-| Targeting | `TechnoClass::Targeting_Armor(warhead)` gives the shield armor while the shield is active and the warhead does not penetrate it. It replaces the techno armor in the four checks Phobos changes: weapon choice against a shielded target, passive acquire, the fire check, and retaliation, plus the threat rating. Damage after the shield still uses the techno armor. |
+| Targeting | `TechnoClass::Targeting_Armor(warhead)` gives the shield armor while the shield is active and the warhead does not penetrate it. It replaces the techno armor in the four checks Phobos changes (passive acquire, the fire check, retaliation and the threat rating) and in the weapon choice against a shielded target. Damage after the shield still uses the techno armor. |
 | Upkeep | `ShieldClass::AI` each frame: online state for `Powered` shields (EMP, deactivation, structure power), `SelfHealing.EnabledBy`, self-healing and respawn with their rates and combat restarts. |
 | Effects | `BreakAnim`, `HitAnim`, `Respawn.Anim` (a random entry of each list), `HitFlash` and its colour keys, `BreakWeapon` and `Respawn.Weapon` set off on the object. |
 | Warhead keys | `Shield.Penetrate`, `.Break`, `.BreakAnim`, `.HitAnim`, `.SkipHitAnim`, `.HitFlash`, `.BreakWeapon`, `.AbsorbPercent`, `.PassPercent`, `.ReceivedDamage.Minimum`, `.Maximum`, `.MinMultiplier`, `.MaxMultiplier`, `.AffectTypes`, `.Penetrate.Types`, `.Break.Types`. |
@@ -128,4 +129,4 @@ The number rules (the percentage-or-absolute amounts, the damage split, the time
 ### Differences from Phobos in the first part
 
 - Phobos skips the shield for an `Immune=yes` type; the engine does not read `Immune`, so the shield takes the hit.
-- The shield is created with the object and dropped when the object dies; `ShieldType` on a type that the object later becomes does not add one until type transfer is written.
+- The shield is created with the object. A deploy or undeploy makes a new object with its new type's shield at its starting strength; Phobos carries the shield's share of strength over.
