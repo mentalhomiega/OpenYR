@@ -45,6 +45,24 @@ int Find_Or_Add_Group(std::string const & name)
 	return((int)EffectGroups.size() - 1);
 }
 
+
+unsigned Get_Discard_Conditions(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	return(Get_Phobos_Flags(ini, section, entry, fallback, PhobosRules::DISCARD_NAMES));
+}
+
+
+unsigned Get_Expire_Triggers(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	return(Get_Phobos_Flags(ini, section, entry, fallback, PhobosRules::EXPIRE_TRIGGER_NAMES));
+}
+
+
+unsigned Get_Effect_Anim_Action(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	return(Get_Phobos_Choice(ini, section, entry, fallback, PhobosRules::EFFECT_ANIM_ACTION_NAMES));
+}
+
 }
 
 
@@ -65,7 +83,7 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	CumulativeMaxCount = ini.Get_Int(section, "Cumulative.MaxCount", CumulativeMaxCount);
 	IsPowered = ini.Get_Bool(section, "Powered", IsPowered);
 
-	DiscardOn = Get_Phobos_Flags(ini, section, "DiscardOn", DiscardOn, PhobosRules::DISCARD_NAMES);
+	DiscardOn = Get_Discard_Conditions(ini, section, "DiscardOn", DiscardOn);
 	DiscardOnAmmoMinimum = ini.Get_Int(section, "DiscardOn.Ammo.MinimumAmount", DiscardOnAmmoMinimum);
 	DiscardOnAmmoMaximum = ini.Get_Int(section, "DiscardOn.Ammo.MaximumAmount", DiscardOnAmmoMaximum);
 	DiscardOnHealthBelow = ini.Get_Double(section, "DiscardOn.Health.BelowPercent", DiscardOnHealthBelow);
@@ -89,12 +107,12 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 
 	Animation = TGet_Class<AnimTypeClass>(ini, section, "Animation", Animation);
 	IsAnimationResetOnReapply = ini.Get_Bool(section, "Animation.ResetOnReapply", IsAnimationResetOnReapply);
-	AnimationOfflineAction = Get_Phobos_Choice(ini, section, "Animation.OfflineAction", AnimationOfflineAction, PhobosRules::EFFECT_ANIM_ACTION_NAMES);
-	AnimationTemporalAction = Get_Phobos_Choice(ini, section, "Animation.TemporalAction", AnimationTemporalAction, PhobosRules::EFFECT_ANIM_ACTION_NAMES);
+	AnimationOfflineAction = Get_Effect_Anim_Action(ini, section, "Animation.OfflineAction", AnimationOfflineAction);
+	AnimationTemporalAction = Get_Effect_Anim_Action(ini, section, "Animation.TemporalAction", AnimationTemporalAction);
 	IsAnimationUseInvokerAsOwner = ini.Get_Bool(section, "Animation.UseInvokerAsOwner", IsAnimationUseInvokerAsOwner);
 
 	ExpireWeapon = TGet_Class<WeaponTypeClass>(ini, section, "ExpireWeapon", ExpireWeapon);
-	ExpireWeaponTriggerOn = Get_Phobos_Flags(ini, section, "ExpireWeapon.TriggerOn", ExpireWeaponTriggerOn, PhobosRules::EXPIRE_TRIGGER_NAMES);
+	ExpireWeaponTriggerOn = Get_Expire_Triggers(ini, section, "ExpireWeapon.TriggerOn", ExpireWeaponTriggerOn);
 	IsExpireWeaponCumulativeOnlyOnce = ini.Get_Bool(section, "ExpireWeapon.CumulativeOnlyOnce", IsExpireWeaponCumulativeOnlyOnce);
 	IsExpireWeaponUseInvokerAsOwner = ini.Get_Bool(section, "ExpireWeapon.UseInvokerAsOwner", IsExpireWeaponUseInvokerAsOwner);
 
