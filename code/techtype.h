@@ -1298,6 +1298,8 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// Harvester.LongScan (Ares): how far in cells this ore gatherer looks for a new ore field, below 0 for the [General] distance.
 		int HarvesterLongScan;
+		// Harvester.ShortScan (Ares): how far in cells it looks for more ore close by, below 0 for the [General] distance.
+		int HarvesterShortScan;
 
 		/*
 		 * If this object must come to a halt before it may cloak again, then this flag will be

@@ -283,7 +283,7 @@ void SlaveManagerClass::Node_Scanning(NodeType & node, bool working)
 		return;
 	}
 	InfantryClass * slave = node.Slave;
-	Cell const ore = slave->Storage.Get_Total_Amount() >= slave->Class->Capacity ? CELL_NONE : slave->Search_For_Tiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W);
+	Cell const ore = slave->Storage.Get_Total_Amount() >= slave->Class->Capacity ? CELL_NONE : slave->Search_For_Tiberium(EconomyRules::Harvester_Cells(slave->Class->HarvesterShortScan, Rule->SlaveMinerSlaveScan));
 	if (ore == CELL_NONE) {
 		Send_Home(node);
 	} else {
@@ -496,7 +496,7 @@ bool SlaveManagerClass::Should_Wake_Up(void) const
 	if (Map[Owner->Get_Cell()].Land_Type() == LAND_TIBERIUM) {
 		return(true);
 	}
-	return(Find_Ore(Rule->SlaveMinerShortScan / CELL_LEPTON_W) != CELL_NONE);
+	return(Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterShortScan, Rule->SlaveMinerShortScan)) != CELL_NONE);
 }
 
 
@@ -645,7 +645,7 @@ void SlaveManagerClass::Miner_Working(void)
 		Go_Idle();
 		return;
 	}
-	if (Find_Ore(Rule->SlaveMinerShortScan / CELL_LEPTON_W) != CELL_NONE) {
+	if (Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterShortScan, Rule->SlaveMinerShortScan)) != CELL_NONE) {
 		Release_Slaves();
 		return;
 	}

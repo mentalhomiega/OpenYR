@@ -4457,9 +4457,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 					Status = FINDHOME;
 					Cell cell;
 					if (Class->IsToHarvest) {
-						cell = Search_For_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						cell = Search_For_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					} else {
-						cell = Search_For_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						cell = Search_For_Weed(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					}
 					if (cell != CELL_NONE) {
 						ArchiveTarget = &Map[cell];
@@ -4469,9 +4469,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				} else {
 					bool ok;
 					if (Class->IsToHarvest) {
-						ok = Goto_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					} else {
-						ok = Goto_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					}
 					if (!ok && NavCom == NULL)	{
 						ArchiveTarget = NULL;
