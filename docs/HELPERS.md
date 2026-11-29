@@ -81,6 +81,7 @@ needs them.
 | `Widen_Six_Bit_Palette(palette)` | `palette.h` | Widens 256 six-bit guns (0 to 63) to a `PaletteClass`. |
 | `Add_To_Palette(palette, red, green, blue)` | `scheme.h` | Adds an amount to every entry of a palette, each gun held at 255. |
 | `Tinted_Drawer(drawer, red, green, blue)` | `custompalette.h` | A cached copy of a plain drawer with colours added to its palette; the drawer's palette is recorded with `Remember_Drawer_Palette`. |
+| `Cameo_Palette_Drawer(filename)` | `custompalette.h` | The drawer for a sidebar cameo's palette file (Ares `CameoPalette`, `SidebarPalette`), or `CameoDrawer` for an empty name or a missing file. |
 | `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)`, `Bytes_Are_All(values, count, value)` | `tilediff.h` | Compare a run of bytes with another, with zero or with one value 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
 
 ## Time and clocks
@@ -244,6 +245,7 @@ a default and returns it when the section or entry is missing.
 | `HDR_COLOUR_ADJUST_IDENTITY` | `hdrcolour.h` | The identity colour adjustment. |
 | `Weapon_Beam_Colors(weapon, house, inner, outer)` | `laser.h` | The inner and outer beam colours of a weapon. |
 | `Rad_Beam_Color(weapon, house, fallback)` | `radbeam.h` | The colour of a weapon's radiation beam: the house's laser colour with `Beam.IsHouseColor`, else `Beam.Color`, else `fallback`. |
+| `UIDialogColorsType` (`UIControls.DialogColors`), `UITextColorScope(color)` | `uicolors.h` | The Ares `Color.*` choices for dialog controls, as colours that stay unset until the UI file sets them. A scope makes the text printed while it lives take the palette entry nearest its colour. |
 | `Shape_Opacity(flags)` | `draw.h` | Opacity 0 to 255 of a translucency flag; 255 without one. |
 
 ## Surfaces and drawing
@@ -342,6 +344,8 @@ a default and returns it when the section or entry is missing.
 | `EconomyRules::Kick_Due(idle_frames, rule_delay, type_set, type_delay)` | `economyrules.h` | Whether an idle mobile slave miner wakes, with `Harvester.KickDelay` replacing `SlaveMinerKickFrameDelay` when written. |
 | `EconomyRules::Degrade_Amount(type_amount, power, normal, consumer)` | `economyrules.h` | The hitpoints a structure loses at each low-power wear step (Ares `Degrade.*`). |
 | `WarheadRules::Relative_Damage(percent, max_strength, strength, negative)` | `warheadrules.h` | The damage of an Ares `RelativeDamage` hit: a share of full strength when positive, of strength left when negative. |
+| `ProjectileRules::Rotating_Frame(facing, anim_length, anim_rate, game_frame)` | `projectilerules.h` | The image frame of a `Rotates=yes` projectile with Ares `AnimLength` frames for each of its 32 facings. |
+| `CampaignListRules::List_Height(size, show_summary)`, `Dialog_Height(list_height, summary_room)` | `campaignlistrules.h` | The heights of the campaign list and its dialog for Ares `CampaignListSize` and a summary under the difficulty. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
