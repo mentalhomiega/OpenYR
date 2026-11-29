@@ -338,6 +338,10 @@ a default and returns it when the section or entry is missing.
 | `ProductionRules::Type_Or_Rule(type_value, rule_value)` | `productionrules.h` | A type's own setting, or the rules value when the type's is below 0, as the Ares per-type overrides of global keys fall back. |
 | `ProductionRules::Scaled_Plant_Bonus(bonus, multiplier)` | `productionrules.h` | A factory plant price factor with its effect scaled by `FactoryPlant.Multiplier`; 1.0 returns the factor unchanged. |
 | `ProductionRules::Base_Build_Time(cost, speed, frames_per_minute)` | `productionrules.h` | The unmodified build time in frames of an object of that cost at that `BuildSpeed`. |
+| `EconomyRules::Harvester_Cells(type_cells, rule_leptons)` | `economyrules.h` | An ore scan distance in cells: the type's `Harvester.*` key when 0 or more, else the `[General]` lepton distance cut to cells. |
+| `EconomyRules::Kick_Due(idle_frames, rule_delay, type_set, type_delay)` | `economyrules.h` | Whether an idle mobile slave miner wakes, with `Harvester.KickDelay` replacing `SlaveMinerKickFrameDelay` when written. |
+| `EconomyRules::Degrade_Amount(type_amount, power, normal, consumer)` | `economyrules.h` | The hitpoints a structure loses at each low-power wear step (Ares `Degrade.*`). |
+| `WarheadRules::Relative_Damage(percent, max_strength, strength, negative)` | `warheadrules.h` | The damage of an Ares `RelativeDamage` hit: a share of full strength when positive, of strength left when negative. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
