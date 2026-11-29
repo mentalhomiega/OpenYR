@@ -86,6 +86,8 @@
 #include "csf.h"
 #include "scheme.h"
 #include "session.h"
+#include "side.h"
+#include "strutil.h"
 #include "shellmap.h"
 #include "shapeset.h"
 #include "sidebar.h"
@@ -1547,16 +1549,36 @@ void Tactical::Clear_Caption_Text(void)
 }
 
 
+// The side of the local player's country, or NULL when there is no player or the country has no side.
+static SideClass const * Caption_Side(void)
+{
+	if (PlayerPtr == NULL || PlayerPtr->Class == NULL) {
+		return(NULL);
+	}
+	SideType const side = PlayerPtr->Class->Side;
+	return(side != SIDE_NONE && side < Sides.Count() ? Sides[side] : NULL);
+}
+
+
 /// <summary>
 /// Fetches the caption art, GRFXTXT.SHP, which the game reads when it is first wanted, as
-/// gamemd reads it at start up (0x52ba60, GRFXTXT_SHP) when the file exists.
+/// gamemd reads it at start up (0x52ba60, GRFXTXT_SHP) when the file exists. The local
+/// player's side can name another file with GraphicalText.Image (Ares), read again when the
+/// player's side changes.
 /// </summary>
 /// <returns>The shape, or NULL when the game has no such file.</returns>
 ShapeSet const * Tactical::Caption_Art(void)
 {
-	if (!CaptionArtTried) {
+	std::string name = "GRFXTXT.SHP";
+	SideClass const * side = Caption_Side();
+	if (side != NULL && !side->GraphicalTextImage.empty()) {
+		name = side->GraphicalTextImage;
+	}
+	if (!CaptionArtTried || !Equals_No_Case(CaptionArtName, name)) {
 		CaptionArtTried = true;
-		CCFileClass file("GRFXTXT.SHP");
+		CaptionArtName = name;
+		CaptionArtData.reset();
+		CCFileClass file(name.c_str());
 		if (file.Is_Available()) {
 			CaptionArtData.reset((char *)Load_Alloc_Data(file));
 		}

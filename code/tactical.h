@@ -341,6 +341,9 @@ class Tactical : public AbstractClass
 		std::unique_ptr<char[]> CaptionArtData;
 		bool CaptionArtTried;
 
+		// The file CaptionArtData was read from, which the local player's side can change (Ares GraphicalText.Image).
+		std::string CaptionArtName;
+
 		/*
 		 * This is the game frame the per-frame housekeeping was last done on. The AI routine
 		 * may be called more than once in a frame, so this ensures that a trigger scroll and

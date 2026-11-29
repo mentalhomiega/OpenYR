@@ -22459,6 +22459,23 @@ GpuVoxels:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+GraphicalText.Image:
+  key: GraphicalText.Image
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: GraphicalTextImage
+      source: code/side.cpp
+      guard: null
+    level: SideClass
 Gravity:
   key: Gravity
   scopes:

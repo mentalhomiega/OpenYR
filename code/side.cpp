@@ -73,6 +73,8 @@ SideClass::SideClass(char const * ininame) :
 	CampaignScoreTransition(),
 	CampaignScoreUnderParTheme(),
 	CampaignScoreOverParTheme(),
+	GraphicalTextImage(),
+	GraphicalTextPalette(),
 	AIBaseDefenses(),
 	AIBaseDefenseCounts()
 {
@@ -357,6 +359,7 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	CampaignScoreTransition = ini.Get_String(Name(), "CampaignScore.Transition", CampaignScoreTransition.c_str());
 	CampaignScoreUnderParTheme = ini.Get_String(Name(), "CampaignScore.UnderParTheme", CampaignScoreUnderParTheme.c_str());
 	CampaignScoreOverParTheme = ini.Get_String(Name(), "CampaignScore.OverParTheme", CampaignScoreOverParTheme.c_str());
+	GraphicalTextImage = ini.Get_String(Name(), "GraphicalText.Image", GraphicalTextImage.c_str());
 	AIBaseDefenses = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AI.BaseDefenses", AIBaseDefenses);
 	AIBaseDefenseCounts = ini.Get_IntList(Name(), "AI.BaseDefenseCounts", AIBaseDefenseCounts);
 	return(true);
@@ -416,6 +419,8 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CampaignScoreTransition);
 	stream.Serialize(CampaignScoreUnderParTheme);
 	stream.Serialize(CampaignScoreOverParTheme);
+	stream.Serialize(GraphicalTextImage);
+	stream.Serialize(GraphicalTextPalette);
 	stream.Serialize(AIBaseDefenses);
 	stream.Serialize(AIBaseDefenseCounts);
 }
