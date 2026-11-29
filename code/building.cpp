@@ -13202,6 +13202,16 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 		}
 	}
 
+	// A sabotaged structure carries a charge as a C4 plant gives it, with no planter to credit; one already set keeps its timer.
+	if (Class->SpySabotageDelay != 0 && !IsC4Applied && Mission != MISSION_DECONSTRUCTION && !Is_Iron_Curtained()) {
+		int const frames = Class->SpySabotageDelay > 0 ? Class->SpySabotageDelay : (int)(Rule->C4Delay * TICKS_PER_MINUTE);
+		IsGoingToBlow = true;
+		IsC4Applied = true;
+		Clicked_As_Target(frames / 2);
+		CountDown = frames;
+		WhomToRepay = NULL;
+	}
+
 	if (Class->IsSpyRevealRadar && Class->IsRadar) {
 		RadarRevealedTo.Set(house);
 		House->Update_Units_Revealed_To();

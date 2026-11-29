@@ -1,0 +1,11 @@
+; SpyEffect.SabotageDelay=60 (Ares) with the spy-sabotage-rules mod. The player's spy gets into a computer Allied power plant
+; (GAPOWR) at 76,24.
+; Expected: the hutc4 line at frame 70 shows c4 1, going_to_blow 1 and a countdown near 50; the where GAPOWR line at frame 200
+; lists no plant, as the charge went off about 60 frames after the spy got in. Without the key the plant stands.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/spy-sabotage.txt -Mods src-agent31/tests/autotest/spy-sabotage-rules -Seconds 40 -Filter "AUTOTEST   (hutc4|where)|AUTOTEST (enemy|spyon)|Exception"
+30 command CenterBase
+40 enemy GAPOWR 76 24
+60 spyon Player 76 24
+70 hutc4 76 24
+200 where GAPOWR
+220 quit

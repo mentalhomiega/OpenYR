@@ -931,6 +931,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		double SpyStolenMoneyPercentage;
 		int SpyStolenMoneyAmount;
 		bool IsSpyResetSuperweapons;
+		// SpyEffect.SabotageDelay (Ares): a spy sets this structure to blow up as a C4 charge would after this many frames, or the
+		// [CombatDamage] C4Delay when below 0; 0 for no sabotage.
+		int SpySabotageDelay;
 		std::vector<int> SpyStolenTechIndex;
 		bool IsSpyUndoReverseEngineer;
 		bool IsSpyInfantryVeterancy;

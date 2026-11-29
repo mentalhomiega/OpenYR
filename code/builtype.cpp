@@ -425,6 +425,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	SpyStolenMoneyPercentage(0.0),
 	SpyStolenMoneyAmount(0),
 	IsSpyResetSuperweapons(false),
+	SpySabotageDelay(0),
 	SpyStolenTechIndex(),
 	IsSpyUndoReverseEngineer(false),
 	IsSpyInfantryVeterancy(false),
@@ -1576,6 +1577,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			SpyStolenMoneyPercentage = ini.Get_Float(Name(), "SpyEffect.StolenMoneyPercentage", SpyStolenMoneyPercentage);
 			SpyStolenMoneyAmount = ini.Get_Int(Name(), "SpyEffect.StolenMoneyAmount", SpyStolenMoneyAmount);
 			IsSpyResetSuperweapons = ini.Get_Bool(Name(), "SpyEffect.ResetSuperweapons", IsSpyResetSuperweapons);
+			SpySabotageDelay = ini.Get_Int(Name(), "SpyEffect.SabotageDelay", SpySabotageDelay);
 			if (ini.Is_Present(Name(), "SpyEffect.StolenTechIndex")) {
 				SpyStolenTechIndex.clear();
 				for (std::string const & index : ObjectKeyRules::Split_List(ini.Get_String(Name(), "SpyEffect.StolenTechIndex"))) {
@@ -2802,6 +2804,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SpyStolenMoneyPercentage);
 	stream.Serialize(SpyStolenMoneyAmount);
 	stream.Serialize(IsSpyResetSuperweapons);
+	stream.Serialize(SpySabotageDelay);
 	stream.Serialize(SpyStolenTechIndex);
 	stream.Serialize(IsSpyUndoReverseEngineer);
 	stream.Serialize(IsSpyInfantryVeterancy);

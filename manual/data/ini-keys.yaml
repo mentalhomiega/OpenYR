@@ -47691,6 +47691,23 @@ SpyEffect.RevealRadar:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SpyEffect.SabotageDelay:
+  key: SpyEffect.SabotageDelay
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: SpySabotageDelay
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 SpyEffect.StolenMoneyAmount:
   key: SpyEffect.StolenMoneyAmount
   scopes:
