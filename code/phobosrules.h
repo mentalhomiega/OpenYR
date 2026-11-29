@@ -840,6 +840,32 @@ namespace PhobosRules
 		return(tint);
 	}
 
+	// The Tint.* keys of a shield type or an attached effect type: the colour and intensity an object is drawn with, and
+	// the houses whose players see them.
+	struct TintRules
+	{
+		bool IsColorSet = false;
+		int Red = 0;
+		int Green = 0;
+		int Blue = 0;
+		double Intensity = 0.0;
+		unsigned Houses = HOUSE_ALL;
+
+		bool Is_Set(void) const {return(IsColorSet || Intensity != 0.0);}
+		TintAmount Amount(void) const {return(Tint_Of(Red, Green, Blue, Intensity));}
+
+		template<class STREAM>
+		void Serialize(STREAM & stream)
+		{
+			stream.Serialize(IsColorSet);
+			stream.Serialize(Red);
+			stream.Serialize(Green);
+			stream.Serialize(Blue);
+			stream.Serialize(Intensity);
+			stream.Serialize(Houses);
+		}
+	};
+
 	// Adds a tint to a total: the colours combine bit by bit, as palette colours do, and the intensities add.
 	inline void Tint_Combine(TintAmount & total, TintAmount const & added)
 	{

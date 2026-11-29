@@ -36,6 +36,7 @@
 #include "attacheffect.h"
 #include "crit.h"
 #include "effecttype.h"
+#include "shieldtype.h"
 #include "typelist.h"
 
 #include "armor.hh"
@@ -496,6 +497,13 @@ class WarheadTypeClass : public AbstractTypeClass
 		std::vector<int> ShieldAffectTypes;
 		std::vector<int> ShieldPenetrateTypes;
 		std::vector<int> ShieldBreakTypes;
+		// The Shield.Respawn.*, Shield.SelfHealing.* and Shield.AttachTypes keys: what the warhead changes about the
+		// shields of the objects it hits.
+		ShieldModifierRules ShieldRespawn;
+		ShieldModifierRules ShieldSelfHealing;
+		ShieldAttachRules ShieldAttach;
+		// Whether the warhead attaches, removes or retimes the shield of an object it hits.
+		bool Has_Shield_Modifiers(void) const {return(ShieldRespawn.Is_Set() || ShieldSelfHealing.Is_Set() || ShieldAttach.Is_Set());}
 
 		// The Crit.* keys (Phobos): chance-based extra damage on the objects the warhead hits.
 		CritRules Crit;

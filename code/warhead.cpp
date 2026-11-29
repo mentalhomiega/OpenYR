@@ -631,6 +631,9 @@ void WarheadTypeClass::Read_Shield_INI(CCINIClass const & ini)
 	ShieldAffectTypes = Get_Shield_Type_List(ini, Name(), "Shield.AffectTypes", ShieldAffectTypes);
 	ShieldPenetrateTypes = Get_Shield_Type_List(ini, Name(), "Shield.Penetrate.Types", ShieldPenetrateTypes);
 	ShieldBreakTypes = Get_Shield_Type_List(ini, Name(), "Shield.Break.Types", ShieldBreakTypes);
+	ShieldRespawn.Read_INI(ini, Name(), "Shield.Respawn.", true);
+	ShieldSelfHealing.Read_INI(ini, Name(), "Shield.SelfHealing.", false);
+	ShieldAttach.Read_INI(ini, Name());
 }
 
 
@@ -891,6 +894,9 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ShieldAffectTypes);
 	stream.Serialize(ShieldPenetrateTypes);
 	stream.Serialize(ShieldBreakTypes);
+	stream.Serialize(ShieldRespawn);
+	stream.Serialize(ShieldSelfHealing);
+	stream.Serialize(ShieldAttach);
 	stream.Serialize(Crit);
 	stream.Serialize(EffectAttach);
 	stream.Serialize(EffectSuppress);

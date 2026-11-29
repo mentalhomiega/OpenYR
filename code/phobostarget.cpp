@@ -125,6 +125,20 @@ unsigned Get_Affected_Houses(CCINIClass const & ini, char const * section, char 
 }
 
 
+void Read_Tint_Rules(CCINIClass const & ini, char const * section, PhobosRules::TintRules & rules)
+{
+	std::vector<int> const color = Get_Int_Vector(ini, section, "Tint.Color", {});
+	if (color.size() >= 3) {
+		rules.IsColorSet = true;
+		rules.Red = color[0];
+		rules.Green = color[1];
+		rules.Blue = color[2];
+	}
+	rules.Intensity = ini.Get_Double(section, "Tint.Intensity", rules.Intensity);
+	rules.Houses = Get_Affected_Houses(ini, section, "Tint.VisibleToHouses", rules.Houses);
+}
+
+
 bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty, bool bridge_is_land)
 {
 	if (allowed == PhobosRules::TARGET_ALL || cell == NULL) {
