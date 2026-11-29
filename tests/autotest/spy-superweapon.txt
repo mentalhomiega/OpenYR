@@ -1,0 +1,11 @@
+; SpyEffect.SuperWeapon (Ares) with the spy-superweapon-rules mod. The player's spy gets into a computer Allied power plant
+; (GAPOWR) at 76,24.
+; Expected: the supers line for the player after frame 60 lists ParaDropSpecial ready to fire, with no charge left to wait for;
+; the one before lists no paradrop. Without the key the player gains nothing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/spy-superweapon.txt -Mods src-agent31/tests/autotest/spy-superweapon-rules -Seconds 30 -Filter "AUTOTEST   super|AUTOTEST (enemy|spyon)|Exception"
+30 command CenterBase
+40 enemy GAPOWR 76 24
+50 supers
+60 spyon Player 76 24
+70 supers
+90 quit

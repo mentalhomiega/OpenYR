@@ -47976,6 +47976,23 @@ SpyEffect.StolenTechIndex:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SpyEffect.SuperWeapon:
+  key: SpyEffect.SuperWeapon
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: SuperWeaponType
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: SpySuperWeapon
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 SpyEffect.UndoReverseEngineer:
   key: SpyEffect.UndoReverseEngineer
   scopes:

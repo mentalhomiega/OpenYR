@@ -939,6 +939,8 @@ class BuildingTypeClass : public TechnoTypeClass
 		// SpyEffect.SabotageDelay (Ares): a spy sets this structure to blow up as a C4 charge would after this many frames, or the
 		// [CombatDamage] C4Delay when below 0; 0 for no sabotage.
 		int SpySabotageDelay;
+		// SpyEffect.SuperWeapon (Ares): the super weapon a spy's house gains from this structure, SUPER_NONE for none.
+		SuperWeaponType SpySuperWeapon;
 		std::vector<int> SpyStolenTechIndex;
 		bool IsSpyUndoReverseEngineer;
 		bool IsSpyInfantryVeterancy;
