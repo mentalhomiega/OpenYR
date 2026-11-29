@@ -1,0 +1,15 @@
+; TiberiumExplosiveWarhead (Ares) with the overlay ares-harvester-explosive.ini. A loaded player War Miner (HARV) at 60,40 is
+; destroyed beside a computer Grizzly tank (MTNK) at 61,40.
+; Expected: a DAMAGETRACE line for the MTNK names warhead HarvBlastWH, with raw damage equal to the miner's load times the ore's
+; Power. Without TiberiumExplosiveWarhead under Ares rules the MTNK takes no hit from the blast.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-harvester-explosive.txt -Seconds 30 -Filter "DAMAGETRACE|AUTOTEST   (kill|where)|Exception"
+10 rules ares-harvester-explosive.ini
+30 command CenterBase
+35 reveal
+40 own HARV 60 40
+41 enemy MTNK 61 40
+45 load HARV
+50 damagetrace MTNK
+60 kill HARV
+80 where MTNK
+100 quit

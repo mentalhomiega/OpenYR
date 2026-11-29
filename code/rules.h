@@ -3040,6 +3040,9 @@ class RulesClass
 		*/
 		bool IsExplosiveHarvester;
 
+		// TiberiumExplosiveWarhead (Ares): under Ares rules the warhead of that blast, with its own CellSpread; NULL deals no damage.
+		WarheadTypeClass const * TiberiumExplosiveWarhead;
+
 		/*
 		**	Show the health bar on the enemy units?
 		*/

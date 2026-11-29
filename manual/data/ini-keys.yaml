@@ -51885,6 +51885,24 @@ TiberiumExplosive:
       source: code/special.cpp
       guard: null
     level: SpecialClass
+TiberiumExplosiveWarhead:
+  key: TiberiumExplosiveWarhead
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: RulesClass
+      member: TiberiumExplosiveWarhead
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 TiberiumGrows:
   key: TiberiumGrows
   scopes:

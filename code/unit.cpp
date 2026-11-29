@@ -113,6 +113,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "blit.h"
@@ -7903,7 +7904,12 @@ void UnitClass::Explode(void)
 			for (int i = 0; i < Tiberiums.Count(); i++) {
 				power += Storage.Get_Amount(i) * Tiberiums[i]->Power;
 			}
-			Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
+			// Ares rules deal the blast through TiberiumExplosiveWarhead and its own CellSpread, and only a positive one.
+			if (!Are_Ares_Rules()) {
+				Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
+			} else if (Rule->TiberiumExplosiveWarhead != NULL && power > 0) {
+				Explosion_Damage(PositionCoord, power, this, Rule->TiberiumExplosiveWarhead);
+			}
 		}
 
 		/*

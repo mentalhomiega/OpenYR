@@ -263,6 +263,7 @@ RulesClass::RulesClass(void) :
 	IsCompEasyBonus(true),
 	IsFineDifficulty(false),
 	IsExplosiveHarvester(false),
+	TiberiumExplosiveWarhead(NULL),
 	IsHealthBar(true),
 	IsAllyReveal(true),
 	IsSeparate(false),
@@ -1752,6 +1753,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		MaxDamage = ini.Get_Int(COMBATDAMAGE, "MaxDamage", MaxDamage);
 		MinDamage = ini.Get_Int(COMBATDAMAGE, "MinDamage", MinDamage);
 		IsExplosiveHarvester = ini.Get_Bool(COMBATDAMAGE, "TiberiumExplosive", IsExplosiveHarvester);
+		TiberiumExplosiveWarhead = TGet_Class(ini, COMBATDAMAGE, "TiberiumExplosiveWarhead", TiberiumExplosiveWarhead);
 		IsAutoCrush = ini.Get_Bool(COMBATDAMAGE, "PlayerAutoCrush", IsAutoCrush);
 		IsSmartDefense = ini.Get_Bool(COMBATDAMAGE, "PlayerReturnFire", IsSmartDefense);
 		IsScatter = ini.Get_Bool(COMBATDAMAGE, "PlayerScatter", IsScatter);
@@ -4020,6 +4022,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCompEasyBonus);
 	stream.Serialize(IsFineDifficulty);
 	stream.Serialize(IsExplosiveHarvester);
+	stream.Serialize(TiberiumExplosiveWarhead);
 	stream.Serialize(IsHealthBar);
 	stream.Serialize(IsAllyReveal);
 	stream.Serialize(IsSeparate);
@@ -4096,6 +4099,7 @@ static void Detach_Pointer(AbstractClass const * target, T *& slot)
 void RulesClass::Detach(AbstractClass const * target, bool all)
 {
 	Detach_Pointer(target, LargeVisceroid);
+	Detach_Pointer(target, TiberiumExplosiveWarhead);
 	Detach_Pointer(target, SmallVisceroid);
 	Detach_Pointer(target, UnloadingHarvester);
 	Detach_Pointer(target, VeinAttack);
