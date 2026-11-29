@@ -260,6 +260,6 @@ The game never rebuilds `GasCloudSys`. Once it is removed, the next detonation o
 In both cases the cloud is removed once its last particle has expired. Leave `Lifetime` unset in that section, and keep that action's waypoint off cell `10,10`.
 :::
 
-Of the ten `Default…System` settings, only [`DefaultFirestormExplosionSystem`](/keys/defaultfirestormexplosionsystem/) names a system the game ever builds. The [`DefaultSparkSystem`](/keys/defaultsparksystem/) page covers the other nine.
+Of the ten `Default…System` settings, two name a system the game builds: [`DefaultSparkSystem`](/keys/defaultsparksystem/) and [`DefaultFirestormExplosionSystem`](/keys/defaultfirestormexplosionsystem/). The [`DefaultDebrisSmokeSystem`](/keys/defaultdebrissmokesystem/) page covers the other eight.
 
 [`HalfDamageSmokeLocation1`](/keys/halfdamagesmokelocation1/), [`HalfDamageSmokeLocation2`](/keys/halfdamagesmokelocation2/) and a vehicle's [`HalfDamageSmokeLocation`](/keys/halfdamagesmokelocation/) are loaded but never used. Damage smoke and sparks start at [`DamageSmokeOffset`](/keys/damagesmokeoffset/).
