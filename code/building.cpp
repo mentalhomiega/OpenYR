@@ -362,6 +362,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 		}
 		IsCloakable = Class->IsCloakable;
 		Set_Link_Count(std::max(Class->NumberOfDocks, 1));
+		Shield.Init(Class);
 	}
 
 	Create_Initial_Payload();

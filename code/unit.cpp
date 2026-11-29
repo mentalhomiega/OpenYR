@@ -299,6 +299,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 		IsCloakable = Class->IsCloakable;
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 	}
 
 	Reload = 0;

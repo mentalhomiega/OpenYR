@@ -60,6 +60,7 @@ bool All_Selected_Can_Attack_Move(void);
 #include "matrix3d.h"
 #include "point.h"
 #include "radio.h"
+#include "shield.h"
 #include "stage.h"
 #include "stbuffer.h"
 #include "storage.h"
@@ -252,6 +253,9 @@ class TechnoClass :	public RadioClass,
 
 		// The Ares AttachEffect instances on this object.
 		AttachedEffectsClass AttachedEffects;
+
+		// The Phobos shield on this object, empty unless its type has a ShieldType.
+		ShieldClass Shield;
 
 		// The vehicle this object holds with a locomotor warhead, the object holding this one, whether
 		// this one is being held, whether it was let go and may hand its locomotor back on landing
@@ -850,6 +854,10 @@ class TechnoClass :	public RadioClass,
 		bool Looks_Friendly_To(HouseClass const * viewer) const;
 		bool Is_Bomb_Visible(void) const;
 		void Fire_Death_Weapon(void);
+		// Sets off the weapon's projectile at this object's centre, with this object as the firer.
+		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage);
+		// The armor a warhead meets when it is aimed at this object: an active Phobos shield's unless the warhead penetrates it.
+		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
@@ -1176,7 +1184,7 @@ class TechnoClass :	public RadioClass,
 		bool Launch_Pitch(BulletClass const * bullet, int which, int max_speed, Coord displacement, Coord const & turret_coord, DirType & pitch) const;
 		void Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire);
 		void Start_Beam_Effects(AbstractClass * target, WeaponTypeClass const * weapon, int which, Coord const & fire_coord, Coord const & target_coord);
-		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply);
+		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero);
 		void Release_Dependents_On_Death(TechnoClass * source);
 		void Play_Death_Voices(WarheadTypeClass const * warhead);
 		void Spawn_Death_Debris(void);

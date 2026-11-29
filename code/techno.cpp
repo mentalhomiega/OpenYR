@@ -680,6 +680,11 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(0);
 	}
 
+	// A target behind an active Phobos shield is left to the second weapon when the first cannot hurt the shield.
+	if (techno->Shield.Is_Active() && first->WarheadPtr != NULL && first->WarheadPtr->Versus(techno->Targeting_Armor(first->WarheadPtr)) == 0.0) {
+		return(1);
+	}
+
 	// A weapon that cannot hurt the target's armor is passed over.
 	ArmorType const armor = techno->Class_Of()->Armor;
 	if (second->WarheadPtr != NULL && second->WarheadPtr->Versus(armor) == 0.0) {
@@ -2621,7 +2626,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 
 	if (Is_Weapon_Equipped()) {
 		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Class_Of()->Armor)) {
+		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
 			return(false);
 		}
 		// A weapon whose CanTarget or CanTargetHouses refuses the object would not fire at it (Phobos).
@@ -4052,6 +4057,7 @@ void TechnoClass::AI(void)
 	DiskLaser.AI();
 
 	AttachedEffects.AI(this);
+	Shield.AI(this);
 
 	// A charge turret shows the turret that matches how much of its rearm is left (TechnoClass::AI, 0x6F9E50).
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
@@ -4873,7 +4879,7 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 	}
 
 	// A warhead that does nothing to the target's armor does not fire at it, even when ordered to (TechnoClass::GetFireError, 0x6FC3FE).
-	if (techno != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Force_Fire(techno->Class_Of()->Armor)) {
+	if (techno != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Force_Fire(techno->Targeting_Armor(weapon->WarheadPtr))) {
 		return(FIRE_ILLEGAL);
 	}
 
@@ -7292,9 +7298,9 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// <summary>
 /// Adjusts damage for armor, veterancy and immunities, and applies the effects a hit has before
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
-/// the hit.
+/// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
-bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply)
+bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
 
@@ -7347,7 +7353,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 				damage = VeteranRules::Divided(damage, Rule->VeteranArmor);
 			}
 
-			if (damage < 1) {
+			if (damage < 1 && !(keep_zero && damage == 0)) {
 				damage = 1;
 			}
 		}
@@ -7644,8 +7650,18 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	};
 
+	// A Phobos shield takes its share of an unforced hit first; a hit it takes whole is not raised to one point.
+	bool shield_took_all = false;
+	if (!forced && Shield.Type() != nullptr) {
+		Shield.Apply_Warhead(this, warhead);
+		int const hit = damage;
+		damage = Shield.Absorb(this, damage, distance, warhead, source, sourcehouse, shield_took_all);
+		Shield.Note_Hit(this, hit, damage, warhead);
+		negative = damage < 0;
+	}
+
 	bool effects_apply = false;
-	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply)) {
+	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply, shield_took_all)) {
 		trace("refused");
 		return(RESULT_NONE);
 	}
@@ -10622,7 +10638,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	int which = What_Weapon_Should_I_Use((AbstractClass *)source);
 	WeaponDataStruct const * wdata = Get_Class_Weapon_Data(which);
 	if (wdata->Weapon->WarheadPtr != NULL &&
-		!wdata->Weapon->WarheadPtr->Can_Retaliate(source->TClass->Armor)) {
+		!wdata->Weapon->WarheadPtr->Can_Retaliate(source->Targeting_Armor(wdata->Weapon->WarheadPtr))) {
 			return(false);
 	}
 
@@ -12365,6 +12381,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AttackedTargets);
 	stream.Serialize(DiskLaser);
 	stream.Serialize(AttachedEffects);
+	stream.Serialize(Shield);
 	stream.Serialize(LocomotorTarget);
 	stream.Serialize(LocomotorSource);
 	stream.Serialize(DirectRockerLinkedUnit);
@@ -12501,6 +12518,7 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
 	crc(ArmorBias);
 	crc(FirepowerBias);
 	AttachedEffects.Compute_CRC(crc);
+	Shield.Compute_CRC(crc);
 	crc((int)IdleTimer);
 	crc((int)TargetingTimer);
 	SpiedBy.Compute_CRC(crc);
@@ -12824,7 +12842,7 @@ double TechnoClass::Target_Threat(TechnoClass * target, Coord const & firing_coo
 	}
 
 	if (my_weapon && my_weapon->WarheadPtr) {
-		threat += my_effectiveness_coefficient * my_weapon->WarheadPtr->Versus(target->Class_Of()->Armor);
+		threat += my_effectiveness_coefficient * my_weapon->WarheadPtr->Versus(target->Targeting_Armor(my_weapon->WarheadPtr));
 	}
 
 	threat += target->HealthRatio * target_strength_coefficient;
@@ -14002,12 +14020,30 @@ void TechnoClass::Fire_Death_Weapon(void)
 	}
 
 	DebugString("Death weapon: %s sets off %s for %d at %d,%d\n", TClass->Name(), weapon->Name(), damage, Get_Cell().X, Get_Cell().Y);
+	Detonate_Weapon_On_Self(weapon, damage);
+}
+
+
+void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage)
+{
+	if (weapon == NULL || weapon->Bullet == NULL) {
+		return;
+	}
 	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
 	if (bullet != NULL) {
 		bullet->Weapon = weapon;
 		bullet->Detonate(Center_Coord());
 		delete bullet;
 	}
+}
+
+
+ArmorType TechnoClass::Targeting_Armor(WarheadTypeClass const * warhead) const
+{
+	if (Shield.Is_Active() && !Shield.Is_Penetrated_By(warhead)) {
+		return(Shield.Armor_On(TClass));
+	}
+	return(TClass->Armor);
 }
 
 

@@ -333,6 +333,7 @@ void InfantryClass::Init(void)
 
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 
 		/*
 		**	Civilians carry much less ammo than soldiers do.
