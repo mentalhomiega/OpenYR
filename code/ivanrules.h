@@ -42,6 +42,14 @@ namespace IvanBombRules
 		return(frame_count / 2);
 	}
 
+	// The frame of the bomb icon a death bomb shows (BombClass::GetCurrentFlickerFrame, 0x438A00): the odd frame after the last
+	// whole block, which is frame 12 of the stock icon and the only frame of a one-frame file, or -1 when the file has none.
+	inline int Death_Bomb_Icon_Frame(int frame_count)
+	{
+		int const frame = Icon_Blocks(frame_count) * 2;
+		return(frame < frame_count ? frame : -1);
+	}
+
 	// The frame of the bomb icon when a weapon's IvanBomb.FlickerRate=0 stops the flicker (Ares): every frame of the blocks
 	// in turn, spread evenly over the bomb's delay. A file with no whole block shows nothing, which is -1.
 	inline int Icon_Frame_Unflickered(int elapsed, int delay, int blocks)

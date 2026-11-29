@@ -356,6 +356,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	BombHouse(NULL),
 	BombPlantFrame(0),
 	BombDetonateFrame(-1),
+	IsDeathBomb(false),
 	BombWeapon(NULL),
 	IsBerzerk(false),
 	BerzerkDuration(0),
@@ -1515,7 +1516,9 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 		if (icons != NULL) {
 			int const blocks = IvanBombRules::Icon_Blocks(icons->Get_Count());
 			int frame;
-			if (BombWeapon != NULL && BombWeapon->IvanFlickerRate == 0) {
+			if (IsDeathBomb) {
+				frame = IvanBombRules::Death_Bomb_Icon_Frame(icons->Get_Count());
+			} else if (BombWeapon != NULL && BombWeapon->IvanFlickerRate == 0) {
 				frame = IvanBombRules::Icon_Frame_Unflickered(Frame - BombPlantFrame, Bomb_Delay(), blocks);
 			} else {
 				int const flicker = BombWeapon != NULL ? ProductionRules::Type_Or_Rule(BombWeapon->IvanFlickerRate, Rule->IvanIconFlickerRate) : Rule->IvanIconFlickerRate;
@@ -4092,7 +4095,7 @@ void TechnoClass::AI(void)
 			Play_If_In_Range((VocType)sound, Center_Coord(), &BombSound, true);
 		}
 		// A bomb on an object that is off the map, such as a soldier in a transport, waits and goes off once the object is back (TechnoClass::Update, 0x6F9E50).
-		if (Frame > BombDetonateFrame && !IsInLimbo) {
+		if (!IsDeathBomb && Frame > BombDetonateFrame && !IsInLimbo) {
 			Detonate_Bomb();
 			if (!IsActive) {
 				return;
@@ -9542,8 +9545,13 @@ void TechnoClass::Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weap
 	BombPlantFrame = Frame;
 	BombWeapon = weapon;
 	BombDetonateFrame = Frame + Bomb_Delay();
+	IsDeathBomb = weapon != NULL && !House->Is_Ally(BombHouse) && weapon->IsIvanDeathBomb;
 	if (AutoTest_Active()) {
-		DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, goes off at frame %d\n", TClass->Name(), planter->TClass->Name(), weapon != NULL ? weapon->Name() : "no weapon", Frame, BombDetonateFrame);
+		if (IsDeathBomb) {
+			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, a death bomb\n", TClass->Name(), planter->TClass->Name(), weapon->Name(), Frame);
+		} else {
+			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, goes off at frame %d\n", TClass->Name(), planter->TClass->Name(), weapon != NULL ? weapon->Name() : "no weapon", Frame, BombDetonateFrame);
+		}
 	}
 	if (BombHouse->Is_Player_Control()) {
 		int const sound = weapon != NULL && weapon->IvanAttachSound != WeaponTypeClass::IVAN_SOUND_UNSET ? weapon->IvanAttachSound : Rule->BombAttachSound;
@@ -9616,6 +9624,7 @@ void TechnoClass::Disarm_Bomb(void)
 	BombHouse = NULL;
 	BombWeapon = NULL;
 	BombDetonateFrame = -1;
+	IsDeathBomb = false;
 	BombSound.Stop();
 	BombSound.Clear();
 }
@@ -12431,6 +12440,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BombHouse);
 	stream.Serialize(BombPlantFrame);
 	stream.Serialize(BombDetonateFrame);
+	stream.Serialize(IsDeathBomb);
 	stream.Serialize(BombWeapon);
 	stream.Serialize(IsBerzerk);
 	stream.Serialize(BerzerkDuration);

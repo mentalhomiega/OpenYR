@@ -416,6 +416,9 @@ class WeaponTypeClass : public AbstractTypeClass
 		int IvanDestroysBridges;
 		int IvanCanDetonateTimeBomb;
 
+		// IvanBomb.DeathBomb (Ares): a bomb this weapon plants on an enemy goes off only when its carrier dies or it is set off by hand.
+		bool IsIvanDeathBomb;
+
 		// The frames each flicker image of the bomb icon shows, or below 0 for [CombatDamage] IvanIconFlickerRate (Ares IvanBomb.FlickerRate).
 		int IvanFlickerRate;
 

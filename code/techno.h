@@ -359,6 +359,9 @@ class TechnoClass :	public RadioClass,
 		int BombPlantFrame;
 		int BombDetonateFrame;
 
+		// A death bomb has no timer: it goes off when this object dies or the planter's house sets it off (Ares IvanBomb.DeathBomb).
+		bool IsDeathBomb;
+
 		// The weapon that planted the bomb, whose IvanBomb keys it follows. NULL for a bomb that follows the rules' settings alone.
 		WeaponTypeClass const * BombWeapon;
 		AudioHandle BombSound;

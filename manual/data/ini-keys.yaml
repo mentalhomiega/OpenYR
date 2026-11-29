@@ -26893,6 +26893,23 @@ IvanBomb.Damage:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+IvanBomb.DeathBomb:
+  key: IvanBomb.DeathBomb
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WeaponTypeClass
+      member: IsIvanDeathBomb
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 IvanBomb.Delay:
   key: IvanBomb.Delay
   scopes:

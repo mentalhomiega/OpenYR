@@ -74,11 +74,21 @@ void Test_Icon_Frame_Unflickered(void)
 }
 
 
+void Test_Death_Bomb_Icon_Frame(void)
+{
+	Check(IvanBombRules::Death_Bomb_Icon_Frame(13) == 12, "a death bomb shows frame 12 of the stock 13-frame icon");
+	Check(IvanBombRules::Death_Bomb_Icon_Frame(1) == 0, "a one-frame icon shows its only frame");
+	Check(IvanBombRules::Death_Bomb_Icon_Frame(12) == -1, "an icon with only whole blocks has no death bomb frame");
+	Check(IvanBombRules::Death_Bomb_Icon_Frame(0) == -1, "an empty icon shows nothing");
+}
+
+
 int main(void)
 {
 	Test_Icon_Blocks();
 	Test_Icon_Frame();
 	Test_Icon_Frame_Unflickered();
+	Test_Death_Bomb_Icon_Frame();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);
