@@ -17,14 +17,14 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 652 (81.4%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 659 (82.3%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
 
 ## Unread tags that Mental Omega or Gedo Edition use
 
-None. `DebugKeysEnabled` now switches the Dump Types and Dump AI Base Plan commands; the Ares Map Snapshot and AI Control commands it also covers do not exist here. `InfantryHeal` is shown under Ares rules at the default the Ares page gives; which cursor the real game shows in its place without a `[MouseCursors]` entry still needs a look at the real game, and `UnitRepair` is not read, because the stock cursor its default `Repair` names is not certain.
+None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map Snapshot commands; the Ares AI Control command it also covers does not exist here ([design note](specs/ai-control.md)). `InfantryHeal` is shown under Ares rules at the default the Ares page gives; which cursor the real game shows in its place without a `[MouseCursors]` entry still needs a look at the real game, and `UnitRepair` is not read, because the stock cursor its default `Repair` names is not certain.
 
 `Hero=` (34 uses in each mod) is not an Ares tag: no page of the Ares documentation defines it, and Phobos does not either. It needs a black-box comparison with the real game before anything reads it.
 
@@ -34,7 +34,8 @@ None. `DebugKeysEnabled` now switches the Dump Types and Dump AI Base Plan comma
 
 - Prism forwarding: `PrismForwarding.Intensity` is read from the firing tower for every beam of its network, and each beam's gain counts the longest chain behind the tower that draws it. Both are our reading of the Ares page and need a black-box check.
 - Culling: the health is checked before the hit lands, as the stock squid checks it; whether Ares checks a conventional hit before or after its damage needs a black-box check.
-- Debug commands: Map Snapshot and AI Control are not implemented. Map Snapshot needs a file name and a check that `Write_Scenario_INI` is safe in the middle of a game; AI Control needs a network event.
+- Debug commands: AI Control is not implemented. The event list has room for it, but the Ares pages do not say what it does to the house, so it waits for a black-box run ([design note](specs/ai-control.md)).
+- Loading screen colours: a campaign mission whose name starts with `YUR` falls back to `Purple` without a `YuriLoad` scheme, as Yuri's side does in multiplayer; the campaign page names no fallback.
 - Cursors: `UnitRepair` is not read, because which stock cursor its default `Repair` names under Ares needs a look at the real game.
 - `Damage.Deployed` keeps at least one point of damage, as `ProneDamage` does; whether Ares keeps that minimum needs a black-box check.
 - `DamageAirConsiderBridges` takes the deck's height off any blast at or above it over a bridge cell; the Ares page covers only a blast on the deck.
@@ -44,15 +45,29 @@ None. `DebugKeysEnabled` now switches the Dump Types and Dump AI Base Plan comma
 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
-1. Small per-type switches: `ImmuneToSaboteurs`, `Cloakable.Deployed`, `Cloakable.Powered`, `CloakHeight`, `QuickExit`, `RetargetSelf`, `TypeSelectUseDeploy`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
+1. Small per-type switches: `ImmuneToSaboteurs`, `CloakHeight`, `QuickExit`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
 2. Weapons and warheads: `IvanBomb.DeathBomb`, `IvanBomb.DeathBombOnAllies`, `IvanBomb.CanDetonateDeathBomb`, `Wave.IsLaser`, `Bolt.ParticleSystem`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `BridgeAbsoluteDestroyer`, `IonCannon.*`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`, `HunterSeeker.AscentSpeed`, `HunterSeeker.DescentSpeed`, `HunterSeeker.DescendProximity`, `HunterSeeker.DetonateProximity`, `HunterSeeker.EmergeSpeed`, `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes`.
-4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `FactoryPlant.Multiplier`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.KeepRadar`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: `Harvester.KickDelay`, `Harvester.LongScan`, `Harvester.ShortScan`, `Harvester.ScanCorrection`, `Harvester.TooFarDistance`.
 6. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `ExplosionDamage`, `ExplosionWarhead`, `OverlayExplodeThreshold`, `Heal.*`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
 8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`, `ClonedAs`.
-9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `YuriLoad`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
+9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
+
+### Skipped until a runtime comparison
+
+These need the real game to settle what the Ares page leaves open, so they stay unread:
+
+| Tag | Open question |
+|---|---|
+| `CloakHeight` | The engine has no cloak-height check yet, and where the stock rule that only grounded objects cloak applies needs research first. |
+| `Money.DrainAmount`, `Money.DrainDelay` | Whether the drain repeats every delay and what happens when the house cannot pay. |
+| `Factory.ExplicitOnly` | Depends on `BuiltAt`, which is not read. |
+| `TogglePowerDelay` | Times the AI's power toggling, which the engine lacks; the Ares page says the order of shutdowns and restarts is unspecified. |
+| `TiberiumSpill` | The page does not say where the spilled bales land. |
+| `Wave.IsLaser` | A wave drawing style; it needs the real game's picture to match. |
+| AI Control | See [the design note](specs/ai-control.md). |
 
 The remaining unread names (`AllowHiResModes`, `DirectX.Force`, `ares.csf`, `debug.log`, `except.txt`, `FA2Ext.dll`, and `PrismForwarding.MyHeight`, which Ares 3.0 removed) are files, obsolete settings or launcher options with no game rule to implement.
 
@@ -96,6 +111,13 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares VoiceAirstrikeAbort on designators and aircraft | `VoiceAirstrikeAbort` | `ares-airstrike-abort-voice.txt` | not built |
 | Read Ares Unsellable on vehicles and aircraft and UnitsUnsellable | `UnitsUnsellable`, `Unsellable` on vehicle and aircraft types | `ares-units-unsellable.txt` (new `candemolish` probe) | not built |
 | Read Ares DamageAirConsiderBridges for blasts on bridge decks | `DamageAirConsiderBridges` | `ares-damage-air-bridges.txt` | not built |
+| Add the Ares Map Snapshot command, gated by DebugKeysEnabled | The Map Snapshot command | `ares-debug-keys-on.txt`, `ares-debug-keys-off.txt` | not built |
+| Read Ares Cloakable.Deployed and Cloakable.Powered | `Cloakable.Deployed`, `Cloakable.Powered` | `ares-cloak-states.txt` | not built |
+| Select deployed forms with type select under Ares TypeSelectUseDeploy | `TypeSelectUseDeploy` | `ares-type-select-deploy.txt` | not built |
+| Read Ares FactoryPlant.Multiplier | `FactoryPlant.Multiplier` | `tests/productionrules`, `ares-factory-plant-multiplier.txt` | not built |
+| Read Ares RetargetSelf for splitting projectiles | `RetargetSelf` | `ares-retarget-self.txt` | not built |
+| Pick Ares loading text colors for Yuri's side and by mission name | `YuriLoad`, the MISSIONMD.INI `LoadScreenText.Color` | `tests/loadscreenrules` (no autotest: the `rules` step comes after the loading screen) | not built |
+| Read Ares SpyEffect.KeepRadar | `SpyEffect.KeepRadar` | `spy-keep-radar.txt` | not built |
 
 ## Not yet built or tested
 
@@ -121,4 +143,10 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Selling at a UnitSell dock (`FootClass::Can_Demolish`) | Docked vehicle or aircraft can be sold. | `UnsellableAtDock` is -1 and `UnitsUnsellable` no, so the extra test passes. |
 | Blasts reaching flyers (`Collect_Flying_Hits`) | Height above the ground against `DamageAirThreshold`. | `DamageAirConsiderBridges` is no, so the height is unchanged and `Map[cell]` is not read. |
 | Healing cursor | Disallowed cursor. | The `InfantryHeal` branch needs `Are_Ares_Rules()`. |
-| Keyboard commands | No Dump Types or Dump AI Base Plan. | Two more commands in the keyboard options, with no default key; they only write to the debug log. This is the one visible change with stock data. |
+| Keyboard commands | No Dump Types, Dump AI Base Plan or Map Snapshot. | Three more commands in the keyboard options, with no default key. The dumps only write to the debug log; Map Snapshot writes a map file to the user folder and prints a message. This is the one visible change with stock data. |
+| Self-cloaking (`Should_Uncloak`, `Is_Ready_To_Cloak`) | Cloak and generator tests only. | `Is_Self_Cloak_Blocked` is false: `Cloakable.Deployed` and `Cloakable.Powered` are no on every stock type. |
+| Type select (`Select_Same_Types`) | The type's select group. | The deployed forms are added only under `Are_Ares_Rules()`. |
+| Factory plant price (`HouseClass::Plant_Cost_Multiplier`) | The product of the plants' bonuses. | `Scaled_Plant_Bonus` returns the product unchanged at the default `FactoryPlant.Multiplier=1.0`. |
+| Split bomblet targets (`BulletClass::Split`) | Every locked object within five cells. | `RetargetSelf` is yes, so the firer is not skipped and the random numbers are drawn as before. |
+| Loading screen text colour | `AlliedLoad`/`SovietLoad` by CD number or side. | The Ares choice needs `Are_Ares_Rules()`; stock MISSIONMD.INI sets no `LoadScreenText.Color`. |
+| Spied radar reveal (`End_Radar_Reveal`, `Update_Units_Revealed_To`) | The reveal set is rebuilt from the house's spied structures. | It starts from `KeptRevealedTo`, which only a `SpyEffect.KeepRadar` structure fills, so it is empty. |
