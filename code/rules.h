@@ -565,6 +565,12 @@ class RulesClass
 		// Whether bounty earned is shown where the victim died, for types that do not say (Ares BountyDisplay).
 		bool IsBountyDisplay;
 
+		// Phobos superweapon sidebar: whether a superweapon that does not say is listed in the column (SuperWeaponSidebar.AllowByDefault),
+		// and the [GlobalControls] switches for the hotkeys that fire the first ten weapons and that hide or show the column.
+		bool IsSuperBarAllowByDefault;
+		bool IsSuperBarKeys;
+		bool IsSuperBarToggleKey;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 

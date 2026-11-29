@@ -27,6 +27,7 @@ char const * const INGAME = "Ingame";
 char const * const PIPS = "Pips";
 char const * const RELATIONSHIP = "Relationship";
 char const * const COLORBLIND_SAFE = "ColorBlindSafe";
+char const * const SIDEBAR = "Sidebar";
 
 // Empty names between commas are skipped.
 std::vector<std::string> Split_Button_List(std::string const & value)
@@ -82,6 +83,22 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	PlayerColorOwn = ini.Get_RGBClass(RELATIONSHIP, "OwnColor", PlayerColorOwn);
 	PlayerColorAlly = ini.Get_RGBClass(RELATIONSHIP, "AllyColor", PlayerColorAlly);
 	PlayerColorEnemy = ini.Get_RGBClass(RELATIONSHIP, "EnemyColor", PlayerColorEnemy);
+
+	IsSuperBar = ini.Get_Bool(SIDEBAR, "SuperWeaponSidebar", IsSuperBar);
+	SuperBarLayout.Pyramid = ini.Get_Bool(SIDEBAR, "SuperWeaponSidebar.Pyramid", SuperBarLayout.Pyramid);
+	SuperBarLayout.Interval = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.Interval", SuperBarLayout.Interval);
+	SuperBarLayout.LeftOffset = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.LeftOffset", SuperBarLayout.LeftOffset);
+	SuperBarLayout.CameoHeight = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.CameoHeight", SuperBarLayout.CameoHeight);
+	SuperBarLayout.Max = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.Max", SuperBarLayout.Max);
+	SuperBarLayout.MaxColumns = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.MaxColumns", SuperBarLayout.MaxColumns);
+
+	IsPowerDeltaShown = ini.Get_Bool(SIDEBAR, "PowerDelta.Show", IsPowerDeltaShown);
+	PowerDeltaYellow = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionYellow", PowerDeltaYellow);
+	PowerDeltaRed = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionRed", PowerDeltaRed);
+	IsHarvesterCounterShown = ini.Get_Bool(SIDEBAR, "HarvesterCounter.Show", IsHarvesterCounterShown);
+	HarvesterCounterLabel = ini.Get_String(SIDEBAR, "HarvesterCounter.Label", HarvesterCounterLabel.c_str());
+	HarvesterCounterYellow = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionYellow", HarvesterCounterYellow);
+	HarvesterCounterRed = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionRed", HarvesterCounterRed);
 
 	// The stock lobby colors in lobby order: gold, red, blue, green, orange, sky blue, purple and pink.
 	static char const * const STOCK_KEYS[PLAYER_COLOR_SEATS] = {"Gold", "Red", "Blue", "Green", "Orange", "SkyBlue", "Purple", "Pink"};

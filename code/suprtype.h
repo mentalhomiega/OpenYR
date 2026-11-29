@@ -125,6 +125,16 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		int CameoPriority;
 
 		/*
+		 * The superweapon sidebar keys of Phobos. SuperBarAllow is 1 or 0 as SuperWeaponSidebar.Allow says,
+		 * or -1 to follow the rules' AllowByDefault. The house lists hold country indexes: a weapon whose
+		 * required list is not empty shows only for those countries, and one whose priority list holds the
+		 * player's country comes first in the column.
+		 */
+		int SuperBarAllow;
+		TypeList<int> SuperBarPriorityHouses;
+		TypeList<int> SuperBarRequiredHouses;
+
+		/*
 		 * This is the mouse action the player performs to aim this super weapon. It decides
 		 * the cursor shown over the map and is how the click finds its way back here.
 		 */

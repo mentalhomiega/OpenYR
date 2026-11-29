@@ -455,6 +455,9 @@ RulesClass::RulesClass(void) :
 	IsCloningFacilityIgnoresFactories(true),
 	DisplayCreditsDelay(0.02),
 	IsBountyDisplay(false),
+	IsSuperBarAllowByDefault(true),
+	IsSuperBarKeys(false),
+	IsSuperBarToggleKey(false),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1400,7 +1403,12 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	static char const * const AUDIOVISUAL = "AudioVisual";
 	// Yuri's Revenge moved these animations to [General]; a [General] entry overrides the [AudioVisual] one.
 	static char const * const YR_GENERAL = "General";
+
+	// The superweapon sidebar's hotkey switches sit in their own section but belong with its other keys.
+	IsSuperBarKeys = ini.Get_Bool("GlobalControls", "SuperWeaponSidebarKeysEnabled", IsSuperBarKeys);
+	IsSuperBarToggleKey = ini.Get_Bool("GlobalControls", "ToggleSuperWeaponSidebarKeyEnabled", IsSuperBarToggleKey);
 	if (ini.Is_Present(AUDIOVISUAL)) {
+		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
 		UnloadingHarvester = TGet_Class(ini, AUDIOVISUAL, "UnloadingHarvester", UnloadingHarvester);
 		IsBountyDisplay = ini.Get_Bool(AUDIOVISUAL, "BountyDisplay", IsBountyDisplay);
 		DisplayCreditsDelay = ini.Get_Float(AUDIOVISUAL, "DisplayCreditsDelay", DisplayCreditsDelay);
@@ -3519,6 +3527,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BountyEnablers);
 	stream.Serialize(DisplayCreditsDelay);
 	stream.Serialize(IsBountyDisplay);
+	stream.Serialize(IsSuperBarAllowByDefault);
+	stream.Serialize(IsSuperBarKeys);
+	stream.Serialize(IsSuperBarToggleKey);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);

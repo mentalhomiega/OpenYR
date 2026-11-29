@@ -163,6 +163,18 @@ class SideClass : public AbstractTypeClass
 		std::string LoadingTheme;
 
 		/*
+		 * The pictures of the superweapon sidebar (SuperWeaponSidebar.OnPCX, .OffPCX, .TopPCX, .CenterPCX
+		 * and .BottomPCX of the side's own section): the toggle button when the column is shown and when it
+		 * is hidden, and the top, repeated middle and bottom of each column's backing. An empty name leaves
+		 * that part out.
+		 */
+		std::string SuperBarOnPCX;
+		std::string SuperBarOffPCX;
+		std::string SuperBarTopPCX;
+		std::string SuperBarCenterPCX;
+		std::string SuperBarBottomPCX;
+
+		/*
 		 * The score screens' art and music from the side's own section. An empty name leaves the
 		 * side's stock art, or the SCORE theme.
 		 */
