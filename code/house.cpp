@@ -363,6 +363,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	ToCapture(NULL),
 	RadarSpied(),
 	UnitsRevealedTo(),
+	KeptRevealedTo(),
 	PointTotal(0),
 	PreferredTarget(QUARRY_ANYTHING),
 	PreferredTargetCell(CELL_NONE),
@@ -2736,11 +2737,12 @@ bool HouseClass::Shares_View_With(HouseClass const * house) const
 
 
 /// <summary>
-/// Recomputes UnitsRevealedTo from the spied SpyEffect.RevealRadar structures this house owns.
+/// Recomputes UnitsRevealedTo from the spied SpyEffect.RevealRadar structures this house owns and the views that
+/// SpyEffect.KeepRadar structures left when they were lost.
 /// </summary>
 void HouseClass::Update_Units_Revealed_To(void)
 {
-	UnitsRevealedTo.Clear();
+	UnitsRevealedTo = KeptRevealedTo;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * building = Buildings[index];
 		if (building->House == this) {
@@ -8144,6 +8146,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ToCapture);
 	stream.Serialize(RadarSpied);
 	stream.Serialize(UnitsRevealedTo);
+	stream.Serialize(KeptRevealedTo);
 	stream.Serialize(PointTotal);
 	stream.Serialize(PreferredTarget);
 	stream.Serialize(PreferredTargetCell);

@@ -705,6 +705,9 @@ class HouseClass : public AbstractClass
 		// The countries this house's units reveal the map to, from its spied SpyEffect.RevealRadar structures (Ares).
 		CountrySet UnitsRevealedTo;
 
+		// The countries that keep that view after the spied SpyEffect.KeepRadar structure is gone (Ares).
+		CountrySet KeptRevealedTo;
+
 		void Update_Units_Revealed_To(void);
 
 		/*

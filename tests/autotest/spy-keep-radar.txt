@@ -1,0 +1,24 @@
+; SpyEffect.KeepRadar=yes (Ares) with SpyEffect.RevealRadar=yes: the owner's units go on revealing the map to the spy's house after
+; the spied structure is destroyed. The same steps as spy-reveal-radar.txt, with the spy-keep-radar-rules mod setting both keys on the
+; Allied radar (GAAIRC). After the player's spy enters the computer's radar at 76,20, a computer Rhino tank (HTNK) drives west from
+; 80,30; the radar is then destroyed, and a computer IFV (FV) placed at 82,42 drives toward the player's Grizzly (MTNK) too.
+; Expected: at frame 200 cells 80,30, 76,28 and 72,27 read mapped 1, and at frame 330 cells 82,42 and 78,40 on the IFV's path read
+; mapped 1 as well. Without KeepRadar, spy-reveal-radar.txt reads the frame 330 cells mapped 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/spy-keep-radar.txt -Mods src-agent31/tests/autotest/spy-keep-radar-rules -Seconds 60 -Filter "AUTOTEST   (cell [0-9]|where|kill)|AUTOTEST (enemy|spyon)|Exception"
+30 command CenterBase
+40 enemy GAAIRC 76 20
+50 own MTNK 62 26
+60 spyon Player 76 20
+70 enemy HTNK 80 30
+80 enemystrike HTNK 62 26
+200 where HTNK
+201 cell 80 30
+202 cell 76 28
+203 cell 72 27
+210 kill GAAIRC
+220 enemy FV 82 42
+230 enemystrike FV 62 26
+330 where FV
+331 cell 82 42
+332 cell 78 40
+340 quit

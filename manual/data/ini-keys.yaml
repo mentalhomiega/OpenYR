@@ -46970,6 +46970,23 @@ SpyEffect.InfantryVeterancy:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SpyEffect.KeepRadar:
+  key: SpyEffect.KeepRadar
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: IsSpyKeepRadar
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 SpyEffect.NavalVeterancy:
   key: SpyEffect.NavalVeterancy
   scopes:

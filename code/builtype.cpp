@@ -419,6 +419,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsSpyEffectCustom(false),
 	IsSpyResetRadar(false),
 	IsSpyRevealRadar(false),
+	IsSpyKeepRadar(false),
 	SpyPowerOutage(0),
 	SpyStolenMoneyPercentage(0.0),
 	SpyStolenMoneyAmount(0),
@@ -1568,6 +1569,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			IsSpyEffectCustom = ini.Get_Bool(Name(), "SpyEffect.Custom", IsSpyEffectCustom);
 			IsSpyResetRadar = ini.Get_Bool(Name(), "SpyEffect.ResetRadar", IsSpyResetRadar);
 			IsSpyRevealRadar = ini.Get_Bool(Name(), "SpyEffect.RevealRadar", IsSpyRevealRadar);
+			IsSpyKeepRadar = ini.Get_Bool(Name(), "SpyEffect.KeepRadar", IsSpyKeepRadar);
 			SpyPowerOutage = ini.Get_Int(Name(), "SpyEffect.PowerOutageDuration", SpyPowerOutage);
 			SpyStolenMoneyPercentage = ini.Get_Float(Name(), "SpyEffect.StolenMoneyPercentage", SpyStolenMoneyPercentage);
 			SpyStolenMoneyAmount = ini.Get_Int(Name(), "SpyEffect.StolenMoneyAmount", SpyStolenMoneyAmount);
@@ -2792,6 +2794,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSpyEffectCustom);
 	stream.Serialize(IsSpyResetRadar);
 	stream.Serialize(IsSpyRevealRadar);
+	stream.Serialize(IsSpyKeepRadar);
 	stream.Serialize(SpyPowerOutage);
 	stream.Serialize(SpyStolenMoneyPercentage);
 	stream.Serialize(SpyStolenMoneyAmount);

@@ -921,6 +921,8 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool IsSpyResetRadar;
 		// SpyEffect.RevealRadar (Ares): a spy in this Radar=yes structure makes its owner's units reveal the map to the spy's house.
 		bool IsSpyRevealRadar;
+		// SpyEffect.KeepRadar (Ares): the spy's house keeps that view after this structure is destroyed, sold or captured.
+		bool IsSpyKeepRadar;
 		int SpyPowerOutage;
 		double SpyStolenMoneyPercentage;
 		int SpyStolenMoneyAmount;

@@ -5385,6 +5385,10 @@ void BuildingClass::Grant_Cloak_And_Clear_Spy_Bits(HouseClass * newowner)
 void BuildingClass::End_Radar_Reveal(void)
 {
 	if (RadarRevealedTo.Any()) {
+		// The owner of a SpyEffect.KeepRadar structure goes on revealing its units to the spies' houses (Ares).
+		if (Class->IsSpyKeepRadar) {
+			House->KeptRevealedTo |= RadarRevealedTo;
+		}
 		RadarRevealedTo.Clear();
 		House->Update_Units_Revealed_To();
 	}
