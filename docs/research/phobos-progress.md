@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 71 of 106 (67%) |
-| Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 37 of 51 (73%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 428 of 2205 (19.4%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 90 of 106 (85%) |
+| Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 43 of 51 (84%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 453 of 2205 (20.5%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -35,6 +35,8 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | No manual move | `NoManualMove` | autotest `phobos-nomanualmove` | not yet |
 | AreaFire target | `AreaFire.Target` | unit `phobosrules`; autotest `phobos-areafire-target` | not yet |
 | Open-topped range | `OpenTopped.IgnoreRangefinding` (type and `[General]`) | autotest `phobos-opentopped-range` | not yet |
+| Superweapon sidebar | `SuperWeaponSidebar` and `.Pyramid`, `.Interval`, `.LeftOffset`, `.CameoHeight`, `.Max`, `.MaxColumns` (`uimd.ini` `[Sidebar]`), `SuperWeaponSidebar.AllowByDefault`, `SuperWeaponSidebarKeysEnabled`, `ToggleSuperWeaponSidebarKeyEnabled`, the Side `.OnPCX`, `.OffPCX`, `.TopPCX`, `.CenterPCX`, `.BottomPCX`, the superweapon `SuperWeaponSidebar.Allow`, `.PriorityHouses`, `.RequiredHouses` | unit `superbarlayout`; autotests `phobos-superweapon-sidebar`, `phobos-superweapon-sidebar-off` | not yet |
+| Sidebar counters | `PowerDelta.Show`, `.ConditionYellow`, `.ConditionRed`, `HarvesterCounter.Show`, `.Label`, `.ConditionYellow`, `.ConditionRed` (`uimd.ini` `[Sidebar]`) | autotest `phobos-sidebar-counters` | not yet |
 | Sidebar order | `CameoPriority` (type and superweapon), `SortCameoByName` | autotest `phobos-cameo-priority` | not yet |
 | Extra warheads | `ExtraWarheads`, `.DamageOverrides`, `.DetonationChances`, `.FullDetonation`, `.RollChances`, `.RandomWeights<n>` | unit `phobosrules`; autotest `phobos-extra-warheads` | not yet |
 | Mind control enhancements | `MultiMindControl.ReleaseVictim`, `MindControl.IgnoreSize`, `MindControlLink.VisibleToHouse` (type and `[General]`), `MindControlSize`, `MindControlRangeLimit` | unit `phobosrules`; autotest `phobos-mind-control` | not yet |
@@ -145,13 +147,19 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Shrapnel (`BulletClass::Shrapnel`) | None on an empty cell or a structure. | `Shrapnel.AffectsGround` and `.AffectsBuildings` follow `[CombatDamage]`, no by default, so the same returns. `Allows_Target` passes every object for a weapon without target filters or effect requirements, so the same pieces at the same objects. |
 | Radial indicator (`BuildingClass` draw) | Owner only. | `Is_Radial_Indicator_Shown` is the owner test unless `[AudioVisual]` `RadialIndicatorVisibility` is set. |
 | Structure production (`FactoryClass`, sidebar click) | Structures never queue. | `BuildingProductionQueue` is no, so `queues` matches the old test. |
+| Frame drawing (`GScreenClass::Render`) | Map, panels, messages, super timers. | `Super_Bar_Draw` clears its state and returns while `UIControls.IsSuperBar` is false, and `Sidebar_Counters_Draw_Panel` returns while both counters are off: nothing is drawn. |
+| Map clicks (`Point_Over_Map`) | The map rectangle less the modern panel and command bar. | `Super_Bar_Blocks_Point` returns false: its state is empty while the column is off. |
+| Sidebar open and close (`SidebarClass::Activate`) | Buttons added and removed. | `Super_Bar_Activate` adds and removes a gadget whose click test finds no cameo, so it takes no input. |
+| Superweapon click (`SelectClass::Action`) | The press code in the action. | The same code, moved to `SidebarClass::Press_Super_Weapon`: a right press clears targeting mode, a left press does what it did. |
+| Credit readout (`CreditClass::AI`, `Graphic_Logic`) | Redraw on a money change, a timer or an observer's clock. | `Sidebar_Counters_Update` returns false while both counters are off, so no extra redraw; `Sidebar_Counters_Draw_Strip` prints nothing. |
+| Commands | Registered list. | Eleven commands added, listed in the keyboard settings only when `SuperWeaponSidebarKeysEnabled` or `ToggleSuperWeaponSidebarKeyEnabled` is yes; a bound key does nothing otherwise. |
 | Sidebar order (`BuildType` compare) | Superweapons, side, kind, tech level, cost, name. | Every `CameoPriority` is 0 and `SortCameoByName` is no, so the first two new tests never decide. |
 | Harvester return (`UnitClass` unload) | The last ore cell. | `Ore_After_Unload` returns it: `HarvesterScanAfterUnload` is no. |
 | Object creation (aircraft, building, infantry and unit constructors) | No shield. | `Shield.Init` leaves no shield: `ShieldType` is -1. |
 | Limbo (`TechnoClass::Limbo`) | Attached effects leave. | `LaserTrails.Reset` clears an empty list; `Phobos.Limbo` loops over no instances. |
 | Rules and art reading | Stock keys. | `[ShieldTypes]`, `[LaserTrailTypes]` and `[AttachEffectTypes]` are absent, no `AttachEffect.*` or `SuppressReflectDamage.Types` key names a type, the `[General]` `DiscardOn.*`, `ForceWeapon.InRange.*` and `ForceAAWeapon.InRange.ApplyRangeModifiers` defaults and the `[CombatDamage]` split and airburst defaults are absent, `LaserTrail0.Type` and `FLH.Burst0` are absent, and the two new ability names `CRITIMMUNE` and `CRITCHANCE` are named by no stock list. |
 | Sync check (`TechnoClass::Compute_CRC`) | Attached effects and timers. | `Shield.Compute_CRC` adds nothing without a shield, the Phobos effects add nothing without instances, and the passenger deletion countdown adds nothing while it is not running, which it never is with stock rules. These are the only CRC fields the branch adds. |
-| Save games | Revision 154. | Revision 159; saves of earlier revisions are refused, as with any layout change. Laser trails and the crit recursion guard are not saved. Each object saves an empty Phobos effect list and its self-attach flag, and the rules save the empty effect type and group lists and the `[General]` defaults they read. Each weapon saves empty requirement lists, each warhead empty suppression lists, each techno type a null `RevengeWeapon` and unset `ForceWeapon` rules, each projectile type its default split and airburst keys, each techno type its default `PassengerDeletion` keys and each object a stopped deletion countdown, and each country an empty attach list. |
+| Save games | Revision 154. | Revision 160; saves of earlier revisions are refused, as with any layout change. Laser trails and the crit recursion guard are not saved. Each object saves an empty Phobos effect list and its self-attach flag, and the rules save the empty effect type and group lists and the `[General]` defaults they read. Each weapon saves empty requirement lists, each warhead empty suppression lists, each techno type a null `RevengeWeapon` and unset `ForceWeapon` rules, each projectile type its default split and airburst keys, each techno type its default `PassengerDeletion` keys and each object a stopped deletion countdown, and each country an empty attach list. The rules save the sidebar's three switches, each side its five picture names and each superweapon type its three sidebar keys. |
 
 New random draws, each behind a Phobos key: `AutoDeath.VanishAnimation` with more than one animation, `AreaFire.Target=random`, `ExtraWarheads.RollChances` and `.DetonationChances` below 1, a shield's hit, break and respawn animations, `Crit.Chance` above 0 (with `Crit.ActiveChanceAnims` of more than one, and `Crit.AnimList.PickRandom` or `EMEffect` on affected targets), `ArmorMultiplier.Chance` below 1, `ArmorMultiplier.HitAnim` and `ReflectDamage.Chance` below 1 on an attached effect. All use the synced generator.
 
@@ -167,10 +175,8 @@ Counts are occurrences: MO rules and art / Gedo rules and art / Gedo maps.
 |---|---|---|---|
 | 6 | Transport boarding and unloading | `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter`, `AmphibiousUnload` (`[General]`, all `true` in Gedo) | 0 / 1 / 0 each |
 | 8 | Aircraft missions (blocked, see above) | `ExtendedAircraftMissions` (`[General]`, `true` in Gedo) | 0 / 1 / 0 |
-| 10 | Superweapon sidebar | `SuperWeaponSidebar.AllowByDefault`, the Side `SuperWeaponSidebar.OnPCX`, `.OffPCX`, `.TopPCX`, `.CenterPCX`, `.BottomPCX`, and in `uimd.ini` `SuperWeaponSidebar`, `.Pyramid`, `.Interval`, `.LeftOffset`, `.CameoHeight`, `.Max`, `.MaxColumns` | 0 / 1 or 4 / 0 each |
-| 11 | Sidebar counters | `PowerDelta.Show`, `.ConditionYellow`, `.ConditionRed`, `HarvesterCounter.Show`, `.ConditionYellow`, `.ConditionRed` (`uimd.ini`) | Gedo `uimd.ini` |
 
-Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishUnlimitedColors=false`, `SuperWeaponSidebarKeysEnabled=false`, `ExtendedToolTips=no`, `DisableEmptySpawnPositions=no`. `DebugKeysEnabled=no` (MO and Gedo) turns off Phobos debug hotkeys this engine does not have.
+Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishUnlimitedColors=false`, `ExtendedToolTips=no`, `DisableEmptySpawnPositions=no`. `DebugKeysEnabled=no` (MO and Gedo) turns off Phobos debug hotkeys this engine does not have.
 
 ### Gedo maps
 
@@ -188,6 +194,40 @@ After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`]
 - Anim-to-unit (`CreateUnit.*`, 15 keys): where the unit is placed, its facing, the parachute and the free-cell search need a runtime comparison.
 - Combat alerts (`CombatAlert.*`, 17 keys): radar events, voices and the on-screen test are presentation, checked with screenshots and sound.
 - Script attack actions 10000 to 10049: they need saved team state (the chosen target and its list position) and the `[AITargetTypes]` lists, a new save contract.
+
+## Superweapon sidebar and counters design
+
+### Parts
+
+| Part | Contents |
+|---|---|
+| Layout arithmetic | `superbarlayout.h/.cpp`: pure functions for the rows and columns an area holds, the pyramid or rectangle fill, hit testing and the extent, with the contract test `tests/superbarlayout`. |
+| Keys | `UIControls` (`uicontrol.h/.cpp`) holds the `[Sidebar]` keys of `uimd.ini`, reset with the rest of the file. The Side keeps the five PCX names, the superweapon type keeps `SuperBarAllow`, `SuperBarPriorityHouses` and `SuperBarRequiredHouses`, and the rules keep the default and the two hotkey switches. All are saved with their owners, which changes the layout of the saved rules, sides and superweapon types. |
+| Column | `superbar.h/.cpp`: lists the weapons, lays them out, draws them onto the frame after the panels and the sidebar surface, and owns a gadget that takes the clicks. |
+| Shared sidebar code | `SidebarClass::Super_Cameos` lists the cameos of the strip that carries superweapons, in strip order, so `CameoPriority` and the other sort rules apply. `StripClass::Draw_Special_Cameo` draws one cameo onto any surface. `SidebarClass::Press_Super_Weapon` is the press code the tab cameo already used. |
+| Counters | `sidecounters.h/.cpp`: counts, colours and prints the two counters. |
+
+### Layout and hooks
+
+- The column area starts at the top left of `ScreenTacticalRect`, 2 pixels in for the classic interface and `HUD_MARGIN` for the modern one. The toggle button and the top picture sit above the first row. The area ends above the command bar (modern: `COMMAND_BAR_HEIGHT` and three margins; classic: the map rectangle already excludes the bar) and is a third of the map width at most.
+- Rows: `(height - 48) / CameoHeight + 1`, held to `Max`. Columns: `(width - LeftOffset - 60) / (60 + Interval) + 1`, held to `MaxColumns`. A pyramid column holds the first column's rows minus its index.
+- Drawing is in `GScreenClass::Render` next to the super timers, so it is redrawn every frame on the composite surface in both interfaces, over the map and under the messages. It uses opaque pieces only, because the GPU map layer shows through any pixel the frame leaves as the key colour.
+- Input: the gadget joins `Buttons` while the sidebar is open (`SidebarClass::Activate`), overrides `Clicked_On` to test the mouse against the last frame's layout, and takes left and right presses and the hover. `Point_Over_Map` answers false over the pieces, which keeps the map's window-event path from selecting or ordering under them.
+- Coexistence: the classic sidebar and the modern `Hud_Layout()` are untouched. The cameos stay on the tab, so the column never changes the strip's contents, saves, sort or tab flashing.
+- Counters: classic, printed on the sidebar surface inside the credit strip from `CreditClass::Graphic_Logic`, which `CreditClass::AI` triggers when a counter's text or colour changes. Modern, printed on the frame along the bottom of the radar pane every frame, so it needs no trigger. Power is read each frame; harvesters are counted every half second.
+
+### Differences from Phobos
+
+- The cameos stay on the tab as well as in the column; the Phobos documentation does not say they leave it, and the engine's strips are saved game state.
+- `SuperWeaponSidebar.Max` and `.MaxColumns` default to the screen's height and a third of its width; the Phobos documentation says only that `Max` depends on the resolution.
+- A column's backing pictures are placed at its left edge, and the center picture repeats at the cameo row step. Phobos's placement was not available to compare.
+- The toggle button is drawn at the top left of the area, and with no picture there is no button. The hotkey, when enabled, always works.
+- The harvester counter counts vehicles whose type has `Harvester=yes` or `Enslaves=`; `Harvester.Counted` and structures with `ProduceCashAmount` are not read. A harvester is at work in the harvest, return, unload, move or enter mission; Phobos's rule for an active harvester was not available to compare.
+- The counters print text only. Phobos's default icons (U+26A1 and U+26CF) need its font, so the power counter has no icon, `PowerLabel` and `PowerBlackoutLabel` are not read, and a blackout shows the number in grey.
+- Both counters sit at fixed places with fixed colours; the Side keys `Sidebar.PowerDelta.*`, `Sidebar.HarvesterCounter.*` and the player settings `ShowPowerDelta` and `ShowHarvesterCounter` are not read.
+- `SuperWeaponSidebar.Significance` and the player setting `SuperWeaponSidebar.RequiredSignificance` are not read: the engine does not read the `[Phobos]` section of the player's settings file.
+- The hotkey commands are named `SuperWeaponSidebarFire1` to `SuperWeaponSidebarFire10` and `ToggleSuperWeaponSidebar`, with English texts; Phobos's CSF labels are not read.
+- There is no tooltip: the cameo's name is printed beside it while the mouse is over it.
 
 ## Shields design
 
