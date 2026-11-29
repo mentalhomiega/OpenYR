@@ -549,6 +549,7 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		NumParticles = ini.Get_Int(Name(), "NumParticles", NumParticles);
 		SpawnsParticleRangeMinimum = ini.Get_Double(Name(), "SpawnsParticle.RangeMinimum", SpawnsParticleRangeMinimum);
+		SpawnsParticleRangeMaximum = ini.Get_Double(Name(), "SpawnsParticle.RangeMaximum", SpawnsParticleRangeMaximum);
 
 		DetailLevel = ini.Get_Int(Name(), "DetailLevel", DetailLevel);
 		TranslucencyDetailLevel = ini.Get_Int(Name(), "TranslucencyDetailLevel", TranslucencyDetailLevel);
