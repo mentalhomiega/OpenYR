@@ -149,6 +149,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "productionrules.h"
 #include "revent.h"
 #include "rules.h"
 #include "savestream.h"
@@ -4507,7 +4508,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				**	A free refinery is reserved only when it is within reach. Otherwise the harvester drives
 				**	to the nearest refinery of any kind and waits there. A Chrono Miner always drives there.
 				*/
-				int const reach = (Class->IsTeleporter ? Rule->ChronoHarvTooFarDistance : Rule->HarvesterTooFarDistance) * CELL_LEPTON;
+				int const reach = ProductionRules::Type_Or_Rule(Class->HarvesterTooFarDistance, Class->IsTeleporter ? Rule->ChronoHarvTooFarDistance : Rule->HarvesterTooFarDistance) * CELL_LEPTON;
 				/*
 				**	Since the refinery said it was ok to load, establish radio
 				**	contact with the refinery and then await docking orders.

@@ -165,6 +165,10 @@ class UnitTypeClass : public TechnoTypeClass
 		int HunterSeekerAscentSpeed;	// the climb per frame to a higher flight level
 		int HunterSeekerEmergeSpeed;	// the climb per frame when it leaves its launch site
 
+		// Harvester.TooFarDistance (Ares): the distance in cells within which this harvester reserves a free refinery, below 0
+		// for [General] ChronoHarvTooFarDistance or HarvesterTooFarDistance.
+		int HarvesterTooFarDistance;
+
 		/*
 		 * If this type is the small visceroid, then this flag will be true. A small
 		 * visceroid crawls where it pleases, walks through others of its own kind, and

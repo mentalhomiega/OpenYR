@@ -22796,6 +22796,23 @@ Harvester.ShortScan:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Harvester.TooFarDistance:
+  key: Harvester.TooFarDistance
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: HarvesterTooFarDistance
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 HarvesterDumpRate:
   key: HarvesterDumpRate
   scopes:
