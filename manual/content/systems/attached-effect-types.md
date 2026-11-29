@@ -8,6 +8,8 @@ keys:
   - AttachEffect.Delays
   - AttachEffect.InitialDelays
   - AttachEffect.RecreationDelays
+  - AttachEffect.AttachOnOwnerChange
+  - AttachEffects.AttachOnOwnerChange
   - AttachEffect.CumulativeSourceMaxCount
   - AttachEffect.CumulativeRefreshAll
   - AttachEffect.CumulativeRefreshAll.OnAttach
@@ -112,6 +114,7 @@ keys:
   - SuppressReflectDamage
   - SuppressReflectDamage.Types
   - SuppressReflectDamage.Groups
+  - LaserTrail.Type
   - Groups
 related:
   - type: system
@@ -122,7 +125,7 @@ related:
     id: cloaking
 ---
 
-An attached effect type is a named section of Phobos keys that describes a timed effect. An object type keeps its effects on itself, a weapon puts them on the object it is fired at, and a warhead puts them on each object its projectile bursts on. While an effect works, it changes the object's firepower, armor, speed, reload, weapon range, cloaking or critical hit chance, can stop it firing or dying, can deal damage back to attackers or strike the object that destroys it, and can show an animation. Weapons can also require or forbid effects on their target before they fire. The keys follow the Phobos documentation's [attached effects](https://phobos.readthedocs.io/en/latest/New-or-Enhanced-Logics.html#attached-effects) section; this page describes what this engine does with them. Rules without these keys play as before.
+An attached effect type is a named section of Phobos keys that describes a timed effect. An object type or a country gives its objects effects of their own, a weapon puts them on the object it is fired at, and a warhead puts them on each object its projectile bursts on. While an effect works, it changes the object's firepower, armor, speed, reload, weapon range, cloaking or critical hit chance, can stop it firing or dying, can deal damage back to attackers or strike the object that destroys it, and can show an animation. Weapons can also require or forbid effects on their target before they fire. The keys follow the Phobos documentation's [attached effects](https://phobos.readthedocs.io/en/latest/New-or-Enhanced-Logics.html#attached-effects) section; this page describes what this engine does with them. Rules without these keys play as before.
 
 These effects are separate from the Ares effects on [Attached effects](/systems/attach-effects/). An object can have both, and their multipliers multiply together.
 
@@ -150,10 +153,11 @@ The `[AttachEffectTypes]` list names the types, and each type reads the keys of 
 ## Where effects come from
 
 - **An object type.** [`AttachEffect.AttachTypes`](/keys/attacheffect.attachtypes/#scope-aircrafttype) on a vehicle, infantry, aircraft or structure type lists the effects every object of the type keeps on itself. They are attached on the object's first frame in play. [`AttachEffect.Delays`](/keys/attacheffect.delays/), [`AttachEffect.InitialDelays`](/keys/attacheffect.initialdelays/), [`AttachEffect.RecreationDelays`](/keys/attacheffect.recreationdelays/) and [`AttachEffect.DurationOverrides`](/keys/attacheffect.durationoverrides/#scope-aircrafttype) give each listed effect its own value, in list order; an effect past the end of a list takes the list's last value.
+- **A country.** [`AttachEffect.AttachTypes`](/keys/attacheffect.attachtypes/#scope-housetype) on a country lists effects every object of a house of that country gets on its first frame in play, with the country's own [`AttachEffect.Delays`](/keys/attacheffect.delays/#scope-housetype), [`AttachEffect.InitialDelays`](/keys/attacheffect.initialdelays/#scope-housetype), [`AttachEffect.RecreationDelays`](/keys/attacheffect.recreationdelays/#scope-housetype) and [`AttachEffect.DurationOverrides`](/keys/attacheffect.durationoverrides/#scope-housetype). They work as an object type's own effects do. An object that a house takes over gets the new country's effects only with [`AttachEffect.AttachOnOwnerChange=yes`](/keys/attacheffect.attachonownerchange/), whose default is [`[General]` `AttachEffects.AttachOnOwnerChange`](/keys/attacheffects.attachonownerchange/). A country based on another with `ParentCountry` does not take these keys from it.
 - **A weapon.** [`AttachEffect.AttachTypes`](/keys/attacheffect.attachtypes/#scope-weapontype) on a weapon attaches the effects to the object the weapon is fired at, each time it fires. This includes weapons that fire no projectile, such as spawners. A shot at the ground attaches nothing.
 - **A warhead.** [`AttachEffect.AttachTypes`](/keys/attacheffect.attachtypes/#scope-warheadtype) on a warhead attaches the effects to each object its projectile bursts on, before the burst's damage and its [critical hits](/systems/critical-hits/). Without `CellSpread` only the object the projectile was fired at, within 64 leptons of the burst, is reached; with `CellSpread`, every object within that many cells. An object is left out when it is inside a transport or building, destroyed or being warped out, when the warhead's `AffectsAllies`, `AffectsOwner` or `AffectsEnemies` spares its owner, or when `EffectsRequireVerses=yes`, the default, and the warhead's `Verses` against its armor are 0%.
 
-The object that fired the weapon or projectile is the effect's invoker, and the weapon's or projectile's warhead is its source.
+The object that fired the weapon or projectile is the effect's invoker, and the weapon's or projectile's warhead is its source. An object type's or country's effect has the object itself as invoker and source.
 
 ## Attaching
 
@@ -223,7 +227,7 @@ The weapon fails when the tested object has a disallowed type working, any one o
 - [`AttachEffect.Required.Houses`](/keys/attacheffect.required.houses/) and [`AttachEffect.Disallowed.Houses`](/keys/attacheffect.disallowed.houses/) leave out instances whose invoker's house they refuse, judged from the firer's owner;
 - [`AttachEffect.IgnoreFromSameSource=yes`](/keys/attacheffect.ignorefromsamesource/) leaves out instances this firer attached with this weapon's warhead, and [`AttachEffect.SameSourceOnly=yes`](/keys/attacheffect.samesourceonly/) leaves out every other one.
 
-The tests run where `CanTarget` and `CanTargetHouses` do: when an object picks between its two weapons, where a weapon that fails leaves the target to the other; when it looks for targets on its own; and before each shot, where a failing weapon does not fire.
+The tests run where `CanTarget` and `CanTargetHouses` do: when an object picks between its two weapons, where a weapon that fails leaves the target to the other; when it looks for targets on its own; before each shot, where a failing weapon does not fire; and for the objects a projectile's `ShrapnelWeapon` picks, with the projectile's firer as the firer. They do not limit the cell an `AreaFire` weapon strikes.
 
 ### Limited armor multipliers
 
@@ -236,6 +240,8 @@ An `ArmorMultiplier` other than 1 with any of [`ArmorMultiplier.AllowWarheads`](
 5. multiplies the damage divisor, starts its delay and plays one `HitAnim` entry, picked at random, at the object.
 
 ### Animation
+
+[`LaserTrail.Type`](/keys/lasertrail.type/) draws a [laser trail](/systems/laser-trails/) from the object's centre for as long as the object holds the effect, working or not.
 
 [`Animation`](/keys/animation/) loops on the object while the effect works and the object is on the map and not cloaked. With [`Animation.OfflineAction=Hides`](/keys/animation.offlineaction/), the default, it is removed while a `Powered` effect does nothing, and with [`Animation.TemporalAction=Hides`](/keys/animation.temporalaction/) while a temporal weapon warps the object out. Their other values, `None`, `Temporal`, `Paused` and `PausedTemporal`, leave the animation playing. The animation belongs to the object's owner, or with [`Animation.UseInvokerAsOwner=yes`](/keys/animation.useinvokerasowner/) to the invoker's house.
 
@@ -287,4 +293,4 @@ The `ExpireWeapon` goes off at the object's centre, aimed at the object, with th
 
 ## Keys this engine does not read
 
-The Phobos keys for tints, laser trails, cumulative animations, animation draw offsets and `Animation.HideIfAttachedWith`, effect transfer, country effects and `DiscardOn.OwnerChange.IgnoreRevertOnExit` are not read. A weapon's effect requirements do not limit the objects its projectile's `Shrapnel` or its `AreaFire` picks. An object that changes type keeps the effects of its old type.
+The Phobos keys for tints, cumulative animations, animation draw offsets and `Animation.HideIfAttachedWith`, effect transfer and `DiscardOn.OwnerChange.IgnoreRevertOnExit` are not read. An object that changes type keeps the effects of its old type.

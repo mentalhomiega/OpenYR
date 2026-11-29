@@ -1,0 +1,22 @@
+; Phobos country effects, effect laser trails and shrapnel target filters. The overlay phobos-country-effects.ini gives
+; every country the TestFlag effect, limited to Grizzly tanks by AffectTypes, which draws TestTrailFlag from the art
+; overlay phobos-country-effects-art.ini. The Grizzly's shell throws one piece of shrapnel whose weapon has
+; CanTarget=infantry; an enemy truck and an enemy soldier stand near the structure it hits.
+; Expected:
+;   after frame 40: one "attached effect TestFlag on MTNK duration -1" line, and none for any other object.
+;   frames 60 to 200: "laser trail TestTrailFlag" lines a little over 64 leptons apart while the tank drives east.
+;   after each shot from frame 220: a "Shrapnel: TestShrapnelShell throws TestShrapnelPiece at E1" line and none
+;              naming TRUCKA.
+; Without the overlays no "attached effect" or "laser trail" line appears, and the shrapnel can pick the truck.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-country-effects.txt -Seconds 60 -Filter "AUTOTEST   attached effect|laser trail|Shrapnel:|Exception"
+10 art phobos-country-effects-art.ini
+11 rules phobos-country-effects.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 56 30
+60 move MTNK 60 30
+200 enemy GAPOWR 63 30
+201 enemy TRUCKA 64 32
+202 enemy E1 62 32
+220 forceattack MTNK 63 30
+420 quit

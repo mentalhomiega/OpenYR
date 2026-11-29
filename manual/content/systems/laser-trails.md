@@ -63,6 +63,8 @@ An object type's art gives trails with numbered entries, starting at 0:
 | `LaserTrailN.FLH` | Where the trail starts, as forward, lateral and height offsets in leptons from the object's centre, turned with the object as it is drawn. The default is `0,0,0`. |
 | `LaserTrailN.IsOnTurret` | With `yes`, the offset turns with the turret as well, from the turret's `TurretOffset`. The default is `no`. |
 
+An [attached effect type](/systems/attached-effect-types/) with [`LaserTrail.Type`](/keys/lasertrail.type/) adds one trail from the object's centre while the object holds the effect.
+
 An object inside a transport, or otherwise off the map, draws nothing, and its trails start afresh where it comes back.
 
 ## How a trail is drawn

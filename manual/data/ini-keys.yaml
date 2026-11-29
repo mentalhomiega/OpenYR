@@ -4744,6 +4744,23 @@ AttachEffect.ArmorMultiplier:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AttachEffect.AttachOnOwnerChange:
+  key: AttachEffect.AttachOnOwnerChange
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: HouseTypeClass
+      member: AttachEffectAttachOnOwnerChange
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 AttachEffect.AttachTypes:
   key: AttachEffect.AttachTypes
   scopes:
@@ -4761,6 +4778,20 @@ AttachEffect.AttachTypes:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect type list
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: EffectAttach.AttachTypes
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
   - applies_to: *id004
     file: rules.ini
     section:
@@ -5066,7 +5097,7 @@ AttachEffect.Delays:
       kind: identifier
       source: object-type
     value_type: int vector
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -5074,6 +5105,20 @@ AttachEffect.Delays:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: EffectAttach.Delays
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 AttachEffect.Disallowed.Any:
   key: AttachEffect.Disallowed.Any
   scopes:
@@ -5255,6 +5300,20 @@ AttachEffect.DurationOverrides:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: EffectAttach.DurationOverrides
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
   - applies_to: *id004
     file: rules.ini
     section:
@@ -5388,7 +5447,7 @@ AttachEffect.InitialDelays:
       kind: identifier
       source: object-type
     value_type: int vector
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -5396,6 +5455,20 @@ AttachEffect.InitialDelays:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: EffectAttach.InitialDelays
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 AttachEffect.PenetratesIronCurtain:
   key: AttachEffect.PenetratesIronCurtain
   scopes:
@@ -5467,7 +5540,7 @@ AttachEffect.RecreationDelays:
       kind: identifier
       source: object-type
     value_type: int vector
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -5475,6 +5548,20 @@ AttachEffect.RecreationDelays:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: EffectAttach.RecreationDelays
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 AttachEffect.RemoveGroups:
   key: AttachEffect.RemoveGroups
   scopes:
@@ -5764,6 +5851,24 @@ AttachEffect.TemporalHidesAnim:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AttachEffects.AttachOnOwnerChange:
+  key: AttachEffects.AttachOnOwnerChange
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAttachEffectsAttachOnOwnerChange
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AttachedParticleSystem:
   key: AttachedParticleSystem
   scopes:
@@ -30729,6 +30834,24 @@ LaserThickness:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+LaserTrail.Type:
+  key: LaserTrail.Type
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: laser trail type
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: LaserTrailType
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 LaserTrail.Types:
   key: LaserTrail.Types
   scopes:

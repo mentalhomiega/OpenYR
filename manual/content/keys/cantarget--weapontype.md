@@ -24,7 +24,7 @@ when_omitted:
 
 A target must pass two tests. Its cell must be allowed: a list that names `land` or `water` limits the cells to that kind, a list that names neither allows any cell, and an empty cell also needs `empty`. An object in the air is not judged by its cell. An object must also be of a kind the list names, so a list of only `land`, `water` or `empty` never fires at an object. An unknown name is ignored and written to the debug log.
 
-A weapon that refuses a target cannot fire at it, even on a force-fire order. An object does not pick a target its chosen weapon refuses. When an object has two weapons, the second is not used against a target it refuses and the first is not used against a target it refuses; the usual weapon choice applies when both allow the target. An object with several weapons on separate turrets or a gattling weapon is not switched this way.
+A weapon that refuses a target cannot fire at it, even on a force-fire order. An object does not pick a target its chosen weapon refuses. When an object has two weapons, the second is not used against a target it refuses and the first is not used against a target it refuses; the usual weapon choice applies when both allow the target. An object with several weapons on separate turrets or a gattling weapon is not switched this way. As a projectile's `ShrapnelWeapon`, the weapon throws no shrapnel at an object it refuses.
 
 ```ini title="rulesmd.ini"
 [MyAntiTankGun] ; example WeaponType
