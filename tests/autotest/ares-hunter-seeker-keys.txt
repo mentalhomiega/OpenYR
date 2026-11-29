@@ -1,9 +1,9 @@
 ; The HunterSeeker.* vehicle keys (Ares) with the overlay ares-hunter-seeker-keys.ini. The player's test hunter seeker (HSTEST,
 ; on the Fly locomotor) at 50,40 is sent at a computer power plant (GAPOWR) at 66,40, and its height is logged every 5 frames.
-; Expected: while it lifts off, the height lines climb 2 leptons a frame (10 between lines, HunterSeeker.EmergeSpeed=2) instead of
-; the [General] 6.
-; After lift-off, each climb to a higher flight level is at most 20 leptons a frame (HunterSeeker.AscentSpeed) instead of 40.
-; Each drop to a lower flight level is at most 25 leptons a frame (HunterSeeker.DescentSpeed) instead of 50.
+; Expected: each climb to a higher flight level is at most 20 leptons a frame (HunterSeeker.AscentSpeed), so the height lines climb 100
+; between lines, instead of 40 a frame with the [General] value. The test unit is placed in the air rather than launched, so it
+; takes no Emerge step (HunterSeeker.EmergeSpeed, 2 against 6, applies while IsTakingOff) and reaches no lower flight level to
+; drop to (HunterSeeker.DescentSpeed, 25 against 50): those two keys are not checked here.
 ; It goes off within 300 leptons of the plant (HunterSeeker.DetonateProximity) instead of 150: the plant's where line shows it hurt.
 ; It starts down toward the plant from 1400 leptons away (HunterSeeker.DescendProximity) instead of 700, so the height lines fall earlier.
 ; The vehicle type is made for this test (Image=SCHP), so check first that it lifts off at all.

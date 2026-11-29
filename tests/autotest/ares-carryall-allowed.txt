@@ -1,4 +1,4 @@
-; Carryall.Allowed (Ares) with the overlay ares-carryall-allowed.ini. The player's Siege Chopper (SCHP), a carryall here, is probed
+; Carryall.Allowed (Ares) with the overlay ares-carryall-allowed.ini. The player's Intruder (ORCA), a carryall here, is probed
 ; over four of the player's vehicles. Expected action lines:
 ;   over FV (no key): Tote;
 ;   over HTNK (Carryall.Allowed=no): not Tote;
@@ -8,14 +8,14 @@
 10 rules ares-carryall-allowed.ini
 30 command CenterBase
 35 reveal
-40 own SCHP 56 36
+40 own ORCA 56 36
 41 own FV 60 36
 42 own HTNK 62 36
 43 own MTNK 64 36
 44 own APOC 66 36
-60 select SCHP
-70 action SCHP 60 36
-71 action SCHP 62 36
-72 action SCHP 64 36
-73 action SCHP 66 36
+60 select ORCA
+70 action ORCA 60 36
+71 action ORCA 62 36
+72 action ORCA 64 36
+73 action ORCA 66 36
 100 quit

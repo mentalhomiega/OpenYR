@@ -1,9 +1,8 @@
-; Debris.Chance=100 (Ares) on the gems (Cruentus) with the overlay ares-debris-chance.ini. RING1, a chain reaction animation here,
+; Debris.Chance=100 (Ares) on the gems (Cruentus) with the mod in tests/autotest/ares-debris-chance. RING1, a chain reaction animation here,
 ; plays over three cells of the gem field near 56,62 that tiberium-no-damage.txt uses.
 ; Expected: three "AUTOTEST chainreaction ... debris CRYSTAL<n>" lines, one for each cell that held gems. With the stock chance of
 ; 33 about one cell in three throws off debris. Check with the cell lines that the three cells hold gems; move them if not.
-; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-debris-chance.txt -Seconds 40 -Filter "AUTOTEST chainreaction|AUTOTEST   cell|Exception"
-10 rules ares-debris-chance.ini
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-debris-chance.txt -Mods src-agent31/tests/autotest/ares-debris-chance -Seconds 40 -Filter "AUTOTEST chainreaction|AUTOTEST   cell|Exception"
 30 command CenterBase
 35 reveal
 40 cell 56 62

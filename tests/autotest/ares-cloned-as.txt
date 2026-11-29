@@ -1,4 +1,4 @@
-; ClonedAs (Ares) with the overlay ares-cloned-as.ini. The player owns an Allied barracks (GAPILE) and Yuri's cloning vats (YACLON)
+; ClonedAs (Ares) with the overlay ares-cloned-as.ini. The player owns an Allied barracks (GAPILE) and the Soviet cloning vats (NACLON)
 ; and trains a GI (E1).
 ; Expected: the where E2 line lists a Conscript beside the cloning vats; the where E1 lines list the trained GI only. Without the
 ; key the vats release a second GI.
@@ -8,7 +8,7 @@
 30 command CenterBase
 35 reveal
 40 own GAPILE 60 40
-41 own YACLON 66 40
+41 own NACLON 66 40
 50 produce E1
 400 where E1
 401 where E2

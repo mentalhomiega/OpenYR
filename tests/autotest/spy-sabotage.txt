@@ -6,6 +6,6 @@
 30 command CenterBase
 40 enemy GAPOWR 76 24
 60 spyon Player 76 24
-70 hutc4 76 24
+70 hutc4 GAPOWR 76 24
 200 where GAPOWR
 220 quit

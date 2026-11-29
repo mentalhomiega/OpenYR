@@ -1,6 +1,6 @@
 ; Bolt.ParticleSystem (Ares) with the mod in tests/autotest/ares-bolt-sparks. A Tesla tank (TTNK) fires a bolt whose
 ; Bolt.ParticleSystem is SmallGreySSys at a power plant at 66,36; a Rhino tank (HTNK) fires a bolt with Bolt.ParticleSystem=none at
-; a barracks at 66,44. Expected: the partsys lines at frame 204 list a SmallGreySSys near the power plant, and no SparkSys anywhere.
+; a barracks at 66,44. Expected: the partsys lines at frame 218 list a SmallGreySSys near the power plant, and no SparkSys anywhere.
 ; Without the mod each bolt starts the [CombatDamage] DefaultSparkSystem at its target.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-bolt-sparks.txt -Mods src-agent31/tests/autotest/ares-bolt-sparks -Seconds 60 -Filter "AUTOTEST   partsys|AUTOTEST strike|Exception"
 30 command CenterBase
@@ -10,5 +10,5 @@
 103 spawn GAPILE 66 44
 200 strike TTNK 66 36
 201 strike HTNK 66 44
-204 partsys
+218 partsys
 400 quit

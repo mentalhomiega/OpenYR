@@ -11,6 +11,6 @@
 41 enemy MTNK 61 40
 45 load HARV
 50 damagetrace MTNK
-60 kill HARV
+60 kill HARV 1
 80 where MTNK
 100 quit

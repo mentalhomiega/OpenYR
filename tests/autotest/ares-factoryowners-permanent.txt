@@ -3,17 +3,18 @@
 ; computer house, as the plans come from the barracks' first owner.
 ; Expected: the canbuild ENGINEER line for house Americans shows can 0 at frame 50, can 1 at frame 300 after the capture, and
 ; still can 1 at frame 340 after the barracks is gone. Without the key the frame 340 line shows can 0.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-factoryowners-permanent.txt -Country 0 -Seconds 60 -Filter "AUTOTEST   (canbuild|kill)|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-factoryowners-permanent.txt -Country 0 -AICountries 8 -Seconds 60 -Filter "AUTOTEST   (canbuild ENGINEER house Americans|where|kill)|Exception"
 10 rules ares-factoryowners-permanent.ini
 30 command CenterBase
 35 reveal
 40 own GAPOWR 60 20
 41 own GAPILE 64 20
-42 own ENGINEER 70 30
-43 enemy NAHAND 74 30
+42 own ENGINEER 70 26
+43 enemy NAHAND 76 24
 50 canbuild ENGINEER
-60 capture ENGINEER 74 30
+60 capture ENGINEER 76 24
+299 where NAHAND
 300 canbuild ENGINEER
-320 kill NAHAND
+320 kill NAHAND 1
 340 canbuild ENGINEER
 360 quit

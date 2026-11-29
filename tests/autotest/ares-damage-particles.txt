@@ -1,14 +1,14 @@
 ; DamageSparks, DamageSparksParticleSystems and DamageSmokeParticleSystems (Ares) with the overlay ares-damage-particles.ini. A
 ; computer Grizzly tank (MTNK) takes a hit that leaves it below yellow health.
 ; Expected: the partsys lines after the hit list a SmallGreySSys on the MTNK, and within a few hundred frames a SparkSys on it
-; too, at the ConditionYellowSparkingProbability or ConditionRedSparkingProbability chance per frame. Without the keys a Grizzly
+; too (the overlay sets both sparking probabilities to 1, so the random draw does not decide). Without the keys a Grizzly
 ; throws no sparks.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-damage-particles.txt -Seconds 60 -Filter "AUTOTEST   (partsys|hit)|AUTOTEST partsys|Exception"
 10 rules ares-damage-particles.ini
 30 command CenterBase
 35 reveal
 40 enemy MTNK 62 30
-50 hit MTNK:C4Warhead 220
+50 hit MTNK:Super 220
 60 partsys
 400 partsys
 450 quit

@@ -9,7 +9,7 @@
 35 reveal
 40 enemy E1 43 72
 41 enemy E1 43 62
-50 hit E1:C4Warhead 60
+50 hit E1:Super 60
 60 where E1
 300 where E1
 600 where E1
