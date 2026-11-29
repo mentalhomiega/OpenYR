@@ -1,7 +1,8 @@
 ; Degrade.Enabled (Ares) with the overlay ares-degrade.ini. The player owns an Allied barracks (GAPILE) and an ore refinery
 ; (GAREFN), which both need power, and no power plant, so the house is short of power.
-; Expected: the barracks has Degrade.Amount=0 and stays at 500. The where lines show the refinery 10 hitpoints weaker (Degrade.AmountConsumer=10) for each 90 frames
-; (DamageDelay=0.1) that pass: about 40 below full strength by frame 400. Without Degrade.Enabled both stay at full strength.
+; Expected: the barracks has Degrade.Amount=0 and keeps its full strength. The where lines show the refinery 10 hitpoints
+; weaker (Degrade.AmountConsumer=10) for each 90 frames (DamageDelay=0.1) that pass: about 40 below full strength by frame
+; 400. Without Degrade.Enabled both stay at full strength.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-degrade.txt -Seconds 60 -Filter "AUTOTEST   where|Exception"
 10 rules ares-degrade.ini
 30 command CenterBase
