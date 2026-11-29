@@ -8701,6 +8701,24 @@ CanC4:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+CanDetonateDeathBomb:
+  key: CanDetonateDeathBomb
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsCanDetonateDeathBomb
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 CanDetonateTimeBomb:
   key: CanDetonateTimeBomb
   scopes:
@@ -26856,6 +26874,23 @@ IvanBomb.AttachSound:
       default_candidate: null
       declared_in: WeaponTypeClass
       member: IvanAttachSound
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+IvanBomb.CanDetonateDeathBomb:
+  key: IvanBomb.CanDetonateDeathBomb
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: WeaponTypeClass
+      member: IvanCanDetonateDeathBomb
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass

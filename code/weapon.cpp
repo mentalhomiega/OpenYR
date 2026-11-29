@@ -118,6 +118,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IvanCanDetonateTimeBomb(-1),
 	IsIvanDeathBomb(false),
 	IsIvanDeathBombOnAllies(false),
+	IvanCanDetonateDeathBomb(-1),
 	IvanFlickerRate(-1),
 	IvanImageData(NULL),
 	IvanImageLooked(false),
@@ -332,6 +333,9 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		IsIvanDeathBomb = ini.Get_Bool(IniName, "IvanBomb.DeathBomb", IsIvanDeathBomb);
 		IsIvanDeathBombOnAllies = ini.Get_Bool(IniName, "IvanBomb.DeathBombOnAllies", IsIvanDeathBombOnAllies);
+		if (ini.Is_Present(IniName, "IvanBomb.CanDetonateDeathBomb")) {
+			IvanCanDetonateDeathBomb = ini.Get_Bool(IniName, "IvanBomb.CanDetonateDeathBomb", false) ? 1 : 0;
+		}
 		OpenToppedAnim = TGet_Class(ini, IniName, "OpenToppedAnim", OpenToppedAnim);
 		OccupantAnim = TGet_Class(ini, IniName, "OccupantAnim", OccupantAnim);
 		AssaultAnim = TGet_Class(ini, IniName, "AssaultAnim", AssaultAnim);
@@ -714,6 +718,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IvanCanDetonateTimeBomb);
 	stream.Serialize(IsIvanDeathBomb);
 	stream.Serialize(IsIvanDeathBombOnAllies);
+	stream.Serialize(IvanCanDetonateDeathBomb);
 	stream.Serialize(IvanFlickerRate);
 	stream.Serialize(IsDetachedRailgun);
 	stream.Serialize(BoltColorMask);

@@ -9570,10 +9570,14 @@ int TechnoClass::Bomb_Delay(void) const
 
 
 /// <summary>
-/// Can the player set off the bomb on this object by hand: the planting weapon's IvanBomb.CanDetonateTimeBomb, or CanDetonateTimeBomb?
+/// Can the player set off the bomb on this object by hand: the planting weapon's IvanBomb.CanDetonateTimeBomb, or
+/// CanDetonateTimeBomb, and for a death bomb IvanBomb.CanDetonateDeathBomb or CanDetonateDeathBomb (TechnoClass::MouseOverObject, 0x6FFEC0)?
 /// </summary>
 bool TechnoClass::Can_Detonate_Bomb(void) const
 {
+	if (IsDeathBomb) {
+		return(BombWeapon != NULL && BombWeapon->IvanCanDetonateDeathBomb >= 0 ? BombWeapon->IvanCanDetonateDeathBomb != 0 : Rule->IsCanDetonateDeathBomb);
+	}
 	return(BombWeapon != NULL && BombWeapon->IvanCanDetonateTimeBomb >= 0 ? BombWeapon->IvanCanDetonateTimeBomb != 0 : Rule->IsCanDetonateTimeBomb);
 }
 

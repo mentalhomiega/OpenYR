@@ -242,6 +242,9 @@ class RulesClass
 		// Can the player set off an Ivan bomb early by clicking the object carrying it?
 		bool IsCanDetonateTimeBomb;
 
+		// The same for a death bomb, which only Ares IvanBomb.DeathBomb weapons plant.
+		bool IsCanDetonateDeathBomb;
+
 		// Whether chronoshifted infantry destroys a vehicle it lands on; when not, the infantry dies (Ares ChronoInfantryCrush).
 		bool IsChronoInfantryCrush;
 

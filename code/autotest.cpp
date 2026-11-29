@@ -5795,6 +5795,8 @@ static void Rule_Step(StepType const & step)
 {
 	if (stricmp(step.Argument.c_str(), "CanDetonateTimeBomb") == 0) {
 		Rule->IsCanDetonateTimeBomb = step.X != 0;
+	} else if (stricmp(step.Argument.c_str(), "CanDetonateDeathBomb") == 0) {
+		Rule->IsCanDetonateDeathBomb = step.X != 0;
 	} else if (stricmp(step.Argument.c_str(), "BallisticScatter") == 0) {
 		Rule->BallisticScatter = step.X;
 	} else if (stricmp(step.Argument.c_str(), "AircraftWaypointReload") == 0) {
