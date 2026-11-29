@@ -334,6 +334,8 @@ void Test_Critical_Hits(void)
 
 void Test_Attached_Effect_Rules(void)
 {
+	using namespace PhobosRules;
+
 	Check(Health_In_Threshold(0.5, -1.0, 1.0) && !Health_In_Threshold(0.5, 0.5, 1.0), "the lower health bound leaves out its own value");
 	Check(Health_In_Threshold(0.0, 0.0, 1.0) && !Health_In_Threshold(0.0, 0.1, 1.0), "no health left passes a lower bound of 0");
 	Check(!Health_In_Threshold(0.5, -1.0, -1.0), "an unset upper health bound of -1 never passes");
