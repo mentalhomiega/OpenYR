@@ -1361,8 +1361,11 @@ void AnimClass::Start(void)
 			TiberiumClass * tiberium = Tiberiums[tib];
 			cptr->Reduce_Tiberium(cptr->OverlayData + 1);
 
-			if (tiberium->Debris.Count() > 0 && (abs(Scen->RandomNumber) % 3) == 0) {
+			// The default Debris.Chance of 33 keeps the stock one-in-three test; another figure rolls the percentage (Ares).
+			if (tiberium->Debris.Count() > 0
+				&& (tiberium->DebrisChance == 33 ? (abs(Scen->RandomNumber) % 3) == 0 : Percent_Chance(tiberium->DebrisChance))) {
 				AnimClass * debris = new AnimClass(tiberium->Debris[Random_Pick(0, tiberium->Debris.Count()-1)], Center_Coord() + Coord(0, 0, 10));
+				AUTOTEST_LOG("chainreaction frame %d at %d,%d debris %s\n", Frame, cptr->CellID.X, cptr->CellID.Y, debris->Class->Name());
 				debris->AlternativeDrawer = ColorSchemes[tiberium->Color]->Converter;
 				debris->AlternativeBrightness = cptr->Brightness;
 			}

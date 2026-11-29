@@ -13735,6 +13735,23 @@ Debris:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Debris.Chance:
+  key: Debris.Chance
+  scopes:
+  - applies_to: *id042
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '33'
+      declared_in: TiberiumClass
+      member: DebrisChance
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 DebrisAnims:
   key: DebrisAnims
   scopes:

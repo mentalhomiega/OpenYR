@@ -55,6 +55,7 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	Power(0),
 	Color(0),
 	Debris(),
+	DebrisChance(33),
 	Overlay(NULL),
 	FrameCount(0),
 	Variety(0),
@@ -109,6 +110,7 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		Power = ini.Get_Int(IniName, "Power", Power);
 		Color = ini.Get_Scheme_Index(IniName, "Color", Color);
 		Debris = TGet_TypeList<AnimTypeClass>(ini, IniName, "Debris", Debris);
+		DebrisChance = ini.Get_Int(IniName, "Debris.Chance", DebrisChance);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:
@@ -250,6 +252,7 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Power);
 	stream.Serialize(Color);
 	stream.Serialize(Debris);
+	stream.Serialize(DebrisChance);
 	stream.Serialize(Overlay);
 	stream.Serialize(FrameCount);
 	stream.Serialize(Variety);
