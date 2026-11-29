@@ -6966,7 +6966,8 @@ class TypeSelectCommandClass : public CommandClass
 		}
 
 		// A sought name matches a unit that can be selected now, or a structure that undeploys (0x732C30). gamemd never
-		// counts another structure as selectable here (BuildingClass::CanBeSelectedNow, 0x459C00).
+		// counts another structure as selectable here (BuildingClass::CanBeSelectedNow, 0x459C00); with
+		// BuildingTypeSelectable (Phobos) every structure that can be selected matches.
 		static bool Matches(TechnoClass const * techno, std::set<std::string> const & sought)
 		{
 			if (sought.count(Type_Name(techno->TClass)) == 0) {
@@ -6974,7 +6975,7 @@ class TypeSelectCommandClass : public CommandClass
 			}
 			bool const can_select = techno->Transporter == NULL && !techno->IsAttackedByLocomotor && techno->Class_Of()->IsSelectable;
 			if (techno->What_Am_I() == RTTI_BUILDING) {
-				return(techno->TClass->UndeploysInto != NULL);
+				return(techno->TClass->UndeploysInto != NULL || (Rule->IsBuildingTypeSelectable && can_select));
 			}
 			return(can_select);
 		}
