@@ -2488,14 +2488,14 @@ double TechnoClass::Area_Modify(Cell const & cell) const
 /// <summary>
 /// Whether this object treats the object given as an enemy when it picks a target, though the object is a civilian: one of a
 /// MultiplayPassive house, attacking an object of this object's house or an ally, while [CombatDamage] AutoRepel is set for a
-/// computer house (Ares).
+/// computer house or PlayerAutoRepel for a human one (Ares).
 /// </summary>
 bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
 {
 	if (!object->House->Class->IsMultiplayPassive || object->TarCom == NULL) {
 		return(false);
 	}
-	bool const repel = !House->Is_Human_Player() && Rule->IsAutoRepel;
+	bool const repel = House->Is_Human_Player() ? Rule->IsPlayerAutoRepel : Rule->IsAutoRepel;
 	return(repel && House->Is_Ally(object->TarCom));
 }
 

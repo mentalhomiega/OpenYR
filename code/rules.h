@@ -248,6 +248,9 @@ class RulesClass
 		// AutoRepel (Ares): a computer house's objects pick a civilian attacking one of its allies' objects as a target.
 		bool IsAutoRepel;
 
+		// PlayerAutoRepel (Ares): the same for a human player's objects.
+		bool IsPlayerAutoRepel;
+
 		// Whether chronoshifted infantry destroys a vehicle it lands on; when not, the infantry dies (Ares ChronoInfantryCrush).
 		bool IsChronoInfantryCrush;
 

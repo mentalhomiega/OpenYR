@@ -415,6 +415,7 @@ RulesClass::RulesClass(void) :
 	IsCanDetonateTimeBomb(false),
 	IsCanDetonateDeathBomb(false),
 	IsAutoRepel(false),
+	IsPlayerAutoRepel(false),
 	IsChronoInfantryCrush(true),
 	IsCloningFacilityIgnoresFactories(true),
 	DisplayCreditsDelay(0.02),
@@ -1676,6 +1677,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsCanDetonateTimeBomb = ini.Get_Bool(COMBATDAMAGE, "CanDetonateTimeBomb", IsCanDetonateTimeBomb);
 		IsCanDetonateDeathBomb = ini.Get_Bool(COMBATDAMAGE, "CanDetonateDeathBomb", IsCanDetonateDeathBomb);
 		IsAutoRepel = ini.Get_Bool(COMBATDAMAGE, "AutoRepel", IsAutoRepel);
+		IsPlayerAutoRepel = ini.Get_Bool(COMBATDAMAGE, "PlayerAutoRepel", IsPlayerAutoRepel);
 		DeathWeapon = TGet_Class(ini, COMBATDAMAGE, "DeathWeapon", DeathWeapon);
 		IvanIconFlickerRate = ini.Get_Int(COMBATDAMAGE, "IvanIconFlickerRate", IvanIconFlickerRate);
 		OccupyROFMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OccupyROFMultiplier", OccupyROFMultiplier));
@@ -3285,6 +3287,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCanDetonateTimeBomb);
 	stream.Serialize(IsCanDetonateDeathBomb);
 	stream.Serialize(IsAutoRepel);
+	stream.Serialize(IsPlayerAutoRepel);
 	stream.Serialize(IsChronoInfantryCrush);
 	stream.Serialize(IsCloningFacilityIgnoresFactories);
 	stream.Serialize(DeathWeapon);
