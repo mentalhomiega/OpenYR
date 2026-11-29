@@ -2512,6 +2512,10 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EMPThreshold);
 	stream.Serialize(AttachEffect);
 	stream.Serialize(AutoDeath);
+	// The rules are not read again for a loaded game, so a loaded AutoDeath type turns on the passenger checks here.
+	if (stream.Is_Loading() && AutoDeath.Is_Set()) {
+		AutoDeath_Type_Uses();
+	}
 	stream.Serialize(Interceptor);
 	stream.Serialize(IsCanBeReversed);
 	stream.Serialize(ReversedAs);
