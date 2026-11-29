@@ -647,6 +647,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The structures that each release a free copy of this object when a factory releases it; when set, cloning vats and
 		// CloningFacility structures do not copy it (Ares ClonedAt).
 		TypeList<BuildingTypeClass const *> ClonedAt;
+		// ClonedAs (Ares): the type a cloning structure releases in place of this one, NULL for this type.
+		TechnoTypeClass const * ClonedAs;
 
 		// The countries whose factories may, and may not, build this type; empty for any (Ares FactoryOwners, FactoryOwners.Forbidden).
 		std::vector<std::string> FactoryOwners;

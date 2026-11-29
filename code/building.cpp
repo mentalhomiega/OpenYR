@@ -3585,7 +3585,9 @@ void BuildingClass::Release_Clones(TechnoClass const * base)
 			copies = ObjectKeyRules::Cloning_Facility_Copies(vat->Class->IsCloningFacility, ignored_factory, vat->Class->IsNaval, type->IsNaval, true);
 		}
 		if (copies) {
-			TechnoClass * clone = static_cast<TechnoClass *>(type->Create_One_Of(vat->House));
+			// ClonedAs (Ares) names the type that comes out, when it is the same kind of object.
+			TechnoTypeClass const * made = type->ClonedAs != NULL && type->ClonedAs->Fetch_RTTI() == type->Fetch_RTTI() ? type->ClonedAs : type;
+			TechnoClass * clone = static_cast<TechnoClass *>(made->Create_One_Of(vat->House));
 			if (clone != NULL && vat->Exit_Object(clone) != 2) {
 				delete clone;
 			}

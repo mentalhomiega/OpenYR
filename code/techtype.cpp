@@ -317,6 +317,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	WaterImage(NULL),
 	IsCloneable(true),
 	ClonedAt(),
+	ClonedAs(NULL),
 	FactoryOwners(),
 	FactoryOwnersForbidden(),
 	CursorMove(),
@@ -1760,6 +1761,9 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	WaterImage = TGet_Class(ini, Name(), "WaterImage", WaterImage);
 	IsCloneable = ini.Get_Bool(Name(), "Cloneable", IsCloneable);
 	ClonedAt = TGet_TypeList<BuildingTypeClass>(ini, Name(), "ClonedAt", ClonedAt);
+	if (ini.Is_Present(Name(), "ClonedAs")) {
+		ClonedAs = TechnoTypeClass::From_Name(ini.Get_String(Name(), "ClonedAs").c_str());
+	}
 	if (ini.Is_Present(Name(), "FactoryOwners")) {
 		FactoryOwners = ObjectKeyRules::Split_List(ini.Get_String(Name(), "FactoryOwners"));
 	}
@@ -2475,6 +2479,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WaterImage);
 	stream.Serialize(IsCloneable);
 	stream.Serialize(ClonedAt);
+	stream.Serialize(ClonedAs);
 	stream.Serialize(FactoryOwners);
 	stream.Serialize(FactoryOwnersForbidden);
 	stream.Serialize(CursorMove);
