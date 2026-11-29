@@ -25551,6 +25551,78 @@ Harvester:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+HarvesterCounter.ConditionRed:
+  key: HarvesterCounter.ConditionRed
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: HarvesterCounterRed
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+HarvesterCounter.ConditionYellow:
+  key: HarvesterCounter.ConditionYellow
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: HarvesterCounterYellow
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+HarvesterCounter.Label:
+  key: HarvesterCounter.Label
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: HarvesterCounterLabel
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+HarvesterCounter.Show:
+  key: HarvesterCounter.Show
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: IsHarvesterCounterShown
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 HarvesterDumpRate:
   key: HarvesterDumpRate
   scopes:
@@ -40556,6 +40628,60 @@ Power:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+PowerDelta.ConditionRed:
+  key: PowerDelta.ConditionRed
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: PowerDeltaRed
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+PowerDelta.ConditionYellow:
+  key: PowerDelta.ConditionYellow
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: PowerDeltaYellow
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+PowerDelta.Show:
+  key: PowerDelta.Show
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: IsPowerDeltaShown
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 PowerEmergency:
   key: PowerEmergency
   scopes:
@@ -54207,6 +54333,304 @@ SuperWeapon2:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SuperWeaponSidebar:
+  key: SuperWeaponSidebar
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: IsSuperBar
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.Allow:
+  key: SuperWeaponSidebar.Allow
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: SuperWeaponTypeClass
+      member: SuperBarAllow
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
+SuperWeaponSidebar.AllowByDefault:
+  key: SuperWeaponSidebar.AllowByDefault
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsSuperBarAllowByDefault
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+SuperWeaponSidebar.BottomPCX:
+  key: SuperWeaponSidebar.BottomPCX
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: SuperBarBottomPCX
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+SuperWeaponSidebar.CameoHeight:
+  key: SuperWeaponSidebar.CameoHeight
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: SuperBarLayout
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.CenterPCX:
+  key: SuperWeaponSidebar.CenterPCX
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: SuperBarCenterPCX
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+SuperWeaponSidebar.Interval:
+  key: SuperWeaponSidebar.Interval
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: SuperBarLayout
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.LeftOffset:
+  key: SuperWeaponSidebar.LeftOffset
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: SuperBarLayout
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.Max:
+  key: SuperWeaponSidebar.Max
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: SuperBarLayout
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.MaxColumns:
+  key: SuperWeaponSidebar.MaxColumns
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: SuperBarLayout
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.OffPCX:
+  key: SuperWeaponSidebar.OffPCX
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: SuperBarOffPCX
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+SuperWeaponSidebar.OnPCX:
+  key: SuperWeaponSidebar.OnPCX
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: SuperBarOnPCX
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+SuperWeaponSidebar.PriorityHouses:
+  key: SuperWeaponSidebar.PriorityHouses
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: house list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: SuperBarPriorityHouses
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
+SuperWeaponSidebar.Pyramid:
+  key: SuperWeaponSidebar.Pyramid
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: SuperBarLayout
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
+SuperWeaponSidebar.RequiredHouses:
+  key: SuperWeaponSidebar.RequiredHouses
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: house list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: SuperBarRequiredHouses
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
+SuperWeaponSidebar.TopPCX:
+  key: SuperWeaponSidebar.TopPCX
+  scopes:
+  - applies_to: *id002
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SideClass
+      member: SuperBarTopPCX
+      source: code/side.cpp
+      guard: null
+    level: SideClass
+SuperWeaponSidebarKeysEnabled:
+  key: SuperWeaponSidebarKeysEnabled
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsSuperBarKeys
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 SuperWeapons:
   key: SuperWeapons
   scopes:
@@ -56655,6 +57079,24 @@ TogglePowerAllowed:
       default_candidate: 'no'
       declared_in: RulesClass
       member: IsTogglePowerAllowed
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+ToggleSuperWeaponSidebarKeyEnabled:
+  key: ToggleSuperWeaponSidebarKeyEnabled
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsSuperBarToggleKey
       source: code/rules.cpp
       guard: null
     level: RulesClass
