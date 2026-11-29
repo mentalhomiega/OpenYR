@@ -266,6 +266,7 @@ a default and returns it when the section or entry is missing.
 | `Video_Mark_Dirty()` | `video.h` | Records that the visible surface was drawn to since the last present. |
 | `Release_Handle(handle)` | `bgfxviews.hh` | Destroys a valid bgfx handle and resets it to invalid; an invalid handle is left alone. |
 | `Stock_Voxel_Fix(file, layer, x, y, z, voxels)`, `StockVoxel` | `stockartfixes.h`, `voxlib.h` | Removes the voxels a stock correction names from a decoded voxel layer, when the layer matches the stock one by size and hash. `VoxelLibrary::Voxel_Count(info)` counts a layer's voxels. |
+| `Voxel_Frame_Cache_Key(pose_key, frame)` | `voxelcachekey.h` | The voxel picture cache key of a body at an HVA frame, or -1 to draw it without the cache when the pose is uncacheable or the frame is 32 or later. |
 
 ## Save and load
 

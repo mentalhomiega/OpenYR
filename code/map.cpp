@@ -2276,7 +2276,11 @@ static bool Read_Binary_Cells(MapClass & target, Straw & straw)
 			}
 		});
 	new (&BlubCell) CellClass;
-	return(whole && !decomp.Is_Damaged());
+	// gamemd ends the stream at a block cut short and keeps the cells read before it.
+	if (whole && decomp.Is_Cut()) {
+		DebugString("Terrain pack ends inside an LZO block after its last whole cell record; the cells read are kept.\n");
+	}
+	return(whole && (!decomp.Is_Damaged() || decomp.Is_Cut()));
 }
 
 
@@ -3117,7 +3121,7 @@ bool MapClass::Is_Same_Cell_Zone(Cell const & from, Cell const & to, MZoneType m
 /// <param name="mzone">The movement zone layer to look the cell up in.</param>
 /// <param name="bridge">Should a cell under a bridge answer for the span above it?</param>
 /// <returns>Returns with the zone the cell belongs to. An under-bridge cell with no
-/// crossing recorded returns -1.</returns>
+/// crossing recorded, and a cell outside the playfield square, return -1.</returns>
 int MapClass::Get_Cell_Zone(Cell const & cell, MZoneType mzone, bool bridge)
 {
 	Cell const * p;
@@ -3145,7 +3149,12 @@ int MapClass::Get_Cell_Zone(Cell const & cell, MZoneType mzone, bool bridge)
 	} else {
 		p = &cell;
 	}
-	return(Zones[mzone][Get_Cell_Zone_ID(*p)]);
+	// A cell outside the playfield square has no zone record; gamemd reads past the table there.
+	int const index = Get_Cell_Zone_Index(*p);
+	if (index < 0 || index >= CellZoneCount) {
+		return(-1);
+	}
+	return(Zones[mzone][CellZones[index].ZoneID]);
 }
 
 

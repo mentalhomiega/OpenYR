@@ -171,6 +171,7 @@
 #include "_voxel.h"
 #include "warhead.h"
 #include "warheadrules.h"
+#include "voxelcachekey.h"
 #include "weapon.h"
 
 #include "bench.hh"
@@ -3144,9 +3145,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	// The pose the locomotor folded into the key (ramp and facing), which the turret and barrel keys build on.
 	int const pose = key;
 
-	if (key != -1) {
-		key = frame | (key << 5);
-	}
+	key = Voxel_Frame_Cache_Key(key, frame);
 
 	Rect rect = cliprect;
 	if (!has_turret && SinkingYOffset > 0) {

@@ -283,8 +283,19 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 
 	int tries = 0;
 
-	CellClass ** to_pptr = &Map.Array[MAP_CELL_W * to.Y + to.X];
-	CellClass ** from_pptr = &Map.Array[MAP_CELL_W * from.Y + from.X];
+	int const goal_slot = MAP_CELL_W * to.Y + to.X;
+	int const start_slot = MAP_CELL_W * from.Y + from.X;
+	// A cell outside the cell grid has no path; gamemd reads past the cell array there.
+	if (goal_slot < 0 || goal_slot >= MAP_CELL_TOTAL || start_slot < 0 || start_slot >= MAP_CELL_TOTAL) {
+		static int logged = 0;
+		if (logged < 10) {
+			logged++;
+			DebugString("Path search for %s from %d,%d to %d,%d: a cell is outside the cell grid; no path.\n", foot != NULL ? foot->TClass->Name() : "nothing", from.X, from.Y, to.X, to.Y);
+		}
+		return(NULL);
+	}
+	CellClass ** to_pptr = &Map.Array[goal_slot];
+	CellClass ** from_pptr = &Map.Array[start_slot];
 
 	CellClass * to_ptr = *to_pptr;
 	CellClass * from_ptr = *from_pptr;

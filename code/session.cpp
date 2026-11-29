@@ -1076,8 +1076,8 @@ static void Write_Kept_Map_Infos(void)
 }
 
 
-// Reads a loose .MAP file's Basic section. Only the start of the file is read, from where the Basic section
-// begins; the answer is kept for the rest of the session, and in the player's folder for the next ones.
+// Reads a loose .MAP file's Basic section, from the start of the file or, when the section is not there, from the
+// whole file; the answer is kept for the rest of the session, and in the player's folder for the next ones.
 static LooseMapInfo const & Loose_Map_Info(std::string const & file_name)
 {
 	static std::map<std::string, LooseMapInfo> cache;
@@ -1121,12 +1121,25 @@ static LooseMapInfo const & Loose_Map_Info(std::string const & file_name)
 		return(info);
 	}
 	head[length] = '\0';
-	char const * basic = strstr(head.data(), "[Basic]");
+	char const * text = head.data();
+	char const * basic = strstr(text, "[Basic]");
+	// A map editor can write the Basic section anywhere, as many Mental Omega co-op missions do, so a longer file is searched whole.
+	std::vector<char> whole;
+	if (basic == NULL && length == MAP_HEAD_BYTES && file.Open()) {
+		whole.resize((std::size_t)file.Size() + 1);
+		length = file.Read(whole.data(), (int)whole.size() - 1);
+		file.Close();
+		if (length > 0) {
+			whole[length] = '\0';
+			text = whole.data();
+			basic = strstr(text, "[Basic]");
+		}
+	}
 	if (basic == NULL) {
 		return(info);
 	}
 
-	BufferStraw straw((void *)basic, std::min((int)(head.data() + length - basic), 4096));
+	BufferStraw straw((void *)basic, std::min((int)(text + length - basic), 4096));
 	CCINIClass section;
 	section.Load(straw, false, false);
 	info.IsMultiplayer = section.Get_Bool("Basic", "MultiplayerOnly", false);

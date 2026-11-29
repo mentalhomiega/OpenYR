@@ -57,15 +57,16 @@ The later revisions store a list of cell records, only for the cells they set. E
 
 The list ends with an X and Y of 0 and no further fields, so cell 0,0 cannot have a record. A record for a cell outside the map is skipped. A `[IsoMapPack4]` or `[IsoMapPack5]` list that ends cleanly between records loads in full even without the 0,0 terminator, and so does one that ends in one to three zero bytes.
 
-Section size limits count decoded bytes: a section's bytes after Base64 decoding and before decompression. `[IsoMapPack5]` accepts up to 5,784,964 decoded bytes, enough for a record for every cell of the 512 by 512 grid written in 8 KiB blocks. A larger section is damaged. The other four sections are read up to 512,000 decoded bytes, and anything past that is dropped. A section cut short by this limit is damaged when the cut falls inside a record or a block.
+Section size limits count decoded bytes: a section's bytes after Base64 decoding and before decompression. `[IsoMapPack5]` accepts up to 5,784,964 decoded bytes, enough for a record for every cell of the 512 by 512 grid written in 8 KiB blocks. A larger section is damaged. The other four sections are read up to 512,000 decoded bytes, and anything past that is dropped. A section cut short by this limit is damaged when the records read end inside a record.
 
 `[IsoMapPack4]` and `[IsoMapPack5]` compress the record list with LZO in blocks. Each block starts with two 16-bit counts, the compressed size and then the uncompressed size, followed by the compressed bytes. Write blocks of at most 8 KiB of records. The size limit above assumes that block size, and a block that expands past 16 KiB is damaged.
 
 An LZO section is damaged when any of these holds:
 
 - A block does not decompress, or expands to a size other than its header states.
-- The section ends partway through a block header or a block's compressed bytes. Zero bytes after the last block are padding, not a partial header.
 - The records end inside a record, even when every block present decompresses.
+
+A section that ends partway through a block header or a block's compressed bytes ends at the last whole block, as gamemd reads it: the cells read before the cut are kept, and the debug log notes the cut. It is damaged only when those records end inside a record. Zero bytes after the last block are padding, not a partial header.
 
 A block header with both counts 0 is an empty block and is skipped, wherever it stands. Bytes that follow the end of a block's compressed data are ignored when the block expands to the size its header states.
 

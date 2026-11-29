@@ -64,6 +64,7 @@
 LZOStraw::LZOStraw(CompControl control, int blocksize) :
 		Control(control),
 		IsDamaged(false),
+		IsCut(false),
 		Counter(0),
 		Buffer(NULL),
 		Buffer2(NULL),
@@ -168,7 +169,7 @@ int LZOStraw::Get(void * destbuf, int slen)
 				if (incount != 0) {
 					unsigned char const * partial = reinterpret_cast<unsigned char const *>(&BlockHeader);
 					for (int index = 0; index < incount; index++) {
-						if (partial[index] != 0) IsDamaged = true;
+						if (partial[index] != 0) IsDamaged = IsCut = true;
 					}
 				}
 				break;
@@ -183,7 +184,7 @@ int LZOStraw::Get(void * destbuf, int slen)
 			incount = BASECLASS::Get(staging_buffer, BlockHeader.CompCount);
 			if (incount != BlockHeader.CompCount) {
 				delete [] staging_buffer;
-				IsDamaged = true;
+				IsDamaged = IsCut = true;
  				break;
 			}
 			// The block header was read from the stream, so its counts are only a claim; a

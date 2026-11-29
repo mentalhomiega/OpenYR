@@ -260,6 +260,13 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 	if (scheme == NULL) {
 		scheme = Fetch_Scheme_By_Name(DEFAULT_GADGET_SCHEME);
 	}
+	// A mod's [Colors] can leave out the default scheme, such as Mental Omega's, which has no Grey.
+	if (scheme == NULL) {
+		if (ColorSchemes.Count() == 0) {
+			return(pt);
+		}
+		scheme = ColorSchemes[0];
+	}
 
 	/*
 	**	Init the font palette to the given background color
