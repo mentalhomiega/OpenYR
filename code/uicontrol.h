@@ -15,6 +15,7 @@
 #include "rgb.h"
 #include "rtti.hh"
 #include "stimer.h"
+#include "uicolors.h"
 
 #include <string>
 #include <vector>
@@ -146,6 +147,9 @@ class UIControlsClass
 
 		// What [UISettings] says each title menu button does, UI_ACTION_DEFAULT when it says nothing.
 		UIMenuActionType MenuButtonActions[UI_BUTTON_COUNT] = {};
+
+		// The colors the dialogs' controls are drawn in, from the Ares Color.* keys of [UISettings].
+		UIDialogColorsType DialogColors;
 
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;

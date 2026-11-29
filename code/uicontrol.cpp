@@ -126,6 +126,8 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 		}
 	}
 
+	DialogColors.Read(ini);
+
 	// A missing section keeps its list; an empty one clears it.
 	if (ini.Is_Present("AdvancedCommandBar")) {
 		CommandBarButtons = Split_Button_List(ini.Get_String("AdvancedCommandBar", "ButtonList"));

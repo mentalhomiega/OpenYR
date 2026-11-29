@@ -49,12 +49,15 @@
 
 #include "_font.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "data.h"
+#include "dsurface.h"
 #include "font.h"
 #include "gadget.h"
 #include "lightcon.h"
 #include "scheme.h"
 #include "surface.h"
+#include "uicontrol.h"
 #include "utf8.h"
 #include "vector.h"
 
@@ -104,25 +107,40 @@ void Draw_Box(Rect const & rect, BoxStyleEnum up, bool filled)
 	//h--;
 	BoxStyleType const &style = ButtonColors[up];
 
+	int const filler = scheme->Converter->Convert_Pixel(style.Filler);
+	int shadow = scheme->Converter->Convert_Pixel(style.Shadow);
+	int highlight = scheme->Converter->Convert_Pixel(style.Highlight);
+
+	// Color.Border1 (Ares) is the light edge of a box. The two disabled styles keep their greys.
+	UIDialogColorsType const & colors = UIControls.DialogColors;
+	if (colors.Border1.has_value() && up != BOXSTYLE_DIS_DOWN && up != BOXSTYLE_DIS_RAISED) {
+		int const light = DSurface::Build_Hicolor_Pixel(*colors.Border1);
+		if (up == BOXSTYLE_DOWN) {
+			shadow = light;
+		} else {
+			highlight = light;
+		}
+	}
+
 	if (filled) {
-		LogicalSurface->Fill_Rect(rect, scheme->Converter->Convert_Pixel(style.Filler));
+		LogicalSurface->Fill_Rect(rect, filler);
 	}
 
 	switch (up) {
 		case (BOXSTYLE_BOX):
-			LogicalSurface->Draw_Rect(rect, scheme->Converter->Convert_Pixel(style.Highlight));
+			LogicalSurface->Draw_Rect(rect, highlight);
 			break;
 
 		case (BOXSTYLE_BORDER):
-			LogicalSurface->Draw_Rect(Rect(rect.X+1, rect.Y+1, rect.Width-1, rect.Height-1), scheme->Converter->Convert_Pixel(style.Highlight));
+			LogicalSurface->Draw_Rect(Rect(rect.X+1, rect.Y+1, rect.Width-1, rect.Height-1), highlight);
 			break;
 
 		default:
-			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y+rect.Height), Point2D(rect.X+rect.Width, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Shadow));
-			LogicalSurface->Draw_Line(Point2D(rect.X+rect.Width, rect.Y), Point2D(rect.X+rect.Width, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Shadow));
+			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y+rect.Height), Point2D(rect.X+rect.Width, rect.Y+rect.Height), shadow);
+			LogicalSurface->Draw_Line(Point2D(rect.X+rect.Width, rect.Y), Point2D(rect.X+rect.Width, rect.Y+rect.Height), shadow);
 
-			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X+rect.Width, rect.Y), scheme->Converter->Convert_Pixel(style.Highlight));
-			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Highlight));
+			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X+rect.Width, rect.Y), highlight);
+			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X, rect.Y+rect.Height), highlight);
 
 			LogicalSurface->Put_Pixel(Point2D(rect.X, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Corner));
 			LogicalSurface->Put_Pixel(Point2D(rect.X+rect.Width, rect.Y), scheme->Converter->Convert_Pixel(style.Corner));

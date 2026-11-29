@@ -73,6 +73,19 @@ ViewCreditsButton=message
 
 The menus read the actions each time the player enters them, from the file read last. A mod's [`FollowMenuButtons=no`](/formats/mod-ini/) makes the menus ignore them. The CnCNet button has no key, and a key for the Westwood Online button, `WWOnlineButton`, is read but there is no such button to change.
 
+## Dialog colors
+
+`[UISettings]` also sets the colors of the controls in the classic dialogs, as Ares does. A key the file leaves out keeps the color of the dialog's color scheme. Each value is written like the other colors, as red, green and blue from 0 to 255.
+
+| Key | Effect |
+| --- | --- |
+| `Color.Border1` | The light edge of a box: the top and left edge of a raised box, the bottom and right edge of a pressed one, and the outline of a list or dialog box. Disabled controls keep their grey edges. |
+
+```ini title="UIMD.INI"
+[UISettings]
+Color.Border1=167,190,197
+```
+
 ## Lobby colors
 
 `[Colors]` lists the colors the skirmish and network lobbies offer. Without the section the lobbies offer the eight stock colors. `Count` is the number of colors listed, from 8 to 16, and a value outside that range is held to it. Slot `N`, from 1 to `Count`, takes three keys:
