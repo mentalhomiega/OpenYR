@@ -2440,6 +2440,8 @@ void BulletClass::Shrapnel(void)
 			if (!Map.In_Radar(cell)) continue;
 			TechnoClass * target = Map[cell].Cell_Techno();
 			if (target == NULL || target == Payback || target == struck_building || Payback->House->Is_Ally(target->House)) continue;
+			// The shrapnel weapon's CanTarget, CanTargetHouses and attached effect requirements pass over an object (Phobos).
+			if (!weapon->Allows_Target(Payback, target)) continue;
 
 			DebugString("Shrapnel: %s throws %s at %s on %d,%d\n", Class->Name(), weapon->Name(), target->TClass->Name(), cell.X, cell.Y);
 			throw_piece(target, target->Center_Coord());
