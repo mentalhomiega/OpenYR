@@ -148,6 +148,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
 #include "phobosrules.h"
 #include "revent.h"
 #include "rules.h"
@@ -3516,7 +3517,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA));
 		}
 
-		int apparent_brightness = Apparent_Brightness(brightness);
+		int apparent_brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 		Unit_Blit_Voxel(*old_surface, xdrawpoint, xcliprect, apparent_brightness);
 		LogicalSurface->Fill_Rect(UnitCompositeDirtyRect, 0);
 		LogicalSurface = old_surface;

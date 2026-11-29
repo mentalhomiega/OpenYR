@@ -9101,7 +9101,7 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 			UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, drawrect);
 		}
 
-		brightness = Apparent_Brightness(brightness);
+		brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 
 		switch (visual) {
 			case VISUAL_NORMAL:
@@ -9223,7 +9223,7 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 		flags = ShapeFlags_Type(flags|SHAPE_NOTRANS);
 	}
 
-	brightness = Apparent_Brightness(brightness);
+	brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 
 	/*
 	 * An airborne object, such as an aircraft or a flying Kirov, records the area its body covers so
@@ -13074,7 +13074,7 @@ int TechnoClass::Apparent_Brightness(int brightness) const
 	if (((FlashCount / 2) % 2) == 1) {
 		brightness = (brightness > 1500 ? 500 : 2000);
 	}
-	return(Phobos_Tinted_Brightness(this, Iron_Curtain_Brightness(brightness)));
+	return(Iron_Curtain_Brightness(brightness));
 }
 
 

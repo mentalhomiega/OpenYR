@@ -13008,7 +13008,7 @@ int BuildingClass::Apparent_Brightness(int brightness) const
 	if ((FlashCount & 2) == 2) {
 		brightness = (brightness > 1500 ? brightness - 500 : brightness + 500);
 	}
-	return(Phobos_Tinted_Brightness(this, Airstrike_Tint_Brightness(Iron_Curtain_Brightness(brightness))));
+	return(Airstrike_Tint_Brightness(Iron_Curtain_Brightness(brightness)));
 }
 
 
