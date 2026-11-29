@@ -11,11 +11,13 @@
 
 #include "crit.h"
 
+#include "_rules.h"
 #include "anim.h"
 #include "autotest.h"
 #include "bullet.h"
 #include "ccrand.h"
 #include "combat.h"
+#include "dbgprint.h"
 #include "globals.h"
 #include "house.h"
 #include "interceptor.h"

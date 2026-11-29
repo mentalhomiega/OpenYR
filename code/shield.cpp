@@ -12,6 +12,7 @@
 #include "shield.h"
 
 #include "_convert.h"
+#include "_rules.h"
 #include "_surface.h"
 #include "anim.h"
 #include "attacheffect.h"
@@ -23,6 +24,7 @@
 #include "draw.h"
 #include "globals.h"
 #include "house.h"
+#include "_mixfile.h"
 #include "mixfile.h"
 #include "ovrlight.h"
 #include "phobosobject.h"

@@ -11,6 +11,7 @@
 
 #include "autodeath.h"
 
+#include "_rules.h"
 #include "anim.h"
 #include "autotest.h"
 #include "building.h"
@@ -21,6 +22,7 @@
 #include "foot.h"
 #include "globals.h"
 #include "house.h"
+#include "houstype.h"
 #include "infantry.h"
 #include "phobostarget.h"
 #include "rules.h"

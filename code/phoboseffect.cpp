@@ -11,6 +11,7 @@
 
 #include "phoboseffect.h"
 
+#include "_rules.h"
 #include "anim.h"
 #include "attacheffect.h"
 #include "autotest.h"
@@ -19,6 +20,7 @@
 #include "ccrand.h"
 #include "cell.h"
 #include "crc.h"
+#include "dbgprint.h"
 #include "foot.h"
 #include "globals.h"
 #include "house.h"

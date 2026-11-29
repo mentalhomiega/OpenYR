@@ -11,6 +11,7 @@
 
 #include "phobosobject.h"
 
+#include "_rules.h"
 #include "anim.h"
 #include "building.h"
 #include "globals.h"

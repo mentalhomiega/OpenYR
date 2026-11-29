@@ -11,6 +11,7 @@
 
 #include "interceptor.h"
 
+#include "_rules.h"
 #include "autotest.h"
 #include "bullet.h"
 #include "bullettype.h"

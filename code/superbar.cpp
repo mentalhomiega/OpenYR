@@ -20,6 +20,7 @@
 #include "gadget.h"
 #include "globals.h"
 #include "house.h"
+#include "houstype.h"
 #include "hud.h"
 #include "mouse.hh"
 #include "rect.h"

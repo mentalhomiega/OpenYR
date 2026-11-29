@@ -11,6 +11,7 @@
 
 #include "forceweapon.h"
 
+#include "_rules.h"
 #include "building.h"
 #include "builtype.h"
 #include "phobosrules.h"

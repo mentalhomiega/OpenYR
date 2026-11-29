@@ -17,6 +17,7 @@
 #include "builtype.h"
 #include "cell.h"
 #include "crc.h"
+#include "dbgprint.h"
 #include "flyingtext.h"
 #include "foot.h"
 #include "globals.h"

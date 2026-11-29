@@ -130,6 +130,7 @@
 #include "vein.h"
 #include "anim.h"
 #include "voc.h"
+#include "uicontrol.h"
 #include "unit.h"
 #include "viewzoom.h"
 #include "modsync.h"
@@ -218,6 +219,7 @@ static std::map<HouseClass const *, ProducedTallyStruct> Produced_Tally;
 
 // The folder of the script being read, absolute and ending in a separator. Empty before a script is read.
 static std::string AutoTest_Script_Folder;
+namespace { static bool Load_Input_Ini(char const * label, std::string const & argument, CCINIClass & ini); }
 
 // The folder of a script file as an absolute path with a trailing separator; empty when that cannot be worked out.
 static std::string AutoTest_Folder_Of(char const * filename)
@@ -8177,12 +8179,6 @@ static void Fps_Step(StepType const &)
 static bool FireLogging = false;
 
 
-bool AutoTest_Fire_Logging(void)
-{
-	return(FireLogging);
-}
-
-
 static void Firelog_Step(StepType const & step)
 {
 	FireLogging = step.Argument_Int() != 0;
@@ -9845,6 +9841,12 @@ void AutoTest_Cursor_Position(int & x, int & y)
 {
 	x = Pointer_X;
 	y = Pointer_Y;
+}
+
+
+bool AutoTest_Fire_Logging(void)
+{
+	return(FireLogging);
 }
 
 

@@ -11,6 +11,7 @@
 
 #include "shieldtype.h"
 
+#include "_rules.h"
 #include "animtype.h"
 #include "builtype.h"
 #include "ccini.h"
