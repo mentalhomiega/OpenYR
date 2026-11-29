@@ -229,6 +229,11 @@ class WeaponTypeClass : public AbstractTypeClass
 		int BoltColorMask;
 		RGBClass BoltColor[3];
 
+		// Bolt.ParticleSystem (Ares): the sparks an electric bolt starts at its target end, used when HasBoltParticleSystem is
+		// set; NULL there means none. Otherwise the bolt uses [CombatDamage] DefaultSparkSystem.
+		bool HasBoltParticleSystem;
+		ParticleSystemTypeClass * BoltParticleSystem;
+
 		// Beam.Color (Ares): the colour of the radiation beam, in place of the chrono or radiation colour.
 		bool HasBeamColor;
 		RGBClass BeamColor;

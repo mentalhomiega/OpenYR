@@ -155,6 +155,8 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsRailgun(false),
 	IsDetachedRailgun(false),
 	BoltColorMask(0),
+	HasBoltParticleSystem(false),
+	BoltParticleSystem(NULL),
 	HasBeamColor(false),
 	IsBeamHouseColor(false),
 	BeamDuration(-1),
@@ -357,6 +359,13 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(IniName, "Bolt.Color3")) {
 			BoltColor[2] = ini.Get_RGBClass(IniName, "Bolt.Color3", BoltColor[2]);
 			BoltColorMask |= 4;
+		}
+		if (ini.Is_Present(IniName, "Bolt.ParticleSystem")) {
+			char sparks[64] = "";
+			ini.Get_String(IniName, "Bolt.ParticleSystem", "", sparks, sizeof(sparks));
+			ParticleSystemType const system = ParticleSystemTypeClass::From_Name(sparks);
+			BoltParticleSystem = (system != PARTSYS_NONE) ? ParticleSystemTypes[system] : NULL;
+			HasBoltParticleSystem = true;
 		}
 		if (ini.Is_Present(IniName, "Beam.Color")) {
 			BeamColor = ini.Get_RGBClass(IniName, "Beam.Color", BeamColor);
@@ -705,6 +714,8 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BoltColor[0]);
 	stream.Serialize(BoltColor[1]);
 	stream.Serialize(BoltColor[2]);
+	stream.Serialize(HasBoltParticleSystem);
+	stream.Serialize(BoltParticleSystem);
 	stream.Serialize(HasBeamColor);
 	stream.Serialize(BeamColor);
 	stream.Serialize(IsBeamHouseColor);

@@ -6054,6 +6054,23 @@ Bolt.Color3:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Bolt.ParticleSystem:
+  key: Bolt.ParticleSystem
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: sparks
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 BombAttachSound:
   key: BombAttachSound
   scopes:
