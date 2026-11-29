@@ -4970,12 +4970,6 @@ Coord BuildingClass::Docking_Coord(void) const
 }
 
 
-/// <summary>
-/// Returns where the object given docks at this building (BuildingClass::GetDockCoords,
-/// 0x447B20). A helipad or repair building with docks puts each docker at the building's
-/// center plus its dock's DockingOffset; with several docks, a docker that holds no radio
-/// slot here, or no docker, gets the center.
-/// </summary>
 Cell BuildingClass::Dock_Unload_Cell(void) const
 {
 	if (Class->IsWeeder) {
@@ -4997,6 +4991,12 @@ DirType BuildingClass::Dock_Unload_Dir(void) const
 }
 
 
+/// <summary>
+/// Returns where the object given docks at this building (BuildingClass::GetDockCoords,
+/// 0x447B20). A helipad or repair building with docks puts each docker at the building's
+/// center plus its dock's DockingOffset; with several docks, a docker that holds no radio
+/// slot here, or no docker, gets the center.
+/// </summary>
 Coord BuildingClass::Docking_Coord_For(RadioClass const * docker) const
 {
 	if (Class->IsWeeder) {
