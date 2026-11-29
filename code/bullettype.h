@@ -67,6 +67,10 @@ class BulletTypeClass : public ObjectTypeClass
 		bool IsSubjectToCliffs;
 		bool IsSubjectToWalls;
 
+		// SubjectToGround (Phobos): a weapon firing this projectile counts a target as out of reach when the straight line from the
+		// firer's muzzle to it dips below the ground.
+		bool IsSubjectToGround;
+
 		// With SubjectToTrenches=no, every shot at a structure with UC.PassThrough above 0 passes through to an occupant (Ares).
 		bool IsSubjectToTrenches;
 

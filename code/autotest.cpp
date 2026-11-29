@@ -4558,6 +4558,22 @@ static void Forceattack_Step(StepType const & step)
 }
 
 
+// lineoffire <TypeID> x y: for each object of that type, whether its weapon for the target on that cell, or the cell
+// itself, is in range and has a clear line of fire.
+static void Lineoffire_Step(StepType const & step)
+{
+	Cell const cell(step.X, step.Y);
+	TechnoClass * over = Techno_Over_Cell(cell);
+	AbstractClass * target = over != NULL ? static_cast<AbstractClass *>(over) : static_cast<AbstractClass *>(&Map[cell]);
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			int const which = techno->What_Weapon_Should_I_Use(target);
+			DebugString("AUTOTEST   lineoffire %s at %d,%d weapon %d inrange %d clear %d\n", techno->TClass->Name(), step.X, step.Y, which, (int)techno->In_Range(target, which), (int)techno->Is_Close_Enough(target, which));
+		});
+}
+
+
 // missiontimer: writes whether the mission timer runs, the frames it has left and its label key (empty for the default label).
 static void Mission_Timer_Step(StepType const &)
 {
@@ -9602,6 +9618,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"plantbombany", Plantbombany_Step},
 		{"planguard", Planguard_Step},
 		{"forceattack", Forceattack_Step},
+		{"lineoffire", Lineoffire_Step},
 		{"counts", Counts_Step},
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},

@@ -33462,6 +33462,74 @@ LastTilesInSet:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+LaunchSW:
+  key: LaunchSW
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: null
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+LaunchSW.IgnoreDesignators:
+  key: LaunchSW.IgnoreDesignators
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsLaunchSWIgnoreDesignators
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+LaunchSW.IgnoreInhibitors:
+  key: LaunchSW.IgnoreInhibitors
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsLaunchSWIgnoreInhibitors
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+LaunchSW.RealLaunch:
+  key: LaunchSW.RealLaunch
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsLaunchSWRealLaunch
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 Layer:
   key: Layer
   scopes:
@@ -56611,6 +56679,23 @@ SubjectToElevation:
       default_candidate: 'no'
       declared_in: BulletTypeClass
       member: IsSubjectToElevation
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+SubjectToGround:
+  key: SubjectToGround
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: IsSubjectToGround
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
