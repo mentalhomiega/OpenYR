@@ -84,6 +84,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "csf.h"
+#include "custompalette.h"
 #include "scheme.h"
 #include "session.h"
 #include "side.h"
@@ -1604,7 +1605,17 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 		return;
 	}
 
-	if (CaptionStyle != CAPTION_NONE && GrfxTxtDrawer != NULL) {
+	// GraphicalText.Palette (Ares) of the local player's side replaces GRFXTXT.PAL when its file can be read.
+	ConvertClass * drawer = GrfxTxtDrawer;
+	SideClass const * side = Caption_Side();
+	if (side != NULL && !side->GraphicalTextPalette.empty()) {
+		ConvertClass * custom = Custom_Palette_Drawer(side->GraphicalTextPalette);
+		if (custom != NULL) {
+			drawer = custom;
+		}
+	}
+
+	if (CaptionStyle != CAPTION_NONE && drawer != NULL) {
 		ShapeSet const * art = Caption_Art();
 		if (art != NULL && CaptionStyle < art->Get_Count()) {
 			// gamemd centres the art in its view, which has no sidebar in it. Horizontally this is the
@@ -1613,7 +1624,7 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 			int const right = Modern_Interface() ? Hud_Layout().Panel.X : view.X + view.Width;
 			Point2D const centre = Screen_To_View_Offset(Point2D(view.X + (right - view.X) / 2 - ScreenTacticalRect.X, 0));
 			Point2D point(TacticalRect.X + centre.X - art->Get_Width() / 2, TacticalRect.Y + (TacticalRect.Height - art->Get_Height()) / 2);
-			Draw_Shape(*CompositeSurface, *GrfxTxtDrawer, art, CaptionStyle, point, TacticalRect, SHAPE_NORMAL);
+			Draw_Shape(*CompositeSurface, *drawer, art, CaptionStyle, point, TacticalRect, SHAPE_NORMAL);
 			return;
 		}
 	}

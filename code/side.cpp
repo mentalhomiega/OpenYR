@@ -360,6 +360,7 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	CampaignScoreUnderParTheme = ini.Get_String(Name(), "CampaignScore.UnderParTheme", CampaignScoreUnderParTheme.c_str());
 	CampaignScoreOverParTheme = ini.Get_String(Name(), "CampaignScore.OverParTheme", CampaignScoreOverParTheme.c_str());
 	GraphicalTextImage = ini.Get_String(Name(), "GraphicalText.Image", GraphicalTextImage.c_str());
+	GraphicalTextPalette = ini.Get_String(Name(), "GraphicalText.Palette", GraphicalTextPalette.c_str());
 	AIBaseDefenses = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AI.BaseDefenses", AIBaseDefenses);
 	AIBaseDefenseCounts = ini.Get_IntList(Name(), "AI.BaseDefenseCounts", AIBaseDefenseCounts);
 	return(true);
