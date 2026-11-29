@@ -1,0 +1,16 @@
+; Searches a path from a soldier and a tank to cells outside the map's cell grid, and to one cell inside it. A search to or from a
+; cell outside the grid used to read past the cell array (on a large Mental Omega Gedo Edition co-op mission that crashed the game);
+; it now finds no path and logs the first ten such searches. The search to a cell inside the grid still finds a path.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/path-outside-cell-grid.txt -Seconds 120 -Filter "AUTOTEST   findpath|AUTOTEST quit|cell grid|Exception"
+; Expected: findpath to 63,33 found; every findpath to 600,600, 3,-5, 10,5000 or -1,-1 none; the game plays on to the quit.
+1 reveal
+5 grantunit E1 61 30
+5 grantunit MTNK 63 30
+20 findpath E1 61 33
+20 findpath MTNK 63 33
+21 findpath E1 600 600
+21 findpath MTNK 600 600
+22 findpath E1 3 -5
+22 findpath MTNK 10 5000
+23 findpath E1 -1 -1
+60 quit

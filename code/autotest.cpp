@@ -11,6 +11,8 @@
 
 #include "always.h"
 
+#include "astar.h"
+#include "_astar.h"
 #include "custompalette.h"
 #include "autotest.h"
 #include "isotype.h"
@@ -7029,6 +7031,21 @@ static void Airstrike_Step(StepType const & step)
 }
 
 
+// Searches a path for each of the player's objects of that type, from the cell it is on to the cell, and writes
+// whether one was found. The search runs directly, so a cell outside the cell grid reaches it as a path to there.
+static void Findpath_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->Is_Foot() && Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			FootClass * foot = static_cast<FootClass *>(techno);
+			FacingType moves[256];
+			PathStruct * path = Search.Find_Path(foot->Get_Cell(), Cell(step.X, step.Y), foot, moves, -1, MZONE_NONE, AStarClass::AVOIDANCE_NONE);
+			DebugString("AUTOTEST   findpath %s from %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, path != NULL ? "found" : "none");
+		});
+}
+
+
 // where <TypeID>: each object of that type, whoever owns it, with its cell, mission, destination and target.
 static void Where_Step(StepType const & step)
 {
@@ -9548,6 +9565,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"produceai", Produceai_Step},
 		{"place", Place_Step},
 		{"placeat", Placeat_Step},
+		{"findpath", Findpath_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
 		{"order", [](StepType const & step) {Order(step.Argument, step.X, step.Y);}},
 		{"cmove", [](StepType const & step) {Computer_Move(step.Argument, step.X, step.Y);}},
