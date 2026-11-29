@@ -299,6 +299,12 @@ class WarheadTypeClass : public AbstractTypeClass
 		// Frames of the ion cannon's shockwave that a detonation shows, 0 for none (Ares IonCannon.Ripple, once Ripple.Radius).
 		int IonRipple;
 
+		// Whether IonCannon.Ripple or Ripple.Radius is written; an IonCannon warhead's shockwave otherwise runs its whole length.
+		bool HasIonRipple;
+
+		// IonCannon (Ares): where the warhead goes off it also sets off an ion cannon blast, with its animations, damage and shockwave.
+		bool IsIonCannon;
+
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
 

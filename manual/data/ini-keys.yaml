@@ -25350,6 +25350,23 @@ IonBlue:
       source: code/mapgen.cpp
       guard: null
     level: MapGeneratorClass
+IonCannon:
+  key: IonCannon
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsIonCannon
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 IonCannon.Ripple:
   key: IonCannon.Ripple
   scopes:

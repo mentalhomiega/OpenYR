@@ -32,6 +32,7 @@
 #include "unit.h"
 #include "vector.h"
 #include "vector3.h"
+#include "warhead.h"
 #include "zbuffer.h"
 
 #include <algorithm>
@@ -72,6 +73,7 @@ const double WaveReach = 256.0;
 double WaveSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 
 DynamicVectorClass<IonBlastClass *> IonBlastClass::IonBlasts;
+bool IonBlastClass::IsDealingDamage = false;
 
 int Point_To_Spiral_Index(Point2D point);
 void Calculate_Index_To_Surface_LUT(int stride);
@@ -81,12 +83,13 @@ Point2D Spiral_Index_To_Point(int index);
 /// <summary>
 /// Creates an ion cannon ground blast at the specified location.
 /// The blast adds itself to the list of blasts in progress and is looked after from
-/// there until its shockwave has expired. The ion cannon superweapon and the trigger
-/// action of the same name are the two things that set one off.
+/// there until its shockwave has expired. The ion cannon superweapon, the trigger action of
+/// the same name and a warhead with the Ares IonCannon key set one off.
 /// </summary>
-IonBlastClass::IonBlastClass(Coord coord, bool wave_only, int frames) :
+IonBlastClass::IonBlastClass(Coord coord, bool wave_only, int frames, WarheadTypeClass const * warhead) :
+	Position(coord),
 	Lifetime(0),
-	Position(coord)
+	Warhead(warhead)
 {
 	IsWaveOnly = wave_only;
 	LastFrame = std::clamp(frames, 1, (int)WAVE_FRAMES);
@@ -154,22 +157,39 @@ void IonBlastClass::AI(void)
 	if (Lifetime == 0) {
 		Coord coord;
 
+		if (Warhead != NULL) {
+			AUTOTEST_LOG("ionblast frame %d at %d,%d from %s\n", Frame, Position.X, Position.Y, Warhead->Name());
+		}
+
+		AnimTypeClass const * const blast = Rule->IonBlast;
+		AnimTypeClass const * const beam = Rule->IonBeam;
+		WarheadTypeClass const * const warhead = Rule->IonCannonWarhead;
+		int const damage = Rule->IonCannonDamage;
+
 		if (Map[Position].Land_Type() == LAND_WATER) {
-			new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
-		} else {
-			new AnimClass(Rule->IonBlast, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			if (Rule->SplashList.Count() > 0) {
+				new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			}
+		} else if (blast != NULL) {
+			new AnimClass(blast, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 		}
-		new AnimClass(Rule->IonBeam, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
-
-		if (Map[Position].IsUnderBridge) {
-			coord.X = Position.X;
-			coord.Z = BRIDGE_LEPTON_HEIGHT + Position.Z;
-			coord.Y = Position.Y;
-			Explosion_Damage(coord, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
+		if (beam != NULL) {
+			new AnimClass(beam, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 		}
 
-		Explosion_Damage(Position, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
-		Combat_Lighting(Position, Rule->IonCannonDamage, Rule->IonCannonWarhead, false);
+		if (warhead != NULL) {
+			IsDealingDamage = true;
+			if (Map[Position].IsUnderBridge) {
+				coord.X = Position.X;
+				coord.Z = BRIDGE_LEPTON_HEIGHT + Position.Z;
+				coord.Y = Position.Y;
+				Explosion_Damage(coord, damage, NULL, warhead, true);
+			}
+
+			Explosion_Damage(Position, damage, NULL, warhead, true);
+			IsDealingDamage = false;
+			Combat_Lighting(Position, damage, warhead, false);
+		}
 	}
 
 	Cell center(Position);

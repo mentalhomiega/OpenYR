@@ -640,7 +640,14 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 
 	if (Scen->Special.IsInert || warhead == NULL) return(false);
 
-	IonBlastClass::Ripple(coord, warhead->IonRipple);
+	// An IonCannon warhead (Ares) sets off a whole ion blast, whose shockwave takes the place of the ripple.
+	if (warhead->IsIonCannon) {
+		if (!IonBlastClass::Is_Dealing_Damage()) {
+			new IonBlastClass(coord, false, warhead->HasIonRipple ? warhead->IonRipple : IonBlastClass::WAVE_FRAMES, warhead);
+		}
+	} else {
+		IonBlastClass::Ripple(coord, warhead->IonRipple);
+	}
 
 	// A warhead that attaches an effect reaches the objects in its spread even with no damage to deal: Ares applies
 	// the effect where the warhead goes off, whatever the damage is.

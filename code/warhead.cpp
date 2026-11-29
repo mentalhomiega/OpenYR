@@ -151,6 +151,8 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	CombatLightSize(0.0f),
 	IsMalicious(true),
 	IonRipple(0),
+	HasIonRipple(false),
+	IsIonCannon(false),
 	NukeFlashDuration(-1),
 	IsMakesDisguise(false),
 	IsWoodDestroyer(false),
@@ -330,6 +332,8 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		// Ripple.Radius is the name older Ares rules use for IonCannon.Ripple; the newer name wins.
 		IonRipple = ini.Get_Int(Name(), "Ripple.Radius", IonRipple);
 		IonRipple = std::clamp(ini.Get_Int(Name(), "IonCannon.Ripple", IonRipple), 0, (int)IonBlastClass::WAVE_FRAMES);
+		HasIonRipple = HasIonRipple || ini.Is_Present(Name(), "Ripple.Radius") || ini.Is_Present(Name(), "IonCannon.Ripple");
+		IsIonCannon = ini.Get_Bool(Name(), "IonCannon", IsIonCannon);
 		IsMakesDisguise = ini.Get_Bool(Name(), "MakesDisguise", IsMakesDisguise);
 		if (IsWebby) {
 			WebDuration = ini.Get_Int(Name(), "WebDuration", WebDuration);
@@ -703,6 +707,8 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CombatLightSize);
 	stream.Serialize(IsMalicious);
 	stream.Serialize(IonRipple);
+	stream.Serialize(HasIonRipple);
+	stream.Serialize(IsIonCannon);
 	stream.Serialize(NukeFlashDuration);
 	stream.Serialize(IsMakesDisguise);
 	stream.Serialize(IsWoodDestroyer);

@@ -13,11 +13,12 @@
 
 template<class T> class DynamicVectorClass;
 class FootClass;
+class WarheadTypeClass;
 
 class IonBlastClass
 {
 	public:
-		IonBlastClass(Coord coord, bool wave_only = false, int frames = WAVE_FRAMES);
+		IonBlastClass(Coord coord, bool wave_only = false, int frames = WAVE_FRAMES, WarheadTypeClass const * warhead = NULL);
 		~IonBlastClass(void);
 
 		void AI(void);
@@ -29,6 +30,9 @@ class IonBlastClass
 		// Shows the shockwave alone at a place for the first frames of its run (a warhead's IonCannon.Ripple).
 		// A place that got a ripple within the last RIPPLE_GAP frames gets no second one.
 		static void Ripple(Coord const & coord, int frames);
+
+		// Whether a blast is dealing its damage now; a blast's own IonCannon warhead sets off no further blast.
+		static bool Is_Dealing_Damage(void) { return(IsDealingDamage); }
 
 		static void One_Time(void);
 		static void Update_All(void);
@@ -55,6 +59,11 @@ class IonBlastClass
 
 		// The blast ends when its age reaches this.
 		int LastFrame;
+
+		// The Ares IonCannon warhead that set the blast off, or NULL for the superweapon's and the trigger action's blasts.
+		WarheadTypeClass const * Warhead;
+
+		static bool IsDealingDamage;
 
 		void Rock_Occupier(FootClass * occupier, Point2D blast_pixel);
 
