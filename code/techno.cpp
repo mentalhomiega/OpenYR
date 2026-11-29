@@ -664,12 +664,12 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(1);
 	}
 
-	// A weapon whose CanTarget or CanTargetHouses refuses the target leaves it to the other, the second weapon
-	// tested first (Phobos).
-	if (!second->Allows_Target(House, target)) {
+	// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the target leaves it to the
+	// other, the second weapon tested first (Phobos).
+	if (!second->Allows_Target(this, target)) {
 		return(0);
 	}
-	if (!first->Allows_Target(House, target)) {
+	if (!first->Allows_Target(this, target)) {
 		return(1);
 	}
 
@@ -2647,8 +2647,8 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
 			return(false);
 		}
-		// A weapon whose CanTarget or CanTargetHouses refuses the object would not fire at it (Phobos).
-		if (weapon != NULL && !weapon->Allows_Target(House, object)) {
+		// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the object would not fire at it (Phobos).
+		if (weapon != NULL && !weapon->Allows_Target(this, object)) {
 			return(false);
 		}
 	}
@@ -4806,7 +4806,7 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		return(FIRE_ILLEGAL);
 	}
 
-	if (!weapon->Allows_Target(House, target)) {
+	if (!weapon->Allows_Target(this, target)) {
 		return(FIRE_ILLEGAL);
 	}
 

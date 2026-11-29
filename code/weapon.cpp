@@ -58,9 +58,11 @@
 #include "savestream.h"
 #include "sun.h"
 #include "swizzle.h"
+#include "techno.h"
 #include "tracker.h"
 #include "emissive.h"
 #include "objectkeyrules.h"
+#include "phoboseffect.h"
 #include "phobostarget.h"
 #include "rtti.hh"
 #include "warhead.h"
@@ -275,6 +277,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		AreaFireTarget = Get_Area_Fire_Target(ini, IniName, "AreaFire.Target", AreaFireTarget);
 		Read_Extra_Warheads_INI(ini);
 		Read_Effect_Attach_INI(ini);
+		Read_Effect_Requirement_INI(ini);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -640,6 +643,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExtraWarheadsRollChances);
 	stream.Serialize(ExtraWarheadsRandomWeights);
 	stream.Serialize(EffectAttach);
+	stream.Serialize(EffectRequire);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -799,6 +803,28 @@ void WeaponTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
 }
 
 
+// Reads the AttachEffect.Required* and Disallowed* keys (Phobos); a key the section leaves out keeps its value.
+void WeaponTypeClass::Read_Effect_Requirement_INI(CCINIClass const & ini)
+{
+	EffectRequirementRules & rules = EffectRequire;
+	rules.RequiredTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RequiredTypes", rules.RequiredTypes);
+	rules.DisallowedTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.DisallowedTypes", rules.DisallowedTypes);
+	rules.RequiredGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RequiredGroups", rules.RequiredGroups);
+	rules.DisallowedGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.DisallowedGroups", rules.DisallowedGroups);
+	rules.RequiredMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.RequiredMinCounts", rules.RequiredMinCounts);
+	rules.RequiredMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.RequiredMaxCounts", rules.RequiredMaxCounts);
+	rules.IsRequiredAny = ini.Get_Bool(IniName, "AttachEffect.Required.Any", rules.IsRequiredAny);
+	rules.RequiredHouses = Get_Affected_Houses(ini, IniName, "AttachEffect.Required.Houses", rules.RequiredHouses);
+	rules.DisallowedMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.DisallowedMinCounts", rules.DisallowedMinCounts);
+	rules.DisallowedMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.DisallowedMaxCounts", rules.DisallowedMaxCounts);
+	rules.IsDisallowedAny = ini.Get_Bool(IniName, "AttachEffect.Disallowed.Any", rules.IsDisallowedAny);
+	rules.DisallowedHouses = Get_Affected_Houses(ini, IniName, "AttachEffect.Disallowed.Houses", rules.DisallowedHouses);
+	rules.IsCheckOnFirer = ini.Get_Bool(IniName, "AttachEffect.CheckOnFirer", rules.IsCheckOnFirer);
+	rules.IsIgnoreFromSameSource = ini.Get_Bool(IniName, "AttachEffect.IgnoreFromSameSource", rules.IsIgnoreFromSameSource);
+	rules.IsSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.SameSourceOnly", rules.IsSameSourceOnly);
+}
+
+
 // Reads the ExtraWarheads keys (Phobos). The numbered RandomWeights lists are read until one is absent, and an
 // unnumbered RandomWeights replaces RandomWeights0, as Phobos reads them.
 void WeaponTypeClass::Read_Extra_Warheads_INI(CCINIClass const & ini)
@@ -839,9 +865,12 @@ bool WeaponTypeClass::Has_Target_Filter(void) const
 }
 
 
-bool WeaponTypeClass::Allows_Target(HouseClass const * house, AbstractClass const * target) const
+bool WeaponTypeClass::Allows_Target(TechnoClass const * firer, AbstractClass const * target) const
 {
-	return(!Has_Target_Filter() || Phobos_Target_Allowed(target, house, CanTarget, CanTargetHouses));
+	if (Has_Target_Filter() && !Phobos_Target_Allowed(target, firer->House, CanTarget, CanTargetHouses)) {
+		return(false);
+	}
+	return(Effect_Requirements_Allow(EffectRequire, WarheadPtr, firer, target));
 }
 
 

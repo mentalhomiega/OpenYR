@@ -23,6 +23,10 @@ class WarheadTypeClass;
 class WeaponTypeClass;
 
 
+// Whether a weapon's AttachEffect.Required* and Disallowed* keys let the firer shoot at the target.
+bool Effect_Requirements_Allow(EffectRequirementRules const & rules, WarheadTypeClass const * warhead, TechnoClass const * firer, AbstractClass const * target);
+
+
 // The Phobos attached effect instances on one object (AttachEffectTypes), apart from the Ares AttachEffect ones.
 class PhobosEffectsClass
 {
@@ -58,6 +62,7 @@ class PhobosEffectsClass
 		int Weapon_Range(int range, WeaponTypeClass const * weapon) const;
 		// A critical hit chance after the Crit.Multiplier and Crit.ExtraChance of the active effects that allow the warhead.
 		double Crit_Chance(double chance, WarheadTypeClass const * warhead) const;
+		bool Meets_Requirements(EffectRequirementRules const & rules, TechnoClass const * firer, AbstractClass const * source) const;
 
 	private:
 		struct EffectStruct
@@ -131,6 +136,18 @@ class PhobosEffectsClass
 			bool IsReplaceLongerDuration = false;
 		};
 
+		// Which instances count for a weapon's AttachEffect.Required* or Disallowed* test.
+		struct InstanceFilter
+		{
+			TechnoClass const * Invoker;
+			AbstractClass const * Source;
+			unsigned Houses;
+			bool IsIgnoreFromSameSource;
+			bool IsSameSourceOnly;
+
+			bool Matches(EffectStruct const & effect) const;
+		};
+
 		// An ExpireWeapon to set off once the effect list is no longer being changed.
 		struct ExpireShot
 		{
@@ -150,6 +167,7 @@ class PhobosEffectsClass
 		void Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
 		int Active_Count(int type) const;
 		bool Any_Active_Discard(unsigned condition) const;
+		bool Has_Effects(std::vector<int> const & types, bool require_all, std::vector<int> const & min_counts, std::vector<int> const & max_counts, InstanceFilter const & filter) const;
 		void Add_Expire_Shot(TechnoClass * owner, EffectStruct const & effect, unsigned trigger, std::vector<ExpireShot> & shots, bool ignore_count) const;
 		static void Fire_Expire_Shots(TechnoClass * owner, std::vector<ExpireShot> const & shots);
 

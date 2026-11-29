@@ -237,6 +237,18 @@ bool Effect_Types_Exist(void)
 }
 
 
+std::vector<int> Effect_Types_In_Groups(std::vector<int> const & groups)
+{
+	std::vector<int> types;
+	for (int index = 0; index < EffectTypes.Count(); index++) {
+		if (EffectTypes.Get(index)->Is_In_Group(groups)) {
+			types.push_back(index);
+		}
+	}
+	return(types);
+}
+
+
 std::vector<int> Get_Effect_Type_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
 {
 	return(EffectTypes.Get_List(ini, section, entry, fallback));

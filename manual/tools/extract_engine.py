@@ -372,7 +372,7 @@ READ_INI_HELPERS = {
         "Read_Art_INI", "Read_Weapon_FLH_INI",
     ],
     ("weapon.cpp", "WeaponTypeClass"): [
-        "Read_Extra_Warheads_INI", "Read_Effect_Attach_INI",
+        "Read_Extra_Warheads_INI", "Read_Effect_Attach_INI", "Read_Effect_Requirement_INI",
     ],
     ("warhead.cpp", "WarheadTypeClass"): [
         "Read_Shield_INI", "Read_Crit_INI", "Read_Effect_Attach_INI",

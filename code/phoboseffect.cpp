@@ -673,6 +673,106 @@ double PhobosEffectsClass::Crit_Chance(double chance, WarheadTypeClass const * w
 }
 
 
+/// <summary>
+/// Whether the object passes the weapon's tests: it has none of the AttachEffect.DisallowedTypes and the types in
+/// DisallowedGroups, any one of them failing it unless Disallowed.Any=no, and it has the RequiredTypes and the types in
+/// RequiredGroups, all of them unless Required.Any=yes. Only active instances count, filtered by source and house.
+/// </summary>
+bool PhobosEffectsClass::Meets_Requirements(EffectRequirementRules const & rules, TechnoClass const * firer, AbstractClass const * source) const
+{
+	InstanceFilter disallowed = {firer, source, rules.DisallowedHouses, rules.IsIgnoreFromSameSource, rules.IsSameSourceOnly};
+	InstanceFilter required = disallowed;
+	required.Houses = rules.RequiredHouses;
+	bool const disallow_all = !rules.IsDisallowedAny;
+	bool const require_all = !rules.IsRequiredAny;
+	if (!rules.DisallowedTypes.empty() && Has_Effects(rules.DisallowedTypes, disallow_all, rules.DisallowedMinCounts, rules.DisallowedMaxCounts, disallowed)) {
+		return(false);
+	}
+	if (!rules.DisallowedGroups.empty() && Has_Effects(Effect_Types_In_Groups(rules.DisallowedGroups), disallow_all, rules.DisallowedMinCounts, rules.DisallowedMaxCounts, disallowed)) {
+		return(false);
+	}
+	if (!rules.RequiredTypes.empty() && !Has_Effects(rules.RequiredTypes, require_all, rules.RequiredMinCounts, rules.RequiredMaxCounts, required)) {
+		return(false);
+	}
+	if (!rules.RequiredGroups.empty() && !Has_Effects(Effect_Types_In_Groups(rules.RequiredGroups), require_all, rules.RequiredMinCounts, rules.RequiredMaxCounts, required)) {
+		return(false);
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Whether the object has active instances of any of the types, or of every one with require_all; with require_all an
+/// empty list passes. A cumulative type counts when its number of instances is within its entries of min_counts and
+/// max_counts.
+/// </summary>
+bool PhobosEffectsClass::Has_Effects(std::vector<int> const & types, bool require_all, std::vector<int> const & min_counts, std::vector<int> const & max_counts, InstanceFilter const & filter) const
+{
+	for (size_t index = 0; index < types.size(); index++) {
+		int const type = types[index];
+		auto const counts = [type, &filter](EffectStruct const & effect) {
+			return(effect.Type == type && filter.Matches(effect));
+		};
+		EffectTypeClass const * const kind = Effect_Type(type);
+		bool matched;
+		if (kind != nullptr && kind->IsCumulative) {
+			int const count = (int)std::count_if(Effects.begin(), Effects.end(), counts);
+			matched = PhobosRules::Effect_Count_Matches(count, min_counts, max_counts, index);
+		} else {
+			matched = std::any_of(Effects.begin(), Effects.end(), counts);
+		}
+		if (matched && !require_all) {
+			return(true);
+		}
+		if (!matched && require_all) {
+			return(false);
+		}
+	}
+	return(require_all);
+}
+
+
+/*
+ * An active instance counts unless the filter's houses refuse its invoker's house, seen from the house of the
+ * filter's invoker. With both an invoker and a source, AttachEffect.IgnoreFromSameSource leaves out the instances
+ * they attached and AttachEffect.SameSourceOnly every other one.
+ */
+bool PhobosEffectsClass::InstanceFilter::Matches(EffectStruct const & effect) const
+{
+	if (!effect.Is_Active()) {
+		return(false);
+	}
+	if (Invoker != nullptr && Source != nullptr) {
+		bool const same_source = effect.Is_From(Invoker, Source);
+		if ((IsIgnoreFromSameSource && same_source) || (IsSameSourceOnly && !same_source)) {
+			return(false);
+		}
+	}
+	if (Invoker != nullptr && Houses != PhobosRules::HOUSE_ALL) {
+		HouseClass const * const house = effect.Invoker != nullptr ? effect.Invoker->House : effect.InvokerHouse;
+		if (!Phobos_House_Allowed(Houses, Invoker->House, house)) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Tests the techno target, or the firer with AttachEffect.CheckOnFirer, as Phobos does; with no such object, as for a
+/// cell target without CheckOnFirer, the weapon may fire. The weapon's warhead is the source the same-source keys
+/// compare.
+/// </summary>
+bool Effect_Requirements_Allow(EffectRequirementRules const & rules, WarheadTypeClass const * warhead, TechnoClass const * firer, AbstractClass const * target)
+{
+	if (!rules.Is_Set()) {
+		return(true);
+	}
+	TechnoClass const * const checked = rules.IsCheckOnFirer ? firer : (target != nullptr ? target->As_TechnoClass() : nullptr);
+	return(checked == nullptr || checked->AttachedEffects.Phobos.Meets_Requirements(rules, firer, warhead));
+}
+
+
 void PhobosEffectsClass::Remove_Types(TechnoClass * owner, EffectAttachRules const & rules, std::vector<int> const & types)
 {
 	for (size_t index = 0; index < types.size(); index++) {

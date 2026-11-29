@@ -161,6 +161,52 @@ struct EffectAttachRules
 };
 
 
+/*
+ * The AttachEffect.Required* and Disallowed* keys of a weapon (Phobos): the effect types and groups its target, or with
+ * CheckOnFirer its firer, must have or must not have for the weapon to fire. Lists hold effect type and group numbers.
+ */
+struct EffectRequirementRules
+{
+	std::vector<int> RequiredTypes;
+	std::vector<int> DisallowedTypes;
+	std::vector<int> RequiredGroups;
+	std::vector<int> DisallowedGroups;
+	std::vector<int> RequiredMinCounts;
+	std::vector<int> RequiredMaxCounts;
+	std::vector<int> DisallowedMinCounts;
+	std::vector<int> DisallowedMaxCounts;
+	bool IsRequiredAny = false;
+	bool IsDisallowedAny = true;
+	unsigned RequiredHouses = PhobosRules::HOUSE_ALL;
+	unsigned DisallowedHouses = PhobosRules::HOUSE_ALL;
+	bool IsCheckOnFirer = false;
+	bool IsIgnoreFromSameSource = false;
+	bool IsSameSourceOnly = false;
+
+	bool Is_Set(void) const {return(!RequiredTypes.empty() || !DisallowedTypes.empty() || !RequiredGroups.empty() || !DisallowedGroups.empty());}
+
+	template<class STREAM>
+	void Serialize(STREAM & stream)
+	{
+		stream.Serialize(RequiredTypes);
+		stream.Serialize(DisallowedTypes);
+		stream.Serialize(RequiredGroups);
+		stream.Serialize(DisallowedGroups);
+		stream.Serialize(RequiredMinCounts);
+		stream.Serialize(RequiredMaxCounts);
+		stream.Serialize(DisallowedMinCounts);
+		stream.Serialize(DisallowedMaxCounts);
+		stream.Serialize(IsRequiredAny);
+		stream.Serialize(IsDisallowedAny);
+		stream.Serialize(RequiredHouses);
+		stream.Serialize(DisallowedHouses);
+		stream.Serialize(IsCheckOnFirer);
+		stream.Serialize(IsIgnoreFromSameSource);
+		stream.Serialize(IsSameSourceOnly);
+	}
+};
+
+
 int Effect_Type_Count(void);
 EffectTypeClass const * Effect_Type(int index);
 // Whether any effect type is known, so that the effect upkeep has work to do.
@@ -168,6 +214,8 @@ bool Effect_Types_Exist(void);
 
 // Read effect type names as numbers, adding a type for a name [AttachEffectTypes] does not list, as Phobos does.
 std::vector<int> Get_Effect_Type_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
+// The numbers of the effect types in any of the groups, in the order the types were added.
+std::vector<int> Effect_Types_In_Groups(std::vector<int> const & groups);
 // Reads a list of effect group names as numbers in the group name list.
 std::vector<int> Get_Effect_Group_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
 

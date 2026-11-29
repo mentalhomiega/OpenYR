@@ -517,6 +517,15 @@ namespace PhobosRules
 		return(replace_longer || duration >= remaining);
 	}
 
+	// Whether a cumulative effect type with count active instances counts for a weapon's AttachEffect.Required* or
+	// Disallowed* test: at least one, and within the type's entries of the MinCounts and MaxCounts lists, the last
+	// entry serving the types past the end. An empty list sets no bound.
+	inline bool Effect_Count_Matches(int count, std::span<int const> minimums, std::span<int const> maximums, size_t index)
+	{
+		return(count > 0 && (minimums.empty() || count >= List_Entry<int>(minimums, index, 0))
+			&& (maximums.empty() || count <= List_Entry<int>(maximums, index, 0)));
+	}
+
 	// Whether ammo is inside the DiscardOn.Ammo bounds, a negative bound being unset.
 	inline bool Ammo_In_Bounds(int ammo, int minimum, int maximum)
 	{

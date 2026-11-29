@@ -14,6 +14,7 @@
 #include "phobosrules.h"
 
 #include <cstdio>
+#include <vector>
 
 namespace {
 
@@ -365,6 +366,14 @@ void Test_Attached_Effect_Rules(void)
 
 	Check(Ammo_In_Bounds(3, -1, -1) && Ammo_In_Bounds(0, 0, 0) && !Ammo_In_Bounds(1, 0, 0), "ammo bounds of -1 are unset");
 	Check(Ammo_In_Bounds(5, 2, -1) && !Ammo_In_Bounds(1, 2, -1), "the minimum ammo bound includes its own value");
+
+	std::vector<int> const none;
+	std::vector<int> const minimums = {2, 3};
+	std::vector<int> const maximums = {4};
+	Check(Effect_Count_Matches(1, none, none, 0) && !Effect_Count_Matches(0, none, none, 0), "a cumulative requirement without counts needs one instance");
+	Check(!Effect_Count_Matches(1, minimums, none, 0) && Effect_Count_Matches(2, minimums, none, 0), "the minimum count includes its own value");
+	Check(!Effect_Count_Matches(2, minimums, none, 5) && Effect_Count_Matches(3, minimums, none, 5), "types past the end of the count list use its last entry");
+	Check(Effect_Count_Matches(4, none, maximums, 1) && !Effect_Count_Matches(5, none, maximums, 1), "the maximum count includes its own value");
 
 	double const multipliers[] = {1.5, 0.5};
 	Check(Effect_Weapon_Range(1024, multipliers, 0.0) == 768, "range multipliers apply in turn");
