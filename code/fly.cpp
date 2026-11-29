@@ -1247,7 +1247,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 				return(0);
 			}
 
-		} else if (proximity < Rule->HunterSeekerDescendProximity) {
+		} else if (proximity < Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescendProximity, Rule->HunterSeekerDescendProximity)) {
 
 			/*
 			 * Descend smoothly toward the target as it gets closer.
@@ -1255,7 +1255,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 			int targetz = tarcom->Center_Coord().Z;
 			int floor = Map.Get_Height_GL(LinkedTo->Get_Coord());
 			int level = floor + LinkedTo->TClass->Flight_Level();
-			float ratio = (float)proximity / Rule->HunterSeekerDescendProximity;
+			float ratio = (float)proximity / Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescendProximity, Rule->HunterSeekerDescendProximity);
 			int newlevel = (int)std::lerp((double)targetz, (double)level, (double)ratio) - floor;
 			if (newlevel < 10) {
 				newlevel = 10;
