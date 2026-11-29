@@ -305,6 +305,10 @@ class WarheadTypeClass : public AbstractTypeClass
 		// IonCannon (Ares): where the warhead goes off it also sets off an ion cannon blast, with its animations, damage and shockwave.
 		bool IsIonCannon;
 
+		// IonCannon.Damage (Ares): the damage of this warhead's ion blast, used when HasIonCannonDamage is set; otherwise IonCannonDamage.
+		bool HasIonCannonDamage;
+		int IonCannonDamage;
+
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
 
