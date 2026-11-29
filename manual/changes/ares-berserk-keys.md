@@ -6,6 +6,7 @@ targets:
 - type: key
   id: ImmuneToBerserk
   effect: added
+  scope: aircrafttype
 - type: key
   id: Berserk.ROFMultiplier
   effect: added

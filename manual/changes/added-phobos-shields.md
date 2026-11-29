@@ -42,6 +42,7 @@ targets:
 - type: key
   id: ImmuneToBerserk
   effect: added
+  scope: shieldtype
 - type: key
   id: InheritArmor.Allowed
   effect: added

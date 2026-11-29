@@ -1,5 +1,6 @@
 ---
 key: ImmuneToBerserk
+scope: aircrafttype
 summary: "Whether Psychedelic warheads, such as Chaos Gas, cannot drive an object of this type berserk."
 see_also: [Psychedelic, ImmuneToPsionics, BerserkROFMultiplier]
 when_omitted:

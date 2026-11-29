@@ -155,7 +155,7 @@ A shield is active while it has strength left and, for a [`Powered=yes`](/keys/p
 - any hit while the object is under the Iron Curtain or a Force Shield, or is being erased by a temporal weapon;
 - any hit on an object whose type is [`Immune=yes`](/keys/immune/);
 - a hit from an object of the same type and owner, when the type is `TypeImmune=yes`;
-- a hit from a warhead that goes through the shield: one with [`Shield.Penetrate=yes`](/keys/shield.penetrate/), or a `Psychedelic=yes` warhead unless the shield type is [`ImmuneToBerserk=yes`](/keys/immunetoberserk/). [`Shield.Penetrate.Types`](/keys/shield.penetrate.types/) limits both to the shield types it lists.
+- a hit from a warhead that goes through the shield: one with [`Shield.Penetrate=yes`](/keys/shield.penetrate/), or a `Psychedelic=yes` warhead unless the shield type is [`ImmuneToBerserk=yes`](/keys/immunetoberserk/#scope-shieldtype). [`Shield.Penetrate.Types`](/keys/shield.penetrate.types/) limits both to the shield types it lists.
 
 Those hits reach the object as if it had no shield.
 
