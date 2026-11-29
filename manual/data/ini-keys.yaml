@@ -23222,6 +23222,23 @@ Heal.Delay:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Heal.Step:
+  key: Heal.Step
+  scopes:
+  - applies_to: *id042
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: TiberiumClass
+      member: HealStep
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 HealCrateSound:
   key: HealCrateSound
   scopes:

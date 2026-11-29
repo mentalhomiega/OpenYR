@@ -2157,7 +2157,7 @@ void FootClass::Tiberium_Heal(void)
 	if (Frame % std::max((int)(minutes * TICKS_PER_MINUTE), 1) != 0) {
 		return;
 	}
-	int step = Rule->RepairStep;
+	int step = ProductionRules::Type_Or_Rule(tiberium->HealStep, Rule->RepairStep);
 	if (RTTI == RTTI_INFANTRY) {
 		step = Rule->IRepairStep;
 	}
