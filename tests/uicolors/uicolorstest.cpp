@@ -59,6 +59,25 @@ void Test_Kind_Text(void)
 	Check(colors.Text_For(UI_CONTROL_OBSERVER) == RGBClass(5, 5, 5), "Color.Observer.Text colors an observer dropdown");
 }
 
+
+void Test_Selection(void)
+{
+	UIDialogColorsType colors;
+	Check(!colors.Selection_For(UI_CONTROL_LIST).has_value(), "no key leaves the selection to its scheme");
+
+	colors.Selection = RGBClass(255, 0, 0);
+	Check(colors.Selection_For(UI_CONTROL_LIST) == RGBClass(255, 0, 0), "Color.Selection colors a selected list entry");
+	Check(colors.Selection_For(UI_CONTROL_COMBOBOX) == RGBClass(255, 0, 0), "Color.Selection colors a selected dropdown entry");
+	Check(!colors.Selection_For(UI_CONTROL_OBSERVER).has_value(), "Color.Selection leaves an observer dropdown alone");
+
+	colors.KindSelection[UI_CONTROL_COMBOBOX] = RGBClass(0, 255, 0);
+	Check(colors.Selection_For(UI_CONTROL_COMBOBOX) == RGBClass(0, 255, 0), "Color.Combobox.Selection wins over Color.Selection");
+	Check(colors.Selection_For(UI_CONTROL_LIST) == RGBClass(255, 0, 0), "Color.Combobox.Selection leaves a list alone");
+
+	colors.KindSelection[UI_CONTROL_OBSERVER] = RGBClass(98, 98, 98);
+	Check(colors.Selection_For(UI_CONTROL_OBSERVER) == RGBClass(98, 98, 98), "Color.Observer.Selection colors an observer dropdown");
+}
+
 }
 
 
@@ -66,6 +85,7 @@ int main(void)
 {
 	Test_Default_Text();
 	Test_Kind_Text();
+	Test_Selection();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

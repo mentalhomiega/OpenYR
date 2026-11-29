@@ -16,6 +16,7 @@
 #include "palette.h"
 
 #include <cstdio>
+#include <initializer_list>
 
 
 namespace {
@@ -48,6 +49,11 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 	Read_Color(ini, "Color.Border2", Border2);
 	Read_Color(ini, "Color.Text", Text);
 	Read_Color(ini, "Color.Selection", Selection);
+	for (UIControlKind kind : {UI_CONTROL_LIST, UI_CONTROL_COMBOBOX, UI_CONTROL_OBSERVER}) {
+		char key[48];
+		std::snprintf(key, sizeof(key), "Color.%s.Selection", KIND_NAMES[kind]);
+		Read_Color(ini, key, KindSelection[kind]);
+	}
 	for (int kind = 0; kind < UI_CONTROL_COUNT; kind++) {
 		char key[48];
 		std::snprintf(key, sizeof(key), "Color.%s.Text", KIND_NAMES[kind]);
