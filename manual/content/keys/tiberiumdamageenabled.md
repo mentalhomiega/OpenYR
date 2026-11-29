@@ -14,7 +14,7 @@ These objects take no hit:
 - one whose type is [`TiberiumProof=yes`](/keys/tiberiumproof/), which is the default for all but infantry, or one with the `TIBERIUM_PROOF` veteran ability;
 - one on a bridge over the cell, or more than [`HoverHeight`](/keys/hoverheight/) above the ground.
 
-An object the hit kills comes back as a neutral [`SmallVisceroid`](/keys/smallvisceroid/) at the [`TiberiumTransmogrify`](/keys/tiberiumtransmogrify/) chance, when the map sets `TiberiumDeathToVisceroid=yes` in `[Basic]`.
+An object the hit kills comes back as a neutral [`SmallVisceroid`](/keys/smallvisceroid/#scope-global-rules) at the [`TiberiumTransmogrify`](/keys/tiberiumtransmogrify/) chance, when the map sets `TiberiumDeathToVisceroid=yes` in `[Basic]`.
 
 ```ini title="rulesmd.ini"
 [General]

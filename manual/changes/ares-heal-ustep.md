@@ -6,6 +6,9 @@ targets:
 - type: key
   id: Heal.UStep
   effect: added
+- type: key
+  id: URepairStep
+  effect: added
 credit: [MentalHomiega]
 ---
 
