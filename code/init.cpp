@@ -5355,8 +5355,8 @@ class ReloadRulesCommandClass : public CommandClass
 };
 
 
-// Whether an Ares debug command may run. When [GlobalControls] DebugKeysEnabled=no, shows TXT_COMMAND_DISABLED in white
-// instead, with its first %s replaced by the command's name.
+// Whether an Ares debug command may run. When [GlobalControls] DebugKeysEnabled=no, shows TXT_COMMAND_DISABLED in the White
+// colour scheme instead, with its first %s replaced by the command's name.
 static bool Debug_Command_Allowed(char const * name)
 {
 	if (Rule == NULL || Rule->IsDebugKeysEnabled) {
