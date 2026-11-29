@@ -4864,12 +4864,6 @@ class SuperBarFireCommandClass : public CommandClass
 		virtual char const * Get_Display_Name(void) const {
 			return(Display);
 		}
-		virtual char const * Get_Category(void) const {
-			return(Fetch_String(TXT_INTERFACE));
-		}
-		virtual char const * Get_Description(void) const {
-			return(Description);
-		}
 		// The name ends in the weapon's place, counted from 1: SuperWeaponSidebarFire3 fires the third.
 		virtual void Execute(void) const {
 			if (Is_Listed()) {
@@ -4878,6 +4872,12 @@ class SuperBarFireCommandClass : public CommandClass
 		}
 		virtual bool Is_Listed(void) const {
 			return(Rule != NULL && Rule->IsSuperBarKeys);
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const {
+			return(Description);
 		}
 
 	private:
