@@ -9,7 +9,7 @@
 ;   frame 330: "shield respawned MTNK strength 100" (not at frame 290).
 ;   frame 360: "shield hit MTNK ... strength 100->90".
 ; Without the ShieldType the tank takes every hit in full.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shields.txt -Seconds 60 -Filter "AUTOTEST   damage|shield |Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shields.txt -Seconds 60 -Filter "AUTOTEST +damage|shield |Exception"
 10 rules phobos-shields.ini
 30 command CenterBase
 35 reveal

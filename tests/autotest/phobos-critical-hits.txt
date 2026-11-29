@@ -8,7 +8,7 @@
 ;   after frame 300: the player's Grizzly tank fires a CellSpread warhead with no Crit keys; it logs no
 ;              "critical hit TestPlainWH" line.
 ; Without the overlay no "critical hit" line appears.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-critical-hits.txt -Seconds 60 -Filter "AUTOTEST   critical hit|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-critical-hits.txt -Seconds 60 -Filter "AUTOTEST +critical hit|Exception"
 10 rules phobos-critical-hits.ini
 30 command CenterBase
 35 reveal

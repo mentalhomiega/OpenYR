@@ -2,7 +2,7 @@
 ; given the Chronosphere and a selected infantryman, then the hotkey commands run.
 ; Expected: superbar writes enabled 0 shown 0 count 0; superbarclick 0 writes "nothing drawn there"; after the Fire1 and Toggle
 ; commands modes still writes targeting 0, and the picture shows no cameos at the left of the map (the cameo is on the second tab only).
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-superweapon-sidebar-off.txt -Width 1280 -Height 720 -Seconds 40 -Filter "AUTOTEST   (superbar|modes)|AUTOTEST modes|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-superweapon-sidebar-off.txt -Width 1280 -Height 720 -Seconds 40 -Filter "AUTOTEST +(superbar|modes)|AUTOTEST modes|Exception"
 20 command CenterBase
 30 grant ChronoSphereSpecial
 33 grantunit E1 56 40

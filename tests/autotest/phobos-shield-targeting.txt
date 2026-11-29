@@ -8,7 +8,7 @@
 ;   frame 100: "canfire MTNK at HTNK: ... weapon 0": with the shield down the first weapon is used again, and its
 ;              first number is no longer 5.
 ; Without the ShieldType both canfire lines show weapon 0.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-targeting.txt -Seconds 40 -Filter "AUTOTEST   canfire|shield |Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-targeting.txt -Seconds 40 -Filter "AUTOTEST +canfire|shield |Exception"
 10 rules phobos-shield-targeting.ini
 30 command CenterBase
 35 reveal

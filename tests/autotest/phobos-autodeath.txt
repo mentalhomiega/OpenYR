@@ -5,7 +5,7 @@
 ; Expected: "autodeath MTNK ... behavior 1" 100 frames after the tank's first frame (frame 140 or 141), and
 ; "autodeath TRUCKB ... behavior 2" on the frame after the Apocalypse tank arrives; the where lines at frame 160 list
 ; neither the tank nor the truck. Without the keys both stay on the map.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-autodeath.txt -Seconds 60 -Filter "AUTOTEST autodeath|AUTOTEST   where|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-autodeath.txt -Seconds 60 -Filter "AUTOTEST autodeath|AUTOTEST +where|Exception"
 10 rules phobos-autodeath.ini
 30 command CenterBase
 35 reveal

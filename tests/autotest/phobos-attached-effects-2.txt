@@ -10,7 +10,7 @@
 ;              delay outlasts one reload; the hit that destroys the Grizzly can reflect too.
 ;   one "revenge weapon TestPop of MTNK on HTNK" line when the Grizzly is destroyed.
 ; Without the overlay none of these lines appears for TestReqCannon, and no reflect or revenge line appears.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-attached-effects-2.txt -Seconds 90 -Filter "AUTOTEST fire frame|AUTOTEST   reflect damage|AUTOTEST   revenge weapon|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-attached-effects-2.txt -Seconds 90 -Filter "AUTOTEST fire frame|AUTOTEST +reflect damage|AUTOTEST +revenge weapon|Exception"
 10 rules phobos-attached-effects-2.ini
 20 firelog 1
 30 command CenterBase

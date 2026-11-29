@@ -8,7 +8,7 @@
 ;   after frame 60: exactly two "attached effect TestMark on MTNK duration 100" lines; the later shots restart the
 ;              instance with the least time left, which logs nothing, so neither instance runs out.
 ; Without the overlay no "attached effect" line appears.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-attached-effects.txt -Seconds 60 -Filter "AUTOTEST   attached effect|AUTOTEST   effect expire|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-attached-effects.txt -Seconds 60 -Filter "AUTOTEST +attached effect|AUTOTEST +effect expire|Exception"
 10 rules phobos-attached-effects.ini
 30 command CenterBase
 35 reveal

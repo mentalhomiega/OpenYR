@@ -4,7 +4,7 @@
 ; power plant 8 cells away.
 ; Expected: "fire" lines for BFRT weapon TestFortressGun from frame 300 on, and "where BFRT" still at 62,24 at
 ; frame 420. Without the key the fortress drives toward the plant until it is within the GI's range before firing.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-opentopped-range.txt -Seconds 60 -Filter "AUTOTEST fire|AUTOTEST   where|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-opentopped-range.txt -Seconds 60 -Filter "AUTOTEST fire|AUTOTEST +where|Exception"
 10 rules phobos-opentopped-range.ini
 20 command CenterBase
 30 reveal

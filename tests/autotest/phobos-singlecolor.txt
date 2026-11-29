@@ -4,7 +4,7 @@
 ; live beams every 10 frames.
 ; Expected: once the tank has fired, "laser housecolor 1 thickness 5 supported 1 inner 74,81,189" while the beam lasts.
 ; Without the key the line reads "housecolor 0 thickness 1 supported 0".
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-singlecolor.txt -Seconds 60 -Filter "AUTOTEST   laser|AUTOTEST fire|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-singlecolor.txt -Seconds 60 -Filter "AUTOTEST +laser|AUTOTEST fire|Exception"
 10 rules phobos-singlecolor.ini
 30 command CenterBase
 35 reveal

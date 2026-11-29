@@ -8,7 +8,7 @@
 ;              down 0" (30 of its 50), then a second hit "strength 0 shot down 1" and "intercepted TestArmoredShell".
 ;              The IFV, whose gun has 0% against special_2, logs no "interceptor FV targets TestArmoredShell" line.
 ; Without the overlay no "interceptor" or "interception" line appears.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-interception.txt -Seconds 60 -Filter "AUTOTEST   intercept|interceptor |interception |intercepted |Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-interception.txt -Seconds 60 -Filter "AUTOTEST +intercept|interceptor |interception |intercepted |Exception"
 10 rules phobos-interception.ini
 30 command CenterBase
 35 reveal

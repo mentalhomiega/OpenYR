@@ -11,7 +11,7 @@
 ;       the Apocalypse tank; RING1 forty pixels above the Conscript.
 ;   effect-draw-b (frame 230): no animation on the Apocalypse tank; RING1 forty pixels to the right of the Conscript.
 ; Without the overlay none of these lines appears and nothing is tinted or animated.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-effect-drawing.txt -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST   (attached|effect|cumulative)|AUTOTEST   windowshot|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-effect-drawing.txt -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST +(attached|effect|cumulative)|AUTOTEST +windowshot|Exception"
 10 rules phobos-effect-drawing.ini
 20 firelog 1
 35 reveal

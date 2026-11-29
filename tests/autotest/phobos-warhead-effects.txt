@@ -5,7 +5,7 @@
 ; Expected: "disguise removed SPY by TestEffectWH", then "mind control E1 taken from" followed by "mind control
 ; released E1" once the tank hits the GI, then "cloak kept FV hit by TestEffectWH" lines. Without the keys none of
 ; the "disguise removed", "released" or "cloak kept" lines appear.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-warhead-effects.txt -Seconds 60 -Filter "AUTOTEST   disguise|disguise removed|mind control|cloak kept|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-warhead-effects.txt -Seconds 60 -Filter "AUTOTEST +disguise|disguise removed|mind control|cloak kept|Exception"
 10 rules phobos-warhead-effects.ini
 30 command CenterBase
 35 reveal

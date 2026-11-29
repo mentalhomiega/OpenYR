@@ -14,7 +14,7 @@
 ;       animation; the Rhino tank shows no shield bar at all.
 ;   shield-bar-respawned: the bars full again, the tint and ring back.
 ; Without the overlay none of these lines appears and no shield bar is drawn.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-drawing.txt -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST   shield|AUTOTEST   windowshot|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-drawing.txt -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST +shield|AUTOTEST +windowshot|Exception"
 10 rules phobos-shield-drawing.ini
 30 command CenterBase
 35 reveal

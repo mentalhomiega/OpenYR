@@ -8,7 +8,7 @@
 ;       4500 frames (Shield.Respawn.Rate=0 for 900 frames).
 ;   frame 500 on: "shield removed E2" (Shield.RemoveTypes).
 ; Without the overlay none of these lines appears.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-warheads.txt -Seconds 90 -Filter "AUTOTEST   shield|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-warheads.txt -Seconds 90 -Filter "AUTOTEST +shield|Exception"
 10 rules phobos-shield-warheads.ini
 20 firelog 1
 30 command CenterBase

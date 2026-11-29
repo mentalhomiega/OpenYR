@@ -8,7 +8,7 @@
 ;   after each shot from frame 220: a "Shrapnel: TestShrapnelShell throws TestShrapnelPiece at E1" line and none
 ;              naming TRUCKA.
 ; Without the overlays no "attached effect" or "laser trail" line appears, and the shrapnel can pick the truck.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-country-effects.txt -Seconds 60 -Filter "AUTOTEST   attached effect|laser trail|Shrapnel:|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-country-effects.txt -Seconds 60 -Filter "AUTOTEST +attached effect|laser trail|Shrapnel:|Exception"
 10 art phobos-country-effects-art.ini
 11 rules phobos-country-effects.ini
 30 command CenterBase

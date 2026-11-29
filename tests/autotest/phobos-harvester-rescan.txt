@@ -5,7 +5,7 @@
 ; sets [General] HarvesterScanAfterUnload=yes.
 ; Expected: once the miner has unloaded, its where lines show it heading to the east ore (destination near 96,56) and
 ; mining there. Without the key it drives back over the bridge to the west ore it last mined.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-harvester-rescan.txt -Map Potomac.mmx -Seconds 300 -Filter "AUTOTEST   where|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-harvester-rescan.txt -Map Potomac.mmx -Seconds 300 -Filter "AUTOTEST +where|Exception"
 10 rules phobos-harvester-rescan.ini
 30 reveal
 31 view 80 46

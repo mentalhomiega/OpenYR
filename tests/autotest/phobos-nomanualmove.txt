@@ -2,7 +2,7 @@
 ; undeploy. The overlay phobos-nomanualmove.ini sets it on the GI and on a power plant that undeploys into an MCV. The
 ; player gets a GI, a Grizzly tank and the power plant, and the canmove step reports whether each takes a move order.
 ; Expected: "canmove E1" and "canmove GAPOWR" end in 0, "canmove MTNK" in 1. Without the key E1 and GAPOWR end in 1.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-nomanualmove.txt -Seconds 20 -Filter "AUTOTEST   canmove|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-nomanualmove.txt -Seconds 20 -Filter "AUTOTEST +canmove|Exception"
 10 rules phobos-nomanualmove.ini
 30 command CenterBase
 40 own E1 60 30
