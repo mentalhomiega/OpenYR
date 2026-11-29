@@ -1,5 +1,5 @@
 ; Berserk.ROFMultiplier and ImmuneToBerserk (Ares) with the overlay ares-berserk-keys.ini. A computer Grizzly tank (MTNK) driven
-; berserk by a PsychGas hit turns on a player MCV beside it. A computer Apocalypse tank (HTNK) with ImmuneToBerserk=yes and a
+; berserk by a PsychGas hit turns on a player MCV beside it. A computer Rhino tank (HTNK) with ImmuneToBerserk=yes and a
 ; Lasher tank (LTNK) with ImmuneToPsionics=yes and ImmuneToBerserk=no take the same hit. Expected: the DAMAGETRACE lines for the
 ; MCV come about 61 frames apart (ROF=60), not the 30 that the [CombatDamage] default 0.5 gives, as berserk-rof-default.txt shows;
 ; the `hit HTNK` line shows berzerk 0 and the `hit LTNK` line berzerk 1.

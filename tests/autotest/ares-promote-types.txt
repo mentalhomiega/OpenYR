@@ -1,5 +1,5 @@
 ; Promote.VeteranType, Promote.EliteType and Promote.VeteranExperience (Ares) with the ares-promote-types mod. A Grizzly tank (MTNK)
-; made a veteran becomes an Apocalypse tank (HTNK) and loses the rank again, so the Apocalypse tank's own Promote.VeteranType does
+; made a veteran becomes an Rhino tank (HTNK) and loses the rank again, so the Rhino tank's own Promote.VeteranType does
 ; not apply. A rookie GI (E1) made elite at once takes only its Promote.EliteType. Expected: "Convert: MTNK becomes HTNK" and
 ; "Convert: E1 becomes GGI", no other Convert line; `veterancy HTNK` shows rank 0 and experience 0, `veterancy GGI` rank 2, and the
 ; MTNK and E1 lines show nothing left of those types.

@@ -1,4 +1,4 @@
-; IvanBomb.FlickerRate (Ares) with the mod in tests/autotest/ares-bomb-keys and the overlay ares-ivan-flicker.ini. The Apocalypse
+; IvanBomb.FlickerRate (Ares) with the mod in tests/autotest/ares-bomb-keys and the overlay ares-ivan-flicker.ini. The Rhino
 ; tank (HTNK) carries a BombB bomb, whose IvanBomb.FlickerRate=0 stops the flicker. The window shots, a few frames apart, show the
 ; same icon frame over the tank each time, the first of the BOMBCURS file, where ares-ivan-image.txt shows the BombB icon
 ; alternating between two frames.
