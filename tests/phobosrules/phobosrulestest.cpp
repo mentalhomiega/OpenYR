@@ -331,6 +331,47 @@ void Test_Critical_Hits(void)
 	Check(Crit_Damage(15, true, 1.1) == 16 && Crit_Damage(10, true, 0.25) == 2, "the multiplied damage drops its fraction");
 }
 
+
+void Test_Attached_Effect_Rules(void)
+{
+	Check(Health_In_Threshold(0.5, -1.0, 1.0) && !Health_In_Threshold(0.5, 0.5, 1.0), "the lower health bound leaves out its own value");
+	Check(Health_In_Threshold(0.0, 0.0, 1.0) && !Health_In_Threshold(0.0, 0.1, 1.0), "no health left passes a lower bound of 0");
+	Check(!Health_In_Threshold(0.5, -1.0, -1.0), "an unset upper health bound of -1 never passes");
+
+	bool ok = true;
+	Check(Parse_Flags("move, firing", DISCARD_NAMES, ok) == (DISCARD_MOVE | DISCARD_FIRING) && ok, "DiscardOn joins its conditions");
+	Check((DISCARD_SUPPORTED & DISCARD_LANDTYPE) == 0 && (DISCARD_SUPPORTED & DISCARD_OWNERCHANGE) != 0, "only the tested conditions count as supported");
+	Check(Parse_Flags("all", EXPIRE_TRIGGER_NAMES, ok) == EXPIRE_ON_ALL, "all expire triggers");
+	Check(Parse_Choice("PausedTemporal", EFFECT_ANIM_ACTION_NAMES, EFFECT_ANIM_HIDES, ok) == EFFECT_ANIM_PAUSED_TEMPORAL && ok, "an animation action is read by name");
+
+	Check(Effect_Duration(100, false, 2.0, false, 2.0) == 100, "the duration stays without the Apply switches");
+	Check(Effect_Duration(100, true, 1.5, false, 2.0) == 150, "firepower lengthens the duration");
+	Check(Effect_Duration(100, false, 1.0, true, 2.0) == 50, "armor shortens the duration");
+	Check(Effect_Duration(100, true, 1.5, true, 4.0) == 37, "firepower applies before armor, each dropping its fraction");
+	Check(Effect_Duration(-1, true, 2.0, true, 2.0) == -1, "an endless duration stays endless");
+	Check(Effect_Duration(100, true, -1.0, false, 1.0) == 0, "a negative firepower gives no duration");
+	Check(Effect_Duration(100, false, 1.0, true, 0.0) == 100, "an armor multiplier of 0 leaves the duration");
+
+	Check(Cumulative_Choice(2, -1, 2, -1, false) == EFFECT_ATTACH_ADD, "no limit adds another instance");
+	Check(Cumulative_Choice(3, 3, 1, -1, false) == EFFECT_ATTACH_REFRESH_ONE, "at Cumulative.MaxCount one instance is refreshed");
+	Check(Cumulative_Choice(1, 3, 1, 1, true) == EFFECT_ATTACH_REFRESH_ALL, "at the source limit RefreshAll refreshes them all");
+	Check(Cumulative_Choice(1, 3, 0, 1, false) == EFFECT_ATTACH_ADD, "the source limit counts only that source");
+
+	Check(Refresh_Restarts(100, 50, false) && !Refresh_Restarts(50, 100, false), "a shorter attach keeps the longer remaining time");
+	Check(Refresh_Restarts(50, 100, true), "ReplaceLongerDuration always restarts");
+	Check(Refresh_Restarts(100, 100, false), "an equal duration restarts");
+
+	Check(Ammo_In_Bounds(3, -1, -1) && Ammo_In_Bounds(0, 0, 0) && !Ammo_In_Bounds(1, 0, 0), "ammo bounds of -1 are unset");
+	Check(Ammo_In_Bounds(5, 2, -1) && !Ammo_In_Bounds(1, 2, -1), "the minimum ammo bound includes its own value");
+
+	double const multipliers[] = {1.5, 0.5};
+	Check(Effect_Weapon_Range(1024, multipliers, 0.0) == 768, "range multipliers apply in turn");
+	Check(Effect_Weapon_Range(1024, {}, 1.5) == 1408, "extra range is in cells");
+	double const negative[] = {-2.0};
+	Check(Effect_Weapon_Range(1024, negative, 1.0) == 256, "a negative multiplier counts as 0");
+	Check(Effect_Weapon_Range(256, {}, -3.0) == 0, "the range never drops below 0");
+}
+
 }
 
 
@@ -349,6 +390,7 @@ int main(void)
 	Test_Laser_Trail_Segments();
 	Test_Interception();
 	Test_Critical_Hits();
+	Test_Attached_Effect_Rules();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

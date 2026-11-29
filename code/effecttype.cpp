@@ -1,0 +1,265 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "always.h"
+
+#include "effecttype.h"
+
+#include "animtype.h"
+#include "ccini.h"
+#include "dbgprint.h"
+#include "findmake.h"
+#include "namedtypes.h"
+#include "phobostarget.h"
+#include "savestream.h"
+#include "strutil.h"
+#include "techtype.h"
+#include "warhead.h"
+#include "weapon.h"
+
+#include <algorithm>
+
+
+namespace {
+
+NamedTypeList<EffectTypeClass> EffectTypes;
+
+// The effect group names, numbered in the order the rules first name them.
+std::vector<std::string> EffectGroups;
+
+
+int Find_Or_Add_Group(std::string const & name)
+{
+	for (size_t index = 0; index < EffectGroups.size(); index++) {
+		if (stricmp(EffectGroups[index].c_str(), name.c_str()) == 0) {
+			return((int)index);
+		}
+	}
+	EffectGroups.push_back(name);
+	return((int)EffectGroups.size() - 1);
+}
+
+}
+
+
+/// <summary>
+/// Reads the keys of the type's section; a key the section leaves out keeps its value, so a map can change one key.
+/// </summary>
+void EffectTypeClass::Read_INI(CCINIClass const & ini)
+{
+	char const * const section = Name.c_str();
+	if (!ini.Is_Present(section)) {
+		return;
+	}
+
+	Duration = ini.Get_Int(section, "Duration", Duration);
+	IsDurationApplyFirepowerMult = ini.Get_Bool(section, "Duration.ApplyFirepowerMult", IsDurationApplyFirepowerMult);
+	IsDurationApplyArmorMultOnTarget = ini.Get_Bool(section, "Duration.ApplyArmorMultOnTarget", IsDurationApplyArmorMultOnTarget);
+	IsCumulative = ini.Get_Bool(section, "Cumulative", IsCumulative);
+	CumulativeMaxCount = ini.Get_Int(section, "Cumulative.MaxCount", CumulativeMaxCount);
+	IsPowered = ini.Get_Bool(section, "Powered", IsPowered);
+
+	DiscardOn = Get_Phobos_Flags(ini, section, "DiscardOn", DiscardOn, PhobosRules::DISCARD_NAMES);
+	DiscardOnAmmoMinimum = ini.Get_Int(section, "DiscardOn.Ammo.MinimumAmount", DiscardOnAmmoMinimum);
+	DiscardOnAmmoMaximum = ini.Get_Int(section, "DiscardOn.Ammo.MaximumAmount", DiscardOnAmmoMaximum);
+	DiscardOnHealthBelow = ini.Get_Double(section, "DiscardOn.Health.BelowPercent", DiscardOnHealthBelow);
+	DiscardOnHealthAbove = ini.Get_Double(section, "DiscardOn.Health.AbovePercent", DiscardOnHealthAbove);
+	DiscardOnFiringCount = ini.Get_Int(section, "DiscardOn.Firing.Count", DiscardOnFiringCount);
+	DiscardOnReceivedDamageCount = ini.Get_Int(section, "DiscardOn.ReceivedDamage.Count", DiscardOnReceivedDamageCount);
+	DiscardOnReceivedDamageHouses = Get_Affected_Houses(ini, section, "DiscardOn.ReceivedDamage.AffectsHouse", DiscardOnReceivedDamageHouses);
+	IsDiscardOnOwnerChangeHumanToComputer = ini.Get_Bool(section, "DiscardOn.OwnerChange.HumanToComputer", IsDiscardOnOwnerChangeHumanToComputer);
+	IsDiscardOnOwnerChangeComputerToHuman = ini.Get_Bool(section, "DiscardOn.OwnerChange.ComputerToHuman", IsDiscardOnOwnerChangeComputerToHuman);
+	if ((DiscardOn & ~PhobosRules::DISCARD_SUPPORTED) != 0) {
+		DebugString("[%s] DiscardOn names a condition this engine does not test yet; it is ignored.\n", section);
+	}
+
+	IsPenetratesIronCurtain = ini.Get_Bool(section, "PenetratesIronCurtain", IsPenetratesIronCurtain);
+	if (ini.Is_Present(section, "PenetratesForceShield")) {
+		PenetratesForceShield = ini.Get_Bool(section, "PenetratesForceShield", false) ? 1 : 0;
+	}
+	AffectTypes = ini.Get_TechnoType_List(section, "AffectTypes", AffectTypes);
+	IgnoreTypes = ini.Get_TechnoType_List(section, "IgnoreTypes", IgnoreTypes);
+	AffectsTarget = Get_Affected_Targets(ini, section, "AffectsTarget", AffectsTarget);
+
+	Animation = TGet_Class<AnimTypeClass>(ini, section, "Animation", Animation);
+	IsAnimationResetOnReapply = ini.Get_Bool(section, "Animation.ResetOnReapply", IsAnimationResetOnReapply);
+	AnimationOfflineAction = Get_Phobos_Choice(ini, section, "Animation.OfflineAction", AnimationOfflineAction, PhobosRules::EFFECT_ANIM_ACTION_NAMES);
+	AnimationTemporalAction = Get_Phobos_Choice(ini, section, "Animation.TemporalAction", AnimationTemporalAction, PhobosRules::EFFECT_ANIM_ACTION_NAMES);
+	IsAnimationUseInvokerAsOwner = ini.Get_Bool(section, "Animation.UseInvokerAsOwner", IsAnimationUseInvokerAsOwner);
+
+	ExpireWeapon = TGet_Class<WeaponTypeClass>(ini, section, "ExpireWeapon", ExpireWeapon);
+	ExpireWeaponTriggerOn = Get_Phobos_Flags(ini, section, "ExpireWeapon.TriggerOn", ExpireWeaponTriggerOn, PhobosRules::EXPIRE_TRIGGER_NAMES);
+	IsExpireWeaponCumulativeOnlyOnce = ini.Get_Bool(section, "ExpireWeapon.CumulativeOnlyOnce", IsExpireWeaponCumulativeOnlyOnce);
+	IsExpireWeaponUseInvokerAsOwner = ini.Get_Bool(section, "ExpireWeapon.UseInvokerAsOwner", IsExpireWeaponUseInvokerAsOwner);
+
+	FirepowerMultiplier = ini.Get_Double(section, "FirepowerMultiplier", FirepowerMultiplier);
+	ArmorMultiplier = ini.Get_Double(section, "ArmorMultiplier", ArmorMultiplier);
+	ArmorMultiplierAllowWarheads = TGet_TypeList<WarheadTypeClass>(ini, section, "ArmorMultiplier.AllowWarheads", ArmorMultiplierAllowWarheads);
+	ArmorMultiplierDisallowWarheads = TGet_TypeList<WarheadTypeClass>(ini, section, "ArmorMultiplier.DisallowWarheads", ArmorMultiplierDisallowWarheads);
+	ArmorMultiplierChance = ini.Get_Double(section, "ArmorMultiplier.Chance", ArmorMultiplierChance);
+	ArmorMultiplierDelay = ini.Get_Int(section, "ArmorMultiplier.Delay", ArmorMultiplierDelay);
+	ArmorMultiplierHouses = Get_Affected_Houses(ini, section, "ArmorMultiplier.AffectsHouse", ArmorMultiplierHouses);
+	ArmorMultiplierHitAnim = TGet_TypeList<AnimTypeClass>(ini, section, "ArmorMultiplier.HitAnim", ArmorMultiplierHitAnim);
+	SpeedMultiplier = ini.Get_Double(section, "SpeedMultiplier", SpeedMultiplier);
+	ROFMultiplier = ini.Get_Double(section, "ROFMultiplier", ROFMultiplier);
+	IsROFMultiplierApplyOnCurrentTimer = ini.Get_Bool(section, "ROFMultiplier.ApplyOnCurrentTimer", IsROFMultiplierApplyOnCurrentTimer);
+	IsCloakable = ini.Get_Bool(section, "Cloakable", IsCloakable);
+	IsForceDecloak = ini.Get_Bool(section, "ForceDecloak", IsForceDecloak);
+
+	WeaponRangeMultiplier = ini.Get_Double(section, "WeaponRange.Multiplier", WeaponRangeMultiplier);
+	WeaponRangeExtra = ini.Get_Double(section, "WeaponRange.ExtraRange", WeaponRangeExtra);
+	WeaponRangeAllowWeapons = TGet_TypeList<WeaponTypeClass>(ini, section, "WeaponRange.AllowWeapons", WeaponRangeAllowWeapons);
+	WeaponRangeDisallowWeapons = TGet_TypeList<WeaponTypeClass>(ini, section, "WeaponRange.DisallowWeapons", WeaponRangeDisallowWeapons);
+
+	CritMultiplier = ini.Get_Double(section, "Crit.Multiplier", CritMultiplier);
+	CritExtraChance = ini.Get_Double(section, "Crit.ExtraChance", CritExtraChance);
+	CritAllowWarheads = TGet_TypeList<WarheadTypeClass>(ini, section, "Crit.AllowWarheads", CritAllowWarheads);
+	CritDisallowWarheads = TGet_TypeList<WarheadTypeClass>(ini, section, "Crit.DisallowWarheads", CritDisallowWarheads);
+
+	IsDisableWeapons = ini.Get_Bool(section, "DisableWeapons", IsDisableWeapons);
+	IsUnkillable = ini.Get_Bool(section, "Unkillable", IsUnkillable);
+	Groups = Get_Effect_Group_List(ini, section, "Groups", Groups);
+
+	IsRestrictedArmorMultiplier = ArmorMultiplierHitAnim.Count() > 0 || (ArmorMultiplier != 1.0
+		&& (ArmorMultiplierAllowWarheads.Count() > 0 || ArmorMultiplierDisallowWarheads.Count() > 0 || ArmorMultiplierChance < 1.0
+			|| ArmorMultiplierDelay > 0 || ArmorMultiplierHouses != PhobosRules::HOUSE_ALL));
+}
+
+
+void EffectTypeClass::Serialize(SaveStreamClass & stream)
+{
+	stream.Serialize(Name);
+	stream.Serialize(Duration);
+	stream.Serialize(IsDurationApplyFirepowerMult);
+	stream.Serialize(IsDurationApplyArmorMultOnTarget);
+	stream.Serialize(IsCumulative);
+	stream.Serialize(CumulativeMaxCount);
+	stream.Serialize(IsPowered);
+	stream.Serialize(DiscardOn);
+	stream.Serialize(DiscardOnAmmoMinimum);
+	stream.Serialize(DiscardOnAmmoMaximum);
+	stream.Serialize(DiscardOnHealthBelow);
+	stream.Serialize(DiscardOnHealthAbove);
+	stream.Serialize(DiscardOnFiringCount);
+	stream.Serialize(DiscardOnReceivedDamageCount);
+	stream.Serialize(DiscardOnReceivedDamageHouses);
+	stream.Serialize(IsDiscardOnOwnerChangeHumanToComputer);
+	stream.Serialize(IsDiscardOnOwnerChangeComputerToHuman);
+	stream.Serialize(IsPenetratesIronCurtain);
+	stream.Serialize(PenetratesForceShield);
+	stream.Serialize(AffectTypes);
+	stream.Serialize(IgnoreTypes);
+	stream.Serialize(AffectsTarget);
+	stream.Serialize(Animation);
+	stream.Serialize(IsAnimationResetOnReapply);
+	stream.Serialize(AnimationOfflineAction);
+	stream.Serialize(AnimationTemporalAction);
+	stream.Serialize(IsAnimationUseInvokerAsOwner);
+	stream.Serialize(ExpireWeapon);
+	stream.Serialize(ExpireWeaponTriggerOn);
+	stream.Serialize(IsExpireWeaponCumulativeOnlyOnce);
+	stream.Serialize(IsExpireWeaponUseInvokerAsOwner);
+	stream.Serialize(FirepowerMultiplier);
+	stream.Serialize(ArmorMultiplier);
+	stream.Serialize(ArmorMultiplierAllowWarheads);
+	stream.Serialize(ArmorMultiplierDisallowWarheads);
+	stream.Serialize(ArmorMultiplierChance);
+	stream.Serialize(ArmorMultiplierDelay);
+	stream.Serialize(ArmorMultiplierHouses);
+	stream.Serialize(ArmorMultiplierHitAnim);
+	stream.Serialize(SpeedMultiplier);
+	stream.Serialize(ROFMultiplier);
+	stream.Serialize(IsROFMultiplierApplyOnCurrentTimer);
+	stream.Serialize(IsCloakable);
+	stream.Serialize(IsForceDecloak);
+	stream.Serialize(WeaponRangeMultiplier);
+	stream.Serialize(WeaponRangeExtra);
+	stream.Serialize(WeaponRangeAllowWeapons);
+	stream.Serialize(WeaponRangeDisallowWeapons);
+	stream.Serialize(CritMultiplier);
+	stream.Serialize(CritExtraChance);
+	stream.Serialize(CritAllowWarheads);
+	stream.Serialize(CritDisallowWarheads);
+	stream.Serialize(IsDisableWeapons);
+	stream.Serialize(IsUnkillable);
+	stream.Serialize(Groups);
+	stream.Serialize(IsRestrictedArmorMultiplier);
+}
+
+
+bool EffectTypeClass::Is_In_Group(std::vector<int> const & groups) const
+{
+	return(std::any_of(Groups.begin(), Groups.end(), [&groups](int group) {
+		return(std::find(groups.begin(), groups.end(), group) != groups.end());
+	}));
+}
+
+
+int Effect_Type_Count(void)
+{
+	return(EffectTypes.Count());
+}
+
+
+EffectTypeClass const * Effect_Type(int index)
+{
+	return(EffectTypes.Get(index));
+}
+
+
+bool Effect_Types_Exist(void)
+{
+	return(EffectTypes.Count() > 0);
+}
+
+
+std::vector<int> Get_Effect_Type_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	return(EffectTypes.Get_List(ini, section, entry, fallback));
+}
+
+
+std::vector<int> Get_Effect_Group_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	std::string const value = ini.Get_String(section, entry);
+	if (value.empty()) {
+		return(fallback);
+	}
+	std::vector<int> groups;
+	for (std::string const & name : Split_List(value, ',', TRIM_SPACE_TAB, true)) {
+		groups.push_back(Find_Or_Add_Group(name));
+	}
+	return(groups);
+}
+
+
+void Declare_Effect_Types(CCINIClass const & ini)
+{
+	EffectTypes.Declare(ini, "AttachEffectTypes");
+}
+
+
+void Read_Effect_Types(CCINIClass const & ini)
+{
+	EffectTypes.Read_All(ini);
+}
+
+
+void Clear_Effect_Types(void)
+{
+	EffectTypes.Clear();
+	EffectGroups.clear();
+}
+
+
+void Serialize_Effect_Types(SaveStreamClass & stream)
+{
+	EffectTypes.Serialize(stream);
+	stream.Serialize(EffectGroups);
+}

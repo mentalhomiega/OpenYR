@@ -274,6 +274,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		IsSingleColor = ini.Get_Bool(IniName, "IsSingleColor", IsSingleColor);
 		AreaFireTarget = Get_Area_Fire_Target(ini, IniName, "AreaFire.Target", AreaFireTarget);
 		Read_Extra_Warheads_INI(ini);
+		Read_Effect_Attach_INI(ini);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -638,6 +639,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExtraWarheadsFullDetonation);
 	stream.Serialize(ExtraWarheadsRollChances);
 	stream.Serialize(ExtraWarheadsRandomWeights);
+	stream.Serialize(EffectAttach);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -774,6 +776,22 @@ int WeaponTypeClass::Burst_Delay(int shots_fired) const
 {
 	int const count = BurstDelays.Count();
 	return(PhobosRules::Burst_Delay(count > 0 ? &BurstDelays[0] : nullptr, count, shots_fired));
+}
+
+
+// Reads the AttachEffect.* keys (Phobos); a key the section leaves out keeps its value.
+void WeaponTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.IsCumulativeRefreshAll = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll", rules.IsCumulativeRefreshAll);
+	rules.IsCumulativeRefreshAllOnAttach = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll.OnAttach", rules.IsCumulativeRefreshAllOnAttach);
+	rules.IsCumulativeRefreshSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshSameSourceOnly", rules.IsCumulativeRefreshSameSourceOnly);
+	rules.RemoveTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RemoveTypes", rules.RemoveTypes);
+	rules.RemoveGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RemoveGroups", rules.RemoveGroups);
+	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
+	rules.CumulativeRemoveMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMaxCounts", rules.CumulativeRemoveMaxCounts);
+	rules.DurationOverrides = Get_Int_Vector(ini, IniName, "AttachEffect.DurationOverrides", rules.DurationOverrides);
 }
 
 

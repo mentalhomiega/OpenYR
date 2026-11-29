@@ -374,6 +374,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		Read_Shield_INI(ini);
 		Read_Crit_INI(ini);
+		Read_Effect_Attach_INI(ini);
 		if (ini.Is_Present(Name(), "DieSound.Override")) {
 			IsDieSoundOverridden = true;
 			DieSoundOverride = ini.Get_VocType(Name(), "DieSound.Override", VOC_NONE);
@@ -668,6 +669,26 @@ void WarheadTypeClass::Read_Crit_INI(CCINIClass const & ini)
 }
 
 
+// Reads the AttachEffect.* keys (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.CumulativeSourceMaxCount = ini.Get_Int(Name(), "AttachEffect.CumulativeSourceMaxCount", rules.CumulativeSourceMaxCount);
+	rules.IsCumulativeRefreshAll = ini.Get_Bool(Name(), "AttachEffect.CumulativeRefreshAll", rules.IsCumulativeRefreshAll);
+	rules.IsCumulativeRefreshAllOnAttach = ini.Get_Bool(Name(), "AttachEffect.CumulativeRefreshAll.OnAttach", rules.IsCumulativeRefreshAllOnAttach);
+	rules.IsCumulativeRefreshSameSourceOnly = ini.Get_Bool(Name(), "AttachEffect.CumulativeRefreshSameSourceOnly", rules.IsCumulativeRefreshSameSourceOnly);
+	if (ini.Is_Present(Name(), "AttachEffect.ReplaceLongerDuration")) {
+		rules.ReplaceLongerDuration = ini.Get_Bool(Name(), "AttachEffect.ReplaceLongerDuration", false) ? 1 : 0;
+	}
+	rules.RemoveTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.RemoveTypes", rules.RemoveTypes);
+	rules.RemoveGroups = Get_Effect_Group_List(ini, Name(), "AttachEffect.RemoveGroups", rules.RemoveGroups);
+	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, Name(), "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
+	rules.CumulativeRemoveMaxCounts = Get_Int_Vector(ini, Name(), "AttachEffect.CumulativeRemoveMaxCounts", rules.CumulativeRemoveMaxCounts);
+	rules.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", rules.DurationOverrides);
+}
+
+
 double WarheadTypeClass::Versus(ArmorType armor) const
 {
 	if (armor >= ARMOR_FIRST && armor < ARMOR_COUNT) {
@@ -864,6 +885,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ShieldPenetrateTypes);
 	stream.Serialize(ShieldBreakTypes);
 	stream.Serialize(Crit);
+	stream.Serialize(EffectAttach);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);
 	stream.Serialize(IsVoiceDieOverridden);

@@ -35,6 +35,7 @@
 #include "abstype.h"
 #include "attacheffect.h"
 #include "crit.h"
+#include "effecttype.h"
 #include "typelist.h"
 
 #include "armor.hh"
@@ -86,6 +87,7 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool Is_Decloaking_Damaged_Targets(void) const;
 		void Read_Shield_INI(CCINIClass const & ini);
 		void Read_Crit_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
 		bool Can_Force_Fire(ArmorType armor) const;
@@ -497,6 +499,9 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// The Crit.* keys (Phobos): chance-based extra damage on the objects the warhead hits.
 		CritRules Crit;
+
+		// The AttachEffect.* keys (Phobos): the effects the warhead attaches to and removes from the objects it hits.
+		EffectAttachRules EffectAttach;
 
 		// DieSound.Override and VoiceDie.Override (Ares): the sound and voice an object this warhead kills plays instead of its
 		// own; VOC_NONE when set is silence.

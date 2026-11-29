@@ -1010,6 +1010,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Attach_Effect_INI(ini);
 		Read_AutoDeath_INI(ini);
 		Read_Interceptor_INI(ini);
+		Read_Effect_Attach_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
 		Read_Airstrike_INI(ini);
@@ -1438,6 +1439,19 @@ void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
 	rules.IsWeaponReplaceProjectile = ini.Get_Bool(Name(), "Interceptor.WeaponReplaceProjectile", rules.IsWeaponReplaceProjectile);
 	rules.IsWeaponCumulativeDamage = ini.Get_Bool(Name(), "Interceptor.WeaponCumulativeDamage", rules.IsWeaponCumulativeDamage);
 	rules.IsKeepIntact = ini.Get_Bool(Name(), "Interceptor.KeepIntact", rules.IsKeepIntact);
+}
+
+
+// Reads the Phobos AttachEffect.* keys of the effects the object keeps on itself; a key the section leaves out keeps
+// its value.
+void TechnoTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", rules.DurationOverrides);
+	rules.Delays = Get_Int_Vector(ini, Name(), "AttachEffect.Delays", rules.Delays);
+	rules.InitialDelays = Get_Int_Vector(ini, Name(), "AttachEffect.InitialDelays", rules.InitialDelays);
+	rules.RecreationDelays = Get_Int_Vector(ini, Name(), "AttachEffect.RecreationDelays", rules.RecreationDelays);
 }
 
 
@@ -2517,6 +2531,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		AutoDeath_Type_Uses();
 	}
 	stream.Serialize(Interceptor);
+	stream.Serialize(EffectAttach);
 	stream.Serialize(IsCanBeReversed);
 	stream.Serialize(ReversedAs);
 	stream.Serialize(GroupAs);

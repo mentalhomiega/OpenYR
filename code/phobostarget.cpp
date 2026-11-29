@@ -27,8 +27,7 @@
 #include <string>
 
 
-template<size_t N>
-static unsigned Read_Flags(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, PhobosRules::FlagName const (&names)[N])
+unsigned Get_Phobos_Flags(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, std::span<PhobosRules::FlagName const> names)
 {
 	std::string const text = ini.Get_String(section, entry);
 	if (text.empty()) {
@@ -116,13 +115,13 @@ unsigned Get_Area_Fire_Target(CCINIClass const & ini, char const * section, char
 
 unsigned Get_Affected_Targets(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
 {
-	return(Read_Flags(ini, section, entry, fallback, PhobosRules::TARGET_NAMES));
+	return(Get_Phobos_Flags(ini, section, entry, fallback, PhobosRules::TARGET_NAMES));
 }
 
 
 unsigned Get_Affected_Houses(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
 {
-	return(Read_Flags(ini, section, entry, fallback, PhobosRules::HOUSE_NAMES));
+	return(Get_Phobos_Flags(ini, section, entry, fallback, PhobosRules::HOUSE_NAMES));
 }
 
 

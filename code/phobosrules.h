@@ -148,8 +148,7 @@ namespace PhobosRules
 
 	// The flags a comma-separated list of names sets, the names matched without regard to case. A name the table
 	// lacks adds nothing and clears ok; an empty item is skipped.
-	template<size_t N>
-	unsigned Parse_Flags(std::string_view text, FlagName const (&names)[N], bool & ok)
+	inline unsigned Parse_Flags(std::string_view text, std::span<FlagName const> names, bool & ok)
 	{
 		unsigned flags = 0;
 		ok = true;
@@ -411,6 +410,135 @@ namespace PhobosRules
 			return(INT_MIN);
 		}
 		return((int)product);
+	}
+
+	// Whether a health ratio is inside a Phobos health threshold: above minimum (or at it with no health left) and at
+	// most maximum.
+	inline bool Health_In_Threshold(double ratio, double minimum, double maximum)
+	{
+		return((ratio > 0.0 ? ratio > minimum : ratio >= minimum) && ratio <= maximum);
+	}
+
+	// The conditions an attached effect ends on (DiscardOn).
+	enum EffectDiscard : unsigned {
+		DISCARD_ENTRY = 0x1,
+		DISCARD_MOVE = 0x2,
+		DISCARD_STATIONARY = 0x4,
+		DISCARD_DRAIN = 0x8,
+		DISCARD_INRANGE = 0x10,
+		DISCARD_OUTOFRANGE = 0x20,
+		DISCARD_FIRING = 0x40,
+		DISCARD_RECEIVEDDAMAGE = 0x80,
+		DISCARD_SELLING = 0x100,
+		DISCARD_UNDEPLOYING = 0x200,
+		DISCARD_HARVESTING = 0x400,
+		DISCARD_INVOKERDIE = 0x800,
+		DISCARD_AMMO = 0x1000,
+		DISCARD_HEALTH = 0x2000,
+		DISCARD_MISSION = 0x4000,
+		DISCARD_LANDTYPE = 0x8000,
+		DISCARD_SEQUENCE = 0x10000,
+		DISCARD_OWNERCHANGE = 0x20000
+	};
+
+	inline constexpr FlagName DISCARD_NAMES[] = {
+		{"none", 0}, {"entry", DISCARD_ENTRY}, {"move", DISCARD_MOVE}, {"stationary", DISCARD_STATIONARY},
+		{"drain", DISCARD_DRAIN}, {"inrange", DISCARD_INRANGE}, {"outofrange", DISCARD_OUTOFRANGE},
+		{"firing", DISCARD_FIRING}, {"receiveddamage", DISCARD_RECEIVEDDAMAGE}, {"selling", DISCARD_SELLING},
+		{"undeploying", DISCARD_UNDEPLOYING}, {"harvesting", DISCARD_HARVESTING}, {"invokerdie", DISCARD_INVOKERDIE},
+		{"ammo", DISCARD_AMMO}, {"health", DISCARD_HEALTH}, {"mission", DISCARD_MISSION},
+		{"landtype", DISCARD_LANDTYPE}, {"sequence", DISCARD_SEQUENCE}, {"ownerchange", DISCARD_OWNERCHANGE}
+	};
+
+	// The DiscardOn conditions the engine tests; the others are read and do nothing yet.
+	inline constexpr unsigned DISCARD_SUPPORTED = DISCARD_ENTRY | DISCARD_MOVE | DISCARD_STATIONARY | DISCARD_FIRING
+		| DISCARD_RECEIVEDDAMAGE | DISCARD_SELLING | DISCARD_UNDEPLOYING | DISCARD_INVOKERDIE | DISCARD_AMMO
+		| DISCARD_HEALTH | DISCARD_OWNERCHANGE;
+
+	// When an attached effect's ExpireWeapon goes off (ExpireWeapon.TriggerOn).
+	enum ExpireTrigger : unsigned {
+		EXPIRE_ON_EXPIRE = 0x1,
+		EXPIRE_ON_REMOVE = 0x2,
+		EXPIRE_ON_DEATH = 0x4,
+		EXPIRE_ON_DISCARD = 0x8,
+		EXPIRE_ON_ALL = 0xF
+	};
+
+	inline constexpr FlagName EXPIRE_TRIGGER_NAMES[] = {
+		{"none", 0}, {"expire", EXPIRE_ON_EXPIRE}, {"remove", EXPIRE_ON_REMOVE}, {"death", EXPIRE_ON_DEATH},
+		{"discard", EXPIRE_ON_DISCARD}, {"all", EXPIRE_ON_ALL}
+	};
+
+	// What an attached effect's animation does while the object is off line or warped (Animation.OfflineAction and
+	// Animation.TemporalAction).
+	enum EffectAnimAction : unsigned {
+		EFFECT_ANIM_NONE,
+		EFFECT_ANIM_HIDES,
+		EFFECT_ANIM_TEMPORAL,
+		EFFECT_ANIM_PAUSED,
+		EFFECT_ANIM_PAUSED_TEMPORAL
+	};
+
+	inline constexpr FlagName EFFECT_ANIM_ACTION_NAMES[] = {
+		{"none", EFFECT_ANIM_NONE}, {"hides", EFFECT_ANIM_HIDES}, {"temporal", EFFECT_ANIM_TEMPORAL},
+		{"paused", EFFECT_ANIM_PAUSED}, {"pausedtemporal", EFFECT_ANIM_PAUSED_TEMPORAL}
+	};
+
+	// An attached effect's duration after Duration.ApplyFirepowerMult and Duration.ApplyArmorMultOnTarget: a positive
+	// duration is multiplied by the firepower and then divided by the armor, each with the fraction dropped and never
+	// below 0. A negative or zero duration, and an armor multiplier of 0 or less, leave it alone.
+	inline int Effect_Duration(int duration, bool apply_firepower, double firepower, bool apply_armor, double armor)
+	{
+		if (apply_firepower && duration > 0) {
+			int const scaled = Saturating_Multiply(duration, firepower);
+			duration = scaled < 0 ? 0 : scaled;
+		}
+		if (apply_armor && duration > 0 && armor > 0.0) {
+			int const scaled = Saturating_Multiply(duration, 1.0 / armor);
+			duration = scaled < 0 ? 0 : scaled;
+		}
+		return(duration);
+	}
+
+	// What attaching a cumulative effect does when the object has count instances of its type, source_count of them
+	// from the same source: add one more, or, at Cumulative.MaxCount or AttachEffect.CumulativeSourceMaxCount, refresh
+	// the shortest one or all of them. A negative maximum is no limit.
+	enum EffectAttachChoice {
+		EFFECT_ATTACH_ADD,
+		EFFECT_ATTACH_REFRESH_ONE,
+		EFFECT_ATTACH_REFRESH_ALL
+	};
+
+	inline EffectAttachChoice Cumulative_Choice(int count, int max_count, int source_count, int source_max, bool refresh_all)
+	{
+		if ((max_count >= 0 && count >= max_count) || (source_max >= 0 && source_count >= source_max)) {
+			return(refresh_all ? EFFECT_ATTACH_REFRESH_ALL : EFFECT_ATTACH_REFRESH_ONE);
+		}
+		return(EFFECT_ATTACH_ADD);
+	}
+
+	// Whether attaching an effect again restarts an instance with remaining frames left: when the new duration is at
+	// least that long, or always with AttachEffect.ReplaceLongerDuration. An endless instance (-1) is always restarted.
+	inline bool Refresh_Restarts(int duration, int remaining, bool replace_longer)
+	{
+		return(replace_longer || duration >= remaining);
+	}
+
+	// Whether ammo is inside the DiscardOn.Ammo bounds, a negative bound being unset.
+	inline bool Ammo_In_Bounds(int ammo, int minimum, int maximum)
+	{
+		return((minimum < 0 || ammo >= minimum) && (maximum < 0 || ammo <= maximum));
+	}
+
+	// A weapon range after attached effect WeaponRange.Multiplier values, applied in turn with the fraction dropped,
+	// and the sum of WeaponRange.ExtraRange in cells of 256 leptons; never below 0.
+	inline int Effect_Weapon_Range(int range, std::span<double const> multipliers, double extra_cells)
+	{
+		for (double multiplier : multipliers) {
+			range = Saturating_Multiply(range, multiplier > 0.0 ? multiplier : 0.0);
+		}
+		range += (int)(extra_cells * 256.0);
+		return(range < 0 ? 0 : range);
 	}
 
 	// The strength a shield's SelfHealing or Respawn value stands for: none for 0, that share of the full strength,

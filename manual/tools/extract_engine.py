@@ -364,7 +364,7 @@ READ_INI_HELPERS = {
     ("techtype.cpp", "TechnoTypeClass"): [
         "Read_General_INI", "Read_Movement_INI", "Read_Abilities_INI",
         "Read_Targeting_INI", "Read_Bounty_INI", "Read_Insignia_INI",
-        "Read_Attach_Effect_INI", "Read_AutoDeath_INI", "Read_Interceptor_INI", "Read_Spawns_INI", "Read_Jumpjet_INI",
+        "Read_Attach_Effect_INI", "Read_AutoDeath_INI", "Read_Interceptor_INI", "Read_Effect_Attach_INI", "Read_Spawns_INI", "Read_Jumpjet_INI",
         "Read_Airstrike_INI", "Read_Destruction_INI", "Read_Weapons_INI",
         "Read_Transport_INI", "Read_Gattling_INI", "Read_Deploy_INI",
         "Read_Turret_INI", "Read_Effects_INI", "Read_Ammo_INI",
@@ -372,10 +372,10 @@ READ_INI_HELPERS = {
         "Read_Art_INI", "Read_Weapon_FLH_INI",
     ],
     ("weapon.cpp", "WeaponTypeClass"): [
-        "Read_Extra_Warheads_INI",
+        "Read_Extra_Warheads_INI", "Read_Effect_Attach_INI",
     ],
     ("warhead.cpp", "WarheadTypeClass"): [
-        "Read_Shield_INI", "Read_Crit_INI",
+        "Read_Shield_INI", "Read_Crit_INI", "Read_Effect_Attach_INI",
     ],
 }
 
@@ -1111,6 +1111,10 @@ GLOBAL_UNITS = [
     # Each Phobos shield type's section, named by [ShieldTypes] or a ShieldType key.
     ("shieldtype.cpp", "ShieldTypeClass", ["Read_INI"],
      {"group": "ShieldType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    # Each Phobos attached effect type's section, named by [AttachEffectTypes] or an AttachEffect.*Types key.
+    ("effecttype.cpp", "EffectTypeClass", ["Read_INI"],
+     {"group": "AttachEffectType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",

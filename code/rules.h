@@ -2604,6 +2604,8 @@ class RulesClass
 		bool IsCritSuppressWhenIntercepted;
 		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
 		bool IsBuildingTypeSelectable;
+		// AttachEffect.ReplaceLongerDuration (Phobos): the value for warheads that do not set it.
+		bool IsAttachEffectReplaceLongerDuration;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
 		bool IsBuildingProductionQueue;
 

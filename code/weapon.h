@@ -36,6 +36,7 @@
 #include <vector>
 
 #include "abstype.h"
+#include "effecttype.h"
 #include "rgb.h"
 #include "typelist.h"
 
@@ -127,6 +128,8 @@ class WeaponTypeClass : public AbstractTypeClass
 		std::vector<int> ExtraWarheadsFullDetonation;
 		std::vector<double> ExtraWarheadsRollChances;
 		std::vector<std::vector<int>> ExtraWarheadsRandomWeights;
+		// The AttachEffect.* keys (Phobos): the effects a shot attaches to and removes from the object it is fired at.
+		EffectAttachRules EffectAttach;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
@@ -282,6 +285,7 @@ class WeaponTypeClass : public AbstractTypeClass
 		// Whether CanTarget or CanTargetHouses leaves out anything.
 		bool Has_Target_Filter(void) const;
 		void Read_Extra_Warheads_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		// Whether CanTarget and CanTargetHouses let a weapon of the house fire at the target.
 		bool Allows_Target(HouseClass const * house, AbstractClass const * target) const;
 

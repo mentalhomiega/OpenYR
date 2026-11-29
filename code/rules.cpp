@@ -49,6 +49,7 @@
 #include "always.h"
 
 #include "armortypes.h"
+#include "effecttype.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "mpmode.h"
@@ -265,6 +266,7 @@ RulesClass::RulesClass(void) :
 	IsCritAnimOnAffectedTargets(false),
 	IsCritSuppressWhenIntercepted(false),
 	IsBuildingTypeSelectable(false),
+	IsAttachEffectReplaceLongerDuration(false),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
 	Diff(),
@@ -1044,6 +1046,7 @@ void RulesClass::Initialize(CCINIClass const & ini)
 	}
 	Clear_Armor_Types();
 	Clear_Shield_Types();
+	Clear_Effect_Types();
 	Clear_Laser_Trail_Types();
 	while (VoxelAnimTypes.Count()) {
 		delete VoxelAnimTypes[0];
@@ -1251,6 +1254,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	// Declared armor types and shield types come first, so warheads and objects can name them.
 	Read_Armor_Types(ini);
 	Declare_Shield_Types(ini);
+	Declare_Effect_Types(ini);
 	Declare_Laser_Trail_Types(ArtINI);
 
 	// Named cursors come before the superweapons that choose them.
@@ -1296,6 +1300,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 
 	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
 	Read_Shield_Types(ini);
+	Read_Effect_Types(ini);
 	Read_Laser_Trail_Types(ArtINI);
 
 	// Combat_Damage and the sections after Objects can create types after the read loops in Objects. They are read unless
@@ -2290,6 +2295,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		MindControlLinkVisibleToHouse = Get_Affected_Houses(ini, GENERAL, "MindControlLink.VisibleToHouse", MindControlLinkVisibleToHouse);
 		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
 		IsBuildingTypeSelectable = ini.Get_Bool(GENERAL, "BuildingTypeSelectable", IsBuildingTypeSelectable);
+		IsAttachEffectReplaceLongerDuration = ini.Get_Bool(GENERAL, "AttachEffect.ReplaceLongerDuration", IsAttachEffectReplaceLongerDuration);
 		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
@@ -3965,6 +3971,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MindControlLinkVisibleToHouse);
 	stream.Serialize(IsMultiMindControlReleaseVictim);
 	stream.Serialize(IsBuildingTypeSelectable);
+	stream.Serialize(IsAttachEffectReplaceLongerDuration);
 	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(IsShieldApplyArmorMult);
 	stream.Serialize(IsProjectileInterceptable);
@@ -3975,6 +3982,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCritAnimOnAffectedTargets);
 	stream.Serialize(IsCritSuppressWhenIntercepted);
 	Serialize_Shield_Types(stream);
+	Serialize_Effect_Types(stream);
 	Serialize_Laser_Trail_Types(stream);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);

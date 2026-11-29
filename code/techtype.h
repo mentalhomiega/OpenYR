@@ -22,6 +22,7 @@ class ShapeSet;
 #include "_weapon.h"
 #include "attacheffect.h"
 #include "autodeath.h"
+#include "effecttype.h"
 #include "classids.h"
 #include "interceptor.h"
 #include "lasertrail.h"
@@ -556,6 +557,9 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The Interceptor.* keys (Phobos).
 		InterceptorRules Interceptor;
+
+		// The AttachEffect.AttachTypes effects this object keeps on itself (Phobos), with their durations and delays.
+		EffectAttachRules EffectAttach;
 
 		// Whether grinding this object in a reverse engineering building teaches its type (Ares CanBeReversed).
 		bool IsCanBeReversed;
@@ -1682,6 +1686,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Attach_Effect_INI(CCINIClass const & ini);
 		void Read_AutoDeath_INI(CCINIClass const & ini);
 		void Read_Interceptor_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		void Read_Spawns_INI(CCINIClass const & ini);
 		void Read_Jumpjet_INI(CCINIClass const & ini);
 		void Read_Airstrike_INI(CCINIClass const & ini);

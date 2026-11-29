@@ -1,0 +1,179 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include "phobosrules.h"
+#include "typelist.h"
+
+#include <string>
+#include <vector>
+
+class AnimTypeClass;
+class CCINIClass;
+class SaveStreamClass;
+class TechnoTypeClass;
+class WarheadTypeClass;
+class WeaponTypeClass;
+
+
+// A Phobos attached effect type: the keys of one section that [AttachEffectTypes] lists or an AttachEffect.*Types key names.
+class EffectTypeClass
+{
+	public:
+		EffectTypeClass(void) = default;
+		explicit EffectTypeClass(char const * name) : Name(name) {}
+
+		void Read_INI(CCINIClass const & ini);
+		void Serialize(SaveStreamClass & stream);
+
+		bool Is_In_Group(std::vector<int> const & groups) const;
+
+		std::string Name;
+
+		// Frames the effect lasts; a negative duration lasts until the effect is removed.
+		int Duration = 0;
+		bool IsDurationApplyFirepowerMult = false;
+		bool IsDurationApplyArmorMultOnTarget = false;
+		bool IsCumulative = false;
+		// -1 for no limit.
+		int CumulativeMaxCount = -1;
+		bool IsPowered = false;
+
+		// PhobosRules::EffectDiscard flags.
+		unsigned DiscardOn = 0;
+		int DiscardOnAmmoMinimum = -1;
+		int DiscardOnAmmoMaximum = -1;
+		double DiscardOnHealthBelow = -1.0;
+		double DiscardOnHealthAbove = -1.0;
+		int DiscardOnFiringCount = 1;
+		int DiscardOnReceivedDamageCount = 1;
+		unsigned DiscardOnReceivedDamageHouses = PhobosRules::HOUSE_ALL;
+		bool IsDiscardOnOwnerChangeHumanToComputer = true;
+		bool IsDiscardOnOwnerChangeComputerToHuman = true;
+
+		bool IsPenetratesIronCurtain = false;
+		// 1 or 0 when set, -1 to follow PenetratesIronCurtain.
+		int PenetratesForceShield = -1;
+		TypeList<TechnoTypeClass *> AffectTypes;
+		TypeList<TechnoTypeClass *> IgnoreTypes;
+		unsigned AffectsTarget = PhobosRules::TARGET_ALL;
+
+		AnimTypeClass * Animation = nullptr;
+		bool IsAnimationResetOnReapply = false;
+		// PhobosRules::EffectAnimAction values.
+		unsigned AnimationOfflineAction = PhobosRules::EFFECT_ANIM_HIDES;
+		unsigned AnimationTemporalAction = PhobosRules::EFFECT_ANIM_NONE;
+		bool IsAnimationUseInvokerAsOwner = false;
+
+		WeaponTypeClass * ExpireWeapon = nullptr;
+		// PhobosRules::ExpireTrigger flags.
+		unsigned ExpireWeaponTriggerOn = PhobosRules::EXPIRE_ON_EXPIRE;
+		bool IsExpireWeaponCumulativeOnlyOnce = false;
+		bool IsExpireWeaponUseInvokerAsOwner = false;
+
+		double FirepowerMultiplier = 1.0;
+		double ArmorMultiplier = 1.0;
+		TypeList<WarheadTypeClass const *> ArmorMultiplierAllowWarheads;
+		TypeList<WarheadTypeClass const *> ArmorMultiplierDisallowWarheads;
+		double ArmorMultiplierChance = 1.0;
+		int ArmorMultiplierDelay = 0;
+		unsigned ArmorMultiplierHouses = PhobosRules::HOUSE_ALL;
+		TypeList<AnimTypeClass const *> ArmorMultiplierHitAnim;
+		double SpeedMultiplier = 1.0;
+		double ROFMultiplier = 1.0;
+		bool IsROFMultiplierApplyOnCurrentTimer = true;
+		bool IsCloakable = false;
+		bool IsForceDecloak = false;
+
+		double WeaponRangeMultiplier = 1.0;
+		// In cells.
+		double WeaponRangeExtra = 0.0;
+		TypeList<WeaponTypeClass const *> WeaponRangeAllowWeapons;
+		TypeList<WeaponTypeClass const *> WeaponRangeDisallowWeapons;
+
+		double CritMultiplier = 1.0;
+		double CritExtraChance = 0.0;
+		TypeList<WarheadTypeClass const *> CritAllowWarheads;
+		TypeList<WarheadTypeClass const *> CritDisallowWarheads;
+
+		bool IsDisableWeapons = false;
+		bool IsUnkillable = false;
+		// Numbers in the effect group name list.
+		std::vector<int> Groups;
+
+		// Whether the armor multiplier depends on the hit: a hit animation, or a multiplier other than 1 limited by
+		// warhead, chance, delay or house.
+		bool IsRestrictedArmorMultiplier = false;
+};
+
+
+/*
+ * The AttachEffect.* keys of a techno type, a weapon or a warhead (Phobos): the effect types it attaches, with their
+ * durations and delays, and the effects it removes. Lists hold effect type and group numbers.
+ */
+struct EffectAttachRules
+{
+	std::vector<int> AttachTypes;
+	std::vector<int> DurationOverrides;
+	// Techno types only.
+	std::vector<int> Delays;
+	std::vector<int> InitialDelays;
+	std::vector<int> RecreationDelays;
+	// Weapons and warheads only.
+	int CumulativeSourceMaxCount = -1;
+	bool IsCumulativeRefreshAll = false;
+	bool IsCumulativeRefreshAllOnAttach = false;
+	bool IsCumulativeRefreshSameSourceOnly = true;
+	// 1 or 0 when set, -1 for [General] AttachEffect.ReplaceLongerDuration.
+	int ReplaceLongerDuration = -1;
+	std::vector<int> RemoveTypes;
+	std::vector<int> RemoveGroups;
+	std::vector<int> CumulativeRemoveMinCounts;
+	std::vector<int> CumulativeRemoveMaxCounts;
+
+	bool Is_Set(void) const {return(!AttachTypes.empty() || !RemoveTypes.empty() || !RemoveGroups.empty());}
+
+	template<class STREAM>
+	void Serialize(STREAM & stream)
+	{
+		stream.Serialize(AttachTypes);
+		stream.Serialize(DurationOverrides);
+		stream.Serialize(Delays);
+		stream.Serialize(InitialDelays);
+		stream.Serialize(RecreationDelays);
+		stream.Serialize(CumulativeSourceMaxCount);
+		stream.Serialize(IsCumulativeRefreshAll);
+		stream.Serialize(IsCumulativeRefreshAllOnAttach);
+		stream.Serialize(IsCumulativeRefreshSameSourceOnly);
+		stream.Serialize(ReplaceLongerDuration);
+		stream.Serialize(RemoveTypes);
+		stream.Serialize(RemoveGroups);
+		stream.Serialize(CumulativeRemoveMinCounts);
+		stream.Serialize(CumulativeRemoveMaxCounts);
+	}
+};
+
+
+int Effect_Type_Count(void);
+EffectTypeClass const * Effect_Type(int index);
+// Whether any effect type is known, so that the effect upkeep has work to do.
+bool Effect_Types_Exist(void);
+
+// Read effect type names as numbers, adding a type for a name [AttachEffectTypes] does not list, as Phobos does.
+std::vector<int> Get_Effect_Type_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
+// Reads a list of effect group names as numbers in the group name list.
+std::vector<int> Get_Effect_Group_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
+
+// Adds the types [AttachEffectTypes] lists, so keys read after it can name them.
+void Declare_Effect_Types(CCINIClass const & ini);
+// Reads the section of every known effect type. Call it after the object types are read.
+void Read_Effect_Types(CCINIClass const & ini);
+void Clear_Effect_Types(void);
+void Serialize_Effect_Types(SaveStreamClass & stream);

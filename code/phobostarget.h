@@ -28,6 +28,10 @@ unsigned Get_Affected_Targets(CCINIClass const & ini, char const * section, char
 // none), or returns fallback when the key is absent or empty. An unknown name is logged and adds nothing.
 unsigned Get_Affected_Houses(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback);
 
+// Reads a comma-separated list of the names in the table as flags, or returns fallback when the key is absent or
+// empty. An unknown name is logged and adds nothing.
+unsigned Get_Phobos_Flags(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, std::span<PhobosRules::FlagName const> names);
+
 // Reads one of the names in the table, or returns fallback when the key is absent or empty. An unknown name is logged
 // and leaves fallback.
 unsigned Get_Phobos_Choice(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback, std::span<PhobosRules::FlagName const> names);
