@@ -494,6 +494,7 @@ class WarheadTypeClass : public AbstractTypeClass
 		int RelativeDamageAircraft;
 		int RelativeDamageInfantry;
 		int RelativeDamageVehicles;
+		int RelativeDamageTerrain;
 
 		// UnitLost.Suppress (Ares): a unit this warhead kills does not make EVA announce a lost unit.
 		bool IsUnitLostSuppress;

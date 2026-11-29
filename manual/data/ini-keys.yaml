@@ -40399,6 +40399,23 @@ RelativeDamage.Infantry:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+RelativeDamage.Terrain:
+  key: RelativeDamage.Terrain
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: RelativeDamageTerrain
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 RelativeDamage.Vehicles:
   key: RelativeDamage.Vehicles
   scopes:

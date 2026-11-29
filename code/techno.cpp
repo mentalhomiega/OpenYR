@@ -7287,9 +7287,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 			damage = 0;
 			return(RESULT_NONE);
 		}
-		int const basis = percent > 0 ? TClass->MaxStrength : Strength;
-		int const share = (int)((double)basis * (percent < 0 ? -percent : percent) / 100.0);
-		damage = negative ? -share : share;
+		damage = WarheadRules::Relative_Damage(percent, TClass->MaxStrength, Strength, negative);
 	}
 
 	// A vehicle in its bunker is hurt only by PenetratesBunker warheads, which leave the bunker

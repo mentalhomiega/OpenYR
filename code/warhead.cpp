@@ -202,6 +202,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	RelativeDamageAircraft(0),
 	RelativeDamageInfantry(0),
 	RelativeDamageVehicles(0),
+	RelativeDamageTerrain(0),
 	IsUnitLostSuppress(false),
 	IsDieSoundOverridden(false),
 	DieSoundOverride(VOC_NONE),
@@ -379,6 +380,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		RelativeDamageAircraft = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Aircraft", RelativeDamageAircraft), -100, 100);
 		RelativeDamageInfantry = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Infantry", RelativeDamageInfantry), -100, 100);
 		RelativeDamageVehicles = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Vehicles", RelativeDamageVehicles), -100, 100);
+		RelativeDamageTerrain = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Terrain", RelativeDamageTerrain), -100, 100);
 		FlashDuration = ini.Get_Int(Name(), "Flash.Duration", FlashDuration);
 		IsAllowZeroDamage = ini.Get_Bool(Name(), "AllowZeroDamage", IsAllowZeroDamage);
 		IsEffectsRequireVerses = ini.Get_Bool(Name(), "EffectsRequireVerses", IsEffectsRequireVerses);
@@ -794,6 +796,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RelativeDamageAircraft);
 	stream.Serialize(RelativeDamageInfantry);
 	stream.Serialize(RelativeDamageVehicles);
+	stream.Serialize(RelativeDamageTerrain);
 	stream.Serialize(IsUnitLostSuppress);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);

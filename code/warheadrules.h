@@ -80,6 +80,15 @@ namespace WarheadRules
 		return(duration > 0 ? (int)(duration * modifier) : duration);
 	}
 
+	// The damage of a RelativeDamage hit (Ares): the percent of the victim's full strength when positive, or of its strength
+	// left when negative, rounded down, and negative for a healing hit.
+	inline int Relative_Damage(int percent, int max_strength, int strength, bool negative)
+	{
+		int const basis = percent > 0 ? max_strength : strength;
+		int const share = (int)((double)basis * (percent < 0 ? -percent : percent) / 100.0);
+		return(negative ? -share : share);
+	}
+
 	// Whether an Abductor weapon takes a target with this much strength left: at or below the weapon's
 	// Abductor.AbductBelowPercent of the target's maximum strength.
 	inline bool Abducts_At(int strength, int max_strength, double below_percent)
