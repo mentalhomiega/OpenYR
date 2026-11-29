@@ -1,0 +1,21 @@
+; Phobos projectile interception. The overlay phobos-interception.ini makes the player's Rhino tank fire slow
+; Interceptable shells, its Apocalypse tank shells with Armor=special_2 and Strength=50, and its Grizzly tank an
+; interceptor for projectiles of any house. Each tank keeps firing at a cell every 200 frames, so the lines repeat.
+; Expected:
+;   after frame 60: "interceptor MTNK targets TestSlowShell", then "interception hit TestSlowShell strength -1 shot
+;              down 1" and "intercepted TestSlowShell ... burst 1": the shell bursts in the air short of the cell.
+;   after frame 300: "interceptor MTNK targets TestArmoredShell", "interception hit TestArmoredShell strength 20 shot
+;              down 0" (30 of its 50), then a second hit "strength 0 shot down 1" and "intercepted TestArmoredShell".
+;              The IFV, whose gun has 0% against special_2, logs no "interceptor FV targets TestArmoredShell" line.
+; Without the overlay no "interceptor" or "interception" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-interception.txt -Seconds 60 -Filter "AUTOTEST   intercept|interceptor |interception |intercepted |Exception"
+10 rules phobos-interception.ini
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 30
+41 grantunit MTNK 60 32
+42 grantunit APOC 56 34
+43 grantunit FV 60 28
+60 forceattack HTNK 66 30
+300 forceattack APOC 66 34
+560 quit

@@ -25667,6 +25667,410 @@ IntentionalDriftVelocity:
       source: code/levitate.cpp
       guard: null
     level: LevitateLocomotionClass
+Interceptable:
+  key: Interceptable
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: BulletTypeClass
+      member: Interceptable
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Interceptable.DeleteOnIntercept:
+  key: Interceptable.DeleteOnIntercept
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: IsInterceptableDeleteOnIntercept
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Interceptable.WeaponOverride:
+  key: Interceptable.WeaponOverride
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BulletTypeClass
+      member: InterceptableWeaponOverride
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+Interceptor:
+  key: Interceptor
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsInterceptor
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.ApplyFirepowerMult:
+  key: Interceptor.ApplyFirepowerMult
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: rules.ApplyFirepowerMult
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsInterceptorApplyFirepowerMult
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Interceptor.CanTargetHouses:
+  key: Interceptor.CanTargetHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.CanTargetHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.DeleteOnIntercept:
+  key: Interceptor.DeleteOnIntercept
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.DeleteOnIntercept
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.EliteGuardRange:
+  key: Interceptor.EliteGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.GuardRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.EliteMinimumGuardRange:
+  key: Interceptor.EliteMinimumGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.MinimumGuardRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.GuardRange:
+  key: Interceptor.GuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: range
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.GuardRange.IsCylindrical:
+  key: Interceptor.GuardRange.IsCylindrical
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.GuardRangeIsCylindrical
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsInterceptorGuardRangeCylindrical
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Interceptor.KeepIntact:
+  key: Interceptor.KeepIntact
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsKeepIntact
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.MinimumGuardRange:
+  key: Interceptor.MinimumGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: range
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.RookieGuardRange:
+  key: Interceptor.RookieGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.GuardRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.RookieMinimumGuardRange:
+  key: Interceptor.RookieMinimumGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.MinimumGuardRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.TargetingDelay:
+  key: Interceptor.TargetingDelay
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.TargetingDelay
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.VeteranGuardRange:
+  key: Interceptor.VeteranGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.GuardRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.VeteranMinimumGuardRange:
+  key: Interceptor.VeteranMinimumGuardRange
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.MinimumGuardRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.Weapon:
+  key: Interceptor.Weapon
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.Weapon
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.WeaponCumulativeDamage:
+  key: Interceptor.WeaponCumulativeDamage
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsWeaponCumulativeDamage
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.WeaponOverride:
+  key: Interceptor.WeaponOverride
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.WeaponOverride
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+Interceptor.WeaponReplaceProjectile:
+  key: Interceptor.WeaponReplaceProjectile
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsWeaponReplaceProjectile
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 InterfaceScale:
   key: InterfaceScale
   scopes:
@@ -38505,6 +38909,24 @@ Projectile:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+ProjectileInterceptable:
+  key: ProjectileInterceptable
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsProjectileInterceptable
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 ProjectileRange:
   key: ProjectileRange
   scopes:
