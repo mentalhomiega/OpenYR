@@ -106,9 +106,11 @@ void Create_Crit_Blast_Anims(WarheadTypeClass const * warhead, AnimTypeClass con
 
 /// <summary>
 /// Applies the warhead's per-object Phobos effects where the projectile bursts, before its own damage: to each object
-/// it reaches, first its AttachEffect.* keys and then its critical hits. A warhead with neither does nothing, and one
-/// with no critical hit chance makes no random rolls. Otherwise one roll decides the critical hits of every object,
-/// or one roll per object with Crit.ApplyChancePerTarget.
+/// it reaches, first its AttachEffect.* keys and then its critical hits. An object is reached when it is on the map,
+/// alive and not being warped out, the warhead's AffectsAllies, AffectsOwner and AffectsEnemies allow its owner, and,
+/// with EffectsRequireVerses, the warhead's Verses against its armor are not 0%. A warhead with neither kind of
+/// effect does nothing, and one with no critical hit chance makes no random rolls. Otherwise one roll decides the
+/// critical hits of every object, or one roll per object with Crit.ApplyChancePerTarget.
 /// </summary>
 /// <returns>bool; Did a critical hit land on any object, so that Crit.AnimList takes over the blast animation?</returns>
 bool BulletClass::Apply_Target_Effects(Coord const & coord)
@@ -138,12 +140,14 @@ bool BulletClass::Apply_Target_Effects(Coord const & coord)
 	HouseClass * const house = Payback != NULL ? Payback->House : CreditedHouse;
 	bool landed = false;
 	for (TechnoClass * const target : Detonation_Targets(coord)) {
-		// The effects reach an object on the map that is alive, not being warped out, of a house the warhead affects
-		// and, with EffectsRequireVerses, of an armor its Verses do not leave at 0%.
-		if (attaches && target->IsActive && !target->IsInLimbo && target->Strength > 0 && !target->IsBeingWarpedOut
-			&& Warhead_Affects_House(Warhead, target, house) && !(Warhead->IsEffectsRequireVerses && Warhead->Versus(target->TClass->Armor) == 0.0)) {
+		if (!target->IsActive || target->IsInLimbo || target->Strength <= 0 || target->IsBeingWarpedOut
+			|| !Warhead_Affects_House(Warhead, target, house) || (Warhead->IsEffectsRequireVerses && Warhead->Versus(target->TClass->Armor) == 0.0)) {
+			continue;
+		}
+		if (attaches) {
 			target->AttachedEffects.Phobos.Apply_Hit(target, attach, Payback, house, Warhead);
 		}
+		// An attached effect's ExpireWeapon can have removed the object.
 		if (!crits || !target->IsActive || target->IsInLimbo || Crit_In_Progress(Warhead)) {
 			continue;
 		}

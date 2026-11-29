@@ -70,7 +70,6 @@ Known differences from Phobos:
 - `Crit.ExtraDamage.ApplyFirepowerMult` takes the firer's firepower when the projectile bursts; Phobos stores it when the shot is fired.
 - `Crit.ActiveChanceAnims` makes a random roll only with more than one animation listed.
 - `Crit.AnimList.PickRandom` and `.CreateAll` do not fall back to `AnimList.PickRandom` and `AnimList.CreateAll`, which this engine does not read.
-- Critical hit targets are not filtered by the warhead's `AffectsAllies`, `AffectsOwner`, `AffectsEnemies` or `EffectsRequireVerses`, which Phobos tests before both attached effects and critical hits; attached effects are filtered.
 - Attached effects on an object's own type are attached on its first AI frame, so a passenger or a unit made inside a factory gets them when it first leaves; Phobos attaches them when the object is made.
 - Attached effect counts and multipliers are worked out when they are read; Phobos keeps them in a cache it refreshes on attach, expiry and power changes, so an effect that waits on `Powered` can differ for a frame.
 - `Animation.OfflineAction` and `.TemporalAction` values other than `Hides` leave the animation playing; Phobos pauses it or shows it as under a temporal weapon.
@@ -78,7 +77,7 @@ Known differences from Phobos:
 - `DiscardOn=stationary` counts harvesting as not moving; the `[General]` and type `DiscardOn.ConsiderHarvestingAsStationary` and `.MoveBasedOnDestination` keys are not read.
 - `DiscardOn.OwnerChange.HumanToComputer` and `.ComputerToHuman` follow the `AutoDeath.OnOwnerChange` rule: both on, any change; one on, only that direction. `IgnoreRevertOnExit` is not read.
 - `DiscardOn=entry` effects fire their discard `ExpireWeapon` as the object leaves the map, except while a scenario is set up or cleared.
-- `EffectsRequireVerses` defaults to yes here (Ares); Phobos defaults it to no, so a warhead with a 0% `Verses` attaches nothing unless the mod sets `EffectsRequireVerses=no`.
+- `EffectsRequireVerses` defaults to yes here (Ares); Phobos defaults it to no, so a warhead with a 0% `Verses` attaches nothing and deals no critical hits unless the mod sets `EffectsRequireVerses=no`.
 - A warhead deals critical hits only with a `Crit.ExtraDamage` above 0, a `Crit.Warhead` or a critical hit animation list, as Phobos's `CanCrit` decides; before this a `Crit.Chance` alone rolled.
 - `DiscardOn.Health.BelowPercent=-1`, the default, never passes, as in the Phobos source; the Phobos documentation says -1 leaves the bound open.
 

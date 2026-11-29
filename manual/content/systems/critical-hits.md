@@ -41,6 +41,10 @@ A warhead without `CellSpread` can hit only the object its projectile was fired 
 
 A critical hit lands on an object only when all of these hold:
 
+- it is alive and not being warped out by a temporal weapon;
+- the warhead's `AffectsAllies`, `AffectsOwner` and `AffectsEnemies` allow its owner, judged from the house that fired the projectile;
+- with `EffectsRequireVerses=yes`, the default, the warhead's `Verses` against its armor are not 0%;
+
 - its type is not [`ImmuneToCrit=yes`](/keys/immunetocrit/#scope-aircrafttype) and it does not have the `CRITIMMUNE` [veteran ability](/systems/veterancy/);
 - it has no [shield](/systems/shields/) whose type is [`ImmuneToCrit=yes`](/keys/immunetocrit/#scope-shieldtype), or that shield is broken or without power;
 - its share of health is above [`Crit.AffectsAbovePercent`](/keys/crit.affectsabovepercent/) and at most [`Crit.AffectsBelowPercent`](/keys/crit.affectsbelowpercent/); an object with no strength left passes when `Crit.AffectsAbovePercent` is 0 or less;
