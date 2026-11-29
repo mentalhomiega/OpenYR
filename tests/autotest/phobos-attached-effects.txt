@@ -1,0 +1,19 @@
+; Phobos attached effects. The overlay phobos-attached-effects.ini gives every IFV a 60-frame TestBoost effect of its
+; own with AttachEffect.Delays=-1 and an ExpireWeapon, and gives the player's Rhino tank a warhead that attaches
+; TestMark (Cumulative, Cumulative.MaxCount=2, Duration=100) to what it hits. The Rhino fires every 30 frames at an
+; enemy Grizzly tank.
+; Expected:
+;   after frame 40: one "attached effect TestBoost on FV duration 60" line, then about 60 frames later one
+;              "effect expire weapon TestPop on FV" line.
+;   after frame 60: exactly two "attached effect TestMark on MTNK duration 100" lines; the later shots restart the
+;              instance with the least time left, which logs nothing, so neither instance runs out.
+; Without the overlay no "attached effect" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-attached-effects.txt -Seconds 60 -Filter "AUTOTEST   attached effect|AUTOTEST   effect expire|Exception"
+10 rules phobos-attached-effects.ini
+30 command CenterBase
+35 reveal
+40 grantunit FV 56 32
+41 grantunit HTNK 56 30
+42 enemy MTNK 66 30
+60 forceattack HTNK 66 30
+420 quit

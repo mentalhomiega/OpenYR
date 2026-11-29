@@ -14,7 +14,7 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 |---|---|---|
 | Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 69 of 106 (65%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 37 of 51 (73%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 232 of 2205 (10.5%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 315 of 2205 (14.3%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -44,10 +44,11 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Laser trails | `[LaserTrailTypes]` and the type keys `DrawType`, `Color`, `IsHouseColor`, `Thickness`, `FadeDuration`, `SegmentLength`, `IgnoreVertical`, `IsIntense`, `CloakVisible`, `CloakVisible.DetectedOnly`; art `LaserTrail<n>.Type`, `.FLH`, `.IsOnTurret`; projectile art `LaserTrail.Types` | unit `phobosrules`; autotest `phobos-laser-trails` | not yet |
 | Projectile interception | `Interceptor` and its 18 `Interceptor.*` keys, `Interceptable`, `Interceptable.DeleteOnIntercept`, `.WeaponOverride`, and the `[CombatDamage]` defaults `ProjectileInterceptable`, `Interceptor.GuardRange.IsCylindrical`, `Interceptor.ApplyFirepowerMult` | unit `phobosrules`; autotest `phobos-interception` | not yet |
 | Critical hits | the 16 warhead `Crit.*` keys and their four `[CombatDamage]` defaults, `ImmuneToCrit` (type and shield type), `VeteranCritChance` (type and `[General]`), the `CRITIMMUNE` and `CRITCHANCE` abilities | unit `phobosrules`; autotest `phobos-critical-hits` | not yet |
+| Attached effects, phase 1 | `[AttachEffectTypes]` and 54 effect type keys, the techno type `AttachEffect.AttachTypes`, `.DurationOverrides`, `.Delays`, `.InitialDelays`, `.RecreationDelays`, the 11 weapon and 11 warhead `AttachEffect.*` keys, `[General]` `AttachEffect.ReplaceLongerDuration`; critical hit chances take the firer's effects | unit `phobosrules`; autotest `phobos-attached-effects` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
-The save revision went from 154 to 155 with the first feature of the first batch, from 155 to 156 for the second batch (from `BuildingTypeSelectable` on), from 156 to 157 for the third (laser trails and interception), and to 158 with critical hits; later features of a batch add to its revision.
+The save revision went from 154 to 155 with the first feature of the first batch, from 155 to 156 for the second batch (from `BuildingTypeSelectable` on), from 156 to 157 for the third (laser trails and interception), to 158 with critical hits, and to 159 with attached effects; later features of a batch add to its revision.
 
 The commit that reads `BuildingTypeSelectable` uses a rules member that the next commit (`BuildingProductionQueue`) declares, so only the pair compiles. The commit before them changes stock behaviour: the type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge. It is a parity fix that the Phobos key builds on, and can be dropped on its own if the old behaviour should stay.
 
@@ -68,7 +69,18 @@ Known differences from Phobos:
 - Critical hit targets in a `CellSpread` are every object whose centre is within the spread, in three dimensions; Phobos collects them cell by cell, which can differ for large structures at the edge.
 - `Crit.ExtraDamage.ApplyFirepowerMult` takes the firer's firepower when the projectile bursts; Phobos stores it when the shot is fired.
 - `Crit.ActiveChanceAnims` makes a random roll only with more than one animation listed.
-- `Crit.AnimList.PickRandom` and `.CreateAll` do not fall back to `AnimList.PickRandom` and `AnimList.CreateAll`, which this engine does not read. The attached effect `Crit.Multiplier`, `Crit.ExtraChance`, `Crit.AllowWarheads` and `Crit.DisallowWarheads` keys wait on Phobos attached effects.
+- `Crit.AnimList.PickRandom` and `.CreateAll` do not fall back to `AnimList.PickRandom` and `AnimList.CreateAll`, which this engine does not read.
+- Critical hit targets are not filtered by the warhead's `AffectsAllies`, `AffectsOwner`, `AffectsEnemies` or `EffectsRequireVerses`, which Phobos tests before both attached effects and critical hits; attached effects are filtered.
+- Attached effects on an object's own type are attached on its first AI frame, so a passenger or a unit made inside a factory gets them when it first leaves; Phobos attaches them when the object is made.
+- Attached effect counts and multipliers are worked out when they are read; Phobos keeps them in a cache it refreshes on attach, expiry and power changes, so an effect that waits on `Powered` can differ for a frame.
+- `Animation.OfflineAction` and `.TemporalAction` values other than `Hides` leave the animation playing; Phobos pauses it or shows it as under a temporal weapon.
+- `ArmorMultiplier.Chance` and the restricted armor roll of `Duration.ApplyArmorMultOnTarget` roll only below 1; Phobos rolls for every limited effect.
+- `DiscardOn=stationary` counts harvesting as not moving; the `[General]` and type `DiscardOn.ConsiderHarvestingAsStationary` and `.MoveBasedOnDestination` keys are not read.
+- `DiscardOn.OwnerChange.HumanToComputer` and `.ComputerToHuman` follow the `AutoDeath.OnOwnerChange` rule: both on, any change; one on, only that direction. `IgnoreRevertOnExit` is not read.
+- `DiscardOn=entry` effects fire their discard `ExpireWeapon` as the object leaves the map, except while a scenario is set up or cleared.
+- `EffectsRequireVerses` defaults to yes here (Ares); Phobos defaults it to no, so a warhead with a 0% `Verses` attaches nothing unless the mod sets `EffectsRequireVerses=no`.
+- A warhead deals critical hits only with a `Crit.ExtraDamage` above 0, a `Crit.Warhead` or a critical hit animation list, as Phobos's `CanCrit` decides; before this a `Crit.Chance` alone rolled.
+- `DiscardOn.Health.BelowPercent=-1`, the default, never passes, as in the Phobos source; the Phobos documentation says -1 leaves the bound open.
 
 Findings outside the Phobos keys:
 
@@ -86,25 +98,29 @@ These edits touch code that stock rules run. Each must give the same result as b
 |---|---|---|
 | Object frame start (`TechnoClass::AI`) | Recoil, airstrike planes, then the rest. | `AutoDeath_AI` returns false at once: no type sets `AutoDeath.Behavior`. No random number is drawn. |
 | Passenger checks (`Logic`, `AutoDeath_Limbo_AI`) | Not present. | Returns at once: no type read or loaded with `AutoDeath.Behavior` has turned the checks on. |
+| Attached effects upkeep (`AttachedEffectsClass::AI`) | Ares effects. | `Phobos.AI` attaches the empty `AttachEffect.AttachTypes` list once, sets a saved flag and returns: no instances. |
 | Object upkeep (`TechnoClass::AI`, after attached effects) | Attached effects, then the charge turret. | `Shield.AI` returns (no shield type), `LaserTrails.Update_Techno` returns (no `LaserTrailN.Type` in the art), `Interceptor_AI` returns (`Interceptor=no`), and `Release_Out_Of_Range` returns (`MindControlRangeLimit` is -1). |
 | Weapon choice (`What_Weapon_Should_I_Use`) | Overpowered, Ares and naval rules, then armor. | The interceptor branch needs `Interceptor=yes`. `Allows_Target` is true for a weapon without `CanTarget` and `CanTargetHouses`. The shield branch needs an active shield. |
 | Firing point (`Turret_Coord`) | `TurretOffset`, turret turn, then the FLH with the burst's side flip. | `Burst_FLH` is NULL without `FLH.Burst<n>` art, so the FLH and side flip are unchanged; `FLH_Coord(..., true)` does the same three matrix steps in the same order. |
 | Burst delay (`Rearm_Delay`) | Unit `BurstDelay` entry, else `Random_Pick(3, 5)`. | `Burst_Delay` is -1 with no `Burst.Delays`, so the same entry or the same draw. |
 | Target checks (`Passes_Before_Disguise_Roll`, `Weapon_Target_Refusal`, `Is_Allowed_To_Retaliate`, `Target_Threat`) | The target type's `Armor`. | `Targeting_Armor` returns `TClass->Armor` without an active shield, the same type; `Allows_Target` is true. |
+| Firing (`Fire_At`) | Target checks, then the projectile. | `Note_Fired` returns (no instances), and the weapon attach needs `AttachEffect.*` keys. |
+| Fire check (`Can_Fire`) | Locomotor, warp and target tests. | `Any_Active(IsDisableWeapons)` is false with no instances, so no new refusal. |
+| Recloak (`Is_Allowed_To_Recloak`) | `IsCloakable` or an Ares effect. | `Any_Active(IsForceDecloak)` is false. |
 | Area fire (`Spray_Or_Area_Fire_Target`, `Fire_At`) | The firer's cell. | `Area_Fire_Target` returns the cell for `AreaFire.Target=base` with no target filter, so `Fire_At` never sees NULL. |
 | Lasers (`Laser_Zap`) | Stock thickness and house colour. | The `IsSingleColor` branch needs the key. |
 | Moving and undeploying (`Can_Player_Move`, structure undeploy) | Deploy and stun tests. | `NoManualMove` is no on every type. |
-| Open-topped range (`Weapon_Range`) | Passengers' shortest range. | `Set_Or(-1, [General] no)` is false, so the stock branch. |
-| Owner change (`Set_Owning_House`) | Unselect and transfer. | `AutoDeath_Owner_Changed` returns at once. |
-| Damage (`Take_Damage`, `Apply_Damage_Modifiers`) | Hits under one point become one. | `Shield.Type()` is null, so `shield_took_all` stays false and `keep_zero` changes nothing. `RemoveDisguise` and `RemoveMindControl` are no on every warhead. |
+| Open-topped range (`Weapon_Range`) | Passengers' shortest range. | `Set_Or(-1, [General] no)` is false, so the stock branch. `Phobos.Weapon_Range` returns the range at once with no instances. |
+| Owner change (`Set_Owning_House`) | Unselect and transfer. | `AutoDeath_Owner_Changed` and `Note_Owner_Change` return at once. |
+| Damage (`Take_Damage`, `Apply_Damage_Modifiers`) | Hits under one point become one. | `Shield.Type()` is null, so `shield_took_all` stays false and `keep_zero` changes nothing. `RemoveDisguise` and `RemoveMindControl` are no on every warhead. `Armor_Multiplier(this, warhead, house)` is the old product when there are no Phobos instances, and the Phobos factors are 1. `Unkillable` needs an instance; `Note_Damaged` and `Destroyed` loop over none. |
 | Disguise loss on a hit (`Take_Damage`) | Clears the disguise, then a mirage vehicle's look, then sets `MirageBlockedUntil`. | `Clear_Disguise` does the same two clears in the same order, then the same `MirageBlockedUntil`. |
 | Cloak on a hit (`Take_Damage`) | `Do_Shimmer`. | `Is_Decloaking_Damaged_Targets` is the `[General]` value, yes by default, so `Do_Shimmer`. |
-| Death weapon (`Fire_Death_Weapon`) | Projectile at the centre. | `Detonate_Weapon_On_Self` makes the same `Create_Bullet` call. |
+| Death weapon (`Fire_Death_Weapon`) | Projectile at the centre. | `Detonate_Weapon_On_Self` makes the same `Create_Bullet` call, now through the form with a firer and house, which passes this object and leaves `CreditedHouse` alone. |
 | Mind control (`Can_Capture`, `Capture_Unit`, `Free_Unit`, pips) | Refuse when full unless one slot; free all for one slot; release sound. | `MindControl.IgnoreSize` is yes, so every unit fills one slot and `Used_Slots` is the node count. `Capture_Allowed` refuses the same cases. `MultiMindControl.ReleaseVictim` is no, so no extra release. `Free_Unit` and `Capture_Permanently` default to not silent, and `[AudioVisual]` `MindControl.Permanent.ReplaceSilent` is no. |
 | Mind control links (`Tactical`) | Drawn for every controller. | `MindControlLink.VisibleToHouse` is `all`, so `Is_Link_Visible_To` is true. |
 | Projectile frame (`BulletClass::AI`) | Fuse and flight. | `Intercept_AI` returns false: no flags and no `InterceptorType`. `Update_Projectile` returns: no `LaserTrail.Types`. |
 | Cluster scatter (`Bullet_Explodes`) | `Random_Pick(CELL_LEPTON, CELL_LEPTON * 2)`. | `ClusterScatter.Min` and `.Max` default to the same two numbers, so the same draw. |
-| Burst (`BulletClass::Detonate`) | Shrapnel, shake, radiation, warhead effect, animation, debris, airburst, splits. | `Intercept_Projectiles` returns (no `InterceptorType`). `Apply_Critical_Hits` returns before any roll (`Crit.Chance` is 0). `Combat_Anim` gets `critical=false`, so the same list and the same random pick for EMEffect. `ExtraWarheads` is empty. |
+| Burst (`BulletClass::Detonate`) | Shrapnel, shake, radiation, warhead effect, animation, debris, airburst, splits. | `Intercept_Projectiles` returns (no `InterceptorType`). `Apply_Target_Effects` returns before any roll: `Can_Crit` is false and no warhead has `AttachEffect.*` keys. `Combat_Anim` gets `critical=false`, so the same list and the same random pick for EMEffect. `ExtraWarheads` is empty. |
 | Mind control warhead (`Apply_Warhead_Effect`) | `Capture_Permanently(firer, target)`. | The new `silent` argument is the rules' `MindControl.Permanent.ReplaceSilent`, no by default. |
 | Shrapnel (`BulletClass::Shrapnel`) | None on an empty cell or a structure. | `Shrapnel.AffectsGround` and `.AffectsBuildings` follow `[CombatDamage]`, no by default, so the same returns. |
 | Radial indicator (`BuildingClass` draw) | Owner only. | `Is_Radial_Indicator_Shown` is the owner test unless `[AudioVisual]` `RadialIndicatorVisibility` is set. |
@@ -112,12 +128,12 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Sidebar order (`BuildType` compare) | Superweapons, side, kind, tech level, cost, name. | Every `CameoPriority` is 0 and `SortCameoByName` is no, so the first two new tests never decide. |
 | Harvester return (`UnitClass` unload) | The last ore cell. | `Ore_After_Unload` returns it: `HarvesterScanAfterUnload` is no. |
 | Object creation (aircraft, building, infantry and unit constructors) | No shield. | `Shield.Init` leaves no shield: `ShieldType` is -1. |
-| Limbo (`TechnoClass::Limbo`) | Attached effects leave. | `LaserTrails.Reset` clears an empty list. |
-| Rules and art reading | Stock keys. | `[ShieldTypes]` and `[LaserTrailTypes]` are absent, `LaserTrail0.Type` and `FLH.Burst0` are absent, and the two new ability names `CRITIMMUNE` and `CRITCHANCE` are named by no stock list. |
-| Sync check (`TechnoClass::Compute_CRC`) | Attached effects and timers. | `Shield.Compute_CRC` adds nothing without a shield. It is the only CRC field the branch adds. |
-| Save games | Revision 154. | Revision 158; saves of earlier revisions are refused, as with any layout change. Laser trails and the crit recursion guard are not saved. |
+| Limbo (`TechnoClass::Limbo`) | Attached effects leave. | `LaserTrails.Reset` clears an empty list; `Phobos.Limbo` loops over no instances. |
+| Rules and art reading | Stock keys. | `[ShieldTypes]`, `[LaserTrailTypes]` and `[AttachEffectTypes]` are absent, no `AttachEffect.AttachTypes` or `.RemoveTypes` key names a type, `LaserTrail0.Type` and `FLH.Burst0` are absent, and the two new ability names `CRITIMMUNE` and `CRITCHANCE` are named by no stock list. |
+| Sync check (`TechnoClass::Compute_CRC`) | Attached effects and timers. | `Shield.Compute_CRC` adds nothing without a shield, and the Phobos effects add nothing without instances. These are the only CRC fields the branch adds. |
+| Save games | Revision 154. | Revision 159; saves of earlier revisions are refused, as with any layout change. Laser trails and the crit recursion guard are not saved. Each object saves an empty Phobos effect list and its self-attach flag, and the rules save the empty effect type and group lists. |
 
-New random draws, each behind a Phobos key: `AutoDeath.VanishAnimation` with more than one animation, `AreaFire.Target=random`, `ExtraWarheads.RollChances` and `.DetonationChances` below 1, a shield's hit, break and respawn animations, and `Crit.Chance` above 0 (with `Crit.ActiveChanceAnims` of more than one, and `Crit.AnimList.PickRandom` or `EMEffect` on affected targets). All use the synced generator.
+New random draws, each behind a Phobos key: `AutoDeath.VanishAnimation` with more than one animation, `AreaFire.Target=random`, `ExtraWarheads.RollChances` and `.DetonationChances` below 1, a shield's hit, break and respawn animations, `Crit.Chance` above 0 (with `Crit.ActiveChanceAnims` of more than one, and `Crit.AnimList.PickRandom` or `EMEffect` on affected targets), `ArmorMultiplier.Chance` below 1 and `ArmorMultiplier.HitAnim` on an attached effect. All use the synced generator.
 
 One stock change is intended: the type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge (the commit before `BuildingTypeSelectable`, described above).
 
@@ -183,9 +199,9 @@ The number rules (the percentage-or-absolute amounts, the damage split, the time
 
 ## Attached effects design
 
-Phobos attached effects are named types, listed in `[AttachEffectTypes]`, that warheads, weapons, techno types and countries attach to objects for a time. Each type changes the object's numbers (firepower, armor, speed, reload, weapon range, critical hit chance), its abilities (cloak, weapons, death) or what it shows (animation, tint), and can end on conditions such as moving or firing. Critical hit modifiers (`Crit.Multiplier` and its kin), `Shield.AttachTypes`, `RevengeWeapon`, `ReflectDamage`, `LaserTrail.Type` on an effect and the `AttachEffect.Required*` weapon tests all depend on it. `phobos-tags.md` has 102 rows for it. This section is the plan; no code is written yet.
+Phobos attached effects are named types, listed in `[AttachEffectTypes]`, that warheads, weapons, techno types and countries attach to objects for a time. Each type changes the object's numbers (firepower, armor, speed, reload, weapon range, critical hit chance), its abilities (cloak, weapons, death) or what it shows (animation, tint), and can end on conditions such as moving or firing. Critical hit modifiers (`Crit.Multiplier` and its kin), `Shield.AttachTypes`, `RevengeWeapon`, `ReflectDamage`, `LaserTrail.Type` on an effect and the `AttachEffect.Required*` weapon tests all depend on it. `phobos-tags.md` has 102 rows for it. Phase 1 is written (not yet built); the [Attached effect types](../../manual/content/systems/attached-effect-types.md) manual page describes it.
 
-The engine already runs Ares attached effects (`code/attacheffect.h/.cpp`): one set of `AttachEffect.*` keys per warhead or techno type, kept in `TechnoClass::AttachedEffects`, whose multiplier products every caller already reads (`Fire_Damage`, `Apply_Damage_Modifiers`, `FootClass` speed, `Rearm_Delay`, cloaking, the shield's `ApplyArmorMult`). The Phobos effects go into the same container, so those callers pick them up without change and an object can carry both kinds.
+The engine already runs Ares attached effects (`code/attacheffect.h/.cpp`): one set of `AttachEffect.*` keys per warhead or techno type, kept in `TechnoClass::AttachedEffects`, whose multiplier products every caller already reads (`Fire_Damage`, `Apply_Damage_Modifiers`, `FootClass` speed, `Rearm_Delay`, cloaking, the shield's `ApplyArmorMult`). The Phobos effects are a separate list, `PhobosEffectsClass` in `code/phoboseffect.h/.cpp`, held as `AttachedEffectsClass::Phobos`. The multiplier queries multiply in its working instances, so those callers pick them up without change, and the Ares instances, their saved layout and their CRC stay as they were.
 
 Nothing below runs while `[AttachEffectTypes]` is empty and no key names a type, so stock data is unchanged.
 
@@ -194,8 +210,8 @@ Nothing below runs while `[AttachEffectTypes]` is empty and no key names a type,
 | Part | Contents |
 |---|---|
 | Effect types | `effecttype.h/.cpp`: `EffectTypeClass`, one per `[AttachEffectTypes]` entry, held in a `NamedTypeList` and saved with the rules, as shield and laser trail types are. The name `AttachEffectTypeClass` is already the Ares settings class, so the Phobos class gets its own. `Groups` names become numbers in a second name list, so removal and weapon tests compare integers. Declared before the object types, read after them, like shield types. |
-| Shared values | The values both kinds have in common (the four multipliers, `Cloakable`, `ForceDecloak`, `PenetratesIronCurtain`, the animation and its reset) move into one `EffectValues` struct that `AttachEffectTypeClass` and `EffectTypeClass` both hold, so the multiplier queries read one field for either kind. A mechanical commit first, with no behaviour change. |
-| Instances | `AttachedEffectsClass::EffectStruct` gains the Phobos fields: type number (-1 for an Ares effect), invoker (`TechnoClass *`, cleared in `Detach`), invoker house, source warhead, frames left and the starting duration, the online flag, the animation, the firing and damage counts for `DiscardOn`, and the `ArmorMultiplier.Delay` and `ReflectDamage.Delay` timers. A type's own effects keep a slot number (its place in `AttachEffect.AttachTypes`) with that slot's delay and recreation timers, replacing the single `SelfDelay`. |
+| Shared values | Dropped. Each kind keeps its own type class, and `Create_Status_Anim` and `Remove_Status_Anim` are the only shared code. |
+| Instances | Written as `PhobosEffectsClass::EffectStruct`, one per instance, with the type's own effects carrying their delays per instance. Planned: `AttachedEffectsClass::EffectStruct` was to gain the Phobos fields: type number (-1 for an Ares effect), invoker (`TechnoClass *`, cleared in `Detach`), invoker house, source warhead, frames left and the starting duration, the online flag, the animation, the firing and damage counts for `DiscardOn`, and the `ArmorMultiplier.Delay` and `ReflectDamage.Delay` timers. A type's own effects keep a slot number (its place in `AttachEffect.AttachTypes`) with that slot's delay and recreation timers, replacing the single `SelfDelay`. |
 | Attaching | `Attach_Phobos(owner, type, invoker, house, source, duration)`: the type filters (`AffectTypes`, `IgnoreTypes`, `AffectsTarget`), the Iron Curtain and Force Shield tests, then the `Cumulative` rules (`Cumulative.MaxCount`, `AttachEffect.CumulativeSourceMaxCount`, `CumulativeRefreshAll` and `.OnAttach`, `CumulativeRefreshSameSourceOnly`, `ReplaceLongerDuration`) as a pure decision in `phobosrules.h` that returns "add", "refresh this instance" or "refresh all", with unit tests. Duration overrides and `Duration.ApplyFirepowerMult` and `.ApplyArmorMultOnTarget` are applied before it. |
 | Sources | Techno type (`AttachEffect.AttachTypes`, `.DurationOverrides`, `.Delays`, `.InitialDelays`, `.RecreationDelays`), country (the same plus `AttachEffect.AttachOnOwnerChange`), weapon (on firing, at the target) and warhead (each object the burst reaches). The warhead path uses the same object collection as critical hits, so `Apply_Critical_Hits` splits into `Detonation_Targets(coord)` and its crit part, and both use the list. |
 | Removing | Warhead and weapon `AttachEffect.RemoveTypes`, `.RemoveGroups`, `.CumulativeRemoveMinCounts`, `.CumulativeRemoveMaxCounts`; `ExpireWeapon` with `.TriggerOn` (expire, remove, death, discard), `.CumulativeOnlyOnce`, `.UseInvokerAsOwner`. |
@@ -218,6 +234,8 @@ Each phase is one code commit per part plus one docs and tests commit, so a buil
 
 ### Questions to settle with a runtime comparison or a decision
 
-- Whether effects on a passenger or a garrison occupant count down. The engine gives limbo objects no AI. If Phobos counts them down, the passenger pass that AutoDeath already has would carry them; if this stays uncertain it becomes a `[General]` key, as uncertain behaviour does elsewhere.
-- How Ares and Phobos effects stack on one object: we plan a plain product, but Ares `AttachEffect.Cumulative` and Phobos `Cumulative` refresh differently, and each keeps its own rule.
-- `Duration.ApplyArmorMultOnTarget` reads the target's armor multipliers including its own effects; the order (before or after the new effect is added) needs Phobos source reading, not a guess.
+Settled from the Phobos source for phase 1:
+
+- Effects on a passenger or a garrison occupant do not count down: Phobos's effect update returns for an object in limbo. No key was needed.
+- Ares and Phobos effects stack as a plain product, and each kind keeps its own refresh rule.
+- `Duration.ApplyArmorMultOnTarget` counts the new effect's own armor multiplier on attach and not again on a restart.

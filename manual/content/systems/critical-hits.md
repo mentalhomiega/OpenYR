@@ -53,6 +53,10 @@ With [`Crit.SuppressWhenIntercepted=yes`](/keys/crit.suppresswhenintercepted/#sc
 
 The chance is `Crit.Chance`, written as `25%` or `0.25`. A firer with the `CRITCHANCE` veteran ability multiplies it by its [`VeteranCritChance`](/keys/veterancritchance/#scope-aircrafttype), or by the `[General]` value when its type does not set one; a negative multiplier makes the chance 0.
 
+The firer's [attached effects](/systems/attached-effect-types/) then change it. Each active effect whose [`Crit.AllowWarheads`](/keys/crit.allowwarheads/) and [`Crit.DisallowWarheads`](/keys/crit.disallowwarheads/) allow the warhead multiplies the chance by its [`Crit.Multiplier`](/keys/crit.multiplier/), a negative one counting as 0, and the [`Crit.ExtraChance`](/keys/crit.extrachance/) values of those effects are added at the end. An effect can therefore give a warhead with `Crit.Chance=0` critical hits.
+
+A warhead deals no critical hits and makes no rolls, whatever its chance, unless it has a `Crit.ExtraDamage` above 0, a `Crit.Warhead`, a `Crit.AnimList` or `Crit.ActiveChanceAnims`. When the final chance is 0 or less, no roll is made.
+
 One roll decides for every object the burst reaches. With [`Crit.ApplyChancePerTarget=yes`](/keys/crit.applychancepertarget/#scope-warheadtype), each object gets its own roll. The rolls use the game's synchronised random numbers, so every player in a multiplayer game sees the same hits. A chance of 1 or more always lands.
 
 ## The extra damage
