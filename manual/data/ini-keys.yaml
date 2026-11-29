@@ -13498,6 +13498,23 @@ DamageSmokeOffset:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageSmokeParticleSystems:
+  key: DamageSmokeParticleSystems
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of ParticleSystemTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: DamageSmokeParticleSystems
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 DamageSound:
   key: DamageSound
   scopes:

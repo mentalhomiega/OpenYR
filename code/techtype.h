@@ -1138,6 +1138,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		TypeList<ParticleSystemTypeClass const *> DamageParticleSystems;
 		// DamageSparksParticleSystems (Ares): the spark systems a damaged object picks from; empty for the Spark ones above.
 		TypeList<ParticleSystemTypeClass const *> DamageSparksParticleSystems;
+		// DamageSmokeParticleSystems (Ares): the smoke systems a damaged object picks from; empty for the Smoke ones above.
+		TypeList<ParticleSystemTypeClass const *> DamageSmokeParticleSystems;
 		TPoint3D<int> DamageSmokeOffset;
 
 		/*

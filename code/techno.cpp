@@ -7881,9 +7881,16 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				DynamicVectorClass<ParticleSystemTypeClass const *> systems;
 				systems.Set_Growth_Step(10);
 
-				for (int index = TClass->DamageParticleSystems.Count() - 1; index >= 0; index--) {
-					if (TClass->DamageParticleSystems[index]->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
-						systems.Add(TClass->DamageParticleSystems[index]);
+				if (TClass->DamageSmokeParticleSystems.Count() > 0) {
+					// DamageSmokeParticleSystems (Ares) replaces the Smoke systems of DamageParticleSystems.
+					for (int index = TClass->DamageSmokeParticleSystems.Count() - 1; index >= 0; index--) {
+						systems.Add(TClass->DamageSmokeParticleSystems[index]);
+					}
+				} else {
+					for (int index = TClass->DamageParticleSystems.Count() - 1; index >= 0; index--) {
+						if (TClass->DamageParticleSystems[index]->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
+							systems.Add(TClass->DamageParticleSystems[index]);
+						}
 					}
 				}
 
