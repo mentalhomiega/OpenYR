@@ -100,6 +100,8 @@
 #include "script.h"
 #include "super.h"
 #include "sidebar.h"
+#include "superbar.h"
+#include "_uicontrol.h"
 #include "hud.h"
 #include "linetrail.h"
 #include "ambient.h"
@@ -4121,6 +4123,52 @@ static void Repairon_Step(StepType const & step)
 			DebugString("AUTOTEST repairon %s was repairing %d queued %d\n", building->Class->Name(), (int)was_repairing, (int)!was_repairing);
 		}
 	}
+}
+
+
+// uimd <path>: reads that file's keys as UIMD.INI does, over the values now in force.
+static void Uimd_Step(StepType const & step)
+{
+	CCINIClass ini;
+	if (Load_Input_Ini("uimd", step.Argument, ini)) {
+		UIControls.Read_INI(ini);
+	}
+}
+
+
+// superbar: whether the superweapon sidebar is on and shown, and the weapons it lists in order.
+static void Superbar_Step(StepType const &)
+{
+	std::string names;
+	for (int place = 0; place < Super_Bar_Count(); place++) {
+		int const spc = Super_Bar_Weapon_At(place);
+		Point2D center(0, 0);
+		Super_Bar_Center(place, center);
+		names += std::string(" ") + SuperWeaponTypes[spc]->Name() + "@" + std::to_string(center.X) + "," + std::to_string(center.Y);
+	}
+	DebugString("AUTOTEST   superbar enabled %d shown %d count %d%s\n", (int)Super_Bar_Enabled(), (int)Super_Bar_Shown(), Super_Bar_Count(), names.c_str());
+}
+
+
+// superbarclick <place> [1]: clicks the middle of the cameo at the place (-1 is the toggle button) through the game window; a 1 after the place makes it a right click.
+static void Superbarclick_Step(StepType const & step)
+{
+	Point2D center(0, 0);
+	if (!Super_Bar_Center(step.Argument_Int(), center)) {
+		DebugString("AUTOTEST   superbarclick %d: nothing drawn there\n", step.Argument_Int());
+		return;
+	}
+	WindowEvent event = Move_Pointer(center.X, center.Y);
+	event.Button = step.X == 1 ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
+	event.Clicks = 1;
+	Send_Click(event, ScriptReceiver::GAME_WINDOW);
+}
+
+
+// superbarfire <place>: fires the weapon at the place as its hotkey does.
+static void Superbarfire_Step(StepType const & step)
+{
+	Super_Bar_Fire(step.Argument_Int());
 }
 
 
@@ -9418,6 +9466,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sell", Sell_Step},
 		{"repairon", Repairon_Step},
 		{"credits", Credits_Step},
+		{"uimd", Uimd_Step},
+		{"superbar", Superbar_Step},
+		{"superbarclick", Superbarclick_Step},
+		{"superbarfire", Superbarfire_Step},
 		{"poweroff", Poweroff_Step},
 		{"rally", Rally_Step},
 		{"rallyclick", Rallyclick_Step},
@@ -9903,7 +9955,7 @@ static void Add_UI_Script_Line(char const * line)
 // Whether the command takes the rest of its script line as its argument, so the argument may hold spaces.
 static bool Takes_Rest_Of_Line(char const * command)
 {
-	static std::set<std::string_view> const names = {"rules", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
+	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
 		"binding", "scheme", "missiontext"};
 	return(names.contains(command));

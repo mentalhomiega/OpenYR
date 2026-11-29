@@ -58,6 +58,7 @@
 
 #include "init.h"
 #include "sidebargrid.h"
+#include "superbar.h"
 #include "playerdisplay.h"
 #include "rulescheck.h"
 #include "rulesreload.h"
@@ -4846,6 +4847,74 @@ class HeldModifierCommandClass : public CommandClass
 };
 
 
+// Fires the weapon at a place of the superweapon sidebar's list. Listed only while the rules enable the keys.
+class SuperBarFireCommandClass : public CommandClass
+{
+	public:
+		explicit SuperBarFireCommandClass(int place) :
+			Place(place),
+			Name("SuperWeaponSidebarFire" + std::to_string(place + 1)),
+			Display("Fire superweapon " + std::to_string(place + 1)),
+			Description("Fires superweapon " + std::to_string(place + 1) + " of the superweapon sidebar.")
+		{
+		}
+
+		virtual char const * Get_Unique_Name(void) const {
+			return(Name.c_str());
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return(Display.c_str());
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const {
+			return(Description.c_str());
+		}
+		virtual void Execute(void) const {
+			if (Is_Listed()) {
+				Super_Bar_Fire(Place);
+			}
+		}
+		virtual bool Is_Listed(void) const {
+			return(Rule != NULL && Rule->IsSuperBarKeys);
+		}
+
+	private:
+		int Place;
+		std::string Name;
+		std::string Display;
+		std::string Description;
+};
+
+
+// Hides or shows the superweapon sidebar's cameos. Listed only while the rules enable the key.
+class SuperBarToggleCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("ToggleSuperWeaponSidebar");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Toggle superweapon sidebar");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Hides or shows the cameos of the superweapon sidebar.");
+		}
+		virtual void Execute(void) const {
+			if (Is_Listed() && Super_Bar_Enabled()) {
+				Super_Bar_Toggle();
+			}
+		}
+		virtual bool Is_Listed(void) const {
+			return(Rule != NULL && Rule->IsSuperBarToggleKey);
+		}
+};
+
+
 class ScrollNCommandClass : public CommandClass
 {
 	public:
@@ -7216,6 +7285,10 @@ static void Init_Commands(void)
 	AllCommands.Add(new HeldModifierCommandClass("SelectModifier", "Add to selection", "Hold to add or remove units from the selection."));
 	AllCommands.Add(new HeldModifierCommandClass("QueueMove", "Queue move", "Hold to queue a move after the current order."));
 	AllCommands.Add(new HeldModifierCommandClass("GridBuildModifier", "Grid build modifier", "Hold, then press Q W E R, A S D F or Z X C V to start the sidebar cameos in that order."));
+	for (int place = 0; place < 10; place++) {
+		AllCommands.Add(new SuperBarFireCommandClass(place));
+	}
+	AllCommands.Add(new SuperBarToggleCommandClass);
 	AllCommands.Add(new DefenseTabCommandClass);
 	AllCommands.Add(new InfantryTabCommandClass);
 	AllCommands.Add(new UnitTabCommandClass);
