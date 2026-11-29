@@ -111,14 +111,17 @@ void Draw_Box(Rect const & rect, BoxStyleEnum up, bool filled)
 	int shadow = scheme->Converter->Convert_Pixel(style.Shadow);
 	int highlight = scheme->Converter->Convert_Pixel(style.Highlight);
 
-	// Color.Border1 (Ares) is the light edge of a box. The two disabled styles keep their greys.
+	// Color.Border1 and Color.Border2 (Ares) are the light and dark edges of a box. The two disabled styles keep their greys.
 	UIDialogColorsType const & colors = UIControls.DialogColors;
-	if (colors.Border1.has_value() && up != BOXSTYLE_DIS_DOWN && up != BOXSTYLE_DIS_RAISED) {
-		int const light = DSurface::Build_Hicolor_Pixel(*colors.Border1);
-		if (up == BOXSTYLE_DOWN) {
-			shadow = light;
-		} else {
-			highlight = light;
+	if (up != BOXSTYLE_DIS_DOWN && up != BOXSTYLE_DIS_RAISED) {
+		bool const pressed = up == BOXSTYLE_DOWN;
+		int & light = pressed ? shadow : highlight;
+		int & dark = pressed ? highlight : shadow;
+		if (colors.Border1.has_value()) {
+			light = DSurface::Build_Hicolor_Pixel(*colors.Border1);
+		}
+		if (colors.Border2.has_value()) {
+			dark = DSurface::Build_Hicolor_Pixel(*colors.Border2);
 		}
 	}
 

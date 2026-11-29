@@ -80,10 +80,12 @@ The menus read the actions each time the player enters them, from the file read 
 | Key | Effect |
 | --- | --- |
 | `Color.Border1` | The light edge of a box: the top and left edge of a raised box, the bottom and right edge of a pressed one, and the outline of a list or dialog box. Disabled controls keep their grey edges. |
+| `Color.Border2` | The dark edge of a box: the bottom and right edge of a raised box and the top and left edge of a pressed one. A list or dialog box has no dark edge to change. |
 
 ```ini title="UIMD.INI"
 [UISettings]
 Color.Border1=167,190,197
+Color.Border2=104,122,128
 ```
 
 ## Lobby colors

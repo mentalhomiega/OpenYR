@@ -25,4 +25,5 @@ struct UIDialogColorsType
 	void Read(CCINIClass const & ini);
 
 	std::optional<RGBClass> Border1;
+	std::optional<RGBClass> Border2;
 };

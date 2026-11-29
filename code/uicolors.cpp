@@ -35,4 +35,5 @@ void Read_Color(CCINIClass const & ini, char const * key, std::optional<RGBClass
 void UIDialogColorsType::Read(CCINIClass const & ini)
 {
 	Read_Color(ini, "Color.Border1", Border1);
+	Read_Color(ini, "Color.Border2", Border2);
 }
