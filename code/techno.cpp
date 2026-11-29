@@ -6000,7 +6000,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
-	// A weapon's AttachEffect.* keys (Phobos) act on the object it is fired at, also for a shot without a projectile.
+	// The shot counts for DiscardOn=firing, and a weapon's AttachEffect.* keys (Phobos) act on the object it is fired
+	// at, also for a shot without a projectile.
+	AttachedEffects.Phobos.Note_Fired();
 	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
 		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
 	}
@@ -7193,6 +7195,9 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	}
 
 	AutoDeath_Owner_Changed(this, House, newowner);
+	if (House != NULL) {
+		AttachedEffects.Phobos.Note_Owner_Change(House->Is_Human_Player(), newowner->Is_Human_Player());
+	}
 
 	if (IsSelected && House == PlayerPtr) {
 		Unselect();
@@ -7708,6 +7713,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	ResultType result = (ResultType)ObjectClass::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
 	trace("taken");
+
+	if (!negative && damage > 0 && result != RESULT_ALREADY_DESTROYED) {
+		AttachedEffects.Phobos.Note_Damaged(this, sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL));
+	}
 
 	// A damaging hit holds back self healing for the type's SelfHealing.CombatDelay frames (Ares). Healing does not.
 	if (!negative && damage > 0 && TClass->SelfHealingCombatDelay > 0) {

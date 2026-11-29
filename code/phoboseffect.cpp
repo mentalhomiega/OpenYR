@@ -523,8 +523,20 @@ void PhobosEffectsClass::Compute_CRC(CRCEngine & crc) const
 }
 
 
+// Whether an active effect ends on the condition; Phobos counts shots and hits only then.
+bool PhobosEffectsClass::Any_Active_Discard(unsigned condition) const
+{
+	return(std::any_of(Effects.begin(), Effects.end(), [condition](EffectStruct const & effect) {
+		return(effect.Is_Active() && (effect.Kind().DiscardOn & condition) != 0);
+	}));
+}
+
+
 void PhobosEffectsClass::Note_Fired(void)
 {
+	if (!Any_Active_Discard(PhobosRules::DISCARD_FIRING)) {
+		return;
+	}
 	for (EffectStruct & effect : Effects) {
 		EffectTypeClass const & type = effect.Kind();
 		if ((type.DiscardOn & PhobosRules::DISCARD_FIRING) != 0 && ++effect.FiringCount >= type.DiscardOnFiringCount) {
@@ -536,6 +548,9 @@ void PhobosEffectsClass::Note_Fired(void)
 
 void PhobosEffectsClass::Note_Damaged(TechnoClass const * owner, HouseClass const * source_house)
 {
+	if (!Any_Active_Discard(PhobosRules::DISCARD_RECEIVEDDAMAGE)) {
+		return;
+	}
 	for (EffectStruct & effect : Effects) {
 		EffectTypeClass const & type = effect.Kind();
 		if ((type.DiscardOn & PhobosRules::DISCARD_RECEIVEDDAMAGE) != 0 && Phobos_House_Allowed(type.DiscardOnReceivedDamageHouses, owner->House, source_house)
@@ -548,6 +563,9 @@ void PhobosEffectsClass::Note_Damaged(TechnoClass const * owner, HouseClass cons
 
 void PhobosEffectsClass::Note_Owner_Change(bool was_human, bool is_human)
 {
+	if (!Any_Active_Discard(PhobosRules::DISCARD_OWNERCHANGE)) {
+		return;
+	}
 	for (EffectStruct & effect : Effects) {
 		EffectTypeClass const & type = effect.Kind();
 		if ((type.DiscardOn & PhobosRules::DISCARD_OWNERCHANGE) != 0

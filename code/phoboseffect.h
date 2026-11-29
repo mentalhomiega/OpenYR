@@ -149,6 +149,7 @@ class PhobosEffectsClass
 		bool Reset_If_Recreatable(EffectStruct & effect);
 		void Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
 		int Active_Count(int type) const;
+		bool Any_Active_Discard(unsigned condition) const;
 		void Add_Expire_Shot(TechnoClass * owner, EffectStruct const & effect, unsigned trigger, std::vector<ExpireShot> & shots, bool ignore_count) const;
 		static void Fire_Expire_Shots(TechnoClass * owner, std::vector<ExpireShot> const & shots);
 
