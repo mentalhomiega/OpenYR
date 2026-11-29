@@ -118,6 +118,7 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		DebrisChance = ini.Get_Int(IniName, "Debris.Chance", DebrisChance);
 		ExplosionDamage = ini.Get_Int(IniName, "ExplosionDamage", ExplosionDamage);
 		ExplosionWarhead = TGet_Class(ini, IniName, "ExplosionWarhead", ExplosionWarhead);
+		ContactDamage = ini.Get_Int(IniName, "Damage", ContactDamage);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:
