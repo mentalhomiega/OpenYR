@@ -49429,6 +49429,23 @@ Suicide:
       source: code/teamtype.cpp
       guard: null
     level: TeamTypeClass
+Summary:
+  key: Summary
+  scopes:
+  - applies_to: *id043
+    file: battle.ini
+    section:
+      kind: identifier
+      source: campaign
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: CampaignClass
+      member: Summary
+      source: code/campaign.cpp
+      guard: null
+    level: CampaignClass
 SuperAnim:
   key: SuperAnim
   scopes:

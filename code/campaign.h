@@ -79,6 +79,10 @@ class CampaignClass : public AbstractTypeClass
 		// Set for a campaign kept for testing, which the mission selection list leaves out. It
 		// affects only that list, so it is neither saved nor part of the sync check.
 		bool DebugOnly;
+
+		// The string table label of a story summary the campaign list shows under the difficulty (Ares Summary), or empty for none.
+		// Like DebugOnly it affects only that list, so it is neither saved nor part of the sync check.
+		std::string Summary;
 };
 
 void Read_Battle_INI(CCINIClass const & ini);

@@ -75,7 +75,7 @@ The menus read the actions each time the player enters them, from the file read 
 
 ## Campaign list
 
-`[UISettings]` also changes the campaign list. [`ShowDebugCampaigns`](/keys/showdebugcampaigns/) adds the campaigns marked `DebugOnly=yes` to it.
+`[UISettings]` also changes the campaign list. [`ShowDebugCampaigns`](/keys/showdebugcampaigns/) adds the campaigns marked `DebugOnly=yes` to it. When a campaign in `BATTLEMD.INI` has a [`Summary`](/keys/summary/#scope-campaign), the list shows its text under the difficulty.
 
 ## Dialog colors
 
