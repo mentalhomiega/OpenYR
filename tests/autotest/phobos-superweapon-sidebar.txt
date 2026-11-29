@@ -1,9 +1,9 @@
 ; The Phobos superweapon sidebar draws the player's superweapon cameos in columns at the left of the map. The overlay
 ; phobos-superweapon-sidebar-uimd.ini turns it on with at most two cameos in the first column, rectangle columns and 4 pixels between
-; them; phobos-superweapon-sidebar.ini keeps the Iron Curtain out of it and enables the hotkeys. The player is given the Iron Curtain,
-; the Chronosphere and the Spy Plane, and an infantryman stands selected to show that clicks on the column do not reach the map.
+; them; phobos-superweapon-sidebar.ini keeps the Iron Curtain out of it and enables the hotkeys. The player owns the Iron Curtain,
+; the Chronosphere and the Nuclear Missile Silo, and an infantryman stands selected to show that clicks on the column do not reach the map.
 ; Expected, in this order:
-;   superbar        enabled 1 shown 1 count 2: the Chronosphere and the Spy Plane (the Iron Curtain is not allowed), at the same x and 48
+;   superbar        enabled 1 shown 1 count 2: the Chronosphere and the Nuclear Missile (the Iron Curtain is not allowed), at the same x and 48
 ;                   pixels apart in y.
 ;   modes           targeting 0.
 ;   superbarclick 0 then modes: targeting 1 (the first cameo started aiming) and E1 no longer selected, as for a click on its tab cameo.
@@ -16,10 +16,16 @@
 10 rules phobos-superweapon-sidebar.ini
 11 uimd phobos-superweapon-sidebar-uimd.ini
 20 command CenterBase
-30 grant IronCurtainSpecial
-31 grant ChronoSphereSpecial
-32 grant SpyPlaneSpecial
+21 own NAIRON 50 27
+22 own GACSPH 50 33
+23 own NAMISL 55 36
+24 own GAPOWR 53 30
+25 own GAPOWR 56 33
+26 own GAPOWR 46 27
 33 grantunit E1 56 40
+50 grant IronCurtainSpecial
+51 grant ChronoSphereSpecial
+52 grant NukeSpecial
 60 superbar
 61 command ScreenCapture
 70 select E1
