@@ -19903,6 +19903,23 @@ FactoryOwners.Forbidden:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+FactoryOwners.Permanent:
+  key: FactoryOwners.Permanent
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: IsFactoryOwnersPermanent
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 FactoryPlant:
   key: FactoryPlant
   scopes:

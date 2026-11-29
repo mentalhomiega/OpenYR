@@ -275,6 +275,9 @@ class HouseClass : public AbstractClass
 		// The types this house has reverse engineered, by name; it builds them without their prerequisites.
 		std::vector<std::string> ReversedTypes;
 
+		// The countries whose plans this house keeps from a captured FactoryOwners.Permanent structure (Ares), by name.
+		std::vector<std::string> FactoryPlans;
+
 		// Set once a spy of this house has entered another house's barracks or war factory: the
 		// trainable infantry or vehicles this house builds from then on start as veterans.
 		bool IsBarracksInfiltrated;

@@ -1426,6 +1426,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 					countries.push_back(first->Class->Name());
 				}
 			}
+			countries.insert(countries.end(), FactoryPlans.begin(), FactoryPlans.end());
 			if (!ObjectKeyRules::Factory_Owners_Allow(owned_by->FactoryOwners, owned_by->FactoryOwnersForbidden, countries)) return(0);
 		}
 
@@ -8094,6 +8095,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSide1TechStolen);
 	stream.Serialize(IsSide2TechStolen);
 	stream.Serialize(ReversedTypes);
+	stream.Serialize(FactoryPlans);
 	stream.Serialize(IsBarracksInfiltrated);
 	stream.Serialize(IsWarFactoryInfiltrated);
 	stream.Serialize(IsNavalSpied);

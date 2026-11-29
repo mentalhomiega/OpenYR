@@ -725,6 +725,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		double DegradePercentage;
 		int DegradeAmount;
 
+		// FactoryOwners.Permanent (Ares): a house that captures this structure keeps its first owner's plans for good.
+		bool IsFactoryOwnersPermanent;
+
 		/*
 		 * If this building processes veins rather than tiberium, then this flag will be true.
 		 * It is the weed harvester's counterpart to a refinery.
