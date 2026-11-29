@@ -159,6 +159,8 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IonCannonWarhead(NULL),
 	HasIonCannonBlast(false),
 	IonCannonBlast(NULL),
+	HasIonCannonBeam(false),
+	IonCannonBeam(NULL),
 	NukeFlashDuration(-1),
 	IsMakesDisguise(false),
 	IsWoodDestroyer(false),
@@ -351,6 +353,10 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(Name(), "IonCannon.Blast")) {
 			IonCannonBlast = TGet_Class(ini, Name(), "IonCannon.Blast", (AnimTypeClass *)NULL);
 			HasIonCannonBlast = true;
+		}
+		if (ini.Is_Present(Name(), "IonCannon.Beam")) {
+			IonCannonBeam = TGet_Class(ini, Name(), "IonCannon.Beam", (AnimTypeClass *)NULL);
+			HasIonCannonBeam = true;
 		}
 		IsMakesDisguise = ini.Get_Bool(Name(), "MakesDisguise", IsMakesDisguise);
 		if (IsWebby) {
@@ -733,6 +739,8 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IonCannonWarhead);
 	stream.Serialize(HasIonCannonBlast);
 	stream.Serialize(IonCannonBlast);
+	stream.Serialize(HasIonCannonBeam);
+	stream.Serialize(IonCannonBeam);
 	stream.Serialize(NukeFlashDuration);
 	stream.Serialize(IsMakesDisguise);
 	stream.Serialize(IsWoodDestroyer);

@@ -159,7 +159,7 @@ void IonBlastClass::AI(void)
 		Coord coord;
 
 		AnimTypeClass const * const blast = (Warhead != NULL && Warhead->HasIonCannonBlast) ? Warhead->IonCannonBlast : Rule->IonBlast;
-		AnimTypeClass const * const beam = Rule->IonBeam;
+		AnimTypeClass const * const beam = (Warhead != NULL && Warhead->HasIonCannonBeam) ? Warhead->IonCannonBeam : Rule->IonBeam;
 		WarheadTypeClass const * const warhead = (Warhead != NULL && Warhead->HasIonCannonWarhead) ? Warhead->IonCannonWarhead : Rule->IonCannonWarhead;
 		int const damage = (Warhead != NULL && Warhead->HasIonCannonDamage) ? Warhead->IonCannonDamage : Rule->IonCannonDamage;
 
