@@ -5,8 +5,8 @@
 ;   frames 60 to 300: "laser trail TestTrailRed" and "laser trail TestTrailHouse" lines while the tank drives east,
 ;              their points a little over 64 and 96 leptons apart, and no third trail of the tank.
 ;   frames 330 to 400: "laser trail TestTrailShell" lines a little over 32 leptons apart while the shell flies.
-;   frame 340: the lasers step lists trail segments: thickness 2 with inner 255,0,0, thickness 4 supported 1 in the
-;              player's house laser colour, and thickness 4 with inner 0,255,0.
+;   frame 120: the lasers step lists trail segments: thickness 2 with inner 255,0,0, thickness 4 supported 1 in the
+;              player's house laser colour. Frame 340 lists thickness 4 with inner 0,255,0 (the shell trail).
 ; Without the overlays no "laser trail" line appears.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-laser-trails.txt -Seconds 60 -Filter "AUTOTEST +laser|laser trail|Exception"
 10 art phobos-laser-trails.ini
@@ -15,6 +15,7 @@
 35 reveal
 40 grantunit MTNK 56 30
 60 move MTNK 64 30
+120 lasers
 320 enemy HTNK 67 30
 325 forceattack MTNK 67 30
 340 lasers

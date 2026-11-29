@@ -16,5 +16,5 @@
 41 enemy HTNK 63 30
 60 canfire MTNK 63 30
 80 blast TestBreakWH:1 63 30
-100 canfire MTNK 63 30
+100 canfire MTNK 62 29
 160 quit
