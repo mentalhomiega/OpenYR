@@ -2167,8 +2167,35 @@ void FootClass::Tiberium_Heal(void)
 }
 
 
+/// <summary>
+/// Leaves tiberium in up to five of the cells around where this object was destroyed (Ares TiberiumRemains): the tiberium of
+/// its own cell, else the first tiberium type, in each neighbouring cell that can take it, starting north and going clockwise.
+/// </summary>
+void FootClass::Spill_Tiberium(Coord const & where) const
+{
+	Cell const cell = where.As_Cell();
+	TiberiumType tib = Map[cell].Tiberium_Type_Here();
+	if (tib == TIBERIUM_NONE) {
+		tib = TiberiumType(0);
+	}
+	if (tib >= Tiberiums.Count()) {
+		return;
+	}
+	int placed = 0;
+	for (int face = FACING_FIRST; face < FACING_COUNT && placed < 5; face++) {
+		Cell const next = Adjacent_Cell(cell, (FacingType)face);
+		if (Map.In_Radar(next) && Map[next].Place_Tiberium(tib, 0)) {
+			placed++;
+		}
+	}
+}
+
+
 ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
+	// Where this object stands before the hit, for the tiberium it may leave when destroyed (Ares TiberiumRemains).
+	Coord const where = Center_Coord();
+
 	// A sonic warhead drives out a parasite eating this foot, and the attacker drops its target (FootClass::ReceiveDamage, 0x4D7330).
 	if (warhead != NULL && warhead->IsSonic && ParasiteEatingMe != NULL && ParasiteEatingMe->ParasiteImUsing) {
 		ParasiteEatingMe->ParasiteImUsing->Exit_Unit();
@@ -2186,6 +2213,11 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 
 	if (result == RESULT_ALREADY_DESTROYED) {
 		return(result);
+	}
+
+	bool const remains = TClass->TiberiumRemains >= 0 ? TClass->TiberiumRemains != 0 : (Rule->IsTiberiumHealEnabled && TClass->IsTiberiumHeal);
+	if (result == RESULT_DESTROYED && remains) {
+		Spill_Tiberium(where);
 	}
 
 	if (result != RESULT_NONE && Team) {

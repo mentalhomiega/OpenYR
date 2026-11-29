@@ -655,6 +655,7 @@ class FootClass : public TechnoClass
 		void Tiberium_Contact_Damage(void);
 		void Tiberium_Transmogrify(Coord const & where);
 		void Tiberium_Heal(void);
+		void Spill_Tiberium(Coord const & where) const;
 		virtual void Overrun_Square(Cell const & cell, bool threaten) {};
 		virtual int Current_Speed(void);
 		virtual void Approach_Target(void);

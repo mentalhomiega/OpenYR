@@ -474,6 +474,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	HarvesterShortScan(-1),
 	TiberiumProof(-1),
 	TiberiumTransmogrify(-1),
+	TiberiumRemains(-1),
 	IsCloakStop(false),
 	IsTrain(false),
 	IsDropship(false),
@@ -1339,6 +1340,9 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 		TiberiumProof = ini.Get_Bool(Name(), "TiberiumProof", false) ? 1 : 0;
 	}
 	TiberiumTransmogrify = ini.Get_Int(Name(), "TiberiumTransmogrify", TiberiumTransmogrify);
+	if (ini.Is_Present(Name(), "TiberiumRemains")) {
+		TiberiumRemains = ini.Get_Bool(Name(), "TiberiumRemains", false) ? 1 : 0;
+	}
 	IsImmuneToVeins = ini.Get_Bool(Name(), "ImmuneToVeins", IsImmuneToVeins);
 	if (ini.Is_Present(Name(), "ImmuneToEMP")) {
 		IsImmuneToEMP = ini.Get_Bool(Name(), "ImmuneToEMP", false);
@@ -2675,6 +2679,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HarvesterShortScan);
 	stream.Serialize(TiberiumProof);
 	stream.Serialize(TiberiumTransmogrify);
+	stream.Serialize(TiberiumRemains);
 	stream.Serialize(IsCloakStop);
 	stream.Serialize(IsTrain);
 	stream.Serialize(IsDropship);

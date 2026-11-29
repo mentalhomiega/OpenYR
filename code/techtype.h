@@ -1305,6 +1305,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		signed char TiberiumProof;
 		// TiberiumTransmogrify (Ares): this type's visceroid chance, below 0 for the [General] one.
 		int TiberiumTransmogrify;
+		// TiberiumRemains (Ares): 1 or 0 when written; -1 for TiberiumHeal when [General] TiberiumHealEnabled=yes, else no.
+		signed char TiberiumRemains;
 
 		/*
 		 * If this object must come to a halt before it may cloak again, then this flag will be
