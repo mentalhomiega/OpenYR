@@ -13885,6 +13885,16 @@ void TechnoClass::Scatter_Incoming_Infantry(void) const
 }
 
 
+// Plays the line for an object the local player has just detected, when the rules are Ares rules. The line is
+// EVA_CloakedUnitDetected or EVA_SubterraneanUnitDetected; stock evamd.ini has neither, so nothing is said without a mod's entry.
+static void Announce_Detected(DetectedType detected)
+{
+	if (Are_Ares_Rules()) {
+		Speak_Eva(detected == DETECTED_SUBTERRANEAN ? "EVA_SubterraneanUnitDetected" : "EVA_CloakedUnitDetected");
+	}
+}
+
+
 /// <summary>
 /// Keeps this object's blip in the right place on the radar.
 /// This routine is called as the object moves about. It works out where the object now
@@ -13914,10 +13924,12 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 
 	if (detected != DETECTED_NONE) {
 		// Gamemd raises this for any sensed object, whoever owns it; only a foot object inside a tube is skipped.
-		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7).
+		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7); Ares rules add one.
 		// SensorArray.Warn=no (Ares) keeps the event off, though the object still shows.
 		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST) && (TClass->IsSensorWarn || !Are_Ares_Rules())) {
-			Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
+			if (Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell())) {
+				Announce_Detected(detected);
+			}
 		}
 	}
 
