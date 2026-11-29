@@ -15,17 +15,16 @@
 #include "builtype.h"
 #include "ccini.h"
 #include "findmake.h"
+#include "namedtypes.h"
 #include "savestream.h"
-#include "strutil.h"
 #include "techtype.h"
 #include "weapon.h"
 
-#include <cstring>
 
 
 namespace {
 
-std::vector<ShieldTypeClass> ShieldTypes;
+NamedTypeList<ShieldTypeClass> ShieldTypes;
 
 // Respawn.Rate and SelfHealing.Rate are game minutes of 900 frames.
 int Get_Game_Minutes(CCINIClass const & ini, char const * section, char const * entry, int fallback)
@@ -146,90 +145,53 @@ void ShieldTypeClass::Serialize(SaveStreamClass & stream)
 
 int Shield_Type_Count(void)
 {
-	return((int)ShieldTypes.size());
+	return(ShieldTypes.Count());
 }
 
 
 ShieldTypeClass const * Shield_Type(int index)
 {
-	if (index < 0 || index >= (int)ShieldTypes.size()) {
-		return(nullptr);
-	}
-	return(&ShieldTypes[index]);
+	return(ShieldTypes.Get(index));
 }
 
 
 int Find_Or_Add_Shield_Type(char const * name)
 {
-	if (name == nullptr || *name == '\0' || stricmp(name, "none") == 0 || stricmp(name, "<none>") == 0) {
-		return(-1);
-	}
-	for (int index = 0; index < (int)ShieldTypes.size(); index++) {
-		if (stricmp(ShieldTypes[index].Name.c_str(), name) == 0) {
-			return(index);
-		}
-	}
-	ShieldTypes.emplace_back(name);
-	return((int)ShieldTypes.size() - 1);
+	return(ShieldTypes.Find_Or_Add(name));
 }
 
 
 int Get_Shield_Type(CCINIClass const & ini, char const * section, char const * entry, int fallback)
 {
-	std::string const value = ini.Get_String(section, entry);
-	if (value.empty()) {
-		return(fallback);
-	}
-	return(Find_Or_Add_Shield_Type(value.c_str()));
+	return(ShieldTypes.Get_One(ini, section, entry, fallback));
 }
 
 
 std::vector<int> Get_Shield_Type_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
 {
-	std::string const value = ini.Get_String(section, entry);
-	if (value.empty()) {
-		return(fallback);
-	}
-	std::vector<int> list;
-	for (std::string const & name : Split_List(value, ',', TRIM_SPACE_TAB, true)) {
-		int const index = Find_Or_Add_Shield_Type(name.c_str());
-		if (index >= 0) {
-			list.push_back(index);
-		}
-	}
-	return(list);
+	return(ShieldTypes.Get_List(ini, section, entry, fallback));
 }
 
 
 void Declare_Shield_Types(CCINIClass const & ini)
 {
-	static char const * const SECTION = "ShieldTypes";
-	int const count = ini.Entry_Count(SECTION);
-	for (int index = 0; index < count; index++) {
-		char const * const entry = ini.Get_Entry(SECTION, index);
-		if (entry == nullptr) {
-			continue;
-		}
-		Find_Or_Add_Shield_Type(ini.Get_String(SECTION, entry).c_str());
-	}
+	ShieldTypes.Declare(ini, "ShieldTypes");
 }
 
 
 void Read_Shield_Types(CCINIClass const & ini)
 {
-	for (ShieldTypeClass & type : ShieldTypes) {
-		type.Read_INI(ini);
-	}
+	ShieldTypes.Read_All(ini);
 }
 
 
 void Clear_Shield_Types(void)
 {
-	ShieldTypes.clear();
+	ShieldTypes.Clear();
 }
 
 
 void Serialize_Shield_Types(SaveStreamClass & stream)
 {
-	stream.Serialize(ShieldTypes);
+	ShieldTypes.Serialize(stream);
 }

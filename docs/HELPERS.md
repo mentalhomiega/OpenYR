@@ -345,6 +345,7 @@ a default and returns it when the section or entry is missing.
 | `PhobosRules::FrameTimer` | `phobosrules.h` | A countdown in game frames that can be paused and resumed and is saved as two ints; a stopped timer that resumes completes at once, as Phobos timers do. |
 | `PhobosRules::Saturating_Multiply(value, factor)` | `phobosrules.h` | An int times a double, held inside the range of an int. |
 | `PhobosRules::Shield_Amount(value, strength)` | `phobosrules.h` | The points a Phobos percentage-or-absolute amount stands for: a share of the strength for -1 to 1, else the number itself. |
+| `NamedTypeList<T>` | `namedtypes.h` | Types of one kind that a list section declares and keys name by number, held by value: find or add by name, read one name or a list, read every section, save. |
 | `Shield_Type(index)`, `Get_Shield_Type`, `Get_Shield_Type_List` | `shieldtype.h` | A Phobos shield type by number, and the readers for a `ShieldType` name or a list of them, which add a type the rules have not listed. |
 | `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |
 | `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |
