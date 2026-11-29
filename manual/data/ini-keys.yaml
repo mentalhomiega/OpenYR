@@ -31419,6 +31419,23 @@ Message.Capture:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Message.Color:
+  key: Message.Color
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: null
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
 Message.Detected:
   key: Message.Detected
   scopes:

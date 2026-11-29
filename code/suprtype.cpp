@@ -365,6 +365,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		Keys.MessageInsufficientFunds = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.InsufficientFunds"), Keys.MessageInsufficientFunds);
 		Keys.MessageCannotFire = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.CannotFire"), Keys.MessageCannotFire);
 		Keys.MessageFirerColor = ini.Get_Bool(IniName, "Message.FirerColor", Keys.MessageFirerColor);
+		Keys.MessageColor = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.Color"), Keys.MessageColor);
 		Keys.TextHold = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Hold"), Keys.TextHold);
 		Keys.TextReady = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Ready"), Keys.TextReady);
 		Keys.TextCharging = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Charging"), Keys.TextCharging);

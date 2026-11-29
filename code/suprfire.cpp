@@ -365,15 +365,14 @@ void SuperClass::Speak_Activated(char const * builtin) const
 
 
 /// <summary>
-/// Prints a string table label to the local player in the colour Message.FirerColor selects.
+/// Prints a string table label to the local player in the colour Message.FirerColor or Message.Color selects.
 /// </summary>
 void SuperClass::Show_Message(std::string const & label) const
 {
 	if (label.empty() || Is_None(label)) {
 		return;
 	}
-	HouseClass const * colour = (Class->Keys.MessageFirerColor && House != NULL) ? House : PlayerPtr;
-	int const scheme = colour != NULL ? House_Display_Scheme(colour) : 3;
+	int const scheme = Class->Keys.Message_Scheme(House);
 	std::string const text = Fetch_String_UTF8(label.c_str());
 	Session.Messages.Add_Message(NULL, 0, text.c_str(), scheme, TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
 }

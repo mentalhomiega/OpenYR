@@ -4524,7 +4524,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			}
 			if (!announce.MessageDetected.empty() && !SuperRules::Same(announce.MessageDetected, "none")) {
 				std::string const text = Fetch_String_UTF8(announce.MessageDetected.c_str());
-				Session.Messages.Add_Message(NULL, 0, text.c_str(), House_Display_Scheme(announce.MessageFirerColor ? House : PlayerPtr), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
+				Session.Messages.Add_Message(NULL, 0, text.c_str(), announce.Message_Scheme(House), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
 			}
 		}
 	}
