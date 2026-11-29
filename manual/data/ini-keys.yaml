@@ -8533,6 +8533,24 @@ CameraRange:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+CampaignListSize:
+  key: CampaignListSize
+  scopes:
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: UISettings
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: CampaignListSize
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 CampaignMoneyDeltaEasy:
   key: CampaignMoneyDeltaEasy
   scopes:

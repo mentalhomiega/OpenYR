@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "campaignlistrules.h"
 #include "ui/uiscreen.h"
 
 #include <memory>
@@ -39,6 +40,9 @@ struct UICampaignState
 	// Whether any entry has a summary, which gives the screen room to show the selected entry's, and that summary's text.
 	bool HasSummary = false;
 	std::string SummaryText;
+
+	// The height of the list in the screen's units.
+	int ListHeight = CampaignListRules::STOCK_LIST_HEIGHT;
 };
 
 

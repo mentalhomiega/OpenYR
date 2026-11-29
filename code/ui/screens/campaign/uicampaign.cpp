@@ -87,7 +87,11 @@ class UICampaignViewClass : public UIRmlViewClass
 				return;
 			}
 
-			int const height = CampaignListRules::Dialog_Height(CampaignListRules::STOCK_LIST_HEIGHT, Data.State.HasSummary);
+			int const height = CampaignListRules::Dialog_Height(Data.State.ListHeight, Data.State.HasSummary);
+			Rml::Element * list = Document()->GetElementById("campaigns");
+			if (list != nullptr && Data.State.ListHeight != CampaignListRules::STOCK_LIST_HEIGHT) {
+				list->SetProperty("height", std::to_string(Data.State.ListHeight) + "dp");
+			}
 			if (height != CampaignListRules::STOCK_DIALOG_HEIGHT) {
 				dialog->SetProperty("height", std::to_string(height) + "dp");
 				dialog->SetProperty("margin-top", std::to_string(-(height / 2)) + "dp");

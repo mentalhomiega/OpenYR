@@ -13,6 +13,7 @@
 #include "_ui.h"
 #include "_uicontrol.h"
 #include "campaign.h"
+#include "campaignlistrules.h"
 #include "campaignname.hh"
 #include "csf.h"
 #include "data.h"
@@ -55,6 +56,7 @@ void UI_Campaign_State(UICampaignState & state)
 	}
 
 	state.DifficultyNames = UI_Difficulty_Names();
+	state.ListHeight = CampaignListRules::List_Height(UIControls.CampaignListSize, UIControls.IsShowSummary);
 
 	state.Difficulty = Options.Difficulty;
 

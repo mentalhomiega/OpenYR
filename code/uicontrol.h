@@ -157,6 +157,9 @@ class UIControlsClass
 		// Whether the campaign list shows a campaign's summary under the difficulty (Ares ShowSummary).
 		bool IsShowSummary = true;
 
+		// The rows the campaign list shows without scrolling, or 0 to keep the screen's own height (Ares CampaignListSize).
+		int CampaignListSize = 0;
+
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;
 		std::vector<std::string> MultiplayerCommandBarButtons;
