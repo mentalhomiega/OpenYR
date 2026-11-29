@@ -14340,6 +14340,24 @@ Degrade.Enabled:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Degrade.Percentage:
+  key: Degrade.Percentage
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: RulesClass
+      member: DegradePercentage
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Delay:
   key: Delay
   scopes:
