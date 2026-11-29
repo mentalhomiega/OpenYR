@@ -487,7 +487,12 @@ Cell SlaveManagerClass::Deploy_Cell(Cell ore) const
 /// </summary>
 bool SlaveManagerClass::Should_Wake_Up(void) const
 {
-	if (Owner == NULL || Owner->RTTI != RTTI_UNIT || MinerStatus != MINER_IDLE || Frame - MinerTimer <= Rule->SlaveMinerKickFrameDelay) {
+	if (Owner == NULL || Owner->RTTI != RTTI_UNIT || MinerStatus != MINER_IDLE) {
+		return(false);
+	}
+	// Harvester.KickDelay (Ares): the vehicle type's own delay, where -1 leaves the miner to its player.
+	UnitTypeClass const * type = static_cast<UnitClass const *>(Owner)->Class;
+	if (!EconomyRules::Kick_Due(Frame - MinerTimer, Rule->SlaveMinerKickFrameDelay, type->HasHarvesterKickDelay, type->HarvesterKickDelay)) {
 		return(false);
 	}
 	if (!Owner->House->Is_Human_Player()) {

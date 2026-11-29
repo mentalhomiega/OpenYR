@@ -134,6 +134,8 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	HunterSeekerAscentSpeed(-1),
 	HunterSeekerEmergeSpeed(-1),
 	HarvesterTooFarDistance(-1),
+	HasHarvesterKickDelay(false),
+	HarvesterKickDelay(0),
 	IsSmallVisceroid(false),
 	IsLargeVisceroid(false),
 	IsCarriesCrate(false),
@@ -433,6 +435,10 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		HunterSeekerAscentSpeed = ini.Get_Int(Name(), "HunterSeeker.AscentSpeed", HunterSeekerAscentSpeed);
 		HunterSeekerEmergeSpeed = ini.Get_Int(Name(), "HunterSeeker.EmergeSpeed", HunterSeekerEmergeSpeed);
 		HarvesterTooFarDistance = ini.Get_Int(Name(), "Harvester.TooFarDistance", HarvesterTooFarDistance);
+		if (ini.Is_Present(Name(), "Harvester.KickDelay")) {
+			HasHarvesterKickDelay = true;
+			HarvesterKickDelay = ini.Get_Int(Name(), "Harvester.KickDelay", HarvesterKickDelay);
+		}
 
 		HalfDamageSmokeLocation = ini.Get_Point(Name(), "HalfDamageSmokeLocation", HalfDamageSmokeLocation);
 
@@ -707,6 +713,8 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HunterSeekerAscentSpeed);
 	stream.Serialize(HunterSeekerEmergeSpeed);
 	stream.Serialize(HarvesterTooFarDistance);
+	stream.Serialize(HasHarvesterKickDelay);
+	stream.Serialize(HarvesterKickDelay);
 	stream.Serialize(IsSmallVisceroid);
 	stream.Serialize(IsLargeVisceroid);
 	stream.Serialize(IsCarriesCrate);

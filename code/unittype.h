@@ -169,6 +169,11 @@ class UnitTypeClass : public TechnoTypeClass
 		// for [General] ChronoHarvTooFarDistance or HarvesterTooFarDistance.
 		int HarvesterTooFarDistance;
 
+		// Harvester.KickDelay (Ares): for a slave miner, the idle frames before it wakes on its own, -1 for never; read only when
+		// written, as -1 is a setting here.
+		bool HasHarvesterKickDelay;
+		int HarvesterKickDelay;
+
 		/*
 		 * If this type is the small visceroid, then this flag will be true. A small
 		 * visceroid crawls where it pleases, walks through others of its own kind, and

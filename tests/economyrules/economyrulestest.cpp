@@ -188,6 +188,17 @@ void Test_Harvester_Cells(void)
 	Check(EconomyRules::Harvester_Cells(0, 32 * 256) == 0, "a type key of 0 is a distance of 0");
 }
 
+
+void Test_Kick_Due(void)
+{
+	Check(!EconomyRules::Kick_Due(300, 300, false, 0), "with no type key the miner waits out SlaveMinerKickFrameDelay");
+	Check(EconomyRules::Kick_Due(301, 300, false, 0), "and wakes the frame after");
+	Check(EconomyRules::Kick_Due(51, 300, true, 50), "a type key replaces the [General] delay");
+	Check(!EconomyRules::Kick_Due(50, 300, true, 50), "and is waited out in full");
+	Check(!EconomyRules::Kick_Due(100000, 300, true, -1), "a type key of -1 never wakes the miner");
+	Check(EconomyRules::Kick_Due(1, 300, true, 0), "a type key of 0 wakes it after one idle frame");
+}
+
 }
 
 
@@ -200,6 +211,7 @@ int main(void)
 	Test_Difficulty_Entry();
 	Test_Harvester_Target();
 	Test_Harvester_Cells();
+	Test_Kick_Due();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

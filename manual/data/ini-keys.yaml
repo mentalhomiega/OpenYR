@@ -22745,6 +22745,23 @@ Harvester:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Harvester.KickDelay:
+  key: Harvester.KickDelay
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: UnitTypeClass
+      member: HarvesterKickDelay
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 Harvester.LongScan:
   key: Harvester.LongScan
   scopes:

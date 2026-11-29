@@ -64,4 +64,14 @@ namespace EconomyRules
 	{
 		return(type_cells >= 0 ? type_cells : rule_leptons / 256);
 	}
+
+	// Whether an idle mobile slave miner is due to wake after idle_frames: past the vehicle type's Harvester.KickDelay when it
+	// writes one, where a value below 0 never wakes it (Ares), else past [General] SlaveMinerKickFrameDelay.
+	inline bool Kick_Due(int idle_frames, int rule_delay, bool type_set, int type_delay)
+	{
+		if (type_set) {
+			return(type_delay >= 0 && idle_frames > type_delay);
+		}
+		return(idle_frames > rule_delay);
+	}
 }
