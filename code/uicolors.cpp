@@ -11,12 +11,16 @@
 
 #include "uicolors.h"
 
+#include "_palette.h"
 #include "ccini.h"
+#include "palette.h"
 
 
 namespace {
 
 char const * const UI_SETTINGS = "UISettings";
+
+int ActiveEntry = -1;
 
 // Sets the color to what the key names; a section without the key leaves it as it was.
 void Read_Color(CCINIClass const & ini, char const * key, std::optional<RGBClass> & color)
@@ -36,4 +40,26 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 {
 	Read_Color(ini, "Color.Border1", Border1);
 	Read_Color(ini, "Color.Border2", Border2);
+	Read_Color(ini, "Color.Text", Text);
+}
+
+
+UITextColorScope::UITextColorScope(std::optional<RGBClass> const & color) :
+	Previous(ActiveEntry)
+{
+	if (color.has_value()) {
+		ActiveEntry = GamePalette.Closest_Color(*color);
+	}
+}
+
+
+UITextColorScope::~UITextColorScope()
+{
+	ActiveEntry = Previous;
+}
+
+
+int UITextColorScope::Entry(void)
+{
+	return(ActiveEntry);
 }

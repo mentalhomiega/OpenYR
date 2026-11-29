@@ -58,6 +58,7 @@
 
 #include "_convert.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "convert.h"
 #include "data.h"
 #include "dialog.h"
@@ -65,6 +66,7 @@
 #include "font.h"
 #include "language/language.h"
 #include "scheme.h"
+#include "uicontrol.h"
 #include "vector.h"
 #include "wwmouse.h"
 
@@ -763,6 +765,7 @@ void ListClass::Draw_Entry(int index, int x, int y, int width, int selected)
 {
 	TextPrintType flags = TextFlags;
 	int scheme = GadgetClass::Get_Color_Scheme();
+	UITextColorScope const color(UIControls.DialogColors.Text_For(UI_CONTROL_LIST));
 
 	if (selected) {
 		flags = TextPrintType(flags | TPF_BRIGHT_COLOR);

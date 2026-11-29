@@ -1,0 +1,55 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// Holds the dialog color choices in uicolors.h to what the UI file page describes: which color a control's text, selection
+// and disabled text take when the file sets a default, a color for the kind of control, or both.
+//
+// Needs no game data.
+
+#include "uicolors.h"
+
+#include <cstdio>
+
+namespace {
+
+int Failures = 0;
+int Checked = 0;
+
+
+void Check(bool passed, char const * what)
+{
+	Checked++;
+	if (!passed) {
+		Failures++;
+		std::printf("FAILED: %s\n", what);
+	}
+}
+
+
+void Test_Default_Text(void)
+{
+	UIDialogColorsType colors;
+	Check(!colors.Text_For(UI_CONTROL_BUTTON).has_value(), "no key leaves the text to its scheme");
+
+	colors.Text = RGBClass(1, 2, 3);
+	Check(colors.Text_For(UI_CONTROL_BUTTON) == RGBClass(1, 2, 3), "Color.Text colors a button's text");
+	Check(colors.Text_For(UI_CONTROL_EDIT) == RGBClass(1, 2, 3), "Color.Text colors an edit box's text");
+	Check(!colors.Text_For(UI_CONTROL_OBSERVER).has_value(), "Color.Text leaves an observer dropdown alone");
+}
+
+}
+
+
+int main(void)
+{
+	Test_Default_Text();
+
+	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
+	return(Failures == 0 ? 0 : 1);
+}

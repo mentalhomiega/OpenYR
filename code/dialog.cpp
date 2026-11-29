@@ -47,6 +47,7 @@
 
 #include "dialog.h"
 
+#include "_convert.h"
 #include "_font.h"
 #include "_surface.h"
 #include "_uicontrol.h"
@@ -57,6 +58,7 @@
 #include "lightcon.h"
 #include "scheme.h"
 #include "surface.h"
+#include "uicolors.h"
 #include "uicontrol.h"
 #include "utf8.h"
 #include "vector.h"
@@ -300,7 +302,8 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 	**	A gradient font always requires special fixups for the palette
 	*/
 	int point = (flag & (TextPrintType)0x000F);
-	if (/*point == TPF_VCR ||*/ point == TPF_6PT_GRAD || point == TPF_METAL12 || point == TPF_EFNT /*|| point == TPF_TYPE*/) {
+	bool const gradient = /*point == TPF_VCR ||*/ point == TPF_6PT_GRAD || point == TPF_METAL12 || point == TPF_EFNT /*|| point == TPF_TYPE*/;
+	if (gradient) {
 
 		/*
 		** If a gradient palette is specified, copy the remap table directly, otherwise
@@ -336,6 +339,17 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 		if (flag & TPF_BRIGHT_COLOR) {
 			forecolor = scheme->Bright;
 			memset(&fontpalette[4], scheme->BrightColor, 12);
+		}
+	}
+
+	// A dialog color from the UI file (Ares Color.*) replaces the scheme's, which the normal drawer then converts.
+	ConvertClass const * converter = scheme->Converter;
+	int const forced = UITextColorScope::Entry();
+	if (forced >= 0) {
+		forecolor = forced;
+		converter = NormalDrawer;
+		if (gradient) {
+			memset(&fontpalette[4], forced, 12);
 		}
 	}
 
@@ -412,7 +426,7 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 
 		fontpalette[fore] = forecolor;
 		fontpalette[TBLACK] = back;
-		_point = font->Print(text, surface, rect, _point, *scheme->Converter, fontpalette);
+		_point = font->Print(text, surface, rect, _point, *converter, fontpalette);
 	}
 	return(_point);
 }

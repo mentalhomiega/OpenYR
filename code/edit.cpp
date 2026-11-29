@@ -44,12 +44,14 @@
 
 #include "_keyboar.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "dialog.h"
 #include "dsurface.h"
 #include "font.h"
 #include "globals.h"
 #include "keyboard.h"
 #include "scheme.h"
+#include "uicontrol.h"
 #include "utf8.h"
 #include "vector.h"
 
@@ -339,6 +341,7 @@ void EditClass::Draw_Background(void)
  *=============================================================================================*/
 void EditClass::Draw_Text(char const * text)
 {
+	UITextColorScope const color(UIControls.DialogColors.Text_For(Color_Kind()));
 	TextPrintType flags;
 
 	if (Has_Focus()) {

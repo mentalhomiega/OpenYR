@@ -42,6 +42,7 @@
 #include "textbtn.h"
 
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "data.h"
 #include "dialog.h"
 #include "font.h"
@@ -49,6 +50,7 @@
 #include "lightcon.h"
 #include "scheme.h"
 #include "surface.h"
+#include "uicontrol.h"
 #include "vector.h"
 
 /***********************************************************************************************
@@ -318,6 +320,7 @@ void TextButtonClass::Draw_Background(void)
 void TextButtonClass::Draw_Text(char const * text)
 {
 	int scheme = GadgetClass::Get_Color_Scheme();
+	UITextColorScope const color(UIControls.DialogColors.Text_For(UI_CONTROL_BUTTON));
 
 	/*
 	**	Display the text.
