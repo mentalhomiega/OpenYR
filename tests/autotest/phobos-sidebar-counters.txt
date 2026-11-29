@@ -1,0 +1,27 @@
+; The power surplus and harvester counters beside the credits. The overlay phobos-sidebar-counters-uimd.ini turns both on. The
+; player gets a power plant (GAPOWR), a barracks (GAPILE, which uses power) and a War Miner, then loses the plant.
+; Expected, from the sidecounters lines: at frame 60 the power counter shows the plant's surplus after the barracks and refinery use,
+; with a plus sign and green while the use is at most 75% of the output; the harvester counter shows 0/0 in red (no miner yet). At
+; frame 300 the harvester counter shows 1/1 in green while the miner works, or 0/1 in red when it idles. After the plant is killed
+; (frame 330) the power counter shows a negative number in red. After the miner is killed (frame 380) the harvester counter shows 0/0.
+; The ScreenCapture lines write pictures to look at: in the classic interface the numbers sit at the left and right ends of the
+; credit strip, in the modern one along the bottom of the radar.
+; Run, classic: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-sidebar-counters.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST   sidecounter|Exception"
+; Run, modern: the same with -Settings "[Options]`r`nInterfaceStyle=Modern"
+10 uimd phobos-sidebar-counters-uimd.ini
+30 reveal
+31 view 80 46
+40 own GAPOWR 91 40
+41 own GAPILE 91 46
+50 own GAREFN 91 52
+60 sidecounters
+61 command ScreenCapture
+70 own HARV 96 56
+300 sidecounters
+301 command ScreenCapture
+310 kill GAPOWR
+330 sidecounters
+331 command ScreenCapture
+340 kill HARV
+380 sidecounters
+381 quit

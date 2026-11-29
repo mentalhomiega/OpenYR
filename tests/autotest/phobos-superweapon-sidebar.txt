@@ -1,0 +1,38 @@
+; The Phobos superweapon sidebar draws the player's superweapon cameos in columns at the left of the map. The overlay
+; phobos-superweapon-sidebar-uimd.ini turns it on with at most two cameos in the first column, rectangle columns and 4 pixels between
+; them; phobos-superweapon-sidebar.ini keeps the Iron Curtain out of it and enables the hotkeys. The player is given the Iron Curtain,
+; the Chronosphere and the Spy Plane, and an infantryman stands selected to show that clicks on the column do not reach the map.
+; Expected, in this order:
+;   superbar        enabled 1 shown 1 count 2: the Chronosphere and the Spy Plane (the Iron Curtain is not allowed), at the same x and 48
+;                   pixels apart in y.
+;   modes           targeting 0.
+;   superbarclick 0 then modes: targeting 1 (the first cameo started aiming) and E1 no longer selected, as for a click on its tab cameo.
+;   superbarclick 0 1 (a right click), then modes: targeting 0.
+;   ToggleSuperWeaponSidebar, then superbar: shown 0 and count 2; the command again, then superbar: shown 1.
+;   SuperWeaponSidebarFire2 then modes: targeting 1 (the second listed weapon started aiming).
+; The ScreenCapture lines write pictures: the first shows two cameos at the top left, the second (cameos hidden) shows none.
+; Run, classic: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-superweapon-sidebar.txt -Width 1280 -Height 720 -Seconds 60 -Filter "AUTOTEST   (superbar|modes)|AUTOTEST modes|Exception"
+; Run, modern: the same with -Settings "[Options]`r`nInterfaceStyle=Modern"
+10 rules phobos-superweapon-sidebar.ini
+11 uimd phobos-superweapon-sidebar-uimd.ini
+20 command CenterBase
+30 grant IronCurtainSpecial
+31 grant ChronoSphereSpecial
+32 grant SpyPlaneSpecial
+33 grantunit E1 56 40
+60 superbar
+61 command ScreenCapture
+70 select E1
+71 modes
+80 superbarclick 0
+90 modes
+100 superbarclick 0 1
+110 modes
+120 command ToggleSuperWeaponSidebar
+130 superbar
+131 command ScreenCapture
+140 command ToggleSuperWeaponSidebar
+150 superbar
+160 command SuperWeaponSidebarFire2
+170 modes
+200 quit
