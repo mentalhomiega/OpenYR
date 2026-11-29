@@ -19,6 +19,7 @@
 #include "globals.h"
 #include "house.h"
 #include "interceptor.h"
+#include "phobosobject.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "techno.h"
@@ -44,17 +45,6 @@ struct CritScope {
 bool Crit_In_Progress(WarheadTypeClass const * warhead)
 {
 	return(std::find(CritsInProgress.begin(), CritsInProgress.end(), warhead) != CritsInProgress.end());
-}
-
-
-// The firer's damage multiplier from its house, its own bias, attached effects and veteran firepower.
-double Firer_Damage_Multiplier(TechnoClass const * firer)
-{
-	double multiplier = firer->House->FirepowerBias * firer->FirepowerBias * firer->AttachedEffects.Firepower_Multiplier();
-	if (firer->Has_Ability(ABILITY_FIREPOWER)) {
-		multiplier *= Rule->VeteranCombat;
-	}
-	return(multiplier);
 }
 
 

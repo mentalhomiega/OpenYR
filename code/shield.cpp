@@ -20,6 +20,7 @@
 #include "globals.h"
 #include "house.h"
 #include "ovrlight.h"
+#include "phobosobject.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -41,40 +42,6 @@ bool Shield_Types_Allow(std::vector<int> const & types, std::vector<int> const &
 	return(list.empty() || std::find(list.begin(), list.end(), type) != list.end());
 }
 
-
-// Whether the warhead does anything to the object's owner, judged by its AffectsAllies, AffectsOwner and AffectsEnemies.
-bool Warhead_Affects_House(WarheadTypeClass const * warhead, TechnoClass const * owner, HouseClass const * attacker)
-{
-	if (attacker == NULL) {
-		return(true);
-	}
-	bool const allied = owner->House->Is_Ally(attacker);
-	if (WarheadRules::Warhead_Spares_House(owner->House == attacker, allied, warhead->IsAffectsOwner, warhead->IsAffectsAllies)) {
-		return(false);
-	}
-	return(warhead->IsAffectsEnemies || allied);
-}
-
-
-// One entry of an animation list at random from the sync generator, played at the object's centre.
-void Play_Random_Anim(TypeList<AnimTypeClass const *> const & anims, TechnoClass const * owner)
-{
-	if (anims.Count() > 0) {
-		new AnimClass(anims[Scen->RandomNumber(0, anims.Count() - 1)], owner->Center_Coord());
-	}
-}
-
-
-// The armor multiplier of the object for ApplyArmorMult: its house's for its kind, its ArmorBias, its attached effects
-// and its veteran armor.
-double Damage_Armor_Multiplier(TechnoClass const * owner)
-{
-	double multiplier = owner->House->Country_Armor_Multiplier(owner->TClass) * owner->ArmorBias * owner->AttachedEffects.Armor_Multiplier();
-	if (owner->Has_Ability(ABILITY_STRONGER)) {
-		multiplier *= Rule->VeteranArmor;
-	}
-	return(multiplier);
-}
 
 }
 
@@ -368,11 +335,7 @@ void ShieldClass::Update_Online(TechnoClass const * owner)
 	if (!Type()->IsPowered) {
 		return;
 	}
-	bool online = !owner->IsDeactivated && owner->StunDuration <= 0;
-	BuildingClass const * const building = owner->As_BuildingClass();
-	if (online && building != NULL) {
-		online = building->Is_Powered_On();
-	}
+	bool const online = Phobos_Powered_Online(owner);
 	IsOnline = online;
 	if (!online) {
 		Running_Timer().Pause(Frame);
