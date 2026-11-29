@@ -94,6 +94,7 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "building.h"
@@ -634,8 +635,16 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						break;
 
 					case 5:
-						// Yuri's Revenge takes the second entry of [Animations] for electrocution.
-						deathanim = AnimTypes.Count() > ANIM_ELECT_DIE ? AnimTypes[ANIM_ELECT_DIE] : NULL;
+						// InfantryElectrocuted names the animation; Ares rules then look for ELECTRO, and Yuri's Revenge
+						// takes the second entry of [Animations].
+						deathanim = Rule->InfantryElectrocuted;
+						if (deathanim == NULL && Are_Ares_Rules()) {
+							AnimType const named = AnimTypeClass::From_Name("ELECTRO");
+							deathanim = named != ANIM_NONE ? AnimTypes[named] : NULL;
+						}
+						if (deathanim == NULL) {
+							deathanim = AnimTypes.Count() > ANIM_ELECT_DIE ? AnimTypes[ANIM_ELECT_DIE] : NULL;
+						}
 						break;
 
 					case 6:

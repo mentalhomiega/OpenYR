@@ -25218,6 +25218,24 @@ InfantryCostBonus:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+InfantryElectrocuted:
+  key: InfantryElectrocuted
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: RulesClass
+      member: InfantryElectrocuted
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 InfantryExplode:
   key: InfantryExplode
   scopes:

@@ -619,6 +619,7 @@ RulesClass::RulesClass(void) :
 	InfantryVirus(NULL),
 	InfantryMutate(NULL),
 	InfantryBrute(NULL),
+	InfantryElectrocuted(NULL),
 	AtmosphereEntry(NULL),
 	PrerequisitePower(),
 	PrerequisiteFactory(),
@@ -1405,6 +1406,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		InfantryVirus = TGet_Class(ini, YR_GENERAL, "InfantryVirus", InfantryVirus);
 		InfantryMutate = TGet_Class(ini, AUDIOVISUAL, "InfantryMutate", InfantryMutate);
 		InfantryBrute = TGet_Class(ini, AUDIOVISUAL, "InfantryBrute", InfantryBrute);
+		InfantryElectrocuted = TGet_Class(ini, AUDIOVISUAL, "InfantryElectrocuted", InfantryElectrocuted);
 		AtmosphereEntry = TGet_Class(ini, AUDIOVISUAL, "AtmosphereEntry", AtmosphereEntry);
 		GateUpSound = ini.Get_VocType(AUDIOVISUAL, "GateUp", GateUpSound);
 		SpySatActivationSound = ini.Get_VocType(AUDIOVISUAL, "SpySatActivationSound", SpySatActivationSound);
@@ -3508,6 +3510,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InfantryVirus);
 	stream.Serialize(InfantryMutate);
 	stream.Serialize(InfantryBrute);
+	stream.Serialize(InfantryElectrocuted);
 	stream.Serialize(AtmosphereEntry);
 	stream.Serialize(PrerequisitePower);
 	stream.Serialize(PrerequisiteFactory);
@@ -4194,6 +4197,7 @@ void RulesClass::Detach(AbstractClass const * target, bool all)
 	Detach_Pointer(target, InfantryVirus);
 	Detach_Pointer(target, InfantryMutate);
 	Detach_Pointer(target, InfantryBrute);
+	Detach_Pointer(target, InfantryElectrocuted);
 	Detach_Pointer(target, IonBlast);
 	Detach_Pointer(target, IronCurtainInvokeAnim);
 	Detach_Pointer(target, NukeTakeOff);

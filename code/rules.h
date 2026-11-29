@@ -779,6 +779,10 @@ class RulesClass
 		AnimTypeClass const * InfantryMutate;
 		AnimTypeClass const * InfantryBrute;
 
+		// InfantryElectrocuted (Ares): the animation for a soldier killed by a warhead whose InfDeath is 5, or NULL for the
+		// ELECTRO animation and then the second of [Animations].
+		AnimTypeClass const * InfantryElectrocuted;
+
 		/*
 		 * This is the animation of a drop pod burning its way down through the atmosphere,
 		 * played on the pod as it appears above the map.
