@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 90 of 106 (85%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 95 of 106 (90%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 43 of 51 (84%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 519 of 2205 (23.5%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 560 of 2205 (25.4%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -35,6 +35,11 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | No manual move | `NoManualMove` | autotest `phobos-nomanualmove` | not yet |
 | AreaFire target | `AreaFire.Target` | unit `phobosrules`; autotest `phobos-areafire-target` | not yet |
 | Open-topped range | `OpenTopped.IgnoreRangefinding` (type and `[General]`) | autotest `phobos-opentopped-range` | not yet |
+| Warhead-launched superweapons | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors`, `LaunchSW.IgnoreDesignators` | autotest `phobos-launch-sw` | not yet |
+| Ground line of fire | `SubjectToGround` | autotest `phobos-subject-to-ground` | not yet |
+| Anim-to-unit | all 15 `CreateUnit.*` keys | autotest `phobos-create-unit` | not yet |
+| Combat alerts | all 17 `CombatAlert.*` keys | autotest `phobos-combat-alert` | not yet |
+| Transport unloading | `NoQueueUpToUnload`, `AmphibiousUnload` (`[General]` and vehicle types) | autotests `phobos-unload`, `phobos-unload-amphibious` | not yet |
 | Superweapon sidebar | `SuperWeaponSidebar` and `.Pyramid`, `.Interval`, `.LeftOffset`, `.CameoHeight`, `.Max`, `.MaxColumns` (`uimd.ini` `[Sidebar]`), `SuperWeaponSidebar.AllowByDefault`, `SuperWeaponSidebarKeysEnabled`, `ToggleSuperWeaponSidebarKeyEnabled`, the Side `.OnPCX`, `.OffPCX`, `.TopPCX`, `.CenterPCX`, `.BottomPCX`, the superweapon `SuperWeaponSidebar.Allow`, `.PriorityHouses`, `.RequiredHouses` | unit `superbarlayout`; autotests `phobos-superweapon-sidebar`, `phobos-superweapon-sidebar-off` | not yet |
 | Sidebar counters | `PowerDelta.Show`, `.ConditionYellow`, `.ConditionRed`, `HarvesterCounter.Show`, `.Label`, `.ConditionYellow`, `.ConditionRed` (`uimd.ini` `[Sidebar]`) | autotest `phobos-sidebar-counters` | not yet |
 | Sidebar order | `CameoPriority` (type and superweapon), `SortCameoByName` | autotest `phobos-cameo-priority` | not yet |
@@ -110,9 +115,9 @@ Known differences from Phobos:
 Findings outside the Phobos keys:
 
 - Gedo's laser trail art (`[SMELMISL]`) is not set on any projectile, so laser trails change nothing in Gedo yet; the art keys are read, so a mod that sets `LaserTrail.Types` gets them.
-- `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter` and `AmphibiousUnload` (all on in Gedo's `[General]`) wait on the stock unload and boarding paths. Phobos changes gamemd's checks in `UnitClass::Mission_Unload` (0x73D630), `TechnoClass::CanDeploySlashUnload` (0x70107A) and the boarding radio handler (0x73796B), but the engine's unload is the older queue-and-door sequence and has no water check at those points. Matching the stock behaviour first needs runtime comparison.
+- `NoQueueUpToEnter` and `AmphibiousEnter` (on in Gedo's `[General]`) are not read. They change gamemd's boarding path (the radio handler at 0x73796B, `FootClass::Update` and the `Mission_Enter` link checks); the engine's boarding is the older radio sequence, and it has no water check at boarding to relax. `NoQueueUpToEnter.Buildings` and `NoQueueUpToUnload.Buildings` are not read either. `NoQueueUpToUnload` and `AmphibiousUnload` are read for vehicle transports: the engine already cancels an unload that has no cell a foot soldier can cross rather than moving the transport to land as gamemd does (`naval-unload-water`), and `AmphibiousUnload` lets the first passenger's speed type choose those cells.
 - `UIDescription` shows only in Phobos extended tooltips, which Gedo leaves off (`ExtendedToolTips=no`), so it changes nothing in Gedo.
-- `ExtendedAircraftMissions` waits on the aircraft code. Phobos changes about 25 places in gamemd's aircraft and fly locomotor code (move, guard, area guard, attack move, landing and `UnlandDamage`, idle mode, event handling), and the engine's aircraft code comes from Tiberian Sun and differs at most of them: its aircraft cannot attack-move at all. Gedo turns the key on for every aircraft, and `UnlandDamage` (default -1) would make an aircraft without a dock crash at once if a guess is wrong. It needs a runtime comparison with gamemd and Phobos first.
+- `ExtendedAircraftMissions` waits on the aircraft code. Phobos changes about 25 places in gamemd's aircraft and fly locomotor code (move, guard, area guard, attack move, landing and `UnlandDamage`, idle mode, event handling), and the engine's aircraft code comes from Tiberian Sun and differs at most of them: its aircraft cannot attack-move at all. Gedo turns the key on for every aircraft, and `UnlandDamage` (default -1) would make an aircraft without a dock crash at once if a guess is wrong. It needs a runtime comparison with gamemd and Phobos first. Phobos's source in `ref/Phobos/src/Ext/Aircraft/Hooks.cpp` settles the intended behaviour but not how to graft it onto the engine's TS-derived aircraft state machine, so it is still not ported.
 
 ### Stock paths to check after the build
 
@@ -123,6 +128,11 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Object frame start (`TechnoClass::AI`) | Recoil, airstrike planes, then the rest. | `AutoDeath_AI` returns false at once: no type sets `AutoDeath.Behavior`. No random number is drawn. |
 | Passenger checks (`Logic`, `AutoDeath_Limbo_AI`) | Not present. | Returns at once: no type read or loaded with `AutoDeath.Behavior` has turned the checks on. |
 | Attached effects upkeep (`AttachedEffectsClass::AI`) | Ares effects. | `Phobos.AI` attaches the empty `AttachEffect.AttachTypes` lists of the type and the country once, sets a saved flag and returns: no instances. |
+| Projectile burst (`BulletClass::Detonate`) | Attached effects and critical hits, then the blast. | `LaunchSW` is empty on every stock warhead, so `Launch_Super_Weapons` is not called. |
+| Line of fire (`TechnoClass::Clear_Line_Of_Fire`) | Wall and cliff test only. | `IsSubjectToGround` is false on every stock projectile, so a clear line stays clear and no height is read. |
+| Animation end (`AnimClass::AI`) | `MakeInfantry`, then delete. | `CreateUnit.Type` is NULL on every stock animation: no spot marking, no random draw. A destroyed vehicle's `DestroyAnim` sets the death facings only when it has a `CreateUnit`. |
+| Hit (`TechnoClass::Take_Damage`) | Shield, modifiers, damage. | `[AudioVisual]` `CombatAlert` is false, so `Raise_Combat_Alert` is not called. |
+| Passenger unloading (`UnitClass::Unload_Passengers`) | One passenger per step; foot cells only. | `NoQueueUpToUnload` and `AmphibiousUnload` resolve to false, so the step and the cell test are as before. |
 | Object upkeep (`TechnoClass::AI`, after attached effects) | Attached effects, then the charge turret. | `Shield.AI` returns (no shield type), `LaserTrails.Update_Techno` returns (no `LaserTrailN.Type` in the art and no effect instance), `Interceptor_AI` returns (`Interceptor=no`), `Passenger_Deletion_AI` returns (no `PassengerDeletion.Rate` or `.UseCostAsRate`), and `Release_Out_Of_Range` returns (`MindControlRangeLimit` is -1). |
 | Weapon choice (`What_Weapon_Should_I_Use`) | Overpowered, Ares and naval rules, then armor. | The interceptor branch needs `Interceptor=yes`. `Forced_Weapon` returns -1 at once: no type sets a `ForceWeapon.*` or `ForceAAWeapon.*` key, so `Is_Set` is false and no distance is measured. `Allows_Target`, which now takes the firer, is true for a weapon without `CanTarget`, `CanTargetHouses` and `AttachEffect.Required*` or `.Disallowed*` keys. The shield branch needs an active shield. |
 | Firing point (`Turret_Coord`) | `TurretOffset`, turret turn, then the FLH with the burst's side flip. | `Burst_FLH` is NULL without `FLH.Burst<n>` art, so the FLH and side flip are unchanged; `FLH_Coord(..., true)` does the same three matrix steps in the same order. |
@@ -174,6 +184,14 @@ These edits touch code that stock rules run. Each must give the same result as b
 
 New random draws, each behind a Phobos key: `AutoDeath.VanishAnimation` with more than one animation, `AreaFire.Target=random`, `ExtraWarheads.RollChances` and `.DetonationChances` below 1, a shield's hit, break and respawn animations, `Crit.Chance` above 0 (with `Crit.ActiveChanceAnims` of more than one, and `Crit.AnimList.PickRandom` or `EMEffect` on affected targets), `ArmorMultiplier.Chance` below 1, `ArmorMultiplier.HitAnim` and `ReflectDamage.Chance` below 1 on an attached effect. All use the synced generator.
 
+Differences from Phobos in the keys ported on branch phobos-port:
+
+- `LaunchSW` runs only for a projectile's burst (and its `ExtraWarheads`), not for the warheads of animations or superweapons. A weapon with `LaunchSW.RealLaunch=no` is left as it was: its charge, timer and ready state do not change, where Phobos lets a ready weapon flip to unready and ready again. `LaunchSW.DisplayMoney` is not read.
+- `SubjectToGround` samples the line at the same cell steps and predicts the muzzle the same way. `SubjectToLand`, `SubjectToWater` and the trajectory keys are not read.
+- `CreateUnit.Owner` `Invoker`, `Killer` and `Victim` all name the animation's own house; Phobos tells them apart where the animation is created. `CreateUnit.RemapAnim` is read and not applied. An aircraft is only set idle, and a jumpjet in the air is ordered to its own cell.
+- `CombatAlert` tests the screen with the tactical view, not the whole window, and the `Insignificant` default uses the engine's `IsInsignificant`. Phobos's `Nonprovocative` is not read, so only `Malicious=no` suppresses by default.
+- `NoQueueUpToUnload` covers vehicle transports; `NoQueueUpToUnload.Buildings` is not read.
+
 Two stock changes are intended. The type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge (the commit before `BuildingTypeSelectable`, described above). An object that is `Explodes=yes`, holds the explodes ability, or dies with a `Suicide=yes` current weapon now kills its passengers before its death weapon, as `TechnoClass::ReceiveDamage` does at 0x702603 (the commit before `Explodes.KillPassengers`); before, the passengers of such a vehicle got out. Regress should show it in `ivan-ifv-suicide` (the Crazy Ivan aboard the IFV now dies with it, credited to the IFV's attacker) and in any script that destroys a loaded `Explodes=yes` transport or absorber.
 
 ## Still to do, ranked
@@ -184,7 +202,7 @@ Counts are occurrences: MO rules and art / Gedo rules and art / Gedo maps.
 
 | Rank | Feature | Tags | Use |
 |---|---|---|---|
-| 6 | Transport boarding and unloading | `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter`, `AmphibiousUnload` (`[General]`, all `true` in Gedo) | 0 / 1 / 0 each |
+| 6 | Transport boarding | `NoQueueUpToEnter`, `AmphibiousEnter`, `NoQueueUpToEnter.BoardDistance`, `.Buildings` forms (`[General]`, `true` in Gedo) | 0 / 1 / 0 each |
 | 8 | Aircraft missions (blocked, see above) | `ExtendedAircraftMissions` (`[General]`, `true` in Gedo) | 0 / 1 / 0 |
 
 Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishUnlimitedColors=false`, `ExtendedToolTips=no`, `DisableEmptySpawnPositions=no`. `DebugKeysEnabled=no` (MO and Gedo) turns off Phobos debug hotkeys this engine does not have.
@@ -194,16 +212,13 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 | Rank | Feature | Tags | Gedo map occurrences |
 |---|---|---|---|
 | 15 | Tooltip text | `UIDescription` | 29 |
-| 21 | Warhead-launched superweapons (needs a runtime comparison) | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
-| 23 | Ground line of fire (needs a runtime comparison) | `SubjectToGround` | 1 |
+| 21 | Floating money text of a launch | `LaunchSW.DisplayMoney`, `.Houses`, `.Offset` (the engine has no floating text yet) | 0 each |
 | 24 | Shields, Ares keys | `Shield.Steal`, `Shield.Assimilate` (`ShieldType` and `Shield.Penetrate` are done) | 1 each; the one map names a shield type it never defines |
 
-`LaunchSW` fires a superweapon through `SuperClass::Launch` and `Reset` and, with `RealLaunch=no`, puts its recharge timer back; Phobos notes that Ares crashes unless the weapon is first set ready. How the engine's `Place` path, money and EVA lines behave for a superweapon the house does not own needs a comparison with gamemd, Ares and Phobos. `SubjectToGround` moves the line-of-fire start by the firer's FLH and tests terrain height along the line (Phobos `BulletObstacleHelper`); the geometry needs a comparison too. `Shield.Steal` and `Shield.Assimilate` are not Phobos keys.
+`LaunchSW` fires the weapon through `Begin_Launch`, so its `Money.Amount`, deferment and messages apply. The engine's `Place` runs for a weapon the house does not own once it is marked charged for the shot. `Shield.Steal` and `Shield.Assimilate` are not Phobos keys.
 
 After these, the rest of `phobos-tags.md` follows the order in [`priorities.md`](priorities.md). Three systems from that order wait for other work:
 
-- Anim-to-unit (`CreateUnit.*`, 15 keys): where the unit is placed, its facing, the parachute and the free-cell search need a runtime comparison.
-- Combat alerts (`CombatAlert.*`, 17 keys): radar events, voices and the on-screen test are presentation, checked with screenshots and sound.
 - Script attack actions 10000 to 10049: they need saved team state (the chosen target and its list position) and the `[AITargetTypes]` lists, a new save contract.
 
 ## Superweapon sidebar and counters design

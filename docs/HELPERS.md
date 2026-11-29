@@ -360,6 +360,10 @@ a default and returns it when the section or entry is missing.
 | `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
 | `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
 | `Get_Phobos_Flags(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a comma-separated list of names from a `PhobosRules::FlagName` table as flags, logging an unknown name. |
+| `AnimClass::Make_Owner_Of_Kind(kind, invoker, killer, victim)` | `anim.h` | The house a `MakeInfantryOwner` or `CreateUnit.Owner` kind names (invoker, killer, victim, Civilian, Special, Neutral or random). |
+| `SuperWeaponTypeClass::Is_Inhibited_At(house, cell)`, `Has_Designator_At(house, cell)` | `suprtype.h` | Whether an enemy inhibitor covers the cell, and whether a designator does or none is asked for; the two tests inside `Can_Fire_At`. |
+| `SuperClass::Launch_From_Warhead(cell, real_launch, ignore_inhibitors, ignore_designators)` | `super.h` | Fires a superweapon at a cell for its house, owned or not, as `LaunchSW` does. |
+| `TechnoClass::Is_Line_Below_Ground(source, target, weapon)` | `techno.h` | The `SubjectToGround` test: whether the straight line from the predicted muzzle to the target dips below the ground. |
 | `Phobos_Cell_And_Objects_Allowed` | `phobostarget.h` | Whether a cell and every object in it pass a Phobos affected-target list, and with an owner the affected-house list, as Phobos tests the cell an AreaFire shot strikes. |
 | `Get_Int_Vector`, `Get_Percent_List`, `Get_Switch_List` | `phobostarget.h` | Read a Phobos per-item list of whole numbers, chances (`50%` or `0.5`) or switches into a `std::vector`. |
 | `PhobosRules::List_Entry(list, index, fallback)`, `Weight_Sum`, `Weighted_Index` | `phobosrules.h` | Take a per-item list's entry for an item (the last entry past the end), and pick a place by weights. |

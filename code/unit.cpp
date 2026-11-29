@@ -10,6 +10,7 @@
  * EA's GPLv3 Section 7 additional terms and supplemental warranty
  * disclaimers apply; see LICENSE.md.
  ******************************************************************************/
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 /* $Header: /CounterStrike/UNIT.CPP 1     3/03/97 10:26a Joe_bostic $ */
 /***********************************************************************************************
