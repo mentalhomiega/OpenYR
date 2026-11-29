@@ -51,9 +51,17 @@ struct UIDialogColorsType
 		return(kind == UI_CONTROL_OBSERVER ? std::nullopt : Text);
 	}
 
+	// The background color of a selected entry in this kind of control, or none for the scheme's. A list, dropdown list or
+	// observer dropdown has selected entries; an observer dropdown never takes the default.
+	std::optional<RGBClass> Selection_For(UIControlKind kind) const
+	{
+		return(kind == UI_CONTROL_OBSERVER ? std::nullopt : Selection);
+	}
+
 	std::optional<RGBClass> Border1;
 	std::optional<RGBClass> Border2;
 	std::optional<RGBClass> Text;
+	std::optional<RGBClass> Selection;
 	std::optional<RGBClass> KindText[UI_CONTROL_COUNT];
 };
 

@@ -765,12 +765,17 @@ void ListClass::Draw_Entry(int index, int x, int y, int width, int selected)
 {
 	TextPrintType flags = TextFlags;
 	int scheme = GadgetClass::Get_Color_Scheme();
-	UITextColorScope const color(UIControls.DialogColors.Text_For(UI_CONTROL_LIST));
+	UITextColorScope const color(UIControls.DialogColors.Text_For(ColorKind));
 
 	if (selected) {
 		flags = TextPrintType(flags | TPF_BRIGHT_COLOR);
 		int shadow = ColorSchemes[scheme]->Shadow;
-		LogicalSurface->Fill_Rect (Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(shadow));
+		int fill = NormalDrawer->Convert_Pixel(shadow);
+		std::optional<RGBClass> const chosen = UIControls.DialogColors.Selection_For(ColorKind);
+		if (chosen.has_value()) {
+			fill = DSurface::Build_Hicolor_Pixel(*chosen);
+		}
+		LogicalSurface->Fill_Rect (Rect(x, y, width, LineHeight), fill);
 	} else {
 		if (!(flags & TPF_USE_GRAD_PAL)) {
 			flags = TextPrintType(flags | TPF_MEDIUM_COLOR);

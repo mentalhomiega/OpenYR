@@ -82,6 +82,7 @@ The menus read the actions each time the player enters them, from the file read 
 | `Color.Border1` | The light edge of a box: the top and left edge of a raised box, the bottom and right edge of a pressed one, and the outline of a list or dialog box. Disabled controls keep their grey edges. |
 | `Color.Border2` | The dark edge of a box: the bottom and right edge of a raised box and the top and left edge of a pressed one. A list or dialog box has no dark edge to change. |
 | `Color.Text` | The color of the text on buttons, labels, lists, edit boxes and dropdown lists. The text is printed in the palette color nearest to it. A dropdown list in observer mode never takes it. |
+| `Color.Selection` | The background of the selected entry of a list or dropdown list. A dropdown list in observer mode never takes it. |
 | `Color.<kind>.Text` | The text color for one kind of control, in place of `Color.Text`. The kind is `Button`, `Label`, `List`, `Checkbox`, `Combobox` (dropdown lists), `Observer` (dropdown lists in observer mode), `Groupbox`, `Slider` or `Edit`. `Checkbox`, `Observer`, `Groupbox` and `Slider` are read, but no control of those kinds prints text with them yet. |
 
 ```ini title="UIMD.INI"
@@ -89,6 +90,7 @@ The menus read the actions each time the player enters them, from the file read 
 Color.Border1=167,190,197
 Color.Border2=104,122,128
 Color.Text=255,255,0
+Color.Selection=255,0,0
 ```
 
 ## Lobby colors

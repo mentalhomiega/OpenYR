@@ -47,6 +47,7 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 	Read_Color(ini, "Color.Border1", Border1);
 	Read_Color(ini, "Color.Border2", Border2);
 	Read_Color(ini, "Color.Text", Text);
+	Read_Color(ini, "Color.Selection", Selection);
 	for (int kind = 0; kind < UI_CONTROL_COUNT; kind++) {
 		char key[48];
 		std::snprintf(key, sizeof(key), "Color.%s.Text", KIND_NAMES[kind]);
