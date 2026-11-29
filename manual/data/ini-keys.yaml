@@ -16650,6 +16650,24 @@ DropPodInfantryMinimum:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DropPodMaximum:
+  key: DropPodMaximum
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '5'
+      declared_in: RulesClass
+      member: DropPodInfantryMaximum
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 DropPodMinimum:
   key: DropPodMinimum
   scopes:

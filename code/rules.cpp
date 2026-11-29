@@ -2320,6 +2320,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		// Ares names the squad bounds DropPodMinimum and DropPodMaximum; the Ares name wins when both are written.
 		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodMinimum", DropPodInfantryMinimum);
 		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodInfantryMaximum", DropPodInfantryMaximum);
+		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodMaximum", DropPodInfantryMaximum);
 		LevitateLocomotionClass::Read_INI(ini);
 		EngineerCaptureLevel = (float)ini.Get_Float(GENERAL, "EngineerCaptureLevel", EngineerCaptureLevel);
 		EngineerDamage = (float)ini.Get_Float(GENERAL, "EngineerDamage", EngineerDamage);
