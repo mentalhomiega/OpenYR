@@ -270,6 +270,7 @@ RulesClass::RulesClass(void) :
 	IsDiscardOnSequencesImmediate(true),
 	IsDiscardOnMoveBasedOnDestination(false),
 	IsDiscardOnConsiderHarvestingAsStationary(true),
+	IsAttachEffectsAttachOnOwnerChange(false),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
 	Diff(),
@@ -2302,6 +2303,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsDiscardOnSequencesImmediate = ini.Get_Bool(GENERAL, "DiscardOn.Sequences.Immediate", IsDiscardOnSequencesImmediate);
 		IsDiscardOnMoveBasedOnDestination = ini.Get_Bool(GENERAL, "DiscardOn.MoveBasedOnDestination", IsDiscardOnMoveBasedOnDestination);
 		IsDiscardOnConsiderHarvestingAsStationary = ini.Get_Bool(GENERAL, "DiscardOn.ConsiderHarvestingAsStationary", IsDiscardOnConsiderHarvestingAsStationary);
+		IsAttachEffectsAttachOnOwnerChange = ini.Get_Bool(GENERAL, "AttachEffects.AttachOnOwnerChange", IsAttachEffectsAttachOnOwnerChange);
 		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
@@ -3981,6 +3983,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDiscardOnSequencesImmediate);
 	stream.Serialize(IsDiscardOnMoveBasedOnDestination);
 	stream.Serialize(IsDiscardOnConsiderHarvestingAsStationary);
+	stream.Serialize(IsAttachEffectsAttachOnOwnerChange);
 	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(IsShieldApplyArmorMult);
 	stream.Serialize(IsProjectileInterceptable);

@@ -54,6 +54,8 @@ class PhobosEffectsClass
 		// The object took damage from that house, for DiscardOn=receiveddamage.
 		void Note_Damaged(TechnoClass const * owner, HouseClass const * source_house);
 		void Note_Owner_Change(bool was_human, bool is_human);
+		// The object has a new owner: attaches its country's effects with AttachEffect.AttachOnOwnerChange.
+		void Owner_Changed(TechnoClass * owner);
 
 		// The product of the member over the active effects. ArmorMultiplier leaves out the effects whose multiplier
 		// depends on the hit; Hit_Armor_Multiplier gives those.
@@ -165,7 +167,8 @@ class PhobosEffectsClass
 			HouseClass * House;
 		};
 
-		void Attach_List(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, bool self_owned);
+		void Attach_List(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, bool self_owned, bool has_delay);
+		void Attach_Country(TechnoClass * owner);
 		bool Attach(TechnoClass * owner, int type, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, AttachParams const & params, bool self_owned);
 		void Remove_Types(TechnoClass * owner, EffectAttachRules const & rules, std::vector<int> const & types);
 		int Remove_All_Of_Type(TechnoClass * owner, int type, int min_count, int max_count, std::vector<ExpireShot> & shots);
@@ -192,6 +195,7 @@ class PhobosEffectsClass
 
 		std::vector<EffectStruct> Effects;
 
-		// Whether the object's own AttachEffect.AttachTypes have been attached; they are attached on its first AI frame.
+		// Whether the object's own and its country's AttachEffect.AttachTypes have been attached; they are attached on its
+		// first AI frame.
 		bool IsSelfAttached = false;
 };

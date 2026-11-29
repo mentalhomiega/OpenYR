@@ -2611,6 +2611,8 @@ class RulesClass
 		bool IsDiscardOnSequencesImmediate;
 		bool IsDiscardOnMoveBasedOnDestination;
 		bool IsDiscardOnConsiderHarvestingAsStationary;
+		// AttachEffects.AttachOnOwnerChange (Phobos): the value for countries that do not set AttachEffect.AttachOnOwnerChange.
+		bool IsAttachEffectsAttachOnOwnerChange;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
 		bool IsBuildingProductionQueue;
 

@@ -7304,6 +7304,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	IsOwnedByPlayer = (House == PlayerPtr);
 	OriginallyOwnedByHouse = NULL;
 	newowner->Tracking_Active_Add(this, true);
+	AttachedEffects.Phobos.Owner_Changed(this);
 
 	if (!IsInLimbo) {
 		// A structure unloading, or a radio contact that is a weapons factory, keeps its mission.

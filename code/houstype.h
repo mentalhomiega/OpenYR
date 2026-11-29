@@ -14,6 +14,7 @@
 #pragma once
 
 #include "abstype.h"
+#include "effecttype.h"
 #include "paragroup.h"
 
 #include "house.hh"
@@ -196,6 +197,12 @@ class HouseTypeClass : public AbstractTypeClass
 
 		// The country's own ParaDrop.Types, ParaDrop.Num and ParaDrop.Aircraft (Ares); what is left out follows the side.
 		ParaDropList ParaDrop;
+
+		// The AttachEffect.* keys (Phobos): the effects every object of a house of this country gets on itself, with their
+		// durations and delays. A country based on another does not take them from it.
+		EffectAttachRules EffectAttach;
+		// AttachEffect.AttachOnOwnerChange (Phobos): 1 or 0 when set, -1 for [General] AttachEffects.AttachOnOwnerChange.
+		int AttachEffectAttachOnOwnerChange = -1;
 
 		//------------------------------------------------------------------------
 		HouseTypeClass(char const * ininame = NULL);

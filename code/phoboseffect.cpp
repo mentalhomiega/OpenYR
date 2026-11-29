@@ -22,6 +22,7 @@
 #include "foot.h"
 #include "globals.h"
 #include "house.h"
+#include "houstype.h"
 #include "iloco.h"
 #include "infantry.h"
 #include "phobosobject.h"
@@ -109,7 +110,7 @@ bool PhobosEffectsClass::EffectStruct::Is_Active_Ignoring_Power(void) const
 
 void PhobosEffectsClass::Apply_Hit(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source)
 {
-	Attach_List(owner, rules, invoker, invoker_house, source, false);
+	Attach_List(owner, rules, invoker, invoker_house, source, false, false);
 	Remove_Types(owner, rules, rules.RemoveTypes);
 	if (!rules.RemoveGroups.empty()) {
 		std::vector<int> types;
@@ -123,18 +124,22 @@ void PhobosEffectsClass::Apply_Hit(TechnoClass * owner, EffectAttachRules const 
 }
 
 
-void PhobosEffectsClass::Attach_List(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, bool self_owned)
+/*
+ * Attaches the listed effects. An object type's and a country's own effects take the AttachEffect.Delays entries
+ * (has_delay), a weapon's and a warhead's the cumulative refresh keys; only the object type's are self-owned.
+ */
+void PhobosEffectsClass::Attach_List(TechnoClass * owner, EffectAttachRules const & rules, TechnoClass * invoker, HouseClass * invoker_house, AbstractClass const * source, bool self_owned, bool has_delay)
 {
 	if (rules.AttachTypes.empty()) {
 		return;
 	}
-	bool const replace_longer = !self_owned && PhobosRules::Set_Or(rules.ReplaceLongerDuration, Rule->IsAttachEffectReplaceLongerDuration);
+	bool const replace_longer = !has_delay && PhobosRules::Set_Or(rules.ReplaceLongerDuration, Rule->IsAttachEffectReplaceLongerDuration);
 	double rof = 1.0;
 	bool attached = false;
 	for (size_t index = 0; index < rules.AttachTypes.size(); index++) {
 		AttachParams params;
 		params.DurationOverride = PhobosRules::List_Entry<int>(rules.DurationOverrides, index, 0);
-		if (self_owned) {
+		if (has_delay) {
 			params.Delay = PhobosRules::List_Entry<int>(rules.Delays, index, 0);
 			params.InitialDelay = PhobosRules::List_Entry<int>(rules.InitialDelays, index, 0);
 			params.RecreationDelay = PhobosRules::List_Entry<int>(rules.RecreationDelays, index, -1);
@@ -501,7 +506,8 @@ void PhobosEffectsClass::AI(TechnoClass * owner)
 {
 	if (!IsSelfAttached) {
 		IsSelfAttached = true;
-		Attach_List(owner, owner->TClass->EffectAttach, owner, owner->House, owner, true);
+		Attach_List(owner, owner->TClass->EffectAttach, owner, owner->House, owner, true, true);
+		Attach_Country(owner);
 	}
 	if (Effects.empty() || owner->IsInLimbo) {
 		return;
@@ -775,6 +781,23 @@ void PhobosEffectsClass::Note_Damaged(TechnoClass const * owner, HouseClass cons
 			&& ++effect.ReceivedDamageCount >= type.DiscardOnReceivedDamageCount) {
 			effect.IsDiscardPending = true;
 		}
+	}
+}
+
+
+// Attaches the owner's country's AttachEffect.AttachTypes, with the object as invoker and source.
+void PhobosEffectsClass::Attach_Country(TechnoClass * owner)
+{
+	Attach_List(owner, owner->House->Class->EffectAttach, owner, owner->House, owner, false, true);
+}
+
+
+void PhobosEffectsClass::Owner_Changed(TechnoClass * owner)
+{
+	HouseTypeClass const * const country = owner->House->Class;
+	if (IsSelfAttached && !country->EffectAttach.AttachTypes.empty()
+		&& PhobosRules::Set_Or(country->AttachEffectAttachOnOwnerChange, Rule->IsAttachEffectsAttachOnOwnerChange)) {
+		Attach_Country(owner);
 	}
 }
 
