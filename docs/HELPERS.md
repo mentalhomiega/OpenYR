@@ -263,6 +263,9 @@ a default and returns it when the section or entry is missing.
 | `DSurface::Note_Written(rect)`, `RingBuffer16::Note_Written(rect)` | `dsurface.h`, `ringbuffer.h` | Names a rectangle of the picture a draw wrote, so the GPU map pass uploads it ([GPU_MAP.md](GPU_MAP.md#uploads)). |
 | `ZBuffer::Copy_From(source, from, to)`, `ABuffer::Copy_From(source, from, to)` | `zbuffer.h`, `abuffer.h` | Copies an area of another buffer of any size to a place in this one. Depths are rewritten for this buffer's scroll bias and row. `Copy_Ring_Rows` in `ringrows.h` does the copy for both. |
 | `Draw_Shape(...)`, `Blit_Block(...)` | `draw.h` | Draw a shape or surface block with a convert table and clip window. |
+| `SidebarClass::StripClass::Draw_Special_Cameo(surface, at, spc)` | `sidebar.h` | Draws a superweapon's cameo for the local player onto any surface, with its charge clock, caption and darkening. |
+| `SidebarClass::Press_Super_Weapon(spc, right)` | `sidebar.h` | What a click on a superweapon cameo does: aim, fire, answer impatiently or leave targeting mode. Call it instead of repeating the click code. |
+| `Super_Bar_Places(layout, count, width, height)`, `Super_Bar_Hit(places, x, y)` | `superbarlayout.h` | The cameo places of the superweapon sidebar for an area, and which one a point falls on. Plain arithmetic with a contract test. |
 | `Video_Mark_Dirty()` | `video.h` | Records that the visible surface was drawn to since the last present. |
 | `Release_Handle(handle)` | `bgfxviews.hh` | Destroys a valid bgfx handle and resets it to invalid; an invalid handle is left alone. |
 | `Stock_Voxel_Fix(file, layer, x, y, z, voxels)`, `StockVoxel` | `stockartfixes.h`, `voxlib.h` | Removes the voxels a stock correction names from a decoded voxel layer, when the layer matches the stock one by size and hash. `VoxelLibrary::Voxel_Count(info)` counts a layer's voxels. |

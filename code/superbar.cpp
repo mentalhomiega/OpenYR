@@ -207,15 +207,13 @@ void Super_Bar_Toggle(void)
 
 void Super_Bar_Activate(bool on)
 {
-	if (on == IsGadgetAdded) {
-		return;
-	}
-	IsGadgetAdded = on;
 	if (on) {
 		Gadget().Zap();
 		Map.Add_A_Button(Gadget());
-	} else {
+		IsGadgetAdded = true;
+	} else if (IsGadgetAdded) {
 		Map.Remove_A_Button(Gadget());
+		IsGadgetAdded = false;
 	}
 }
 
