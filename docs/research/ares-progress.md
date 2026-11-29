@@ -17,7 +17,7 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 659 (82.3%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 668 (83.4%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
@@ -36,6 +36,9 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Culling: the health is checked before the hit lands, as the stock squid checks it; whether Ares checks a conventional hit before or after its damage needs a black-box check.
 - Debug commands: AI Control is not implemented. The event list has room for it, but the Ares pages do not say what it does to the house, so it waits for a black-box run ([design note](specs/ai-control.md)).
 - Loading screen colours: a campaign mission whose name starts with `YUR` falls back to `Purple` without a `YuriLoad` scheme, as Yuri's side does in multiplayer; the campaign page names no fallback.
+- Death bombs: the icon shows the frame after the last whole pair (frame 12 of `BOMBCURS.SHP`, as `BombClass::GetCurrentFlickerFrame` returns for a death bomb), and the ticking sound plays as for a time bomb. The Ares page says only that a death bomb shows "its only frame"; both need a black-box check. Gamemd itself never plants a death bomb.
+- Ion cannon warheads: the blast's damage is credited to no one, as the superweapon's blast is, and a blast in progress is not saved. The Ares page says neither; both need a black-box check.
+- The `DefaultSparkSystem` manual page calls the key unused, but electric bolts and the effects in `capture.cpp`, `parasite.cpp` and `unit.cpp` start it; the page needs correcting.
 - Cursors: `UnitRepair` is not read, because which stock cursor its default `Repair` names under Ares needs a look at the real game.
 - `Damage.Deployed` keeps at least one point of damage, as `ProneDamage` does; whether Ares keeps that minimum needs a black-box check.
 - `DamageAirConsiderBridges` takes the deck's height off any blast at or above it over a bridge cell; the Ares page covers only a blast on the deck.
@@ -45,8 +48,8 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
-1. Small per-type switches: `ImmuneToSaboteurs`, `CloakHeight`, `QuickExit`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
-2. Weapons and warheads: `IvanBomb.DeathBomb`, `IvanBomb.DeathBombOnAllies`, `IvanBomb.CanDetonateDeathBomb`, `Wave.IsLaser`, `Bolt.ParticleSystem`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `BridgeAbsoluteDestroyer`, `IonCannon.*`, `SolidLevel`.
+1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
+2. Weapons and warheads: `Wave.IsLaser`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `BridgeAbsoluteDestroyer`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`, `HunterSeeker.AscentSpeed`, `HunterSeeker.DescentSpeed`, `HunterSeeker.DescendProximity`, `HunterSeeker.DetonateProximity`, `HunterSeeker.EmergeSpeed`, `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes`.
 4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: `Harvester.KickDelay`, `Harvester.LongScan`, `Harvester.ShortScan`, `Harvester.ScanCorrection`, `Harvester.TooFarDistance`.
@@ -118,6 +121,16 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares RetargetSelf for splitting projectiles | `RetargetSelf` | `ares-retarget-self.txt` | not built |
 | Pick Ares loading text colors for Yuri's side and by mission name | `YuriLoad`, the MISSIONMD.INI `LoadScreenText.Color` | `tests/loadscreenrules` (no autotest: the `rules` step comes after the loading screen) | not built |
 | Read Ares SpyEffect.KeepRadar | `SpyEffect.KeepRadar` | `spy-keep-radar.txt` | not built |
+| Read Ares Bolt.ParticleSystem for electric bolt sparks | `Bolt.ParticleSystem` | `ares-bolt-sparks.txt` | not built |
+| Plant Ares death bombs with IvanBomb.DeathBomb | `IvanBomb.DeathBomb` | `tests/ivanrules`, `ares-death-bomb.txt` | not built |
+| Plant Ares death bombs on allies with IvanBomb.DeathBombOnAllies | `IvanBomb.DeathBombOnAllies` | `ares-death-bomb-allies.txt` | not built |
+| Read CanDetonateDeathBomb and Ares IvanBomb.CanDetonateDeathBomb | `IvanBomb.CanDetonateDeathBomb`, the gamemd `[CombatDamage]` `CanDetonateDeathBomb` | `ares-death-bomb-detonate.txt` | not built |
+| Set off ion cannon blasts from Ares IonCannon warheads | `IonCannon` | `ares-ion-cannon.txt` | not built |
+| Read Ares IonCannon.Damage | `IonCannon.Damage` | `ares-ion-cannon-keys.txt` | not built |
+| Read Ares IonCannon.Warhead | `IonCannon.Warhead` | `ares-ion-cannon-keys.txt` | not built |
+| Read Ares IonCannon.Blast | `IonCannon.Blast` | `ares-ion-cannon-keys.txt` | not built |
+| Read Ares IonCannon.Beam | `IonCannon.Beam` | `ares-ion-cannon-keys.txt` | not built |
+| Read Ares IonCannon.Rock | `IonCannon.Rock` | `ares-ion-cannon-keys.txt`, `ares-ion-cannon.txt` | not built |
 
 ## Not yet built or tested
 
@@ -150,3 +163,9 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Split bomblet targets (`BulletClass::Split`) | Every locked object within five cells. | `RetargetSelf` is yes, so the firer is not skipped and the random numbers are drawn as before. |
 | Loading screen text colour | `AlliedLoad`/`SovietLoad` by CD number or side. | The Ares choice needs `Are_Ares_Rules()`; stock MISSIONMD.INI sets no `LoadScreenText.Color`. |
 | Spied radar reveal (`End_Radar_Reveal`, `Update_Units_Revealed_To`) | The reveal set is rebuilt from the house's spied structures. | It starts from `KeptRevealedTo`, which only a `SpyEffect.KeepRadar` structure fills, so it is empty. |
+| Electric bolt sparks (`EBoltClass::Fire`) | `Rule->DefaultSparkSystem` at the bolt's end. | No weapon writes `Bolt.ParticleSystem`, so `Fire_For_Weapon` passes `Rule->DefaultSparkSystem` and the same system starts. `Fire` has no other caller. |
+| Ivan bomb planting and ticking (`Plant_Bomb`, `TechnoClass::AI`) | Every bomb is a time bomb. | `IsDeathBomb` is false: no stock weapon writes `IvanBomb.DeathBomb*` (and gamemd plants only time bombs), so the timer, the icon frame and the "bomb planted" log line are unchanged. |
+| Bomb detonation by hand (`Can_Detonate_Bomb`) | Weapon `IvanBomb.CanDetonateTimeBomb`, then `CanDetonateTimeBomb`. | The new death-bomb branch needs `IsDeathBomb`, so the same. `CanDetonateDeathBomb` is now read but no stock bomb uses it. |
+| Warhead ripple (`Explosion_Damage`) | `IonBlastClass::Ripple` for every warhead. | Taken only when `IsIonCannon` is false, which it is for every stock warhead, so the same call. |
+| Ion cannon superweapon and trigger blast (`IonBlastClass::AI`) | `Rule->IonBlast`, `IonBeam`, `IonCannonDamage` and `IonCannonWarhead`. | The blast's `Warhead` is NULL, so the same rule values; the new log line needs a warhead. Two guards are new: an unset `IonBlast` or `IonBeam` now plays nothing where `AnimClass` was given NULL, and an empty `SplashList` plays nothing on water where it read out of range. `Explosion_Damage` and `Combat_Lighting` with a NULL warhead already did nothing, so skipping them changes nothing. |
+| Ion blast rocking (`Rock_Occupier`) | Voxel units are rocked. | The new test needs a warhead, so the same. |
