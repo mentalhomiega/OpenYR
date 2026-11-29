@@ -4851,29 +4851,29 @@ class HeldModifierCommandClass : public CommandClass
 class SuperBarFireCommandClass : public CommandClass
 {
 	public:
-		explicit SuperBarFireCommandClass(int place) :
-			Place(place),
-			Name("SuperWeaponSidebarFire" + std::to_string(place + 1)),
-			Display("Fire superweapon " + std::to_string(place + 1)),
-			Description("Fires superweapon " + std::to_string(place + 1) + " of the superweapon sidebar.")
+		SuperBarFireCommandClass(char const * name, char const * display, char const * description) :
+			Name(name),
+			Display(display),
+			Description(description)
 		{
 		}
 
 		virtual char const * Get_Unique_Name(void) const {
-			return(Name.c_str());
+			return(Name);
 		}
 		virtual char const * Get_Display_Name(void) const {
-			return(Display.c_str());
+			return(Display);
 		}
 		virtual char const * Get_Category(void) const {
 			return(Fetch_String(TXT_INTERFACE));
 		}
 		virtual char const * Get_Description(void) const {
-			return(Description.c_str());
+			return(Description);
 		}
+		// The name ends in the weapon's place, counted from 1: SuperWeaponSidebarFire3 fires the third.
 		virtual void Execute(void) const {
 			if (Is_Listed()) {
-				Super_Bar_Fire(Place);
+				Super_Bar_Fire(std::atoi(Name + std::strlen("SuperWeaponSidebarFire")) - 1);
 			}
 		}
 		virtual bool Is_Listed(void) const {
@@ -4881,10 +4881,9 @@ class SuperBarFireCommandClass : public CommandClass
 		}
 
 	private:
-		int Place;
-		std::string Name;
-		std::string Display;
-		std::string Description;
+		char const * Name;
+		char const * Display;
+		char const * Description;
 };
 
 
@@ -7285,9 +7284,16 @@ static void Init_Commands(void)
 	AllCommands.Add(new HeldModifierCommandClass("SelectModifier", "Add to selection", "Hold to add or remove units from the selection."));
 	AllCommands.Add(new HeldModifierCommandClass("QueueMove", "Queue move", "Hold to queue a move after the current order."));
 	AllCommands.Add(new HeldModifierCommandClass("GridBuildModifier", "Grid build modifier", "Hold, then press Q W E R, A S D F or Z X C V to start the sidebar cameos in that order."));
-	for (int place = 0; place < 10; place++) {
-		AllCommands.Add(new SuperBarFireCommandClass(place));
-	}
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire1", "Fire superweapon 1", "Fires superweapon 1 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire2", "Fire superweapon 2", "Fires superweapon 2 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire3", "Fire superweapon 3", "Fires superweapon 3 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire4", "Fire superweapon 4", "Fires superweapon 4 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire5", "Fire superweapon 5", "Fires superweapon 5 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire6", "Fire superweapon 6", "Fires superweapon 6 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire7", "Fire superweapon 7", "Fires superweapon 7 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire8", "Fire superweapon 8", "Fires superweapon 8 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire9", "Fire superweapon 9", "Fires superweapon 9 of the superweapon sidebar."));
+	AllCommands.Add(new SuperBarFireCommandClass("SuperWeaponSidebarFire10", "Fire superweapon 10", "Fires superweapon 10 of the superweapon sidebar."));
 	AllCommands.Add(new SuperBarToggleCommandClass);
 	AllCommands.Add(new DefenseTabCommandClass);
 	AllCommands.Add(new InfantryTabCommandClass);
