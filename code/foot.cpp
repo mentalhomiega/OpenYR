@@ -2159,7 +2159,7 @@ void FootClass::Tiberium_Heal(void)
 	}
 	int step = ProductionRules::Type_Or_Rule(tiberium->HealStep, Rule->RepairStep);
 	if (RTTI == RTTI_INFANTRY) {
-		step = Rule->IRepairStep;
+		step = ProductionRules::Type_Or_Rule(tiberium->HealIStep, Rule->IRepairStep);
 	}
 	Strength = std::min(Strength + step, TClass->MaxStrength);
 }
