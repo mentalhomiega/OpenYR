@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 70 of 106 (66%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 71 of 106 (67%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 37 of 51 (73%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 426 of 2205 (19.3%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 428 of 2205 (19.4%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -50,6 +50,7 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Split retarget of the firer | `RetargetSelf` (also Ares), `RetargetSelf.Probability` (projectile) | autotest `phobos-retarget-self` | not yet |
 | Forced weapon choices | the 20 techno type `ForceWeapon.*` and `ForceAAWeapon.*` keys and the 3 `[General]` defaults; differences are on the manual's forced weapons page | unit `phobosrules`; autotest `phobos-force-weapon` | not yet |
 | Airburst and split targeting | the 12 projectile `Splits.*`, `Airburst.*` and `AirburstWeapon.*` keys and their 6 `[CombatDamage]` defaults; `AirburstWeapon.UseFiringEffects`, `.HeadToTarget` and `.RadialFireSegments` are left (firing effects and launch direction need screenshots and a comparison) | unit `projectilerules`; autotest `phobos-airburst-keys` | not yet |
+| Exploding transports | the parity fix above and `Explodes.KillPassengers` (techno type and `[General]`) | regress `ivan-ifv-suicide` | not yet |
 | Passenger deletion | 15 of the 16 `PassengerDeletion.*` techno type keys; `DisplaySoylentOffset` is left (drawing) | unit `phobosrules`; autotest `phobos-passenger-deletion` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
@@ -100,7 +101,6 @@ Known differences from Phobos:
 
 Findings outside the Phobos keys:
 
-- The engine never kills the passengers of an object with `Explodes=yes` or a suicide weapon, which the original game does. `Explodes.KillPassengers` waits on that fix.
 - Gedo's laser trail art (`[SMELMISL]`) is not set on any projectile, so laser trails change nothing in Gedo yet; the art keys are read, so a mod that sets `LaserTrail.Types` gets them.
 - `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter` and `AmphibiousUnload` (all on in Gedo's `[General]`) wait on the stock unload and boarding paths. Phobos changes gamemd's checks in `UnitClass::Mission_Unload` (0x73D630), `TechnoClass::CanDeploySlashUnload` (0x70107A) and the boarding radio handler (0x73796B), but the engine's unload is the older queue-and-door sequence and has no water check at those points. Matching the stock behaviour first needs runtime comparison.
 - `UIDescription` shows only in Phobos extended tooltips, which Gedo leaves off (`ExtendedToolTips=no`), so it changes nothing in Gedo.
@@ -155,7 +155,7 @@ These edits touch code that stock rules run. Each must give the same result as b
 
 New random draws, each behind a Phobos key: `AutoDeath.VanishAnimation` with more than one animation, `AreaFire.Target=random`, `ExtraWarheads.RollChances` and `.DetonationChances` below 1, a shield's hit, break and respawn animations, `Crit.Chance` above 0 (with `Crit.ActiveChanceAnims` of more than one, and `Crit.AnimList.PickRandom` or `EMEffect` on affected targets), `ArmorMultiplier.Chance` below 1, `ArmorMultiplier.HitAnim` and `ReflectDamage.Chance` below 1 on an attached effect. All use the synced generator.
 
-One stock change is intended: the type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge (the commit before `BuildingTypeSelectable`, described above).
+Two stock changes are intended. The type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge (the commit before `BuildingTypeSelectable`, described above). An object that is `Explodes=yes`, holds the explodes ability, or dies with a `Suicide=yes` current weapon now kills its passengers before its death weapon, as `TechnoClass::ReceiveDamage` does at 0x702603 (the commit before `Explodes.KillPassengers`); before, the passengers of such a vehicle got out. Regress should show it in `ivan-ifv-suicide` (the Crazy Ivan aboard the IFV now dies with it, credited to the IFV's attacker) and in any script that destroys a loaded `Explodes=yes` transport or absorber.
 
 ## Still to do, ranked
 
@@ -176,7 +176,6 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 
 | Rank | Feature | Tags | Gedo map occurrences |
 |---|---|---|---|
-| 13 | Passengers of an exploding transport | `Explodes.KillPassengers` | 11 |
 | 15 | Tooltip text | `UIDescription` | 29 |
 | 21 | Warhead-launched superweapons (needs a runtime comparison) | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
 | 23 | Ground line of fire (needs a runtime comparison) | `SubjectToGround` | 1 |

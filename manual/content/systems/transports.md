@@ -121,6 +121,8 @@ Every passenger is killed, and none gets out, when the destroying damage was for
 
 An aircraft transport's passengers always die with it, whether it falls or is removed where it stands.
 
+A transport that is `Explodes=yes`, holds the explodes ability, or dies while its current weapon is `Suicide=yes` kills every passenger before it [explodes](/systems/destruction-and-debris/), so none gets out. [`Explodes.KillPassengers=no`](/keys/explodes.killpassengers/#scope-aircrafttype) lets them out as from any other destroyed transport.
+
 A passenger killed with a vehicle transport, or with an aircraft transport shot down in the air, counts as a kill for the attacker and can earn it [experience](/systems/veterancy/#earning-experience). A passenger of a `Crashable=yes` vehicle that was not above 208 leptons, or of an aircraft removed on the ground, is killed with no attacker credited.
 
 A vehicle whose artwork sets [`DeathFrames`](/keys/deathframes/) becomes a wreck when it is destroyed. It settles its passengers at that moment, as an outright death does, unless its type sets [`WreckReleasesPassengers=no`](/keys/wreckreleasespassengers/#scope-unittype). With that setting, passengers still aboard when the wreck explodes die with it.

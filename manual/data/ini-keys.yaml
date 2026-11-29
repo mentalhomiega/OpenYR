@@ -21641,6 +21641,38 @@ Explodes:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+Explodes.KillPassengers:
+  key: Explodes.KillPassengers
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: ExplodesKillPassengers
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsExplodesKillPassengers
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Explosion:
   key: Explosion
   scopes:
