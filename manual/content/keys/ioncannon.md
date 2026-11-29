@@ -9,7 +9,7 @@ when_omitted:
 
 `IonCannon` is an Ares key. With `IonCannon=yes`, each place the warhead goes off also gets the blast an ion cannon strike makes, in addition to the warhead's own damage:
 
-- [`IonBlast`](/keys/ionblast/) plays on land, or the last entry of [`SplashList`](/keys/splashlist/) on water, and [`IonBeam`](/keys/ionbeam/) plays in either case;
+- [`IonBlast`](/keys/ionblast/), or the warhead's [`IonCannon.Blast`](/keys/ioncannon.blast/), plays on land, or the last entry of [`SplashList`](/keys/splashlist/) on water, and [`IonBeam`](/keys/ionbeam/) plays in either case;
 - [`IonCannonDamage`](/keys/ioncannondamage/), or the warhead's [`IonCannon.Damage`](/keys/ioncannon.damage/), is dealt through [`IonCannonWarhead`](/keys/ioncannonwarhead/), or the warhead's [`IonCannon.Warhead`](/keys/ioncannon.warhead/), credited to no one, as the superweapon's blast is;
 - the shockwave stops the infantry and vehicles it reaches and rocks voxel units, for the frames [`IonCannon.Ripple`](/keys/ioncannon.ripple/) sets, all 79 when the warhead does not write it.
 

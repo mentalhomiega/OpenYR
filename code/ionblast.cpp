@@ -19,6 +19,7 @@
 #include "_tactica.h"
 #include "_zbuffer.h"
 #include "anim.h"
+#include "animtype.h"
 #include "bsurface.h"
 #include "building.h"
 #include "cell.h"
@@ -157,14 +158,15 @@ void IonBlastClass::AI(void)
 	if (Lifetime == 0) {
 		Coord coord;
 
-		if (Warhead != NULL) {
-			AUTOTEST_LOG("ionblast frame %d at %d,%d from %s\n", Frame, Position.X, Position.Y, Warhead->Name());
-		}
-
-		AnimTypeClass const * const blast = Rule->IonBlast;
+		AnimTypeClass const * const blast = (Warhead != NULL && Warhead->HasIonCannonBlast) ? Warhead->IonCannonBlast : Rule->IonBlast;
 		AnimTypeClass const * const beam = Rule->IonBeam;
 		WarheadTypeClass const * const warhead = (Warhead != NULL && Warhead->HasIonCannonWarhead) ? Warhead->IonCannonWarhead : Rule->IonCannonWarhead;
 		int const damage = (Warhead != NULL && Warhead->HasIonCannonDamage) ? Warhead->IonCannonDamage : Rule->IonCannonDamage;
+
+		if (Warhead != NULL) {
+			AUTOTEST_LOG("ionblast frame %d at %d,%d from %s: blast %s beam %s warhead %s damage %d\n", Frame, Position.X, Position.Y, Warhead->Name(),
+				blast != NULL ? blast->Name() : "none", beam != NULL ? beam->Name() : "none", warhead != NULL ? warhead->Name() : "none", damage);
+		}
 
 		if (Map[Position].Land_Type() == LAND_WATER) {
 			if (Rule->SplashList.Count() > 0) {

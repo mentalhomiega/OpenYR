@@ -314,6 +314,11 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool HasIonCannonWarhead;
 		WarheadTypeClass const * IonCannonWarhead;
 
+		// IonCannon.Blast (Ares): the animation of this warhead's ion blast on land, used when HasIonCannonBlast is set, NULL for
+		// none; otherwise IonBlast.
+		bool HasIonCannonBlast;
+		AnimTypeClass const * IonCannonBlast;
+
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
 
