@@ -874,7 +874,7 @@ class TechnoClass :	public RadioClass,
 		// The armor a warhead meets when it is aimed at this object: an active Phobos shield's unless the warhead penetrates it.
 		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;
-		static void Kill_All_In(CargoClass & cargo, TechnoClass * source);
+		void Kill_All_In(CargoClass & cargo, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
 		void Gattling_Rate_Up(int frames);
