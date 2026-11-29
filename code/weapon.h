@@ -250,6 +250,9 @@ class WeaponTypeClass : public AbstractTypeClass
 		bool HasWaveIntensity;
 		int WaveIntensity[3];
 
+		// Wave.IsHouseColor (Ares): the wave adds the firer's house laser colour in place of Wave.Color.
+		bool IsWaveHouseColor;
+
 		// Wave.ReverseAgainstVehicles, Buildings, Infantry, Aircraft and Others (Ares): the wave is drawn from the target back to the firer. -1 follows IsMagBeam, which reverses a wave at a vehicle.
 		int WaveReverseVehicles;
 		int WaveReverseBuildings;

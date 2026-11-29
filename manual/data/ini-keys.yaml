@@ -55790,6 +55790,23 @@ Wave.IsBigLaser:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Wave.IsHouseColor:
+  key: Wave.IsHouseColor
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: IsWaveHouseColor
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 Wave.ReverseAgainstAircraft:
   key: Wave.ReverseAgainstAircraft
   scopes:

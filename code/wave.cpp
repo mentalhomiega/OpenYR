@@ -26,6 +26,7 @@
 #include "dsurface.h"
 #include "gpudraw.h"
 #include "globals.h"
+#include "house.h"
 #include "goptions.h"
 #include "logic.h"
 #include "overtype.h"
@@ -108,7 +109,17 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 		if (target != NULL && (type == WAVE_SONIC || type == WAVE_MAGNETRON)) {
 			IsReversed = weapon->Wave_Is_Reversed_Against(target->RTTI);
 		}
-		if (weapon->HasWaveColor || weapon->HasWaveIntensity) {
+		// Wave.IsHouseColor counts as a Wave.Color of the firer's house laser colour.
+		bool const house_color = weapon->IsWaveHouseColor && source != NULL && source->House != NULL;
+		int house_rgb[3] = {0, 0, 0};
+		if (house_color) {
+			RGBClass const rgb = source->House->Laser_Color();
+			house_rgb[0] = rgb.Get_Red();
+			house_rgb[1] = rgb.Get_Green();
+			house_rgb[2] = rgb.Get_Blue();
+		}
+		bool const has_color = weapon->HasWaveColor || house_color;
+		if (has_color || weapon->HasWaveIntensity) {
 			// A colour the weapon leaves unset takes the wave kind's stock value, and with Wave.Color set the stock intensity is dropped.
 			HasCustomColor = true;
 			int const stock_color[3] = {type == WAVE_LASER || type == WAVE_BIG_LASER ? 64 : 0, 0, type == WAVE_LASER || type == WAVE_BIG_LASER ? 96 : 0};
@@ -122,8 +133,8 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 				stock_scale[2] = 0;
 			}
 			for (int channel = 0; channel < 3; channel++) {
-				ColorAdd[channel] = weapon->HasWaveColor ? weapon->WaveColor[channel] : stock_color[channel];
-				ColorScale[channel] = weapon->HasWaveIntensity ? weapon->WaveIntensity[channel] : (weapon->HasWaveColor ? 0 : stock_scale[channel]);
+				ColorAdd[channel] = house_color ? house_rgb[channel] : (weapon->HasWaveColor ? weapon->WaveColor[channel] : stock_color[channel]);
+				ColorScale[channel] = weapon->HasWaveIntensity ? weapon->WaveIntensity[channel] : (has_color ? 0 : stock_scale[channel]);
 			}
 		}
 	}

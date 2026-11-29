@@ -163,6 +163,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	WaveColor{},
 	HasWaveIntensity(false),
 	WaveIntensity{},
+	IsWaveHouseColor(false),
 	WaveReverseVehicles(-1),
 	WaveReverseBuildings(-1),
 	WaveReverseInfantry(-1),
@@ -377,6 +378,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(IniName, "Wave.Intensity")) {
 			HasWaveIntensity = ObjectKeyRules::Parse_Triplet(ini.Get_String(IniName, "Wave.Intensity"), WaveIntensity);
 		}
+		IsWaveHouseColor = ini.Get_Bool(IniName, "Wave.IsHouseColor", IsWaveHouseColor);
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstVehicles")) WaveReverseVehicles = ini.Get_Bool(IniName, "Wave.ReverseAgainstVehicles", false) ? 1 : 0;
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstBuildings")) WaveReverseBuildings = ini.Get_Bool(IniName, "Wave.ReverseAgainstBuildings", false) ? 1 : 0;
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstInfantry")) WaveReverseInfantry = ini.Get_Bool(IniName, "Wave.ReverseAgainstInfantry", false) ? 1 : 0;
@@ -708,6 +710,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LaserThickness);
 	stream.Serialize(HasWaveColor);
 	stream.Serialize(WaveColor);
+	stream.Serialize(IsWaveHouseColor);
 	stream.Serialize(HasWaveIntensity);
 	stream.Serialize(WaveIntensity);
 	stream.Serialize(WaveReverseVehicles);
