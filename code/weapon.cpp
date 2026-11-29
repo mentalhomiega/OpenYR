@@ -784,9 +784,13 @@ void WeaponTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
 {
 	EffectAttachRules & rules = EffectAttach;
 	rules.AttachTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.CumulativeSourceMaxCount = ini.Get_Int(IniName, "AttachEffect.CumulativeSourceMaxCount", rules.CumulativeSourceMaxCount);
 	rules.IsCumulativeRefreshAll = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll", rules.IsCumulativeRefreshAll);
 	rules.IsCumulativeRefreshAllOnAttach = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll.OnAttach", rules.IsCumulativeRefreshAllOnAttach);
 	rules.IsCumulativeRefreshSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshSameSourceOnly", rules.IsCumulativeRefreshSameSourceOnly);
+	if (ini.Is_Present(IniName, "AttachEffect.ReplaceLongerDuration")) {
+		rules.ReplaceLongerDuration = ini.Get_Bool(IniName, "AttachEffect.ReplaceLongerDuration", false) ? 1 : 0;
+	}
 	rules.RemoveTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RemoveTypes", rules.RemoveTypes);
 	rules.RemoveGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RemoveGroups", rules.RemoveGroups);
 	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
