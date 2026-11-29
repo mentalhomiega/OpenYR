@@ -883,6 +883,7 @@ class TechnoClass :	public RadioClass,
 		virtual Cell Find_Exit_Cell(TechnoClass const * techno) const;
 		virtual Coord Turret_Coord(int which=0, TPoint3D<int> base=TPoint3D<int>(0, 0, 0)) const;
 		TPoint3D<int> Weapon_FLH(int which) const;
+		Coord FLH_Coord(TPoint3D<int> flh, bool on_turret) const;
 		int Passenger_Seat(FootClass const * passenger) const;
 		virtual FacingType Desired_Load_Dir(ObjectClass * , Cell & moveto) const;
 		virtual DirType Fire_Direction(void) const;

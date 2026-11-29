@@ -924,6 +924,17 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 		lateral_sign = 1;
 	}
 
+	return(FLH_Coord(TPoint3D<int>(flh.X + base.X, (flh.Y + base.Y) * lateral_sign, flh.Z + base.Z), true));
+}
+
+
+/// <summary>
+/// The world point at a forward, lateral and height offset from the object, turned with its body as it is drawn,
+/// and with its turret as well when on_turret is set. The turret's TurretOffset is applied along the body before
+/// the turret turns, as gamemd's TechnoClass::GetFLH (0x6F3AD0) does.
+/// </summary>
+Coord TechnoClass::FLH_Coord(TPoint3D<int> flh, bool on_turret) const
+{
 	Matrix3D matrix;
 	double angle = 0;
 	FootClass const * foot = As_FootClass();
@@ -935,10 +946,11 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 		matrix.Make_Identity();
 	}
 
-	// TurretOffset lies along the body, so it is applied before the turret turns (GetFLH, 0x6F3AD0).
-	matrix.Translate_X(tclass->TurretOffset);
-	matrix.Rotate_Z(Turret_Facing().As_Radian32() - angle);
-	matrix.Translate(flh.X + base.X, (flh.Y + base.Y) * lateral_sign, flh.Z + base.Z);
+	if (on_turret) {
+		matrix.Translate_X(TClass->TurretOffset);
+		matrix.Rotate_Z(Turret_Facing().As_Radian32() - angle);
+	}
+	matrix.Translate(flh.X, flh.Y, flh.Z);
 
 	Vector3 firevec = matrix * Vector3(0, 0, 0);
 	Coord coord(firevec.X, -firevec.Y, firevec.Z);
