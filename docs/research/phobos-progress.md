@@ -49,8 +49,6 @@ None of these commits has been compiled yet, and no unit test or autotest has ru
 
 The save revision went from 154 to 155 with the first feature of the first batch, from 155 to 156 for the second batch (from `BuildingTypeSelectable` on), from 156 to 157 for the third (laser trails and interception), and to 158 with critical hits; later features of a batch add to its revision.
 
-The third batch has one commit and its revert next to each other ("Save the per-shot burst firing offsets"): those offsets were already saved, so the pair changes nothing and can be dropped together.
-
 The commit that reads `BuildingTypeSelectable` uses a rules member that the next commit (`BuildingProductionQueue`) declares, so only the pair compiles. The commit before them changes stock behaviour: the type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge. It is a parity fix that the Phobos key builds on, and can be dropped on its own if the old behaviour should stay.
 
 Autotest steps added for these tests: `firelog 1` logs each projectile's firing frame, burst index and starting point, `lasers` logs the colour mode and thickness of every laser on the map, `radial` whether the player sees a structure's radial indicator, and `canmove` whether an object takes the player's move orders.
@@ -79,6 +77,49 @@ Findings outside the Phobos keys:
 - `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter` and `AmphibiousUnload` (all on in Gedo's `[General]`) wait on the stock unload and boarding paths. Phobos changes gamemd's checks in `UnitClass::Mission_Unload` (0x73D630), `TechnoClass::CanDeploySlashUnload` (0x70107A) and the boarding radio handler (0x73796B), but the engine's unload is the older queue-and-door sequence and has no water check at those points. Matching the stock behaviour first needs runtime comparison.
 - `UIDescription` shows only in Phobos extended tooltips, which Gedo leaves off (`ExtendedToolTips=no`), so it changes nothing in Gedo.
 - `ExtendedAircraftMissions` waits on the aircraft code. Phobos changes about 25 places in gamemd's aircraft and fly locomotor code (move, guard, area guard, attack move, landing and `UnlandDamage`, idle mode, event handling), and the engine's aircraft code comes from Tiberian Sun and differs at most of them: its aircraft cannot attack-move at all. Gedo turns the key on for every aircraft, and `UnlandDamage` (default -1) would make an aircraft without a dock crash at once if a guess is wrong. It needs a runtime comparison with gamemd and Phobos first.
+
+### Stock paths to check after the build
+
+These edits touch code that stock rules run. Each must give the same result as before with stock data; the regress logs under `regress/expected-dev` are the check. Stock rules set no Phobos key, so every row below assumes the defaults.
+
+| Path | Before | After, with stock data |
+|---|---|---|
+| Object frame start (`TechnoClass::AI`) | Recoil, airstrike planes, then the rest. | `AutoDeath_AI` returns false at once: no type sets `AutoDeath.Behavior`. No random number is drawn. |
+| Passenger checks (`Logic`, `AutoDeath_Limbo_AI`) | Not present. | Returns at once: no type read or loaded with `AutoDeath.Behavior` has turned the checks on. |
+| Object upkeep (`TechnoClass::AI`, after attached effects) | Attached effects, then the charge turret. | `Shield.AI` returns (no shield type), `LaserTrails.Update_Techno` returns (no `LaserTrailN.Type` in the art), `Interceptor_AI` returns (`Interceptor=no`), and `Release_Out_Of_Range` returns (`MindControlRangeLimit` is -1). |
+| Weapon choice (`What_Weapon_Should_I_Use`) | Overpowered, Ares and naval rules, then armor. | The interceptor branch needs `Interceptor=yes`. `Allows_Target` is true for a weapon without `CanTarget` and `CanTargetHouses`. The shield branch needs an active shield. |
+| Firing point (`Turret_Coord`) | `TurretOffset`, turret turn, then the FLH with the burst's side flip. | `Burst_FLH` is NULL without `FLH.Burst<n>` art, so the FLH and side flip are unchanged; `FLH_Coord(..., true)` does the same three matrix steps in the same order. |
+| Burst delay (`Rearm_Delay`) | Unit `BurstDelay` entry, else `Random_Pick(3, 5)`. | `Burst_Delay` is -1 with no `Burst.Delays`, so the same entry or the same draw. |
+| Target checks (`Passes_Before_Disguise_Roll`, `Weapon_Target_Refusal`, `Is_Allowed_To_Retaliate`, `Target_Threat`) | The target type's `Armor`. | `Targeting_Armor` returns `TClass->Armor` without an active shield, the same type; `Allows_Target` is true. |
+| Area fire (`Spray_Or_Area_Fire_Target`, `Fire_At`) | The firer's cell. | `Area_Fire_Target` returns the cell for `AreaFire.Target=base` with no target filter, so `Fire_At` never sees NULL. |
+| Lasers (`Laser_Zap`) | Stock thickness and house colour. | The `IsSingleColor` branch needs the key. |
+| Moving and undeploying (`Can_Player_Move`, structure undeploy) | Deploy and stun tests. | `NoManualMove` is no on every type. |
+| Open-topped range (`Weapon_Range`) | Passengers' shortest range. | `Set_Or(-1, [General] no)` is false, so the stock branch. |
+| Owner change (`Set_Owning_House`) | Unselect and transfer. | `AutoDeath_Owner_Changed` returns at once. |
+| Damage (`Take_Damage`, `Apply_Damage_Modifiers`) | Hits under one point become one. | `Shield.Type()` is null, so `shield_took_all` stays false and `keep_zero` changes nothing. `RemoveDisguise` and `RemoveMindControl` are no on every warhead. |
+| Disguise loss on a hit (`Take_Damage`) | Clears the disguise, then a mirage vehicle's look, then sets `MirageBlockedUntil`. | `Clear_Disguise` does the same two clears in the same order, then the same `MirageBlockedUntil`. |
+| Cloak on a hit (`Take_Damage`) | `Do_Shimmer`. | `Is_Decloaking_Damaged_Targets` is the `[General]` value, yes by default, so `Do_Shimmer`. |
+| Death weapon (`Fire_Death_Weapon`) | Projectile at the centre. | `Detonate_Weapon_On_Self` makes the same `Create_Bullet` call. |
+| Mind control (`Can_Capture`, `Capture_Unit`, `Free_Unit`, pips) | Refuse when full unless one slot; free all for one slot; release sound. | `MindControl.IgnoreSize` is yes, so every unit fills one slot and `Used_Slots` is the node count. `Capture_Allowed` refuses the same cases. `MultiMindControl.ReleaseVictim` is no, so no extra release. `Free_Unit` and `Capture_Permanently` default to not silent, and `[AudioVisual]` `MindControl.Permanent.ReplaceSilent` is no. |
+| Mind control links (`Tactical`) | Drawn for every controller. | `MindControlLink.VisibleToHouse` is `all`, so `Is_Link_Visible_To` is true. |
+| Projectile frame (`BulletClass::AI`) | Fuse and flight. | `Intercept_AI` returns false: no flags and no `InterceptorType`. `Update_Projectile` returns: no `LaserTrail.Types`. |
+| Cluster scatter (`Bullet_Explodes`) | `Random_Pick(CELL_LEPTON, CELL_LEPTON * 2)`. | `ClusterScatter.Min` and `.Max` default to the same two numbers, so the same draw. |
+| Burst (`BulletClass::Detonate`) | Shrapnel, shake, radiation, warhead effect, animation, debris, airburst, splits. | `Intercept_Projectiles` returns (no `InterceptorType`). `Apply_Critical_Hits` returns before any roll (`Crit.Chance` is 0). `Combat_Anim` gets `critical=false`, so the same list and the same random pick for EMEffect. `ExtraWarheads` is empty. |
+| Mind control warhead (`Apply_Warhead_Effect`) | `Capture_Permanently(firer, target)`. | The new `silent` argument is the rules' `MindControl.Permanent.ReplaceSilent`, no by default. |
+| Shrapnel (`BulletClass::Shrapnel`) | None on an empty cell or a structure. | `Shrapnel.AffectsGround` and `.AffectsBuildings` follow `[CombatDamage]`, no by default, so the same returns. |
+| Radial indicator (`BuildingClass` draw) | Owner only. | `Is_Radial_Indicator_Shown` is the owner test unless `[AudioVisual]` `RadialIndicatorVisibility` is set. |
+| Structure production (`FactoryClass`, sidebar click) | Structures never queue. | `BuildingProductionQueue` is no, so `queues` matches the old test. |
+| Sidebar order (`BuildType` compare) | Superweapons, side, kind, tech level, cost, name. | Every `CameoPriority` is 0 and `SortCameoByName` is no, so the first two new tests never decide. |
+| Harvester return (`UnitClass` unload) | The last ore cell. | `Ore_After_Unload` returns it: `HarvesterScanAfterUnload` is no. |
+| Object creation (aircraft, building, infantry and unit constructors) | No shield. | `Shield.Init` leaves no shield: `ShieldType` is -1. |
+| Limbo (`TechnoClass::Limbo`) | Attached effects leave. | `LaserTrails.Reset` clears an empty list. |
+| Rules and art reading | Stock keys. | `[ShieldTypes]` and `[LaserTrailTypes]` are absent, `LaserTrail0.Type` and `FLH.Burst0` are absent, and the two new ability names `CRITIMMUNE` and `CRITCHANCE` are named by no stock list. |
+| Sync check (`TechnoClass::Compute_CRC`) | Attached effects and timers. | `Shield.Compute_CRC` adds nothing without a shield. It is the only CRC field the branch adds. |
+| Save games | Revision 154. | Revision 158; saves of earlier revisions are refused, as with any layout change. Laser trails and the crit recursion guard are not saved. |
+
+New random draws, each behind a Phobos key: `AutoDeath.VanishAnimation` with more than one animation, `AreaFire.Target=random`, `ExtraWarheads.RollChances` and `.DetonationChances` below 1, a shield's hit, break and respawn animations, and `Crit.Chance` above 0 (with `Crit.ActiveChanceAnims` of more than one, and `Crit.AnimList.PickRandom` or `EMEffect` on affected targets). All use the synced generator.
+
+One stock change is intended: the type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge (the commit before `BuildingTypeSelectable`, described above).
 
 ## Still to do, ranked
 
