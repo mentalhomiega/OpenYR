@@ -163,7 +163,7 @@ void IonBlastClass::AI(void)
 
 		AnimTypeClass const * const blast = Rule->IonBlast;
 		AnimTypeClass const * const beam = Rule->IonBeam;
-		WarheadTypeClass const * const warhead = Rule->IonCannonWarhead;
+		WarheadTypeClass const * const warhead = (Warhead != NULL && Warhead->HasIonCannonWarhead) ? Warhead->IonCannonWarhead : Rule->IonCannonWarhead;
 		int const damage = (Warhead != NULL && Warhead->HasIonCannonDamage) ? Warhead->IonCannonDamage : Rule->IonCannonDamage;
 
 		if (Map[Position].Land_Type() == LAND_WATER) {

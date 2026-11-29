@@ -25401,6 +25401,23 @@ IonCannon.Ripple:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+IonCannon.Warhead:
+  key: IonCannon.Warhead
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IonCannonWarhead
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 IonCannonDamage:
   key: IonCannonDamage
   scopes:

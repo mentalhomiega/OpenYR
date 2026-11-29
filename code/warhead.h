@@ -309,6 +309,11 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool HasIonCannonDamage;
 		int IonCannonDamage;
 
+		// IonCannon.Warhead (Ares): the warhead of this warhead's ion blast, used when HasIonCannonWarhead is set, NULL for no
+		// damage; otherwise IonCannonWarhead.
+		bool HasIonCannonWarhead;
+		WarheadTypeClass const * IonCannonWarhead;
+
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
 
