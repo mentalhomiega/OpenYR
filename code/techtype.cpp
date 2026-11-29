@@ -441,6 +441,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	RefinerySmokeOffset{TPoint3D<int>(0,0,0), TPoint3D<int>(0,0,0), TPoint3D<int>(0,0,0), TPoint3D<int>(0,0,0)},
 	NaturalParticleLocation(0,0,0),
 	DamageParticleSystems(),
+	DamageSparksParticleSystems(),
 	DamageSmokeOffset(0,0,0),
 	DamSmkOffScrnRel(false),
 	DestroyParticleSystems(),
@@ -1681,6 +1682,7 @@ void TechnoTypeClass::Read_Effects_INI(CCINIClass const & ini)
 	NaturalParticleLocation = ini.Get_Offset(Name(), "NaturalParticleLocation", NaturalParticleLocation);
 	DamageParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DamageParticleSystems", DamageParticleSystems);
 	IsDamageSparks = ini.Get_Bool(Name(), "DamageSparks", IsDamageSparks);
+	DamageSparksParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DamageSparksParticleSystems", DamageSparksParticleSystems);
 	DamageSmokeOffset = ini.Get_Offset(Name(), "DamageSmokeOffset", DamageSmokeOffset);
 	DamSmkOffScrnRel = ini.Get_Bool(Name(), "DamSmkOffScrnRel", DamSmkOffScrnRel);
 	DestroyParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DestroyParticleSystems", DestroyParticleSystems);
@@ -2647,6 +2649,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	}
 	stream.Serialize(NaturalParticleLocation);
 	stream.Serialize(DamageParticleSystems);
+	stream.Serialize(DamageSparksParticleSystems);
 	stream.Serialize(DamageSmokeOffset);
 	stream.Serialize(DamSmkOffScrnRel);
 	stream.Serialize(DestroyParticleSystems);

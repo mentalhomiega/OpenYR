@@ -1136,6 +1136,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		 * supplies the damage smoke.
 		 */
 		TypeList<ParticleSystemTypeClass const *> DamageParticleSystems;
+		// DamageSparksParticleSystems (Ares): the spark systems a damaged object picks from; empty for the Spark ones above.
+		TypeList<ParticleSystemTypeClass const *> DamageSparksParticleSystems;
 		TPoint3D<int> DamageSmokeOffset;
 
 		/*

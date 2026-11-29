@@ -4406,9 +4406,16 @@ void TechnoClass::AI(void)
 	TechnoTypeClass const * tclass = TClass;
 	if (tclass->IsDamageSparks && HealthRatio < Rule->ConditionYellow && HeightAGL > -10) {
 		DynamicVectorClass<ParticleSystemTypeClass const *> sparks;
-		for (int i = 0; i < tclass->DamageParticleSystems.Count(); i++) {
-			if (tclass->DamageParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SPARK) {
-				sparks.Add(tclass->DamageParticleSystems[i]);
+		if (tclass->DamageSparksParticleSystems.Count() > 0) {
+			// DamageSparksParticleSystems (Ares) replaces the Spark systems of DamageParticleSystems.
+			for (int i = 0; i < tclass->DamageSparksParticleSystems.Count(); i++) {
+				sparks.Add(tclass->DamageSparksParticleSystems[i]);
+			}
+		} else {
+			for (int i = 0; i < tclass->DamageParticleSystems.Count(); i++) {
+				if (tclass->DamageParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SPARK) {
+					sparks.Add(tclass->DamageParticleSystems[i]);
+				}
 			}
 		}
 

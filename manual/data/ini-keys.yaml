@@ -13532,6 +13532,23 @@ DamageSparks:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageSparksParticleSystems:
+  key: DamageSparksParticleSystems
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of ParticleSystemTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: DamageSparksParticleSystems
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 DamageToFirestormDamageCoefficient:
   key: DamageToFirestormDamageCoefficient
   scopes:
