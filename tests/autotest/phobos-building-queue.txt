@@ -7,8 +7,8 @@
 ; GAPOWR lines read pending 0.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-building-queue.txt -Seconds 80 -Filter "AUTOTEST +(queuestate|place)|Exception"
 10 rules phobos-building-queue.ini
-30 own GACNST 50 96
-40 own GAPOWR 46 92
+30 own GACNST 56 30
+40 own GAPOWR 53 30
 60 produce GAPILE
 80 produce GAPOWR
 100 queuestate GAPOWR
