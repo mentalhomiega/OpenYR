@@ -17,7 +17,7 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 707 (88.3%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 716 (89.4%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
@@ -41,6 +41,9 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Carryalls: Ares also refuses a vehicle with a parasite inside; that rule is not applied yet.
 - Drop pods: `[General]` `DropPodMinimum` and `DropPodMaximum` keep our defaults of 3 and 5 when unset, where the Ares page gives 0, so rules that set neither drop as before.
 - `PreImpactAnim.Moves`: the projectile takes the animation's position each frame and aims at its cell at the end; no stock animation moves, so the move itself needs a moving test animation.
+- Harvester explosion: under Ares rules (rules with `[ArmorTypes]`) the Tiberian Sun 1.5-cell C4Warhead blast is replaced by `TiberiumExplosiveWarhead` with its own `CellSpread`, so Mental Omega's harvesters with `TiberiumExplosive=yes` and no warhead now deal no blast damage, as the Ares page says. The strength stays the sum of load times `Power`; the Ares page gives no formula.
+- `FactoryOwners.Permanent`: the kept plans count for every kind of factory, and the first owner is the structure's recorded original owner, else its owner at capture.
+- `SpawnsParticle.Range*`: a random distance between the two in a random direction; a maximum below the minimum counts as the minimum.
 - Tiberium damage: the hit comes on the update after the object reaches the centre of a tiberium cell, not in the same call, so the movement code never runs on a destroyed object. The visceroid chance applies to any infantry, vehicle or aircraft, not only to infantry as in Tiberian Sun.
 - Tiberium healing: a step falls on the frames that are a whole number of heal delays into the game, as self-healing does, not on a timer per object; the Ares page does not say which. `URepairStep`, which the Ares page names as the vehicle default, falls back to `RepairStep` when unset.
 - `TiberiumRemains`: the patches are of the tiberium in the cell where the object died, else the first tiberium type, at the smallest growth stage; the Ares page names neither.
@@ -62,11 +65,11 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
 2. Weapons and warheads: `Wave.IsLaser`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`.
-4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: none left.
-6. Tiberium: `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`.
-7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
-8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`, `ClonedAs`.
+6. Tiberium: `TiberiumSpill`.
+7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
+8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`.
 9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
 
 ### Skipped until a runtime comparison
@@ -85,6 +88,11 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | `QuickExit` | Our main menu's Exit Game already quits without a confirmation box, so the key would change nothing; the stock confirmation it skips belongs to the menu work first. |
 | `SolidLevel` | A shooter that fires through obstacles at or below the level, destroying them first, or moves elsewhere: the engine has no such targeting, and the order of the obstacle shots needs the real game. |
 | `SW.AnimationVisibility` | The default depends on the superweapon type and the Ares page does not list it, nor what `allies` and `team` each include. |
+| `Rubble.Destroyed.*`, `Rubble.Intact.*`, `RepairTrench`, `IsTrench` | A structure that turns into another structure on death and back under an Engineer, with owner, strength and foundation rules, a forced Engineer cursor and occupants moving between trench pieces: a large feature whose capture, cursor and occupant steps need the real game to match. |
+| `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled` | Drawing changes that need screenshots to check. |
+| `RandomSelectionWeight`, `AIRandomSelectionWeight` | The random country pick for a Random slot happens in the lobby and spawner code, which needs locating and a check of where Ares rolls. |
+| `StartInMultiplayer.*`, `StartInMultiplayerUnitCost`, `BuiltAt` | The starting-unit purchase and factory choice need runtime comparison of which units each country gets and which factory builds. |
+| `AllowMultiEngineer` | A skirmish menu checkbox; interface family. |
 | `HoverSound` | No campaign menu, classic or modern, plays a sound on hover yet, and the Ares defaults for the original campaigns would add sounds to stock menus; it needs the hover hook and a listening check. |
 
 The remaining unread names (`AllowHiResModes`, `DirectX.Force`, `ares.csf`, `debug.log`, `except.txt`, `FA2Ext.dll`, and `PrismForwarding.MyHeight`, which Ares 3.0 removed) are files, obsolete settings or launcher options with no game rule to implement.
@@ -169,6 +177,11 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares TiberiumDamageEnabled, and Damage and Warhead on tiberium types, one commit each | `TiberiumDamageEnabled`, `Damage`, `Warhead`; makes `TiberiumProof` and `TiberiumTransmogrify` act | `tests/economyrules`, `ares-tiberium-damage.txt` | not built |
 | Read Ares TiberiumHealEnabled, Heal.Delay, Heal.Step, Heal.IStep and Heal.UStep, one commit each | `TiberiumHealEnabled`, `Heal.*`, `URepairStep`; makes `TiberiumHeal` act | `ares-tiberium-heal.txt` | not built |
 | Read Ares TiberiumRemains for tiberium left by the dead | `TiberiumRemains` | `ares-tiberium-remains.txt` | not built |
+| Read Ares TiberiumExplosiveWarhead and TiberiumExplosiveAnim for exploding harvesters | `TiberiumExplosiveWarhead`, `TiberiumExplosiveAnim` | `ares-harvester-explosive.txt` | not built |
+| Read Ares ClonedAs for cloning structures | `ClonedAs` | `ares-cloned-as.txt` | not built |
+| Read Ares DamageSparks, DamageSparksParticleSystems and DamageSmokeParticleSystems, one commit each | `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems` | `ares-damage-particles.txt` | not built |
+| Read Ares SpawnsParticle.RangeMinimum and RangeMaximum for animations | `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum` | none: the scatter needs a screenshot or a particle position log | not built |
+| Read Ares FactoryOwners.Permanent for captured structures | `FactoryOwners.Permanent` | `ares-factoryowners-permanent.txt` | not built |
 | Read Ares SpyEffect.SuperWeapon and SpyEffect.SuperWeaponPermanent, one commit each | `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent` | `spy-superweapon.txt`, `spy-superweapon-permanent.txt` | not built |
 
 ## Not yet built or tested
@@ -226,5 +239,10 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Foot cell arrival and update (`FootClass::Per_Cell_Process`, `FootClass::AI`) | No tiberium damage or healing. | The flag is set and the heal runs only with `TiberiumDamageEnabled=yes` or `TiberiumHealEnabled=yes`, which no stock rules write; stock `TiberiumProof=yes` and `[General]` `TiberiumHeal` are read only on those paths. |
 | Foot destruction (`FootClass::Take_Damage`) | No tiberium left. | The spill needs `TiberiumRemains=yes`, or `TiberiumHealEnabled=yes` with a `TiberiumHeal=yes` type; stock has neither. |
 | `[General]` `TiberiumTransmogrify` | No starting value (uninitialised memory). | Starts at 0; stock rules write 40, and only tiberium damage reads it. |
+| Harvester death (`UnitClass` explosion) | The 1.5-cell C4Warhead blast with `TiberiumExplosive=yes`. | Unchanged without Ares rules; stock rules write `TiberiumExplosive=no`, so the branch never runs. |
+| Cloning (`Release_Clones`) | A copy of the product. | The same type while `ClonedAs` is unset. |
+| Damage sparks and smoke (`TechnoClass`) | Cyborg sparks; Spark and Smoke systems from `DamageParticleSystems`. | No stock type writes `DamageSparks` or the two lists, so the same systems and draws. |
+| Animation particles (`AnimClass::Start`) | Particles on the centre. | No scatter and no extra draw while both ranges are 0. |
+| Capture (`Change_Owner`) and `Can_Build` | Factories' first owners only. | The plan list stays empty without `FactoryOwners.Permanent`. |
 | House low power (`HouseClass::AI`) | `DamageTime` counts down and is never read. | It is read and reset only with `Degrade.Enabled=yes`. |
 | Target scan of civilians (`Passes_Before_Disguise_Roll`) | Passive houses' objects and insignificant units are refused. | `Is_Repelled_Civilian` is the last test of each condition and returns false with `AutoRepel` and `PlayerAutoRepel` off; it draws no random number. |
