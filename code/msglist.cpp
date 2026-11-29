@@ -62,11 +62,13 @@
 #include "keyboard.h"
 #include "rules.h"
 #include "scheme.h"
+#include "superbar.h"
 #include "surface.h"
 #include "txtlabel.h"
 #include "utf8.h"
 #include "vector.h"
 
+#include <algorithm>
 #include <cstdio>
 
 
@@ -387,10 +389,10 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 	print_this_pass = 0;
 	//Fancy_Text_Print(TXT_NONE, 0, 0, &ColorRemaps[color], TBLACK, style);
 	int wid = font->String_Pixel_Width(message);
-	if (wid > Width) {
+	if (wid > Line_Width()) {
 		i = 0;
 		int charw = 0;
-		while (charw <= Width) {
+		while (charw <= Line_Width()) {
 			if (message[i] == '\0' || message[i] == '\n') {
 				break;
 			}
@@ -399,7 +401,7 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 			i += length;
 		}
 
-		if (charw > Width) {
+		if (charw > Line_Width()) {
 			i = (int)(UTF8::Previous(message, message + i) - message);
 			print_this_pass = i;
 			if (i > 0) {
@@ -701,7 +703,7 @@ int MessageListClass::Concat_Message(char const * name, int id, char const * txt
 		width = font->String_Pixel_Width(concat_test) + name_width;
 		min_chars = 10;
 
-		while (width >= Width){
+		while (width >= Line_Width()){
 
 			max_chars = strlen (msg);
 			if (max_chars < min_chars) {
@@ -1185,7 +1187,7 @@ int MessageListClass::Input(KeyNumType &input)
 						//Fancy_Text_Print(TXT_NONE, 0, 0, EditLabel->Color, TBLACK, EditLabel->Style);
 						FontClass *font = Font_From_TPF(EditLabel->Style);
 						int width = font->String_Pixel_Width(EditBuf);
-						if (width >= Width-10) {
+						if (width >= Line_Width()-10) {
 							overflowed = true;
 							EditCurPos -= length;
 							EditBuf[EditCurPos] = 0;
@@ -1221,6 +1223,44 @@ int MessageListClass::Input(KeyNumType &input)
 }	// end of Input
 
 
+int MessageListClass::Text_Left(void)
+{
+	return(Super_Bar_Text_Left(MessageX));
+}
+
+
+/// <summary>
+/// The width a line may take: the list width less the shift that moves the text right of the superweapon column.
+/// </summary>
+int MessageListClass::Line_Width(void)
+{
+	int const shift = Text_Left() - MessageX;
+	return(std::max(Width - shift, Width / 2));
+}
+
+
+/// <summary>
+/// Moves the message labels and an edit line attached to the list to the text edge and line width of this frame.
+/// </summary>
+void MessageListClass::Place_Labels(void)
+{
+	int const left = Text_Left();
+	int const width = Line_Width();
+	if (MessageList) {
+		GadgetClass * gadg = MessageList;
+		while (gadg) {
+			((TextLabelClass *)gadg)->X = left;
+			((TextLabelClass *)gadg)->PixWidth = width;
+			gadg = (GadgetClass *)gadg->Get_Next();
+		}
+	}
+	if (IsEdit && AdjustEdit) {
+		EditLabel->X = left;
+		EditLabel->PixWidth = width;
+	}
+}
+
+
 /***************************************************************************
  * MessageListClass::Draw -- draws messages                                *
  *                                                                         *
@@ -1240,6 +1280,7 @@ void MessageListClass::Draw(void)
 {
 	char txt[2] = {0,0};
 
+	Place_Labels();
 	if (IsEdit) {
 		Hide_Mouse();
 		EditLabel->Draw_Me(true);

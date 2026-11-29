@@ -8951,12 +8951,15 @@ static void Fpslayout_Step(StepType const &)
 }
 
 
-// fpscolumn: logs the row below the ShowFPS block, the top row of the superweapon column and whether they overlap.
+// fpscolumn: logs the superweapon column's top row and right edge, the left edges of the messages and the ShowFPS counts,
+// and whether the column overlaps either text. A right edge of -1 means the column draws nothing.
 static void Fpscolumn_Step(StepType const &)
 {
-	int const counts = Frame_Rates_Bottom();
-	int const column = Super_Bar_Top();
-	DebugString("AUTOTEST fpscolumn counts %d column %d overlap %d\n", counts, column, (int)(counts > 0 && column >= 0 && column < counts));
+	int const right = Super_Bar_Right();
+	int const messages = Session.Messages.Text_Left();
+	int const counts = Frame_Rates_Left();
+	DebugString("AUTOTEST fpscolumn top %d right %d messages %d counts %d overlap %d\n", Super_Bar_Top(), right, messages, counts,
+		(int)(right >= 0 && (messages < right || counts < right)));
 }
 
 

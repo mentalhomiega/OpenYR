@@ -575,12 +575,6 @@ static Rect Shown_Map_Part(Rect const & screen_part)
 }
 
 
-// The ShowFPS block: the render line at the top, the game line one step below, and the frame graph under them.
-constexpr int Frame_Rate_Line_Step = 10;
-constexpr int Frame_Graph_Offset = 22;
-constexpr int Frame_Graph_Height = 40;
-
-
 /// <summary>
 /// Draws the frame-time graph: one column for each gap between presents, newest at the right.
 /// A column is 1 pixel per millisecond, and a gap of 40 ms or more fills the graph's full height.
@@ -590,7 +584,7 @@ constexpr int Frame_Graph_Height = 40;
 /// <param name="origin">The top left corner of the graph.</param>
 static void Draw_Frame_Graph(Surface & surface, Point2D const & origin)
 {
-	constexpr int height = Frame_Graph_Height;
+	constexpr int height = 40;
 	int const width = VIDEO_FRAME_TIME_HISTORY;
 
 	surface.Fill_Rect(Rect(origin.X, origin.Y, width, height), NormalDrawer->Convert_Pixel(TBLACK));
@@ -618,15 +612,11 @@ int Frame_Rates_Top(void)
 
 
 /// <summary>
-/// The screen row just below the ShowFPS block, or 0 while the counts are off. The superweapon sidebar starts below it.
+/// The screen column the ShowFPS counts start at: the stock edge, or just right of the superweapon column while it is drawn.
 /// </summary>
-int Frame_Rates_Bottom(void)
+int Frame_Rates_Left(void)
 {
-	if (!Options.ShowFPS) {
-		return(0);
-	}
-	int const top = Frame_Rates_Top();
-	return(Options.ShowFrameGraph ? top + Frame_Graph_Offset + Frame_Graph_Height : top + 2 * Frame_Rate_Line_Step);
+	return(Super_Bar_Text_Left(4));
 }
 
 
@@ -641,15 +631,16 @@ static void Draw_Frame_Rates(Surface & surface)
 {
 	char buffer[32];
 	int const top = Frame_Rates_Top();
+	int const left = Frame_Rates_Left();
 
 	snprintf(buffer, sizeof(buffer), "Render %u FPS", Video_Presents_Per_Second());
-	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(4, top),Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
+	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(left, top),Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 
 	snprintf(buffer, sizeof(buffer), "Game %u ticks/s", GameTicksPerSecond);
-	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(4, top + Frame_Rate_Line_Step), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
+	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(left, top + 10), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 
 	if (Options.ShowFrameGraph) {
-		Draw_Frame_Graph(surface, Point2D(4, top + Frame_Graph_Offset));
+		Draw_Frame_Graph(surface, Point2D(left, top + 22));
 	}
 }
 
