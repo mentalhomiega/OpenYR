@@ -13894,7 +13894,7 @@ static void Announce_Detected(DetectedType detected)
 		return;
 	}
 	bool const underground = detected == DETECTED_SUBTERRANEAN;
-	double const minutes = underground ? 0.0 : Rule->StealthSpeakDelay;
+	double const minutes = underground ? Rule->SubterraneanSpeakDelay : Rule->StealthSpeakDelay;
 	static int lastspoken[2] = {-1, -1};
 	int & last = lastspoken[underground ? 1 : 0];
 	// A frame count that has gone backwards belongs to an earlier game.

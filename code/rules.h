@@ -2679,6 +2679,9 @@ class RulesClass
 		// StealthSpeakDelay (Ares): the minutes before the cloaked unit detected line may play again.
 		double StealthSpeakDelay;
 
+		// SubterraneanSpeakDelay (Ares): the minutes before the subterranean unit detected line may play again.
+		double SubterraneanSpeakDelay;
+
 		/*
 		 * Degrade.* (Ares): with IsDegradeEnabled, a house short of power loses DegradeAmountConsumer hitpoints on each structure
 		 * that needs power, and DegradeAmountNormal on each other one, every DamageDelay minutes, while the structure is above
