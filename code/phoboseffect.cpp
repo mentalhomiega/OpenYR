@@ -12,22 +12,25 @@
 #include "phoboseffect.h"
 
 #include "anim.h"
-#include "bullet.h"
 #include "attacheffect.h"
 #include "autotest.h"
 #include "building.h"
+#include "bullet.h"
 #include "ccrand.h"
+#include "cell.h"
 #include "crc.h"
 #include "foot.h"
 #include "globals.h"
 #include "house.h"
 #include "iloco.h"
+#include "infantry.h"
 #include "phobosobject.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "savestream.h"
 #include "techno.h"
 #include "techtype.h"
+#include "unit.h"
 #include "warhead.h"
 #include "weapon.h"
 
@@ -66,6 +69,30 @@ void Scale_Rearm(TechnoClass * owner, double factor)
 	if (factor != 1.0) {
 		owner->Arm = (int)((int)owner->Arm * factor);
 	}
+}
+
+
+// DiscardOn.MoveBasedOnDestination=yes counts an object as moving while it has somewhere to go, even when it stands.
+bool Foot_Is_Moving(FootClass const * foot, EffectTypeClass const & type)
+{
+	if (foot->Locomotion == nullptr) {
+		return(false);
+	}
+	if (PhobosRules::Set_Or(type.DiscardOnMoveBasedOnDestination, Rule->IsDiscardOnMoveBasedOnDestination)) {
+		return(foot->Locomotion->Is_Moving());
+	}
+	return(foot->Locomotion->Is_Really_Moving_Now());
+}
+
+
+// A unit collecting ore or an infantryman shoveling it, for DiscardOn=harvesting.
+bool Foot_Is_Harvesting(FootClass const * foot)
+{
+	if (UnitClass const * const unit = foot->As_UnitClass()) {
+		return(unit->IsHarvesting);
+	}
+	InfantryClass const * const infantry = foot->As_InfantryClass();
+	return(infantry != NULL && infantry->Doing == DO_SHOVEL);
 }
 
 }
@@ -339,8 +366,8 @@ void PhobosEffectsClass::Update(TechnoClass * owner, EffectStruct & effect)
 
 
 /// <summary>
-/// Whether a DiscardOn condition the engine tests holds for the object now. The conditions DISCARD_SUPPORTED leaves
-/// out never end an effect.
+/// Whether a DiscardOn condition holds for the object now. A still object sent to harvest the Tiberium it stands on
+/// meets none of them, with DiscardOn.ConsiderHarvestingAsStationary=no, until it starts harvesting.
 /// </summary>
 bool PhobosEffectsClass::Discard_Now(TechnoClass const * owner, EffectStruct const & effect) const
 {
@@ -353,10 +380,10 @@ bool PhobosEffectsClass::Discard_Now(TechnoClass const * owner, EffectStruct con
 		return(false);
 	}
 	FootClass const * const foot = owner->As_FootClass();
-	if (foot != NULL && (discard & (PhobosRules::DISCARD_MOVE | PhobosRules::DISCARD_STATIONARY)) != 0) {
-		bool const moving = foot->Locomotion != nullptr && foot->Locomotion->Is_Really_Moving_Now();
-		if ((discard & (moving ? PhobosRules::DISCARD_MOVE : PhobosRules::DISCARD_STATIONARY)) != 0) {
-			return(true);
+	if (foot != NULL) {
+		FootDiscard const state = Foot_Discard(foot, type);
+		if (state != FOOT_DISCARD_OTHER) {
+			return(state == FOOT_DISCARD_NOW);
 		}
 	}
 	BuildingClass const * const building = owner->As_BuildingClass();
@@ -372,7 +399,77 @@ bool PhobosEffectsClass::Discard_Now(TechnoClass const * owner, EffectStruct con
 	if ((discard & PhobosRules::DISCARD_HEALTH) != 0 && PhobosRules::Health_In_Threshold(owner->Get_Health_Ratio(), type.DiscardOnHealthAbove, type.DiscardOnHealthBelow)) {
 		return(true);
 	}
-	return(false);
+	if ((discard & PhobosRules::DISCARD_DRAIN) != 0 && owner->DrainingMe != NULL) {
+		return(true);
+	}
+	if ((discard & PhobosRules::DISCARD_LANDTYPE) != 0 && type.DiscardOnLandTypes != 0) {
+		CellClass const * const cell = owner->Get_Cell_Ptr();
+		LandType const land = cell != NULL ? cell->Land_Type() : LAND_NONE;
+		if (land != LAND_NONE && (type.DiscardOnLandTypes & (1u << land)) != 0) {
+			return(true);
+		}
+	}
+	if ((discard & PhobosRules::DISCARD_MISSION) != 0) {
+		std::vector<int> const & missions = !owner->House->Is_Human_Player() && type.IsDiscardOnAIMissionsSet ? type.DiscardOnAIMissions : type.DiscardOnMissions;
+		if (std::find(missions.begin(), missions.end(), (int)owner->Get_Mission()) != missions.end()) {
+			return(true);
+		}
+	}
+	if ((discard & PhobosRules::DISCARD_SEQUENCE) != 0 && !type.DiscardOnSequences.empty()) {
+		InfantryClass const * const infantry = owner->As_InfantryClass();
+		bool const immediate = PhobosRules::Set_Or(type.DiscardOnSequencesImmediate, Rule->IsDiscardOnSequencesImmediate);
+		if (infantry != NULL && PhobosRules::Sequence_Discards(type.DiscardOnSequences, immediate, effect.LastSequence, infantry->Doing)) {
+			return(true);
+		}
+	}
+	return(Target_Range_Discards(owner, type));
+}
+
+
+/*
+ * A moving object meets DiscardOn=move, and a still one stationary, or harvesting while it harvests with
+ * DiscardOn.ConsiderHarvestingAsStationary=no. A still object on its way to harvest Tiberium it stands on then meets
+ * no condition at all; any other object goes on to the other conditions.
+ */
+PhobosEffectsClass::FootDiscard PhobosEffectsClass::Foot_Discard(FootClass const * foot, EffectTypeClass const & type)
+{
+	unsigned const discard = type.DiscardOn;
+	unsigned condition = PhobosRules::DISCARD_STATIONARY;
+	if (Foot_Is_Moving(foot, type)) {
+		condition = PhobosRules::DISCARD_MOVE;
+	} else if (!PhobosRules::Set_Or(type.DiscardOnConsiderHarvestingAsStationary, Rule->IsDiscardOnConsiderHarvestingAsStationary)) {
+		CellClass const * const cell = foot->Get_Cell_Ptr();
+		if (Foot_Is_Harvesting(foot)) {
+			condition = PhobosRules::DISCARD_HARVESTING;
+		} else if (foot->Get_Mission() == MISSION_HARVEST && cell != NULL && cell->Land_Type() == LAND_TIBERIUM) {
+			return(FOOT_DISCARD_NEVER);
+		}
+	}
+	return((discard & condition) != 0 ? FOOT_DISCARD_NOW : FOOT_DISCARD_OTHER);
+}
+
+
+/*
+ * DiscardOn=inrange and outofrange compare the distance to the object's target with DiscardOn.RangeOverride, or with
+ * the range of the weapon the object would use on it.
+ */
+bool PhobosEffectsClass::Target_Range_Discards(TechnoClass const * owner, EffectTypeClass const & type)
+{
+	bool const in_range = (type.DiscardOn & PhobosRules::DISCARD_INRANGE) != 0;
+	bool const out_of_range = (type.DiscardOn & PhobosRules::DISCARD_OUTOFRANGE) != 0;
+	if ((!in_range && !out_of_range) || owner->TarCom == NULL) {
+		return(false);
+	}
+	int range = -1;
+	if (type.DiscardOnRangeOverride.has_value()) {
+		range = *type.DiscardOnRangeOverride;
+	} else {
+		int const which = owner->What_Weapon_Should_I_Use(owner->TarCom);
+		if (owner->Get_Class_Weapon_Data(which)->Weapon != NULL) {
+			range = owner->Weapon_Range(which);
+		}
+	}
+	return(PhobosRules::Range_Discards(in_range, out_of_range, owner->Distance(owner->TarCom->Center_Coord()), range));
 }
 
 
@@ -424,6 +521,10 @@ void PhobosEffectsClass::AI(TechnoClass * owner)
 		Update(owner, effect);
 		bool const expired = effect.Has_Expired();
 		bool const discard = effect.Is_Active_Ignoring_Power() && Discard_Now(owner, effect);
+		if ((effect.Kind().DiscardOn & PhobosRules::DISCARD_SEQUENCE) != 0) {
+			InfantryClass const * const infantry = owner->As_InfantryClass();
+			effect.LastSequence = infantry != NULL ? infantry->Doing : DO_NOTHING;
+		}
 		if (!expired && !discard) {
 			index++;
 			continue;

@@ -16,6 +16,7 @@
 class AbstractClass;
 class AnimClass;
 class CRCEngine;
+class FootClass;
 class HouseClass;
 class SaveStreamClass;
 class TechnoClass;
@@ -83,6 +84,8 @@ class PhobosEffectsClass
 			int ArmorReadyFrame = 0;
 			// The frame before which the effect does not reflect damage again.
 			int ReflectReadyFrame = 0;
+			// The object's infantry sequence when DiscardOn=sequence last tested it, or DO_NOTHING.
+			int LastSequence = -1;
 			int FiringCount = 0;
 			int ReceivedDamageCount = 0;
 			bool IsSelfOwned = false;
@@ -113,6 +116,7 @@ class PhobosEffectsClass
 				stream.Serialize(RecreationDelay);
 				stream.Serialize(ArmorReadyFrame);
 				stream.Serialize(ReflectReadyFrame);
+				stream.Serialize(LastSequence);
 				stream.Serialize(FiringCount);
 				stream.Serialize(ReceivedDamageCount);
 				stream.Serialize(IsSelfOwned);
@@ -168,6 +172,15 @@ class PhobosEffectsClass
 		void Update(TechnoClass * owner, EffectStruct & effect);
 		void Refresh(TechnoClass * owner, EffectStruct & effect, int duration_override);
 		bool Discard_Now(TechnoClass const * owner, EffectStruct const & effect) const;
+		// What an object's movement or harvesting means for DiscardOn: the effect ends now, it ends on no condition
+		// this frame, or the other conditions decide.
+		enum FootDiscard {
+			FOOT_DISCARD_NOW,
+			FOOT_DISCARD_NEVER,
+			FOOT_DISCARD_OTHER
+		};
+		static FootDiscard Foot_Discard(FootClass const * foot, EffectTypeClass const & type);
+		static bool Target_Range_Discards(TechnoClass const * owner, EffectTypeClass const & type);
 		bool Reset_If_Recreatable(EffectStruct & effect);
 		void Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
 		int Active_Count(int type) const;

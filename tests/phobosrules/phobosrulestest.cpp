@@ -343,7 +343,16 @@ void Test_Attached_Effect_Rules(void)
 
 	bool ok = true;
 	Check(Parse_Flags("move, firing", DISCARD_NAMES, ok) == (DISCARD_MOVE | DISCARD_FIRING) && ok, "DiscardOn joins its conditions");
-	Check((DISCARD_SUPPORTED & DISCARD_LANDTYPE) == 0 && (DISCARD_SUPPORTED & DISCARD_OWNERCHANGE) != 0, "only the tested conditions count as supported");
+	Check(Parse_Flags("drain,inrange,outofrange,harvesting,mission,landtype,sequence", DISCARD_NAMES, ok)
+		== (DISCARD_DRAIN | DISCARD_INRANGE | DISCARD_OUTOFRANGE | DISCARD_HARVESTING | DISCARD_MISSION | DISCARD_LANDTYPE | DISCARD_SEQUENCE) && ok, "every DiscardOn condition has a name");
+
+	std::vector<int> const sequences = {3, 7};
+	Check(Sequence_Discards(sequences, true, -1, 3) && !Sequence_Discards(sequences, true, 3, 4), "an immediate sequence discard needs a listed sequence now");
+	Check(!Sequence_Discards(sequences, false, -1, 3) && !Sequence_Discards(sequences, false, 3, 3), "a sequence discard waits while the listed sequence plays");
+	Check(Sequence_Discards(sequences, false, 3, 4) && !Sequence_Discards(sequences, false, 4, 3), "a sequence discard comes when a listed sequence ends");
+	Check(Range_Discards(true, false, 512, 512) && !Range_Discards(true, false, 513, 512), "inrange includes the weapon's own range");
+	Check(Range_Discards(false, true, 512, 512) && !Range_Discards(false, true, 511, 512), "outofrange includes the weapon's own range");
+	Check(Range_Discards(false, true, 0, -1) && !Range_Discards(true, false, 0, -1), "with no weapon only outofrange ends an effect");
 	Check(Parse_Flags("all", EXPIRE_TRIGGER_NAMES, ok) == EXPIRE_ON_ALL, "all expire triggers");
 	Check(Parse_Choice("PausedTemporal", EFFECT_ANIM_ACTION_NAMES, EFFECT_ANIM_HIDES, ok) == EFFECT_ANIM_PAUSED_TEMPORAL && ok, "an animation action is read by name");
 

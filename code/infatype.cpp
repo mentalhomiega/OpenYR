@@ -340,6 +340,17 @@ char const * SequenceName[DO_COUNT] = {
 };
 
 
+DoType InfantryTypeClass::Sequence_From_Name(char const * name)
+{
+	for (int index = 0; index < DO_COUNT; index++) {
+		if (stricmp(SequenceName[index], name) == 0) {
+			return(DoType(index));
+		}
+	}
+	return(DO_NOTHING);
+}
+
+
 // Maps a facing name in a sequence entry to its facing. Names match case-sensitively, so a name in
 // another case, or one not listed, returns the fallback.
 static FacingType Sequence_Facing_Named(char const * name, FacingType fallback)

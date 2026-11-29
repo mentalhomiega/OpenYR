@@ -2606,6 +2606,11 @@ class RulesClass
 		bool IsBuildingTypeSelectable;
 		// AttachEffect.ReplaceLongerDuration (Phobos): the value for warheads that do not set it.
 		bool IsAttachEffectReplaceLongerDuration;
+		// DiscardOn.Sequences.Immediate, DiscardOn.MoveBasedOnDestination and DiscardOn.ConsiderHarvestingAsStationary
+		// (Phobos): the values for attached effect types that do not set them.
+		bool IsDiscardOnSequencesImmediate;
+		bool IsDiscardOnMoveBasedOnDestination;
+		bool IsDiscardOnConsiderHarvestingAsStationary;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
 		bool IsBuildingProductionQueue;
 

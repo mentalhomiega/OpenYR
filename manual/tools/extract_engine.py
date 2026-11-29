@@ -108,6 +108,9 @@ VALUE_TYPES = {
     "Number_Of_Drives": "integer",
     "Color": "color",
     "Color_Scheme": "color scheme",
+    "Mission_List": "list of missions",
+    "Sequence_List": "list of infantry sequences",
+    "Land_Types": "list of land types",
 }
 
 # Common C++ section expressions. Reader-specific variables are classified by

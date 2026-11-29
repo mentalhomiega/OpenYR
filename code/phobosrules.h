@@ -443,10 +443,28 @@ namespace PhobosRules
 		{"landtype", DISCARD_LANDTYPE}, {"sequence", DISCARD_SEQUENCE}, {"ownerchange", DISCARD_OWNERCHANGE}
 	};
 
-	// The DiscardOn conditions the engine tests; the others are read and do nothing yet.
-	inline constexpr unsigned DISCARD_SUPPORTED = DISCARD_ENTRY | DISCARD_MOVE | DISCARD_STATIONARY | DISCARD_FIRING
-		| DISCARD_RECEIVEDDAMAGE | DISCARD_SELLING | DISCARD_UNDEPLOYING | DISCARD_INVOKERDIE | DISCARD_AMMO
-		| DISCARD_HEALTH | DISCARD_OWNERCHANGE;
+	// Whether DiscardOn=sequence ends an effect on an infantryman doing current, last having been its sequence when
+	// the effect was last tested: with DiscardOn.Sequences.Immediate when current is listed, and otherwise when the
+	// sequence has just changed from a listed one.
+	inline bool Sequence_Discards(std::span<int const> sequences, bool immediate, int last, int current)
+	{
+		auto const listed = [sequences](int sequence) {
+			for (int entry : sequences) {
+				if (entry == sequence) {
+					return(true);
+				}
+			}
+			return(false);
+		};
+		return(immediate ? listed(current) : (last != current && listed(last)));
+	}
+
+	// Whether DiscardOn=inrange or outofrange ends an effect at that distance from the object's target. A range of -1
+	// stands for no weapon, which only outofrange meets.
+	inline bool Range_Discards(bool in_range, bool out_of_range, int distance, int range)
+	{
+		return((in_range && distance <= range) || (out_of_range && distance >= range));
+	}
 
 	// When an attached effect's ExpireWeapon goes off (ExpireWeapon.TriggerOn).
 	enum ExpireTrigger : unsigned {

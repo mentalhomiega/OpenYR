@@ -14,7 +14,10 @@
 #include "animtype.h"
 #include "ccini.h"
 #include "dbgprint.h"
+#include "conquer.h"
 #include "findmake.h"
+#include "infatype.h"
+#include "mission.h"
 #include "namedtypes.h"
 #include "phobostarget.h"
 #include "savestream.h"
@@ -49,6 +52,53 @@ int Find_Or_Add_Group(std::string const & name)
 unsigned Get_Discard_Conditions(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
 {
 	return(Get_Phobos_Flags(ini, section, entry, fallback, PhobosRules::DISCARD_NAMES));
+}
+
+
+// Reads a list of names as the numbers lookup gives them, logging and leaving out a name it does not know.
+template<class LOOKUP>
+std::vector<int> Get_Named_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback, LOOKUP lookup)
+{
+	std::string const value = ini.Get_String(section, entry);
+	if (value.empty()) {
+		return(fallback);
+	}
+	std::vector<int> numbers;
+	for (std::string const & name : Split_List(value, ',', TRIM_SPACE_TAB, true)) {
+		int const number = lookup(name.c_str());
+		if (number >= 0) {
+			numbers.push_back(number);
+		} else if (stricmp(name.c_str(), "none") != 0) {
+			DebugString("[%s] %s names %s, which is not known; it is left out.\n", section, entry, name.c_str());
+		}
+	}
+	return(numbers);
+}
+
+
+std::vector<int> Get_Mission_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	return(Get_Named_List(ini, section, entry, fallback, [](char const * name) {return((int)MissionClass::Mission_From_Name(name));}));
+}
+
+
+std::vector<int> Get_Sequence_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	return(Get_Named_List(ini, section, entry, fallback, [](char const * name) {return((int)InfantryTypeClass::Sequence_From_Name(name));}));
+}
+
+
+unsigned Get_Land_Types(CCINIClass const & ini, char const * section, char const * entry, unsigned fallback)
+{
+	std::vector<int> const lands = Get_Named_List(ini, section, entry, {-1}, [](char const * name) {return((int)Land_From_Name(name));});
+	if (lands.size() == 1 && lands[0] == -1) {
+		return(fallback);
+	}
+	unsigned flags = 0;
+	for (int land : lands) {
+		flags |= 1u << land;
+	}
+	return(flags);
 }
 
 
@@ -93,8 +143,25 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	DiscardOnReceivedDamageHouses = Get_Affected_Houses(ini, section, "DiscardOn.ReceivedDamage.AffectsHouse", DiscardOnReceivedDamageHouses);
 	IsDiscardOnOwnerChangeHumanToComputer = ini.Get_Bool(section, "DiscardOn.OwnerChange.HumanToComputer", IsDiscardOnOwnerChangeHumanToComputer);
 	IsDiscardOnOwnerChangeComputerToHuman = ini.Get_Bool(section, "DiscardOn.OwnerChange.ComputerToHuman", IsDiscardOnOwnerChangeComputerToHuman);
-	if ((DiscardOn & ~PhobosRules::DISCARD_SUPPORTED) != 0) {
-		DebugString("[%s] DiscardOn names a condition this engine does not test yet; it is ignored.\n", section);
+	DiscardOnMissions = Get_Mission_List(ini, section, "DiscardOn.Missions", DiscardOnMissions);
+	std::vector<int> const ai_missions = Get_Mission_List(ini, section, "DiscardOn.AIMissions", {});
+	if (!ai_missions.empty()) {
+		DiscardOnAIMissions = ai_missions;
+		IsDiscardOnAIMissionsSet = true;
+	}
+	DiscardOnLandTypes = Get_Land_Types(ini, section, "DiscardOn.LandTypes", DiscardOnLandTypes);
+	DiscardOnSequences = Get_Sequence_List(ini, section, "DiscardOn.Sequences", DiscardOnSequences);
+	if (ini.Is_Present(section, "DiscardOn.Sequences.Immediate")) {
+		DiscardOnSequencesImmediate = ini.Get_Bool(section, "DiscardOn.Sequences.Immediate", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(section, "DiscardOn.RangeOverride")) {
+		DiscardOnRangeOverride = (int)ini.Get_Lepton(section, "DiscardOn.RangeOverride", 0);
+	}
+	if (ini.Is_Present(section, "DiscardOn.MoveBasedOnDestination")) {
+		DiscardOnMoveBasedOnDestination = ini.Get_Bool(section, "DiscardOn.MoveBasedOnDestination", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(section, "DiscardOn.ConsiderHarvestingAsStationary")) {
+		DiscardOnConsiderHarvestingAsStationary = ini.Get_Bool(section, "DiscardOn.ConsiderHarvestingAsStationary", false) ? 1 : 0;
 	}
 
 	IsPenetratesIronCurtain = ini.Get_Bool(section, "PenetratesIronCurtain", IsPenetratesIronCurtain);
@@ -187,6 +254,15 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DiscardOnReceivedDamageHouses);
 	stream.Serialize(IsDiscardOnOwnerChangeHumanToComputer);
 	stream.Serialize(IsDiscardOnOwnerChangeComputerToHuman);
+	stream.Serialize(DiscardOnMissions);
+	stream.Serialize(DiscardOnAIMissions);
+	stream.Serialize(IsDiscardOnAIMissionsSet);
+	stream.Serialize(DiscardOnLandTypes);
+	stream.Serialize(DiscardOnSequences);
+	stream.Serialize(DiscardOnRangeOverride);
+	stream.Serialize(DiscardOnSequencesImmediate);
+	stream.Serialize(DiscardOnMoveBasedOnDestination);
+	stream.Serialize(DiscardOnConsiderHarvestingAsStationary);
 	stream.Serialize(IsPenetratesIronCurtain);
 	stream.Serialize(PenetratesForceShield);
 	stream.Serialize(AffectTypes);

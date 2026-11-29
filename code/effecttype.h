@@ -58,6 +58,20 @@ class EffectTypeClass
 		unsigned DiscardOnReceivedDamageHouses = PhobosRules::HOUSE_ALL;
 		bool IsDiscardOnOwnerChangeHumanToComputer = true;
 		bool IsDiscardOnOwnerChangeComputerToHuman = true;
+		// MissionType values; DiscardOnAIMissions serves objects of a house no player controls, when set.
+		std::vector<int> DiscardOnMissions;
+		std::vector<int> DiscardOnAIMissions;
+		bool IsDiscardOnAIMissionsSet = false;
+		// A bit for each LandType.
+		unsigned DiscardOnLandTypes = 0;
+		// DoType values.
+		std::vector<int> DiscardOnSequences;
+		// In leptons, in place of the range of the weapon for the target.
+		std::optional<int> DiscardOnRangeOverride;
+		// 1 or 0 when set, -1 for the [General] value.
+		int DiscardOnSequencesImmediate = -1;
+		int DiscardOnMoveBasedOnDestination = -1;
+		int DiscardOnConsiderHarvestingAsStationary = -1;
 
 		bool IsPenetratesIronCurtain = false;
 		// 1 or 0 when set, -1 to follow PenetratesIronCurtain.

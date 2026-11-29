@@ -267,6 +267,9 @@ RulesClass::RulesClass(void) :
 	IsCritSuppressWhenIntercepted(false),
 	IsBuildingTypeSelectable(false),
 	IsAttachEffectReplaceLongerDuration(false),
+	IsDiscardOnSequencesImmediate(true),
+	IsDiscardOnMoveBasedOnDestination(false),
+	IsDiscardOnConsiderHarvestingAsStationary(true),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
 	Diff(),
@@ -2296,6 +2299,9 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
 		IsBuildingTypeSelectable = ini.Get_Bool(GENERAL, "BuildingTypeSelectable", IsBuildingTypeSelectable);
 		IsAttachEffectReplaceLongerDuration = ini.Get_Bool(GENERAL, "AttachEffect.ReplaceLongerDuration", IsAttachEffectReplaceLongerDuration);
+		IsDiscardOnSequencesImmediate = ini.Get_Bool(GENERAL, "DiscardOn.Sequences.Immediate", IsDiscardOnSequencesImmediate);
+		IsDiscardOnMoveBasedOnDestination = ini.Get_Bool(GENERAL, "DiscardOn.MoveBasedOnDestination", IsDiscardOnMoveBasedOnDestination);
+		IsDiscardOnConsiderHarvestingAsStationary = ini.Get_Bool(GENERAL, "DiscardOn.ConsiderHarvestingAsStationary", IsDiscardOnConsiderHarvestingAsStationary);
 		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
@@ -3972,6 +3978,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMultiMindControlReleaseVictim);
 	stream.Serialize(IsBuildingTypeSelectable);
 	stream.Serialize(IsAttachEffectReplaceLongerDuration);
+	stream.Serialize(IsDiscardOnSequencesImmediate);
+	stream.Serialize(IsDiscardOnMoveBasedOnDestination);
+	stream.Serialize(IsDiscardOnConsiderHarvestingAsStationary);
 	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(IsShieldApplyArmorMult);
 	stream.Serialize(IsProjectileInterceptable);
