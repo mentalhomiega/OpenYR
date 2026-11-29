@@ -197,7 +197,7 @@ bool BulletClass::Apply_Critical_Hit(TechnoClass * target, double chance, double
 	if (target->Shield.Is_Active() && target->Shield.Type()->IsImmuneToCrit) {
 		return(false);
 	}
-	if (!PhobosRules::Crit_Health_Allowed(target->Get_Health_Ratio(), crit.AffectsAbovePercent, crit.AffectsBelowPercent)) {
+	if (!PhobosRules::Health_In_Threshold(target->Get_Health_Ratio(), crit.AffectsAbovePercent, crit.AffectsBelowPercent)) {
 		return(false);
 	}
 	HouseClass const * const house = Owner_House();

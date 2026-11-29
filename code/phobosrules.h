@@ -386,13 +386,6 @@ namespace PhobosRules
 		return(has_ability ? chance * (multiplier > 0.0 ? multiplier : 0.0) : chance);
 	}
 
-	// Whether a health ratio passes Crit.AffectsAbovePercent and Crit.AffectsBelowPercent: above the first and at
-	// most the second. An object with no health left passes either way.
-	inline bool Crit_Health_Allowed(double ratio, double above, double below)
-	{
-		return(ratio <= 0.0 || (ratio > above && ratio <= below));
-	}
-
 	// Crit.ExtraDamage, times the firepower multiplier with the fraction dropped when ApplyFirepowerMult is on.
 	inline int Crit_Damage(int damage, bool apply_firepower, double firepower)
 	{

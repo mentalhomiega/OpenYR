@@ -7,4 +7,4 @@ when_omitted:
   value: "0"
 ---
 
-Write it as `50%` or `0.5`. An object at exactly this share cannot be hit; an object with no strength left always passes. See [Which objects can be hit](/systems/critical-hits/#which-objects-can-be-hit).
+Write it as `50%` or `0.5`. An object at exactly this share cannot be hit; an object with no strength left passes when this is 0 or less. See [Which objects can be hit](/systems/critical-hits/#which-objects-can-be-hit).

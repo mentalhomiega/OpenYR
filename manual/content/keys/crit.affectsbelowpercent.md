@@ -7,4 +7,4 @@ when_omitted:
   value: "1"
 ---
 
-Write it as `50%` or `0.5`. An object at exactly this share can still be hit. An object with no strength left always passes. Critical hits come before the burst's own damage, so the object's health before the burst decides. See [Which objects can be hit](/systems/critical-hits/#which-objects-can-be-hit).
+Write it as `50%` or `0.5`. An object at exactly this share can still be hit. An object with no strength left passes when `Crit.AffectsAbovePercent` is 0 or less. Critical hits come before the burst's own damage, so the object's health before the burst decides. See [Which objects can be hit](/systems/critical-hits/#which-objects-can-be-hit).

@@ -322,10 +322,10 @@ void Test_Critical_Hits(void)
 	Check(Crit_Chance_For_Firer(0.25, true, 2.0) == 0.5, "the ability multiplies the chance");
 	Check(Crit_Chance_For_Firer(0.25, true, -1.0) == 0.0, "a negative multiplier cancels the chance");
 
-	Check(Crit_Health_Allowed(1.0, 0.0, 1.0) && Crit_Health_Allowed(0.01, 0.0, 1.0), "the default limits allow any living object");
-	Check(!Crit_Health_Allowed(0.5, 0.5, 1.0) && Crit_Health_Allowed(0.51, 0.5, 1.0), "AffectsAbovePercent leaves out its own value");
-	Check(Crit_Health_Allowed(0.5, 0.0, 0.5) && !Crit_Health_Allowed(0.51, 0.0, 0.5), "AffectsBelowPercent includes its own value");
-	Check(Crit_Health_Allowed(0.0, 0.5, 0.6), "an object without health passes the limits");
+	Check(Health_In_Threshold(1.0, 0.0, 1.0) && Health_In_Threshold(0.01, 0.0, 1.0), "the default limits allow any living object");
+	Check(!Health_In_Threshold(0.5, 0.5, 1.0) && Health_In_Threshold(0.51, 0.5, 1.0), "AffectsAbovePercent leaves out its own value");
+	Check(Health_In_Threshold(0.5, 0.0, 0.5) && !Health_In_Threshold(0.51, 0.0, 0.5), "AffectsBelowPercent includes its own value");
+	Check(!Health_In_Threshold(0.0, 0.5, 0.6) && Health_In_Threshold(0.0, 0.0, 0.6), "an object without health passes only an AffectsAbovePercent of 0 or less");
 
 	Check(Crit_Damage(100, false, 1.5) == 100 && Crit_Damage(100, true, 1.5) == 150, "firepower applies only when asked");
 	Check(Crit_Damage(15, true, 1.1) == 16 && Crit_Damage(10, true, 0.25) == 2, "the multiplied damage drops its fraction");
