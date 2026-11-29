@@ -7759,6 +7759,24 @@ BuildingGroupNumberOffset:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+BuildingProductionQueue:
+  key: BuildingProductionQueue
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsBuildingProductionQueue
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 BuildingRepairedSound:
   key: BuildingRepairedSound
   scopes:
@@ -7792,6 +7810,24 @@ BuildingSlam:
       default_candidate: none
       declared_in: RulesClass
       member: BuildingSlam
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+BuildingTypeSelectable:
+  key: BuildingTypeSelectable
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsBuildingTypeSelectable
       source: code/rules.cpp
       guard: null
     level: RulesClass

@@ -2964,15 +2964,17 @@ void Queue_Produce(RTTIType type, int id, int count)
 
 /// <summary>
 /// What a left click on a cameo whose type is not the one its strip is building does: a structure refuses
-/// while another is under way, a unit or infantry type queues the Shift count (or one) more, and otherwise
-/// production starts with the announcement.
+/// while another is under way, unless BuildingProductionQueue (Phobos) is set; a unit or infantry type, or a
+/// structure that queues, queues the Shift count (or one) more; and otherwise production starts with the
+/// announcement.
 /// </summary>
 static void Click_Cameo_Produce(RTTIType otype, int oid)
 {
 	FactoryClass const * factory = PlayerPtr->Fetch_Factory(otype, oid);
-	int const count = (otype != RTTI_BUILDINGTYPE) ? Cameo_Produce_Count(factory) : 1;
+	bool const queues = otype != RTTI_BUILDINGTYPE || Rule->IsBuildingProductionQueue;
+	int const count = queues ? Cameo_Produce_Count(factory) : 1;
 	if (factory != NULL && (factory->Is_Building() || factory->Has_Production_Target())) {
-		if (otype == RTTI_BUILDINGTYPE) {
+		if (!queues) {
 			Speak(VOX_NO_FACTORY);
 		} else {
 			Send_Produce(otype, oid, count);

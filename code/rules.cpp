@@ -254,6 +254,8 @@ RulesClass::RulesClass(void) :
 	IsMindControlIgnoreSize(true),
 	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
 	IsMultiMindControlReleaseVictim(false),
+	IsBuildingTypeSelectable(false),
+	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -2259,6 +2261,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsMindControlIgnoreSize = ini.Get_Bool(GENERAL, "MindControl.IgnoreSize", IsMindControlIgnoreSize);
 		MindControlLinkVisibleToHouse = Get_Affected_Houses(ini, GENERAL, "MindControlLink.VisibleToHouse", MindControlLinkVisibleToHouse);
 		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
+		IsBuildingTypeSelectable = ini.Get_Bool(GENERAL, "BuildingTypeSelectable", IsBuildingTypeSelectable);
+		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -3931,6 +3935,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMindControlIgnoreSize);
 	stream.Serialize(MindControlLinkVisibleToHouse);
 	stream.Serialize(IsMultiMindControlReleaseVictim);
+	stream.Serialize(IsBuildingTypeSelectable);
+	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);

@@ -1,0 +1,18 @@
+; BuildingProductionQueue (Phobos) lets structures queue behind the one under construction. The overlay
+; phobos-building-queue.ini sets it. With a construction yard and a power plant down, the player starts a barracks,
+; then a second power plant while the barracks builds. The finished barracks is placed at frame 1200, which starts
+; the queued power plant.
+; Expected: queuestate GAPOWR at 100 reads pending 1 with 1 queued; after the barracks is placed, queuestate GAPOWR at
+; 1260 reads pending 1 with 0 queued, now in production. Without the key the second click is refused, so both
+; GAPOWR lines read pending 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-building-queue.txt -Seconds 80 -Filter "AUTOTEST +(queuestate|place)|Exception"
+10 rules phobos-building-queue.ini
+30 own GACNST 50 96
+40 own GAPOWR 46 92
+60 produce GAPILE
+80 produce GAPOWR
+100 queuestate GAPOWR
+101 queuestate GAPILE
+1200 place GAPILE
+1260 queuestate GAPOWR
+1300 quit

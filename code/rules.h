@@ -2586,6 +2586,10 @@ class RulesClass
 		bool IsMindControlIgnoreSize;
 		unsigned MindControlLinkVisibleToHouse;
 		bool IsMultiMindControlReleaseVictim;
+		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
+		bool IsBuildingTypeSelectable;
+		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
+		bool IsBuildingProductionQueue;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The
