@@ -8968,6 +8968,18 @@ static void Fpslayout_Step(StepType const &)
 }
 
 
+// fpscolumn: logs the superweapon column's top row and right edge, the left edges of the messages and the ShowFPS counts,
+// and whether the column overlaps either text. A right edge of -1 means the column draws nothing.
+static void Fpscolumn_Step(StepType const &)
+{
+	int const right = Super_Bar_Right();
+	int const messages = Session.Messages.Text_Left();
+	int const counts = Frame_Rates_Left();
+	DebugString("AUTOTEST fpscolumn top %d right %d messages %d counts %d overlap %d\n", Super_Bar_Top(), right, messages, counts,
+		(int)(right >= 0 && (messages < right || counts < right)));
+}
+
+
 // classicspeeds <0|1>: sets the ClassicGameSpeeds option, which picks gamemd's own solo frame lengths.
 static void Classicspeeds_Step(StepType const & step)
 {
@@ -9852,6 +9864,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"missiontext", Missiontext_Step},
 		{"showfps", Showfps_Step},
 		{"fpslayout", Fpslayout_Step},
+		{"fpscolumn", Fpscolumn_Step},
 		{"classicspeeds", Classicspeeds_Step},
 		{"pace", Pace_Step},
 		{"paceprobe", Paceprobe_Step},

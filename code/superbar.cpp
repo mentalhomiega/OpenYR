@@ -56,6 +56,8 @@ struct BarStateType
 	Point2D Origin;				// The corner places are measured from: the top left of the first cameo.
 	Rect Toggle;				// The toggle button, or an empty rectangle without its picture.
 	std::vector<Rect> Columns;	// The backing of each column that holds a cameo.
+	int Top = -1;				// The screen row the column starts at, or -1 while it draws nothing.
+	int Right = -1;				// The screen column just right of everything the column draws, or -1 while it draws nothing.
 };
 
 BarStateType State;
@@ -220,9 +222,9 @@ void Super_Bar_Activate(bool on)
 
 
 /// <summary>
-/// Lays the column out for this frame and draws it. The first cameo's corner is the top left of the map area,
-/// below the toggle button and the top piece of the backing, and the area ends above the command bar. The
-/// column is a third of the map area wide at most.
+/// Lays the column out for this frame and draws it. The column starts at the top left of the map area, and its
+/// toggle button sits at that corner. The area ends above the command bar. The column is a third of the map area
+/// wide at most.
 /// </summary>
 void Super_Bar_Draw(Surface & surface)
 {
@@ -230,6 +232,8 @@ void Super_Bar_Draw(Surface & surface)
 	State.Places.clear();
 	State.Columns.clear();
 	State.Toggle = Rect(0, 0, 0, 0);
+	State.Top = -1;
+	State.Right = -1;
 	if (!Super_Bar_Enabled()) {
 		return;
 	}
@@ -240,6 +244,7 @@ void Super_Bar_Draw(Surface & surface)
 	int const margin = modern ? HUD_MARGIN : 2;
 	int const left = view.X + margin;
 	int const top = view.Y + margin;
+	State.Top = top;
 	int const bottom = view.Y + view.Height - (modern ? SidebarClass::COMMAND_BAR_HEIGHT + HUD_MARGIN * 3 : margin);
 
 	Surface const * toggle = Side_Picture(IsHidden ? &SideClass::SuperBarOffPCX : &SideClass::SuperBarOnPCX);
@@ -250,6 +255,7 @@ void Super_Bar_Draw(Surface & surface)
 	int const toggle_height = toggle != NULL ? toggle->Get_Height() : 0;
 	if (toggle != NULL) {
 		State.Toggle = Rect(left, top, toggle->Get_Width(), toggle_height);
+		State.Right = left + toggle->Get_Width();
 		Draw_Piece(surface, toggle, Point2D(left, top));
 	}
 	if (IsHidden) {
@@ -278,6 +284,7 @@ void Super_Bar_Draw(Surface & surface)
 		int const y = State.Origin.Y;
 		int const last = y + (rows[column] - 1) * row_step + SUPERBAR_CAMEO_HEIGHT;
 		State.Columns.push_back(Rect(x, y - head_height, SUPERBAR_CAMEO_WIDTH + layout.LeftOffset, last + tail_height - (y - head_height)));
+		State.Right = std::max(State.Right, x + SUPERBAR_CAMEO_WIDTH + layout.LeftOffset);
 		Draw_Piece(surface, head, Point2D(x, y - head_height));
 		for (int row = 0; row < rows[column]; row++) {
 			Draw_Piece(surface, middle, Point2D(x, y + row * row_step));
@@ -344,6 +351,24 @@ bool Super_Bar_Center(int place, Point2D & center)
 		return(true);
 	}
 	return(false);
+}
+
+
+int Super_Bar_Top(void)
+{
+	return(State.Top);
+}
+
+
+int Super_Bar_Right(void)
+{
+	return(State.Right);
+}
+
+
+int Super_Bar_Text_Left(int stock_left)
+{
+	return(State.Right >= 0 ? std::max(stock_left, State.Right + SUPERBAR_TEXT_GAP) : stock_left);
 }
 
 

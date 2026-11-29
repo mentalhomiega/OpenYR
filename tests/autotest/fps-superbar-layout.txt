@@ -1,0 +1,38 @@
+; The ShowFPS counts and the messages sit right of the Phobos superweapon column, and the column keeps a fixed top row. Expected:
+; each fpscolumn line shows overlap 0 and a right edge (the column's right edge) that is less than the messages and counts left edges.
+; The first fpscolumn runs with no messages, the second with three message lines, the third with ShowFPS off, and the toggle-only line
+; (the column hidden, only its toggle button drawn) shows a right edge of the toggle button. Each superbar line shows enabled 1 and
+; count 3 (Iron Curtain, Chronosphere and Nuclear Missile).
+; The windowshots write fps-superbar-on.tga (ShowFPS on, three message lines) and fps-superbar-off.tga (ShowFPS off, the same lines).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/fps-superbar-layout.txt -Width 640 -Height 480 -Seconds 60 -Filter "AUTOTEST +(superbar|fpscolumn|missiontext)|Exception"
+10 rules fps-superbar-rules.ini
+11 uimd fps-superbar-uimd.ini
+20 command CenterBase
+21 own NAIRON 50 27
+22 own GACSPH 50 33
+23 own NAMISL 55 36
+24 own GAPOWR 53 30
+25 own GAPOWR 56 33
+26 own GAPOWR 46 27
+30 showfps 1
+33 grant IronCurtainSpecial
+34 grant ChronoSphereSpecial
+35 grant NukeSpecial
+40 superbar
+41 fpscolumn
+50 missiontext Objective: Locate Premier Romanov before Yuri's troops do
+52 missiontext Second line of text
+54 missiontext Third line of text
+70 fpscolumn
+80 superbar
+81 fpscolumn
+90 windowshot fps-superbar-on
+100 showfps 0
+105 fpscolumn
+110 windowshot fps-superbar-off
+115 command ToggleSuperWeaponSidebar
+118 fpscolumn
+119 superbar
+122 command ToggleSuperWeaponSidebar
+125 superbar
+130 quit

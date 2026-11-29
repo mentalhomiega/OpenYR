@@ -44,6 +44,19 @@ void Super_Bar_Activate(bool on);
 // in the last frame. Returns false when nothing is drawn there.
 bool Super_Bar_Center(int place, Point2D & center);
 
+// The screen row the column starts at, or -1 while the column draws nothing.
+int Super_Bar_Top(void);
+
+// The screen column just right of the column as drawn this frame (its toggle button included), or -1 while nothing is drawn.
+int Super_Bar_Right(void);
+
+// The gap between the column and the text beside it.
+int const SUPERBAR_TEXT_GAP = 4;
+
+// The left edge of top-left text (messages, ShowFPS counts) for a stock left edge: the stock edge while the column draws
+// nothing, else just right of the column when that is further right.
+int Super_Bar_Text_Left(int stock_left);
+
 // The weapons the column lists for the local player, in order, as the autotests read them.
 int Super_Bar_Count(void);
 int Super_Bar_Weapon_At(int place);

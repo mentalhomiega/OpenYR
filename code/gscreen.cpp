@@ -612,6 +612,15 @@ int Frame_Rates_Top(void)
 
 
 /// <summary>
+/// The screen column the ShowFPS counts start at: the stock edge, or just right of the superweapon column while it is drawn.
+/// </summary>
+int Frame_Rates_Left(void)
+{
+	return(Super_Bar_Text_Left(4));
+}
+
+
+/// <summary>
 /// Draws the ShowFPS counts at the top left of the game view.
 /// The first line is the rendered rate: the presents per second that reached the display in
 /// the last complete second. The second line is the game rate: the game frames run in about the
@@ -622,15 +631,16 @@ static void Draw_Frame_Rates(Surface & surface)
 {
 	char buffer[32];
 	int const top = Frame_Rates_Top();
+	int const left = Frame_Rates_Left();
 
 	snprintf(buffer, sizeof(buffer), "Render %u FPS", Video_Presents_Per_Second());
-	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(4, top),Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
+	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(left, top),Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 
 	snprintf(buffer, sizeof(buffer), "Game %u ticks/s", GameTicksPerSecond);
-	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(4, top + 10), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
+	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(left, top + 10), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 
 	if (Options.ShowFrameGraph) {
-		Draw_Frame_Graph(surface, Point2D(4, top + 22));
+		Draw_Frame_Graph(surface, Point2D(left, top + 22));
 	}
 }
 
