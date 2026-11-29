@@ -130,6 +130,7 @@ fixed-point class.
 | `Truncate_To_Single(value)` | `always.h` | Rounds a double toward zero to single precision, as gamemd's float stores do. |
 | `Parse_Nearest_Double`, `Parse_Nearest_Single`, `Snprintf_Nearest` | `numparse.h` | Number text read and written under round-to-nearest, whatever the FPU mode. |
 | `Distance(cell1, cell2)`, `Distance(coord1, coord2)` | `inline.h` | Distance in cells or leptons. Uses `Length`, so it is not gamemd-exact. |
+| `Coord::Distance_Squared(other)` | `coord.h` | The exact squared lepton distance as a `long long`, for range tests that must not round or overflow. |
 | `Cell_To_Lepton`, `Lepton_To_Cell` | `inline.h` | Cell counts and leptons. |
 | `Coord_Snap`, `Coord_Fraction`, `Coord_Whole`, `Coord_Mid` | `inline.h` | Cell centre, the offset inside the cell, the cell's corner, and the midpoint of two coordinates. |
 | `Move_Coord(start, dir, distance)`, `Move_Cell(start, dir, distance)` | `inline.h` | Moves a point along a direction. `Move_Coord` uses the gamemd sine and cosine. |

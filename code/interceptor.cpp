@@ -37,15 +37,6 @@ bool Projectile_House_Allowed(unsigned flags, HouseClass const * interceptor, Ho
 }
 
 
-long long Distance_Squared(Coord const & a, Coord const & b)
-{
-	long long const dx = a.X - b.X;
-	long long const dy = a.Y - b.Y;
-	long long const dz = a.Z - b.Z;
-	return(dx * dx + dy * dy + dz * dz);
-}
-
-
 BulletClass * As_Projectile(AbstractClass * target)
 {
 	return(target != NULL && target->Fetch_RTTI() == RTTI_BULLET ? static_cast<BulletClass *>(target) : NULL);
@@ -98,7 +89,7 @@ void TechnoClass::Interceptor_AI(void)
 		if (cylindrical) {
 			where.Z = PositionCoord.Z;
 		}
-		if (!PhobosRules::In_Guard_Range(Distance_Squared(where, PositionCoord), rules.GuardRange[rank], rules.MinimumGuardRange[rank])) {
+		if (!PhobosRules::In_Guard_Range(where.Distance_Squared(PositionCoord), rules.GuardRange[rank], rules.MinimumGuardRange[rank])) {
 			continue;
 		}
 		if (bullet->Class->IsInterceptArmored && weapon->WarheadPtr->Versus(bullet->Class->Armor) == 0.0) {
@@ -195,7 +186,7 @@ void BulletClass::Intercept_Projectiles(Coord const & coord)
 	}
 	if (Warhead->CellSpread == 0) {
 		BulletClass * const prey = As_Projectile(TarCom);
-		if (prey != NULL && prey->Class->Is_Interceptable() && (Class->IsInvisible || Distance_Squared(prey->PositionCoord, coord) <= 32 * 32)) {
+		if (prey != NULL && prey->Class->Is_Interceptable() && (Class->IsInvisible || prey->PositionCoord.Distance_Squared(coord) <= 32 * 32)) {
 			prey->Be_Intercepted(Payback, this);
 		}
 		return;
@@ -203,7 +194,7 @@ void BulletClass::Intercept_Projectiles(Coord const & coord)
 	double const spread = (double)Warhead->CellSpread * CELL_LEPTON_W;
 	for (int index = 0; index < Bullets.Count(); index++) {
 		BulletClass * const bullet = Bullets[index];
-		if (bullet != this && bullet->Class->Is_Interceptable() && !bullet->SpawnNextAnim && (double)Distance_Squared(bullet->PositionCoord, coord) <= spread * spread) {
+		if (bullet != this && bullet->Class->Is_Interceptable() && !bullet->SpawnNextAnim && (double)bullet->PositionCoord.Distance_Squared(coord) <= spread * spread) {
 			bullet->Be_Intercepted(Payback, this);
 		}
 	}
