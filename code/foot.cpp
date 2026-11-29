@@ -2074,29 +2074,6 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
 }
 
 
-/***********************************************************************************************
- * FootClass::Take_Damage -- Handles taking damage to this object.                             *
- *                                                                                             *
- *    This routine intercepts the damage assigned to this object and if this object is         *
- *    a member of a team, it informs the team that the damage has occurred. The team may       *
- *    change it's priority or action based on this event.                                      *
- *                                                                                             *
- * INPUT:   damage      -- The damage points inflicted on the unit.                            *
- *                                                                                             *
- *          distance    -- The distance from the point of damage to the unit itself.           *
- *                                                                                             *
- *          warhead     -- The type of damage that is inflicted.                               *
- *                                                                                             *
- *          source      -- The perpetrator of the damage. By knowing who caused the damage,    *
- *                         the team know's who to "get even with".                             *
- *                                                                                             *
- * OUTPUT:  Returns with the result type of the damage.                                        *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   12/30/1994 JLB : Created.                                                                 *
- *=============================================================================================*/
 /// <summary>
 /// Hurts this object for entering a tiberium cell (Ares TiberiumDamageEnabled), unless it is tiberium-proof, on a bridge or
 /// above HoverHeight. The hit has no attacker, and one that kills may bring back a SmallVisceroid.
@@ -2191,10 +2168,34 @@ void FootClass::Spill_Tiberium(Coord const & where) const
 }
 
 
+/***********************************************************************************************
+ * FootClass::Take_Damage -- Handles taking damage to this object.                             *
+ *                                                                                             *
+ *    This routine intercepts the damage assigned to this object and if this object is         *
+ *    a member of a team, it informs the team that the damage has occurred. The team may       *
+ *    change it's priority or action based on this event.                                      *
+ *                                                                                             *
+ * INPUT:   damage      -- The damage points inflicted on the unit.                            *
+ *                                                                                             *
+ *          distance    -- The distance from the point of damage to the unit itself.           *
+ *                                                                                             *
+ *          warhead     -- The type of damage that is inflicted.                               *
+ *                                                                                             *
+ *          source      -- The perpetrator of the damage. By knowing who caused the damage,    *
+ *                         the team know's who to "get even with".                             *
+ *                                                                                             *
+ * OUTPUT:  Returns with the result type of the damage.                                        *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/30/1994 JLB : Created.                                                                 *
+ *=============================================================================================*/
 ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
-	// Where this object stands before the hit, for the tiberium it may leave when destroyed (Ares TiberiumRemains).
-	Coord const where = Center_Coord();
+	// Ares TiberiumRemains: whether this object leaves tiberium if the hit destroys it, and where it stands before the hit.
+	bool const remains = TClass->TiberiumRemains >= 0 ? TClass->TiberiumRemains != 0 : (Rule->IsTiberiumHealEnabled && TClass->IsTiberiumHeal);
+	Coord const where = remains ? Center_Coord() : Coord(0, 0, 0);
 
 	// A sonic warhead drives out a parasite eating this foot, and the attacker drops its target (FootClass::ReceiveDamage, 0x4D7330).
 	if (warhead != NULL && warhead->IsSonic && ParasiteEatingMe != NULL && ParasiteEatingMe->ParasiteImUsing) {
@@ -2215,7 +2216,6 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 		return(result);
 	}
 
-	bool const remains = TClass->TiberiumRemains >= 0 ? TClass->TiberiumRemains != 0 : (Rule->IsTiberiumHealEnabled && TClass->IsTiberiumHeal);
 	if (result == RESULT_DESTROYED && remains) {
 		Spill_Tiberium(where);
 	}
