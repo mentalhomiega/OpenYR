@@ -2652,8 +2652,11 @@ class RulesClass
 		*/
 		double TimerWarning;
 
-		/// Unused
+		// The percent chance an object killed by Ares tiberium damage comes back as a SmallVisceroid.
 		int TiberiumTransmogrify;
+
+		// TiberiumDamageEnabled (Ares): objects that are not tiberium-proof are hurt on entering a tiberium cell.
+		bool IsTiberiumDamageEnabled;
 
 		/*
 		**	This specifies the minutes of delay between recharges for these

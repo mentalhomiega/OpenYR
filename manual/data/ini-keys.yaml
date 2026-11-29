@@ -51682,6 +51682,24 @@ TiberiumChainReaction:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+TiberiumDamageEnabled:
+  key: TiberiumDamageEnabled
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsTiberiumDamageEnabled
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 TiberiumDeathToVisceroid:
   key: TiberiumDeathToVisceroid
   scopes:
@@ -51885,13 +51903,27 @@ TiberiumLongScan:
 TiberiumProof:
   key: TiberiumProof
   scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: TiberiumProof
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
   - applies_to: *id013
     file: rules.ini
     section:
       kind: identifier
       source: object-type
     value_type: boolean
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: 'no'
       declared_in: InfantryTypeClass
@@ -52007,6 +52039,20 @@ TiberiumToSpawn:
 TiberiumTransmogrify:
   key: TiberiumTransmogrify
   scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: TiberiumTransmogrify
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
   - applies_to:
     - global rules
     file: rules.ini
@@ -52014,9 +52060,9 @@ TiberiumTransmogrify:
       kind: literal
       name: General
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
-      default_candidate: null
+      default_candidate: '0'
       declared_in: RulesClass
       member: TiberiumTransmogrify
       source: code/rules.cpp

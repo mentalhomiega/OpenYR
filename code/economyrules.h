@@ -11,6 +11,8 @@
 
 #include "always.h"
 
+#include <algorithm>
+
 
 /*
  * Income, computer-harvester and low-power arithmetic that depends on rules values and counts
@@ -74,6 +76,13 @@ namespace EconomyRules
 			return(type_amount);
 		}
 		return(power >= 0 ? amount_normal : amount_consumer);
+	}
+
+	// The damage an object takes on entering a cell of a tiberium (Ares TiberiumDamageEnabled): the tiberium's Damage when
+	// written, 0 or more, else a tenth of its Power, at least 1.
+	inline int Tiberium_Damage(int damage, int power)
+	{
+		return(damage >= 0 ? damage : std::max(power / 10, 1));
 	}
 
 	// Whether an idle mobile slave miner is due to wake after idle_frames: past the vehicle type's Harvester.KickDelay when it

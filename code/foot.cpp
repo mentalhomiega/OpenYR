@@ -131,6 +131,11 @@
 #include "uicontrol.h"
 #include "dbgprint.h"
 #include "drive.h"
+#include "economyrules.h"
+#include "houstype.h"
+#include "productionrules.h"
+#include "scenario.h"
+#include "tiberium.h"
 #include "jumpjet.h"
 #include "unit.h"
 #include "walk.h"
@@ -201,6 +206,7 @@ FootClass::FootClass(HouseClass * house) :
 	IsIdle(false),
 	IsPlanRunning(false),
 	IsPlanAdvanceDeferred(false),
+	IsTiberiumCellEntered(false),
 	PlannedRunningOrder(),
 	HasPlannedRunningOrder(false),
 	IonBlastYDrawOffset(0),
@@ -2091,6 +2097,47 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
  * HISTORY:                                                                                    *
  *   12/30/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
+/// <summary>
+/// Hurts this object for entering a tiberium cell (Ares TiberiumDamageEnabled), unless it is tiberium-proof, on a bridge or
+/// above HoverHeight. The hit has no attacker, and one that kills may bring back a SmallVisceroid.
+/// </summary>
+void FootClass::Tiberium_Contact_Damage(void)
+{
+	Coord const where = Center_Coord();
+	TiberiumType const tib = Map[where].Tiberium_Type_Here();
+	if (tib == TIBERIUM_NONE || IsOnBridge || Get_Height_AGL() > Rule->HoverHeight || Is_Tiberium_Proof()) {
+		return;
+	}
+	TiberiumClass const * tiberium = Tiberiums[tib];
+	int damage = EconomyRules::Tiberium_Damage(tiberium->ContactDamage, tiberium->Power);
+	WarheadTypeClass const * warhead = tiberium->ContactWarhead != NULL ? tiberium->ContactWarhead : Rule->C4Warhead;
+	if (Take_Damage(damage, 0, warhead, NULL, false) == RESULT_DESTROYED) {
+		Tiberium_Transmogrify(where);
+	}
+}
+
+
+/// <summary>
+/// Puts a neutral SmallVisceroid where this object died of tiberium, at its type's or the [General] TiberiumTransmogrify
+/// chance, in a map with TiberiumDeathToVisceroid=yes. A visceroid with no room to stand is not made.
+/// </summary>
+void FootClass::Tiberium_Transmogrify(Coord const & where)
+{
+	int const chance = ProductionRules::Type_Or_Rule(TClass->TiberiumTransmogrify, Rule->TiberiumTransmogrify);
+	if (!Scen->IsTiberiumDeathToVisceroid || Rule->SmallVisceroid == NULL || chance <= 0 || !Percent_Chance(chance)) {
+		return;
+	}
+	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	if (neutral == NULL) {
+		return;
+	}
+	ObjectClass * visceroid = Rule->SmallVisceroid->Create_One_Of(neutral);
+	if (visceroid != NULL && !visceroid->Unlimbo(where, DIR_N)) {
+		visceroid->Delete_Me();
+	}
+}
+
+
 ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
 	// A sonic warhead drives out a parasite eating this foot, and the attacker drops its target (FootClass::ReceiveDamage, 0x4D7330).
@@ -2815,6 +2862,10 @@ void FootClass::Per_Cell_Process(PCPType why)
 	Cell cell;
 
 	if (why == PCP_END) {
+
+		if (Rule->IsTiberiumDamageEnabled) {
+			IsTiberiumCellEntered = true;
+		}
 
 		IsScattering = false;
 
@@ -4256,6 +4307,14 @@ void FootClass::AI(void)
 		}
 	}
 
+	// Ares tiberium damage, one hit for each tiberium cell this object enters.
+	if (IsTiberiumCellEntered) {
+		IsTiberiumCellEntered = false;
+		if (IsActive && !IsInLimbo) {
+			Tiberium_Contact_Damage();
+		}
+	}
+
 	/*
 	 * As FootClass::Update (0x4DA530): a BalloonHover object over a cell inside the playable area
 	 * joins it, even when it does not move into a new cell.
@@ -4614,6 +4673,7 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BlockagePathDelay);
 	stream.Serialize(ParalysisTimer);
 	stream.Serialize(WasSinking);
+	stream.Serialize(IsTiberiumCellEntered);
 	stream.Serialize(ChronoArrivalHold);
 
 	/*

@@ -59,6 +59,8 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	DebrisChance(33),
 	ExplosionDamage(-1),
 	ExplosionWarhead(NULL),
+	ContactDamage(-1),
+	ContactWarhead(NULL),
 	Overlay(NULL),
 	FrameCount(0),
 	Variety(0),
@@ -260,6 +262,8 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DebrisChance);
 	stream.Serialize(ExplosionDamage);
 	stream.Serialize(ExplosionWarhead);
+	stream.Serialize(ContactDamage);
+	stream.Serialize(ContactWarhead);
 	stream.Serialize(Overlay);
 	stream.Serialize(FrameCount);
 	stream.Serialize(Variety);
@@ -294,6 +298,10 @@ void TiberiumClass::Detach(AbstractClass const * target, bool all)
 
 	if (ExplosionWarhead == target) {
 		ExplosionWarhead = NULL;
+	}
+
+	if (ContactWarhead == target) {
+		ContactWarhead = NULL;
 	}
 }
 

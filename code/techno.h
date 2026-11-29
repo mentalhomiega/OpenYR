@@ -995,6 +995,7 @@ class TechnoClass :	public RadioClass,
 		bool Has_Ability(AbilityType ability) const;
 		bool Is_Immune_To_EMP(void) const;
 		bool Is_Immune_To_Radiation(void) const;
+		bool Is_Tiberium_Proof(void) const;
 		bool Is_Warpable(void) const;
 		bool Is_Immune_To_Poison(void) const;
 		bool Is_Immune_To_Psionic_Weapons(void) const;

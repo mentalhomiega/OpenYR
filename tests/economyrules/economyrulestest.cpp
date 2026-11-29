@@ -209,6 +209,15 @@ void Test_Degrade_Amount(void)
 	Check(EconomyRules::Degrade_Amount(0, -50, 0, 1) == 0, "a type's Degrade.Amount of 0 spares it");
 }
 
+
+void Test_Tiberium_Damage(void)
+{
+	Check(EconomyRules::Tiberium_Damage(-1, 120) == 12, "an unset Damage is a tenth of the Power");
+	Check(EconomyRules::Tiberium_Damage(-1, 5) == 1, "and at least 1");
+	Check(EconomyRules::Tiberium_Damage(30, 120) == 30, "a written Damage replaces it");
+	Check(EconomyRules::Tiberium_Damage(0, 120) == 0, "a Damage of 0 does no damage");
+}
+
 }
 
 
@@ -223,6 +232,7 @@ int main(void)
 	Test_Harvester_Cells();
 	Test_Kick_Due();
 	Test_Degrade_Amount();
+	Test_Tiberium_Damage();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

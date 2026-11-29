@@ -12935,6 +12935,22 @@ bool TechnoClass::Is_Immune_To_Radiation(void) const
 
 
 /// <summary>
+/// Whether Ares tiberium damage spares this object: its type's TiberiumProof, which is yes by default for all but infantry,
+/// or the TIBERIUM_PROOF veteran ability.
+/// </summary>
+bool TechnoClass::Is_Tiberium_Proof(void) const
+{
+	if (Has_Ability(ABILITY_TIBERIUM_PROOF)) {
+		return(true);
+	}
+	if (TClass->TiberiumProof >= 0) {
+		return(TClass->TiberiumProof != 0);
+	}
+	return(RTTI != RTTI_INFANTRY);
+}
+
+
+/// <summary>
 /// Can temporal weapons warp this object? A veteran ability (Ares UNWARPABLE) works as Warpable=no.
 /// </summary>
 bool TechnoClass::Is_Warpable(void) const

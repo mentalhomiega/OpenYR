@@ -141,6 +141,11 @@ class TiberiumClass : public AbstractTypeClass
 		// ExplosionWarhead (Ares): the warhead of that blast, NULL for [CombatDamage] C4Warhead.
 		WarheadTypeClass const * ExplosionWarhead;
 
+		// Damage and Warhead (Ares): the hurt to an object entering a cell of this tiberium, below 0 for a tenth of the Power,
+		// and its warhead, NULL for [CombatDamage] C4Warhead.
+		int ContactDamage;
+		WarheadTypeClass const * ContactWarhead;
+
 		/*
 		 * This points to the first of the run of overlay types that this tiberium is drawn
 		 * with. The Variety and RampVariety counts say how many follow it.

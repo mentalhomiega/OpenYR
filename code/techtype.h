@@ -1301,6 +1301,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		// Harvester.ShortScan (Ares): how far in cells it looks for more ore close by, below 0 for the [General] distance.
 		int HarvesterShortScan;
 
+		// TiberiumProof (Ares, for any type): 1 or 0 when written; -1 leaves infantry hurt by tiberium and other types proof.
+		signed char TiberiumProof;
+		// TiberiumTransmogrify (Ares): this type's visceroid chance, below 0 for the [General] one.
+		int TiberiumTransmogrify;
+
 		/*
 		 * If this object must come to a halt before it may cloak again, then this flag will be
 		 * true. It is what keeps a cloaking unit exposed for as long as it keeps moving.
