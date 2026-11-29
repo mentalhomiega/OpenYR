@@ -88,6 +88,7 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// Whether this warhead's weapons may pick an object of the armor type as a target on their own.
 		bool Can_Passive_Acquire(ArmorType armor) const;
+		bool Is_Bridge_Absolute_Destroyer(void) const;
 
 	private:
 		void Size_Armor_Tables(void);
@@ -209,6 +210,9 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// A WallAbsoluteDestroyer warhead knocks down any wall in its blast outright.
 		bool IsWallAbsoluteDestroyer;
+
+		// BridgeAbsoluteDestroyer (Ares): 1 or 0 when written, -1 to leave it to whether this is the IonCannonWarhead.
+		int BridgeAbsoluteDestroyer;
 
 		/*
 		 * A NukeMaker warhead does no damage where it goes off. Instead it drops the

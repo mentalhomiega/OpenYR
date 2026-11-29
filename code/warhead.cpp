@@ -119,6 +119,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	CellSpread(0.0f),
 	PercentAtMax(1.0f),
 	IsWallAbsoluteDestroyer(false),
+	BridgeAbsoluteDestroyer(-1),
 	IsNukeMaker(false),
 	IsMindControl(false),
 	IsTemporal(false),
@@ -295,6 +296,9 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		// gamemd stores PercentAtMax as a float32 truncated from the INI value (WarheadTypeClass reader).
 		PercentAtMax = Truncate_To_Single(ini.Get_Double(Name(), "PercentAtMax", PercentAtMax));
 		IsWallAbsoluteDestroyer = ini.Get_Bool(Name(), "WallAbsoluteDestroyer", IsWallAbsoluteDestroyer);
+		if (ini.Is_Present(Name(), "BridgeAbsoluteDestroyer")) {
+			BridgeAbsoluteDestroyer = ini.Get_Bool(Name(), "BridgeAbsoluteDestroyer", false) ? 1 : 0;
+		}
 		IsNukeMaker = ini.Get_Bool(Name(), "NukeMaker", IsNukeMaker);
 		IsMindControl = ini.Get_Bool(Name(), "MindControl", IsMindControl);
 		IsMindControlPermanent = ini.Get_Bool(Name(), "MindControl.Permanent", IsMindControlPermanent);
@@ -661,6 +665,16 @@ bool WarheadTypeClass::Can_Retaliate(ArmorType armor) const
 }
 
 
+/// <summary>
+/// Whether a blast of this warhead damages a bridge without the BridgeStrength roll and keeps damaging a span until it falls:
+/// BridgeAbsoluteDestroyer (Ares), which defaults to yes for the IonCannonWarhead alone, as gamemd treats that warhead.
+/// </summary>
+bool WarheadTypeClass::Is_Bridge_Absolute_Destroyer(void) const
+{
+	return(BridgeAbsoluteDestroyer >= 0 ? BridgeAbsoluteDestroyer != 0 : this == Rule->IonCannonWarhead);
+}
+
+
 // Automatic targeting needs a multiplier above the single-precision 2%, so 1% is refused and 2% accepted (TechnoClass::CanAutoTargetObject, 0x6F7CA0).
 bool WarheadTypeClass::Can_Passive_Acquire(ArmorType armor) const
 {
@@ -699,6 +713,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CellSpread);
 	stream.Serialize(PercentAtMax);
 	stream.Serialize(IsWallAbsoluteDestroyer);
+	stream.Serialize(BridgeAbsoluteDestroyer);
 	stream.Serialize(IsNukeMaker);
 	stream.Serialize(IsMindControl);
 	stream.Serialize(IsTemporal);

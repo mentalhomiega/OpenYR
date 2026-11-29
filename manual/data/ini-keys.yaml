@@ -6488,6 +6488,23 @@ BrainBlastTurretWeapon:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+BridgeAbsoluteDestroyer:
+  key: BridgeAbsoluteDestroyer
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: WarheadTypeClass
+      member: BridgeAbsoluteDestroyer
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 BridgeBottomLeft1:
   key: BridgeBottomLeft1
   scopes:

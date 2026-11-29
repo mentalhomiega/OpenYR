@@ -175,7 +175,7 @@ constexpr int CONCRETE_LOW_BRIDGE_ROLL_LAST = 230;
 
 static bool Bridge_Takes_Hit(WarheadTypeClass const * warhead, int strength)
 {
-	return(warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength);
+	return(warhead->Is_Bridge_Absolute_Destroyer() || Random_Pick(1, Rule->BridgeStrength) < strength);
 }
 
 
@@ -200,14 +200,14 @@ static void Damage_Bridge_Span(Cell const & cell, CellClass * cellptr, Coord con
 		if (warhead->IsWallDestroyer && Bridge_Takes_Hit(warhead, strength)) {
 			bool bridge_damaged = false;
 			int tries = 4;
-			bool const ion_cannon = warhead == Rule->IonCannonWarhead;
+			bool const absolute = warhead->Is_Bridge_Absolute_Destroyer();
 			do {
 				bridge_damaged = Map.Damage_Bridge(cell);
 				tries--;
 				if (bridge_damaged) {
 					break;
 				}
-			} while (ion_cannon && tries > 0);
+			} while (absolute && tries > 0);
 
 			if (bridge_damaged) {
 				TechnoClass::Remove_Target(cellptr);
