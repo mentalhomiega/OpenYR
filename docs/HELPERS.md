@@ -289,6 +289,7 @@ a default and returns it when the section or entry is missing.
 | `UI_Fill_Stock_Colors(colors, limit)`, `UI_Stock_Color_Count()`, `UI_Stock_Color_Name(i)` | `ui/uienginehost.h` | The eight stock player colours (name, index, CSS colour) for a lobby's colour list. |
 | `UI_Fill_Multiplay_Sides(sides, current, selected)`, `UI_Multiplay_House_Count()`, `UI_Multiplay_House_At(position)` | `ui/uienginehost.h` | The houses a lobby offers (those with `IsMultiplay`), appended to a side list; `selected` receives the position of the `current` house. `At` maps a list position back to the `HouseTypes` index, or -1. |
 | `UI_Register_Color_Structs(model)` | `ui/screens/colorpick/uicolorpickview.h` | Registers the picker's preset and ramp-step structs with a document model. Returns false when RmlUi refuses either. |
+| `LoadScreenRules::Ares_Campaign_Scheme(mission_id)`, `LoadScreenRules::Yuri_Load_Scheme(has_yuri_load)` | `loadscreenrules.h` | The `[Colors]` scheme for loading screen text under Ares rules: by a campaign mission ID's `SOV`, `YUR` or `TUT` prefix, and for Yuri's side (`YuriLoad`, or `Purple` without it). |
 | `Load_Progress_Begin(text)`, `Load_Progress_Step(text, fraction)`, `Load_Progress_End()`, `LoadProgressScopeClass` | `loadprogress.h` | The loading notice with text and a bar over a long load, shown only with the modern menus. See [INGAME_UI.md](INGAME_UI.md#loading-notice). |
 | `Dirty({names...})` | `ui/rml/rmlview.h` | Marks several bound model variables changed in one call. A view with nothing to refresh needs no `Sync`. |
 
@@ -335,6 +336,7 @@ a default and returns it when the section or entry is missing.
 | `Strike_Cell_Damage(...)`, `Wide_Area_Damage(...)`, `Explosion_Damage(...)` | `combat.h` | Cell, area and blast damage. |
 | `Aim_Coord(target)`, `Beam_Coord(target)` | `object.h` | The point a projectile homes on, and the point a beam is drawn to. They differ for a cell on a bridge. |
 | `ProductionRules::Type_Or_Rule(type_value, rule_value)` | `productionrules.h` | A type's own setting, or the rules value when the type's is below 0, as the Ares per-type overrides of global keys fall back. |
+| `ProductionRules::Scaled_Plant_Bonus(bonus, multiplier)` | `productionrules.h` | A factory plant price factor with its effect scaled by `FactoryPlant.Multiplier`; 1.0 returns the factor unchanged. |
 | `ProductionRules::Base_Build_Time(cost, speed, frames_per_minute)` | `productionrules.h` | The unmodified build time in frames of an object of that cost at that `BuildSpeed`. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
