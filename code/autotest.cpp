@@ -6010,8 +6010,7 @@ static void Candemolish_Step(StepType const & step)
 {
 	For_Technos(
 		[&](TechnoClass * techno) {return(Is_Player_Object_Named(techno, step.Argument));},
-		[&](TechnoClass * techno) {DebugString("AUTOTEST   candemolish %s at %d,%d %d
-", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)techno->Can_Demolish());});
+		[&](TechnoClass * techno) {DebugString("AUTOTEST   candemolish %s at %d,%d %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)techno->Can_Demolish());});
 }
 
 
