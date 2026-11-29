@@ -46529,6 +46529,23 @@ SpawnsParticle:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+SpawnsParticle.RangeMinimum:
+  key: SpawnsParticle.RangeMinimum
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: AnimTypeClass
+      member: SpawnsParticleRangeMinimum
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
 SpawnsTiberium:
   key: SpawnsTiberium
   scopes:

@@ -115,6 +115,7 @@
 #include "side.h"
 
 #include <algorithm>
+#include <cmath>
 #include <intrin.h>
 
 
@@ -1422,8 +1423,15 @@ void AnimClass::Middle(void)
 
 	// A particle outside GasSystem is never stepped, so it would never age or poison (gamemd spawns into its global system, AnimClass::Middle 0x424F00).
 	if (Class->SpawnsParticle != PARTICLE_NONE && GasSystem != NULL) {
+		// SpawnsParticle.Range* (Ares) scatter the particles that far from the centre in a random direction.
+		bool const scattered = Class->SpawnsParticleRangeMinimum != 0.0 || Class->SpawnsParticleRangeMaximum != 0.0;
 		for (int index = 0; index < Class->NumParticles; index++) {
-			GasSystem->Spawn_Particle(ParticleTypes[Class->SpawnsParticle], Center_Coord());
+			Coord where = Center_Coord();
+			if (scattered) {
+				double const cells = std::abs(Random_Double(Class->SpawnsParticleRangeMinimum, std::max(Class->SpawnsParticleRangeMinimum, Class->SpawnsParticleRangeMaximum)));
+				where = Coord_Scatter(where, (int)(cells * CELL_LEPTON_W));
+			}
+			GasSystem->Spawn_Particle(ParticleTypes[Class->SpawnsParticle], where);
 		}
 	}
 
