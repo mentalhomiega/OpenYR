@@ -716,6 +716,10 @@ class BuildingTypeClass : public TechnoTypeClass
 		// Whether ore a harvester unloads here goes into its owner's storage structures instead of the bank (Ares Refinery.UseStorage).
 		bool IsRefineryUseStorage;
 
+		// Harvester.ScanCorrection (Ares): for a slave miner structure, how many cells nearer a new deploy spot must be before it
+		// packs up to move there, below 0 for [General] SlaveMinerScanCorrection.
+		int HarvesterScanCorrection;
+
 		/*
 		 * If this building processes veins rather than tiberium, then this flag will be true.
 		 * It is the weed harvester's counterpart to a refinery.

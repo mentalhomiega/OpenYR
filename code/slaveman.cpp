@@ -652,7 +652,10 @@ void SlaveManagerClass::Miner_Working(void)
 	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	Cell const here = Dock_Cell();
-	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= Rule->SlaveMinerScanCorrection / CELL_LEPTON_W) {
+	// Harvester.ScanCorrection (Ares): the structure type's own distance that is not worth the move.
+	int const type_correction = Owner->RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(Owner)->Class->HarvesterScanCorrection : -1;
+	int const correction = EconomyRules::Harvester_Cells(type_correction, Rule->SlaveMinerScanCorrection);
+	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= correction) {
 		Release_Slaves();
 		return;
 	}

@@ -22762,6 +22762,23 @@ Harvester.LongScan:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Harvester.ScanCorrection:
+  key: Harvester.ScanCorrection
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: HarvesterScanCorrection
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 Harvester.ShortScan:
   key: Harvester.ShortScan
   scopes:
