@@ -104,7 +104,8 @@ Electronic Arts' GPL-released source for related Command & Conquer games.
 
 OpenYR is licensed under the GNU General Public License, version 3 or later. Material derived
 from Electronic Arts source remains subject to the additional GPL Section 7 terms in
-[LICENSE.md](LICENSE.md). [Third-party notices](THIRD_PARTY_NOTICES.md) list bundled
-dependencies and their licenses.
+[LICENSE.md](LICENSE.md). Builds that contain code adapted from
+[Phobos](https://github.com/Phobos-developers/Phobos) are under GPL-3.0-only, because Phobos
+is. [Third-party notices](THIRD_PARTY_NOTICES.md) list bundled dependencies and their licenses.
 
 *Command & Conquer*, *Red Alert* and *Yuri's Revenge* are trademarks of Electronic Arts.

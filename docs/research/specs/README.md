@@ -5,7 +5,7 @@ Each file describes one feature group: the keys, their sections, value types and
 Rules for these files:
 
 - Ares is closed source. Everything marked Ares comes from the public Ares documentation and ModEnc. Anything the documentation leaves open is listed under "Open questions" and needs a comparison test with the real Ares before it is treated as settled.
-- Phobos behaviour comes from its documentation. The text here is written from that behaviour; no Phobos code is copied.
+- Phobos behaviour comes from its documentation. The text here is written from that behaviour and contains no Phobos code.
 - Engine names (classes, functions, files) were checked against `code/` when these specs were written. Line numbers are not given because they drift.
 
 | File | Keys |
