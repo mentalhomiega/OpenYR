@@ -374,10 +374,18 @@ void BulletClass::AI(void)
 	 * animation ends (BulletClass::Update, 0x4666E0).
 	 */
 	if (SpawnNextAnim) {
+		bool const follows = Warhead != NULL && Warhead->IsPreImpactAnimMoves;
 		if (NextAnim != NULL) {
+			// A PreImpactAnim.Moves warhead's projectile keeps to the animation, to go off where it ends (Ares).
+			if (follows) {
+				PositionCoord = NextAnim->PositionCoord;
+			}
 			return;
 		}
 		SpawnNextAnim = false;
+		if (follows) {
+			TarCom = &Map[PositionCoord];
+		}
 		Bullet_Explodes(false);
 		Delete_Me();
 		return;

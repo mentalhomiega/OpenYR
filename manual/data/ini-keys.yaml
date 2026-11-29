@@ -36865,6 +36865,23 @@ PreImpactAnim:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+PreImpactAnim.Moves:
+  key: PreImpactAnim.Moves
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsPreImpactAnimMoves
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 PreMapSelect:
   key: PreMapSelect
   scopes:

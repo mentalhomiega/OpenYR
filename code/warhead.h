@@ -535,4 +535,7 @@ class WarheadTypeClass : public AbstractTypeClass
 		// NUKE warhead plays NUKEBALL when this is not set.
 		AnimTypeClass const * PreImpactAnim;
 
+		// PreImpactAnim.Moves (Ares): the projectile follows its PreImpactAnim and goes off where that animation ends, on its cell.
+		bool IsPreImpactAnimMoves;
+
 };

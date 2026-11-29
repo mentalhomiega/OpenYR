@@ -219,6 +219,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsPreventScatter(false),
 	InfDeathAnim(NULL),
 	PreImpactAnim(NULL),
+	IsPreImpactAnimMoves(false),
 	MaxDebris(0),
 	MinDebris(0)
 {
@@ -285,6 +286,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		InfantryDeath = ini.Get_Int(Name(), "InfDeath", InfantryDeath);
 		InfDeathAnim = TGet_Class(ini, Name(), "InfDeathAnim", InfDeathAnim);
 		PreImpactAnim = TGet_Class(ini, Name(), "PreImpactAnim", PreImpactAnim);
+		IsPreImpactAnimMoves = ini.Get_Bool(Name(), "PreImpactAnim.Moves", IsPreImpactAnimMoves);
 
 		Deform = ini.Get_Float(Name(), "Deform", Deform);
 		DeformThreshhold = ini.Get_Int(Name(), "DeformThreshhold", DeformThreshhold);
@@ -792,6 +794,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPreventScatter);
 	stream.Serialize(InfDeathAnim);
 	stream.Serialize(PreImpactAnim);
+	stream.Serialize(IsPreImpactAnimMoves);
 	stream.Serialize(IsEffectsRequireDamage);
 	stream.Serialize(IsEffectsRequireVerses);
 	stream.Serialize(EMPDuration);
