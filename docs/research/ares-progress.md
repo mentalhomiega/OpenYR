@@ -16,18 +16,15 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
-| Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 470 (99.6%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 644 (80.4%) |
-| Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 720 |
+| Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 652 (81.4%) |
+| Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
 
 ## Unread tags that Mental Omega or Gedo Edition use
 
-| Tags | Uses (MO, Gedo) | Size | Notes |
-|---|---|---|---|
-| `DebugKeysEnabled` ([GlobalControls]) | 1, 1 | medium | Turns the Ares debug hotkeys off. The engine has none of those hotkeys yet (AI Control, Dump Types, Map Snapshot, Dump AI Base Plan), so the key has nothing to switch. |
-| `InfantryHeal` ([MouseCursors] name) | 1, 1 | small | Named cursor over allied infantry that can be healed. The heal action shows the disallowed cursor today; which cursor the real game shows needs a black-box check first. |
+None. `DebugKeysEnabled` now switches the Dump Types and Dump AI Base Plan commands; the Ares Map Snapshot and AI Control commands it also covers do not exist here. `InfantryHeal` is shown under Ares rules at the default the Ares page gives; which cursor the real game shows in its place without a `[MouseCursors]` entry still needs a look at the real game, and `UnitRepair` is not read, because the stock cursor its default `Repair` names is not certain.
 
 `Hero=` (34 uses in each mod) is not an Ares tag: no page of the Ares documentation defines it, and Phobos does not either. It needs a black-box comparison with the real game before anything reads it.
 
@@ -37,16 +34,20 @@ The figures under "Read now" count the commits listed under [Not yet built or te
 
 - Prism forwarding: `PrismForwarding.Intensity` is read from the firing tower for every beam of its network, and each beam's gain counts the longest chain behind the tower that draws it. Both are our reading of the Ares page and need a black-box check.
 - Culling: the health is checked before the hit lands, as the stock squid checks it; whether Ares checks a conventional hit before or after its damage needs a black-box check.
+- Debug commands: Map Snapshot and AI Control are not implemented. Map Snapshot needs a file name and a check that `Write_Scenario_INI` is safe in the middle of a game; AI Control needs a network event.
+- Cursors: `UnitRepair` is not read, because which stock cursor its default `Repair` names under Ares needs a look at the real game.
+- `Damage.Deployed` keeps at least one point of damage, as `ProneDamage` does; whether Ares keeps that minimum needs a black-box check.
+- `DamageAirConsiderBridges` takes the deck's height off any blast at or above it over a bridge cell; the Ares page covers only a blast on the deck.
 - Promotion types: only the locomotor and the passenger space are checked before a change. The other Ares refusals (an infantryman in a full transport, a gained temporal, mind control or parasite weapon) are not, and prerequisites are not checked again after a change.
 
 ## Other unread Ares tags
 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
-1. Small per-type switches: `ImmuneToSaboteurs`, `Cloakable.Deployed`, `Cloakable.Powered`, `CloakHeight`, `Damage.Deployed`, `QuickExit`, `RetargetSelf`, `TypeSelectUseDeploy`, `VoiceAirstrikeAbort`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
-2. Weapons and warheads: `IvanBomb.DeathBomb`, `IvanBomb.DeathBombOnAllies`, `IvanBomb.CanDetonateDeathBomb`, `IvanBomb.FlickerRate`, `Wave.IsHouseColor`, `Wave.IsLaser`, `Bolt.ParticleSystem`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `DamageAirConsiderBridges`, `BridgeAbsoluteDestroyer`, `IonCannon.*`, `SolidLevel`.
+1. Small per-type switches: `ImmuneToSaboteurs`, `Cloakable.Deployed`, `Cloakable.Powered`, `CloakHeight`, `QuickExit`, `RetargetSelf`, `TypeSelectUseDeploy`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
+2. Weapons and warheads: `IvanBomb.DeathBomb`, `IvanBomb.DeathBombOnAllies`, `IvanBomb.CanDetonateDeathBomb`, `Wave.IsLaser`, `Bolt.ParticleSystem`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `BridgeAbsoluteDestroyer`, `IonCannon.*`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`, `HunterSeeker.AscentSpeed`, `HunterSeeker.DescentSpeed`, `HunterSeeker.DescendProximity`, `HunterSeeker.DetonateProximity`, `HunterSeeker.EmergeSpeed`, `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes`.
-4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `FactoryPlant.Multiplier`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.KeepRadar`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `UnitsUnsellable`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `FactoryPlant.Multiplier`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.KeepRadar`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: `Harvester.KickDelay`, `Harvester.LongScan`, `Harvester.ShortScan`, `Harvester.ScanCorrection`, `Harvester.TooFarDistance`.
 6. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `ExplosionDamage`, `ExplosionWarhead`, `OverlayExplodeThreshold`, `Heal.*`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
@@ -87,7 +88,37 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Give passengers the transport's rank with Ares Promote.IncludePassengers | `Promote.IncludePassengers` | `ares-promote-passengers.txt` | not built |
 | Read Ares ImmuneToBerserk and Berserk.ROFMultiplier | `ImmuneToBerserk`, `Berserk.ROFMultiplier` | `ares-berserk-keys.txt` | not built |
 | Draw radiation beams in the house colour with Ares Beam.IsHouseColor | `Beam.IsHouseColor` | `ares-beam-house-color.txt` (window shots) | not built |
+| Add the Ares Dump Types and Dump AI Base Plan commands and DebugKeysEnabled | `DebugKeysEnabled`, `TXT_COMMAND_DISABLED`, the Dump Types and Dump AI Base Plan commands | `ares-debug-keys-on.txt`, `ares-debug-keys-off.txt` | not built |
+| Show the Ares InfantryHeal cursor for healing infantry under Ares rules | `InfantryHeal` | `infantry-heal-ares.txt`, `infantry-heal-stock.txt` | not built |
+| Read Ares Damage.Deployed for deployed infantry | `Damage.Deployed` | `ares-damage-deployed.txt` | not built |
+| Tint waves in the house colour with Ares Wave.IsHouseColor | `Wave.IsHouseColor` | `ares-wave-house-color.txt` (window shots) | not built |
+| Read Ares IvanBomb.FlickerRate per bomb weapon | `IvanBomb.FlickerRate` | `tests/ivanrules`, `ares-ivan-flicker.txt` (window shots) | not built |
+| Read Ares VoiceAirstrikeAbort on designators and aircraft | `VoiceAirstrikeAbort` | `ares-airstrike-abort-voice.txt` | not built |
+| Read Ares Unsellable on vehicles and aircraft and UnitsUnsellable | `UnitsUnsellable`, `Unsellable` on vehicle and aircraft types | `ares-units-unsellable.txt` (new `candemolish` probe) | not built |
+| Read Ares DamageAirConsiderBridges for blasts on bridge decks | `DamageAirConsiderBridges` | `ares-damage-air-bridges.txt` | not built |
 
 ## Not yet built or tested
 
-Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them; the later commits add saved members within that revision. The stock-sensitive changes to check first are the giant squid's culling, now through `TechnoClass::Is_Culled_By` with defaults that must give the stock result and no random draw, the berserk reload time, now through `Berserk.ROFMultiplier` with the `[CombatDamage]` fallback, and the promotion rank check, which now stores the rank after any `Promote.*Experience`.
+Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them; the later commits add saved members within that revision.
+
+### Stock paths to check after the build
+
+These edits touch code that stock rules run. Each must give the same result as before with stock data; the regress logs under `regress/expected-dev` are the check.
+
+| Path | Before | After, with stock data |
+|---|---|---|
+| Giant squid cull (`ParasiteClass::Update_Squid`) | Culls when the victim's strength is above 0 and its health ratio is at most `ConditionRed`, or, for an elite squid, above `ConditionRed` and at most `ConditionYellow`. No random number is drawn. | `TechnoClass::Is_Culled_By`: strength above 0, then the rank's threshold. Stock warheads set no `Culling.*` key, so a rookie or veteran squid uses 0 (ratio at most `ConditionRed`) and an elite one -1 (ratio at most `ConditionYellow`), the same victims. The chance is 100, so no number is drawn. |
+| Culling on other weapons (`TechnoClass::Take_Damage`) | Not present. | Skipped: `Are_Ares_Rules()` is false, and it is the last but one test, after `IsCulling`; the squid's own hits are also skipped by `ParasiteEatingMe`. |
+| Berserk reload (`TechnoClass::Fire_At`) | `Rearm_Delay * Rule->BerserkROFMultiplier`. | `Type_Or_Rule(TClass->BerserkROFMultiplier, ...)`: the type value is -1 when unset, so the rules value, the same number. |
+| Psychedelic warhead immunity | `Is_Immune_To_Psionics()`. | `Is_Immune_To_Berserk()`: with no `ImmuneToBerserk` it returns `Is_Immune_To_Psionics()`. |
+| Promotion (`TechnoClass::AI` rank block) | `CurrentRank = rank`. | `Convert_On_Promotion` returns at once, as stock types set no `Promote.*Type`; nothing else changes the experience between the read of `rank` and the store, so `CurrentRank` gets the same value. `Promote.IncludePassengers` is no. |
+| Prism towers | Stock network. | Every Ares branch needs `Uses_Ares_Prism()`, which needs `Are_Ares_Rules()`; `Laser_Zap` takes the stock branch. |
+| Radiation beam and eruption colour | `HasBeamColor ? BeamColor : fallback`. | `Rad_Beam_Color`: `Beam.IsHouseColor` is no, so the same expression. |
+| Wave colour (`WaveClass::WaveClass`) | Custom colour when `Wave.Color` or `Wave.Intensity` is set. | `Wave.IsHouseColor` is no, so `has_color` equals `HasWaveColor` and the values match. |
+| Bomb icon frame | `Icon_Frame(..., Rule->IvanIconFlickerRate, ...)`. | The weapon's `IvanBomb.FlickerRate` is -1, so the rules value through `Type_Or_Rule`; the unflickered path needs it at 0. |
+| Airstrike abort sound | `Rule->AirstrikeAbortSound`; the autotest line logs it. | No type sets `VoiceAirstrikeAbort`, so the same sound and the same log number. |
+| Infantry damage | Prone damage only. | The `Damage.Deployed` branch needs a value other than 1.0. |
+| Selling at a UnitSell dock (`FootClass::Can_Demolish`) | Docked vehicle or aircraft can be sold. | `UnsellableAtDock` is -1 and `UnitsUnsellable` no, so the extra test passes. |
+| Blasts reaching flyers (`Collect_Flying_Hits`) | Height above the ground against `DamageAirThreshold`. | `DamageAirConsiderBridges` is no, so the height is unchanged and `Map[cell]` is not read. |
+| Healing cursor | Disallowed cursor. | The `InfantryHeal` branch needs `Are_Ares_Rules()`. |
+| Keyboard commands | No Dump Types or Dump AI Base Plan. | Two more commands in the keyboard options, with no default key; they only write to the debug log. This is the one visible change with stock data. |
