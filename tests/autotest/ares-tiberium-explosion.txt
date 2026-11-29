@@ -1,7 +1,8 @@
-; ExplosionDamage (Ares) on the gems (Cruentus) with the overlay ares-tiberium-explosion.ini. A computer Grizzly tank (MTNK, 300
+; ExplosionDamage and ExplosionWarhead (Ares) on the gems (Cruentus) with the overlay ares-tiberium-explosion.ini. A computer Grizzly tank (MTNK, 300
 ; strength) stands on the gem cell at 56,62 that ares-debris-chance.txt uses, and RING1 plays there.
 ; Expected: the DAMAGETRACE line for the MTNK shows raw 400 and the tank is destroyed, so the where line lists none. With the
-; stock [CombatDamage] TiberiumExplosionDamage (100) the raw damage is 100 and the tank lives.
+; stock [CombatDamage] TiberiumExplosionDamage (100) the raw damage is 100 and the tank lives. The line names warhead
+; GemBlastWH, not the stock C4Warhead.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-tiberium-explosion.txt -Seconds 40 -Filter "DAMAGETRACE|AUTOTEST chainreaction|AUTOTEST   (cell|where)|Exception"
 10 rules ares-tiberium-explosion.ini
 30 command CenterBase

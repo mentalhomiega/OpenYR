@@ -27,6 +27,7 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
+#include "warhead.h"
 
 #include <algorithm>
 #include <optional>
@@ -57,6 +58,7 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	Debris(),
 	DebrisChance(33),
 	ExplosionDamage(-1),
+	ExplosionWarhead(NULL),
 	Overlay(NULL),
 	FrameCount(0),
 	Variety(0),
@@ -113,6 +115,7 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		Debris = TGet_TypeList<AnimTypeClass>(ini, IniName, "Debris", Debris);
 		DebrisChance = ini.Get_Int(IniName, "Debris.Chance", DebrisChance);
 		ExplosionDamage = ini.Get_Int(IniName, "ExplosionDamage", ExplosionDamage);
+		ExplosionWarhead = TGet_Class(ini, IniName, "ExplosionWarhead", ExplosionWarhead);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:
@@ -256,6 +259,7 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Debris);
 	stream.Serialize(DebrisChance);
 	stream.Serialize(ExplosionDamage);
+	stream.Serialize(ExplosionWarhead);
 	stream.Serialize(Overlay);
 	stream.Serialize(FrameCount);
 	stream.Serialize(Variety);
@@ -286,6 +290,10 @@ void TiberiumClass::Detach(AbstractClass const * target, bool all)
 
 	if (Overlay == target) {
 		Overlay = NULL;
+	}
+
+	if (ExplosionWarhead == target) {
+		ExplosionWarhead = NULL;
 	}
 }
 

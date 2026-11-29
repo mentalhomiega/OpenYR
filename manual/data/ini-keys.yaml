@@ -19443,6 +19443,23 @@ ExplosionDamage:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+ExplosionWarhead:
+  key: ExplosionWarhead
+  scopes:
+  - applies_to: *id042
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: TiberiumClass
+      member: ExplosionWarhead
+      source: code/tiberium.cpp
+      guard: null
+    level: TiberiumClass
 ExplosiveVoxelDebris:
   key: ExplosiveVoxelDebris
   scopes:

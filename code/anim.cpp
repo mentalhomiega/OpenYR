@@ -1372,7 +1372,8 @@ void AnimClass::Start(void)
 
 			// The tiberium's own ExplosionDamage, else [CombatDamage] TiberiumExplosionDamage (Ares).
 			int const damage = tiberium->ExplosionDamage >= 0 ? tiberium->ExplosionDamage : Rule->TiberiumExplosionDamage;
-			Explosion_Damage(PositionCoord, damage, NULL, Rule->C4Warhead, false);
+			WarheadTypeClass const * warhead = tiberium->ExplosionWarhead != NULL ? tiberium->ExplosionWarhead : Rule->C4Warhead;
+			Explosion_Damage(PositionCoord, damage, NULL, warhead, false);
 
 			cptr->Recalc_Attributes();
 			Map.Update_Cell_Zone(cptr->CellID);

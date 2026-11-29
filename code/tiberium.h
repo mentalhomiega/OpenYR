@@ -25,6 +25,7 @@
 
 class CCINIClass;
 class OverlayTypeClass;
+class WarheadTypeClass;
 class AnimTypeClass;
 
 
@@ -136,6 +137,9 @@ class TiberiumClass : public AbstractTypeClass
 		// ExplosionDamage (Ares): the damage a chain reaction does in a cell of this tiberium, below 0 for [CombatDamage]
 		// TiberiumExplosionDamage.
 		int ExplosionDamage;
+
+		// ExplosionWarhead (Ares): the warhead of that blast, NULL for [CombatDamage] C4Warhead.
+		WarheadTypeClass const * ExplosionWarhead;
 
 		/*
 		 * This points to the first of the run of overlay types that this tiberium is drawn
