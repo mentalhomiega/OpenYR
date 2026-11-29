@@ -1513,7 +1513,14 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 			}
 		}
 		if (icons != NULL) {
-			int const frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), IvanBombRules::Icon_Blocks(icons->Get_Count()), Rule->IvanIconFlickerRate, Frame);
+			int const blocks = IvanBombRules::Icon_Blocks(icons->Get_Count());
+			int frame;
+			if (BombWeapon != NULL && BombWeapon->IvanFlickerRate == 0) {
+				frame = IvanBombRules::Icon_Frame_Unflickered(Frame - BombPlantFrame, Bomb_Delay(), blocks);
+			} else {
+				int const flicker = BombWeapon != NULL ? ProductionRules::Type_Or_Rule(BombWeapon->IvanFlickerRate, Rule->IvanIconFlickerRate) : Rule->IvanIconFlickerRate;
+				frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), blocks, flicker, Frame);
+			}
 			if (frame >= 0) {
 				Draw_Shape(*LogicalSurface, *NormalDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}

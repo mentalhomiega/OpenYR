@@ -26875,6 +26875,23 @@ IvanBomb.DetonateOnSell:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+IvanBomb.FlickerRate:
+  key: IvanBomb.FlickerRate
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: WeaponTypeClass
+      member: IvanFlickerRate
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 IvanBomb.Image:
   key: IvanBomb.Image
   scopes:

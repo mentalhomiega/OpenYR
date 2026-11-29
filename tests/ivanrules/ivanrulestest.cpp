@@ -61,10 +61,24 @@ void Test_Icon_Frame(void)
 }
 
 
+void Test_Icon_Frame_Unflickered(void)
+{
+	// A delay of 600 frames over six blocks, twelve frames, gives a frame every 50 frames.
+	Check(IvanBombRules::Icon_Frame_Unflickered(0, 600, 6) == 0, "the first frame shows at planting");
+	Check(IvanBombRules::Icon_Frame_Unflickered(49, 600, 6) == 0, "each frame lasts 50 frames");
+	Check(IvanBombRules::Icon_Frame_Unflickered(50, 600, 6) == 1, "the second frame of a block shows in turn");
+	Check(IvanBombRules::Icon_Frame_Unflickered(599, 600, 6) == 11, "the last frame shows at the end of the delay");
+	Check(IvanBombRules::Icon_Frame_Unflickered(900, 600, 6) == 11, "a bomb past its delay keeps the last frame");
+	Check(IvanBombRules::Icon_Frame_Unflickered(10, 0, 6) == 11, "a bomb with no delay shows the last frame");
+	Check(IvanBombRules::Icon_Frame_Unflickered(10, 600, 0) == -1, "an icon with no block shows nothing");
+}
+
+
 int main(void)
 {
 	Test_Icon_Blocks();
 	Test_Icon_Frame();
+	Test_Icon_Frame_Unflickered();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

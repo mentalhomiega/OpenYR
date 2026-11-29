@@ -1,0 +1,18 @@
+; IvanBomb.FlickerRate (Ares) with the mod in tests/autotest/ares-bomb-keys and the overlay ares-ivan-flicker.ini. The Apocalypse
+; tank (HTNK) carries a BombB bomb, whose IvanBomb.FlickerRate=0 stops the flicker. The window shots, a few frames apart, show the
+; same icon frame over the tank each time, the first of the BOMBCURS file, where ares-ivan-image.txt shows the BombB icon
+; alternating between two frames.
+; Run from the repository root, with -ShotDir naming the folder the shots go to:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-ivan-flicker.txt -Mods tests/autotest/ares-bomb-keys -ShotDir <folder> -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST bomb planted|Exception"
+10 rules ares-ivan-flicker.ini
+30 command CenterBase
+100 own E1 56 36
+102 own HTNK 62 40
+105 reveal
+110 view 62 38
+120 plantbomb HTNK:BombB
+125 windowshot flicker-00
+128 windowshot flicker-01
+131 windowshot flicker-02
+134 windowshot flicker-03
+300 quit

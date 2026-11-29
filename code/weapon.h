@@ -411,6 +411,9 @@ class WeaponTypeClass : public AbstractTypeClass
 		int IvanDestroysBridges;
 		int IvanCanDetonateTimeBomb;
 
+		// The frames each flicker image of the bomb icon shows, or below 0 for [CombatDamage] IvanIconFlickerRate (Ares IvanBomb.FlickerRate).
+		int IvanFlickerRate;
+
 		// The icon file IvanBomb.Image names, found the first time a bomb of this weapon is drawn. Not saved.
 		mutable ShapeSet const * IvanImageData;
 		mutable bool IvanImageLooked;
