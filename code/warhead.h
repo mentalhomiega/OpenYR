@@ -324,6 +324,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool HasIonCannonBeam;
 		AnimTypeClass const * IonCannonBeam;
 
+		// IonCannon.Rock (Ares): whether this warhead's ion blast rocks the voxel units its shockwave reaches.
+		bool IsIonCannonRock;
+
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
 

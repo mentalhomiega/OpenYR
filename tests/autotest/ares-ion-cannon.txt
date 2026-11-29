@@ -2,13 +2,18 @@
 ; at a computer power plant (GAPOWR) at 54,40; the shell sets off an ion cannon blast where it lands.
 ; Expected: a DAMAGETRACE line for the shell (warhead IonTestWH, raw 1), then on the same or the next frame "AUTOTEST ionblast frame ... from
 ; IonTestWH" and a DAMAGETRACE line with warhead IonTestDamageWH and raw 123, the [CombatDamage] IonCannonDamage. No "AUTOTEST
-; ripple" line: the blast's own shockwave replaces it. Without IonCannon the shell's line is the only one.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-ion-cannon.txt -Seconds 60 -Filter "AUTOTEST ionblast|AUTOTEST ripple|DAMAGETRACE|Exception"
+; ripple" line: the blast's own shockwave replaces it. Without IonCannon the shell's line is the only one. The player's Apocalypse tank
+; (APOC) at 55,42 is in the shockwave's reach: some of its rock lines read sideways or forwards other than 0.00000.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-ion-cannon.txt -Seconds 60 -Filter "AUTOTEST ionblast|AUTOTEST ripple|AUTOTEST   rock|DAMAGETRACE|Exception"
 10 rules ares-ion-cannon.ini
 30 command CenterBase
 35 reveal
 40 own MTNK 50 40
 41 enemy GAPOWR 54 40
+42 own APOC 55 42
 45 damagetrace GAPOWR
 100 forceattack MTNK 54 40
+115 rock APOC
+125 rock APOC
+135 rock APOC
 200 quit

@@ -268,7 +268,7 @@ static void Rock_Voxel(FootClass * occupier, Coord blast_coord, int lifetime)
 }
 
 
-// Stops an infantry or vehicle that the shockwave reaches and rocks it away from the blast; other foot objects are left alone.
+// Stops an infantry or vehicle that the shockwave reaches and rocks a voxel one away from the blast; other foot objects are left alone.
 void IonBlastClass::Rock_Occupier(FootClass * occupier, Point2D blast_pixel)
 {
 	if (dynamic_cast<InfantryClass *>((ObjectClass *)occupier) == NULL && dynamic_cast<UnitClass *>((ObjectClass *)occupier) == NULL) {
@@ -293,9 +293,11 @@ void IonBlastClass::Rock_Occupier(FootClass * occupier, Point2D blast_pixel)
 		occupier->IonBlastYDrawOffset = 2 * draw_offset;
 	}
 
+	// A warhead's IonCannon.Rock=no (Ares) leaves voxel units level; they are still stopped.
 	if (occupier->Techno_Type_Class()->Voxel.VoxLib == NULL
 		|| occupier->Techno_Type_Class()->Voxel.VoxLib->Load_Failed()
-		|| *displacement < 0) {
+		|| *displacement < 0
+		|| (Warhead != NULL && !Warhead->IsIonCannonRock)) {
 		return;
 	}
 
