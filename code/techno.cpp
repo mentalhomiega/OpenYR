@@ -7285,7 +7285,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		}
 		if (percent == 0) {
 			damage = 0;
-			return(RESULT_NONE);
+			return(true);
 		}
 		damage = WarheadRules::Relative_Damage(percent, TClass->MaxStrength, Strength, negative);
 	}
