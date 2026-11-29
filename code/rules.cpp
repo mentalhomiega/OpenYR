@@ -2317,6 +2317,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		MaxWaypointPathLength = ini.Get_Int(GENERAL, "MaxWaypointPathLength", MaxWaypointPathLength);
 		TreeStrength = ini.Get_Int(GENERAL, "TreeStrength", TreeStrength);
 		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodInfantryMinimum", DropPodInfantryMinimum);
+		// Ares names the squad bounds DropPodMinimum and DropPodMaximum; the Ares name wins when both are written.
+		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodMinimum", DropPodInfantryMinimum);
 		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodInfantryMaximum", DropPodInfantryMaximum);
 		LevitateLocomotionClass::Read_INI(ini);
 		EngineerCaptureLevel = (float)ini.Get_Float(GENERAL, "EngineerCaptureLevel", EngineerCaptureLevel);
