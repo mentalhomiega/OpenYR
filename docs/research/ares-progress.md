@@ -17,10 +17,10 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 718 (89.6%) |
-| Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 741 (92.5%) |
+| Rows of `ares-tags.md` that start with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 829 |
 
-The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
+The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested). Batch 12 (the interface keys) took the read tags from 718 to 741 and the ticked rows from 801 to 829, counting rows that start with a tick; the tag scanner counts a name as read when a string in `code/` names it, and `Color.X.*` and `Color.<kind>.*` are one name each.
 
 ## Unread tags that Mental Omega or Gedo Edition use
 
@@ -57,6 +57,11 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Cursors: `UnitRepair` is not read, because which stock cursor its default `Repair` names under Ares needs a look at the real game.
 - `Damage.Deployed` keeps at least one point of damage, as `ProneDamage` does; whether Ares keeps that minimum needs a black-box check.
 - `DamageAirConsiderBridges` takes the deck's height off any blast at or above it over a bridge cell; the Ares page covers only a blast on the deck.
+- Detection lines: `EVA_CloakedUnitDetected` and `EVA_SubterraneanUnitDetected` play only when the enemy-sensed radar event is raised, so the radar event's own suppression of events near one already on the radar also thins the lines; the Ares pages do not say which of the two paces the line. `StealthSpeakDelay` and `SubterraneanSpeakDelay` are timed on this machine from the game frame and are not saved.
+- Dialog colours: `Color.Border1` colours the outline of list and dialog boxes as well as the light edge of raised boxes, and `Color.Border2` only the dark edge; where Ares puts each is our reading and needs a screenshot against the real game. Text takes the palette entry nearest the colour, not the exact colour. `Checkbox`, `Observer`, `Groupbox` and `Slider` kinds are read but no control of those kinds prints text with them, and the check list and colour list controls keep their own colours.
+- Campaign list: without `CampaignListSize` the list keeps its own six rows, where Ares counts seven. The summary area is four lines under the difficulty, and the dialog grows by its height when any listed campaign has a summary; both sizes need a screenshot.
+- Banners: `GraphicalText.Image` is drawn centred as before; a missing file leaves the text caption, and Ares may fall back to `GRFXTXT.SHP`.
+- Cameo palettes: the palette applies to the sidebar cameo and to the cameo drawn over a structure that builds the type; the cameo in the tooltip or dropship screens, if any, keeps `CAMEO.PAL`.
 - Promotion types: only the locomotor and the passenger space are checked before a change. The other Ares refusals (an infantryman in a full transport, a gained temporal, mind control or parasite weapon) are not, and prerequisites are not checked again after a change.
 
 ## Other unread Ares tags
@@ -71,7 +76,7 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 6. Tiberium: `TiberiumSpill`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
 8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AllowMultiEngineer`, `BuiltAt`.
-9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
+9. Interface: done in batch 12 except `DialogBackground.Image`, `DialogBackground.Palette`, `CampaignList`, `CampaignX` with its `.Image`, `.Palette` and `.Subline`, `HoverSound` and `AllowMultiEngineer`, which the skip list below explains.
 
 ### Skipped until a runtime comparison
 
@@ -92,7 +97,10 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | `Rubble.Destroyed.*`, `Rubble.Intact.*`, `RepairTrench`, `IsTrench` | A structure that turns into another structure on death and back under an Engineer, with owner, strength and foundation rules, a forced Engineer cursor and occupants moving between trench pieces: a large feature whose capture, cursor and occupant steps need the real game to match. |
 | `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled` | Drawing changes that need screenshots to check. |
 | `StartInMultiplayer.*`, `StartInMultiplayerUnitCost`, `BuiltAt` | The starting-unit purchase and factory choice need runtime comparison of which units each country gets and which factory builds. |
-| `AllowMultiEngineer` | A skirmish menu checkbox; interface family. |
+| `AllowMultiEngineer` | A skirmish menu checkbox for a rule (one engineer captures, or several) whose stock behaviour needs a comparison with the real game first. |
+| `DialogBackground.Image`, `DialogBackground.Palette` | The load, save and reconnection dialogs are shell documents, which have no way to draw a shape frame in a palette behind their text yet; it needs the shell's texture path and screenshots. |
+| `CampaignList` | Our campaign screen is already a scrolling list for every file, so the key has no second layout to switch to. |
+| `CampaignX`, `CampaignX.Image`, `CampaignX.Palette`, `CampaignX.Subline` | They describe the original image buttons of the campaign menu, which our list replaces; no screen shows them. |
 | `HoverSound` | No campaign menu, classic or modern, plays a sound on hover yet, and the Ares defaults for the original campaigns would add sounds to stock menus; it needs the hover hook and a listening check. |
 
 The remaining unread names (`AllowHiResModes`, `DirectX.Force`, `ares.csf`, `debug.log`, `except.txt`, `FA2Ext.dll`, and `PrismForwarding.MyHeight`, which Ares 3.0 removed) are files, obsolete settings or launcher options with no game rule to implement.
@@ -184,22 +192,33 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares RandomSelectionWeight and AIRandomSelectionWeight, one commit each | `RandomSelectionWeight`, `AIRandomSelectionWeight` | `tests/objectkeyrules`; no autotest, as the computer's country also depends on the launch setup | not built |
 | Read Ares FactoryOwners.Permanent for captured structures | `FactoryOwners.Permanent` | `ares-factoryowners-permanent.txt` | not built |
 | Read Ares SpyEffect.SuperWeapon and SpyEffect.SuperWeaponPermanent, one commit each | `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent` | `spy-superweapon.txt`, `spy-superweapon-permanent.txt` | not built |
+| Read Ares SensorArray.Warn for sensed objects | `SensorArray.Warn` | `ares-sensor-warn.txt` | not built |
+| Play Ares EVA_CloakedUnitDetected and EVA_SubterraneanUnitDetected | `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected` | `ares-detect-eva.txt` with the `ares-detect-eva` mod | not built |
+| Read Ares StealthSpeakDelay and SubterraneanSpeakDelay, one commit each | `StealthSpeakDelay`, `SubterraneanSpeakDelay` | `ares-stealth-speak-delay.txt`; none for the underground line, as no stock unit goes underground | not built |
+| Read Ares InfantryElectrocuted for InfDeath=5 deaths | `InfantryElectrocuted` | `ares-infantry-electrocuted.txt` | not built |
+| Read Ares AnimLength for rotating projectiles | `AnimLength` | `tests/projectilerules`; no autotest, as the frame is only drawn | not built |
+| Read Ares Message.Color for superweapon messages | `Message.Color` | none: the message list has no log line, so it needs a screenshot | not built |
+| Read Ares CameoPalette and SidebarPalette, one commit each | `CameoPalette`, `SidebarPalette` | none: needs a screenshot of the sidebar | not built |
+| Read Ares Color.Border1, Color.Border2, Color.Text, Color.X.Text, Color.Selection, Color.X.Selection, Color.Disabled and Color.X.Disabled, one commit each | `Color.*` of `[UISettings]` | `tests/uicolors`; the drawing needs a screenshot | not built |
+| Read Ares GraphicalText.Image and GraphicalText.Palette, one commit each | `GraphicalText.Image`, `GraphicalText.Palette` | none: needs a screenshot of a won or lost mission | not built |
+| Read Ares ShowDebugCampaigns, Summary, ShowSummary and CampaignListSize, one commit each | `ShowDebugCampaigns`, `Summary`, `ShowSummary`, `CampaignListSize` | `tests/campaignlist`; the screen needs a screenshot | not built |
 
 ## Not yet built or tested
 
-### Build step for batches 1 to 11
+### Build step for batches 1 to 12
 
 The work is on branch `ares-complete` in the worktree `src-agent31`, on top of `gedo-test`; build into `build-agent31`. Nothing from the commits marked "not built" has been compiled or run. To do the build step:
 
 1. List the commits with `git log --oneline gedo-test..HEAD` from `src-agent31`; the table under [Done](#done) gives each one's tags and tests, and the commits whose subject starts with "Fix" are review fixes to earlier ones in the same range.
-2. Build both supported configurations as [`docs/BUILDING.md`](../BUILDING.md) describes. Spots that only a compiler can confirm: the `TechnoTypeClass const *` save of `ClonedAs`; `TGet_Class` on the `const` warhead and animation pointers in `rules.cpp` and `tiberium.cpp`; the new last argument of `CnCNet_Settle_Match`; the `static_cast<UnitClass const *>` in `fly.cpp` and `slaveman.cpp`; `Strength` arithmetic in `FootClass::Tiberium_Heal`.
-3. Run the unit tests. The ones this work adds to or creates: `tests/economyrules`, `tests/warheadrules`, `tests/objectkeyrules`, `tests/ivanrules`, `tests/loadscreenrules` (new), `tests/productionrules`, `tests/tunnelnet`, `tests/prismrules`, and `tools/tests/test_tag_progress.py`; `tests/cncnet` must pass unchanged.
+2. Build both supported configurations as [`docs/BUILDING.md`](../BUILDING.md) describes. Spots that only a compiler can confirm: the `std::optional<RGBClass>` members of `UIDialogColorsType` and the temporary passed to `UITextColorScope`; the `UIControlKind` enum carried in `edit.h`, `list.h` and `drop.h`; `ListClass::ColorKind`, a default member initialiser in a class whose copy constructor lists its members; the `static` `Caption_Side` and `Announce_Detected` helpers in `tactical.cpp` and `techno.cpp`; the new `converter` pointer in `Simple_Text_Print`; the `AnimTypes[named]` index by enum in `infantry.cpp`; the `TechnoTypeClass const *` save of `ClonedAs`; `TGet_Class` on the `const` warhead and animation pointers in `rules.cpp` and `tiberium.cpp`; the new last argument of `CnCNet_Settle_Match`; the `static_cast<UnitClass const *>` in `fly.cpp` and `slaveman.cpp`; `Strength` arithmetic in `FootClass::Tiberium_Heal`.
+3. Run the unit tests. The ones this work adds to or creates: `tests/economyrules`, `tests/warheadrules`, `tests/objectkeyrules`, `tests/ivanrules`, `tests/loadscreenrules` (new), `tests/productionrules`, `tests/tunnelnet`, `tests/prismrules`, `tests/uicolors` (new), `tests/campaignlist` (new) and `tools/tests/test_tag_progress.py`; `tests/projectilerules` gained a `Rotating_Frame` check; `tests/cncnet` must pass unchanged.
 4. Run the new autotests: `git diff --name-only --diff-filter=A gedo-test..HEAD -- tests/autotest` lists them (about 70 scripts with their `.ini` overlays and mod folders). Each script's `Run:` line gives its map, mod folder, country and log filter, and its `Expected:` lines say what to look for. Their cells and frames were picked without running the game, so a script whose objects land on a blocked cell may need a new cell before its result means anything.
 5. Run the regress suite against `regress/expected-dev`. The expected change is none to the existing logs: every row of the table below keeps stock data on its old path. The regress runner also picks up the new scripts from their `Run:` lines, so new logs appear for them; record those as the new expected logs once their `Expected:` lines hold. A changed existing log points at one of the rows below.
 6. Run `python manual/tools/manage.py check` once; `update` passed after every commit, but `check` was not run.
-7. Then the black-box comparisons with the real game listed under [Parts of done features still missing](#parts-of-done-features-still-missing) and in the notes above them.
+7. Screenshot checks of the batch 12 drawing, each against a mod or a UI file that sets the key: `Color.*` in the options, skirmish and load dialogs (edges, text, selected entry, disabled text); `CameoPalette` and `SidebarPalette` on the sidebar and over a producing structure; `GraphicalText.Image` and `.Palette` on a won and a lost mission; `Message.Color` for a superweapon message; the campaign list at `CampaignListSize` 3, 10 and 14 with and without a `Summary`.
+8. Then the black-box comparisons with the real game listed under [Parts of done features still missing](#parts-of-done-features-still-missing) and in the notes above them.
 
-Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them; the later commits add saved members within that revision.
+Batch 12 (the interface keys) was written the same way, with no compiler, game or screen capture. Builds and game runs were paused while the commits marked "not built" above were written. Each needs a build, its unit tests, its autotest run and a recorded regress log; the autotest scripts' cells and frames are unverified. The save revision is 155 from the first of them; the later commits add saved members within that revision.
 
 ### Stock paths to check after the build
 
@@ -260,3 +279,11 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Computer country pick (`Assign_Houses`), skirmish Random, CnCNet Random seats (`CnCNet_Settle_Match`) | One roll over the Multiplay=yes countries. | No stock country writes a weight, so every weight is 1 and `Weighted_Index` returns the roll itself: the same draw and the same country. The CnCNet settle function takes the weights as a new last argument with an empty default, so its unit tests are unchanged. |
 | House low power (`HouseClass::AI`) | `DamageTime` counts down and is never read. | It is read and reset only with `Degrade.Enabled=yes`. |
 | Target scan of civilians (`Passes_Before_Disguise_Roll`) | Passive houses' objects and insignificant units are refused. | `Is_Repelled_Civilian` is the last test of each condition and returns false with `AutoRepel` and `PlayerAutoRepel` off; it draws no random number. |
+| Detection lines (`TechnoClass::Update_Radar_Position`) | The enemy-sensed radar event only. | The line and the `SensorArray.Warn` test both need `Are_Ares_Rules()`; `SensorArray.Warn` defaults to yes, and `Speak_Eva` says nothing for a line the announcer file lacks. |
+| Electrocution death (`InfantryClass::Take_Damage`, `InfDeath=5`) | The second entry of `[Animations]`. | `InfantryElectrocuted` is unset in stock rules and the `ELECTRO` search needs `Are_Ares_Rules()`; the shipped second entry is `ELECTRO` itself. |
+| Rotating projectile frame (`BulletClass::Shape_Number`) | The facing's frame. | `AnimLength` defaults to 1, and `Rotating_Frame` returns the facing for a length of 1. |
+| Superweapon message colour (`SuperWeaponKeys::Message_Scheme`) | The firer's scheme with `Message.FirerColor`, else the local player's. | An empty `Message.Color` takes the same two branches. |
+| Sidebar and structure cameos (`StripClass::Draw_It`, `Draw_Overlays`) | `CameoDrawer`. | `Cameo_Palette_Drawer` returns `CameoDrawer` for the empty `CameoPalette` and `SidebarPalette` of stock types. |
+| Dialog boxes and control text (`Draw_Box`, `Simple_Text_Print`, gadget draws) | Scheme colours. | Every `Color.*` is unset without a UI file that names it, so no edge, text or fill colour changes; stock UI files set none. |
+| Won and lost banners (`Tactical::Caption_Art`, `Draw_Screen_Text`) | `GRFXTXT.SHP` through `GrfxTxtDrawer`. | An empty `GraphicalText.Image` and `.Palette` keep both; the art is read once as before. |
+| Campaign list (`UI_Campaign_State`, campaign view) | Non-debug campaigns, the screen's own list and dialog height. | `ShowDebugCampaigns` is no, no campaign has a `Summary`, and `CampaignListSize` is 0, so the entries and both heights are unchanged. |
