@@ -91,6 +91,7 @@
 #include "scheme.h"
 #include "script.h"
 #include "session.h"
+#include "shieldtype.h"
 #include "side.h"
 #include "smudtype.h"
 #include "stimer.h"
@@ -254,6 +255,7 @@ RulesClass::RulesClass(void) :
 	IsMindControlIgnoreSize(true),
 	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
 	IsMultiMindControlReleaseVictim(false),
+	IsShieldApplyArmorMult(false),
 	IsBuildingTypeSelectable(false),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
@@ -1032,6 +1034,7 @@ void RulesClass::Initialize(CCINIClass const & ini)
 		delete ::Warheads[0];
 	}
 	Clear_Armor_Types();
+	Clear_Shield_Types();
 	while (VoxelAnimTypes.Count()) {
 		delete VoxelAnimTypes[0];
 	}
@@ -1235,8 +1238,9 @@ bool RulesClass::Addition(CCINIClass const & ini)
 {
 	BStart(BENCH_RULES);
 
-	// Declared armor types come first, so warheads and objects can name them.
+	// Declared armor types and shield types come first, so warheads and objects can name them.
 	Read_Armor_Types(ini);
+	Declare_Shield_Types(ini);
 
 	// Named cursors come before the superweapons that choose them.
 	MouseClass::Read_Cursors(ini);
@@ -1278,6 +1282,9 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Special_Weapons(ini);
 	Radiation(ini);
 	Elevation_Model(ini);
+
+	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
+	Read_Shield_Types(ini);
 
 	// Combat_Damage and the sections after Objects can create types after the read loops in Objects. They are read unless
 	// ReadLateTypes=no keeps them at their defaults, as gamemd does; a weapon that still names no projectile takes the default one.
@@ -1686,6 +1693,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsAutoDeathTechnosExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosExist.AllowLimboed", IsAutoDeathTechnosExistAllowLimboed);
 		IsShrapnelAffectsGround = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsGround", IsShrapnelAffectsGround);
 		IsShrapnelAffectsBuildings = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsBuildings", IsShrapnelAffectsBuildings);
+		IsShieldApplyArmorMult = ini.Get_Bool(COMBATDAMAGE, "ShieldApplyArmorMult", IsShieldApplyArmorMult);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -3937,6 +3945,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMultiMindControlReleaseVictim);
 	stream.Serialize(IsBuildingTypeSelectable);
 	stream.Serialize(IsBuildingProductionQueue);
+	stream.Serialize(IsShieldApplyArmorMult);
+	Serialize_Shield_Types(stream);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);

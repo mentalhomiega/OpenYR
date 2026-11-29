@@ -39,6 +39,7 @@
 
 #include "armortypes.h"
 #include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <cstring>
 #include <string_view>
@@ -58,6 +59,7 @@
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
+#include "shieldtype.h"
 #include "stimer.h"
 #include "sun.h"
 #include "swizzle.h"
@@ -66,6 +68,7 @@
 #include "vanimtype.h"
 #include "vector.h"
 #include "warheadrules.h"
+#include "weapon.h"
 
 
 /// <summary>
@@ -194,6 +197,13 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsRemoveMindControl(false),
 	RemoveMindControlSilent(-1),
 	DecloakDamagedTargets(-1),
+	IsShieldPenetrate(false),
+	IsShieldBreak(false),
+	IsShieldSkipHitAnim(false),
+	IsShieldHitFlash(true),
+	ShieldBreakWeapon(nullptr),
+	ShieldReceivedDamageMinMultiplier(1.0),
+	ShieldReceivedDamageMaxMultiplier(1.0),
 	IsDieSoundOverridden(false),
 	DieSoundOverride(VOC_NONE),
 	IsVoiceDieOverridden(false),
@@ -361,6 +371,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(Name(), "DecloakDamagedTargets")) {
 			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
 		}
+		Read_Shield_INI(ini);
 		if (ini.Is_Present(Name(), "DieSound.Override")) {
 			IsDieSoundOverridden = true;
 			DieSoundOverride = ini.Get_VocType(Name(), "DieSound.Override", VOC_NONE);
@@ -590,6 +601,36 @@ bool WarheadTypeClass::Is_Decloaking_Damaged_Targets(void) const
 }
 
 
+// Reads the Shield.* keys (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Shield_INI(CCINIClass const & ini)
+{
+	IsShieldPenetrate = ini.Get_Bool(Name(), "Shield.Penetrate", IsShieldPenetrate);
+	IsShieldBreak = ini.Get_Bool(Name(), "Shield.Break", IsShieldBreak);
+	ShieldBreakAnim = TGet_TypeList<AnimTypeClass>(ini, Name(), "Shield.BreakAnim", ShieldBreakAnim);
+	ShieldHitAnim = TGet_TypeList<AnimTypeClass>(ini, Name(), "Shield.HitAnim", ShieldHitAnim);
+	IsShieldSkipHitAnim = ini.Get_Bool(Name(), "Shield.SkipHitAnim", IsShieldSkipHitAnim);
+	IsShieldHitFlash = ini.Get_Bool(Name(), "Shield.HitFlash", IsShieldHitFlash);
+	ShieldBreakWeapon = TGet_Class<WeaponTypeClass>(ini, Name(), "Shield.BreakWeapon", ShieldBreakWeapon);
+	if (ini.Is_Present(Name(), "Shield.AbsorbPercent")) {
+		ShieldAbsorbPercent = ini.Get_Double(Name(), "Shield.AbsorbPercent", 1.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.PassPercent")) {
+		ShieldPassPercent = ini.Get_Double(Name(), "Shield.PassPercent", 0.0);
+	}
+	if (ini.Is_Present(Name(), "Shield.ReceivedDamage.Minimum")) {
+		ShieldReceivedDamageMinimum = ini.Get_Int(Name(), "Shield.ReceivedDamage.Minimum", INT_MIN);
+	}
+	if (ini.Is_Present(Name(), "Shield.ReceivedDamage.Maximum")) {
+		ShieldReceivedDamageMaximum = ini.Get_Int(Name(), "Shield.ReceivedDamage.Maximum", INT_MAX);
+	}
+	ShieldReceivedDamageMinMultiplier = ini.Get_Double(Name(), "Shield.ReceivedDamage.MinMultiplier", ShieldReceivedDamageMinMultiplier);
+	ShieldReceivedDamageMaxMultiplier = ini.Get_Double(Name(), "Shield.ReceivedDamage.MaxMultiplier", ShieldReceivedDamageMaxMultiplier);
+	ShieldAffectTypes = Get_Shield_Type_List(ini, Name(), "Shield.AffectTypes", ShieldAffectTypes);
+	ShieldPenetrateTypes = Get_Shield_Type_List(ini, Name(), "Shield.Penetrate.Types", ShieldPenetrateTypes);
+	ShieldBreakTypes = Get_Shield_Type_List(ini, Name(), "Shield.Break.Types", ShieldBreakTypes);
+}
+
+
 double WarheadTypeClass::Versus(ArmorType armor) const
 {
 	if (armor >= ARMOR_FIRST && armor < ARMOR_COUNT) {
@@ -769,6 +810,22 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRemoveMindControl);
 	stream.Serialize(RemoveMindControlSilent);
 	stream.Serialize(DecloakDamagedTargets);
+	stream.Serialize(IsShieldPenetrate);
+	stream.Serialize(IsShieldBreak);
+	stream.Serialize(ShieldBreakAnim);
+	stream.Serialize(ShieldHitAnim);
+	stream.Serialize(IsShieldSkipHitAnim);
+	stream.Serialize(IsShieldHitFlash);
+	stream.Serialize(ShieldBreakWeapon);
+	stream.Serialize(ShieldAbsorbPercent);
+	stream.Serialize(ShieldPassPercent);
+	stream.Serialize(ShieldReceivedDamageMinimum);
+	stream.Serialize(ShieldReceivedDamageMaximum);
+	stream.Serialize(ShieldReceivedDamageMinMultiplier);
+	stream.Serialize(ShieldReceivedDamageMaxMultiplier);
+	stream.Serialize(ShieldAffectTypes);
+	stream.Serialize(ShieldPenetrateTypes);
+	stream.Serialize(ShieldBreakTypes);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);
 	stream.Serialize(IsVoiceDieOverridden);

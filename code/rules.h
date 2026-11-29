@@ -2586,6 +2586,8 @@ class RulesClass
 		bool IsMindControlIgnoreSize;
 		unsigned MindControlLinkVisibleToHouse;
 		bool IsMultiMindControlReleaseVictim;
+		// ShieldApplyArmorMult (Phobos): a shield's damage is divided by its object's armor multipliers, for a shield type that does not set ApplyArmorMult.
+		bool IsShieldApplyArmorMult;
 		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
 		bool IsBuildingTypeSelectable;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.

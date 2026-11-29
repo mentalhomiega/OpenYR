@@ -39,12 +39,14 @@
 #include "armor.hh"
 #include "voc.hh"
 
+#include <optional>
 #include <vector>
 
 class AnimTypeClass;
 class TechnoTypeClass;
 class ParticleSystemTypeClass;
 class VoxelAnimTypeClass;
+class WeaponTypeClass;
 
 // The house a vehicle goes to when a KillDriver warhead takes its driver.
 enum KillDriverOwnerType {
@@ -81,6 +83,7 @@ class WarheadTypeClass : public AbstractTypeClass
 		double Versus(ArmorType armor) const;
 		bool Is_Mind_Control_Removal_Silent(bool permanent) const;
 		bool Is_Decloaking_Damaged_Targets(void) const;
+		void Read_Shield_INI(CCINIClass const & ini);
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
 		bool Can_Force_Fire(ArmorType armor) const;
@@ -470,6 +473,25 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool IsRemoveMindControl;
 		int RemoveMindControlSilent;
 		int DecloakDamagedTargets;
+
+		// The Shield.* keys (Phobos): how the warhead treats a Phobos shield. An unset override keeps the shield type's
+		// value; the Types lists hold shield type numbers, and an empty one leaves Shield.AffectTypes to decide.
+		bool IsShieldPenetrate;
+		bool IsShieldBreak;
+		TypeList<AnimTypeClass const *> ShieldBreakAnim;
+		TypeList<AnimTypeClass const *> ShieldHitAnim;
+		bool IsShieldSkipHitAnim;
+		bool IsShieldHitFlash;
+		WeaponTypeClass * ShieldBreakWeapon;
+		std::optional<double> ShieldAbsorbPercent;
+		std::optional<double> ShieldPassPercent;
+		std::optional<int> ShieldReceivedDamageMinimum;
+		std::optional<int> ShieldReceivedDamageMaximum;
+		double ShieldReceivedDamageMinMultiplier;
+		double ShieldReceivedDamageMaxMultiplier;
+		std::vector<int> ShieldAffectTypes;
+		std::vector<int> ShieldPenetrateTypes;
+		std::vector<int> ShieldBreakTypes;
 
 		// DieSound.Override and VoiceDie.Override (Ares): the sound and voice an object this warhead kills plays instead of its
 		// own; VOC_NONE when set is silence.

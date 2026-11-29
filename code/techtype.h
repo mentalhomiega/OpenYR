@@ -1646,6 +1646,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsLowSelectionPriority;
 		// NoManualMove (Phobos): the player cannot order this object to move, nor a structure of this type to undeploy.
 		bool IsNoManualMove;
+		// ShieldType (Phobos): the number of the shield type an object of this type starts with, or -1 for none.
+		int ShieldType;
 
 		// The art Palette: a palette file (without extension) the object is drawn with in place of its house colour scheme palette; empty for none.
 		std::string PaletteName;

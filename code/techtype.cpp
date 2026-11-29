@@ -39,6 +39,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "shieldtype.h"
 #include "session.h"
 #include "stockartfixes.h"
 #include "strutil.h"
@@ -500,7 +501,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ExperienceSpawnOwnerModifier(0.0),
 	ExperienceSpawnModifier(1.0),
 	IsLowSelectionPriority(false),
-	IsNoManualMove(false)
+	IsNoManualMove(false),
+	ShieldType(-1)
 {
 	IsSentient = true;
 
@@ -1175,6 +1177,7 @@ void TechnoTypeClass::Read_Movement_INI(CCINIClass const & ini)
 	IsCivilianEnemy = ini.Get_Bool(Name(), "CivilianEnemy", IsCivilianEnemy);
 	IsLowSelectionPriority = ini.Get_Bool(Name(), "LowSelectionPriority", IsLowSelectionPriority);
 	IsNoManualMove = ini.Get_Bool(Name(), "NoManualMove", IsNoManualMove);
+	ShieldType = Get_Shield_Type(ini, Name(), "ShieldType", ShieldType);
 	IsPassengersBySize = ini.Get_Bool(Name(), "Passengers.BySize", IsPassengersBySize);
 	if (ini.Is_Present(Name(), "Passengers.Allowed")) {
 		PassengersAllowed = ObjectKeyRules::Split_List(ini.Get_String(Name(), "Passengers.Allowed"));
@@ -2484,6 +2487,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FakeOf);
 	stream.Serialize(IsLowSelectionPriority);
 	stream.Serialize(IsNoManualMove);
+	stream.Serialize(ShieldType);
 	stream.Serialize(PaletteName);
 	stream.Serialize(ParachuteAnim);
 	stream.Serialize(SlamSound);
