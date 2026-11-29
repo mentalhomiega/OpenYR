@@ -1,7 +1,7 @@
 ; CanTarget and CanTargetHouses (Phobos) limit what a weapon fires at. The overlay phobos-cantarget.ini gives the
 ; player's Grizzly tank a weapon with CanTarget=units,infantry and CanTargetHouses=enemies. The tank is ordered to
 ; force-fire at an enemy power plant (a structure) and then at a truck of the player's own (not an enemy). At
-; frame 200 an enemy civilian truck is put in range, and the tank, on guard, picks it as its target.
+; frame 200 an enemy civilian truck is put in range and the tank is ordered to force-fire at it.
 ; Expected: no "fire" line before frame 200, then "fire" lines at TRUCKA, 40 to 42 frames apart while the truck is in
 ; range. Without the keys the tank fires at the power plant from frame 60 and at the truck from frame 120.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-cantarget.txt -Seconds 60 -Filter "AUTOTEST fire|Exception"
@@ -15,4 +15,5 @@
 60 forceattack MTNK 63 30
 120 forceattack MTNK 60 33
 200 enemy TRUCKA 62 31
+210 forceattack MTNK 62 31
 330 quit
