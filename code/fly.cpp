@@ -721,7 +721,7 @@ void FlyLocomotionClass::Movement_AI(void)
 				}
 			}
 		} else if (is_hunter_seeker) {
-			descent = std::min(Rule->HunterSeekerDescentSpeed, current_height);
+			descent = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescentSpeed, Rule->HunterSeekerDescentSpeed), current_height);
 		} else {
 			if (descent / 20 < descent) {
 				descent /= 20;

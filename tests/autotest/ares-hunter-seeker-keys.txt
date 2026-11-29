@@ -3,6 +3,7 @@
 ; Expected: while it lifts off, the height lines climb 2 leptons a frame (10 between lines, HunterSeeker.EmergeSpeed=2) instead of
 ; the [General] 6.
 ; After lift-off, each climb to a higher flight level is at most 20 leptons a frame (HunterSeeker.AscentSpeed) instead of 40.
+; Each drop to a lower flight level is at most 25 leptons a frame (HunterSeeker.DescentSpeed) instead of 50.
 ; The vehicle type is made for this test (Image=SCHP), so check first that it lifts off at all.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-hunter-seeker-keys.txt -Seconds 60 -Filter "AUTOTEST   (height|where|own)|AUTOTEST forceattack|Exception"
 10 rules ares-hunter-seeker-keys.ini
