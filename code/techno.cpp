@@ -9545,7 +9545,7 @@ void TechnoClass::Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weap
 	BombPlantFrame = Frame;
 	BombWeapon = weapon;
 	BombDetonateFrame = Frame + Bomb_Delay();
-	IsDeathBomb = weapon != NULL && !House->Is_Ally(BombHouse) && weapon->IsIvanDeathBomb;
+	IsDeathBomb = weapon != NULL && (House->Is_Ally(BombHouse) ? weapon->IsIvanDeathBombOnAllies : weapon->IsIvanDeathBomb);
 	if (AutoTest_Active()) {
 		if (IsDeathBomb) {
 			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, a death bomb\n", TClass->Name(), planter->TClass->Name(), weapon->Name(), Frame);
