@@ -1478,6 +1478,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		*/
 		bool IsExploding;
 
+		// Explodes.KillPassengers (Phobos): 1 or 0 when set, -1 for the [General] value.
+		int ExplodesKillPassengers = -1;
+
 		/*
 		 * If this object never chooses targets for itself while a human player owns it, then
 		 * this flag will be true. The threat scan gives up immediately, so the object fires

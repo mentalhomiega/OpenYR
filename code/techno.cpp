@@ -7837,8 +7837,11 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 					break;
 				}
 
-				// The passengers die first, credited to the attacker (TechnoClass::ReceiveDamage, 0x702603).
-				Kill_Cargo(source);
+				// The passengers die first, credited to the attacker (TechnoClass::ReceiveDamage, 0x702603), unless
+				// Explodes.KillPassengers=no (Phobos).
+				if (PhobosRules::Set_Or(TClass->ExplodesKillPassengers, Rule->IsExplodesKillPassengers)) {
+					Kill_Cargo(source);
+				}
 				Fire_Death_Weapon();
 				if (!exploding) {
 					break;

@@ -281,6 +281,7 @@ RulesClass::RulesClass(void) :
 	IsForceWeaponInRangeApplyRangeModifiers(false),
 	IsForceAAWeaponInRangeApplyRangeModifiers(false),
 	IsBuildingProductionQueue(false),
+	IsExplodesKillPassengers(true),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -2323,6 +2324,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsForceWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.ApplyRangeModifiers", IsForceWeaponInRangeApplyRangeModifiers);
 		IsForceAAWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceAAWeapon.InRange.ApplyRangeModifiers", IsForceAAWeaponInRangeApplyRangeModifiers);
 		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
+		IsExplodesKillPassengers = ini.Get_Bool(GENERAL, "Explodes.KillPassengers", IsExplodesKillPassengers);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
@@ -4006,6 +4008,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsForceWeaponInRangeApplyRangeModifiers);
 	stream.Serialize(IsForceAAWeaponInRangeApplyRangeModifiers);
 	stream.Serialize(IsBuildingProductionQueue);
+	stream.Serialize(IsExplodesKillPassengers);
 	stream.Serialize(IsShieldApplyArmorMult);
 	stream.Serialize(IsProjectileInterceptable);
 	stream.Serialize(IsInterceptorGuardRangeCylindrical);

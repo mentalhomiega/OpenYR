@@ -2629,6 +2629,8 @@ class RulesClass
 		bool IsForceAAWeaponInRangeApplyRangeModifiers;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
 		bool IsBuildingProductionQueue;
+		// Explodes.KillPassengers (Phobos): whether an exploding object kills its passengers, for types that do not say.
+		bool IsExplodesKillPassengers;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The

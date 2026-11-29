@@ -1641,6 +1641,9 @@ void TechnoTypeClass::Read_Airstrike_INI(CCINIClass const & ini)
 void TechnoTypeClass::Read_Destruction_INI(CCINIClass const & ini)
 {
 	IsExploding = ini.Get_Bool(Name(), "Explodes", IsExploding);
+	if (ini.Is_Present(Name(), "Explodes.KillPassengers")) {
+		ExplodesKillPassengers = ini.Get_Bool(Name(), "Explodes.KillPassengers", true) ? 1 : 0;
+	}
 	MaxDebris = ini.Get_Int(Name(), "MaxDebris", MaxDebris);
 	MinDebris = ini.Get_Int(Name(), "MinDebris", MinDebris);
 	if (MinDebris < 0) {
@@ -2896,6 +2899,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMechanic);
 	stream.Serialize(IsOmniHealer);
 	stream.Serialize(IsExploding);
+	stream.Serialize(ExplodesKillPassengers);
 	stream.Serialize(IsNoAutoFire);
 	stream.Serialize(IsRadarEquipped);
 	stream.Serialize(IsRegulated);
