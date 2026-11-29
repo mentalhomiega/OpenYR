@@ -4558,6 +4558,28 @@ static void Forceattack_Step(StepType const & step)
 }
 
 
+// embark <TransportTypeID> <PassengerTypeID>: puts a new passenger of that type, owned by the transport's house, straight into
+// each of the player's transports of the first type, whatever the passenger's size or terrain.
+static void Embark_Step(StepType const & step)
+{
+	TechnoTypeClass const * passenger_type = TechnoTypeClass::From_Name(Word(step.Words, 3).c_str());
+	if (passenger_type == NULL) {
+		DebugString("AUTOTEST embark: no such type %s\n", Word(step.Words, 3).c_str());
+		return;
+	}
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			FootClass * passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			if (passenger != NULL) {
+				techno->Cargo.Attach(passenger);
+				passenger->Hidden();
+				DebugString("AUTOTEST embark %s in %s (%d aboard)\n", passenger_type->Name(), techno->TClass->Name(), techno->Cargo.How_Many());
+			}
+		});
+}
+
+
 // lineoffire <TypeID> x y: for each object of that type, whether its weapon for the target on that cell, or the cell
 // itself, is in range and has a clear line of fire.
 static void Lineoffire_Step(StepType const & step)
@@ -9623,6 +9645,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"planguard", Planguard_Step},
 		{"forceattack", Forceattack_Step},
 		{"lineoffire", Lineoffire_Step},
+		{"embark", Embark_Step},
 		{"counts", Counts_Step},
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},

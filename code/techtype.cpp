@@ -542,6 +542,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ExperienceSpawnModifier(1.0),
 	IsLowSelectionPriority(false),
 	IsNoManualMove(false),
+	AmphibiousUnload(-1),
+	NoQueueUpToUnload(-1),
 	CombatAlert(-1),
 	CombatAlertNotBuilding(-1),
 	CombatAlertUseFeedbackVoice(-1),
@@ -1244,6 +1246,12 @@ void TechnoTypeClass::Read_Movement_INI(CCINIClass const & ini)
 	IsCivilianEnemy = ini.Get_Bool(Name(), "CivilianEnemy", IsCivilianEnemy);
 	IsLowSelectionPriority = ini.Get_Bool(Name(), "LowSelectionPriority", IsLowSelectionPriority);
 	IsNoManualMove = ini.Get_Bool(Name(), "NoManualMove", IsNoManualMove);
+	if (ini.Is_Present(Name(), "AmphibiousUnload")) {
+		AmphibiousUnload = ini.Get_Bool(Name(), "AmphibiousUnload", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "NoQueueUpToUnload")) {
+		NoQueueUpToUnload = ini.Get_Bool(Name(), "NoQueueUpToUnload", false) ? 1 : 0;
+	}
 	if (ini.Is_Present(Name(), "CombatAlert")) {
 		CombatAlert = ini.Get_Bool(Name(), "CombatAlert", true) ? 1 : 0;
 	}
@@ -2800,6 +2808,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FakeOf);
 	stream.Serialize(IsLowSelectionPriority);
 	stream.Serialize(IsNoManualMove);
+	stream.Serialize(AmphibiousUnload);
+	stream.Serialize(NoQueueUpToUnload);
 	stream.Serialize(CombatAlert);
 	stream.Serialize(CombatAlertNotBuilding);
 	stream.Serialize(CombatAlertUseFeedbackVoice);

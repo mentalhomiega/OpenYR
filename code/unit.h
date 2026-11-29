@@ -316,7 +316,7 @@ class UnitClass : public FootClass
 		std::optional<MoveType> Building_Occupant_Verdict(ObjectClass * obj, CellClass const * cellptr, FacingType dir, MoveType & retval, bool & skip) const;
 		std::optional<MoveType> Occupant_Verdict(ObjectClass * obj, MoveType & retval, bool & crushable) const;
 		bool Do_Special_Unload(int & delay);
-		bool Unload_Next_Passenger(void);
+		bool Unload_Next_Passenger(bool play_sound = true);
 		int Unload_Passengers(void);
 		int Unload_Into_Structure(void);
 		bool Finish_Harvester_Unload(void);

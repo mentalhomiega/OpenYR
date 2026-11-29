@@ -2619,6 +2619,11 @@ class RulesClass
 
 		// The CombatAlert keys of [AudioVisual] (Phobos): a radar event and a voice or EVA line when the local player's non-structure
 		// objects take damage. CombatAlertDefault is 1 or 0 when set and -1 for "every object except an insignificant or spawned one".
+		// AmphibiousUnload and NoQueueUpToUnload (Phobos), for vehicle types that do not set them: a transport unloads its passengers
+		// onto the cells their own speed type can cross, and unloads all of them in one frame.
+		bool IsAmphibiousUnload;
+		bool IsNoQueueUpToUnload;
+
 		bool IsCombatAlert;
 		int CombatAlertDefault;
 		bool IsCombatAlertIgnoreBuilding;

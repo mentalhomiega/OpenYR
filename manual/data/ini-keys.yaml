@@ -3988,6 +3988,38 @@ AmmoCrateDamage:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AmphibiousUnload:
+  key: AmphibiousUnload
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: AmphibiousUnload
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAmphibiousUnload
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Anim:
   key: Anim
   scopes:
@@ -39689,6 +39721,38 @@ NoParachuteMaxFallRate:
       default_candidate: '-100'
       declared_in: RulesClass
       member: NoParachuteMaxFallRate
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+NoQueueUpToUnload:
+  key: NoQueueUpToUnload
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: NoQueueUpToUnload
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsNoQueueUpToUnload
       source: code/rules.cpp
       guard: null
     level: RulesClass

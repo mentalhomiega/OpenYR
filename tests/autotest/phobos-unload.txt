@@ -1,0 +1,17 @@
+; NoQueueUpToUnload (Phobos): a transport unloads all its passengers in one frame. The mod in tests/autotest/phobos-unload/ sets it in
+; [General]. Three conscripts board an Soviet Amphibious Transport (SAPC) on flat land and it is ordered to unload.
+; Expected: before the order all three E2 are in limbo (limbo 1); 10 frames after "unload" none is (limbo 0). Without the key
+; the passengers leave one by one, a few frames apart, and not all are out 10 frames later.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-unload.txt -Mods src-agent30/tests/autotest/phobos-unload -Seconds 90 -Filter "AUTOTEST unload|AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 own SAPC 60 30
+41 own E2 58 30
+42 own E2 58 31
+43 own E2 58 32
+60 enter E2 60 30
+200 where E2
+201 where SAPC
+210 unload 60 30
+220 where E2
+300 quit

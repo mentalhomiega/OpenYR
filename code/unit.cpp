@@ -3976,7 +3976,7 @@ bool UnitClass::Do_Special_Unload(int & delay)
 }
 
 
-bool UnitClass::Unload_Next_Passenger(void)
+bool UnitClass::Unload_Next_Passenger(bool play_sound)
 {
 	FootClass * passenger = Cargo.Detach_Object();
 	if (passenger != NULL && Class->IsGunner && Cargo.How_Many() == 0) {
@@ -4016,7 +4016,9 @@ bool UnitClass::Unload_Next_Passenger(void)
 
 		if (placed) {
 			// gamemd's UnitClass::Mission_Unload (0x73DC67) plays this only once the passenger is placed.
-			Play_Transport_Sound(false);
+			if (play_sound) {
+				Play_Transport_Sound(false);
+			}
 			passenger->Assign_Mission(MISSION_MOVE);
 			passenger->Assign_Destination(&Map[newcell]);
 			if (Team != NULL) {
@@ -4074,7 +4076,18 @@ int UnitClass::Unload_Passengers(void)
 
 		case UNLOADING:
 			if (Cargo.How_Many()) {
-				if (!Unload_Next_Passenger()) {
+				int const no_queue = Class->NoQueueUpToUnload != -1 ? Class->NoQueueUpToUnload : (int)Rule->IsNoQueueUpToUnload;
+				if (no_queue) {
+					// Every passenger leaves in this frame, and the sound plays once, when the last one is out or no more fit.
+					bool any = false;
+					while (Cargo.How_Many() && Unload_Next_Passenger(false)) {
+						any = true;
+					}
+					if (any) {
+						Play_Transport_Sound(false);
+					}
+					Status = CLOSING_DOOR;
+				} else if (!Unload_Next_Passenger()) {
 					Status = CLOSING_DOOR;
 				}
 			} else {
@@ -5547,7 +5560,12 @@ FacingType UnitClass::Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) c
 			value = (passenger->Can_Enter_Cell(&Map[cellnum], face, Get_Cell_Height()) == MOVE_OK || passenger->PositionCell == cellnum) ? 128 : -128;
 		} else {
 			CellClass * cell = &Map[Cell(cellnum)];
-			if (Ground[cell->Land_Type()].Cost[SPEED_FOOT] == 0 || cell->Flag.Occupy.Building || cell->Flag.Occupy.Vehicle || cell->Flag.Occupy.Monolith || (cell->Flag.Composite & 0x01F) == 0x01F) {
+			// An AmphibiousUnload transport lets its first passenger's own speed type decide which cells can take it.
+			SpeedType unload_speed = SPEED_FOOT;
+			if ((Class->AmphibiousUnload != -1 ? Class->AmphibiousUnload != 0 : Rule->IsAmphibiousUnload) && Cargo.Attached_Object() != NULL && Cargo.Attached_Object()->Is_Foot()) {
+				unload_speed = ((FootClass const *)Cargo.Attached_Object())->TClass->Speed;
+			}
+			if (Ground[cell->Land_Type()].Cost[unload_speed] == 0 || cell->Flag.Occupy.Building || cell->Flag.Occupy.Vehicle || cell->Flag.Occupy.Monolith || (cell->Flag.Composite & 0x01F) == 0x01F) {
 				value = -128;
 			} else {
 				if (cell->Cell_Techno() && !House->Is_Ally(cell->Cell_Techno())) {

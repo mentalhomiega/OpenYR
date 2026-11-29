@@ -253,6 +253,8 @@ RulesClass::RulesClass(void) :
 	HarvesterDumpRate(.016),
 	IsHarvesterScanAfterUnload(false),
 	IsDecloakDamagedTargets(true),
+	IsAmphibiousUnload(false),
+	IsNoQueueUpToUnload(false),
 	IsCombatAlert(false),
 	CombatAlertDefault(-1),
 	IsCombatAlertIgnoreBuilding(true),
@@ -2372,6 +2374,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
 		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
+		IsAmphibiousUnload = ini.Get_Bool(GENERAL, "AmphibiousUnload", IsAmphibiousUnload);
+		IsNoQueueUpToUnload = ini.Get_Bool(GENERAL, "NoQueueUpToUnload", IsNoQueueUpToUnload);
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
 		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
 		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
@@ -4084,6 +4088,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HarvesterDumpRate);
 	stream.Serialize(IsHarvesterScanAfterUnload);
 	stream.Serialize(IsDecloakDamagedTargets);
+	stream.Serialize(IsAmphibiousUnload);
+	stream.Serialize(IsNoQueueUpToUnload);
 	stream.Serialize(IsCombatAlert);
 	stream.Serialize(CombatAlertDefault);
 	stream.Serialize(IsCombatAlertIgnoreBuilding);
