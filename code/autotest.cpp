@@ -7055,6 +7055,17 @@ static void Unitrecoil_Step(StepType const & step)
 }
 
 
+// heights <TypeID>: the height above the ground of each object of that type, whoever owns it, with its cell.
+static void Heights_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			DebugString("AUTOTEST   height %s frame %d at %d,%d agl %d\n", techno->TClass->Name(), Frame, techno->Get_Cell().X, techno->Get_Cell().Y, techno->Get_Height_AGL());
+		});
+}
+
+
 // rock <TypeID>: the sideways and forwards tilt of each object of that type, the tilt per frame still to come, its facing and strength, and whether a parasite is inside it.
 static void Rock_Step(StepType const & step)
 {
@@ -9591,6 +9602,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"recoil", Recoil_Step},
 		{"unitrecoil", Unitrecoil_Step},
 		{"rock", Rock_Step},
+		{"heights", Heights_Step},
 		{"settilt", Settilt_Step},
 		{"statics", Statics_Step},
 		{"enterprobe", Enterprobe_Step},

@@ -23413,6 +23413,23 @@ HunterSeeker.Buildings:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+HunterSeeker.EmergeSpeed:
+  key: HunterSeeker.EmergeSpeed
+  scopes:
+  - applies_to: *id025
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: UnitTypeClass
+      member: HunterSeekerEmergeSpeed
+      source: code/unittype.cpp
+      guard: null
+    level: UnitTypeClass
 HunterSeeker.Ignore:
   key: HunterSeeker.Ignore
   scopes:

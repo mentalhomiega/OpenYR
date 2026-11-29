@@ -158,6 +158,9 @@ class UnitTypeClass : public TechnoTypeClass
 		// Carryall.Allowed (Ares): 1 or 0 when written; -1 leaves Ares rules refusing Organic=yes and NonVehicle=yes vehicles.
 		int CarryallAllowed;
 
+		// HunterSeeker.* (Ares): a hunter seeker's own flight settings, each below 0 for the [General] HunterSeeker* setting.
+		int HunterSeekerEmergeSpeed;	// the climb per frame when it leaves its launch site
+
 		/*
 		 * If this type is the small visceroid, then this flag will be true. A small
 		 * visceroid crawls where it pleases, walks through others of its own kind, and

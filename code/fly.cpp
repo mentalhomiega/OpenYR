@@ -59,6 +59,7 @@
 #include "incdec.h"
 #include "inline.h"
 #include "map.h"
+#include "productionrules.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -79,6 +80,16 @@ static const int const3 = 6;
 static const int const4 = 0;
 //static const float const5 = 0.02;
 static const int const6 = 10;
+
+
+// A hunter seeker's flight setting: its vehicle type's HunterSeeker.* key, or the [General] value when the type sets none (Ares).
+static int Hunter_Seeker_Setting(FootClass const * foot, int UnitTypeClass::* setting, int rule_value)
+{
+	if (foot->RTTI != RTTI_UNIT) {
+		return(rule_value);
+	}
+	return(ProductionRules::Type_Or_Rule(static_cast<UnitClass const *>(foot)->Class->*setting, rule_value));
+}
 
 /// <summary>
 /// Constructs a flying locomotor.
@@ -673,7 +684,7 @@ void FlyLocomotionClass::Movement_AI(void)
 		} else if (is_hunter_seeker) {
 			if (IsTakingOff) {
 				int climb = FlightLevel - current_height;
-				climb = std::min(Rule->HunterSeekerEmergeSpeed, climb);
+				climb = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerEmergeSpeed, Rule->HunterSeekerEmergeSpeed), climb);
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
 				int climb = FlightLevel - current_height;
