@@ -4789,6 +4789,23 @@ AttachEffect.AttachTypes:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AttachEffect.CheckOnFirer:
+  key: AttachEffect.CheckOnFirer
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.IsCheckOnFirer
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 AttachEffect.Cloakable:
   key: AttachEffect.Cloakable
   scopes:
@@ -5057,6 +5074,108 @@ AttachEffect.Delays:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+AttachEffect.Disallowed.Any:
+  key: AttachEffect.Disallowed.Any
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.IsDisallowedAny
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.Disallowed.Houses:
+  key: AttachEffect.Disallowed.Houses
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.DisallowedHouses
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.DisallowedGroups:
+  key: AttachEffect.DisallowedGroups
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect group list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.DisallowedGroups
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.DisallowedMaxCounts:
+  key: AttachEffect.DisallowedMaxCounts
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.DisallowedMaxCounts
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.DisallowedMinCounts:
+  key: AttachEffect.DisallowedMinCounts
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.DisallowedMinCounts
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.DisallowedTypes:
+  key: AttachEffect.DisallowedTypes
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.DisallowedTypes
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 AttachEffect.DiscardOnEntry:
   key: AttachEffect.DiscardOnEntry
   scopes:
@@ -5226,6 +5345,23 @@ AttachEffect.ForceDecloak:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AttachEffect.IgnoreFromSameSource:
+  key: AttachEffect.IgnoreFromSameSource
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.IsIgnoreFromSameSource
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 AttachEffect.InitialDelay:
   key: AttachEffect.InitialDelay
   scopes:
@@ -5447,6 +5583,125 @@ AttachEffect.ReplaceLongerDuration:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AttachEffect.Required.Any:
+  key: AttachEffect.Required.Any
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.IsRequiredAny
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.Required.Houses:
+  key: AttachEffect.Required.Houses
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.RequiredHouses
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.RequiredGroups:
+  key: AttachEffect.RequiredGroups
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect group list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.RequiredGroups
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.RequiredMaxCounts:
+  key: AttachEffect.RequiredMaxCounts
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.RequiredMaxCounts
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.RequiredMinCounts:
+  key: AttachEffect.RequiredMinCounts
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.RequiredMinCounts
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.RequiredTypes:
+  key: AttachEffect.RequiredTypes
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.RequiredTypes
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+AttachEffect.SameSourceOnly:
+  key: AttachEffect.SameSourceOnly
+  scopes:
+  - applies_to: *id004
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: rules.IsSameSourceOnly
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 AttachEffect.SpeedMultiplier:
   key: AttachEffect.SpeedMultiplier
   scopes:
@@ -16842,6 +17097,24 @@ DiscardOn:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+DiscardOn.AIMissions:
+  key: DiscardOn.AIMissions
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of missions
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ai_missions
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 DiscardOn.Ammo.MaximumAmount:
   key: DiscardOn.Ammo.MaximumAmount
   scopes:
@@ -16875,6 +17148,39 @@ DiscardOn.Ammo.MinimumAmount:
       default_candidate: null
       declared_in: EffectTypeClass
       member: DiscardOnAmmoMinimum
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+DiscardOn.ConsiderHarvestingAsStationary:
+  key: DiscardOn.ConsiderHarvestingAsStationary
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsDiscardOnConsiderHarvestingAsStationary
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: EffectTypeClass
+      member: DiscardOnConsiderHarvestingAsStationary
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
@@ -16932,6 +17238,75 @@ DiscardOn.Health.BelowPercent:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+DiscardOn.LandTypes:
+  key: DiscardOn.LandTypes
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of land types
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: DiscardOnLandTypes
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+DiscardOn.Missions:
+  key: DiscardOn.Missions
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of missions
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: DiscardOnMissions
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+DiscardOn.MoveBasedOnDestination:
+  key: DiscardOn.MoveBasedOnDestination
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsDiscardOnMoveBasedOnDestination
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: EffectTypeClass
+      member: DiscardOnMoveBasedOnDestination
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 DiscardOn.OwnerChange.ComputerToHuman:
   key: DiscardOn.OwnerChange.ComputerToHuman
   scopes:
@@ -16968,6 +17343,24 @@ DiscardOn.OwnerChange.HumanToComputer:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+DiscardOn.RangeOverride:
+  key: DiscardOn.RangeOverride
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: EffectTypeClass
+      member: DiscardOnRangeOverride
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 DiscardOn.ReceivedDamage.AffectsHouse:
   key: DiscardOn.ReceivedDamage.AffectsHouse
   scopes:
@@ -17001,6 +17394,57 @@ DiscardOn.ReceivedDamage.Count:
       default_candidate: null
       declared_in: EffectTypeClass
       member: DiscardOnReceivedDamageCount
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+DiscardOn.Sequences:
+  key: DiscardOn.Sequences
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of infantry sequences
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: DiscardOnSequences
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+DiscardOn.Sequences.Immediate:
+  key: DiscardOn.Sequences.Immediate
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsDiscardOnSequencesImmediate
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: EffectTypeClass
+      member: DiscardOnSequencesImmediate
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
@@ -42518,6 +42962,186 @@ RefinerySmokeParticleSystem:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+ReflectDamage:
+  key: ReflectDamage
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: IsReflectDamage
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.AffectsHouse:
+  key: ReflectDamage.AffectsHouse
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ReflectDamageHouses
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.AffectsHouses:
+  key: ReflectDamage.AffectsHouses
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ReflectDamageHouses
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.Chance:
+  key: ReflectDamage.Chance
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ReflectDamageChance
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.Delay:
+  key: ReflectDamage.Delay
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ReflectDamageDelay
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.Multiplier:
+  key: ReflectDamage.Multiplier
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ReflectDamageMultiplier
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.Override:
+  key: ReflectDamage.Override
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: EffectTypeClass
+      member: ReflectDamageOverride
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.UseInvokerAsOwner:
+  key: ReflectDamage.UseInvokerAsOwner
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: IsReflectDamageUseInvokerAsOwner
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.Warhead:
+  key: ReflectDamage.Warhead
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: ReflectDamageWarhead
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+ReflectDamage.Warhead.Detonate:
+  key: ReflectDamage.Warhead.Detonate
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: IsReflectDamageWarheadDetonate
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 RefundPercent:
   key: RefundPercent
   scopes:
@@ -43576,6 +44200,120 @@ RevealTriggerRadius:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+RevengeWeapon:
+  key: RevengeWeapon
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of WeaponTypes
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: RevengeWeapon
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: RevengeWeapon
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+RevengeWeapon.AffectsHouse:
+  key: RevengeWeapon.AffectsHouse
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: RevengeWeaponHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: RevengeWeaponHouses
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+RevengeWeapon.AffectsHouses:
+  key: RevengeWeapon.AffectsHouses
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: RevengeWeaponHouses
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: RevengeWeaponHouses
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
+RevengeWeapon.UseInvokerAsOwner:
+  key: RevengeWeapon.UseInvokerAsOwner
+  scopes:
+  - applies_to:
+    - AttachEffectType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: EffectTypeClass
+      member: IsRevengeWeaponUseInvokerAsOwner
+      source: code/effecttype.cpp
+      guard: null
+    level: EffectTypeClass
 Reverse:
   key: Reverse
   scopes:
@@ -52408,6 +53146,91 @@ SuperWeaponsAllowed:
       applies_to: *id094
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
+SuppressReflectDamage:
+  key: SuppressReflectDamage
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: suppress.IsSuppressReflectDamage
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+SuppressReflectDamage.Groups:
+  key: SuppressReflectDamage.Groups
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect group list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: suppress.SuppressReflectDamageGroups
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+SuppressReflectDamage.Types:
+  key: SuppressReflectDamage.Types
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: effect type list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: suppress.SuppressReflectDamageTypes
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+SuppressRevengeWeapons:
+  key: SuppressRevengeWeapons
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: suppress.IsSuppressRevengeWeapons
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+SuppressRevengeWeapons.Types:
+  key: SuppressRevengeWeapons.Types
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of WeaponTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: suppress.SuppressRevengeWeaponsTypes
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 SuppressionThreshold:
   key: SuppressionThreshold
   scopes:

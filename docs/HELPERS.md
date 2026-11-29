@@ -353,6 +353,9 @@ a default and returns it when the section or entry is missing.
 | `Shield_Type(index)`, `Get_Shield_Type`, `Get_Shield_Type_List` | `shieldtype.h` | A Phobos shield type by number, and the readers for a `ShieldType` name or a list of them, which add a type the rules have not listed. |
 | `Create_Status_Anim(owner, type, house)`, `Remove_Status_Anim(anim)` | `attacheffect.h` | A looping animation attached to an object as a status effect, as attached effects show them, and its safe removal. |
 | `Effect_Type(index)`, `Get_Effect_Type_List`, `Get_Effect_Group_List` | `effecttype.h` | A Phobos attached effect type by number, and the readers for a list of type names, which add a type the rules have not listed, or of effect group names. |
+| `Effect_Types_In_Groups(groups)` | `effecttype.h` | The numbers of the Phobos attached effect types in any of the groups, in definition order. |
+| `Effect_Requirements_Allow(rules, warhead, firer, target)` | `phoboseffect.h` | Whether a weapon's Phobos `AttachEffect.Required*` and `.Disallowed*` keys let the firer shoot at the target. `WeaponTypeClass::Allows_Target` calls it. |
+| `InfantryTypeClass::Sequence_From_Name(name)` | `infatype.h` | The infantry sequence (`DoType`) with an art sequence name such as `Walk`, or `DO_NOTHING`. |
 | `TechnoClass::FLH_Coord(flh, on_turret)` | `techno.h` | The world point at a forward, lateral, height offset from an object as drawn, turned with its turret too when asked. `Turret_Coord` adds the weapon mounting and burst side to it. |
 | `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |
 | `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |

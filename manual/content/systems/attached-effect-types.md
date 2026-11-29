@@ -1,6 +1,6 @@
 ---
 title: Attached effect types
-summary: "Phobos AttachEffectTypes: named effects that object types, weapons and warheads put on objects, changing their firepower, armor, speed, reload, range, cloaking and critical hits until they expire or are discarded."
+summary: "Phobos AttachEffectTypes: named effects that object types, weapons and warheads put on objects, changing their firepower, armor, speed, reload, range, cloaking and critical hits, reflecting damage and setting off weapons until they expire or are discarded."
 category: combat-targeting
 keys:
   - AttachEffect.AttachTypes
@@ -17,6 +17,21 @@ keys:
   - AttachEffect.RemoveGroups
   - AttachEffect.CumulativeRemoveMinCounts
   - AttachEffect.CumulativeRemoveMaxCounts
+  - AttachEffect.RequiredTypes
+  - AttachEffect.RequiredGroups
+  - AttachEffect.RequiredMinCounts
+  - AttachEffect.RequiredMaxCounts
+  - AttachEffect.Required.Any
+  - AttachEffect.Required.Houses
+  - AttachEffect.DisallowedTypes
+  - AttachEffect.DisallowedGroups
+  - AttachEffect.DisallowedMinCounts
+  - AttachEffect.DisallowedMaxCounts
+  - AttachEffect.Disallowed.Any
+  - AttachEffect.Disallowed.Houses
+  - AttachEffect.CheckOnFirer
+  - AttachEffect.IgnoreFromSameSource
+  - AttachEffect.SameSourceOnly
   - Duration
   - Duration.ApplyFirepowerMult
   - Duration.ApplyArmorMultOnTarget
@@ -33,6 +48,14 @@ keys:
   - DiscardOn.ReceivedDamage.AffectsHouse
   - DiscardOn.OwnerChange.HumanToComputer
   - DiscardOn.OwnerChange.ComputerToHuman
+  - DiscardOn.Missions
+  - DiscardOn.AIMissions
+  - DiscardOn.LandTypes
+  - DiscardOn.Sequences
+  - DiscardOn.Sequences.Immediate
+  - DiscardOn.RangeOverride
+  - DiscardOn.MoveBasedOnDestination
+  - DiscardOn.ConsiderHarvestingAsStationary
   - PenetratesIronCurtain
   - PenetratesForceShield
   - AffectTypes
@@ -70,6 +93,25 @@ keys:
   - Crit.DisallowWarheads
   - DisableWeapons
   - Unkillable
+  - RevengeWeapon
+  - RevengeWeapon.AffectsHouse
+  - RevengeWeapon.AffectsHouses
+  - RevengeWeapon.UseInvokerAsOwner
+  - SuppressRevengeWeapons
+  - SuppressRevengeWeapons.Types
+  - ReflectDamage
+  - ReflectDamage.Warhead
+  - ReflectDamage.Warhead.Detonate
+  - ReflectDamage.Multiplier
+  - ReflectDamage.Override
+  - ReflectDamage.AffectsHouse
+  - ReflectDamage.AffectsHouses
+  - ReflectDamage.Chance
+  - ReflectDamage.Delay
+  - ReflectDamage.UseInvokerAsOwner
+  - SuppressReflectDamage
+  - SuppressReflectDamage.Types
+  - SuppressReflectDamage.Groups
   - Groups
 related:
   - type: system
@@ -80,7 +122,7 @@ related:
     id: cloaking
 ---
 
-An attached effect type is a named section of Phobos keys that describes a timed effect. An object type keeps its effects on itself, a weapon puts them on the object it is fired at, and a warhead puts them on each object its projectile bursts on. While an effect works, it changes the object's firepower, armor, speed, reload, weapon range, cloaking or critical hit chance, can stop it firing or dying, and can show an animation. The keys follow the Phobos documentation's [attached effects](https://phobos.readthedocs.io/en/latest/New-or-Enhanced-Logics.html#attached-effects) section; this page describes what this engine does with them. Rules without these keys play as before.
+An attached effect type is a named section of Phobos keys that describes a timed effect. An object type keeps its effects on itself, a weapon puts them on the object it is fired at, and a warhead puts them on each object its projectile bursts on. While an effect works, it changes the object's firepower, armor, speed, reload, weapon range, cloaking or critical hit chance, can stop it firing or dying, can deal damage back to attackers or strike the object that destroys it, and can show an animation. Weapons can also require or forbid effects on their target before they fire. The keys follow the Phobos documentation's [attached effects](https://phobos.readthedocs.io/en/latest/New-or-Enhanced-Logics.html#attached-effects) section; this page describes what this engine does with them. Rules without these keys play as before.
 
 These effects are separate from the Ares effects on [Attached effects](/systems/attach-effects/). An object can have both, and their multipliers multiply together.
 
@@ -103,7 +145,7 @@ AttachEffect.AttachTypes=Overcharged
 
 The `[AttachEffectTypes]` list names the types, and each type reads the keys of the section with its name. A name that an `AttachEffect.AttachTypes` or `AttachEffect.RemoveTypes` key uses without the list naming it also becomes a type. A type whose section is missing keeps every default, which gives it a [`Duration`](/keys/duration/#scope-attacheffecttype) of 0.
 
-[`Groups`](/keys/groups/) puts a type in one or more named groups, which `AttachEffect.RemoveGroups` can remove together. Group names are free text.
+[`Groups`](/keys/groups/) puts a type in one or more named groups, which `AttachEffect.RemoveGroups` can remove together and the group keys of weapon requirements and `SuppressReflectDamage` test. Group names are free text.
 
 ## Where effects come from
 
@@ -153,6 +195,36 @@ The multipliers of every working effect on the object multiply together and with
 
 [`DisableWeapons=yes`](/keys/disableweapons/) keeps the object from firing, as reloading does, so it keeps its target. [`Unkillable=yes`](/keys/unkillable/) leaves an object that a hit would destroy with 1 point of strength, and the hit deals nothing.
 
+### Reflected damage
+
+An effect with [`ReflectDamage=yes`](/keys/reflectdamage/) deals damage the object takes back to the object that dealt it. Each damaging hit from an object is tested once for each working effect with the key, using the damage left after the object's armor and multipliers, also on the hit that destroys it. Healing and hits with no attacking object are not reflected. For each effect the hit:
+
+1. is skipped while the effect's [`ReflectDamage.Delay`](/keys/reflectdamage.delay/) from an earlier reflection runs;
+2. rolls the effect's [`ReflectDamage.Chance`](/keys/reflectdamage.chance/), with the game's synchronised random numbers, when the chance is below 1;
+3. is skipped when the hit's warhead has [`SuppressReflectDamage=yes`](/keys/suppressreflectdamage/), for every effect when neither [`SuppressReflectDamage.Types`](/keys/suppressreflectdamage.types/) nor [`SuppressReflectDamage.Groups`](/keys/suppressreflectdamage.groups/) is set, and otherwise for the effects of the listed types or in the listed groups;
+4. checks [`ReflectDamage.AffectsHouse`](/keys/reflectdamage.affectshouse/), judged from the house the reflected damage comes from toward the attacking house;
+5. deals [`ReflectDamage.Override`](/keys/reflectdamage.override/), or the damage times [`ReflectDamage.Multiplier`](/keys/reflectdamage.multiplier/) with the fraction dropped, with [`ReflectDamage.Warhead`](/keys/reflectdamage.warhead/) or the rules' `C4Warhead`, and starts the delay.
+
+The damage comes from the object and its owner, or with [`ReflectDamage.UseInvokerAsOwner=yes`](/keys/reflectdamage.useinvokerasowner/) from the invoker. When the invoker is gone or `AffectsHouse` refuses its owner, the damage comes from the invoker's house without a firer, if `AffectsHouse` allows that house. With [`ReflectDamage.Warhead.Detonate=yes`](/keys/reflectdamage.warhead.detonate/) the warhead bursts at the attacker, as a burst of the rules' `Invisible` projectile; otherwise the attacker takes the damage directly. A hit by a warhead that is being dealt as reflected damage is not reflected again, so two objects never reflect the same hit back and forth.
+
+### Revenge weapons
+
+When an object is destroyed by another object that is still in the game, the [`RevengeWeapon`](/keys/revengeweapon/#scope-aircrafttype) of its type and the [`RevengeWeapon`](/keys/revengeweapon/#scope-attacheffecttype) of each of its working effects go off at the destroyer's centre, aimed at it, with each weapon's own `Damage`. They go off after the object's death weapon. A type's weapon belongs to the destroyed object and its owner. An effect's belongs to the object and its owner too, or with [`RevengeWeapon.UseInvokerAsOwner=yes`](/keys/revengeweapon.useinvokerasowner/) to the invoker, or to the invoker's house without a firer when the invoker is gone or `AffectsHouse` refuses its owner.
+
+Each weapon goes off only when its [`RevengeWeapon.AffectsHouse`](/keys/revengeweapon.affectshouse/#scope-aircrafttype) allows the destroyer's owner, judged from the house the weapon belongs to. A destroying warhead with [`SuppressRevengeWeapons=yes`](/keys/suppressrevengeweapons/) stops every revenge weapon, or only those in [`SuppressRevengeWeapons.Types`](/keys/suppressrevengeweapons.types/) when it lists any.
+
+## Weapon requirements
+
+A weapon can require effects on its target before it fires. [`AttachEffect.RequiredTypes`](/keys/attacheffect.requiredtypes/) and [`AttachEffect.RequiredGroups`](/keys/attacheffect.requiredgroups/) name effects the target must have, and [`AttachEffect.DisallowedTypes`](/keys/attacheffect.disallowedtypes/) and [`AttachEffect.DisallowedGroups`](/keys/attacheffect.disallowedgroups/) effects it must not have. With [`AttachEffect.CheckOnFirer=yes`](/keys/attacheffect.checkonfirer/) the firer is tested instead. Without it, a shot at the ground or at anything that is not a vehicle, infantryman, aircraft or structure passes.
+
+The weapon fails when the tested object has a disallowed type working, any one of them by default or all of them with [`AttachEffect.Disallowed.Any=no`](/keys/attacheffect.disallowed.any/). It also fails when the object lacks a required type, all of them being needed by default or one with [`AttachEffect.Required.Any=yes`](/keys/attacheffect.required.any/). Each of the four keys is tested on its own; a group key tests every type in its groups, in the order the types are defined. Only working instances count:
+
+- a cumulative type counts when its number of instances is within its entries of [`AttachEffect.RequiredMinCounts`](/keys/attacheffect.requiredmincounts/) and [`AttachEffect.RequiredMaxCounts`](/keys/attacheffect.requiredmaxcounts/), or [`AttachEffect.DisallowedMinCounts`](/keys/attacheffect.disallowedmincounts/) and [`AttachEffect.DisallowedMaxCounts`](/keys/attacheffect.disallowedmaxcounts/);
+- [`AttachEffect.Required.Houses`](/keys/attacheffect.required.houses/) and [`AttachEffect.Disallowed.Houses`](/keys/attacheffect.disallowed.houses/) leave out instances whose invoker's house they refuse, judged from the firer's owner;
+- [`AttachEffect.IgnoreFromSameSource=yes`](/keys/attacheffect.ignorefromsamesource/) leaves out instances this firer attached with this weapon's warhead, and [`AttachEffect.SameSourceOnly=yes`](/keys/attacheffect.samesourceonly/) leaves out every other one.
+
+The tests run where `CanTarget` and `CanTargetHouses` do: when an object picks between its two weapons, where a weapon that fails leaves the target to the other; when it looks for targets on its own; and before each shot, where a failing weapon does not fire.
+
 ### Limited armor multipliers
 
 An `ArmorMultiplier` other than 1 with any of [`ArmorMultiplier.AllowWarheads`](/keys/armormultiplier.allowwarheads/), [`ArmorMultiplier.DisallowWarheads`](/keys/armormultiplier.disallowwarheads/), a [`ArmorMultiplier.Chance`](/keys/armormultiplier.chance/) below 1, an [`ArmorMultiplier.Delay`](/keys/armormultiplier.delay/) or an [`ArmorMultiplier.AffectsHouse`](/keys/armormultiplier.affectshouse/) other than `all`, or any [`ArmorMultiplier.HitAnim`](/keys/armormultiplier.hitanim/), is judged hit by hit. It applies only to a damaging hit that lands, not to the damage estimates objects use to pick targets or to a shield's `ApplyArmorMult`. For each hit it:
@@ -185,8 +257,12 @@ An object type's own effect with an [`AttachEffect.RecreationDelays`](/keys/atta
 | Condition | The effect is discarded when |
 | --- | --- |
 | `entry` | the object leaves the map, such as by entering a transport or building; this ends the effect even while it waits on a delay |
-| `move` | a vehicle, infantryman or aircraft is moving |
-| `stationary` | a vehicle, infantryman or aircraft is not moving; harvesting counts as not moving |
+| `move` | a vehicle, infantryman or aircraft is moving, or with [`DiscardOn.MoveBasedOnDestination=yes`](/keys/discardon.movebasedondestination/#scope-attacheffecttype) has a destination |
+| `stationary` | a vehicle, infantryman or aircraft is not moving; harvesting counts as not moving unless [`DiscardOn.ConsiderHarvestingAsStationary=no`](/keys/discardon.considerharvestingasstationary/#scope-attacheffecttype) |
+| `harvesting` | with `DiscardOn.ConsiderHarvestingAsStationary=no`, a vehicle collects ore or an infantryman shovels it |
+| `drain` | an object with a [`DrainWeapon=yes`](/keys/drainweapon/) weapon is draining the object |
+| `inrange` | the object has a target within the range of the weapon it would use on it, or [`DiscardOn.RangeOverride`](/keys/discardon.rangeoverride/) |
+| `outofrange` | the object has a target at that range or beyond; an object with no weapon for its target is always out of range |
 | `firing` | the object has fired [`DiscardOn.Firing.Count`](/keys/discardon.firing.count/) shots, counting weapons that fire no projectile |
 | `receiveddamage` | the object has taken [`DiscardOn.ReceivedDamage.Count`](/keys/discardon.receiveddamage.count/) damaging hits from houses that [`DiscardOn.ReceivedDamage.AffectsHouse`](/keys/discardon.receiveddamage.affectshouse/) allows, judged from the object's owner |
 | `selling` | the structure is being sold |
@@ -195,8 +271,11 @@ An object type's own effect with an [`AttachEffect.RecreationDelays`](/keys/atta
 | `ammo` | the object's ammunition is at least [`DiscardOn.Ammo.MinimumAmount`](/keys/discardon.ammo.minimumamount/) and at most [`DiscardOn.Ammo.MaximumAmount`](/keys/discardon.ammo.maximumamount/); -1 leaves either bound open, so with both at -1 the effect is discarded at once |
 | `health` | the object's share of health is above [`DiscardOn.Health.AbovePercent`](/keys/discardon.health.abovepercent/) and at most [`DiscardOn.Health.BelowPercent`](/keys/discardon.health.belowpercent/); the default `BelowPercent` of -1 never passes |
 | `ownerchange` | the object changes owner, as [`DiscardOn.OwnerChange.HumanToComputer`](/keys/discardon.ownerchange.humantocomputer/) and [`DiscardOn.OwnerChange.ComputerToHuman`](/keys/discardon.ownerchange.computertohuman/) allow |
+| `mission` | the object's mission is in [`DiscardOn.Missions`](/keys/discardon.missions/), or for an object of a house no player controls in [`DiscardOn.AIMissions`](/keys/discardon.aimissions/) when that is set |
+| `landtype` | the object's cell has a land type in [`DiscardOn.LandTypes`](/keys/discardon.landtypes/) |
+| `sequence` | an infantryman plays a sequence in [`DiscardOn.Sequences`](/keys/discardon.sequences/), or with [`DiscardOn.Sequences.Immediate=no`](/keys/discardon.sequences.immediate/#scope-attacheffecttype) changes from one to another sequence |
 
-Shots and hits are counted only while a working effect on the object ends on them. The Phobos conditions `drain`, `inrange`, `outofrange`, `harvesting`, `mission`, `landtype` and `sequence` are read and never discard an effect.
+Shots and hits are counted only while a working effect on the object ends on them. With `DiscardOn.ConsiderHarvestingAsStationary=no`, a still object sent to harvest the Tiberium it stands on, but not yet harvesting, meets no condition at all until it starts. The `[General]` keys [`DiscardOn.MoveBasedOnDestination`](/keys/discardon.movebasedondestination/#scope-global-rules), [`DiscardOn.ConsiderHarvestingAsStationary`](/keys/discardon.considerharvestingasstationary/#scope-global-rules) and [`DiscardOn.Sequences.Immediate`](/keys/discardon.sequences.immediate/#scope-global-rules) give the values for types that do not set them.
 
 ### Removing
 
@@ -208,4 +287,4 @@ The `ExpireWeapon` goes off at the object's centre, aimed at the object, with th
 
 ## Keys this engine does not read
 
-The Phobos keys for tints, laser trails, reflected damage, cumulative animations, animation draw offsets and `Animation.HideIfAttachedWith`, effect transfer, country effects, `AttachEffect.Required*` and `AttachEffect.Disallowed*` weapon conditions, and the `DiscardOn` range, mission, land type and sequence settings are not read. An object that changes type keeps the effects of its old type.
+The Phobos keys for tints, laser trails, cumulative animations, animation draw offsets and `Animation.HideIfAttachedWith`, effect transfer, country effects and `DiscardOn.OwnerChange.IgnoreRevertOnExit` are not read. A weapon's effect requirements do not limit the objects its projectile's `Shrapnel` or its `AreaFire` picks. An object that changes type keeps the effects of its old type.
