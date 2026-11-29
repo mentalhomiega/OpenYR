@@ -51,6 +51,19 @@ struct UIDialogColorsType
 		return(kind == UI_CONTROL_OBSERVER ? std::nullopt : Text);
 	}
 
+	// The text color of a disabled control of this kind, or none for the scheme's. Color.Disabled does not reach a
+	// button or an observer dropdown.
+	std::optional<RGBClass> Disabled_For(UIControlKind kind) const
+	{
+		return(kind == UI_CONTROL_BUTTON || kind == UI_CONTROL_OBSERVER ? std::nullopt : Disabled);
+	}
+
+	// The color the text of a control is printed in: its disabled color while it is disabled, else its text color.
+	std::optional<RGBClass> Print_Color_For(UIControlKind kind, bool disabled) const
+	{
+		return(disabled ? Disabled_For(kind) : Text_For(kind));
+	}
+
 	// The background color of a selected entry in this kind of control, or none for the scheme's. A list, dropdown list or
 	// observer dropdown has selected entries. A color set for the kind comes first, then Color.Selection; an observer
 	// dropdown never takes the default.
@@ -65,6 +78,7 @@ struct UIDialogColorsType
 	std::optional<RGBClass> Border1;
 	std::optional<RGBClass> Border2;
 	std::optional<RGBClass> Text;
+	std::optional<RGBClass> Disabled;
 	std::optional<RGBClass> Selection;
 	std::optional<RGBClass> KindSelection[UI_CONTROL_COUNT];
 	std::optional<RGBClass> KindText[UI_CONTROL_COUNT];

@@ -48,6 +48,7 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 	Read_Color(ini, "Color.Border1", Border1);
 	Read_Color(ini, "Color.Border2", Border2);
 	Read_Color(ini, "Color.Text", Text);
+	Read_Color(ini, "Color.Disabled", Disabled);
 	Read_Color(ini, "Color.Selection", Selection);
 	for (UIControlKind kind : {UI_CONTROL_LIST, UI_CONTROL_COMBOBOX, UI_CONTROL_OBSERVER}) {
 		char key[48];

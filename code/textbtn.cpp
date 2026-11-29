@@ -320,7 +320,7 @@ void TextButtonClass::Draw_Background(void)
 void TextButtonClass::Draw_Text(char const * text)
 {
 	int scheme = GadgetClass::Get_Color_Scheme();
-	UITextColorScope const color(UIControls.DialogColors.Text_For(UI_CONTROL_BUTTON));
+	UITextColorScope const color(UIControls.DialogColors.Print_Color_For(UI_CONTROL_BUTTON, IsDisabled));
 
 	/*
 	**	Display the text.

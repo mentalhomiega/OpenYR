@@ -765,7 +765,7 @@ void ListClass::Draw_Entry(int index, int x, int y, int width, int selected)
 {
 	TextPrintType flags = TextFlags;
 	int scheme = GadgetClass::Get_Color_Scheme();
-	UITextColorScope const color(UIControls.DialogColors.Text_For(ColorKind));
+	UITextColorScope const color(UIControls.DialogColors.Print_Color_For(ColorKind, IsDisabled));
 
 	if (selected) {
 		flags = TextPrintType(flags | TPF_BRIGHT_COLOR);

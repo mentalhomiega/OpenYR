@@ -341,7 +341,7 @@ void EditClass::Draw_Background(void)
  *=============================================================================================*/
 void EditClass::Draw_Text(char const * text)
 {
-	UITextColorScope const color(UIControls.DialogColors.Text_For(Color_Kind()));
+	UITextColorScope const color(UIControls.DialogColors.Print_Color_For(Color_Kind(), IsDisabled));
 	TextPrintType flags;
 
 	if (Has_Focus()) {

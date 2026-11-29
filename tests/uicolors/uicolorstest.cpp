@@ -78,6 +78,22 @@ void Test_Selection(void)
 	Check(colors.Selection_For(UI_CONTROL_OBSERVER) == RGBClass(98, 98, 98), "Color.Observer.Selection colors an observer dropdown");
 }
 
+
+void Test_Disabled(void)
+{
+	UIDialogColorsType colors;
+	colors.Text = RGBClass(1, 2, 3);
+	Check(!colors.Print_Color_For(UI_CONTROL_LIST, true).has_value(), "a disabled list keeps its scheme's color without Color.Disabled");
+	Check(colors.Print_Color_For(UI_CONTROL_LIST, false) == RGBClass(1, 2, 3), "an enabled list takes Color.Text");
+
+	colors.Disabled = RGBClass(159, 0, 0);
+	Check(colors.Print_Color_For(UI_CONTROL_LIST, true) == RGBClass(159, 0, 0), "Color.Disabled colors a disabled list");
+	Check(colors.Print_Color_For(UI_CONTROL_LABEL, true) == RGBClass(159, 0, 0), "Color.Disabled colors a disabled label");
+	Check(!colors.Print_Color_For(UI_CONTROL_BUTTON, true).has_value(), "Color.Disabled leaves a disabled button alone");
+	Check(!colors.Print_Color_For(UI_CONTROL_OBSERVER, true).has_value(), "Color.Disabled leaves a disabled observer dropdown alone");
+	Check(colors.Print_Color_For(UI_CONTROL_LIST, false) == RGBClass(1, 2, 3), "Color.Disabled leaves an enabled list alone");
+}
+
 }
 
 
@@ -86,6 +102,7 @@ int main(void)
 	Test_Default_Text();
 	Test_Kind_Text();
 	Test_Selection();
+	Test_Disabled();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);
