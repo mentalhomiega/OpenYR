@@ -86,6 +86,7 @@
 #include "revent.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
 #include "phobosrules.h"
 #include "playerdisplay.h"
 #include "psystype.h"
@@ -2032,6 +2033,82 @@ static TVelocity3D<double> Random_Bomblet_Velocity(WeaponTypeClass const * weapo
 /// (BulletClass::Detonate, 0x4690B0). Cells outside the map are skipped. With AirburstSpread (Ares) it fires at every
 /// cell within the spread of that cell, or of its original target with AroundTarget=yes.
 /// </summary>
+namespace {
+
+// Where a bomblet aimed at the target starts: the projectile's position, or for an Airburst=yes projectile with
+// Airburst.TargetAsSource the target's centre, then moved a random distance between AirburstWeapon.SourceScatterMin
+// and .SourceScatterMax in a random direction (Phobos).
+Coord Bomblet_Source(BulletTypeClass const * type, Coord const & position, AbstractClass const * target)
+{
+	Coord source = position;
+	if (type->IsAirburst && type->IsAirburstTargetAsSource) {
+		source = target->Center_Coord();
+		if (PhobosRules::Set_Or(type->AirburstTargetAsSourceSkipHeight, Rule->IsAirburstTargetAsSourceSkipHeight)) {
+			source.Z = position.Z;
+		}
+	}
+	int const low = type->AirburstWeaponSourceScatterMin;
+	int const high = type->AirburstWeaponSourceScatterMax;
+	if (low > 0 || high > 0) {
+		source = Coord_Scatter(source, Random_Pick(std::min(low, high), std::max(low, high)), false);
+	}
+	return(source);
+}
+
+
+// The damage a bomblet of the AirburstWeapon carries: its Damage, times the firer's firepower with
+// AirburstWeapon.ApplyFirepowerMult (Phobos).
+int Bomblet_Damage(BulletTypeClass const * type, WeaponTypeClass const * weapon, TechnoClass const * firer)
+{
+	if (firer != NULL && PhobosRules::Set_Or(type->AirburstWeaponApplyFirepowerMult, Rule->IsAirburstWeaponApplyFirepowerMult)) {
+		return((int)(weapon->Attack * Firer_Damage_Multiplier(firer)));
+	}
+	return(weapon->Attack);
+}
+
+
+// Whether Splits.UseWeaponTargeting lets a bomblet of the weapon pick the object (Phobos): a LegalTarget object whose
+// armor the warhead harms, one the projectile can reach in the air or on the ground, and one the weapon's CanTarget,
+// CanTargetHouses and attached effect requirements allow.
+bool Split_Target_Allowed(WeaponTypeClass const * weapon, TechnoClass const * firer, TechnoClass const * techno)
+{
+	if (!techno->TClass->IsLegalTarget || weapon->WarheadPtr == NULL || weapon->WarheadPtr->Versus(techno->Targeting_Armor(weapon->WarheadPtr)) == 0.0) {
+		return(false);
+	}
+	if (weapon->Bullet != NULL && !weapon->Bullet->IsAntiAircraft && techno->In_Air()) {
+		return(false);
+	}
+	return(firer == NULL || weapon->Allows_Target(firer, techno));
+}
+
+
+// The offsets Airburst.UseCluster keeps: Cluster of them, counted from the centre out, picked evenly or with
+// Airburst.RandomClusters at random, each cell once until every cell has been picked (Phobos).
+std::vector<std::pair<int, int>> Cluster_Offsets(BulletTypeClass const * type, std::vector<std::pair<int, int>> const & offsets)
+{
+	std::vector<std::pair<int, int>> const ordered = ProjectileRules::Centre_Out(offsets);
+	int const count = (int)ordered.size();
+	std::vector<std::pair<int, int>> picked;
+	if (type->IsAirburstRandomClusters) {
+		std::vector<bool> used(ordered.size(), false);
+		while (count > 0 && (int)picked.size() < type->Cluster) {
+			int const index = Random_Pick(0, count - 1);
+			if ((int)picked.size() >= count || !used[index]) {
+				used[index] = true;
+				picked.push_back(ordered[index]);
+			}
+		}
+	} else {
+		for (int index : ProjectileRules::Airburst_Even_Picks(count, type->Cluster)) {
+			picked.push_back(ordered[index]);
+		}
+	}
+	return(picked);
+}
+
+}
+
+
 void BulletClass::Airburst(void)
 {
 	WeaponTypeClass * weapon = Class->AirburstWeapon;
@@ -2043,7 +2120,11 @@ void BulletClass::Airburst(void)
 		if (!stock && TarCom != NULL && Class->AroundTarget == 1) {
 			center = TarCom->As_Coord().As_Cell();
 		}
-		auto const offsets = stock ? ProjectileRules::Airburst_Stock_Offsets() : ProjectileRules::Airburst_Offsets((double)Class->AirburstSpread / CELL_LEPTON_W);
+		auto offsets = stock ? ProjectileRules::Airburst_Stock_Offsets() : ProjectileRules::Airburst_Offsets((double)Class->AirburstSpread / CELL_LEPTON_W);
+		if (PhobosRules::Set_Or(Class->AirburstUseCluster, Rule->IsAirburstUseCluster)) {
+			offsets = Cluster_Offsets(Class, offsets);
+		}
+		int const damage = Bomblet_Damage(Class, weapon, Payback);
 		if (AutoTest_Active()) {
 			DebugString("AUTOTEST airburst %s over %d,%d aimed at %d,%d around %d,%d: %d cells\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y,
 				TarCom != NULL ? TarCom->As_Coord().As_Cell().X : -1, TarCom != NULL ? TarCom->As_Coord().As_Cell().Y : -1, center.X, center.Y, (int)offsets.size());
@@ -2054,11 +2135,11 @@ void BulletClass::Airburst(void)
 				continue;
 			}
 			// The stock burst launches every bomblet at a speed of 50 without a lighting flash.
-			BulletClass * bullet = Create_Bullet(weapon->Bullet, &Map[cell], Payback, weapon->Attack, weapon->WarheadPtr, stock ? 50 : weapon->MaxSpeed, stock ? false : weapon->IsBright);
+			BulletClass * bullet = Create_Bullet(weapon->Bullet, &Map[cell], Payback, damage, weapon->WarheadPtr, stock ? 50 : weapon->MaxSpeed, stock ? false : weapon->IsBright);
 			if (bullet != NULL) {
 				bullet->Weapon = weapon;
 				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
-				bullet->Unlimbo(PositionCoord, velocity);
+				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, &Map[cell]), velocity);
 			}
 		}
 	}
@@ -2092,33 +2173,59 @@ void BulletClass::Split(void)
 		DebugString("AUTOTEST split %s over %d,%d searches around %d,%d\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y, split_cell.X, split_cell.Y);
 	}
 
+	bool const cylindrical = PhobosRules::Set_Or(Class->SplitsTargetingDistanceCylindrical, Rule->IsSplitsTargetingDistanceCylindrical);
+	bool const repeat = PhobosRules::Set_Or(Class->SplitsAllowRepeatTargets, Rule->IsSplitsAllowRepeatTargets);
+	WeaponTypeClass const * const filter = PhobosRules::Set_Or(Class->SplitsUseWeaponTargeting, Rule->IsSplitsUseWeaponTargeting) ? Class->AirburstWeapon : NULL;
+
 	int i;
 	for (i = 0; i < Technos.Count(); i++) {
 		TechnoClass * tptr = Technos[i];
 		if (tptr->IsLocked && tptr->IsDown && tptr->Strength > 0 && (Class->IsRetargetSelf || tptr != Payback)) {
-			if (split_coord.Gamemd_Distance_To(tptr->PositionCoord) < CELL_LEPTON * 5) {
+			Coord at = tptr->PositionCoord;
+			if (cylindrical) {
+				at.Z = split_coord.Z;
+			}
+			if (split_coord.Gamemd_Distance_To(at) < Class->SplitsTargetingDistance && (filter == NULL || Split_Target_Allowed(filter, Payback, tptr))) {
 				targets.Add(tptr);
 			}
 		}
 	}
 
-	while (targets.Count() < Class->Cluster) {
-		Cell newcell = split_cell;
-		newcell.X += Random_Pick(-3, 3);
-		newcell.Y += Random_Pick(-3, 3);
-		targets.Add(&Map[newcell]);
+	int const range = Class->SplitsTargetCellRange;
+	if (range >= 0 && (!repeat || targets.Count() == 0)) {
+		while (targets.Count() < Class->Cluster) {
+			Cell newcell = split_cell;
+			newcell.X += Random_Pick(-range, range);
+			newcell.Y += Random_Pick(-range, range);
+			targets.Add(&Map[newcell]);
+		}
 	}
+
+	// Splits.AllowRepeatTargets cycles through the targets from a random one instead of using each once (Phobos).
+	int cycled = repeat && targets.Count() > 0 ? Random_Pick(0, targets.Count() - 1) : 0;
 
 	for (i = 0; i < Class->Cluster; i++) {
 		AbstractClass * target = TarCom;
 		if (target == NULL || Random_Double(0.0, 1.0) > Class->RetargetAccuracy) {
-			int number = Random_Pick(0, targets.Count() - 1);
+			if (targets.Count() == 0) {
+				continue;
+			}
+			int number = repeat ? cycled : Random_Pick(0, targets.Count() - 1);
 			target = targets[number];
 			if (target == Payback && Random_Double(0.0, 1.0) > Class->RetargetSelfProbability) {
-				number = Random_Pick(0, targets.Count() - 1);
+				if (repeat) {
+					cycled = (cycled + 1) % targets.Count();
+					number = cycled;
+				} else {
+					number = Random_Pick(0, targets.Count() - 1);
+				}
 				target = targets[number];
 			}
-			targets.Delete_Index(number);
+			if (repeat) {
+				cycled = (cycled + 1) % targets.Count();
+			} else {
+				targets.Delete_Index(number);
+			}
 		}
 
 		WeaponTypeClass * weapon = Class->AirburstWeapon;
@@ -2133,10 +2240,10 @@ void BulletClass::Split(void)
 				DebugString("AUTOTEST split bomblet at %s%s\n", techno != NULL ? techno->TClass->Name() : "a cell", techno != NULL && techno == Payback ? " (the firer)" : "");
 			}
 			const BulletTypeClass * btype = weapon->Bullet;
-			BulletClass * bullet = Create_Bullet(btype, target, Payback, weapon->Attack, weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
+			BulletClass * bullet = Create_Bullet(btype, target, Payback, Bomblet_Damage(Class, weapon, Payback), weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
 			if (bullet != NULL) {
 				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
-				bullet->Unlimbo(PositionCoord, velocity);
+				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, target), velocity);
 			}
 		}
 	}

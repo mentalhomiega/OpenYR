@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -48,6 +50,26 @@ namespace ProjectileRules
 	inline std::vector<std::pair<int, int>> Airburst_Stock_Offsets()
 	{
 		return(std::vector<std::pair<int, int>>{{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, 0}});
+	}
+
+	// The places, in a list of count cells, that Airburst.UseCluster picks evenly for cluster bomblets: the first and the
+	// last and evenly between, rounded to the nearest, with a place repeated when there are more bomblets than cells.
+	inline std::vector<int> Airburst_Even_Picks(int count, int cluster)
+	{
+		std::vector<int> picks;
+		for (int index = 0; count > 0 && index < cluster; index++) {
+			picks.push_back(cluster == 1 ? 0 : (int)std::lround((count - 1.0) / (cluster - 1.0) * index));
+		}
+		return(picks);
+	}
+
+	// The offsets sorted from the centre cell outwards by distance; offsets at the same distance keep their order.
+	inline std::vector<std::pair<int, int>> Centre_Out(std::vector<std::pair<int, int>> offsets)
+	{
+		std::stable_sort(offsets.begin(), offsets.end(), [](std::pair<int, int> const & a, std::pair<int, int> const & b) {
+			return(a.first * a.first + a.second * a.second < b.first * b.first + b.second * b.second);
+		});
+		return(offsets);
 	}
 
 	// The cell offsets an Airburst projectile with this AirburstSpread targets with its AirburstWeapon (Ares): every cell

@@ -2600,6 +2600,15 @@ class RulesClass
 		// The Crit.* [CombatDamage] keys (Phobos): the values for warheads that do not set them.
 		bool IsCritApplyChancePerTarget;
 		bool IsCritExtraDamageApplyFirepowerMult;
+		// Splits.TargetingDistance.Cylindrical, Splits.AllowRepeatTargets, Splits.UseWeaponTargeting, Airburst.UseCluster,
+		// Airburst.TargetAsSource.SkipHeight and AirburstWeapon.ApplyFirepowerMult (Phobos): the values for projectiles
+		// that do not set them.
+		bool IsSplitsTargetingDistanceCylindrical;
+		bool IsSplitsAllowRepeatTargets;
+		bool IsSplitsUseWeaponTargeting;
+		bool IsAirburstUseCluster;
+		bool IsAirburstTargetAsSourceSkipHeight;
+		bool IsAirburstWeaponApplyFirepowerMult;
 		bool IsCritAnimOnAffectedTargets;
 		bool IsCritSuppressWhenIntercepted;
 		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.

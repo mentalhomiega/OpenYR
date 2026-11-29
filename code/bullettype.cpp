@@ -237,6 +237,30 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		RetargetAccuracy = ini.Get_Float(Name(), "RetargetAccuracy", RetargetAccuracy);
 		IsRetargetSelf = ini.Get_Bool(Name(), "RetargetSelf", IsRetargetSelf);
 		RetargetSelfProbability = ini.Get_Double(Name(), "RetargetSelf.Probability", RetargetSelfProbability);
+		SplitsTargetingDistance = ini.Get_Lepton(Name(), "Splits.TargetingDistance", SplitsTargetingDistance);
+		if (ini.Is_Present(Name(), "Splits.TargetingDistance.Cylindrical")) {
+			SplitsTargetingDistanceCylindrical = ini.Get_Bool(Name(), "Splits.TargetingDistance.Cylindrical", false) ? 1 : 0;
+		}
+		SplitsTargetCellRange = ini.Get_Int(Name(), "Splits.TargetCellRange", SplitsTargetCellRange);
+		if (ini.Is_Present(Name(), "Splits.AllowRepeatTargets")) {
+			SplitsAllowRepeatTargets = ini.Get_Bool(Name(), "Splits.AllowRepeatTargets", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "Splits.UseWeaponTargeting")) {
+			SplitsUseWeaponTargeting = ini.Get_Bool(Name(), "Splits.UseWeaponTargeting", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "Airburst.UseCluster")) {
+			AirburstUseCluster = ini.Get_Bool(Name(), "Airburst.UseCluster", false) ? 1 : 0;
+		}
+		IsAirburstRandomClusters = ini.Get_Bool(Name(), "Airburst.RandomClusters", IsAirburstRandomClusters);
+		IsAirburstTargetAsSource = ini.Get_Bool(Name(), "Airburst.TargetAsSource", IsAirburstTargetAsSource);
+		if (ini.Is_Present(Name(), "Airburst.TargetAsSource.SkipHeight")) {
+			AirburstTargetAsSourceSkipHeight = ini.Get_Bool(Name(), "Airburst.TargetAsSource.SkipHeight", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "AirburstWeapon.ApplyFirepowerMult")) {
+			AirburstWeaponApplyFirepowerMult = ini.Get_Bool(Name(), "AirburstWeapon.ApplyFirepowerMult", false) ? 1 : 0;
+		}
+		AirburstWeaponSourceScatterMin = ini.Get_Lepton(Name(), "AirburstWeapon.SourceScatterMin", AirburstWeaponSourceScatterMin);
+		AirburstWeaponSourceScatterMax = ini.Get_Lepton(Name(), "AirburstWeapon.SourceScatterMax", AirburstWeaponSourceScatterMax);
 		AttachedSystem = TGet_Class(ini, Name(), "AttachedSystem", AttachedSystem);
 
 		IsScalable = ini.Get_Bool(Name(), "Scalable", IsScalable);
@@ -472,6 +496,18 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RetargetAccuracy);
 	stream.Serialize(IsRetargetSelf);
 	stream.Serialize(RetargetSelfProbability);
+	stream.Serialize(SplitsTargetingDistance);
+	stream.Serialize(SplitsTargetingDistanceCylindrical);
+	stream.Serialize(SplitsTargetCellRange);
+	stream.Serialize(SplitsAllowRepeatTargets);
+	stream.Serialize(SplitsUseWeaponTargeting);
+	stream.Serialize(AirburstUseCluster);
+	stream.Serialize(IsAirburstRandomClusters);
+	stream.Serialize(IsAirburstTargetAsSource);
+	stream.Serialize(AirburstTargetAsSourceSkipHeight);
+	stream.Serialize(AirburstWeaponApplyFirepowerMult);
+	stream.Serialize(AirburstWeaponSourceScatterMin);
+	stream.Serialize(AirburstWeaponSourceScatterMax);
 	stream.Serialize(Arming);
 	stream.Serialize(AnimLow);
 	stream.Serialize(AnimHigh);

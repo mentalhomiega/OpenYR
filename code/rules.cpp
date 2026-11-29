@@ -263,6 +263,12 @@ RulesClass::RulesClass(void) :
 	IsInterceptorApplyFirepowerMult(true),
 	IsCritApplyChancePerTarget(false),
 	IsCritExtraDamageApplyFirepowerMult(false),
+	IsSplitsTargetingDistanceCylindrical(false),
+	IsSplitsAllowRepeatTargets(false),
+	IsSplitsUseWeaponTargeting(false),
+	IsAirburstUseCluster(false),
+	IsAirburstTargetAsSourceSkipHeight(false),
+	IsAirburstWeaponApplyFirepowerMult(false),
 	IsCritAnimOnAffectedTargets(false),
 	IsCritSuppressWhenIntercepted(false),
 	IsBuildingTypeSelectable(false),
@@ -1723,6 +1729,12 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsInterceptorApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Interceptor.ApplyFirepowerMult", IsInterceptorApplyFirepowerMult);
 		IsCritApplyChancePerTarget = ini.Get_Bool(COMBATDAMAGE, "Crit.ApplyChancePerTarget", IsCritApplyChancePerTarget);
 		IsCritExtraDamageApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Crit.ExtraDamage.ApplyFirepowerMult", IsCritExtraDamageApplyFirepowerMult);
+		IsSplitsTargetingDistanceCylindrical = ini.Get_Bool(COMBATDAMAGE, "Splits.TargetingDistance.Cylindrical", IsSplitsTargetingDistanceCylindrical);
+		IsSplitsAllowRepeatTargets = ini.Get_Bool(COMBATDAMAGE, "Splits.AllowRepeatTargets", IsSplitsAllowRepeatTargets);
+		IsSplitsUseWeaponTargeting = ini.Get_Bool(COMBATDAMAGE, "Splits.UseWeaponTargeting", IsSplitsUseWeaponTargeting);
+		IsAirburstUseCluster = ini.Get_Bool(COMBATDAMAGE, "Airburst.UseCluster", IsAirburstUseCluster);
+		IsAirburstTargetAsSourceSkipHeight = ini.Get_Bool(COMBATDAMAGE, "Airburst.TargetAsSource.SkipHeight", IsAirburstTargetAsSourceSkipHeight);
+		IsAirburstWeaponApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "AirburstWeapon.ApplyFirepowerMult", IsAirburstWeaponApplyFirepowerMult);
 		IsCritAnimOnAffectedTargets = ini.Get_Bool(COMBATDAMAGE, "Crit.AnimOnAffectedTargets", IsCritAnimOnAffectedTargets);
 		IsCritSuppressWhenIntercepted = ini.Get_Bool(COMBATDAMAGE, "Crit.SuppressWhenIntercepted", IsCritSuppressWhenIntercepted);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
@@ -4000,6 +4012,12 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsInterceptorApplyFirepowerMult);
 	stream.Serialize(IsCritApplyChancePerTarget);
 	stream.Serialize(IsCritExtraDamageApplyFirepowerMult);
+	stream.Serialize(IsSplitsTargetingDistanceCylindrical);
+	stream.Serialize(IsSplitsAllowRepeatTargets);
+	stream.Serialize(IsSplitsUseWeaponTargeting);
+	stream.Serialize(IsAirburstUseCluster);
+	stream.Serialize(IsAirburstTargetAsSourceSkipHeight);
+	stream.Serialize(IsAirburstWeaponApplyFirepowerMult);
 	stream.Serialize(IsCritAnimOnAffectedTargets);
 	stream.Serialize(IsCritSuppressWhenIntercepted);
 	Serialize_Shield_Types(stream);

@@ -317,6 +317,26 @@ class BulletTypeClass : public ObjectTypeClass
 		bool IsRetargetSelf = true;
 		double RetargetSelfProbability = 0.5;
 
+		// The Splits.* keys (Phobos): how far from the search point, in leptons, a bomblet's object target may be, whether
+		// height counts, how many cells around it a cell target may be (none below 0), whether objects may be picked again,
+		// and whether the AirburstWeapon's own targeting decides. A tri-state is 1 or 0 when set, -1 for [CombatDamage].
+		int SplitsTargetingDistance = 1280;
+		int SplitsTargetingDistanceCylindrical = -1;
+		int SplitsTargetCellRange = 3;
+		int SplitsAllowRepeatTargets = -1;
+		int SplitsUseWeaponTargeting = -1;
+
+		// The Airburst.* and AirburstWeapon.* keys (Phobos): only Cluster of the cells, picked at random or evenly; bomblets
+		// that start at their target, at the projectile's height with SkipHeight; the firer's firepower on their damage; and a
+		// scatter of their start, in leptons. A tri-state is 1 or 0 when set, -1 for [CombatDamage].
+		int AirburstUseCluster = -1;
+		bool IsAirburstRandomClusters = false;
+		bool IsAirburstTargetAsSource = false;
+		int AirburstTargetAsSourceSkipHeight = -1;
+		int AirburstWeaponApplyFirepowerMult = -1;
+		int AirburstWeaponSourceScatterMin = 0;
+		int AirburstWeaponSourceScatterMax = 0;
+
 		/*
 		**	Some projectiles have a built in arming distance that must elapse before the
 		**	projectile may explode. If this value is non-zero, then this override is
