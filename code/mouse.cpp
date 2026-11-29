@@ -827,6 +827,20 @@ MouseType MouseClass::Find_Cursor(char const * name)
 }
 
 
+MouseType MouseClass::Infantry_Heal_Cursor(void)
+{
+	static char const * const NAME = "InfantryHeal";
+	MouseType const named = Find_Cursor(NAME);
+	if (named != (MouseType)-1) {
+		return(named);
+	}
+	MouseStruct const fallback = {355, 1, 0, -1, 1, MOUSE_HOTSPOT_CENTER, MOUSE_HOTSPOT_CENTER};
+	CustomNames.push_back(NAME);
+	CustomControl.push_back(fallback);
+	return((MouseType)(MOUSE_COUNT + (int)CustomNames.size() - 1));
+}
+
+
 /// <summary>
 /// Reads the [MouseCursors] section. Each entry is Name=Frame,Count,Interval,MiniFrame,MiniCount,
 /// HotSpotX,HotSpotY, where the hot spot is Left, Center or Right and Top, Middle or Bottom. A
