@@ -1,0 +1,17 @@
+; A RelativeDamage hit on a kind of object with no percentage (Ares), with the overlay ares-relative-zero.ini. A computer Grizzly
+; tank (MTNK, 300 strength) and a computer GI (E1, 125 strength) each take a RelZeroWH hit carrying 100 damage.
+; Expected: the MTNK's DAMAGETRACE line ends "refused" and its where line still shows strength 300: the hit stops, where it used
+; to go on as a zero-damage hit that the one-point minimum raised to 1. The E1 loses half its full strength, so 63 is left.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-relative-zero.txt -Seconds 30 -Filter "DAMAGETRACE|AUTOTEST   (hit|where)|Exception"
+10 rules ares-relative-zero.ini
+30 command CenterBase
+35 reveal
+40 enemy MTNK 62 30
+41 enemy E1 62 36
+50 damagetrace MTNK
+60 hit MTNK:RelZeroWH 100
+61 damagetrace -
+62 hit E1:RelZeroWH 100
+70 where MTNK
+71 where E1
+90 quit

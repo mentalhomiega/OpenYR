@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <string>
@@ -193,6 +194,29 @@ namespace ObjectKeyRules
 		return(true);
 	}
 
+	// Whether a victim at this health ratio is below a Culling.*BelowHealth threshold (Ares): 1 to 100 is a percentage
+	// of full health, 0 the ConditionRed level, -1 the ConditionYellow level, and -2 or less any health. A value
+	// above 100 counts as 100.
+	inline bool Culling_Health_Reached(double ratio, int threshold, double condition_red, double condition_yellow)
+	{
+		if (threshold > 0) {
+			return(ratio * 100.0 < (threshold > 100 ? 100 : threshold));
+		}
+		if (threshold == 0) {
+			return(ratio <= condition_red);
+		}
+		if (threshold == -1) {
+			return(ratio <= condition_yellow);
+		}
+		return(true);
+	}
+
+	// Whether a Culling.*Chance needs a roll: 100 or more always culls and 0 or less never does, both without a roll.
+	inline bool Culling_Needs_Roll(int chance)
+	{
+		return(chance > 0 && chance < 100);
+	}
+
 	// The place of a veteran level among the three per-rank keys: 0 rookie, 1 veteran, 2 elite.
 	inline int Rank_Index(bool veteran, bool elite)
 	{
@@ -214,6 +238,24 @@ namespace ObjectKeyRules
 			return(explicit_count);
 		}
 		return(stock_crew_leaves ? 1 : 0);
+	}
+
+	// The pilots killed in a vehicle after a thief kills `kill` more of them; -1 for either means all of them (Ares VehicleThief.KillPilots).
+	inline int Pilots_Killed_After_Theft(int killed, int kill)
+	{
+		if (killed < 0 || kill < 0) {
+			return(-1);
+		}
+		return(killed + kill);
+	}
+
+	// How many of a vehicle's count pilots are left to try to escape when killed of them died inside it; -1 kills all.
+	inline int Pilots_Left(int count, int killed)
+	{
+		if (killed < 0) {
+			return(0);
+		}
+		return(std::max(0, count - killed));
 	}
 
 	// Whether a passenger survives its transport's destruction given a roll from 0 to 99. A negative chance
@@ -315,5 +357,29 @@ namespace ObjectKeyRules
 	inline bool Cloning_Facility_Copies(bool facility, bool ignored_factory, bool facility_naval, bool vehicle_naval, bool cloneable)
 	{
 		return(facility && !ignored_factory && facility_naval == vehicle_naval && cloneable);
+	}
+
+	// The sum of the weights of a random pick (Ares RandomSelectionWeight), a weight below 0 counting as 0.
+	inline int Weight_Total(std::vector<int> const & weights)
+	{
+		int total = 0;
+		for (int weight : weights) {
+			total += std::max(weight, 0);
+		}
+		return(total);
+	}
+
+	// The choice a roll from 0 to Weight_Total less 1 lands on, each choice taking as many rolls as its weight, so with every
+	// weight 1 it is the roll itself and the draws of an unweighted pick stay the same. -1 for a roll outside that range.
+	inline int Weighted_Index(std::vector<int> const & weights, int roll)
+	{
+		for (size_t index = 0; index < weights.size(); index++) {
+			int const weight = std::max(weights[index], 0);
+			if (roll >= 0 && roll < weight) {
+				return((int)index);
+			}
+			roll -= weight;
+		}
+		return(-1);
 	}
 }

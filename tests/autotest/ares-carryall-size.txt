@@ -1,0 +1,14 @@
+; Carryall.SizeLimit (Ares) with the overlay ares-carryall-size.ini. The player's Intruder (ORCA), a carryall with
+; Carryall.SizeLimit=2, is probed over an IFV (FV, Size=2) and a Rhino tank (HTNK, Size=3).
+; Expected action lines: over FV, Tote (the limit is inclusive); over HTNK, not Tote. Without the limit both are Tote.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-carryall-size.txt -Seconds 40 -Filter "AUTOTEST   action|Exception"
+10 rules ares-carryall-size.ini
+30 command CenterBase
+35 reveal
+40 own ORCA 56 36
+41 own FV 60 36
+42 own HTNK 62 36
+60 select ORCA
+70 action ORCA 60 36
+71 action ORCA 62 36
+100 quit

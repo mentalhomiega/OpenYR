@@ -60,6 +60,8 @@
 #include "vector.h"
 #include "weapon.h"
 
+#include <algorithm>
+
 
 /***********************************************************************************************
  * BulletTypeClass::BulletTypeClass -- Constructor for bullet type objects.                    *
@@ -138,7 +140,8 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	Arming(0),
 	AnimLow(0),
 	AnimHigh(0),
-	AnimRate(0)
+	AnimRate(0),
+	AnimLength(1)
 {
 	Create_ID();
 
@@ -189,6 +192,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 	if (BASECLASS::Read_INI(ini)) {
 
 		Arming = ini.Get_Int(Name(), "Arm", Arming);
+		AnimLength = std::max(ini.Get_Int(Name(), "AnimLength", AnimLength), 1);
 		ROT = ini.Get_Int(Name(), "ROT", ROT);
 		Elasticity = ini.Get_Float(Name(), "Elasticity", Elasticity);
 		Acceleration = ini.Get_Int(Name(), "Acceleration", Acceleration);
@@ -533,6 +537,7 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimLow);
 	stream.Serialize(AnimHigh);
 	stream.Serialize(AnimRate);
+	stream.Serialize(AnimLength);
 	stream.Serialize(Tumble);
 	stream.Serialize(AirburstSpread);
 	stream.Serialize(AroundTarget);

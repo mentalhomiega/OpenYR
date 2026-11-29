@@ -1052,15 +1052,17 @@ bool CnCNetRoomServiceClass::Begin_Match(std::string & error)
 	}
 
 	std::vector<int> sides;
+	std::vector<int> weights;
 	for (int index = 0; index < HouseTypes.Count(); index++) {
 		if (HouseTypes[index]->IsMultiplay) {
 			sides.push_back(index);
+			weights.push_back(HouseTypes[index]->RandomSelectionWeight);
 		}
 	}
 	std::mt19937 random{std::random_device{}()};
 	CnCNetMatchType match = CnCNet_Settle_Match(TheRoom.Players(), sides, std::min(MAX_MPLAYER_COLORS, UI_Stock_Color_Count()),
 		Map_Starts(Session.ScenarioFileName),
-		std::string(address->Host), static_cast<uint16_t>(port), random);
+		std::string(address->Host), static_cast<uint16_t>(port), random, weights);
 	// Only the host's ping to the tunnel is known, so the guests' legs are taken to be as long as the host's.
 	if (tunnel_ping > 0) {
 		match.RoundTripMS = std::min(2 * tunnel_ping, static_cast<int>(NetTiming::MAXIMUM_START_ROUND_TRIP));

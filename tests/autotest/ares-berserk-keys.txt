@@ -1,0 +1,18 @@
+; Berserk.ROFMultiplier and ImmuneToBerserk (Ares) with the overlay ares-berserk-keys.ini. A computer Grizzly tank (MTNK) driven
+; berserk by a PsychGas hit turns on a player MCV beside it. A computer Rhino tank (HTNK) with ImmuneToBerserk=yes and a
+; Lasher tank (LTNK) with ImmuneToPsionics=yes and ImmuneToBerserk=no take the same hit. Expected: the DAMAGETRACE lines for the
+; MCV come about 61 frames apart (ROF=60), not the 30 that the [CombatDamage] default 0.5 gives, as berserk-rof-default.txt shows;
+; the `hit HTNK` line shows berzerk 0 and the `hit LTNK` line berzerk 1.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-berserk-keys.txt -Seconds 60 -Country 0 -Filter "DAMAGETRACE|AUTOTEST   hit|Exception"
+10 rules ares-berserk-keys.ini
+30 command CenterBase
+35 reveal
+40 enemy MTNK 62 42
+41 own AMCV 60 42
+42 enemy HTNK 70 50
+43 enemy LTNK 74 50
+50 damagetrace AMCV
+60 hit MTNK:PsychGas 3000
+61 hit HTNK:PsychGas 3000
+62 hit LTNK:PsychGas 3000
+600 quit

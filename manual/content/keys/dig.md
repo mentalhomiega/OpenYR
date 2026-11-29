@@ -18,7 +18,7 @@ A vehicle with the tunnel [`Locomotor`](/keys/locomotor/) creates this animation
 2. when the nose-down dig-in finishes and it starts to sink;
 3. when, rising at its destination, it comes within 50 leptons of ground level.
 
-Each time, [`DigSound`](/keys/digsound/) plays with it.
+Each time, [`DigSound`](/keys/digsound/) plays with it. A vehicle type's [`DigIn`](/keys/digin/) replaces the animation at the first two points and its [`DigOut`](/keys/digout/) at the third.
 
 A cancelled move can skip points. If the move is cancelled during the dig-in, the vehicle levels out on the surface after the first point. If it is cancelled while the vehicle sinks, the vehicle rises again where it is, and the third point plays only if it had already sunk 50 leptons or more.
 

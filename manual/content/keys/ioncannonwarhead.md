@@ -12,5 +12,5 @@ An ion cannon blast deals [`IonCannonDamage`](/keys/ioncannondamage/) through th
 The [Ion-cannon strike...](/mapping/actions/taction-ion-cannon/) trigger action uses the same warhead. It sets off a blast directly, without a superweapon.
 
 :::caution[This assignment also changes bridge damage]
-An explosion with this warhead damages a bridge span without the [`BridgeStrength`](/keys/bridgestrength/) roll, provided the warhead sets [`Wall=yes`](/keys/wall/#scope-warheadtype) and bridge destruction is on. Any weapon that uses this same warhead also brings bridges down without the roll.
+An explosion with this warhead damages a bridge span without the [`BridgeStrength`](/keys/bridgestrength/) roll, provided the warhead sets [`Wall=yes`](/keys/wall/#scope-warheadtype) and bridge destruction is on. Any weapon that uses this same warhead also brings bridges down without the roll. [`BridgeAbsoluteDestroyer=no`](/keys/bridgeabsolutedestroyer/) on the warhead turns this off, and the same key gives it to other warheads.
 :::

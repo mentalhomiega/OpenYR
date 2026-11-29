@@ -58,6 +58,7 @@
 
 #include "_convert.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "convert.h"
 #include "data.h"
 #include "dialog.h"
@@ -65,6 +66,7 @@
 #include "font.h"
 #include "language/language.h"
 #include "scheme.h"
+#include "uicontrol.h"
 #include "vector.h"
 #include "wwmouse.h"
 
@@ -763,11 +765,17 @@ void ListClass::Draw_Entry(int index, int x, int y, int width, int selected)
 {
 	TextPrintType flags = TextFlags;
 	int scheme = GadgetClass::Get_Color_Scheme();
+	UITextColorScope const color(UIControls.DialogColors.Print_Color_For(ColorKind, IsDisabled));
 
 	if (selected) {
 		flags = TextPrintType(flags | TPF_BRIGHT_COLOR);
 		int shadow = ColorSchemes[scheme]->Shadow;
-		LogicalSurface->Fill_Rect (Rect(x, y, width, LineHeight), NormalDrawer->Convert_Pixel(shadow));
+		int fill = NormalDrawer->Convert_Pixel(shadow);
+		std::optional<RGBClass> const chosen = UIControls.DialogColors.Selection_For(ColorKind);
+		if (chosen.has_value()) {
+			fill = DSurface::Build_Hicolor_Pixel(*chosen);
+		}
+		LogicalSurface->Fill_Rect (Rect(x, y, width, LineHeight), fill);
 	} else {
 		if (!(flags & TPF_USE_GRAD_PAL)) {
 			flags = TextPrintType(flags | TPF_MEDIUM_COLOR);

@@ -16,7 +16,10 @@ keys:
   - InsigniaFrame
   - InsigniaFrames
   - Promote.EliteSound
+  - Promote.EliteType
+  - Promote.IncludePassengers
   - Promote.VeteranSound
+  - Promote.VeteranType
   - Trainable
   - VeteranAbilities
   - VeteranArmor
@@ -234,11 +237,21 @@ Extra sight reveals more terrain the next time the object reveals its surroundin
 
 When one of the player's objects becomes a veteran or elite, the player hears the type's [`Promote.VeteranSound`](/keys/promote.veteransound/) or [`Promote.EliteSound`](/keys/promote.elitesound/) at the object, or [`UpgradeVeteranSound`](/keys/upgradeveteransound/) or [`UpgradeEliteSound`](/keys/upgradeelitesound/) when the type sets none, and with [EVAMD.INI](/formats/eva-ini/), `EVA_UnitPromoted`, or the line [`EVA.VeteranPromoted`](/keys/eva.veteranpromoted/) or [`EVA.ElitePromoted`](/keys/eva.elitepromoted/) names. Any object that becomes elite, whoever owns it, flashes for [`EliteFlashTimer`](/keys/eliteflashtimer/) frames. An object created at a rank is not announced.
 
+### Changing type on promotion
+
+An infantryman, vehicle or aircraft whose type sets [`Promote.VeteranType`](/keys/promote.veterantype/) becomes that type when it becomes a veteran, and one whose type sets [`Promote.EliteType`](/keys/promote.elitetype/) becomes that type when it becomes elite. A rookie that becomes elite at once takes only the elite change. The object keeps its share of full strength, its owner, its place and its passengers; ammunition above the new type's `Ammo` is lost.
+
+After the change the object gains the old type's [`Promote.VeteranExperience`](/keys/promote.veteranexperience/) or [`Promote.EliteExperience`](/keys/promote.eliteexperience/), counted in ranks, so `-1.0` makes a new veteran a rookie of the new type. Experience never falls below a rookie's. A rank taken away this way is not a new promotion, so the new type's own `Promote.*Type` waits until it earns that rank itself.
+
+The change does not happen when the new type moves with another locomotor, or holds less passenger space than the object's passengers take. These are Ares keys.
+
 ## Carrying rank between objects
 
 A vehicle keeps its experience when it deploys into a building, and the building passes that experience back when it undeploys. Capturing an object also preserves its rank and any abilities or elite weapon that rank grants.
 
 Passengers who survive a destroyed transport keep their ranks. Crew created when a vehicle or building is destroyed start at rookie.
+
+A transport whose type sets [`Promote.IncludePassengers=yes`](/keys/promote.includepassengers/) gives its rank to every `Trainable=yes` passenger whenever its own rank changes, up or down, and the passengers' own experience is lost. A passenger that boards later keeps its rank until the transport's next change. This suits transports filled by an initial payload; on a transport the player loads, an elite passenger can lose its rank.
 
 ## Rank display
 

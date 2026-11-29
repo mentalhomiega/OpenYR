@@ -92,8 +92,10 @@
 #include "autotest.h"
 #include "aircraft.h"
 #include "airctype.h"
+#include "aitrig.h"
 #include "alphashp.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "audio/audioengine.h"
 #include "autosave.h"
 #include "beacon.h"
@@ -138,6 +140,7 @@
 #include "gamedlg.h"
 #include "getcpu.h"
 #include "globals.h"
+#include "house.h"
 #include "houstype.h"
 #include "hud.h"
 #include "incdec.h"
@@ -180,6 +183,7 @@
 #include "png.h"
 #include "queue.h"
 #include "ramfile.h"
+#include "rawfile.h"
 #include "recordingvalues.h"
 #include "revent.h"
 #include "rndstraw.h"
@@ -5421,6 +5425,141 @@ class ReloadRulesCommandClass : public CommandClass
 };
 
 
+// Whether an Ares debug command may run. When [GlobalControls] DebugKeysEnabled=no, shows TXT_COMMAND_DISABLED in the White
+// colour scheme instead, with its first %s replaced by the command's name.
+static bool Debug_Command_Allowed(char const * name)
+{
+	if (Rule == NULL || Rule->IsDebugKeysEnabled) {
+		return(true);
+	}
+	std::string text = StringTable.Find_UTF8("TXT_COMMAND_DISABLED", "%s is disabled.");
+	size_t const at = text.find("%s");
+	if (at != std::string::npos) {
+		text.replace(at, 2, name);
+	}
+	int scheme = Fetch_Scheme_Index_By_Name("White");
+	if (scheme < 0) {
+		scheme = PlayerPtr != NULL ? House_Display_Scheme(PlayerPtr) : 3;
+	}
+	Session.Messages.Add_Message(NULL, 0, text.c_str(), scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), TICKS_PER_SECOND * 5);
+	return(false);
+}
+
+
+class DumpTypesCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("DumpTypes");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Dump Types");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Writes the type counts and the current weight of every AI trigger to the debug log.");
+		}
+
+		virtual void Execute(void) const {
+			if (!Debug_Command_Allowed(Get_Display_Name())) {
+				return;
+			}
+			DebugString("Dump Types: %d BuildingTypes, %d VehicleTypes, %d InfantryTypes, %d AircraftTypes, %d AITriggerTypes\n",
+				BuildingTypes.Count(), UnitTypes.Count(), InfantryTypes.Count(), AircraftTypes.Count(), AITriggerTypes.Count());
+			for (int index = 0; index < AITriggerTypes.Count(); index++) {
+				DebugString("Dump Types: AI trigger %s weight %.3f\n", AITriggerTypes[index]->Name(), AITriggerTypes[index]->Get_Current_Weight());
+			}
+		}
+};
+
+
+class DumpAIBasePlanCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("DumpAIBasePlan");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Dump AI Base Plan");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Writes each computer player's base plan, node by node, to the debug log.");
+		}
+
+		virtual void Execute(void) const {
+			if (!Debug_Command_Allowed(Get_Display_Name())) {
+				return;
+			}
+			for (int house_index = 0; house_index < Houses.Count(); house_index++) {
+				HouseClass * house = Houses[house_index];
+				if (house->Is_Human_Player() || house->Base.Nodes.Count() == 0) {
+					continue;
+				}
+				DebugString("Dump AI Base Plan: %s, %d nodes\n", house->Class->Name(), house->Base.Nodes.Count());
+				for (int node = 0; node < house->Base.Nodes.Count(); node++) {
+					BaseNodeClass const & entry = house->Base.Nodes[node];
+					char const * name = entry.Type >= STRUCT_FIRST && entry.Type < BuildingTypes.Count() ? BuildingTypes[entry.Type]->Name() : "none";
+					DebugString("Dump AI Base Plan: %s node %d %s at %d,%d %s\n", house->Class->Name(), node, name, entry.CellID.X, entry.CellID.Y, house->Base.Is_Built(node) ? "built" : "not built");
+				}
+			}
+		}
+};
+
+
+// The first snapshot_NNNN.map in the user directory that does not exist yet, or empty when all 10000 do.
+static std::string Next_Snapshot_Name(void)
+{
+	for (int number = 0; number < 10000; number++) {
+		char name[32];
+		std::snprintf(name, sizeof(name), "snapshot_%04d.map", number);
+		std::string const path = User_File_Write_Name(name);
+		if (!RawFileClass(path.c_str()).Is_Available()) {
+			return(path);
+		}
+	}
+	return(std::string());
+}
+
+
+class MapSnapshotCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("MapSnapshot");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Map Snapshot");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Saves the game as it stands as a map file, snapshot_NNNN.map in the user folder, for a map editor.");
+		}
+
+		virtual void Execute(void) const {
+			if (!Debug_Command_Allowed(Get_Display_Name())) {
+				return;
+			}
+			std::string const path = Next_Snapshot_Name();
+			if (path.empty()) {
+				Post_Player_Message("Map snapshot not saved: snapshot_0000.map to snapshot_9999.map all exist.", TICKS_PER_SECOND * 5);
+				return;
+			}
+			// Written as a single-player map, so the houses and the player's house are kept.
+			Write_Scenario_INI(path.c_str(), false);
+			DebugString("Map Snapshot: %s\n", path.c_str());
+			std::string const text = "Map snapshot saved as " + std::string(Base_Name(path)) + ".";
+			Post_Player_Message(text.c_str(), TICKS_PER_SECOND * 5);
+		}
+};
+
+
 class FollowCommandClass : public CommandClass
 {
 	public:
@@ -5693,7 +5832,17 @@ class SelectSameTypeCommandClass : public CommandClass
 				if (!obj->Is_Techno() || !((TechnoClass *)obj)->House->Is_Player_Control()) {
 					continue;
 				}
-				SoughtTypes.insert(obj->TClass->Select_Group());
+				TechnoTypeClass const * type = obj->TClass;
+				SoughtTypes.insert(type->Select_Group());
+				// Under Ares rules a type's deployed and undeployed forms are selected with it (TypeSelectUseDeploy).
+				if (Are_Ares_Rules() && Rule->IsTypeSelectUseDeploy) {
+					if (type->DeploysInto != NULL) {
+						SoughtTypes.insert(type->DeploysInto->Select_Group());
+					}
+					if (type->UndeploysInto != NULL) {
+						SoughtTypes.insert(type->UndeploysInto->Select_Group());
+					}
+				}
 			}
 
 			if (SoughtTypes.empty()) {
@@ -7229,6 +7378,9 @@ static void Claim_Debug_Key(KeyNumType letter, CommandClass const * command)
 static void Init_Commands(void)
 {
 	AllCommands.Add(new FollowCommandClass);
+	AllCommands.Add(new DumpTypesCommandClass);
+	AllCommands.Add(new DumpAIBasePlanCommandClass);
+	AllCommands.Add(new MapSnapshotCommandClass);
 	CommandClass * reloadcmd = new ReloadRulesCommandClass;
 	AllCommands.Add(reloadcmd);
 

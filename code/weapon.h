@@ -257,9 +257,17 @@ class WeaponTypeClass : public AbstractTypeClass
 		int BoltColorMask;
 		RGBClass BoltColor[3];
 
+		// Bolt.ParticleSystem (Ares): the sparks an electric bolt starts at its target end, used when HasBoltParticleSystem is
+		// set; NULL there means none. Otherwise the bolt uses [CombatDamage] DefaultSparkSystem.
+		bool HasBoltParticleSystem;
+		ParticleSystemTypeClass * BoltParticleSystem;
+
 		// Beam.Color (Ares): the colour of the radiation beam, in place of the chrono or radiation colour.
 		bool HasBeamColor;
 		RGBClass BeamColor;
+
+		// Beam.IsHouseColor (Ares): the radiation beam takes the firer's house laser colour, in place of any other.
+		bool IsBeamHouseColor;
 
 		// Beam.Duration and Beam.Amplitude (Ares): how long a radiation beam shows and how far it arches; -1 keeps the stock values.
 		int BeamDuration;
@@ -274,6 +282,9 @@ class WeaponTypeClass : public AbstractTypeClass
 		int WaveColor[3];
 		bool HasWaveIntensity;
 		int WaveIntensity[3];
+
+		// Wave.IsHouseColor (Ares): the wave adds the firer's house laser colour in place of Wave.Color.
+		bool IsWaveHouseColor;
 
 		// Wave.ReverseAgainstVehicles, Buildings, Infantry, Aircraft and Others (Ares): the wave is drawn from the target back to the firer. -1 follows IsMagBeam, which reverses a wave at a vehicle.
 		int WaveReverseVehicles;
@@ -441,6 +452,18 @@ class WeaponTypeClass : public AbstractTypeClass
 		int IvanDetonateOnSell;
 		int IvanDestroysBridges;
 		int IvanCanDetonateTimeBomb;
+
+		// IvanBomb.DeathBomb (Ares): a bomb this weapon plants on an enemy goes off only when its carrier dies or it is set off by hand.
+		bool IsIvanDeathBomb;
+
+		// IvanBomb.DeathBombOnAllies (Ares): the same for a bomb planted on the planter's own or an allied object.
+		bool IsIvanDeathBombOnAllies;
+
+		// IvanBomb.CanDetonateDeathBomb (Ares): 1 or 0 when written, -1 for [CombatDamage] CanDetonateDeathBomb.
+		int IvanCanDetonateDeathBomb;
+
+		// The frames each flicker image of the bomb icon shows, or below 0 for [CombatDamage] IvanIconFlickerRate (Ares IvanBomb.FlickerRate).
+		int IvanFlickerRate;
 
 		// The icon file IvanBomb.Image names, found the first time a bomb of this weapon is drawn. Not saved.
 		mutable ShapeSet const * IvanImageData;

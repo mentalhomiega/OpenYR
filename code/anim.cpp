@@ -115,6 +115,7 @@
 #include "side.h"
 
 #include <algorithm>
+#include <cmath>
 #include <intrin.h>
 
 
@@ -1363,13 +1364,19 @@ void AnimClass::Start(void)
 			TiberiumClass * tiberium = Tiberiums[tib];
 			cptr->Reduce_Tiberium(cptr->OverlayData + 1);
 
-			if (tiberium->Debris.Count() > 0 && (abs(Scen->RandomNumber) % 3) == 0) {
+			// The default Debris.Chance of 33 keeps the stock one-in-three test; another figure rolls the percentage (Ares).
+			if (tiberium->Debris.Count() > 0
+				&& (tiberium->DebrisChance == 33 ? (abs(Scen->RandomNumber) % 3) == 0 : Percent_Chance(tiberium->DebrisChance))) {
 				AnimClass * debris = new AnimClass(tiberium->Debris[Random_Pick(0, tiberium->Debris.Count()-1)], Center_Coord() + Coord(0, 0, 10));
+				AUTOTEST_LOG("chainreaction frame %d at %d,%d debris %s\n", Frame, cptr->CellID.X, cptr->CellID.Y, debris->Class->Name());
 				debris->AlternativeDrawer = ColorSchemes[tiberium->Color]->Converter;
 				debris->AlternativeBrightness = cptr->Brightness;
 			}
 
-			Explosion_Damage(PositionCoord, Rule->TiberiumExplosionDamage, NULL, Rule->C4Warhead, false);
+			// The tiberium's own ExplosionDamage, else [CombatDamage] TiberiumExplosionDamage (Ares).
+			int const damage = tiberium->ExplosionDamage >= 0 ? tiberium->ExplosionDamage : Rule->TiberiumExplosionDamage;
+			WarheadTypeClass const * warhead = tiberium->ExplosionWarhead != NULL ? tiberium->ExplosionWarhead : Rule->C4Warhead;
+			Explosion_Damage(PositionCoord, damage, NULL, warhead, false);
 
 			cptr->Recalc_Attributes();
 			Map.Update_Cell_Zone(cptr->CellID);
@@ -1418,8 +1425,15 @@ void AnimClass::Middle(void)
 
 	// A particle outside GasSystem is never stepped, so it would never age or poison (gamemd spawns into its global system, AnimClass::Middle 0x424F00).
 	if (Class->SpawnsParticle != PARTICLE_NONE && GasSystem != NULL) {
+		// SpawnsParticle.Range* (Ares) scatter the particles that far from the centre in a random direction.
+		bool const scattered = Class->SpawnsParticleRangeMinimum != 0.0 || Class->SpawnsParticleRangeMaximum != 0.0;
 		for (int index = 0; index < Class->NumParticles; index++) {
-			GasSystem->Spawn_Particle(ParticleTypes[Class->SpawnsParticle], Center_Coord());
+			Coord where = Center_Coord();
+			if (scattered) {
+				double const cells = std::abs(Random_Double(Class->SpawnsParticleRangeMinimum, std::max(Class->SpawnsParticleRangeMinimum, Class->SpawnsParticleRangeMaximum)));
+				where = Coord_Scatter(where, (int)(cells * CELL_LEPTON_W));
+			}
+			GasSystem->Spawn_Particle(ParticleTypes[Class->SpawnsParticle], where);
 		}
 	}
 

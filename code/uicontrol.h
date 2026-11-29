@@ -16,6 +16,7 @@
 #include "rtti.hh"
 #include "stimer.h"
 #include "superbarlayout.h"
+#include "uicolors.h"
 
 #include <string>
 #include <vector>
@@ -162,6 +163,18 @@ class UIControlsClass
 
 		// What [UISettings] says each title menu button does, UI_ACTION_DEFAULT when it says nothing.
 		UIMenuActionType MenuButtonActions[UI_BUTTON_COUNT] = {};
+
+		// The colors the dialogs' controls are drawn in, from the Ares Color.* keys of [UISettings].
+		UIDialogColorsType DialogColors;
+
+		// Whether the campaign list also offers the campaigns marked DebugOnly (Ares ShowDebugCampaigns).
+		bool IsShowDebugCampaigns = false;
+
+		// Whether the campaign list shows a campaign's summary under the difficulty (Ares ShowSummary).
+		bool IsShowSummary = true;
+
+		// The rows the campaign list shows without scrolling, or 0 to keep the screen's own height (Ares CampaignListSize).
+		int CampaignListSize = 0;
 
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;

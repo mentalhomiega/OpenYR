@@ -223,6 +223,12 @@ A drawn entry stays in the list, so two labs can draw the same item. Each lab dr
 
 A campaign mission draws nothing, and neither does a lab that appears after the game has started. Such a lab offers an item only through the three keys. A lab keeps its drawn item when it changes hands, and a saved game keeps it.
 
+### The draw under Ares rules
+
+When the rules declare [`[ArmorTypes]`](/systems/armor-types/), a lab draws its item when a country that is not [`MultiplayPassive=yes`](/keys/multiplaypassive/) gets it, in place of the draw above: when that country owns the lab as a skirmish or network game starts, builds it, captures it or is given it. A lab that a passive country such as Neutral owns offers nothing until a playing country takes it. The lab keeps its item through later changes of hands, unless its type sets [`SecretLab.GenerateOnCapture=yes`](/keys/secretlab.generateoncapture/), which draws again for each playing country that takes it. A draw that finds no item leaves the lab empty, and the next playing country to take the lab draws again.
+
+Each draw picks uniformly from the lab type's [`SecretLab.PossibleBoons`](/keys/secretlab.possibleboons/), or, when the type has none, from the `[General]` lists above. It leaves out every item the new owner can already build and every item whose [`SecretLab.RequiredHouses`](/keys/secretlab.requiredhouses/) or [`SecretLab.ForbiddenHouses`](/keys/secretlab.forbiddenhouses/) refuses the owner's country. Labs draw independently of each other, so several labs can offer the same item and any number of labs can draw. A campaign mission draws only when a lab is built or changes hands during play.
+
 ## Build limits
 
 The sign of [`BuildLimit=`](/keys/buildlimit/) chooses what the limit counts.
@@ -255,12 +261,12 @@ A computer house's factories never check the limit, so the computer keeps produc
 
 Build time is counted in game frames. It is computed in this order and truncated to a whole number after each step:
 
-1. Start from the object's [`Cost=`](/keys/cost/#scope-aircrafttype), multiplied by [`BuildSpeed`](/keys/buildspeed/) and by 0.9 frames per credit. A structure uses its `Cost=` as written, which includes the price of any [`FreeUnit`](/keys/freeunit/) or pad aircraft that comes with it. (Repair costs use the price without them.)
+1. Start from the object's [`Cost=`](/keys/cost/#scope-aircrafttype), multiplied by [`BuildSpeed`](/keys/buildspeed/) and by 0.9 frames per credit. A structure uses its `Cost=` as written, which includes the price of any [`FreeUnit`](/keys/freeunit/) or pad aircraft that comes with it. (Repair costs use the price without them.) A type's [`BuildTime.Cost`](/keys/buildtime.cost/) replaces `Cost=` here, and its [`BuildTime.Speed`](/keys/buildtime.speed/) replaces `BuildSpeed`.
 2. Multiply by the owner country's build-time multiplier for the object's kind: [`BuildTimeInfantryMult`](/keys/buildtimeinfantrymult/), [`BuildTimeUnitsMult`](/keys/buildtimeunitsmult/), [`BuildTimeAircraftMult`](/keys/buildtimeaircraftmult/), [`BuildTimeBuildingsMult`](/keys/buildtimebuildingsmult/) or [`BuildTimeDefensesMult`](/keys/buildtimedefensesmult/).
 3. Multiply by the type's [`BuildTimeMultiplier`](/keys/buildtimemultiplier/).
 4. Divide by the house's [production speed](#power).
 5. Multiply by the [multiple-factory adjustment](#more-than-one-factory).
-6. For a [`Wall=yes`](/keys/wall/#scope-buildingtype) BuildingType, multiply by [`WallBuildSpeedCoefficient`](/keys/wallbuildspeedcoefficient/).
+6. For a [`Wall=yes`](/keys/wall/#scope-buildingtype) BuildingType, multiply by [`WallBuildSpeedCoefficient`](/keys/wallbuildspeedcoefficient/), unless the wall sets its own `BuildTime.Speed`.
 
 ### Production steps
 
@@ -285,7 +291,7 @@ A value of `1` changes nothing, and a value above `1` makes each extra factory l
 
 ### Power
 
-A house short of power builds more slowly. Its build time is divided by its production speed, which [the power page](/systems/power/#production) sets from the house's power fraction and three rule keys: [`LowPowerPenaltyModifier`](/keys/lowpowerpenaltymodifier/), [`MinLowPowerProductionSpeed`](/keys/minlowpowerproductionspeed/) and [`MaxLowPowerProductionSpeed`](/keys/maxlowpowerproductionspeed/).
+A house short of power builds more slowly. Its build time is divided by its production speed, which [the power page](/systems/power/#production) sets from the house's power fraction and three rule keys: [`LowPowerPenaltyModifier`](/keys/lowpowerpenaltymodifier/), [`MinLowPowerProductionSpeed`](/keys/minlowpowerproductionspeed/) and [`MaxLowPowerProductionSpeed`](/keys/maxlowpowerproductionspeed/). A type can replace each of the three with [`BuildTime.LowPowerPenalty`](/keys/buildtime.lowpowerpenalty/), [`BuildTime.MinLowPower`](/keys/buildtime.minlowpower/) and [`BuildTime.MaxLowPower`](/keys/buildtime.maxlowpower/).
 
 The speed is refreshed whenever the house's power is recalculated: when a structure is placed, lost, damaged, or switched on or off, even if the power balance does not change. A running build picks up the new step interval at that recalculation. A build also takes a fresh interval when it resumes from hold or suspension. Either way it keeps the step it had reached, so low power slows it in place without restarting it.
 

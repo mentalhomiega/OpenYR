@@ -346,6 +346,14 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The psychic dominator cannot take over an ImmuneToPsionics or BalloonHover object.
 		bool IsImmuneToPsionics;
 
+		// Whether Psychedelic=yes warheads cannot drive an object of this type berserk, when set; unset follows
+		// ImmuneToPsionics and the PSIONICSIMMUNE ability (Ares ImmuneToBerserk).
+		bool IsImmuneToBerserkSet;
+		bool IsImmuneToBerserk;
+
+		// The reload time multiplier while berserk, or below 0 for [CombatDamage] BerserkROFMultiplier (Ares Berserk.ROFMultiplier).
+		double BerserkROFMultiplier;
+
 		// Does a berzerk object refuse to fire at objects of this type?
 		bool IsBerserkFriendly;
 
@@ -521,8 +529,22 @@ class TechnoTypeClass : public ObjectTypeClass
 		// Whether a CanDrive soldier may take this vehicle over (Ares CanBeDriven).
 		bool IsCanBeDriven;
 
+		// Whether a sensor array that detects this type raises its EVA line and radar event (Ares SensorArray.Warn).
+		bool IsSensorWarn;
+
 		// The build time factor per extra factory, or below 0 for [General] MultipleFactory (Ares BuildTime.MultipleFactory).
 		double BuildTimeMultipleFactory;
+
+		// Minutes to build 1000 credits' worth, or below 0 for [General] BuildSpeed (Ares BuildTime.Speed).
+		double BuildTimeSpeed;
+
+		// The credits the build time is worked out from, or below 0 for Cost (Ares BuildTime.Cost).
+		int BuildTimeCost;
+
+		// The low power limits on this type's production, or below 0 for the [General] value (Ares BuildTime.LowPowerPenalty, BuildTime.MinLowPower, BuildTime.MaxLowPower).
+		double BuildTimeLowPowerPenalty;
+		double BuildTimeMinLowPower;
+		double BuildTimeMaxLowPower;
 
 		// Whether a destroyed aircraft falls and crashes; when not, it is destroyed where it flies (Ares Crashable).
 		bool IsCrashable;
@@ -535,16 +557,39 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsVoiceAirstrikeAttackSet;
 		VocType VoiceAirstrikeAttack;
 
+		// Unsellable on a vehicle or aircraft type (Ares): 1 when it cannot be sold at UnitSell docks, 0 when it can, and
+		// -1 to follow [General] UnitsUnsellable. Each kind's own reader fills it.
+		int UnsellableAtDock;
+
+		// VoiceAirstrikeAbort (Ares): the sound played to the owner when this designator is lost while its strike is out.
+		bool IsVoiceAirstrikeAbortSet;
+		VocType VoiceAirstrikeAbort;
+
 		// The frames an object flashes on promotion to veteran and elite, or below zero for the [AudioVisual] VeteranFlashTimer and
 		// EliteFlashTimer (Ares Promote.VeteranFlash and Promote.EliteFlash).
 		int PromoteVeteranFlash;
 		int PromoteEliteFlash;
+
+		// The type of the same kind an infantryman, vehicle or aircraft becomes on promotion to veteran and to elite, or
+		// NULL to stay (Ares Promote.VeteranType and Promote.EliteType). Each kind's own reader fills these.
+		TechnoTypeClass const * PromoteVeteranType;
+		TechnoTypeClass const * PromoteEliteType;
+
+		// The experience added after such a change, in ranks: -1.0 takes one back (Ares Promote.*Experience).
+		double PromoteVeteranExperience;
+		double PromoteEliteExperience;
+
+		// Whether every Trainable passenger takes this transport's rank whenever that rank changes (Ares Promote.IncludePassengers).
+		bool IsPromoteIncludePassengers;
 
 		// Whether the health bar is left undrawn (Phobos HealthBar.Hide).
 		bool IsHealthBarHidden;
 
 		// The multiplier on how long an EM pulse stuns this object (Ares EMP.Modifier).
 		double EMPModifier;
+
+		// How much of the factory plants' price bonus this type gets: 1.0 all of it, 0.0 none (Ares FactoryPlant.Multiplier).
+		double FactoryPlantMultiplier;
 
 		/*
 		 * The longest stun the object survives: above a positive value an EM pulse destroys it, above
@@ -625,6 +670,16 @@ class TechnoTypeClass : public ObjectTypeClass
 		VocType SlamSound;
 		bool IsSlamSoundSet;
 
+		// The animations a Tunnel locomotor plays as this object digs in and digs out, or NULL for [AudioVisual] Dig (Ares DigIn, DigOut).
+		AnimTypeClass const * DigInAnim;
+		AnimTypeClass const * DigOutAnim;
+
+		// The sounds it plays then, and whether the type sets them; VOC_NONE with the flag set is silent (Ares DigInSound, DigOutSound).
+		VocType DigInSound;
+		VocType DigOutSound;
+		bool IsDigInSoundSet;
+		bool IsDigOutSoundSet;
+
 		// The radius in cells of the ring drawn around this object while it is selected, or 0 for none (Ares RadialIndicatorRadius).
 		double RadialIndicatorRadius;
 
@@ -637,6 +692,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The structures that each release a free copy of this object when a factory releases it; when set, cloning vats and
 		// CloningFacility structures do not copy it (Ares ClonedAt).
 		TypeList<BuildingTypeClass const *> ClonedAt;
+		// ClonedAs (Ares): the type a cloning structure releases in place of this one, NULL for this type.
+		TechnoTypeClass const * ClonedAs;
 
 		// The countries whose factories may, and may not, build this type; empty for any (Ares FactoryOwners, FactoryOwners.Forbidden).
 		std::vector<std::string> FactoryOwners;
@@ -1065,6 +1122,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The PCX picture drawn in place of the alternate cameo (Ares AltCameoPCX in the art).
 		std::string AltCameoPCX;
 
+		// The palette file the cameo and the alternate cameo are drawn with, or empty for CAMEO.PAL (Ares CameoPalette in the art).
+		std::string CameoPalette;
+
 		/*
 		 * Where this type's cameo sorts among the others of its kind on the sidebar, lowest
 		 * first.
@@ -1138,6 +1198,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		 * supplies the damage smoke.
 		 */
 		TypeList<ParticleSystemTypeClass const *> DamageParticleSystems;
+		// DamageSparksParticleSystems (Ares): the spark systems a damaged object picks from; empty for the Spark ones above.
+		TypeList<ParticleSystemTypeClass const *> DamageSparksParticleSystems;
+		// DamageSmokeParticleSystems (Ares): the smoke systems a damaged object picks from; empty for the Smoke ones above.
+		TypeList<ParticleSystemTypeClass const *> DamageSmokeParticleSystems;
 		TPoint3D<int> DamageSmokeOffset;
 
 		/*
@@ -1253,6 +1317,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		int RequiredHouses;
 		int ForbiddenHouses;
 
+		// The countries a secret lab may give this type to when it draws its item, in the Ownable layout; -1 places no limit (Ares SecretLab.RequiredHouses, SecretLab.ForbiddenHouses).
+		int SecretLabRequiredHouses;
+		int SecretLabForbiddenHouses;
+
 		/*
 		 * The side whose computer houses put this type in their base plans, or -1 for any side.
 		 */
@@ -1269,8 +1337,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		/*
 		 * If this object throws sparks once it has been hurt, then this flag will be true. The
 		 * spark system is picked from the DamageParticleSystems list and appears once the
-		 * object drops below the condition yellow health level. Only Cyborg infantry set it, as
-		 * in gamemd (TechnoTypeClass::DamageSparks).
+		 * object drops below the condition yellow health level. Cyborg infantry set it, as in
+		 * gamemd (TechnoTypeClass::DamageSparks), and the Ares key DamageSparks sets it for any type.
 		 */
 		bool IsDamageSparks;
 
@@ -1299,6 +1367,18 @@ class TechnoTypeClass : public ObjectTypeClass
 		 * never reads it, so an object does not mend on tiberium or spill it when destroyed.
 		 */
 		bool IsTiberiumHeal;
+
+		// Harvester.LongScan (Ares): how far in cells this ore gatherer looks for a new ore field, below 0 for the [General] distance.
+		int HarvesterLongScan;
+		// Harvester.ShortScan (Ares): how far in cells it looks for more ore close by, below 0 for the [General] distance.
+		int HarvesterShortScan;
+
+		// TiberiumProof (Ares, for any type): 1 or 0 when written; -1 leaves infantry hurt by tiberium and other types proof.
+		signed char TiberiumProof;
+		// TiberiumTransmogrify (Ares): this type's visceroid chance, below 0 for the [General] one.
+		int TiberiumTransmogrify;
+		// TiberiumRemains (Ares): 1 or 0 when written; -1 for TiberiumHeal when [General] TiberiumHealEnabled=yes, else no.
+		signed char TiberiumRemains;
 
 		/*
 		 * If this object must come to a halt before it may cloak again, then this flag will be
@@ -1600,6 +1680,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual void Compute_CRC(CRCEngine & crc) const override;
 		bool Is_Two_Shooter(void) const;
 		bool Allows_Country_Mask(int mask) const;
+		bool Allows_Secret_Lab_Country_Mask(int mask) const;
 		virtual bool Is_Immune_To_EMP(void) const;
 		virtual bool Legal_Placement(Cell const & pos, HouseClass * house) const;
 		virtual int Raw_Cost(void) const;

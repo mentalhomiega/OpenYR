@@ -8,4 +8,6 @@ when_omitted:
   value: ".0167"
 ---
 
-The game reads this value and counts it in the rules checksum, but nothing uses it. No object heals on Tiberium, so the value changes nothing, and `0` is safe.
+Without Ares tiberium healing, the game reads this value and counts it in the rules checksum, but nothing uses it, and `0` is safe.
+
+With [`TiberiumHealEnabled=yes`](/keys/tiberiumhealenabled/) in `[General]`, it is the number of minutes between heal steps for an object on Tiberium, unless the Tiberium type sets its own [`Heal.Delay`](/keys/heal.delay/). Keep it above 0 there: a value under one frame heals every frame.

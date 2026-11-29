@@ -16,6 +16,7 @@
 #include "_map.h"
 #include "_pk.h"
 #include "_tactica.h"
+#include "armortypes.h"
 #include "campaign.h"
 #include "ccfile.h"
 #include "cell.h"
@@ -33,6 +34,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "lightcon.h"
+#include "loadscreenrules.h"
 #include "map.h"
 #include "mixfile.h"
 #include "mpmode.h"
@@ -656,9 +658,21 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	BarShape = std::make_unique<ShapeFile>("SPLDBR.SHP");
 	BarPos = strip.Top_Left() + Point2D(small ? 84 : 164, 7);
 
-	// Only a campaign with CD=0 prints in the Allied colour; the stock campaigns all have CD=2.
+	// Only a campaign with CD=0 prints in the Allied colour; the stock campaigns all have CD=2. Under Ares rules the
+	// mission ID picks the colour instead, and a LoadScreenText.Color naming a known scheme overrides either.
 	bool const allied = Scen->Campaign == CAMPAIGN_NONE || Campaigns[Scen->Campaign]->CDNumber == 0;
-	RGBClass const color = Scheme_Text_Color(Fetch_Scheme_By_Name(allied ? "AlliedLoad" : "SovietLoad"));
+	std::string scheme = allied ? "AlliedLoad" : "SovietLoad";
+	if (Are_Ares_Rules()) {
+		scheme = LoadScreenRules::Ares_Campaign_Scheme(scenario);
+		if (scheme == "YuriLoad") {
+			scheme = LoadScreenRules::Yuri_Load_Scheme(Fetch_Scheme_Index_By_Name("YuriLoad") >= 0);
+		}
+	}
+	std::string const mission_scheme = ini.Get_String(scenario, "LoadScreenText.Color");
+	if (!mission_scheme.empty() && Fetch_Scheme_Index_By_Name(mission_scheme.c_str()) >= 0) {
+		scheme = mission_scheme;
+	}
+	RGBClass const color = Scheme_Text_Color(Fetch_Scheme_By_Name(scheme.c_str()));
 
 	std::string const message = ini.Get_String(scenario, "LSLoadMessage");
 	if (!message.empty()) {
@@ -807,9 +821,13 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 	}
 
 	// Allied countries print in the Allied colour and every other side's in the Soviet one, unless the country names a scheme.
+	// Under Ares rules Yuri's side prints in YuriLoad, or Purple when [Colors] has no YuriLoad.
 	char const * scheme = "LightGrey";
 	if (!observer) {
 		scheme = (country < HouseTypes.Count() && HouseTypes[country]->Side == SIDE_FIRST) ? "AlliedLoad" : "SovietLoad";
+		if (Are_Ares_Rules() && country >= 0 && country < HouseTypes.Count() && HouseTypes[country]->Side == SIDE_THIRD) {
+			scheme = LoadScreenRules::Yuri_Load_Scheme(Fetch_Scheme_Index_By_Name("YuriLoad") >= 0);
+		}
 		if (type != NULL && !type->LoadScreenColor.empty() && Fetch_Scheme_Index_By_Name(type->LoadScreenColor.c_str()) >= 0) {
 			scheme = type->LoadScreenColor.c_str();
 		}

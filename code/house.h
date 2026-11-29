@@ -40,6 +40,7 @@
 #include "_house.h"
 #include "base.h"
 #include "builtype.h"
+#include "cargo.h"
 #include "coord.h"
 #include "counter.h"
 #include "credits.h"
@@ -185,6 +186,9 @@ class HouseClass : public AbstractClass
 		// The tech secret labs this house owns; each offers one item to build whatever its prerequisites.
 		DynamicVectorClass<BuildingClass *> SecretLabs;
 
+		// What this house holds in each Ares tunnel network, by index into RulesClass::TunnelTypes; shorter when the house has used no later network.
+		std::vector<CargoClass> TunnelCargo;
+
 		/*
 		**	This is the handicap (difficulty level) assigned to this house.
 		*/
@@ -270,6 +274,9 @@ class HouseClass : public AbstractClass
 
 		// The types this house has reverse engineered, by name; it builds them without their prerequisites.
 		std::vector<std::string> ReversedTypes;
+
+		// The countries whose plans this house keeps from a captured FactoryOwners.Permanent structure (Ares), by name.
+		std::vector<std::string> FactoryPlans;
 
 		// Set once a spy of this house has entered another house's barracks or war factory: the
 		// trainable infantry or vehicles this house builds from then on start as veterans.
@@ -701,6 +708,9 @@ class HouseClass : public AbstractClass
 		// The countries this house's units reveal the map to, from its spied SpyEffect.RevealRadar structures (Ares).
 		CountrySet UnitsRevealedTo;
 
+		// The countries that keep that view after the spied SpyEffect.KeepRadar structure is gone (Ares).
+		CountrySet KeptRevealedTo;
+
 		void Update_Units_Revealed_To(void);
 
 		/*
@@ -1080,8 +1090,16 @@ class HouseClass : public AbstractClass
 		void Set_Factory(RTTIType rtti, BuildCatType buildcat, bool naval, FactoryClass * factory);
 		void Update_Production_Mode(RTTIType type);
 		void Production_Status_Changed(void) {IsRecalcNeeded = true;}
+
+		// Ares Degrade.Enabled: whether this house's structures wear down in low power, and the wear itself.
+		bool Degrades_Structures(void) const;
+		void Degrade_Structures(void);
 		bool Is_Reversed(ObjectTypeClass const * type) const;
 		bool Is_Secret_Item(ObjectTypeClass const * type) const;
+
+		// This house's hold in the tunnel network with that index. The const form gives an empty hold for a network the house has not used.
+		CargoClass & Tunnel_Cargo(int network);
+		CargoClass const & Tunnel_Cargo(int network) const;
 		bool Owns_Prerequisite_Override(TechnoTypeClass const * type) const;
 		// How many objects of the type the house has in service, as the A*Quantity counts hold them.
 		int Active_Count(TechnoTypeClass const * type) const;
@@ -1100,6 +1118,7 @@ class HouseClass : public AbstractClass
 		Coord Starting_Coord_Or_Default(void) const;
 		bool Does_Enemy_Building_Exist(StructType) const;
 		void Harvested(int tiberium, TiberiumType slot);
+		void Store_Harvested(int tiberium, TiberiumType slot);
 		void Purified(int tiberium, TiberiumType slot);
 		void Apply_Academy(TechnoClass * techno) const;
 		int Self_Heal_Points(bool infantry) const;
@@ -1272,8 +1291,11 @@ class HouseClass : public AbstractClass
 		*/
 		HouseSet Allies;
 
-		// Nothing reads this timer; it stays for the save format.
+		// The DamageDelay timer of the Ares low-power wear (Degrade.Enabled); stock rules leave it unread.
 		CDTimerClass<FrameTimerClass> DamageTime;
+
+		// Degrades (Ares) from a campaign map's house section: 1 or 0 when written, -1 for the country's setting.
+		int Degrades;
 
 		/*
 		**	Team creation is done whenever this timer expires.

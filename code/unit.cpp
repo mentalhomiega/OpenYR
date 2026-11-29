@@ -113,6 +113,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "blit.h"
@@ -130,6 +131,7 @@
 #include "objectkeyrules.h"
 #include "draw.h"
 #include "drive.h"
+#include "economyrules.h"
 #include "emissive.h"
 #include "emissive_surface.h"
 #include "fog.h"
@@ -150,6 +152,7 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobosrules.h"
+#include "productionrules.h"
 #include "revent.h"
 #include "rules.h"
 #include "savestream.h"
@@ -1316,10 +1319,12 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		**	The refinery has told this harvester that it should begin the backup procedure
 		**	so that proper unloading may take place.
 		*/
-		case RADIO_BACKUP_NOW:
+		case RADIO_BACKUP_NOW: {
 			BASECLASS::Receive_Message(from, message, param);
-			if (!IsRotating && PrimaryFacing.Current() != DIR_E) {
-				Locomotion->Do_Turn(DirType(DIR_E));
+			BuildingClass const * dock = from != NULL ? from->As_BuildingClass() : NULL;
+			DirType const backup = dock != NULL ? dock->Dock_Unload_Dir() : DirType(DIR_E);
+			if (!IsRotating && PrimaryFacing.Current() != backup) {
+				Locomotion->Do_Turn(backup);
 			} else {
 				if (!Locomotion->Is_Moving()) {
 					TechnoClass	* whom = Contact_With_Whom();
@@ -1333,6 +1338,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				}
 			}
 			return(RADIO_ROGER);
+		}
 
 		/*
 		**	This message is sent by the passenger when it determines that it has
@@ -1752,7 +1758,7 @@ void UnitClass::Resolve_Crew_And_Crate_On_Death(bool no_crew, bool select)
 
 	if (EnteredByInfType == INFANTRY_NONE) {
 		if (!no_crew && Class->IsCrew) {
-			int const count = ObjectKeyRules::Pilot_Count(Class->SurvivorPilots, Class->Max_Passengers() == 0);
+			int const count = ObjectKeyRules::Pilots_Left(ObjectKeyRules::Pilot_Count(Class->SurvivorPilots, Class->Max_Passengers() == 0), PilotsKilled);
 			double const escape = ObjectKeyRules::Pilot_Escape_Fraction(Class->SurvivorPilotChance[ObjectKeyRules::Rank_Index(Veterancy.Is_Veteran(), Veterancy.Is_Elite())], Rule->CrewEscape);
 			for (int pilot = 0; pilot < count; pilot++) {
 				if (escape > Random_Double(0.0, 1.0)) {
@@ -2652,7 +2658,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 					Transmit_Message(RADIO_OVER_OUT, grinder);
 				}
 			}
-			if (grinder->Class->IsUnitAbsorb && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
+			if (grinder->Class->Absorbs_Units() && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
 				NavCom = NULL;
 				ArchiveTarget = NULL;
 				grinder->Absorb(this);
@@ -4216,7 +4222,12 @@ int UnitClass::Dump_Harvester_Load(void)
 				if (Class->IsToVeinHarvest) {
 					payee->Harvested_Weed(amount, slot);
 				} else {
-					payee->Harvested(amount, (TiberiumType)slot);
+					// The purifier bonus is paid to the bank even when the ore itself is stored (Ares Refinery.UseStorage).
+					if (building->Class->IsRefineryUseStorage) {
+						payee->Store_Harvested(amount, (TiberiumType)slot);
+					} else {
+						payee->Harvested(amount, (TiberiumType)slot);
+					}
 					payee->Purified(amount, (TiberiumType)slot);
 				}
 				DebugString("Harvester: frame %d %s unloads %d of ore type %d for %d credits\n", Frame, Class->Name(), amount, slot, payee->Credits - before);
@@ -4262,9 +4273,11 @@ int UnitClass::Unload_Harvester(void)
 		return(1);
 	}
 
-	if (PrimaryFacing.Current().As_Dir256() != DIR_E) {
+	BuildingClass const * dock = Contact_With_Whom() != NULL ? Contact_With_Whom()->As_BuildingClass() : NULL;
+	DirType const unload = dock != NULL ? dock->Dock_Unload_Dir() : DirType(DIR_E);
+	if (PrimaryFacing.Current().As_Dir256() != unload.As_Dir256()) {
 		if (!IsRotating) {
-			Locomotion->Do_Turn(DirType(DIR_E));
+			Locomotion->Do_Turn(unload);
 		}
 		return(5);
 	}
@@ -4416,9 +4429,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				IsHarvesting = false;
 				bool ok = false;
 				if (Class->IsToVeinHarvest) {
-					ok = Goto_Weed(Rule->TiberiumLongScan / CELL_LEPTON_W);
+					ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				} else {
-					ok = Goto_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W);
+					ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				}
 				if (ok) {
 					IsHarvesting = true;
@@ -4474,9 +4487,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 					Status = FINDHOME;
 					Cell cell;
 					if (Class->IsToHarvest) {
-						cell = Search_For_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						cell = Search_For_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					} else {
-						cell = Search_For_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						cell = Search_For_Weed(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					}
 					if (cell != CELL_NONE) {
 						ArchiveTarget = &Map[cell];
@@ -4486,9 +4499,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				} else {
 					bool ok;
 					if (Class->IsToHarvest) {
-						ok = Goto_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					} else {
-						ok = Goto_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					}
 					if (!ok && NavCom == NULL)	{
 						ArchiveTarget = NULL;
@@ -4524,7 +4537,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				**	A free refinery is reserved only when it is within reach. Otherwise the harvester drives
 				**	to the nearest refinery of any kind and waits there. A Chrono Miner always drives there.
 				*/
-				int const reach = (Class->IsTeleporter ? Rule->ChronoHarvTooFarDistance : Rule->HarvesterTooFarDistance) * CELL_LEPTON;
+				int const reach = ProductionRules::Type_Or_Rule(Class->HarvesterTooFarDistance, Class->IsTeleporter ? Rule->ChronoHarvTooFarDistance : Rule->HarvesterTooFarDistance) * CELL_LEPTON;
 				/*
 				**	Since the refinery said it was ok to load, establish radio
 				**	contact with the refinery and then await docking orders.
@@ -4959,7 +4972,7 @@ std::optional<MoveType> UnitClass::Building_Occupant_Verdict(ObjectClass * obj, 
 	 * UnitClass::CanReach (0x73F0A0, type flag 0x16AE) allows. A repair bay keeps its blocked columns closed
 	 * to it and is entered from the cells beside them.
 	 */
-	if (dir != FACING_NONE && bptr->Class->IsUnitAbsorb && Mission == MISSION_ENTER && obj == NavCom) {
+	if (dir != FACING_NONE && bptr->Class->Absorbs_Units() && Mission == MISSION_ENTER && obj == NavCom) {
 		skip = true;
 		return(std::nullopt);
 	}
@@ -7919,7 +7932,17 @@ void UnitClass::Explode(void)
 			for (int i = 0; i < Tiberiums.Count(); i++) {
 				power += Storage.Get_Amount(i) * Tiberiums[i]->Power;
 			}
-			Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
+			// Ares rules deal the blast through TiberiumExplosiveWarhead and its own CellSpread, and only a positive one.
+			if (!Are_Ares_Rules()) {
+				Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
+			} else {
+				if (Rule->TiberiumExplosiveAnim != NULL) {
+					new AnimClass(Rule->TiberiumExplosiveAnim, PositionCoord);
+				}
+				if (Rule->TiberiumExplosiveWarhead != NULL && power > 0) {
+					Explosion_Damage(PositionCoord, power, this, Rule->TiberiumExplosiveWarhead);
+				}
+			}
 		}
 
 		/*

@@ -143,6 +143,11 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 		}
 	}
 
+	DialogColors.Read(ini);
+	IsShowDebugCampaigns = ini.Get_Bool("UISettings", "ShowDebugCampaigns", IsShowDebugCampaigns);
+	IsShowSummary = ini.Get_Bool("UISettings", "ShowSummary", IsShowSummary);
+	CampaignListSize = ini.Get_Int("UISettings", "CampaignListSize", CampaignListSize);
+
 	// A missing section keeps its list; an empty one clears it.
 	if (ini.Is_Present("AdvancedCommandBar")) {
 		CommandBarButtons = Split_Button_List(ini.Get_String("AdvancedCommandBar", "ButtonList"));

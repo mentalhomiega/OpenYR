@@ -133,6 +133,14 @@ class HouseTypeClass : public AbstractTypeClass
 		 */
 		bool IsMultiplayPassive;
 
+		// RandomSelectionWeight (Ares): this country's share of a random country pick among the Multiplay=yes ones; 0 never.
+		int RandomSelectionWeight;
+		// AIRandomSelectionWeight (Ares): the same share for a computer player's country, below 0 for RandomSelectionWeight.
+		int AIRandomSelectionWeight;
+
+		// Degrades (Ares): 1 or 0 when written; -1 leaves low-power wear to all but MultiplayPassive countries.
+		int Degrades;
+
 		// CanBeDriven (Ares): 1 or 0 as the country says, or -1 to follow MultiplayPassive.
 		signed char CanBeDriven;
 

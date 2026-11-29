@@ -46,6 +46,7 @@ class DropListClass : public EditClass {
 	public:
 		DropListClass(int id, char * text, int max_len, TextPrintType flags, int x, int y, int w, int h, ShapeSet const * up, ShapeSet const * down);
 		virtual ~DropListClass(void) override {};
+		virtual UIControlKind Color_Kind(void) const override {return(UI_CONTROL_COMBOBOX);}
 
 		virtual LinkClass & Add(LinkClass & object) override;
 		virtual LinkClass & Add_Tail(LinkClass & object) override;
@@ -106,6 +107,7 @@ class TDropListClass : public EditClass {
 		TDropListClass(int id, char * text, int max_len, TextPrintType flags, int x, int y, int w, int h, ShapeSet const * up, ShapeSet const * down);
 		TDropListClass(TDropListClass<T> const & list);
 		virtual ~TDropListClass(void) override {};
+		virtual UIControlKind Color_Kind(void) const override {return(UI_CONTROL_COMBOBOX);}
 
 		T operator [] (int index) const {return(List[index]);};
 		T & operator [] (int index) {return(List[index]);};

@@ -1,0 +1,12 @@
+; Culling.RookieBelowHealth (Ares) on a conventional weapon, with the ares-culling mod, which also marks the rules as Ares rules. A
+; rookie GI (E1) whose CullGun has a Culling warhead that culls at any health stands 3 cells from an enemy MCV (AMCV). Expected:
+; the first DAMAGETRACE line for the MCV shows the hit forced and the strength going to 0, and the `where AMCV` line at 200 shows the
+; MCV gone. In rules without [ArmorTypes] the same gun takes 10 a hit and the MCV is still there at 200.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-culling.txt -Mods tests/autotest/ares-culling -Seconds 90 -Filter "DAMAGETRACE|AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 enemy AMCV 62 44
+42 damagetrace AMCV
+45 own E1 59 44
+200 where AMCV
+250 quit

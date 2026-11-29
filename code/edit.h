@@ -35,6 +35,7 @@
 #include "control.h"
 
 #include "dialog.hh"
+#include "uicolors.h"
 
 class EditClass : public ControlClass
 {
@@ -59,6 +60,9 @@ class EditClass : public ControlClass
 		void Set_Color (int color) { Color = color; }
 
 		void Set_Read_Only(int rdonly) {IsReadOnly = rdonly;}
+
+		// The kind of control the Ares Color.<kind>.* keys of the UI file treat this one as.
+		virtual UIControlKind Color_Kind(void) const {return(UI_CONTROL_EDIT);}
 
 	protected:
 

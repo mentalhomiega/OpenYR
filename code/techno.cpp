@@ -358,6 +358,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	BombHouse(NULL),
 	BombPlantFrame(0),
 	BombDetonateFrame(-1),
+	IsDeathBomb(false),
 	BombWeapon(NULL),
 	IsBerzerk(false),
 	BerzerkDuration(0),
@@ -383,6 +384,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	RockingSidewaysPerFrame(0.0),
 	RockingForwardsPerFrame(0.0),
 	EnteredByInfType(INFANTRY_NONE),
+	PilotsKilled(0),
 	Storage(),
 	Door(),
 	BarrelPitch(3),
@@ -1094,7 +1096,10 @@ int TechnoClass::Time_To_Build(void) const
 	*/
 	// gamemd stores the power ratio as a float32 truncated toward zero (TechnoClass::TimeToBuild, 0x6F4808).
 	// The zero-speed floor is gamemd's float32 0.01 (TechnoClass::TimeToBuild, 0x7F4E34), not the double.
-	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), Rule->LowPowerPenaltyModifier, Rule->MinLowPowerProductionSpeed, Rule->MaxLowPowerProductionSpeed);
+	double const penalty = ProductionRules::Type_Or_Rule(TClass->BuildTimeLowPowerPenalty, Rule->LowPowerPenaltyModifier);
+	double const min_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMinLowPower, Rule->MinLowPowerProductionSpeed);
+	double const max_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMaxLowPower, Rule->MaxLowPowerProductionSpeed);
+	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), penalty, min_speed, max_speed);
 
 	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
 	bool const naval = RTTI == RTTI_UNIT && TClass != NULL && TClass->IsNaval;
@@ -1108,7 +1113,8 @@ int TechnoClass::Time_To_Build(void) const
 			val *= multiple;
 		}
 	}
-	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall) {
+	// A wall with its own BuildTime.Speed keeps that time (Ares).
+	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall && TClass->BuildTimeSpeed < 0) {
 		val *= Rule->WallBuildSpeedCoefficient;
 	}
 	return(val);
@@ -1564,7 +1570,16 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 			}
 		}
 		if (icons != NULL) {
-			int const frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), IvanBombRules::Icon_Blocks(icons->Get_Count()), Rule->IvanIconFlickerRate, Frame);
+			int const blocks = IvanBombRules::Icon_Blocks(icons->Get_Count());
+			int frame;
+			if (IsDeathBomb) {
+				frame = IvanBombRules::Death_Bomb_Icon_Frame(icons->Get_Count());
+			} else if (BombWeapon != NULL && BombWeapon->IvanFlickerRate == 0) {
+				frame = IvanBombRules::Icon_Frame_Unflickered(Frame - BombPlantFrame, Bomb_Delay(), blocks);
+			} else {
+				int const flicker = BombWeapon != NULL ? ProductionRules::Type_Or_Rule(BombWeapon->IvanFlickerRate, Rule->IvanIconFlickerRate) : Rule->IvanIconFlickerRate;
+				frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), blocks, flicker, Frame);
+			}
 			if (frame >= 0) {
 				Draw_Shape(*LogicalSurface, *NormalDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}
@@ -2537,6 +2552,21 @@ double TechnoClass::Area_Modify(Cell const & cell) const
 }
 
 
+/// <summary>
+/// Whether this object treats the object given as an enemy when it picks a target, though the object is a civilian: one of a
+/// MultiplayPassive house, attacking an object of this object's house or an ally, while [CombatDamage] AutoRepel is set for a
+/// computer house or PlayerAutoRepel for a human one (Ares).
+/// </summary>
+bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
+{
+	if (!object->House->Class->IsMultiplayPassive || object->TarCom == NULL) {
+		return(false);
+	}
+	bool const repel = House->Is_Human_Player() ? Rule->IsPlayerAutoRepel : Rule->IsAutoRepel;
+	return(repel && House->Is_Ally(object->TarCom));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
@@ -2683,8 +2713,9 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 		return(false);
 	}
 
-	// A CivilianEnemy type is a target even when its owner is a neutral house (Ares).
-	if (Session.Type != GAME_NORMAL && object->House->Class->IsMultiplayPassive && !Session.Options.AttackNeutralUnits && !object->TClass->IsCivilianEnemy) {
+	// A CivilianEnemy type, or a civilian that AutoRepel turns on, is a target even when its owner is a neutral house (Ares).
+	if (Session.Type != GAME_NORMAL && object->House->Class->IsMultiplayPassive && !Session.Options.AttackNeutralUnits && !object->TClass->IsCivilianEnemy
+		&& !Is_Repelled_Civilian(object)) {
 		return(false);
 	}
 
@@ -2694,7 +2725,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	(TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
 	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
-		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive)) {
+		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)) {
 		bool capturable = false;
 		if (!House->Is_Human_Player() && Session.Type != GAME_NORMAL && RTTI == RTTI_INFANTRY && object->RTTI == RTTI_BUILDING) {
 			BuildingClass const * building = static_cast<BuildingClass const *>(object);
@@ -3788,8 +3819,16 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 {
 	if (AirstrikePlanes.empty()) return;
 
-	if (owner_lost && House != NULL && House->Is_Player_Control() && Rule->AirstrikeAbortSound != VOC_NONE) {
-		Sound_Effect(Rule->AirstrikeAbortSound);
+	// The designator's VoiceAirstrikeAbort comes first, then the aircraft type's (Ares); an empty one plays nothing.
+	VocType abort_sound = Rule->AirstrikeAbortSound;
+	AircraftTypeClass const * plane_type = AirstrikePlanes.front() != NULL ? AirstrikePlanes.front()->Class : NULL;
+	if (TClass->IsVoiceAirstrikeAbortSet) {
+		abort_sound = TClass->VoiceAirstrikeAbort;
+	} else if (plane_type != NULL && plane_type->IsVoiceAirstrikeAbortSet) {
+		abort_sound = plane_type->VoiceAirstrikeAbort;
+	}
+	if (owner_lost && House != NULL && House->Is_Player_Control() && abort_sound != VOC_NONE) {
+		Sound_Effect(abort_sound);
 	}
 
 	bool const out_of_ammo = std::any_of(AirstrikePlanes.begin(), AirstrikePlanes.end(), [](AircraftClass const * plane) { return plane->Ammo == 0; });
@@ -3801,7 +3840,7 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 		plane->Assign_Target(NULL);
 		plane->Assign_Destination(NULL, true);
 	}
-	AUTOTEST_LOG("airstrike abort %s planes %d owner lost %d sound %d\n", TClass->Name(), (int)AirstrikePlanes.size(), owner_lost ? 1 : 0, owner_lost ? (int)Rule->AirstrikeAbortSound : -1);
+	AUTOTEST_LOG("airstrike abort %s planes %d owner lost %d sound %d\n", TClass->Name(), (int)AirstrikePlanes.size(), owner_lost ? 1 : 0, owner_lost ? (int)abort_sound : -1);
 	Clear_Airstrike_Designation();
 	// The planes stay listed until each leaves (0x41DC80), which starts the recharge. A lost designator drops them all and has no recharge to run.
 	if (owner_lost) {
@@ -4152,7 +4191,7 @@ void TechnoClass::AI(void)
 			Play_If_In_Range((VocType)sound, Center_Coord(), &BombSound, true);
 		}
 		// A bomb on an object that is off the map, such as a soldier in a transport, waits and goes off once the object is back (TechnoClass::Update, 0x6F9E50).
-		if (Frame > BombDetonateFrame && !IsInLimbo) {
+		if (!IsDeathBomb && Frame > BombDetonateFrame && !IsInLimbo) {
 			Detonate_Bomb();
 			if (!IsActive) {
 				return;
@@ -4205,8 +4244,20 @@ void TechnoClass::AI(void)
 					FlashCount = flash;
 				}
 			}
+			if (rank > CurrentRank) {
+				Convert_On_Promotion(rank);
+			}
 		}
-		CurrentRank = rank;
+		// The rank after any Promote.*Experience, so a rank taken back is no new promotion and no second change.
+		int const reached = Veterancy.Rank();
+		if (TClass->IsPromoteIncludePassengers && (CurrentRank != -1 || reached > 0)) {
+			Cargo.For_Each_Attached([reached](FootClass * passenger) {
+				if (passenger->TClass->IsTrainable) {
+					passenger->Veterancy.Set_Rank(reached);
+				}
+			});
+		}
+		CurrentRank = reached;
 	}
 
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
@@ -4435,9 +4486,16 @@ void TechnoClass::AI(void)
 	TechnoTypeClass const * tclass = TClass;
 	if (tclass->IsDamageSparks && HealthRatio < Rule->ConditionYellow && HeightAGL > -10) {
 		DynamicVectorClass<ParticleSystemTypeClass const *> sparks;
-		for (int i = 0; i < tclass->DamageParticleSystems.Count(); i++) {
-			if (tclass->DamageParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SPARK) {
-				sparks.Add(tclass->DamageParticleSystems[i]);
+		if (tclass->DamageSparksParticleSystems.Count() > 0) {
+			// DamageSparksParticleSystems (Ares) replaces the Spark systems of DamageParticleSystems.
+			for (int i = 0; i < tclass->DamageSparksParticleSystems.Count(); i++) {
+				sparks.Add(tclass->DamageSparksParticleSystems[i]);
+			}
+		} else {
+			for (int i = 0; i < tclass->DamageParticleSystems.Count(); i++) {
+				if (tclass->DamageParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SPARK) {
+					sparks.Add(tclass->DamageParticleSystems[i]);
+				}
 			}
 		}
 
@@ -4654,6 +4712,24 @@ bool TechnoClass::Is_Cloak_Suppressed(void) const
 
 
 /// <summary>
+/// Whether this object may not cloak itself now, whatever its Cloakable or CLOAK ability: a Cloakable.Deployed soldier
+/// that is not deployed, or a Cloakable.Powered structure without power (Ares). A cloak generator's cover still applies.
+/// </summary>
+bool TechnoClass::Is_Self_Cloak_Blocked(void) const
+{
+	if (RTTI == RTTI_INFANTRY) {
+		InfantryClass const * soldier = static_cast<InfantryClass const *>(this);
+		return(soldier->Class->IsCloakableDeployed && !soldier->Is_Deployed());
+	}
+	if (RTTI == RTTI_BUILDING) {
+		BuildingClass const * building = static_cast<BuildingClass const *>(this);
+		return(building->Class->IsCloakablePowered && !building->Is_Powered_On());
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Should this object drop its cloak?
 /// An object that has lost the right to stay hidden -- because it may no longer recloak, is
 /// not a cloaking type at all, or has been immobilized -- must decloak, unless it carries
@@ -4664,6 +4740,9 @@ bool TechnoClass::Should_Uncloak(void) const
 {
 	if (!TClass->IsCloakAllowed) {
 		return(true);
+	}
+	if (Is_Self_Cloak_Blocked()) {
+		return(!Map[Center_Coord().As_Cell()].Is_Cloaked(House));
 	}
 	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
 	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
@@ -4693,6 +4772,9 @@ bool TechnoClass::Should_Uncloak(void) const
 bool TechnoClass::Is_Ready_To_Cloak(void) const
 {
 	if (!TClass->IsCloakAllowed) {
+		return(false);
+	}
+	if (Is_Self_Cloak_Blocked() && !Map[Center_Coord().As_Cell()].Is_Cloaked(House)) {
 		return(false);
 	}
 
@@ -5450,7 +5532,10 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 	// only sonic and magnetron waves.
 	if (RTTI == RTTI_BUILDING) {
 		BuildingClass const * building = (BuildingClass const *)this;
-		if (Rule->PrismType != NULL && building->Class == Rule->PrismType) {
+		if (building->Uses_Ares_Prism() && building->Is_Prism_Firer()) {
+			beam->IsSupported = building->SupportingPrisms > 0;
+			beam->Thickness = 3 + building->PrismBeamBoost;
+		} else if (building->Is_Prism_Firer()) {
 			beam->Thickness = 3;
 			if (building->SupportingPrisms > 0) {
 				beam->IsSupported = true;
@@ -5949,12 +6034,12 @@ void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass con
 	// As TechnoClass::Fire (0x6FDD50): a temporal warhead's beam takes ChronoBeamColor. A laser or bolt weapon makes no radiation beam.
 	if (weapon->IsRadBeam && !weapon->IsLaser && !weapon->IsElectricBolt) {
 		bool const temporal = weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsTemporal;
-		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), weapon->HasBeamColor ? weapon->BeamColor : (temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), Rad_Beam_Color(weapon, House, temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	// An eruption weapon throws arching beams to the cells around the firer, as many cells out as the warhead's whole CellSpread (TechnoClass::Fire, 0x6FDD50).
 	if (weapon->IsRadEruption && !weapon->IsLaser && !weapon->IsElectricBolt && !weapon->IsRadBeam && weapon->WarheadPtr != NULL) {
-		RadBeamClass::Fire_Eruption(Center_Coord(), (int)weapon->WarheadPtr->CellSpread, weapon->HasBeamColor ? weapon->BeamColor : Rule->RadColor, weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire_Eruption(Center_Coord(), (int)weapon->WarheadPtr->CellSpread, Rad_Beam_Color(weapon, House, Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	/*
@@ -6176,7 +6261,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 
 	LastFireFrame = Frame;
 	BurstIndex++;
-	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * Rule->BerserkROFMultiplier) : Rearm_Delay(which);
+	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * ProductionRules::Type_Or_Rule(TClass->BerserkROFMultiplier, Rule->BerserkROFMultiplier)) : Rearm_Delay(which);
 	ChargeTurretDelay = (int)Arm;
 	BurstIndex %= weapon->Burst;
 
@@ -7386,11 +7471,9 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		}
 		if (percent == 0) {
 			damage = 0;
-			return(RESULT_NONE);
+			return(true);
 		}
-		int const basis = percent > 0 ? TClass->MaxStrength : Strength;
-		int const share = (int)((double)basis * (percent < 0 ? -percent : percent) / 100.0);
-		damage = negative ? -share : share;
+		damage = WarheadRules::Relative_Damage(percent, TClass->MaxStrength, Strength, negative);
 	}
 
 	// A vehicle in its bunker is hurt only by PenetratesBunker warheads, which leave the bunker
@@ -7592,7 +7675,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
 		bool const ally = source != NULL && House->Is_Ally(source->House);
-		if (!ally && !Is_Immune_To_Psionics() && RTTI != RTTI_BUILDING) {
+		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			BerzerkDuration = Modify_Damage(damage, warhead, TClass->Armor, distance);
 			if (!IsBerzerk) {
 				IsBerzerk = true;
@@ -7684,6 +7767,63 @@ void TechnoClass::Spawn_Death_Debris(void)
 }
 
 
+/// <summary>
+/// Whether a hit by a Culling warhead from this firer kills this object outright: its health is below the warhead's
+/// Culling.*BelowHealth threshold for the firer's veterancy, and the firer's Culling.*Chance roll succeeds. A chance
+/// below 100 draws from the synchronized random number generator, so only game logic may ask.
+/// </summary>
+bool TechnoClass::Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const
+{
+	if (Strength <= 0) {
+		return(false);
+	}
+	int const rank = ObjectKeyRules::Rank_Index(firer->Veterancy.Is_Veteran(), firer->Veterancy.Is_Elite());
+	if (!ObjectKeyRules::Culling_Health_Reached(HealthRatio, warhead->CullingBelowHealth[rank], Rule->ConditionRed, Rule->ConditionYellow)) {
+		return(false);
+	}
+	int const chance = warhead->CullingChance[rank];
+	if (ObjectKeyRules::Culling_Needs_Roll(chance)) {
+		return(Percent_Chance(chance));
+	}
+	return(chance > 0);
+}
+
+
+/// <summary>
+/// Changes this infantryman, vehicle or aircraft into its type's Promote.EliteType when it has become elite, or its
+/// Promote.VeteranType when it has become a veteran, then adds the old type's matching Promote.*Experience (Ares). A
+/// rookie that becomes elite at once takes only the elite change. Nothing changes when the new type has another
+/// locomotor, or holds less passenger space than this object's passengers take.
+/// </summary>
+/// <param name="rank">The rank reached: 1 for veteran, 2 for elite.</param>
+void TechnoClass::Convert_On_Promotion(int rank)
+{
+	TechnoTypeClass const * to = rank == 2 ? TClass->PromoteEliteType : TClass->PromoteVeteranType;
+	double const experience = rank == 2 ? TClass->PromoteEliteExperience : TClass->PromoteVeteranExperience;
+	if (to == NULL || to->MaxPassengers < Cargo.Total_Size()) {
+		return;
+	}
+
+	bool converted = false;
+	switch (RTTI) {
+		case RTTI_UNIT:
+			converted = static_cast<UnitClass *>(this)->Convert_To(static_cast<UnitTypeClass const *>(to));
+			break;
+		case RTTI_INFANTRY:
+			converted = static_cast<InfantryClass *>(this)->Convert_To(static_cast<InfantryTypeClass const *>(to));
+			break;
+		case RTTI_AIRCRAFT:
+			converted = static_cast<AircraftClass *>(this)->Convert_To(static_cast<AircraftTypeClass const *>(to));
+			break;
+		default:
+			break;
+	}
+	if (converted && experience != 0.0) {
+		Veterancy.Experience = std::max(0.0, Veterancy.Experience + experience);
+	}
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Take_Damage -- Records damage assessed to this object.                       *
  *                                                                                             *
@@ -7733,6 +7873,15 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply, shield_took_all)) {
 		trace("refused");
 		return(RESULT_NONE);
+	}
+
+	// Under Ares rules a Culling warhead on any weapon kills a victim already below its firer's threshold, when the hit
+	// would hurt it. A squid's grapple culls on its own, so its hits are left alone here.
+	if (!negative && damage > 0 && warhead != NULL && warhead->IsCulling && source != NULL && source != ParasiteEatingMe && Are_Ares_Rules() && !TClass->IsImmune) {
+		if (Modify_Damage(damage, warhead, TClass->Armor, distance) > 0 && Is_Culled_By(warhead, source)) {
+			damage = Strength;
+			forced = true;
+		}
 	}
 
 	// A Phobos Unkillable effect leaves an object that the hit would kill with 1 point of strength and takes the hit away.
@@ -7955,9 +8104,16 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				DynamicVectorClass<ParticleSystemTypeClass const *> systems;
 				systems.Set_Growth_Step(10);
 
-				for (int index = TClass->DamageParticleSystems.Count() - 1; index >= 0; index--) {
-					if (TClass->DamageParticleSystems[index]->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
-						systems.Add(TClass->DamageParticleSystems[index]);
+				if (TClass->DamageSmokeParticleSystems.Count() > 0) {
+					// DamageSmokeParticleSystems (Ares) replaces the Smoke systems of DamageParticleSystems.
+					for (int index = TClass->DamageSmokeParticleSystems.Count() - 1; index >= 0; index--) {
+						systems.Add(TClass->DamageSmokeParticleSystems[index]);
+					}
+				} else {
+					for (int index = TClass->DamageParticleSystems.Count() - 1; index >= 0; index--) {
+						if (TClass->DamageParticleSystems[index]->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
+							systems.Add(TClass->DamageParticleSystems[index]);
+						}
 					}
 				}
 
@@ -9640,8 +9796,13 @@ void TechnoClass::Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weap
 	BombPlantFrame = Frame;
 	BombWeapon = weapon;
 	BombDetonateFrame = Frame + Bomb_Delay();
+	IsDeathBomb = weapon != NULL && (House->Is_Ally(BombHouse) ? weapon->IsIvanDeathBombOnAllies : weapon->IsIvanDeathBomb);
 	if (AutoTest_Active()) {
-		DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, goes off at frame %d\n", TClass->Name(), planter->TClass->Name(), weapon != NULL ? weapon->Name() : "no weapon", Frame, BombDetonateFrame);
+		if (IsDeathBomb) {
+			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, a death bomb\n", TClass->Name(), planter->TClass->Name(), weapon->Name(), Frame);
+		} else {
+			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, goes off at frame %d\n", TClass->Name(), planter->TClass->Name(), weapon != NULL ? weapon->Name() : "no weapon", Frame, BombDetonateFrame);
+		}
 	}
 	if (BombHouse->Is_Player_Control()) {
 		int const sound = weapon != NULL && weapon->IvanAttachSound != WeaponTypeClass::IVAN_SOUND_UNSET ? weapon->IvanAttachSound : Rule->BombAttachSound;
@@ -9660,10 +9821,14 @@ int TechnoClass::Bomb_Delay(void) const
 
 
 /// <summary>
-/// Can the player set off the bomb on this object by hand: the planting weapon's IvanBomb.CanDetonateTimeBomb, or CanDetonateTimeBomb?
+/// Can the player set off the bomb on this object by hand: the planting weapon's IvanBomb.CanDetonateTimeBomb, or
+/// CanDetonateTimeBomb, and for a death bomb IvanBomb.CanDetonateDeathBomb or CanDetonateDeathBomb (TechnoClass::MouseOverObject, 0x6FFEC0)?
 /// </summary>
 bool TechnoClass::Can_Detonate_Bomb(void) const
 {
+	if (IsDeathBomb) {
+		return(BombWeapon != NULL && BombWeapon->IvanCanDetonateDeathBomb >= 0 ? BombWeapon->IvanCanDetonateDeathBomb != 0 : Rule->IsCanDetonateDeathBomb);
+	}
 	return(BombWeapon != NULL && BombWeapon->IvanCanDetonateTimeBomb >= 0 ? BombWeapon->IvanCanDetonateTimeBomb != 0 : Rule->IsCanDetonateTimeBomb);
 }
 
@@ -9714,6 +9879,7 @@ void TechnoClass::Disarm_Bomb(void)
 	BombHouse = NULL;
 	BombWeapon = NULL;
 	BombDetonateFrame = -1;
+	IsDeathBomb = false;
 	BombSound.Stop();
 	BombSound.Clear();
 }
@@ -10138,9 +10304,18 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
  *=============================================================================================*/
 void TechnoClass::Kill_Cargo(TechnoClass * source)
 {
-	while (Cargo.Is_Something_Attached()) {
-		Cargo.Attached_Object()->Remove_From_Team();
-		FootClass * foot = Cargo.Detach_Object();
+	Kill_All_In(Cargo, source);
+}
+
+
+/// <summary>
+/// Destroys every object in the hold and their own cargo, crediting the kills to source.
+/// </summary>
+void TechnoClass::Kill_All_In(CargoClass & cargo, TechnoClass * source)
+{
+	while (cargo.Is_Something_Attached()) {
+		cargo.Attached_Object()->Remove_From_Team();
+		FootClass * foot = cargo.Detach_Object();
 		if (foot != NULL) {
 			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
 				DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
@@ -11594,8 +11769,11 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 	ShapeSet const * pips2 = (ShapeSet const *)Class_Of()->Pip2Shapes;
 
 	// A structure on the Tiberium scale, a refinery or a silo, shows no pips and no group number
-	// (TechnoClass::DrawPipScalePips, 0x709A90).
+	// (TechnoClass::DrawPipScalePips, 0x709A90). Under Ares rules one that stores ore shows how full it is.
 	if (RTTI == RTTI_BUILDING && TClass->PipScale == PIPSCALE_TIBERIUM) {
+		if (((BuildingClass const *)this)->Shows_Storage_Pips()) {
+			Draw_Tiberium_Pips(xy, offset, pip_shapes, rect);
+		}
 		return;
 	}
 
@@ -11710,10 +11888,11 @@ void TechnoClass::Draw_Passenger_Pips(Point2D const & xy, Point2D const & offset
 	int const count = std::max(Class_Of()->Max_Pips(), 0);
 	std::vector<int> slots(count, PIP_EMPTY);
 	bool const absorber = RTTI == RTTI_BUILDING && ((BuildingClass const *)this)->Class->Is_Absorber();
+	CargoClass const & held = absorber ? ((BuildingClass const *)this)->Held_Cargo() : Cargo;
 
-	ObjectClass const * object = Cargo.Attached_Object();
-	int last = absorber ? 0 : Cargo.Total_Size() - 1;
-	for (int passengers = 0; object != NULL && passengers < Cargo.How_Many(); passengers++, object = object->Next) {
+	ObjectClass const * object = held.Attached_Object();
+	int last = absorber ? 0 : held.Total_Size() - 1;
+	for (int passengers = 0; object != NULL && passengers < held.How_Many(); passengers++, object = object->Next) {
 		int const shape = object->RTTI == RTTI_INFANTRY ? (int)((InfantryClass const *)object)->Class->Pip : (object->RTTI == RTTI_UNIT ? 5 : 1);
 		if (absorber) {
 			if (last < count) slots[last] = object->RTTI == RTTI_INFANTRY ? shape : (object->RTTI == RTTI_UNIT ? 4 : 1);
@@ -12522,6 +12701,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BombHouse);
 	stream.Serialize(BombPlantFrame);
 	stream.Serialize(BombDetonateFrame);
+	stream.Serialize(IsDeathBomb);
 	stream.Serialize(BombWeapon);
 	stream.Serialize(IsBerzerk);
 	stream.Serialize(BerzerkDuration);
@@ -12549,6 +12729,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RockingSidewaysPerFrame);
 	stream.Serialize(RockingForwardsPerFrame);
 	stream.Serialize(EnteredByInfType);
+	stream.Serialize(PilotsKilled);
 	stream.Serialize(Storage);
 	stream.Serialize(Door);
 	stream.Serialize(BarrelPitch);
@@ -13007,6 +13188,22 @@ bool TechnoClass::Is_Immune_To_Radiation(void) const
 
 
 /// <summary>
+/// Whether Ares tiberium damage spares this object: its type's TiberiumProof, which is yes by default for all but infantry,
+/// or the TIBERIUM_PROOF veteran ability.
+/// </summary>
+bool TechnoClass::Is_Tiberium_Proof(void) const
+{
+	if (Has_Ability(ABILITY_TIBERIUM_PROOF)) {
+		return(true);
+	}
+	if (TClass->TiberiumProof >= 0) {
+		return(TClass->TiberiumProof != 0);
+	}
+	return(RTTI != RTTI_INFANTRY);
+}
+
+
+/// <summary>
 /// Can temporal weapons warp this object? A veteran ability (Ares UNWARPABLE) works as Warpable=no.
 /// </summary>
 bool TechnoClass::Is_Warpable(void) const
@@ -13042,6 +13239,19 @@ bool TechnoClass::Is_Immune_To_Psionic_Weapons(void) const
 bool TechnoClass::Is_Immune_To_Psionics(void) const
 {
 	return(TClass->IsImmuneToPsionics || Has_Ability(ABILITY_PSIONICS_IMMUNE));
+}
+
+
+/// <summary>
+/// Is this object out of reach of Psychedelic=yes warheads? A type's ImmuneToBerserk decides when set; otherwise
+/// the object is immune exactly when it is immune to psionics (Ares).
+/// </summary>
+bool TechnoClass::Is_Immune_To_Berserk(void) const
+{
+	if (TClass->IsImmuneToBerserkSet) {
+		return(TClass->IsImmuneToBerserk);
+	}
+	return(Is_Immune_To_Psionics());
 }
 
 
@@ -13920,6 +14130,27 @@ void TechnoClass::Scatter_Incoming_Infantry(void) const
 }
 
 
+// Plays the line for an object the local player has just detected, when the rules are Ares rules. The line is
+// EVA_CloakedUnitDetected or EVA_SubterraneanUnitDetected; stock evamd.ini has neither, so nothing is said without a mod's entry.
+// A kind of line waits for its [AudioVisual] speak delay after it plays. The frames are local to this machine and never saved.
+static void Announce_Detected(DetectedType detected)
+{
+	if (!Are_Ares_Rules()) {
+		return;
+	}
+	bool const underground = detected == DETECTED_SUBTERRANEAN;
+	double const minutes = underground ? Rule->SubterraneanSpeakDelay : Rule->StealthSpeakDelay;
+	static int lastspoken[2] = {-1, -1};
+	int & last = lastspoken[underground ? 1 : 0];
+	// A frame count that has gone backwards belongs to an earlier game.
+	if (last >= 0 && last <= Frame && Frame - last < Options.Normalize_Delay(int(TICKS_PER_MINUTE * minutes))) {
+		return;
+	}
+	last = Frame;
+	Speak_Eva(underground ? "EVA_SubterraneanUnitDetected" : "EVA_CloakedUnitDetected");
+}
+
+
 /// <summary>
 /// Keeps this object's blip in the right place on the radar.
 /// This routine is called as the object moves about. It works out where the object now
@@ -13949,9 +14180,12 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 
 	if (detected != DETECTED_NONE) {
 		// Gamemd raises this for any sensed object, whoever owns it; only a foot object inside a tube is skipped.
-		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7).
-		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST)) {
-			Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
+		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7); Ares rules add one.
+		// SensorArray.Warn=no (Ares) keeps the event off, though the object still shows.
+		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST) && (TClass->IsSensorWarn || !Are_Ares_Rules())) {
+			if (Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell())) {
+				Announce_Detected(detected);
+			}
 		}
 	}
 

@@ -35,6 +35,7 @@ A value that names text is a label of the game's [string table](/formats/csf/). 
 | `LS800BkgdPal=` | The palette file the 800 by 600 picture is drawn with. The 640 by 480 picture uses its side's loading palette instead. |
 | `LS800BriefLocX=`, `LS800BriefLocY=` | Where the loading briefing's top-left corner sits, in pixels right of and below the picture's top-left corner. Each is `0` when omitted. |
 | `LS640BriefLocX=`, `LS640BriefLocY=` | The same position for the picture on a screen 640 pixels wide. |
+| `LoadScreenText.Color=` | A scheme from the rules `[Colors]` section for the title bar and briefing text, in place of the campaign's color. A name that matches no scheme is ignored. An Ares key; [Loading screens](/systems/loading-screens/) gives the color without it. |
 
 [Loading screens](/systems/loading-screens/#a-campaign-mission) covers where the picture and the texts appear, their color, and the older screen a mission shows when its picture or palette is missing.
 

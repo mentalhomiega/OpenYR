@@ -1,0 +1,14 @@
+; IvanBomb.CanDetonateDeathBomb=yes (Ares) over CanDetonateDeathBomb=no, with the mod in tests/autotest/ares-death-bomb-detonate.
+; The player's GI (E1) plants a death bomb on the player's own Grizzly (MTNK) at 56,40. With only the Grizzly selected, the probe
+; of its own cell shows the detonate action, and the click sets the bomb off.
+; Expected: "bomb planted on MTNK ... a death bomb"; at frame 200 "action MTNK on MTNK: Detonate"; after the click at frame 210,
+; "bomb on MTNK goes off ... damage 77". Without the weapon's key, the probe shows another action and the click sets nothing off.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-death-bomb-detonate.txt -Mods src-agent31/tests/autotest/ares-death-bomb-detonate -Seconds 60 -Filter "AUTOTEST bomb|AUTOTEST   action|AUTOTEST strike|Exception"
+30 command CenterBase
+100 own E1 56 36
+101 own MTNK 56 40
+110 strike E1 56 40
+180 select MTNK
+200 action MTNK 56 40
+210 clickon MTNK 56 40
+300 quit

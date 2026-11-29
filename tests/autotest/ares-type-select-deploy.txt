@@ -1,0 +1,16 @@
+; TypeSelectUseDeploy (Ares, default yes) under Ares rules, with the overlay ares-type-select-deploy.ini. The player has a Slave
+; Miner (SMIN) and a deployed Slave Miner refinery (YAREFN) in view. The miner alone is selected, then type select runs twice, the
+; second press widening it to the whole map. Expected: the `selected` line after it lists both SMIN and YAREFN. Without the
+; overlay, in stock rules, it lists the SMIN only.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-type-select-deploy.txt -Country 9 -Seconds 40 -Filter "AUTOTEST   selected|Exception"
+10 rules ares-type-select-deploy.ini
+30 command CenterBase
+35 reveal
+40 own SMIN 60 44
+42 own YAREFN 64 40
+60 select SMIN
+61 selected
+70 command SelectType
+71 command SelectType
+72 selected
+100 quit

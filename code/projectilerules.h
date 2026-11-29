@@ -45,6 +45,18 @@ namespace ProjectileRules
 		return(solid_leptons > 0 && projectile_height < solid_leptons);
 	}
 
+	// The frame of a Rotates=yes projectile's image to draw (Ares AnimLength): AnimLength frames follow each other for each of the
+	// 32 facings, and the animation steps once every AnimRate game frames. A length of 1 is the stock frame per facing, and an
+	// AnimRate of 0 holds the first frame of the facing.
+	inline int Rotating_Frame(int facing, int anim_length, int anim_rate, int game_frame)
+	{
+		if (anim_length <= 1) {
+			return(facing);
+		}
+		int const step = anim_rate > 0 ? game_frame / anim_rate : 0;
+		return(facing * anim_length + step % anim_length);
+	}
+
 	// The cells an Airburst projectile without AirburstSpread targets with its AirburstWeapon, in the order the stock game
 	// does: the eight neighbours of the cell it burst over from north clockwise, then that cell.
 	inline std::vector<std::pair<int, int>> Airburst_Stock_Offsets()

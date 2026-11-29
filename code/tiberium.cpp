@@ -27,6 +27,7 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
+#include "warhead.h"
 
 #include <algorithm>
 #include <optional>
@@ -55,6 +56,15 @@ TiberiumClass::TiberiumClass(char const * ininame) :
 	Power(0),
 	Color(0),
 	Debris(),
+	DebrisChance(33),
+	ExplosionDamage(-1),
+	ExplosionWarhead(NULL),
+	ContactDamage(-1),
+	ContactWarhead(NULL),
+	HealDelay(-1.0),
+	HealStep(-1),
+	HealIStep(-1),
+	HealUStep(-1),
 	Overlay(NULL),
 	FrameCount(0),
 	Variety(0),
@@ -109,6 +119,15 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 		Power = ini.Get_Int(IniName, "Power", Power);
 		Color = ini.Get_Scheme_Index(IniName, "Color", Color);
 		Debris = TGet_TypeList<AnimTypeClass>(ini, IniName, "Debris", Debris);
+		DebrisChance = ini.Get_Int(IniName, "Debris.Chance", DebrisChance);
+		ExplosionDamage = ini.Get_Int(IniName, "ExplosionDamage", ExplosionDamage);
+		ExplosionWarhead = TGet_Class(ini, IniName, "ExplosionWarhead", ExplosionWarhead);
+		ContactDamage = ini.Get_Int(IniName, "Damage", ContactDamage);
+		ContactWarhead = TGet_Class(ini, IniName, "Warhead", ContactWarhead);
+		HealDelay = ini.Get_Float(IniName, "Heal.Delay", HealDelay);
+		HealStep = ini.Get_Int(IniName, "Heal.Step", HealStep);
+		HealIStep = ini.Get_Int(IniName, "Heal.IStep", HealIStep);
+		HealUStep = ini.Get_Int(IniName, "Heal.UStep", HealUStep);
 
 		switch (ini.Get_Int(IniName, "Image", -1)) {
 			case -1:
@@ -250,6 +269,15 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Power);
 	stream.Serialize(Color);
 	stream.Serialize(Debris);
+	stream.Serialize(DebrisChance);
+	stream.Serialize(ExplosionDamage);
+	stream.Serialize(ExplosionWarhead);
+	stream.Serialize(ContactDamage);
+	stream.Serialize(ContactWarhead);
+	stream.Serialize(HealDelay);
+	stream.Serialize(HealStep);
+	stream.Serialize(HealIStep);
+	stream.Serialize(HealUStep);
 	stream.Serialize(Overlay);
 	stream.Serialize(FrameCount);
 	stream.Serialize(Variety);
@@ -280,6 +308,14 @@ void TiberiumClass::Detach(AbstractClass const * target, bool all)
 
 	if (Overlay == target) {
 		Overlay = NULL;
+	}
+
+	if (ExplosionWarhead == target) {
+		ExplosionWarhead = NULL;
+	}
+
+	if (ContactWarhead == target) {
+		ContactWarhead = NULL;
 	}
 }
 

@@ -119,6 +119,10 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IvanDetonateOnSell(-1),
 	IvanDestroysBridges(-1),
 	IvanCanDetonateTimeBomb(-1),
+	IsIvanDeathBomb(false),
+	IsIvanDeathBombOnAllies(false),
+	IvanCanDetonateDeathBomb(-1),
+	IvanFlickerRate(-1),
 	IvanImageData(NULL),
 	IvanImageLooked(false),
 	OpenToppedAnim(NULL),
@@ -162,7 +166,10 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsRailgun(false),
 	IsDetachedRailgun(false),
 	BoltColorMask(0),
+	HasBoltParticleSystem(false),
+	BoltParticleSystem(NULL),
 	HasBeamColor(false),
+	IsBeamHouseColor(false),
 	BeamDuration(-1),
 	BeamAmplitude(-1.0),
 	LaserThickness(1),
@@ -170,6 +177,7 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	WaveColor{},
 	HasWaveIntensity(false),
 	WaveIntensity{},
+	IsWaveHouseColor(false),
 	WaveReverseVehicles(-1),
 	WaveReverseBuildings(-1),
 	WaveReverseInfantry(-1),
@@ -326,6 +334,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			IvanImageData = NULL;
 			IvanImageLooked = false;
 		}
+		IvanFlickerRate = ini.Get_Int(IniName, "IvanBomb.FlickerRate", IvanFlickerRate);
 		if (ini.Is_Present(IniName, "IvanBomb.Detachable")) {
 			IvanDetachable = ini.Get_Bool(IniName, "IvanBomb.Detachable", true) ? 1 : 0;
 		}
@@ -337,6 +346,11 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		if (ini.Is_Present(IniName, "IvanBomb.CanDetonateTimeBomb")) {
 			IvanCanDetonateTimeBomb = ini.Get_Bool(IniName, "IvanBomb.CanDetonateTimeBomb", false) ? 1 : 0;
+		}
+		IsIvanDeathBomb = ini.Get_Bool(IniName, "IvanBomb.DeathBomb", IsIvanDeathBomb);
+		IsIvanDeathBombOnAllies = ini.Get_Bool(IniName, "IvanBomb.DeathBombOnAllies", IsIvanDeathBombOnAllies);
+		if (ini.Is_Present(IniName, "IvanBomb.CanDetonateDeathBomb")) {
+			IvanCanDetonateDeathBomb = ini.Get_Bool(IniName, "IvanBomb.CanDetonateDeathBomb", false) ? 1 : 0;
 		}
 		OpenToppedAnim = TGet_Class(ini, IniName, "OpenToppedAnim", OpenToppedAnim);
 		OccupantAnim = TGet_Class(ini, IniName, "OccupantAnim", OccupantAnim);
@@ -370,10 +384,19 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			BoltColor[2] = ini.Get_RGBClass(IniName, "Bolt.Color3", BoltColor[2]);
 			BoltColorMask |= 4;
 		}
+		if (ini.Is_Present(IniName, "Bolt.ParticleSystem")) {
+			char sparks[64] = "";
+			ini.Get_String(IniName, "Bolt.ParticleSystem", "", sparks, sizeof(sparks));
+			// "none" starts no system, where From_Name would make a type of that name.
+			ParticleSystemType const system = stricmp(sparks, "none") == 0 ? PARTSYS_NONE : ParticleSystemTypeClass::From_Name(sparks);
+			BoltParticleSystem = (system != PARTSYS_NONE) ? ParticleSystemTypes[system] : NULL;
+			HasBoltParticleSystem = true;
+		}
 		if (ini.Is_Present(IniName, "Beam.Color")) {
 			BeamColor = ini.Get_RGBClass(IniName, "Beam.Color", BeamColor);
 			HasBeamColor = true;
 		}
+		IsBeamHouseColor = ini.Get_Bool(IniName, "Beam.IsHouseColor", IsBeamHouseColor);
 		IsLobber = ini.Get_Bool(IniName, "Lobber", IsLobber);
 
 		LaserInnerColor = ini.Get_RGBClass(IniName, "LaserInnerColor", LaserInnerColor);
@@ -391,6 +414,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(IniName, "Wave.Intensity")) {
 			HasWaveIntensity = ObjectKeyRules::Parse_Triplet(ini.Get_String(IniName, "Wave.Intensity"), WaveIntensity);
 		}
+		IsWaveHouseColor = ini.Get_Bool(IniName, "Wave.IsHouseColor", IsWaveHouseColor);
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstVehicles")) WaveReverseVehicles = ini.Get_Bool(IniName, "Wave.ReverseAgainstVehicles", false) ? 1 : 0;
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstBuildings")) WaveReverseBuildings = ini.Get_Bool(IniName, "Wave.ReverseAgainstBuildings", false) ? 1 : 0;
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstInfantry")) WaveReverseInfantry = ini.Get_Bool(IniName, "Wave.ReverseAgainstInfantry", false) ? 1 : 0;
@@ -722,18 +746,26 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IvanDetonateOnSell);
 	stream.Serialize(IvanDestroysBridges);
 	stream.Serialize(IvanCanDetonateTimeBomb);
+	stream.Serialize(IsIvanDeathBomb);
+	stream.Serialize(IsIvanDeathBombOnAllies);
+	stream.Serialize(IvanCanDetonateDeathBomb);
+	stream.Serialize(IvanFlickerRate);
 	stream.Serialize(IsDetachedRailgun);
 	stream.Serialize(BoltColorMask);
 	stream.Serialize(BoltColor[0]);
 	stream.Serialize(BoltColor[1]);
 	stream.Serialize(BoltColor[2]);
+	stream.Serialize(HasBoltParticleSystem);
+	stream.Serialize(BoltParticleSystem);
 	stream.Serialize(HasBeamColor);
 	stream.Serialize(BeamColor);
+	stream.Serialize(IsBeamHouseColor);
 	stream.Serialize(BeamDuration);
 	stream.Serialize(BeamAmplitude);
 	stream.Serialize(LaserThickness);
 	stream.Serialize(HasWaveColor);
 	stream.Serialize(WaveColor);
+	stream.Serialize(IsWaveHouseColor);
 	stream.Serialize(HasWaveIntensity);
 	stream.Serialize(WaveIntensity);
 	stream.Serialize(WaveReverseVehicles);

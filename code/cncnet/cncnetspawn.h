@@ -69,8 +69,10 @@ struct CnCNetMatchType
 // Settles the room's random sides, colours and starts and draws a seed and a
 // tunnel number per player. sides lists the countries a random side may
 // become; starts lists the map's start positions.
+// side_weights, when it has one entry for each side, weights the pick for a Random seat (Ares RandomSelectionWeight).
 CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & players, std::vector<int> const & sides,
-	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random);
+	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random,
+	std::vector<int> const & side_weights = {});
 
 std::map<std::string, std::string> CnCNet_Match_Info(CnCNetMatchType const & match);
 

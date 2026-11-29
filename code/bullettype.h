@@ -353,6 +353,9 @@ class BulletTypeClass : public ObjectTypeClass
 		unsigned char AnimHigh;
 		unsigned char AnimRate;
 
+		// AnimLength (Ares): the frames of animation each facing of a Rotates=yes projectile has; 1 is a still shape per facing.
+		int AnimLength;
+
 		/*
 		**	If this bullet is of the tumbling type, then this is the modulo to factor
 		**	into the game frame when determining what shape number to use for the

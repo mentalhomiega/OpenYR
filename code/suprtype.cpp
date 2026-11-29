@@ -184,6 +184,7 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AuxBuilding);
 	stream.Serialize(SidebarImage);
 	stream.Serialize(SidebarPCX);
+	stream.Serialize(SidebarPalette);
 	stream.Serialize(UseChargeDrain);
 	stream.Serialize(AIDefendAgainst);
 	stream.Serialize(IsPowered);
@@ -377,6 +378,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		Keys.MessageInsufficientFunds = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.InsufficientFunds"), Keys.MessageInsufficientFunds);
 		Keys.MessageCannotFire = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.CannotFire"), Keys.MessageCannotFire);
 		Keys.MessageFirerColor = ini.Get_Bool(IniName, "Message.FirerColor", Keys.MessageFirerColor);
+		Keys.MessageColor = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.Color"), Keys.MessageColor);
 		Keys.TextHold = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Hold"), Keys.TextHold);
 		Keys.TextReady = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Ready"), Keys.TextReady);
 		Keys.TextCharging = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Charging"), Keys.TextCharging);
@@ -522,6 +524,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		char pcx[64];
 		ini.Get_String(IniName, "SidebarPCX", SidebarPCX.c_str(), pcx, sizeof(pcx));
 		SidebarPCX = pcx;
+		SidebarPalette = ini.Get_String(IniName, "SidebarPalette", SidebarPalette.c_str());
 
 		char fullname[_MAX_FNAME+_MAX_EXT];
 		_makepath(fullname, NULL, NULL, SidebarImage, ".SHP");

@@ -73,6 +73,34 @@ ViewCreditsButton=message
 
 The menus read the actions each time the player enters them, from the file read last. A mod's [`FollowMenuButtons=no`](/formats/mod-ini/) makes the menus ignore them. The CnCNet button has no key, and a key for the Westwood Online button, `WWOnlineButton`, is read but there is no such button to change.
 
+## Campaign list
+
+`[UISettings]` also changes the campaign list. [`ShowDebugCampaigns`](/keys/showdebugcampaigns/) adds the campaigns marked `DebugOnly=yes` to it. When a campaign in `BATTLEMD.INI` has a [`Summary`](/keys/summary/#scope-campaign), the list shows its text under the difficulty unless [`ShowSummary=no`](/keys/showsummary/) turns that off. [`CampaignListSize`](/keys/campaignlistsize/) sets how many campaigns the list shows without scrolling.
+
+## Dialog colors
+
+`[UISettings]` also sets the colors of the controls in the classic dialogs, as Ares does. A key the file leaves out keeps the color of the dialog's color scheme. Each value is written like the other colors, as red, green and blue from 0 to 255.
+
+| Key | Effect |
+| --- | --- |
+| `Color.Border1` | The light edge of a box: the top and left edge of a raised box, the bottom and right edge of a pressed one, and the outline of a list or dialog box. Disabled controls keep their grey edges. |
+| `Color.Border2` | The dark edge of a box: the bottom and right edge of a raised box and the top and left edge of a pressed one. A list or dialog box has no dark edge to change. |
+| `Color.Text` | The color of the text on buttons, labels, lists, edit boxes and dropdown lists. The text is printed in the palette color nearest to it. A dropdown list in observer mode never takes it. |
+| `Color.Selection` | The background of the selected entry of a list or dropdown list. A dropdown list in observer mode never takes it. |
+| `Color.<kind>.Selection` | The selected-entry background for one kind of control, in place of `Color.Selection`. The kind is `List`, `Combobox` or `Observer`. `Observer` is read, but no observer dropdown uses it yet. |
+| `Color.Disabled` | The text color of a disabled label, list or dropdown list. Disabled buttons and observer dropdowns never take it. A disabled control without a color keeps the one its scheme gives it. |
+| `Color.<kind>.Disabled` | The text color of a disabled control of one kind, in place of `Color.Disabled`, and the only way to color a disabled button or observer dropdown. The kind is `Button`, `Label`, `List`, `Checkbox`, `Combobox`, `Observer` or `Slider`. `Checkbox`, `Observer` and `Slider` are read, but no control of those kinds prints text with them yet. |
+| `Color.<kind>.Text` | The text color for one kind of control, in place of `Color.Text`. The kind is `Button`, `Label`, `List`, `Checkbox`, `Combobox` (dropdown lists), `Observer` (dropdown lists in observer mode), `Groupbox`, `Slider` or `Edit`. `Checkbox`, `Observer`, `Groupbox` and `Slider` are read, but no control of those kinds prints text with them yet. |
+
+```ini title="UIMD.INI"
+[UISettings]
+Color.Border1=167,190,197
+Color.Border2=104,122,128
+Color.Text=255,255,0
+Color.Selection=255,0,0
+Color.Disabled=159,0,0
+```
+
 ## Lobby colors
 
 `[Colors]` lists the colors the skirmish and network lobbies offer. Without the section the lobbies offer the eight stock colors. `Count` is the number of colors listed, from 8 to 16, and a value outside that range is held to it. Slot `N`, from 1 to `Count`, takes three keys:

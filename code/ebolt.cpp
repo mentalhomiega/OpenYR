@@ -60,7 +60,7 @@ EBoltClass::~EBoltClass(void)
 
 /// <summary>
 /// Starts the bolt between two points and adds it to the list drawn each frame, as EBolt::Fire
-/// (0x4C2A60) does. The default spark system starts at the target end.
+/// (0x4C2A60) does. The weapon's Bolt.ParticleSystem, or else the default spark system, starts at the target end.
 /// </summary>
 EBoltClass * EBoltClass::Fire_For_Weapon(WeaponTypeClass const * weapon, Coord const & start, Coord const & end, int zadjust)
 {
@@ -71,12 +71,12 @@ EBoltClass * EBoltClass::Fire_For_Weapon(WeaponTypeClass const * weapon, Coord c
 	for (int strand = 0; strand < 3; strand++) {
 		bolt->Colors[strand] = weapon->BoltColor[strand];
 	}
-	bolt->Fire(start, end, zadjust);
+	bolt->Fire(start, end, zadjust, weapon->HasBoltParticleSystem ? weapon->BoltParticleSystem : Rule->DefaultSparkSystem);
 	return(bolt);
 }
 
 
-void EBoltClass::Fire(Coord const & start, Coord const & end, int zadjust)
+void EBoltClass::Fire(Coord const & start, Coord const & end, int zadjust, ParticleSystemTypeClass const * sparks)
 {
 	Start = start;
 	End = end;
@@ -84,8 +84,8 @@ void EBoltClass::Fire(Coord const & start, Coord const & end, int zadjust)
 	Sway = Sim_Random_Pick(0, 256);
 	Bolts.Add(this);
 
-	if (Rule->DefaultSparkSystem != NULL) {
-		new ParticleSystemClass(Rule->DefaultSparkSystem, end);
+	if (sparks != NULL) {
+		new ParticleSystemClass(sparks, end);
 	}
 }
 

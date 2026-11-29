@@ -1,0 +1,20 @@
+; Harvester.TooFarDistance (Ares) with the overlay ares-harvester-toofar.ini, in the setting of harvester-dock-cell.txt: a full
+; War Miner (HARV) at 66,25 is set to harvest at frame 451, once the GAREFN at 70,22 stands, about 4 cells from its centre.
+; Expected: the harvester does not reserve the refinery from where it stands, as it is more than 1 cell from its centre; it
+; drives to the refinery's queueing cell and waits there, so the where lines show it at 74,23 on the Harvest mission with no
+; destination. Without the overlay [General] HarvesterTooFarDistance (5 cells) lets it reserve at once and the where lines show
+; it on the Enter mission toward 73,23.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-harvester-toofar.txt -Seconds 120 -Filter "AUTOTEST   where|Harvester: frame|Exception"
+10 rules ares-harvester-toofar.ini
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAREFN 70 22
+303 own HARV 66 25
+450 load HARV
+451 harvestmission HARV
+700 where HARV
+800 where HARV
+900 where HARV
+950 quit

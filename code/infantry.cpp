@@ -94,6 +94,7 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "building.h"
@@ -122,6 +123,7 @@
 #include "lightcon.h"
 #include "mixfile.h"
 #include "mono.h"
+#include "objectkeyrules.h"
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
@@ -438,6 +440,9 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 	*/
 	if (warhead != NULL && IsProne && damage > 0 && !forced) {
 		damage = DamageRules::Prone_Damage(damage, warhead->ProneDamage);
+	} else if (warhead != NULL && warhead->DeployedDamage != 1.0 && damage > 0 && !forced && Is_Deployed()) {
+		// A deployed soldier takes the warhead's Damage.Deployed share instead, cut the same way (Ares).
+		damage = DamageRules::Prone_Damage(damage, warhead->DeployedDamage);
 	}
 
 	/*
@@ -631,8 +636,16 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						break;
 
 					case 5:
-						// Yuri's Revenge takes the second entry of [Animations] for electrocution.
-						deathanim = AnimTypes.Count() > ANIM_ELECT_DIE ? AnimTypes[ANIM_ELECT_DIE] : NULL;
+						// InfantryElectrocuted names the animation; Ares rules then look for ELECTRO, and Yuri's Revenge
+						// takes the second entry of [Animations].
+						deathanim = Rule->InfantryElectrocuted;
+						if (deathanim == NULL && Are_Ares_Rules()) {
+							AnimType const named = AnimTypeClass::From_Name("ELECTRO");
+							deathanim = named != ANIM_NONE ? AnimTypes[named] : NULL;
+						}
+						if (deathanim == NULL) {
+							deathanim = AnimTypes.Count() > ANIM_ELECT_DIE ? AnimTypes[ANIM_ELECT_DIE] : NULL;
+						}
 						break;
 
 					case 6:
@@ -1140,6 +1153,9 @@ bool InfantryClass::Capture_Arrival(CellClass * cellptr)
 					}
 					Break_Mind_Control_For_Theft(tech);
 					tech->Captured(House);
+					if (Class->IsVehicleThief) {
+						tech->PilotsKilled = ObjectKeyRules::Pilots_Killed_After_Theft(tech->PilotsKilled, Class->VehicleThiefKillPilots);
+					}
 					if (!Class->IsVehicleThief || !Class->IsVehicleThiefOneTime) {
 						tech->EnteredByInfType = Class->HeapID;
 					}
@@ -1223,7 +1239,7 @@ bool InfantryClass::Transport_Arrival(void)
 				((BuildingClass *)techno)->Grind(this);
 				return(true);
 			}
-			if (((BuildingClass *)techno)->Class->IsInfantryAbsorb && techno == Get_Cell_Ptr()->Cell_Building()) {
+			if (((BuildingClass *)techno)->Class->Absorbs_Infantry() && techno == Get_Cell_Ptr()->Cell_Building()) {
 				if (((BuildingClass *)techno)->Can_Absorb(this)) {
 					NavCom = NULL;
 					ArchiveTarget = NULL;
@@ -3426,7 +3442,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_ENTER);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsInfantryAbsorb && ((BuildingClass const *)object)->House == House) {
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && ((BuildingClass const *)object)->House == House) {
 		return(((BuildingClass const *)object)->Can_Absorb(this) ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 

@@ -1,0 +1,16 @@
+; AutoRepel=yes (Ares) with the overlay ares-auto-repel.ini. The player allies with the computer (alliance 1 at frame 300), as the civilians are
+; allied to the computer house in a skirmish and would not fight it. A civilian soldier (E1 of the civilian house) at 58,38 attacks the
+; player's power plant (GAPOWR) at 60,36; a computer Rhino tank (HTNK) guards at 56,36, ally of the player's house.
+; Expected: the "where HTNK" line at frame 500 shows "tarcom E1" and target 58,38: the computer's tank picked the civilian that
+; attacks its ally on its own. Without the overlay a civilian is no target in a multiplayer game, and the tank has no target.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-auto-repel.txt -Seconds 90 -Filter "AUTOTEST   where|AUTOTEST neutralstrike|AUTOTEST enemy|Exception"
+10 rules ares-auto-repel.ini
+30 command CenterBase
+35 reveal
+40 own GAPOWR 60 36
+41 enemy HTNK 56 36
+42 neutral E1 58 38
+300 alliance 1
+310 neutralstrike E1 60 36
+500 where HTNK
+600 quit

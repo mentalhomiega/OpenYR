@@ -30,7 +30,7 @@ Passengers=5
 PipScale=Passengers
 ```
 
-A structure under `Tiberium`, such as a refinery, shows no pips and no group number, whatever its `Storage`. On a structure, the `Power` row defaults to six pips per cell of footprint width, or to [`MaxPips`](/keys/maxpips/) where the type sets it, and draws no pips.
+A structure under `Tiberium`, such as a refinery, shows no pips and no group number, whatever its `Storage`. When the rules declare [`[ArmorTypes]`](/systems/armor-types/), a structure under `Tiberium` with `Storage` above `0` shows its stored units as a vehicle does, gems in blue and every other type in yellow, unless it is a refinery or a `DockUnload=yes` structure without [`Refinery.UseStorage=yes`](/keys/refinery.usestorage/); it still shows no group number. On a structure, the `Power` row defaults to six pips per cell of footprint width, or to [`MaxPips`](/keys/maxpips/) where the type sets it, and draws no pips.
 
 A type with [`Passengers`](/keys/passengers/) above zero always shows its passengers, whatever its `PipScale`. Each passenger fills as many pips as its [`Size`](/keys/size/#scope-aircrafttype), and at least one. A soldier's first pip has the color that [`Pip`](/keys/pip/) describes, a vehicle's first pip is blue, and any further pips of either are white. A type with [`Gunner=yes`](/keys/gunner/) shows its first pip apart from the others, with a gap of two pips after it. Free space is empty. The scale still sets the row's length, so passengers past the end of the row get no pip. A transport with `PipScale=Ammo`, for example, shows its passengers in a row sized by its ammunition.
 

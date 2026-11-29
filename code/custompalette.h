@@ -22,6 +22,12 @@ class PaletteClass;
 ConvertClass * Custom_Palette_Drawer(std::string const & filename);
 
 /*
+ * The drawer for a sidebar cameo whose type names a palette file (Ares CameoPalette and SidebarPalette): the file's drawer, or
+ * CameoDrawer, the drawer of CAMEO.PAL, for an empty name or a missing file.
+ */
+ConvertClass * Cameo_Palette_Drawer(std::string const & filename);
+
+/*
  * The palette file an object type's art Palette names in the current theater: the name, the theater's suffix and
  * ".pal", or the name and ".pal" when the file with the suffix does not exist. A name that already ends in ".pal"
  * stays as it is.

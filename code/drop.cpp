@@ -62,6 +62,7 @@ DropListClass::DropListClass(int id, char * text, int max_len, TextPrintType fla
 	BASECLASS::Height = font->Get_Height()+1;
 	List.Make_Peer(*this);
 	DropButton.Make_Peer(*this);
+	List.Set_Color_Kind(UI_CONTROL_COMBOBOX);
 }
 
 
@@ -301,6 +302,7 @@ DropListClass::DropListClass(DropListClass const & list) :
 {
 	List.Make_Peer(*this);
 	DropButton.Make_Peer(*this);
+	List.Set_Color_Kind(UI_CONTROL_COMBOBOX);
 }
 
 

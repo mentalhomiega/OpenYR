@@ -1,0 +1,10 @@
+; CameoPalette (Ares) with the mod in tests/autotest/ares-cameo-palette, which gives the power plant and the ore refinery
+; the snow unit palette for their cameos. A construction yard placed by the script makes the structure sidebar list its cameos.
+; Expected: the window shot shows the power plant and refinery cameos in the odd (snow) colours, the other cameos as usual.
+; Judged from the picture; no log line says it.
+; Run from the repository root, with -ShotDir naming the folder the shot goes to:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-cameo-palette.txt -Mods tests/autotest/ares-cameo-palette -ShotDir <folder> -Width 800 -Height 600 -Seconds 60 -Filter "Custom palette|Palette|Exception"
+10 command CenterBase
+40 own GACNST 60 30
+300 windowshot cameo-palette
+340 quit

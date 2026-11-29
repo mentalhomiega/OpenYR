@@ -715,6 +715,8 @@ VoiceEvaType const VoiceEva[] = {
 	{VOX_PRIMARY_SELECTED, "EVA_PrimaryBuildingSelected"},
 	{VOX_UNIT_LOST, "EVA_UnitLost"},
 	{VOX_SELECT_TARGET, "EVA_SelectTarget"},
+	// Stock evamd.ini has no such line, so the warning stays silent unless a mod adds it (Ares).
+	{VOX_NEED_MO_CAPACITY, "EVA_SilosNeeded"},
 	{VOX_SUSPENDED, "EVA_OnHold"},
 	{VOX_REPAIRING, "EVA_Repairing"},
 	{VOX_TRAINING, "EVA_Training"},

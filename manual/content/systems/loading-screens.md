@@ -35,6 +35,17 @@ The title bar shows the text `LSLoadMessage=` names, 10 pixels in from the bar's
 
 Both texts are printed in the `AlliedLoad` color of the rules `[Colors]` section for a campaign whose [`CD=`](/keys/cd/) is `0`, and in `SovietLoad` for any other value. The stock campaigns all have `CD=2`, so their text is red. A mission launched without a campaign takes the campaign that lists that mission as its `Scenario=`, and uses `AlliedLoad` when no campaign lists it.
 
+In Ares rules, which declare armor types in `[ArmorTypes]`, the mission's map file name, which names its MISSIONMD.INI section, picks the color instead, ignoring case:
+
+| Map file name starts with | Color |
+| --- | --- |
+| `SOV` | `SovietLoad` |
+| `YUR` | `YuriLoad`, or `Purple` when `[Colors]` has no `YuriLoad` |
+| `TUT` | `LightGrey` |
+| anything else | `AlliedLoad` |
+
+A mission's own `LoadScreenText.Color=` in MISSIONMD.INI overrides either rule when it names a scheme in `[Colors]`; a name that matches no scheme is ignored.
+
 The progress bar is the first frame of `SPLDBR.SHP`, drawn with `SPLDBR.PAL` in the progress strip, starting 172 pixels from its left edge in the 800 by 600 layout and 92 pixels in the 640 by 480 one. It shows as much of its width as the share of the scenario already loaded.
 
 A mission whose loading screen prints a briefing opens without an objectives screen; the briefing is reached from the game options. A mission falls back to the older loading screen, which shows a picture picked for the campaign's side, when MISSIONMD.INI is missing, has no section for it, names no picture for the screen's layout, or names a picture or palette the game cannot find or read. [`CD=`](/keys/cd/) describes how that picture is picked.
@@ -79,7 +90,7 @@ The screen prints three texts from the string table over the picture, taken from
 | 9 | `Name:YuriCountry` | `Name:YURI` | `LoadBrief:YuriCountry` |
 | An observer | `Name:Observer` | | |
 
-The country name and the description are printed in `AlliedLoad` for a country of the first side in the rules `[Sides]` list, in `SovietLoad` for any other side, and in `LightGrey` for an observer, unless the country sets `LoadScreenText.Color`. The special unit's name is printed in black capitals. The text of `GUI:LoadingEx` is printed in the country name's color. The picture is darkened behind the country name, the description and `GUI:LoadingEx`, as behind a campaign briefing, and the description's box is as wide as its wrapping width.
+The country name and the description are printed in `AlliedLoad` for a country of the first side in the rules `[Sides]` list, in `SovietLoad` for any other side, and in `LightGrey` for an observer, unless the country sets `LoadScreenText.Color`. In Ares rules, a country of the third side, Yuri's in Yuri's Revenge, prints in `YuriLoad`, or in `Purple` when `[Colors]` has no `YuriLoad`. The special unit's name is printed in black capitals. The text of `GUI:LoadingEx` is printed in the country name's color. The picture is darkened behind the country name, the description and `GUI:LoadingEx`, as behind a campaign briefing, and the description's box is as wide as its wrapping width.
 
 | Item | 800 by 600 | 640 by 480 |
 | --- | --- | --- |

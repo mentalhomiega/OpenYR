@@ -1,0 +1,10 @@
+; PreImpactAnim.Moves=yes (Ares), with the mods in tests/autotest/ares-projectile-keys, ares-projectile-units-preimpact and
+; ares-preimpact-moves. The GI's PreWH shot (PreImpactAnim=EXPLOSML) hits an enemy miner, waits for the animation, then goes off.
+; Expected: "pre-impact PreWH plays EXPLOSML at frame F", then the GI's "detonate" line after the animation ends, at the
+; animation's last position and aimed at its cell. EXPLOSML stands still, so that position is where the shot hit: this checks
+; that the follow keeps the blast and its timing; a moving animation would show the move.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-preimpact-moves.txt -Mods src-agent31/tests/autotest/ares-projectile-keys,src-agent31/tests/autotest/ares-projectile-units-preimpact,src-agent31/tests/autotest/ares-preimpact-moves -Seconds 60 -Filter "AUTOTEST pre-impact|AUTOTEST detonate frame [0-9]+ Invisible|Exception"
+30 command CenterBase
+100 own E1 60 36
+101 spawn CMIN 66 36
+400 quit

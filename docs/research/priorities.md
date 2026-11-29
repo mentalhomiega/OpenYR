@@ -1,6 +1,6 @@
 # Priorities for Ares and Phobos support
 
-This ranking is provisional. It rests on the Ares and Phobos documentation and on the tag tables in [`ares-tags.md`](ares-tags.md) and [`phobos-tags.md`](phobos-tags.md); the log lists what the tables still miss. Run [`tools/mod_scan.py`](tools/mod_scan.py) on Mental Omega to replace the guesses below with real usage counts.
+This ranking is provisional. It rests on the Ares and Phobos documentation and on the tag tables in [`ares-tags.md`](ares-tags.md) and [`phobos-tags.md`](phobos-tags.md); the log lists what the tables still miss. Run [`tools/mod_scan.py`](tools/mod_scan.py) on Mental Omega to replace the guesses below with real usage counts. [`ares-progress.md`](ares-progress.md) ranks the Ares tags by their use in Mental Omega and Gedo Edition and tracks what is done.
 
 ## Ranked plan
 
@@ -22,4 +22,4 @@ This ranking is provisional. It rests on the Ares and Phobos documentation and o
 
 ## Not yet ranked
 
-The Ares `SpyEffect.*` family (19 rows) and the other building rows have no rank yet; they belong with item 11. `Foundation.*`, `FoundationOutline.*` and `UC.*` are used heavily by Mental Omega but are not defined on any page of the Ares documentation, so they cannot be ranked until their meaning is known from observed behaviour. The behaviour changes in [`ares-bugfixes.md`](ares-bugfixes.md) are not ranked. The Phobos `[Phobos]` options and Interop exports in the miscellaneous group need a settings decision first.
+The Ares `SpyEffect.*` family (19 rows) and the other building rows have no rank yet; they belong with item 11. The behaviour changes in [`ares-bugfixes.md`](ares-bugfixes.md) are not ranked. The Phobos `[Phobos]` options and Interop exports in the miscellaneous group need a settings decision first.

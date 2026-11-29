@@ -95,6 +95,7 @@
 #include "cctooltip.h"
 #include "conquer.h"
 #include "convert.h"
+#include "custompalette.h"
 #include "data.h"
 #include "dialog.h"
 #include "draw.h"
@@ -2468,6 +2469,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 			char const * name = NULL;
 			TechnoTypeClass const * obj = NULL;
 			Surface const * pcx = NULL;
+			std::string cameo_palette;
 
 			/*
 			**	Fetch the shape number for the object type located at this current working
@@ -2502,6 +2504,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 
 						shapefile = (ShapeSet const *)obj->Get_Cameo_Data();
 						pcx = PCX_Cameo(obj->Get_Cameo_PCX());
+						cameo_palette = obj->CameoPalette;
 						factory = Buildables[index].Factory;
 						if (factory != NULL) {
 							production	= true;
@@ -2530,6 +2533,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					name = SuperWeaponTypes[spc]->Full_Name();
 					shapefile = Get_Special_Cameo(spc);
 					pcx = PCX_Cameo(SuperWeaponTypes[spc]->SidebarPCX);
+					cameo_palette = SuperWeaponTypes[spc]->SidebarPalette;
 
 					production = true;
 					completed = PlayerPtr->SuperWeapon[spc]->Is_Charging() == false;
@@ -2558,7 +2562,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				if (pcx != NULL) {
 					Draw_PCX_Cameo(*SidebarSurface, *pcx, Point2D(x, y), cliprect);
 				} else if (shapefile != NULL) {
-					Draw_Shape(*SidebarSurface, *CameoDrawer, shapefile, 0, Point2D(x, y), cliprect, ShapeFlags_Type(SHAPE_WIN_REL));
+					Draw_Shape(*SidebarSurface, *Cameo_Palette_Drawer(cameo_palette), shapefile, 0, Point2D(x, y), cliprect, ShapeFlags_Type(SHAPE_WIN_REL));
 				}
 
 				/*

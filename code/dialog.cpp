@@ -47,14 +47,19 @@
 
 #include "dialog.h"
 
+#include "_convert.h"
 #include "_font.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "data.h"
+#include "dsurface.h"
 #include "font.h"
 #include "gadget.h"
 #include "lightcon.h"
 #include "scheme.h"
 #include "surface.h"
+#include "uicolors.h"
+#include "uicontrol.h"
 #include "utf8.h"
 #include "vector.h"
 
@@ -104,25 +109,43 @@ void Draw_Box(Rect const & rect, BoxStyleEnum up, bool filled)
 	//h--;
 	BoxStyleType const &style = ButtonColors[up];
 
+	int const filler = scheme->Converter->Convert_Pixel(style.Filler);
+	int shadow = scheme->Converter->Convert_Pixel(style.Shadow);
+	int highlight = scheme->Converter->Convert_Pixel(style.Highlight);
+
+	// Color.Border1 and Color.Border2 (Ares) are the light and dark edges of a box. The two disabled styles keep their greys.
+	UIDialogColorsType const & colors = UIControls.DialogColors;
+	if (up != BOXSTYLE_DIS_DOWN && up != BOXSTYLE_DIS_RAISED) {
+		bool const pressed = up == BOXSTYLE_DOWN;
+		int & light = pressed ? shadow : highlight;
+		int & dark = pressed ? highlight : shadow;
+		if (colors.Border1.has_value()) {
+			light = DSurface::Build_Hicolor_Pixel(*colors.Border1);
+		}
+		if (colors.Border2.has_value()) {
+			dark = DSurface::Build_Hicolor_Pixel(*colors.Border2);
+		}
+	}
+
 	if (filled) {
-		LogicalSurface->Fill_Rect(rect, scheme->Converter->Convert_Pixel(style.Filler));
+		LogicalSurface->Fill_Rect(rect, filler);
 	}
 
 	switch (up) {
 		case (BOXSTYLE_BOX):
-			LogicalSurface->Draw_Rect(rect, scheme->Converter->Convert_Pixel(style.Highlight));
+			LogicalSurface->Draw_Rect(rect, highlight);
 			break;
 
 		case (BOXSTYLE_BORDER):
-			LogicalSurface->Draw_Rect(Rect(rect.X+1, rect.Y+1, rect.Width-1, rect.Height-1), scheme->Converter->Convert_Pixel(style.Highlight));
+			LogicalSurface->Draw_Rect(Rect(rect.X+1, rect.Y+1, rect.Width-1, rect.Height-1), highlight);
 			break;
 
 		default:
-			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y+rect.Height), Point2D(rect.X+rect.Width, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Shadow));
-			LogicalSurface->Draw_Line(Point2D(rect.X+rect.Width, rect.Y), Point2D(rect.X+rect.Width, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Shadow));
+			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y+rect.Height), Point2D(rect.X+rect.Width, rect.Y+rect.Height), shadow);
+			LogicalSurface->Draw_Line(Point2D(rect.X+rect.Width, rect.Y), Point2D(rect.X+rect.Width, rect.Y+rect.Height), shadow);
 
-			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X+rect.Width, rect.Y), scheme->Converter->Convert_Pixel(style.Highlight));
-			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Highlight));
+			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X+rect.Width, rect.Y), highlight);
+			LogicalSurface->Draw_Line(Point2D(rect.X, rect.Y), Point2D(rect.X, rect.Y+rect.Height), highlight);
 
 			LogicalSurface->Put_Pixel(Point2D(rect.X, rect.Y+rect.Height), scheme->Converter->Convert_Pixel(style.Corner));
 			LogicalSurface->Put_Pixel(Point2D(rect.X+rect.Width, rect.Y), scheme->Converter->Convert_Pixel(style.Corner));
@@ -279,7 +302,8 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 	**	A gradient font always requires special fixups for the palette
 	*/
 	int point = (flag & (TextPrintType)0x000F);
-	if (/*point == TPF_VCR ||*/ point == TPF_6PT_GRAD || point == TPF_METAL12 || point == TPF_EFNT /*|| point == TPF_TYPE*/) {
+	bool const gradient = /*point == TPF_VCR ||*/ point == TPF_6PT_GRAD || point == TPF_METAL12 || point == TPF_EFNT /*|| point == TPF_TYPE*/;
+	if (gradient) {
 
 		/*
 		** If a gradient palette is specified, copy the remap table directly, otherwise
@@ -315,6 +339,17 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 		if (flag & TPF_BRIGHT_COLOR) {
 			forecolor = scheme->Bright;
 			memset(&fontpalette[4], scheme->BrightColor, 12);
+		}
+	}
+
+	// A dialog color from the UI file (Ares Color.*) replaces the scheme's, which the normal drawer then converts.
+	ConvertClass const * converter = scheme->Converter;
+	int const forced = UITextColorScope::Entry();
+	if (forced >= 0) {
+		forecolor = forced;
+		converter = NormalDrawer;
+		if (gradient) {
+			memset(&fontpalette[4], forced, 12);
 		}
 	}
 
@@ -391,7 +426,7 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 
 		fontpalette[fore] = forecolor;
 		fontpalette[TBLACK] = back;
-		_point = font->Print(text, surface, rect, _point, *scheme->Converter, fontpalette);
+		_point = font->Print(text, surface, rect, _point, *converter, fontpalette);
 	}
 	return(_point);
 }

@@ -98,6 +98,7 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// Whether this warhead's weapons may pick an object of the armor type as a target on their own.
 		bool Can_Passive_Acquire(ArmorType armor) const;
+		bool Is_Bridge_Absolute_Destroyer(void) const;
 
 	private:
 		void Size_Armor_Tables(void);
@@ -138,6 +139,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		 * point of damage, however small the fraction.
 		 */
 		double ProneDamage;
+
+		// The share of the damage a deployed infantryman takes, who is never prone (Ares Damage.Deployed).
+		double DeployedDamage;
 
 		/*
 		 * Damage at or below this amount will never crater the ground, however lucky the
@@ -217,6 +221,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		// A WallAbsoluteDestroyer warhead knocks down any wall in its blast outright.
 		bool IsWallAbsoluteDestroyer;
 
+		// BridgeAbsoluteDestroyer (Ares): 1 or 0 when written, -1 to leave it to whether this is the IonCannonWarhead.
+		int BridgeAbsoluteDestroyer;
+
 		/*
 		 * A NukeMaker warhead does no damage where it goes off. Instead it drops the
 		 * NukePayload weapon's projectile onto its target from high above.
@@ -237,6 +244,11 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// A Culling warhead of a giant squid's grapple kills a victim already in poor health instead of damaging it.
 		bool IsCulling;
+
+		// The Culling.*BelowHealth thresholds and Culling.*Chance odds in percent for a rookie, veteran and elite
+		// firer (Ares). The defaults give the stock squid: red victims, or yellow ones too for an elite firer.
+		int CullingBelowHealth[3];
+		int CullingChance[3];
 
 		// An Ivan bomb warhead fixes a time bomb to its target instead of hurting it.
 		bool IsIvanBomb;
@@ -300,6 +312,34 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// Frames of the ion cannon's shockwave that a detonation shows, 0 for none (Ares IonCannon.Ripple, once Ripple.Radius).
 		int IonRipple;
+
+		// Whether IonCannon.Ripple or Ripple.Radius is written; an IonCannon warhead's shockwave otherwise runs its whole length.
+		bool HasIonRipple;
+
+		// IonCannon (Ares): where the warhead goes off it also sets off an ion cannon blast, with its animations, damage and shockwave.
+		bool IsIonCannon;
+
+		// IonCannon.Damage (Ares): the damage of this warhead's ion blast, used when HasIonCannonDamage is set; otherwise IonCannonDamage.
+		bool HasIonCannonDamage;
+		int IonCannonDamage;
+
+		// IonCannon.Warhead (Ares): the warhead of this warhead's ion blast, used when HasIonCannonWarhead is set, NULL for no
+		// damage; otherwise IonCannonWarhead.
+		bool HasIonCannonWarhead;
+		WarheadTypeClass const * IonCannonWarhead;
+
+		// IonCannon.Blast (Ares): the animation of this warhead's ion blast on land, used when HasIonCannonBlast is set, NULL for
+		// none; otherwise IonBlast.
+		bool HasIonCannonBlast;
+		AnimTypeClass const * IonCannonBlast;
+
+		// IonCannon.Beam (Ares): the second animation of this warhead's ion blast, used when HasIonCannonBeam is set, NULL for
+		// none; otherwise IonBeam.
+		bool HasIonCannonBeam;
+		AnimTypeClass const * IonCannonBeam;
+
+		// IonCannon.Rock (Ares): whether this warhead's ion blast rocks the voxel units its shockwave reaches.
+		bool IsIonCannonRock;
 
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
@@ -468,6 +508,7 @@ class WarheadTypeClass : public AbstractTypeClass
 		int RelativeDamageAircraft;
 		int RelativeDamageInfantry;
 		int RelativeDamageVehicles;
+		int RelativeDamageTerrain;
 
 		// UnitLost.Suppress (Ares): a unit this warhead kills does not make EVA announce a lost unit.
 		bool IsUnitLostSuppress;
@@ -543,5 +584,8 @@ class WarheadTypeClass : public AbstractTypeClass
 		// PreImpactAnim (Ares): played where a projectile with this warhead hits. The blast and its damage follow when it ends. The
 		// NUKE warhead plays NUKEBALL when this is not set.
 		AnimTypeClass const * PreImpactAnim;
+
+		// PreImpactAnim.Moves (Ares): the projectile follows its PreImpactAnim and goes off where that animation ends, on its cell.
+		bool IsPreImpactAnimMoves;
 
 };

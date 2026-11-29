@@ -59,6 +59,7 @@
 #include "incdec.h"
 #include "inline.h"
 #include "map.h"
+#include "productionrules.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -79,6 +80,16 @@ static const int const3 = 6;
 static const int const4 = 0;
 //static const float const5 = 0.02;
 static const int const6 = 10;
+
+
+// A hunter seeker's flight setting: its vehicle type's HunterSeeker.* key, or the [General] value when the type sets none (Ares).
+static int Hunter_Seeker_Setting(FootClass const * foot, int UnitTypeClass::* setting, int rule_value)
+{
+	if (foot->RTTI != RTTI_UNIT) {
+		return(rule_value);
+	}
+	return(ProductionRules::Type_Or_Rule(static_cast<UnitClass const *>(foot)->Class->*setting, rule_value));
+}
 
 /// <summary>
 /// Constructs a flying locomotor.
@@ -673,11 +684,11 @@ void FlyLocomotionClass::Movement_AI(void)
 		} else if (is_hunter_seeker) {
 			if (IsTakingOff) {
 				int climb = FlightLevel - current_height;
-				climb = std::min(Rule->HunterSeekerEmergeSpeed, climb);
+				climb = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerEmergeSpeed, Rule->HunterSeekerEmergeSpeed), climb);
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
 				int climb = FlightLevel - current_height;
-				climb = std::min(Rule->HunterSeekerAscentSpeed, climb);
+				climb = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerAscentSpeed, Rule->HunterSeekerAscentSpeed), climb);
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			}
 		} else {
@@ -710,7 +721,7 @@ void FlyLocomotionClass::Movement_AI(void)
 				}
 			}
 		} else if (is_hunter_seeker) {
-			descent = std::min(Rule->HunterSeekerDescentSpeed, current_height);
+			descent = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescentSpeed, Rule->HunterSeekerDescentSpeed), current_height);
 		} else {
 			if (descent / 20 < descent) {
 				descent /= 20;
@@ -1215,7 +1226,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 		Coord dst = DestinationCoord;
 		int proximity = (Point2D(here) - Point2D(dst)).Gamemd_Length();
 
-		if (proximity < Rule->HunterSeekerDetonateProximity) {
+		if (proximity < Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDetonateProximity, Rule->HunterSeekerDetonateProximity)) {
 
 			/*
 			 * Close enough to detonate. Take the target with it.
@@ -1236,7 +1247,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 				return(0);
 			}
 
-		} else if (proximity < Rule->HunterSeekerDescendProximity) {
+		} else if (proximity < Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescendProximity, Rule->HunterSeekerDescendProximity)) {
 
 			/*
 			 * Descend smoothly toward the target as it gets closer.
@@ -1244,7 +1255,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 			int targetz = tarcom->Center_Coord().Z;
 			int floor = Map.Get_Height_GL(LinkedTo->Get_Coord());
 			int level = floor + LinkedTo->TClass->Flight_Level();
-			float ratio = (float)proximity / Rule->HunterSeekerDescendProximity;
+			float ratio = (float)proximity / Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescendProximity, Rule->HunterSeekerDescendProximity);
 			int newlevel = (int)std::lerp((double)targetz, (double)level, (double)ratio) - floor;
 			if (newlevel < 10) {
 				newlevel = 10;

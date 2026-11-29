@@ -1,0 +1,14 @@
+; Harvester.LongScan (Ares) with the overlay ares-harvester-longscan.ini, on XMP08T2, whose ore field covers x 39 to 46,
+; y 68 to 77. An empty player War Miner (HARV) is put 6 cells north of it at 43,62 and set to harvest (pick another clear cell
+; that far from the field if 43,62 is blocked).
+; Expected: the where lines keep it at 43,62 with no destination, as no ore lies within 3 cells. Without the overlay it looks
+; [General] TiberiumLongScan (48 cells) far and the where lines show it driving into the field.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-harvester-longscan.txt -Map XMP08T2.MAP -Seconds 60 -Filter "AUTOTEST   where|Exception"
+10 rules ares-harvester-longscan.ini
+30 command CenterBase
+35 reveal
+40 own HARV 43 62
+45 harvestmission HARV
+200 where HARV
+400 where HARV
+450 quit

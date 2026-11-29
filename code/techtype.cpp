@@ -36,6 +36,7 @@
 #include "mixfile.h"
 #include "objectkeyrules.h"
 #include "psystype.h"
+#include "productionrules.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -212,6 +213,9 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsOrganic(false),
 	IsDamageSelf(false),
 	IsImmuneToPsionics(false),
+	IsImmuneToBerserkSet(false),
+	IsImmuneToBerserk(false),
+	BerserkROFMultiplier(-1.0),
 	IsBerserkFriendly(false),
 	IsImmuneToPsionicWeapons(false),
 	IsImmuneToPoison(false),
@@ -272,17 +276,32 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	InsigniaShowEnemy(-1),
 	IsVehicleThiefAllowed(true),
 	IsCanBeDriven(true),
+	IsSensorWarn(true),
 	BuildTimeMultipleFactory(-1.0),
+	BuildTimeSpeed(-1.0),
+	BuildTimeCost(-1),
+	BuildTimeLowPowerPenalty(-1.0),
+	BuildTimeMinLowPower(-1.0),
+	BuildTimeMaxLowPower(-1.0),
 	IsCrashable(false),
 	IsConsideredAircraft(false),
 	PromoteVeteranSound(VOC_NONE),
 	PromoteEliteSound(VOC_NONE),
 	IsVoiceAirstrikeAttackSet(false),
 	VoiceAirstrikeAttack(VOC_NONE),
+	UnsellableAtDock(-1),
+	IsVoiceAirstrikeAbortSet(false),
+	VoiceAirstrikeAbort(VOC_NONE),
 	PromoteVeteranFlash(-1),
 	PromoteEliteFlash(-1),
+	PromoteVeteranType(NULL),
+	PromoteEliteType(NULL),
+	PromoteVeteranExperience(0.0),
+	PromoteEliteExperience(0.0),
+	IsPromoteIncludePassengers(false),
 	IsHealthBarHidden(false),
 	EMPModifier(1.0),
+	FactoryPlantMultiplier(1.0),
 	EMPThreshold(0),
 	IsCanBeReversed(true),
 	KeepAlive(-1),
@@ -300,10 +319,17 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	ParachuteAnim(NULL),
 	SlamSound(VOC_NONE),
 	IsSlamSoundSet(false),
+	DigInAnim(NULL),
+	DigOutAnim(NULL),
+	DigInSound(VOC_NONE),
+	DigOutSound(VOC_NONE),
+	IsDigInSoundSet(false),
+	IsDigOutSoundSet(false),
 	RadialIndicatorRadius(0.0),
 	WaterImage(NULL),
 	IsCloneable(true),
 	ClonedAt(),
+	ClonedAs(NULL),
 	FactoryOwners(),
 	FactoryOwnersForbidden(),
 	CursorMove(),
@@ -430,6 +456,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	RefinerySmokeOffset{TPoint3D<int>(0,0,0), TPoint3D<int>(0,0,0), TPoint3D<int>(0,0,0), TPoint3D<int>(0,0,0)},
 	NaturalParticleLocation(0,0,0),
 	DamageParticleSystems(),
+	DamageSparksParticleSystems(),
+	DamageSmokeParticleSystems(),
 	DamageSmokeOffset(0,0,0),
 	DamSmkOffScrnRel(false),
 	DestroyParticleSystems(),
@@ -450,6 +478,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsNaval(false),
 	RequiredHouses(-1),
 	ForbiddenHouses(-1),
+	SecretLabRequiredHouses(-1),
+	SecretLabForbiddenHouses(-1),
 	AIBasePlanningSide(-1),
 	IsRequiresStolenAlliedTech(false),
 	IsRequiresStolenSovietTech(false),
@@ -458,6 +488,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsTargetLaser(false),
 	IsImmuneToVeins(false),
 	IsTiberiumHeal(false),
+	HarvesterLongScan(-1),
+	HarvesterShortScan(-1),
+	TiberiumProof(-1),
+	TiberiumTransmogrify(-1),
+	TiberiumRemains(-1),
 	IsCloakStop(false),
 	IsTrain(false),
 	IsDropship(false),
@@ -609,7 +644,9 @@ int TechnoTypeClass::Get_Ownable(void) const
  *=============================================================================================*/
 int TechnoTypeClass::Time_To_Build(void) const
 {
-	return(Cost * Rule->BuildSpeedBias * (TICKS_PER_MINUTE / 1000.));
+	int const cost = ProductionRules::Type_Or_Rule(BuildTimeCost, Cost);
+	double const speed = ProductionRules::Type_Or_Rule(BuildTimeSpeed, Rule->BuildSpeedBias);
+	return(ProductionRules::Base_Build_Time(cost, speed, TICKS_PER_MINUTE));
 }
 
 
@@ -883,11 +920,27 @@ bool TechnoTypeClass::Is_Two_Shooter(void) const
 /// <param name="mask">The country bits to test, in the Ownable layout.</param>
 /// <returns>Returns false when RequiredHouses is set and shares no bit with the mask, or when
 /// ForbiddenHouses is set and shares a bit with it. A value of -1 places no limit.</returns>
+static bool Country_Mask_Allowed(int required, int forbidden, int mask)
+{
+	if (required != -1 && (required & mask) == 0) return(false);
+	if (forbidden != -1 && (forbidden & mask) != 0) return(false);
+	return(true);
+}
+
+
 bool TechnoTypeClass::Allows_Country_Mask(int mask) const
 {
-	if (RequiredHouses != -1 && (RequiredHouses & mask) == 0) return(false);
-	if (ForbiddenHouses != -1 && (ForbiddenHouses & mask) != 0) return(false);
-	return(true);
+	return(Country_Mask_Allowed(RequiredHouses, ForbiddenHouses, mask));
+}
+
+
+/// <summary>
+/// Tests a country's Ownable bits against this type's SecretLab.RequiredHouses and SecretLab.ForbiddenHouses.
+/// </summary>
+/// <returns>Returns false when a secret lab may not give this type to that country.</returns>
+bool TechnoTypeClass::Allows_Secret_Lab_Country_Mask(int mask) const
+{
+	return(Country_Mask_Allowed(SecretLabRequiredHouses, SecretLabForbiddenHouses, mask));
 }
 
 
@@ -1242,6 +1295,11 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsOrganic = ini.Get_Bool(Name(), "Organic", IsOrganic);
 	IsDamageSelf = ini.Get_Bool(Name(), "DamageSelf", IsDamageSelf);
 	IsImmuneToPsionics = ini.Get_Bool(Name(), "ImmuneToPsionics", IsImmuneToPsionics);
+	if (ini.Is_Present(Name(), "ImmuneToBerserk")) {
+		IsImmuneToBerserk = ini.Get_Bool(Name(), "ImmuneToBerserk", IsImmuneToBerserk);
+		IsImmuneToBerserkSet = true;
+	}
+	BerserkROFMultiplier = ini.Get_Double(Name(), "Berserk.ROFMultiplier", BerserkROFMultiplier);
 	IsBerserkFriendly = ini.Get_Bool(Name(), "BerserkFriendly", IsBerserkFriendly);
 	IsImmuneToPsionicWeapons = ini.Get_Bool(Name(), "ImmuneToPsionicWeapons", IsImmuneToPsionicWeapons);
 	IsImmuneToPoison = ini.Get_Bool(Name(), "ImmuneToPoison", IsImmuneToPoison);
@@ -1280,7 +1338,9 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsChronoshiftCrushable = ini.Get_Bool(Name(), "Chronoshift.Crushable", IsChronoshiftCrushable);
 	IsVehicleThiefAllowed = ini.Get_Bool(Name(), "VehicleThief.Allowed", IsVehicleThiefAllowed);
 	IsCanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", IsCanBeDriven);
+	IsSensorWarn = ini.Get_Bool(Name(), "SensorArray.Warn", IsSensorWarn);
 	EMPModifier = ini.Get_Float(Name(), "EMP.Modifier", EMPModifier);
+	FactoryPlantMultiplier = ini.Get_Double(Name(), "FactoryPlant.Multiplier", FactoryPlantMultiplier);
 	IsCanBeReversed = ini.Get_Bool(Name(), "CanBeReversed", IsCanBeReversed);
 
 	char value[64];
@@ -1317,6 +1377,15 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsOmniHealer = ini.Get_Bool(Name(), "OmniHealer", IsOmniHealer);
 	IsDisableable = ini.Get_Bool(Name(), "Disableable", IsDisableable);
 	IsTiberiumHeal = ini.Get_Bool(Name(), "TiberiumHeal", IsTiberiumHeal);
+	HarvesterLongScan = ini.Get_Int(Name(), "Harvester.LongScan", HarvesterLongScan);
+	HarvesterShortScan = ini.Get_Int(Name(), "Harvester.ShortScan", HarvesterShortScan);
+	if (ini.Is_Present(Name(), "TiberiumProof")) {
+		TiberiumProof = ini.Get_Bool(Name(), "TiberiumProof", false) ? 1 : 0;
+	}
+	TiberiumTransmogrify = ini.Get_Int(Name(), "TiberiumTransmogrify", TiberiumTransmogrify);
+	if (ini.Is_Present(Name(), "TiberiumRemains")) {
+		TiberiumRemains = ini.Get_Bool(Name(), "TiberiumRemains", false) ? 1 : 0;
+	}
 	IsImmuneToVeins = ini.Get_Bool(Name(), "ImmuneToVeins", IsImmuneToVeins);
 	if (ini.Is_Present(Name(), "ImmuneToEMP")) {
 		IsImmuneToEMP = ini.Get_Bool(Name(), "ImmuneToEMP", false);
@@ -1822,6 +1891,9 @@ void TechnoTypeClass::Read_Effects_INI(CCINIClass const & ini)
 	RefinerySmokeOffset[3] = ini.Get_Offset(Name(), "RefinerySmokeOffsetFour", RefinerySmokeOffset[3]);
 	NaturalParticleLocation = ini.Get_Offset(Name(), "NaturalParticleLocation", NaturalParticleLocation);
 	DamageParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DamageParticleSystems", DamageParticleSystems);
+	IsDamageSparks = ini.Get_Bool(Name(), "DamageSparks", IsDamageSparks);
+	DamageSparksParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DamageSparksParticleSystems", DamageSparksParticleSystems);
+	DamageSmokeParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DamageSmokeParticleSystems", DamageSmokeParticleSystems);
 	DamageSmokeOffset = ini.Get_Offset(Name(), "DamageSmokeOffset", DamageSmokeOffset);
 	DamSmkOffScrnRel = ini.Get_Bool(Name(), "DamSmkOffScrnRel", DamSmkOffScrnRel);
 	DestroyParticleSystems = TGet_TypeList<ParticleSystemTypeClass>(ini, Name(), "DestroyParticleSystems", DestroyParticleSystems);
@@ -1854,6 +1926,11 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	char value[64];
 	IsDoubleOwned = ini.Get_Bool(Name(), "DoubleOwned", IsDoubleOwned);
 	BuildTimeMultipleFactory = ini.Get_Float(Name(), "BuildTime.MultipleFactory", BuildTimeMultipleFactory);
+	BuildTimeSpeed = ini.Get_Float(Name(), "BuildTime.Speed", BuildTimeSpeed);
+	BuildTimeCost = ini.Get_Int(Name(), "BuildTime.Cost", BuildTimeCost);
+	BuildTimeLowPowerPenalty = ini.Get_Float(Name(), "BuildTime.LowPowerPenalty", BuildTimeLowPowerPenalty);
+	BuildTimeMinLowPower = ini.Get_Float(Name(), "BuildTime.MinLowPower", BuildTimeMinLowPower);
+	BuildTimeMaxLowPower = ini.Get_Float(Name(), "BuildTime.MaxLowPower", BuildTimeMaxLowPower);
 
 	// gamemd multiplies build time by this float32, truncated from the INI value (TechnoClass::TimeToBuild, 0x6F47A0, fmul dword [type+0x608]).
 	BuildTimeMultiplier = Truncate_To_Single(ini.Get_Double(Name(), "BuildTimeMultiplier", BuildTimeMultiplier));
@@ -1884,10 +1961,23 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 		SlamSound = ini.Get_VocType(Name(), "SlamSound", VOC_NONE);
 		IsSlamSoundSet = true;
 	}
+	DigInAnim = TGet_Class(ini, Name(), "DigIn", DigInAnim);
+	DigOutAnim = TGet_Class(ini, Name(), "DigOut", DigOutAnim);
+	if (ini.Is_Present(Name(), "DigInSound")) {
+		DigInSound = ini.Get_VocType(Name(), "DigInSound", VOC_NONE);
+		IsDigInSoundSet = true;
+	}
+	if (ini.Is_Present(Name(), "DigOutSound")) {
+		DigOutSound = ini.Get_VocType(Name(), "DigOutSound", VOC_NONE);
+		IsDigOutSoundSet = true;
+	}
 	RadialIndicatorRadius = ini.Get_Float(Name(), "RadialIndicatorRadius", RadialIndicatorRadius);
 	WaterImage = TGet_Class(ini, Name(), "WaterImage", WaterImage);
 	IsCloneable = ini.Get_Bool(Name(), "Cloneable", IsCloneable);
 	ClonedAt = TGet_TypeList<BuildingTypeClass>(ini, Name(), "ClonedAt", ClonedAt);
+	if (ini.Is_Present(Name(), "ClonedAs")) {
+		ClonedAs = TechnoTypeClass::From_Name(ini.Get_String(Name(), "ClonedAs").c_str());
+	}
 	if (ini.Is_Present(Name(), "FactoryOwners")) {
 		FactoryOwners = ObjectKeyRules::Split_List(ini.Get_String(Name(), "FactoryOwners"));
 	}
@@ -1964,6 +2054,8 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	Soylent = ini.Get_Int(Name(), "Soylent", Soylent);
 	Ownable = ini.Get_Owners(Name(), "Owner", Ownable);
 	RequiredHouses = ini.Get_Owners(Name(), "RequiredHouses", RequiredHouses);
+	SecretLabRequiredHouses = ini.Get_Owners(Name(), "SecretLab.RequiredHouses", SecretLabRequiredHouses);
+	SecretLabForbiddenHouses = ini.Get_Owners(Name(), "SecretLab.ForbiddenHouses", SecretLabForbiddenHouses);
 	ForbiddenHouses = ini.Get_Owners(Name(), "ForbiddenHouses", ForbiddenHouses);
 	AIBasePlanningSide = ini.Get_Int(Name(), "AIBasePlanningSide", AIBasePlanningSide);
 	IsRequiresStolenAlliedTech = ini.Get_Bool(Name(), "RequiresStolenAlliedTech", IsRequiresStolenAlliedTech);
@@ -1997,8 +2089,15 @@ void TechnoTypeClass::Read_Sounds_INI(CCINIClass const & ini)
 		IsVoiceAirstrikeAttackSet = true;
 		VoiceAirstrikeAttack = ini.Get_VocType(Name(), "VoiceAirstrikeAttack", VoiceAirstrikeAttack);
 	}
+	if (ini.Is_Present(Name(), "VoiceAirstrikeAbort")) {
+		IsVoiceAirstrikeAbortSet = true;
+		VoiceAirstrikeAbort = ini.Get_VocType(Name(), "VoiceAirstrikeAbort", VoiceAirstrikeAbort);
+	}
 	PromoteVeteranFlash = ini.Get_Int(Name(), "Promote.VeteranFlash", PromoteVeteranFlash);
 	PromoteEliteFlash = ini.Get_Int(Name(), "Promote.EliteFlash", PromoteEliteFlash);
+	PromoteVeteranExperience = ini.Get_Double(Name(), "Promote.VeteranExperience", PromoteVeteranExperience);
+	PromoteEliteExperience = ini.Get_Double(Name(), "Promote.EliteExperience", PromoteEliteExperience);
+	IsPromoteIncludePassengers = ini.Get_Bool(Name(), "Promote.IncludePassengers", IsPromoteIncludePassengers);
 	ChronoInSound = ini.Get_VocType(Name(), "ChronoInSound", ChronoInSound);
 	ChronoOutSound = ini.Get_VocType(Name(), "ChronoOutSound", ChronoOutSound);
 	CreateSound = ini.Get_VocType(Name(), "CreateSound", CreateSound);
@@ -2070,6 +2169,8 @@ void TechnoTypeClass::Read_Art_INI(void)
 	CameoPCX = pcx;
 	ArtINI.Get_String(Graphic_Name(), "AltCameoPCX", "", pcx, sizeof(pcx));
 	AltCameoPCX = pcx;
+	ArtINI.Get_String(Graphic_Name(), "CameoPalette", "", pcx, sizeof(pcx));
+	CameoPalette = pcx;
 
 	// gamemd TechnoTypeClass::LoadFromINI (0x712170) reads Palette= into PaletteFile, a 0x20-byte buffer.
 	char palette[32];
@@ -2525,6 +2626,9 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOrganic);
 	stream.Serialize(IsDamageSelf);
 	stream.Serialize(IsImmuneToPsionics);
+	stream.Serialize(IsImmuneToBerserkSet);
+	stream.Serialize(IsImmuneToBerserk);
+	stream.Serialize(BerserkROFMultiplier);
 	stream.Serialize(IsBerserkFriendly);
 	stream.Serialize(IsImmuneToPsionicWeapons);
 	stream.Serialize(IsImmuneToPoison);
@@ -2587,17 +2691,33 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InsigniaShowEnemy);
 	stream.Serialize(IsVehicleThiefAllowed);
 	stream.Serialize(IsCanBeDriven);
+	stream.Serialize(IsSensorWarn);
+	stream.Serialize(CameoPalette);
 	stream.Serialize(BuildTimeMultipleFactory);
+	stream.Serialize(BuildTimeSpeed);
+	stream.Serialize(BuildTimeCost);
+	stream.Serialize(BuildTimeLowPowerPenalty);
+	stream.Serialize(BuildTimeMinLowPower);
+	stream.Serialize(BuildTimeMaxLowPower);
 	stream.Serialize(IsCrashable);
 	stream.Serialize(IsConsideredAircraft);
 	stream.Serialize(PromoteVeteranSound);
 	stream.Serialize(PromoteEliteSound);
 	stream.Serialize(IsVoiceAirstrikeAttackSet);
 	stream.Serialize(VoiceAirstrikeAttack);
+	stream.Serialize(UnsellableAtDock);
+	stream.Serialize(IsVoiceAirstrikeAbortSet);
+	stream.Serialize(VoiceAirstrikeAbort);
 	stream.Serialize(PromoteVeteranFlash);
 	stream.Serialize(PromoteEliteFlash);
+	stream.Serialize(PromoteVeteranType);
+	stream.Serialize(PromoteEliteType);
+	stream.Serialize(PromoteVeteranExperience);
+	stream.Serialize(PromoteEliteExperience);
+	stream.Serialize(IsPromoteIncludePassengers);
 	stream.Serialize(IsHealthBarHidden);
 	stream.Serialize(EMPModifier);
+	stream.Serialize(FactoryPlantMultiplier);
 	stream.Serialize(EMPThreshold);
 	stream.Serialize(AttachEffect);
 	stream.Serialize(AutoDeath);
@@ -2662,10 +2782,17 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ParachuteAnim);
 	stream.Serialize(SlamSound);
 	stream.Serialize(IsSlamSoundSet);
+	stream.Serialize(DigInAnim);
+	stream.Serialize(DigOutAnim);
+	stream.Serialize(DigInSound);
+	stream.Serialize(DigOutSound);
+	stream.Serialize(IsDigInSoundSet);
+	stream.Serialize(IsDigOutSoundSet);
 	stream.Serialize(RadialIndicatorRadius);
 	stream.Serialize(WaterImage);
 	stream.Serialize(IsCloneable);
 	stream.Serialize(ClonedAt);
+	stream.Serialize(ClonedAs);
 	stream.Serialize(FactoryOwners);
 	stream.Serialize(FactoryOwnersForbidden);
 	stream.Serialize(CursorMove);
@@ -2837,6 +2964,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	}
 	stream.Serialize(NaturalParticleLocation);
 	stream.Serialize(DamageParticleSystems);
+	stream.Serialize(DamageSparksParticleSystems);
+	stream.Serialize(DamageSmokeParticleSystems);
 	stream.Serialize(DamageSmokeOffset);
 	stream.Serialize(DamSmkOffScrnRel);
 	stream.Serialize(DestroyParticleSystems);
@@ -2861,6 +2990,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNaval);
 	stream.Serialize(RequiredHouses);
 	stream.Serialize(ForbiddenHouses);
+	stream.Serialize(SecretLabRequiredHouses);
+	stream.Serialize(SecretLabForbiddenHouses);
 	stream.Serialize(AIBasePlanningSide);
 	stream.Serialize(IsRequiresStolenAlliedTech);
 	stream.Serialize(IsRequiresStolenSovietTech);
@@ -2870,6 +3001,11 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsImmuneToVeins);
 	stream.Serialize(IsImmuneToEMP);
 	stream.Serialize(IsTiberiumHeal);
+	stream.Serialize(HarvesterLongScan);
+	stream.Serialize(HarvesterShortScan);
+	stream.Serialize(TiberiumProof);
+	stream.Serialize(TiberiumTransmogrify);
+	stream.Serialize(TiberiumRemains);
 	stream.Serialize(IsCloakStop);
 	stream.Serialize(IsTrain);
 	stream.Serialize(IsDropship);

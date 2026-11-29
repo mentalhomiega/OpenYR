@@ -15,4 +15,4 @@ FactoryPlant=yes
 UnitsCostBonus=0.75 ; vehicles cost a quarter less
 ```
 
-The structure counts from the moment it is placed until it is sold or destroyed, whether or not its owner has power. A captured plant lowers the prices of its new owner.
+The structure counts from the moment it is placed until it is sold or destroyed, whether or not its owner has power. A captured plant lowers the prices of its new owner. Several plants multiply together. A type's [`FactoryPlant.Multiplier`](/keys/factoryplant.multiplier/) scales the plants' combined effect on its own price.

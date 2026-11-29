@@ -107,6 +107,7 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	VehicleThiefLeaveSound(VOC_NONE),
 	IsVehicleThiefBreakMindControl(true),
 	IsVehicleThiefOneTime(false),
+	VehicleThiefKillPilots(0),
 	IsOccupier(false),
 	IsAssaulter(false),
 	OccupyWeapon(),
@@ -127,6 +128,7 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	DeadBodies(),
 	DeathAnims(),
 	IsWebImmune(false),
+	IsCloakableDeployed(false),
 	ConvertScript(NULL),
 	HeapID(INFANTRY_NONE),
 	Pip(PIP_GREEN),
@@ -454,7 +456,8 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		OccupyPip = ini.Get_PipEnum(Name(), "OccupyPip", OccupyPip);
 		VoiceComment = ini.Get_VocType_List(ini, IniName, "VoiceComment", VoiceComment);
 		IsCyborg = ini.Get_Bool(Name(), "Cyborg", IsCyborg);
-		if (IsCyborg) IsDamageSparks = true;
+		// A Cyborg throws sparks unless the type writes DamageSparks (Ares).
+		if (IsCyborg && !ini.Is_Present(Name(), "DamageSparks")) IsDamageSparks = true;
 		IsFearless = ini.Get_Bool(Name(), "Fearless", IsFearless);
 		IsFraidyCat = ini.Get_Bool(Name(), "Fraidycat", IsFraidyCat);
 		IsCow = ini.Get_Bool(Name(), "IsCow", IsCow);
@@ -474,6 +477,7 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		VehicleThiefLeaveSound = ini.Get_VocType(Name(), "VehicleThief.LeaveSound", VehicleThiefLeaveSound);
 		IsVehicleThiefBreakMindControl = ini.Get_Bool(Name(), "VehicleThief.BreakMindControl", IsVehicleThiefBreakMindControl);
 		IsVehicleThiefOneTime = ini.Get_Bool(Name(), "VehicleThief.OneTime", IsVehicleThiefOneTime);
+		VehicleThiefKillPilots = ini.Get_Int(Name(), "VehicleThief.KillPilots", VehicleThiefKillPilots);
 		IsOccupier = ini.Get_Bool(Name(), "Occupier", IsOccupier);
 		IsAssaulter = ini.Get_Bool(Name(), "Assaulter", IsAssaulter);
 		IsDeployer = ini.Get_Bool(Name(), "Deployer", IsDeployer);
@@ -496,7 +500,10 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		if (IsEngineer) IsCapture = true;
 		if (IsAgent) IsCapture = true;
 		IsWebImmune = ini.Get_Bool(Name(), "IsWebImmune", IsWebImmune);
+		IsCloakableDeployed = ini.Get_Bool(Name(), "Cloakable.Deployed", IsCloakableDeployed);
 		ConvertScript = TGet_Class(ini, Name(), "Convert.Script", ConvertScript);
+		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<InfantryTypeClass const *>(PromoteVeteranType));
+		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<InfantryTypeClass const *>(PromoteEliteType));
 		IsCrawling = ArtINI.Get_Bool(Graphic_Name(), "Crawls", IsCrawling);
 		FireLaunch = ArtINI.Get_Int(Graphic_Name(), "FireUp", FireLaunch);
 		ProneLaunch = ArtINI.Get_Int(Graphic_Name(), "FireProne", ProneLaunch);
@@ -653,6 +660,7 @@ void InfantryTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VehicleThiefLeaveSound);
 	stream.Serialize(IsVehicleThiefBreakMindControl);
 	stream.Serialize(IsVehicleThiefOneTime);
+	stream.Serialize(VehicleThiefKillPilots);
 	stream.Serialize(IsOccupier);
 	stream.Serialize(IsAssaulter);
 	stream.Serialize(IsDeployer);
@@ -673,6 +681,7 @@ void InfantryTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeadBodies);
 	stream.Serialize(DeathAnims);
 	stream.Serialize(IsWebImmune);
+	stream.Serialize(IsCloakableDeployed);
 	stream.Serialize(ConvertScript);
 	stream.Serialize_Bytes((void *)DoSounds, sizeof(DoSounds));
 }

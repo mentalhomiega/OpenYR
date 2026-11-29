@@ -35,6 +35,7 @@
 #include "ccini.h"
 #include "face.h"
 #include "mission.hh"
+#include "tunnelnet.h"
 
 #include "diff.hh"
 
@@ -189,6 +190,10 @@ class RulesClass
 		 */
 		int AmmoCrateDamage;
 
+		// OverlayExplodeThreshold (Ares): an Explodes=yes overlay goes off only from a blast stronger than this; 0 keeps the stock
+		// rule that any blast sets it off.
+		int OverlayExplodeThreshold;
+
 		// A garrisoned structure multiplies its occupants' damage by OccupyDamageMultiplier,
 		// divides their reload time by OccupyROFMultiplier and searches OccupyWeaponRange cells.
 		double OccupyDamageMultiplier;
@@ -251,6 +256,15 @@ class RulesClass
 
 		// Can the player set off an Ivan bomb early by clicking the object carrying it?
 		bool IsCanDetonateTimeBomb;
+
+		// The same for a death bomb, which only Ares IvanBomb.DeathBomb weapons plant.
+		bool IsCanDetonateDeathBomb;
+
+		// AutoRepel (Ares): a computer house's objects pick a civilian attacking one of its allies' objects as a target.
+		bool IsAutoRepel;
+
+		// PlayerAutoRepel (Ares): the same for a human player's objects.
+		bool IsPlayerAutoRepel;
 
 		// Whether chronoshifted infantry destroys a vehicle it lands on; when not, the infantry dies (Ares ChronoInfantryCrush).
 		bool IsChronoInfantryCrush;
@@ -545,8 +559,8 @@ class RulesClass
 		double TunnelSpeed;
 
 		/*
-		 * The TiberiumHeal interval, expressed in minutes. It is loaded and checksummed, but
-		 * nothing acts on it: gamemd never reads it.
+		 * The TiberiumHeal interval, expressed in minutes, between Ares tiberium heal steps
+		 * (TiberiumHealEnabled); gamemd never reads it.
 		 */
 		double TiberiumHeal;
 
@@ -789,6 +803,10 @@ class RulesClass
 		AnimTypeClass const * InfantryVirus;
 		AnimTypeClass const * InfantryMutate;
 		AnimTypeClass const * InfantryBrute;
+
+		// InfantryElectrocuted (Ares): the animation for a soldier killed by a warhead whose InfDeath is 5, or NULL for the
+		// ELECTRO animation and then the second of [Animations].
+		AnimTypeClass const * InfantryElectrocuted;
 
 		/*
 		 * This is the animation of a drop pod burning its way down through the atmosphere,
@@ -1642,6 +1660,9 @@ class RulesClass
 		TypeList<BuildingTypeClass const *> SovietBaseDefenses;
 		TypeList<BuildingTypeClass const *> ThirdBaseDefenses;
 
+		// The tunnel networks [TunnelTypes] lists, in their order there (Ares).
+		std::vector<TunnelTypeStruct> TunnelTypes;
+
 		// [AI] AIForcePredictionFudge: Yuri's Revenge reads and saves these numbers and nothing uses them.
 		std::vector<int> AIForcePredictionFudge;
 
@@ -2299,6 +2320,9 @@ class RulesClass
 		// [GlobalControls] AllowParallelAIQueues (Ares): no lets a computer house build in one factory of a kind at a time.
 		bool IsAllowParallelAIQueues = true;
 
+		// [GlobalControls] DebugKeysEnabled (Ares): no turns the Dump Types and Dump AI Base Plan commands into a message.
+		bool IsDebugKeysEnabled = true;
+
 		// [GlobalControls] AllowBypassBuildLimit (Ares), one per difficulty in the order of TeamDelays: no keeps a computer
 		// house from creating a team that would take a type past its BuildLimit. Unset lets every difficulty do so.
 		bool IsBypassBuildLimitSet = false;
@@ -2532,6 +2556,9 @@ class RulesClass
 		*/
 		double MessageDelay;
 
+		// The CSF label printed with the silos needed warning, or empty for no message (Ares Message.SilosNeeded).
+		std::string MessageSilosNeeded;
+
 		/*
 		**	Savour delay between when scenario detects end and the actual
 		**	end of the play.
@@ -2714,8 +2741,14 @@ class RulesClass
 		*/
 		double TimerWarning;
 
-		/// Unused
+		// The percent chance an object killed by Ares tiberium damage comes back as a SmallVisceroid.
 		int TiberiumTransmogrify;
+
+		// TiberiumDamageEnabled (Ares): objects that are not tiberium-proof are hurt on entering a tiberium cell.
+		bool IsTiberiumDamageEnabled;
+
+		// TiberiumHealEnabled (Ares): objects that heal on tiberium mend while they stand on it.
+		bool IsTiberiumHealEnabled;
 
 		/*
 		**	This specifies the minutes of delay between recharges for these
@@ -2731,6 +2764,22 @@ class RulesClass
 		*/
 		double SpeakDelay;
 		double DamageDelay;
+
+		// StealthSpeakDelay (Ares): the minutes before the cloaked unit detected line may play again.
+		double StealthSpeakDelay;
+
+		// SubterraneanSpeakDelay (Ares): the minutes before the subterranean unit detected line may play again.
+		double SubterraneanSpeakDelay;
+
+		/*
+		 * Degrade.* (Ares): with IsDegradeEnabled, a house short of power loses DegradeAmountConsumer hitpoints on each structure
+		 * that needs power, and DegradeAmountNormal on each other one, every DamageDelay minutes, while the structure is above
+		 * DegradePercentage of its strength (below 0 for ConditionYellow).
+		 */
+		bool IsDegradeEnabled;
+		double DegradePercentage;
+		int DegradeAmountNormal;
+		int DegradeAmountConsumer;
 
 		/*
 		**	This is the gravity constant used to control the arcing and descent of ballistic
@@ -2769,6 +2818,8 @@ class RulesClass
 		int RepairStep;
 		double RepairPercent;
 		int IRepairStep;
+		// URepairStep (Ares): the vehicle heal step on tiberium, below 0 for RepairStep.
+		int URepairStep;
 
 		// Credits a campaign house with PlayerControl=yes gains (or loses) on Easy and on Hard, at the scenario's start.
 		int CampaignMoneyDeltaEasy;
@@ -3087,6 +3138,11 @@ class RulesClass
 		*/
 		bool IsExplosiveHarvester;
 
+		// TiberiumExplosiveWarhead (Ares): under Ares rules the warhead of that blast, with its own CellSpread; NULL deals no damage.
+		WarheadTypeClass const * TiberiumExplosiveWarhead;
+		// TiberiumExplosiveAnim (Ares): under Ares rules the animation of that blast, shown even when it deals no damage.
+		AnimTypeClass const * TiberiumExplosiveAnim;
+
 		/*
 		**	Show the health bar on the enemy units?
 		*/
@@ -3207,6 +3263,9 @@ class RulesClass
 		int DropPodInfantryMinimum;
 		int DropPodInfantryMaximum;
 
+		// DropPodTypes (Ares): the infantry names the drop pod superweapon picks from when it has no DropPod.Types, as written.
+		std::string DropPodTypes;
+
 		/*
 		 * This is how long a unit's talk bubble stays on screen, in game frames.
 		 */
@@ -3237,6 +3296,15 @@ class RulesClass
 		// TogglePowerAllowed (Ares): whether the player can enter power mode and sees the power button. No by default, as
 		// Yuri's Revenge has no power mode.
 		bool IsTogglePowerAllowed;
+
+		// UnitsUnsellable (Ares): whether vehicles and aircraft that set no Unsellable cannot be sold at UnitSell docks.
+		bool IsUnitsUnsellable;
+
+		// DamageAirConsiderBridges (Ares): a blast over a bridge measures its height above the bridge for DamageAirThreshold.
+		bool IsDamageAirConsiderBridges;
+
+		// TypeSelectUseDeploy (Ares): under Ares rules, type select also takes the DeploysInto and UndeploysInto types.
+		bool IsTypeSelectUseDeploy;
 
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;

@@ -11,7 +11,9 @@
 
 #include "point.h"
 #include "rect.h"
+#include "theme.hh"
 
+#include <string>
 #include <vector>
 
 class ConvertClass;
@@ -70,6 +72,9 @@ class ScoreStageClass
 
 		// The side the local player plays, or NULL when there is none.
 		static class SideClass const * Player_Side(void);
+
+		// The theme named by a side's score theme key, or SCORE when the key is empty or names no theme.
+		static ThemeType Score_Theme(std::string const & side_theme);
 
 		static int Dialog_X(int units);
 		static int Dialog_Y(int units);

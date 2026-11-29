@@ -1,0 +1,12 @@
+; The cursor of a healer over damaged allied infantry in rules without [ArmorTypes], with the overlay infantry-heal-stock.ini, which
+; makes the Conscript (E2) a healer. Expected: "action Heal" with the mouse number of the disallowed cursor, as Yuri's Revenge shows;
+; infantry-heal-ares.txt shows the InfantryHeal cursor under Ares rules.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/infantry-heal-stock.txt -Seconds 40 -Filter "AUTOTEST   cursor|Exception"
+10 rules infantry-heal-stock.ini
+30 command CenterBase
+35 reveal
+40 own E2 60 44
+41 own E1 61 44
+50 damage E1 60
+60 cursor E2 61 44
+80 quit

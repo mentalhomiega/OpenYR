@@ -293,6 +293,13 @@ class BuildingClass : public TechnoClass
 		Coord PrismTargetCoord;
 		int SupportingPrisms;
 
+		// The DamageAdd and SupportModifier totals of the Ares prism network gathered for this tower's shot.
+		int PrismDamageAdd;
+		double PrismModifierSum;
+
+		// The pixels the tower's next prism beam gains from PrismForwarding.Intensity.
+		int PrismBeamBoost;
+
 		/*
 		 * The steps by which a Bunker=yes structure takes a vehicle in, in the order they run, as
 		 * gamemd's TankBunkerState (BuildingClass::UpdateBunker, 0x458E50) keeps them. Idle waits for the
@@ -321,9 +328,14 @@ class BuildingClass : public TechnoClass
 
 		int Overpowerer_Count(void) const;
 
-		void Start_Delayed_Fire(PrismStageType stage);
+		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);
 		bool Prism_Charge(int weapon);
 		void Prism_AI(void);
+		bool Uses_Ares_Prism(void) const;
+		PrismRoleType Prism_Role(void) const;
+		bool Is_Prism_Firer(void) const;
+		void Ares_Prism_Charge(int weapon);
+		void Ares_Prism_Support(void);
 		bool IsCharged;
 
 		/*
@@ -480,7 +492,7 @@ class BuildingClass : public TechnoClass
 		// MultiplayPassive country. Kept as a number so that the saved layout stays one byte.
 		signed char InitialOwnerID;
 
-		// The item a tech secret lab drew when the game started; null for a lab placed later.
+		// The item a tech secret lab drew when the game started, or under Ares rules when a playing country took it; null for none.
 		TechnoTypeClass const * SecretProduct;
 
 		/*---------------------------------------------------------------------
@@ -562,6 +574,9 @@ class BuildingClass : public TechnoClass
 		virtual Coord Target_Coord(void) const override;
 		virtual Coord Docking_Coord(void) const override;
 		Coord Docking_Coord_For(RadioClass const * docker) const;
+		// The foundation cell a harvester drives to before it backs in to unload, and the facing it backs in with.
+		Cell Dock_Unload_Cell(void) const;
+		DirType Dock_Unload_Dir(void) const;
 		virtual Coord Render_Coord(void) const override;
 		virtual Coord Center_Coord(void) const override;
 		virtual Coord Destination_Coord(void) const override;
@@ -695,7 +710,13 @@ class BuildingClass : public TechnoClass
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
 		bool Takes_Walk_Ins(FootClass const * object) const;
-		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Cargo.How_Many() > 0);}
+		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
+
+		// What this absorber holds: its own cargo, or for a tunnel entrance its owner's hold in the network.
+		bool Shows_Storage_Pips(void) const;
+		CargoClass & Held_Cargo(void);
+		CargoClass const & Held_Cargo(void) const;
+		void Release_Tunnel_On_Loss(TechnoClass * source, bool sold);
 		bool Can_Bunker(FootClass const * object) const;
 		bool Blocks_Cell(CellClass const * cell) const;
 		void Update_Bunker(void);
@@ -831,6 +852,7 @@ class BuildingClass : public TechnoClass
 		void Cancel_Placement_If_Yard_Lost(HouseClass * oldowner);
 		void Take_Over_Production(HouseClass * oldowner, bool capture);
 		void Join_Yard_And_Lab_Lists(HouseClass * newowner);
+
 		void Refresh_Factory_Lists(HouseClass * oldowner, HouseClass * newowner);
 		void Welcome_Captured_Dockers(std::vector<CapturedDocker> const & dockers);
 

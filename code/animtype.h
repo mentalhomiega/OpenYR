@@ -124,6 +124,11 @@ class AnimTypeClass : public ObjectTypeClass
 		ParticleType SpawnsParticle;
 		int NumParticles;
 
+		// SpawnsParticle.RangeMinimum and RangeMaximum (Ares): the distance in cells from the animation's centre at which each
+		// spawned particle appears, picked between the two; both 0 puts them on the centre.
+		double SpawnsParticleRangeMinimum;
+		double SpawnsParticleRangeMaximum;
+
 		/*
 		 * This is the lowest detail setting (0 - 2) at which this animation is drawn at all.
 		 * Purely decorative animations carry a high value so they vanish on a slow machine.

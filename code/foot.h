@@ -431,6 +431,9 @@ class FootClass : public TechnoClass
 		 */
 		bool IsPlanAdvanceDeferred;
 
+		// Set as this object reaches the centre of a cell with Ares TiberiumDamageEnabled; its next update checks that cell for tiberium.
+		bool IsTiberiumCellEntered;
+
 		/*
 		 * The planned order the unit is carrying out. An aircraft that must rearm takes it back to the
 		 * front of its plan, so it resumes the order after reloading. Like PlannedOrders, it is not saved.
@@ -647,6 +650,12 @@ class FootClass : public TechnoClass
 		void Queue_Navigation_List(AbstractClass * target);
 		void Clear_Navigation_List(void);
 		virtual void Per_Cell_Process(PCPType why) override;
+
+		// Ares tiberium effects on the cell this object stands in.
+		void Tiberium_Contact_Damage(void);
+		void Tiberium_Transmogrify(Coord const & where);
+		void Tiberium_Heal(void);
+		void Spill_Tiberium(Coord const & where) const;
 		virtual void Overrun_Square(Cell const & cell, bool threaten) {};
 		virtual int Current_Speed(void);
 		virtual void Approach_Target(void);

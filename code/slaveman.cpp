@@ -17,6 +17,7 @@
 #include "builtype.h"
 #include "cell.h"
 #include "dbgprint.h"
+#include "economyrules.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -282,7 +283,7 @@ void SlaveManagerClass::Node_Scanning(NodeType & node, bool working)
 		return;
 	}
 	InfantryClass * slave = node.Slave;
-	Cell const ore = slave->Storage.Get_Total_Amount() >= slave->Class->Capacity ? CELL_NONE : slave->Search_For_Tiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W);
+	Cell const ore = slave->Storage.Get_Total_Amount() >= slave->Class->Capacity ? CELL_NONE : slave->Search_For_Tiberium(EconomyRules::Harvester_Cells(slave->Class->HarvesterShortScan, Rule->SlaveMinerSlaveScan));
 	if (ore == CELL_NONE) {
 		Send_Home(node);
 	} else {
@@ -486,7 +487,12 @@ Cell SlaveManagerClass::Deploy_Cell(Cell ore) const
 /// </summary>
 bool SlaveManagerClass::Should_Wake_Up(void) const
 {
-	if (Owner == NULL || Owner->RTTI != RTTI_UNIT || MinerStatus != MINER_IDLE || Frame - MinerTimer <= Rule->SlaveMinerKickFrameDelay) {
+	if (Owner == NULL || Owner->RTTI != RTTI_UNIT || MinerStatus != MINER_IDLE) {
+		return(false);
+	}
+	// Harvester.KickDelay (Ares): the vehicle type's own delay, where -1 leaves the miner to its player.
+	UnitTypeClass const * type = static_cast<UnitClass const *>(Owner)->Class;
+	if (!EconomyRules::Kick_Due(Frame - MinerTimer, Rule->SlaveMinerKickFrameDelay, type->HasHarvesterKickDelay, type->HarvesterKickDelay)) {
 		return(false);
 	}
 	if (!Owner->House->Is_Human_Player()) {
@@ -495,7 +501,7 @@ bool SlaveManagerClass::Should_Wake_Up(void) const
 	if (Map[Owner->Get_Cell()].Land_Type() == LAND_TIBERIUM) {
 		return(true);
 	}
-	return(Find_Ore(Rule->SlaveMinerShortScan / CELL_LEPTON_W) != CELL_NONE);
+	return(Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterShortScan, Rule->SlaveMinerShortScan)) != CELL_NONE);
 }
 
 
@@ -563,7 +569,7 @@ void SlaveManagerClass::Miner_Seeking(void)
 		MinerStatus = MINER_MOVING;
 		return;
 	}
-	Cell const ore = Find_Ore(Rule->SlaveMinerLongScan / CELL_LEPTON_W);
+	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	if (spot == CELL_NONE) {
 		Go_Idle();
@@ -644,14 +650,17 @@ void SlaveManagerClass::Miner_Working(void)
 		Go_Idle();
 		return;
 	}
-	if (Find_Ore(Rule->SlaveMinerShortScan / CELL_LEPTON_W) != CELL_NONE) {
+	if (Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterShortScan, Rule->SlaveMinerShortScan)) != CELL_NONE) {
 		Release_Slaves();
 		return;
 	}
-	Cell const ore = Find_Ore(Rule->SlaveMinerLongScan / CELL_LEPTON_W);
+	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	Cell const here = Dock_Cell();
-	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= Rule->SlaveMinerScanCorrection / CELL_LEPTON_W) {
+	// Harvester.ScanCorrection (Ares): the structure type's own distance that is not worth the move.
+	int const type_correction = Owner->RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(Owner)->Class->HarvesterScanCorrection : -1;
+	int const correction = EconomyRules::Harvester_Cells(type_correction, Rule->SlaveMinerScanCorrection);
+	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= correction) {
 		Release_Slaves();
 		return;
 	}

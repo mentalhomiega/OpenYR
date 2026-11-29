@@ -65,6 +65,18 @@ void Test_Solid_Buildings(void)
 }
 
 
+void Test_Rotating_Frame(void)
+{
+	Check(ProjectileRules::Rotating_Frame(7, 1, 3, 100) == 7, "a length of 1 is the facing's frame");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 0) == 28, "facing 7 of four frames starts at frame 28");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 3) == 29, "the animation steps once every AnimRate frames");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 5) == 29, "frames between steps hold the frame");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 12) == 28, "the animation loops after AnimLength steps");
+	Check(ProjectileRules::Rotating_Frame(31, 4, 3, 9) == 127, "the last facing ends at frame 127");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 0, 99) == 28, "an AnimRate of 0 holds the first frame");
+}
+
+
 void Test_Airburst_Offsets(void)
 {
 	Check(ProjectileRules::Airburst_Offsets(0.5).size() == 1, "a spread of 0.5 targets the centre cell alone");
@@ -96,6 +108,7 @@ int main(void)
 	Test_Ballistic_Scatter();
 	Test_Airburst_Offsets();
 	Test_Solid_Buildings();
+	Test_Rotating_Frame();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

@@ -186,4 +186,17 @@ class SideClass : public AbstractTypeClass
 		std::string CampaignScoreBackground;
 		std::string CampaignScoreAnimation;
 		std::string CampaignScorePalette;
+		std::string CampaignScoreTransition;
+		std::string CampaignScoreUnderParTheme;
+		std::string CampaignScoreOverParTheme;
+
+		// The banner shown over the tactical view when a mission or match is won or lost (Ares GraphicalText.Image and
+		// GraphicalText.Palette). An empty name leaves GRFXTXT.SHP and GRFXTXT.PAL.
+		std::string GraphicalTextImage;
+		std::string GraphicalTextPalette;
+
+		// The base defenses a computer player of this side plans and its per-difficulty limit on them, or empty for the
+		// [AI] and [General] lists of the side's place in [Sides] (Ares AI.BaseDefenses, AI.BaseDefenseCounts).
+		TypeList<BuildingTypeClass const *> AIBaseDefenses;
+		TypeList<int> AIBaseDefenseCounts;
 };

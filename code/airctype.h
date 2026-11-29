@@ -60,6 +60,9 @@ class AircraftTypeClass : public TechnoTypeClass
 		 */
 		bool IsCarryall;
 
+		// Carryall.SizeLimit (Ares): the largest Size a carryall of this type lifts, or below 0 for any size.
+		int CarryallSizeLimit;
+
 		/*
 		**	Does this aircraft have a rotor blade (helicopter) type propulsion?
 		*/

@@ -192,7 +192,7 @@ site_exclusions:
 
   - path: code/loadscreen.cpp
     function: LoadScreenClass::Begin_Campaign
-    keys: [LS800BkgdPal, LSLoadMessage, LSLoadBriefing]
+    keys: [LS800BkgdPal, LSLoadMessage, LSLoadBriefing, LoadScreenText.Color]
     classification: excluded
     reason: Each is a setting of a campaign mission's section in MISSIONMD.INI, documented as that format rather than as game data.
 

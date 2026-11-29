@@ -128,6 +128,15 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	IsUseTurretShadow(false),
 	IsTooBigToFitUnderBridge(false),
 	IsTotable(true),
+	CarryallAllowed(-1),
+	HunterSeekerDescendProximity(-1),
+	HunterSeekerDetonateProximity(-1),
+	HunterSeekerDescentSpeed(-1),
+	HunterSeekerAscentSpeed(-1),
+	HunterSeekerEmergeSpeed(-1),
+	HarvesterTooFarDistance(-1),
+	HasHarvesterKickDelay(false),
+	HarvesterKickDelay(0),
 	IsSmallVisceroid(false),
 	IsLargeVisceroid(false),
 	IsCarriesCrate(false),
@@ -386,6 +395,11 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		ConvertWater = TGet_Class(ini, Name(), "Convert.Water", ConvertWater);
 		ConvertLand = TGet_Class(ini, Name(), "Convert.Land", ConvertLand);
 		ConvertScript = TGet_Class(ini, Name(), "Convert.Script", ConvertScript);
+		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<UnitTypeClass const *>(PromoteVeteranType));
+		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<UnitTypeClass const *>(PromoteEliteType));
+		if (ini.Is_Present(Name(), "Unsellable")) {
+			UnsellableAtDock = ini.Get_Bool(Name(), "Unsellable", false) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "VoiceIFVRepair")) {
 			IsVoiceIFVRepairSet = true;
 			VoiceIFVRepair = ini.Get_VocType(Name(), "VoiceIFVRepair", VoiceIFVRepair);
@@ -416,6 +430,19 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 		IsTurretBob = ini.Get_Bool(Name(), "TurretBob", IsTurretBob);
 		IsTooBigToFitUnderBridge = ini.Get_Bool(Name(), "TooBigToFitUnderBridge", IsTooBigToFitUnderBridge);
 		IsTotable = ini.Get_Bool(Name(), "Totable", IsTotable);
+		if (ini.Is_Present(Name(), "Carryall.Allowed")) {
+			CarryallAllowed = ini.Get_Bool(Name(), "Carryall.Allowed", true) ? 1 : 0;
+		}
+		HunterSeekerDescendProximity = ini.Get_Int(Name(), "HunterSeeker.DescendProximity", HunterSeekerDescendProximity);
+		HunterSeekerDetonateProximity = ini.Get_Int(Name(), "HunterSeeker.DetonateProximity", HunterSeekerDetonateProximity);
+		HunterSeekerDescentSpeed = ini.Get_Int(Name(), "HunterSeeker.DescentSpeed", HunterSeekerDescentSpeed);
+		HunterSeekerAscentSpeed = ini.Get_Int(Name(), "HunterSeeker.AscentSpeed", HunterSeekerAscentSpeed);
+		HunterSeekerEmergeSpeed = ini.Get_Int(Name(), "HunterSeeker.EmergeSpeed", HunterSeekerEmergeSpeed);
+		HarvesterTooFarDistance = ini.Get_Int(Name(), "Harvester.TooFarDistance", HarvesterTooFarDistance);
+		if (ini.Is_Present(Name(), "Harvester.KickDelay")) {
+			HasHarvesterKickDelay = true;
+			HarvesterKickDelay = ini.Get_Int(Name(), "Harvester.KickDelay", HarvesterKickDelay);
+		}
 
 		HalfDamageSmokeLocation = ini.Get_Point(Name(), "HalfDamageSmokeLocation", HalfDamageSmokeLocation);
 
@@ -684,6 +711,15 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsUseTurretShadow);
 	stream.Serialize(IsTooBigToFitUnderBridge);
 	stream.Serialize(IsTotable);
+	stream.Serialize(CarryallAllowed);
+	stream.Serialize(HunterSeekerDescendProximity);
+	stream.Serialize(HunterSeekerDetonateProximity);
+	stream.Serialize(HunterSeekerDescentSpeed);
+	stream.Serialize(HunterSeekerAscentSpeed);
+	stream.Serialize(HunterSeekerEmergeSpeed);
+	stream.Serialize(HarvesterTooFarDistance);
+	stream.Serialize(HasHarvesterKickDelay);
+	stream.Serialize(HarvesterKickDelay);
 	stream.Serialize(IsSmallVisceroid);
 	stream.Serialize(IsLargeVisceroid);
 	stream.Serialize(IsCarriesCrate);

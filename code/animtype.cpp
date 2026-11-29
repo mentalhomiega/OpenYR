@@ -154,6 +154,8 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	ChainTo(NULL),
 	SpawnsParticle(PARTICLE_NONE),
 	NumParticles(0),
+	SpawnsParticleRangeMinimum(0.0),
+	SpawnsParticleRangeMaximum(0.0),
 	DetailLevel(0),
 	TranslucencyDetailLevel(0),
 	RandomLoopDelayMin(0),
@@ -546,6 +548,8 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 			SpawnsParticle = ParticleTypeClass::From_Name(particle);
 		}
 		NumParticles = ini.Get_Int(Name(), "NumParticles", NumParticles);
+		SpawnsParticleRangeMinimum = ini.Get_Double(Name(), "SpawnsParticle.RangeMinimum", SpawnsParticleRangeMinimum);
+		SpawnsParticleRangeMaximum = ini.Get_Double(Name(), "SpawnsParticle.RangeMaximum", SpawnsParticleRangeMaximum);
 
 		DetailLevel = ini.Get_Int(Name(), "DetailLevel", DetailLevel);
 		TranslucencyDetailLevel = ini.Get_Int(Name(), "TranslucencyDetailLevel", TranslucencyDetailLevel);
@@ -734,6 +738,8 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsShouldFogRemove);
 	stream.Serialize(SpawnsParticle);
 	stream.Serialize(NumParticles);
+	stream.Serialize(SpawnsParticleRangeMinimum);
+	stream.Serialize(SpawnsParticleRangeMaximum);
 	stream.Serialize(IsPsiWarning);
 }
 

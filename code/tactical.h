@@ -20,6 +20,7 @@
 #include "timer.h"
 
 #include <memory>
+#include <string>
 #include <vector>
 
 template<class T> class DynamicVectorClass;
@@ -341,6 +342,9 @@ class Tactical : public AbstractClass
 		 */
 		std::unique_ptr<char[]> CaptionArtData;
 		bool CaptionArtTried;
+
+		// The file CaptionArtData was read from, which the local player's side can change (Ares GraphicalText.Image).
+		std::string CaptionArtName;
 
 		/*
 		 * This is the game frame the per-frame housekeeping was last done on. The AI routine

@@ -109,6 +109,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	BASECLASS(ininame),
 	Deform(0),
 	ProneDamage(1.),
+	DeployedDamage(1.),
 	DeformThreshhold(0),
 	ExplosionSet(),
 	SpreadFactor(1),
@@ -123,12 +124,15 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	CellSpread(0.0f),
 	PercentAtMax(1.0f),
 	IsWallAbsoluteDestroyer(false),
+	BridgeAbsoluteDestroyer(-1),
 	IsNukeMaker(false),
 	IsMindControl(false),
 	IsTemporal(false),
 	IsRadiation(false),
 	IsParasite(false),
 	IsCulling(false),
+	CullingBelowHealth{0, 0, -1},
+	CullingChance{100, 100, 100},
 	IsIvanBomb(false),
 	IsAffectsAllies(true),
 	IsAffectsEnemies(true),
@@ -153,6 +157,17 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	CombatLightSize(0.0f),
 	IsMalicious(true),
 	IonRipple(0),
+	HasIonRipple(false),
+	IsIonCannon(false),
+	HasIonCannonDamage(false),
+	IonCannonDamage(0),
+	HasIonCannonWarhead(false),
+	IonCannonWarhead(NULL),
+	HasIonCannonBlast(false),
+	IonCannonBlast(NULL),
+	HasIonCannonBeam(false),
+	IonCannonBeam(NULL),
+	IsIonCannonRock(true),
 	NukeFlashDuration(-1),
 	IsMakesDisguise(false),
 	IsWoodDestroyer(false),
@@ -193,6 +208,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	RelativeDamageAircraft(0),
 	RelativeDamageInfantry(0),
 	RelativeDamageVehicles(0),
+	RelativeDamageTerrain(0),
 	IsUnitLostSuppress(false),
 	IsRemoveDisguise(false),
 	IsRemoveMindControl(false),
@@ -219,6 +235,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsPreventScatter(false),
 	InfDeathAnim(NULL),
 	PreImpactAnim(NULL),
+	IsPreImpactAnimMoves(false),
 	MaxDebris(0),
 	MinDebris(0)
 {
@@ -285,6 +302,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		InfantryDeath = ini.Get_Int(Name(), "InfDeath", InfantryDeath);
 		InfDeathAnim = TGet_Class(ini, Name(), "InfDeathAnim", InfDeathAnim);
 		PreImpactAnim = TGet_Class(ini, Name(), "PreImpactAnim", PreImpactAnim);
+		IsPreImpactAnimMoves = ini.Get_Bool(Name(), "PreImpactAnim.Moves", IsPreImpactAnimMoves);
 
 		Deform = ini.Get_Float(Name(), "Deform", Deform);
 		DeformThreshhold = ini.Get_Int(Name(), "DeformThreshhold", DeformThreshhold);
@@ -296,6 +314,9 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		// gamemd stores PercentAtMax as a float32 truncated from the INI value (WarheadTypeClass reader).
 		PercentAtMax = Truncate_To_Single(ini.Get_Double(Name(), "PercentAtMax", PercentAtMax));
 		IsWallAbsoluteDestroyer = ini.Get_Bool(Name(), "WallAbsoluteDestroyer", IsWallAbsoluteDestroyer);
+		if (ini.Is_Present(Name(), "BridgeAbsoluteDestroyer")) {
+			BridgeAbsoluteDestroyer = ini.Get_Bool(Name(), "BridgeAbsoluteDestroyer", false) ? 1 : 0;
+		}
 		IsNukeMaker = ini.Get_Bool(Name(), "NukeMaker", IsNukeMaker);
 		IsMindControl = ini.Get_Bool(Name(), "MindControl", IsMindControl);
 		IsMindControlPermanent = ini.Get_Bool(Name(), "MindControl.Permanent", IsMindControlPermanent);
@@ -304,6 +325,18 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsRadiation = ini.Get_Bool(Name(), "Radiation", IsRadiation);
 		IsParasite = ini.Get_Bool(Name(), "Parasite", IsParasite);
 		IsCulling = ini.Get_Bool(Name(), "Culling", IsCulling);
+		CullingBelowHealth[0] = ini.Get_Int(Name(), "Culling.RookieBelowHealth", CullingBelowHealth[0]);
+		CullingBelowHealth[1] = ini.Get_Int(Name(), "Culling.VeteranBelowHealth", CullingBelowHealth[1]);
+		CullingBelowHealth[2] = ini.Get_Int(Name(), "Culling.EliteBelowHealth", CullingBelowHealth[2]);
+		if (ini.Is_Present(Name(), "Culling.Chance")) {
+			int const chance = ini.Get_Int(Name(), "Culling.Chance", 100);
+			CullingChance[0] = chance;
+			CullingChance[1] = chance;
+			CullingChance[2] = chance;
+		}
+		CullingChance[0] = ini.Get_Int(Name(), "Culling.RookieChance", CullingChance[0]);
+		CullingChance[1] = ini.Get_Int(Name(), "Culling.VeteranChance", CullingChance[1]);
+		CullingChance[2] = ini.Get_Int(Name(), "Culling.EliteChance", CullingChance[2]);
 		IsIvanBomb = ini.Get_Bool(Name(), "IvanBomb", IsIvanBomb);
 		IsAffectsAllies = ini.Get_Bool(Name(), "AffectsAllies", IsAffectsAllies);
 		IsAffectsEnemies = ini.Get_Bool(Name(), "AffectsEnemies", IsAffectsEnemies);
@@ -331,6 +364,25 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		// Ripple.Radius is the name older Ares rules use for IonCannon.Ripple; the newer name wins.
 		IonRipple = ini.Get_Int(Name(), "Ripple.Radius", IonRipple);
 		IonRipple = std::clamp(ini.Get_Int(Name(), "IonCannon.Ripple", IonRipple), 0, (int)IonBlastClass::WAVE_FRAMES);
+		HasIonRipple = HasIonRipple || ini.Is_Present(Name(), "Ripple.Radius") || ini.Is_Present(Name(), "IonCannon.Ripple");
+		IsIonCannon = ini.Get_Bool(Name(), "IonCannon", IsIonCannon);
+		if (ini.Is_Present(Name(), "IonCannon.Damage")) {
+			IonCannonDamage = ini.Get_Int(Name(), "IonCannon.Damage", IonCannonDamage);
+			HasIonCannonDamage = true;
+		}
+		if (ini.Is_Present(Name(), "IonCannon.Warhead")) {
+			IonCannonWarhead = TGet_Class(ini, Name(), "IonCannon.Warhead", (WarheadTypeClass *)NULL);
+			HasIonCannonWarhead = true;
+		}
+		if (ini.Is_Present(Name(), "IonCannon.Blast")) {
+			IonCannonBlast = TGet_Class(ini, Name(), "IonCannon.Blast", (AnimTypeClass *)NULL);
+			HasIonCannonBlast = true;
+		}
+		if (ini.Is_Present(Name(), "IonCannon.Beam")) {
+			IonCannonBeam = TGet_Class(ini, Name(), "IonCannon.Beam", (AnimTypeClass *)NULL);
+			HasIonCannonBeam = true;
+		}
+		IsIonCannonRock = ini.Get_Bool(Name(), "IonCannon.Rock", IsIonCannonRock);
 		IsMakesDisguise = ini.Get_Bool(Name(), "MakesDisguise", IsMakesDisguise);
 		if (IsWebby) {
 			WebDuration = ini.Get_Int(Name(), "WebDuration", WebDuration);
@@ -340,6 +392,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		LimpetFactor = ini.Get_Float(Name(), "LimpetFactor", LimpetFactor);
 
 		ProneDamage = ini.Get_Float(Name(), "ProneDamage", ProneDamage);
+		DeployedDamage = ini.Get_Float(Name(), "Damage.Deployed", DeployedDamage);
 		IsVeinhole = ini.Get_Bool(Name(), "Veinhole", IsVeinhole);
 		IsKillDriver = ini.Get_Bool(Name(), "KillDriver", IsKillDriver);
 		IsPreventScatter = ini.Get_Bool(Name(), "PreventScatter", IsPreventScatter);
@@ -349,6 +402,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		RelativeDamageAircraft = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Aircraft", RelativeDamageAircraft), -100, 100);
 		RelativeDamageInfantry = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Infantry", RelativeDamageInfantry), -100, 100);
 		RelativeDamageVehicles = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Vehicles", RelativeDamageVehicles), -100, 100);
+		RelativeDamageTerrain = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Terrain", RelativeDamageTerrain), -100, 100);
 		FlashDuration = ini.Get_Int(Name(), "Flash.Duration", FlashDuration);
 		IsAllowZeroDamage = ini.Get_Bool(Name(), "AllowZeroDamage", IsAllowZeroDamage);
 		IsEffectsRequireVerses = ini.Get_Bool(Name(), "EffectsRequireVerses", IsEffectsRequireVerses);
@@ -787,6 +841,16 @@ bool WarheadTypeClass::Can_Retaliate(ArmorType armor) const
 }
 
 
+/// <summary>
+/// Whether a blast of this warhead damages a bridge without the BridgeStrength roll and keeps damaging a span until it falls:
+/// BridgeAbsoluteDestroyer (Ares), which defaults to yes for the IonCannonWarhead alone, as gamemd treats that warhead.
+/// </summary>
+bool WarheadTypeClass::Is_Bridge_Absolute_Destroyer(void) const
+{
+	return(BridgeAbsoluteDestroyer >= 0 ? BridgeAbsoluteDestroyer != 0 : this == Rule->IonCannonWarhead);
+}
+
+
 // Automatic targeting needs a multiplier above the single-precision 2%, so 1% is refused and 2% accepted (TechnoClass::CanAutoTargetObject, 0x6F7CA0).
 bool WarheadTypeClass::Can_Passive_Acquire(ArmorType armor) const
 {
@@ -810,6 +874,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Retaliate);
 	stream.Serialize(PassiveAcquire);
 	stream.Serialize(ProneDamage);
+	stream.Serialize(DeployedDamage);
 	stream.Serialize(DeformThreshhold);
 	stream.Serialize(ExplosionSet);
 	stream.Serialize(InfantryDeath);
@@ -824,12 +889,19 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CellSpread);
 	stream.Serialize(PercentAtMax);
 	stream.Serialize(IsWallAbsoluteDestroyer);
+	stream.Serialize(BridgeAbsoluteDestroyer);
 	stream.Serialize(IsNukeMaker);
 	stream.Serialize(IsMindControl);
 	stream.Serialize(IsTemporal);
 	stream.Serialize(IsRadiation);
 	stream.Serialize(IsParasite);
 	stream.Serialize(IsCulling);
+	stream.Serialize(CullingBelowHealth[0]);
+	stream.Serialize(CullingBelowHealth[1]);
+	stream.Serialize(CullingBelowHealth[2]);
+	stream.Serialize(CullingChance[0]);
+	stream.Serialize(CullingChance[1]);
+	stream.Serialize(CullingChance[2]);
 	stream.Serialize(IsIvanBomb);
 	stream.Serialize(IsAffectsAllies);
 	stream.Serialize(IsAffectsEnemies);
@@ -854,6 +926,17 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CombatLightSize);
 	stream.Serialize(IsMalicious);
 	stream.Serialize(IonRipple);
+	stream.Serialize(HasIonRipple);
+	stream.Serialize(IsIonCannon);
+	stream.Serialize(HasIonCannonDamage);
+	stream.Serialize(IonCannonDamage);
+	stream.Serialize(HasIonCannonWarhead);
+	stream.Serialize(IonCannonWarhead);
+	stream.Serialize(HasIonCannonBlast);
+	stream.Serialize(IonCannonBlast);
+	stream.Serialize(HasIonCannonBeam);
+	stream.Serialize(IonCannonBeam);
+	stream.Serialize(IsIonCannonRock);
 	stream.Serialize(NukeFlashDuration);
 	stream.Serialize(IsMakesDisguise);
 	stream.Serialize(IsWoodDestroyer);
@@ -885,6 +968,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPreventScatter);
 	stream.Serialize(InfDeathAnim);
 	stream.Serialize(PreImpactAnim);
+	stream.Serialize(IsPreImpactAnimMoves);
 	stream.Serialize(IsEffectsRequireDamage);
 	stream.Serialize(IsEffectsRequireVerses);
 	stream.Serialize(EMPDuration);
@@ -904,6 +988,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RelativeDamageAircraft);
 	stream.Serialize(RelativeDamageInfantry);
 	stream.Serialize(RelativeDamageVehicles);
+	stream.Serialize(RelativeDamageTerrain);
 	stream.Serialize(IsUnitLostSuppress);
 	stream.Serialize(IsRemoveDisguise);
 	stream.Serialize(IsRemoveMindControl);

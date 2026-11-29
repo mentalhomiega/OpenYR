@@ -14,6 +14,9 @@ keys:
   - IvanBomb.DetonateOnSell
   - IvanBomb.DestroysBridges
   - IvanBomb.CanDetonateTimeBomb
+  - IvanBomb.DeathBomb
+  - IvanBomb.DeathBombOnAllies
+  - IvanBomb.CanDetonateDeathBomb
   - IvanTimedDelay
   - IvanDamage
   - IvanWarhead
@@ -25,6 +28,7 @@ keys:
   - BombDisarm
   - BombSight
   - CanDetonateTimeBomb
+  - CanDetonateDeathBomb
 related:
   - type: system
     id: capture
@@ -85,4 +89,6 @@ BombDisarm=yes
 
 With [`CanDetonateTimeBomb=yes`](/keys/candetonatetimebomb/), the player sets a bomb off at once by selecting only the vehicle or soldier carrying it and clicking it; the cursor shows the demolition cursor. Only the house that planted the bomb can do this, so the player first has to bomb one of their own units. Yuri's Revenge ships with `CanDetonateTimeBomb=no`.
 
-Yuri's Revenge also plants death bombs and blows up a bridge a bomb is fixed to. Neither is done yet.
+## Death bombs
+
+Yuri's Revenge plants only time bombs. A weapon with [`IvanBomb.DeathBomb=yes`](/keys/ivanbomb.deathbomb/) plants a death bomb on an enemy object instead, and one with [`IvanBomb.DeathBombOnAllies=yes`](/keys/ivanbomb.deathbombonallies/) on the planter's own and allied objects. A death bomb has no countdown: it goes off only when its object is destroyed, with the damage and credit of a time bomb, or when it is [set off by hand](#setting-a-bomb-off-early), which [`CanDetonateDeathBomb`](/keys/candetonatedeathbomb/) and the weapon's [`IvanBomb.CanDetonateDeathBomb`](/keys/ivanbomb.candetonatedeathbomb/) allow in place of the time bomb keys. Its icon shows the frame after the countdown frames, the thirteenth frame of `BOMBCURS.SHP`, all the time; an icon file with only whole pairs of frames shows nothing for it. Selling, capture and disarming treat it as they treat a time bomb, and the ticking sound plays as for a time bomb.

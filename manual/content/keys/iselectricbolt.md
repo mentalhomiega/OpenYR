@@ -19,6 +19,6 @@ The bolt is three jagged strands that arc upward between the two ends. Two stran
 
 When a vehicle fires, the start of its bolt follows the vehicle's mounting while the bolt lasts. Only one bolt follows a vehicle at a time; a vehicle that fires again before its bolt fades leaves the second bolt where it started. The end of a bolt never moves.
 
-Each shot also starts the [`DefaultSparkSystem`](/keys/defaultsparksystem/) particle system at the target.
+Each shot also starts the [`DefaultSparkSystem`](/keys/defaultsparksystem/) particle system at the target, or the weapon's [`Bolt.ParticleSystem`](/keys/bolt.particlesystem/).
 
 A weapon that also sets [`IsLaser=yes`](/keys/islaser/) draws only the laser beam.

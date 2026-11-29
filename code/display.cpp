@@ -104,6 +104,7 @@
 #include "abuffer.h"
 #include "airctype.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bsurface.h"
 #include "building.h"
@@ -1936,6 +1937,10 @@ static bool Is_Disallowed_Waypoint_Action(ActionType action)
  */
 static std::optional<MouseType> Visible_Cursor_For_Action(ActionType action, AbstractClass * target, ObjectClass const * object)
 {
+	// Under Ares rules healing allied infantry shows the InfantryHeal cursor, where Yuri's Revenge shows the disallowed one.
+	if (action == ACTION_HEAL && Are_Ares_Rules()) {
+		return(MouseClass::Infantry_Heal_Cursor());
+	}
 	if (Is_Disallowed_Waypoint_Action(action)) {
 		return(MOUSE_DISALLOWED);
 	}

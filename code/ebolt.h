@@ -13,6 +13,7 @@
 #include "rgb.h"
 
 template<class T> class DynamicVectorClass;
+class ParticleSystemTypeClass;
 class TechnoClass;
 class WeaponTypeClass;
 
@@ -27,12 +28,12 @@ class EBoltClass
 		EBoltClass(void);
 		~EBoltClass(void);
 
-		void Fire(Coord const & start, Coord const & end, int zadjust);
+		void Fire(Coord const & start, Coord const & end, int zadjust, ParticleSystemTypeClass const * sparks);
 		void Set_Owner(TechnoClass * owner, int weapon);
 
 		/*
 		 * Fires a bolt for the weapon from start to end and returns it. The bolt takes the weapon's
-		 * alternate color and emissive strength. It has no owner until the caller sets one.
+		 * alternate color, emissive strength and sparks. It has no owner until the caller sets one.
 		 */
 		static EBoltClass * Fire_For_Weapon(WeaponTypeClass const * weapon, Coord const & start, Coord const & end, int zadjust);
 

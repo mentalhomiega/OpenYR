@@ -371,6 +371,9 @@ class TechnoClass :	public RadioClass,
 		int BombPlantFrame;
 		int BombDetonateFrame;
 
+		// A death bomb has no timer: it goes off when this object dies or the planter's house sets it off (Ares IvanBomb.DeathBomb).
+		bool IsDeathBomb;
+
 		// The weapon that planted the bomb, whose IvanBomb keys it follows. NULL for a bomb that follows the rules' settings alone.
 		WeaponTypeClass const * BombWeapon;
 		AudioHandle BombSound;
@@ -523,6 +526,9 @@ class TechnoClass :	public RadioClass,
 		 * hijacked vehicle counts against that infantry type's build limit while it lives.
 		 */
 		InfantryType EnteredByInfType;
+
+		// The pilots that vehicle thieves have killed inside this object, which no longer try to escape it, or -1 for all of them (Ares VehicleThief.KillPilots).
+		int PilotsKilled;
 
 		/*
 		**	This is a count of the # of loads of the various minerals that the
@@ -819,6 +825,7 @@ class TechnoClass :	public RadioClass,
 		virtual bool Is_Ready_To_Move(void) const;
 		virtual bool Is_Ready_To_Cloak(void) const;
 		virtual bool Should_Uncloak(void) const;
+		bool Is_Self_Cloak_Blocked(void) const;
 		bool Is_Cloak_Suppressed(void) const;
 		virtual DirType Turret_Facing(void) const;
 		virtual bool Is_Weapon_Equipped(void) const;
@@ -867,6 +874,7 @@ class TechnoClass :	public RadioClass,
 		// The armor a warhead meets when it is aimed at this object: an active Phobos shield's unless the warhead penetrates it.
 		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;
+		static void Kill_All_In(CargoClass & cargo, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
 		void Gattling_Rate_Up(int frames);
@@ -1015,16 +1023,21 @@ class TechnoClass :	public RadioClass,
 		bool Has_Ability(AbilityType ability) const;
 		bool Is_Immune_To_EMP(void) const;
 		bool Is_Immune_To_Radiation(void) const;
+		bool Is_Tiberium_Proof(void) const;
 		bool Is_Warpable(void) const;
 		bool Is_Immune_To_Poison(void) const;
 		bool Is_Immune_To_Psionic_Weapons(void) const;
 		bool Is_Immune_To_Psionics(void) const;
+		bool Is_Immune_To_Berserk(void) const;
 		bool Should_Use_High_Arc(int which) const;
 		double Target_Threat(TechnoClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
 
 		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * sourcehouse=NULL) override;
+		bool Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const;
+		void Convert_On_Promotion(int rank);
 		bool Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const ** object, int & value, int zone=0) const;
 		bool Evaluate_Object(ThreatType method, int mask, int range, TechnoClass const * object, int & value, int zone=-1, Coord const & coord=COORD_NONE) const;
+		bool Is_Repelled_Civilian(TechnoClass const * object) const;
 		bool Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const;
 		bool Passes_Mirage_Roll(TechnoClass const * object) const;
 		bool Passes_After_Disguise_Roll(ThreatType method, TechnoClass const * object, bool engineer) const;
