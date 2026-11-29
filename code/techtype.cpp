@@ -89,6 +89,7 @@ void const * TechnoTypeClass::WakeShapes = NULL;
  *   05/11/1996 JLB : Moderated risk calc so range doesn't dominate.                           *
  *=============================================================================================*/
 bool TechnoTypeClass::RadarJammersExist = false;
+bool TechnoTypeClass::InterceptorsExist = false;
 
 
 TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
@@ -1464,6 +1465,9 @@ void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
 {
 	InterceptorRules & rules = Interceptor;
 	rules.IsInterceptor = ini.Get_Bool(Name(), "Interceptor", rules.IsInterceptor);
+	if (rules.IsInterceptor) {
+		InterceptorsExist = true;
+	}
 	rules.Weapon = ini.Get_Int(Name(), "Interceptor.Weapon", rules.Weapon);
 	rules.TargetingDelay = ini.Get_Int(Name(), "Interceptor.TargetingDelay", rules.TargetingDelay);
 	if (rules.TargetingDelay < 1) {

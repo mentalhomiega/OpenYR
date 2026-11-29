@@ -99,6 +99,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// that are not allied with its owner.
 		int RadarJamRadius;
 		static bool RadarJammersExist;
+		// Whether any type has been read with Interceptor=yes; such an object can hold a projectile as its target.
+		static bool InterceptorsExist;
 
 		// A PipsDrawForAll=yes object shows its pips to every player, not only its owner's allies.
 		bool IsPipsDrawForAll;
