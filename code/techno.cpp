@@ -197,6 +197,7 @@
 #include "navalweapon.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
 #include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
@@ -1918,6 +1919,9 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 			yoff -= 2;
 		}
 
+		// A Phobos shield draws its pips beside the first health pip, six pixels left and three up.
+		Shield.Draw_Building_Bar(Point2D(xpoint.X + p0.X + 4 * barlen + 3 - 6, xpoint.Y + p0.Y + ybase + 2 - 3), barlen, cliprect);
+
 	} else {
 
 		int delta = TClass->PixelSelectionBracketDelta;
@@ -1961,6 +1965,8 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 			point.X += 2 * index;
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)ObjectTypeClass::PipShapes, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER));
 		}
+
+		Shield.Draw_Bar(this, xpoint, cliprect);
 	}
 }
 
@@ -2114,6 +2120,7 @@ bool TechnoClass::Limbo(void)
 	Stop_Turret_Sound();
 
 	AttachedEffects.Limbo(this);
+	Shield.Limbo();
 	LaserTrails.Reset();
 
 	if (!IsInLimbo) {
@@ -4978,6 +4985,12 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	if (Get_Class_Weapon_Data(which)->Weapon != NULL && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsDisableWeapons)) {
 		return(FIRE_REARM);
 	}
+	// A passenger of a transport with OpenTopped.CheckTransportDisableWeapons holds fire while the transport's weapons are disabled.
+	if (IsInOpenToppedTransport && Transporter != NULL && Get_Class_Weapon_Data(which)->Weapon != NULL
+		&& PhobosRules::Set_Or(Transporter->TClass->OpenToppedCheckTransportDisableWeapons, Rule->IsOpenToppedCheckTransportDisableWeapons)
+		&& Transporter->AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsDisableWeapons)) {
+		return(FIRE_REARM);
+	}
 	if (LocomotorTarget == target) {
 		return(FIRE_REARM);
 	}
@@ -6986,6 +6999,11 @@ int TechnoClass::Weapon_Range(int which) const
 
 	if (weapon == NULL) {
 		return(0);
+	}
+
+	// A passenger firing out of a transport with OpenTopped.UseTransportRangeModifiers takes the transport's range modifiers.
+	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
+		return(Transporter->AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
 	}
 
 	// As TechnoClass::GetWeaponRange (0x7012C0): an open-topped transport reaches no farther than its passengers' primary
@@ -9974,6 +9992,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		}
 		DiskLaser.Detach(target);
 		AttachedEffects.Detach(target);
+		Shield.Detach(target);
 		if (std::erase(AirstrikePlanes, (AircraftClass *)target) != 0 && AirstrikePlanes.empty()) {
 			Start_Airstrike_Recharge();
 		}
@@ -13055,7 +13074,7 @@ int TechnoClass::Apparent_Brightness(int brightness) const
 	if (((FlashCount / 2) % 2) == 1) {
 		brightness = (brightness > 1500 ? 500 : 2000);
 	}
-	return(Iron_Curtain_Brightness(brightness));
+	return(Phobos_Tinted_Brightness(this, Iron_Curtain_Brightness(brightness)));
 }
 
 
@@ -13201,6 +13220,12 @@ ConvertClass * TechnoClass::Effect_Converter(ColorScheme * scheme) const
 	} else if (RTTI == RTTI_INFANTRY && IsBerzerk) {
 		add_entry(Rule->BerserkColor);
 	}
+
+	// The Phobos tint of a shield or an attached effect applies to every kind of object.
+	PhobosRules::TintAmount const phobos = Phobos_Tint(this);
+	red += phobos.Red;
+	green += phobos.Green;
+	blue += phobos.Blue;
 
 	red = std::min(red, 255);
 	green = std::min(green, 255);

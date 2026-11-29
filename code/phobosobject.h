@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "phobosrules.h"
 #include "typelist.h"
 
 class AnimTypeClass;
@@ -33,3 +34,16 @@ double Firer_Damage_Multiplier(TechnoClass const * firer);
 // Whether a Phobos Powered shield or effect works on the object: it is not shut down or stunned by EMP, and a
 // structure has power.
 bool Phobos_Powered_Online(TechnoClass const * owner);
+
+// The tint the local player sees on the object from its Phobos shield and attached effects: empty when it has neither
+// or none is visible to the player's house.
+PhobosRules::TintAmount Phobos_Tint(TechnoClass const * owner);
+
+// Whether the local player's view shows a tint that is limited to the houses in the list.
+bool Phobos_Tint_Visible(unsigned houses, TechnoClass const * owner);
+
+// The object's brightness after the Phobos tint intensity; the brightness itself when there is none.
+int Phobos_Tinted_Brightness(TechnoClass const * owner, int brightness);
+
+// Brings the animations a structure draws in step with its tint after the tint changes; other objects draw it afresh.
+void Phobos_Tint_Changed(TechnoClass * owner);

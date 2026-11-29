@@ -160,6 +160,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
 #include "phobostarget.h"
 #include "psystype.h"
 #include "playerdisplay.h"
@@ -6261,6 +6262,8 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							unit->ActLike = ActLike;
 							unit->Group = Group;
 							unit->Veterancy.Experience = Veterancy.Experience;
+							unit->Shield.Take_Over(unit, Shield, false);
+							unit->AttachedEffects.Phobos.Take_Over(unit, this);
 							unit->LimpetType = LimpetType;
 							unit->LimpetSpeedFactor = LimpetSpeedFactor;
 
@@ -9988,14 +9991,15 @@ bool BuildingClass::Effect_Tint(int & red, int & green, int & blue) const
 	if (Is_Iron_Curtained() && IsForceShielded) {
 		add_entry(Rule->ForceShieldColor);
 	}
-	if ((red == 0 && green == 0 && blue == 0) || Map.Is_Shrouded(Center_Coord())) {
+	PhobosRules::TintAmount const phobos = Phobos_Tint(this);
+	if ((red == 0 && green == 0 && blue == 0 && phobos.Red == 0 && phobos.Green == 0 && phobos.Blue == 0) || Map.Is_Shrouded(Center_Coord())) {
 		red = green = blue = 0;
 		return(false);
 	}
 	// The table's red and blue are 5-bit and green 6-bit; the palettes are 8-bit, so they are scaled up to it.
-	red *= 8;
-	green *= 4;
-	blue *= 8;
+	red = std::min(red * 8 + phobos.Red, 255);
+	green = std::min(green * 4 + phobos.Green, 255);
+	blue = std::min(blue * 8 + phobos.Blue, 255);
 	return(true);
 }
 
@@ -13004,7 +13008,7 @@ int BuildingClass::Apparent_Brightness(int brightness) const
 	if ((FlashCount & 2) == 2) {
 		brightness = (brightness > 1500 ? brightness - 500 : brightness + 500);
 	}
-	return(Airstrike_Tint_Brightness(Iron_Curtain_Brightness(brightness)));
+	return(Phobos_Tinted_Brightness(this, Airstrike_Tint_Brightness(Iron_Curtain_Brightness(brightness))));
 }
 
 

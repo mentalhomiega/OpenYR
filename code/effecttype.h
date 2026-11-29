@@ -24,6 +24,24 @@ class WarheadTypeClass;
 class WeaponTypeClass;
 
 
+// One Animation.DrawOffset<n> rule of an effect type: a pixel offset of its animation that applies while the object
+// also holds every effect type in RequiredTypes.
+struct EffectAnimOffset
+{
+	int X = 0;
+	int Y = 0;
+	std::vector<int> RequiredTypes;
+
+	template<class STREAM>
+	void Serialize(STREAM & stream)
+	{
+		stream.Serialize(X);
+		stream.Serialize(Y);
+		stream.Serialize(RequiredTypes);
+	}
+};
+
+
 // A Phobos attached effect type: the keys of one section that [AttachEffectTypes] lists or an AttachEffect.*Types key names.
 class EffectTypeClass
 {
@@ -35,6 +53,10 @@ class EffectTypeClass
 		void Serialize(SaveStreamClass & stream);
 
 		bool Is_In_Group(std::vector<int> const & groups) const;
+		void Read_Draw_Offsets(CCINIClass const & ini, char const * section);
+		// Whether an instance moves to the object's new type when the object changes type: by deploying or undeploying, or
+		// by Ares conversion. Unset, an effect the object's own type attached stays behind and any other moves.
+		bool Allows_Transfer(bool self_owned, bool conversion) const;
 
 		std::string Name;
 
@@ -86,6 +108,22 @@ class EffectTypeClass
 		unsigned AnimationOfflineAction = PhobosRules::EFFECT_ANIM_HIDES;
 		unsigned AnimationTemporalAction = PhobosRules::EFFECT_ANIM_NONE;
 		bool IsAnimationUseInvokerAsOwner = false;
+		// Effect type numbers whose presence on the object hides the animation.
+		std::vector<int> AnimationHideIfAttachedWith;
+		// The first rule whose required types are all present gives the animation its offset.
+		std::vector<EffectAnimOffset> AnimationDrawOffsets;
+		// For a cumulative effect: the animation that follows the number of active instances, in place of Animation.
+		TypeList<AnimTypeClass const *> CumulativeAnimations;
+		bool IsCumulativeAnimationsRestartOnChange = true;
+		int CumulativeAnimationsCountIncrement = 1;
+
+		// 1 or 0 when set, -1 for the default.
+		int AllowTransfer = -1;
+		int AllowTransferConvert = -1;
+
+		PhobosRules::TintRules Tint;
+		// Whether every active instance of a cumulative type adds its tint, or the type adds it once.
+		bool IsTintCumulative = true;
 
 		WeaponTypeClass * ExpireWeapon = nullptr;
 		// PhobosRules::ExpireTrigger flags.

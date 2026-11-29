@@ -10,6 +10,7 @@
 #pragma once
 
 #include "effecttype.h"
+#include "point.h"
 
 #include <vector>
 
@@ -43,6 +44,13 @@ class PhobosEffectsClass
 		void Revenge(TechnoClass * owner, TechnoClass * source, WarheadTypeClass const * warhead) const;
 		void Reflect(TechnoClass * owner, int damage, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house);
 		void Clear(void);
+		// The object changed type where it stands: ends the effects its new type cannot hold or keep, and attaches the
+		// new type's own.
+		void Convert(TechnoClass * owner);
+		// This object replaces another by deploying or undeploying: takes the effects the other holds that may move.
+		void Take_Over(TechnoClass * owner, TechnoClass * from);
+		// Adds the tint the active effects give the object, for the local player's view.
+		void Add_Tint(TechnoClass const * owner, PhobosRules::TintAmount & total) const;
 		void Detach(AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
 		void Compute_CRC(CRCEngine & crc) const;
@@ -188,6 +196,12 @@ class PhobosEffectsClass
 		static bool Target_Range_Discards(TechnoClass const * owner, EffectTypeClass const & type);
 		bool Reset_If_Recreatable(EffectStruct & effect);
 		void Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
+		void Update_Cumulative_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
+		bool Anim_Shows(TechnoClass const * owner, EffectStruct const & effect, bool warped) const;
+		bool Anim_Hidden_By_Other(EffectTypeClass const & type) const;
+		Point2D Anim_Offset(EffectTypeClass const & type) const;
+		// An effect that ends hands its cumulative animation to another active instance of its type.
+		void Hand_On_Anim(EffectStruct & ending);
 		int Active_Count(int type) const;
 		bool Any_Active_Discard(unsigned condition) const;
 		bool Has_Effects(std::vector<int> const & types, bool require_all, std::vector<int> const & min_counts, std::vector<int> const & max_counts, InstanceFilter const & filter) const;

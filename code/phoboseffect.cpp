@@ -278,6 +278,9 @@ bool PhobosEffectsClass::Attach(TechnoClass * owner, int type_index, TechnoClass
 	bool const apply_firepower = type->IsDurationApplyFirepowerMult && invoker != nullptr;
 	added.Duration = PhobosRules::Effect_Duration(duration, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(invoker) : 1.0, type->IsDurationApplyArmorMultOnTarget, armor);
 	Effects.push_back(added);
+	if (type->Tint.Is_Set()) {
+		Phobos_Tint_Changed(owner);
+	}
 	AUTOTEST_LOG("attached effect %s on %s duration %d\n", type->Name.c_str(), owner->TClass->Name(), added.Duration);
 	return(true);
 }
@@ -485,14 +488,140 @@ bool PhobosEffectsClass::Target_Range_Discards(TechnoClass const * owner, Effect
 void PhobosEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped)
 {
 	EffectTypeClass const & type = effect.Kind();
-	bool const show = type.Animation != nullptr && !owner->IsInLimbo && owner->Cloak == UNCLOAKED
-		&& (effect.IsOnline || type.AnimationOfflineAction != PhobosRules::EFFECT_ANIM_HIDES)
-		&& (!warped || type.AnimationTemporalAction != PhobosRules::EFFECT_ANIM_HIDES);
+	if (type.IsCumulative && type.CumulativeAnimations.Count() > 0) {
+		Update_Cumulative_Anim(owner, effect, warped);
+		return;
+	}
+	bool const show = type.Animation != nullptr && Anim_Shows(owner, effect, warped);
 	if (!show) {
 		Remove_Status_Anim(effect.Anim);
-	} else if (effect.Anim == nullptr) {
+		return;
+	}
+	if (effect.Anim == nullptr) {
 		HouseClass const * const house = type.IsAnimationUseInvokerAsOwner && effect.InvokerHouse != nullptr ? effect.InvokerHouse : owner->House;
 		effect.Anim = Create_Status_Anim(owner, type.Animation, house);
+	}
+	if (effect.Anim != nullptr) {
+		effect.Anim->DrawOffset = Anim_Offset(type);
+		Apply_Anim_Action(effect.Anim, !effect.IsOnline ? type.AnimationOfflineAction : (warped ? type.AnimationTemporalAction : PhobosRules::EFFECT_ANIM_NONE));
+	}
+}
+
+
+// Whether an effect's animation shows: the object is on the map and uncloaked, no effect in HideIfAttachedWith is
+// active, and the off-line and warped states of the object do not hide it.
+bool PhobosEffectsClass::Anim_Shows(TechnoClass const * owner, EffectStruct const & effect, bool warped) const
+{
+	EffectTypeClass const & type = effect.Kind();
+	return(!owner->IsInLimbo && owner->Cloak == UNCLOAKED
+		&& (effect.IsOnline || type.AnimationOfflineAction != PhobosRules::EFFECT_ANIM_HIDES)
+		&& (!warped || type.AnimationTemporalAction != PhobosRules::EFFECT_ANIM_HIDES)
+		&& !Anim_Hidden_By_Other(type));
+}
+
+
+bool PhobosEffectsClass::Anim_Hidden_By_Other(EffectTypeClass const & type) const
+{
+	return(std::any_of(type.AnimationHideIfAttachedWith.begin(), type.AnimationHideIfAttachedWith.end(), [this](int hider) {
+		return(Active_Count(hider) > 0);
+	}));
+}
+
+
+Point2D PhobosEffectsClass::Anim_Offset(EffectTypeClass const & type) const
+{
+	for (EffectAnimOffset const & rule : type.AnimationDrawOffsets) {
+		bool const met = std::all_of(rule.RequiredTypes.begin(), rule.RequiredTypes.end(), [this](int required) {
+			return(Active_Count(required) > 0);
+		});
+		if (met) {
+			return(Point2D(rule.X, rule.Y));
+		}
+	}
+	return(Point2D(0, 0));
+}
+
+
+/*
+ * A cumulative type with CumulativeAnimations shows one animation for all its instances, held by the active instance
+ * with the longest time left (an endless one outlasts the rest). The animation follows the number of active instances;
+ * when it changes the new one starts over, or with CumulativeAnimations.RestartOnChange=no starts at the same share of
+ * its length.
+ */
+void PhobosEffectsClass::Update_Cumulative_Anim(TechnoClass * owner, EffectStruct & effect, bool warped)
+{
+	EffectTypeClass const & type = effect.Kind();
+	EffectStruct * holder = nullptr;
+	int count = 0;
+	for (EffectStruct & other : Effects) {
+		if (other.Type != effect.Type || !other.Is_Active()) {
+			continue;
+		}
+		count++;
+		bool const outlasts = holder == nullptr || (other.Duration < 0 ? holder->Duration >= 0 : (holder->Duration >= 0 && other.Duration > holder->Duration));
+		if (outlasts) {
+			holder = &other;
+		}
+	}
+	if (holder != &effect) {
+		if (effect.Anim != nullptr) {
+			if (holder != nullptr && holder->Anim == nullptr) {
+				holder->Anim = effect.Anim;
+				effect.Anim = nullptr;
+			} else {
+				Remove_Status_Anim(effect.Anim);
+			}
+		}
+		return;
+	}
+
+	if (!Anim_Shows(owner, effect, warped)) {
+		Remove_Status_Anim(effect.Anim);
+		return;
+	}
+	AnimTypeClass * const wanted = const_cast<AnimTypeClass *>(type.CumulativeAnimations[PhobosRules::Cumulative_Anim_Index(count, type.CumulativeAnimationsCountIncrement, (size_t)type.CumulativeAnimations.Count())]);
+	int share_stage = -1;
+	int share_count = 1;
+	if (effect.Anim != nullptr && effect.Anim->Class != wanted) {
+		if (!type.IsCumulativeAnimationsRestartOnChange) {
+			share_stage = effect.Anim->Fetch_Stage();
+			share_count = std::max(effect.Anim->Stage_Count(), 1);
+		}
+		Remove_Status_Anim(effect.Anim);
+	}
+	if (effect.Anim == nullptr) {
+		HouseClass const * const house = type.IsAnimationUseInvokerAsOwner && effect.InvokerHouse != nullptr ? effect.InvokerHouse : owner->House;
+		effect.Anim = Create_Status_Anim(owner, wanted, house);
+		if (effect.Anim != nullptr && share_stage >= 0) {
+			effect.Anim->Set_Stage(share_stage * effect.Anim->Stage_Count() / share_count);
+		}
+	}
+	if (effect.Anim != nullptr) {
+		effect.Anim->DrawOffset = Anim_Offset(type);
+		Apply_Anim_Action(effect.Anim, !effect.IsOnline ? type.AnimationOfflineAction : (warped ? type.AnimationTemporalAction : PhobosRules::EFFECT_ANIM_NONE));
+	}
+}
+
+
+void PhobosEffectsClass::Hand_On_Anim(EffectStruct & ending)
+{
+	EffectTypeClass const & type = ending.Kind();
+	if (ending.Anim == nullptr || !type.IsCumulative || type.CumulativeAnimations.Count() == 0) {
+		return;
+	}
+	EffectStruct * heir = nullptr;
+	for (EffectStruct & other : Effects) {
+		if (&other == &ending || other.Type != ending.Type || !other.Is_Active()) {
+			continue;
+		}
+		bool const outlasts = heir == nullptr || (other.Duration < 0 ? heir->Duration >= 0 : (heir->Duration >= 0 && other.Duration > heir->Duration));
+		if (outlasts) {
+			heir = &other;
+		}
+	}
+	if (heir != nullptr && heir->Anim == nullptr) {
+		heir->Anim = ending.Anim;
+		ending.Anim = nullptr;
 	}
 }
 
@@ -541,8 +670,13 @@ void PhobosEffectsClass::AI(TechnoClass * owner)
 			index++;
 			continue;
 		}
+		Hand_On_Anim(effect);
 		Remove_Status_Anim(effect.Anim);
+		bool const tinted = effect.Kind().Tint.Is_Set();
 		Effects.erase(Effects.begin() + index);
+		if (tinted) {
+			Phobos_Tint_Changed(owner);
+		}
 	}
 	Fire_Expire_Shots(owner, shots);
 }
@@ -1071,6 +1205,7 @@ int PhobosEffectsClass::Remove_All_Of_Type(TechnoClass * owner, int type, int mi
 			index++;
 			continue;
 		}
+		Hand_On_Anim(effect);
 		Remove_Status_Anim(effect.Anim);
 		Effects.erase(Effects.begin() + index);
 		if (!kind->IsCumulative) {
@@ -1138,5 +1273,111 @@ void PhobosEffectsClass::Fire_Expire_Shots(TechnoClass * owner, std::vector<Expi
 	for (ExpireShot const & shot : shots) {
 		AUTOTEST_LOG("effect expire weapon %s on %s\n", shot.Weapon->Name(), owner->TClass->Name());
 		owner->Detonate_Weapon_On_Self(shot.Weapon, shot.Weapon->Attack, shot.Firer, shot.House);
+	}
+}
+
+
+void PhobosEffectsClass::Add_Tint(TechnoClass const * owner, PhobosRules::TintAmount & total) const
+{
+	std::vector<int> counted;
+	for (EffectStruct const & effect : Effects) {
+		EffectTypeClass const & kind = effect.Kind();
+		if (!effect.Is_Active() || !kind.Tint.Is_Set() || !Phobos_Tint_Visible(kind.Tint.Houses, owner)) {
+			continue;
+		}
+		if (kind.IsCumulative && !kind.IsTintCumulative) {
+			if (std::find(counted.begin(), counted.end(), effect.Type) != counted.end()) {
+				continue;
+			}
+			counted.push_back(effect.Type);
+		}
+		PhobosRules::Tint_Combine(total, kind.Tint.Amount());
+	}
+}
+
+
+// Whether an effect type may stay on an object of the type: the object's kind and type pass its AffectsTarget,
+// AffectTypes and IgnoreTypes.
+static bool Effect_Fits(TechnoClass const * owner, EffectTypeClass const & kind)
+{
+	TechnoTypeClass * const type = const_cast<TechnoTypeClass *>(owner->TClass);
+	return(Phobos_Techno_Allowed(owner, kind.AffectsTarget, true)
+		&& (kind.AffectTypes.Count() == 0 || kind.AffectTypes.Is_In_List(type)) && !kind.IgnoreTypes.Is_In_List(type));
+}
+
+
+/// <summary>
+/// Handles an object that changed type where it stands. An effect ends, setting off its ExpireWeapon for expiry, when
+/// the new type does not suit it or when it may not move on a conversion (AllowTransfer.Convert) and the new type's
+/// AttachEffect.AttachTypes does not list it. The new type's own effects are then attached, and an effect it already
+/// has takes the longer duration.
+/// </summary>
+void PhobosEffectsClass::Convert(TechnoClass * owner)
+{
+	std::vector<ExpireShot> shots;
+	EffectAttachRules const & own = owner->TClass->EffectAttach;
+	for (size_t index = 0; index < Effects.size();) {
+		EffectStruct & effect = Effects[index];
+		EffectTypeClass const & kind = effect.Kind();
+		bool const listed = std::find(own.AttachTypes.begin(), own.AttachTypes.end(), effect.Type) != own.AttachTypes.end();
+		if (Effect_Fits(owner, kind) && (kind.Allows_Transfer(effect.IsSelfOwned, true) || listed)) {
+			index++;
+			continue;
+		}
+		Add_Expire_Shot(owner, effect, PhobosRules::EXPIRE_ON_EXPIRE, shots, false);
+		Hand_On_Anim(effect);
+		Remove_Status_Anim(effect.Anim);
+		Effects.erase(Effects.begin() + index);
+	}
+	Fire_Expire_Shots(owner, shots);
+	if (IsSelfAttached) {
+		Attach_List(owner, own, owner, owner->House, owner, true, true);
+	}
+}
+
+
+/// <summary>
+/// Takes the effects of the object this one replaces by deploying or undeploying. An effect moves when its type allows
+/// it (AllowTransfer) and suits this object. One that this object already has is not added again: a type that is not
+/// cumulative, or a cumulative type at its Cumulative.MaxCount, keeps the longer duration of the two; another instance
+/// of a cumulative type is added. The effects the object holds as invoker or source now name this object.
+/// </summary>
+void PhobosEffectsClass::Take_Over(TechnoClass * owner, TechnoClass * from)
+{
+	for (EffectStruct const & moved : from->AttachedEffects.Phobos.Effects) {
+		EffectTypeClass const & kind = moved.Kind();
+		if (!kind.Allows_Transfer(moved.IsSelfOwned, false) || !Effect_Fits(owner, kind)) {
+			continue;
+		}
+		int count = 0;
+		EffectStruct * match = nullptr;
+		for (EffectStruct & present : Effects) {
+			if (present.Type != moved.Type) {
+				continue;
+			}
+			count++;
+			if (!kind.IsCumulative) {
+				match = &present;
+				break;
+			}
+			if (present.Is_From(moved.Invoker, moved.Source) && (match == nullptr || present.Duration < match->Duration)) {
+				match = &present;
+			}
+		}
+		if (match != nullptr) {
+			if (!kind.IsCumulative || (kind.CumulativeMaxCount >= 0 && count >= kind.CumulativeMaxCount)) {
+				match->Duration = std::max(match->Duration, moved.Duration);
+			}
+			continue;
+		}
+		EffectStruct copy = moved;
+		copy.Anim = nullptr;
+		if (copy.Invoker == from) {
+			copy.Invoker = owner;
+		}
+		if (copy.Source == from) {
+			copy.Source = owner;
+		}
+		Effects.push_back(copy);
 	}
 }

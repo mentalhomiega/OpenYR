@@ -572,8 +572,10 @@ bool AnimClass::Render(Rect & rect, bool forced, bool extras_only) const
  *   09/24/1994 JLB : Created.                                                                 *
  *   05/19/1995 JLB : Added white translucent effect.                                          *
  *=============================================================================================*/
-void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
+void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 {
+	Point2D const point = drawn + DrawOffset;
+
 	// Yuri's Revenge draws a RING1 animation as a glow on the ground and not as its shape when Direct3D is
 	// usable (0x422CA0). The glow is queued here and drawn after the frame's other objects.
 	if (Rule->IsRing1Glow && DepthBuffer != NULL && stricmp(Class->Name(), "RING1") == 0) {

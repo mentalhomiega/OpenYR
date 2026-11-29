@@ -901,6 +901,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		// OpenTopped.IgnoreRangefinding (Phobos): 1 or 0 when set, -1 for the [General] value. With it, an open-topped
 		// transport keeps its own weapon range instead of its passengers' shortest.
 		int OpenToppedIgnoreRangefinding;
+		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos): 1 or 0 when set, -1 for
+		// the [General] value. With the first, passengers that fire out take the range modifiers of this transport's attached
+		// effects in place of their own; with the second, they hold fire while a DisableWeapons effect holds this transport's.
+		int OpenToppedUseTransportRangeModifiers;
+		int OpenToppedCheckTransportDisableWeapons;
 
 		/*
 		**	If this is a transporter object (e.g., hovercraft, chinook, APC), then this

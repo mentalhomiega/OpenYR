@@ -2591,6 +2591,10 @@ class RulesClass
 		bool IsDecloakDamagedTargets;
 		// OpenTopped.IgnoreRangefinding (Phobos), for transport types that do not set it.
 		bool IsOpenToppedIgnoreRangefinding;
+		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos), for transport types that
+		// do not set them.
+		bool IsOpenToppedUseTransportRangeModifiers;
+		bool IsOpenToppedCheckTransportDisableWeapons;
 		// MindControl.IgnoreSize, MindControlLink.VisibleToHouse and MultiMindControl.ReleaseVictim (Phobos), for
 		// controller types that do not set them.
 		bool IsMindControlIgnoreSize;

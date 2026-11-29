@@ -254,6 +254,8 @@ RulesClass::RulesClass(void) :
 	IsHarvesterScanAfterUnload(false),
 	IsDecloakDamagedTargets(true),
 	IsOpenToppedIgnoreRangefinding(false),
+	IsOpenToppedUseTransportRangeModifiers(false),
+	IsOpenToppedCheckTransportDisableWeapons(false),
 	IsMindControlIgnoreSize(true),
 	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
 	IsMultiMindControlReleaseVictim(false),
@@ -2319,6 +2321,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
+		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
+		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
 		IsMindControlIgnoreSize = ini.Get_Bool(GENERAL, "MindControl.IgnoreSize", IsMindControlIgnoreSize);
 		MindControlLinkVisibleToHouse = Get_Affected_Houses(ini, GENERAL, "MindControlLink.VisibleToHouse", MindControlLinkVisibleToHouse);
 		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
@@ -4006,6 +4010,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHarvesterScanAfterUnload);
 	stream.Serialize(IsDecloakDamagedTargets);
 	stream.Serialize(IsOpenToppedIgnoreRangefinding);
+	stream.Serialize(IsOpenToppedUseTransportRangeModifiers);
+	stream.Serialize(IsOpenToppedCheckTransportDisableWeapons);
 	stream.Serialize(IsMindControlIgnoreSize);
 	stream.Serialize(MindControlLinkVisibleToHouse);
 	stream.Serialize(IsMultiMindControlReleaseVictim);

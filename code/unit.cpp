@@ -2394,6 +2394,8 @@ bool UnitClass::Try_To_Deploy(void)
 					building->ActLike = ActLike;
 					building->Group = Group;
 					building->Veterancy = Veterancy;
+					building->Shield.Take_Over(building, Shield, false);
+					building->AttachedEffects.Phobos.Take_Over(building, this);
 					building->LimpetType = LimpetType;
 					building->LimpetSpeedFactor = LimpetSpeedFactor;
 

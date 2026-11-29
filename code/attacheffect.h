@@ -63,6 +63,9 @@ class AttachEffectTypeClass
 
 // Creates a looping animation attached to the object as a status effect, owned by house when it is not null.
 AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseClass const * house);
+// Applies what an off-line or warped object does to a status animation (PhobosRules::EffectAnimAction): pauses it,
+// draws it as warped, both or neither. Hiding is the caller's to do.
+void Apply_Anim_Action(AnimClass * anim, unsigned action);
 // Removes a status animation and clears the pointer; a pointer to an animation that no longer exists is only cleared.
 void Remove_Status_Anim(AnimClass * & anim);
 

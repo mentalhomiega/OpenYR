@@ -119,7 +119,8 @@ bool BulletClass::Apply_Target_Effects(Coord const & coord)
 	EffectAttachRules const & attach = Warhead->EffectAttach;
 	double const chance = Crit_Chance(Warhead, Payback);
 	bool const attaches = attach.Is_Set();
-	if (chance <= 0.0 && !attaches) {
+	bool const shields = Warhead->Has_Shield_Modifiers();
+	if (chance <= 0.0 && !attaches && !shields) {
 		return(false);
 	}
 
@@ -143,6 +144,9 @@ bool BulletClass::Apply_Target_Effects(Coord const & coord)
 		if (!target->IsActive || target->IsInLimbo || target->Strength <= 0 || target->IsBeingWarpedOut
 			|| !Warhead_Affects_House(Warhead, target, house) || (Warhead->IsEffectsRequireVerses && Warhead->Versus(target->TClass->Armor) == 0.0)) {
 			continue;
+		}
+		if (shields) {
+			target->Shield.Apply_Modifiers(target, Warhead);
 		}
 		if (attaches) {
 			target->AttachedEffects.Phobos.Apply_Hit(target, attach, Payback, house, Warhead);

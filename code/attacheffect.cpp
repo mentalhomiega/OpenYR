@@ -357,6 +357,13 @@ AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseC
 }
 
 
+void Apply_Anim_Action(AnimClass * anim, unsigned action)
+{
+	anim->Set_Paused(action == PhobosRules::EFFECT_ANIM_PAUSED || action == PhobosRules::EFFECT_ANIM_PAUSED_TEMPORAL);
+	anim->Set_Under_Temporal(action == PhobosRules::EFFECT_ANIM_TEMPORAL || action == PhobosRules::EFFECT_ANIM_PAUSED_TEMPORAL);
+}
+
+
 void Remove_Status_Anim(AnimClass * & anim)
 {
 	if (anim != nullptr) {

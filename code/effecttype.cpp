@@ -28,6 +28,7 @@
 #include "weapon.h"
 
 #include <algorithm>
+#include <cstdio>
 
 
 namespace {
@@ -178,6 +179,23 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	AnimationOfflineAction = Get_Effect_Anim_Action(ini, section, "Animation.OfflineAction", AnimationOfflineAction);
 	AnimationTemporalAction = Get_Effect_Anim_Action(ini, section, "Animation.TemporalAction", AnimationTemporalAction);
 	IsAnimationUseInvokerAsOwner = ini.Get_Bool(section, "Animation.UseInvokerAsOwner", IsAnimationUseInvokerAsOwner);
+	AnimationHideIfAttachedWith = Get_Effect_Type_List(ini, section, "Animation.HideIfAttachedWith", AnimationHideIfAttachedWith);
+	Read_Draw_Offsets(ini, section);
+	CumulativeAnimations = TGet_TypeList<AnimTypeClass>(ini, section, "CumulativeAnimations", CumulativeAnimations);
+	IsCumulativeAnimationsRestartOnChange = ini.Get_Bool(section, "CumulativeAnimations.RestartOnChange", IsCumulativeAnimationsRestartOnChange);
+	CumulativeAnimationsCountIncrement = ini.Get_Int(section, "CumulativeAnimations.CountIncrement", CumulativeAnimationsCountIncrement);
+	if (CumulativeAnimationsCountIncrement < 1) {
+		DebugString("[%s] CumulativeAnimations.CountIncrement is below 1; it counts as 1.\n", section);
+		CumulativeAnimationsCountIncrement = 1;
+	}
+	if (ini.Is_Present(section, "AllowTransfer")) {
+		AllowTransfer = ini.Get_Bool(section, "AllowTransfer", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(section, "AllowTransfer.Convert")) {
+		AllowTransferConvert = ini.Get_Bool(section, "AllowTransfer.Convert", false) ? 1 : 0;
+	}
+	Read_Tint_Rules(ini, section, Tint);
+	IsTintCumulative = ini.Get_Bool(section, "Tint.Cumulative", IsTintCumulative);
 
 	ExpireWeapon = TGet_Class<WeaponTypeClass>(ini, section, "ExpireWeapon", ExpireWeapon);
 	ExpireWeaponTriggerOn = Get_Expire_Triggers(ini, section, "ExpireWeapon.TriggerOn", ExpireWeaponTriggerOn);
@@ -275,6 +293,15 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimationOfflineAction);
 	stream.Serialize(AnimationTemporalAction);
 	stream.Serialize(IsAnimationUseInvokerAsOwner);
+	stream.Serialize(AnimationHideIfAttachedWith);
+	stream.Serialize(AnimationDrawOffsets);
+	stream.Serialize(CumulativeAnimations);
+	stream.Serialize(IsCumulativeAnimationsRestartOnChange);
+	stream.Serialize(CumulativeAnimationsCountIncrement);
+	stream.Serialize(AllowTransfer);
+	stream.Serialize(AllowTransferConvert);
+	stream.Serialize(Tint);
+	stream.Serialize(IsTintCumulative);
 	stream.Serialize(ExpireWeapon);
 	stream.Serialize(ExpireWeaponTriggerOn);
 	stream.Serialize(IsExpireWeaponCumulativeOnlyOnce);
@@ -317,6 +344,36 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LaserTrailType);
 	stream.Serialize(Groups);
 	stream.Serialize(IsRestrictedArmorMultiplier);
+}
+
+
+// Reads Animation.DrawOffset0, 1, ... and each one's RequiredTypes, stopping at the first missing offset or one of 0,0.
+void EffectTypeClass::Read_Draw_Offsets(CCINIClass const & ini, char const * section)
+{
+	for (int index = 0; ; index++) {
+		char key[64];
+		std::snprintf(key, sizeof(key), "Animation.DrawOffset%d", index);
+		std::vector<int> const offset = Get_Int_Vector(ini, section, key, {});
+		if (offset.size() < 2 || (offset[0] == 0 && offset[1] == 0)) {
+			break;
+		}
+		if (index == 0) {
+			AnimationDrawOffsets.clear();
+		}
+		EffectAnimOffset rule;
+		rule.X = offset[0];
+		rule.Y = offset[1];
+		std::snprintf(key, sizeof(key), "Animation.DrawOffset%d.RequiredTypes", index);
+		rule.RequiredTypes = Get_Effect_Type_List(ini, section, key, {});
+		AnimationDrawOffsets.push_back(rule);
+	}
+}
+
+
+bool EffectTypeClass::Allows_Transfer(bool self_owned, bool conversion) const
+{
+	int const set = conversion && AllowTransferConvert != -1 ? AllowTransferConvert : AllowTransfer;
+	return(set != -1 ? set == 1 : !self_owned);
 }
 
 

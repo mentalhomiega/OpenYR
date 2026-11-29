@@ -13,7 +13,9 @@
 
 #include "anim.h"
 #include "building.h"
+#include "globals.h"
 #include "house.h"
+#include "phobostarget.h"
 #include "rules.h"
 #include "scenario.h"
 #include "techno.h"
@@ -71,4 +73,35 @@ bool Phobos_Powered_Online(TechnoClass const * owner)
 		online = building->Is_Powered_On();
 	}
 	return(online);
+}
+
+
+bool Phobos_Tint_Visible(unsigned houses, TechnoClass const * owner)
+{
+	return(Phobos_House_Allowed(houses, PlayerPtr, owner->House));
+}
+
+
+PhobosRules::TintAmount Phobos_Tint(TechnoClass const * owner)
+{
+	PhobosRules::TintAmount total;
+	owner->Shield.Add_Tint(owner, total);
+	owner->AttachedEffects.Phobos.Add_Tint(owner, total);
+	return(total);
+}
+
+
+int Phobos_Tinted_Brightness(TechnoClass const * owner, int brightness)
+{
+	int const intensity = Phobos_Tint(owner).Intensity;
+	return(intensity != 0 ? PhobosRules::Tinted_Brightness(brightness, intensity) : brightness);
+}
+
+
+void Phobos_Tint_Changed(TechnoClass * owner)
+{
+	BuildingClass * const building = owner->As_BuildingClass();
+	if (building != NULL && !building->IsInLimbo) {
+		building->Update_Anim_Appearance();
+	}
 }
