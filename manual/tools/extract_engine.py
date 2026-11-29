@@ -374,6 +374,9 @@ READ_INI_HELPERS = {
     ("weapon.cpp", "WeaponTypeClass"): [
         "Read_Extra_Warheads_INI",
     ],
+    ("warhead.cpp", "WarheadTypeClass"): [
+        "Read_Shield_INI",
+    ],
 }
 
 
@@ -1101,6 +1104,10 @@ GLOBAL_UNITS = [
       "section_vars": {"section": section_selectors.identifier("sound")}}),
     ("themeini.cpp", "ThemeClass", ["Read_General"],
      {"file": "theme01.ini", "group": "Themes"}),
+    # Each Phobos shield type's section, named by [ShieldTypes] or a ShieldType key.
+    ("shieldtype.cpp", "ShieldTypeClass", ["Read_INI"],
+     {"group": "ShieldType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",
       "section_vars": {"Name": section_selectors.identifier("theme"),

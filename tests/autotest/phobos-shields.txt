@@ -1,0 +1,21 @@
+; Phobos shields: absorbing, breaking, self-healing and respawn. The overlay phobos-shields.ini gives the player's
+; Grizzly tank (Strength 300) a 100-point shield. The damage steps hit it with the C4 warhead, which has 100% against
+; every armor.
+; Expected:
+;   frame 60:  "shield hit MTNK ... strength 100->60 passed 0", and the damage line shows the tank still at 300.
+;   frames 78, 96, 114, 132 (one step every 18 frames after the hit restarts the wait): the shield climbs to 100.
+;   frame 200: "strength 100->0 passed 50", "shield broken MTNK", and the tank at 250.
+;   frame 240: no shield line; the tank takes the whole 20 and is at 230. The hit starts the 90-frame respawn wait again.
+;   frame 330: "shield respawned MTNK strength 100" (not at frame 290).
+;   frame 360: "shield hit MTNK ... strength 100->90".
+; Without the ShieldType the tank takes every hit in full.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shields.txt -Seconds 60 -Filter "AUTOTEST   damage|shield |Exception"
+10 rules phobos-shields.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+60 damage MTNK 40
+200 damage MTNK 150
+240 damage MTNK 20
+360 damage MTNK 10
+420 quit

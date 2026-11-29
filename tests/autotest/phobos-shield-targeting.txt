@@ -1,0 +1,20 @@
+; Phobos shields in targeting, and Shield.Break. The overlay phobos-shield-targeting.ini gives the enemy Rhino tank a
+; shield of armor special_2, against which the player's Grizzly tank's first weapon has 0%. Its second weapon has
+; Shield.Penetrate=yes and is judged against the Rhino's own heavy armor.
+; Expected:
+;   frame 60:  "canfire MTNK at HTNK: 5 ... weapon 1": the first weapon may not fire at the shield (5 is
+;              FIRE_ILLEGAL), so the tank picks its second.
+;   frame 80:  the Shield.Break blast logs "shield broken HTNK".
+;   frame 100: "canfire MTNK at HTNK: ... weapon 0": with the shield down the first weapon is used again, and its
+;              first number is no longer 5.
+; Without the ShieldType both canfire lines show weapon 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-targeting.txt -Seconds 40 -Filter "AUTOTEST   canfire|shield |Exception"
+10 rules phobos-shield-targeting.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 enemy HTNK 63 30
+60 canfire MTNK 63 30
+80 blast TestBreakWH:1 63 30
+100 canfire MTNK 63 30
+160 quit
