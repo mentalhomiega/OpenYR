@@ -3138,6 +3138,9 @@ class RulesClass
 		int DropPodInfantryMinimum;
 		int DropPodInfantryMaximum;
 
+		// DropPodTypes (Ares): the infantry names the drop pod superweapon picks from when it has no DropPod.Types, as written.
+		std::string DropPodTypes;
+
 		/*
 		 * This is how long a unit's talk bubble stays on screen, in game frames.
 		 */

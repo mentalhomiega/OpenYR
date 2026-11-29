@@ -16740,6 +16740,24 @@ DropPodTrailer:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DropPodTypes:
+  key: DropPodTypes
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: null
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 DropPodWeapon:
   key: DropPodWeapon
   scopes:

@@ -1,6 +1,7 @@
 ; The [General] drop pod keys under their Ares names, with the overlay ares-droppod-general.ini. The player is granted a drop pod
 ; superweapon with no DropPod.* keys and fires it at 60,40.
-; Expected: four soldiers land near 60,40 (DropPodMinimum=4 and DropPodMaximum=4), listed by the where lines after the drop.
+; Expected: four soldiers land near 60,40 (DropPodMinimum=4 and DropPodMaximum=4), all Conscripts (E2, DropPodTypes=E2): the
+; where E2 lines list them and the where E1 line lists none there.
 ; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-droppod-general.txt -Seconds 60 -Filter "AUTOTEST   (where|fire|grant)|AUTOTEST fire|Exception"
 10 rules ares-droppod-general.ini
 30 command CenterBase

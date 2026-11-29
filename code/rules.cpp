@@ -381,6 +381,7 @@ RulesClass::RulesClass(void) :
 	JumpjetCloakDetectionRadius(0),
 	DropPodInfantryMinimum(3),
 	DropPodInfantryMaximum(5),
+	DropPodTypes(),
 	TalkBubbleTime(5 * TIMER_SECOND),
 	PrerequisiteGDIFactory(),
 	PrerequisiteNodFactory(),
@@ -2321,6 +2322,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodMinimum", DropPodInfantryMinimum);
 		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodInfantryMaximum", DropPodInfantryMaximum);
 		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodMaximum", DropPodInfantryMaximum);
+		DropPodTypes = SuperKeyParse::Text_Or(ini.Get_String(GENERAL, "DropPodTypes"), DropPodTypes);
 		LevitateLocomotionClass::Read_INI(ini);
 		EngineerCaptureLevel = (float)ini.Get_Float(GENERAL, "EngineerCaptureLevel", EngineerCaptureLevel);
 		EngineerDamage = (float)ini.Get_Float(GENERAL, "EngineerDamage", EngineerDamage);
@@ -4028,6 +4030,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(JumpjetCloakDetectionRadius);
 	stream.Serialize(DropPodInfantryMinimum);
 	stream.Serialize(DropPodInfantryMaximum);
+	stream.Serialize(DropPodTypes);
 	stream.Serialize(TalkBubbleTime);
 	stream.Serialize(PrerequisiteGDIFactory);
 	stream.Serialize(PrerequisiteNodFactory);
