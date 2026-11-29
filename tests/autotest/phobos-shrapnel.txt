@@ -2,8 +2,8 @@
 ; structure or a cell with no object, which the stock game never does. The overlay phobos-shrapnel.ini gives the player's
 ; Grizzly tank an instant shell with ShrapnelCount=1 and both keys set. The tank force-fires at an enemy power plant from
 ; frame 60 and at an empty cell from frame 200; an enemy civilian truck stands within the shrapnel's range of both.
-; Expected: a "Shrapnel: TestShrapnelShell throws TestShrapnelPiece at TRUCKA" line after each shot, and none naming the
-; power plant. Without the keys no Shrapnel line is written.
+; Expected: a "Shrapnel: TestShrapnelShell throws TestShrapnelPiece at TRUCKA" line after each of the two shots at the
+; power plant, none naming it, and one line after the shot at the empty cell, which names the truck or the power plant. Without the keys no Shrapnel line is written.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shrapnel.txt -Seconds 60 -Filter "Shrapnel:|AUTOTEST fire|Exception"
 10 rules phobos-shrapnel.ini
 30 command CenterBase

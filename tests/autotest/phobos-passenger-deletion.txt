@@ -1,7 +1,7 @@
 ; PassengerDeletion.* (Phobos). The overlay phobos-passenger-deletion.ini makes the IFV erase a passenger every 60
-; frames and pay its owner for each one (PassengerDeletion.Soylent with SoylentAllowedHouses=all). Two GIs board it.
-; Expected: two "AUTOTEST passenger deletion FV erases E1, N credits" lines with N above 0, about 60 frames apart, the
-;   first about 60 frames after the first GI boards. Without the overlay no such line appears and the GIs stay aboard.
+; frames and pay its owner for each one (PassengerDeletion.Soylent with SoylentAllowedHouses=all). The IFV holds one GI, so the second boards at frame 140, after the first is erased.
+; Expected: two "AUTOTEST passenger deletion FV erases E1, N credits" lines with N above 0, the first about 60
+;   frames after the first GI boards and the second about 60 frames after the second boards. Without the overlay no such line appears and the GIs stay aboard.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-passenger-deletion.txt -Seconds 40 -Filter "AUTOTEST passenger deletion|AUTOTEST enter|Exception"
 10 rules phobos-passenger-deletion.ini
 30 command CenterBase
@@ -10,4 +10,5 @@
 41 grantunit E1 58 30
 42 grantunit E1 58 31
 60 enter E1 60 30
+140 enter E1 60 30
 500 quit
