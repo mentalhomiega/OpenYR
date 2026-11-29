@@ -180,3 +180,44 @@ The number rules (the percentage-or-absolute amounts, the damage split, the time
 
 - Phobos skips the shield for an `Immune=yes` type; the engine does not read `Immune`, so the shield takes the hit.
 - The shield is created with the object. A deploy or undeploy makes a new object with its new type's shield at its starting strength; Phobos carries the shield's share of strength over.
+
+## Attached effects design
+
+Phobos attached effects are named types, listed in `[AttachEffectTypes]`, that warheads, weapons, techno types and countries attach to objects for a time. Each type changes the object's numbers (firepower, armor, speed, reload, weapon range, critical hit chance), its abilities (cloak, weapons, death) or what it shows (animation, tint), and can end on conditions such as moving or firing. Critical hit modifiers (`Crit.Multiplier` and its kin), `Shield.AttachTypes`, `RevengeWeapon`, `ReflectDamage`, `LaserTrail.Type` on an effect and the `AttachEffect.Required*` weapon tests all depend on it. `phobos-tags.md` has 102 rows for it. This section is the plan; no code is written yet.
+
+The engine already runs Ares attached effects (`code/attacheffect.h/.cpp`): one set of `AttachEffect.*` keys per warhead or techno type, kept in `TechnoClass::AttachedEffects`, whose multiplier products every caller already reads (`Fire_Damage`, `Apply_Damage_Modifiers`, `FootClass` speed, `Rearm_Delay`, cloaking, the shield's `ApplyArmorMult`). The Phobos effects go into the same container, so those callers pick them up without change and an object can carry both kinds.
+
+Nothing below runs while `[AttachEffectTypes]` is empty and no key names a type, so stock data is unchanged.
+
+### Parts
+
+| Part | Contents |
+|---|---|
+| Effect types | `effecttype.h/.cpp`: `EffectTypeClass`, one per `[AttachEffectTypes]` entry, held in a `NamedTypeList` and saved with the rules, as shield and laser trail types are. The name `AttachEffectTypeClass` is already the Ares settings class, so the Phobos class gets its own. `Groups` names become numbers in a second name list, so removal and weapon tests compare integers. Declared before the object types, read after them, like shield types. |
+| Shared values | The values both kinds have in common (the four multipliers, `Cloakable`, `ForceDecloak`, `PenetratesIronCurtain`, the animation and its reset) move into one `EffectValues` struct that `AttachEffectTypeClass` and `EffectTypeClass` both hold, so the multiplier queries read one field for either kind. A mechanical commit first, with no behaviour change. |
+| Instances | `AttachedEffectsClass::EffectStruct` gains the Phobos fields: type number (-1 for an Ares effect), invoker (`TechnoClass *`, cleared in `Detach`), invoker house, source warhead, frames left and the starting duration, the online flag, the animation, the firing and damage counts for `DiscardOn`, and the `ArmorMultiplier.Delay` and `ReflectDamage.Delay` timers. A type's own effects keep a slot number (its place in `AttachEffect.AttachTypes`) with that slot's delay and recreation timers, replacing the single `SelfDelay`. |
+| Attaching | `Attach_Phobos(owner, type, invoker, house, source, duration)`: the type filters (`AffectTypes`, `IgnoreTypes`, `AffectsTarget`), the Iron Curtain and Force Shield tests, then the `Cumulative` rules (`Cumulative.MaxCount`, `AttachEffect.CumulativeSourceMaxCount`, `CumulativeRefreshAll` and `.OnAttach`, `CumulativeRefreshSameSourceOnly`, `ReplaceLongerDuration`) as a pure decision in `phobosrules.h` that returns "add", "refresh this instance" or "refresh all", with unit tests. Duration overrides and `Duration.ApplyFirepowerMult` and `.ApplyArmorMultOnTarget` are applied before it. |
+| Sources | Techno type (`AttachEffect.AttachTypes`, `.DurationOverrides`, `.Delays`, `.InitialDelays`, `.RecreationDelays`), country (the same plus `AttachEffect.AttachOnOwnerChange`), weapon (on firing, at the target) and warhead (each object the burst reaches). The warhead path uses the same object collection as critical hits, so `Apply_Critical_Hits` splits into `Detonation_Targets(coord)` and its crit part, and both use the list. |
+| Removing | Warhead and weapon `AttachEffect.RemoveTypes`, `.RemoveGroups`, `.CumulativeRemoveMinCounts`, `.CumulativeRemoveMaxCounts`; `ExpireWeapon` with `.TriggerOn` (expire, remove, death, discard), `.CumulativeOnlyOnce`, `.UseInvokerAsOwner`. |
+| Upkeep | In `AttachedEffectsClass::AI`, where the Ares effects tick: countdown, `Powered` online state (deactivation, EMP, structure power), `DiscardOn` tests, the animation's `OfflineAction` and `TemporalAction`, and recreation of a type's own effects. |
+| Effects on the object | The multipliers through the existing queries. `ArmorMultiplier.AllowWarheads`, `.DisallowWarheads`, `.Chance`, `.Delay`, `.AffectsHouse` and `.HitAnim` need the warhead and attacker, so the armor query gains `Armor_Multiplier(warhead, attacker_house)`; the old form stays for callers that have no hit to judge, such as the damage trace. `ROFMultiplier.ApplyOnCurrentTimer` scales the running reload once on attach. `WeaponRange.Multiplier`, `.ExtraRange`, `.AllowWeapons`, `.DisallowWeapons` in `TechnoClass::Weapon_Range`. `Crit.Multiplier`, `.ExtraChance`, `.AllowWarheads`, `.DisallowWarheads` in `Crit_Chance`. `DisableWeapons` in the fire check. `Unkillable` in `Take_Damage`, leaving 1 strength. |
+
+### Phases
+
+1. Types, instances, attaching from techno types, weapons and warheads, removal, duration and cumulative rules, `Powered`, the four multipliers with the armor extras, `Cloakable`, `ForceDecloak`, weapon range, critical hit modifiers, `DisableWeapons`, `Unkillable`, the basic animation keys, `ExpireWeapon`, and the `DiscardOn` conditions that need no new tracking: `entry`, `move`, `stationary`, `firing`, `receiveddamage`, `selling`, `undeploying`, `invokerdie`, `ammo`, `health`, `ownerchange`.
+2. Weapon requirements (`AttachEffect.RequiredTypes`, `.DisallowedTypes` and their groups, counts, houses, `.IgnoreFromSameSource`, `.SameSourceOnly`, `.CheckOnFirer`), country effects, `RevengeWeapon`, `ReflectDamage` and the warhead `SuppressReflectDamage` keys, `LaserTrail.Type` (the laser trail list already exists), the remaining `DiscardOn` conditions (`drain`, `inrange`, `outofrange`, `harvesting`, `mission`, `landtype`, `sequence`) and the `[General]` `DiscardOn.*` defaults.
+3. Drawing: `Tint.*` (shared with the shield tint that is still to do), `CumulativeAnimations`, `Animation.HideIfAttachedWith`, `Animation.DrawOffsetN`. Then `AllowTransfer` and `.Convert`, once type conversion keeps per-object state, and the open-topped `UseTransportRangeModifiers` and `CheckTransportDisableWeapons` keys.
+
+Each phase is one code commit per part plus one docs and tests commit, so a build can bisect them.
+
+### Sync, saves and stock data
+
+- Instances are game state: saved in `AttachedEffectsClass::Serialize` (a save revision bump) and added to `Compute_CRC` only for Phobos instances, so a game without them keeps its sync values, as the shield does.
+- Random rolls: `ArmorMultiplier.Chance` and `ReflectDamage.Chance` roll the synced generator only when below 1, `ArmorMultiplier.HitAnim` and `ExpireWeapon` animation picks only with more than one entry. Nothing rolls without an instance.
+- The Ares effects keep their behaviour and their place in the list; a Phobos instance is appended after them.
+
+### Questions to settle with a runtime comparison or a decision
+
+- Whether effects on a passenger or a garrison occupant count down. The engine gives limbo objects no AI. If Phobos counts them down, the passenger pass that AutoDeath already has would carry them; if this stays uncertain it becomes a `[General]` key, as uncertain behaviour does elsewhere.
+- How Ares and Phobos effects stack on one object: we plan a plain product, but Ares `AttachEffect.Cumulative` and Phobos `Cumulative` refresh differently, and each keeps its own rule.
+- `Duration.ApplyArmorMultOnTarget` reads the target's armor multipliers including its own effects; the order (before or after the new effect is added) needs Phobos source reading, not a guess.
