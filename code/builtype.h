@@ -941,6 +941,8 @@ class BuildingTypeClass : public TechnoTypeClass
 		int SpySabotageDelay;
 		// SpyEffect.SuperWeapon (Ares): the super weapon a spy's house gains from this structure, SUPER_NONE for none.
 		SuperWeaponType SpySuperWeapon;
+		// SpyEffect.SuperWeaponPermanent (Ares): the super weapon comes uncharged and stays, needing no structure.
+		bool IsSpySuperWeaponPermanent;
 		std::vector<int> SpyStolenTechIndex;
 		bool IsSpyUndoReverseEngineer;
 		bool IsSpyInfantryVeterancy;

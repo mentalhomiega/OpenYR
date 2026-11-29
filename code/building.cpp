@@ -13212,9 +13212,16 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 		WhomToRepay = NULL;
 	}
 
-	// SpyEffect.SuperWeapon (Ares): the spy's house gains one charged shot of the super weapon, as a crate gives.
+	// SpyEffect.SuperWeapon (Ares): the spy's house gains one charged shot of the super weapon, as a crate gives, or with
+	// SpyEffect.SuperWeaponPermanent a lasting one that charges from empty, as a full-special trigger gives.
 	if (Class->SpySuperWeapon != SUPER_NONE && Class->SpySuperWeapon < house->SuperWeapon.Count()) {
-		house->SuperWeapon[Class->SpySuperWeapon]->Enable(true, false);
+		SuperClass * super = house->SuperWeapon[Class->SpySuperWeapon];
+		if (Class->IsSpySuperWeaponPermanent) {
+			super->Enable(false, false);
+			super->NeedsBuilding = false;
+		} else {
+			super->Enable(true, false);
+		}
 		if (house == PlayerPtr) {
 			house->Add_Super_Cameo(Class->SpySuperWeapon);
 		}

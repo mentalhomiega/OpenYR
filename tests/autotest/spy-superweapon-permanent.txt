@@ -1,0 +1,11 @@
+; SpyEffect.SuperWeaponPermanent (Ares) with the spy-superweapon-permanent-rules mod, otherwise as spy-superweapon.txt.
+; Expected: the supers line after frame 60 lists ParaDropSpecial charging from empty, not ready; after the power plant is
+; destroyed at frame 80 the frame 100 supers line still lists it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/spy-superweapon-permanent.txt -Mods src-agent31/tests/autotest/spy-superweapon-permanent-rules -Seconds 30 -Filter "AUTOTEST   super|AUTOTEST (enemy|spyon)|Exception"
+30 command CenterBase
+40 enemy GAPOWR 76 24
+60 spyon Player 76 24
+70 supers
+80 kill GAPOWR
+100 supers
+120 quit

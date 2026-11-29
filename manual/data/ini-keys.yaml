@@ -47993,6 +47993,23 @@ SpyEffect.SuperWeapon:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SpyEffect.SuperWeaponPermanent:
+  key: SpyEffect.SuperWeaponPermanent
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: IsSpySuperWeaponPermanent
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 SpyEffect.UndoReverseEngineer:
   key: SpyEffect.UndoReverseEngineer
   scopes:
