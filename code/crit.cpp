@@ -25,7 +25,6 @@
 #include "techno.h"
 #include "techtype.h"
 #include "warhead.h"
-#include "warheadrules.h"
 
 #include <algorithm>
 #include <vector>
