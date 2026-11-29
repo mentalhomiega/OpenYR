@@ -574,6 +574,9 @@ class BuildingClass : public TechnoClass
 		virtual Coord Target_Coord(void) const override;
 		virtual Coord Docking_Coord(void) const override;
 		Coord Docking_Coord_For(RadioClass const * docker) const;
+		// The foundation cell a harvester drives to before it backs in to unload, and the facing it backs in with.
+		Cell Dock_Unload_Cell(void) const;
+		DirType Dock_Unload_Dir(void) const;
 		virtual Coord Render_Coord(void) const override;
 		virtual Coord Center_Coord(void) const override;
 		virtual Coord Destination_Coord(void) const override;
@@ -849,9 +852,6 @@ class BuildingClass : public TechnoClass
 		void Take_Over_Production(HouseClass * oldowner, bool capture);
 		void Join_Yard_And_Lab_Lists(HouseClass * newowner);
 
-		// The foundation cell a harvester drives to before it backs in to unload, and the facing it backs in with.
-		Cell Dock_Unload_Cell(void) const;
-		DirType Dock_Unload_Dir(void) const;
 		void Refresh_Factory_Lists(HouseClass * oldowner, HouseClass * newowner);
 		void Welcome_Captured_Dockers(std::vector<CapturedDocker> const & dockers);
 
