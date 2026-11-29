@@ -271,6 +271,9 @@ RulesClass::RulesClass(void) :
 	IsDiscardOnMoveBasedOnDestination(false),
 	IsDiscardOnConsiderHarvestingAsStationary(true),
 	IsAttachEffectsAttachOnOwnerChange(false),
+	IsForceWeaponInRangeTechnoOnly(true),
+	IsForceWeaponInRangeApplyRangeModifiers(false),
+	IsForceAAWeaponInRangeApplyRangeModifiers(false),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
 	Diff(),
@@ -2304,6 +2307,9 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsDiscardOnMoveBasedOnDestination = ini.Get_Bool(GENERAL, "DiscardOn.MoveBasedOnDestination", IsDiscardOnMoveBasedOnDestination);
 		IsDiscardOnConsiderHarvestingAsStationary = ini.Get_Bool(GENERAL, "DiscardOn.ConsiderHarvestingAsStationary", IsDiscardOnConsiderHarvestingAsStationary);
 		IsAttachEffectsAttachOnOwnerChange = ini.Get_Bool(GENERAL, "AttachEffects.AttachOnOwnerChange", IsAttachEffectsAttachOnOwnerChange);
+		IsForceWeaponInRangeTechnoOnly = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.TechnoOnly", IsForceWeaponInRangeTechnoOnly);
+		IsForceWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.ApplyRangeModifiers", IsForceWeaponInRangeApplyRangeModifiers);
+		IsForceAAWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceAAWeapon.InRange.ApplyRangeModifiers", IsForceAAWeaponInRangeApplyRangeModifiers);
 		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
@@ -3984,6 +3990,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDiscardOnMoveBasedOnDestination);
 	stream.Serialize(IsDiscardOnConsiderHarvestingAsStationary);
 	stream.Serialize(IsAttachEffectsAttachOnOwnerChange);
+	stream.Serialize(IsForceWeaponInRangeTechnoOnly);
+	stream.Serialize(IsForceWeaponInRangeApplyRangeModifiers);
+	stream.Serialize(IsForceAAWeaponInRangeApplyRangeModifiers);
 	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(IsShieldApplyArmorMult);
 	stream.Serialize(IsProjectileInterceptable);

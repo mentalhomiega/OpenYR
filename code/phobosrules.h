@@ -544,6 +544,18 @@ namespace PhobosRules
 			&& (maximums.empty() || count <= List_Entry<int>(maximums, index, 0)));
 	}
 
+	// The weapon a ForceWeapon.InRange list picks at that distance: the first entry whose decision range reaches it, or
+	// -1 when none does or the first that does is -1, which keeps the usual weapon.
+	inline int Force_In_Range_Choice(std::span<int const> weapons, std::span<int const> ranges, int distance)
+	{
+		for (size_t index = 0; index < weapons.size() && index < ranges.size(); index++) {
+			if (distance <= ranges[index]) {
+				return(weapons[index] >= 0 ? weapons[index] : -1);
+			}
+		}
+		return(-1);
+	}
+
 	// Whether ammo is inside the DiscardOn.Ammo bounds, a negative bound being unset.
 	inline bool Ammo_In_Bounds(int ammo, int minimum, int maximum)
 	{

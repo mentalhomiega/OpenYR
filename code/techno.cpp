@@ -600,6 +600,17 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(TClass->Interceptor.Weapon);
 	}
 
+	// The ForceWeapon.* keys (Phobos) pick a weapon where TechnoClass::SelectWeapon has both weapons (0x6F3428).
+	{
+		WeaponTypeClass const * const second = Get_Class_Weapon_Data(1)->Weapon;
+		if (Get_Class_Weapon_Data(0)->Weapon != NULL && second != NULL && !second->IsNeverUse) {
+			int const forced = Forced_Weapon(this, target);
+			if (forced >= 0) {
+				return(forced);
+			}
+		}
+	}
+
 	// An overpowered structure fires its second weapon, and a soldier charges an allied Overpowerable structure with its ElectricAssault one (TechnoClass::SelectWeapon, 0x6F3330).
 	if (RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(this)->IsOverpowered && SecondaryWeapon != NULL) {
 		return(1);

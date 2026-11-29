@@ -353,6 +353,13 @@ void Test_Attached_Effect_Rules(void)
 	Check(Range_Discards(true, false, 512, 512) && !Range_Discards(true, false, 513, 512), "inrange includes the weapon's own range");
 	Check(Range_Discards(false, true, 512, 512) && !Range_Discards(false, true, 511, 512), "outofrange includes the weapon's own range");
 	Check(Range_Discards(false, true, 0, -1) && !Range_Discards(true, false, 0, -1), "with no weapon only outofrange ends an effect");
+
+	std::vector<int> const forced = {2, -1, 1};
+	std::vector<int> const decision = {512, 1024, 2048};
+	Check(Force_In_Range_Choice(forced, decision, 512) == 2, "the first in-range weapon is forced, its own range included");
+	Check(Force_In_Range_Choice(forced, decision, 800) == -1, "a -1 entry in range keeps the usual weapon");
+	Check(Force_In_Range_Choice(forced, decision, 2000) == 1, "a later entry is forced when the earlier ones do not reach");
+	Check(Force_In_Range_Choice(forced, decision, 3000) == -1, "out of every range nothing is forced");
 	Check(Parse_Flags("all", EXPIRE_TRIGGER_NAMES, ok) == EXPIRE_ON_ALL, "all expire triggers");
 	Check(Parse_Choice("PausedTemporal", EFFECT_ANIM_ACTION_NAMES, EFFECT_ANIM_HIDES, ok) == EFFECT_ANIM_PAUSED_TEMPORAL && ok, "an animation action is read by name");
 

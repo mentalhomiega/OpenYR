@@ -2613,6 +2613,11 @@ class RulesClass
 		bool IsDiscardOnConsiderHarvestingAsStationary;
 		// AttachEffects.AttachOnOwnerChange (Phobos): the value for countries that do not set AttachEffect.AttachOnOwnerChange.
 		bool IsAttachEffectsAttachOnOwnerChange;
+		// ForceWeapon.InRange.TechnoOnly, ForceWeapon.InRange.ApplyRangeModifiers and
+		// ForceAAWeapon.InRange.ApplyRangeModifiers (Phobos): the values for techno types that do not set them.
+		bool IsForceWeaponInRangeTechnoOnly;
+		bool IsForceWeaponInRangeApplyRangeModifiers;
+		bool IsForceAAWeaponInRangeApplyRangeModifiers;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
 		bool IsBuildingProductionQueue;
 

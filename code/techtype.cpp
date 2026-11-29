@@ -1010,6 +1010,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Attach_Effect_INI(ini);
 		Read_AutoDeath_INI(ini);
 		Read_Interceptor_INI(ini);
+		Read_Force_Weapon_INI(ini);
 		Read_Effect_Attach_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
@@ -1401,6 +1402,39 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 /// Reads the Interceptor.* keys (Phobos). Interceptor.GuardRange and Interceptor.MinimumGuardRange set the range of
 /// every rank, and the Rookie, Veteran and Elite forms then set one rank each.
 /// </summary>
+// Reads the ForceWeapon.* and ForceAAWeapon.* keys (Phobos); a key the section leaves out keeps its value.
+void TechnoTypeClass::Read_Force_Weapon_INI(CCINIClass const & ini)
+{
+	ForceWeaponRules & rules = ForceWeapon;
+	rules.NavalDecloaked = ini.Get_Int(Name(), "ForceWeapon.Naval.Decloaked", rules.NavalDecloaked);
+	rules.Cloaked = ini.Get_Int(Name(), "ForceWeapon.Cloaked", rules.Cloaked);
+	rules.Disguised = ini.Get_Int(Name(), "ForceWeapon.Disguised", rules.Disguised);
+	rules.UnderEMP = ini.Get_Int(Name(), "ForceWeapon.UnderEMP", rules.UnderEMP);
+	rules.InRange = Get_Int_Vector(ini, Name(), "ForceWeapon.InRange", rules.InRange);
+	if (ini.Is_Present(Name(), "ForceWeapon.InRange.TechnoOnly")) {
+		rules.InRangeTechnoOnly = ini.Get_Bool(Name(), "ForceWeapon.InRange.TechnoOnly", false) ? 1 : 0;
+	}
+	rules.InRangeOverrides = Get_Percent_List(ini, Name(), "ForceWeapon.InRange.Overrides", rules.InRangeOverrides);
+	if (ini.Is_Present(Name(), "ForceWeapon.InRange.ApplyRangeModifiers")) {
+		rules.InRangeApplyRangeModifiers = ini.Get_Bool(Name(), "ForceWeapon.InRange.ApplyRangeModifiers", false) ? 1 : 0;
+	}
+	rules.AAInRange = Get_Int_Vector(ini, Name(), "ForceAAWeapon.InRange", rules.AAInRange);
+	rules.AAInRangeOverrides = Get_Percent_List(ini, Name(), "ForceAAWeapon.InRange.Overrides", rules.AAInRangeOverrides);
+	if (ini.Is_Present(Name(), "ForceAAWeapon.InRange.ApplyRangeModifiers")) {
+		rules.AAInRangeApplyRangeModifiers = ini.Get_Bool(Name(), "ForceAAWeapon.InRange.ApplyRangeModifiers", false) ? 1 : 0;
+	}
+	rules.Buildings = ini.Get_Int(Name(), "ForceWeapon.Buildings", rules.Buildings);
+	rules.Defenses = ini.Get_Int(Name(), "ForceWeapon.Defenses", rules.Defenses);
+	rules.Infantry = ini.Get_Int(Name(), "ForceWeapon.Infantry", rules.Infantry);
+	rules.NavalUnits = ini.Get_Int(Name(), "ForceWeapon.Naval.Units", rules.NavalUnits);
+	rules.Units = ini.Get_Int(Name(), "ForceWeapon.Units", rules.Units);
+	rules.Aircraft = ini.Get_Int(Name(), "ForceWeapon.Aircraft", rules.Aircraft);
+	rules.AAInfantry = ini.Get_Int(Name(), "ForceAAWeapon.Infantry", rules.AAInfantry);
+	rules.AAUnits = ini.Get_Int(Name(), "ForceAAWeapon.Units", rules.AAUnits);
+	rules.AAAircraft = ini.Get_Int(Name(), "ForceAAWeapon.Aircraft", rules.AAAircraft);
+}
+
+
 void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
 {
 	InterceptorRules & rules = Interceptor;
@@ -2534,6 +2568,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		AutoDeath_Type_Uses();
 	}
 	stream.Serialize(Interceptor);
+	stream.Serialize(ForceWeapon);
 	stream.Serialize(EffectAttach);
 	stream.Serialize(RevengeWeapon);
 	stream.Serialize(RevengeWeaponHouses);
