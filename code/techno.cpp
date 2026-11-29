@@ -4606,6 +4606,24 @@ bool TechnoClass::Is_Cloak_Suppressed(void) const
 
 
 /// <summary>
+/// Whether this object may not cloak itself now, whatever its Cloakable or CLOAK ability: a Cloakable.Deployed soldier
+/// that is not deployed, or a Cloakable.Powered structure without power (Ares). A cloak generator's cover still applies.
+/// </summary>
+bool TechnoClass::Is_Self_Cloak_Blocked(void) const
+{
+	if (RTTI == RTTI_INFANTRY) {
+		InfantryClass const * soldier = static_cast<InfantryClass const *>(this);
+		return(soldier->Class->IsCloakableDeployed && !soldier->Is_Deployed());
+	}
+	if (RTTI == RTTI_BUILDING) {
+		BuildingClass const * building = static_cast<BuildingClass const *>(this);
+		return(building->Class->IsCloakablePowered && !building->Is_Powered_On());
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Should this object drop its cloak?
 /// An object that has lost the right to stay hidden -- because it may no longer recloak, is
 /// not a cloaking type at all, or has been immobilized -- must decloak, unless it carries
@@ -4616,6 +4634,9 @@ bool TechnoClass::Should_Uncloak(void) const
 {
 	if (!TClass->IsCloakAllowed) {
 		return(true);
+	}
+	if (Is_Self_Cloak_Blocked()) {
+		return(!Map[Center_Coord().As_Cell()].Is_Cloaked(House));
 	}
 	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
 	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
@@ -4645,6 +4666,9 @@ bool TechnoClass::Should_Uncloak(void) const
 bool TechnoClass::Is_Ready_To_Cloak(void) const
 {
 	if (!TClass->IsCloakAllowed) {
+		return(false);
+	}
+	if (Is_Self_Cloak_Blocked() && !Map[Center_Coord().As_Cell()].Is_Cloaked(House)) {
 		return(false);
 	}
 

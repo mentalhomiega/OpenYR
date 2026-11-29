@@ -10310,6 +10310,40 @@ Cloakable.Allowed:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Cloakable.Deployed:
+  key: Cloakable.Deployed
+  scopes:
+  - applies_to: *id013
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: InfantryTypeClass
+      member: IsCloakableDeployed
+      source: code/infatype.cpp
+      guard: null
+    level: InfantryTypeClass
+Cloakable.Powered:
+  key: Cloakable.Powered
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BuildingTypeClass
+      member: IsCloakablePowered
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 Cloakable.Stages:
   key: Cloakable.Stages
   scopes:

@@ -544,6 +544,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		*/
 		bool IsUnsellable;
 
+		// Whether this structure cloaks itself only while it has power (Ares Cloakable.Powered); a cloak generator still covers it.
+		bool IsCloakablePowered;
+
 		/*
 		 * If this building provides its owner with a radar map, then this flag will be true.
 		 * Spying on one hands the spy that radar, so the RadarSpied tally tracks it.

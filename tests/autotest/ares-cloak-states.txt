@@ -1,0 +1,19 @@
+; Cloakable.Deployed and Cloakable.Powered (Ares) with the overlay ares-cloak-states.ini. A cloakable GI (E1) stands idle, then
+; deploys; a cloakable Prism Tower (ATESLA) stands with no power plant, then two power plants are built. Expected: the `where E1`
+; and `where ATESLA` lines at 180 show both visible; at 420 the deployed GI is cloaked, and once the plants stand the tower
+; is too. Without the overlay's two Cloakable.* lines both cloak by 180.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-cloak-states.txt -Seconds 60 -Filter "AUTOTEST   where|Exception"
+10 rules ares-cloak-states.ini
+30 command CenterBase
+35 reveal
+40 own E1 60 44
+42 own ATESLA 64 40
+180 where E1
+181 where ATESLA
+200 select E1
+201 command DeployObject
+250 own GAPOWR 50 40
+251 own GAPOWR 50 43
+420 where E1
+421 where ATESLA
+460 quit

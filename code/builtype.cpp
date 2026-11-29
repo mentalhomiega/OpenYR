@@ -315,6 +315,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsPowered(false),
 	IsPoweredSpecial(false),
 	IsUnsellable(false),
+	IsCloakablePowered(false),
 	IsRadar(false),
 	IsHasChargeAnim(false),
 	IsSiloDamage(false),
@@ -1416,6 +1417,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsPoweredSpecial = ini.Get_Bool(Name(), "PoweredSpecial", IsPoweredSpecial);
 		IsBibbed = ini.Get_Bool(Name(), "Bib", IsBibbed);
 		IsUnsellable = ini.Get_Bool(Name(), "Unsellable", IsUnsellable);
+		IsCloakablePowered = ini.Get_Bool(Name(), "Cloakable.Powered", IsCloakablePowered);
 
 		IsBase = ini.Get_Bool(Name(), "BaseNormal", IsBase);
 		IsEligibileForAllyBuilding = ini.Get_Bool(Name(), "EligibileForAllyBuilding", IsEligibileForAllyBuilding);
@@ -2684,6 +2686,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPowered);
 	stream.Serialize(IsPoweredSpecial);
 	stream.Serialize(IsUnsellable);
+	stream.Serialize(IsCloakablePowered);
 	stream.Serialize(IsRadar);
 	stream.Serialize(IsHasChargeAnim);
 	stream.Serialize(IsSiloDamage);

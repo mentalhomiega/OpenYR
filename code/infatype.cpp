@@ -128,6 +128,7 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	DeadBodies(),
 	DeathAnims(),
 	IsWebImmune(false),
+	IsCloakableDeployed(false),
 	ConvertScript(NULL),
 	HeapID(INFANTRY_NONE),
 	Pip(PIP_GREEN),
@@ -487,6 +488,7 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		if (IsEngineer) IsCapture = true;
 		if (IsAgent) IsCapture = true;
 		IsWebImmune = ini.Get_Bool(Name(), "IsWebImmune", IsWebImmune);
+		IsCloakableDeployed = ini.Get_Bool(Name(), "Cloakable.Deployed", IsCloakableDeployed);
 		ConvertScript = TGet_Class(ini, Name(), "Convert.Script", ConvertScript);
 		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<InfantryTypeClass const *>(PromoteVeteranType));
 		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<InfantryTypeClass const *>(PromoteEliteType));
@@ -667,6 +669,7 @@ void InfantryTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeadBodies);
 	stream.Serialize(DeathAnims);
 	stream.Serialize(IsWebImmune);
+	stream.Serialize(IsCloakableDeployed);
 	stream.Serialize(ConvertScript);
 	stream.Serialize_Bytes((void *)DoSounds, sizeof(DoSounds));
 }

@@ -253,6 +253,9 @@ class InfantryTypeClass : public TechnoTypeClass
 		 */
 		bool IsWebImmune;
 
+		// Whether this soldier cloaks itself only while deployed (Ares Cloakable.Deployed); a cloak generator still covers it.
+		bool IsCloakableDeployed;
+
 		// The infantry type a soldier of this type becomes on a Convert type team script line, or NULL for none (Ares Convert.Script).
 		InfantryTypeClass const * ConvertScript;
 
