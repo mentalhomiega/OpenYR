@@ -407,6 +407,22 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(BallisticScatterMin);
 	crc(BallisticScatterMax);
 	crc(RetargetAccuracy);
+	// The Phobos split and airburst keys join the check only when set away from their defaults, so stock data gives the
+	// same value as before. The numbers are the defaults in bullettype.h.
+	if (IsRetargetSelf != true) crc(IsRetargetSelf);
+	if (RetargetSelfProbability != 0.5) crc(RetargetSelfProbability);
+	if (SplitsTargetingDistance != 1280) crc(SplitsTargetingDistance);
+	if (SplitsTargetingDistanceCylindrical != -1) crc(SplitsTargetingDistanceCylindrical);
+	if (SplitsTargetCellRange != 3) crc(SplitsTargetCellRange);
+	if (SplitsAllowRepeatTargets != -1) crc(SplitsAllowRepeatTargets);
+	if (SplitsUseWeaponTargeting != -1) crc(SplitsUseWeaponTargeting);
+	if (AirburstUseCluster != -1) crc(AirburstUseCluster);
+	if (IsAirburstRandomClusters != false) crc(IsAirburstRandomClusters);
+	if (IsAirburstTargetAsSource != false) crc(IsAirburstTargetAsSource);
+	if (AirburstTargetAsSourceSkipHeight != -1) crc(AirburstTargetAsSourceSkipHeight);
+	if (AirburstWeaponApplyFirepowerMult != -1) crc(AirburstWeaponApplyFirepowerMult);
+	if (AirburstWeaponSourceScatterMin != 0) crc(AirburstWeaponSourceScatterMin);
+	if (AirburstWeaponSourceScatterMax != 0) crc(AirburstWeaponSourceScatterMax);
 	crc(SpawnDelay);
 	crc(IsScalable);
 }
