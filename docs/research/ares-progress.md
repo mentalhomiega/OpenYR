@@ -17,7 +17,7 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 668 (83.4%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 673 (84.0%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
@@ -38,7 +38,8 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Loading screen colours: a campaign mission whose name starts with `YUR` falls back to `Purple` without a `YuriLoad` scheme, as Yuri's side does in multiplayer; the campaign page names no fallback.
 - Death bombs: the icon shows the frame after the last whole pair (frame 12 of `BOMBCURS.SHP`, as `BombClass::GetCurrentFlickerFrame` returns for a death bomb), and the ticking sound plays as for a time bomb. The Ares page says only that a death bomb shows "its only frame"; both need a black-box check. Gamemd itself never plants a death bomb.
 - Ion cannon warheads: the blast's damage is credited to no one, as the superweapon's blast is, and a blast in progress is not saved. The Ares page says neither; both need a black-box check.
-- The `DefaultSparkSystem` manual page calls the key unused, but electric bolts and the effects in `capture.cpp`, `parasite.cpp` and `unit.cpp` start it; the page needs correcting.
+- Carryalls: Ares also refuses a vehicle with a parasite inside; that rule is not applied yet.
+- AutoRepel and PlayerAutoRepel: a civilian is an object of a `MultiplayPassive=yes` house, and it is "attacking" when its current target is an object of the scanning house or an ally. The Ares page defines neither, so both are our reading and need a black-box check.
 - Cursors: `UnitRepair` is not read, because which stock cursor its default `Repair` names under Ares needs a look at the real game.
 - `Damage.Deployed` keeps at least one point of damage, as `ProneDamage` does; whether Ares keeps that minimum needs a black-box check.
 - `DamageAirConsiderBridges` takes the deck's height off any blast at or above it over a bridge cell; the Ares page covers only a blast on the deck.
@@ -48,7 +49,7 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
-1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `Debris.Chance`, `HoverSound`, `AutoRepel`, `PlayerAutoRepel`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`, `Carryall.Allowed`, `Carryall.SizeLimit`.
+1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
 2. Weapons and warheads: `Wave.IsLaser`, `PreImpactAnim.Moves`, `RelativeDamage.Terrain`, `BridgeAbsoluteDestroyer`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`, `HunterSeeker.AscentSpeed`, `HunterSeeker.DescentSpeed`, `HunterSeeker.DescendProximity`, `HunterSeeker.DetonateProximity`, `HunterSeeker.EmergeSpeed`, `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes`.
 4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
@@ -71,6 +72,8 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | `TiberiumSpill` | The page does not say where the spilled bales land. |
 | `Wave.IsLaser` | A wave drawing style; it needs the real game's picture to match. |
 | AI Control | See [the design note](specs/ai-control.md). |
+| `QuickExit` | Our main menu's Exit Game already quits without a confirmation box, so the key would change nothing; the stock confirmation it skips belongs to the menu work first. |
+| `HoverSound` | No campaign menu, classic or modern, plays a sound on hover yet, and the Ares defaults for the original campaigns would add sounds to stock menus; it needs the hover hook and a listening check. |
 
 The remaining unread names (`AllowHiResModes`, `DirectX.Force`, `ares.csf`, `debug.log`, `except.txt`, `FA2Ext.dll`, and `PrismForwarding.MyHeight`, which Ares 3.0 removed) are files, obsolete settings or launcher options with no game rule to implement.
 
@@ -131,6 +134,15 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares IonCannon.Blast | `IonCannon.Blast` | `ares-ion-cannon-keys.txt` | not built |
 | Read Ares IonCannon.Beam | `IonCannon.Beam` | `ares-ion-cannon-keys.txt` | not built |
 | Read Ares IonCannon.Rock | `IonCannon.Rock` | `ares-ion-cannon-keys.txt`, `ares-ion-cannon.txt` | not built |
+| Fix the line break inside the candemolish log string | - (review fix, batch 3 step) | - | not built |
+| Fix Dock_Unload_Dir access for the harvester code in unit.cpp | - (review fix, batch 1 dock keys) | - | not built |
+| Fix the Docking_Coord_For comment left above the dock unload helpers | - (review fix) | - | not built |
+| Fix the DefaultSparkSystem page, which called the key unused | - (manual) | - | - |
+| Read Ares Carryall.Allowed for carryall pickups | `Carryall.Allowed` | `ares-carryall-allowed.txt` | not built |
+| Read Ares Carryall.SizeLimit | `Carryall.SizeLimit` | `ares-carryall-size.txt` | not built |
+| Read Ares Debris.Chance for tiberium chain reactions | `Debris.Chance` | `ares-debris-chance.txt` | not built |
+| Turn computer units on attacking civilians with Ares AutoRepel | `AutoRepel` | `ares-auto-repel.txt` (new `neutralstrike` step) | not built |
+| Turn player units on attacking civilians with Ares PlayerAutoRepel | `PlayerAutoRepel` | `ares-player-auto-repel.txt` | not built |
 
 ## Not yet built or tested
 
@@ -169,3 +181,6 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Warhead ripple (`Explosion_Damage`) | `IonBlastClass::Ripple` for every warhead. | Taken only when `IsIonCannon` is false, which it is for every stock warhead, so the same call. |
 | Ion cannon superweapon and trigger blast (`IonBlastClass::AI`) | `Rule->IonBlast`, `IonBeam`, `IonCannonDamage` and `IonCannonWarhead`. | The blast's `Warhead` is NULL, so the same rule values; the new log line needs a warhead. Two guards are new: an unset `IonBlast` or `IonBeam` now plays nothing where `AnimClass` was given NULL, and an empty `SplashList` plays nothing on water where it read out of range. `Explosion_Damage` and `Combat_Lighting` with a NULL warhead already did nothing, so skipping them changes nothing. |
 | Ion blast rocking (`Rock_Occupier`) | Voxel units are rocked. | The new test needs a warhead, so the same. |
+| Carryall pickups (`AircraftClass::Can_Tote`) | `Totable` decides. | `Totable` still decides first; `Carryall.SizeLimit` is -1 and `Carryall.Allowed` unset, and the Organic and NonVehicle refusal needs `Are_Ares_Rules()`. Stock rules have no `Carryall=yes` aircraft. |
+| Chain reaction debris (`AnimClass` start) | `abs(Scen->RandomNumber) % 3 == 0`, only for a tiberium with `Debris`. | `Debris.Chance` is 33, so the same expression, still after the `Debris` test. The new `chainreaction` autotest line needs a `TiberiumChainReaction=yes` animation, which the stock rules do not have. |
+| Target scan of civilians (`Passes_Before_Disguise_Roll`) | Passive houses' objects and insignificant units are refused. | `Is_Repelled_Civilian` is the last test of each condition and returns false with `AutoRepel` and `PlayerAutoRepel` off; it draws no random number. |
