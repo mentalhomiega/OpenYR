@@ -43,12 +43,29 @@ void Test_Default_Text(void)
 	Check(!colors.Text_For(UI_CONTROL_OBSERVER).has_value(), "Color.Text leaves an observer dropdown alone");
 }
 
+
+void Test_Kind_Text(void)
+{
+	UIDialogColorsType colors;
+	colors.KindText[UI_CONTROL_LIST] = RGBClass(9, 8, 7);
+	Check(colors.Text_For(UI_CONTROL_LIST) == RGBClass(9, 8, 7), "Color.List.Text colors a list without a default");
+	Check(!colors.Text_For(UI_CONTROL_BUTTON).has_value(), "Color.List.Text leaves a button alone");
+
+	colors.Text = RGBClass(1, 2, 3);
+	Check(colors.Text_For(UI_CONTROL_LIST) == RGBClass(9, 8, 7), "the color for the kind wins over Color.Text");
+	Check(colors.Text_For(UI_CONTROL_BUTTON) == RGBClass(1, 2, 3), "a kind without a color takes Color.Text");
+
+	colors.KindText[UI_CONTROL_OBSERVER] = RGBClass(5, 5, 5);
+	Check(colors.Text_For(UI_CONTROL_OBSERVER) == RGBClass(5, 5, 5), "Color.Observer.Text colors an observer dropdown");
+}
+
 }
 
 
 int main(void)
 {
 	Test_Default_Text();
+	Test_Kind_Text();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

@@ -41,16 +41,20 @@ struct UIDialogColorsType
 {
 	void Read(CCINIClass const & ini);
 
-	// The color text of this kind of control is printed in, or none for the scheme's. An observer dropdown never
-	// takes the default.
+	// The color text of this kind of control is printed in, or none for the scheme's. A color set for the kind comes
+	// first, then Color.Text; an observer dropdown never takes the default.
 	std::optional<RGBClass> Text_For(UIControlKind kind) const
 	{
+		if (KindText[kind].has_value()) {
+			return(KindText[kind]);
+		}
 		return(kind == UI_CONTROL_OBSERVER ? std::nullopt : Text);
 	}
 
 	std::optional<RGBClass> Border1;
 	std::optional<RGBClass> Border2;
 	std::optional<RGBClass> Text;
+	std::optional<RGBClass> KindText[UI_CONTROL_COUNT];
 };
 
 

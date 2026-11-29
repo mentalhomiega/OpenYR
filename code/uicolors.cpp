@@ -15,12 +15,18 @@
 #include "ccini.h"
 #include "palette.h"
 
+#include <cstdio>
+
 
 namespace {
 
 char const * const UI_SETTINGS = "UISettings";
 
 int ActiveEntry = -1;
+
+// The kinds of control as the keys spell them, in the order of UIControlKind.
+char const * const KIND_NAMES[UI_CONTROL_COUNT] = {
+	"Button", "Label", "List", "Checkbox", "Combobox", "Observer", "Groupbox", "Slider", "Edit"};
 
 // Sets the color to what the key names; a section without the key leaves it as it was.
 void Read_Color(CCINIClass const & ini, char const * key, std::optional<RGBClass> & color)
@@ -41,6 +47,11 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 	Read_Color(ini, "Color.Border1", Border1);
 	Read_Color(ini, "Color.Border2", Border2);
 	Read_Color(ini, "Color.Text", Text);
+	for (int kind = 0; kind < UI_CONTROL_COUNT; kind++) {
+		char key[48];
+		std::snprintf(key, sizeof(key), "Color.%s.Text", KIND_NAMES[kind]);
+		Read_Color(ini, key, KindText[kind]);
+	}
 }
 
 
