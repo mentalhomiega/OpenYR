@@ -168,6 +168,115 @@ void Test_AutoDeath(void)
 	Check(!Owner_Change_Kills(false, false, true, false), "neither direction never kills");
 }
 
+
+void Test_Shield_Numbers(void)
+{
+	using namespace PhobosRules;
+
+	Check(Shield_Amount(0.0, 400) == 0, "0 heals nothing");
+	Check(Shield_Amount(0.25, 400) == 100, "a fraction is a share of the full strength");
+	Check(Shield_Amount(1.0, 400) == 400, "1 is the full strength");
+	Check(Shield_Amount(0.005, 300) == 2, "a share rounds to the nearest point");
+	Check(Shield_Amount(-0.1, 400) == -40, "a negative share drains");
+	Check(Shield_Amount(1.1, 400) == 1, "a value above 1 is that many points");
+	Check(Shield_Amount(25.9, 400) == 25, "an absolute value drops its fraction");
+
+	Check(Saturating_Multiply(INT_MIN, 1.0) == INT_MIN && Saturating_Multiply(INT_MAX, 2.0) == INT_MAX, "a product stays inside an int");
+	Check(Saturating_Multiply(100, 1.5) == 150 && Saturating_Multiply(7, 0.5) == 3, "a product drops its fraction");
+
+	FrameTimer timer;
+	Check(!timer.Has_Started() && !timer.Completed(0), "a new timer has not started");
+	timer.Start(100, 30);
+	Check(timer.In_Progress(129) && !timer.Completed(129) && timer.Completed(130), "a timer completes after its frames");
+	timer.Pause(110);
+	Check(!timer.In_Progress(200) && timer.Time_Left(200) == 20 && timer.Has_Started(), "a paused timer keeps its frames");
+	timer.Resume(300);
+	Check(timer.Time_Left(310) == 10 && timer.Completed(320), "a resumed timer counts on from where it stopped");
+	timer.Stop();
+	Check(!timer.Has_Started(), "a stopped timer has not started");
+	timer.Resume(400);
+	Check(timer.Completed(400), "a stopped timer that resumes completes at once");
+}
+
+
+void Test_Shield_Hits(void)
+{
+	using namespace PhobosRules;
+
+	ShieldHit hit;
+	hit.Damage = 100;
+	hit.ArmorDamage = 50;
+	hit.Strength = 200;
+	hit.MaxStrength = 200;
+	hit.ShieldVersus = 0.5;
+	ShieldHitResult result = Shield_Take_Hit(hit);
+	Check(result.Strength == 150 && result.Passed == 0 && !result.IsBroken, "the shield takes the hit after its armor");
+
+	hit.PassPercent = 0.25;
+	result = Shield_Take_Hit(hit);
+	Check(result.Strength == 150 && result.Passed == 25, "PassPercent of the damage before armor reaches the object");
+
+	hit.PassPercent = 0.0;
+	hit.AbsorbPercent = 0.5;
+	result = Shield_Take_Hit(hit);
+	Check(result.Strength == 175 && result.Taken == 25 && result.Passed == 0, "AbsorbPercent scales the shield's share");
+
+	hit.AbsorbPercent = 1.0;
+	hit.Strength = 30;
+	result = Shield_Take_Hit(hit);
+	Check(result.IsBroken && result.Strength == 0 && result.Passed == 40, "a broken shield passes on what was left, before armor");
+
+	hit.IsAbsorbOverDamage = true;
+	result = Shield_Take_Hit(hit);
+	Check(result.IsBroken && result.Passed == 0, "AbsorbOverDamage keeps what is left");
+
+	hit.IsAbsorbOverDamage = false;
+	hit.Strength = 50;
+	result = Shield_Take_Hit(hit);
+	Check(result.IsBroken && result.Passed == 0, "a hit of exactly the shield's strength breaks it and passes nothing");
+
+	hit.Strength = 200;
+	hit.Maximum = 20;
+	result = Shield_Take_Hit(hit);
+	Check(result.Strength == 180 && result.Taken == 20, "ReceivedDamage.Maximum caps the shield's damage");
+
+	hit.Maximum = INT_MAX;
+	hit.Minimum = 60;
+	hit.ArmorDamage = 0;
+	result = Shield_Take_Hit(hit);
+	Check(result.Strength == 140 && result.Taken == 60, "ReceivedDamage.Minimum raises it");
+
+	hit.Minimum = INT_MIN;
+	hit.Strength = 30;
+	hit.ArmorDamage = 50;
+	hit.ArmorMultiplier = 2.0;
+	result = Shield_Take_Hit(hit);
+	Check(result.Passed == 80, "the left-over damage is multiplied back by the armor multiplier");
+
+	ShieldHit heal;
+	heal.Damage = -40;
+	heal.ArmorDamage = -40;
+	heal.Strength = 100;
+	heal.MaxStrength = 120;
+	result = Shield_Take_Hit(heal);
+	Check(result.Strength == 120 && result.Passed == 0, "healing fills a damaged shield up to its strength and stops there");
+
+	heal.Strength = 120;
+	result = Shield_Take_Hit(heal);
+	Check(result.Strength == 120 && result.Passed == -40, "a full shield passes healing on");
+
+	heal.TechnoVersus = -1.0;
+	result = Shield_Take_Hit(heal);
+	Check(result.Passed == 0, "healing that the object's armor would turn into damage is dropped");
+
+	ShieldHit none;
+	none.Damage = 100;
+	none.Strength = 100;
+	none.MaxStrength = 100;
+	result = Shield_Take_Hit(none);
+	Check(result.Strength == 100 && result.Passed == 0, "a hit the shield armor stops does nothing to the object");
+}
+
 }
 
 
@@ -181,6 +290,8 @@ int main(void)
 	Test_Capture_Allowed();
 	Test_Extra_Warhead_Lists();
 	Test_AutoDeath();
+	Test_Shield_Numbers();
+	Test_Shield_Hits();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

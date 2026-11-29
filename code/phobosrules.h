@@ -10,6 +10,8 @@
 #pragma once
 
 #include <cctype>
+#include <climits>
+#include <cmath>
 #include <cstddef>
 #include <span>
 #include <string_view>
@@ -329,5 +331,160 @@ namespace PhobosRules
 			return(!was_human && is_human);
 		}
 		return(false);
+	}
+
+	// The value times the factor, held inside the range of an int, with its fraction dropped.
+	inline int Saturating_Multiply(int value, double factor)
+	{
+		double const product = (double)value * factor;
+		if (product >= (double)INT_MAX) {
+			return(INT_MAX);
+		}
+		if (product <= (double)INT_MIN) {
+			return(INT_MIN);
+		}
+		return((int)product);
+	}
+
+	// The strength a shield's SelfHealing or Respawn value stands for: none for 0, that share of the full strength,
+	// rounded to the nearest point, for a value from -1 to 1, and otherwise the value with its fraction dropped.
+	inline int Shield_Amount(double value, int strength)
+	{
+		if (value == 0.0) {
+			return(0);
+		}
+		if (value >= -1.0 && value <= 1.0) {
+			return((int)std::lround((double)strength * value));
+		}
+		return((int)value);
+	}
+
+	/*
+	 * A countdown in game frames that can be paused, with the behaviour of the frame timers the Phobos shield keys are
+	 * described with. A stopped timer has no time left, so resuming it makes it complete at once.
+	 */
+	struct FrameTimer
+	{
+		// The frame the countdown last started or resumed on, or -1 while it is stopped or paused.
+		int StartFrame = -1;
+		// The frames it had left at StartFrame, or while paused.
+		int Duration = 0;
+
+		void Start(int now, int frames) {StartFrame = now; Duration = frames;}
+		void Stop(void) {StartFrame = -1; Duration = 0;}
+		void Pause(int now)
+		{
+			if (Is_Ticking()) {
+				Duration = Time_Left(now);
+				StartFrame = -1;
+			}
+		}
+		void Resume(int now)
+		{
+			if (!Is_Ticking()) {
+				StartFrame = now;
+			}
+		}
+
+		bool Is_Ticking(void) const {return(StartFrame != -1);}
+		int Time_Left(int now) const
+		{
+			if (!Is_Ticking()) {
+				return(Duration);
+			}
+			int const passed = now - StartFrame;
+			return(passed >= Duration ? 0 : Duration - passed);
+		}
+		bool Completed(int now) const {return(Is_Ticking() && Time_Left(now) <= 0);}
+		bool In_Progress(int now) const {return(Is_Ticking() && Time_Left(now) > 0);}
+		bool Has_Started(void) const {return(Is_Ticking() || Duration > 0);}
+
+		template<class STREAM>
+		void Serialize(STREAM & stream)
+		{
+			stream.Serialize(StartFrame);
+			stream.Serialize(Duration);
+		}
+	};
+
+	// What one hit does to an active shield.
+	struct ShieldHit
+	{
+		// The damage the hit carries before any armor; negative for healing.
+		int Damage = 0;
+		// The damage after the shield armor and the distance from the blast, before AbsorbPercent; 0 when the warhead
+		// does not affect the object's house.
+		int ArmorDamage = 0;
+		double AbsorbPercent = 1.0;
+		// The share of Damage passed to the object whatever the shield does; 0 when the warhead does not affect the house.
+		double PassPercent = 0.0;
+		// ReceivedDamage.Minimum and .Maximum with their warhead multipliers applied.
+		int Minimum = INT_MIN;
+		int Maximum = INT_MAX;
+		int Strength = 0;
+		int MaxStrength = 0;
+		bool IsAbsorbOverDamage = false;
+		// The armor multiplier ArmorDamage was divided by (1 without ApplyArmorMult), and the warhead's Verses against
+		// the shield armor and against the object's own armor.
+		double ArmorMultiplier = 1.0;
+		double ShieldVersus = 1.0;
+		double TechnoVersus = 1.0;
+	};
+
+	struct ShieldHitResult
+	{
+		// The damage the object takes after the shield, before its own armor.
+		int Passed = 0;
+		// The shield's strength after the hit.
+		int Strength = 0;
+		// The damage the shield took after the clamp, negative when it was healed.
+		int Taken = 0;
+		bool IsBroken = false;
+	};
+
+	/// <summary>
+	/// Splits a hit between an active shield and the object behind it. The shield takes ArmorDamage times AbsorbPercent,
+	/// held between Minimum and Maximum, and the object takes PassPercent of Damage. A hit that empties the shield
+	/// breaks it and, unless IsAbsorbOverDamage, also passes on what the unclamped shield damage had left over, turned
+	/// back into damage before armor. Healing restores a damaged shield and passes nothing on; a full shield passes the
+	/// healing on to the object unless the object's armor turns it into damage.
+	/// </summary>
+	inline ShieldHitResult Shield_Take_Hit(ShieldHit const & hit)
+	{
+		ShieldHitResult result;
+		result.Strength = hit.Strength;
+
+		int const absorbed = (int)((double)hit.ArmorDamage * hit.AbsorbPercent);
+		int const passed = (int)((double)hit.Damage * hit.PassPercent);
+		int taken = absorbed < hit.Minimum ? hit.Minimum : absorbed;
+		taken = taken > hit.Maximum ? hit.Maximum : taken;
+		result.Taken = taken;
+
+		if (taken > 0) {
+			if (taken >= hit.Strength) {
+				result.Strength = 0;
+				result.IsBroken = true;
+				int leftover = 0;
+				if (!hit.IsAbsorbOverDamage && hit.ShieldVersus != 0.0) {
+					leftover = (int)((double)(absorbed - hit.Strength) * hit.ArmorMultiplier / hit.ShieldVersus);
+					leftover = leftover < 0 ? 0 : leftover;
+				}
+				result.Passed = leftover + passed;
+			} else {
+				result.Strength = hit.Strength - taken;
+				result.Passed = passed;
+			}
+		} else if (taken < 0) {
+			if (hit.Strength >= hit.MaxStrength) {
+				result.Passed = (double)hit.Damage * hit.TechnoVersus > 0.0 ? 0 : hit.Damage;
+			} else {
+				int const healed = hit.Strength - taken;
+				result.Strength = healed > hit.MaxStrength ? hit.MaxStrength : healed;
+				result.Passed = 0;
+			}
+		} else {
+			result.Passed = passed;
+		}
+		return(result);
 	}
 }
