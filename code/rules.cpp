@@ -257,6 +257,9 @@ RulesClass::RulesClass(void) :
 	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
 	IsMultiMindControlReleaseVictim(false),
 	IsShieldApplyArmorMult(false),
+	IsProjectileInterceptable(false),
+	IsInterceptorGuardRangeCylindrical(false),
+	IsInterceptorApplyFirepowerMult(true),
 	IsBuildingTypeSelectable(false),
 	IsBuildingProductionQueue(false),
 	AtomDamage(1000),
@@ -1698,6 +1701,9 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsShrapnelAffectsGround = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsGround", IsShrapnelAffectsGround);
 		IsShrapnelAffectsBuildings = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsBuildings", IsShrapnelAffectsBuildings);
 		IsShieldApplyArmorMult = ini.Get_Bool(COMBATDAMAGE, "ShieldApplyArmorMult", IsShieldApplyArmorMult);
+		IsProjectileInterceptable = ini.Get_Bool(COMBATDAMAGE, "ProjectileInterceptable", IsProjectileInterceptable);
+		IsInterceptorGuardRangeCylindrical = ini.Get_Bool(COMBATDAMAGE, "Interceptor.GuardRange.IsCylindrical", IsInterceptorGuardRangeCylindrical);
+		IsInterceptorApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Interceptor.ApplyFirepowerMult", IsInterceptorApplyFirepowerMult);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -3950,6 +3956,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsBuildingTypeSelectable);
 	stream.Serialize(IsBuildingProductionQueue);
 	stream.Serialize(IsShieldApplyArmorMult);
+	stream.Serialize(IsProjectileInterceptable);
+	stream.Serialize(IsInterceptorGuardRangeCylindrical);
+	stream.Serialize(IsInterceptorApplyFirepowerMult);
 	Serialize_Shield_Types(stream);
 	Serialize_Laser_Trail_Types(stream);
 	stream.Serialize(AtomDamage);

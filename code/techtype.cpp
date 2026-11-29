@@ -1007,6 +1007,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Insignia_INI(ini);
 		Read_Attach_Effect_INI(ini);
 		Read_AutoDeath_INI(ini);
+		Read_Interceptor_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
 		Read_Airstrike_INI(ini);
@@ -1386,6 +1387,51 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 		InsigniaShowEnemy = ini.Get_Bool(Name(), "Insignia.ShowEnemy", true) ? 1 : 0;
 	}
 	Load_Insignia_Shapes();
+}
+
+
+/// <summary>
+/// Reads the Interceptor.* keys (Phobos). Interceptor.GuardRange and Interceptor.MinimumGuardRange set the range of
+/// every rank, and the Rookie, Veteran and Elite forms then set one rank each.
+/// </summary>
+void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
+{
+	InterceptorRules & rules = Interceptor;
+	rules.IsInterceptor = ini.Get_Bool(Name(), "Interceptor", rules.IsInterceptor);
+	rules.Weapon = ini.Get_Int(Name(), "Interceptor.Weapon", rules.Weapon);
+	rules.TargetingDelay = ini.Get_Int(Name(), "Interceptor.TargetingDelay", rules.TargetingDelay);
+	if (rules.TargetingDelay < 1) {
+		DebugString("[%s] Interceptor.TargetingDelay=%d is below 1; 1 is used.\n", Name(), rules.TargetingDelay);
+		rules.TargetingDelay = 1;
+	}
+	rules.CanTargetHouses = Get_Affected_Houses(ini, Name(), "Interceptor.CanTargetHouses", rules.CanTargetHouses);
+	if (ini.Is_Present(Name(), "Interceptor.GuardRange")) {
+		int const range = ini.Get_Lepton(Name(), "Interceptor.GuardRange", 0);
+		rules.GuardRange[0] = rules.GuardRange[1] = rules.GuardRange[2] = range;
+	}
+	rules.GuardRange[0] = ini.Get_Lepton(Name(), "Interceptor.RookieGuardRange", rules.GuardRange[0]);
+	rules.GuardRange[1] = ini.Get_Lepton(Name(), "Interceptor.VeteranGuardRange", rules.GuardRange[1]);
+	rules.GuardRange[2] = ini.Get_Lepton(Name(), "Interceptor.EliteGuardRange", rules.GuardRange[2]);
+	if (ini.Is_Present(Name(), "Interceptor.MinimumGuardRange")) {
+		int const range = ini.Get_Lepton(Name(), "Interceptor.MinimumGuardRange", 0);
+		rules.MinimumGuardRange[0] = rules.MinimumGuardRange[1] = rules.MinimumGuardRange[2] = range;
+	}
+	rules.MinimumGuardRange[0] = ini.Get_Lepton(Name(), "Interceptor.RookieMinimumGuardRange", rules.MinimumGuardRange[0]);
+	rules.MinimumGuardRange[1] = ini.Get_Lepton(Name(), "Interceptor.VeteranMinimumGuardRange", rules.MinimumGuardRange[1]);
+	rules.MinimumGuardRange[2] = ini.Get_Lepton(Name(), "Interceptor.EliteMinimumGuardRange", rules.MinimumGuardRange[2]);
+	if (ini.Is_Present(Name(), "Interceptor.GuardRange.IsCylindrical")) {
+		rules.GuardRangeIsCylindrical = ini.Get_Bool(Name(), "Interceptor.GuardRange.IsCylindrical", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Interceptor.ApplyFirepowerMult")) {
+		rules.ApplyFirepowerMult = ini.Get_Bool(Name(), "Interceptor.ApplyFirepowerMult", true) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "Interceptor.DeleteOnIntercept")) {
+		rules.DeleteOnIntercept = ini.Get_Bool(Name(), "Interceptor.DeleteOnIntercept", false) ? 1 : 0;
+	}
+	rules.WeaponOverride = TGet_Class(ini, Name(), "Interceptor.WeaponOverride", rules.WeaponOverride);
+	rules.IsWeaponReplaceProjectile = ini.Get_Bool(Name(), "Interceptor.WeaponReplaceProjectile", rules.IsWeaponReplaceProjectile);
+	rules.IsWeaponCumulativeDamage = ini.Get_Bool(Name(), "Interceptor.WeaponCumulativeDamage", rules.IsWeaponCumulativeDamage);
+	rules.IsKeepIntact = ini.Get_Bool(Name(), "Interceptor.KeepIntact", rules.IsKeepIntact);
 }
 
 
@@ -2458,6 +2504,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EMPThreshold);
 	stream.Serialize(AttachEffect);
 	stream.Serialize(AutoDeath);
+	stream.Serialize(Interceptor);
 	stream.Serialize(IsCanBeReversed);
 	stream.Serialize(ReversedAs);
 	stream.Serialize(GroupAs);

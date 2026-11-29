@@ -2588,6 +2588,11 @@ class RulesClass
 		bool IsMultiMindControlReleaseVictim;
 		// ShieldApplyArmorMult (Phobos): a shield's damage is divided by its object's armor multipliers, for a shield type that does not set ApplyArmorMult.
 		bool IsShieldApplyArmorMult;
+		// ProjectileInterceptable, Interceptor.GuardRange.IsCylindrical and Interceptor.ApplyFirepowerMult (Phobos): the
+		// values for projectiles and interceptors that do not set them.
+		bool IsProjectileInterceptable;
+		bool IsInterceptorGuardRangeCylindrical;
+		bool IsInterceptorApplyFirepowerMult;
 		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
 		bool IsBuildingTypeSelectable;
 		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.

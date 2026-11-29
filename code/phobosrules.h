@@ -359,6 +359,21 @@ namespace PhobosRules
 		return(!ignore_vertical || dx > 16 || dx < -16 || dy > 16 || dy < -16);
 	}
 
+	// Whether a projectile at a squared distance from an interceptor is in its guard range: no further than guard and no
+	// nearer than minimum, both in leptons.
+	inline bool In_Guard_Range(long long distance_squared, int guard, int minimum)
+	{
+		return(distance_squared <= (long long)guard * guard && distance_squared >= (long long)minimum * minimum);
+	}
+
+	// The strength a projectile with an Armor keeps after an interceptor's hit: less the hit's damage times the
+	// warhead's Verses against that armor, with the fraction dropped, and never below 0.
+	inline int Intercepted_Strength(int strength, int damage, double versus)
+	{
+		int const left = strength - (int)((double)damage * versus);
+		return(left < 0 ? 0 : left);
+	}
+
 	// The value times the factor, held inside the range of an int, with its fraction dropped.
 	inline int Saturating_Multiply(int value, double factor)
 	{

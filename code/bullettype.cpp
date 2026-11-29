@@ -49,6 +49,7 @@
 #include "globals.h"
 #include "incdec.h"
 #include "lasertrail.h"
+#include "phobosrules.h"
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
@@ -111,6 +112,10 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	Cluster(1),
 	ClusterScatterMin(CELL_LEPTON),
 	ClusterScatterMax(CELL_LEPTON * 2),
+	Interceptable(-1),
+	IsInterceptableDeleteOnIntercept(false),
+	InterceptableWeaponOverride(nullptr),
+	IsInterceptArmored(false),
 	AirburstWeapon(NULL),
 	ShrapnelWeapon(NULL),
 	ShrapnelCount(0),
@@ -242,6 +247,12 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		}
 
 		AirburstWeapon = TGet_Class(ini, Name(), "AirburstWeapon", AirburstWeapon);
+		if (ini.Is_Present(Name(), "Interceptable")) {
+			Interceptable = ini.Get_Bool(Name(), "Interceptable", false) ? 1 : 0;
+		}
+		IsInterceptableDeleteOnIntercept = ini.Get_Bool(Name(), "Interceptable.DeleteOnIntercept", IsInterceptableDeleteOnIntercept);
+		InterceptableWeaponOverride = TGet_Class(ini, Name(), "Interceptable.WeaponOverride", InterceptableWeaponOverride);
+		IsInterceptArmored = IsInterceptArmored || ini.Is_Present(Name(), "Armor");
 		ShrapnelWeapon = TGet_Class(ini, Name(), "ShrapnelWeapon", ShrapnelWeapon);
 		ShrapnelCount = ini.Get_Int(Name(), "ShrapnelCount", ShrapnelCount);
 		if (ini.Is_Present(Name(), "Shrapnel.AffectsGround")) {
@@ -393,6 +404,13 @@ void BulletTypeClass::Post_Load(void)
 /// Lists the members this bullet type carries.
 /// </summary>
 /// <param name="stream">The stream carrying the members.</param>
+// Whether interceptors may shoot at the projectile: its Interceptable, else [CombatDamage] ProjectileInterceptable (Phobos).
+bool BulletTypeClass::Is_Interceptable(void) const
+{
+	return(PhobosRules::Set_Or(Interceptable, Rule->IsProjectileInterceptable));
+}
+
+
 void BulletTypeClass::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
@@ -431,6 +449,10 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ClusterScatterMin);
 	stream.Serialize(ClusterScatterMax);
 	stream.Serialize(LaserTrailTypes);
+	stream.Serialize(Interceptable);
+	stream.Serialize(IsInterceptableDeleteOnIntercept);
+	stream.Serialize(InterceptableWeaponOverride);
+	stream.Serialize(IsInterceptArmored);
 	stream.Serialize(AirburstWeapon);
 	stream.Serialize(ShrapnelWeapon);
 	stream.Serialize(ShrapnelCount);

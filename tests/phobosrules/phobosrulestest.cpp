@@ -294,6 +294,22 @@ void Test_Laser_Trail_Segments(void)
 	Check(LASER_TRAIL_DRAW_NAMES[0].Value == LASER_TRAIL_LASER && LASER_TRAIL_DRAW_NAMES[2].Value == LASER_TRAIL_RADBEAM, "DrawType names map to their kinds");
 }
 
+
+void Test_Interception(void)
+{
+	using namespace PhobosRules;
+
+	Check(In_Guard_Range(1024LL * 1024, 1024, 0) && !In_Guard_Range(1025LL * 1025, 1024, 0), "the guard range includes its edge");
+	Check(!In_Guard_Range(255LL * 255, 1024, 256) && In_Guard_Range(256LL * 256, 1024, 256), "the minimum range keeps out nearer projectiles");
+	Check(!In_Guard_Range(1, 0, 0) && In_Guard_Range(0, 0, 0), "a guard range of 0 reaches only the interceptor's own point");
+	Check(In_Guard_Range(46341LL * 46341, 46341, 0), "a long range does not overflow");
+
+	Check(Intercepted_Strength(100, 30, 1.0) == 70, "a hit takes its damage from the projectile's strength");
+	Check(Intercepted_Strength(100, 30, 0.5) == 85, "Verses scales the hit");
+	Check(Intercepted_Strength(100, 33, 0.5) == 84, "the scaled hit drops its fraction");
+	Check(Intercepted_Strength(10, 30, 1.0) == 0, "strength stops at 0");
+}
+
 }
 
 
@@ -310,6 +326,7 @@ int main(void)
 	Test_Shield_Numbers();
 	Test_Shield_Hits();
 	Test_Laser_Trail_Segments();
+	Test_Interception();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

@@ -43,6 +43,7 @@
 
 
 class BulletTypeClass;
+class TechnoTypeClass;
 class TechnoClass;
 class WeaponTypeClass;
 class AnimClass;
@@ -173,6 +174,20 @@ class BulletClass : public ObjectClass
 
 		// The projectile's Phobos laser trails. Draw-only; not saved.
 		LaserTrailsClass LaserTrails;
+
+		// Phobos interception: the techno type whose interceptor fired this projectile, or null; its InterceptStatus
+		// flags; whether it bursts when shot down; and its strength against interceptors, -1 before the first hit.
+		TechnoTypeClass const * InterceptorType = NULL;
+		unsigned InterceptFlags = 0;
+		bool IsDetonateOnIntercept = true;
+		int InterceptStrength = -1;
+
+		void Start_Intercept(TechnoClass const * firer, BulletClass * prey, WeaponTypeClass const * weapon);
+		bool Intercept_AI(void);
+		void Intercept_Projectiles(Coord const & coord);
+		void Be_Intercepted(TechnoClass * source, BulletClass const * interceptor);
+		// The house that fired the projectile: its firer's, else the house it is credited to; null for neither.
+		HouseClass const * Owner_House(void) const;
 
 	private:
 		/*

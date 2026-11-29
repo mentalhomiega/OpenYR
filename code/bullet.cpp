@@ -370,6 +370,10 @@ void BulletClass::AI(void)
 
 	if (!IsActive) return;
 
+	if (Intercept_AI()) {
+		return;
+	}
+
 	/*
 	 * A nuclear blast waits here while its build-up animation plays, and goes off when that
 	 * animation ends (BulletClass::Update, 0x4666E0).
@@ -1563,6 +1567,8 @@ void BulletClass::Detonate(Coord const & coord)
 		AUTOTEST_LOG("detonate frame %d %s at %d,%d,%d aim %d,%d,%d target %d\n", Frame, Class->Name(), coord.X, coord.Y, coord.Z, aim.X, aim.Y, aim.Z, from_target);
 	}
 
+	Intercept_Projectiles(coord);
+
 	WarheadTypeClass * warhead = Warhead;
 	bool nullified = false;
 	if (AutoTest_Active() && stricmp(warhead->Name(), "NUKE") == 0) {
@@ -2139,6 +2145,10 @@ void BulletClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimFrame);
 	stream.Serialize(AnimRate);
 	stream.Serialize(AttachedSystem);
+	stream.Serialize(InterceptorType);
+	stream.Serialize(InterceptFlags);
+	stream.Serialize(IsDetonateOnIntercept);
+	stream.Serialize(InterceptStrength);
 }
 
 

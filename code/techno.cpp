@@ -595,6 +595,11 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	if (target == NULL) return(0);
 
+	// A Phobos interceptor shoots at a projectile with its Interceptor.Weapon.
+	if (TClass->Interceptor.IsInterceptor && target->Fetch_RTTI() == RTTI_BULLET) {
+		return(TClass->Interceptor.Weapon);
+	}
+
 	// An overpowered structure fires its second weapon, and a soldier charges an allied Overpowerable structure with its ElectricAssault one (TechnoClass::SelectWeapon, 0x6F3330).
 	if (RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(this)->IsOverpowered && SecondaryWeapon != NULL) {
 		return(1);
@@ -4072,6 +4077,7 @@ void TechnoClass::AI(void)
 	AttachedEffects.AI(this);
 	Shield.AI(this);
 	LaserTrails.Update_Techno(this);
+	Interceptor_AI();
 
 	// A charge turret shows the turret that matches how much of its rearm is left (TechnoClass::AI, 0x6F9E50).
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
@@ -6041,6 +6047,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	}
 	bullet->Weapon = weapon;
 	bullet->Limbo();
+
+	if (TClass->Interceptor.IsInterceptor && target->Fetch_RTTI() == RTTI_BULLET) {
+		bullet->Start_Intercept(this, static_cast<BulletClass *>(target), weapon);
+	}
 
 	/*
 	**	If this is firing from a moving platform, then the projectile is inaccurate. A jumpjet

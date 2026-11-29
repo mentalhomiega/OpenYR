@@ -220,6 +220,14 @@ class BulletTypeClass : public ObjectTypeClass
 		// LaserTrail.Types (Phobos): the numbers of the laser trail types the projectile draws, from its art.
 		std::vector<int> LaserTrailTypes;
 
+		// Interceptable (Phobos): 1 or 0 when set, -1 for [CombatDamage] ProjectileInterceptable. An interceptor hit
+		// takes Strength down only when the projectile sets Armor (IsInterceptArmored).
+		int Interceptable;
+		bool IsInterceptableDeleteOnIntercept;
+		WeaponTypeClass * InterceptableWeaponOverride;
+		bool IsInterceptArmored;
+		bool Is_Interceptable(void) const;
+
 		/*
 		 * This is the weapon supplying the bomblets that a splitting projectile releases. Each
 		 * bomblet carries that weapon's projectile, damage, warhead and range, not this one's.
