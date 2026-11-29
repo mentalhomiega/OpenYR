@@ -287,6 +287,10 @@ RulesClass::RulesClass(void) :
 	FirestormTime(10),
 	SpeakDelay(2),
 	DamageDelay(1),
+	IsDegradeEnabled(false),
+	DegradePercentage(-1.0),
+	DegradeAmountNormal(0),
+	DegradeAmountConsumer(1),
 	Gravity(3),
 	LeptonsPerSightIncrease(50),
 	Incoming(MPH_IMMOBILE),
@@ -2239,6 +2243,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
 		MessageSilosNeeded = ini.Get_String(GENERAL, "Message.SilosNeeded", MessageSilosNeeded.c_str());
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
+		IsDegradeEnabled = ini.Get_Bool(GENERAL, "Degrade.Enabled", IsDegradeEnabled);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
 		RefundPercent = ini.Get_Float(GENERAL, "RefundPercent", RefundPercent);
 		RepairPercent = ini.Get_Float(GENERAL, "RepairPercent", RepairPercent);
@@ -3929,6 +3934,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FirestormTime);
 	stream.Serialize(SpeakDelay);
 	stream.Serialize(DamageDelay);
+	stream.Serialize(IsDegradeEnabled);
+	stream.Serialize(DegradePercentage);
+	stream.Serialize(DegradeAmountNormal);
+	stream.Serialize(DegradeAmountConsumer);
 	stream.Serialize(Gravity);
 	stream.Serialize(LeptonsPerSightIncrease);
 	stream.Serialize(Incoming);

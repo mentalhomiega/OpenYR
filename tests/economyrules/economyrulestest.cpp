@@ -199,6 +199,16 @@ void Test_Kick_Due(void)
 	Check(EconomyRules::Kick_Due(1, 300, true, 0), "a type key of 0 wakes it after one idle frame");
 }
 
+
+void Test_Degrade_Amount(void)
+{
+	Check(EconomyRules::Degrade_Amount(-1, -50, 0, 1) == 1, "a structure that needs power loses Degrade.AmountConsumer");
+	Check(EconomyRules::Degrade_Amount(-1, 0, 0, 1) == 0, "one with Power=0 loses Degrade.AmountNormal");
+	Check(EconomyRules::Degrade_Amount(-1, 200, 3, 1) == 3, "a power plant loses Degrade.AmountNormal");
+	Check(EconomyRules::Degrade_Amount(5, -50, 0, 1) == 5, "the type's Degrade.Amount replaces both");
+	Check(EconomyRules::Degrade_Amount(0, -50, 0, 1) == 0, "a type's Degrade.Amount of 0 spares it");
+}
+
 }
 
 
@@ -212,6 +222,7 @@ int main(void)
 	Test_Harvester_Target();
 	Test_Harvester_Cells();
 	Test_Kick_Due();
+	Test_Degrade_Amount();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

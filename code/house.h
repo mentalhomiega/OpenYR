@@ -1087,6 +1087,10 @@ class HouseClass : public AbstractClass
 		void Set_Factory(RTTIType rtti, BuildCatType buildcat, bool naval, FactoryClass * factory);
 		void Update_Production_Mode(RTTIType type);
 		void Production_Status_Changed(void) {IsRecalcNeeded = true;}
+
+		// Ares Degrade.Enabled: whether this house's structures wear down in low power, and the wear itself.
+		bool Degrades_Structures(void) const;
+		void Degrade_Structures(void);
 		bool Is_Reversed(ObjectTypeClass const * type) const;
 		bool Is_Secret_Item(ObjectTypeClass const * type) const;
 
@@ -1284,7 +1288,7 @@ class HouseClass : public AbstractClass
 		*/
 		HouseSet Allies;
 
-		// Nothing reads this timer; it stays for the save format.
+		// The DamageDelay timer of the Ares low-power wear (Degrade.Enabled); stock rules leave it unread.
 		CDTimerClass<FrameTimerClass> DamageTime;
 
 		/*

@@ -2671,6 +2671,16 @@ class RulesClass
 		double DamageDelay;
 
 		/*
+		 * Degrade.* (Ares): with IsDegradeEnabled, a house short of power loses DegradeAmountConsumer hitpoints on each structure
+		 * that needs power, and DegradeAmountNormal on each other one, every DamageDelay minutes, while the structure is above
+		 * DegradePercentage of its strength (below 0 for ConditionYellow).
+		 */
+		bool IsDegradeEnabled;
+		double DegradePercentage;
+		int DegradeAmountNormal;
+		int DegradeAmountConsumer;
+
+		/*
 		**	This is the gravity constant used to control the arcing and descent of ballistic
 		**	object such as grenades and artillery.
 		*/

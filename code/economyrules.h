@@ -13,8 +13,8 @@
 
 
 /*
- * Income and computer-harvester arithmetic that depends on rules values and counts only, apart
- * from the house that applies it, so a test can run it on its own.
+ * Income, computer-harvester and low-power arithmetic that depends on rules values and counts
+ * only, apart from the house that applies it, so a test can run it on its own.
  */
 namespace EconomyRules
 {
@@ -63,6 +63,17 @@ namespace EconomyRules
 	inline int Harvester_Cells(int type_cells, int rule_leptons)
 	{
 		return(type_cells >= 0 ? type_cells : rule_leptons / 256);
+	}
+
+	// The hitpoints a structure loses at each DamageDelay while its house is short of power (Ares Degrade.*): the type's own
+	// Degrade.Amount when it writes one, 0 or more, else Degrade.AmountNormal for a structure that makes or needs no power and
+	// Degrade.AmountConsumer for one that needs power.
+	inline int Degrade_Amount(int type_amount, int power, int amount_normal, int amount_consumer)
+	{
+		if (type_amount >= 0) {
+			return(type_amount);
+		}
+		return(power >= 0 ? amount_normal : amount_consumer);
 	}
 
 	// Whether an idle mobile slave miner is due to wake after idle_frames: past the vehicle type's Harvester.KickDelay when it

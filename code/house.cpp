@@ -1705,6 +1705,14 @@ void HouseClass::AI(void)
 		}
 	}
 
+	// Ares Degrade.Enabled: while short of power, this house's structures wear down at each DamageDelay.
+	if (Rule->IsDegradeEnabled && DamageTime == 0) {
+		DamageTime = (int)(TICKS_PER_MINUTE * Rule->DamageDelay);
+		if (Power_Fraction() < 1 && Degrades_Structures()) {
+			Degrade_Structures();
+		}
+	}
+
 	/*
 	**	If there is a flag associated with this house, then mark it to be
 	**	redrawn.
@@ -4542,6 +4550,39 @@ void HouseClass::Init_Data(int color, HousesType house, int credits)
 	Credits = credits;
 	Class->Scheme = color;
 	Scheme = color;
+}
+
+
+/// <summary>
+/// Whether this house's structures wear down while it is short of power (Ares Degrade.Enabled): not for a MultiplayPassive country.
+/// </summary>
+bool HouseClass::Degrades_Structures(void) const
+{
+	return(!Class->IsMultiplayPassive);
+}
+
+
+/// <summary>
+/// Wears down this house's structures for one DamageDelay of low power (Ares Degrade.Enabled). Each structure above its
+/// Degrade.Percentage of its strength takes its Degrade amount from the C4Warhead, with no attacker; the list is taken
+/// first, as a structure that falls can take others with it.
+/// </summary>
+void HouseClass::Degrade_Structures(void)
+{
+	std::vector<BuildingClass *> owned;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass * building = Buildings[index];
+		if (building->House == this && building->IsActive && !building->IsInLimbo) {
+			owned.push_back(building);
+		}
+	}
+	double const rule_floor = ProductionRules::Type_Or_Rule(Rule->DegradePercentage, Rule->ConditionYellow);
+	for (BuildingClass * building : owned) {
+		int damage = EconomyRules::Degrade_Amount(-1, building->Class->Power, Rule->DegradeAmountNormal, Rule->DegradeAmountConsumer);
+		if (building->IsActive && damage > 0 && building->Get_Health_Ratio() > rule_floor) {
+			building->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
+		}
+	}
 }
 
 
