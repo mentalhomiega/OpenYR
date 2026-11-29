@@ -2067,7 +2067,8 @@ void BulletClass::Airburst(void)
 
 /// <summary>
 /// Splits this projectile into Cluster bomblets of its AirburstWeapon. Each goes to the target, or, when there is none
-/// or the RetargetAccuracy roll fails, to a locked object within five cells or a random cell within three. Each
+/// or the RetargetAccuracy roll fails, to a locked object within five cells or a random cell within three; the firer is
+/// left out with RetargetSelf=no and picked again unless a RetargetSelf.Probability roll keeps it (Phobos). Each
 /// bomblet carries the AirburstWeapon's own Damage, Speed and Bright, which Ares uses in place of Tiberian Sun's
 /// ten times the Damage, fixed speed and no flash (Ares manual, Splits).
 /// </summary>
@@ -2094,7 +2095,7 @@ void BulletClass::Split(void)
 	int i;
 	for (i = 0; i < Technos.Count(); i++) {
 		TechnoClass * tptr = Technos[i];
-		if (tptr->IsLocked && tptr->IsDown && tptr->Strength > 0) {
+		if (tptr->IsLocked && tptr->IsDown && tptr->Strength > 0 && (Class->IsRetargetSelf || tptr != Payback)) {
 			if (split_coord.Gamemd_Distance_To(tptr->PositionCoord) < CELL_LEPTON * 5) {
 				targets.Add(tptr);
 			}
@@ -2113,7 +2114,7 @@ void BulletClass::Split(void)
 		if (target == NULL || Random_Double(0.0, 1.0) > Class->RetargetAccuracy) {
 			int number = Random_Pick(0, targets.Count() - 1);
 			target = targets[number];
-			if (target == Payback && Random_Double(0.0, 1.0) > 0.5) {
+			if (target == Payback && Random_Double(0.0, 1.0) > Class->RetargetSelfProbability) {
 				number = Random_Pick(0, targets.Count() - 1);
 				target = targets[number];
 			}

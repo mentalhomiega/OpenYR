@@ -312,6 +312,11 @@ class BulletTypeClass : public ObjectTypeClass
 		 */
 		float RetargetAccuracy;
 
+		// RetargetSelf and RetargetSelf.Probability (Phobos): whether a bomblet can pick the carrier's firer, and the
+		// chance that it keeps the firer once picked instead of picking again.
+		bool IsRetargetSelf = true;
+		double RetargetSelfProbability = 0.5;
+
 		/*
 		**	Some projectiles have a built in arming distance that must elapse before the
 		**	projectile may explode. If this value is non-zero, then this override is
