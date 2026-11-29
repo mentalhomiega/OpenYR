@@ -13125,6 +13125,23 @@ Damage.Delay:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+Damage.Deployed:
+  key: Damage.Deployed
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.'
+      declared_in: WarheadTypeClass
+      member: DeployedDamage
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 DamageAirThreshold:
   key: DamageAirThreshold
   scopes:

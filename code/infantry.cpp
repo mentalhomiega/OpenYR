@@ -438,6 +438,9 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 	*/
 	if (warhead != NULL && IsProne && damage > 0 && !forced) {
 		damage = DamageRules::Prone_Damage(damage, warhead->ProneDamage);
+	} else if (warhead != NULL && warhead->DeployedDamage != 1.0 && damage > 0 && !forced && Is_Deployed()) {
+		// A deployed soldier takes the warhead's Damage.Deployed share instead, cut the same way (Ares).
+		damage = DamageRules::Prone_Damage(damage, warhead->DeployedDamage);
 	}
 
 	/*

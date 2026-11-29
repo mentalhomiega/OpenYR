@@ -129,6 +129,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		 */
 		double ProneDamage;
 
+		// The share of the damage a deployed infantryman takes, who is never prone (Ares Damage.Deployed).
+		double DeployedDamage;
+
 		/*
 		 * Damage at or below this amount will never crater the ground, however lucky the
 		 * Deform roll would have been.

@@ -104,6 +104,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	BASECLASS(ininame),
 	Deform(0),
 	ProneDamage(1.),
+	DeployedDamage(1.),
 	DeformThreshhold(0),
 	ExplosionSet(),
 	SpreadFactor(1),
@@ -338,6 +339,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		LimpetFactor = ini.Get_Float(Name(), "LimpetFactor", LimpetFactor);
 
 		ProneDamage = ini.Get_Float(Name(), "ProneDamage", ProneDamage);
+		DeployedDamage = ini.Get_Float(Name(), "Damage.Deployed", DeployedDamage);
 		IsVeinhole = ini.Get_Bool(Name(), "Veinhole", IsVeinhole);
 		IsKillDriver = ini.Get_Bool(Name(), "KillDriver", IsKillDriver);
 		IsPreventScatter = ini.Get_Bool(Name(), "PreventScatter", IsPreventScatter);
@@ -650,6 +652,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Retaliate);
 	stream.Serialize(PassiveAcquire);
 	stream.Serialize(ProneDamage);
+	stream.Serialize(DeployedDamage);
 	stream.Serialize(DeformThreshhold);
 	stream.Serialize(ExplosionSet);
 	stream.Serialize(InfantryDeath);
