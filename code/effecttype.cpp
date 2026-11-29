@@ -121,6 +121,19 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	RevengeWeaponHouses = Get_Affected_Houses(ini, section, "RevengeWeapon.AffectsHouse", RevengeWeaponHouses);
 	IsRevengeWeaponUseInvokerAsOwner = ini.Get_Bool(section, "RevengeWeapon.UseInvokerAsOwner", IsRevengeWeaponUseInvokerAsOwner);
 
+	IsReflectDamage = ini.Get_Bool(section, "ReflectDamage", IsReflectDamage);
+	ReflectDamageWarhead = TGet_Class<WarheadTypeClass>(ini, section, "ReflectDamage.Warhead", ReflectDamageWarhead);
+	IsReflectDamageWarheadDetonate = ini.Get_Bool(section, "ReflectDamage.Warhead.Detonate", IsReflectDamageWarheadDetonate);
+	ReflectDamageMultiplier = ini.Get_Double(section, "ReflectDamage.Multiplier", ReflectDamageMultiplier);
+	ReflectDamageHouses = Get_Affected_Houses(ini, section, "ReflectDamage.AffectsHouses", ReflectDamageHouses);
+	ReflectDamageHouses = Get_Affected_Houses(ini, section, "ReflectDamage.AffectsHouse", ReflectDamageHouses);
+	ReflectDamageChance = ini.Get_Double(section, "ReflectDamage.Chance", ReflectDamageChance);
+	ReflectDamageDelay = ini.Get_Int(section, "ReflectDamage.Delay", ReflectDamageDelay);
+	if (ini.Is_Present(section, "ReflectDamage.Override")) {
+		ReflectDamageOverride = ini.Get_Int(section, "ReflectDamage.Override", 0);
+	}
+	IsReflectDamageUseInvokerAsOwner = ini.Get_Bool(section, "ReflectDamage.UseInvokerAsOwner", IsReflectDamageUseInvokerAsOwner);
+
 	FirepowerMultiplier = ini.Get_Double(section, "FirepowerMultiplier", FirepowerMultiplier);
 	ArmorMultiplier = ini.Get_Double(section, "ArmorMultiplier", ArmorMultiplier);
 	ArmorMultiplierAllowWarheads = TGet_TypeList<WarheadTypeClass>(ini, section, "ArmorMultiplier.AllowWarheads", ArmorMultiplierAllowWarheads);
@@ -191,6 +204,15 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RevengeWeapon);
 	stream.Serialize(RevengeWeaponHouses);
 	stream.Serialize(IsRevengeWeaponUseInvokerAsOwner);
+	stream.Serialize(IsReflectDamage);
+	stream.Serialize(ReflectDamageWarhead);
+	stream.Serialize(IsReflectDamageWarheadDetonate);
+	stream.Serialize(ReflectDamageMultiplier);
+	stream.Serialize(ReflectDamageHouses);
+	stream.Serialize(ReflectDamageChance);
+	stream.Serialize(ReflectDamageDelay);
+	stream.Serialize(ReflectDamageOverride);
+	stream.Serialize(IsReflectDamageUseInvokerAsOwner);
 	stream.Serialize(FirepowerMultiplier);
 	stream.Serialize(ArmorMultiplier);
 	stream.Serialize(ArmorMultiplierAllowWarheads);

@@ -40,6 +40,7 @@ class PhobosEffectsClass
 		// Sets off the ExpireWeapon of every effect that fires on death; call it once, as the object dies.
 		void Destroyed(TechnoClass * owner);
 		void Revenge(TechnoClass * owner, TechnoClass * source, WarheadTypeClass const * warhead) const;
+		void Reflect(TechnoClass * owner, int damage, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house);
 		void Clear(void);
 		void Detach(AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
@@ -80,6 +81,8 @@ class PhobosEffectsClass
 			int RecreationDelay = -1;
 			// The frame before which a limited ArmorMultiplier does not apply again.
 			int ArmorReadyFrame = 0;
+			// The frame before which the effect does not reflect damage again.
+			int ReflectReadyFrame = 0;
 			int FiringCount = 0;
 			int ReceivedDamageCount = 0;
 			bool IsSelfOwned = false;
@@ -109,6 +112,7 @@ class PhobosEffectsClass
 				stream.Serialize(InitialDelay);
 				stream.Serialize(RecreationDelay);
 				stream.Serialize(ArmorReadyFrame);
+				stream.Serialize(ReflectReadyFrame);
 				stream.Serialize(FiringCount);
 				stream.Serialize(ReceivedDamageCount);
 				stream.Serialize(IsSelfOwned);

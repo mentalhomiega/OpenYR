@@ -7726,7 +7726,9 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	trace("taken");
 
 	if (!negative && damage > 0 && result != RESULT_ALREADY_DESTROYED) {
-		AttachedEffects.Phobos.Note_Damaged(this, sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL));
+		HouseClass const * const attacker = sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL);
+		AttachedEffects.Phobos.Reflect(this, damage, warhead, source, attacker);
+		AttachedEffects.Phobos.Note_Damaged(this, attacker);
 	}
 
 	// A damaging hit holds back self healing for the type's SelfHealing.CombatDelay frames (Ares). Healing does not.

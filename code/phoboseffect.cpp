@@ -12,6 +12,7 @@
 #include "phoboseffect.h"
 
 #include "anim.h"
+#include "bullet.h"
 #include "attacheffect.h"
 #include "autotest.h"
 #include "building.h"
@@ -34,6 +35,16 @@
 
 
 namespace {
+
+// The ReflectDamage warheads being dealt now; a hit by one of them is not reflected again.
+std::vector<WarheadTypeClass const *> ReflectingWarheads;
+
+
+bool Is_Reflecting(WarheadTypeClass const * warhead)
+{
+	return(std::find(ReflectingWarheads.begin(), ReflectingWarheads.end(), warhead) != ReflectingWarheads.end());
+}
+
 
 void Decloak_If_Forced(TechnoClass * owner, PhobosEffectsClass const & effects)
 {
@@ -506,6 +517,77 @@ void PhobosEffectsClass::Revenge(TechnoClass * owner, TechnoClass * source, Warh
 	for (ExpireShot const & shot : shots) {
 		AUTOTEST_LOG("revenge weapon %s of %s on %s\n", shot.Weapon->Name(), owner->TClass->Name(), source->TClass->Name());
 		source->Detonate_Weapon_On_Self(shot.Weapon, shot.Weapon->Attack, shot.Firer, shot.House);
+	}
+}
+
+
+/// <summary>
+/// Deals damage the owner took back to the object that dealt it, once for each active effect with ReflectDamage=yes
+/// whose ReflectDamage.Delay has run out, on its ReflectDamage.Chance and when its ReflectDamage.AffectsHouse allows
+/// the attacking house. A hit by a warhead being reflected now is not reflected, and the hit's warhead can stop the
+/// reflection with SuppressReflectDamage.
+/// </summary>
+void PhobosEffectsClass::Reflect(TechnoClass * owner, int damage, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house)
+{
+	if (damage <= 0 || source == nullptr || !source->IsActive || warhead == nullptr || Is_Reflecting(warhead) || !Any_Active(&EffectTypeClass::IsReflectDamage)) {
+		return;
+	}
+	EffectSuppressRules const & suppress = warhead->EffectSuppress;
+	bool const by_type = !suppress.SuppressReflectDamageTypes.empty();
+	bool const by_group = !suppress.SuppressReflectDamageGroups.empty();
+	if (suppress.IsSuppressReflectDamage && !by_type && !by_group) {
+		return;
+	}
+
+	struct ReflectShot
+	{
+		WarheadTypeClass const * Warhead;
+		int Damage;
+		bool IsDetonate;
+		TechnoClass * Firer;
+		HouseClass * House;
+	};
+	std::vector<ReflectShot> shots;
+	for (EffectStruct & effect : Effects) {
+		EffectTypeClass const & kind = effect.Kind();
+		if (!effect.Is_Active() || !kind.IsReflectDamage || Frame < effect.ReflectReadyFrame) {
+			continue;
+		}
+		if (kind.ReflectDamageChance < 1.0 && Random_Double(0.0, 1.0) > kind.ReflectDamageChance) {
+			continue;
+		}
+		if (suppress.IsSuppressReflectDamage && ((by_type && std::find(suppress.SuppressReflectDamageTypes.begin(), suppress.SuppressReflectDamageTypes.end(), effect.Type) != suppress.SuppressReflectDamageTypes.end())
+			|| (by_group && kind.Is_In_Group(suppress.SuppressReflectDamageGroups)))) {
+			continue;
+		}
+		ReflectShot shot;
+		if (!Shot_Owner(owner, effect, kind.IsReflectDamageUseInvokerAsOwner, kind.ReflectDamageHouses, source_house, shot.Firer, shot.House)) {
+			continue;
+		}
+		shot.Warhead = kind.ReflectDamageWarhead != nullptr ? kind.ReflectDamageWarhead : Rule->C4Warhead;
+		shot.Damage = kind.ReflectDamageOverride.value_or((int)(damage * kind.ReflectDamageMultiplier));
+		shot.IsDetonate = kind.IsReflectDamageWarheadDetonate;
+		if (kind.ReflectDamageDelay > 0) {
+			effect.ReflectReadyFrame = Frame + kind.ReflectDamageDelay;
+		}
+		if (shot.Warhead != nullptr) {
+			shots.push_back(shot);
+		}
+	}
+
+	for (ReflectShot const & shot : shots) {
+		if (!source->IsActive) {
+			break;
+		}
+		AUTOTEST_LOG("reflect damage %d %s from %s to %s\n", shot.Damage, shot.Warhead->Name(), owner->TClass->Name(), source->TClass->Name());
+		ReflectingWarheads.push_back(shot.Warhead);
+		if (shot.IsDetonate) {
+			Detonate_Warhead_At(source->Center_Coord(), source, shot.Warhead, shot.Damage, shot.Firer, shot.House, true, false);
+		} else {
+			int amount = shot.Damage;
+			source->Take_Damage(amount, 0, shot.Warhead, shot.Firer, false, false, shot.House);
+		}
+		ReflectingWarheads.pop_back();
 	}
 }
 

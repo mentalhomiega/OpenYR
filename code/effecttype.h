@@ -12,6 +12,7 @@
 #include "phobosrules.h"
 #include "typelist.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -82,6 +83,19 @@ class EffectTypeClass
 		WeaponTypeClass * RevengeWeapon = nullptr;
 		unsigned RevengeWeaponHouses = PhobosRules::HOUSE_ALL;
 		bool IsRevengeWeaponUseInvokerAsOwner = false;
+
+		// Deals damage the object takes back to the object that dealt it.
+		bool IsReflectDamage = false;
+		// Rules C4Warhead when unset.
+		WarheadTypeClass * ReflectDamageWarhead = nullptr;
+		bool IsReflectDamageWarheadDetonate = false;
+		double ReflectDamageMultiplier = 1.0;
+		unsigned ReflectDamageHouses = PhobosRules::HOUSE_ALL;
+		double ReflectDamageChance = 1.0;
+		int ReflectDamageDelay = 0;
+		// The damage dealt back, in place of the damage taken times the multiplier.
+		std::optional<int> ReflectDamageOverride;
+		bool IsReflectDamageUseInvokerAsOwner = false;
 
 		double FirepowerMultiplier = 1.0;
 		double ArmorMultiplier = 1.0;
@@ -218,12 +232,19 @@ struct EffectSuppressRules
 	bool IsSuppressRevengeWeapons = false;
 	// An empty list with SuppressRevengeWeapons=yes stops every revenge weapon.
 	TypeList<WeaponTypeClass const *> SuppressRevengeWeaponsTypes;
+	bool IsSuppressReflectDamage = false;
+	// Effect type and group numbers; with both lists empty, SuppressReflectDamage=yes stops every reflection.
+	std::vector<int> SuppressReflectDamageTypes;
+	std::vector<int> SuppressReflectDamageGroups;
 
 	template<class STREAM>
 	void Serialize(STREAM & stream)
 	{
 		stream.Serialize(IsSuppressRevengeWeapons);
 		stream.Serialize(SuppressRevengeWeaponsTypes);
+		stream.Serialize(IsSuppressReflectDamage);
+		stream.Serialize(SuppressReflectDamageTypes);
+		stream.Serialize(SuppressReflectDamageGroups);
 	}
 
 	// Whether a hit stops the revenge weapon.

@@ -690,6 +690,9 @@ void WarheadTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
 	EffectSuppressRules & suppress = EffectSuppress;
 	suppress.IsSuppressRevengeWeapons = ini.Get_Bool(Name(), "SuppressRevengeWeapons", suppress.IsSuppressRevengeWeapons);
 	suppress.SuppressRevengeWeaponsTypes = TGet_TypeList<WeaponTypeClass>(ini, Name(), "SuppressRevengeWeapons.Types", suppress.SuppressRevengeWeaponsTypes);
+	suppress.IsSuppressReflectDamage = ini.Get_Bool(Name(), "SuppressReflectDamage", suppress.IsSuppressReflectDamage);
+	suppress.SuppressReflectDamageTypes = Get_Effect_Type_List(ini, Name(), "SuppressReflectDamage.Types", suppress.SuppressReflectDamageTypes);
+	suppress.SuppressReflectDamageGroups = Get_Effect_Group_List(ini, Name(), "SuppressReflectDamage.Groups", suppress.SuppressReflectDamageGroups);
 }
 
 
