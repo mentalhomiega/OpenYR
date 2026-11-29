@@ -185,6 +185,8 @@ Ability names are case-insensitive. The table lists every ability and its effect
 | `PSIONICWEAPONIMMUNE` | `PsychicDamage=yes` warheads do not harm the object, as with [`ImmuneToPsionicWeapons=yes`](/keys/immunetopsionicweapons/) (Ares). |
 | `PSIONICSIMMUNE` | Mind control, `Psychedelic=yes` warheads and the Psychic Dominator treat the object as they treat [`ImmuneToPsionics=yes`](/keys/immunetopsionics/) (Ares). |
 | `PROTECTED_DRIVER` | [`KillDriver=yes`](/keys/killdriver/) warheads never take the object's driver, whatever its health, as with [`ProtectedDriver=yes`](/keys/protecteddriver/) (Ares). |
+| `CRITIMMUNE` | [Critical hits](/systems/critical-hits/) never land on the object, as with [`ImmuneToCrit=yes`](/keys/immunetocrit/#scope-aircrafttype) (Phobos). |
+| `CRITCHANCE` | The critical hit chance of the object's warheads is multiplied by its [`VeteranCritChance`](/keys/veterancritchance/#scope-aircrafttype) (Phobos). |
 
 Unknown or misspelled ability names are ignored without a warning.
 

@@ -1,0 +1,21 @@
+; Phobos critical hits. The overlay phobos-critical-hits.ini gives the player's Rhino tank a warhead with Crit.Chance=100%,
+; Crit.ExtraDamage=50, CellSpread=2 and Crit.AffectsHouse=enemies, and makes the IFV ImmuneToCrit. An enemy Grizzly
+; tank and an enemy IFV stand on the cell the Rhino fires at, next to a player Grizzly tank.
+; Expected:
+;   after frame 60: each Rhino shell logs "critical hit TestCritWH on MTNK damage 50 roll ... chance 1.0000" once, for
+;              the enemy Grizzly tank only: no line names FV (immune) and none comes for the player's Grizzly tank
+;              (AffectsHouse=enemies).
+;   after frame 300: the player's Grizzly tank fires a CellSpread warhead with no Crit keys; it logs no
+;              "critical hit TestPlainWH" line.
+; Without the overlay no "critical hit" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-critical-hits.txt -Seconds 60 -Filter "AUTOTEST   critical hit|Exception"
+10 rules phobos-critical-hits.ini
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 30
+41 grantunit MTNK 65 31
+42 enemy MTNK 66 30
+43 enemy FV 66 31
+60 forceattack HTNK 66 30
+300 forceattack MTNK 66 30
+560 quit

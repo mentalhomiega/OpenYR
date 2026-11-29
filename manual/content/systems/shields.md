@@ -16,6 +16,7 @@ keys:
   - ReceivedDamage.Minimum
   - ReceivedDamage.Maximum
   - ImmuneToBerserk
+  - ImmuneToCrit
   - Respawn
   - Respawn.Rate
   - Respawn.RestartInCombat
@@ -106,6 +107,8 @@ A shield is active while it has strength left and, for a [`Powered=yes`](/keys/p
 - a hit from a warhead that goes through the shield: one with [`Shield.Penetrate=yes`](/keys/shield.penetrate/), or a `Psychedelic=yes` warhead unless the shield type is [`ImmuneToBerserk=yes`](/keys/immunetoberserk/). [`Shield.Penetrate.Types`](/keys/shield.penetrate.types/) limits both to the shield types it lists.
 
 Those hits reach the object as if it had no shield.
+
+An active shield of an [`ImmuneToCrit=yes`](/keys/immunetocrit/#scope-shieldtype) type also keeps [critical hits](/systems/critical-hits/) off its object.
 
 For any other hit, the shield takes the damage that the warhead's `Verses` against the shield armor and the distance from the blast leave, times [`AbsorbPercent`](/keys/absorbpercent/), held between [`ReceivedDamage.Minimum`](/keys/receiveddamage.minimum/) and [`ReceivedDamage.Maximum`](/keys/receiveddamage.maximum/). The object takes [`PassPercent`](/keys/passpercent/) of the hit's damage before armor, and its own armor then applies to that share as usual. With the defaults, the shield takes the whole hit and the object takes nothing.
 

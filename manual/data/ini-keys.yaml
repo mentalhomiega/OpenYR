@@ -12514,6 +12514,338 @@ Crewed:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Crit.ActiveChanceAnims:
+  key: Crit.ActiveChanceAnims
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.ActiveChanceAnims
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AffectsAbovePercent:
+  key: Crit.AffectsAbovePercent
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.AffectsAbovePercent
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AffectsBelowPercent:
+  key: Crit.AffectsBelowPercent
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.AffectsBelowPercent
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AffectsHouse:
+  key: Crit.AffectsHouse
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.AffectsHouses
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AffectsTarget:
+  key: Crit.AffectsTarget
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.AffectsTarget
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AnimList:
+  key: Crit.AnimList
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.AnimList
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AnimList.CreateAll:
+  key: Crit.AnimList.CreateAll
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: crit.AnimListCreateAll
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AnimList.PickRandom:
+  key: Crit.AnimList.PickRandom
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: crit.AnimListPickRandom
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.AnimOnAffectedTargets:
+  key: Crit.AnimOnAffectedTargets
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: crit.AnimOnAffectedTargets
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsCritAnimOnAffectedTargets
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Crit.ApplyChancePerTarget:
+  key: Crit.ApplyChancePerTarget
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: crit.ApplyChancePerTarget
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsCritApplyChancePerTarget
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Crit.Chance:
+  key: Crit.Chance
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.Chance
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.ExtraDamage:
+  key: Crit.ExtraDamage
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.ExtraDamage
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.ExtraDamage.ApplyFirepowerMult:
+  key: Crit.ExtraDamage.ApplyFirepowerMult
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: crit.ExtraDamageApplyFirepowerMult
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsCritExtraDamageApplyFirepowerMult
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Crit.SuppressWhenIntercepted:
+  key: Crit.SuppressWhenIntercepted
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: crit.SuppressWhenIntercepted
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsCritSuppressWhenIntercepted
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+Crit.Warhead:
+  key: Crit.Warhead
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.Warhead
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+Crit.Warhead.FullDetonation:
+  key: Crit.Warhead.FullDetonation
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: crit.IsWarheadFullDetonation
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 CrossFade:
   key: CrossFade
   scopes:
@@ -24623,6 +24955,38 @@ ImmuneToBerserk:
       default_candidate: null
       declared_in: ShieldTypeClass
       member: IsImmuneToBerserk
+      source: code/shieldtype.cpp
+      guard: null
+    level: ShieldTypeClass
+ImmuneToCrit:
+  key: ImmuneToCrit
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: IsImmuneToCrit
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - ShieldType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ShieldTypeClass
+      member: IsImmuneToCrit
       source: code/shieldtype.cpp
       guard: null
     level: ShieldTypeClass
@@ -55829,6 +56193,38 @@ VeteranCombat:
       default_candidate: '1'
       declared_in: RulesClass
       member: VeteranCombat
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+VeteranCritChance:
+  key: VeteranCritChance
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: ''
+      declared_in: TechnoTypeClass
+      member: VeteranCritChance
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: RulesClass
+      member: VeteranCritChance
       source: code/rules.cpp
       guard: null
     level: RulesClass
