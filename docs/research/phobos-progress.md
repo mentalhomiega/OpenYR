@@ -12,9 +12,9 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 
 | | Branch start | Now |
 |---|---|---|
-| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 55 of 106 (52%) |
-| Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 27 of 51 (53%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 175 of 2205 (7.9%) |
+| Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 69 of 106 (65%) |
+| Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 37 of 51 (73%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 232 of 2205 (10.5%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -41,10 +41,15 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Type-select of structures | `BuildingTypeSelectable` (`[General]`) | autotests `phobos-building-typeselect`, `typeselect-structures` | not yet |
 | Structure queue | `BuildingProductionQueue` (`[General]`) | autotest `phobos-building-queue` | not yet |
 | Shields, first part | `ShieldType`, `[ShieldTypes]` and 34 shield type keys, 16 warhead `Shield.*` keys, `[CombatDamage]` `ShieldApplyArmorMult` (see [Shields design](#shields-design)) | unit `phobosrules`; autotests `phobos-shields`, `phobos-shield-targeting` | not yet |
+| Laser trails | `[LaserTrailTypes]` and the type keys `DrawType`, `Color`, `IsHouseColor`, `Thickness`, `FadeDuration`, `SegmentLength`, `IgnoreVertical`, `IsIntense`, `CloakVisible`, `CloakVisible.DetectedOnly`; art `LaserTrail<n>.Type`, `.FLH`, `.IsOnTurret`; projectile art `LaserTrail.Types` | unit `phobosrules`; autotest `phobos-laser-trails` | not yet |
+| Projectile interception | `Interceptor` and its 18 `Interceptor.*` keys, `Interceptable`, `Interceptable.DeleteOnIntercept`, `.WeaponOverride`, and the `[CombatDamage]` defaults `ProjectileInterceptable`, `Interceptor.GuardRange.IsCylindrical`, `Interceptor.ApplyFirepowerMult` | unit `phobosrules`; autotest `phobos-interception` | not yet |
+| Critical hits | the 16 warhead `Crit.*` keys and their four `[CombatDamage]` defaults, `ImmuneToCrit` (type and shield type), `VeteranCritChance` (type and `[General]`), the `CRITIMMUNE` and `CRITCHANCE` abilities | unit `phobosrules`; autotest `phobos-critical-hits` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
-The save revision went from 154 to 155 with the first feature of the first batch, and from 155 to 156 for the second batch (from `BuildingTypeSelectable` on); later features of a batch add to its revision.
+The save revision went from 154 to 155 with the first feature of the first batch, from 155 to 156 for the second batch (from `BuildingTypeSelectable` on), from 156 to 157 for the third (laser trails and interception), and to 158 with critical hits; later features of a batch add to its revision.
+
+The third batch has one commit and its revert next to each other ("Save the per-shot burst firing offsets"): those offsets were already saved, so the pair changes nothing and can be dropped together.
 
 The commit that reads `BuildingTypeSelectable` uses a rules member that the next commit (`BuildingProductionQueue`) declares, so only the pair compiles. The commit before them changes stock behaviour: the type-select key no longer selects structures that do not undeploy, as in Yuri's Revenge. It is a parity fix that the Phobos key builds on, and can be dropped on its own if the old behaviour should stay.
 
@@ -59,11 +64,18 @@ Known differences from Phobos:
 - `MindControlLink.VisibleToHouse` has no autotest, since the links are only drawn.
 - The shots of an `AirburstWeapon` that bursts over cells set off that weapon's `ExtraWarheads`; Phobos sets off none for any `AirburstWeapon`. The bomblets of a `Splits=yes` projectile set off none, as in Phobos.
 - `CameoPriority` and `SortCameoByName` apply to Yuri's Revenge's order only, not to `UseCameoSortOrder=yes`.
+- Laser trails draw only the `laser` draw type; `ebolt` and `radbeam` trails draw nothing. `DropPodOnly`, `IsHideable` and voxel animation trails are not read. A trail takes its house colour as it draws, not once when it is made. Trails are not saved, so a loaded game starts them fresh.
+- An interceptor looks for a projectile on frames set by its object number; Phobos staggers the looks with a random number, which this engine avoids so stock games make no extra random rolls. A projectile without a firing house counts as an enemy's. A `CellSpread` interceptor shot does not hit itself. Shooting down a projectile does nothing to the passengers or spawns a Phobos limbo launch would carry.
+- Critical hits come only from projectile bursts. Phobos also deals them from blast damage without a projectile (its `MapClass::DamageArea` hook), and when `ApplyPerTargetEffectsOnDetonate=no` from each hit an object takes; neither key nor path is here.
+- Critical hit targets in a `CellSpread` are every object whose centre is within the spread, in three dimensions; Phobos collects them cell by cell, which can differ for large structures at the edge.
+- `Crit.ExtraDamage.ApplyFirepowerMult` takes the firer's firepower when the projectile bursts; Phobos stores it when the shot is fired.
+- `Crit.ActiveChanceAnims` makes a random roll only with more than one animation listed.
+- `Crit.AnimList.PickRandom` and `.CreateAll` do not fall back to `AnimList.PickRandom` and `AnimList.CreateAll`, which this engine does not read. The attached effect `Crit.Multiplier`, `Crit.ExtraChance`, `Crit.AllowWarheads` and `Crit.DisallowWarheads` keys wait on Phobos attached effects.
 
 Findings outside the Phobos keys:
 
 - The engine never kills the passengers of an object with `Explodes=yes` or a suicide weapon, which the original game does. `Explodes.KillPassengers` waits on that fix.
-- Gedo's laser trail art (`[SMELMISL]`) is not set on any projectile, so laser trails change nothing in Gedo yet.
+- Gedo's laser trail art (`[SMELMISL]`) is not set on any projectile, so laser trails change nothing in Gedo yet; the art keys are read, so a mod that sets `LaserTrail.Types` gets them.
 - `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter` and `AmphibiousUnload` (all on in Gedo's `[General]`) wait on the stock unload and boarding paths. Phobos changes gamemd's checks in `UnitClass::Mission_Unload` (0x73D630), `TechnoClass::CanDeploySlashUnload` (0x70107A) and the boarding radio handler (0x73796B), but the engine's unload is the older queue-and-door sequence and has no water check at those points. Matching the stock behaviour first needs runtime comparison.
 - `UIDescription` shows only in Phobos extended tooltips, which Gedo leaves off (`ExtendedToolTips=no`), so it changes nothing in Gedo.
 - `ExtendedAircraftMissions` waits on the aircraft code. Phobos changes about 25 places in gamemd's aircraft and fly locomotor code (move, guard, area guard, attack move, landing and `UnlandDamage`, idle mode, event handling), and the engine's aircraft code comes from Tiberian Sun and differs at most of them: its aircraft cannot attack-move at all. Gedo turns the key on for every aircraft, and `UnlandDamage` (default -1) would make an aircraft without a dock crash at once if a guess is wrong. It needs a runtime comparison with gamemd and Phobos first.
@@ -76,8 +88,6 @@ Counts are occurrences: MO rules and art / Gedo rules and art / Gedo maps.
 
 | Rank | Feature | Tags | Use |
 |---|---|---|---|
-| 4 | Laser trails | `[LaserTrailTypes]`, `LaserTrail.Types` (projectile art), `Color`, `IsHouseColor`, `FadeDuration`, `Thickness`, `SegmentLength`, `IgnoreVertical`, `IsIntense` | 0 / 1 / 0 each |
-| 5 | Interceptable projectiles | `Interceptable` (Gedo sets `no`, which changes nothing until a mod has interceptors) | 0 / 1 / 0 |
 | 6 | Transport boarding and unloading | `NoQueueUpToEnter`, `NoQueueUpToUnload`, `AmphibiousEnter`, `AmphibiousUnload` (`[General]`, all `true` in Gedo) | 0 / 1 / 0 each |
 | 8 | Aircraft missions (blocked, see above) | `ExtendedAircraftMissions` (`[General]`, `true` in Gedo) | 0 / 1 / 0 |
 | 10 | Superweapon sidebar | `SuperWeaponSidebar.AllowByDefault`, the Side `SuperWeaponSidebar.OnPCX`, `.OffPCX`, `.TopPCX`, `.CenterPCX`, `.BottomPCX`, and in `uimd.ini` `SuperWeaponSidebar`, `.Pyramid`, `.Interval`, `.LeftOffset`, `.CameoHeight`, `.Max`, `.MaxColumns` | 0 / 1 or 4 / 0 each |
@@ -92,7 +102,6 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 | 13 | Passengers of an exploding transport | `Explodes.KillPassengers` | 11 |
 | 15 | Tooltip text | `UIDescription` | 29 |
 | 16 | Split projectile retarget | `RetargetSelf` (Ares has the same key) | 15 |
-| 18 | Critical hits | `Crit.Chance`, `Crit.ExtraDamage`, `Crit.AnimList`, `ImmuneToCrit` | 2, 2, 2, 1 |
 | 21 | Warhead-launched superweapons | `LaunchSW`, `LaunchSW.RealLaunch`, `LaunchSW.IgnoreInhibitors` | 2 each |
 | 23 | Ground line of fire | `SubjectToGround` | 1 |
 | 24 | Shields, Ares keys | `Shield.Steal`, `Shield.Assimilate` (`ShieldType` and `Shield.Penetrate` are done) | 1 each; the one map names a shield type it never defines |
@@ -124,7 +133,7 @@ The number rules (the percentage-or-absolute amounts, the damage split, the time
 - `IdleAnim*` and the `IdleAnim.OfflineAction` and `.TemporalAction` choices.
 - The warhead modifiers `Shield.Respawn.*`, `Shield.SelfHealing.*` and their `.Types`, and `Shield.AttachTypes`, `.RemoveTypes`, `.RemoveAll`, `.ReplaceOnly`, `.ReplaceNonRespawning`, `.MinimumReplaceDelay`, `.InheritStateOnReplace`.
 - Keeping the shield over `DeploysInto` and `UndeploysInto` and type conversion (`AllowTransfer`, `AllowTransfer.Convert`).
-- `ImmuneToCrit` (with critical hits), `Shield.Steal` and `Shield.Assimilate` (Ares keys of the same family), the shield-broken trigger event, the healing-weapon test that treats a damaged shield as in need of repair, removing a parasite when a shield is healed, and the under-attack alert for a hit on the shield.
+- `Shield.Steal` and `Shield.Assimilate` (Ares keys of the same family), the shield-broken trigger event, the healing-weapon test that treats a damaged shield as in need of repair, removing a parasite when a shield is healed, and the under-attack alert for a hit on the shield.
 
 ### Differences from Phobos in the first part
 
