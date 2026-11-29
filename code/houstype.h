@@ -132,6 +132,9 @@ class HouseTypeClass : public AbstractTypeClass
 		 */
 		bool IsMultiplayPassive;
 
+		// Degrades (Ares): 1 or 0 when written; -1 leaves low-power wear to all but MultiplayPassive countries.
+		int Degrades;
+
 		// CanBeDriven (Ares): 1 or 0 as the country says, or -1 to follow MultiplayPassive.
 		signed char CanBeDriven;
 

@@ -14425,6 +14425,38 @@ Degrade.Percentage:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Degrades:
+  key: Degrades
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: HouseTypeClass
+      member: Degrades
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
+  - applies_to:
+    - House (per-scenario)
+    file: map file
+    section:
+      kind: identifier
+      source: house
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: HouseClass
+      member: Degrades
+      source: code/house.cpp
+      guard: null
+    level: HouseClass
 Delay:
   key: Delay
   scopes:

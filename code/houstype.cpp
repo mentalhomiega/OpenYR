@@ -119,6 +119,7 @@ HouseTypeClass::HouseTypeClass(char const * ininame) :
 	ListIndex(100),
 	IsMultiplay(false),
 	IsMultiplayPassive(false),
+	Degrades(-1),
 	CanBeDriven(-1),
 	IsGivesBounty(true),
 	IsWallOwner(true),
@@ -277,6 +278,9 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 
 		IsMultiplay = ini.Get_Bool(Name(), "Multiplay", IsMultiplay);
 		IsMultiplayPassive = ini.Get_Bool(Name(), "MultiplayPassive", IsMultiplayPassive);
+		if (ini.Is_Present(Name(), "Degrades")) {
+			Degrades = ini.Get_Bool(Name(), "Degrades", true) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "CanBeDriven")) {
 			CanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", false) ? 1 : 0;
 		}
@@ -389,6 +393,7 @@ void HouseTypeClass::Inherit_Country(HouseTypeClass const & parent)
 	strcpy(Suffix, parent.Suffix);
 	Prefix = parent.Prefix;
 	IsMultiplayPassive = parent.IsMultiplayPassive;
+	Degrades = parent.Degrades;
 	CanBeDriven = parent.CanBeDriven;
 	IsGivesBounty = parent.IsGivesBounty;
 	IsWallOwner = parent.IsWallOwner;
@@ -516,6 +521,7 @@ void HouseTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Prefix);
 	stream.Serialize(IsMultiplay);
 	stream.Serialize(IsMultiplayPassive);
+	stream.Serialize(Degrades);
 	stream.Serialize(CanBeDriven);
 	stream.Serialize(IsGivesBounty);
 	stream.Serialize(IsWallOwner);

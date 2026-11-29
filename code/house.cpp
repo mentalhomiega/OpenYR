@@ -395,6 +395,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	NukeDest(0,0),
 	Allies(),
 	DamageTime(TICKS_PER_MINUTE * Rule->DamageDelay),
+	Degrades(-1),
 	TeamTime(1),
 	TriggerTime(0),
 	SpeakPowerDelay(1),
@@ -4554,10 +4555,17 @@ void HouseClass::Init_Data(int color, HousesType house, int credits)
 
 
 /// <summary>
-/// Whether this house's structures wear down while it is short of power (Ares Degrade.Enabled): not for a MultiplayPassive country.
+/// Whether this house's structures wear down while it is short of power (Ares Degrade.Enabled): the house's Degrades in a campaign
+/// map, else its country's, else all but a MultiplayPassive country.
 /// </summary>
 bool HouseClass::Degrades_Structures(void) const
 {
+	if (Degrades >= 0) {
+		return(Degrades != 0);
+	}
+	if (Class->Degrades >= 0) {
+		return(Class->Degrades != 0);
+	}
 	return(!Class->IsMultiplayPassive);
 }
 
@@ -6817,6 +6825,10 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	// default, so planes take the edge their base lies nearest instead of north.
 	Control.Edge = ini.Get_SourceType(hname, "Edge", SOURCE_NONE);
 	IsPlayerControl = ini.Get_Bool(hname, "PlayerControl", false);
+	// Ares reads a house's own Degrades in campaign maps only.
+	if (Session.Type == GAME_NORMAL && ini.Is_Present(hname, "Degrades")) {
+		Degrades = ini.Get_Bool(hname, "Degrades", true) ? 1 : 0;
+	}
 
 	// A campaign house the player controls starts with the difficulty's money delta, never below zero (HouseClass::Read_INI, 0x500B40).
 	if (IsPlayerControl && Session.Type == GAME_NORMAL) {
@@ -8241,6 +8253,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(NukeDest);
 	stream.Serialize(Allies);
 	stream.Serialize(DamageTime);
+	stream.Serialize(Degrades);
 	stream.Serialize(TeamTime);
 	stream.Serialize(TriggerTime);
 	stream.Serialize(SpeakPowerDelay);

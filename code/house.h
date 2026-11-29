@@ -1291,6 +1291,9 @@ class HouseClass : public AbstractClass
 		// The DamageDelay timer of the Ares low-power wear (Degrade.Enabled); stock rules leave it unread.
 		CDTimerClass<FrameTimerClass> DamageTime;
 
+		// Degrades (Ares) from a campaign map's house section: 1 or 0 when written, -1 for the country's setting.
+		int Degrades;
+
 		/*
 		**	Team creation is done whenever this timer expires.
 		*/
