@@ -78,6 +78,11 @@ class EffectTypeClass
 		bool IsExpireWeaponCumulativeOnlyOnce = false;
 		bool IsExpireWeaponUseInvokerAsOwner = false;
 
+		// Set off on the object that destroys the one with the effect.
+		WeaponTypeClass * RevengeWeapon = nullptr;
+		unsigned RevengeWeaponHouses = PhobosRules::HOUSE_ALL;
+		bool IsRevengeWeaponUseInvokerAsOwner = false;
+
 		double FirepowerMultiplier = 1.0;
 		double ArmorMultiplier = 1.0;
 		TypeList<WarheadTypeClass const *> ArmorMultiplierAllowWarheads;
@@ -203,6 +208,28 @@ struct EffectRequirementRules
 		stream.Serialize(IsCheckOnFirer);
 		stream.Serialize(IsIgnoreFromSameSource);
 		stream.Serialize(IsSameSourceOnly);
+	}
+};
+
+
+// The keys of a warhead that stop the attached effect weapons a hit by it would set off (Phobos).
+struct EffectSuppressRules
+{
+	bool IsSuppressRevengeWeapons = false;
+	// An empty list with SuppressRevengeWeapons=yes stops every revenge weapon.
+	TypeList<WeaponTypeClass const *> SuppressRevengeWeaponsTypes;
+
+	template<class STREAM>
+	void Serialize(STREAM & stream)
+	{
+		stream.Serialize(IsSuppressRevengeWeapons);
+		stream.Serialize(SuppressRevengeWeaponsTypes);
+	}
+
+	// Whether a hit stops the revenge weapon.
+	bool Suppresses_Revenge(WeaponTypeClass const * weapon) const
+	{
+		return(IsSuppressRevengeWeapons && (SuppressRevengeWeaponsTypes.Count() == 0 || SuppressRevengeWeaponsTypes.Is_In_List(weapon)));
 	}
 };
 

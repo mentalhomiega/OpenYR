@@ -39,6 +39,7 @@ class PhobosEffectsClass
 		void Limbo(TechnoClass * owner);
 		// Sets off the ExpireWeapon of every effect that fires on death; call it once, as the object dies.
 		void Destroyed(TechnoClass * owner);
+		void Revenge(TechnoClass * owner, TechnoClass * source, WarheadTypeClass const * warhead) const;
 		void Clear(void);
 		void Detach(AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
@@ -169,6 +170,7 @@ class PhobosEffectsClass
 		bool Any_Active_Discard(unsigned condition) const;
 		bool Has_Effects(std::vector<int> const & types, bool require_all, std::vector<int> const & min_counts, std::vector<int> const & max_counts, InstanceFilter const & filter) const;
 		void Add_Expire_Shot(TechnoClass * owner, EffectStruct const & effect, unsigned trigger, std::vector<ExpireShot> & shots, bool ignore_count) const;
+		static bool Shot_Owner(TechnoClass * owner, EffectStruct const & effect, bool use_invoker, unsigned houses, HouseClass const * target_house, TechnoClass * & firer, HouseClass * & house);
 		static void Fire_Expire_Shots(TechnoClass * owner, std::vector<ExpireShot> const & shots);
 
 		std::vector<EffectStruct> Effects;

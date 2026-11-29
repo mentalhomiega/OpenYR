@@ -116,6 +116,11 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	IsExpireWeaponCumulativeOnlyOnce = ini.Get_Bool(section, "ExpireWeapon.CumulativeOnlyOnce", IsExpireWeaponCumulativeOnlyOnce);
 	IsExpireWeaponUseInvokerAsOwner = ini.Get_Bool(section, "ExpireWeapon.UseInvokerAsOwner", IsExpireWeaponUseInvokerAsOwner);
 
+	RevengeWeapon = TGet_Class<WeaponTypeClass>(ini, section, "RevengeWeapon", RevengeWeapon);
+	RevengeWeaponHouses = Get_Affected_Houses(ini, section, "RevengeWeapon.AffectsHouses", RevengeWeaponHouses);
+	RevengeWeaponHouses = Get_Affected_Houses(ini, section, "RevengeWeapon.AffectsHouse", RevengeWeaponHouses);
+	IsRevengeWeaponUseInvokerAsOwner = ini.Get_Bool(section, "RevengeWeapon.UseInvokerAsOwner", IsRevengeWeaponUseInvokerAsOwner);
+
 	FirepowerMultiplier = ini.Get_Double(section, "FirepowerMultiplier", FirepowerMultiplier);
 	ArmorMultiplier = ini.Get_Double(section, "ArmorMultiplier", ArmorMultiplier);
 	ArmorMultiplierAllowWarheads = TGet_TypeList<WarheadTypeClass>(ini, section, "ArmorMultiplier.AllowWarheads", ArmorMultiplierAllowWarheads);
@@ -183,6 +188,9 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExpireWeaponTriggerOn);
 	stream.Serialize(IsExpireWeaponCumulativeOnlyOnce);
 	stream.Serialize(IsExpireWeaponUseInvokerAsOwner);
+	stream.Serialize(RevengeWeapon);
+	stream.Serialize(RevengeWeaponHouses);
+	stream.Serialize(IsRevengeWeaponUseInvokerAsOwner);
 	stream.Serialize(FirepowerMultiplier);
 	stream.Serialize(ArmorMultiplier);
 	stream.Serialize(ArmorMultiplierAllowWarheads);

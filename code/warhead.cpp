@@ -669,7 +669,7 @@ void WarheadTypeClass::Read_Crit_INI(CCINIClass const & ini)
 }
 
 
-// Reads the AttachEffect.* keys (Phobos); a key the section leaves out keeps its value.
+// Reads the AttachEffect.* keys and the keys that suppress effect weapons (Phobos); a key the section leaves out keeps its value.
 void WarheadTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
 {
 	EffectAttachRules & rules = EffectAttach;
@@ -686,6 +686,10 @@ void WarheadTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
 	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, Name(), "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
 	rules.CumulativeRemoveMaxCounts = Get_Int_Vector(ini, Name(), "AttachEffect.CumulativeRemoveMaxCounts", rules.CumulativeRemoveMaxCounts);
 	rules.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", rules.DurationOverrides);
+
+	EffectSuppressRules & suppress = EffectSuppress;
+	suppress.IsSuppressRevengeWeapons = ini.Get_Bool(Name(), "SuppressRevengeWeapons", suppress.IsSuppressRevengeWeapons);
+	suppress.SuppressRevengeWeaponsTypes = TGet_TypeList<WeaponTypeClass>(ini, Name(), "SuppressRevengeWeapons.Types", suppress.SuppressRevengeWeaponsTypes);
 }
 
 
@@ -886,6 +890,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ShieldBreakTypes);
 	stream.Serialize(Crit);
 	stream.Serialize(EffectAttach);
+	stream.Serialize(EffectSuppress);
 	stream.Serialize(IsDieSoundOverridden);
 	stream.Serialize(DieSoundOverride);
 	stream.Serialize(IsVoiceDieOverridden);

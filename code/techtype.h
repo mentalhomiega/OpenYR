@@ -561,6 +561,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The AttachEffect.AttachTypes effects this object keeps on itself (Phobos), with their durations and delays.
 		EffectAttachRules EffectAttach;
 
+		// RevengeWeapon (Phobos): the weapon set off on the object that destroys this one, when RevengeWeapon.AffectsHouse
+		// allows that object's owner.
+		WeaponTypeClass * RevengeWeapon = nullptr;
+		unsigned RevengeWeaponHouses = PhobosRules::HOUSE_ALL;
+
 		// Whether grinding this object in a reverse engineering building teaches its type (Ares CanBeReversed).
 		bool IsCanBeReversed;
 

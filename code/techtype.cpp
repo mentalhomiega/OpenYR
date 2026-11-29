@@ -1598,6 +1598,9 @@ void TechnoTypeClass::Read_Destruction_INI(CCINIClass const & ini)
 	DebrisMaximums = ini.Get_IntList(IniName, "DebrisMaximums", DebrisMaximums);
 	DebrisAnims = TGet_TypeList<AnimTypeClass>(ini, IniName, "DebrisAnims", DebrisAnims);
 	DestroyAnim = TGet_TypeList<AnimTypeClass>(ini, IniName, "DestroyAnim", DestroyAnim);
+	RevengeWeapon = TGet_Class<WeaponTypeClass>(ini, IniName, "RevengeWeapon", RevengeWeapon);
+	RevengeWeaponHouses = Get_Affected_Houses(ini, IniName, "RevengeWeapon.AffectsHouses", RevengeWeaponHouses);
+	RevengeWeaponHouses = Get_Affected_Houses(ini, IniName, "RevengeWeapon.AffectsHouse", RevengeWeaponHouses);
 }
 
 
@@ -2532,6 +2535,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	}
 	stream.Serialize(Interceptor);
 	stream.Serialize(EffectAttach);
+	stream.Serialize(RevengeWeapon);
+	stream.Serialize(RevengeWeaponHouses);
 	stream.Serialize(IsCanBeReversed);
 	stream.Serialize(ReversedAs);
 	stream.Serialize(GroupAs);

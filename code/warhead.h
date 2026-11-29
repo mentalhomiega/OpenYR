@@ -502,6 +502,7 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// The AttachEffect.* keys (Phobos): the effects the warhead attaches to and removes from the objects it hits.
 		EffectAttachRules EffectAttach;
+		EffectSuppressRules EffectSuppress;
 
 		// DieSound.Override and VoiceDie.Override (Ares): the sound and voice an object this warhead kills plays instead of its
 		// own; VOC_NONE when set is silence.

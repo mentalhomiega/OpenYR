@@ -475,6 +475,41 @@ void PhobosEffectsClass::Destroyed(TechnoClass * owner)
 }
 
 
+/// <summary>
+/// Sets off, on the object that destroyed the owner, the RevengeWeapon of the owner's type and of each active effect,
+/// when its RevengeWeapon.AffectsHouse allows that object's owner. The warhead's SuppressRevengeWeapons stops them.
+/// Nothing goes off when that object has already been removed from the game.
+/// </summary>
+void PhobosEffectsClass::Revenge(TechnoClass * owner, TechnoClass * source, WarheadTypeClass const * warhead) const
+{
+	if (source == nullptr || !source->IsActive) {
+		return;
+	}
+	auto const suppressed = [warhead](WeaponTypeClass const * weapon) {
+		return(warhead != nullptr && warhead->EffectSuppress.Suppresses_Revenge(weapon));
+	};
+	std::vector<ExpireShot> shots;
+	TechnoTypeClass const * const type = owner->TClass;
+	if (type->RevengeWeapon != nullptr && !suppressed(type->RevengeWeapon) && Phobos_House_Allowed(type->RevengeWeaponHouses, owner->House, source->House)) {
+		shots.push_back({type->RevengeWeapon, owner, owner->House});
+	}
+	for (EffectStruct const & effect : Effects) {
+		EffectTypeClass const & kind = effect.Kind();
+		if (!effect.Is_Active() || kind.RevengeWeapon == nullptr || suppressed(kind.RevengeWeapon)) {
+			continue;
+		}
+		ExpireShot shot = {kind.RevengeWeapon, nullptr, nullptr};
+		if (Shot_Owner(owner, effect, kind.IsRevengeWeaponUseInvokerAsOwner, kind.RevengeWeaponHouses, source->House, shot.Firer, shot.House)) {
+			shots.push_back(shot);
+		}
+	}
+	for (ExpireShot const & shot : shots) {
+		AUTOTEST_LOG("revenge weapon %s of %s on %s\n", shot.Weapon->Name(), owner->TClass->Name(), source->TClass->Name());
+		source->Detonate_Weapon_On_Self(shot.Weapon, shot.Weapon->Attack, shot.Firer, shot.House);
+	}
+}
+
+
 void PhobosEffectsClass::Clear(void)
 {
 	for (EffectStruct & effect : Effects) {
@@ -850,13 +885,32 @@ void PhobosEffectsClass::Add_Expire_Shot(TechnoClass * owner, EffectStruct const
 	if (trigger != PhobosRules::EXPIRE_ON_DEATH && type.IsCumulative && type.IsExpireWeaponCumulativeOnlyOnce && (ignore_count || Active_Count(effect.Type) >= 1)) {
 		return;
 	}
-	if (!type.IsExpireWeaponUseInvokerAsOwner) {
-		shots.push_back({type.ExpireWeapon, owner, owner->House});
-	} else if (effect.Invoker != nullptr) {
-		shots.push_back({type.ExpireWeapon, effect.Invoker, effect.Invoker->House});
-	} else {
-		shots.push_back({type.ExpireWeapon, nullptr, effect.InvokerHouse});
+	ExpireShot shot = {type.ExpireWeapon, nullptr, nullptr};
+	Shot_Owner(owner, effect, type.IsExpireWeaponUseInvokerAsOwner, PhobosRules::HOUSE_ALL, nullptr, shot.Firer, shot.House);
+	shots.push_back(shot);
+}
+
+
+/// <summary>
+/// The firer and house of a weapon or warhead an effect sets off: the object, or with use_invoker the effect's
+/// invoker, or the invoker's house with no firer once the invoker is gone or houses refuses its owner.
+/// </summary>
+/// <returns>bool; Do houses allow the chosen house against the target house?</returns>
+bool PhobosEffectsClass::Shot_Owner(TechnoClass * owner, EffectStruct const & effect, bool use_invoker, unsigned houses, HouseClass const * target_house, TechnoClass * & firer, HouseClass * & house)
+{
+	if (!use_invoker) {
+		firer = owner;
+		house = owner->House;
+		return(Phobos_House_Allowed(houses, house, target_house));
 	}
+	if (effect.Invoker != nullptr && Phobos_House_Allowed(houses, effect.Invoker->House, target_house)) {
+		firer = effect.Invoker;
+		house = effect.Invoker->House;
+		return(true);
+	}
+	firer = nullptr;
+	house = effect.InvokerHouse;
+	return(Phobos_House_Allowed(houses, house, target_house));
 }
 
 
