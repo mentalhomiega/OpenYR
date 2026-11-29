@@ -3729,8 +3729,16 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 {
 	if (AirstrikePlanes.empty()) return;
 
-	if (owner_lost && House != NULL && House->Is_Player_Control() && Rule->AirstrikeAbortSound != VOC_NONE) {
-		Sound_Effect(Rule->AirstrikeAbortSound);
+	// The designator's VoiceAirstrikeAbort comes first, then the aircraft type's (Ares); an empty one plays nothing.
+	VocType abort_sound = Rule->AirstrikeAbortSound;
+	AircraftTypeClass const * plane_type = AirstrikePlanes.front() != NULL ? AirstrikePlanes.front()->Class : NULL;
+	if (TClass->IsVoiceAirstrikeAbortSet) {
+		abort_sound = TClass->VoiceAirstrikeAbort;
+	} else if (plane_type != NULL && plane_type->IsVoiceAirstrikeAbortSet) {
+		abort_sound = plane_type->VoiceAirstrikeAbort;
+	}
+	if (owner_lost && House != NULL && House->Is_Player_Control() && abort_sound != VOC_NONE) {
+		Sound_Effect(abort_sound);
 	}
 
 	bool const out_of_ammo = std::any_of(AirstrikePlanes.begin(), AirstrikePlanes.end(), [](AircraftClass const * plane) { return plane->Ammo == 0; });
@@ -3742,7 +3750,7 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 		plane->Assign_Target(NULL);
 		plane->Assign_Destination(NULL, true);
 	}
-	AUTOTEST_LOG("airstrike abort %s planes %d owner lost %d sound %d\n", TClass->Name(), (int)AirstrikePlanes.size(), owner_lost ? 1 : 0, owner_lost ? (int)Rule->AirstrikeAbortSound : -1);
+	AUTOTEST_LOG("airstrike abort %s planes %d owner lost %d sound %d\n", TClass->Name(), (int)AirstrikePlanes.size(), owner_lost ? 1 : 0, owner_lost ? (int)abort_sound : -1);
 	Clear_Airstrike_Designation();
 	// The planes stay listed until each leaves (0x41DC80), which starts the recharge. A lost designator drops them all and has no recharge to run.
 	if (owner_lost) {

@@ -277,6 +277,8 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	PromoteEliteSound(VOC_NONE),
 	IsVoiceAirstrikeAttackSet(false),
 	VoiceAirstrikeAttack(VOC_NONE),
+	IsVoiceAirstrikeAbortSet(false),
+	VoiceAirstrikeAbort(VOC_NONE),
 	PromoteVeteranFlash(-1),
 	PromoteEliteFlash(-1),
 	PromoteVeteranType(NULL),
@@ -1851,6 +1853,10 @@ void TechnoTypeClass::Read_Sounds_INI(CCINIClass const & ini)
 		IsVoiceAirstrikeAttackSet = true;
 		VoiceAirstrikeAttack = ini.Get_VocType(Name(), "VoiceAirstrikeAttack", VoiceAirstrikeAttack);
 	}
+	if (ini.Is_Present(Name(), "VoiceAirstrikeAbort")) {
+		IsVoiceAirstrikeAbortSet = true;
+		VoiceAirstrikeAbort = ini.Get_VocType(Name(), "VoiceAirstrikeAbort", VoiceAirstrikeAbort);
+	}
 	PromoteVeteranFlash = ini.Get_Int(Name(), "Promote.VeteranFlash", PromoteVeteranFlash);
 	PromoteEliteFlash = ini.Get_Int(Name(), "Promote.EliteFlash", PromoteEliteFlash);
 	PromoteVeteranExperience = ini.Get_Double(Name(), "Promote.VeteranExperience", PromoteVeteranExperience);
@@ -2378,6 +2384,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PromoteEliteSound);
 	stream.Serialize(IsVoiceAirstrikeAttackSet);
 	stream.Serialize(VoiceAirstrikeAttack);
+	stream.Serialize(IsVoiceAirstrikeAbortSet);
+	stream.Serialize(VoiceAirstrikeAbort);
 	stream.Serialize(PromoteVeteranFlash);
 	stream.Serialize(PromoteEliteFlash);
 	stream.Serialize(PromoteVeteranType);

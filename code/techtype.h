@@ -532,6 +532,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsVoiceAirstrikeAttackSet;
 		VocType VoiceAirstrikeAttack;
 
+		// VoiceAirstrikeAbort (Ares): the sound played to the owner when this designator is lost while its strike is out.
+		bool IsVoiceAirstrikeAbortSet;
+		VocType VoiceAirstrikeAbort;
+
 		// The frames an object flashes on promotion to veteran and elite, or below zero for the [AudioVisual] VeteranFlashTimer and
 		// EliteFlashTimer (Ares Promote.VeteranFlash and Promote.EliteFlash).
 		int PromoteVeteranFlash;
