@@ -234,7 +234,11 @@ static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadT
 	 * Objects flying over the blast. A pinpoint blast on an object under the Iron Curtain
 	 * spends itself there and spares everything else.
 	 */
-	if (coord.Z - Map.Get_Height_GL(cell) > warhead->DamageAirThreshold) {
+	int height = coord.Z - Map.Get_Height_GL(cell);
+	if (Rule->IsDamageAirConsiderBridges && Map[cell].IsUnderBridge && height >= BRIDGE_LEPTON_HEIGHT) {
+		height -= BRIDGE_LEPTON_HEIGHT;
+	}
+	if (height > warhead->DamageAirThreshold) {
 		DynamicVectorClass<FootClass *> flyers;
 		for (int index = 0; index < Aircraft.Count(); index++) {
 			flyers.Add(Aircraft[index]);

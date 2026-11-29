@@ -390,6 +390,7 @@ RulesClass::RulesClass(void) :
 	IsRepairStopOnInsufficientFunds(true),
 	IsTogglePowerAllowed(false),
 	IsUnitsUnsellable(false),
+	IsDamageAirConsiderBridges(false),
 	IsEnemyWrench(true),
 	AmmoCrateDamage(100),
 	OccupyDamageMultiplier(1.0),
@@ -2317,6 +2318,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsRepairStopOnInsufficientFunds = ini.Get_Bool(GENERAL, "RepairStopOnInsufficientFunds", IsRepairStopOnInsufficientFunds);
 		IsTogglePowerAllowed = ini.Get_Bool(GENERAL, "TogglePowerAllowed", IsTogglePowerAllowed);
 		IsUnitsUnsellable = ini.Get_Bool(GENERAL, "UnitsUnsellable", IsUnitsUnsellable);
+		IsDamageAirConsiderBridges = ini.Get_Bool(GENERAL, "DamageAirConsiderBridges", IsDamageAirConsiderBridges);
 		IsEnemyWrench = ini.Get_Bool(GENERAL, "EnemyWrench", IsEnemyWrench);
 		TalkBubbleTime = int(TIMER_SECOND * ini.Get_Float(GENERAL, "TalkBubbleTime", TalkBubbleTime * (1.0f/TIMER_SECOND)));
 		TiberiumShortScan = ini.Get_Lepton(GENERAL, "TiberiumShortScan", TiberiumShortScan);
@@ -4021,6 +4023,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRepairStopOnInsufficientFunds);
 	stream.Serialize(IsTogglePowerAllowed);
 	stream.Serialize(IsUnitsUnsellable);
+	stream.Serialize(IsDamageAirConsiderBridges);
 	stream.Serialize(IsEnemyWrench);
 	stream.Serialize(GenericPrerequisites);
 	stream.Serialize(IsTeamRetaliate);

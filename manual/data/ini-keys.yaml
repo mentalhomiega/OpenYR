@@ -13142,6 +13142,24 @@ Damage.Deployed:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DamageAirConsiderBridges:
+  key: DamageAirConsiderBridges
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsDamageAirConsiderBridges
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 DamageAirThreshold:
   key: DamageAirThreshold
   scopes:

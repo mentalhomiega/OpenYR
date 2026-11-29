@@ -3163,6 +3163,9 @@ class RulesClass
 		// UnitsUnsellable (Ares): whether vehicles and aircraft that set no Unsellable cannot be sold at UnitSell docks.
 		bool IsUnitsUnsellable;
 
+		// DamageAirConsiderBridges (Ares): a blast over a bridge measures its height above the bridge for DamageAirThreshold.
+		bool IsDamageAirConsiderBridges;
+
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;
 };
