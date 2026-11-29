@@ -7829,17 +7829,20 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			 * Determine whether this object performs a violent collateral explosion on death.
 			 * Either the type is flagged exploding, or a veteran/elite has the explodes ability.
 			 */
-			if (!TClass->IsExploding && !Has_Ability(ABILITY_EXPLODES)) {
-				// A Suicide weapon as the current weapon sets off the death weapon without the cargo scatter (TechnoClass::ReceiveDamage, 0x701900, 0x7025F5).
-				WeaponTypeClass const * current = Get_Class_Weapon_Data(CurrentWeaponNumber)->Weapon;
-				if (current != NULL && current->IsSuicide) {
-					Fire_Death_Weapon();
-				}
-				break;
-			}
-
 			{
+				// A Suicide weapon as the current weapon also sets off the death weapon, without the cargo scatter (TechnoClass::ReceiveDamage, 0x701900, 0x7025F5).
+				bool const exploding = TClass->IsExploding || Has_Ability(ABILITY_EXPLODES);
+				WeaponTypeClass const * current = Get_Class_Weapon_Data(CurrentWeaponNumber)->Weapon;
+				if (!exploding && (current == NULL || !current->IsSuicide)) {
+					break;
+				}
+
+				// The passengers die first, credited to the attacker (TechnoClass::ReceiveDamage, 0x702603).
+				Kill_Cargo(source);
 				Fire_Death_Weapon();
+				if (!exploding) {
+					break;
+				}
 
 				/*
 				 * A destroyed harvester scatters its tiberium cargo into the surrounding cells.
