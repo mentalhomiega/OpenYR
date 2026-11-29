@@ -181,6 +181,7 @@
 #include "png.h"
 #include "queue.h"
 #include "ramfile.h"
+#include "rawfile.h"
 #include "recordingvalues.h"
 #include "revent.h"
 #include "rndstraw.h"
@@ -5441,6 +5442,55 @@ class DumpAIBasePlanCommandClass : public CommandClass
 };
 
 
+// The first snapshot_NNNN.map in the user directory that does not exist yet, or empty when all 10000 do.
+static std::string Next_Snapshot_Name(void)
+{
+	for (int number = 0; number < 10000; number++) {
+		char name[32];
+		std::snprintf(name, sizeof(name), "snapshot_%04d.map", number);
+		std::string const path = User_File_Write_Name(name);
+		if (!RawFileClass(path.c_str()).Is_Available()) {
+			return(path);
+		}
+	}
+	return(std::string());
+}
+
+
+class MapSnapshotCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("MapSnapshot");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Map Snapshot");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Saves the game as it stands as a map file, snapshot_NNNN.map in the user folder, for a map editor.");
+		}
+
+		virtual void Execute(void) const {
+			if (!Debug_Command_Allowed(Get_Display_Name())) {
+				return;
+			}
+			std::string const path = Next_Snapshot_Name();
+			if (path.empty()) {
+				Post_Player_Message("Map snapshot not saved: snapshot_0000.map to snapshot_9999.map all exist.", TICKS_PER_SECOND * 5);
+				return;
+			}
+			// Written as a single-player map, so the houses and the player's house are kept.
+			Write_Scenario_INI(path.c_str(), false);
+			DebugString("Map Snapshot: %s\n", path.c_str());
+			std::string const text = "Map snapshot saved as " + std::string(Base_Name(path)) + ".";
+			Post_Player_Message(text.c_str(), TICKS_PER_SECOND * 5);
+		}
+};
+
+
 class FollowCommandClass : public CommandClass
 {
 	public:
@@ -7246,6 +7296,7 @@ static void Init_Commands(void)
 	AllCommands.Add(new FollowCommandClass);
 	AllCommands.Add(new DumpTypesCommandClass);
 	AllCommands.Add(new DumpAIBasePlanCommandClass);
+	AllCommands.Add(new MapSnapshotCommandClass);
 	CommandClass * reloadcmd = new ReloadRulesCommandClass;
 	AllCommands.Add(reloadcmd);
 
