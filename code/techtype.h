@@ -1069,6 +1069,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The PCX picture drawn in place of the alternate cameo (Ares AltCameoPCX in the art).
 		std::string AltCameoPCX;
 
+		// The palette file the cameo and the alternate cameo are drawn with, or empty for CAMEO.PAL (Ares CameoPalette in the art).
+		std::string CameoPalette;
+
 		/*
 		 * Where this type's cameo sorts among the others of its kind on the sidebar, lowest
 		 * first.

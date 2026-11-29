@@ -143,6 +143,13 @@ ConvertClass * Custom_Palette_Drawer(std::string const & filename)
 }
 
 
+ConvertClass * Cameo_Palette_Drawer(std::string const & filename)
+{
+	ConvertClass * custom = Custom_Palette_Drawer(filename);
+	return(custom != NULL ? custom : CameoDrawer);
+}
+
+
 ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, int red, int green, int blue)
 {
 	if (filename.empty() || Scen == NULL || VisibleSurface == NULL) {

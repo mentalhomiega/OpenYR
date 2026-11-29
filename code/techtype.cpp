@@ -1961,6 +1961,8 @@ void TechnoTypeClass::Read_Art_INI(void)
 	CameoPCX = pcx;
 	ArtINI.Get_String(Graphic_Name(), "AltCameoPCX", "", pcx, sizeof(pcx));
 	AltCameoPCX = pcx;
+	ArtINI.Get_String(Graphic_Name(), "CameoPalette", "", pcx, sizeof(pcx));
+	CameoPalette = pcx;
 
 	// gamemd TechnoTypeClass::LoadFromINI (0x712170) reads Palette= into PaletteFile, a 0x20-byte buffer.
 	char palette[32];
@@ -2401,6 +2403,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsVehicleThiefAllowed);
 	stream.Serialize(IsCanBeDriven);
 	stream.Serialize(IsSensorWarn);
+	stream.Serialize(CameoPalette);
 	stream.Serialize(BuildTimeMultipleFactory);
 	stream.Serialize(BuildTimeSpeed);
 	stream.Serialize(BuildTimeCost);
