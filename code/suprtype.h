@@ -146,6 +146,9 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		// A PCX picture drawn as the sidebar cameo instead of the SidebarImage shape (Ares SidebarPCX).
 		std::string SidebarPCX;
 
+		// The palette file SidebarImage is drawn with, or empty for CAMEO.PAL (Ares SidebarPalette).
+		std::string SidebarPalette;
+
 		/*
 		 * If this super weapon stays switched on once fired and drains its charge back down
 		 * again rather than discharging in an instant, then this flag will be true. The

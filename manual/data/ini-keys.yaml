@@ -45244,6 +45244,23 @@ SidebarPCX:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+SidebarPalette:
+  key: SidebarPalette
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: SidebarPalette
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
 SidebarRows:
   key: SidebarRows
   scopes:

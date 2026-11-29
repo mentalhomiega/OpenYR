@@ -2493,6 +2493,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					name = SuperWeaponTypes[spc]->Full_Name();
 					shapefile = Get_Special_Cameo(spc);
 					pcx = PCX_Cameo(SuperWeaponTypes[spc]->SidebarPCX);
+					cameo_palette = SuperWeaponTypes[spc]->SidebarPalette;
 
 					production = true;
 					completed = PlayerPtr->SuperWeapon[spc]->Is_Charging() == false;

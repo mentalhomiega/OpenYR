@@ -178,6 +178,7 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AuxBuilding);
 	stream.Serialize(SidebarImage);
 	stream.Serialize(SidebarPCX);
+	stream.Serialize(SidebarPalette);
 	stream.Serialize(UseChargeDrain);
 	stream.Serialize(AIDefendAgainst);
 	stream.Serialize(IsPowered);
@@ -511,6 +512,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		char pcx[64];
 		ini.Get_String(IniName, "SidebarPCX", SidebarPCX.c_str(), pcx, sizeof(pcx));
 		SidebarPCX = pcx;
+		SidebarPalette = ini.Get_String(IniName, "SidebarPalette", SidebarPalette.c_str());
 
 		char fullname[_MAX_FNAME+_MAX_EXT];
 		_makepath(fullname, NULL, NULL, SidebarImage, ".SHP");
