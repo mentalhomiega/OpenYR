@@ -19,9 +19,9 @@
 70 own HARV 96 56
 300 sidecounters
 301 command ScreenCapture
-310 kill GAPOWR
+310 kill GAPOWR 1
 330 sidecounters
 331 command ScreenCapture
-340 kill HARV
+340 kill HARV 1
 380 sidecounters
 381 quit
