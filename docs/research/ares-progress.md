@@ -17,7 +17,7 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 684 (85.4%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 698 (87.1%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
@@ -41,6 +41,10 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Carryalls: Ares also refuses a vehicle with a parasite inside; that rule is not applied yet.
 - Drop pods: `[General]` `DropPodMinimum` and `DropPodMaximum` keep our defaults of 3 and 5 when unset, where the Ares page gives 0, so rules that set neither drop as before.
 - `PreImpactAnim.Moves`: the projectile takes the animation's position each frame and aims at its cell at the end; no stock animation moves, so the move itself needs a moving test animation.
+- Low-power wear (`Degrade.*`): the Ares page does not define low power, so any shortfall counts, as for the low-power warning. Each step is an ordinary unforced C4Warhead hit with no attacker, so armor and the Iron Curtain apply; both readings need a black-box check.
+- `SpyEffect.SabotageDelay`: the charge credits no one with the kill, and a structure that already carries a C4 keeps its timer.
+- `OverlayExplodeThreshold`: 0, the default, adds no check, so explosive overlays go off as in the stock game.
+- `Harvester.KickDelay`: only a written type value below 0 stops the wake-up; the `[General]` `SlaveMinerKickFrameDelay` keeps its stock meaning.
 - AutoRepel and PlayerAutoRepel: a civilian is an object of a `MultiplayPassive=yes` house, and it is "attacking" when its current target is an object of the scanning house or an ally. The Ares page defines neither, so both are our reading and need a black-box check.
 - Cursors: `UnitRepair` is not read, because which stock cursor its default `Repair` names under Ares needs a look at the real game.
 - `Damage.Deployed` keeps at least one point of damage, as `ProneDamage` does; whether Ares keeps that minimum needs a black-box check.
@@ -54,9 +58,9 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
 2. Weapons and warheads: `Wave.IsLaser`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`.
-4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Degrade.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.SabotageDelay`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
-5. Harvesters: `Harvester.KickDelay`, `Harvester.LongScan`, `Harvester.ShortScan`, `Harvester.ScanCorrection`, `Harvester.TooFarDistance`.
-6. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `ExplosionDamage`, `ExplosionWarhead`, `OverlayExplodeThreshold`, `Heal.*`.
+4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+5. Harvesters: none left.
+6. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `Heal.*`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
 8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`, `ClonedAs`.
 9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
@@ -152,6 +156,12 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares PreImpactAnim.Moves | `PreImpactAnim.Moves` | `ares-preimpact-moves.txt` | not built |
 | Read Ares HunterSeeker.EmergeSpeed per vehicle type, and the four other HunterSeeker.* keys, one commit each | `HunterSeeker.EmergeSpeed`, `.AscentSpeed`, `.DescentSpeed`, `.DetonateProximity`, `.DescendProximity` | `ares-hunter-seeker-keys.txt` (new `heights` step) | not built |
 | Read the Ares [General] DropPodMinimum, DropPodMaximum and DropPodTypes, one commit each | `DropPodMinimum`, `DropPodMaximum`, `DropPodTypes` | `ares-droppod-general.txt` | not built |
+| Fix a RelativeDamage hit with no percentage going on as a 1-point hit | `RelativeDamage.*` | `ares-relative-zero.txt` | not built |
+| Read Ares Harvester.LongScan, .ShortScan, .ScanCorrection, .TooFarDistance and .KickDelay, one commit each | `Harvester.*` | `tests/economyrules`, `ares-harvester-longscan.txt`, `ares-harvester-shortscan.txt`, `ares-harvester-toofar.txt`, `ares-harvester-kickdelay.txt` | not built |
+| Read Ares ExplosionDamage and ExplosionWarhead for tiberium chain reactions | `ExplosionDamage`, `ExplosionWarhead` | `ares-tiberium-explosion.txt` | not built |
+| Read Ares OverlayExplodeThreshold for explosive overlays | `OverlayExplodeThreshold` | `ares-overlay-explode-threshold.txt` | not built |
+| Read Ares SpyEffect.SabotageDelay for spied structures | `SpyEffect.SabotageDelay` | `spy-sabotage.txt` | not built |
+| Read Ares Degrade.Enabled, .Percentage, .AmountNormal, .AmountConsumer, .Amount and Degrades, one commit each | `Degrade.*`, `Degrades` | `tests/economyrules`, `ares-degrade.txt`, `ares-degrades-off.txt` | not built |
 
 ## Not yet built or tested
 
@@ -199,4 +209,11 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Waiting projectile (`BulletClass::AI`) | Waits for its animation, then goes off. | The follow and the retarget need `PreImpactAnim.Moves`; the NUKE warhead's NUKEBALL wait is unchanged. |
 | Hunter seeker flight (`FlyLocomotionClass`) | `[General]` `HunterSeeker*` values. | `Hunter_Seeker_Setting` returns the rules value: the type keys are -1. Stock rules have no hunter seeker. |
 | Drop pod squad (`SuperClass::Drop_Pods`) | Size from `DropPodInfantryMinimum/Maximum`, soldiers E1 or E2 at a coin flip. | The Ares names alias the same numbers and are not in the stock rules; with no `DropPodTypes` the parsed list is empty, so the same draws in the same order. |
+| Harvester ore scans (`UnitClass::Do_MISSION_HARVEST`, `SlaveManagerClass`) | `[General]` scan distances in leptons, divided to cells. | `EconomyRules::Harvester_Cells` divides the same value by 256 when the type key is -1, which no stock type writes. |
+| Refinery reach (`Do_MISSION_HARVEST`) | `ChronoHarvTooFarDistance` or `HarvesterTooFarDistance`. | The same pick, through `Type_Or_Rule` with an unset type key. |
+| Slave miner wake-up (`Should_Wake_Up`) | Idle longer than `SlaveMinerKickFrameDelay`. | `Kick_Due` compares the same way while `Harvester.KickDelay` is unwritten. |
+| Tiberium chain reaction (`AnimClass::Start`) | `TiberiumExplosionDamage` with the C4Warhead. | The tiberium keys are unset, so the same damage and warhead. |
+| Explosive overlay (`Explode_Barrel`) | Any blast sets it off. | The threshold check needs `OverlayExplodeThreshold` above 0. |
+| Spy effects (`Custom_Spy_Effect`) | No sabotage. | Needs `SpyEffect.Custom=yes` and a nonzero `SpyEffect.SabotageDelay`. |
+| House low power (`HouseClass::AI`) | `DamageTime` counts down and is never read. | It is read and reset only with `Degrade.Enabled=yes`. |
 | Target scan of civilians (`Passes_Before_Disguise_Roll`) | Passive houses' objects and insignificant units are refused. | `Is_Repelled_Civilian` is the last test of each condition and returns false with `AutoRepel` and `PlayerAutoRepel` off; it draws no random number. |
