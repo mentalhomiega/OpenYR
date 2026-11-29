@@ -235,6 +235,25 @@ void Test_Culling(void)
 }
 
 
+void Test_Weighted_Pick(void)
+{
+	std::vector<int> const even = {1, 1, 1};
+	Check(ObjectKeyRules::Weight_Total(even) == 3, "three weights of 1 make 3");
+	bool same = true;
+	for (int roll = 0; roll < 3; roll++) {
+		same = same && ObjectKeyRules::Weighted_Index(even, roll) == roll;
+	}
+	Check(same, "with every weight 1 the roll is the choice");
+
+	std::vector<int> const weighted = {2, 0, 1};
+	Check(ObjectKeyRules::Weight_Total(weighted) == 3, "a weight of 0 adds nothing");
+	Check(ObjectKeyRules::Weighted_Index(weighted, 0) == 0 && ObjectKeyRules::Weighted_Index(weighted, 1) == 0, "a weight of 2 takes two rolls");
+	Check(ObjectKeyRules::Weighted_Index(weighted, 2) == 2, "a weight of 0 is skipped");
+	Check(ObjectKeyRules::Weighted_Index(weighted, 3) == -1, "a roll past the total picks nothing");
+	Check(ObjectKeyRules::Weight_Total({0, -4}) == 0, "negative weights count as 0");
+}
+
+
 int main(void)
 {
 	Test_Survivors();
@@ -249,6 +268,7 @@ int main(void)
 	Test_Shut_Down();
 	Test_Cloning_Facility();
 	Test_Culling();
+	Test_Weighted_Pick();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

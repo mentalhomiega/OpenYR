@@ -132,6 +132,9 @@ class HouseTypeClass : public AbstractTypeClass
 		 */
 		bool IsMultiplayPassive;
 
+		// RandomSelectionWeight (Ares): this country's share of a random country pick among the Multiplay=yes ones; 0 never.
+		int RandomSelectionWeight;
+
 		// Degrades (Ares): 1 or 0 when written; -1 leaves low-power wear to all but MultiplayPassive countries.
 		int Degrades;
 

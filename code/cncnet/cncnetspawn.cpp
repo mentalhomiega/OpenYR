@@ -12,6 +12,7 @@
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnettext.h"
 #include "cncnet/spawnkeys.h"
+#include "objectkeyrules.h"
 #include "strutil.h"
 
 #include <algorithm>
@@ -89,8 +90,10 @@ int Spawn_Side(CnCNetMatchSeatType const & seat)
 
 
 CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & players, std::vector<int> const & sides,
-	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random)
+	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random,
+	std::vector<int> const & side_weights)
 {
+	int const weight_total = side_weights.size() == sides.size() ? ObjectKeyRules::Weight_Total(side_weights) : 0;
 	CnCNetMatchType match;
 	match.Seed = static_cast<int>(random() & 0x7FFFFFFF);
 	match.TunnelHost = tunnel_host;
@@ -113,7 +116,7 @@ CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & pl
 		if (spectator) {
 			seat.Team = -1;
 		} else if (seat.Side < 0 && !sides.empty()) {
-			seat.Side = sides[random() % sides.size()];
+			seat.Side = weight_total > 0 ? sides[ObjectKeyRules::Weighted_Index(side_weights, (int)(random() % (unsigned)weight_total))] : sides[random() % sides.size()];
 		}
 		seat.Color = player.Color;
 		for (int color = 0; seat.Color < 0 && color < colors; ++color) {

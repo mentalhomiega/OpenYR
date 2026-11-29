@@ -358,4 +358,28 @@ namespace ObjectKeyRules
 	{
 		return(facility && !ignored_factory && facility_naval == vehicle_naval && cloneable);
 	}
+
+	// The sum of the weights of a random pick (Ares RandomSelectionWeight), a weight below 0 counting as 0.
+	inline int Weight_Total(std::vector<int> const & weights)
+	{
+		int total = 0;
+		for (int weight : weights) {
+			total += std::max(weight, 0);
+		}
+		return(total);
+	}
+
+	// The choice a roll from 0 to Weight_Total less 1 lands on, each choice taking as many rolls as its weight, so with every
+	// weight 1 it is the roll itself and the draws of an unweighted pick stay the same. -1 for a roll outside that range.
+	inline int Weighted_Index(std::vector<int> const & weights, int roll)
+	{
+		for (size_t index = 0; index < weights.size(); index++) {
+			int const weight = std::max(weights[index], 0);
+			if (roll >= 0 && roll < weight) {
+				return((int)index);
+			}
+			roll -= weight;
+		}
+		return(-1);
+	}
 }

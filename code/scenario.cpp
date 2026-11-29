@@ -114,6 +114,7 @@
 #include "goptions.h"
 #include "hangwatch.h"
 #include "houstype.h"
+#include "objectkeyrules.h"
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -2828,13 +2829,16 @@ void Assign_Houses(void)
 //		DebugString( "Assigned ID of %i to %s\n", house, player->Name );
 	}
 
-	// A computer player is given one of the countries the lobby offers.
+	// A computer player is given one of the countries the lobby offers, by their selection weights (Ares).
 	DynamicVectorClass<HousesType> playable;
+	std::vector<int> weights;
 	for (int country = HOUSE_FIRST; country < HouseTypes.Count(); country++) {
 		if (HouseTypes[country]->IsMultiplay) {
 			playable.Add((HousesType)country);
+			weights.push_back(HouseTypes[country]->RandomSelectionWeight);
 		}
 	}
+	int const weight_total = ObjectKeyRules::Weight_Total(weights);
 
 	//------------------------------------------------------------------------
 	// Now assign computer players to the remaining houses.
@@ -2848,7 +2852,15 @@ void Assign_Houses(void)
 		int seatnum = i - Session.Players.Count();
 		NodeNameType * seat = seatnum < Session.Computers.Count() ? Session.Computers[seatnum] : NULL;
 
-		pref_house = playable.Count() > 0 ? playable[Random_Pick(0, playable.Count() - 1)] : HOUSE_FIRST;
+		// With every weight 1 the pick draws exactly as an unweighted one; with every weight 0 it is unweighted.
+		pref_house = HOUSE_FIRST;
+		if (playable.Count() > 0) {
+			if (weight_total > 0) {
+				pref_house = playable[ObjectKeyRules::Weighted_Index(weights, Random_Pick(0, weight_total - 1))];
+			} else {
+				pref_house = playable[Random_Pick(0, playable.Count() - 1)];
+			}
+		}
 		if (seat != NULL && seat->Player.House != -1) {
 			pref_house = (HousesType)seat->Player.House;
 		}

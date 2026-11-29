@@ -40305,6 +40305,23 @@ RandomRate:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+RandomSelectionWeight:
+  key: RandomSelectionWeight
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '1'
+      declared_in: HouseTypeClass
+      member: RandomSelectionWeight
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 Range:
   key: Range
   scopes:

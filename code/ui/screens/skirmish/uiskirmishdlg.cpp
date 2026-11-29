@@ -20,6 +20,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "houstype.h"
+#include "objectkeyrules.h"
 #include "language/language.h"
 #include "mapgen.h"
 #include "modlobby.h"
@@ -273,14 +274,18 @@ static void Seat_Players(UISkirmishState const & state)
 		int side = Slot_Side(state, state.Slots[0]);
 		if (side < 0) {
 			std::vector<int> sides;
+			std::vector<int> weights;
 			for (UISkirmishOption const & option : state.Sides) {
 				if (option.Value >= 0) {
 					sides.push_back(option.Value);
+					weights.push_back(option.Value < HouseTypes.Count() ? HouseTypes[option.Value]->RandomSelectionWeight : 1);
 				}
 			}
+			int const total = ObjectKeyRules::Weight_Total(weights);
 			if (!sides.empty()) {
+				// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
 				std::random_device source;
-				side = sides[source() % sides.size()];
+				side = total > 0 ? sides[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : sides[source() % sides.size()];
 			} else {
 				side = Session.House;
 			}
