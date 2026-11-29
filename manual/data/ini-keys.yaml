@@ -14322,6 +14322,23 @@ Degenerates:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+Degrade.Amount:
+  key: Degrade.Amount
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: DegradeAmount
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
 Degrade.AmountConsumer:
   key: Degrade.AmountConsumer
   scopes:
@@ -14379,6 +14396,20 @@ Degrade.Enabled:
 Degrade.Percentage:
   key: Degrade.Percentage
   scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: DegradePercentage
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
   - applies_to:
     - global rules
     file: rules.ini
@@ -14386,7 +14417,7 @@ Degrade.Percentage:
       kind: literal
       name: General
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '-1.0'
       declared_in: RulesClass

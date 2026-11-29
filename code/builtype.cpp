@@ -365,6 +365,8 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsRefinery(false),
 	IsRefineryUseStorage(false),
 	HarvesterScanCorrection(-1),
+	DegradePercentage(-1.0),
+	DegradeAmount(-1),
 	IsWeeder(false),
 	IsWeaponsFactory(false),
 	IsLaserFencePost(false),
@@ -1542,6 +1544,8 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsRefinery = ini.Get_Bool(Name(), "Refinery", IsRefinery);
 		IsRefineryUseStorage = ini.Get_Bool(Name(), "Refinery.UseStorage", IsRefineryUseStorage);
 		HarvesterScanCorrection = ini.Get_Int(Name(), "Harvester.ScanCorrection", HarvesterScanCorrection);
+		DegradePercentage = ini.Get_Float(Name(), "Degrade.Percentage", DegradePercentage);
+		DegradeAmount = ini.Get_Int(Name(), "Degrade.Amount", DegradeAmount);
 		PrismForwarding.Read(ini, Name());
 		IsWeaponsFactory = ini.Get_Bool(Name(), "WeaponsFactory", IsWeaponsFactory);
 		IsLaserFencePost = ini.Get_Bool(Name(), "LaserFencePost", IsLaserFencePost);
@@ -2742,6 +2746,8 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRefinery);
 	stream.Serialize(IsRefineryUseStorage);
 	stream.Serialize(HarvesterScanCorrection);
+	stream.Serialize(DegradePercentage);
+	stream.Serialize(DegradeAmount);
 	stream.Serialize(PrismForwarding);
 	stream.Serialize(IsWeeder);
 	stream.Serialize(IsWeaponsFactory);

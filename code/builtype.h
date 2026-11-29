@@ -720,6 +720,11 @@ class BuildingTypeClass : public TechnoTypeClass
 		// packs up to move there, below 0 for [General] SlaveMinerScanCorrection.
 		int HarvesterScanCorrection;
 
+		// Degrade.Percentage and Degrade.Amount (Ares): this structure's own low-power wear floor, as a share of its strength, and
+		// its hitpoints lost a step; each below 0 for the [General] value.
+		double DegradePercentage;
+		int DegradeAmount;
+
 		/*
 		 * If this building processes veins rather than tiberium, then this flag will be true.
 		 * It is the weed harvester's counterpart to a refinery.

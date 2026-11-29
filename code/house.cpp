@@ -4578,8 +4578,9 @@ void HouseClass::Degrade_Structures(void)
 	}
 	double const rule_floor = ProductionRules::Type_Or_Rule(Rule->DegradePercentage, Rule->ConditionYellow);
 	for (BuildingClass * building : owned) {
-		int damage = EconomyRules::Degrade_Amount(-1, building->Class->Power, Rule->DegradeAmountNormal, Rule->DegradeAmountConsumer);
-		if (building->IsActive && damage > 0 && building->Get_Health_Ratio() > rule_floor) {
+		int damage = EconomyRules::Degrade_Amount(building->Class->DegradeAmount, building->Class->Power, Rule->DegradeAmountNormal, Rule->DegradeAmountConsumer);
+		double const floor = ProductionRules::Type_Or_Rule(building->Class->DegradePercentage, rule_floor);
+		if (building->IsActive && damage > 0 && building->Get_Health_Ratio() > floor) {
 			building->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
 		}
 	}
