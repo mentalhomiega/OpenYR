@@ -31834,8 +31834,9 @@ LaserTrail.Types:
   scopes:
   - applies_to: *id001
     file: art.ini
-    section:
-      kind: image
+    section: &id076
+      kind: identifier
+      source: object-type
     value_type: laser trail type list
     status: generated
     _provenance:
@@ -31844,6 +31845,17 @@ LaserTrail.Types:
       member: LaserTrailTypes
       source: code/bullettype.cpp
       guard: null
+    read_from:
+    - file: art.ini
+      section:
+        kind: image
+      value_type: laser trail type list
+      applies_to: *id001
+    - file: art.ini
+      section: *id076
+      value_type: laser trail type list
+      applies_to: *id001
+    precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: BulletTypeClass
 LastMission:
   key: LastMission
@@ -33012,7 +33024,7 @@ LineMultiplier:
 LineTrailColor:
   key: LineTrailColor
   scopes:
-  - applies_to: &id076
+  - applies_to: &id077
     - AircraftType
     - AnimType
     - BuildingType
@@ -33041,7 +33053,7 @@ LineTrailColor:
 LineTrailColorDecrement:
   key: LineTrailColorDecrement
   scopes:
-  - applies_to: *id076
+  - applies_to: *id077
     file: art.ini
     section:
       kind: image
@@ -33671,10 +33683,10 @@ MCVDeploy:
 MCVRedeploys:
   key: MCVRedeploys
   scopes:
-  - applies_to: &id077
+  - applies_to: &id078
     - global rules
     file: rules.ini
-    section: &id078
+    section: &id079
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -33691,11 +33703,11 @@ MCVRedeploys:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id077
+      applies_to: *id078
     - file: rules.ini
-      section: *id078
+      section: *id079
       value_type: boolean
-      applies_to: *id077
+      applies_to: *id078
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 MMRampBase:
@@ -34130,10 +34142,10 @@ MaxLowPowerProductionSpeed:
 MaxMoney:
   key: MaxMoney
   scopes:
-  - applies_to: &id079
+  - applies_to: &id080
     - global rules
     file: rules.ini
-    section: &id080
+    section: &id081
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -34150,11 +34162,11 @@ MaxMoney:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id079
+      applies_to: *id080
     - file: rules.ini
-      section: *id080
+      section: *id081
       value_type: integer
-      applies_to: *id079
+      applies_to: *id080
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 MaxNumberOccupants:
@@ -34802,10 +34814,10 @@ MessageTextColor:
 MetallicDebris:
   key: MetallicDebris
   scopes:
-  - applies_to: &id081
+  - applies_to: &id082
     - global rules
     file: rules.ini
-    section: &id082
+    section: &id083
       kind: literal
       name: General
     value_type: typelist
@@ -34822,11 +34834,11 @@ MetallicDebris:
         kind: literal
         name: AudioVisual
       value_type: typelist
-      applies_to: *id081
+      applies_to: *id082
     - file: rules.ini
-      section: *id082
+      section: *id083
       value_type: typelist
-      applies_to: *id081
+      applies_to: *id082
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Meteorites:
@@ -35835,10 +35847,10 @@ Mods:
 Money:
   key: Money
   scopes:
-  - applies_to: &id083
+  - applies_to: &id084
     - global rules
     file: rules.ini
-    section: &id084
+    section: &id085
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -35855,11 +35867,11 @@ Money:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id083
+      applies_to: *id084
     - file: rules.ini
-      section: *id084
+      section: *id085
       value_type: integer
-      applies_to: *id083
+      applies_to: *id084
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Money.Amount:
@@ -36165,10 +36177,10 @@ MovieVolume:
 MultiEngineer:
   key: MultiEngineer
   scopes:
-  - applies_to: &id085
+  - applies_to: &id086
     - global rules
     file: rules.ini
-    section: &id086
+    section: &id087
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -36185,11 +36197,11 @@ MultiEngineer:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id085
+      applies_to: *id086
     - file: rules.ini
-      section: *id086
+      section: *id087
       value_type: boolean
-      applies_to: *id085
+      applies_to: *id086
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 MultiMCV:
@@ -36816,7 +36828,7 @@ NSGates:
 Name:
   key: Name
   scopes:
-  - applies_to: &id101
+  - applies_to: &id102
     - AITriggerType
     - AircraftType
     - AnimType
@@ -37184,7 +37196,7 @@ NewTheater:
     level: ObjectTypeClass
   - applies_to: *id009
     file: art.ini
-    section: &id087
+    section: &id088
       kind: identifier
       source: object-type
     value_type: boolean
@@ -37203,7 +37215,7 @@ NewTheater:
       value_type: boolean
       applies_to: *id009
     - file: art.ini
-      section: *id087
+      section: *id088
       value_type: boolean
       applies_to: *id009
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -39461,10 +39473,10 @@ ParaDrop.Types:
 Parachute:
   key: Parachute
   scopes:
-  - applies_to: &id088
+  - applies_to: &id089
     - global rules
     file: rules.ini
-    section: &id089
+    section: &id090
       kind: literal
       name: General
     value_type: class
@@ -39481,11 +39493,11 @@ Parachute:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id088
+      applies_to: *id089
     - file: rules.ini
-      section: *id089
+      section: *id090
       value_type: class
-      applies_to: *id088
+      applies_to: *id089
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Parachute.Anim:
@@ -48618,10 +48630,10 @@ ShadowCaster:
 ShadowGrow:
   key: ShadowGrow
   scopes:
-  - applies_to: &id090
+  - applies_to: &id091
     - global rules
     file: rules.ini
-    section: &id091
+    section: &id092
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -48638,11 +48650,11 @@ ShadowGrow:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id090
+      applies_to: *id091
     - file: rules.ini
-      section: *id091
+      section: *id092
       value_type: boolean
-      applies_to: *id090
+      applies_to: *id091
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 ShadowIndex:
@@ -49695,10 +49707,10 @@ ShorePieces:
 ShortGame:
   key: ShortGame
   scopes:
-  - applies_to: &id092
+  - applies_to: &id093
     - global rules
     file: rules.ini
-    section: &id093
+    section: &id094
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -49715,11 +49727,11 @@ ShortGame:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id092
+      applies_to: *id093
     - file: rules.ini
-      section: *id093
+      section: *id094
       value_type: boolean
-      applies_to: *id092
+      applies_to: *id093
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 ShouldFogRemove:
@@ -55643,10 +55655,10 @@ SuperWeapons:
 SuperWeaponsAllowed:
   key: SuperWeaponsAllowed
   scopes:
-  - applies_to: &id094
+  - applies_to: &id095
     - global rules
     file: rules.ini
-    section: &id095
+    section: &id096
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -55663,11 +55675,11 @@ SuperWeaponsAllowed:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id094
+      applies_to: *id095
     - file: rules.ini
-      section: *id095
+      section: *id096
       value_type: boolean
-      applies_to: *id094
+      applies_to: *id095
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 SuppressReflectDamage:
@@ -56644,10 +56656,10 @@ TechLevel:
       source: code/teamtype.cpp
       guard: null
     level: TeamTypeClass
-  - applies_to: &id096
+  - applies_to: &id097
     - global rules
     file: rules.ini
-    section: &id097
+    section: &id098
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -56664,11 +56676,11 @@ TechLevel:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id096
+      applies_to: *id097
     - file: rules.ini
-      section: *id097
+      section: *id098
       value_type: integer
-      applies_to: *id096
+      applies_to: *id097
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   - applies_to:
@@ -57121,7 +57133,7 @@ Theater:
     level: ObjectTypeClass
   - applies_to: *id009
     file: art.ini
-    section: &id098
+    section: &id099
       kind: identifier
       source: object-type
     value_type: boolean
@@ -57140,7 +57152,7 @@ Theater:
       value_type: boolean
       applies_to: *id009
     - file: art.ini
-      section: *id098
+      section: *id099
       value_type: boolean
       applies_to: *id009
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -57510,10 +57522,10 @@ TiberiumExplosive:
 TiberiumGrows:
   key: TiberiumGrows
   scopes:
-  - applies_to: &id099
+  - applies_to: &id100
     - global rules
     file: rules.ini
-    section: &id100
+    section: &id101
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -57530,11 +57542,11 @@ TiberiumGrows:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id099
+      applies_to: *id100
     - file: rules.ini
-      section: *id100
+      section: *id101
       value_type: boolean
-      applies_to: *id099
+      applies_to: *id100
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   - applies_to:
@@ -59298,7 +59310,7 @@ UC.PassThrough:
 UIName:
   key: UIName
   scopes:
-  - applies_to: *id101
+  - applies_to: *id102
     file: rules.ini
     section:
       kind: identifier
@@ -59554,10 +59566,10 @@ UnitActionLines:
 UnitCount:
   key: UnitCount
   scopes:
-  - applies_to: &id102
+  - applies_to: &id103
     - global rules
     file: rules.ini
-    section: &id103
+    section: &id104
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -59574,11 +59586,11 @@ UnitCount:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id102
+      applies_to: *id103
     - file: rules.ini
-      section: *id103
+      section: *id104
       value_type: integer
-      applies_to: *id102
+      applies_to: *id103
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 UnitCrateType:
@@ -60004,7 +60016,7 @@ UseIonStorms:
 UseLineTrail:
   key: UseLineTrail
   scopes:
-  - applies_to: *id076
+  - applies_to: *id077
     file: art.ini
     section:
       kind: image
@@ -61706,7 +61718,7 @@ Volume:
 Voxel:
   key: Voxel
   scopes:
-  - applies_to: *id076
+  - applies_to: *id077
     file: art.ini
     section:
       kind: image
@@ -61896,10 +61908,10 @@ VoxelSpecularStrength:
 Wake:
   key: Wake
   scopes:
-  - applies_to: &id104
+  - applies_to: &id105
     - global rules
     file: rules.ini
-    section: &id105
+    section: &id106
       kind: literal
       name: General
     value_type: class
@@ -61916,11 +61928,11 @@ Wake:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id104
+      applies_to: *id105
     - file: rules.ini
-      section: *id105
+      section: *id106
       value_type: class
-      applies_to: *id104
+      applies_to: *id105
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 WalkFrames:

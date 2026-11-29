@@ -293,8 +293,12 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		AnimRate = ArtINI.Get_Int(Graphic_Name(), "AnimRate", AnimRate);
 
 		IsAnimPalette = ArtINI.Get_Bool(Graphic_Name(), "AnimPalette", IsAnimPalette);
-		char const * const art_section = Graphic_Name()[0] != 0 ? Graphic_Name() : Name();
-		LaserTrailTypes = Get_Laser_Trail_Type_List(ArtINI, art_section, "LaserTrail.Types", LaserTrailTypes);
+		// A projectile without an Image key keeps its art under its own name.
+		if (Graphic_Name()[0] != 0) {
+			LaserTrailTypes = Get_Laser_Trail_Type_List(ArtINI, Graphic_Name(), "LaserTrail.Types", LaserTrailTypes);
+		} else {
+			LaserTrailTypes = Get_Laser_Trail_Type_List(ArtINI, Name(), "LaserTrail.Types", LaserTrailTypes);
+		}
 
 		if (!IsInvisible) {
 			Fetch_Normal_Image();

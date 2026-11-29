@@ -7,4 +7,4 @@ when_omitted:
   value: "none"
 ---
 
-Write the [land type](/enums/land-type/) names: `Clear`, `Road`, `Water`, `Rock`, `Wall`, `Tiberium`, `Beach`, `Rough`, `Ice`, `Railroad`, `Tunnel` and `Weeds`. The land type is that of the object's cell, also for an aircraft in the air. See [Discard conditions](/systems/attached-effect-types/#discard-conditions).
+Write the [land type](/reference/enums/land-type/) names: `Clear`, `Road`, `Water`, `Rock`, `Wall`, `Tiberium`, `Beach`, `Rough`, `Ice`, `Railroad`, `Tunnel` and `Weeds`. The land type is that of the object's cell, also for an aircraft in the air. See [Discard conditions](/systems/attached-effect-types/#discard-conditions).
