@@ -20,6 +20,7 @@
 #include "timer.h"
 
 #include <memory>
+#include <string>
 #include <vector>
 
 template<class T> class DynamicVectorClass;

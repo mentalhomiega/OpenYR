@@ -24,6 +24,7 @@
 #include "laser.h"
 #include "objectkeyrules.h"
 #include "radbeam.h"
+#include "_rules.h"
 #include "rules.h"
 #include "voc.h"
 #include "weapon.h"

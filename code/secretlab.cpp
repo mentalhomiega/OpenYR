@@ -19,6 +19,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "infatype.h"
+#include "_rules.h"
 #include "rules.h"
 #include "techtype.h"
 #include "unittype.h"
