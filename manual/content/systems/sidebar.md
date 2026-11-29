@@ -34,10 +34,13 @@ keys:
   - SuperWeaponSidebar.TopPCX
   - SuperWeaponSidebarKeysEnabled
   - ToggleSuperWeaponSidebarKeyEnabled
+  - ShowSidebarCounters
   - PowerDelta.Show
+  - PowerDelta.Force
   - PowerDelta.ConditionYellow
   - PowerDelta.ConditionRed
   - HarvesterCounter.Show
+  - HarvesterCounter.Force
   - HarvesterCounter.Label
   - HarvesterCounter.ConditionYellow
   - HarvesterCounter.ConditionRed
@@ -296,11 +299,11 @@ With [`SuperWeaponSidebarKeysEnabled=yes`](/keys/superweaponsidebarkeysenabled/)
 
 ## The power and harvester counters
 
-Two optional readouts show beside the credits. Both are off until UIMD.INI turns them on in `[Sidebar]`, and neither is drawn for an observer or while the sidebar is closed. In the classic interface they are printed at the two ends of the credit readout, power at the left and harvesters at the right. In the modern interface they are printed along the bottom of the radar pane, power at the left and harvesters at the right.
+Two optional readouts show beside the credits. Both are off until the player turns on [`ShowSidebarCounters`](/keys/showsidebarcounters/) or a mod forces them, and neither is drawn for an observer or while the sidebar is closed. With the option on, a counter shows unless UIMD.INI says `PowerDelta.Show=no` or `HarvesterCounter.Show=no` for it. [`PowerDelta.Force=yes`](/keys/powerdelta.force/) and [`HarvesterCounter.Force=yes`](/keys/harvestercounter.force/) show a counter whatever the option and `Show` say; they go in `[Sidebar]` of UIMD.INI, of the rules file or a mod's rules overlay, or of a map. Phobos shows a counter for every player when `Show=yes`; here `Show` only allows it. In the classic interface they are printed at the two ends of the credit readout, power at the left and harvesters at the right. In the modern interface they are printed along the bottom of the radar pane, power at the left and harvesters at the right.
 
-[`PowerDelta.Show=yes`](/keys/powerdelta.show/) shows the power the local player makes minus the power its structures use, with a plus sign when it is zero or more. The number is green while the power used is no more than [`PowerDelta.ConditionYellow`](/keys/powerdelta.conditionyellow/) of the power made, yellow above that, and red above [`PowerDelta.ConditionRed`](/keys/powerdelta.conditionred/). It is yellow when nothing is made and nothing is used, and grey while a power blackout is running.
+The power counter shows the power the local player makes minus the power its structures use, with a plus sign when it is zero or more. The number is green while the power used is no more than [`PowerDelta.ConditionYellow`](/keys/powerdelta.conditionyellow/) of the power made, yellow above that, and red above [`PowerDelta.ConditionRed`](/keys/powerdelta.conditionred/). It is yellow when nothing is made and nothing is used, and grey while a power blackout is running.
 
-[`HarvesterCounter.Show=yes`](/keys/harvestercounter.show/) shows the harvesters at work and all harvesters as `active/total`, after the text of [`HarvesterCounter.Label`](/keys/harvestercounter.label/) when it is set. The count covers the player's vehicles whose type has [`Harvester=yes`](/keys/harvester/) or [`Enslaves=`](/keys/enslaves/). One is at work while its mission is harvest, return, unload, move or enter, and the count is taken twice a second. The number is red when the harvesters at work are [`HarvesterCounter.ConditionRed`](/keys/harvestercounter.conditionred/) of the total or fewer, yellow when they are [`HarvesterCounter.ConditionYellow`](/keys/harvestercounter.conditionyellow/) of the total or fewer, and green otherwise.
+The harvester counter shows the harvesters at work and all harvesters as `active/total`, after the text of [`HarvesterCounter.Label`](/keys/harvestercounter.label/) when it is set. The count covers the player's vehicles whose type has [`Harvester=yes`](/keys/harvester/) or [`Enslaves=`](/keys/enslaves/). One is at work while its mission is harvest, return, unload, move or enter, and the count is taken twice a second. The number is red when the harvesters at work are [`HarvesterCounter.ConditionRed`](/keys/harvestercounter.conditionred/) of the total or fewer, yellow when they are [`HarvesterCounter.ConditionYellow`](/keys/harvestercounter.conditionyellow/) of the total or fewer, and green otherwise.
 
 ## The command bar
 

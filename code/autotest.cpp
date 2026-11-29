@@ -8841,6 +8841,14 @@ static void Defencerange_Step(StepType const & step)
 }
 
 
+// sidebarcounters <0|1>: turns the Show power and harvester counters option off or on, as the options screen does.
+static void Sidebarcounters_Step(StepType const & step)
+{
+	Options.ShowSidebarCounters = step.Argument_Int() != 0;
+	DebugString("AUTOTEST sidebarcounters %d\n", (int)Options.ShowSidebarCounters);
+}
+
+
 // scriptzoom: the zoom on screen, the map pixels the view shows at it, and whether a scene holds the player's zoom.
 static void Scriptzoom_Step(StepType const &)
 {
@@ -9864,6 +9872,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"scriptedzoom", Scriptedzoom_Step},
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
+		{"sidebarcounters", Sidebarcounters_Step},
 		{"scriptzoom", Scriptzoom_Step},
 		{"statedump", Statedump_Step},
 		{"typecrc", Typecrc_Step},

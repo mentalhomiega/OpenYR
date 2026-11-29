@@ -1797,6 +1797,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Classic_Game_Speeds(bool on) override { Calls.push_back(on ? "classic speeds on" : "classic speeds off"); }
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
 		virtual void Set_Flat_Placement_Grid(bool on) override { Calls.push_back(on ? "flat grid on" : "flat grid off"); }
+		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
 		virtual void Set_Combat_Selection_First(bool on) override { Calls.push_back(on ? "combat first on" : "combat first off"); }
 		virtual void Set_Sidebar_Sorting(bool on) override { Calls.push_back(on ? "sorting on" : "sorting off"); }
 		virtual void Set_Autosave_Interval(int frames) override { Calls.push_back("autosave " + std::to_string(frames)); }
@@ -1907,6 +1908,26 @@ void Test_Game_Controls_Presenter(void)
 		Drive(presenter, "combatfirst", 0);
 		Drive(presenter, "ok");
 		Check(service.Joined().find("flat grid off; combat first off; save") != std::string::npos, "accepting applies the flat placement grid and combat selection switches");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(!presenter.State.ShowSidebarCounters, "the sidebar counters start off");
+		Drive(presenter, "sidebarcounters", 1);
+		Check(presenter.State.ShowSidebarCounters && service.Calls.empty(), "the sidebar counters switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("sidebar counters on; save") != std::string::npos, "accepting applies the sidebar counters switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.ShowSidebarCounters = true;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(!presenter.State.ShowSidebarCounters, "reset to defaults turns the sidebar counters off");
 	}
 
 	{

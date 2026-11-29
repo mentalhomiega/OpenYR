@@ -585,6 +585,10 @@ class RulesClass
 		bool IsSuperBarKeys;
 		bool IsSuperBarToggleKey;
 
+		// [Sidebar] PowerDelta.Force and HarvesterCounter.Force in the rules or a map's rule overrides: the counter shows whatever the player's option says.
+		bool IsPowerDeltaForced;
+		bool IsHarvesterCounterForced;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 

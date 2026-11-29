@@ -150,13 +150,17 @@ class UIControlsClass
 		bool IsSuperBar = false;
 		SuperBarLayoutType SuperBarLayout;
 
-		// The power surplus and harvester counters near the credits, both off by default. A counter turns
-		// yellow, then red, as its fraction passes the condition: the power used over the power made for
-		// the power counter (above), and the harvesters at work over all harvesters for the other (at or below).
-		bool IsPowerDeltaShown = false;
+		// The power surplus and harvester counters near the credits. A counter is on screen when the player's
+		// ShowSidebarCounters option is on and the file allows it (Show, yes unless the file says no), or when the
+		// file forces it (Force, no by default), whatever the option says. A counter turns yellow, then red, as its
+		// fraction passes the condition: the power used over the power made for the power counter (above), and the
+		// harvesters at work over all harvesters for the other (at or below).
+		bool IsPowerDeltaAllowed = true;
+		bool IsPowerDeltaForced = false;
 		double PowerDeltaYellow = 0.75;
 		double PowerDeltaRed = 1.0;
-		bool IsHarvesterCounterShown = false;
+		bool IsHarvesterCounterAllowed = true;
+		bool IsHarvesterCounterForced = false;
 		std::string HarvesterCounterLabel;
 		double HarvesterCounterYellow = 0.99;
 		double HarvesterCounterRed = 0.5;

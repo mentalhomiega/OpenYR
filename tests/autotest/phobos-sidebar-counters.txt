@@ -1,12 +1,13 @@
-; The power surplus and harvester counters beside the credits. The overlay phobos-sidebar-counters-uimd.ini turns both on. The
-; player gets a power plant (GAPOWR), a barracks (GAPILE, which uses power) and a War Miner, then loses the plant.
-; Expected, from the sidecounters lines: at frame 60 the power counter shows the plant's surplus after the barracks and refinery use,
-; with a plus sign and green while the use is at most 75% of the output; the harvester counter shows 0/0 in red (no miner yet). At
-; frame 300 the harvester counter shows 1/1 in green while the miner works, or 0/1 in red when it idles. After the plant is killed
+; The power surplus and harvester counters beside the credits. They are off unless the player turns on the Show power and harvester counters option
+; (sidebarcounters 1) or a mod forces them. The overlay phobos-sidebar-counters-uimd.ini only sets the harvester colour condition, so the
+; mod says nothing about showing them. The player gets a power plant (GAPOWR), a barracks (GAPILE, which uses power) and a War Miner, then loses the plant.
+; Expected, from the sidecounters lines: at frame 61 (option off, no force) no counter line. At frame 64 (option on) both counters: power with a plus sign
+; and green while the use is at most 75% of the output, harvesters 0/0 in red (no miner yet). The windowshot at frame 66 shows them in the modern sidebar.
+; At frame 300 the harvester counter shows 1/1 in green while the miner works, or 0/1 in red when it idles. After the plant is killed
 ; (frame 330) the power counter shows a negative number in red. After the miner is killed (frame 380) the harvester counter shows 0/0.
-; The ScreenCapture lines write pictures to look at: in the classic interface the numbers sit at the left and right ends of the
-; credit strip, in the modern one along the bottom of the radar.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-sidebar-counters.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +sidecounter|Exception"
+; Then the mod's UIMD.INI says Show=no (frame 392: no counter line, the option on is not enough), adds Force=yes (frame 395: both shown), the option
+; goes off (frame 398: both still shown), the force goes off with Show=yes (frame 401: none), and a rules overlay forces the power counter (frame 404: power only).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/phobos-sidebar-counters.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +(sidecounter|sidebarcounters|frame \d+: log)|Exception"
 ; Run, modern: the same with -Settings "[Options]`r`nInterfaceStyle=Modern"
 10 uimd phobos-sidebar-counters-uimd.ini
 30 reveal
@@ -14,8 +15,12 @@
 40 own GAPOWR 91 40
 41 own GAPILE 91 46
 50 own GAREFN 91 52
-60 sidecounters
-61 command ScreenCapture
+60 log case 1: option off, no force
+61 sidecounters
+62 sidebarcounters 1
+63 log case 2: option on, the mod names no Show key
+64 sidecounters
+66 windowshot phobos-sidebar-counters-modern
 70 own HARV 96 56
 300 sidecounters
 301 command ScreenCapture
@@ -24,4 +29,19 @@
 331 command ScreenCapture
 340 kill HARV 1
 380 sidecounters
-381 quit
+390 uimd phobos-sidebar-counters-deny-uimd.ini
+391 log case 3: option on, Show=no
+392 sidecounters
+393 uimd phobos-sidebar-counters-force-uimd.ini
+394 log case 4: option on, Show=no and Force=yes
+395 sidecounters
+396 sidebarcounters 0
+397 log case 5: option off, Force=yes
+398 sidecounters
+399 uimd phobos-sidebar-counters-unforce-uimd.ini
+400 log case 6: option off, Show=yes, no force
+401 sidecounters
+402 rules phobos-sidebar-counters-rules.ini
+403 log case 7: option off, rules force the power counter
+404 sidecounters
+405 quit

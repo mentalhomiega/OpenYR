@@ -92,10 +92,12 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	SuperBarLayout.Max = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.Max", SuperBarLayout.Max);
 	SuperBarLayout.MaxColumns = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.MaxColumns", SuperBarLayout.MaxColumns);
 
-	IsPowerDeltaShown = ini.Get_Bool(SIDEBAR, "PowerDelta.Show", IsPowerDeltaShown);
+	IsPowerDeltaAllowed = ini.Get_Bool(SIDEBAR, "PowerDelta.Show", IsPowerDeltaAllowed);
+	IsPowerDeltaForced = ini.Get_Bool(SIDEBAR, "PowerDelta.Force", IsPowerDeltaForced);
 	PowerDeltaYellow = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionYellow", PowerDeltaYellow);
 	PowerDeltaRed = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionRed", PowerDeltaRed);
-	IsHarvesterCounterShown = ini.Get_Bool(SIDEBAR, "HarvesterCounter.Show", IsHarvesterCounterShown);
+	IsHarvesterCounterAllowed = ini.Get_Bool(SIDEBAR, "HarvesterCounter.Show", IsHarvesterCounterAllowed);
+	IsHarvesterCounterForced = ini.Get_Bool(SIDEBAR, "HarvesterCounter.Force", IsHarvesterCounterForced);
 	HarvesterCounterLabel = ini.Get_String(SIDEBAR, "HarvesterCounter.Label", HarvesterCounterLabel.c_str());
 	HarvesterCounterYellow = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionYellow", HarvesterCounterYellow);
 	HarvesterCounterRed = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionRed", HarvesterCounterRed);

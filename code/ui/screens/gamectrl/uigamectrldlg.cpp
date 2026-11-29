@@ -120,6 +120,11 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.FlatPlacementGrid = on;
 		}
 
+		virtual void Set_Show_Sidebar_Counters(bool on) override
+		{
+			Options.ShowSidebarCounters = on;
+		}
+
 		virtual void Set_Combat_Selection_First(bool on) override
 		{
 			Options.CombatSelectionFirst = on;
@@ -218,6 +223,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.SimulateUnfocused = Options.SimulateWhileUnfocused;
 	state.AircraftBodyPick = Options.AircraftBodyPick;
 	state.FlatPlacementGrid = Options.FlatPlacementGrid;
+	state.ShowSidebarCounters = Options.ShowSidebarCounters;
 	state.CombatSelectionFirst = Options.CombatSelectionFirst;
 	state.SidebarSorting = Options.SidebarSorting;
 	state.DebugMode = Options.DebugMode;

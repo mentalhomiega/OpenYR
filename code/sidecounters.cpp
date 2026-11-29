@@ -18,6 +18,9 @@
 #include "globals.h"
 #include "house.h"
 #include "hud.h"
+#include "_rules.h"
+#include "goptions.h"
+#include "rules.h"
 #include "scheme.h"
 #include "sidebar.h"
 #include "stimer.h"
@@ -53,6 +56,18 @@ struct CountedType
 
 CountedType Counted;
 int LastHarvesterFrame = -TICKS_PER_SECOND;
+
+
+// Is the counter on screen? The option shows it unless the file said no, and a force shows it whatever either says.
+bool Counter_Shown(int which)
+{
+	if (Rule == NULL) {
+		return(false);
+	}
+	bool const forced = which == 0 ? (UIControls.IsPowerDeltaForced || Rule->IsPowerDeltaForced) : (UIControls.IsHarvesterCounterForced || Rule->IsHarvesterCounterForced);
+	bool const allowed = which == 0 ? UIControls.IsPowerDeltaAllowed : UIControls.IsHarvesterCounterAllowed;
+	return(forced || (Options.ShowSidebarCounters && allowed));
+}
 
 
 bool Counters_Apply(void)
@@ -156,10 +171,10 @@ void Print_Counter(Surface & surface, Rect const & clip, Point2D const & at, boo
 
 void Print_Counters(Surface & surface, Rect const & clip, Rect const & strip)
 {
-	if (UIControls.IsPowerDeltaShown) {
+	if (Counter_Shown(0)) {
 		Print_Counter(surface, clip, Point2D(strip.X + 4, strip.Y), false, Power_Text(Counted), Power_Color(Counted));
 	}
-	if (UIControls.IsHarvesterCounterShown) {
+	if (Counter_Shown(1)) {
 		Print_Counter(surface, clip, Point2D(strip.X + strip.Width - 4, strip.Y), true, Harvester_Text(Counted), Harvester_Color(Counted));
 	}
 }
@@ -169,7 +184,16 @@ void Print_Counters(Surface & surface, Rect const & clip, Rect const & strip)
 
 bool Sidebar_Counters_Update(void)
 {
-	if ((!UIControls.IsPowerDeltaShown && !UIControls.IsHarvesterCounterShown) || !Counters_Apply()) {
+	// A counter that was just turned on or off needs the strip drawn again, and a harvester count taken at once.
+	static bool WasShown[2] = {false, false};
+	bool const shown[2] = {Counter_Shown(0), Counter_Shown(1)};
+	bool const switched = shown[0] != WasShown[0] || shown[1] != WasShown[1];
+	if (shown[1] && !WasShown[1]) {
+		LastHarvesterFrame = -TICKS_PER_SECOND;
+	}
+	WasShown[0] = shown[0];
+	WasShown[1] = shown[1];
+	if ((!shown[0] && !shown[1] && !switched) || !Counters_Apply()) {
 		return(false);
 	}
 
@@ -177,15 +201,15 @@ bool Sidebar_Counters_Update(void)
 	Counted.Output = PlayerPtr->Power_Output();
 	Counted.Drain = PlayerPtr->Power_Drain();
 	Counted.IsBlackout = PlayerPtr->Is_Power_Blackout();
-	if (UIControls.IsHarvesterCounterShown && Frame - LastHarvesterFrame >= TICKS_PER_SECOND / 2) {
+	if (shown[1] && Frame - LastHarvesterFrame >= TICKS_PER_SECOND / 2) {
 		LastHarvesterFrame = Frame;
 		Count_Harvesters(Counted.Active, Counted.Total);
 	}
 
-	if (UIControls.IsPowerDeltaShown && (Power_Text(Counted) != Power_Text(before) || Power_Color(Counted) != Power_Color(before))) {
+	if (switched || (shown[0] && (Power_Text(Counted) != Power_Text(before) || Power_Color(Counted) != Power_Color(before)))) {
 		return(true);
 	}
-	return(UIControls.IsHarvesterCounterShown && (Harvester_Text(Counted) != Harvester_Text(before) || Harvester_Color(Counted) != Harvester_Color(before)));
+	return(shown[1] && (Harvester_Text(Counted) != Harvester_Text(before) || Harvester_Color(Counted) != Harvester_Color(before)));
 }
 
 
@@ -210,12 +234,12 @@ void Sidebar_Counters_Draw_Panel(Surface & surface)
 
 bool Sidebar_Counter_Text(int which, std::string & text, std::string & colour)
 {
-	if (which == 0 && UIControls.IsPowerDeltaShown) {
+	if (which == 0 && Counter_Shown(0)) {
 		text = Power_Text(Counted);
 		colour = Colour_Name(Power_Color(Counted));
 		return(true);
 	}
-	if (which == 1 && UIControls.IsHarvesterCounterShown) {
+	if (which == 1 && Counter_Shown(1)) {
 		text = Harvester_Text(Counted);
 		colour = Colour_Name(Harvester_Color(Counted));
 		return(true);

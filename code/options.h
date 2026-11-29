@@ -261,6 +261,9 @@ class OptionsClass {
 		// Are the building placement squares drawn flat, at the height of the square under the pointer? Only the modern interface style does so.
 		bool FlatPlacementGrid;
 
+		// Does the sidebar show the power surplus and harvester counters? A mod's UIMD.INI, or the rules, can force either on.
+		bool ShowSidebarCounters;
+
 		/*
 		 * If true, a solo or skirmish game keeps running, silent and without input, while
 		 * another program has the focus.

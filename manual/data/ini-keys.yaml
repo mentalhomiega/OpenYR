@@ -26987,6 +26987,39 @@ HarvesterCounter.ConditionYellow:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+HarvesterCounter.Force:
+  key: HarvesterCounter.Force
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsHarvesterCounterForced
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: IsHarvesterCounterForced
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 HarvesterCounter.Label:
   key: HarvesterCounter.Label
   scopes:
@@ -27019,7 +27052,7 @@ HarvesterCounter.Show:
     _provenance:
       default_candidate: null
       declared_in: UIControlsClass
-      member: IsHarvesterCounterShown
+      member: IsHarvesterCounterAllowed
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
@@ -42899,6 +42932,39 @@ PowerDelta.ConditionYellow:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+PowerDelta.Force:
+  key: PowerDelta.Force
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsPowerDeltaForced
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UIControlsClass
+      member: IsPowerDeltaForced
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 PowerDelta.Show:
   key: PowerDelta.Show
   scopes:
@@ -42913,7 +42979,7 @@ PowerDelta.Show:
     _provenance:
       default_candidate: null
       declared_in: UIControlsClass
-      member: IsPowerDeltaShown
+      member: IsPowerDeltaAllowed
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
@@ -52094,6 +52160,24 @@ ShowOccupantPips:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+ShowSidebarCounters:
+  key: ShowSidebarCounters
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: ShowSidebarCounters
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 ShowSummary:
   key: ShowSummary
   scopes:

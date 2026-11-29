@@ -480,6 +480,8 @@ RulesClass::RulesClass(void) :
 	IsSuperBarAllowByDefault(true),
 	IsSuperBarKeys(false),
 	IsSuperBarToggleKey(false),
+	IsPowerDeltaForced(false),
+	IsHarvesterCounterForced(false),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1431,6 +1433,8 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	// The superweapon sidebar's hotkey switches sit in their own section but belong with its other keys.
 	IsSuperBarKeys = ini.Get_Bool("GlobalControls", "SuperWeaponSidebarKeysEnabled", IsSuperBarKeys);
 	IsSuperBarToggleKey = ini.Get_Bool("GlobalControls", "ToggleSuperWeaponSidebarKeyEnabled", IsSuperBarToggleKey);
+	IsPowerDeltaForced = ini.Get_Bool("Sidebar", "PowerDelta.Force", IsPowerDeltaForced);
+	IsHarvesterCounterForced = ini.Get_Bool("Sidebar", "HarvesterCounter.Force", IsHarvesterCounterForced);
 	if (ini.Is_Present(AUDIOVISUAL)) {
 		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
 		UnloadingHarvester = TGet_Class(ini, AUDIOVISUAL, "UnloadingHarvester", UnloadingHarvester);
@@ -3584,6 +3588,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSuperBarAllowByDefault);
 	stream.Serialize(IsSuperBarKeys);
 	stream.Serialize(IsSuperBarToggleKey);
+	stream.Serialize(IsPowerDeltaForced);
+	stream.Serialize(IsHarvesterCounterForced);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);

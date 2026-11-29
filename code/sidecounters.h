@@ -15,8 +15,9 @@
 
 class Surface;
 
-// The Phobos power surplus and harvester counters beside the credits. Each is off until uimd.ini sets
-// PowerDelta.Show or HarvesterCounter.Show in [Sidebar].
+// The Phobos power surplus and harvester counters beside the credits. Each is off until the player turns on
+// Options.ShowSidebarCounters, which uimd.ini's PowerDelta.Show=no or HarvesterCounter.Show=no overrides, or until
+// PowerDelta.Force or HarvesterCounter.Force in [Sidebar] of uimd.ini, the rules or a map's rule overrides forces it.
 
 // Counts again and returns true when a shown counter's text or colour changed since the last call. Power is
 // read on every call; the harvesters are counted twice a second. Returns false while both counters are off.
