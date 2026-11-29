@@ -17,7 +17,7 @@ python docs/research/tools/tag_progress.py <game>/Mods/MentalOmega <game>/Mods/G
 | | Tags | Read before this work (28 November 2026) | Read now |
 |---|---:|---:|---:|
 | Used by Mental Omega or Gedo Edition | 472 | 441 (93.4%) | 472 (100%) |
-| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 698 (87.1%) |
+| All tag names in `tools/data/ares.txt` | 801 | 580 (72.4%) | 707 (88.3%) |
 | Rows of `ares-tags.md` with a tick | 1107 | 119 before the ticks were refreshed, 650 after | 732 |
 
 The figures under "Read now" count the commits listed under [Not yet built or tested](#not-yet-built-or-tested).
@@ -41,6 +41,10 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Carryalls: Ares also refuses a vehicle with a parasite inside; that rule is not applied yet.
 - Drop pods: `[General]` `DropPodMinimum` and `DropPodMaximum` keep our defaults of 3 and 5 when unset, where the Ares page gives 0, so rules that set neither drop as before.
 - `PreImpactAnim.Moves`: the projectile takes the animation's position each frame and aims at its cell at the end; no stock animation moves, so the move itself needs a moving test animation.
+- Tiberium damage: the hit comes on the update after the object reaches the centre of a tiberium cell, not in the same call, so the movement code never runs on a destroyed object. The visceroid chance applies to any infantry, vehicle or aircraft, not only to infantry as in Tiberian Sun.
+- Tiberium healing: a step falls on the frames that are a whole number of heal delays into the game, as self-healing does, not on a timer per object; the Ares page does not say which. `URepairStep`, which the Ares page names as the vehicle default, falls back to `RepairStep` when unset.
+- `TiberiumRemains`: the patches are of the tiberium in the cell where the object died, else the first tiberium type, at the smallest growth stage; the Ares page names neither.
+- `SpyEffect.SuperWeapon`: a house that already has the super weapon keeps the one it has; the one-shot grant works as a super weapon crate, the permanent one as the full-special trigger action.
 - Low-power wear (`Degrade.*`): the Ares page does not define low power, so any shortfall counts, as for the low-power warning. Each step is an ordinary unforced C4Warhead hit with no attacker, so armor and the Iron Curtain apply; both readings need a black-box check.
 - `SpyEffect.SabotageDelay`: the charge credits no one with the kill, and a structure that already carries a C4 keeps its timer.
 - `OverlayExplodeThreshold`: 0, the default, adds no check, so explosive overlays go off as in the stock game.
@@ -58,9 +62,9 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
 2. Weapons and warheads: `Wave.IsLaser`, `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`.
-4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `FactoryOwners.Permanent`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: none left.
-6. Tiberium: `TiberiumDamageEnabled`, `TiberiumHealEnabled`, `TiberiumRemains`, `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`, `Heal.*`.
+6. Tiberium: `TiberiumSpill`, `TiberiumExplosiveAnim`, `TiberiumExplosiveWarhead`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`, `DamageSparks`, `DamageSparksParticleSystems`, `DamageSmokeParticleSystems`, `SpawnsParticle.RangeMinimum`, `SpawnsParticle.RangeMaximum`.
 8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AIRandomSelectionWeight`, `RandomSelectionWeight`, `AllowMultiEngineer`, `BuiltAt`, `ClonedAs`.
 9. Interface: `CameoPalette`, `SidebarPalette`, `Color.*`, `DialogBackground.*`, `GraphicalText.*`, `Message.Color`, `Campaign*` list keys, `ShowDebugCampaigns`, `ShowSummary`, `SensorArray.Warn`, `StealthSpeakDelay`, `SubterraneanSpeakDelay`, `EVA_CloakedUnitDetected`, `EVA_SubterraneanUnitDetected`, `InfantryElectrocuted`, `AnimLength`.
@@ -162,6 +166,10 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares OverlayExplodeThreshold for explosive overlays | `OverlayExplodeThreshold` | `ares-overlay-explode-threshold.txt` | not built |
 | Read Ares SpyEffect.SabotageDelay for spied structures | `SpyEffect.SabotageDelay` | `spy-sabotage.txt` | not built |
 | Read Ares Degrade.Enabled, .Percentage, .AmountNormal, .AmountConsumer, .Amount and Degrades, one commit each | `Degrade.*`, `Degrades` | `tests/economyrules`, `ares-degrade.txt`, `ares-degrades-off.txt` | not built |
+| Read Ares TiberiumDamageEnabled, and Damage and Warhead on tiberium types, one commit each | `TiberiumDamageEnabled`, `Damage`, `Warhead`; makes `TiberiumProof` and `TiberiumTransmogrify` act | `tests/economyrules`, `ares-tiberium-damage.txt` | not built |
+| Read Ares TiberiumHealEnabled, Heal.Delay, Heal.Step, Heal.IStep and Heal.UStep, one commit each | `TiberiumHealEnabled`, `Heal.*`, `URepairStep`; makes `TiberiumHeal` act | `ares-tiberium-heal.txt` | not built |
+| Read Ares TiberiumRemains for tiberium left by the dead | `TiberiumRemains` | `ares-tiberium-remains.txt` | not built |
+| Read Ares SpyEffect.SuperWeapon and SpyEffect.SuperWeaponPermanent, one commit each | `SpyEffect.SuperWeapon`, `SpyEffect.SuperWeaponPermanent` | `spy-superweapon.txt`, `spy-superweapon-permanent.txt` | not built |
 
 ## Not yet built or tested
 
@@ -215,5 +223,8 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Tiberium chain reaction (`AnimClass::Start`) | `TiberiumExplosionDamage` with the C4Warhead. | The tiberium keys are unset, so the same damage and warhead. |
 | Explosive overlay (`Explode_Barrel`) | Any blast sets it off. | The threshold check needs `OverlayExplodeThreshold` above 0. |
 | Spy effects (`Custom_Spy_Effect`) | No sabotage. | Needs `SpyEffect.Custom=yes` and a nonzero `SpyEffect.SabotageDelay`. |
+| Foot cell arrival and update (`FootClass::Per_Cell_Process`, `FootClass::AI`) | No tiberium damage or healing. | The flag is set and the heal runs only with `TiberiumDamageEnabled=yes` or `TiberiumHealEnabled=yes`, which no stock rules write; stock `TiberiumProof=yes` and `[General]` `TiberiumHeal` are read only on those paths. |
+| Foot destruction (`FootClass::Take_Damage`) | No tiberium left. | The spill needs `TiberiumRemains=yes`, or `TiberiumHealEnabled=yes` with a `TiberiumHeal=yes` type; stock has neither. |
+| `[General]` `TiberiumTransmogrify` | No starting value (uninitialised memory). | Starts at 0; stock rules write 40, and only tiberium damage reads it. |
 | House low power (`HouseClass::AI`) | `DamageTime` counts down and is never read. | It is read and reset only with `Degrade.Enabled=yes`. |
 | Target scan of civilians (`Passes_Before_Disguise_Roll`) | Passive houses' objects and insignificant units are refused. | `Is_Repelled_Civilian` is the last test of each condition and returns false with `AutoRepel` and `PlayerAutoRepel` off; it draws no random number. |
