@@ -9041,6 +9041,23 @@ Carryall.Allowed:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+Carryall.SizeLimit:
+  key: Carryall.SizeLimit
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: AircraftTypeClass
+      member: CarryallSizeLimit
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
 Category:
   key: Category
   scopes:

@@ -1,7 +1,7 @@
 ---
 key: Carryall.Allowed
 summary: "Whether a carryall may lift a vehicle of this type."
-see_also: [Carryall, Totable, Organic, NonVehicle]
+see_also: [Carryall, Totable, Carryall.SizeLimit, Organic, NonVehicle]
 when_omitted:
   kind: context-dependent
   note: "In Ares rules, no for a type with `Organic=yes` or `NonVehicle=yes` and yes otherwise; outside Ares rules, yes."

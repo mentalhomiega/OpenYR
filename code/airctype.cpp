@@ -107,6 +107,7 @@ AircraftTypeClass::AircraftTypeClass(char const * ininame) :
 	IsRotorEquipped(false),
 	IsRotorCustom(false),
 	IsCarryall(false),
+	CarryallSizeLimit(-1),
 	HeapID(AIRCRAFT_NONE)
 {
 	Create_ID();
@@ -320,6 +321,7 @@ bool AircraftTypeClass::Read_INI(CCINIClass const & ini)
 		IsFlyBack = ini.Get_Bool(Name(), "FlyBack", IsFlyBack);
 		IsCrashSpin = ini.Get_Bool(Name(), "CrashSpin", IsCrashSpin);
 		IsCarryall = ini.Get_Bool(Name(), "Carryall", IsCarryall);
+		CarryallSizeLimit = ini.Get_Int(Name(), "Carryall.SizeLimit", CarryallSizeLimit);
 		IsRotorEquipped = ArtINI.Get_Bool(Graphic_Name(), "Rotors", IsRotorEquipped);
 		IsRotorCustom = ArtINI.Get_Bool(Graphic_Name(), "CustomRotor", IsRotorCustom);
 		Trailer = TGet_Class(ArtINI, Graphic_Name(), "Trailer", Trailer);
@@ -401,6 +403,7 @@ void AircraftTypeClass::Serialize(SaveStreamClass & stream)
 
 	stream.Serialize(HeapID);
 	stream.Serialize(IsCarryall);
+	stream.Serialize(CarryallSizeLimit);
 	stream.Serialize(IsRotorEquipped);
 	stream.Serialize(IsRotorCustom);
 	stream.Serialize(IsLandable);

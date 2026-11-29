@@ -2051,13 +2051,16 @@ void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * t
 
 
 /// <summary>
-/// Whether this carryall may lift the vehicle: its Totable, and its Carryall.Allowed, which under Ares rules refuses an
-/// Organic=yes or NonVehicle=yes vehicle when it is not written.
+/// Whether this carryall may lift the vehicle: its Totable, its Carryall.Allowed, which under Ares rules refuses an
+/// Organic=yes or NonVehicle=yes vehicle when it is not written, and the carryall's Carryall.SizeLimit.
 /// </summary>
 bool AircraftClass::Can_Tote(UnitClass const * unit) const
 {
 	UnitTypeClass const * type = unit->Class;
 	if (!type->IsTotable) {
+		return(false);
+	}
+	if (Class->CarryallSizeLimit >= 0 && type->Size > Class->CarryallSizeLimit) {
 		return(false);
 	}
 	if (type->CarryallAllowed >= 0) {
