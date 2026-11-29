@@ -3166,6 +3166,9 @@ class RulesClass
 		// DamageAirConsiderBridges (Ares): a blast over a bridge measures its height above the bridge for DamageAirThreshold.
 		bool IsDamageAirConsiderBridges;
 
+		// TypeSelectUseDeploy (Ares): under Ares rules, type select also takes the DeploysInto and UndeploysInto types.
+		bool IsTypeSelectUseDeploy;
+
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;
 };

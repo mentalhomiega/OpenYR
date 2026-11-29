@@ -94,6 +94,7 @@
 #include "aitrig.h"
 #include "alphashp.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "audio/audioengine.h"
 #include "autosave.h"
 #include "beacon.h"
@@ -5763,7 +5764,17 @@ class SelectSameTypeCommandClass : public CommandClass
 				if (!obj->Is_Techno() || !((TechnoClass *)obj)->House->Is_Player_Control()) {
 					continue;
 				}
-				SoughtTypes.insert(obj->TClass->Select_Group());
+				TechnoTypeClass const * type = obj->TClass;
+				SoughtTypes.insert(type->Select_Group());
+				// Under Ares rules a type's deployed and undeployed forms are selected with it (TypeSelectUseDeploy).
+				if (Are_Ares_Rules() && Rule->IsTypeSelectUseDeploy) {
+					if (type->DeploysInto != NULL) {
+						SoughtTypes.insert(type->DeploysInto->Select_Group());
+					}
+					if (type->UndeploysInto != NULL) {
+						SoughtTypes.insert(type->UndeploysInto->Select_Group());
+					}
+				}
 			}
 
 			if (SoughtTypes.empty()) {
