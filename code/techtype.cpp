@@ -265,6 +265,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	InsigniaShowEnemy(-1),
 	IsVehicleThiefAllowed(true),
 	IsCanBeDriven(true),
+	IsSensorWarn(true),
 	BuildTimeMultipleFactory(-1.0),
 	BuildTimeSpeed(-1.0),
 	BuildTimeCost(-1),
@@ -1299,6 +1300,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsChronoshiftCrushable = ini.Get_Bool(Name(), "Chronoshift.Crushable", IsChronoshiftCrushable);
 	IsVehicleThiefAllowed = ini.Get_Bool(Name(), "VehicleThief.Allowed", IsVehicleThiefAllowed);
 	IsCanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", IsCanBeDriven);
+	IsSensorWarn = ini.Get_Bool(Name(), "SensorArray.Warn", IsSensorWarn);
 	EMPModifier = ini.Get_Float(Name(), "EMP.Modifier", EMPModifier);
 	FactoryPlantMultiplier = ini.Get_Double(Name(), "FactoryPlant.Multiplier", FactoryPlantMultiplier);
 	IsCanBeReversed = ini.Get_Bool(Name(), "CanBeReversed", IsCanBeReversed);
@@ -2398,6 +2400,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InsigniaShowEnemy);
 	stream.Serialize(IsVehicleThiefAllowed);
 	stream.Serialize(IsCanBeDriven);
+	stream.Serialize(IsSensorWarn);
 	stream.Serialize(BuildTimeMultipleFactory);
 	stream.Serialize(BuildTimeSpeed);
 	stream.Serialize(BuildTimeCost);

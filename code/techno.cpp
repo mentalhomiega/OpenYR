@@ -13915,7 +13915,8 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 	if (detected != DETECTED_NONE) {
 		// Gamemd raises this for any sensed object, whoever owns it; only a foot object inside a tube is skipped.
 		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7).
-		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST)) {
+		// SensorArray.Warn=no (Ares) keeps the event off, though the object still shows.
+		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST) && (TClass->IsSensorWarn || !Are_Ares_Rules())) {
 			Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
 		}
 	}

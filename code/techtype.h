@@ -507,6 +507,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// Whether a CanDrive soldier may take this vehicle over (Ares CanBeDriven).
 		bool IsCanBeDriven;
 
+		// Whether a sensor array that detects this type raises its EVA line and radar event (Ares SensorArray.Warn).
+		bool IsSensorWarn;
+
 		// The build time factor per extra factory, or below 0 for [General] MultipleFactory (Ares BuildTime.MultipleFactory).
 		double BuildTimeMultipleFactory;
 
