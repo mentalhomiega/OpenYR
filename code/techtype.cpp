@@ -1398,10 +1398,6 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 }
 
 
-/// <summary>
-/// Reads the Interceptor.* keys (Phobos). Interceptor.GuardRange and Interceptor.MinimumGuardRange set the range of
-/// every rank, and the Rookie, Veteran and Elite forms then set one rank each.
-/// </summary>
 // Reads the ForceWeapon.* and ForceAAWeapon.* keys (Phobos); a key the section leaves out keeps its value.
 void TechnoTypeClass::Read_Force_Weapon_INI(CCINIClass const & ini)
 {
@@ -1435,6 +1431,10 @@ void TechnoTypeClass::Read_Force_Weapon_INI(CCINIClass const & ini)
 }
 
 
+/// <summary>
+/// Reads the Interceptor.* keys (Phobos). Interceptor.GuardRange and Interceptor.MinimumGuardRange set the range of
+/// every rank, and the Rookie, Veteran and Elite forms then set one rank each.
+/// </summary>
 void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
 {
 	InterceptorRules & rules = Interceptor;
