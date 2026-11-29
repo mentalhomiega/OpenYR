@@ -357,6 +357,7 @@ a default and returns it when the section or entry is missing.
 | `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |
 | `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |
 | `BulletClass::Detonate_Lone_Warhead(coord, target, warhead, damage, full, bright)` | `bullet.h` | Sets off a warhead alone for a projectile's firer: a full detonation bursts an Invisible projectile, otherwise it deals blast damage only. Extra warheads and Crit.Warhead use it. |
+| `Detonate_Warhead_At(coord, target, warhead, damage, firer, house, full, bright, projectile)` | `bullet.h` | The same for any firer and house, with no projectile needed; the firer may be null. |
 | `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |

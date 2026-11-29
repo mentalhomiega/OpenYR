@@ -286,3 +286,4 @@ class BulletClass : public ObjectClass
 
 
 BulletClass * Create_Bullet(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright);
+void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, TechnoClass * firer, HouseClass * house, bool full, bool bright, BulletTypeClass const * projectile = NULL);

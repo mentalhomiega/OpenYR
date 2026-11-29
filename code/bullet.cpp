@@ -1764,24 +1764,31 @@ void BulletClass::Detonate_Extra_Warhead(Coord const & coord, int index)
 }
 
 
-/// <summary>
-/// Sets off a warhead for this projectile's firer at the point, aimed at the target. A full detonation is a burst of
-/// an Invisible projectile with no weapon, so its animation, light and debris show; when it is not full, or the rules
-/// have no Invisible projectile, the warhead only deals its blast damage.
-/// </summary>
+// Sets off a warhead for this projectile's firer at the point, aimed at the target, as Detonate_Warhead_At does.
 void BulletClass::Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright)
+{
+	Detonate_Warhead_At(coord, target, warhead, damage, Payback, Payback != NULL ? Payback->House : CreditedHouse, full, bright, Class);
+}
+
+
+/// <summary>
+/// Sets off a warhead for the firer and house at the point, aimed at the target. A full detonation is a burst of an
+/// Invisible projectile with no weapon, so its animation, light and debris show; when it is not full, or the rules
+/// have no Invisible projectile, the warhead only deals its blast damage, as from the projectile type given.
+/// </summary>
+void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, TechnoClass * firer, HouseClass * house, bool full, bool bright, BulletTypeClass const * projectile)
 {
 	BulletTypeClass const * dummy = full ? Invisible_Bullet_Type() : NULL;
 	if (dummy != NULL) {
-		BulletClass * bullet = Create_Bullet(dummy, target, Payback, damage, warhead, 0, bright);
+		BulletClass * bullet = Create_Bullet(dummy, target, firer, damage, warhead, 0, bright);
 		if (bullet != NULL) {
-			bullet->CreditedHouse = Payback != NULL ? Payback->House : CreditedHouse;
+			bullet->CreditedHouse = house;
 			bullet->Detonate(coord);
 			delete bullet;
 		}
 		return;
 	}
-	Explosion_Damage(coord, damage, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class);
+	Explosion_Damage(coord, damage, firer, warhead, true, house, NULL, projectile);
 }
 
 
