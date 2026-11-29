@@ -12,6 +12,7 @@
 #include "passengerdeletion.h"
 
 #include "autodeath.h"
+#include "autotest.h"
 #include "building.h"
 #include "builtype.h"
 #include "cell.h"
@@ -84,8 +85,9 @@ void Erase(TechnoClass * transport, FootClass * passenger, PassengerDeletionRule
 	}
 	Play_Random_Anim(rules.Anims, transport);
 
+	int money = 0;
 	if (rules.IsSoylent && Phobos_House_Allowed(rules.SoylentAllowedHouses, transport->House, passenger->House)) {
-		int money = Soylent_Value(passenger, rules.SoylentMultiplier);
+		money = Soylent_Value(passenger, rules.SoylentMultiplier);
 		passenger->Cargo.For_Each_Attached([&](FootClass const * inner) {
 			money += Soylent_Value(inner, rules.SoylentMultiplier);
 		});
@@ -97,6 +99,8 @@ void Erase(TechnoClass * transport, FootClass * passenger, PassengerDeletionRule
 	} else {
 		Release_Parasite(passenger, rules.SoylentMultiplier);
 	}
+
+	AUTOTEST_LOG("passenger deletion %s erases %s, %d credits\n", transport->TClass->Name(), passenger->TClass->Name(), money);
 
 	TechnoClass * const source = rules.IsDontScore ? NULL : transport;
 	passenger->Kill_Cargo(source);
