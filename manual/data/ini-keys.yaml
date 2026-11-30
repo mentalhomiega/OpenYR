@@ -3988,6 +3988,38 @@ AmmoCrateDamage:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AmphibiousEnter:
+  key: AmphibiousEnter
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: AmphibiousEnter
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAmphibiousEnter
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AmphibiousUnload:
   key: AmphibiousUnload
   scopes:
@@ -23492,6 +23524,121 @@ ExplosiveVoxelDebris:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ExtendedAircraftMissions:
+  key: ExtendedAircraftMissions
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: AircraftTypeClass
+      member: ExtendedMissions
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsExtendedAircraftMissions
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+ExtendedAircraftMissions.EarlyDescend:
+  key: ExtendedAircraftMissions.EarlyDescend
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: AircraftTypeClass
+      member: ExtendedMissionsEarlyDescend
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+ExtendedAircraftMissions.RearApproach:
+  key: ExtendedAircraftMissions.RearApproach
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: AircraftTypeClass
+      member: ExtendedMissionsRearApproach
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+ExtendedAircraftMissions.SmoothMoving:
+  key: ExtendedAircraftMissions.SmoothMoving
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: AircraftTypeClass
+      member: ExtendedMissionsSmoothMoving
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+ExtendedAircraftMissions.UnlandDamage:
+  key: ExtendedAircraftMissions.UnlandDamage
+  scopes:
+  - applies_to: *id036
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: AircraftTypeClass
+      member: UnlandDamage
+      source: code/airctype.cpp
+      guard: null
+    level: AircraftTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: RulesClass
+      member: ExtendedAircraftMissionsUnlandDamage
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 ExtendedAnimFacings:
   key: ExtendedAnimFacings
   scopes:
@@ -39771,6 +39918,70 @@ NoParachuteMaxFallRate:
       default_candidate: '-100'
       declared_in: RulesClass
       member: NoParachuteMaxFallRate
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+NoQueueUpToEnter:
+  key: NoQueueUpToEnter
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: NoQueueUpToEnter
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsNoQueueUpToEnter
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+NoQueueUpToEnter.BoardDistance:
+  key: NoQueueUpToEnter.BoardDistance
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: TechnoTypeClass
+      member: NoQueueUpToEnterBoardDistance
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '384'
+      declared_in: RulesClass
+      member: NoQueueUpToEnterBoardDistance
       source: code/rules.cpp
       guard: null
     level: RulesClass
