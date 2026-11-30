@@ -5667,6 +5667,19 @@ static void Grant_Step(StepType const & step)
 }
 
 
+// supercameo <SuperWeaponTypeID>: grants the player that super weapon, fully charged, and gives it a sidebar cameo, as a trigger action does.
+static void Supercameo_Step(StepType const & step)
+{
+	SuperClass * super = Super_Of(PlayerPtr, step.Argument);
+	if (super != NULL) {
+		super->Enable(false, true, false);
+		super->Forced_Charge(true);
+		PlayerPtr->Add_Super_Cameo(super->Class->HeapID);
+	}
+	DebugString("AUTOTEST   supercameo %s %s\n", step.Argument.c_str(), super != NULL ? "added" : "no such super weapon");
+}
+
+
 // enable <SuperWeaponTypeID>: gives the player that super weapon the way a structure does, to charge from empty.
 static void Enable_Step(StepType const & step)
 {
@@ -8891,6 +8904,36 @@ static void Sidebarcounters_Step(StepType const & step)
 }
 
 
+// supportpowerstab <0|1>: turns the Separate tab for support powers option off or on, as the options screen does.
+static void Supportpowerstab_Step(StepType const & step)
+{
+	Options.SupportPowersTab = step.Argument_Int() != 0;
+	DebugString("AUTOTEST supportpowerstab %d\n", (int)Options.SupportPowersTab);
+}
+
+
+// supertab: whether the support powers tab is wanted and drawn, the tab shown, and the superweapons each tab lists in order
+// (a tab with no superweapon prints none), with how many other cameos it holds.
+static void Supertab_Step(StepType const &)
+{
+	DebugString("AUTOTEST   supertab wanted %d visible %d holds tab %d shown %d\n", (int)SidebarClass::Support_Tab_Wanted(),
+		(int)SidebarClass::Tab_Visible(SidebarClass::SUPPORT_TAB), SidebarClass::Super_Tab(), Map.ActiveTab);
+	for (int column = 0; column < SidebarClass::COLUMNS; column++) {
+		std::string names;
+		int others = 0;
+		for (int index = 0; index < Map.Column[column].BuildableCount; index++) {
+			SidebarClass::StripClass::BuildType const & entry = Map.Column[column].Buildables[index];
+			if (entry.BuildableType == RTTI_SPECIAL && entry.BuildableID >= 0 && entry.BuildableID < SuperWeaponTypes.Count()) {
+				names += std::string(" ") + SuperWeaponTypes[entry.BuildableID]->Name();
+			} else {
+				others++;
+			}
+		}
+		DebugString("AUTOTEST   supertab column %d others %d supers%s\n", column, others, names.c_str());
+	}
+}
+
+
 // scriptzoom: the zoom on screen, the map pixels the view shows at it, and whether a scene holds the player's zoom.
 static void Scriptzoom_Step(StepType const &)
 {
@@ -9730,6 +9773,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"maps", Maps_Step},
 		{"inifile", Inifile_Step},
 		{"grant", Grant_Step},
+		{"supercameo", Supercameo_Step},
 		{"enable", Enable_Step},
 		{"grantai", Grantai_Step},
 		{"chargeai", Chargeai_Step},
@@ -9917,6 +9961,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
+		{"supportpowerstab", Supportpowerstab_Step},
+		{"supertab", Supertab_Step},
 		{"scriptzoom", Scriptzoom_Step},
 		{"statedump", Statedump_Step},
 		{"typecrc", Typecrc_Step},

@@ -264,6 +264,9 @@ class OptionsClass {
 		// Does the sidebar show the power surplus and harvester counters? A mod's UIMD.INI, or the rules, can force either on.
 		bool ShowSidebarCounters;
 
+		// Does the modern sidebar list superweapons and support powers on a tab of their own? A mod's UIMD.INI, or the rules, can force it either way.
+		bool SupportPowersTab;
+
 		/*
 		 * If true, a solo or skirmish game keeps running, silent and without input, while
 		 * another program has the focus.

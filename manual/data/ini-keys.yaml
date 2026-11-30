@@ -59243,6 +59243,54 @@ SuperWeaponsAllowed:
       applies_to: *id095
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
+SupportPowersTab:
+  key: SupportPowersTab
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: ''
+      declared_in: RulesClass
+      member: null
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: SupportPowersTab
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
+  - applies_to:
+    - UI controls
+    file: ui.ini
+    section:
+      kind: literal
+      name: Sidebar
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: ''
+      declared_in: UIControlsClass
+      member: null
+      source: code/uicontrol.cpp
+      guard: null
+    level: UIControlsClass
 SuppressReflectDamage:
   key: SuppressReflectDamage
   scopes:

@@ -602,6 +602,21 @@ registered_commands:
     source: code/init.cpp
     class: NextSidebarTabCommandClass
     guard: null
+- id: SupportPowersTab
+  route_id: supportpowerstab
+  kind: registered
+  title: Support powers tab
+  description: Shows the sidebar tab that lists superweapons and support powers.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SupportPowersTabCommandClass
+    guard: null
 - id: AttackMove
   route_id: attackmove
   kind: registered

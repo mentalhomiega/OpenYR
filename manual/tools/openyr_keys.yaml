@@ -37,6 +37,7 @@ records:
   modern-ingame-interface: OpenYR
   modern-sidebar-rows: OpenYR
   sidebar-opacity: OpenYR
+  added-support-powers-tab: OpenYR
   mods-screen: OpenYR
   render-frame-rate: OpenYR
   sidebar-strip-default-capacity: OpenYR

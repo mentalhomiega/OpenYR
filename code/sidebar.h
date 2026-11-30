@@ -82,8 +82,9 @@ class SidebarClass : public PowerClass
 			GRID_X=22,						// Upper left of the cameo grid, relative to the sidebar.
 			GRID_Y=69,
 
-			// One strip per sidebar tab: buildings, defenses, infantry, and vehicles with aircraft.
-			COLUMNS=4
+			// One strip per sidebar tab: buildings, defenses, infantry, vehicles with aircraft, and the support powers tab.
+			COLUMNS=5,
+			SUPPORT_TAB=4					// The tab that holds superweapons and support powers when the modern sidebar has one.
 		};
 
 		static ShapeSet const * SidebarShape;
@@ -135,6 +136,16 @@ class SidebarClass : public PowerClass
 		// Shows the strip of the tab given; the other strips keep running out of sight.
 		void Set_Tab(int tab);
 
+		// Does the modern sidebar list superweapons and support powers on a tab of their own? A rule or map key
+		// beats uimd.ini, which beats the player's SupportPowersTab option. The classic sidebar never has the tab.
+		static bool Support_Tab_Wanted(void);
+
+		// Is the tab drawn and clickable? The four stock tabs always are; the support powers tab only when wanted and drawn for the side.
+		static bool Tab_Visible(int tab);
+
+		// Brings the strips and the tab button in line with Support_Tab_Wanted, moving the superweapon cameos to the tab that holds them now.
+		void Sync_Support_Tab(void);
+
 		// Records a building that has just finished, for the structure or defense tab that lists it.
 		void Note_Completed_Building(BuildingClass * building);
 
@@ -174,6 +185,9 @@ class SidebarClass : public PowerClass
 		int ActiveTab;
 
 		static ShapeButtonClass TabButton[COLUMNS];
+
+		// The tab that lists superweapons: the support powers tab when it is on, else the defense tab.
+		static int Super_Tab(void);
 
 		// Whether the cameos show their grid keys, which the strips draw while the grid build modifier is held.
 		static bool IsGridLabelShown;
@@ -234,6 +248,10 @@ class SidebarClass : public PowerClass
 				void Serialize(SaveStreamClass & stream);
 
 				bool Add(RTTIType type, int ID);
+
+				// Takes the superweapon cameos of another strip into this one, keeping any this strip cannot hold. Returns whether any moved.
+				bool Take_Superweapons(StripClass & from);
+
 				bool Abandon_Production(FactoryClass const * factory);
 				bool Scroll(bool up);
 				bool Page(bool up);

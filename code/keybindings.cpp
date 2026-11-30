@@ -64,6 +64,7 @@ CategoryRule const Category_Rules[] = {
 	{ "InfantryTab", HOTKEY_CATEGORY_PRODUCTION },
 	{ "UnitTab", HOTKEY_CATEGORY_PRODUCTION },
 	{ "NextSidebarTab", HOTKEY_CATEGORY_PRODUCTION },
+	{ "SupportPowersTab", HOTKEY_CATEGORY_PRODUCTION },
 	{ "TogglePower", HOTKEY_CATEGORY_PRODUCTION },
 	{ "ToggleRadar", HOTKEY_CATEGORY_PRODUCTION },
 	{ "GridBuild", HOTKEY_CATEGORY_PRODUCTION },

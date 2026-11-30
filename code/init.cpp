@@ -4741,6 +4741,31 @@ class UnitTabCommandClass : public CommandClass
 		}
 };
 
+
+// Shows the support powers tab, when the modern sidebar has one.
+class SupportPowersTabCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("SupportPowersTab");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Support powers tab");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_INTERFACE));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Shows the sidebar tab that lists superweapons and support powers.");
+		}
+
+		virtual void Execute(void) const {
+			if (SidebarClass::Tab_Visible(SidebarClass::SUPPORT_TAB)) {
+				Show_Sidebar_Tab(SidebarClass::SUPPORT_TAB);
+			}
+		}
+};
+
 class OptionsCommandClass : public CommandClass
 {
 	public:
@@ -7434,6 +7459,7 @@ static void Init_Commands(void)
 
 	AllCommands.Add(new StructureTabCommandClass);
 	AllCommands.Add(new NextSidebarTabCommandClass);
+	AllCommands.Add(new SupportPowersTabCommandClass);
 	AllCommands.Add(new AttackMoveCommandClass);
 	AllCommands.Add(new HeldModifierCommandClass("ForceFire", "Force fire", "Hold to fire on a unit or the ground."));
 	AllCommands.Add(new HeldModifierCommandClass("ForceMove", "Force move", "Hold to move onto an occupied cell."));

@@ -40,6 +40,12 @@ At 1920x1080:
 A tab with nothing to build is shown dimmed, as in Yuri's Revenge, and a tab whose cameo has
 finished building flashes.
 
+The column holds a fifth tab, icon code `T4` (a lightning bolt in a ring), for superweapons and
+support powers. It is on unless the player turns off the `SupportPowersTab` option or a mod forces
+it off (`[Sidebar] SupportPowersTab=` in UIMD.INI, the rules or a map). With it off, or in the
+classic interface, which has no room for a fifth button, the superweapons stay on the defense tab.
+An older `ui` folder without `T4` shows the power button's icon on it.
+
 ## How it is built
 
 The engine draws the screen in two layers already. The tactical map is drawn into the composite

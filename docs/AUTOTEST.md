@@ -381,6 +381,9 @@ A command runs once the game frame reaches its frame, in file order.
 | `damage <TypeID> <amount>` | hits every living object of that type the player owns for that much unforced damage, and writes its cell, the damage, its strength after and its Iron Curtain timer |
 | `defencerange <0\|1>` | Turns the Show defence range option off or on, as the options screen does, and writes the setting |
 | `sidebarcounters <0\|1>` | Turns the Show power and harvester counters option off or on, as the options screen does, and writes the setting |
+| `supercameo <SuperWeaponTypeID>` | Grants the player that super weapon, fully charged, and gives it a sidebar cameo, as a trigger action that grants a special does |
+| `supportpowerstab <0\|1>` | Turns the Separate tab for support powers option off or on, as the options screen does, and writes the setting |
+| `supertab` | Writes whether the support powers tab is wanted and drawn, the tab that lists superweapons, the tab shown, and for each tab the superweapons it lists and how many other cameos it holds |
 | `evafile <EVA name>` | opens that announcer line's sample for the player's side at no volume, and writes the file and `opened` or `failed`, or `-` when the line has no file |
 | `glideclock` | times zoom glides by game frames instead of real time, for recordings |
 | `overlaypresent` | marks the UI overlay changed and runs the window message handler, which presents the frame if the refresh interval allows. It is the present a window message makes between draws |
