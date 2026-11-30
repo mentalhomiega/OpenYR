@@ -1,6 +1,6 @@
 # The OpenYR launcher and beta updates
 
-`OpenYR.exe` is the launcher the setup installs beside `Game.exe`. The Start Menu and desktop shortcuts start it. It starts `Game.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
+`OpenYR.exe` is the launcher the setup program (`OpenYR-beta<N>-Setup.exe`) installs beside `Game.exe`. The setup is the supported way to install and update; the zip is a fallback and has no install record, so the game offers no updates for it. The Start Menu and desktop shortcuts start it. It starts `Game.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
 
 The game checks our GitHub releases for a newer beta and offers it on its title menus. We never update without the player pressing Update, and the check never delays the menus.
 

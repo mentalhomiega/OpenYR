@@ -46,6 +46,8 @@ OpenYR needs the data files of an installed copy of Yuri's Revenge, for example 
 2. Run it. It finds your Yuri's Revenge install, installs OpenYR to `%LOCALAPPDATA%\Programs\OpenYR` and adds a Start Menu entry and, if you keep the box ticked, a desktop shortcut. It needs no administrator rights.
 3. Start **OpenYR**. The launcher lets you pick a mod and starts the game. The game offers newer betas on its title menu; [the launcher page](docs/LAUNCHER.md) describes the update and what to do when it fails.
 
+If you cannot run the setup, each release also has a zip. Extract it inside your Yuri's Revenge folder, next to `gamemd.exe`, and start `Play.bat`. The zip is not updated by the in-game update.
+
 Settings and saves are in the `user` folder inside the OpenYR folder. Most settings are in the options screens; [the settings page](docs/SETTINGS.md) lists them with their keys and defaults, and [the keyboard page](docs/KEYBINDS.md) lists the key bindings.
 
 ## Running a build
