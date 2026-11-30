@@ -307,6 +307,14 @@ bool Step_Battlerate(Rml::Context *, UIStepType const & step, long long now)
 }
 
 
+// "battleoutcome defeat" defeats one house of the menu battle; either form logs the houses flagged to win or lose.
+bool Step_Battleoutcome(Rml::Context *, UIStepType const & step, long long)
+{
+	Shellmap_Log_Outcome(step.Argument == "defeat");
+	return(false);
+}
+
+
 bool Step_Ids(Rml::Context * context, UIStepType const &, long long)
 {
 	for (int index = 0; index < context->GetNumDocuments(); index++) {
@@ -690,6 +698,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"shot", Step_Shot},
 		{"frames", Step_Frames},
 		{"battlerate", Step_Battlerate},
+		{"battleoutcome", Step_Battleoutcome},
 		{"ids", Step_Ids},
 		{"box", Step_Box},
 		{"click", Step_Click},
@@ -761,7 +770,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), battleview (logs the menu battle's view zoom, map view size and speed) and quit.
+/// install record), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {

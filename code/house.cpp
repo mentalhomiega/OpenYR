@@ -213,6 +213,8 @@
 #include "psydom.h"
 #include "strategy.hh"
 
+#include "shellmap.h"
+
 #include <algorithm>
 #include <cassert>
 #include <vector>
@@ -4267,6 +4269,14 @@ void HouseClass::MPlayer_Defeated(char const * reason)
 		}
 	}
 	DebugString("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
+
+	/*
+	**	The menu battle has no player to win or lose. Shellmap_Service starts another battle when
+	**	fewer than two houses are left, so a defeat there flags nothing.
+	*/
+	if (Shellmap_In_Scope()) {
+		return;
+	}
 
 	/*
 	**	If all the houses left alive are allied with each other, then in reality
