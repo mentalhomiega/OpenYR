@@ -1603,6 +1603,12 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		BombAttachSound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", BombAttachSound);
 		MindClearedSound = ini.Get_VocType(AUDIOVISUAL, "MindClearedSound", MindClearedSound);
 		IsRemoveMindControlSilent = ini.Get_Bool(AUDIOVISUAL, "RemoveMindControl.Silent", IsRemoveMindControlSilent);
+		DisplayIncome.Read(ini, AUDIOVISUAL, "DisplayIncome");
+		DisplayIncomeDelay = std::max(1, ini.Get_Int(AUDIOVISUAL, "DisplayIncome.Delay", DisplayIncomeDelay));
+		IsDisplayIncomeAllowAI = ini.Get_Bool(AUDIOVISUAL, "DisplayIncome.AllowAI", IsDisplayIncomeAllowAI);
+		DrainMoneyDisplay.Read(ini, AUDIOVISUAL, "DrainMoneyDisplay");
+		IsDrainMoneyDisplayOnTarget = ini.Get_Bool(AUDIOVISUAL, "DrainMoneyDisplay.OnTarget", IsDrainMoneyDisplayOnTarget);
+		IsDrainMoneyDisplayOnTargetUseDisplayIncome = ini.Get_Bool(AUDIOVISUAL, "DrainMoneyDisplay.OnTarget.UseDisplayIncome", IsDrainMoneyDisplayOnTargetUseDisplayIncome);
 		IsCombatAlert = ini.Get_Bool(AUDIOVISUAL, "CombatAlert", IsCombatAlert);
 		if (ini.Is_Present(AUDIOVISUAL, "CombatAlert.Default")) {
 			CombatAlertDefault = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.Default", true) ? 1 : 0;
@@ -3585,6 +3591,12 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LaserTargetColor);
 	stream.Serialize(MindClearedSound);
 	stream.Serialize(IsRemoveMindControlSilent);
+	stream.Serialize(DisplayIncome);
+	stream.Serialize(DisplayIncomeDelay);
+	stream.Serialize(IsDisplayIncomeAllowAI);
+	stream.Serialize(DrainMoneyDisplay);
+	stream.Serialize(IsDrainMoneyDisplayOnTarget);
+	stream.Serialize(IsDrainMoneyDisplayOnTargetUseDisplayIncome);
 	stream.Serialize(IsMindControlPermanentReplaceSilent);
 	stream.Serialize(IsRadialIndicatorVisibilitySet);
 	stream.Serialize(RadialIndicatorVisibility);

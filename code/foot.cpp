@@ -3932,7 +3932,11 @@ void FootClass::Sell_Back(int control)
 			Speak(VOX_UNIT_SOLD);
 			Sound_Effect(Rule->SellSound);
 		}
-		House->Refund_Money(Refund_Amount());
+		int const refund = Refund_Amount();
+		House->Refund_Money(refund);
+		if (Rule->DisplayIncome.Shown(false)) {
+			Add_Flying_Money(refund, this, House, Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL), Center_Coord());
+		}
 		Stun();
 		Limbo();
 		Delete_Me();

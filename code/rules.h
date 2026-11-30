@@ -34,6 +34,7 @@
 
 #include "ccini.h"
 #include "face.h"
+#include "flyingtext.h"
 #include "mission.hh"
 #include "tunnelnet.h"
 
@@ -2623,6 +2624,19 @@ class RulesClass
 		bool IsHarvesterScanAfterUnload;
 		// DecloakDamagedTargets (Phobos), for warheads that do not set it.
 		bool IsDecloakDamagedTargets;
+
+		// DisplayIncome, DisplayIncome.Houses, DisplayIncome.Delay and DisplayIncome.AllowAI of [AudioVisual] (Phobos): the credit text
+		// of an income, for building types that do not set their own. Unset, nothing shows. The text shows for a computer player's
+		// income only with AllowAI.
+		FlyingMoneyKeys DisplayIncome;
+		int DisplayIncomeDelay = 15;
+		bool IsDisplayIncomeAllowAI = true;
+
+		// DrainMoneyDisplay, .Houses, .OnTarget and .OnTarget.UseDisplayIncome of [AudioVisual] (Phobos): the credit text of a drain,
+		// for techno types that do not set their own.
+		FlyingMoneyKeys DrainMoneyDisplay;
+		bool IsDrainMoneyDisplayOnTarget = false;
+		bool IsDrainMoneyDisplayOnTargetUseDisplayIncome = true;
 
 		// The CombatAlert keys of [AudioVisual] (Phobos): a radar event and a voice or EVA line when the local player's non-structure
 		// objects take damage. CombatAlertDefault is 1 or 0 when set and -1 for "every object except an insignificant or spawned one".

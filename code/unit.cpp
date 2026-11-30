@@ -4233,6 +4233,7 @@ int UnitClass::Dump_Harvester_Load(void)
 				// (0x73D630) does; weed goes to the harvester's house.
 				HouseClass * const payee = Class->IsToVeinHarvest ? House : building->House;
 				int const before = payee->Credits;
+				int const available_before = payee->Available_Money();
 				if (Class->IsToVeinHarvest) {
 					payee->Harvested_Weed(amount, slot);
 				} else {
@@ -4244,6 +4245,7 @@ int UnitClass::Dump_Harvester_Load(void)
 					}
 					payee->Purified(amount, (TiberiumType)slot);
 				}
+				building->Note_Income(payee->Available_Money() - available_before);
 				DebugString("Harvester: frame %d %s unloads %d of ore type %d for %d credits\n", Frame, Class->Name(), amount, slot, payee->Credits - before);
 				Set_Stage(0);
 			}

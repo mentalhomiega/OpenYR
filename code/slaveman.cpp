@@ -53,6 +53,20 @@ void For_Each_Ring_Offset(int ring, Visit visit)
 	}
 }
 
+// Shows what a returned slave paid as DisplayIncome text: over a deployed miner as that structure's income, and over a
+// mobile one by the DisplayIncome of the structure it deploys into and the [AudioVisual] houses (Phobos).
+void Show_Slave_Income(TechnoClass * miner, int amount)
+{
+	if (BuildingClass * const building = miner->As_BuildingClass()) {
+		building->Note_Income(amount);
+	} else if (miner->RTTI == RTTI_UNIT) {
+		BuildingTypeClass const * const into = static_cast<UnitClass *>(miner)->Class->DeploysInto;
+		if (into != NULL && into->DisplayIncome.Shown(Rule->DisplayIncome.Shown(false))) {
+			Add_Flying_Money(amount, miner, miner->House, Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL), miner->Center_Coord());
+		}
+	}
+}
+
 // The house that takes freed slaves when nothing killed their miner: the first house whose side is
 // Civilian, as gamemd's SlaveManagerClass::Killed picks it (0x6B0AE0).
 HouseClass * Neutral_House(void)
@@ -176,6 +190,7 @@ void SlaveManagerClass::Unload(NodeType & node)
 {
 	InfantryClass * slave = node.Slave;
 	int total = 0;
+	int const available_before = Owner->House->Available_Money();
 	for (int slot = slave->Storage.First_Used_Slot(); slot != -1; slot = slave->Storage.First_Used_Slot()) {
 		int const amount = slave->Storage.Decrease_Amount(slave->Storage.Get_Total_Amount(), slot);
 		if (amount <= 0) {
@@ -185,6 +200,7 @@ void SlaveManagerClass::Unload(NodeType & node)
 		Owner->House->Purified(amount, (TiberiumType)slot);
 		total += amount;
 	}
+	Show_Slave_Income(Owner, Owner->House->Available_Money() - available_before);
 	if (total > 0) {
 		DebugString("Slave: %s unloads %d ore at %s\n", slave->Class->Name(), total, Owner->TClass->Name());
 	}

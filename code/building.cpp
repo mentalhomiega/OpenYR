@@ -317,6 +317,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	IsProduceCashStartupPaid(false),
 	ProduceCashShownPending(0),
 	ProduceCashShownFrame(-1000000),
+	IncomePending(0),
 	IsShieldTinted(false),
 	IsCurtainDrawn(false),
 	HasEngineer(false),
@@ -1811,6 +1812,7 @@ bool BuildingClass::Mark(MarkType mark)
 void BuildingClass::AI(void)
 {
 	Update_Temporal_Anims();
+	Show_Income();
 
 	if ((Is_Iron_Curtained() && IsForceShielded) != IsShieldTinted) {
 		IsShieldTinted = !IsShieldTinted;
@@ -9201,6 +9203,29 @@ void BuildingClass::Show_Produced_Cash(int amount)
 
 
 /// <summary>
+/// Shows the credits noted by Note_Income as floating text, once every DisplayIncome.Delay frames, when the type's
+/// DisplayIncome (or [AudioVisual] DisplayIncome) is on and the owner is a human player or DisplayIncome.AllowAI is set.
+/// The noted credits are dropped whether or not a text shows.
+/// </summary>
+void BuildingClass::Show_Income(void)
+{
+	if (IncomePending == 0) {
+		return;
+	}
+	int const delay = Class->DisplayIncomeDelay > 0 ? Class->DisplayIncomeDelay : Rule->DisplayIncomeDelay;
+	if (Frame % delay != 0) {
+		return;
+	}
+	int const amount = IncomePending;
+	IncomePending = 0;
+	if ((Rule->IsDisplayIncomeAllowAI || House->Is_Human_Player()) && Class->DisplayIncome.Shown(Rule->DisplayIncome.Shown(false))) {
+		unsigned const houses = Class->DisplayIncome.Allowed_Houses(Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL));
+		Add_Flying_Money(amount, this, House, houses, Center_Coord(), Class->DisplayIncome.Offset());
+	}
+}
+
+
+/// <summary>
 /// Pays this building's current owner the capture bonus its type grants.
 /// The caller decides whether the house the building came from qualifies. A type granting the
 /// bonus once will not grant it again, and a house outside the contest is paid nothing.
@@ -10704,6 +10729,7 @@ void BuildingClass::Grind(FootClass * object)
 		object->ParasiteEatingMe->ParasiteImUsing->Exit_Unit();
 	}
 	House->Refund_Money(refund);
+	Note_Income(refund);
 
 	// A reverse engineering grinder teaches its owner the type of what it grinds, or the type it names as ReversedAs (Ares).
 	if (Class->IsReverseEngineersVictims && object->TClass->IsCanBeReversed) {
@@ -13219,6 +13245,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 	if (stolen > 0) {
 		House->Spend_Money(stolen);
 		house->Refund_Money(stolen);
+		Note_Income(-stolen);
 		if (victim) Speak_Eva("EVA_CashStolen");
 		if (spy) Speak_Eva("EVA_BuildingInfCashStolen");
 		spoke = true;
@@ -13408,6 +13435,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		if (amount > 0) {
 			House->Spend_Money(amount);
 			house->Refund_Money(amount);
+			Note_Income(-amount);
 		}
 		if (victim) Speak_Eva("EVA_CashStolen");
 		if (spy) Speak_Eva("EVA_BuildingInfCashStolen");

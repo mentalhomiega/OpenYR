@@ -484,6 +484,9 @@ class BuildingClass : public TechnoClass
 		int ProduceCashShownPending;
 		int ProduceCashShownFrame;
 
+		// DisplayIncome text state (Phobos): credits earned since the last text. Display only, so not saved.
+		int IncomePending;
+
 		// Set when the building changes owner. Until then a NeedsEngineer building is offline and pays no cash.
 		bool HasEngineer;
 
@@ -676,6 +679,10 @@ class BuildingClass : public TechnoClass
 		void Update_Gattling_Spin(void);
 		bool Trigger_C4_Timeout(void);
 		void Show_Produced_Cash(int amount);
+
+		// DisplayIncome (Phobos): adds credits this structure earned, or lost to a spy, to the next income text.
+		void Note_Income(int amount) {IncomePending += amount;}
+		void Show_Income(void);
 		TechnoTypeClass const * Secret_Item(void) const;
 		void Animation_AI(void);
 		virtual bool Revealed(HouseClass * house) override;

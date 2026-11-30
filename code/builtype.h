@@ -14,6 +14,7 @@
 #pragma once
 
 #include "face.h"
+#include "flyingtext.h"
 #include "techtype.h"
 
 #include "banim.hh"
@@ -1257,6 +1258,12 @@ class BuildingTypeClass : public TechnoTypeClass
 
 		// ProduceCashDisplay (Ares): the cash this structure pays shows as floating text over it.
 		bool IsProduceCashDisplay;
+
+		// DisplayIncome, .Houses and .Offset (Phobos): the credit text over this structure when it earns from ore, slaves or grinding;
+		// unset keys follow [AudioVisual]. DisplayIncomeDelay is the frames over which income is added up into one text, or 0 for
+		// the rules value.
+		FlyingMoneyKeys DisplayIncome;
+		int DisplayIncomeDelay = 0;
 
 		// A SecretLab=yes structure offers one item, named by the first type below that is set or else drawn at game start.
 		bool IsSecretLab;

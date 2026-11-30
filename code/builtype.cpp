@@ -1691,6 +1691,10 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		ProduceCashBudget = ini.Get_Int(Name(), "ProduceCashBudget", ProduceCashBudget);
 		IsProduceCashResetOnCapture = ini.Get_Bool(Name(), "ProduceCashResetOnCapture", IsProduceCashResetOnCapture);
 		IsProduceCashDisplay = ini.Get_Bool(Name(), "ProduceCashDisplay", IsProduceCashDisplay);
+		DisplayIncome.Read(ini, Name(), "DisplayIncome");
+		if (ini.Is_Present(Name(), "DisplayIncome.Delay")) {
+			DisplayIncomeDelay = std::max(1, ini.Get_Int(Name(), "DisplayIncome.Delay", DisplayIncomeDelay));
+		}
 		IsSecretLab = ini.Get_Bool(Name(), "SecretLab", IsSecretLab);
 		SecretInfantry = TGet_Class(ini, Name(), "SecretInfantry", SecretInfantry);
 		SecretUnit = TGet_Class(ini, Name(), "SecretUnit", SecretUnit);
@@ -2882,6 +2886,8 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ProduceCashBudget);
 	stream.Serialize(IsProduceCashResetOnCapture);
 	stream.Serialize(IsProduceCashDisplay);
+	stream.Serialize(DisplayIncome);
+	stream.Serialize(DisplayIncomeDelay);
 	stream.Serialize(IsSecretLab);
 	stream.Serialize(SecretInfantry);
 	stream.Serialize(SecretUnit);
