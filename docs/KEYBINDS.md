@@ -1,6 +1,6 @@
 # Keyboard defaults
 
-This page gives each command's default key in Yuri's Revenge, the key our old builds bound, and what the current build does. The defaults are in `code/keybinddefaults.cpp`.
+Keys are changed in Settings > Keyboard. This page gives each command's default key under the Classic and Modern control schemes, the key in Yuri's Revenge, the key our old builds bound, and what the current build does with the command. The defaults are in `code/keybinddefaults.cpp`.
 
 ## Where the defaults come from
 
@@ -13,13 +13,13 @@ Keys are written as the Windows virtual-key code, in brackets. Shift adds 256, C
 
 ## Summary
 
-Of the 95 Yuri's Revenge commands in the table, 72 keep the key our old builds bound, because that key matches the stock copy. Five commands we already had gain the key Yuri's Revenge gives them: `DefenseTab`, `InfantryTab`, `PlanningMode`, `StructureTab` and `UnitTab`. Four new commands work: `TypeSelect`, `CombatantSelect`, `VeterancyNav` and `MultiplayerDebug`. `HealthNav` is new and has no key. Ten new commands only report that their feature is missing from this build: `PlaceBeacon`, `Delete` and `Taunt_1` to `Taunt_8`. Three are not ported: `PageUser`, `CursorCheat` and `ExtraSyncChecking`.
+Of the 95 Yuri's Revenge commands in the table, 72 keep the key our old builds bound, because that key matches the stock copy. Five commands we already had gain the key Yuri's Revenge gives them: `DefenseTab`, `InfantryTab`, `PlanningMode`, `StructureTab` and `UnitTab`. Four new commands work: `TypeSelect`, `CombatantSelect`, `VeterancyNav` and `MultiplayerDebug`. `HealthNav` is new and has no key. `PlaceBeacon` and `Delete` work in multiplayer games. Eight new commands, `Taunt_1` to `Taunt_8`, only report that taunts are missing from this build. Three are not ported: `PageUser`, `CursorCheat` and `ExtraSyncChecking`.
 
 No OpenTS command takes a key that a Yuri's Revenge command uses by default. The table gives every default a distinct key.
 
 ## Control schemes and triggers
 
-A keyboard file's `[Defaults] Scheme=` picks the defaults: Classic (Yuri's Revenge's keys, the default for a file with no scheme) or Modern. The keyboard page switches the scheme and replaces every binding with the new scheme's defaults after the player confirms. Each command has a primary and a secondary key. Each key has a trigger: `Press`, `Double`, `Hold` or `Held`. The file format is in [KEYBOARDMD.INI](/formats/keyboard-ini/).
+A keyboard file's `[Defaults] Scheme=` picks the defaults: Classic (Yuri's Revenge's keys, the default for a file with no scheme) or Modern. Control scheme on the keyboard page switches the scheme and replaces every binding with the new scheme's defaults after the player confirms. Each command has a primary and a secondary key. Each key has a trigger: `Press`, `Double`, `Hold` or `Held`. The file format is in [KEYBOARDMD.INI](../manual/content/formats/keyboard-ini.md).
 
 Modern differs from Classic in these bindings. Everything else is the same in both.
 
@@ -27,29 +27,31 @@ Modern differs from Classic in these bindings. Everything else is the same in bo
 | --- | --- | --- |
 | A | `AttackMove`, a press; holding A keeps attack-move on for the clicks made while it is down | `ToggleAlliance` |
 | V | `WaypointMode`, a press | none |
+| Ctrl+Shift, held | none | `AttackMove`, the chord Yuri's Revenge uses on a click |
 | Home | `CenterBase`, a press; H is its secondary key | `LeftSidebarUp` |
 | End | none | `LeftSidebarDown` |
 | F10 | `Options`, the secondary key of Esc | `Taunt_6` |
 | Tab | `NextSidebarTab`, a press | map zoom (not a binding) |
+| Caps Lock, held | `GridBuildModifier` | none |
 | Up, Down, Left, Right | `ScrollNorth`, `ScrollSouth`, `ScrollWest`, `ScrollEast`, each `Held` | none |
 | 1 to 9 and 0 | `TeamCenter_1` to `TeamCenter_10`, each a `Double` press of its group key | none |
 | Left and Right arrow, on release | none (the sidebar pages stay on Page Up and Page Down) | `SidebarPageUp`, `SidebarPageDown` |
 
 Modern keeps these Classic keys: Ctrl+1 to Ctrl+0 create a group, Shift adds to it, and 1 to 0 select it; Alt+1 to Alt+0 centre a group as a second key; S stops, G guards, D deploys, X scatters, Z plans; F1 to F4 jump to a bookmark and Ctrl+F1 to Ctrl+F4 store one; Space centres on the last event; Esc and F10 open the menu; Enter opens chat.
 
-The four held modifiers are the same in both schemes: `ForceFire` on Control, `ForceMove` on Alt, `SelectModifier` on Shift and `QueueMove` on Q. A `Held` binding is active while its key is down. The game reads these four keys when it applies the bindings, so the mouse commands see the key a player bound.
+These four held modifiers are the same in both schemes: `ForceFire` on Control, `ForceMove` on Alt, `SelectModifier` on Shift and `QueueMove` on Q. A `Held` binding is active while its key is down. The game reads these four keys when it applies the bindings, so the mouse commands see the key a player bound.
 
 A `Double` binding on a key with a `Press` binding makes that press wait for the double-press window, 250 ms by default. A key with only a `Press` fires at once. A `Hold` binding makes a quick tap of its key fire the press at the release, and a long press fire the hold at 400 ms. A `Held` binding fires when the key goes down and again every 40 ms while it stays down, which is how the arrow keys scroll the view.
 
 While the scenario's input is locked, keyboard bindings do not fire, and the presses and held keys waiting in the timing are dropped. A lock comes from a `LOCK_INPUT` action, which lasts until an `UNLOCK_INPUT` action, from a chronoshift, or from a won or lost campaign mission. Esc still opens the options menu unless the player has already won or lost. Mouse-wheel bindings are not affected by the lock.
 
-Grid hotkeys for the sidebar are not in either scheme. They would take the Q, W, E and R tab keys and the A, S, D and X command keys.
+`GridBuildModifier` is held with Q W E R, A S D F or Z X C V to start the sidebar cameos in that order. Modern binds it to Caps Lock; Classic leaves it unbound.
 
 The keyboard page refuses a key press that cannot be a binding and says why in its notice. It refuses the left and right mouse buttons, a key the page cannot name, and Shift, Control or Alt, alone or in a combination, for every command except the six that read the held key: `AttackMove`, `ForceFire`, `ForceMove`, `SelectModifier`, `QueueMove` and `GridBuildModifier`.
 
 Those six take a modifier-only binding under any trigger, and the game reads it as held. A binding is one key with its Shift, Control and Alt bits; a modifier-only binding has no key. The page captures it when the last modifier is released with no other key pressed in the chord. The page does not let another command take a modifier-only key, so none of them clashes with a held key.
 
-Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAttackForced` (`00731BF0`) passes when the force-fire and force-select keys are held and every selected object can attack-move, and `TechnoClass::Player_Assign_Mission` applies that to any move or attack click (`TechnoClass::ClickedMission`, `006FFBE0`), whatever it names. The notice for Attack move names that chord.
+Classic's attack-move chord is Ctrl with Shift: gamemd's `ObjectClass::AllSelectedCanAttackForced` (`00731BF0`) passes when the force-fire and force-select keys are held and every selected object can attack-move, and `TechnoClass::Player_Assign_Mission` applies that to any move or attack click (`TechnoClass::ClickedMission`, `006FFBE0`), whatever it names. The notice for Attack move names that chord, and Classic binds it by default.
 
 ## New command behaviour
 
@@ -57,8 +59,8 @@ Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAtt
 - `CombatantSelect` selects the player's armed units on screen. When they are all selected already, it selects every armed unit the player owns. A harvester counts as armed, since its stock weapon is a 20 mm gun. The decompile does not confirm gamemd's test for a combatant, so this rule may differ.
 - `HealthNav` selects the red units on the first press, then yellow, then green, and then red again. A band with no unit is skipped. The units come from the current selection, or from every unit the player owns when nothing is selected. Later presses keep that source while the selection still holds the last result.
 - `VeterancyNav` runs the same cycle over elite, veteran and green units.
-- `PlaceBeacon` and `Delete` work on beacons, which this build does not have. In a single-player game they do nothing, as in gamemd. In a multiplayer game they report that beacons are not available.
-- `Taunt_1` to `Taunt_8` play taunts in multiplayer games in gamemd. In a single-player game they do nothing. In a multiplayer game they report that taunts are not available.
+- `PlaceBeacon` puts a beacon on the next cell clicked, and `Delete` deletes the selected beacon of the player's own. Both work in multiplayer games only; in a single-player or skirmish game they do nothing, as in gamemd.
+- `Taunt_1` to `Taunt_8` play taunts in multiplayer games in gamemd. In a campaign they do nothing. In a skirmish or multiplayer game they report that taunts are not available.
 - `MultiplayerDebug` toggles the multiplayer debug display. gamemd registers the command only when the game starts with `-MPDEBUG`, and nothing in its code turns the display on at start. This build always lists the command, and `-MPDEBUG` still starts the display shown. The display uses gamemd's labels. It does not show gamemd's `NFT`, `LNFT`, `Rout resp` or `MC resp` lines, and gamemd's display has no `FrameSendRate` line.
 - `ReplayPause` (Pause) and `ReplayFast` (numeric keypad plus) work only while a replay plays, in both schemes. Keyboard file version 6 adds them: a file of version 2 to 5 gains each key when the file names no command on it. [REPLAYS.md](REPLAYS.md) describes what they do.
 - `PerfOverlay` (Ctrl+Shift+P) shows the performance overlay, then its detailed level, then hides it, in both schemes. Keyboard file version 7 adds it: a file of version 2 to 6 gains the key when the file names no command on it and no other command holds the key. [PERFORMANCE.md](PERFORMANCE.md#performance-overlay) describes the overlay.
@@ -66,11 +68,13 @@ Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAtt
 
 ## Upgrading existing keyboard files
 
-- A file with `[Defaults] Version=2` is read as saved. A command the file does not name has no key.
-- A file without that version is read as version 1, which is what the older builds wrote. Each start applies the upgrade in memory, and the file stays as it was until the keyboard dialog saves it. An entry that still holds its old key takes the current key, or loses its key when the current table gives none. A key the player set stays. A command the file does not name gets its current key when that key is free.
-- With no keyboard file, each command gets its current key.
-- The keyboard page's "Reset category" and "Reset all" buttons change the page's bindings to the scheme's defaults. Nothing is written until OK saves them, and Cancel discards them. The reset does not delete the loose file.
-- A command with no default key in the scheme loses its binding on reset, and the notice names it. Attack move has no Classic default, so a Mouse 5 binding to it is removed by Reset to defaults in Classic and restored to A in Modern. A scheme change does the same.
+The file's `[Defaults] Version=` records the build that wrote it. The current version is 7.
+
+- A file without that version is read as version 1, which is what the older builds wrote. Each start applies the upgrade in memory, and the file stays as it was until the keyboard page saves it. An entry that still holds its old key takes the current key, or loses its key when the current table gives none. A key the player set stays. A command the file does not name gets its current key when that key is free.
+- A file of version 2 to 6 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6) and `PerfOverlay` (7). A key the player removed stays removed.
+- A file of version 7 is read as saved. With no keyboard file, each command gets its current key.
+- The keyboard page's "Reset category" and "Reset all" buttons change the page's bindings to the scheme's defaults. Nothing is written until OK saves them, and Back discards them. The reset does not delete the loose file.
+- A command with no default key in the scheme loses its binding on reset, and the notice names it. For example, `ToggleAlliance` has a Classic key and no Modern key, so a reset to Modern leaves it unbound. A scheme change does the same.
 
 ## Yuri's Revenge commands
 
@@ -83,7 +87,7 @@ Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAtt
 | `CombatantSelect` | Selection | P (80) | none | `CombatantSelectCommandClass::Execute` `005367f0` | New |
 | `CursorCheat` | - | none | none | `CursorPositionCommandClass::Execute` `00537ef0` | Not ported |
 | `DefenseTab` | Interface | W (87) | none | `SetDefenseTabCommandClass::Execute` `00535e50` | Added; the old build had no key |
-| `Delete` | Interface | Numpad Decimal (110) | none | `DeleteCommandClass::Execute` `00537f90` | New; reports that the feature is not in this build |
+| `Delete` | Interface | Numpad Decimal (110) | none | `DeleteCommandClass::Execute` `00537f90` | New; works in multiplayer games only |
 | `DeployObject` | Control | D (68) | D (68) | `DeployCommandClass::Execute` `00536c80` | Kept |
 | `ExtraSyncChecking` | - | none | none | `MultiplayerSyncCommandClass::Execute` `00537af0` | Not ported |
 | `Follow` | Interface | F (70) | F (70) | `FollowCommandClass::Execute` `00537a10` | Kept |
@@ -96,7 +100,7 @@ Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAtt
 | `NextObject` | Selection | N (78) | N (78) | `NextObjectCommandClass::Execute` `00536610` | Kept |
 | `Options` | Interface | Esc (27) | Esc (27) | `OptionsCommandClass::Execute` `005372d0` | Kept |
 | `PageUser` | - | U (85) | none | `PageUserCommandClass::Execute` `00537e50` | Not ported |
-| `PlaceBeacon` | Interface | B (66) | none | `BeaconPlacementCommandClass::Execute` `005370a0` | New; reports that the feature is not in this build |
+| `PlaceBeacon` | Interface | B (66) | none | `BeaconPlacementCommandClass::Execute` `005370a0` | New; works in multiplayer games only |
 | `PlanningMode` | Interface | Z (90) | none | `PlanningModeCommandClass::Execute` `00536750` | Added; the old build had no key |
 | `PreviousObject` | Selection | M (77) | M (77) | `PrevObjectCommandClass::Execute` `00536a80` | Kept |
 | `RightSidebarDown` | Interface | Page Down (34) | Page Down (34) | not located in the class files | Kept |
@@ -113,14 +117,14 @@ Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAtt
 | `SidebarUp` | Interface | Numpad 8 (104) | Numpad 8 (104) | `SidebarUpCommandClass::Execute` `005371b0` | Kept |
 | `StopObject` | Control | S (83) | S (83) | `StopCommandClass::Execute` `00536b80` | Kept |
 | `StructureTab` | Interface | Q (81) | none | `SetStructureTabCommandClass::Execute` `00535d90` | Added; the old build had no key |
-| `Taunt_1` | Chat | F5 (116) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_2` | Chat | F6 (117) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_3` | Chat | F7 (118) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_4` | Chat | F8 (119) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_5` | Chat | F9 (120) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_6` | Chat | F10 (121) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_7` | Chat | F11 (122) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
-| `Taunt_8` | Chat | F12 (123) | none | `TauntCommandClass::Execute` `00536350` | New; reports that the feature is not in this build |
+| `Taunt_1` | Chat | F5 (116) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_2` | Chat | F6 (117) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_3` | Chat | F7 (118) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_4` | Chat | F8 (119) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_5` | Chat | F9 (120) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_6` | Chat | F10 (121) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_7` | Chat | F11 (122) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
+| `Taunt_8` | Chat | F12 (123) | none | `TauntCommandClass::Execute` `00536350` | New; reports that taunts are not in this build |
 | `TeamAddSelect_1` | Team | Shift+1 (305) | Shift+1 (305) | `AddTeamCommandClass::Execute` `00536170` | Kept |
 | `TeamAddSelect_2` | Team | Shift+2 (306) | Shift+2 (306) | `AddTeamCommandClass::Execute` `00536170` | Kept |
 | `TeamAddSelect_3` | Team | Shift+3 (307) | Shift+3 (307) | `AddTeamCommandClass::Execute` `00536170` | Kept |
@@ -176,21 +180,29 @@ Ctrl with Shift is already attack-move: gamemd's `ObjectClass::AllSelectedCanAtt
 
 | Command | Category | Yuri's Revenge default | Old default | Status |
 | --- | --- | --- | --- | --- |
+| `AttackMove` | Control | none | none | OpenTS only; Ctrl+Shift held (768) in Classic, A (65) in Modern |
+| `ForceFire` | Control | none | none | OpenTS only; Ctrl held (17) in both schemes |
+| `ForceMove` | Control | none | none | OpenTS only; Alt held (18) in both schemes |
+| `GridBuildModifier` | Control | none | none | OpenTS only; Caps Lock held (20) in Modern, no key in Classic |
+| `NextSidebarTab` | Interface | none | none | OpenTS only; Tab (9) in Modern, no key in Classic |
+| `QueueMove` | Control | none | none | OpenTS only; Q held (81) in both schemes |
+| `SelectModifier` | Control | none | none | OpenTS only; Shift held (16) in both schemes |
+| `SupportPowersTab` | Interface | none | none | OpenTS only; no default. Shows the support powers tab of the modern sidebar |
 | `ChatToAll` | Chat | none | Enter (13) | OpenTS only; default kept |
 | `ChatToAllies` | Chat | none | Backspace (8) | OpenTS only; default kept |
-| `DebugChargeSuperweapons` | Debug | none | none | OpenTS only; no default |
-| `DebugDestroySelected` | Debug | none | none | OpenTS only; no default |
-| `DebugFastForward` | Debug | none | none | OpenTS only; no default |
-| `DebugFullPower` | Debug | none | none | OpenTS only; no default |
-| `DebugHealSelected` | Debug | none | none | OpenTS only; no default |
-| `DebugInfiniteMoney` | Debug | none | none | OpenTS only; no default |
-| `DebugInstantBuild` | Debug | none | none | OpenTS only; no default |
-| `DebugInvulnerable` | Debug | none | none | OpenTS only; no default |
-| `DebugLoseMission` | Debug | none | none | OpenTS only; no default |
-| `DebugPromoteSelected` | Debug | none | none | OpenTS only; no default |
-| `DebugRevealMap` | Debug | none | none | OpenTS only; no default |
-| `DebugUnlockAll` | Debug | none | none | OpenTS only; no default |
-| `DebugWinMission` | Debug | none | none | OpenTS only; no default |
+| `DebugChargeSuperweapons` | Debug | none | none | OpenTS only; Ctrl+Shift+K (843) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugDestroySelected` | Debug | none | none | OpenTS only; Ctrl+Shift+D (836) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugFastForward` | Debug | none | none | OpenTS only; Ctrl+Shift+F (838) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugFullPower` | Debug | none | none | OpenTS only; would take Ctrl+Shift+P, which `PerfOverlay` holds, so it has no key until one is set; works only with Debug mode on |
+| `DebugHealSelected` | Debug | none | none | OpenTS only; Ctrl+Shift+H (840) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugInfiniteMoney` | Debug | none | none | OpenTS only; Ctrl+Shift+I (841) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugInstantBuild` | Debug | none | none | OpenTS only; Ctrl+Shift+B (834) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugInvulnerable` | Debug | none | none | OpenTS only; Ctrl+Shift+G (839) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugLoseMission` | Debug | none | none | OpenTS only; Ctrl+Shift+L (844) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugPromoteSelected` | Debug | none | none | OpenTS only; Ctrl+Shift+E (837) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugRevealMap` | Debug | none | none | OpenTS only; Ctrl+Shift+V (854) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugUnlockAll` | Debug | none | none | OpenTS only; Ctrl+Shift+U (853) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugWinMission` | Debug | none | none | OpenTS only; Ctrl+Shift+W (855) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DeleteWaypoint` | Interface | none | Delete (46) | OpenTS only; keeps Delete (46), which Init_Commands forces to it |
 | `HealthFilter` | Selection | none | none | OpenTS only; no default |
 | `HealthFilterAddLower` | Selection | none | none | OpenTS only; no default |
