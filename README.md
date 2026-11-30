@@ -36,23 +36,27 @@ parts already rebuilt to match Yuri's Revenge:
 - **Computer players:** base planning by side and country, team scripts, and use of bunkers,
   Battle Bunkers and Bio Reactors.
 
-About 1,290 of the 1,585 rules keys that Yuri's Revenge reads are supported.
+[INI checker](docs/INICHECK.md) reports the rules keys the engine does not read. Many keys that Ares and Phobos add for mods such as Mental Omega are read as well. They have no effect on stock data.
 
-## Running it
+## Installing
 
-OpenYR needs the data files of an installed copy of Yuri's Revenge, for example from
-*Command & Conquer: The Ultimate Collection* on Steam or the EA App.
+OpenYR needs the data files of an installed copy of Yuri's Revenge, for example from *Command & Conquer: The Ultimate Collection* on Steam or the EA App. It changes nothing in that folder.
 
-1. Build OpenYR as described below. Play-test builds are also published on this repository's GitHub releases page.
-2. Start `Game.exe`, naming the Yuri's Revenge folder with `-DATADIR` and a folder for your
-   settings and saves with `-USERDIR`:
+1. Download `OpenYR-beta<N>-Setup.exe` from the [releases page](https://github.com/mentalhomiega/OpenYR/releases).
+2. Run it. It finds your Yuri's Revenge install, installs OpenYR to `%LOCALAPPDATA%\Programs\OpenYR` and adds a Start Menu entry and, if you keep the box ticked, a desktop shortcut. It needs no administrator rights.
+3. Start **OpenYR**. The launcher lets you pick a mod and starts the game. The game offers newer betas on its title menu; [the launcher page](docs/LAUNCHER.md) describes the update and what to do when it fails.
 
-   ```
-   Game.exe -DATADIR="C:\Games\Yuri's Revenge" -USERDIR="C:\Games\OpenYR-user" -SPAWN -WIN
-   ```
+Settings and saves are in the `user` folder inside the OpenYR folder. Most settings are in the options screens; [the settings page](docs/SETTINGS.md) lists them with their keys and defaults, and [the keyboard page](docs/KEYBINDS.md) lists the key bindings.
 
-The tested way to play is a skirmish launched with `-SPAWN`, which reads the game setup from
-`SPAWN.INI` in the user folder:
+## Running a build
+
+To run a build you made yourself, start `Game.exe` and name the Yuri's Revenge folder with `-DATADIR` and a folder for your settings and saves with `-USERDIR`:
+
+```
+Game.exe -DATADIR="C:\Games\Yuri's Revenge" -USERDIR="C:\Games\OpenYR-user" -SPAWN -WIN
+```
+
+The tested way to play from a build is a skirmish launched with `-SPAWN`, which reads the game setup from `SPAWN.INI` in the user folder:
 
 ```ini
 [Settings]
@@ -70,13 +74,11 @@ Multi2=8
 Multi2=1
 ```
 
-`Side` and the `HouseCountries` entries are country numbers: 0 America, 1 Korea, 2 France,
-3 Germany, 4 Great Britain, 5 Libya, 6 Iraq, 7 Cuba, 8 Russia and 9 Yuri.
+`Side` and the `HouseCountries` entries are country numbers, counted from 0 in the order of the rules' `[Countries]` list. In the stock rules they are 0 America, 1 Korea, 2 France, 3 Germany, 4 Great Britain, 5 Libya, 6 Iraq, 7 Cuba, 8 Russia and 9 Yuri. [The launch file page](manual/content/formats/spawn-ini.md) lists every key.
 
-Campaign missions start from the in-game menu (Single Player, New Campaign). Scripted tests in
-`tests/campaign` take all 14 Yuri's Revenge missions to a win by forcing what each map's triggers
-wait for, and the menus have layout tests. Neither replaces a person playing a mission through;
-the play-test notes shipped with each build list what testers have been asked to play.
+Campaign missions start from the in-game menu (Single Player, New Campaign). Scripted tests in `tests/campaign` take every Yuri's Revenge and Red Alert 2 mission they cover to a win by forcing what each map's triggers wait for, and the menus have layout tests. Neither replaces a person playing a mission through; the play-test notes shipped with each build list what testers have been asked to play.
+
+Testers who play online use the CnCNet entries in the main menu; [the CnCNet testing page](docs/CNCNET_TESTING.md) describes the client route and which lobby options to avoid. [Replays](docs/REPLAYS.md) and [the colour-blind correction](docs/COLOURBLIND.md) have their own pages.
 
 ## Building
 
