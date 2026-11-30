@@ -1,0 +1,19 @@
+; Culling=yes with Culling.BelowHealth and Culling.Chance (the key names Mental Omega uses, confirmed against the real game with
+; Ares), with the ares-culling-mo mod, which also marks the rules as Ares rules. Two enemy rookie GIs (E1) fire a 1 damage Culling
+; gun at the player's tanks, each 3 cells from one: an MTNK hurt to 30% and an HTNK hurt to 70%, with the threshold at 50%.
+; Expected: the MTNK is culled by its first hit, so no `where MTNK` line is logged (without Culling.BelowHealth read it is still
+; there at 200); the HTNK takes 1 a hit, is never forced, and its `where HTNK` line shows it alive.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/ares-culling-mo.txt -Mods tests/autotest/ares-culling-mo -Seconds 90 -Filter "DAMAGETRACE|AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 own MTNK 62 44
+41 own HTNK 62 60
+42 hurt MTNK 30
+42 hurt HTNK 70
+43 damagetrace MTNK
+43 damagetrace HTNK
+45 enemy E1 59 44
+46 enemy E1 59 60
+200 where MTNK
+200 where HTNK
+250 quit

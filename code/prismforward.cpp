@@ -98,7 +98,8 @@ Coord Support_Origin(BuildingClass const * tower)
 double Support_Modifier(BuildingClass const * tower)
 {
 	PrismForwardingKeys const & keys = Keys(tower);
-	return(keys.IsSupportModifierSet ? keys.SupportModifier : Rule->PrismSupportModifier / 100.0);
+	double const modifier = keys.IsSupportModifierSet ? keys.SupportModifier : Rule->PrismSupportModifier / 100.0;
+	return(modifier * Rule->PrismSupportScale / 100.0);
 }
 
 
