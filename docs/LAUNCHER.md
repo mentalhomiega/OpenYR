@@ -4,6 +4,14 @@
 
 The game checks our GitHub releases for a newer beta and offers it on its title menus. We never update without the player pressing Update, and the check never delays the menus.
 
+## When something goes wrong
+
+- Every run of the launcher appends to `user\OpenYR-Launcher.log` in the install folder ([Logs](#logs)). Send that file with a report about an update or the mod picker.
+- The game's own update lines (`UPDATE feed failed`, `UPDATE offered`, `UPDATE not offered`) are in the newest file of the `Debug` folder.
+- To stop update checks, set `Check=no` under `[Update]` in `OPENTS.INI`. The game and the launcher still start.
+- A failed update leaves the installed version as it was and starts it. Run the newest `OpenYR-beta<N>-Setup.exe` over the install to update by hand; settings and saves are kept.
+- To stop the mod picker from opening, tick "Do not ask again" in it, or turn off "Ask which mod to use when OpenYR starts" on the in-game Mods page. The launcher's `/PICKER` switch shows it again for one run.
+
 ## What the game does
 
 1. On its first title menu, the game reads the installed beta from `openyr-install.ini`, the record the setup writes. Without that record, for example in an unpacked zip, it checks nothing and shows no panel. It also checks nothing when `[Update] Check=` is off or OPENTS.INI names no Yuri's Revenge folder.
@@ -90,6 +98,9 @@ The launcher passes any argument it does not know to `Game.exe`, and so does any
 | `/NOGAME` | Does not start `Game.exe`. |
 | `/QUIET` | Shows no message box and asks no question. The log keeps the text. |
 | `/NOSHORTCUTS` | Passed to the setup on an update. The setup writes no shortcuts or registry entry. |
+| `/NOPICKER` | Does not show the mod picker this run. |
+| `/PICKER` | Shows the mod picker even when "Do not ask again" is ticked. |
+| `/SETMOD=<list>` | Sets the player's `Mods=` list without asking (`""` for no mods) and goes on. |
 | `/UPDATENOW=<pid>` | The game with that process id asked for the update. The launcher waits for it to close, then updates without a question. The game passes it; do not pass it by hand. |
 
 `/QUIET`, `/NOGAME`, `/NOSHORTCUTS` and `/SETMOD=` are for the tests; `/NOGAME` alone shows the picker, which makes it the way to look at the picker without starting the game. `/CHECKONLY` is for checking a feed.
