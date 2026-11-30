@@ -33,6 +33,8 @@ struct PassengerDeletionRules
 	unsigned SoylentAllowedHouses = PhobosRules::HOUSE_ENEMIES;
 	bool IsDisplaySoylent = false;
 	unsigned DisplaySoylentToHouses = PhobosRules::HOUSE_ALL;
+	int DisplaySoylentOffsetX = 0;
+	int DisplaySoylentOffsetY = 0;
 	int ReportSound = -1;
 	TypeList<AnimTypeClass const *> Anims;
 	bool IsUnderEMP = false;
@@ -54,6 +56,8 @@ struct PassengerDeletionRules
 		stream.Serialize(SoylentAllowedHouses);
 		stream.Serialize(IsDisplaySoylent);
 		stream.Serialize(DisplaySoylentToHouses);
+		stream.Serialize(DisplaySoylentOffsetX);
+		stream.Serialize(DisplaySoylentOffsetY);
 		stream.Serialize(ReportSound);
 		stream.Serialize(Anims);
 		stream.Serialize(IsUnderEMP);

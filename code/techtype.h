@@ -22,6 +22,7 @@ class ShapeSet;
 #include "_weapon.h"
 #include "attacheffect.h"
 #include "autodeath.h"
+#include "flyingtext.h"
 #include "effecttype.h"
 #include "classids.h"
 #include "forceweapon.h"
@@ -612,6 +613,12 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The PassengerDeletion.* keys (Phobos).
 		PassengerDeletionRules PassengerDeletion;
+
+		// The DrainMoneyDisplay keys (Phobos): the credit text over a drainer and, with OnTarget, over the drained structure.
+		// The switches are 1 or 0 when set and -1 for the [AudioVisual] value.
+		FlyingMoneyKeys DrainMoneyDisplay;
+		int DrainMoneyDisplayOnTarget = -1;
+		int DrainMoneyDisplayOnTargetUseDisplayIncome = -1;
 
 		// The AttachEffect.AttachTypes effects this object keeps on itself (Phobos), with their durations and delays.
 		EffectAttachRules EffectAttach;
@@ -1805,6 +1812,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Interceptor_INI(CCINIClass const & ini);
 		void Read_Force_Weapon_INI(CCINIClass const & ini);
 		void Read_Passenger_Deletion_INI(CCINIClass const & ini);
+		void Read_Drain_Display_INI(CCINIClass const & ini);
 		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		void Read_Spawns_INI(CCINIClass const & ini);
 		void Read_Jumpjet_INI(CCINIClass const & ini);

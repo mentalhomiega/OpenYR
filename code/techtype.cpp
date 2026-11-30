@@ -1075,6 +1075,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Interceptor_INI(ini);
 		Read_Force_Weapon_INI(ini);
 		Read_Passenger_Deletion_INI(ini);
+		Read_Drain_Display_INI(ini);
 		Read_Effect_Attach_INI(ini);
 		Read_Spawns_INI(ini);
 		Read_Jumpjet_INI(ini);
@@ -1502,6 +1503,19 @@ void TechnoTypeClass::Read_Insignia_INI(CCINIClass const & ini)
 }
 
 
+// Reads the DrainMoneyDisplay keys (Phobos); a key the section leaves out keeps its value.
+void TechnoTypeClass::Read_Drain_Display_INI(CCINIClass const & ini)
+{
+	DrainMoneyDisplay.Read(ini, Name(), "DrainMoneyDisplay");
+	if (ini.Is_Present(Name(), "DrainMoneyDisplay.OnTarget")) {
+		DrainMoneyDisplayOnTarget = ini.Get_Bool(Name(), "DrainMoneyDisplay.OnTarget", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "DrainMoneyDisplay.OnTarget.UseDisplayIncome")) {
+		DrainMoneyDisplayOnTargetUseDisplayIncome = ini.Get_Bool(Name(), "DrainMoneyDisplay.OnTarget.UseDisplayIncome", true) ? 1 : 0;
+	}
+}
+
+
 // Reads the PassengerDeletion.* keys (Phobos); a key the section leaves out keeps its value.
 void TechnoTypeClass::Read_Passenger_Deletion_INI(CCINIClass const & ini)
 {
@@ -1518,6 +1532,9 @@ void TechnoTypeClass::Read_Passenger_Deletion_INI(CCINIClass const & ini)
 	rules.SoylentAllowedHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.SoylentAllowedHouses", rules.SoylentAllowedHouses);
 	rules.IsDisplaySoylent = ini.Get_Bool(Name(), "PassengerDeletion.DisplaySoylent", rules.IsDisplaySoylent);
 	rules.DisplaySoylentToHouses = Get_Affected_Houses(ini, Name(), "PassengerDeletion.DisplaySoylentToHouses", rules.DisplaySoylentToHouses);
+	Point2D const soylent_offset = ini.Get_Point(Name(), "PassengerDeletion.DisplaySoylentOffset", Point2D(rules.DisplaySoylentOffsetX, rules.DisplaySoylentOffsetY));
+	rules.DisplaySoylentOffsetX = soylent_offset.X;
+	rules.DisplaySoylentOffsetY = soylent_offset.Y;
 	rules.ReportSound = ini.Get_VocType(Name(), "PassengerDeletion.ReportSound", (VocType)rules.ReportSound);
 	rules.Anims = TGet_TypeList<AnimTypeClass>(ini, Name(), "PassengerDeletion.Anim", rules.Anims);
 	rules.IsUnderEMP = ini.Get_Bool(Name(), "PassengerDeletion.UnderEMP", rules.IsUnderEMP);
@@ -2759,6 +2776,9 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Interceptor);
 	stream.Serialize(ForceWeapon);
 	stream.Serialize(PassengerDeletion);
+	stream.Serialize(DrainMoneyDisplay);
+	stream.Serialize(DrainMoneyDisplayOnTarget);
+	stream.Serialize(DrainMoneyDisplayOnTargetUseDisplayIncome);
 	stream.Serialize(EffectAttach);
 	stream.Serialize(RevengeWeapon);
 	stream.Serialize(RevengeWeaponHouses);

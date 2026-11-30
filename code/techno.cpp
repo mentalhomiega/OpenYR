@@ -4208,6 +4208,7 @@ void TechnoClass::AI(void)
 		if (amount > 0) {
 			House->Spend_Money(amount);
 			DrainingMe->House->Refund_Money(amount);
+			Show_Drain_Money(amount);
 		}
 	}
 
@@ -13912,6 +13913,33 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Shows the credits a drainer just took from this structure as floating text, as the drainer's DrainMoneyDisplay keys
+/// say: over the drainer, and with OnTarget over this structure, either with the drainer's houses and offset or with the
+/// structure's DisplayIncome houses and offset.
+/// </summary>
+void TechnoClass::Show_Drain_Money(int amount) const
+{
+	TechnoClass const * const drainer = DrainingMe;
+	TechnoTypeClass const * const type = drainer->TClass;
+	unsigned const houses = type->DrainMoneyDisplay.Allowed_Houses(Rule->DrainMoneyDisplay.Allowed_Houses(PhobosRules::HOUSE_ALL));
+	if (type->DrainMoneyDisplay.Shown(Rule->DrainMoneyDisplay.Shown(false))) {
+		Add_Flying_Money(amount, drainer, drainer->House, houses, drainer->Center_Coord(), type->DrainMoneyDisplay.Offset());
+	}
+	bool const on_target = type->DrainMoneyDisplayOnTarget < 0 ? Rule->IsDrainMoneyDisplayOnTarget : type->DrainMoneyDisplayOnTarget != 0;
+	if (!on_target) {
+		return;
+	}
+	bool const use_income = type->DrainMoneyDisplayOnTargetUseDisplayIncome < 0 ? Rule->IsDrainMoneyDisplayOnTargetUseDisplayIncome : type->DrainMoneyDisplayOnTargetUseDisplayIncome != 0;
+	if (!use_income) {
+		Add_Flying_Money(-amount, this, drainer->House, houses, Center_Coord(), type->DrainMoneyDisplay.Offset());
+	} else if (RTTI == RTTI_BUILDING) {
+		FlyingMoneyKeys const & income = static_cast<BuildingClass const *>(this)->Class->DisplayIncome;
+		Add_Flying_Money(-amount, this, House, income.Allowed_Houses(Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL)), Center_Coord(), income.Offset());
+	}
 }
 
 

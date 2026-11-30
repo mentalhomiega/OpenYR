@@ -918,6 +918,9 @@ class TechnoClass :	public RadioClass,
 
 		virtual bool Is_Radar_Visible(DetectedType & detected) const;
 		virtual bool Is_Sensed_By_Player(void) const;
+
+		// DrainMoneyDisplay (Phobos): shows credits a drainer took from this structure over the drainer and, as its type says, over this.
+		void Show_Drain_Money(int amount) const;
 		virtual bool Is_Sensed_By_House(HouseClass const * house) const;
 		virtual bool Is_Renovator(void) const;
 		virtual void Advance_Waypoint_Path(void);

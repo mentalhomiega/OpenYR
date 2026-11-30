@@ -65,13 +65,9 @@ int Release_Parasite(FootClass * passenger, double multiplier)
 
 void Show_Refund(TechnoClass const * transport, PassengerDeletionRules const & rules, int money)
 {
-	if (!rules.IsDisplaySoylent || PlayerPtr == NULL || transport->Cloak != UNCLOAKED || !Map[transport->Get_Cell()].Is_Sensed(PlayerPtr)
-		|| !Phobos_House_Allowed(rules.DisplaySoylentToHouses, transport->House, PlayerPtr)) {
-		return;
+	if (rules.IsDisplaySoylent) {
+		Add_Flying_Money(money, transport, transport->House, rules.DisplaySoylentToHouses, transport->Center_Coord(), Point2D(rules.DisplaySoylentOffsetX, rules.DisplaySoylentOffsetY));
 	}
-	char text[32];
-	std::snprintf(text, sizeof(text), "+$%d", money);
-	Add_Flying_Text(text, transport->Center_Coord(), House_Display_Scheme(transport->House));
 }
 
 
