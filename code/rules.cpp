@@ -255,6 +255,11 @@ RulesClass::RulesClass(void) :
 	IsDecloakDamagedTargets(true),
 	IsAmphibiousUnload(false),
 	IsNoQueueUpToUnload(false),
+	IsExtendedAircraftMissions(false),
+	ExtendedAircraftMissionsUnlandDamage(-1),
+	IsNoQueueUpToEnter(false),
+	NoQueueUpToEnterBoardDistance(384),
+	IsAmphibiousEnter(false),
 	IsCombatAlert(false),
 	CombatAlertDefault(-1),
 	IsCombatAlertIgnoreBuilding(true),
@@ -2388,6 +2393,11 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
 		IsAmphibiousUnload = ini.Get_Bool(GENERAL, "AmphibiousUnload", IsAmphibiousUnload);
 		IsNoQueueUpToUnload = ini.Get_Bool(GENERAL, "NoQueueUpToUnload", IsNoQueueUpToUnload);
+		IsExtendedAircraftMissions = ini.Get_Bool(GENERAL, "ExtendedAircraftMissions", IsExtendedAircraftMissions);
+		ExtendedAircraftMissionsUnlandDamage = ini.Get_Int(GENERAL, "ExtendedAircraftMissions.UnlandDamage", ExtendedAircraftMissionsUnlandDamage);
+		IsNoQueueUpToEnter = ini.Get_Bool(GENERAL, "NoQueueUpToEnter", IsNoQueueUpToEnter);
+		NoQueueUpToEnterBoardDistance = ini.Get_Int(GENERAL, "NoQueueUpToEnter.BoardDistance", NoQueueUpToEnterBoardDistance);
+		IsAmphibiousEnter = ini.Get_Bool(GENERAL, "AmphibiousEnter", IsAmphibiousEnter);
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
 		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
 		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
@@ -4111,6 +4121,11 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDecloakDamagedTargets);
 	stream.Serialize(IsAmphibiousUnload);
 	stream.Serialize(IsNoQueueUpToUnload);
+	stream.Serialize(IsExtendedAircraftMissions);
+	stream.Serialize(ExtendedAircraftMissionsUnlandDamage);
+	stream.Serialize(IsNoQueueUpToEnter);
+	stream.Serialize(NoQueueUpToEnterBoardDistance);
+	stream.Serialize(IsAmphibiousEnter);
 	stream.Serialize(IsCombatAlert);
 	stream.Serialize(CombatAlertDefault);
 	stream.Serialize(IsCombatAlertIgnoreBuilding);

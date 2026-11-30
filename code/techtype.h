@@ -1781,6 +1781,11 @@ class TechnoTypeClass : public ObjectTypeClass
 		int AmphibiousUnload;
 		int NoQueueUpToUnload;
 
+		// NoQueueUpToEnter, its .BoardDistance and AmphibiousEnter (Phobos): 1 or 0 (a distance in leptons) when set, -1 for the [General] value.
+		int NoQueueUpToEnter;
+		int NoQueueUpToEnterBoardDistance;
+		int AmphibiousEnter;
+
 		int CombatAlert;
 		int CombatAlertNotBuilding;
 		int CombatAlertUseFeedbackVoice;

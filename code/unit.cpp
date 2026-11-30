@@ -1396,6 +1396,26 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				}
 			}
 
+			/*
+			**	An idle transport that stands where the passenger cannot walk to, or on water, drives to the
+			**	passenger instead and answers with the docking message (UnitClass radio handler, 0x7377D8 to 0x73797B).
+			**	AmphibiousEnter lets a passenger board a transport on water. The passenger's own zone is compared
+			**	with the transport's cell, as gamemd does with the movement zone of the passenger's type.
+			*/
+			if (NavCom == NULL) {
+				bool const amphibious = PhobosRules::Set_Or(Class->AmphibiousEnter, Rule->IsAmphibiousEnter);
+				bool reachable = false;
+				if (from->Is_Foot()) {
+					TechnoTypeClass const * passenger_type = from->TClass;
+					Cell const transport_cell = Get_Cell();
+					reachable = Map.Get_Cell_Zone(transport_cell, passenger_type->MZone, false) == Map.Get_Cell_Zone(from->Get_Cell(), passenger_type->MZone, false);
+				}
+				if (!reachable || (!amphibious && Map[Get_Cell()].Land_Type() == LAND_WATER)) {
+					Assign_Destination(const_cast<RadioClass *>(from), true);
+					return(RADIO_DOCKING);
+				}
+			}
+
 			if (Class->Max_Passengers() > 0 && Can_Fit_Passenger(from)) {
 				BASECLASS::Receive_Message(from, message, param);
 

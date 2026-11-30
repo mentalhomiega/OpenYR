@@ -141,6 +141,7 @@
 #include "weapon.h"
 
 #include <algorithm>
+#include <cmath>
 
 
 char const * const AircraftClass::INI_NAME = "Aircraft";
@@ -690,6 +691,11 @@ void AircraftClass::AI(void)
 	**	destroyed, then detect this and bail from this AI routine early.
 	*/
 	BASECLASS::AI();
+	if (!IsActive) {
+		return;
+	}
+
+	Update_Without_Dock();
 	if (!IsActive) {
 		return;
 	}
@@ -1338,6 +1344,13 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 				Advance_Waypoint_Path();
 			}
 
+			if (Smooth_Moving_Arrived()) {
+				if (MissionQueue != MISSION_GUARD_AREA) {
+					Enter_Idle_Mode();
+				}
+				return(1);
+			}
+
 			if (Locomotion->Is_Moving()) {
 				if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), false)) {
 					Status = VALIDATE_LZ;
@@ -1357,6 +1370,12 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 		**	Land on target.
 		*/
 		case LAND:
+			if (Smooth_Moving_Arrived()) {
+				if (MissionQueue != MISSION_GUARD_AREA) {
+					Enter_Idle_Mode();
+				}
+				return(1);
+			}
 			if (Locomotion->Is_Moving()) {
 				if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), true)) {
 					Status = VALIDATE_LZ;
@@ -1843,8 +1862,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 								**	An aircraft that can only land at a docking structure has
 								**	nowhere to land and crashes.
 								*/
-								Crash(NULL);
-								return(false);
+								return(Circle_Without_Dock());
 							} else {
 								move_mission = MISSION_MOVE;
 								assign_move = true;
@@ -1875,8 +1893,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 		BuildingClass * building = Find_Dock_Building();
 		if (building == NULL) {
 			if (Class->IsAirportBound) {
-				Crash(NULL);
-				return(false);
+				return(Circle_Without_Dock());
 			}
 		} else {
 			Assign_Destination(building);
@@ -2200,6 +2217,227 @@ ActionType AircraftClass::What_Action(Cell const & cell, bool check_fog, bool di
 Dir256 AircraftClass::Pose_Dir(void) const
 {
 	return(Rule->PoseDir);
+}
+
+
+/// <summary>
+/// The radius of the circle this aircraft flies at full speed, in leptons: its speed divided by its turn rate in
+/// radians per frame. An aircraft that cannot turn has radius 0.
+/// </summary>
+int AircraftClass::Turning_Radius(void) const
+{
+	double const radians_per_frame = std::abs(PrimaryFacing.Rate()) * (2.0 * 3.14159265358979323846 / 65536.0);
+	return(radians_per_frame > 1e-10 ? (int)((double)(int)Class->MaxSpeed / radians_per_frame) : 0);
+}
+
+
+/// <summary>
+/// Has an airport-bound aircraft with SmoothMoving come within half its slowdown distance, or its turning radius if that
+/// is more, of its destination? It is then due to leave its move mission, to the next planned leg or to idle mode, so
+/// that it lines up on its dock. An aircraft in a team, a loaner or one that can land anywhere is never due.
+/// </summary>
+bool AircraftClass::Smooth_Moving_Arrived(void) const
+{
+	if (NavCom == NULL || Team != NULL || IsALoaner || !Class->IsAirportBound || !Class->Extended_Smooth_Moving()) {
+		return(false);
+	}
+	Coord const target = NavCom->Destination_Coord_For(this);
+	int const distance = (int)Point2D(Get_Coord()).Gamemd_Distance_To(Coord(target));
+	return(distance <= std::max(Class->SlowdownDistance / 2, Turning_Radius()));
+}
+
+
+/// <summary>
+/// Handles an airport-bound aircraft that has nowhere to land. With a non-negative ExtendedAircraftMissions.UnlandDamage
+/// it starts an area guard of a clear place instead of crashing, and circles there. Otherwise, and for a loaner, it crashes.
+/// </summary>
+/// <returns>Returns false, as the idle mode handler does after this.</returns>
+bool AircraftClass::Circle_Without_Dock(void)
+{
+	if (IsALoaner || Class->Unland_Damage() < 0) {
+		Crash(NULL);
+		return(false);
+	}
+	if (Team == NULL && (CurrentMission != MISSION_GUARD_AREA || ArchiveTarget == NULL)) {
+		AbstractClass * landing_zone = Good_LZ();
+		Assign_Destination(landing_zone);
+		ArchiveTarget = landing_zone;
+		Assign_Mission(MISSION_GUARD_AREA);
+	} else if (NavCom == NULL) {
+		Assign_Destination(Good_LZ());
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Keeps an airport-bound aircraft with ExtendedAircraftMissions from loitering: one on an area guard that has lost
+/// its target flies back after its guard range, looks for a dock, and one with a dock returns to it. An aircraft in the
+/// air with no dock takes ExtendedAircraftMissions.UnlandDamage every four frames, or crashes if that is negative.
+/// </summary>
+void AircraftClass::Update_Without_Dock(void)
+{
+	if (!IsActive || !Class->IsAirportBound || IsALoaner) {
+		return;
+	}
+
+	bool const extended = Class->Extended_Missions();
+	if (extended) {
+		if (ArchiveTarget != NULL && TarCom != NULL && !IsFiring && !IsLocked && Distance(ArchiveTarget) > (int)(Threat_Range(1) * 1.1)) {
+			Assign_Target(NULL);
+			Assign_Destination(ArchiveTarget);
+		}
+		Find_Dock_Building();
+	}
+
+	if (DockNowHeadingTo != NULL) {
+		if (extended && CurrentMission == MISSION_GUARD_AREA && Status != 0) {
+			ArchiveTarget = NULL;
+			Enter_Idle_Mode();
+		}
+	} else if (In_Air()) {
+		int damage = Class->Unland_Damage();
+		if (damage > 0) {
+			if (!extended && Find_Dock_Building() != NULL) {
+				return;
+			}
+			if (((Frame + Fetch_ID()) & 3) == 0) {
+				Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false);
+			}
+		} else if (damage < 0 && extended) {
+			Crash(NULL);
+		}
+	}
+}
+
+
+/// <summary>
+/// Sends a guarding aircraft with ExtendedAircraftMissions back to the area it was told to guard when it has one and
+/// still has ammunition.
+/// </summary>
+/// <returns>Returns true if the guard mission was replaced by an area guard.</returns>
+bool AircraftClass::Extended_Guard(void)
+{
+	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || IsALoaner || ArchiveTarget == NULL || Ammo == 0) {
+		return(false);
+	}
+	Assign_Destination(ArchiveTarget);
+	Assign_Mission(MISSION_GUARD_AREA);
+	return(true);
+}
+
+
+/// <summary>
+/// Flies a circle round a point: steers for a spot off to one side of it, four times as far as the aircraft is from that
+/// spot so that it does not slow down, and locks the heading while it is still outside the turning circle.
+/// </summary>
+void AircraftClass::Hover_Over(Coord const & center)
+{
+	Coord const here = Get_Coord();
+	int const radius = Turning_Radius();
+	double const distance = std::max(1.0, (double)Point2D(center).Gamemd_Distance_To(Coord(here)));
+	double const ratio = (((Frame + Fetch_ID()) & 1) ? radius : -radius) / distance;
+	Coord destination;
+	destination.X = ((int)(center.X - ratio * (here.Y - center.Y)) - here.X) * 4 + here.X;
+	destination.Y = ((int)(center.Y + ratio * (here.X - center.X)) - here.Y) * 4 + here.Y;
+	destination.Z = center.Z;
+	Locomotion->Move_To(destination);
+	IsLocked = distance < radius;
+}
+
+
+/// <summary>
+/// The area guard of an aircraft with ExtendedAircraftMissions that is not at its flight level: with ammunition it
+/// hunts for a target near the place it guards and circles there while it finds none; without it, it goes back to a dock.
+/// </summary>
+/// <returns>Returns true if this handled the mission, and false for an aircraft that takes the normal area guard.</returns>
+bool AircraftClass::Extended_Area_Guard(void)
+{
+	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || IsALoaner) {
+		return(false);
+	}
+
+	auto enter_idle = [this]() -> bool {
+		if (Status != 0) {
+			return(false);
+		}
+		Enter_Idle_Mode();
+		if (DockNowHeadingTo != NULL) {
+			return(true);
+		}
+		Status = 1;
+		return(false);
+	};
+
+	if (ArchiveTarget != NULL) {
+		if (Ammo != 0) {
+			Coord const center = ArchiveTarget->Center_Coord();
+			if (TargetingTimer.Value() == 0 && Target_And_Estimate_Damage(center, THREAT_AREA)) {
+				if (Status != 0) {
+					ArchiveTarget = NULL;
+				}
+				Assign_Mission(MISSION_ATTACK);
+			} else {
+				if (Status == 0 && Find_Dock_Building() == NULL) {
+					Status = 1;
+				}
+				Hover_Over(center);
+			}
+		} else if (!enter_idle() && IsActive) {
+			Hover_Over(ArchiveTarget->Center_Coord());
+		}
+	} else if (NavCom == NULL) {
+		enter_idle();
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Is this aircraft flying to the structure it docks at, or to the aircraft carrier that launched it?
+/// </summary>
+bool AircraftClass::Is_Heading_To_Dock(void) const
+{
+	return(NavCom != NULL && (NavCom == DockNowHeadingTo || NavCom == SpawnOwner));
+}
+
+
+/// <summary>
+/// Gives the point a landing aircraft with RearApproach flies to first, so that it reaches its landing spot flying in
+/// its landing direction. An aircraft that is behind the landing spot flies straight in; one that is beside or ahead of
+/// it swings out to the side of the point behind the spot, by about the radius of its turning circle.
+/// </summary>
+/// <param name="destination">The place the aircraft flies to.</param>
+/// <returns>Returns with the point to steer to.</returns>
+Coord AircraftClass::Rear_Approach_Point(Coord const & destination)
+{
+	static const int step_x[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+	static const int step_y[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+	Coord const here = Get_Coord();
+	DirType const landing = DirType(FacingType(Landing_Direction()));
+	int const behind = (landing.As_Dir8() + 4) & 7;
+	int const toward = ::Direction(here, destination).As_Int() - landing.As_Int();
+	short const difference = (short)toward;
+	int const horizontal = (int)Point2D(here).Gamemd_Distance_To(Coord(destination));
+	int const cells = std::max(Class->SlowdownDistance / CELL_LEPTON, Turning_Radius() / 128);
+
+	int dx = step_x[behind] * CELL_LEPTON;
+	int dy = step_y[behind] * CELL_LEPTON;
+	if (std::abs((int)difference) >= 12288) {
+		int const side = (difference > 0 ? behind + 2 : behind - 2) & 7;
+		dx = (dx + step_x[side] * CELL_LEPTON) * cells;
+		dy = (dy + step_y[side] * CELL_LEPTON) * cells;
+	} else {
+		int const reach = std::min(cells, (behind & 1) ? horizontal / 724 : horizontal / 512);
+		dx *= reach;
+		dy *= reach;
+	}
+
+	Coord result = destination;
+	result.X += dx;
+	result.Y += dy;
+	return(result);
 }
 
 
@@ -3478,6 +3716,10 @@ bool AircraftClass::On_Ground(void) const
  *=============================================================================================*/
 int AircraftClass::Do_MISSION_GUARD(void)
 {
+	if (Extended_Guard()) {
+		return(1);
+	}
+
 	if (HeightAGL == Class->Flight_Level()) {
 
 		/*
@@ -3592,6 +3834,9 @@ int AircraftClass::Do_MISSION_GUARD_AREA(void)
 {
 	if (HeightAGL == Class->Flight_Level()) {
 		if (Team == NULL) Enter_Idle_Mode();
+		return(1);
+	}
+	if (Extended_Area_Guard()) {
 		return(1);
 	}
 	if (TarCom != NULL) {
