@@ -367,7 +367,7 @@ READ_INI_HELPERS = {
     ("techtype.cpp", "TechnoTypeClass"): [
         "Read_General_INI", "Read_Movement_INI", "Read_Abilities_INI",
         "Read_Targeting_INI", "Read_Bounty_INI", "Read_Insignia_INI",
-        "Read_Attach_Effect_INI", "Read_AutoDeath_INI", "Read_Interceptor_INI", "Read_Force_Weapon_INI", "Read_Passenger_Deletion_INI", "Read_Effect_Attach_INI", "Read_Spawns_INI", "Read_Jumpjet_INI",
+        "Read_Attach_Effect_INI", "Read_AutoDeath_INI", "Read_Interceptor_INI", "Read_Force_Weapon_INI", "Read_Passenger_Deletion_INI", "Read_Drain_Display_INI", "Read_Effect_Attach_INI", "Read_Spawns_INI", "Read_Jumpjet_INI",
         "Read_Airstrike_INI", "Read_Destruction_INI", "Read_Weapons_INI",
         "Read_Transport_INI", "Read_Gattling_INI", "Read_Deploy_INI",
         "Read_Turret_INI", "Read_Effects_INI", "Read_Ammo_INI",
@@ -379,7 +379,7 @@ READ_INI_HELPERS = {
     ],
     ("animtype.cpp", "AnimTypeClass"): ["Read_Create_Unit_INI"],
     ("warhead.cpp", "WarheadTypeClass"): [
-        "Read_Shield_INI", "Read_Crit_INI", "Read_Effect_Attach_INI", "Read_Launch_SW_INI",
+        "Read_Shield_INI", "Read_Crit_INI", "Read_Effect_Attach_INI", "Read_Launch_SW_INI", "Read_Money_INI",
     ],
 }
 

@@ -14,7 +14,7 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 |---|---|---|
 | Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 95 of 106 (90%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 43 of 51 (84%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 560 of 2205 (25.4%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 586 of 2205 (26.6%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -61,6 +61,7 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Airburst and split targeting | the 12 projectile `Splits.*`, `Airburst.*` and `AirburstWeapon.*` keys and their 6 `[CombatDamage]` defaults; `AirburstWeapon.UseFiringEffects`, `.HeadToTarget` and `.RadialFireSegments` are left (firing effects and launch direction need screenshots and a comparison) | unit `projectilerules`; autotest `phobos-airburst-keys` | not yet |
 | Exploding transports | the parity fix above and `Explodes.KillPassengers` (techno type and `[General]`) | regress `ivan-ifv-suicide` | not yet |
 | Passenger deletion | 15 of the 16 `PassengerDeletion.*` techno type keys; `DisplaySoylentOffset` is left (drawing) | unit `phobosrules`; autotest `phobos-passenger-deletion` | not yet |
+| Floating credit text | `TransactMoney` and `TransactMoney.Display`, `.Display.AtFirer`, `.Display.Houses`, `.Display.Offset` (warhead); `LaunchSW.DisplayMoney`, `.Houses`, `.Offset` (warhead); `DisplayIncome`, `.Delay`, `.Houses`, `.AllowAI` (`[AudioVisual]`), `DisplayIncome`, `.Delay`, `.Houses`, `.Offset` (building type); `DrainMoneyDisplay`, `.Houses`, `.OnTarget`, `.OnTarget.UseDisplayIncome` (`[AudioVisual]`), `DrainMoneyDisplay`, `.Houses`, `.Offset`, `.OnTarget`, `.OnTarget.UseDisplayIncome` (techno type); `PassengerDeletion.DisplaySoylentOffset` | autotests `phobos-floating-text`, `phobos-floating-income`, `phobos-passenger-deletion` | not yet |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
@@ -111,6 +112,7 @@ Known differences from Phobos:
 - The animation of a cumulative type is held by the instance with the most time left, and hands over to another when that ends; a new instance does not take it, as it can in Phobos while the old holder is still counting.
 - A moved effect keeps its duration and delays and is not attached again with the new object's own parameters; Phobos builds the new instance from its attach parameters and copies the state over.
 - `OpenTopped.UseTransportRangeModifiers` replaces the passenger's range modifiers with the transport's for every weapon of the passenger.
+- Floating credit text (`Add_Flying_Money`, `code/flyingtext.cpp`) shows to the local player only, as in Phobos, with the green and red colour schemes and a `+$` or `-$` prefix; Phobos takes the prefix from `CostLabel`, which this engine does not read. It is not saved, so a loaded game drops the texts on screen and the income not yet shown. `DisplayIncome` income comes from harvester unloads, slave returns, grinding, a unit sold at a repair bay and cash a spy steals; building `ProduceCashAmount` income keeps its Ares `ProduceCashDisplay` text, since Phobos does not route it through `DisplayIncome`. `TransactMoney` runs for projectile bursts only, like `LaunchSW`. `DrainMoneyDisplay` changes the text only: Phobos also lets a type set `DrainMoneyFrameDelay`, `DrainMoneyAmount` and `DrainAnimationType`, which this engine does not read. `TiberiumEater.Display` and the Phobos damage number hotkey are not read.
 
 Findings outside the Phobos keys:
 
@@ -212,7 +214,7 @@ Set to the Phobos default, so nothing to do until a mod changes them: `SkirmishU
 | Rank | Feature | Tags | Gedo map occurrences |
 |---|---|---|---|
 | 15 | Tooltip text | `UIDescription` | 29 |
-| 21 | Floating money text of a launch | `LaunchSW.DisplayMoney`, `.Houses`, `.Offset` (the engine has no floating text yet) | 0 each |
+| 21 | Floating money text of a launch | `LaunchSW.DisplayMoney`, `.Houses`, `.Offset` (done, see Floating credit text) | 0 each |
 | 24 | Shields, Ares keys | `Shield.Steal`, `Shield.Assimilate` (`ShieldType` and `Shield.Penetrate` are done) | 1 each; the one map names a shield type it never defines |
 
 `LaunchSW` fires the weapon through `Begin_Launch`, so its `Money.Amount`, deferment and messages apply. The engine's `Place` runs for a weapon the house does not own once it is marked charged for the shot. `Shield.Steal` and `Shield.Assimilate` are not Phobos keys.

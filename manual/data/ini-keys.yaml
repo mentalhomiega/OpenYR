@@ -19501,6 +19501,56 @@ DisplayCreditsDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DisplayIncome.AllowAI:
+  key: DisplayIncome.AllowAI
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: IsDisplayIncomeAllowAI
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+DisplayIncome.Delay:
+  key: DisplayIncome.Delay
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: BuildingTypeClass
+      member: DisplayIncomeDelay
+      source: code/builtype.cpp
+      guard: null
+    level: BuildingTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: null
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 DissolveUnfilledTeamDelay:
   key: DissolveUnfilledTeamDelay
   scopes:
@@ -20247,6 +20297,70 @@ DrainMoneyAmount:
       default_candidate: '30'
       declared_in: RulesClass
       member: DrainMoneyAmount
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+DrainMoneyDisplay.OnTarget:
+  key: DrainMoneyDisplay.OnTarget
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: DrainMoneyDisplayOnTarget
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: IsDrainMoneyDisplayOnTarget
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+DrainMoneyDisplay.OnTarget.UseDisplayIncome:
+  key: DrainMoneyDisplay.OnTarget.UseDisplayIncome
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: DrainMoneyDisplayOnTargetUseDisplayIncome
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: IsDrainMoneyDisplayOnTargetUseDisplayIncome
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -42229,6 +42343,23 @@ PassengerDeletion.DisplaySoylent:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+PassengerDeletion.DisplaySoylentOffset:
+  key: PassengerDeletion.DisplaySoylentOffset
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: soylent_offset
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 PassengerDeletion.DisplaySoylentToHouses:
   key: PassengerDeletion.DisplaySoylentToHouses
   scopes:
@@ -61814,6 +61945,40 @@ Trainable:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+TransactMoney:
+  key: TransactMoney
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: TransactMoney
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+TransactMoney.Display.AtFirer:
+  key: TransactMoney.Display.AtFirer
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsTransactMoneyDisplayAtFirer
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 Translucency:
   key: Translucency
   scopes:
