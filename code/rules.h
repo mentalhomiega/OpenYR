@@ -2631,6 +2631,16 @@ class RulesClass
 		bool IsAmphibiousUnload;
 		bool IsNoQueueUpToUnload;
 
+		// NoQueueUpToEnter, NoQueueUpToEnter.BoardDistance (leptons) and AmphibiousEnter (Phobos), for types that do not set them: a passenger
+		// boards a vehicle transport once it is within the board distance, and boards one that stands on water.
+		// ExtendedAircraftMissions and ExtendedAircraftMissions.UnlandDamage (Phobos), for aircraft types that do not set them.
+		bool IsExtendedAircraftMissions;
+		int ExtendedAircraftMissionsUnlandDamage;
+
+		bool IsNoQueueUpToEnter;
+		int NoQueueUpToEnterBoardDistance;
+		bool IsAmphibiousEnter;
+
 		bool IsCombatAlert;
 		int CombatAlertDefault;
 		bool IsCombatAlertIgnoreBuilding;

@@ -544,6 +544,9 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	IsNoManualMove(false),
 	AmphibiousUnload(-1),
 	NoQueueUpToUnload(-1),
+	NoQueueUpToEnter(-1),
+	NoQueueUpToEnterBoardDistance(-1),
+	AmphibiousEnter(-1),
 	CombatAlert(-1),
 	CombatAlertNotBuilding(-1),
 	CombatAlertUseFeedbackVoice(-1),
@@ -1251,6 +1254,15 @@ void TechnoTypeClass::Read_Movement_INI(CCINIClass const & ini)
 	}
 	if (ini.Is_Present(Name(), "NoQueueUpToUnload")) {
 		NoQueueUpToUnload = ini.Get_Bool(Name(), "NoQueueUpToUnload", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "NoQueueUpToEnter")) {
+		NoQueueUpToEnter = ini.Get_Bool(Name(), "NoQueueUpToEnter", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "NoQueueUpToEnter.BoardDistance")) {
+		NoQueueUpToEnterBoardDistance = ini.Get_Int(Name(), "NoQueueUpToEnter.BoardDistance", 0);
+	}
+	if (ini.Is_Present(Name(), "AmphibiousEnter")) {
+		AmphibiousEnter = ini.Get_Bool(Name(), "AmphibiousEnter", false) ? 1 : 0;
 	}
 	if (ini.Is_Present(Name(), "CombatAlert")) {
 		CombatAlert = ini.Get_Bool(Name(), "CombatAlert", true) ? 1 : 0;
@@ -2810,6 +2822,9 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNoManualMove);
 	stream.Serialize(AmphibiousUnload);
 	stream.Serialize(NoQueueUpToUnload);
+	stream.Serialize(NoQueueUpToEnter);
+	stream.Serialize(NoQueueUpToEnterBoardDistance);
+	stream.Serialize(AmphibiousEnter);
 	stream.Serialize(CombatAlert);
 	stream.Serialize(CombatAlertNotBuilding);
 	stream.Serialize(CombatAlertUseFeedbackVoice);
