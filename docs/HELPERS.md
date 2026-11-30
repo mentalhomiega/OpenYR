@@ -50,6 +50,7 @@ needs them.
 |---|---|---|
 | `Lower(text)`, `Upper(text)` | `strutil.h` | Copies with each byte passed through `tolower` or `toupper`, so the letters changed follow the C locale. |
 | `Trim_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at either end. It points into `text`. |
+| `Force_Choice(text)`, `FORCE_NONE` | `uicontrol.h` | The value of a mod's force key such as `SupportPowersTab`: 1 for yes, 0 for no, and `FORCE_NONE` for any other value, such as `auto`, which leaves the choice to the player. |
 | `Trimmed(text, blanks)`, `TRIM_SPACE_TAB`, `TRIM_SPACE_TAB_EOL`, `TRIM_ISSPACE` | `strutil.h` | The same trim as an owned string, and the three blank sets callers pass: space and tab, those plus CR and LF, and the six bytes `isspace` accepts in the C locale. Pick the set the file format needs. |
 | `Trim_End_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at its end only. |
 | `Equals_No_Case(left, right)` | `strutil.h` | Whether two texts are equal when only ASCII letters ignore case. High-bit bytes never fold. |

@@ -23,6 +23,11 @@
 
 class CCINIClass;
 
+// The meaning of a force key such as SupportPowersTab: 1 for yes, 0 for no, and FORCE_NONE for any other value,
+// such as auto, which leaves the choice to the player.
+constexpr int FORCE_NONE = -1;
+int Force_Choice(std::string const & text);
+
 
 /*
  * How one kind of order line is drawn: dashed or solid, single or doubled, and whether a
@@ -164,6 +169,10 @@ class UIControlsClass
 		std::string HarvesterCounterLabel;
 		double HarvesterCounterYellow = 0.99;
 		double HarvesterCounterRed = 0.5;
+
+		// [Sidebar] SupportPowersTab: 1 puts superweapons and support powers on a tab of their own for every player, 0 leaves them on the
+		// defence tab, and FORCE_NONE lets the player's SupportPowersTab option decide. The rules and a map can say it too, and win.
+		int SupportPowersTabForce = FORCE_NONE;
 
 		// What [UISettings] says each title menu button does, UI_ACTION_DEFAULT when it says nothing.
 		UIMenuActionType MenuButtonActions[UI_BUTTON_COUNT] = {};

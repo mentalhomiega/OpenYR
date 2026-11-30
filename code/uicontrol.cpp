@@ -38,6 +38,22 @@ std::vector<std::string> Split_Button_List(std::string const & value)
 }
 
 
+int Force_Choice(std::string const & text)
+{
+	std::string const word = Trimmed(text, TRIM_SPACE_TAB);
+	if (word.empty()) {
+		return(FORCE_NONE);
+	}
+	if (Starts_With_No_Case(word, "y") || Starts_With_No_Case(word, "t") || word[0] == '1') {
+		return(1);
+	}
+	if (Starts_With_No_Case(word, "n") || Starts_With_No_Case(word, "f") || word[0] == '0') {
+		return(0);
+	}
+	return(FORCE_NONE);
+}
+
+
 /// <summary>
 /// Reads every value the file names and keeps the current value of any it leaves out.
 /// </summary>
@@ -101,6 +117,10 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	HarvesterCounterLabel = ini.Get_String(SIDEBAR, "HarvesterCounter.Label", HarvesterCounterLabel.c_str());
 	HarvesterCounterYellow = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionYellow", HarvesterCounterYellow);
 	HarvesterCounterRed = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionRed", HarvesterCounterRed);
+
+	if (ini.Is_Present(SIDEBAR, "SupportPowersTab")) {
+		SupportPowersTabForce = Force_Choice(ini.Get_String(SIDEBAR, "SupportPowersTab", ""));
+	}
 
 	// The stock lobby colors in lobby order: gold, red, blue, green, orange, sky blue, purple and pink.
 	static char const * const STOCK_KEYS[PLAYER_COLOR_SEATS] = {"Gold", "Red", "Blue", "Green", "Orange", "SkyBlue", "Purple", "Pink"};

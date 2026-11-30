@@ -590,6 +590,9 @@ class RulesClass
 		bool IsPowerDeltaForced;
 		bool IsHarvesterCounterForced;
 
+		// [Sidebar] SupportPowersTab in the rules or a map's rule overrides: 1 or 0 forces the support powers tab on or off, FORCE_NONE leaves it to uimd.ini and the player.
+		int SupportPowersTabForce;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 

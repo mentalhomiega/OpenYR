@@ -89,6 +89,7 @@
 #include "_surface.h"
 #include "_tooltip.h"
 #include "_ui.h"
+#include "_uicontrol.h"
 #include "bench.h"
 #include "building.h"
 #include "builtype.h"
@@ -127,6 +128,7 @@
 #include "surface.h"
 #include "techtype.h"
 #include "ui/uishell.h"
+#include "uicontrol.h"
 #include "utf8.h"
 #include "viewzoom.h"
 #include "voc.h"
@@ -151,7 +153,7 @@ enum ButtonNumberType {
 	BUTTON_WAYPOINT,
 
 	BUTTON_TAB = 230,		// One per tab, after the strips' scroll and select buttons.
-	BUTTON_OPTIONS = BUTTON_TAB + 4,
+	BUTTON_OPTIONS = BUTTON_TAB + 5,
 	BUTTON_DIPLOMACY,
 	BUTTON_BEACON
 };
@@ -183,6 +185,9 @@ static ShapeSet const * HudIconSet = NULL;
 
 // Whether each classic tab is disabled, as it was last set in AI. A gadget does not expose its own state.
 static bool TabDisabled[SidebarClass::COLUMNS] = {};
+
+// Whether the support powers tab's button is in the map's button list.
+static bool SupportTabInList = false;
 
 // The cameo slots of the shown strip that are in the map's button list. Changing the rows of the
 // modern build panel adds or removes the difference.
@@ -708,9 +713,12 @@ void SidebarClass::Init_For_House(void)
 		StripClass::DownButton[i].Set_Shape((ShapeSet *)MFCD::Retrieve("R-DN.SHP"));
 		StripClass::DownButton[i].ShapeDrawer = SidebarDrawer;
 
-		char name[16];
-		sprintf(name, "TAB%02d.SHP", i);
-		TabButton[i].Set_Shape((ShapeSet *)MFCD::Retrieve(name));
+		// Yuri's Revenge's art has four tabs; the support powers tab only has an icon in the ui folder.
+		if (i != SUPPORT_TAB) {
+			char name[16];
+			sprintf(name, "TAB%02d.SHP", i);
+			TabButton[i].Set_Shape((ShapeSet *)MFCD::Retrieve(name));
+		}
 		TabButton[i].ShapeDrawer = SidebarDrawer;
 	}
 
@@ -766,7 +774,12 @@ void SidebarClass::Use_Hud_Icons(void)
 		use(StripClass::DownButton[i], "DN");
 		char name[4];
 		sprintf(name, "T%d", i);
-		tabs = use(TabButton[i], name) && tabs;
+		if (i == SUPPORT_TAB) {
+			// An older ui folder has no tab icon, so the power button's lightning bolt stands in.
+			use(TabButton[i], name) || use(TabButton[i], "PW");
+		} else {
+			tabs = use(TabButton[i], name) && tabs;
+		}
 	}
 	TabIcons = tabs;
 	HudIconSet = Hud_Icon("T0");
@@ -854,7 +867,7 @@ int SidebarClass::Which_Column(RTTIType type, int id)
 			return(BuildingTypes[id]->BuildCat == BUILDCAT_COMBAT ? 1 : 0);
 
 		case RTTI_SPECIAL:
-			return(1);
+			return(Super_Tab());
 
 		case RTTI_INFANTRY:
 		case RTTI_INFANTRYTYPE:
@@ -1255,7 +1268,9 @@ void SidebarClass::Draw_It(bool complete)
 			OptionsButton.Draw_Me(true);
 		}
 		for (int index = 0; index < COLUMNS; index++) {
-			TabButton[index].Draw_Me(true);
+			if (Tab_Visible(index)) {
+				TabButton[index].Draw_Me(true);
+			}
 		}
 		IsToBlitSidebar = true;
 	}
@@ -1308,6 +1323,9 @@ void SidebarClass::Draw_Build_Area(void)
 	Draw_Hud_Fill(*SidebarSurface, Rect(left, top, layout.Panel.Width - 2 - left, bottom - top));
 
 	for (int index = 0; index < COLUMNS; index++) {
+		if (!Tab_Visible(index)) {
+			continue;
+		}
 		ShapeButtonClass & tab = TabButton[index];
 		int outline = -1;
 		if (index == ActiveTab) {
@@ -1363,8 +1381,9 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 			return(true);
 		}
 	}
-	for (ShapeButtonClass const & tab : TabButton) {
-		if (Rect(tab.X + tab.DrawOffsetX, tab.Y + tab.DrawOffsetY, tab.Width, tab.Height).Is_Point_Within(point)) {
+	for (int index = 0; index < COLUMNS; index++) {
+		ShapeButtonClass const & tab = TabButton[index];
+		if (Tab_Visible(index) && Rect(tab.X + tab.DrawOffsetX, tab.Y + tab.DrawOffsetY, tab.Width, tab.Height).Is_Point_Within(point)) {
 			return(true);
 		}
 	}
@@ -1505,24 +1524,27 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 			}
 		};
 
-		for (int index = 0; index < SidebarClass::COLUMNS; index++) {
+		for (int index = 0; index < SUPPORT_TAB; index++) {
 			sync(TabDisabled[index], Column[index].BuildableCount > 0, { &TabButton[index] });
 		}
 
 		// The arrows of a classic strip are enabled only when it holds more cameos than fit, as gamemd's UpdateScrollButtons (0x6A6610) decides.
 		int const visible = Max_Visible();
-		for (int index = 0; index < SidebarClass::COLUMNS; index++) {
+		for (int index = 0; index < SUPPORT_TAB; index++) {
 			sync(ArrowsDisabled[index], Column[index].BuildableCount > visible, { &StripClass::UpButton[index], &StripClass::DownButton[index] });
 		}
 	}
 
 	if (Modern_Interface()) {
+		Sync_Support_Tab();
 		Flash_Ready_Tabs();
 		for (ShapeButtonClass * button : {&OptionsButton, &DiplomacyButton, &Repair, &Upgrade, &Power, &BeaconButton}) {
 			button->Track_Hover(xy);
 		}
 		for (int index = 0; index < COLUMNS; index++) {
-			TabButton[index].Track_Hover(xy);
+			if (Tab_Visible(index)) {
+				TabButton[index].Track_Hover(xy);
+			}
 			StripClass::UpButton[index].Track_Hover(xy);
 			StripClass::DownButton[index].Track_Hover(xy);
 		}
@@ -1566,7 +1588,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 
 		for (int index = 0; index < COLUMNS; index++) {
-			if (input == KeyNumType((BUTTON_TAB + index)|KN_BUTTON)) {
+			if (Tab_Visible(index) && input == KeyNumType((BUTTON_TAB + index)|KN_BUTTON)) {
 				TabButton[index].IsPressed = false;
 				if (!Modern_Interface()) Sound_Effect(Rule->GUITabSound);
 				Set_Tab(index);
@@ -1718,9 +1740,12 @@ bool SidebarClass::Activate(int control)
 			Upgrade.Zap();
 			Add_A_Button(Upgrade);
 			for (int index = 0; index < COLUMNS; index++) {
-				TabButton[index].Zap();
-				Add_A_Button(TabButton[index]);
+				if (Tab_Visible(index)) {
+					TabButton[index].Zap();
+					Add_A_Button(TabButton[index]);
+				}
 			}
+			SupportTabInList = Tab_Visible(SUPPORT_TAB);
 			OptionsButton.Zap();
 			Add_A_Button(OptionsButton);
 			if (Modern_Interface()) {
@@ -1747,6 +1772,7 @@ bool SidebarClass::Activate(int control)
 			for (int index = 0; index < COLUMNS; index++) {
 				Remove_A_Button(TabButton[index]);
 			}
+			SupportTabInList = false;
 			Remove_A_Button(OptionsButton);
 			if (Modern_Interface()) {
 				Remove_A_Button(Power);
@@ -2039,6 +2065,33 @@ bool SidebarClass::StripClass::Add(RTTIType type, int id)
 		return(true);
 	}
 	return(false);
+}
+
+
+bool SidebarClass::StripClass::Take_Superweapons(StripClass & from)
+{
+	bool moved = false;
+	for (int index = 0; index < from.BuildableCount; ) {
+		BuildType const entry = from.Buildables[index];
+		bool held = false;
+		for (int mine = 0; mine < BuildableCount; mine++) {
+			held = held || Buildables[mine] == entry;
+		}
+		if (entry.BuildableType != RTTI_SPECIAL || !(held || Add(entry.BuildableType, entry.BuildableID))) {
+			index++;
+			continue;
+		}
+		memmove(&from.Buildables[index], &from.Buildables[index + 1], sizeof(from.Buildables[0]) * (from.BuildableCount - index - 1));
+		from.BuildableCount--;
+		from.Buildables[from.BuildableCount] = BuildType();
+		moved = true;
+	}
+	if (moved) {
+		from.TopIndex = std::clamp(from.TopIndex, 0, std::max(0, from.BuildableCount - Map.Max_Visible()));
+		from.IsToRedraw = true;
+		IsToRedraw = true;
+	}
+	return(moved);
 }
 
 
@@ -3612,6 +3665,9 @@ void SidebarClass::Reposition_Panel(void)
 
 	int y = layout.Tabs.Y;
 	for (int index = 0; index < COLUMNS; index++) {
+		if (!Tab_Visible(index)) {
+			continue;
+		}
 		place(TabButton[index], layout.Tabs.X + (layout.Tabs.Width - TabButton[index].Width) / 2, y);
 		y += TabButton[index].Height + 4;
 	}
@@ -3810,7 +3866,7 @@ void Modern_Panel_Rows_Changed(void)
 /// </summary>
 void SidebarClass::Set_Tab(int tab)
 {
-	if (tab < 0 || tab >= COLUMNS || tab == ActiveTab) {
+	if (tab < 0 || tab >= COLUMNS || tab == ActiveTab || !Tab_Visible(tab)) {
 		return;
 	}
 
@@ -3827,6 +3883,66 @@ void SidebarClass::Set_Tab(int tab)
 	Column[ActiveTab].Flag_To_Redraw();
 	Flag_To_Redraw();
 	Fit_Panel_To_Strip();
+}
+
+
+bool SidebarClass::Support_Tab_Wanted(void)
+{
+	if (!Modern_Interface()) {
+		return(false);
+	}
+	int choice = Rule != NULL ? Rule->SupportPowersTabForce : FORCE_NONE;
+	if (choice == FORCE_NONE) {
+		choice = UIControls.SupportPowersTabForce;
+	}
+	return(choice == FORCE_NONE ? Options.SupportPowersTab : choice != 0);
+}
+
+
+bool SidebarClass::Tab_Visible(int tab)
+{
+	return(tab != SUPPORT_TAB || (Support_Tab_Wanted() && TabButton[SUPPORT_TAB].Get_Shape_Data() != NULL));
+}
+
+
+int SidebarClass::Super_Tab(void)
+{
+	return(Tab_Visible(SUPPORT_TAB) ? int(SUPPORT_TAB) : 1);
+}
+
+
+/// <summary>
+/// Moves the superweapon cameos to the tab that holds them now, and shows or hides the support
+/// powers tab's button to match. It runs every frame of the modern sidebar, so a change of the
+/// option, of a mod's force key, or a loaded save made under another setting all take effect at once.
+/// </summary>
+void SidebarClass::Sync_Support_Tab(void)
+{
+	int const home = Super_Tab();
+	int const other = home == SUPPORT_TAB ? 1 : int(SUPPORT_TAB);
+	bool changed = Column[home].Take_Superweapons(Column[other]);
+
+	bool const shown = Tab_Visible(SUPPORT_TAB);
+	if (IsSidebarActive && shown != SupportTabInList) {
+		if (shown) {
+			TabButton[SUPPORT_TAB].Zap();
+			Add_A_Button(TabButton[SUPPORT_TAB]);
+		} else {
+			Remove_A_Button(TabButton[SUPPORT_TAB]);
+		}
+		SupportTabInList = shown;
+		changed = true;
+	}
+	if (!shown && ActiveTab == SUPPORT_TAB) {
+		Set_Tab(home);
+		changed = true;
+	}
+	if (changed) {
+		Reposition_Sidebar();
+		IsToRedraw = true;
+		Flag_Strips_To_Redraw();
+		Flag_To_Redraw();
+	}
 }
 
 
@@ -4005,18 +4121,18 @@ const char * SidebarClass::Help_Text(int id)
 		}
 	} else {
 		// gamemd's tips for tabs and scroll arrows (0x6AC210) use these CSF labels.
-		static char const * const tab_labels[COLUMNS] = {"Tip:Tab1", "Tip:Tab2", "Tip:Tab3", "Tip:Tab4"};
-		static char const * const tab_fallbacks[COLUMNS] = {"Structures Tab", "Armory Tab", "Infantry Tab", "Vehicles Tab"};
-		if (id >= BUTTON_TAB && id < BUTTON_TAB + COLUMNS) {
+		static char const * const tab_labels[SUPPORT_TAB] = {"Tip:Tab1", "Tip:Tab2", "Tip:Tab3", "Tip:Tab4"};
+		static char const * const tab_fallbacks[SUPPORT_TAB] = {"Structures Tab", "Armory Tab", "Infantry Tab", "Vehicles Tab"};
+		if (id >= BUTTON_TAB && id < BUTTON_TAB + SUPPORT_TAB) {
 			int const index = id - BUTTON_TAB;
 			_text = Classic_Tip(tab_labels[index], tab_fallbacks[index], !TabDisabled[index]);
 			return(_text.c_str());
 		}
-		if (id >= StripClass::BUTTON_UP && id < StripClass::BUTTON_UP + COLUMNS) {
+		if (id >= StripClass::BUTTON_UP && id < StripClass::BUTTON_UP + SUPPORT_TAB) {
 			_text = Classic_Tip("Tip:ScrollUp", "Up Scroll Arrow", !ArrowsDisabled[id - StripClass::BUTTON_UP]);
 			return(_text.c_str());
 		}
-		if (id >= StripClass::BUTTON_DOWN && id < StripClass::BUTTON_DOWN + COLUMNS) {
+		if (id >= StripClass::BUTTON_DOWN && id < StripClass::BUTTON_DOWN + SUPPORT_TAB) {
 			_text = Classic_Tip("Tip:ScrollDown", "Down Scroll Arrow", !ArrowsDisabled[id - StripClass::BUTTON_DOWN]);
 			return(_text.c_str());
 		}

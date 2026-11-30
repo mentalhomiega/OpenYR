@@ -106,6 +106,7 @@
 #include "terrtype.h"
 #include "tiberium.h"
 #include "trim.h"
+#include "uicontrol.h"
 #include "unittype.h"
 #include "vanimtype.h"
 #include "vector.h"
@@ -499,6 +500,7 @@ RulesClass::RulesClass(void) :
 	IsSuperBarToggleKey(false),
 	IsPowerDeltaForced(false),
 	IsHarvesterCounterForced(false),
+	SupportPowersTabForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1453,6 +1455,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	IsSuperBarToggleKey = ini.Get_Bool("GlobalControls", "ToggleSuperWeaponSidebarKeyEnabled", IsSuperBarToggleKey);
 	IsPowerDeltaForced = ini.Get_Bool("Sidebar", "PowerDelta.Force", IsPowerDeltaForced);
 	IsHarvesterCounterForced = ini.Get_Bool("Sidebar", "HarvesterCounter.Force", IsHarvesterCounterForced);
+	if (ini.Is_Present("Sidebar", "SupportPowersTab")) {
+		SupportPowersTabForce = Force_Choice(ini.Get_String("Sidebar", "SupportPowersTab", ""));
+	}
 	if (ini.Is_Present(AUDIOVISUAL)) {
 		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
 		UnloadingHarvester = TGet_Class(ini, AUDIOVISUAL, "UnloadingHarvester", UnloadingHarvester);
@@ -3640,6 +3645,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSuperBarToggleKey);
 	stream.Serialize(IsPowerDeltaForced);
 	stream.Serialize(IsHarvesterCounterForced);
+	stream.Serialize(SupportPowersTabForce);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);

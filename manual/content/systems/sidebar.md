@@ -1,6 +1,6 @@
 ---
 title: Sidebar and build queue
-summary: "Lists what the player can build on four tabs of cameos, shows each order's progress on its cameo, and turns clicks into production orders."
+summary: "Lists what the player can build on four tabs of cameos, or five in the modern interface, shows each order's progress on its cameo, and turns clicks into production orders."
 category: interface-controls
 keys:
   - BuildCat
@@ -35,6 +35,7 @@ keys:
   - SuperWeaponSidebarKeysEnabled
   - ToggleSuperWeaponSidebarKeyEnabled
   - ShowSidebarCounters
+  - SupportPowersTab
   - PowerDelta.Show
   - PowerDelta.Force
   - PowerDelta.ConditionYellow
@@ -71,6 +72,12 @@ The shown tab changes in two cases:
 - The first cameo added to a panel with no cameos shows its tab.
 - The strips are checked again, and a strip that held cameos is emptied. The shown tab then moves to the first tab, in order, that still holds cameos. This applies even when the emptied strip is not the shown one. [What removes a cameo](#what-removes-a-cameo) describes the check.
 
+## The support powers tab
+
+The modern interface can show a fifth tab, below the four others, with a lightning bolt in a ring. It lists only superweapon cameos, which then leave the second tab. [`SupportPowersTab`](/keys/supportpowerstab/) decides whether it is there: the player's option is on by default, a mod's UIMD.INI can force it on or off, and the rules or a map can force it over UIMD.INI. The classic interface has four tabs, so its superweapons always stay on the second tab.
+
+Changing the option, or loading a game saved under another setting, moves the cameos to the tab that holds them now, and the shown tab goes back to the second one when the fifth disappears. The tab flashes while a weapon on it is ready, shows the same charge clock and caption as the second tab, and is shown by the [`SupportPowersTab`](/commands/supportpowerstab/) command. The [superweapon sidebar](#the-superweapon-sidebar) lists the same weapons in either case.
+
 ## What the strips list
 
 A cameo appears on a strip when one of the player's structures offers its type. A structure makes offers only while it is on the map, discovered by the player, switched on, and not being sold or queued to be sold.
@@ -85,6 +92,7 @@ Each type goes to one tab:
 | Second | Structures with `BuildCat=Combat`, and [superweapon cameos](/systems/superweapons/#the-sidebar-cameo) |
 | Third | Infantry |
 | Fourth | Vehicles, ships and aircraft |
+| Fifth | [Superweapon cameos](#the-support-powers-tab) when the modern interface has the support powers tab |
 
 ### The order of the strips
 

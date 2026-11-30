@@ -1798,6 +1798,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
 		virtual void Set_Flat_Placement_Grid(bool on) override { Calls.push_back(on ? "flat grid on" : "flat grid off"); }
 		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
+		virtual void Set_Support_Powers_Tab(bool on) override { Calls.push_back(on ? "support powers tab on" : "support powers tab off"); }
 		virtual void Set_Combat_Selection_First(bool on) override { Calls.push_back(on ? "combat first on" : "combat first off"); }
 		virtual void Set_Sidebar_Sorting(bool on) override { Calls.push_back(on ? "sorting on" : "sorting off"); }
 		virtual void Set_Autosave_Interval(int frames) override { Calls.push_back("autosave " + std::to_string(frames)); }
@@ -1928,6 +1929,26 @@ void Test_Game_Controls_Presenter(void)
 		UIGameControlsPresenterClass presenter(service, state);
 		Drive(presenter, "reset");
 		Check(!presenter.State.ShowSidebarCounters, "reset to defaults turns the sidebar counters off");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.SupportPowersTab, "the support powers tab starts on");
+		Drive(presenter, "supportpowerstab", 0);
+		Check(!presenter.State.SupportPowersTab && service.Calls.empty(), "the support powers tab switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("support powers tab off; save") != std::string::npos, "accepting applies the support powers tab switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.SupportPowersTab = false;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(presenter.State.SupportPowersTab, "reset to defaults turns the support powers tab on");
 	}
 
 	{
