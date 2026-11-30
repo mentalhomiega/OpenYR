@@ -329,6 +329,9 @@ a default and returns it when the section or entry is missing.
 | `Audio_Write_Wav(path, samples, frames, rate, channels)`, `AudioWavWriterClass` | `audio/audiowav.h` | Writes 16-bit PCM WAV files, whole or a block at a time. |
 | `Post_Player_Message(text, ticks)` | `playerdisplay.h` | Message in the local player's scheme. |
 | `Show_Super_Message(label, style)` | `super.h` | A string-table message for ten seconds. |
+| `Add_Flying_Text(text, coord, scheme, offset)` | `flyingtext.h` | Text that rises from a map position for about a second of game time. Display only; it is not saved. |
+| `Add_Flying_Money(amount, source, owner, houses, coord, offset)` | `flyingtext.h` | A credit change as green `+$` or red `-$` flying text for the local player. It checks shroud, a hidden source and the affected-houses list. |
+| `FlyingMoneyKeys` | `flyingtext.h` | The `<key>`, `<key>.Houses` and `<key>.Offset` keys of one credit text. `Read` loads them and `Shown`, `Allowed_Houses` and `Offset` apply a default for what a section leaves out. |
 | `Planning_Refusal(label)`, `Planning_Message(label)` | `planning.h` | Planning-mode refusal (message and scold sound, at most once a frame) and message. |
 
 ## Game actions

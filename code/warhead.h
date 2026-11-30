@@ -36,6 +36,7 @@
 #include "attacheffect.h"
 #include "crit.h"
 #include "effecttype.h"
+#include "flyingtext.h"
 #include "shieldtype.h"
 #include "typelist.h"
 
@@ -92,6 +93,10 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// Fires the LaunchSW weapons for the house at the cell the warhead burst in.
 		void Launch_Super_Weapons(Coord const & coord, HouseClass * house) const;
+
+		// Pays the house the TransactMoney credits and shows them where the warhead burst, or over the firer.
+		void Transact_Money(Coord const & coord, HouseClass * house, TechnoClass const * firer) const;
+		void Read_Money_INI(CCINIClass const & ini);
 		void Read_Effect_Attach_INI(CCINIClass const & ini);
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
@@ -534,6 +539,15 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool IsLaunchSWRealLaunch;
 		bool IsLaunchSWIgnoreInhibitors;
 		bool IsLaunchSWIgnoreDesignators;
+
+		// LaunchSW.DisplayMoney, .Houses and .Offset (Phobos): the launched weapon's Money.Amount shows as floating text over the blast.
+		FlyingMoneyKeys LaunchSWDisplayMoney;
+
+		// TransactMoney (Phobos): credits the firing house gains (negative: loses) where the warhead bursts. TransactMoney.Display,
+		// .Houses and .Offset show them as floating text, over the firer instead of the blast with TransactMoney.Display.AtFirer.
+		int TransactMoney;
+		FlyingMoneyKeys TransactMoneyDisplay;
+		bool IsTransactMoneyDisplayAtFirer;
 
 		// The Shield.* keys (Phobos): how the warhead treats a Phobos shield. An unset override keeps the shield type's
 		// value; the Types lists hold shield type numbers, and an empty one leaves Shield.AffectTypes to decide.

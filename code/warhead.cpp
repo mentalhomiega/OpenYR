@@ -64,6 +64,7 @@
 #include "shieldtype.h"
 #include "house.h"
 #include "stimer.h"
+#include "techno.h"
 #include "super.h"
 #include "strutil.h"
 #include "suprtype.h"
@@ -223,6 +224,8 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsLaunchSWRealLaunch(true),
 	IsLaunchSWIgnoreInhibitors(false),
 	IsLaunchSWIgnoreDesignators(true),
+	TransactMoney(0),
+	IsTransactMoneyDisplayAtFirer(false),
 	IsShieldPenetrate(false),
 	IsShieldBreak(false),
 	IsShieldSkipHitAnim(false),
@@ -445,6 +448,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
 		}
 		Read_Launch_SW_INI(ini);
+		Read_Money_INI(ini);
 		Read_Shield_INI(ini);
 		Read_Crit_INI(ini);
 		Read_Effect_Attach_INI(ini);
@@ -619,6 +623,9 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 		crc(IsLaunchSWIgnoreInhibitors);
 		crc(IsLaunchSWIgnoreDesignators);
 	}
+	if (TransactMoney != 0) {
+		crc(TransactMoney);
+	}
 	crc(InfDeathAnim != NULL);
 	crc(PreImpactAnim != NULL);
 	crc(MaxDebris);
@@ -712,8 +719,43 @@ void WarheadTypeClass::Launch_Super_Weapons(Coord const & coord, HouseClass * ho
 	}
 	for (int const type : LaunchSW) {
 		if (type < house->SuperWeapon.Count()) {
-			house->SuperWeapon[type]->Launch_From_Warhead(coord.As_Cell(), IsLaunchSWRealLaunch, IsLaunchSWIgnoreInhibitors, IsLaunchSWIgnoreDesignators);
+			SuperClass * const super = house->SuperWeapon[type];
+			int const money = super->Class->Keys.MoneyAmount;
+			if (super->Launch_From_Warhead(coord.As_Cell(), IsLaunchSWRealLaunch, IsLaunchSWIgnoreInhibitors, IsLaunchSWIgnoreDesignators) && LaunchSWDisplayMoney.Shown(false)) {
+				Add_Flying_Money(money, NULL, house, LaunchSWDisplayMoney.Allowed_Houses(PhobosRules::HOUSE_ALL), coord, LaunchSWDisplayMoney.Offset());
+			}
 		}
+	}
+}
+
+
+// Reads TransactMoney, LaunchSW.DisplayMoney and their display keys (Phobos); a key the section leaves out keeps its value.
+void WarheadTypeClass::Read_Money_INI(CCINIClass const & ini)
+{
+	LaunchSWDisplayMoney.Read(ini, Name(), "LaunchSW.DisplayMoney");
+	TransactMoney = ini.Get_Int(Name(), "TransactMoney", TransactMoney);
+	TransactMoneyDisplay.Read(ini, Name(), "TransactMoney.Display");
+	IsTransactMoneyDisplayAtFirer = ini.Get_Bool(Name(), "TransactMoney.Display.AtFirer", IsTransactMoneyDisplayAtFirer);
+}
+
+
+/// <summary>
+/// Gives the house the TransactMoney credits, or takes them when negative, and shows them as floating text when
+/// TransactMoney.Display is set: at the blast, or at the firer with AtFirer when the firer is known.
+/// </summary>
+void WarheadTypeClass::Transact_Money(Coord const & coord, HouseClass * house, TechnoClass const * firer) const
+{
+	if (TransactMoney == 0 || house == NULL) {
+		return;
+	}
+	if (TransactMoney > 0) {
+		house->Refund_Money(TransactMoney);
+	} else {
+		house->Spend_Money(-TransactMoney);
+	}
+	if (TransactMoneyDisplay.Shown(false)) {
+		Coord const where = IsTransactMoneyDisplayAtFirer && firer != NULL ? firer->Center_Coord() : coord;
+		Add_Flying_Money(TransactMoney, NULL, house, TransactMoneyDisplay.Allowed_Houses(PhobosRules::HOUSE_ALL), where, TransactMoneyDisplay.Offset());
 	}
 }
 
@@ -1059,6 +1101,10 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsLaunchSWRealLaunch);
 	stream.Serialize(IsLaunchSWIgnoreInhibitors);
 	stream.Serialize(IsLaunchSWIgnoreDesignators);
+	stream.Serialize(LaunchSWDisplayMoney);
+	stream.Serialize(TransactMoney);
+	stream.Serialize(TransactMoneyDisplay);
+	stream.Serialize(IsTransactMoneyDisplayAtFirer);
 	stream.Serialize(IsShieldPenetrate);
 	stream.Serialize(IsShieldBreak);
 	stream.Serialize(ShieldBreakAnim);

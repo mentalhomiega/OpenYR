@@ -1615,6 +1615,8 @@ void BulletClass::Detonate(Coord const & coord)
 		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel);
 	}
 
+	warhead->Transact_Money(coord, Payback != NULL ? Payback->House : CreditedHouse, Payback);
+
 	if (!warhead->LaunchSW.empty()) {
 		warhead->Launch_Super_Weapons(coord, Payback != NULL ? Payback->House : CreditedHouse);
 	}
