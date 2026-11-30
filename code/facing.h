@@ -63,6 +63,9 @@ class FacingClass
 		bool Is_Rotating_CW(void) const;
 		bool Is_Rotating_CCW(void) const;
 		DirType Difference(void);
+
+		/// The rate of turn: the binary angle stepped through in one game frame.
+		int Rate(void) const {return(ROT.As_Int());}
 		DirType Difference(DirType const & dir);
 
 		/// The whole arc of the turn in progress, not the rotation left to do.

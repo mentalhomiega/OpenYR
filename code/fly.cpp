@@ -1165,10 +1165,23 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 	Point2D diff = Point2D(LinkedTo->Center_Coord()) - Point2D(aim);
 	int dist = diff.Gamemd_Length();
 
+	AircraftClass * const aircraft = LinkedTo->RTTI == RTTI_AIRCRAFT ? static_cast<AircraftClass *>(LinkedTo) : NULL;
+
 	/*
-	 * Turn the body of the aircraft to face the destination coordinate.
+	 * Turn the body of the aircraft to face the destination coordinate. An aircraft with RearApproach that is
+	 * heading for its dock first steers for a point behind it, so that it lands flying in its landing direction.
 	 */
-	if (flyctrl == NULL || !flyctrl->Is_Locked()) {
+	if (aircraft != NULL && aircraft->Class->Extended_Rear_Approach() && (flyctrl == NULL || !flyctrl->Is_Locked())) {
+		if (aircraft->Is_Heading_To_Dock()) {
+			coord = aircraft->Rear_Approach_Point(coord);
+		}
+		Coord const here = aircraft->Get_Coord();
+		if (here.X != coord.X || here.Y != coord.Y) {
+			LinkedTo->PrimaryFacing.Set_Desired(Direction(here, coord));
+		} else {
+			LinkedTo->PrimaryFacing.Set_Desired(DirType(FacingType(flyctrl != NULL ? flyctrl->Landing_Direction() : 0)));
+		}
+	} else if (flyctrl == NULL || !flyctrl->Is_Locked()) {
 		DirType dir = Direction(LinkedTo->Center_Coord(), coord);
 
 		bool turn = true;
@@ -1308,7 +1321,19 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 		if (IsElevating && dist < 3 * CELL_LEPTON) {
 			FlightLevel = DestinationCoord.Z - Map.Get_Height_GL(DestinationCoord);
 		} else {
-			if (LinkedTo->TClass->IsDropship) {
+			if (aircraft != NULL && !LinkedTo->TClass->IsDropship && aircraft->Class->Extended_Early_Descend()) {
+				// With EarlyDescend an aircraft heading for its dock starts down within the slowdown distance, wherever it is above the
+				// approach, as far as it has come, instead of flying level until it is over the dock.
+				int const level = LinkedTo->TClass->Flight_Level();
+				bool const lined_up = !aircraft->Class->Extended_Rear_Approach()
+					|| std::abs((int)(short)(DirType(FacingType(aircraft->Landing_Direction())).As_Int() - LinkedTo->PrimaryFacing.Current().As_Int())) < 16384;
+				if (dist < LinkedTo->TClass->SlowdownDistance && aircraft->Is_Heading_To_Dock() && lined_up) {
+					int const floor_level = DestinationCoord.Z - Map.Get_Height_GL(DestinationCoord) + 1;
+					FlightLevel = (int)((level - floor_level) * ((double)dist / LinkedTo->TClass->SlowdownDistance)) + floor_level;
+				} else {
+					FlightLevel = level;
+				}
+			} else if (LinkedTo->TClass->IsDropship) {
 				if (dist >= LinkedTo->TClass->SlowdownDistance) {
 					FlightLevel = LinkedTo->TClass->Flight_Level();
 				} else {
