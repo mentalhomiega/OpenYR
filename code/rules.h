@@ -2623,6 +2623,24 @@ class RulesClass
 		bool IsHarvesterScanAfterUnload;
 		// DecloakDamagedTargets (Phobos), for warheads that do not set it.
 		bool IsDecloakDamagedTargets;
+
+		// The CombatAlert keys of [AudioVisual] (Phobos): a radar event and a voice or EVA line when the local player's non-structure
+		// objects take damage. CombatAlertDefault is 1 or 0 when set and -1 for "every object except an insignificant or spawned one".
+		// AmphibiousUnload and NoQueueUpToUnload (Phobos), for vehicle types that do not set them: a transport unloads its passengers
+		// onto the cells their own speed type can cross, and unloads all of them in one frame.
+		bool IsAmphibiousUnload;
+		bool IsNoQueueUpToUnload;
+
+		bool IsCombatAlert;
+		int CombatAlertDefault;
+		bool IsCombatAlertIgnoreBuilding;
+		bool IsCombatAlertSuppressIfInScreen;
+		int CombatAlertInterval;
+		bool IsCombatAlertSuppressIfAllyDamage;
+		bool IsCombatAlertMakeAVoice;
+		bool IsCombatAlertUseFeedbackVoice;
+		bool IsCombatAlertUseAttackVoice;
+		bool IsCombatAlertUseEVA;
 		// OpenTopped.IgnoreRangefinding (Phobos), for transport types that do not set it.
 		bool IsOpenToppedIgnoreRangefinding;
 		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos), for transport types that

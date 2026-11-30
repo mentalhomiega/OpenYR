@@ -294,6 +294,9 @@ class HouseClass : public AbstractClass
 		CDTimerClass<FrameTimerClass> PowerBlackout;
 		bool IsPowerBlackout;
 
+		// The frames before the next combat alert (Phobos CombatAlert.Interval); started when one is raised.
+		FrameCountdown CombatAlertTimer;
+
 		// How many of this house's structures with a PowersUnit type are working.
 		int PoweredUnitCenters;
 

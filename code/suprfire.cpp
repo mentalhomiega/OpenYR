@@ -6,6 +6,7 @@
  *
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 // The Ares superweapon rules that apply to every behavior: where a weapon may be aimed, what
 // a shot costs, how long its effect waits, and what the players are told.
@@ -247,13 +248,19 @@ bool SuperWeaponTypeClass::Can_Fire_At(HouseClass const * house, Cell const & ce
 		}
 	}
 
-	if ((Keys.Designators.Count() > 0 || Keys.AnyDesignator) && !Any_Within_Reach_Of_Lists(Keys, false, house, cell)) {
-		return(false);
-	}
-	if ((Keys.Inhibitors.Count() > 0 || Keys.AnyInhibitor) && Any_Within_Reach_Of_Lists(Keys, true, house, cell)) {
-		return(false);
-	}
-	return(true);
+	return(Has_Designator_At(house, cell) && !Is_Inhibited_At(house, cell));
+}
+
+
+bool SuperWeaponTypeClass::Is_Inhibited_At(HouseClass const * house, Cell const & cell) const
+{
+	return((Keys.Inhibitors.Count() > 0 || Keys.AnyInhibitor) && Any_Within_Reach_Of_Lists(Keys, true, house, cell));
+}
+
+
+bool SuperWeaponTypeClass::Has_Designator_At(HouseClass const * house, Cell const & cell) const
+{
+	return((Keys.Designators.Count() == 0 && !Keys.AnyDesignator) || Any_Within_Reach_Of_Lists(Keys, false, house, cell));
 }
 
 
@@ -502,6 +509,38 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 		return;
 	}
 	Place(cell, player);
+}
+
+
+/// <summary>
+/// Fires this weapon at the cell for a warhead's LaunchSW (Phobos), whether or not the house owns it. A shot is refused for
+/// lack of the Money.Amount cost, for a weapon that is not charged, present and running when real_launch is set, and for an
+/// inhibitor or missing designator unless the matching switch skips that test. Without real_launch the weapon's own charge
+/// is left as it was; with it the weapon starts recharging, as after a click.
+/// </summary>
+/// <returns>bool; Was the weapon fired?</returns>
+bool SuperClass::Launch_From_Warhead(Cell const & cell, bool real_launch, bool ignore_inhibitors, bool ignore_designators)
+{
+	if (Class->Has_Unknown_Type() || !Can_Afford(House->Available_Money(), Class->Keys.MoneyAmount)) {
+		return(false);
+	}
+	if (real_launch && !(IsPresent && IsReady && !IsSuspended)) {
+		return(false);
+	}
+	if ((!ignore_inhibitors && Class->Is_Inhibited_At(House, cell)) || (!ignore_designators && !Class->Has_Designator_At(House, cell))) {
+		return(false);
+	}
+
+	CDTimerClass<FrameTimerClass> const charge = Control;
+	bool const was_ready = IsReady;
+	IsReady = true;
+	Begin_Launch(cell, House == PlayerPtr);
+	Reset();
+	if (!real_launch) {
+		Control = charge;
+		IsReady = was_ready;
+	}
+	return(true);
 }
 
 

@@ -4558,6 +4558,44 @@ static void Forceattack_Step(StepType const & step)
 }
 
 
+// embark <TransportTypeID> <PassengerTypeID>: puts a new passenger of that type, owned by the transport's house, straight into
+// each of the player's transports of the first type, whatever the passenger's size or terrain.
+static void Embark_Step(StepType const & step)
+{
+	TechnoTypeClass const * passenger_type = TechnoTypeClass::From_Name(Word(step.Words, 3).c_str());
+	if (passenger_type == NULL) {
+		DebugString("AUTOTEST embark: no such type %s\n", Word(step.Words, 3).c_str());
+		return;
+	}
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			FootClass * passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			if (passenger != NULL) {
+				techno->Cargo.Attach(passenger);
+				passenger->Hidden();
+				DebugString("AUTOTEST embark %s in %s (%d aboard)\n", passenger_type->Name(), techno->TClass->Name(), techno->Cargo.How_Many());
+			}
+		});
+}
+
+
+// lineoffire <TypeID> x y: for each object of that type, whether its weapon for the target on that cell, or the cell
+// itself, is in range and has a clear line of fire.
+static void Lineoffire_Step(StepType const & step)
+{
+	Cell const cell(step.X, step.Y);
+	TechnoClass * over = Techno_Over_Cell(cell);
+	AbstractClass * target = over != NULL ? static_cast<AbstractClass *>(over) : static_cast<AbstractClass *>(&Map[cell]);
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			int const which = techno->What_Weapon_Should_I_Use(target);
+			DebugString("AUTOTEST   lineoffire %s at %d,%d weapon %d inrange %d clear %d\n", techno->TClass->Name(), step.X, step.Y, which, (int)techno->In_Range(target, which), (int)techno->Is_Close_Enough(target, which));
+		});
+}
+
+
 // missiontimer: writes whether the mission timer runs, the frames it has left and its label key (empty for the default label).
 static void Mission_Timer_Step(StepType const &)
 {
@@ -7936,12 +7974,16 @@ static void Rockerlink_Step(StepType const & step)
 }
 
 
-// playanim <AnimTypeID> x y: plays one loop of that animation over the cell.
+// playanim <AnimTypeID> x y [house]: plays one loop of that animation over the cell, owned by the house when one is named.
 static void Playanim_Step(StepType const & step)
 {
 	AnimTypeClass const * type = AnimTypeClass::Find_Or_Make(step.Argument.c_str());
 	if (type != NULL) {
-		new AnimClass(type, Map[Cell(step.X, step.Y)].Center_Coord());
+		AnimClass * anim = new AnimClass(type, Map[Cell(step.X, step.Y)].Center_Coord());
+		HouseClass const * owner = step.Words.size() > 5 ? Named_House(step.Words[5]) : NULL;
+		if (owner != NULL) {
+			anim->OwnerHouse = (HousesType)owner->HeapID;
+		}
 	}
 }
 
@@ -9610,6 +9652,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"plantbombany", Plantbombany_Step},
 		{"planguard", Planguard_Step},
 		{"forceattack", Forceattack_Step},
+		{"lineoffire", Lineoffire_Step},
+		{"embark", Embark_Step},
 		{"counts", Counts_Step},
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},

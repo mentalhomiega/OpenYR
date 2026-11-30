@@ -19,11 +19,14 @@
 
 #include "anim.hh"
 #include "layer.hh"
+#include "mission.hh"
+#include "typelist.h"
 #include "particle.hh"
 
 class WarheadTypeClass;
 class WeaponTypeClass;
 class OverlayTypeClass;
+class TechnoTypeClass;
 
 /****************************************************************************
 **	All the animation objects are controlled by this class. It holds the static
@@ -418,6 +421,26 @@ class AnimTypeClass : public ObjectTypeClass
 		};
 		int MakeInfantryOwner;
 
+		// The CreateUnit keys (Phobos): the object this animation turns into when it ends. Type is NULL for an animation that makes none.
+		struct CreateUnitRules {
+			TechnoTypeClass const * Type = NULL;
+			int Owner = MAKE_OWNER_VICTIM;
+			bool IsRequireOwner = false;
+			bool IsRemapAnim = false;
+			MissionType Mission = MISSION_GUARD;
+			MissionType AIMission = MISSION_NONE;
+			int Facing = 0;
+			bool IsRandomFacing = true;
+			bool IsInheritFacings = false;
+			bool IsInheritTurretFacings = false;
+			bool IsAlwaysSpawnOnGround = false;
+			bool IsSpawnParachutedInAir = false;
+			bool IsConsiderPathfinding = false;
+			TypeList<AnimTypeClass const *> SpawnAnim;
+			int SpawnHeight = -1;
+		};
+		CreateUnitRules CreateUnit;
+
 		// The layer this animation is drawn in. Only the ground layer is sorted. An animation
 		// attached to an object is drawn in the ground layer whatever this says.
 		LayerType Layer;
@@ -541,6 +564,7 @@ class AnimTypeClass : public ObjectTypeClass
 
 		virtual void Init_Theater(TheaterType theater) override;
 		virtual bool Read_INI(CCINIClass const & ini) override;
+		void Read_Create_Unit_INI(CCINIClass const & ini);
 
 		virtual bool Create_And_Place(Cell const &, HouseClass * house = NULL) const override {return(false);};
 		virtual ObjectClass * Create_One_Of(HouseClass *) const override {return(NULL);};

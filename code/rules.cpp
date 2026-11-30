@@ -253,6 +253,18 @@ RulesClass::RulesClass(void) :
 	HarvesterDumpRate(.016),
 	IsHarvesterScanAfterUnload(false),
 	IsDecloakDamagedTargets(true),
+	IsAmphibiousUnload(false),
+	IsNoQueueUpToUnload(false),
+	IsCombatAlert(false),
+	CombatAlertDefault(-1),
+	IsCombatAlertIgnoreBuilding(true),
+	IsCombatAlertSuppressIfInScreen(true),
+	CombatAlertInterval(150),
+	IsCombatAlertSuppressIfAllyDamage(true),
+	IsCombatAlertMakeAVoice(true),
+	IsCombatAlertUseFeedbackVoice(true),
+	IsCombatAlertUseAttackVoice(true),
+	IsCombatAlertUseEVA(true),
 	IsOpenToppedIgnoreRangefinding(false),
 	IsOpenToppedUseTransportRangeModifiers(false),
 	IsOpenToppedCheckTransportDisableWeapons(false),
@@ -1591,6 +1603,18 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		BombAttachSound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", BombAttachSound);
 		MindClearedSound = ini.Get_VocType(AUDIOVISUAL, "MindClearedSound", MindClearedSound);
 		IsRemoveMindControlSilent = ini.Get_Bool(AUDIOVISUAL, "RemoveMindControl.Silent", IsRemoveMindControlSilent);
+		IsCombatAlert = ini.Get_Bool(AUDIOVISUAL, "CombatAlert", IsCombatAlert);
+		if (ini.Is_Present(AUDIOVISUAL, "CombatAlert.Default")) {
+			CombatAlertDefault = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.Default", true) ? 1 : 0;
+		}
+		IsCombatAlertIgnoreBuilding = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.IgnoreBuilding", IsCombatAlertIgnoreBuilding);
+		IsCombatAlertSuppressIfInScreen = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.SuppressIfInScreen", IsCombatAlertSuppressIfInScreen);
+		CombatAlertInterval = ini.Get_Int(AUDIOVISUAL, "CombatAlert.Interval", CombatAlertInterval);
+		IsCombatAlertSuppressIfAllyDamage = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.SuppressIfAllyDamage", IsCombatAlertSuppressIfAllyDamage);
+		IsCombatAlertMakeAVoice = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.MakeAVoice", IsCombatAlertMakeAVoice);
+		IsCombatAlertUseFeedbackVoice = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.UseFeedbackVoice", IsCombatAlertUseFeedbackVoice);
+		IsCombatAlertUseAttackVoice = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.UseAttackVoice", IsCombatAlertUseAttackVoice);
+		IsCombatAlertUseEVA = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.UseEVA", IsCombatAlertUseEVA);
 		IsMindControlPermanentReplaceSilent = ini.Get_Bool(AUDIOVISUAL, "MindControl.Permanent.ReplaceSilent", IsMindControlPermanentReplaceSilent);
 		if (ini.Is_Present(AUDIOVISUAL, "RadialIndicatorVisibility")) {
 			IsRadialIndicatorVisibilitySet = true;
@@ -2356,6 +2380,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
 		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
+		IsAmphibiousUnload = ini.Get_Bool(GENERAL, "AmphibiousUnload", IsAmphibiousUnload);
+		IsNoQueueUpToUnload = ini.Get_Bool(GENERAL, "NoQueueUpToUnload", IsNoQueueUpToUnload);
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
 		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
 		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
@@ -4071,6 +4097,18 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HarvesterDumpRate);
 	stream.Serialize(IsHarvesterScanAfterUnload);
 	stream.Serialize(IsDecloakDamagedTargets);
+	stream.Serialize(IsAmphibiousUnload);
+	stream.Serialize(IsNoQueueUpToUnload);
+	stream.Serialize(IsCombatAlert);
+	stream.Serialize(CombatAlertDefault);
+	stream.Serialize(IsCombatAlertIgnoreBuilding);
+	stream.Serialize(IsCombatAlertSuppressIfInScreen);
+	stream.Serialize(CombatAlertInterval);
+	stream.Serialize(IsCombatAlertSuppressIfAllyDamage);
+	stream.Serialize(IsCombatAlertMakeAVoice);
+	stream.Serialize(IsCombatAlertUseFeedbackVoice);
+	stream.Serialize(IsCombatAlertUseAttackVoice);
+	stream.Serialize(IsCombatAlertUseEVA);
 	stream.Serialize(IsOpenToppedIgnoreRangefinding);
 	stream.Serialize(IsOpenToppedUseTransportRangeModifiers);
 	stream.Serialize(IsOpenToppedCheckTransportDisableWeapons);

@@ -7,6 +7,13 @@ the additional terms per GPL Section 7 set out at the bottom of this file.
 Those additional terms apply to the derived material. The files concerned
 carry an Electronic Arts copyright notice in their header.
 
+Some source files also contain code adapted from Phobos
+(https://github.com/Phobos-developers/Phobos), which is licensed under the GNU
+General Public License version 3 only. Each such file says so in its header. A
+build that contains this code is distributed under GPL-3.0-only; a build without
+it stays under GPL-3.0-or-later. The Phobos license text is in
+`thirdparty/licenses/phobos.txt`.
+
 GNU General Public License
 ==========================
 

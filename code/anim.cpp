@@ -882,7 +882,7 @@ void AnimClass::AI(void)
 		BASECLASS::AI();
 	}
 
-	if (Class->MakeInfantry != -1) {
+	if (Class->MakeInfantry != -1 || Class->CreateUnit.Type != NULL) {
 		Mark_Infantry_Spot(true);
 	}
 
@@ -1156,6 +1156,10 @@ void AnimClass::AI(void)
 						Set_Stage(Class->Start);
 						Start();
 					} else {
+						if (Class->CreateUnit.Type != NULL) {
+							Mark_Infantry_Spot(false);
+							Create_Unit();
+						}
 						if (Class->MakeInfantry != -1) {
 							Mark_Infantry_Spot(false);
 							if (!Make_Infantry()) {
@@ -1648,6 +1652,10 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsInvisible);
 	stream.Serialize(IsDisabled);
 	stream.Serialize(AttachedBullet);
+	stream.Serialize(IsFromDeathUnit);
+	stream.Serialize(DeathHasTurret);
+	stream.Serialize(DeathFacing);
+	stream.Serialize(DeathTurretFacing);
 }
 
 
@@ -2074,6 +2082,15 @@ HouseClass * AnimClass::Owner_House(void) const
 /// <returns>Returns with the house, or HOUSE_NONE when the choice names no house the game has.</returns>
 HousesType AnimClass::Make_Infantry_Owner(AnimTypeClass const * type, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim)
 {
+	return(Make_Owner_Of_Kind(type->MakeInfantryOwner, invoker, killer, victim));
+}
+
+
+/// <summary>
+/// The house an owner kind of MakeInfantryOwner or CreateUnit.Owner names, for the three houses the caller knows.
+/// </summary>
+HousesType AnimClass::Make_Owner_Of_Kind(int kind, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim)
+{
 	HouseClass const * chosen = invoker;
 	auto named = [](char const * name) -> HouseClass const * {
 		for (int index = 0; index < Houses.Count(); index++) {
@@ -2083,7 +2100,7 @@ HousesType AnimClass::Make_Infantry_Owner(AnimTypeClass const * type, HouseClass
 		}
 		return(NULL);
 	};
-	switch (type->MakeInfantryOwner) {
+	switch (kind) {
 		case AnimTypeClass::MAKE_OWNER_KILLER:
 			chosen = killer;
 			break;

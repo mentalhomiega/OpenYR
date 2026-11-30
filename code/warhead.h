@@ -88,6 +88,10 @@ class WarheadTypeClass : public AbstractTypeClass
 		bool Is_Decloaking_Damaged_Targets(void) const;
 		void Read_Shield_INI(CCINIClass const & ini);
 		void Read_Crit_INI(CCINIClass const & ini);
+		void Read_Launch_SW_INI(CCINIClass const & ini);
+
+		// Fires the LaunchSW weapons for the house at the cell the warhead burst in.
+		void Launch_Super_Weapons(Coord const & coord, HouseClass * house) const;
 		void Read_Effect_Attach_INI(CCINIClass const & ini);
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
@@ -516,9 +520,20 @@ class WarheadTypeClass : public AbstractTypeClass
 		// RemoveDisguise and RemoveMindControl (Phobos): a hit strips a disguise or ends conventional mind control.
 		// RemoveMindControl.Silent and DecloakDamagedTargets are 1 or 0 when set, -1 for the rules value.
 		bool IsRemoveDisguise;
+
+		// CombatAlert.Suppress (Phobos): 1 or 0 when set. Unset, a hit from a warhead with Malicious=no raises no combat alert.
+		int CombatAlertSuppress;
 		bool IsRemoveMindControl;
 		int RemoveMindControlSilent;
 		int DecloakDamagedTargets;
+
+		// LaunchSW and its switches (Phobos): the super weapons, by type number, that go off at the blast point. RealLaunch (the
+		// default) needs each one charged in the firing house; IgnoreInhibitors and IgnoreDesignators skip the weapon's
+		// inhibitor and designator lists, and designators are skipped by default.
+		std::vector<int> LaunchSW;
+		bool IsLaunchSWRealLaunch;
+		bool IsLaunchSWIgnoreInhibitors;
+		bool IsLaunchSWIgnoreDesignators;
 
 		// The Shield.* keys (Phobos): how the warhead treats a Phobos shield. An unset override keeps the shield type's
 		// value; the Types lists hold shield type numbers, and an empty one leaves Shield.AffectTypes to decide.

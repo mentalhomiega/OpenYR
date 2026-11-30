@@ -3988,6 +3988,38 @@ AmmoCrateDamage:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AmphibiousUnload:
+  key: AmphibiousUnload
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: AmphibiousUnload
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsAmphibiousUnload
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Anim:
   key: Anim
   scopes:
@@ -12927,6 +12959,293 @@ ColorSpeed:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
+CombatAlert:
+  key: CombatAlert
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: CombatAlert
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsCombatAlert
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.Default:
+  key: CombatAlert.Default
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: RulesClass
+      member: CombatAlertDefault
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.EVA:
+  key: CombatAlert.EVA
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: null
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+CombatAlert.IgnoreBuilding:
+  key: CombatAlert.IgnoreBuilding
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertIgnoreBuilding
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.Interval:
+  key: CombatAlert.Interval
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '150'
+      declared_in: RulesClass
+      member: CombatAlertInterval
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.MakeAVoice:
+  key: CombatAlert.MakeAVoice
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertMakeAVoice
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.NotBuilding:
+  key: CombatAlert.NotBuilding
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: CombatAlertNotBuilding
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+CombatAlert.Suppress:
+  key: CombatAlert.Suppress
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadTypeClass
+      member: CombatAlertSuppress
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+CombatAlert.SuppressIfAllyDamage:
+  key: CombatAlert.SuppressIfAllyDamage
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertSuppressIfAllyDamage
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.SuppressIfInScreen:
+  key: CombatAlert.SuppressIfInScreen
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertSuppressIfInScreen
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.UseAttackVoice:
+  key: CombatAlert.UseAttackVoice
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: CombatAlertUseAttackVoice
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertUseAttackVoice
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.UseEVA:
+  key: CombatAlert.UseEVA
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: CombatAlertUseEVA
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertUseEVA
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+CombatAlert.UseFeedbackVoice:
+  key: CombatAlert.UseFeedbackVoice
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoTypeClass
+      member: CombatAlertUseFeedbackVoice
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: RulesClass
+      member: IsCombatAlertUseFeedbackVoice
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 CombatLightSize:
   key: CombatLightSize
   scopes:
@@ -14128,6 +14447,261 @@ CreateSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+CreateUnit:
+  key: CreateUnit
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.AIMission:
+  key: CreateUnit.AIMission
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.AlwaysSpawnOnGround:
+  key: CreateUnit.AlwaysSpawnOnGround
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsAlwaysSpawnOnGround
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.ConsiderPathfinding:
+  key: CreateUnit.ConsiderPathfinding
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsConsiderPathfinding
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.Facing:
+  key: CreateUnit.Facing
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.Facing
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.InheritFacings:
+  key: CreateUnit.InheritFacings
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsInheritFacings
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.InheritTurretFacings:
+  key: CreateUnit.InheritTurretFacings
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsInheritTurretFacings
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.Mission:
+  key: CreateUnit.Mission
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.Owner:
+  key: CreateUnit.Owner
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: null
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.RandomFacing:
+  key: CreateUnit.RandomFacing
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsRandomFacing
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.RemapAnim:
+  key: CreateUnit.RemapAnim
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsRemapAnim
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.RequireOwner:
+  key: CreateUnit.RequireOwner
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsRequireOwner
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.SpawnAnim:
+  key: CreateUnit.SpawnAnim
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.SpawnAnim
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.SpawnHeight:
+  key: CreateUnit.SpawnHeight
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.SpawnHeight
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+CreateUnit.SpawnParachutedInAir:
+  key: CreateUnit.SpawnParachutedInAir
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: rules.IsSpawnParachutedInAir
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
 CreateUnitSound:
   key: CreateUnitSound
   scopes:
@@ -33512,6 +34086,74 @@ LastTilesInSet:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+LaunchSW:
+  key: LaunchSW
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: null
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+LaunchSW.IgnoreDesignators:
+  key: LaunchSW.IgnoreDesignators
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsLaunchSWIgnoreDesignators
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+LaunchSW.IgnoreInhibitors:
+  key: LaunchSW.IgnoreInhibitors
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsLaunchSWIgnoreInhibitors
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+LaunchSW.RealLaunch:
+  key: LaunchSW.RealLaunch
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: IsLaunchSWRealLaunch
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
 Layer:
   key: Layer
   scopes:
@@ -39129,6 +39771,38 @@ NoParachuteMaxFallRate:
       default_candidate: '-100'
       declared_in: RulesClass
       member: NoParachuteMaxFallRate
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+NoQueueUpToUnload:
+  key: NoQueueUpToUnload
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: NoQueueUpToUnload
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsNoQueueUpToUnload
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -56730,6 +57404,23 @@ SubjectToElevation:
       default_candidate: 'no'
       declared_in: BulletTypeClass
       member: IsSubjectToElevation
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
+SubjectToGround:
+  key: SubjectToGround
+  scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: BulletTypeClass
+      member: IsSubjectToGround
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass

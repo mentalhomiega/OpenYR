@@ -60,6 +60,11 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		// May the house fire this weapon at the cell, given the object the cursor is over (NULL for the cell itself)?
 		bool Can_Fire_At(HouseClass const * house, Cell const & cell, ObjectClass const * object) const;
 
+		// Does one of the house's enemies' inhibitors cover the cell, and does one of the house's designators (or none are
+		// asked for) cover it? Both read the weapon's SW.Inhibitors and SW.Designators lists.
+		bool Is_Inhibited_At(HouseClass const * house, Cell const & cell) const;
+		bool Has_Designator_At(HouseClass const * house, Cell const & cell) const;
+
 		// The cursor for an action while this weapon is being aimed; the stock cursor stands when the weapon names none.
 		MouseType Mouse_For(ActionType action, MouseType stock) const;
 

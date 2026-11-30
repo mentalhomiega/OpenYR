@@ -1,0 +1,16 @@
+; AmphibiousUnload (Phobos): a transport on open water unloads passengers whose own speed type can cross water. The mod in
+; tests/autotest/phobos-unload/ sets it in [General]. An SAPC in open water (88,45 on Lostlake.mmx, no land in the eight cells
+; around it) holds an Allied Amphibious Transport (LCRF, a hover vehicle) put aboard by the embark step, and is ordered to unload.
+; Expected: the LCRF is in limbo before the order and out (limbo 0) afterwards, on a water cell next to the SAPC (88,46). Without the key
+; the order is cancelled and the LCRF stays aboard (see naval-unload-water.txt).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Map Lostlake.mmx -Country 8 -Script src-agent30/tests/autotest/phobos-unload-amphibious.txt -Mods src-agent30/tests/autotest/phobos-unload -Settings "[Options]<newline>DebugMode=yes" -Seconds 120 -Filter "AUTOTEST unload|AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+36 command DebugRevealMap
+50 own SAPC 88 45
+60 embark SAPC LCRF
+70 where SAPC
+80 unload 88 45
+200 where LCRF
+201 where SAPC
+220 quit

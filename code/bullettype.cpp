@@ -86,6 +86,7 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	IsSubjectToElevation(false),
 	IsHigh(false),
 	IsSubjectToCliffs(false),
+	IsSubjectToGround(false),
 	IsSubjectToWalls(false),
 	IsSubjectToTrenches(true),
 	IsSubjectToBuildings(false),
@@ -206,6 +207,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		IsHigh = ini.Get_Bool(Name(), "High", IsHigh);
 		IsSubjectToCliffs = ini.Get_Bool(Name(), "SubjectToCliffs", IsSubjectToCliffs);
 		IsSubjectToWalls = ini.Get_Bool(Name(), "SubjectToWalls", IsSubjectToWalls);
+		IsSubjectToGround = ini.Get_Bool(Name(), "SubjectToGround", IsSubjectToGround);
 		IsSubjectToTrenches = ini.Get_Bool(Name(), "SubjectToTrenches", IsSubjectToTrenches);
 		IsSubjectToBuildings = ini.Get_Bool(Name(), "SubjectToBuildings", IsSubjectToBuildings);
 		IsVeryHigh = ini.Get_Bool(Name(), "VeryHigh", IsVeryHigh);
@@ -389,6 +391,9 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsHigh);
 	crc(IsSubjectToCliffs);
 	crc(IsSubjectToWalls);
+	if (IsSubjectToGround) {
+		crc(IsSubjectToGround);
+	}
 	crc(IsSubjectToTrenches);
 	crc(IsSubjectToBuildings);
 	crc(IsShadow);
@@ -472,6 +477,7 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHigh);
 	stream.Serialize(IsSubjectToCliffs);
 	stream.Serialize(IsSubjectToWalls);
+	stream.Serialize(IsSubjectToGround);
 	stream.Serialize(IsSubjectToTrenches);
 	stream.Serialize(IsSubjectToBuildings);
 	stream.Serialize(IsVeryHigh);

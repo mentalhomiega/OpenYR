@@ -27,6 +27,7 @@ remains under its own license and copyright notices.
 | [SDL](https://github.com/libsdl-org/SDL)                           | Window, events, and keyboard and mouse input | zlib      |
 | [yuv2rgb](https://github.com/descampsa/yuv2rgb)                    | YUV conversion bundled with SDL           | BSD 3-Clause |
 | [fdlibm](https://www.netlib.org/fdlibm/)                           | Math routines bundled with SDL            | fdlibm       |
+| [Phobos](https://github.com/Phobos-developers/Phobos)              | Code adapted for Phobos-compatible rules keys; see `LICENSE.md` | GPL-3.0-only |
 | [Arimo](https://github.com/googlefonts/arimo)                      | The UI font                               | OFL-1.1      |
 
 The source checkout keeps the license texts under `thirdparty/`. Binary

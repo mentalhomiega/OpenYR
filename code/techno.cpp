@@ -10,6 +10,7 @@
  * EA's GPLv3 Section 7 additional terms and supplemental warranty
  * disclaimers apply; see LICENSE.md.
  ******************************************************************************/
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 /* $Header: /CounterStrike/TECHNO.CPP 5     3/17/97 1:28a Steve_tall $ */
 /***********************************************************************************************
@@ -2436,9 +2437,58 @@ bool TechnoClass::Clear_Line_Of_Fire(Coord const & source, AbstractClass const *
 
 	CellClass * obstacle = Find_Projectile_Obstacle(source, target->Center_Coord(), weapon->Bullet, House);
 	if (obstacle == NULL) {
-		return(true);
+		return(!weapon->Bullet->IsSubjectToGround || !Is_Line_Below_Ground(source, target, weapon));
 	}
 	return(obstacle->Has_Wall_Or_Gate() && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsWallDestroyer);
+}
+
+
+/// <summary>
+/// Does the straight line from the muzzle to the target dip below the ground (Phobos SubjectToGround)? The muzzle is
+/// predicted from the cell the firer stands on, with the firer turned to face the target, so the answer does not change as
+/// the firer turns. A structure, an aircraft, a passenger, and a target in the air are never blocked. A burst weapon is
+/// measured from the centre line.
+/// </summary>
+bool TechnoClass::Is_Line_Below_Ground(Coord const & source, AbstractClass const * target, WeaponTypeClass const * weapon) const
+{
+	Coord const goal = target->Center_Coord();
+	if (!Is_Foot() || In_Air() || target->In_Air() || Transporter != NULL) {
+		return(false);
+	}
+
+	CellClass const & cell = Map[source];
+	Coord const base = IsOnBridge ? cell.Center_Coord() + Coord(0, 0, BRIDGE_LEPTON_HEIGHT) : cell.Center_Coord();
+	int const which = What_Weapon_Should_I_Use(const_cast<AbstractClass *>(target));
+	TPoint3D<int> const flh = Weapon_FLH(which);
+	bool const centre_line = Get_Class_Weapon_Data(which)->Weapon == weapon && weapon->Burst != 1;
+
+	Matrix3D matrix;
+	matrix.Make_Identity();
+	matrix.Rotate_Z(-(float)std::atan2((double)(goal.Y - base.Y), (double)(goal.X - base.X)));
+	if (TClass->IsTurretEquipped) {
+		matrix.Translate_X(TClass->TurretOffset);
+	}
+	matrix.Translate(flh.X, centre_line ? 0 : flh.Y, flh.Z);
+	Vector3 const offset = matrix * Vector3(0, 0, 0);
+	Coord const muzzle = base + Coord(offset.X, -offset.Y, offset.Z);
+
+	Cell const from = muzzle.As_Cell();
+	Cell const to = goal.As_Cell();
+	int const steps = std::max(abs(from.X - to.X), abs(from.Y - to.Y));
+	// One sample per cell step, from the muzzle to the target's own cell, each a whole-lepton step from the last.
+	Coord step(0, 0, 0);
+	if (steps > 0) {
+		double const stride = 1.0 / steps;
+		step = Coord((int)((goal.X - muzzle.X) * stride), (int)((goal.Y - muzzle.Y) * stride), (int)((goal.Z - muzzle.Z) * stride));
+	}
+	Coord at = muzzle;
+	for (int index = 0; index <= steps; index++) {
+		if (at.Z < Map.Get_Height_GL(at)) {
+			return(true);
+		}
+		at += step;
+	}
+	return(false);
 }
 
 
@@ -7858,6 +7908,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				damage, strength_before, (int)Strength, outcome);
 		}
 	};
+
+	if (Rule->IsCombatAlert && damage > 1) {
+		Raise_Combat_Alert(warhead, source, sourcehouse);
+	}
 
 	// A Phobos shield takes its share of an unforced hit first; a hit it takes whole is not raised to one point.
 	bool shield_took_all = false;
