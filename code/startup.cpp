@@ -925,7 +925,7 @@ void __cdecl Prog_End(void)
 	}
 	Delete_And_Clear(ConquerMix);
 	for (MFCD ** mix : {&BaseConquerMix, &GenericMix, &BaseGenericMix, &IsoGenericMix, &BaseIsoGenericMix,
-			&CameoMix, &BaseCameoMix, &ThemeMix, &BaseThemeMix, &LanguageMix, &BaseLanguageMix, &AudioMix}) {
+			&CameoMix, &BaseCameoMix, &ModThemeMix, &ThemeMix, &BaseThemeMix, &LanguageMix, &BaseLanguageMix, &AudioMix}) {
 		delete *mix;
 		*mix = NULL;
 	}

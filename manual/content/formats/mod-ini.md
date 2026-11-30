@@ -73,6 +73,7 @@ CachePrefix=ECACHE
 | `[Palettes]` `Scheme`, `Game` | The palettes in force until a theater is loaded |
 | `[Archives]` `ExpandPrefix` | Comma separated prefixes of the numbered expansion archives. `EXPANDCV` mounts `EXPANDCV99.MIX` down to `EXPANDCV00.MIX`, and the archives of an earlier prefix are searched before those of a later one. The default is `EXPANDMD`. |
 | `[Archives]` `CachePrefix` | The same for the cached archives. The default is `ECACHE`. |
+| `[Archives]` `Theme` | A score archive mounted before `THEMEMD.MIX`, so the music it holds is found first. Mental Omega sets `THEMEMO.MIX`. The default is none. |
 
 `[Menu]` `FollowMenuButtons=no` keeps every title menu button although the mod's UI file hides, disables or redirects some in its `[UISettings]` section. The default is `yes`: the menus follow the UI file. A mod written for a launcher that supplies its own menus often hides the Single Player and Skirmish buttons, and this key keeps them.
 

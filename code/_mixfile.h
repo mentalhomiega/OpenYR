@@ -60,6 +60,7 @@ extern MFCD * IsoGenericMix;
 extern MFCD * BaseIsoGenericMix;
 extern MFCD * CameoMix;
 extern MFCD * BaseCameoMix;
+extern MFCD * ModThemeMix;
 extern MFCD * ThemeMix;
 extern MFCD * BaseThemeMix;
 extern MFCD * LanguageMix;

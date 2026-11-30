@@ -2699,6 +2699,10 @@ static bool Init_Secondary_Mixfiles(void)
 
 #endif
 
+	if (!DeploymentConfig.ThemeArchive.empty()) {
+		ModThemeMix = Mount_If_Available(DeploymentConfig.ThemeArchive.c_str());
+	}
+
 	ThemeMix = Mount_If_Available("THEMEMD.MIX");
 
 	BaseThemeMix = Mount_If_Available("THEME.MIX");
