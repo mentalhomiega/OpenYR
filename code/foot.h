@@ -582,6 +582,7 @@ class FootClass : public TechnoClass
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		ActionType Transport_Enter_Action(ObjectClass const * object, ActionType action) const;
 		void Board_Transport(TechnoClass * transport);
+		bool Try_Quick_Boarding(void);
 		virtual bool Active_Click_With(ActionType action, ObjectClass * object, bool) override;
 		virtual bool Active_Click_With(ActionType action, Cell const & cell, bool) override;
 

@@ -1,4 +1,5 @@
 ; A Soviet Amphibious Transport (SAPC, Hover, Naval=yes) carrying a Rhino and a War Miner is ordered to unload on Lostlake.mmx.
+; The passengers are put aboard with embark: a transport that stands on water drives to a passenger that has to board it from land, as gamemd does (transport-enter-water.txt).
 ; Beside the shore (water cell 82,45, land at 81,44 and 81,45) the passengers leave onto the neighbouring land cells.
 ; In open water (88,45, no land within the eight cells around it) the order is cancelled: the transport stays on Guard with
 ; its passengers aboard and does not sail to a far shore.
@@ -10,10 +11,8 @@
 35 reveal
 36 command DebugRevealMap
 50 own SAPC 82 45
-51 own HTNK 80 44
-52 own SMIN 80 43
-300 enter HTNK 82 45
-301 enter SMIN 82 45
+300 embark SAPC HTNK
+301 embark SAPC SMIN
 460 where SAPC
 461 where HTNK
 462 where SMIN
@@ -25,10 +24,8 @@
 581 kill SMIN 1
 590 kill SAPC 1
 600 own SAPC 82 45
-601 own HTNK 80 44
-602 own SMIN 80 43
-760 enter HTNK 82 45
-761 enter SMIN 82 45
+760 embark SAPC HTNK
+761 embark SAPC SMIN
 810 select SAPC
 811 order SAPC 88 45
 960 where SAPC

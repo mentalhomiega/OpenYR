@@ -137,6 +137,7 @@
 #include "scenario.h"
 #include "tiberium.h"
 #include "jumpjet.h"
+#include "phobosrules.h"
 #include "unit.h"
 #include "walk.h"
 #include "unittype.h"
@@ -3352,9 +3353,20 @@ int FootClass::Do_MISSION_ENTER(void)
 		**	If the transport says to "bug off", then abort the enter mission. The transport may
 		**	likely say all is 'ok' with the "RADIO ROGER", then try again later.
 		*/
-		if (Transmit_Message(RADIO_DOCKING, contact) != RADIO_ROGER && !IsTethered) {
+		RadioMessageType const answer = Transmit_Message(RADIO_DOCKING, contact);
+
+		// A transport that answers with the docking message is driving to this passenger; with NoQueueUpToEnter or
+		// AmphibiousEnter on it, the passenger waits for it and keeps the link (Phobos's FootClass_Mission_Enter_CheckLink).
+		bool waits_for_transport = false;
+		if (answer == RADIO_DOCKING && contact->RTTI == RTTI_UNIT) {
+			UnitTypeClass const * transport_type = static_cast<UnitClass *>(contact)->Class;
+			waits_for_transport = PhobosRules::Set_Or(transport_type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter) || PhobosRules::Set_Or(transport_type->AmphibiousEnter, Rule->IsAmphibiousEnter);
+		}
+		if (answer != RADIO_ROGER && !IsTethered && !waits_for_transport) {
 			Transmit_Message(RADIO_OVER_OUT);
 			Enter_Idle_Mode();
+		} else if (waits_for_transport) {
+			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 		} else {
 			if (NavCom == NULL && RouteQueue.Count() > 0 ) {
 				IPiggyback * piggy = Piggyback_Of(Locomotion.get());
@@ -4444,6 +4456,9 @@ void FootClass::AI(void)
 
 		Update_Move_Sound(stepped);
 
+		if (Try_Quick_Boarding()) {
+			return;
+		}
 
 		if ((Frame & 63) == 63 && NavCom == NULL && !IsOnBridge && Get_Cell_Ptr()->Ramp == 0 && Is_On_Elevation() && HeightAGL == 0) {
 			Scatter(Coord(0,0,0), true);
@@ -5763,6 +5778,62 @@ void FootClass::Board_Transport(TechnoClass * transport)
 	}
 	transport->Play_Transport_Sound(true);
 	Hidden();
+}
+
+
+/// <summary>
+/// Boards the vehicle transport this object is entering as soon as it is within the transport's board distance, when
+/// the transport's NoQueueUpToEnter is on, instead of walking onto its cell and waiting for its turn on the radio.
+/// An object that is on its way to the transport with no destination is sent to it. Has no effect on any other object.
+/// </summary>
+/// <returns>Returns true if this object is now inside the transport.</returns>
+bool FootClass::Try_Quick_Boarding(void)
+{
+	if (Mission != MISSION_ENTER || IsInLimbo || (RTTI != RTTI_INFANTRY && RTTI != RTTI_UNIT)) {
+		return(false);
+	}
+
+	TechnoClass * transport = Contact_With_Whom();
+	if (transport == NULL || transport->RTTI != RTTI_UNIT) {
+		transport = Dynamic_Cast<TechnoClass *>(NavCom);
+	}
+	if (transport == NULL || transport->RTTI != RTTI_UNIT) {
+		transport = Dynamic_Cast<TechnoClass *>(ArchiveTarget);
+	}
+	if (transport == NULL || transport->RTTI != RTTI_UNIT || transport->IsInLimbo) {
+		return(false);
+	}
+
+	UnitTypeClass const * type = static_cast<UnitClass *>(transport)->Class;
+	if (type->Max_Passengers() <= 0 || !PhobosRules::Set_Or(type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter)) {
+		return(false);
+	}
+
+	int const board_distance = type->NoQueueUpToEnterBoardDistance != -1 ? type->NoQueueUpToEnterBoardDistance : Rule->NoQueueUpToEnterBoardDistance;
+	Coord const here = Get_Coord();
+	Coord const there = transport->Get_Coord();
+	if (abs(here.X - there.X) >= board_distance || abs(here.Y - there.Y) >= board_distance || abs(here.Z - there.Z) >= LEVEL_LEPTON_H) {
+		if (NavCom == NULL && static_cast<UnitClass *>(transport)->NavCom == NULL && !transport->IsOnBridge) {
+			Assign_Destination(transport);
+		}
+		return(false);
+	}
+
+	// The same refusals Phobos's CanEnterNow adds to the radio check: a transport on water takes nobody unless AmphibiousEnter is on.
+	bool const amphibious = PhobosRules::Set_Or(type->AmphibiousEnter, Rule->IsAmphibiousEnter);
+	if (transport->IsOnBridge || IsDeactivated || Is_Mind_Controlled()
+		|| (!amphibious && transport->Get_Cell_Ptr()->Land_Type() == LAND_WATER)
+		|| Transmit_Message(RADIO_CAN_LOAD, transport) != RADIO_ROGER) {
+		return(false);
+	}
+
+	if (transport->Tag) {
+		transport->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
+	}
+	ArchiveTarget = NULL;
+	Assign_Destination(NULL);
+	Board_Transport(transport);
+	return(true);
 }
 
 
