@@ -325,6 +325,12 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsRadiation = ini.Get_Bool(Name(), "Radiation", IsRadiation);
 		IsParasite = ini.Get_Bool(Name(), "Parasite", IsParasite);
 		IsCulling = ini.Get_Bool(Name(), "Culling", IsCulling);
+		if (ini.Is_Present(Name(), "Culling.BelowHealth")) {
+			int const below = ini.Get_Int(Name(), "Culling.BelowHealth", 0);
+			CullingBelowHealth[0] = below;
+			CullingBelowHealth[1] = below;
+			CullingBelowHealth[2] = below;
+		}
 		CullingBelowHealth[0] = ini.Get_Int(Name(), "Culling.RookieBelowHealth", CullingBelowHealth[0]);
 		CullingBelowHealth[1] = ini.Get_Int(Name(), "Culling.VeteranBelowHealth", CullingBelowHealth[1]);
 		CullingBelowHealth[2] = ini.Get_Int(Name(), "Culling.EliteBelowHealth", CullingBelowHealth[2]);
