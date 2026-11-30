@@ -1875,6 +1875,9 @@ class RulesClass
 		int PrismSupportDelay;
 		int PrismSupportDuration;
 
+		// The share of each supporter's modifier an Ares prism network adds, in percent (OpenYR key PrismSupportScale).
+		int PrismSupportScale;
+
 		/*
 		 * These are the water splash animations, ordered from the smallest to the
 		 * largest. Which one appears depends on how much damage struck the water.

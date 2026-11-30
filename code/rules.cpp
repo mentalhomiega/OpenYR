@@ -927,6 +927,7 @@ RulesClass::RulesClass(void) :
 	PrismSupportMax(8),
 	PrismSupportDelay(100),
 	PrismSupportDuration(15),
+	PrismSupportScale(50),
 	SplashList(),
 	DefaultMirageDisguises(),
 	InfantryBlinkDisguiseTime(0),
@@ -2090,6 +2091,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		PrismSupportMax = ini.Get_Int(GENERAL, "PrismSupportMax", PrismSupportMax);
 		PrismSupportDelay = ini.Get_Int(GENERAL, "PrismSupportDelay", PrismSupportDelay);
 		PrismSupportDuration = ini.Get_Int(GENERAL, "PrismSupportDuration", PrismSupportDuration);
+		PrismSupportScale = (int)(ini.Get_Float(GENERAL, "PrismSupportScale", PrismSupportScale / 100.0) * 100.0 + 0.5);
 		AIAutoDeployFrameDelay = ini.Get_IntList(GENERAL, "AIAutoDeployFrameDelay", AIAutoDeployFrameDelay);
 		AllyParaDropInf = TGet_TypeList<InfantryTypeClass>(ini, GENERAL, "AllyParaDropInf", AllyParaDropInf);
 		AllyParaDropNum = ini.Get_IntList(GENERAL, "AllyParaDropNum", AllyParaDropNum);
@@ -3878,6 +3880,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PrismSupportMax);
 	stream.Serialize(PrismSupportDelay);
 	stream.Serialize(PrismSupportDuration);
+	stream.Serialize(PrismSupportScale);
 	stream.Serialize(SplashList);
 	stream.Serialize(DefaultMirageDisguises);
 	stream.Serialize(InfantryBlinkDisguiseTime);
