@@ -1,61 +1,15 @@
 # Testing OpenYR with the CnCNet client
 
-This page covers how the CnCNet client starts OpenYR's `Game.exe`, what our build does with the launch file, and which lobby options and game modes testers can use. The findings come from the client's config files and log, the copied lobby files, and our own code. We have not run the client against this build.
+This page covers how the CnCNet client starts OpenYR's `Game.exe`, what our build does with the launch file, and which lobby options and game modes testers can use. The findings come from the client's config files and log, the copied lobby files, our own code, and one two-player match that testers played through the client with build 21, which stayed in sync. We have not run the client against later builds.
 
 ## Summary
 
 - The client starts the executable named by `GameExecutableNames` with `-SPAWN`, followed by `ExtraCommandLineParams`. Our `Game.exe` reads the `SPAWN.INI` the client writes and plays the match it describes.
 - Our build needs no injected DLL. Ares, Phobos and the CnCNet spawner DLL are not needed for the options and modes below. [What Ares and Phobos give the setup](#what-ares-and-phobos-give-the-setup) lists each thing they provide.
 - Some lobby options and modes do not work in our build. Testers avoid them; see [Lobby options](#lobby-options) and [Game modes](#game-modes).
+- The main menu's CnCNet (experimental) entry is a lobby built into the game and needs no client. The play-test notes describe it. This page covers the CnCNet entry, which starts the client.
 - The main path is the CnCNet page in our main menu. It makes a separate copy of the client folder with the edits below, keeps the copy up to date, and can start the client from it. Testers do not edit INI files by hand.
 - `scripts/cncnet_tester_setup.ps1` makes the same copy from a script. It is the fallback when the page cannot be used.
-
-## Status
-
-| Item | Status |
-| --- | --- |
-| Launch file reader (`SPAWN.INI`: seats, tunnel, mode index) | Built into `Game.exe`; `spawncontract` in ctest |
-| CnCNet page: copy, destination, edits, marker, update, removal, start, remembered choices | Built into `Game.exe`; `cncnetcopy` in ctest and the page screenshots. Not run with the client |
-| Superweapons key | Read case-insensitively from this build on, as gamemd does. See [Lobby options](#lobby-options) |
-| Unknown command-line switches | Ignored by the parser. Not seen in a running game |
-| The exact command line the client builds | Not verified. `client.log` does not record it |
-| The client starts `Game.exe` from the copy | Not verified |
-| The updater leaves the copy's edits alone | Not verified |
-| The public CnCNet tunnel accepts OpenYR packets | Not verified. We have only our local relay, `scripts/cncnet_tunnel_relay.py` |
-| Lobby options and map code | Checked against our key catalog; see the tables |
-| Map files | Not checked. The copied client folder has no `.map` files |
-
-## How the client starts the game
-
-The client builds the command line in its own code, so the copied files do not show the final string. From `Resources\ClientDefinitions.ini` we expect:
-
-```text
-Game.exe -SPAWN -SYNCLOG
-```
-
-- `GameExecutableNames` names the program. Only its first entry is used.
-- `ExtraCommandLineParams` follows `-SPAWN`, as its comment says.
-- `GameLauncherExecutableName` is commented out, so no launcher runs first.
-- `UnixGameExecutableName` applies only on Linux and macOS.
-
-The stock config passes Syringe's `-i=` DLL options and `gamemd-spawn.exe --args="..."` through the same parameter. The `-SPAWN` inside `--args` is the switch the stock game reads. We can confirm that the client adds `-SPAWN` itself only by running it. If the game opens its main menu instead of a match, the client did not pass `-SPAWN`. If the game shows a refusal box that says `SPAWN.INI` is missing, the switch arrived and the file was not found beside the game.
-
-### Switches the stock config passes
-
-| Switch | Game.exe | Needed for OpenYR |
-| --- | --- | --- |
-| `-LOG` | Ignored | No. Use `-SYNCLOG` for the per-frame log |
-| `-CD` | Ignored. We found no disc check in the code to switch off | No |
-| `-Include`, `-Inheritance` | Ignored | No. No lobby file uses the include or inherit syntax |
-| `-RA2ModeSaveID=` | Ignored | No. It names the saves of the stock RA2 mode |
-
-Command-line switches are matched exactly, or by a fixed prefix, in `Parse_Command_Line` and the option helpers it calls (`code/init.cpp`). A switch that matches nothing is skipped without an error. The substring checks, such as `-MPDEBUG`, do not match these strings.
-
-### Compatibility check
-
-The client compares `CnCNetYRLauncher.exe`, `gamemd.exe` and `gamemd-spawn.exe`. Its log also lists `Resources\clientdx.exe`. `Game.exe` is not in the stock list, so two testers on different OpenYR builds would not be refused. The setup script adds `Game.exe` to `CompatibilityCheckExecutables`. Whether the client then refuses a mismatched join is not verified.
-
-Both testers still run the same build, as the tester guide says. Our build also checks this itself: each player sends the others its game build, data and mods when the match starts, and a player whose build, data or mods differ ends the start with a message that names the difference ([Peer check](NETCODE.md#peer-check)). The client's own check is not needed for this.
 
 ## Setting up a separate copy
 
@@ -164,12 +118,12 @@ The lobby writes spawn keys through `SpawnIniOption` in `Resources\GameLobbyBase
 | Starting Credits | `Credits` | Read | Either |
 | Starting Units | `UnitCount` | Read | Either |
 | Game Speed | `GameSpeed` (index) | Read | Either |
-| Crates Appear | `Crates` | Read | Either |
+| Crates Appear | `Crates` | Read | Leave off, unless Crate Frequency is Minimal, Increased or Extreme. The default frequency, Normal, names a file the install lacks |
 | Auto Save | `AutoSaveInterval`, 7200 or 0 | Read from this build on | Either. 7200 frames is two minutes at 60 FPS |
 | Red Alert 2 | `Ra2Mode` | Not read | Leave off. The match plays YR rules |
 | Lock Game Speed | `DisableGameSpeed` | Not read | Leave off. Players can still change speed |
 | Blind Start | Blanks `[Header]` keys in the map | Not read; no effect | Either |
-| YR Rebalance | Merges `Yuri Rebalance Patch.ini` | Catalogued except `FallingDamageMultiplier` | Leave off until checked |
+| YR Rebalance | Merges `Yuri Rebalance Patch.ini` | Catalogued, including `FallingDamageMultiplier` | Leave off until a test game plays as expected |
 | No Yuri, No France, No Spy, No Stolen Tech, Engi Dog Immune | Merges a rules file | Catalogued | Either |
 | Super weapons: All, Strategic, Tactical, None | Merges `SuperWeapons\*.ini` | Catalogued | Either. See the forced keys below |
 | Crate Frequency: Minimal, Increased, Extreme | Merges `Crates\*.ini` | Catalogued | Either, with Crates on |
@@ -225,9 +179,7 @@ The lobby's Game Speed writes `GameSpeed` as an index: `0` is Fastest (60 FPS) a
 
 Each frame waits 1000 divided by the frame rate, in whole milliseconds. Every machine starts at the rate that the game speed sets, and the master sends later changes in a timing event. The timing follows gamemd's rules; see [Network timing](NETCODE.md#gamemd-timing). The master is the host's seat once the host announces itself. On a good connection the fastest setting should reach 60 FPS, because a frame takes a few milliseconds of work, so the speed setting sets the rate.
 
-Build 21 did not reach that rate. The testers' logs show no timing event on either copy, and the game averaged 29 FPS. The host was not the lowest seat. The joining copy adopted the host before it reset its timing census, so it named the host as master. The host had named the lowest seat, so neither copy generated a timing event. The rate stayed at 30 FPS, so a speed change made in game did not affect it. This build makes the announced host the master on every machine before the first frame. See [Master](NETCODE.md#master).
-
-With two copies on loopback, `GameSpeed=0` and the host in the higher seat, this build ran 6945 frames in sync over 120 seconds, about 59 FPS. Build 21 ran at about 59 FPS in the same loopback order, because the joining copy adopted the host after its own reset and so named itself as master.
+Build 21 averaged 29 FPS: the joining copy named the host as master after it had reset its timing census, and the host had named the lowest seat, so neither copy generated a timing event and the rate stayed at 30 FPS. This build makes the announced host the master on every machine before the first frame ([Master](NETCODE.md#master)). With two copies on loopback, `GameSpeed=0` and the host in the higher seat, it ran 6945 frames in sync over 120 seconds, about 59 FPS.
 
 Any seated player who is not watching can change the speed from the Game Controls slider. The change goes to every machine as a game order and applies when that order runs. The master picks up the new rate at its next timing evaluation, every 256 frames.
 
@@ -236,40 +188,6 @@ Gamemd limits the slider further. Online games are game mode 4. Game mode 0, whi
 ## Maps
 
 The copied client folder has no `.map` files, so we have not checked any map. Testers pick maps from the lobby's Battle list. Avoid Blitz maps, mod maps and ladder maps. CnCNet's additions in `Maps\Yuri's Revenge\` are not checked either.
-
-## What Ares and Phobos give the setup
-
-Each row says whether `Game.exe` already does the job, could do it natively, or does not need it. "Size" is our rough estimate of the native work.
-
-| Feature | Provided by | Used by the lobby options above | Game.exe | Native size |
-| --- | --- | --- | --- | --- |
-| Starting the game through a loader (`-i=` DLL options, `gamemd-spawn.exe --args=`) | Syringe, `gamemd-spawn.exe` | Yes, in the stock config | Not needed. `Game.exe` is the executable | None |
-| The `-SPAWN` start | `gamemd-spawn.exe` | Yes | Native: `Spawner_Request` in `code/init.cpp` | None |
-| Launch file reader: seats, options, GameMode, saves, waits | `CnCNet-Spawner.dll` | Yes | Native: `code/spawnerconfig.cpp` and `code/spawner.cpp` | None for the keys above |
-| Tunnel: `[Tunnel]`, tunnel numbers | `CnCNet-Spawner.dll` and the CnCNet tunnel servers | Online lobbies | Client side is native (`Ipx.Configure_Tunnel`). The wire format against the public servers is not verified | Verification first. Protocol work if it differs |
-| Direct peers: `Ip`, `Port`, LAN | `CnCNet-Spawner.dll` | LAN lobbies | Native | None |
-| Mode table: `GameMode` to `MPModesMD.ini` | The game | Yes | Native: `code/mpmode.cpp` | None, apart from Land Rush and the gaps in the table |
-| INI `#include` and `$Inherits` | Ares, switched on by `-Include` and `-Inheritance` | No copied lobby file uses the syntax | Not native. The names suggest these switches enable include and inherit | Medium: the INI reader and its tests. Not needed for this setup |
-| Ares-era AI modifiers | Ares and Phobos AI keys | Only the two Extreme AI options | Not native. 289 and 324 key names not read | Large. Not needed if testers avoid those options |
-| RA2 mode (`Ra2Mode`, RA2 ladder maps, `RA2ModeSaveID`) | Ares and the client | Red Alert 2 option and RA2 ladder maps | Not native | Large. Not needed |
-| Phobos rule key `FallingDamageMultiplier` | Phobos | YR Rebalance option | Not read | Small: one damage multiplier |
-| Blitz keys (`UnitCostBonus`, `UnitCrateVehicleCap`, `ImmuneToRadBeam`, `AmbientSound`) | Ares and Phobos | Blitz maps | Not read | Small to medium per key. Not needed |
-| `SFJ.ini` keys (79 names) | Ares and Phobos | No lobby mode in our copy refers to `SFJ.ini` | Not read | Medium to large. Not needed |
-| `-LOG`, `-CD`, `-RA2ModeSaveID` | Ares, `gamemd-spawn.exe` | Launch line only | Ignored | None |
-| `ddraw.dll` wrapper in the folder | The client (cnc-ddraw) | Launch line only | Our build uses DirectDraw surfaces (`code/dsurface.cpp`), so the wrapper sits in front of it | None. Compare the picture with the stock install |
-| Phobos and Ares links and version labels | The client's lobby | Lobby buttons | Not needed | None |
-
-## Upstream route
-
-If the CnCNet client were to run OpenYR as its own game type, it would need these changes. We describe them here only. Any contact with the CnCNet maintainers is a decision for us to make first.
-
-- A `ClientGameType` for OpenYR, alongside `Ares`. The type would select its own option list, with the RA2 mode, Ares-era AI and ladder maps left out.
-- `GameExecutableNames=Game.exe` and `Game.exe` in `CompatibilityCheckExecutables` as stock entries, so two builds are compared by the client itself.
-- Its own update channel, so an OpenYR install is not overwritten by the YR channel.
-- Its own presence identifier in place of `CnCNetLiveStatusIdentifier=cncnet5_yr`, so OpenYR lobbies are not listed with stock YR games.
-- Tunnel acceptance for the OpenYR packets, which needs a test with the CnCNet side.
-
-Our `SPAWN.INI` reader already reads the file the client writes for a stock match, so the launch path needs no change on our side.
 
 ## Turn on the sync log
 
@@ -291,7 +209,7 @@ The game writes its logs to a `Debug` folder beside `Game.exe`:
 - `DEBUG_<date>_<time>.LOG` is the debug log of one game.
 - `SYNC_H<heap>_<date>_<time>_F<frame>.LOG` is the out-of-sync report, written when a game goes out of sync.
 
-The game deletes debug logs older than 14 days when it starts, so send the files soon after a test.
+The game deletes `DEBUG_` logs older than 14 days and `SYNC_` reports older than 30 days when it starts, so send the files soon after a test. [Out-of-sync reports](../manual/content/using/out-of-sync-reports.md) explains what a report holds.
 
 ## After a desync
 
@@ -300,9 +218,91 @@ Send us, from every machine in the match:
 - the `DEBUG_` and `SYNC_` files from the `Debug` folder for that session;
 - the time the desync happened, the map name and the number of computer players.
 
+## Status
+
+| Item | Status |
+| --- | --- |
+| Launch file reader (`SPAWN.INI`: seats, tunnel, mode index) | Built into `Game.exe`; `spawncontract` in ctest |
+| CnCNet page: copy, destination, edits, marker, update, removal, start, remembered choices | Built into `Game.exe`; `cncnetcopy` in ctest and the page screenshots. Not run with the client |
+| Superweapons key | Read case-insensitively from this build on, as gamemd does. See [Lobby options](#lobby-options) |
+| Unknown command-line switches | Ignored by the parser. Not seen in a running game |
+| The exact command line the client builds | Not verified. `client.log` does not record it |
+| The client starts `Game.exe` from the copy | Played in one match with build 21. Not repeated on later builds |
+| The updater leaves the copy's edits alone | Not verified |
+| The public CnCNet tunnel accepts OpenYR packets | Not verified. We have only our local relay, `scripts/cncnet_tunnel_relay.py` |
+| Lobby options and map code | Checked against our key catalog; see the tables |
+| Map files | Not checked. The copied client folder has no `.map` files |
+
+## How the client starts the game
+
+The client builds the command line in its own code, so the copied files do not show the final string. From `Resources\ClientDefinitions.ini` we expect:
+
+```text
+Game.exe -SPAWN -SYNCLOG
+```
+
+- `GameExecutableNames` names the program. Only its first entry is used.
+- `ExtraCommandLineParams` follows `-SPAWN`, as its comment says.
+- `GameLauncherExecutableName` is commented out, so no launcher runs first.
+- `UnixGameExecutableName` applies only on Linux and macOS.
+
+The stock config passes Syringe's `-i=` DLL options and `gamemd-spawn.exe --args="..."` through the same parameter. The `-SPAWN` inside `--args` is the switch the stock game reads. The build 21 match started from the client, so the client passes `-SPAWN`. If the game opens its main menu instead of a match, the switch did not arrive. If the game shows a refusal box that says `SPAWN.INI` is missing, the file was not found beside the game.
+
+### Switches the stock config passes
+
+| Switch | Game.exe | Needed for OpenYR |
+| --- | --- | --- |
+| `-LOG` | Ignored | No. Use `-SYNCLOG` for the per-frame log |
+| `-CD` | Ignored. We found no disc check in the code to switch off | No |
+| `-Include`, `-Inheritance` | Ignored | No. No lobby file uses the include or inherit syntax |
+| `-RA2ModeSaveID=` | Ignored | No. It names the saves of the stock RA2 mode |
+
+Command-line switches are matched exactly, or by a fixed prefix, in `Parse_Command_Line` and the option helpers it calls (`code/init.cpp`). A switch that matches nothing is skipped without an error. The substring checks, such as `-MPDEBUG`, do not match these strings.
+
+### Compatibility check
+
+The client compares `CnCNetYRLauncher.exe`, `gamemd.exe` and `gamemd-spawn.exe`. Its log also lists `Resources\clientdx.exe`. `Game.exe` is not in the stock list, so two testers on different OpenYR builds would not be refused. The setup script adds `Game.exe` to `CompatibilityCheckExecutables`. Whether the client then refuses a mismatched join is not verified.
+
+Both testers still run the same build, as the tester guide says. Our build also checks this itself: each player sends the others its game build, data and mods when the match starts, and a player whose build, data or mods differ ends the start with a message that names the difference ([Peer check](NETCODE.md#peer-check)). The client's own check is not needed for this.
+
+## What Ares and Phobos give the setup
+
+Each row says whether `Game.exe` already does the job, could do it natively, or does not need it. "Size" is our rough estimate of the native work.
+
+The counts of unread keys below (289, 324 and 79) were taken before the build read keys that Ares and Phobos add for mods. We have not recounted them, so the real numbers are lower.
+
+| Feature | Provided by | Used by the lobby options above | Game.exe | Native size |
+| --- | --- | --- | --- | --- |
+| Starting the game through a loader (`-i=` DLL options, `gamemd-spawn.exe --args=`) | Syringe, `gamemd-spawn.exe` | Yes, in the stock config | Not needed. `Game.exe` is the executable | None |
+| The `-SPAWN` start | `gamemd-spawn.exe` | Yes | Native: `Spawner_Request` in `code/init.cpp` | None |
+| Launch file reader: seats, options, GameMode, saves, waits | `CnCNet-Spawner.dll` | Yes | Native: `code/spawnerconfig.cpp` and `code/spawner.cpp` | None for the keys above |
+| Tunnel: `[Tunnel]`, tunnel numbers | `CnCNet-Spawner.dll` and the CnCNet tunnel servers | Online lobbies | Client side is native (`Ipx.Configure_Tunnel`). The wire format against the public servers is not verified | Verification first. Protocol work if it differs |
+| Direct peers: `Ip`, `Port`, LAN | `CnCNet-Spawner.dll` | LAN lobbies | Native | None |
+| Mode table: `GameMode` to `MPModesMD.ini` | The game | Yes | Native: `code/mpmode.cpp` | None, apart from Land Rush and the gaps in the table |
+| INI `#include` and `$Inherits` | Ares, switched on by `-Include` and `-Inheritance` | No copied lobby file uses the syntax | `[#include]` is native (`code/ini.cpp`) and needs no switch. `$Inherits` is not read | Small to medium for `$Inherits`. Not needed for this setup |
+| Ares-era AI modifiers | Ares and Phobos AI keys | Only the two Extreme AI options | Not native. 289 and 324 key names not read | Large. Not needed if testers avoid those options |
+| RA2 mode (`Ra2Mode`, RA2 ladder maps, `RA2ModeSaveID`) | Ares and the client | Red Alert 2 option and RA2 ladder maps | Not native | Large. Not needed |
+| Phobos rule key `FallingDamageMultiplier` | Phobos | YR Rebalance option | Read (`code/rules.cpp`) | None |
+| Blitz keys (`UnitCostBonus`, `UnitCrateVehicleCap`, `ImmuneToRadBeam`, `AmbientSound`) | Ares and Phobos | Blitz maps | Not read | Small to medium per key. Not needed |
+| `SFJ.ini` keys (79 names) | Ares and Phobos | No lobby mode in our copy refers to `SFJ.ini` | Not read | Medium to large. Not needed |
+| `-LOG`, `-CD`, `-RA2ModeSaveID` | Ares, `gamemd-spawn.exe` | Launch line only | Ignored | None |
+| `ddraw.dll` wrapper in the folder | The client (cnc-ddraw) | Launch line only | Our build uses DirectDraw surfaces (`code/dsurface.cpp`), so the wrapper sits in front of it | None. Compare the picture with the stock install |
+| Phobos and Ares links and version labels | The client's lobby | Lobby buttons | Not needed | None |
+
+## Upstream route
+
+If the CnCNet client were to run OpenYR as its own game type, it would need these changes. We describe them here only. Any contact with the CnCNet maintainers is a decision for us to make first.
+
+- A `ClientGameType` for OpenYR, alongside `Ares`. The type would select its own option list, with the RA2 mode, Ares-era AI and ladder maps left out.
+- `GameExecutableNames=Game.exe` and `Game.exe` in `CompatibilityCheckExecutables` as stock entries, so two builds are compared by the client itself.
+- Its own update channel, so an OpenYR install is not overwritten by the YR channel.
+- Its own presence identifier in place of `CnCNetLiveStatusIdentifier=cncnet5_yr`, so OpenYR lobbies are not listed with stock YR games.
+- Tunnel acceptance for the OpenYR packets, which needs a test with the CnCNet side.
+
+Our `SPAWN.INI` reader already reads the file the client writes for a stock match, so the launch path needs no change on our side.
+
 ## Open questions
 
-- Does the client always add `-SPAWN`? The first game answers it.
 - Check in one test match that the Super weapons drop-down's All and Disabled choices behave as described above.
 - Does a Land Rush match on index 6 play as the client's Land Rush? The index is the one the client sends; the rules behind it are not checked.
 - Does the public CnCNet tunnel accept our packets?
