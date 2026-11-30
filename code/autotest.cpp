@@ -3895,6 +3895,20 @@ static void Particles_Step(StepType const & step)
 }
 
 
+// particlepalette <TypeID>: writes the palette file the particle type's picture is drawn with, and whether that file was found; none draws with the animation palette.
+static void Particle_Palette_Step(StepType const & step)
+{
+	ParticleType const type = ParticleTypeClass::From_Name(step.Argument.c_str());
+	if (type == PARTICLE_NONE) {
+		DebugString("AUTOTEST   particlepalette %s: no such type\n", step.Argument.c_str());
+		return;
+	}
+	ParticleTypeClass const * particle = ParticleTypes[type];
+	DebugString("AUTOTEST   particlepalette %s palette [%s] found %d\n", particle->Name(), particle->PaletteName.c_str(),
+		Custom_Palette_Drawer(particle->PaletteName) != NULL ? 1 : 0);
+}
+
+
 // veinholes: writes each veinhole monster with its cell, state, drawn frame, growth timer and the veins it has grown.
 static void Veinholes_Step(StepType const &)
 {
@@ -9587,6 +9601,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"vanims", Vanims_Step},
 		{"movesounds", Movesounds_Step},
 		{"particles", Particles_Step},
+		{"particlepalette", Particle_Palette_Step},
 		{"veinholes", Veinholes_Step},
 		{"treehit", Treehit_Step},
 		{"trees", Trees_Step},
