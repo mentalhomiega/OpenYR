@@ -130,7 +130,7 @@ The lobby writes spawn keys through `SpawnIniOption` in `Resources\GameLobbyBase
 | Crate Frequency: Normal (the default) | `Crates\Normal.ini` | The file is not in the install | Leave Crates off |
 | AI Modifier: Vanilla | `AI\No Change.ini`, empty | Read | Use |
 | AI Modifier: Brutal | `AI\Brutal AI.ini` | Catalogued | Use |
-| AI Modifier: Extreme AI, Nightmare AI (Beta) | Ares-era files | 289 and 324 key names not read | Avoid. Their headers say "Ares and Phobos" |
+| AI Modifier: Extreme AI, Nightmare AI (Beta) | Ares-era files | 14 and 20 key names not read | Avoid. Their headers say "Ares and Phobos" |
 
 ### Forced keys
 
@@ -157,21 +157,21 @@ The lobby's `GameMode` value is the mode's index in `MPModesMD.ini`. The table g
 | Lobby mode | `GameMode` | Map code | Status | Advice |
 | --- | --- | --- | --- | --- |
 | Battle | 1 | `Standard.ini` (empty) | Plays as Battle | Use |
-| Free For All | 2 | `Free For All.ini` (empty) | Forbids alliances. The start-spot renumbering is not ported | Use with care |
-| Cooperative | 3 | `Cooperative.ini` (empty) | Allies win together. The hostile-pair check is not ported | Use with care |
-| Unholy Alliance | 4 | `Unholy Alliance.ini` | Turns bases on and gives each house every base unit. Whether computer houses start allied is not established | Use with care |
+| Free For All | 2 | `Free For All.ini` (empty) | Forbids alliances. The start-spot renumbering is not ported | Avoid. No network match tests it |
+| Cooperative | 3 | `Cooperative.ini` (empty) | Allies win together. The hostile-pair check and the campaign chain are not ported | Avoid. No network match tests it |
+| Unholy Alliance | 4 | `Unholy Alliance.ini` | Turns bases on and gives each house every base unit. Whether computer houses start allied is not established | Avoid. Only a two-player sync test covers it |
 | Megawealth | 5 | `Megawealth.ini` | Plays as a ManBattle mode | Use |
 | Land Rush | 6 | `Land Rush.ini` | The client's `MPMaps.ini` forces `GameMode=6` for Land Rush. The stock table names index 6 Duel, so the port plays that slot (ManBattle, `MPDuelMD.ini` overrides). `Land Rush.ini` lists which units may start in multiplayer. Not played with this build yet | Avoid until one test game plays as expected |
 | Meat Grinder | 7 | `Meat Grinder.ini` | Plays as a ManBattle mode | Use |
 | Naval War | 8 | `Naval War.ini` | Plays as a ManBattle mode | Use |
-| Team Alliance | 9 | `Team Alliance.ini` | Plays as TeamGame. `MustAlly` is not ported | Use with care |
-| Blitz, Blitz 2v2 | 1 | `Blitz_2v2.ini` | Four keys are not read: `UnitCostBonus`, `UnitCrateVehicleCap`, `ImmuneToRadBeam`, `AmbientSound` | Avoid |
+| Team Alliance | 9 | `Team Alliance.ini` | Plays as TeamGame. `MustAlly` is not ported | Avoid. No network match tests it |
+| Blitz, Blitz 2v2 | 1 | `Blitz_2v2.ini` | Three keys are not read: `UnitCostBonus`, `UnitCrateVehicleCap`, `ImmuneToRadBeam` | Avoid |
 | Mod Maps | 1 | `Standard.ini` | Map sets added by mods; not checked | Avoid |
 | RA2 Ladder, RA2 Pro 2v2, YR Ladder | 1 | Ladder files | RA2 mode and ladder rules | Avoid |
 | Oil In Centre | 1 | `Standard.ini` | A map variant with one option forced | Use with stock maps |
 | Survival | not written | `Survival.ini` (empty) | No section in `MPMaps.ini` or `MPMapsBase.ini` | Avoid |
 
-The `Team Alliance` map code also writes `[Settings] GameMode=4` into the map. Our loader does not read that key from the map, so the lobby's `GameMode=9` decides the mode.
+The modes marked Avoid are in the port, but only the Battle family and Unholy Alliance have a sync test, and no mode has a long network match behind it. We ask testers to leave them out until we call for a test match. The `Team Alliance` map code also writes `[Settings] GameMode=4` into the map. Our loader does not read that key from the map, so the lobby's `GameMode=9` decides the mode.
 
 ## Game speed and frame rate
 
@@ -269,7 +269,7 @@ Both testers still run the same build, as the tester guide says. Our build also 
 
 Each row says whether `Game.exe` already does the job, could do it natively, or does not need it. "Size" is our rough estimate of the native work.
 
-The counts of unread keys below (289, 324 and 79) were taken before the build read keys that Ares and Phobos add for mods. We have not recounted them, so the real numbers are lower.
+We recounted the unread keys on 2026-12-03 with [inicheck](INICHECK.md), run on the rules file with each client file added after it. The count is of distinct key names; it is approximate, because the check skips sections it cannot place. The older counts (289, 324 and 79) predate the keys that Ares and Phobos add for mods.
 
 | Feature | Provided by | Used by the lobby options above | Game.exe | Native size |
 | --- | --- | --- | --- | --- |
@@ -280,11 +280,11 @@ The counts of unread keys below (289, 324 and 79) were taken before the build re
 | Direct peers: `Ip`, `Port`, LAN | `CnCNet-Spawner.dll` | LAN lobbies | Native | None |
 | Mode table: `GameMode` to `MPModesMD.ini` | The game | Yes | Native: `code/mpmode.cpp` | None, apart from Land Rush and the gaps in the table |
 | INI `#include` and `$Inherits` | Ares, switched on by `-Include` and `-Inheritance` | No copied lobby file uses the syntax | `[#include]` is native (`code/ini.cpp`) and needs no switch. `$Inherits` is not read | Small to medium for `$Inherits`. Not needed for this setup |
-| Ares-era AI modifiers | Ares and Phobos AI keys | Only the two Extreme AI options | Not native. 289 and 324 key names not read | Large. Not needed if testers avoid those options |
+| Ares-era AI modifiers | Ares and Phobos AI keys | Only the two Extreme AI options | Not native. 14 and 20 key names not read | Large. Not needed if testers avoid those options |
 | RA2 mode (`Ra2Mode`, RA2 ladder maps, `RA2ModeSaveID`) | Ares and the client | Red Alert 2 option and RA2 ladder maps | Not native | Large. Not needed |
 | Phobos rule key `FallingDamageMultiplier` | Phobos | YR Rebalance option | Read (`code/rules.cpp`) | None |
-| Blitz keys (`UnitCostBonus`, `UnitCrateVehicleCap`, `ImmuneToRadBeam`, `AmbientSound`) | Ares and Phobos | Blitz maps | Not read | Small to medium per key. Not needed |
-| `SFJ.ini` keys (79 names) | Ares and Phobos | No lobby mode in our copy refers to `SFJ.ini` | Not read | Medium to large. Not needed |
+| Blitz keys (`UnitCostBonus`, `UnitCrateVehicleCap`, `ImmuneToRadBeam`) | Ares and Phobos | Blitz maps | Not read | Small to medium per key. Not needed |
+| `SFJ.ini` keys (43 names) | Ares and Phobos | No lobby mode in our copy refers to `SFJ.ini` | Not read | Medium to large. Not needed |
 | `-LOG`, `-CD`, `-RA2ModeSaveID` | Ares, `gamemd-spawn.exe` | Launch line only | Ignored | None |
 | `ddraw.dll` wrapper in the folder | The client (cnc-ddraw) | Launch line only | Our build uses DirectDraw surfaces (`code/dsurface.cpp`), so the wrapper sits in front of it | None. Compare the picture with the stock install |
 | Phobos and Ares links and version labels | The client's lobby | Lobby buttons | Not needed | None |

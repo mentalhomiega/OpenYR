@@ -119,6 +119,8 @@ this with other testers, everyone on the same OpenYR build:
    Grinder or Naval War game, on a map from the Battle list. Do not use Free For All,
    Cooperative, Unholy Alliance, Team Alliance, Blitz, Mod Maps, ladder, Survival or Land Rush
    games, or Extreme AI or Nightmare AI.
+   The code for those modes is in the build, but no network match has tested it yet. The
+   [CnCNet page](CNCNET_TESTING.md#game-modes) lists each mode.
 4. To chat during a match, press Enter for a message to everyone or Backspace for your allies, type it,
    and press Enter to send.
 5. After the match, desync or not, send the `Debug` folder beside `Game.exe` from every player.
