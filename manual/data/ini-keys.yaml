@@ -42270,6 +42270,60 @@ Palette:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
+ParTimeEasy:
+  key: ParTimeEasy
+  scopes:
+  - applies_to:
+    - scenarios
+    file: map file
+    section:
+      kind: literal
+      name: Ranking
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: ScenarioClass
+      member: null
+      source: code/scenario.cpp
+      guard: null
+    level: ScenarioClass
+ParTimeHard:
+  key: ParTimeHard
+  scopes:
+  - applies_to:
+    - scenarios
+    file: map file
+    section:
+      kind: literal
+      name: Ranking
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: ScenarioClass
+      member: null
+      source: code/scenario.cpp
+      guard: null
+    level: ScenarioClass
+ParTimeMedium:
+  key: ParTimeMedium
+  scopes:
+  - applies_to:
+    - scenarios
+    file: map file
+    section:
+      kind: literal
+      name: Ranking
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: ScenarioClass
+      member: null
+      source: code/scenario.cpp
+      guard: null
+    level: ScenarioClass
 ParaDrop.Aircraft:
   key: ParaDrop.Aircraft
   scopes:

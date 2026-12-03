@@ -4245,13 +4245,11 @@ int ScenarioClass::First_Unused_Local(void) const
 
 
 /*
- * Reads one par time of the [Ranking] section, written hh:mm:ss, as timer ticks. A missing key keeps the
- * current value. A value that does not parse gives the fields it has and zero for the rest, as gamemd does.
+ * The ticks of a par time of the [Ranking] section, written hh:mm:ss. An empty text keeps the current value.
+ * A value that does not parse gives the fields it has and zero for the rest, as gamemd does.
  */
-static int Read_Par_Time(CCINIClass const & ini, char const * key, int current)
+static int Par_Time_Ticks(char const * text, int current)
 {
-	char text[32] = "";
-	ini.Get_String("Ranking", key, "", text, sizeof(text));
 	if (text[0] == '\0') {
 		return(current);
 	}
@@ -4276,9 +4274,13 @@ bool ScenarioClass::Read_INI(CCINIClass const & ini)
 
 	int i;
 
-	ParTime[DIFF_EASY] = Read_Par_Time(ini, "ParTimeEasy", ParTime[DIFF_EASY]);
-	ParTime[DIFF_NORMAL] = Read_Par_Time(ini, "ParTimeMedium", ParTime[DIFF_NORMAL]);
-	ParTime[DIFF_HARD] = Read_Par_Time(ini, "ParTimeHard", ParTime[DIFF_HARD]);
+	char par_time[32];
+	ini.Get_String("Ranking", "ParTimeEasy", "", par_time, sizeof(par_time));
+	ParTime[DIFF_EASY] = Par_Time_Ticks(par_time, ParTime[DIFF_EASY]);
+	ini.Get_String("Ranking", "ParTimeMedium", "", par_time, sizeof(par_time));
+	ParTime[DIFF_NORMAL] = Par_Time_Ticks(par_time, ParTime[DIFF_NORMAL]);
+	ini.Get_String("Ranking", "ParTimeHard", "", par_time, sizeof(par_time));
+	ParTime[DIFF_HARD] = Par_Time_Ticks(par_time, ParTime[DIFF_HARD]);
 	ini.Get_String("Ranking", "UnderParTitle", UNDER_PAR_TITLE_DEFAULT, UnderParTitle, sizeof(UnderParTitle));
 	ini.Get_String("Ranking", "UnderParMessage", UNDER_PAR_MESSAGE_DEFAULT, UnderParMessage, sizeof(UnderParMessage));
 	ini.Get_String("Ranking", "OverParTitle", OVER_PAR_TITLE_DEFAULT, OverParTitle, sizeof(OverParTitle));
