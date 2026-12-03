@@ -5149,7 +5149,7 @@ void Tactical::Draw_Airstrike_Lines(void)
 	}
 	bool const recharge_cue = Show_Airstrike_Recharge_Cue();
 	for (int index = 0; index < Technos.Count(); index++) {
-		TechnoClass * techno = Technos[index];
+		TechnoClass const * techno = Technos[index];
 		TechnoClass const * target = techno->AirstrikeMarkedTarget;
 		if (target == NULL && (!recharge_cue || !techno->Shows_Airstrike_Recharge_Line())) {
 			continue;

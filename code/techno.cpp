@@ -3954,7 +3954,7 @@ bool TechnoClass::Is_Airstrike_Recharging_For(AbstractClass const * target) cons
 /// Whether this designator of the player's lases a target that its recharging airstrike would refuse, so the recharge cue
 /// draws its steady laser line. Only a target in range that the designator fires an Airstrike warhead at counts.
 /// </summary>
-bool TechnoClass::Shows_Airstrike_Recharge_Line(void)
+bool TechnoClass::Shows_Airstrike_Recharge_Line(void) const
 {
 	if (House != PlayerPtr || TarCom == NULL || !TarCom->Is_Techno() || AirstrikeMarkedTarget != NULL || !Is_Airstrike_Recharging_For(TarCom)) {
 		return(false);

@@ -299,7 +299,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Detach_All(bool all=true) override;
 		void Start_Airstrike_Recharge(void);
 		bool Is_Airstrike_Recharging_For(AbstractClass const * target) const;
-		bool Shows_Airstrike_Recharge_Line(void);
+		bool Shows_Airstrike_Recharge_Line(void) const;
 
 		// The object the last airstrike was called or redirected onto, until this object changes its target (AirstrikeClass +0x50).
 		TechnoClass * AirstrikeTarget;

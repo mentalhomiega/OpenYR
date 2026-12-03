@@ -272,6 +272,7 @@ struct Old_Gpu
 	int PathThreads = 0;
 	int PerfOverlay = PERF_OVERLAY_OFF;
 	int ZoomOutView = ZOOM_OUT_VIEW_ORIGINAL;
+	bool AirstrikeRechargeCue = true;
 	bool ClassicGameSpeeds = false;
 };
 
@@ -302,6 +303,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.PerfOverlay = Enum_From_Name(Overlay_Names, name, PERF_OVERLAY_OFF);
 	ini.Get_String("Video", "ZoomOutView", "Original", name, sizeof(name));
 	old.ZoomOutView = Enum_From_Name(ZoomOut_Names, name, ZOOM_OUT_VIEW_ORIGINAL);
+	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 }
 
@@ -327,6 +329,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Options", "PathThreads", old.PathThreads);
 	ini.Put_String("Video", "PerfOverlay", Enum_Name(Overlay_Names, old.PerfOverlay, "Off"));
 	ini.Put_String("Video", "ZoomOutView", Enum_Name(ZoomOut_Names, old.ZoomOutView, "Original"));
+	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	ini.Put_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 }
 
@@ -387,7 +390,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "ClassicGameSpeeds",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "ClassicGameSpeeds",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys and the game speed switch");
 
@@ -403,6 +406,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
+		"Interface", "Show airstrike recharge",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");
