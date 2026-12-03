@@ -36,7 +36,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for contribution and review rules.
 - [Lobby game modes](LOBBY_MODES.md) — a mod's game modes and game options in the CnCNet client's files, how a choice becomes a match, and the skirmish screen.
 - [ts-patches in OpenTS](TS-PATCHES.md) — each CnCNet ts-patches patch and what OpenTS does in its place.
 - [True-colour sprites](TRUECOLOUR.md) — PNG sheets drawn in place of SHP frames, with an optional house-colour mask.
-- [Modern in-game interface](INGAME_UI.md) — the plan for the compact panels over the map.
+- [Modern in-game interface](INGAME_UI.md) — the compact panels over the map: layout and settings.
 
 ## Graphics and performance
 
