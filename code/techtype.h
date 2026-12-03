@@ -21,6 +21,7 @@ class ShapeSet;
 
 #include "_weapon.h"
 #include "attacheffect.h"
+#include "attackmove.h"
 #include "autodeath.h"
 #include "flyingtext.h"
 #include "effecttype.h"
@@ -454,7 +455,7 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		int Initial_Ammo(void) const { return(InitialAmmo == -1 ? MaxAmmo : InitialAmmo); }
 
-		// Whether an object of this type can take an attack-move order: it needs a primary weapon and no PreventAttackMove=yes.
+		// Whether an object of this type can take an attack-move order: it needs a primary weapon, unless AttackMove.IgnoreWeaponCheck=yes, and no PreventAttackMove=yes.
 		virtual bool Can_Attack_Move(void) const;
 
 		/*
@@ -613,6 +614,9 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The PassengerDeletion.* keys (Phobos).
 		PassengerDeletionRules PassengerDeletion;
+
+		// The AttackMove.* keys and the attack-move targeting delays (Phobos).
+		AttackMoveRules AttackMove;
 
 		// The DrainMoneyDisplay keys (Phobos): the credit text over a drainer and, with OnTarget, over the drained structure.
 		// The switches are 1 or 0 when set and -1 for the [AudioVisual] value.
@@ -1817,6 +1821,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Interceptor_INI(CCINIClass const & ini);
 		void Read_Force_Weapon_INI(CCINIClass const & ini);
 		void Read_Passenger_Deletion_INI(CCINIClass const & ini);
+		void Read_Attack_Move_INI(CCINIClass const & ini);
 		void Read_Drain_Display_INI(CCINIClass const & ini);
 		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		void Read_Spawns_INI(CCINIClass const & ini);

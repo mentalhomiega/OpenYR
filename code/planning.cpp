@@ -15,6 +15,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "aircraft.h"
+#include "airctype.h"
 #include "cell.h"
 #include "csf.h"
 #include "dbgprint.h"
@@ -88,7 +89,8 @@ char const * Planning_Unplannable_Label(ObjectClass const * object)
 		return(PLANNING_MSG_NO_UNKNOWNS);
 	}
 	if (object->RTTI == RTTI_AIRCRAFT) {
-		if (Rule->AircraftWaypointReload && static_cast<AircraftClass const *>(object)->Reloads_At_Dock()) {
+		AircraftClass const * aircraft = static_cast<AircraftClass const *>(object);
+		if ((Rule->AircraftWaypointReload && aircraft->Reloads_At_Dock()) || aircraft->Class->Extended_Missions()) {
 			return(NULL);
 		}
 		return(PLANNING_MSG_NO_AIRCRAFT);

@@ -965,6 +965,10 @@ class TechnoClass :	public RadioClass,
 		void Order_Voice(MissionType mission, AbstractClass * target);
 		virtual VocType Deploy_Voice(void) const;
 		bool Can_Attack_Move(void) const;
+		MissionType Attack_Move_Order(MissionType mission, AbstractClass const * target, AbstractClass const * destination) const;
+		bool Is_Attack_Moving(void) const;
+		bool Is_Attack_Move_Aggressive(void) const;
+		int Attack_Move_Targeting_Delay(void) const;
 		virtual void Player_Assign_Mission(MissionType order, AbstractClass * target=NULL, AbstractClass * destination=NULL);
 		Coord Predict_Target_Coord(void) const;
 

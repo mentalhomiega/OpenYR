@@ -2873,11 +2873,12 @@ bool TechnoClass::Passes_After_Disguise_Roll(ThreatType method, TechnoClass cons
 	**	if the building is not aggressive. That is, unless it is part of a team. A team
 	**	is allowed to pick any target it so chooses.
 	*/
-	// A weapon that reaches nowhere leaves the building as harmless as an unarmed one.
+	// A weapon that reaches nowhere leaves the building as harmless as an unarmed one. AttackMove.Aggressive (Phobos) lifts
+	// the rule during an attack-move.
 	if ((!Is_Foot() || !((FootClass *)this)->Team != NULL) &&
 			House->Is_Human_Player() && !object->Considered_Vehicle() &&
 			otype == RTTI_BUILDING &&
-			(object->PrimaryWeapon == NULL || object->PrimaryWeapon->Range == 0)) {
+			(object->PrimaryWeapon == NULL || object->PrimaryWeapon->Range == 0) && !Is_Attack_Move_Aggressive()) {
 
 		if (!engineer) {
 			return(false);
@@ -6420,11 +6421,28 @@ static bool Force_Attack_Keys_Held(void)
 
 /// <summary>
 /// Whether this object can take an attack-move order (TechnoClass::CanAttackOnTheMove, 0x70F090): a soldier or a vehicle
-/// with a primary weapon and no PreventAttackMove=yes. A structure or an aircraft cannot.
+/// whose type allows it (TechnoTypeClass::Can_Attack_Move), or an aircraft with ExtendedAircraftMissions. A structure cannot.
 /// </summary>
 bool TechnoClass::Can_Attack_Move(void) const
 {
 	return(Is_Foot() && TClass->Can_Attack_Move());
+}
+
+
+/// <summary>
+/// The mission a player's order becomes. A move or an attack order becomes an attack-move while the attack-move mode is in
+/// use, or while Ctrl and Shift are held and every selected object can attack-move, and only for an object that can
+/// (TechnoClass::ClickedMission, 0x6FFBE0, with 0x731BF0). Whatever the order names stays as it is: a move keeps its
+/// destination, a cell or an object, and an attack keeps its target, a cell, an enemy or any other object.
+/// </summary>
+MissionType TechnoClass::Attack_Move_Order(MissionType mission, AbstractClass const * target, AbstractClass const * destination) const
+{
+	bool const move_order = (mission == MISSION_MOVE && target == NULL && destination != NULL);
+	bool const attack_order = (mission == MISSION_ATTACK && target != NULL);
+	if ((move_order || attack_order) && Can_Attack_Move() && (AttackMoveOrdering || (Force_Attack_Keys_Held() && All_Selected_Can_Attack_Move()))) {
+		return(MISSION_ATTACK_MOVE);
+	}
+	return(mission);
 }
 
 
@@ -6497,15 +6515,7 @@ void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass * tar
 		return;
 	}
 
-	// A move or an attack order becomes an attack-move while the attack-move mode is in use, or while Ctrl and Shift are
-	// held and every selected object can attack-move, and only for an object that can (TechnoClass::ClickedMission,
-	// 0x6FFBE0, with 0x731BF0). Whatever the order names stays as it is: a move keeps its destination, a cell or an object,
-	// and an attack keeps its target, a cell, an enemy or any other object.
-	bool const move_order = (mission == MISSION_MOVE && target == NULL && destination != NULL);
-	bool const attack_order = (mission == MISSION_ATTACK && target != NULL);
-	if ((move_order || attack_order) && Can_Attack_Move() && (AttackMoveOrdering || (Force_Attack_Keys_Held() && All_Selected_Can_Attack_Move()))) {
-		mission = MISSION_ATTACK_MOVE;
-	}
+	mission = Attack_Move_Order(mission, target, destination);
 
 	// A fully deployed simple deployer takes no plain move order until it packs up: gamemd's UnitClass::MouseOverCell (0x7404B0) gives a move over a deployed unit no action, so no order is issued. An attack-move passes.
 	if (mission == MISSION_MOVE && RTTI == RTTI_UNIT && ((UnitClass const *)this)->IsSimpleDeployed) {
@@ -10309,7 +10319,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		Assign_Target(NULL);
 		if (Has_Suspended_Mission() && !ObjectTeardown::Is_Active()) {
 			Restore_Mission();
-			if (RTTI == RTTI_AIRCRAFT && CurrentMission == MISSION_PATROL) {
+			if (RTTI == RTTI_AIRCRAFT && (CurrentMission == MISSION_PATROL || CurrentMission == MISSION_ATTACK_MOVE)) {
 				Status = 0;
 				((AircraftClass *)this)->IsLockedStraight = false;
 			}
@@ -11499,10 +11509,14 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 
 
 // Restarts the targeting timer, then takes the estimate-enabled target scan for an object without a target
-// (TechnoClass::TargetAndEstimateDamage, 0x709820).
+// (TechnoClass::TargetAndEstimateDamage, 0x709820). An attack-move targeting delay (Phobos) replaces the timer's delay
+// during an attack-move.
 bool TechnoClass::Target_And_Estimate_Damage(Coord const & coord, ThreatType threat)
 {
-	int const delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
+	int delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
+	if (Is_Attack_Moving() && Attack_Move_Targeting_Delay() >= 0) {
+		delay = Attack_Move_Targeting_Delay();
+	}
 	TargetingTimer = delay + Random_Pick(0, 2);
 
 	// A target the on-the-move scan chose is given up when the weapon cannot fire at it or reach it. A carrier

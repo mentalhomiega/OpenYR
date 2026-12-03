@@ -192,6 +192,7 @@ FootClass::FootClass(HouseClass * house) :
 	IsPiggybackEndPending(false),
 	WasSinking(false),
 	ChronoArrivalHold(0),
+	AttackMoveFollowers(0),
 	MoveSoundHandle(),
 	IsMoveSoundPlaying(false),
 	MoveSoundDelay(0),
@@ -715,6 +716,7 @@ int FootClass::Do_MISSION_MOVE(void)
 /// threat it can reach, and resumes travel to the same destination once that target is gone. An attack-move
 /// on an object or a cell has no destination: the unit pursues that target, and takes a threat within reach
 /// first while the target is out of reach (FootClass::UpdateAttackMove, 0x4DF3A0, with MegaTarget).
+/// The AttackMove keys (Phobos, attackmove.cpp) add following, target updates and a delay between scans.
 /// </summary>
 /// <returns>The delay in game frames before this mission should be processed again.</returns>
 int FootClass::Do_MISSION_ATTACK_MOVE(void)
@@ -730,6 +732,11 @@ int FootClass::Do_MISSION_ATTACK_MOVE(void)
 		Status = ATTACK_MOVE_PURSUE;
 	}
 
+	AbstractClass * const destination = Status == ATTACK_MOVE_TRAVEL ? NavCom : (Status == ATTACK_MOVE_ENGAGE ? ArchiveTarget : NULL);
+	if (Attack_Move_Follow(destination, Status == ATTACK_MOVE_PURSUE ? ArchiveTarget : NULL)) {
+		return(1);
+	}
+
 	switch (Status) {
 
 		case ATTACK_MOVE_PURSUE: {
@@ -743,6 +750,15 @@ int FootClass::Do_MISSION_ATTACK_MOVE(void)
 				return(1);
 			}
 
+			if (Is_Unarmed_Attack_Mover()) {
+				End_Attack_Move(NULL, ordered);
+				return(1);
+			}
+			AbstractClass * const better = Attack_Move_Better_Target(ordered);
+			if (better != NULL) {
+				Assign_Target(better);
+			}
+
 			// The unit holds the target while it is within reach. Out of reach, it keeps a threat it took while that stays within reach,
 			// and otherwise scans for another threat within reach and falls back to the ordered target.
 			if (Is_Close_Enough_With_Selected_Weapon(ordered)) {
@@ -750,10 +766,15 @@ int FootClass::Do_MISSION_ATTACK_MOVE(void)
 					Assign_Target(ordered);
 				}
 			} else if (TarCom == NULL || TarCom == ordered || !Is_Close_Enough_With_Selected_Weapon(TarCom)) {
-				Perf_Count(PERF_COUNT_SCAN_MISSION);
-				AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-				ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
-				AbstractClass * next = (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) ? target : ordered;
+				AbstractClass * next = ordered;
+				if (Attack_Move_Scan_Due()) {
+					Perf_Count(PERF_COUNT_SCAN_MISSION);
+					AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
+					ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
+					if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
+						next = target;
+					}
+				}
 				if (TarCom != next) {
 					Assign_Target(next);
 				}
@@ -765,15 +786,17 @@ int FootClass::Do_MISSION_ATTACK_MOVE(void)
 		}
 
 		case ATTACK_MOVE_TRAVEL: {
-			Perf_Count(PERF_COUNT_SCAN_MISSION);
-			AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-			ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
-			if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
-				ArchiveTarget = NavCom;
-				Assign_Destination(NULL);
-				Assign_Target(target);
-				Status = ATTACK_MOVE_ENGAGE;
-				return(1);
+			if (!Is_Unarmed_Attack_Mover() && Attack_Move_Scan_Due()) {
+				Perf_Count(PERF_COUNT_SCAN_MISSION);
+				AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
+				ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
+				if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
+					ArchiveTarget = NavCom;
+					Assign_Destination(NULL);
+					Assign_Target(target);
+					Status = ATTACK_MOVE_ENGAGE;
+					return(1);
+				}
 			}
 			if (NavCom == NULL && !Locomotion->Is_Moving()) {
 				Enter_Idle_Mode();
@@ -783,6 +806,10 @@ int FootClass::Do_MISSION_ATTACK_MOVE(void)
 		}
 
 		case ATTACK_MOVE_ENGAGE: {
+			AbstractClass * const better = Attack_Move_Better_Target(NULL);
+			if (better != NULL) {
+				Assign_Target(better);
+			}
 			ObjectClass * optr = (TarCom != NULL) ? TarCom->As_ObjectClass() : NULL;
 			if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
 				Approach_Target();
@@ -4427,6 +4454,10 @@ VisualType FootClass::Visual_Character(bool raw, HouseClass const * house) const
  *=============================================================================================*/
 void FootClass::AI(void)
 {
+	if (AttackMoveFollowers > 0) {
+		AttackMoveFollowers--;
+	}
+
 	BASECLASS::AI();
 
 	if (IsPlanAdvanceDeferred) {
@@ -4837,6 +4868,7 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WasSinking);
 	stream.Serialize(IsTiberiumCellEntered);
 	stream.Serialize(ChronoArrivalHold);
+	stream.Serialize(AttackMoveFollowers);
 
 	/*
 	 * The locomotor is a sub-object rather than a member, so it travels as a record of

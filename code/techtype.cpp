@@ -1078,6 +1078,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Interceptor_INI(ini);
 		Read_Force_Weapon_INI(ini);
 		Read_Passenger_Deletion_INI(ini);
+		Read_Attack_Move_INI(ini);
 		Read_Drain_Display_INI(ini);
 		Read_Effect_Attach_INI(ini);
 		Read_Spawns_INI(ini);
@@ -1524,6 +1525,28 @@ void TechnoTypeClass::Read_Drain_Display_INI(CCINIClass const & ini)
 	}
 	if (ini.Is_Present(Name(), "DrainMoneyDisplay.OnTarget.UseDisplayIncome")) {
 		DrainMoneyDisplayOnTargetUseDisplayIncome = ini.Get_Bool(Name(), "DrainMoneyDisplay.OnTarget.UseDisplayIncome", true) ? 1 : 0;
+	}
+}
+
+
+// Reads the AttackMove.* keys and the attack-move targeting delays (Phobos); a key the section leaves out keeps its value.
+void TechnoTypeClass::Read_Attack_Move_INI(CCINIClass const & ini)
+{
+	AttackMoveRules & rules = AttackMove;
+	if (ini.Is_Present(Name(), "AttackMove.Aggressive")) {
+		rules.Aggressive = ini.Get_Bool(Name(), "AttackMove.Aggressive", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "AttackMove.UpdateTarget")) {
+		rules.UpdateTarget = ini.Get_Bool(Name(), "AttackMove.UpdateTarget", false) ? 1 : 0;
+	}
+	rules.IsFollow = ini.Get_Bool(Name(), "AttackMove.Follow", rules.IsFollow);
+	rules.IsFollowIncludeAir = ini.Get_Bool(Name(), "AttackMove.Follow.IncludeAir", rules.IsFollowIncludeAir);
+	rules.IsFollowIfMindControlIsFull = ini.Get_Bool(Name(), "AttackMove.Follow.IfMindControlIsFull", rules.IsFollowIfMindControlIsFull);
+	if (ini.Is_Present(Name(), "AIAttackMoveTargetingDelay")) {
+		rules.AITargetingDelay = std::max(0, ini.Get_Int(Name(), "AIAttackMoveTargetingDelay", 0));
+	}
+	if (ini.Is_Present(Name(), "PlayerAttackMoveTargetingDelay")) {
+		rules.PlayerTargetingDelay = std::max(0, ini.Get_Int(Name(), "PlayerAttackMoveTargetingDelay", 0));
 	}
 }
 
@@ -2571,11 +2594,11 @@ void TechnoTypeClass::Post_Load(void)
 
 /// <summary>
 /// Tells whether an object of this type can take an attack-move order.
-/// It needs a primary weapon, and PreventAttackMove=yes rules the order out.
+/// It needs a primary weapon, unless [General] AttackMove.IgnoreWeaponCheck=yes (Phobos), and PreventAttackMove=yes rules the order out.
 /// </summary>
 bool TechnoTypeClass::Can_Attack_Move(void) const
 {
-	return(Weapons[0].Weapon != NULL && !IsPreventAttackMove);
+	return((Weapons[0].Weapon != NULL || Rule->IsAttackMoveIgnoreWeaponCheck) && !IsPreventAttackMove);
 }
 
 
@@ -2788,6 +2811,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Interceptor);
 	stream.Serialize(ForceWeapon);
 	stream.Serialize(PassengerDeletion);
+	stream.Serialize(AttackMove);
 	stream.Serialize(DrainMoneyDisplay);
 	stream.Serialize(DrainMoneyDisplayOnTarget);
 	stream.Serialize(DrainMoneyDisplayOnTargetUseDisplayIncome);

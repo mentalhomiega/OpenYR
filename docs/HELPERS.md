@@ -403,6 +403,7 @@ a default and returns it when the section or entry is missing.
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
 | `TechnoClass::Is_Culled_By(warhead, firer)` | `techno.h` | Whether a hit by a `Culling=yes` warhead from that firer culls the object; may roll the synchronized random number generator. |
+| `TechnoClass::Is_Attack_Moving()` | `techno.h` | Whether the object is on an attack-move order: the mission is queued, current, or suspended by an override such as an aircraft's attack. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |

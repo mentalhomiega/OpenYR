@@ -260,6 +260,10 @@ class FootClass : public TechnoClass
 		// had to move to another cell sets it to ChronoDelay (0x719983), and it then stays for every later warp of the unit.
 		int ChronoArrivalHold;
 
+		// How many AttackMove.Follow followers took this object as their leader lately (Phobos): 1 for a soldier and 3 for any
+		// other follower, less 1 each frame. An object at 6 or more takes no more followers.
+		int AttackMoveFollowers;
+
 		// The sound from the type's MoveSound list playing while the object moves, and the frames
 		// it keeps playing after the object stops. MoveSoundVoc is the sound picked for the current
 		// move, or VOC_NONE. None of these is saved, so a loaded object starts with no move sound.
@@ -643,6 +647,11 @@ class FootClass : public TechnoClass
 		virtual int Do_MISSION_ENTER(void) override;
 		virtual int Do_MISSION_MOVE(void) override;
 		virtual int Do_MISSION_ATTACK_MOVE(void) override;
+		bool Is_Unarmed_Attack_Mover(void) const;
+		bool Attack_Move_Scan_Due(void);
+		AbstractClass * Attack_Move_Better_Target(AbstractClass const * ordered);
+		void End_Attack_Move(AbstractClass * destination, AbstractClass * ordered);
+		bool Attack_Move_Follow(AbstractClass * destination, AbstractClass * ordered);
 		virtual int Do_MISSION_CAPTURE(void) override;
 		virtual int Do_MISSION_ATTACK(void) override;
 		void Hover_Attack_Lift_Off(void);

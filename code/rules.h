@@ -2658,6 +2658,14 @@ class RulesClass
 		int NoQueueUpToEnterBoardDistance;
 		bool IsAmphibiousEnter;
 
+		// AttackMove.Aggressive, AttackMove.UpdateTarget and the two attack-move targeting delays (Phobos), for types that do not
+		// set them; a delay of -1 is unset. AttackMove.IgnoreWeaponCheck lets an unarmed object take an attack-move order.
+		bool IsAttackMoveAggressive;
+		bool IsAttackMoveUpdateTarget;
+		bool IsAttackMoveIgnoreWeaponCheck;
+		int AIAttackMoveTargetingDelay;
+		int PlayerAttackMoveTargetingDelay;
+
 		bool IsCombatAlert;
 		int CombatAlertDefault;
 		bool IsCombatAlertIgnoreBuilding;
@@ -3153,7 +3161,7 @@ class RulesClass
 		 * If true, an ammunition-limited armed aircraft may take planned orders in planning mode, and
 		 * goes to a dock to rearm when its ammunition runs out, then carries on with the order it left.
 		 * If false, planning mode refuses every aircraft, as gamemd's AircraftTypeClass::CanUseWaypoint
-		 * (0x41CB50) does.
+		 * (0x41CB50) does, except one with ExtendedAircraftMissions (Phobos), which may always take planned orders.
 		 */
 		bool AircraftWaypointReload;
 
