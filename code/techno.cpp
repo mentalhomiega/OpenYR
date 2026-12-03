@@ -3814,11 +3814,14 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 	}
 	if (type != NULL && count > 0 && Frame >= AirstrikeReadyFrame && target->As_ObjectClass() != NULL) {
 		Cell const cell = target->As_ObjectClass()->Center_Coord().As_Cell();
+		// The whole strike starts around one edge cell, and the first plane that cannot be placed ends the call (HouseClass::SendAirstrikePlanes, 0x65E850).
+		Cell const edge = Map.Calculated_Cell(House->Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
 		for (int index = 0; index < count; index++) {
-			AircraftClass * plane = House->Send_Plane(type, MISSION_ATTACK, cell, NULL, 0, target);
-			if (plane != NULL) {
-				AirstrikePlanes.push_back(plane);
+			AircraftClass * plane = House->Send_Plane(type, MISSION_ATTACK, cell, NULL, 0, target, NULL, Map.Nearby_Location(edge, SPEED_WINGED));
+			if (plane == NULL) {
+				break;
 			}
+			AirstrikePlanes.push_back(plane);
 		}
 		if (!AirstrikePlanes.empty()) {
 			Mark_Airstrike_Target(target);
