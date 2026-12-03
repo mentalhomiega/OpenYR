@@ -22,6 +22,8 @@ overlay itself. A map's type sections are placed through the rules lists in the 
 file, and its house, team and task force sections through the map's `[Houses]`, `[TeamTypes]`
 and `[TaskForces]` lists.
 A task force section's keys 0 to 5 are its member lines (a count and a type name); the check does not report them.
+A house section's base nodes `000=`, `001=` and on, below its `NodeCount=`, are not reported either; a node at or past
+`NodeCount=`, or not written with three digits, is.
 
 Stock Yuri's Revenge files still give several hundred findings in the rules and in the art,
 most of them keys the engine does not read yet, so we use the lists as a to-do list for engine work.
@@ -154,7 +156,9 @@ The catalog holds the keys the manual's extractor finds in the source, plus the
 keys the engine builds from a number or a name, which the export script adds
 from its `PATTERN_SCOPES` list: the numbered `art.ini` structure keys
 `DockingOffset0=`, `DamageFireOffset0=`, `AddOccupy1=`, `RemoveOccupy1=`,
-`PowerUp1Anim=` and `Foundation.0=` and up, the `Insignia.<rank>` keys, the
+`PowerUp1Anim=` and `Foundation.0=` and up, the weapons `Weapon19=` to `Weapon127=`
+with their elite and `FLH` keys, the `WeaponTurretIndex1=` to `WeaponTurretIndex127=` keys
+of a vehicle, the `Insignia.<rank>` keys, the
 `Versus.<armor>` keys of a warhead with their three switches, the keys of a
 missile's flight settings under the prefixes `V3Rocket`, `DMisl`, `CMisl` and
 `Missile.`, the numbered `Tile01Anim=` keys of a theater tile set, and the
