@@ -5215,6 +5215,24 @@ static void Radarall_Step(StepType const & step)
 }
 
 
+// radarblip <TypeID>: each object of that type whoever owns it, with whether Is_Radar_Visible tracks it, whether its radar
+// pixel lies under the player's shroud, and the object the radar draws on that pixel ("blip 1" when it is this object).
+static void Radarblip_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			DetectedType detected = DETECTED_NONE;
+			bool const visible = techno->Is_Radar_Visible(detected);
+			TechnoClass const * drawn = Map.Radar_Blip_At(techno->RadarPos);
+			DebugString("AUTOTEST   radarblip %s house %s at %d,%d visible %d tracked %d shrouded %d drawn %s blip %d\n", techno->TClass->Name(), techno->House->Class->Name(),
+				techno->Get_Cell().X, techno->Get_Cell().Y, (int)visible, (int)techno->IsRadarTracked, (int)Map.Is_Radar_Pixel_Shrouded(techno->RadarPos),
+				drawn != NULL ? drawn->TClass->Name() : "-", (int)(drawn == techno));
+		}
+	}
+}
+
+
 // stripfill <column> <count>: offers the sidebar strip of that column the building types 0 to count-1, as the sidebar
 // does for each type that comes to it, and writes how many were taken and how many the strip holds.
 static void Stripfill_Step(StepType const & step)
@@ -9838,6 +9856,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"garrisons", Garrisons_Step},
 		{"radar", Radar_Step},
 		{"radarall", Radarall_Step},
+		{"radarblip", Radarblip_Step},
 		{"stripfill", Stripfill_Step},
 		{"spawn", [](StepType const & step) {Spawn_Object(step, false);}},
 		{"grantunit", [](StepType const & step) {Spawn_Object(step, true);}},

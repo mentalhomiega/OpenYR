@@ -366,6 +366,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `statics` | writes how many sounds that Play Sound Effect At started are still going |
 | `garrisons` | writes every structure that can be garrisoned |
 | `radarall <TypeID>` | writes each object of that type whoever owns it, with its owner and whether Is_Radar_Visible plots it |
+| `radarblip <TypeID>` | writes each object of that type whoever owns it, with whether Is_Radar_Visible tracks it, whether its radar pixel is shrouded, and which object the radar draws on that pixel |
 | `stripfill <column> <count>` | offers building types 0 to count-1 to that sidebar strip and writes how many it took |
 | `reaction <TypeID>` | writes each object of the type, whoever owns it, with its mission, the type of its target, and `opportunity 1` when an on-the-move scan chose that target and gamemd would drop it once it is out of reach. A `reaction` line after a `hit` step shows whether the object turned on its attacker |
 | `radarevents` | writes each radar event in play with its kind number (`RadarEventType`) and cell, then how many there are |

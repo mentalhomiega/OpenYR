@@ -1,6 +1,5 @@
 ---
 key: RadarInvisible
-summary: Parsed flag that the engine never uses.
-no_effect: true
+summary: Whether the object draws no blip on the radar of a player not allied to its owner.
 see_also: ["system:cloaking"]
 ---
