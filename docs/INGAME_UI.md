@@ -1,10 +1,10 @@
 # Modern in-game interface
 
-This is the plan for the modern build's in-game interface: the map fills the screen, and the
-controls sit in compact framed panels over it, in the style of OpenRA. The classic Yuri's Revenge
-sidebar stays available as an option, as the classic menus do.
+This page describes the modern in-game interface: the map fills the screen, and the controls sit in
+compact framed panels over it, in the style of OpenRA. The classic Yuri's Revenge sidebar stays
+available as an option, as the classic menus do. [Settings](SETTINGS.md) lists the options.
 
-## What we are aiming for
+## Layout
 
 At 1920x1080:
 
@@ -75,16 +75,15 @@ the same arrangement whether or not the map is zoomed:
 4. **Input.** The panel and the command bar are hit-tested before the map: a click inside a panel's
    rectangle goes to the panel's buttons and never reaches the map, and the mouse over a panel shows
    the normal arrow. Edge scrolling stays at the screen edges.
-5. **Layout.** One function computes every panel rectangle from the screen size (and later a UI
-   scale), and everything else reads those rectangles, so a resize or a change of side only reruns
+5. **Layout.** One function computes every panel rectangle from the screen size and the interface
+   scale, and everything else reads those rectangles, so a resize or a change of side only reruns
    it.
 
 ## Option
 
-`[Options] InterfaceStyle=Modern|Classic` in the user settings, defaulting to Modern in the modern
-build once it is complete, and to Classic until then. The options screen gets a matching choice.
-A change from the main menu applies when the settings close; one made in a game applies on the
-way back to the main menu.
+`[Options] InterfaceStyle=Modern|Classic` in the user settings. The default is Modern. The
+settings screen has a matching switch. A change from the main menu applies when the settings
+close; one made in a game applies on the way back to the main menu.
 
 ## Loading notice
 
@@ -114,7 +113,9 @@ Set each step's fraction to the share of the load's time that the steps before i
 mod, so the bar moves at an even pace. The autotest command `loadsteps` logs each step and can save
 a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
-## Steps
+## Build order
+
+We built the interface in these steps.
 
 1. **Full-screen map with the classic sidebar floating over it.** The view takes the whole screen;
    the existing sidebar is copied onto the map at the top right and hit-tested first. This proves the

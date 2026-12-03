@@ -304,7 +304,7 @@ The standalone build links with the system C++ compiler, so it works where only 
 
 ## Continuous integration
 
-The `Engine` workflow runs for ready pull requests and pushes to `main` when
+The `Engine` workflow runs for ready pull requests and for pushes to `main`, `yr` and `cloud/**` branches when
 their changed paths match its engine and build filters. Draft pull requests do
 not build until marked ready; the workflow then builds their current commit.
 
@@ -339,7 +339,7 @@ CI collects the uploaded artifacts from `build/bin/<configuration>/`.
 The supported matrix was verified on September 11, 2026 with CMake 4.3.3,
 Visual Studio 2022 Community 17.14.37614.0, MSVC 19.44.35228, and Windows SDK
 10.0.26100. Fresh Win32 and x64 builds completed successfully in both
-configurations, and CTest passed all 40 tests in each of the four. The builds
+configurations, and CTest passed the 40 tests registered then in each of the four. The suite has grown to more than 140 tests since. The builds
 retain inherited MSVC warnings; warnings are not treated as errors, but
 contributions should not add new warnings.
 

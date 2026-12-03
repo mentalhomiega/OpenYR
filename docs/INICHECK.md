@@ -7,7 +7,7 @@ library changes how the game reads a value.
 
 ## In the game
 
-On the `modern` branch the game checks its rules file (`rulesmd.ini`) and art file
+The game checks its rules file (`rulesmd.ini`) and art file
 (`artmd.ini`) each time it loads the rules at startup, and each map's own keys and rule
 overrides when the map loads. It also checks each active mod's rules and art overlays and logs
 their findings under the overlay's path. The findings go to the debug log as `INI check:` lines: the first
@@ -23,8 +23,8 @@ file, and its house, team and task force sections through the map's `[Houses]`, 
 and `[TaskForces]` lists.
 A task force section's keys 0 to 5 are its member lines (a count and a type name); the check does not report them.
 
-Stock Yuri's Revenge files give about 900 findings in the rules and 1,200 in the art, most of
-them keys the engine does not read yet, so we use the lists as a to-do list for engine work.
+Stock Yuri's Revenge files still give several hundred findings in the rules and in the art,
+most of them keys the engine does not read yet, so we use the lists as a to-do list for engine work.
 
 ## Running it
 

@@ -15,6 +15,33 @@ scenario's elapsed timer (which the state checksum and the par-time rank use), a
 `-AUTOTEST-STOP-AFTER-STEPS` ends the run on the first game frame after the script's last step, once no `ui` step is
 left, and logs `AUTOTEST steps done`. `run_autotest.ps1` passes them as `-Uncapped` and `-StopAfterSteps`.
 
+## The runner
+
+`scripts/run_autotest.ps1` takes these options. Only `-Script` is required.
+
+| Option | Effect |
+| --- | --- |
+| `-Script <path>` | The script to play. |
+| `-Build <name>` | The build to run, `src`, `modern`, `cloud`, `cloudref`, `port`, `port64` or `agent<N>`, taken from `build-<name>` in the workspace. The default is `src`. |
+| `-Seconds <n>` | Stops the game after that many seconds. The default is 120. |
+| `-Filter <regex>` | The log lines to print. The default is `AUTOTEST|Exception|defeated`. |
+| `-ShotDir <folder>` | Copies the screenshots the run took into that folder. |
+| `-Map <name>` | The map. The default is `XMP29U2.MAP`. |
+| `-AIPlayers <n>`, `-AICountries <list>` | The number of computer players (default 1) and their countries. |
+| `-Country <index>` | The player's country. See [Choosing the player's country](#choosing-the-players-country). |
+| `-Campaign`, `-Difficulty <0-2>` | Play `-Map` as a campaign mission, and set its difficulty. See [Campaign missions](#campaign-missions). |
+| `-Menus`, `-MenuStyle Modern\|Classic` | Start at the main menu, for scripts made of `ui` steps, in that menu style. |
+| `-ShortGame` | Plays a short game, where a player without buildings loses. |
+| `-Settings <text>` | Appends its entries to the settings file. A `[Settings]` section goes into `SPAWN.INI` instead. |
+| `-SpawnIni <path>` | Uses that launch file as it is. |
+| `-Mods <list>` | Passes each mod, a folder path or a name in `game\Mods`, as `-MOD=`. Separate several with commas. |
+| `-Width <n>`, `-Height <n>` | The frame size. The default is 640x480. |
+| `-WindowWidth <n>`, `-WindowHeight <n>` | The hidden window's size, apart from the frame. 0 uses the frame's size. |
+| `-RenderFrameRate <n>` | Writes `RenderFrameRate` to the settings file. |
+| `-Uncapped`, `-StopAfterSteps` | Play without the frame limit, and end the run after the script's last step. |
+| `-DataDir <folder>` | The game data folder. The default is `game` in the workspace. |
+| `-InstallDir <folder>` | Runs the copy that `OpenYR-Setup.exe` installed in that folder, with its own `OPENTS.INI` and `user\` folder. |
+
 ## The script
 
 Each line is `<frame> <command> [arguments]`. Blank lines and lines starting with `;` are ignored.
@@ -367,6 +394,39 @@ A command runs once the game frame reaches its frame, in file order.
 | `keyrect <x> <y> <w> <h>` | writes how many pixels of the last presented frame inside that screen rectangle hold the map layer key. In a zoomed view on the presenter's map layer, a rectangle clear of the panel and buttons is all key |
 | `ally <TypeID> x y` | like `spawn`, but the object belongs to the first house that is an ally of the player. The log says `placed` or `failed`, `no such type`, or `no house allied with the player` |
 | `banimstate <TypeID>` | writes each building of that type with its cell, health, building state, animation stage and rate, power and house, then its construction animation, then each animation slot with the animation wanted, the one running, its stage and rate, and whether it is held still |
+| `banims` | Logs, for each building animation slot, how many building types use it, how many have a different garrisoned animation and how many have a powered effect. |
+| `barrelpitch <dir256> x y` | Sets the barrel pitch of the player's objects on that cell: 64 is level and 0 is straight up. |
+| `buildtime <TypeID>` | Logs the build time, in game frames, of the player's first object of that type. |
+| `candemolish <TypeID>` | Logs whether each of the player's objects of that type can be sold now, as the sell cursor asks. |
+| `country <Name>` | Logs the country's side, the sides whose list holds it, and the country it is based on. |
+| `disguise <TypeID>` | Makes every computer-owned soldier of that type disguise as the player's `AlliedDisguise` soldier. |
+| `elevation <TypeID>` | Logs the elevation range bonus each of the player's objects of that type has against each other one. |
+| `emp <duration> x y` | Starts an EM pulse of radius 2 and that duration on the cell, from no source. |
+| `enterprobe` | Logs each vehicle on the enter mission with the building it heads for, its dock cell and its radio state. |
+| `fpscolumn` | Logs the top row and right edge of the superweapon column, the left edges of the messages and the `ShowFPS` counts, and whether the column overlaps either text. A right edge of -1 means the column draws nothing. |
+| `fullname <TypeID>` | Logs the name players see for the type and the string label it comes from. |
+| `hashparts` | Logs each value the state hash covers, one object per line, so two runs whose hashes differ can be compared line by line. |
+| `heights <TypeID>` | Logs the height above the ground of each object of that type, whoever owns it, with its cell. |
+| `highcell` | Logs the highest cell on the map. |
+| `ini <section>` | Logs every entry of that section of the rules file, as the game read it. |
+| `inrange <TypeID>` | Logs whether each of the player's objects of that type has each other player object in primary weapon range. |
+| `interfacescale` | Logs the interface scale the game resolved, the frame it draws in and the zoom the view starts at. |
+| `movie <name>` | Plays that movie to its end, with its sound at the Movies option's level. |
+| `msgedge` | Logs the rightmost pixel the message text would reach unclipped, the rightmost pixel a line may reach, and whether the text overruns it. |
+| `neutralstrike <TypeID> x y` | Makes the civilian house's objects of that type attack what stands on that cell. |
+| `reload` | Reads the rules, art and map overrides again, as the Reload rules command does. |
+| `rockerlink <TypeID>` | Logs, for each object of that type, the house and cell of the unit it is `DirectRocker`-linked to (or `-`) and whether its type is `Pushy`. |
+| `settilt <TypeID> <degrees> <thousandths>` | Tips each object of that type sideways by that angle with that rocking rate per frame, as a blast that rocked it past the limit would leave it. |
+| `sidecounters` | Logs the text and colour each sidebar counter shows, as the last count left them. |
+| `statedump <path>` | Writes the state a save would hold, and an index of its records, for comparing two runs. |
+| `superbar` | Logs whether the superweapon sidebar is on and shown, and the weapons it lists in order. |
+| `superbarclick <place> [1]` | Clicks the middle of the cameo at that place through the game window; -1 is the toggle button. A trailing 1 makes it a right click. |
+| `superbarfire <place>` | Fires the weapon at that place, as its hotkey does. |
+| `uimd <path>` | Reads that file's keys as `UIMD.INI` does, over the values now in force. |
+| `unitrecoil <TypeID>` | Logs the recoil phase, the frames left and the travel of the turret body and barrel of each vehicle of that type. |
+| `unitstate <TypeID>` | Logs, for each vehicle of that type, its house, cell, mission, team and whether its `DeploysInto` structure fits where it stands. |
+| `versus <WarheadID>:<TypeID>` | Logs the warhead's multiplier and targeting switches against that type's armor. |
+| `zoomlevel` | Logs the current map view zoom. |
 | `poweronline <TypeID>` | writes each building of that type with its cell, mission, building state, whether it is in service (`online`: the test gamemd calls `IsPowerOnline`, false while the structure is built up or sold), whether its gap field runs and whether its sensor array is on |
 | `powerreadout <TypeID>` | writes, for each building of that type, the frame, its mission and building state, the output and drain it adds, whether it is in service, and its house's power, drain and whether the house is short of power |
 | `bind <Command> <vk> [trigger]` | gives the command that virtual-key code (decimal) with the trigger, `0` Press, `1` Double, `2` Hold or `3` Held, which is Press when left out. A conflicting binding is displaced, as the keyboard screen does. The log gets the key and the trigger name |
