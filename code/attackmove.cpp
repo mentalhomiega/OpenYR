@@ -9,10 +9,13 @@
 // Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 // The attack-move keys (Phobos): AttackMove.Aggressive, .UpdateTarget, .Follow and its two sub-keys, .IgnoreWeaponCheck and
-// the AI and player attack-move targeting delays. FootClass::Do_MISSION_ATTACK_MOVE calls these.
+// the AI and player attack-move targeting delays, which FootClass::Do_MISSION_ATTACK_MOVE calls, and the attack-move of an
+// aircraft with ExtendedAircraftMissions.
 
 #include "always.h"
 
+#include "aircraft.h"
+#include "airctype.h"
 #include "foot.h"
 
 #include "_rules.h"
@@ -224,4 +227,59 @@ bool FootClass::Attack_Move_Follow(AbstractClass * destination, AbstractClass * 
 	Assign_Mission(MISSION_GUARD_AREA);
 	Commence();
 	return(true);
+}
+
+
+/// <summary>
+/// A threat scan by an aircraft. One with ExtendedAircraftMissions that has ammunition and is neither in a team nor a loaner
+/// also looks for the kinds of target its weapons can attack, so its scans on an attack-move, an area guard or a patrol find
+/// ground targets (Phobos's AircraftClass::GreatestThreat, vtable 0x7E2668). Any other aircraft scans as the foot class does.
+/// </summary>
+AbstractClass * AircraftClass::Greatest_Threat(ThreatType threat, Coord const & coord, bool onlyenemy) const
+{
+	if (Class->Extended_Missions() && Team == NULL && Ammo != 0 && !IsALoaner) {
+		if (PrimaryWeapon != NULL) {
+			threat = ThreatType(threat | PrimaryWeapon->Allowed_Threats());
+		}
+		if (SecondaryWeapon != NULL) {
+			threat = ThreatType(threat | SecondaryWeapon->Allowed_Threats());
+		}
+	}
+	return(BASECLASS::Greatest_Threat(threat, coord, onlyenemy));
+}
+
+
+/// <summary>
+/// The attack-move of an aircraft with ExtendedAircraftMissions (Phobos's hooks at 0x6FA68B, 0x4DF3BA, 0x4DF42A and
+/// 0x418CD1). The aircraft flies to the place as on a move order and idles there. While it is in the air with ammunition,
+/// each time its targeting timer runs out it scans for a target within range, attacks what it finds and keeps that target
+/// until the attack ends; it then flies on to the place. An aircraft that rearms at a dock and is out of ammunition goes
+/// to rearm. An attack-move that names an object is an attack on it.
+/// </summary>
+/// <returns>The delay in game frames before this mission should be processed again.</returns>
+int AircraftClass::Do_MISSION_ATTACK_MOVE(void)
+{
+	if (NavCom == NULL && (ArchiveTarget != NULL || TarCom != NULL)) {
+		AbstractClass * ordered = ArchiveTarget != NULL ? ArchiveTarget : TarCom;
+		ArchiveTarget = NULL;
+		Assign_Target(ordered);
+		Assign_Mission(MISSION_ATTACK);
+		Commence();
+		return(1);
+	}
+
+	if (Ammo == 0 && Reloads_At_Dock()) {
+		Enter_Idle_Mode();
+		return(1);
+	}
+
+	// The attack suspends the attack-move, and Enter_Idle_Mode or the target's removal restores it with the destination.
+	if (Ammo != 0 && In_Air() && Targeting_Timer_Finished() && Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE)) {
+		AbstractClass * target = TarCom;
+		Assign_Target(NULL);
+		Override_Mission(MISSION_ATTACK, target, NULL);
+		Status = 0;
+		return(1);
+	}
+	return(Do_MISSION_MOVE());
 }

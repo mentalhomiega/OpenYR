@@ -88,6 +88,8 @@ class AircraftClass : public FootClass, public IFlyControl
 		virtual bool Ready_To_Commence(void) override;
 
 		virtual int Do_MISSION_ATTACK(void) override;
+		virtual int Do_MISSION_ATTACK_MOVE(void) override;
+		virtual AbstractClass * Greatest_Threat(ThreatType threat, Coord const & coord, bool onlyenemy) const override;
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual int Do_MISSION_HUNT(void) override;
 		virtual int Do_MISSION_RETREAT(void) override;

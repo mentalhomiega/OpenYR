@@ -1730,7 +1730,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 {
 	if (Has_Suspended_Mission()) {
 		Restore_Mission();
-		if (CurrentMission == MISSION_PATROL) {
+		if (CurrentMission == MISSION_PATROL || CurrentMission == MISSION_ATTACK_MOVE) {
 			Status = 0;
 			IsLockedStraight = false;
 		}
@@ -2061,6 +2061,10 @@ bool AircraftClass::Active_Click_With(ActionType action, Cell const & cell, bool
  *=============================================================================================*/
 void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination)
 {
+	// An attack order stays an attack while the attack-move mode is in use; only a move order can become an attack-move.
+	if (mission == MISSION_MOVE) {
+		mission = Attack_Move_Order(mission, target, destination);
+	}
 	Order_Voice(mission, target);
 	TargetClass dest(destination);
 	TargetClass targ(target);

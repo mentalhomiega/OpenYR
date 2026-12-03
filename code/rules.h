@@ -3161,7 +3161,7 @@ class RulesClass
 		 * If true, an ammunition-limited armed aircraft may take planned orders in planning mode, and
 		 * goes to a dock to rearm when its ammunition runs out, then carries on with the order it left.
 		 * If false, planning mode refuses every aircraft, as gamemd's AircraftTypeClass::CanUseWaypoint
-		 * (0x41CB50) does.
+		 * (0x41CB50) does, except one with ExtendedAircraftMissions (Phobos), which may always take planned orders.
 		 */
 		bool AircraftWaypointReload;
 

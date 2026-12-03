@@ -10316,7 +10316,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		Assign_Target(NULL);
 		if (Has_Suspended_Mission() && !ObjectTeardown::Is_Active()) {
 			Restore_Mission();
-			if (RTTI == RTTI_AIRCRAFT && CurrentMission == MISSION_PATROL) {
+			if (RTTI == RTTI_AIRCRAFT && (CurrentMission == MISSION_PATROL || CurrentMission == MISSION_ATTACK_MOVE)) {
 				Status = 0;
 				((AircraftClass *)this)->IsLockedStraight = false;
 			}

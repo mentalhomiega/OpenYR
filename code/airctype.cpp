@@ -131,11 +131,12 @@ AircraftTypeClass::AircraftTypeClass(char const * ininame) :
 
 
 /// <summary>
-/// Aircraft never take an attack-move order, whatever weapons they carry.
+/// An aircraft takes an attack-move order only with ExtendedAircraftMissions (Phobos), whatever weapons it carries and its
+/// PreventAttackMove.
 /// </summary>
 bool AircraftTypeClass::Can_Attack_Move(void) const
 {
-	return(false);
+	return(Extended_Missions());
 }
 
 
