@@ -1,0 +1,28 @@
+; Ctrl with Shift, the Classic attack-move chord, over black shroud with fog of war on (the -Settings line below). An E1 and a
+; Rhino (HTNK) are selected and 67,47 (window 380,420 at view 60 42) is never seen before the click: the cell lines log mapped 0.
+; Expected: shape 18 (MOUSE_CAN_MOVE) with no key held, shape 71 (MOUSE_CAN_ATTACK_2) with Ctrl and Shift held, and the click
+; gives both units Attack Move toward 67,47, as the armed command and the held key do (attackmove-armed-shroud, attackmove-key-shroud).
+; Run: scripts/run_autotest.ps1 -Build agent8 -Script src-agent8/tests/autotest/attackmove-chord-shroud.txt -Width 640 -Height 480 -Seconds 150 -Settings "[Settings]`nFogOfWar=yes" -Filter "AUTOTEST|Exception"
+30 scheme Modern
+32 view 60 42
+34 cell 67 47
+35 grantunit E1 60 42
+36 grantunit HTNK 58 44
+40 select E1
+41 selectadd HTNK
+45 selected
+210 cell 67 47
+212 windowmove 380 420
+214 shape
+216 hold 17
+217 hold 16
+218 windowmove 380 420
+220 shape
+222 windowclick 380 420
+224 release 16
+225 release 17
+260 where E1
+261 where HTNK
+300 where E1
+301 where HTNK
+320 quit

@@ -1,0 +1,40 @@
+; Options > Keyboard: Attack move can be given another key and set back to its default. Attack move is chosen, the capture box
+; is clicked, J is pressed and Assign is clicked; the row shows J (shot attackmove-rebind-assigned) and OK saves it. The page is
+; opened again, Reset category is clicked and confirmed; the row shows the scheme's default again (A in Modern, shot
+; attackmove-rebind-reset), and OK saves that. On 2026-12-03 the saved KEYBOARDMD.INI read AttackMove=74 after the first OK and
+; AttackMove=65 after the second. Back up the user folder's KEYBOARDMD.INI first: the run changes it.
+; Run from the workspace root, once per menu style:
+;   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent8 -Script src-agent8/tests/autotest/keyboard-attackmove-rebind.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 90 -Filter "UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-keyboard
+ui wait 1500
+ui choose Attack move
+ui wait 500
+ui wclick capture
+ui wait 300
+ui key j
+ui wait 500
+ui wclick assign
+ui wait 500
+ui shot attackmove-rebind-assigned
+ui press OK
+ui wait 1500
+ui press Options
+ui wait 1500
+ui click tab-keyboard
+ui wait 1500
+ui choose Attack move
+ui wait 500
+ui click reset-category
+ui wait 800
+ui press Yes
+ui wait 800
+ui shot attackmove-rebind-reset
+ui press OK
+ui wait 1500
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit
