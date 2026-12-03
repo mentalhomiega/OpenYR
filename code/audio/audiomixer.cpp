@@ -16,6 +16,7 @@
 
 #include "miniaudio.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -77,6 +78,72 @@ float Soft_Clip(float sample)
 	return(std::copysign(shaped, sample));
 }
 
+// A look-ahead peak limiter. Each frame's gain is the smallest gain that keeps any frame in the look-ahead window
+// under the ceiling, rising back at the release rate and smoothed by a moving average as long as the window, so the
+// gain reaches each peak's level before the delayed peak is output and the output never passes the ceiling.
+class LimiterClass
+{
+	public:
+		static unsigned const LOOKAHEAD = AUDIO_LIMITER_LOOKAHEAD_FRAMES;
+
+		void Reset(unsigned rate)
+		{
+			for (unsigned i = 0; i < LOOKAHEAD; i++) {
+				Delay[i][0] = 0.0f;
+				Delay[i][1] = 0.0f;
+				Needed[i] = 1.0f;
+				Smoothed[i] = 1.0f;
+			}
+			Position = 0;
+			Envelope = 1.0f;
+			Sum = (double)LOOKAHEAD;
+			Release = 1.0f - std::exp(-1.0f / (AUDIO_LIMITER_RELEASE_SECONDS * (float)rate));
+		}
+
+		// Limits the frames in place and returns the smallest gain applied.
+		float Process(float * frames, unsigned count)
+		{
+			float lowest = 1.0f;
+			for (unsigned i = 0; i < count; i++) {
+				float & left = frames[i * 2];
+				float & right = frames[i * 2 + 1];
+				float const peak = std::max(std::fabs(left), std::fabs(right));
+				Needed[Position] = (peak > AUDIO_LIMITER_CEILING) ? AUDIO_LIMITER_CEILING / peak : 1.0f;
+
+				float window = 1.0f;
+				for (float needed : Needed) {
+					window = std::min(window, needed);
+				}
+				Envelope = (window < Envelope) ? window : Envelope + (window - Envelope) * Release;
+				Sum += (double)Envelope - (double)Smoothed[Position];
+				Smoothed[Position] = Envelope;
+				float const gain = std::min((float)(Sum / (double)LOOKAHEAD), 1.0f);
+
+				Delay[Position][0] = left;
+				Delay[Position][1] = right;
+				Position = (Position + 1) % LOOKAHEAD;
+				left = Delay[Position][0] * gain;
+				right = Delay[Position][1] * gain;
+				lowest = std::min(lowest, gain);
+			}
+			// Recomputed once a block so rounding in the running sum cannot build up.
+			Sum = 0.0;
+			for (float smoothed : Smoothed) {
+				Sum += (double)smoothed;
+			}
+			return(lowest);
+		}
+
+	private:
+		float Delay[LOOKAHEAD][2];
+		float Needed[LOOKAHEAD];
+		float Smoothed[LOOKAHEAD];
+		unsigned Position = 0;
+		float Envelope = 1.0f;
+		double Sum = 0.0;
+		float Release = 0.0f;
+};
+
 } // namespace
 
 
@@ -87,6 +154,8 @@ struct AudioMixerClass::StateClass {
 	AudioLevelClass Pause;
 	bool PauseObserved = false;
 	bool Frozen = false;
+	LimiterClass Limiter;
+	bool LimiterObserved = false;
 	SpscRingClass<AudioCommand, AUDIO_COMMAND_QUEUE_SIZE> Commands;
 
 	std::unique_ptr<float[]> Scratch;      // source frames as f32, SCRATCH_FRAMES x channels
@@ -136,6 +205,7 @@ bool AudioMixerClass::Init(unsigned rate, unsigned channels)
 		return(false);
 	}
 	State->Rate = rate;
+	State->Limiter.Reset(rate);
 	State->Scratch.reset(new (std::nothrow) float[(size_t)SCRATCH_FRAMES * 2]);
 	State->Staging.reset(new (std::nothrow) int16_t[(size_t)SCRATCH_FRAMES * 2]);
 	State->Resampled.reset(new (std::nothrow) float[(size_t)BLOCK * 2]);
@@ -295,6 +365,13 @@ void AudioMixerClass::Render(float * output, unsigned frames)
 		}
 	}
 
+	bool const limit = Limiter.load(std::memory_order_acquire);
+	if (limit != s.LimiterObserved) {
+		s.LimiterObserved = limit;
+		s.Limiter.Reset(s.Rate);
+	}
+	AudioMixStatsClass stats;
+
 	unsigned done = 0;
 	while (done < frames) {
 		unsigned count = frames - done;
@@ -314,20 +391,63 @@ void AudioMixerClass::Render(float * output, unsigned frames)
 			for (int g = 0; g < AUDIO_GROUP_COUNT; g++) {
 				grouplevels[g] = s.Groups[g].Gain.Advance(count, s.Rate) * s.Groups[g].Duck.Advance(count, s.Rate);
 			}
+			unsigned voices = 0;
 			for (VoiceClass & voice : s.Voices) {
 				AudioVoiceState state = voice.State.load(std::memory_order_relaxed);
 				if (state == AudioVoiceState::PLAYING || state == AudioVoiceState::STOPPING) {
 					s.Render_Voice(voice, block, count, grouplevels[voice.Group], master);
+					voices++;
 				}
 			}
+			stats.MaxVoices = std::max(stats.MaxVoices, voices);
 			for (unsigned i = 0; i < count * AUDIO_MIX_CHANNELS; i++) {
+				float const magnitude = std::fabs(block[i]);
+				stats.Peak = std::max(stats.Peak, magnitude);
+				stats.Over += (magnitude > AUDIO_CLIP_THRESHOLD) ? 1 : 0;
+			}
+			if (limit) {
+				stats.MinGain = std::min(stats.MinGain, s.Limiter.Process(block, count));
+			}
+			for (unsigned i = 0; i < count * AUDIO_MIX_CHANNELS; i++) {
+				float const magnitude = std::fabs(block[i]);
+				stats.OutPeak = std::max(stats.OutPeak, magnitude);
+				stats.Shaped += (magnitude > AUDIO_CLIP_THRESHOLD) ? 1 : 0;
 				block[i] = Soft_Clip(block[i]);
 			}
 		}
+		stats.Samples += count * AUDIO_MIX_CHANNELS;
 		done += count;
 	}
 
+	while (StatsBusy.exchange(true, std::memory_order_acquire)) {
+	}
+	Stats.Add(stats);
+	StatsBusy.store(false, std::memory_order_release);
+
 	Release_Render_Token();
+}
+
+
+void AudioMixStatsClass::Add(AudioMixStatsClass const & other)
+{
+	Samples += other.Samples;
+	Over += other.Over;
+	Shaped += other.Shaped;
+	Peak = std::max(Peak, other.Peak);
+	OutPeak = std::max(OutPeak, other.OutPeak);
+	MinGain = std::min(MinGain, other.MinGain);
+	MaxVoices = std::max(MaxVoices, other.MaxVoices);
+}
+
+
+AudioMixStatsClass AudioMixerClass::Take_Stats(void)
+{
+	while (StatsBusy.exchange(true, std::memory_order_acquire)) {
+	}
+	AudioMixStatsClass taken = Stats;
+	Stats = AudioMixStatsClass();
+	StatsBusy.store(false, std::memory_order_release);
+	return(taken);
 }
 
 

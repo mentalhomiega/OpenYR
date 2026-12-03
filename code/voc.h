@@ -19,6 +19,8 @@
 
 #include "voc.hh"
 
+#include <string>
+
 class CCINIClass;
 class INIClass;
 class SaveStreamClass;
@@ -88,6 +90,15 @@ float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & 
 void Sound_Effect_AI(void);
 void Stop_All_Sound_Effects(void);
 
+// Gives the engine the sound mix and the speech duck in force: the sound INI's [General] SoundMix= and
+// DuckEffects= when it sets them, otherwise the player's SoundMix and DuckEffects options.
+void Apply_Sound_Mix(void);
+bool Modern_Sound_Mix_In_Force(void);
+bool Speech_Duck_In_Force(void);
+// The sound INI sets the mix or the duck, so the player's option does not apply.
+bool Sound_Mix_Forced(void);
+bool Speech_Duck_Forced(void);
+
 // Sounds fixed at a place on the map, kept while the view scrolls over them.
 // A looping one plays whenever its place is in range and travels with a save;
 // a one-shot plays once if its place is in range when it is placed.
@@ -130,6 +141,9 @@ class VocClass
 
 		// [General] Channels=, or the fallback, clamped to what the engine can hold.
 		static int Read_Channels(INIClass const & ini, int fallback);
+
+		// [General] SoundMix= and DuckEffects= as written, empty when absent.
+		static void Read_Mix_Choices(INIClass const & ini, std::string & mix, std::string & duck);
 
 		// Fills the type from [section], taking every key the section omits from the
 		// defaults. Returns false when the section is absent; the type is then the

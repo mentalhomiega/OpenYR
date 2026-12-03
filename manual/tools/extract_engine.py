@@ -1103,7 +1103,7 @@ GLOBAL_UNITS = [
     # Every sound section and [Defaults] go through the same free functions,
     # with the section as a parameter; [General] is read with a literal.
     ("vocini.cpp", "VocClass",
-     [":Read_Sounds", ":Read_Keys", "Read_Channels"],
+     [":Read_Sounds", ":Read_Keys", "Read_Channels", "Read_Mix_Choices"],
      {"file": "sound01.ini", "group": "Sounds",
       "section_vars": {"section": section_selectors.identifier("sound")}}),
     ("themeini.cpp", "ThemeClass", ["Read_General"],

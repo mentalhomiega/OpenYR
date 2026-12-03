@@ -535,6 +535,8 @@ at 0, so raise the ones a test needs with `volume`.
 | `audiocapture stop` | Ends the recording and the log, and writes the sounds and streams it used, decoded, into `AudioTest\<name>.sounds\` |
 | `audiodump <sound\|eva\|file> <name\|*>` | Writes decoded copies into `AudioTest\library\`: a sound list entry's sounds, an announcer line's sample in the current voice, or a stream file. `*` takes every sound or line. The log gets how many were written and how many were not found |
 | `volume <sound\|voice\|unitvoice\|music\|movie> <level>` | Sets that volume option, from 0 to 1, as its slider does |
+| `soundmix <modern\|classic>` | Sets the player's sound mix option and writes the mix in force, which a sound INI's `[General] SoundMix=` can override |
+| `duckeffects <0\|1>` | Sets the player's option that lowers sound effects while EVA or a unit's reply speaks |
 | `playsound <Sound> [x y]` | Plays that sound list entry, at the cell when one is given, as a weapon or a building would |
 | `music <theme\|number\|stop>` | Plays that score, by name or by its place in the score list, from its start; `stop` stops the music |
 | `speak <EVA name>` | Asks for that announcer line |

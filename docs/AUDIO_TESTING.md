@@ -73,6 +73,12 @@ Each line is `f=<game frame> ms=<audio clock> pos=<sample position in the record
 | `eva` | `request`, `queued`, `dropped`, `cleared`, `cut`, `start`, `skipped`, `end`, `stop-all` | The announcer: each line asked for, the Type a caller asked for in place of its own (`as=`), its priority and type, why it was dropped (`playing`, `waiting`, `standard-held`, `urgent-waiting`, `replaced`, `standard-discarded`, `blocked`), which line cut which, and when each starts and ends |
 | `music` | `start`, `failed`, `stop` | Scores started and stopped, with file, level, fade and loop |
 | `capture` | `start`, `stop`, `pause`, `resume` | The recording: mix rate, channels and frame length |
+| `mix` | `second`, `total`, `duck` | The levels of the mix, below, once for each second of the recording and once for all of it at `audiocapture stop`; `duck on` and `duck off` when the speech duck lowers or restores the effects |
+
+A `mix` line gives the mix in force (`mode=modern` or `classic`), the most voices that played at once, `peak`, the
+largest sample of the summed voices, and `over`, how many samples of that sum pass 0.9. `out` and `shaped` are the same
+after the limiter: `shaped` counts the samples the soft clip bends, which distorts them. `gain` is the limiter's
+deepest gain, 1 when it did not act or the classic mix is in force, and `samples` the samples counted (two a frame).
 
 ### Silent sounds in the debug log
 
@@ -149,8 +155,22 @@ Flags:
 
 - A sound far quieter than others playing at the same time is `masked`, not checked.
 - Short sounds on top of loud ones match weakly; a `found-weak` sound is in the mix, but its level is less certain.
+- The check predicts each sound's level from the log without the modern mix's limiter. While the limiter acts, sounds
+  are quieter than predicted, by as much as the `mix second` line's `gain`, and more of them read as `found-weak` or
+  `not-found`. Record with `soundmix classic` to check levels in a busy mix.
 - The check compares the recording with the log, so a sound the game never asked for is absent from both and is not
   flagged. Test scripts pin the requests themselves through the `AUDIOLOG` lines in their expected logs.
+
+## Counting what a busy mix drops
+
+```
+python scripts/audio_check.py mix build/agent33-autotest-user/AudioTest/audio-battle-mix-modern.log
+```
+
+The `mix` mode reads a log alone, the audio log or a debug log with `AUDIOLOG` lines. For each second of the
+recording and in total it lists the effects and unit voices asked for, started, refused and cut short, the announcer
+lines started and dropped, and the levels of the `mix second` lines, then the sound types refused or cut most often.
+A placed sound that is refused is asked for again on later updates, so `refused` counts tries, not sounds.
 
 ## Finding sounds in a play-test clip
 
@@ -234,5 +254,7 @@ These differences remain:
 | `audio-eva-chrono-block.txt` | A line asked for during the chronoshift screen effect is dropped; one asked for after it plays |
 | `../campaign/audio-eva-mission-end-sov04.txt` | On Soviet 4, a Play Speech line cuts the line playing, and the mission-failed line is held behind it |
 | `audio-music-start.txt` | A score opens a music stream; stopping it ends the stream and the playlist starts the next |
+| `audio-battle-mix-modern.txt` | A battle in view with unit replies and announcer lines: the modern mix keeps the output under the limiter's ceiling, with nothing bent by the soft clip |
+| `audio-battle-mix-classic.txt` | The same battle in the classic mix, for comparison |
 
 The tool's own tests, on synthetic recordings, are in `tests/audiocheck/` and run with the unit tests.

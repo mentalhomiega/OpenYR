@@ -864,6 +864,8 @@ class RecordingSoundServiceClass : public UISoundServiceClass
 		virtual void Set_Shuffle(bool on) override { Calls.push_back(on ? "shuffle on" : "shuffle off"); }
 		virtual void Set_Repeat(bool on) override { Calls.push_back(on ? "repeat on" : "repeat off"); }
 		virtual void Set_Custom_Music(int mode) override { Calls.push_back("custom music " + std::to_string(mode)); }
+		virtual void Set_Modern_Mix(bool on) override { Calls.push_back(on ? "modern mix on" : "modern mix off"); }
+		virtual void Set_Duck_Effects(bool on) override { Calls.push_back(on ? "duck on" : "duck off"); }
 		virtual std::vector<UISoundTrack> Tracks(void) override { return(ListedTracks); }
 		virtual void Play(int theme) override { Calls.push_back("play " + std::to_string(theme)); }
 		virtual void Stop(void) override { Calls.push_back("stop"); }
@@ -1771,6 +1773,18 @@ void Test_Sound_Presenter(void)
 	Drive(presenter, "custommusic", 3);
 	Drive(presenter, "custommusic", -1);
 	Check(presenter.State.CustomMusic == 2 && service.Calls.empty(), "an unchanged or unknown playlist source does nothing");
+
+	Drive(presenter, "modernmix", 0);
+	Drive(presenter, "duckeffects", 0);
+	Check(!presenter.State.ModernMix && !presenter.State.DuckEffects && service.Joined() == "modern mix off; duck off", "the mix switches apply at once");
+	service.Calls.clear();
+	presenter.State.ModernMixLocked = true;
+	Drive(presenter, "modernmix", 1);
+	Check(!presenter.State.ModernMix && service.Calls.empty(), "a mix the mod sets ignores the switch");
+	presenter.State.ModernMixLocked = false;
+	Drive(presenter, "modernmix", 1);
+	Drive(presenter, "duckeffects", 1);
+	service.Calls.clear();
 
 	Drive(presenter, "ok");
 	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "score 0.4; sound 0.5; voice 1.0; unit 0.3; movie 0.0", "OK re-applies the levels without feedback and closes");

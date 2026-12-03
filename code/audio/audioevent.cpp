@@ -13,6 +13,7 @@
 #include "audio/audiosample.h"
 #include "audio/audiostream.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace {
@@ -151,6 +152,18 @@ void AudioEventPoolClass::Set_Budget(int channels)
 		channels = AUDIO_MAX_VOICES;
 	}
 	BudgetValue = channels;
+}
+
+
+void AudioEventPoolClass::Set_Unit_Voice_Budget(int voices)
+{
+	UnitVoiceBudget = std::clamp(voices, 0, AUDIO_MAX_VOICES);
+}
+
+
+bool AudioEventPoolClass::Own_Unit_Voice_Budget(AudioGroupType group) const
+{
+	return(UnitVoiceBudget > 0 && group == AUDIO_GROUP_UNIT_VOICE);
 }
 
 
@@ -453,12 +466,20 @@ unsigned AudioEventPoolClass::Effects_In_Use(void) const
 bool AudioEventPoolClass::Acquire_Voice(EventClass & event)
 {
 	bool effect = (event.Stream == nullptr && Is_Effect_Group(event.Group));
-	if (effect && Effects_In_Use() >= (unsigned)BudgetValue) {
+	bool const unitvoice = Own_Unit_Voice_Budget(event.Group);
+	auto shares_budget = [&](EventClass const & other) {
+		return(other.Counts_Toward_Budget() && Own_Unit_Voice_Budget(other.Group) == unitvoice);
+	};
+	unsigned in_use = 0;
+	for (int i = 0; effect && i < AUDIO_MAX_EVENTS; i++) {
+		in_use += shares_budget(Events[i]) ? 1 : 0;
+	}
+	if (effect && in_use >= (unsigned)(unitvoice ? UnitVoiceBudget : BudgetValue)) {
 		EventClass * victim = nullptr;
 		float mine = Current_Level(event);
 		for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
 			EventClass & other = Events[i];
-			if (!other.Counts_Toward_Budget()) {
+			if (!shares_budget(other)) {
 				continue;
 			}
 			if (victim == nullptr) {
@@ -1155,6 +1176,17 @@ unsigned AudioEventPoolClass::Live_Count(void) const
 		}
 	}
 	return(count);
+}
+
+
+bool AudioEventPoolClass::Is_Group_Playing(AudioGroupType group) const
+{
+	for (int i = 0; Ready && i < AUDIO_MAX_EVENTS; i++) {
+		if (Events[i].State == AUDIO_EVENT_PLAYING && !Events[i].Stolen && Events[i].Group == group) {
+			return(true);
+		}
+	}
+	return(false);
 }
 
 

@@ -42,6 +42,12 @@ constexpr NameEntry ZoomOutView_Names[] = {
 };
 
 
+constexpr NameEntry SoundMix_Names[] = {
+	{ "Classic", SOUND_MIX_CLASSIC },
+	{ "Modern", SOUND_MIX_MODERN },
+};
+
+
 constexpr char const * GRAPHICS = "graphics";
 constexpr char const * QUALITY = "Graphics quality";
 constexpr char const * ADVANCED = "Advanced";
@@ -217,6 +223,16 @@ constexpr Setting<OptionsClass> Settings[] = {
 		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,
+	},
+	{
+		// No row of its own here: the audio page shows it.
+		.Section = "Audio", .Key = "SoundMix",
+		.Number = &OptionsClass::SoundMix, .Default = SOUND_MIX_MODERN, .Names = SoundMix_Names,
+	},
+	{
+		// No row of its own here: the audio page shows it.
+		.Section = "Audio", .Key = "DuckEffects",
+		.Flag = &OptionsClass::DuckEffects, .Default = true,
 	},
 };
 

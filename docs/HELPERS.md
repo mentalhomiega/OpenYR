@@ -325,6 +325,7 @@ a default and returns it when the section or entry is missing.
 | `Unit_Voice_Effect(voc)` | `voc.h` | A unit voice response; it follows the unit-voices volume option. |
 | `Play_If_In_Range`, `Follow_Sound` | `voc.h` | Keep a placed sound going while it is in range. |
 | `Speak(voice)`, `Speak_Eva(name)` | `vox.h` | EVA speech. |
+| `Apply_Sound_Mix()`, `Modern_Sound_Mix_In_Force()` | `voc.h` | Gives the engine the sound mix and the speech duck in force, the sound INI's `[General]` choice over the player's option; call it after changing either. |
 | `Voc_Count()`, `Voc_Type_Data(voc)` | `voc.h` | The number of sound list entries, and an entry's sound data with its sample names. |
 | `AudioTrace.Write(kind, format, ...)` | `audio/audiotrace.h` | Writes an audio test log line with the game frame and audio clock. Check `AudioTrace.Is_On()` first so a run without the log pays nothing. |
 | `Audio_Write_Wav(path, samples, frames, rate, channels)`, `AudioWavWriterClass` | `audio/audiowav.h` | Writes 16-bit PCM WAV files, whole or a block at a time. |

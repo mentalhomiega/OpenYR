@@ -58,6 +58,22 @@ struct AudioDropLogClass {
 };
 
 
+// Levels of the rendered mix since the game last took them. Peak is the largest sample of the summed voices before
+// the master bus; Over counts samples of that sum above AUDIO_CLIP_THRESHOLD, and Shaped those still above it after
+// the limiter, which the soft clip bends. MinGain is the deepest limiter gain, 1 with the limiter off.
+struct AudioMixStatsClass {
+	unsigned Samples = 0;
+	unsigned Over = 0;
+	unsigned Shaped = 0;
+	float Peak = 0.0f;
+	float OutPeak = 0.0f;
+	float MinGain = 1.0f;
+	unsigned MaxVoices = 0;
+
+	void Add(AudioMixStatsClass const & other);
+};
+
+
 class AudioMixerClass
 {
 	public:
@@ -90,6 +106,15 @@ class AudioMixerClass
 		// stops advancing voices, so positions are kept for the resume.
 		void Set_Pause_All(bool paused);
 
+		// Any thread. On, the master bus runs a look-ahead peak limiter before the soft clip, and the output is
+		// Output_Delay_Frames later than the voices. Off, the sum goes straight to the soft clip.
+		void Set_Limiter(bool on) { Limiter.store(on, std::memory_order_release); }
+		bool Limiter_On(void) const { return(Limiter.load(std::memory_order_acquire)); }
+		unsigned Output_Delay_Frames(void) const { return(Limiter_On() ? AUDIO_LIMITER_LOOKAHEAD_FRAMES - 1 : 0); }
+
+		// Any thread. Returns the levels since the last call and starts them again.
+		AudioMixStatsClass Take_Stats(void);
+
 		// Render thread. Whoever holds the render token renders; a second caller
 		// writes silence for its block instead, so two threads can never mix at once.
 		void Render(float * output, unsigned frames);
@@ -106,6 +131,9 @@ class AudioMixerClass
 		std::unique_ptr<StateClass> State;
 		std::atomic<int> RenderOwner{0};
 		std::atomic<bool> PauseAll{false};
+		std::atomic<bool> Limiter{false};
+		std::atomic<bool> StatsBusy{false};
+		AudioMixStatsClass Stats;
 		AudioDropLogClass Drops;
 		unsigned MixRate = 0;
 		unsigned MixChannels = 0;

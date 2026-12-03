@@ -16112,7 +16112,7 @@ CustomPalette:
       kind: identifier
       source: object-type
     value_type: string
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: AnimTypeClass
@@ -16120,6 +16120,20 @@ CustomPalette:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+  - applies_to: *id038
+    file: art.ini
+    section:
+      kind: image
+      fallback: object-type
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ParticleTypeClass
+      member: PaletteName
+      source: code/ptype.cpp
+      guard: null
+    level: ParticleTypeClass
 CustomRotor:
   key: CustomRotor
   scopes:
@@ -20865,6 +20879,39 @@ Droppod:
     level: TeamTypeClass
   case_collides_with:
   - DropPod
+DuckEffects:
+  key: DuckEffects
+  scopes:
+  - applies_to:
+    - Sounds
+    file: sound01.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: ''
+      declared_in: VocClass
+      member: duck
+      source: code/vocini.cpp
+      guard: null
+    level: VocClass
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Audio
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: DuckEffects
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 DumbMyEffectivenessCoefficient:
   key: DumbMyEffectivenessCoefficient
   scopes:
@@ -54467,6 +54514,39 @@ SoundLatency:
       declared_in: OptionsClass
       member: SoundLatency
       source: code/options.cpp
+      guard: null
+    level: OptionsClass
+SoundMix:
+  key: SoundMix
+  scopes:
+  - applies_to:
+    - Sounds
+    file: sound01.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: ''
+      declared_in: VocClass
+      member: mix
+      source: code/vocini.cpp
+      guard: null
+    level: VocClass
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Audio
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: Modern
+      declared_in: OptionsClass
+      member: null
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 SoundVolume:

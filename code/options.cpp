@@ -92,6 +92,7 @@
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "vector.h"
 #include "video.h"
+#include "voc.h"
 #include "vox.h"
 
 #include "diff.hh"
@@ -782,6 +783,7 @@ void OptionsClass::Load_Settings(void)
 
 	Set_Repeat(ConfigINI.Get_Bool("Audio", "IsScoreRepeat", IsScoreRepeat));
 	Set_Shuffle(ConfigINI.Get_Bool("Audio", "IsScoreShuffle", IsScoreShuffle));
+	Apply_Sound_Mix();
 
 	CustomMusicModeType custom = CUSTOM_MUSIC_BOTH;
 	std::string const customname = ConfigINI.Get_String("Audio", "CustomMusic", Custom_Music_Mode_Name(custom));
@@ -1010,6 +1012,7 @@ void OptionsClass::Set(void)
 	Set_Score_Volume(ScoreVolume, false);
 	Set_Repeat(IsScoreRepeat);
 	Set_Shuffle(IsScoreShuffle);
+	Apply_Sound_Mix();
 	Set_Custom_Music(CustomMusic);
 	Map.Toggle_Cameo_Text(SidebarCameoText);
 	TechnoClass::Set_Action_Lines(ActionLines);

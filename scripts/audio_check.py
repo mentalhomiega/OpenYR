@@ -3,6 +3,7 @@
   python scripts/audio_check.py run <capture.wav> [--log FILE] [--sounds DIR] [--json FILE] [--report FILE]
                                     [--spectrogram FILE --range START:END] [options]
   python scripts/audio_check.py clip <recording> --library DIR [--json FILE] [--report FILE] [--spectrogram FILE]
+  python scripts/audio_check.py mix <capture.log> [--json FILE] [--report FILE]
 
 "run" reads a recording the audiocapture step wrote, the .log beside it and the .sounds folder beside it (each can be
 given instead). For every sound the log says started, it looks for that sound in the recording at the logged time and
@@ -12,6 +13,9 @@ lines that overlap, repeat or start late, a DC offset, and sounds that match onl
 
 "clip" takes any recording, such as the sound track of a video (ffmpeg converts anything that is not a 16-bit WAV),
 and a folder of decoded sounds (the audiodump step writes one), and lists which of those sounds occur and when.
+
+"mix" reads only an audio test log and counts, for each second of the recording and for the whole of it, the sounds
+asked for, started, refused and cut short in each group, with the levels of the mix the log's "mix" lines give.
 
 The text report goes to standard output unless --report names a file; --json writes the same findings as JSON.
 --spectrogram writes a greyscale PNG of a time range, with a mark at the top for each sound the log started.
@@ -964,6 +968,111 @@ def format_run_report(report):
     return '\n'.join(out) + '\n'
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# Mix counts
+
+
+MIX_GROUPS = ('sfx', 'unitvoice', 'system')
+MIX_FATES = ('request', 'started', 'refused', 'cut')
+
+
+def mix_counts(entries):
+    """Counts per second of the recording and in total: the sounds asked for, started, refused and cut in each group,
+    the announcer lines started and dropped, and the levels of each "mix second" line."""
+    rate = MIX_RATE
+    for entry in entries:
+        if entry['kind'] == 'capture' and entry['action'] == 'start' and 'rate' in entry:
+            rate = int(entry['rate'])
+
+    def blank():
+        row = {'%s_%s' % (fate, group): 0 for fate in MIX_FATES for group in MIX_GROUPS}
+        row.update({'eva_started': 0, 'eva_dropped': 0, 'reasons': {}, 'types': {}})
+        return row
+
+    seconds = {}
+    total = blank()
+    levels = []
+    summary = None
+    for entry in entries:
+        kind = entry['kind']
+        action = entry['action']
+        second = int(entry_seconds(entry, rate))
+        fate = None
+        if kind == 'sfx' and action == 'request':
+            fate = 'request'
+        elif kind == 'event' and action == 'started':
+            fate = 'started'
+        elif kind == 'event' and action.startswith('refused'):
+            fate = 'refused'
+        elif kind == 'event' and action.startswith('cut'):
+            fate = 'cut'
+        elif kind == 'eva' and action in ('start', 'dropped'):
+            key = 'eva_started' if action == 'start' else 'eva_dropped'
+            seconds.setdefault(second, blank())[key] += 1
+            total[key] += 1
+        elif kind == 'mix' and action in ('second', 'total'):
+            values = {key: float(entry[key]) for key in ('peak', 'over', 'out', 'shaped', 'gain', 'voices', 'samples') if key in entry}
+            values['mode'] = entry.get('mode', '')
+            if action == 'total':
+                summary = values
+            else:
+                values['second'] = int(entry.get('n', len(levels)))
+                levels.append(values)
+        group = entry.get('group')
+        if fate is None or group not in MIX_GROUPS:
+            continue
+        key = '%s_%s' % (fate, group)
+        row = seconds.setdefault(second, blank())
+        row[key] += 1
+        total[key] += 1
+        if fate in ('refused', 'cut'):
+            reason = '%s %s' % (group, action)
+            row['reasons'][reason] = row['reasons'].get(reason, 0) + 1
+            total['reasons'][reason] = total['reasons'].get(reason, 0) + 1
+            named = '%s %s' % (action, entry.get('type', '?'))
+            total['types'][named] = total['types'].get(named, 0) + 1
+    return {'rate': rate, 'seconds': seconds, 'total': total, 'levels': levels, 'summary': summary}
+
+
+def db_text(gain):
+    return '%+.1f' % (20.0 * math.log10(gain)) if gain > 0.0 else '-inf'
+
+
+def format_mix_report(counts):
+    lines = ['  sec   sfx req/start/refused/cut   unitvoice req/start/refused/cut   eva start/drop  voices   peak  over%    out  shaped%  limiter dB']
+    levels = {level['second']: level for level in counts['levels']}
+    for second in sorted(set(counts['seconds']) | set(levels)):
+        row = counts['seconds'].get(second, {})
+        level = levels.get(second, {})
+        samples = level.get('samples', 0.0) or 1.0
+        cells = ['%5d' % second]
+        for group in ('sfx', 'unitvoice'):
+            cells.append('%27s' % '/'.join(str(row.get('%s_%s' % (fate, group), 0)) for fate in MIX_FATES))
+        cells.append('%15s' % ('%d/%d' % (row.get('eva_started', 0), row.get('eva_dropped', 0))))
+        if level:
+            cells.append('%7d %6.3f %6.2f %6.3f %7.2f %11s' % (level.get('voices', 0), level.get('peak', 0.0), 100.0 * level.get('over', 0.0) / samples,
+                level.get('out', 0.0), 100.0 * level.get('shaped', 0.0) / samples, db_text(level.get('gain', 1.0))))
+        lines.append('  '.join(cells))
+    total = counts['total']
+    lines.append('')
+    for group in MIX_GROUPS:
+        lines.append('%-10s asked %5d  started %5d  refused %5d  cut %5d' % (group, total['request_' + group], total['started_' + group],
+            total['refused_' + group], total['cut_' + group]))
+    lines.append('announcer  started %d  dropped %d' % (total['eva_started'], total['eva_dropped']))
+    for reason in sorted(total['reasons']):
+        lines.append('  %-28s %d' % (reason, total['reasons'][reason]))
+    lines.append('most refused or cut:')
+    for named, count in sorted(total['types'].items(), key=lambda item: (-item[1], item[0]))[:10]:
+        lines.append('  %-40s %d' % (named, count))
+    summary = counts['summary']
+    if summary:
+        samples = summary.get('samples', 0.0) or 1.0
+        lines.append('mix %s: most voices %d, peak of the sum %.3f, %.2f%% of samples over %.1f, output peak %.3f, %.2f%% shaped by the soft clip, '
+            'limiter at most %s dB' % (summary.get('mode', ''), summary.get('voices', 0), summary.get('peak', 0.0), 100.0 * summary.get('over', 0.0) / samples,
+            SOFT_CLIP, summary.get('out', 0.0), 100.0 * summary.get('shaped', 0.0) / samples, db_text(summary.get('gain', 1.0))))
+    return '\n'.join(lines) + '\n'
+
+
 def format_clip_report(report):
     out = ['Clip check: %s (%d Hz, %d channels, %.2f s)' % (report['recording'], report['rate'], report['channels'], report['seconds'])]
     for name, stats in report['levels'].items():
@@ -1049,6 +1158,10 @@ def main(argv=None):
     clip.add_argument('--library', required=True, help='folder of decoded sounds to look for')
     clip.add_argument('--score', dest='clip_score', type=float, default=0.6, help='correlation needed to report a sound (default 0.6)')
     clip.add_argument('--eva-pattern', default=r'^[a-z]?eva\d', help='names treated as announcer lines (regular expression)')
+    mix = sub.add_parser('mix', help='count the sounds asked for, started, refused and cut each second, and the mix levels')
+    mix.add_argument('log', help='the audio test log, or a debug log with AUDIOLOG lines')
+    mix.add_argument('--json', help='write the counts as JSON to this file')
+    mix.add_argument('--report', help='write the text report to this file instead of standard output')
     for p in (run, clip):
         p.add_argument('--json', help='write the findings as JSON to this file')
         p.add_argument('--report', help='write the text report to this file instead of standard output')
@@ -1060,6 +1173,19 @@ def main(argv=None):
     run.add_argument('--quiet-db', type=float, default=-45.0, help='sounds predicted quieter than this are not flagged as missing (default -45)')
     run.add_argument('--floor-db', type=float, default=-50.0, help='stretches louder than this need a logged sound (default -50)')
     options = parser.parse_args(argv)
+
+    if options.mode == 'mix':
+        counts = mix_counts(read_log(options.log))
+        text = format_mix_report(counts)
+        if options.json:
+            with open(options.json, 'w', encoding='utf-8') as handle:
+                json.dump(counts, handle, indent=1)
+        if options.report:
+            with open(options.report, 'w', encoding='utf-8') as handle:
+                handle.write(text)
+        else:
+            sys.stdout.write(text)
+        return 0
 
     if options.mode == 'run':
         stem = os.path.splitext(options.capture)[0]

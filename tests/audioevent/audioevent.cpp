@@ -1010,6 +1010,44 @@ void Test_Unit_Voice_Budget(void)
 }
 
 
+// With a unit voice budget of their own, unit voices and effects never take each other's voices: a full effect budget
+// leaves a unit voice its place, a higher-priority effect does not steal it, and only another unit voice can.
+void Test_Separate_Unit_Voice_Budget(void)
+{
+	RigClass rig;
+	rig.Pool.Set_Budget(2);
+	rig.Pool.Set_Unit_Voice_Budget(1);
+	Check(rig.Pool.Unit_Voice_Budget() == 1, "unit voice budget set");
+
+	AudioEventTypeClass & reply = rig.Type("REPLY", 1);
+	reply.Priority = 10;
+	AudioEventTypeClass & effect = rig.Type("BOOM", 1);
+	effect.Priority = 50;
+	AudioEventTypeClass & cry = rig.Type("CRY", 1);
+	cry.Priority = 50;
+	AudioEventTypeClass & big = rig.Type("BIG", 1);
+	big.Priority = 100;
+
+	AudioHandle first = rig.Pool.Start(effect, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	AudioHandle second = rig.Pool.Start(effect, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	AudioHandle voice = rig.Pool.Start(reply, AUDIO_GROUP_UNIT_VOICE, 1.0f, 0.0f);
+	Check(!first.Is_Null() && !second.Is_Null() && !voice.Is_Null(), "a unit voice plays with the effect budget full");
+
+	AudioHandle third = rig.Pool.Start(big, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	Check(!third.Is_Null() && rig.Pool.Is_Playing(voice) && !rig.Pool.Is_Playing(first), "a stronger effect takes an effect's place, not the unit voice's");
+
+	AudioHandle louder = rig.Pool.Start(cry, AUDIO_GROUP_UNIT_VOICE, 1.0f, 0.0f);
+	Check(!louder.Is_Null() && !rig.Pool.Is_Playing(voice) && rig.Pool.Is_Playing(second) && rig.Pool.Is_Playing(third), "a stronger unit voice takes the weaker one's place");
+
+	rig.Pool.Set_Unit_Voice_Budget(0);
+	AudioHandle shared = rig.Pool.Start(effect, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	Check(shared.Is_Null() && rig.Pool.Effects_In_Use() == 3, "with no budget of their own unit voices count against the effect budget again");
+
+	rig.Tick(200);
+	Check(rig.Pool.Live_Count() == 0 && rig.Provider.Balanced(), "separate budget test is done and balanced");
+}
+
+
 // Keeps every report the pool makes.
 class RecorderClass : public AudioEventObserverClass
 {
@@ -1085,6 +1123,7 @@ int main(void)
 	Test_Limit();
 	Test_Budget();
 	Test_Unit_Voice_Budget();
+	Test_Separate_Unit_Voice_Budget();
 	Test_Levels();
 	Test_Samples_And_Handles();
 	Test_Voice_Ownership();

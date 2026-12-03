@@ -184,6 +184,11 @@ class AudioEventPoolClass
 		void Set_Budget(int channels);
 		int Budget(void) const { return(BudgetValue); }
 
+		// Voices unit voices may hold at once in a budget of their own, where only another unit voice can take one
+		// of them. 0, the default, counts unit voices against the effect budget.
+		void Set_Unit_Voice_Budget(int voices);
+		int Unit_Voice_Budget(void) const { return(UnitVoiceBudget); }
+
 		// Starting returns a null handle when the type has no playable sound, the
 		// type's Limit refuses the request, or no voice can be taken. A refused
 		// request with Control=QUEUE waits instead.
@@ -236,6 +241,7 @@ class AudioEventPoolClass
 		unsigned Live_Count(void) const;
 		unsigned Live_Count(AudioEventTypeClass const & type) const;
 		unsigned Effects_In_Use(void) const;
+		bool Is_Group_Playing(AudioGroupType group) const;
 
 		// The sequence an event's voice is running, for tests.
 		bool Get_Sequence(AudioHandle handle, AudioSequenceClass & sequence) const;
@@ -254,6 +260,7 @@ class AudioEventPoolClass
 		void Send_Volume(EventClass & event, float volume, float ramp);
 		void Send_Pan(EventClass & event, float pan, float ramp);
 		bool Enforce_Limit(EventClass & event);
+		bool Own_Unit_Voice_Budget(AudioGroupType group) const;
 		bool Acquire_Voice(EventClass & event);
 		bool Issue(EventClass & event, bool attack, bool body, bool decay);
 		bool Try_Start(EventClass & event);
@@ -279,6 +286,7 @@ class AudioEventPoolClass
 		void * RandomContext = nullptr;
 		unsigned Seed = 0x1234567u;
 		int BudgetValue = DEFAULT_BUDGET;
+		int UnitVoiceBudget = 0;
 		unsigned LastNow = 0;
 		unsigned StartOrder = 0;
 		bool Ready = false;

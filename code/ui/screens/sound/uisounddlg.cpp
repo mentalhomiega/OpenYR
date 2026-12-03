@@ -15,6 +15,7 @@
 #include "goptions.h"
 #include "incdec.h"
 #include "theme.h"
+#include "voc.h"
 #include "ui/screens/sound/uisound.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -67,6 +68,18 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 		virtual void Set_Custom_Music(int mode) override
 		{
 			Options.Set_Custom_Music((CustomMusicModeType)mode);
+		}
+
+		virtual void Set_Modern_Mix(bool on) override
+		{
+			Options.SoundMix = on ? SOUND_MIX_MODERN : SOUND_MIX_CLASSIC;
+			Apply_Sound_Mix();
+		}
+
+		virtual void Set_Duck_Effects(bool on) override
+		{
+			Options.DuckEffects = on;
+			Apply_Sound_Mix();
 		}
 
 		virtual std::vector<UISoundTrack> Tracks(void) override
@@ -127,6 +140,10 @@ void UI_Sound_State(UISoundState & state)
 	state.Shuffle = Options.IsScoreShuffle;
 	state.Repeat = Options.IsScoreRepeat;
 	state.CustomMusic = (int)Options.CustomMusic;
+	state.ModernMix = Modern_Sound_Mix_In_Force();
+	state.DuckEffects = Speech_Duck_In_Force();
+	state.ModernMixLocked = Sound_Mix_Forced();
+	state.DuckEffectsLocked = Speech_Duck_Forced();
 	state.CustomMusics = { { "Stock and custom tracks" }, { "Stock tracks only" }, { "Custom tracks only" } };
 	state.Enabled = AudioEngine.Is_Available();
 	state.InGame = GameActive;

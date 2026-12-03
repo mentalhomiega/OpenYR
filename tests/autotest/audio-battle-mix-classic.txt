@@ -1,0 +1,85 @@
+; A battle in view for the sound mix: eight Grizzlies and ten GIs of the player against eight Rhinos and ten
+; Conscripts of the first computer house fight for about twenty seconds in the middle of the view. Every two seconds
+; the player selects a Guardian GI standing apart, which plays its reply, the Grizzlies are ordered on every four, and
+; the announcer is asked for a line every four. The volumes are the option defaults: effects and unit voices 0.7, the
+; announcer 1. The run records the mix, and the audio log's "mix" lines give the levels of each second and of the
+; whole run (docs/AUDIO_TESTING.md); "audio_check.py mix" on the log counts what played.
+; The classic mix with no speech duck, as before the modern mix: one budget of 16 voices for effects and unit voices,
+; and a soft clip on the sum.
+; Expected log: "mix total" with mode=classic and shaped above 0, and two GIFear lines refused-budget.
+; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/audio-battle-mix-classic.txt -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST|AUDIOLOG.* (mix total|event refused-[a-z]* .*group=unitvoice)|Exception"
+5 detaillog 0
+10 sounds 2
+10 soundmix classic
+10 duckeffects 0
+10 audiocapture audio-battle-mix-classic
+20 volume sound 0.7
+20 volume unitvoice 0.7
+20 volume voice 1
+32 view 60 44
+35 reveal
+40 grantunit MTNK 54 40
+40 houseunit HTNK@#1 66 40
+40 grantunit MTNK 54 41
+40 houseunit HTNK@#1 66 41
+40 grantunit MTNK 54 42
+40 houseunit HTNK@#1 66 42
+40 grantunit MTNK 54 43
+40 houseunit HTNK@#1 66 43
+40 grantunit MTNK 54 44
+40 houseunit HTNK@#1 66 44
+40 grantunit MTNK 54 45
+40 houseunit HTNK@#1 66 45
+40 grantunit MTNK 54 46
+40 houseunit HTNK@#1 66 46
+40 grantunit MTNK 54 47
+40 houseunit HTNK@#1 66 47
+40 grantunit GGI 55 51
+40 grantunit E1 56 39
+40 houseunit E2@#1 64 39
+40 grantunit E1 56 40
+40 houseunit E2@#1 64 40
+40 grantunit E1 56 41
+40 houseunit E2@#1 64 41
+40 grantunit E1 56 42
+40 houseunit E2@#1 64 42
+40 grantunit E1 56 43
+40 houseunit E2@#1 64 43
+40 grantunit E1 56 44
+40 houseunit E2@#1 64 44
+40 grantunit E1 56 45
+40 houseunit E2@#1 64 45
+40 grantunit E1 56 46
+40 houseunit E2@#1 64 46
+40 grantunit E1 56 47
+40 houseunit E2@#1 64 47
+40 grantunit E1 56 48
+40 houseunit E2@#1 64 48
+60 strikeobj HTNK 66 44 12 land MTNK
+60 strikeobj E2 64 44 12 land E1
+60 hunt HTNK
+60 hunt E2
+90 select GGI
+180 select GGI
+270 select GGI
+360 select GGI
+450 select GGI
+540 select GGI
+630 select GGI
+720 select GGI
+810 select GGI
+900 select GGI
+990 select GGI
+135 move MTNK 60 44
+315 move MTNK 60 44
+495 move MTNK 60 44
+675 move MTNK 60 44
+855 move MTNK 60 44
+100 speak EVA_UnitReady
+280 speak EVA_BaseUnderAttack
+460 speak EVA_UnitLost
+640 speak EVA_ConstructionComplete
+820 speak EVA_UnitReady
+1050 audiocapture stop
+1060 sounds 0
+1070 quit

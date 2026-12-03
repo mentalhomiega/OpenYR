@@ -43,9 +43,9 @@ When the device stops without the engine stopping it, the feeder thread renders 
 
 ### Mixer
 
-The mixer has 64 voices. A voice plays either a sequence of decoded clips (attack, body loop and decay) or a stream ring. The voice resamples its source to 48 kHz, adjusted by its pitch. A source is never read faster than four times the output rate, so pitch is capped for high-rate sources.
+The mixer has 96 voices. A voice plays either a sequence of decoded clips (attack, body loop and decay) or a stream ring. The voice resamples its source to 48 kHz, adjusted by its pitch. A source is never read faster than four times the output rate, so pitch is capped for high-rate sources.
 
-A voice's loudness is the product of six ramped levels: its own, its own pause level, its group's, its group's duck level, the master level, and the focus-pause level. That product passes through one loudness curve, gain = level^(5/3), which is the volume mapping of the original DirectSound driver. Voices add into the output, and output samples above 0.9 in magnitude are soft-clipped.
+A voice's loudness is the product of six ramped levels: its own, its own pause level, its group's, its group's duck level, the master level, and the focus-pause level. That product passes through one loudness curve, gain = level^(5/3), which is the volume mapping of the original DirectSound driver. Voices add into the output. With the modern mix ([`SoundMix=Modern`](/keys/soundmix/)), a look-ahead peak limiter then turns the whole output down wherever it would pass 0.891 (-1 dBFS); it delays the output by 63 frames, 1.3 ms. Output samples above 0.9 in magnitude are soft-clipped, which with the limiter on does not happen.
 
 The game thread changes a voice only by pushing a command into a single-producer, single-consumer ring that holds 512 commands. The mixer applies the waiting commands at the start of each render. A command names its voice by slot and generation, so the mixer drops a command aimed at a voice that has since been reused. When the ring is full, a command pushed to it is lost:
 
@@ -81,11 +81,11 @@ The engine can also report how long a file would play without opening a stream: 
 
 ### Event pool
 
-The event pool holds 128 events. It builds a sound type's clip sequence, starts it on a voice, and then:
+The event pool holds 256 events. It builds a sound type's clip sequence, starts it on a voice, and then:
 
 - enforces each type's [`Limit=`](/keys/limit/);
-- keeps sound effects, meaning the SFX and system groups, to [`Channels=`](/keys/channels/) voices;
-- when all those voices are in use, gives a new effect the voice of a weaker effect, meaning one with lower priority or one with equal priority that is more than 10% quieter. If no playing effect is weaker, the new effect does not start;
+- keeps sound effects, meaning the SFX, system and unit voice groups, to [`Channels=`](/keys/channels/) voices in the classic mix. The modern mix keeps the SFX and system groups to 48 voices and unit voices to 12 voices of their own;
+- when all the voices of a budget are in use, gives a new sound the voice of a weaker one in the same budget, meaning one with lower priority or one with equal priority that is more than 10% quieter. If no playing sound in the budget is weaker, the new sound does not start;
 - plays a loop with a [`Delay=`](/keys/delay/) one cycle at a time, and releases the voice during each silence;
 - answers queries and commands made through the handles the game holds.
 
@@ -100,6 +100,7 @@ A handle is 4 bytes: an event slot and a generation stamp. A handle kept after i
 - Music plays each track as a stream.
 - The option sliders set the group levels. The sound effects slider sets both the SFX and movie groups, and the music and speech sliders set the music and speech groups.
 - The radar movie ducks sound effects, speech and music to half their level while it plays, and restores them when it ends.
+- With [`DuckEffects=yes`](/keys/duckeffects/), sound effects are ducked to 0.75 of their level while a speech stream plays or a unit's reply to the player does. The two ducks multiply.
 - Focus loss pauses all audio: the output fades out over 5 ms, and voices stop advancing until focus returns. The call only sets an atomic flag that the render callback reads, so any thread may deliver it.
 
 ## Invariants
