@@ -31,10 +31,12 @@
 #include "savestream.h"
 #include "shellmap.h"
 #include "tactical.h"
+#include "uicontrol.h"
 #include "vector.h"
 
 #include <algorithm>
 #include <cstdlib>
+#include <string>
 
 
 DynamicVectorClass<VocClass *> Vocs;
@@ -47,6 +49,10 @@ int const DEFAULT_CHANNELS = 16;
 int const PIXELS_PER_CELL = 48;
 float const SILENT_LEVEL = 0.05f;
 int const POSITIONAL_MAX = 64;
+
+// The sound INI's [General] SoundMix= and DuckEffects=: 1 or 0 force the modern mix and the duck on or off.
+int SoundMixForce = FORCE_NONE;
+int DuckEffectsForce = FORCE_NONE;
 
 // Placed sounds still playing, re-aimed each tick as the view moves.
 struct PositionalSound {
@@ -275,7 +281,9 @@ AudioHandle Unit_Voice_Effect(VocType voc)
 	if (!Unit_Voice_Audible()) {
 		return(AudioHandle());
 	}
-	return(Sound_Effect(voc, 1.0f, SOUND_PAN_CENTER, nullptr, AUDIO_GROUP_UNIT_VOICE));
+	AudioHandle const played = Sound_Effect(voc, 1.0f, SOUND_PAN_CENTER, nullptr, AUDIO_GROUP_UNIT_VOICE);
+	AudioEngine.Duck_Under(played);
+	return(played);
 }
 
 
@@ -613,6 +621,37 @@ void Stop_All_Sound_Effects(void)
 }
 
 
+bool Modern_Sound_Mix_In_Force(void)
+{
+	return(SoundMixForce != FORCE_NONE ? SoundMixForce != 0 : Options.SoundMix == SOUND_MIX_MODERN);
+}
+
+
+bool Speech_Duck_In_Force(void)
+{
+	return(DuckEffectsForce != FORCE_NONE ? DuckEffectsForce != 0 : Options.DuckEffects);
+}
+
+
+bool Sound_Mix_Forced(void)
+{
+	return(SoundMixForce != FORCE_NONE);
+}
+
+
+bool Speech_Duck_Forced(void)
+{
+	return(DuckEffectsForce != FORCE_NONE);
+}
+
+
+void Apply_Sound_Mix(void)
+{
+	AudioEngine.Set_Modern_Mix(Modern_Sound_Mix_In_Force());
+	AudioEngine.Set_Speech_Duck(Speech_Duck_In_Force());
+}
+
+
 /// <summary>
 /// Creates the master sound effect list from the rules.
 /// This routine reads the channel budget and the defaults, then fetches every sound named
@@ -626,6 +665,13 @@ void Init_Vocs(CCINIClass const &ini)
 
 	AudioEngine.Set_Channels(VocClass::Read_Channels(ini, DEFAULT_CHANNELS));
 	VocClass::Read_Defaults(ini, VocClass::Defaults);
+
+	std::string mix;
+	std::string duck;
+	VocClass::Read_Mix_Choices(ini, mix, duck);
+	SoundMixForce = (_stricmp(mix.c_str(), "Modern") == 0) ? 1 : (_stricmp(mix.c_str(), "Classic") == 0) ? 0 : FORCE_NONE;
+	DuckEffectsForce = Force_Choice(duck);
+	Apply_Sound_Mix();
 
 	if (ini.Is_Present(SECTION)) {
 		int count = ini.Entry_Count(SECTION);

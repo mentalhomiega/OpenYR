@@ -379,6 +379,13 @@ int VocClass::Read_Channels(INIClass const & ini, int fallback)
 }
 
 
+void VocClass::Read_Mix_Choices(INIClass const & ini, std::string & mix, std::string & duck)
+{
+	mix = ini.Get_String("General", "SoundMix", "");
+	duck = ini.Get_String("General", "DuckEffects", "");
+}
+
+
 bool VocClass::Read_Type(INIClass const & ini, char const * section, AudioEventTypeClass const & defaults, AudioEventTypeClass & type)
 {
 	type = defaults;

@@ -20,6 +20,7 @@
 #include "audio/audiostream.h"
 #include "audio/audiovoice.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -673,6 +674,46 @@ void Test_Determinism(void)
 	Check(runs[0].size() == runs[1].size() && std::memcmp(runs[0].data(), runs[1].data(), runs[0].size() * sizeof(float)) == 0, "two identical runs render identical output");
 }
 
+// Eight loud sines sum far over full scale. Without the limiter the soft clip bends the sum's peaks; with it the
+// output stays under the limiter's ceiling, the soft clip never acts, the stats say so, and a quiet sound is untouched.
+void Test_Limiter(void)
+{
+	std::unique_ptr<AudioSampleClass> loud = Make_Sine(RATE, RATE, 220.0f, 0.6f);
+	std::unique_ptr<AudioSampleClass> quiet = Make_Sine(RATE, RATE, 220.0f, 0.5f);
+	AudioSequenceClass loudsequence = Single(loud.get());
+	AudioSequenceClass quietsequence = Single(quiet.get());
+
+	for (int limit = 0; limit < 2; limit++) {
+		RigClass rig;
+		rig.Mixer.Set_Limiter(limit != 0);
+		for (unsigned slot = 0; slot < 8; slot++) {
+			rig.Start(slot, Play(slot, 1, &loudsequence));
+		}
+		rig.Run(RATE / 2);
+		AudioMixStatsClass stats = rig.Mixer.Take_Stats();
+		float peak = 0.0f;
+		for (float sample : rig.Output) {
+			peak = std::max(peak, std::fabs(sample));
+		}
+		Check(stats.Peak > 4.0f && stats.Over > 0 && stats.MaxVoices == 8, "eight loud voices sum far over full scale");
+		if (limit == 0) {
+			Check(stats.Shaped > 0 && peak > AUDIO_CLIP_THRESHOLD && stats.MinGain == 1.0f, "without the limiter the soft clip shapes the peaks");
+		} else {
+			Check(stats.Shaped == 0 && peak <= AUDIO_LIMITER_CEILING + 0.0001f, "the limiter keeps the output under its ceiling");
+			Check(stats.MinGain < 0.25f, "the limiter's gain is reported");
+		}
+	}
+
+	RigClass rig;
+	rig.Mixer.Set_Limiter(true);
+	rig.Start(0, Play(0, 1, &quietsequence));
+	rig.Run(RATE / 2);
+	AudioMixStatsClass stats = rig.Mixer.Take_Stats();
+	Check(stats.MinGain == 1.0f && stats.Over == 0, "a sound under the ceiling passes the limiter untouched");
+	Check(Near(rig.Rms(1000, RATE / 2, 0), 0.5f / 1.41421f, 0.01f), "the limited mix keeps a quiet sound's level");
+	Check(rig.Mixer.Take_Stats().Samples == 0, "taking the stats starts them again");
+}
+
 } // namespace
 
 
@@ -689,6 +730,7 @@ int main(void)
 	Test_Ring_And_Token();
 	Test_Stream();
 	Test_Determinism();
+	Test_Limiter();
 
 	std::printf("audiomixer: %d checks, %d failures\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);

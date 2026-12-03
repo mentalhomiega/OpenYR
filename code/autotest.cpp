@@ -8414,6 +8414,27 @@ static void Volume_Step(StepType const & step)
 }
 
 
+// soundmix <modern|classic>: sets the player's sound mix option and writes the mix in force.
+static void Soundmix_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 2);
+	if (_stricmp(name.c_str(), "modern") == 0 || _stricmp(name.c_str(), "classic") == 0) {
+		Options.SoundMix = (_stricmp(name.c_str(), "modern") == 0) ? SOUND_MIX_MODERN : SOUND_MIX_CLASSIC;
+		Apply_Sound_Mix();
+	}
+	DebugString("AUTOTEST   soundmix %s: in force %s\n", name.c_str(), Modern_Sound_Mix_In_Force() ? "modern" : "classic");
+}
+
+
+// duckeffects <0|1>: sets the player's option that lowers effects under speech.
+static void Duckeffects_Step(StepType const & step)
+{
+	Options.DuckEffects = step.Argument_Int() != 0;
+	Apply_Sound_Mix();
+	DebugString("AUTOTEST   duckeffects %d\n", (int)Options.DuckEffects);
+}
+
+
 // playsound <Sound> [x y]: plays that sound effect, at the cell when one is given, as a weapon or a building would.
 static void Playsound_Step(StepType const & step)
 {
@@ -10003,6 +10024,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"audiocapture", Audiocapture_Step},
 		{"audiodump", Audiodump_Step},
 		{"volume", Volume_Step},
+		{"soundmix", Soundmix_Step},
+		{"duckeffects", Duckeffects_Step},
 		{"playsound", Playsound_Step},
 		{"music", Music_Step},
 		{"movie", Movie_Step},

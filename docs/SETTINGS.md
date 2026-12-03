@@ -15,12 +15,15 @@ Settings are in the options screens (Settings in the modern menu style): the tab
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
 | Zoom out to a 4K view | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
+| Modern sound mix | Audio | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
+| Lower effects under speech | Audio | `[Audio] DuckEffects` | on |
 | Render on a separate thread, Use the fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
 
 - Show power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
 - Separate tab for support powers lists superweapons and support powers on a tab of their own beside the other build tabs. It applies to the modern interface only. A mod sets it for every player with `[Sidebar] SupportPowersTab=` in its rules or `UIMD.INI`, as [the manual](../manual/content/keys/supportpowerstab--ui-controls.md) describes. The tab has a command that shows it, `SupportPowersTab`, with no default key.
 - Zoom out to a 4K view sets the furthest the mouse wheel zooms out. By default that is the view the original game shows at 2560x1440. With the setting on it is the view at 3840x2160, and no setting goes further. Debug mode lifts the limit in a single-player game, and scripted mission cameras are not limited.
 - Motion smoothing Off draws one picture for each game frame, as the original does; the other values draw extra pictures between frames to show movement smoothly. Gameplay is the same.
+- Modern sound mix keeps a busy battle from distorting: a limiter turns the whole mix down where it would pass -1 dBFS, up to 48 sound effects play at once, and unit replies have 12 voices that effects cannot take. Classic mixes as before, with [`Channels=`](../manual/content/keys/channels--sounds.md) voices shared by effects and replies and the loudest peaks bent. Lower effects under speech turns the effects down by about 4 dB while EVA or a unit's reply speaks. A mod sets either for every player with `SoundMix=` or `DuckEffects=` in `[General]` of its sound file, and the page then greys the switch.
 - A mod can name its own music archive with `[Archives] Theme=` in its `mod.ini`; the manual's [mod.ini page](../manual/content/formats/mod-ini.md) describes it.
 
 ## The registry

@@ -106,8 +106,8 @@ enum SoundControlFlag : unsigned {
 // Sizes.
 int const AUDIO_MIX_RATE = 48000;
 int const AUDIO_MIX_CHANNELS = 2;
-int const AUDIO_MAX_VOICES = 64;
-int const AUDIO_MAX_EVENTS = 128;
+int const AUDIO_MAX_VOICES = 96;
+int const AUDIO_MAX_EVENTS = 256;
 int const AUDIO_MAX_STREAMS = 8;
 int const AUDIO_MAX_SOUNDS = 32;
 int const AUDIO_MAX_SEQUENCE = AUDIO_MAX_SOUNDS + 2;
@@ -140,3 +140,16 @@ size_t const AUDIO_CACHE_MAX_SAMPLE_BYTES = 8u * 1024u * 1024u;
 
 // Mixing.
 float const AUDIO_CLIP_THRESHOLD = 0.9f;
+
+// The modern mix. Its master limiter holds the output at AUDIO_LIMITER_CEILING (-1 dBFS), below the
+// soft clip, and the effect voices are counted in two budgets so effects never take a unit voice's.
+float const AUDIO_LIMITER_CEILING = 0.891f;
+float const AUDIO_LIMITER_RELEASE_SECONDS = 0.2f;
+int const AUDIO_LIMITER_LOOKAHEAD_FRAMES = 64;
+int const AUDIO_MODERN_EFFECT_VOICES = 48;
+int const AUDIO_MODERN_UNIT_VOICES = 12;
+
+// Effects ducked under the announcer and unit voices, as a level on the loudness curve: 0.75 is about -4 dB.
+float const AUDIO_SPEECH_DUCK_LEVEL = 0.75f;
+float const AUDIO_SPEECH_DUCK_ATTACK_SECONDS = 0.1f;
+float const AUDIO_SPEECH_DUCK_RELEASE_SECONDS = 0.5f;

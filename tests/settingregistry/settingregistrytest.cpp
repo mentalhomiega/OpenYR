@@ -248,6 +248,7 @@ static NameEntry const Layer_Depth_Names[] = { { "Shared", GPU_VOXEL_LAYER_DEPTH
 static NameEntry const Cloak_Names[] = { { "Translucent", GPU_VOXEL_CLOAK_TRANSLUCENT }, { "Ripple", GPU_VOXEL_CLOAK_RIPPLE } };
 static NameEntry const Overlay_Names[] = { { "Off", PERF_OVERLAY_OFF }, { "Basic", PERF_OVERLAY_BASIC }, { "Detailed", PERF_OVERLAY_DETAILED } };
 static NameEntry const ZoomOut_Names[] = { { "Original", ZOOM_OUT_VIEW_ORIGINAL }, { "4K", ZOOM_OUT_VIEW_4K } };
+static NameEntry const SoundMix_Names[] = { { "Classic", SOUND_MIX_CLASSIC }, { "Modern", SOUND_MIX_MODERN } };
 
 
 // The GPU options as OptionsClass reads and writes them today; kept here to pin the table against that code.
@@ -273,6 +274,8 @@ struct Old_Gpu
 	int PerfOverlay = PERF_OVERLAY_OFF;
 	int ZoomOutView = ZOOM_OUT_VIEW_ORIGINAL;
 	bool ClassicGameSpeeds = false;
+	int SoundMix = SOUND_MIX_MODERN;
+	bool DuckEffects = true;
 };
 
 
@@ -303,6 +306,9 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Video", "ZoomOutView", "Original", name, sizeof(name));
 	old.ZoomOutView = Enum_From_Name(ZoomOut_Names, name, ZOOM_OUT_VIEW_ORIGINAL);
 	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
+	ini.Get_String("Audio", "SoundMix", "Modern", name, sizeof(name));
+	old.SoundMix = Enum_From_Name(SoundMix_Names, name, SOUND_MIX_MODERN);
+	old.DuckEffects = ini.Get_Bool("Audio", "DuckEffects", old.DuckEffects);
 }
 
 
@@ -328,6 +334,8 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_String("Video", "PerfOverlay", Enum_Name(Overlay_Names, old.PerfOverlay, "Off"));
 	ini.Put_String("Video", "ZoomOutView", Enum_Name(ZoomOut_Names, old.ZoomOutView, "Original"));
 	ini.Put_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
+	ini.Put_String("Audio", "SoundMix", Enum_Name(SoundMix_Names, old.SoundMix, "Modern"));
+	ini.Put_Bool("Audio", "DuckEffects", old.DuckEffects);
 }
 
 
@@ -388,8 +396,9 @@ void Test_Real_Table(void)
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "ClassicGameSpeeds",
+		"SoundMix", "DuckEffects",
 	};
-	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys and the game speed switch");
+	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the game speed switch and the two sound mix switches");
 
 	std::vector<UISettingRow> rows = UI_Setting_Rows(settings, "graphics", [](Setting<OptionsClass> const & setting) { return(setting.Default); }, Option_Setting_Presets());
 	std::vector<std::string> labels;
@@ -429,6 +438,8 @@ void Test_Real_Table(void)
 		"[Video]\r\nPerfOverlay=Loud\r\n",
 		"[Video]\r\nZoomOutView=4K\r\n",
 		"[Video]\r\nZoomOutView=Unlimited\r\n",
+		"[Audio]\r\nSoundMix=Classic\r\nDuckEffects=no\r\n",
+		"[Audio]\r\nSoundMix=Loud\r\n",
 		"[Video]\r\nWeather=Bogus\r\nGpuVoxelPath=Sideways\r\nGpuVoxelCloak=Invisible\r\nGpuVoxels=true\r\nCloudShadowStrength=not a number\r\nWaterRipples=0\r\nShockwaves=TRUE\r\n",
 		"[Video]\r\nGpuRender=yes\r\nSoftShadows=no\r\nSoftShadowRadius=3\r\nShockwaves=no\r\nBloom=no\r\nBloomStrength=100\r\nWaterRipples=no\r\nWaterRippleStrength=100\r\nCloudShadows=no\r\nCloudShadowStrength=100\r\nGpuVoxels=no\r\nGpuVoxelSmooth=no\r\nGpuVoxelScale=1\r\nWeather=None\r\nWeatherStrength=100\r\n",
 	};

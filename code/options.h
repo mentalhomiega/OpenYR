@@ -64,6 +64,13 @@ enum ZoomOutViewLimit {
 	ZOOM_OUT_VIEW_4K
 };
 
+// How the sound is mixed (docs/AUDIO_TESTING.md): Modern limits the output and keeps voices for unit voices, Classic
+// shares one voice budget and soft-clips the sum as the original engine port did.
+enum SoundMixType {
+	SOUND_MIX_CLASSIC,
+	SOUND_MIX_MODERN
+};
+
 // How GpuVoxels orders the layers of one object: Shared by their depth, Ordered as the software draws them, each
 // over the ones before it (docs/GPU_DIRECT_VOXELS.md).
 enum GpuVoxelLayerDepthMode {
@@ -471,6 +478,12 @@ class OptionsClass {
 		bool IsScoreRepeat;				// Score should repeat?
 		bool IsScoreShuffle;			// Score list should shuffle?
 		CustomMusicModeType CustomMusic;	// Whether the playlist has the stock scores, the Music folder, or both.
+
+		// A SoundMixType. A mod's [General] SoundMix= in its sound INI overrides it.
+		int SoundMix;
+
+		// Sound effects are lowered while the announcer or a unit's reply speaks. [General] DuckEffects= overrides it.
+		bool DuckEffects;
 
 		/*
 		 * This is how far ahead of the movie the sound card is assumed to be running, expressed

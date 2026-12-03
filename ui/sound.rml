@@ -38,6 +38,10 @@
 				<option data-for="entry : custommusics" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
 
+			<p class="section">Mixing</p>
+			<label class="check setting" id="switch-modernmix" desc="Keeps a busy battle clear: the loudest moments are turned down smoothly instead of distorting, more sounds play at once, and unit replies have voices of their own that weapons and explosions cannot take. Off mixes as the original game: sixteen sounds at most, shared by effects and replies. A mod can set this for every player."><span class="caption">Modern sound mix</span><input type="checkbox" id="modernmix" data-attrif-checked="modernmix" data-attrif-disabled="!enabled || modernmixlocked" data-event-click="queue('modernmix', modernmix ? 0 : 1)"/></label>
+			<label class="check setting" id="switch-duckeffects" desc="Turns the sound effects down a little while EVA speaks or a unit answers your order, so the words stay clear. A mod can set this for every player."><span class="caption">Lower effects under speech</span><input type="checkbox" id="duckeffects" data-attrif-checked="duckeffects" data-attrif-disabled="!enabled || duckeffectslocked" data-event-click="queue('duckeffects', duckeffects ? 0 : 1)"/></label>
+
 			<div id="music" data-if="ingame">
 				<p class="section">Music</p>
 				<div class="setting" id="music-buttons-row" desc="Starts or stops the music that is playing now.">
