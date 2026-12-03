@@ -9,7 +9,11 @@
 
 #pragma once
 
+class Coord;
+class FootClass;
 class ObjectClass;
+class xTargetClass;
+class Point2D;
 
 // The string table labels of the planning-mode messages that gamemd shows from PlanMgr.cpp.
 inline constexpr char const * PLANNING_MSG_NODE_MAXIMUM = "MSG:NodeMaximum";
@@ -25,6 +29,9 @@ inline constexpr char const * PLANNING_MSG_NO_GUARD_AREA = "MSG:PlanningModeNoGu
 inline constexpr char const * PLANNING_MSG_NO_AIRCRAFT = "MSG:PlanningModeNoAircraft";
 inline constexpr char const * PLANNING_MSG_NO_BUILDINGS = "MSG:PlanningModeNoBuildings";
 inline constexpr char const * PLANNING_MSG_NO_UNKNOWNS = "MSG:PlanningModeNoUnknowns";
+inline constexpr char const * PLANNING_MSG_POST_LOOP = "MSG:PostLoop";
+inline constexpr char const * PLANNING_MSG_INVALID_NODE = "MSG:PlanningModeInvalidNodeX";
+inline constexpr char const * PLANNING_MSG_LOOP_HELP = "MSG:PlanningModeLoopHelp";
 
 // Shows a planning-mode message for the local player, from its string table label, for gamemd's 0x1e0 ticks.
 void Planning_Message(char const * label);
@@ -62,3 +69,33 @@ class PlanningRecordScope
 
 // True while a PlanningRecordScope with recording set is alive.
 bool Planning_Recording_Orders(void);
+
+
+// The planned order of one of the local player's units whose node is under a point; Unit is NULL for none.
+struct PlanningNodeHit
+{
+	FootClass * Unit = nullptr;
+	int Index = -1;
+
+	bool operator == (PlanningNodeHit const &) const = default;
+};
+
+// Gives the map position of a planned order's place, on the ground or bridge deck for a cell. False when the place names nothing.
+bool Planned_Place_Coord(xTargetClass const & place, Coord & coord);
+
+// Finds the node of the local player's planned orders under a tactical view point; selected units are searched first.
+PlanningNodeHit Planning_Node_At(Point2D const & view_point);
+
+// What a click on a node does for the selection: NO_PLAN when no selected unit has a plan, so the click is an ordinary order.
+enum class PlanningLoopCheck
+{
+	NO_PLAN,
+	REFUSED,
+	OPEN
+};
+
+// Checks whether every selected unit with a plan can loop back to the node (TechnoClass check 0x63AC70).
+PlanningLoopCheck Planning_Loop_Check(PlanningNodeHit const & hit);
+
+// Queues the events that close the selection's plans into loops at the node.
+void Planning_Queue_Loop(PlanningNodeHit const & hit);

@@ -7,7 +7,8 @@
 ; 3. A box over cluster A, then a Shift box over cluster B, leaves E1 and MTNK selected and adds the three of cluster B.
 ; 4. A Shift box over cluster A with cluster B selected adds E1 and MTNK and no unarmed unit of cluster A.
 ; 5. With CombatSelectionFirst off, a box over cluster A selects all five.
-; 6. Select View, after a box over empty ground cleared the selection, selects the combat units in view and none of the unarmed.
+; 6. Select View, after the selection is cleared, selects the combat units in view and none of the unarmed. A box over empty ground
+;    would not clear it: it acts as a click and orders the selection there, as in gamemd.
 ; 7. With the option off, Select View adds the unarmed units too and five are selected.
 ; Run: scripts/run_autotest.ps1 -Build agent26 -Script src-agent26/tests/autotest/band-combat-first.txt -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST|Exception"
 30 view 56 32
@@ -85,13 +86,7 @@
 167 release 01
 170 selected
 180 combatfirst 1
-181 windowcell press 52 30 -40 0
-182 hold 01
-183 windowcell move 54 32
-184 windowcell move 55 33
-185 windowcell move 55 33
-186 windowcell release 55 33
-187 release 01
+181 select NONE
 188 selected
 189 command SelectView
 190 selected

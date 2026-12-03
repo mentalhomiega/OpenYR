@@ -54,6 +54,9 @@ struct PlannedOrderClass
 	MissionType Mission;
 	xTargetClass Target;
 	xTargetClass Destination;
+
+	// The place the order sends the unit to, where the overlay draws its node: the destination, or else the target.
+	xTargetClass const & Place(void) const { return(Destination.Is_Valid() ? Destination : Target); }
 };
 
 // The most orders a unit's plan holds. gamemd's planning node refuses the order after the sixteenth (PlanningNodeClass::ProcessCommand, 0x638120).
@@ -70,6 +73,7 @@ enum PlannedOrderBlock
 	PLANNED_ORDER_AFTER_CONTINUAL,	// The last order never completes: attack or guard area at a cell, or guard area with no target.
 	PLANNED_ORDER_NODE_FULL,		// The unit already holds PLANNED_ORDER_LIMIT orders.
 	PLANNED_ORDER_HOUSE_FULL,		// The house already holds PLANNED_UNIT_LIMIT units with plans.
+	PLANNED_ORDER_AFTER_LOOP,		// The plan is a closed loop, which no order may follow.
 };
 
 
@@ -442,6 +446,19 @@ class FootClass : public TechnoClass
 		bool HasPlannedRunningOrder;
 
 		/*
+		 * The number of planned orders still to run before the plan's loop starts, or -1 when the plan
+		 * is not a loop. At 0 every order the unit starts goes back to the end of its plan, so the unit
+		 * patrols the loop until it gets a normal order. Like PlannedOrders, it is not saved.
+		 */
+		int PlannedLoopLead;
+
+		// True while the running planned order is a loop order, whose copy is already back at the end of the plan.
+		bool IsPlannedRunningInLoop;
+
+		// True while Advance_Planned_Order runs for this unit.
+		bool IsAdvancingPlan;
+
+		/*
 		 * This is the distance, expressed in screen pixels, that the object is lifted up
 		 * the display while an ion storm blast tosses it about. It is thrown away at the
 		 * start of every game frame, so the blast must keep renewing it to hold the object
@@ -550,6 +567,9 @@ class FootClass : public TechnoClass
 		void Start_Planned_Orders(void);
 		bool Advance_Planned_Order(void);
 		void Clear_Planned_Orders(void);
+		int Planned_Order_Index(xTargetClass const & place) const;
+		bool Can_Close_Planned_Loop(int index) const;
+		bool Close_Planned_Loop(int index);
 		virtual bool Is_Allowed_To_Leave_Map(void) const override;
 		virtual bool Is_Docked_For_Repair(void);
 		void Link_DropPod(void);

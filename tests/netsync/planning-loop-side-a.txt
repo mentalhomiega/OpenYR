@@ -1,0 +1,23 @@
+; Side A for scripts/run_netsync.ps1 on XMP29U2.MAP. Its MCV, which starts at cell 52,97, gets a three-order plan in
+; planning mode, the plan is closed into a loop by a press and release on its first node, and the commit starts it.
+; The plan orders, the loop and the commit reach side B as PLAN_ORDER, PLAN_LOOP and PLAN_COMMIT events, so both copies
+; move the MCV round the loop and stay in sync. Side B runs planning-loop-side-b.txt, which gives no orders.
+; Run: scripts/run_netsync.ps1 -Build agent31 -Map XMP29U2.MAP -ScriptA tests/netsync/planning-loop-side-a.txt -ScriptB tests/netsync/planning-loop-side-b.txt -Seconds 120
+; The events reach the planning copy itself only after the network delay, so the press on the node waits until frame 300.
+; Expected on side A: planstate AMCV orders 3 at frame 250, orders 3 loop 0 at frame 400, and running 1 with orders 3 loop 0
+; at frames 800 and 2500.
+1 log netsync side A: planning loop with the MCV
+20 view 50 96
+40 select AMCV
+60 planning 1
+70 clickcell AMCV 48 94
+71 clickcell AMCV 46 98
+72 clickcell AMCV 50 100
+250 planstate AMCV
+300 windowcell press 48 94
+301 windowcell release 48 94
+400 planstate AMCV
+450 planning 0
+800 planstate AMCV
+1500 where AMCV
+2500 planstate AMCV

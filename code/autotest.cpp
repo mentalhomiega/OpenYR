@@ -4338,13 +4338,15 @@ static void Beacontext_Step(StepType const & step)
 
 
 // planstate <TypeName>: for each of the player's units of that type, its cell, queued planned orders and whether its plan runs.
+// A plan that is a closed loop adds "loop" and the number of orders still to run before the loop starts.
 static void Planstate_Step(StepType const & step)
 {
 	for (int index = 0; index < Feet.Count(); index++) {
 		FootClass const * foot = Feet[index];
 		if (foot->House == PlayerPtr && stricmp(foot->TClass->Name(), step.Argument.c_str()) == 0) {
-			DebugString("AUTOTEST   planstate %s at %d,%d orders %d running %d mission %d leg %d target %d\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y,
-				foot->PlannedOrders.Count(), foot->IsPlanRunning ? 1 : 0, (int)foot->CurrentMission, foot->HasPlannedRunningOrder ? (int)foot->PlannedRunningOrder.Mission : -1, (int)foot->PlannedRunningOrder.Target.Is_Valid());
+			std::string const loop = foot->PlannedLoopLead >= 0 ? " loop " + std::to_string(foot->PlannedLoopLead) : std::string();
+			DebugString("AUTOTEST   planstate %s at %d,%d orders %d running %d mission %d leg %d target %d%s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y,
+				foot->PlannedOrders.Count(), foot->IsPlanRunning ? 1 : 0, (int)foot->CurrentMission, foot->HasPlannedRunningOrder ? (int)foot->PlannedRunningOrder.Mission : -1, (int)foot->PlannedRunningOrder.Target.Is_Valid(), loop.c_str());
 		}
 	}
 }
