@@ -337,9 +337,16 @@ UISettingPreviewScreen Panel_Preview(int rows, int frame_width, int frame_height
 
 	// The tabs keep a gap of at least a dp between them, however small the mock is drawn.
 	float const tab_gap = 1.0f;
-	float const tab_height = (layout.Tabs.Height * scale - tab_gap * (PANEL_PREVIEW_TABS - 1)) / static_cast<float>(PANEL_PREVIEW_TABS);
-	for (int tab = 0; tab < PANEL_PREVIEW_TABS; tab++) {
-		place("mock-tab", origin + (layout.Tabs.X + 2) * scale, layout.Tabs.Y * scale + tab * (tab_height + tab_gap), (layout.Tabs.Width - 4) * scale, tab_height);
+	if (layout.TabsAcross) {
+		float const tab_width = (layout.Tabs.Width * scale - tab_gap * (PANEL_PREVIEW_TABS - 1)) / static_cast<float>(PANEL_PREVIEW_TABS);
+		for (int tab = 0; tab < PANEL_PREVIEW_TABS; tab++) {
+			place("mock-tab", origin + layout.Tabs.X * scale + tab * (tab_width + tab_gap), layout.Tabs.Y * scale, tab_width, layout.Tabs.Height * scale);
+		}
+	} else {
+		float const tab_height = (layout.Tabs.Height * scale - tab_gap * (PANEL_PREVIEW_TABS - 1)) / static_cast<float>(PANEL_PREVIEW_TABS);
+		for (int tab = 0; tab < PANEL_PREVIEW_TABS; tab++) {
+			place("mock-tab", origin + (layout.Tabs.X + 2) * scale, layout.Tabs.Y * scale + tab * (tab_height + tab_gap), (layout.Tabs.Width - 4) * scale, tab_height);
+		}
 	}
 
 	float const column_width = layout.Grid.Width / static_cast<float>(HUD_GRID_COLUMNS);

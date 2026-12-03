@@ -575,6 +575,11 @@ static Rect Shown_Map_Part(Rect const & screen_part)
 }
 
 
+// The height of the two lines of ShowFPS counts, and of the frame-time graph below them.
+constexpr int FRAME_RATES_TEXT_HEIGHT = 22;
+constexpr int FRAME_GRAPH_HEIGHT = 40;
+
+
 /// <summary>
 /// Draws the frame-time graph: one column for each gap between presents, newest at the right.
 /// A column is 1 pixel per millisecond, and a gap of 40 ms or more fills the graph's full height.
@@ -584,7 +589,7 @@ static Rect Shown_Map_Part(Rect const & screen_part)
 /// <param name="origin">The top left corner of the graph.</param>
 static void Draw_Frame_Graph(Surface & surface, Point2D const & origin)
 {
-	constexpr int height = 40;
+	constexpr int height = FRAME_GRAPH_HEIGHT;
 	int const width = VIDEO_FRAME_TIME_HISTORY;
 
 	surface.Fill_Rect(Rect(origin.X, origin.Y, width, height), NormalDrawer->Convert_Pixel(TBLACK));
@@ -608,6 +613,18 @@ int Frame_Rates_Top(void)
 {
 	constexpr int margin = 4;
 	return(std::max(margin, Session.Messages.Bottom_Y() + margin));
+}
+
+
+/// <summary>
+/// The screen row just below the ShowFPS counts and the frame-time graph, or 0 while they are off.
+/// </summary>
+int Frame_Rates_Bottom(void)
+{
+	if (!Options.ShowFPS) {
+		return(0);
+	}
+	return(Frame_Rates_Top() + FRAME_RATES_TEXT_HEIGHT + (Options.ShowFrameGraph ? FRAME_GRAPH_HEIGHT : 0));
 }
 
 
@@ -640,7 +657,7 @@ static void Draw_Frame_Rates(Surface & surface)
 	Fancy_Text_Print(buffer, surface, surface.Get_Rect(), Point2D(left, top + 10), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 
 	if (Options.ShowFrameGraph) {
-		Draw_Frame_Graph(surface, Point2D(left, top + 22));
+		Draw_Frame_Graph(surface, Point2D(left, top + FRAME_RATES_TEXT_HEIGHT));
 	}
 }
 

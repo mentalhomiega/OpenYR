@@ -1,0 +1,37 @@
+; The modern sidebar's tab buttons at each Sidebar rows setting, and their tooltips. The five tabs stand in a column beside the cameo grid while the
+; column is tall enough for them (the gap between them closes from 4 to 2 pixels at 3 rows); with 1 or 2 rows they stand in a row above the grid,
+; so no tab ever lies outside the panel or over a cameo.
+; The script starts at 4 rows and steps down to 1 with the sidebarrows step, then turns the support powers tab off for four tabs. The windowshots are
+; sidebar-tab-fit-4 to sidebar-tab-fit-1, sidebar-tab-fit-four (four tabs, 1 row) and sidebar-tab-tooltip (the pointer on the second tab).
+; Expected: each tabfit rows line shows fits equal to tabs: rows 4 and 3 layout column, rows 2 and 1 layout row, tabs 5 and then 4 at the end. The helptext
+; lines name the five tabs (Structures, Armory, Infantry, Vehicles and Support Powers); the last, with the tab off, shows (none).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/sidebar-tab-fit.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nSidebarRows=4" -Filter "AUTOTEST +(tabfit|helptext|sidebarrows)|Exception"
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAPILL 50 46
+30 supercameo IronCurtainSpecial
+31 supercameo ChronoSphereSpecial
+60 tabfit
+61 helptext 230
+62 helptext 231
+63 helptext 232
+64 helptext 233
+65 helptext 234
+66 windowshot sidebar-tab-fit-4
+67 windowmove 1064 226
+90 windowshot sidebar-tab-tooltip
+91 sidebarrows 3
+93 tabfit
+94 windowshot sidebar-tab-fit-3
+95 sidebarrows 2
+97 tabfit
+98 windowshot sidebar-tab-fit-2
+99 sidebarrows 1
+101 tabfit
+102 windowshot sidebar-tab-fit-1
+103 supportpowerstab 0
+105 tabfit
+106 helptext 234
+107 windowshot sidebar-tab-fit-four
+110 quit

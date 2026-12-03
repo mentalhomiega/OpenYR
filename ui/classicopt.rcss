@@ -101,6 +101,7 @@ label.check
 #switch-lines { left: 140dp; top: 330dp; }
 #switch-hidden { left: 140dp; top: 354dp; }
 #switch-defencerange { left: 140dp; top: 378dp; width: 230dp; }
+#switch-sidebarcounters { left: 357dp; top: 378dp; width: 270dp; }
 
 #scroll-label { left: 357dp; top: 306dp; }
 #scroll-name { left: 447dp; top: 306dp; }

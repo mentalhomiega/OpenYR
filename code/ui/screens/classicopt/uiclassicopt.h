@@ -49,6 +49,7 @@ struct UIClassicOptionsLabels
 	std::string TargetLines;
 	std::string ShowHidden;
 	std::string ShowDefenceRange;
+	std::string ShowSidebarCounters;
 	std::string Keyboard;
 	std::string Mods;
 	std::string More;

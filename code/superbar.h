@@ -10,6 +10,7 @@
 #pragma once
 
 #include "point.h"
+#include "rect.h"
 
 class Surface;
 
@@ -46,6 +47,10 @@ void Super_Bar_Activate(bool on);
 // The screen point at the middle of the cameo at the place, or of the toggle button for place -1, as drawn
 // in the last frame. Returns false when nothing is drawn there.
 bool Super_Bar_Center(int place, Point2D & center);
+
+// The screen rectangle of the name printed for the cameo at the place while the mouse is over it, or an empty rectangle for
+// a place with no cameo or no name. The name stays clear of the messages and the ShowFPS counts.
+Rect Super_Bar_Label_Rect(int place);
 
 // The screen row the column starts at, or -1 while the column draws nothing.
 int Super_Bar_Top(void);

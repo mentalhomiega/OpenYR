@@ -183,6 +183,7 @@ class MessageListClass {
 		// The width a line may take beside the superweapon column, and the move of the labels to Text_Left().
 		int Line_Width(void);
 		void Place_Labels(void);
+		static constexpr int MIN_LINE_WIDTH = 96;
 		// Splits the lines wider than the width into new lines, while a message buffer is free.
 		void Rewrap_Labels(int width);
 		int Free_Buffer(void);
