@@ -132,8 +132,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `airstrike <TypeID>` | Writes each object of that type, whoever owns it, with the frame its next airstrike is ready, the weapon its target gets and whether that is an Airstrike weapon, and each plane its strike still has out, with its cell, mission, ammunition and target. A structure an airstrike attacks also gets an `airstrike tint stage S light L` line: the stage of its brightness pulse and the brightness a cell at 1000 draws it at |
 | `where <TypeID>` | Writes each object of that type, whoever owns it, with its cell, mission, destination, target and strength; a soldier also gets a line with its action and whether it is dug in |
 | `animlog <TypeID>` | Writes each object of that type, whoever owns it, with its walk counter and the body voxel frame that counter selects, its turret frame and facings, whether its locomotor moves, its target, and whether a DiskLaser ring is active |
-| `plantbomb <TypeID>` | Fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier, as the bomb icon draws over it |
-| `plantbombany <TypeID>` | Like `plantbomb`, for the objects of that type on the map whoever owns them |
+| `plantbomb <TypeID>[:<Weapon>]` | Fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier, as the bomb icon draws over it. With a weapon, its `IvanBomb.` keys apply to the bomb. Writes the cell and the frame the bomb goes off |
+| `plantbombany <TypeID>[:<Weapon>]` | Like `plantbomb`, for the objects of that type on the map whoever owns them |
 | `planguard <TypeID> x y` | Gives each of the player's foot objects of that type a guard area order on the cell. While planning is on, the order is recorded as a planned leg |
 | `forceattack <TypeID> x y` | Orders the player's objects of that type to force-attack the object on that cell, or the ground there, as a Ctrl+click does. Autotests never report Ctrl as held, so the order is given directly |
 | `lineoffire <TypeID> x y` | Logs whether the player's objects of that type have the target on that cell in range and a clear line of fire with the weapon they would use |
@@ -444,6 +444,10 @@ A command runs once the game frame reaches its frame, in file order.
 | `sidebarcounters <0\|1>` | Turns the Show power and harvester counters option off or on, as the options screen does, and writes the setting |
 | `supercameo <SuperWeaponTypeID>` | Grants the player that super weapon, fully charged, and gives it a sidebar cameo, as a trigger action that grants a special does |
 | `supportpowerstab <0\|1>` | Turns the Separate tab for support powers option off or on, as the options screen does, and writes the setting |
+| `sidebarrows <n>` | Sets the Sidebar rows setting and lays the modern build panel out again at once, as the Display page does. Writes the setting and the rows the screen shows |
+| `tabfit` | Writes the modern panel's rows, whether its tabs stand in a column or a row, and for each shown tab its rectangle in the panel and whether it lies inside the panel clear of the cameo grid and scroll arrows, then a total of the tabs that do |
+| `msgpanel` | Writes the screen column the build panel starts at while it floats over the view, the rightmost pixel the message text would reach unclipped, the message lines, and whether the text runs under the panel |
+| `superlabel <place>` | Writes the rectangle of the name the superweapon column prints for the cameo at that place while the pointer is over it, the rows the messages and the ShowFPS counts end at, and whether the name overlaps them |
 | `supertab` | Writes whether the support powers tab is wanted and drawn, the tab that lists superweapons, the tab shown, and for each tab the superweapons it lists and how many other cameos it holds |
 | `evafile <EVA name>` | opens that announcer line's sample for the player's side at no volume, and writes the file and `opened` or `failed`, or `-` when the line has no file |
 | `glideclock` | times zoom glides by game frames instead of real time, for recordings |

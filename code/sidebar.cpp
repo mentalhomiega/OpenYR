@@ -206,6 +206,14 @@ static std::string Classic_Tip(char const * label, char const * fallback, bool e
 	return(text);
 }
 
+// The tooltip of a tab, from the string table. The classic sidebar has the first four tabs; the modern one adds the support powers tab.
+static std::string Tab_Tip(int tab, bool enabled)
+{
+	static char const * const labels[SidebarClass::COLUMNS] = {"Tip:Tab1", "Tip:Tab2", "Tip:Tab3", "Tip:Tab4", "Tip:Tab5"};
+	static char const * const fallbacks[SidebarClass::COLUMNS] = {"Structures Tab", "Armory Tab", "Infantry Tab", "Vehicles Tab", "Support Powers Tab"};
+	return(Classic_Tip(labels[tab], fallbacks[tab], enabled));
+}
+
 ShapeButtonClass SidebarClass::OptionsButton;
 ShapeButtonClass SidebarClass::DiplomacyButton;
 ShapeButtonClass SidebarClass::BeaconButton;
@@ -227,6 +235,7 @@ ShapeSet const * SidebarClass::StripClass::RechargeClockShapes;
 ShapeSet const * SidebarClass::StripClass::DarkenShapes;
 
 void Print_Cameo_Text(char const * string, Point2D const & point, Rect const & cliprect, int maxlinelen);
+static void Draw_Queue_Count(int total, Point2D const & at, Rect const & cliprect);
 
 
 enum CameoCategoryType {
@@ -1318,7 +1327,7 @@ void SidebarClass::Draw_Build_Area(void)
 
 	HudLayout const layout = Hud_Layout();
 	int const left = layout.Tabs.X - 1;
-	int const top = layout.Grid.Y - 2;
+	int const top = layout.Tabs.Y - 2;
 	int const bottom = layout.Arrows.Y + layout.Arrows.Height + 1;
 	Draw_Hud_Fill(*SidebarSurface, Rect(left, top, layout.Panel.Width - 2 - left, bottom - top));
 
@@ -2646,15 +2655,20 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				Print_Cameo_Text(name, Point2D(x, y + CAMEO_TEXT_Y_OFFSET), cliprect, OBJECT_WIDTH-2);
 			}
 
+			// The classic count prints under the clock shape, as in Yuri's Revenge; the modern one after it, so the clock does not tint it.
 			bool hasqueuecount = false;
+			int queued_total = 0;
 			if (obj != NULL) {
 				FactoryClass * factory = PlayerPtr->Fetch_Factory(obj->RTTI, obj->Fetch_Heap_ID());
 
 				if (factory != NULL) {
 					int total = factory->Total(obj);
 					if (total > 1 || total > 0 && !factory->Is_Currently_Producing(obj)) {
-						Fancy_Text_Print("%d", *SidebarSurface, cliprect, Point2D(x + QUEUE_COUNT_X_OFFSET, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_RIGHT|TPF_FULLSHADOW|TPF_8POINT), total);
+						queued_total = total;
 						hasqueuecount = true;
+						if (!Modern_Interface()) {
+							Draw_Queue_Count(total, Point2D(x + QUEUE_COUNT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect);
+						}
 					}
 				}
 			}
@@ -2691,6 +2705,9 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						}
 					}
 				}
+			}
+			if (queued_total > 0 && Modern_Interface()) {
+				Draw_Queue_Count(queued_total, Point2D(x + QUEUE_COUNT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect);
 			}
 			/*
 			**	While the grid build modifier is held, each of the first cameos shows the grid key that starts it.
@@ -2750,6 +2767,23 @@ void SidebarClass::StripClass::Draw_Special_Cameo(Surface & surface, Point2D con
 	if (super->Is_Charging()) {
 		Draw_Shape(surface, *SidebarDrawer, super->Can_Place() ? RechargeClockShapes : ClockShapes, super->Anim_Stage() + 1, at, window, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_TRANSLUCENT50));
 	}
+}
+
+
+// Prints the number of units queued on a cameo, right-aligned at the point. The modern sidebar sets the digits on a dark plate,
+// so they read by their lightness over any cameo; the classic one prints them on the cameo as Yuri's Revenge does.
+static void Draw_Queue_Count(int total, Point2D const & at, Rect const & cliprect)
+{
+	TextPrintType const flags = TextPrintType(TPF_RIGHT|TPF_FULLSHADOW|TPF_8POINT);
+	if (Modern_Interface()) {
+		char digits[16];
+		snprintf(digits, sizeof(digits), "%d", total);
+		FontClass const * font = Font_From_TPF(flags);
+		int const padding = 2;
+		Rect const plate(at.X + 1 - font->String_Pixel_Width(digits) - padding * 2, at.Y - 1, font->String_Pixel_Width(digits) + padding * 2, font->Get_Height() + 2);
+		SidebarSurface->Fill_Rect_Trans(Intersect(plate, cliprect), RGBClass(0, 0, 0), 75);
+	}
+	Fancy_Text_Print("%d", *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name("LightGrey"), TBLACK, flags, total);
 }
 
 
@@ -3663,13 +3697,25 @@ void SidebarClass::Reposition_Panel(void)
 		OptionsButton.Set_Size(layout.Options.Width + 36, layout.Options.Height);
 	}
 
-	int y = layout.Tabs.Y;
+	// The tabs fill the Tabs rectangle from its start, down a column or along a row, and a row is centred.
+	int row_width = -layout.TabGap;
+	for (int index = 0; index < COLUMNS; index++) {
+		row_width += Tab_Visible(index) ? TabButton[index].Width + layout.TabGap : 0;
+	}
+	int tab_x = layout.Tabs.X + (layout.Tabs.Width - row_width) / 2;
+	int tab_y = layout.Tabs.Y;
 	for (int index = 0; index < COLUMNS; index++) {
 		if (!Tab_Visible(index)) {
 			continue;
 		}
-		place(TabButton[index], layout.Tabs.X + (layout.Tabs.Width - TabButton[index].Width) / 2, y);
-		y += TabButton[index].Height + 4;
+		ShapeButtonClass & tab = TabButton[index];
+		if (layout.TabsAcross) {
+			place(tab, tab_x, middle(layout.Tabs, tab.Height));
+			tab_x += tab.Width + layout.TabGap;
+		} else {
+			place(tab, layout.Tabs.X + (layout.Tabs.Width - tab.Width) / 2, tab_y);
+			tab_y += tab.Height + layout.TabGap;
+		}
 	}
 
 	int const centre = layout.Arrows.X + layout.Arrows.Width / 2;
@@ -3739,6 +3785,17 @@ void SidebarClass::Add_Tool_Tips(void)
 				tooltip.Text = TXT_NONE;
 				tooltip.Region.Set(button->X, button->Y, button->Width, button->Height);
 				ToolTips->Replace(&tooltip);
+			}
+			for (int tab = 0; tab < COLUMNS; tab++) {
+				ShapeButtonClass const & button = TabButton[tab];
+				tooltip.ID = button.ID;
+				tooltip.Text = TXT_NONE;
+				if (Tab_Visible(tab)) {
+					tooltip.Region.Set(button.X, button.Y, button.Width, button.Height);
+					ToolTips->Replace(&tooltip);
+				} else {
+					ToolTips->Remove(tooltip.ID);
+				}
 			}
 		} else {
 			for (ShapeButtonClass const * button : {&OptionsButton, &DiplomacyButton}) {
@@ -4107,6 +4164,12 @@ const char * SidebarClass::Help_Text(int id)
 	// The branches below share _text, so the next call overwrites a pointer returned here.
 	static std::string _text;
 
+	if (id >= BUTTON_TAB && id < BUTTON_TAB + COLUMNS && Tab_Visible(id - BUTTON_TAB)) {
+		int const index = id - BUTTON_TAB;
+		_text = Tab_Tip(index, !TabDisabled[index]);
+		return(_text.c_str());
+	}
+
 	if (Modern_Interface()) {
 		switch (id) {
 			case BUTTON_POWER:
@@ -4120,14 +4183,7 @@ const char * SidebarClass::Help_Text(int id)
 				return(_text.c_str());
 		}
 	} else {
-		// gamemd's tips for tabs and scroll arrows (0x6AC210) use these CSF labels.
-		static char const * const tab_labels[SUPPORT_TAB] = {"Tip:Tab1", "Tip:Tab2", "Tip:Tab3", "Tip:Tab4"};
-		static char const * const tab_fallbacks[SUPPORT_TAB] = {"Structures Tab", "Armory Tab", "Infantry Tab", "Vehicles Tab"};
-		if (id >= BUTTON_TAB && id < BUTTON_TAB + SUPPORT_TAB) {
-			int const index = id - BUTTON_TAB;
-			_text = Classic_Tip(tab_labels[index], tab_fallbacks[index], !TabDisabled[index]);
-			return(_text.c_str());
-		}
+		// gamemd's tips for scroll arrows (0x6AC210) use these CSF labels.
 		if (id >= StripClass::BUTTON_UP && id < StripClass::BUTTON_UP + SUPPORT_TAB) {
 			_text = Classic_Tip("Tip:ScrollUp", "Up Scroll Arrow", !ArrowsDisabled[id - StripClass::BUTTON_UP]);
 			return(_text.c_str());

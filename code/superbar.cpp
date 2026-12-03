@@ -18,14 +18,18 @@
 #include "cameopcx.h"
 #include "dialog.h"
 #include "gadget.h"
+#include "font.h"
 #include "globals.h"
+#include "gscreen.h"
 #include "house.h"
 #include "houstype.h"
 #include "hud.h"
 #include "mouse.hh"
+#include "msglist.h"
 #include "rect.h"
 #include "rules.h"
 #include "scheme.h"
+#include "session.h"
 #include "side.h"
 #include "sidebar.h"
 #include "super.h"
@@ -178,15 +182,39 @@ void Draw_Piece(Surface & surface, Surface const * picture, Point2D const & at)
 // The weapon's name beside the cameo the mouse is over.
 void Draw_Hover_Label(Surface & surface, int place)
 {
-	char const * name = SuperWeaponTypes[State.Weapons[place]]->Full_Name();
-	if (name == NULL || name[0] == '\0') {
-		return;
+	Rect const label = Super_Bar_Label_Rect(place);
+	if (label.Width > 0) {
+		Fancy_Text_Print("%s", surface, surface.Get_Rect(), label.Top_Left(), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_EFNT|TPF_FULLSHADOW), SuperWeaponTypes[State.Weapons[place]]->Full_Name());
 	}
-	SuperBarPlace const & where = State.Places[place];
-	Point2D const at(State.Origin.X + where.X + SUPERBAR_CAMEO_WIDTH + 4, State.Origin.Y + where.Y + (SUPERBAR_CAMEO_HEIGHT - 12) / 2);
-	Fancy_Text_Print("%s", surface, surface.Get_Rect(), at, Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_EFNT|TPF_FULLSHADOW), name);
 }
 
+}
+
+
+/// <summary>
+/// Where the name of the weapon at the place is printed: beside its cameo, or just below the messages and the
+/// ShowFPS counts when beside it would print over them.
+/// </summary>
+Rect Super_Bar_Label_Rect(int place)
+{
+	if (place < 0 || place >= (int)State.Places.size()) {
+		return(Rect(0, 0, 0, 0));
+	}
+	char const * name = SuperWeaponTypes[State.Weapons[place]]->Full_Name();
+	if (name == NULL || name[0] == '\0') {
+		return(Rect(0, 0, 0, 0));
+	}
+
+	int const height = 12;
+	int const width = Font_From_TPF(TPF_EFNT)->String_Pixel_Width(name);
+	SuperBarPlace const & where = State.Places[place];
+	Rect label(State.Origin.X + where.X + SUPERBAR_CAMEO_WIDTH + 4, State.Origin.Y + where.Y + (SUPERBAR_CAMEO_HEIGHT - height) / 2, width, height);
+
+	int const below = std::max(Session.Messages.Bottom_Y(), Frame_Rates_Bottom());
+	if (label.X + label.Width > Session.Messages.Text_Left() && label.Y < below && label.Y + label.Height > ScreenTacticalRect.Y) {
+		label.Y = below + 2;
+	}
+	return(label);
 }
 
 

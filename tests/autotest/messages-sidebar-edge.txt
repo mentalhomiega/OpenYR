@@ -1,0 +1,27 @@
+; Long messages stop at the modern sidebar's left edge, and the superweapon hover label stays off the message lines.
+; The floating build panel covers the top right of the view, and a message line that ran past its left edge printed under it. Three messages are
+; added, two of them longer than the space left of the panel, and wrap into more lines. The pointer then rests on the Nuke cameo of the
+; superweapon column, whose label would print over the first message line.
+; Expected: each msgpanel line shows panel (the panel's left edge, 390 at 640x480), the text's right edge at or left of it, and under 0. The superlabel
+; line shows the label on a row below the messages (messages end, then the label's top just under it) and overlap 0. The picture, messages-sidebar-edge.tga,
+; shows every line ending left of the panel and the label Nuclear Missile under the last line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/messages-sidebar-edge.txt -Width 640 -Height 480 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST +(msgpanel|superlabel|superbar)|Exception"
+10 rules fps-superbar-rules.ini
+11 uimd fps-superbar-uimd.ini
+20 command CenterBase
+21 own NAIRON 50 27
+22 own GACSPH 50 33
+23 own NAMISL 55 36
+24 own GAPOWR 53 30
+33 grant IronCurtainSpecial
+34 grant ChronoSphereSpecial
+35 grant NukeSpecial
+40 msgpanel
+50 missiontext Objective: Locate Premier Romanov before Yuri's troops do
+52 missiontext Premier Romanov has fled into the mountains past the western ridge, and Yuri's troops are moving to cut off every road out of the valley before the convoy arrives
+54 missiontext Our spies report that a second convoy is moving along the northern road under heavy escort and will reach the bridge within the hour
+60 msgpanel
+70 windowmove 100 30
+75 superlabel 2
+80 windowshot messages-sidebar-edge
+90 quit

@@ -170,8 +170,21 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height)
 	layout.Rows = std::clamp(rows, int(HUD_MIN_ROWS), Hud_Max_Rows_For_Frame(frame_height));
 
 	layout.Power = Rect(HUD_MARGIN, top, HUD_POWER_WIDTH, 0);
-	layout.Tabs = Rect(layout.Power.X + layout.Power.Width + 2, top, HUD_TAB_WIDTH, layout.Rows * object_height);
-	layout.Grid = Rect(layout.Tabs.X + layout.Tabs.Width + 2, top, HUD_GRID_COLUMNS * object_width, layout.Rows * object_height);
+	int const tabs_left = layout.Power.X + layout.Power.Width + 2;
+	int const grid_width = HUD_GRID_COLUMNS * object_width;
+	int const gaps = SidebarClass::COLUMNS - 1;
+	int const spare = layout.Rows * object_height - SidebarClass::COLUMNS * HUD_TAB_WIDTH;
+	layout.TabsAcross = spare < gaps * HUD_TAB_MIN_GAP;
+	layout.TabGap = layout.TabsAcross ? int(HUD_TAB_GAP) : std::clamp(spare / gaps, int(HUD_TAB_MIN_GAP), int(HUD_TAB_GAP));
+	if (layout.TabsAcross) {
+		// A column of tabs would run past the grid, so they stand in a row above it, over the full width left of the panel's edge.
+		int const tabs_width = HUD_PANEL_WIDTH - HUD_MARGIN - tabs_left;
+		layout.Tabs = Rect(tabs_left, top, tabs_width, HUD_TAB_WIDTH);
+		layout.Grid = Rect(tabs_left + (tabs_width - grid_width) / 2, top + HUD_TAB_WIDTH + 4, grid_width, layout.Rows * object_height);
+	} else {
+		layout.Tabs = Rect(tabs_left, top, HUD_TAB_WIDTH, layout.Rows * object_height);
+		layout.Grid = Rect(layout.Tabs.X + layout.Tabs.Width + 2, top, grid_width, layout.Rows * object_height);
+	}
 	layout.Arrows = Rect(layout.Grid.X, layout.Grid.Y + layout.Grid.Height + 2, layout.Grid.Width, HUD_ARROWS_HEIGHT - 2);
 
 	// The panel ends under the arrows, and the power bar runs down its left side to the same edge.
@@ -193,6 +206,15 @@ static HudLayout Hud_Layout_For_Rows(int rows)
 HudLayout Hud_Layout(void)
 {
 	return(Hud_Layout_For_Rows(Hud_Rows()));
+}
+
+
+int Hud_Text_Right(int stock_right)
+{
+	if (!Modern_Interface() || !GameActive || !ScenarioActive || !Map.IsSidebarActive) {
+		return(stock_right);
+	}
+	return(std::min(stock_right, Hud_Layout().Panel.X - HUD_MARGIN));
 }
 
 

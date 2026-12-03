@@ -59,6 +59,7 @@
 #include "dbgprint.h"
 #include "dialog.h"
 #include "font.h"
+#include "hud.h"
 #include "keyboard.h"
 #include "rules.h"
 #include "scheme.h"
@@ -1231,12 +1232,16 @@ int MessageListClass::Text_Left(void)
 
 
 /// <summary>
-/// The width a line may take: the list width less the shift that moves the text right of the superweapon column.
+/// The width a line may take: the list width less the shift that moves the text right of the superweapon column,
+/// and cut at the build panel's left edge while the panel floats over the view. A line is never narrower than
+/// MIN_LINE_WIDTH, so a narrow screen still wraps its text.
 /// </summary>
 int MessageListClass::Line_Width(void)
 {
 	int const shift = Text_Left() - MessageX;
-	return(std::max(Width - shift, Width / 2));
+	int const stock = std::max(Width - shift, Width / 2);
+	int const beside_panel = Hud_Text_Right(Text_Left() + stock) - Text_Left();
+	return(std::max(std::min(stock, beside_panel), MIN_LINE_WIDTH));
 }
 
 
@@ -1370,7 +1375,7 @@ void MessageListClass::Place_Labels(void)
 {
 	int const left = Text_Left();
 	int const width = Line_Width();
-	if (left != MessageX) {
+	if (left != MessageX || width != Width) {
 		Rewrap_Labels(width);
 	}
 	if (MessageList) {

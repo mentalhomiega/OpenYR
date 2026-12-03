@@ -12,7 +12,7 @@ when_omitted:
 
 With the option on, a counter shows unless the mod's UIMD.INI says [`PowerDelta.Show=no`](/keys/powerdelta.show/) or [`HarvesterCounter.Show=no`](/keys/harvestercounter.show/) for it. A mod that says nothing about either shows both, so the option works with the stock data. A mod can show a counter for every player, whatever this key says, with [`PowerDelta.Force`](/keys/powerdelta.force/) or [`HarvesterCounter.Force`](/keys/harvestercounter.force/), and a force wins over `Show=no`. [The power and harvester counters](/systems/sidebar/#the-power-and-harvester-counters) describes the readouts.
 
-The **Show power and harvester counters** checkbox in the game controls dialog sets the key. The counters are drawn on the local screen only and do not change the game.
+The **Show power and harvester counters** checkbox in the game controls dialog, and in the options page of the classic menu style, sets the key. The counters are drawn on the local screen only and do not change the game.
 
 ```ini title="RA2MD.INI"
 [Options]

@@ -1,0 +1,17 @@
+; The number of units queued on a build cameo. The modern sidebar prints it light on a dark plate in the cameo's top right corner, so it reads
+; by its lightness over any cameo, a busy one included; the classic sidebar prints it plain on the cameo as Yuri's Revenge does.
+; Five engineers are queued with Shift held (as in shift-queue) and one more without it. Expected: queuestate at 250 reads pending 6, queued 5 (a classic sidebar, where Shift does not queue five, reads fewer but at least 2). The picture,
+; sidebar-queue-count.tga, shows the count on the Engineer cameo.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/sidebar-queue-count.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST +(queuestate|cameopress)|Exception"
+30 own GACNST 50 96
+40 own GAPOWR 46 92
+50 own GAPILE 56 100
+200 command NextSidebarTab
+202 command NextSidebarTab
+210 hold 16
+215 cameopress ENGINEER left
+220 release 16
+225 cameopress ENGINEER left
+250 queuestate ENGINEER
+255 windowshot sidebar-queue-count
+260 quit

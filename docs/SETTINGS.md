@@ -174,6 +174,6 @@ Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`,
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `StockArtFixes` and `ClassicGameSpeeds` have no row. The game controls dialog shows the `ClassicGameSpeeds` switch beside the speed slider, and it changes only the frame length of a solo game. `StockArtFixes` is read from the settings file only, at the next start.
 - `RenderThread` and `FastestGpu` are rows of the Performance page, as are the path search keys `ParallelPaths` and `PathThreads`.
 - `ZoomOutView` is the Zoom out to a 4K view switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
-- `ShowSidebarCounters` and `SupportPowersTab` are written by hand in `OptionsClass::Load_Settings`, and their rows are in the game controls dialog (`ui/gamectrl.rml`).
+- `ShowSidebarCounters` and `SupportPowersTab` are written by hand in `OptionsClass::Load_Settings`, and their rows are in the game controls dialog (`ui/gamectrl.rml`). The classic menu style's options page (`ui/classicopt.rml`) has the counters row too, and no support powers row because the classic sidebar has no fifth tab.
 
 `.Names` and `.Number` cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.

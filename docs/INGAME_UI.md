@@ -22,7 +22,8 @@ At 1920x1080:
   - the credits on the left and the power used and the power made on the right, each after a small
     symbol: a gold dollar sign, and a lightning bolt that turns from green to red when the base uses
     more power than it makes;
-  - the build area: the power bar on the left edge, the category tabs in a column beside it, and
+  - the build area: the power bar on the left edge, the category tabs in a column beside it (in a
+    row above the grid when the Sidebar rows setting is 1 or 2, where a column would not fit), and
     the cameos of the chosen tab in a grid of three columns. Each cameo carries its name and, while
     it builds, the countdown shading. The grid has as many rows as the chosen tab's cameos need,
     at least four and no more than the screen allows, with the scroll buttons under it. The panel
@@ -33,12 +34,20 @@ At 1920x1080:
   from the string table as in Yuri's Revenge, shows just above the bar.
 - **Superweapon timers** and the mission timer stack in the bottom-left corner, above the command
   bar, one line each in the owner's colour.
-- **Messages** (chat, EVA text) keep their place at the top left of the map.
+- **Messages** (chat, EVA text) keep their place at the top left of the map. A line stops at the
+  panel's left edge and wraps there, so no text prints under the panel. The superweapon column's
+  hover label prints on a row below the messages, and below the ShowFPS counts, when beside its
+  cameo it would overlap them.
 - **Tooltips** for the build panel show on the map to the panel's left, level with the pointer,
   in a frame of the side's colour.
 
 A tab with nothing to build is shown dimmed, as in Yuri's Revenge, and a tab whose cameo has
-finished building flashes.
+finished building flashes. Each tab has a tooltip from the string table (`Tip:Tab1` to `Tip:Tab5`).
+With the support powers tab on, the five tabs close their gaps from 4 to 2 pixels at 3 rows; at 1 or
+2 rows they stand in a row above the grid.
+
+A cameo's queued unit count prints light on a dark plate over the clock shading, so it reads on any
+cameo. The classic interface prints it plain, as Yuri's Revenge does.
 
 The column holds a fifth tab, icon code `T4` (a lightning bolt in a ring), for superweapons and
 support powers. It is on unless the player turns off the `SupportPowersTab` option or a mod forces

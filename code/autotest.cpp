@@ -4512,8 +4512,12 @@ static void Planmove_Step(StepType const & step)
 
 
 // Fixes an Ivan bomb, planted by the player's first soldier, to each object of the type that passes the owner test.
+// The argument is a type ID, optionally followed by a colon and the weapon whose bomb keys apply.
 static void Plant_Bomb_On_Named(StepType const & step, bool any_owner)
 {
+	std::size_t const colon = step.Argument.find(':');
+	std::string const type_name = step.Argument.substr(0, colon);
+	WeaponTypeClass const * weapon = colon != std::string::npos ? WeaponTypeClass::Find_Or_Make(step.Argument.substr(colon + 1).c_str()) : NULL;
 	TechnoClass * planter = NULL;
 	for (int index = 0; planter == NULL && index < Infantry.Count(); index++) {
 		if (Infantry[index]->House == PlayerPtr && !Infantry[index]->IsInLimbo) {
@@ -4522,15 +4526,15 @@ static void Plant_Bomb_On_Named(StepType const & step, bool any_owner)
 	}
 	if (planter == NULL) return;
 	For_Technos(
-		[&](TechnoClass * techno) {return(any_owner ? Is_Techno_On_Map_Named(techno, step.Argument) : Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {return(any_owner ? Is_Techno_On_Map_Named(techno, type_name) : Is_Player_Techno_Named(techno, type_name));},
 		[&](TechnoClass * techno) {
-			techno->Plant_Bomb(planter);
+			techno->Plant_Bomb(planter, weapon);
 			DebugString("AUTOTEST   plantbomb %s at %d,%d detonates at frame %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, techno->BombDetonateFrame);
 		});
 }
 
 
-// plantbomb <TypeID>: fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier.
+// plantbomb <TypeID>[:<Weapon>]: fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier.
 static void Plantbomb_Step(StepType const & step)
 {
 	Plant_Bomb_On_Named(step, false);
@@ -8948,6 +8952,30 @@ static void Supertab_Step(StepType const &)
 }
 
 
+// tabfit: the modern panel's rows and whether its tabs stand in a column or a row, then each shown tab's rectangle in the panel and whether it
+// lies inside the panel clear of the cameo grid and the scroll arrows, and a total of the tabs that do.
+static void Tabfit_Step(StepType const &)
+{
+	HudLayout const layout = Hud_Layout();
+	Rect const panel(0, 0, layout.Panel.Width, layout.Panel.Height);
+	int shown = 0;
+	int fitting = 0;
+	for (int tab = 0; tab < SidebarClass::COLUMNS; tab++) {
+		ShapeButtonClass const & button = SidebarClass::TabButton[tab];
+		if (!SidebarClass::Tab_Visible(tab)) {
+			continue;
+		}
+		Rect const rect(button.X + button.DrawOffsetX, button.Y + button.DrawOffsetY, button.Width, button.Height);
+		bool const fits = rect.X >= panel.X && rect.Y >= panel.Y && rect.X + rect.Width <= panel.Width && rect.Y + rect.Height <= panel.Height
+			&& !rect.Is_Overlapping(layout.Grid) && !rect.Is_Overlapping(layout.Arrows);
+		DebugString("AUTOTEST   tabfit tab %d at %d,%d %dx%d fits %d\n", tab, rect.X, rect.Y, rect.Width, rect.Height, (int)fits);
+		shown++;
+		fitting += fits;
+	}
+	DebugString("AUTOTEST   tabfit rows %d layout %s panel %dx%d tabs %d fits %d\n", layout.Rows, layout.TabsAcross ? "row" : "column", panel.Width, panel.Height, shown, fitting);
+}
+
+
 // scriptzoom: the zoom on screen, the map pixels the view shows at it, and whether a scene holds the player's zoom.
 static void Scriptzoom_Step(StepType const &)
 {
@@ -9093,6 +9121,37 @@ static void Msgedge_Step(StepType const &)
 	int const right = Session.Messages.Text_Right();
 	int const limit = Session.Messages.Text_Limit();
 	DebugString("AUTOTEST msgedge right %d limit %d over %d\n", right, limit, (int)(right > limit));
+}
+
+
+// sidebarrows <n>: sets the Sidebar rows setting and lays the modern build panel out again at once, as the Display page does.
+static void Sidebarrows_Step(StepType const & step)
+{
+	Options.SidebarRows = step.Argument_Int();
+	Modern_Panel_Rows_Changed();
+	DebugString("AUTOTEST sidebarrows %d shown %d\n", Options.SidebarRows, Hud_Rows());
+}
+
+
+// msgpanel: the screen column the build panel starts at while it floats over the view (the screen width when it does not), the rightmost
+// pixel the message text would reach if drawn unclipped, and whether the text runs under the panel.
+static void Msgpanel_Step(StepType const &)
+{
+	int const panel = Hud_Text_Right(ScreenTacticalRect.X + ScreenTacticalRect.Width);
+	int const right = Session.Messages.Text_Right();
+	DebugString("AUTOTEST msgpanel panel %d right %d lines %d under %d\n", panel, right, Session.Messages.Num_Messages(), (int)(right > panel));
+}
+
+
+// superlabel <place>: the rectangle of the name the superweapon column prints for the cameo at that place while the mouse is over it, the rows the
+// messages and the ShowFPS counts take, and whether the name overlaps them.
+static void Superlabel_Step(StepType const & step)
+{
+	Rect const label = Super_Bar_Label_Rect(step.Argument_Int());
+	int const messages = Session.Messages.Bottom_Y();
+	int const counts = Frame_Rates_Bottom();
+	bool const over = label.Width > 0 && label.X + label.Width > Session.Messages.Text_Left() && label.Y < std::max(messages, counts) && label.Y + label.Height > ScreenTacticalRect.Y;
+	DebugString("AUTOTEST superlabel %d at %d,%d %dx%d messages end %d counts end %d overlap %d\n", step.Argument_Int(), label.X, label.Y, label.Width, label.Height, messages, counts, (int)over);
 }
 
 
@@ -9978,6 +10037,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"supertab", Supertab_Step},
+		{"tabfit", Tabfit_Step},
+		{"sidebarrows", Sidebarrows_Step},
+		{"msgpanel", Msgpanel_Step},
+		{"superlabel", Superlabel_Step},
 		{"scriptzoom", Scriptzoom_Step},
 		{"statedump", Statedump_Step},
 		{"typecrc", Typecrc_Step},
