@@ -202,15 +202,17 @@ void Search_Requests(Worker & worker)
 }
 
 
-void Thread_Main(Worker * worker)
+void Thread_Main(Worker * worker, unsigned int seen)
 {
 	Perf_Thread_Muted = true;
-	unsigned int seen = 0;
 	std::unique_lock<std::mutex> lock(BatchLock);
 	while (true) {
 		BatchStart.wait(lock, [&] { return(IsShuttingDown || BatchSerial != seen); });
 		if (IsShuttingDown) {
 			return;
+		}
+		if (ThreadsBusy <= 0) {
+			DebugString("PATHAHEAD worker woke with no batch running\n");
 		}
 		seen = BatchSerial;
 		unsigned int const float_control = MainFloatControl;
@@ -260,9 +262,10 @@ void Start_Threads(void)
 		Workers.push_back(std::make_unique<Worker>());
 		Workers.back()->Finder.Set_Quiet(true);
 	}
-	// The main thread searches as the first worker.
+	// The main thread searches as the first worker. A new thread counts the batches of earlier matches as seen,
+	// or it would search at once, before its pathfinder is set up and while the main thread fills the requests.
 	for (int index = 1; index < ThreadCount; index++) {
-		Workers[index]->Thread = std::thread(Thread_Main, Workers[index].get());
+		Workers[index]->Thread = std::thread(Thread_Main, Workers[index].get(), BatchSerial);
 	}
 }
 

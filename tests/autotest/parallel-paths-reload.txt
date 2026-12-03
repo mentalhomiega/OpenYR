@@ -1,0 +1,92 @@
+; Parallel path searches after a quick load: two armies hunt on a match played with ParallelPaths=yes (parallel-paths-spawn.ini)
+; and 16 path threads, the game is saved at frame 300 and loaded three times. Each load stops the path threads and the first
+; frame after it starts new ones. A new thread must wait for the next batch; one that searched at once, before its pathfinder
+; was set up and while the main thread filled the requests, crashed a second mission started in one session (28 Nov 2026).
+; Such a thread logs "PATHAHEAD worker woke with no batch running".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/parallel-paths-reload.txt -Map XMP08T2.MAP -AIPlayers 3 -SpawnIni src-agent32/tests/autotest/parallel-paths-spawn.ini -Settings "[Options]`nPathThreads=16" -Seconds 300 -Uncapped -Filter "Parallel path|PATHAHEAD|LOADING GAME|AUTOTEST quit|Exception"
+; Expected: four "Parallel path searches on" lines, one before the save and one after each load, then the quit, no PATHAHEAD line and no Exception.
+200 houseunit APOC@Russians 62 93
+200 houseunit APOC@Russians 64 91
+200 houseunit APOC@Russians 66 89
+200 houseunit APOC@Russians 68 87
+200 houseunit APOC@Russians 70 85
+200 houseunit APOC@Russians 72 83
+200 houseunit APOC@Russians 60 91
+200 houseunit APOC@Russians 62 89
+200 houseunit APOC@Russians 64 87
+200 houseunit APOC@Russians 66 85
+200 houseunit APOC@Russians 68 83
+200 houseunit APOC@Russians 70 81
+200 houseunit APOC@Russians 58 89
+200 houseunit APOC@Russians 60 87
+200 houseunit APOC@Russians 62 85
+200 houseunit APOC@Russians 64 83
+200 houseunit APOC@Russians 66 81
+200 houseunit APOC@Russians 68 79
+200 houseunit HTNK@Russians 56 87
+200 houseunit HTNK@Russians 58 85
+200 houseunit HTNK@Russians 60 83
+200 houseunit HTNK@Russians 62 81
+200 houseunit HTNK@Russians 64 79
+200 houseunit HTNK@Russians 66 77
+200 houseunit HTNK@Russians 54 85
+200 houseunit HTNK@Russians 56 83
+200 houseunit HTNK@Russians 60 79
+200 houseunit HTNK@Russians 62 77
+200 houseunit HTNK@Russians 64 75
+200 houseunit HTNK@Russians 52 83
+200 houseunit HTNK@Russians 54 81
+200 houseunit HTNK@Russians 56 79
+200 houseunit HTNK@Russians 58 77
+200 houseunit HTNK@Russians 60 75
+200 houseunit MTNK@French 74 105
+200 houseunit MTNK@French 76 103
+200 houseunit MTNK@French 78 101
+200 houseunit MTNK@French 80 99
+200 houseunit MTNK@French 82 97
+200 houseunit MTNK@French 84 95
+200 houseunit MTNK@French 76 107
+200 houseunit MTNK@French 78 105
+200 houseunit MTNK@French 80 103
+200 houseunit MTNK@French 82 101
+200 houseunit MTNK@French 84 99
+200 houseunit MTNK@French 86 97
+200 houseunit MTNK@French 78 109
+200 houseunit MTNK@French 80 107
+200 houseunit MTNK@French 82 105
+200 houseunit MTNK@French 84 103
+200 houseunit MTNK@French 86 101
+200 houseunit MTNK@French 88 99
+200 houseunit MTNK@French 80 111
+200 houseunit MTNK@French 82 109
+200 houseunit MTNK@French 84 107
+200 houseunit MTNK@French 86 105
+200 houseunit MTNK@French 88 103
+200 houseunit MTNK@French 90 101
+200 houseunit MTNK@French 82 113
+200 houseunit MTNK@French 84 111
+200 houseunit MTNK@French 86 109
+200 houseunit MTNK@French 88 107
+200 houseunit MTNK@French 90 105
+200 houseunit MTNK@French 92 103
+200 houseunit SREF@French 84 115
+200 houseunit SREF@French 86 113
+200 houseunit SREF@French 88 111
+200 houseunit SREF@French 90 109
+200 houseunit SREF@French 92 107
+200 houseunit SREF@French 94 105
+200 houseunit SREF@French 86 117
+200 houseunit SREF@French 88 115
+200 houseunit SREF@French 90 113
+200 houseunit SREF@French 92 111
+200 houseunit SREF@French 94 109
+200 houseunit SREF@French 96 107
+260 hunt APOC
+260 hunt HTNK
+260 hunt MTNK
+260 hunt SREF
+300 command QuickSave
+320 command QuickLoad
+340 command QuickLoad
+360 command QuickLoad
+400 quit
