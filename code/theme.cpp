@@ -149,6 +149,9 @@ void ThemeClass::Scan(void)
 			control.Available = AudioEngineClass::Find_Named_File(base, control.File, sizeof(control.File));
 			control.Measured = -1.0f;
 			found += control.Available ? 1 : 0;
+			if (!control.Available) {
+				DebugString("Music: no sound file for score %s (%s)\n", control.Name, base);
+			}
 		}
 		DebugString("Music: %d of %d scores found\n", found, Themes.Count());
 		Scan_Custom();
