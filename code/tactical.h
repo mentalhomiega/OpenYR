@@ -200,8 +200,10 @@ class Tactical : public AbstractClass
 		void Start_Rubber_Band(Point2D const & point);
 		void Modify_Rubber_Band(Point2D const & point);
 		void Select_Rubber_Band(void (*select_callback)(ObjectClass * object), bool (*blocked)(Point2D const & view_point) = NULL);
+		bool Rubber_Band_Catches_Any(bool (*blocked)(Point2D const & view_point) = NULL) const;
 		void End_Rubber_Band(void);
 		void Draw_Rubber_Band(void);
+		Rect Rubber_Band_Rect(void) const;
 		void Draw_Mind_Control_Links(void);
 		void Draw_Mind_Control_Link(Coord const & from, Coord const & to, RGBClass const & rgb);
 		void Draw_Psychic_Lines(void);

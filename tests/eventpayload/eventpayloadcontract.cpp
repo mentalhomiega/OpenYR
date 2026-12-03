@@ -110,6 +110,7 @@ ExpectedPayload const Expected[EventClass::LAST_EVENT] = {
 	{"BEACON_PLACE",     8,  8, 0x596B18E5,  8, 0x596B18E5,  9, 0x8CAD216D},
 	{"BEACON_DELETE",    4,  4, 0x512492E1,  4, 0x512492E1,  5, 0x514C9D9A},
 	{"BEACON_TEXT",      4, 11, 0x6BF8D67B,  8, 0x50F3C976, 16, 0x599A08A0},
+	{"PLAN_LOOP",       16, 16, 0xDE58A475, 16, 0xDE58A475, 17, 0x1E185838},
 };
 
 

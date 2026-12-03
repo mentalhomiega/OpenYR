@@ -1,0 +1,4 @@
+; Side B for scripts/run_netsync.ps1 with planning-loop-side-a.txt. It gives no orders; side A's plan, loop and commit
+; arrive through the event queue.
+; Run: scripts/run_netsync.ps1 -Build agent31 -Map XMP29U2.MAP -ScriptA tests/netsync/planning-loop-side-a.txt -ScriptB tests/netsync/planning-loop-side-b.txt -Seconds 120
+1 log netsync side B: no orders while side A plans a loop

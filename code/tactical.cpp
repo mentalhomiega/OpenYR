@@ -59,6 +59,7 @@
 #include "fog.h"
 #include "font.h"
 #include "foot.h"
+#include "planning.h"
 #include "globals.h"
 #include "gmmath.h"
 #include "goptions.h"
@@ -3612,24 +3613,49 @@ void Tactical::Modify_Rubber_Band(Point2D const & point)
 void Tactical::Select_Rubber_Band(void (*select_callback)(ObjectClass * object), bool (*blocked)(Point2D const & view_point))
 {
 	if (RubberBandStart != Point2D(0, 0)) {
-
-		Point2D start = RubberBandStart;
-		Point2D end = RubberBandEnd;
-
-		/*
-		**	Ensure that coordinate number one represents the upper left corner
-		**	and coordinate number two represents the lower right corner.
-		*/
-		if (start.X > end.X) {
-			std::swap(start.X, end.X);
-		}
-		if (start.Y > end.Y) {
-			std::swap(start.Y, end.Y);
-		}
-
-		Select_These(Rect(start, end.X - start.X + 1, end.Y - start.Y + 1), select_callback, blocked);
+		Select_These(Rubber_Band_Rect(), select_callback, blocked);
 		RubberBandStart = Point2D(0, 0);
 	}
+}
+
+
+/// <summary>
+/// Tells whether the rubber band holds any active object that a band can select, whoever owns it
+/// (DisplayClass::IsAnySelectableInDragRect, 0x6DA080).
+/// </summary>
+/// <param name="blocked">Tells whether an object at a view point lies under an opaque part of the modern build panel; NULL for none.</param>
+/// <returns>bool; False when no band is in progress.</returns>
+bool Tactical::Rubber_Band_Catches_Any(bool (*blocked)(Point2D const & view_point)) const
+{
+	if (RubberBandStart == Point2D(0, 0)) {
+		return(false);
+	}
+	Rect const rect = Rubber_Band_Rect();
+	for (Selectable const & sel : SelectableObjects) {
+		if (sel.Object == NULL || !sel.Object->IsActive) {
+			continue;
+		}
+		Point2D const pos = sel.Position - Point2D(TacPixelX, TacPixelY);
+		if (rect.Is_Point_Within(pos) && (blocked == NULL || !blocked(pos))) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// The band as a rectangle whose corners are in order, including both end points.
+Rect Tactical::Rubber_Band_Rect(void) const
+{
+	Point2D start = RubberBandStart;
+	Point2D end = RubberBandEnd;
+	if (start.X > end.X) {
+		std::swap(start.X, end.X);
+	}
+	if (start.Y > end.Y) {
+		std::swap(start.Y, end.Y);
+	}
+	return(Rect(start, end.X - start.X + 1, end.Y - start.Y + 1));
 }
 
 
@@ -4370,26 +4396,6 @@ void Tactical::Draw_Waypoints(bool inshroud)
 }
 
 
-// Returns false when the target names neither a live object nor a cell. A cell's ground height is
-// used, lifted onto a bridge deck, so the marker sits on the drawn surface.
-static bool Planned_Leg_Coord(xTargetClass const & leg, Coord & coord)
-{
-	AbstractClass * abstract = leg.As_Abstract();
-	if (abstract == NULL) {
-		return(false);
-	}
-
-	coord = abstract->Center_Coord();
-	if (leg.As_Cell() != NULL) {
-		coord.Z = Map.Get_Height_GL(coord);
-		if (Map[coord].IsUnderBridge) {
-			coord.Z += BRIDGE_LEPTON_HEIGHT;
-		}
-	}
-	return(true);
-}
-
-
 /// <summary>
 /// Blends a color toward another by factor / 256, as gamemd's color blend (0x6612C0) does: each
 /// channel moves by the distance to the target times the factor, divided by 256 and truncated.
@@ -4441,17 +4447,25 @@ static void Collect_Planned_Legs(Tactical & tactical, std::vector<Leg> & legs)
 
 		Coord from = foot->Center_Coord();
 		Coord to;
-		if (Planned_Leg_Coord(foot->PlannedLeg, to)) {
+		if (Planned_Place_Coord(foot->PlannedLeg, to)) {
 			add_leg(from, to, foot->HasPlannedRunningOrder ? foot->PlannedRunningOrder.Mission : MISSION_NONE);
 			from = to;
 		}
 
 		for (int index = 0; index < foot->PlannedOrders.Count(); index++) {
 			PlannedOrderClass const & order = foot->PlannedOrders[index];
-			xTargetClass const & place = order.Destination.Is_Valid() ? order.Destination : order.Target;
-			if (Planned_Leg_Coord(place, to)) {
+			if (Planned_Place_Coord(order.Place(), to)) {
 				add_leg(from, to, order.Mission);
 				from = to;
+			}
+		}
+
+		// A loop's last leg returns to its first order. While a loop order runs, its copy at the end of the plan already closes the loop.
+		int const loop = foot->PlannedLoopLead;
+		if (loop >= 0 && loop < foot->PlannedOrders.Count() && !(loop == 0 && foot->IsPlannedRunningInLoop)) {
+			PlannedOrderClass const & order = foot->PlannedOrders[loop];
+			if (Planned_Place_Coord(order.Place(), to)) {
+				add_leg(from, to, order.Mission);
 			}
 		}
 	}

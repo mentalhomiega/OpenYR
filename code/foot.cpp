@@ -210,6 +210,9 @@ FootClass::FootClass(HouseClass * house) :
 	IsTiberiumCellEntered(false),
 	PlannedRunningOrder(),
 	HasPlannedRunningOrder(false),
+	PlannedLoopLead(-1),
+	IsPlannedRunningInLoop(false),
+	IsAdvancingPlan(false),
 	IonBlastYDrawOffset(0),
 	IsCrushing(false),
 	IsOccupyingCell(true),
@@ -2715,7 +2718,8 @@ namespace {
 /// </summary>
 /// <returns>PlannedOrderBlock; PLANNED_ORDER_OPEN when the unit can take one.</returns>
 /// <remarks>The order of the checks follows gamemd (PlanningNodeClass::ProcessCommand). A terminal or
-/// continual last order blocks before the count, and the house limit applies only to a unit with no plan yet.
+/// continual last order blocks first, then a closed loop (0x6383C4), then the count, and the house limit applies
+/// only to a unit with no plan yet.
 /// The house limit is also checked for the whole selection before any order is given (display.cpp).</remarks>
 PlannedOrderBlock FootClass::Planned_Order_Block(void) const
 {
@@ -2728,6 +2732,9 @@ PlannedOrderBlock FootClass::Planned_Order_Block(void) const
 		if (Planned_Order_Is_Continual(last.Mission, last.Target)) {
 			return(PLANNED_ORDER_AFTER_CONTINUAL);
 		}
+	}
+	if (PlannedLoopLead >= 0) {
+		return(PLANNED_ORDER_AFTER_LOOP);
 	}
 	if (queued >= PLANNED_ORDER_LIMIT) {
 		return(PLANNED_ORDER_NODE_FULL);
@@ -2820,24 +2827,45 @@ bool FootClass::Advance_Planned_Order(void)
 		return(false);
 	}
 
+	// A loop order that ends at once would start the next one inside this call, round the loop forever, so the next waits for the unit's update.
+	if (IsAdvancingPlan && PlannedLoopLead >= 0) {
+		IsPlanAdvanceDeferred = true;
+		return(false);
+	}
+
 	while (PlannedOrders.Count() > 0) {
 		PlannedOrderClass const order = PlannedOrders[0];
 		PlannedOrders.Delete_Index(0);
+
+		// gamemd puts an order of the loop back at the end of the plan as it starts it (TechnoClass::PopPlanningTokenNode, 0x636590).
+		bool const in_loop = PlannedLoopLead == 0;
+		if (PlannedLoopLead > 0) {
+			PlannedLoopLead--;
+		}
 		if (!Planned_Order_Objects_Live(order)) {
 			continue;
+		}
+		if (in_loop) {
+			PlannedOrders.Add(order);
 		}
 
 		PlannedRunningOrder = order;
 		HasPlannedRunningOrder = true;
-		PlannedLeg = order.Destination.Is_Valid() ? order.Destination : order.Target;
+		IsPlannedRunningInLoop = in_loop;
+		PlannedLeg = order.Place();
 		EventClass leg(House->HeapID, EventClass::MEGAMISSION, TargetClass(this), order.Mission, order.Target, order.Destination);
+		bool const was_advancing = IsAdvancingPlan;
+		IsAdvancingPlan = true;
 		leg.Execute_Planned_Leg();
+		IsAdvancingPlan = was_advancing;
 		Started_Planned_Leg();
 		return(true);
 	}
 
 	IsPlanRunning = false;
 	HasPlannedRunningOrder = false;
+	IsPlannedRunningInLoop = false;
+	PlannedLoopLead = -1;
 	PlannedLeg.Invalidate();
 	return(false);
 }
@@ -2869,9 +2897,14 @@ bool FootClass::Plan_Waits_For_Rearm(void) const
 void FootClass::Requeue_Interrupted_Planned_Leg(void)
 {
 	if (HasPlannedRunningOrder && PlannedRunningOrder.Mission == MISSION_ATTACK && Planned_Order_Objects_Live(PlannedRunningOrder)) {
+		// A loop order's copy already went back to the end of the plan; it moves to the front instead.
+		if (IsPlannedRunningInLoop && PlannedOrders.Count() > 0) {
+			PlannedOrders.Delete_Index(PlannedOrders.Count() - 1);
+		}
 		PlannedOrders.Add_Head(PlannedRunningOrder);
 	}
 	HasPlannedRunningOrder = false;
+	IsPlannedRunningInLoop = false;
 }
 
 
@@ -2884,7 +2917,51 @@ void FootClass::Clear_Planned_Orders(void)
 	IsPlanRunning = false;
 	IsPlanAdvanceDeferred = false;
 	HasPlannedRunningOrder = false;
+	IsPlannedRunningInLoop = false;
+	PlannedLoopLead = -1;
 	PlannedLeg.Invalidate();
+}
+
+
+/// <summary>
+/// Finds the first of the unit's planned orders that sends it to a place.
+/// </summary>
+/// <returns>int; The index in PlannedOrders, or -1 when no order goes there.</returns>
+int FootClass::Planned_Order_Index(xTargetClass const & place) const
+{
+	for (int index = 0; index < PlannedOrders.Count(); index++) {
+		if (PlannedOrders[index].Place() == place) {
+			return(index);
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Tells whether the unit's plan can loop back to the planned order at an index.
+/// </summary>
+/// <returns>bool; False when the plan is a loop already, when the index names no order, and when the order is
+/// one of the last two, so a loop always has at least three orders (TechnoClass check 0x63AC70).</returns>
+bool FootClass::Can_Close_Planned_Loop(int index) const
+{
+	return(PlannedLoopLead < 0 && index >= 0 && index <= PlannedOrders.Count() - 3);
+}
+
+
+/// <summary>
+/// Makes the unit's plan a closed loop back to the planned order at an index.
+/// </summary>
+/// <returns>bool; Was the loop closed? False when Can_Close_Planned_Loop refuses the index.</returns>
+/// <remarks>The orders before the index run once. The rest repeat in order until the unit gets a normal order
+/// (PlanningNodeClass loop, 0x639740).</remarks>
+bool FootClass::Close_Planned_Loop(int index)
+{
+	if (!Can_Close_Planned_Loop(index)) {
+		return(false);
+	}
+	PlannedLoopLead = index;
+	return(true);
 }
 
 

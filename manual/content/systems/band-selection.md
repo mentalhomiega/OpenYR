@@ -17,7 +17,7 @@ The box appears once the pointer has moved further from the press point than the
 
 While the button is held, the far corner of the box follows the pointer and stops at the edge of the tactical view. The map does not scroll at the screen edge while the left button is held.
 
-In waypoint mode no box appears and a drag selects nothing. Releasing the button still clears the current selection unless left Shift is held.
+In waypoint mode no box appears and a drag selects nothing. Without left Shift, the release acts as a click at the release point.
 
 Releasing the right button while the left is still held abandons the box, so the later left release selects nothing. That right release also clears the current selection, as any right click with no mode active does.
 
@@ -25,7 +25,9 @@ The box is also abandoned, and selects nothing, when the in-game menu opens, whe
 
 ## What the box takes
 
-Releasing the button clears the current selection, unless left Shift is held.
+When left Shift is not held, a release with no object inside the box acts as a click at the release point: it gives the selected units their order there and keeps the selection. Any object counts here, whoever owns it and whether or not the box could select it. A release that ends over the modern interface's command bar or sidebar panel gives no order.
+
+Otherwise, releasing the button clears the current selection, unless left Shift is held.
 
 An object's drawing position is the single point on screen where it is drawn, not the cells it covers. An object whose art overlaps the box is not selected unless that point lies inside it.
 
