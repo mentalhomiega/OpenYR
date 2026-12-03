@@ -134,6 +134,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		void Hover_Over(Coord const & center);
 		AbstractClass * Good_LZ(void) const;
 		BuildingClass * Find_Dock_Building(void);
+		TechnoClass * Airstrike_Caller(void) const;
 
 		/*
 		 * Whether the aircraft has limited ammunition and a weapon, so that it rearms at a dock.

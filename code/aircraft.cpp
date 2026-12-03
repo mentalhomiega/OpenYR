@@ -1737,8 +1737,8 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 		return(false);
 	}
 
-	// A paradrop or spy plane on its approach or overfly keeps that mission, and one with a queued approach starts it (AircraftClass::EnterIdleMode, 0x4176F0).
-	if (CurrentMission == MISSION_PARADROP_APPROACH || CurrentMission == MISSION_PARADROP_OVERFLY || CurrentMission == MISSION_SPYPLANE_APPROACH || CurrentMission == MISSION_SPYPLANE_OVERFLY) {
+	// A retreating, paradrop or spy plane keeps that mission unless it belongs to an airstrike, and one with a queued approach starts it (AircraftClass::EnterIdleMode, 0x4176F0).
+	if ((CurrentMission == MISSION_RETREAT || CurrentMission == MISSION_PARADROP_APPROACH || CurrentMission == MISSION_PARADROP_OVERFLY || CurrentMission == MISSION_SPYPLANE_APPROACH || CurrentMission == MISSION_SPYPLANE_OVERFLY) && Airstrike_Caller() == NULL) {
 		return(false);
 	}
 	if (MissionQueue == MISSION_PARADROP_APPROACH || MissionQueue == MISSION_SPYPLANE_APPROACH) {
@@ -1939,6 +1939,22 @@ BuildingClass * AircraftClass::Find_Dock_Building(void)
 	BuildingClass * building = Find_Docking_Bay(Class->Dock, false, true);
 	DockNowHeadingTo = building;
 	return(building);
+}
+
+
+/// <summary>
+/// Fetches the object whose airstrike this plane flies in, or NULL when it is in none. A plane stays
+/// in its strike until it leaves the map or is destroyed, or until the caller is lost.
+/// </summary>
+TechnoClass * AircraftClass::Airstrike_Caller(void) const
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * caller = Technos[index];
+		if (std::find(caller->AirstrikePlanes.begin(), caller->AirstrikePlanes.end(), this) != caller->AirstrikePlanes.end()) {
+			return(caller);
+		}
+	}
+	return(NULL);
 }
 
 

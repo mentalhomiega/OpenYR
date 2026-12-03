@@ -769,6 +769,19 @@ void Computer_Move(std::string const & name, int x, int y)
 }
 
 
+// idle <TypeID>: calls Enter_Idle_Mode on every object of that type, of any house, and logs its mission before and after.
+static void Idle_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
+		[&](TechnoClass * techno) {
+			MissionType const before = techno->Get_Mission();
+			techno->Enter_Idle_Mode();
+			DebugString("AUTOTEST   idle %s cell %d,%d mission %s then %s ammo %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, MissionClass::Mission_Name(before), MissionClass::Mission_Name(techno->Get_Mission()), techno->Ammo);
+		});
+}
+
+
 /// <summary>
 /// Puts the computer players' foot objects of that type on the hunt mission, with no target or destination.
 /// </summary>
@@ -9701,6 +9714,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"order", [](StepType const & step) {Order(step.Argument, step.X, step.Y);}},
 		{"cmove", [](StepType const & step) {Computer_Move(step.Argument, step.X, step.Y);}},
 		{"hunt", Hunt_Step},
+		{"idle", Idle_Step},
 		{"repairmission", Repairmission_Step},
 		{"harvestmission", Harvestmission_Step},
 		{"attack", Attack_Step},

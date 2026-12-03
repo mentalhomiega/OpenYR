@@ -8320,11 +8320,9 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 		double credit_modifier = 1.0;
 		TechnoClass * airstrike_caller = NULL;
 		if (killer->RTTI == RTTI_AIRCRAFT) {
-			for (int index = 0; index < Technos.Count() && airstrike_caller == NULL; index++) {
-				TechnoClass * caller = Technos[index];
-				if (caller->TClass->IsExperienceFromAirstrike && caller->IsActive && std::find(caller->AirstrikePlanes.begin(), caller->AirstrikePlanes.end(), killer) != caller->AirstrikePlanes.end()) {
-					airstrike_caller = caller;
-				}
+			TechnoClass * caller = static_cast<AircraftClass *>(killer)->Airstrike_Caller();
+			if (caller != NULL && caller->TClass->IsExperienceFromAirstrike && caller->IsActive) {
+				airstrike_caller = caller;
 			}
 		}
 		if (airstrike_caller != NULL && airstrike_caller->TClass->IsTrainable) {
