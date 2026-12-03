@@ -1352,7 +1352,11 @@ restart:
 	/*
 	**	Initialize the random number generator(s)
 	*/
-	Init_Random();
+	// A loaded game keeps the generator its save holds. gamemd (0x52E61E) reseeds it here
+	// after a single-player load, so the game went on differently from where it was saved.
+	if (!gameloaded) {
+		Init_Random();
+	}
 
 	// The planning hints show again for each game, as gamemd's Select_Game resets them (0x52E61E).
 	Map.Reset_Planning_Hints();

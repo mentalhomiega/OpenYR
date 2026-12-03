@@ -1,0 +1,40 @@
+; A game loaded from the main menu goes on as the saved game did. Plays Red Alert 2 Allied 1, saves on frame 1500, logs
+; hashcheck lines every 30 frames, aborts to the main menu on frame 1800 and loads the save through Single Player, Load
+; Saved Game, which picks the newest save. The loaded game plays frames 1501 to 2000 again. A menu load reseeded the random generator before 3 Dec 2026,
+; so the loaded game drew other numbers and its hashcheck lines read DIFFERS.
+; Expected: "first" on frames 1499 to 1800, then after "LOADING GAME" "same" on frames 1530 to 1800 and "first" from 1830; no DIFFERS.
+; The game started from the menu takes a seed from the clock, so the lines hold no hash values.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/campaign/save-load-menu-all01.txt -Menus -MenuStyle Modern -Mods tests/campaign/ra2-then-yr -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST hashcheck|SAVING GAME|LOADING GAME|game over|UISCRIPT.*no such|Exception"
+0 continuelose
+1499 hashcheck 30
+1500 command QuickSave
+1800 command Options
+2000 quit
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 800
+ui shot pick-ra2
+ui choose Operation: Lone Guardian
+ui wait 800
+ui press Play
+ui waitfor more
+ui briefing
+ui waitfor abort 200
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 1500
+ui waitfor stamp
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press Load Saved Game
+ui waitfor files
+ui wait 800
+ui click accept

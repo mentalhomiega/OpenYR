@@ -315,6 +315,9 @@ std::size_t Next = 0;
 int RecordInterval = 0;
 int HashInterval = 0;
 int StateCRCInterval = 0;
+// The frames between the hashcheck step's lines, and the state hash it took at each frame, kept through loads and new games.
+int HashCheckInterval = 0;
+std::map<int, unsigned int> CheckedHashes;
 
 // The type the speed probe logs, empty when it is off, and the frames between its logs (0 logs once).
 std::string SpeedProbeType;
@@ -1154,6 +1157,18 @@ void Log_State_Hash(void)
 {
 	unsigned int const hash = Compute_Sim_State_Hash().State;
 	DebugString("AUTOTEST hash frame %d %08X buildings %d units %d aircraft %d infantry %d\n", Frame, hash, Buildings.Count(), Units.Count(), Aircraft.Count(), Infantry.Count());
+}
+
+
+/// <summary>
+/// Logs whether the state hash of this frame equals the one this process took at the same frame number before,
+/// or that it is the first. The line holds no hash value, so it is the same in runs started from different seeds.
+/// </summary>
+static void Log_Hash_Check(void)
+{
+	unsigned int const hash = Compute_Sim_State_Hash().State;
+	auto const [entry, first] = CheckedHashes.try_emplace(Frame, hash);
+	DebugString("AUTOTEST hashcheck frame %d %s\n", Frame, first ? "first" : (entry->second == hash ? "same" : "DIFFERS"));
 }
 
 
@@ -9320,6 +9335,14 @@ static void Hash_Step(StepType const & step)
 }
 
 
+// hashcheck [interval]: compares the state hash with the one taken at the same frame earlier in this process, now and every interval frames after.
+static void Hashcheck_Step(StepType const & step)
+{
+	HashCheckInterval = std::max(0, step.Argument_Int());
+	Log_Hash_Check();
+}
+
+
 // statecrc [interval]: logs the object and target checksums now, and every interval frames after when one is given.
 static void Statecrc_Step(StepType const & step)
 {
@@ -10136,6 +10159,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"keyrect", Keyrect_Step},
 		{"stretchprobe", Stretchprobe_Step},
 		{"hash", Hash_Step},
+		{"hashcheck", Hashcheck_Step},
 		{"statecrc", Statecrc_Step},
 		{"syncrec", Syncrec_Step},
 		{"log", No_Action_Step},
@@ -10545,6 +10569,10 @@ void AutoTest_Frame(void)
 
 	if (HashInterval > 0 && (Frame % HashInterval) == 0) {
 		Log_State_Hash();
+	}
+
+	if (HashCheckInterval > 0 && (Frame % HashCheckInterval) == 0) {
+		Log_Hash_Check();
 	}
 
 	if (StateCRCInterval > 0 && (Frame % StateCRCInterval) == 0) {
