@@ -953,7 +953,7 @@ RulesClass::RulesClass(void) :
 	PrismSupportMax(8),
 	PrismSupportDelay(100),
 	PrismSupportDuration(15),
-	PrismSupportScale(50),
+	PrismSupportScale(100),
 	SplashList(),
 	DefaultMirageDisguises(),
 	InfantryBlinkDisguiseTime(0),
