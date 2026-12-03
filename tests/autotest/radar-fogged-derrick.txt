@@ -3,8 +3,8 @@
 ; Gamemd's BuildingClass::IsRadarVisible (0x457020) has no RadarVisible exception: a fogged building of a house the player does
 ; not control is only plotted when the player senses its cell.
 ; Expected radarblip lines for the derrick at 71,31: frame 31 visible 0 shrouded 1 (unexplored); frame 300 visible 1 tracked 1
-; shrouded 0 blip 1 (in sight); frame 700 visible 0 tracked 0 shrouded 0 drawn - (fogged). Before the fix frame 700 read
-; visible 1 blip 1, because RadarVisible plotted the derrick wherever the shroud was gone.
+; shrouded 0 blip 1 (in sight); frame 700 visible 0 tracked 0 shrouded 0 drawn - (fogged). Before this change
+; RadarVisible=yes plotted an object wherever the shroud was gone, so the fogged derrick stayed on the radar.
 ; Run: scripts/run_autotest.ps1 -Build agent9 -Script tests/autotest/radar-fogged-derrick.txt -Seconds 150 -Settings "[Settings]`nFogOfWar=yes" -Filter "AUTOTEST   (radarblip|where)|Exception"
 30 command CenterBase
 31 radarblip CAOILD
