@@ -3298,8 +3298,10 @@ static void Set_Target_Step(StepType const & step)
 	bool const hunt = Either_Word_Is(step.Words, 5, 6, "hunt");
 	// capturedest sets the structure as the destination of the Capture mission with no target, as a team's garrison mission does.
 	bool const capturedest = Either_Word_Is(step.Words, 5, 6, "capturedest");
-	TechnoClass * target = Techno_Over_Cell(Cell(step.X, step.Y));
-	DebugString("AUTOTEST settarget %s -> %s\n", step.Argument.c_str(), target != NULL ? target->TClass->Name() : "(none)");
+	// terrain gives the terrain object on the cell, such as a tree, as the target in place of a techno.
+	bool const terrain = Either_Word_Is(step.Words, 5, 6, "terrain") || Word(step.Words, 7) == "terrain";
+	ObjectClass * target = terrain ? (ObjectClass *)Map[Cell(step.X, step.Y)].Cell_Terrain() : (ObjectClass *)Techno_Over_Cell(Cell(step.X, step.Y));
+	DebugString("AUTOTEST settarget %s -> %s\n", step.Argument.c_str(), target != NULL ? target->Class_Of()->Name() : "(none)");
 	for (int index = 0; target != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
 		bool const owned = computer ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;

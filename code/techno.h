@@ -1044,7 +1044,7 @@ class TechnoClass :	public RadioClass,
 		bool Is_Immune_To_Psionics(void) const;
 		bool Is_Immune_To_Berserk(void) const;
 		bool Should_Use_High_Arc(int which) const;
-		double Target_Threat(TechnoClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
+		double Target_Threat(ObjectClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
 
 		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * sourcehouse=NULL) override;
 		bool Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const;

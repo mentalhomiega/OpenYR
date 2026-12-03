@@ -11108,7 +11108,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	**	if it is currently attacking the greater threat.
 	*/
 	if (!House->Is_Human_Player() && TarCom != NULL && TarCom->As_ObjectClass() != NULL
-			&& Target_Threat((TechnoClass *)TarCom) > Target_Threat((TechnoClass *)source)) {
+			&& Target_Threat(TarCom->As_ObjectClass()) > Target_Threat((TechnoClass *)source)) {
 		return(false);
 	}
 
@@ -13227,7 +13227,7 @@ void TechnoClass::Plot_On_Radar(void) const
 /// already worked it out.</param>
 /// <returns>Returns with the threat score. A target with no type at all scores zero, and
 /// every real target scores above that.</returns>
-double TechnoClass::Target_Threat(TechnoClass * target, Coord const & firing_coord, std::optional<int> known_weapon_index) const
+double TechnoClass::Target_Threat(ObjectClass * target, Coord const & firing_coord, std::optional<int> known_weapon_index) const
 {
 	double target_effectiveness_coefficient;
 	double target_special_threat_coefficient;
@@ -13261,28 +13261,32 @@ double TechnoClass::Target_Threat(TechnoClass * target, Coord const & firing_coo
 	RTTIType target_rtti = target->RTTI;
 
 	if (target_rtti == RTTI_BUILDING || target_rtti == RTTI_INFANTRY || target_rtti == RTTI_UNIT || target_rtti == RTTI_AIRCRAFT) {
-		if (target != NULL) {
-			int target_weapon_index = target->What_Weapon_Should_I_Use((AbstractClass *)this);
-			WeaponTypeClass const * target_weapon = target->Get_Class_Weapon_Data(target_weapon_index)->Weapon;
+		TechnoClass const * techno = (TechnoClass const *)target;
+		if (techno != NULL) {
+			int target_weapon_index = techno->What_Weapon_Should_I_Use((AbstractClass *)this);
+			WeaponTypeClass const * target_weapon = techno->Get_Class_Weapon_Data(target_weapon_index)->Weapon;
 			WarheadTypeClass const * target_warhead = target_weapon != NULL ? target_weapon->WarheadPtr : NULL;
 			if (target_warhead != NULL) {
-				if (target->TarCom == (AbstractClass *)this) {
+				if (techno->TarCom == (AbstractClass *)this) {
 					threat = -target_effectiveness_coefficient * target_warhead->Versus(ttype->Armor);
 				} else {
 					threat = target_effectiveness_coefficient * target_warhead->Versus(ttype->Armor);
 				}
 			}
 
-			threat += target_special_threat_coefficient * target->TClass->SpecialThreatValue;
+			threat += target_special_threat_coefficient * techno->TClass->SpecialThreatValue;
 
-			if (House->Enemy != HOUSE_NONE && House->Enemy == target->House->HeapID) {
+			if (House->Enemy != HOUSE_NONE && House->Enemy == techno->House->HeapID) {
 				threat += Rule->EnemyHouseThreatBonus;
 			}
 		}
 	}
 
 	if (my_weapon && my_weapon->WarheadPtr) {
-		threat += my_effectiveness_coefficient * my_weapon->WarheadPtr->Versus(target->Targeting_Armor(my_weapon->WarheadPtr));
+		// A target that is not a techno, such as a tree, has its type's armor (TechnoClass::ThreatCoeffients, 0x70CD10).
+		TechnoClass const * techno = target->As_TechnoClass();
+		ArmorType const armor = techno != NULL ? techno->Targeting_Armor(my_weapon->WarheadPtr) : target->Class_Of()->Armor;
+		threat += my_effectiveness_coefficient * my_weapon->WarheadPtr->Versus(armor);
 	}
 
 	threat += target->HealthRatio * target_strength_coefficient;
