@@ -8,6 +8,9 @@ between the two routes. A later pass over the cost of a 4K map view ("Cost at a 
 highlights reach the mask, which voxels a pass draws and in how many draw calls; the picture stayed the same. "An
 exact cull (done)" made `GpuVoxelCull` keep the picture too.
 
+The soft shadows, bloom and the other GPU picture effects named in the checks below were removed on
+2026-11-20; [GPU_MAP.md](GPU_MAP.md#settings) lists them. Those checks stay as the record of their time.
+
 The sections up to the Stages table are the design as we proposed it: a "we propose" there is a choice made before
 its stage was built. The "(done)" sections after the table say what each stage delivered and measured, and where it
 built something other than the proposal. Their checks name the keys, scripts and log lines of their time, some of

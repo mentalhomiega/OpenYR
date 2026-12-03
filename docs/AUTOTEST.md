@@ -827,6 +827,14 @@ The exit code is `0` when the copies agree on every common frame, `3` when they 
 | `-HudFramework` | off | Turns `HudFramework` on in both copies, so the HUD documents run during the match; with `-InterfaceStyle Modern` the radar is also drawn at screen resolution |
 | `-KeepDir` | none | A folder that receives both debug logs and any out-of-sync reports |
 | `-ForceDesyncB` | `0` | Corrupts side B's check value at that frame, as `-DESYNCTEST=` does, to test the detection |
+| `-ThirdSeat` | off | Adds a third human seat, side C, that joins sides A and B. `-PortC` (`24603`) is its port, `-ScriptC` its script and `-ForceDesyncC` corrupts its check value at that frame. Runner style only |
+| `-HostLast` | off | Seats the host copy in the highest seat and the other copy in seat 0 |
+| `-GameMode` | `0` | Writes `GameMode` into both launch files, the index of the mode in `MPModesMD.ini`. 0 writes no key, so the match plays Battle |
+| `-ColorRGBA`, `-ColorRGBB` | stock colours | Free player colours as `r,g,b` for side A and side B |
+| `-FrameSendRate`, `-MaxAhead`, `-Protocol` | `0`, `0`, `-1` | The host's network timing choice, written into both launch files. 0 (and -1 for the protocol) writes no key |
+| `-GameSpeed` | `1` | The game speed both launch files write, 0 (fastest, 60 FPS) to 6 (10 FPS) |
+| `-MeasuredMaxAhead`, `-StartRoundTripMs` | off, `0` | Write `MeasuredMaxAhead=yes`, and the lobby's round-trip estimate `StartRoundTrip`, as the built-in CnCNet lobby does. Runner style only |
+| `-Width`, `-Height` | `640`, `480` | The frame size both copies run at |
 | `-SpawnStyle` | `Runner` | `CnCNet` writes the launch files the way the CnCNet client does, as [CnCNet style and tunnels](#cncnet-style-and-tunnels) describes |
 | `-Tunnel` | off | Routes both copies through a local tunnel, with a bridge for each copy and a relay |
 | `-TunnelIdA`, `-TunnelIdB` | `1001`, `1002` | The copies' tunnel numbers. Each is nonzero, and the two differ in their low 16 bits |

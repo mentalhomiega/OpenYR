@@ -5,6 +5,8 @@ timing and count lines to the debug log once a second. They show where a game fr
 present spend their time. The [performance overlay](#performance-overlay) shows the same timings on
 screen. The code is in `code/perfstat.h` and `code/perfstat.cpp`.
 
+The measurements further down name `SoftShadows`, `Bloom`, `Shockwaves` and `CloudShadows`. We removed those GPU effects on 2026-11-20 ([GPU_MAP.md](GPU_MAP.md#settings)), so the keys no longer exist. The runs stay as the record of their time.
+
 ## Recording
 
 Recording is off by default. It runs while the Perf lines or the performance overlay are on. While
@@ -189,7 +191,7 @@ When the hand-over of a frame to the renderer (`present.gpu`) takes longer than 
 
 Before, the interval was whole milliseconds: 1000 / 240 gave 4 ms on a 240 Hz display, so uncapped frames could present up to 250 times a second. The presents then outran the display, `present.gputime` read the refresh period (4.13 ms), and every present waited in `present.gpu` (about 2 ms on average) for the display to free a buffer. Whether a run fell into that state depended on how short the frames were, so a cheaper frame could make the game slower; the classic command strip document did that. The game frame rate in that state swung between runs and between one-second windows.
 
-`tests/autotest/classic-sidebar-perf.txt` at 3840x2160, uncapped, six alternating runs of each build, medians of the runs (game frames a second over the whole run, and the medians of the one-second windows):
+The script `classic-sidebar-perf.txt`, which is no longer in the repository, at 3840x2160, uncapped, six alternating runs of each build, medians of the runs (game frames a second over the whole run, and the medians of the one-second windows):
 
 | Build | Game frames/s, whole run | Game frames/s, windows | Presents/s | `present.gpu` ms | `present.gputime` ms |
 |---|---|---|---|---|---|
