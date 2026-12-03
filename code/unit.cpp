@@ -4075,6 +4075,23 @@ int UnitClass::Unload_Passengers(void)
 	/// derives from RA's UNIT_TRUCK
 	switch (Status) {
 		case INITIAL_CHECK:
+			{
+				// A jump jet transport in the air lands on its own cell or one of the eight around it before it unloads, and the
+				// unload is cancelled when none of them fits (a tester's request; UnitClass::Mission_Unload, 0x73D630, has no such search).
+				JumpjetLocomotionClass const * jumpjet = Locomotor_As<JumpjetLocomotionClass const>(Locomotion.get());
+				if (jumpjet != NULL && jumpjet->Is_Stopped_Aloft()) {
+					Cell const landing = Nearby_Landing_Cell(true);
+					if (landing == CELL_NONE) {
+						Assign_Mission(MISSION_GUARD);
+						break;
+					}
+					Assign_Target(NULL);
+					if (landing != Get_Cell() || !Locomotion->Is_Moving()) {
+						Assign_Destination(&Map[landing]);
+					}
+					return(10);
+				}
+			}
 			if (Locomotion->Is_Moving()) {
 				return(10);
 			}
@@ -8143,26 +8160,32 @@ int UnitClass::Simple_Deploy_AI(void)
 
 
 /// <summary>
-/// Finds the cell a DeployToLand unit can land on when the cell it is over cannot take it.
-/// Only the eight cells around the unit are tried: a land cell that is clear and free to occupy.
+/// Finds a land cell a flying unit can come down on: its own cell when include_own is set, then the
+/// eight cells around it. A cell fits when it is land, not under a bridge, open to the unit and holds no other object.
 /// </summary>
-/// <returns>Cell; The landing cell, or CELL_NONE when no neighbouring cell fits.</returns>
-Cell UnitClass::Deploy_Landing_Cell(void) const
+/// <returns>Cell; The landing cell, or CELL_NONE when none of those cells fits.</returns>
+Cell UnitClass::Nearby_Landing_Cell(bool include_own) const
 {
-	Cell const here = Get_Cell();
-	for (FacingType face = FACING_N; face < FACING_COUNT; face++) {
-		Cell const cell = Adjacent_Cell(here, face);
+	auto const fits = [this](Cell const & cell) {
 		CellClass * cellptr = &Map[cell];
 		if (cellptr->Land_Type() == LAND_WATER || cellptr->Land_Type() == LAND_BEACH || cellptr->IsUnderBridge) {
-			continue;
+			return(false);
 		}
 		if (Can_Enter_Cell(cellptr) != MOVE_OK) {
-			continue;
+			return(false);
 		}
-		if (!cellptr->Is_Spot_Free(CellClass::Spot_Index(cellptr->Center_Coord()), false)) {
-			continue;
+		return(cellptr->Cell_Techno(Point2D(0, 0), false, this) == NULL);
+	};
+
+	Cell const here = Get_Cell();
+	if (include_own && fits(here)) {
+		return(here);
+	}
+	for (FacingType face = FACING_N; face < FACING_COUNT; face++) {
+		Cell const cell = Adjacent_Cell(here, face);
+		if (fits(cell)) {
+			return(cell);
 		}
-		return(cell);
 	}
 	return(CELL_NONE);
 }
