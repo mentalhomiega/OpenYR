@@ -5308,6 +5308,15 @@ void TechnoClass::Stun(void)
 }
 
 
+// Whether this is a spawned aircraft, other than a missile, firing on its target with ammunition left: statuses 5 to 9 of
+// AircraftClass::Do_MISSION_ATTACK are the second shot and the strafing run.
+static bool Is_Spawn_In_Attack_Run(TechnoClass const * techno)
+{
+	return(techno->RTTI == RTTI_AIRCRAFT && techno->TClass->IsSpawned && !techno->TClass->IsMissileSpawn && techno->Ammo != 0
+		&& techno->CurrentMission == MISSION_ATTACK && techno->Status >= 5 && techno->Status <= 9);
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Assign_Target -- Assigns the targeting computer with specified target.         *
  *                                                                                             *
@@ -5342,6 +5351,11 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	Clear_Airstrike_Designation();
 
 	if (target == NULL) {
+		target = NULL;
+	} else if (Is_Spawn_In_Attack_Run(this)) {
+		// A new target ends the run: the aircraft drops its ammunition and takes no target (TechnoClass::SetTarget, 0x6FCDB0).
+		AUTOTEST_LOG("spawn run ended %s frame %d status %d ammo %d\n", TClass->Name(), Frame, Status, Ammo);
+		Ammo = 0;
 		target = NULL;
 	} else {
 
