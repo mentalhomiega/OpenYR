@@ -209,6 +209,8 @@
 #include "savestream.h"
 #include "scheme.h"
 #include "session.h"
+#include "csf.h"
+#include "playerdisplay.h"
 #include "shadowonce.h"
 #include "shapeset.h"
 #include "stimer.h"
@@ -324,6 +326,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	LetGoByHouse(NULL),
 	ThreatPosed(0),
 	AirstrikeReadyFrame(0),
+	AirstrikeTarget(NULL),
 	AirstrikeMarkedBy(NULL),
 	AirstrikeMarkedTarget(NULL),
 	AirstrikeMarkTimer(),
@@ -3781,6 +3784,9 @@ static bool Is_Aggressive_Team_Member(TechnoClass const * techno)
 }
 
 
+static void Show_Airstrike_Charging_Message(TechnoClass const * designator);
+
+
 /***********************************************************************************************
  * TechnoClass::AI -- Handles AI processing for techno object.                                 *
  *                                                                                             *
@@ -3810,9 +3816,12 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 			}
 		}
 		Mark_Airstrike_Target(target);
+		AirstrikeTarget = target->As_TechnoClass();
 		return;
 	}
-	if (type != NULL && count > 0 && Frame >= AirstrikeReadyFrame && target->As_ObjectClass() != NULL) {
+	if (type != NULL && count > 0 && target->As_ObjectClass() != NULL && Is_Airstrike_Recharging_For(target)) {
+		Show_Airstrike_Charging_Message(this);
+	} else if (type != NULL && count > 0 && target->As_ObjectClass() != NULL) {
 		Cell const cell = target->As_ObjectClass()->Center_Coord().As_Cell();
 		// The whole strike starts around one edge cell, and the first plane that cannot be placed ends the call (HouseClass::SendAirstrikePlanes, 0x65E850).
 		Cell const edge = Map.Calculated_Cell(House->Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
@@ -3825,6 +3834,7 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 		}
 		if (!AirstrikePlanes.empty()) {
 			Mark_Airstrike_Target(target);
+			AirstrikeTarget = target->As_TechnoClass();
 		}
 		// The recharge starts when the last plane of this strike leaves (Retire_Airstrike_Planes), not at the call.
 		if (House->Is_Player_Control()) {
@@ -3871,6 +3881,7 @@ void TechnoClass::Retire_Airstrike_Planes(void)
 /// <param name="owner_lost">Is the designator itself leaving the game?</param>
 void TechnoClass::Abort_Airstrike(bool owner_lost)
 {
+	AirstrikeTarget = NULL;
 	if (AirstrikePlanes.empty()) return;
 
 	// The designator's VoiceAirstrikeAbort comes first, then the aircraft type's (Ares); an empty one plays nothing.
@@ -3923,6 +3934,59 @@ void TechnoClass::Start_Airstrike_Recharge(void)
 {
 	AirstrikeReadyFrame = Frame + (Veterancy.Is_Elite() ? TClass->EliteAirstrikeRechargeTime : TClass->AirstrikeRechargeTime);
 	AUTOTEST_LOG("airstrike recharge %s frame %d ready %d\n", TClass->Name(), Frame, AirstrikeReadyFrame);
+}
+
+
+/// <summary>
+/// Whether this object's recharging airstrike refuses a call onto the target. With [General] AirstrikeRechargeAnyTarget=no only
+/// a call on the last strike's target is refused (AirstrikeClass::CanFire, 0x41D7E0); otherwise every call is.
+/// </summary>
+bool TechnoClass::Is_Airstrike_Recharging_For(AbstractClass const * target) const
+{
+	if (!AirstrikePlanes.empty() || Frame >= AirstrikeReadyFrame) {
+		return(false);
+	}
+	return(Rule->IsAirstrikeRechargeAnyTarget || target == AirstrikeTarget);
+}
+
+
+/// <summary>
+/// Whether this designator of the player's lases a target that its recharging airstrike would refuse, so the recharge cue
+/// draws its steady laser line. Only a target in range that the designator fires an Airstrike warhead at counts.
+/// </summary>
+bool TechnoClass::Shows_Airstrike_Recharge_Line(void)
+{
+	if (House != PlayerPtr || TarCom == NULL || !TarCom->Is_Techno() || AirstrikeMarkedTarget != NULL || !Is_Airstrike_Recharging_For(TarCom)) {
+		return(false);
+	}
+	int const which = What_Weapon_Should_I_Use(TarCom);
+	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
+	return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsAirstrike && In_Range(TarCom, which));
+}
+
+
+/// <summary>
+/// Whether the player sees the airstrike recharge cue: [AudioVisual] AirstrikeRechargeCue in the rules or a map decides when it
+/// is yes or no, and the player's AirstrikeRechargeCue option otherwise.
+/// </summary>
+bool Show_Airstrike_Recharge_Cue(void)
+{
+	int const force = Rule != NULL ? Rule->AirstrikeRechargeCueForce : FORCE_NONE;
+	return(force == FORCE_NONE ? Options.AirstrikeRechargeCue : force != 0);
+}
+
+
+// Tells the player that the designator's airstrike call was refused while it recharges, at most once every five seconds.
+static void Show_Airstrike_Charging_Message(TechnoClass const * designator)
+{
+	static int shown_frame = -100000;
+	if (designator->House != PlayerPtr || !Show_Airstrike_Recharge_Cue() || std::abs(Frame - shown_frame) < TICKS_PER_SECOND * 5) {
+		return;
+	}
+	shown_frame = Frame;
+	std::string const text = std::string(designator->Full_Name()) + ": " + Fetch_String_UTF8("TXT_CHARGING");
+	Session.Messages.Add_Message(NULL, 0, text.c_str(), House_Display_Scheme(PlayerPtr), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), TICKS_PER_SECOND * 5);
+	AUTOTEST_LOG("airstrike charging %s frame %d ready %d message %s\n", designator->TClass->Name(), Frame, designator->AirstrikeReadyFrame, text.c_str());
 }
 
 
@@ -10241,6 +10305,9 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			}
 			Clear_Airstrike_Designation();
 		}
+		if (AirstrikeTarget == target) {
+			AirstrikeTarget = NULL;
+		}
 		if (AirstrikeMarkedBy == target) {
 			AirstrikeMarkedBy = NULL;
 		}
@@ -12746,6 +12813,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AirstrikePlanes);
 	stream.Serialize(AirstrikeMarkedBy);
 	stream.Serialize(AirstrikeMarkedTarget);
+	stream.Serialize(AirstrikeTarget);
 	stream.Serialize(AirstrikeMarkTimer);
 	stream.Serialize(AirstrikeTintTimer);
 	stream.Serialize(AirstrikeTintStage);

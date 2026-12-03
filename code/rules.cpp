@@ -501,6 +501,7 @@ RulesClass::RulesClass(void) :
 	IsPowerDeltaForced(false),
 	IsHarvesterCounterForced(false),
 	SupportPowersTabForce(FORCE_NONE),
+	AirstrikeRechargeCueForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1458,6 +1459,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	if (ini.Is_Present("Sidebar", "SupportPowersTab")) {
 		SupportPowersTabForce = Force_Choice(ini.Get_String("Sidebar", "SupportPowersTab", ""));
 	}
+	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
+		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
+	}
 	if (ini.Is_Present(AUDIOVISUAL)) {
 		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
 		UnloadingHarvester = TGet_Class(ini, AUDIOVISUAL, "UnloadingHarvester", UnloadingHarvester);
@@ -2323,6 +2327,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsFirestormTriggerHumans = ini.Get_Bool(GENERAL, "FirestormTriggerHumans", IsFirestormTriggerHumans);
 		IsTeamRetaliate = ini.Get_Bool(GENERAL, "TeamRetaliate", IsTeamRetaliate);
 		IsReadLateTypes = ini.Get_Bool(GENERAL, "ReadLateTypes", IsReadLateTypes);
+		IsAirstrikeRechargeAnyTarget = ini.Get_Bool(GENERAL, "AirstrikeRechargeAnyTarget", IsAirstrikeRechargeAnyTarget);
 		AlliedBaseDefenseCounts = ini.Get_IntList(GENERAL, "AlliedBaseDefenseCounts", AlliedBaseDefenseCounts);
 		SovietBaseDefenseCounts = ini.Get_IntList(GENERAL, "SovietBaseDefenseCounts", SovietBaseDefenseCounts);
 		ThirdBaseDefenseCounts = ini.Get_IntList(GENERAL, "ThirdBaseDefenseCounts", ThirdBaseDefenseCounts);
@@ -3646,6 +3651,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPowerDeltaForced);
 	stream.Serialize(IsHarvesterCounterForced);
 	stream.Serialize(SupportPowersTabForce);
+	stream.Serialize(AirstrikeRechargeCueForce);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);
@@ -4329,6 +4335,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GenericPrerequisites);
 	stream.Serialize(IsTeamRetaliate);
 	stream.Serialize(IsFirestormTriggerHumans);
+	stream.Serialize(IsAirstrikeRechargeAnyTarget);
 	stream.Serialize(IsAllowParallelAIQueues);
 	stream.Serialize(IsDebugKeysEnabled);
 	stream.Serialize(IsBypassBuildLimitSet);

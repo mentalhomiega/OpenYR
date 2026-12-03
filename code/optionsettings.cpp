@@ -214,6 +214,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.SwitchOn = ZOOM_OUT_VIEW_4K,
 	},
 	{
+		.Section = "Options", .Key = "AirstrikeRechargeCue",
+		.Flag = &OptionsClass::AirstrikeRechargeCue, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Show airstrike recharge",
+		.Tip = "When a designator such as Boris marks a target while his airstrike is recharging, he keeps a steady laser line on it and \"Charging...\" shows in the messages. Off shows neither, as the original game does. A mod or map can turn it on or off for every player.",
+	},
+	{
 		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,
