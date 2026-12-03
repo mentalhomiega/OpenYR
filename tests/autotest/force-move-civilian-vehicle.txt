@@ -1,0 +1,74 @@
+; A full-strength Rhino tank (HTNK, Crusher=yes) is force-moved with Alt onto civilian vehicles, which rulesmd.ini leaves at
+; Crushable=no. Each school bus (BUS) and car (CAR) is at full strength, at 45% (yellow) or at 15% (red). One Rhino per case is
+; placed four cells west of its victim, given the order, logged and removed. The last case is a plain move onto a red bus.
+; Rows: BUS full 40, yellow 46, red 52; CAR full 58, yellow 64, red 70; plain move onto a red BUS 76.
+; gamemd never crushes these vehicles: ObjectClass::IsCrushable (0x5F6CD0) passes only an OmniCrusher's victim or a Crushable
+; type and reads no strength. UnitClass::CanReach (0x73F0A0) calls the vehicle's cell destroyable instead, and the drive
+; locomotor's move start (0x4B2630, the call at 0x4B3BE3 through vtable slot 0x1F4, FootClass::Override_Mission) makes the
+; Rhino attack it. Expected: action Move for the Alt cases; every victim dies only to DAMAGETRACE AP shots from the Rhino
+; (two for a full vehicle, one for a yellow or red one), and no case logs a crush.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/force-move-civilian-vehicle.txt -Seconds 200 -Filter "AUTOTEST   (where (BUS|CAR|HTNK) of [A-Za-z]+ cell [5-6][0-9],[4-7][0-9]|action|hurtat|kill|crush)|DAMAGETRACE|Exception"
+30 command CenterBase
+35 reveal
+40 neutral BUS 54 40
+41 neutral BUS 54 46
+42 hurtat 54 46 45
+43 neutral BUS 54 52
+44 hurtat 54 52 15
+45 neutral CAR 54 58
+46 neutral CAR 54 64
+47 hurtat 54 64 45
+48 neutral CAR 54 70
+49 hurtat 54 70 15
+50 neutral BUS 54 76
+51 hurtat 54 76 15
+58 damagetrace BUS
+60 own HTNK 50 40
+62 hold 18
+64 clickon HTNK 54 40
+66 release 18
+260 where BUS
+262 where HTNK
+270 kill HTNK 1
+280 own HTNK 50 46
+282 hold 18
+284 clickon HTNK 54 46
+286 release 18
+480 where BUS
+482 where HTNK
+490 kill HTNK 1
+500 own HTNK 50 52
+502 hold 18
+504 clickon HTNK 54 52
+506 release 18
+700 where BUS
+702 where HTNK
+710 kill HTNK 1
+712 damagetrace CAR
+720 own HTNK 50 58
+722 hold 18
+724 clickon HTNK 54 58
+726 release 18
+920 where CAR
+922 where HTNK
+930 kill HTNK 1
+940 own HTNK 50 64
+942 hold 18
+944 clickon HTNK 54 64
+946 release 18
+1140 where CAR
+1142 where HTNK
+1150 kill HTNK 1
+1160 own HTNK 50 70
+1162 hold 18
+1164 clickon HTNK 54 70
+1166 release 18
+1360 where CAR
+1362 where HTNK
+1370 kill HTNK 1
+1372 damagetrace BUS
+1380 own HTNK 50 76
+1382 move HTNK 54 76
+1580 where BUS
+1582 where HTNK
+1590 quit

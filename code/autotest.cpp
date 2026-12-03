@@ -5463,6 +5463,19 @@ static void Hurt_Step(StepType const & step)
 }
 
 
+// hurtat x y <percent>: sets the strength of every object on that cell, whoever owns it, to that share, with no attacker.
+static void Hurt_At_Step(StepType const & step)
+{
+	for (ObjectClass * object = Map[step.Argument_Cell()].Cell_Occupier(); object != NULL; object = object->Next) {
+		if (object->Is_Techno() && object->Strength > 0) {
+			TechnoClass * techno = static_cast<TechnoClass *>(object);
+			techno->Strength = std::max(1, techno->TClass->MaxStrength * step.Y / 100);
+			DebugString("AUTOTEST   hurtat %s of %s at %d,%d strength %d\n", techno->TClass->Name(), techno->House->Class->Name(), step.Argument_Cell().X, step.Argument_Cell().Y, (int)techno->Strength);
+		}
+	}
+}
+
+
 // warpout <TypeID> <0|1>: sets or clears the warping-out flag on the player's objects of that type, without a warp effect.
 static void Warpout_Step(StepType const & step)
 {
@@ -9870,6 +9883,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"barrelpitch", Barrelpitch_Step},
 		{"voxelshade", Voxelshade_Step},
 		{"hurt", Hurt_Step},
+		{"hurtat", Hurt_At_Step},
 		{"warpout", Warpout_Step},
 		{"cover", Cover_Step},
 		{"hiddenmarker", Hiddenmarker_Step},
