@@ -47070,13 +47070,27 @@ Radar:
 RadarColor:
   key: RadarColor
   scopes:
+  - applies_to: *id037
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: needs_review
+    _provenance:
+      default_candidate: 0,0,0
+      declared_in: OverlayTypeClass
+      member: RadarColor
+      source: code/overtype.cpp
+      guard: null
+    level: OverlayTypeClass
   - applies_to: *id011
     file: rules.ini
     section:
       kind: identifier
       source: object-type
     value_type: color (R,G,B)
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: 0,0,0
       declared_in: TerrainTypeClass
