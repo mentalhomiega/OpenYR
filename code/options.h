@@ -398,6 +398,9 @@ class OptionsClass {
 		// A ZoomOutViewLimit: the most map the player's zoom-out shows.
 		int ZoomOutView;
 
+		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
+		bool AirstrikeRechargeCue;
+
 		/*
 		 * If presents are to wait for the display's refresh, then this flag will be true.
 		 * Presents are already limited to the refresh rate without it.

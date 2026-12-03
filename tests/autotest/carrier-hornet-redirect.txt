@@ -1,0 +1,18 @@
+; A carrier's Hornets that get a new target in the middle of their attack run give up their ammunition and fly home
+; (TechnoClass::SetTarget, 0x6FCDB0: a spawned aircraft, not a missile, on the attack mission in states 5 to 9 with ammunition left).
+; The overlay makes the Hornet bomb fire a 30-shot strafing run and gives a neutral Dreadnought at 75,65 20000 strength, so the
+; Hornets are still strafing it when the carrier is ordered onto a destroyer at 80,78 at frame 286. Each Hornet writes
+; "AUTOTEST spawn run ended HORNET frame 290 status 8 ammo 1", and at frame 300 all three are on the Move mission back to the
+; carrier (nav 86,70) with no target. Before, they took the destroyer as their target and flew on to attack it.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/carrier-hornet-redirect.txt -Map XMP08T2.MAP -Seconds 60 -Filter "AUTOTEST   where HORNET|AUTOTEST spawn run|Exception"
+10 rules carrier-hornet-redirect.ini
+30 reveal
+40 own CARRIER 86 70
+41 neutral DRED 75 65
+42 neutral DEST 80 78
+110 strike CARRIER 75 65
+280 where HORNET
+286 strike CARRIER 80 78
+300 where HORNET
+400 where HORNET
+420 quit

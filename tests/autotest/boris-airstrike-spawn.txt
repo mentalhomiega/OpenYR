@@ -1,0 +1,12 @@
+; An elite Boris calls four MiGs on the tech building at 46,36, and all four start around one edge cell (HouseClass::SendAirstrikePlanes, 0x65E850).
+; gamemd picks one edge cell for the whole strike and places each plane on the nearest clear cell inside the playable area around it. The
+; "AUTOTEST airstrike call BORIS frame 91 planes 4" line is followed at frame 92 by four plane lines with the same cell. Before, each plane got
+; its own edge cell, so one strike's planes could enter from points far apart, and they started off the playable area.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-spawn.txt -Country 8 -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   airstrike plane|AUTOTEST airstrike call|Exception"
+30 view 46 36
+40 grantunit BORIS 44 36
+50 elite BORIS
+90 strike BORIS 46 36
+92 airstrike BORIS
+110 airstrike BORIS
+150 quit

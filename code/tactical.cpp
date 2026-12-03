@@ -5151,21 +5151,30 @@ void Tactical::Draw_Chrono_Screen_Effect(void)
 /// owner, except in planning mode. The structure's end moves up to 15 leptons in X and Z on the
 /// wall clock, to a new place every 128 ms, and each line takes its brightness from the
 /// non-critical generator every time it is drawn, so drawing never touches the game's random numbers.
+/// With the airstrike recharge cue on, a designator of the player's that lases a target its recharging
+/// airstrike refuses gets a steady red line to that target; gamemd draws none.
 /// </summary>
 void Tactical::Draw_Airstrike_Lines(void)
 {
+	constexpr int AIRSTRIKE_RECHARGE_LINE_BRIGHTNESS = 200;
+
 	if (Map.IsPlanningMode) {
 		return;
 	}
+	bool const recharge_cue = Show_Airstrike_Recharge_Cue();
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
 		TechnoClass const * target = techno->AirstrikeMarkedTarget;
-		if (target == NULL) {
+		if (target == NULL && (!recharge_cue || !techno->Shows_Airstrike_Recharge_Line())) {
 			continue;
 		}
 		unsigned tick = timeGetTime() >> 7;
 		int brightness = 0;
-		if (!AutoTest_Airstrike_Line_Pin(tick, brightness)) {
+		bool const pinned = AutoTest_Airstrike_Line_Pin(tick, brightness);
+		if (target == NULL) {
+			target = techno->TarCom->As_TechnoClass();
+			brightness = AIRSTRIKE_RECHARGE_LINE_BRIGHTNESS;
+		} else if (!pinned) {
 			brightness = Sim_Random_Pick(190, 270);
 		}
 		Coord to = target->Center_Coord();
@@ -5184,7 +5193,7 @@ void Tactical::Draw_Airstrike_Lines(void)
 /// </summary>
 /// <param name="from">The designator's firing point for weapon 0, in leptons.</param>
 /// <param name="to">The point on the target the line ends at, in leptons.</param>
-/// <param name="brightness">190 to 255 draws the line in red at that brightness; 256 to 270 turns it orange.</param>
+/// <param name="brightness">Up to 255 draws the line in red at that brightness; 256 to 270 turns it orange.</param>
 void Tactical::Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness)
 {
 	Point2D start;

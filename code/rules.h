@@ -593,6 +593,10 @@ class RulesClass
 		// [Sidebar] SupportPowersTab in the rules or a map's rule overrides: 1 or 0 forces the support powers tab on or off, FORCE_NONE leaves it to uimd.ini and the player.
 		int SupportPowersTabForce;
 
+		// [AudioVisual] AirstrikeRechargeCue in the rules or a map's rule overrides: 1 or 0 forces the airstrike recharge cue on or off,
+		// FORCE_NONE leaves it to the player's AirstrikeRechargeCue option.
+		int AirstrikeRechargeCueForce;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 
@@ -2327,6 +2331,10 @@ class RulesClass
 		// [General] ReadLateTypes (ours): the default, yes, reads the section of every type that a rule key names after its list
 		// was read. no is gamemd's single pass: such a type keeps its defaults. Used while the rules load; not saved.
 		bool IsReadLateTypes = true;
+
+		// [General] AirstrikeRechargeAnyTarget (ours): the default, yes, makes an airstrike recharge refuse every call. no is gamemd's
+		// rule (AirstrikeClass::CanFire, 0x41D7E0): a call on another target than the last strike's skips the recharge.
+		bool IsAirstrikeRechargeAnyTarget = true;
 
 		// [GlobalControls] AllowParallelAIQueues (Ares): no lets a computer house build in one factory of a kind at a time.
 		bool IsAllowParallelAIQueues = true;

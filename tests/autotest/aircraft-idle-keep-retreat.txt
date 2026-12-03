@@ -1,0 +1,17 @@
+; An aircraft on the Retreat, paradrop or spy-plane mission keeps it when it is sent to idle, unless it belongs to an airstrike
+; (AircraftClass::EnterIdleMode, 0x4176F0). A paradrop plane fired at 50,40 has dropped and is on the Retreat mission at frame 260;
+; "idle PDPLANE" writes "mission Retreat then Retreat". Before, the plane took a new mission there (Move, to a landing zone).
+; Boris's two MiGs are recalled by the stop order at 170 and are on the Retreat mission; they belong to his airstrike, so
+; "idle BPLN" at 181 gives them the idle mission of a loaner with ammunition left, "mission Retreat then Hunt", as gamemd does.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/aircraft-idle-keep-retreat.txt -Country 8 -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   idle|AUTOTEST   where PDPLANE|Exception"
+30 view 46 36
+40 grantunit BORIS 44 36
+60 grant AmericanParaDropSpecial
+70 fire AmericanParaDropSpecial 50 40
+90 strike BORIS 46 36
+170 stop BORIS
+181 idle BPLN
+260 where PDPLANE
+261 idle PDPLANE
+300 where PDPLANE
+320 quit

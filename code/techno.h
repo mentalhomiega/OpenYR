@@ -298,6 +298,11 @@ class TechnoClass :	public RadioClass,
 		void Abort_Airstrike(bool owner_lost);
 		virtual void Detach_All(bool all=true) override;
 		void Start_Airstrike_Recharge(void);
+		bool Is_Airstrike_Recharging_For(AbstractClass const * target) const;
+		bool Shows_Airstrike_Recharge_Line(void) const;
+
+		// The object the last airstrike was called or redirected onto, until this object changes its target (AirstrikeClass +0x50).
+		TechnoClass * AirstrikeTarget;
 
 		// The airstrike designator that marks this structure, and the structure this object's airstrike marked (both NULL when none).
 		TechnoClass * AirstrikeMarkedBy;
@@ -1337,3 +1342,5 @@ class SelectionVoiceScope
 		SelectionVoiceScope(SelectionVoiceScope const &) = delete;
 		SelectionVoiceScope & operator=(SelectionVoiceScope const &) = delete;
 };
+
+bool Show_Airstrike_Recharge_Cue(void);
