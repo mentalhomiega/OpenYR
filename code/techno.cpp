@@ -3861,8 +3861,9 @@ void TechnoClass::Retire_Airstrike_Planes(void)
 /// If any plane is out of ammunition the whole strike is, then each plane gets the retreat mission
 /// with no target or destination, and the designation on the structure lifts. A designator that is
 /// lost while the strike is out also plays AirstrikeAbortSound to its owner (AirstrikeClass::
-/// InvalidatePointer, 0x41D540) and forgets the planes; losing the target structure only recalls them,
-/// and the recharge then starts when the last plane has left.
+/// InvalidatePointer, 0x41D540) and forgets the planes. Losing the target structure, or the designator
+/// changing or dropping its target, only recalls them, and the recharge then starts when the last
+/// plane has left.
 /// </summary>
 /// <param name="owner_lost">Is the designator itself leaving the game?</param>
 void TechnoClass::Abort_Airstrike(bool owner_lost)
@@ -5333,6 +5334,8 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	IsOpportunityTarget = false;
 	if (target == TarCom) return;
 
+	// A designator that changes or drops its target sends its airstrike planes home (TechnoClass::SetTarget, 0x6FCDB0, into AirstrikeClass::ClearTarget, 0x41DB40).
+	Abort_Airstrike(false);
 	Clear_Airstrike_Designation();
 
 	if (target == NULL) {
