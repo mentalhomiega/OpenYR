@@ -284,7 +284,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `stall <ms>` | Holds the main thread for that long without pumping messages, so the hang watchdog reports it with the thread's call stack. The menu scripts have a `ui stall <ms>` step with the same effect |
 | `loadstall <ms> <tail ms>` | Holds the main thread for `<ms>` under a scenario load's allowance, as a load that pumps no messages does, then for `<tail ms>` more without it. The watchdog counts the end of a load as a pump, so with `HangSeconds` below the load's time it reports no hang while the tail is shorter than `HangSeconds` |
 | `tilecells` | Writes the cells the tile layer has drawn since the game started and the cells since the last `tilecells` step. See `tests/autotest/first-frame-cells.txt` |
-| `cameopress <TypeID> <left\|right>` | Presses the type's visible sidebar cameo as a left or right click does, through the cameo's own action. With Shift held by `hold`, a left press queues [`ShiftQueueCount`](/keys/shiftqueuecount/) units. A right press on a unit that is building suspends it; the next one abandons every unit of the type, as a Shift-right-click does |
+| `cameopress <TypeID> <left\|right>` | Presses the type's visible sidebar cameo as a left or right click does, through the cameo's own action. With Shift held by `hold`, a left press queues [`ShiftQueueCount`](../manual/content/keys/shiftqueuecount--client-settings.md) units. A right press on a unit that is building suspends it; the next one abandons every unit of the type, as a Shift-right-click does |
 | `queuestate <TypeID>` | Writes how many of the type the player's factory holds, in production and queued, how many are queued behind it, and the player's credits |
 | `rounding <near\|chop\|up\|down>` | Sets the game thread's rounding mode for the rest of the run, so one copy of a network test can play in a different mode from the others. The game starts in round toward zero, logged as `Rounding mode at frame 0` with `(toward zero)`, and a later change is logged as `Rounding mode changed` |
 | `quit` | Ends the process |
@@ -683,7 +683,7 @@ or `Auto-Save N: ` followed by the mission's name from its `UIName=` in `MISSION
 
 Timed saves are off in a run started with `-SPAWN`, which `run_autotest.ps1` always passes, unless the `SPAWN.INI` it uses sets `AutoSaveGame=` to a number of frames. The script
 writes its own `SPAWN.INI` without that key, so a timed save needs `-SpawnIni <file>` with the key added to its `[Settings]` section. The saves are then written as
-`AUTOSAVE1.SAV` through `AUTOSAVE5.SAV`. A launch file's value replaces the player's `AutoSaveInterval` ([spawn-ini](/formats/spawn-ini/#automatic-saves)).
+`AUTOSAVE1.SAV` through `AUTOSAVE5.SAV`. A launch file's value replaces the player's `AutoSaveInterval` ([spawn-ini](../manual/content/formats/spawn-ini.md#automatic-saves)).
 
 ## Choosing the player's country
 
