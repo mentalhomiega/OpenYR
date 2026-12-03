@@ -1,0 +1,13 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/mo-escrap-harvester-closed-in.txt -Mods MentalOmega -Map ESCRAP.MAP -Campaign -Width 1920 -Height 1080 -Seconds 200 -Uncapped -Filter "AUTOTEST   entergrid|Exception"
+; Needs the Mental Omega files in game\Mods\MentalOmega. In the Epsilon mission ESCRAP the computer's Chrono Miners (CMIN, United
+; States) never harvest: the ore field south of their walled base lies in the same movement zone, but the base's own hedgehogs
+; (CABARR01, owned by the United States) close every way out. Zones ignore structures (gamemd CellClass::Recalc_Passability, 0x483C80),
+; so the ore search (0x4DD0A0, 0x4DCE80) keeps picking that field, and a stationary structure of the miner's own house blocks it
+; (UnitClass::CanReach, 0x73F0A0), so every path search fails, as in gamemd.
+; Expected: the gate cell 84,44 and the cell 84,50 below the gate are "+" (reached), the hedgehog cell 84,51 is "7", and the ore
+; cell 89,49 is "." (enterable, not reached).
+1 detaillog 0
+200 entergrid CMIN 84 44 84 44
+200 entergrid CMIN 84 50 84 51
+200 entergrid CMIN 89 49 89 49
+201 quit
