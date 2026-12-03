@@ -261,6 +261,11 @@ RulesClass::RulesClass(void) :
 	IsNoQueueUpToEnter(false),
 	NoQueueUpToEnterBoardDistance(384),
 	IsAmphibiousEnter(false),
+	IsAttackMoveAggressive(false),
+	IsAttackMoveUpdateTarget(false),
+	IsAttackMoveIgnoreWeaponCheck(false),
+	AIAttackMoveTargetingDelay(-1),
+	PlayerAttackMoveTargetingDelay(-1),
 	IsCombatAlert(false),
 	CombatAlertDefault(-1),
 	IsCombatAlertIgnoreBuilding(true),
@@ -2403,6 +2408,15 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsNoQueueUpToEnter = ini.Get_Bool(GENERAL, "NoQueueUpToEnter", IsNoQueueUpToEnter);
 		NoQueueUpToEnterBoardDistance = ini.Get_Int(GENERAL, "NoQueueUpToEnter.BoardDistance", NoQueueUpToEnterBoardDistance);
 		IsAmphibiousEnter = ini.Get_Bool(GENERAL, "AmphibiousEnter", IsAmphibiousEnter);
+		IsAttackMoveAggressive = ini.Get_Bool(GENERAL, "AttackMove.Aggressive", IsAttackMoveAggressive);
+		IsAttackMoveUpdateTarget = ini.Get_Bool(GENERAL, "AttackMove.UpdateTarget", IsAttackMoveUpdateTarget);
+		IsAttackMoveIgnoreWeaponCheck = ini.Get_Bool(GENERAL, "AttackMove.IgnoreWeaponCheck", IsAttackMoveIgnoreWeaponCheck);
+		if (ini.Is_Present(GENERAL, "AIAttackMoveTargetingDelay")) {
+			AIAttackMoveTargetingDelay = std::max(0, ini.Get_Int(GENERAL, "AIAttackMoveTargetingDelay", 0));
+		}
+		if (ini.Is_Present(GENERAL, "PlayerAttackMoveTargetingDelay")) {
+			PlayerAttackMoveTargetingDelay = std::max(0, ini.Get_Int(GENERAL, "PlayerAttackMoveTargetingDelay", 0));
+		}
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
 		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
 		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
@@ -4132,6 +4146,11 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNoQueueUpToEnter);
 	stream.Serialize(NoQueueUpToEnterBoardDistance);
 	stream.Serialize(IsAmphibiousEnter);
+	stream.Serialize(IsAttackMoveAggressive);
+	stream.Serialize(IsAttackMoveUpdateTarget);
+	stream.Serialize(IsAttackMoveIgnoreWeaponCheck);
+	stream.Serialize(AIAttackMoveTargetingDelay);
+	stream.Serialize(PlayerAttackMoveTargetingDelay);
 	stream.Serialize(IsCombatAlert);
 	stream.Serialize(CombatAlertDefault);
 	stream.Serialize(IsCombatAlertIgnoreBuilding);

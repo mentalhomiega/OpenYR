@@ -14,7 +14,7 @@ The ticks in `phobos-tags.md` were checked against the code on 2026-11-28: 20 ro
 |---|---|---|
 | Phobos tags MO or Gedo use (rules, art, maps, `uimd.ini`) | 27 of 106 read (25%) | 98 of 106 (92%) |
 | Of those, in MO and Gedo rules and art, not maps or `uimd.ini` | 18 of 51 read (35%) | 46 of 51 (90%) |
-| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 600 of 2205 (27.2%) |
+| All rows of `phobos-tags.md` | 41 of 2204 ticked; 61 after the tick check (2.8%) | 611 of 2205 (27.7%) |
 
 The second line is what plain MO and the Gedo campaign need; the map keys come mostly from Gedo community maps.
 
@@ -62,6 +62,7 @@ The second line is what plain MO and the Gedo campaign need; the map keys come m
 | Exploding transports | the parity fix above and `Explodes.KillPassengers` (techno type and `[General]`) | regress `ivan-ifv-suicide` | not yet |
 | Passenger deletion | 15 of the 16 `PassengerDeletion.*` techno type keys; `DisplaySoylentOffset` is left (drawing) | unit `phobosrules`; autotest `phobos-passenger-deletion` | not yet |
 | Floating credit text | `TransactMoney` and `TransactMoney.Display`, `.Display.AtFirer`, `.Display.Houses`, `.Display.Offset` (warhead); `LaunchSW.DisplayMoney`, `.Houses`, `.Offset` (warhead); `DisplayIncome`, `.Delay`, `.Houses`, `.AllowAI` (`[AudioVisual]`), `DisplayIncome`, `.Delay`, `.Houses`, `.Offset` (building type); `DrainMoneyDisplay`, `.Houses`, `.OnTarget`, `.OnTarget.UseDisplayIncome` (`[AudioVisual]`), `DrainMoneyDisplay`, `.Houses`, `.Offset`, `.OnTarget`, `.OnTarget.UseDisplayIncome` (techno type); `PassengerDeletion.DisplaySoylentOffset` | autotests `phobos-floating-text`, `phobos-floating-income`, `phobos-passenger-deletion` | not yet |
+| Attack-move keys | `AttackMove.Aggressive`, `.UpdateTarget`, `AIAttackMoveTargetingDelay`, `PlayerAttackMoveTargetingDelay` (techno type and `[General]`), `AttackMove.Follow`, `.Follow.IncludeAir`, `.Follow.IfMindControlIsFull` (techno type), `AttackMove.IgnoreWeaponCheck` (`[General]`) | autotest `phobos-attackmove` | yes |
 
 None of these commits has been compiled yet, and no unit test or autotest has run; the autotests have no recorded logs under `regress/` yet.
 
@@ -113,6 +114,7 @@ Known differences from Phobos:
 - A moved effect keeps its duration and delays and is not attached again with the new object's own parameters; Phobos builds the new instance from its attach parameters and copies the state over.
 - `OpenTopped.UseTransportRangeModifiers` replaces the passenger's range modifiers with the transport's for every weapon of the passenger.
 - Floating credit text (`Add_Flying_Money`, `code/flyingtext.cpp`) shows to the local player only, as in Phobos, with the green and red colour schemes and a `+$` or `-$` prefix; Phobos takes the prefix from `CostLabel`, which this engine does not read. It is not saved, so a loaded game drops the texts on screen and the income not yet shown. `DisplayIncome` income comes from harvester unloads, slave returns, grinding, a unit sold at a repair bay and cash a spy steals; building `ProduceCashAmount` income keeps its Ares `ProduceCashDisplay` text, since Phobos does not route it through `DisplayIncome`. `TransactMoney` runs for projectile bursts only, like `LaunchSW`. `DrainMoneyDisplay` changes the text only: Phobos also lets a type set `DrainMoneyFrameDelay`, `DrainMoneyAmount` and `DrainAnimationType`, which this engine does not read. `TiberiumEater.Display` and the Phobos damage number hotkey are not read.
+- The attack-move keys apply to the engine's own attack-move, the `MISSION_ATTACK_MOVE` state machine in `FootClass::Do_MISSION_ATTACK_MOVE`, which stands in for gamemd's mega mission (`FootClass::UpdateAttackMove`, 0x4DF3A0); the code is in `code/attackmove.cpp`. A unit counts as attack-moving while that mission is queued, current or suspended. Differences from Phobos: the `UpdateTarget` range scan restarts the targeting timer, where Phobos scans again on every frame that finds no better target; the `Follow` leader search walks every techno, not the cells in range, so of two leaders at the same distance a different one can be picked; a follower leaves its attack-move at once, and one with no leader moves on to the destination as a plain move or attacks the ordered object. With `AttackMove.IgnoreWeaponCheck`, an unarmed unit on an attack-move to a place travels without scanning, and one ordered onto an object moves to it. Without a targeting delay, the attack-move scans on each pass of the mission as before; Phobos uses `NormalTargetingDelay` then. `AttackMove.StopWhenTargetAcquired` and `AttackMove.PursuitTarget`, Phobos's aliases of `ApproachTarget.StopWhenInRange` and `.PursuitTarget`, are not read, nor are those two keys.
 
 Findings outside the Phobos keys:
 

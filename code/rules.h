@@ -2658,6 +2658,14 @@ class RulesClass
 		int NoQueueUpToEnterBoardDistance;
 		bool IsAmphibiousEnter;
 
+		// AttackMove.Aggressive, AttackMove.UpdateTarget and the two attack-move targeting delays (Phobos), for types that do not
+		// set them; a delay of -1 is unset. AttackMove.IgnoreWeaponCheck lets an unarmed object take an attack-move order.
+		bool IsAttackMoveAggressive;
+		bool IsAttackMoveUpdateTarget;
+		bool IsAttackMoveIgnoreWeaponCheck;
+		int AIAttackMoveTargetingDelay;
+		int PlayerAttackMoveTargetingDelay;
+
 		bool IsCombatAlert;
 		int CombatAlertDefault;
 		bool IsCombatAlertIgnoreBuilding;
