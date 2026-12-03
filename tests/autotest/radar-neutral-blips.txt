@@ -1,0 +1,17 @@
+; Radar blips of Neutral buildings on XMP29U2 (no fog of war). The radarblip lines give, for each object of the type, whether
+; Is_Radar_Visible tracks it, whether its radar pixel is under the player's shroud, and which object the radar draws there
+; (blip 1 when it is this one). Gamemd's radar pixel plot (0x655C50) draws an object under shroud only for a player-controlled
+; house, and never draws an Insignificant object of a MultiplayPassive house unless the type is RadarVisible.
+; Expected: at frame 31 every oil derrick (CAOILD), the airport (CAAIRP) and the CATEXS06 houses read tracked 0 shrouded 1
+; drawn - (unexplored, so off the radar). After the reveal at frame 40, at frame 60 the derricks and the airport (RadarVisible)
+; read tracked 1 shrouded 0 blip 1, and the houses (Insignificant, not RadarVisible) read tracked 1 drawn - blip 0.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script tests/autotest/radar-neutral-blips.txt -Seconds 90 -Filter "AUTOTEST   radarblip|Exception"
+30 command CenterBase
+31 radarblip CAOILD
+31 radarblip CAAIRP
+31 radarblip CATEXS06
+40 reveal
+60 radarblip CAOILD
+60 radarblip CAAIRP
+60 radarblip CATEXS06
+61 quit

@@ -68,18 +68,23 @@ class RadarTrackingClass
 		TechnoClass * First(Point2D const & pixel) const;
 		TechnoClass * Last(Point2D const & pixel) const;
 
-		// The object the radar draws at a pixel when the pixel may be shrouded: under shroud only an object
-		// whose house the local player controls is drawn, so the first such object is returned instead.
+		// The first object at the pixel that the radar draws, or NULL. Under shroud only an object whose house the local
+		// player controls is drawn. A RadarInvisible object of a house not allied to the player, and an Insignificant
+		// object of a MultiplayPassive house that is not RadarVisible, are never drawn (gamemd's radar pixel plot, 0x655C50).
 		TechnoClass * First_Drawn(Point2D const & pixel, bool shrouded) const;
 
 		void Clear(void) { Blips.clear(); }
 
-		// Visits each occupied pixel once, with the object the radar draws on it.
+		// Visits each pixel that shows an object once, with the object the radar draws on it, as First_Drawn picks it outside shroud.
 		template<typename T>
 		void For_Each_Pixel(T visit) const
 		{
 			for (auto const & [pixel, objects] : Blips) {
-				visit(Point2D(pixel.first, pixel.second), objects.front());
+				Point2D const point(pixel.first, pixel.second);
+				TechnoClass * drawn = First_Drawn(point, false);
+				if (drawn != NULL) {
+					visit(point, drawn);
+				}
 			}
 		}
 
@@ -164,6 +169,8 @@ class RadarClass: public DisplayClass
 		void Reset_Radar(void);
 		void Clear_Radar(void);
 		void Plot_Radar_Pixel(Point2D const & point);
+		bool Is_Radar_Pixel_Shrouded(Point2D const & point);
+		TechnoClass * Radar_Blip_At(Point2D const & point);
 		void Render_Tracked_Objects(void);
 		void Radar_Pixel(Point2D const & point);
 

@@ -1573,9 +1573,17 @@ TechnoClass * RadarTrackingClass::First_Drawn(Point2D const & pixel, bool shroud
 		return(NULL);
 	}
 	for (TechnoClass * object : found->second) {
-		if (!shrouded || object->House->Is_Player_Control()) {
-			return(object);
+		TechnoTypeClass const * type = object->TClass;
+		if (shrouded && !object->House->Is_Player_Control()) {
+			continue;
 		}
+		if (type->IsStealthy && (PlayerPtr == NULL || !PlayerPtr->Is_Ally(object))) {
+			continue;
+		}
+		if (type->IsInsignificant && !type->IsRadarVisible && object->House->Class->IsMultiplayPassive) {
+			continue;
+		}
+		return(object);
 	}
 	return(NULL);
 }
@@ -1659,6 +1667,26 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 }
 
 
+/// <summary>
+/// Whether the cell under a radar pixel is shrouded for the local player. Without a game window nothing counts as shrouded.
+/// </summary>
+bool RadarClass::Is_Radar_Pixel_Shrouded(Point2D const & point)
+{
+	Coord coord = Radar_Pixel_To_Cell(point);
+	coord.Z = Map.Get_Height_GL(coord);
+	return(MainWindow && Map.Is_Shrouded(coord));
+}
+
+
+/// <summary>
+/// The object whose blip the radar draws at a pixel, or NULL when the pixel shows the ground or the shroud.
+/// </summary>
+TechnoClass * RadarClass::Radar_Blip_At(Point2D const & point)
+{
+	return(RadarTracking.First_Drawn(point, Is_Radar_Pixel_Shrouded(point)));
+}
+
+
 /***********************************************************************************************
  * RadarClass::Plot_Radar_Pixel -- Updates the radar map with a terrain pixel.                 *
  *                                                                                             *
@@ -1687,11 +1715,7 @@ void RadarClass::Plot_Radar_Pixel(Point2D const & point)
 {
 	if (PlayerPtr != NULL && RadarSurface->Get_Rect().Is_Point_Within(point)) {
 
-		Coord coord = Radar_Pixel_To_Cell(point);
-		coord.Z = Map.Get_Height_GL(coord);
-		bool shadow	= (MainWindow && Map.Is_Shrouded(coord));
-
-		// Gamemd's radar pixel plot (0x655C50) draws an object under shroud only when its house is player-controlled.
+		bool shadow = Is_Radar_Pixel_Shrouded(point);
 		TechnoClass *tech = RadarTracking.First_Drawn(point, shadow);
 
 		if (tech != NULL) {
