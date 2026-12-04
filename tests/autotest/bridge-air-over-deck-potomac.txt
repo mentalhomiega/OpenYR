@@ -2,9 +2,10 @@
 ; at 84,49 and a Kirov (ZEP) to fly to it. gamemd keeps a landed jumpjet on the deck's AltObject list (OnBridge set,
 ; deck height) and drops it with the deck when the cell is destroyed (0x47DD70, ObjectClass::DropAsBomb 0x5F4160); an
 ; aircraft in flight is on neither list and is not touched. The deck then takes two weapon hits (bridgehit).
-; Expected: the Rocketeer stops at 84,49 with onbridge 1 at z 624 and agl 0, and the Kirov flies in at agl 750, well
-; above the deck. After the second hit (bridgedecks left 5) the Rocketeer reads
-; falling 1 with onbridge 0 and is gone by frame 500; the Kirov is still alive at full strength (2000).
+; A Rocketeer (HoverAttack=yes) flies every trip and hovers where it arrives, so it never stands on the deck.
+; Expected: the Rocketeer hovers over 84,49 at agl 916 (500 above the deck, onbridge 0, on Move) and the Kirov flies in, well
+; above the deck. After the second hit (bridgedecks left 5) neither is touched: the Rocketeer reads falling 0 and both are
+; still alive at full strength. Before the Rocketeer flew short trips it walked onto the deck and fell with it.
 ; Run: scripts/run_autotest.ps1 -Script tests/autotest/bridge-air-over-deck-potomac.txt -Build agent30 -Map Potomac.mmx -Seconds 200 -Filter "AUTOTEST( +(bridgeobj|bridgehit|bridgedecks)| wait)|Exception"
 30 reveal
 31 view 84 49
