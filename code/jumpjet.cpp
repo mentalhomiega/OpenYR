@@ -234,7 +234,11 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 		// The hold flag is set only after the carrier's first destination is assigned, so the holder link is read as well.
 		bool const held = LinkedTo->IsAttackedByLocomotor || LinkedTo->LocomotorSource != NULL || LinkedTo->RTTI == RTTI_AIRCRAFT;
 		SpeedType const speed = held ? SPEED_HOVER : LinkedTo->TClass->Speed;
-		Cell cell = Map.Nearby_Location(to.As_Cell(), speed, -1, MZONE_FLYER, Map[to].IsUnderBridge);
+		// A vehicle that does not hover as a balloon keeps off the cells under a bridge and ignores the bridge flag of its destination;
+		// soldiers, aircraft and BalloonHover vehicles allow them and follow the flag (gamemd 0x54B25D to 0x54B36A).
+		bool const plain_vehicle = LinkedTo->RTTI == RTTI_UNIT && !LinkedTo->TClass->IsBalloonHover;
+		bool const under_bridge = !plain_vehicle && Map[to].IsUnderBridge;
+		Cell cell = Map.Nearby_Location(to.As_Cell(), speed, -1, MZONE_FLYER, under_bridge, Point2D(1, 1), false, false, false, !plain_vehicle);
 		Coord free = Closest_Free_Spot(cell);
 		if (free != COORD_NONE) {
 			HeadToCoord = free;
