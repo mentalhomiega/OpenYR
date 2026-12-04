@@ -18,6 +18,7 @@
 #include "_surface.h"
 #include "_tactica.h"
 #include "_zbuffer.h"
+#include "armortypes.h"
 #include "autotest.h"
 #include "dbgprint.h"
 #include "ccrand.h"
@@ -1096,7 +1097,10 @@ void WaveClass::AI(void)
 			if (!IsActive) {
 				return;
 			}
-			Ambient_Damage_Cells();
+			// gamemd's magnetron deals no AmbientDamage; only Ares rules add it.
+			if (Are_Ares_Rules()) {
+				Ambient_Damage_Cells();
+			}
 			WaveEC -= 1;
 			if (WaveEC < 0) {
 				Delete_Me();
