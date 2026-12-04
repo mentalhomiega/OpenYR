@@ -1,7 +1,8 @@
 ; While Boris's airstrike recharges, a call he makes is refused, and the recharge cue shows it: "Boris: Charging..." in the
 ; messages and a steady red laser line from Boris to the target. His MiGs destroy the tech building at 46,36, and the recharge
-; runs from frame 394 to 494. At 400 he is ordered onto the house at 47,40; his flare lands at 401 and the log has
-; "AUTOTEST airstrike charging BORIS frame 401 ready 494 message Boris: Charging...". windowred C1 covers the line between Boris
+; runs from frame 385 to 485. At 400 he is ordered onto the house at 47,40; his flare lands at 401 and the log has
+; "AUTOTEST airstrike charging BORIS frame 401 ready 485 message Boris: Charging...". He keeps flaring the house and calls
+; the next strike at 521 ("AUTOTEST airstrike call BORIS frame 521"). windowred C1 covers the line between Boris
 ; and the house: reddish 107. C2 is taken after the overlay sets [AudioVisual] AirstrikeRechargeCue=no and has no line: reddish
 ; 79, the brick ground alone. gamemd shows neither cue.
 ; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-recharge-cue.txt -Country 8 -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST airstrike (call|charging|recharge)|AUTOTEST windowred|Exception" -Uncapped -StopAfterSteps

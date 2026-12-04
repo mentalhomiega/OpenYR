@@ -2,7 +2,7 @@
 ; marked structure is drawn whole in the LaserTargetColor tint and pulses, and loses the tint at once when the mark lifts,
 ; also where nothing else redraws it. The windowred steps read the view as the player sees it, without a full redraw: the
 ; house (rectangle A) and the office block (rectangle T) each hold a few hundred bright red pixels of brick and fire when
-; unmarked and several thousand while marked (A1 about 7600, T2 and T3 about 11600 to 12100). The airstrike lines show the
+; unmarked and several thousand while marked (A1 about 7600, T2 and T3 about 11600 to 13600). The airstrike lines show the
 ; office block's pulse stage and brightness while it is marked. Before the mark redrew the structure, A1, T2 and T3 stayed
 ; at the unmarked counts, and only parts of a structure that something else redrew took the tint, and kept it after the
 ; mark lifted. boris-airstrike-tint-soft.txt plays the same steps in software.
@@ -21,11 +21,11 @@
 151 windowred A1 230 265 110 105
 152 windowred T1 345 120 150 200
 160 strike BORIS 46 38
-175 windowred A2 230 265 110 105
-176 windowred T2 345 120 150 200
-200 airstrike CATEXS03
+215 windowred A2 230 265 110 105
+216 windowred T2 345 120 150 200
+220 airstrike CATEXS03
 240 airstrike CATEXS03
 241 windowred T3 345 120 150 200
-300 windowred T4 345 120 150 200
-301 windowred A3 230 265 110 105
-310 quit
+450 windowred T4 345 120 150 200
+451 windowred A3 230 265 110 105
+460 quit
