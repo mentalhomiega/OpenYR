@@ -1600,11 +1600,7 @@ bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead)
 			break;
 
 		case KILLDRIVER_OWNER_CIVILIAN:
-			for (int index = 0; owner == NULL && index < Houses.Count(); index++) {
-				if (Houses[index]->Class->Side == SIDE_CIVILIAN) {
-					owner = Houses[index];
-				}
-			}
+			owner = Civilian_House();
 			break;
 
 		default:

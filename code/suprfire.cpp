@@ -731,7 +731,7 @@ void SuperClass::Unit_Delivery(Cell const & cell) const
 	switch ((SuperRules::DeliverOwner)keys.DeliverOwnerMode) {
 		case SuperRules::DeliverOwner::Neutral: owner = Named_House("Neutral"); break;
 		case SuperRules::DeliverOwner::Special: owner = Named_House("Special"); break;
-		case SuperRules::DeliverOwner::Civilian: owner = Named_House("Civilian"); break;
+		case SuperRules::DeliverOwner::Civilian: owner = Civilian_House(); break;
 		case SuperRules::DeliverOwner::Invoker: break;
 	}
 	if (owner == NULL) {

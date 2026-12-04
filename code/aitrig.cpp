@@ -641,19 +641,14 @@ bool AITriggerTypeClass::Check_Super_Charged(HouseClass *house, SuperWeaponType 
 /// <summary>
 /// Checks how many of the condition object the civilian house has.
 /// This routine serves the civilian owns trigger condition. The civilian house is the first
-/// house in the house list whose country is on the civilian side, and its tally is measured
+/// house in the house list whose country is on the side named Civilian (gamemd looks the side up by name, 0x41ec90), and its tally is measured
 /// the same way as the house owns condition.
 /// </summary>
 /// <returns>bool; Does the civilian house's count satisfy the condition?</returns>
 bool AITriggerTypeClass::Check_Civilian_Owns(HouseClass *house, HouseClass *enemy)
 {
-	for (int index = 0; index < Houses.Count(); index++) {
-		HouseClass *civilian = Houses[index];
-		if (civilian != NULL && civilian->Class->Side == SIDE_CIVILIAN) {
-			return(Check_House_Owns(civilian, enemy));
-		}
-	}
-	return(false);
+	HouseClass * civilian = Civilian_House();
+	return(civilian != NULL && Check_House_Owns(civilian, enemy));
 }
 
 
