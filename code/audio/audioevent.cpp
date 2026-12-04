@@ -82,6 +82,7 @@ struct AudioEventPoolClass::EventClass {
 	unsigned Order;
 	AudioEventFate Refusal;       // why the last start attempt failed
 	bool Fresh;                   // asked for since the last Service
+	bool LimitHeld;               // QUEUE copy waiting for room under its type's Limit
 	uint8_t SoundIndex[AUDIO_MAX_SEQUENCE];   // the type's sound each sequence segment plays
 
 	bool Is_Live(void) const { return(State == AUDIO_EVENT_PENDING || State == AUDIO_EVENT_PLAYING || State == AUDIO_EVENT_GAP); }
@@ -420,38 +421,33 @@ static int Limit_Loudness(float type_volume, float request)
 }
 
 
-// Ranks the type's live copies and this request as gamemd's audio service does each pass (0x4041D0): loudest first, and
-// copies within a tenth of the type's volume of each other as equals. Among equals, a request made since the last service
-// goes after the copies already playing, or with INTERRUPT before them; without INTERRUPT it also goes before earlier
-// requests of the same pass. Whatever falls past the Limit is ended, or the request is refused when it falls there itself.
-bool AudioEventPoolClass::Enforce_Limit(EventClass & event)
+// Ranks the type's live copies as gamemd's audio service does each pass (0x4041D0): loudest first, and copies within a
+// tenth of the type's volume of each other as equals. Among equals, a request made since the last service goes after the
+// copies already playing, or with INTERRUPT before them; without INTERRUPT it also goes before earlier requests of the same
+// pass. Whatever falls past the Limit is ended: a copy that never started is refused, and one with QUEUE is held until
+// there is room. Waiting PREDELAY requests rank like any other.
+void AudioEventPoolClass::Rank_Copies(AudioEventTypeClass const & type, unsigned now)
 {
-	AudioEventTypeClass const * type = event.Type;
-	if (type == nullptr || type->Limit <= 0) {
-		return(true);
-	}
-
 	EventClass * copies[AUDIO_MAX_EVENTS];
 	int count = 0;
 	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
 		EventClass & other = Events[i];
-		if (&other == &event || (other.Is_Live() && other.Type == type && !other.Stolen)) {
+		if (other.Is_Live() && other.Type == &type && !other.Stolen && !other.LimitHeld) {
 			copies[count++] = &other;
 		}
 	}
 	std::sort(copies, copies + count, [](EventClass const * a, EventClass const * b) {return(a->Order < b->Order);});
 
-	int const tie = Limit_Loudness(type->Volume, 1.0f) / 10;
-	bool const interrupt = (type->Control & SOUND_CONTROL_INTERRUPT) != 0;
+	int const tie = Limit_Loudness(type.Volume, 1.0f) / 10;
+	bool const interrupt = (type.Control & SOUND_CONTROL_INTERRUPT) != 0;
 	EventClass * ranked[AUDIO_MAX_EVENTS];
 	int ranks = 0;
-	bool refused = false;
 	for (int c = 0; c < count; c++) {
 		EventClass * copy = copies[c];
-		int const loud = Limit_Loudness(type->Volume, copy->RequestVolume);
+		int const loud = Limit_Loudness(type.Volume, copy->RequestVolume);
 		int at = 0;
 		for (; at < ranks; at++) {
-			int const other = Limit_Loudness(type->Volume, ranked[at]->RequestVolume);
+			int const other = Limit_Loudness(type.Volume, ranked[at]->RequestVolume);
 			if (std::abs(other - loud) < tie) {
 				if (interrupt ? !ranked[at]->Fresh : ranked[at]->Fresh) {
 					break;
@@ -463,20 +459,34 @@ bool AudioEventPoolClass::Enforce_Limit(EventClass & event)
 		std::move_backward(ranked + at, ranked + ranks, ranked + ranks + 1);
 		ranked[at] = copy;
 		ranks++;
-		if (ranks > type->Limit) {
+		if (ranks > type.Limit) {
 			EventClass * last = ranked[--ranks];
-			if (last == &event) {
-				refused = true;
+			EventClass const * by = (last == copy) ? ranked[ranks - 1] : copy;
+			bool const unstarted = last->State == AUDIO_EVENT_PENDING && !last->AttackPlayed;
+			if (unstarted && (type.Control & SOUND_CONTROL_QUEUE) != 0) {
+				last->LimitHeld = true;
+				last->Queued = true;
+				last->QueuedSince = now;
+				Report(*last, AudioEventFate::QUEUED);
 			} else {
-				Kill(*last, AUDIO_STOP_RAMP_SECONDS, AudioEventFate::CUT_LIMIT, &event);
+				Kill(*last, AUDIO_STOP_RAMP_SECONDS, unstarted ? AudioEventFate::REFUSED_LIMIT : AudioEventFate::CUT_LIMIT, by);
 			}
 		}
 	}
-	if (refused) {
-		event.Refusal = AudioEventFate::REFUSED_LIMIT;
-		return(false);
+}
+
+
+// True when the type has fewer live copies than its Limit, not counting held ones.
+bool AudioEventPoolClass::Limit_Has_Room(EventClass const & event) const
+{
+	int copies = 0;
+	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
+		EventClass const & other = Events[i];
+		if (&other != &event && other.Is_Live() && other.Type == event.Type && !other.Stolen && !other.LimitHeld) {
+			copies++;
+		}
 	}
-	return(true);
+	return(copies < event.Type->Limit);
 }
 
 
@@ -649,9 +659,6 @@ bool AudioEventPoolClass::Issue(EventClass & event, bool attack, bool body, bool
 
 bool AudioEventPoolClass::Try_Start(EventClass & event)
 {
-	if (!Enforce_Limit(event)) {
-		return(false);
-	}
 	if (!Acquire_Voice(event)) {
 		return(false);
 	}
@@ -722,6 +729,10 @@ AudioHandle AudioEventPoolClass::Start(AudioEventTypeClass const & type, AudioGr
 	}
 
 	event->NextStart = LastNow;
+	if (type.Limit > 0) {
+		// The next Service ranks the request against its type's other copies before it starts.
+		return(AudioHandle::Make((unsigned)(event - Events), event->Generation));
+	}
 	if (!Try_Start(*event)) {
 		if (type.Control & SOUND_CONTROL_QUEUE) {
 			event->Queued = true;
@@ -888,6 +899,19 @@ void AudioEventPoolClass::Service(unsigned now)
 	}
 	LastNow = now;
 	Reap_Voices(now);
+
+	AudioEventTypeClass const * ranked[AUDIO_MAX_EVENTS];
+	int ranked_count = 0;
+	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
+		EventClass const & event = Events[i];
+		if (!event.Fresh || !event.Is_Live() || event.Stolen || event.Type == nullptr || event.Type->Limit <= 0) {
+			continue;
+		}
+		if (std::find(ranked, ranked + ranked_count, event.Type) == ranked + ranked_count) {
+			ranked[ranked_count++] = event.Type;
+			Rank_Copies(*event.Type, now);
+		}
+	}
 	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
 		Events[i].Fresh = false;
 	}
@@ -910,7 +934,24 @@ void AudioEventPoolClass::Service(unsigned now)
 				continue;
 			}
 
+			if (event.LimitHeld) {
+				if (!Limit_Has_Room(event)) {
+					if (now - event.QueuedSince >= QUEUE_WAIT_MS) {
+						Report(event, AudioEventFate::REFUSED_LIMIT);
+						Finish(event);
+					}
+					continue;
+				}
+				event.LimitHeld = false;
+			}
 			if (!Try_Start(event)) {
+				bool const first_try = event.State == AUDIO_EVENT_PENDING && !event.AttackPlayed && !event.Queued;
+				if (first_try && event.Type != nullptr && (event.Type->Control & SOUND_CONTROL_QUEUE) != 0) {
+					event.Queued = true;
+					event.QueuedSince = now;
+					Report(event, AudioEventFate::QUEUED);
+					continue;
+				}
 				if (event.Queued && now - event.QueuedSince < QUEUE_WAIT_MS) {
 					continue;
 				}

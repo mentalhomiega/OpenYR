@@ -259,7 +259,8 @@ class AudioEventPoolClass
 		bool Push_Pan(EventClass & event, float ramp);
 		void Send_Volume(EventClass & event, float volume, float ramp);
 		void Send_Pan(EventClass & event, float pan, float ramp);
-		bool Enforce_Limit(EventClass & event);
+		void Rank_Copies(AudioEventTypeClass const & type, unsigned now);
+		bool Limit_Has_Room(EventClass const & event) const;
 		bool Own_Unit_Voice_Budget(AudioGroupType group) const;
 		bool Acquire_Voice(EventClass & event);
 		bool Issue(EventClass & event, bool attack, bool body, bool decay);
