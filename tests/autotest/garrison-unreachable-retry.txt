@@ -1,0 +1,57 @@
+; A computer team's garrison step sends each occupier soldier to the nearest garrisonable structure by distance only (FootClass::GarrisonStructure
+; 0x4DFE00). Here the only house is walled in, so the walk to it fails: Basic_Path drops the destination and queues Area Guard (FootClass::UpdatePathfinding
+; 0x4D3920 queues Area_Guard), the Area Guard mission looks again (FootClass::Mission_AreaGuard 0x4D6AA0 while ShouldGarrisonStructure is set) and
+; GarrisonStructure sets the same destination and the Capture mission again. This test measures that cycle: it does not assert a rate.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/garrison-unreachable-retry.txt -Seconds 120 -Filter "AUTOTEST   where|looks again|Exception"
+; Expected: each of the three E2 logs one "looks again ... CAHSE02 at 60,42" line per game frame from frame 112 to the end (3297 lines up to frame 1210).
+30 reveal
+31 wall GAWALL 57 39
+32 wall GAWALL 57 47
+33 wall GAWALL 58 39
+34 wall GAWALL 58 47
+35 wall GAWALL 59 39
+36 wall GAWALL 59 47
+37 wall GAWALL 60 39
+38 wall GAWALL 60 47
+39 wall GAWALL 61 39
+40 wall GAWALL 61 47
+41 wall GAWALL 62 39
+42 wall GAWALL 62 47
+43 wall GAWALL 63 39
+44 wall GAWALL 63 47
+45 wall GAWALL 64 39
+46 wall GAWALL 64 47
+47 wall GAWALL 65 39
+48 wall GAWALL 65 47
+49 wall GAWALL 57 40
+50 wall GAWALL 65 40
+51 wall GAWALL 57 41
+52 wall GAWALL 65 41
+53 wall GAWALL 57 42
+54 wall GAWALL 65 42
+55 wall GAWALL 57 43
+56 wall GAWALL 65 43
+57 wall GAWALL 57 44
+58 wall GAWALL 65 44
+59 wall GAWALL 57 45
+60 wall GAWALL 65 45
+61 wall GAWALL 57 46
+62 wall GAWALL 65 46
+60 neutral CAHSE02 60 42
+61 enemy E2 54 40
+62 enemy E2 54 41
+63 enemy E2 54 42
+100 teamini garrison-team-overflow.ini
+110 team TSTGART
+200 where E2 200
+300 where E2 300
+400 where E2 400
+500 where E2 500
+600 where E2 600
+700 where E2 700
+800 where E2 800
+900 where E2 900
+1000 where E2 1000
+1100 where E2 1100
+1200 where E2 1200
+1210 quit
