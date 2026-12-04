@@ -4600,6 +4600,55 @@ ApplyDamage:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+ApproachTarget.PursuitTarget:
+  key: ApproachTarget.PursuitTarget
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsApproachPursuit
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+ApproachTarget.StopWhenInRange:
+  key: ApproachTarget.StopWhenInRange
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.ApproachStopWhenInRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsApproachTargetStopWhenInRange
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 ApproachTargetResetMultiplier:
   key: ApproachTargetResetMultiplier
   scopes:
@@ -6585,6 +6634,55 @@ AttackMove.IgnoreWeaponCheck:
       default_candidate: 'no'
       declared_in: RulesClass
       member: IsAttackMoveIgnoreWeaponCheck
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+AttackMove.PursuitTarget:
+  key: AttackMove.PursuitTarget
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: rules.IsApproachPursuit
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+AttackMove.StopWhenTargetAcquired:
+  key: AttackMove.StopWhenTargetAcquired
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: rules.ApproachStopWhenInRange
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsApproachTargetStopWhenInRange
       source: code/rules.cpp
       guard: null
     level: RulesClass

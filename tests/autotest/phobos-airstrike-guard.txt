@@ -1,0 +1,48 @@
+; Aircraft with ExtendedAircraftMissions that fly in an airstrike are left to the stock guard missions (Phobos's hooks at 0x41A5C7
+; and 0x41A96C skip them). The mod in tests/autotest/phobos-aircraft-attackmove sets ExtendedAircraftMissions=yes and Ammo=4 on the
+; Harrier (ORCA). As in phobos-aircraft-areaguard-return.txt, a Harrier is granted beside an airfield, lands, and gets an area guard
+; order on 50,45 with an enemy Conscript (E2) at 49,45, but the Harrier is first linked as an airstrike plane of the player's power
+; plant (link airstrike:GAPOWR:ORCA at frame 405).
+; Expected: the Harrier takes the stock area guard: on reaching 50,45 it goes to the airfield (Enter) with all 4 rounds, and
+; it never attacks the Conscript or circles over the cell. Without the link (phobos-aircraft-areaguard-return) it hunts the
+; Conscript and goes back on Area Guard with nav 50,45.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/phobos-airstrike-guard.txt -Mods src-agent32/tests/autotest/phobos-aircraft-attackmove -Width 640 -Height 480 -Seconds 300 -Filter "AUTOTEST   (where ORCA|where E2|clickcell|aircraft ORCA|link)|Exception"
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAPOWR 56 43
+302 own GAAIRC 60 40
+310 grantunit ORCA 60 45
+318 spawn E2 49 45
+320 reveal
+330 view 50 45
+400 where ORCA
+410 hold 17
+411 hold 18
+405 link airstrike:GAPOWR:ORCA
+412 clickcell ORCA 50 45
+413 release 18
+414 release 17
+430 where ORCA
+460 where ORCA
+490 where ORCA
+520 where ORCA
+550 where ORCA
+551 dump
+580 where ORCA
+610 where ORCA
+640 where ORCA
+641 dump
+670 where ORCA
+700 spawn E2 51 45
+730 where ORCA
+760 where ORCA
+800 where ORCA
+840 where ORCA
+841 dump
+880 where ORCA
+920 where ORCA
+921 where E2
+922 dump
+960 quit

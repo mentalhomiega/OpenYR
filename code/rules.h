@@ -2671,6 +2671,9 @@ class RulesClass
 		bool IsAttackMoveAggressive;
 		bool IsAttackMoveUpdateTarget;
 		bool IsAttackMoveIgnoreWeaponCheck;
+
+		// ApproachTarget.StopWhenInRange (Phobos), for types that do not set it.
+		bool IsApproachTargetStopWhenInRange;
 		int AIAttackMoveTargetingDelay;
 		int PlayerAttackMoveTargetingDelay;
 

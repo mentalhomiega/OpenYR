@@ -672,6 +672,8 @@ class FootClass : public TechnoClass
 		bool In_Auxiliary_Search_Range(AbstractClass * target) const;
 		bool Attack_Move_Drops_Target(void);
 		bool Attack_Move_Follow(void);
+		bool Approach_Stops_When_In_Range(void) const;
+		void Approach_Target_Stop_When_In_Range(bool in_range);
 		virtual int Do_MISSION_CAPTURE(void) override;
 		virtual int Do_MISSION_ATTACK(void) override;
 		void Hover_Attack_Lift_Off(void);

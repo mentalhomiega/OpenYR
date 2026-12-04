@@ -22,6 +22,12 @@ struct AttackMoveRules
 	int AITargetingDelay = -1;
 	int PlayerTargetingDelay = -1;
 
+	// ApproachTarget.StopWhenInRange (also read as AttackMove.StopWhenTargetAcquired): 1 or 0 when set, -1 for the [General] value.
+	int ApproachStopWhenInRange = -1;
+
+	// ApproachTarget.PursuitTarget (also read as AttackMove.PursuitTarget): approach the target itself, not a spot at weapon range.
+	bool IsApproachPursuit = false;
+
 	template<class STREAM>
 	void Serialize(STREAM & stream)
 	{
@@ -32,5 +38,7 @@ struct AttackMoveRules
 		stream.Serialize(IsFollowIfMindControlIsFull);
 		stream.Serialize(AITargetingDelay);
 		stream.Serialize(PlayerTargetingDelay);
+		stream.Serialize(ApproachStopWhenInRange);
+		stream.Serialize(IsApproachPursuit);
 	}
 };

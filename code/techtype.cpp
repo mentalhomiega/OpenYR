@@ -1548,6 +1548,16 @@ void TechnoTypeClass::Read_Attack_Move_INI(CCINIClass const & ini)
 	if (ini.Is_Present(Name(), "PlayerAttackMoveTargetingDelay")) {
 		rules.PlayerTargetingDelay = std::max(0, ini.Get_Int(Name(), "PlayerAttackMoveTargetingDelay", 0));
 	}
+
+	// The AttackMove.* names are Phobos's older aliases of the ApproachTarget.* keys; the newer name wins when both are set.
+	if (ini.Is_Present(Name(), "AttackMove.StopWhenTargetAcquired")) {
+		rules.ApproachStopWhenInRange = ini.Get_Bool(Name(), "AttackMove.StopWhenTargetAcquired", false) ? 1 : 0;
+	}
+	if (ini.Is_Present(Name(), "ApproachTarget.StopWhenInRange")) {
+		rules.ApproachStopWhenInRange = ini.Get_Bool(Name(), "ApproachTarget.StopWhenInRange", false) ? 1 : 0;
+	}
+	rules.IsApproachPursuit = ini.Get_Bool(Name(), "AttackMove.PursuitTarget", rules.IsApproachPursuit);
+	rules.IsApproachPursuit = ini.Get_Bool(Name(), "ApproachTarget.PursuitTarget", rules.IsApproachPursuit);
 }
 
 
