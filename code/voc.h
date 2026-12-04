@@ -72,6 +72,23 @@ AudioHandle Voice_Sound_Effect(VocType voc, float volume = 1.0f);
 // comes back, and without its attack.
 AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
 
+// Asks for the placed sound each tick, as Play_If_In_Range does, except that a sound the mixer refused or cut
+// as soon as it started waits RETRY_TICKS before it is asked for again. Keep one per placed sound.
+class PlacedSoundRetry
+{
+	public:
+		enum { RETRY_TICKS = 8 };
+
+		AudioHandle Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
+		void Reset(void) { *this = PlacedSoundRetry(); }
+
+	private:
+		enum { NOT_STARTED = -1000000 };
+
+		int StartFrame = NOT_STARTED;
+		int RetryFrame = 0;
+};
+
 // Re-aims a sound that follows an object at coord with Play_If_In_Range, and logs the place when
 // sound logging is on. An endless loop that has ended starts again without its attack; a one-shot stays ended
 // (AudioController::PlayEvent, 0x750D40).
@@ -83,6 +100,9 @@ AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * h
 
 // Does the sound loop until it is stopped?
 bool Voc_Never_Ends(VocType voc);
+
+// Is a sound of this type loud enough to hear at the place?
+bool Voc_Audible_At(VocType voc, Coord const & coord);
 
 // The level, 0..1, a sound of this type has at the place, and its pan.
 float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & type, int & pan);

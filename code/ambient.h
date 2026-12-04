@@ -15,7 +15,7 @@
 #pragma once
 
 #include "audio/audiohandle.h"
-#include "voc.hh"
+#include "voc.h"
 
 class ObjectClass;
 class SaveStreamClass;
@@ -47,6 +47,7 @@ class AmbientSoundTable
 			VocType Voc = VOC_NONE;
 			AudioHandle Handle;
 			bool Started = false;
+			PlacedSoundRetry Retry;
 		};
 
 		int Find(ObjectClass const * object) const;

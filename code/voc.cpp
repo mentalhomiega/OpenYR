@@ -71,6 +71,7 @@ struct StaticSoundItem {
 	Coord Position;
 	VocType Voc = VOC_NONE;
 	int Type = 0;
+	PlacedSoundRetry Retry;
 };
 
 StaticSoundItem _statics[STATIC_SOUND_MAX];
@@ -84,6 +85,7 @@ void Free_Static(StaticSoundItem & item)
 	item.Handle.Clear();
 	item.Voc = VOC_NONE;
 	item.Type = 0;
+	item.Retry.Reset();
 }
 
 
@@ -94,7 +96,7 @@ void Static_Sounds_AI(void)
 		if (item.Voc == VOC_NONE) {
 			continue;
 		}
-		Play_If_In_Range(item.Voc, item.Position, &item.Handle);
+		item.Retry.Play(item.Voc, item.Position, &item.Handle);
 		if (!item.Handle.Is_Valid() && item.Voc < Vocs.Count() && !Vocs[item.Voc]->Type_Data().Never_Ends()) {
 			Free_Static(item);
 		}
@@ -426,6 +428,16 @@ bool Voc_Never_Ends(VocType voc)
 }
 
 
+bool Voc_Audible_At(VocType voc, Coord const & coord)
+{
+	if (voc == VOC_NONE || voc >= Vocs.Count()) {
+		return(false);
+	}
+	int pan;
+	return(Calculate_Volume_And_Pan(coord, Vocs[voc]->Type_Data(), pan) > 0.0f);
+}
+
+
 void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
 {
 	if (LogSoundEffects) {
@@ -470,6 +482,33 @@ AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * han
 }
 
 
+AudioHandle PlacedSoundRetry::Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start)
+{
+	if (handle == nullptr) {
+		return(AudioHandle());
+	}
+	bool const live = handle->Is_Valid();
+	if (!live) {
+		if (Frame < RetryFrame) {
+			return(AudioHandle());
+		}
+		// A refusal or a cut for lack of voices shows a tick after the request.
+		if (Frame - StartFrame <= 1) {
+			StartFrame = NOT_STARTED;
+			RetryFrame = Frame + RETRY_TICKS;
+			return(AudioHandle());
+		}
+	}
+	Play_If_In_Range(voc, coord, handle, start);
+	if (handle->Is_Valid()) {
+		StartFrame = live ? StartFrame : Frame;
+	} else if (Voc_Audible_At(voc, coord)) {
+		RetryFrame = Frame + RETRY_TICKS;
+	}
+	return(*handle);
+}
+
+
 AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
 {
 	if (handle != nullptr && voc != VOC_NONE && voc < Vocs.Count() && handle->Is_Valid() && handle->Type() != &Vocs[voc]->Type_Data()) {
@@ -492,6 +531,7 @@ void Static_Sound(VocType voc, Coord const & coord, int type)
 			item.Position = coord;
 			item.Type = type;
 			item.Handle.Clear();
+			item.Retry.Reset();
 			Play_If_In_Range(voc, coord, &item.Handle, true);
 			if (!item.Handle.Is_Valid() && !Vocs[voc]->Type_Data().Never_Ends()) {
 				Free_Static(item);
@@ -565,6 +605,7 @@ void Static_Sounds_Serialize(SaveStreamClass & stream)
 		if (stream.Is_Loading()) {
 			item.Voc = (VocType)voc;
 			item.Handle.Clear();
+			item.Retry.Reset();
 		}
 		written++;
 	}
