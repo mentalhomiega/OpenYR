@@ -1,0 +1,10 @@
+; A save written by a 32-bit build loads in the 64-bit build and plays on as the 32-bit game did. Copy the
+; QUICKSAVE_SKIRMISH.SAV that save-x86-write.txt wrote into the Saved Games folder of the run's user folder first. The log must
+; have "LOADING GAME [QUICKSAVE_SKIRMISH.SAV]" and "... Complete", and its 31 "AUTOTEST hash" lines (frames 601 to 1500) must
+; equal those of the 32-bit run that wrote the save. They did on 2026-12-04 with the save of a 32-bit build of that day.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent33 -Script tests/platform/load-x86-save.txt -Map XMP08T2.MAP -AIPlayers 3 -AICountries 5,5,5 -Width 1280 -Height 720 -Seconds 300 -Uncapped -Filter "AUTOTEST hash|SAVING GAME|LOADING GAME|Exception"
+1 detaillog 0
+5 command QuickLoad
+601 hash 30
+1500 log BENCH_END
+1501 quit
