@@ -443,6 +443,12 @@ class TechnoClass :	public RadioClass,
 		AbstractClass * ArchivedTarget;
 
 		/*
+		**	The structure this object is queued up to enter, because it was busy with another's radio link when the order came
+		**	(TechnoClass::QueueUpToEnter). A search for a structure to enter skips it.
+		*/
+		TechnoClass * QueueUpToEnter;
+
+		/*
 		**	This is the house that the unit belongs to.
 		*/
 		HouseClass * House;

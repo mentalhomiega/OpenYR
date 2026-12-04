@@ -290,6 +290,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IdleTimer(0),
 	SpiedBy(),
 	ArchivedTarget(NULL),
+	QueueUpToEnter(NULL),
 	House(house),
 	Cloak(UNCLOAKED),
 	TarCom(NULL),
@@ -10305,6 +10306,9 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 	if (OldTeam == target) {
 		OldTeam = NULL;
 	}
+	if (all && QueueUpToEnter == target) {
+		QueueUpToEnter = NULL;
+	}
 
 	// The managers this object owns name it as their owner; its own departure from the map leaves them intact.
 	if (all && target != this) {
@@ -12892,6 +12896,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SpiedBy);
 	stream.Serialize(Group);
 	stream.Serialize(ArchivedTarget);
+	stream.Serialize(QueueUpToEnter);
 	stream.Serialize(House);
 	stream.Serialize(Cloak);
 	stream.Serialize(CloakingDevice);

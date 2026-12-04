@@ -1508,6 +1508,7 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 // TCTCTC -- call for an update from the transport to get a good rendezvous position.
 
 					if (techno->RTTI == RTTI_BUILDING) {
+						QueueUpToEnter = target != NULL && target->What_Am_I() == RTTI_BUILDING ? (TechnoClass *)target : NULL;
 						ArchiveTarget = NULL;
 						target = NULL;
 					} else {
