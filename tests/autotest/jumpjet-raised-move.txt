@@ -1,0 +1,18 @@
+; Jump jet vehicles ordered onto a raised plateau of Hills (the cells around 54..57, 31..33 stand at height 10, ringed by cliffs at height 6 and ground at 2).
+; gamemd's jump jet locomotor picks the landing cell with MapClass::NearByLocation (0x56DC20) and then keeps the first radius that holds a cell
+; whose ground-level screen position falls on its own cell (the NearByLocation visibility test, FUN_006D6410). The z=0 point of a raised cell
+; is hidden behind the cliff in front of it, so the search widens until it reaches ground that is visible, and the unit lands several cells from the clicked cell.
+; We port both routines as they are, so the Rocketeer (ordered to 56,32) and the Siege Chopper (ordered to 56,33) end on the same cells as gamemd does, 61,32 and 61,33, hovering there.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/jumpjet-raised-move.txt -Map Hills.mmx -Seconds 90 -Filter "AUTOTEST   (where|entergrid|height)|Exception"
+30 command CenterBase
+35 reveal
+40 own JUMPJET 41 40
+41 own SCHP 43 36
+45 entergrid SCHP 50 28 62 36 at 43 36 height
+60 order JUMPJET 56 32
+61 order SCHP 56 33
+500 where JUMPJET
+500 where SCHP
+501 heights JUMPJET
+501 heights SCHP
+502 quit
