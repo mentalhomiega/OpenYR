@@ -715,6 +715,7 @@ class BuildingClass : public TechnoClass
 		bool Pass_Damage_To_Occupant(int damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass * sourcehouse);
 		void Grind(FootClass * object);
 		bool Can_Absorb(FootClass const * object) const;
+		bool Has_Absorb_Room(FootClass const * object) const;
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
 		bool Release_Absorbed(void);
@@ -727,6 +728,7 @@ class BuildingClass : public TechnoClass
 		CargoClass const & Held_Cargo(void) const;
 		void Release_Tunnel_On_Loss(TechnoClass * source, bool sold);
 		bool Can_Bunker(FootClass const * object) const;
+		static bool Is_Bunkerable(FootClass const * object);
 		bool Blocks_Cell(CellClass const * cell) const;
 		void Update_Bunker(void);
 		void Bunker_Down(void);

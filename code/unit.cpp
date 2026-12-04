@@ -2666,7 +2666,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 
 		if (Mission == MISSION_ENTER && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 			BuildingClass * grinder = (BuildingClass *)NavCom;
-			if (grinder->Class->IsGrinding && grinder->House == House && Get_Cell_Ptr()->Cell_Building() == grinder) {
+			if (grinder->Class->IsGrinding && House->Is_Ally(grinder) && Get_Cell_Ptr()->Cell_Building() == grinder) {
 				grinder->Grind(this);
 				return;
 			}
@@ -5298,7 +5298,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 
 	// A Bunkerable vehicle may enter its owner's empty bunker.
 	BuildingClass const * bunker = object != NULL && object->RTTI == RTTI_BUILDING ? (BuildingClass const *)object : NULL;
-	if (bunker != NULL && bunker->Class->IsBunker && bunker->House == House && House->Is_Player_Control() && BunkerLinkedItem != bunker) {
+	if (bunker != NULL && bunker->Class->IsBunker && House->Is_Ally(bunker) && House->Is_Player_Control() && BunkerLinkedItem != bunker) {
 		action = bunker->Can_Bunker(this) ? ACTION_ENTER : ACTION_NO_ENTER;
 	}
 
@@ -5309,7 +5309,8 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 	*/
 	if (House->Is_Player_Control() && techno != NULL && techno->House->Is_Ally(this) && House->Is_Ally(techno->House)) {
 		if (object->RTTI == RTTI_BUILDING && ((UnitClass *)this)->Transmit_Message(RADIO_CAN_LOAD, (TechnoClass*)object) == RADIO_ROGER) {
-			action = ACTION_ENTER;
+			// An aircraft never enters a structure by the ground cursor (UnitClass::MouseOverObject, 0x73FD50).
+			action = TClass->MZone == MZONE_FLYER ? ACTION_NO_ENTER : ACTION_ENTER;
 		}
 	}
 

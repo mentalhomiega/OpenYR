@@ -1,0 +1,18 @@
+; A hospital (CAHOSP, Hospital=yes through the hospital-rules mod) heals a wounded soldier; a second soldier asks it RADIO_CAN_LOAD while it is
+; on the Repair mission. gamemd's BuildingClass::ReceiveCommand (0x43C2D0) answers a soldier Roger when it has ammo and is neither a mind controller
+; nor mind controlled, with no condition on the structure's mission (a busy hospital refuses by having no free link, which the first lines of the
+; answer test). We had an extra "mission is not Repair" condition, which is gone.
+; Run: scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/canload-hospital-busy.txt -Map XMP29U2.MAP -Seconds 90 -Mods src-agent25/tests/autotest/hospital-rules -Filter "AUTOTEST canload|AUTOTEST   canload|AUTOTEST   where CAHOSP|Exception"
+; Expected: the idle hospital answers both soldiers roger (frame 100); the soldier left outside (hurt E1 wounds both, one enters) is answered negative at frames 200 and 260 because the dock is taken.
+30 command CenterBase
+35 reveal
+40 own CAHOSP 60 44
+41 own E1 62 44
+42 own E1 62 46
+100 canload E1 60 44
+110 hurt E1 5
+120 enter E1 60 44
+200 canload E1 60 44
+200 where CAHOSP
+260 canload E1 60 44
+261 quit
