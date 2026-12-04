@@ -141,8 +141,6 @@
 #include <algorithm>
 
 
-static OverlayType Tiberium_Overlay_Here(CellClass const & cell, TiberiumClass const & tiberium);
-
 
 /// <summary>
 /// Fetches the ground height at a point within this cell.
@@ -458,32 +456,9 @@ RGBClass CellClass::Cell_Color(void) const
 			return(shape->Get_Color(OverlayData));
 		}
 
-		/*
-		 * Tiberium present in this cell. Pick the overlay shape for the tiberium type
-		 * (taking ramp/variety into account) and use its palette color. A cell whose overlay is a
-		 * second or third tiberium overlay swaps green and blue.
-		 */
-		TiberiumType tib = Tiberium_Type_Here();
-		if (tib != TIBERIUM_NONE) {
-			TiberiumClass * tiberium = Tiberiums[tib];
-
-			// A slope the set draws nothing on still takes the color of one of its flat overlays.
-			OverlayType index = Tiberium_Overlay_Here(*this, *tiberium);
-			if (index == OVERLAY_NONE) {
-				index = OverlayType(tiberium->Overlay->HeapID + CellID.X * CellID.Y % tiberium->Variety);
-			}
-
-			ShapeSet * shape = (ShapeSet *)OverlayTypes[index]->Get_Image_Data();
-			if (shape != NULL) {
-				RGBClass color = shape->Get_Color(OverlayData);
-
-				if ((Overlay >= OVERLAY_TIBERIUM2_01 && Overlay <= OVERLAY_TIBERIUM2_12) ||
-					(Overlay >= OVERLAY_TIBERIUM3_01 && Overlay <= OVERLAY_TIBERIUM3_12)) {
-					color = RGBClass(color.Get_Red(), color.Get_Blue(), color.Get_Green());
-				}
-
-				return(color);
-			}
+		// Ore and gems without a cell animation draw in one fixed light olive, whatever their artwork or RadarColor says (0x47C204).
+		if (Which_Tiberium_Type(overlay) != TIBERIUM_NONE) {
+			return(RGBClass(170, 170, 130));
 		}
 	}
 

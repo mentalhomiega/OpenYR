@@ -3808,9 +3808,13 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 	bool const elite = Veterancy.Is_Elite();
 	AircraftTypeClass const * type = elite && TClass->EliteAirstrikeTeamType != NULL ? TClass->EliteAirstrikeTeamType : TClass->AirstrikeTeamType;
 	int const count = elite ? TClass->EliteAirstrikeTeam : TClass->AirstrikeTeam;
-	// While the last strike's planes are out, a new target only redirects those with ammunition left, and planes
-	// with different ammunition are all recalled instead (AirstrikeClass::ResetTarget, 0x41DA20).
+	// While the last strike's planes are out, a flare on the strike's own target does nothing (AirstrikeClass::StartMission,
+	// 0x41D830), planes with different ammunition are all recalled (AirstrikeClass::ResetTarget, 0x41DA20), and otherwise a
+	// new target redirects those with ammunition left.
 	if (!AirstrikePlanes.empty()) {
+		if (target == AirstrikeTarget) {
+			return;
+		}
 		int const ammo = AirstrikePlanes.front()->Ammo;
 		if (std::any_of(AirstrikePlanes.begin(), AirstrikePlanes.end(), [ammo](AircraftClass const * plane) { return plane->Ammo != ammo; })) {
 			Abort_Airstrike(false);
