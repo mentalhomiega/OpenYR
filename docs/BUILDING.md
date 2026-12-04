@@ -1,22 +1,23 @@
 # Building OpenTS
 
 > [!IMPORTANT]
-> OpenTS supports Visual Studio 2022 `Win32` and `x64` builds, each in Debug
-> and Release. All four were verified from a fresh CMake configuration. A
-> successful build does not verify runtime behavior.
+> OpenTS supports Visual Studio 2022 `x64` builds in Debug and Release. Since
+> 2026-12-04 there is no 32-bit build: configuration stops with an error for
+> any platform other than `x64`. A successful build does not verify runtime
+> behavior.
 
 ## Supported target
 
 | Component | Requirement |
 | --- | --- |
 | Host | Windows |
-| Target platforms | 32-bit (`Win32`) and 64-bit (`x64`) |
-| Processor | SSE2, so a Pentium 4 or Athlon 64 onward; the `x64` build needs a 64-bit processor and Windows |
+| Target platform | 64-bit Windows (`x64`) |
+| Processor | Any x64 processor |
 | Generator and compiler | Visual Studio 2022 MSVC 19.30 or newer |
 | Windows SDK | A Visual Studio-installed Windows SDK |
 | CMake | 3.23 or newer |
 | C++ language level | C++20 |
-| Configurations | Debug and Release, on both platforms |
+| Configurations | Debug and Release |
 
 Other generators, compilers, architectures, and configurations are currently
 unsupported.
@@ -26,26 +27,33 @@ a Windows SDK, and CMake 3.23 or newer. Git for Windows is needed to clone the
 repository and initialize its dependencies, but not to compile a complete
 source tree.
 
-### Differences between the platforms
+### Why the build is 64-bit only
 
-The `x64` build is the one we package for play ([Packaging](#packaging-a-play-build)). The two builds differ in
-three ways that a player can meet:
+We stopped building the 32-bit (`Win32`) game on 2026-12-04. The 64-bit build ran 12 to 51% more frames a second in
+our measurements ([PERFORMANCE.md](PERFORMANCE.md#build-variants)), and the two builds do not compute the same game,
+so they could not share network games or replays. The flight of homing projectiles differs in the last bits of its
+double-precision math, which we put down to the two C runtimes' math functions, and the difference grows: on a large
+Mental Omega mission the two builds' state hashes were equal to frame 5,555 and different from frame 5,556.
 
+What this means for a player who comes from a 32-bit build:
+
+- **Network games.** A 32-bit build cannot join a game of the 64-bit build in the built-in CnCNet lobby, in a LAN
+  game or in a match started from a launch file (`SPAWN.INI`, as the CnCNet client starts one). The build id that the
+  CnCNet room announces names the platform. The build number that LAN games and launch-file matches compare carries
+  it in its top byte: `1` for `x64`, and `0` for a 32-bit build and for every build made before the number carried the
+  platform. A launch-file match still starts beside a player whose build sends no build number at all, as builds
+  before Beta 34 do; the log names that player as unknown.
+- **Replays.** A replay records the platform that wrote it and plays only on that platform.
+- **Saves.** A save made by a 32-bit build loads in the 64-bit build. A save holds each pointer as a four-byte
+  identity ([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks each build loaded the other's save of a stock
+  skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was saved.
 - **Movies.** The `x64` build plays no Bink movie. The game plays `.BIK` files through the player's own
   `BINKW32.DLL`, which is a 32-bit library that a 64-bit process cannot load. The log then has
   `BINK BINKW32.DLL not found; Bink movies cannot play`, and the game goes on without the movie.
-- **Network games.** Play a network game with every player on the same platform. Each build repeats its own games
-  exactly, but the two do not compute the same game: the flight of homing projectiles differs in the last bits of
-  its double-precision math, which we put down to the two C runtimes' math functions, and the difference grows. In our runs a 32-bit and a 64-bit copy stayed in sync through
-  two skirmishes of 5,203 and 6,654 game frames, and the two builds' state hashes on a large Mental Omega mission were
-  equal to frame 5,555 and different from frame 5,556. The build id that the built-in CnCNet lobby announces names
-  the platform. The packed version stamp in network packets does not, so a game started another way admits both.
-- **Replays.** A replay records the platform that wrote it. Play it back with that platform for the same reason.
 
-Saves are not tied to the platform. A save holds each pointer as a four-byte identity
-([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks a 32-bit and a 64-bit build each loaded the other's save of a
-stock skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was
-saved. Only those two saves were checked.
+The game thread rounds floating-point results toward zero for the whole run, as gamemd does. The 64-bit build does
+all its floating-point work in SSE registers and sets their rounding mode (MXCSR) at startup; the debug log's
+`Rounding mode at frame 0` line shows `(toward zero)`.
 
 ## Dependencies
 
@@ -92,18 +100,20 @@ the files already there, in a separate change.
 Run these commands from the repository root in PowerShell:
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A Win32
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Debug
 cmake --build build --config Release
 ```
 
-`-A` selects the platform, and a build directory holds one of them. Configure
-`x64` beside the 32-bit build rather than over it:
+`-A x64` is required. Configuration stops with an error for `-A Win32`, and for
+a build directory that was configured for `Win32` before. To turn such a
+directory into an `x64` one, delete it, or everything in it, and configure it
+again with `-A x64`. CMake cannot change the platform of an existing directory,
+and the 32-bit object files in it must not be linked into the 64-bit game:
 
 ```powershell
-cmake -S . -B build/x64 -G "Visual Studio 17 2022" -A x64
-cmake --build build/x64 --config Debug
-cmake --build build/x64 --config Release
+Remove-Item -Recurse -Force build
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 ```
 
 CMake normally finds Visual Studio through the Visual Studio Installer. For an
@@ -147,19 +157,12 @@ the executable's own directory, so a build writes beside itself unless
 ## Packaging a play build
 
 `scripts/package_modern.ps1` in the workspace and `scripts/package_gedo_mp.ps1` package a build that already exists.
-Both take the 64-bit build by default:
-
-| Switch | Build output folder that is packaged |
-| --- | --- |
-| none, or `-Arch x64` | `build-<Build>-x64\bin\Release` |
-| `-Arch x86` | `build-<Build>\bin\Release`, the 32-bit build |
-| `-BinDir <folder>` | That folder; its programs must still be of the `-Arch` platform |
-
-`<Build>` is the `-Build` name, `modern` by default. The package's file names are the same for both platforms. The
-scripts read the platform of `Game.exe`, `Language.dll` and, for the setup package, `OpenYR.exe` and
-`OpenYR-Setup.exe` from each file's header and stop without writing a package when one is of the other platform, so
-build the `OpenTS`, `Language`, `OpenYRSetup` and `OpenYRLauncher` targets in the same build directory. A 64-bit
-package needs 64-bit Windows.
+Both package
+`build-<Build>\bin\Release`, where `<Build>` is the `-Build` name, `modern` by default; `-BinDir <folder>` packages
+another build output folder instead. The scripts read the platform of `Game.exe`, `Language.dll` and, for the setup
+package, `OpenYR.exe` and `OpenYR-Setup.exe` from each file's header and stop without writing a package when one is
+not 64-bit, such as a file left from a 32-bit build. Build the `OpenTS`, `Language`, `OpenYRSetup` and
+`OpenYRLauncher` targets in the same build directory. The package needs 64-bit Windows.
 
 ## Whole-program and profile-guided builds
 
@@ -175,19 +178,19 @@ since every object file is compiled differently.
 | `-DOPENTS_PGO=OPTIMIZE` | As `OPENTS_LTO`, and links with the counts in the profile database (`/USEPROFILE`) |
 | `-DOPENTS_PGO_DATA=<file>` | The profile database. The default is `<build directory>/bin/Release/Game.pgd`, beside the game |
 
-The floating-point flags (`/arch:SSE2 /fp:precise`) are the same in all of them.
+The floating-point flag (`/fp:precise`) is the same in all of them.
 
 A link-time optimised build:
 
 ```powershell
-cmake -S . -B build/lto -G "Visual Studio 17 2022" -A Win32 -DOPENTS_LTO=ON
+cmake -S . -B build/lto -G "Visual Studio 17 2022" -A x64 -DOPENTS_LTO=ON
 cmake --build build/lto --config Release --target OpenTS
 ```
 
 A profile-guided build takes two links of the same objects with a training run between them:
 
 ```powershell
-cmake -S . -B build/pgo -G "Visual Studio 17 2022" -A Win32 -DOPENTS_PGO=INSTRUMENT
+cmake -S . -B build/pgo -G "Visual Studio 17 2022" -A x64 -DOPENTS_PGO=INSTRUMENT
 cmake --build build/pgo --config Release --target OpenTS
 # Play the training scenes with build\pgo\bin\Release\Game.exe and let each game exit normally.
 cmake build/pgo -DOPENTS_PGO=OPTIMIZE
@@ -313,9 +316,10 @@ state:
 The packed version stores the major, minor, and patch components in one byte
 each. Saves and network peers reject a different number. Builds within one
 release cycle, including prereleases, share it, but their saves, replays, and
-network sessions may still be incompatible. The stamp does not record the
-target platform; see
-[Differences between the platforms](#differences-between-the-platforms).
+network sessions may still be incompatible. The save stamp does not record the
+target platform, so a 32-bit save still loads. The build number that LAN games
+and launch-file matches compare adds the platform in its top byte; see
+[Why the build is 64-bit only](#why-the-build-is-64-bit-only).
 
 The version resources in `Game.exe` and `Language.dll`, the title screen,
 version dialog, crash report, and debug log banner all read these headers. A
@@ -327,7 +331,7 @@ version.
 
 A build configured with `-DOPENTS_NIGHTLY=ON` also shows a nightly number and
 the local time of its commit, such as `0.2.0 Nightly 3 after Beta 32,
-2026-11-01 17:34 (ab12cd3, x86)`. The number counts first-parent commits since
+2026-11-01 17:34 (ab12cd3, x64)`. The number counts first-parent commits since
 the newest `beta*` tag that the commit contains, so each merge into the
 integration branch raises it by one. Without such a tag, the build shows the
 normal version and commit. `-DOPENTS_OFFICIAL_BUILD=ON` takes precedence.
@@ -387,21 +391,21 @@ commit is at least 25 hours old; manually started runs always build. This keeps
 the latest successful scheduled run attached to downloadable artifacts.
 
 Both use the reusable `Engine build` workflow. It runs one job per platform and
-configuration, four by default, each on its own Windows runner with Visual
-Studio 2022. A job configures and builds its platform with the commands above,
+configuration, `x64` Debug and Release by default, each on its own Windows
+runner with Visual Studio 2022. A job configures and builds its platform with the commands above,
 runs CTest, and uploads the executable, language library, symbol file, `ui/`
 directory, and license notices. Artifact names contain the platform,
 configuration, and short commit, as in `opents-x64-Release-ab12cd3`. Linker maps
-are omitted because the symbol files are sufficient. A failure on either platform
-fails the workflow.
+are omitted because the symbol files are sufficient. A failure in any job fails
+the workflow.
 After a successful pull-request build, `Engine build comment` maintains one
 pull-request comment with direct nightly.link downloads.
 
 Publishing a GitHub release runs `Engine release`. It builds the release commit
-for both platforms with `-DOPENTS_OFFICIAL_BUILD=ON`, and packages each one's
+for `x64` with `-DOPENTS_OFFICIAL_BUILD=ON`, and packages its
 `Game.exe`, `Language.dll`, `Game.pdb`, `ui/`, and the project and third-party
 license notices in a zip named after the release tag and the platform, such as
-`OpenTS-v0.2.0-x64.zip`. It attaches both to the release, and appends notes
+`OpenTS-v0.2.0-x64.zip`. It attaches the zip to the release, and appends notes
 generated from the manual's change records by
 `python manual/tools/manage.py release-notes`. See
 [Maintaining](../manual/MAINTAINING.md) for the full release procedure.

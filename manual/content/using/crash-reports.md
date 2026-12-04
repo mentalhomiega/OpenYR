@@ -52,7 +52,7 @@ The machine state at the moment of the crash follows, in this order:
 1. The exception, its name, and a sentence saying what that kind of fault means. An error the engine raised itself adds its message.
 2. The crash site, by function, source file, and line, and the code bytes at that address.
 3. The registers.
-4. Two call stacks. The first needs no symbols: the Win32 build follows the saved frame pointers, and the x64 build uses the executable's unwind tables. The second uses the symbol file, and is skipped when no symbol handler could be started.
+4. Two call stacks. The first needs no symbols and follows the executable's unwind tables. The second uses the symbol file, and is skipped when no symbol handler could be started.
 5. The loaded modules and the address range each occupies.
 6. How much memory was free: physical memory, page file, and address space.
 7. A raw scan of the stack, marking the values that could be code addresses.

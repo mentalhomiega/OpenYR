@@ -198,10 +198,10 @@ These are missing on purpose for now; no need to report them.
 - **Saves from earlier builds usually do not load.** A build refuses a save written with a
   different save revision, and the revision changes whenever the saved game state does. Start a
   new game with each new build.
-- **The 64-bit build plays no movies.** Campaign briefings and cutscenes are skipped, because the game's own movie
-  library (`BINKW32.DLL`) is 32-bit. The 32-bit build plays them.
-- **Play network games with everyone on the same build, 32-bit or 64-bit.** A game between the two can go out of
-  sync. The log's `Version` line names the build (`x86` or `x64`).
+- **No movies.** Campaign briefings and cutscenes are skipped, because the game's own movie library
+  (`BINKW32.DLL`) is 32-bit and OpenYR is now 64-bit only.
+- **Everyone in a network game needs this build.** An older 32-bit OpenYR cannot join a game of the 64-bit build;
+  the lobby says the builds differ. The log's `Version` line names the build (`x64`).
 - **The modern in-game interface** is a preview: its icons are placeholders and its layout may
   still change. Tell us what you like and what gets in the way.
 

@@ -46,8 +46,8 @@ The archived TibSun reconstruction and original executable are historical
 evidence. Binary matching is not the acceptance criterion for active OpenTS
 development.
 
-Visual Studio 2022 Win32 and x64, each in Debug and Release, are the
-supported build targets. A build result is not runtime evidence.
+Visual Studio 2022 x64, in Debug and Release, is the supported build target;
+there is no 32-bit build. A build result is not runtime evidence.
 
 ## Writing prose
 
