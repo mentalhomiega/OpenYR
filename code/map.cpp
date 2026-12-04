@@ -108,6 +108,8 @@
 #include "ramp.hh"
 
 #include <algorithm>
+#include <cstdlib>
+#include <cstring>
 #include <new>
 #include <utility>
 #include <vector>
@@ -480,6 +482,67 @@ CellClass & MapClass::Off_Map_Cell(Cell const & cell) const
 };
 
 
+unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
+bool IsCellOccupancyStale = true;
+bool IsCellOccupancyChecked = false;
+
+
+static bool Cell_Slot_Is_Empty(int slot)
+{
+	CellClass const * cell = Map.Array[slot];
+	return(cell != NULL && cell->Cell_Occupier(false) == NULL && cell->Cell_Occupier(true) == NULL);
+}
+
+
+/// <summary>
+/// Rebuilds the cell occupancy filter from the map when something invalidated it.
+/// </summary>
+void Refresh_Cell_Occupancy(void)
+{
+	if (!IsCellOccupancyStale) {
+		return;
+	}
+	IsCellOccupancyStale = false;
+	char const * check_env = std::getenv("OPENYR_OCCUPANCY_CHECK");
+	IsCellOccupancyChecked = check_env != NULL && check_env[0] == '1';
+
+	std::memset(CellOccupancyBits, 0xFF, sizeof(CellOccupancyBits));
+	int const count = std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL);
+	for (int slot = 0; slot < count; slot++) {
+		if (Cell_Slot_Is_Empty(slot)) {
+			CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+		}
+	}
+}
+
+
+/// <summary>
+/// Clears the filter bit of a cell that a scan read and found without occupiers.
+/// </summary>
+void Note_Cell_Read_Empty(Cell const & cell)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	if (slot < (unsigned)std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL) && Cell_Slot_Is_Empty(slot)) {
+		CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+	}
+}
+
+
+void Check_Cell_Skipped_Empty(Cell const & cell)
+{
+	static int checked = 0;
+	static int differences = 0;
+	int const slot = cell.X + cell.Y * MAP_CELL_H;
+	if (slot < 0 || slot >= Map.Array.Length() || !Cell_Slot_Is_Empty(slot)) {
+		differences++;
+		DebugString("CELL OCCUPANCY CHECK DIFFERENCE at %d,%d frame %d\n", cell.X, cell.Y, Frame);
+	}
+	if (++checked % 5000000 == 0) {
+		DebugString("Cell occupancy check: %d skipped cells, %d differences\n", checked, differences);
+	}
+}
+
+
 /// <summary>
 /// Puts back the off-map cell's location as game logic last left it. Call it at the start of
 /// each frame's logic: the view's lookups between frames move that cell, and logic that keeps
@@ -681,6 +744,7 @@ void MapClass::Alloc_Cells(void)
 	*/
 	new (&Array) VectorClass<CellClass *>;
 	Array.Resize(Size);
+	Invalidate_Cell_Occupancy();
 
 	for (int i = 0; i < Size; i++) {
 		Array[i] = NULL;
@@ -710,6 +774,8 @@ void MapClass::Alloc_Cells(void)
 void MapClass::Free_Cells(void)
 {
 	int i;
+
+	Invalidate_Cell_Occupancy();
 
 	for (i = 0; i < Array.Length(); i++) {
 		CellClass * cptr = Array[i];
@@ -759,6 +825,7 @@ void MapClass::Free_Cells(void)
 void MapClass::Init_Cells(void)
 {
 	TotalValue = 0;
+	Invalidate_Cell_Occupancy();
 	for (int y = 0; y < MAP_CELL_H; y++) {
 		for (int x = 0; x < MAP_CELL_W; x++) {
 			int cellnum = x + y * MAP_CELL_H;
@@ -800,6 +867,8 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 	CellClass *cells_base = NULL;
 
 	Cell cell(CELL_NONE);
+
+	Invalidate_Cell_Occupancy();
 
 	for (i = 0; i < Objects.Count(); i++) {
 		Objects[i]->Mark(MARK_UP);
@@ -1219,39 +1288,6 @@ void MapClass::Sight_From(Coord const & xcoord, int sightrange, HouseClass * hou
 			}
 		}
 	}
-}
-
-
-/***********************************************************************************************
- * MapClass::In_Radar -- Is specified cell in the radar map?                                   *
- *                                                                                             *
- *    This determines if the specified cell can be within the navigable                        *
- *    bounds of the map. Technically, this means, any cell that can be                         *
- *    scanned by radar. If a cell returns false from this function, then                       *
- *    the player could never move to or pass over this cell.                                   *
- *                                                                                             *
- * INPUT:   cell  -- The cell to examine.                                                      *
- *                                                                                             *
- * OUTPUT:  bool; Is this cell possible to be displayed on radar?                              *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   10/07/1992 JLB : Created.                                                                 *
- *   04/30/1994 JLB : Converted to member function.                                            *
- *   05/01/1994 JLB : Speeded up.                                                              *
- *=============================================================================================*/
-bool MapClass::In_Radar(Cell const & cell) const
-{
-	int x = cell.X;
-	int y = cell.Y;
-	if ((x + y > PlayRect.Width) &&
-		(x - y < PlayRect.Width) &&
-		(y - x < PlayRect.Width) &&
-		(x + y <= PlayRect.Width + 2 * PlayRect.Height)) {
-		return(true);
-	}
-	return(false);
 }
 
 

@@ -1671,11 +1671,13 @@ void CellClass::Occupy_Down(ObjectClass * object, bool bridge)
 		if (optr == NULL || optr->Next != object) {
 			object->Next = optr;
 			BridgeOccupierPtr = object;
+			Note_Cell_Occupied(CellID);
 		}
 	} else {
 		if (optr == NULL || optr->Next != object) {
 			object->Next = optr;
 			OccupierPtr = object;
+			Note_Cell_Occupied(CellID);
 		}
 	}
 
@@ -4524,6 +4526,7 @@ void CellClass::Post_Load(void)
 		Map.Array[id] = NULL;
 	}
 	Map.Array[id] = this;
+	Invalidate_Cell_Occupancy();
 }
 
 
