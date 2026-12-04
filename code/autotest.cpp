@@ -6919,6 +6919,16 @@ static void Previewcell_Step(StepType const & step)
 }
 
 
+// radarcell x y: the overlay on that cell and the colour the in-game radar gives the cell.
+static void Radarcell_Step(StepType const & step)
+{
+	CellClass const & cell = Map[step.Argument_Cell()];
+	RGBClass const color = cell.Cell_Color();
+	DebugString("AUTOTEST   radarcell %d,%d overlay %s data %d color %d,%d,%d\n", step.Argument_Int(), step.X,
+		cell.Overlay != OVERLAY_NONE ? OverlayTypes[cell.Overlay]->Name() : "-", (int)cell.OverlayData, color.Get_Red(), color.Get_Green(), color.Get_Blue());
+}
+
+
 // overlayradarcolors: each overlay type that sets a RadarColor, and how many do.
 static void Overlayradarcolors_Step(StepType const &)
 {
@@ -10048,6 +10058,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"helptext", Helptext_Step},
 		{"cellpixel", Cellpixel_Step},
 		{"previewcell", Previewcell_Step},
+		{"radarcell", Radarcell_Step},
 		{"overlayradarcolors", Overlayradarcolors_Step},
 		{"shroudholes", Shroudholes_Step},
 		{"dirtyarea", Dirtyarea_Step},
