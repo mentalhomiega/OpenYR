@@ -243,7 +243,7 @@ An infantryman, vehicle or aircraft whose type sets [`Promote.VeteranType`](/key
 
 After the change the object gains the old type's [`Promote.VeteranExperience`](/keys/promote.veteranexperience/) or [`Promote.EliteExperience`](/keys/promote.eliteexperience/), counted in ranks, so `-1.0` makes a new veteran a rookie of the new type. Experience never falls below a rookie's. A rank taken away this way is not a new promotion, so the new type's own `Promote.*Type` waits until it earns that rank itself.
 
-The change does not happen when the new type moves with another locomotor, or holds less passenger space than the object's passengers take. These are Ares keys.
+The change does not happen when the new type moves with another locomotor, holds less passenger space than the object's passengers take, or has a primary weapon that mind controls, freezes in time or parasites when the object was made without one that does. An infantryman or vehicle inside a transport does not change into a type that its transport no longer takes: one the transport's `Passengers.Disallowed` names or its `Passengers.Allowed` leaves out, one above its [`SizeLimit`](/keys/sizelimit/), or one whose size leaves the hold over its [`Passengers`](/keys/passengers/). After a change the owner's prerequisites are checked again. These are Ares keys.
 
 ## Carrying rank between objects
 

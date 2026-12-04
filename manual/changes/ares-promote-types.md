@@ -42,4 +42,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-Infantry, vehicles and aircraft can become another type of their kind when promoted to veteran or elite, with `Promote.VeteranType` and `Promote.EliteType`, and gain or lose experience after the change with `Promote.VeteranExperience` and `Promote.EliteExperience`.
+Infantry, vehicles and aircraft can become another type of their kind when promoted to veteran or elite, with `Promote.VeteranType` and `Promote.EliteType`, and gain or lose experience after the change with `Promote.VeteranExperience` and `Promote.EliteExperience`. A change is also refused when the new type would gain a mind control, temporal or parasite weapon the object was made without, or when an infantryman or vehicle in a transport would no longer be accepted by it, and the owner's prerequisites are checked again after a change.
