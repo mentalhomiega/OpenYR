@@ -403,6 +403,7 @@ std::string Replay_Playability(ReplayFile::HeaderType const & recorded)
 	ReplayFile::HeaderType current = recorded;
 	current.Version = OPENTS_VERSION_PACKED;
 	current.Commit = OPENTS_COMMIT;
+	current.Architecture = OPENTS_ARCH;
 	current.Mods = ModSync::Encode(ModSync::Describe_Active());
 	current.MapCrc = Map_Checksum(recorded.Map.c_str());
 	if (current.MapCrc == 0) {

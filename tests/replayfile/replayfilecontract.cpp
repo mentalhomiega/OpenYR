@@ -239,9 +239,13 @@ int main(void)
 		ReplayFile::HeaderType current = recorded;
 		Check(ReplayFile::Find_Incompatibility(recorded, current).empty(), "the same build and data play the replay");
 
-		current.Architecture = "x64";
 		current.Modified = false;
-		Check(ReplayFile::Find_Incompatibility(recorded, current).empty(), "the architecture and modified flag do not refuse it");
+		Check(ReplayFile::Find_Incompatibility(recorded, current).empty(), "the modified flag does not refuse it");
+
+		current = recorded;
+		current.Architecture = "x64";
+		Check(ReplayFile::Find_Incompatibility(recorded, current).find("platform x86") != std::string::npos,
+			"another platform refuses it, as the two platforms play different games");
 
 		current = recorded;
 		current.Commit = "feedf00d";
