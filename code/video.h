@@ -124,9 +124,9 @@ void Video_Drop_Map_Layer(void);
 void Video_Set_Map_Subpixel(double x, double y);
 
 void Video_Present_If_Dirty(void);
-// Notes that a copy changed only the visible surface rows whose entries are non-zero. before is the
-// surface's change count just before the copy and after its count just after; null rows mean the copy
-// may have changed any row.
+// Notes that a copy changed only the eighths of the visible surface rows that the entries name (Tile_Row_Eighths in
+// tilediff.h). before is the surface's change count just before the copy and after its count just after; null rows
+// mean the copy may have changed any row.
 void Video_Note_Visible_Rows(unsigned char const * rows, int count, unsigned before, unsigned after);
 void Video_Present_Now(void);
 

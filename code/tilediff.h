@@ -70,6 +70,22 @@ class TileGridClass
 };
 
 
+// What a rows entry of TileDiffClass::Compare names of its row: bit n set means the nth eighth of the row's width
+// may have changed. TILE_ROW_ALL names the whole row.
+inline constexpr std::uint8_t TILE_ROW_ALL = 0xFF;
+
+// The rows entry for the pixels from x up to x + width of a row total pixels wide.
+inline std::uint8_t Tile_Row_Eighths(int x, int width, int total)
+{
+	if (width <= 0 || total <= 0 || x >= total || x + width <= 0) {
+		return(0);
+	}
+	int const first = (x < 0 ? 0 : x) * 8 / total;
+	int const last = (x + width > total ? total - 1 : x + width - 1) * 8 / total;
+	return((std::uint8_t)((0xFF >> (7 - last)) & (0xFF << first)));
+}
+
+
 /// <summary>
 /// A copy of what a texture holds, compared with the picture the texture is to show next.
 /// </summary>
@@ -87,8 +103,9 @@ class TileDiffClass
 
 		// Marks the tiles of the picture that differ from the copy, and brings the copy up to date with
 		// them. The picture is as wide and as high as the last Reset, at the given pitch in bytes. The grid
-		// must be sized for the same picture. With rows, a row whose entry is zero is taken as unchanged
-		// and not read; rows must cover the picture's height.
+		// must be sized for the same picture. With rows, only the eighths of each row that its entry names
+		// (Tile_Row_Eighths) are read and the rest of the row is taken as unchanged; rows must cover the
+		// picture's height.
 		void Compare(void const * pixels, int pitch, TileGridClass & grid, std::uint8_t const * rows = nullptr);
 
 		// The copy, for checking that it matches the picture after Compare. Null before the first Reset.

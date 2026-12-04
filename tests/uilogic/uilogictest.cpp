@@ -656,6 +656,64 @@ void Test_Tile_Diff(void)
 	Check(all_rects_inside, "every rectangle lies inside the picture");
 	Check(small_edit_small, "a few edited pixels do not send more than half the picture");
 
+	// With rows, the compare reads only the eighths of a row the caller names.
+	bool named_matches = true;
+	bool unnamed_unread = true;
+	for (int size = 0; size < 3; size++) {
+		int const width = widths[size];
+		int const height = heights[size];
+		int const bpp = size + 1;
+		int const pitch = width * bpp + 24;
+		std::vector<std::uint8_t> picture((size_t)pitch * height, 0);
+		std::vector<std::uint8_t> texture((size_t)width * bpp * height, 0);
+		std::vector<std::uint8_t> rows((size_t)height, 0);
+		TileDiffClass diff;
+		TileGridClass grid;
+		std::vector<TileRect> rects;
+		diff.Reset(width, height, bpp);
+		grid.Resize(width, height);
+		diff.Compare(picture.data(), pitch, grid, rows.data());
+		for (int step = 0; step < 60; step++) {
+			std::fill(rows.begin(), rows.end(), (std::uint8_t)0);
+			int const edits = 1 + (int)(next() % 4);
+			for (int e = 0; e < edits; e++) {
+				int const x = (int)(next() % width);
+				int const y = (int)(next() % height);
+				int const run = 1 + (int)(next() % 9);
+				for (int i = x; i < std::min(width, x + run); i++) {
+					picture[(size_t)y * pitch + (size_t)i * bpp + next() % bpp] ^= (std::uint8_t)(1 + next() % 255);
+				}
+				rows[y] |= Tile_Row_Eighths(x, run, width);
+			}
+			grid.Resize(width, height);
+			diff.Compare(picture.data(), pitch, grid, rows.data());
+			grid.Rects(rects);
+			for (TileRect const & rect : rects) {
+				for (int y = rect.Y; y < rect.Y + rect.Height; y++) {
+					std::memcpy(&texture[((size_t)y * width + rect.X) * bpp], &picture[(size_t)y * pitch + (size_t)rect.X * bpp], (size_t)rect.Width * bpp);
+				}
+			}
+			for (int y = 0; y < height; y++) {
+				if (std::memcmp(&texture[(size_t)y * width * bpp], &picture[(size_t)y * pitch], (size_t)width * bpp) != 0) {
+					named_matches = false;
+				}
+			}
+		}
+		// An edit in the last eighth of a row that names only its first is not read.
+		std::fill(rows.begin(), rows.end(), (std::uint8_t)0);
+		rows[0] = Tile_Row_Eighths(0, 1, width);
+		picture[(size_t)(width - 1) * bpp] ^= 0x55;
+		grid.Resize(width, height);
+		diff.Compare(picture.data(), pitch, grid, rows.data());
+		grid.Rects(rects);
+		if (!rects.empty()) {
+			unnamed_unread = false;
+		}
+	}
+	Check(named_matches, "a texture updated from compares of the named eighths always equals the picture");
+	Check(unnamed_unread, "an eighth of a row that is not named is not read");
+	Check(Tile_Row_Eighths(0, 100, 100) == TILE_ROW_ALL && Tile_Row_Eighths(0, 1, 100) == 0x01 && Tile_Row_Eighths(99, 1, 100) == 0x80 && Tile_Row_Eighths(12, 1, 100) == 0x01 && Tile_Row_Eighths(13, 1, 100) == 0x02 && Tile_Row_Eighths(-5, 3, 100) == 0 && Tile_Row_Eighths(-5, 300, 100) == TILE_ROW_ALL, "the eighths of a row a run of pixels touches");
+
 	TileGridClass grid;
 	grid.Resize(320, 160);
 	grid.Mark(1, 0);

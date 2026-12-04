@@ -939,7 +939,7 @@ static bool Upload_Keyed_Mask(void const * pixels, int pitch, unsigned char cons
 		if (listed && _KeyedMaskDiff.Is_Valid() && _KeyedMaskLitKnown && (int)_KeyedMaskLit.size() == _FrameHeight) {
 			_KeyedMaskRows.resize((size_t)_FrameHeight);
 			for (int y = 0; y < _FrameHeight; y++) {
-				_KeyedMaskRows[y] = (lit[y] | _KeyedMaskLit[y]) != 0;
+				_KeyedMaskRows[y] = (lit[y] | _KeyedMaskLit[y]) != 0 ? TILE_ROW_ALL : 0;
 			}
 			rows = _KeyedMaskRows.data();
 		}
