@@ -290,6 +290,8 @@ Four environment variables are for development. `OPENYR_PATH_AHEAD=<threads>` ov
 
 - Each timer reads a clock twice, so the timed phases run slower than they do with recording off.
   Compare runs with the same setting.
+- The object kinds (`infantry`, `unit`, `building`, `aircraft`, `other`) share one clock read per object: an
+  object's time runs from the end of the object before it.
 - The clock is `std::chrono::steady_clock`. On Windows it is the performance counter.
 - Only the phases listed above are timed. Work outside them is not in any phase. To find it, subtract
   the child phases from their parent; `draw.total` also covers the screen copy before the present.
@@ -1086,3 +1088,51 @@ Two batches of three alternating pairs of ETOTAL runs, before and after, with tw
 In the first batch the averages were 5.5 and 4.1 ms; one of its pairs had other load in both runs and gave 108 and 69 frames over 20 ms. The worst frames are the one-off frames above and frames where the game thread did not run, so they did not change. `threat` fell from 1.95 to 1.34 ms, `building` from 1.89 to 1.09 ms and `detach` from 0.85 to 0.37 ms.
 
 What is left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic, a pass over the house's super weapons for each structure each frame), `HouseClass::Is_Being_Drained` (1%, a pass over every structure for each power plant), the `Map` cell lookup and `In_Radar`, which are not inlined (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the timers themselves: with recording on, the clock reads of the per-object and per-candidate scopes took about 9% of logic.
+
+## Game logic on large missions, December 2026
+
+A second pass over the game logic used ETOTAL and EMIGDAL as before, and added the heaviest Gedo Edition co-op maps (every seat filled, no input, 8,000 frames), the late-game benchmark with seven computer houses and the large battle. All runs were at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off, the Perf lines on and the autotest detail log off (`detaillog 0`); with the detail log on, formatting and writing its lines took about 5% of logic on ETOTAL.
+
+Each change leaves the game state the same:
+
+- **Cell occupancy filter.** A ring scan read every cell of its square to find the few with an occupier, and each read missed the cache: 10% of all logic on ETOTAL. `CellOccupancyBits` (`map.h`) holds one bit per cell location. A clear bit means the map has a cell there with no occupier on the ground or on a bridge, and the scan skips it without reading the cell. `CellClass::Occupy_Down` sets the bit, the scan clears the bit of a cell it read and found empty, and a location without a cell keeps its bit set, so the scan still reads it as before. `Refresh_Cell_Occupancy` rebuilds the bits after `Invalidate_Cell_Occupancy`, which every change to the slots of `Map.Array` calls: allocating, freeing and re-initialising the cells, resizing the map, and loading a game. `MapClass::In_Radar` is inline now.
+- **Removal broadcast.** The rules in [Object removal broadcast](#object-removal-broadcast): no animation is visited for an object no animation stored, no particle is visited at all, a particle visits only its own system, a bullet visits units and structures only when an interceptor could have targeted it, and bullet and particle removals walk the short holder list.
+- **Base centre.** `HouseClass::Recalc_Center` asked for the price of every structure, and each price read every structure of the house for its factory plant bonus. The price is now worked out once per structure type in a pass. On Gedo coop_paradoxPVP (about 1,700 structures) this was 3.6% of logic.
+- **Flags for rare states.** `HouseClass::Is_Being_Drained` walked every structure for each power plant each frame, `HouseClass::Battery_Affects` walked the house's super weapons for each structure each frame, and `AircraftClass::Airstrike_Caller` walked every object for each aircraft. `TechnoClass::DrainsExist`, `SuperClass::ChargeDrainsExist` and `TechnoClass::AirstrikesExist` are false until the first drain, the first switched-on charge-drain super weapon and the first airstrike plane of the scenario; while one is false its walk is skipped. A load sets all three, and `Clear_Scenario` resets them after it has deleted every object and house.
+- **Piggyback lookup.** `Piggyback_Of` calls `LocomotionClass::As_Piggyback` instead of a `dynamic_cast` across the class hierarchy, which every unit and soldier made each frame.
+- **Timing.** `LogicClass::AI` reads the clock once per object instead of twice: an object's time runs from the end of the object before it. With recording on, the clock reads were about 10% of the recorded logic time; this removes about a quarter of them.
+
+How it was checked. The `hash` lines (one every 30 frames) of the branch and of dev were compared on ETOTAL and EMIGDAL to frame 6,000 (202 lines each), on Gedo coop_awither and DYZ to frame 8,000 (268 lines each), on the late-game benchmark (361 lines), the large battle (241 lines) and the `camera-determinism-still.txt` skirmish (36 lines): every line was the same. `OPENYR_OCCUPANCY_CHECK=1` reads every cell a scan skips and logs `CELL OCCUPANCY CHECK DIFFERENCE` for one that is missing or occupied; `OPENYR_DETACH_CHECK=1` is described in [Object removal broadcast](#object-removal-broadcast). Both switches were on for ETOTAL (110 million skipped cells, 280 million skipped visits), EMIGDAL (215 million and 1,065 million), and coop_awither and DYZ to frame 1,500, with no difference logged. `tests/autotest/removal-and-scan-skips.txt` is a small battle to run with both switches.
+
+Two dev runs of one scene do not always give the same hashes, which limits what a comparison can show there. Gedo coop_paradoxPVP differs between two dev runs from frame 330 every time, so it was used for timing only. One of three dev runs of EMIGDAL differed from the other two from frame 810; the three runs of the branch matched the other two.
+
+Logic time, ms a game frame, dev and the branch run in turn with no other game running:
+
+| Scene | Frames | Runs each | dev | Branch | Change | What fell most |
+|---|---:|---:|---:|---:|---:|---|
+| ETOTAL | 6,000 | 3 | 3.10 | 2.48 | -20% | `building` 0.86 to 0.63, `ring` 0.73 to 0.54, `detach` 0.33 to 0.18 |
+| EMIGDAL | 6,000 | 2 of 3 | 3.94 | 2.88 | -27% | `building` 1.59 to 1.01, `ring` 1.01 to 0.64, `detach` 0.61 to 0.29 |
+| Gedo coop_awither | 8,000 | 1 | 5.02 | 3.39 | -32% | `building` 2.72 to 1.75, `ring` 1.81 to 1.08 |
+| Gedo DYZ | 8,000 | 1 | 5.82 | 4.00 | -31% | `building` 3.04 to 2.01, `ring` 1.77 to 1.28 |
+| Gedo coop_paradoxPVP | 8,000 | 1 | 14.64 | 11.69 | -20% | `detach` 4.81 to 1.70; frames over 20 ms 1,167 to 370 |
+| Late-game benchmark | 10,800 | 1 | 4.83 | 4.52 | -6% | `detach` 0.13 to 0.07; `pathfind` is 2.2 of it and did not change |
+| Large battle | 7,200 | 1 | 0.25 | 0.24 | | |
+
+On ETOTAL the median of the per-second p95 values fell from 4.4 to 3.6 ms. Its worst frame (51 to 58 ms) and its frames over 20 ms (7 a run) are the one-off frames listed in the section above and did not change. The first EMIGDAL pair is left out: other load during its dev run gave 6.06 ms against 3.21 ms.
+
+Where structures spend their time, measured on the branch with temporary counters (frames 1 to 6,000):
+
+| Scene | Kind of structure | A frame | Share of `building` | Microseconds per structure | Of that: target scan |
+|---|---|---:|---:|---:|---:|
+| ETOTAL | Armed | 209 | 57% | 1.83 | 55% |
+| | Factories | 39 | 8% | 1.39 | 0 |
+| | Power | 77 | 6% | 0.52 | 0 |
+| | Other | 297 | 29% | 0.65 | 0 |
+| Gedo DYZ | Armed | 821 | 53% | 1.25 | 61% |
+| | Factories | 81 | 13% | 3.06 | 0 |
+| | Power | 95 | 2% | 0.49 | 0 |
+| | Other | 1,441 | 32% | 0.43 | 0 |
+
+Target scans are about a third of `building` on the branch (31% on ETOTAL, 32% on DYZ); in dev the ring walk was larger, so their share was higher. The rest is work every structure does each frame, so the number of structures matters as much as the range of the defences. The ring walk that is left, without the evaluation of the candidates it finds, is 0.12 ms a frame on ETOTAL and 0.40 ms on DYZ.
+
+What is left, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: the removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames, each a walk over about 8,000 holders), path searches (2.3 ms a frame), and the sorted insert into the map layers for each new animation (2.5%).
