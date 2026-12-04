@@ -230,15 +230,11 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 
 	if (to != COORD_NONE) {
 		// gamemd searches for the spot with SpeedType Hover and the Fly movement zone whatever the unit's own speed type is (JumpjetLocomotionClass::Move_To, 0x54B2C7 and 0x54B36A).
-		// A held vehicle, and an aircraft that a locomotor warhead carries, take that search so that their spot can be over water or beside a structure.
-		// The hold flag is set only after the carrier's first destination is assigned, so the holder link is read as well.
-		bool const held = LinkedTo->IsAttackedByLocomotor || LinkedTo->LocomotorSource != NULL || LinkedTo->RTTI == RTTI_AIRCRAFT;
-		SpeedType const speed = held ? SPEED_HOVER : LinkedTo->TClass->Speed;
 		// A vehicle that does not hover as a balloon keeps off the cells under a bridge and ignores the bridge flag of its destination;
 		// soldiers, aircraft and BalloonHover vehicles allow them and follow the flag (gamemd 0x54B25D to 0x54B36A).
 		bool const plain_vehicle = LinkedTo->RTTI == RTTI_UNIT && !LinkedTo->TClass->IsBalloonHover;
 		bool const under_bridge = !plain_vehicle && Map[to].IsUnderBridge;
-		Cell cell = Map.Nearby_Location(to.As_Cell(), speed, -1, MZONE_FLYER, under_bridge, Point2D(1, 1), false, false, false, !plain_vehicle);
+		Cell cell = Map.Nearby_Location(to.As_Cell(), SPEED_HOVER, -1, MZONE_FLYER, under_bridge, Point2D(1, 1), false, false, false, !plain_vehicle);
 		Coord free = Closest_Free_Spot(cell);
 		if (free != COORD_NONE) {
 			HeadToCoord = free;
