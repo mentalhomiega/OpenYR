@@ -126,10 +126,42 @@ DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 static std::vector<unsigned char> ObjectHolderRtti;
 
 
+// The few holders of ObjectPtrTracker that are not of a numerous kind, in tracker order, so that the
+// removal of a bullet or a particle walks these alone. The first SortedHolders entries of
+// ObjectPtrTracker are sorted into the list; the newer ones are sorted in at the next removal.
+struct FewHolder
+{
+	AbstractClass * Holder;
+	RTTIType Rtti;
+};
+static std::vector<FewHolder> FewObjectHolders;
+static int SortedHolders = 0;
+static unsigned ObjectHolderChanges = 0;
+
+
+static bool Is_Numerous_Kind(RTTIType rtti)
+{
+	switch (rtti) {
+		case RTTI_UNIT:
+		case RTTI_INFANTRY:
+		case RTTI_AIRCRAFT:
+		case RTTI_BUILDING:
+		case RTTI_TERRAIN:
+		case RTTI_PARTICLE:
+		case RTTI_BULLET:
+		case RTTI_ANIM:
+			return(true);
+		default:
+			return(false);
+	}
+}
+
+
 void Track_Object_Holder(AbstractClass * holder)
 {
 	if (ObjectPtrTracker.Add(holder)) {
 		ObjectHolderRtti.push_back(RTTI_NONE);
+		ObjectHolderChanges++;
 	}
 }
 
@@ -138,7 +170,12 @@ void Untrack_Object_Holder(AbstractClass * holder)
 {
 	int const index = ObjectPtrTracker.ID(holder);
 	if (index != -1 && ObjectPtrTracker.Delete_Index(index)) {
+		if (index < SortedHolders) {
+			SortedHolders--;
+			std::erase_if(FewObjectHolders, [holder](FewHolder const & few) { return(few.Holder == holder); });
+		}
 		ObjectHolderRtti.erase(ObjectHolderRtti.begin() + index);
+		ObjectHolderChanges++;
 	}
 }
 
@@ -151,6 +188,22 @@ static RTTIType Object_Holder_Rtti(int index)
 		ObjectHolderRtti[index] = (unsigned char)ObjectPtrTracker[index]->RTTI;
 	}
 	return((RTTIType)ObjectHolderRtti[index]);
+}
+
+
+// Returns false while a holder whose constructor has not set its kind yet is left unsorted.
+static bool Sort_New_Object_Holders(void)
+{
+	for (; SortedHolders < ObjectPtrTracker.Count(); SortedHolders++) {
+		RTTIType const rtti = Object_Holder_Rtti(SortedHolders);
+		if (rtti == RTTI_NONE) {
+			return(false);
+		}
+		if (!Is_Numerous_Kind(rtti)) {
+			FewObjectHolders.push_back({ObjectPtrTracker[SortedHolders], rtti});
+		}
+	}
+	return(true);
 }
 
 
@@ -456,6 +509,28 @@ static void Check_Trigger_List_Teardown(AbstractClass const * target, bool all)
 }
 
 
+// The check that the short holder list is ObjectPtrTracker without the numerous kinds, in the same order.
+static void Check_Few_Object_Holders(void)
+{
+	std::size_t few = 0;
+	bool same = true;
+	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
+		RTTIType const rtti = Object_Holder_Rtti(index);
+		if (rtti != (RTTIType)ObjectPtrTracker[index]->RTTI) {
+			same = false;
+		}
+		if (!Is_Numerous_Kind(rtti)) {
+			same = same && few < FewObjectHolders.size() && FewObjectHolders[few].Holder == ObjectPtrTracker[index] && FewObjectHolders[few].Rtti == rtti;
+			few++;
+		}
+	}
+	if (!same || few != FewObjectHolders.size()) {
+		DebugString("DETACH CHECK DIFFERENCE frame %d short holder list\n", Frame);
+		Detach_Check_Failed();
+	}
+}
+
+
 void Detach_This_From_All(AbstractClass const * target, bool all)
 {
 	int index = 0;
@@ -531,7 +606,26 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		AbstractClass const * const only_system = removed == RTTI_PARTICLE ? ((ParticleClass const *)target)->System : NULL;
 		bool const checked = Detach_Is_Checked();
 		int visits = 0;
-		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
+		bool const all_sorted = Sort_New_Object_Holders();
+		if (checked && all_sorted) {
+			Check_Few_Object_Holders();
+		}
+		// The removal of a bullet or a particle that no numerous kind of holder can name walks the short list.
+		bool const few_only = all_sorted && !checked && !anim_names && !interceptable && (removed == RTTI_BULLET || removed == RTTI_PARTICLE);
+		if (few_only) {
+			unsigned const changes = ObjectHolderChanges;
+			for (std::size_t few = 0; few < FewObjectHolders.size(); few++) {
+				FewHolder const & entry = FewObjectHolders[few];
+				if (only_system == NULL || entry.Rtti != RTTI_PARTICLESYSTEM || entry.Holder == only_system) {
+					visits++;
+					entry.Holder->Detach(target, all);
+				}
+			}
+			if (changes != ObjectHolderChanges) {
+				DebugString("DETACH holders changed during the removal of rtti %d, frame %d\n", (int)removed, Frame);
+			}
+		}
+		for (index = 0; !few_only && index < ObjectPtrTracker.Count(); index++) {
 			RTTIType const holder_rtti = Object_Holder_Rtti(index);
 			bool const other_system = only_system != NULL && holder_rtti == RTTI_PARTICLESYSTEM && ObjectPtrTracker[index] != only_system;
 			if (!other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names)) {
