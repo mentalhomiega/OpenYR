@@ -1,0 +1,18 @@
+; AmbientDamage on laser and magnetron waves (Ares applies it to every wave; gamemd deals it for the sonic wave only). The ares-wave-ambient mod gives the Grizzly
+; (MTNK, Wave.IsLaser, 3), the Rhino (HTNK, Wave.IsBigLaser, 2) and the Magnetron (TELE, magnetron wave, 4) an AmbientDamage; each fires at an enemy barracks 6 cells east.
+; Expected: "wave ambient type 1 damage 3", "type 2 damage 2" and "type 3 damage 4" lines (laser kinds 1 and 2, magnetron 3), each with a cell count above zero. A wave of a weapon
+; with no AmbientDamage writes no such line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent11 -Script src-agent11/tests/autotest/ares-wave-ambient.txt -Mods src-agent11/tests/autotest/ares-wave-ambient -Seconds 60 -Filter "AUTOTEST wave|AUTOTEST strike|Exception"
+30 command CenterBase
+100 own MTNK 60 44
+101 own HTNK 60 50
+102 own TELE 60 38
+103 enemy GAPILE 66 44
+104 enemy GAPILE 66 50
+105 enemy GAPILE 66 38
+106 reveal
+110 view 63 47
+200 strike MTNK 66 44
+201 strike HTNK 66 50
+202 strike TELE 66 38
+300 quit

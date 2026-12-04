@@ -482,6 +482,24 @@ void WaveClass::Sonic_Damage(Coord const & coord)
 
 
 /// <summary>
+/// Deals the firing weapon's AmbientDamage to every cell a magnetron or laser wave covers, as the Ares
+/// documentation has it for every wave type. gamemd deals it for the sonic wave only, so a weapon
+/// without AmbientDamage (every stock wave weapon of these kinds) is left alone and draws no random number.
+/// </summary>
+void WaveClass::Ambient_Damage_Cells(void)
+{
+	if (Source == NULL || Source->PrimaryWeapon == NULL || Source->PrimaryWeapon->AmbientDamage <= 0) {
+		return;
+	}
+	AUTOTEST_LOG("wave ambient type %d damage %d cells %d
+", (int)Type, Source->PrimaryWeapon->AmbientDamage, AffectedCells.Count());
+	for (int i = 0; i < AffectedCells.Count(); i++) {
+		Sonic_Damage(AffectedCells[i]->Cell_Coord());
+	}
+}
+
+
+/// <summary>
 /// Adds a cell to the list of cells this wave is affecting.
 /// A cell is only recorded once, however many times the wave sweeps across it.
 /// </summary>
@@ -1079,6 +1097,7 @@ void WaveClass::AI(void)
 			if (!IsActive) {
 				return;
 			}
+			Ambient_Damage_Cells();
 			WaveEC -= 1;
 			if (WaveEC < 0) {
 				Delete_Me();
@@ -1116,11 +1135,13 @@ void WaveClass::Sonic_AI(void)
 
 /// <summary>
 /// Handles the per frame logic for a laser wave.
-/// A laser wave inflicts no damage of its own. It merely dims until it is too faint to be
-/// worth drawing, at which point it removes itself from the game.
+/// A laser wave inflicts no damage of its own in gamemd; it deals the weapon's AmbientDamage
+/// as Ares does for every wave. It dims until it is too faint to be worth drawing, at which
+/// point it removes itself from the game.
 /// </summary>
 void WaveClass::Laser_AI(void)
 {
+	Ambient_Damage_Cells();
 	LaserEC -= 6;
 	if (LaserEC < 32) {
 		Delete_Me();

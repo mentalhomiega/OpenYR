@@ -67,6 +67,7 @@ class WaveClass : public ObjectClass
 		void Build_Wave_Shape(Coord const & coord1, Coord const & coord2);
 		void Wave_Shape_AI(void);
 		void Sonic_Damage(Coord const & coord);
+		void Ambient_Damage_Cells(void);
 		void Sonic_Add_Cell(Cell const & cell);
 
 		void Init_Offset_Tables(void);
