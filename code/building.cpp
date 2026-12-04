@@ -6152,7 +6152,14 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);
 			} else if (Class->Is_Absorber()) {
-				while (Release_Passenger()) {
+				// A passenger with no room to stand stays inside, so the loop ends when one fails to come out.
+				for (int inside = Held_Cargo().How_Many(); inside > 0; ) {
+					Release_Passenger();
+					int const left = Held_Cargo().How_Many();
+					if (left >= inside) {
+						break;
+					}
+					inside = left;
 				}
 			}
 
@@ -7684,10 +7691,9 @@ DirType BuildingClass::Fire_Direction(void) const
  *=============================================================================================*/
 int BuildingClass::Do_MISSION_UNLOAD(void)
 {
+	// The soldiers go out first and the rest of the mission carries on, as in gamemd (BuildingClass::Mission_Unload, 0x44D880).
 	if (Occupants.Count() > 0) {
 		Eject_Occupants();
-		Enter_Idle_Mode();
-		return(1);
 	}
 
 	if (Holds_Absorbed()) {
@@ -10711,12 +10717,89 @@ bool BuildingClass::Place_Beside_Structure(FootClass * who, SpeedType speed, boo
 
 
 /// <summary>
+/// Sets the first passenger of an UnitAbsorb or InfantryAbsorb structure down on the map and sends it walking, as
+/// BuildingClass::Mission_Unload (0x44D880) does. The search for a cell starts in the direction opposite the structure's facing and
+/// turns through the eight neighbours of its top left cell. A neighbour qualifies when the passenger can enter it and, on the first
+/// round, also the cell beyond it; the second round takes any neighbour the passenger can enter, and begins at the second direction. The
+/// passenger faces away from the structure and walks to the cell beyond the neighbour (the neighbour itself on the second round).
+/// A passenger that cannot be set down stays inside.
+/// </summary>
+/// <returns>bool; Is anyone still inside?</returns>
+bool BuildingClass::Release_Absorbed(void)
+{
+	FootClass * passenger = Held_Cargo().Detach_Object();
+	if (passenger == NULL) {
+		return(false);
+	}
+
+	int const start = (int)((((unsigned)(unsigned short)(PrimaryFacing.Current().Raw + 0x7fff) >> 12) + 1) >> 1);
+	int const level = Get_Cell_Height();
+	bool first_round = true;
+	bool placed = false;
+	for (int step = 0; step < FACING_COUNT; ) {
+		FacingType const direction = (FacingType)((start + step) & 7);
+		Cell const near_cell = Get_Cell() + AdjacentCell[direction];
+		Cell const far_cell = near_cell + AdjacentCell[direction];
+		bool const near_ok = Map.Is_Valid(near_cell) && passenger->Can_Enter_Cell(&Map[near_cell], direction, level, NULL, true) == MOVE_OK;
+		bool const far_ok = Map.Is_Valid(far_cell) && passenger->Can_Enter_Cell(&Map[far_cell], direction, level, NULL, true) == MOVE_OK;
+
+		if (near_ok && (far_ok || !first_round)) {
+			if (!Map[near_cell].IsUnderBridge) {
+				Coord coord = Map[near_cell].Center_Coord();
+				{
+					ScenarioInitScope const scope;
+					if (passenger->RTTI == RTTI_INFANTRY) {
+						coord = Map.Closest_Free_Spot(coord, false);
+					} else {
+						Cell const spot = Map.Nearby_Location(near_cell, passenger->TClass->Speed, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true);
+						coord = Map[spot].Center_Coord();
+					}
+					placed = passenger->Unlimbo(coord, (Dir256)(direction * 32));
+				}
+				if (placed) {
+					if (Class->IsInfantryAbsorb) {
+						Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
+						if (passenger->House->Is_Human_Player()) {
+							passenger->IsToEnterBioReactor = false;
+						}
+					}
+					passenger->House->Tracking_Release(passenger);
+					passenger->Assign_Mission(MISSION_MOVE);
+					passenger->Assign_Destination(&Map[first_round ? far_cell : near_cell]);
+				}
+				break;
+			}
+			step++;
+			continue;
+		}
+		// The first round ends after the last direction, and the second starts again at the second one.
+		if (first_round && step + 1 == FACING_COUNT) {
+			first_round = false;
+			step = 1;
+			continue;
+		}
+		step++;
+	}
+
+	if (!placed) {
+		Held_Cargo().Attach(passenger);
+	}
+	House->RecalcPower = true;
+	Mark(MARK_CHANGE);
+	return(Held_Cargo().How_Many() > 0);
+}
+
+
+/// <summary>
 /// Puts the first passenger back on the map next to the structure, as BuildingClass::Mission_Unload
 /// (0x44D880) does. A passenger with no room to stand is removed from the game.
 /// </summary>
 /// <returns>bool; Is anyone still inside?</returns>
 bool BuildingClass::Release_Passenger(void)
 {
+	if (!Class->Is_Tunnel_Entrance() && (Class->IsInfantryAbsorb || Class->IsUnitAbsorb)) {
+		return(Release_Absorbed());
+	}
 	FootClass * passenger = Held_Cargo().Detach_Object();
 	if (passenger != NULL) {
 		bool placed = Place_Beside_Structure(passenger, passenger->TClass->Speed, false);

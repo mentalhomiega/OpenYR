@@ -717,6 +717,7 @@ class BuildingClass : public TechnoClass
 		bool Can_Absorb(FootClass const * object) const;
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
+		bool Release_Absorbed(void);
 		bool Takes_Walk_Ins(FootClass const * object) const;
 		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
 
