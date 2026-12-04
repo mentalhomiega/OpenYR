@@ -68,21 +68,28 @@ static std::string Theater_Palette_Name(std::string const & filename)
 }
 
 
+// The only file gamemd reads for a palette name (0x627590): the name, the theater's suffix and ".pal".
+static std::string Themed_Palette_File_Name(std::string const & filename)
+{
+	std::string name = Theater_Palette_Name(filename);
+	if (name.size() >= 4 && name.compare(name.size() - 4, 4, ".PAL") == 0) {
+		return(name);
+	}
+	if (Scen != NULL && filename.find("~~~") == std::string::npos) {
+		name += Upper((char const *)TheaterClass::As_Reference(Scen->Theater).Suffix);
+	}
+	return(name + ".PAL");
+}
+
+
 std::string Palette_File_Name(std::string const & filename)
 {
 	// A name without ".pal" is a palette that has a file for each theater: the name, the theater's suffix and ".pal".
 	// A mod that has only one file for all theaters may name it without the suffix.
+	std::string const themed = Themed_Palette_File_Name(filename);
 	std::string name = Theater_Palette_Name(filename);
 	bool const has_extension = name.size() >= 4 && name.compare(name.size() - 4, 4, ".PAL") == 0;
 	if (!has_extension) {
-		std::string themed = name;
-		if (Scen != NULL && filename.find("~~~") == std::string::npos) {
-			themed += (char const *)TheaterClass::As_Reference(Scen->Theater).Suffix;
-			for (char & letter : themed) {
-				letter = (char)toupper((unsigned char)letter);
-			}
-		}
-		themed += ".PAL";
 		name += ".PAL";
 		if (themed != name && MFCD::Retrieve(themed.c_str()) != NULL) {
 			name = themed;
@@ -178,7 +185,12 @@ ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, i
 			HSVClass hsv = house->HSV;
 			entry->drawer.reset(Build_Light_Converter(hsv, Widen_Six_Bit_Palette(data), GamePalette, &entry->palette, *VisibleSurface, house->IntensityLevels, light_red, light_green, light_blue, _indexes));
 		} else {
-			DebugString("Palette %s not found; the normal palette is used.\n", name.c_str());
+			std::string const themed = Themed_Palette_File_Name(filename);
+			if (themed != name) {
+				DebugString("Palette %s (or %s) not found; the house colors are used.\n", themed.c_str(), name.c_str());
+			} else {
+				DebugString("Palette %s not found; the house colors are used.\n", name.c_str());
+			}
 		}
 		found = PaletteSchemes.emplace(plain_key, std::move(entry)).first;
 	}
