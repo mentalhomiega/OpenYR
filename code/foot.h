@@ -498,6 +498,15 @@ class FootClass : public TechnoClass
 		 */
 		bool IsDroppedFromTeam;
 
+		/*
+		 * A script step that sends this object into a structure sets the flag for that kind of
+		 * structure. While a flag is set, Guard and Area Guard look again for the nearest such
+		 * structure; the flag clears when none is found (FootClass::Mission_Guard, 0x4D5070).
+		 */
+		bool IsToEnterBioReactor;
+		bool IsToEnterBattleBunker;
+		bool IsToGarrisonStructure;
+
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
 		*/
@@ -664,6 +673,10 @@ class FootClass : public TechnoClass
 		virtual bool Is_In_Team(void) const override {return(Team!=NULL);};
 		virtual void Advance_Waypoint_Path(void) override;
 		void Remove_From_Team(bool enter_idle=true) {if (Team != NULL) Team->Remove(this, -1, enter_idle);}
+		bool Enter_Bio_Reactor(void);
+		bool Enter_Battle_Bunker(void);
+		bool Garrison_Structure(void);
+		bool Retry_Structure_Entry(void);
 		double Threat_Avoidance_Value(void) const;
 
 		/*

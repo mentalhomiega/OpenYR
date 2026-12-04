@@ -10657,6 +10657,10 @@ bool BuildingClass::Release_Passenger(void)
 				Play_Transport_Sound(false);
 			} else if (Class->IsInfantryAbsorb) {
 				Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
+				// A computer's soldier keeps its order to enter a Bio Reactor, so it heads for the nearest one again.
+				if (passenger->House->Is_Human_Player()) {
+					passenger->IsToEnterBioReactor = false;
+				}
 			}
 		} else {
 			delete passenger;

@@ -1,0 +1,10 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. On ETHINK the computer team SOVTEA03-G runs the garrison step (script action
+; 64) at frame 3011 with five FLAKT and five E2. Each member looks for the nearest structure it can garrison on its own
+; (FootClass::GarrisonStructure 0x4DFE00), so all ten head for the bunker CABUNK02, which holds 8. The two that find it full on
+; arrival look again from their guard mission and go on to the next structure, the army tent CAARMY01.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/mo-ethink-garrison.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 1920 -Height 1080 -Seconds 400 -Uncapped -Filter "sends|looks again|AUTOTEST   garrison CABUNK02|Exception"
+; Expected: ten "Team SOVTEA03-G sends ... into CABUNK02" lines, then two "<type> at x,y looks again for a structure to enter: CAARMY01
+; at 84,193" lines (which two depends on who arrives last), and at frame 4000 CABUNK02 holds 8/8.
+; Before the fix the team sent two E2 straight to the army tent CAARMY01.
+4000 garrisons
+4010 quit
