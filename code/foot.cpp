@@ -1030,7 +1030,7 @@ static void Head_For_Garrison(FootClass * foot, BuildingClass * building)
 /// <summary>
 /// Sends this object into its owner's nearest structure that absorbs it now, such as a Bio Reactor
 /// with room (FootClass::EnterBioReactor, 0x4DFB70). An object already in radio contact with that
-/// structure keeps its orders. Sets IsToEnterBioReactor when a structure is found and clears it
+/// structure, or already queued up to enter it (NearbyObject), keeps its orders. Sets IsToEnterBioReactor when a structure is found and clears it
 /// otherwise.
 /// </summary>
 /// <returns>bool; Was a structure found?</returns>
@@ -1038,7 +1038,7 @@ bool FootClass::Enter_Bio_Reactor(void)
 {
 	BuildingClass * best = Nearest_Structure(this, [this](BuildingClass const * building) {return(building->Can_Absorb(this));});
 	IsToEnterBioReactor = best != NULL;
-	if (best != NULL && Contact_With_Whom() != best) {
+	if (best != NULL && Contact_With_Whom() != best && NearbyObject != best) {
 		Assign_Mission(MISSION_ENTER);
 		Assign_Destination(best);
 	}
