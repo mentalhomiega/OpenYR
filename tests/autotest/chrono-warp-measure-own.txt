@@ -1,0 +1,17 @@
+; Colour of a Chrono Legionnaire during its own warp, measured with windowred (mean red, green and blue over a rectangle).
+; The unit teleports to 64,40 on a move order at frame 62 (the unit first spends frames 41 to 58 on its own small warp). The destination rectangle gets a ground reading before the
+; unit exists, a warp reading while it holds there after the jump (frames 130 and 150), and a normal reading once the hold
+; is over (frame 199). gamemd 0x705E00 draws a warping object half see-through, so each channel of a warp reading lies between the ground
+; and normal readings; an inverted palette puts it outside that span.
+; Expected: warp1 and warp2 lie between ground and normal in each channel (the effects drawn over the unit add up to 8 points).
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/chrono-warp-measure-own.txt -Width 800 -Height 600 -Seconds 150 -Filter "AUTOTEST windowred|AUTOTEST   warp|Exception"
+10 command CenterBase
+20 reveal
+30 view 56 40
+34 windowred ground 632 394 16 22
+40 own CLEG 40 40
+62 order CLEG 64 40
+130 windowred warp1 632 394 16 22
+150 windowred warp2 632 394 16 22
+210 windowred normal 632 394 16 22
+215 quit

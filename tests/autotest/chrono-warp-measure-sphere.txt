@@ -1,0 +1,21 @@
+; Colour of a Chrono Legionnaire under a real Chronosphere warp, read with windowred (mean red, green and blue over a rectangle on
+; its body). The unit at 52,34 gets a ground reading before it exists, a normal reading, and warp readings during the hold that
+; follows the warp at frame 70 (to 46,34). The sphere's own animations are drawn over the unit during the hold, so the readings
+; sit above the normal one; they are recorded so that a change in the draw changes the log. The draw alone is read in
+; chrono-warp-measure-flag.txt, where no effect plays.
+; Expected: warp1 to warp3 are far above the normal reading (the sphere effects are white and cyan); the log is the check, it changes if the draw does.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/chrono-warp-measure-sphere.txt -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST windowred|Exception"
+10 command CenterBase
+20 reveal
+30 view 56 40
+34 windowred ground 452 124 16 22
+41 own CLEG 52 34
+50 grant ChronoSphereSpecial
+51 grant ChronoWarpSpecial
+55 windowred normal 452 124 16 22
+60 fire ChronoSphereSpecial 52 34
+70 fire ChronoWarpSpecial 46 34
+74 windowred warp1 452 124 16 22
+90 windowred warp2 452 124 16 22
+110 windowred warp3 452 124 16 22
+120 quit
