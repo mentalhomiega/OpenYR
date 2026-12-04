@@ -527,31 +527,15 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			}
 
 			// A mode or a map can change a lobby drop-down's value, which leaves the old text showing in the same way.
-			Show_Selection(document, "lobby-mode");
+			UI_Rml_Show_Selection(document, "lobby-mode", LobbyChosen);
 			for (UISettingRow const & row : Data.State.LobbyRows) {
 				if (row.Kind == UISettingRowKind::CHOICE) {
-					Show_Selection(document, row.ElementId);
+					UI_Rml_Show_Selection(document, row.ElementId, LobbyChosen);
 				}
 			}
 		}
 
 	protected:
-		void Show_Selection(Rml::ElementDocument * document, std::string const & id)
-		{
-			Rml::ElementFormControlSelect * select = document != nullptr ? rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById(id)) : nullptr;
-			if (select == nullptr) {
-				return;
-			}
-			int const chosen = select->GetSelection();
-			auto const seen = LobbyChosen.find(id);
-			if (seen == LobbyChosen.end() || seen->second != chosen) {
-				LobbyChosen[id] = chosen;
-				if (chosen >= 0) {
-					select->SetSelection(chosen);
-				}
-			}
-		}
-
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
 			Rml::StructHandle<UISkirmishOption> option = model.RegisterStruct<UISkirmishOption>();

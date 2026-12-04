@@ -227,6 +227,44 @@ int main(void)
 	Check(LobbyChoiceType::From_Text("Skirmish|junk|x=y|cmbBeta=2").Values.size() == 1, "malformed parts of a choice's text are skipped");
 	Check(LobbyChoiceType::From_Text("").Is_Empty(), "empty text is no choice");
 
+	// A room sends the choice as a mode name and one character per option, and reads it back against its own declarations.
+	std::string const digits = decl.Choice_Digits(choice);
+	Check(digits.size() == decl.Options.size(), "a choice has one character per declared option");
+	Check(digits[decl.Find_Option("chkAlpha")] == '1' && digits[decl.Find_Option("cmbSpeed")] == '2' && digits[decl.Find_Option("chkGamma")] == '.',
+		"a value the person set is a digit and the rest are dots");
+	LobbyChoiceType received;
+	Check(decl.Choice_From_Digits("walls only", digits, received) && received.Mode == "Walls Only" && received.Value_Of("cmbSpeed", -1) == 2
+		&& received.Value_Of("chkGamma", -1) == -1, "the digits read back as the choice, with the mode named as the declaration names it");
+	Check(!decl.Choice_From_Digits("No Such Mode", digits, received) && !decl.Choice_From_Digits("Walls Only", "11", received),
+		"a mode the files lack or digits that do not match the options are refused");
+	unsigned int const signature = decl.Signature();
+	LobbyDeclarationsClass fewer = decl;
+	fewer.Options.pop_back();
+	Check(signature == decl.Signature() && signature != fewer.Signature(), "the signature follows the declared options and is stable");
+	LobbyDeclarationsClass renamed = decl;
+	renamed.Modes[0].Name = "Renamed";
+	Check(signature != renamed.Signature(), "the signature follows the mode names");
+
+	// The room's lobby section lists its own options.
+	LobbyDeclarationsClass room;
+	Check(room.Read(maps, options, "MultiplayerGameLobby") && room.Options.size() == 1 && room.Options[0].Name == "chkAlpha",
+		"the room reads the options its own lobby section lists");
+
+	// Labels in a script the interface font cannot draw, as in Mental Omega's own client, give way to the declared names.
+	LobbyIniClass chinese_maps;
+	chinese_maps.Parse("[GameModes]\n0=Standard\n[Standard]\nUIName=" "\xE5\xB8\xB8\xE8\xA7\x84" "\n");
+	LobbyIniClass chinese_options;
+	chinese_options.Parse("[SkirmishLobby]\nCheckBoxes=chkShortGame\nDropDowns=cmbOreGrowth\n"
+		"[chkShortGame]\nText=" "\xE7\x9F\xAD" "\nToolTip=" "\xE7\x9F\xAD" "\n"
+		"[cmbOreGrowth]\nOptionName=" "\xE7\x9F\xAD" "\nItems=INI\\Game Options\\OreStandard.ini,INI\\Game Options\\OreDouble.ini\n"
+		"ItemLabels=" "\xE7\x9F\xAD" ",Double\n");
+	LobbyDeclarationsClass chinese;
+	chinese.Read(chinese_maps, chinese_options, "SkirmishLobby");
+	Check(chinese.Modes[0].UIName == "Standard", "a mode named in Chinese shows its section name");
+	Check(chinese.Options[0].Label == "Short Game" && chinese.Options[0].Tip.empty(), "a check box labelled in Chinese shows its name as words and loses its tip");
+	Check(chinese.Options[1].Label == "Ore Growth" && chinese.Options[1].Labels[0] == "Ore Standard" && chinese.Options[1].Labels[1] == "Double",
+		"a drop-down's label and an item's label in Chinese show their names as words, and a Latin one stays");
+
 	// A game with no declarations has none.
 	LobbyDeclarationsClass none;
 	Check(!none.Read(LobbyIniClass(), LobbyIniClass(), "SkirmishLobby") && none.Is_Empty(), "no files, no declarations");

@@ -190,6 +190,16 @@ class LobbyDeclarationsClass
 		// check boxes in their order, then the drop-downs.
 		std::vector<std::string> Overlays(LobbyChoiceType const & choice, std::string_view file) const;
 
+		// A number that stands for the modes and options as declared, so a host and a guest can tell they read the same
+		// files: it covers the mode names, and each option's name, kind and item count.
+		unsigned int Signature(void) const;
+
+		// A choice as the two short texts a network room sends: the mode's name, and one character per option in
+		// declared order, a base 36 digit for a value the person set and '.' for the rest. Choice_From_Digits
+		// reads them back; false when the mode is not declared or the digits do not match the options.
+		std::string Choice_Digits(LobbyChoiceType const & choice) const;
+		bool Choice_From_Digits(std::string_view mode, std::string_view digits, LobbyChoiceType & choice) const;
+
 		std::vector<LobbyModeType> Modes;
 		std::vector<LobbyOptionType> Options;
 		std::vector<LobbyMapType> Maps;

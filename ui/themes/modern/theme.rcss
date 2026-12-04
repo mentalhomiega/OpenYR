@@ -990,6 +990,25 @@ body.netgame #row-units { top: 386dp; }
 body.netgame #row-tech { top: 414dp; }
 body.netgame #row-credits { top: 442dp; }
 
+/* The declared game mode and options take the right column from the speed row down, one option to a line. */
+body.netgame #lobby { width: 1040dp; height: 640dp; }
+body.netgame #cap-mode { left: 696dp; top: 307dp; width: 90dp; text-align: left; }
+body.netgame #lobby-mode { left: 790dp; top: 302dp; width: 222dp; height: 28dp; }
+body.netgame.declared #row-ailevel { left: 696dp; top: 358dp; }
+body.netgame #lobby-options
+{
+	left: 696dp;
+	top: 392dp;
+	width: 316dp;
+	height: 188dp;
+	padding: 6dp 10dp 4dp 10dp;
+	background-color: var(--t-field-list, #0b0812a0);
+	border-radius: 4dp;
+}
+body.netgame #lobby-options label.setting { height: 26dp; line-height: 24dp; }
+body.netgame #lobby-options label.check > input { top: 4dp; }
+body.netgame #lobby-options .setting.disabled > .caption, body.netgame #lobby-options .note { color: var(--t-muted, #a99bc9); }
+
 body.netgame #switches > label { width: 160dp; height: 20dp; line-height: 20dp; }
 body.netgame #switch-allies, body.netgame #switch-truce, body.netgame #switch-bases,
 body.netgame #switch-redeploy, body.netgame #switch-fog { left: 696dp; }

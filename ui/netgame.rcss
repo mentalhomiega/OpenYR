@@ -254,6 +254,95 @@
 
 .guest #switch-short { width: 127dp; }
 
+/* A mod's declared game modes and options take the place of the sliders and switches but the AI ones: the mode
+   drop-down, then the options as rows, scrolling when they do not fit. A row the mode or the map sets, and every
+   row for a guest, is greyed and says so in words. */
+#lobby
+{
+	left: 0;
+	top: 0;
+	width: 640dp;
+	height: 391dp;
+	pointer-events: none;
+}
+
+#lobby > *
+{
+	position: absolute;
+	pointer-events: auto;
+}
+
+#cap-mode { left: 249dp; top: 45dp; width: 80dp; }
+#lobby-mode { box-sizing: border-box; margin: 0; left: 333dp; top: 42dp; width: 280dp; height: 22dp; }
+.declared #row-ailevel { left: 430dp; top: 69dp; }
+
+#lobby-options
+{
+	box-sizing: border-box;
+	left: 258dp;
+	top: 98dp;
+	width: 355dp;
+	height: 106dp;
+	padding: 3dp 4dp;
+	overflow-y: auto;
+}
+
+#lobby-options label.setting
+{
+	display: block;
+	position: relative;
+	box-sizing: border-box;
+	height: 22dp;
+	line-height: 20dp;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+#lobby-options label.check
+{
+	padding-left: 22dp;
+}
+
+#lobby-options label.check > input
+{
+	position: absolute;
+	left: 0;
+	top: 2dp;
+	margin: 0;
+}
+
+#lobby-options label.setting > .caption
+{
+	display: inline;
+}
+
+#lobby-options label.choice-row > .caption
+{
+	display: inline-block;
+	width: 45%;
+}
+
+#lobby-options label.choice-row > select
+{
+	display: inline-block;
+	width: 40%;
+	margin: 0;
+	vertical-align: middle;
+}
+
+#lobby-options .setting.disabled > .caption
+{
+	color: #8c8c8c;
+}
+
+#lobby-options .note
+{
+	display: inline;
+	margin-left: 6dp;
+	font-size: 11dp;
+	color: #b4b4b4;
+}
+
 #chat { left: 27dp; top: 211dp; width: 384dp; height: 106dp; }
 .teams #cap-chat { display: block; left: 27dp; top: 205dp; }
 .teams #netline { display: block; left: 150dp; top: 205dp; width: 262dp; height: 17dp; line-height: 17dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11dp; text-align: right; color: #c8c8c8; }
