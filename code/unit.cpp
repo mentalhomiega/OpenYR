@@ -6511,7 +6511,12 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 					ArchiveTarget = NULL;
 					target = NULL;
 				} else if (b->In_Radio_Contact()) {
-					ArchiveTarget = target;
+					// A busy Tank Bunker takes no archive target: the vehicle gives up its destination (gamemd UnitClass::SetDestination, 0x741970).
+					if (b->Class->IsBunker) {
+						target = NULL;
+					} else {
+						ArchiveTarget = target;
+					}
 
 					/*
 					**	HACK ALERT: The repair bay is counting on the assignment of the NavCom by this routine.
@@ -6703,7 +6708,10 @@ bool UnitClass::Dock_At_Repair_Facility(BuildingClass * b, AbstractClass *& targ
 	*/
 	if (b != NULL && b->Class->IsCanUnitRepair) {
 		if (b->In_Radio_Contact() && b->Contact_With_Whom() != this) {
-			ArchiveTarget = target;
+			// Negotiate_Entry_Contact has already kept the bay as the archive target and dropped the destination, as gamemd does (0x741970).
+			if (target != NULL) {
+				ArchiveTarget = target;
+			}
 		} else {
 
 			/*
