@@ -5924,6 +5924,9 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 		if (target->Is_Techno() && ((TechnoClass *)target)->TClass->IsDrainable && DrainTarget == NULL) {
 			if (Map[Get_Cell()].Cell_Building() == target) {
 				Start_Drain((TechnoClass *)target);
+				if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+					DebugString("AUTOTEST fire frame %d %s weapon %s drain starts\n", (int)Frame, TClass->Name(), weapon->Name());
+				}
 				Assign_Target(NULL);
 			} else if (Is_Foot() && ((FootClass *)this)->NavCom == NULL) {
 				Assign_Destination(&Map[((TechnoClass *)target)->Center_Coord().As_Cell()]);
@@ -5943,6 +5946,9 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 			Arm = Rearm_Delay(which);
 			ChargeTurretDelay = (int)Arm;
 			BurstIndex %= weapon->Burst;
+			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+				DebugString("AUTOTEST fire frame %d %s weapon %s disk laser rearm %d\n", (int)Frame, TClass->Name(), weapon->Name(), (int)Arm);
+			}
 		}
 		return(true);
 	}
