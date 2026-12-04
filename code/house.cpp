@@ -1901,6 +1901,19 @@ void HouseClass::Resolve_End_Flags(void)
 }
 
 
+// gamemd's defeat test (HouseClass::Update, 0x4F8F21) counts the buildings the house owns plus every vehicle,
+// soldier and aircraft that is active, meaning out of limbo, and the buildings of the third BuildRefinery entry.
+// An object that is owned but not active, such as one removed this frame and awaiting deletion, does not count.
+bool HouseClass::Owns_Nothing_Active(void) const
+{
+	if (CurBuildings != 0 || AUQuantity.Total() != 0 || AIQuantity.Total() != 0 || AAQuantity.Total() != 0) {
+		return(false);
+	}
+	constexpr int THIRD_REFINERY = 2;
+	return(Rule->BuildRefinery.Count() <= THIRD_REFINERY || ABQuantity.Value(Rule->BuildRefinery[THIRD_REFINERY]->HeapID) == 0);
+}
+
+
 void HouseClass::Check_Multiplayer_Defeat(void)
 {
 	/*
@@ -1918,9 +1931,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 				defeated = true;
 			}
 		} else {
-			if (!CurBuildings && !CurAircraft && !CurInfantry && CurUnits == 0) {
-				defeated = true;
-			}
+			defeated = Owns_Nothing_Active();
 		}
 
 		if (defeated) {

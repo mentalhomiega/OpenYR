@@ -1,0 +1,17 @@
+; gamemd's defeat test counts every vehicle that is out of limbo, including one of an Insignificant type that the
+; owned counts leave out. The player here loses everything but one such vehicle (the ini makes the IFV Insignificant),
+; the pattern of a co-op map that deletes the starting vehicle and hands out a base a few frames later. The player
+; must not be defeated while the vehicle lives: "observer" at frame 80 reports defeated 0. After the vehicle is
+; destroyed at frame 100 the player is defeated and the run ends with "AUTOTEST game over frame N: lost".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/defeat-insignificant-unit.txt -AIPlayers 0 -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST observer|AUTOTEST   counts|game over|Exception"
+5 rules defeat-insignificant-unit.ini
+20 killhouse player 0
+20 kill E1 1
+20 grantunit FV 63 22
+60 listhouse player
+80 counts player
+80 observer
+100 kill FV 1
+150 listhouse player
+200 observer
+300 quit
