@@ -6505,16 +6505,24 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				**	Determine if the transport is already in radio contact. If so, then just move
 				**	toward the transport and try to establish contact at a later time.
 				*/
-				if (b->In_Radio_Contact()) {
+				// An UnitAbsorb structure is queued up to even when free (QueueUpToEnter, gamemd UnitClass::SetDestination, 0x741970).
+				if (b->Class->IsUnitAbsorb) {
+					NearbyObject = b;
+					ArchiveTarget = NULL;
+					target = NULL;
+				} else if (b->In_Radio_Contact()) {
 					ArchiveTarget = target;
 
 					/*
 					**	HACK ALERT: The repair bay is counting on the assignment of the NavCom by this routine.
 					**	The refinery must NOT have the navcom assigned by this routine.
+					**	A busy repair bay only holds a place for a unit that is damaged below ConditionGreen.
 					*/
 					if (b->Class->IsCanUnitRepair) {
 						target = NULL;
-						NearbyObject = b;
+						if (Get_Health_Ratio() < Rule->ConditionGreen) {
+							NearbyObject = b;
+						}
 					}
 				} else {
 					AbstractClass * oldnav = NavCom;
@@ -6531,7 +6539,13 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				}
 			} else {
 				TechnoClass * techno = Dynamic_Cast<TechnoClass *>(target);
-				if (techno != NULL) {
+				if (techno != NULL && techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter()) {
+
+					// A vehicle sent into another vehicle always queues up beside it first (QueueUpToEnter, gamemd 0x741970).
+					NearbyObject = techno;
+					ArchiveTarget = NULL;
+					target = NULL;
+				} else if (techno != NULL) {
 
 					/*
 					**	Determine if the transport is already in radio contact. If so, then just move
@@ -6668,6 +6682,16 @@ void UnitClass::Swap_Tunnel_For_Drive_Locomotor(AbstractClass * target, bool nee
 			}
 		}
 	}
+}
+
+
+/// <summary>
+/// Tells whether a passenger sent into this transport queues up beside it first. Phobos's NoQueueUpToEnter, from the
+/// type or [General], turns that off, and passengers then walk to the transport and board it.
+/// </summary>
+bool UnitClass::Queues_Up_To_Enter(void) const
+{
+	return(!PhobosRules::Set_Or(Class->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter));
 }
 
 
