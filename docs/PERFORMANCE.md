@@ -1203,3 +1203,53 @@ Where structures spend their time, measured on the branch with temporary counter
 Target scans are about a third of `building` on the branch (31% on ETOTAL, 32% on DYZ); in dev the ring walk was larger, so their share was higher. The rest is work every structure does each frame, so the number of structures matters as much as the range of the defences. The ring walk that is left, without the evaluation of the candidates it finds, is 0.12 ms a frame on ETOTAL and 0.40 ms on DYZ.
 
 What is left, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: the removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames, each a walk over about 8,000 holders), path searches (2.3 ms a frame), and the sorted insert into the map layers for each new animation (2.5%).
+
+## Build variants
+
+We measured four other ways to build the Release game against the plain 32-bit Release of the same source
+(2026-12-04): link-time optimisation, profile-guided optimisation, the 64-bit build, and the 64-bit build with
+profile-guided optimisation. [BUILDING.md](BUILDING.md#whole-program-and-profile-guided-builds) has the options. All
+five keep `/O2 /arch:SSE2 /fp:precise`, and each logged the game thread's rounding mode at frame 0 as toward zero.
+
+Each run is a mission with no input at 3840x2160 with `ZoomOutView=4K` and `zoom 0.1`, which is a 3840x2160 map view,
+with `GpuRender=yes`, no frame limit and one draw for each game frame. The Mental Omega missions run to frame 6,000
+and are timed from frame 1,400; the Gedo Edition co-op maps run to frame 4,000 and are timed from frame 1,500. The
+state hash is logged every 30 frames of the whole run. The builds ran in turn, in a different order in each of three
+rounds, with no other game running. The table gives the mean of the rounds; a run that another game overlapped is left
+out, which leaves two runs in the rows marked with an asterisk. The rounds agree within 3%, except the plain build's
+first Unthinkable runs, which were 5% and 8% under its later ones. Game frames a second, then game logic and drawing
+in ms a frame:
+
+| Scene | Plain 32-bit | Link-time | Profile-guided | 64-bit | 64-bit profile-guided |
+|---|---|---|---|---|---|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), `GpuVoxels=yes` | 166.5; 2.73, 3.10 | 170.6 (+2%); 2.62, 3.05 | 200.7 (+21%); 2.05, 2.78 | 194.4 (+17%); 2.35, 2.61 | 218.3 (+31%); 1.70, 2.72 |
+| The same, `GpuVoxels=no` | 148.6; 2.78, 3.75 | 154.6* (+4%); 2.89, 3.70 | 172.5* (+16%); 2.03, 3.63 | 199.6* (+34%); 2.28, 2.52 | 234.2* (+58%); 1.74, 2.38 |
+| Mental Omega Epsilon 24 (EMIGDAL) | 42.6; 9.02, 21.71 | 43.0 (+1%); 9.21, 22.54 | 45.8* (+7%); 7.21, 22.08 | 64.4 (+51%); 7.24, 10.21 | 68.7 (+61%); 6.13, 10.20 |
+| Gedo coop_awither | 200.2; 2.98, 1.75 | 209.5 (+5%); 2.87, 1.67 | 245.7 (+23%); 2.30, 1.62 | 230.1 (+15%); 2.62, 1.48 | 278.4 (+39%); 1.98, 1.47 |
+| Gedo DYZ | 180.9; 3.33, 1.91 | 188.9 (+4%); 3.20, 1.82 | 225.4 (+25%); 2.57, 1.71 | 208.2 (+15%); 2.93, 1.60 | 254.9 (+41%); 2.16, 1.61 |
+| Gedo coop_paradoxPVP | 67.4; 9.65, 4.64 | 72.2 (+7%); 8.88, 4.47 | 85.1 (+26%); 7.15, 4.23 | 75.2 (+12%); 8.87, 3.92 | 91.2 (+35%); 6.62, 3.98 |
+
+What each variant does:
+
+- **Link-time optimisation** alone gains 1 to 7% in frame rate. Its hash lines equal the plain build's in every run.
+- **Profile-guided optimisation** takes a quarter off game logic (20 to 27%) and 3 to 10% off drawing where the
+  processor does the drawing; on EMIGDAL, where the GPU map pass is three quarters of a draw, drawing does not change.
+  Its hash lines equal the plain build's in every run, including the four scenes the profile was not recorded on. The
+  profile was recorded on Unthinkable to frame 3,000 with `GpuVoxels` on and off, the stock large battle
+  (`bench-large-battle.txt`) and Gedo coop_paradox to frame 2,500, which takes about 17 minutes with the instrumented
+  build. The link compiles the fifth of the functions that the profile saw run for speed and the rest for size, and
+  `Game.exe` shrinks from 19.0 MB to 13.5 MB, so a scene unlike the training set runs code that was optimised less.
+- **The 64-bit build** takes 8 to 20% off game logic and about 15% off drawing. Drawing gains most where it does
+  64-bit integer work: the software voxel drawing of `GpuVoxels=no` (1.04 to 0.32 ms a draw) and the GPU map pass on
+  EMIGDAL (16.2 to 6.0 ms a draw).
+- **Both together** add up: 31 to 61% more frames a second.
+
+The 64-bit build does not play the same game as the 32-bit build. Each repeats its own hash lines in every run, and
+the two agree on coop_awither and DYZ to frame 4,000, but their hashes part on Unthinkable at frame 5,556, on EMIGDAL
+between frames 4,651 and 4,680, and on coop_paradoxPVP between frames 1,861 and 1,890. On Unthinkable, one frame
+before the first different hash the saved state of nine projectiles already differs in the last bits of their
+velocity, and the first different event is where a missile leaves its smoke. A homing projectile steers with
+double-precision math through the C runtime (`std::sin` in `BulletClass`, and the angle and length functions of its
+velocity), and we take the 32-bit and 64-bit runtimes to round some of those results differently; we have not narrowed
+it to one function. [BUILDING.md](BUILDING.md#differences-between-the-platforms) lists what follows for network games,
+replays, saves and movies.

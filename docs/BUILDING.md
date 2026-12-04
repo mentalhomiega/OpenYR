@@ -35,8 +35,8 @@ three ways that a player can meet:
   `BINKW32.DLL`, which is a 32-bit library that a 64-bit process cannot load. The log then has
   `BINK BINKW32.DLL not found; Bink movies cannot play`, and the game goes on without the movie.
 - **Network games.** Play a network game with every player on the same platform. Each build repeats its own games
-  exactly, but the two do not compute the same game: the C runtime's math functions round some results differently,
-  which first changes the flight of homing projectiles. In our runs a 32-bit and a 64-bit copy stayed in sync through
+  exactly, but the two do not compute the same game: the flight of homing projectiles differs in the last bits of
+  its double-precision math, which we put down to the two C runtimes' math functions, and the difference grows. In our runs a 32-bit and a 64-bit copy stayed in sync through
   two skirmishes of 5,203 and 6,654 game frames, and the two builds' state hashes on a large Mental Omega mission were
   equal to frame 5,555 and different from frame 5,556. The build id that the built-in CnCNet lobby announces names
   the platform. The packed version stamp in network packets does not, so a game started another way admits both.
