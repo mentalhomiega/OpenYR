@@ -239,7 +239,12 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 		Coord free = Closest_Free_Spot(cell);
 		if (free != COORD_NONE) {
 			HeadToCoord = free;
-			LinkedTo->NavCom = &Map[HeadToCoord];
+			// A soldier on its way into a transport or structure keeps that as its destination (0x54B421). gamemd does
+			// this for vehicles too, where it also keeps the head-to point; that part is not ported.
+			bool const entering = LinkedTo->MissionQueue == MISSION_ENTER || LinkedTo->Get_Mission() == MISSION_ENTER;
+			if (LinkedTo->RTTI != RTTI_INFANTRY || !entering) {
+				LinkedTo->NavCom = &Map[HeadToCoord];
+			}
 			IsMoving = true;
 			if (CurrentState == DESCENDING) {
 				CurrentState = ASCENDING;
