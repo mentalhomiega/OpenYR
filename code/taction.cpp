@@ -122,6 +122,7 @@
 #include <cstdio>
 #include <limits>
 #include <string>
+#include <vector>
 
 DynamicVectorClass<TActionClass *> Actions;
 
@@ -1767,16 +1768,12 @@ bool TActionClass::TAction_PLAY_SOUND(HouseClass * , ObjectClass * , TriggerClas
 /// </summary>
 bool TActionClass::TAction_PLAY_SOUND_RANDOM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Cell list[WAYPT_COUNT];
-	int count = 0;
+	std::vector<WAYPOINT> const placed = Scen->Placed_Waypoints();
+	int const pick = Random_Pick(0, (int)placed.size() - 1);
 
-	for (int index = 0; index < WAYPT_COUNT; index++) {
-		if (Scen->Is_Valid_Waypoint(index)) {
-			list[count++] = Scen->Get_Waypoint_Cell(index);
-		}
+	if (!placed.empty()) {
+		Sound_Effect(Data.Sound, Coord(Scen->Get_Waypoint_Cell(placed[pick])));
 	}
-
-	Sound_Effect(Data.Sound, Coord(list[Random_Pick(0, count-1)]));
 	return(true);
 }
 

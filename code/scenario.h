@@ -55,6 +55,8 @@
 #include <cstdlib>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #define SCEN_LOCAL_COUNT 100
 #define SCEN_GLOBAL_COUNT 50
@@ -125,6 +127,7 @@ class ScenarioClass {
 		void Set_Waypoint(WAYPOINT waypoint, Cell cell);
 		void Clear_Waypoint(WAYPOINT waypoint);
 		void Clear_All_Waypoints(void);
+		std::vector<WAYPOINT> Placed_Waypoints(void) const;
 
 	public:
 
@@ -195,6 +198,14 @@ class ScenarioClass {
 		**	shouldn't be needed often; usually, you know the waypoint & you want the CELL.
 		*/
 		Cell Waypoint[WAYPT_COUNT];
+
+		/*
+		**	Waypoints numbered WAYPT_COUNT and up, which maps made for Phobos place, sorted by
+		**	number. Only placed waypoints are held.
+		*/
+		std::vector<std::pair<WAYPOINT, Cell>> ExtraWaypoints;
+
+		std::vector<std::pair<WAYPOINT, Cell>>::const_iterator Find_Extra_Waypoint(WAYPOINT waypoint) const;
 	public:
 
 		/*

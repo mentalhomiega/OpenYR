@@ -3541,6 +3541,15 @@ static void Wpcell_Step(StepType const & step)
 }
 
 
+// wpset <n> x y: places the map's waypoint n on that cell, as a map's [Waypoints] entry does; x -1 removes it.
+static void Wpset_Step(StepType const & step)
+{
+	int const number = step.Argument_Int();
+	Scen->Set_Waypoint(number, step.X < 0 ? CELL_NONE : Cell(step.X, step.Y));
+	DebugString("AUTOTEST   wpset %d (%s) to %d,%d\n", number, Waypoint_To_Name(number), step.X, step.Y);
+}
+
+
 // wpsend <move|attack> x y: a click on the waypoint at that cell by the selected objects. A move click is the
 // move a click on the ground makes; an attack click is an attack on the object standing on the cell. Either
 // goes through DisplayClass::Active_Click, which hands each object the path that holds the waypoint.
@@ -9934,6 +9943,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"wpstate", Wpstate_Step},
 		{"padstate", Padstate_Step},
 		{"wpcell", Wpcell_Step},
+		{"wpset", Wpset_Step},
 		{"cursor", Cursor_Step},
 		{"shape", Shape_Step},
 		{"shapechanges", Shapechanges_Step},
