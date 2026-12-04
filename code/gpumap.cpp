@@ -17,6 +17,7 @@
 #include "gpuorder.h"
 #include "gpumapvoxel.h"
 #include "gpuvoxel.h"
+#include "keptcopy.h"
 #include "monotonic.h"
 #include "perfstat.h"
 #include "renderthread.h"
@@ -659,12 +660,21 @@ static bool Upload_Is_Checked(void)
 }
 
 
+void GpuMap_Note_Kept_Difference(unsigned compared, char const * what)
+{
+	if (compared == Kept_Table_Generation() && Kept_Copy_Unannounced()) {
+		DebugString("UPLOAD_CHECK DIFFERENCE kept %s changed with no Kept_Tables_Changed call\n", what);
+	}
+}
+
+
 void GpuMap_Set_Upload_Check(bool enabled)
 {
 	if (_UploadChecked && !enabled) {
-		DebugString("UPLOAD_CHECK differences %d, uploads of named rectangles %s\n", _UploadDifferences, _NamedUploads > 0 ? "yes" : "no");
+		DebugString("UPLOAD_CHECK differences %d, uploads of named rectangles %s\n", _UploadDifferences + Kept_Copy_Unannounced_Count(), _NamedUploads > 0 ? "yes" : "no");
 	}
 	_UploadChecked = enabled;
+	Kept_Copy_Set_Check(enabled);
 	_UploadCopies.clear();
 	_UploadDifferences = 0;
 	_NamedUploads = 0;
@@ -1289,7 +1299,8 @@ static bool Pass_Fits(GpuMapPass const & pass)
 
 
 // The translators and lighting remaps the passes draw through, stacked into two textures of 256-entry rows. The stacks
-// are kept from pass to pass, so a pass that draws through tables the stacks already hold sends nothing.
+// are kept from pass to pass, so a pass that draws through tables the stacks already hold sends nothing. A stacked
+// table is compared with its source only after the tables have changed (keptcopy.h).
 struct TranslatorStacks
 {
 	struct Translator
@@ -1297,8 +1308,10 @@ struct TranslatorStacks
 		// The table's first row in Lut and the rows stacked for it.
 		int First;
 		int Rows;
-		// The rows compared with the table in the pass Checked.
+		// The rows that equalled the table at the table generation Generation.
 		int Compared;
+		unsigned Generation;
+		// The pass that last asked whether the table needs a compare.
 		unsigned Checked;
 	};
 	struct Remap
@@ -1306,6 +1319,8 @@ struct TranslatorStacks
 		// The remap's first row in Alut, and the rows of a translator a blit through it can read.
 		int Base;
 		int Bands;
+		// The table generation at which the rows equalled the remap, and the pass that last asked.
+		unsigned Generation;
 		unsigned Checked;
 	};
 
@@ -1343,15 +1358,20 @@ static bool Stack_Remap(TranslatorStacks & stacks, AlphaLightingRemapClass const
 	if (found == stacks.Remaps.end()) {
 		// A blit through the remap reads translator rows up to the highest band the remap adds.
 		unsigned short const highest = *std::max_element(entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
-		TranslatorStacks::Remap const added = { (int)(stacks.Alut.size() / 256), highest / 256 + 1, stacks.Pass };
+		TranslatorStacks::Remap const added = { (int)(stacks.Alut.size() / 256), highest / 256 + 1, Kept_Table_Generation(), stacks.Pass };
 		stacks.Alut.insert(stacks.Alut.end(), entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
 		stacks.AlutSent = false;
 		found = stacks.Remaps.emplace(remap, added).first;
 	} else if (found->second.Checked != stacks.Pass) {
-		if (std::memcmp(&stacks.Alut[(std::size_t)found->second.Base * 256], entry, bytes) != 0) {
-			return(false);
+		TranslatorStacks::Remap & kept = found->second;
+		kept.Checked = stacks.Pass;
+		if (Kept_Copy_Needs_Compare(kept.Generation)) {
+			if (std::memcmp(&stacks.Alut[(std::size_t)kept.Base * 256], entry, bytes) != 0) {
+				GpuMap_Note_Kept_Difference(kept.Generation, "lighting remap");
+				return(false);
+			}
+			kept.Generation = Kept_Table_Generation();
 		}
-		found->second.Checked = stacks.Pass;
 	}
 	placed = found->second;
 	return(true);
@@ -1363,7 +1383,7 @@ static bool Stack_Translator(TranslatorStacks & stacks, unsigned short const * t
 {
 	auto found = stacks.Translators.find(translator);
 	if (found == stacks.Translators.end() || found->second.Rows < rows) {
-		stacks.Translators[translator] = { (int)(stacks.Lut.size() / 256), rows, rows, stacks.Pass };
+		stacks.Translators[translator] = { (int)(stacks.Lut.size() / 256), rows, rows, Kept_Table_Generation(), stacks.Pass };
 		stacks.Lut.insert(stacks.Lut.end(), translator, translator + rows * 256);
 		stacks.LutSent = false;
 		return(true);
@@ -1371,13 +1391,17 @@ static bool Stack_Translator(TranslatorStacks & stacks, unsigned short const * t
 	TranslatorStacks::Translator & kept = found->second;
 	if (kept.Checked != stacks.Pass) {
 		kept.Checked = stacks.Pass;
-		kept.Compared = 0;
+		if (Kept_Copy_Needs_Compare(kept.Generation)) {
+			kept.Compared = 0;
+		}
 	}
 	if (kept.Compared < rows) {
 		if (std::memcmp(&stacks.Lut[(std::size_t)kept.First * 256], translator, (std::size_t)rows * 256 * sizeof(unsigned short)) != 0) {
+			GpuMap_Note_Kept_Difference(kept.Generation, "translator");
 			return(false);
 		}
 		kept.Compared = rows;
+		kept.Generation = Kept_Table_Generation();
 	}
 	return(true);
 }

@@ -30,6 +30,7 @@
 #include "globals.h"
 #include "gpumap.h"
 #include "gpumapvoxel.h"
+#include "keptcopy.h"
 #include "objtype.h"
 #include "ovrlight.h"
 #include "surface.h"
@@ -96,7 +97,8 @@ static GpuAtlas _Atlas;
 
 // One decoded image in the atlas. A shape frame also keeps its compressed rows in _AtlasKept, since
 // the shape's memory can be freed and reused for another shape; Kept is NO_KEPT for a voxel image and
-// PLAIN_KEPT for an uncompressed picture, which is compared with its atlas bytes.
+// PLAIN_KEPT for an uncompressed picture, which is compared with its atlas bytes after the tables have
+// changed (keptcopy.h).
 struct AtlasImage
 {
 	std::uint32_t Offset;
@@ -104,6 +106,8 @@ struct AtlasImage
 	int Height;
 	std::uint32_t Kept;
 	unsigned Checked;
+	// The table generation at which an uncompressed picture equalled its atlas bytes.
+	unsigned Generation;
 };
 static constexpr std::uint32_t NO_KEPT = 0xFFFFFFFFu;
 static constexpr std::uint32_t PLAIN_KEPT = 0xFFFFFFFEu;
@@ -184,7 +188,7 @@ static std::int64_t Atlas_Image(void)
 	std::uint32_t const offset = (std::uint32_t)_Atlas.Bytes.size();
 	_Atlas.Bytes.resize(_Atlas.Bytes.size() + size);
 	std::size_t const compressed = Decode_Image(source, &_Atlas.Bytes[offset]);
-	AtlasImage image = { offset, source.Width, source.Height, NO_KEPT, _AtlasPass };
+	AtlasImage image = { offset, source.Width, source.Height, NO_KEPT, _AtlasPass, 0 };
 	if (!voxel) {
 		image.Kept = (std::uint32_t)_AtlasKept.size();
 		_AtlasKept.insert(_AtlasKept.end(), (unsigned char const *)source.Base, (unsigned char const *)source.Base + compressed);
@@ -207,7 +211,8 @@ static bool Plain_Matches(unsigned char const * pixels, int pitch, int width, in
 
 
 // Returns the atlas offset of the uncompressed picture at pixels, copying it in on first use and whenever its bytes
-// have changed, or -1 when the atlas cannot take it. The picture is looked up by address and compared once a pass.
+// have changed, or -1 when the atlas cannot take it. The picture is looked up by address. Its owner must call
+// Kept_Tables_Changed() when it writes or frees the picture, because the picture is compared again only after that.
 static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, int width, int height)
 {
 	if (_AtlasStale || width <= 0 || height <= 0) {
@@ -216,9 +221,16 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 	auto found = _AtlasImages.find(pixels);
 	if (found != _AtlasImages.end()) {
 		AtlasImage & image = found->second;
-		if (image.Kept == PLAIN_KEPT && image.Width == width && image.Height == height && (image.Checked == _AtlasPass || Plain_Matches(pixels, pitch, width, height, image.Offset))) {
-			image.Checked = _AtlasPass;
-			return(image.Offset);
+		if (image.Kept == PLAIN_KEPT && image.Width == width && image.Height == height) {
+			if (image.Checked == _AtlasPass || !Kept_Copy_Needs_Compare(image.Generation)) {
+				return(image.Offset);
+			}
+			if (Plain_Matches(pixels, pitch, width, height, image.Offset)) {
+				image.Checked = _AtlasPass;
+				image.Generation = Kept_Table_Generation();
+				return(image.Offset);
+			}
+			GpuMap_Note_Kept_Difference(image.Generation, "picture");
 		}
 		_AtlasImages.erase(found);
 	}
@@ -232,7 +244,7 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 	for (int r = 0; r < height; r++) {
 		std::memcpy(&_Atlas.Bytes[offset + (std::size_t)r * width], pixels + (std::size_t)r * pitch, (std::size_t)width);
 	}
-	_AtlasImages.emplace(pixels, AtlasImage{ offset, width, height, PLAIN_KEPT, _AtlasPass });
+	_AtlasImages.emplace(pixels, AtlasImage{ offset, width, height, PLAIN_KEPT, _AtlasPass, Kept_Table_Generation() });
 	return(offset);
 }
 
@@ -977,7 +989,7 @@ bool GpuDraw_Brighten(Surface const & surface, Rect const & clip, Rect const & d
 	}
 	int const pitch = shape.Stride();
 	Point2D const corner(area.X - dest.X, area.Y - dest.Y);
-	// The light shapes are built once, so the atlas holds each whole and a light's blit reads its clipped part.
+	// The atlas holds each light shape whole, and a light's blit reads its clipped part.
 	std::int64_t const image = Atlas_Plain_Image(whole, pitch, shape.Get_Width(), shape.Get_Height());
 	GpuBlit & blit = Add_Special_Blit(area.X, area.Y, area.Width, area.Height, image < 0);
 	if (image >= 0) {

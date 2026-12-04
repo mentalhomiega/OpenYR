@@ -85,6 +85,7 @@ needs them.
 | `Cameo_Palette_Drawer(filename)` | `custompalette.h` | The drawer for a sidebar cameo's palette file (Ares `CameoPalette`, `SidebarPalette`), or `CameoDrawer` for an empty name or a missing file. |
 | `Gpu_Blit_Order(blits, width, height)` | `gpuorder.h` | The order to draw rectangles in so that those of one state follow each other and none moves across one it touches. Use it before adding another way to group the draws of a GPU pass. |
 | `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)`, `Bytes_Are_All(values, count, value)` | `tilediff.h` | Compare a run of bytes with another, with zero or with one value 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
+| `Kept_Tables_Changed()`, `Kept_Table_Generation()`, `Kept_Copy_Needs_Compare(compared)` | `keptcopy.h` | The change count of the tables the GPU map pass keeps copies of (translators, lighting remaps, spot light shapes). Call `Kept_Tables_Changed()` where such a table is written in place or freed; a copy is compared with its table only when the count has moved ([GPU_MAP.md](GPU_MAP.md#kept-copies)). |
 | `Tile_Row_Eighths(x, width, total)`, `TILE_ROW_ALL` | `tilediff.h` | The mask of the eighths of a picture row that a run of pixels touches, as the `rows` of `TileDiffClass::Compare`, `Video_Note_Visible_Rows` and `Backend_Note_Changed_Rows` take it. A copy that names what it wrote lets the presenter compare only that part of each row. |
 
 ## Time and clocks

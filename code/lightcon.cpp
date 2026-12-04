@@ -14,6 +14,7 @@
 #include "dsurface.h"
 #include "globals.h"
 #include "ion.h"
+#include "keptcopy.h"
 #include "scenario.h"
 #include "sun.h"
 
@@ -161,6 +162,7 @@ void LightConvertClass::Apply_Tint(int red_tint, int green_tint, int blue_tint, 
 		int blue_step = (int)((double)(NORMAL_LIGHT * blue_tint) * (65536.0 / (double)(NORMAL_LIGHT * NORMAL_LIGHT)));
 
 		unsigned short * translator = (unsigned short *)IntensityTranslator;
+		Kept_Tables_Changed();
 
 		int level_count = IntensityLevels - 1;
 

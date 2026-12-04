@@ -160,8 +160,13 @@ void GpuMap_Plane_Check_Counts(int & checked, int & differed);
 void GpuMap_After_Frame(std::uint32_t frame);
 
 // Turns the upload check on or off (the uploadcheck autotest step). Turning it off logs how many uploads
-// left a store different from its values, and whether any upload sent named rectangles.
+// left a store different from its values or kept a copy of a table that had changed, and whether any upload
+// sent named rectangles.
 void GpuMap_Set_Upload_Check(bool enabled);
+
+// Reports a kept copy (keptcopy.h), last compared at the table generation given, that differs from its table. The
+// check counts and logs one that differs at the current generation, since nothing announced the change.
+void GpuMap_Note_Kept_Difference(unsigned compared, char const * what);
 
 // Makes the next pass the GPU draws log a GPU_VOXEL_SHADOW line with the shadow blits of voxel objects it holds
 // and how many of their pixels the finished picture shows darkened (the gpushadowcount autotest step).

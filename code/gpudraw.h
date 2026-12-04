@@ -303,7 +303,8 @@ bool GpuDraw_Pixel(Surface const & surface, Point2D const & pixel, unsigned shor
 bool GpuDraw_Fill(Surface const & surface, Rect const & rect, unsigned short colour);
 
 // Records a spot light brightening dest, clipped to clip and the surface, by the 8-bit shape; true
-// means the GPU draws it and the caller must not.
+// means the GPU draws it and the caller must not. The pass keeps a copy of the shape, so its owner
+// calls Kept_Tables_Changed() (keptcopy.h) when it writes or frees the shape.
 bool GpuDraw_Brighten(Surface const & surface, Rect const & clip, Rect const & dest, Surface & shape, int disable);
 
 // True while a pass records and GpuVoxels is on: a voxel object prepared now should be handed to
