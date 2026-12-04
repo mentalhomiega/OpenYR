@@ -178,6 +178,8 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	HasWaveIntensity(false),
 	WaveIntensity{},
 	IsWaveHouseColor(false),
+	IsWaveLaser(false),
+	IsWaveBigLaser(false),
 	WaveReverseVehicles(-1),
 	WaveReverseBuildings(-1),
 	WaveReverseInfantry(-1),
@@ -404,7 +406,11 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		LaserOuterSpread = ini.Get_RGBClass(IniName, "LaserOuterSpread", LaserOuterSpread);
 		LaserDuration = ini.Get_Int(IniName, "LaserDuration", LaserDuration);
 		IsBigLaser = ini.Get_Bool(IniName, "IsBigLaser", IsBigLaser);
-		IsBigLaser = ini.Get_Bool(IniName, "Wave.IsBigLaser", IsBigLaser);
+		IsWaveBigLaser = ini.Get_Bool(IniName, "Wave.IsBigLaser", IsWaveBigLaser);
+		if (ini.Is_Present(IniName, "Wave.IsBigLaser")) {
+			IsBigLaser = IsWaveBigLaser;
+		}
+		IsWaveLaser = ini.Get_Bool(IniName, "Wave.IsLaser", IsWaveLaser);
 		LaserThickness = std::max(1, ini.Get_Int(IniName, "LaserThickness", LaserThickness));
 		BeamDuration = ini.Get_Int(IniName, "Beam.Duration", BeamDuration);
 		BeamAmplitude = ini.Get_Float(IniName, "Beam.Amplitude", BeamAmplitude);
@@ -766,6 +772,8 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HasWaveColor);
 	stream.Serialize(WaveColor);
 	stream.Serialize(IsWaveHouseColor);
+	stream.Serialize(IsWaveLaser);
+	stream.Serialize(IsWaveBigLaser);
 	stream.Serialize(HasWaveIntensity);
 	stream.Serialize(WaveIntensity);
 	stream.Serialize(WaveReverseVehicles);
@@ -775,6 +783,16 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WaveReverseOthers);
 	stream.Serialize(CursorAttack);
 	stream.Serialize(CursorAttackOutOfRange);
+}
+
+
+// gamemd's wave sizes make its second wave kind (WAVE_BIG_LASER) the wider band, which the Ares page gives to Wave.IsLaser.
+WaveType WeaponTypeClass::Laser_Wave(void) const
+{
+	if (IsWaveLaser) {
+		return(WAVE_BIG_LASER);
+	}
+	return(IsWaveBigLaser ? WAVE_LASER : WAVE_NONE);
 }
 
 

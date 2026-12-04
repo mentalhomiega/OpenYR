@@ -43,6 +43,7 @@
 #include "armor.hh"
 #include "mph.hh"
 #include "threat.hh"
+#include "wave.hh"
 #include "weapon.hh"
 
 class ParticleSystemTypeClass;
@@ -285,6 +286,13 @@ class WeaponTypeClass : public AbstractTypeClass
 
 		// Wave.IsHouseColor (Ares): the wave adds the firer's house laser colour in place of Wave.Color.
 		bool IsWaveHouseColor;
+
+		// Wave.IsLaser and Wave.IsBigLaser (Ares): the weapon draws a laser wave from the muzzle to the target. The stock
+		// IsBigLaser key does not set IsWaveBigLaser.
+		bool IsWaveLaser;
+		bool IsWaveBigLaser;
+		// The laser wave a shot draws, or WAVE_NONE: Wave.IsLaser draws the wider band and wins when both keys are set.
+		WaveType Laser_Wave(void) const;
 
 		// Wave.ReverseAgainstVehicles, Buildings, Infantry, Aircraft and Others (Ares): the wave is drawn from the target back to the firer. -1 follows IsMagBeam, which reverses a wave at a vehicle.
 		int WaveReverseVehicles;

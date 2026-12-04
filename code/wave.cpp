@@ -106,7 +106,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 	ColorScale{0, 0, 0}
 {
 	if (weapon != NULL) {
-		if (target != NULL && (type == WAVE_SONIC || type == WAVE_MAGNETRON)) {
+		if (target != NULL) {
 			IsReversed = weapon->Wave_Is_Reversed_Against(target->RTTI);
 		}
 		// Wave.IsHouseColor counts as a Wave.Color of the firer's house laser colour.
@@ -119,8 +119,10 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 			house_rgb[2] = rgb.Get_Blue();
 		}
 		bool const has_color = weapon->HasWaveColor || house_color;
-		if (has_color || weapon->HasWaveIntensity) {
+		bool const laser = type == WAVE_LASER || type == WAVE_BIG_LASER;
+		if (has_color || weapon->HasWaveIntensity || laser) {
 			// A colour the weapon leaves unset takes the wave kind's stock value, and with Wave.Color set the stock intensity is dropped.
+			// A laser wave always takes its colour this way, as Ares draws it, not with gamemd's unused red tint (Set_Laser_Pixel).
 			HasCustomColor = true;
 			int const stock_color[3] = {type == WAVE_LASER || type == WAVE_BIG_LASER ? 64 : 0, 0, type == WAVE_LASER || type == WAVE_BIG_LASER ? 96 : 0};
 			int stock_scale[3] = {0, 256, 256};
@@ -139,10 +141,9 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 		}
 	}
 
-	// gamemd never places a sonic or magnetron wave fired from under 240 leptons, yet the firer
-	// keeps its Wave pointer until the deferred deletion runs (WaveClass::WaveClass, 0x75EA7E).
-	// Laser waves are exempt because gamemd builds none (TechnoClass::CreateLaser, 0x6FD210).
-	if ((type == WAVE_SONIC || type == WAVE_MAGNETRON) && Is_Within_Wave_Minimum(source_coord, target_coord)) {
+	// gamemd never places a wave fired from under 240 leptons, yet the firer keeps its Wave pointer
+	// until the deferred deletion runs (WaveClass::WaveClass, 0x75EA7E).
+	if (Is_Within_Wave_Minimum(source_coord, target_coord)) {
 		Delete_Me();
 		return;
 	}
@@ -327,11 +328,17 @@ unsigned short WaveClass::Custom_Tint(unsigned short color, int mult, int const 
 /// Only the red component of the pixel is raised, which is what gives the laser its color
 /// over whatever terrain happens to lie underneath it.
 /// </summary>
+/// <param name="x">The screen column of the pixel.</param>
+/// <param name="y">The screen row of the pixel.</param>
 /// <param name="buffer">Pointer to the screen pixel to brighten.</param>
 /// <param name="mult">The strength of the brightening. The wave fades this out
 /// over its life.</param>
-void WaveClass::Set_Laser_Pixel(unsigned short * buffer, int mult) const
+void WaveClass::Set_Laser_Pixel(int x, int y, unsigned short * buffer, int mult) const
 {
+	// The GPU map pass draws a recorded pixel as a sonic pixel of amplitude 0, which takes no shift and tints by the line's strength.
+	if (_sonic_recording && GpuDraw_Line_Pixel(x, y, 1)) {
+		return;
+	}
 	if (HasCustomColor) {
 		Tint_Pixel(buffer, mult);
 		return;
@@ -954,6 +961,9 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 				int ystart = yoff + DrawData.BaseY;
 				int yend = std::min(DrawData.Count + ystart - 1, bottom);
 
+				int const tint[6] = {ColorScale[0], ColorScale[1], ColorScale[2], ColorAdd[0], ColorAdd[1], ColorAdd[2]};
+				_sonic_recording = HasCustomColor && GpuDraw_Line_Begin(*LogicalSurface, GPU_LINE_SONIC, Direction, LaserEC, tint);
+
 				unsigned short base_z = DepthBuffer->Get_Scroll_Delta(zpix);
 				unsigned short depth = base_z - ystart - 2;
 				unsigned short * zoff = DepthBuffer->Get_Buffer_Offset(Point2D(0, ystart - TacticalRect.Y));
@@ -988,7 +998,7 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 							int x = xstart;
 							for (; x <= xstop; x++) {
 								if (*zoff > depth) {
-									Set_Laser_Pixel(scrptr, LaserEC);
+									Set_Laser_Pixel(x, y, scrptr, LaserEC);
 								}
 								++zoff;
 								scrptr++;
@@ -1027,7 +1037,7 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 
 							for (int x = xstart; x <= xstop; x++) {
 								if (*(unsigned short *)DepthBuffer->Get_Buffer_Offset(Point2D(x, ypos)) > depth) {
-									Set_Laser_Pixel(scrptr, LaserEC);
+									Set_Laser_Pixel(x, y, scrptr, LaserEC);
 								}
 								scrptr++;
 							}
@@ -1035,6 +1045,10 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 						depth--;
 						i++;
 					}
+				}
+				if (_sonic_recording) {
+					GpuDraw_Line_End();
+					_sonic_recording = false;
 				}
 			}
 

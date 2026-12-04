@@ -65,6 +65,7 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Campaign list: without `CampaignListSize` the list keeps its own six rows, where Ares counts seven. The summary area is four lines under the difficulty, and the dialog grows by its height when any listed campaign has a summary; both sizes need a screenshot.
 - Banners: `GraphicalText.Image` is drawn centred as before; a missing file leaves the text caption, and Ares may fall back to `GRFXTXT.SHP`.
 - Cameo palettes: the palette applies to the sidebar cameo and to the cameo drawn over a structure that builds the type; the cameo in the tooltip or dropship screens, if any, keeps `CAMEO.PAL`.
+- Laser waves (`Wave.IsLaser`, `Wave.IsBigLaser`): the band is gamemd's unused laser wave, drawn in the Ares default colour 64,0,96. It matches the real game's picture (2026-12-03, `scratch-agent/moref/q1129/FINDINGS.md` section 9): a straight, see-through violet band about 10 pixels wide at 1280x720, over dark ground about 40 red and 60 blue brighter. Two points differ or are open: the real band sometimes showed only part of its length, as if it grew from the muzzle, where ours appears at full length; and `AmbientDamage`, which the Ares page applies to every wave, is not dealt by a laser wave (nor by a magnetron wave). Which flag wins when a weapon sets both is our choice (`Wave.IsLaser`).
 - Promotion types: only the locomotor and the passenger space are checked before a change. The other Ares refusals (an infantryman in a full transport, a gained temporal, mind control or parasite weapon) are not, and prerequisites are not checked again after a change.
 
 ## Other unread Ares tags
@@ -72,7 +73,7 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
 1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
-2. Weapons and warheads: `Wave.IsLaser`, `SolidLevel`.
+2. Weapons and warheads: `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`.
 4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: none left.
@@ -92,7 +93,6 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | `Factory.ExplicitOnly` | Depends on `BuiltAt`, which is not read. |
 | `TogglePowerDelay` | Times the AI's power toggling, which the engine lacks; the Ares page says the order of shutdowns and restarts is unspecified. |
 | `TiberiumSpill` | The page does not say where the spilled bales land. |
-| `Wave.IsLaser` | A wave drawing style; it needs the real game's picture to match. |
 | AI Control | See [the design note](specs/ai-control.md). |
 | `QuickExit` | Our main menu's Exit Game already quits without a confirmation box, so the key would change nothing; the stock confirmation it skips belongs to the menu work first. |
 | `SolidLevel` | A shooter that fires through obstacles at or below the level, destroying them first, or moves elsewhere: the engine has no such targeting, and the order of the obstacle shots needs the real game. |
@@ -205,6 +205,7 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares Color.Border1, Color.Border2, Color.Text, Color.X.Text, Color.Selection, Color.X.Selection, Color.Disabled and Color.X.Disabled, one commit each | `Color.*` of `[UISettings]` | `tests/uicolors`; the drawing needs a screenshot | not built |
 | Read Ares GraphicalText.Image and GraphicalText.Palette, one commit each | `GraphicalText.Image`, `GraphicalText.Palette` | none: needs a screenshot of a won or lost mission | not built |
 | Read Ares ShowDebugCampaigns, Summary, ShowSummary and CampaignListSize, one commit each | `ShowDebugCampaigns`, `Summary`, `ShowSummary`, `CampaignListSize` | `tests/campaignlist`; the screen needs a screenshot | not built |
+| Draw Ares laser waves with Wave.IsLaser and Wave.IsBigLaser | `Wave.IsLaser`, `Wave.IsBigLaser` | `ares-wave-laser.txt` (window shots) | tested |
 
 ## Not yet built or tested
 
@@ -237,6 +238,7 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Prism towers | Stock network. | Every Ares branch needs `Uses_Ares_Prism()`, which needs `Are_Ares_Rules()`; `Laser_Zap` takes the stock branch. |
 | Radiation beam and eruption colour | `HasBeamColor ? BeamColor : fallback`. | `Rad_Beam_Color`: `Beam.IsHouseColor` is no, so the same expression. |
 | Wave colour (`WaveClass::WaveClass`) | Custom colour when `Wave.Color` or `Wave.Intensity` is set. | `Wave.IsHouseColor` is no, so `has_color` equals `HasWaveColor` and the values match. |
+| Laser waves, the 240-lepton minimum and wave reversal (`WaveClass::WaveClass`, `TechnoClass::Start_Beam_Effects`) | Only sonic and magnetron waves exist, and only they are checked. | A laser wave needs `Wave.IsLaser` or `Wave.IsBigLaser`, so stock weapons still make only sonic and magnetron waves and the checks reach the same waves. |
 | Bomb icon frame | `Icon_Frame(..., Rule->IvanIconFlickerRate, ...)`. | The weapon's `IvanBomb.FlickerRate` is -1, so the rules value through `Type_Or_Rule`; the unflickered path needs it at 0. |
 | Airstrike abort sound | `Rule->AirstrikeAbortSound`; the autotest line logs it. | No type sets `VoiceAirstrikeAbort`, so the same sound and the same log number. |
 | Infantry damage | Prone damage only. | The `Damage.Deployed` branch needs a value other than 1.0. |

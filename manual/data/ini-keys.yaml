@@ -66882,7 +66882,7 @@ Wave.IsBigLaser:
     _provenance:
       default_candidate: null
       declared_in: WeaponTypeClass
-      member: IsBigLaser
+      member: IsWaveBigLaser
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
@@ -66900,6 +66900,23 @@ Wave.IsHouseColor:
       default_candidate: null
       declared_in: WeaponTypeClass
       member: IsWaveHouseColor
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
+Wave.IsLaser:
+  key: Wave.IsLaser
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: IsWaveLaser
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
