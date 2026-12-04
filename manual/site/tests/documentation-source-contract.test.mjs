@@ -1630,8 +1630,8 @@ test('A Tiberium overlay is chosen inside the type that owns it', () => {
 
 	assert.match(
 		functionBody(cell, 'RGBClass CellClass::Cell_Color(void) const'),
-		/Tiberium_Overlay_Here\(\*this, \*tiberium\)/,
-		'and the radar picks its color by the same rule',
+		/Which_Tiberium_Type\(overlay\) != TIBERIUM_NONE\) \{\s*return\(RGBClass\(170, 170, 130\)\);/,
+		'while the radar draws ore and gems without a cell animation in one fixed color',
 	);
 
 	assertOrdered(
