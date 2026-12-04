@@ -169,6 +169,8 @@ fixed-point class.
 | `Follow_Path(cell, count, path)` | `astar.h` | The cell reached by following a move list. Tunnel moves are followed to their far mouth. |
 | `Planned_Place_Coord(place, coord)` | `planning.h` | The map position of a planned order's place, on the ground or bridge deck for a cell, where the planning overlay draws its node. False when the place names nothing. |
 | `UnitClass::Nearby_Landing_Cell(include_own)` | `unit.h` | A land cell a flying vehicle can come down on: its own cell when asked, then the eight around it; `CELL_NONE` when none fits. |
+| `Scen->Get_Waypoint_Cell(n)`, `Scen->Is_Valid_Waypoint(n)`, `Scen->Placed_Waypoints()` | `scenario.h` | A map waypoint's cell (`CELL_NONE` when not placed, for any number, including those past 701 that Phobos maps place), and the placed numbers in ascending order. Walk `Placed_Waypoints()`, not `0` to `WAYPT_COUNT`. |
+| `Waypoint_To_Name(n)`, `Waypoint_From_Name(text)` | `waypoint.h` | Between a waypoint number and its letter label (`A`, `AA`, `AAA` for 702). |
 | `Spawn_House_Waypoint(name)`, `Spawn_House_Waypoint(house, house_type_count)` | `spawnhouse.h` | Start waypoint 0 to 7 of a `Spawn1`..`Spawn8` house, or -1. A number 50 to 57 is a house type, not a position, when that many types exist. |
 | `Screen_To_View_Point`, `View_To_Screen_Point`, `Screen_To_View_Offset`, `View_To_Screen_Offset` | `viewzoom.h` | Between screen pixels and the zoomed tactical view. Do not scale by hand. |
 

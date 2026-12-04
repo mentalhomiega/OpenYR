@@ -3760,18 +3760,15 @@ int DisplayClass::Stash_Map_State(void * stash, int)
 
 	int count = 0;
 
-	for (int i = 0; i < WAYPT_COUNT; i++) {
-		if (Scen->Is_Valid_Waypoint((WAYPOINT)i)) {
+	for (WAYPOINT const i : Scen->Placed_Waypoints()) {
+		(*(int *)data) = i;
+		data += sizeof(i);
 
-			(*(int *)data) = i;
-			data += sizeof(i);
+		int val = Scen->Get_Waypoint_Cell(i).X + Scen->Get_Waypoint_Cell(i).Y * 1000;
+		(*(int *)data) = val;
+		data += sizeof(val);
 
-			int val = Scen->Get_Waypoint_Cell((WAYPOINT)i).X + Scen->Get_Waypoint_Cell((WAYPOINT)i).Y * 1000;
-			(*(int *)data) = val;
-			data += sizeof(val);
-
-			count++;
-		}
+		count++;
 	}
 
 	int *nptr = (int *)data;

@@ -1,0 +1,19 @@
+; Waypoints numbered past 701, which maps made for Phobos place (Gedo Edition's go up to 1822). A team type whose origin is the
+; three-letter waypoint name BDG (1462) arrives as a reinforcement on waypoint 1462, and its script line "Move to waypoint 1463"
+; sends it to waypoint 1463. Waypoint 1500 is not placed. Before the game held these waypoints, a script line that named one
+; read memory past the waypoint table and the name BDG was read as BD (55), so two runs with the same seed could send a team
+; to different cells (Gedo Edition coop_paradoxPVP differed from frame 300).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/waypoint-past-701.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST   (wpset|wpcell|reinforce|where)|Exception"
+; Expected: "wpset 1462 (BDG)" and "wpset 1463 (BDH)"; wpcell 1462 at 62,38, wpcell 1463 at 70,40 and wpcell 1500 not set;
+; "reinforce TSTWPT: 1"; at frame 60 the tank stands at or next to 62,38, and at frame 900 at or next to 70,40.
+30 command CenterBase
+40 wpset 1462 62 38
+40 wpset 1463 70 40
+41 wpcell 1462
+41 wpcell 1463
+41 wpcell 1500
+45 teamini waypoint-past-701.ini
+50 reinforce TSTWPT
+60 where MTNK
+900 where MTNK
+910 quit

@@ -2827,7 +2827,7 @@ void TeamClass::TMission_PATROL(TeamMissionClass * mission, bool first_time)
 	*/
 	if (Target == NULL) {
 		TeamMissionClass mission = Script->Get_Current_Mission();
-		if ((unsigned)mission.Data.Value < WAYPT_COUNT) {
+		if (mission.Data.Value >= 0) {
 			Assign_Mission_Target(trgt);
 		}
 	}

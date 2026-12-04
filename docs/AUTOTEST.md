@@ -208,6 +208,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `sampleharvest <interval> x y width height` | On every frame that is a multiple of the interval, writes one `AUTOTEST harvload` line per harvester (frame, object number, type, bails it carries) and one `AUTOTEST harvore` line for the block of cells (frame, cells holding tiberium, their bails and their credit value). An interval of 0 stops the lines. The gamemd comparison harness reads the same fields from Yuri's Revenge, so keep their order and units |
 | `sell <x> <y>` | Starts selling the player's structure on that cell, as the sell cursor's click does |
 | `wpcell <n>` | Writes the cell of the map's waypoint `n` and the structure standing on it, or that the waypoint is not set |
+| `wpset <n> <x> <y>` | Places the map's waypoint `n` on that cell, as a map's `[Waypoints]` entry does, for any number including those past 701; `x` of -1 removes it |
 | `spyon <House> x y` | Runs the effect of a spy from the named house entering the structure on that cell (`BuildingClass::Spied_By`): the house's country gains the structure's spied view, as a spy's entry gives it. The spy's walk in is not part of the step. `#<n>` and spawn names resolve as in `houseunit` |
 | `infiltrate barracks\|warfactory` | Marks the player's house as having spied on that building, so its new trainable infantry or units start as veterans |
 | `occupy <TypeID> x y` | Puts the player's first infantry of that type inside the structure on that cell, without walking there |

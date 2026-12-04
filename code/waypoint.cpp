@@ -17,46 +17,52 @@
 #include "tracker.h"
 #include "vector.h"
 
+#include <algorithm>
+#include <cctype>
+#include <climits>
+#include <cstring>
+
 
 DynamicVectorClass<WaypointPathClass *> WaypointPaths;
 
 
 /// <summary>
 /// Converts a waypoint number into its display name.
-/// This routine builds the short letter label that the scenario data and the map editor
-/// use to identify a waypoint -- "A" through "Z", and then two letter labels beyond that.
+/// This routine builds the letter label that the scenario data and the map editor use to
+/// identify a waypoint -- "A" through "Z", then "AA" through "ZZ", and for the higher numbers
+/// that Phobos maps use, "AAA" and on.
 /// </summary>
 /// <param name="wp">The waypoint number to convert, or -1 for no waypoint.</param>
-/// <returns>Returns with a pointer to the name, or an empty string if there is no
-/// waypoint.</returns>
+/// <returns>Returns with a pointer to the name, or an empty string for a negative number.</returns>
 /// <remarks>The name is built in a shared buffer, so copy it before calling this routine
 /// again.</remarks>
 const char *Waypoint_To_Name(WAYPOINT wp)
 {
-	static char _string[4];
-
-	if (wp == -1) {
-		_string[0] = '\0';
-		return(_string);
-	}
+	static char _string[8];
 
 	const int num_chars = ('Z' - 'A') + 1;
 
-	if (wp < num_chars) {
-
-		snprintf(_string, sizeof(_string), "%c", wp + 'A');
-		return(_string);
+	int pos = ARRAY_SIZE(_string) - 1;
+	_string[pos] = '\0';
+	if (wp < 0) {
+		return(_string + pos);
 	}
 
-	snprintf(_string, sizeof(_string), "%c%c", (wp / num_chars) + ('A' - 1), (wp % num_chars) + 'A');
-	return(_string);
+	// Bijective base 26: "A" is 0, "Z" 25, "AA" 26.
+	long long value = (long long)wp + 1;
+	while (value > 0 && pos > 0) {
+		value--;
+		_string[--pos] = (char)('A' + (value % num_chars));
+		value /= num_chars;
+	}
+	return(_string + pos);
 }
 
 
 /// <summary>
 /// Converts a waypoint name back into a waypoint number.
 /// This is the counterpart of Waypoint_To_Name and is used when reading waypoint labels
-/// out of the scenario data.
+/// out of the scenario data. A name of three or more letters is read as Phobos reads it.
 /// </summary>
 /// <param name="string">The waypoint name to convert.</param>
 /// <returns>Returns with the waypoint number. Otherwise, -1 is returned if the text is not
@@ -66,6 +72,16 @@ WAYPOINT Waypoint_From_Name(const char *string)
 	WAYPOINT wp = -1;
 
 	const int num_chars = ('Z' - 'A') + 1;
+
+	size_t const length = strlen(string);
+	bool const letters = length > 2 && std::all_of(string, string + length, [](char c) { return(isalpha((unsigned char)c) != 0); });
+	if (letters) {
+		long long value = 0;
+		for (size_t index = 0; index < length && value <= INT_MAX; index++) {
+			value = value * num_chars + (toupper((unsigned char)string[index]) - 'A' + 1);
+		}
+		return(value - 1 <= INT_MAX ? (WAYPOINT)(value - 1) : -1);
+	}
 
 	if (isalpha((unsigned char)string[0])) {
 

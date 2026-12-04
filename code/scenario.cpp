@@ -3842,6 +3842,7 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CDifficulty);
 	stream.Serialize(ElapsedTimer);
 	stream.Serialize(Waypoint);
+	stream.Serialize(ExtraWaypoints);
 	stream.Serialize(MissionTimer);
 	stream.Serialize(MissionTimerText);
 	stream.Serialize(ShroudTimer);
@@ -4635,18 +4636,28 @@ int ScenarioClass::Get_Unique_ID(void)
 }
 
 
+std::vector<std::pair<WAYPOINT, Cell>>::const_iterator ScenarioClass::Find_Extra_Waypoint(WAYPOINT waypoint) const
+{
+	return(std::lower_bound(ExtraWaypoints.begin(), ExtraWaypoints.end(), waypoint,
+		[](std::pair<WAYPOINT, Cell> const & entry, WAYPOINT number) { return(entry.first < number); }));
+}
+
+
 /// <summary>
 /// Fetches the cell that a waypoint is anchored to.
 /// </summary>
-/// <returns>Returns with the cell the waypoint occupies.</returns>
-/// <remarks>Only call this routine for a waypoint that has been placed on the map.</remarks>
+/// <returns>Returns with the cell the waypoint occupies, or CELL_NONE for a waypoint that is not placed,
+/// whatever its number.</returns>
 Cell ScenarioClass::Get_Waypoint_Cell(WAYPOINT waypoint) const
 {
-	assert(waypoint < ARRAY_SIZE(Waypoint));
-	assert(waypoint >= 0);
-	assert(Waypoint[waypoint] != CELL_NONE);
-
-	return(Waypoint[waypoint]);
+	if (waypoint < 0) {
+		return(CELL_NONE);
+	}
+	if (waypoint < WAYPT_COUNT) {
+		return(Waypoint[waypoint]);
+	}
+	auto const found = Find_Extra_Waypoint(waypoint);
+	return((found != ExtraWaypoints.end() && found->first == waypoint) ? found->second : CELL_NONE);
 }
 
 
@@ -4655,15 +4666,11 @@ Cell ScenarioClass::Get_Waypoint_Cell(WAYPOINT waypoint) const
 /// This routine is used where mission and trigger logic needs something it can be sent to
 /// rather than a bare cell number.
 /// </summary>
-/// <returns>Returns with a pointer to the cell object the waypoint occupies.</returns>
-/// <remarks>Only call this routine for a waypoint that has been placed on the map.</remarks>
+/// <returns>Returns with a pointer to the cell object the waypoint occupies. A waypoint that is not
+/// placed gives the cell Map returns for CELL_NONE.</returns>
 AbstractClass * ScenarioClass::Get_Waypoint_Target(WAYPOINT waypoint) const
 {
-	assert(waypoint < ARRAY_SIZE(Waypoint));
-	assert(waypoint >= 0);
-	assert(Waypoint[waypoint] != CELL_NONE);
-
-	return(&Map[Waypoint[waypoint]]);
+	return(&Map[Get_Waypoint_Cell(waypoint)]);
 }
 
 
@@ -4672,15 +4679,11 @@ AbstractClass * ScenarioClass::Get_Waypoint_Target(WAYPOINT waypoint) const
 /// A waypoint that sits under a bridge is lifted to the bridge deck, so that whatever is
 /// sent there travels over the span rather than beneath it.
 /// </summary>
-/// <returns>Returns with the coordinate of the waypoint.</returns>
-/// <remarks>Only call this routine for a waypoint that has been placed on the map.</remarks>
+/// <returns>Returns with the coordinate of the waypoint. A waypoint that is not placed gives the
+/// center of the cell Map returns for CELL_NONE.</returns>
 Coord ScenarioClass::Get_Waypoint_Coord(WAYPOINT waypoint) const
 {
-	assert(waypoint < ARRAY_SIZE(Waypoint));
-	assert(waypoint >= 0);
-	assert(Waypoint[waypoint] != CELL_NONE);
-
-	CellClass const * cell = &Map[Waypoint[waypoint]];
+	CellClass const * cell = &Map[Get_Waypoint_Cell(waypoint)];
 	Coord coord = cell->Center_Coord();
 
 	if (cell->IsUnderBridge || cell->WasUnderBridge) {
@@ -4699,6 +4702,7 @@ void ScenarioClass::Clear_All_Waypoints(void)
 	for (int index = 0; index < ARRAY_SIZE(Waypoint); index++) {
 		Waypoint[index] = CELL_NONE;
 	}
+	ExtraWaypoints.clear();
 }
 
 
@@ -4708,31 +4712,61 @@ void ScenarioClass::Clear_All_Waypoints(void)
 /// <returns>bool; Does the waypoint refer to a real cell?</returns>
 bool ScenarioClass::Is_Valid_Waypoint(WAYPOINT waypoint) const
 {
-	if (waypoint < ARRAY_SIZE(Waypoint) &&
-		waypoint >= 0 &&
-		Waypoint[waypoint] != CELL_NONE) {
+	return(Get_Waypoint_Cell(waypoint) != CELL_NONE);
+}
 
-		return(true);
+
+/// <summary>
+/// Lists the numbers of the placed waypoints in ascending order.
+/// </summary>
+std::vector<WAYPOINT> ScenarioClass::Placed_Waypoints(void) const
+{
+	std::vector<WAYPOINT> placed;
+	for (int index = 0; index < WAYPT_COUNT; index++) {
+		if (Waypoint[index] != CELL_NONE) {
+			placed.push_back(index);
+		}
 	}
-	return(false);
+	for (auto const & entry : ExtraWaypoints) {
+		placed.push_back(entry.first);
+	}
+	return(placed);
 }
 
 
 /// <summary>
 /// Reads the waypoint list from an INI database.
+/// Keys from 0 to WAYPT_COUNT - 1 are read as Yuri's Revenge reads them. Any higher number is
+/// also read, as Phobos reads it, so that scripts and triggers naming it find its cell.
 /// No cell is touched, so this may run before the map itself has been read.
 /// </summary>
 void ScenarioClass::Read_Waypoints(CCINIClass const & ini)
 {
+	static char const * const WAYNAME = "Waypoints";
 	char buf[20];
 
 	for (int i = 0; i < WAYPT_COUNT; i++) {
 		snprintf(buf, sizeof(buf), "%d", i);
-		int val = ini.Get_Int("Waypoints", buf, 0);
+		int val = ini.Get_Int(WAYNAME, buf, 0);
 		if (val == 0) {
 			Waypoint[i] = CELL_NONE;
 		} else {
 			Waypoint[i] = Cell(val % 1000, val / 1000);
+		}
+	}
+
+	ExtraWaypoints.clear();
+	int const count = ini.Entry_Count(WAYNAME);
+	for (int index = 0; index < count; index++) {
+		char const * entry = ini.Get_Entry(WAYNAME, index);
+		char * end = nullptr;
+		long const number = std::strtol(entry, &end, 10);
+		if (end == entry || number < WAYPT_COUNT) {
+			continue;
+		}
+		int const val = ini.Get_Int(WAYNAME, entry, 0);
+		if (val != 0) {
+			Set_Waypoint((WAYPOINT)number, Cell(val % 1000, val / 1000));
 		}
 	}
 }
@@ -4744,10 +4778,8 @@ void ScenarioClass::Read_Waypoints(CCINIClass const & ini)
 /// <remarks>Call this once the map's cells exist, since initializing them clears the flags.</remarks>
 void ScenarioClass::Flag_Waypoint_Cells(void)
 {
-	for (int i = 0; i < WAYPT_COUNT; i++) {
-		if (Is_Valid_Waypoint(i)) {
-			Get_Waypoint_CellClass(i)->IsWaypoint = 1;
-		}
+	for (WAYPOINT const waypoint : Placed_Waypoints()) {
+		Get_Waypoint_CellClass(waypoint)->IsWaypoint = 1;
 	}
 }
 
@@ -4762,11 +4794,10 @@ void ScenarioClass::Write_Waypoints(CCINIClass & ini) const
 	char entry[32];
 
 	ini.Clear(WAYNAME);
-	for (int i = 0; i < WAYPT_COUNT; i++) {
-		if (Waypoint[i] != CELL_NONE) {
-			snprintf(entry, sizeof(entry), "%d", i);
-			ini.Put_Int(WAYNAME, entry, Waypoint[i].Y * 1000 + Waypoint[i].X);
-		}
+	for (WAYPOINT const waypoint : Placed_Waypoints()) {
+		Cell const cell = Get_Waypoint_Cell(waypoint);
+		snprintf(entry, sizeof(entry), "%d", waypoint);
+		ini.Put_Int(WAYNAME, entry, cell.Y * 1000 + cell.X);
 	}
 }
 
@@ -4776,38 +4807,45 @@ void ScenarioClass::Write_Waypoints(CCINIClass & ini) const
 /// </summary>
 void ScenarioClass::Clear_Waypoint(WAYPOINT waypoint)
 {
-	assert(waypoint < ARRAY_SIZE(Waypoint));
-	assert(waypoint >= 0);
-	assert(Waypoint[waypoint] != CELL_NONE);
-
-	Waypoint[waypoint] = CELL_NONE;
+	Set_Waypoint(waypoint, CELL_NONE);
 }
 
 
 /// <summary>
-/// Anchors a waypoint to the specified cell.
+/// Anchors a waypoint to the specified cell, or removes it when the cell is CELL_NONE.
+/// A negative number is ignored.
 /// </summary>
 void ScenarioClass::Set_Waypoint(WAYPOINT waypoint, Cell cell)
 {
-	assert(waypoint < ARRAY_SIZE(Waypoint));
-	assert(waypoint >= 0);
-
-	Waypoint[waypoint] = cell;
+	if (waypoint < 0) {
+		return;
+	}
+	if (waypoint < WAYPT_COUNT) {
+		Waypoint[waypoint] = cell;
+		return;
+	}
+	auto const found = ExtraWaypoints.begin() + (Find_Extra_Waypoint(waypoint) - ExtraWaypoints.cbegin());
+	bool const present = found != ExtraWaypoints.end() && found->first == waypoint;
+	if (cell == CELL_NONE) {
+		if (present) {
+			ExtraWaypoints.erase(found);
+		}
+	} else if (present) {
+		found->second = cell;
+	} else {
+		ExtraWaypoints.insert(found, {waypoint, cell});
+	}
 }
 
 
 /// <summary>
 /// Fetches the cell object that a waypoint is anchored to.
 /// </summary>
-/// <returns>Returns with a pointer to the cell the waypoint occupies.</returns>
-/// <remarks>Only call this routine for a waypoint that has been placed on the map.</remarks>
+/// <returns>Returns with a pointer to the cell the waypoint occupies. A waypoint that is not
+/// placed gives the cell Map returns for CELL_NONE.</returns>
 CellClass * ScenarioClass::Get_Waypoint_CellClass(WAYPOINT waypoint) const
 {
-	assert(waypoint < ARRAY_SIZE(Waypoint));
-	assert(waypoint >= 0);
-	assert(Waypoint[waypoint] != CELL_NONE);
-
-	return(&Map[Waypoint[waypoint]]);
+	return(&Map[Get_Waypoint_Cell(waypoint)]);
 }
 
 
