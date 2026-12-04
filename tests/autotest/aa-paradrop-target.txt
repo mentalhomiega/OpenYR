@@ -1,0 +1,147 @@
+; AA against the player's paradrop infantry. The player's paradrop super (ParaDropSpecial) drops six GIs on 62,24, where the
+; computer has a powered AA-only SAM (NASAM, AA=yes AG=no) at 60,22 and two Flak Tracks (HTK, AA and ground fire) at 64,22 and
+; 62,26. While the GIs fall on their parachutes (about 450 frames), `where` logs each defender's mission and target.
+; gamemd's air scan (TechnoClass::GreatestThreat, 0x6F8DF0) takes its air targets from AircraftTrackerClass, which only holds
+; a ConsideredAircraft object (FootClass 0x4D7221), and skips any object in the ground layer (InWhichLayer 2, as a
+; parachuting soldier is). A paratrooper is so no air-scan target: the AA-only SAM leaves it alone, and a weapon that also
+; fires on the ground reaches it through the infantry cell scan (the soldier stands in its cell's occupier chain from
+; ObjectClass::SpawnParachuted, 0x5F5940). Observed on 2026-12-04: the SAM stays on Guard with no target while the GIs fall, and the
+; Flak Track at 62,26 takes the falling GI at 62,24 as its target from about frame 760, once the plane is gone.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/aa-paradrop-target.txt -Seconds 250 -Filter "AUTOTEST   where (NASAM|HTK|PDPLANE) |AUTOTEST   airborne E1|Exception"
+5 view 62 24
+6 reveal
+40 spawn GAPOWR 56 18
+41 spawn NASAM 60 22
+42 spawn HTK 64 22
+43 spawn HTK 62 26
+50 grant ParaDropSpecial
+55 fire ParaDropSpecial 62 24
+360 where PDPLANE
+360 where NASAM
+360 where HTK
+360 airborne E1
+380 where PDPLANE
+380 where NASAM
+380 where HTK
+380 airborne E1
+400 where PDPLANE
+400 where NASAM
+400 where HTK
+400 airborne E1
+420 where PDPLANE
+420 where NASAM
+420 where HTK
+420 airborne E1
+440 where PDPLANE
+440 where NASAM
+440 where HTK
+440 airborne E1
+460 where PDPLANE
+460 where NASAM
+460 where HTK
+460 airborne E1
+480 where PDPLANE
+480 where NASAM
+480 where HTK
+480 airborne E1
+500 where PDPLANE
+500 where NASAM
+500 where HTK
+500 airborne E1
+520 where PDPLANE
+520 where NASAM
+520 where HTK
+520 airborne E1
+540 where PDPLANE
+540 where NASAM
+540 where HTK
+540 airborne E1
+560 where PDPLANE
+560 where NASAM
+560 where HTK
+560 airborne E1
+580 where PDPLANE
+580 where NASAM
+580 where HTK
+580 airborne E1
+600 where PDPLANE
+600 where NASAM
+600 where HTK
+600 airborne E1
+620 where PDPLANE
+620 where NASAM
+620 where HTK
+620 airborne E1
+640 where PDPLANE
+640 where NASAM
+640 where HTK
+640 airborne E1
+660 where PDPLANE
+660 where NASAM
+660 where HTK
+660 airborne E1
+680 where PDPLANE
+680 where NASAM
+680 where HTK
+680 airborne E1
+700 where PDPLANE
+700 where NASAM
+700 where HTK
+700 airborne E1
+720 where PDPLANE
+720 where NASAM
+720 where HTK
+720 airborne E1
+740 where PDPLANE
+740 where NASAM
+740 where HTK
+740 airborne E1
+760 where PDPLANE
+760 where NASAM
+760 where HTK
+760 airborne E1
+780 where PDPLANE
+780 where NASAM
+780 where HTK
+780 airborne E1
+800 where PDPLANE
+800 where NASAM
+800 where HTK
+800 airborne E1
+820 where PDPLANE
+820 where NASAM
+820 where HTK
+820 airborne E1
+840 where PDPLANE
+840 where NASAM
+840 where HTK
+840 airborne E1
+860 where PDPLANE
+860 where NASAM
+860 where HTK
+860 airborne E1
+880 where PDPLANE
+880 where NASAM
+880 where HTK
+880 airborne E1
+900 where PDPLANE
+900 where NASAM
+900 where HTK
+900 airborne E1
+920 where PDPLANE
+920 where NASAM
+920 where HTK
+920 airborne E1
+940 where PDPLANE
+940 where NASAM
+940 where HTK
+940 airborne E1
+960 where PDPLANE
+960 where NASAM
+960 where HTK
+960 airborne E1
+980 where PDPLANE
+980 where NASAM
+980 where HTK
+980 airborne E1
+1100 quit
