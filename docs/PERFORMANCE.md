@@ -179,6 +179,8 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `gpu voxel visible made` | The visible sets made for layers that kept their projection (`GpuVoxelVisibleSets`, [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). A second with many is one in which the view met many new objects or angles. |
 | `logic over 20 ms`, `logic over 33 ms`, `logic over 50 ms` | Game frames whose `frame.logic` took longer than 20, 33 or 50 ms. A frame over 50 ms counts in all three |
 | `presents held` | Presents whose hand-over to the renderer (`present.gpu`) took longer than a quarter of the present interval, so the display held them. See [Presents faster than the display](#presents-faster-than-the-display) |
+| `path fail hits` | Path searches skipped because the same search failed and nothing it reads has changed. See [Failed path searches](#failed-path-searches) |
+| `path fail records` | Failed searches recorded for that |
 
 The `ring cells` counter is taken only when the cell walk runs. Each radar-map ring cell the walk visits adds one
 counter increment while recording.
@@ -252,6 +254,34 @@ Means of three runs, with other load on the machine (ms):
 | Large battle | 0.008 | 0.006 | 0.99 | 0.97 | 1.9 | 13 |
 
 The big-map "before" is the cache turned off, before the prefetch; the ALL02 "before" is a separate single run of the original code.
+
+## Failed path searches
+
+A unit that cannot reach its goal asks again at every Area Guard cycle and every time gets the same failure after the same long search: the Mental Omega missions AHYST (two Psi Corps Stingers, 4,500 cells a search), EGODSEND (one infantry, 11,900 failed requests in 6,000 frames) and FCAPSULE have such units. gamemd repeats these searches too, and we keep the repeat; `AStarClass::Find_Path` now answers it without searching while nothing the search reads has changed. The answer, and everything the game state sees of the search, is the same as the search's.
+
+A request is the start cell, the goal cell, the mover's type, whether it is on a bridge, locked, allowed to leave the map or tethered, and the scenario-init flag. Only requests that are certain to depend on nothing else are kept: units and infantry that are not trains, tunnellers, restricted to a land type or threat-avoiding, searched with `max_loops` -1, no zone override and `AVOIDANCE_NONE`, on the main pathfinder (the worker pathfinders of `ParallelPaths` keep nothing). A request that fails once is noted; when it fails a second time, that search runs with a recorder beside it, and the record is kept in a 256-slot table (`code/pathfail.h`, `PathFailCache`). Records are dropped when the zone graph changes (`Invalidate_Hierarchical_Cache`, which every zone rebuild already calls).
+
+A record holds up to two proofs that the search would fail again, and the request is skipped when either holds.
+
+- **Closure.** After the failed search, `Compute_Fail_Closure` floods every cell and bridge level the cell search could ever reach from the start, taking every step the mover may take and ignoring the zone corridor, step costs and the search's limits. If the flood reaches the goal, or reaches a blocked goal from a cell the search would stop beside, the request has no closure proof. Otherwise the proof is the list of steps the flood was refused. Only a step that was refused can open the way, so the proof holds while every such step is still refused. A step into a cell that held nothing and had no reservation was refused by the terrain; it is tested again only when something now stands in the cell, and otherwise holds while the terrain of the cells the flood read is unchanged. A step into an occupied, reserved, walled or crate cell is asked of the mover's cell entry test again each time. The proof is dropped when a flood exceeds 150,000 states or 60,000 refused steps.
+- **Exact replay.** The recorder notes every cell the search read, as a signature of what the verdicts read of the terrain (heights, ramp, bridge flags, tunnel, passability, whether the ground is closed to the mover's speed type, a wall or crate overlay), whether it was occupied or reserved, and, for the cells the zone corridor skipped, whether objects stand beside it. It also notes the verdict and step cost of every occupied cell. The proof holds while every signature, occupancy flag and adjacency answer is the same and every noted verdict and cost comes out the same. It is dropped when more than 20,000 cells were read.
+
+The terrain epoch of the closure proof is counted per block of 8 by 8 cells and per speed type. `CellClass::Recalc_Attributes` and `Set_Under_Bridge` add to it when a cell's height, ramp, tunnel or bridge flags change, or its land type changes whether the ground is closed to a speed type, in the blocks within two cells of it. A tiberium patch growing next to the cells a closure touched leaves it standing; a wall or a bridge changing inside it ends it.
+
+What a skipped search leaves out has no effect on the game: it draws no random numbers (the check below compares the generator before and after), changes no object, and leaves the pathfinder's scratch tables, subzone lists and node pool as the previous search left them, which every search clears before use. The `Warning.  A* without HS` and `Regular findpath failure` lines of the log are written again from the record, with the mover's current mission. The closure proof can show a retry count that differs from the one a new search would make, since the retries follow the order of the cell search; the lines written are those of the search that was recorded. The `PERF_COUNT_PATHS` count and the `frame.pathfind` phase still cover the request, and `path fail hits` and `path fail records` count the skipped and recorded ones.
+
+Two environment variables are for debugging. `OPENYR_PATHFAIL_CACHE=0` turns the table off. `OPENYR_PATHFAIL_CHECK=1` runs the real search beside every hit and logs `PATHFAIL CHECK DIFFERENCE` when the search finds a path, draws a random number or, for an exact replay, writes other log lines; it logs `PATHFAIL CHECK:` with the counts every 100 comparisons, and the reason each dropped record no longer held.
+
+Each run plays the mission for 6,000 frames with no input at 1920x1080 and logs a `hash` line every 30 frames (200 lines); the `frame.pathfind` and `frame.logic` means skip the first five seconds.
+
+| Mission | `frame.pathfind` off | on | `frame.logic` off | on | skipped requests in the check run |
+|---|---:|---:|---:|---:|---:|
+| AHYST | 0.543 ms | 0.092 ms | 3.21 ms | 2.60 ms | 300 or more, all by closure |
+| EGODSEND | 0.087 ms | 0.085 ms | 2.98 ms | 3.12 ms | 11,800 or more, by exact replay (10 cells a search) |
+| FCAPSULE | 0.060 ms | with the check on only | 3.22 ms | | 200 or more, by exact replay |
+| ETOTAL | 0.125 ms | with the check on only | 2.97 ms | | 100 or more, by exact replay |
+
+The 200 `hash` lines are the same with the table on and off on all four missions, and with the check on for AHYST, FCAPSULE and ETOTAL; the check logged no difference. The 11,936 `Regular findpath failure` lines of EGODSEND are written in both runs. `tests/pathfailcache` holds the rules of when a record stands: its generation, the signature, occupancy and adjacency of each cell, the verdicts, the closure's terrain blocks and refused steps, and the limits.
 
 ## Parallel path searches
 

@@ -114,6 +114,8 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_LOGIC_OVER_33,   // game frames whose logic took over 33 ms
 	PERF_COUNT_LOGIC_OVER_50,   // game frames whose logic took over 50 ms
 	PERF_COUNT_PRESENTS_HELD,   // presents whose hand-over to the renderer took over a quarter of the present interval
+	PERF_COUNT_PATH_FAIL_HITS,  // path searches skipped because the same search had failed and nothing it reads changed
+	PERF_COUNT_PATH_FAIL_RECORDS, // failed path searches recorded for that
 	PERF_COUNTER_COUNT
 };
 
