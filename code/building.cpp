@@ -530,7 +530,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				TechnoClass const * infantry = (TechnoClass const *)from;
 				bool const controlling = infantry->CaptureManager && infantry->CaptureManager->Controlled_Count() > 0;
 				bool const controlled = infantry->Is_Mind_Controlled();
-				if (!controlling && !controlled && Ammo != 0 && Mission != MISSION_REPAIR) {
+				if (!controlling && !controlled && Ammo != 0) {
 					return(RADIO_ROGER);
 				}
 				return(RADIO_NEGATIVE);
@@ -10413,7 +10413,7 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 /// </summary>
 bool BuildingClass::Takes_Walk_Ins(FootClass const * object) const
 {
-	if (object == NULL || object->House != House) {
+	if (object == NULL || !House->Is_Ally(object)) {
 		return(false);
 	}
 	if (Class->IsGrinding) {
@@ -10455,7 +10455,7 @@ bool BuildingClass::Blocks_Cell(CellClass const * cell) const
 /// </summary>
 bool BuildingClass::Can_Bunker(FootClass const * object) const
 {
-	if (!Class->IsBunker || object == NULL || object->RTTI != RTTI_UNIT || object->House != House || object->MindControlledBy != NULL) {
+	if (!Class->IsBunker || object == NULL || object->RTTI != RTTI_UNIT || !House->Is_Ally(object) || object->MindControlledBy != NULL) {
 		return(false);
 	}
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION || BunkerLinkedItem != NULL) {
@@ -10644,7 +10644,7 @@ void BuildingClass::Bunker_Walls_Down_Anims(void)
 /// </summary>
 bool BuildingClass::Can_Absorb(FootClass const * object) const
 {
-	if (object == NULL || object->House != House) {
+	if (object == NULL || !House->Is_Ally(object)) {
 		return(false);
 	}
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION) {

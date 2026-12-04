@@ -1236,7 +1236,7 @@ bool InfantryClass::Transport_Arrival(void)
 		}
 		if (techno->RTTI == RTTI_BUILDING) {
 			// A grinder takes the soldier in for good.
-			if (((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && techno->House == House) {
+			if (((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && House->Is_Ally(techno)) {
 				((BuildingClass *)techno)->Grind(this);
 				return(true);
 			}
@@ -3452,11 +3452,12 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_CAPTURE);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding && ((BuildingClass const *)object)->House == House) {
-		return(ACTION_ENTER);
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding) {
+		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0).
+		return(((BuildingClass const *)object)->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && ((BuildingClass const *)object)->House == House) {
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && House->Is_Ally(object)) {
 		return(((BuildingClass const *)object)->Can_Absorb(this) ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 

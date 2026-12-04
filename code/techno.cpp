@@ -14302,9 +14302,11 @@ bool TechnoClass::Enter_Object_Nearby(void)
 				if (Transmit_Message(RADIO_HELLO, techno) == RADIO_ROGER) {
 					// A transport or structure that cannot take this passenger releases it at once, where it stands, as gamemd's queue check does (0x70D7E0).
 					if (Transmit_Message(RADIO_CAN_LOAD, techno) != RADIO_ROGER) {
-						Transmit_Message(RADIO_OVER_OUT, techno);
+						MissionQueue = MISSION_NONE;
+						Assign_Destination(NULL);
 						NearbyObject = NULL;
-						return(false);
+						Transmit_Message(RADIO_OVER_OUT, techno);
+						return(true);
 					}
 					Assign_Mission(MISSION_ENTER);
 					Assign_Destination(techno);
