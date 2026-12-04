@@ -72,6 +72,7 @@ class TeleportLocomotionClass final : public LocomotionClass, public IPiggyback
 		virtual std::unique_ptr<ILocomotion> End_Piggyback(void) override;
 		virtual bool Is_Ok_To_End(void) override;
 		virtual bool Is_Piggybacking(void) override {return(Piggybackee.Has_Locomotor());}
+		virtual IPiggyback * As_Piggyback(void) override {return(this);}
 
 		// Holds the object on its cell for countdown frames, then runs the landing stages that set it down at to (chronosphere warps only).
 		void Begin_Chrono_Warp(Coord to, int countdown);

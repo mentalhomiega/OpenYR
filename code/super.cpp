@@ -493,6 +493,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 					return(false);
 				}
 				ChargeDrainState = FIRESTORM_ON;
+				ChargeDrainsExist = true;
 				Control = (Get_Recharge_Time() - Control.Value()) * Drain_Ratio();
 				Begin_Launch(cell, player);
 				return(false);
@@ -1907,6 +1908,9 @@ void SuperClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ChronoSource);
 	stream.Serialize(PreClickAnim);
 	stream.Serialize(ChargeDrainState);
+	if (stream.Is_Loading()) {
+		ChargeDrainsExist = true;
+	}
 	stream.Serialize(CustomRechargeTime);
 	stream.Serialize(Pending);
 	stream.Serialize(ShotsFired);

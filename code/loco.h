@@ -21,6 +21,7 @@
 
 class FootClass;
 class SaveStreamClass;
+struct IPiggyback;
 
 // The class identifier of a locomotor reached through its locomotion interface, or
 // all zero when it is not one of ours.
@@ -74,6 +75,10 @@ class LocomotionClass : public IPersistent, public ILocomotion
 	public:
 		LocomotionClass(void);
 		virtual ~LocomotionClass(void);
+
+		// The piggyback side of this locomotor, or null when it cannot carry one. A class that adds
+		// IPiggyback overrides this to return itself.
+		virtual IPiggyback * As_Piggyback(void) {return(nullptr);}
 
 		virtual bool Load(SaveStreamClass & stream) override;
 		virtual bool Save(SaveStreamClass & stream, bool cleardirty) override;

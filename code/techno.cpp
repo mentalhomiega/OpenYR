@@ -251,6 +251,7 @@
 
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
 bool TechnoClass::ActionLines = true;
+bool TechnoClass::DrainsExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
@@ -12879,6 +12880,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DrainTarget);
 	stream.Serialize(DrainingMe);
 	stream.Serialize(DrainAnim);
+	if (stream.Is_Loading()) {
+		DrainsExist = true;
+	}
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);
 	stream.Serialize(ChargeTurretDelay);
@@ -14657,6 +14661,7 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 	if (target == NULL) {
 		return;
 	}
+	DrainsExist = true;
 	target->DrainingMe = this;
 	DrainTarget = target;
 	target->House->RecalcPower = true;

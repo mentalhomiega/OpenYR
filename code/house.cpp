@@ -9985,6 +9985,9 @@ static bool Is_Local_Drain(BuildingClass const * b)
 /// </summary>
 bool HouseClass::Is_Being_Drained(void) const
 {
+	if (!TechnoClass::DrainsExist) {
+		return(false);
+	}
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass const * b = Buildings[i];
 		if (Is_Drained_Plant(this, b) && !Is_Local_Drain(b)) {
@@ -11865,7 +11868,7 @@ bool HouseClass::Super_Weapon_Allowed(SuperClass const * super) const
 /// </summary>
 int HouseClass::Battery_Power(void) const
 {
-	if (!SuperWeaponTypeClass::BatteryTypesExist) {
+	if (!SuperWeaponTypeClass::BatteryTypesExist || !SuperClass::ChargeDrainsExist) {
 		return(0);
 	}
 	int power = 0;
@@ -11884,7 +11887,7 @@ int HouseClass::Battery_Power(void) const
 /// </summary>
 bool HouseClass::Battery_Affects(BuildingTypeClass const * type, bool overpower) const
 {
-	if (!SuperWeaponTypeClass::BatteryTypesExist) {
+	if (!SuperWeaponTypeClass::BatteryTypesExist || !SuperClass::ChargeDrainsExist) {
 		return(false);
 	}
 	for (int index = 0; index < SuperWeapon.Count(); index++) {

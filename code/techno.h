@@ -319,6 +319,8 @@ class TechnoClass :	public RadioClass,
 		TechnoClass * DrainTarget;
 		TechnoClass * DrainingMe;
 		AnimClass * DrainAnim;
+		// False while no object can have a DrainingMe: Start_Drain and a load set it, a cleared scenario resets it.
+		static bool DrainsExist;
 		void Start_Drain(TechnoClass * target);
 		void Stop_Drain(void);
 
