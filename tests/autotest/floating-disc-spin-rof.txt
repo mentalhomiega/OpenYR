@@ -1,0 +1,56 @@
+; Floating Disc (DISK): body spin and rate of fire against gamemd. TurretSpins=yes makes the whole disc one turret that
+; UnitClass::UpdateRotation (0x736990) turns every frame to its own facing rounded to 256 steps plus 8, so the facing climbs
+; 2048 on the 16-bit scale (8 of 256, 11.25 degrees) a frame whatever the unit is doing, and it aims at nothing.
+; TechnoClass::Fire (0x6FDD50) sets the rearm timer to GetROF (0x6FCFA0) after a DiskLaser shot: ROF 80 plus a random 0 to 2
+; (Burst=1, so no burst delay), times VeteranROF 0.6 for an elite, whose weapon is DiskLaserE (ROF 80). The ring itself
+; takes about 20 frames inside that wait.
+; Expected: "secondary" rises by 2048 each frame (wrapping at 32768 to -32768) in the idle, moving and attacking logs, and
+; also while the disc is held or hovering over its target. Each "AUTOTEST fire" line shows the rearm the shot set: 80, 81
+; or 82 for DiskLaser, 48 or 49 for DiskLaserE. Consecutive shots are that many frames apart (501 -> 583 -> 663 on the
+; ground, 803 -> 884 -> 964 -> 1044 -> 1126 on the tank, then 48 or 49 apart once elite). Against the power plant the
+; disc uses DiskDrain, which fires once ("drain starts") and drains instead of striking.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/floating-disc-spin-rof.txt -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST   anim|AUTOTEST fire|Exception"
+30 command CenterBase
+300 own DISK 58 40
+302 reveal
+303 firelog 1
+310 animlog DISK
+311 animlog DISK
+312 animlog DISK
+313 animlog DISK
+350 animlog DISK
+351 animlog DISK
+400 move DISK 60 44
+404 animlog DISK
+405 animlog DISK
+410 animlog DISK
+411 animlog DISK
+420 animlog DISK
+430 animlog DISK
+440 animlog DISK
+450 stop DISK
+460 animlog DISK
+461 animlog DISK
+500 forceattack DISK 62 40
+501 animlog DISK
+502 animlog DISK
+520 animlog DISK
+521 animlog DISK
+700 stop DISK
+701 animlog DISK
+702 animlog DISK
+800 spawn HTNK 58 46
+802 forceattack DISK 58 46
+900 animlog DISK
+901 animlog DISK
+1100 stop DISK
+1110 elite DISK
+1120 spawn HTNK 58 47
+1122 forceattack DISK 58 47
+1300 stop DISK
+1400 enemy GAPOWR 64 36
+1402 forceattack DISK 64 36
+1600 animlog DISK
+1601 animlog DISK
+1800 stop DISK
+1900 quit
