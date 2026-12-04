@@ -28,12 +28,10 @@ source tree.
 
 ### Differences between the platforms
 
-The `x64` build is the one we package for play ([Packaging](#packaging-a-play-build)). The two builds differ in
-three ways that a player can meet:
+The `x64` build is the one we package for play ([Packaging](#packaging-a-play-build)). Both builds play the Bink
+movies with our own decoder (`code/bink/`), so neither needs the player's `BINKW32.DLL`. The two builds differ in
+two ways that a player can meet:
 
-- **Movies.** The `x64` build plays no Bink movie. The game plays `.BIK` files through the player's own
-  `BINKW32.DLL`, which is a 32-bit library that a 64-bit process cannot load. The log then has
-  `BINK BINKW32.DLL not found; Bink movies cannot play`, and the game goes on without the movie.
 - **Network games.** Play a network game with every player on the same platform. Each build repeats its own games
   exactly, but the two do not compute the same game: the flight of homing projectiles differs in the last bits of
   its double-precision math, which we put down to the two C runtimes' math functions, and the difference grows. In our runs a 32-bit and a 64-bit copy stayed in sync through

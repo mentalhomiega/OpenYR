@@ -28,6 +28,7 @@ remains under its own license and copyright notices.
 | [yuv2rgb](https://github.com/descampsa/yuv2rgb)                    | YUV conversion bundled with SDL           | BSD 3-Clause |
 | [fdlibm](https://www.netlib.org/fdlibm/)                           | Math routines bundled with SDL            | fdlibm       |
 | [Phobos](https://github.com/Phobos-developers/Phobos)              | Code adapted for Phobos-compatible rules keys; see `LICENSE.md` | GPL-3.0-only |
+| [FFmpeg](https://ffmpeg.org)                                       | The Bink movie decoder in `code/bink/`, ported from FFmpeg n7.1; see `LICENSE.md` | LGPL-2.1-or-later |
 | [Arimo](https://github.com/googlefonts/arimo)                      | The UI font                               | OFL-1.1      |
 
 The source checkout keeps the license texts under `thirdparty/`. Binary
