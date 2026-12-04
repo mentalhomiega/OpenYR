@@ -7941,6 +7941,18 @@ HouseClass * House_From_Name(char const * name)
 }
 
 
+HouseClass * Civilian_House(void)
+{
+	SideType const civilian = SideClass::From_Name("Civilian");
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index]->Class->Side == civilian) {
+			return(Houses[index]);
+		}
+	}
+	return(NULL);
+}
+
+
 /// <summary>
 /// Fetches the house that receives an object a scenario places on the map. Outside a campaign
 /// a country owner names only a passive house, such as Neutral, and never a player playing
