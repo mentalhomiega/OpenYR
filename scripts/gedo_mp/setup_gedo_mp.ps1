@@ -3,7 +3,8 @@
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup_gedo_mp.ps1 [-Source <Mental Omega folder>] [-Gedo <Gedo Edition folder>] [-Mods Both|MentalOmega|GedoEdition] [-Copy]
 #
 # -Source is the Mental Omega folder, the one that holds gamemd.exe, ra2md.mix and the expandmo*.mix archives. It is also where
-# the mod folders go, in <Source>\Mods. Without -Source it is the folder above this package's.
+# the mod folders go, in <Source>\Mods. Without -Source it is the folder above this package's, or this package's own
+# folder when the package was unpacked straight into the Mental Omega folder.
 # -Gedo is the folder Gedo Edition was unpacked in. Without it, the Mental Omega folder is looked in, since Gedo Edition is
 # usually unpacked over a Mental Omega install; the Gedo Edition mod is made only when the folder holds GedoRules.ini.
 # The big archives are hard links to the install's files, which cost no space, and are copied when the folder cannot take
@@ -24,9 +25,13 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $manifests = Join-Path $here 'setup'
 if (-not (Test-Path -LiteralPath $manifests -PathType Container)) { $manifests = $here }
 
-if (-not $Source) { $Source = Split-Path -Parent $here }
+if (-not $Source) {
+	# The package is unpacked inside the Mental Omega folder, or straight into it, as the Play launchers allow.
+	$Source = Split-Path -Parent $here
+	if (Test-Path -LiteralPath (Join-Path $here 'ra2md.mix') -PathType Leaf) { $Source = $here }
+}
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'ra2md.mix') -PathType Leaf)) {
-	Write-Error "No ra2md.mix in $Source. Unpack this package inside your Mental Omega folder, or pass its folder as -Source."
+	Write-Error "No ra2md.mix in $Source or in this package's folder. Unpack this package inside your Mental Omega folder, or pass its folder as -Source."
 	exit 1
 }
 $source = (Resolve-Path -LiteralPath $Source).Path
