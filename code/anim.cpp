@@ -862,7 +862,7 @@ static bool Psychic_Warning_Seen(CellClass const & cell, HouseClass const * owne
  *=============================================================================================*/
 void AnimClass::AI(void)
 {
-	// Re-aims the start sound on every update, and starts it again once it has ended, as gamemd's
+	// Re-aims the start sound on every update, and starts an endless loop again once it has ended, as gamemd's
 	// AnimClass::Update (0x423AC0) does. An inert animation leaves its sound at the last place it was aimed.
 	if (!IsInert && StartSoundVoc != VOC_NONE) {
 		Follow_Sound(StartSoundVoc, Center_Coord(), &StartSoundHandle);

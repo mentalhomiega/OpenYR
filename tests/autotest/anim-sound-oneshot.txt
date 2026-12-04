@@ -1,0 +1,22 @@
+; A cloud animation (WCCLOUD1) is played over 60,40. The anim-sound-oneshot art overlay gives it Explosion14, the one-shot
+; tank-shot impact, as its StartSound; the sound is much shorter than the animation. gamemd's AnimClass::Update (0x423AC0)
+; re-aims the sound through AudioController::PlayEvent (0x750D40), which starts a new copy once the old one has ended only for
+; an endless loop (LOOP in Control= with Loop=0). A one-shot plays once.
+; Expected: one "sfx place name=Explosion14" line and one "event started" line for it after frame 60, then its "event finished"
+; line while liveanims still counts the animation. Before, the sound was placed and started again each time it finished, until
+; the animation was removed.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/anim-sound-oneshot.txt -Mods src-agent9/tests/autotest/anim-sound-oneshot-rules -Seconds 120 -Filter "AUDIOLOG.*(sfx place|event [a-z-]*) .*Explosion14|AUTOTEST   liveanims|Exception"
+1 sounds 2
+1 audiocapture anim-sound-oneshot
+5 volume sound 1
+10 command CenterBase
+20 reveal
+25 view 62 40
+60 playanim WCCLOUD1 60 40
+62 liveanims WCCLOUD1
+100 liveanims WCCLOUD1
+130 liveanims WCCLOUD1
+160 liveanims WCCLOUD1
+200 liveanims WCCLOUD1
+230 audiocapture stop
+240 quit
