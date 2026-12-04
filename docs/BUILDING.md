@@ -44,7 +44,7 @@ What this means for a player who comes from a 32-bit build:
   platform. A launch-file match still starts beside a player whose build sends no build number at all, as builds
   before Beta 34 do; the log names that player as unknown.
 - **Replays.** A replay records the platform that wrote it and plays only on that platform.
-- **Saves.** A save made by a 32-bit build loads in the 64-bit build. A save holds each pointer as a four-byte
+- **Saves.** A save made by a 32-bit build of the same save revision loads in the 64-bit build. A save holds each pointer as a four-byte
   identity ([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks each build loaded the other's save of a stock
   skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was saved.
 - **Movies.** The `x64` build plays no Bink movie. The game plays `.BIK` files through the player's own
@@ -414,17 +414,19 @@ CI collects the uploaded artifacts from `build/bin/<configuration>/`.
 
 ## Verification boundary
 
-The supported matrix was verified on September 11, 2026 with CMake 4.3.3,
+The then-supported matrix was verified on September 11, 2026 with CMake 4.3.3,
 Visual Studio 2022 Community 17.14.37614.0, MSVC 19.44.35228, and Windows SDK
 10.0.26100. Fresh Win32 and x64 builds completed successfully in both
-configurations, and CTest passed the 40 tests registered then in each of the four. The suite has grown to more than 140 tests since. The builds
-retain inherited MSVC warnings; warnings are not treated as errors, but
-contributions should not add new warnings.
+configurations, and CTest passed the 40 tests registered then in each of the four.
+On December 4, 2026, when the 32-bit build was dropped, a fresh x64 Release build
+with Visual Studio 2026 (MSVC 19.51) passed all 143 tests. The builds retain
+inherited MSVC warnings; warnings are not treated as errors, but contributions
+should not add new warnings.
 
 This verifies only that the supported toolchain compiles, links, passes the
 tests, and produces the listed files. Runtime behavior requires separate play
-testing, and the x64 build has none of that history: only the Win32 build has
-been played.
+testing. Until December 2026 the 32-bit build was the one played; the x64 build
+has been played since in our tests, but by fewer players.
 
 The repository contains no maps, movies, audio, or other original game assets.
 Keep legally obtained runtime data local and outside version control. The
