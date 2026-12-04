@@ -694,6 +694,7 @@ class BuildingClass : public TechnoClass
 		virtual void Cloaking_AI(bool fast) override;
 		virtual void Assign_Target(AbstractClass * target) override;
 		void After_Destruction(Cell const & crate_cell);
+		void Leave_Rubble_Structure(void);
 		virtual void Do_Destruction(TechnoClass * last_contact, TechnoClass * source, bool forced, Cell const * offset);
 		virtual bool Toggle_Primary(void);
 		virtual bool Set_Owning_House(HouseClass * newowner, bool announce) override;

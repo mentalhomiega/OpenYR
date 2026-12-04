@@ -2519,13 +2519,16 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 /// <summary>
 /// Leaves this structure's rubble on its footprint and a crate at or near the given cell, as its
 /// type asks, once the structure has left the map (BuildingClass::AfterDestruction, 0x441F60).
-/// Rubble needs an OverlayType with IsRubble=yes and a LeaveRubble image.
+/// Rubble needs an OverlayType with IsRubble=yes and a LeaveRubble image. A type with the Ares
+/// Rubble.Destroyed keys leaves what they say instead.
 /// </summary>
 void BuildingClass::After_Destruction(Cell const & crate_cell)
 {
 	ShapeSet const * image = NULL;
 	int frame = 0;
-	if (Class->Get_Rubble_Image(image, frame, false)) {
+	if (Class->Has_Rubble_Destroyed()) {
+		Leave_Rubble_Structure();
+	} else if (Class->Get_Rubble_Image(image, frame, false)) {
 		OverlayTypeClass * rubble = NULL;
 		for (int index = 0; index < OverlayTypes.Count() && rubble == NULL; index++) {
 			if (OverlayTypes[index]->IsRubble) {
@@ -2552,6 +2555,64 @@ void BuildingClass::After_Destruction(Cell const & crate_cell)
 	if (Class->IsCrateBeneath) {
 		Map.Place_Crate(crate_cell, Class->IsCrateBeneathMoney ? CRATE_MONEY : -1);
 	}
+}
+
+
+/// <summary>
+/// Puts the Ares Rubble.Destroyed structure where this destroyed structure stood, or nothing with Rubble.Destroyed.Remove,
+/// and plays Rubble.Destroyed.Anim there. The new structure stands at once, with no buildup, for the house
+/// Rubble.Destroyed.Owner names, or this structure's house when the game has no such house. A type of another
+/// foundation, or one that cannot be placed, leaves nothing.
+/// </summary>
+void BuildingClass::Leave_Rubble_Structure(void)
+{
+	if (Class->RubbleDestroyedAnim != NULL) {
+		new AnimClass(Class->RubbleDestroyedAnim, Center_Coord());
+	}
+	BuildingTypeClass const * rubble = Class->RubbleDestroyed;
+	if (Class->IsRubbleDestroyedRemove || rubble == NULL) {
+		return;
+	}
+	if (!Class->Same_Foundation(*rubble)) {
+		DebugString("Rubble: %s cannot become %s, whose foundation differs\n", Class->Name(), rubble->Name());
+		return;
+	}
+
+	HouseClass * owner = NULL;
+	switch (Class->RubbleDestroyedOwner) {
+		case BuildingTypeClass::RUBBLE_OWNER_CIVILIAN:
+			owner = Civilian_House();
+			break;
+		case BuildingTypeClass::RUBBLE_OWNER_SPECIAL:
+			owner = House_From_Name("Special");
+			break;
+		case BuildingTypeClass::RUBBLE_OWNER_NEUTRAL:
+			owner = House_From_Name("Neutral");
+			break;
+		default:
+			break;
+	}
+	if (owner == NULL) {
+		owner = House;
+	}
+
+	BuildingClass * building = static_cast<BuildingClass *>(rubble->Create_One_Of(owner));
+	if (building == NULL) {
+		return;
+	}
+	building->Strength = ObjectKeyRules::Rubble_Strength(Class->RubbleDestroyedStrength, rubble->MaxStrength);
+	bool placed;
+	{
+		ScenarioInitScope const scope;
+		placed = building->Unlimbo(Map[PositionCell].Center_Coord(), DIR_N);
+	}
+	if (!placed) {
+		DebugString("Rubble: %s could not place %s at %d,%d\n", Class->Name(), rubble->Name(), PositionCell.X, PositionCell.Y);
+		delete building;
+		return;
+	}
+	DebugString("Rubble: %s becomes %s at %d,%d for %s at strength %d of %d\n", Class->Name(), rubble->Name(), PositionCell.X, PositionCell.Y,
+		owner->Class->Name(), building->Strength, rubble->MaxStrength);
 }
 
 

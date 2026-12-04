@@ -254,6 +254,20 @@ void Test_Weighted_Pick(void)
 }
 
 
+void Test_Rubble_Strength(void)
+{
+	Check(ObjectKeyRules::Rubble_Strength(0, 500) == 500, "0, the default, gives full strength");
+	Check(ObjectKeyRules::Rubble_Strength(300, 500) == 300, "a positive value is used as written");
+	Check(ObjectKeyRules::Rubble_Strength(500, 500) == 500, "full strength itself is used as written");
+	Check(ObjectKeyRules::Rubble_Strength(501, 500) == 500, "a value over full strength gives full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-1, 500) == 5, "-1 is 1% of full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-50, 500) == 250, "-50 is half of full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-99, 500) == 495, "-99 is 99% of full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-1, 50) == 1, "a percentage keeps at least 1 point");
+	Check(ObjectKeyRules::Rubble_Strength(-100, 500) == 500, "-100 gives full strength");
+}
+
+
 int main(void)
 {
 	Test_Survivors();
@@ -269,6 +283,7 @@ int main(void)
 	Test_Cloning_Facility();
 	Test_Culling();
 	Test_Weighted_Pick();
+	Test_Rubble_Strength();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);
