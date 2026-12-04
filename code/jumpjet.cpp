@@ -216,8 +216,9 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 
 	HeadToCoord = to;
 
-	// A BalloonHover unit never lands, so it goes to the destination itself, over a structure if need be.
-	if (to != COORD_NONE && LinkedTo->TClass->IsBalloonHover && Map.In_Radar(to.As_Cell())) {
+	// A BalloonHover vehicle never lands, so it goes to the destination itself, over a structure if need be. A BalloonHover
+	// soldier, such as the Rocketeer, goes to a free spot of a nearby cell as other soldiers do (JumpjetLocomotionClass::Move_To, 0x54B415).
+	if (to != COORD_NONE && LinkedTo->RTTI == RTTI_UNIT && LinkedTo->TClass->IsBalloonHover && Map.In_Radar(to.As_Cell())) {
 		HeadToCoord = Map[to.As_Cell()].Center_Coord();
 		LinkedTo->NavCom = &Map[HeadToCoord];
 		IsMoving = true;
@@ -741,14 +742,14 @@ bool JumpjetLocomotionClass::Relocate_If_Claimed(Cell const & cell)
 
 
 /// <summary>
-/// Settles a unit that stays in the air at its destination. The unit keeps its moving flag and goes on
-/// hovering, so its Move mission continues and it takes no target of its own. Then it is given the next
-/// waypoint of its path, if it has one. A hovering unit never goes idle, so Enter_Idle_Mode does not do this.
+/// Settles a unit that stays in the air at its destination. The unit keeps its moving flag and its
+/// destination and goes on hovering, so its Move mission continues and it takes no target of its own
+/// (JumpjetLocomotionClass, 0x54BE62). Then it is given the next waypoint of its path, if it has one.
+/// A hovering unit never goes idle, so Enter_Idle_Mode does not do this.
 /// A vehicle still linked to the weapons factory it left is released from it.
 /// </summary>
 void JumpjetLocomotionClass::Arrive_Aloft(void)
 {
-	LinkedTo->Assign_Destination(NULL);
 	// A vehicle that flew out of a weapons factory is released from it on reaching the door cell.
 	if (LinkedTo->RTTI == RTTI_UNIT && LinkedTo->IsTethered) {
 		static_cast<UnitClass *>(LinkedTo)->Break_Away_From_Contact();

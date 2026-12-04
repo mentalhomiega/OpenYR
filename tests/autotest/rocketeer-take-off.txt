@@ -1,0 +1,25 @@
+; When a jump jet soldier on the ground takes off (InfantryClass::SetDestination, 0x51AA40). A HoverAttack=yes soldier such as the
+; Rocketeer (JUMPJET) always flies. Any other one walks a trip of one cell, and a trip of two or three cells inside the playable area
+; that costs at most 7 to walk, and flies anything else (InfantryClass, 0x5221D0). The overlay makes the Lunar soldier (LUNR) HoverAttack=no.
+; A jump jet soldier ignores a move to the cell it is on.
+; The sample lines give each soldier's position in leptons (z is 500 above the ground in flight) and mission (2 Move, 5 Guard).
+; Expected: the Rocketeer ordered 3 cells east (frame 60) climbs and flies to 63,30 and hovers there on Move. The Lunar soldier
+; ordered 3 cells east (frame 61) walks to 63,40 at ground height and goes to Guard; ordered 6 cells on (frame 300), it flies to
+; 69,40 and hovers there on Move. Before the fix both soldiers walked every trip under 12 cells. The Rocketeer ordered to its own
+; cell (frame 500) keeps its position and its nav cell.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/rocketeer-take-off.txt -Map XMP29U2.MAP -Seconds 120 -Filter "AUTOTEST (sample|  where)|Exception"
+10 rules rocketeer-take-off.ini
+30 command CenterBase
+35 reveal
+40 grantunit JUMPJET 60 30
+41 grantunit LUNR 60 40
+50 sample JUMPJET 10
+50 sample LUNR 10
+60 order JUMPJET 63 30
+61 order LUNR 63 40
+300 order LUNR 69 40
+480 where JUMPJET
+500 order JUMPJET 63 30
+600 where JUMPJET
+600 where LUNR
+601 quit
