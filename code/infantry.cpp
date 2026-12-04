@@ -1507,9 +1507,9 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 				if (techno->In_Radio_Contact()) {
 // TCTCTC -- call for an update from the transport to get a good rendezvous position.
 
-					if (techno->RTTI == RTTI_BUILDING) {
-						// Remembered as the structure to move next to and enter later (QueueUpToEnter in gamemd, 0x51AA40).
-						NearbyObject = target != NULL && target->What_Am_I() == RTTI_BUILDING ? (ObjectClass *)target : NULL;
+					if (techno->RTTI == RTTI_BUILDING || techno->RTTI == RTTI_UNIT) {
+						// Remembered as the structure or transport to move next to and enter later (QueueUpToEnter in gamemd, 0x51AA40).
+						NearbyObject = techno;
 						ArchiveTarget = NULL;
 						target = NULL;
 					} else {

@@ -1,0 +1,24 @@
+; Three damaged Grizzlies (MTNK) and one undamaged Rhino (HTNK) are ordered into an Allied Service Depot (GADEPT) in the same frame. The first
+; gets the depot's radio link. A damaged tank that finds it busy is queued up to it (UnitClass::SetDestination, 0x741970: QueueUpToEnter, only
+; below ConditionGreen) and waits next to it, entering in turn; the undamaged Rhino is not queued, as gamemd lets a unit at full health give up.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/depot-queue-damaged.txt -Map XMP29U2.MAP -Seconds 200 -Filter "AUTOTEST   queued|AUTOTEST enter|Exception"
+; Expected: at frame 342 two MTNK lines show "queued-to GADEPT", one shows "-" with contact GADEPT; the HTNK shows "-" with no contact.
+30 command CenterBase
+300 own GADEPT 60 22
+302 own MTNK 60 28
+303 own MTNK 62 28
+304 own MTNK 58 28
+305 own HTNK 64 28
+306 reveal
+307 view 61 23
+310 damage MTNK 200
+340 enter MTNK 60 22
+340 enter HTNK 60 22
+342 queued MTNK
+342 queued HTNK
+400 queued MTNK
+400 queued HTNK
+700 queued MTNK
+700 queued HTNK
+1000 queued MTNK
+1001 quit

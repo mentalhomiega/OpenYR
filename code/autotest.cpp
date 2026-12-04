@@ -7300,6 +7300,21 @@ static void Enter_Grid_Step(StepType const & step)
 }
 
 
+// queued <TypeID>: one line per object of that type with its cell, mission, whether it is inside a transport (limbo) and the object it is queued up to
+// enter (TechnoClass::NearbyObject, gamemd's QueueUpToEnter), so a script can show who waits beside a busy transport, depot or helipad.
+static void Queued_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			ObjectClass const * queued = techno->NearbyObject;
+			DebugString("AUTOTEST   queued %s cell %d,%d mission %s limbo %d queued-to %s at %d,%d contact %s\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y,
+				MissionClass::Mission_Name(techno->Get_Mission()), (int)techno->IsInLimbo, queued != NULL ? queued->Class_Of()->Name() : "-",
+				queued != NULL ? queued->Get_Cell().X : -1, queued != NULL ? queued->Get_Cell().Y : -1, techno->In_Radio_Contact() ? techno->Contact_With_Whom()->TClass->Name() : "-");
+		});
+}
+
+
 // where <TypeID>: each object of that type, whoever owns it, with its cell, mission, destination and target.
 static void Where_Step(StepType const & step)
 {
@@ -10162,6 +10177,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"spots", Spots_Step},
 		{"airstrike", Airstrike_Step},
 		{"where", Where_Step},
+		{"queued", Queued_Step},
 		{"turretcoord", Turretcoord_Step},
 		{"recoil", Recoil_Step},
 		{"unitrecoil", Unitrecoil_Step},
