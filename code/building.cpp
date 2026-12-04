@@ -6983,7 +6983,6 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											mover->Assign_Mission(MISSION_MOVE);
 											mover->Assign_Destination(mover->ArchiveTarget);
 											mover->ArchiveTarget = NULL;
-											mover->QueueUpToEnter = NULL;
 											mover->NearbyObject = NULL;
 											Transmit_Message(RADIO_OVER_OUT, mover);
 										} else {
@@ -6992,7 +6991,6 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 												mover->Assign_Mission(MISSION_MOVE);
 												mover->Assign_Destination(&Map[exit]);
 												mover->ArchiveTarget = NULL;
-												mover->QueueUpToEnter = NULL;
 												Transmit_Message(RADIO_OVER_OUT, mover);
 												mover->NearbyObject = NULL;
 											}
@@ -7108,7 +7106,6 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 										foot->Assign_Mission(MISSION_MOVE);
 										foot->Assign_Destination(foot->ArchiveTarget);
 										foot->ArchiveTarget = NULL;
-										foot->QueueUpToEnter = NULL;
 										Transmit_Message(RADIO_OVER_OUT, foot);
 										foot->NearbyObject = NULL;
 									} else {
@@ -7117,7 +7114,6 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 										if (exit != CELL_NONE) {
 											foot->Assign_Mission(MISSION_MOVE);
 											foot->Assign_Destination(&Map[exit]);
-											foot->QueueUpToEnter = NULL;
 											Transmit_Message(RADIO_OVER_OUT, foot);
 											foot->NearbyObject = NULL;
 										}
