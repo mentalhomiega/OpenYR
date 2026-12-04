@@ -67,19 +67,6 @@ void Show_Slave_Income(TechnoClass * miner, int amount)
 	}
 }
 
-// The house that takes freed slaves when nothing killed their miner: the first house whose side is
-// Civilian, as gamemd's SlaveManagerClass::Killed picks it (0x6B0AE0).
-HouseClass * Neutral_House(void)
-{
-	SideType civilian = SideClass::From_Name("Civilian");
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->Class->Side == civilian) {
-			return(Houses[index]);
-		}
-	}
-	return(NULL);
-}
-
 }
 
 
@@ -713,7 +700,7 @@ void SlaveManagerClass::All_Guard(void)
 /// </summary>
 void SlaveManagerClass::Free_All(TechnoClass * killer)
 {
-	HouseClass * house = killer != NULL ? killer->House : Neutral_House();
+	HouseClass * house = killer != NULL ? killer->House : Civilian_House();
 	bool freed = false;
 	for (NodeType & node : Nodes) {
 		InfantryClass * slave = node.Slave;

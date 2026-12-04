@@ -10945,14 +10945,7 @@ void BuildingClass::Garrison_AI(void)
 		Eject_Occupants();
 	}
 
-	SideType civilian = SideClass::From_Name("Civilian");
-	HouseClass * civilians = NULL;
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->Class->Side == civilian) {
-			civilians = Houses[index];
-			break;
-		}
-	}
+	HouseClass * civilians = Civilian_House();
 	if (civilians == NULL) {
 		return;
 	}

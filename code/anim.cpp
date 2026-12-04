@@ -2142,14 +2142,7 @@ bool AnimClass::Make_Infantry(void)
 
 	HouseClass * owner = Owner_House();
 	if (owner == NULL || owner->IsDefeated) {
-		owner = NULL;
-		SideType civilian = SideClass::From_Name("Civilian");
-		for (int index = 0; index < Houses.Count(); index++) {
-			if (Houses[index]->Class->Side == civilian) {
-				owner = Houses[index];
-				break;
-			}
-		}
+		owner = Civilian_House();
 	}
 	if (owner == NULL) {
 		return(true);
