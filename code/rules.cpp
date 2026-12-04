@@ -264,6 +264,7 @@ RulesClass::RulesClass(void) :
 	IsAttackMoveAggressive(false),
 	IsAttackMoveUpdateTarget(false),
 	IsAttackMoveIgnoreWeaponCheck(false),
+	IsApproachTargetStopWhenInRange(false),
 	AIAttackMoveTargetingDelay(-1),
 	PlayerAttackMoveTargetingDelay(-1),
 	IsCombatAlert(false),
@@ -2416,6 +2417,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsAttackMoveAggressive = ini.Get_Bool(GENERAL, "AttackMove.Aggressive", IsAttackMoveAggressive);
 		IsAttackMoveUpdateTarget = ini.Get_Bool(GENERAL, "AttackMove.UpdateTarget", IsAttackMoveUpdateTarget);
 		IsAttackMoveIgnoreWeaponCheck = ini.Get_Bool(GENERAL, "AttackMove.IgnoreWeaponCheck", IsAttackMoveIgnoreWeaponCheck);
+		IsApproachTargetStopWhenInRange = ini.Get_Bool(GENERAL, "AttackMove.StopWhenTargetAcquired", IsApproachTargetStopWhenInRange);
+		IsApproachTargetStopWhenInRange = ini.Get_Bool(GENERAL, "ApproachTarget.StopWhenInRange", IsApproachTargetStopWhenInRange);
 		if (ini.Is_Present(GENERAL, "AIAttackMoveTargetingDelay")) {
 			AIAttackMoveTargetingDelay = std::max(0, ini.Get_Int(GENERAL, "AIAttackMoveTargetingDelay", 0));
 		}
@@ -4155,6 +4158,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsAttackMoveAggressive);
 	stream.Serialize(IsAttackMoveUpdateTarget);
 	stream.Serialize(IsAttackMoveIgnoreWeaponCheck);
+	stream.Serialize(IsApproachTargetStopWhenInRange);
 	stream.Serialize(AIAttackMoveTargetingDelay);
 	stream.Serialize(PlayerAttackMoveTargetingDelay);
 	stream.Serialize(IsCombatAlert);

@@ -1641,6 +1641,13 @@ void FootClass::Approach_Target(void)
 		 * target is more than ApproachTargetResetMultiplier times the reach from it. gamemd
 		 * compares the whole-lepton 3D distance (FootClass::ApproachTarget, 0x4D59D2).
 		 */
+		struct ApproachEnd
+		{
+			FootClass * Foot;
+			bool InRange;
+			~ApproachEnd(void) { Foot->Approach_Target_Stop_When_In_Range(InRange); }
+		} approach_end = { this, inrange };
+
 		if (NavCom != NULL && !inrange && TClass->IsCanRecalcApproachTarget) {
 			if (Rule->ApproachTargetResetMultiplier * maxrange < (TarCom->Center_Coord() - NavCom->Center_Coord()).Gamemd_Length()) {
 				NavCom = NULL;
@@ -1656,6 +1663,13 @@ void FootClass::Approach_Target(void)
 		ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 		if (clsid == ClassID_JumpjetLocomotion) {
 			flyer = true;
+		}
+
+		// ApproachTarget.PursuitTarget (Phobos, 0x4D57EA): head for the target itself, not for a spot at weapon range from it,
+		// unless the target is in range and ApproachTarget.StopWhenInRange has the object stand.
+		if (TClass->AttackMove.IsApproachPursuit && !(inrange && Approach_Stops_When_In_Range())) {
+			Assign_Destination(TarCom);
+			return;
 		}
 
 		/*

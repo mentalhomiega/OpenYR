@@ -1,0 +1,74 @@
+; The ApproachTarget keys (Phobos) and their AttackMove aliases. The mod in tests/autotest/phobos-approach-target sets [General]
+; AttackMove.StopWhenTargetAcquired=yes (the old name of ApproachTarget.StopWhenInRange), ApproachTarget.StopWhenInRange=no on the
+; Grizzly (MTNK), AttackMove.PursuitTarget=yes on the light tank (LTNK) and ApproachTarget.PursuitTarget=yes on the IFV (FV).
+; Four vehicles start in a column at x 60 and are ordered to attack the map's civilian structure CATEXS06, at 70,42 and 71,43 (a
+; forceattack step). Each where line gives the vehicle's cell, nav (its destination) and target.
+; Expected: the Grizzly, with the key off, keeps a nav 66,43 and then 67,41, the spot it picked at its weapon range from the structure, and
+;   drives on to it, ending at 67,41. The Rhino (HTNK), with the [General] key on, drops its nav and stops at 66,43 as soon as the
+;   structure is in range, further out than the Grizzly. The light tank and the IFV, with pursuit, have the structure's own cell,
+;   71,43, as their nav, not a spot at range; as the [General] key is on for them too, each stops with nav -1,-1 once the structure
+;   is in range, the IFV at 65,44 and the light tank, whose weapon reaches less far, at 68,43 to 69,43.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/phobos-approach-target.txt -Mods src-agent32/tests/autotest/phobos-approach-target -Width 640 -Height 480 -Seconds 200 -Filter "AUTOTEST   (where|forceattack)|Exception"
+30 view 66 43
+35 reveal
+40 grantunit MTNK 60 40
+41 grantunit HTNK 60 42
+42 grantunit LTNK 60 44
+43 grantunit FV 60 46
+100 forceattack MTNK 70 42
+101 forceattack HTNK 70 42
+102 forceattack LTNK 70 42
+103 forceattack FV 70 42
+110 where MTNK
+110 where HTNK
+110 where LTNK
+110 where FV
+130 where MTNK
+130 where HTNK
+130 where LTNK
+130 where FV
+150 where MTNK
+150 where HTNK
+150 where LTNK
+150 where FV
+170 where MTNK
+170 where HTNK
+170 where LTNK
+170 where FV
+190 where MTNK
+190 where HTNK
+190 where LTNK
+190 where FV
+210 where MTNK
+210 where HTNK
+210 where LTNK
+210 where FV
+230 where MTNK
+230 where HTNK
+230 where LTNK
+230 where FV
+250 where MTNK
+250 where HTNK
+250 where LTNK
+250 where FV
+270 where MTNK
+270 where HTNK
+270 where LTNK
+270 where FV
+290 where MTNK
+290 where HTNK
+290 where LTNK
+290 where FV
+310 where MTNK
+310 where HTNK
+310 where LTNK
+310 where FV
+330 where MTNK
+330 where HTNK
+330 where LTNK
+330 where FV
+350 where MTNK
+350 where HTNK
+350 where LTNK
+350 where FV
+380 quit

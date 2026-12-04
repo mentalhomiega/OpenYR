@@ -2379,7 +2379,7 @@ void AircraftClass::Update_Without_Dock(void)
 /// <returns>Returns true if the guard mission was replaced by an area guard.</returns>
 bool AircraftClass::Extended_Guard(void)
 {
-	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || IsALoaner || ArchiveTarget == NULL || Ammo == 0) {
+	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || Airstrike_Caller() != NULL || IsALoaner || ArchiveTarget == NULL || Ammo == 0) {
 		return(false);
 	}
 	Assign_Destination(ArchiveTarget);
@@ -2414,7 +2414,7 @@ void AircraftClass::Hover_Over(Coord const & center)
 /// <returns>Returns true if this handled the mission, and false for an aircraft that takes the normal area guard.</returns>
 bool AircraftClass::Extended_Area_Guard(void)
 {
-	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || IsALoaner) {
+	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || Airstrike_Caller() != NULL || IsALoaner) {
 		return(false);
 	}
 

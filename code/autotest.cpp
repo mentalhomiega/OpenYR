@@ -785,10 +785,13 @@ static void Idle_Step(StepType const & step)
 }
 
 
-// givemission <TypeID> <Mission>: queues the mission (Assign_Mission) on every object of that type, of any house, and logs its mission before and after and its queued mission.
+// givemission <TypeID> <Mission> (an underscore stands for a space): queues the mission (Assign_Mission) on every object of that type, of any house, and logs its mission before and after and its queued mission.
 static void Givemission_Step(StepType const & step)
 {
-	MissionType const mission = MissionClass::Mission_From_Name(step.Words.size() > 3 ? step.Words[3].c_str() : "");
+	// An underscore in the mission name stands for a space, as in Area_Guard.
+	std::string name = step.Words.size() > 3 ? step.Words[3] : "";
+	std::replace(name.begin(), name.end(), '_', ' ');
+	MissionType const mission = MissionClass::Mission_From_Name(name.c_str());
 	For_Technos(
 		[&](TechnoClass * techno) {return(!techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
 		[&](TechnoClass * techno) {

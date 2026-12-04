@@ -330,6 +330,29 @@ bool FootClass::Attack_Move_Follow(void)
 
 
 /// <summary>
+/// Whether an approach ends as soon as the target is in range: the type's ApproachTarget.StopWhenInRange, or the [General] one.
+/// </summary>
+bool FootClass::Approach_Stops_When_In_Range(void) const
+{
+	return(PhobosRules::Set_Or(TClass->AttackMove.ApproachStopWhenInRange, Rule->IsApproachTargetStopWhenInRange));
+}
+
+
+/// <summary>
+/// The end of FootClass::Approach_Target for ApproachTarget.StopWhenInRange (Phobos's hook at 0x4D5A34): a moving object whose
+/// target is already in range drops its destination and stops, where stock lets it finish the leg it is on.
+/// </summary>
+void FootClass::Approach_Target_Stop_When_In_Range(bool in_range)
+{
+	if (in_range && IsActive && !IsInLimbo && Approach_Stops_When_In_Range() && Locomotion->Is_Really_Moving_Now()) {
+		Locomotion->Stop_Moving();
+		NavCom = NULL;
+		SuspendedNavCom = NULL;
+	}
+}
+
+
+/// <summary>
 /// A threat scan by an aircraft. One with ExtendedAircraftMissions that has ammunition and is neither in a team nor a loaner
 /// also looks for the kinds of target its weapons can attack, so its scans on an attack-move, an area guard or a patrol find
 /// ground targets (Phobos's AircraftClass::GreatestThreat, vtable 0x7E2668). Any other aircraft scans as the foot class does.
