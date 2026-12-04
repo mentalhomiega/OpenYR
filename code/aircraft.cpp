@@ -2408,8 +2408,8 @@ void AircraftClass::Hover_Over(Coord const & center)
 
 
 /// <summary>
-/// The area guard of an aircraft with ExtendedAircraftMissions that is not at its flight level: with ammunition it
-/// hunts for a target near the place it guards and circles there while it finds none; without it, it goes back to a dock.
+/// The area guard of an aircraft with ExtendedAircraftMissions, at any height: with ammunition it hunts for a target near
+/// the place it guards and circles there while it finds none; without it, it goes back to a dock.
 /// </summary>
 /// <returns>Returns true if this handled the mission, and false for an aircraft that takes the normal area guard.</returns>
 bool AircraftClass::Extended_Area_Guard(void)
@@ -2927,13 +2927,21 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 			} else if (TarCom != NULL) {
 				Status = PICK_ATTACK_LOCATION;
 				return(1);
-			} else if (Class->Extended_Missions() && Airstrike_Caller() == NULL && !IsALoaner && Is_Attack_Moving() && MegaDestination != NULL) {
-				// An attack-mover with ammunition left flies on to the place (Phobos's hook at 0x418CD1).
-				ArchiveTarget = NULL;
-				Assign_Destination(MegaDestination);
-				Assign_Mission(MISSION_MOVE);
-				IsAttackMoveTargetTaken = false;
-				return(1);
+			} else if (Class->Extended_Missions() && Airstrike_Caller() == NULL && !IsALoaner) {
+				// With ammunition left, an attack-mover flies on to the place and an aircraft outside a team goes back to the
+				// spot it guarded (Phobos's hook at 0x418CD1).
+				if (Is_Attack_Moving() && MegaDestination != NULL) {
+					ArchiveTarget = NULL;
+					Assign_Destination(MegaDestination);
+					Assign_Mission(MISSION_MOVE);
+					IsAttackMoveTargetTaken = false;
+					return(1);
+				}
+				if (Team == NULL && ArchiveTarget != NULL) {
+					Assign_Destination(ArchiveTarget);
+					Assign_Mission(MISSION_GUARD_AREA);
+					return(1);
+				}
 			}
 
 			IsLockedStraight = false;
@@ -3900,11 +3908,11 @@ int AircraftClass::Do_MISSION_GUARD(void)
  *=============================================================================================*/
 int AircraftClass::Do_MISSION_GUARD_AREA(void)
 {
-	if (HeightAGL == Class->Flight_Level()) {
-		if (Team == NULL) Enter_Idle_Mode();
+	if (Extended_Area_Guard()) {
 		return(1);
 	}
-	if (Extended_Area_Guard()) {
+	if (HeightAGL == Class->Flight_Level()) {
+		if (Team == NULL) Enter_Idle_Mode();
 		return(1);
 	}
 	if (TarCom != NULL) {
