@@ -172,9 +172,18 @@ static int _Refusals = 0;
 // Counts the emptyings of the model texture, so a place in it kept from an earlier pass can be told from a stale one.
 static int _StoreEpoch = 0;
 
+// The walks that visible sets were made from, by model key. A layer that turns gets a set for each projection it
+// rests at, and each is cut from the same walk. The walks are forgotten with the model texture's contents, since the
+// colours that draw decide a culled walk, and when they hold more than WALKS_KEPT voxels.
+static std::unordered_map<std::uint64_t, std::vector<GpuVoxelInstance>> _Walks;
+static std::size_t _WalkVoxels = 0;
+static std::size_t const WALKS_KEPT = 4 << 20;
+
 // Forgets every walk and visible set in the model texture, so the next pass loads its layers again.
 static void Empty_Model_Store(void)
 {
+	_Walks.clear();
+	_WalkVoxels = 0;
 	_Models.clear();
 	_Visible.clear();
 	_ModelNext = 0;
@@ -472,6 +481,24 @@ static void Walk_Layer(LayerDraw const & layer, std::vector<GpuVoxelInstance> & 
 			Gpu_Voxel_Cull_Hidden(voxels, sizes, _ColourDraws);
 		}
 	}
+}
+
+
+// The layer's walk, kept from the first time a visible set asked for it.
+static std::vector<GpuVoxelInstance> const & Kept_Walk(LayerDraw const & layer)
+{
+	auto found = _Walks.find(layer.Key);
+	if (found == _Walks.end()) {
+		if (_WalkVoxels > WALKS_KEPT) {
+			_Walks.clear();
+			_WalkVoxels = 0;
+		}
+		found = _Walks.emplace(layer.Key, std::vector<GpuVoxelInstance>()).first;
+		Walk_Layer(layer, found->second);
+		found->second.shrink_to_fit();
+		_WalkVoxels += found->second.size();
+	}
+	return(found->second);
 }
 
 
@@ -929,10 +956,8 @@ static void Use_Visible_Set(LayerDraw & layer, bool ordered, int & budget)
 		return;
 	}
 	budget -= layer.Slot.Count;
-	static std::vector<GpuVoxelInstance> walk;
 	static std::vector<GpuVoxelInstance> visible;
-	walk.clear();
-	Walk_Layer(layer, walk);
+	std::vector<GpuVoxelInstance> const & walk = Kept_Walk(layer);
 	if (ordered) {
 		Gpu_Voxel_Visible(walk, projection, layer.Lit, Gpu_Voxel_Ordered_Depth(0, (int)walk.size()), 0.0f, visible);
 	} else {
