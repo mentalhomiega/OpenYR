@@ -1,0 +1,18 @@
+; Colour of a soldier that a Chrono Legionnaire's beam erases, measured with windowred (mean red, green and blue over a rectangle).
+; The computer's rifle infantry at 58,46 gets a ground reading before it exists, a normal reading, and warp readings while the
+; erase holds it (from frame 75). gamemd 0x705E00 draws a warping object half see-through, so each channel of a warp reading
+; lies between the ground and normal readings; an inverted palette puts it outside that span.
+; Expected: warp1 to warp3 lie between ground and normal in each channel (the effects drawn over the unit add up to 8 points).
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/chrono-warp-measure-erase.txt -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST windowred|AUTOTEST warp|Exception"
+10 command CenterBase
+20 reveal
+30 view 56 40
+34 windowred ground 272 394 16 22
+40 enemy E1 58 46
+45 windowred normal 272 394 16 22
+50 grantunit CLEG 54 46
+60 strike CLEG 58 46
+80 windowred warp1 272 394 16 22
+100 windowred warp2 272 394 16 22
+120 windowred warp3 272 394 16 22
+130 quit

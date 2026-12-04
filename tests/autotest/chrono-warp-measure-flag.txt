@@ -1,0 +1,21 @@
+; Colour of infantry drawn while they are being warped out, read with windowred (mean red, green and blue over a rectangle on the
+; body). Rifle infantry (E1, a SHP soldier) at 50,40 and a Chrono Legionnaire (CLEG) at 50,44 each get a ground reading before
+; they exist, a normal reading, and a warp reading with the warping-out flag set (warpout step, no effect plays, so the draw alone
+; is read). gamemd 0x705E00 draws a warping object half see-through, so each channel of a warp reading lies between the ground
+; and normal readings; an inverted palette puts it outside that span.
+; Expected: e1-warp and cleg-warp lie between their ground and normal readings in each channel (the E1 rectangle holds brick, so read each channel against the two values).
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/chrono-warp-measure-flag.txt -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST windowred|Exception"
+10 command CenterBase
+20 reveal
+30 view 56 40
+34 windowred e1-ground 212 184 16 22
+34 windowred cleg-ground 92 244 16 22
+40 own E1 50 40
+41 own CLEG 50 44
+50 windowred e1-normal 212 184 16 22
+50 windowred cleg-normal 92 244 16 22
+52 warpout E1 1
+52 warpout CLEG 1
+56 windowred e1-warp 212 184 16 22
+56 windowred cleg-warp 92 244 16 22
+60 quit
