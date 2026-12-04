@@ -1,3 +1,4 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/yuri-ai-miners.txt -Map XMP29U2.MAP -AICountries 9 -Uncapped -Seconds 300 -Settings "[Settings]`nAIDifficulty=0" -Filter "AUTOTEST   census|AUTOTEST     (builds|economy)|Exception|game over"
 ; A Yuri computer house (run with -AICountries 9 and -Settings "[Settings]`nAIDifficulty=<0 easy, 1 normal, 2 hard>")
 ; builds its base and army. The census lines count its gatherers, the ones actually on the map and what
 ; it has finished producing, so a house that keeps building slave miners shows a growing "produced
