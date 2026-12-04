@@ -137,6 +137,56 @@ Saved games, logs, and crash reports go to the user directory, which defaults to
 the executable's own directory, so a build writes beside itself unless
 `-USERDIR=` says otherwise.
 
+## Whole-program and profile-guided builds
+
+Two CMake options change how the Release game is optimised. Both are off by default, and a build without them
+compiles and links with the same flags as before. They need the MSVC compiler and apply to `Game.exe` and the
+static libraries it links; Debug builds, the tests and the tools are unchanged. Use a build directory of its own,
+since every object file is compiled differently.
+
+| Option | Effect on the Release game |
+| --- | --- |
+| `-DOPENTS_LTO=ON` | Compiles with `/GL` and links with `/LTCG`, so the linker generates the code and inlines across source files |
+| `-DOPENTS_PGO=INSTRUMENT` | As `OPENTS_LTO`, and links a game that counts how it runs (`/GENPROFILE`) |
+| `-DOPENTS_PGO=OPTIMIZE` | As `OPENTS_LTO`, and links with the counts in the profile database (`/USEPROFILE`) |
+| `-DOPENTS_PGO_DATA=<file>` | The profile database. The default is `<build directory>/bin/Release/Game.pgd`, beside the game |
+
+The floating-point flags (`/arch:SSE2 /fp:precise`) are the same in all of them.
+
+A link-time optimised build:
+
+```powershell
+cmake -S . -B build/lto -G "Visual Studio 17 2022" -A Win32 -DOPENTS_LTO=ON
+cmake --build build/lto --config Release --target OpenTS
+```
+
+A profile-guided build takes two links of the same objects with a training run between them:
+
+```powershell
+cmake -S . -B build/pgo -G "Visual Studio 17 2022" -A Win32 -DOPENTS_PGO=INSTRUMENT
+cmake --build build/pgo --config Release --target OpenTS
+# Play the training scenes with build\pgo\bin\Release\Game.exe and let each game exit normally.
+cmake build/pgo -DOPENTS_PGO=OPTIMIZE
+cmake --build build/pgo --config Release --target OpenTS
+```
+
+The instrumented game runs several times slower than a Release build and loads `pgort140.dll`, which the build
+copies beside it from the compiler's folder. Each game that exits normally writes one `Game!<n>.pgc` file into
+the folder it ran in; a game that is killed writes none. The `OPTIMIZE` link merges every `.pgc` file that is
+beside the profile database into it. A game run from the build's output directory writes them there; move the
+files of a copy that ran elsewhere beside the database first. Delete `Game.pgd` and the `.pgc` files before a
+new `INSTRUMENT` build to start from an empty profile. The `OPTIMIZE` configuration stops with an error when the
+database does not exist.
+
+The instrumented game takes several seconds to write its counts when it exits, so the hang watchdog can log a
+report at that point. The report does not affect the profile.
+
+The profile describes the objects it was recorded with. After a source change, repeat all three steps.
+
+The profile decides what the build is fast at, so record it on the scenes that matter and keep the list with the
+build. [PERFORMANCE.md](PERFORMANCE.md#build-variants) gives the training scenes we used and what each variant
+measured. The release packages are plain Release builds.
+
 ## The setup program
 
 The `OpenYRSetup` target builds `OpenYR-Setup.exe` into `<build directory>/bin/<configuration>/`, beside `Game.exe`. Its logic is in `tools/setup/`, and the `setup` ctest drives that logic against temporary folders only.
