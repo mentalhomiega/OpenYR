@@ -4261,13 +4261,12 @@ RTTIType TeamClass::Fetch_RTTI(void) const
 
 
 /// <summary>
-/// Sends each member that a structure accepts into the nearest such structure and drops it from
-/// the team; members no structure accepts stay. The step then ends. A structure is offered only
-/// the room left after the members this step has already sent to it. Only the member's own house's
-/// structures are considered unless own_only is false. Distance runs to each structure's centre,
-/// and an exact tie goes to the structure listed last.
+/// Sends each member that one of its owner's structures accepts into the nearest such structure on the
+/// Enter mission and drops it from the team; members no structure accepts stay. The step then ends. A
+/// structure is offered only the room left after the members this step has already sent to it.
+/// Distance runs to each structure's centre, and an exact tie goes to the structure listed last.
 /// </summary>
-void TeamClass::Send_Members_Into(bool (*accepts)(BuildingClass const * building, FootClass const * member, int sent), bool own_only, MissionType mission)
+void TeamClass::Send_Members_Into(bool (*accepts)(BuildingClass const * building, FootClass const * member, int sent))
 {
 	std::map<BuildingClass const *, int> sent;
 
@@ -4279,7 +4278,7 @@ void TeamClass::Send_Members_Into(bool (*accepts)(BuildingClass const * building
 		if (member->IsActive && !member->IsInLimbo && member->Strength > 0) {
 			for (int index = Buildings.Count() - 1; index >= 0; index--) {
 				BuildingClass * building = Buildings[index];
-				if ((own_only && building->House != member->House) || building->IsInLimbo || !accepts(building, member, sent.contains(building) ? sent[building] : 0)) {
+				if (building->House != member->House || building->IsInLimbo || !accepts(building, member, sent.contains(building) ? sent[building] : 0)) {
 					continue;
 				}
 				int const distance = member->Distance(building->Center_Coord());
@@ -4292,15 +4291,31 @@ void TeamClass::Send_Members_Into(bool (*accepts)(BuildingClass const * building
 		if (best != NULL) {
 			DebugString("Team %s sends %s into %s\n", Class->Name(), member->TClass->Name(), best->Class->Name());
 			Remove(member);
-			if (mission == MISSION_ENTER) {
-				member->Assign_Mission(MISSION_ENTER);
-				member->Assign_Destination(best);
-			} else {
-				// A garrison is entered on the Capture mission, with the destination set first (FootClass::GarrisonStructure, 0x4DFE00).
-				member->Assign_Destination(best);
-				member->Assign_Mission(mission);
-			}
+			member->Assign_Mission(MISSION_ENTER);
+			member->Assign_Destination(best);
 			sent[best]++;
+		}
+		member = next;
+	}
+	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Calls enter on each member to send it to a structure of the step's kind, and drops each member that
+/// found one from the team without putting it into its idle mission; the step then ends (TeamClass::AI
+/// script actions 62 to 64, 0x6E9443). Each member looks on its own, so several may head for a structure
+/// with room for fewer; one that finds it full on arrival looks again from its guard mission.
+/// </summary>
+void TeamClass::Send_Members_Into(bool (FootClass::*enter)(void))
+{
+	FootClass * member = Member;
+	while (member != NULL) {
+		FootClass * next = member->Member;
+		if ((member->*enter)()) {
+			TechnoClass const * structure = member->NavCom != NULL ? member->NavCom->As_TechnoClass() : NULL;
+			DebugString("Team %s sends %s into %s\n", Class->Name(), member->TClass->Name(), structure != NULL ? structure->TClass->Name() : "its structure");
+			Remove(member, -1, false);
 		}
 		member = next;
 	}
@@ -4321,13 +4336,11 @@ void TeamClass::TMission_ENTER_TANK_BUNKER(TeamMissionClass *, bool)
 
 /// <summary>
 /// Sends each soldier or vehicle into its owner's nearest structure that absorbs it, such as a Bio
-/// Reactor with room (FootClass::GoBioReactor, 0x4DFB70).
+/// Reactor with room (FootClass::EnterBioReactor, 0x4DFB70).
 /// </summary>
 void TeamClass::TMission_ENTER_BIO_REACTOR(TeamMissionClass *, bool)
 {
-	Send_Members_Into([](BuildingClass const * building, FootClass const * member, int sent) {
-		return(building->Can_Absorb(member) && (building->Class->Is_Tunnel_Entrance() || building->Cargo.How_Many() + sent < building->Class->Max_Passengers()));
-	});
+	Send_Members_Into(&FootClass::Enter_Bio_Reactor);
 }
 
 
@@ -4349,21 +4362,15 @@ void TeamClass::TMission_ENTER_GRINDER(TeamMissionClass *, bool)
 /// </summary>
 void TeamClass::TMission_GARRISON_STRUCTURE(TeamMissionClass *, bool)
 {
-	Send_Members_Into([](BuildingClass const * building, FootClass const * member, int sent) {
-		return(member->RTTI == RTTI_INFANTRY && building->Can_Be_Occupied_By((InfantryClass const *)member) && building->Occupants.Count() + sent < building->Class->MaxNumberOccupants);
-	}, false, MISSION_CAPTURE);
+	Send_Members_Into(&FootClass::Garrison_Structure);
 }
 
 
 /// <summary>
 /// Sends each occupier soldier into its owner's nearest structure it can garrison, such as a Battle
-/// Bunker (FootClass::GoBattleBunker, 0x4DFCB0). Only structures with a TechLevel of 0 or more are
-/// offered, because the owner's list of occupiable structures holds only those (BuildingClass::Unlimbo,
-/// 0x440580).
+/// Bunker (FootClass::EnterBattleBunker, 0x4DFCB0).
 /// </summary>
 void TeamClass::TMission_ENTER_BATTLE_BUNKER(TeamMissionClass *, bool)
 {
-	Send_Members_Into([](BuildingClass const * building, FootClass const * member, int sent) {
-		return(member->RTTI == RTTI_INFANTRY && building->Class->Level >= 0 && building->Can_Be_Occupied_By((InfantryClass const *)member) && building->Occupants.Count() + sent < building->Class->MaxNumberOccupants);
-	}, true, MISSION_CAPTURE);
+	Send_Members_Into(&FootClass::Enter_Battle_Bunker);
 }

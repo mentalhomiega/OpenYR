@@ -10263,7 +10263,8 @@ void BuildingClass::Power_Off(void)
 /// (0x457CE0) does. An Occupier needs room in a structure above red health that belongs to its
 /// house or to a passive house. A soldier that is not an Occupier but is an Assaulter may enter a
 /// structure with occupants that are not allied with it, to kill them. Neither may enter a
-/// structure that is being built, sold or warped out.
+/// structure that is being built, sold or warped out, or one whose centre lies outside the
+/// playable map area.
 /// </summary>
 bool BuildingClass::Can_Be_Occupied_By(InfantryClass const * infantry) const
 {
@@ -10271,6 +10272,9 @@ bool BuildingClass::Can_Be_Occupied_By(InfantryClass const * infantry) const
 		return(false);
 	}
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION || IsBeingWarpedOut) {
+		return(false);
+	}
+	if (!Map.In_Local_Radar(Center_Coord())) {
 		return(false);
 	}
 	if (!infantry->Class->IsOccupier) {
@@ -10657,6 +10661,10 @@ bool BuildingClass::Release_Passenger(void)
 				Play_Transport_Sound(false);
 			} else if (Class->IsInfantryAbsorb) {
 				Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
+				// A computer's soldier keeps its order to enter a Bio Reactor, so it heads for the nearest one again.
+				if (passenger->House->Is_Human_Player()) {
+					passenger->IsToEnterBioReactor = false;
+				}
 			}
 		} else {
 			delete passenger;

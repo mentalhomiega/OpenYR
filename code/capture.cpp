@@ -432,21 +432,19 @@ bool CaptureManagerClass::Is_Link_Shown(int index) const
 
 
 /// <summary>
-/// Sends a soldier or vehicle to the nearest of its owner's grinders, or with absorber set, the
-/// nearest of its owner's InfantryAbsorb or UnitAbsorb structures that would take it in
-/// (FootClass::EnterGrinder, 0x4DFA70, and EnterBioReactor, 0x4DFB70). The scan runs from the
-/// last building back to the first, so a tie goes to the later one, as it does in gamemd's list.
+/// Sends a soldier or vehicle to the nearest of its owner's grinders (FootClass::EnterGrinder,
+/// 0x4DFA70). The scan runs from the last building back to the first, so a tie goes to the later
+/// one, as it does in gamemd's list.
 /// </summary>
-/// <returns>bool; Was a structure found?</returns>
-static bool Send_To_Grinder(FootClass * foot, bool absorber)
+/// <returns>bool; Was a grinder found?</returns>
+static bool Send_To_Grinder(FootClass * foot)
 {
 	BuildingClass * best = NULL;
 	int bestdist = INT_MAX;
 	for (int index = Buildings.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = Buildings[index];
 		if (building->House != foot->House || building->IsInLimbo || building->Strength <= 0) continue;
-		bool const fits = absorber ? building->Can_Absorb(foot) : building->Class->IsGrinding;
-		if (!fits) continue;
+		if (!building->Class->IsGrinding) continue;
 		// gamemd ranks by its table square root of the 3D distance, truncated (FootClass::EnterGrinder, 0x4DFA70).
 		Coord const from = foot->Center_Coord();
 		Coord const to = building->Center_Coord();
@@ -530,10 +528,10 @@ void CaptureManagerClass::Decide_Unit_Fate(TechnoClass * unit) const
 			}
 			break;
 		case 2:
-			done = Send_To_Grinder(foot, false);
+			done = Send_To_Grinder(foot);
 			break;
 		case 3:
-			done = Send_To_Grinder(foot, true);
+			done = foot->Enter_Bio_Reactor();
 			break;
 		case 5:
 			return;

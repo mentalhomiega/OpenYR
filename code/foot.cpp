@@ -219,6 +219,9 @@ FootClass::FootClass(HouseClass * house) :
 	IsOccupyingCell(true),
 	IsToPathAroundBlockage(false),
 	IsDroppedFromTeam(false),
+	IsToEnterBioReactor(false),
+	IsToEnterBattleBunker(false),
+	IsToGarrisonStructure(false),
 	CurrentPath(PATH_NONE),
 	WaypointOffsetCell(0,0),
 	WaypointTargetCell(0,0),
@@ -1111,6 +1114,122 @@ int FootClass::Do_MISSION_ATTACK(void)
 }
 
 
+// Returns the nearest structure out of limbo for which accepts is true, by distance to its centre; an exact tie goes to the one
+// listed last.
+template<class ACCEPTS>
+static BuildingClass * Nearest_Structure(FootClass const * foot, ACCEPTS accepts)
+{
+	BuildingClass * best = NULL;
+	int best_distance = INT_MAX;
+	for (int index = Buildings.Count() - 1; index >= 0; index--) {
+		BuildingClass * building = Buildings[index];
+		if (building->IsInLimbo || !accepts(building)) {
+			continue;
+		}
+		int const distance = foot->Distance(building->Center_Coord());
+		if (distance < best_distance) {
+			best_distance = distance;
+			best = building;
+		}
+	}
+	return(best);
+}
+
+
+// A garrison is entered on the Capture mission, with the destination set first.
+static void Head_For_Garrison(FootClass * foot, BuildingClass * building)
+{
+	if (foot->NavCom != building || foot->CurrentMission != MISSION_CAPTURE) {
+		foot->Assign_Destination(building);
+		foot->Assign_Mission(MISSION_CAPTURE);
+	}
+}
+
+
+/// <summary>
+/// Sends this object into its owner's nearest structure that absorbs it now, such as a Bio Reactor
+/// with room (FootClass::EnterBioReactor, 0x4DFB70). An object already in radio contact with that
+/// structure keeps its orders. Sets IsToEnterBioReactor when a structure is found and clears it
+/// otherwise.
+/// </summary>
+/// <returns>bool; Was a structure found?</returns>
+bool FootClass::Enter_Bio_Reactor(void)
+{
+	BuildingClass * best = Nearest_Structure(this, [this](BuildingClass const * building) {return(building->Can_Absorb(this));});
+	IsToEnterBioReactor = best != NULL;
+	if (best != NULL && Contact_With_Whom() != best) {
+		Assign_Mission(MISSION_ENTER);
+		Assign_Destination(best);
+	}
+	return(best != NULL);
+}
+
+
+/// <summary>
+/// Sends this soldier into its owner's nearest structure it can garrison now, such as a Battle
+/// Bunker (FootClass::EnterBattleBunker, 0x4DFCB0). Only structures with a TechLevel of 0 or more
+/// are offered, because the owner's list of occupiable structures holds only those
+/// (BuildingClass::Unlimbo, 0x440580). Sets IsToEnterBattleBunker when a structure is found and
+/// clears it otherwise.
+/// </summary>
+/// <returns>bool; Was a structure found?</returns>
+bool FootClass::Enter_Battle_Bunker(void)
+{
+	InfantryClass const * infantry = As_InfantryClass();
+	BuildingClass * best = Nearest_Structure(this, [&](BuildingClass const * building) {
+		return(building->House == House && building->Class->Level >= 0 && building->Can_Be_Occupied_By(infantry));
+	});
+	IsToEnterBattleBunker = best != NULL;
+	if (best != NULL) {
+		Head_For_Garrison(this, best);
+	}
+	return(best != NULL);
+}
+
+
+/// <summary>
+/// Sends this soldier into the nearest structure it can garrison now, whether its own house's or a
+/// neutral one (FootClass::GarrisonStructure, 0x4DFE00). Sets IsToGarrisonStructure when a
+/// structure is found and clears it otherwise.
+/// </summary>
+/// <returns>bool; Was a structure found?</returns>
+bool FootClass::Garrison_Structure(void)
+{
+	InfantryClass const * infantry = As_InfantryClass();
+	BuildingClass * best = Nearest_Structure(this, [&](BuildingClass const * building) {return(building->Can_Be_Occupied_By(infantry));});
+	IsToGarrisonStructure = best != NULL;
+	if (best != NULL) {
+		Head_For_Garrison(this, best);
+	}
+	return(best != NULL);
+}
+
+
+/// <summary>
+/// Looks again for a structure of the kind a script step sent this object into, when
+/// IsToEnterBioReactor, IsToEnterBattleBunker or IsToGarrisonStructure is set (FootClass::Mission_Guard, 0x4D5070, and Mission_AreaGuard, 0x4D6AA0). A
+/// soldier that found its structure full on arrival is sent to the next one this way.
+/// </summary>
+/// <returns>bool; Was a flag set, so that the search took the place of the guard mission's own work?</returns>
+bool FootClass::Retry_Structure_Entry(void)
+{
+	bool found = false;
+	if (IsToEnterBioReactor) {
+		found = Enter_Bio_Reactor();
+	} else if (IsToEnterBattleBunker) {
+		found = Enter_Battle_Bunker();
+	} else if (IsToGarrisonStructure) {
+		found = Garrison_Structure();
+	} else {
+		return(false);
+	}
+	TechnoClass const * structure = found && NavCom != NULL ? NavCom->As_TechnoClass() : NULL;
+	Cell const cell = structure != NULL ? structure->Get_Cell() : Cell(-1, -1);
+	DebugString("%s at %d,%d looks again for a structure to enter: %s at %d,%d\n", TClass->Name(), Get_Cell().X, Get_Cell().Y, structure != NULL ? structure->TClass->Name() : "none", cell.X, cell.Y);
+	return(true);
+}
+
+
 /***********************************************************************************************
  * FootClass::Mission_Guard -- Handles the AI for guarding in place.                           *
  *                                                                                             *
@@ -1128,6 +1247,10 @@ int FootClass::Do_MISSION_ATTACK(void)
  *=============================================================================================*/
 int FootClass::Do_MISSION_GUARD(void)
 {
+	if (Retry_Structure_Entry()) {
+		return(Current_Mission_Control().Normal_Delay());
+	}
+
 	// A soldier with an ElectricAssault second weapon starts charging its own Overpowerable structure next to it (FootClass::Mission_Guard, 0x4D5070).
 	if (TarCom == NULL && RTTI == RTTI_INFANTRY) {
 		WeaponTypeClass const * second = Get_Class_Weapon_Data(1)->Weapon;
@@ -1937,6 +2060,10 @@ void FootClass::Approach_Target(void)
  *=============================================================================================*/
 int FootClass::Do_MISSION_GUARD_AREA(void)
 {
+	if (Retry_Structure_Entry()) {
+		return(Current_Mission_Control().Normal_Delay());
+	}
+
 	if (!House->Is_Human_Player()) {
 		/*
 		**	The navigation queue only needs to be processed if there is
@@ -4904,6 +5031,9 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOccupyingCell);
 	stream.Serialize(IsToPathAroundBlockage);
 	stream.Serialize(IsDroppedFromTeam);
+	stream.Serialize(IsToEnterBioReactor);
+	stream.Serialize(IsToEnterBattleBunker);
+	stream.Serialize(IsToGarrisonStructure);
 }
 
 

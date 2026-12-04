@@ -505,13 +505,14 @@ void ParasiteClass::Exit_Unit(void)
 		cell = victim->Nearby_Location(nullptr);
 	}
 
+	bool const attack_moving = Owner->Is_Attack_Moving();
 	bool const placed = (cell.X != 0 || cell.Y != 0) && Can_Exist_On_Victim_Cell() && Owner->Unlimbo(Map[cell].Center_Coord(), turned.As_Dir256());
 	Free_Victim();
 	if (!placed) {
 		Owner->Delete_Me();
 		return;
 	}
-	Resume_After_Exit();
+	Resume_After_Exit(attack_moving);
 	WeaponTypeClass const * weapon = Owner->Get_Class_Weapon_Data(0)->Weapon;
 	if (weapon != nullptr) {
 		Set_Paralysis(Owner, weapon->ROF * 3);
@@ -540,13 +541,14 @@ void ParasiteClass::Victim_Removed(void)
 	}
 
 	Coord const at = Victim_Removed_Exit_Coord();
+	bool const attack_moving = Owner->Is_Attack_Moving();
 	bool const placed = at != COORD_NONE && Return_To_Map(Owner, at, victim->PrimaryFacing.Current().As_Dir256());
 	Free_Victim();
 	if (!placed) {
 		Owner->Delete_Me();
 		return;
 	}
-	Resume_After_Exit();
+	Resume_After_Exit(attack_moving);
 	Reset_Grapple();
 }
 
@@ -634,9 +636,11 @@ void ParasiteClass::Free_Victim(void)
 /// 0x62A4A0, and ParasiteClass::PointerExpired, 0x62A260): it is selected again if it should
 /// be, rejoins the team a LimboLaunch shot took it from when the team takes it, drops its
 /// target and destination, and enters its idle mission, which is Area Guard for a type with
-/// DefaultToGuardArea.
+/// DefaultToGuardArea. A parasite that was on an attack-move order when it came out keeps its
+/// target and destination, as gamemd keeps them for a unit with a mega mission
+/// (FootClass::HaveMegaMission, 0x4DF1C0).
 /// </summary>
-void ParasiteClass::Resume_After_Exit(void)
+void ParasiteClass::Resume_After_Exit(bool attack_moving)
 {
 	if (IsReselect && Owner->House->Is_Player_Control()) {
 		IsReselect = false;
@@ -645,9 +649,11 @@ void ParasiteClass::Resume_After_Exit(void)
 	if (Owner->OldTeam != nullptr && Owner->Is_Foot()) {
 		Owner->OldTeam->Add((FootClass *)Owner);
 	}
-	Owner->ArchiveTarget = NULL;
-	Owner->Assign_Target(NULL);
-	Owner->Assign_Destination(NULL);
+	if (!attack_moving) {
+		Owner->ArchiveTarget = NULL;
+		Owner->Assign_Target(NULL);
+		Owner->Assign_Destination(NULL);
+	}
 	Owner->Enter_Idle_Mode(false, true);
 }
 

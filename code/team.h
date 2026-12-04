@@ -393,7 +393,8 @@ class TeamClass : public AbstractClass
 		void TMission_ENTER_GRINDER(TeamMissionClass * mission, bool);
 		void TMission_GARRISON_STRUCTURE(TeamMissionClass * mission, bool);
 		void TMission_CONVERT_TYPE(TeamMissionClass * mission, bool);
-		void Send_Members_Into(bool (*accepts)(BuildingClass const * building, FootClass const * member, int sent), bool own_only = true, MissionType mission = MISSION_ENTER);
+		void Send_Members_Into(bool (*accepts)(BuildingClass const * building, FootClass const * member, int sent));
+		void Send_Members_Into(bool (FootClass::*enter)(void));
 		LEPTON Stray_Distance(void) const;
 		void Chrono_Prep(TeamMissionClass * mission, bool by_building);
 		void Gather_Near(FootClass * leader, Coord const & base, Coord const & toward, int cells);
