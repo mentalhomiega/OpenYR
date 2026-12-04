@@ -7207,14 +7207,25 @@ bool HouseClass::Fire_Sale(void)
  *=============================================================================================*/
 void HouseClass::All_To_Hunt(void)
 {
-	int index;
-
-	for (index = 0; index < Technos.Count(); index++) {
+	/*
+	**	As gamemd's IHouse::AllToHunt (0x501400) does, walk the objects from the last to the first. An Insignificant
+	**	object that a unit mind controls dies when the house is the computer's. Other soldiers, vehicles and aircraft leave
+	**	their team and hunt, and a structure with occupants lets them out to hunt.
+	*/
+	for (int index = Technos.Count() - 1; index >= 0; index--) {
 		TechnoClass * techno = Technos[index];
 
-		if (techno->Is_Foot() && this == techno->House && techno->IsDown && !techno->IsInLimbo) {
+		if (this != techno->House || !techno->IsDown || techno->IsInLimbo) {
+			continue;
+		}
+		if (techno->MindControlledBy != NULL && techno->TClass->IsInsignificant && !Is_Human_Player()) {
+			int damage = techno->TClass->MaxStrength;
+			techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+		} else if (techno->Is_Foot()) {
 			if (((FootClass *)techno)->Team) ((FootClass *)techno)->Team->Remove(((FootClass *)techno));
 			techno->Assign_Mission(MISSION_HUNT);
+		} else if (techno->RTTI == RTTI_BUILDING && ((BuildingClass *)techno)->Occupants.Count() > 0) {
+			((BuildingClass *)techno)->Eject_Occupants(false, true);
 		}
 	}
 

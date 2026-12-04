@@ -6152,7 +6152,14 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);
 			} else if (Class->Is_Absorber()) {
-				while (Release_Passenger()) {
+				// A passenger with no room to stand stays inside, so the loop ends when one fails to come out.
+				for (int inside = Held_Cargo().How_Many(); inside > 0; ) {
+					Release_Passenger();
+					int const left = Held_Cargo().How_Many();
+					if (left >= inside) {
+						break;
+					}
+					inside = left;
 				}
 			}
 
@@ -7684,10 +7691,9 @@ DirType BuildingClass::Fire_Direction(void) const
  *=============================================================================================*/
 int BuildingClass::Do_MISSION_UNLOAD(void)
 {
+	// The soldiers go out first and the rest of the mission carries on, as in gamemd (BuildingClass::Mission_Unload, 0x44D880).
 	if (Occupants.Count() > 0) {
 		Eject_Occupants();
-		Enter_Idle_Mode();
-		return(1);
 	}
 
 	if (Holds_Absorbed()) {
@@ -10368,6 +10374,12 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 	Mark(MARK_CHANGE);
 	IsToDisplay = true;
 
+	// A human player's soldier has done what an order to enter a garrison asked, so its search for one ends (0x5229F4).
+	if (infantry->House->Is_Human_Player()) {
+		infantry->IsToEnterBattleBunker = false;
+		infantry->IsToGarrisonStructure = false;
+	}
+
 	// The player's first soldier inside is announced (0x5229C1).
 	if (Occupants.Count() == 1 && infantry->House->Is_Player_Control()) {
 		Speak_Eva("EVA_StructureGarrisoned");
@@ -10705,12 +10717,89 @@ bool BuildingClass::Place_Beside_Structure(FootClass * who, SpeedType speed, boo
 
 
 /// <summary>
+/// Sets the first passenger of an UnitAbsorb or InfantryAbsorb structure down on the map and sends it walking, as
+/// BuildingClass::Mission_Unload (0x44D880) does. The search for a cell starts in the direction opposite the structure's facing and
+/// turns through the eight neighbours of its top left cell. A neighbour qualifies when the passenger can enter it and, on the first
+/// round, also the cell beyond it; the second round takes any neighbour the passenger can enter, and begins at the second direction. The
+/// passenger faces away from the structure and walks to the cell beyond the neighbour (the neighbour itself on the second round).
+/// A passenger that cannot be set down stays inside.
+/// </summary>
+/// <returns>bool; Is anyone still inside?</returns>
+bool BuildingClass::Release_Absorbed(void)
+{
+	FootClass * passenger = Held_Cargo().Detach_Object();
+	if (passenger == NULL) {
+		return(false);
+	}
+
+	int const start = (int)((((unsigned)(unsigned short)(PrimaryFacing.Current().Raw + 0x7fff) >> 12) + 1) >> 1);
+	int const level = Get_Cell_Height();
+	bool first_round = true;
+	bool placed = false;
+	for (int step = 0; step < FACING_COUNT; ) {
+		FacingType const direction = (FacingType)((start + step) & 7);
+		Cell const near_cell = Get_Cell() + AdjacentCell[direction];
+		Cell const far_cell = near_cell + AdjacentCell[direction];
+		bool const near_ok = Map.Is_Valid(near_cell) && passenger->Can_Enter_Cell(&Map[near_cell], direction, level, NULL, true) == MOVE_OK;
+		bool const far_ok = Map.Is_Valid(far_cell) && passenger->Can_Enter_Cell(&Map[far_cell], direction, level, NULL, true) == MOVE_OK;
+
+		if (near_ok && (far_ok || !first_round)) {
+			if (!Map[near_cell].IsUnderBridge) {
+				Coord coord = Map[near_cell].Center_Coord();
+				{
+					ScenarioInitScope const scope;
+					if (passenger->RTTI == RTTI_INFANTRY) {
+						coord = Map.Closest_Free_Spot(coord, false);
+					} else {
+						Cell const spot = Map.Nearby_Location(near_cell, passenger->TClass->Speed, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true);
+						coord = Map[spot].Center_Coord();
+					}
+					placed = passenger->Unlimbo(coord, (Dir256)(direction * 32));
+				}
+				if (placed) {
+					if (Class->IsInfantryAbsorb) {
+						Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
+						if (passenger->House->Is_Human_Player()) {
+							passenger->IsToEnterBioReactor = false;
+						}
+					}
+					passenger->House->Tracking_Release(passenger);
+					passenger->Assign_Mission(MISSION_MOVE);
+					passenger->Assign_Destination(&Map[first_round ? far_cell : near_cell]);
+				}
+				break;
+			}
+			step++;
+			continue;
+		}
+		// The first round ends after the last direction, and the second starts again at the second one.
+		if (first_round && step + 1 == FACING_COUNT) {
+			first_round = false;
+			step = 1;
+			continue;
+		}
+		step++;
+	}
+
+	if (!placed) {
+		Held_Cargo().Attach(passenger);
+	}
+	House->RecalcPower = true;
+	Mark(MARK_CHANGE);
+	return(Held_Cargo().How_Many() > 0);
+}
+
+
+/// <summary>
 /// Puts the first passenger back on the map next to the structure, as BuildingClass::Mission_Unload
 /// (0x44D880) does. A passenger with no room to stand is removed from the game.
 /// </summary>
 /// <returns>bool; Is anyone still inside?</returns>
 bool BuildingClass::Release_Passenger(void)
 {
+	if (!Class->Is_Tunnel_Entrance() && (Class->IsInfantryAbsorb || Class->IsUnitAbsorb)) {
+		return(Release_Absorbed());
+	}
 	FootClass * passenger = Held_Cargo().Detach_Object();
 	if (passenger != NULL) {
 		bool placed = Place_Beside_Structure(passenger, passenger->TClass->Speed, false);
@@ -10840,25 +10929,96 @@ std::vector<InfantryClass *> BuildingClass::Take_Occupants(void)
 
 
 /// <summary>
-/// Puts every occupant back on the map next to the structure, as gamemd's FUN_00457DE0 does
-/// when a garrison is emptied, sold or destroyed. An occupant with no room to stand is removed
-/// from the game, unless keep_unplaced is set; then it is placed on the structure's centre.
+/// Finds the cell an emptied garrison steps out on, as gamemd's FUN_00457DE0 does. It walks the ring of cells
+/// around the foundation and takes the first one the first occupant could enter: up the right side from the
+/// bottom corner to the row above the structure, then left along the bottom, right along the top and down
+/// the left side. With keep_unplaced set, a full ring gives the structure's bottom right cell.
 /// </summary>
-void BuildingClass::Eject_Occupants(bool const keep_unplaced)
+/// <returns>Cell; The cell to place the occupants on, or CELL_NONE when the ring is full and keep_unplaced is not set.</returns>
+Cell BuildingClass::Occupant_Exit_Cell(InfantryClass const * walker, bool keep_unplaced) const
+{
+	Cell const origin = Get_Cell();
+	int const width = Class->Width();
+	int const height = Class->Height(0);
+
+	auto const free_cell = [&](int x, int y) {
+		if (x < 0 || y < 0 || x >= MAP_CELL_W || y >= MAP_CELL_H) {
+			return(false);
+		}
+		Cell const cell(x, y);
+		return(Map.Is_Valid(cell) && walker->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, true) == MOVE_OK);
+	};
+
+	for (int y = origin.Y + height; y >= origin.Y - 1; y--) {
+		if (free_cell(origin.X + width, y)) {
+			return(Cell(origin.X + width, y));
+		}
+	}
+	for (int x = origin.X + width - 1; x >= origin.X - 1; x--) {
+		if (free_cell(x, origin.Y + height)) {
+			return(Cell(x, origin.Y + height));
+		}
+	}
+	for (int x = origin.X; x <= origin.X + width; x++) {
+		if (free_cell(x, origin.Y - 1)) {
+			return(Cell(x, origin.Y - 1));
+		}
+	}
+	for (int y = origin.Y; y <= origin.Y + height; y++) {
+		if (free_cell(origin.X - 1, y)) {
+			return(Cell(origin.X - 1, y));
+		}
+	}
+	return(keep_unplaced ? Cell(origin.X + width - 1, origin.Y + height - 1) : Cell(CELL_NONE));
+}
+
+
+/// <summary>
+/// Puts every occupant back on the map beside the structure and sends it walking away from it, as gamemd's
+/// FUN_00457DE0 does when a garrison is emptied, sold or destroyed. The last occupant in is placed first,
+/// facing north, with no target. A human player's soldier forgets any order to enter another garrison, and each
+/// soldier scatters away from the structure's centre. When no cell on the ring around the structure is free, every
+/// occupant is removed from the game, unless keep_unplaced is set; then they are placed on its bottom right cell. With hunt set, each
+/// soldier also leaves its team and takes the Hunt mission, as the all to hunt order of a house does.
+/// </summary>
+void BuildingClass::Eject_Occupants(bool const keep_unplaced, bool const hunt)
 {
 	FiringOccupantIndex = 0;
 	if (Occupants.Count() == 0) {
 		return;
 	}
 
-	std::vector<InfantryClass *> occupants = Take_Occupants();
+	Cell const exit = Occupant_Exit_Cell(Occupants[0], keep_unplaced);
+	if (exit == CELL_NONE) {
+		Kill_Occupants(NULL);
+		return;
+	}
 
-	for (InfantryClass * occupant : occupants) {
-		bool placed = Place_Beside_Structure(occupant, occupant->Class->Speed, keep_unplaced);
-		if (placed) {
-			occupant->Enter_Idle_Mode();
-		} else {
-			delete occupant;
+	std::vector<InfantryClass *> occupants = Take_Occupants();
+	Coord const centre = Center_Coord();
+
+	for (int index = (int)occupants.size() - 1; index >= 0; index--) {
+		InfantryClass * occupant = occupants[index];
+		bool placed;
+		{
+			ScenarioInitScope const scope;
+			placed = occupant->Unlimbo(Map[exit].Center_Coord(), DIR_N);
+		}
+		if (!placed) {
+			occupant->Delete_Me();
+			continue;
+		}
+		if (occupant->House->Is_Human_Player()) {
+			occupant->IsToEnterBattleBunker = false;
+			occupant->IsToGarrisonStructure = false;
+		}
+		occupant->Assign_Target(NULL);
+		occupant->Scatter(centre, true, true);
+		if (hunt) {
+			if (occupant->Team != NULL) {
+				occupant->Team->Remove(occupant);
+			}
+			occupant->Assign_Mission(MISSION_HUNT);
 		}
 	}
 	Mark(MARK_CHANGE);
@@ -10873,7 +11033,7 @@ void BuildingClass::Eject_Occupants(bool const keep_unplaced)
 void BuildingClass::Kill_Occupants(TechnoClass * assaulter)
 {
 	FiringOccupantIndex = 0;
-	WeaponTypeClass const * weapon = assaulter->Get_Primary_Weapon();
+	WeaponTypeClass const * weapon = assaulter != NULL ? assaulter->Get_Primary_Weapon() : NULL;
 
 	std::vector<InfantryClass *> occupants = Take_Occupants();
 
@@ -10885,7 +11045,9 @@ void BuildingClass::Kill_Occupants(TechnoClass * assaulter)
 			AnimClass * anim = new AnimClass(weapon->AssaultAnim, coord);
 			anim->ZAdjust = -200;
 		}
-		occupant->Record_The_Kill(assaulter);
+		if (assaulter != NULL) {
+			occupant->Record_The_Kill(assaulter);
+		}
 		occupant->Delete_Me();
 	}
 	Mark(MARK_CHANGE);

@@ -976,7 +976,8 @@ bool InfantryClass::Garrison_Arrival(CellClass * cellptr)
 {
 	// A soldier that reaches the structure it was sent to garrison on the Capture mission goes inside, as gamemd's
 	// InfantryClass cell arrival (0x519630, the branch at 0x51967F) does; one that may no longer enter is turned away.
-	// An Assaulter that is not an Occupier kills the occupants instead of joining them, then steps away.
+	// An Assaulter that is not an Occupier kills the occupants instead of joining them. Either way a soldier that stays out steps
+	// away from the structure's centre, as gamemd's 0x5196D1 and 0x522910 do.
 	if (Mission == MISSION_CAPTURE && (Class->IsOccupier || Class->IsAssaulter) && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 		BuildingClass * building = (BuildingClass *)NavCom;
 		if (building == cellptr->Cell_Building()) {
@@ -990,11 +991,11 @@ bool InfantryClass::Garrison_Arrival(CellClass * cellptr)
 					building->Occupy(this);
 				} else {
 					building->Kill_Occupants(this);
-					Scatter(COORD_NONE, true);
+					Scatter(building->Center_Coord(), true, true);
 				}
 			} else {
 				Assign_Destination(NULL);
-				Scatter(COORD_NONE, true);
+				Scatter(building->Center_Coord(), true, true);
 			}
 			return(true);
 		}

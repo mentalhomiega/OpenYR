@@ -363,6 +363,9 @@ std::vector<std::string> SpawnTrackTypes;
 // The type the view keeps centred on, or empty when it stays put.
 std::string FollowType;
 
+// The soldier type the soldierwatch step logs on every frame, or empty when it is off.
+std::string SoldierWatchType;
+
 // The name loading screen captures are saved under, or empty when none are taken.
 std::string LoadShotName;
 int LoadShotCount = 0;
@@ -4695,6 +4698,42 @@ static void Allies_Step(StepType const & step)
 		if (Houses[index] != owner && owner->Is_Ally(Houses[index])) {
 			DebugString("AUTOTEST   allies %s: %s\n", owner->Class->Name(), Houses[index]->Class->Name());
 		}
+	}
+}
+
+
+// allhunt <House>: runs the house's all to hunt order, as the All to Hunt trigger action does (underscore stands for a space in the name).
+static void Allhunt_Step(StepType const & step)
+{
+	HouseClass * house = Named_House(step.Argument);
+	DebugString("AUTOTEST allhunt %s\n", house != NULL ? house->Class->Name() : "(no such house)");
+	if (house != NULL) {
+		house->All_To_Hunt();
+	}
+}
+
+
+// soldierwatch <TypeID|-> : from now on every game frame writes one SOLDIER line for each infantry object of that type, whoever
+// owns it: its object number, house, whether it is inside a structure, cell and coordinate, mission, whether it has a
+// destination and is moving, and strength. `-` stops it.
+static void Soldierwatch_Step(StepType const & step)
+{
+	SoldierWatchType = step.Argument == "-" ? std::string() : step.Argument;
+	DebugString("AUTOTEST soldierwatch %s\n", SoldierWatchType.empty() ? "off" : SoldierWatchType.c_str());
+}
+
+
+static void Log_Soldiers(void)
+{
+	for (int index = 0; index < Infantry.Count(); index++) {
+		InfantryClass const * soldier = Infantry[index];
+		if (!soldier->IsActive || stricmp(soldier->Class->Name(), SoldierWatchType.c_str()) != 0) {
+			continue;
+		}
+		Coord const where = soldier->Get_Coord();
+		DebugString("AUTOTEST SOLDIER frame %d obj %d %s house %s limbo %d cell %d,%d coord %d,%d,%d mission %s queue %s nav %d moving %d strength %d\n", Frame, index,
+			soldier->Class->Name(), soldier->House->Class->Name(), (int)soldier->IsInLimbo, (int)soldier->Get_Cell().X, (int)soldier->Get_Cell().Y, where.X, where.Y, where.Z,
+			MissionClass::Mission_Name(soldier->Get_Mission()), MissionClass::Mission_Name(soldier->MissionQueue), (int)(soldier->NavCom != NULL), (int)soldier->Locomotion->Is_Moving(), soldier->Strength);
 	}
 }
 
@@ -10016,6 +10055,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
+		{"soldierwatch", Soldierwatch_Step},
+		{"allhunt", Allhunt_Step},
 		{"enemies", Enemies_Step},
 		{"threatscan", Threatscan_Step},
 		{"neutralstrike", Neutralstrike_Step},
@@ -10694,6 +10735,9 @@ void AutoTest_Frame(void)
 	}
 
 	C4_Watch_Frame();
+	if (!SoldierWatchType.empty()) {
+		Log_Soldiers();
+	}
 
 	if (!FollowType.empty() && (Frame % 15) == 0) {
 		// Each list with a match moves the view, so the last of these lists to match decides where it ends up.
