@@ -1465,6 +1465,11 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 		return;
 	}
 
+	// A jumpjet soldier ignores a destination on its own cell (InfantryClass::SetDestination, 0x51AA40).
+	if (Class->IsJumpJet && target != NULL && target->Center_Coord().As_Cell() == Get_Cell()) {
+		return;
+	}
+
 	// A new destination ends a DirectRocker link on both units (InfantryClass::SetDestination, 0x51AA40).
 	Clear_Direct_Rocker_Link();
 
@@ -1545,7 +1550,8 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 	}
 
 	if (Class->IsJumpJet && target != NULL && !Locomotion->Is_Moving()) {
-		bool should_fly = Should_JumpJet_Fly(Destination_Coord().As_Cell(), target->Center_Coord().As_Cell());
+		// A HoverAttack soldier, such as the Rocketeer, never walks (InfantryClass::SetDestination, 0x51AFA5).
+		bool const should_fly = Class->IsHoverAttack || Should_JumpJet_Fly(Destination_Coord().As_Cell(), target->Center_Coord().As_Cell());
 		if (Is_JumpJet()) {
 			if (!should_fly) {
 				IPiggyback * piggy = Piggyback_Of(Locomotion.get());
@@ -5283,20 +5289,16 @@ bool InfantryClass::Is_JumpJet(void) const
 
 
 /// <summary>
-/// Should the jumpjet infantry fly in order to reach the destination cell?
-/// This routine is used to choose between flying and walking for the next leg of a
-/// journey. A trip that ground movement can manage easily is walked, so that jumpjets
-/// do not take off for every step, but anything ground movement cannot reach -- or
-/// would take too long over -- is flown instead. An ion storm keeps the unit down.
+/// Should the jumpjet infantry fly in order to reach the destination cell? A soldier in the
+/// air flies. One on the ground walks a trip of one cell, and a trip of two or three cells
+/// inside the playable area that costs at most 7 to walk (gamemd 0x5221D0); it flies any
+/// other trip within its walking zone and any trip out of it. An ion storm keeps it down.
 /// </summary>
 /// <param name="from">The cell the infantry is starting out from.</param>
 /// <param name="to">The cell the infantry wants to reach.</param>
 /// <returns>bool; Should the trip be made by air?</returns>
 bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 {
-	int height = HeightAGL;
-	height = height; /// dead code
-
 	if (IonStormClass::Is_Ion_Storm_Active()) {
 		return(false);
 	}
@@ -5320,10 +5322,9 @@ bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 		if (dist == 1) {
 			return(false);
 		}
-		if (dist >= 12 || !Map.In_Local_Radar(from) || !Map.In_Local_Radar(to)) {
-			return(true);
+		if (dist < 4 && Map.In_Local_Radar(from) && Map.In_Local_Radar(to)) {
+			return(Search.Test_Cell_Walk(from, to, this, IsOnBridge, Map[to].IsUnderBridge, MZONE_INFANTRY) > 7);
 		}
-		return(Search.Test_Cell_Walk(from, to, this, IsOnBridge, Map[to].IsUnderBridge, MZONE_INFANTRY) > 15);
 	}
 
 	return(true);

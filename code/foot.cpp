@@ -960,7 +960,7 @@ int FootClass::Do_MISSION_CAPTURE(void)
 /// </summary>
 void FootClass::Hover_Attack_Lift_Off(void)
 {
-	if (TClass->IsHoverAttack && Height == 0) {
+	if (TClass->IsHoverAttack && HeightAGL == 0) {
 		Assign_Destination(&Map[Nearby_Location(this)]);
 	}
 }

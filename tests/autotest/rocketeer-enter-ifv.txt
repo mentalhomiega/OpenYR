@@ -1,0 +1,18 @@
+; A hovering Rocketeer (JUMPJET) is sent into the player's IFV (FV). The jump jet locomotor flies it to a free spot near the IFV,
+; and gamemd keeps the IFV as the soldier's destination while it is on its way in (JumpjetLocomotionClass::Move_To, 0x54B421),
+; where any other move takes the cell of that spot. The where lines give the Rocketeer's mission and nav cell.
+; Expected: from the enter order (frame 200) on, the where lines show mission Enter and nav 66,30 (the IFV). Before the fix the
+; nav was the spot's cell, 65,29. Open: the Rocketeer then hovers at 65,29 and never boards, before and after the fix; how a
+; hovering BalloonHover soldier boards a transport in gamemd is not settled.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/rocketeer-enter-ifv.txt -Map XMP29U2.MAP -Seconds 120 -Filter "AUTOTEST (sample|  where|enter)|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit FV 66 30
+41 grantunit JUMPJET 60 30
+60 order JUMPJET 62 30
+200 enter JUMPJET 66 30
+210 where JUMPJET
+300 where JUMPJET
+500 where JUMPJET
+500 where FV
+501 quit

@@ -2,7 +2,7 @@
 ; gamemd keeps the locomotor's moving flag set while such a unit hovers at its destination: the hover arrival (0x54BE62, 0x54BE1F) only sets the
 ; flight state and clears nothing, so the unit stays in its Move mission. The Kirov and the Siege Chopper do not look for targets while they hover.
 ; The Rocketeer does: CanOpportunityFire (0x709290) lets a BalloonHover soldier on a Move mission scan once it is over its destination. See rocketeer-idle-fire.txt.
-; The Rocketeer flies 12 cells, as a shorter trip is walked.
+; The Rocketeer (HoverAttack=yes) flies every trip; see rocketeer-take-off.txt.
 ; Expected: after the arrival (frame 300) the dump lines show "moving 1" and mission Move. An enemy infantryman placed one cell away
 ; (frame 310) is not attacked by the Kirov or the Siege Chopper (tar -1,-1 and full strength at frame 400 and 500), and the Rocketeer attacks its infantryman by frame 400. An explicit attack order (frame 520) kills them.
 ; A guard order (select, then the G key, frame 900) makes the Siege Chopper and the Rocketeer take the infantryman that comes one cell away (frame 910). The Kirov gets the Stop command instead (frame 904), which leaves it on Guard, and takes the pillbox beside it.
