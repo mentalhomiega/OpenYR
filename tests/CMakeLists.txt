@@ -69,6 +69,7 @@ endfunction()
 
 add_subdirectory(actionids)
 add_subdirectory(bitfont)
+add_subdirectory(blitdescribe)
 add_subdirectory(cpudetect)
 add_subdirectory(csf)
 add_subdirectory(gameopt)

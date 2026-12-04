@@ -81,6 +81,7 @@
 #include "session.h"
 #include "surface.h"
 #include "tactical.h"
+#include "tilediff.h"
 #include "replay.h"
 #include "scenario.h"
 #include "emissive.h"
@@ -1016,7 +1017,10 @@ void Update_Visible_Surface(Surface *surface, Rect *rect)
 		int const shift = dest_rect.Y - src_rect.Y;
 		_SinceCopy.For_Each_Rect(Rect(src_rect.X, src_rect.Y, width, height), [&](Rect const & rect) {
 			VisibleSurface->Blit_From(Rect(rect.X + shift_x, rect.Y + shift, rect.Width, rect.Height), *surface, rect, false, true);
-			std::fill(_CopiedRows.begin() + (rect.Y + shift), _CopiedRows.begin() + (rect.Y + rect.Height + shift), (unsigned char)1);
+			unsigned char const eighths = Tile_Row_Eighths(rect.X + shift_x, rect.Width, visible->Get_Width());
+			for (int y = rect.Y + shift; y < rect.Y + rect.Height + shift; y++) {
+				_CopiedRows[y] |= eighths;
+			}
 		});
 		// Emissive values can change where the pixels did not, so all of them follow.
 		Emissive_After_Bit_Blit(*VisibleSurface, dest_rect.X, dest_rect.Y, *surface, src_rect.X, src_rect.Y, width, height);

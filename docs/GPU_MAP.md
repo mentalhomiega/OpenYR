@@ -170,7 +170,7 @@ lines in the file.
   a pixel. A pass with more than 8 waves is drawn in software.
 - A pass that would not fit the GPU's limits is drawn in software: more than 8 waves, a map view, depth buffer or alpha
   buffer wider or taller than 16,384 pixels, an arena past the texture size, too many vertices for the frame, or more
-  than 12,582,912 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
+  than 8,388,608 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
   shader reads as 32-bit floats. If the GPU still cannot take the kept pass when the frame is presented, that frame
   shows the last GPU picture and the next pass is drawn in software.
 - The map view's pixel count has no limit of its own, because the shader finds a pixel of the depth and alpha buffers
@@ -197,7 +197,7 @@ lines in the file.
   visible surface. In alternating runs of the
   4K benchmark on a busy machine, this raised the rate from about 119 to 140 pictures per second.
 - Cached voxel images, such as vehicle shadows and the hulls of vehicles without a turret, are decoded
-  once into an atlas of up to 4 MB that the GPU keeps, and later passes refer to it instead of copying
+  once into an atlas of up to 8 MB that the GPU keeps, and later passes refer to it instead of copying
   their pixels. The voxel images leave the atlas when the cached voxel images are cleared, and the atlas is emptied when it fills. In four
   alternating pairs of the 4K benchmark it raised the rate from about 486 to about 508 pictures per second.
 - Frames of shapes, such as infantry, animations and buildings, join the same atlas, including frames drawn with
@@ -205,6 +205,14 @@ lines in the file.
   compares them once per pass, so a frame whose memory was freed and reused for another shape is decoded again. The
   benchmark's atlas held about 400 images in 1.3 MB without filling. It cut the objects phase of a draw by about 0.07
   ms at 4K, from about 0.38 ms to 0.31 ms, and the picture rate stayed within the run-to-run spread.
+- The shapes of the spot lights join the atlas whole, 32,768 bytes each. They are built once, and a light's blit reads
+  the part of its shape the view shows. The atlas compares a light shape with the surface it came from once per pass
+  and copies it again if it differs. On the Mental Omega mission ETOTAL, 13 lights used to add about 420 KB to the
+  pixels each pass copied and sent ([PERFORMANCE.md](PERFORMANCE.md#what-a-pass-sends)).
+- The translators and lighting remaps of the blits are stacked into two textures that are kept from pass to pass. A pass
+  sends a stack only when it gained a table. Each table a pass draws through is compared with its rows in the stack
+  once per pass; a table whose entries changed empties both stacks, which then take the tables of that pass. The
+  stacks also start again past 4,096 rows.
 - The modern build panel's background stays translucent at `SidebarOpacity` over the GPU map. Where the
   frame holds the map layer key, the panel writes one of two tint keys, and the presenter blends the
   panel's fill or well colour over the map there. The result is within 8 of 255 per channel of the

@@ -116,7 +116,8 @@ struct BackendEmissive
 	unsigned char const * FrameLit = NULL;
 };
 
-// Names the rows of the next present's picture that may differ from the picture of the present before it.
+// Names the rows of the next present's picture that may differ from the picture of the present before it, each
+// entry naming the eighths of its row that may (Tile_Row_Eighths in tilediff.h).
 // Null rows, or a count other than the picture's height, means any row may differ. The rows stay noted
 // until the frame textures that use them have been brought up to date.
 void Backend_Note_Changed_Rows(unsigned char const * rows, int count);

@@ -104,12 +104,17 @@ bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pai
 		}
 		state = &found->second;
 	}
-	SYSTEM_INFO info;
-	GetSystemInfo(&info);
-	std::vector<void *> pages(size / info.dwPageSize + 1);
-	ULONG_PTR count = pages.size();
+	// The list is kept between calls: a buffer of a large map view has thousands of pages.
+	static thread_local std::vector<void *> pages;
+	std::size_t const most = size / WriteWatch_Page_Size() + 1;
+	if (pages.size() < most) {
+		pages.resize(most);
+	}
+	ULONG_PTR count = most;
 	DWORD granularity = 0;
-	if (GetWriteWatch(0, (void *)memory, size, pages.data(), &count, &granularity) != 0) {
+	// A take that resets every page does so in the same call that lists them.
+	bool const reset_all = !steady || ++state->Takes % STICKY_FULL_RESET_EVERY == 0;
+	if (GetWriteWatch(reset_all ? WRITE_WATCH_FLAG_RESET : 0, (void *)memory, size, pages.data(), &count, &granularity) != 0) {
 		return(false);
 	}
 	for (ULONG_PTR i = 0; i < count; i++) {
@@ -127,8 +132,7 @@ bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pai
 		state->Sticky.assign(page_count, 0);
 		state->Last.assign(page_count, 0);
 	}
-	if (!steady || ++state->Takes % STICKY_FULL_RESET_EVERY == 0) {
-		ResetWriteWatch((void *)memory, size);
+	if (reset_all) {
 		std::fill(state->Sticky.begin(), state->Sticky.end(), (unsigned char)0);
 		std::fill(state->Last.begin(), state->Last.end(), (unsigned char)0);
 		return(true);

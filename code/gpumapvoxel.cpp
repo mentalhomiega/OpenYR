@@ -172,9 +172,18 @@ static int _Refusals = 0;
 // Counts the emptyings of the model texture, so a place in it kept from an earlier pass can be told from a stale one.
 static int _StoreEpoch = 0;
 
+// The walks that visible sets were made from, by model key. A layer that turns gets a set for each projection it
+// rests at, and each is cut from the same walk. The walks are forgotten with the model texture's contents, since the
+// colours that draw decide a culled walk, and when they hold more than WALKS_KEPT voxels.
+static std::unordered_map<std::uint64_t, std::vector<GpuVoxelInstance>> _Walks;
+static std::size_t _WalkVoxels = 0;
+static std::size_t const WALKS_KEPT = 4 << 20;
+
 // Forgets every walk and visible set in the model texture, so the next pass loads its layers again.
 static void Empty_Model_Store(void)
 {
+	_Walks.clear();
+	_WalkVoxels = 0;
 	_Models.clear();
 	_Visible.clear();
 	_ModelNext = 0;
@@ -472,6 +481,24 @@ static void Walk_Layer(LayerDraw const & layer, std::vector<GpuVoxelInstance> & 
 			Gpu_Voxel_Cull_Hidden(voxels, sizes, _ColourDraws);
 		}
 	}
+}
+
+
+// The layer's walk, kept from the first time a visible set asked for it.
+static std::vector<GpuVoxelInstance> const & Kept_Walk(LayerDraw const & layer)
+{
+	auto found = _Walks.find(layer.Key);
+	if (found == _Walks.end()) {
+		if (_WalkVoxels > WALKS_KEPT) {
+			_Walks.clear();
+			_WalkVoxels = 0;
+		}
+		found = _Walks.emplace(layer.Key, std::vector<GpuVoxelInstance>()).first;
+		Walk_Layer(layer, found->second);
+		found->second.shrink_to_fit();
+		_WalkVoxels += found->second.size();
+	}
+	return(found->second);
 }
 
 
@@ -840,10 +867,9 @@ static void Forget_Old_Prepared(void)
 }
 
 
-// The layers of a part in drawing order: each piece's shadows, then its objects.
-static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part, int scale)
+// Adds the layers of a part to layers in drawing order: each piece's shadows, then its objects.
+static void Add_Layers_Of(GpuVoxelPart const & part, int scale, std::vector<LayerDraw> & layers)
 {
-	std::vector<LayerDraw> layers;
 	for (std::size_t p = 0; p < part.Pieces.size(); p++) {
 		PreparedLayers const & prepared = Kept_Layers(part.Pieces[p].Prepared, scale);
 		for (LayerDraw const & kept : prepared.Layers) {
@@ -851,7 +877,6 @@ static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part, int scale)
 			layers.back().Piece = (int)p;
 		}
 	}
-	return(layers);
 }
 
 
@@ -931,10 +956,8 @@ static void Use_Visible_Set(LayerDraw & layer, bool ordered, int & budget)
 		return;
 	}
 	budget -= layer.Slot.Count;
-	static std::vector<GpuVoxelInstance> walk;
 	static std::vector<GpuVoxelInstance> visible;
-	walk.clear();
-	Walk_Layer(layer, walk);
+	std::vector<GpuVoxelInstance> const & walk = Kept_Walk(layer);
 	if (ordered) {
 		Gpu_Voxel_Visible(walk, projection, layer.Lit, Gpu_Voxel_Ordered_Depth(0, (int)walk.size()), 0.0f, visible);
 	} else {
@@ -1024,14 +1047,17 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 	}
 	// The palette decides whether a layer may be drawn without its hidden voxels.
 	Upload_Palette();
-	// The last pass's layers point into the kept ones, so they go first.
-	_DirectLayers.assign(list.Voxels.size(), std::vector<LayerDraw>());
+	// The last pass's layers point into the kept ones, so they go first. Each part's list keeps its memory for this pass.
+	std::vector<std::vector<LayerDraw>> & parts = _DirectLayers;
+	for (std::vector<LayerDraw> & layers : parts) {
+		layers.clear();
+	}
+	parts.resize(list.Voxels.size());
 	Forget_Old_Prepared();
-	std::vector<std::vector<LayerDraw>> parts(list.Voxels.size());
 	std::size_t shown_parts = 0;
 	for (std::size_t i = 0; i < list.Voxels.size(); i++) {
 		if (shown[i] != 0) {
-			parts[i] = Layers_Of(list.Voxels[i], scale);
+			Add_Layers_Of(list.Voxels[i], scale, parts[i]);
 			shown_parts++;
 		}
 	}
@@ -1045,13 +1071,15 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 	}
 	_VisibleFull = false;
 	if (!Load_Models(parts) || !Load_Lights(list, parts)) {
+		for (std::vector<LayerDraw> & layers : parts) {
+			layers.clear();
+		}
 		return(false);
 	}
 	if (Faces_Wanted(scale)) {
 		Load_Faces(parts);
 	}
 	Choose_Slots(parts, scale);
-	_DirectLayers = std::move(parts);
 	return(true);
 }
 
