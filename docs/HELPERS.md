@@ -327,6 +327,7 @@ a default and returns it when the section or entry is missing.
 | `Sound_Effect(voc, coord, handle, group)` | `voc.h` | A sound at a map position, attenuated and panned by the view. |
 | `Unit_Voice_Effect(voc)` | `voc.h` | A unit voice response; it follows the unit-voices volume option. |
 | `Play_If_In_Range`, `Follow_Sound` | `voc.h` | Keep a placed sound going while it is in range. |
+| `PlacedSoundRetry` | `voc.h` | Like `Play_If_In_Range` for a looping placed sound, but one the mixer refused or cut at once is asked for again after 8 ticks, not every tick. |
 | `Speak(voice)`, `Speak_Eva(name)` | `vox.h` | EVA speech. |
 | `Apply_Sound_Mix()`, `Modern_Sound_Mix_In_Force()` | `voc.h` | Gives the engine the sound mix and the speech duck in force, the sound INI's `[General]` choice over the player's option; call it after changing either. |
 | `Voc_Count()`, `Voc_Type_Data(voc)` | `voc.h` | The number of sound list entries, and an entry's sound data with its sample names. |

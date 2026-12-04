@@ -256,5 +256,6 @@ These differences remain:
 | `audio-music-start.txt` | A score opens a music stream; stopping it ends the stream and the playlist starts the next |
 | `audio-battle-mix-modern.txt` | A battle in view with unit replies and announcer lines: the modern mix keeps the output under the limiter's ceiling, with nothing bent by the soft clip |
 | `audio-battle-mix-classic.txt` | The same battle in the classic mix, for comparison |
+| `audio-ambient-retry.txt` | Map ambient loops that the full classic budget refuses are asked for again every 8 ticks, so their `refused-budget` lines stay under 300 over 450 frames |
 
 The tool's own tests, on synthetic recordings, are in `tests/audiocheck/` and run with the unit tests.
