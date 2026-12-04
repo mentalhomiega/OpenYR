@@ -800,7 +800,7 @@ Of the 0.78 s left on EMIGDAL, deleting the types takes about 0.47 s, most of it
 
 With `GpuVoxels=yes`, a pass whose voxel layers do not fit the model texture is drawn in software after the GPU path has recorded it, so it costs both. On the Mental Omega mission ETOTAL at 3840x2160 about 330 voxel parts a pass needed 2.1 to 2.4 million voxels where the texture held 2,097,152, so every pass from about frame 1,300 was refused and walked its missing layers again: a frame took 71 ms at zoom 1.19 and about 88 ms at zoom 0.5, against about 21 and 29 ms with `GpuRender=no`. The texture now holds 8,388,608 voxels, a layer takes only its own voxels and not whole rows, and a refused pass is not walked again. The same run has no refused pass and takes about 9.7 and 17 ms a frame.
 
-A map pass that holds a draw the GPU record cannot replay is drawn in software, and the `GPU_RENDER` line counts it under `fallback`. `OPENYR_GPU_WHY=1` logs, for one such pass in 150, a `GPU_WHY frame` line with the counts and up to 12 `GPU_WHY kind` lines: the call stack of a surface lock no recorded blit accounts for (kind 0) or of a blit whose blitter has no `Describe` (kind 1), as addresses relative to the module base, to look up in `Game.map` at base 0x400000. `GPU_WHY blitter` names the blitter class. Two such draws were found this way on a large Mental Omega mission and now go to the GPU: the searchlight's depth glow lines, recorded as a light of the line's strength, and the rank insignia, drawn with `RLEBlitTransXlat`, which lacked `Describe`. A third was the flying text (the credits and damage numbers over objects), printed with `BitFontClass::Print` straight into the surface: on the Mental Omega mission STROPH three of four passes fell back for it. Each run of set glyph pixels is now recorded as a fill, and `GPU_RENDER` shows no fallback there.
+A map pass that holds a draw the GPU record cannot replay is drawn in software, and the `GPU_RENDER` line counts it under `fallback`. `OPENYR_GPU_WHY=1` logs, for one such pass in 150, a `GPU_WHY frame` line with the counts and up to 12 `GPU_WHY kind` lines: the call stack of a surface lock no recorded blit accounts for (kind 0) or of a blit whose blitter has no `Describe` (kind 1), as addresses relative to the module base, to look up in `Game.map` at base 0x400000. `GPU_WHY blitter` names the blitter class. Two such draws were found this way on a large Mental Omega mission and now go to the GPU: the searchlight's depth glow lines, recorded as a light of the line's strength, and the rank insignia, drawn with `RLEBlitTransXlat`, which lacked `Describe`. A third was the flying text (the credits and damage numbers over objects), printed with `BitFontClass::Print` straight into the surface: on the Mental Omega mission STROPH three of four passes fell back for it. Each run of set glyph pixels is now recorded as a fill, and `GPU_RENDER` shows no fallback there. A fourth was the shadow of a shape without run-length rows, darkened by `BlitTransDarken`, which lacked `Describe` ([A large Gedo Edition battle](#a-large-gedo-edition-battle)). An ion blast still sends its passes to the software: `IonBlastClass::Draw_It` writes into the locked map view itself, which the record does not hold.
 
 A true-colour sprite ([TRUECOLOUR.md](TRUECOLOUR.md)) drawn in the map view also sends its whole pass to the software, because its blitter (`TrueColourBlitter` in `truecolour.cpp`) has no `Describe`. On ETOTAL at the 3840x2160 view, with PNG sheets for `SPHERE.SHP`, `PRISMHE1.SHP` and two other effects left in the game folder by a test, every pass from about frame 1,200 to 2,400 fell back: a draw took 28 to 32 ms against about 4 ms with the sheets removed, 20 to 22 ms of it in the software replay (`Replay` in `gpudraw.cpp`). Delete stray PNG sheets from a build folder before timing it.
 
@@ -870,6 +870,73 @@ Three runs of each, taken in turns, with no other game running:
 
 The `GpuVoxels=no` figures before are one run. `present.gputime` is bgfx's time between two GPU timestamps and
 moved by up to 1.2 ms between runs of one setting here.
+
+## What a pass sends
+
+On ETOTAL at the 3840x2160 view a present took about 1.5 ms, and about a quarter of it went to work the pass before had already done. Six changes, none of which changes a pixel, took the present to about 1.2 ms and the draw from 3.7 to 3.2 ms with `GpuVoxels=yes`.
+
+A sampling profiler (the function and its callers about once a millisecond, tagged draw or present) and counters in the recorder gave these figures for one pass of the build before, with `GpuVoxels=yes`:
+
+| Cost | Share | What it was |
+|---|---:|---|
+| Copying the pass's blit pixels into the index texture (`Fill_Index`) | 13% of the present | About 600 KB a pass (750 KB with `GpuVoxels=no`): about 420 KB for the 13 spot lights, whose 256 by 128 shapes were copied whole every pass, 110 to 250 KB of pictures blitted without run-length rows, and the runs of the glow lines |
+| The translator and lighting remap stacks | about 3% of the present | 190 KB and 131 KB built, copied and sent every pass, and the remap scanned for its highest band |
+| The shape atlas filling | | The 4 MB atlas was emptied one or two times in 100 passes with `GpuVoxels=no`, and 5 to 7 MB of shapes were decoded again in those 100 passes |
+| The key of a prepared voxel object (`Prep_Key_Hash`) | about 6% of the draw without the present | A 64-bit multiplication for each of the key's 132 bytes, which the 32-bit build makes with a library call |
+| `GetWriteWatch` and `ResetWriteWatch` for the depth, alpha and tile stores | about 7% of the present | Two system calls a store, and a page list allocated for each |
+| Comparing the frame with the presenter's copy (`TileDiffClass::Compare`) | 4.5% of the present | Every row the copy to the visible surface wrote was compared across its whole width, although the build panel and the message text each cover a small part of it |
+
+The changes:
+
+- **Light shapes in the atlas.** A spot light's blit reads its shape from the shape atlas ([GPU_MAP.md](GPU_MAP.md#limits)), which now holds 8 MB. With the larger atlas a pass can hold 8,388,608 bytes of blit pixels outside it, where it held 12,582,912.
+- **Kept translator stacks.** The stacks stay from pass to pass and go up only when they gain a table ([GPU_MAP.md](GPU_MAP.md#limits)).
+- **Key hash.** `Prep_Key_Hash` hashes the key four bytes at a time in two 32-bit halves. The key is still compared byte for byte when it is found.
+- **Layer lists.** `GpuVoxel_Submit` fills the per-part layer lists of the pass before instead of allocating about 390 lists a pass.
+- **Write watch.** `WriteWatch_Take` lists and resets the written pages in one `GetWriteWatch` call when it resets every page, and keeps its page list between calls.
+- **Row eighths.** The copy to the visible surface names the eighths of each row it wrote (`Tile_Row_Eighths` in `tilediff.h`), and the presenter's compare reads only those. A row the copy did not name in full used to be compared whole.
+
+ETOTAL at 3840x2160, `GpuRender=yes`, `ZoomOutView=4K`, no input, no frame limit, no dev mode, game frames 1,400 to 4,000, three alternating runs of each build (ms a draw, means of the runs). Other performance runs played games beside five of the twelve runs, so the first pair, which ran alone, is given as well:
+
+| Map view, `GpuVoxels` | Frames a second before | after | `draw.total` before | after | `draw.objects` before | after | `present.total` before | after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3840x2160, yes | 132.7 | 142.7 | 3.73 | 3.23 | 1.57 | 1.43 | 1.54 | 1.19 |
+| 3840x2160, no | 122.7 | 128.2 | 4.31 | 3.93 | 2.11 | 2.11 | 1.58 | 1.20 |
+| 3840x2160, yes, the pair that ran alone | 134.1 | 147.6 | 3.68 | 3.14 | 1.55 | 1.39 | 1.52 | 1.15 |
+| 3840x2160, no, the pair that ran alone | 127.4 | 135.3 | 4.16 | 3.77 | 2.07 | 2.03 | 1.50 | 1.15 |
+| 2560x1440, yes, one pair | 169.9 | 175.1 | 2.21 | 2.07 | 0.87 | 0.80 | 0.85 | 0.77 |
+| 2560x1440, no, one pair | 161.9 | 179.0 | 2.23 | 2.00 | 0.91 | 0.85 | 0.81 | 0.67 |
+| Stock battle on XMP04T8, 3840x2160 view, yes, one pair | 641 | 675 | 1.06 | 0.95 | 0.32 | 0.28 | 0.48 | 0.43 |
+| Stock battle on XMP04T8, 3840x2160 view, no, one pair | 798 | 822 | 0.76 | 0.73 | 0.17 | 0.17 | 0.35 | 0.31 |
+
+The frames a second also follow the game logic, about 3.4 to 3.9 ms a frame in these runs, which none of the changes touch.
+
+The pictures are the same. The map digests (`drawdigest 2`) of all 3,500 draws of ETOTAL from the mission start are equal before and after, with `GpuVoxels` yes and no. Window shots at frames 400, 900, 1,500, 2,500 and 3,500 differ only in the three 16 by 16 blocks at the base of one structure where two runs of one build differ ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)), and at frame 3,500 in the message text, where a slower run has dropped one more line: a message leaves after a time on the clock. `uploadverify 1` checked 10,575 texture updates of that run against the picture with no mismatch, and the `uilogic` unit test compares a texture updated from named eighths with the picture.
+
+### A large Gedo Edition battle
+
+The Gedo Edition co-op map `coop_paradoxPVP`, every seat filled, no input, at the same 3840x2160 view, runs at about 32 frames a second from game frame 1,500 to 4,000: the game logic takes about 20 ms a frame and a draw about 11 ms. Its draw showed two costs that ETOTAL does not:
+
+- **Passes drawn in software.** Three to five passes in 100 fell back to the software ([GPU pass fallbacks](#gpu-pass-fallbacks)), because the darkening blitter of a shape without run-length rows (`BlitTransDarken`, the shadow of such a shape) had no `Describe`. A fallback renders every voxel part of the pass in software and replays the record, which took about 20% of the draw outside the present. The blitter now describes itself as its run-length twin does, and the `blitdescribe` unit test holds the two to the same description.
+- **Visible sets.** In a battle the vehicles keep turning, so about 3.5 visible sets a pass were made ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)), and each walked its layer and removed the hidden voxels again: about 27% of the present. The walk of a layer is now kept by its model key after the first set made from it, up to 4,194,304 voxels in all, and forgotten when the model texture is emptied.
+
+Thread processor cycles a draw from frame 1,400 to 4,000, one run of the sampling build before and after the two changes (millions):
+
+| | `draw.total` | `draw.objects` | `present.total` |
+|---|---:|---:|---:|
+| Before | 38.0 | 11.0 | 12.9 |
+| After | 24.6 | 9.0 | 8.2 |
+
+In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games, and its two runs differed by more than a factor of two in logic time, so it compares nothing.
+
+What is left there, in the order of the time it would save: an ion blast (`IonBlastClass::Draw_It`) writes into the locked map view itself, so the ten or so passes it shows in still fall back; making a visible set (`Gpu_Voxel_Visible`) is about 9% of the present; the frame compare is about 8%.
+
+The co-op map `coop_awither` is light at this view: a draw takes about 2.0 ms and the game holds its 45 frames a second.
+
+### What is left in a present
+
+After the changes the present of ETOTAL spends about half its time in bgfx and Direct3D: a pass makes about 400 draw calls for its voxel blits, one for each blit, and each sets its own textures and uniforms. Several body blits could share a draw, since each layer already carries its own depth slice; the blit's own values (`u_blit`) would have to become per-layer rows in `vs_voxelscene.sc` and `fs_voxelscene.sc`. A shadow blit takes a stencil value of its own so that it darkens a pixel once, so shadows can share a draw only where their rectangles do not touch. We did not start this.
+
+Smaller costs that remain: ordering the blits (`Gpu_Blit_Order`, about 4% of the present), the vertices of the blit quads (about 630 KB written and copied a pass, a quad for every blit including the voxel blits that draw none), and comparing every table of the translator stacks with its source once a pass (about 2%).
 
 ## The object walk on a large Mental Omega mission
 
