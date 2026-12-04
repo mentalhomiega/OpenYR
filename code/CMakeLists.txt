@@ -136,6 +136,12 @@ set(OPENTS_COMPILE_OPTIONS
     >
 )
 
+if(OPENTS_WHOLE_PROGRAM)
+    # /GL leaves the code generation, and with it the cross-file inlining, to the link.
+    list(APPEND OPENTS_COMPILE_OPTIONS $<$<CONFIG:Release>:/GL>)
+    string(APPEND CMAKE_STATIC_LINKER_FLAGS_RELEASE " /LTCG")
+endif()
+
 target_compile_options(OpenTS PRIVATE ${OPENTS_COMPILE_OPTIONS})
 
 #
@@ -277,6 +283,36 @@ if(MSVC)
         "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/sun.manifest"
         /MANIFEST:EMBED
     )
+endif()
+
+if(OPENTS_WHOLE_PROGRAM)
+    target_link_options(OpenTS PRIVATE $<$<CONFIG:Release>:/LTCG>)
+    if(OPENTS_PGO STREQUAL "INSTRUMENT")
+        get_filename_component(OPENTS_PGO_DIR "${OPENTS_PGO_DATA}" DIRECTORY)
+        file(MAKE_DIRECTORY "${OPENTS_PGO_DIR}")
+        target_link_options(OpenTS PRIVATE "$<$<CONFIG:Release>:/GENPROFILE:PGD=${OPENTS_PGO_DATA}>")
+        # The instrumented game loads the profiling runtime of its own platform, which the
+        # toolset keeps beside the compiler that is hosted on that platform.
+        get_filename_component(OPENTS_TOOLSET_BIN "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        get_filename_component(OPENTS_TOOLSET_BIN "${OPENTS_TOOLSET_BIN}/../.." ABSOLUTE)
+        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(OPENTS_PGO_RUNTIME "${OPENTS_TOOLSET_BIN}/Hostx64/x64/pgort140.dll")
+        else()
+            set(OPENTS_PGO_RUNTIME "${OPENTS_TOOLSET_BIN}/Hostx86/x86/pgort140.dll")
+        endif()
+        add_custom_command(TARGET OpenTS POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${OPENTS_PGO_RUNTIME}" "$<TARGET_FILE_DIR:OpenTS>"
+            VERBATIM
+        )
+    elseif(OPENTS_PGO STREQUAL "OPTIMIZE")
+        if(NOT EXISTS "${OPENTS_PGO_DATA}")
+            message(FATAL_ERROR
+                "OPENTS_PGO=OPTIMIZE needs the profile database ${OPENTS_PGO_DATA}. "
+                "Build with OPENTS_PGO=INSTRUMENT and play the training scenes first.")
+        endif()
+        target_link_options(OpenTS PRIVATE "$<$<CONFIG:Release>:/USEPROFILE:PGD=${OPENTS_PGO_DATA}>")
+    endif()
 endif()
 
 #

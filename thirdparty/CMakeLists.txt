@@ -9,6 +9,13 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/bgfx.cmake/CMakeLists.txt")
         "  git submodule update --init --recursive")
 endif()
 
+# The libraries the game links are compiled for link-time code generation with it.
+if(OPENTS_WHOLE_PROGRAM)
+    string(APPEND CMAKE_C_FLAGS_RELEASE " /GL")
+    string(APPEND CMAKE_CXX_FLAGS_RELEASE " /GL")
+    string(APPEND CMAKE_STATIC_LINKER_FLAGS_RELEASE " /LTCG")
+endif()
+
 # bgfx builds shader and texture tools by default; the engine ships neither.
 set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)

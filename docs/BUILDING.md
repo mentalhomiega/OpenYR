@@ -26,19 +26,26 @@ a Windows SDK, and CMake 3.23 or newer. Git for Windows is needed to clone the
 repository and initialize its dependencies, but not to compile a complete
 source tree.
 
-### Save and network compatibility between the platforms
+### Differences between the platforms
 
-A save records pointer identities at a fixed width, but the members and raw
-structures around them travel at the build's own widths, so a `Win32` build and
-an `x64` build do not read each other's saves. Their network packets differ for
-the same reason.
+The `x64` build is the one we package for play ([Packaging](#packaging-a-play-build)). The two builds differ in
+three ways that a player can meet:
 
-Nothing detects this. The packed version stamp that saves and network packets
-carry records the version, not the pointer width, so a build of either platform
-accepts the other's save and admits it to a network game, and the result is a
-failed load or a desync rather than a refusal. Until the stamp distinguishes
-them, keep a saved game with the platform that wrote it, and play a network
-game with peers running the same platform.
+- **Movies.** The `x64` build plays no Bink movie. The game plays `.BIK` files through the player's own
+  `BINKW32.DLL`, which is a 32-bit library that a 64-bit process cannot load. The log then has
+  `BINK BINKW32.DLL not found; Bink movies cannot play`, and the game goes on without the movie.
+- **Network games.** Play a network game with every player on the same platform. Each build repeats its own games
+  exactly, but the two do not compute the same game: the flight of homing projectiles differs in the last bits of
+  its double-precision math, which we put down to the two C runtimes' math functions, and the difference grows. In our runs a 32-bit and a 64-bit copy stayed in sync through
+  two skirmishes of 5,203 and 6,654 game frames, and the two builds' state hashes on a large Mental Omega mission were
+  equal to frame 5,555 and different from frame 5,556. The build id that the built-in CnCNet lobby announces names
+  the platform. The packed version stamp in network packets does not, so a game started another way admits both.
+- **Replays.** A replay records the platform that wrote it. Play it back with that platform for the same reason.
+
+Saves are not tied to the platform. A save holds each pointer as a four-byte identity
+([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks a 32-bit and a 64-bit build each loaded the other's save of a
+stock skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was
+saved. Only those two saves were checked.
 
 ## Dependencies
 
@@ -136,6 +143,73 @@ debugger settings and defaults to `Run/`. The data directory is only read from.
 Saved games, logs, and crash reports go to the user directory, which defaults to
 the executable's own directory, so a build writes beside itself unless
 `-USERDIR=` says otherwise.
+
+## Packaging a play build
+
+`scripts/package_modern.ps1` in the workspace and `scripts/package_gedo_mp.ps1` package a build that already exists.
+Both take the 64-bit build by default:
+
+| Switch | Build output folder that is packaged |
+| --- | --- |
+| none, or `-Arch x64` | `build-<Build>-x64\bin\Release` |
+| `-Arch x86` | `build-<Build>\bin\Release`, the 32-bit build |
+| `-BinDir <folder>` | That folder; its programs must still be of the `-Arch` platform |
+
+`<Build>` is the `-Build` name, `modern` by default. The package's file names are the same for both platforms. The
+scripts read the platform of `Game.exe`, `Language.dll` and, for the setup package, `OpenYR.exe` and
+`OpenYR-Setup.exe` from each file's header and stop without writing a package when one is of the other platform, so
+build the `OpenTS`, `Language`, `OpenYRSetup` and `OpenYRLauncher` targets in the same build directory. A 64-bit
+package needs 64-bit Windows.
+
+## Whole-program and profile-guided builds
+
+Two CMake options change how the Release game is optimised. Both are off by default, and a build without them
+compiles and links with the same flags as before. They need the MSVC compiler and apply to `Game.exe` and the
+static libraries it links; Debug builds, the tests and the tools are unchanged. Use a build directory of its own,
+since every object file is compiled differently.
+
+| Option | Effect on the Release game |
+| --- | --- |
+| `-DOPENTS_LTO=ON` | Compiles with `/GL` and links with `/LTCG`, so the linker generates the code and inlines across source files |
+| `-DOPENTS_PGO=INSTRUMENT` | As `OPENTS_LTO`, and links a game that counts how it runs (`/GENPROFILE`) |
+| `-DOPENTS_PGO=OPTIMIZE` | As `OPENTS_LTO`, and links with the counts in the profile database (`/USEPROFILE`) |
+| `-DOPENTS_PGO_DATA=<file>` | The profile database. The default is `<build directory>/bin/Release/Game.pgd`, beside the game |
+
+The floating-point flags (`/arch:SSE2 /fp:precise`) are the same in all of them.
+
+A link-time optimised build:
+
+```powershell
+cmake -S . -B build/lto -G "Visual Studio 17 2022" -A Win32 -DOPENTS_LTO=ON
+cmake --build build/lto --config Release --target OpenTS
+```
+
+A profile-guided build takes two links of the same objects with a training run between them:
+
+```powershell
+cmake -S . -B build/pgo -G "Visual Studio 17 2022" -A Win32 -DOPENTS_PGO=INSTRUMENT
+cmake --build build/pgo --config Release --target OpenTS
+# Play the training scenes with build\pgo\bin\Release\Game.exe and let each game exit normally.
+cmake build/pgo -DOPENTS_PGO=OPTIMIZE
+cmake --build build/pgo --config Release --target OpenTS
+```
+
+The instrumented game runs several times slower than a Release build and loads `pgort140.dll`, which the build
+copies beside it from the compiler's folder. Each game that exits normally writes one `Game!<n>.pgc` file into
+the folder it ran in; a game that is killed writes none. The `OPTIMIZE` link merges every `.pgc` file that is
+beside the profile database into it. A game run from the build's output directory writes them there; move the
+files of a copy that ran elsewhere beside the database first. Delete `Game.pgd` and the `.pgc` files before a
+new `INSTRUMENT` build to start from an empty profile. The `OPTIMIZE` configuration stops with an error when the
+database does not exist.
+
+The instrumented game takes several seconds to write its counts when it exits, so the hang watchdog can log a
+report at that point. The report does not affect the profile.
+
+The profile describes the objects it was recorded with. After a source change, repeat all three steps.
+
+The profile decides what the build is fast at, so record it on the scenes that matter and keep the list with the
+build. [PERFORMANCE.md](PERFORMANCE.md#build-variants) gives the training scenes we used and what each variant
+measured. The release packages are plain Release builds.
 
 ## The setup program
 
@@ -241,7 +315,7 @@ each. Saves and network peers reject a different number. Builds within one
 release cycle, including prereleases, share it, but their saves, replays, and
 network sessions may still be incompatible. The stamp does not record the
 target platform; see
-[Save and network compatibility between the platforms](#save-and-network-compatibility-between-the-platforms).
+[Differences between the platforms](#differences-between-the-platforms).
 
 The version resources in `Game.exe` and `Language.dll`, the title screen,
 version dialog, crash report, and debug log banner all read these headers. A
