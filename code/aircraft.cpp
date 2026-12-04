@@ -2139,6 +2139,9 @@ bool AircraftClass::Can_Tote(UnitClass const * unit) const
 	if (!type->IsTotable) {
 		return(false);
 	}
+	if (Are_Ares_Rules() && unit->ParasiteEatingMe != NULL) {
+		return(false);
+	}
 	if (Class->CarryallSizeLimit >= 0 && type->Size > Class->CarryallSizeLimit) {
 		return(false);
 	}

@@ -1,0 +1,17 @@
+; Carryalls and parasites (Ares) with the overlay ares-carryall-parasite.ini. The player's Intruder (ORCA), a carryall here, is probed over
+; two of the player's Soviet vehicles. A computer Terror Drone is sent into the one at 60,36 and sits inside it by frame 120.
+; Expected action lines: over 62,36 (clean) Tote before and after; over 60,36 Tote at frame 50 (no drone yet) and Select (not Tote) at frame 150 (drone inside).
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-carryall-parasite.txt -Seconds 60 -Filter "AUTOTEST   action|AUTOTEST   parasite|Exception"
+10 rules ares-carryall-parasite.ini
+30 command CenterBase
+35 reveal
+40 own ORCA 56 36
+41 own FV 60 36
+42 own FV 62 36
+50 action ORCA 60 36
+51 action ORCA 62 36
+60 enemy DRON 60 41
+70 enemystrike DRON 60 36
+150 action ORCA 60 36
+151 action ORCA 62 36
+200 quit
