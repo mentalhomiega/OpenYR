@@ -710,7 +710,7 @@ class BuildingClass : public TechnoClass
 		bool Can_Be_Occupied_By(InfantryClass const * infantry) const;
 		bool Can_Occupy_Fire(void) const;
 		void Occupy(InfantryClass * infantry);
-		void Eject_Occupants(bool const keep_unplaced = false);
+		void Eject_Occupants(bool const keep_unplaced = false, bool const hunt = false);
 		void Kill_Occupants(TechnoClass * assaulter);
 		bool Pass_Damage_To_Occupant(int damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass * sourcehouse);
 		void Grind(FootClass * object);
@@ -844,6 +844,7 @@ class BuildingClass : public TechnoClass
 		bool Is_Damaged_Art(void) const;
 		std::vector<InfantryClass *> Take_Occupants(void);
 		bool Place_Beside_Structure(FootClass * who, SpeedType speed, bool keep_unplaced);
+		Cell Occupant_Exit_Cell(InfantryClass const * walker, bool keep_unplaced) const;
 		struct CapturedDocker {
 			TechnoClass * object;
 			bool tethered;

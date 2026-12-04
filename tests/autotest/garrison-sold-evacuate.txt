@@ -1,0 +1,22 @@
+; Three soldiers (E1) inside a Battle Bunker (NABNKR) the player owns, which is then sold. Expected, from gamemd's
+; BuildingClass::Mission_Selling (0x449C30), which runs FUN_00457DE0 with its keep flag set when the structure has occupants:
+; the soldiers come out on the first enterable cell of the ring around the foundation, last occupant first, each with no target,
+; and scatter away from the structure's centre. All three survive. The SOLDIER lines show them in limbo up to the sale, then on
+; a cell next to the bunker, on Move, then on Guard a few cells away.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/garrison-sold-evacuate.txt -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST *(soldierwatch|SOLDIER|occupy|sell)|AUTOTEST   garrison NABNKR|Exception"
+; Script lines must be in frame order, because the engine waits at each line until its frame.
+30 command CenterBase
+35 reveal
+40 own NABNKR 60 40
+50 own E1 54 40
+51 own E1 54 41
+52 own E1 54 42
+60 view 60 40
+100 occupy E1 60 40
+101 occupy E1 60 40
+102 occupy E1 60 40
+110 garrisons
+119 soldierwatch E1
+120 sell 60 40
+300 garrisons
+310 quit

@@ -10368,6 +10368,12 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 	Mark(MARK_CHANGE);
 	IsToDisplay = true;
 
+	// A human player's soldier has done what an order to enter a garrison asked, so its search for one ends (0x5229F4).
+	if (infantry->House->Is_Human_Player()) {
+		infantry->IsToEnterBattleBunker = false;
+		infantry->IsToGarrisonStructure = false;
+	}
+
 	// The player's first soldier inside is announced (0x5229C1).
 	if (Occupants.Count() == 1 && infantry->House->Is_Player_Control()) {
 		Speak_Eva("EVA_StructureGarrisoned");
@@ -10840,25 +10846,96 @@ std::vector<InfantryClass *> BuildingClass::Take_Occupants(void)
 
 
 /// <summary>
-/// Puts every occupant back on the map next to the structure, as gamemd's FUN_00457DE0 does
-/// when a garrison is emptied, sold or destroyed. An occupant with no room to stand is removed
-/// from the game, unless keep_unplaced is set; then it is placed on the structure's centre.
+/// Finds the cell an emptied garrison steps out on, as gamemd's FUN_00457DE0 does. It walks the ring of cells
+/// around the foundation and takes the first one the first occupant could enter: up the right side from the
+/// bottom corner to the row above the structure, then left along the bottom, right along the top and down
+/// the left side. With keep_unplaced set, a full ring gives the structure's bottom right cell.
 /// </summary>
-void BuildingClass::Eject_Occupants(bool const keep_unplaced)
+/// <returns>Cell; The cell to place the occupants on, or CELL_NONE when the ring is full and keep_unplaced is not set.</returns>
+Cell BuildingClass::Occupant_Exit_Cell(InfantryClass const * walker, bool keep_unplaced) const
+{
+	Cell const origin = Get_Cell();
+	int const width = Class->Width();
+	int const height = Class->Height(0);
+
+	auto const free_cell = [&](int x, int y) {
+		if (x < 0 || y < 0 || x >= MAP_CELL_W || y >= MAP_CELL_H) {
+			return(false);
+		}
+		Cell const cell(x, y);
+		return(Map.Is_Valid(cell) && walker->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, true) == MOVE_OK);
+	};
+
+	for (int y = origin.Y + height; y >= origin.Y - 1; y--) {
+		if (free_cell(origin.X + width, y)) {
+			return(Cell(origin.X + width, y));
+		}
+	}
+	for (int x = origin.X + width - 1; x >= origin.X - 1; x--) {
+		if (free_cell(x, origin.Y + height)) {
+			return(Cell(x, origin.Y + height));
+		}
+	}
+	for (int x = origin.X; x <= origin.X + width; x++) {
+		if (free_cell(x, origin.Y - 1)) {
+			return(Cell(x, origin.Y - 1));
+		}
+	}
+	for (int y = origin.Y; y <= origin.Y + height; y++) {
+		if (free_cell(origin.X - 1, y)) {
+			return(Cell(origin.X - 1, y));
+		}
+	}
+	return(keep_unplaced ? Cell(origin.X + width - 1, origin.Y + height - 1) : Cell(CELL_NONE));
+}
+
+
+/// <summary>
+/// Puts every occupant back on the map beside the structure and sends it walking away from it, as gamemd's
+/// FUN_00457DE0 does when a garrison is emptied, sold or destroyed. The last occupant in is placed first,
+/// facing north, with no target. A human player's soldier forgets any order to enter another garrison, and each
+/// soldier scatters away from the structure's centre. When no cell on the ring around the structure is free, every
+/// occupant is removed from the game, unless keep_unplaced is set; then they are placed on its bottom right cell. With hunt set, each
+/// soldier also leaves its team and takes the Hunt mission, as the all to hunt order of a house does.
+/// </summary>
+void BuildingClass::Eject_Occupants(bool const keep_unplaced, bool const hunt)
 {
 	FiringOccupantIndex = 0;
 	if (Occupants.Count() == 0) {
 		return;
 	}
 
-	std::vector<InfantryClass *> occupants = Take_Occupants();
+	Cell const exit = Occupant_Exit_Cell(Occupants[0], keep_unplaced);
+	if (exit == CELL_NONE) {
+		Kill_Occupants(NULL);
+		return;
+	}
 
-	for (InfantryClass * occupant : occupants) {
-		bool placed = Place_Beside_Structure(occupant, occupant->Class->Speed, keep_unplaced);
-		if (placed) {
-			occupant->Enter_Idle_Mode();
-		} else {
-			delete occupant;
+	std::vector<InfantryClass *> occupants = Take_Occupants();
+	Coord const centre = Center_Coord();
+
+	for (int index = (int)occupants.size() - 1; index >= 0; index--) {
+		InfantryClass * occupant = occupants[index];
+		bool placed;
+		{
+			ScenarioInitScope const scope;
+			placed = occupant->Unlimbo(Map[exit].Center_Coord(), DIR_N);
+		}
+		if (!placed) {
+			occupant->Delete_Me();
+			continue;
+		}
+		if (occupant->House->Is_Human_Player()) {
+			occupant->IsToEnterBattleBunker = false;
+			occupant->IsToGarrisonStructure = false;
+		}
+		occupant->Assign_Target(NULL);
+		occupant->Scatter(centre, true, true);
+		if (hunt) {
+			if (occupant->Team != NULL) {
+				occupant->Team->Remove(occupant);
+			}
+			occupant->Assign_Mission(MISSION_HUNT);
 		}
 	}
 	Mark(MARK_CHANGE);
@@ -10873,7 +10950,7 @@ void BuildingClass::Eject_Occupants(bool const keep_unplaced)
 void BuildingClass::Kill_Occupants(TechnoClass * assaulter)
 {
 	FiringOccupantIndex = 0;
-	WeaponTypeClass const * weapon = assaulter->Get_Primary_Weapon();
+	WeaponTypeClass const * weapon = assaulter != NULL ? assaulter->Get_Primary_Weapon() : NULL;
 
 	std::vector<InfantryClass *> occupants = Take_Occupants();
 
@@ -10885,7 +10962,9 @@ void BuildingClass::Kill_Occupants(TechnoClass * assaulter)
 			AnimClass * anim = new AnimClass(weapon->AssaultAnim, coord);
 			anim->ZAdjust = -200;
 		}
-		occupant->Record_The_Kill(assaulter);
+		if (assaulter != NULL) {
+			occupant->Record_The_Kill(assaulter);
+		}
 		occupant->Delete_Me();
 	}
 	Mark(MARK_CHANGE);
