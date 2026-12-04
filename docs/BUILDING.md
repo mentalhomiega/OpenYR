@@ -26,19 +26,26 @@ a Windows SDK, and CMake 3.23 or newer. Git for Windows is needed to clone the
 repository and initialize its dependencies, but not to compile a complete
 source tree.
 
-### Save and network compatibility between the platforms
+### Differences between the platforms
 
-A save records pointer identities at a fixed width, but the members and raw
-structures around them travel at the build's own widths, so a `Win32` build and
-an `x64` build do not read each other's saves. Their network packets differ for
-the same reason.
+The `x64` build is the one we package for play ([Packaging](#packaging-a-play-build)). The two builds differ in
+three ways that a player can meet:
 
-Nothing detects this. The packed version stamp that saves and network packets
-carry records the version, not the pointer width, so a build of either platform
-accepts the other's save and admits it to a network game, and the result is a
-failed load or a desync rather than a refusal. Until the stamp distinguishes
-them, keep a saved game with the platform that wrote it, and play a network
-game with peers running the same platform.
+- **Movies.** The `x64` build plays no Bink movie. The game plays `.BIK` files through the player's own
+  `BINKW32.DLL`, which is a 32-bit library that a 64-bit process cannot load. The log then has
+  `BINK BINKW32.DLL not found; Bink movies cannot play`, and the game goes on without the movie.
+- **Network games.** Play a network game with every player on the same platform. Each build repeats its own games
+  exactly, but the two do not compute the same game: the C runtime's math functions round some results differently,
+  which first changes the flight of homing projectiles. In our runs a 32-bit and a 64-bit copy stayed in sync through
+  two skirmishes of 5,203 and 6,654 game frames, and the two builds' state hashes on a large Mental Omega mission were
+  equal to frame 5,555 and different from frame 5,556. The build id that the built-in CnCNet lobby announces names
+  the platform. The packed version stamp in network packets does not, so a game started another way admits both.
+- **Replays.** A replay records the platform that wrote it. Play it back with that platform for the same reason.
+
+Saves are not tied to the platform. A save holds each pointer as a four-byte identity
+([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks a 32-bit and a 64-bit build each loaded the other's save of a
+stock skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was
+saved. Only those two saves were checked.
 
 ## Dependencies
 
@@ -136,6 +143,23 @@ debugger settings and defaults to `Run/`. The data directory is only read from.
 Saved games, logs, and crash reports go to the user directory, which defaults to
 the executable's own directory, so a build writes beside itself unless
 `-USERDIR=` says otherwise.
+
+## Packaging a play build
+
+`scripts/package_modern.ps1` in the workspace and `scripts/package_gedo_mp.ps1` package a build that already exists.
+Both take the 64-bit build by default:
+
+| Switch | Build output folder that is packaged |
+| --- | --- |
+| none, or `-Arch x64` | `build-<Build>-x64\bin\Release` |
+| `-Arch x86` | `build-<Build>\bin\Release`, the 32-bit build |
+| `-BinDir <folder>` | That folder; its programs must still be of the `-Arch` platform |
+
+`<Build>` is the `-Build` name, `modern` by default. The package's file names are the same for both platforms. The
+scripts read the platform of `Game.exe`, `Language.dll` and, for the setup package, `OpenYR.exe` and
+`OpenYR-Setup.exe` from each file's header and stop without writing a package when one is of the other platform, so
+build the `OpenTS`, `Language`, `OpenYRSetup` and `OpenYRLauncher` targets in the same build directory. A 64-bit
+package needs 64-bit Windows.
 
 ## Whole-program and profile-guided builds
 
@@ -291,7 +315,7 @@ each. Saves and network peers reject a different number. Builds within one
 release cycle, including prereleases, share it, but their saves, replays, and
 network sessions may still be incompatible. The stamp does not record the
 target platform; see
-[Save and network compatibility between the platforms](#save-and-network-compatibility-between-the-platforms).
+[Differences between the platforms](#differences-between-the-platforms).
 
 The version resources in `Game.exe` and `Language.dll`, the title screen,
 version dialog, crash report, and debug log banner all read these headers. A
