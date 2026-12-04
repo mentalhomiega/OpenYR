@@ -11691,13 +11691,10 @@ bool TechnoClass::Can_Opportunity_Fire(void)
 		return(false);
 	}
 	// A BalloonHover soldier that has flown to its destination hovers on its move order, and scans from there whether or
-	// not its type has OpportunityFire (gamemd 0x709290 tests that its destination is the cell it is over). A Rocketeer
+	// not its type has OpportunityFire once its destination is the cell it is over (gamemd 0x709290). A Rocketeer
 	// idles this way; a Kirov or Siege Chopper takes the same test in gamemd, but we keep them on their move order.
-	if (Mission == MISSION_MOVE && RTTI == RTTI_INFANTRY && TClass->IsBalloonHover) {
-		FootClass const * foot = static_cast<FootClass const *>(this);
-		if (foot->NavCom == NULL && foot->Locomotion != NULL && foot->Locomotion->Is_Moving() && !foot->Locomotion->Is_Moving_Now()) {
-			return(true);
-		}
+	if (Mission == MISSION_MOVE && RTTI == RTTI_INFANTRY && TClass->IsBalloonHover && static_cast<FootClass const *>(this)->NavCom == &Map[Get_Cell()]) {
+		return(true);
 	}
 	if (Mission == MISSION_GUARD) {
 		if (!TClass->IsCanPassiveAquireGuard) {

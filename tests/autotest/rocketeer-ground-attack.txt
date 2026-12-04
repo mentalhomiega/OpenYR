@@ -1,0 +1,20 @@
+; A Rocketeer (JUMPJET, HoverAttack=yes) standing on the ground is ordered to attack an enemy infantryman 3 cells away. FootClass::Mission_Attack
+; (0x4D4DC0) sends a grounded HoverAttack object to the cell TechnoClass::NearbyLocation (0x703590) gives, so that it takes off and fights from
+; the air. A Lunar soldier (LUNR) on guard gets an enemy in range by itself (FootClass::Mission_Guard, 0x4D5070, takes the same lift-off).
+; The sample lines give each soldier's position (z is 500 above the ground once airborne) and mission (1 Attack, 2 Move, 5 Guard).
+; Expected: the Rocketeer climbs from frame 62 and flies to 59,30, the cell beside it, and kills the infantryman from the air; the Lunar
+; soldier (also HoverAttack=yes) climbs once the second infantryman is in range (frame 200 on) and flies to 59,40. Before the fix
+; neither took off, since the lift-off tested the height above sea level instead of above the ground, and the Rocketeer died on the ground.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/rocketeer-ground-attack.txt -Map XMP29U2.MAP -Seconds 120 -Filter "AUTOTEST (sample|  where)|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit JUMPJET 60 30
+41 grantunit LUNR 60 40
+50 sample JUMPJET 10
+50 sample LUNR 10
+60 enemy E1 63 30
+61 strike JUMPJET 63 30
+200 enemy E1 63 40
+400 where JUMPJET
+400 where LUNR
+401 quit
