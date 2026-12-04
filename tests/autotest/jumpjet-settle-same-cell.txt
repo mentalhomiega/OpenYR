@@ -3,6 +3,7 @@
 ; jump jet that arrives on a cell another jump jet has claimed picks one of the eight neighbours at random
 ; (RandomRanged 0..7) and flies there (JumpjetLocomotionClass arrival code, 0x54BFF0 and 0x54BA30). So once both
 ; have settled they should stand on different cells. The where lines give each Rocketeer's cell.
+; The 10-cell trip is short enough that the Rocketeers walk (InfantryClass::Should_JumpJet_Fly flies only at 12 cells or more), so they share the cell as walking infantry do; jumpjet-settle-four.txt covers the flown case.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent14 -Script tests/autotest/jumpjet-settle-same-cell.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST   where|Exception"
 30 command CenterBase
 35 reveal
