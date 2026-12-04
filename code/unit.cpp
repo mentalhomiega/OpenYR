@@ -163,6 +163,7 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "tactical.h"
+#include "teleport.h"
 #include "tag.h"
 #include "tagtype.h"
 #include "jumpjet.h"
@@ -4485,6 +4486,10 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				if (Class->IsToVeinHarvest) {
 					ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				} else {
+					// gamemd (0x73E828) drops the order of a unit with a teleport locomotor before it looks for ore.
+					if (Locomotor_As<TeleportLocomotionClass const>(Locomotion.get()) != NULL && NavCom != NULL) {
+						Assign_Destination(NULL);
+					}
 					ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				}
 				if (ok) {
