@@ -1,0 +1,17 @@
+; A structure whose centre lies outside the playable map area cannot be garrisoned (BuildingClass::CanBeOccupiedBy 0x457CE0 tests
+; MapClass::IsWithinUsableArea 0x5785F0 on the structure's centre). XMP29U2.MAP has LocalSize 2,4,56,50: a cell lies inside the
+; usable area when x+y is 69 or more, among other bounds. The house placed at 30,35 has its centre outside the
+; area; the one at 40,46 lies inside it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/garrison-outside-map.txt -Seconds 80 -Filter "AUTOTEST   action|AUTOTEST   garrison CAHSE02|AUTOTEST neutral|Exception"
+; Expected: "action E2 on CAHSE02" is not Capture for the house at 30,35 and is Capture for the one at 40,46. At frame 900 the house
+; at 30,35 holds 0/5 and the one at 40,46 holds 1/5. Before the fix both actions were Capture.
+30 reveal
+32 neutral CAHSE02 30 35
+33 neutral CAHSE02 40 46
+40 own E2 35 40
+41 own E2 36 41
+60 action E2 30 35
+70 action E2 40 46
+71 clickon E2 40 46
+900 garrisons
+910 quit
