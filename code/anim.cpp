@@ -2087,7 +2087,8 @@ HousesType AnimClass::Make_Infantry_Owner(AnimTypeClass const * type, HouseClass
 
 
 /// <summary>
-/// The house an owner kind of MakeInfantryOwner or CreateUnit.Owner names, for the three houses the caller knows.
+/// The house an owner kind of MakeInfantryOwner or CreateUnit.Owner names, for the three houses the caller knows. Civilian is
+/// the Civilian side's house (Neutral in stock rules), as no stock house is named Civilian.
 /// </summary>
 HousesType AnimClass::Make_Owner_Of_Kind(int kind, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim)
 {
@@ -2108,7 +2109,7 @@ HousesType AnimClass::Make_Owner_Of_Kind(int kind, HouseClass const * invoker, H
 			chosen = victim;
 			break;
 		case AnimTypeClass::MAKE_OWNER_CIVILIAN:
-			chosen = named("Civilian");
+			chosen = Civilian_House();
 			break;
 		case AnimTypeClass::MAKE_OWNER_SPECIAL:
 			chosen = named("Special");

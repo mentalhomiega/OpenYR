@@ -1,0 +1,15 @@
+; MakeInfantryOwner=civilian on the Genetic Mutator's GENDEATH animation. The mod in tests/autotest/genetic-mutator-civilian/ sets it. No stock house is named
+; Civilian, so the choice must take the Civilian side's house (Neutral in stock rules).
+; Expected: the BRUTE lines after the strike show owner Neutral, where the plain genetic-mutator.txt shows the firing house (Americans). Before the fix a civilian choice named
+; no house and the brutes went to the firing house.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent11 -Script src-agent11/tests/autotest/genetic-mutator-civilian.txt -Mods src-agent11/tests/autotest/genetic-mutator-civilian -Seconds 150 -Filter "AUTOTEST   where|Exception"
+20 own GAPOWR 56 40
+30 spawn E1 52 36
+31 spawn E1 54 44
+32 own E1 50 40
+40 grant GeneticConverterSpecial
+50 where E1
+60 fire GeneticConverterSpecial 52 40
+150 where E1
+200 where BRUTE
+260 quit
