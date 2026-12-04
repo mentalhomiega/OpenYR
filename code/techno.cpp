@@ -6693,9 +6693,9 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 		**	Special guard area mission is possible if both the control and the
 		**	alt keys are held down.
 		*/
-		// An aircraft gets the move order instead, unless it has ExtendedAircraftMissions (TechnoClass::MouseOverObject, 0x7001B0; Phobos).
+		// Only an allied object can be guarded; otherwise, and for an aircraft without ExtendedAircraftMissions, the move order follows (TechnoClass::MouseOverObject, 0x7001A7; Phobos).
 		AircraftClass const * aircraft = As_AircraftClass();
-		bool const can_guard_object = aircraft == NULL || aircraft->Class->Extended_Missions();
+		bool const can_guard_object = House->Is_Ally(object) && (aircraft == NULL || aircraft->Class->Extended_Missions());
 		if (House->Is_Player_Control() && ctrldown && altdown && can_guard_object && Can_Player_Move()) {
 			return(ACTION_GUARD_AREA);
 		}
