@@ -7210,6 +7210,82 @@ static void Findpath_Step(StepType const & step)
 }
 
 
+// entergrid <TypeID> x0 y0 x1 y1 [at x y] [height]: for the first live foot object of that type, whoever owns it, or the
+// one on cell x,y, one line per row of the box: '+' for a cell it can reach by stepping from cell to cell as the regular
+// path search does, with no corridor, no length limit and no bridge decks or tunnels, '.' for one it could enter but
+// cannot reach, otherwise the MoveType number Can_Enter_Cell gives for the cell on its own. With "height" each row is
+// followed by the cells' heights.
+static void Enter_Grid_Step(StepType const & step)
+{
+	bool heights = false;
+	Cell at = CELL_NONE;
+	for (std::size_t word = 7; word < step.Words.size(); word++) {
+		if (step.Words[word] == "height") {
+			heights = true;
+		} else if (step.Words[word] == "at") {
+			at = Cell(Number(step.Words, word + 1, 0), Number(step.Words, word + 2, 0));
+			word += 2;
+		}
+	}
+	FootClass * foot = NULL;
+	For_Technos(
+		[&](TechnoClass const * techno) {return(foot == NULL && techno->Is_Foot() && !techno->IsInLimbo && Is_Techno_Named(techno, step.Argument) && (at == CELL_NONE || techno->Get_Cell() == at));},
+		[&](TechnoClass * techno) {foot = static_cast<FootClass *>(techno);});
+	if (foot == NULL) {
+		DebugString("AUTOTEST   entergrid %s: none\n", step.Argument.c_str());
+		return;
+	}
+	std::vector<bool> reached(MAP_CELL_TOTAL, false);
+	std::vector<Cell> open;
+	open.push_back(foot->Get_Cell());
+	reached[foot->Get_Cell().X + MAP_CELL_W * foot->Get_Cell().Y] = true;
+	while (!open.empty()) {
+		Cell const from = open.back();
+		open.pop_back();
+		CellClass const & fromcell = Map[from];
+		for (int facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
+			FacingType const face = (FacingType)facing;
+			Cell const to = Adjacent_Cell(from, face);
+			if (!Map.Is_Valid(to) || !Map.In_Local_Radar(to) || reached[to.X + MAP_CELL_W * to.Y]) {
+				continue;
+			}
+			if (foot->Can_Enter_Cell(&Map[to], face, fromcell.Height, &fromcell) < MOVE_NO) {
+				reached[to.X + MAP_CELL_W * to.Y] = true;
+				open.push_back(to);
+			}
+		}
+	}
+	int const x0 = step.X;
+	int const y0 = Number(step.Words, 4, 0);
+	int const x1 = Number(step.Words, 5, 0);
+	int const y1 = Number(step.Words, 6, 0);
+	DebugString("AUTOTEST   entergrid %s of %s at %d,%d x %d..%d\n", foot->TClass->Name(), foot->House->Class->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, x0, x1);
+	for (int y = y0; y <= y1; y++) {
+		std::string row;
+		for (int x = x0; x <= x1; x++) {
+			Cell const cell(x, y);
+			if (!Map.Is_Valid(cell)) {
+				row += ' ';
+			} else if (reached[x + MAP_CELL_W * y]) {
+				row += '+';
+			} else {
+				MoveType const move = foot->Can_Enter_Cell(&Map[cell]);
+				row += move == MOVE_OK ? '.' : (char)('0' + move);
+			}
+		}
+		DebugString("AUTOTEST   entergrid %3d %s\n", y, row.c_str());
+		if (heights) {
+			std::string levels;
+			for (int x = x0; x <= x1; x++) {
+				Cell const cell(x, y);
+				levels += Map.Is_Valid(cell) ? "0123456789abcdefghijklmnopqrstuv"[Map[cell].Height & 31] : ' ';
+			}
+			DebugString("AUTOTEST   entergrid %3d %s height\n", y, levels.c_str());
+		}
+	}
+}
+
+
 // where <TypeID>: each object of that type, whoever owns it, with its cell, mission, destination and target.
 static void Where_Step(StepType const & step)
 {
@@ -9880,6 +9956,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"place", Place_Step},
 		{"placeat", Placeat_Step},
 		{"findpath", Findpath_Step},
+		{"entergrid", Enter_Grid_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
 		{"order", [](StepType const & step) {Order(step.Argument, step.X, step.Y);}},
 		{"cmove", [](StepType const & step) {Computer_Move(step.Argument, step.X, step.Y);}},
