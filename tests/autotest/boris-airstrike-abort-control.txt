@@ -1,15 +1,14 @@
-; Control for boris-airstrike-abort.txt: Boris lives, so the strike runs to the plant. The planes keep
+; Control for boris-airstrike-abort.txt: Boris lives, so the strike runs to the tech building (CATEXS03) at 46,38. The planes keep
 ; their attack mission until the target is destroyed; the only "AUTOTEST airstrike abort" line follows that, with owner lost 0 and no sound,
-; because losing the target structure only recalls the planes.
-; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-abort-control.txt -Country 8 -Width 800 -Height 600 -Seconds 150 -Filter "AUTOTEST   plane|AUTOTEST   count GAPOWR|AUTOTEST airstrike|AUTOTEST   kill|Sound: |Exception"
+; because losing the target structure only recalls the planes. The map has 5 CATEXS03: the count line at 140 gives 5 and the one at 300 gives 4.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-abort-control.txt -Country 8 -Width 800 -Height 600 -Seconds 150 -Filter "AUTOTEST   plane|AUTOTEST   count CATEXS03|AUTOTEST airstrike|AUTOTEST   kill|Sound: |Exception"
 30 view 46 36
 40 grantunit BORIS 44 36
-50 enemy GAPOWR 46 38
 60 sounds 1
 90 strike BORIS 46 38
 110 planes
 130 planes
-140 count GAPOWR
+140 count CATEXS03
 200 planes
-300 count GAPOWR
+300 count CATEXS03
 330 quit

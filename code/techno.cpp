@@ -3808,8 +3808,14 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 	bool const elite = Veterancy.Is_Elite();
 	AircraftTypeClass const * type = elite && TClass->EliteAirstrikeTeamType != NULL ? TClass->EliteAirstrikeTeamType : TClass->AirstrikeTeamType;
 	int const count = elite ? TClass->EliteAirstrikeTeam : TClass->AirstrikeTeam;
-	// While the last strike's planes are out, a new target only redirects those with ammunition left.
+	// While the last strike's planes are out, a new target only redirects those with ammunition left, and planes
+	// with different ammunition are all recalled instead (AirstrikeClass::ResetTarget, 0x41DA20).
 	if (!AirstrikePlanes.empty()) {
+		int const ammo = AirstrikePlanes.front()->Ammo;
+		if (std::any_of(AirstrikePlanes.begin(), AirstrikePlanes.end(), [ammo](AircraftClass const * plane) { return plane->Ammo != ammo; })) {
+			Abort_Airstrike(false);
+			return;
+		}
 		for (AircraftClass * plane : AirstrikePlanes) {
 			if (plane->Ammo > 0 && plane->TarCom != target) {
 				plane->Assign_Target(target);
@@ -3875,9 +3881,9 @@ void TechnoClass::Retire_Airstrike_Planes(void)
 /// If any plane is out of ammunition the whole strike is, then each plane gets the retreat mission
 /// with no target or destination, and the designation on the structure lifts. A designator that is
 /// lost while the strike is out also plays AirstrikeAbortSound to its owner (AirstrikeClass::
-/// InvalidatePointer, 0x41D540) and forgets the planes. Losing the target structure, or the designator
-/// changing or dropping its target, only recalls them, and the recharge then starts when the last
-/// plane has left.
+/// InvalidatePointer, 0x41D540) and forgets the planes. Losing the target structure, the designator
+/// changing or dropping its target, or a new call while the planes have different ammunition only
+/// recalls them, and the recharge then starts when the last plane has left.
 /// </summary>
 /// <param name="owner_lost">Is the designator itself leaving the game?</param>
 void TechnoClass::Abort_Airstrike(bool owner_lost)
@@ -6687,7 +6693,10 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 		**	Special guard area mission is possible if both the control and the
 		**	alt keys are held down.
 		*/
-		if (House->Is_Player_Control() && ctrldown && altdown && Can_Player_Move()) {
+		// An aircraft gets the move order instead, unless it has ExtendedAircraftMissions (TechnoClass::MouseOverObject, 0x7001B0; Phobos).
+		AircraftClass const * aircraft = As_AircraftClass();
+		bool const can_guard_object = aircraft == NULL || aircraft->Class->Extended_Missions();
+		if (House->Is_Player_Control() && ctrldown && altdown && can_guard_object && Can_Player_Move()) {
 			return(ACTION_GUARD_AREA);
 		}
 
