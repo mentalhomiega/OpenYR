@@ -4474,6 +4474,9 @@ void InfantryClass::Firing_AI(void)
 					*/
 					if (Is_JumpJet()) {
 						Do_Action(DO_FIREFLY);
+					} else if (Class->AirstrikeTeam > 0 && (Doing == DO_SECONDARY_FIRE || Doing == DO_SECONDARY_PRONE)) {
+						// A soldier with an airstrike that holds its secondary pose rewinds it, so it launches again (0x52087A).
+						Set_Stage(0);
 					} else {
 						// A secondary weapon plays SecondaryProne when the soldier is prone and the art has it, else SecondaryFire when the
 						// art has that, even if the soldier is prone (InfantryClass 0x5206B0).
