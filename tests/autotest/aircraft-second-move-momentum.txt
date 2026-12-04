@@ -1,0 +1,24 @@
+; Flying aircraft keep their speed on a second move order. A Harrier (ORCA) takes off from the Air Force Command and is
+; sent 40 cells south, then given a new destination while it is still flying at full speed: first one that continues the
+; same way (frame 480) and then one that sends it back north (frame 560). The speed probe logs every frame around each order.
+; gamemd's FlyLocomotionClass::Move_To only sets the destination, and Process eases CurrentSpeed 0.1 a frame towards
+; TargetSpeed, so the current speed must not fall to zero or restart from zero at the orders.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/aircraft-second-move-momentum.txt -Seconds 150 -Filter "AUTOTEST speed|AUTOTEST frame|Exception"
+25 reveal
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAPOWR 56 43
+302 own GAAIRC 60 40
+310 grantunit ORCA 60 45
+320 view 60 50
+335 move ORCA 60 20
+470 speed ORCA 1
+480 log second order continues
+480 move ORCA 62 10
+520 log second order done
+555 log third order reverses
+560 move ORCA 60 40
+620 speed ORCA 0
+630 quit
