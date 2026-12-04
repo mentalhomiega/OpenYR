@@ -7308,9 +7308,10 @@ static void Queued_Step(StepType const & step)
 		[&](TechnoClass const * techno) {return(Is_Techno_Named(techno, step.Argument));},
 		[&](TechnoClass const * techno) {
 			ObjectClass const * queued = techno->NearbyObject;
-			DebugString("AUTOTEST   queued %s cell %d,%d mission %s limbo %d queued-to %s at %d,%d contact %s\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y,
+			DebugString("AUTOTEST   queued %s cell %d,%d mission %s limbo %d queued-to %s at %d,%d contact %s cargo %d archive %s nav %s\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y,
 				MissionClass::Mission_Name(techno->Get_Mission()), (int)techno->IsInLimbo, queued != NULL ? queued->Class_Of()->Name() : "-",
-				queued != NULL ? queued->Get_Cell().X : -1, queued != NULL ? queued->Get_Cell().Y : -1, techno->In_Radio_Contact() ? techno->Contact_With_Whom()->TClass->Name() : "-");
+				queued != NULL ? queued->Get_Cell().X : -1, queued != NULL ? queued->Get_Cell().Y : -1, techno->In_Radio_Contact() ? techno->Contact_With_Whom()->TClass->Name() : "-",
+				techno->Cargo.How_Many(), techno->ArchiveTarget != NULL ? "yes" : "-", techno->Is_Foot() && static_cast<FootClass const *>(techno)->NavCom != NULL ? "yes" : "-");
 		});
 }
 
