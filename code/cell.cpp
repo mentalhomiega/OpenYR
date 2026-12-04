@@ -90,6 +90,7 @@
 #include "abuffer.h"
 #include "anim.h"
 #include "astar.h"
+#include "_astar.h"
 #include "bench.h"
 #include "building.h"
 #include "builtype.h"
@@ -139,6 +140,49 @@
 #include "tube.hh"
 
 #include <algorithm>
+
+// Tells the path search when a cell's terrain, as its cell entry tests read it, has changed.
+struct PathTerrainWatch {
+	CellClass const * Cell;
+	LandType Land;
+	int Height;
+	int Ramp;
+	int Tube;
+	bool UnderBridge;
+	bool Traversable;
+	bool EastWest;
+
+	explicit PathTerrainWatch(CellClass const * cell) :
+		Cell(cell), Land(cell->Land_Type()), Height(cell->Height), Ramp(cell->Ramp), Tube(cell->Tube),
+		UnderBridge(cell->IsUnderBridge), Traversable(cell->IsBridgeTraversable), EastWest(cell->IsBridgeEastWest)
+	{
+	}
+
+	static unsigned Closed_To(LandType land)
+	{
+		unsigned mask = 0;
+		for (int speed = 0; speed < SPEED_COUNT; speed++) {
+			if (Ground[land].Cost[speed] == 0) {
+				mask |= 1u << speed;
+			}
+		}
+		return(mask);
+	}
+
+	~PathTerrainWatch()
+	{
+		unsigned speeds = 0;
+		if (Height != Cell->Height || Ramp != Cell->Ramp || Tube != Cell->Tube || UnderBridge != Cell->IsUnderBridge
+			|| Traversable != Cell->IsBridgeTraversable || EastWest != Cell->IsBridgeEastWest) {
+			speeds = ~0u;
+		} else if (Land != Cell->Land_Type()) {
+			speeds = Closed_To(Land) ^ Closed_To(Cell->Land_Type());
+		}
+		if (speeds != 0) {
+			Search.Note_Terrain_Change(Cell->CellID, speeds);
+		}
+	}
+};
 
 
 
@@ -1233,6 +1277,8 @@ void CellClass::Recalc_Attributes(int cell_height)
 		return;
 	}
 
+	PathTerrainWatch const terrain_watch(this);
+
 	CellZoneStruct * zone = &Map.CellZones[Map.Get_Cell_Zone_Index(CellID)];
 	CellSubzoneStruct * subzone = &Map.CellSubzones[Map.Get_Cell_Zone_Index(CellID)];
 
@@ -1470,6 +1516,8 @@ void CellClass::Destroy_Bridge(void)
 /// bridge down here.</param>
 void CellClass::Set_Under_Bridge(FacingType facing, bool state)
 {
+	Search.Note_Terrain_Change(CellID, ~0u);
+
 	/*
 	 * Preload this deck cell's overlay frame for the bridge orientation. This is
 	 * immediately overwritten by the assignment below, so it is redundant.

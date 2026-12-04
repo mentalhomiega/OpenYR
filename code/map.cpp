@@ -10173,6 +10173,10 @@ bool MapClass::Build_Reachable_Subzones(CellClass * cptr, int subzone_level, Dyn
 
 	int * mzone_table = MZonePassability[foot->TClass->MZone];
 
+	if (Search.Is_Recording()) {
+		Search.Note_Reachable_Start(foot, cptr);
+	}
+
 	while (true) {
 
 		FacingType facing = FACING_N;
@@ -10187,7 +10191,11 @@ bool MapClass::Build_Reachable_Subzones(CellClass * cptr, int subzone_level, Dyn
 			int ay = (dim - 1) & adj->CellID.Y;
 			int adj_subzone = CellSubzones[Get_Cell_Subzone_Index(adj->CellID)].SubzoneID[subzone_level];
 
-			if (foot->Can_Enter_Cell(adj, facing, adj->Height, NULL, true) == MOVE_OK || mzone_table[adj->Passability] != TRAVERSAL_PASSABLE) {
+			MoveType const enter = foot->Can_Enter_Cell(adj, facing, adj->Height, NULL, true);
+			if (Search.Is_Recording()) {
+				Search.Note_Reachable_Probe(foot, adj, facing, adj->Height, enter);
+			}
+			if (enter == MOVE_OK || mzone_table[adj->Passability] != TRAVERSAL_PASSABLE) {
 
 				if (adj_subzone == start_subzone) {
 
