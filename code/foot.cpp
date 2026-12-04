@@ -193,6 +193,10 @@ FootClass::FootClass(HouseClass * house) :
 	WasSinking(false),
 	ChronoArrivalHold(0),
 	AttackMoveFollowers(0),
+	MegaMission(MISSION_NONE),
+	MegaTarget(NULL),
+	MegaDestination(NULL),
+	IsAttackMoveTargetTaken(false),
 	MoveSoundHandle(),
 	IsMoveSoundPlaying(false),
 	MoveSoundDelay(0),
@@ -710,129 +714,6 @@ int FootClass::Do_MISSION_MOVE(void)
 	}
 
 	// A move order scans for no target. Opportunity fire scans on the move in TechnoClass::AI (0x6F9E50).
-	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
-}
-
-
-/// <summary>
-/// Handles the attack-move state machine. The unit travels to its destination, breaks off to engage a
-/// threat it can reach, and resumes travel to the same destination once that target is gone. An attack-move
-/// on an object or a cell has no destination: the unit pursues that target, and takes a threat within reach
-/// first while the target is out of reach (FootClass::UpdateAttackMove, 0x4DF3A0, with MegaTarget).
-/// The AttackMove keys (Phobos, attackmove.cpp) add following, target updates and a delay between scans.
-/// </summary>
-/// <returns>The delay in game frames before this mission should be processed again.</returns>
-int FootClass::Do_MISSION_ATTACK_MOVE(void)
-{
-	enum {
-		ATTACK_MOVE_TRAVEL,		/// travelling; a threat within reach is taken
-		ATTACK_MOVE_ENGAGE,		/// fighting the target until it is gone or out of reach
-		ATTACK_MOVE_PURSUE		/// pursuing the ordered target, kept in ArchiveTarget, and taking a threat within reach on the way
-	};
-
-	// The order's target is kept in ArchiveTarget, which a travelling attack-move leaves empty until it engages.
-	if (Status == ATTACK_MOVE_TRAVEL && ArchiveTarget != NULL) {
-		Status = ATTACK_MOVE_PURSUE;
-	}
-
-	AbstractClass * const destination = Status == ATTACK_MOVE_TRAVEL ? NavCom : (Status == ATTACK_MOVE_ENGAGE ? ArchiveTarget : NULL);
-	if (Attack_Move_Follow(destination, Status == ATTACK_MOVE_PURSUE ? ArchiveTarget : NULL)) {
-		return(1);
-	}
-
-	switch (Status) {
-
-		case ATTACK_MOVE_PURSUE: {
-			AbstractClass * ordered = ArchiveTarget;
-
-			// The ordered target is gone, so the order ends and the unit idles.
-			if (ordered == NULL || (ordered->As_ObjectClass() != NULL && !ordered->As_ObjectClass()->IsActive)) {
-				ArchiveTarget = NULL;
-				Assign_Target(NULL);
-				Enter_Idle_Mode();
-				return(1);
-			}
-
-			if (Is_Unarmed_Attack_Mover()) {
-				End_Attack_Move(NULL, ordered);
-				return(1);
-			}
-			AbstractClass * const better = Attack_Move_Better_Target(ordered);
-			if (better != NULL) {
-				Assign_Target(better);
-			}
-
-			// The unit holds the target while it is within reach. Out of reach, it keeps a threat it took while that stays within reach,
-			// and otherwise scans for another threat within reach and falls back to the ordered target.
-			if (Is_Close_Enough_With_Selected_Weapon(ordered)) {
-				if (TarCom == NULL) {
-					Assign_Target(ordered);
-				}
-			} else if (TarCom == NULL || TarCom == ordered || !Is_Close_Enough_With_Selected_Weapon(TarCom)) {
-				AbstractClass * next = ordered;
-				if (Attack_Move_Scan_Due()) {
-					Perf_Count(PERF_COUNT_SCAN_MISSION);
-					AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-					ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
-					if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
-						next = target;
-					}
-				}
-				if (TarCom != next) {
-					Assign_Target(next);
-				}
-			}
-			if (TarCom != NULL) {
-				Approach_Target();
-			}
-			break;
-		}
-
-		case ATTACK_MOVE_TRAVEL: {
-			if (!Is_Unarmed_Attack_Mover() && Attack_Move_Scan_Due()) {
-				Perf_Count(PERF_COUNT_SCAN_MISSION);
-				AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-				ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
-				if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
-					ArchiveTarget = NavCom;
-					Assign_Destination(NULL);
-					Assign_Target(target);
-					Status = ATTACK_MOVE_ENGAGE;
-					return(1);
-				}
-			}
-			if (NavCom == NULL && !Locomotion->Is_Moving()) {
-				Enter_Idle_Mode();
-				return(1);
-			}
-			break;
-		}
-
-		case ATTACK_MOVE_ENGAGE: {
-			AbstractClass * const better = Attack_Move_Better_Target(NULL);
-			if (better != NULL) {
-				Assign_Target(better);
-			}
-			ObjectClass * optr = (TarCom != NULL) ? TarCom->As_ObjectClass() : NULL;
-			if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
-				Approach_Target();
-				if (TarCom != NULL) {
-					break;
-				}
-			}
-
-			// The target is gone or out of reach, so travel resumes toward the destination the unit had.
-			Assign_Target(NULL);
-			Status = ATTACK_MOVE_TRAVEL;
-			if (ArchiveTarget == NULL) {
-				Enter_Idle_Mode();
-				return(1);
-			}
-			Assign_Destination(ArchiveTarget);
-			ArchiveTarget = NULL;
-			return(1);
-		}
-	}
 	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 }
 
@@ -1725,11 +1606,11 @@ void FootClass::Approach_Target(void)
 
 		// A CanApproachTarget=no object, a magnetron holding its victim, a vehicle in a bunker or a passenger
 		// of an open-topped transport forgets a target out of reach instead of chasing it. An attack order
-		// still chases, as does an attack-move (gamemd runs one as Attack), a human player's area guard and a computer player's hunt
+		// still chases, as do a human player's area guard and a computer player's hunt
 		// (FootClass::ApproachTarget, 0x4D5690).
 		bool const can_approach = TClass->IsCanApproachTarget && LocomotorTarget == NULL && BunkerLinkedItem == NULL && !IsInOpenToppedTransport;
 		if (!inrange && !can_approach) {
-			bool const chase = CurrentMission == MISSION_ATTACK || CurrentMission == MISSION_ATTACK_MOVE
+			bool const chase = CurrentMission == MISSION_ATTACK
 				|| (CurrentMission == MISSION_GUARD_AREA && House->Is_Human_Player())
 				|| (CurrentMission == MISSION_HUNT && !House->Is_Human_Player());
 			if (!chase) {
@@ -2746,6 +2627,9 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 	if (!IsIdle) {
 		IsIdle = true;
 
+		// An attack-move that goes on keeps the object from taking its next planned order (TechnoClass::EnterIdleMode, 0x709A40).
+		bool const attack_moving = Refresh_Mega_Mission();
+
 		if (IsToScatter) {
 			IsToScatter = false;
 			Scatter(COORD_NONE, true);
@@ -2766,10 +2650,12 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 
 		// gamemd queues the next planned order as an event (TechnoClass::TryNextPlanningTokenNode, 0x6385c0), so the order
 		// reaches a unit that is placed on the map (TechnoClass::Unlimbo, 0x6F6E1B) after the order of whatever placed it.
-		if (initial && IsPlanRunning) {
-			IsPlanAdvanceDeferred = true;
-		} else if (Advance_Planned_Order()) {
-			return(true);
+		if (!attack_moving) {
+			if (initial && IsPlanRunning) {
+				IsPlanAdvanceDeferred = true;
+			} else if (Advance_Planned_Order()) {
+				return(true);
+			}
 		}
 
 		if (CurrentMission != MISSION_PATROL || Status == 0) {
@@ -3948,6 +3834,15 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 		ArchiveTarget = NULL;
 	}
 
+	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
+	if (MegaTarget == target) {
+		MegaDestination = target != NULL ? &Map[target->Center_Coord()] : NULL;
+		MegaTarget = NULL;
+	}
+	if (MegaDestination == target) {
+		MegaDestination = NULL;
+	}
+
 	if (SuspendedNavCom == target) {
 		SuspendedNavCom = NULL;
 	}
@@ -4996,6 +4891,10 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsTiberiumCellEntered);
 	stream.Serialize(ChronoArrivalHold);
 	stream.Serialize(AttackMoveFollowers);
+	stream.Serialize(MegaMission);
+	stream.Serialize(MegaTarget);
+	stream.Serialize(MegaDestination);
+	stream.Serialize(IsAttackMoveTargetTaken);
 
 	/*
 	 * The locomotor is a sub-object rather than a member, so it travels as a record of

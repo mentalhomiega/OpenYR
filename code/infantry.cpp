@@ -2479,6 +2479,11 @@ bool InfantryClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 {
 	bool result = BASECLASS::Enter_Idle_Mode(initial, resume_waypoint);
 
+	// An attack-move order keeps the mission it gave the soldier (InfantryClass::EnterIdleMode, 0x51CBA0).
+	if (Has_Mega_Mission()) {
+		return(result);
+	}
+
 	// A planned leg that the base routine has just issued is the unit's next mission, so the idle mission below must not replace it.
 	if (Planned_Leg_Replaces_Idle(result)) {
 		return(result);

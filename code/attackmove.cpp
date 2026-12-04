@@ -8,9 +8,9 @@
  ******************************************************************************/
 // Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
-// The attack-move keys (Phobos): AttackMove.Aggressive, .UpdateTarget, .Follow and its two sub-keys, .IgnoreWeaponCheck and
-// the AI and player attack-move targeting delays, which FootClass::Do_MISSION_ATTACK_MOVE calls, and the attack-move of an
-// aircraft with ExtendedAircraftMissions.
+// The attack-move as gamemd runs it, a mega mission over the Move and Attack missions (FootClass, 0x4DF0E0 to 0x4DF4B0), with the
+// Phobos attack-move keys: AttackMove.Aggressive, .UpdateTarget, .Follow and its two sub-keys, .IgnoreWeaponCheck, the AI and
+// player attack-move targeting delays, and the attack-move of an aircraft with ExtendedAircraftMissions.
 
 #include "always.h"
 
@@ -20,7 +20,6 @@
 
 #include "_rules.h"
 #include "capture.h"
-#include "ccrand.h"
 #include "globals.h"
 #include "house.h"
 #include "phobosrules.h"
@@ -30,13 +29,11 @@
 
 
 /// <summary>
-/// Whether this object is on an attack-move order: the order is its mission, queued or current, or the mission an
-/// override suspended, as an aircraft's attack during its attack-move does.
+/// Whether this object is on an attack-move order (FootClass::MegaMissionIsAttackMove, 0x4DF310). A structure never is.
 /// </summary>
 bool TechnoClass::Is_Attack_Moving(void) const
 {
-	MissionType const mission = MissionQueue != MISSION_NONE ? MissionQueue : CurrentMission;
-	return(mission == MISSION_ATTACK_MOVE || SuspendedMission == MISSION_ATTACK_MOVE);
+	return(Is_Foot() && static_cast<FootClass const *>(this)->MegaMission == MISSION_ATTACK_MOVE);
 }
 
 
@@ -65,114 +62,218 @@ int TechnoClass::Attack_Move_Targeting_Delay(void) const
 }
 
 
-/// <summary>
-/// Whether this object is unarmed and on an attack-move only because AttackMove.IgnoreWeaponCheck let it take the order.
-/// Such an object never scans for targets.
-/// </summary>
-bool FootClass::Is_Unarmed_Attack_Mover(void) const
+// Queues the mission and starts it at once when the object is ready to, as gamemd's MissionClass::QueueMission (0x5B35E0)
+// does with its start flag set.
+static void Start_Mission(FootClass * foot, MissionType mission)
 {
-	return(Rule->IsAttackMoveIgnoreWeaponCheck && !Is_Weapon_Equipped());
+	foot->Assign_Mission(mission);
+	if (foot->Ready_To_Commence()) {
+		foot->Commence();
+	}
+}
+
+
+// Whether the object is an aircraft whose attack-move ExtendedAircraftMissions (Phobos) runs.
+static bool Is_Extended_Aircraft(FootClass const * foot)
+{
+	return(foot->RTTI == RTTI_AIRCRAFT && static_cast<AircraftClass const *>(foot)->Class->Extended_Missions());
 }
 
 
 /// <summary>
-/// Whether the attack-move may scan for a target now. With an attack-move targeting delay set, a scan waits for the
-/// targeting timer and restarts it at the delay plus 0 to 2 frames; without one, every pass of the mission scans.
+/// Takes an order event's mission and returns the mission this object starts (FootClass::RespondMegaEventMission, 0x4DF0E0).
+/// An attack-move becomes the mega mission, and the object starts a Move to the order's destination or, with only a target,
+/// an Attack on it. An object that cannot attack-move gets a plain Attack or Move. Any other order ends an attack-move.
 /// </summary>
-bool FootClass::Attack_Move_Scan_Due(void)
+MissionType FootClass::Respond_Mega_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination)
 {
-	int const delay = Attack_Move_Targeting_Delay();
-	if (delay < 0) {
+	if (mission != MISSION_ATTACK_MOVE) {
+		Clear_Mega_Mission();
+		return(mission);
+	}
+	if (!Can_Attack_Move()) {
+		return(target != NULL ? MISSION_ATTACK : MISSION_MOVE);
+	}
+	IsAttackMoveTargetTaken = false;
+	MegaMission = MISSION_ATTACK_MOVE;
+	if (destination != NULL) {
+		MegaDestination = destination;
+		return(MISSION_MOVE);
+	}
+	if (target != NULL) {
+		MegaTarget = target;
+		return(MISSION_ATTACK);
+	}
+	Clear_Mega_Mission();
+	return(MISSION_ATTACK_MOVE);
+}
+
+
+bool FootClass::Has_Mega_Mission(void) const
+{
+	return(MegaMission != MISSION_NONE);
+}
+
+
+/// <summary>
+/// Ends the attack-move order and forgets its target and destination (FootClass::ClearMegaMissionData, 0x4DF1A0). The
+/// object's own mission, target and destination stay as they are.
+/// </summary>
+void FootClass::Clear_Mega_Mission(void)
+{
+	MegaMission = MISSION_NONE;
+	MegaDestination = NULL;
+	MegaTarget = NULL;
+	IsAttackMoveTargetTaken = false;
+}
+
+
+/// <summary>
+/// Sends the object on with its attack-move: a Move to the order's destination, or an Attack on the order's target
+/// (FootClass::ContinueMegaMission, 0x4DF320).
+/// </summary>
+/// <returns>True when the order goes on; false when it had neither, which ends it.</returns>
+bool FootClass::Continue_Mega_Mission(void)
+{
+	IsAttackMoveTargetTaken = false;
+	if (MegaDestination != NULL) {
+		Start_Mission(this, MISSION_MOVE);
+		Assign_Destination(MegaDestination);
 		return(true);
 	}
-	if (!Targeting_Timer_Finished()) {
-		return(false);
+	if (MegaTarget != NULL) {
+		Start_Mission(this, MISSION_ATTACK);
+		Assign_Target(MegaTarget);
+		return(true);
 	}
-	TargetingTimer = delay + Random_Pick(0, 2);
-	return(true);
+	Clear_Mega_Mission();
+	return(false);
 }
 
 
 /// <summary>
-/// AttackMove.UpdateTarget (FootClass::UpdateAttackMove, 0x4DF3A0, with Phobos's hook there): an attack-mover that is firing
-/// at an unarmed object other than its ordered target switches to a greater threat within range of another type. The
-/// range scan waits for the targeting timer and restarts it at the attack-move targeting delay, or NormalTargetingDelay,
-/// plus 0 to 2 frames.
+/// Called as the object goes idle (FootClass::RefreshMegaMission, 0x4DF4B0). An attack-mover that has finished with a threat it
+/// took on the way, or that is on Guard, goes on with its order; one that has finished its Move or its Attack on the ordered
+/// target ends the order.
 /// </summary>
-/// <param name="ordered">The object or cell the attack-move order named, or NULL for an attack-move to a place.</param>
-/// <returns>The new target, or NULL to keep the current one.</returns>
-AbstractClass * FootClass::Attack_Move_Better_Target(AbstractClass const * ordered)
+/// <returns>True when the order goes on, so the object is not idle.</returns>
+bool FootClass::Refresh_Mega_Mission(void)
 {
-	if (!PhobosRules::Set_Or(TClass->AttackMove.UpdateTarget, Rule->IsAttackMoveUpdateTarget) || TarCom == NULL || TarCom == ordered) {
-		return(NULL);
+	if (MegaMission != MISSION_ATTACK_MOVE) {
+		return(false);
+	}
+	if (!IsAttackMoveTargetTaken && Get_Mission() != MISSION_GUARD) {
+		Clear_Mega_Mission();
+		return(false);
+	}
+	IsAttackMoveTargetTaken = false;
+	return(Continue_Mega_Mission());
+}
+
+
+/// <summary>
+/// Whether the target is close enough for an attack-move to keep it: within reach of a NeverUse second weapon, which marks the
+/// scan range of a melee unit, or else of the weapon this object would fire at it (TechnoClass::InAuxiliarySearchRange,
+/// 0x6F78D0). A missing target never is.
+/// </summary>
+bool FootClass::In_Auxiliary_Search_Range(AbstractClass * target) const
+{
+	if (target == NULL) {
+		return(false);
+	}
+	WeaponTypeClass const * secondary = Get_Class_Weapon_Data(1)->Weapon;
+	if (secondary != NULL && secondary->IsNeverUse) {
+		return(Is_Close_Enough(target, 1));
+	}
+	return(Is_Close_Enough_With_Selected_Weapon(target));
+}
+
+
+/// <summary>
+/// The attack-move's target scan, which TechnoClass::AI runs each time the targeting timer has run out (FootClass::UpdateAttackMove,
+/// 0x4DF3A0). A threat within range starts an Attack on it, kept while it stays in reach; idle mode then sends the object on with
+/// its order. On an attack-move at a target the object attacks that target while it is in reach and turns on a threat in range
+/// first otherwise. An aircraft with ExtendedAircraftMissions (Phobos) keeps any target it took, and one on an attack-move at a
+/// target never scans.
+/// </summary>
+void FootClass::Update_Attack_Move(void)
+{
+	if (Attack_Move_Drops_Target()) {
+		TarCom = NULL;
+		IsAttackMoveTargetTaken = false;
+	}
+	if (Attack_Move_Follow()) {
+		return;
+	}
+
+	// gamemd writes TarCom here directly, without the side effects of Assign_Target.
+	bool const holds = Is_Extended_Aircraft(this);
+	if (MegaDestination == NULL) {
+		if (holds || (MegaTarget != NULL && In_Auxiliary_Search_Range(MegaTarget))) {
+			return;
+		}
+		if (IsAttackMoveTargetTaken && In_Auxiliary_Search_Range(TarCom)) {
+			return;
+		}
+		TarCom = NULL;
+		if (!Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE)) {
+			TarCom = MegaTarget;
+			return;
+		}
+	} else {
+		if (IsAttackMoveTargetTaken) {
+			if (holds || In_Auxiliary_Search_Range(TarCom)) {
+				return;
+			}
+			TarCom = NULL;
+		}
+		if (!Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE)) {
+			return;
+		}
+	}
+	Start_Mission(this, MISSION_ATTACK);
+	IsAttackMoveTargetTaken = true;
+}
+
+
+/// <summary>
+/// AttackMove.UpdateTarget (Phobos's hook at 0x4DF3A0): whether an attack-mover firing at an unarmed object other than its ordered
+/// target drops it for the scan to pick again, because a greater threat of another type is within range.
+/// </summary>
+bool FootClass::Attack_Move_Drops_Target(void)
+{
+	if (!PhobosRules::Set_Or(TClass->AttackMove.UpdateTarget, Rule->IsAttackMoveUpdateTarget) || TarCom == NULL || TarCom == MegaTarget) {
+		return(false);
 	}
 	TechnoClass const * current = TarCom->As_TechnoClass();
 	if (current == NULL || current->Is_Weapon_Equipped() || !Targeting_Timer_Finished()) {
-		return(NULL);
+		return(false);
 	}
 	WeaponTypeClass const * primary = PrimaryWeapon;
 	if (primary == NULL) {
-		return(NULL);
+		return(false);
 	}
-
-	int const delay = Attack_Move_Targeting_Delay();
-	TargetingTimer = (delay >= 0 ? delay : Rule->NormalTargetingDelay) + Random_Pick(0, 2);
-	AbstractClass * threat = Greatest_Threat(THREAT_RANGE, Get_Coord(), false);
-	TechnoClass * next = threat != NULL ? threat->As_TechnoClass() : NULL;
+	AbstractClass * threat = Greatest_Threat(THREAT_RANGE, PositionCoord, false);
+	TechnoClass const * next = threat != NULL ? threat->As_TechnoClass() : NULL;
 	if (next == NULL || next->TClass == current->TClass) {
-		return(NULL);
+		return(false);
 	}
 
 	// A NeverUse secondary weapon with more range than the primary marks a melee unit, which keeps its target.
 	WeaponTypeClass const * secondary = SecondaryWeapon;
-	if (secondary != NULL && secondary->IsNeverUse && secondary->Range > primary->Range) {
-		return(NULL);
-	}
-	return(next);
+	return(secondary == NULL || !secondary->IsNeverUse || secondary->Range <= primary->Range);
 }
 
 
 /// <summary>
-/// Ends an attack-move order at once. With an ordered object or cell, an armed unit attacks it and an unarmed one moves to it;
-/// otherwise the unit moves on to the destination as a plain move, or idles when it has none.
+/// AttackMove.Follow (Phobos's hook at 0x4DF3A6). A follower, or with AttackMove.Follow.IfMindControlIsFull a mind controller with
+/// every slot used, leaves its attack-move order. It guards the attack-moving unit of its owner within its area guard range that
+/// is closest to the order's destination or target, as the Ctrl+Alt follow order does. A unit that is itself a follower, or that 6
+/// or more followers took lately, is passed over, and so is one in the air unless AttackMove.Follow.IncludeAir is set. With no
+/// such unit, the object keeps its mission with the order's target or destination as its destination.
 /// </summary>
-/// <param name="destination">The place the order sends the unit to, or NULL.</param>
-/// <param name="ordered">The object or cell the order named, or NULL.</param>
-void FootClass::End_Attack_Move(AbstractClass * destination, AbstractClass * ordered)
-{
-	ArchiveTarget = NULL;
-	if (ordered != NULL) {
-		if (Is_Weapon_Equipped()) {
-			Assign_Target(ordered);
-			Assign_Mission(MISSION_ATTACK);
-			Commence();
-			return;
-		}
-		destination = ordered;
-	}
-	Assign_Target(NULL);
-	if (destination == NULL) {
-		Enter_Idle_Mode();
-		return;
-	}
-	Assign_Destination(destination);
-	Assign_Mission(MISSION_MOVE);
-	Commence();
-}
-
-
-/// <summary>
-/// AttackMove.Follow (FootClass::UpdateAttackMove, 0x4DF3A0, with Phobos's hook at 0x4DF3A6). A follower, or with
-/// AttackMove.Follow.IfMindControlIsFull a mind controller with every slot used, leaves its attack-move order. It guards
-/// the attack-moving unit of its owner within its area guard range that is closest to the order's destination or target,
-/// as the Ctrl+Alt follow order does. A unit that is itself a follower, or that 6 or more followers took lately, is
-/// passed over, and so is one in the air unless AttackMove.Follow.IncludeAir is set. With no such unit, the order ends
-/// as End_Attack_Move describes.
-/// </summary>
-/// <param name="destination">The place the order sends the unit to, or NULL.</param>
-/// <param name="ordered">The object or cell the order named, or NULL.</param>
-/// <returns>True when the unit left its attack-move.</returns>
-bool FootClass::Attack_Move_Follow(AbstractClass * destination, AbstractClass * ordered)
+/// <returns>True when the object left its attack-move.</returns>
+bool FootClass::Attack_Move_Follow(void)
 {
 	AttackMoveRules const & rules = TClass->AttackMove;
 	bool const is_full = rules.IsFollowIfMindControlIsFull && CaptureManager.has_value() && CaptureManager->Cannot_Control_Any_More();
@@ -180,7 +281,7 @@ bool FootClass::Attack_Move_Follow(AbstractClass * destination, AbstractClass * 
 		return(false);
 	}
 
-	AbstractClass const * goal = destination != NULL ? destination : (ordered != NULL ? ordered : this);
+	AbstractClass const * goal = MegaDestination != NULL ? MegaDestination : (MegaTarget != NULL ? MegaTarget : this);
 	Coord const goal_coord = goal->Center_Coord();
 	Coord const here = Get_Coord();
 	long long const range = Threat_Range(2);
@@ -215,17 +316,15 @@ bool FootClass::Attack_Move_Follow(AbstractClass * destination, AbstractClass * 
 		}
 	}
 
-	if (leader == NULL) {
-		End_Attack_Move(destination, ordered);
-		return(true);
+	if (leader != NULL) {
+		leader->AttackMoveFollowers += RTTI == RTTI_INFANTRY ? 1 : 3;
+		Assign_Destination(leader);
+		ArchiveTarget = leader;
+		Start_Mission(this, MISSION_GUARD_AREA);
+	} else {
+		Assign_Destination(MegaTarget != NULL ? MegaTarget : MegaDestination);
 	}
-
-	leader->AttackMoveFollowers += RTTI == RTTI_INFANTRY ? 1 : 3;
-	Assign_Target(NULL);
-	Assign_Destination(leader);
-	ArchiveTarget = leader;
-	Assign_Mission(MISSION_GUARD_AREA);
-	Commence();
+	Clear_Mega_Mission();
 	return(true);
 }
 
@@ -246,40 +345,4 @@ AbstractClass * AircraftClass::Greatest_Threat(ThreatType threat, Coord const & 
 		}
 	}
 	return(BASECLASS::Greatest_Threat(threat, coord, onlyenemy));
-}
-
-
-/// <summary>
-/// The attack-move of an aircraft with ExtendedAircraftMissions (Phobos's hooks at 0x6FA68B, 0x4DF3BA, 0x4DF42A and
-/// 0x418CD1). The aircraft flies to the place as on a move order and idles there. While it is in the air with ammunition,
-/// each time its targeting timer runs out it scans for a target within range, attacks what it finds and keeps that target
-/// until the attack ends; it then flies on to the place. An aircraft that rearms at a dock and is out of ammunition goes
-/// to rearm. An attack-move that names an object is an attack on it.
-/// </summary>
-/// <returns>The delay in game frames before this mission should be processed again.</returns>
-int AircraftClass::Do_MISSION_ATTACK_MOVE(void)
-{
-	if (NavCom == NULL && (ArchiveTarget != NULL || TarCom != NULL)) {
-		AbstractClass * ordered = ArchiveTarget != NULL ? ArchiveTarget : TarCom;
-		ArchiveTarget = NULL;
-		Assign_Target(ordered);
-		Assign_Mission(MISSION_ATTACK);
-		Commence();
-		return(1);
-	}
-
-	if (Ammo == 0 && Reloads_At_Dock()) {
-		Enter_Idle_Mode();
-		return(1);
-	}
-
-	// The attack suspends the attack-move, and Enter_Idle_Mode or the target's removal restores it with the destination.
-	if (Ammo != 0 && In_Air() && Targeting_Timer_Finished() && Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE)) {
-		AbstractClass * target = TarCom;
-		Assign_Target(NULL);
-		Override_Mission(MISSION_ATTACK, target, NULL);
-		Status = 0;
-		return(1);
-	}
-	return(Do_MISSION_MOVE());
 }

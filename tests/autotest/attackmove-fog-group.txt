@@ -1,6 +1,6 @@
 ; Attack-move onto fogged ground by a group. Three E1s are granted west of 60,42 and walk to 66,46, so 67,47 is seen and
 ; mapped; they then walk back to 50,42, which leaves 67,47 under the fog. "cell" logs its state before the armed AttackMove
-; click at 380,420 (cell 67,47 at this view). Each E1 should give Attack Move to 67,47.
+; click at 380,420 (cell 67,47 at this view). Each E1 should get an attack-move to 67,47.
 ; Run: scripts/run_autotest.ps1 -Build agent8 -Script src-agent8/tests/autotest/attackmove-fog-group.txt -Width 640 -Height 480 -Seconds 150 -Settings "[Settings]`nFogOfWar=yes" -Filter "AUTOTEST|Exception"
 30 scheme Modern
 32 view 60 42

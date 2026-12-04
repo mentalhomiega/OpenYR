@@ -4557,20 +4557,6 @@ static void Planmove_Step(StepType const & step)
 }
 
 
-// limboattackmove <TypeID> x y: the player's foot objects of that type that are off the map, such as a Terror Drone inside its victim,
-// get the Attack Move mission queued with the cell as destination, which no player order can give them.
-static void Limboattackmove_Step(StepType const & step)
-{
-	For_Technos(
-		[&](TechnoClass * techno) {return(techno->IsInLimbo && techno->Is_Foot() && Is_Player_Object_Named(techno, step.Argument));},
-		[&](TechnoClass * techno) {
-			techno->Assign_Mission(MISSION_ATTACK_MOVE);
-			techno->Assign_Destination(&Map[Cell(step.X, step.Y)]);
-			DebugString("AUTOTEST   limboattackmove %s to %d,%d attack-moving %d\n", techno->TClass->Name(), step.X, step.Y, (int)techno->Is_Attack_Moving());
-		});
-}
-
-
 // Fixes an Ivan bomb, planted by the player's first soldier, to each object of the type that passes the owner test.
 // The argument is a type ID, optionally followed by a colon and the weapon whose bomb keys apply.
 static void Plant_Bomb_On_Named(StepType const & step, bool any_owner)
@@ -7320,7 +7306,15 @@ static void Where_Step(StepType const & step)
 			Cell const nav = techno->Is_Foot() && static_cast<FootClass const *>(techno)->NavCom != NULL ? static_cast<FootClass const *>(techno)->NavCom->Center_Coord().As_Cell() : Cell(-1, -1);
 			Cell const tar = Cell_Or_None(techno->TarCom);
 			ObjectClass const * tarobject = dynamic_cast<ObjectClass const *>(techno->TarCom);
-			DebugString("AUTOTEST   where %s of %s cell %d,%d mission %s nav %d,%d target %d,%d strength %d limbo %d tarcom %s tarlimbo %d warped %d\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, MissionClass::Mission_Name(techno->Get_Mission()), nav.X, nav.Y, tar.X, tar.Y, (int)techno->Strength, (int)techno->IsInLimbo, tarobject != NULL ? tarobject->Class_Of()->Name() : "-", tarobject != NULL ? (int)tarobject->IsInLimbo : -1, (int)techno->IsBeingWarpedOut);
+			// An attack-mover also shows its order's destination and target cells and whether it has taken a threat on the way.
+			char attackmove[64] = "";
+			if (techno->Is_Attack_Moving()) {
+				FootClass const * foot = static_cast<FootClass const *>(techno);
+				Cell const dest = Cell_Or_None(foot->MegaDestination);
+				Cell const goal = Cell_Or_None(foot->MegaTarget);
+				std::snprintf(attackmove, sizeof(attackmove), " attackmove to %d,%d at %d,%d taken %d", dest.X, dest.Y, goal.X, goal.Y, (int)foot->IsAttackMoveTargetTaken);
+			}
+			DebugString("AUTOTEST   where %s of %s cell %d,%d mission %s nav %d,%d target %d,%d strength %d limbo %d tarcom %s tarlimbo %d warped %d%s\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, MissionClass::Mission_Name(techno->Get_Mission()), nav.X, nav.Y, tar.X, tar.Y, (int)techno->Strength, (int)techno->IsInLimbo, tarobject != NULL ? tarobject->Class_Of()->Name() : "-", tarobject != NULL ? (int)tarobject->IsInLimbo : -1, (int)techno->IsBeingWarpedOut, attackmove);
 			DebugString("AUTOTEST   slaveof %s owner %s\n", techno->TClass->Name(), techno->SlaveOwner != NULL ? techno->SlaveOwner->TClass->Name() : "-");
 			DebugString("AUTOTEST   usable %s cell %d,%d inlocal %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)Map.In_Local_Radar(techno->Get_Cell()));
 			DebugString("AUTOTEST   rank %s %d\n", techno->TClass->Name(), Rank_Of(techno->Veterancy));
@@ -9993,7 +9987,6 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"attack", Attack_Step},
 		{"strike", Strike_Step},
 		{"planmove", Planmove_Step},
-		{"limboattackmove", Limboattackmove_Step},
 		{"plantbomb", Plantbomb_Step},
 		{"plantbombany", Plantbombany_Step},
 		{"planguard", Planguard_Step},

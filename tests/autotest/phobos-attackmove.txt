@@ -6,12 +6,13 @@
 ; Part 1, Aggressive: a Rhino and a light tank (LTNK) pass an enemy power plant (GAPOWR at 63,40). Expected: the Rhino takes the
 ;   plant as its target (tarcom GAPOWR, the plant's strength drops); the light tank does not, as stock units ignore a structure that
 ;   cannot fight back.
-; Part 2, UpdateTarget: a GI engages the same kind of plant. An enemy Conscript (E2) then appears at 61,43. Expected: the GI
-;   switches to the Conscript while the plant still stands. Stock keeps the plant until it is gone, and a human unit with a target
+; Part 2, UpdateTarget: a GI engages the same kind of plant. Once it has, an enemy Conscript (E2) appears at 61,43. Expected: the
+;   GI switches to the Conscript while the plant still stands. Stock keeps the plant until it is gone, and a human unit with a target
 ;   does not turn on its attacker.
 ; Part 3, Follow and IgnoreWeaponCheck: a GI and an MCV are ordered together. Expected: the command arms although the MCV is
-;   unarmed, the GI takes Attack Move, and the MCV follows it: Area Guard with the GI's cell as nav. Then the GI is removed and
-;   the MCV alone is ordered to 62,46 (pixel 260 330): with no attack-mover near it, the order becomes a plain Move to 62,46.
+;   unarmed, the GI goes on Move, and the MCV follows it: its nav becomes the GI's cell, and Area Guard is queued and starts once
+;   the MCV stands still. Then the GI is removed and the MCV alone is ordered to 62,46 (pixel 260 330): with no attack-mover near
+;   it, the order becomes a plain Move to 62,46.
 ; Part 4, targeting delay: a Grizzly and a Rhino set out together for 70,46 (pixel 500 450). Once the Grizzly has made its first scan, which finds nothing and
 ;   restarts its targeting timer at 300 frames, an enemy power plant appears beside their route at 64,45. Expected: the Rhino
 ;   engages it; the Grizzly keeps no target until its timer runs out.
@@ -46,13 +47,15 @@
 280 command AttackMove
 282 windowclick 500 360
 296 where E1
-298 spawn E2 61 43
 310 where E1
 311 where GAPOWR
 330 where E1
 331 where GAPOWR
+336 spawn E2 61 43
 360 where E1
 361 where GAPOWR
+390 where E1
+391 where GAPOWR
 420 kill E1 1
 421 kill GAPOWR
 422 kill E2

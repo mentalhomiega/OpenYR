@@ -972,6 +972,10 @@ class TechnoClass :	public RadioClass,
 		bool Can_Attack_Move(void) const;
 		MissionType Attack_Move_Order(MissionType mission, AbstractClass const * target, AbstractClass const * destination) const;
 		bool Is_Attack_Moving(void) const;
+		// The mission an order event gives this object for the order's mission (gamemd vtable FootClass::RespondMegaEventMission);
+		// a structure takes the order's mission as it is.
+		virtual MissionType Respond_Mega_Mission(MissionType mission, AbstractClass *, AbstractClass *) {return(mission);}
+		virtual bool Has_Mega_Mission(void) const {return(false);}
 		bool Is_Attack_Move_Aggressive(void) const;
 		int Attack_Move_Targeting_Delay(void) const;
 		virtual void Player_Assign_Mission(MissionType order, AbstractClass * target=NULL, AbstractClass * destination=NULL);

@@ -2,7 +2,7 @@
 command_id: AttackMove
 ---
 
-Arms an attack-move for the selected units. The next left click on the ground orders each selected unit to travel to that cell and to engage an enemy it reaches on the way. After the enemy is gone, the unit resumes travel to the cell. The arm ends with that click, so the next order is a normal move.
+Arms an attack-move for the selected units. The next left click on the ground orders each selected unit to travel to that cell and to engage an enemy it reaches on the way. The unit fights that enemy with the attack an attack order gives, so a Terror Drone leaps into it. After the enemy is gone, the unit resumes travel to the cell. A stop order ends the attack-move. The arm ends with that click, so the next order is a normal move.
 
 The key also works as a held modifier. While it is held, every left click on the ground is an attack-move. While an order is armed, the key is held, or Control and Shift are held over units that can all attack-move, the cursor shows the attack-move cursor over ground and over enemies. Releasing the key ends the held state; an order that is already armed still waits for its click.
 

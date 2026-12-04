@@ -4466,14 +4466,22 @@ void TechnoClass::AI(void)
 
 	/*
 	 * TechnoClass::Update (0x6F9E50, 0x6FA65A to 0x6FA6F5) runs this after the mission's own update. Once the
-	 * targeting timer has run out, an object on a move, harvest or guard mission that can opportunity-fire takes a
-	 * range scan, which restarts the timer (TargetAndEstimateDamage, 0x709820). Attack-move scans in
-	 * FootClass::Do_MISSION_ATTACK_MOVE. The attack-move mega mission check that gamemd runs first is not mirrored here.
+	 * targeting timer has run out, an attack-mover takes its attack-move scan, and any other object on a move, harvest
+	 * or guard mission that can opportunity-fire takes a range scan. A range scan restarts the timer (TargetAndEstimateDamage,
+	 * 0x709820), so an attack-mover that keeps its target checks it again on the next frame. An aircraft with ExtendedAircraftMissions (Phobos, 0x6FA68B) takes neither while it is out of
+	 * ammunition or on the ground.
 	 */
-	if (Targeting_Timer_Finished() && (Mission == MISSION_MOVE || Mission == MISSION_HARVEST || Mission == MISSION_GUARD) && Can_Opportunity_Fire()) {
-		AbstractClass * const before = TarCom;
-		if (Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE) && TarCom != before) {
-			IsOpportunityTarget = true;
+	if (Targeting_Timer_Finished()) {
+		if (Is_Attack_Moving()) {
+			bool const paused = RTTI == RTTI_AIRCRAFT && ((AircraftClass *)this)->Class->Extended_Missions() && (Ammo == 0 || !In_Air());
+			if (!paused) {
+				((FootClass *)this)->Update_Attack_Move();
+			}
+		} else if ((Mission == MISSION_MOVE || Mission == MISSION_HARVEST || Mission == MISSION_GUARD) && Can_Opportunity_Fire()) {
+			AbstractClass * const before = TarCom;
+			if (Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE) && TarCom != before) {
+				IsOpportunityTarget = true;
+			}
 		}
 	}
 
@@ -10420,7 +10428,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		Assign_Target(NULL);
 		if (Has_Suspended_Mission() && !ObjectTeardown::Is_Active()) {
 			Restore_Mission();
-			if (RTTI == RTTI_AIRCRAFT && (CurrentMission == MISSION_PATROL || CurrentMission == MISSION_ATTACK_MOVE)) {
+			if (RTTI == RTTI_AIRCRAFT && CurrentMission == MISSION_PATROL) {
 				Status = 0;
 				((AircraftClass *)this)->IsLockedStraight = false;
 			}

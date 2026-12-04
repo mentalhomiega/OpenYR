@@ -3,8 +3,8 @@
 ; refuses it. A Harrier is granted beside an airfield and lands there. Two enemy Conscripts (E2) stand at 50,45 and 47,45, on the way
 ; to 43,45, which the armed AttackMove click names (view 50 45: cell (x,y) is at window pixel 320+30*((x-50)-(y-45)),
 ; 240+15*((x-50)+(y-45)), so 43,45 is 110,135).
-; Expected: Attack Move toward 43,45; once in the air, Attack on a Conscript it finds in range (tarcom E2), then Attack Move toward
-; 43,45 again once that Conscript is dead, the same for the second, and after the place is reached or the ammunition is spent, a
+; Expected: Move toward 43,45 under the attack-move order; once in the air, Attack on a Conscript it finds in range (tarcom E2),
+; then Move toward 43,45 again once that Conscript is dead, the same for the second, and after the place is reached or the ammunition is spent, a
 ; return to the airfield (Enter). Then, with AircraftWaypointReload=0, which makes planning mode refuse every stock aircraft
 ; (aircraft-plan-refuse), the Harrier still takes a planned order: planstate shows 1 order.
 ; Run: scripts/run_autotest.ps1 -Build agent8 -Script src-agent8/tests/autotest/phobos-aircraft-attackmove.txt -Mods src-agent8/tests/autotest/phobos-aircraft-attackmove -Width 640 -Height 480 -Seconds 300 -Filter "AUTOTEST   (where|selected|planstate|clickcell)|Exception|Planning"
