@@ -491,8 +491,7 @@ void WaveClass::Ambient_Damage_Cells(void)
 	if (Source == NULL || Source->PrimaryWeapon == NULL || Source->PrimaryWeapon->AmbientDamage <= 0) {
 		return;
 	}
-	AUTOTEST_LOG("wave ambient type %d damage %d cells %d
-", (int)Type, Source->PrimaryWeapon->AmbientDamage, AffectedCells.Count());
+	AUTOTEST_LOG("wave ambient type %d damage %d cells %d\n", (int)Type, Source->PrimaryWeapon->AmbientDamage, AffectedCells.Count());
 	for (int i = 0; i < AffectedCells.Count(); i++) {
 		Sonic_Damage(AffectedCells[i]->Cell_Coord());
 	}
