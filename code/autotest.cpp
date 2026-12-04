@@ -9802,6 +9802,7 @@ static void Link_Step(StepType const & step)
 			b->Transporter = a;
 		} else if (kind == "airstrike" && b->RTTI == RTTI_AIRCRAFT) {
 			a->AirstrikePlanes.push_back(static_cast<AircraftClass *>(b));
+			TechnoClass::AirstrikesExist = true;
 		}
 		DebugString("AUTOTEST   link %s %s to %s\n", kind.c_str(), first.c_str(), second.c_str());
 	} else {

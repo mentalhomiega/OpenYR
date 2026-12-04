@@ -579,6 +579,9 @@ void SuperClass::PendingShot::Serialize(SaveStreamClass & stream)
 }
 
 
+bool SuperClass::ChargeDrainsExist = false;
+
+
 /// <summary>
 /// Has a charge-drain weapon been switched on and not yet run out?
 /// </summary>

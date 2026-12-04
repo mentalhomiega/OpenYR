@@ -217,6 +217,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <unordered_map>
 #include <vector>
 
 
@@ -4829,6 +4830,8 @@ void HouseClass::Recalc_Center(void)
 		int y = 0;
 		int count = 0;
 		int index;
+		// A type's price reads every structure of the house and is the same for the whole pass.
+		std::unordered_map<BuildingTypeClass const *, int> weights;
 
 		for (index = 0; index < Buildings.Count(); index++) {
 			BuildingClass const * b = Buildings[index];
@@ -4840,7 +4843,11 @@ void HouseClass::Recalc_Center(void)
 				**	buildings don't affect the base disposition as much as the more expensive
 				**	buildings do.
 				*/
-				int weight = (b->Class->Cost_Of(this) / 1000)+1;
+				auto found = weights.find(b->Class);
+				if (found == weights.end()) {
+					found = weights.emplace(b->Class, (b->Class->Cost_Of(this) / 1000)+1).first;
+				}
+				int const weight = found->second;
 				for (int i = 0; i < weight; i++) {
 					x += b->Center_Coord().X;
 					y += b->Center_Coord().Y;
@@ -9996,6 +10003,9 @@ static bool Is_Local_Drain(BuildingClass const * b)
 /// </summary>
 bool HouseClass::Is_Being_Drained(void) const
 {
+	if (!TechnoClass::DrainsExist) {
+		return(false);
+	}
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass const * b = Buildings[i];
 		if (Is_Drained_Plant(this, b) && !Is_Local_Drain(b)) {
@@ -11876,7 +11886,7 @@ bool HouseClass::Super_Weapon_Allowed(SuperClass const * super) const
 /// </summary>
 int HouseClass::Battery_Power(void) const
 {
-	if (!SuperWeaponTypeClass::BatteryTypesExist) {
+	if (!SuperWeaponTypeClass::BatteryTypesExist || !SuperClass::ChargeDrainsExist) {
 		return(0);
 	}
 	int power = 0;
@@ -11895,7 +11905,7 @@ int HouseClass::Battery_Power(void) const
 /// </summary>
 bool HouseClass::Battery_Affects(BuildingTypeClass const * type, bool overpower) const
 {
-	if (!SuperWeaponTypeClass::BatteryTypesExist) {
+	if (!SuperWeaponTypeClass::BatteryTypesExist || !SuperClass::ChargeDrainsExist) {
 		return(false);
 	}
 	for (int index = 0; index < SuperWeapon.Count(); index++) {

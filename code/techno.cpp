@@ -251,6 +251,8 @@
 
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
 bool TechnoClass::ActionLines = true;
+bool TechnoClass::DrainsExist = false;
+bool TechnoClass::AirstrikesExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
@@ -3569,19 +3571,31 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer;
 	// Evaluates one ring cell: its occupant, then the cell as a wall while no object has been found.
 	// Evaluate_Cell finds nothing in a cell with no occupier, so an empty cell is not passed to it.
+	// The occupancy filter skips the read of a cell it knows to be empty.
+	Refresh_Cell_Occupancy();
+	struct RingCellCount {
+		int Cells = 0;
+		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
+	} visited;
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
 		if (Map.In_Radar(newcell)) {
-			Perf_Count(PERF_COUNT_RING_CELLS);
-			CellClass const & cellref = Map[newcell];
-			bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
-			if (occupied && Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
-				if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
-				(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
-					if (bestval < value) {
-						bestobject = object;
-						bestval = value;
+			visited.Cells++;
+			if (Cell_May_Be_Occupied(newcell)) {
+				CellClass const & cellref = Map[newcell];
+				bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+				if (!occupied) {
+					Note_Cell_Read_Empty(newcell);
+				} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
+					if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+					(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
+						if (bestval < value) {
+							bestobject = object;
+							bestval = value;
+						}
 					}
 				}
+			} else if (IsCellOccupancyChecked) {
+				Check_Cell_Skipped_Empty(newcell);
 			}
 			if (bestobject == NULL && walls_count) {
 				value = Evaluate_Just_Cell(newcell);
@@ -3842,6 +3856,7 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 				break;
 			}
 			AirstrikePlanes.push_back(plane);
+			AirstrikesExist = true;
 		}
 		if (!AirstrikePlanes.empty()) {
 			Mark_Airstrike_Target(target);
@@ -12864,6 +12879,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DrainTarget);
 	stream.Serialize(DrainingMe);
 	stream.Serialize(DrainAnim);
+	if (stream.Is_Loading()) {
+		DrainsExist = true;
+		AirstrikesExist = true;
+	}
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);
 	stream.Serialize(ChargeTurretDelay);
@@ -14642,6 +14661,7 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 	if (target == NULL) {
 		return;
 	}
+	DrainsExist = true;
 	target->DrainingMe = this;
 	DrainTarget = target;
 	target->House->RecalcPower = true;

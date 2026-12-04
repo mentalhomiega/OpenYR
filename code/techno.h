@@ -293,6 +293,8 @@ class TechnoClass :	public RadioClass,
 		// The frame this object can call its next airstrike, and the planes of the strike still out.
 		int AirstrikeReadyFrame;
 		std::vector<AircraftClass *> AirstrikePlanes;
+		// False while every AirstrikePlanes list is empty: a plane added to one and a load set it, a cleared scenario resets it.
+		static bool AirstrikesExist;
 		void Call_Airstrike(AbstractClass * target);
 		void Retire_Airstrike_Planes(void);
 		void Abort_Airstrike(bool owner_lost);
@@ -319,6 +321,8 @@ class TechnoClass :	public RadioClass,
 		TechnoClass * DrainTarget;
 		TechnoClass * DrainingMe;
 		AnimClass * DrainAnim;
+		// False while no object can have a DrainingMe: Start_Drain and a load set it, a cleared scenario resets it.
+		static bool DrainsExist;
 		void Start_Drain(TechnoClass * target);
 		void Stop_Drain(void);
 

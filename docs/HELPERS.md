@@ -162,6 +162,7 @@ fixed-point class.
 | `Adjacent_Cell(cell_or_coord, facing)` | `inline.h` | The neighbouring cell or coordinate. Takes `FacingType` or `Dir256`. |
 | `Cell_Spread_Count(radius)`, `Cell_Spread_Offset(index)` | `combat.h` | The cells within a radius, nearest first, in gamemd's order. Walk them for area effects. |
 | `Map[cell]`, `Map.Is_Valid(cell)`, `Map.In_Radar(cell)` | `map.h` | Cell lookup, bounds test and the radar-area test. |
+| `Refresh_Cell_Occupancy()`, `Cell_May_Be_Occupied(cell)`, `Invalidate_Cell_Occupancy()` | `map.h` | Bit filter for area scans: a clear bit means the cell exists and has no occupier, so the scan need not read it. Refresh before a scan; invalidate after filling or removing a `Map.Array` slot or copying a cell. |
 | `Cell::As_Coord(z)`, `Coord::As_Cell()` | `coord.h` | Between a cell and its centre coordinate. |
 | `Map_Cell_Index(cell)`, `Map_Cell_Count()` | `astar.h` | Flat index of a cell and the cell total. |
 | `Follow_Path(cell, count, path)` | `astar.h` | The cell reached by following a move list. Tunnel moves are followed to their far mouth. |
@@ -423,6 +424,7 @@ a default and returns it when the section or entry is missing.
 | `RTTI_Is_Foot(rtti)` | `rtti.hh` | True for `RTTI_UNIT`, `RTTI_INFANTRY` and `RTTI_AIRCRAFT`, the only `FootClass` types. `Is_Foot()` is this test on `Fetch_RTTI()`. |
 | `As_FootClass()`, `As_UnitClass()`, `As_InfantryClass()`, `As_AircraftClass()`, `As_BuildingClass()`, `As_TechnoClass()` | `abstract.h` | The checked cast from an `AbstractClass`, through `Fetch_RTTI()` instead of `dynamic_cast`. They return NULL for anything else. Use them for a type test on a hot path. |
 | `Locomotor_As<T>(locomotion)` | `loco.h` | The locomotor as `T` when its exact type is `T`, for a final locomotor class such as `JumpjetLocomotionClass`. |
+| `Piggyback_Of(locomotion)` | `ipiggy.h` | The `IPiggyback` side of a locomotor, or null, without a `dynamic_cast`. A locomotor class that adds `IPiggyback` overrides `LocomotionClass::As_Piggyback`. |
 | `RTTI_CROSSCHECK(agrees)` | `rtti.hh` | In a Debug build, or with `OPENTS_RTTI_CROSSCHECK`, counts a call and logs a disagreement between a fast type test and the `dynamic_cast` it replaced. Counts go to `rtti_crosscheck.txt`. |
 
 ## Mode and state queries

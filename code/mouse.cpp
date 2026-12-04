@@ -452,6 +452,7 @@ bool MouseClass::Load(SaveStreamClass & stream)
 		}
 
 		Array.Clear();
+		Invalidate_Cell_Occupancy();
 
 		stream.Set_Context("MouseClass");
 		Serialize(stream);

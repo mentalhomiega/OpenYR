@@ -1285,6 +1285,7 @@ void AnimClass::Attach_To(ObjectClass * obj)
 	Map.Remove(this);
 	obj->IsAnimAttached = true;
 	xObject = obj;
+	obj->IsNamedByAnim = true;
 	PositionCoord = center - obj->Center_Coord();
 	Map.Submit(this);
 }
