@@ -1,0 +1,44 @@
+; A player Spy clicks an enemy soldier through the mouse path, as Volmer's tester report describes ("clicking an enemy
+; soldier did nothing and enemies shot him"). Stock Spy has Primary=MakeupKit (infinite range, Snapshot warhead,
+; MakesDisguise), so gamemd offers the Attack action over an enemy soldier (TechnoClass::MouseOverObject, 0x7000C0), whose
+; cursor is the in-range attack cursor, 20 (MOUSE_STAY_ATTACK), and the shot copies that soldier (BulletClass::Detonate,
+; TechnoClass::DisguiseAs, 0x70E280). The scan skips a soldier that looks like the scanner's own house (InfantryClass::
+; IsDisguisedAs, 0x5227F0, and the unit-scan disguise test).
+; The Spy (58,42) wears the default Allied soldier. Control: it walks to 60,45 beside a rocket soldier (E3) and a Guardian
+; GI (GGI) of the Africans: the GGI takes it as a target (reaction GGI tarcom SPY). It walks off to 58,36 and both are killed
+; (a soldier that already holds a target keeps it, so they must not be left standing). A conscript (E2,
+; 67,38), a GI (E1, 68,39) and a pillbox (GAPILL, 69,37), all Africans, stand far to the east. The pointer moves over the
+; conscript, the action line reads Attack and the shape line 20, a window click orders the disguise, and the listhouse line
+; reads "disguised as E2". The Spy then walks to 65,39 beside them; the reaction lines of E2, E1 and GAPILL must read tarcom -.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/spy-disguise-click.txt -Width 640 -Height 480 -Seconds 150 -Filter "AUTOTEST|Exception"
+10 rules spy-disguise-click.ini
+30 view 62 40
+35 reveal
+40 own SPY 58 42
+50 enemy E3 61 46
+51 enemy GGI 62 45
+52 enemy E2 67 38
+53 enemy E1 68 39
+54 enemy GAPILL 69 37
+58 listhouse Americans
+60 select SPY
+70 windowcell click 60 45
+130 listhouse Americans
+131 reaction E3
+132 reaction GGI
+140 windowcell click 58 36
+150 kill GGI 1
+151 kill E3 1
+260 windowcell move 67 38
+265 shape
+266 action SPY 67 38
+270 windowcell click 67 38
+275 where SPY
+285 where SPY
+300 listhouse Americans
+310 windowcell click 65 39
+440 listhouse Americans
+441 reaction E2
+442 reaction E1
+443 reaction GAPILL
+450 quit
