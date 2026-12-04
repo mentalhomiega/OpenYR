@@ -5,9 +5,9 @@
 ; shape the map shows: 18 is MOUSE_CAN_MOVE, 71 is MOUSE_CAN_ATTACK_2 (the armed cursor, over ground and objects) and 22 is MOUSE_AREA_GUARD.
 ; At this view, 380,420 is cell 67,47 and 300,360 is cell 64,46. No enemy stands near, so the mission is the order alone.
 ; A mission name can lag its order by a few frames, so each where line follows its click by 40 frames.
-; Expected: the tap gives Attack Move to 67,47, and the next plain click gives Move to 64,46. While A is held, its clicks give
-; Attack Move; after the release a click gives Move. Ctrl with Shift gives Attack Move and Ctrl with Alt gives Area Guard.
-; A side button bound to AttackMove, pressed as a tap, gives Attack Move.
+; Expected: the tap gives an attack-move to 67,47, and the next plain click gives Move to 64,46. While A is held, its clicks give
+; attack-moves; after the release a click gives Move. Ctrl with Shift gives an attack-move and Ctrl with Alt gives Area Guard.
+; A side button bound to AttackMove, pressed as a tap, gives an attack-move.
 ; Run: scripts/run_autotest.ps1 -Build agent5 -Script src-agent5/tests/autotest/attack-move-key.txt -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST|Exception"
 30 scheme Modern
 32 view 60 42

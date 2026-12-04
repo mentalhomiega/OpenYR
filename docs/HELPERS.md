@@ -406,7 +406,8 @@ a default and returns it when the section or entry is missing.
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
 | `TechnoClass::Is_Culled_By(warhead, firer)` | `techno.h` | Whether a hit by a `Culling=yes` warhead from that firer culls the object; may roll the synchronized random number generator. |
-| `TechnoClass::Is_Attack_Moving()` | `techno.h` | Whether the object is on an attack-move order: the mission is queued, current, or suspended by an override such as an aircraft's attack. |
+| `TechnoClass::Is_Attack_Moving()` | `techno.h` | Whether the object is on an attack-move order, the mega mission that runs its Move and Attack missions. Use it instead of testing for `MISSION_ATTACK_MOVE`, which no object acts on. |
+| `TechnoClass::Has_Mega_Mission()` | `techno.h` | Whether an order event left the object an order that outlasts its current mission; only an attack-move does. A parasite coming out keeps its target and destination then. |
 | `FootClass::Garrison_Structure()`, `Enter_Battle_Bunker()`, `Enter_Bio_Reactor()` | `foot.h` | Send the object to the nearest structure of that kind that takes it now, as gamemd does, and set the flag that makes its guard mission look again. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |

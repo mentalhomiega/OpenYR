@@ -1,14 +1,15 @@
 ; Attack-move on an object, armed by the AttackMove command (gamemd: TechnoClass::ClickedMission, 0x6FFBE0, turns a Move or an
 ; Attack order into an attack-move whatever it names; FootClass::RespondMegaEventMission, 0x4DF0E0, keeps an object or a cell
-; target as MegaTarget with no destination, and FootClass::UpdateAttackMove, 0x4DF3A0, runs it).
+; target as MegaTarget and starts an Attack on it, and FootClass::UpdateAttackMove, 0x4DF3A0, runs the order).
 ; View 60 42: cell (x,y) is at window pixel 320+30*((x-60)-(y-42)), 240+15*((x-60)+(y-42)).
-; Case 1: an armed Rhino (HTNK) at 60,42 clicks an enemy Grizzly (MTNK) at 64,48, out of its reach. Expected: Attack Move with
-;   the Grizzly as its target and no destination, the Rhino closes in, fires, and the order ends when the Grizzly dies.
+; Case 1: an armed Rhino (HTNK) at 60,42 clicks an enemy Grizzly (MTNK) at 64,48, out of its reach. Expected: Attack with
+;   the Grizzly as its target and as the order's target, the Rhino closes in, fires, and the order ends when the Grizzly dies.
 ; Case 2: the same click with no arm gives a soldier (E1) a plain Attack. Expected: Attack with the Grizzly as its target.
-; Case 3: an armed E1 clicks an enemy power plant (GAPOWR) at 57,40. Expected: Attack Move with the building as its target.
-; Case 4: an armed E1 clicks the open ground at 62,45. Expected: Attack Move to that cell (nav 62,45, no target), as before.
-; Case 5: an armed E1 holds Ctrl and clicks the ground at 67,47, a ground attack. Expected: Attack Move with that cell as its target and
-;   no destination; the soldier walks into range of the cell and stops there.
+; Case 3: an armed E1 clicks an enemy power plant (GAPOWR) at 57,40. Expected: Attack with the building as its target and the order's.
+; Case 4: an armed E1 clicks the open ground at 62,45. Expected: Move to that cell (nav 62,45, no target) under an attack-move to it.
+; Case 5: an armed E1 holds Ctrl and clicks the ground at 67,47, a ground attack. Expected: Attack with that cell as its target and the
+;   order's; the soldier goes for the cell. The order also keeps the place of case 4, which it had not reached, as gamemd keeps an
+;   attack-move's destination when a later attack-move names only a target.
 ; Run: scripts/run_autotest.ps1 -Build agent24 -Script src-agent24/tests/autotest/attackmove-object.txt -Width 640 -Height 480 -Seconds 260 -Filter "AUTOTEST   where (HTNK|E1|MTNK|GAPOWR)|AUTOTEST   selected|AUTOTEST   kill|Exception"
 30 scheme Modern
 32 view 60 42

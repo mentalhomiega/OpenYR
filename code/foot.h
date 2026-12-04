@@ -264,6 +264,14 @@ class FootClass : public TechnoClass
 		// other follower, less 1 each frame. An object at 6 or more takes no more followers.
 		int AttackMoveFollowers;
 
+		// The attack-move order as gamemd keeps it (FootClass+0x5C4 to 0x5D1): MegaMission is MISSION_ATTACK_MOVE while the order
+		// runs and MISSION_NONE otherwise. Meanwhile the object is on Move toward MegaDestination, on Attack against MegaTarget, or on
+		// Attack against a threat it found on the way, which IsAttackMoveTargetTaken marks.
+		MissionType MegaMission;
+		AbstractClass * MegaTarget;
+		AbstractClass * MegaDestination;
+		bool IsAttackMoveTargetTaken;
+
 		// The sound from the type's MoveSound list playing while the object moves, and the frames
 		// it keeps playing after the object stops. MoveSoundVoc is the sound picked for the current
 		// move, or VOC_NONE. None of these is saved, so a loaded object starts with no move sound.
@@ -655,12 +663,15 @@ class FootClass : public TechnoClass
 		virtual int Do_MISSION_RETREAT(void) override;
 		virtual int Do_MISSION_ENTER(void) override;
 		virtual int Do_MISSION_MOVE(void) override;
-		virtual int Do_MISSION_ATTACK_MOVE(void) override;
-		bool Is_Unarmed_Attack_Mover(void) const;
-		bool Attack_Move_Scan_Due(void);
-		AbstractClass * Attack_Move_Better_Target(AbstractClass const * ordered);
-		void End_Attack_Move(AbstractClass * destination, AbstractClass * ordered);
-		bool Attack_Move_Follow(AbstractClass * destination, AbstractClass * ordered);
+		virtual MissionType Respond_Mega_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination) override;
+		virtual bool Has_Mega_Mission(void) const override;
+		void Clear_Mega_Mission(void);
+		bool Continue_Mega_Mission(void);
+		bool Refresh_Mega_Mission(void);
+		void Update_Attack_Move(void);
+		bool In_Auxiliary_Search_Range(AbstractClass * target) const;
+		bool Attack_Move_Drops_Target(void);
+		bool Attack_Move_Follow(void);
 		virtual int Do_MISSION_CAPTURE(void) override;
 		virtual int Do_MISSION_ATTACK(void) override;
 		void Hover_Attack_Lift_Off(void);

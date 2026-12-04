@@ -186,7 +186,8 @@ bool ParasiteClass::Can_Infect(TechnoClass const * target) const
 /// <summary>
 /// Gets into the target when the leap lands (ParasiteClass::TryInfect, 0x62A980). A parasite
 /// that cannot get in comes back onto the map where it leapt from and enters its idle mission,
-/// or is lost if the map refuses it.
+/// or is lost if the map refuses it. It drops its target and destination unless it is on an
+/// attack-move order.
 /// </summary>
 void ParasiteClass::Try_Infect(TechnoClass * target)
 {
@@ -198,8 +199,10 @@ void ParasiteClass::Try_Infect(TechnoClass * target)
 			Owner->Delete_Me();
 			return;
 		}
-		Owner->Assign_Target(NULL);
-		Owner->Assign_Destination(NULL);
+		if (!Owner->Has_Mega_Mission()) {
+			Owner->Assign_Target(NULL);
+			Owner->Assign_Destination(NULL);
+		}
 		Owner->Enter_Idle_Mode(false, true);
 		return;
 	}
@@ -505,14 +508,13 @@ void ParasiteClass::Exit_Unit(void)
 		cell = victim->Nearby_Location(nullptr);
 	}
 
-	bool const attack_moving = Owner->Is_Attack_Moving();
 	bool const placed = (cell.X != 0 || cell.Y != 0) && Can_Exist_On_Victim_Cell() && Owner->Unlimbo(Map[cell].Center_Coord(), turned.As_Dir256());
 	Free_Victim();
 	if (!placed) {
 		Owner->Delete_Me();
 		return;
 	}
-	Resume_After_Exit(attack_moving);
+	Resume_After_Exit();
 	WeaponTypeClass const * weapon = Owner->Get_Class_Weapon_Data(0)->Weapon;
 	if (weapon != nullptr) {
 		Set_Paralysis(Owner, weapon->ROF * 3);
@@ -541,14 +543,13 @@ void ParasiteClass::Victim_Removed(void)
 	}
 
 	Coord const at = Victim_Removed_Exit_Coord();
-	bool const attack_moving = Owner->Is_Attack_Moving();
 	bool const placed = at != COORD_NONE && Return_To_Map(Owner, at, victim->PrimaryFacing.Current().As_Dir256());
 	Free_Victim();
 	if (!placed) {
 		Owner->Delete_Me();
 		return;
 	}
-	Resume_After_Exit(attack_moving);
+	Resume_After_Exit();
 	Reset_Grapple();
 }
 
@@ -636,11 +637,10 @@ void ParasiteClass::Free_Victim(void)
 /// 0x62A4A0, and ParasiteClass::PointerExpired, 0x62A260): it is selected again if it should
 /// be, rejoins the team a LimboLaunch shot took it from when the team takes it, drops its
 /// target and destination, and enters its idle mission, which is Area Guard for a type with
-/// DefaultToGuardArea. A parasite that was on an attack-move order when it came out keeps its
-/// target and destination, as gamemd keeps them for a unit with a mega mission
-/// (FootClass::HaveMegaMission, 0x4DF1C0).
+/// DefaultToGuardArea. A parasite still on an attack-move order once it is back on the map keeps its
+/// target and destination (FootClass::HaveMegaMission, 0x4DF1C0), and its idle mode carries the order on.
 /// </summary>
-void ParasiteClass::Resume_After_Exit(bool attack_moving)
+void ParasiteClass::Resume_After_Exit(void)
 {
 	if (IsReselect && Owner->House->Is_Player_Control()) {
 		IsReselect = false;
@@ -649,7 +649,7 @@ void ParasiteClass::Resume_After_Exit(bool attack_moving)
 	if (Owner->OldTeam != nullptr && Owner->Is_Foot()) {
 		Owner->OldTeam->Add((FootClass *)Owner);
 	}
-	if (!attack_moving) {
+	if (!Owner->Has_Mega_Mission()) {
 		Owner->ArchiveTarget = NULL;
 		Owner->Assign_Target(NULL);
 		Owner->Assign_Destination(NULL);

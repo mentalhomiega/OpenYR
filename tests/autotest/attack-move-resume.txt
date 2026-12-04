@@ -1,0 +1,45 @@
+; A Rhino and a GI on an attack-move fight the enemies they meet on the way with a real Attack and then resume the move. gamemd keeps
+; the order as the attack-move mega mission: the move to the place is a Move, a threat found in range starts an Attack
+; (FootClass::UpdateAttackMove, 0x4DF3A0), and when that attack ends, idle mode sends the unit on with a Move to the same place
+; (FootClass::RefreshMegaMission, 0x4DF4B0, and ContinueMegaMission, 0x4DF320). Reaching the place ends the order.
+; View 60 42: cell (x,y) is at window pixel 320+30*((x-60)-(y-42)), 240+15*((x-60)+(y-42)). The player's Rhino (HTNK) on 60,42 and
+; GI (E1) on 60,44 are attack-moved together to 67,43 (pixel 500 360). Two computer Conscripts (E2), weakened by a hit and put to
+; sleep so that they stay where they are, stand on the way at 63,43 and 64,44.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/attack-move-resume.txt -Width 640 -Height 480 -Seconds 120 -Filter "AUTOTEST   where (HTNK|E1|E2)|AUTOTEST   selected|Exception"
+; Expected: each unit is on Move toward its place at first (the group order gives the Rhino 67,42 and the GI 67,43), then on Attack
+; with tarcom E2 once a Conscript is in range, then on Move toward the same place again once both Conscripts are dead. The Rhino
+; ends on 67,42 on Guard with no nav. Before the fix, both stayed on Attack Move the whole time.
+30 scheme Modern
+32 view 60 42
+35 reveal
+40 grantunit HTNK 60 42
+41 grantunit E1 60 44
+44 spawn E2 63 43
+45 spawn E2 64 44
+46 givemission E2 Sleep
+47 hit E2:SA 100
+50 select HTNK
+51 selectadd E1
+52 selected
+54 command AttackMove
+56 windowclick 500 360
+60 where HTNK
+61 where E1
+80 where HTNK
+81 where E1
+100 where HTNK
+101 where E1
+102 where E2
+130 where HTNK
+131 where E1
+132 where E2
+170 where HTNK
+171 where E1
+172 where E2
+220 where HTNK
+221 where E1
+300 where HTNK
+301 where E1
+400 where HTNK
+401 where E1
+420 quit

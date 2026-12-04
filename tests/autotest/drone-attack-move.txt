@@ -1,0 +1,36 @@
+; A Terror Drone on an attack-move leaps into an enemy tank on its way and resumes the move when the tank dies. gamemd keeps the
+; order as the attack-move mega mission and queues a real Attack for a target it finds (FootClass::UpdateAttackMove, 0x4DF3A0), and
+; the drone's attack is its leap. Once the drone is out again, its idle mode continues the mega mission as a move to the same place
+; (FootClass::RefreshMegaMission, 0x4DF4B0, and ContinueMegaMission, 0x4DF320).
+; View 60 42: cell (x,y) is at window pixel 320+30*((x-60)-(y-42)), 240+15*((x-60)+(y-42)). The player's drone (DRON) on 60,42 is
+; attack-moved to 66,42 (pixel 500 330); a computer Rhino (HTNK) on 63,42, weakened by a hit and put to sleep so that it
+; stays there, stands on the way.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/drone-attack-move.txt -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST   where (DRON|HTNK)|AUTOTEST   selected|Exception"
+; Expected: Move toward 66,42 at first, then Attack with tarcom HTNK, then the drone in limbo inside the Rhino (limbo 1) while the
+; Rhino loses strength. After the Rhino dies, the drone is out on the map on Move with nav 66,42, and it ends on 66,42 on Area
+; Guard. Before the fix, the drone stood beside the Rhino on Attack Move before it leapt, and after the Rhino died it stayed on Area
+; Guard at the wreck.
+30 scheme Modern
+32 view 60 42
+35 reveal
+40 grantunit DRON 60 42
+44 spawn HTNK 63 42
+45 givemission HTNK Sleep
+46 hit HTNK:AP 300
+50 select DRON
+52 selected
+54 command AttackMove
+56 windowclick 500 330
+60 where DRON
+80 where DRON
+110 where DRON
+111 where HTNK
+150 where DRON
+151 where HTNK
+200 where DRON
+201 where HTNK
+260 where DRON
+261 where HTNK
+330 where DRON
+400 where DRON
+420 quit

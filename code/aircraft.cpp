@@ -1736,7 +1736,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 {
 	if (Has_Suspended_Mission()) {
 		Restore_Mission();
-		if (CurrentMission == MISSION_PATROL || CurrentMission == MISSION_ATTACK_MOVE) {
+		if (CurrentMission == MISSION_PATROL) {
 			Status = 0;
 			IsLockedStraight = false;
 		}
@@ -2926,6 +2926,13 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				}
 			} else if (TarCom != NULL) {
 				Status = PICK_ATTACK_LOCATION;
+				return(1);
+			} else if (Class->Extended_Missions() && Airstrike_Caller() == NULL && !IsALoaner && Is_Attack_Moving() && MegaDestination != NULL) {
+				// An attack-mover with ammunition left flies on to the place (Phobos's hook at 0x418CD1).
+				ArchiveTarget = NULL;
+				Assign_Destination(MegaDestination);
+				Assign_Mission(MISSION_MOVE);
+				IsAttackMoveTargetTaken = false;
 				return(1);
 			}
 
