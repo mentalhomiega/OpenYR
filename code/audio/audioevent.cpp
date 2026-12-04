@@ -14,6 +14,7 @@
 #include "audio/audiostream.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 
 namespace {
@@ -80,6 +81,7 @@ struct AudioEventPoolClass::EventClass {
 	void const * Tag;
 	unsigned Order;
 	AudioEventFate Refusal;       // why the last start attempt failed
+	bool Fresh;                   // asked for since the last Service
 	uint8_t SoundIndex[AUDIO_MAX_SEQUENCE];   // the type's sound each sequence segment plays
 
 	bool Is_Live(void) const { return(State == AUDIO_EVENT_PENDING || State == AUDIO_EVENT_PLAYING || State == AUDIO_EVENT_GAP); }
@@ -409,6 +411,19 @@ void AudioEventPoolClass::Finish(EventClass & event)
 }
 
 
+// The loudness gamemd ranks copies of a type by: the type's volume times the requested level, in steps of 1/16384.
+static int Limit_Loudness(float type_volume, float request)
+{
+	int const full = (int)(type_volume * 16384.0f);
+	int const level = std::clamp((int)(request * 16384.0f), 0, 16384);
+	return((int)(((int64_t)full * level) >> 14));
+}
+
+
+// Ranks the type's live copies and this request as gamemd's audio service does each pass (0x4041D0): loudest first, and
+// copies within a tenth of the type's volume of each other as equals. Among equals, a request made since the last service
+// goes after the copies already playing, or with INTERRUPT before them; without INTERRUPT it also goes before earlier
+// requests of the same pass. Whatever falls past the Limit is ended, or the request is refused when it falls there itself.
 bool AudioEventPoolClass::Enforce_Limit(EventClass & event)
 {
 	AudioEventTypeClass const * type = event.Type;
@@ -416,36 +431,52 @@ bool AudioEventPoolClass::Enforce_Limit(EventClass & event)
 		return(true);
 	}
 
-	unsigned count = 0;
-	EventClass * quietest = nullptr;
+	EventClass * copies[AUDIO_MAX_EVENTS];
+	int count = 0;
 	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
 		EventClass & other = Events[i];
-		if (&other == &event || !other.Is_Live() || other.Type != type || other.Stolen) {
-			continue;
-		}
-		count++;
-		if (quietest == nullptr || Current_Level(other) < Current_Level(*quietest) || (Current_Level(other) == Current_Level(*quietest) && other.Order < quietest->Order)) {
-			quietest = &other;
+		if (&other == &event || (other.Is_Live() && other.Type == type && !other.Stolen)) {
+			copies[count++] = &other;
 		}
 	}
-	if (count < (unsigned)type->Limit) {
-		return(true);
-	}
+	std::sort(copies, copies + count, [](EventClass const * a, EventClass const * b) {return(a->Order < b->Order);});
 
-	float mine = Current_Level(event);
-	float theirs = Current_Level(*quietest);
-	bool tie = (theirs >= mine * 0.99f && theirs <= mine * 1.01f);
-	bool interrupt = (type->Control & SOUND_CONTROL_INTERRUPT) != 0;
-	if (mine > theirs && !tie) {
-		Kill(*quietest, AUDIO_STOP_RAMP_SECONDS, AudioEventFate::CUT_LIMIT, &event);
-		return(true);
+	int const tie = Limit_Loudness(type->Volume, 1.0f) / 10;
+	bool const interrupt = (type->Control & SOUND_CONTROL_INTERRUPT) != 0;
+	EventClass * ranked[AUDIO_MAX_EVENTS];
+	int ranks = 0;
+	bool refused = false;
+	for (int c = 0; c < count; c++) {
+		EventClass * copy = copies[c];
+		int const loud = Limit_Loudness(type->Volume, copy->RequestVolume);
+		int at = 0;
+		for (; at < ranks; at++) {
+			int const other = Limit_Loudness(type->Volume, ranked[at]->RequestVolume);
+			if (std::abs(other - loud) < tie) {
+				if (interrupt ? !ranked[at]->Fresh : ranked[at]->Fresh) {
+					break;
+				}
+			} else if (other < loud) {
+				break;
+			}
+		}
+		std::move_backward(ranked + at, ranked + ranks, ranked + ranks + 1);
+		ranked[at] = copy;
+		ranks++;
+		if (ranks > type->Limit) {
+			EventClass * last = ranked[--ranks];
+			if (last == &event) {
+				refused = true;
+			} else {
+				Kill(*last, AUDIO_STOP_RAMP_SECONDS, AudioEventFate::CUT_LIMIT, &event);
+			}
+		}
 	}
-	if (tie && interrupt) {
-		Kill(*quietest, AUDIO_STOP_RAMP_SECONDS, AudioEventFate::CUT_LIMIT, &event);
-		return(true);
+	if (refused) {
+		event.Refusal = AudioEventFate::REFUSED_LIMIT;
+		return(false);
 	}
-	event.Refusal = AudioEventFate::REFUSED_LIMIT;
-	return(false);
+	return(true);
 }
 
 
@@ -679,6 +710,7 @@ AudioHandle AudioEventPoolClass::Start(AudioEventTypeClass const & type, AudioGr
 	event->CyclesLeft = event->DelayedLoop ? ((type.Loop > 0) ? type.Loop : -1) : 1;
 
 	event->State = AUDIO_EVENT_PENDING;
+	event->Fresh = true;
 	type.LiveCount++;
 	event->Counted = true;
 
@@ -856,6 +888,9 @@ void AudioEventPoolClass::Service(unsigned now)
 	}
 	LastNow = now;
 	Reap_Voices(now);
+	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
+		Events[i].Fresh = false;
+	}
 
 	for (int i = 0; i < AUDIO_MAX_EVENTS; i++) {
 		EventClass & event = Events[i];
