@@ -349,8 +349,11 @@ int CellClass::Preview_Cell_Color(unsigned char & unknown, bool terrainonly) con
 	}
 
 	if (IsUnderBridge) {
-		RGBClass bridge_color = OverlayTypes[OVERLAY_BRIDGE1]->Get_Radar_Color(0);
-		unsigned int color = DSurface::Build_Hicolor_Pixel(bridge_color.Get_Red(), bridge_color.Get_Green(), bridge_color.Get_Blue());
+		OverlayTypeClass const * bridge = OverlayTypes[OVERLAY_BRIDGE1];
+		unsigned int color = DSurface::Build_Hicolor_Pixel(bridge->Get_Radar_Color(0));
+		if (color == 0) {
+			color = DSurface::Build_Hicolor_Pixel(bridge->RadarColor);
+		}
 		return((color << 16) | color);
 	}
 

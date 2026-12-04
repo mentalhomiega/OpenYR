@@ -6902,6 +6902,38 @@ static void Cellpixel_Step(StepType const & step)
 }
 
 
+// previewcell x y: the overlay on that cell with its RadarColor, and the two pixels the cell gets on a map preview drawn now.
+static void Previewcell_Step(StepType const & step)
+{
+	CellClass const & cell = Map[step.Argument_Cell()];
+	OverlayTypeClass const * overlay = cell.Overlay != OVERLAY_NONE ? OverlayTypes[cell.Overlay] : NULL;
+	RGBClass const radarcolor = overlay != NULL ? overlay->RadarColor : RGBClass(0, 0, 0);
+	int lowcolor;
+	int highcolor;
+	MapPreviewClass::Cell_Preview_Colors(cell, lowcolor, highcolor);
+	RGBClass const low = DSurface::Deconstruct_Hicolor_Pixel(lowcolor);
+	RGBClass const high = DSurface::Deconstruct_Hicolor_Pixel(highcolor);
+	DebugString("AUTOTEST   previewcell %d,%d overlay %s data %d radarcolor %d,%d,%d pixels %d,%d,%d %d,%d,%d\n", step.Argument_Int(), step.X,
+		overlay != NULL ? overlay->Name() : "-", (int)cell.OverlayData, radarcolor.Get_Red(), radarcolor.Get_Green(), radarcolor.Get_Blue(),
+		low.Get_Red(), low.Get_Green(), low.Get_Blue(), high.Get_Red(), high.Get_Green(), high.Get_Blue());
+}
+
+
+// overlayradarcolors: each overlay type that sets a RadarColor, and how many do.
+static void Overlayradarcolors_Step(StepType const &)
+{
+	int count = 0;
+	for (int index = 0; index < OverlayTypes.Count(); index++) {
+		RGBClass const & color = OverlayTypes[index]->RadarColor;
+		if (color.Get_Red() != 0 || color.Get_Green() != 0 || color.Get_Blue() != 0) {
+			DebugString("AUTOTEST   overlayradarcolor %s %d,%d,%d\n", OverlayTypes[index]->Name(), color.Get_Red(), color.Get_Green(), color.Get_Blue());
+			count++;
+		}
+	}
+	DebugString("AUTOTEST   overlayradarcolors %d of %d\n", count, OverlayTypes.Count());
+}
+
+
 // shroudholes <name>: logs how many cells of the map view lie in solid shroud (the cell and those of its eight neighbours that
 // are on the map fully shrouded for the player) and how many of them show ground in the cached tile layer through
 // their corners or across the seams with their neighbours, which the shroud should cover in black.
@@ -10015,6 +10047,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"pickable", Pickable_Step},
 		{"helptext", Helptext_Step},
 		{"cellpixel", Cellpixel_Step},
+		{"previewcell", Previewcell_Step},
+		{"overlayradarcolors", Overlayradarcolors_Step},
 		{"shroudholes", Shroudholes_Step},
 		{"dirtyarea", Dirtyarea_Step},
 		{"tilecheck", Tilecheck_Step},

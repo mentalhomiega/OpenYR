@@ -75,6 +75,69 @@ Point2D MapPreviewClass::Cell_To_Preview_Pixel(Cell cell) const
 
 
 /// <summary>
+/// Works out the two preview pixels of a map cell, as gamemd's PreviewClass::GeneratePreviewImage
+/// (0x641140) colours them.
+/// </summary>
+/// <param name="lowcolor">Set to the left pixel.</param>
+/// <param name="highcolor">Set to the right pixel.</param>
+void MapPreviewClass::Cell_Preview_Colors(CellClass const & cell, int & lowcolor, int & highcolor)
+{
+	unsigned char unknown = 0;
+	unsigned int packed = cell.Preview_Cell_Color(unknown, false);
+
+	bool hasradarcolor = false;
+	int level = 100;
+	int radarcolor = 0;
+
+	if (cell.Overlay != OVERLAY_NONE) {
+		OverlayTypeClass const * optr = OverlayTypes[cell.Overlay];
+		int const artcolor = DSurface::Build_Hicolor_Pixel(optr->Get_Radar_Color(cell.OverlayData));
+		int const rulecolor = DSurface::Build_Hicolor_Pixel(optr->RadarColor);
+
+		// A colour that packs to a value below 6 counts as black, and the other colour is used.
+		if (optr->IsTiberium) {
+			radarcolor = rulecolor < 6 ? artcolor : rulecolor;
+			hasradarcolor = true;
+			level = 75;
+			if (cell.OverlayData < 2) {
+				level = 25;
+			} else if (cell.OverlayData < 5) {
+				level = 50;
+			}
+			packed = DSurface::Blend_Pixel(radarcolor, packed, level);
+		} else {
+			radarcolor = artcolor < 6 ? rulecolor : artcolor;
+			hasradarcolor = radarcolor != 0;
+		}
+	} else {
+		TerrainClass const * optr = (TerrainClass const *)cell.Cell_Occupier();
+		if (optr != NULL && optr->What_Am_I() == RTTI_TERRAIN) {
+			hasradarcolor = true;
+			level = 75;
+			radarcolor = DSurface::Build_Hicolor_Pixel(optr->Class->RadarColor);
+		}
+	}
+
+	// The cell's two preview colours arrive packed into one value.
+	highcolor = packed & 0x0000FFFF;
+	lowcolor = packed >> 16;
+	if (hasradarcolor) {
+		if (level == 100) {
+			highcolor = radarcolor;
+			lowcolor = radarcolor;
+		} else {
+			highcolor = DSurface::Blend_Pixel(radarcolor, highcolor, level);
+			lowcolor = DSurface::Blend_Pixel(radarcolor, lowcolor, level);
+		}
+	}
+
+	if (lowcolor == 0 || highcolor == 0) {
+		lowcolor = highcolor = DSurface::Build_Hicolor_Pixel(128, 128, 128);
+	}
+}
+
+
+/// <summary>
 /// Creates the preview image of the current map.
 /// This routine renders the playable area of the map into a miniature picture, coloring
 /// each cell according to its terrain, tiberium, and overlay, and marking the player
@@ -134,59 +197,14 @@ void MapPreviewClass::Create_Preview(void)
 	while (cptr != NULL) {
 		Cell cell = cptr->Fetch_CellID();
 		if (Map.In_Radar(cell)) {
-			unsigned char unknown = 0;
-			unsigned int lowcolor = Map[cell].Preview_Cell_Color(unknown, false);
 			Point2D pixel = Cell_To_Preview_Pixel(cell);
 
 			int x = 2 * (pixel.X - minx);
 			int y = pixel.Y - miny;
 
-			bool hasradarcolor = false;
-			int level = 100;
-			int radarcolor = 0;
-
-			if (cptr->Overlay != OVERLAY_NONE) {
-				OverlayTypeClass *optr = OverlayTypes[cptr->Overlay];
-				RGBClass rgb = optr->Get_Radar_Color(cptr->OverlayData);
-				if (optr->IsTiberium) {
-					level = 75;
-					hasradarcolor = true;
-					radarcolor = DSurface::Build_Hicolor_Pixel(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
-					if (cptr->OverlayData < 2) {
-						level = 25;
-					} else if (cptr->OverlayData < 5) {
-						level = 50;
-					}
-					lowcolor = DSurface::Blend_Pixel(radarcolor, lowcolor, level);
-				} else {
-					/*
-					 * Non-Tiberium overlays flag the cell as colored but never set
-					 * radarcolor, so the cell draws black on the preview.
-					 */
-					if (DSurface::Build_Hicolor_Pixel(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue()) != 0) {
-						hasradarcolor = true;
-					}
-				}
-			} else {
-				TerrainClass *optr = (TerrainClass *)cptr->Cell_Occupier();
-				if (optr != NULL && optr->What_Am_I() == RTTI_TERRAIN) {
-					hasradarcolor = true;
-					level = 75;
-					radarcolor = DSurface::Build_Hicolor_Pixel(optr->Class->RadarColor.Get_Red(), optr->Class->RadarColor.Get_Green(), optr->Class->RadarColor.Get_Blue());
-				}
-			}
-			/// The cell's low and high preview colors arrive packed into one value.
-			int highcolor = lowcolor & 0x0000FFFF;
-			lowcolor >>= 16;
-			if (hasradarcolor) {
-				if (level == 100) {
-					highcolor = radarcolor;
-					lowcolor = radarcolor;
-				} else {
-					highcolor = DSurface::Blend_Pixel(radarcolor, highcolor, level);
-					lowcolor = DSurface::Blend_Pixel(radarcolor, lowcolor, level);
-				}
-			}
+			int lowcolor;
+			int highcolor;
+			Cell_Preview_Colors(*cptr, lowcolor, highcolor);
 
 			SurfacePtr->Put_Pixel_Clip(Point2D(x, y), lowcolor, SurfacePtr->Get_Rect());
 			SurfacePtr->Put_Pixel_Clip(Point2D(x + 1, y), highcolor, SurfacePtr->Get_Rect());

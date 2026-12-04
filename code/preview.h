@@ -17,6 +17,7 @@ class Surface;
 class XSurface;
 class CCINIClass;
 class Cell;
+class CellClass;
 
 class MapPreviewClass
 {
@@ -31,6 +32,7 @@ public:
 	bool Read_INI_Preview(char const * filename);
 
 	void Create_Preview(void);
+	static void Cell_Preview_Colors(CellClass const & cell, int & lowcolor, int & highcolor);
 
 	unsigned * Create_Paletted_Preview(int, int & size);
 	void Create_Preview_Surface(char * buffer);
