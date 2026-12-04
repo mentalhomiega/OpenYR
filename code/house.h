@@ -1009,6 +1009,7 @@ class HouseClass : public AbstractClass
 		void Expire_Blackouts(void);
 		void Resolve_End_Flags(void);
 		void Check_Multiplayer_Defeat(void);
+		bool Owns_Nothing_Active(void) const;
 		void Run_Computer_Production(void);
 		void Refresh_Production_Options(void);
 
