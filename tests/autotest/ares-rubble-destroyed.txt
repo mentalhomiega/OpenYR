@@ -1,0 +1,33 @@
+; Rubble.Destroyed (Ares) with the mod in tests/autotest/ares-rubble-destroyed. Five computer structures with Rubble.Destroyed
+; keys are destroyed one after another; every replacement is a pillbox (GAPILL, strength 400).
+; Expected: "Rubble: ATESLA becomes GAPILL at 60,36 for <the computer's country> at strength 400 of 400", "Rubble: NALASR becomes
+; GAPILL at 63,36 for Neutral at strength 200 of 400", "Rubble: GAGAP becomes GAPILL at 66,36 for Neutral at strength 123 of 400"
+; (Neutral is the stock Civilian side's country), no line for NAFLAK, and "Rubble: GAPOWR cannot become GAPILL, whose foundation
+; differs". The "cell" lines show a GAPILL at 60,36, 63,36 and 66,36 and none at 69,36 or 60,40, and the sample lines give each
+; pillbox's owner; their health is a little lower than at the start, as the destroyed structures' explosions land on them. The pillboxes are live structures: "kill GAPILL" at 300 destroys them, and the cells are empty after.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/ares-rubble-destroyed.txt -Mods src-agent9/tests/autotest/ares-rubble-destroyed -Seconds 60 -Filter "Rubble:|AUTOTEST   kill|AUTOTEST   cell building|AUTOTEST sample|Exception"
+30 command CenterBase
+100 enemy ATESLA 60 36
+101 enemy NALASR 63 36
+102 enemy GAGAP 66 36
+103 enemy NAFLAK 69 36
+104 enemy GAPOWR 60 40
+110 reveal
+111 view 63 38
+150 kill ATESLA
+151 kill NALASR
+152 kill GAGAP
+153 kill NAFLAK
+154 kill GAPOWR
+200 cell 60 36
+201 cell 63 36
+202 cell 66 36
+203 cell 69 36
+204 cell 60 40
+210 sample GAPILL 10
+225 sample 0 0
+300 kill GAPILL
+360 cell 60 36
+361 cell 63 36
+362 cell 66 36
+400 quit

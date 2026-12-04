@@ -6169,6 +6169,12 @@ void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass con
 		Wave = new WaveClass(fire_coord, target_coord, this, WAVE_MAGNETRON, target, weapon);
 	}
 
+	// A laser wave (Ares Wave.IsLaser and Wave.IsBigLaser) comes with every shot and is not kept in Wave, so it never holds back the next shot.
+	WaveType const laser_wave = weapon->Laser_Wave();
+	if (laser_wave != WAVE_NONE) {
+		new WaveClass(fire_coord, target_coord, this, laser_wave, target, weapon);
+	}
+
 	if (TClass->IsTargetLaser && House->Is_Player_Control()) {
 		TargetingLaserTimer = UIControls.TargetLaserTime;
 	}

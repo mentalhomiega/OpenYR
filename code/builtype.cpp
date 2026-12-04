@@ -66,6 +66,7 @@
 #include "_rules.h"
 #include "_theater.h"
 #include "airctype.h"
+#include "animtype.h"
 #include "bsurface.h"
 #include "building.h"
 #include "bullettype.h"
@@ -490,7 +491,12 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	SecretUnit(NULL),
 	SecretBuilding(NULL),
 	SecretLabPossibleBoons(),
-	IsSecretLabGenerateOnCapture(false)
+	IsSecretLabGenerateOnCapture(false),
+	RubbleDestroyed(NULL),
+	IsRubbleDestroyedRemove(false),
+	RubbleDestroyedOwner(RUBBLE_OWNER_DEFAULT),
+	RubbleDestroyedStrength(0),
+	RubbleDestroyedAnim(NULL)
 {
 	// Buildings default to ImmuneToPsionics=yes in gamemd's constructor; an INI key overrides it.
 	IsImmuneToPsionics = true;
@@ -1703,6 +1709,21 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			SecretLabPossibleBoons = ObjectKeyRules::Split_List(ini.Get_String(Name(), "SecretLab.PossibleBoons"));
 		}
 		IsSecretLabGenerateOnCapture = ini.Get_Bool(Name(), "SecretLab.GenerateOnCapture", IsSecretLabGenerateOnCapture);
+		RubbleDestroyed = TGet_Class(ini, Name(), "Rubble.Destroyed", RubbleDestroyed);
+		IsRubbleDestroyedRemove = ini.Get_Bool(Name(), "Rubble.Destroyed.Remove", IsRubbleDestroyedRemove);
+		{
+			char owner[16];
+			if (ini.Get_String(Name(), "Rubble.Destroyed.Owner", "", owner, sizeof(owner)) > 0) {
+				static char const * const names[] = {"default", "civilian", "special", "neutral"};
+				for (int index = 0; index < ARRAY_SIZE(names); index++) {
+					if (stricmp(owner, names[index]) == 0) {
+						RubbleDestroyedOwner = index;
+					}
+				}
+			}
+		}
+		RubbleDestroyedStrength = ini.Get_Int(Name(), "Rubble.Destroyed.Strength", RubbleDestroyedStrength);
+		RubbleDestroyedAnim = TGet_Class(ini, Name(), "Rubble.Destroyed.Anim", RubbleDestroyedAnim);
 
 		Rotation = IsTurretEquipped ? 32 : 1;
 
@@ -2573,6 +2594,12 @@ void BuildingTypeClass::Compute_CRC(CRCEngine & crc) const
 	if (SecretInfantry != NULL) crc(SecretInfantry->Fetch_ID());
 	if (SecretUnit != NULL) crc(SecretUnit->Fetch_ID());
 	if (SecretBuilding != NULL) crc(SecretBuilding->Fetch_ID());
+	if (Has_Rubble_Destroyed()) {
+		if (RubbleDestroyed != NULL) crc(RubbleDestroyed->Fetch_ID());
+		crc(IsRubbleDestroyedRemove);
+		crc(RubbleDestroyedOwner);
+		crc(RubbleDestroyedStrength);
+	}
 }
 
 
@@ -2894,6 +2921,11 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SecretBuilding);
 	stream.Serialize(SecretLabPossibleBoons);
 	stream.Serialize(IsSecretLabGenerateOnCapture);
+	stream.Serialize(RubbleDestroyed);
+	stream.Serialize(IsRubbleDestroyedRemove);
+	stream.Serialize(RubbleDestroyedOwner);
+	stream.Serialize(RubbleDestroyedStrength);
+	stream.Serialize(RubbleDestroyedAnim);
 	stream.Serialize(TheaterImageFile);
 }
 
@@ -3289,6 +3321,25 @@ RTTIType BuildingTypeClass::Fetch_RTTI(void) const
 int BuildingTypeClass::Fetch_Heap_ID(void) const
 {
 	return(HeapID);
+}
+
+
+bool BuildingTypeClass::Has_Rubble_Destroyed(void) const
+{
+	return(RubbleDestroyed != NULL || IsRubbleDestroyedRemove);
+}
+
+
+// Ares refuses a Rubble.Destroyed type of another foundation, and a custom foundation never matches a stock one.
+bool BuildingTypeClass::Same_Foundation(BuildingTypeClass const & other) const
+{
+	if (IsCustomFoundation != other.IsCustomFoundation) {
+		return(false);
+	}
+	if (!IsCustomFoundation) {
+		return(Size == other.Size);
+	}
+	return(CustomWidth == other.CustomWidth && CustomHeight == other.CustomHeight && CustomOccupy == other.CustomOccupy);
 }
 
 

@@ -1277,6 +1277,25 @@ class BuildingTypeClass : public TechnoTypeClass
 		// Whether the lab draws a new item each time a playing country takes it, not only the first time (Ares SecretLab.GenerateOnCapture).
 		bool IsSecretLabGenerateOnCapture;
 
+		// Rubble.Destroyed (Ares): the structure type that takes this structure's place when it is destroyed, owned as
+		// Rubble.Destroyed.Owner says and as strong as Rubble.Destroyed.Strength says (ObjectKeyRules::Rubble_Strength).
+		// Rubble.Destroyed.Remove leaves no structure, and Rubble.Destroyed.Anim plays where the structure stood in both cases.
+		enum RubbleOwnerType {
+			RUBBLE_OWNER_DEFAULT,
+			RUBBLE_OWNER_CIVILIAN,
+			RUBBLE_OWNER_SPECIAL,
+			RUBBLE_OWNER_NEUTRAL
+		};
+		BuildingTypeClass const * RubbleDestroyed;
+		bool IsRubbleDestroyedRemove;
+		int RubbleDestroyedOwner;
+		int RubbleDestroyedStrength;
+		AnimTypeClass const * RubbleDestroyedAnim;
+		// Whether the Rubble.Destroyed keys, not LeaveRubble, decide what a destroyed structure of this type leaves.
+		bool Has_Rubble_Destroyed(void) const;
+		// Whether a structure of the other type covers the same cells: the same stock size, or the same custom foundation.
+		bool Same_Foundation(BuildingTypeClass const & other) const;
+
 		/*
 		 * This is the theater qualified name of the building's shape file, recorded as the
 		 * art is resolved. A type that defers loading its image uses this to find the file

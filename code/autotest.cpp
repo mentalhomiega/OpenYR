@@ -5385,19 +5385,6 @@ static void Own_Step(StepType const & step, HouseClass * owner, char const * no_
 }
 
 
-// The first house on the Civilian side, or NULL when there is none.
-static HouseClass * Civilian_House()
-{
-	SideType const civilian = SideClass::From_Name("Civilian");
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->Class->Side == civilian) {
-			return(Houses[index]);
-		}
-	}
-	return(NULL);
-}
-
-
 // neutralstrike <TypeID> x y: the civilian house's objects of that type attack what stands on that cell.
 static void Neutralstrike_Step(StepType const & step)
 {

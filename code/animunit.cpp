@@ -42,18 +42,6 @@ HouseClass * Pick_Owner(AnimClass const & anim, AnimTypeClass::CreateUnitRules c
 	return(chosen != HOUSE_NONE ? Houses[chosen] : NULL);
 }
 
-
-HouseClass * Civilian_House(void)
-{
-	SideType const civilian = SideClass::From_Name("Civilian");
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->Class->Side == civilian) {
-			return(Houses[index]);
-		}
-	}
-	return(NULL);
-}
-
 }
 
 

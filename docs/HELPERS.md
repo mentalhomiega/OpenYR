@@ -369,6 +369,7 @@ a default and returns it when the section or entry is missing.
 | `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
 | `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
 | `Get_Phobos_Flags(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a comma-separated list of names from a `PhobosRules::FlagName` table as flags, logging an unknown name. |
+| `Civilian_House()` | `house.h` | The first house of the Civilian side (Neutral in the stock rules), or NULL. |
 | `AnimClass::Make_Owner_Of_Kind(kind, invoker, killer, victim)` | `anim.h` | The house a `MakeInfantryOwner` or `CreateUnit.Owner` kind names (invoker, killer, victim, Civilian, Special, Neutral or random). |
 | `SuperWeaponTypeClass::Is_Inhibited_At(house, cell)`, `Has_Designator_At(house, cell)` | `suprtype.h` | Whether an enemy inhibitor covers the cell, and whether a designator does or none is asked for; the two tests inside `Can_Fire_At`. |
 | `SuperClass::Launch_From_Warhead(cell, real_launch, ignore_inhibitors, ignore_designators)` | `super.h` | Fires a superweapon at a cell for its house, owned or not, as `LaunchSW` does. |

@@ -65,6 +65,8 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 - Campaign list: without `CampaignListSize` the list keeps its own six rows, where Ares counts seven. The summary area is four lines under the difficulty, and the dialog grows by its height when any listed campaign has a summary; both sizes need a screenshot.
 - Banners: `GraphicalText.Image` is drawn centred as before; a missing file leaves the text caption, and Ares may fall back to `GRFXTXT.SHP`.
 - Cameo palettes: the palette applies to the sidebar cameo and to the cameo drawn over a structure that builds the type; the cameo in the tooltip or dropship screens, if any, keeps `CAMEO.PAL`.
+- `Rubble.Destroyed`: done for the destroyed side only; `Rubble.Intact.*`, the `RepairTrench` cursor that the Ares page gives Engineers over a rubble structure, `IsTrench` and the rule that rubble may not hold occupants or passengers are not. The real game (2026-12-03, `scratch-agent/moref/q1129/FINDINGS.md` section 8) put the replacement in at once for the destroyed structure's owner, as a live structure at about full strength, which we match. Our readings that need a black-box check: the replacement stands with no buildup; it is placed when the destroyed structure leaves the map, so that structure's own explosions can still damage it (the three pillboxes of `ares-rubble-destroyed.txt` lost 8 to 24 points that way); `civilian` is the first house of the Civilian side, `special` and `neutral` the house of that country, and the destroyed structure's owner when there is none; a percentage strength rounds down to at least 1; a structure with these keys leaves no `LeaveRubble` ruins; `Rubble.Destroyed.Anim` plays at the structure's centre, also when the foundation differs. A replacement of another foundation is skipped with a log line, where Ares stops the game.
+- Laser waves (`Wave.IsLaser`, `Wave.IsBigLaser`): the band is gamemd's unused laser wave, drawn in the Ares default colour 64,0,96. It matches the real game's picture (2026-12-03, `scratch-agent/moref/q1129/FINDINGS.md` section 9): a straight, see-through violet band about 10 pixels wide at 1280x720, over dark ground about 40 red and 60 blue brighter. Two points differ or are open: the real band sometimes showed only part of its length, as if it grew from the muzzle, where ours appears at full length; and `AmbientDamage`, which the Ares page applies to every wave, is not dealt by a laser wave (nor by a magnetron wave). Which flag wins when a weapon sets both is our choice (`Wave.IsLaser`).
 - Promotion types: only the locomotor and the passenger space are checked before a change. The other Ares refusals (an infantryman in a full transport, a gained temporal, mind control or parasite weapon) are not, and prerequisites are not checked again after a change.
 
 ## Other unread Ares tags
@@ -72,9 +74,9 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is one feature family.
 
 1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
-2. Weapons and warheads: `Wave.IsLaser`, `SolidLevel`.
+2. Weapons and warheads: `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`.
-4. Buildings: `Rubble.Destroyed.*`, `Rubble.Intact.*`, `Factory.ExplicitOnly`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+4. Buildings: `Rubble.Intact.*`, `Factory.ExplicitOnly`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: none left.
 6. Tiberium: `TiberiumSpill`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
@@ -92,12 +94,11 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | `Factory.ExplicitOnly` | Depends on `BuiltAt`, which is not read. |
 | `TogglePowerDelay` | Times the AI's power toggling, which the engine lacks; the Ares page says the order of shutdowns and restarts is unspecified. |
 | `TiberiumSpill` | The page does not say where the spilled bales land. |
-| `Wave.IsLaser` | A wave drawing style; it needs the real game's picture to match. |
 | AI Control | See [the design note](specs/ai-control.md). |
 | `QuickExit` | Our main menu's Exit Game already quits without a confirmation box, so the key would change nothing; the stock confirmation it skips belongs to the menu work first. |
 | `SolidLevel` | A shooter that fires through obstacles at or below the level, destroying them first, or moves elsewhere: the engine has no such targeting, and the order of the obstacle shots needs the real game. |
 | `SW.AnimationVisibility` | The default depends on the superweapon type and the Ares page does not list it, nor what `allies` and `team` each include. |
-| `Rubble.Destroyed.*`, `Rubble.Intact.*`, `RepairTrench`, `IsTrench` | A structure that turns into another structure on death and back under an Engineer, with owner, strength and foundation rules, a forced Engineer cursor and occupants moving between trench pieces: a large feature whose capture, cursor and occupant steps need the real game to match. |
+| `Rubble.Intact.*`, `RepairTrench`, `IsTrench` | The Engineer side of rubble and the trenches: a rubble structure that an Engineer turns back into a structure, the forced Engineer cursor, and occupants moving between trench pieces. Their capture, cursor and occupant steps need the real game to match. `Rubble.Destroyed.*` is done without them. |
 | `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled` | Drawing changes that need screenshots to check. |
 | `StartInMultiplayer.*`, `StartInMultiplayerUnitCost`, `BuiltAt` | The starting-unit purchase and factory choice need runtime comparison of which units each country gets and which factory builds. |
 | `AllowMultiEngineer` | A skirmish menu checkbox for a rule (one engineer captures, or several) whose stock behaviour needs a comparison with the real game first. |
@@ -205,6 +206,8 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares Color.Border1, Color.Border2, Color.Text, Color.X.Text, Color.Selection, Color.X.Selection, Color.Disabled and Color.X.Disabled, one commit each | `Color.*` of `[UISettings]` | `tests/uicolors`; the drawing needs a screenshot | not built |
 | Read Ares GraphicalText.Image and GraphicalText.Palette, one commit each | `GraphicalText.Image`, `GraphicalText.Palette` | none: needs a screenshot of a won or lost mission | not built |
 | Read Ares ShowDebugCampaigns, Summary, ShowSummary and CampaignListSize, one commit each | `ShowDebugCampaigns`, `Summary`, `ShowSummary`, `CampaignListSize` | `tests/campaignlist`; the screen needs a screenshot | not built |
+| Draw Ares laser waves with Wave.IsLaser and Wave.IsBigLaser | `Wave.IsLaser`, `Wave.IsBigLaser` | `ares-wave-laser.txt` (window shots) | tested |
+| Replace destroyed structures with Ares Rubble.Destroyed | `Rubble.Destroyed`, `Rubble.Destroyed.Owner`, `Rubble.Destroyed.Strength`, `Rubble.Destroyed.Remove`, `Rubble.Destroyed.Anim` | `tests/objectkeyrules`, `ares-rubble-destroyed.txt` | tested |
 
 ## Not yet built or tested
 
@@ -237,6 +240,8 @@ These edits touch code that stock rules run. Each must give the same result as b
 | Prism towers | Stock network. | Every Ares branch needs `Uses_Ares_Prism()`, which needs `Are_Ares_Rules()`; `Laser_Zap` takes the stock branch. |
 | Radiation beam and eruption colour | `HasBeamColor ? BeamColor : fallback`. | `Rad_Beam_Color`: `Beam.IsHouseColor` is no, so the same expression. |
 | Wave colour (`WaveClass::WaveClass`) | Custom colour when `Wave.Color` or `Wave.Intensity` is set. | `Wave.IsHouseColor` is no, so `has_color` equals `HasWaveColor` and the values match. |
+| Laser waves, the 240-lepton minimum and wave reversal (`WaveClass::WaveClass`, `TechnoClass::Start_Beam_Effects`) | Only sonic and magnetron waves exist, and only they are checked. | A laser wave needs `Wave.IsLaser` or `Wave.IsBigLaser`, so stock weapons still make only sonic and magnetron waves and the checks reach the same waves. |
+| Structure ruins (`BuildingClass::After_Destruction`) | `LeaveRubble` ruins and the crate. | `Has_Rubble_Destroyed()` is false for stock types, so the same ruins and crate, and no structure is placed. |
 | Bomb icon frame | `Icon_Frame(..., Rule->IvanIconFlickerRate, ...)`. | The weapon's `IvanBomb.FlickerRate` is -1, so the rules value through `Type_Or_Rule`; the unflickered path needs it at 0. |
 | Airstrike abort sound | `Rule->AirstrikeAbortSound`; the autotest line logs it. | No type sets `VoiceAirstrikeAbort`, so the same sound and the same log number. |
 | Infantry damage | Prone damage only. | The `Damage.Deployed` branch needs a value other than 1.0. |

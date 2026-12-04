@@ -22,6 +22,20 @@
  */
 namespace ObjectKeyRules
 {
+	// The strength a structure made by Ares Rubble.Destroyed starts with, for a Rubble.Destroyed.Strength value: 1 up to
+	// full strength as written, -1 to -99 as that percentage of full strength (rounded down, at least 1), anything else
+	// full strength.
+	inline int Rubble_Strength(int value, int max_strength)
+	{
+		if (value >= 1 && value <= max_strength) {
+			return(value);
+		}
+		if (value <= -1 && value >= -99) {
+			return(std::max(1, max_strength * -value / 100));
+		}
+		return(max_strength);
+	}
+
 	// Whether an INI text says none, as a sound, EVA event or message key does, in any case and with no other text.
 	inline bool Names_Nothing(std::string const & text)
 	{
