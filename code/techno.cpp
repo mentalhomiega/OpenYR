@@ -252,6 +252,7 @@
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
 bool TechnoClass::ActionLines = true;
 bool TechnoClass::DrainsExist = false;
+bool TechnoClass::AirstrikesExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
@@ -3855,6 +3856,7 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 				break;
 			}
 			AirstrikePlanes.push_back(plane);
+			AirstrikesExist = true;
 		}
 		if (!AirstrikePlanes.empty()) {
 			Mark_Airstrike_Target(target);
@@ -12882,6 +12884,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DrainAnim);
 	if (stream.Is_Loading()) {
 		DrainsExist = true;
+		AirstrikesExist = true;
 	}
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);

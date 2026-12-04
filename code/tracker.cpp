@@ -259,11 +259,12 @@ static void Check_Unheld_Anim(AbstractClass const * target, bool all, AbstractCl
 }
 
 
-// True for a kind of holder that has no member that can point at the bullet or particle being
-// removed, so its Detach would change nothing. The removed object must be a bullet or a particle.
+// True for a kind of holder that has no member that can point at the object being removed, so its
+// Detach would change nothing.
+// An animation names only an object it stored (ObjectClass::IsNamedByAnim). A particle names no
+// object: it occupies no cell, so its Next stays null.
 // A particle is named only by its particle system.
-// A bullet is named by an animation that stored it (BulletClass::IsNamedByAnim), by a particle
-// system, a wave or an alpha shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
+// A bullet is named by an animation, by a particle system, a wave or an alpha shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
 // which is never a bullet or a particle, except that an interceptor targets an interceptable bullet
 // and its shot names that bullet.
 static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed, bool interceptable, bool anim_names)
@@ -271,8 +272,14 @@ static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed, bool intercept
 	if (holder == RTTI_ANIM) {
 		return(!anim_names);
 	}
+	if (holder == RTTI_PARTICLE) {
+		return(true);
+	}
+	if (removed != RTTI_BULLET && removed != RTTI_PARTICLE) {
+		return(false);
+	}
 	if (interceptable) {
-		return(holder == RTTI_TERRAIN || holder == RTTI_PARTICLE);
+		return(holder == RTTI_TERRAIN);
 	}
 	switch (holder) {
 		case RTTI_UNIT:
@@ -280,7 +287,6 @@ static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed, bool intercept
 		case RTTI_AIRCRAFT:
 		case RTTI_BUILDING:
 		case RTTI_TERRAIN:
-		case RTTI_PARTICLE:
 		case RTTI_BULLET:
 			return(true);
 		default:
@@ -298,6 +304,7 @@ static size_t Skipped_Holder_Size(AbstractClass const * holder)
 		case RTTI_BUILDING: return(sizeof(BuildingClass));
 		case RTTI_TERRAIN: return(sizeof(TerrainClass));
 		case RTTI_PARTICLE: return(sizeof(ParticleClass));
+		case RTTI_PARTICLESYSTEM: return(sizeof(ParticleSystemClass));
 		case RTTI_BULLET: return(sizeof(BulletClass));
 		case RTTI_ANIM: return(sizeof(AnimClass));
 		case RTTI_EVENT: return(sizeof(TEventClass));
@@ -516,16 +523,18 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		return;
 	}
 
-	if (target->As_ObjectClass() != NULL) {
+	if (ObjectClass const * const object = target->As_ObjectClass()) {
 		RTTIType const removed = (RTTIType)target->RTTI;
-		bool const skips = removed == RTTI_BULLET || removed == RTTI_PARTICLE;
 		bool const interceptable = Is_Interceptable_Bullet(target);
-		// An animation names a bullet it is attached to or warns of, and never a particle.
-		bool const anim_names = removed == RTTI_BULLET && ((BulletClass const *)target)->IsNamedByAnim;
+		bool const anim_names = object->IsNamedByAnim;
+		// A particle is held by its own system alone; one without a system visits every system.
+		AbstractClass const * const only_system = removed == RTTI_PARTICLE ? ((ParticleClass const *)target)->System : NULL;
 		bool const checked = Detach_Is_Checked();
 		int visits = 0;
 		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
-			if (!skips || !Holder_Cannot_Name(Object_Holder_Rtti(index), removed, interceptable, anim_names)) {
+			RTTIType const holder_rtti = Object_Holder_Rtti(index);
+			bool const other_system = only_system != NULL && holder_rtti == RTTI_PARTICLESYSTEM && ObjectPtrTracker[index] != only_system;
+			if (!other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names)) {
 				visits++;
 				ObjectPtrTracker[index]->Detach(target, all);
 			} else if (checked) {

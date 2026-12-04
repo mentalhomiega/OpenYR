@@ -188,11 +188,6 @@ class BulletClass : public ObjectClass
 		bool IsDetonateOnIntercept = true;
 		int InterceptStrength = -1;
 
-		// True once an animation has stored a pointer to this projectile, and for every loaded projectile. The
-		// removal broadcast skips the animations for a projectile without the mark, so every store of a projectile
-		// pointer in AnimClass sets it. Never cleared; not saved.
-		bool IsNamedByAnim = false;
-
 		void Start_Intercept(TechnoClass const * firer, BulletClass * prey, WeaponTypeClass const * weapon);
 		bool Intercept_AI(void);
 		void Intercept_Projectiles(Coord const & coord);

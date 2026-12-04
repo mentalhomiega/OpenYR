@@ -1258,6 +1258,7 @@ void Clear_Scenario(void)
 	}
 	Delete_All_Objects();
 	TechnoClass::DrainsExist = false;
+	TechnoClass::AirstrikesExist = false;
 	SuperClass::ChargeDrainsExist = false;
 
 	// Beacons are not saved, so a load or a new scenario starts with none.

@@ -2205,6 +2205,9 @@ void ObjectClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsInLimbo);
 	stream.Serialize(IsSelected);
 	stream.Serialize(IsAnimAttached);
+	if (stream.Is_Loading()) {
+		IsNamedByAnim = true;
+	}
 	stream.Serialize(IsOnBridge);
 	stream.Serialize(IsFalling);
 	stream.Serialize(IsToExplode);

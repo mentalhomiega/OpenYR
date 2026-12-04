@@ -1954,6 +1954,9 @@ BuildingClass * AircraftClass::Find_Dock_Building(void)
 /// </summary>
 TechnoClass * AircraftClass::Airstrike_Caller(void) const
 {
+	if (!AirstrikesExist) {
+		return(NULL);
+	}
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * caller = Technos[index];
 		if (std::find(caller->AirstrikePlanes.begin(), caller->AirstrikePlanes.end(), this) != caller->AirstrikePlanes.end()) {

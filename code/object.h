@@ -159,6 +159,11 @@ class ObjectClass : public AbstractClass
 		*/
 		bool IsAnimAttached;
 
+		// True once an animation has stored a pointer to this object, and for every loaded object. The removal
+		// broadcast skips the animations for an object without the mark, so every store of an object pointer
+		// in AnimClass sets it. Never cleared; not saved.
+		bool IsNamedByAnim = false;
+
 		/*
 		 * If this object is on top of a bridge rather than on the ground underneath it, then
 		 * this flag will be true. A cell spanned by a bridge has two levels an object can
