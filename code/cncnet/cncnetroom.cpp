@@ -726,7 +726,19 @@ void CnCNetRoomClass::Send_CTCP(std::string const & command, std::string const &
 
 void CnCNetRoomClass::Send_Options(void)
 {
-	Send_CTCP(OPTIONS, Encode_Map(OptionList), "oyropts:" + Config.Channel);
+	std::string const arguments = Encode_Map(OptionList);
+	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, OPTIONS, arguments);
+	if (length > CNCNET_ROOM_LINE_LIMIT) {
+		// The host is told once per overlong set, not on every change, and guests keep the options they have.
+		if (!OptionsTooLong) {
+			OptionsTooLong = true;
+			ProblemText = "The room options are " + std::to_string(length) + " bytes, over the " + std::to_string(CNCNET_ROOM_LINE_LIMIT)
+				+ " the chat server passes on whole, so guests no longer see changes to them. Use a shorter map name.";
+		}
+		return;
+	}
+	OptionsTooLong = false;
+	Send_CTCP(OPTIONS, arguments, "oyropts:" + Config.Channel);
 }
 
 

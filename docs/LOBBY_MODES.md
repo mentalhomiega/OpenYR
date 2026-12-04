@@ -1,8 +1,8 @@
 # Lobby game modes and game options
 
-A mod can give our skirmish lobby its own game modes and game options. We read them from the files of the CnCNet
-client the mod is played through, so a mod such as Mental Omega needs no files written for us. A game in which no mod
-declares any keeps the lobby exactly as it was.
+A mod can give our skirmish lobby and the room of our built-in CnCNet lobby its own game modes and game options. We
+read them from the files of the CnCNet client the mod is played through, so a mod such as Mental Omega needs no files
+written for us. A game in which no mod declares any keeps both lobbies exactly as they were.
 
 ## The files
 
@@ -11,11 +11,18 @@ declares any keeps the lobby exactly as it was.
 | File | What we read |
 | --- | --- |
 | `Maps=`, the map list (`MentalOmegaMaps.ini`) | `[GameModes]`: the mode names, in order. One section per mode: `UIName`, `MapCodeIniName` (or `MapCodeININame`), `ForcedOptions`, `ForcedSpawnIniOptions`, `MultiplayerOnly`, `HumanPlayersOnly`. `[MultiMaps]` and one section per map: `Description`, `GameModes`, `ForcedOptions`, `ForcedSpawnIniOptions`, `Credits`, `UnitCount`, `Bases`. |
-| `Options=`, the game options (`GameOptions.ini`) | `[SkirmishLobby]` `CheckBoxes` and `DropDowns`, one section per control, and `[ForcedSpawnIniOptions]`. A check box: `Text`, `ToolTip`, `Checked`, `SpawnIniOption`, `CustomIniPath`, `Reversed`, `EnabledSpawnIniValue`, `DisabledSpawnIniValue`, `Visible`. A drop-down: `OptionName`, `ToolTip`, `Items`, `ItemLabels`, `DefaultIndex`, `DataWriteMode`, `SpawnIniOption`, `Visible`. |
+| `Options=`, the game options (`GameOptions.ini`) | `[SkirmishLobby]` (the skirmish lobby) or `[MultiplayerGameLobby]` (the CnCNet room) `CheckBoxes` and `DropDowns`, one section per control, and `[ForcedSpawnIniOptions]`. A check box: `Text`, `ToolTip`, `Checked`, `SpawnIniOption`, `CustomIniPath`, `Reversed`, `EnabledSpawnIniValue`, `DisabledSpawnIniValue`, `Visible`. A drop-down: `OptionName`, `ToolTip`, `Items`, `ItemLabels`, `DefaultIndex`, `DataWriteMode`, `SpawnIniOption`, `Visible`. |
 
 Every path in the files, such as `INI\Game Options\Stolen Tech.ini`, is taken from the mod's folder.
 `scripts/setup_mo_mod.ps1` copies Mental Omega's files into the mod folder in their own folders and writes the
-`[Lobby]` section, with `CustomMapModes=` taken from the client's `AllowedCustomGameModes`.
+`[Lobby]` section, with `CustomMapModes=` taken from the client's `AllowedCustomGameModes`. A mod folder that has the
+files but no `[Lobby]` section has no modes in either lobby, so a mod folder made by hand needs the section too.
+
+The interface font draws Latin, Greek and Cyrillic only. A mode name, an option's text, its tip or an item's label in
+another script, such as the Chinese ones Mental Omega's own client ships, would show as boxes, so we show the
+declaration's English name in its place: the mode's section name, the option's name read as words (`chkShortGame`
+gives Short Game), and the item's file name read as words. The debug log lists the overlay files the declarations
+name that the mod's folder lacks (`[Lobby] ... which ... lacks`) and how many there are.
 
 ## How a choice becomes a match
 
@@ -62,9 +69,32 @@ and its tip says the same. The map picker lists the maps the mode offers: those 
 the list does not name when the mode is in `CustomMapModes`. Choosing a mode the shown map is not in moves the lobby
 to the first map on hand that the mode offers.
 
+## The CnCNet room
+
+The room of the built-in CnCNet lobby shows the same declarations under the options file's `[MultiplayerGameLobby]`
+section, whose game speed drop-down and the like differ from the skirmish's. Its host picks the mode from a drop-down
+that lists every declared mode, `MultiplayerOnly` ones too, and sets the options as rows. A mode whose
+`HumanPlayersOnly` is true takes the AI players away. The map picker lists the maps the mode offers, and choosing a mode
+the shown map is not in moves the room to the first map on hand that the mode offers, as the skirmish lobby does. The
+declared options replace the room's own switches and the speed, units, tech and credits sliders; the AI sliders stay.
+A guest sees the host's mode and the rows greyed with "Set by the host".
+
+The room sends the choice with its other options as three keys: `LobbyMode`, the mode's name; `LobbyValues`, one
+character per declared option in declared order, a base 36 digit for a value the host set and `.` for the rest; and
+`LobbySig`, a number made from the mode names and the options' names and sizes. A guest whose files give another
+number, or have no such mode, cannot get ready, and the start note says why. The room's stock switches and sliders are
+left out of the options when a lobby is declared, which keeps the line under the 430 bytes the chat server passes on
+whole. A line that is still too long is not sent, and the host is told in the room's chat.
+
+When the host starts the match, each player writes the launch file the same way: the room's own values first, then the
+launch keys the choice writes for the map, which replace the room's values of the same keys, and the choice as
+`[LobbyChoice]`. The match then applies the mode's and the options' overlays when it reads the scenario, as a
+skirmish does, so every copy reads the same map. A match copy that has a network game type reads the choice against
+the `[MultiplayerGameLobby]` declarations; a skirmish reads it against `[SkirmishLobby]`.
+
 ## Not done yet
 
-- The LAN lobby and the built-in CnCNet lobby, which need to send the host's choice to the other machines.
+- The LAN lobby, which has no room messages to send the host's choice with.
 - Co-op and challenge rules: the map's co-op houses, human-only seats, `CoopDifficultyLevel`, `MinPlayersOverride`,
   `EnforceMaxPlayers`, `ForceNoTeams` and `ForceRandomStartLocations`. A co-op mode's overlays apply when a launch file
   names it, but the seats are not arranged as the client arranges them.

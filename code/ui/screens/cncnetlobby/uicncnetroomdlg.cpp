@@ -13,6 +13,7 @@
 
 #include "_rules.h"
 #include "_ui.h"
+#include "autotest.h"
 #include "ccfile.h"
 #include "cncnet/cncnetgame.h"
 #include "cncnet/cncnetlobby.h"
@@ -30,7 +31,9 @@
 #include "globals.h"
 #include "houstype.h"
 #include "language/language.h"
+#include "lobbymodes.h"
 #include "misc.h"
+#include "modlobby.h"
 #include "mods.h"
 #include "monotonic.h"
 #include "netshare.h"
@@ -43,7 +46,9 @@
 #include "strutil.h"
 #include "theme.h"
 #include "ui/screens/netlobby/uinetlobby.h"
+#include "ui/screens/scenario/uiscenario.h"
 #include "ui/uienginehost.h"
+#include "ui/uilobbyrows.h"
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
@@ -171,6 +176,120 @@ int Map_Player_Limit(void)
 }
 
 
+// The key a lobby row carries between the room and the rows' markup.
+char const LOBBY_KEY[] = "LobbyOption";
+
+// The host's choice of mode and options in a mod's declared lobby, kept for as long as the game runs so that a new room
+// starts where the last one left off.
+LobbyChoiceType HostLobbyChoice;
+
+
+bool Lobby_Offered(void)
+{
+	return(!Mod_Lobby_Network().Is_Empty());
+}
+
+
+std::string Lobby_Signature_Text(LobbyDeclarationsClass const & lobby)
+{
+	char text[16];
+	std::snprintf(text, sizeof(text), "%08x", lobby.Signature());
+	return(text);
+}
+
+
+// Puts the host's lobby choice into the room's options. A declared lobby's options set the match's own, so the room's
+// stock switches and sliders it replaces are not sent, which keeps the options line short.
+void Add_Lobby_Options(std::map<std::string, std::string> & options)
+{
+	if (!Lobby_Offered()) {
+		return;
+	}
+	for (char const * stock : {CNCNET_OPTION_BASES, CNCNET_OPTION_CRATES, CNCNET_OPTION_SHORT_GAME, CNCNET_OPTION_ALLIES, CNCNET_OPTION_HARV_TRUCE,
+			CNCNET_OPTION_FOG_OF_WAR, CNCNET_OPTION_BRIDGES, CNCNET_OPTION_MULTI_ENGINEER, CNCNET_OPTION_MCV_REDEPLOY, CNCNET_OPTION_GAME_SPEED,
+			CNCNET_OPTION_UNIT_COUNT, CNCNET_OPTION_TECH_LEVEL, CNCNET_OPTION_CREDITS}) {
+		options.erase(stock);
+	}
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	options[CNCNET_OPTION_LOBBY_MODE] = HostLobbyChoice.Mode;
+	options[CNCNET_OPTION_LOBBY_VALUES] = lobby.Choice_Digits(HostLobbyChoice);
+	options[CNCNET_OPTION_LOBBY_SIGNATURE] = Lobby_Signature_Text(lobby);
+}
+
+
+// Why this machine cannot play the lobby choice in the host's options, in plain words, or empty when it can, or when
+// the host declares none.
+std::string Lobby_Problem(std::map<std::string, std::string> const & options)
+{
+	auto const mode = options.find(CNCNET_OPTION_LOBBY_MODE);
+	if (mode == options.end()) {
+		return(std::string());
+	}
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	auto const signature = options.find(CNCNET_OPTION_LOBBY_SIGNATURE);
+	auto const values = options.find(CNCNET_OPTION_LOBBY_VALUES);
+	LobbyChoiceType choice;
+	if (lobby.Is_Empty()) {
+		return("The host plays game modes (" + mode->second + ") that your copy of the mod does not declare. Install the host's mod files.");
+	}
+	if (signature == options.end() || signature->second != Lobby_Signature_Text(lobby)
+		|| values == options.end() || !lobby.Choice_From_Digits(mode->second, values->second, choice)) {
+		return("Your game mode and option files differ from the host's. Install the same mod files as the host.");
+	}
+	return(std::string());
+}
+
+
+// The mode a choice names, or -1.
+int Lobby_Mode_Of(LobbyChoiceType const & choice)
+{
+	return(Mod_Lobby_Network().Find_Mode(choice.Mode));
+}
+
+
+// Takes the lobby's first mode when the host has none yet, and a map the mode offers.
+void Settle_Host_Lobby(void)
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	if (lobby.Is_Empty()) {
+		return;
+	}
+	if (Lobby_Mode_Of(HostLobbyChoice) < 0) {
+		HostLobbyChoice.Mode = lobby.Modes[0].Name;
+	}
+	int const mode = Lobby_Mode_Of(HostLobbyChoice);
+	int const index = Mod_Lobby_Map_For_Mode(lobby, mode);
+	if (index >= 0 && index != Session.Options.ScenarioIndex && Set_Scenario_Info_From_Index(index)) {
+		Session.Options.ScenarioIndex = index;
+	}
+	if (lobby.Modes[mode].HumanPlayersOnly) {
+		Session.Options.AIPlayers = 0;
+	}
+}
+
+
+// The launch keys and the choice a match plays for the lobby choice in the room's options; empty without one.
+CnCNetLobbyLaunchType Lobby_Launch(std::map<std::string, std::string> const & options)
+{
+	CnCNetLobbyLaunchType launch;
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	auto const mode = options.find(CNCNET_OPTION_LOBBY_MODE);
+	auto const values = options.find(CNCNET_OPTION_LOBBY_VALUES);
+	auto const map = options.find(CNCNET_OPTION_MAP);
+	LobbyChoiceType choice;
+	if (mode == options.end() || values == options.end() || map == options.end() || !lobby.Choice_From_Digits(mode->second, values->second, choice)) {
+		return(launch);
+	}
+	launch.Keys.emplace_back("UIGameMode", choice.Mode);
+	for (LobbyKeyValueType const & key : Mod_Lobby_Launch_Keys(choice, map->second.c_str(), true)) {
+		launch.Keys.emplace_back(key.Key, key.Value);
+	}
+	launch.Mode = choice.Mode;
+	launch.Values = choice.Values;
+	return(launch);
+}
+
+
 std::map<std::string, std::string> Session_Options(void);
 
 
@@ -239,6 +358,8 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Start(int index) override;
 		virtual void Set_Switch(UINetSwitch which, bool on) override;
 		virtual void Set_Slider(UINetSlider which, int value) override;
+		virtual void Set_Lobby_Mode(int index) override;
+		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override;
 		virtual void Kick(std::vector<std::string> const & names) override;
 		virtual void Accept(void) override;
 		virtual void Pick_Map(void) override;
@@ -258,6 +379,8 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		void Fill_Chat(UINetLobbyState & state);
 		bool Fill_Map_Status(UINetLobbyState & state);
 		void Fill_Options(UINetLobbyState & state);
+		void Fill_Lobby(UINetLobbyState & state);
+		LobbyChoiceType const & Lobby_Choice(void) const { return(TheRoom.Is_Host() ? HostLobbyChoice : GuestLobby); }
 		void Own_Setup(int side, int color, int start, int team);
 		int Playing_Count(void) const;
 		std::string Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const;
@@ -280,6 +403,9 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		std::string PreviewMap;
 		int StartLimit = -1;
 		int PlayerLimit = -1;
+		// A guest's copy of the host's choice in the declared lobby, and why this machine cannot play it; empty when it can.
+		LobbyChoiceType GuestLobby;
+		std::string LobbyProblem;
 		// The host's choices for the match's send period, look-ahead and protocol. The host sets them with chat
 		// commands; a guest copies what the host sent.
 		NetTiming::HostNetworkOptions NetworkOptions;
@@ -397,7 +523,7 @@ void CnCNetRoomServiceClass::Broadcast(bool closed)
 		listing.Players.push_back(player.Name);
 	}
 	listing.MapName = Session.Options.ScenarioDescription;
-	listing.GameMode = "Standard";
+	listing.GameMode = Lobby_Offered() && TheRoom.Is_Host() && !HostLobbyChoice.Mode.empty() ? HostLobbyChoice.Mode : "Standard";
 	listing.DynamicTunnel = true;
 	listing.MapSHA1 = Map_SHA1(Session.ScenarioFileName);
 	Network.Send_CTCP(Setup.BroadcastChannel, "GAME", CnCNet_Format_Game_Listing(listing), 40, "game:" + TheRoom.Channel());
@@ -407,7 +533,7 @@ void CnCNetRoomServiceClass::Broadcast(bool closed)
 std::map<std::string, std::string> Session_Options(void)
 {
 	GameOptionsType const & options = Session.Options;
-	return(std::map<std::string, std::string>{
+	std::map<std::string, std::string> values{
 		{CNCNET_OPTION_MAP, Session.ScenarioFileName},
 		{CNCNET_OPTION_MAP_NAME, options.ScenarioDescription},
 		{CNCNET_OPTION_MAP_SHA1, Map_SHA1(Session.ScenarioFileName)},
@@ -426,7 +552,9 @@ std::map<std::string, std::string> Session_Options(void)
 		{CNCNET_OPTION_UNIT_COUNT, std::to_string(options.UnitCount)},
 		{CNCNET_OPTION_TECH_LEVEL, std::to_string(BuildLevel)},
 		{CNCNET_OPTION_CREDITS, std::to_string(options.Credits)},
-	});
+	};
+	Add_Lobby_Options(values);
+	return(values);
 }
 
 
@@ -468,6 +596,17 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	options.UnitCount = CnCNet_Option_Number(values, CNCNET_OPTION_UNIT_COUNT, options.UnitCount, CNCNET_MIN_UNIT_COUNT, CNCNET_MAX_UNIT_COUNT);
 	BuildLevel = CnCNet_Option_Number(values, CNCNET_OPTION_TECH_LEVEL, BuildLevel, CNCNET_MIN_TECH_LEVEL, MPLAYER_BUILD_LEVEL_MAX);
 	options.Credits = CnCNet_Option_Number(values, CNCNET_OPTION_CREDITS, options.Credits, CNCNET_MIN_CREDITS, std::max(CNCNET_MIN_CREDITS, Rule->MPMaxMoney));
+
+	std::string const before = GuestLobby.To_Text();
+	GuestLobby = LobbyChoiceType();
+	LobbyProblem = Lobby_Problem(values);
+	if (values.find(CNCNET_OPTION_LOBBY_MODE) != values.end() && LobbyProblem.empty()) {
+		Mod_Lobby_Network().Choice_From_Digits(values.at(CNCNET_OPTION_LOBBY_MODE), values.at(CNCNET_OPTION_LOBBY_VALUES), GuestLobby);
+	}
+	if (GuestLobby.To_Text() != before || !LobbyProblem.empty()) {
+		DebugString("[CnCNet] The host's game mode is \"%s\", choice %s%s%s\n", GuestLobby.Mode.c_str(), GuestLobby.To_Text().c_str(),
+			LobbyProblem.empty() ? "" : "; problem: ", LobbyProblem.c_str());
+	}
 
 	NetTiming::HostNetworkOptions const network = CnCNet_Network_Options(values);
 	if (!(network == NetworkOptions)) {
@@ -556,9 +695,10 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	Fill_Chat(state);
 	bool const map_ready = Fill_Map_Status(state);
 	Fill_Options(state);
+	Fill_Lobby(state);
 
 	state.CanAccept = !TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready && map_ready
-		&& !TheRoom.Build_Differs_From_Host();
+		&& LobbyProblem.empty() && !TheRoom.Build_Differs_From_Host();
 	state.CanGo = Can_Start();
 
 	state.RoomTitle = Setup.RoomName.empty() ? (TheRoom.Is_Host() ? Setup.Nick : Setup.HostNick) + "'s game" : Setup.RoomName;
@@ -751,7 +891,39 @@ bool CnCNetRoomServiceClass::Fill_Map_Status(UINetLobbyState & state)
 
 void CnCNetRoomServiceClass::Fill_Options(UINetLobbyState & state)
 {
-	UI_Net_Fill_Options(state, std::max(0, std::min(6, Map_Player_Limit() - Playing_Count())), CNCNET_MIN_CREDITS);
+	int const room = std::max(0, std::min(6, Map_Player_Limit() - Playing_Count()));
+	LobbyChoiceType const & choice = Lobby_Choice();
+	int const mode = Lobby_Offered() ? Lobby_Mode_Of(choice) : -1;
+	bool const humans_only = mode >= 0 && Mod_Lobby_Network().Modes[mode].HumanPlayersOnly;
+	UI_Net_Fill_Options(state, humans_only ? 0 : room, CNCNET_MIN_CREDITS);
+}
+
+
+/// <summary>
+/// Shows the declared lobby: its modes, the mode the host chose, and the options as rows, which only the host can change.
+/// A guest who cannot play the host's choice sees the room as it was and is told why in the start note.
+/// </summary>
+void CnCNetRoomServiceClass::Fill_Lobby(UINetLobbyState & state)
+{
+	state.Declared = false;
+	state.Modes.clear();
+	state.LobbyRows.clear();
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	LobbyChoiceType const & choice = Lobby_Choice();
+	int const mode = Lobby_Mode_Of(choice);
+	if (lobby.Is_Empty() || mode < 0) {
+		return;
+	}
+
+	state.Declared = true;
+	for (LobbyModeType const & entry : lobby.Modes) {
+		UINetOption option;
+		option.Label = entry.UIName;
+		state.Modes.push_back(option);
+	}
+	state.Mode = mode;
+	int const locked = UI_Lobby_Build_Rows(lobby, choice, Session.ScenarioFileName, LOBBY_KEY, !TheRoom.Is_Host(), state.LobbyRows);
+	state.ModeTip = UI_Lobby_Locked_Tip(locked);
 }
 
 
@@ -774,6 +946,9 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		}
 		if (TheRoom.Build_Differs_From_Host()) {
 			return("Your OpenYR build differs from the host's. Update it to the host's build to get ready.");
+		}
+		if (!LobbyProblem.empty()) {
+			return(LobbyProblem);
 		}
 		if (!map_ready) {
 			return("You need the host's map, the same file, before you can get ready.");
@@ -931,6 +1106,30 @@ void CnCNetRoomServiceClass::Set_Slider(UINetSlider which, int value)
 }
 
 
+void CnCNetRoomServiceClass::Set_Lobby_Mode(int index)
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	if (!TheRoom.Is_Host() || index < 0 || index >= static_cast<int>(lobby.Modes.size())) {
+		return;
+	}
+	HostLobbyChoice.Mode = lobby.Modes[index].Name;
+	Settle_Host_Lobby();
+	Publish();
+	DebugString("[CnCNet] Room game mode %s on %s, %d maps offered.\n", HostLobbyChoice.Mode.c_str(), Session.ScenarioFileName,
+		AutoTest_Active() ? Mod_Lobby_Maps_Offered(lobby, index) : -1);
+}
+
+
+void CnCNetRoomServiceClass::Set_Lobby_Rows(std::vector<UISettingRow> const & rows)
+{
+	if (!TheRoom.Is_Host()) {
+		return;
+	}
+	UI_Lobby_Take_Rows(rows, LOBBY_KEY, HostLobbyChoice);
+	Publish();
+}
+
+
 void CnCNetRoomServiceClass::Kick(std::vector<std::string> const & names)
 {
 	for (std::string const & name : names) {
@@ -953,7 +1152,14 @@ void CnCNetRoomServiceClass::Pick_Map(void)
 		return;
 	}
 	int const old = Session.Options.ScenarioIndex;
-	if (!Scenario_Dialog() || !Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
+	// A declared lobby offers only the maps its mode lists.
+	int const mode = Lobby_Offered() ? Lobby_Mode_Of(HostLobbyChoice) : -1;
+	if (mode >= 0) {
+		UI_Scenario_Dialog_Filter([mode](std::string const & file) { return(Mod_Lobby_Network().Map_In_Mode(file, mode)); });
+	}
+	bool const picked = Scenario_Dialog();
+	UI_Scenario_Dialog_Filter(nullptr);
+	if (!picked || !Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
 		Session.Options.ScenarioIndex = old;
 		Set_Scenario_Info_From_Index(old);
 	}
@@ -1185,7 +1391,11 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	ConfigINI.Get_String("CnCNet", "TimingPolicy", "Adaptive", policy, sizeof(policy));
 	bool const adaptive = _stricmp(policy, "Gamemd") != 0;
 	CnCNetRuleLimitsType const limits{Rule->MPMaxMoney, MPLAYER_BUILD_LEVEL_MAX};
-	std::string const ini = CnCNet_Spawn_Ini(match, options, Setup.Nick, bridge.Game_Port(), limits, adaptive);
+	CnCNetLobbyLaunchType const lobby = Lobby_Launch(options);
+	if (!lobby.Mode.empty()) {
+		DebugString("[CnCNet] Match in the declared game mode %s with %d launch keys.\n", lobby.Mode.c_str(), static_cast<int>(lobby.Keys.size()));
+	}
+	std::string const ini = CnCNet_Spawn_Ini(match, options, Setup.Nick, bridge.Game_Port(), limits, adaptive, lobby);
 	std::string const spawn_path = User_Directory() + "SPAWN.INI";
 	if (!Write_Spawn_Ini(spawn_path, ini)) {
 		return("SPAWN.INI could not be written to " + spawn_path + ".");
@@ -1275,7 +1485,7 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 	if (setup.Host) {
 		config.Notice = setup.Notice;
 	} else {
-		config.Options_Playable = [](std::map<std::string, std::string> const & options) { return(!Playable_Map(options).empty()); };
+		config.Options_Playable = [](std::map<std::string, std::string> const & options) { return(!Playable_Map(options).empty() && Lobby_Problem(options).empty()); };
 		config.Start_Refusal = [&service_for_start](std::map<std::string, std::string> const & info) {
 			CnCNetMatchType match;
 			if (!CnCNet_Read_Match(info, match)) {
@@ -1307,6 +1517,8 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 	std::optional<GuestSetupGuardClass> guest_setup;
 	if (!setup.Host) {
 		guest_setup.emplace();
+	} else {
+		Settle_Host_Lobby();
 	}
 
 	uint64_t const now = CnCNet_Clock();

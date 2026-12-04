@@ -13,6 +13,7 @@
 #include "strutil.h"
 
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <optional>
 
@@ -76,13 +77,54 @@ void Put_Key(std::vector<LobbyKeyValueType> & keys, LobbyKeyValueType const & ke
 }
 
 
+// The interface font draws Latin, Greek and Cyrillic. A label in another script, such as the Chinese ones Mental Omega's
+// own client ships, would show as boxes, so the declaration's own English name stands in for it.
+bool Is_Drawable(std::string_view text)
+{
+	return(std::none_of(text.begin(), text.end(), [](char ch) { return((unsigned char)ch >= 0xD6); }));
+}
+
+
+// A control's or an item's name read as words: chkShortGame gives Short Game, and INI\Game Options\OreStandard.ini
+// gives Ore Standard.
+std::string Readable_Name(std::string_view name)
+{
+	std::size_t const folder = name.find_last_of(R"(\/)");
+	if (folder != std::string_view::npos) {
+		name.remove_prefix(folder + 1);
+	}
+	if (name.size() > 3 && std::islower((unsigned char)name[0]) && std::isupper((unsigned char)name[3])
+		&& (name.starts_with("chk") || name.starts_with("cmb") || name.starts_with("lbl"))) {
+		name.remove_prefix(3);
+	}
+	std::size_t const dot = name.rfind('.');
+	if (dot != std::string_view::npos && dot > 0 && name.size() - dot <= 4) {
+		name = name.substr(0, dot);
+	}
+	std::string words;
+	for (std::size_t index = 0; index < name.size(); index++) {
+		if (index > 0 && std::isupper((unsigned char)name[index]) && std::islower((unsigned char)name[index - 1])) {
+			words.push_back(' ');
+		}
+		words.push_back(name[index] == '_' ? ' ' : name[index]);
+	}
+	return(words);
+}
+
+
+std::string Label_Or(std::string const & text, std::string_view name)
+{
+	return(Is_Drawable(text) ? text : Readable_Name(name));
+}
+
+
 LobbyOptionType Check_Option(LobbyIniClass const & ini, std::string const & name)
 {
 	LobbyOptionType option;
 	option.Kind = LobbyOptionKind::CHECK;
 	option.Name = name;
-	option.Label = ini.Get(name, "Text", ini.Get(name, "OptionName", name));
-	option.Tip = ini.Get(name, "ToolTip");
+	option.Label = Label_Or(ini.Get(name, "Text", ini.Get(name, "OptionName", name)), name);
+	option.Tip = Is_Drawable(ini.Get(name, "ToolTip")) ? ini.Get(name, "ToolTip") : std::string();
 	option.Shown = !ini.Has(name, "Visible") || Text_Is_True(ini.Get(name, "Visible"));
 	option.Default = Text_Is_True(ini.Get(name, "Checked")) ? 1 : 0;
 	option.LaunchKey = ini.Get(name, "SpawnIniOption");
@@ -112,8 +154,8 @@ LobbyOptionType List_Option(LobbyIniClass const & ini, std::string const & name)
 	LobbyOptionType option;
 	option.Kind = LobbyOptionKind::LIST;
 	option.Name = name;
-	option.Label = ini.Get(name, "OptionName", name);
-	option.Tip = ini.Get(name, "ToolTip");
+	option.Label = Label_Or(ini.Get(name, "OptionName", name), name);
+	option.Tip = Is_Drawable(ini.Get(name, "ToolTip")) ? ini.Get(name, "ToolTip") : std::string();
 	option.Shown = !ini.Has(name, "Visible") || Text_Is_True(ini.Get(name, "Visible"));
 	option.LaunchKey = ini.Get(name, "SpawnIniOption");
 	option.WriteMode = Write_Mode_Of(ini.Get(name, "DataWriteMode"));
@@ -124,6 +166,7 @@ LobbyOptionType List_Option(LobbyIniClass const & ini, std::string const & name)
 		if (option.Labels[index].empty()) {
 			option.Labels[index] = option.Items[index];
 		}
+		option.Labels[index] = Label_Or(option.Labels[index], option.Items[index]);
 	}
 	option.Default = std::clamp(Parse_Decimal_Int(ini.Get(name, "DefaultIndex")).value_or(0), 0, std::max(0, option.Value_Count() - 1));
 	return(option);
@@ -134,7 +177,7 @@ LobbyModeType Mode_Of(LobbyIniClass const & ini, std::string const & name)
 {
 	LobbyModeType mode;
 	mode.Name = name;
-	mode.UIName = ini.Get(name, "UIName", name);
+	mode.UIName = Is_Drawable(ini.Get(name, "UIName", name)) ? ini.Get(name, "UIName", name) : name;
 	std::string const code = ini.Get(name, "MapCodeIniName", ini.Get(name, "MapCodeININame", name + ".ini"));
 	mode.MapCode = MAP_CODE_FOLDER + code;
 	std::string const forced = ini.Get(name, "ForcedOptions");
@@ -443,6 +486,58 @@ bool LobbyDeclarationsClass::Map_In_Mode(std::string_view file, int mode) const
 		return(std::any_of(CustomMapModes.begin(), CustomMapModes.end(), named));
 	}
 	return(std::any_of(Maps[map].Modes.begin(), Maps[map].Modes.end(), named));
+}
+
+
+unsigned int LobbyDeclarationsClass::Signature(void) const
+{
+	// 32-bit FNV-1a over the declared names.
+	unsigned int hash = 2166136261u;
+	auto const add = [&hash](std::string_view text) {
+		for (char ch : text) {
+			hash = (hash ^ (unsigned char)std::tolower((unsigned char)ch)) * 16777619u;
+		}
+		hash = (hash ^ '|') * 16777619u;
+	};
+	for (LobbyModeType const & mode : Modes) {
+		add(mode.Name);
+	}
+	for (LobbyOptionType const & option : Options) {
+		add(option.Name);
+		add(std::to_string(option.Value_Count()));
+	}
+	return(hash);
+}
+
+
+std::string LobbyDeclarationsClass::Choice_Digits(LobbyChoiceType const & choice) const
+{
+	static char const DIGITS[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+	std::string digits;
+	for (LobbyOptionType const & option : Options) {
+		int const value = choice.Value_Of(option.Name, -1);
+		digits.push_back(value >= 0 && value < 36 ? DIGITS[value] : '.');
+	}
+	return(digits);
+}
+
+
+bool LobbyDeclarationsClass::Choice_From_Digits(std::string_view mode, std::string_view digits, LobbyChoiceType & choice) const
+{
+	int const found = Find_Mode(mode);
+	if (found < 0 || digits.size() != Options.size()) {
+		return(false);
+	}
+	choice = LobbyChoiceType();
+	choice.Mode = Modes[found].Name;
+	for (std::size_t index = 0; index < Options.size(); index++) {
+		char const ch = (char)std::tolower((unsigned char)digits[index]);
+		int const value = ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'z' ? ch - 'a' + 10 : -1;
+		if (value >= 0) {
+			choice.Set(Options[index].Name, value);
+		}
+	}
+	return(true);
 }
 
 

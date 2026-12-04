@@ -453,6 +453,9 @@ a default and returns it when the section or entry is missing.
 | `UI_Settings_Tab_Bar(pages, offered)`, `UI_Settings_Declared_Tab(index)`, `UI_Tab_Bit(tab)` | `ui/uisettingshost.h`, `ui/uiscreen.h` | The Settings tab bar (built-in tabs, then declared pages), a declared page's tab number, and a tab's bit in an offered mask. |
 | `UI_Setting_Rows`, `UI_Setting_Rows_Refresh`, `UI_Setting_Row_Execute`, `UI_Setting_Rows_Reset`, `UI_Setting_Rows_Changed`, `UI_Setting_Rows_Apply`, `UI_Setting_Rows_Set_Outside` | `ui/uisettingrows.h` | The rows a page builds from declarations, with their greying and pending values. `SettingPresetChoice` rows set several rows at once, including rows the page draws by hand (`UISettingOutsideRows`), and `.Fold` hides rows behind a button ([SETTINGS.md](SETTINGS.md#folds-and-presets)). |
 | `UI_Rml_Setting_Rows_Bind(model, name, rows)` | `ui/rml/rmlsettingrows.h` | Binds the rows for a page's markup. |
+| `UI_Rml_Show_Selection(document, id, seen)` | `ui/rml/rmlsettingrows.h` | Keeps a drop-down's shown text with its chosen option after the presenter moved the option. |
+| `UI_Lobby_Build_Rows`, `UI_Lobby_Take_Rows`, `UI_Lobby_Locked_Tip` | `ui/uilobbyrows.h` | A mod's declared lobby options as setting rows, for the skirmish lobby and the CnCNet room ([LOBBY_MODES.md](LOBBY_MODES.md)). |
+| `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
 
 ## Release names

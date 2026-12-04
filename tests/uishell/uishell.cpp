@@ -5495,6 +5495,12 @@ class RecordingNetServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Color(int, unsigned int) override {}
 		virtual void Set_Switch(UINetSwitch which, bool) override { Switches.push_back((int)which); }
 		virtual void Set_Slider(UINetSlider, int) override { Sliders++; }
+		int ModePicks = 0;
+		int LastMode = -1;
+		int RowCalls = 0;
+		std::vector<UISettingRow> LastRows;
+		virtual void Set_Lobby_Mode(int index) override { ModePicks++; LastMode = index; }
+		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override { RowCalls++; LastRows = rows; }
 		virtual void Kick(std::vector<std::string> const & names) override { Kicked = names; }
 		virtual void Accept(void) override { Accepts++; }
 
@@ -5886,6 +5892,107 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	left.Refresh();
 	Check(left.Result.has_value(), "a lobby the flow has left closes its screen");
 
+	view->Release();
+	context.Update();
+}
+
+
+// A data-if that is false sets display to none, which Element::IsVisible does not look at.
+static bool Is_Shown(Rml::Element * element)
+{
+	for (Rml::Element * at = element; at != nullptr; at = at->GetParentNode()) {
+		if (at->GetComputedValues().display() == Rml::Style::Display::None) {
+			return(false);
+		}
+	}
+	return(element != nullptr);
+}
+
+
+void Test_Net_Setup_Declared_Lobby(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	int problems = system.Problems;
+
+	for (bool host : {true, false}) {
+		RecordingNetServiceClass service;
+		service.Model.Kind = host ? UI_NET_LOBBY_HOST : UI_NET_LOBBY_GUEST;
+		service.Model.Host = host;
+		service.Model.Players.push_back(Net_Player("Host"));
+		UINetOption side;
+		side.Label = "GDI";
+		service.Model.Sides.push_back(side);
+		UINetOption color;
+		color.Label = "Gold";
+		color.Color = "#ffd800";
+		service.Model.Colors.push_back(color);
+
+		UINetLobbyState state = service.Model;
+		state.Declared = true;
+		for (char const * label : {"Standard", "Unholy Alliance", "Assault"}) {
+			UINetOption mode;
+			mode.Label = label;
+			state.Modes.push_back(mode);
+		}
+		state.Mode = 1;
+		UISettingRow check;
+		check.Kind = UISettingRowKind::SWITCH;
+		check.Key = "LobbyOptionchkCrates";
+		check.Label = "Crates Appear";
+		check.Locked = !host;
+		UISettingRow choice;
+		choice.Kind = UISettingRowKind::CHOICE;
+		choice.Key = "LobbyOptioncmbCredits";
+		choice.Label = "Credits";
+		choice.Items = {"10000", "20000", "30000"};
+		choice.Locked = !host;
+		state.LobbyRows = {check, choice};
+		UI_Setting_Rows_Refresh(state.LobbyRows, [](SettingCondition) { return(true); });
+
+		UINetLobbyPresenterClass presenter(service, state);
+		std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+		Check(Rml(*view).Prepare(context), "the declared lobby's setup prepares against the test context");
+		view->Show(false);
+		view->Sync();
+		context.Update();
+		context.Render();
+		Check(system.Problems == problems, "the declared lobby's setup raises no RmlUi warning or error");
+
+		Rml::ElementDocument * document = Rml(*view).Document();
+		Rml::Element * mode = document->GetElementById("lobby-mode");
+		Check(mode != nullptr && mode->IsVisible(), "the mode drop-down is on the screen");
+		Check(document->GetElementById("lobby-options") != nullptr && document->GetElementById("lobby-optionchk-crates") != nullptr
+			&& document->GetElementById("lobby-optioncmb-credits") != nullptr, "the declared options are rows of the lobby frame");
+		Check(!Is_Shown(document->GetElementById("row-units")) && !Is_Shown(document->GetElementById("switch-bases"))
+			&& Is_Shown(document->GetElementById("row-aiplayers")), "the declared options take the place of the sliders and switches but the AI ones");
+
+		Drive(presenter, "lobbymode", 2);
+		Drive(presenter, "lobbyoptioncmbcredits", 1);
+		if (host) {
+			Check(service.ModePicks == 1 && service.LastMode == 2 && presenter.State.Mode == 2, "the host's pick of a mode reaches the service");
+			Check(service.RowCalls >= 1 && presenter.State.LobbyRows[1].Value == 1 && service.LastRows.size() == 2, "the host's change of an option reaches the service with the rows");
+		} else {
+			Check(service.ModePicks == 0 && presenter.State.Mode == 1, "a guest's pick of a mode is ignored");
+			Check(service.RowCalls == 0 && presenter.State.LobbyRows[1].Value == 0, "a guest's change of an option is ignored");
+		}
+
+		view->Release();
+		context.Update();
+	}
+
+	// Without a declared lobby the screen keeps its own sliders and switches.
+	RecordingNetServiceClass plain;
+	plain.Model.Kind = UI_NET_LOBBY_HOST;
+	plain.Model.Host = true;
+	UINetLobbyState state = plain.Model;
+	UINetLobbyPresenterClass presenter(plain, state);
+	std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+	Check(Rml(*view).Prepare(context), "the plain setup prepares");
+	view->Show(false);
+	view->Sync();
+	context.Update();
+	Rml::ElementDocument * document = Rml(*view).Document();
+	Check(Is_Shown(document->GetElementById("row-units")) && Is_Shown(document->GetElementById("switch-bases")) && !Is_Shown(document->GetElementById("lobby-mode")),
+		"without a declared lobby the setup keeps its sliders and switches and has no mode drop-down");
 	view->Release();
 	context.Update();
 }
@@ -7224,6 +7331,7 @@ void Test_Documents(void)
 		Test_Scenario_Duplicates();
 		Test_Net_Browser_Screen(*context, system);
 		Test_Net_Setup_Screen(*context, system);
+		Test_Net_Setup_Declared_Lobby(*context, system);
 		Test_Version_Screen(*context, system);
 		Test_Save_Game_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);

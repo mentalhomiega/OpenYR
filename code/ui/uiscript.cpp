@@ -117,13 +117,18 @@ std::string Plain_Text(Rml::Element * element)
 }
 
 
-Rml::Element * Find_Button(Rml::Element * element, std::string const & label)
+// The label "#3" names the third visible button of the document, for a menu whose texts the mod's strings change,
+// such as Mental Omega's, which are Chinese.
+Rml::Element * Find_Button(Rml::Element * element, std::string const & label, int & place)
 {
-	if (element->IsVisible() && element->GetTagName() == "button" && Equals_No_Case(Plain_Text(element), label)) {
-		return(element);
+	if (element->IsVisible() && element->GetTagName() == "button") {
+		bool const by_place = label.size() > 1 && label[0] == '#';
+		if (by_place ? ++place == std::atoi(label.c_str() + 1) : Equals_No_Case(Plain_Text(element), label)) {
+			return(element);
+		}
 	}
 	for (int child = 0; child < element->GetNumChildren(); child++) {
-		if (Rml::Element * found = Find_Button(element->GetChild(child), label)) {
+		if (Rml::Element * found = Find_Button(element->GetChild(child), label, place)) {
 			return(found);
 		}
 	}
@@ -133,7 +138,7 @@ Rml::Element * Find_Button(Rml::Element * element, std::string const & label)
 
 Rml::Element * Find_Button(Rml::Context * context, std::string const & label)
 {
-	return(First_Visible(context, [&label](Rml::ElementDocument * document) { return Find_Button(document, label); }));
+	return(First_Visible(context, [&label](Rml::ElementDocument * document) { int place = 0; return Find_Button(document, label, place); }));
 }
 
 
