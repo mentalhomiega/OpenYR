@@ -1710,6 +1710,12 @@ int AircraftClass::Do_MISSION_PATROL(void)
 }
 
 
+static bool Is_Flight_Plan_Mission(MissionType mission)
+{
+	return(mission == MISSION_RETREAT || mission == MISSION_PARADROP_APPROACH || mission == MISSION_PARADROP_OVERFLY || mission == MISSION_SPYPLANE_APPROACH || mission == MISSION_SPYPLANE_OVERFLY);
+}
+
+
 /***********************************************************************************************
  * AircraftClass::Enter_Idle_Mode -- Gives the aircraft an appropriate mission.                *
  *                                                                                             *
@@ -1738,7 +1744,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 	}
 
 	// A retreating, paradrop or spy plane keeps that mission unless it belongs to an airstrike, and one with a queued approach starts it (AircraftClass::EnterIdleMode, 0x4176F0).
-	if ((CurrentMission == MISSION_RETREAT || CurrentMission == MISSION_PARADROP_APPROACH || CurrentMission == MISSION_PARADROP_OVERFLY || CurrentMission == MISSION_SPYPLANE_APPROACH || CurrentMission == MISSION_SPYPLANE_OVERFLY) && Airstrike_Caller() == NULL) {
+	if (Is_Flight_Plan_Mission(CurrentMission) && Airstrike_Caller() == NULL) {
 		return(false);
 	}
 	if (MissionQueue == MISSION_PARADROP_APPROACH || MissionQueue == MISSION_SPYPLANE_APPROACH) {
@@ -1955,6 +1961,41 @@ TechnoClass * AircraftClass::Airstrike_Caller(void) const
 		}
 	}
 	return(NULL);
+}
+
+
+/// <summary>
+/// Whether this plane refuses the mission: a plane on the retreat, paradrop or spy-plane mission that is in no airstrike
+/// takes only another of those missions (AircraftClass::ForceMission 0x41B9F0, QueueMission 0x41BA90, Override_Mission 0x41BB30).
+/// </summary>
+bool AircraftClass::Refuses_Mission(MissionType mission) const
+{
+	return(Is_Flight_Plan_Mission(CurrentMission) && !Is_Flight_Plan_Mission(mission) && Airstrike_Caller() == NULL);
+}
+
+
+void AircraftClass::Assign_Mission(MissionType mission)
+{
+	if (!Refuses_Mission(mission)) {
+		BASECLASS::Assign_Mission(mission);
+	}
+}
+
+
+void AircraftClass::Set_Mission(MissionType mission)
+{
+	if (!Refuses_Mission(mission)) {
+		BASECLASS::Set_Mission(mission);
+	}
+}
+
+
+// A refused override also leaves the plane's target and destination unchanged.
+void AircraftClass::Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom)
+{
+	if (!Refuses_Mission(mission)) {
+		BASECLASS::Override_Mission(mission, tarcom, navcom);
+	}
 }
 
 

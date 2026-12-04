@@ -86,6 +86,9 @@ class AircraftClass : public FootClass, public IFlyControl
 
 		virtual bool Commence(void) override;
 		virtual bool Ready_To_Commence(void) override;
+		virtual void Assign_Mission(MissionType mission) override;
+		virtual void Set_Mission(MissionType mission) override;
+		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
 
 		virtual int Do_MISSION_ATTACK(void) override;
 		virtual int Do_MISSION_ATTACK_MOVE(void) override;
@@ -137,6 +140,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		AbstractClass * Good_LZ(void) const;
 		BuildingClass * Find_Dock_Building(void);
 		TechnoClass * Airstrike_Caller(void) const;
+		bool Refuses_Mission(MissionType mission) const;
 
 		/*
 		 * Whether the aircraft has limited ammunition and a weapon, so that it rearms at a dock.

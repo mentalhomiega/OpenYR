@@ -785,6 +785,20 @@ static void Idle_Step(StepType const & step)
 }
 
 
+// givemission <TypeID> <Mission>: queues the mission (Assign_Mission) on every object of that type, of any house, and logs its mission before and after and its queued mission.
+static void Givemission_Step(StepType const & step)
+{
+	MissionType const mission = MissionClass::Mission_From_Name(step.Words.size() > 3 ? step.Words[3].c_str() : "");
+	For_Technos(
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
+		[&](TechnoClass * techno) {
+			MissionType const before = techno->Get_Mission();
+			techno->Assign_Mission(mission);
+			DebugString("AUTOTEST   givemission %s %s cell %d,%d mission %s then %s queued %s\n", techno->TClass->Name(), MissionClass::Mission_Name(mission), techno->Get_Cell().X, techno->Get_Cell().Y, MissionClass::Mission_Name(before), MissionClass::Mission_Name(techno->CurrentMission), MissionClass::Mission_Name(techno->MissionQueue));
+		});
+}
+
+
 /// <summary>
 /// Puts the computer players' foot objects of that type on the hunt mission, with no target or destination.
 /// </summary>
@@ -9853,6 +9867,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cmove", [](StepType const & step) {Computer_Move(step.Argument, step.X, step.Y);}},
 		{"hunt", Hunt_Step},
 		{"idle", Idle_Step},
+		{"givemission", Givemission_Step},
 		{"repairmission", Repairmission_Step},
 		{"harvestmission", Harvestmission_Step},
 		{"attack", Attack_Step},

@@ -100,6 +100,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `move <TypeID> <x> <y>` | Orders the player-controlled units, infantry and aircraft of that type (see `select`) to the cell; structures are not moved |
 | `stop <TypeID>` | Sends the Stop command's idle event to the player's objects of that type that can move or fire. It logs how many it sent |
 | `idle <TypeID>` | Calls `Enter_Idle_Mode` on every object of that type, of any house, and writes its mission before and after and its ammunition |
+| `givemission <TypeID> <Mission>` | Queues the named mission (`Assign_Mission`, mission names as `Mission_Name` writes them) on every object of that type, of any house, and writes its mission before and after and the mission it has queued |
 | `attack <TypeID>` | Orders the player-controlled objects of that type (see `select`) to attack the nearest structure of another house that has a construction yard |
 | `view <x> <y>` | Centres the view on the cell |
 | `panview <dx> <dy>` | Moves the view by that many map pixels, as scrolling does, and writes the view position before and after |
