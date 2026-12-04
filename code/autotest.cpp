@@ -7364,6 +7364,23 @@ static void Queued_Step(StepType const & step)
 }
 
 
+// canload <TypeID> x y: every on-map foot object of that type, whoever owns it, asks the structure on that cell "may I become a passenger"
+// (RADIO_CAN_LOAD) and the answer is written, so a script can show what each kind of structure answers to each kind of sender.
+static void Canload_Step(StepType const & step)
+{
+	BuildingClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
+	DebugString("AUTOTEST canload %s -> %s\n", step.Argument.c_str(), building != NULL ? building->TClass->Name() : "(none)");
+	if (building == NULL) return;
+	char const * const names[] = {"static", "roger", "hello", "over-out", "pick-up", "attach", "delivery", "hold-still", "unloaded", "unload", "negative"};
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->Is_Foot() && Is_Techno_On_Map_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			RadioMessageType const answer = techno->Transmit_Message(RADIO_CAN_LOAD, building);
+			DebugString("AUTOTEST   canload %s of %s at %d,%d answer %s\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)answer < 11 ? names[answer] : "other");
+		});
+}
+
+
 // where <TypeID>: each object of that type, whoever owns it, with its cell, mission, destination and target.
 static void Where_Step(StepType const & step)
 {
@@ -10231,6 +10248,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"airstrike", Airstrike_Step},
 		{"where", Where_Step},
 		{"queued", Queued_Step},
+		{"canload", Canload_Step},
 		{"turretcoord", Turretcoord_Step},
 		{"recoil", Recoil_Step},
 		{"unitrecoil", Unitrecoil_Step},

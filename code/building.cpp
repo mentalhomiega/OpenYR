@@ -484,7 +484,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 		case RADIO_CAN_LOAD:
 			BASECLASS::Receive_Message(from, message, param);
 			if (!House->Is_Ally(from)) return(RADIO_STATIC);
-			if (Mission == MISSION_CONSTRUCTION || Mission == MISSION_DECONSTRUCTION || BState == BSTATE_CONSTRUCTION || (!ScenarioInit && !Has_Free_Link(from))) return(RADIO_NEGATIVE);
+			if (Mission == MISSION_CONSTRUCTION || Mission == MISSION_DECONSTRUCTION || BState == BSTATE_CONSTRUCTION || (!ScenarioInit && !Has_Free_Link(from) && !Class->Is_Absorber())) return(RADIO_NEGATIVE);
 
 			// A sender is refused when only one of the two is naval, unless its movement zone is Amphibious. A BalloonHover
 			// sender is refused by every building (BuildingClass::ReceiveCommand, 0x43C397).
@@ -493,11 +493,29 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				if (sender->TClass->IsBalloonHover) return(RADIO_NEGATIVE);
 			}
 			if (!IsOn) return(RADIO_NEGATIVE);
-			if (Class->Is_Walk_In_Facility()) {
-				if ((from->RTTI == RTTI_INFANTRY || from->RTTI == RTTI_UNIT) && Takes_Walk_Ins((FootClass const *)from)) {
+			// An absorber answers even while another object is in contact with it, and refuses the kind it does not absorb
+			// and a mind controller. With no room it goes on to the answers below (BuildingClass::ReceiveCommand, 0x43C2D0).
+			if (Class->Is_Absorber()) {
+				if ((from->RTTI == RTTI_UNIT && !Class->Absorbs_Units()) || (from->RTTI == RTTI_INFANTRY && !Class->Absorbs_Infantry())) {
+					return(RADIO_NEGATIVE);
+				}
+				TechnoClass const * sender = dynamic_cast<TechnoClass const *>(from);
+				if (sender != NULL && sender->CaptureManager && sender->CaptureManager->Controlled_Count() > 0) {
+					return(RADIO_NEGATIVE);
+				}
+				if (Has_Absorb_Room(dynamic_cast<FootClass const *>(from))) {
 					return(RADIO_ROGER);
 				}
-				return(RADIO_NEGATIVE);
+			}
+			if (Class->IsGrinding) {
+				return(RADIO_ROGER);
+			}
+			// A Tank Bunker takes a vehicle that can be bunkered and is not already on it.
+			if (Class->IsBunker) {
+				if (!Is_Bunkerable(dynamic_cast<FootClass const *>(from)) || Transmit_Message(RADIO_ON_DEPOT, from) == RADIO_ROGER) {
+					return(RADIO_NEGATIVE);
+				}
+				return(RADIO_ROGER);
 			}
 			if (Class->IsCanUnitRepair) {
 				if (from->RTTI == RTTI_UNIT || (from->RTTI == RTTI_AIRCRAFT)) {
@@ -10443,10 +10461,18 @@ bool BuildingClass::Can_Bunker(FootClass const * object) const
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION || BunkerLinkedItem != NULL) {
 		return(false);
 	}
-	if (!object->TClass->IsBunkerable || !object->TClass->IsTurretEquipped || object->TClass->Speed == SPEED_HOVER || object->In_Air() || object->Get_Class_Weapon_Data(0)->Weapon == NULL || object->ParasiteEatingMe != NULL) {
-		return(false);
-	}
-	return(object->Cargo.How_Many() == 0);
+	return(Is_Bunkerable(object) && !object->In_Air() && object->Cargo.How_Many() == 0);
+}
+
+
+/// <summary>
+/// Tells whether the vehicle itself may be bunkered: Bunkerable, armed, turreted, not a hover vehicle and not held by a
+/// parasite (TechnoClass::CanBunker, 0x70FB50).
+/// </summary>
+bool BuildingClass::Is_Bunkerable(FootClass const * object)
+{
+	return(object != NULL && object->RTTI == RTTI_UNIT && object->TClass->IsBunkerable && object->TClass->IsTurretEquipped && object->TClass->Speed != SPEED_HOVER &&
+		object->Get_Class_Weapon_Data(0)->Weapon != NULL && object->ParasiteEatingMe == NULL);
 }
 
 
@@ -10626,6 +10652,18 @@ bool BuildingClass::Can_Absorb(FootClass const * object) const
 	}
 	bool kind = (object->RTTI == RTTI_INFANTRY && Class->Absorbs_Infantry()) || (object->RTTI == RTTI_UNIT && Class->Absorbs_Units());
 	if (!kind) {
+		return(false);
+	}
+	return(Has_Absorb_Room(object));
+}
+
+
+/// <summary>
+/// Tells whether this absorber has room for the object: the hold must have a free place under Passengers.
+/// </summary>
+bool BuildingClass::Has_Absorb_Room(FootClass const * object) const
+{
+	if (object == NULL) {
 		return(false);
 	}
 	// A tunnel entrance takes objects up to its network's MaxSize while the owner's hold has room under its Passengers (Ares).

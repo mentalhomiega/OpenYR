@@ -14300,8 +14300,8 @@ bool TechnoClass::Enter_Object_Nearby(void)
 			TechnoClass * techno = NearbyObject->As_TechnoClass();
 			if (techno != NULL) {
 				if (Transmit_Message(RADIO_HELLO, techno) == RADIO_ROGER) {
-					// A transport that cannot take this passenger releases it at once, where it stands, as gamemd's queue check does (0x70D7E0).
-					if (techno->RTTI == RTTI_UNIT && Transmit_Message(RADIO_CAN_LOAD, techno) != RADIO_ROGER) {
+					// A transport or structure that cannot take this passenger releases it at once, where it stands, as gamemd's queue check does (0x70D7E0).
+					if (Transmit_Message(RADIO_CAN_LOAD, techno) != RADIO_ROGER) {
 						Transmit_Message(RADIO_OVER_OUT, techno);
 						NearbyObject = NULL;
 						return(false);
