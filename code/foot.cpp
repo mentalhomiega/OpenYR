@@ -1038,13 +1038,9 @@ bool FootClass::Enter_Bio_Reactor(void)
 {
 	BuildingClass * best = Nearest_Structure(this, [this](BuildingClass const * building) {return(building->Can_Absorb(this));});
 	IsToEnterBioReactor = best != NULL;
-	if (best != NULL && Contact_With_Whom() != best) {
-		if (QueueUpToEnter == best) {
-			DebugString("%s waits in the queue for %s\n", TClass->Name(), best->TClass->Name());
-		} else {
-			Assign_Mission(MISSION_ENTER);
-			Assign_Destination(best);
-		}
+	if (best != NULL && Contact_With_Whom() != best && QueueUpToEnter != best) {
+		Assign_Mission(MISSION_ENTER);
+		Assign_Destination(best);
 	}
 	return(best != NULL);
 }
