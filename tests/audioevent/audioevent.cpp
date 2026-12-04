@@ -484,14 +484,30 @@ void Test_Limit(void)
 	AudioEventTypeClass & single = rig.Type("ONE", 1);
 	single.Limit = 1;
 	AudioHandle first = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
 	AudioHandle second = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
-	Check(second.Is_Null() && rig.Pool.Is_Playing(first), "equal volume: newcomer refused");
+	Check(second.Is_Null() && rig.Pool.Is_Playing(first), "equal volume: a newcomer is refused by a copy from an earlier service");
+	rig.Pool.Stop(first);
+	rig.Tick(1);
+	first = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	second = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	Check(!second.Is_Null() && !rig.Pool.Is_Playing(first) && rig.Pool.Is_Playing(second), "equal volume: the later of two requests in one service wins");
+	AudioHandle near = rig.Pool.Start(single, AUDIO_GROUP_SFX, 0.95f, 0.0f);
+	Check(!near.Is_Null() && !rig.Pool.Is_Playing(second), "within a tenth of the type's volume counts as equal");
+	rig.Pool.Stop(near);
+	rig.Tick(1);
 
 	AudioEventTypeClass & interrupt = rig.Type("INT", 1, SOUND_CONTROL_INTERRUPT);
 	interrupt.Limit = 1;
 	first = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 1.0f, 0.0f);
-	second = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 1.0f, 0.0f);
-	Check(!second.Is_Null() && !rig.Pool.Is_Playing(first) && rig.Pool.Is_Playing(second), "interrupt: oldest evicted on a tie");
+	rig.Tick(1);
+	second = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.92f, 0.0f);
+	Check(!second.Is_Null() && !rig.Pool.Is_Playing(first) && rig.Pool.Is_Playing(second), "interrupt: an equal newcomer replaces a copy from an earlier service");
+	AudioHandle third = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.92f, 0.0f);
+	Check(third.Is_Null() && rig.Pool.Is_Playing(second), "interrupt: the first of two equal requests in one service wins");
+	rig.Tick(1);
+	third = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.8f, 0.0f);
+	Check(third.Is_Null() && rig.Pool.Is_Playing(second), "interrupt: a newcomer quieter by more than a tenth is refused");
 
 	AudioEventTypeClass & unlimited = rig.Type("ANY", 1);
 	unlimited.Limit = 0;
@@ -502,13 +518,14 @@ void Test_Limit(void)
 	AudioEventTypeClass & queued = rig.Type("QUE", 1, SOUND_CONTROL_QUEUE);
 	queued.Limit = 1;
 	first = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
 	second = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
 	Check(!second.Is_Null() && rig.Pool.State(second) == AUDIO_EVENT_PENDING, "queue parks the newcomer");
 	rig.Tick(50);
 	Check(rig.Pool.State(second) == AUDIO_EVENT_PENDING && rig.Pool.Is_Playing(first), "parked while the first plays");
 	rig.Tick(60);
 	Check(!rig.Pool.Is_Valid(first) && rig.Pool.State(second) == AUDIO_EVENT_PLAYING, "queued event starts when the slot frees");
-	AudioHandle third = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	third = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
 	rig.Pool.Stop(second);
 	for (int i = 0; i < 25; i++) {
 		rig.Tick(100);

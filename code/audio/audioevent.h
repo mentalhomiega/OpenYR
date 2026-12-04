@@ -108,7 +108,7 @@ enum class AudioEventFate : uint8_t {
 	STARTED,          // a voice took the sequence; reported again for each cycle of a delayed loop
 	DELAYED,          // waiting out its pre-delay
 	QUEUED,           // Control=QUEUE: waiting for a voice
-	REFUSED_LIMIT,    // the type's Limit held and no event of the type was quieter
+	REFUSED_LIMIT,    // the request ranked last among the copies of its type under the Limit
 	REFUSED_BUDGET,   // the effect budget held and no effect was weaker
 	REFUSED_VOICE,    // every mixer voice was in use, or the mixer took no command
 	REFUSED_SOUND,    // none of the type's sounds could be loaded

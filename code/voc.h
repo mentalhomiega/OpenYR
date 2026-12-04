@@ -73,7 +73,8 @@ AudioHandle Voice_Sound_Effect(VocType voc, float volume = 1.0f);
 AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
 
 // Re-aims a sound that follows an object at coord with Play_If_In_Range, and logs the place when
-// sound logging is on. An endless sound is restarted when it has ended.
+// sound logging is on. An endless loop that has ended starts again without its attack; a one-shot stays ended
+// (AudioController::PlayEvent, 0x750D40).
 void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle);
 
 // Starts a placed sound as gamemd's VocClass::PlayAt does: a live sound of another type is

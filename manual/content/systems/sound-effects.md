@@ -58,7 +58,7 @@ These loops are kept in a [save game](/formats/save-games/) and resume after a l
 
 ## Voices and priority
 
-[`Limit=`](/keys/limit/) caps how many copies of one sound play at once. Copies still waiting to start, or silent between the cycles of a delayed loop, count toward it. At the limit, a new copy that is louder than the quietest copy replaces it. A new copy about as loud as the quietest replaces it only with `INTERRUPT` in `Control=`. Any other new copy is refused.
+[`Limit=`](/keys/limit/) caps how many copies of one sound play at once. Copies still waiting to start, or silent between the cycles of a delayed loop, count toward it. At the limit, a new copy that is louder than the quietest copy by more than a tenth of the sound's `Volume=` replaces it. A new copy about as loud replaces the oldest playing copy only with `INTERRUPT` in `Control=`. Any other new copy is refused. [`Limit=`](/keys/limit/) gives the order for copies asked for in the same game update.
 
 Up to [`Channels=`](/keys/channels/) sound effects play at once. Music, speech and movie sound do not count toward that number.
 

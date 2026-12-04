@@ -1,0 +1,29 @@
+; Ctrl and Alt held over an object: gamemd offers the guard-area order only when the object is allied, and gives the move order over
+; any other object (TechnoClass::MouseOverObject, the HouseClass::Is_Ally call at 0x7001A7). Phobos's ExtendedAircraftMissions hook at
+; 0x7001B0 comes after that check, so it does not change the result over an enemy. The player's Grizzly (MTNK), GI (E1) and Black Eagle
+; (BEAG) stand apart; the player's Allied MCV (AMCV) is at 42,42 and the computer's at 46,42.
+; Expected: the Grizzly and the GI get GuardArea (mouse 22) over the player's MCV and Move (mouse 18) over the enemy MCV; the Black
+; Eagle gets Move over the enemy MCV, also after the rules at 76 set ExtendedAircraftMissions=yes. The where line after the click at 90
+; shows the Grizzly on Move. Before, the Grizzly and the GI got GuardArea over the enemy MCV, and the click put the Grizzly on Area Guard.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/guard-enemy-object.txt -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   cursor|AUTOTEST   action|AUTOTEST   where MTNK|AUTOTEST (own|enemy)|Exception"
+30 view 46 36
+35 reveal
+40 own AMCV 42 42
+41 enemy AMCV 46 42
+42 grantunit MTNK 38 42
+43 grantunit E1 38 46
+44 grantunit BEAG 40 38
+60 hold 17
+61 hold 18
+70 cursor MTNK 42 42
+71 cursor MTNK 46 42
+72 cursor E1 42 42
+73 cursor E1 46 42
+74 cursor BEAG 46 42
+76 rules aircraft-guard-object-extended.ini
+80 cursor BEAG 46 42
+90 clickon MTNK 46 42
+95 where MTNK
+200 release 18
+201 release 17
+210 quit

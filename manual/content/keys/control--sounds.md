@@ -16,7 +16,7 @@ Flags that decide how each play is built from the samples in [`Sounds=`](/keys/s
 - `SEQUENTIAL` gives each play the next body sample in list order, returning to the first after the last.
 - `ALL` plays every body sample in list order, and a loop repeats the whole run. `ALL` wins over `RANDOM`, and `RANDOM` wins over `SEQUENTIAL`.
 - `PREDELAY` makes each play wait one `Delay=` silence before its first sample. This applies to one-shots as well as loops, and a loop still waits between cycles.
-- `INTERRUPT` lets a new copy that reaches [`Limit=`](/keys/limit/) replace the quietest copy when the two are within one percent in loudness. Without it, that new copy is refused.
+- `INTERRUPT` lets a new copy that reaches [`Limit=`](/keys/limit/) replace the oldest playing copy that is about as loud, within a tenth of the sound's `Volume=`. Without it, that new copy is refused. `Limit=` also covers copies asked for in the same game update.
 - `ATTACK` makes the first sample an attack sample, and `DECAY` makes the last sample a decay sample. [`Attack=`](/keys/attack/) and [`Decay=`](/keys/decay/) set other counts.
 - `QUEUE` lets a play refused when it starts keep trying for up to two seconds before it is dropped, whether `Limit=` refused it or no voice was free. It does not cover a `PREDELAY` play refused when its silence ends, or a later cycle of a loop with a `Delay=`.
 - `AMBIENT` is accepted and has no effect.

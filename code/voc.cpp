@@ -431,7 +431,7 @@ void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
 	if (LogSoundEffects) {
 		DebugString("Sound follows: %s at %d,%d\n", Voc_Name(voc), coord.As_Cell().X, coord.As_Cell().Y);
 	}
-	Play_If_In_Range(voc, coord, handle, !Voc_Never_Ends(voc));
+	Play_If_In_Range(voc, coord, handle);
 }
 
 
