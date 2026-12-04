@@ -1,0 +1,23 @@
+; Five Kirovs (ZEP) and five Night Hawks (SHAD) are granted near one another and ordered onto one cell each group. Both are jump jets, so gamemd
+; (JumpjetLocomotionClass arrival, 0x54BFF0) sends each later arrival to a random free neighbour. With five units the eight neighbours must hold
+; all but the first, so every where line of one type should name a different cell.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/kirov-settle-five.txt -Country 8 -Seconds 150 -Filter "AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit ZEP 60 30
+41 grantunit ZEP 60 32
+42 grantunit ZEP 62 30
+43 grantunit ZEP 62 32
+44 grantunit ZEP 60 34
+45 grantunit SHAD 60 40
+46 grantunit SHAD 60 42
+47 grantunit SHAD 62 40
+48 grantunit SHAD 62 42
+49 grantunit SHAD 60 44
+120 move ZEP 70 30
+120 move SHAD 70 40
+1000 where ZEP
+1000 where SHAD
+1500 where ZEP
+1500 where SHAD
+1501 quit
