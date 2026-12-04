@@ -7284,6 +7284,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						// The warning passes to the missile bullet and stays up until that bullet is removed.
 						if (PsiWarnAnim != NULL) {
 							PsiWarnAnim->AttachedBullet = bullet;
+							bullet->IsNamedByAnim = true;
 							PsiWarnAnim = NULL;
 						}
 						bullet->Limbo();

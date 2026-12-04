@@ -2302,6 +2302,9 @@ void BulletClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InterceptFlags);
 	stream.Serialize(IsDetonateOnIntercept);
 	stream.Serialize(InterceptStrength);
+	if (stream.Is_Loading()) {
+		IsNamedByAnim = true;
+	}
 }
 
 

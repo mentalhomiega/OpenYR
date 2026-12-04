@@ -48,6 +48,7 @@
 #include "dbgprint.h"
 #include "super.h"
 #include "bullet.h"
+#include "bullettype.h"
 #include "anim.h"
 #include "animtype.h"
 #include "aircraft.h"
@@ -261,13 +262,16 @@ static void Check_Unheld_Anim(AbstractClass const * target, bool all, AbstractCl
 // True for a kind of holder that has no member that can point at the bullet or particle being
 // removed, so its Detach would change nothing. The removed object must be a bullet or a particle.
 // A particle is named only by its particle system.
-// A bullet is named by an animation attached to it, by a particle system, a wave or an alpha
-// shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
-// which is never a bullet or a particle, except that an interceptor targets a bullet and its shot
-// names that bullet.
-static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed)
+// A bullet is named by an animation that stored it (BulletClass::IsNamedByAnim), by a particle
+// system, a wave or an alpha shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
+// which is never a bullet or a particle, except that an interceptor targets an interceptable bullet
+// and its shot names that bullet.
+static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed, bool interceptable, bool anim_names)
 {
-	if (removed == RTTI_BULLET && TechnoTypeClass::InterceptorsExist) {
+	if (holder == RTTI_ANIM) {
+		return(!anim_names);
+	}
+	if (interceptable) {
 		return(holder == RTTI_TERRAIN || holder == RTTI_PARTICLE);
 	}
 	switch (holder) {
@@ -279,8 +283,6 @@ static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed)
 		case RTTI_PARTICLE:
 		case RTTI_BULLET:
 			return(true);
-		case RTTI_ANIM:
-			return(removed == RTTI_PARTICLE);
 		default:
 			return(false);
 	}
@@ -306,6 +308,18 @@ static size_t Skipped_Holder_Size(AbstractClass const * holder)
 		case RTTI_ISOTILETYPE: return(sizeof(IsometricTileTypeClass));
 		default: return(0);
 	}
+}
+
+
+// True for a removed bullet that an interceptor may have targeted: TechnoClass::Interceptor_AI picks
+// only bullets of an interceptable type.
+static bool Is_Interceptable_Bullet(AbstractClass const * target)
+{
+	if (target->RTTI != RTTI_BULLET || !TechnoTypeClass::InterceptorsExist) {
+		return(false);
+	}
+	BulletTypeClass const * type = ((BulletClass const *)target)->Class;
+	return(type == NULL || type->Is_Interceptable());
 }
 
 
@@ -505,10 +519,13 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 	if (target->As_ObjectClass() != NULL) {
 		RTTIType const removed = (RTTIType)target->RTTI;
 		bool const skips = removed == RTTI_BULLET || removed == RTTI_PARTICLE;
+		bool const interceptable = Is_Interceptable_Bullet(target);
+		// An animation names a bullet it is attached to or warns of, and never a particle.
+		bool const anim_names = removed == RTTI_BULLET && ((BulletClass const *)target)->IsNamedByAnim;
 		bool const checked = Detach_Is_Checked();
 		int visits = 0;
 		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
-			if (!skips || !Holder_Cannot_Name(Object_Holder_Rtti(index), removed)) {
+			if (!skips || !Holder_Cannot_Name(Object_Holder_Rtti(index), removed, interceptable, anim_names)) {
 				visits++;
 				ObjectPtrTracker[index]->Detach(target, all);
 			} else if (checked) {

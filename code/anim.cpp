@@ -1285,6 +1285,9 @@ void AnimClass::Attach_To(ObjectClass * obj)
 	Map.Remove(this);
 	obj->IsAnimAttached = true;
 	xObject = obj;
+	if (obj->RTTI == RTTI_BULLET) {
+		((BulletClass *)obj)->IsNamedByAnim = true;
+	}
 	PositionCoord = center - obj->Center_Coord();
 	Map.Submit(this);
 }
