@@ -51,6 +51,7 @@
 #endif
 
 #include <algorithm>
+#include <bit>
 #include <cstdint>
 #include <cstring>
 #include <unordered_map>
@@ -94,7 +95,8 @@ static unsigned _BaseTilesCount = 0;
 static GpuAtlas _Atlas;
 
 // One decoded image in the atlas. A shape frame also keeps its compressed rows in _AtlasKept, since
-// the shape's memory can be freed and reused for another shape; Kept is NO_KEPT for a voxel image.
+// the shape's memory can be freed and reused for another shape; Kept is NO_KEPT for a voxel image and
+// PLAIN_KEPT for an uncompressed picture, which is compared with its atlas bytes.
 struct AtlasImage
 {
 	std::uint32_t Offset;
@@ -104,6 +106,7 @@ struct AtlasImage
 	unsigned Checked;
 };
 static constexpr std::uint32_t NO_KEPT = 0xFFFFFFFFu;
+static constexpr std::uint32_t PLAIN_KEPT = 0xFFFFFFFEu;
 
 static std::unordered_map<void const *, AtlasImage> _AtlasImages;
 static std::vector<unsigned char> _AtlasKept;
@@ -163,10 +166,10 @@ static std::int64_t Atlas_Image(void)
 	auto found = _AtlasImages.find(source.Base);
 	if (found != _AtlasImages.end()) {
 		AtlasImage & image = found->second;
-		if (image.Kept == NO_KEPT || image.Checked == _AtlasPass) {
+		if (image.Kept != PLAIN_KEPT && (image.Kept == NO_KEPT || image.Checked == _AtlasPass)) {
 			return(image.Offset);
 		}
-		if (image.Width == source.Width && image.Height == source.Height && Rows_Match(source, image)) {
+		if (image.Kept != PLAIN_KEPT && image.Width == source.Width && image.Height == source.Height && Rows_Match(source, image)) {
 			image.Checked = _AtlasPass;
 			return(image.Offset);
 		}
@@ -187,6 +190,49 @@ static std::int64_t Atlas_Image(void)
 		_AtlasKept.insert(_AtlasKept.end(), (unsigned char const *)source.Base, (unsigned char const *)source.Base + compressed);
 	}
 	_AtlasImages.emplace(source.Base, image);
+	return(offset);
+}
+
+
+// Whether the picture of width by height bytes at pixels, pitch bytes a row, equals the atlas bytes at offset.
+static bool Plain_Matches(unsigned char const * pixels, int pitch, int width, int height, std::uint32_t offset)
+{
+	for (int r = 0; r < height; r++) {
+		if (std::memcmp(pixels + (std::size_t)r * pitch, &_Atlas.Bytes[offset + (std::size_t)r * width], (std::size_t)width) != 0) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+// Returns the atlas offset of the uncompressed picture at pixels, copying it in on first use and whenever its bytes
+// have changed, or -1 when the atlas cannot take it. The picture is looked up by address and compared once a pass.
+static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, int width, int height)
+{
+	if (_AtlasStale || width <= 0 || height <= 0) {
+		return(-1);
+	}
+	auto found = _AtlasImages.find(pixels);
+	if (found != _AtlasImages.end()) {
+		AtlasImage & image = found->second;
+		if (image.Kept == PLAIN_KEPT && image.Width == width && image.Height == height && (image.Checked == _AtlasPass || Plain_Matches(pixels, pitch, width, height, image.Offset))) {
+			image.Checked = _AtlasPass;
+			return(image.Offset);
+		}
+		_AtlasImages.erase(found);
+	}
+	std::size_t const size = (std::size_t)width * height;
+	if (_Atlas.Bytes.size() + size > GPU_ATLAS_BYTES) {
+		_AtlasStale = true;
+		return(-1);
+	}
+	std::uint32_t const offset = (std::uint32_t)_Atlas.Bytes.size();
+	_Atlas.Bytes.resize(_Atlas.Bytes.size() + size);
+	for (int r = 0; r < height; r++) {
+		std::memcpy(&_Atlas.Bytes[offset + (std::size_t)r * width], pixels + (std::size_t)r * pitch, (std::size_t)width);
+	}
+	_AtlasImages.emplace(pixels, AtlasImage{ offset, width, height, PLAIN_KEPT, _AtlasPass });
 	return(offset);
 }
 
@@ -502,12 +548,12 @@ static unsigned short * Picture_At(std::vector<unsigned short> & picture, int x,
 // its own value times the shape's over 256.
 static void Replay_Brighten(GpuBlit const & blit, std::vector<unsigned short> & picture)
 {
-	unsigned char const * shape = &_List.PixelArena[blit.Pixels];
+	unsigned char const * shape = blit.InAtlas ? &_Atlas.Bytes[blit.Pixels] : &_List.PixelArena[blit.Pixels];
 	for (int r = 0; r < blit.Height; r++) {
 		for (int i = 0; i < blit.Width; i++) {
 			int const x = blit.X + i;
 			int const y = blit.Y + r;
-			int const multiplier = shape[r * blit.Width + i];
+			int const multiplier = shape[r * blit.Pitch + i];
 			unsigned short * const target = Picture_At(picture, x, y);
 			if (multiplier == 0 || target == NULL) {
 				continue;
@@ -925,14 +971,24 @@ bool GpuDraw_Brighten(Surface const & surface, Rect const & clip, Rect const & d
 	if (!area.Is_Valid()) {
 		return(_Render);
 	}
-	unsigned char const * bytes = (unsigned char const *)shape.Lock(Point2D(area.X - dest.X, area.Y - dest.Y));
-	if (bytes == NULL) {
+	unsigned char const * const whole = (unsigned char const *)shape.Lock();
+	if (whole == NULL) {
 		return(false);
 	}
-	GpuBlit & blit = Add_Special_Blit(area.X, area.Y, area.Width, area.Height, true);
-	unsigned char * out = &_List.PixelArena[blit.Pixels];
-	for (int r = 0; r < area.Height; r++) {
-		std::memcpy(out + r * area.Width, bytes + r * shape.Stride(), area.Width);
+	int const pitch = shape.Stride();
+	Point2D const corner(area.X - dest.X, area.Y - dest.Y);
+	// The light shapes are built once, so the atlas holds each whole and a light's blit reads its clipped part.
+	std::int64_t const image = Atlas_Plain_Image(whole, pitch, shape.Get_Width(), shape.Get_Height());
+	GpuBlit & blit = Add_Special_Blit(area.X, area.Y, area.Width, area.Height, image < 0);
+	if (image >= 0) {
+		blit.InAtlas = true;
+		blit.Pixels = (std::uint32_t)(image + (std::int64_t)corner.Y * shape.Get_Width() + corner.X);
+		blit.Pitch = shape.Get_Width();
+	} else {
+		unsigned char * out = &_List.PixelArena[blit.Pixels];
+		for (int r = 0; r < area.Height; r++) {
+			std::memcpy(out + r * area.Width, whole + (std::size_t)(corner.Y + r) * pitch + corner.X, area.Width);
+		}
 	}
 	shape.Unlock();
 	blit.Brighten = disable;
@@ -1622,9 +1678,19 @@ namespace
 	std::unordered_map<std::uint64_t, KeptPrepared> _KeptPrepared;
 	unsigned _KeptPreparedGeneration = 0;
 
+	// Hashes the key four bytes at a time in two 32-bit halves; a 64-bit multiply for each byte is slow in a 32-bit build.
 	std::uint64_t Prep_Key_Hash(GpuVoxelPrepKey const & key)
 	{
-		return(Fnv64_Add_Bytes(FNV64_BASIS, &key, sizeof(key)));
+		static_assert(sizeof(GpuVoxelPrepKey) % sizeof(std::uint32_t) == 0);
+		std::uint32_t words[sizeof(GpuVoxelPrepKey) / sizeof(std::uint32_t)];
+		std::memcpy(words, &key, sizeof(key));
+		std::uint32_t low = FNV_BASIS;
+		std::uint32_t high = 0x9E3779B9u;
+		for (std::uint32_t const word : words) {
+			low = (low ^ word) * FNV_PRIME;
+			high = (std::rotl(high, 5) ^ word) * 0x85EBCA6Bu;
+		}
+		return(((std::uint64_t)high << 32) | low);
 	}
 }
 

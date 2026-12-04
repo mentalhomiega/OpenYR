@@ -840,10 +840,9 @@ static void Forget_Old_Prepared(void)
 }
 
 
-// The layers of a part in drawing order: each piece's shadows, then its objects.
-static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part, int scale)
+// Adds the layers of a part to layers in drawing order: each piece's shadows, then its objects.
+static void Add_Layers_Of(GpuVoxelPart const & part, int scale, std::vector<LayerDraw> & layers)
 {
-	std::vector<LayerDraw> layers;
 	for (std::size_t p = 0; p < part.Pieces.size(); p++) {
 		PreparedLayers const & prepared = Kept_Layers(part.Pieces[p].Prepared, scale);
 		for (LayerDraw const & kept : prepared.Layers) {
@@ -851,7 +850,6 @@ static std::vector<LayerDraw> Layers_Of(GpuVoxelPart const & part, int scale)
 			layers.back().Piece = (int)p;
 		}
 	}
-	return(layers);
 }
 
 
@@ -1024,14 +1022,17 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 	}
 	// The palette decides whether a layer may be drawn without its hidden voxels.
 	Upload_Palette();
-	// The last pass's layers point into the kept ones, so they go first.
-	_DirectLayers.assign(list.Voxels.size(), std::vector<LayerDraw>());
+	// The last pass's layers point into the kept ones, so they go first. Each part's list keeps its memory for this pass.
+	std::vector<std::vector<LayerDraw>> & parts = _DirectLayers;
+	for (std::vector<LayerDraw> & layers : parts) {
+		layers.clear();
+	}
+	parts.resize(list.Voxels.size());
 	Forget_Old_Prepared();
-	std::vector<std::vector<LayerDraw>> parts(list.Voxels.size());
 	std::size_t shown_parts = 0;
 	for (std::size_t i = 0; i < list.Voxels.size(); i++) {
 		if (shown[i] != 0) {
-			parts[i] = Layers_Of(list.Voxels[i], scale);
+			Add_Layers_Of(list.Voxels[i], scale, parts[i]);
 			shown_parts++;
 		}
 	}
@@ -1045,13 +1046,15 @@ bool GpuVoxel_Submit(GpuDrawList const & list, int scale)
 	}
 	_VisibleFull = false;
 	if (!Load_Models(parts) || !Load_Lights(list, parts)) {
+		for (std::vector<LayerDraw> & layers : parts) {
+			layers.clear();
+		}
 		return(false);
 	}
 	if (Faces_Wanted(scale)) {
 		Load_Faces(parts);
 	}
 	Choose_Slots(parts, scale);
-	_DirectLayers = std::move(parts);
 	return(true);
 }
 

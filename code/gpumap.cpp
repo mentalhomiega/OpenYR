@@ -887,24 +887,6 @@ static bool Upload_Fade(GpuMapPass const & pass)
 }
 
 
-// Rows of 256 translator entries a blit through remap can read: the highest band it adds, plus one.
-static int Translator_Rows(AlphaLightingRemapClass const * remap, std::unordered_map<AlphaLightingRemapClass const *, int> & cache)
-{
-	if (remap == NULL) {
-		return(1);
-	}
-	auto found = cache.find(remap);
-	if (found != cache.end()) {
-		return(found->second);
-	}
-	unsigned short const * entry = &remap->Buffer[0][0];
-	unsigned short const highest = *std::max_element(entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
-	int const rows = highest / 256 + 1;
-	cache[remap] = rows;
-	return(rows);
-}
-
-
 static int Shader_Kind(BlitDesc const & desc)
 {
 	switch (desc.Kind) {
@@ -1306,34 +1288,146 @@ static bool Pass_Fits(GpuMapPass const & pass)
 }
 
 
-// Every translator the list draws through is stacked into one texture of 256-entry rows, and
-// every lighting remap into another, 256 rows each.
-static void Build_Translator_Stacks(GpuDrawList const & list, std::unordered_map<unsigned short const *, std::pair<int, int>> & lutrow, std::unordered_map<AlphaLightingRemapClass const *, int> & alutbase, std::vector<unsigned short> & lut, std::vector<unsigned short> & alut)
+// The translators and lighting remaps the passes draw through, stacked into two textures of 256-entry rows. The stacks
+// are kept from pass to pass, so a pass that draws through tables the stacks already hold sends nothing.
+struct TranslatorStacks
 {
-	std::unordered_map<AlphaLightingRemapClass const *, int> bandrows;
-	for (GpuBlit const & blit : list.Blits) {
-		BlitDesc const & desc = blit.Desc;
-		if (blit.Class() != GPU_BLIT_IMAGE) {
-			continue;
-		}
-		int const rows = Translator_Rows(desc.AlphaRemap, bandrows);
-		auto found = lutrow.find(desc.Translator);
-		if (found == lutrow.end() || found->second.second < rows) {
-			lutrow[desc.Translator] = { (int)(lut.size() / 256), rows };
-			lut.insert(lut.end(), desc.Translator, desc.Translator + rows * 256);
-		}
-		if (desc.AlphaRemap != NULL && alutbase.find(desc.AlphaRemap) == alutbase.end()) {
-			alutbase[desc.AlphaRemap] = (int)(alut.size() / 256);
-			unsigned short const * entry = &desc.AlphaRemap->Buffer[0][0];
-			alut.insert(alut.end(), entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
-		}
+	struct Translator
+	{
+		// The table's first row in Lut and the rows stacked for it.
+		int First;
+		int Rows;
+		// The rows compared with the table in the pass Checked.
+		int Compared;
+		unsigned Checked;
+	};
+	struct Remap
+	{
+		// The remap's first row in Alut, and the rows of a translator a blit through it can read.
+		int Base;
+		int Bands;
+		unsigned Checked;
+	};
+
+	std::unordered_map<unsigned short const *, Translator> Translators;
+	std::unordered_map<AlphaLightingRemapClass const *, Remap> Remaps;
+	std::vector<unsigned short> Lut;
+	std::vector<unsigned short> Alut;
+	unsigned Pass = 0;
+	// Cleared when a stack gains rows its store does not hold yet.
+	bool LutSent = false;
+	bool AlutSent = false;
+
+	void Clear(void)
+	{
+		Translators.clear();
+		Remaps.clear();
+		Lut.clear();
+		Alut.clear();
+		LutSent = false;
+		AlutSent = false;
 	}
-	if (lut.empty()) {
-		lut.assign(256, 0);
+};
+
+static TranslatorStacks _Translators;
+// Past this many rows of either stack, the stacks start again from the tables of the pass at hand.
+static std::size_t const TRANSLATOR_ROWS_KEPT = 4096;
+
+
+// The remap's place in the stacks, adding it when they lack it. False means its entries are no longer the stacked ones.
+static bool Stack_Remap(TranslatorStacks & stacks, AlphaLightingRemapClass const * remap, TranslatorStacks::Remap & placed)
+{
+	unsigned short const * const entry = &remap->Buffer[0][0];
+	std::size_t const bytes = AlphaLightingRemapClass::BUFFER_SIZE * sizeof(unsigned short);
+	auto found = stacks.Remaps.find(remap);
+	if (found == stacks.Remaps.end()) {
+		// A blit through the remap reads translator rows up to the highest band the remap adds.
+		unsigned short const highest = *std::max_element(entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
+		TranslatorStacks::Remap const added = { (int)(stacks.Alut.size() / 256), highest / 256 + 1, stacks.Pass };
+		stacks.Alut.insert(stacks.Alut.end(), entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
+		stacks.AlutSent = false;
+		found = stacks.Remaps.emplace(remap, added).first;
+	} else if (found->second.Checked != stacks.Pass) {
+		if (std::memcmp(&stacks.Alut[(std::size_t)found->second.Base * 256], entry, bytes) != 0) {
+			return(false);
+		}
+		found->second.Checked = stacks.Pass;
 	}
-	if (alut.empty()) {
-		alut.assign(256, 0);
+	placed = found->second;
+	return(true);
+}
+
+
+// Makes the stacks hold rows rows of the translator. False means its entries are no longer the stacked ones.
+static bool Stack_Translator(TranslatorStacks & stacks, unsigned short const * translator, int rows)
+{
+	auto found = stacks.Translators.find(translator);
+	if (found == stacks.Translators.end() || found->second.Rows < rows) {
+		stacks.Translators[translator] = { (int)(stacks.Lut.size() / 256), rows, rows, stacks.Pass };
+		stacks.Lut.insert(stacks.Lut.end(), translator, translator + rows * 256);
+		stacks.LutSent = false;
+		return(true);
 	}
+	TranslatorStacks::Translator & kept = found->second;
+	if (kept.Checked != stacks.Pass) {
+		kept.Checked = stacks.Pass;
+		kept.Compared = 0;
+	}
+	if (kept.Compared < rows) {
+		if (std::memcmp(&stacks.Lut[(std::size_t)kept.First * 256], translator, (std::size_t)rows * 256 * sizeof(unsigned short)) != 0) {
+			return(false);
+		}
+		kept.Compared = rows;
+	}
+	return(true);
+}
+
+
+// Makes the stacks hold every translator and lighting remap the list draws through, as they are now. A table whose
+// entries changed since it was stacked empties the stacks, which then take the list's tables afresh.
+static void Build_Translator_Stacks(GpuDrawList const & list, TranslatorStacks & stacks)
+{
+	if (stacks.Lut.size() / 256 > TRANSLATOR_ROWS_KEPT || stacks.Alut.size() / 256 > TRANSLATOR_ROWS_KEPT) {
+		stacks.Clear();
+	}
+	for (int attempt = 0; attempt < 2; attempt++) {
+		stacks.Pass++;
+		bool current = true;
+		for (GpuBlit const & blit : list.Blits) {
+			BlitDesc const & desc = blit.Desc;
+			if (blit.Class() != GPU_BLIT_IMAGE) {
+				continue;
+			}
+			TranslatorStacks::Remap remap = { 0, 1, 0 };
+			if ((desc.AlphaRemap != NULL && !Stack_Remap(stacks, desc.AlphaRemap, remap)) || !Stack_Translator(stacks, desc.Translator, remap.Bands)) {
+				current = false;
+				break;
+			}
+		}
+		if (current) {
+			break;
+		}
+		stacks.Clear();
+	}
+	if (stacks.Lut.empty()) {
+		stacks.Lut.assign(256, 0);
+		stacks.LutSent = false;
+	}
+	if (stacks.Alut.empty()) {
+		stacks.Alut.assign(256, 0);
+		stacks.AlutSent = false;
+	}
+}
+
+
+// Sends a translator stack to its store unless the store holds it already.
+static bool Send_Translator_Stack(Store & store, std::vector<unsigned short> const & stack, bool & sent)
+{
+	if (sent && bgfx::isValid(store.Handle)) {
+		return(true);
+	}
+	sent = Fill_R16(store, stack.data(), 256, (int)(stack.size() / 256), false);
+	return(sent);
 }
 
 
@@ -1350,13 +1444,13 @@ static void Set_Ring(float * ring, int column, int row, int width, int height)
 // Uploads the translator stacks and the pass's depth, alpha, shape and base stores. ring receives
 // the depth, alpha and base ring addressing that the shadow and blit shaders read. False means a store
 // could not take its data.
-static bool Upload_Pass_Stores(GpuMapPass const & pass, std::vector<unsigned short> const & lut, std::vector<unsigned short> const & alut, float * ring)
+static bool Upload_Pass_Stores(GpuMapPass const & pass, TranslatorStacks & stacks, float * ring)
 {
 	GpuDrawList const & list = *pass.List;
 	Rect const & area = pass.Area;
 	bool valid = Fill_Index(_Stores[SLOT_INDEX], GpuDraw_Atlas(), list.PixelArena.data(), list.PixelArena.size());
-	valid = Fill_R16(_Stores[SLOT_LUT], lut.data(), 256, (int)(lut.size() / 256), false) && valid;
-	valid = Fill_R16(_Stores[SLOT_ALUT], alut.data(), 256, (int)(alut.size() / 256), false) && valid;
+	valid = Send_Translator_Stack(_Stores[SLOT_LUT], stacks.Lut, stacks.LutSent) && valid;
+	valid = Send_Translator_Stack(_Stores[SLOT_ALUT], stacks.Alut, stacks.AlutSent) && valid;
 	// A pass the GPU has not read yet still holds the buffers' memory, so this one is copied, and so is every pass while a render thread can read them after the frame is handed over.
 	bool const reference = pass.Persistent && !_Referenced && !RenderThread_Running();
 	if (reference) {
@@ -1428,7 +1522,7 @@ static int Blit_Kind(GpuBlit const & blit)
 
 
 // Writes the base quad and then the quad of each blit in the order given, and returns the kinds of those quads.
-static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector<int> const & order, Rect const & area, bool shadowed, MapVertex * vertex, std::unordered_map<unsigned short const *, std::pair<int, int>> & lutrow, std::unordered_map<AlphaLightingRemapClass const *, int> & alutbase)
+static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector<int> const & order, Rect const & area, bool shadowed, MapVertex * vertex, TranslatorStacks const & stacks)
 {
 	{
 		float const t1[4] = { 0.0f, 0.0f, 0.0f, -1.0f };
@@ -1476,10 +1570,10 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector
 		float lutfirst = 0.0f;
 		float alutrow = -1.0f;
 		if (blitclass == GPU_BLIT_IMAGE) {
-			lutfirst = (float)lutrow[desc.Translator].first;
+			lutfirst = (float)stacks.Translators.at(desc.Translator).First;
 			if (desc.AlphaRemap != NULL) {
 				int const level = std::max(blit.AlphaLevel, 0);
-				alutrow = (float)(alutbase[desc.AlphaRemap] + std::min((261 * level) >> 11, 254));
+				alutrow = (float)(stacks.Remaps.at(desc.AlphaRemap).Base + std::min((261 * level) >> 11, 254));
 			}
 		}
 		float const t1[4] = { Index_Offset(blit), (float)blit.Pitch, lutfirst, alutrow };
@@ -1793,11 +1887,7 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		return(false);
 	}
 
-	std::unordered_map<unsigned short const *, std::pair<int, int>> lutrow;
-	std::unordered_map<AlphaLightingRemapClass const *, int> alutbase;
-	std::vector<unsigned short> lut;
-	std::vector<unsigned short> alut;
-	Build_Translator_Stacks(list, lutrow, alutbase, lut, alut);
+	Build_Translator_Stacks(list, _Translators);
 
 	if (!list.Voxels.empty() && !GpuVoxel_Submit(list, scale)) {
 		DebugString("GPU_DIFF frame %d: the voxel parts cannot be drawn\n", pass.Frame);
@@ -1810,7 +1900,7 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	Set_Ring(ring, 0, 0, area.Width, area.Height);
 	Set_Ring(ring + 4, 0, 0, area.Width, area.Height);
 	Set_Ring(ring + 8, 0, 0, area.Width, area.Height);
-	bool valid = Upload_Pass_Stores(pass, lut, alut, ring);
+	bool valid = Upload_Pass_Stores(pass, _Translators, ring);
 
 	int const shadows = _UnionShadows ? Count_Shadow_Blits(list) : 0;
 	int const waves = Count_Sonic_Waves(list);
@@ -1850,7 +1940,7 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	bgfx::TransientVertexBuffer buffer;
 	bgfx::allocTransientVertexBuffer(&buffer, quads * 6, _Layout);
 	std::vector<int> const order = Draw_Order(list, area, shadowed);
-	std::vector<int> const kinds = Fill_Pass_Vertices(list, order, area, shadowed, (MapVertex *)buffer.data, lutrow, alutbase);
+	std::vector<int> const kinds = Fill_Pass_Vertices(list, order, area, shadowed, (MapVertex *)buffer.data, _Translators);
 
 	float projection[16];
 	Backend_Build_Ortho_Projection(projection, area.Width, area.Height);

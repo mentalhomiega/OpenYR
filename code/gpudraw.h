@@ -152,7 +152,7 @@ struct GpuBlit
 
 
 // The most bytes the atlas holds; the GPU keeps it in the top rows of the index texture.
-inline constexpr std::size_t GPU_ATLAS_BYTES = 1024 * 4096;
+inline constexpr std::size_t GPU_ATLAS_BYTES = 2048 * 4096;
 
 // Cached voxel images decoded once for the GPU. An offset stays valid until the atlas is emptied,
 // which happens only between passes; Epoch counts the emptyings.
