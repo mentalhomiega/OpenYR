@@ -1334,9 +1334,47 @@ void FootClass::Begin_Chrono_Warp(Coord dest)
 
 
 /// <summary>
+/// Whether this object may become the type with the weapons it was made with. A type whose primary weapon mind controls,
+/// freezes in time or parasites is refused when the object holds no mind control, temporal or parasite manager, as
+/// those are built with the object (Ares: a unit made without one cannot gain it through a type change).
+/// </summary>
+bool FootClass::Type_Change_Keeps_Weapon_Managers(TechnoTypeClass const * type) const
+{
+	for (WeaponDataStruct const * data : {&type->Weapons[0], &type->EliteWeapons[0]}) {
+		WeaponTypeClass const * weapon = data->Weapon;
+		WarheadTypeClass const * warhead = weapon != NULL ? weapon->WarheadPtr : NULL;
+		if (warhead == NULL) continue;
+		if ((warhead->IsMindControl && !CaptureManager) || (warhead->IsTemporal && !TemporalImUsing) || (warhead->IsParasite && !ParasiteImUsing)) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Whether the transport this object sits in still takes it as the new type: the type must be allowed as a passenger,
+/// fit the transport's SizeLimit, and the hold must have room for the change in size (Ares).
+/// </summary>
+bool FootClass::Type_Change_Fits_Transport(TechnoTypeClass const * type) const
+{
+	if (Transporter == NULL) {
+		return(true);
+	}
+	TechnoTypeClass const * hold = Transporter->TClass;
+	if (!ObjectKeyRules::Passenger_Allowed(type->Name(), hold->PassengersAllowed, hold->PassengersDisallowed) || type->Size > hold->SizeLimit) {
+		return(false);
+	}
+	return(!hold->IsPassengersBySize || Transporter->Cargo.Total_Size() - TClass->Size + type->Size <= hold->Max_Passengers());
+}
+
+
+/// <summary>
 /// Turns this object into another type of its own kind where it stands. It keeps its owner, rank, mission, team,
 /// selection and place, and the same share of its health; ammo above the new type's maximum is cut. A type with
-/// another locomotor is refused, because the locomotor of an object is built with it.
+/// another locomotor is refused, because the locomotor of an object is built with it. So is one that would gain a
+/// mind control, temporal or parasite weapon the object has no manager for, or that its transport no longer takes.
+/// The owner's prerequisites are checked again after a change.
 /// </summary>
 /// <param name="type">The new type, which the caller has checked is of this object's kind.</param>
 /// <param name="set_class">Stores the new type in the object's own type member.</param>
@@ -1352,6 +1390,15 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 		return(false);
 	}
 
+	if (!Type_Change_Keeps_Weapon_Managers(type)) {
+		DebugString("Convert: %s cannot become %s, which has a mind control, temporal or parasite weapon it lacks\n", old_type->Name(), type->Name());
+		return(false);
+	}
+	if (!Type_Change_Fits_Transport(type)) {
+		DebugString("Convert: %s cannot become %s inside its transport\n", old_type->Name(), type->Name());
+		return(false);
+	}
+
 	DebugString("Convert: %s becomes %s\n", old_type->Name(), type->Name());
 	if (House != NULL) {
 		House->Tracking_Remove(this);
@@ -1359,6 +1406,7 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	set_class(*this, type);
 	if (House != NULL) {
 		House->Tracking_Add(this);
+		House->IsRecalcNeeded = true;
 	}
 	Shield.Convert(this);
 	AttachedEffects.Phobos.Convert(this);
