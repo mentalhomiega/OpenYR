@@ -166,6 +166,7 @@
 #include "session.h"
 #include "smudge.h"
 #include "spawnhouse.h"
+#include "super.h"
 #include "stats.h"
 #include "surface.h"
 #include "swizzle.h"
