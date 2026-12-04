@@ -6539,7 +6539,7 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				}
 			} else {
 				TechnoClass * techno = Dynamic_Cast<TechnoClass *>(target);
-				if (techno != NULL && techno->RTTI == RTTI_UNIT) {
+				if (techno != NULL && techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter()) {
 
 					// A vehicle sent into another vehicle always queues up beside it first (QueueUpToEnter, gamemd 0x741970).
 					NearbyObject = techno;
@@ -6682,6 +6682,16 @@ void UnitClass::Swap_Tunnel_For_Drive_Locomotor(AbstractClass * target, bool nee
 			}
 		}
 	}
+}
+
+
+/// <summary>
+/// Tells whether a passenger sent into this transport queues up beside it first. Phobos's NoQueueUpToEnter, from the
+/// type or [General], turns that off, and passengers then walk to the transport and board it.
+/// </summary>
+bool UnitClass::Queues_Up_To_Enter(void) const
+{
+	return(!PhobosRules::Set_Or(Class->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter));
 }
 
 

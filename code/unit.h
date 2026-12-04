@@ -199,6 +199,7 @@ class UnitClass : public FootClass
 		virtual double Tiberium_Load(void) const override;
 		virtual double Weed_Load(void) const override;
 		virtual bool Is_Immobilized(void) const override;
+		bool Queues_Up_To_Enter(void) const;
 		virtual int Get_Max_Speed(void) const override;
 		bool Is_Route_Broken(Cell const & from, Cell const & to) const;
 		AbstractClass * Plan_Route(AbstractClass const & object) const;
