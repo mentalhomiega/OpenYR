@@ -4557,6 +4557,20 @@ static void Planmove_Step(StepType const & step)
 }
 
 
+// limboattackmove <TypeID> x y: the player's foot objects of that type that are off the map, such as a Terror Drone inside its victim,
+// get the Attack Move mission queued with the cell as destination, which no player order can give them.
+static void Limboattackmove_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->IsInLimbo && techno->Is_Foot() && Is_Player_Object_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			techno->Assign_Mission(MISSION_ATTACK_MOVE);
+			techno->Assign_Destination(&Map[Cell(step.X, step.Y)]);
+			DebugString("AUTOTEST   limboattackmove %s to %d,%d attack-moving %d\n", techno->TClass->Name(), step.X, step.Y, (int)techno->Is_Attack_Moving());
+		});
+}
+
+
 // Fixes an Ivan bomb, planted by the player's first soldier, to each object of the type that passes the owner test.
 // The argument is a type ID, optionally followed by a colon and the weapon whose bomb keys apply.
 static void Plant_Bomb_On_Named(StepType const & step, bool any_owner)
@@ -9982,6 +9996,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"attack", Attack_Step},
 		{"strike", Strike_Step},
 		{"planmove", Planmove_Step},
+		{"limboattackmove", Limboattackmove_Step},
 		{"plantbomb", Plantbomb_Step},
 		{"plantbombany", Plantbombany_Step},
 		{"planguard", Planguard_Step},

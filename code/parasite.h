@@ -76,7 +76,7 @@ class ParasiteClass
 		bool Can_Exist_On_Victim_Cell(void) const;
 		Coord Victim_Removed_Exit_Coord(void);
 		void Free_Victim(void);
-		void Resume_After_Exit(void);
+		void Resume_After_Exit(bool attack_moving);
 		void Update_Squid(void);
 		bool Update_Grapple(void);
 		void Enter_Grapple_Stage(GrappleStage stage);
