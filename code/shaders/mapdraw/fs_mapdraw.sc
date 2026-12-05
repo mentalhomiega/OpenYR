@@ -17,7 +17,10 @@ $input v_texcoord0, v_texcoord1, v_texcoord2, v_texcoord3
 // 12 additive line pixels whose index is the alpha buffer value (v_texcoord1.z holds 0xRRGGBB), 13 antialiased line
 // pixels whose index is the colour weight plus 1 (v_texcoord1.z holds 0xRRGGBB; the target's weight goes out in alpha),
 // 14 sonic wave pixels whose index is the amplitude plus 1, shifted and tinted from s_snapshot (v_texcoord1.z holds
-// the facing plus 8 for a magnetron beam or 16 for a custom colour, w the tint at amplitude 0).
+// the facing plus 8 for a magnetron beam or 16 for a custom colour, w the tint at amplitude 0), 15 ion blast pixels
+// whose index is the number of rows below the pixel that its colour comes from in s_snapshot (v_texcoord2 holds x the
+// wave's depth in the first row, y the rows the depth buffer is read further down, z and w the area column and row
+// the source pixel must lie before).
 // The second output is for the scene target's voxel attachment (code/gpumap.cpp): the base picture empties it, and the
 // blend keeps it under every other blit.
 // u_scale: x the scale the target is drawn at, 1 to 4 (a blit's coordinates stay in map pixels, so the target shows
@@ -120,6 +123,23 @@ void main()
 			c8.z = min(255, c8.z + (c8.z * mult) / 256);
 		}
 		gl_FragData[0] = vec4(vec3(c8 / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), 1.0);
+		return;
+	}
+
+	if (kind == 15) {
+		// IonBlastClass::Draw_It.
+		int wave = int(v_texcoord2.x + 0.5) - local.y;
+		if (wave < 0) {
+			wave += 65536;
+		}
+		ivec2 source = area + ivec2(0, index);
+		if (area.x >= int(v_texcoord2.z + 0.5) || source.y >= int(v_texcoord2.w + 0.5)) {
+			discard;
+		}
+		if (Fetch16(s_zbuf, Ring(area + ivec2(0, int(v_texcoord2.y + 0.5)), u_ring[0])) <= wave) {
+			discard;
+		}
+		gl_FragData[0] = vec4(texelFetch(s_snapshot, source * scale + sub, 0).xyz, 1.0);
 		return;
 	}
 

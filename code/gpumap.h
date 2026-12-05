@@ -100,6 +100,9 @@ bool GpuMap_Check(GpuMapPass const & pass, std::vector<unsigned short> const & e
 // be drawn. Its list and buffers must stay unchanged until it is drawn or dropped.
 bool GpuMap_Draw(GpuMapPass const & pass);
 
+// Why the last GpuMap_Draw call that returned false did so, in a few words.
+char const * GpuMap_Refusal(void);
+
 // Forgets the pass GpuMap_Draw kept; call it before changing the list or buffers that pass uses.
 void GpuMap_Drop(void);
 

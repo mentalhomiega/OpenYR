@@ -27,6 +27,7 @@
 #include "foot.h"
 #include "globals.h"
 #include "goptions.h"
+#include "gpudraw.h"
 #include "infantry.h"
 #include "rules.h"
 #include "tactical.h"
@@ -413,6 +414,28 @@ static bool Fetch_In_View(int x, int y, int index)
 }
 
 
+// Fills shifts with GpuDraw_Ion_Blast's value for each pixel of the rectangle of a wave surface that starts at
+// source. False means a pixel takes its colour from one that is not straight below it, which that call cannot say.
+static bool Wave_Shifts(char const * source, Rect const & rect, std::vector<unsigned char> & shifts)
+{
+	shifts.assign((std::size_t)rect.Width * rect.Height, 0);
+	for (int y = 0; y < rect.Height; y++) {
+		for (int x = 0; x < rect.Width; x++) {
+			int const index = source[y * BlastSurfaceWidth + x];
+			if (index <= 0) {
+				continue;
+			}
+			Point2D const & offset = SpiralIndexToScreenLUT[index];
+			if (offset.X != 0 || offset.Y <= 0 || offset.Y > 255) {
+				return(false);
+			}
+			shifts[(std::size_t)y * rect.Width + x] = (unsigned char)offset.Y;
+		}
+	}
+	return(true);
+}
+
+
 /// <summary>
 /// Draws this blast's shockwave onto the tactical view.
 /// Nothing of the wave is actually drawn; instead the scene already on the surface is
@@ -469,8 +492,13 @@ void IonBlastClass::Draw_It(void)
 				}
 			};
 
+			static std::vector<unsigned char> shifts;
+			bool const gpu_drawn = GpuDraw_Is_Recording(*dest_surface) && Wave_Shifts(sbuffer, srect, shifts) && GpuDraw_Ion_Blast(*dest_surface, drect, shifts.data(), draw_z);
+
 			// Get_Buffer_Offset wraps a position past the buffer end, so the direct row walk is used only when the rectangle ends before it.
-			if (zbuffer_base + surface_width + height * buffer_width < DepthBuffer->Get_Buffer_End()) {
+			if (gpu_drawn) {
+				// The surface is left as it is.
+			} else if (zbuffer_base + surface_width + height * buffer_width < DepthBuffer->Get_Buffer_End()) {
 				warp([&](int x, int y) { return zbuffer_base[y * buffer_width + drect.X + x]; });
 			} else {
 				warp([&](int x, int y) { return *DepthBuffer->Get_Buffer_Offset(Point2D(drect.X + x, drect.Y + y)); });

@@ -9,7 +9,7 @@ page of the settings, to draw in software everywhere.
 
 | Part | File | Role |
 |---|---|---|
-| Recorder | `code/gpudraw.cpp` | Records each draw of the object pass into the map view as a `GpuBlit`: blits from `RLE_Blit` and `Bit_Blit` (colour indices, depth values, translator, lighting remap and blend kind), solid fills, particle pixels, spot lights, the pixels of plain, depth-shaded, additive and antialiased lines (mind-control links, trails, electric bolts and lasers), and the pixels sonic and magnetron waves shift. |
+| Recorder | `code/gpudraw.cpp` | Records each draw of the object pass into the map view as a `GpuBlit`: blits from `RLE_Blit` and `Bit_Blit` (colour indices, depth values, translator, lighting remap and blend kind), solid fills, particle pixels, spot lights, the pixels of plain, depth-shaded, additive and antialiased lines (mind-control links, trails, electric bolts and lasers), the pixels sonic and magnetron waves shift, and the pixels an ion blast's shockwave moves. |
 | GPU renderer | `code/gpumap.cpp` | Draws a recorded pass with the map shaders into a texture that the present shows in place of the software picture. |
 | Shaders | `code/shaders/mapdraw/` | `vs_mapdraw.sc`, `fs_mapdraw.sc` (the pass), `fs_mapplane.sc` (the emissive plane of a pass that listed its writes), `fs_mapmask.sc` (the emissive mask of a pass with GPU voxels), `vs_mapclear.sc` with `fs_mapclear.sc` (emptying depth and stencil in the middle of a pass), and `vs_voxelscene.sc` and `vs_voxelface.sc` with `fs_voxelscene.sc` (voxel parts drawn straight into the pass as lines, cube outlines and faces, [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)), each compiled into a `.bin.h` header. `mapcommon.sh`, `voxelwalk.sh` and `voxelshade.sh` hold the code those shaders share. |
 | Voxel renderer | `code/gpumapvoxel.cpp` | Draws the voxel parts of a pass straight into it, at the place of their blits ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). |
@@ -28,8 +28,8 @@ draw call. A pass with GPU voxel parts first gathers the blits that take the sam
 (`Gpu_Blit_Order` in `code/gpuorder.cpp`, key `GpuBlitGrouping`), because every change between a voxel part's draws
 and the quads costs time. Each blit joins the earliest run of its state that comes after every blit whose rectangle
 it touches, so the picture is the one the recorded order gives. The rectangles are compared on a grid of 128 by 128
-cells over the area, and two blits in one cell count as touching. A sonic wave and a rippled cloak show the picture
-under them, so no blit moves across one.
+cells over the area, and two blits in one cell count as touching. A sonic wave, an ion blast's shockwave and a rippled
+cloak show the picture under them, so no blit moves across one.
 
 After 30 passes in a row that the GPU drew, the tile layer is no longer copied into the frame; the
 GPU reads it from the tile layer directly. On Windows the GPU keeps a texture of the tile layer's
@@ -60,7 +60,9 @@ scroll copy the layer instead, which is how the two pictures were compared.
 
 The background pass of the map view names each rectangle it draws into (`Tactical::Note_Layer_Writes`):
 the whole view on a full redraw, the strips a scroll brings in, the cells flagged for redraw and the dirty
-areas. The depth and alpha buffers name what their own pans, fills and updates write. A pass sends the
+areas. The redraw of one cell (`Tactical::Draw_Tiles`) also draws the tiles of higher ground that hang over the
+cell, clipped to the whole view, so each of those tiles names its own rectangle, with the rectangles of its extra
+picture and its smudge (`Note_Cell_Draw`). The depth and alpha buffers name what their own pans, fills and updates write. A pass sends the
 named rectangles, each once: one named again or lying inside another is left out. A memory page written
 outside every named rectangle goes up as whole rows, so a draw that names nothing still reaches the GPU,
 unless it shares a page of 4,096 bytes with a named rectangle. More than 512 rectangles named between two
@@ -77,7 +79,7 @@ otherwise the GPU can keep showing the old pixels beside a rectangle that was na
 The autotest step `uploadcheck` ([AUTOTEST.md](AUTOTEST.md)) and `OPENYR_UPLOAD_CHECK=1` in the environment
 compare each upload with the buffer it came from and log an `UPLOAD_CHECK DIFFERENCE` line for an upload
 that left a value out. `tests/autotest/tile-scroll-uploads.txt` scrolls a zoomed-out view in every
-direction under the check.
+direction under the check, and `tests/autotest/tile-redraw-uploads.txt` uncovers shrouded cells below higher ground.
 
 ## Kept copies
 
@@ -113,7 +115,7 @@ made again when the area changes, so a zoom step makes the scene target of its s
 `ShadowStacking=no` is read by pixel position, so it is made for the largest area so far or the view `GpuMap_Reserve`
 names, which the map surfaces ([PERFORMANCE.md](PERFORMANCE.md#zoom-changes)) set to the largest view the zoom limit
 allows, and a pass uses its corner.
-The readback and the snapshot exist only for `gpucheck` and for sonic waves and rippled cloaks. The `gpumemory` autotest step
+The readback and the snapshot exist only for `gpucheck` and for sonic waves, ion blast shockwaves and rippled cloaks. The `gpumemory` autotest step
 logs what is held and how many textures have been made ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Light fades
@@ -191,7 +193,11 @@ lines in the file.
 - A sonic or magnetron wave lifts each shifted pixel from the picture as it stood before the wave.
   The software lifts some pixels from ones the wave has already shifted, so the ripple can differ by
   a pixel. A pass with more than 8 waves is drawn in software.
-- A pass that would not fit the GPU's limits is drawn in software: more than 8 waves, a map view, depth buffer or alpha
+- An ion blast's shockwave (the ion cannon, the Psychic Dominator, and a warhead with `IonCannon.Ripple`) moves the
+  same pixels as the software's, from the picture as it stood before the blast: each pixel the wave covers takes the
+  colour of one a few rows below it, where the depth buffer is behind the wave (`IonBlastClass::Draw_It`). Each
+  shockwave counts as a wave towards the 8 of a pass. `tests/autotest/ion-ripple-gpu.txt` compares the two pictures.
+- A pass that would not fit the GPU's limits is drawn in software: more than 8 waves and shockwaves together, a map view, depth buffer or alpha
   buffer wider or taller than 16,384 pixels, an arena past the texture size, too many vertices for the frame, or more
   than 8,388,608 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
   shader reads as 32-bit floats. If the GPU still cannot take the kept pass when the frame is presented, that frame

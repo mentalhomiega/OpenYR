@@ -55,6 +55,7 @@
 #include <bit>
 #include <cstdint>
 #include <cstring>
+#include <string>
 #include <unordered_map>
 
 
@@ -83,6 +84,8 @@ static std::vector<unsigned short> _Before;
 static GpuDrawList _List;
 static int _Locks = 0;
 static int _LockedBlits = 0;
+// The blits of the pass just recorded that no blitter could describe.
+static int _Undescribed = 0;
 static bool _TilesLeft = false;
 // Passes in a row the GPU drew whole; the terrain copy is left out only after a run of them, since
 // a pass that falls back without it loses the draws the record does not hold.
@@ -584,8 +587,35 @@ static void Replay_Brighten(GpuBlit const & blit, std::vector<unsigned short> & 
 }
 
 
+// Moves the picture under an ion blast the way IonBlastClass::Draw_It does.
+static void Replay_Ion_Blast(GpuBlit const & blit, std::vector<unsigned short> & picture)
+{
+	unsigned char const * const shifts = &_List.PixelArena[blit.Pixels];
+	std::vector<unsigned short> const before = picture;
+	for (int r = 0; r < blit.Height; r++) {
+		unsigned short const wave = (unsigned short)(blit.ZFirst - r);
+		for (int i = 0; i < blit.Width; i++) {
+			int const x = blit.X + i;
+			int const y = blit.Y + r;
+			int const shift = shifts[r * blit.Width + i];
+			unsigned short * const target = Picture_At(picture, x, y);
+			if (shift == 0 || target == NULL || x - _Area.X >= blit.Tint[0] || y + shift - _Area.Y >= std::min(blit.Tint[1], _Area.Height)) {
+				continue;
+			}
+			if (*DepthBuffer->Get_Buffer_Offset(Point2D(x, y - DepthBuffer->Get_Bounds().Y + blit.ZFraction)) > wave) {
+				*target = before[(y + shift - _Area.Y) * _Area.Width + (x - _Area.X)];
+			}
+		}
+	}
+}
+
+
 static void Replay_Line(GpuBlit const & blit, std::vector<unsigned short> & picture)
 {
+	if (blit.LineKind == GPU_LINE_ION) {
+		Replay_Ion_Blast(blit, picture);
+		return;
+	}
 	unsigned char const * values = &_List.PixelArena[blit.Pixels];
 	if (blit.LineKind == GPU_LINE_SONIC) {
 		// The wave lifts its pixels from the picture as it stood before the wave, as the GPU does.
@@ -1008,6 +1038,27 @@ bool GpuDraw_Brighten(Surface const & surface, Rect const & clip, Rect const & d
 }
 
 
+bool GpuDraw_Ion_Blast(Surface const & surface, Rect const & dest, unsigned char const * shifts, int depth)
+{
+	if (&surface != _Target || DepthBuffer == NULL) {
+		return(false);
+	}
+	_Locks--;
+	Mark_Lock_Recorded();
+	GpuBlit & blit = Add_Special_Blit(dest.X, dest.Y, dest.Width, dest.Height, true);
+	blit.Line = 0;
+	blit.LineKind = GPU_LINE_ION;
+	blit.ZFirst = depth;
+	// The blast reads the depth of the surface row as a row of the view, and keeps the pixels it takes inside a
+	// rectangle of the view's size at the surface's corner.
+	blit.ZFraction = DepthBuffer->Get_Bounds().Y;
+	blit.Tint[0] = TacticalRect.Width - _Area.X;
+	blit.Tint[1] = TacticalRect.Height - _Area.Y;
+	std::memcpy(&_List.PixelArena[blit.Pixels], shifts, (std::size_t)dest.Width * dest.Height);
+	return(_Render);
+}
+
+
 struct LinePixel
 {
 	int X;
@@ -1025,6 +1076,12 @@ static int _LineTint[6] = {};
 bool GpuDraw_Is_Rendering(Surface const & surface)
 {
 	return(_Render && &surface == _Target);
+}
+
+
+bool GpuDraw_Is_Recording(Surface const & surface)
+{
+	return(&surface == _Target);
 }
 
 
@@ -1127,19 +1184,35 @@ static bool Record_Plain_Line(Surface const & surface, int color, std::vector<Po
 }
 
 
-// Logs a GPU_RENDER line every 600 passes: how many the GPU drew, how many fell back to software, and the voxel blits.
-static void Count_Render(bool drawn)
+// Logs a GPU_RENDER line every 600 passes: how many the GPU drew, how many fell back to software, with the count
+// of each reason, and the voxel blits. Reason is why this pass fell back, or NULL for a pass the GPU drew.
+static void Count_Render(char const * reason)
 {
 	static int _Drawn = 0;
 	static int _Fallback = 0;
 	static int _VoxelBlits = 0;
-	(drawn ? _Drawn : _Fallback)++;
+	static std::vector<std::pair<char const *, int>> _Reasons;
+	if (reason == NULL) {
+		_Drawn++;
+	} else {
+		_Fallback++;
+		auto found = std::find_if(_Reasons.begin(), _Reasons.end(), [reason](auto const & counted) { return(std::strcmp(counted.first, reason) == 0); });
+		if (found == _Reasons.end()) {
+			found = _Reasons.insert(_Reasons.end(), std::make_pair(reason, 0));
+		}
+		found->second++;
+	}
 	_VoxelBlits += (int)std::count_if(_List.Blits.begin(), _List.Blits.end(), [](GpuBlit const & blit) { return(blit.Voxel >= 0); });
 	if (_Drawn + _Fallback >= 600) {
-		DebugString("GPU_RENDER frame %d drawn %d fallback %d voxels %d\n", Frame, _Drawn, _Fallback, _VoxelBlits);
+		std::string reasons;
+		for (auto const & counted : _Reasons) {
+			reasons += (reasons.empty() ? ": " : ", ") + std::string(counted.first) + " " + std::to_string(counted.second);
+		}
+		DebugString("GPU_RENDER frame %d drawn %d fallback %d voxels %d%s\n", Frame, _Drawn, _Fallback, _VoxelBlits, reasons.c_str());
 		_Drawn = 0;
 		_Fallback = 0;
 		_VoxelBlits = 0;
+		_Reasons.clear();
 	}
 }
 
@@ -1574,15 +1647,16 @@ static bool Finish_Render(Surface & target)
 			pass.Fade = &fade;
 		}
 		if (GpuMap_Draw(pass)) {
-			Count_Render(true);
+			Count_Render(NULL);
 			_CleanPasses++;
 			return(true);
 		}
 		Log_Why(true);
+		Count_Render(GpuMap_Refusal());
 	} else {
 		Log_Why(false);
+		Count_Render(!Backend_Is_Running() ? "backend not running" : _Undescribed > 0 ? "blit not described" : "target locked outside a blit");
 	}
-	Count_Render(false);
 	_CleanPasses = 0;
 	if (_MaskListed && !_MaskCheck) {
 		Apply_Mask_Ops(*_MaskPlane);
@@ -2036,6 +2110,7 @@ bool GpuDraw_End(void)
 	Surface_Lock_Hook = NULL;
 	End_Mask_List();
 	// Each blit locks the target once and the object pass locks it once around the whole pass.
+	_Undescribed = _List.Unsupported;
 	_List.Unsupported += std::max(0, _Locks - _LockedBlits - _List.Unsupported - 1);
 	Surface & target = *_Target;
 	_Target = NULL;
