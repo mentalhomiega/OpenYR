@@ -11,6 +11,7 @@
 
 #include "blitter.h"
 #include "draw.hh"
+#include "drawkey.h"
 #include "point.h"
 #include "rect.h"
 #include "voxdrsys.h"
@@ -436,6 +437,17 @@ void GpuDraw_Set_Gpu_Check(bool enabled);
 // Turns the GPU drawing of voxel objects (GpuVoxels) on or off for the passes that follow, and with
 // smooth (GpuVoxelSmooth) the turning of hull-only objects to their exact facing.
 void GpuDraw_Set_Voxels(bool enabled, bool smooth = false);
+
+// Marks what the pass records while it lives as one draw of the object, for the draw key check (drawkey.h). Does
+// nothing while no pass is recorded or the check is off.
+class GpuDrawObjectScope
+{
+	public:
+		GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part);
+		~GpuDrawObjectScope(void);
+		GpuDrawObjectScope(GpuDrawObjectScope const &) = delete;
+		GpuDrawObjectScope & operator=(GpuDrawObjectScope const &) = delete;
+};
 
 // With enabled (GpuKeptFrames), the passes that follow take a shape frame in registered shape memory (shapememory.h)
 // from the atlas without comparing it with its source, and keep uncompressed frames there as well.

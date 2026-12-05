@@ -111,6 +111,65 @@ count stands, and `UPLOAD_CHECK DIFFERENCE kept shape frame changed in registere
 from its registered source. `tests/autotest/shape-frames-check.txt` runs a battle under the check. `OPENYR_TABLE_COMPARE=1` in the environment also compares every pass, which is how the pictures and
 times with and without the count were compared.
 
+## Draw keys
+
+A draw key is what an object's draws read: while it and the object's place on the screen stand still, the object
+records the same blits as in the pass before. Keys are the first step towards keeping an object's blits from pass to
+pass instead of calling its `Draw_It` again; no pass reuses a blit yet. `code/drawkey.cpp` holds the key and a check
+that measures it.
+
+The key of an object is two things:
+
+- **Its own bytes**, except the members listed in `Ignored_Of`. A member belongs there only when no draw of the class
+  reads it, so a member that is missing from the list costs a needless redraw and never a stale picture. The list
+  holds `IsToDisplay`, the mission counters `MissionAccumulateTime` and `MissionStartFrame`, the weapon delays
+  `TargetingTimer`, `WeaponsDisabledFrames` and `BurstResetTimer`, and the path search waits `PathDelay` and
+  `BlockagePathDelay`.
+- **What it reads outside itself**, gathered by `Outside_Of`: the brightness, tints, drawer and overshadow flag of the
+  cell it stands on and of its target cell, the count of drawing table changes ([Kept copies](#kept-copies)) and the
+  view rectangle. This list is not complete (below).
+
+**The check.** `Tactical::Draw_Objects` wraps each object's draws in a `GpuDrawObjectScope`: the body with what is
+drawn under it, the indicators drawn over every body, and a building's attached pieces. With the autotest step
+`drawkeycheck 1` ([AUTOTEST.md](AUTOTEST.md)) or `OPENYR_DRAWKEY_CHECK=1` in the environment, the check compares each
+such draw with the same object's draw in the pass before, blit for blit, by what is drawn (tables, picture, size,
+voxel part) and where (position and depth). It logs:
+
+- `DRAW_KEY DIFFERENCE <class> <type> <part>: ...` once for each kind of object whose blits changed while its key and
+  place did not, with what changed first: the count, the translator or lighting remap, the picture, another source
+  value, or the place. Such a kind would show a stale picture if its blits were kept. At most 40 lines.
+- When the step turns the check off (every 1,000 passes with the environment variable alone): a `DRAW_KEY` line for
+  each class and part with its objects by what changed (new, clean, moved, dirty), a line with the object bytes that
+  changed most often while the blits stayed the same, which names the members to read the draws for next, and the
+  totals. `DRAW_KEY drawn` counts the objects that recorded a blit, those whose blits and place equal the pass before,
+  and those the key calls clean.
+
+**Measured** (2026-12-05, x64 Release, 3840x2160 map view at the furthest zoom, one draw a game frame, passes of
+frames 1,400 to 3,000; the stock map from frame 600):
+
+| Scene | Objects visited a pass | With blits | Same blits and place as the pass before | Clean by key | Kinds differing |
+|---|---:|---:|---:|---:|---:|
+| ETOTAL (Epsilon 22) | 4,208 | 785 | 83.6% | 65.3% | 0 |
+| EMIGDAL (Epsilon 24) | 3,915 | 696 | 56.1% | 25.3% | 29 |
+| Gedo `coop_paradoxPVP` | 8,308 | 861 | 72.2% | 52.3% | 17 |
+| Stock XMP29U2, three computer players | 820 | 67 | 93.4% | 81.0% | 1 |
+
+So at most five drawn objects in six can skip their draw on the headline scene, and the key as it stands finds two in
+three of them. Most visited objects record nothing because they are outside the view.
+
+**What is missing before a blit can be kept.**
+
+- The key misses inputs on three of the four scenes. The check names vehicles there (a source value other than the
+  tables and the picture, on 9 kinds on EMIGDAL and 8 on Gedo), the indicators of buildings (the picture), animations
+  and aircraft (the place or depth, and on the stock map an animation that drew nothing in one pass and a blit in the
+  next), bullets and buildings. Their draws must be read for what they take from other objects, from the game frame
+  and from global state. `InfantryClass::Draw_It`, for one, reads the ion storm level, the bridge flags of
+  neighbouring cells and `IonBlastYDrawOffset` besides its cells.
+- A draw has effects other than its blits that a kept draw must repeat, such as `Tactical::Add_To_Selectables` and
+  clearing `IsToDisplay`.
+- A kept blit names its picture by its place in the atlas, so every kept draw ends when the atlas is emptied.
+- The compare costs time itself: an infantry object is 2,544 bytes.
+
 ## Textures
 
 A pass makes a texture when it first needs it. The scene target, which the presenter shows, and the emissive

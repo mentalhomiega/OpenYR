@@ -2096,6 +2096,31 @@ void GpuDraw_Set_Kept_Frames(bool enabled)
 }
 
 
+// Where the object draw that a GpuDrawObjectScope opened began in the list.
+static DrawKeyMark _ObjectMark;
+static bool _ObjectOpen = false;
+
+
+GpuDrawObjectScope::GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part)
+{
+	if (_Target == NULL || _ObjectOpen || !DrawKey_Check_Is_On()) {
+		return;
+	}
+	_ObjectMark = { _List.Blits.size(), _List.MaskOps.size(), _List.Voxels.size(), _List.Unsupported };
+	_ObjectOpen = true;
+	DrawKey_Begin_Object(object, part);
+}
+
+
+GpuDrawObjectScope::~GpuDrawObjectScope(void)
+{
+	if (_ObjectOpen) {
+		_ObjectOpen = false;
+		DrawKey_End_Object(_List, _ObjectMark);
+	}
+}
+
+
 void GpuDraw_Plan(bool render)
 {
 	_TilesLeft = render && _CleanPasses >= 30 && Backend_Is_Running();
@@ -2202,6 +2227,8 @@ void GpuDraw_Begin(Surface & target, Rect const & area, bool render)
 		return;
 	}
 	_Target = &target;
+	_ObjectOpen = false;
+	DrawKey_Next_Pass();
 	_Locks = 0;
 	_LockedBlits = 0;
 	_LockTraces.clear();
