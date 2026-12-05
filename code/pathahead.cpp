@@ -66,11 +66,7 @@ struct Worker
 	std::thread Thread;
 };
 
-const unsigned int FP_MASK = _MCW_RC | _MCW_DN
-#if defined(_M_IX86)
-	| _MCW_PC
-#endif
-	;
+const unsigned int FP_MASK = _MCW_RC | _MCW_DN;
 
 int ThreadCount = -1;
 bool IsChecked = false;

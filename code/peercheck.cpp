@@ -10,6 +10,7 @@
 #include "peercheck.h"
 
 #include <cctype>
+#include <cstdio>
 
 namespace PeerCheck
 {
@@ -40,7 +41,7 @@ namespace PeerCheck
 
 		if (here.Build != there.Build) {
 			verdict.Differs = Level::BUILD;
-			verdict.Text = who + " runs game build " + std::to_string(there.Build) + ". You run build " + std::to_string(here.Build) + ".";
+			verdict.Text = who + " runs game build " + Describe_Build(there.Build) + ". You run build " + Describe_Build(here.Build) + ".";
 			return(verdict);
 		}
 
@@ -57,6 +58,47 @@ namespace PeerCheck
 			verdict.Text = who + " has different game data. These files differ: " + data + ".";
 		}
 		return(verdict);
+	}
+
+
+	// Platform codes of the build number's top byte. Builds that differ in it compute different games.
+	static constexpr unsigned int PLATFORM_X86 = 0;
+	static constexpr unsigned int PLATFORM_X64 = 1;
+	static constexpr unsigned int PLATFORM_ARM64 = 2;
+	static constexpr unsigned int PLATFORM_OTHER = 0xFF;
+
+
+	unsigned int Network_Build(unsigned int packed_version, std::string_view architecture)
+	{
+		unsigned int platform = PLATFORM_OTHER;
+		if (architecture == "x86") {
+			platform = PLATFORM_X86;
+		} else if (architecture == "x64") {
+			platform = PLATFORM_X64;
+		} else if (architecture == "arm64") {
+			platform = PLATFORM_ARM64;
+		}
+		return((packed_version & 0x00FFFFFFu) | (platform << 24));
+	}
+
+
+	std::string Describe_Build(unsigned int build)
+	{
+		char text[64];
+		std::snprintf(text, sizeof(text), "%u.%u.%u", (build >> 16) & 0xFFu, (build >> 8) & 0xFFu, build & 0xFFu);
+		std::string described = text;
+		unsigned int const platform = build >> 24;
+		if (platform == PLATFORM_X86) {
+			described += ", 32-bit or older";
+		} else if (platform == PLATFORM_X64) {
+			described += ", 64-bit";
+		} else if (platform == PLATFORM_ARM64) {
+			described += ", ARM64";
+		} else {
+			std::snprintf(text, sizeof(text), ", platform %u", platform);
+			described += text;
+		}
+		return(described);
 	}
 
 

@@ -1066,6 +1066,19 @@ void Test_Build_Gate(void)
 	host.Apply(Room_Event(IRCEventKind::PARTED, "Stranger", ROOM), 30);
 	Check(host.Can_Start(), "build gate: the host can start once that player has left");
 
+	// The same commit built for another platform computes a different game.
+	CnCNetRoomClass wide = CnCNetRoomClass::Guest(Room_Config("Wide", CnCNet_Build_Identity("abc1234", false, "x64", 0x200)), 40);
+	wide.Apply(Room_Event(IRCEventKind::JOINED, "Wide", ROOM), 40);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Wide", ROOM), 40);
+	Deliver(wide, "Wide", {&host}, 40);
+	Deliver(host, "Host", {&guest, &wide}, 40);
+	wide.Set_Ready(true);
+	Deliver(wide, "Wide", {&host}, 50);
+	CnCNetRoomPlayerType const * wide_row = host.Find_Player("Wide");
+	Check(wide_row != nullptr && host.Build_Problem(*wide_row) == "different OpenYR build (abc1234)" && !host.Can_Start()
+		&& wide.Build_Differs_From_Host(), "build gate: the same commit on another platform is held back");
+	host.Apply(Room_Event(IRCEventKind::PARTED, "Wide", ROOM), 60);
+
 	std::vector<CnCNetRoomPlayerType> players(3);
 	players[0].Name = "Host";
 	players[0].Host = true;

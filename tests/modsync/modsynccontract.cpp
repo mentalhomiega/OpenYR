@@ -281,7 +281,19 @@ int main(void)
 		there.Build = 8;
 		verdict = PeerCheck::Judge(here, there, "Bob");
 		Check(verdict.Differs == PeerCheck::Level::BUILD, "a different build outranks everything");
-		Check_Text(verdict.Text, "Bob runs game build 8. You run build 7.", "the build text gives both builds");
+		Check_Text(verdict.Text, "Bob runs game build 0.0.8, 32-bit or older. You run build 0.0.7, 32-bit or older.", "the build text gives both builds");
+
+		here.Build = PeerCheck::Network_Build(0x000200u, "x64");
+		there.Build = PeerCheck::Network_Build(0x000200u, "x86");
+		Check(here.Build == 0x01000200u, "a 64-bit build carries platform 1 above the version");
+		Check(there.Build == 0x000200u, "a 32-bit build keeps the plain packed version, as older builds of either platform sent");
+		Check(PeerCheck::Network_Build(0x000200u, "arm64") == 0x02000200u, "an ARM64 build carries platform 2");
+		Check(PeerCheck::Network_Build(0xAB000200u, "x64") == 0x01000200u, "the version's top byte never reaches the platform");
+		verdict = PeerCheck::Judge(here, there, "Bob");
+		Check(verdict.Differs == PeerCheck::Level::BUILD, "the same version on another platform is a different build");
+		Check_Text(verdict.Text, "Bob runs game build 0.2.0, 32-bit or older. You run build 0.2.0, 64-bit.", "the build text names both platforms");
+		Check_Text(PeerCheck::Describe_Build(0x07000102u), "0.1.2, platform 7", "an unknown platform is named by its number");
+		there.Build = 8;
 
 		Check(PeerCheck::Mode_From_Text("") == PeerCheck::Mode::REFUSE, "no key refuses");
 		Check(PeerCheck::Mode_From_Text("nonsense") == PeerCheck::Mode::REFUSE, "an unknown value refuses");

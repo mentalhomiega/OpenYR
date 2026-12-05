@@ -19,9 +19,9 @@ on:
         default: '["Debug", "Release"]'
         type: string
       platforms:
-        description: "JSON array of target platforms, named as the generator's -A argument."
+        description: "JSON array of target platforms, named as the generator's -A argument. x64 is the only supported one."
         required: false
-        default: '["Win32", "x64"]'
+        default: '["x64"]'
         type: string
       official:
         description: "Configure an official build, which reports the version it declares without a commit."

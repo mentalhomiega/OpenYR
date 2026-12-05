@@ -24,4 +24,4 @@ OpenTS cannot load saves from the original game. There is no converter for those
 
 Development snapshots of one version share its stamp, but a save also records a save revision, which changes whenever a build stores the game differently. A snapshot lists a save of another revision as `(Incompatible)` and refuses to load it; see [What is checked](/formats/save-games/#what-is-checked). Finish or abandon a game in progress before replacing a snapshot.
 
-The Win32 and x64 builds share both the stamp and the revision but store a save differently, so such a save is listed but can fail to load. Load a save with the platform that wrote it, and play a network game with every player on the same platform; a mixed network game can go out of sync.
+Builds made before December 2026 also came as a 32-bit (`Win32`) build. A save that a 32-bit build wrote loads in the 64-bit build when its stamp and revision match. A 32-bit build cannot join a network game of the 64-bit build, because the two do not compute the same game, and a replay plays only on the platform that recorded it.
