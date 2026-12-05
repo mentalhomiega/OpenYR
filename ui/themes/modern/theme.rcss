@@ -565,6 +565,33 @@ body.titlemenu #backdrop #reveal
 	margin: -183dp 0 0 7%;
 }
 
+/* A button with a line under its name is taller, and the panel grows with it. */
+body.titlemenu #content > button.hinted
+{
+	height: 70dp;
+}
+
+body.titlemenu #content > button .hint
+{
+	display: block;
+	margin-top: 3dp;
+	font-size: 12dp;
+	line-height: 15dp;
+	color: var(--t-muted, #a99bc9);
+}
+
+body.titlemenu.netplay.count-4 #backdrop #reveal
+{
+	height: 360dp;
+	margin-top: -180dp;
+}
+
+body.titlemenu.netplay.count-3 #backdrop #reveal
+{
+	height: 282dp;
+	margin-top: -141dp;
+}
+
 body.titlemenu.count-3 #backdrop #reveal
 {
 	height: 222dp;

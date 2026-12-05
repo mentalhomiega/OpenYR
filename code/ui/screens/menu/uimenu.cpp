@@ -96,6 +96,7 @@ class UIMenuViewClass : public UIRmlViewClass
 			}
 			item.RegisterMember("label", &UIMenuItemType::Label);
 			item.RegisterMember("enabled", &UIMenuItemType::Enabled);
+			item.RegisterMember("hint", &UIMenuItemType::Hint);
 
 			return(model.RegisterArray<std::vector<UIMenuItemType>>()
 				&& model.Bind("title", &Data.State.Title)

@@ -7,7 +7,7 @@ ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer
 ui wait 1500
-ui press Network
+ui press Local network (LAN)
 ui wait 2500
 ui shot netlobby-start
 ui press New

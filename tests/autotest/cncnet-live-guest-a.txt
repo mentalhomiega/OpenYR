@@ -4,7 +4,7 @@ ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer
 ui wait 1500
-ui press CnCNet (experimental)
+ui press Online lobby
 ui wait 10000
 ui wait 40000
 ui set password oyrtest

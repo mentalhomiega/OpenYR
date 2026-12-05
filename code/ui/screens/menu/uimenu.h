@@ -36,6 +36,9 @@ struct UIMenuItemType
 	std::string Label;
 	int Choice = 0;
 	bool Enabled = true;
+
+	// A short line under the button; empty shows none.
+	std::string Hint;
 };
 
 

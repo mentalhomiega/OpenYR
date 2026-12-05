@@ -8,13 +8,13 @@ ui shot menu-main-modern
 ui press Multiplayer
 ui wait 1500
 ui shot menu-multiplayer-modern
-ui press CnCNet
+ui press CnCNet client
 ui wait 2500
 ui shot menu-multiplayer-cncnet-modern
 ui press OK
 ui wait 1500
 ui shot menu-multiplayer-again-modern
-ui press Network
+ui press Local network (LAN)
 ui wait 2500
 ui shot menu-multiplayer-network-modern
 ui press Cancel

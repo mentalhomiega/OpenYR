@@ -14,7 +14,7 @@
 	<link type="text/rcss" href="menu.rcss"/>
 </head>
 <body template="dialog" data-model="menu">
-	<button data-for="item : items" data-class-wide="wide" data-class-disabled="!item.enabled" data-event-click="queue('pick', it_index)">{{item.label}}</button>
+	<button data-for="item : items" data-class-wide="wide" data-class-hinted="item.hint != ''" data-class-disabled="!item.enabled" data-event-click="queue('pick', it_index)">{{item.label}}<span class="hint" data-if="item.hint != ''">{{item.hint}}</span></button>
 	<p id="title" data-if="title != ''">{{title}}</p>
 </body>
 </rml>

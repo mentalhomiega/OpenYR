@@ -36,7 +36,7 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Key
 - **4K screens:** the sidebar, command bar and tooltips are drawn larger on tall screens (2x at 2160p) while the map keeps full detail. Display > "UI scale" changes it.
 - **Counters:** Game > "Show power and harvester counters" (off by default) shows the power surplus and the harvesters at work beside the credits.
 - **Support powers:** Game > "Separate tab for support powers" (on by default, modern in-game interface only) lists superweapons and support powers on a tab of their own. A mod can force this for every player.
-- **Multiplayer menu:** the main menu has one Multiplayer entry. It opens a menu with CnCNet (experimental), CnCNet and Network; Back returns to the main menu.
+- **Multiplayer menu:** the main menu has one Multiplayer entry. It opens a menu with Online lobby (the built-in CnCNet lobby, experimental), CnCNet client (sets up OpenYR for the CnCNet client) and Local network (LAN); Back returns to the main menu.
 - **Replays:** Game > "Record replays" saves every skirmish you start. The main menu's Replays entry plays or deletes them.
 - **Colour-blind modes:** Accessibility > "Colour-blind mode" and "Strength".
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds any command.
@@ -101,7 +101,7 @@ records each cheat used.
 The CnCNet admins have agreed to our testers trying OpenYR through the CnCNet client. Only do
 this with other testers, everyone on the same OpenYR build:
 
-1. Start OpenYR. In the main menu, choose Multiplayer, then CnCNet. The page
+1. Start OpenYR. In the main menu, choose Multiplayer, then CnCNet client. The page
    finds your CnCNet Yuri's Revenge install; if it cannot, choose Choose folder... and pick the
    folder that holds CnCNetYRLauncher.exe. Choose Create copy. The page lists every change first,
    then makes a new folder beside your install, named with ` - OpenYR` added. If your install's
@@ -141,7 +141,7 @@ and the number of computer players.
 From Beta 29, OpenYR has its own CnCNet lobby, so you do not need the CnCNet client. The CnCNet
 admins allow us to test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
-1. In the main menu, choose **Multiplayer**, then **CnCNet (experimental)**. The first connection takes a few seconds.
+1. In the main menu, choose **Multiplayer**, then **Online lobby**. The first connection takes a few seconds.
 2. **To host:** type a password if you want one, press **Host game** and choose a map. Tell your
    friends your nickname and the password. Press **Go!** when everyone has accepted.
 3. **To join:** type the password if there is one, pick the host's game and press **Join**. A new
@@ -183,8 +183,8 @@ admins allow us to test it. Our games show as normal Yuri's Revenge games in the
 These are missing on purpose for now; no need to report them.
 
 - **Internet play.** The Internet button in the multiplayer menu stays greyed out. Online games
-  go through the CnCNet entries in the Multiplayer menu (main menu, Multiplayer): the CnCNet page (the CnCNet client, started from
-  a copy) and the experimental built-in lobby. See "Multiplayer through CnCNet" above.
+  go through the Multiplayer menu (main menu, Multiplayer): CnCNet client (the CnCNet client, started from
+  a copy) and the experimental Online lobby built into the game. See "Multiplayer through CnCNet" above.
 - **Mental Omega and other Ares/Phobos mods:** many Ares and Phobos keys are read, so such
   mods may load. We have not checked that Mental Omega plays through. Tell us what breaks.
 - **Mods in multiplayer:** a LAN host refuses a player whose mods differ from its own. A game

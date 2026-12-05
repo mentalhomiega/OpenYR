@@ -122,13 +122,43 @@ std::string Plain_Text(Rml::Element * element)
 }
 
 
+// The text a button holds outside its inner elements, such as a line of hint text under its name.
+std::string Own_Text(Rml::Element * element)
+{
+	std::string text;
+	int depth = 0;
+	bool tag = false;
+	bool closing = false;
+	std::string name;
+	for (char ch : element->GetInnerRML()) {
+		if (ch == '<') {
+			tag = true;
+			closing = false;
+			name.clear();
+		} else if (ch == '>') {
+			tag = false;
+			depth += closing ? -1 : 1;
+		} else if (tag) {
+			if (ch == '/' && name.empty()) {
+				closing = true;
+			} else {
+				name += ch;
+			}
+		} else if (depth == 0) {
+			text += ch;
+		}
+	}
+	return(Rml::StringUtilities::DecodeRml(Trimmed(text, TRIM_SPACE_TAB_EOL)));
+}
+
+
 // The label "#3" names the third visible button of the document, for a menu whose texts the mod's strings change,
 // such as Mental Omega's, which are Chinese.
 Rml::Element * Find_Button(Rml::Element * element, std::string const & label, int & place)
 {
 	if (element->IsVisible() && element->GetTagName() == "button") {
 		bool const by_place = label.size() > 1 && label[0] == '#';
-		if (by_place ? ++place == std::atoi(label.c_str() + 1) : Equals_No_Case(Plain_Text(element), label)) {
+		if (by_place ? ++place == std::atoi(label.c_str() + 1) : Equals_No_Case(Plain_Text(element), label) || Equals_No_Case(Own_Text(element), label)) {
 			return(element);
 		}
 	}
@@ -159,7 +189,7 @@ Rml::Element * Find_Text(Rml::Element * element, std::string const & label)
 			return(found);
 		}
 	}
-	if (Equals_No_Case(Plain_Text(element), label)) {
+	if (Equals_No_Case(Plain_Text(element), label) || Equals_No_Case(Own_Text(element), label)) {
 		return(element);
 	}
 	return(nullptr);

@@ -3261,13 +3261,13 @@ static UIMenuActionType Button_Action(UIMenuButtonType button)
 
 
 // Adds a title menu button unless its action hides it, and shows it disabled when its action disables it.
-static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled)
+static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled, char const * hint = "")
 {
 	UIMenuActionType const action = Button_Action(button);
 	if (action == UI_ACTION_HIDE) {
 		return;
 	}
-	menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8(label, fallback), selection, enabled && action != UI_ACTION_DISABLE});
+	menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8(label, fallback), selection, enabled && action != UI_ACTION_DISABLE, hint});
 }
 
 
@@ -3330,10 +3330,10 @@ static int Multiplayer_Menu(void)
 		menu.Kind = UI_MENU_TITLE_MULTIPLAYER;
 		menu.Title = StringTable.Find_UTF8("GUI:Multiplayer", "Multiplayer");
 		if (UI_CnCNet_Lobby_Enabled()) {
-			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNetLobby", "CnCNet (experimental)"), MENU_CNCNET_LOBBY, true});
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:OnlineLobby", "Online lobby"), MENU_CNCNET_LOBBY, true, "Play on CnCNet from inside the game (experimental)"});
 		}
-		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNet", "CnCNet"), MENU_CNCNET, true});
-		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:Network", "Network", MENU_NETWORK, true);
+		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNetClient", "CnCNet client"), MENU_CNCNET, true, "Set up OpenYR for the CnCNet client"});
+		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:LocalNetwork", "Local network (LAN)", MENU_NETWORK, true, "Play with computers on the same network");
 		menu.Items.push_back(Back_Item());
 		Show_Title_Badges(menu);
 		UI_Menu_Place(menu);

@@ -7,7 +7,7 @@ ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer
 ui wait 1500
-ui press CnCNet
+ui press CnCNet client
 ui wait 2500
 ui shot cncnet-page
 ui ids
