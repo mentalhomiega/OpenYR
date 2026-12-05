@@ -33,6 +33,7 @@
 #include "keptcopy.h"
 #include "objtype.h"
 #include "ovrlight.h"
+#include "shapememory.h"
 #include "surface.h"
 #include "tilediff.h"
 #include "tactical.h"
@@ -100,8 +101,9 @@ static GpuAtlas _Atlas;
 
 // One decoded image in the atlas. A shape frame also keeps its compressed rows in _AtlasKept, since
 // the shape's memory can be freed and reused for another shape; Kept is NO_KEPT for a voxel image and
-// PLAIN_KEPT for an uncompressed picture, which is compared with its atlas bytes after the tables have
-// changed (keptcopy.h).
+// PLAIN_KEPT for an uncompressed picture. A frame in registered shape memory (shapememory.h) is compared with
+// its source only under the upload check; a spot light picture after the tables have changed (keptcopy.h);
+// any other shape frame once a pass.
 struct AtlasImage
 {
 	std::uint32_t Offset;
@@ -109,8 +111,12 @@ struct AtlasImage
 	int Height;
 	std::uint32_t Kept;
 	unsigned Checked;
-	// The table generation at which an uncompressed picture equalled its atlas bytes.
+	// The table generation at which a spot light picture equalled its atlas bytes.
 	unsigned Generation;
+	// The serial of the registered shape memory the frame lies in, or 0, and the shape memory generation at
+	// which that was last looked up.
+	unsigned Serial;
+	unsigned Verified;
 };
 static constexpr std::uint32_t NO_KEPT = 0xFFFFFFFFu;
 static constexpr std::uint32_t PLAIN_KEPT = 0xFFFFFFFEu;
@@ -154,9 +160,53 @@ static bool Rows_Match(BlitRecordSource const & source, AtlasImage const & image
 }
 
 
+static bool Upload_Check_Is_On(void)
+{
+	return(Kept_Copy_Needs_Compare(Kept_Table_Generation()));
+}
+
+
+static void Look_Up_Registration(AtlasImage & image, void const * base)
+{
+	unsigned const generation = Shape_Memory_Generation();
+	if (image.Verified != generation) {
+		image.Serial = Shape_Memory_Serial(base);
+		image.Verified = generation;
+	}
+}
+
+
+// Whether the frame at base still lies in the registered shape memory it was decoded from.
+static bool Still_Registered(AtlasImage & image, void const * base)
+{
+	if (image.Serial == 0) {
+		return(false);
+	}
+	if (image.Verified != Shape_Memory_Generation()) {
+		unsigned const serial = image.Serial;
+		Look_Up_Registration(image, base);
+		if (image.Serial != serial) {
+			// The memory was retired, so the image must equal its source again before it counts as registered.
+			image.Serial = 0;
+			image.Verified = 0;
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+static void Note_Registered_Difference(void)
+{
+	if (Kept_Copy_Unannounced()) {
+		DebugString("UPLOAD_CHECK DIFFERENCE kept shape frame changed in registered shape memory\n");
+	}
+}
+
+
 // Returns the atlas offset of the whole source image of the RLE blit being recorded, decoding it on first
-// use, or -1 when the atlas cannot take it. A shape frame is looked up by address and compared with the rows
-// kept from when it was decoded.
+// use, or -1 when the atlas cannot take it. A shape frame is looked up by address. One in registered shape
+// memory is taken as unchanged; any other is compared with the rows kept from when it was decoded.
 static std::int64_t Atlas_Image(void)
 {
 	BlitRecordSource const & source = Blit_Record_Source;
@@ -176,9 +226,19 @@ static std::int64_t Atlas_Image(void)
 		if (image.Kept != PLAIN_KEPT && (image.Kept == NO_KEPT || image.Checked == _AtlasPass)) {
 			return(image.Offset);
 		}
-		if (image.Kept != PLAIN_KEPT && image.Width == source.Width && image.Height == source.Height && Rows_Match(source, image)) {
-			image.Checked = _AtlasPass;
-			return(image.Offset);
+		if (image.Kept != PLAIN_KEPT && image.Width == source.Width && image.Height == source.Height) {
+			bool const registered = Still_Registered(image, source.Base);
+			if (registered && !Upload_Check_Is_On()) {
+				return(image.Offset);
+			}
+			if (Rows_Match(source, image)) {
+				image.Checked = _AtlasPass;
+				Look_Up_Registration(image, source.Base);
+				return(image.Offset);
+			}
+			if (registered) {
+				Note_Registered_Difference();
+			}
 		}
 		_AtlasImages.erase(found);
 	}
@@ -191,10 +251,11 @@ static std::int64_t Atlas_Image(void)
 	std::uint32_t const offset = (std::uint32_t)_Atlas.Bytes.size();
 	_Atlas.Bytes.resize(_Atlas.Bytes.size() + size);
 	std::size_t const compressed = Decode_Image(source, &_Atlas.Bytes[offset]);
-	AtlasImage image = { offset, source.Width, source.Height, NO_KEPT, _AtlasPass, 0 };
+	AtlasImage image = { offset, source.Width, source.Height, NO_KEPT, _AtlasPass, 0, 0, 0 };
 	if (!voxel) {
 		image.Kept = (std::uint32_t)_AtlasKept.size();
 		_AtlasKept.insert(_AtlasKept.end(), (unsigned char const *)source.Base, (unsigned char const *)source.Base + compressed);
+		Look_Up_Registration(image, source.Base);
 	}
 	_AtlasImages.emplace(source.Base, image);
 	return(offset);
@@ -224,7 +285,7 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 	auto found = _AtlasImages.find(pixels);
 	if (found != _AtlasImages.end()) {
 		AtlasImage & image = found->second;
-		if (image.Kept == PLAIN_KEPT && image.Width == width && image.Height == height) {
+		if (image.Kept == PLAIN_KEPT && image.Serial == 0 && image.Width == width && image.Height == height) {
 			if (image.Checked == _AtlasPass || !Kept_Copy_Needs_Compare(image.Generation)) {
 				return(image.Offset);
 			}
@@ -247,7 +308,46 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 	for (int r = 0; r < height; r++) {
 		std::memcpy(&_Atlas.Bytes[offset + (std::size_t)r * width], pixels + (std::size_t)r * pitch, (std::size_t)width);
 	}
-	_AtlasImages.emplace(pixels, AtlasImage{ offset, width, height, PLAIN_KEPT, _AtlasPass, Kept_Table_Generation() });
+	_AtlasImages.emplace(pixels, AtlasImage{ offset, width, height, PLAIN_KEPT, _AtlasPass, Kept_Table_Generation(), 0, 0 });
+	return(offset);
+}
+
+
+// Returns the atlas offset of the whole uncompressed source picture of the blit being recorded, copying it in on
+// first use, or -1 when the picture is not in registered shape memory or the atlas cannot take it.
+static std::int64_t Atlas_Bit_Image(void)
+{
+	BlitRecordSource const & source = Blit_Record_Source;
+	if (_AtlasStale || source.Base == NULL || source.Width <= 0 || source.Height <= 0) {
+		return(-1);
+	}
+	unsigned char const * const pixels = (unsigned char const *)source.Base;
+	auto found = _AtlasImages.find(source.Base);
+	if (found != _AtlasImages.end()) {
+		AtlasImage & image = found->second;
+		if (image.Kept == PLAIN_KEPT && image.Width == source.Width && image.Height == source.Height && Still_Registered(image, source.Base)) {
+			if (!Upload_Check_Is_On() || image.Checked == _AtlasPass || Plain_Matches(pixels, source.Pitch, source.Width, source.Height, image.Offset)) {
+				image.Checked = _AtlasPass;
+				return(image.Offset);
+			}
+			Note_Registered_Difference();
+		}
+	}
+	unsigned const serial = Shape_Memory_Serial(source.Base);
+	std::size_t const size = (std::size_t)source.Width * source.Height;
+	if (serial == 0 || serial != Shape_Memory_Serial(pixels + (std::size_t)(source.Height - 1) * source.Pitch + source.Width - 1)) {
+		return(-1);
+	}
+	if (_Atlas.Bytes.size() + size > GPU_ATLAS_BYTES) {
+		_AtlasStale = true;
+		return(-1);
+	}
+	std::uint32_t const offset = (std::uint32_t)_Atlas.Bytes.size();
+	_Atlas.Bytes.resize(_Atlas.Bytes.size() + size);
+	for (int r = 0; r < source.Height; r++) {
+		std::memcpy(&_Atlas.Bytes[offset + (std::size_t)r * source.Width], pixels + (std::size_t)r * source.Pitch, (std::size_t)source.Width);
+	}
+	_AtlasImages.insert_or_assign(source.Base, AtlasImage{ offset, source.Width, source.Height, PLAIN_KEPT, _AtlasPass, 0, serial, Shape_Memory_Generation() });
 	return(offset);
 }
 
@@ -489,6 +589,16 @@ static bool Record_Bit(Surface const & dest, Blitter const & blitter, int x, int
 		Trace_Lock(1);
 		Log_Undescribed(typeid(blitter).name());
 		return(false);
+	}
+	// A picture in registered shape memory is read from the atlas at the clipped corner, as an RLE frame is.
+	bool const rendered = VoxelDrawBuffer != NULL && pixels >= VoxelDrawBuffer && pixels < VoxelDrawBuffer + VOXEL_BITMAP_WIDTH * VOXEL_BITMAP_HEIGHT;
+	std::int64_t const image = _PendingPart < 0 && !rendered ? Atlas_Bit_Image() : -1;
+	if (image >= 0) {
+		BlitRecordSource const & source = Blit_Record_Source;
+		Add_Blit(desc, x, y, width, height, z, zfraction, znumerator, zdenominator, zwrap, alpha, image + (std::int64_t)source.Top * source.Width + source.Left, source.Width);
+		_LockedBlits++;
+		Mark_Lock_Recorded();
+		return(_Render);
 	}
 	GpuBlit & blit = Add_Blit(desc, x, y, width, height, z, zfraction, znumerator, zdenominator, zwrap, alpha);
 	_LockedBlits++;

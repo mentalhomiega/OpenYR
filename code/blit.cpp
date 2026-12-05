@@ -147,6 +147,17 @@ bool (*Blit_Record_Bit)(Surface const & dest, Blitter const & blitter, int x, in
 bool (*Blit_Record_Mask)(EmissivePlane const & plane, bool recorded, unsigned char strength, bool depth) = NULL;
 
 
+static void Note_Bit_Record_Source(Surface const & source, void const * pixels, int left, int top)
+{
+	int const pitch = source.Stride();
+	if (source.Bytes_Per_Pixel() != 1) {
+		Blit_Record_Source = {};
+		return;
+	}
+	Blit_Record_Source = { (unsigned char const *)pixels - (std::ptrdiff_t)top * pitch - left, source.Get_Width(), source.Get_Height(), top, left, pitch };
+}
+
+
 /***********************************************************************************************
  * Bit_Blit -- Blits data to a surface w/ clipping.                                            *
  *                                                                                             *
@@ -365,7 +376,7 @@ bool Bit_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 		if (Blit_Record_Bit != NULL) {
 			if (overlapped) {
 				Blit_Record_Bit(dest, blitter, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, alpha);
-			} else if (Blit_Record_Bit(dest, blitter, dcliprect.X + drect.X, dcliprect.Y + drect.Y, srect.Width, height, (unsigned char const *)sbuffer, sstride, current_z, z_fraction, z_step_numerator, z_step_denominator, gradient->WrapIncrement, alpha)) {
+			} else if (Note_Bit_Record_Source(source, sbuffer, scliprect.X + srect.X, scliprect.Y + srect.Y), Blit_Record_Bit(dest, blitter, dcliprect.X + drect.X, dcliprect.Y + drect.Y, srect.Width, height, (unsigned char const *)sbuffer, sstride, current_z, z_fraction, z_step_numerator, z_step_denominator, gradient->WrapIncrement, alpha)) {
 				height = 0;
 			}
 		}
@@ -603,7 +614,7 @@ bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 		dest.Unlock();
 		return(false);
 	}
-	Blit_Record_Source = { sbuffer, source.Get_Width(), source.Get_Height(), topmargin };
+	Blit_Record_Source = { sbuffer, source.Get_Width(), source.Get_Height(), topmargin, 0, 0 };
 
 	/*
 	**	Skip any top margin lines. This must be manually performed on a line

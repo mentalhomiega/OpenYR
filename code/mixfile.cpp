@@ -54,6 +54,7 @@
 #include "globals.h"
 #include "pk.h"
 #include "pkstraw.h"
+#include "shapememory.h"
 #include "truecolour.h"
 #include "shastraw.h"
 #include "startuptrace.h"
@@ -314,6 +315,7 @@ MixFileClass::~MixFileClass(void)
 	}
 	if (Data != NULL) {
 		TrueColour_Forget_Range(Data, (std::size_t)DataSize);
+		Shape_Memory_Retire(Data);
 	}
 	if (Data != NULL && IsAllocated) {
 		delete [] Data;
@@ -408,6 +410,7 @@ void const * MixFileClass::Resident_Member(int position, int size)
 	}
 
 	char const * result = member.Bytes;
+	Shape_Memory_Register(result, (std::size_t)size);
 	Members.emplace(position, std::move(member));
 	return(result);
 }
@@ -510,6 +513,9 @@ MixFileClass::ResidentMemberClass::ResidentMemberClass(ResidentMemberClass && ot
 
 MixFileClass::ResidentMemberClass::~ResidentMemberClass(void)
 {
+	if (Bytes != NULL) {
+		Shape_Memory_Retire(Bytes);
+	}
 	Unmap_View(View);
 }
 
@@ -690,6 +696,7 @@ bool MixFileClass::Cache(Buffer const * buffer)
 			}
 		}
 
+		Shape_Memory_Register(Data, (std::size_t)DataSize);
 		return(true);
 	}
 	IsAllocated = false;
@@ -718,6 +725,7 @@ void MixFileClass::Free(void)
 {
 	if (Data != NULL) {
 		TrueColour_Forget_Range(Data, (std::size_t)DataSize);
+		Shape_Memory_Retire(Data);
 	}
 	if (Data != NULL && IsAllocated) {
 		delete [] Data;
