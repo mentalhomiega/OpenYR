@@ -756,7 +756,10 @@ PlacesType Work_Out_Places(std::string const & opents_ini, std::wstring const & 
 		data = fs::path(data_override).is_absolute() ? fs::path(data_override) : fs::path(install) / data_override;
 	}
 	places.Data = setup::Normalize_Path(data.wstring());
-	places.Mods = places.Data + L"\\Mods";
+	places.Mods = places.Install + L"\\Mods";
+	if (!Same_Text(places.Data, places.Install)) {
+		places.DataMods = places.Data + L"\\Mods";
+	}
 	Add_Folder(places.Search, places.Install);
 	Add_Folder(places.Search, places.Data);
 	return places;
@@ -843,8 +846,17 @@ std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & 
 {
 	std::vector<ModStatusType> states;
 
-	auto const installed = [&places](ModType const & mod) {
-		return Exists_Folder(places.Mods + L"\\" + mod.Folder);
+	// The folder the game reads the mod from: the install folder's copy first, then the data directory's.
+	auto const where = [&places](ModType const & mod) {
+		std::wstring const here = places.Mods + L"\\" + mod.Folder;
+		if (Exists_Folder(here) || places.DataMods.empty()) {
+			return here;
+		}
+		std::wstring const there = places.DataMods + L"\\" + mod.Folder;
+		return Exists_Folder(there) ? there : here;
+	};
+	auto const installed = [&where](ModType const & mod) {
+		return Exists_Folder(where(mod));
 	};
 
 	for (ModType const & mod : data.Mods) {
@@ -854,7 +866,7 @@ std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & 
 		if (installed(mod)) {
 			status.State = StateType::Installed;
 
-			std::ifstream file(fs::path(places.Mods) / mod.Folder / "mod.ini", std::ios::binary);
+			std::ifstream file(fs::path(where(mod)) / "mod.ini", std::ios::binary);
 			std::string manifest((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 			std::string version;
 			if (Ini_Read_Text(manifest, "Mod", "Version", version) && !version.empty()) {

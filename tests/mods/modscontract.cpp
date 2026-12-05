@@ -486,6 +486,39 @@ void Test_Player_Mod_List(void)
 }
 
 
+void Test_Install_Folder(void)
+{
+	Reset();
+	std::string const data = Root + "\\Data\\";
+	Make_Directory(Root + "\\Mods");
+	Make_Directory(Root + "\\Mods\\First");
+	Make_Directory(Root + "\\Mods\\Fresh");
+	Write_File(Root + "\\Mods\\First\\mod.ini", "[Mod]\nName=Install First\n");
+
+	Check_Text(Mod_Folder_Name("First", data), "Mods\\First\\", "a mod in the game's own Mods folder is read from there");
+	Check_Text(Mod_Folder_Name("first", data), "Mods\\first\\", "whatever the case of the name");
+	Check_Text(Mod_Folder_Name("Third", data), data + "Mods\\Third\\", "a mod only in the data directory's Mods folder is read from there");
+	Check_Text(Mod_Folder_Name("Nowhere", data), data + "Mods\\Nowhere\\", "a mod in neither place is named in the data directory");
+	Check_Text(Mod_Folder_Name("Nowhere", ""), "Mods\\Nowhere\\", "or beside the game when there is no data directory");
+
+	std::vector<std::string> folders;
+	for (ModClass const & mod : Find_Mods(data)) {
+		folders.push_back(Mod_Folder_Own_Name(mod.Folder) + "=" + mod.Name);
+	}
+	Check_List(folders, {"alpha=alpha", "First=Install First", "Fresh=Fresh", "Third=Third"}, "both Mods folders are listed and a name in both is the game's own folder's");
+
+	Set_Data_Directory((Root + "\\Data").c_str());
+	Apply_Game_Directories();
+	Init_Mods("First, Third");
+	Check(Active_Mods().size() == 2 && Active_Mods()[0].Name == "Install First" && Active_Mods()[0].Folder == "Mods\\First\\", "a mod in both places starts from the game's own folder");
+	Check(Active_Mods().size() == 2 && Active_Mods()[1].Folder == data + "Mods\\Third\\", "and one only in the data directory still starts");
+
+	char command[MAX_PATH + 32];
+	std::snprintf(command, sizeof(command), "cmd /c rd /s /q \"%s\\Mods\"", Root.c_str());
+	system(command);
+}
+
+
 void Test_No_Mods(void)
 {
 	Reset();
@@ -550,6 +583,7 @@ int main(void)
 	Test_Choices();
 	Test_Choice_Rules();
 	Test_Player_Mod_List();
+	Test_Install_Folder();
 	Test_No_Mods();
 
 	Reset();

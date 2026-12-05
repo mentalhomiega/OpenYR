@@ -400,6 +400,21 @@ try {
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /FEED="' + $feed22 + '" /LOG="' + $log + '"')
 	Check ((Read-Text $log).Contains('not newer than the Beta 22 installed')) 'a feed naming the installed beta offers nothing'
 
+	# A prerelease is offered, labelled experimental, unless [Update] OfferExperimental=no.
+	$feedPre = Join-Path $root 'feed-beta23-pre.json'
+	New-Feed 'beta23' $setup23 $sum23 $feedPre
+	[IO.File]::WriteAllText($feedPre, ([IO.File]::ReadAllText($feedPre) -replace '"prerelease":\s*false', '"prerelease": true'), [Text.Encoding]::UTF8)
+	$log = Join-Path $logs 'check-prerelease.log'
+	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /FEED="' + $feedPre + '" /LOG="' + $log + '"')
+	Check ((Read-Text $log).Contains('would ask to update from Beta 22 to Beta 23 (experimental)')) 'a prerelease feed is offered and labelled experimental'
+	$iniPath = Join-Path $install 'OPENTS.INI'
+	$iniBefore = [IO.File]::ReadAllBytes($iniPath)
+	Add-Content -LiteralPath $iniPath -Value "[Update]`r`nOfferExperimental=no`r`n" -Encoding ascii
+	$log = Join-Path $logs 'check-prerelease-off.log'
+	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /FEED="' + $feedPre + '" /LOG="' + $log + '"')
+	Check ((Read-Text $log).Contains('OfferExperimental is off') -and -not (Read-Text $log).Contains('would ask to update')) 'OfferExperimental=no stops a prerelease from being offered'
+	[IO.File]::WriteAllBytes($iniPath, $iniBefore)
+
 	$log = Join-Path $logs 'check-http.log'
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /FEED=http://127.0.0.1:9/feed /LOG="' + $log + '"')
 	Check ((Read-Text $log).Contains('must start with https://')) 'a plain http feed is refused and the game would start as before'

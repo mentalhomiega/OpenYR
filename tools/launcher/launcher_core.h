@@ -22,8 +22,8 @@
  */
 namespace launcher {
 
-// The feed the launcher asks when OPENTS.INI names none.
-wchar_t const * const DefaultFeedUrl = L"https://api.github.com/repos/mentalhomiega/OpenYR/releases/latest";
+// The feed the launcher asks when OPENTS.INI names none: the newest releases, pre-releases included.
+wchar_t const * const DefaultFeedUrl = L"https://api.github.com/repos/mentalhomiega/OpenYR/releases?per_page=10";
 
 // The name of the launcher's own log file, kept in the user directory.
 wchar_t const * const LogFileName = L"OpenYR-Launcher.log";
@@ -86,6 +86,9 @@ struct ReleaseType
 // Reads a GitHub release object (or a local copy of one) into release.
 bool Parse_Release(std::string const & json, ReleaseType & release, std::wstring & error);
 
+// Reads a feed that is one release object or an array of them, as GitHub's release list is.
+bool Parse_Releases(std::string const & json, std::vector<ReleaseType> & releases, std::wstring & error);
+
 // The release's OpenYR-<tag>-Setup.exe and its .sha256. Both must be present.
 bool Choose_Release_Assets(ReleaseType const & release, AssetType & setup, AssetType & checksum, std::wstring & error);
 
@@ -120,6 +123,12 @@ struct UpdateType
 	// What the player downloads if all goes as planned: the patch or the setup. Zero when the feed gives no size.
 	std::uint64_t DownloadBytes = 0;
 
+	// True when the offered release is a pre-release, which the player is told is experimental.
+	bool Experimental = false;
+
+	// True when the feed lists the installed build as a pre-release. Set by Evaluate_Feed only.
+	bool InstalledExperimental = false;
+
 	// Why an update is or is not offered, for the log.
 	std::wstring Reason;
 };
@@ -129,13 +138,15 @@ struct UpdateType
 inline constexpr unsigned DefaultPatchMaxPercent = 80;
 
 // Compares the installed build (beta number) with the release. An update is offered only for a newer
-// beta that has both assets. A build that is not a beta name is never offered over.
-UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release, unsigned patch_max_percent = DefaultPatchMaxPercent);
+// beta that has both assets. A build that is not a beta name is never offered over. A draft is never
+// offered; a pre-release is offered, marked Experimental, unless offer_experimental is false.
+UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release, unsigned patch_max_percent = DefaultPatchMaxPercent, bool offer_experimental = true);
 
 // Reads a feed's text and decides, for the installed build, whether to offer its release. Offer is false
 // with the reason in Reason when the feed does not parse, names nothing newer, or names assets its kind
-// of feed may not use (see Asset_Sources_Allowed).
-UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent = DefaultPatchMaxPercent);
+// of feed may not use (see Asset_Sources_Allowed). A feed that lists several releases offers the newest
+// beta that qualifies.
+UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent = DefaultPatchMaxPercent, bool offer_experimental = true);
 
 // Where a feed or download comes from: an https:// URL, an absolute local path, or something refused.
 enum class SourceType { Https, LocalFile, Refused };
@@ -173,6 +184,9 @@ struct ConfigType
 
 	// Whether the launcher asks about an update itself. By default the game offers it on its title menus.
 	bool AskInLauncher = false;
+
+	// Whether a pre-release is offered, marked as experimental. [Update] OfferExperimental=.
+	bool OfferExperimental = true;
 
 	// See DefaultPatchMaxPercent.
 	unsigned PatchMaxPercent = DefaultPatchMaxPercent;

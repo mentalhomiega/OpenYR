@@ -16,7 +16,7 @@ The game checks our GitHub releases for a newer beta and offers it on its title 
 
 1. On its first title menu, the game reads the installed beta from `openyr-install.ini`, the record the setup writes. Without that record, for example in an unpacked zip, it checks nothing and shows no panel. It also checks nothing when `[Update] Check=` is off or OPENTS.INI names no Yuri's Revenge folder.
 2. A worker thread fetches the release feed, and the menus stay responsive. A feed that cannot be reached, or does not parse, is logged in the game's debug log as `UPDATE feed failed: <reason>` and no panel appears.
-3. The launcher's own code decides the offer: a newer beta with both release assets, never a draft or prerelease. The game logs `UPDATE offered: ...` or `UPDATE not offered: ...`.
+3. The launcher's own code decides the offer: a newer beta with both release assets. A pre-release is offered like a full release and marked experimental (see "Experimental builds"); a draft is never offered. When the feed lists several qualifying releases, the newest beta is offered. The game logs `UPDATE offered: ...` or `UPDATE not offered: ...`, and the offered line ends with `(experimental)` for a pre-release.
 4. An offer shows a panel at the top right of the title menus, under the profile panel in the modern style and in the top right corner in the classic style. It reads "Beta 34 is available" over "You have Beta 33, 3.1 MB download", with the buttons Update and Later. The size is the patch's when the offer includes one (see "File-level updates") and the setup's otherwise, and is left out when the feed gives no size. The panel never shows in a match.
 5. Later hides the panel until the game is started again.
 6. Update starts `OpenYR.exe` from the install folder with `/UPDATENOW=<game process id>` and closes the game. If the launcher cannot be started, the panel says why and the game keeps running.
@@ -46,15 +46,25 @@ The patch never reads or writes `user\`, `OPENTS.INI`, `Debug\` or the install r
 
 We chose patch zips over single-file assets: one download per update, and a release carries one zip for each build we support patching from. A zip is deflated; the setup's own package stays stored.
 
+## Experimental builds
+
+We publish each tester build as a GitHub pre-release first and clear the flag once the full test run has passed. The default feed, `releases?per_page=10`, lists the ten newest releases, so the check sees pre-releases too.
+
+- An offered pre-release is labelled in the panel: the title reads "Beta 35 (experimental) is available", and a line below says that the build passed our basic checks, the full test run is still going, and the player can stay on the current build. The launcher's question (`AskInLauncher=yes`) carries the same two words and line. Update and Later work as for a full release.
+- `[Update] OfferExperimental=no` stops pre-releases from being offered. The newest full release is still offered.
+- A draft is never offered.
+- When the feed lists the running build as a pre-release, the modern title menus show "Experimental build" under the version at the bottom left. The note goes away at the next check after we clear the flag. The classic menus show no version, so they show no note.
+- A feed that is one release object, such as the latest-release address, works as before.
+
 ## Asking in the launcher
 
 With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts the game, as earlier betas did, and asks "Beta 23 is available (you have Beta 22, 3.1 MB download). Update now?" with the buttons Yes and Not now. Not now, or closing the question, starts the installed version. A Yes continues as in step 3 above. The game still shows its own panel.
 
 ## The mod picker
 
-The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
+The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the install folder and of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
 
-The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folder, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
+The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folders, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
 
 When `content.ini` is beside the launcher, the picker has a Content button that opens the content window ([INSTALLER.md](INSTALLER.md)) and returns to the picker when it closes.
 
@@ -77,9 +87,10 @@ The in-game Mods page and the picker read and write the same key with the same r
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `[Update] FeedURL=` | the GitHub latest release | The release feed. An `https://` address, or an absolute local path for tests. A plain `http://` address is refused. |
+| `[Update] FeedURL=` | the ten newest GitHub releases | The release feed. An `https://` address, or an absolute local path for tests. A plain `http://` address is refused. |
 | `[Update] Check=` | `yes` | `no`, `0`, `off` or `false` turns update checks off, in the game and in the launcher. The game still starts. |
 | `[Update] AskInLauncher=` | `no` | `yes`, `1`, `on` or `true` makes the launcher check the feed and ask before it starts the game. |
+| `[Update] OfferExperimental=` | `yes` | `no`, `0`, `off` or `false` stops pre-releases from being offered. |
 | `[Update] PatchMaxPercent=` | `80` | A patch is used only when its size is at most this percent of the setup's. `0` turns patches off, and the update always downloads the setup. A value that is not a number from 0 to 100 reads as 80. |
 | `[Paths] DataDirectory=` | set by the setup | The Yuri's Revenge folder. The update passes it to the setup. |
 | `[Paths] UserDirectory=` | `user` | The folder for settings, saves and the launcher log. A relative path is taken from the install folder. The mod picker writes its choice to the settings file in this folder, and beside `Game.exe` when the key is absent, as the game does. |

@@ -24,6 +24,13 @@ struct UpdateOfferType
 	std::string Title;
 	std::string Line;
 
+	// Set for a pre-release. Title then reads "Beta 35 (experimental) is available" and Note says what that means.
+	bool Experimental = false;
+	std::string Note;
+
+	// Whether the release feed lists the running build as a pre-release; the menus mark the version.
+	bool InstalledExperimental = false;
+
 	// Why the last press of Update did nothing; empty when none has failed.
 	std::string Error;
 };

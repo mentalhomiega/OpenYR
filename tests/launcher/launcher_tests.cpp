@@ -293,7 +293,13 @@ void Test_Decision(void)
 
 	launcher::ReleaseType pre = release;
 	pre.Prerelease = true;
-	Check(!launcher::Decide_Update(L"beta22", pre).Offer, "a prerelease is not offered");
+	launcher::UpdateType const experimental = launcher::Decide_Update(L"beta22", pre);
+	Check(experimental.Offer && experimental.Experimental && experimental.Reason.find(L"experimental") != std::wstring::npos, "a newer prerelease is offered and marked experimental");
+	Check(!launcher::Decide_Update(L"beta22", pre, launcher::DefaultPatchMaxPercent, false).Offer, "a prerelease is not offered when experimental builds are off");
+	Check(!launcher::Decide_Update(L"beta23", pre).Offer, "an installed beta23 is not offered the beta23 prerelease");
+	Check(!newer.Experimental, "a full release is not marked experimental");
+	draft.Prerelease = true;
+	Check(!launcher::Decide_Update(L"beta22", draft).Offer, "a draft prerelease is not offered");
 
 	launcher::ReleaseType no_sum = release;
 	no_sum.Assets.pop_back();
@@ -422,6 +428,7 @@ void Test_Sources_And_Config(void)
 
 	launcher::ConfigType set = launcher::Read_Config(L"; comment\r\n[Update]\r\nFeedURL=C:\\local\\feed.json\r\nCheck = No\r\n");
 	Check(set.FeedUrl == L"C:\\local\\feed.json" && !set.Check, "FeedURL and Check are read; Check=No turns checking off");
+	Check(defaults.OfferExperimental && !launcher::Read_Config(L"[Update]\r\nOfferExperimental=no\r\n").OfferExperimental, "OfferExperimental is on by default and off with no");
 
 	launcher::ConfigType zero = launcher::Read_Config(L"[Update]\r\nCheck=0\r\n");
 	Check(!zero.Check, "Check=0 turns checking off");
@@ -446,6 +453,18 @@ void Test_Game_Offer(void)
 	launcher::UpdateType const offer = launcher::Evaluate_Feed(L"beta22", L"C:\\feed.json", Release_Json);
 	Check(offer.Offer && offer.Tag == L"beta23", "a feed read for the game offers beta23 to beta22 and keeps the tag");
 	Check(!launcher::Evaluate_Feed(L"beta23", L"C:\\feed.json", Release_Json).Offer, "a feed naming the installed beta offers nothing");
+
+	// A release list: the newest qualifying beta wins, whether it is a prerelease or a full release.
+	std::string const list_full = "[{\"tag_name\":\"beta24\",\"draft\":false,\"prerelease\":true,\"assets\":[{\"name\":\"OpenYR-beta24-Setup.exe\",\"browser_download_url\":\"C:/t/a.exe\"},{\"name\":\"OpenYR-beta24-Setup.exe.sha256\",\"browser_download_url\":\"C:/t/a.sha\"}]},"
+		"{\"tag_name\":\"beta25\",\"draft\":true,\"prerelease\":false,\"assets\":[{\"name\":\"OpenYR-beta25-Setup.exe\",\"browser_download_url\":\"C:/t/b.exe\"},{\"name\":\"OpenYR-beta25-Setup.exe.sha256\",\"browser_download_url\":\"C:/t/b.sha\"}]},"
+		"{\"tag_name\":\"beta23\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"OpenYR-beta23-Setup.exe\",\"browser_download_url\":\"C:/t/c.exe\"},{\"name\":\"OpenYR-beta23-Setup.exe.sha256\",\"browser_download_url\":\"C:/t/c.sha\"}]}]";
+	launcher::UpdateType const newest = launcher::Evaluate_Feed(L"beta22", L"C:\\feed.json", list_full);
+	Check(newest.Offer && newest.Tag == L"beta24" && newest.Experimental, "of a prerelease and an older full release, the newest is offered and marked experimental");
+	launcher::UpdateType const stable_only = launcher::Evaluate_Feed(L"beta22", L"C:\\feed.json", list_full, launcher::DefaultPatchMaxPercent, false);
+	Check(stable_only.Offer && stable_only.Tag == L"beta23" && !stable_only.Experimental, "with experimental builds off, the newest full release is offered");
+	launcher::UpdateType const on_pre = launcher::Evaluate_Feed(L"beta24", L"C:\\feed.json", list_full);
+	Check(!on_pre.Offer && on_pre.InstalledExperimental, "an installed beta that the feed lists as a prerelease is experimental, and nothing newer is offered");
+	Check(!launcher::Evaluate_Feed(L"beta23", L"C:\\feed.json", list_full, launcher::DefaultPatchMaxPercent, false).InstalledExperimental, "an installed full release is not experimental");
 
 	launcher::UpdateType const broken = launcher::Evaluate_Feed(L"beta22", L"C:\\feed.json", "not json");
 	Check(!broken.Offer && broken.Reason.find(L"Update check skipped") == 0, "a feed that does not parse offers nothing and says the check was skipped");

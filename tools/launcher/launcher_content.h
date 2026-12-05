@@ -136,13 +136,17 @@ bool Parse_Data(std::string const & text, DataType & data, std::wstring & error)
 // Wildcard match of a file name against a pattern with * and ?, ignoring case.
 bool Name_Matches(std::wstring const & pattern, std::wstring const & name);
 
-// Where things are. Content goes beside the game; mods go in the Mods folder of the data directory, where
-// the game and the mod picker read them.
+// Where things are. Content and mods go beside the game; mods go in the Mods folder of the install folder.
+// The game also reads the Mods folder of the data directory, so a mod installed there earlier still counts
+// as installed and is read when the install folder holds no mod of that name.
 struct PlacesType
 {
 	std::wstring Install;
 	std::wstring Data;
 	std::wstring Mods;
+
+	// The Mods folder of the data directory; empty when the data directory is the install folder.
+	std::wstring DataMods;
 
 	// The folders the game finds its files in, in order.
 	std::vector<std::wstring> Search;
