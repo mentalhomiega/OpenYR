@@ -81,7 +81,16 @@ enum ShaderKind
 	KIND_ADDITIVE_LINE,
 	KIND_ANTIALIASED_LINE,
 	KIND_SONIC,
+	KIND_ION,
 };
+static_assert(KIND_SONIC == KIND_LINE + GPU_LINE_SONIC && KIND_ION == KIND_LINE + GPU_LINE_ION);
+
+
+// A sonic wave and an ion blast draw from the copy of the target as it stood before them.
+static bool Reads_Snapshot(int kind)
+{
+	return(kind == KIND_SONIC || kind == KIND_ION);
+}
 
 enum SamplerSlot
 {
@@ -425,7 +434,7 @@ static bool Ensure_Plane_Texture(bgfx::TextureHandle & texture, bool & tracked)
 }
 
 
-// The copy of the target a sonic wave or a rippled cloak reads.
+// The copy of the target a sonic wave, an ion blast or a rippled cloak reads.
 static bool Ensure_Snapshot(void)
 {
 	if (!bgfx::isValid(_Snapshot)) {
@@ -1240,10 +1249,11 @@ static int Count_Shadow_Blits(GpuDrawList const & list)
 }
 
 
-static int Count_Sonic_Waves(GpuDrawList const & list)
+// The sonic waves and ion blasts of the list, each of which takes one of the VIEW_MAPWAVE views.
+static int Count_Waves(GpuDrawList const & list)
 {
 	return((int)std::count_if(list.Blits.begin(), list.Blits.end(), [](GpuBlit const & blit) {
-		return(blit.Line >= 0 && blit.LineKind == GPU_LINE_SONIC);
+		return(blit.Line >= 0 && (blit.LineKind == GPU_LINE_SONIC || blit.LineKind == GPU_LINE_ION));
 	}));
 }
 
@@ -1262,39 +1272,40 @@ static int Pass_Scale(Rect const & area)
 
 // Checks the limits Submit_Pass rejects a pass for that are known when it is kept, so a pass the GPU
 // cannot draw is drawn in software rather than leaving the map's key colour on screen.
-static bool Pass_Fits(GpuMapPass const & pass)
+// What keeps the GPU from drawing the pass, in a few words; NULL when nothing does.
+static char const * Pass_Misfit(GpuMapPass const & pass)
 {
 	GpuDrawList const & list = *pass.List;
 	Rect const & area = pass.Area;
 	if (area.Width <= 0 || area.Height <= 0 || area.Width > TEXTURE_LIMIT || area.Height > TEXTURE_LIMIT) {
-		return(false);
+		return("area size");
 	}
 	std::size_t const arenarows = Arena_Rows(list.PixelArena.size());
 	std::size_t const zshaperows = Arena_Rows(list.ZShapeArena.size());
 	if (ATLAS_ROWS + arenarows > (std::size_t)TEXTURE_LIMIT || zshaperows > (std::size_t)TEXTURE_LIMIT) {
-		return(false);
+		return("arena rows");
 	}
 	// Arena offsets reach the shader as floats, which hold every whole number only up to 2^24.
 	std::size_t const exact = std::size_t(1) << 24;
 	if (GPU_ATLAS_BYTES + list.PixelArena.size() > exact || list.ZShapeArena.size() > exact) {
-		return(false);
+		return("arena size");
 	}
 	for (GpuRing const * ring : { &pass.DepthRing, &pass.AlphaRing, &pass.BaseRing }) {
 		if (pass.Persistent && ring->Values != NULL && (ring->Width > TEXTURE_LIMIT || ring->Height > TEXTURE_LIMIT)) {
-			return(false);
+			return("ring size");
 		}
 	}
-	if (Count_Sonic_Waves(list) > VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1) {
-		return(false);
+	if (Count_Waves(list) > VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1) {
+		return("waves");
 	}
 	if (!GpuVoxel_Fits(list)) {
-		return(false);
+		return("voxel part");
 	}
 	int const shadows = Count_Shadow_Blits(list);
 	// At most the vertices Submit_Pass takes, which allocates them later in the same frame.
 	uint32_t const vertices = (uint32_t)((list.Blits.size() + 1 + (_UnionShadows ? shadows + 1 : 0) + (pass.Mask ? Count_Mask_Quads(list) : 0)
 		+ (pass.MaskListed ? Count_Plane_Quads(list) : 0)) * 6);
-	return(bgfx::getAvailTransientVertexBuffer(vertices, _Layout) >= vertices);
+	return(bgfx::getAvailTransientVertexBuffer(vertices, _Layout) >= vertices ? NULL : "transient vertices");
 }
 
 
@@ -1581,6 +1592,12 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector
 				t3[0] = (float)blit.Tint[4];
 				t3[1] = (float)blit.Tint[5];
 			}
+			if (blit.LineKind == GPU_LINE_ION) {
+				t2[0] = (float)blit.ZFirst;
+				t2[1] = (float)blit.ZFraction;
+				t2[2] = (float)blit.Tint[0];
+				t2[3] = (float)blit.Tint[1];
+			}
 			Set_Quad(vertex + (i + 1) * 6, area, blit.X, blit.Y, blit.Width, blit.Height, t1, t2, t3);
 			continue;
 		}
@@ -1700,7 +1717,7 @@ static CloakCount _CloakCount;
 
 
 // Starts the pass's next view, which copies the target as the draws before it left it; a draw in the view reads the copy
-// as s_snapshot. A sonic wave and a rippled cloak each take one of the VIEW_MAPWAVE views.
+// as s_snapshot. A sonic wave, an ion blast and a rippled cloak each take one of the VIEW_MAPWAVE views.
 static bgfx::ViewId Begin_Snapshot_View(bgfx::ViewId view, Rect const & area, float const * projection, int scale)
 {
 	view = (bgfx::ViewId)(view == VIEW_MAPDRAW ? VIEW_MAPWAVE : view + 1);
@@ -1745,7 +1762,7 @@ static int _QuadDraws = 0;
 
 // The order Submit_Draws draws the list's blits in. A pass with voxel parts gathers the blits that take the same
 // program and state (Gpu_Blit_Order), because each change between a voxel part's draws and the quads costs time;
-// a sonic wave and a rippled cloak read the picture before them, so nothing moves across them. Any other pass keeps
+// a sonic wave, an ion blast and a rippled cloak read the picture before them, so nothing moves across them. Any other pass keeps
 // the list's order.
 static std::vector<int> Draw_Order(GpuDrawList const & list, Rect const & area, bool shadowed)
 {
@@ -1771,7 +1788,7 @@ static std::vector<int> Draw_Order(GpuDrawList const & list, Rect const & area, 
 			placed.Width = 0;
 		} else {
 			placed.State = Blend_State_For(kind, blit.Fade);
-			placed.Barrier = kind == KIND_SONIC;
+			placed.Barrier = Reads_Snapshot(kind);
 		}
 	}
 	return(Gpu_Blit_Order(blits, area.Width, area.Height));
@@ -1784,7 +1801,7 @@ static bool Joins_Draw(GpuDrawList const & list, std::vector<int> const & order,
 {
 	GpuBlit const & blit = list.Blits[order[quad - 1]];
 	int const kind = kinds[quad - 1];
-	if (blit.Voxel >= 0 || kind == KIND_SONIC || (kind == KIND_DARKEN && shadowed)) {
+	if (blit.Voxel >= 0 || Reads_Snapshot(kind) || (kind == KIND_DARKEN && shadowed)) {
 		return(false);
 	}
 	return(Blend_State_For(kind, blit.Fade) == state);
@@ -1792,8 +1809,8 @@ static bool Joins_Draw(GpuDrawList const & list, std::vector<int> const & order,
 
 
 // Draws the base quad and then each blit's quad into the target, in the order given, which buffer's quads and kinds
-// follow; a voxel blit submits its part's layers instead. A sonic wave copies the target first, so it reads everything
-// drawn before it. Neighbouring blit quads with the same blend state go in one draw.
+// follow; a voxel blit submits its part's layers instead. A sonic wave or an ion blast copies the target first, so
+// it reads everything drawn before it. Neighbouring blit quads with the same blend state go in one draw.
 static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & order, int scale, std::vector<int> const & kinds, bgfx::TransientVertexBuffer const & buffer, Rect const & area, float const * projection, float const * ring, float const * world, bool shadowed, bool faded)
 {
 	// A voxel blit's ordinal counts the list's copy and translucent voxel blits before it, as the mask pass counts them.
@@ -1816,8 +1833,8 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 	bgfx::ViewId view = VIEW_MAPDRAW;
 	_DrawnBlits = (int)list.Blits.size();
 	_QuadDraws = 0;
-	// The views left for rippled cloaks once every sonic wave has its own.
-	int ripple_views = GpuVoxel_Cloak_Ripple() ? VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1 - Count_Sonic_Waves(list) : 0;
+	// The views left for rippled cloaks once every sonic wave and ion blast has its own.
+	int ripple_views = GpuVoxel_Cloak_Ripple() ? VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1 - Count_Waves(list) : 0;
 	_CloakCount = CloakCount();
 	for (int i = 0; i < quads; i++) {
 		int kind = KIND_BASE;
@@ -1860,7 +1877,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 		}
 		uint64_t const state = Blend_State_For(kind, i > 0 ? list.Blits[order[i - 1]].Fade : 0);
 		int joined = 1;
-		if (i > 0 && kind != KIND_SONIC) {
+		if (i > 0 && !Reads_Snapshot(kind)) {
 			while (i + joined < quads && Joins_Draw(list, order, kinds, i + joined, state, shadowed)) {
 				joined++;
 			}
@@ -1881,7 +1898,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 				bgfx::setTexture(SLOT_COUNT + 3, _FadeSampler, _Fade, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);
 			}
 		}
-		if (kind == KIND_SONIC) {
+		if (Reads_Snapshot(kind)) {
 			view = Begin_Snapshot_View(view, area, projection, scale);
 			bgfx::setTexture(SLOT_COUNT + 1, _SnapshotSampler, _Snapshot);
 		}
@@ -1927,9 +1944,9 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	bool valid = Upload_Pass_Stores(pass, _Translators, ring);
 
 	int const shadows = _UnionShadows ? Count_Shadow_Blits(list) : 0;
-	int const waves = Count_Sonic_Waves(list);
+	int const waves = Count_Waves(list);
 	if (waves > VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1) {
-		DebugString("GPU_DIFF frame %d: %d sonic waves are more than the pass draws\n", pass.Frame, waves);
+		DebugString("GPU_DIFF frame %d: %d waves are more than the pass draws\n", pass.Frame, waves);
 		return(false);
 	}
 	bool const faded = Upload_Fade(pass);
@@ -1992,21 +2009,33 @@ static GpuMapPass _Kept;
 static bool _HasKept = false;
 
 
+static char const * _Refusal = "";
+
+
 bool GpuMap_Draw(GpuMapPass const & pass)
 {
 	if (!Start()) {
+		_Refusal = "not started";
 		return(false);
 	}
-	if (!Pass_Fits(pass)) {
+	if (char const * const misfit = Pass_Misfit(pass)) {
+		_Refusal = misfit;
 		return(false);
 	}
 	if (_SubmitFailed) {
 		_SubmitFailed = false;
+		_Refusal = "submit failed the pass before";
 		return(false);
 	}
 	_Kept = pass;
 	_HasKept = true;
 	return(true);
+}
+
+
+char const * GpuMap_Refusal(void)
+{
+	return(_Refusal);
 }
 
 
