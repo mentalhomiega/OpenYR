@@ -55,7 +55,7 @@ class UIHudSidebarClass : public UIHudElementClass
 			int const first = First_Row();
 			// A window pixel edge of the shown sidebar, for a column or a row of the surface.
 			auto across = [&](int column) {
-				return((int)std::lround((box.X + (double)column * box.Width / SidebarClass::SIDE_WIDTH) * frame.Scale));
+				return((int)std::lround((box.X + (double)column * box.Width / (double)SidebarClass::SIDE_WIDTH) * frame.Scale));
 			};
 			auto down = [&](int row) {
 				return((int)std::lround((box.Y + (double)row * box.Height / std::max(1, rows)) * frame.Scale));
