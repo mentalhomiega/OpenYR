@@ -79,6 +79,29 @@ compare each upload with the buffer it came from and log an `UPLOAD_CHECK DIFFER
 that left a value out. `tests/autotest/tile-scroll-uploads.txt` scrolls a zoomed-out view in every
 direction under the check.
 
+## Kept copies
+
+The pass keeps copies of three kinds of table between passes: the translator tables of `ConvertClass`, the alpha
+lighting remaps and the spot light shapes. `Kept_Tables_Changed()` (`code/keptcopy.h`) counts the changes to them, and
+a pass compares a copy with its table only when the count has moved since the copy was last compared. A copy that
+then differs is replaced as before.
+
+Code that writes one of these tables in place or frees its memory must call `Kept_Tables_Changed()`; otherwise the
+GPU keeps drawing with the old values. A table built in memory that was never freed needs no call. The callers today:
+
+| Table | Calls `Kept_Tables_Changed()` |
+|---|---|
+| Translator tables | `ConvertClass::~ConvertClass`, `ConvertClass::Reinitialize_Hicolor_Tables`, `LightConvertClass::Apply_Tint` |
+| Lighting remaps | `AlphaLightingRemapClass::~AlphaLightingRemapClass` |
+| Spot light shapes | `SpotLightClass::One_Time`, `SpotLightClass::Clear_All` |
+
+Shape frames in the atlas are not covered: each is still compared with its kept rows once per pass (Limits).
+
+The `uploadcheck` step and `OPENYR_UPLOAD_CHECK=1` compare every copy in every pass and log
+`UPLOAD_CHECK DIFFERENCE kept <table> changed with no Kept_Tables_Changed call` for one that differs although the
+count stands. `OPENYR_TABLE_COMPARE=1` in the environment also compares every pass, which is how the pictures and
+times with and without the count were compared.
+
 ## Textures
 
 A pass makes a texture when it first needs it. The scene target, which the presenter shows, and the emissive
@@ -205,14 +228,14 @@ lines in the file.
   compares them once per pass, so a frame whose memory was freed and reused for another shape is decoded again. The
   benchmark's atlas held about 400 images in 1.3 MB without filling. It cut the objects phase of a draw by about 0.07
   ms at 4K, from about 0.38 ms to 0.31 ms, and the picture rate stayed within the run-to-run spread.
-- The shapes of the spot lights join the atlas whole, 32,768 bytes each. They are built once, and a light's blit reads
-  the part of its shape the view shows. The atlas compares a light shape with the surface it came from once per pass
-  and copies it again if it differs. On the Mental Omega mission ETOTAL, 13 lights used to add about 420 KB to the
-  pixels each pass copied and sent ([PERFORMANCE.md](PERFORMANCE.md#what-a-pass-sends)).
+- The shapes of the spot lights join the atlas whole, 32,768 bytes each, and a light's blit reads the part of its
+  shape the view shows. On the Mental Omega mission ETOTAL, 13 lights used to add about 420 KB to the pixels each
+  pass copied and sent ([PERFORMANCE.md](PERFORMANCE.md#what-a-pass-sends)).
 - The translators and lighting remaps of the blits are stacked into two textures that are kept from pass to pass. A pass
-  sends a stack only when it gained a table. Each table a pass draws through is compared with its rows in the stack
-  once per pass; a table whose entries changed empties both stacks, which then take the tables of that pass. The
-  stacks also start again past 4,096 rows.
+  sends a stack only when it gained a table. A table whose entries changed empties both stacks, which then take the
+  tables of that pass. The stacks also start again past 4,096 rows.
+- A kept light shape, translator or lighting remap is compared with its source only after one of them has changed
+  ([Kept copies](#kept-copies)).
 - The modern build panel's background stays translucent at `SidebarOpacity` over the GPU map. Where the
   frame holds the map layer key, the panel writes one of two tint keys, and the presenter blends the
   panel's fill or well colour over the map there. The result is within 8 of 255 per channel of the

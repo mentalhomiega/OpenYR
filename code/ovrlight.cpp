@@ -20,6 +20,7 @@
 #include "bsurface.h"
 #include "dsurface.h"
 #include "globals.h"
+#include "keptcopy.h"
 #include "logic.h"
 #include "rules.h"
 #include "scenario.h"
@@ -120,6 +121,7 @@ void SpotLightClass::One_Time(void)
 
 	static bool _one_time = false;
 	if (!_one_time) {
+		Kept_Tables_Changed();
 		for (i = 0; i < SPOTLIGHT_SURFACE_COUNT; i++) {
 			if (SpotLightSurfaces[i] == NULL) {
 				SpotLightSurfaces[i] = new BSurface(256, 128, 1);
@@ -178,6 +180,7 @@ void SpotLightClass::Clear_All(void)
 		delete [] SpotLightColorTable;
 		SpotLightColorTable = NULL;
 	}
+	Kept_Tables_Changed();
 	for (int i = 0; i < SPOTLIGHT_SURFACE_COUNT + SPOTLIGHT_EXTRA_SURFACE_COUNT; i++) {
 		delete SpotLightSurfaces[i];
 		SpotLightSurfaces[i] = NULL;
