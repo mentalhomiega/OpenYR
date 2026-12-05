@@ -748,7 +748,7 @@ PRESENT_DIGEST frame 1234 present 56 hash 9c1f0a2b3d4e5f60 layer none
 - `hash` is a 64-bit FNV-1a hash over 8-byte words of every row of the visible frame, as the presenter receives it. A present that uploads nothing still hashes the frame. The UI overlay is not hashed.
 - `layer` is a hash of the map layer rows the presenter draws under the frame, as a zoomed view does. It is `none` when no layer is drawn.
 
-When no map layer is drawn and the frame's map area still holds the layer key, the present also logs `AUTOTEST present keyed N pixels without map layer`, with N the number of keyed pixels in that area. The presenter shows those pixels as magenta, so the line should not appear in a correct run. `tests/autotest/scripted-camera-zoom-present.txt` checks for it.
+When no map layer is drawn and the frame's map area still holds the layer key, the present also logs `AUTOTEST present keyed N pixels without map layer`, with N the number of keyed pixels in that area. The presenter shows those pixels as magenta, so the line should not appear in a correct run. After a zoom change drops the layer, a present before the next map draw shows the last map picture under the key (up to two seconds), so a slow first draw does not show magenta; that present logs `layer none` and no keyed line. `tests/autotest/scripted-camera-zoom-present.txt` checks for it.
 
 A present that the refresh interval skips is not logged. Set `FrameRateLimit=0` under `[Video]` in `RA2MD.INI` to log every present; the default follows the display's refresh rate.
 
