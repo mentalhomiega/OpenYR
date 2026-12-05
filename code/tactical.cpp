@@ -1130,6 +1130,20 @@ static void Note_Layer_Write(Rect const & rect)
 }
 
 
+static bool _NamingCellDraws = false;
+// The rectangles Note_Cell_Draw named in this background pass. Neighbouring cells redraw the same tiles.
+static std::vector<Rect> _CellDrawsNamed;
+
+
+void Note_Cell_Draw(Rect const & rect)
+{
+	if (_NamingCellDraws && rect.Is_Valid() && std::find(_CellDrawsNamed.begin(), _CellDrawsNamed.end(), rect) == _CellDrawsNamed.end()) {
+		_CellDrawsNamed.push_back(rect);
+		Note_Layer_Write(rect);
+	}
+}
+
+
 // Moves the tile layer's picture and planes by the pan without copying the picture, when the layer
 // can scroll; false means nothing moved. The rectangles are the kept part before and after the move.
 static bool Scroll_Tile_Layer(int xoffset, int yoffset, Rect const & destrect, Rect const & sourcerect)
@@ -1149,6 +1163,7 @@ static bool Scroll_Tile_Layer(int xoffset, int yoffset, Rect const & destrect, R
 // Names the rectangles the layer renderers of the background pass clip their draws to.
 void Tactical::Note_Layer_Writes(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
 {
+	_CellDrawsNamed.clear();
 	if (fullredraw) {
 		Note_Layer_Write(TacticalRect);
 		return;
@@ -2824,6 +2839,8 @@ void Tactical::Draw_Tile_Shadows(Rect const & area, Rect const & cliprect)
 /// <param name="cliprect">Not referenced; the tiles clip to the tactical rectangle.</param>
 void Tactical::Draw_Tiles(Cell const & cell, Rect const & cliprect)
 {
+	// The tiles below clip to the whole view, past the rectangle Note_Layer_Writes names for the cell, so each names its own.
+	_NamingCellDraws = true;
 	CellClass * basecell = &Map[cell];
 
 	Coord coord = Coord_Whole(Coord(cell));
@@ -2917,6 +2934,7 @@ void Tactical::Draw_Tiles(Cell const & cell, Rect const & cliprect)
 		x++;
 		y++;
 	}
+	_NamingCellDraws = false;
 }
 
 
