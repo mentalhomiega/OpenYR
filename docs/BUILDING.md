@@ -47,9 +47,9 @@ What this means for a player who comes from a 32-bit build:
 - **Saves.** A save made by a 32-bit build of the same save revision loads in the 64-bit build. A save holds each pointer as a four-byte
   identity ([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks each build loaded the other's save of a stock
   skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was saved.
-- **Movies.** The `x64` build plays no Bink movie. The game plays `.BIK` files through the player's own
-  `BINKW32.DLL`, which is a 32-bit library that a 64-bit process cannot load. The log then has
-  `BINK BINKW32.DLL not found; Bink movies cannot play`, and the game goes on without the movie.
+
+We play the Bink movies with our own decoder (`code/bink/`, ported from FFmpeg), so the game does not need
+the player's `BINKW32.DLL`, which is a 32-bit library that a 64-bit process could not load.
 
 The game thread rounds floating-point results toward zero for the whole run, as gamemd does. The 64-bit build does
 all its floating-point work in SSE registers and sets their rounding mode (MXCSR) at startup; the debug log's

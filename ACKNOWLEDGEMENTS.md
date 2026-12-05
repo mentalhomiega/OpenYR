@@ -63,6 +63,14 @@ Joshy, CnCVK, Fridge, obsidianus, Nuke, frg2089, weiyongxuan, dh381-1,
 Sovietianqi, 11EJDE11, RAZER and Chang_zhi, with help from tomsons26, CCHyper,
 thomassneddon, the Ares developers and the Phobos testers named in that file.
 
+## FFmpeg contributors
+
+OpenYR plays Bink movies with a decoder ported from [FFmpeg](https://ffmpeg.org),
+under LGPL-2.1-or-later: the Bink demuxer by Peter Ross and Daniel Verkamp, the
+Bink video decoder by Konstantin Shishkov and Peter Ross, and the Bink audio
+decoder by Peter Ross and Daniel Verkamp. The files in `code/bink/` that carry
+their code say so in their header.
+
 ## Artwork
 
 - [Kerbiter](https://github.com/Metadorius) — the OpenTS logo

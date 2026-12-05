@@ -16,14 +16,21 @@
 #include "_surface.h"
 #include "_xmouse.h"
 #include "audio/audioengine.h"
+#include "audio/audiomovieclock.h"
+#include "audio/audiostream.h"
+#include "bink/binkaudio.h"
+#include "bink/binkfile.h"
+#include "bink/binkrgb.h"
+#include "bink/binkvideo.h"
 #include "ccfile.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "dsurface.h"
-#include "gamedirs.h"
+#include "fnv.h"
 #include "globals.h"
 #include "goptions.h"
 #include "gscreen.h"
+#include "monotonic.h"
 #include "movieskip.h"
 #include "sdl/sdlwindow.h"
 #include "surface.h"
@@ -32,109 +39,190 @@
 #include "win.h"
 
 #include <algorithm>
+#include <chrono>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
-
-#ifdef _WIN32
 
 namespace
 {
 
-// The head of Bink's HBINK structure, which every Bink 1.x release lays out alike.
-struct BinkInfoType
-{
-	unsigned Width;
-	unsigned Height;
-	unsigned Frames;
-	unsigned FrameNum;
-	unsigned LastFrameNum;
-	unsigned FrameRate;
-	unsigned FrameRateDiv;
-};
+// How long a stop waits for the mixer to let go of the movie's stream.
+constexpr int STOP_WAIT_MS = 250;
 
-constexpr unsigned BINK_FROM_MEMORY = 0x04000000;
-constexpr unsigned BINK_SURFACE_555 = 9;
-constexpr unsigned BINK_SURFACE_565 = 10;
+// The clock the picture follows counts in milliseconds.
+constexpr unsigned CLOCK_RATE = 1000;
 
-typedef void * (__stdcall * BinkOpenFn)(char const * name, unsigned flags);
-typedef void (__stdcall * BinkCloseFn)(void * bink);
-typedef int (__stdcall * BinkStepFn)(void * bink);
-typedef int (__stdcall * BinkCopyFn)(void * bink, void * dest, int pitch, unsigned height, unsigned x, unsigned y, unsigned flags);
-typedef int (__stdcall * BinkSoundSystemFn)(void * open, unsigned param);
-typedef int (__stdcall * BinkVolumeFn)(void * bink, int volume);
-typedef int (__stdcall * BinkPauseFn)(void * bink, int pause);
-
-struct BinkApiType
-{
-	HMODULE Module = nullptr;
-	bool Tried = false;
-	bool Ready = false;
-	BinkOpenFn Open = nullptr;
-	BinkCloseFn Close = nullptr;
-	BinkStepFn DoFrame = nullptr;
-	BinkStepFn NextFrame = nullptr;
-	BinkStepFn Wait = nullptr;
-	BinkCopyFn CopyToBuffer = nullptr;
-	BinkSoundSystemFn SetSoundSystem = nullptr;
-	void * OpenDirectSound = nullptr;
-	BinkVolumeFn SetVolume = nullptr;
-	BinkPauseFn Pause = nullptr;
-};
-
-BinkApiType Api;
 bool Playing = false;
 
-template<typename T> bool Resolve(T & target, char const * name)
+
+// Decodes a movie's sound track into an engine stream. Fill runs on the feeder thread once the
+// stream is attached, and on the caller's thread before.
+class BinkAudioProducerClass : public AudioStreamProducerClass
 {
-	target = reinterpret_cast<T>(GetProcAddress(Api.Module, name));
-	return(target != nullptr);
-}
+	public:
+		bool Open(BinkFileClass const & file, int track) { return(Decoder.Open(file, track)); }
+		unsigned Rate(void) const { return(Decoder.Rate()); }
+		unsigned Channels(void) const { return(Decoder.Channels()); }
 
-bool Load_Api(void)
+		bool Fill(AudioStreamClass & stream) override
+		{
+			unsigned const channels = Decoder.Channels();
+			while (true) {
+				if (Used < Pending.size()) {
+					unsigned const frames = (unsigned)((Pending.size() - Used) / channels);
+					unsigned const written = stream.Ring.Write(Pending.data() + Used, frames);
+					Used += (std::size_t)written * channels;
+					if (written < frames) {
+						return(true);
+					}
+				}
+				Pending.clear();
+				Used = 0;
+				if (!Decoder.Decode_Next_Packet(Pending)) {
+					return(false);
+				}
+			}
+		}
+
+		void Close(void) override {}
+		unsigned Min_Ring_Frames(void) const override { return(1); }
+
+	private:
+		BinkAudioDecoderClass Decoder;
+		std::vector<std::int16_t> Pending;
+		std::size_t Used = 0;
+};
+
+
+// The movie's sound through the engine's mixer, and the clock the picture follows: the sound heard
+// so far, or the wall clock for a movie without sound or while its sound has run out.
+class MovieSoundClass
 {
-	if (Api.Tried) {
-		return(Api.Ready);
-	}
-	Api.Tried = true;
+	public:
+		~MovieSoundClass(void) { Stop(); }
 
-	std::string const beside = Data_Directory() + "BINKW32.DLL";
-	Api.Module = LoadLibraryA(beside.c_str());
-	if (Api.Module == nullptr) {
-		Api.Module = LoadLibraryA("BINKW32.DLL");
-	}
-	if (Api.Module == nullptr) {
-		DebugString("BINK BINKW32.DLL not found; Bink movies cannot play\n");
-		return(false);
-	}
+		// Starts the sound track. Returns false, leaving the movie silent, when there is nothing to play.
+		bool Start(BinkFileClass const & file, char const * name)
+		{
+			WallStart = Monotonic_Milliseconds();
+			if (!AudioEngine.Is_Available() || file.Audio_Track_Count() == 0) {
+				return(false);
+			}
+			if (!Producer.Open(file, 0)) {
+				DebugString("BINK %s: the sound track cannot be decoded\n", name);
+				return(false);
+			}
+			// The Movies slider and the master level apply in the mixer, so a movie at level zero, as in a
+			// scripted test, still follows its silent sound track.
+			DebugString("BINK %s: sound %u Hz, %u channels, movie level %.2f\n", name, Producer.Rate(), Producer.Channels(),
+				AudioEngine.Master_Gain() * AudioEngine.Group_Gain(AUDIO_GROUP_MOVIE));
+			Slot = AudioEngine.Acquire_Stream_Slot(&Stream);
+			if (Slot < 0) {
+				DebugString("BINK %s: no free stream for the sound track\n", name);
+				return(false);
+			}
+			unsigned const rate = Producer.Rate();
+			if (!Stream->Init(rate / 2, Producer.Channels(), rate)) {
+				Release();
+				return(false);
+			}
+			Stream->Reset();
+			unsigned const latency = (unsigned)((std::uint64_t)AudioEngine.Device_Latency_Frames() * rate / AUDIO_MIX_RATE);
+			Clock.Reset(rate, 0, latency, CLOCK_RATE);
+			Producer.Fill(*Stream);
+			if (!AudioEngine.Feeder_Ref().Attach((unsigned)Slot, Stream, &Producer)) {
+				Release();
+				return(false);
+			}
+			Attached = true;
+			Handle = AudioEngine.Events().Start_Stream(Stream, AUDIO_GROUP_MOVIE, 1.0f, 0.0f);
+			if (Handle.Is_Null()) {
+				Stop();
+				return(false);
+			}
+			return(true);
+		}
 
-	Api.Ready = Resolve(Api.Open, "_BinkOpen@8")
-		&& Resolve(Api.Close, "_BinkClose@4")
-		&& Resolve(Api.DoFrame, "_BinkDoFrame@4")
-		&& Resolve(Api.NextFrame, "_BinkNextFrame@4")
-		&& Resolve(Api.Wait, "_BinkWait@4")
-		&& Resolve(Api.CopyToBuffer, "_BinkCopyToBuffer@28")
-		&& Resolve(Api.SetSoundSystem, "_BinkSetSoundSystem@8")
-		&& Resolve(Api.OpenDirectSound, "_BinkOpenDirectSound@4")
-		&& Resolve(Api.SetVolume, "_BinkSetVolume@8")
-		&& Resolve(Api.Pause, "_BinkPause@8");
-	if (!Api.Ready) {
-		DebugString("BINK BINKW32.DLL lacks the functions the movie player needs\n");
-	}
-	return(Api.Ready);
-}
+		void Stop(void)
+		{
+			if (Attached) {
+				AudioEngine.Feeder_Ref().Detach((unsigned)Slot);
+				Attached = false;
+			}
+			if (!Handle.Is_Null()) {
+				AudioEngine.Events().Stop(Handle);
+				if (!AudioEngine.Wait_Finished(Handle, STOP_WAIT_MS)) {
+					DebugString("BINK movie voice did not stop in time\n");
+				}
+				Handle.Clear();
+			}
+			Release();
+		}
 
-}
+		void Pause(void)
+		{
+			if (Paused) {
+				return;
+			}
+			Paused = true;
+			PauseStart = Monotonic_Milliseconds();
+			if (!Handle.Is_Null()) {
+				AudioEngine.Events().Pause(Handle);
+				Clock.Pause();
+			}
+		}
 
+		void Resume(void)
+		{
+			if (!Paused) {
+				return;
+			}
+			Paused = false;
+			PausedFor += Monotonic_Milliseconds() - PauseStart;
+			if (!Handle.Is_Null()) {
+				Clock.Resume((unsigned long)Wall());
+				AudioEngine.Events().Resume(Handle);
+			}
+		}
 
-bool Bink_Is_Playing(void)
-{
-	return(Playing);
-}
+		// Milliseconds of the movie played.
+		std::int64_t Now(void)
+		{
+			if (Handle.Is_Null()) {
+				return(Wall() - PausedFor);
+			}
+			return((std::int64_t)Clock.Ticks(Stream->Frames_Consumed(), 0, (unsigned long)Wall()));
+		}
+
+	private:
+		std::int64_t Wall(void) const { return(Monotonic_Milliseconds() - WallStart); }
+
+		void Release(void)
+		{
+			if (Slot >= 0) {
+				AudioEngine.Release_Stream_Slot(Slot);
+				Slot = -1;
+				Stream = nullptr;
+			}
+		}
+
+		BinkAudioProducerClass Producer;
+		AudioMovieClockClass Clock;
+		AudioStreamClass * Stream = nullptr;
+		AudioHandle Handle;
+		int Slot = -1;
+		bool Attached = false;
+		bool Paused = false;
+		std::int64_t WallStart = 0;
+		std::int64_t PauseStart = 0;
+		std::int64_t PausedFor = 0;
+};
 
 
 // Reads the whole movie into data, logging when the file is there but cannot be read in full.
-static bool Load_Movie_Data(char const * name, std::vector<unsigned char> & data)
+bool Load_Movie_Data(char const * name, std::vector<unsigned char> & data)
 {
 	CCFileClass file(name);
 	if (!file.Is_Available()) {
@@ -148,78 +236,96 @@ static bool Load_Movie_Data(char const * name, std::vector<unsigned char> & data
 }
 
 
-// Opens the movie from memory and sets its volume. Returns null when Bink cannot open it.
-static void * Open_Movie(char const * name, std::vector<unsigned char> & data)
+BinkPixelFormatType Pixel_Format(Surface const & surface)
 {
-	// The Movies slider scales Bink's own output, on top of the master gain.
-	float const movie_level = AudioEngine.Master_Gain() * AudioEngine.Group_Gain(AUDIO_GROUP_MOVIE);
-	bool const sound = movie_level > 0.0f;
-	if (sound) {
-		Api.SetSoundSystem(Api.OpenDirectSound, 0);
+	if (surface.Bytes_Per_Pixel() == 4) {
+		return(BINK_PIXELS_XRGB8888);
 	}
-
-	void * bink = Api.Open(reinterpret_cast<char const *>(data.data()), BINK_FROM_MEMORY);
-	if (bink == nullptr) {
-		DebugString("BINK %s: not a movie Bink can open\n", name);
-		return(nullptr);
-	}
-
-	BinkInfoType const * info = static_cast<BinkInfoType const *>(bink);
-	int const width = (int)info->Width;
-	int const height = (int)info->Height;
-	DebugString("BINK %s: %dx%d, %u frames at %u/%u\n", name, width, height, info->Frames, info->FrameRate, info->FrameRateDiv);
-	Api.SetVolume(bink, sound ? (int)(32768.0f * movie_level) : 0);
-	DebugString("BINK %s: movie level %.2f\n", name, movie_level);
-	return(bink);
+	return((DSurface::Get_Primary_Color_Mode() == COLORMODE_555) ? BINK_PIXELS_555 : BINK_PIXELS_565);
 }
 
 
-// Decodes and shows frames until the movie ends or the player skips it, pausing while the game is out of focus.
-static void Play_Frames(void * bink, Surface * draw, Rect const & area, Rect const & source, unsigned format)
+// A hash of the visible part of the Y, U and V planes, which tests compare with the hash of the same frame
+// decoded elsewhere.
+std::uint32_t Picture_Hash(BinkFileClass const & file, BinkVideoDecoderClass const & video)
 {
-	BinkInfoType const * info = static_cast<BinkInfoType const *>(bink);
-	bool paused = false;
-	while (true) {
+	std::uint32_t hash = FNV_BASIS;
+	for (int plane = BINK_PLANE_Y; plane <= BINK_PLANE_V; plane++) {
+		int const shift = plane == BINK_PLANE_Y ? 0 : 1;
+		int const width = (file.Width() + shift) >> shift;
+		int const height = (file.Height() + shift) >> shift;
+		for (int row = 0; row < height; row++) {
+			hash = Fnv_Add_Bytes(hash, video.Plane((BinkPlaneType)plane) + (std::ptrdiff_t)row * video.Stride((BinkPlaneType)plane), width);
+		}
+	}
+	return(hash);
+}
+
+
+std::int64_t Frame_Time(BinkFileClass const & file, int frame)
+{
+	return((std::int64_t)frame * CLOCK_RATE * file.Rate_Denominator() / file.Rate_Numerator());
+}
+
+
+// Decodes and shows frames on time until the movie ends or the player skips it, pausing while the game
+// is out of focus. A frame that is already late when the next one is due is decoded but not shown.
+void Play_Frames(char const * name, BinkFileClass const & file, BinkVideoDecoderClass & video, MovieSoundClass & sound, Surface * draw, Rect const & area, Rect const & source)
+{
+	BinkPixelFormatType const format = Pixel_Format(*draw);
+	int const frames = file.Frame_Count();
+	int frame = 0;
+	while (frame < frames) {
 		Main_Window_Pump_Events();
 		if (MovieSkip::Idle() || UIScript_Fullscreen_Tick()) {
 			break;
 		}
 
 		if (!GameInFocus) {
-			if (!paused) {
-				Api.Pause(bink, 1);
-				paused = true;
-			}
-			Sleep(33);
+			sound.Pause();
+			std::this_thread::sleep_for(std::chrono::milliseconds(33));
 			continue;
 		}
-		if (paused) {
-			Api.Pause(bink, 0);
-			paused = false;
-		}
+		sound.Resume();
 
-		if (Api.Wait(bink) != 0) {
-			Sleep(1);
+		std::int64_t const now = sound.Now();
+		if (now < Frame_Time(file, frame)) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
 			continue;
 		}
 
-		Api.DoFrame(bink);
+		if (!video.Decode_Next_Frame()) {
+			DebugString("BINK frame %d could not be decoded\n", frame);
+		}
+		frame++;
+		if (frame < frames && now >= Frame_Time(file, frame)) {
+			continue;
+		}
+
 		{
 			SurfaceLock const lock(*draw);
 			if (lock.Is_Valid()) {
-				Api.CopyToBuffer(bink, lock.As<void>(), draw->Stride(), (unsigned)draw->Get_Height(), 0, 0, format);
+				Bink_Copy_Picture(video, file.Width(), file.Height(), lock.As<void>(), draw->Stride(), format);
 			}
 		}
-
 		VisibleSurface->Blit_From(area, *draw, source);
 		MovieSkip::Draw_Overlay(*VisibleSurface, area);
 		Video_Present_If_Dirty();
-
-		if (info->FrameNum + 1 >= info->Frames) {
-			break;
-		}
-		Api.NextFrame(bink);
 	}
+
+	if (frame < frames) {
+		DebugString("BINK %s: skipped\n", name);
+	} else {
+		DebugString("BINK %s: ended after %d frames, picture hash %08x\n", name, frames, Picture_Hash(file, video));
+	}
+}
+
+}
+
+
+bool Bink_Is_Playing(void)
+{
+	return(Playing);
 }
 
 
@@ -227,11 +333,12 @@ static void Play_Frames(void * bink, Surface * draw, Rect const & area, Rect con
 /// Plays a Bink (.BIK) movie from the game's files, returning when it ends or the player skips it.
 /// The movie is shown the way the VQA movies are: centered, or stretched to the screen when movie
 /// stretching is on. A movie larger than the screen is cropped to its middle unless it is stretched.
-/// It plays silently while the engine's master volume is zero, as in a scripted test.
+/// Its sound plays through the engine's mixer in the Movies group, and the picture keeps time with it.
 /// </summary>
+/// <returns>false when nothing could be played: the movie is missing or is not a Bink 1 movie.</returns>
 bool Bink_Play(char const * name)
 {
-	if (Playing || !Load_Api()) {
+	if (Playing) {
 		return(false);
 	}
 
@@ -240,27 +347,23 @@ bool Bink_Play(char const * name)
 		return(false);
 	}
 
-	void * bink = Open_Movie(name, data);
-	if (bink == nullptr) {
+	BinkFileClass file;
+	if (!file.Open(std::move(data))) {
+		DebugString("BINK %s: not a movie we can play (%s)\n", name, file.Error().c_str());
 		return(false);
 	}
+	int const width = file.Width();
+	int const height = file.Height();
+	DebugString("BINK %s: %dx%d, %d frames at %u/%u\n", name, width, height, file.Frame_Count(), file.Rate_Numerator(), file.Rate_Denominator());
 
-	BinkInfoType const * info = static_cast<BinkInfoType const *>(bink);
-	int const width = (int)info->Width;
-	int const height = (int)info->Height;
+	BinkVideoDecoderClass video;
+	video.Open(file);
 
 	HiddenSurface->Fill(0);
 	Update_Visible_Surface(HiddenSurface);
 
-	if (width <= 0 || height <= 0) {
-		DebugString("BINK %s: the movie has no picture\n", name);
-		Api.Close(bink);
-		return(false);
-	}
-
-	// Bink writes the whole frame into the buffer it is given and does not clip it. A movie that fits
-	// the hidden surface is decoded into it. A larger one, such as an 800x600 movie at 640x480, is
-	// decoded into a surface of its own size.
+	// A movie that fits the hidden surface is drawn into it. A larger one, such as an 800x600 movie at
+	// 640x480, is drawn into a surface of its own size.
 	Surface * draw = HiddenSurface;
 	std::optional<DSurface> frame;
 	if (width > draw->Get_Width() || height > draw->Get_Height()) {
@@ -284,32 +387,18 @@ bool Bink_Play(char const * name)
 		DebugString("Stretching movie %dx%d -> %dx%d\n", width, height, area.Width, area.Height);
 	}
 
-	unsigned const format = (DSurface::Get_Primary_Color_Mode() == COLORMODE_555) ? BINK_SURFACE_555 : BINK_SURFACE_565;
-
 	Playing = true;
 	Hide_Mouse();
 	Keyboard->Clear();
 
-	Play_Frames(bink, draw, area, source, format);
+	{
+		MovieSoundClass sound;
+		sound.Start(file, name);
+		Play_Frames(name, file, video, sound, draw, area, source);
+	}
 
-	Api.Close(bink);
 	Playing = false;
 	Show_Mouse();
 	Keyboard->Clear();
 	return(true);
 }
-
-#else
-
-bool Bink_Is_Playing(void)
-{
-	return(false);
-}
-
-
-bool Bink_Play(char const *)
-{
-	return(false);
-}
-
-#endif
