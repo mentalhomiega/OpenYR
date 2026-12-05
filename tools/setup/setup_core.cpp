@@ -41,7 +41,7 @@ enum class KindType
 };
 
 /*
- * The files of a package that an install copies: the engine and its launcher, its interface, the
+ * The files of a package that an install copies: the engine, its launcher and its content list, its interface, the
  * licences and the notes, and the CnCNet setup script. The Play scripts and README are left out,
  * because they assume the package sits next to Yuri's Revenge. Settings under user\ are copied
  * only when missing.
@@ -51,6 +51,7 @@ KindType Classify(std::wstring const & name)
 	static wchar_t const * const Programs[] = {
 		L"Game.exe",
 		L"OpenYR.exe",
+		L"content.ini",
 		L"Language.dll",
 		L"LICENSE.md",
 		L"TESTERS.md",
