@@ -714,6 +714,8 @@ effect. `tests/autotest/lobby-modes-mo.txt` takes pictures of the lobby with Men
 how to make the mod folder. The unit test `lobbymodes` checks the reading, forced options, launch keys, overlay order
 and merge of declaration text written for it.
 
+`tests/autotest/menu-multiplayer-modern.txt` and `menu-multiplayer-classic.txt` walk the title menu's Multiplayer entry in each menu style (the menu, the CnCNet page, Network, Back), with a `ui shot` of each; `menu-multiplayer-keys.txt` does the same from the keyboard. Run them at 1920x1080 and at 3840x2160 for the screenshots.
+
 `tests/autotest/map-picker.txt` opens the map picker from the skirmish lobby, searches, filters by player count, orders by players, walks the list with the keys and picks a map with Enter, with a `ui shot` after each step. `tests/autotest/cncnet-room-ui.txt` opens the same picker from a hosted CnCNet room; its header gives the stand-in command. `tests/autotest/cncnet-room-screens.txt` walks the CnCNet game list, a guest room and a hosted room with a ready guest bot, picks a player for Kick Player and opens the picker, with a `ui shot` at each step. A `ui set` step with only a text box's id empties the box.
 
 ## Solo skirmish

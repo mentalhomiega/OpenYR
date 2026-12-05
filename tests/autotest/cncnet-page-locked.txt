@@ -2,6 +2,8 @@
 ; the folder and says it cannot be written, and Create copy stays disabled.
 ui waitfor backdrop
 ui wait 2000
+ui press Multiplayer
+ui wait 1500
 ui press CnCNet
 ui wait 2500
 ui shot cncnet-locked

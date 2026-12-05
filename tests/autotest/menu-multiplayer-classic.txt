@@ -1,0 +1,27 @@
+; The title menu's Multiplayer entry in the classic menu style: opens the Multiplayer menu, opens CnCNet and returns, opens
+; Network and leaves it, and returns to the title menu with Back. A screenshot of each menu goes to the autotest
+; Screenshots folder; run it at 1920x1080 and again at 3840x2160 for the sizes we check.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/menu-multiplayer-classic.txt -Menus -MenuStyle Classic -Width 1920 -Height 1080 -Seconds 120 -Filter "UISCRIPT [a-z]|no such|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui shot menu-main-classic
+ui press Multiplayer
+ui wait 1500
+ui shot menu-multiplayer-classic
+ui press CnCNet
+ui wait 2500
+ui shot menu-multiplayer-cncnet-classic
+ui press OK
+ui wait 1500
+ui shot menu-multiplayer-again-classic
+ui press Network
+ui wait 2500
+ui shot menu-multiplayer-network-classic
+ui press Cancel
+ui wait 1500
+ui press Multiplayer
+ui wait 1500
+ui press Main Menu
+ui wait 1500
+ui shot menu-main-back-classic
+ui quit

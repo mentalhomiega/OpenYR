@@ -8,6 +8,8 @@
 ; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
 ui waitfor backdrop
 ui wait 2000
+ui press Multiplayer
+ui wait 1500
 ui press CnCNet (experimental)
 ui wait 10000
 ui shot live-host-lobby

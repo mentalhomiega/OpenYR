@@ -3228,6 +3228,7 @@ static int const MENU_PLAY_MOVIES = 105;
 static int const MENU_CNCNET = 106;
 static int const MENU_CNCNET_LOBBY = 107;
 static int const MENU_REPLAYS = 108;
+static int const MENU_MULTIPLAYER = 109;
 
 
 // The button that leaves a sub-menu: Yuri's Revenge's "Main Menu", or "Back" in the modern style.
@@ -3319,6 +3320,47 @@ static int Single_Player_Menu(void)
 }
 
 
+// The Multiplayer menu holds every way into a game with other players: the built-in CnCNet lobby, the CnCNet client page and a
+// local network game. It returns the selection Select_Game acts on, MENU_BACK to show the main menu again, or SEL_NONE after
+// a message button to show this menu again.
+static int Multiplayer_Menu(void)
+{
+	while (true) {
+		UIMenuState menu;
+		menu.Kind = UI_MENU_TITLE_MULTIPLAYER;
+		menu.Title = StringTable.Find_UTF8("GUI:Multiplayer", "Multiplayer");
+		if (UI_CnCNet_Lobby_Enabled()) {
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNetLobby", "CnCNet (experimental)"), MENU_CNCNET_LOBBY, true});
+		}
+		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNet", "CnCNet"), MENU_CNCNET, true});
+		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:Network", "Network", MENU_NETWORK, true);
+		menu.Items.push_back(Back_Item());
+		Show_Title_Badges(menu);
+		UI_Menu_Place(menu);
+
+		int choice = UI_Menu_Dialog(menu, MENU_BACK);
+		if (choice == MENU_NETWORK) {
+			choice = Button_Choice(UI_BUTTON_NETWORK, "TXT_NETWORKBUTTON_MSG", choice);
+		}
+		if (choice == MENU_CNCNET_LOBBY) {
+			// The lobby returns to this menu.
+			UI_CnCNet_Lobby_Dialog();
+			continue;
+		}
+		if (choice == MENU_CNCNET) {
+			// Starting CnCNet from its page ends this game, as Exit Game does; leaving the page returns to this menu.
+			if (UI_CNCNet_Dialog()) {
+				return(SEL_EXIT);
+			}
+			continue;
+		}
+		if (choice != SEL_NONE) {
+			return(choice);
+		}
+	}
+}
+
+
 static int Movies_Menu(void)
 {
 	while (true) {
@@ -3360,15 +3402,6 @@ static int Menu_Selection(int choice)
 {
 	switch (choice) {
 		case MENU_BACK:
-			return(SEL_NONE);
-
-		// Starting CnCNet from its page ends this game, as Exit Game does.
-		case MENU_CNCNET:
-			return(UI_CNCNet_Dialog() ? SEL_EXIT : SEL_NONE);
-
-		// The built-in lobby opens straight from the main menu and returns to it.
-		case MENU_CNCNET_LOBBY:
-			UI_CnCNet_Lobby_Dialog();
 			return(SEL_NONE);
 
 		case MENU_REPLAYS:
@@ -3435,11 +3468,7 @@ int Main_Menu(unsigned int timeout)
 		menu.Kind = UI_MENU_MAIN;
 		menu.Title = StringTable.Find_UTF8("GUI:MainMenu", "Main Menu");
 		Add_Button(menu, UI_BUTTON_SINGLE_PLAYER, "GUI:SinglePlayer", "Single Player", MENU_SINGLE_PLAYER, true);
-		if (UI_CnCNet_Lobby_Enabled()) {
-			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNetLobby", "CnCNet (experimental)"), MENU_CNCNET_LOBBY, true});
-		}
-		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNet", "CnCNet"), MENU_CNCNET, true});
-		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:Network", "Network", MENU_NETWORK, true);
+		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Multiplayer", "Multiplayer"), MENU_MULTIPLAYER, true});
 		if (!Options.IsClassicMenus) {
 			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Replays", "Replays"), MENU_REPLAYS, true});
 		}
@@ -3463,8 +3492,8 @@ int Main_Menu(unsigned int timeout)
 			if (choice == MENU_SINGLE_PLAYER) {
 				choice = Single_Player_Menu();
 			}
-		} else if (choice == MENU_NETWORK) {
-			choice = Button_Choice(UI_BUTTON_NETWORK, "TXT_NETWORKBUTTON_MSG", choice);
+		} else if (choice == MENU_MULTIPLAYER) {
+			choice = Multiplayer_Menu();
 		} else if (choice == MENU_MOVIES) {
 			choice = Button_Choice(UI_BUTTON_MOVIES_AND_CREDITS, "TXT_MOVIESANDCREDITSBUTTON_MSG", choice);
 			if (choice == MENU_MOVIES) {

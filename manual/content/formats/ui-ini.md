@@ -48,7 +48,7 @@ Write a color as three numbers from 0 to 255 for red, green and blue, separated 
 | Key | Menu | Button |
 | --- | --- | --- |
 | `SinglePlayerButton` | Main | Single Player |
-| `NetworkButton` | Main | Network |
+| `NetworkButton` | Multiplayer | Network |
 | `MoviesAndCreditsButton` | Main | Movies & Credits |
 | `CampaignButton` | Single Player | New Campaign |
 | `SkirmishButton` | Single Player | Skirmish |

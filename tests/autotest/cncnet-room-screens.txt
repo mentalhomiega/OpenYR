@@ -6,6 +6,8 @@
 ui theme yuri
 ui waitfor backdrop
 ui wait 2000
+ui press Multiplayer
+ui wait 1500
 ui press CnCNet
 ui wait 2500
 ui press Online lobby

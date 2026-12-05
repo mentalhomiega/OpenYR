@@ -3,6 +3,8 @@
 ; the settings name, a scratch folder, so the real install is not used and nothing else is written.
 ui waitfor backdrop
 ui wait 2000
+ui press Multiplayer
+ui wait 1500
 ui press CnCNet
 ui wait 2500
 ui shot cncnet-none

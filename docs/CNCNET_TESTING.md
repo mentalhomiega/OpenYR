@@ -7,15 +7,15 @@ This page covers how the CnCNet client starts OpenYR's `Game.exe`, what our buil
 - The client starts the executable named by `GameExecutableNames` with `-SPAWN`, followed by `ExtraCommandLineParams`. Our `Game.exe` reads the `SPAWN.INI` the client writes and plays the match it describes.
 - Our build needs no injected DLL. Ares, Phobos and the CnCNet spawner DLL are not needed for the options and modes below. [What Ares and Phobos give the setup](#what-ares-and-phobos-give-the-setup) lists each thing they provide.
 - Some lobby options and modes do not work in our build. Testers avoid them; see [Lobby options](#lobby-options) and [Game modes](#game-modes).
-- The main menu's CnCNet (experimental) entry is a lobby built into the game and needs no client. The play-test notes describe it. This page covers the CnCNet entry, which starts the client.
-- The main path is the CnCNet page in our main menu. It makes a separate copy of the client folder with the edits below, keeps the copy up to date, and can start the client from it. Testers do not edit INI files by hand.
+- The CnCNet (experimental) entry of the main menu's Multiplayer menu is a lobby built into the game and needs no client. The play-test notes describe it. This page covers the CnCNet entry, which starts the client.
+- The main path is the CnCNet page, reached from the main menu's Multiplayer entry. It makes a separate copy of the client folder with the edits below, keeps the copy up to date, and can start the client from it. Testers do not edit INI files by hand.
 - `scripts/cncnet_tester_setup.ps1` makes the same copy from a script. It is the fallback when the page cannot be used.
 
 ## Setting up a separate copy
 
 ### The CnCNet page
 
-Open the main menu and choose CnCNet. The page uses the install and the copy folder it remembers. Without a remembered install, it looks for one in this order: the `installpath` value under `HKLM\SOFTWARE\Westwood\Yuri's Revenge`, which the stock installer writes; the folder that holds the running `Game.exe`; and that folder's parent. A folder counts as an install when it holds `Resources\ClientDefinitions.ini` and `CnCNetYRLauncher.exe`. Choose folder... picks another install.
+Open the main menu, choose Multiplayer, then CnCNet. The page uses the install and the copy folder it remembers. Without a remembered install, it looks for one in this order: the `installpath` value under `HKLM\SOFTWARE\Westwood\Yuri's Revenge`, which the stock installer writes; the folder that holds the running `Game.exe`; and that folder's parent. A folder counts as an install when it holds `Resources\ClientDefinitions.ini` and `CnCNetYRLauncher.exe`. Choose folder... picks another install.
 
 The copy goes to a destination folder, shown on the page's OpenYR copy line. Without a remembered destination, the default is:
 

@@ -565,6 +565,12 @@ body.titlemenu #backdrop #reveal
 	margin: -183dp 0 0 7%;
 }
 
+body.titlemenu.count-3 #backdrop #reveal
+{
+	height: 222dp;
+	margin-top: -111dp;
+}
+
 body.titlemenu.count-4 #backdrop #reveal
 {
 	height: 270dp;

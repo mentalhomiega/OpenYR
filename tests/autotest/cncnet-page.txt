@@ -5,6 +5,8 @@
 ; The shot is written as cncnet-page.tga in the autotest Screenshots folder.
 ui waitfor backdrop
 ui wait 2000
+ui press Multiplayer
+ui wait 1500
 ui press CnCNet
 ui wait 2500
 ui shot cncnet-page

@@ -1,0 +1,23 @@
+; The Multiplayer menu from the keyboard: Escape returns to the title menu, Tab and Return open an entry (the CnCNet page), and Escape
+; from that page returns to the Multiplayer menu, where Back returns to the title menu.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/menu-multiplayer-keys.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 120 -Filter "UISCRIPT [a-z]|no such|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui key escape
+ui wait 1500
+ui press Multiplayer
+ui wait 1500
+ui key tab
+ui key tab
+ui key return
+ui wait 2500
+ui shot menu-multiplayer-keys-opened
+ui key escape
+ui wait 1500
+ui press Back
+ui wait 1500
+ui press Options
+ui wait 1500
+ui quit
