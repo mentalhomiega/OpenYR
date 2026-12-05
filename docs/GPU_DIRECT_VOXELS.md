@@ -978,9 +978,8 @@ views (117 to 123 and 194 to 220). `present.gputime` moves more than that betwee
 - **The main thread.** At the 4K view a pass spends about 0.22 ms in `GpuVoxel_Submit` (the layers of 384 parts,
   their lighting rows and their slots), 0.09 ms ordering 1,400 blits and 0.21 ms submitting the draws. The work in
   `GpuVoxel_Submit` is the same in every picture of a still scene and could be kept from one pass to the next.
-- **One draw for a run of voxel blits.** Each voxel blit is still a draw of its own, 410 a picture here. The blit's
-  values would have to reach the fragment shader as varyings, and a shadow would need its own depth slice in place of
-  its stencil value.
+- **One draw for a run of voxel blits.** Each voxel blit was a draw of its own, 410 a picture here. "Shared draws for
+  voxel blits" below gathers them: about 90 a picture.
 - **Layers that change in every picture.** A layer that turns or animates in every pass is drawn from its whole
   walk at scale 1. Since "An exact cull" that walk is without its hidden voxels. The intro's layer of 491,225 voxels
   is on screen only in the opening scene, which a 3840x2160 screen draws at scale 2, as faces.
@@ -1116,8 +1115,42 @@ scene walks to make its sets, and the room its walks take in the model store.
   finding their visible sets. A part whose pieces all stand still could keep its depths and sets as well.
 - **Parts drawn larger than a pixel a voxel** are drawn from their whole walks. Asking for more neighbours than seven
   would cover them, at the price of a thicker shell.
-- The items of "Cost at a 4K view" other than the cull: the 2560x1440 view at scale 2, one draw for a run of voxel
-  blits, and `present.gputime`.
+- The items of "Cost at a 4K view" other than the cull: the 2560x1440 view at scale 2 and `present.gputime`. A run
+  of voxel blits now shares draws ("Shared draws for voxel blits").
+
+### Shared draws for voxel blits (done)
+
+**State.** Built on branch `perf-gpu-b1`, key `GpuVoxelBatching` (default `yes`). On the ETOTAL intro at a 3840x2160 map
+view a pass submitted about 410 draw calls for its 700 voxel layers; it now submits about 90, with the same picture.
+@NUMBERS@
+
+**What a draw holds.** `vs_voxelscene.sc` takes the rows of up to 64 layers (it took eight) and finds a vertex's layer
+by halving, and `fs_voxelscene.sc` reads the blit of a fragment's layer from that layer's own four rows of `u_vblit`.
+So the layers of one draw no longer have to belong to one blit. `GpuVoxel_Queue_Direct` (`code/gpumapvoxel.cpp`) adds
+a blit's layers to one of seven open draws, and `GpuVoxel_Flush_Direct` submits an open draw. An open draw is
+submitted on its own when it holds 64 layers, when its vertices would pass 2^24 (the shader compares vertex numbers as
+floats), or when a blit with another render state, blend or stencil value joins it.
+
+**Which blits share a draw** (`Submit_Draws` in `code/gpumap.cpp`). Only blits that follow each other in the pass's
+draw order share one; a quad, a translucent or cloaked voxel blit, a depth reset or the end of the pass submits what
+is open. A blit drawn at a scale above 1 from its faces is still a draw of its own.
+
+- **Objects** (copies) go into one open draw. Each keeps its own depth slice, so the nearer voxel wins whatever the
+  order inside the draw.
+- **Shadows** go into six open draws. A shadow joins the first of them in which it overlaps no other shadow's
+  rectangle, and takes that draw's stencil value. Shadows with one stencil value darken a pixel once between them,
+  which is what each does alone when they do not overlap. A shadow that overlaps one in every open draw submits the
+  oldest draw and starts a new one with the next stencil value. Darkening a pixel twice gives the same colour in
+  either order, so the six draws go out in any order at the end of the run. A run of objects that follows a run of
+  shadows, or the other way round, submits the first run before it starts.
+- **The shadow mask** of `ShadowStacking=no` draws every voxel shadow with one state and no stencil, so all of them
+  share draws.
+
+**Checks.** The autotest step `gpubatchcheck` ([AUTOTEST.md](AUTOTEST.md)) holds the game while the GPU draws the
+scene twice, the second time with every voxel blit in draws of its own, and its `GPU_BATCH` line counts the pixels in
+which the two pictures differ. `tests/autotest/gpu-voxel-batch.txt` runs it on 150 tanks with six Kirovs over them. A
+build whose shadow draws took overlapping shadows gave about 39,000 differing pixels a pass on ETOTAL; this build
+gives 0 at seven frames of it.
 
 ## Risks and open questions
 
@@ -1255,6 +1288,7 @@ removed in stage 8; the game ignores it in an existing `RA2MD.INI`.
 | `GpuVoxelVisibleSets` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. At scale 1 a layer that keeps its projection is drawn from the voxels of its walk that show; the picture is the same |
 | `GpuVoxelCull` | `yes`, `no` | `yes` | Added with the cost work and made exact after it ("An exact cull"): a developer key with no row. At scale 1 a layer is drawn without the voxels whose seven neighbours toward the viewer cover them; the picture is the same |
 | `GpuBlitGrouping` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. A pass with voxel parts draws the blits of one program and state together where the picture allows |
+| `GpuVoxelBatching` | `yes`, `no` | `yes` | Added with "Shared draws for voxel blits": a developer key with no row. Voxel blits that follow each other in a pass share draw calls; the picture is the same |
 | `GpuVoxelSmoothTilt` | `yes`, `no` | `no` | Later |
 | `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini`, and per type in `artmd.ini` | `Row`, `Voxel` | `Row` | Later mod key: the row test as now, or the per-voxel footprint depth. A mod sets it because its `ZFudge*` values decide whether `Voxel` looks right |
 

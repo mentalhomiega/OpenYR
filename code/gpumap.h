@@ -126,6 +126,16 @@ bool GpuMap_Supported(void);
 // where that leaves the picture unchanged, instead of in the order they were recorded.
 void GpuMap_Set_Blit_Grouping(bool group);
 
+// With batch (GpuVoxelBatching=yes), the voxel blits of a pass that follow each other and take the same render state
+// go out in shared draw calls, with the same picture: copies together, and each shadow with shadows it does not overlap.
+void GpuMap_Set_Voxel_Batching(bool batch);
+
+// Starts the batch check: the next pass the GPU draws is read back, the pass after it is drawn with every voxel blit
+// in draws of its own and read back too, and a GPU_BATCH line logs the pixels in which the two pictures differ. The
+// caller keeps the scene as it is until GpuMap_Batch_Check_Pending() is false; the autotest step gpubatchcheck does.
+void GpuMap_Check_Batching(void);
+bool GpuMap_Batch_Check_Pending(void);
+
 // Logs one GPU_DRAWS line for the pass the GPU drew last: its blits, the draw calls its quads took, and the layers,
 // draw calls and vertices of its voxel parts, with the layers drawn from a visible set and those drawn without their
 // hidden voxels.

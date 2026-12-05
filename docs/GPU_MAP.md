@@ -179,6 +179,7 @@ lines in the file.
 | `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
 | `GpuVoxelCull` | `yes` | With `GpuVoxels`, a voxel object drawn at one target pixel a map pixel is drawn without the voxels that those in front of them cover, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done). |
 | `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
+| `GpuVoxelBatching` | `yes` | With `GpuVoxels`, voxel blits that follow each other in a pass share draw calls: objects together, and each shadow with shadows it does not overlap. The picture is the same. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#shared-draws-for-voxel-blits-done). |
 | `GpuKeptFrames` | `yes` | A pass takes a shape frame in registered memory from the atlas without comparing it with its source, compressed or not ([Kept copies](#kept-copies)). `no` compares each compressed frame once per pass and copies each uncompressed one into the pass. The picture is the same. No row on the Graphics page. |
 
 ## Limits
