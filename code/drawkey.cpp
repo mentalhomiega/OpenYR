@@ -48,16 +48,31 @@
 
 namespace {
 
-// One recorded blit without the places of its data in the pass's arenas, which differ from pass to pass. Source
-// names what is drawn and Place where and at what depth.
+// The values of one recorded blit that the check compares, without the places of its data in the pass's arenas,
+// which differ from pass to pass. The values from KEY_PLACE_FIRST on say where and at what depth it is drawn; the
+// others say what is drawn.
+enum KeyField
+{
+	KEY_KIND, KEY_ZREAD, KEY_TRANSLATOR, KEY_ALPHA_REMAP, KEY_MASK, KEY_WIDTH, KEY_HEIGHT, KEY_ALPHA_LEVEL, KEY_COLOUR, KEY_BRIGHTEN, KEY_LINE,
+	KEY_LINE_KIND, KEY_FADE, KEY_FLAGS, KEY_PREDATOR, KEY_Z_NUMERATOR, KEY_Z_DENOMINATOR, KEY_Z_WRAP, KEY_TINT, KEY_PICTURE, KEY_Z_SHAPE,
+	KEY_VOXEL_AREA, KEY_VOXEL_SHIFT, KEY_VOXEL_OFFSET, KEY_VOXEL_PIECES, KEY_VOXEL_DEST,
+	KEY_PLACE_FIRST,
+	KEY_X = KEY_PLACE_FIRST, KEY_Y, KEY_Z_FIRST, KEY_Z_FRACTION,
+	KEY_FIELD_COUNT
+};
+
+char const * const KEY_FIELD_NAMES[KEY_FIELD_COUNT] = {
+	"blit kind", "depth test", "translator", "lighting remap", "mask", "width", "height", "alpha level", "fill colour", "spot light", "line",
+	"line kind", "fade", "flags", "predator offset", "depth numerator", "depth denominator", "depth wrap", "tint", "picture", "depth shape",
+	"voxel area", "voxel shift", "voxel offset", "voxel pieces", "voxel piece place",
+	"x", "y", "depth", "depth fraction"
+};
+
 struct KeyBlit
 {
-	std::uint64_t Source;
-	std::uint64_t Place;
-	// Parts of Source, to name what differs: the translator and lighting remap, and the picture.
-	std::uint64_t Tables;
-	std::uint64_t Picture;
+	std::uint64_t Fields[KEY_FIELD_COUNT];
 };
+
 
 // What an object drew in the pass before, with the key it had then: its own bytes and the values Outside_Of gathers.
 struct KeyRecord
@@ -269,64 +284,76 @@ std::uint64_t Bytes_Hash(void const * data, std::size_t length)
 
 KeyBlit Blit_Of(GpuDrawList const & list, GpuBlit const & blit)
 {
-	std::uint64_t source = FNV64_BASIS;
-	source = Add(source, (int)blit.Desc.Kind);
-	source = Add(source, blit.Desc.ZRead);
-	source = Add(source, blit.Desc.Translator);
-	source = Add(source, blit.Desc.AlphaRemap);
-	source = Add(source, blit.Desc.Mask);
-	std::uint64_t const tables = source;
-	source = Add(source, blit.Width);
-	source = Add(source, blit.Height);
-	source = Add(source, blit.AlphaLevel);
-	source = Add(source, blit.Colour);
-	source = Add(source, blit.Brighten);
-	source = Add(source, blit.Line);
-	source = Add(source, (int)blit.LineKind);
-	source = Add(source, blit.Fade);
-	source = Add(source, blit.NoPixels);
-	source = Add(source, blit.Cloaked);
-	source = Add(source, blit.Predator);
-	source = Add(source, blit.ZNumerator);
-	source = Add(source, blit.ZDenominator);
-	source = Add(source, blit.ZWrap);
+	KeyBlit key = {};
+	std::uint64_t * const f = key.Fields;
+	f[KEY_KIND] = (std::uint64_t)blit.Desc.Kind;
+	f[KEY_ZREAD] = blit.Desc.ZRead;
+	f[KEY_TRANSLATOR] = (std::uint64_t)(std::uintptr_t)blit.Desc.Translator;
+	f[KEY_ALPHA_REMAP] = (std::uint64_t)(std::uintptr_t)blit.Desc.AlphaRemap;
+	f[KEY_MASK] = blit.Desc.Mask;
+	f[KEY_WIDTH] = (std::uint64_t)blit.Width;
+	f[KEY_HEIGHT] = (std::uint64_t)blit.Height;
+	f[KEY_ALPHA_LEVEL] = (std::uint64_t)blit.AlphaLevel;
+	f[KEY_COLOUR] = (std::uint64_t)blit.Colour;
+	f[KEY_BRIGHTEN] = (std::uint64_t)blit.Brighten;
+	f[KEY_LINE] = (std::uint64_t)blit.Line;
+	f[KEY_LINE_KIND] = (std::uint64_t)blit.LineKind;
+	f[KEY_FADE] = (std::uint64_t)blit.Fade;
+	f[KEY_FLAGS] = (std::uint64_t)((blit.NoPixels ? 1 : 0) | (blit.Cloaked ? 2 : 0));
+	f[KEY_PREDATOR] = (std::uint64_t)blit.Predator;
+	f[KEY_Z_NUMERATOR] = (std::uint64_t)blit.ZNumerator;
+	f[KEY_Z_DENOMINATOR] = (std::uint64_t)blit.ZDenominator;
+	f[KEY_Z_WRAP] = (std::uint64_t)blit.ZWrap;
 	if (blit.Line >= GPU_WAVE_CUSTOM) {
-		source = Add(source, blit.Tint);
+		f[KEY_TINT] = Add(FNV64_BASIS, blit.Tint);
 	}
 	std::size_t const size = (std::size_t)blit.Width * blit.Height;
-	std::uint64_t const before_picture = source;
+	std::uint64_t picture = FNV64_BASIS;
 	if (blit.InAtlas) {
 		// The picture itself and not its place in the atlas, which changes when the atlas is emptied.
 		std::vector<unsigned char> const & atlas = GpuDraw_Atlas().Bytes;
 		for (int row = 0; row < blit.Height && blit.Pixels + (std::size_t)row * blit.Pitch + blit.Width <= atlas.size(); row++) {
-			source = Fnv64_Add_Bytes(source, &atlas[blit.Pixels + (std::size_t)row * blit.Pitch], (std::size_t)blit.Width);
+			picture = Fnv64_Add_Bytes(picture, &atlas[blit.Pixels + (std::size_t)row * blit.Pitch], (std::size_t)blit.Width);
 		}
 	} else if (!blit.NoPixels && blit.Colour < 0 && blit.Pixels + size <= list.PixelArena.size()) {
-		source = Fnv64_Add_Bytes(source, &list.PixelArena[blit.Pixels], size);
+		picture = Fnv64_Add_Bytes(picture, &list.PixelArena[blit.Pixels], size);
 	}
-	std::uint64_t const picture = source ^ before_picture;
+	f[KEY_PICTURE] = picture;
 	if (blit.ZShape >= 0 && blit.ZShape + size <= list.ZShapeArena.size()) {
-		source = Add(source, Bytes_Hash(&list.ZShapeArena[blit.ZShape], size));
+		f[KEY_Z_SHAPE] = Bytes_Hash(&list.ZShapeArena[blit.ZShape], size);
 	}
 	if (blit.Voxel >= 0 && blit.Voxel < (int)list.Voxels.size()) {
 		GpuVoxelPart const & part = list.Voxels[blit.Voxel];
-		source = Add(source, part.Area);
-		source = Add(source, part.Scratch);
-		source = Add(source, part.ShiftX);
-		source = Add(source, part.ShiftY);
-		source = Add(source, blit.VoxelX);
-		source = Add(source, blit.VoxelY);
+		f[KEY_VOXEL_AREA] = Add(Add(FNV64_BASIS, part.Area), part.Scratch);
+		f[KEY_VOXEL_SHIFT] = Add(Add(FNV64_BASIS, part.ShiftX), part.ShiftY);
+		f[KEY_VOXEL_OFFSET] = Add(Add(FNV64_BASIS, blit.VoxelX), blit.VoxelY);
+		std::uint64_t pieces = FNV64_BASIS;
+		std::uint64_t dests = FNV64_BASIS;
 		for (GpuVoxelPiece const & piece : part.Pieces) {
-			source = Add(source, piece.Prepared.get());
-			source = Add(source, piece.Dest);
+			pieces = Add(pieces, piece.Prepared.get());
+			dests = Add(dests, piece.Dest);
+		}
+		f[KEY_VOXEL_PIECES] = pieces;
+		f[KEY_VOXEL_DEST] = dests;
+	}
+	f[KEY_X] = (std::uint64_t)blit.X;
+	f[KEY_Y] = (std::uint64_t)blit.Y;
+	f[KEY_Z_FIRST] = (std::uint64_t)blit.ZFirst;
+	f[KEY_Z_FRACTION] = (std::uint64_t)blit.ZFraction;
+	return(key);
+}
+
+
+// The first value in which two blits differ, or KEY_FIELD_COUNT; without the place values, only what is drawn counts.
+int First_Difference(KeyBlit const & a, KeyBlit const & b, bool with_place)
+{
+	int const count = with_place ? KEY_FIELD_COUNT : KEY_PLACE_FIRST;
+	for (int i = 0; i < count; i++) {
+		if (a.Fields[i] != b.Fields[i]) {
+			return(i);
 		}
 	}
-	std::uint64_t place = FNV64_BASIS;
-	place = Add(place, blit.X);
-	place = Add(place, blit.Y);
-	place = Add(place, blit.ZFirst);
-	place = Add(place, blit.ZFraction);
-	return(KeyBlit{ source, place, tables, picture });
+	return(KEY_FIELD_COUNT);
 }
 
 
@@ -336,7 +363,7 @@ bool Same(std::vector<KeyBlit> const & a, std::vector<KeyBlit> const & b, bool w
 		return(false);
 	}
 	for (std::size_t i = 0; i < a.size(); i++) {
-		if (a[i].Source != b[i].Source || (with_place && a[i].Place != b[i].Place)) {
+		if (First_Difference(a[i], b[i], with_place) != KEY_FIELD_COUNT) {
 			return(false);
 		}
 	}
@@ -360,23 +387,18 @@ void Log_Difference(ObjectClass const & object, DrawKeyPart part, KeyRecord cons
 	}
 	DifferencesLogged++;
 	std::size_t first = 0;
-	while (first < blits.size() && first < record.Blits.size() && blits[first].Source == record.Blits[first].Source && blits[first].Place == record.Blits[first].Place) {
+	while (first < blits.size() && first < record.Blits.size() && First_Difference(blits[first], record.Blits[first], true) == KEY_FIELD_COUNT) {
 		first++;
 	}
-	bool const both = first < blits.size() && first < record.Blits.size();
-	bool const source = both && blits[first].Source != record.Blits[first].Source;
-	char const * what = "place";
-	if (!both) {
-		what = "count";
-	} else if (blits[first].Tables != record.Blits[first].Tables) {
-		what = "translator or lighting remap";
-	} else if (blits[first].Picture != record.Blits[first].Picture) {
-		what = "picture";
-	} else if (source) {
-		what = "other source value";
+	if (first < blits.size() && first < record.Blits.size()) {
+		int const field = First_Difference(blits[first], record.Blits[first], true);
+		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d, blit %d differs in %s: %llx then, %llx now\n", name.c_str(), (int)blits.size(), (int)first,
+			KEY_FIELD_NAMES[field], (unsigned long long)record.Blits[first].Fields[field], (unsigned long long)blits[first].Fields[field]);
+	} else if (first < blits.size() || first < record.Blits.size()) {
+		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d then %d now\n", name.c_str(), (int)record.Blits.size(), (int)blits.size());
+	} else {
+		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d the same, emissive writes differ\n", name.c_str(), (int)blits.size());
 	}
-	DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d then %d now, first differing blit %d (%s)\n", name.c_str(), (int)record.Blits.size(), (int)blits.size(), (int)first,
-		what);
 }
 
 
