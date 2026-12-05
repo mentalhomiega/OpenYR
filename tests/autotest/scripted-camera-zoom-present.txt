@@ -7,10 +7,14 @@
 ; present between that drop and its draw; the overlaypresent at frame 115 checks a present after the glide.
 ; presentdigest is on from frame 35 to 150, so a present that shows the key logs an AUTOTEST line with the key's pixel count.
 ; FrameRateLimit=0 removes the refresh interval, so the present at each overlaypresent is not skipped.
+; A stall step before the overlaypresent at frames 40 and 70 holds the main thread for 150 ms after the zoom change, as a
+; slow first draw would (a sound loading, a radar starting). The presenter waits only 100 ms for the draw, so then it
+; presents with no map layer set; it must show the last map picture under the key instead of the key.
 ; Trigger actions 46 and 47 are run directly by the autotest, as a mission trigger would run them.
 ; Expected: the log has no "present keyed" line. Before the video layer fix, two "present keyed" lines follow each of the
-; overlaypresent steps at frames 40 and 70, and none follows the one at frame 115.
-; Run: scripts/run_autotest.ps1 -Build agent26 -Script src-agent26/tests/autotest/scripted-camera-zoom-present.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`nDebugMode=yes`n[Video]`nFrameRateLimit=0" -Filter "AUTOTEST|Exception"
+; overlaypresent steps at frames 40 and 70, and none follows the one at frame 115. Before the held picture fix, the
+; stalls made those lines appear even with the layer fix.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/scripted-camera-zoom-present.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`nDebugMode=yes`n[Video]`nFrameRateLimit=0" -Filter "AUTOTEST|Exception"
 1 glideclock
 3 reveal
 10 view 30 30
@@ -18,9 +22,11 @@
 30 scriptzoom
 35 presentdigest 1
 40 trigaction 46 0 0
+40 stall 150
 40 overlaypresent
 50 scriptzoom
 70 trigaction 47 0 0
+70 stall 150
 70 overlaypresent
 80 scriptzoom
 90 wheel 0.34
