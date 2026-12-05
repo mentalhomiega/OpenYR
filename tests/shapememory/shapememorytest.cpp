@@ -22,8 +22,7 @@ int Failures = 0;
 
 void Check(bool condition, char const * what)
 {
-	std::printf("%-72s %s
-", what, condition ? "ok" : "FAILED");
+	std::printf("%-72s %s\n", what, condition ? "ok" : "FAILED");
 	Failures += condition ? 0 : 1;
 }
 
@@ -70,7 +69,6 @@ int main(void)
 	Shape_Memory_Register(block, 0);
 	Check(Shape_Memory_Serial(block) == 0, "an empty range registers nothing");
 
-	std::printf("%d failures
-", Failures);
+	std::printf("%d failures\n", Failures);
 	return(Failures == 0 ? 0 : 1);
 }
