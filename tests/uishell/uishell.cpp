@@ -1813,6 +1813,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Flat_Placement_Grid(bool on) override { Calls.push_back(on ? "flat grid on" : "flat grid off"); }
 		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
 		virtual void Set_Support_Powers_Tab(bool on) override { Calls.push_back(on ? "support powers tab on" : "support powers tab off"); }
+		virtual void Set_Cameo_Label_Plates(bool on) override { Calls.push_back(on ? "cameo plates on" : "cameo plates off"); }
 		virtual void Set_Combat_Selection_First(bool on) override { Calls.push_back(on ? "combat first on" : "combat first off"); }
 		virtual void Set_Sidebar_Sorting(bool on) override { Calls.push_back(on ? "sorting on" : "sorting off"); }
 		virtual void Set_Autosave_Interval(int frames) override { Calls.push_back("autosave " + std::to_string(frames)); }
@@ -1954,6 +1955,17 @@ void Test_Game_Controls_Presenter(void)
 		Check(!presenter.State.SupportPowersTab && service.Calls.empty(), "the support powers tab switch is held until the player accepts");
 		Drive(presenter, "ok");
 		Check(service.Joined().find("support powers tab off; save") != std::string::npos, "accepting applies the support powers tab switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.CameoLabelPlates, "the cameo label plates start on");
+		Drive(presenter, "cameoplates", 0);
+		Check(!presenter.State.CameoLabelPlates && service.Calls.empty(), "the cameo plates switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("cameo plates off; save") != std::string::npos, "accepting applies the cameo plates switch");
 	}
 
 	{

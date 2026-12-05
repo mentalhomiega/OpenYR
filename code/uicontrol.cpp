@@ -121,6 +121,9 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	if (ini.Is_Present(SIDEBAR, "SupportPowersTab")) {
 		SupportPowersTabForce = Force_Choice(ini.Get_String(SIDEBAR, "SupportPowersTab", ""));
 	}
+	if (ini.Is_Present(SIDEBAR, "CameoLabelPlates")) {
+		CameoLabelPlatesForce = Force_Choice(ini.Get_String(SIDEBAR, "CameoLabelPlates", ""));
+	}
 
 	// The stock lobby colors in lobby order: gold, red, blue, green, orange, sky blue, purple and pink.
 	static char const * const STOCK_KEYS[PLAYER_COLOR_SEATS] = {"Gold", "Red", "Blue", "Green", "Orange", "SkyBlue", "Purple", "Pink"};

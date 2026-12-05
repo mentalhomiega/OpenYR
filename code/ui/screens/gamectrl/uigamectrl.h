@@ -37,6 +37,7 @@ class UIGameControlsServiceClass
 		virtual void Set_Flat_Placement_Grid(bool on) = 0;
 		virtual void Set_Show_Sidebar_Counters(bool on) = 0;
 		virtual void Set_Support_Powers_Tab(bool on) = 0;
+		virtual void Set_Cameo_Label_Plates(bool on) = 0;
 		virtual void Set_Combat_Selection_First(bool on) = 0;
 		virtual void Set_Sidebar_Sorting(bool on) = 0;
 		virtual void Set_Autosave_Interval(int frames) = 0;
@@ -80,6 +81,7 @@ struct UIGameControlsState
 	bool FlatPlacementGrid = true;
 	bool ShowSidebarCounters = false;
 	bool SupportPowersTab = true;
+	bool CameoLabelPlates = true;
 	bool CombatSelectionFirst = true;
 	bool SidebarSorting = false;
 	bool DebugMode = false;

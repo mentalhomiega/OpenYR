@@ -593,6 +593,9 @@ class RulesClass
 		// [Sidebar] SupportPowersTab in the rules or a map's rule overrides: 1 or 0 forces the support powers tab on or off, FORCE_NONE leaves it to uimd.ini and the player.
 		int SupportPowersTabForce;
 
+		// [Sidebar] CameoLabelPlates in the rules or a map's rule overrides: 1 or 0 forces the dark plates behind cameo labels on or off, FORCE_NONE leaves it to uimd.ini and the player.
+		int CameoLabelPlatesForce;
+
 		// [AudioVisual] AirstrikeRechargeCue in the rules or a map's rule overrides: 1 or 0 forces the airstrike recharge cue on or off,
 		// FORCE_NONE leaves it to the player's AirstrikeRechargeCue option.
 		int AirstrikeRechargeCueForce;

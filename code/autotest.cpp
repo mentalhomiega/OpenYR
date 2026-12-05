@@ -9225,6 +9225,18 @@ static void Supportpowerstab_Step(StepType const & step)
 }
 
 
+// cameoplates [0|1]: turns the Dark plates behind cameo labels option off or on when given a value, as the options screen does, then writes
+// the option and whether the sidebar draws the plates now, which a rule or uimd.ini key can force against the option.
+static void Cameoplates_Step(StepType const & step)
+{
+	if (!step.Argument.empty()) {
+		Options.CameoLabelPlates = step.Argument_Int() != 0;
+	}
+	DebugString("AUTOTEST cameoplates option %d wanted %d
+", (int)Options.CameoLabelPlates, (int)SidebarClass::Cameo_Plates_Wanted());
+}
+
+
 // supertab: whether the support powers tab is wanted and drawn, the tab shown, and the superweapons each tab lists in order
 // (a tab with no superweapon prints none), with how many other cameos it holds.
 static void Supertab_Step(StepType const &)
@@ -10355,6 +10367,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"defencerange", Defencerange_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
+		{"cameoplates", Cameoplates_Step},
 		{"supertab", Supertab_Step},
 		{"tabfit", Tabfit_Step},
 		{"sidebarrows", Sidebarrows_Step},

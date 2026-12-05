@@ -130,6 +130,11 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.SupportPowersTab = on;
 		}
 
+		virtual void Set_Cameo_Label_Plates(bool on) override
+		{
+			Options.CameoLabelPlates = on;
+		}
+
 		virtual void Set_Combat_Selection_First(bool on) override
 		{
 			Options.CombatSelectionFirst = on;
@@ -230,6 +235,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.FlatPlacementGrid = Options.FlatPlacementGrid;
 	state.ShowSidebarCounters = Options.ShowSidebarCounters;
 	state.SupportPowersTab = Options.SupportPowersTab;
+	state.CameoLabelPlates = Options.CameoLabelPlates;
 	state.CombatSelectionFirst = Options.CombatSelectionFirst;
 	state.SidebarSorting = Options.SidebarSorting;
 	state.DebugMode = Options.DebugMode;
