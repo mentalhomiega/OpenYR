@@ -224,6 +224,9 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 35.1:**
+  - The content window finds the Yuri's Revenge files in Steam, EA app and First Decade copies. Beta 35 reported
+    them as missing, because it looked for `audiomd.mix` as a separate file.
 - **New in 35:**
   - **Install and update:**
     - OpenYR is 64-bit only. There is no 32-bit build any more. A 64-bit game and a 32-bit game refuse each other
