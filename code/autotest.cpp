@@ -9049,6 +9049,20 @@ static std::deque<PendingCapture> PendingCaptures;
 static unsigned int const Capture_Timeout = 10000;
 
 
+// The time the hold of a gpubatchcheck step began, in milliseconds, or zero while none holds the script.
+static unsigned int BatchCheckStarted = 0;
+
+
+// gpubatchcheck: holds the script while the GPU draws the scene as it stands twice, the second time with every voxel
+// blit in draws of its own, and logs one GPU_BATCH line with the pixels in which the two pictures differ.
+static void Gpubatchcheck_Step(StepType const & step)
+{
+	DebugString("AUTOTEST %s\n", step.Command.c_str());
+	GpuMap_Check_Batching();
+	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+}
+
+
 // windowshot <name> [asis]: saves what the window shows, map layer included, as <name>.tga in the screenshots folder.
 // The view is drawn afresh first; with asis it is shown as the last frames left it, so a part of the tile layer
 // that should have been redrawn and was not shows in the picture. The script holds until the file is written.
@@ -9988,6 +10002,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
+		{"gpubatchcheck", Gpubatchcheck_Step},
 		{"drawprobe", [](StepType const & step) {Draw_Check_Step(step, Video_Set_Draw_Probe);}},
 		{"shield", Shield_Step},
 		{"bridge", Bridge_Cell_Step},
@@ -10759,6 +10774,23 @@ T * First_Followed(DynamicVectorClass<T *> & list)
 /// <returns>bool; Is a capture pending? The main loop runs no game frame then.</returns>
 bool AutoTest_Capture_Hold(void)
 {
+	if (Active && BatchCheckStarted != 0) {
+		if (!GpuMap_Batch_Check_Pending()) {
+			BatchCheckStarted = 0;
+		} else if (timeGetTime() - BatchCheckStarted > Capture_Timeout) {
+			DebugString("AUTOTEST gpubatchcheck FAILED the GPU drew no two passes in %u ms\n", Capture_Timeout);
+			BatchCheckStarted = 0;
+		} else {
+			// Each turn records the same scene as a new pass, since no game frame runs.
+			RenderBlend = 1.0;
+			Map.Flag_To_Redraw(GS_REDRAW_ALL);
+			Map.Render();
+			Video_Present();
+			Call_Back();
+			Sleep(1);
+			return(true);
+		}
+	}
 	if (!Active || PendingCaptures.empty()) {
 		return(false);
 	}

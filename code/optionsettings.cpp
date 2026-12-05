@@ -160,6 +160,10 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::GpuBlitGrouping, .Default = true,
 	},
 	{
+		.Section = "Video", .Key = "GpuVoxelBatching",
+		.Flag = &OptionsClass::GpuVoxelBatching, .Default = true,
+	},
+	{
 		.Section = "Video", .Key = "GpuKeptFrames",
 		.Flag = &OptionsClass::GpuKeptFrames, .Default = true,
 	},
