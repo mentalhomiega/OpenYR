@@ -1,0 +1,14 @@
+; An object that shows an AttachEffect animation must forget that animation when it is deleted. The overlay
+; attach-anim-emissive.ini gives the player's HTNK a RING1 animation for as long as it lives. killanims RING1 deletes the
+; animation, then kill 1 destroys the HTNK, which removes its effect animations on leaving the map.
+; Before the fix the animation's removal never reached the tank, which still held the dead pointer, and the log had an
+; "AttachEffect: an animation that no longer exists was still attached." line (a pointer that can match a new animation
+; allocated at the same address, so EMIGDAL runs diverged by chance). Expected: killanims RING1 deletes 1, and that line is absent.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/attach-anim-detach.txt -Seconds 120 -Filter "AUTOTEST   killanims|no longer exists|Exception"
+10 art attach-anim-emissive.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 70 40
+60 killanims RING1
+65 kill HTNK 1
+80 quit
