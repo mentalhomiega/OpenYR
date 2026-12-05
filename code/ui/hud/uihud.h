@@ -93,6 +93,10 @@ class UIHudElementClass : public UIRmlViewClass
 			return(true);
 		}
 
+		// Stores a box of HUD pixels as the left, top, width and height variables in window pixels at the frame's scale, the
+		// size rounded so that neighbouring boxes meet on a pixel edge. Returns whether any of them changed.
+		bool Assign_Box(std::string & left, std::string & top, std::string & width, std::string & height, Rect const & box, float scale);
+
 	private:
 		HudElementId ElementId;
 		bool LookVisible = true;

@@ -76,6 +76,19 @@ void UIHudElementClass::Loaded(void)
 }
 
 
+bool UIHudElementClass::Assign_Box(std::string & left, std::string & top, std::string & width, std::string & height, Rect const & box, float scale)
+{
+	auto edge = [&](int start, int length) {
+		return((int)std::lround((double)(start + length) * scale) - (int)std::lround((double)start * scale));
+	};
+	bool changed = Assign(left, UI_Hud_Pixels((float)box.X, scale), "left");
+	changed |= Assign(top, UI_Hud_Pixels((float)box.Y, scale), "top");
+	changed |= Assign(width, std::to_string(edge(box.X, box.Width)) + "px", "width");
+	changed |= Assign(height, std::to_string(edge(box.Y, box.Height)) + "px", "height");
+	return(changed);
+}
+
+
 UIRmlSurfaceElementClass * UIHudElementClass::Surface_Element(char const * id)
 {
 	return(rmlui_dynamic_cast<UIRmlSurfaceElementClass *>(Document()->GetElementById(id)));

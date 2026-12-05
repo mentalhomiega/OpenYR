@@ -42,15 +42,7 @@ class UIHudCreditsClass : public UIHudElementClass
 			Placed = true;
 			PlacedBox = box;
 			PlacedScale = frame.Scale;
-			// A window pixel edge of the shown readout.
-			auto edge = [&](int start, int length) {
-				return((int)std::lround((double)(start + length) * frame.Scale) - (int)std::lround((double)start * frame.Scale));
-			};
-			bool changed = Assign(Left, UI_Hud_Pixels((float)box.X, frame.Scale), "left");
-			changed |= Assign(Top, UI_Hud_Pixels((float)box.Y, frame.Scale), "top");
-			changed |= Assign(Width, std::to_string(edge(box.X, box.Width)) + "px", "width");
-			changed |= Assign(Height, std::to_string(edge(box.Y, box.Height)) + "px", "height");
-			return(changed);
+			return(Assign_Box(Left, Top, Width, Height, box, frame.Scale));
 		}
 
 		virtual bool Drawn(void) override
