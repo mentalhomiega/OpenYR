@@ -157,7 +157,6 @@ body.singleplayer #content button:nth-child(3), body.netplay #content button:nth
 body.netplay #content button:nth-child(1) { top: 203dp; }
 body.netplay #content button:nth-child(2) { top: 275dp; }
 body.netplay #content button:nth-child(3) { top: 347dp; }
-body.netplay #content button:last-of-type { top: 563dp; }
 
 /* The line under a button stands below its art, over the empty part of the column. */
 body.netplay #content button .hint
@@ -176,6 +175,10 @@ body.netplay #content button .hint
 body.main #content button:nth-child(6) { top: 423dp; }
 body.main #content button:nth-child(7) { top: 537dp; }
 body.singleplayer #content button:nth-child(4), body.netplay #content button:nth-child(4), body.movies #content button:nth-child(4) { top: 563dp; }
+/* Movies & Credits holds a fourth entry, OpenYR Credits, above the button that leaves. */
+body.movies #content button:nth-child(4) { top: 330dp; }
+/* The last button of a menu leaves it, and stands at the foot of the column. */
+body.netplay #content button.leave, body.movies #content button.leave { top: 563dp; }
 
 body.multiplayer #content button:nth-child(1) { top: 203dp; }
 body.multiplayer #content button:nth-child(2) { top: 247dp; }

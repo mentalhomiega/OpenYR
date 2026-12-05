@@ -4,6 +4,7 @@ ui waitfor backdrop
 ui wait 2500
 ui press Movies & Credits
 ui wait 1000
+ui shot movies-menu
 ui press OpenYR Credits
 ui waitfor lines
 ui wait 1200

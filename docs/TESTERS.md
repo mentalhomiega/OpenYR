@@ -1,6 +1,8 @@
 # OpenYR play-test notes
 
-**Beta 35** (`OpenYR-beta35`), [PENDING: release date]
+**Beta 35 (experimental)** (`OpenYR-beta35`), 5 December 2026
+
+This build is experimental: it passed our full check, and the regression run is still going.
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -206,8 +208,7 @@ These are missing on purpose for now; no need to report them.
 - **Everyone in a network game needs this build.** Beta 35 is 64-bit only. A 32-bit OpenYR (Beta 34.1 and
   earlier) cannot join its games, and the lobby says the builds differ; a replay from a 32-bit build does not play.
   The log's `Version` line names the build (`x64`).
-- **The modern in-game interface** is a preview: its icons are placeholders and its layout may
-  still change. Tell us what you like and what gets in the way.
+- **The modern in-game interface** is a preview: its layout may still change. Tell us what you like and what gets in the way.
 
 ## Reporting a problem
 
@@ -283,10 +284,16 @@ Copy the form below once for your details, and the issue block once per problem.
     - The sidebar tabs fit, have tooltips, and the leftover overlaps in the in-game interface are fixed. The
       messages are wrapped to the column edge, the FPS counts start below them, and the superweapon column starts
       below the counts.
-    - [PENDING: Multiplayer menu on the title screen.]
-    - [PENDING: credits screen thanking testers.]
-    - [PENDING: the modern HUD from the UI framework: redesigned panels, sharp icon sheets, radar at screen
-      resolution, the Interface page, the classic panel art option. Source: `git log --first-parent dev..uifw-int`.]
+    - One Multiplayer entry in the main menu opens Online lobby, CnCNet client and Local network (LAN), each with a line
+      saying what it does.
+    - A Credits screen thanks our testers and contributors: Credits in the main menu, OpenYR Credits under Movies &
+      Credits in the classic menu style.
+    - The modern in-game interface has redesigned panels with sharp icon sheets, and the radar draws at your screen's
+      resolution.
+    - A new Interface page in Settings sets the HUD size and offers "Classic panel art", which draws the panel frames
+      and the command bar with Yuri's Revenge's own sidebar art.
+    - "Document-drawn HUD (experimental)" on that page (off by default) draws the timers, messages, FPS counts and
+      command bar from interface files, and lets you move, resize and hide parts of the panel.
   - **Audio:**
     - A modern sound mix (Settings > Audio, on by default): a limiter keeps a busy battle from distorting, 48 sound
       effects play at once, and unit replies have 12 voices of their own. "Lower effects under speech" turns the
@@ -312,7 +319,10 @@ Copy the form below once for your details, and the issue block once per problem.
       carryall that refuses a vehicle with a parasite inside, and the campaign list keys `CampaignListSize`,
       `ShowSummary` and `Summary`. They do nothing in stock data.
     - The manual lists each key. `docs/TESTERS.md` and the manual's settings page list the player settings.
-  - **Known problems:** [PENDING: fill from the candidate's check.]
+  - **Known problems:**
+    - With the new interface on, a sidebar of 1 or 2 rows has no tab row above the grid.
+    - Saves and recordings from Beta 34.1 and earlier do not load.
+    - This build is experimental: the full regression run is still going, so tell us about anything that looks off.
   - **Saves:** saves from Beta 34.1 and earlier do not load in this build (save revision 177). Every player in a
     multiplayer game needs this build.
 

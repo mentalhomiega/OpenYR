@@ -663,12 +663,6 @@ body.titlemenu.main.count-8 #backdrop #reveal
 	margin-top: -212dp;
 }
 
-body.titlemenu.main.count-9 #backdrop #reveal
-{
-	height: 472dp;
-	margin-top: -236dp;
-}
-
 body.titlemenu #wallpaper, body.lobby #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper
 {
 	border-width: 1dp 1dp 1dp 3dp;
