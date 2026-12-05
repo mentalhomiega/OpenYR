@@ -9232,8 +9232,7 @@ static void Cameoplates_Step(StepType const & step)
 	if (!step.Argument.empty()) {
 		Options.CameoLabelPlates = step.Argument_Int() != 0;
 	}
-	DebugString("AUTOTEST cameoplates option %d wanted %d
-", (int)Options.CameoLabelPlates, (int)SidebarClass::Cameo_Plates_Wanted());
+	DebugString("AUTOTEST cameoplates option %d wanted %d\n", (int)Options.CameoLabelPlates, (int)SidebarClass::Cameo_Plates_Wanted());
 }
 
 
