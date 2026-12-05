@@ -84,8 +84,17 @@ struct GpuVoxelDirectBlit
 
 // Submits the layers of a voxel part into view, which draws into a target at scale times the area; the target needs a
 // depth and stencil attachment when the blit's state or stencil uses one. bind is called before each draw to set the
-// map pass's stores (mapcommon.sh). Call it after GpuVoxel_Submit in the same pass.
+// map pass's stores (mapcommon.sh). Call it after GpuVoxel_Submit in the same pass. Open draw 0 is submitted first.
 void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind);
+
+// As GpuVoxel_Draw_Direct, but the layers join those already gathered in the open draw numbered draw, and go out with
+// them in one draw call when GpuVoxel_Flush_Direct is called for it. What the open draw holds is submitted first when
+// it is full or when the blit's state, blend or stencil differs from that of the blits in it, so the caller decides
+// only which blits may share a draw: their pixels must not depend on the order between them. scale, view and bind
+// must be the same for every blit of one open draw.
+inline constexpr int GPU_VOXEL_OPEN_DRAWS = 7;
+void GpuVoxel_Queue_Direct(int draw, GpuDrawList const & list, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind);
+void GpuVoxel_Flush_Direct(int draw, int scale, std::uint16_t view, std::function<void(void)> const & bind);
 
 // What the voxel draws submitted since the last GpuVoxel_Submit hold: the layers, how many of them were drawn from a
 // visible set and how many without their hidden voxels, the draw calls and their vertices.

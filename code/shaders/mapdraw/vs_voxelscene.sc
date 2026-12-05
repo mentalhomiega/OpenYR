@@ -1,8 +1,9 @@
 $output v_texcoord1, v_texcoord2
 
-// Draws up to VOXEL_LAYERS layers of a voxel part into the map pass's scene target (code/gpumapvoxel.cpp), with the
+// Draws up to VOXEL_LAYERS layers of voxel parts into the map pass's scene target (code/gpumapvoxel.cpp), with the
 // primitives of voxelwalk.sh and the uniforms of voxelshade.sh. The layers' vertices follow each other in one draw, and
-// each layer has its own rows of u_vox and four rows of u_vdepth, named below as u_vdepth[0] to u_vdepth[3].
+// each layer has its own rows of u_vox and four rows of u_vdepth, named below as u_vdepth[0] to u_vdepth[3]. The
+// layers of one draw can belong to several blits; fs_voxelscene.sc reads each layer's blit from its own rows of u_vblit.
 // Each vertex gets a depth in its blit's slice (GPU_VOXEL_SLICES in code/gpuvoxel.h):
 // (slice base + clamp(d, 0, 1)) / slices, with d = u_vdepth[1].x + voxel * u_vdepth[0].w + dot(cell, u_vdepth[1].yzw).
 //   u_vdepth[0]  x: GPU_VOXEL_SLICES - 1 minus the slice, y: 1 / GPU_VOXEL_SLICES, z: 1 when clip depth runs from -1,
@@ -17,7 +18,7 @@ $output v_texcoord1, v_texcoord2
 
 SAMPLER2D(s_vmodel, 11);
 SAMPLER2D(s_vpal, 12);
-#define VOXEL_LAYERS 8
+#define VOXEL_LAYERS 64
 uniform vec4 u_vdepth[4 * VOXEL_LAYERS];
 
 #include "voxelwalk.sh"
@@ -32,11 +33,15 @@ void main()
 	int index;
 	int strength;
 	int id = int(gl_VertexID);
+	// The layer is the last one whose first vertex is not past the vertex: six halvings find it among 64.
 	int voxLayer = 0;
-	int layers = int(u_vdepth[2].w + 0.5);
-	for (int i = 1; i < VOXEL_LAYERS; i++) {
-		if (i < layers && float(id) >= u_vdepth[i * 4 + 2].z) {
-			voxLayer = i;
+	int last = int(u_vdepth[2].w + 0.5) - 1;
+	for (int i = 0; i < 6; i++) {
+		int middle = (voxLayer + last + 1) / 2;
+		if (float(id) >= u_vdepth[middle * 4 + 2].z) {
+			voxLayer = middle;
+		} else {
+			last = middle - 1;
 		}
 	}
 	id -= int(DEPTH(2).z + 0.5);
@@ -53,6 +58,6 @@ void main()
 	// as the rasterizer does.
 	gl_Position = mul(u_viewProj, vec4(round(at * 256.0) / 256.0 / VOX(3).y, 0.0, 1.0));
 	gl_Position.z = DEPTH(0).z > 0.5 ? depth * 2.0 - 1.0 : depth;
-	v_texcoord1 = vec4(float(index), float(strength), 0.0, 0.0);
+	v_texcoord1 = vec4(float(index), float(strength), float(voxLayer), 0.0);
 	v_texcoord2 = DEPTH(3);
 }

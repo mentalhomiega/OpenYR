@@ -58,11 +58,14 @@ static int const VERTICES_PER_LINE = 2;
 static int const VERTICES_PER_CUBE = 8;
 static int const VERTICES_PER_FACE = 6;
 
-// One draw holds the walks of up to BATCH_LAYERS layers of a part, each with VOX_ROWS rows of u_vox and DEPTH_ROWS of
-// u_vdepth; vs_voxelscene.sc uses the same numbers.
-static int const BATCH_LAYERS = 8;
+// One draw holds the walks of up to BATCH_LAYERS layers, each with VOX_ROWS rows of u_vox, DEPTH_ROWS of u_vdepth and
+// BLIT_ROWS of u_vblit; vs_voxelscene.sc and fs_voxelscene.sc use the same numbers.
+static int const BATCH_LAYERS = 64;
 static int const VOX_ROWS = 4;
 static int const DEPTH_ROWS = 4;
+static int const BLIT_ROWS = 4;
+// The shader finds a vertex's layer by comparing floats, which hold a whole number exactly up to 2^24.
+static uint32_t const BATCH_VERTICES = 1u << 24;
 
 static bool _Ready = false;
 static bool _Failed = false;
@@ -228,7 +231,7 @@ static bool Start(void)
 	_FaceUniform = bgfx::createUniform("u_vface", bgfx::UniformType::Vec4, 2);
 	_FaceSampler = bgfx::createUniform("s_vface", bgfx::UniformType::Sampler);
 	_DepthUniform = bgfx::createUniform("u_vdepth", bgfx::UniformType::Vec4, DEPTH_ROWS * BATCH_LAYERS);
-	_BlitUniform = bgfx::createUniform("u_vblit", bgfx::UniformType::Vec4, 4);
+	_BlitUniform = bgfx::createUniform("u_vblit", bgfx::UniformType::Vec4, BLIT_ROWS * BATCH_LAYERS);
 	_VoxelUniform = bgfx::createUniform("u_vox", bgfx::UniformType::Vec4, VOX_ROWS * BATCH_LAYERS);
 	_ModelSampler = bgfx::createUniform("s_vmodel", bgfx::UniformType::Sampler);
 	_PaletteSampler = bgfx::createUniform("s_vpal", bgfx::UniformType::Sampler);
@@ -1097,12 +1100,16 @@ static void Fill_Depth_Rows(float * rows, GpuVoxelDirectBlit const & blit, GpuVo
 }
 
 
-// The walks of the layers of one blit that go out in one draw: their uniform rows, vertices and the rectangle that
-// holds every layer's clip, in target pixels.
+// The walks of the layers that go out in one draw: their uniform rows, vertices and the rectangle that holds every
+// layer's clip, in target pixels, and the render state of the blits they belong to.
 struct WalkBatch
 {
 	float Vox[BATCH_LAYERS * VOX_ROWS * 4];
 	float Depth[BATCH_LAYERS * DEPTH_ROWS * 4];
+	float Blit[BATCH_LAYERS * BLIT_ROWS * 4];
+	std::uint64_t State = 0;
+	std::uint32_t Blend = 0;
+	std::uint32_t Stencil = 0;
 	int Layers = 0;
 	int Shadows = 0;
 	int FromSets = 0;
@@ -1115,17 +1122,20 @@ struct WalkBatch
 };
 
 
-static void Set_Blit_State(GpuVoxelDirectBlit const & blit, std::function<void(void)> const & bind)
+static void Set_Blit_State(float const * values, int layers, std::uint32_t stencil, std::function<void(void)> const & bind)
 {
-	bgfx::setUniform(_BlitUniform, blit.Values, 4);
+	bgfx::setUniform(_BlitUniform, values, (uint16_t)(layers * BLIT_ROWS));
 	bind();
 	bgfx::setTexture(DIRECT_PALETTE_STAGE, _PaletteSampler, _Palette);
-	bgfx::setStencil(blit.Stencil);
+	bgfx::setStencil(stencil);
 }
 
 
+// The draws GpuVoxel_Queue_Direct gathers layers into.
+static WalkBatch _Open[GPU_VOXEL_OPEN_DRAWS];
 
-static void Submit_Walks(WalkBatch & batch, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind)
+
+static void Submit_Walks(WalkBatch & batch, int scale, std::uint16_t view, std::function<void(void)> const & bind)
 {
 	if (batch.Layers == 0) {
 		return;
@@ -1135,8 +1145,8 @@ static void Submit_Walks(WalkBatch & batch, GpuVoxelDirectBlit const & blit, int
 	bgfx::setUniform(_DepthUniform, batch.Depth, (uint16_t)(batch.Layers * DEPTH_ROWS));
 	bgfx::setTexture(DIRECT_MODEL_STAGE, _ModelSampler, _Model);
 	bgfx::setVertexCount(batch.Vertices);
-	bgfx::setState(blit.State | Primitive_State(scale), blit.Blend);
-	Set_Blit_State(blit, bind);
+	bgfx::setState(batch.State | Primitive_State(scale), batch.Blend);
+	Set_Blit_State(batch.Blit, batch.Layers, batch.Stencil, bind);
 	bgfx::setScissor((uint16_t)batch.Left, (uint16_t)batch.Top, (uint16_t)(batch.Right - batch.Left), (uint16_t)(batch.Bottom - batch.Top));
 	Perf_Count(PERF_COUNT_GPU_VOXEL_VERTICES, batch.Vertices);
 	Perf_Count(PERF_COUNT_GPU_VOXEL_DRAWS);
@@ -1148,14 +1158,39 @@ static void Submit_Walks(WalkBatch & batch, GpuVoxelDirectBlit const & blit, int
 	_DrawCount.Draws++;
 	_DrawCount.Vertices += batch.Vertices;
 	bgfx::submit((bgfx::ViewId)view, _DirectProgram);
-	batch = WalkBatch();
+	batch.Layers = 0;
+	batch.Shadows = 0;
+	batch.FromSets = 0;
+	batch.Culled = 0;
+	batch.Vertices = 0;
+}
+
+
+void GpuVoxel_Flush_Direct(int draw, int scale, std::uint16_t view, std::function<void(void)> const & bind)
+{
+	Submit_Walks(_Open[draw], scale, view, bind);
 }
 
 
 void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind)
 {
+	GpuVoxel_Flush_Direct(0, scale, view, bind);
+	GpuVoxel_Queue_Direct(0, list, blit, scale, view, bind);
+	GpuVoxel_Flush_Direct(0, scale, view, bind);
+}
+
+
+void GpuVoxel_Queue_Direct(int draw, GpuDrawList const & list, GpuVoxelDirectBlit const & blit, int scale, std::uint16_t view, std::function<void(void)> const & bind)
+{
 	if (!_Ready || blit.Part < 0 || blit.Part >= (int)_DirectLayers.size()) {
 		return;
+	}
+	WalkBatch & batch = _Open[draw];
+	if (batch.State != blit.State || batch.Blend != blit.Blend || batch.Stencil != blit.Stencil) {
+		Submit_Walks(batch, scale, view, bind);
+		batch.State = blit.State;
+		batch.Blend = blit.Blend;
+		batch.Stencil = blit.Stencil;
 	}
 	GpuVoxelPart const & part = list.Voxels[blit.Part];
 	Rect const & area = part.Area;
@@ -1169,7 +1204,6 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 	std::vector<LayerDraw> const & layers = _DirectLayers[blit.Part];
 	// The layers that draw as their walks are gathered into draws of up to BATCH_LAYERS; the shader clips each to its
 	// own rectangle. A layer that draws as faces is a draw of its own, which the walks gathered so far go out before.
-	WalkBatch batch;
 	for (std::size_t i = 0; i < layers.size(); i++) {
 		LayerDraw const & layer = layers[blit.LastFirst ? layers.size() - 1 - i : i];
 		ModelSlot const & slot = layer.Slot;
@@ -1211,7 +1245,7 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 			if (total == 0) {
 				continue;
 			}
-			Submit_Walks(batch, blit, scale, view, bind);
+			Submit_Walks(batch, scale, view, bind);
 			float vox[VOX_ROWS * 4];
 			float depth[12];
 			Fill_Layer_Rows(vox, part, layer, model.Projection, 0, shift_x, shift_y, scale);
@@ -1222,7 +1256,7 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 			bgfx::setTexture(DIRECT_MODEL_STAGE, _FaceSampler, _FaceStore);
 			bgfx::setVertexCount((uint32_t)total * VERTICES_PER_FACE);
 			bgfx::setState(blit.State, blit.Blend);
-			Set_Blit_State(blit, bind);
+			Set_Blit_State(blit.Values, 1, blit.Stencil, bind);
 			bgfx::setScissor((uint16_t)(clip.X * scale), (uint16_t)(clip.Y * scale), (uint16_t)(clip.Width * scale), (uint16_t)(clip.Height * scale));
 			Perf_Count(PERF_COUNT_GPU_VOXEL_FACES, total);
 			Perf_Count(PERF_COUNT_GPU_VOXEL_VERTICES, (std::uint64_t)total * VERTICES_PER_FACE);
@@ -1234,14 +1268,15 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 			bgfx::submit((bgfx::ViewId)view, _FaceProgram);
 			continue;
 		}
-		if (batch.Layers == BATCH_LAYERS) {
-			Submit_Walks(batch, blit, scale, view, bind);
+		if (batch.Layers == BATCH_LAYERS || batch.Vertices + Vertex_Count(slot, scale) > BATCH_VERTICES) {
+			Submit_Walks(batch, scale, view, bind);
 		}
 		int const right = (clip.X + clip.Width) * scale;
 		int const bottom = (clip.Y + clip.Height) * scale;
 		float * const depth = batch.Depth + batch.Layers * DEPTH_ROWS * 4;
 		Fill_Layer_Rows(batch.Vox + batch.Layers * VOX_ROWS * 4, part, layer, layer.Setup.Arg.TransformMatrix, slot.First, shift_x, shift_y, scale);
 		Fill_Depth_Rows(depth, blit, layer.Depth, slot.Count, batch.Vertices);
+		std::memcpy(batch.Blit + batch.Layers * BLIT_ROWS * 4, blit.Values, sizeof(blit.Values));
 		depth[12] = (float)(clip.X * scale);
 		depth[13] = (float)(clip.Y * scale);
 		depth[14] = (float)right;
@@ -1256,7 +1291,6 @@ void GpuVoxel_Draw_Direct(GpuDrawList const & list, GpuVoxelDirectBlit const & b
 		batch.Culled += layer.Culled ? 1 : 0;
 		batch.Layers++;
 	}
-	Submit_Walks(batch, blit, scale, view, bind);
 }
 
 
