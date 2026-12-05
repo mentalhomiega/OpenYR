@@ -42,8 +42,10 @@ bool Dismissed = false;
 std::wstring InstalledBuild;
 std::wstring Feed;
 unsigned PatchMaxPercent = launcher::DefaultPatchMaxPercent;
+bool OfferExperimental = true;
 launcher::UpdateType Update;
 std::string FailureText;
+bool InstalledExperimental = false;
 
 
 std::wstring Game_Folder(void)
@@ -131,14 +133,15 @@ void Update_Check_Begin(void)
 	}
 
 	PatchMaxPercent = config.PatchMaxPercent;
+	OfferExperimental = config.OfferExperimental;
 	Begin(build, config.FeedUrl);
 }
 
 
 void Update_Check_Begin(std::string const & build, std::string const & feed)
 {
-	// A feed that starts with '{' is the release text itself, which the scripted tests give inline.
-	if (!feed.empty() && feed[0] == '{') {
+	// A feed that starts with '{' or '[' is the release text itself, which the scripted tests give inline.
+	if (!feed.empty() && (feed[0] == '{' || feed[0] == '[')) {
 		Begin(launcher::Utf8_To_Wide(build), L"C:\\inline-feed.json", &feed);
 		return;
 	}
@@ -153,19 +156,25 @@ UpdateOfferType Update_Offer(void)
 		if (!job->Error.empty()) {
 			DebugString("UPDATE feed failed: %s\n", job->Error.c_str());
 		} else {
-			Update = launcher::Evaluate_Feed(InstalledBuild, Feed, job->Body, PatchMaxPercent);
+			Update = launcher::Evaluate_Feed(InstalledBuild, Feed, job->Body, PatchMaxPercent, OfferExperimental);
+			InstalledExperimental = Update.InstalledExperimental;
 			std::string const reason = launcher::Wide_To_Utf8(Update.Reason);
 			DebugString("UPDATE %s: %s\n", Update.Offer ? "offered" : "not offered", reason.c_str());
 		}
 	}
 
 	UpdateOfferType offer;
+	offer.InstalledExperimental = InstalledExperimental;
 	if (Update.Offer && !Dismissed) {
 		offer.Visible = true;
-		offer.Title = launcher::Wide_To_Utf8(launcher::Beta_Label(Update.Offered)) + " is available";
+		offer.Experimental = Update.Experimental;
+		offer.Title = launcher::Wide_To_Utf8(launcher::Beta_Label(Update.Offered)) + (Update.Experimental ? " (experimental)" : "") + " is available";
 		offer.Line = "You have " + launcher::Wide_To_Utf8(launcher::Beta_Label(Update.Installed));
 		if (Update.DownloadBytes != 0) {
 			offer.Line += ", " + launcher::Wide_To_Utf8(launcher::Download_Size_Text(Update.DownloadBytes)) + " download";
+		}
+		if (Update.Experimental) {
+			offer.Note = "Experimental build: it passed our basic checks; the full test run is still going. You can stay on your current build.";
 		}
 		offer.Error = FailureText;
 	}
