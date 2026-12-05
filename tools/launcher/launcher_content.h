@@ -1,0 +1,290 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <utility>
+#include <vector>
+
+/*
+ * The launcher's content logic, without a window: the data file (content.ini) that lists the game
+ * packages, the places a player's copy of Red Alert 2 and Yuri's Revenge may be found, and the community
+ * mods; the state of each package and mod on disk; the sources found on this PC; copying package files
+ * from a source; and installing a mod from a download. docs/INSTALLER.md describes the data file and the
+ * flow. The tests drive this code against temporary folders.
+ */
+namespace launcher::content {
+
+// A file the data file knows by content. Size zero and an empty digest mean "not given".
+struct IdFileType
+{
+	std::wstring Name;
+	std::uint64_t Size = 0;
+
+	// Lower-case hex.
+	std::string Sha256;
+};
+
+struct PackageType
+{
+	std::wstring Id;
+	std::wstring Name;
+	std::wstring Description;
+	bool Required = false;
+
+	// Each entry must be found; an entry lists alternatives ("audiomd.mix|audio.mix") and may hold a
+	// wildcard ("movmd*.mix"). Any one alternative satisfies it.
+	std::vector<std::vector<std::wstring>> Files;
+
+	// Patterns the package copies when the source has them and that never decide its state.
+	std::vector<std::wstring> Optional;
+
+	// Sizes (and digests) of known good files. An installed file of another size makes the package "Update available".
+	std::vector<IdFileType> Known;
+};
+
+enum class SourceKindType {
+	Registry,	// the folder is a registry value
+	Steam,		// a folder under steamapps\common in a Steam library
+	Folder,		// a fixed folder, with %NAME% expanded from the environment
+	Disc,		// the root of a disc in a drive
+	Browse,		// a folder the player chose
+};
+
+struct SourceDefType
+{
+	std::wstring Id;
+	std::wstring Name;
+	SourceKindType Kind = SourceKindType::Folder;
+
+	// Registry: the keys under HKLM and HKCU (both registry views are read) and the value that holds the folder.
+	std::vector<std::wstring> Keys;
+	std::wstring Value = L"InstallPath";
+
+	// Steam: names under steamapps\common. Folder: full paths.
+	std::vector<std::wstring> Folders;
+
+	// Folders inside the source that may hold the files, besides its top ("." is implied).
+	std::vector<std::wstring> SubFolders;
+
+	// Disc: a file that must be on the disc.
+	std::wstring Probe;
+
+	// Files that identify the source by content. All must match for the source to count as verified.
+	std::vector<IdFileType> Ids;
+};
+
+struct LinkType
+{
+	std::wstring Label;
+	std::wstring Url;
+};
+
+struct ModType
+{
+	std::wstring Id;
+	std::wstring Name;
+	std::wstring Author;
+	std::wstring Version;
+	std::wstring Description;
+
+	// The folder under the Mods folder.
+	std::wstring Folder;
+
+	// Ids of the mods this one needs.
+	std::vector<std::wstring> Needs;
+
+	// Website, ModDB page and community link, in that order, each only when the entry has it.
+	std::vector<LinkType> Links;
+	std::wstring ModDbPage;
+
+	// The download. Url is empty when the mod has none; the Install button then opens the ModDB page.
+	std::wstring Url;
+	std::uint64_t Size = 0;
+	std::string Sha256;
+
+	// The most the archive may unpack to, in bytes. Zero means 16 GB.
+	std::uint64_t UnpackedLimit = 0;
+};
+
+struct DataType
+{
+	std::vector<PackageType> Packages;
+	std::vector<SourceDefType> Sources;
+	std::vector<ModType> Mods;
+
+	// Entries or values that were dropped, for the log.
+	std::vector<std::wstring> Warnings;
+
+	PackageType const * Find_Package(std::wstring const & id) const;
+	ModType const * Find_Mod(std::wstring const & id) const;
+};
+
+// Reads content.ini (UTF-8). False with the reason when the text is unusable as a whole; an entry with a
+// bad link is kept without that link and noted in Warnings.
+bool Parse_Data(std::string const & text, DataType & data, std::wstring & error);
+
+// Wildcard match of a file name against a pattern with * and ?, ignoring case.
+bool Name_Matches(std::wstring const & pattern, std::wstring const & name);
+
+// Where things are. Content goes beside the game; mods go in the Mods folder of the data directory, where
+// the game and the mod picker read them.
+struct PlacesType
+{
+	std::wstring Install;
+	std::wstring Data;
+	std::wstring Mods;
+
+	// The folders the game finds its files in, in order.
+	std::vector<std::wstring> Search;
+};
+
+// From the bytes of OPENTS.INI and the install folder, as the game works them out. A -DATADIR= argument
+// replaces the data directory.
+PlacesType Work_Out_Places(std::string const & opents_ini, std::wstring const & install, std::wstring const & data_override);
+
+enum class StateType {
+	Installed,
+	Missing,
+	UpdateAvailable,
+};
+
+struct PackageStatusType
+{
+	PackageType const * Package = nullptr;
+	StateType State = StateType::Missing;
+
+	// The file names (the first alternative of each entry) that were not found.
+	std::vector<std::wstring> MissingFiles;
+};
+
+std::vector<PackageStatusType> Package_States(DataType const & data, PlacesType const & places);
+
+// True when a required package is not installed.
+bool Required_Missing(std::vector<PackageStatusType> const & states);
+
+struct ModStatusType
+{
+	ModType const * Mod = nullptr;
+
+	// Missing here means not installed.
+	StateType State = StateType::Missing;
+	std::wstring InstalledVersion;
+
+	// Names of the mods this one needs that are not installed.
+	std::vector<std::wstring> MissingNeeds;
+};
+
+std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & places);
+
+// Compares dotted version numbers: -1, 0 or 1. A part that is not a number compares as text.
+int Compare_Versions(std::wstring const & left, std::wstring const & right);
+
+// What a source offers for one package.
+struct OfferType
+{
+	std::wstring PackageId;
+
+	// Full source path and the name it takes in the content folder.
+	std::vector<std::pair<std::wstring, std::wstring>> Files;
+
+	// True when the source has every file the package needs.
+	bool Complete = false;
+};
+
+enum class VerifyType {
+	Verified,		// every identifying file matched in size and digest
+	Unverified,		// the data file gives no identifying files, so only names were checked
+	Mismatch,		// an identifying file is there with other content
+};
+
+struct FoundSourceType
+{
+	std::wstring DefId;
+	std::wstring Name;
+	std::wstring Folder;
+	VerifyType Verify = VerifyType::Unverified;
+	std::vector<OfferType> Offers;
+};
+
+struct DiscoverOptionsType
+{
+	bool UseRegistry = true;
+	bool UseDrives = true;
+
+	// The Steam folder; empty takes it from the registry.
+	std::wstring SteamFolder;
+
+	// Folders the player chose, tried as "Another folder".
+	std::vector<std::wstring> Browsed;
+};
+
+// The sources whose folders exist and offer at least one package file. A source that holds a file of a
+// known size or digest with other content is not offered.
+std::vector<FoundSourceType> Find_Sources(DataType const & data, DiscoverOptionsType const & options);
+
+// One folder, whether or not a source's rules lead to it: named after the source whose identifying files it
+// matches, or "Another folder" when none does. Empty when the folder offers nothing.
+bool Inspect_Folder(DataType const & data, std::wstring const & folder, FoundSourceType & found);
+
+struct CopyOptionsType
+{
+	// Hard-link instead of copying when the source and the destination are on one volume.
+	bool Link = true;
+	std::function<bool()> Cancelled;
+
+	// Receives the file name and the bytes done and total of the whole offer.
+	std::function<void(std::wstring const & name, std::uint64_t done, std::uint64_t total)> Progress;
+};
+
+enum class ResultType { Done, Cancelled, Failed };
+
+// Puts the offer's files in the folder. A file already there is kept unless replace is set. Each file is
+// written under a temporary name and renamed, so a failure leaves no half file. The sizes the package knows
+// are checked on the result.
+ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstring const & folder, bool replace, CopyOptionsType const & options, std::wstring & error);
+
+struct InstallOptionsType
+{
+	std::function<bool()> Cancelled;
+
+	// A stage line ("Downloading", "Unpacking") and the bytes done and total of the stage.
+	std::function<void(std::wstring const & stage, std::uint64_t done, std::uint64_t total)> Progress;
+
+	// Tries of the download; each continues the partial file.
+	unsigned Tries = 3;
+};
+
+// Downloads the mod, checks its size and SHA-256, unpacks it beside the Mods folder and swaps it in as
+// Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial download, kept for
+// a retry, is left behind. A mod with no Url fails.
+ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error);
+
+// Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
+// than the limit, fails the whole unpack.
+bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error);
+
+// The name of the folder inside the Mods folder that holds the download while it installs; the folder is
+// next to Mods so that the swap stays on one volume.
+inline constexpr wchar_t const * const DownloadFolder = L"openyr-download.tmp";
+
+// Lines for the log and for /CONTENTSTATE: every package, source and mod with its state.
+std::vector<std::wstring> Describe(DataType const & data, PlacesType const & places, std::vector<FoundSourceType> const & sources);
+
+// "Id=name,size,sha256" lines for the package files found in a folder, for writing a source's identifying
+// files into content.ini.
+std::vector<std::wstring> Identify_Lines(DataType const & data, std::wstring const & folder);
+
+// The text for a state, used in the window and the log.
+wchar_t const * State_Text(StateType state);
+
+}

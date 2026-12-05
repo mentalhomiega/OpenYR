@@ -35,17 +35,38 @@ target_compile_options(OpenYRLauncherPatch PRIVATE $<$<COMPILE_LANGUAGE:CXX>:$<$
 set_property(TARGET OpenYRLauncherPatch PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRLauncherPatch PROPERTIES FOLDER "Tools")
 
+# The launcher's Windows work (WinHTTP download, SHA-256, dialogs), a library so the tests can run the real download.
+add_library(OpenYRLauncherSystem STATIC launcher_system.cpp)
+target_include_directories(OpenYRLauncherSystem PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(OpenYRLauncherSystem PUBLIC cxx_std_20)
+target_link_libraries(OpenYRLauncherSystem PUBLIC OpenYRLauncherCore comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
+target_compile_definitions(OpenYRLauncherSystem PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(OpenYRLauncherSystem PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
+set_property(TARGET OpenYRLauncherSystem PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set_target_properties(OpenYRLauncherSystem PROPERTIES FOLDER "Tools")
+
+# The content logic of the content window: the data file, package and mod states, sources, copying and the
+# mod download. It uses the setup's folder finder and miniz (through the patch library) to unpack zips.
+add_library(OpenYRLauncherContent STATIC launcher_content.cpp)
+target_include_directories(OpenYRLauncherContent PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(OpenYRLauncherContent PUBLIC cxx_std_20)
+target_link_libraries(OpenYRLauncherContent PUBLIC OpenYRLauncherSystem OpenYRLauncherPatch)
+target_compile_definitions(OpenYRLauncherContent PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(OpenYRLauncherContent PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
+set_property(TARGET OpenYRLauncherContent PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set_target_properties(OpenYRLauncherContent PROPERTIES FOLDER "Tools")
+
 # OpenYR.exe: the launcher's window, WinHTTP, BCrypt and the process code, on top of the core library.
 add_executable(OpenYRLauncher WIN32
     launcher_main.cpp
-    launcher_system.cpp
     launcher_picker.cpp
+    launcher_content_window.cpp
     launcher.rc
 )
 target_compile_features(OpenYRLauncher PRIVATE cxx_std_20)
 target_compile_definitions(OpenYRLauncher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRLauncher PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
-target_link_libraries(OpenYRLauncher PRIVATE OpenYRLauncherCore OpenYRLauncherPatch comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
+target_link_libraries(OpenYRLauncher PRIVATE OpenYRLauncherCore OpenYRLauncherPatch OpenYRLauncherSystem OpenYRLauncherContent comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
 set_property(TARGET OpenYRLauncher PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRLauncher PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
@@ -53,5 +74,8 @@ set_target_properties(OpenYRLauncher PROPERTIES
     FOLDER "Tools"
 )
 target_include_directories(OpenYRLauncher PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../common")
+# The content window reads content.ini beside OpenYR.exe.
+add_custom_command(TARGET OpenYRLauncher POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/content.ini" "$<TARGET_FILE_DIR:OpenYRLauncher>/content.ini")
 # LOAD_LIBRARY_SEARCH_SYSTEM32 for the DLLs Windows loads before WinMain; see tools/common/dll_search.h.
 target_link_options(OpenYRLauncher PRIVATE /MANIFEST:NO $<$<CXX_COMPILER_ID:MSVC>:/DEPENDENTLOADFLAG:0x800>)

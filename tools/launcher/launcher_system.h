@@ -106,6 +106,11 @@ struct ModPickerRequestType
 
 	// The check box "Do not ask again", which starts as given.
 	bool DontAskAgain = false;
+
+	// Shows a Content button. Pressing it closes the picker without playing, sets OpenContent and keeps
+	// the selected row in Selected.
+	bool ContentButton = false;
+	bool OpenContent = false;
 };
 
 // Shows the mod picker and waits. True when the player presses Play, and Selected is then the chosen row.
