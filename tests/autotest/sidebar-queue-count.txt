@@ -1,4 +1,4 @@
-; The number of units queued on a build cameo. The modern sidebar prints it in white on a dark plate in the cameo's top right corner, so it reads
+; The number of units queued on a build cameo. The modern sidebar prints it in light grey on a dark plate in the cameo's top right corner, so it reads
 ; by its lightness over any cameo, a busy one included; the classic sidebar prints it plain on the cameo as Yuri's Revenge does (gamemd 006a9540).
 ; The plate follows the Dark plates behind cameo labels option, on by default, which a [Sidebar] CameoLabelPlates=yes/no/auto key in uimd.ini or the rules can force.
 ; Five engineers are queued with Shift held (as in shift-queue) and one more without it. Expected: queuestate at 250 reads pending 6, queued 5 (a classic sidebar, where Shift does not queue five, reads fewer but at least 2). The picture,

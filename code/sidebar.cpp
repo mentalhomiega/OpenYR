@@ -2772,7 +2772,7 @@ void SidebarClass::StripClass::Draw_Special_Cameo(Surface & surface, Point2D con
 }
 
 
-// Prints a label on a cameo at the point, centred, left or right aligned as the alignment says. The modern sidebar sets it in white on a dark
+// Prints a label on a cameo at the point, centred, left or right aligned as the alignment says. The modern sidebar sets it in light grey on a dark
 // plate when Cameo_Plates_Wanted, so it reads by its lightness over any cameo; otherwise the label prints on the cameo in the classic scheme, as Yuri's
 // Revenge does (gamemd's cameo draw at 006a9540 prints the queue count in the tooltip text colour, with the same full shadow).
 static void Draw_Cameo_Label(char const * text, Point2D const & at, Rect const & cliprect, TextPrintType alignment, char const * classicscheme)
@@ -2793,7 +2793,7 @@ static void Draw_Cameo_Label(char const * text, Point2D const & at, Rect const &
 	}
 	Rect const plate(left - padding, at.Y - 1, width + padding * 2, font->Get_Height() + 2);
 	SidebarSurface->Fill_Rect_Trans(Intersect(plate, cliprect), RGBClass(0, 0, 0), 75);
-	Fancy_Text_Print(text, *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name("White"), TBLACK, flags);
+	Fancy_Text_Print(text, *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name("LightGrey"), TBLACK, flags);
 }
 
 
