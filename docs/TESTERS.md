@@ -224,6 +224,8 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 35.2:**
+  - A mod with no download link can be installed from a zip or folder (From file... in the content window), and the window opens from the Start Menu ("OpenYR content and mods") and from the Mods tab of the settings ("Get mods and game content...").
 - **New in 35.1:**
   - The content window finds the Yuri's Revenge files in Steam, EA app and First Decade copies. Beta 35 reported
     them as missing, because it looked for `audiomd.mix` as a separate file.

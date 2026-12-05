@@ -1285,8 +1285,8 @@ ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places,
 	}
 
 	std::wstring const stage = places.Data + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + L"_file";
-	std::wstring const unpack = stage + L"\unpack";
-	std::wstring const old = stage + L"\old";
+	std::wstring const unpack = stage + L"\\unpack";
+	std::wstring const old = stage + L"\\old";
 	Remove_All(stage);
 	fs::create_directories(fs::path(unpack), made);
 	if (made) {
@@ -1438,7 +1438,7 @@ std::vector<std::wstring> Describe(DataType const & data, PlacesType const & pla
 		for (std::wstring const & need : status.MissingNeeds) {
 			line += L"; needs " + need;
 		}
-		line += status.Mod->Url.empty() ? L"; no download (opens its ModDB page)" : L"; download available";
+		line += !status.Mod->Url.empty() ? L"; download available" : Mod_Page(*status.Mod).empty() ? L"; no download, no page (install from file)" : L"; no download (opens its page; install from file)";
 		lines.push_back(line);
 	}
 	for (std::wstring const & warning : data.Warnings) {

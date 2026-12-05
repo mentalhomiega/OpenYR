@@ -4,7 +4,7 @@
 
 1. **Game content.** One row per package (Red Alert 2 base files, Yuri's Revenge files, Music, Campaign movies) with a short description, a Required or Optional tag, and a state: Installed, Missing, or Update available. A missing package has a Copy from source button when a source on this PC has its files. Detect installations looks again.
 2. **Sources found on this PC.** The First Decade, the EA app or Origin, Steam, original discs, and folders the player chose with Browse. Each row names what the source offers and whether its files were verified. Copy missing files copies what the game lacks from that source.
-3. **Mods.** One row per community mod with its version, author, state (Installed, Update available, Not installed), what it needs, and its links. The links are the website, the ModDB page and the community link, in that order, and only those the mod has. An installed mod has Play, an out-of-date one Update, and a missing one Install.
+3. **Mods.** One row per community mod with its version, author, state (Installed, Update available, Not installed), what it needs, and its links. The links are the website, the ModDB page and the community link, in that order, and only those the mod has. An installed mod has Play and an out-of-date one Update. A missing mod has Install, which downloads it or opens its page, and From file..., which installs a zip or folder the player already has (see [Installing a mod from a file](#installing-a-mod-from-a-file)).
 4. **Footer.** Open mod folder, and Play OpenYR. Play is unavailable while a required package is missing, and the footer says which.
 
 Each state has a text label and an icon shape: a circle with a check (installed), a triangle with an exclamation mark (missing), a circle with an up arrow (update available), a square with a plus sign (not installed). Colour is not used to tell them apart.
@@ -15,7 +15,11 @@ We never download Red Alert 2 or Yuri's Revenge files. Package files are copied 
 
 - When a required package is missing, before the mod picker, unless the run is `/QUIET`, `/CHECKONLY` or `/NOCONTENT`.
 - With `/CONTENT`, whatever is installed.
+- From the Start Menu entry "OpenYR content and mods", which runs `OpenYR.exe /CONTENT /NOGAME`. The setup writes it with the other shortcuts and the uninstaller removes it.
+- From the game: the Mods tab of the settings has a "Get mods and game content..." button that starts `OpenYR.exe /CONTENT /NOGAME` beside `Game.exe` and leaves the game running. A mod installed there shows in the list after the game restarts.
 - From the mod picker's Content button. The picker is built again when the window closes, so a mod installed there shows in it.
+
+With `/CONTENT /NOGAME` the window is a way in on its own, also while the game runs: closing it ends the run and nothing starts, and Play OpenYR does not start the game.
 
 Play OpenYR continues to the mod picker and the game. Play on a mod row sets the player's `Mods=` to that mod (the same setting the picker writes) and starts the game. Closing the window ends the run.
 
@@ -73,7 +77,7 @@ The required files are those `Game.exe` mounts at startup that retail copies hol
 | `Name`, `Author`, `Version`, `Description` | Shown in the row. `Version` is compared, number by number, with `Version=` under `[Mod]` in the installed `mod.ini`; an older one is Update available, and a mod folder with no version counts as installed. |
 | `Folder` | The folder under `Mods`. A single folder name. |
 | `Needs` | Comma-separated mod ids. A mod whose needs are not installed has Play unavailable and the row says what is missing. |
-| `Website`, `ModDB`, `Community` | `https://` links, shown in this order. The ModDB page is also what Install opens when the mod has no download. |
+| `Website`, `ModDB`, `Community` | `https://` links, shown in this order. Install opens the ModDB page when the mod has no download; with no ModDB page it opens the first link. |
 | `DownloadUrl`, `DownloadSize`, `DownloadSha256` | The download. All three are required together. The URL is `https://` or an absolute local path (used by the tests). |
 | `UnpackedLimit` | The most the zip may unpack to, in bytes. The default is 16 GB. |
 
@@ -89,9 +93,19 @@ A mod unpacked into `Mods` by hand is detected as installed without any of this.
 
 The download keeps the launcher's rules: `https://` only, TLS 1.2 or later, no redirect to `http://`, and a stop at the size the data file gives.
 
+## Installing a mod from a file
+
+A mod with no `DownloadUrl` offers From file... in its row. With no link either, the row has only Install from file..., and its note says there is no download link yet. The button offers a zip file or an unpacked folder.
+
+1. A zip goes through the same unpack as a download, with the same checks: an entry that would leave the folder or a total over `UnpackedLimit` fails the whole install. A folder is copied under the same size limit; links in it are skipped.
+2. The mod root is the top of the zip or folder when it holds `mod.ini`, otherwise its single top folder when that holds `mod.ini`. With no `mod.ini` in either place the install is refused and nothing changes.
+3. The mod root is swapped in as `Mods\<Folder>` as for a download: an installed folder is moved aside and put back on any failure.
+
+A player can also put the folder in `Mods\<Folder>` by hand; the window then shows the mod as installed. Open mod folder opens `Mods`.
+
 ## ModDB
 
-The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `DownloadUrl`. Their Install button opens the ModDB page in the default browser. We add a download only after ModDB's terms allow an automated download and the mod's team agrees.
+The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `DownloadUrl`. Their Install button opens the ModDB page in the default browser, and From file... installs what the player downloads there. We add a download only after ModDB's terms allow an automated download and the mod's team agrees.
 
 ## Switches
 
@@ -101,13 +115,15 @@ The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `Down
 | `/NOCONTENT` | Does not open the window this run. |
 | `/CONTENTSTATE` | Writes every package, source and mod with its state to the log and standard output. No window; the launcher exits. |
 | `/CONTENTDATA=<file>` | The data file for this run. |
+| `/CONTENT /NOGAME` | Opens the window and starts nothing, also while the game runs. The Start Menu entry and the game's Mods tab use it. |
+| `/INSTALLMODFILE=<id>,<zip or folder>` | For the tests: installs that mod from the file as soon as the window is drawn, without the file dialog, and closes the window unless `/CONTENTSHOT=` is given. |
 | `/IDENTIFY=<folder>` | Writes the `Id=` lines for the package files in the folder. |
 | `/CONTENTSHOT=<file.bmp>` | For the tests: saves a picture of the window once it is drawn, then closes it. |
 | `/CONTENTTALL` | For the tests: opens the window tall enough to show every section. The default height fits a 1080p screen and the list scrolls. |
 
 ## Tests
 
-- `LauncherContentTests` (ctest `launchercontent`) covers the data file, the state of packages and mods, source identification with fake folders (verified, not verified, a mismatch, a browsed folder), copying (copy, link, keep, replace, cancel, a known digest), unpacking (folders, an entry that leaves the folder, a limit), and the mod install against local files (success, update, bad checksum, wrong size, a bad zip, cancel and resume).
+- `LauncherContentTests` (ctest `launchercontent`) covers the data file, the state of packages and mods, source identification with fake folders (verified, not verified, a mismatch, a browsed folder), copying (copy, link, keep, replace, cancel, a known digest), unpacking (folders, an entry that leaves the folder, a limit), the mod install against local files (success, update, bad checksum, wrong size, a bad zip, cancel and resume), the install from a zip or folder (top folder, files at the root, an entry that leaves the folder, no `mod.ini`, the limit), and the actions of a mod row, including a mod with no download and no link.
 - `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) runs `OpenYR.exe` against fake folders: the state report, `/IDENTIFY`, the window drawn to a picture, the runs that must not show it, and a missing data file.
 
 The buttons, the folder dialog, the links and the picture's contents are checked by hand.

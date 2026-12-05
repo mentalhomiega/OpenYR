@@ -22,6 +22,8 @@
 #include <memory>
 #include <thread>
 
+#include <shellapi.h>
+
 
 namespace {
 
@@ -214,8 +216,23 @@ bool Update_Now(void)
 	return(true);
 }
 
+
+bool Content_Window_Open(void)
+{
+	std::wstring const folder = Game_Folder();
+	std::wstring const launcher_path = folder + L"\\OpenYR.exe";
+	if (GetFileAttributesW(launcher_path.c_str()) == INVALID_FILE_ATTRIBUTES) {
+		DebugString("CONTENT OpenYR.exe is missing from the game folder\n");
+		return(false);
+	}
+
+	HINSTANCE const result = ShellExecuteW(nullptr, L"open", launcher_path.c_str(), L"/CONTENT /NOGAME", folder.c_str(), SW_SHOWNORMAL);
+	return(reinterpret_cast<INT_PTR>(result) > 32);
+}
+
 #else
 
+bool Content_Window_Open(void) { return(false); }
 void Update_Check_Begin(void) {}
 void Update_Check_Begin(std::string const &, std::string const &) {}
 UpdateOfferType Update_Offer(void) { return(UpdateOfferType()); }

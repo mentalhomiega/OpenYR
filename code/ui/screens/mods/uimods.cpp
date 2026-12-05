@@ -15,6 +15,8 @@
 
 
 static char const * const UI_MODS_HINT = "Each mod overrides the ones above it. Changes take effect after a restart.";
+static char const * const UI_MODS_CONTENT_HINT = "The content window is open. Mods you install there show here after a restart.";
+static char const * const UI_MODS_CONTENT_FAILED = "The content window could not start: OpenYR.exe is missing from the game folder.";
 static char const * const UI_MODS_CHANGED_HINT = "Press OK to save the list. It takes effect when the game starts again.";
 
 
@@ -39,6 +41,7 @@ UIModsPresenterClass::UIModsPresenterClass(UIModsServiceClass & service, ModChoi
 void UIModsPresenterClass::Execute(UIIntent const & intent)
 {
 	State.Problem = false;
+	State.ContentOpened = State.ContentFailed = false;
 
 	if (intent.Name == "select") {
 		if (Choice.Find(intent.Value) != nullptr) {
@@ -56,6 +59,10 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 
 	} else if (intent.Name == "ask") {
 		State.AskForMod = !State.AskForMod;
+
+	} else if (intent.Name == "content") {
+		State.ContentOpened = Service.Open_Content();
+		State.ContentFailed = !State.ContentOpened;
 
 	} else if (intent.Name == "ok") {
 		bool const list_changed = Choice.Is_Changed();
@@ -117,7 +124,11 @@ void UIModsPresenterClass::Show(void)
 		State.Folder = selected->Folder;
 	}
 
-	if (State.Problem) {
+	if (State.ContentFailed) {
+		State.Status = UI_MODS_CONTENT_FAILED;
+	} else if (State.ContentOpened) {
+		State.Status = UI_MODS_CONTENT_HINT;
+	} else if (State.Problem) {
 		State.Status = "The list could not be saved to " + Service.File_Name() + ".";
 	} else if (selected != nullptr && ModChoiceClass::Is_Locked(*selected)) {
 		State.Status = "Named on the command line, so it stays on until the game starts without it.";

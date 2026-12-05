@@ -115,6 +115,7 @@ The launcher passes any argument it does not know to `Game.exe`, and so does any
 | `/PICKER` | Shows the mod picker even when "Do not ask again" is ticked. |
 | `/SETMOD=<list>` | Sets the player's `Mods=` list without asking (`""` for no mods) and goes on. |
 | `/CONTENT`, `/NOCONTENT`, `/CONTENTSTATE`, `/CONTENTDATA=<file>`, `/IDENTIFY=<folder>` | The content window for the game's packages and the community mods; see [INSTALLER.md](INSTALLER.md). |
+| `/INSTALLMODFILE=<id>,<zip or folder>` | For the tests: installs a mod from a file in the content window without the dialog. `/CONTENT /NOGAME` opens the window alone; see [INSTALLER.md](INSTALLER.md). |
 | `/UPDATENOW=<pid>` | The game with that process id asked for the update. The launcher waits for it to close, then updates without a question. The game passes it; do not pass it by hand. |
 
 `/QUIET`, `/NOGAME`, `/NOSHORTCUTS` and `/SETMOD=` are for the tests; `/NOGAME` alone shows the picker, which makes it the way to look at the picker without starting the game. `/CHECKONLY` is for checking a feed.
