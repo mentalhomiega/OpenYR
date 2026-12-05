@@ -432,20 +432,15 @@ static void Log_Rounding_Mode(void)
 void Rounding_Test_Set(char const * mode)
 {
 	unsigned int bits = _RC_NEAR;
-	unsigned int sse = 0x0000;
 	if (std::strcmp(mode, "chop") == 0) {
 		bits = _RC_CHOP;
-		sse = 0x6000;
 	} else if (std::strcmp(mode, "up") == 0) {
 		bits = _RC_UP;
-		sse = 0x4000;
 	} else if (std::strcmp(mode, "down") == 0) {
 		bits = _RC_DOWN;
-		sse = 0x2000;
 	}
 	unsigned int ignored = 0;
 	_controlfp_s(&ignored, bits, _MCW_RC);
-	_mm_setcsr((_mm_getcsr() & ~0x6000u) | sse);
 }
 
 

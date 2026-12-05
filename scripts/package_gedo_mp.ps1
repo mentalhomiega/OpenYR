@@ -8,15 +8,13 @@
 # makes the mod folders out of the player's own Mental Omega install, launchers and a README. It holds no Mental Omega,
 # Gedo Edition or Westwood file: each player unpacks it inside their own Mental Omega folder and runs the setup.
 # -Build agent32 packages build-agent32 and src-agent32 instead of build-modern and src-modern.
-# The package holds the 64-bit build, from build-<Build>-x64\bin\Release. -Arch x86 packages the 32-bit build in
-# build-<Build>\bin\Release. -BinDir names another build output folder. Game.exe and Language.dll must be of that
-# platform, or nothing is written.
-param([string]$Version = (Get-Date -Format 'yyyy-MM-dd'), [string]$Build = 'modern',
-      [ValidateSet('x64', 'x86')][string]$Arch = 'x64', [string]$BinDir = '')
+# The package holds the build in build-<Build>\bin\Release, or in the folder -BinDir names. Game.exe and Language.dll
+# must be 64-bit, or nothing is written.
+param([string]$Version = (Get-Date -Format 'yyyy-MM-dd'), [string]$Build = 'modern', [string]$BinDir = '')
 
 $source = Split-Path $PSScriptRoot -Parent
 $work = if ((Split-Path $source -Leaf) -like 'src-*') { Split-Path $source -Parent } else { $source }
-$bin = if ($BinDir) { $BinDir } elseif ($Arch -eq 'x64') { Join-Path $work "build-$Build-x64\bin\Release" } else { Join-Path $work "build-$Build\bin\Release" }
+$bin = if ($BinDir) { $BinDir } else { Join-Path $work "build-$Build\bin\Release" }
 $out = Join-Path $work 'build\gedo-mp'
 $name = 'OpenYR-GedoMP'
 $stage = Join-Path $out $name
@@ -37,7 +35,7 @@ function Get-FileArch([string]$path) {
 }
 foreach ($program in 'Game.exe', 'Language.dll') {
     $path = Join-Path $bin $program
-    if ((Get-FileArch $path) -ne $Arch) { throw "$path is $(Get-FileArch $path), not $Arch. Build that platform, or pass -Arch." }
+    if ((Get-FileArch $path) -ne 'x64') { throw "$path is $(Get-FileArch $path), not x64. Configure its build folder with -A x64 (docs\BUILDING.md)." }
 }
 # The stage and the zip are made only under build\gedo-mp.
 if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
@@ -77,6 +75,6 @@ $findData = "set DATA=%~dp0..`r`nif exist `"%~dp0ra2md.mix`" set DATA=%~dp0.`r`n
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
-"Packaged the $Arch build: $zip"
+"Packaged the build: $zip"
 Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object { $_.FullName -notlike (Join-Path $stage 'ui\*') -and $_.FullName -notlike (Join-Path $stage 'licenses\*') } |
     ForEach-Object { $_.FullName.Substring($stage.Length + 1) }

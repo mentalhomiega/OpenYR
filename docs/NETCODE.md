@@ -442,7 +442,7 @@ After the scenario has loaded and before the connections are created, each machi
 
 | Level | Text names |
 | --- | --- |
-| Game build | The other player's build number and ours |
+| Game build | The other player's build and ours, as version and platform, such as `0.2.0, 64-bit`. The build number is the packed project version with the platform in its top byte: `1` for x64, `0` for a 32-bit build and for every build before the platform was added ([BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only)) |
 | Mod list | The mods each side runs, which mods one side lacks, mods whose files differ, and a different order |
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
 

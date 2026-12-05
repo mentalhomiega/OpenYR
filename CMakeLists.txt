@@ -66,15 +66,19 @@ elseif(MSVC)
     if(MSVC_VERSION LESS 1930)
         message(FATAL_ERROR "OpenTS requires MSVC 19.30 or newer.")
     endif()
-    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-        message(FATAL_ERROR
-            "OpenTS targets Win32 and x64. Reconfigure with -A Win32 or -A x64.")
-    endif()
 else()
     message(FATAL_ERROR
         "OpenTS requires the Visual Studio 2022 MSVC toolchain. "
         "For the unsupported clang-cl experiment, configure with "
         "-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/clang-cl-msvc.cmake.")
+endif()
+
+# A 32-bit build is refused because it computes a different game from the 64-bit one, so the two
+# cannot play together (docs/BUILDING.md, "Supported target").
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^(x64|X64|AMD64|x86_64)$")
+    message(FATAL_ERROR
+        "OpenTS builds only for 64-bit Windows (x64), not '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'. "
+        "Configure a new build directory with -A x64; an existing 32-bit directory must be deleted first.")
 endif()
 
 string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" OPENTS_ARCH)

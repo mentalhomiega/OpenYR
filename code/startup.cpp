@@ -495,7 +495,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 	Install_Exception_Handler();
 
 	// Round toward zero for the whole run, as gamemd does (WinMain 0x006BBFC1; _ftol 0x007C5F00
-	// re-asserts it), since _controlfp_s also sets the MXCSR that the SSE2 build uses.
+	// re-asserts it). On x64 this sets the MXCSR rounding field, which all floating-point code uses.
 	unsigned int fp_control = 0;
 	_controlfp_s(&fp_control, _RC_CHOP, _MCW_RC);
 

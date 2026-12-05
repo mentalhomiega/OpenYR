@@ -1240,6 +1240,8 @@ We measured four other ways to build the Release game against the plain 32-bit R
 (2026-12-04): link-time optimisation, profile-guided optimisation, the 64-bit build, and the 64-bit build with
 profile-guided optimisation. [BUILDING.md](BUILDING.md#whole-program-and-profile-guided-builds) has the options. All
 five keep `/O2 /arch:SSE2 /fp:precise`, and each logged the game thread's rounding mode at frame 0 as toward zero.
+Since these measurements the 64-bit build is the only one we build
+([BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only)), and it compiles with `/O2 /fp:precise`.
 
 Each run is a mission with no input at 3840x2160 with `ZoomOutView=4K` and `zoom 0.1`, which is a 3840x2160 map view,
 with `GpuRender=yes`, no frame limit and one draw for each game frame. The Mental Omega missions run to frame 6,000
@@ -1281,5 +1283,5 @@ before the first different hash the saved state of nine projectiles already diff
 velocity, and the first different event is where a missile leaves its smoke. A homing projectile steers with
 double-precision math through the C runtime (`std::sin` in `BulletClass`, and the angle and length functions of its
 velocity), and we take the 32-bit and 64-bit runtimes to round some of those results differently; we have not narrowed
-it to one function. [BUILDING.md](BUILDING.md#differences-between-the-platforms) lists what follows for network games,
+it to one function. [BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only) lists what follows for network games,
 replays, saves and movies.

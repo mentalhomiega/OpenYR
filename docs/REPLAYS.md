@@ -37,7 +37,7 @@ Keyboard files saved before version 6 gain these keys when they name no other co
 
 `-REPLAY=<file>` plays a replay, looked up in the `Replays` folder when the path names no folder. An autotest script does the same with `playreplay <name>`. Both start the match from the launch file text in the replay, not from `SPAWN.INI`.
 
-The game refuses the replay, writes a `REPLAY refused:` line to the debug log and ends, when the build (version and commit), the map file, the rules, art or AI checksums, the mods, the random seed or the player's house differ from the recording. Run with the same `-MOD=` switches as the recording.
+The game refuses the replay, writes a `REPLAY refused:` line to the debug log and ends, when the build (version, commit and platform), the map file, the rules, art or AI checksums, the mods, the random seed or the player's house differ from the recording. Run with the same `-MOD=` switches as the recording.
 
 Each frame, playback discards the orders the player and the autotest script queued, and queues the recorded events for that frame in their place. `Replay_Frame_Begin` in `code/replay.cpp` does this in `Queue_AI_Normal`, so the events run through `Execute_DoList` as they did in the recording. Nothing else is replaced: the view, the selection and the menus still respond, and a script step that changes the simulation without an event (the `strike`, `move` and `attack` steps in a skirmish) changes the match.
 

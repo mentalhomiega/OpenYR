@@ -46,13 +46,8 @@ function(opents_add_test target)
         target_compile_options(${target} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
     endif()
 
-    # /arch:SSE2 is the default beyond 32-bit x86 and is rejected as an unknown option
-    # there, so it is only passed where it applies.
     if(TEST_FLOAT)
         target_compile_options(${target} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/fp:precise>)
-        if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-            target_compile_options(${target} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/arch:SSE2>)
-        endif()
     endif()
 
     if(MSVC)

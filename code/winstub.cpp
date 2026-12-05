@@ -54,6 +54,7 @@
 #include "globals.h"
 #include "misc.h"
 #include "movie.h"
+#include "peercheck.h"
 #include "vox.h"
 #include "opents_version.h"
 #include "pcx.h"
@@ -130,10 +131,11 @@ void Focus_Restore(void)
 /// This routine is used by the network code to check that every machine joining a
 /// game is running the same build.
 /// </summary>
-/// <returns>Returns with the packed project version this executable was built from.</returns>
+/// <returns>Returns with the packed project version this executable was built from, with its platform in the
+/// top byte, so a 32-bit build and a 64-bit build refuse each other.</returns>
 unsigned int Build_Number(void)
 {
-	return(OPENTS_VERSION_PACKED);
+	return(PeerCheck::Network_Build(OPENTS_VERSION_PACKED, OPENTS_ARCH));
 }
 
 

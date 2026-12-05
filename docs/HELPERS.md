@@ -34,6 +34,7 @@ needs them.
 | `Read_File_Bytes(file, bytes)` | `data.h` | Reads a whole `FileClass` (a mix member, a search-path file or a `RawFileClass`). Returns false, with `bytes` empty, for a missing, empty or short read. |
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |
+| `PeerCheck::Network_Build(packed, arch)`, `PeerCheck::Describe_Build(build)` | `peercheck.h` | The build number network peers compare (version plus platform), and its text for a player, such as `0.2.0, 64-bit`. Use `Build_Number()` for this build's own. |
 | `Mod_Folder_Own_Name(folder)` | `mods.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way. |
 | `Data_Directory()`, `User_Directory()` | `gamedirs.h` | The directories as applied. Each is empty or ends in a separator. Write nothing to the data directory. |
 | `User_File_Write_Name`, `Saved_Game_Name`, `Screenshot_Name`, `Replay_Name`, `Music_Folder` | `gamedirs.h` | Where a file the game writes belongs. Do not build these paths by hand. |

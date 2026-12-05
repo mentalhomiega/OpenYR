@@ -105,16 +105,15 @@ set(OPENTS_COMPILE_OPTIONS
     $<$<CONFIG:Debug>:
 
         # ---------- C++ ----------
-        # /arch:SSE2 -- IEEE-754 single precision, no x87 excess precision.
         # /fp:precise -- no reassociation of the engine's accumulations.
         # /utf-8 -- sources and literals are UTF-8 whatever the build machine's code page.
         $<$<COMPILE_LANGUAGE:CXX>:
-            /Zi /Od /RTC1 /GR $<$<CXX_COMPILER_ID:MSVC>:/MP> /EHsc /Oy- /MTd /Zc:__cplusplus /arch:SSE2 /fp:precise /utf-8
+            /Zi /Od /RTC1 /GR $<$<CXX_COMPILER_ID:MSVC>:/MP> /EHsc /Oy- /MTd /Zc:__cplusplus /fp:precise /utf-8
         >
 
         # ---------- C ----------
         $<$<COMPILE_LANGUAGE:C>:
-            /Zi /Od /RTC1 $<$<C_COMPILER_ID:MSVC>:/MP> /Oy- /arch:SSE2 /fp:precise /utf-8
+            /Zi /Od /RTC1 $<$<C_COMPILER_ID:MSVC>:/MP> /Oy- /fp:precise /utf-8
         >
     >
 
@@ -122,16 +121,15 @@ set(OPENTS_COMPILE_OPTIONS
     $<$<CONFIG:Release>:
 
         # ---------- C++ ----------
-        # /arch:SSE2 -- IEEE-754 single precision, no x87 excess precision.
         # /fp:precise -- no reassociation of the engine's accumulations.
         # /utf-8 -- sources and literals are UTF-8 whatever the build machine's code page.
         $<$<COMPILE_LANGUAGE:CXX>:
-            /Zi /O2 /GF /GR $<$<CXX_COMPILER_ID:MSVC>:/MP> /EHsc /MT /Zc:__cplusplus /arch:SSE2 /fp:precise /utf-8
+            /Zi /O2 /GF /GR $<$<CXX_COMPILER_ID:MSVC>:/MP> /EHsc /MT /Zc:__cplusplus /fp:precise /utf-8
         >
 
         # ---------- C ----------
         $<$<COMPILE_LANGUAGE:C>:
-            /Zi /O2 /GF $<$<C_COMPILER_ID:MSVC>:/MP> /arch:SSE2 /fp:precise /utf-8
+            /Zi /O2 /GF $<$<C_COMPILER_ID:MSVC>:/MP> /fp:precise /utf-8
         >
     >
 )
@@ -193,15 +191,6 @@ set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmlrender.cpp" APPEND PR
 set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/writepng.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/truecolour.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/report/reportupload.cpp" APPEND PROPERTY
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps"
 )
-
-# bx rewrites __stdcall while its headers are being parsed by clang-cl.  Force the
-# compatibility header into the renderer translation units as well as bx/bgfx so the
-# MSVC standard-library headers that follow still see the Win32 calling convention.
-if(OPENTS_EXPERIMENTAL_CLANG_CL AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-    set_property(SOURCE ${OPENTS_BGFX_SOURCES} APPEND PROPERTY
-        COMPILE_OPTIONS "/FI${CMAKE_SOURCE_DIR}/thirdparty/bx-clang-compat.h"
-    )
-endif()
 
 # The texture loader and the true-colour sprites decode images with the stb_image header from bimg.
 set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmltexture.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/truecolour.cpp" APPEND PROPERTY
@@ -273,11 +262,6 @@ if(MSVC)
         /SUBSYSTEM:WINDOWS
         /DEBUG
         /MAP
-        # Raises the user address space of a 32-bit process from 2GB to 4GB under 64-bit
-        # Windows. Pointers may then have the high bit set, so anything holding one in a
-        # signed integer must only round-trip the bits and never compare or scale them. A
-        # 64-bit image carries the flag already.
-        /LARGEADDRESSAWARE
         # Declares the process per-monitor DPI aware, so a scaled desktop does not blur
         # the frame by stretching the whole window.
         "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/sun.manifest"
@@ -291,15 +275,11 @@ if(OPENTS_WHOLE_PROGRAM)
         get_filename_component(OPENTS_PGO_DIR "${OPENTS_PGO_DATA}" DIRECTORY)
         file(MAKE_DIRECTORY "${OPENTS_PGO_DIR}")
         target_link_options(OpenTS PRIVATE "$<$<CONFIG:Release>:/GENPROFILE:PGD=${OPENTS_PGO_DATA}>")
-        # The instrumented game loads the profiling runtime of its own platform, which the
-        # toolset keeps beside the compiler that is hosted on that platform.
+        # The instrumented game loads the 64-bit profiling runtime, which the toolset keeps
+        # beside its 64-bit-hosted compiler.
         get_filename_component(OPENTS_TOOLSET_BIN "${CMAKE_CXX_COMPILER}" DIRECTORY)
         get_filename_component(OPENTS_TOOLSET_BIN "${OPENTS_TOOLSET_BIN}/../.." ABSOLUTE)
-        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-            set(OPENTS_PGO_RUNTIME "${OPENTS_TOOLSET_BIN}/Hostx64/x64/pgort140.dll")
-        else()
-            set(OPENTS_PGO_RUNTIME "${OPENTS_TOOLSET_BIN}/Hostx86/x86/pgort140.dll")
-        endif()
+        set(OPENTS_PGO_RUNTIME "${OPENTS_TOOLSET_BIN}/Hostx64/x64/pgort140.dll")
         add_custom_command(TARGET OpenTS POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "${OPENTS_PGO_RUNTIME}" "$<TARGET_FILE_DIR:OpenTS>"

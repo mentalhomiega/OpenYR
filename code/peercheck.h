@@ -14,6 +14,7 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <string_view>
 
 /*
  * Every player of a launch-file network game tells every other player which game build, game data
@@ -52,6 +53,13 @@ namespace PeerCheck
 	};
 
 	Verdict Judge(Facts const & here, Facts const & there, std::string const & who);
+
+	// The build number a LAN game and a launch-file match compare: the packed project version with the
+	// platform in the top byte. "x86" gives 0, as every build before the platform was added does.
+	unsigned int Network_Build(unsigned int packed_version, std::string_view architecture);
+
+	// Names a build number for a player, such as "0.2.0, 64-bit".
+	std::string Describe_Build(unsigned int build);
 
 	// What a launch file's PeerCheck key asks for.
 	enum class Mode

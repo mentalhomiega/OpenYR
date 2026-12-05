@@ -305,6 +305,9 @@ std::string Find_Incompatibility(HeaderType const & recorded, HeaderType const &
 	if (recorded.Version != current.Version || recorded.Commit != current.Commit) {
 		return(Difference("build", recorded.Commit, current.Commit));
 	}
+	if (recorded.Architecture != current.Architecture) {
+		return(Difference("the platform", recorded.Architecture, current.Architecture));
+	}
 	if (recorded.Map != current.Map) {
 		return(Difference("the map", recorded.Map, current.Map));
 	}
