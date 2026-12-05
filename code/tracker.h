@@ -101,3 +101,7 @@ extern DynamicVectorClass<AbstractClass *> NeuronPtrTracker;
  * This vector holds all objects marked by ObjectClass::Delete_Me.
  */
 extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
+
+// The size in bytes of the object classes the detach check compares whole, and of the trigger and type classes it
+// knows; 0 for any other class.
+size_t Skipped_Holder_Size(AbstractClass const * holder);

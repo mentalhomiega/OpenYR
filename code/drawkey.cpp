@@ -31,6 +31,7 @@
 #include "partsys.h"
 #include "tactical.h"
 #include "terrain.h"
+#include "tracker.h"
 #include "unit.h"
 #include "vanim.h"
 #include "wave.h"
@@ -128,16 +129,11 @@ bool Environment_Asks(void)
 
 std::size_t Size_Of(ObjectClass const & object)
 {
+	std::size_t const size = Skipped_Holder_Size(&object);
+	if (size != 0) {
+		return(size);
+	}
 	switch (object.RTTI) {
-		case RTTI_UNIT: return(sizeof(UnitClass));
-		case RTTI_INFANTRY: return(sizeof(InfantryClass));
-		case RTTI_AIRCRAFT: return(sizeof(AircraftClass));
-		case RTTI_BUILDING: return(sizeof(BuildingClass));
-		case RTTI_TERRAIN: return(sizeof(TerrainClass));
-		case RTTI_PARTICLE: return(sizeof(ParticleClass));
-		case RTTI_PARTICLESYSTEM: return(sizeof(ParticleSystemClass));
-		case RTTI_BULLET: return(sizeof(BulletClass));
-		case RTTI_ANIM: return(sizeof(AnimClass));
 		case RTTI_VOXELANIM: return(sizeof(VoxelAnimClass));
 		case RTTI_WAVE: return(sizeof(WaveClass));
 		default: return(sizeof(ObjectClass));
