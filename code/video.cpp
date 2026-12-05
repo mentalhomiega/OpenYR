@@ -85,10 +85,14 @@ static bool _LayerFresh = false;
 static bool _LayerGpu = false;
 
 // Set when the map layer was dropped and no map draw has called a layer setter since. The frame holds VIDEO_LAYER_KEY
-// where the map was, so presents wait for that draw, for at most VIDEO_MAP_DROP_HOLD_MS after the first drop.
+// where the map was, so presents from Video_Present_If_Dirty wait for that draw, for at most VIDEO_MAP_DROP_HOLD_MS
+// after the first drop. Any present, and a present after that wait, shows the picture the presenter held at the drop
+// under the key, for at most VIDEO_MAP_DROP_KEEP_MS, so a slow draw shows the old map and never the key itself.
 static bool _AwaitingMapDraw = false;
+static bool _LayerHeld = false;
 static unsigned int _MapDropTime = 0;
 constexpr unsigned int VIDEO_MAP_DROP_HOLD_MS = 100;
+constexpr unsigned int VIDEO_MAP_DROP_KEEP_MS = 2000;
 
 // Part of a view position past its whole pixels, in frame pixels, from Video_Set_Map_Subpixel.
 static double _MapSubpixelX = 0.0;
@@ -516,24 +520,27 @@ void Video_Set_Map_Layer(Surface const * surface, Rect const & source, Rect cons
 	_LayerDest = dest;
 	_LayerFresh = (surface != NULL);
 	_LayerGpu = false;
+	_LayerHeld = false;
 	_AwaitingMapDraw = false;
 }
 
 
 /// <summary>
-/// Removes the map layer because its surface is about to be freed. The frame still holds VIDEO_LAYER_KEY
+/// Lets go of the map layer's surface because it is about to be freed. The frame still holds VIDEO_LAYER_KEY
 /// where the map was, so Video_Present_If_Dirty holds back presents until the next map draw calls
 /// Video_Set_Map_Layer or Video_Set_Gpu_Map_Layer, or until VIDEO_MAP_DROP_HOLD_MS has passed since the first drop.
+/// A present before that draw shows the last uploaded map picture under the key.
 /// </summary>
 void Video_Drop_Map_Layer(void)
 {
-	bool const was_awaiting = _AwaitingMapDraw;
-	bool const had_layer = _LayerSurface != NULL || _LayerGpu;
-	Video_Set_Map_Layer(NULL, Rect(), Rect(), Rect());
-	if (had_layer) {
-		_MapDropTime = timeGetTime();
+	if (_AwaitingMapDraw || (_LayerSurface == NULL && !_LayerGpu)) {
+		return;
 	}
-	_AwaitingMapDraw = was_awaiting || had_layer;
+	_MapDropTime = timeGetTime();
+	_AwaitingMapDraw = true;
+	_LayerHeld = !_LayerGpu;
+	_LayerSurface = NULL;
+	_LayerFresh = false;
 }
 
 
@@ -566,6 +573,7 @@ void Video_Set_Gpu_Map_Layer(Rect const & source, Rect const & shown, Rect const
 	_LayerDest = dest;
 	_LayerFresh = false;
 	_LayerGpu = true;
+	_LayerHeld = false;
 	_AwaitingMapDraw = false;
 }
 
@@ -742,7 +750,8 @@ static void Present(void)
 	BackendLayer layer;
 	BackendLayer const * layerptr = NULL;
 	layer.Gpu = false;
-	if (_LayerGpu) {
+	bool const layer_kept = !_AwaitingMapDraw || (_LastPresentTime - _MapDropTime) < VIDEO_MAP_DROP_KEEP_MS;
+	if (_LayerGpu && layer_kept) {
 		layer.Pixels = NULL;
 		layer.Pitch = 0;
 		Layer_Destination(layer);
@@ -757,6 +766,12 @@ static void Present(void)
 			Layer_Destination(layer);
 			layerptr = &layer;
 		}
+	} else if (_LayerHeld && layer_kept) {
+		// A dropped layer: the presenter keeps the last picture it was sent, which fills the key where the map was.
+		layer.Pixels = NULL;
+		layer.Pitch = 0;
+		Layer_Destination(layer);
+		layerptr = &layer;
 	}
 
 	// Masks are passed only while they are kept; the layer's mask follows the layer picture when it is fresh.
