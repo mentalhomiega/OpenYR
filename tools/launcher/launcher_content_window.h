@@ -29,6 +29,9 @@ struct ContentWindowRequestType
 
 	// For the tests: save a picture of the window to this .bmp once it is drawn, then close it.
 	std::wstring ScreenshotPath;
+
+	// For the tests: open tall enough to show every section, even on a small screen.
+	bool Tall = false;
 };
 
 struct ContentWindowResultType

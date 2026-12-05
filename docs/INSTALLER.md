@@ -103,6 +103,7 @@ The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `Down
 | `/CONTENTDATA=<file>` | The data file for this run. |
 | `/IDENTIFY=<folder>` | Writes the `Id=` lines for the package files in the folder. |
 | `/CONTENTSHOT=<file.bmp>` | For the tests: saves a picture of the window once it is drawn, then closes it. |
+| `/CONTENTTALL` | For the tests: opens the window tall enough to show every section. The default height fits a 1080p screen and the list scrolls. |
 
 ## Tests
 

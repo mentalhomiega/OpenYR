@@ -490,7 +490,7 @@ void Build_Rows(WindowStateType & state)
 		if (!details.empty()) {
 			note = details + L". " + note;
 		}
-		Text(state, note, 48, y + 42, 600, 34, state.Font);
+		Text(state, note, 48, mod.Links.empty() ? y + 22 : y + 42, 600, 34, state.Font);
 
 		Text(state, State_Label(status.State, true), 556, y + 2, 112, 20, state.Bold);
 		HWND const state_text = state.Controls.back();
@@ -1054,7 +1054,7 @@ ContentWindowResultType Show_Content_Window(ContentWindowRequestType & request)
 	SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
 
 	// A picture of the window shows every section, so its window is taller.
-	int const wanted_client_height = Scale(state, request.ScreenshotPath.empty() ? 720 : 1000);
+	int const wanted_client_height = Scale(state, request.Tall ? 1000 : 720);
 	RECT frame{0, 0, Scale(state, 806), wanted_client_height};
 	AdjustWindowRectEx(&frame, style, FALSE, WS_EX_CONTROLPARENT);
 	int const width = frame.right - frame.left;

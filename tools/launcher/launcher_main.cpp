@@ -83,6 +83,7 @@ struct OptionsType
 	std::wstring ContentData;
 	std::wstring Identify;
 	std::wstring Shot;
+	bool Tall = false;
 	std::optional<std::wstring> SetMod;
 	std::vector<std::wstring> GameArgs;
 
@@ -154,6 +155,8 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.ContentData = value;
 		} else if (Switch_Value(arg, L"/IDENTIFY=", value)) {
 			options.Identify = value;
+		} else if (_wcsicmp(arg.c_str(), L"/CONTENTTALL") == 0) {
+			options.Tall = true;
 		} else if (Switch_Value(arg, L"/CONTENTSHOT=", value)) {
 			options.Shot = value;
 		} else if (Switch_Value(arg, L"/SETMOD=", value)) {
@@ -406,6 +409,7 @@ launcher::ContentWindowResultType Show_Content(OptionsType const & options, std:
 	request.Places = run.Places;
 	request.Log = [&log](std::wstring const & line) { launcher::Append_Log(log, line); };
 	request.ScreenshotPath = options.Shot;
+	request.Tall = options.Tall;
 	return launcher::Show_Content_Window(request);
 }
 
