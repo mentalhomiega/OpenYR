@@ -96,6 +96,8 @@ class ShieldClass
 		// Draw the strength bar of the object, below the health bar for an object that is not a building and beside it
 		// for a building. start is the first pip of a building's bar.
 		void Draw_Bar(TechnoClass const * owner, Point2D const & point, Rect const & cliprect) const;
+
+		bool Has_Idle_Anim(void) const {return(IdleAnim != nullptr);}
 		void Draw_Building_Bar(Point2D const & start, int length, Rect const & cliprect) const;
 
 	private:

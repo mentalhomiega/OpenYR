@@ -1063,6 +1063,7 @@ void TechnoClass::Init(void)
 TechnoClass::~TechnoClass(void)
 {
 	EBoltClass::Detach(this);
+	Untrack_Anim_Holder(this);
 	House=0;
 	Technos.Delete(this);
 	HousePtrTracker.Delete(this);
@@ -12858,6 +12859,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DiskLaser);
 	stream.Serialize(AttachedEffects);
 	stream.Serialize(Shield);
+	if (stream.Is_Loading() && (AttachedEffects.Count() > 0 || !AttachedEffects.Phobos.Is_Empty() || Shield.Has_Idle_Anim())) {
+		Track_Anim_Holder(this);
+	}
 	stream.Serialize(PassengerDeletion);
 	stream.Serialize(LocomotorTarget);
 	stream.Serialize(LocomotorSource);

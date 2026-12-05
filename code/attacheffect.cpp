@@ -20,6 +20,7 @@
 #include "savestream.h"
 #include "techno.h"
 #include "techtype.h"
+#include "tracker.h"
 #include "warhead.h"
 
 #include <algorithm>
@@ -345,6 +346,7 @@ void AttachedEffectsClass::Remove_Anim(EffectStruct & effect)
 AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseClass const * house)
 {
 	AnimClass * const anim = AnimClass::Held(new AnimClass(type, owner->Center_Coord()), owner);
+	Track_Anim_Holder(owner);
 	if (anim != nullptr) {
 		anim->Attach_To(owner);
 		anim->Loops = UCHAR_MAX;

@@ -38,7 +38,7 @@ extern DynamicVectorClass<AbstractClass *> TagPtrTracker;
 extern DynamicVectorClass<AbstractClass *> TriggerPtrTracker;
 extern DynamicVectorClass<AbstractClass *> AnimPtrTracker;
 
-// Adds an object that may store animation pointers to AnimPtrTracker, or takes it out again.
+// Adds an object that may store animation pointers to AnimPtrTracker, or takes it out again. Both are safe to repeat.
 void Track_Anim_Holder(AbstractClass * holder);
 void Untrack_Anim_Holder(AbstractClass * holder);
 extern DynamicVectorClass<AbstractClass *> FactoryPtrTracker;

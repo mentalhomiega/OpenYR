@@ -265,15 +265,17 @@ static size_t Anim_Holder_Size(AbstractClass const * holder)
 
 void Track_Anim_Holder(AbstractClass * holder)
 {
-	AnimPtrTracker.Add(holder);
-	AnimHolders.insert(holder);
+	if (AnimHolders.insert(holder).second) {
+		AnimPtrTracker.Add(holder);
+	}
 }
 
 
 void Untrack_Anim_Holder(AbstractClass * holder)
 {
-	AnimPtrTracker.Delete(holder);
-	AnimHolders.erase(holder);
+	if (AnimHolders.erase(holder) != 0) {
+		AnimPtrTracker.Delete(holder);
+	}
 }
 
 

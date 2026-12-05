@@ -3908,6 +3908,23 @@ static void Liveanims_Step(StepType const & step)
 }
 
 
+// killanims <TypeID>: deletes every live animation of the type, as one that ends or is removed by another system would be.
+static void Killanims_Step(StepType const & step)
+{
+	std::vector<AnimClass *> doomed;
+	for (int index = 0; index < Anims.Count(); index++) {
+		AnimClass * anim = Anims[index];
+		if (anim != NULL && anim->Class != NULL && stricmp(anim->Class->Name(), step.Argument.c_str()) == 0) {
+			doomed.push_back(anim);
+		}
+	}
+	for (AnimClass * anim : doomed) {
+		anim->Delete_Me();
+	}
+	DebugString("AUTOTEST   killanims %s: %d\n", step.Argument.c_str(), (int)doomed.size());
+}
+
+
 // psoffset <TypeID>: writes the DamageSmokeOffset and DamSmkOffScrnRel of the type, and the offset its damage smoke and spark systems are placed at.
 static void Psoffset_Step(StepType const & step)
 {
@@ -10053,6 +10070,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"stockcheck", Stock_Check_Step},
 		{"previewtime", Preview_Time_Step},
 		{"liveanims", Liveanims_Step},
+		{"killanims", Killanims_Step},
 		{"psoffset", Psoffset_Step},
 		{"landed", Landed_Step},
 		{"vanims", Vanims_Step},
