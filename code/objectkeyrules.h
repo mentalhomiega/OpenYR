@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 
+#include "strutil.h"
+
 
 /*
  * Decisions behind the Ares object and presentation keys that depend on numbers and flags only,
@@ -283,19 +285,8 @@ namespace ObjectKeyRules
 	// without regard to case.
 	inline bool Passenger_Allowed(std::string const & name, std::vector<std::string> const & allowed, std::vector<std::string> const & disallowed)
 	{
-		auto same = [](std::string const & a, std::string const & b) {
-			if (a.size() != b.size()) {
-				return(false);
-			}
-			for (size_t index = 0; index < a.size(); index++) {
-				if (std::tolower((unsigned char)a[index]) != std::tolower((unsigned char)b[index])) {
-					return(false);
-				}
-			}
-			return(true);
-		};
 		for (std::string const & entry : disallowed) {
-			if (same(entry, name)) {
+			if (Equals_No_Case(entry, name)) {
 				return(false);
 			}
 		}
@@ -303,7 +294,7 @@ namespace ObjectKeyRules
 			return(true);
 		}
 		for (std::string const & entry : allowed) {
-			if (same(entry, name)) {
+			if (Equals_No_Case(entry, name)) {
 				return(true);
 			}
 		}

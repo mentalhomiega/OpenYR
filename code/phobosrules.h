@@ -16,6 +16,8 @@
 #include <span>
 #include <string_view>
 
+#include "strutil.h"
+
 
 /*
  * Decisions behind the Phobos keys that depend on numbers and flags only, apart from the objects involved, so a test
@@ -132,20 +134,6 @@ namespace PhobosRules
 		{"all", HOUSE_ALL}, {"none", HOUSE_NONE}
 	};
 
-	inline bool Same_Name(std::string_view text, char const * name)
-	{
-		std::string_view const other(name);
-		if (text.size() != other.size()) {
-			return(false);
-		}
-		for (size_t i = 0; i < text.size(); i++) {
-			if (std::tolower((unsigned char)text[i]) != std::tolower((unsigned char)other[i])) {
-				return(false);
-			}
-		}
-		return(true);
-	}
-
 	// The flags a comma-separated list of names sets, the names matched without regard to case. A name the table
 	// lacks adds nothing and clears ok; an empty item is skipped.
 	inline unsigned Parse_Flags(std::string_view text, std::span<FlagName const> names, bool & ok)
@@ -167,7 +155,7 @@ namespace PhobosRules
 			}
 			bool matched = false;
 			for (FlagName const & entry : names) {
-				if (Same_Name(item, entry.Name)) {
+				if (Equals_No_Case(item, entry.Name)) {
 					flags |= entry.Value;
 					matched = true;
 					break;
@@ -191,7 +179,7 @@ namespace PhobosRules
 			text.remove_suffix(1);
 		}
 		for (FlagName const & entry : names) {
-			if (Same_Name(text, entry.Name)) {
+			if (Equals_No_Case(text, entry.Name)) {
 				ok = true;
 				return(entry.Value);
 			}
