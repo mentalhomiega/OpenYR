@@ -3,7 +3,7 @@
 
 # The package files the setup installs. Keep in step with Classify in tools/setup/setup_core.cpp.
 function Test-InstalledFile([string]$Relative) {
-    $top = @('Game.exe', 'OpenYR.exe', 'Language.dll', 'LICENSE.md', 'TESTERS.md', 'CnCNet setup.bat')
+    $top = @('Game.exe', 'OpenYR.exe', 'content.ini', 'Language.dll', 'LICENSE.md', 'TESTERS.md', 'CnCNet setup.bat')
     return ($top -contains $Relative) -or $Relative.StartsWith('ui/') -or $Relative.StartsWith('licenses/')
 }
 
