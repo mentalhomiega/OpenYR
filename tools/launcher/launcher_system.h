@@ -36,6 +36,27 @@ using ProgressType = std::function<void(std::uint64_t done, std::uint64_t total)
 // Copies a download to a file, or a local file. The file is removed when the download fails.
 bool Download_File(std::wstring const & source, std::wstring const & path, ProgressType const & progress, std::wstring & error);
 
+// How Download_To_File fetches. The defaults are the update's.
+struct DownloadOptionsType
+{
+	// The largest file accepted, in bytes. Zero means DownloadLimit.
+	std::uint64_t Limit = 0;
+
+	// Continue a partial file at the path with a range request, and keep it when the download fails or is cancelled.
+	bool Resume = false;
+
+	// Polled between blocks; the download stops with the error "Cancelled." when it returns true.
+	std::function<bool()> Cancelled;
+
+	// The longest the whole download may take. Zero means 15 minutes.
+	DWORD TotalMs = 0;
+};
+
+// Fetches an https:// URL or copies a local file to the path, in blocks, so a cancel takes effect at the next one.
+// Without Resume the file is removed when the download fails. With it, a server that cannot send a range
+// restarts the file, and a failed download leaves the part for the next try.
+bool Download_To_File(std::wstring const & source, std::wstring const & path, DownloadOptionsType const & options, ProgressType const & progress, std::wstring & error);
+
 // The SHA-256 digest of a file, in lower-case hex.
 bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring & error);
 
