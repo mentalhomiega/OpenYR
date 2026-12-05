@@ -1123,9 +1123,9 @@ scene walks to make its sets, and the room its walks take in the model store.
 **State.** Built on branch `perf-gpu-b1`, key `GpuVoxelBatching` (default `yes`). On the ETOTAL intro at a 3840x2160 map
 view a pass submitted about 410 draw calls for its 700 voxel layers; it now submits about 90, with the same picture.
 `GPU_DRAWS` at frame 1,600: 86 voxel draw calls for 703 layers where `GpuVoxelBatching=no` submits 413, with the same
-1,713,174 vertices and 71 quad draws. The timing runs shared the PC with three to seven other games, and the pictures
-a second of one build ranged from 122 to 203 between runs, so the gain in time is inside that spread: the runs with
-no other game read 0.83 ms for `present.total` with batching against 0.87 and 0.89 ms without.
+1,713,174 vertices and 71 quad draws. In three rounds of alternating runs `present.total` read 0.83, 0.83 and 0.98 ms
+with batching against 0.87, 0.96 and 1.41 ms for the build before it, and the pictures a second 198, 199 and 163 against
+203, 191 and 127. The PC was shared with three to seven other games, which is why the rounds differ so much.
 
 **What a draw holds.** `vs_voxelscene.sc` takes the rows of up to 64 layers (it took eight) and finds a vertex's layer
 by halving, and `fs_voxelscene.sc` reads the blit of a fragment's layer from that layer's own four rows of `u_vblit`.
