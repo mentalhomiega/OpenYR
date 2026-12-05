@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "campaignlistrules.h"
 #include "ui/uiscreen.h"
 
 #include <memory>
@@ -22,6 +23,7 @@ class UIViewClass;
 struct UICampaignEntry
 {
 	std::string Description;
+	std::string Summary;
 	int Campaign = 0;
 };
 
@@ -34,6 +36,13 @@ struct UICampaignState
 	int Difficulty = 0;
 	std::string DifficultyName;
 	int Top = -1;
+
+	// Whether any entry has a summary, which gives the screen room to show the selected entry's, and that summary's text.
+	bool HasSummary = false;
+	std::string SummaryText;
+
+	// The height of the list in the screen's units.
+	int ListHeight = CampaignListRules::STOCK_LIST_HEIGHT;
 };
 
 
@@ -52,6 +61,7 @@ class UICampaignPresenterClass : public UIPresenterClass
 
 	private:
 		void Name_Difficulty(void);
+		void Name_Summary(void);
 };
 
 

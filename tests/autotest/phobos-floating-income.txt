@@ -1,0 +1,12 @@
+; DisplayIncome (Phobos): the refinery of the mod in tests/autotest/phobos-floating-text/ has DisplayIncome=yes, a delay of
+; 5 frames and an offset of 0,-20. On Potomac the player's War Miner starts full on the west ore, crosses the north bridge and
+; unloads at the refinery on 91,46.
+; Expected: one "AUTOTEST floating text +$<ore value>" line at the refinery's cell with offset 0,-20, after the miner's
+; "Harvester:" unload line and within 5 frames of it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/phobos-floating-income.txt -Mods src-agent31/tests/autotest/phobos-floating-text -Map Potomac.mmx -Seconds 200 -Filter "floating text|Harvester:|Exception"
+30 reveal
+31 view 85 46
+40 own GAREFN 91 46
+41 own HARV 67 40
+42 load HARV
+2500 quit

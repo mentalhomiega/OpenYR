@@ -202,12 +202,15 @@ class Tactical : public AbstractClass
 		void Start_Rubber_Band(Point2D const & point);
 		void Modify_Rubber_Band(Point2D const & point);
 		void Select_Rubber_Band(void (*select_callback)(ObjectClass * object), bool (*blocked)(Point2D const & view_point) = NULL);
+		bool Rubber_Band_Catches_Any(bool (*blocked)(Point2D const & view_point) = NULL) const;
 		void End_Rubber_Band(void);
 		void Draw_Rubber_Band(void);
+		Rect Rubber_Band_Rect(void) const;
 		void Draw_Mind_Control_Links(void);
 		void Draw_Mind_Control_Link(Coord const & from, Coord const & to, RGBClass const & rgb);
 		void Draw_Psychic_Lines(void);
 		static bool Is_Psychic_Seen(FootClass const & foot);
+		static int Psychic_Lines_Drawn(void);
 		void Draw_Airstrike_Lines(void);
 		void Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness);
 		void Draw_Hidden_Markers(void);
@@ -363,6 +366,9 @@ class Tactical : public AbstractClass
 		 */
 		std::unique_ptr<char[]> CaptionArtData;
 		bool CaptionArtTried;
+
+		// The file CaptionArtData was read from, which the local player's side can change (Ares GraphicalText.Image).
+		std::string CaptionArtName;
 
 		/*
 		 * This is the game frame the per-frame housekeeping was last done on. The AI routine
@@ -533,6 +539,11 @@ void Start_Chrono_Screen_Effect(int frames);
 
 // Tells whether the chronoshift screen effect runs at the current frame. The answer does not wait for the effect to be drawn.
 bool Chrono_Screen_Effect_Is_Running(void);
+
+// Names a rectangle of the tile layer, in surface pixels, that a draw may write, for the GPU pass's uploads. It has an
+// effect only while Tactical::Draw_Tiles redraws one cell; every other draw of the background pass stays inside a
+// rectangle that Note_Layer_Writes names.
+void Note_Cell_Draw(Rect const & rect);
 
 #ifdef _DEBUG
 extern bool DrawOccupierLinks;

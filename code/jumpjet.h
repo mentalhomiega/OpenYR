@@ -49,8 +49,11 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		virtual std::unique_ptr<ILocomotion> End_Piggyback(void) override;
 		virtual bool Is_Ok_To_End(void) override;
 		virtual bool Is_Piggybacking(void) override {return(Piggybacker.Has_Locomotor());}
+		virtual IPiggyback * As_Piggyback(void) override {return(this);}
 		bool Stays_Aloft(void) const;
 		bool Hovers_At_Stop(void) const;
+		bool Is_Stopped_Aloft(void) const;
+		bool Hovers_Over_Water(Coord const & at) const;
 
 		// Speeds in leptons per game frame, and the flight state's name, for the autotest speed probe.
 		double Current_Speed(void) const;

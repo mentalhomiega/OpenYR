@@ -90,6 +90,10 @@ class AnimClass : public ObjectClass, public StageClass
 		// The strength this animation's picture takes in the emissive mask before any translucency scales it.
 		ConvertClass * Draw_Converter(void) const;
 
+		// A pixel offset from where the animation would be drawn. An attached effect sets it each frame it keeps the animation,
+		// so it is kept out of saves and the checksum.
+		Point2D DrawOffset{0, 0};
+
 		unsigned char Emissive_Strength(void) const { return(IsStatusEffect && !Class->IsEmissiveKeyed ? (unsigned char)0 : Class->EmissiveStrength); }
 		void Play_Backward(void);
 		void Make_Invisible(void) {IsInvisible = true;};
@@ -155,6 +159,15 @@ class AnimClass : public ObjectClass, public StageClass
 
 		// The house the MakeInfantry soldier of an animation type belongs to under its MakeInfantryOwner setting (Ares); the invoker's house stands when the type names no other.
 		static HousesType Make_Infantry_Owner(AnimTypeClass const * type, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim);
+		static HousesType Make_Owner_Of_Kind(int kind, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim);
+
+		// CreateUnit (Phobos): the object this animation turns into when it ends. The death facings are those of the vehicle whose
+		// destruction started it, for CreateUnit.InheritFacings and CreateUnit.InheritTurretFacings.
+		void Create_Unit(void);
+		bool IsFromDeathUnit = false;
+		bool DeathHasTurret = false;
+		int DeathFacing = 0;
+		int DeathTurretFacing = 0;
 
 		/*
 		 * If this animation is to be drawn through a palette other than the standard animation

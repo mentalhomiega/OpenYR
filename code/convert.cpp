@@ -36,6 +36,7 @@
 #include "blitblit.h"
 #include "dsurface.h"
 #include "hsv.h"
+#include "keptcopy.h"
 #include "rlerle.h"
 #include "vector.h"
 
@@ -413,6 +414,7 @@ ConvertClass::~ConvertClass(void)
 
 	delete [] IntensityTranslator;
 	IntensityTranslator = NULL;
+	Kept_Tables_Changed();
 
 	delete [] ShadowTable;
 	ShadowTable = NULL;
@@ -1189,6 +1191,7 @@ RLEBlitter const * ConvertClass::RLEBlitter_From_Flags(ShapeFlags_Type flags) co
 /// <param name="blueright">Right shift of the blue component in the old pixel format.</param>
 void ConvertClass::Reinitialize_Hicolor_Tables(int redleft, int redright, int greenleft, int greenright, int blueleft, int blueright)
 {
+	Kept_Tables_Changed();
 	for (int i = 0; i < Drawers.Count(); i++) {
 		ConvertClass * converter = Drawers[i];
 		if (converter->Bytes_Per_Pixel() == 2) {

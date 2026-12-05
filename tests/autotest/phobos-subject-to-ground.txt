@@ -1,0 +1,19 @@
+; SubjectToGround (Phobos): a weapon whose projectile sets it treats a target as blocked when the straight line from the
+; muzzle to the target dips below the ground. The mod in tests/autotest/phobos-subject-to-ground/ gives the Grizzly a projectile
+; with SubjectToGround=yes and the Rhino one without. Each stands four cells from an enemy GI on flat ground, then a ridge
+; four levels high is raised in the middle of each line.
+; Expected: lineoffire clear 1 for both on the flat ground; after the ridge, clear 0 for the Grizzly and clear 1 for the Rhino.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-subject-to-ground.txt -Mods src-agent30/tests/autotest/phobos-subject-to-ground -Seconds 60 -Filter "AUTOTEST   (lineoffire|raise)|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 enemy E1 64 30
+42 grantunit HTNK 60 36
+43 enemy E1 64 36
+60 lineoffire MTNK 64 30
+61 lineoffire HTNK 64 36
+70 raise 62 29 2 3 4
+71 raise 62 35 2 3 4
+80 lineoffire MTNK 64 30
+81 lineoffire HTNK 64 36
+100 quit

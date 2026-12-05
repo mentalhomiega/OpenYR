@@ -1,0 +1,85 @@
+; Rally overlap on Allied 4: a barracks built beside the start sends soldiers to awkward rally points: next to the barracks, onto a power
+; plant's own cell, a parked tank's cell, a cell where a soldier already stands, and two cells on the hillside west of the base. "AUTOTEST spots E1
+; ... overlapping N" counts soldiers within 32 leptons of each other, and N must be 0 after each batch of ten.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/rally-spread-all04.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(spots|rally)|AUTOTEST   spot overlap|Exception"
+; The ui line clicks through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+300 own GACNST 70 176
+301 own GAPOWR 74 170
+302 own GAPILE 74 176
+303 own MTNK 84 172
+304 own E1 90 172
+305 credits 50000
+400 rallyclick GAPILE 75 179
+500 produce E1
+530 produce E1
+560 produce E1
+590 produce E1
+620 produce E1
+650 produce E1
+680 produce E1
+710 produce E1
+740 produce E1
+770 produce E1
+1700 spots E1
+1710 rally GAPILE 74 170
+1810 produce E1
+1840 produce E1
+1870 produce E1
+1900 produce E1
+1930 produce E1
+1960 produce E1
+1990 produce E1
+2020 produce E1
+2050 produce E1
+2080 produce E1
+3010 spots E1
+3020 rallyclick GAPILE 84 172
+3120 produce E1
+3150 produce E1
+3180 produce E1
+3210 produce E1
+3240 produce E1
+3270 produce E1
+3300 produce E1
+3330 produce E1
+3360 produce E1
+3390 produce E1
+4320 spots E1
+4330 rally GAPILE 90 172
+4430 produce E1
+4460 produce E1
+4490 produce E1
+4520 produce E1
+4550 produce E1
+4580 produce E1
+4610 produce E1
+4640 produce E1
+4670 produce E1
+4700 produce E1
+5630 spots E1
+5640 rallyclick GAPILE 66 168
+5740 produce E1
+5770 produce E1
+5800 produce E1
+5830 produce E1
+5860 produce E1
+5890 produce E1
+5920 produce E1
+5950 produce E1
+5980 produce E1
+6010 produce E1
+6940 spots E1
+6950 rally GAPILE 70 169
+7050 produce E1
+7080 produce E1
+7110 produce E1
+7140 produce E1
+7170 produce E1
+7200 produce E1
+7230 produce E1
+7260 produce E1
+7290 produce E1
+7320 produce E1
+8250 spots E1
+8260 quit

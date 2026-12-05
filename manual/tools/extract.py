@@ -100,6 +100,18 @@ ADAPTER_UNITS = [
       "section_vars": {
           "section": section_selectors.image(),
       }}),
+    # The Ares prism forwarding keys are read from the building's own rules section.
+    ("prismforward.cpp", "PrismForwardingKeys", ["Read"],
+     {"file": "rules.ini", "group": "BuildingType",
+      "section_vars": {
+          "section": section_selectors.identifier("object-type"),
+      }}),
+    # Each Ares tunnel network listed in [TunnelTypes] has its own rules section.
+    ("tunnelnet.cpp", "TunnelNetworks", ["Read"],
+     {"file": "rules.ini", "group": "TunnelType",
+      "section_vars": {
+          "name": section_selectors.identifier("object-type"),
+      }}),
     ("infatype.cpp", "InfantryTypeClass", ["Read_Sequence_INI"],
      {"file": "art.ini", "group": "InfantryType",
       "section_vars": {

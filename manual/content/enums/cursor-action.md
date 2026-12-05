@@ -34,7 +34,7 @@ values:
   - { constant: ACTION_CHRONO2, value: 22, input: "DontUse6", meaning: "Legacy chronosphere destination action.", note: "No ordinary order produces this action; only a superweapon can use it." }
   - { constant: ACTION_DONT_USE7, value: 23, input: "DontUse7", meaning: "Unused action.", note: "No ordinary order produces this action; only a superweapon can use it." }
   - { constant: ACTION_SPY_MISSION, value: 24, input: "DontUse8", meaning: "Legacy reconnaissance action.", note: "No ordinary order produces this action; only a superweapon can use it." }
-  - { constant: ACTION_GUARD_AREA, value: 25, input: "GuardArea", meaning: "Guard the location or object under the cursor." }
+  - { constant: ACTION_GUARD_AREA, value: 25, input: "GuardArea", meaning: "Guard the location or object under the cursor.", note: "Over an object, only an allied object can be guarded, and an aircraft also needs ExtendedAircraftMissions; otherwise the order is Move." }
   - { constant: ACTION_HEAL, value: 26, input: "Heal", meaning: "Heal the damaged allied infantry under the cursor." }
   - { constant: ACTION_DAMAGE, value: 27, input: "Damage", meaning: "Enter and damage the building under the cursor." }
   - { constant: ACTION_GREPAIR, value: 28, input: "GRepair", meaning: "Repair the damaged ally under the cursor, or repair a bridge through its repair hut." }

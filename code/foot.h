@@ -54,6 +54,9 @@ struct PlannedOrderClass
 	MissionType Mission;
 	xTargetClass Target;
 	xTargetClass Destination;
+
+	// The place the order sends the unit to, where the overlay draws its node: the destination, or else the target.
+	xTargetClass const & Place(void) const { return(Destination.Is_Valid() ? Destination : Target); }
 };
 
 // The most orders a unit's plan holds. gamemd's planning node refuses the order after the sixteenth (PlanningNodeClass::ProcessCommand, 0x638120).
@@ -70,6 +73,7 @@ enum PlannedOrderBlock
 	PLANNED_ORDER_AFTER_CONTINUAL,	// The last order never completes: attack or guard area at a cell, or guard area with no target.
 	PLANNED_ORDER_NODE_FULL,		// The unit already holds PLANNED_ORDER_LIMIT orders.
 	PLANNED_ORDER_HOUSE_FULL,		// The house already holds PLANNED_UNIT_LIMIT units with plans.
+	PLANNED_ORDER_AFTER_LOOP,		// The plan is a closed loop, which no order may follow.
 };
 
 
@@ -256,6 +260,18 @@ class FootClass : public TechnoClass
 		// had to move to another cell sets it to ChronoDelay (0x719983), and it then stays for every later warp of the unit.
 		int ChronoArrivalHold;
 
+		// How many AttackMove.Follow followers took this object as their leader lately (Phobos): 1 for a soldier and 3 for any
+		// other follower, less 1 each frame. An object at 6 or more takes no more followers.
+		int AttackMoveFollowers;
+
+		// The attack-move order as gamemd keeps it (FootClass+0x5C4 to 0x5D1): MegaMission is MISSION_ATTACK_MOVE while the order
+		// runs and MISSION_NONE otherwise. Meanwhile the object is on Move toward MegaDestination, on Attack against MegaTarget, or on
+		// Attack against a threat it found on the way, which IsAttackMoveTargetTaken marks.
+		MissionType MegaMission;
+		AbstractClass * MegaTarget;
+		AbstractClass * MegaDestination;
+		bool IsAttackMoveTargetTaken;
+
 		// The sound from the type's MoveSound list playing while the object moves, and the frames
 		// it keeps playing after the object stops. MoveSoundVoc is the sound picked for the current
 		// move, or VOC_NONE. None of these is saved, so a loaded object starts with no move sound.
@@ -431,12 +447,28 @@ class FootClass : public TechnoClass
 		 */
 		bool IsPlanAdvanceDeferred;
 
+		// Set as this object reaches the centre of a cell with Ares TiberiumDamageEnabled; its next update checks that cell for tiberium.
+		bool IsTiberiumCellEntered;
+
 		/*
 		 * The planned order the unit is carrying out. An aircraft that must rearm takes it back to the
 		 * front of its plan, so it resumes the order after reloading. Like PlannedOrders, it is not saved.
 		 */
 		PlannedOrderClass PlannedRunningOrder;
 		bool HasPlannedRunningOrder;
+
+		/*
+		 * The number of planned orders still to run before the plan's loop starts, or -1 when the plan
+		 * is not a loop. At 0 every order the unit starts goes back to the end of its plan, so the unit
+		 * patrols the loop until it gets a normal order. Like PlannedOrders, it is not saved.
+		 */
+		int PlannedLoopLead;
+
+		// True while the running planned order is a loop order, whose copy is already back at the end of the plan.
+		bool IsPlannedRunningInLoop;
+
+		// True while Advance_Planned_Order runs for this unit.
+		bool IsAdvancingPlan;
 
 		/*
 		 * This is the distance, expressed in screen pixels, that the object is lifted up
@@ -473,6 +505,15 @@ class FootClass : public TechnoClass
 		 * team left it, and clears it once it does.
 		 */
 		bool IsDroppedFromTeam;
+
+		/*
+		 * A script step that sends this object into a structure sets the flag for that kind of
+		 * structure. While a flag is set, Guard and Area Guard look again for the nearest such
+		 * structure; the flag clears when none is found (FootClass::Mission_Guard, 0x4D5070).
+		 */
+		bool IsToEnterBioReactor;
+		bool IsToEnterBattleBunker;
+		bool IsToGarrisonStructure;
 
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
@@ -524,6 +565,8 @@ class FootClass : public TechnoClass
 
 		// Puts the object at a place on the map at once, dropping the move it was making.
 		bool Convert_Class(TechnoTypeClass const * type, void (* set_class)(FootClass &, TechnoTypeClass const *));
+		bool Type_Change_Keeps_Weapon_Managers(TechnoTypeClass const * type) const;
+		bool Type_Change_Fits_Transport(TechnoTypeClass const * type) const;
 		void Teleport_To(Coord dest);
 		// Starts a chronosphere warp that holds the object on its cell and then lands it at dest.
 		void Begin_Chrono_Warp(Coord dest);
@@ -547,6 +590,9 @@ class FootClass : public TechnoClass
 		void Start_Planned_Orders(void);
 		bool Advance_Planned_Order(void);
 		void Clear_Planned_Orders(void);
+		int Planned_Order_Index(xTargetClass const & place) const;
+		bool Can_Close_Planned_Loop(int index) const;
+		bool Close_Planned_Loop(int index);
 		virtual bool Is_Allowed_To_Leave_Map(void) const override;
 		virtual bool Is_Docked_For_Repair(void);
 		void Link_DropPod(void);
@@ -579,6 +625,7 @@ class FootClass : public TechnoClass
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		ActionType Transport_Enter_Action(ObjectClass const * object, ActionType action) const;
 		void Board_Transport(TechnoClass * transport);
+		bool Try_Quick_Boarding(void);
 		virtual bool Active_Click_With(ActionType action, ObjectClass * object, bool) override;
 		virtual bool Active_Click_With(ActionType action, Cell const & cell, bool) override;
 
@@ -618,7 +665,17 @@ class FootClass : public TechnoClass
 		virtual int Do_MISSION_RETREAT(void) override;
 		virtual int Do_MISSION_ENTER(void) override;
 		virtual int Do_MISSION_MOVE(void) override;
-		virtual int Do_MISSION_ATTACK_MOVE(void) override;
+		virtual MissionType Respond_Mega_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination) override;
+		virtual bool Has_Mega_Mission(void) const override;
+		void Clear_Mega_Mission(void);
+		bool Continue_Mega_Mission(void);
+		bool Refresh_Mega_Mission(void);
+		void Update_Attack_Move(void);
+		bool In_Auxiliary_Search_Range(AbstractClass * target) const;
+		bool Attack_Move_Drops_Target(void);
+		bool Attack_Move_Follow(void);
+		bool Approach_Stops_When_In_Range(void) const;
+		void Approach_Target_Stop_When_In_Range(bool in_range);
 		virtual int Do_MISSION_CAPTURE(void) override;
 		virtual int Do_MISSION_ATTACK(void) override;
 		void Hover_Attack_Lift_Off(void);
@@ -631,6 +688,10 @@ class FootClass : public TechnoClass
 		virtual bool Is_In_Team(void) const override {return(Team!=NULL);};
 		virtual void Advance_Waypoint_Path(void) override;
 		void Remove_From_Team(bool enter_idle=true) {if (Team != NULL) Team->Remove(this, -1, enter_idle);}
+		bool Enter_Bio_Reactor(void);
+		bool Enter_Battle_Bunker(void);
+		bool Garrison_Structure(void);
+		bool Retry_Structure_Entry(void);
 		double Threat_Avoidance_Value(void) const;
 
 		/*
@@ -647,6 +708,12 @@ class FootClass : public TechnoClass
 		void Queue_Navigation_List(AbstractClass * target);
 		void Clear_Navigation_List(void);
 		virtual void Per_Cell_Process(PCPType why) override;
+
+		// Ares tiberium effects on the cell this object stands in.
+		void Tiberium_Contact_Damage(void);
+		void Tiberium_Transmogrify(Coord const & where);
+		void Tiberium_Heal(void);
+		void Spill_Tiberium(Coord const & where) const;
 		virtual void Overrun_Square(Cell const & cell, bool threaten) {};
 		virtual int Current_Speed(void);
 		virtual void Approach_Target(void);

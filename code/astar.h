@@ -16,6 +16,7 @@
 #include "_astar.h"
 #include "coord.h"
 #include "nodes.h"
+#include "pathfail.h"
 #include "priority.h"
 #include "vector.h"
 
@@ -73,6 +74,17 @@ class AStarClass
 
 		// A quiet pathfinder writes no log lines from a search.
 		void Set_Quiet(bool quiet) { IsQuiet = quiet; }
+
+		// True while a failed search is being recorded for the failure cache. MapClass::Build_Reachable_Subzones
+		// tells the record of the cells it tests and the verdicts it gets.
+		bool Is_Recording(void) const { return(Recorder != NULL); }
+		// The terrain a failed search was certified on changed: a cell's height, ramp, bridge flags,
+		// tunnel or the land type's closure to some mover. CellClass tells it, and the search counts it
+		// against the blocks of 8 by 8 cells around the cell. `speeds` holds a bit for each speed type the
+		// change matters to.
+		void Note_Terrain_Change(Cell const & cell, unsigned speeds);
+		void Note_Reachable_Start(FootClass const * foot, CellClass const * cell);
+		void Note_Reachable_Probe(FootClass const * foot, CellClass const * cell, FacingType facing, int height, MoveType move);
 
 		/* -----------------------------------------------------------------------------------
 		 * Query / estimation (non-path-building)
@@ -171,6 +183,21 @@ class AStarClass
 		/* ----------------------------------------------------------------------------------
 		 * Hierarchical pathfinder (subzone-level A*)
 		 */
+		PathStruct * Search_Path(Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops, MZoneType mzone, ObstacleAvoidanceType avoidance);
+		bool Make_Fail_Key(Cell const & from, Cell const & to, FootClass const * foot, int max_loops, MZoneType mzone, ObstacleAvoidanceType avoidance, PathFailKey & key) const;
+		bool Is_Fail_Entry_Valid(PathFailEntry const & entry, FootClass * foot);
+		bool Replay_Fail_Probe(PathFailProbe const & probe, FootClass * foot);
+		void Replay_Fail_Logs(PathFailEntry const & entry, FootClass const * foot) const;
+		PathStruct * Check_Fail_Hit(PathFailEntry const & entry, bool closure, Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops, MZoneType mzone, ObstacleAvoidanceType avoidance);
+		void Abort_Fail_Record(void);
+		bool Note_Search_Cell(int slot, CellClass const * cell);
+		static int Terrain_Block(int slot);
+		bool Compute_Fail_Closure(Cell const & from, Cell const & to, FootClass * foot, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain);
+		bool Is_Fail_Closure_Valid(PathFailEntry const & entry, FootClass * foot);
+		bool Replay_Fail_Block(PathFailBlock const & block, FootClass * foot);
+		float Step_Cost(CellClass ** from, CellClass ** to, bool bridge, MoveType move, FootClass * foot, FacingType face);
+		void Log_No_Hierarchy(Cell const & hs_from, Cell const & hs_to);
+		void Log_Regular_Failure(Cell const & hs_from, Cell const & hs_to, FootClass const * foot, int from_zone, int to_zone);
 		bool Find_Path_Hierarchical(Cell const & from, Cell const & to, MZoneType mzone, FootClass const * foot);
 		bool Search_Hierarchical(Cell const & from, Cell const & to, MZoneType mzone, FootClass const * foot);
 		void Ban_Blocked_Subzone_Edges(FootClass const * foot);
@@ -405,6 +432,27 @@ class AStarClass
 		int PredictedPathCount;
 
 		bool IsQuiet;
+
+		/* -----------------------------------------------------------------------------------
+		 * Remembered failures (pathfail.h). Only the main pathfinder keeps them.
+		 */
+		PathFailCache * FailCache;
+		PathFailCache * Recorder;			// FailCache while a search is recorded, otherwise NULL
+		bool IsFailCacheEnabled;
+		bool IsFailCacheChecked;
+		int RecordSpeed;
+		std::vector<unsigned char> LogEvents;	// the log lines of the last search, as PATHFAIL_LOG_*
+		int LogContext[6];						// what they print: the subzone cells and the zones
+		unsigned FailHits;
+		unsigned FailRecords;
+		unsigned FailCompared;
+		unsigned FailDifferences;
+		unsigned FailClosureHits;
+		unsigned FailLogDifferences;
+		std::vector<unsigned> TerrainEpochs;
+		std::vector<unsigned> TerrainBlockStamp;
+		std::vector<unsigned> ClosureStamp;
+		unsigned ClosureID;
 
 		// Counts of the map changes this pathfinder was told of, and of those it last followed.
 		unsigned int DimensionSerial;

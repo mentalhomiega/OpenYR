@@ -11,6 +11,8 @@
 # compares the default install folder, the Start Menu and desktop shortcuts and the HKCU Uninstall key
 # before and after, and fails if any of them changed.
 #
+# The file-level update uses the packager's own file list and patch code, scripts\release_files.ps1.
+#
 # Usage: launcher_e2e.ps1 -Launcher <OpenYR.exe> -Setup <OpenYR-Setup.exe>
 # Exit code 0 when every check passes, 1 otherwise.
 
@@ -24,6 +26,7 @@ $ErrorActionPreference = 'Stop'
 $Launcher = (Resolve-Path -LiteralPath $Launcher).Path
 $Setup = (Resolve-Path -LiteralPath $Setup).Path
 $defaultInstall = Join-Path $env:LOCALAPPDATA 'Programs\OpenYR'
+. (Join-Path $PSScriptRoot '..\..\scripts\release_files.ps1')
 
 # The stored-zip writer the packager uses: the setup reads stored entries only.
 Add-Type -TypeDefinition @'
@@ -163,7 +166,7 @@ function Assert-Under([string]$path, [string]$folder, [string]$what) {
 
 # Every path named in an argument string must lie under the test folder. URLs are not paths.
 function Assert-Paths([string]$arguments) {
-	$pattern = '/(?:DIR|FOLDER|YR|LOG|FEED|SETUPURL|SUMURL)=(?:"([^"]*)"|(\S+))'
+	$pattern = '/(?:DIR|FOLDER|YR|LOG|FEED|SETUPURL|SUMURL|PATCHURL|FILESURL)=(?:"([^"]*)"|(\S+))'
 	foreach ($match in [regex]::Matches($arguments, $pattern, 'IgnoreCase')) {
 		$value = if ($match.Groups[1].Success) { $match.Groups[1].Value } else { $match.Groups[2].Value }
 		if ($value -match '^https?://') { continue }
@@ -255,7 +258,7 @@ function Read-Text([string]$path) {
 }
 
 # A setup for one version: the setup executable with a stored package of the given files appended.
-function New-Setup([string]$version, [string]$engine, [string]$output) {
+function New-Setup([string]$version, [string]$engine, [string]$output, [hashtable]$extra = @{}, [string[]]$without = @()) {
 	$stage = Join-Path $root ('stage-' + $version)
 	Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 	New-Item -ItemType Directory -Force (Join-Path $stage 'user'), (Join-Path $stage 'ui') | Out-Null
@@ -263,6 +266,11 @@ function New-Setup([string]$version, [string]$engine, [string]$output) {
 	Copy-Item -LiteralPath $Launcher -Destination (Join-Path $stage 'OpenYR.exe')
 	[IO.File]::WriteAllText((Join-Path $stage 'Language.dll'), 'language', [Text.Encoding]::ASCII)
 	[IO.File]::WriteAllText((Join-Path $stage 'LICENSE.md'), 'licence', [Text.Encoding]::ASCII)
+	foreach ($name in $without) { Remove-Item -LiteralPath (Join-Path $stage $name) }
+	foreach ($name in $extra.Keys) {
+		New-Item -ItemType Directory -Force (Split-Path (Join-Path $stage $name)) | Out-Null
+		[IO.File]::WriteAllText((Join-Path $stage $name), $extra[$name], [Text.Encoding]::ASCII)
+	}
 	[IO.File]::WriteAllText((Join-Path $stage 'OPENYR-BUILD.txt'), "Build=$version`r`nCommit=e2e`r`n", [Text.Encoding]::ASCII)
 	[IO.File]::WriteAllText((Join-Path $stage 'user\RA2MD.INI'), "[Video]`r`nRenderFrameRate=240`r`n", [Text.Encoding]::ASCII)
 
@@ -298,6 +306,42 @@ function New-Feed([string]$tag, [string]$setupPath, [string]$sumPath, [string]$o
 		)
 	}
 	[IO.File]::WriteAllText($output, ($feed | ConvertTo-Json -Depth 5), [Text.Encoding]::UTF8)
+}
+
+# A release feed with the assets given as name -> local path, each with the size of its file.
+function New-AssetFeed([string]$tag, [System.Collections.Specialized.OrderedDictionary]$assets, [string]$output) {
+	$list = foreach ($name in $assets.Keys) {
+		[ordered]@{ name = $name; size = (Get-Item -LiteralPath $assets[$name]).Length; browser_download_url = $assets[$name] }
+	}
+	$feed = [ordered]@{ tag_name = $tag; draft = $false; prerelease = $false; assets = @($list) }
+	[IO.File]::WriteAllText($output, ($feed | ConvertTo-Json -Depth 5), [Text.Encoding]::UTF8)
+}
+
+# Writes a setup, its checksum, the file list and a patch from beta23's file list for a build, and returns the asset table.
+function New-Release([string]$tag, [string]$engine, [hashtable]$extra, [string[]]$without, [string]$patchFromList) {
+	$setupPath = Join-Path $root "OpenYR-$tag-Setup.exe"
+	New-Setup $tag $engine $setupPath $extra $without
+	$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $setupPath).Hash.ToLower()
+	[IO.File]::WriteAllText("$setupPath.sha256", "$hash  OpenYR-$tag-Setup.exe`n", [Text.Encoding]::ASCII)
+
+	$stage = Join-Path $root "stage-$tag"
+	$files = Write-InstallFileList $stage $tag 'e2e' (Join-Path $root "OpenYR-$tag-files.json")
+	$old = Read-OldFileList $patchFromList $root
+	$patchPath = Join-Path $root "OpenYR-$tag-patch-from-$($old.build).zip"
+	$script:Removed = @(New-PatchZip $stage $files $old $patchPath)
+	return [ordered]@{
+		"OpenYR-$tag-Setup.exe" = $setupPath
+		"OpenYR-$tag-Setup.exe.sha256" = "$setupPath.sha256"
+		"OpenYR-$tag-files.json" = (Join-Path $root "OpenYR-$tag-files.json")
+		"OpenYR-$tag-patch-from-$($old.build).zip" = $patchPath
+	}
+}
+
+# Waits for the update copy to log its end, up to two minutes.
+function Wait-Log([string]$log, [string]$text) {
+	$deadline = (Get-Date).AddSeconds(120)
+	while ((Get-Date) -lt $deadline -and -not (Read-Text $log).Contains($text)) { Start-Sleep -Milliseconds 500 }
+	return Read-Text $log
 }
 
 $root = Join-Path ([IO.Path]::GetTempPath()) ('openyr-launcher-e2e-' + $PID)
@@ -463,6 +507,53 @@ try {
 	$log = Join-Path $logs 'check-after.log'
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /LOG="' + $log + '"')
 	Check ((Read-Text $log).Contains('not newer than the Beta 23 installed')) 'after the update the same feed offers nothing'
+
+	# The file-level update. beta24 changes Game.exe, adds a ui file and drops Language.dll; the feed offers the
+	# patch from beta23 beside the full setup.
+	$list23 = Join-Path $root 'files23.json'
+	[void](Write-InstallFileList (Join-Path $root 'stage-beta23') 'beta23' 'e2e' $list23)
+	$assets24 = New-Release 'beta24' 'engine beta24 with changes' @{ 'ui\added.txt' = 'added page' } @('Language.dll') $list23
+	Check ($script:Removed.Count -eq 1 -and $script:Removed[0] -eq 'Language.dll') 'the packager code lists the dropped file as removed by the patch'
+	$feed24 = Join-Path $root 'feed-beta24.json'
+	New-AssetFeed 'beta24' $assets24 $feed24
+	$patch24 = $assets24['OpenYR-beta24-patch-from-beta23.zip']
+	Check ((Get-Item -LiteralPath $patch24).Length -lt (Get-Item -LiteralPath $assets24['OpenYR-beta24-Setup.exe']).Length / 2) 'the patch is well under half the size of the setup'
+
+	$log = Join-Path $logs 'check-patch.log'
+	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /FEED="' + $feed24 + '" /LOG="' + $log + '"')
+	$text = Read-Text $log
+	Check ($text.Contains('the download is OpenYR-beta24-patch-from-beta23.zip') -and $text.Contains('/PATCHURL=') -and $text.Contains('/FILESURL=')) 'a check-only run names the patch as the download and passes it to the update copy'
+
+	$log = Join-Path $logs 'update-patch.log'
+	$waiter = Start-Waiter 3
+	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/UPDATENOW=' + $waiter.Id + ' /NOGAME /QUIET /NOSHORTCUTS /FEED="' + $feed24 + '" /LOG="' + $log + '"')
+	$text = Wait-Log $log 'Updated to Beta 24'
+	Check ($text.Contains('Patch plan: 2 file(s) to write, 1 to remove.')) 'the update copy plans two files to write and one to remove from the installed files'
+	Check ($text.Contains('Updated to Beta 24 (patch).') -and -not $text.Contains('Updating OpenYR in')) 'the update is done by the patch, and the setup does not run'
+	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta24 with changes' -and (Read-Text (Join-Path $install 'ui\added.txt')) -eq 'added page') 'Game.exe is changed and the new ui file is added'
+	Check (-not (Test-Path -LiteralPath (Join-Path $install 'Language.dll'))) 'the file beta24 dropped is removed'
+	$record = Read-Text (Join-Path $install 'openyr-install.ini')
+	Check ($record.Contains('Build=beta24') -and $record.Contains('ui\added.txt') -and $record.Contains('Uninstall OpenYR.exe') -and -not $record.Contains('Language.dll')) 'the install record names beta24, the new file and the uninstaller, and not the dropped file'
+	Check ((Read-Text (Join-Path $install 'user\Saved Games\mission.sav')) -eq 'a save' -and (Read-Text (Join-Path $install 'OPENTS.INI')).Contains("FeedURL=$feed23")) 'the patch keeps saves and OPENTS.INI'
+	Check (-not (Test-Path -LiteralPath (Join-Path $install 'openyr-update.tmp'))) 'and leaves no stage folder'
+
+	# A patch whose file does not match the list changes nothing; the update goes on with the full setup.
+	$list24 = Join-Path $root 'OpenYR-beta24-files.json'
+	$assets25 = New-Release 'beta25' 'engine beta25' @{} @() $list24
+	$tamper = Join-Path $root 'stage-tamper'
+	Remove-Item -LiteralPath $tamper -Recurse -Force -ErrorAction SilentlyContinue
+	Copy-Item -LiteralPath (Join-Path $root 'stage-beta25') -Destination $tamper -Recurse
+	[IO.File]::WriteAllText((Join-Path $tamper 'Game.exe'), 'tampered engine', [Text.Encoding]::ASCII)
+	[void](New-PatchZip $tamper (Get-InstallFileList $tamper) (Read-OldFileList $list24 $root) $assets25['OpenYR-beta25-patch-from-beta24.zip'])
+	$feed25 = Join-Path $root 'feed-beta25.json'
+	New-AssetFeed 'beta25' $assets25 $feed25
+
+	$log = Join-Path $logs 'update-tampered.log'
+	$waiter = Start-Waiter 3
+	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/UPDATENOW=' + $waiter.Id + ' /NOGAME /QUIET /NOSHORTCUTS /FEED="' + $feed25 + '" /LOG="' + $log + '"')
+	$text = Wait-Log $log 'Updated to Beta 25'
+	Check ($text.Contains('in the patch does not match the file list') -and $text.Contains('The update continues with the full setup.')) 'a patch file that fails the list is refused and the update falls back to the setup'
+	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta25' -and (Read-Text (Join-Path $install 'openyr-install.ini')).Contains('Build=beta25')) 'the setup installs beta25, and nothing of the tampered file is left'
 }
 finally {
 	$realAfter = Get-Real-State

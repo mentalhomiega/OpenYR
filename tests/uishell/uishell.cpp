@@ -865,6 +865,8 @@ class RecordingSoundServiceClass : public UISoundServiceClass
 		virtual void Set_Shuffle(bool on) override { Calls.push_back(on ? "shuffle on" : "shuffle off"); }
 		virtual void Set_Repeat(bool on) override { Calls.push_back(on ? "repeat on" : "repeat off"); }
 		virtual void Set_Custom_Music(int mode) override { Calls.push_back("custom music " + std::to_string(mode)); }
+		virtual void Set_Modern_Mix(bool on) override { Calls.push_back(on ? "modern mix on" : "modern mix off"); }
+		virtual void Set_Duck_Effects(bool on) override { Calls.push_back(on ? "duck on" : "duck off"); }
 		virtual std::vector<UISoundTrack> Tracks(void) override { return(ListedTracks); }
 		virtual void Play(int theme) override { Calls.push_back("play " + std::to_string(theme)); }
 		virtual void Stop(void) override { Calls.push_back("stop"); }
@@ -1774,6 +1776,18 @@ void Test_Sound_Presenter(void)
 	Drive(presenter, "custommusic", -1);
 	Check(presenter.State.CustomMusic == 2 && service.Calls.empty(), "an unchanged or unknown playlist source does nothing");
 
+	Drive(presenter, "modernmix", 0);
+	Drive(presenter, "duckeffects", 0);
+	Check(!presenter.State.ModernMix && !presenter.State.DuckEffects && service.Joined() == "modern mix off; duck off", "the mix switches apply at once");
+	service.Calls.clear();
+	presenter.State.ModernMixLocked = true;
+	Drive(presenter, "modernmix", 1);
+	Check(!presenter.State.ModernMix && service.Calls.empty(), "a mix the mod sets ignores the switch");
+	presenter.State.ModernMixLocked = false;
+	Drive(presenter, "modernmix", 1);
+	Drive(presenter, "duckeffects", 1);
+	service.Calls.clear();
+
 	Drive(presenter, "ok");
 	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "score 0.4; sound 0.5; voice 1.0; unit 0.3; movie 0.0", "OK re-applies the levels without feedback and closes");
 }
@@ -1799,6 +1813,9 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Classic_Game_Speeds(bool on) override { Calls.push_back(on ? "classic speeds on" : "classic speeds off"); }
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
 		virtual void Set_Flat_Placement_Grid(bool on) override { Calls.push_back(on ? "flat grid on" : "flat grid off"); }
+		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
+		virtual void Set_Support_Powers_Tab(bool on) override { Calls.push_back(on ? "support powers tab on" : "support powers tab off"); }
+		virtual void Set_Cameo_Label_Plates(bool on) override { Calls.push_back(on ? "cameo plates on" : "cameo plates off"); }
 		virtual void Set_Combat_Selection_First(bool on) override { Calls.push_back(on ? "combat first on" : "combat first off"); }
 		virtual void Set_Sidebar_Sorting(bool on) override { Calls.push_back(on ? "sorting on" : "sorting off"); }
 		virtual void Set_Autosave_Interval(int frames) override { Calls.push_back("autosave " + std::to_string(frames)); }
@@ -1909,6 +1926,57 @@ void Test_Game_Controls_Presenter(void)
 		Drive(presenter, "combatfirst", 0);
 		Drive(presenter, "ok");
 		Check(service.Joined().find("flat grid off; combat first off; save") != std::string::npos, "accepting applies the flat placement grid and combat selection switches");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(!presenter.State.ShowSidebarCounters, "the sidebar counters start off");
+		Drive(presenter, "sidebarcounters", 1);
+		Check(presenter.State.ShowSidebarCounters && service.Calls.empty(), "the sidebar counters switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("sidebar counters on; save") != std::string::npos, "accepting applies the sidebar counters switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.ShowSidebarCounters = true;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(!presenter.State.ShowSidebarCounters, "reset to defaults turns the sidebar counters off");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.SupportPowersTab, "the support powers tab starts on");
+		Drive(presenter, "supportpowerstab", 0);
+		Check(!presenter.State.SupportPowersTab && service.Calls.empty(), "the support powers tab switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("support powers tab off; save") != std::string::npos, "accepting applies the support powers tab switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.CameoLabelPlates, "the cameo label plates start on");
+		Drive(presenter, "cameoplates", 0);
+		Check(!presenter.State.CameoLabelPlates && service.Calls.empty(), "the cameo plates switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("cameo plates off; save") != std::string::npos, "accepting applies the cameo plates switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.SupportPowersTab = false;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(presenter.State.SupportPowersTab, "reset to defaults turns the support powers tab on");
 	}
 
 	{
@@ -3464,7 +3532,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(Fixture_Row(presenter.State, "GraphicsQuality")->Value == 3, "ticking the vehicle switch by hand makes the graphics quality read Custom");
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("declared settings", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 11000000") != service.Calls.end(), "accepting applies the declared switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000") != service.Calls.end(), "accepting applies the declared switches together");
 
 		view->Release();
 		context.Update();
@@ -3909,7 +3977,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
 			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
@@ -3932,7 +4000,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {
@@ -5769,6 +5837,12 @@ class RecordingNetServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Color(int, unsigned int) override {}
 		virtual void Set_Switch(UINetSwitch which, bool) override { Switches.push_back((int)which); }
 		virtual void Set_Slider(UINetSlider, int) override { Sliders++; }
+		int ModePicks = 0;
+		int LastMode = -1;
+		int RowCalls = 0;
+		std::vector<UISettingRow> LastRows;
+		virtual void Set_Lobby_Mode(int index) override { ModePicks++; LastMode = index; }
+		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override { RowCalls++; LastRows = rows; }
 		virtual void Kick(std::vector<std::string> const & names) override { Kicked = names; }
 		virtual void Accept(void) override { Accepts++; }
 
@@ -6160,6 +6234,107 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	left.Refresh();
 	Check(left.Result.has_value(), "a lobby the flow has left closes its screen");
 
+	view->Release();
+	context.Update();
+}
+
+
+// A data-if that is false sets display to none, which Element::IsVisible does not look at.
+static bool Is_Shown(Rml::Element * element)
+{
+	for (Rml::Element * at = element; at != nullptr; at = at->GetParentNode()) {
+		if (at->GetComputedValues().display() == Rml::Style::Display::None) {
+			return(false);
+		}
+	}
+	return(element != nullptr);
+}
+
+
+void Test_Net_Setup_Declared_Lobby(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	int problems = system.Problems;
+
+	for (bool host : {true, false}) {
+		RecordingNetServiceClass service;
+		service.Model.Kind = host ? UI_NET_LOBBY_HOST : UI_NET_LOBBY_GUEST;
+		service.Model.Host = host;
+		service.Model.Players.push_back(Net_Player("Host"));
+		UINetOption side;
+		side.Label = "GDI";
+		service.Model.Sides.push_back(side);
+		UINetOption color;
+		color.Label = "Gold";
+		color.Color = "#ffd800";
+		service.Model.Colors.push_back(color);
+
+		UINetLobbyState state = service.Model;
+		state.Declared = true;
+		for (char const * label : {"Standard", "Unholy Alliance", "Assault"}) {
+			UINetOption mode;
+			mode.Label = label;
+			state.Modes.push_back(mode);
+		}
+		state.Mode = 1;
+		UISettingRow check;
+		check.Kind = UISettingRowKind::SWITCH;
+		check.Key = "LobbyOptionchkCrates";
+		check.Label = "Crates Appear";
+		check.Locked = !host;
+		UISettingRow choice;
+		choice.Kind = UISettingRowKind::CHOICE;
+		choice.Key = "LobbyOptioncmbCredits";
+		choice.Label = "Credits";
+		choice.Items = {"10000", "20000", "30000"};
+		choice.Locked = !host;
+		state.LobbyRows = {check, choice};
+		UI_Setting_Rows_Refresh(state.LobbyRows, [](SettingCondition) { return(true); });
+
+		UINetLobbyPresenterClass presenter(service, state);
+		std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+		Check(Rml(*view).Prepare(context), "the declared lobby's setup prepares against the test context");
+		view->Show(false);
+		view->Sync();
+		context.Update();
+		context.Render();
+		Check(system.Problems == problems, "the declared lobby's setup raises no RmlUi warning or error");
+
+		Rml::ElementDocument * document = Rml(*view).Document();
+		Rml::Element * mode = document->GetElementById("lobby-mode");
+		Check(mode != nullptr && mode->IsVisible(), "the mode drop-down is on the screen");
+		Check(document->GetElementById("lobby-options") != nullptr && document->GetElementById("lobby-optionchk-crates") != nullptr
+			&& document->GetElementById("lobby-optioncmb-credits") != nullptr, "the declared options are rows of the lobby frame");
+		Check(!Is_Shown(document->GetElementById("row-units")) && !Is_Shown(document->GetElementById("switch-bases"))
+			&& Is_Shown(document->GetElementById("row-aiplayers")), "the declared options take the place of the sliders and switches but the AI ones");
+
+		Drive(presenter, "lobbymode", 2);
+		Drive(presenter, "lobbyoptioncmbcredits", 1);
+		if (host) {
+			Check(service.ModePicks == 1 && service.LastMode == 2 && presenter.State.Mode == 2, "the host's pick of a mode reaches the service");
+			Check(service.RowCalls >= 1 && presenter.State.LobbyRows[1].Value == 1 && service.LastRows.size() == 2, "the host's change of an option reaches the service with the rows");
+		} else {
+			Check(service.ModePicks == 0 && presenter.State.Mode == 1, "a guest's pick of a mode is ignored");
+			Check(service.RowCalls == 0 && presenter.State.LobbyRows[1].Value == 0, "a guest's change of an option is ignored");
+		}
+
+		view->Release();
+		context.Update();
+	}
+
+	// Without a declared lobby the screen keeps its own sliders and switches.
+	RecordingNetServiceClass plain;
+	plain.Model.Kind = UI_NET_LOBBY_HOST;
+	plain.Model.Host = true;
+	UINetLobbyState state = plain.Model;
+	UINetLobbyPresenterClass presenter(plain, state);
+	std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+	Check(Rml(*view).Prepare(context), "the plain setup prepares");
+	view->Show(false);
+	view->Sync();
+	context.Update();
+	Rml::ElementDocument * document = Rml(*view).Document();
+	Check(Is_Shown(document->GetElementById("row-units")) && Is_Shown(document->GetElementById("switch-bases")) && !Is_Shown(document->GetElementById("lobby-mode")),
+		"without a declared lobby the setup keeps its sliders and switches and has no mode drop-down");
 	view->Release();
 	context.Update();
 }
@@ -7509,6 +7684,7 @@ void Test_Documents(void)
 		Test_Scenario_Duplicates();
 		Test_Net_Browser_Screen(*context, system);
 		Test_Net_Setup_Screen(*context, system);
+		Test_Net_Setup_Declared_Lobby(*context, system);
 		Test_Version_Screen(*context, system);
 		Test_Save_Game_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);

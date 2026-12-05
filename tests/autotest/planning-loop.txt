@@ -1,0 +1,52 @@
+; Planning loops: in planning mode a click on a node of the selection's plan, at least two orders before the end, closes
+; the plan into a loop back to that order (gamemd's planning press and release, 0x63A5A0 and 0x63A8E0, and the plan connect
+; event 0x2A). The unit then repeats the loop's orders until it gets a normal order. Run in a skirmish on the default map,
+; as planning-overlay.txt does. The clicks go to the window, so the node is found from the pointer.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/planning-loop.txt -Width 1024 -Height 768 -Seconds 150 -Filter "AUTOTEST|Planning message|Exception"
+; Expected:
+;   frame 340: planstate E1 orders 3 running 0, no loop.
+;   frame 342: shape 0 (the plain pointer over the first node, which the selection can loop back to).
+;   frame 344: shape is the move cursor again over the last node, which cannot start a loop.
+;   frame 347: Planning message MSG:PlanningModeInvalidNodeX (a press on the last node is refused), and E1 keeps orders 3 and no loop.
+;   frame 351: Planning message MSG:PlanningModeLoopHelp, and planstate E1 orders 3 running 0 loop 0.
+;   frame 353: Planning message MSG:PostLoop (no order may follow a loop); E1 still has orders 3 loop 0.
+;   frame 360: the commit starts the loop; E1 keeps orders 3 (each order it starts goes back to the end) and running 1.
+;   frames 700 to 2400: where E1 shows it walking 70,63, 70,68, 66,68 and back to 70,63 again; planstate keeps orders 3 loop 0.
+;   frame 2500: a normal order clears the plan: orders 0 running 0, no loop.
+30 command CenterBase
+300 grantunit E1 60 63
+305 reveal
+306 view 65 65
+310 select E1
+320 planning 1
+330 clickcell E1 70 63
+331 clickcell E1 70 68
+332 clickcell E1 66 68
+340 planstate E1
+341 windowcell move 70 63
+342 shape
+343 windowcell move 66 68
+344 shape
+345 windowcell press 66 68
+346 windowcell release 66 68
+347 planstate E1
+348 windowcell press 70 63
+349 windowcell release 70 63
+351 planstate E1
+352 clickcell E1 58 63
+353 planstate E1
+360 planning 0
+361 planstate E1
+700 where E1
+900 where E1
+1100 where E1
+1300 where E1
+1500 where E1
+1700 where E1
+1900 where E1
+2100 where E1
+2300 where E1
+2400 planstate E1
+2500 clickcell E1 56 56
+2501 planstate E1
+2600 quit

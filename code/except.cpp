@@ -107,29 +107,6 @@ static DWORD_PTR Frame_Pointer(CONTEXT const * context)
 	return((DWORD_PTR)context->Rbp);
 }
 
-#elif defined(_M_IX86)
-
-#define MACHINE_TYPE						IMAGE_FILE_MACHINE_I386
-#define ADDRESS_FORMAT						"%08IX"
-#define ADDRESS_UNREADABLE					"????????"
-
-static DWORD_PTR Instruction_Pointer(CONTEXT const * context)
-{
-	return(context->Eip);
-}
-
-static DWORD_PTR Stack_Pointer(CONTEXT const * context)
-{
-	return(context->Esp);
-}
-
-static DWORD_PTR Frame_Pointer(CONTEXT const * context)
-{
-	return(context->Ebp);
-}
-
-#else
-#error "The crash handler supports x86 and x64 only."
 #endif
 
 // DbgHelp is not reentrant, and it is also the part of the report most likely to fault on a
@@ -765,28 +742,6 @@ static void Append_Registers(CONTEXT const * context)
 	}
 }
 
-#elif defined(_M_IX86)
-
-/// <summary>
-/// Appends the integer, segment and debug registers.
-/// </summary>
-static void Append_Registers(CONTEXT const * context)
-{
-	Exception_Printf("\r\nRegisters\r\n---------\r\n");
-	Exception_Printf("Eip:%08X  Esp:%08X  Ebp:%08X\r\n", context->Eip, context->Esp, context->Ebp);
-	Exception_Printf("Eax:%08X  Ebx:%08X  Ecx:%08X\r\n", context->Eax, context->Ebx, context->Ecx);
-	Exception_Printf("Edx:%08X  Esi:%08X  Edi:%08X\r\n", context->Edx, context->Esi, context->Edi);
-	Exception_Printf("EFlags:%08X\r\n", context->EFlags);
-	Exception_Printf("CS:%04X  SS:%04X  DS:%04X  ES:%04X  FS:%04X  GS:%04X\r\n",
-				context->SegCs, context->SegSs, context->SegDs, context->SegEs, context->SegFs, context->SegGs);
-
-	if ((context->ContextFlags & CONTEXT_DEBUG_REGISTERS) == CONTEXT_DEBUG_REGISTERS) {
-		Exception_Printf("Dr0:%08X  Dr1:%08X  Dr2:%08X  Dr3:%08X\r\n",
-					context->Dr0, context->Dr1, context->Dr2, context->Dr3);
-		Exception_Printf("Dr6:%08X  Dr7:%08X\r\n", context->Dr6, context->Dr7);
-	}
-}
-
 #endif
 
 
@@ -835,44 +790,6 @@ static void Append_Floating_Point(CONTEXT const * context)
 
 	for (unsigned index = 0; index < 16; index++) {
 		Append_Xmm_Register(index, (BYTE const *)&save.XmmRegisters[index]);
-	}
-}
-
-#elif defined(_M_IX86)
-
-/// <summary>
-/// Appends the x87 control state, the eight x87 registers, and the SSE state.
-/// </summary>
-static void Append_Floating_Point(CONTEXT const * context)
-{
-	if ((context->ContextFlags & CONTEXT_FLOATING_POINT) != CONTEXT_FLOATING_POINT) {
-		return;
-	}
-
-	FLOATING_SAVE_AREA const & save = context->FloatSave;
-
-	Exception_Printf("\r\nFloating point\r\n--------------\r\n");
-	Exception_Printf("Control:%08X  Status:%08X  Tag:%08X\r\n", save.ControlWord, save.StatusWord, save.TagWord);
-	Exception_Printf("ErrorOffset:%08X  ErrorSelector:%08X\r\n", save.ErrorOffset, save.ErrorSelector);
-	Exception_Printf("DataOffset:%08X  DataSelector:%08X\r\n", save.DataOffset, save.DataSelector);
-
-	for (unsigned index = 0; index < 8; index++) {
-		Append_X87_Register(index, &save.RegisterArea[index * 10]);
-	}
-
-	// The engine is built for SSE2, so the XMM registers are as much a part of the machine
-	// state as the integer ones. On this architecture they are only reachable through the
-	// saved FXSAVE image rather than through named context fields.
-	if ((context->ContextFlags & CONTEXT_EXTENDED_REGISTERS) == CONTEXT_EXTENDED_REGISTERS) {
-		BYTE const * const fxsave = context->ExtendedRegisters;
-		unsigned mxcsr = 0;
-		memcpy(&mxcsr, fxsave + 24, sizeof(mxcsr));
-
-		Exception_Printf("MXCSR:%08X\r\n", mxcsr);
-
-		for (unsigned index = 0; index < 8; index++) {
-			Append_Xmm_Register(index, fxsave + 160 + (index * 16));
-		}
 	}
 }
 
@@ -945,46 +862,6 @@ static void Append_Frame_Chain(CONTEXT const * context)
 
 		Append_Address((DWORD_PTR)working.Rip, "  ");
 		previous = working.Rsp;
-	}
-}
-
-#elif defined(_M_IX86)
-
-/// <summary>
-/// Appends the return addresses reachable by following the saved frame pointer chain.
-/// </summary>
-/// <remarks>
-/// This needs no symbol handler, so it still produces a usable list of return addresses when
-/// the symbol driven walk below fails outright. Optimized builds omit the frame pointer, so a
-/// short result here is expected rather than a sign of damage.
-/// </remarks>
-static void Append_Frame_Chain(CONTEXT const * context)
-{
-	Exception_Printf("\r\nCall stack (frame chain)\r\n------------------------\r\n");
-
-	// The chain records return addresses, so the faulting instruction is not in it and is
-	// listed here for the two walks to start from the same place.
-	Append_Address((DWORD_PTR)context->Eip, "  ");
-
-	DWORD_PTR const * frame = (DWORD_PTR const *)context->Ebp;
-	DWORD_PTR previous = 0;
-
-	for (unsigned depth = 0; depth < MAX_FRAME_DEPTH; depth++) {
-		// The stack grows down, so a frame that does not move to a higher address is a
-		// corrupt or looping chain rather than a caller.
-		if (frame == NULL || (DWORD_PTR)frame <= previous || IsBadReadPtr(frame, 2 * sizeof(DWORD_PTR))) {
-			break;
-		}
-
-		// The outermost frame returns nowhere, which ends the chain rather than naming a caller.
-		if (frame[1] == 0) {
-			break;
-		}
-
-		Append_Address(frame[1], "  ");
-
-		previous = (DWORD_PTR)frame;
-		frame = (DWORD_PTR const *)frame[0];
 	}
 }
 

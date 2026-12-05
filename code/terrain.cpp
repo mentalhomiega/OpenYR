@@ -83,6 +83,7 @@
 #include "custompalette.h"
 #include "tracker.h"
 #include "warhead.h"
+#include "warheadrules.h"
 
 #include "draw.hh"
 
@@ -152,6 +153,16 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 	**	Small arms can never destroy a terrain element.
 	*/
 	if (warhead->IsWoodDestroyer && !Class->IsImmune) {
+
+		// A RelativeDamage warhead hurts a terrain object by its RelativeDamage.Terrain share of the strength, and not at all
+		// at 0 (Ares).
+		if (warhead->IsRelativeDamage && !forced) {
+			if (warhead->RelativeDamageTerrain == 0) {
+				damage = 0;
+				return(RESULT_NONE);
+			}
+			damage = WarheadRules::Relative_Damage(warhead->RelativeDamageTerrain, Class->MaxStrength, Strength, damage < 0);
+		}
 
 		res = BASECLASS::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
 

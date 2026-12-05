@@ -19,7 +19,12 @@
 #include "emissive.h"
 
 #include <algorithm>
+#include <climits>
+#include <cstring>
+#include <string>
+#include <vector>
 
+StockVoxelFixes VoxelStockFixes = { NULL, NULL };
 short VoxelPixelDeltaTable[VOXEL_BITMAP_WIDTH][2];
 unsigned char VoxelNormalTranslateTable[VOXEL_PALETTE_SIZE];
 
@@ -751,9 +756,161 @@ int VoxelLibrary::Read_File(FileClass & file, int load_file_palette)
 		LayerInfos[i].DataOffset = (unsigned char *)(Data + layerinfo.DataOffset);
 	}
 
+	std::string const file_name = file.File_Name() != NULL ? file.File_Name() : "";
 	file.Close();
 
+	Apply_Stock_Fixes(file_name.c_str());
+
 	return(true);
+}
+
+
+/// <summary>
+/// Reads the voxels of one layer out of the run length encoded columns.
+/// The voxels come column by column, with the lowest Z first in each, which is the order
+/// Replace_Layer_Voxels writes them back in.
+/// </summary>
+/// <param name="info">The index of the layer's info record.</param>
+std::vector<StockVoxel> VoxelLibrary::Decode_Layer(unsigned int info) const
+{
+	std::vector<StockVoxel> voxels;
+	LayerInfoStruct const & layer = LayerInfos[info];
+	unsigned int const * const starts = (unsigned int const *)layer.StartOffset;
+
+	for (int y = 0; y < layer.YSize; y++) {
+		for (int x = 0; x < layer.XSize; x++) {
+			unsigned int const offset = starts[y * layer.XSize + x];
+			if (offset == UINT_MAX) {
+				continue;
+			}
+			unsigned char const * ptr = layer.DataOffset + offset;
+			int z = 0;
+			while (z < layer.ZSize) {
+				z += *ptr++;
+				int const run = *ptr++;
+				for (int n = 0; n < run; n++) {
+					voxels.push_back(StockVoxel{ (unsigned char)x, (unsigned char)y, (unsigned char)(z + n), ptr[0], ptr[1] });
+					ptr += 2;
+				}
+				z += run;
+				ptr++;
+			}
+		}
+	}
+	return(voxels);
+}
+
+
+/// <summary>
+/// Gives a layer the voxels listed, in the order Decode_Layer lists them.
+/// The new span tables and run data go after the existing body, and the layer's tables move
+/// to them. The old data stays where it is, so other layers sharing it are not disturbed. The
+/// body is reallocated, so every layer's table pointers are rebased onto the new copy.
+/// </summary>
+/// <param name="info">The index of the layer's info record.</param>
+/// <param name="voxels">The layer's voxels, column by column, lowest Z first in each.</param>
+void VoxelLibrary::Replace_Layer_Voxels(unsigned int info, std::vector<StockVoxel> const & voxels)
+{
+	LayerInfoStruct & layer = LayerInfos[info];
+	int const columns = layer.XSize * layer.YSize;
+
+	// Each column is a run per stretch of voxels (skip, count, the voxels, count) and, when the stretches stop short of
+	// the layer's height, one more run that skips the rest and holds nothing.
+	std::vector<unsigned int> starts(columns, UINT_MAX);
+	std::vector<unsigned int> ends(columns, UINT_MAX);
+	std::vector<unsigned char> runs;
+	size_t next = 0;
+	for (int column = 0; column < columns; column++) {
+		size_t const first = next;
+		while (next < voxels.size() && voxels[next].Y * layer.XSize + voxels[next].X == column) {
+			next++;
+		}
+		if (first == next) {
+			continue;
+		}
+		starts[column] = (unsigned int)runs.size();
+		int z = 0;
+		for (size_t index = first; index < next; ) {
+			size_t stop = index + 1;
+			while (stop < next && voxels[stop].Z == voxels[stop - 1].Z + 1) {
+				stop++;
+			}
+			runs.push_back((unsigned char)(voxels[index].Z - z));
+			runs.push_back((unsigned char)(stop - index));
+			for (size_t voxel = index; voxel < stop; voxel++) {
+				runs.push_back(voxels[voxel].Colour);
+				runs.push_back(voxels[voxel].Normal);
+			}
+			runs.push_back((unsigned char)(stop - index));
+			z = voxels[stop - 1].Z + 1;
+			index = stop;
+		}
+		if (z < layer.ZSize) {
+			runs.push_back((unsigned char)(layer.ZSize - z));
+			runs.push_back(0);
+			runs.push_back(0);
+		}
+		ends[column] = (unsigned int)runs.size() - 1;
+	}
+
+	int const table_bytes = columns * (int)sizeof(unsigned int);
+	int const new_size = DataSize + 2 * table_bytes + (int)runs.size();
+	unsigned char * const body = new unsigned char[new_size];
+	memcpy(body, Data, DataSize);
+	unsigned char * const start_table = body + DataSize;
+	unsigned char * const end_table = start_table + table_bytes;
+	unsigned char * const run_data = end_table + table_bytes;
+	memcpy(start_table, starts.data(), table_bytes);
+	memcpy(end_table, ends.data(), table_bytes);
+	if (!runs.empty()) {
+		memcpy(run_data, runs.data(), runs.size());
+	}
+
+	for (unsigned int i = 0; i < LayerInfoCount; i++) {
+		LayerInfos[i].StartOffset = body + (LayerInfos[i].StartOffset - Data);
+		LayerInfos[i].EndOffset = body + (LayerInfos[i].EndOffset - Data);
+		LayerInfos[i].DataOffset = body + (LayerInfos[i].DataOffset - Data);
+	}
+	layer.StartOffset = start_table;
+	layer.EndOffset = end_table;
+	layer.DataOffset = run_data;
+
+	delete [] Data;
+	Data = body;
+	DataSize = new_size;
+}
+
+
+/// <summary>
+/// Removes the voxels that a stock correction names (stockartfixes.cpp) from the layers just loaded.
+/// This runs before anything draws the library, so the software drawers and the GPU copies of
+/// the layers are both built from the corrected layers.
+/// </summary>
+/// <param name="file_name">The name the voxel file was opened under.</param>
+void VoxelLibrary::Apply_Stock_Fixes(char const * file_name)
+{
+	if (VoxelStockFixes.Possible == NULL || !VoxelStockFixes.Possible(file_name)) {
+		return;
+	}
+	for (unsigned int info = 0; info < LayerInfoCount; info++) {
+		std::vector<StockVoxel> voxels = Decode_Layer(info);
+		if (VoxelStockFixes.Fix(file_name, (int)info, LayerInfos[info].XSize, LayerInfos[info].YSize, LayerInfos[info].ZSize, voxels)) {
+			Replace_Layer_Voxels(info, voxels);
+		}
+	}
+}
+
+
+/// <summary>
+/// Counts the voxels of one layer.
+/// </summary>
+/// <param name="info">The index of the layer's info record.</param>
+unsigned int VoxelLibrary::Voxel_Count(int info) const
+{
+	if (info < 0 || info >= (int)LayerInfoCount) {
+		return(0);
+	}
+	return((unsigned int)Decode_Layer((unsigned int)info).size());
 }
 
 

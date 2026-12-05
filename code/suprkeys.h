@@ -21,6 +21,7 @@ class AircraftTypeClass;
 class AnimTypeClass;
 class BuildingTypeClass;
 class CCINIClass;
+class HouseClass;
 class SaveStreamClass;
 class TechnoTypeClass;
 class UnitTypeClass;
@@ -65,6 +66,9 @@ struct SuperWeaponKeys
 	void Set_Pulse_Ball(std::string const & value);
 	void Read_Para_Owners(CCINIClass const & ini, char const * section);
 	AnimTypeClass const * Psi_Warning_Anim(void) const;
+	// The colour scheme index the weapon's messages print in: the firer's with Message.FirerColor, else the named Message.Color
+	// when it is a known scheme, else the local player's. Scheme 3 stands in when the chosen house is missing.
+	int Message_Scheme(HouseClass const * firer) const;
 	static AnimTypeClass const * Default_Psi_Warning_Anim(void);
 	void Serialize(SaveStreamClass & stream);
 	void Compute_CRC(CRCEngine & crc) const;
@@ -157,6 +161,7 @@ struct SuperWeaponKeys
 	std::string MessageInsufficientFunds;
 	std::string MessageCannotFire;
 	bool MessageFirerColor;
+	std::string MessageColor;
 	std::string TextHold;
 	std::string TextReady;
 	std::string TextCharging;

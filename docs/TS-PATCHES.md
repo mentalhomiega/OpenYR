@@ -279,7 +279,7 @@ A row's link goes to the change record, or where there is none, to the manual pa
 | `spawner/spawner.asm` | Stopped computer players turning on humans who allied, in every game. | Set `[AI] Paranoid=no` in the rules for the same result. |
 | `record_rng_func.asm` | With `NoRNG`, made every random draw from frame 10 on return zero or the bottom of its range. | It changes the game instead of diagnosing it. The out-of-sync report records random draws. |
 | `new_armor_types.c`, `new_armor_types_s.asm` (never built) | Experimented with 64 armor types. | Custom armor types will follow Vinifera's design. |
-| `binkmovie/*` | Played a `.BIK` in place of a `.VQA` when `BinkW32.dll` and the file were present: full-screen in campaigns, on the radar anywhere, scaled by `StretchMovies`, and paused when the game lost focus. | OpenTS will not load the old Bink library. |
+| `binkmovie/*` | Played a `.BIK` in place of a `.VQA` when `BinkW32.dll` and the file were present: full-screen in campaigns, on the radar anywhere, scaled by `StretchMovies`, and paused when the game lost focus. | OpenTS plays `.BIK` movies full screen with its own decoder and loads no Bink library. |
 | `single-proc-affinity.c` | Ran the game on one processor core. | It worked around DirectDraw timing, which OpenTS no longer uses. |
 | `disable_alt_tab.c` | With `DisableAltTab`, blocked Alt+Tab, Alt+Esc, Ctrl+Esc and the Windows keys system-wide. | It changes input for the whole system. |
 | `spawner/auto_ss.asm`, `Hook_Main_Loop.c` | Took screenshots automatically in network games. | Nothing in OpenTS uses them, and it saves pictures of the player's screen unasked. |

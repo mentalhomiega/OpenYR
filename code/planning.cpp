@@ -11,11 +11,16 @@
 
 #include "planning.h"
 
+#include "_map.h"
 #include "_rules.h"
+#include "_tactica.h"
 #include "aircraft.h"
+#include "airctype.h"
+#include "cell.h"
 #include "csf.h"
 #include "dbgprint.h"
 #include "dialog.hh"
+#include "event.h"
 #include "foot.h"
 #include "ftimer.h"
 #include "globals.h"
@@ -23,6 +28,7 @@
 #include "playerdisplay.h"
 #include "rules.h"
 #include "session.h"
+#include "tactical.h"
 #include "voc.h"
 
 #include <string>
@@ -83,7 +89,8 @@ char const * Planning_Unplannable_Label(ObjectClass const * object)
 		return(PLANNING_MSG_NO_UNKNOWNS);
 	}
 	if (object->RTTI == RTTI_AIRCRAFT) {
-		if (Rule->AircraftWaypointReload && static_cast<AircraftClass const *>(object)->Reloads_At_Dock()) {
+		AircraftClass const * aircraft = static_cast<AircraftClass const *>(object);
+		if ((Rule->AircraftWaypointReload && aircraft->Reloads_At_Dock()) || aircraft->Class->Extended_Missions()) {
 			return(NULL);
 		}
 		return(PLANNING_MSG_NO_AIRCRAFT);
@@ -133,6 +140,9 @@ char const * Planned_Order_Block_Label(PlannedOrderBlock block)
 
 		case PLANNED_ORDER_HOUSE_FULL:
 			return(PLANNING_MSG_PLANNER_MAXIMUM);
+
+		case PLANNED_ORDER_AFTER_LOOP:
+			return(PLANNING_MSG_POST_LOOP);
 
 		case PLANNED_ORDER_OPEN:
 		default:
@@ -207,3 +217,138 @@ bool Planning_Recording_Orders(void)
 {
 	return(Recording_Planned_Orders);
 }
+
+
+/// <summary>
+/// Gives the map position of a planned order's place.
+/// </summary>
+/// <returns>bool; False when the place names neither a live object nor a cell. A cell's position is on its ground,
+/// lifted onto a bridge deck, so a node sits on the drawn surface.</returns>
+bool Planned_Place_Coord(xTargetClass const & place, Coord & coord)
+{
+	AbstractClass * abstract = place.As_Abstract();
+	if (abstract == NULL) {
+		return(false);
+	}
+
+	coord = abstract->Center_Coord();
+	if (place.As_Cell() != NULL) {
+		coord.Z = Map.Get_Height_GL(coord);
+		if (Map[coord].IsUnderBridge) {
+			coord.Z += BRIDGE_LEPTON_HEIGHT;
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Finds the planned order of the local player's units whose node lies under a tactical view point.
+/// </summary>
+/// <returns>PlanningNodeHit; The unit and the index of its order, or a NULL unit when no node is there.</returns>
+/// <remarks>A node takes the 16 by 16 pixels around its place, gamemd's 8 pixel node square grown by 4 on each side
+/// (0x638E60). Selected units are searched before the rest, so a node of the selection wins where nodes overlap.</remarks>
+PlanningNodeHit Planning_Node_At(Point2D const & view_point)
+{
+	if (PlayerPtr == NULL || TacticalMap == NULL) {
+		return(PlanningNodeHit());
+	}
+	for (int pass = 0; pass < 2; pass++) {
+		bool const selected = pass == 0;
+		for (int footindex = 0; footindex < Feet.Count(); footindex++) {
+			FootClass * foot = Feet[footindex];
+			if (foot->House != PlayerPtr || !foot->IsActive || foot->IsInLimbo || foot->IsSelected != selected) {
+				continue;
+			}
+			for (int index = 0; index < foot->PlannedOrders.Count(); index++) {
+				Coord coord;
+				Point2D pixel;
+				if (!Planned_Place_Coord(foot->PlannedOrders[index].Place(), coord)) {
+					continue;
+				}
+				TacticalMap->Coord_To_Pixel(coord, pixel);
+				if (view_point.X >= pixel.X - 8 && view_point.X < pixel.X + 8 && view_point.Y >= pixel.Y - 8 && view_point.Y < pixel.Y + 8) {
+					return(PlanningNodeHit{foot, index});
+				}
+			}
+		}
+	}
+	return(PlanningNodeHit());
+}
+
+
+namespace {
+	/// <summary>
+	/// Gives the index of the order in a selected unit's plan that matches the clicked node.
+	/// </summary>
+	/// <returns>int; The clicked index for the clicked unit. For another unit, -1 when the clicked unit is not selected,
+	/// else the order as far from the end of its plan as the clicked one is from the end of its own (-1 or below
+	/// when its plan is too short). Units planned
+	/// together get one order from each click, so this is the order the same click gave them.</returns>
+	int Planning_Matching_Index(FootClass const & foot, PlanningNodeHit const & hit)
+	{
+		if (&foot == hit.Unit) {
+			return(hit.Index);
+		}
+		if (!hit.Unit->IsSelected) {
+			return(-1);
+		}
+		int const from_end = hit.Unit->PlannedOrders.Count() - hit.Index;
+		return(foot.PlannedOrders.Count() - from_end);
+	}
+
+
+	// Calls each(foot) for every selected unit of the local player that holds a plan.
+	template<typename Each>
+	void For_Each_Selected_Plan(Each each)
+	{
+		for (int index = 0; index < CurrentObject.Count(); index++) {
+			FootClass * foot = CurrentObject[index]->As_FootClass();
+			if (foot != NULL && foot->House == PlayerPtr && foot->PlannedOrders.Count() > 0) {
+				each(*foot);
+			}
+		}
+	}
+}
+
+
+/// <summary>
+/// Checks whether a click on a node would close the selection's plans into loops.
+/// </summary>
+/// <returns>PlanningLoopCheck; NO_PLAN when no selected unit holds a plan, REFUSED when any selected unit with a
+/// plan cannot loop back to its matching order (see FootClass::Can_Close_Planned_Loop), and OPEN otherwise.</returns>
+PlanningLoopCheck Planning_Loop_Check(PlanningNodeHit const & hit)
+{
+	if (hit.Unit == NULL) {
+		return(PlanningLoopCheck::NO_PLAN);
+	}
+	PlanningLoopCheck result = PlanningLoopCheck::NO_PLAN;
+	For_Each_Selected_Plan([&](FootClass const & foot) {
+		if (result != PlanningLoopCheck::REFUSED) {
+			result = foot.Can_Close_Planned_Loop(Planning_Matching_Index(foot, hit)) ? PlanningLoopCheck::OPEN : PlanningLoopCheck::REFUSED;
+		}
+	});
+	return(result);
+}
+
+
+/// <summary>
+/// Queues a PLAN_LOOP event for each selected unit with a plan, naming the place of its matching order.
+/// </summary>
+/// <remarks>The event names the place rather than the index, because the plan may lose orders from its front before
+/// the event runs, as gamemd's plan connect event names its node by location (0x63AD50).</remarks>
+void Planning_Queue_Loop(PlanningNodeHit const & hit)
+{
+	if (hit.Unit == NULL) {
+		return;
+	}
+	For_Each_Selected_Plan([&](FootClass & foot) {
+		int const index = Planning_Matching_Index(foot, hit);
+		if (index >= 0 && index < foot.PlannedOrders.Count()) {
+			EventClass event(PlayerPtr->HeapID, EventClass::PLAN_LOOP, TargetClass(&foot), TargetClass());
+			event.Data.NavCom.Where = foot.PlannedOrders[index].Place();
+			OutList.push_back(event);
+		}
+	});
+}
+

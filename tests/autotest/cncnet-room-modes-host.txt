@@ -1,0 +1,47 @@
+; Hosts a room in the built-in CnCNet lobby under a mod that declares game modes (Gedo Edition or Mental Omega, set up
+; as in docs/LOBBY_MODES.md), picks the Assault mode, which moves the room to a map that mode offers, and an option, and starts the match when the guest
+; (cncnet-room-modes-guest.txt) is ready. The guest must show the host's mode and option, and both match copies must
+; apply the mode's map code and write the same launch keys. Both copies need the IRC stand-in and the relay on this machine:
+;   python -I scripts/cncnet_irc_standin.py --port 16670 --bots 0 --game-version 9.3.5
+;   python -I scripts/cncnet_tunnel_relay.py --relay-port 50010
+; Run this copy and the guest copy at the same time, each from its own install folder (-InstallDir), with
+;   -Menus -Mods GedoEdition -Settings "[CnCNet]`nNativeLobby=yes`nServers=127.0.0.1:16670`nTunnel=127.0.0.1:50010`nMatchArguments=-SYNCLOG -AUTOTEST=<path to cncnet-room-modes-child.txt>"
+; The path in MatchArguments must have no spaces. The host takes the nick Commander and the guest Commander_.
+; The log should show "[CnCNet] Room game mode Assault", "[CnCNet] Match in the declared game mode Assault",
+; and in the children "[Lobby] Applied INI\Map Code\Assault.ini"; the children's SYNC lines must match.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+ui waitfor backdrop
+ui wait 8000
+ui press CnCNet
+ui wait 4000
+ui press Online lobby
+ui wait 34000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 3000
+ui shot modes-host-standard
+ui set lobby-mode 8
+ui wait 1500
+ui shot modes-host-assault
+ui click lobby-optionchk-crates
+ui wait 800
+ui set lobby-optioncmb-credits 2
+ui wait 800
+ui set team 1
+ui wait 25000
+ui shot modes-host-room
+ui press Go!
+ui wait 5000
+ui shot modes-host-waiting
+ui wait 90000
+ui shot modes-host-after
+ui press Close room
+ui wait 1500
+ui press Back
+ui wait 1500
+ui press OK
+ui wait 1000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

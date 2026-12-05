@@ -285,23 +285,37 @@ void TileDiffClass::Compare(void const * pixels, int pitch, TileGridClass & grid
 		std::fill(changed.begin(), changed.end(), (std::uint8_t)0);
 		bool any = false;
 		for (int y = y0; y < y1; y++) {
-			if (rows != nullptr && rows[y] == 0) {
+			std::uint8_t const named = rows != nullptr ? rows[y] : TILE_ROW_ALL;
+			if (named == 0) {
 				continue;
 			}
 			std::uint8_t const * s = source + (ptrdiff_t)y * pitch;
 			std::uint8_t const * d = &Shadow[(size_t)y * rowbytes];
-			if (Bytes_Equal(s, d, rowbytes)) {
-				continue;
-			}
-			for (int tx = 0; tx < tilesx; tx++) {
-				if (changed[tx]) {
+			// Each run of named eighths is compared whole first, then tile by tile where it differs.
+			for (int eighth = 0; eighth < 8; eighth++) {
+				if (!(named & (1 << eighth))) {
 					continue;
 				}
-				size_t const offset = (size_t)tx * tilebytes;
-				size_t const count = std::min(tilebytes, rowbytes - offset);
-				if (!Bytes_Equal(s + offset, d + offset, count)) {
-					changed[tx] = 1;
-					any = true;
+				int const first = eighth;
+				while (eighth + 1 < 8 && (named & (1 << (eighth + 1)))) {
+					eighth++;
+				}
+				size_t const from = (size_t)first * Width / 8 * BytesPerPixel;
+				size_t const to = std::min(rowbytes, ((size_t)(eighth + 1) * Width + 7) / 8 * BytesPerPixel);
+				if (Bytes_Equal(s + from, d + from, to - from)) {
+					continue;
+				}
+				int const lasttile = std::min(tilesx, (int)((to + tilebytes - 1) / tilebytes));
+				for (int tx = (int)(from / tilebytes); tx < lasttile; tx++) {
+					if (changed[tx]) {
+						continue;
+					}
+					size_t const offset = (size_t)tx * tilebytes;
+					size_t const count = std::min(tilebytes, rowbytes - offset);
+					if (!Bytes_Equal(s + offset, d + offset, count)) {
+						changed[tx] = 1;
+						any = true;
+					}
 				}
 			}
 		}

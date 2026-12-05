@@ -100,7 +100,7 @@ class UnitClass : public FootClass
 		bool IsLandingToDeploy;
 		int SimpleDeployFrame;
 		int Simple_Deploy_AI(void);
-		Cell Deploy_Landing_Cell(void) const;
+		Cell Nearby_Landing_Cell(bool include_own) const;
 		bool Convert_To(UnitTypeClass const * type);
 
 		// The passenger count a gunner vehicle last acted on.
@@ -199,6 +199,7 @@ class UnitClass : public FootClass
 		virtual double Tiberium_Load(void) const override;
 		virtual double Weed_Load(void) const override;
 		virtual bool Is_Immobilized(void) const override;
+		bool Queues_Up_To_Enter(void) const;
 		virtual int Get_Max_Speed(void) const override;
 		bool Is_Route_Broken(Cell const & from, Cell const & to) const;
 		AbstractClass * Plan_Route(AbstractClass const & object) const;
@@ -267,6 +268,7 @@ class UnitClass : public FootClass
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual int Do_MISSION_GUARD(void) override;
 		virtual int Do_MISSION_HARVEST(void) override;
+		AbstractClass * Ore_After_Unload(AbstractClass * last_ore);
 		virtual int Do_MISSION_HUNT(void) override;
 		virtual int Do_MISSION_REPAIR(void) override;
 		virtual int Do_MISSION_MOVE(void) override;
@@ -315,7 +317,7 @@ class UnitClass : public FootClass
 		std::optional<MoveType> Building_Occupant_Verdict(ObjectClass * obj, CellClass const * cellptr, FacingType dir, MoveType & retval, bool & skip) const;
 		std::optional<MoveType> Occupant_Verdict(ObjectClass * obj, MoveType & retval, bool & crushable) const;
 		bool Do_Special_Unload(int & delay);
-		bool Unload_Next_Passenger(void);
+		bool Unload_Next_Passenger(bool play_sound = true);
 		int Unload_Passengers(void);
 		int Unload_Into_Structure(void);
 		bool Finish_Harvester_Unload(void);

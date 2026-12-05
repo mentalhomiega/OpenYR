@@ -239,16 +239,17 @@ void Test_Cut_Stream(void)
 		char const * what;
 		int length;
 		bool damaged;
+		bool cut;
 	};
 
 	int const boundary = Walk_Blocks(Packed, whole - 1, blocks, largest);
 
 	Case const cases[] = {
-		{"a stream that ends after its last block", packed, false},
-		{"a stream cut on a block boundary", boundary, false},
-		{"a stream cut inside a block header", boundary + 2, true},
-		{"a stream cut inside a block's data", boundary + 6, true},
-		{"a stream missing one byte of its last block", packed - 1, true},
+		{"a stream that ends after its last block", packed, false, false},
+		{"a stream cut on a block boundary", boundary, false, false},
+		{"a stream cut inside a block header", boundary + 2, true, true},
+		{"a stream cut inside a block's data", boundary + 6, true, true},
+		{"a stream missing one byte of its last block", packed - 1, true, true},
 	};
 
 	bool ok = true;
@@ -262,7 +263,7 @@ void Test_Cut_Stream(void)
 
 		decomp.Get(Unpacked, size);
 
-		if (decomp.Is_Damaged() != entry.damaged || !Guard_Intact(size)) {
+		if (decomp.Is_Damaged() != entry.damaged || decomp.Is_Cut() != entry.cut || !Guard_Intact(size)) {
 			std::printf("  %s: damaged %d, wanted %d, guard %d\n",
 				entry.what, (int)decomp.Is_Damaged(), (int)entry.damaged, (int)Guard_Intact(size));
 			ok = false;
@@ -449,6 +450,10 @@ void Test_Corrupted_Block(void)
 
 		if (decomp.Is_Damaged()) {
 			damaged++;
+			if (decomp.Is_Cut()) {
+				std::printf("  byte %d: a block that does not decompress counted as a cut stream\n", index);
+				ok = false;
+			}
 			if (got != 0) {
 				std::printf("  byte %d: damaged but yielded %d bytes\n", index, got);
 				ok = false;

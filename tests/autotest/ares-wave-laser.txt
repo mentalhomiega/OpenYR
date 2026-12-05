@@ -1,0 +1,21 @@
+; Wave.IsLaser and Wave.IsBigLaser (Ares) with the ares-wave-laser mod. The player's Grizzly (MTNK, Wave.IsLaser) fires at an
+; enemy barracks 6 cells east and the Rhino (HTNK, Wave.IsBigLaser) at a second one. Expected: "wave type 1" lines for the
+; Grizzly and "wave type 2" lines for the Rhino. The window shots show each shot as a straight, see-through violet band from
+; the tank to the barracks, tinting the barracks where it covers it; the Grizzly's band is the wider one.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/ares-wave-laser.txt -Mods src-agent9/tests/autotest/ares-wave-laser -ShotDir <folder> -Width 1280 -Height 720 -Seconds 60 -Filter "AUTOTEST wave|AUTOTEST strike|Exception"
+30 command CenterBase
+100 own MTNK 60 44
+101 own HTNK 60 50
+103 enemy GAPILE 66 44
+104 enemy GAPILE 66 50
+105 reveal
+110 view 63 47
+200 strike MTNK 66 44
+201 strike HTNK 66 50
+210 windowshot laser-00
+215 windowshot laser-01
+220 windowshot laser-02
+225 windowshot laser-03
+230 windowshot laser-04
+235 windowshot laser-05
+300 quit

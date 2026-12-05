@@ -76,6 +76,7 @@ CachePrefix=ECACHE
 | `[Palettes]` `Scheme`, `Game` | The palettes in force until a theater is loaded |
 | `[Archives]` `ExpandPrefix` | Comma separated prefixes of the numbered expansion archives. `EXPANDCV` mounts `EXPANDCV99.MIX` down to `EXPANDCV00.MIX`, and the archives of an earlier prefix are searched before those of a later one. The default is `EXPANDMD`. |
 | `[Archives]` `CachePrefix` | The same for the cached archives. The default is `ECACHE`. |
+| `[Archives]` `Theme` | A score archive mounted before `THEMEMD.MIX`, so the music it holds is found first. Mental Omega sets `THEMEMO.MIX`. The default is none. |
 
 `[Menu]` `FollowMenuButtons=no` keeps every title menu button although the mod's UI file hides, disables or redirects some in its `[UISettings]` section. The default is `yes`: the menus follow the UI file. A mod written for a launcher that supplies its own menus often hides the Single Player and Skirmish buttons, and this key keeps them.
 
@@ -117,7 +118,7 @@ CustomMapModes=Standard,No Bases
 | Key | Meaning |
 | --- | --- |
 | `Maps` | The client's map list file: its `[GameModes]`, one section per mode, `[MultiMaps]` and one section per map |
-| `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the lobby shows |
+| `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room |
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 
-The skirmish lobby then shows a game mode list and the declared options in place of its own switches and sliders, and lists only the maps the chosen mode offers. When several mods name `Maps`, the last one is used. A game in which no mod names `Maps` keeps the lobby as it was. How the game reads the declarations and applies them to a match is described in `docs/LOBBY_MODES.md` in the source tree.
+The skirmish lobby and the room of the built-in CnCNet lobby then show a game mode list and the declared options in place of their own switches and sliders, and list only the maps the chosen mode offers. In a room the host chooses and every other player sees the choice, and a player whose files differ from the host's cannot get ready. When several mods name `Maps`, the last one is used. A game in which no mod names `Maps` keeps the lobby as it was. How the game reads the declarations and applies them to a match is described in `docs/LOBBY_MODES.md` in the source tree.

@@ -1,0 +1,15 @@
+; SensorArray.Warn (Ares) with the overlay ares-sensor-warn.ini. As in sub-sensor-array-radius.txt, a Psychic Sensor (NAPSIS) at
+; 75,56 on XMP08T2 senses an enemy Typhoon sub at 70,64, about 9 cells away. Expected: the `where SUB` line at 250 shows the sub
+; shadowy (visual 3, sensed 1), and the `radarevents` line at 300 reads "radarevents 0". Without the overlay's SensorArray.Warn=no
+; the same run reads "radarevents 1" with an enemy-sensed event (kind 5) at the sub's cell.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-sensor-warn.txt -Map XMP08T2.MAP -Seconds 90 -Filter "AUTOTEST   (where|radarevent)|Exception"
+10 rules ares-sensor-warn.ini
+30 command CenterBase
+40 reveal
+50 own GAPOWR 70 52
+51 own NAPSIS 75 56
+56 enemy SUB 70 64
+250 where SUB
+250 cell 70 64
+300 radarevents
+350 quit

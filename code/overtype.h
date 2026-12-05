@@ -17,6 +17,7 @@
 
 #include "land.hh"
 #include "overlay.hh"
+#include "rgb.h"
 
 class AnimTypeClass;
 
@@ -163,6 +164,9 @@ class OverlayTypeClass: public ObjectTypeClass
 		 * true. A wall refuses placement whether or not it is set.
 		 */
 		bool IsBuildableOver;
+
+		// The map preview colour (RadarColor=): first choice for tiberium, used for other overlays whose artwork colour is near black.
+		RGBClass RadarColor;
 
 		//----------------------------------------------------------
 		OverlayTypeClass(char const * ininame = NULL);

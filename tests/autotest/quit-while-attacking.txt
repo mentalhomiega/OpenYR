@@ -1,0 +1,13 @@
+; A computer tank retaliates against the player's tank that shot it, so its guard mission is suspended with that tank as its target, and
+; the game quits in the middle of the fight. Deleting every object at quit tells each object that a target went away; that must restore
+; no mission, because a deleted vehicle can still be linked into a cell's occupier chain then, and walking the chain once hung the quit
+; on a large Mental Omega Gedo Edition co-op mission.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/quit-while-attacking.txt -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST quit|HANG:|Exception"
+; Expected: the computer tank's mission is Attack with the player's tank as its target at frame 70, and the game quits without a hang report.
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 56 20
+40 houseunit MTNK@#1 60 20
+45 forceattack MTNK 60 20
+70 where MTNK
+71 quit

@@ -1,0 +1,18 @@
+; A soldier sent to garrison a civilian structure (CASANF01) is turned away at the door because the structure fell to red health
+; while it walked. Expected, from gamemd's InfantryClass cell arrival (0x519630, the CanBeOccupiedBy test at 0x5196D1): the soldier's
+; destination is cleared and it scatters with the structure's centre as the threat (Scatter with both flags set), so it steps one
+; cell away from the structure and goes idle. No occupant is added. The SOLDIER lines show the soldier on the Capture mission
+; while it walks, then on Move for the step away, then on Guard.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/garrison-arrival-refused.txt -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST *(soldierwatch|SOLDIER|occupy|hurtat|action|clickon)|AUTOTEST   garrison CASANF01|Exception"
+; Script lines must be in frame order, because the engine waits at each line until its frame.
+30 command CenterBase
+35 reveal
+40 neutral CASANF01 60 40
+41 own E1 54 40
+60 view 60 40
+100 action E1 60 40
+101 clickon E1 60 40
+102 soldierwatch E1
+110 hurtat 60 40 10
+400 garrisons
+410 quit

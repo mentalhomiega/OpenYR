@@ -4,7 +4,9 @@
 ; only a UnitAbsorb structure be crossed), so each vehicle goes round the tower to the pad.
 ; Expected: no `sample` line puts either vehicle on 60,22, 60,23 or 60,24 (x 15360 to 15615 and y 5632 to 6399 leptons). Before the fix the
 ; Grizzly drove through 60,23 and 61,23 to the pad.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/depot-approach-crane.txt -Map XMP29U2.MAP -Country 8 -Seconds 120 -Uncapped -Filter "AUTOTEST sample|AUTOTEST where|Exception"
+; The Rhino is ordered while the Grizzly holds the busy depot. As in gamemd's Mission_Enter (0x4D9290, which asks the archive target at offset 0x218), it keeps
+; the depot as its archive target, waits where it stands and asks again each mission tick. Once the Grizzly is repaired it takes the pad too (frame 2400).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/depot-approach-crane.txt -Map XMP29U2.MAP -Country 8 -Seconds 300 -Uncapped -Filter "AUTOTEST sample|AUTOTEST where|Exception"
 30 command CenterBase
 300 own NADEPT 60 22
 302 own MTNK 53 24
@@ -17,6 +19,6 @@
 320 sample MTNK 4
 320 sample HTNK 4
 380 enter HTNK 60 22
-900 where MTNK
-900 where HTNK
-901 quit
+2400 where MTNK
+2400 where HTNK
+2401 quit

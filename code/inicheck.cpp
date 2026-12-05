@@ -607,6 +607,25 @@ static bool Is_Task_Force_Slot(std::string const & key)
 }
 
 
+// BaseClass::Read_INI reads a house's base nodes from the keys "%03d" below the section's NodeCount.
+static bool Is_Base_Node_Slot(Section const & section, std::string const & key)
+{
+	int count = 0;
+	for (Entry const & entry : section.Entries) {
+		if (entry.Key == "NodeCount") {
+			count = std::atoi(entry.Value.c_str());
+		}
+	}
+	std::optional<int> const index = Parse_Decimal_Int(key);
+	if (!index || *index < 0 || *index >= count) {
+		return(false);
+	}
+	char name[16];
+	std::snprintf(name, sizeof(name), "%03d", *index);
+	return(key == name);
+}
+
+
 /// <summary>
 /// Checks INI sections against the catalog scopes for the files given. Sections named in a rules list such as
 /// [VehicleTypes] are checked against the keys of that type kind, and literal sections such as
@@ -647,6 +666,9 @@ static Report Check_Sections(Catalog const & catalog, std::vector<Section> const
 
 		for (Entry const & entry : section.Entries) {
 			if (is_object && kind->second.contains("TaskForce") && Is_Task_Force_Slot(entry.Key)) {
+				continue;
+			}
+			if (is_object && kind->second.contains("@house") && Is_Base_Node_Slot(section, entry.Key)) {
 				continue;
 			}
 			std::vector<KeyScope const *> matches;

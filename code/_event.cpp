@@ -67,6 +67,7 @@ unsigned char EventClass::EventLength[EventClass::LAST_EVENT] = {
 	size_of(EventClass, Data.Beacon),                // BEACON_PLACE
 	size_of(EventClass, Data.General),               // BEACON_DELETE
 	size_of(EventClass, Data.Variable.Size),         // BEACON_TEXT
+	size_of(EventClass, Data.NavCom),                // PLAN_LOOP
 };
 
 char const * EventClass::EventNames[EventClass::LAST_EVENT] = {
@@ -115,6 +116,7 @@ char const * EventClass::EventNames[EventClass::LAST_EVENT] = {
 	"BEACON_PLACE",
 	"BEACON_DELETE",
 	"BEACON_TEXT",
+	"PLAN_LOOP",
 };
 
 

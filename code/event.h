@@ -118,6 +118,7 @@ class EventClass
 			BEACON_PLACE,   // Places a beacon for the sending house at the location; the slot is the first free one.
 			BEACON_DELETE,  // Removes the sending house's beacon in the slot named by the value.
 			BEACON_TEXT,    // Sets the text of the sending house's beacon. The payload is the slot byte, then the text.
+			PLAN_LOOP,      // Closes a unit's plan into a loop back to its first order that goes to the place named.
 
 			LAST_EVENT,			// one past the last event
 		};

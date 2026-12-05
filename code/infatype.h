@@ -188,6 +188,9 @@ class InfantryTypeClass : public TechnoTypeClass
 		// VehicleThief.OneTime (Ares): the soldier is used up by the theft and does not step out when the vehicle dies.
 		bool IsVehicleThiefOneTime;
 
+		// VehicleThief.KillPilots (Ares): how many of the vehicle's pilots the theft kills, so they cannot escape it later; -1 kills them all.
+		int VehicleThiefKillPilots;
+
 		// An Occupier=yes soldier can garrison a CanBeOccupied structure and fires OccupyWeapon,
 		// or EliteOccupyWeapon at elite rank, from inside it.
 		bool IsOccupier;
@@ -250,6 +253,9 @@ class InfantryTypeClass : public TechnoTypeClass
 		 */
 		bool IsWebImmune;
 
+		// Whether this soldier cloaks itself only while deployed (Ares Cloakable.Deployed); a cloak generator still covers it.
+		bool IsCloakableDeployed;
+
 		// The infantry type a soldier of this type becomes on a Convert type team script line, or NULL for none (Ares Convert.Script).
 		InfantryTypeClass const * ConvertScript;
 
@@ -269,6 +275,8 @@ class InfantryTypeClass : public TechnoTypeClass
 		virtual int Fetch_Heap_ID(void) const override;
 
 		static InfantryType From_Name(char const * name);
+		// The sequence with the art name (Ready, Walk and so on), or DO_NOTHING for an unknown name.
+		static DoType Sequence_From_Name(char const * name);
 		static void Init(TheaterType ) {};
 		static InfantryTypeClass * Find_Or_Make(char const * name);
 

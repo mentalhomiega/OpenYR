@@ -1,10 +1,10 @@
 # Modern in-game interface
 
-This is the plan for the modern build's in-game interface: the map fills the screen, and the
-controls sit in compact framed panels over it, in the style of OpenRA. The classic Yuri's Revenge
-sidebar stays available as an option, as the classic menus do.
+This page describes the modern in-game interface: the map fills the screen, and the controls sit in
+compact framed panels over it, in the style of OpenRA. The classic Yuri's Revenge sidebar stays
+available as an option, as the classic menus do. [Settings](SETTINGS.md) lists the options.
 
-## What we are aiming for
+## Layout
 
 At 1920x1080:
 
@@ -33,12 +33,26 @@ At 1920x1080:
   from the string table as in Yuri's Revenge, shows just above the bar.
 - **Superweapon timers** and the mission timer stack in the bottom-left corner, above the command
   bar, one line each in the owner's colour.
-- **Messages** (chat, EVA and trigger text) stand at the top left of the map.
+- **Messages** (chat, EVA and trigger text) stand at the top left of the map. A line stops at the
+  panel's left edge and wraps there, so no text prints under the panel. The superweapon column's
+  hover label prints on a row below the messages, and below the ShowFPS counts, when beside its
+  cameo it would overlap them.
 - **Tooltips** for the build panel show on the map to the panel's left, level with the pointer,
   in a frame of the side's colour.
 
 A tab with nothing to build is shown dimmed, as in Yuri's Revenge, and a tab whose cameo has
-finished building flashes.
+finished building flashes. Each tab has a tooltip from the string table (`Tip:Tab1` to `Tip:Tab5`).
+With the support powers tab on, the five tabs close their gaps from 4 to 2 pixels at 3 rows; at 1 or
+2 rows they stand in a row above the grid.
+
+A cameo's queued unit count prints light on a dark plate over the clock shading, so it reads on any
+cameo. The classic interface prints it plain, as Yuri's Revenge does.
+
+The column holds a fifth tab, icon code `T4` (a lightning bolt in a ring), for superweapons and
+support powers. It is on unless the player turns off the `SupportPowersTab` option or a mod forces
+it off (`[Sidebar] SupportPowersTab=` in UIMD.INI, the rules or a map). With it off, or in the
+classic interface, which has no room for a fifth button, the superweapons stay on the defense tab.
+An older `ui` folder without `T4` shows the power button's icon on it.
 
 ## How it is built
 
@@ -76,10 +90,9 @@ the same arrangement whether or not the map is zoomed:
 
 ## Option
 
-`[Options] InterfaceStyle=Modern|Classic` in the user settings, defaulting to Modern in the modern
-build once it is complete, and to Classic until then. The options screen gets a matching choice.
-A change from the main menu applies when the settings close; one made in a game applies on the
-way back to the main menu.
+`[Options] InterfaceStyle=Modern|Classic` in the user settings. The default is Modern. The
+settings screen has a matching switch. A change from the main menu applies when the settings
+close; one made in a game applies on the way back to the main menu.
 
 ## Loading notice
 

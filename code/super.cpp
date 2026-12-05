@@ -493,6 +493,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 					return(false);
 				}
 				ChargeDrainState = FIRESTORM_ON;
+				ChargeDrainsExist = true;
 				Control = (Get_Recharge_Time() - Control.Value()) * Drain_Ratio();
 				Begin_Launch(cell, player);
 				return(false);
@@ -683,15 +684,15 @@ int SuperClass::Anim_Stage(void) const
 		int stage;
 		if (Class->UseChargeDrain) {
 			if (ChargeDrainState == FIRESTORM_ON) {
-				stage = ANIMATION_STAGES * (1-double(Get_Recharge_Time()*Drain_Ratio()-Control.Value()) / (Get_Recharge_Time()*Drain_Ratio()));
+				stage = static_cast<int>(ANIMATION_STAGES) * (1-double(Get_Recharge_Time()*Drain_Ratio()-Control.Value()) / (Get_Recharge_Time()*Drain_Ratio()));
 			} else {
-				stage = ANIMATION_STAGES * (double(Get_Recharge_Time()-Control.Value()) / Get_Recharge_Time());
+				stage = static_cast<int>(ANIMATION_STAGES) * (double(Get_Recharge_Time()-Control.Value()) / Get_Recharge_Time());
 			}
 		} else {
 			if (IsReady) {
 				return(ANIMATION_STAGES);
 			}
-			stage = ANIMATION_STAGES * (double(Get_Recharge_Time()-Control.Value()) / Get_Recharge_Time());
+			stage = static_cast<int>(ANIMATION_STAGES) * (double(Get_Recharge_Time()-Control.Value()) / Get_Recharge_Time());
 		}
 		stage = std::min(stage, ANIMATION_STAGES-1);
 		return(stage);
@@ -1740,6 +1741,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 						AnimClass * marker = new AnimClass(warning, target.As_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 						marker->OwnerHouse = (HousesType)House->HeapID;
 						marker->AttachedBullet = bullet;
+						bullet->IsNamedByAnim = true;
 					}
 
 					if (bullet != NULL) {
@@ -1906,6 +1908,9 @@ void SuperClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ChronoSource);
 	stream.Serialize(PreClickAnim);
 	stream.Serialize(ChargeDrainState);
+	if (stream.Is_Loading()) {
+		ChargeDrainsExist = true;
+	}
 	stream.Serialize(CustomRechargeTime);
 	stream.Serialize(Pending);
 	stream.Serialize(ShotsFired);
@@ -1977,14 +1982,21 @@ void SuperClass::Drop_Pods(Cell const & cell) const
 	InfantryType i2 = InfantryTypeClass::From_Name("E2");
 	InfantryTypeClass const * altinftype = InfantryTypes[i2];
 
+	// Without DropPod.Types the [General] DropPodTypes list applies, and without either the elite E1 and E2 (Ares).
+	TypeList<TechnoTypeClass const *> rules_types;
+	if (keys.DropPodTypes.Count() == 0) {
+		SuperKeyParse::Techno_List(Rule->DropPodTypes, rules_types);
+	}
+	TypeList<TechnoTypeClass const *> const & types = keys.DropPodTypes.Count() > 0 ? keys.DropPodTypes : rules_types;
+
 	int toplace = count;
 	int attempts = 3 * count;
 
 	while (toplace && attempts--) {
 		InfantryTypeClass const * chosen = (Random_Double(0.0, 1.0) < 0.5) ? inftype : altinftype;
-		if (keys.DropPodTypes.Count() > 0) {
+		if (types.Count() > 0) {
 			// DropPod.Types names the infantry; a type listed twice is twice as likely.
-			TechnoTypeClass const * listed = keys.DropPodTypes[Random_Pick(0, keys.DropPodTypes.Count() - 1)];
+			TechnoTypeClass const * listed = types[Random_Pick(0, types.Count() - 1)];
 			if (listed != NULL && listed->Fetch_RTTI() == RTTI_INFANTRYTYPE) {
 				chosen = static_cast<InfantryTypeClass const *>(listed);
 			}

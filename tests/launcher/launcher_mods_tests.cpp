@@ -291,6 +291,33 @@ void Test_Picker(void)
 }
 
 
+// Mods in the install folder's Mods folder are searched first; the data directory's Mods folder still counts.
+void Test_Install_Mods(void)
+{
+	Make_Mods();
+	fs::path const game = Root / "Game";
+	fs::remove_all(game / "Mods");
+	Write_File(game / "Mods" / "Zed" / "mod.ini", "[Mod]\r\nName=Zed Install\r\n");
+	Write_File(game / "Mods" / "Fresh" / "mod.ini", "[Mod]\r\nName=Fresh\r\n");
+	launcher::ModPlaceType const place = launcher::Mod_Place(("[Paths]\nDataDirectory=" + (Root / "Data").string() + "\n").c_str(), game);
+
+	Check(launcher::Mod_Roots(place).size() == 2 && launcher::Mod_Roots(place)[0] == game, "the install folder is searched first, then the data directory");
+	launcher::ModPlaceType const same = launcher::Mod_Place("", game);
+	Check(launcher::Mod_Roots(same).size() == 1, "with no separate data directory there is one place");
+
+	launcher::ModPickerType picker = launcher::Build_Mod_Picker(place, "");
+	Check(Names(picker) == std::vector<std::string>({"Yuri's Revenge (no mods)", "alpha", "beta mod", "Fresh", "Zed Install"}),
+		"the picker lists both places and a name in both is the install folder's");
+
+	picker = launcher::Build_Mod_Picker(place, "Zed");
+	Check(picker.Options[picker.Selected].Name == "Zed Install", "a list naming a mod in both places selects the install folder's");
+	picker = launcher::Build_Mod_Picker(place, "Beta");
+	Check(picker.Options[picker.Selected].Entry == "Beta", "a list naming a mod only in the data directory still finds it");
+
+	fs::remove_all(game / "Mods");
+}
+
+
 // What the game's Mods screen makes of the list the picker writes, built from the same code.
 void Test_Game_Agreement(void)
 {
@@ -333,6 +360,7 @@ int main()
 	Test_Place();
 	Test_Settings();
 	Test_Picker();
+	Test_Install_Mods();
 	Test_Game_Agreement();
 
 	std::error_code error;

@@ -181,6 +181,9 @@ class DisplayClass: public MapClass
 		void Waypoint_Mode_Control(int control, bool edit_selected_path=false);
 		void Planning_Mode_Control(int control, int hold_key);
 		void Planning_Hold_Check(void);
+		bool Planning_Node_Press(Point2D const & point);
+		bool Planning_Node_Release(Point2D const & point);
+		bool Planning_Node_Hover(Point2D const & point);
 		void Place_Beacon_Mode_Control(int control);
 		void Reset_Planning_Mode(void);
 		void Reset_Planning_Hints(void);

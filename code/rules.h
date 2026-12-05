@@ -34,7 +34,9 @@
 
 #include "ccini.h"
 #include "face.h"
+#include "flyingtext.h"
 #include "mission.hh"
+#include "tunnelnet.h"
 
 #include "diff.hh"
 
@@ -189,6 +191,10 @@ class RulesClass
 		 */
 		int AmmoCrateDamage;
 
+		// OverlayExplodeThreshold (Ares): an Explodes=yes overlay goes off only from a blast stronger than this; 0 keeps the stock
+		// rule that any blast sets it off.
+		int OverlayExplodeThreshold;
+
 		// A garrisoned structure multiplies its occupants' damage by OccupyDamageMultiplier,
 		// divides their reload time by OccupyROFMultiplier and searches OccupyWeaponRange cells.
 		double OccupyDamageMultiplier;
@@ -209,6 +215,17 @@ class RulesClass
 		// OpenTransport.DamageMultiplier (Phobos).
 		int OpenTransportRangeBonus;
 		double OpenTransportDamageMultiplier;
+
+		// The [CombatDamage] AutoDeath.AllowLimboed, AutoDeath.TechnosDontExist.AllowLimboed and
+		// AutoDeath.TechnosExist.AllowLimboed values for types that do not set their own (Phobos).
+		bool IsAutoDeathAllowLimboed;
+		bool IsAutoDeathTechnosDontExistAllowLimboed;
+		bool IsAutoDeathTechnosExistAllowLimboed;
+
+		// The [CombatDamage] Shrapnel.AffectsGround and Shrapnel.AffectsBuildings values for projectiles that do not set
+		// their own (Phobos).
+		bool IsShrapnelAffectsGround;
+		bool IsShrapnelAffectsBuildings;
 
 		// A vehicle in a bunker multiplies its damage and rate of fire by these and reaches this many cells farther.
 		double BunkerDamageMultiplier;
@@ -240,6 +257,15 @@ class RulesClass
 
 		// Can the player set off an Ivan bomb early by clicking the object carrying it?
 		bool IsCanDetonateTimeBomb;
+
+		// The same for a death bomb, which only Ares IvanBomb.DeathBomb weapons plant.
+		bool IsCanDetonateDeathBomb;
+
+		// AutoRepel (Ares): a computer house's objects pick a civilian attacking one of its allies' objects as a target.
+		bool IsAutoRepel;
+
+		// PlayerAutoRepel (Ares): the same for a human player's objects.
+		bool IsPlayerAutoRepel;
 
 		// Whether chronoshifted infantry destroys a vehicle it lands on; when not, the infantry dies (Ares ChronoInfantryCrush).
 		bool IsChronoInfantryCrush;
@@ -475,6 +501,14 @@ class RulesClass
 		WarheadTypeClass const * RadSiteWarhead;
 		// Mind control: the sounds of a release and of an overloaded controller's death.
 		VocType MindClearedSound;
+		// RemoveMindControl.Silent and MindControl.Permanent.ReplaceSilent (Phobos): a warhead that ends mind control, or
+		// a permanent capture that replaces it, skips the release sound.
+		bool IsRemoveMindControlSilent;
+		bool IsMindControlPermanentReplaceSilent;
+		// RadialIndicatorVisibility (Phobos): the houses, as seen from a structure's owner, that see its radial indicator
+		// besides the owner. Read only when set, which also shows the indicator to observers.
+		bool IsRadialIndicatorVisibilitySet;
+		unsigned RadialIndicatorVisibility;
 		VocType MasterMindOverloadDeathSound;
 		// Mind control: how long the link line shows after a capture.
 		int MindControlAttackLineFrames;
@@ -526,8 +560,8 @@ class RulesClass
 		double TunnelSpeed;
 
 		/*
-		 * The TiberiumHeal interval, expressed in minutes. It is loaded and checksummed, but
-		 * nothing acts on it: gamemd never reads it.
+		 * The TiberiumHeal interval, expressed in minutes, between Ares tiberium heal steps
+		 * (TiberiumHealEnabled); gamemd never reads it.
 		 */
 		double TiberiumHeal;
 
@@ -545,6 +579,26 @@ class RulesClass
 
 		// Whether bounty earned is shown where the victim died, for types that do not say (Ares BountyDisplay).
 		bool IsBountyDisplay;
+
+		// Phobos superweapon sidebar: whether a superweapon that does not say is listed in the column (SuperWeaponSidebar.AllowByDefault),
+		// and the [GlobalControls] switches for the hotkeys that fire the first ten weapons and that hide or show the column.
+		bool IsSuperBarAllowByDefault;
+		bool IsSuperBarKeys;
+		bool IsSuperBarToggleKey;
+
+		// [Sidebar] PowerDelta.Force and HarvesterCounter.Force in the rules or a map's rule overrides: the counter shows whatever the player's option says.
+		bool IsPowerDeltaForced;
+		bool IsHarvesterCounterForced;
+
+		// [Sidebar] SupportPowersTab in the rules or a map's rule overrides: 1 or 0 forces the support powers tab on or off, FORCE_NONE leaves it to uimd.ini and the player.
+		int SupportPowersTabForce;
+
+		// [Sidebar] CameoLabelPlates in the rules or a map's rule overrides: 1 or 0 forces the dark plates behind cameo labels on or off, FORCE_NONE leaves it to uimd.ini and the player.
+		int CameoLabelPlatesForce;
+
+		// [AudioVisual] AirstrikeRechargeCue in the rules or a map's rule overrides: 1 or 0 forces the airstrike recharge cue on or off,
+		// FORCE_NONE leaves it to the player's AirstrikeRechargeCue option.
+		int AirstrikeRechargeCueForce;
 
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
@@ -764,6 +818,10 @@ class RulesClass
 		AnimTypeClass const * InfantryVirus;
 		AnimTypeClass const * InfantryMutate;
 		AnimTypeClass const * InfantryBrute;
+
+		// InfantryElectrocuted (Ares): the animation for a soldier killed by a warhead whose InfDeath is 5, or NULL for the
+		// ELECTRO animation and then the second of [Animations].
+		AnimTypeClass const * InfantryElectrocuted;
 
 		/*
 		 * This is the animation of a drop pod burning its way down through the atmosphere,
@@ -1180,6 +1238,10 @@ class RulesClass
 		 * the combat ability, so a value of one doubles the damage it deals.
 		 */
 		double VeteranCombat;
+
+		// VeteranCritChance (Phobos): the critical hit chance multiplier of an object with the CRITCHANCE ability, for
+		// types that do not set their own.
+		double VeteranCritChance;
 
 		/*
 		 * This is the fraction of extra speed granted to an object that has earned the
@@ -1613,6 +1675,9 @@ class RulesClass
 		TypeList<BuildingTypeClass const *> SovietBaseDefenses;
 		TypeList<BuildingTypeClass const *> ThirdBaseDefenses;
 
+		// The tunnel networks [TunnelTypes] lists, in their order there (Ares).
+		std::vector<TunnelTypeStruct> TunnelTypes;
+
 		// [AI] AIForcePredictionFudge: Yuri's Revenge reads and saves these numbers and nothing uses them.
 		std::vector<int> AIForcePredictionFudge;
 
@@ -1824,6 +1889,9 @@ class RulesClass
 		int PrismSupportMax;
 		int PrismSupportDelay;
 		int PrismSupportDuration;
+
+		// The share of each supporter's modifier an Ares prism network adds, in percent (OpenYR key PrismSupportScale).
+		int PrismSupportScale;
 
 		/*
 		 * These are the water splash animations, ordered from the smallest to the
@@ -2267,8 +2335,15 @@ class RulesClass
 		// was read. no is gamemd's single pass: such a type keeps its defaults. Used while the rules load; not saved.
 		bool IsReadLateTypes = true;
 
+		// [General] AirstrikeRechargeAnyTarget (ours): the default, yes, makes an airstrike recharge refuse every call. no is gamemd's
+		// rule (AirstrikeClass::CanFire, 0x41D7E0): a call on another target than the last strike's skips the recharge.
+		bool IsAirstrikeRechargeAnyTarget = true;
+
 		// [GlobalControls] AllowParallelAIQueues (Ares): no lets a computer house build in one factory of a kind at a time.
 		bool IsAllowParallelAIQueues = true;
+
+		// [GlobalControls] DebugKeysEnabled (Ares): no turns the Dump Types and Dump AI Base Plan commands into a message.
+		bool IsDebugKeysEnabled = true;
 
 		// [GlobalControls] AllowBypassBuildLimit (Ares), one per difficulty in the order of TeamDelays: no keeps a computer
 		// house from creating a team that would take a type past its BuildLimit. Unset lets every difficulty do so.
@@ -2503,6 +2578,9 @@ class RulesClass
 		*/
 		double MessageDelay;
 
+		// The CSF label printed with the silos needed warning, or empty for no message (Ares Message.SilosNeeded).
+		std::string MessageSilosNeeded;
+
 		/*
 		**	Savour delay between when scenario detects end and the actual
 		**	end of the play.
@@ -2556,6 +2634,114 @@ class RulesClass
 		 */
 		int HarvesterLoadRate;
 		double HarvesterDumpRate;
+		// HarvesterScanAfterUnload (Phobos), for harvester types that do not set it.
+		bool IsHarvesterScanAfterUnload;
+		// DecloakDamagedTargets (Phobos), for warheads that do not set it.
+		bool IsDecloakDamagedTargets;
+
+		// DisplayIncome, DisplayIncome.Houses, DisplayIncome.Delay and DisplayIncome.AllowAI of [AudioVisual] (Phobos): the credit text
+		// of an income, for building types that do not set their own. Unset, nothing shows. The text shows for a computer player's
+		// income only with AllowAI.
+		FlyingMoneyKeys DisplayIncome;
+		int DisplayIncomeDelay = 15;
+		bool IsDisplayIncomeAllowAI = true;
+
+		// DrainMoneyDisplay, .Houses, .OnTarget and .OnTarget.UseDisplayIncome of [AudioVisual] (Phobos): the credit text of a drain,
+		// for techno types that do not set their own.
+		FlyingMoneyKeys DrainMoneyDisplay;
+		bool IsDrainMoneyDisplayOnTarget = false;
+		bool IsDrainMoneyDisplayOnTargetUseDisplayIncome = true;
+
+		// The CombatAlert keys of [AudioVisual] (Phobos): a radar event and a voice or EVA line when the local player's non-structure
+		// objects take damage. CombatAlertDefault is 1 or 0 when set and -1 for "every object except an insignificant or spawned one".
+		// AmphibiousUnload and NoQueueUpToUnload (Phobos), for vehicle types that do not set them: a transport unloads its passengers
+		// onto the cells their own speed type can cross, and unloads all of them in one frame.
+		bool IsAmphibiousUnload;
+		bool IsNoQueueUpToUnload;
+
+		// NoQueueUpToEnter, NoQueueUpToEnter.BoardDistance (leptons) and AmphibiousEnter (Phobos), for types that do not set them: a passenger
+		// boards a vehicle transport once it is within the board distance, and boards one that stands on water.
+		// ExtendedAircraftMissions and ExtendedAircraftMissions.UnlandDamage (Phobos), for aircraft types that do not set them.
+		bool IsExtendedAircraftMissions;
+		int ExtendedAircraftMissionsUnlandDamage;
+
+		bool IsNoQueueUpToEnter;
+		int NoQueueUpToEnterBoardDistance;
+		bool IsAmphibiousEnter;
+
+		// AttackMove.Aggressive, AttackMove.UpdateTarget and the two attack-move targeting delays (Phobos), for types that do not
+		// set them; a delay of -1 is unset. AttackMove.IgnoreWeaponCheck lets an unarmed object take an attack-move order.
+		bool IsAttackMoveAggressive;
+		bool IsAttackMoveUpdateTarget;
+		bool IsAttackMoveIgnoreWeaponCheck;
+
+		// ApproachTarget.StopWhenInRange (Phobos), for types that do not set it.
+		bool IsApproachTargetStopWhenInRange;
+		int AIAttackMoveTargetingDelay;
+		int PlayerAttackMoveTargetingDelay;
+
+		bool IsCombatAlert;
+		int CombatAlertDefault;
+		bool IsCombatAlertIgnoreBuilding;
+		bool IsCombatAlertSuppressIfInScreen;
+		int CombatAlertInterval;
+		bool IsCombatAlertSuppressIfAllyDamage;
+		bool IsCombatAlertMakeAVoice;
+		bool IsCombatAlertUseFeedbackVoice;
+		bool IsCombatAlertUseAttackVoice;
+		bool IsCombatAlertUseEVA;
+		// OpenTopped.IgnoreRangefinding (Phobos), for transport types that do not set it.
+		bool IsOpenToppedIgnoreRangefinding;
+		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos), for transport types that
+		// do not set them.
+		bool IsOpenToppedUseTransportRangeModifiers;
+		bool IsOpenToppedCheckTransportDisableWeapons;
+		// MindControl.IgnoreSize, MindControlLink.VisibleToHouse and MultiMindControl.ReleaseVictim (Phobos), for
+		// controller types that do not set them.
+		bool IsMindControlIgnoreSize;
+		unsigned MindControlLinkVisibleToHouse;
+		bool IsMultiMindControlReleaseVictim;
+		// ShieldApplyArmorMult (Phobos): a shield's damage is divided by its object's armor multipliers, for a shield type that does not set ApplyArmorMult.
+		bool IsShieldApplyArmorMult;
+		// ProjectileInterceptable, Interceptor.GuardRange.IsCylindrical and Interceptor.ApplyFirepowerMult (Phobos): the
+		// values for projectiles and interceptors that do not set them.
+		bool IsProjectileInterceptable;
+		bool IsInterceptorGuardRangeCylindrical;
+		bool IsInterceptorApplyFirepowerMult;
+		// The Crit.* [CombatDamage] keys (Phobos): the values for warheads that do not set them.
+		bool IsCritApplyChancePerTarget;
+		bool IsCritExtraDamageApplyFirepowerMult;
+		// Splits.TargetingDistance.Cylindrical, Splits.AllowRepeatTargets, Splits.UseWeaponTargeting, Airburst.UseCluster,
+		// Airburst.TargetAsSource.SkipHeight and AirburstWeapon.ApplyFirepowerMult (Phobos): the values for projectiles
+		// that do not set them.
+		bool IsSplitsTargetingDistanceCylindrical;
+		bool IsSplitsAllowRepeatTargets;
+		bool IsSplitsUseWeaponTargeting;
+		bool IsAirburstUseCluster;
+		bool IsAirburstTargetAsSourceSkipHeight;
+		bool IsAirburstWeaponApplyFirepowerMult;
+		bool IsCritAnimOnAffectedTargets;
+		bool IsCritSuppressWhenIntercepted;
+		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.
+		bool IsBuildingTypeSelectable;
+		// AttachEffect.ReplaceLongerDuration (Phobos): the value for warheads that do not set it.
+		bool IsAttachEffectReplaceLongerDuration;
+		// DiscardOn.Sequences.Immediate, DiscardOn.MoveBasedOnDestination and DiscardOn.ConsiderHarvestingAsStationary
+		// (Phobos): the values for attached effect types that do not set them.
+		bool IsDiscardOnSequencesImmediate;
+		bool IsDiscardOnMoveBasedOnDestination;
+		bool IsDiscardOnConsiderHarvestingAsStationary;
+		// AttachEffects.AttachOnOwnerChange (Phobos): the value for countries that do not set AttachEffect.AttachOnOwnerChange.
+		bool IsAttachEffectsAttachOnOwnerChange;
+		// ForceWeapon.InRange.TechnoOnly, ForceWeapon.InRange.ApplyRangeModifiers and
+		// ForceAAWeapon.InRange.ApplyRangeModifiers (Phobos): the values for techno types that do not set them.
+		bool IsForceWeaponInRangeTechnoOnly;
+		bool IsForceWeaponInRangeApplyRangeModifiers;
+		bool IsForceAAWeaponInRangeApplyRangeModifiers;
+		// BuildingProductionQueue (Phobos): structures queue behind the one under construction as units do.
+		bool IsBuildingProductionQueue;
+		// Explodes.KillPassengers (Phobos): whether an exploding object kills its passengers, for types that do not say.
+		bool IsExplodesKillPassengers;
 
 		/*
 		**	This is the amount of damage done by the atom bomb in solo missions. The
@@ -2629,8 +2815,14 @@ class RulesClass
 		*/
 		double TimerWarning;
 
-		/// Unused
+		// The percent chance an object killed by Ares tiberium damage comes back as a SmallVisceroid.
 		int TiberiumTransmogrify;
+
+		// TiberiumDamageEnabled (Ares): objects that are not tiberium-proof are hurt on entering a tiberium cell.
+		bool IsTiberiumDamageEnabled;
+
+		// TiberiumHealEnabled (Ares): objects that heal on tiberium mend while they stand on it.
+		bool IsTiberiumHealEnabled;
 
 		/*
 		**	This specifies the minutes of delay between recharges for these
@@ -2646,6 +2838,22 @@ class RulesClass
 		*/
 		double SpeakDelay;
 		double DamageDelay;
+
+		// StealthSpeakDelay (Ares): the minutes before the cloaked unit detected line may play again.
+		double StealthSpeakDelay;
+
+		// SubterraneanSpeakDelay (Ares): the minutes before the subterranean unit detected line may play again.
+		double SubterraneanSpeakDelay;
+
+		/*
+		 * Degrade.* (Ares): with IsDegradeEnabled, a house short of power loses DegradeAmountConsumer hitpoints on each structure
+		 * that needs power, and DegradeAmountNormal on each other one, every DamageDelay minutes, while the structure is above
+		 * DegradePercentage of its strength (below 0 for ConditionYellow).
+		 */
+		bool IsDegradeEnabled;
+		double DegradePercentage;
+		int DegradeAmountNormal;
+		int DegradeAmountConsumer;
 
 		/*
 		**	This is the gravity constant used to control the arcing and descent of ballistic
@@ -2684,6 +2892,8 @@ class RulesClass
 		int RepairStep;
 		double RepairPercent;
 		int IRepairStep;
+		// URepairStep (Ares): the vehicle heal step on tiberium, below 0 for RepairStep.
+		int URepairStep;
 
 		// Credits a campaign house with PlayerControl=yes gains (or loses) on Easy and on Hard, at the scenario's start.
 		int CampaignMoneyDeltaEasy;
@@ -2958,11 +3168,14 @@ class RulesClass
 		 */
 		bool IsUseCameoSortOrder;
 
+		// SortCameoByName (Phobos): Yuri's Revenge's order compares type IDs before the names shown.
+		bool IsSortCameoByName;
+
 		/*
 		 * If true, an ammunition-limited armed aircraft may take planned orders in planning mode, and
 		 * goes to a dock to rearm when its ammunition runs out, then carries on with the order it left.
 		 * If false, planning mode refuses every aircraft, as gamemd's AircraftTypeClass::CanUseWaypoint
-		 * (0x41CB50) does.
+		 * (0x41CB50) does, except one with ExtendedAircraftMissions (Phobos), which may always take planned orders.
 		 */
 		bool AircraftWaypointReload;
 
@@ -2998,6 +3211,11 @@ class RulesClass
 		**	if it is carrying cargo, then this flag will be true.
 		*/
 		bool IsExplosiveHarvester;
+
+		// TiberiumExplosiveWarhead (Ares): under Ares rules the warhead of that blast, with its own CellSpread; NULL deals no damage.
+		WarheadTypeClass const * TiberiumExplosiveWarhead;
+		// TiberiumExplosiveAnim (Ares): under Ares rules the animation of that blast, shown even when it deals no damage.
+		AnimTypeClass const * TiberiumExplosiveAnim;
 
 		/*
 		**	Show the health bar on the enemy units?
@@ -3119,6 +3337,9 @@ class RulesClass
 		int DropPodInfantryMinimum;
 		int DropPodInfantryMaximum;
 
+		// DropPodTypes (Ares): the infantry names the drop pod superweapon picks from when it has no DropPod.Types, as written.
+		std::string DropPodTypes;
+
 		/*
 		 * This is how long a unit's talk bubble stays on screen, in game frames.
 		 */
@@ -3149,6 +3370,15 @@ class RulesClass
 		// TogglePowerAllowed (Ares): whether the player can enter power mode and sees the power button. No by default, as
 		// Yuri's Revenge has no power mode.
 		bool IsTogglePowerAllowed;
+
+		// UnitsUnsellable (Ares): whether vehicles and aircraft that set no Unsellable cannot be sold at UnitSell docks.
+		bool IsUnitsUnsellable;
+
+		// DamageAirConsiderBridges (Ares): a blast over a bridge measures its height above the bridge for DamageAirThreshold.
+		bool IsDamageAirConsiderBridges;
+
+		// TypeSelectUseDeploy (Ares): under Ares rules, type select also takes the DeploysInto and UndeploysInto types.
+		bool IsTypeSelectUseDeploy;
 
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;

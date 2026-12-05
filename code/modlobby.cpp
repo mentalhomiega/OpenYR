@@ -11,6 +11,7 @@
 
 #include "modlobby.h"
 
+#include "ccfile.h"
 #include "dbgprint.h"
 #include "ini.h"
 #include "mods.h"
@@ -23,18 +24,52 @@
 namespace
 {
 
-// The lobby section of the options file whose check boxes and drop-downs the skirmish screen shows.
+// The lobby sections of the options file whose check boxes and drop-downs the skirmish screen and a network room show.
 char const * const SKIRMISH_LOBBY = "SkirmishLobby";
+char const * const NETWORK_LOBBY = "MultiplayerGameLobby";
 
-LobbyDeclarationsClass Declarations;
+struct DeclaredType
+{
+	LobbyDeclarationsClass Declarations;
+	bool Read = false;
+};
+
+DeclaredType Skirmish;
+DeclaredType Network;
 // The declaring mod's folder, ending in a separator, which the declarations' file paths are taken from.
 std::string Folder;
-bool Read = false;
 
 
-void Read_Declarations(void)
+// Says which overlay files the declarations name that the mod's folder lacks, so a mode that would play without its map code
+// is not a silent one.
+void Log_Missing_Overlays(LobbyDeclarationsClass const & lobby, std::string const & folder)
 {
-	Read = true;
+	int missing = 0;
+	auto const check = [&](std::string const & path, std::string const & owner) {
+		LobbyIniClass probe;
+		if (!path.empty() && !probe.Load(folder + path)) {
+			DebugString("[Lobby] %s names %s, which %s lacks.\n", owner.c_str(), path.c_str(), folder.c_str());
+			missing++;
+		}
+	};
+	for (LobbyModeType const & mode : lobby.Modes) {
+		check(mode.MapCode, "The mode " + mode.Name);
+	}
+	for (LobbyOptionType const & option : lobby.Options) {
+		check(option.Overlay, "The option " + option.Name);
+		if (option.WriteMode == LobbyWriteMode::MAPCODE) {
+			for (std::string const & item : option.Items) {
+				check(item, "The option " + option.Name);
+			}
+		}
+	}
+	DebugString("[Lobby] %d overlay files are missing.\n", missing);
+}
+
+
+void Read_Declarations(DeclaredType & declared, char const * lobby)
+{
+	declared.Read = true;
 
 	ModClass const * declaring = nullptr;
 	for (ModClass const & mod : Active_Mods()) {
@@ -56,11 +91,12 @@ void Read_Declarations(void)
 		DebugString("[Lobby] %s: %s cannot be read; the lobby has no game options.\n", declaring->Name.c_str(), declaring->LobbyOptionsFile.c_str());
 	}
 
-	Declarations.Read(maps, options, SKIRMISH_LOBBY);
-	Declarations.CustomMapModes = Split_List(declaring->LobbyCustomMapModes, ',', TRIM_SPACE_TAB, true);
+	declared.Declarations.Read(maps, options, lobby);
+	Log_Missing_Overlays(declared.Declarations, declaring->Folder);
+	declared.Declarations.CustomMapModes = Split_List(declaring->LobbyCustomMapModes, ',', TRIM_SPACE_TAB, true);
 	Folder = declaring->Folder;
-	DebugString("[Lobby] %s declares %d game modes, %d game options and %d maps.\n", declaring->Name.c_str(),
-		(int)Declarations.Modes.size(), (int)Declarations.Options.size(), (int)Declarations.Maps.size());
+	DebugString("[Lobby] %s declares %d game modes, %d game options and %d maps for the %s lobby.\n", declaring->Name.c_str(),
+		(int)declared.Declarations.Modes.size(), (int)declared.Declarations.Options.size(), (int)declared.Declarations.Maps.size(), lobby);
 }
 
 
@@ -74,16 +110,51 @@ bool Load_Overlay(std::string const & path, LobbyIniClass & ini)
 
 LobbyDeclarationsClass const & Mod_Lobby(void)
 {
-	if (!Read) {
-		Read_Declarations();
+	if (!Skirmish.Read) {
+		Read_Declarations(Skirmish, SKIRMISH_LOBBY);
 	}
-	return(Declarations);
+	return(Skirmish.Declarations);
 }
 
 
-std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map)
+LobbyDeclarationsClass const & Mod_Lobby_Network(void)
 {
-	return(Mod_Lobby().Launch_Keys(choice, map != nullptr ? map : ""));
+	if (!Network.Read) {
+		Read_Declarations(Network, NETWORK_LOBBY);
+	}
+	return(Network.Declarations);
+}
+
+
+std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map, bool network)
+{
+	return((network ? Mod_Lobby_Network() : Mod_Lobby()).Launch_Keys(choice, map != nullptr ? map : ""));
+}
+
+
+int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode)
+{
+	if (lobby.Map_In_Mode(Session.ScenarioFileName, mode)) {
+		return(Session.Options.ScenarioIndex);
+	}
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		char const * file = Session.Scenarios[index]->Get_Filename();
+		if (lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available()) {
+			return(index);
+		}
+	}
+	return(-1);
+}
+
+
+int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode)
+{
+	int offered = 0;
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		char const * file = Session.Scenarios[index]->Get_Filename();
+		offered += lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available();
+	}
+	return(offered);
 }
 
 
@@ -95,7 +166,8 @@ void Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map)
 	if (Session.Type != GAME_SKIRMISH && !Spawner_Is_Active()) {
 		return;
 	}
-	LobbyDeclarationsClass const & lobby = Mod_Lobby();
+	// A skirmish took its choice from the skirmish lobby; a network match, from the room's.
+	LobbyDeclarationsClass const & lobby = Session.Type == GAME_SKIRMISH ? Mod_Lobby() : Mod_Lobby_Network();
 	LobbyChoiceType const choice = LobbyChoiceType::From_Text(Session.Options.LobbyChoice);
 	if (lobby.Is_Empty() || lobby.Find_Mode(choice.Mode) < 0) {
 		DebugString("[Lobby] No mod declares the game mode %s; %s is played as it is.\n", choice.Mode.c_str(), map);

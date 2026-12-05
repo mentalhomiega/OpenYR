@@ -51,6 +51,7 @@
 #include "rules.h"
 #include "scenario.h"
 #include "scheme.h"
+#include "sidecounters.h"
 #include "tab.h"
 #include "voc.h"
 #include "vox.h"
@@ -148,6 +149,10 @@ void CreditClass::Graphic_Logic(bool forced)
 			Fancy_Text_Print("%d", canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), Current);
 		}
 
+		if (!Modern_Interface()) {
+			Sidebar_Counters_Draw_Strip(*SidebarSurface, Rect(0, 0, SidebarSurface->Get_Width(), SidebarClass::CREDITS_HEIGHT));
+		}
+
 		if (Scen->MissionTimer.Is_Active()) {
 			int secs = Scen->MissionTimer / TICKS_PER_SECOND;
 			int mins = secs / 60;
@@ -219,6 +224,13 @@ void CreditClass::AI(bool forced)
 
 	if (!forced && Frame == _last) return;
 	_last = Frame;
+
+	// A counter beside the credits changed, so the readout draws again with it.
+	if (Sidebar_Counters_Update()) {
+		IsToRedraw = true;
+		Map.Flag_To_Redraw();
+		Map.IsToRedrawCredits = true;
+	}
 
 	/*
 	 * An observer has no money to count; the readout keeps the elapsed match time instead,

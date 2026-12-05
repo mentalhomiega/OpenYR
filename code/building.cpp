@@ -119,6 +119,7 @@
 #include "airctype.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "blight.h"
 #include "bsurface.h"
 #include "builtype.h"
@@ -160,6 +161,8 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
+#include "phobostarget.h"
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
@@ -170,6 +173,7 @@
 #include "scheme.h"
 #include "dialog.h"
 #include "flyingtext.h"
+#include "secretlab.h"
 #include "session.h"
 #include "shapeset.h"
 #include "smudtype.h"
@@ -255,6 +259,9 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	PrismDelay(0),
 	PrismTargetCoord(),
 	SupportingPrisms(0),
+	PrismDamageAdd(0),
+	PrismModifierSum(0.0),
+	PrismBeamBoost(0),
 	BunkerState(BUNKER_IDLE),
 	IsOverpowered(false),
 	PoweredUnitHouse(NULL),
@@ -310,6 +317,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	IsProduceCashStartupPaid(false),
 	ProduceCashShownPending(0),
 	ProduceCashShownFrame(-1000000),
+	IncomePending(0),
 	IsShieldTinted(false),
 	IsCurtainDrawn(false),
 	HasEngineer(false),
@@ -361,6 +369,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 		}
 		IsCloakable = Class->IsCloakable;
 		Set_Link_Count(std::max(Class->NumberOfDocks, 1));
+		Shield.Init(Class);
 	}
 
 	Create_Initial_Payload();
@@ -475,7 +484,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 		case RADIO_CAN_LOAD:
 			BASECLASS::Receive_Message(from, message, param);
 			if (!House->Is_Ally(from)) return(RADIO_STATIC);
-			if (Mission == MISSION_CONSTRUCTION || Mission == MISSION_DECONSTRUCTION || BState == BSTATE_CONSTRUCTION || (!ScenarioInit && !Has_Free_Link(from))) return(RADIO_NEGATIVE);
+			if (Mission == MISSION_CONSTRUCTION || Mission == MISSION_DECONSTRUCTION || BState == BSTATE_CONSTRUCTION || (!ScenarioInit && !Has_Free_Link(from) && !Class->Is_Absorber())) return(RADIO_NEGATIVE);
 
 			// A sender is refused when only one of the two is naval, unless its movement zone is Amphibious. A BalloonHover
 			// sender is refused by every building (BuildingClass::ReceiveCommand, 0x43C397).
@@ -484,11 +493,29 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				if (sender->TClass->IsBalloonHover) return(RADIO_NEGATIVE);
 			}
 			if (!IsOn) return(RADIO_NEGATIVE);
-			if (Class->Is_Walk_In_Facility()) {
-				if ((from->RTTI == RTTI_INFANTRY || from->RTTI == RTTI_UNIT) && Takes_Walk_Ins((FootClass const *)from)) {
+			// An absorber answers even while another object is in contact with it, and refuses the kind it does not absorb
+			// and a mind controller. With no room it goes on to the answers below (BuildingClass::ReceiveCommand, 0x43C2D0).
+			if (Class->Is_Absorber()) {
+				if ((from->RTTI == RTTI_UNIT && !Class->Absorbs_Units()) || (from->RTTI == RTTI_INFANTRY && !Class->Absorbs_Infantry())) {
+					return(RADIO_NEGATIVE);
+				}
+				TechnoClass const * sender = dynamic_cast<TechnoClass const *>(from);
+				if (sender != NULL && sender->CaptureManager && sender->CaptureManager->Controlled_Count() > 0) {
+					return(RADIO_NEGATIVE);
+				}
+				if (Has_Absorb_Room(dynamic_cast<FootClass const *>(from))) {
 					return(RADIO_ROGER);
 				}
-				return(RADIO_NEGATIVE);
+			}
+			if (Class->IsGrinding) {
+				return(RADIO_ROGER);
+			}
+			// A Tank Bunker takes a vehicle that can be bunkered and is not already on it.
+			if (Class->IsBunker) {
+				if (!Is_Bunkerable(dynamic_cast<FootClass const *>(from)) || Transmit_Message(RADIO_ON_DEPOT, from) == RADIO_ROGER) {
+					return(RADIO_NEGATIVE);
+				}
+				return(RADIO_ROGER);
 			}
 			if (Class->IsCanUnitRepair) {
 				if (from->RTTI == RTTI_UNIT || (from->RTTI == RTTI_AIRCRAFT)) {
@@ -503,7 +530,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				TechnoClass const * infantry = (TechnoClass const *)from;
 				bool const controlling = infantry->CaptureManager && infantry->CaptureManager->Controlled_Count() > 0;
 				bool const controlled = infantry->Is_Mind_Controlled();
-				if (!controlling && !controlled && Ammo != 0 && Mission != MISSION_REPAIR) {
+				if (!controlling && !controlled && Ammo != 0) {
 					return(RADIO_ROGER);
 				}
 				return(RADIO_NEGATIVE);
@@ -743,7 +770,8 @@ RadioMessageType BuildingClass::Receive_Docking(RadioClass * from, intptr_t & pa
 			// The harvester stops at the first column its refinery lets it drive on, in the middle row. For the stock
 			// 4x3 refineries that is cell 3,1 of the foundation, one cell short of the dock coordinate (cell 2,1), which is where
 			// gamemd's harvesters were measured to start unloading.
-			param = (intptr_t)&Map[Get_Cell() + (Class->IsWeeder ? Cell(2, 1) : Cell(Class->Width() - 1, Class->Height(0) / 2))];
+			// The art's DockUnloadCell names the cell instead (Ares).
+			param = (intptr_t)&Map[Get_Cell() + Dock_Unload_Cell()];
 
 			/*
 			**	Tell the harvester to move to the docking pad of the building.
@@ -1348,7 +1376,7 @@ void BuildingClass::Draw_Overlays(Point2D const & point, Rect const & cliprect) 
 		if (factory != NULL) {
 			TechnoClass * obj = factory->Get_Object();
 			if (obj != NULL) {
-				Draw_Shape(*LogicalSurface, *CameoDrawer, (ShapeSet const *)obj->TClass->Get_Cameo_Data(), 0, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA), NULL);
+				Draw_Shape(*LogicalSurface, *Cameo_Palette_Drawer(obj->TClass->CameoPalette), (ShapeSet const *)obj->TClass->Get_Cameo_Data(), 0, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA), NULL);
 			}
 		}
 	}
@@ -1802,6 +1830,7 @@ bool BuildingClass::Mark(MarkType mark)
 void BuildingClass::AI(void)
 {
 	Update_Temporal_Anims();
+	Show_Income();
 
 	if ((Is_Iron_Curtained() && IsForceShielded) != IsShieldTinted) {
 		IsShieldTinted = !IsShieldTinted;
@@ -2467,6 +2496,10 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (Class->IsSecretLab) {
 			House->SecretLabs.Add(this);
+			// A lab built in play draws its item now; one on the map draws at game start.
+			if (!ScenarioInit && SecretProduct == NULL) {
+				Secret_Lab_Joined_Owner(*this, *House);
+			}
 		}
 
 		House->Update_Factories(Class->ToBuild, Class->IsNaval);
@@ -2504,13 +2537,16 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 /// <summary>
 /// Leaves this structure's rubble on its footprint and a crate at or near the given cell, as its
 /// type asks, once the structure has left the map (BuildingClass::AfterDestruction, 0x441F60).
-/// Rubble needs an OverlayType with IsRubble=yes and a LeaveRubble image.
+/// Rubble needs an OverlayType with IsRubble=yes and a LeaveRubble image. A type with the Ares
+/// Rubble.Destroyed keys leaves what they say instead.
 /// </summary>
 void BuildingClass::After_Destruction(Cell const & crate_cell)
 {
 	ShapeSet const * image = NULL;
 	int frame = 0;
-	if (Class->Get_Rubble_Image(image, frame, false)) {
+	if (Class->Has_Rubble_Destroyed()) {
+		Leave_Rubble_Structure();
+	} else if (Class->Get_Rubble_Image(image, frame, false)) {
 		OverlayTypeClass * rubble = NULL;
 		for (int index = 0; index < OverlayTypes.Count() && rubble == NULL; index++) {
 			if (OverlayTypes[index]->IsRubble) {
@@ -2541,6 +2577,64 @@ void BuildingClass::After_Destruction(Cell const & crate_cell)
 
 
 /// <summary>
+/// Puts the Ares Rubble.Destroyed structure where this destroyed structure stood, or nothing with Rubble.Destroyed.Remove,
+/// and plays Rubble.Destroyed.Anim there. The new structure stands at once, with no buildup, for the house
+/// Rubble.Destroyed.Owner names, or this structure's house when the game has no such house. A type of another
+/// foundation, or one that cannot be placed, leaves nothing.
+/// </summary>
+void BuildingClass::Leave_Rubble_Structure(void)
+{
+	if (Class->RubbleDestroyedAnim != NULL) {
+		new AnimClass(Class->RubbleDestroyedAnim, Center_Coord());
+	}
+	BuildingTypeClass const * rubble = Class->RubbleDestroyed;
+	if (Class->IsRubbleDestroyedRemove || rubble == NULL) {
+		return;
+	}
+	if (!Class->Same_Foundation(*rubble)) {
+		DebugString("Rubble: %s cannot become %s, whose foundation differs\n", Class->Name(), rubble->Name());
+		return;
+	}
+
+	HouseClass * owner = NULL;
+	switch (Class->RubbleDestroyedOwner) {
+		case BuildingTypeClass::RUBBLE_OWNER_CIVILIAN:
+			owner = Civilian_House();
+			break;
+		case BuildingTypeClass::RUBBLE_OWNER_SPECIAL:
+			owner = House_From_Name("Special");
+			break;
+		case BuildingTypeClass::RUBBLE_OWNER_NEUTRAL:
+			owner = House_From_Name("Neutral");
+			break;
+		default:
+			break;
+	}
+	if (owner == NULL) {
+		owner = House;
+	}
+
+	BuildingClass * building = static_cast<BuildingClass *>(rubble->Create_One_Of(owner));
+	if (building == NULL) {
+		return;
+	}
+	building->Strength = ObjectKeyRules::Rubble_Strength(Class->RubbleDestroyedStrength, rubble->MaxStrength);
+	bool placed;
+	{
+		ScenarioInitScope const scope;
+		placed = building->Unlimbo(Map[PositionCell].Center_Coord(), DIR_N);
+	}
+	if (!placed) {
+		DebugString("Rubble: %s could not place %s at %d,%d\n", Class->Name(), rubble->Name(), PositionCell.X, PositionCell.Y);
+		delete building;
+		return;
+	}
+	DebugString("Rubble: %s becomes %s at %d,%d for %s at strength %d of %d\n", Class->Name(), rubble->Name(), PositionCell.X, PositionCell.Y,
+		owner->Class->Name(), building->Strength, rubble->MaxStrength);
+}
+
+
+/// <summary>
 /// Handles the destruction of the building.
 /// This routine performs everything that must happen the moment a structure is reduced
 /// to rubble. The occupants die with it, the ground is scorched, fire and explosions are
@@ -2560,6 +2654,7 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 	**	Destroy all attached objects.
 	*/
 	Kill_Cargo(source);
+	Release_Tunnel_On_Loss(source, false);
 
 	/*
 	**	Destruction of a radar facility or advanced communications
@@ -3574,7 +3669,9 @@ void BuildingClass::Release_Clones(TechnoClass const * base)
 			copies = ObjectKeyRules::Cloning_Facility_Copies(vat->Class->IsCloningFacility, ignored_factory, vat->Class->IsNaval, type->IsNaval, true);
 		}
 		if (copies) {
-			TechnoClass * clone = static_cast<TechnoClass *>(type->Create_One_Of(vat->House));
+			// ClonedAs (Ares) names the type that comes out, when it is the same kind of object.
+			TechnoTypeClass const * made = type->ClonedAs != NULL && type->ClonedAs->Fetch_RTTI() == type->Fetch_RTTI() ? type->ClonedAs : type;
+			TechnoClass * clone = static_cast<TechnoClass *>(made->Create_One_Of(vat->House));
 			if (clone != NULL && vat->Exit_Object(clone) != 2) {
 				delete clone;
 			}
@@ -4511,7 +4608,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			}
 			if (!announce.MessageDetected.empty() && !SuperRules::Same(announce.MessageDetected, "none")) {
 				std::string const text = Fetch_String_UTF8(announce.MessageDetected.c_str());
-				Session.Messages.Add_Message(NULL, 0, text.c_str(), House_Display_Scheme(announce.MessageFirerColor ? House : PlayerPtr), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
+				Session.Messages.Add_Message(NULL, 0, text.c_str(), announce.Message_Scheme(House), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
 			}
 		}
 	}
@@ -4959,6 +5056,27 @@ Coord BuildingClass::Docking_Coord(void) const
 }
 
 
+Cell BuildingClass::Dock_Unload_Cell(void) const
+{
+	if (Class->IsWeeder) {
+		return(Cell(2, 1));
+	}
+	if (Class->IsDockUnloadCellSet) {
+		return(Cell(Class->DockUnloadCell.X, Class->DockUnloadCell.Y));
+	}
+	return(Cell(Class->Width() - 1, Class->Height(0) / 2));
+}
+
+
+DirType BuildingClass::Dock_Unload_Dir(void) const
+{
+	if (!Class->IsWeeder && Class->DockUnloadFacing >= 0) {
+		return(DirType(Dir32(Class->DockUnloadFacing & 31)));
+	}
+	return(DirType(DIR_E));
+}
+
+
 /// <summary>
 /// Returns where the object given docks at this building (BuildingClass::GetDockCoords,
 /// 0x447B20). A helipad or repair building with docks puts each docker at the building's
@@ -5244,6 +5362,15 @@ bool BuildingClass::Change_Owner(HouseClass * newowner, bool announce, bool capt
 
 	Grant_Cloak_And_Clear_Spy_Bits(newowner);
 
+	// FactoryOwners.Permanent (Ares): the capturing house keeps the plans of the country that first owned the structure.
+	if (capture && Class->IsFactoryOwnersPermanent) {
+		HouseClass const * first = OriginallyOwnedByHouse != NULL ? OriginallyOwnedByHouse : House;
+		std::string const country = first->Class->Name();
+		if (std::find(newowner->FactoryPlans.begin(), newowner->FactoryPlans.end(), country) == newowner->FactoryPlans.end()) {
+			newowner->FactoryPlans.push_back(country);
+		}
+	}
+
 	// SetOwningHouse (0x448260) clears the primary before the owner changes.
 	IsLeader = false;
 
@@ -5353,6 +5480,10 @@ void BuildingClass::Grant_Cloak_And_Clear_Spy_Bits(HouseClass * newowner)
 void BuildingClass::End_Radar_Reveal(void)
 {
 	if (RadarRevealedTo.Any()) {
+		// The owner of a SpyEffect.KeepRadar structure goes on revealing its units to the spies' houses (Ares).
+		if (Class->IsSpyKeepRadar) {
+			House->KeptRevealedTo |= RadarRevealedTo;
+		}
 		RadarRevealedTo.Clear();
 		House->Update_Units_Revealed_To();
 	}
@@ -5546,6 +5677,7 @@ void BuildingClass::Join_Yard_And_Lab_Lists(HouseClass * newowner)
 	}
 	if (Class->IsSecretLab) {
 		newowner->SecretLabs.Add(this);
+		Secret_Lab_Joined_Owner(*this, *newowner);
 	}
 }
 
@@ -6034,9 +6166,18 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				Queue_Voice(Deploy_Voice());
 			}
 
-			// Selling an absorber lets everyone inside out first.
-			if (Class->Is_Absorber()) {
-				while (Release_Passenger()) {
+			// Selling an absorber lets everyone inside out first; a tunnel entrance does so only as its owner's last one.
+			if (Class->Is_Tunnel_Entrance()) {
+				Release_Tunnel_On_Loss(NULL, true);
+			} else if (Class->Is_Absorber()) {
+				// A passenger with no room to stand stays inside, so the loop ends when one fails to come out.
+				for (int inside = Held_Cargo().How_Many(); inside > 0; ) {
+					Release_Passenger();
+					int const left = Held_Cargo().How_Many();
+					if (left >= inside) {
+						break;
+					}
+					inside = left;
 				}
 			}
 
@@ -6259,6 +6400,8 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							unit->ActLike = ActLike;
 							unit->Group = Group;
 							unit->Veterancy.Experience = Veterancy.Experience;
+							unit->Shield.Take_Over(unit, Shield, false);
+							unit->AttachedEffects.Phobos.Take_Over(unit, this);
 							unit->LimpetType = LimpetType;
 							unit->LimpetSpeedFactor = LimpetSpeedFactor;
 
@@ -6535,6 +6678,9 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 					Fire_At(TarCom, 0);
 					Fire_At(TarCom, 1);
 				}
+			} else if (Uses_Ares_Prism() && PrismRules::Fires(Prism_Role())) {
+				// A firing tower fires its Primary, or its Secondary while overpowered (Ares Overpowerable).
+				Ares_Prism_Charge(IsOverpowered && SecondaryWeapon != NULL ? 1 : 0);
 			} else if (Class->IsAnimDelayedFire || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
 				Prism_Charge(Class == Rule->PrismType ? 0 : primary);
 			} else {
@@ -7163,6 +7309,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						// The warning passes to the missile bullet and stays up until that bullet is removed.
 						if (PsiWarnAnim != NULL) {
 							PsiWarnAnim->AttachedBullet = bullet;
+							bullet->IsNamedByAnim = true;
 							PsiWarnAnim = NULL;
 						}
 						bullet->Limbo();
@@ -7563,10 +7710,9 @@ DirType BuildingClass::Fire_Direction(void) const
  *=============================================================================================*/
 int BuildingClass::Do_MISSION_UNLOAD(void)
 {
+	// The soldiers go out first and the rest of the mission carries on, as in gamemd (BuildingClass::Mission_Unload, 0x44D880).
 	if (Occupants.Count() > 0) {
 		Eject_Occupants();
-		Enter_Idle_Mode();
-		return(1);
 	}
 
 	if (Holds_Absorbed()) {
@@ -8314,7 +8460,7 @@ VocType BuildingClass::Deploy_Voice(void) const
  *=============================================================================================*/
 bool BuildingClass::Can_Player_Move(void) const
 {
-	if (StunDuration > 0) {
+	if (StunDuration > 0 || Class->IsNoManualMove) {
 		return(false);
 	}
 
@@ -9138,6 +9284,29 @@ void BuildingClass::Show_Produced_Cash(int amount)
 		if (AutoTest_Active()) {
 			DebugString("AUTOTEST producecash frame %d %s shows %s\n", Frame, Class->Name(), text);
 		}
+	}
+}
+
+
+/// <summary>
+/// Shows the credits noted by Note_Income as floating text, once every DisplayIncome.Delay frames, when the type's
+/// DisplayIncome (or [AudioVisual] DisplayIncome) is on and the owner is a human player or DisplayIncome.AllowAI is set.
+/// The noted credits are dropped whether or not a text shows.
+/// </summary>
+void BuildingClass::Show_Income(void)
+{
+	if (IncomePending == 0) {
+		return;
+	}
+	int const delay = Class->DisplayIncomeDelay > 0 ? Class->DisplayIncomeDelay : Rule->DisplayIncomeDelay;
+	if (Frame % delay != 0) {
+		return;
+	}
+	int const amount = IncomePending;
+	IncomePending = 0;
+	if ((Rule->IsDisplayIncomeAllowAI || House->Is_Human_Player()) && Class->DisplayIncome.Shown(Rule->DisplayIncome.Shown(false))) {
+		unsigned const houses = Class->DisplayIncome.Allowed_Houses(Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL));
+		Add_Flying_Money(amount, this, House, houses, Center_Coord(), Class->DisplayIncome.Offset());
 	}
 }
 
@@ -9986,14 +10155,15 @@ bool BuildingClass::Effect_Tint(int & red, int & green, int & blue) const
 	if (Is_Iron_Curtained() && IsForceShielded) {
 		add_entry(Rule->ForceShieldColor);
 	}
-	if ((red == 0 && green == 0 && blue == 0) || Map.Is_Shrouded(Center_Coord())) {
+	PhobosRules::TintAmount const phobos = Phobos_Tint(this);
+	if ((red == 0 && green == 0 && blue == 0 && phobos.Red == 0 && phobos.Green == 0 && phobos.Blue == 0) || Map.Is_Shrouded(Center_Coord())) {
 		red = green = blue = 0;
 		return(false);
 	}
 	// The table's red and blue are 5-bit and green 6-bit; the palettes are 8-bit, so they are scaled up to it.
-	red *= 8;
-	green *= 4;
-	blue *= 8;
+	red = std::min(red * 8 + phobos.Red, 255);
+	green = std::min(green * 4 + phobos.Green, 255);
+	blue = std::min(blue * 8 + phobos.Blue, 255);
 	return(true);
 }
 
@@ -10179,7 +10349,8 @@ void BuildingClass::Power_Off(void)
 /// (0x457CE0) does. An Occupier needs room in a structure above red health that belongs to its
 /// house or to a passive house. A soldier that is not an Occupier but is an Assaulter may enter a
 /// structure with occupants that are not allied with it, to kill them. Neither may enter a
-/// structure that is being built, sold or warped out.
+/// structure that is being built, sold or warped out, or one whose centre lies outside the
+/// playable map area.
 /// </summary>
 bool BuildingClass::Can_Be_Occupied_By(InfantryClass const * infantry) const
 {
@@ -10187,6 +10358,9 @@ bool BuildingClass::Can_Be_Occupied_By(InfantryClass const * infantry) const
 		return(false);
 	}
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION || IsBeingWarpedOut) {
+		return(false);
+	}
+	if (!Map.In_Local_Radar(Center_Coord())) {
 		return(false);
 	}
 	if (!infantry->Class->IsOccupier) {
@@ -10219,6 +10393,12 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 	Mark(MARK_CHANGE);
 	IsToDisplay = true;
 
+	// A human player's soldier has done what an order to enter a garrison asked, so its search for one ends (0x5229F4).
+	if (infantry->House->Is_Human_Player()) {
+		infantry->IsToEnterBattleBunker = false;
+		infantry->IsToGarrisonStructure = false;
+	}
+
 	// The player's first soldier inside is announced (0x5229C1).
 	if (Occupants.Count() == 1 && infantry->House->Is_Player_Control()) {
 		Speak_Eva("EVA_StructureGarrisoned");
@@ -10233,7 +10413,7 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 /// </summary>
 bool BuildingClass::Takes_Walk_Ins(FootClass const * object) const
 {
-	if (object == NULL || object->House != House) {
+	if (object == NULL || !House->Is_Ally(object)) {
 		return(false);
 	}
 	if (Class->IsGrinding) {
@@ -10275,16 +10455,24 @@ bool BuildingClass::Blocks_Cell(CellClass const * cell) const
 /// </summary>
 bool BuildingClass::Can_Bunker(FootClass const * object) const
 {
-	if (!Class->IsBunker || object == NULL || object->RTTI != RTTI_UNIT || object->House != House || object->MindControlledBy != NULL) {
+	if (!Class->IsBunker || object == NULL || object->RTTI != RTTI_UNIT || !House->Is_Ally(object) || object->MindControlledBy != NULL) {
 		return(false);
 	}
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION || BunkerLinkedItem != NULL) {
 		return(false);
 	}
-	if (!object->TClass->IsBunkerable || !object->TClass->IsTurretEquipped || object->TClass->Speed == SPEED_HOVER || object->In_Air() || object->Get_Class_Weapon_Data(0)->Weapon == NULL || object->ParasiteEatingMe != NULL) {
-		return(false);
-	}
-	return(object->Cargo.How_Many() == 0);
+	return(Is_Bunkerable(object) && !object->In_Air() && object->Cargo.How_Many() == 0);
+}
+
+
+/// <summary>
+/// Tells whether the vehicle itself may be bunkered: Bunkerable, armed, turreted, not a hover vehicle and not held by a
+/// parasite (TechnoClass::CanBunker, 0x70FB50).
+/// </summary>
+bool BuildingClass::Is_Bunkerable(FootClass const * object)
+{
+	return(object != NULL && object->RTTI == RTTI_UNIT && object->TClass->IsBunkerable && object->TClass->IsTurretEquipped && object->TClass->Speed != SPEED_HOVER &&
+		object->Get_Class_Weapon_Data(0)->Weapon != NULL && object->ParasiteEatingMe == NULL);
 }
 
 
@@ -10456,14 +10644,77 @@ void BuildingClass::Bunker_Walls_Down_Anims(void)
 /// </summary>
 bool BuildingClass::Can_Absorb(FootClass const * object) const
 {
-	if (object == NULL || object->House != House) {
+	if (object == NULL || !House->Is_Ally(object)) {
 		return(false);
 	}
 	if (CurrentMission == MISSION_CONSTRUCTION || CurrentMission == MISSION_DECONSTRUCTION) {
 		return(false);
 	}
-	bool kind = (object->RTTI == RTTI_INFANTRY && Class->IsInfantryAbsorb) || (object->RTTI == RTTI_UNIT && Class->IsUnitAbsorb);
-	return(kind && Cargo.How_Many() < Class->Max_Passengers());
+	bool kind = (object->RTTI == RTTI_INFANTRY && Class->Absorbs_Infantry()) || (object->RTTI == RTTI_UNIT && Class->Absorbs_Units());
+	if (!kind) {
+		return(false);
+	}
+	return(Has_Absorb_Room(object));
+}
+
+
+/// <summary>
+/// Tells whether this absorber has room for the object: the hold must have a free place under Passengers.
+/// </summary>
+bool BuildingClass::Has_Absorb_Room(FootClass const * object) const
+{
+	if (object == NULL) {
+		return(false);
+	}
+	// A tunnel entrance takes objects up to its network's MaxSize while the owner's hold has room under its Passengers (Ares).
+	if (Class->Is_Tunnel_Entrance()) {
+		return(TunnelNetworks::Admits(Rule->TunnelTypes[Class->TunnelIndex], Held_Cargo().How_Many(), object->TClass->Size));
+	}
+	return(Cargo.How_Many() < Class->Max_Passengers());
+}
+
+
+/// <summary>
+/// Whether this PipScale=Tiberium structure shows its stored ore as pips: under Ares rules, when it has Storage and is
+/// no refinery, or is one with Refinery.UseStorage=yes, since stock refineries also carry PipScale=Tiberium and Storage.
+/// </summary>
+bool BuildingClass::Shows_Storage_Pips(void) const
+{
+	if (!Are_Ares_Rules() || Class->Capacity <= 0) {
+		return(false);
+	}
+	return(!(Class->IsRefinery || Class->IsDockUnload) || Class->IsRefineryUseStorage);
+}
+
+
+CargoClass & BuildingClass::Held_Cargo(void)
+{
+	return(Class->Is_Tunnel_Entrance() ? House->Tunnel_Cargo(Class->TunnelIndex) : Cargo);
+}
+
+
+CargoClass const & BuildingClass::Held_Cargo(void) const
+{
+	return(Class->Is_Tunnel_Entrance() ? ((HouseClass const *)House)->Tunnel_Cargo(Class->TunnelIndex) : Cargo);
+}
+
+
+/// <summary>
+/// Settles the tunnel network hold of a structure's owner when the structure dies or is sold. While another
+/// entrance of the network still stands for the owner nothing happens; otherwise a destroyed entrance kills
+/// everyone inside, crediting the destroyer, and a sold one lets them out beside it (Ares).
+/// </summary>
+void BuildingClass::Release_Tunnel_On_Loss(TechnoClass * source, bool sold)
+{
+	if (!Class->Is_Tunnel_Entrance() || TunnelNetworks::Has_Other_Entrance(*this)) {
+		return;
+	}
+	if (sold) {
+		while (Release_Passenger()) {
+		}
+		return;
+	}
+	Kill_All_In(Held_Cargo(), source);
 }
 
 
@@ -10473,11 +10724,13 @@ bool BuildingClass::Can_Absorb(FootClass const * object) const
 void BuildingClass::Absorb(FootClass * object)
 {
 	// gamemd's InfantryClass arrival (0x51A30A) plays this for infantry only, at the infantry's own position.
-	if (object->RTTI == RTTI_INFANTRY) {
+	if (Class->Is_Tunnel_Entrance()) {
+		Play_Transport_Sound(true);
+	} else if (object->RTTI == RTTI_INFANTRY) {
 		Sound_Effect(Rule->EnterBioReactorSound, object->Center_Coord());
 	}
 	object->Limbo();
-	Cargo.Attach(object);
+	Held_Cargo().Attach(object);
 	object->House->Tracking_Absorb(object);
 	House->RecalcPower = true;
 	Mark(MARK_CHANGE);
@@ -10503,21 +10756,104 @@ bool BuildingClass::Place_Beside_Structure(FootClass * who, SpeedType speed, boo
 
 
 /// <summary>
+/// Sets the first passenger of an UnitAbsorb or InfantryAbsorb structure down on the map and sends it walking, as
+/// BuildingClass::Mission_Unload (0x44D880) does. The search for a cell starts in the direction opposite the structure's facing and
+/// turns through the eight neighbours of its top left cell. A neighbour qualifies when the passenger can enter it and, on the first
+/// round, also the cell beyond it; the second round takes any neighbour the passenger can enter, and begins at the second direction. The
+/// passenger faces away from the structure and walks to the cell beyond the neighbour (the neighbour itself on the second round).
+/// A passenger that cannot be set down stays inside.
+/// </summary>
+/// <returns>bool; Is anyone still inside?</returns>
+bool BuildingClass::Release_Absorbed(void)
+{
+	FootClass * passenger = Held_Cargo().Detach_Object();
+	if (passenger == NULL) {
+		return(false);
+	}
+
+	int const start = (int)((((unsigned)(unsigned short)(PrimaryFacing.Current().Raw + 0x7fff) >> 12) + 1) >> 1);
+	int const level = Get_Cell_Height();
+	bool first_round = true;
+	bool placed = false;
+	for (int step = 0; step < FACING_COUNT; ) {
+		FacingType const direction = (FacingType)((start + step) & 7);
+		Cell const near_cell = Get_Cell() + AdjacentCell[direction];
+		Cell const far_cell = near_cell + AdjacentCell[direction];
+		bool const near_ok = Map.Is_Valid(near_cell) && passenger->Can_Enter_Cell(&Map[near_cell], direction, level, NULL, true) == MOVE_OK;
+		bool const far_ok = Map.Is_Valid(far_cell) && passenger->Can_Enter_Cell(&Map[far_cell], direction, level, NULL, true) == MOVE_OK;
+
+		if (near_ok && (far_ok || !first_round)) {
+			if (!Map[near_cell].IsUnderBridge) {
+				Coord coord = Map[near_cell].Center_Coord();
+				{
+					ScenarioInitScope const scope;
+					if (passenger->RTTI == RTTI_INFANTRY) {
+						coord = Map.Closest_Free_Spot(coord, false);
+					} else {
+						Cell const spot = Map.Nearby_Location(near_cell, passenger->TClass->Speed, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true);
+						coord = Map[spot].Center_Coord();
+					}
+					placed = passenger->Unlimbo(coord, (Dir256)(direction * 32));
+				}
+				if (placed) {
+					if (Class->IsInfantryAbsorb) {
+						Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
+						if (passenger->House->Is_Human_Player()) {
+							passenger->IsToEnterBioReactor = false;
+						}
+					}
+					passenger->House->Tracking_Release(passenger);
+					passenger->Assign_Mission(MISSION_MOVE);
+					passenger->Assign_Destination(&Map[first_round ? far_cell : near_cell]);
+				}
+				break;
+			}
+			step++;
+			continue;
+		}
+		// The first round ends after the last direction, and the second starts again at the second one.
+		if (first_round && step + 1 == FACING_COUNT) {
+			first_round = false;
+			step = 1;
+			continue;
+		}
+		step++;
+	}
+
+	if (!placed) {
+		Held_Cargo().Attach(passenger);
+	}
+	House->RecalcPower = true;
+	Mark(MARK_CHANGE);
+	return(Held_Cargo().How_Many() > 0);
+}
+
+
+/// <summary>
 /// Puts the first passenger back on the map next to the structure, as BuildingClass::Mission_Unload
 /// (0x44D880) does. A passenger with no room to stand is removed from the game.
 /// </summary>
 /// <returns>bool; Is anyone still inside?</returns>
 bool BuildingClass::Release_Passenger(void)
 {
-	FootClass * passenger = Cargo.Detach_Object();
+	if (!Class->Is_Tunnel_Entrance() && (Class->IsInfantryAbsorb || Class->IsUnitAbsorb)) {
+		return(Release_Absorbed());
+	}
+	FootClass * passenger = Held_Cargo().Detach_Object();
 	if (passenger != NULL) {
 		bool placed = Place_Beside_Structure(passenger, passenger->TClass->Speed, false);
 		if (placed) {
 			passenger->House->Tracking_Release(passenger);
 			passenger->Enter_Idle_Mode();
 			// gamemd's BuildingClass::Mission_Unload (0x44DBAF) checks the structure's InfantryAbsorb flag, not the passenger's kind.
-			if (Class->IsInfantryAbsorb) {
+			if (Class->Is_Tunnel_Entrance()) {
+				Play_Transport_Sound(false);
+			} else if (Class->IsInfantryAbsorb) {
 				Sound_Effect(Rule->LeaveBioReactorSound, Center_Coord());
+				// A computer's soldier keeps its order to enter a Bio Reactor, so it heads for the nearest one again.
+				if (passenger->House->Is_Human_Player()) {
+					passenger->IsToEnterBioReactor = false;
+				}
 			}
 		} else {
 			delete passenger;
@@ -10525,7 +10861,7 @@ bool BuildingClass::Release_Passenger(void)
 		House->RecalcPower = true;
 		Mark(MARK_CHANGE);
 	}
-	return(Cargo.How_Many() > 0);
+	return(Held_Cargo().How_Many() > 0);
 }
 
 
@@ -10590,6 +10926,7 @@ void BuildingClass::Grind(FootClass * object)
 		object->ParasiteEatingMe->ParasiteImUsing->Exit_Unit();
 	}
 	House->Refund_Money(refund);
+	Note_Income(refund);
 
 	// A reverse engineering grinder teaches its owner the type of what it grinds, or the type it names as ReversedAs (Ares).
 	if (Class->IsReverseEngineersVictims && object->TClass->IsCanBeReversed) {
@@ -10631,25 +10968,96 @@ std::vector<InfantryClass *> BuildingClass::Take_Occupants(void)
 
 
 /// <summary>
-/// Puts every occupant back on the map next to the structure, as gamemd's FUN_00457DE0 does
-/// when a garrison is emptied, sold or destroyed. An occupant with no room to stand is removed
-/// from the game, unless keep_unplaced is set; then it is placed on the structure's centre.
+/// Finds the cell an emptied garrison steps out on, as gamemd's FUN_00457DE0 does. It walks the ring of cells
+/// around the foundation and takes the first one the first occupant could enter: up the right side from the
+/// bottom corner to the row above the structure, then left along the bottom, right along the top and down
+/// the left side. With keep_unplaced set, a full ring gives the structure's bottom right cell.
 /// </summary>
-void BuildingClass::Eject_Occupants(bool const keep_unplaced)
+/// <returns>Cell; The cell to place the occupants on, or CELL_NONE when the ring is full and keep_unplaced is not set.</returns>
+Cell BuildingClass::Occupant_Exit_Cell(InfantryClass const * walker, bool keep_unplaced) const
+{
+	Cell const origin = Get_Cell();
+	int const width = Class->Width();
+	int const height = Class->Height(0);
+
+	auto const free_cell = [&](int x, int y) {
+		if (x < 0 || y < 0 || x >= MAP_CELL_W || y >= MAP_CELL_H) {
+			return(false);
+		}
+		Cell const cell(x, y);
+		return(Map.Is_Valid(cell) && walker->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, true) == MOVE_OK);
+	};
+
+	for (int y = origin.Y + height; y >= origin.Y - 1; y--) {
+		if (free_cell(origin.X + width, y)) {
+			return(Cell(origin.X + width, y));
+		}
+	}
+	for (int x = origin.X + width - 1; x >= origin.X - 1; x--) {
+		if (free_cell(x, origin.Y + height)) {
+			return(Cell(x, origin.Y + height));
+		}
+	}
+	for (int x = origin.X; x <= origin.X + width; x++) {
+		if (free_cell(x, origin.Y - 1)) {
+			return(Cell(x, origin.Y - 1));
+		}
+	}
+	for (int y = origin.Y; y <= origin.Y + height; y++) {
+		if (free_cell(origin.X - 1, y)) {
+			return(Cell(origin.X - 1, y));
+		}
+	}
+	return(keep_unplaced ? Cell(origin.X + width - 1, origin.Y + height - 1) : Cell(CELL_NONE));
+}
+
+
+/// <summary>
+/// Puts every occupant back on the map beside the structure and sends it walking away from it, as gamemd's
+/// FUN_00457DE0 does when a garrison is emptied, sold or destroyed. The last occupant in is placed first,
+/// facing north, with no target. A human player's soldier forgets any order to enter another garrison, and each
+/// soldier scatters away from the structure's centre. When no cell on the ring around the structure is free, every
+/// occupant is removed from the game, unless keep_unplaced is set; then they are placed on its bottom right cell. With hunt set, each
+/// soldier also leaves its team and takes the Hunt mission, as the all to hunt order of a house does.
+/// </summary>
+void BuildingClass::Eject_Occupants(bool const keep_unplaced, bool const hunt)
 {
 	FiringOccupantIndex = 0;
 	if (Occupants.Count() == 0) {
 		return;
 	}
 
-	std::vector<InfantryClass *> occupants = Take_Occupants();
+	Cell const exit = Occupant_Exit_Cell(Occupants[0], keep_unplaced);
+	if (exit == CELL_NONE) {
+		Kill_Occupants(NULL);
+		return;
+	}
 
-	for (InfantryClass * occupant : occupants) {
-		bool placed = Place_Beside_Structure(occupant, occupant->Class->Speed, keep_unplaced);
-		if (placed) {
-			occupant->Enter_Idle_Mode();
-		} else {
-			delete occupant;
+	std::vector<InfantryClass *> occupants = Take_Occupants();
+	Coord const centre = Center_Coord();
+
+	for (int index = (int)occupants.size() - 1; index >= 0; index--) {
+		InfantryClass * occupant = occupants[index];
+		bool placed;
+		{
+			ScenarioInitScope const scope;
+			placed = occupant->Unlimbo(Map[exit].Center_Coord(), DIR_N);
+		}
+		if (!placed) {
+			occupant->Delete_Me();
+			continue;
+		}
+		if (occupant->House->Is_Human_Player()) {
+			occupant->IsToEnterBattleBunker = false;
+			occupant->IsToGarrisonStructure = false;
+		}
+		occupant->Assign_Target(NULL);
+		occupant->Scatter(centre, true, true);
+		if (hunt) {
+			if (occupant->Team != NULL) {
+				occupant->Team->Remove(occupant);
+			}
+			occupant->Assign_Mission(MISSION_HUNT);
 		}
 	}
 	Mark(MARK_CHANGE);
@@ -10664,7 +11072,7 @@ void BuildingClass::Eject_Occupants(bool const keep_unplaced)
 void BuildingClass::Kill_Occupants(TechnoClass * assaulter)
 {
 	FiringOccupantIndex = 0;
-	WeaponTypeClass const * weapon = assaulter->Get_Primary_Weapon();
+	WeaponTypeClass const * weapon = assaulter != NULL ? assaulter->Get_Primary_Weapon() : NULL;
 
 	std::vector<InfantryClass *> occupants = Take_Occupants();
 
@@ -10676,7 +11084,9 @@ void BuildingClass::Kill_Occupants(TechnoClass * assaulter)
 			AnimClass * anim = new AnimClass(weapon->AssaultAnim, coord);
 			anim->ZAdjust = -200;
 		}
-		occupant->Record_The_Kill(assaulter);
+		if (assaulter != NULL) {
+			occupant->Record_The_Kill(assaulter);
+		}
 		occupant->Delete_Me();
 	}
 	Mark(MARK_CHANGE);
@@ -10736,14 +11146,7 @@ void BuildingClass::Garrison_AI(void)
 		Eject_Occupants();
 	}
 
-	SideType civilian = SideClass::From_Name("Civilian");
-	HouseClass * civilians = NULL;
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->Class->Side == civilian) {
-			civilians = Houses[index];
-			break;
-		}
-	}
+	HouseClass * civilians = Civilian_House();
 	if (civilians == NULL) {
 		return;
 	}
@@ -11681,6 +12084,9 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PrismDelay);
 	stream.Serialize(PrismTargetCoord);
 	stream.Serialize(SupportingPrisms);
+	stream.Serialize(PrismDamageAdd);
+	stream.Serialize(PrismModifierSum);
+	stream.Serialize(PrismBeamBoost);
 	stream.Serialize(BunkerState);
 	stream.Serialize(IsOverpowered);
 	stream.Serialize(PoweredUnitHouse);
@@ -12887,9 +13293,9 @@ void BuildingClass::Plot_On_Radar(void) const
 
 /// <summary>
 /// Draws this structure's range ring in its house's colour while it is selected, as
-/// BuildingClass::DrawRadialIndicator (0x456750) does. Only the owning player sees it, and only
-/// while the structure has power. A ConcentricRadialIndicator structure's ring blinks, and a
-/// second ring grows out from the centre to meet it about every two seconds.
+/// BuildingClass::DrawRadialIndicator (0x456750) does, to the players Is_Radial_Indicator_Shown
+/// names and only while the structure has power. A ConcentricRadialIndicator structure's ring
+/// blinks, and a second ring grows out from the centre to meet it about every two seconds.
 /// </summary>
 void BuildingClass::Draw_Radial_Indicator(void) const
 {
@@ -12902,7 +13308,7 @@ void BuildingClass::Draw_Radial_Indicator(void) const
 		range = Class->RadialIndicatorRadius;
 	}
 	// gamemd tests the structure's own switch here, not its power supply (BuildingClass::DrawRadialIndicator, 0x456750).
-	if (range <= 0 || !IsOn || !House->Is_Player_Control()) {
+	if (range <= 0 || !IsOn || !Is_Radial_Indicator_Shown()) {
 		return;
 	}
 
@@ -12930,6 +13336,23 @@ void BuildingClass::Draw_Radial_Indicator(void) const
 	if (pulse > 32) {
 		TacticalMap->Draw_Range_Ring_Pixels(Center_Coord(), pulse, color);
 	}
+}
+
+
+/// <summary>
+/// Does the local player see this structure's radial indicator? The owning player does. With [AudioVisual]
+/// RadialIndicatorVisibility set (Phobos), so does an observer, and a player whose house the list allows as seen from
+/// the structure's owner.
+/// </summary>
+bool BuildingClass::Is_Radial_Indicator_Shown(void) const
+{
+	if (House->Is_Player_Control()) {
+		return(true);
+	}
+	if (!Rule->IsRadialIndicatorVisibilitySet || PlayerPtr == NULL) {
+		return(false);
+	}
+	return(PlayerPtr->IsObserver || Phobos_House_Allowed(Rule->RadialIndicatorVisibility, House, PlayerPtr));
 }
 
 
@@ -13003,9 +13426,6 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 		// Gamemd's BuildingClass::IsRadarVisible (0x457020) refuses an object in limbo before its visibility tests.
 		if (IsInLimbo) {
 			return(false);
-		}
-		if (Class->IsRadarVisible && !(Map.Is_Shrouded(PositionCoord) && MainWindow)) {
-			return(true);
 		}
 		if (House->Is_Player_Control()) {
 			return(DiscoveredBy[PlayerPtr]);
@@ -13085,6 +13505,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 	if (stolen > 0) {
 		House->Spend_Money(stolen);
 		house->Refund_Money(stolen);
+		Note_Income(-stolen);
 		if (victim) Speak_Eva("EVA_CashStolen");
 		if (spy) Speak_Eva("EVA_BuildingInfCashStolen");
 		spoke = true;
@@ -13099,6 +13520,31 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 					super->Reset();
 				}
 			}
+		}
+	}
+
+	// A sabotaged structure carries a charge as a C4 plant gives it, with no planter to credit; one already set keeps its timer.
+	if (Class->SpySabotageDelay != 0 && !IsC4Applied && Mission != MISSION_DECONSTRUCTION && !Is_Iron_Curtained()) {
+		int const frames = Class->SpySabotageDelay > 0 ? Class->SpySabotageDelay : (int)(Rule->C4Delay * TICKS_PER_MINUTE);
+		IsGoingToBlow = true;
+		IsC4Applied = true;
+		Clicked_As_Target(frames / 2);
+		CountDown = frames;
+		WhomToRepay = NULL;
+	}
+
+	// SpyEffect.SuperWeapon (Ares): the spy's house gains one charged shot of the super weapon, as a crate gives, or with
+	// SpyEffect.SuperWeaponPermanent a lasting one that charges from empty, as a full-special trigger gives.
+	if (Class->SpySuperWeapon != SUPER_NONE && Class->SpySuperWeapon < house->SuperWeapon.Count()) {
+		SuperClass * super = house->SuperWeapon[Class->SpySuperWeapon];
+		if (Class->IsSpySuperWeaponPermanent) {
+			super->Enable(false, false);
+			super->NeedsBuilding = false;
+		} else {
+			super->Enable(true, false);
+		}
+		if (house == PlayerPtr) {
+			house->Add_Super_Cameo(Class->SpySuperWeapon);
 		}
 	}
 
@@ -13249,6 +13695,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		if (amount > 0) {
 			House->Spend_Money(amount);
 			house->Refund_Money(amount);
+			Note_Income(-amount);
 		}
 		if (victim) Speak_Eva("EVA_CashStolen");
 		if (spy) Speak_Eva("EVA_BuildingInfCashStolen");
@@ -13725,10 +14172,11 @@ void BuildingClass::Iron_Curtain(int duration, HouseClass * source, bool force_s
 /// when the SpecialAnim has run its course the ActiveAnim comes back.
 /// </summary>
 /// <param name="stage">What the structure does when the delay is over.</param>
-void BuildingClass::Start_Delayed_Fire(PrismStageType stage)
+/// <param name="extra_delay">Frames added to the delay, which an Ares prism network uses to stagger its members.</param>
+void BuildingClass::Start_Delayed_Fire(PrismStageType stage, int extra_delay)
 {
 	PrismStage = stage;
-	PrismDelay = Class->DelayedFireDelay;
+	PrismDelay = Class->DelayedFireDelay + extra_delay;
 	End_Anim(BANIM_ACTIVE_ONE);
 	Begin_Anim(BANIM_SPECIAL_ONE, Is_Damaged_Art());
 }
@@ -13802,13 +14250,25 @@ void BuildingClass::Prism_AI(void)
 			BulletClass * bullet = Fire_At(TarCom, weapon);
 			DebugString("Prism: tower at %d,%d fires with %d supporting\n", Get_Cell().X, Get_Cell().Y, SupportingPrisms);
 
+			// An Ares network adds its DamageAdd total and then its SupportModifier total to the shot.
+			if (bullet != NULL && Uses_Ares_Prism()) {
+				if (SupportingPrisms != 0 || PrismDamageAdd != 0) {
+					bullet->Strength = PrismRules::Network_Damage(bullet->Strength, PrismDamageAdd, PrismModifierSum);
+				}
+				SupportingPrisms = 0;
+				PrismDamageAdd = 0;
+				PrismModifierSum = 0.0;
+				PrismBeamBoost = 0;
+			}
 			// The count stays when nothing was fired, and is spent only on a bullet; the damage factor has 8 fraction bits (0x4504A0).
-			if (bullet != NULL && SupportingPrisms != 0) {
+			else if (bullet != NULL && SupportingPrisms != 0) {
 				unsigned const factor = (unsigned)((100 + Rule->PrismSupportModifier * SupportingPrisms) * 256) / 100;
 				bullet->Strength = (bullet->Strength * (int)factor) >> 8;
 				SupportingPrisms = 0;
 			}
 		}
+	} else if (stage == PRISM_SLAVE && Uses_Ares_Prism()) {
+		Ares_Prism_Support();
 	} else if (stage == PRISM_SLAVE) {
 		// The support beam takes the house's laser color, as BuildingClass::FireLaser (0x44ABD0) does.
 		LaserDrawClass * beam = new LaserDrawClass(Turret_Coord(0), PrismTargetCoord, 0, House->Laser_Color(), RGBClass(0, 0, 0), RGBClass(0, 0, 0), Rule->PrismSupportDuration, false, true, 1.0f, 0.0f);
@@ -13817,6 +14277,15 @@ void BuildingClass::Prism_AI(void)
 		Arm = Rule->PrismSupportDelay;
 		SupportingPrisms = 0;
 	}
+}
+
+
+bool BuildingClass::Is_Prism_Firer(void) const
+{
+	if (Uses_Ares_Prism()) {
+		return(PrismRules::Fires(Prism_Role()));
+	}
+	return(Rule->PrismType != NULL && Class == Rule->PrismType);
 }
 
 

@@ -1,0 +1,10 @@
+; Mental Omega's art gives the warehouse CAWHSE Palette=cargo, and no archive of Mental Omega or Yuri's Revenge holds a cargo
+; palette for any theater. gamemd reads only the theater's file (0x627590 builds the name with the theater suffix); with none
+; the type keeps no palette and the building draws in its house colors. Expected: CAWHSE at 60,22 palette [cargo] file
+; [CARGO.PAL] draws house, and the debug log line "Palette CARGOURB.PAL (or CARGO.PAL) not found; the house colors are used."
+; (the default skirmish map is urban).
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/mo-missing-building-palette.txt -Mods MentalOmega -Seconds 60 -Filter "AUTOTEST   buildingpalette|Palette|Exception"
+30 spawn CAWHSE 60 22
+32 buildingpalette CAWHSE 60 22
+34 quit

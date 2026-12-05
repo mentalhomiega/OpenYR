@@ -68,6 +68,7 @@
 #include "_rand.h"
 #include "cell.h"
 #include "combat.h"
+#include "crit.h"
 #include "convert.h"
 #include "draw.h"
 #include "empulse.h"
@@ -85,6 +86,8 @@
 #include "revent.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
+#include "phobosrules.h"
 #include "playerdisplay.h"
 #include "psystype.h"
 #include "radsite.h"
@@ -369,15 +372,27 @@ void BulletClass::AI(void)
 
 	if (!IsActive) return;
 
+	if (Intercept_AI()) {
+		return;
+	}
+
 	/*
 	 * A nuclear blast waits here while its build-up animation plays, and goes off when that
 	 * animation ends (BulletClass::Update, 0x4666E0).
 	 */
 	if (SpawnNextAnim) {
+		bool const follows = Warhead != NULL && Warhead->IsPreImpactAnimMoves;
 		if (NextAnim != NULL) {
+			// A PreImpactAnim.Moves warhead's projectile keeps to the animation, to go off where it ends (Ares).
+			if (follows) {
+				PositionCoord = NextAnim->PositionCoord;
+			}
 			return;
 		}
 		SpawnNextAnim = false;
+		if (follows) {
+			TarCom = &Map[PositionCoord];
+		}
 		Bullet_Explodes(false);
 		Delete_Me();
 		return;
@@ -446,6 +461,7 @@ void BulletClass::AI(void)
 		Fly_Ballistic(coord, forced, collided, impact);
 	}
 
+	LaserTrails.Update_Projectile(Class->LaserTrailTypes, PositionCoord, coord, Payback != NULL ? Payback->House : CreditedHouse);
 	Resolve_Impact(coord, forced, collided, impact);
 }
 
@@ -1006,6 +1022,7 @@ int BulletClass::Shape_Number(void) const
 
 	if (!Class->IsFaceless) {
 		shapenum = UnitClass::BodyShape[DirType(std::atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
+		shapenum = ProjectileRules::Rotating_Frame(shapenum, Class->AnimLength, Class->AnimRate, Frame);
 	}
 
 	if (Class->AnimLow || Class->AnimHigh) {
@@ -1464,7 +1481,7 @@ void BulletClass::Bullet_Explodes(bool forced)
 			if (!IsActive) {
 				break;
 			}
-			coord = Coord_Scatter(newcoord, Random_Pick(CELL_LEPTON, CELL_LEPTON * 2));
+			coord = Coord_Scatter(newcoord, Random_Pick(Class->ClusterScatterMin, Class->ClusterScatterMax));
 		}
 	} else {
 		Detonate(coord);
@@ -1561,6 +1578,8 @@ void BulletClass::Detonate(Coord const & coord)
 		AUTOTEST_LOG("detonate frame %d %s at %d,%d,%d aim %d,%d,%d target %d\n", Frame, Class->Name(), coord.X, coord.Y, coord.Z, aim.X, aim.Y, aim.Z, from_target);
 	}
 
+	Intercept_Projectiles(coord);
+
 	WarheadTypeClass * warhead = Warhead;
 	bool nullified = false;
 	if (AutoTest_Active() && stricmp(warhead->Name(), "NUKE") == 0) {
@@ -1596,6 +1615,16 @@ void BulletClass::Detonate(Coord const & coord)
 		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel);
 	}
 
+	warhead->Transact_Money(coord, Payback != NULL ? Payback->House : CreditedHouse, Payback);
+
+	if (!warhead->LaunchSW.empty()) {
+		warhead->Launch_Super_Weapons(coord, Payback != NULL ? Payback->House : CreditedHouse);
+	}
+
+	// Phobos attaches effects and deals critical hits before the warhead's own damage, so a critical hit can finish a
+	// target the blast would not.
+	bool const critical = Apply_Target_Effects(coord);
+
 	// The warhead effect that applies takes the shot; the blast damage below runs only when none does.
 	// Nullified is set only by that blast damage.
 	if (!Apply_Warhead_Effect(coord, warhead, direct_rocks)) {
@@ -1626,7 +1655,7 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	// gamemd selects the blast animation before it checks for a nullified shot, so an EMEffect warhead draws its random animation either way (BulletClass::Detonate, 0x469BCF).
-	const AnimTypeClass * anim = Combat_Anim(Strength, Warhead, land, PositionCoord);
+	const AnimTypeClass * anim = Combat_Anim(Strength, Warhead, land, PositionCoord, critical);
 	AUTOTEST_LOG("explode frame %d %s warhead %s land %d damage %d anim %s at %d,%d,%d\n", (int)Frame, Class->Name(), Warhead != NULL ? Warhead->Name() : "none", (int)land, Strength, anim != NULL ? anim->Name() : "none", PositionCoord.X, PositionCoord.Y, PositionCoord.Z);
 
 	// A shot the Iron Curtain turned away shows WeaponNullifyAnim alone, with no light, blast or debris (BulletClass::Detonate, 0x469BDE and 0x46A2A1).
@@ -1646,6 +1675,9 @@ void BulletClass::Detonate(Coord const & coord)
 
 	if (anim != NULL) {
 		AnimClass * aptr = new AnimClass(anim, blast_coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(blast_coord));
+		if (critical && !nullified) {
+			Create_Crit_Blast_Anims(Warhead, anim, blast_coord);
+		}
 		/*
 		**	Special case trap: if they're making the nuclear explosion,
 		**	and no anim is available, force the nuclear damage anyway
@@ -1666,6 +1698,13 @@ void BulletClass::Detonate(Coord const & coord)
 		Throw_Warhead_Debris(warhead, PositionCoord);
 	}
 
+	if (Weapon != NULL && Weapon->ExtraWarheads.Count() > 0) {
+		Detonate_Extra_Warheads(coord);
+		if (!IsActive) {
+			return;
+		}
+	}
+
 	if (Class->Bursts_Over_Cells()) {
 		Airburst();
 	}
@@ -1673,6 +1712,99 @@ void BulletClass::Detonate(Coord const & coord)
 	if (Class->IsSplits) {
 		Split();
 	}
+}
+
+
+/// <summary>
+/// Sets off the firing weapon's ExtraWarheads where this projectile burst, after its own warhead (Phobos). Without
+/// ExtraWarheads.RollChances each listed warhead goes off in turn; with it, each roll that succeeds picks one warhead
+/// by that roll's weights. Either way a warhead goes off only on its ExtraWarheads.DetonationChances.
+/// </summary>
+void BulletClass::Detonate_Extra_Warheads(Coord const & coord)
+{
+	WeaponTypeClass const * weapon = Weapon;
+	if (weapon->ExtraWarheadsRollChances.empty()) {
+		for (int index = 0; index < weapon->ExtraWarheads.Count() && IsActive; index++) {
+			Detonate_Extra_Warhead(coord, index);
+		}
+		return;
+	}
+	std::span<std::vector<int> const> const all_weights(weapon->ExtraWarheadsRandomWeights);
+	for (size_t roll = 0; roll < weapon->ExtraWarheadsRollChances.size() && IsActive; roll++) {
+		if (Random_Double(0.0, 1.0) >= weapon->ExtraWarheadsRollChances[roll]) {
+			continue;
+		}
+		std::vector<int> const empty;
+		std::vector<int> const & weights = all_weights.empty() ? empty : all_weights[roll < all_weights.size() ? roll : all_weights.size() - 1];
+		int const sum = PhobosRules::Weight_Sum(weights);
+		int const index = sum > 0 ? PhobosRules::Weighted_Index(weights, Random_Pick(0, sum - 1)) : -1;
+		if (index >= 0 && index < weapon->ExtraWarheads.Count()) {
+			Detonate_Extra_Warhead(coord, index);
+		}
+	}
+}
+
+
+// The rules' Invisible projectile, which Phobos bursts for a full detonation of a lone warhead, or NULL without one.
+static BulletTypeClass const * Invisible_Bullet_Type(void)
+{
+	for (int index = 0; index < BulletTypes.Count(); index++) {
+		if (stricmp(BulletTypes[index]->Name(), "Invisible") == 0) {
+			return(BulletTypes[index]);
+		}
+	}
+	return(NULL);
+}
+
+
+/// <summary>
+/// Sets off one of the firing weapon's ExtraWarheads at the point, on its detonation chance. A full detonation is a
+/// burst of an Invisible projectile with no weapon, so its animation, light and debris show; otherwise the warhead
+/// only deals its blast damage.
+/// </summary>
+void BulletClass::Detonate_Extra_Warhead(Coord const & coord, int index)
+{
+	WeaponTypeClass const * weapon = Weapon;
+	WarheadTypeClass const * warhead = weapon->ExtraWarheads[index];
+	if (warhead == NULL) {
+		return;
+	}
+	double const chance = PhobosRules::List_Entry<double>(weapon->ExtraWarheadsDetonationChances, (size_t)index, 1.0);
+	if (chance < 1.0 && Random_Double(0.0, 1.0) >= chance) {
+		return;
+	}
+	int const damage = PhobosRules::List_Entry<int>(weapon->ExtraWarheadsDamageOverrides, (size_t)index, weapon->Attack);
+	bool const full = PhobosRules::List_Entry<int>(weapon->ExtraWarheadsFullDetonation, (size_t)index, 1) != 0;
+	AUTOTEST_LOG("extra warhead %s of %s damage %d full %d at %d,%d,%d\n", warhead->Name(), weapon->Name(), damage, (int)(full && Invisible_Bullet_Type() != NULL), coord.X, coord.Y, coord.Z);
+	Detonate_Lone_Warhead(coord, TarCom, warhead, damage, full, weapon->IsBright);
+}
+
+
+// Sets off a warhead for this projectile's firer at the point, aimed at the target, as Detonate_Warhead_At does.
+void BulletClass::Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright)
+{
+	Detonate_Warhead_At(coord, target, warhead, damage, Payback, Payback != NULL ? Payback->House : CreditedHouse, full, bright, Class);
+}
+
+
+/// <summary>
+/// Sets off a warhead for the firer and house at the point, aimed at the target. A full detonation is a burst of an
+/// Invisible projectile with no weapon, so its animation, light and debris show; when it is not full, or the rules
+/// have no Invisible projectile, the warhead only deals its blast damage, as from the projectile type given.
+/// </summary>
+void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, TechnoClass * firer, HouseClass * house, bool full, bool bright, BulletTypeClass const * projectile)
+{
+	BulletTypeClass const * dummy = full ? Invisible_Bullet_Type() : NULL;
+	if (dummy != NULL) {
+		BulletClass * bullet = Create_Bullet(dummy, target, firer, damage, warhead, 0, bright);
+		if (bullet != NULL) {
+			bullet->CreditedHouse = house;
+			bullet->Detonate(coord);
+			delete bullet;
+		}
+		return;
+	}
+	Explosion_Damage(coord, damage, firer, warhead, true, house, NULL, projectile);
 }
 
 
@@ -1705,7 +1837,7 @@ bool BulletClass::Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * w
 				}
 			}
 			bool const players = Payback->House->Is_Player_Control() || target->House->Is_Player_Control();
-			bool const taken = target->IsActive && (permanent ? Capture_Permanently(Payback, target) : Payback->CaptureManager->Capture_Unit(target));
+			bool const taken = target->IsActive && (permanent ? Capture_Permanently(Payback, target, warhead->Is_Mind_Control_Removal_Silent(true)) : Payback->CaptureManager->Capture_Unit(target));
 			if (taken && players) {
 				Sound_Effect(Rule->YuriMindControlSound, target->PositionCoord);
 			}
@@ -1916,6 +2048,82 @@ static TVelocity3D<double> Random_Bomblet_Velocity(WeaponTypeClass const * weapo
 /// (BulletClass::Detonate, 0x4690B0). Cells outside the map are skipped. With AirburstSpread (Ares) it fires at every
 /// cell within the spread of that cell, or of its original target with AroundTarget=yes.
 /// </summary>
+namespace {
+
+// Where a bomblet aimed at the target starts: the projectile's position, or for an Airburst=yes projectile with
+// Airburst.TargetAsSource the target's centre, then moved a random distance between AirburstWeapon.SourceScatterMin
+// and .SourceScatterMax in a random direction (Phobos).
+Coord Bomblet_Source(BulletTypeClass const * type, Coord const & position, AbstractClass const * target)
+{
+	Coord source = position;
+	if (type->IsAirburst && type->IsAirburstTargetAsSource) {
+		source = target->Center_Coord();
+		if (PhobosRules::Set_Or(type->AirburstTargetAsSourceSkipHeight, Rule->IsAirburstTargetAsSourceSkipHeight)) {
+			source.Z = position.Z;
+		}
+	}
+	int const low = type->AirburstWeaponSourceScatterMin;
+	int const high = type->AirburstWeaponSourceScatterMax;
+	if (low > 0 || high > 0) {
+		source = Coord_Scatter(source, Random_Pick(std::min(low, high), std::max(low, high)), false);
+	}
+	return(source);
+}
+
+
+// The damage a bomblet of the AirburstWeapon carries: its Damage, times the firer's firepower with
+// AirburstWeapon.ApplyFirepowerMult (Phobos).
+int Bomblet_Damage(BulletTypeClass const * type, WeaponTypeClass const * weapon, TechnoClass const * firer)
+{
+	if (firer != NULL && PhobosRules::Set_Or(type->AirburstWeaponApplyFirepowerMult, Rule->IsAirburstWeaponApplyFirepowerMult)) {
+		return((int)(weapon->Attack * Firer_Damage_Multiplier(firer)));
+	}
+	return(weapon->Attack);
+}
+
+
+// Whether Splits.UseWeaponTargeting lets a bomblet of the weapon pick the object (Phobos): a LegalTarget object whose
+// armor the warhead harms, one the projectile can reach in the air or on the ground, and one the weapon's CanTarget,
+// CanTargetHouses and attached effect requirements allow.
+bool Split_Target_Allowed(WeaponTypeClass const * weapon, TechnoClass const * firer, TechnoClass const * techno)
+{
+	if (!techno->TClass->IsLegalTarget || weapon->WarheadPtr == NULL || weapon->WarheadPtr->Versus(techno->Targeting_Armor(weapon->WarheadPtr)) == 0.0) {
+		return(false);
+	}
+	if (weapon->Bullet != NULL && !weapon->Bullet->IsAntiAircraft && techno->In_Air()) {
+		return(false);
+	}
+	return(firer == NULL || weapon->Allows_Target(firer, techno));
+}
+
+
+// The offsets Airburst.UseCluster keeps: Cluster of them, counted from the centre out, picked evenly or with
+// Airburst.RandomClusters at random, each cell once until every cell has been picked (Phobos).
+std::vector<std::pair<int, int>> Cluster_Offsets(BulletTypeClass const * type, std::vector<std::pair<int, int>> const & offsets)
+{
+	std::vector<std::pair<int, int>> const ordered = ProjectileRules::Centre_Out(offsets);
+	int const count = (int)ordered.size();
+	std::vector<std::pair<int, int>> picked;
+	if (type->IsAirburstRandomClusters) {
+		std::vector<bool> used(ordered.size(), false);
+		while (count > 0 && (int)picked.size() < type->Cluster) {
+			int const index = Random_Pick(0, count - 1);
+			if ((int)picked.size() >= count || !used[index]) {
+				used[index] = true;
+				picked.push_back(ordered[index]);
+			}
+		}
+	} else {
+		for (int index : ProjectileRules::Airburst_Even_Picks(count, type->Cluster)) {
+			picked.push_back(ordered[index]);
+		}
+	}
+	return(picked);
+}
+
+}
+
+
 void BulletClass::Airburst(void)
 {
 	WeaponTypeClass * weapon = Class->AirburstWeapon;
@@ -1927,7 +2135,11 @@ void BulletClass::Airburst(void)
 		if (!stock && TarCom != NULL && Class->AroundTarget == 1) {
 			center = TarCom->As_Coord().As_Cell();
 		}
-		auto const offsets = stock ? ProjectileRules::Airburst_Stock_Offsets() : ProjectileRules::Airburst_Offsets((double)Class->AirburstSpread / CELL_LEPTON_W);
+		auto offsets = stock ? ProjectileRules::Airburst_Stock_Offsets() : ProjectileRules::Airburst_Offsets((double)Class->AirburstSpread / CELL_LEPTON_W);
+		if (PhobosRules::Set_Or(Class->AirburstUseCluster, Rule->IsAirburstUseCluster)) {
+			offsets = Cluster_Offsets(Class, offsets);
+		}
+		int const damage = Bomblet_Damage(Class, weapon, Payback);
 		if (AutoTest_Active()) {
 			DebugString("AUTOTEST airburst %s over %d,%d aimed at %d,%d around %d,%d: %d cells\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y,
 				TarCom != NULL ? TarCom->As_Coord().As_Cell().X : -1, TarCom != NULL ? TarCom->As_Coord().As_Cell().Y : -1, center.X, center.Y, (int)offsets.size());
@@ -1938,11 +2150,11 @@ void BulletClass::Airburst(void)
 				continue;
 			}
 			// The stock burst launches every bomblet at a speed of 50 without a lighting flash.
-			BulletClass * bullet = Create_Bullet(weapon->Bullet, &Map[cell], Payback, weapon->Attack, weapon->WarheadPtr, stock ? 50 : weapon->MaxSpeed, stock ? false : weapon->IsBright);
+			BulletClass * bullet = Create_Bullet(weapon->Bullet, &Map[cell], Payback, damage, weapon->WarheadPtr, stock ? 50 : weapon->MaxSpeed, stock ? false : weapon->IsBright);
 			if (bullet != NULL) {
 				bullet->Weapon = weapon;
 				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
-				bullet->Unlimbo(PositionCoord, velocity);
+				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, &Map[cell]), velocity);
 			}
 		}
 	}
@@ -1951,7 +2163,8 @@ void BulletClass::Airburst(void)
 
 /// <summary>
 /// Splits this projectile into Cluster bomblets of its AirburstWeapon. Each goes to the target, or, when there is none
-/// or the RetargetAccuracy roll fails, to a locked object within five cells or a random cell within three. Each
+/// or the RetargetAccuracy roll fails, to a locked object within five cells or a random cell within three; the firer is
+/// left out with RetargetSelf=no and picked again unless a RetargetSelf.Probability roll keeps it (Phobos). Each
 /// bomblet carries the AirburstWeapon's own Damage, Speed and Bright, which Ares uses in place of Tiberian Sun's
 /// ten times the Damage, fixed speed and no flash (Ares manual, Splits).
 /// </summary>
@@ -1975,33 +2188,59 @@ void BulletClass::Split(void)
 		DebugString("AUTOTEST split %s over %d,%d searches around %d,%d\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y, split_cell.X, split_cell.Y);
 	}
 
+	bool const cylindrical = PhobosRules::Set_Or(Class->SplitsTargetingDistanceCylindrical, Rule->IsSplitsTargetingDistanceCylindrical);
+	bool const repeat = PhobosRules::Set_Or(Class->SplitsAllowRepeatTargets, Rule->IsSplitsAllowRepeatTargets);
+	WeaponTypeClass const * const filter = PhobosRules::Set_Or(Class->SplitsUseWeaponTargeting, Rule->IsSplitsUseWeaponTargeting) ? Class->AirburstWeapon : NULL;
+
 	int i;
 	for (i = 0; i < Technos.Count(); i++) {
 		TechnoClass * tptr = Technos[i];
-		if (tptr->IsLocked && tptr->IsDown && tptr->Strength > 0) {
-			if (split_coord.Gamemd_Distance_To(tptr->PositionCoord) < CELL_LEPTON * 5) {
+		if (tptr->IsLocked && tptr->IsDown && tptr->Strength > 0 && (Class->IsRetargetSelf || tptr != Payback)) {
+			Coord at = tptr->PositionCoord;
+			if (cylindrical) {
+				at.Z = split_coord.Z;
+			}
+			if (split_coord.Gamemd_Distance_To(at) < Class->SplitsTargetingDistance && (filter == NULL || Split_Target_Allowed(filter, Payback, tptr))) {
 				targets.Add(tptr);
 			}
 		}
 	}
 
-	while (targets.Count() < Class->Cluster) {
-		Cell newcell = split_cell;
-		newcell.X += Random_Pick(-3, 3);
-		newcell.Y += Random_Pick(-3, 3);
-		targets.Add(&Map[newcell]);
+	int const range = Class->SplitsTargetCellRange;
+	if (range >= 0 && (!repeat || targets.Count() == 0)) {
+		while (targets.Count() < Class->Cluster) {
+			Cell newcell = split_cell;
+			newcell.X += Random_Pick(-range, range);
+			newcell.Y += Random_Pick(-range, range);
+			targets.Add(&Map[newcell]);
+		}
 	}
+
+	// Splits.AllowRepeatTargets cycles through the targets from a random one instead of using each once (Phobos).
+	int cycled = repeat && targets.Count() > 0 ? Random_Pick(0, targets.Count() - 1) : 0;
 
 	for (i = 0; i < Class->Cluster; i++) {
 		AbstractClass * target = TarCom;
 		if (target == NULL || Random_Double(0.0, 1.0) > Class->RetargetAccuracy) {
-			int number = Random_Pick(0, targets.Count() - 1);
+			if (targets.Count() == 0) {
+				continue;
+			}
+			int number = repeat ? cycled : Random_Pick(0, targets.Count() - 1);
 			target = targets[number];
-			if (target == Payback && Random_Double(0.0, 1.0) > 0.5) {
-				number = Random_Pick(0, targets.Count() - 1);
+			if (target == Payback && Random_Double(0.0, 1.0) > Class->RetargetSelfProbability) {
+				if (repeat) {
+					cycled = (cycled + 1) % targets.Count();
+					number = cycled;
+				} else {
+					number = Random_Pick(0, targets.Count() - 1);
+				}
 				target = targets[number];
 			}
-			targets.Delete_Index(number);
+			if (repeat) {
+				cycled = (cycled + 1) % targets.Count();
+			} else {
+				targets.Delete_Index(number);
+			}
 		}
 
 		WeaponTypeClass * weapon = Class->AirburstWeapon;
@@ -2011,11 +2250,15 @@ void BulletClass::Split(void)
 		}
 
 		if (target != NULL) {
+			if (AutoTest_Active()) {
+				TechnoClass const * const techno = target->As_TechnoClass();
+				DebugString("AUTOTEST split bomblet at %s%s\n", techno != NULL ? techno->TClass->Name() : "a cell", techno != NULL && techno == Payback ? " (the firer)" : "");
+			}
 			const BulletTypeClass * btype = weapon->Bullet;
-			BulletClass * bullet = Create_Bullet(btype, target, Payback, weapon->Attack, weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
+			BulletClass * bullet = Create_Bullet(btype, target, Payback, Bomblet_Damage(Class, weapon, Payback), weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
 			if (bullet != NULL) {
 				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
-				bullet->Unlimbo(PositionCoord, velocity);
+				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, target), velocity);
 			}
 		}
 	}
@@ -2055,6 +2298,10 @@ void BulletClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AnimFrame);
 	stream.Serialize(AnimRate);
 	stream.Serialize(AttachedSystem);
+	stream.Serialize(InterceptorType);
+	stream.Serialize(InterceptFlags);
+	stream.Serialize(IsDetonateOnIntercept);
+	stream.Serialize(InterceptStrength);
 }
 
 
@@ -2242,7 +2489,8 @@ void BulletClass::Nuke_Maker(void)
 
 /// <summary>
 /// Throws this projectile's ShrapnelWeapon from where it hits (BulletClass::Shrapnel, 0x46A310).
-/// Nothing is thrown unless something other than a structure stands in the cell it hits. The cells
+/// Nothing is thrown unless something other than a structure stands in the cell it hits, or Shrapnel.AffectsGround or
+/// Shrapnel.AffectsBuildings (Phobos) allows an empty cell or a structure. The cells
 /// around the impact cell are searched in CellSpreadTable order, from ring 1 out to the shrapnel weapon's
 /// range (the impact cell is not searched), and each techno found that is neither the firer nor an ally of
 /// the firer's house takes a piece. A piece the search does not place lands on a random cell within two
@@ -2270,10 +2518,20 @@ void BulletClass::Shrapnel(void)
 		}
 	}
 
+	// A cell with no object, or a structure, throws shrapnel only with Shrapnel.AffectsGround or Shrapnel.AffectsBuildings
+	// (Phobos). The structure struck is then left out of the pieces' targets.
 	Cell const center = Get_Cell();
 	ObjectClass const * occupier = Map[center].Cell_Occupier();
-	if (occupier == NULL || occupier->RTTI == RTTI_BUILDING) {
-		return;
+	ObjectClass const * struck_building = NULL;
+	if (occupier == NULL) {
+		if (!PhobosRules::Set_Or(Class->ShrapnelAffectsGround, Rule->IsShrapnelAffectsGround)) {
+			return;
+		}
+	} else if (occupier->RTTI == RTTI_BUILDING) {
+		if (!PhobosRules::Set_Or(Class->ShrapnelAffectsBuildings, Rule->IsShrapnelAffectsBuildings)) {
+			return;
+		}
+		struck_building = occupier;
 	}
 
 	/*
@@ -2308,7 +2566,9 @@ void BulletClass::Shrapnel(void)
 			Cell const cell = center + Cell_Spread_Offset(index);
 			if (!Map.In_Radar(cell)) continue;
 			TechnoClass * target = Map[cell].Cell_Techno();
-			if (target == NULL || target == Payback || Payback->House->Is_Ally(target->House)) continue;
+			if (target == NULL || target == Payback || target == struck_building || Payback->House->Is_Ally(target->House)) continue;
+			// The shrapnel weapon's CanTarget, CanTargetHouses and attached effect requirements pass over an object (Phobos).
+			if (!weapon->Allows_Target(Payback, target)) continue;
 
 			DebugString("Shrapnel: %s throws %s at %s on %d,%d\n", Class->Name(), weapon->Name(), target->TClass->Name(), cell.X, cell.Y);
 			throw_piece(target, target->Center_Coord());

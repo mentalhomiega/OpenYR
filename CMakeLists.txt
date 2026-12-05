@@ -25,6 +25,31 @@ option(OPENTS_DESKTOP_TESTS "Register the tests that need an otherwise idle desk
 # disagreements per site in rtti_crosscheck.txt. Debug builds do this without the option.
 option(OPENTS_RTTI_CROSSCHECK "Cross-check the RTTI type tests against dynamic_cast" OFF)
 
+# Whole-program optimisation of the Release game and the libraries it links (/GL and /LTCG).
+# Off by default: the link takes several times longer and is not incremental.
+option(OPENTS_LTO "Link the Release game with whole-program optimisation" OFF)
+
+# Profile-guided optimisation of the Release game, in two links of the same objects: INSTRUMENT
+# builds a game that records how it runs, and OPTIMIZE links again with what it recorded in
+# OPENTS_PGO_DATA. docs/BUILDING.md gives the steps.
+set(OPENTS_PGO "OFF" CACHE STRING "Profile-guided optimisation step: OFF, INSTRUMENT or OPTIMIZE")
+set_property(CACHE OPENTS_PGO PROPERTY STRINGS OFF INSTRUMENT OPTIMIZE)
+# The instrumented game writes its counts beside itself, and the OPTIMIZE link looks for them
+# beside the database, so the default keeps the database in the Release output directory.
+set(OPENTS_PGO_DATA "${CMAKE_BINARY_DIR}/bin/Release/Game.pgd" CACHE FILEPATH
+    "Profile database that the INSTRUMENT step creates and the OPTIMIZE step reads")
+if(NOT OPENTS_PGO MATCHES "^(OFF|INSTRUMENT|OPTIMIZE)$")
+    message(FATAL_ERROR "OPENTS_PGO must be OFF, INSTRUMENT or OPTIMIZE, not '${OPENTS_PGO}'.")
+endif()
+
+set(OPENTS_WHOLE_PROGRAM OFF)
+if(OPENTS_LTO OR NOT OPENTS_PGO STREQUAL "OFF")
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        message(FATAL_ERROR "OPENTS_LTO and OPENTS_PGO need the MSVC compiler.")
+    endif()
+    set(OPENTS_WHOLE_PROGRAM ON)
+endif()
+
 # Lets a target's FOLDER place it in a Visual Studio solution folder. The bgfx submodule sets
 # this as well, so declare it here rather than inherit it from a vendored build.
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
@@ -41,15 +66,19 @@ elseif(MSVC)
     if(MSVC_VERSION LESS 1930)
         message(FATAL_ERROR "OpenTS requires MSVC 19.30 or newer.")
     endif()
-    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-        message(FATAL_ERROR
-            "OpenTS targets Win32 and x64. Reconfigure with -A Win32 or -A x64.")
-    endif()
 else()
     message(FATAL_ERROR
         "OpenTS requires the Visual Studio 2022 MSVC toolchain. "
         "For the unsupported clang-cl experiment, configure with "
         "-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/clang-cl-msvc.cmake.")
+endif()
+
+# A 32-bit build is refused because it computes a different game from the 64-bit one, so the two
+# cannot play together (docs/BUILDING.md, "Supported target").
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^(x64|X64|AMD64|x86_64)$")
+    message(FATAL_ERROR
+        "OpenTS builds only for 64-bit Windows (x64), not '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'. "
+        "Configure a new build directory with -A x64; an existing 32-bit directory must be deleted first.")
 endif()
 
 string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" OPENTS_ARCH)

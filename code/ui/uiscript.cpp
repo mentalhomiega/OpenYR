@@ -122,13 +122,18 @@ std::string Plain_Text(Rml::Element * element)
 }
 
 
-Rml::Element * Find_Button(Rml::Element * element, std::string const & label)
+// The label "#3" names the third visible button of the document, for a menu whose texts the mod's strings change,
+// such as Mental Omega's, which are Chinese.
+Rml::Element * Find_Button(Rml::Element * element, std::string const & label, int & place)
 {
-	if (element->IsVisible() && element->GetTagName() == "button" && Equals_No_Case(Plain_Text(element), label)) {
-		return(element);
+	if (element->IsVisible() && element->GetTagName() == "button") {
+		bool const by_place = label.size() > 1 && label[0] == '#';
+		if (by_place ? ++place == std::atoi(label.c_str() + 1) : Equals_No_Case(Plain_Text(element), label)) {
+			return(element);
+		}
 	}
 	for (int child = 0; child < element->GetNumChildren(); child++) {
-		if (Rml::Element * found = Find_Button(element->GetChild(child), label)) {
+		if (Rml::Element * found = Find_Button(element->GetChild(child), label, place)) {
 			return(found);
 		}
 	}
@@ -138,7 +143,7 @@ Rml::Element * Find_Button(Rml::Element * element, std::string const & label)
 
 Rml::Element * Find_Button(Rml::Context * context, std::string const & label)
 {
-	return(First_Visible(context, [&label](Rml::ElementDocument * document) { return Find_Button(document, label); }));
+	return(First_Visible(context, [&label](Rml::ElementDocument * document) { int place = 0; return Find_Button(document, label, place); }));
 }
 
 
@@ -310,6 +315,14 @@ bool Step_Battlerate(Rml::Context *, UIStepType const & step, long long now)
 	double const rate = (frames - startFrames) / seconds;
 	DebugString("UISCRIPT battle rate %.2f frames a second over %.1f seconds, expected %.1f to %.1f: %s\n", rate, seconds, low, high,
 		rate >= low && rate <= high ? "PASS" : "FAIL");
+	return(false);
+}
+
+
+// "battleoutcome defeat" defeats one house of the menu battle; either form logs the houses flagged to win or lose.
+bool Step_Battleoutcome(Rml::Context *, UIStepType const & step, long long)
+{
+	Shellmap_Log_Outcome(step.Argument == "defeat");
 	return(false);
 }
 
@@ -818,6 +831,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"shot", Step_Shot},
 		{"frames", Step_Frames},
 		{"battlerate", Step_Battlerate},
+		{"battleoutcome", Step_Battleoutcome},
 		{"ids", Step_Ids},
 		{"box", Step_Box},
 		{"click", Step_Click},
@@ -922,7 +936,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), battleview (logs the menu battle's view zoom, map view size and speed) and quit.
+/// install record), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {

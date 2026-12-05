@@ -108,7 +108,7 @@ class xTargetClass
 		operator RTTIType (void) const {return(RTTIType(RTTI));}
 
 		// comparison operator
-		bool operator == (xTargetClass & tgt) {return(RTTI == tgt.RTTI && ID == tgt.ID);}
+		bool operator == (xTargetClass const & tgt) const {return(RTTI == tgt.RTTI && ID == tgt.ID);}
 
 		unsigned Value(void) const {return(ID);};
 

@@ -124,7 +124,8 @@ OverlayTypeClass::OverlayTypeClass(char const * ininame) :
 	IsDrawFlat(true),
 	IsRubble(false),
 	IsARock(false),
-	IsBuildableOver(false)
+	IsBuildableOver(false),
+	RadarColor(0, 0, 0)
 {
 	Create_ID();
 
@@ -371,6 +372,7 @@ bool OverlayTypeClass::Read_INI(CCINIClass const & ini)
 			ImageData = MFCD::Retrieve(fullname);
 		}
 
+		RadarColor = ini.Get_RGBClass(IniName, "RadarColor", RadarColor);
 		IsNoUseTileLandType = ini.Get_Bool(IniName, "NoUseTileLandType", IsNoUseTileLandType);
 		IsVeinholeMonster = ini.Get_Bool(IniName, "IsVeinholeMonster", IsVeinholeMonster);
 		IsVeins = ini.Get_Bool(IniName, "IsVeins", IsVeins);
@@ -486,6 +488,7 @@ void OverlayTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRubble);
 	stream.Serialize(IsARock);
 	stream.Serialize(IsBuildableOver);
+	stream.Serialize(RadarColor);
 }
 
 

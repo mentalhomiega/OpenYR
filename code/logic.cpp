@@ -39,6 +39,7 @@
 
 #include "_bench.h"
 #include "pathahead.h"
+#include "autodeath.h"
 #include "_kamikaze.h"
 #include "_map.h"
 #include "_rules.h"
@@ -65,6 +66,7 @@
 #include "laser.h"
 #include "light.h"
 #include "mono.h"
+#include "monotonic.h"
 #include "object.h"
 #include "ovrlight.h"
 #include "partsys.h"
@@ -446,19 +448,27 @@ void LogicClass::AI(void)
 
 	Path_Ahead_Frame();
 
+	AutoDeath_Limbo_AI();
+
 	/*
 	**	AI for all sentient objects is processed.
 	*/
 	{
 		PerfScope objects_scope(PERF_FRAME_OBJECTS);
+		// One clock read per object: an object's time runs from the end of the object before it.
+		bool const timed = Perf_Enabled;
+		std::int64_t lap = timed ? Monotonic_Nanoseconds() : 0;
 		for (index = 0; index < Count(); index++) {
 			ObjectClass * obj = (*this)[index];
 
 			BStart(BENCH_AI);
-			{
-				PerfScope kind_scope(Perf_Object_AI_Phase(obj->RTTI));
-				Perf_Count(PERF_COUNT_OBJECT_AI);
-				obj->AI();
+			PerfPhase const kind = Perf_Object_AI_Phase(obj->RTTI);
+			Perf_Count(PERF_COUNT_OBJECT_AI);
+			obj->AI();
+			if (timed) {
+				std::int64_t const now = Monotonic_Nanoseconds();
+				Perf_Add_Time(kind, (double)(now - lap) / 1000000.0);
+				lap = now;
 			}
 			BEnd(BENCH_AI);
 

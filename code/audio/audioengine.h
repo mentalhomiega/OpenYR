@@ -89,6 +89,16 @@ class AudioEngineClass
 		float Master_Gain(void) const { return(MasterGain); }
 		void Set_Channels(int channels);
 
+		// The modern mix limits the master bus instead of only shaping its peaks, and gives effects and unit
+		// voices budgets of their own, AUDIO_MODERN_EFFECT_VOICES and AUDIO_MODERN_UNIT_VOICES. The classic mix
+		// shares the [General] Channels= budget between both and soft-clips the sum.
+		void Set_Modern_Mix(bool modern);
+		bool Modern_Mix(void) const { return(ModernMix); }
+
+		// On, sound effects are lowered while an announcer line or a unit voice given to Duck_Under plays.
+		void Set_Speech_Duck(bool on);
+		void Duck_Under(AudioHandle handle);
+
 		// Pauses the whole mix in place and resumes it; safe from any thread.
 		void Focus_Loss(void);
 		void Focus_Restore(void);
@@ -161,6 +171,10 @@ class AudioEngineClass
 		void Report_Drops(unsigned dropped);
 		void Close_Stream(int slot);
 		void Push_Level(AudioCommandType type, AudioGroupType group, float level, float ramp);
+		void Apply_Budgets(void);
+		void Update_Speech_Duck(void);
+		void Push_Duck(AudioGroupType group, float ramp);
+		void Trace_Mix(char const * label, AudioMixStatsClass const & stats);
 		unsigned Wall_Ms(void) const;
 		void Render_Offline(unsigned frames);
 		void Enter_Offline(void);
@@ -176,6 +190,14 @@ class AudioEngineClass
 		StreamSlotClass Streams[AUDIO_MAX_STREAMS];
 		float GroupGains[AUDIO_GROUP_COUNT];
 		float MasterGain = 1.0f;
+		int Channels = 16;
+		bool ModernMix = false;
+
+		// A group's duck is the duck Set_Duck gives it times the speech duck, which only effects get.
+		float Ducks[AUDIO_GROUP_COUNT];
+		bool SpeechDuck = false;
+		bool SpeechDucked = false;
+		AudioHandle DuckHandles[4];
 		std::chrono::steady_clock::time_point Epoch;
 		unsigned LastDropped = 0;
 		unsigned LastDroppedByType[AudioDropLogClass::TYPES] = {};
@@ -197,6 +219,8 @@ class AudioEngineClass
 		unsigned TicksNum = 1;
 		unsigned TicksDen = 1;
 		int LastFrame = 0;
+		AudioMixStatsClass CaptureMix;
+		unsigned CaptureSecond = 0;
 		std::set<std::string> CaptureSounds;
 		std::set<std::string> CaptureStreams;
 };

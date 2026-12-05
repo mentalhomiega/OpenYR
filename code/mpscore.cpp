@@ -291,16 +291,9 @@ bool MultiScore::Multi_Presentation(void)
 		Theme.Stop();
 
 		// The side may name a different theme for a win and for a loss; each defaults to SCORE.
-		char const * theme_name = "SCORE";
 		SideClass const * own = ScoreStageClass::Player_Side();
-		if (own != NULL) {
-			bool const won = PlayerPtr != NULL && !PlayerPtr->IsDefeated;
-			std::string const & chosen = won ? own->MultiplayerScoreWinTheme : own->MultiplayerScoreLoseTheme;
-			if (!chosen.empty() && Theme.From_Name(chosen.c_str()) != THEME_NONE) {
-				theme_name = chosen.c_str();
-			}
-		}
-		Theme.Play_Song(Theme.From_Name(theme_name));
+		bool const won = PlayerPtr != NULL && !PlayerPtr->IsDefeated;
+		Theme.Play_Song(ScoreStageClass::Score_Theme(own == NULL ? std::string() : (won ? own->MultiplayerScoreWinTheme : own->MultiplayerScoreLoseTheme)));
 
 		Tally_Score();
 		Process_Scores();

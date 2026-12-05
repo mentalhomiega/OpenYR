@@ -67,6 +67,17 @@
 	height: 25dp;
 }
 
+#summary
+{
+	display: block;
+	height: 48dp;
+	margin-top: 6dp;
+	overflow: hidden;
+	white-space: normal;
+	font-size: 13dp;
+	line-height: 12dp;
+}
+
 #buttons
 {
 	display: flex;

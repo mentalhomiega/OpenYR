@@ -66,6 +66,7 @@
 #include "_rules.h"
 #include "_theater.h"
 #include "airctype.h"
+#include "animtype.h"
 #include "bsurface.h"
 #include "building.h"
 #include "bullettype.h"
@@ -315,6 +316,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsPowered(false),
 	IsPoweredSpecial(false),
 	IsUnsellable(false),
+	IsCloakablePowered(false),
 	IsRadar(false),
 	IsHasChargeAnim(false),
 	IsSiloDamage(false),
@@ -332,6 +334,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsSpyable(false),
 	IsUnitAbsorb(false),
 	ExtraPowerBonus(0),
+	TunnelIndex(-1),
 	ExtraPowerDrain(0),
 	IsFactoryPlant(false),
 	DamageFireOffset{},
@@ -361,6 +364,11 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsConstructionYard(false),
 	IsNukeSilo(false),
 	IsRefinery(false),
+	IsRefineryUseStorage(false),
+	HarvesterScanCorrection(-1),
+	DegradePercentage(-1.0),
+	DegradeAmount(-1),
+	IsFactoryOwnersPermanent(false),
 	IsWeeder(false),
 	IsWeaponsFactory(false),
 	IsLaserFencePost(false),
@@ -398,6 +406,9 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsArtillary(false),
 	IsHelipad(false),
 	NumberOfDocks(1),
+	DockUnloadCell(3, 1),
+	IsDockUnloadCellSet(false),
+	DockUnloadFacing(-1),
 	IsGDIBarracks(false),
 	IsNODBarracks(false),
 	IsYuriBarracks(false),
@@ -413,10 +424,14 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsSpyEffectCustom(false),
 	IsSpyResetRadar(false),
 	IsSpyRevealRadar(false),
+	IsSpyKeepRadar(false),
 	SpyPowerOutage(0),
 	SpyStolenMoneyPercentage(0.0),
 	SpyStolenMoneyAmount(0),
 	IsSpyResetSuperweapons(false),
+	SpySabotageDelay(0),
+	SpySuperWeapon(SUPER_NONE),
+	IsSpySuperWeaponPermanent(false),
 	SpyStolenTechIndex(),
 	IsSpyUndoReverseEngineer(false),
 	IsSpyInfantryVeterancy(false),
@@ -474,7 +489,14 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsSecretLab(false),
 	SecretInfantry(NULL),
 	SecretUnit(NULL),
-	SecretBuilding(NULL)
+	SecretBuilding(NULL),
+	SecretLabPossibleBoons(),
+	IsSecretLabGenerateOnCapture(false),
+	RubbleDestroyed(NULL),
+	IsRubbleDestroyedRemove(false),
+	RubbleDestroyedOwner(RUBBLE_OWNER_DEFAULT),
+	RubbleDestroyedStrength(0),
+	RubbleDestroyedAnim(NULL)
 {
 	// Buildings default to ImmuneToPsionics=yes in gamemd's constructor; an INI key overrides it.
 	IsImmuneToPsionics = true;
@@ -1409,6 +1431,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsPoweredSpecial = ini.Get_Bool(Name(), "PoweredSpecial", IsPoweredSpecial);
 		IsBibbed = ini.Get_Bool(Name(), "Bib", IsBibbed);
 		IsUnsellable = ini.Get_Bool(Name(), "Unsellable", IsUnsellable);
+		IsCloakablePowered = ini.Get_Bool(Name(), "Cloakable.Powered", IsCloakablePowered);
 
 		IsBase = ini.Get_Bool(Name(), "BaseNormal", IsBase);
 		IsEligibileForAllyBuilding = ini.Get_Bool(Name(), "EligibileForAllyBuilding", IsEligibileForAllyBuilding);
@@ -1478,6 +1501,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsInfantryAbsorb = ini.Get_Bool(Name(), "InfantryAbsorb", IsInfantryAbsorb);
 		IsSpyable = ini.Get_Bool(Name(), "Spyable", IsSpyable);
 		IsUnitAbsorb = ini.Get_Bool(Name(), "UnitAbsorb", IsUnitAbsorb);
+		if (ini.Is_Present(Name(), "Tunnel")) {
+			TunnelIndex = TunnelNetworks::Find(Rule->TunnelTypes, ini.Get_String(Name(), "Tunnel").c_str());
+		}
 		int extra_power = ExtraPowerBonus;
 		if (extra_power < 1) {
 			extra_power = -ExtraPowerDrain;
@@ -1525,6 +1551,12 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsConstructionYard = ini.Get_Bool(Name(), "ConstructionYard", IsConstructionYard);
 		IsNukeSilo = ini.Get_Bool(Name(), "NukeSilo", IsNukeSilo);
 		IsRefinery = ini.Get_Bool(Name(), "Refinery", IsRefinery);
+		IsRefineryUseStorage = ini.Get_Bool(Name(), "Refinery.UseStorage", IsRefineryUseStorage);
+		HarvesterScanCorrection = ini.Get_Int(Name(), "Harvester.ScanCorrection", HarvesterScanCorrection);
+		DegradePercentage = ini.Get_Float(Name(), "Degrade.Percentage", DegradePercentage);
+		DegradeAmount = ini.Get_Int(Name(), "Degrade.Amount", DegradeAmount);
+		IsFactoryOwnersPermanent = ini.Get_Bool(Name(), "FactoryOwners.Permanent", IsFactoryOwnersPermanent);
+		PrismForwarding.Read(ini, Name());
 		IsWeaponsFactory = ini.Get_Bool(Name(), "WeaponsFactory", IsWeaponsFactory);
 		IsLaserFencePost = ini.Get_Bool(Name(), "LaserFencePost", IsLaserFencePost);
 		IsLaserFence = ini.Get_Bool(Name(), "LaserFence", IsLaserFence);
@@ -1554,10 +1586,14 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			IsSpyEffectCustom = ini.Get_Bool(Name(), "SpyEffect.Custom", IsSpyEffectCustom);
 			IsSpyResetRadar = ini.Get_Bool(Name(), "SpyEffect.ResetRadar", IsSpyResetRadar);
 			IsSpyRevealRadar = ini.Get_Bool(Name(), "SpyEffect.RevealRadar", IsSpyRevealRadar);
+			IsSpyKeepRadar = ini.Get_Bool(Name(), "SpyEffect.KeepRadar", IsSpyKeepRadar);
 			SpyPowerOutage = ini.Get_Int(Name(), "SpyEffect.PowerOutageDuration", SpyPowerOutage);
 			SpyStolenMoneyPercentage = ini.Get_Float(Name(), "SpyEffect.StolenMoneyPercentage", SpyStolenMoneyPercentage);
 			SpyStolenMoneyAmount = ini.Get_Int(Name(), "SpyEffect.StolenMoneyAmount", SpyStolenMoneyAmount);
 			IsSpyResetSuperweapons = ini.Get_Bool(Name(), "SpyEffect.ResetSuperweapons", IsSpyResetSuperweapons);
+			SpySabotageDelay = ini.Get_Int(Name(), "SpyEffect.SabotageDelay", SpySabotageDelay);
+			SpySuperWeapon = ini.Get_SuperWeaponType(Name(), "SpyEffect.SuperWeapon", SpySuperWeapon);
+			IsSpySuperWeaponPermanent = ini.Get_Bool(Name(), "SpyEffect.SuperWeaponPermanent", IsSpySuperWeaponPermanent);
 			if (ini.Is_Present(Name(), "SpyEffect.StolenTechIndex")) {
 				SpyStolenTechIndex.clear();
 				for (std::string const & index : ObjectKeyRules::Split_List(ini.Get_String(Name(), "SpyEffect.StolenTechIndex"))) {
@@ -1661,10 +1697,33 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		ProduceCashBudget = ini.Get_Int(Name(), "ProduceCashBudget", ProduceCashBudget);
 		IsProduceCashResetOnCapture = ini.Get_Bool(Name(), "ProduceCashResetOnCapture", IsProduceCashResetOnCapture);
 		IsProduceCashDisplay = ini.Get_Bool(Name(), "ProduceCashDisplay", IsProduceCashDisplay);
+		DisplayIncome.Read(ini, Name(), "DisplayIncome");
+		if (ini.Is_Present(Name(), "DisplayIncome.Delay")) {
+			DisplayIncomeDelay = std::max(1, ini.Get_Int(Name(), "DisplayIncome.Delay", DisplayIncomeDelay));
+		}
 		IsSecretLab = ini.Get_Bool(Name(), "SecretLab", IsSecretLab);
 		SecretInfantry = TGet_Class(ini, Name(), "SecretInfantry", SecretInfantry);
 		SecretUnit = TGet_Class(ini, Name(), "SecretUnit", SecretUnit);
 		SecretBuilding = TGet_Class(ini, Name(), "SecretBuilding", SecretBuilding);
+		if (ini.Is_Present(Name(), "SecretLab.PossibleBoons")) {
+			SecretLabPossibleBoons = ObjectKeyRules::Split_List(ini.Get_String(Name(), "SecretLab.PossibleBoons"));
+		}
+		IsSecretLabGenerateOnCapture = ini.Get_Bool(Name(), "SecretLab.GenerateOnCapture", IsSecretLabGenerateOnCapture);
+		RubbleDestroyed = TGet_Class(ini, Name(), "Rubble.Destroyed", RubbleDestroyed);
+		IsRubbleDestroyedRemove = ini.Get_Bool(Name(), "Rubble.Destroyed.Remove", IsRubbleDestroyedRemove);
+		{
+			char owner[16];
+			if (ini.Get_String(Name(), "Rubble.Destroyed.Owner", "", owner, sizeof(owner)) > 0) {
+				static char const * const names[] = {"default", "civilian", "special", "neutral"};
+				for (int index = 0; index < ARRAY_SIZE(names); index++) {
+					if (stricmp(owner, names[index]) == 0) {
+						RubbleDestroyedOwner = index;
+					}
+				}
+			}
+		}
+		RubbleDestroyedStrength = ini.Get_Int(Name(), "Rubble.Destroyed.Strength", RubbleDestroyedStrength);
+		RubbleDestroyedAnim = TGet_Class(ini, Name(), "Rubble.Destroyed.Anim", RubbleDestroyedAnim);
 
 		Rotation = IsTurretEquipped ? 32 : 1;
 
@@ -1685,6 +1744,11 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			std::snprintf(entry, sizeof(entry), "DockingOffset%d", dock);
 			DockingOffsets[dock] = ArtINI.Get_Point(Graphic_Name(), entry, DockingOffsets[dock]);
 		}
+		if (ArtINI.Is_Present(Graphic_Name(), "DockUnloadCell")) {
+			DockUnloadCell = ArtINI.Get_Point(Graphic_Name(), "DockUnloadCell", TPoint2D<int>(3, 1));
+			IsDockUnloadCellSet = true;
+		}
+		DockUnloadFacing = ArtINI.Get_Int(Graphic_Name(), "DockUnloadFacing", DockUnloadFacing);
 		DelayedFireDelay = ArtINI.Get_Int(Graphic_Name(), "DelayedFireDelay", DelayedFireDelay);
 		IsAnimDelayedFire = ArtINI.Get_Bool(Graphic_Name(), "IsAnimDelayedFire", IsAnimDelayedFire);
 		IsRecoilless = ArtINI.Get_Bool(Graphic_Name(), "Recoilless", IsRecoilless);
@@ -2530,6 +2594,12 @@ void BuildingTypeClass::Compute_CRC(CRCEngine & crc) const
 	if (SecretInfantry != NULL) crc(SecretInfantry->Fetch_ID());
 	if (SecretUnit != NULL) crc(SecretUnit->Fetch_ID());
 	if (SecretBuilding != NULL) crc(SecretBuilding->Fetch_ID());
+	if (Has_Rubble_Destroyed()) {
+		if (RubbleDestroyed != NULL) crc(RubbleDestroyed->Fetch_ID());
+		crc(IsRubbleDestroyedRemove);
+		crc(RubbleDestroyedOwner);
+		crc(RubbleDestroyedStrength);
+	}
 }
 
 
@@ -2663,6 +2733,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPowered);
 	stream.Serialize(IsPoweredSpecial);
 	stream.Serialize(IsUnsellable);
+	stream.Serialize(IsCloakablePowered);
 	stream.Serialize(IsRadar);
 	stream.Serialize(IsHasChargeAnim);
 	stream.Serialize(IsSiloDamage);
@@ -2679,6 +2750,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsInfantryAbsorb);
 	stream.Serialize(IsSpyable);
 	stream.Serialize(IsUnitAbsorb);
+	stream.Serialize(TunnelIndex);
 	stream.Serialize(ExtraPowerBonus);
 	stream.Serialize(ExtraPowerDrain);
 	stream.Serialize(IsFactoryPlant);
@@ -2709,6 +2781,12 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsConstructionYard);
 	stream.Serialize(IsNukeSilo);
 	stream.Serialize(IsRefinery);
+	stream.Serialize(IsRefineryUseStorage);
+	stream.Serialize(HarvesterScanCorrection);
+	stream.Serialize(DegradePercentage);
+	stream.Serialize(DegradeAmount);
+	stream.Serialize(IsFactoryOwnersPermanent);
+	stream.Serialize(PrismForwarding);
 	stream.Serialize(IsWeeder);
 	stream.Serialize(IsWeaponsFactory);
 	stream.Serialize(IsLaserFencePost);
@@ -2747,6 +2825,9 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHelipad);
 	stream.Serialize(NumberOfDocks);
 	stream.Serialize(DockingOffsets);
+	stream.Serialize(DockUnloadCell);
+	stream.Serialize(IsDockUnloadCellSet);
+	stream.Serialize(DockUnloadFacing);
 	stream.Serialize(IsGDIBarracks);
 	stream.Serialize(IsNODBarracks);
 	stream.Serialize(IsYuriBarracks);
@@ -2762,10 +2843,14 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSpyEffectCustom);
 	stream.Serialize(IsSpyResetRadar);
 	stream.Serialize(IsSpyRevealRadar);
+	stream.Serialize(IsSpyKeepRadar);
 	stream.Serialize(SpyPowerOutage);
 	stream.Serialize(SpyStolenMoneyPercentage);
 	stream.Serialize(SpyStolenMoneyAmount);
 	stream.Serialize(IsSpyResetSuperweapons);
+	stream.Serialize(SpySabotageDelay);
+	stream.Serialize(SpySuperWeapon);
+	stream.Serialize(IsSpySuperWeaponPermanent);
 	stream.Serialize(SpyStolenTechIndex);
 	stream.Serialize(IsSpyUndoReverseEngineer);
 	stream.Serialize(IsSpyInfantryVeterancy);
@@ -2828,10 +2913,19 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ProduceCashBudget);
 	stream.Serialize(IsProduceCashResetOnCapture);
 	stream.Serialize(IsProduceCashDisplay);
+	stream.Serialize(DisplayIncome);
+	stream.Serialize(DisplayIncomeDelay);
 	stream.Serialize(IsSecretLab);
 	stream.Serialize(SecretInfantry);
 	stream.Serialize(SecretUnit);
 	stream.Serialize(SecretBuilding);
+	stream.Serialize(SecretLabPossibleBoons);
+	stream.Serialize(IsSecretLabGenerateOnCapture);
+	stream.Serialize(RubbleDestroyed);
+	stream.Serialize(IsRubbleDestroyedRemove);
+	stream.Serialize(RubbleDestroyedOwner);
+	stream.Serialize(RubbleDestroyedStrength);
+	stream.Serialize(RubbleDestroyedAnim);
 	stream.Serialize(TheaterImageFile);
 }
 
@@ -3227,6 +3321,25 @@ RTTIType BuildingTypeClass::Fetch_RTTI(void) const
 int BuildingTypeClass::Fetch_Heap_ID(void) const
 {
 	return(HeapID);
+}
+
+
+bool BuildingTypeClass::Has_Rubble_Destroyed(void) const
+{
+	return(RubbleDestroyed != NULL || IsRubbleDestroyedRemove);
+}
+
+
+// Ares refuses a Rubble.Destroyed type of another foundation, and a custom foundation never matches a stock one.
+bool BuildingTypeClass::Same_Foundation(BuildingTypeClass const & other) const
+{
+	if (IsCustomFoundation != other.IsCustomFoundation) {
+		return(false);
+	}
+	if (!IsCustomFoundation) {
+		return(Size == other.Size);
+	}
+	return(CustomWidth == other.CustomWidth && CustomHeight == other.CustomHeight && CustomOccupy == other.CustomOccupy);
 }
 
 

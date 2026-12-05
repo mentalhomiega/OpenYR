@@ -48,6 +48,7 @@
 #include "dbgprint.h"
 #include "super.h"
 #include "bullet.h"
+#include "bullettype.h"
 #include "anim.h"
 #include "animtype.h"
 #include "aircraft.h"
@@ -63,6 +64,7 @@
 #include "rules.h"
 #include "tactical.h"
 #include "tagtype.h"
+#include "techtype.h"
 #include "taction.h"
 #include "tevent.h"
 #include "trigtype.h"
@@ -124,10 +126,42 @@ DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 static std::vector<unsigned char> ObjectHolderRtti;
 
 
+// The few holders of ObjectPtrTracker that are not of a numerous kind, in tracker order, so that the
+// removal of a bullet or a particle walks these alone. The first SortedHolders entries of
+// ObjectPtrTracker are sorted into the list; the newer ones are sorted in at the next removal.
+struct FewHolder
+{
+	AbstractClass * Holder;
+	RTTIType Rtti;
+};
+static std::vector<FewHolder> FewObjectHolders;
+static int SortedHolders = 0;
+static unsigned ObjectHolderChanges = 0;
+
+
+static bool Is_Numerous_Kind(RTTIType rtti)
+{
+	switch (rtti) {
+		case RTTI_UNIT:
+		case RTTI_INFANTRY:
+		case RTTI_AIRCRAFT:
+		case RTTI_BUILDING:
+		case RTTI_TERRAIN:
+		case RTTI_PARTICLE:
+		case RTTI_BULLET:
+		case RTTI_ANIM:
+			return(true);
+		default:
+			return(false);
+	}
+}
+
+
 void Track_Object_Holder(AbstractClass * holder)
 {
 	if (ObjectPtrTracker.Add(holder)) {
 		ObjectHolderRtti.push_back(RTTI_NONE);
+		ObjectHolderChanges++;
 	}
 }
 
@@ -136,7 +170,12 @@ void Untrack_Object_Holder(AbstractClass * holder)
 {
 	int const index = ObjectPtrTracker.ID(holder);
 	if (index != -1 && ObjectPtrTracker.Delete_Index(index)) {
+		if (index < SortedHolders) {
+			SortedHolders--;
+			std::erase_if(FewObjectHolders, [holder](FewHolder const & few) { return(few.Holder == holder); });
+		}
 		ObjectHolderRtti.erase(ObjectHolderRtti.begin() + index);
+		ObjectHolderChanges++;
 	}
 }
 
@@ -149,6 +188,22 @@ static RTTIType Object_Holder_Rtti(int index)
 		ObjectHolderRtti[index] = (unsigned char)ObjectPtrTracker[index]->RTTI;
 	}
 	return((RTTIType)ObjectHolderRtti[index]);
+}
+
+
+// Returns false while a holder whose constructor has not set its kind yet is left unsorted.
+static bool Sort_New_Object_Holders(void)
+{
+	for (; SortedHolders < ObjectPtrTracker.Count(); SortedHolders++) {
+		RTTIType const rtti = Object_Holder_Rtti(SortedHolders);
+		if (rtti == RTTI_NONE) {
+			return(false);
+		}
+		if (!Is_Numerous_Kind(rtti)) {
+			FewObjectHolders.push_back({ObjectPtrTracker[SortedHolders], rtti});
+		}
+	}
+	return(true);
 }
 
 
@@ -210,15 +265,17 @@ static size_t Anim_Holder_Size(AbstractClass const * holder)
 
 void Track_Anim_Holder(AbstractClass * holder)
 {
-	AnimPtrTracker.Add(holder);
-	AnimHolders.insert(holder);
+	if (AnimHolders.insert(holder).second) {
+		AnimPtrTracker.Add(holder);
+	}
 }
 
 
 void Untrack_Anim_Holder(AbstractClass * holder)
 {
-	AnimPtrTracker.Delete(holder);
-	AnimHolders.erase(holder);
+	if (AnimHolders.erase(holder) != 0) {
+		AnimPtrTracker.Delete(holder);
+	}
 }
 
 
@@ -257,25 +314,36 @@ static void Check_Unheld_Anim(AbstractClass const * target, bool all, AbstractCl
 }
 
 
-// True for a kind of holder that has no member that can point at the bullet or particle being
-// removed, so its Detach would change nothing. The removed object must be a bullet or a particle.
+// True for a kind of holder that has no member that can point at the object being removed, so its
+// Detach would change nothing.
+// An animation names only an object it stored (ObjectClass::IsNamedByAnim). A particle names no
+// object: it occupies no cell, so its Next stays null.
 // A particle is named only by its particle system.
-// A bullet is named by an animation attached to it, by a particle system, a wave or an alpha
-// shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
-// which is never a bullet or a particle.
-static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed)
+// A bullet is named by an animation, by a particle system, a wave or an alpha shape. Units, infantry, aircraft and buildings only name what they can target, follow or carry,
+// which is never a bullet or a particle, except that an interceptor targets an interceptable bullet
+// and its shot names that bullet.
+static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed, bool interceptable, bool anim_names)
 {
+	if (holder == RTTI_ANIM) {
+		return(!anim_names);
+	}
+	if (holder == RTTI_PARTICLE) {
+		return(true);
+	}
+	if (removed != RTTI_BULLET && removed != RTTI_PARTICLE) {
+		return(false);
+	}
+	if (interceptable) {
+		return(holder == RTTI_TERRAIN);
+	}
 	switch (holder) {
 		case RTTI_UNIT:
 		case RTTI_INFANTRY:
 		case RTTI_AIRCRAFT:
 		case RTTI_BUILDING:
 		case RTTI_TERRAIN:
-		case RTTI_PARTICLE:
 		case RTTI_BULLET:
 			return(true);
-		case RTTI_ANIM:
-			return(removed == RTTI_PARTICLE);
 		default:
 			return(false);
 	}
@@ -291,6 +359,7 @@ static size_t Skipped_Holder_Size(AbstractClass const * holder)
 		case RTTI_BUILDING: return(sizeof(BuildingClass));
 		case RTTI_TERRAIN: return(sizeof(TerrainClass));
 		case RTTI_PARTICLE: return(sizeof(ParticleClass));
+		case RTTI_PARTICLESYSTEM: return(sizeof(ParticleSystemClass));
 		case RTTI_BULLET: return(sizeof(BulletClass));
 		case RTTI_ANIM: return(sizeof(AnimClass));
 		case RTTI_EVENT: return(sizeof(TEventClass));
@@ -301,6 +370,18 @@ static size_t Skipped_Holder_Size(AbstractClass const * holder)
 		case RTTI_ISOTILETYPE: return(sizeof(IsometricTileTypeClass));
 		default: return(0);
 	}
+}
+
+
+// True for a removed bullet that an interceptor may have targeted: TechnoClass::Interceptor_AI picks
+// only bullets of an interceptable type.
+static bool Is_Interceptable_Bullet(AbstractClass const * target)
+{
+	if (target->RTTI != RTTI_BULLET || !TechnoTypeClass::InterceptorsExist) {
+		return(false);
+	}
+	BulletTypeClass const * type = ((BulletClass const *)target)->Class;
+	return(type == NULL || type->Is_Interceptable());
 }
 
 
@@ -346,6 +427,26 @@ TypeTeardown::~TypeTeardown(void)
 {
 	delete TypesNamedByTriggerParts;
 	TypesNamedByTriggerParts = NULL;
+}
+
+
+static int ObjectTeardownDepth = 0;
+
+ObjectTeardown::ObjectTeardown(void)
+{
+	ObjectTeardownDepth++;
+}
+
+
+ObjectTeardown::~ObjectTeardown(void)
+{
+	ObjectTeardownDepth--;
+}
+
+
+bool ObjectTeardown::Is_Active(void)
+{
+	return(ObjectTeardownDepth > 0);
 }
 
 
@@ -406,6 +507,28 @@ static void Check_Trigger_List_Teardown(AbstractClass const * target, bool all)
 		if (holder != TriggerListOwner) {
 			Check_Skipped_Holder(holder, target, all);
 		}
+	}
+}
+
+
+// The check that the short holder list is ObjectPtrTracker without the numerous kinds, in the same order.
+static void Check_Few_Object_Holders(void)
+{
+	std::size_t few = 0;
+	bool same = true;
+	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
+		RTTIType const rtti = Object_Holder_Rtti(index);
+		if (rtti != (RTTIType)ObjectPtrTracker[index]->RTTI) {
+			same = false;
+		}
+		if (!Is_Numerous_Kind(rtti)) {
+			same = same && few < FewObjectHolders.size() && FewObjectHolders[few].Holder == ObjectPtrTracker[index] && FewObjectHolders[few].Rtti == rtti;
+			few++;
+		}
+	}
+	if (!same || few != FewObjectHolders.size()) {
+		DebugString("DETACH CHECK DIFFERENCE frame %d short holder list\n", Frame);
+		Detach_Check_Failed();
 	}
 }
 
@@ -477,13 +600,37 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		return;
 	}
 
-	if (target->As_ObjectClass() != NULL) {
+	if (ObjectClass const * const object = target->As_ObjectClass()) {
 		RTTIType const removed = (RTTIType)target->RTTI;
-		bool const skips = removed == RTTI_BULLET || removed == RTTI_PARTICLE;
+		bool const interceptable = Is_Interceptable_Bullet(target);
+		bool const anim_names = object->IsNamedByAnim;
+		// A particle is held by its own system alone; one without a system visits every system.
+		AbstractClass const * const only_system = removed == RTTI_PARTICLE ? ((ParticleClass const *)target)->System : NULL;
 		bool const checked = Detach_Is_Checked();
 		int visits = 0;
-		for (index = 0; index < ObjectPtrTracker.Count(); index++) {
-			if (!skips || !Holder_Cannot_Name(Object_Holder_Rtti(index), removed)) {
+		bool const all_sorted = Sort_New_Object_Holders();
+		if (checked && all_sorted) {
+			Check_Few_Object_Holders();
+		}
+		// The removal of a bullet or a particle that no numerous kind of holder can name walks the short list.
+		bool const few_only = all_sorted && !checked && !anim_names && !interceptable && (removed == RTTI_BULLET || removed == RTTI_PARTICLE);
+		if (few_only) {
+			unsigned const changes = ObjectHolderChanges;
+			for (std::size_t few = 0; few < FewObjectHolders.size(); few++) {
+				FewHolder const & entry = FewObjectHolders[few];
+				if (only_system == NULL || entry.Rtti != RTTI_PARTICLESYSTEM || entry.Holder == only_system) {
+					visits++;
+					entry.Holder->Detach(target, all);
+				}
+			}
+			if (changes != ObjectHolderChanges) {
+				DebugString("DETACH holders changed during the removal of rtti %d, frame %d\n", (int)removed, Frame);
+			}
+		}
+		for (index = 0; !few_only && index < ObjectPtrTracker.Count(); index++) {
+			RTTIType const holder_rtti = Object_Holder_Rtti(index);
+			bool const other_system = only_system != NULL && holder_rtti == RTTI_PARTICLESYSTEM && ObjectPtrTracker[index] != only_system;
+			if (!other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names)) {
 				visits++;
 				ObjectPtrTracker[index]->Detach(target, all);
 			} else if (checked) {

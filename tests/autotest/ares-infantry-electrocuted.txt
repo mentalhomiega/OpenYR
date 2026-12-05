@@ -1,0 +1,12 @@
+; InfantryElectrocuted (Ares) with the overlay ares-infantry-electrocuted.ini. A GI (GGI) kills a Conscript (E2) with the Electric
+; warhead (InfDeath=5). Expected: the `liveanims` line two frames after the hit lists one FIRE3 animation at the Conscript's cell.
+; Without the overlay's InfantryElectrocuted the animation listed is the second of [Animations] (ELECTRO).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-infantry-electrocuted.txt -Seconds 60 -Filter "AUTOTEST   (liveanim|hit)|Exception"
+5 view 66 70
+6 reveal
+10 rules ares-infantry-electrocuted.ini
+12 own GGI 56 70
+12 own E2 62 68
+30 hit E2:Electric@GGI 400
+32 liveanims
+40 quit

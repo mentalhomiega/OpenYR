@@ -238,6 +238,33 @@ class AudioCheckTest(unittest.TestCase):
         self.assertIsNone(audio_check.parse_line('Speech: request EVA_UnitReady'))
 
 
+class MixCountTest(unittest.TestCase):
+
+    def test_mix_counts(self):
+        lines = [
+            'f=0 ms=0 pos=0 capture start rate=48000 channels=2 tick=1/45',
+            'f=10 ms=200 pos=9600 sfx request name=Boom group=sfx level=1.000 pan=0',
+            'f=10 ms=200 pos=9600 event started h=1 type=Boom group=sfx prio=50 level=1.0 gain=1.0 pan=0 pitch=1 voice=0 by=0 sounds=boom loop=0-1 cycles=1',
+            'f=11 ms=220 pos=10560 sfx request name=Reply group=unitvoice level=1.000 pan=0',
+            'f=11 ms=220 pos=10560 event refused-budget h=2 type=Reply group=unitvoice prio=50 level=1.0 gain=1.0 pan=0 pitch=1 voice=-1 by=0 sounds="" loop=0-0 cycles=0',
+            'f=50 ms=1100 pos=52800 event cut-budget h=1 type=Boom group=sfx prio=50 level=1.0 gain=1.0 pan=0 pitch=1 voice=0 by=3 sounds="" loop=0-0 cycles=0',
+            'f=50 ms=1100 pos=52800 eva start line=EVA_UnitReady',
+            'f=45 ms=1000 pos=48000 mix second n=0 mode=classic voices=3 peak=1.500 over=480 out=1.500 shaped=480 gain=1.000 samples=96000',
+            'f=90 ms=2000 pos=96000 mix total n=2 mode=classic voices=3 peak=1.500 over=480 out=1.500 shaped=480 gain=1.000 samples=192000',
+        ]
+        counts = audio_check.mix_counts([audio_check.parse_line(line) for line in lines])
+        self.assertEqual(counts['seconds'][0]['started_sfx'], 1)
+        self.assertEqual(counts['seconds'][0]['refused_unitvoice'], 1)
+        self.assertEqual(counts['seconds'][1]['cut_sfx'], 1)
+        self.assertEqual(counts['total']['eva_started'], 1)
+        self.assertEqual(counts['total']['reasons'], {'unitvoice refused-budget': 1, 'sfx cut-budget': 1})
+        self.assertEqual(counts['levels'][0]['peak'], 1.5)
+        self.assertEqual(counts['summary']['mode'], 'classic')
+        report = audio_check.format_mix_report(counts)
+        self.assertIn('unitvoice  asked     1  started     0  refused     1', report)
+        self.assertIn('0.25% of samples over 0.9', report)
+
+
 class FallbackTest(unittest.TestCase):
 
     def test_match_without_numpy(self):

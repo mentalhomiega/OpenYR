@@ -1,4 +1,34 @@
-# Settings registry
+# Settings
+
+Settings are in the options screens (Settings in the modern menu style): the tabs Game, Display, Graphics, Audio, Keyboard, Accessibility, Performance and Mods. They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the mod list is described in [LAUNCHER.md](LAUNCHER.md#the-mod-picker).
+
+## Settings a player looks for
+
+| Setting | Tab | Key | Default |
+|---|---|---|---|
+| Show power and harvester counters | Game | `[Options] ShowSidebarCounters` | off |
+| Separate tab for support powers | Game | `[Options] SupportPowersTab` | on |
+| Record replays | Game | `[Options] RecordReplays` | off |
+| Debug mode (for testing) | Game | `[Options] DebugMode` | off |
+| Modern in-game interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
+| Classic menu art | Graphics | `[Options] MenuStyle` (`Modern` or `Classic`) | Modern |
+| Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
+| Zoom out to a 4K view | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
+| Show airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |
+| Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
+| Modern sound mix | Audio | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
+| Lower effects under speech | Audio | `[Audio] DuckEffects` | on |
+| Render on a separate thread, Use the fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
+
+- Show power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
+- Separate tab for support powers lists superweapons and support powers on a tab of their own beside the other build tabs. It applies to the modern interface only. A mod sets it for every player with `[Sidebar] SupportPowersTab=` in its rules or `UIMD.INI`, as [the manual](../manual/content/keys/supportpowerstab--ui-controls.md) describes. The tab has a command that shows it, `SupportPowersTab`, with no default key.
+- Zoom out to a 4K view sets the furthest the mouse wheel zooms out. By default that is the view the original game shows at 2560x1440. With the setting on it is the view at 3840x2160, and no setting goes further. Debug mode lifts the limit in a single-player game, and scripted mission cameras are not limited.
+- Show airstrike recharge keeps a steady laser line from a designator such as Boris to a target its recharging airstrike refuses, and shows "Charging..." in the messages. A mod or map can force it with `[AudioVisual] AirstrikeRechargeCue=`, as [the manual](../manual/content/keys/airstrikerechargecue--global-rules.md) describes.
+- Motion smoothing Off draws one picture for each game frame, as the original does; the other values draw extra pictures between frames to show movement smoothly. Gameplay is the same.
+- Modern sound mix keeps a busy battle from distorting: a limiter turns the whole mix down where it would pass -1 dBFS, up to 48 sound effects play at once, and unit replies have 12 voices that effects cannot take. Classic mixes as before, with [`Channels=`](../manual/content/keys/channels--sounds.md) voices shared by effects and replies and the loudest peaks bent. Lower effects under speech turns the effects down by about 4 dB while EVA or a unit's reply speaks. A mod sets either for every player with `SoundMix=` or `DuckEffects=` in `[General]` of its sound file, and the page then greys the switch.
+- A mod can name its own music archive with `[Archives] Theme=` in its `mod.ini`; the manual's [mod.ini page](../manual/content/formats/mod-ini.md) describes it.
+
+## The registry
 
 Each converted client setting is one table entry in `code/optionsettings.cpp`. From that entry the
 engine reads and writes the `RA2MD.INI` key, builds its row on a settings page and greys the row.
@@ -30,6 +60,7 @@ The fields are:
 | `.Condition` | A reason for greying that is not a setting, such as `SettingCondition::MODERN_INTERFACE`. The page answers it. |
 | `.NeedsRestart` | Adds "Applies at the next start." to the tip. |
 | `.SwitchOn` | Shows a `.Names` setting as a switch: ticking it picks this value, unless the page opened on another non-off value. |
+| `.Off` | The value a `.SwitchOn` switch gives when it is cleared, for a setting whose default is the switched-on value. |
 | `.Unit` | The text after a slider's number, such as `%`. |
 | `.ZeroText` | The text a slider shows in place of its number and unit at 0, such as `Auto`. |
 | `.BeforeRenderer` | Also reads the key at startup before the renderer starts, for a setting the renderer needs at its start. |
@@ -151,5 +182,12 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted so far
 
-The `[Video]` GPU group (`GpuRender` and the six GPU voxel keys), `SteadyVoxelPlacement`, `ShadowStacking`, `RenderThread`, `FastestGpu`, `PerfOverlay` and `ZoomOutView`, and the two `[Options]` path search keys `ParallelPaths` and `PathThreads`. `ClassicGameSpeeds` is declared with no row: the game controls dialog shows its switch beside the speed slider, and it changes only the frame length of a solo game. `RenderThread`, `FastestGpu` and the path search keys are the rows of the Performance page. `ZoomOutView` (`Original` or `4K`) is the Zoom out to a 4K view switch on the Graphics page: it sets the most map the player's zoom shows, 2560x1440 or 3840x2160 map pixels, and a value the file holds that is not one of the two reads as `Original`, so no setting widens the zoom past 4K. `DebugMode=yes` lifts the limit in a single-player game; scripted scenes are not held to it (docs/PERFORMANCE.md, Zoom changes). `HudFramework`, `HudSeparateParts` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the second and third need the first. The page shows the third as the HUD size buttons. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` are declared without rows, since the Display page shows them with its own. `.Names` and `.Number`
-cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix` and `DuckEffects`. The preset choice `GraphicsQuality` is declared too, with no key.
+
+- `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `StockArtFixes` and `ClassicGameSpeeds` have no row. The game controls dialog shows the `ClassicGameSpeeds` switch beside the speed slider, and it changes only the frame length of a solo game. `StockArtFixes` is read from the settings file only, at the next start.
+- `RenderThread` and `FastestGpu` are rows of the Performance page, as are the path search keys `ParallelPaths` and `PathThreads`.
+- `ZoomOutView` is the Zoom out to a 4K view switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
+- `ShowSidebarCounters` and `SupportPowersTab` are written by hand in `OptionsClass::Load_Settings`, and their rows are in the game controls dialog (`ui/gamectrl.rml`). The classic menu style's options page (`ui/classicopt.rml`) has the counters row too, and no support powers row because the classic sidebar has no fifth tab.
+- `HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the others need `HudFramework`. The page shows `HudScale` as the HUD size buttons. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` have no row here, since the Display page shows them with its own.
+
+`.Names` and `.Number` cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.

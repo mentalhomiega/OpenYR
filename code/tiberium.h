@@ -25,6 +25,7 @@
 
 class CCINIClass;
 class OverlayTypeClass;
+class WarheadTypeClass;
 class AnimTypeClass;
 
 
@@ -129,6 +130,28 @@ class TiberiumClass : public AbstractTypeClass
 		 * of them is picked at random and drawn in the tiberium's own color.
 		 */
 		TypeList<AnimTypeClass const *> Debris;
+
+		// Debris.Chance (Ares): the percent chance that a chain reaction in a cell of this tiberium throws off debris.
+		int DebrisChance;
+
+		// ExplosionDamage (Ares): the damage a chain reaction does in a cell of this tiberium, below 0 for [CombatDamage]
+		// TiberiumExplosionDamage.
+		int ExplosionDamage;
+
+		// ExplosionWarhead (Ares): the warhead of that blast, NULL for [CombatDamage] C4Warhead.
+		WarheadTypeClass const * ExplosionWarhead;
+
+		// Damage and Warhead (Ares): the hurt to an object entering a cell of this tiberium, below 0 for a tenth of the Power,
+		// and its warhead, NULL for [CombatDamage] C4Warhead.
+		int ContactDamage;
+		WarheadTypeClass const * ContactWarhead;
+
+		// Heal.Delay, Heal.Step, Heal.IStep and Heal.UStep (Ares): the minutes between heal steps on this tiberium and the
+		// hitpoints an aircraft, an infantryman and a vehicle mend a step; each below 0 for the [General] value.
+		double HealDelay;
+		int HealStep;
+		int HealIStep;
+		int HealUStep;
 
 		/*
 		 * This points to the first of the run of overlay types that this tiberium is drawn

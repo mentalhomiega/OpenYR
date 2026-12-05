@@ -122,7 +122,12 @@ class MapClass: public GScreenClass
 		*/
 		void Fresh_Map(void);
 		void Sight_From(Coord const & coord, int sightrange, HouseClass * house, bool incremental=false, bool=false, bool=false, bool=true);
-		bool In_Radar(Cell const & cell) const;
+		bool In_Radar(Cell const & cell) const
+		{
+			int const x = cell.X;
+			int const y = cell.Y;
+			return(x + y > PlayRect.Width && x - y < PlayRect.Width && y - x < PlayRect.Width && x + y <= PlayRect.Width + 2 * PlayRect.Height);
+		}
 		bool In_Radar(Coord const & coord) const;
 		void Place_Down(Cell const & cell, ObjectClass * object);
 		void Pick_Up(Cell const & cell, ObjectClass * object);
@@ -618,5 +623,38 @@ void Remember_Off_Map_Cell_Location(void);
 void Reset_Off_Map_Cell_Location(void);
 void Serialize_Off_Map_Cell_Location(SaveStreamClass & stream);
 Cell Off_Map_Cell_Logic_Location(void);
+
+// Cell occupancy filter for area scans. A clear bit means the map holds a cell at that location and the
+// cell has no occupier on the ground or on a bridge. A set bit says nothing: the cell must be read.
+// Any code that fills or removes a slot of Map.Array, or copies one cell over another, must call
+// Invalidate_Cell_Occupancy. OPENYR_OCCUPANCY_CHECK=1 reads every cell a scan skips and logs
+// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied.
+extern unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
+extern bool IsCellOccupancyStale;
+extern bool IsCellOccupancyChecked;
+
+inline void Invalidate_Cell_Occupancy(void)
+{
+	IsCellOccupancyStale = true;
+}
+
+inline void Note_Cell_Occupied(Cell const & cell)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL) {
+		CellOccupancyBits[slot >> 5] |= 1u << (slot & 31);
+	}
+}
+
+// Call Refresh_Cell_Occupancy before the first test of a scan.
+inline bool Cell_May_Be_Occupied(Cell const & cell)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	return(slot >= MAP_CELL_TOTAL || (CellOccupancyBits[slot >> 5] & (1u << (slot & 31))) != 0);
+}
+
+void Refresh_Cell_Occupancy(void);
+void Note_Cell_Read_Empty(Cell const & cell);
+void Check_Cell_Skipped_Empty(Cell const & cell);
 
 extern int MZonePassability[MZONE_COUNT][PASSABLE_COUNT];

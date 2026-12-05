@@ -1,0 +1,17 @@
+; DockUnloadCell and DockUnloadFacing (Ares) with the ares-dock-unload mod, set up as harvester-dock-cell.txt: a full harvester (HARV)
+; is sent into a GAREFN at 70,22. Expected: the where lines at 580 and 620 name cell 73,24, one cell south of the stock unload cell
+; 73,23, and `animlog HARV` at 620 shows the body facing south; the "Harvester: frame" docks line follows.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-dock-unload.txt -Mods tests/autotest/ares-dock-unload -Seconds 120 -Filter "AUTOTEST   (where|animlog)|Harvester: frame"
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAREFN 70 22
+303 own HARV 66 25
+310 load HARV
+320 enter HARV 70 22
+580 where HARV
+620 where HARV
+620 animlog HARV
+700 where HARV
+750 quit

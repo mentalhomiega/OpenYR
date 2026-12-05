@@ -12,6 +12,12 @@
 #include "rgb.h"
 #include "vector.h"
 
+class HouseClass;
+class WeaponTypeClass;
+
+// The colour of a weapon's radiation beam: the house's laser colour with Beam.IsHouseColor, else Beam.Color, else `fallback`.
+RGBClass Rad_Beam_Color(WeaponTypeClass const * weapon, HouseClass const * house, RGBClass const & fallback);
+
 
 /*
  * The wavy beam an IsRadBeam weapon draws from its muzzle to its target, as gamemd's RadBeam

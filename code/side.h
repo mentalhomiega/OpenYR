@@ -163,6 +163,18 @@ class SideClass : public AbstractTypeClass
 		std::string LoadingTheme;
 
 		/*
+		 * The pictures of the superweapon sidebar (SuperWeaponSidebar.OnPCX, .OffPCX, .TopPCX, .CenterPCX
+		 * and .BottomPCX of the side's own section): the toggle button when the column is shown and when it
+		 * is hidden, and the top, repeated middle and bottom of each column's backing. An empty name leaves
+		 * that part out.
+		 */
+		std::string SuperBarOnPCX;
+		std::string SuperBarOffPCX;
+		std::string SuperBarTopPCX;
+		std::string SuperBarCenterPCX;
+		std::string SuperBarBottomPCX;
+
+		/*
 		 * The score screens' art and music from the side's own section. An empty name leaves the
 		 * side's stock art, or the SCORE theme.
 		 */
@@ -174,4 +186,17 @@ class SideClass : public AbstractTypeClass
 		std::string CampaignScoreBackground;
 		std::string CampaignScoreAnimation;
 		std::string CampaignScorePalette;
+		std::string CampaignScoreTransition;
+		std::string CampaignScoreUnderParTheme;
+		std::string CampaignScoreOverParTheme;
+
+		// The banner shown over the tactical view when a mission or match is won or lost (Ares GraphicalText.Image and
+		// GraphicalText.Palette). An empty name leaves GRFXTXT.SHP and GRFXTXT.PAL.
+		std::string GraphicalTextImage;
+		std::string GraphicalTextPalette;
+
+		// The base defenses a computer player of this side plans and its per-difficulty limit on them, or empty for the
+		// [AI] and [General] lists of the side's place in [Sides] (Ares AI.BaseDefenses, AI.BaseDefenseCounts).
+		TypeList<BuildingTypeClass const *> AIBaseDefenses;
+		TypeList<int> AIBaseDefenseCounts;
 };

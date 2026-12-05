@@ -255,11 +255,10 @@ Selection follows the sensing rule. When an object of a house the player does no
 The local player's radar asks these questions in order and uses the first answer that applies:
 
 1. Is it `Invisible=yes`, sinking, no longer alive, or in limbo? Then it is never plotted, for any house.
-2. Is it [`RadarVisible=yes`](/keys/radarvisible/) and outside the shroud? Then it is plotted.
-3. Does it belong to a house under the local player's control? Then it is plotted once the player has discovered it.
-4. Is the cell under its centre outside the playable area that [`LocalSize`](/keys/localsize/) declares? Then it is not plotted.
-5. Is it in plain view? It is plotted when all of these hold: it is not fogged, not hidden, not under shroud, not more than 20 leptons below ground level, and it does not hold the `RADAR_INVISIBLE` [veteran ability](/systems/veterancy/#abilities).
-6. Otherwise, it is plotted only while the player senses its cell.
+2. Does it belong to a house under the local player's control? Then it is plotted once the player has discovered it.
+3. Is the cell under its centre outside the playable area that [`LocalSize`](/keys/localsize/) declares? Then it is not plotted.
+4. Is it in plain view? It is plotted when all of these hold: it is not fogged, not hidden, not under shroud, not more than 20 leptons below ground level, and it does not hold the `RADAR_INVISIBLE` [veteran ability](/systems/veterancy/#abilities).
+5. Otherwise, it is plotted only while the player senses its cell.
 
 When an object reaches the last step and the player does not consider its house allied, it counts as a detection, unless any of these is true of it:
 
@@ -268,18 +267,21 @@ When an object reaches the last step and the player does not consider its house 
 
 A player who has been given the whole map senses every cell, and never counts an object as a detection. The [observers and coach mode](/systems/observers/) page covers who that is.
 
-A detection raises an enemy-sensed [radar event](/reference/enums/radar-event/) at the object's cell. No announcer line plays with it. An object traveling through a tunnel raises no event. A detection within the suppression distance of an enemy-sensed event already on the radar raises no event.
+A detection raises an enemy-sensed [radar event](/reference/enums/radar-event/) at the object's cell. No announcer line plays with it, except under Ares rules: a detection that raises an event then also plays `EVA_CloakedUnitDetected`, or `EVA_SubterraneanUnitDetected` for an underground object. [`StealthSpeakDelay`](/keys/stealthspeakdelay/) and [`SubterraneanSpeakDelay`](/keys/subterraneanspeakdelay/) set how long each line waits before it can play again. The stock announcer file has neither line, so a mod must add them. [`SensorArray.Warn=no`](/keys/sensorarray.warn/) on the object's type raises neither the event nor the line. An object traveling through a tunnel raises no event. A detection within the suppression distance of an enemy-sensed event already on the radar raises no event.
 
 A structure goes through the same questions, with these differences. Step 1 does not ask whether it is sinking or alive. The hidden test in step 4 also fails at its fifteenth translucency level, and the height and ability tests do not apply. A detected structure is always of the hidden kind, never the underground one.
 
-A plotted object is drawn only where the shroud allows. In a cell under the local player's shroud, a blip is drawn only for an object whose house the local player controls. Any other object there, including one that is sensed or detected, leaves the pixel black. Objects in cells outside the shroud are drawn as the questions above decide.
+A plotted object is drawn only where the shroud allows. In a cell under the local player's shroud, a blip is drawn only for an object whose house the local player controls. Any other object there, including one that is sensed or detected, leaves the pixel black. Two more kinds of plotted object never draw a blip:
+
+- a [`RadarInvisible=yes`](/keys/radarinvisible/) object of a house the local player is not allied with;
+- an [`Insignificant=yes`](/keys/insignificant/) object of a [`MultiplayPassive`](/keys/multiplaypassive/) house, unless its type is [`RadarVisible=yes`](/keys/radarvisible/).
+
+When several objects share a radar pixel, the first one that may be drawn there gets the blip.
 
 ### Radius rings
 
 A selected cloak generator or sensor array of a [`HasRadialIndicator=yes`](/keys/hasradialindicator/) type draws a ring sized from `CloakRadiusInCells`, showing how far its field reaches. The ring appears while the structure has power and only for the player who owns it, in that player's color. [The key's page](/keys/hasradialindicator/) covers the ring's size and look, and the other kinds of structure that draw one.
 
 ## Parsed settings without effect
-
-[`RadarInvisible`](/keys/radarinvisible/) has no effect. To keep an object off the radar while leaving it on the map, grant the `RADAR_INVISIBLE` veteran ability through [`VeteranAbilities`](/keys/veteranabilities/) or [`EliteAbilities`](/keys/eliteabilities/).
 
 [`IsMobileStealth=yes`](/keys/ismobilestealth/) does not make anything cloak. It marks a structure as the deployed form of a vehicle, like the sensor array and the other deployers, and has no other effect.

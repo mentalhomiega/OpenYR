@@ -293,6 +293,13 @@ class BuildingClass : public TechnoClass
 		Coord PrismTargetCoord;
 		int SupportingPrisms;
 
+		// The DamageAdd and SupportModifier totals of the Ares prism network gathered for this tower's shot.
+		int PrismDamageAdd;
+		double PrismModifierSum;
+
+		// The pixels the tower's next prism beam gains from PrismForwarding.Intensity.
+		int PrismBeamBoost;
+
 		/*
 		 * The steps by which a Bunker=yes structure takes a vehicle in, in the order they run, as
 		 * gamemd's TankBunkerState (BuildingClass::UpdateBunker, 0x458E50) keeps them. Idle waits for the
@@ -321,9 +328,14 @@ class BuildingClass : public TechnoClass
 
 		int Overpowerer_Count(void) const;
 
-		void Start_Delayed_Fire(PrismStageType stage);
+		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);
 		bool Prism_Charge(int weapon);
 		void Prism_AI(void);
+		bool Uses_Ares_Prism(void) const;
+		PrismRoleType Prism_Role(void) const;
+		bool Is_Prism_Firer(void) const;
+		void Ares_Prism_Charge(int weapon);
+		void Ares_Prism_Support(void);
 		bool IsCharged;
 
 		/*
@@ -472,6 +484,9 @@ class BuildingClass : public TechnoClass
 		int ProduceCashShownPending;
 		int ProduceCashShownFrame;
 
+		// DisplayIncome text state (Phobos): credits earned since the last text. Display only, so not saved.
+		int IncomePending;
+
 		// Set when the building changes owner. Until then a NeedsEngineer building is offline and pays no cash.
 		bool HasEngineer;
 
@@ -480,7 +495,7 @@ class BuildingClass : public TechnoClass
 		// MultiplayPassive country. Kept as a number so that the saved layout stays one byte.
 		signed char InitialOwnerID;
 
-		// The item a tech secret lab drew when the game started; null for a lab placed later.
+		// The item a tech secret lab drew when the game started, or under Ares rules when a playing country took it; null for none.
 		TechnoTypeClass const * SecretProduct;
 
 		/*---------------------------------------------------------------------
@@ -562,6 +577,9 @@ class BuildingClass : public TechnoClass
 		virtual Coord Target_Coord(void) const override;
 		virtual Coord Docking_Coord(void) const override;
 		Coord Docking_Coord_For(RadioClass const * docker) const;
+		// The foundation cell a harvester drives to before it backs in to unload, and the facing it backs in with.
+		Cell Dock_Unload_Cell(void) const;
+		DirType Dock_Unload_Dir(void) const;
 		virtual Coord Render_Coord(void) const override;
 		virtual Coord Center_Coord(void) const override;
 		virtual Coord Destination_Coord(void) const override;
@@ -603,6 +621,7 @@ class BuildingClass : public TechnoClass
 		void Draw_Defence_Range(void) const;
 		virtual void Draw_Wrench_Icon(Rect const & cliprect) const override;
 		bool Is_Wrench_Shown_To(HouseClass const * viewer) const;
+		bool Is_Radial_Indicator_Shown(void) const;
 		void Draw_Overlays(Point2D const & point, Rect const & cliprect) const;
 		void Begin_Mode(BStateType bstate);
 		virtual void Draw_Extras(Point2D &point, Rect &rect);
@@ -660,6 +679,10 @@ class BuildingClass : public TechnoClass
 		void Update_Gattling_Spin(void);
 		bool Trigger_C4_Timeout(void);
 		void Show_Produced_Cash(int amount);
+
+		// DisplayIncome (Phobos): adds credits this structure earned, or lost to a spy, to the next income text.
+		void Note_Income(int amount) {IncomePending += amount;}
+		void Show_Income(void);
 		TechnoTypeClass const * Secret_Item(void) const;
 		void Animation_AI(void);
 		virtual bool Revealed(HouseClass * house) override;
@@ -671,6 +694,7 @@ class BuildingClass : public TechnoClass
 		virtual void Cloaking_AI(bool fast) override;
 		virtual void Assign_Target(AbstractClass * target) override;
 		void After_Destruction(Cell const & crate_cell);
+		void Leave_Rubble_Structure(void);
 		virtual void Do_Destruction(TechnoClass * last_contact, TechnoClass * source, bool forced, Cell const * offset);
 		virtual bool Toggle_Primary(void);
 		virtual bool Set_Owning_House(HouseClass * newowner, bool announce) override;
@@ -686,16 +710,25 @@ class BuildingClass : public TechnoClass
 		bool Can_Be_Occupied_By(InfantryClass const * infantry) const;
 		bool Can_Occupy_Fire(void) const;
 		void Occupy(InfantryClass * infantry);
-		void Eject_Occupants(bool const keep_unplaced = false);
+		void Eject_Occupants(bool const keep_unplaced = false, bool const hunt = false);
 		void Kill_Occupants(TechnoClass * assaulter);
 		bool Pass_Damage_To_Occupant(int damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass * sourcehouse);
 		void Grind(FootClass * object);
 		bool Can_Absorb(FootClass const * object) const;
+		bool Has_Absorb_Room(FootClass const * object) const;
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
+		bool Release_Absorbed(void);
 		bool Takes_Walk_Ins(FootClass const * object) const;
-		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Cargo.How_Many() > 0);}
+		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
+
+		// What this absorber holds: its own cargo, or for a tunnel entrance its owner's hold in the network.
+		bool Shows_Storage_Pips(void) const;
+		CargoClass & Held_Cargo(void);
+		CargoClass const & Held_Cargo(void) const;
+		void Release_Tunnel_On_Loss(TechnoClass * source, bool sold);
 		bool Can_Bunker(FootClass const * object) const;
+		static bool Is_Bunkerable(FootClass const * object);
 		bool Blocks_Cell(CellClass const * cell) const;
 		void Update_Bunker(void);
 		void Bunker_Down(void);
@@ -814,6 +847,7 @@ class BuildingClass : public TechnoClass
 		bool Is_Damaged_Art(void) const;
 		std::vector<InfantryClass *> Take_Occupants(void);
 		bool Place_Beside_Structure(FootClass * who, SpeedType speed, bool keep_unplaced);
+		Cell Occupant_Exit_Cell(InfantryClass const * walker, bool keep_unplaced) const;
 		struct CapturedDocker {
 			TechnoClass * object;
 			bool tethered;
@@ -830,6 +864,7 @@ class BuildingClass : public TechnoClass
 		void Cancel_Placement_If_Yard_Lost(HouseClass * oldowner);
 		void Take_Over_Production(HouseClass * oldowner, bool capture);
 		void Join_Yard_And_Lab_Lists(HouseClass * newowner);
+
 		void Refresh_Factory_Lists(HouseClass * oldowner, HouseClass * newowner);
 		void Welcome_Captured_Dockers(std::vector<CapturedDocker> const & dockers);
 

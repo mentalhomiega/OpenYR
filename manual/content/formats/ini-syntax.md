@@ -41,6 +41,18 @@ A replaced key moves to the end of its section. This changes its position in a s
 
 A repeat within one file is written to the debug log with the file, section and key. The log does not show a value that a later file replaces, so check the later files to find which one set a value.
 
+## Adding to a list
+
+A line `+= value` adds the value to the end of its section, as in Ares, so a file can add types to a list such as `[VehicleTypes]` without knowing the keys the list already uses:
+
+```ini
+[VehicleTypes]
++=MYTANK
++=MYWALKER
+```
+
+Each such line gets a key of its own, `+1`, `+2` and so on, so it never replaces another entry and is not reported as a repeat. The entries keep the order they are read in, and a later file's `+=` lines come after the earlier ones.
+
 ## Including other files
 
 A section named `[#include]` lists files to read after the file that holds it, as in Ares. Each entry's value is a file name, and the key is ignored:

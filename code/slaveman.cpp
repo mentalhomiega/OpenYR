@@ -17,6 +17,7 @@
 #include "builtype.h"
 #include "cell.h"
 #include "dbgprint.h"
+#include "economyrules.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -52,17 +53,18 @@ void For_Each_Ring_Offset(int ring, Visit visit)
 	}
 }
 
-// The house that takes freed slaves when nothing killed their miner: the first house whose side is
-// Civilian, as gamemd's SlaveManagerClass::Killed picks it (0x6B0AE0).
-HouseClass * Neutral_House(void)
+// Shows what a returned slave paid as DisplayIncome text: over a deployed miner as that structure's income, and over a
+// mobile one by the DisplayIncome of the structure it deploys into and the [AudioVisual] houses (Phobos).
+void Show_Slave_Income(TechnoClass * miner, int amount)
 {
-	SideType civilian = SideClass::From_Name("Civilian");
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->Class->Side == civilian) {
-			return(Houses[index]);
+	if (BuildingClass * const building = miner->As_BuildingClass()) {
+		building->Note_Income(amount);
+	} else if (miner->RTTI == RTTI_UNIT) {
+		BuildingTypeClass const * const into = static_cast<UnitClass *>(miner)->Class->DeploysInto;
+		if (into != NULL && into->DisplayIncome.Shown(Rule->DisplayIncome.Shown(false))) {
+			Add_Flying_Money(amount, miner, miner->House, Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL), miner->Center_Coord());
 		}
 	}
-	return(NULL);
 }
 
 }
@@ -175,6 +177,7 @@ void SlaveManagerClass::Unload(NodeType & node)
 {
 	InfantryClass * slave = node.Slave;
 	int total = 0;
+	int const available_before = Owner->House->Available_Money();
 	for (int slot = slave->Storage.First_Used_Slot(); slot != -1; slot = slave->Storage.First_Used_Slot()) {
 		int const amount = slave->Storage.Decrease_Amount(slave->Storage.Get_Total_Amount(), slot);
 		if (amount <= 0) {
@@ -184,6 +187,7 @@ void SlaveManagerClass::Unload(NodeType & node)
 		Owner->House->Purified(amount, (TiberiumType)slot);
 		total += amount;
 	}
+	Show_Slave_Income(Owner, Owner->House->Available_Money() - available_before);
 	if (total > 0) {
 		DebugString("Slave: %s unloads %d ore at %s\n", slave->Class->Name(), total, Owner->TClass->Name());
 	}
@@ -282,7 +286,7 @@ void SlaveManagerClass::Node_Scanning(NodeType & node, bool working)
 		return;
 	}
 	InfantryClass * slave = node.Slave;
-	Cell const ore = slave->Storage.Get_Total_Amount() >= slave->Class->Capacity ? CELL_NONE : slave->Search_For_Tiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W);
+	Cell const ore = slave->Storage.Get_Total_Amount() >= slave->Class->Capacity ? CELL_NONE : slave->Search_For_Tiberium(EconomyRules::Harvester_Cells(slave->Class->HarvesterShortScan, Rule->SlaveMinerSlaveScan));
 	if (ore == CELL_NONE) {
 		Send_Home(node);
 	} else {
@@ -486,7 +490,12 @@ Cell SlaveManagerClass::Deploy_Cell(Cell ore) const
 /// </summary>
 bool SlaveManagerClass::Should_Wake_Up(void) const
 {
-	if (Owner == NULL || Owner->RTTI != RTTI_UNIT || MinerStatus != MINER_IDLE || Frame - MinerTimer <= Rule->SlaveMinerKickFrameDelay) {
+	if (Owner == NULL || Owner->RTTI != RTTI_UNIT || MinerStatus != MINER_IDLE) {
+		return(false);
+	}
+	// Harvester.KickDelay (Ares): the vehicle type's own delay, where -1 leaves the miner to its player.
+	UnitTypeClass const * type = static_cast<UnitClass const *>(Owner)->Class;
+	if (!EconomyRules::Kick_Due(Frame - MinerTimer, Rule->SlaveMinerKickFrameDelay, type->HasHarvesterKickDelay, type->HarvesterKickDelay)) {
 		return(false);
 	}
 	if (!Owner->House->Is_Human_Player()) {
@@ -495,7 +504,7 @@ bool SlaveManagerClass::Should_Wake_Up(void) const
 	if (Map[Owner->Get_Cell()].Land_Type() == LAND_TIBERIUM) {
 		return(true);
 	}
-	return(Find_Ore(Rule->SlaveMinerShortScan / CELL_LEPTON_W) != CELL_NONE);
+	return(Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterShortScan, Rule->SlaveMinerShortScan)) != CELL_NONE);
 }
 
 
@@ -563,7 +572,7 @@ void SlaveManagerClass::Miner_Seeking(void)
 		MinerStatus = MINER_MOVING;
 		return;
 	}
-	Cell const ore = Find_Ore(Rule->SlaveMinerLongScan / CELL_LEPTON_W);
+	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	if (spot == CELL_NONE) {
 		Go_Idle();
@@ -644,14 +653,17 @@ void SlaveManagerClass::Miner_Working(void)
 		Go_Idle();
 		return;
 	}
-	if (Find_Ore(Rule->SlaveMinerShortScan / CELL_LEPTON_W) != CELL_NONE) {
+	if (Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterShortScan, Rule->SlaveMinerShortScan)) != CELL_NONE) {
 		Release_Slaves();
 		return;
 	}
-	Cell const ore = Find_Ore(Rule->SlaveMinerLongScan / CELL_LEPTON_W);
+	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
 	Cell const here = Dock_Cell();
-	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= Rule->SlaveMinerScanCorrection / CELL_LEPTON_W) {
+	// Harvester.ScanCorrection (Ares): the structure type's own distance that is not worth the move.
+	int const type_correction = Owner->RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(Owner)->Class->HarvesterScanCorrection : -1;
+	int const correction = EconomyRules::Harvester_Cells(type_correction, Rule->SlaveMinerScanCorrection);
+	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= correction) {
 		Release_Slaves();
 		return;
 	}
@@ -688,7 +700,7 @@ void SlaveManagerClass::All_Guard(void)
 /// </summary>
 void SlaveManagerClass::Free_All(TechnoClass * killer)
 {
-	HouseClass * house = killer != NULL ? killer->House : Neutral_House();
+	HouseClass * house = killer != NULL ? killer->House : Civilian_House();
 	bool freed = false;
 	for (NodeType & node : Nodes) {
 		InfantryClass * slave = node.Slave;

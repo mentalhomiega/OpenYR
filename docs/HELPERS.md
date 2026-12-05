@@ -34,6 +34,7 @@ needs them.
 | `Read_File_Bytes(file, bytes)` | `data.h` | Reads a whole `FileClass` (a mix member, a search-path file or a `RawFileClass`). Returns false, with `bytes` empty, for a missing, empty or short read. |
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |
+| `PeerCheck::Network_Build(packed, arch)`, `PeerCheck::Describe_Build(build)` | `peercheck.h` | The build number network peers compare (version plus platform), and its text for a player, such as `0.2.0, 64-bit`. Use `Build_Number()` for this build's own. |
 | `Mod_Folder_Own_Name(folder)` | `mods.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way. |
 | `Data_Directory()`, `User_Directory()` | `gamedirs.h` | The directories as applied. Each is empty or ends in a separator. Write nothing to the data directory. |
 | `User_File_Write_Name`, `Saved_Game_Name`, `Screenshot_Name`, `Replay_Name`, `Music_Folder` | `gamedirs.h` | Where a file the game writes belongs. Do not build these paths by hand. |
@@ -50,6 +51,7 @@ needs them.
 |---|---|---|
 | `Lower(text)`, `Upper(text)` | `strutil.h` | Copies with each byte passed through `tolower` or `toupper`, so the letters changed follow the C locale. |
 | `Trim_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at either end. It points into `text`. |
+| `Force_Choice(text)`, `FORCE_NONE` | `uicontrol.h` | The value of a mod's force key such as `SupportPowersTab`: 1 for yes, 0 for no, and `FORCE_NONE` for any other value, such as `auto`, which leaves the choice to the player. |
 | `Trimmed(text, blanks)`, `TRIM_SPACE_TAB`, `TRIM_SPACE_TAB_EOL`, `TRIM_ISSPACE` | `strutil.h` | The same trim as an owned string, and the three blank sets callers pass: space and tab, those plus CR and LF, and the six bytes `isspace` accepts in the C locale. Pick the set the file format needs. |
 | `Trim_End_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at its end only. |
 | `Equals_No_Case(left, right)` | `strutil.h` | Whether two texts are equal when only ASCII letters ignore case. High-bit bytes never fold. |
@@ -82,7 +84,11 @@ needs them.
 | `Widen_Six_Bit_Palette(palette)` | `palette.h` | Widens 256 six-bit guns (0 to 63) to a `PaletteClass`. |
 | `Add_To_Palette(palette, red, green, blue)` | `scheme.h` | Adds an amount to every entry of a palette, each gun held at 255. |
 | `Tinted_Drawer(drawer, red, green, blue)` | `custompalette.h` | A cached copy of a plain drawer with colours added to its palette; the drawer's palette is recorded with `Remember_Drawer_Palette`. |
+| `Cameo_Palette_Drawer(filename)` | `custompalette.h` | The drawer for a sidebar cameo's palette file (Ares `CameoPalette`, `SidebarPalette`), or `CameoDrawer` for an empty name or a missing file. |
+| `Gpu_Blit_Order(blits, width, height)` | `gpuorder.h` | The order to draw rectangles in so that those of one state follow each other and none moves across one it touches. Use it before adding another way to group the draws of a GPU pass. |
 | `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)`, `Bytes_Are_All(values, count, value)` | `tilediff.h` | Compare a run of bytes with another, with zero or with one value 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
+| `Kept_Tables_Changed()`, `Kept_Table_Generation()`, `Kept_Copy_Needs_Compare(compared)` | `keptcopy.h` | The change count of the tables the GPU map pass keeps copies of (translators, lighting remaps, spot light shapes). Call `Kept_Tables_Changed()` where such a table is written in place or freed; a copy is compared with its table only when the count has moved ([GPU_MAP.md](GPU_MAP.md#kept-copies)). |
+| `Tile_Row_Eighths(x, width, total)`, `TILE_ROW_ALL` | `tilediff.h` | The mask of the eighths of a picture row that a run of pixels touches, as the `rows` of `TileDiffClass::Compare`, `Video_Note_Visible_Rows` and `Backend_Note_Changed_Rows` take it. A copy that names what it wrote lets the presenter compare only that part of each row. |
 
 ## Time and clocks
 
@@ -131,6 +137,7 @@ fixed-point class.
 | `Truncate_To_Single(value)` | `always.h` | Rounds a double toward zero to single precision, as gamemd's float stores do. |
 | `Parse_Nearest_Double`, `Parse_Nearest_Single`, `Snprintf_Nearest` | `numparse.h` | Number text read and written under round-to-nearest, whatever the FPU mode. |
 | `Distance(cell1, cell2)`, `Distance(coord1, coord2)` | `inline.h` | Distance in cells or leptons. Uses `Length`, so it is not gamemd-exact. |
+| `Coord::Distance_Squared(other)` | `coord.h` | The exact squared lepton distance as a `long long`, for range tests that must not round or overflow. |
 | `Cell_To_Lepton`, `Lepton_To_Cell` | `inline.h` | Cell counts and leptons. |
 | `Coord_Snap`, `Coord_Fraction`, `Coord_Whole`, `Coord_Mid` | `inline.h` | Cell centre, the offset inside the cell, the cell's corner, and the midpoint of two coordinates. |
 | `Move_Coord(start, dir, distance)`, `Move_Cell(start, dir, distance)` | `inline.h` | Moves a point along a direction. `Move_Coord` uses the gamemd sine and cosine. |
@@ -159,9 +166,14 @@ fixed-point class.
 | `Adjacent_Cell(cell_or_coord, facing)` | `inline.h` | The neighbouring cell or coordinate. Takes `FacingType` or `Dir256`. |
 | `Cell_Spread_Count(radius)`, `Cell_Spread_Offset(index)` | `combat.h` | The cells within a radius, nearest first, in gamemd's order. Walk them for area effects. |
 | `Map[cell]`, `Map.Is_Valid(cell)`, `Map.In_Radar(cell)` | `map.h` | Cell lookup, bounds test and the radar-area test. |
+| `Refresh_Cell_Occupancy()`, `Cell_May_Be_Occupied(cell)`, `Invalidate_Cell_Occupancy()` | `map.h` | Bit filter for area scans: a clear bit means the cell exists and has no occupier, so the scan need not read it. Refresh before a scan; invalidate after filling or removing a `Map.Array` slot or copying a cell. |
 | `Cell::As_Coord(z)`, `Coord::As_Cell()` | `coord.h` | Between a cell and its centre coordinate. |
 | `Map_Cell_Index(cell)`, `Map_Cell_Count()` | `astar.h` | Flat index of a cell and the cell total. |
 | `Follow_Path(cell, count, path)` | `astar.h` | The cell reached by following a move list. Tunnel moves are followed to their far mouth. |
+| `Planned_Place_Coord(place, coord)` | `planning.h` | The map position of a planned order's place, on the ground or bridge deck for a cell, where the planning overlay draws its node. False when the place names nothing. |
+| `UnitClass::Nearby_Landing_Cell(include_own)` | `unit.h` | A land cell a flying vehicle can come down on: its own cell when asked, then the eight around it; `CELL_NONE` when none fits. |
+| `Scen->Get_Waypoint_Cell(n)`, `Scen->Is_Valid_Waypoint(n)`, `Scen->Placed_Waypoints()` | `scenario.h` | A map waypoint's cell (`CELL_NONE` when not placed, for any number, including those past 701 that Phobos maps place), and the placed numbers in ascending order. Walk `Placed_Waypoints()`, not `0` to `WAYPT_COUNT`. |
+| `Waypoint_To_Name(n)`, `Waypoint_From_Name(text)` | `waypoint.h` | Between a waypoint number and its letter label (`A`, `AA`, `AAA` for 702). |
 | `Spawn_House_Waypoint(name)`, `Spawn_House_Waypoint(house, house_type_count)` | `spawnhouse.h` | Start waypoint 0 to 7 of a `Spawn1`..`Spawn8` house, or -1. A number 50 to 57 is a house type, not a position, when that many types exist. |
 | `Screen_To_View_Point`, `View_To_Screen_Point`, `Screen_To_View_Offset`, `View_To_Screen_Offset` | `viewzoom.h` | Between screen pixels and the zoomed tactical view. Do not scale by hand. |
 
@@ -174,6 +186,7 @@ fixed-point class.
 | `CargoClass::For_Each_Attached(body)` | `cargo.h` | Calls `body(object)` for each passenger. The next link is read after `body` returns, so it may change that object. |
 | `RadarTrackingClass::For_Each_Pixel(visit)` | `radar.h` | Visits each occupied radar pixel once, with the object drawn on it. |
 | `Detach_This_From_All(target, all)` | `tracker.h` | Removes every reference to `target` before it dies. Pass `all` false for a cloaking object that stays in the game. |
+| `ObjectTeardown::Is_Active()` | `tracker.h` | True while `Delete_All_Objects` runs. Skip work that walks cell occupier chains or reassigns missions when it is true. |
 | `DynamicVectorClass<T>` | `vector.h` | The growable array. `Add`, `Delete(object)`, `Delete_Index`, `Count()`, `ID(object)`, which returns -1 when absent. |
 | `TypeList<T>::Is_In_List(object)` | `typelist.h` | Membership test on a `DynamicVectorClass`. |
 | `TFind_Or_Make(name, vector)` | `findmake.h` | The type with that INI name, or a new one. `none` and `<none>` give `NULL`. |
@@ -244,6 +257,8 @@ a default and returns it when the section or entry is missing.
 | `ColorBlind_Simulation_Matrix`, `COLORBLIND_PROTANOPIA_SIMULATION_D`, `COLORBLIND_DEUTERANOPIA_SIMULATION_D` | `colourblind.h` | The simulation matrices, as float and double. |
 | `HDR_COLOUR_ADJUST_IDENTITY` | `hdrcolour.h` | The identity colour adjustment. |
 | `Weapon_Beam_Colors(weapon, house, inner, outer)` | `laser.h` | The inner and outer beam colours of a weapon. |
+| `Rad_Beam_Color(weapon, house, fallback)` | `radbeam.h` | The colour of a weapon's radiation beam: the house's laser colour with `Beam.IsHouseColor`, else `Beam.Color`, else `fallback`. |
+| `UIDialogColorsType` (`UIControls.DialogColors`), `UITextColorScope(color)` | `uicolors.h` | The Ares `Color.*` choices for dialog controls, as colours that stay unset until the UI file sets them. A scope makes the text printed while it lives take the palette entry nearest its colour. |
 | `Shape_Opacity(flags)` | `draw.h` | Opacity 0 to 255 of a translucency flag; 255 without one. |
 
 ## Surfaces and drawing
@@ -261,10 +276,20 @@ a default and returns it when the section or entry is missing.
 | `RingBuffer16` | `ringbuffer.h` | The 16-bit ring of entries that `ZBuffer` and `ABuffer` derive from: pan, fill, reset, reframe and the wrap helpers. A third buffer kept beside the tactical view derives from it and passes its clear value. |
 | `DSurface::Reframe(dx, dy, width, height)`, `RingBuffer16::Reframe(bounds, offset, keep)` | `dsurface.h`, `ringbuffer.h` | Change the size of the picture or covered area within the size the object was made for, moving the picture in place as a scroll does. False means it does not fit and nothing changed. `Surface::Get_Capacity()` is that size; planes kept beside a surface take it. |
 | `DSurface::Note_Written(rect)`, `RingBuffer16::Note_Written(rect)` | `dsurface.h`, `ringbuffer.h` | Names a rectangle of the picture a draw wrote, so the GPU map pass uploads it ([GPU_MAP.md](GPU_MAP.md#uploads)). |
+| `Note_Cell_Draw(rect)` | `tactical.h` | Names a rectangle a draw may write while `Tactical::Draw_Tiles` redraws one cell, whose draws clip to the whole view; it does nothing at other times. Call it from a draw that this redraw reaches ([GPU_MAP.md](GPU_MAP.md#uploads)). |
+| `GpuDraw_Is_Recording(surface)`, `GpuDraw_Ion_Blast(surface, dest, shifts, depth)` | `gpudraw.h` | Whether the draws into the surface are recorded for the GPU map pass, and the record of an ion blast's shockwave. A draw that writes into the locked map view records itself this way, or its pass is drawn in software. |
 | `ZBuffer::Copy_From(source, from, to)`, `ABuffer::Copy_From(source, from, to)` | `zbuffer.h`, `abuffer.h` | Copies an area of another buffer of any size to a place in this one. Depths are rewritten for this buffer's scroll bias and row. `Copy_Ring_Rows` in `ringrows.h` does the copy for both. |
 | `Draw_Shape(...)`, `Blit_Block(...)` | `draw.h` | Draw a shape or surface block with a convert table and clip window. |
+| `For_Each_Glyph_Run(bits, first, last, each)` | `bitfont.h` | Passes each run of set pixels in a range of columns of a one-bit-per-pixel row, most significant bit first, as `(start, end)`. |
+| `SidebarClass::StripClass::Draw_Special_Cameo(surface, at, spc)` | `sidebar.h` | Draws a superweapon's cameo for the local player onto any surface, with its charge clock, caption and darkening. |
+| `SidebarClass::Press_Super_Weapon(spc, right)` | `sidebar.h` | What a click on a superweapon cameo does: aim, fire, answer impatiently or leave targeting mode. Call it instead of repeating the click code. |
+| `Hud_Text_Right(stock_right)`, `Super_Bar_Text_Left(stock_left)` | `hud.h`, `superbar.h` | The right and left limits for text at the top of the view: the stock edge, or the modern build panel's left edge, or just right of the superweapon column, when that is further in. Messages and the ShowFPS counts use them. |
+| `Super_Bar_Places(layout, count, width, height)`, `Super_Bar_Hit(places, x, y)` | `superbarlayout.h` | The cameo places of the superweapon sidebar for an area, and which one a point falls on. Plain arithmetic with a contract test. |
 | `Video_Mark_Dirty()` | `video.h` | Records that the visible surface was drawn to since the last present. |
+| `Gpu_Voxel_Cull_Hidden(voxels, sizes, draws)`, `Gpu_Voxel_Cull_Holds(projection, lit, sizes)`, `Gpu_Voxel_Walk_Nears(object)` | `gpuvoxel.h` | A voxel layer's walk without the voxels its seven neighbours toward the viewer cover, and the two tests that say the culled walk draws the same picture at scale 1: the projection puts a neighbour on every pixel, and the walk runs toward the viewer ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done)). |
 | `Release_Handle(handle)` | `bgfxviews.hh` | Destroys a valid bgfx handle and resets it to invalid; an invalid handle is left alone. |
+| `Stock_Voxel_Fix(file, layer, x, y, z, voxels)`, `StockVoxel` | `stockartfixes.h`, `voxlib.h` | Removes the voxels a stock correction names from a decoded voxel layer, when the layer matches the stock one by size and hash. `VoxelLibrary::Voxel_Count(info)` counts a layer's voxels. |
+| `Voxel_Frame_Cache_Key(pose_key, frame)` | `voxelcachekey.h` | The voxel picture cache key of a body at an HVA frame, or -1 to draw it without the cache when the pose is uncacheable or the frame is 32 or later. |
 
 ## Save and load
 
@@ -287,6 +312,7 @@ a default and returns it when the section or entry is missing.
 | `UI_Fill_Stock_Colors(colors, limit)`, `UI_Stock_Color_Count()`, `UI_Stock_Color_Name(i)` | `ui/uienginehost.h` | The eight stock player colours (name, index, CSS colour) for a lobby's colour list. |
 | `UI_Fill_Multiplay_Sides(sides, current, selected)`, `UI_Multiplay_House_Count()`, `UI_Multiplay_House_At(position)` | `ui/uienginehost.h` | The houses a lobby offers (those with `IsMultiplay`), appended to a side list; `selected` receives the position of the `current` house. `At` maps a list position back to the `HouseTypes` index, or -1. |
 | `UI_Register_Color_Structs(model)` | `ui/screens/colorpick/uicolorpickview.h` | Registers the picker's preset and ramp-step structs with a document model. Returns false when RmlUi refuses either. |
+| `LoadScreenRules::Ares_Campaign_Scheme(mission_id)`, `LoadScreenRules::Yuri_Load_Scheme(has_yuri_load)` | `loadscreenrules.h` | The `[Colors]` scheme for loading screen text under Ares rules: by a campaign mission ID's `SOV`, `YUR` or `TUT` prefix, and for Yuri's side (`YuriLoad`, or `Purple` without it). |
 | `Load_Progress_Begin(text)`, `Load_Progress_Step(text, fraction)`, `Load_Progress_End()`, `LoadProgressScopeClass` | `loadprogress.h` | The loading notice with text and a bar over a long load, shown only with the modern menus. See [INGAME_UI.md](INGAME_UI.md#loading-notice). |
 | `Dirty({names...})` | `ui/rml/rmlview.h` | Marks several bound model variables changed in one call. A view with nothing to refresh needs no `Sync`. |
 | `ui/hud.rcss` | `ui/hud.rcss` | The rules every HUD document links: the text font by interface style (`hud-classic`, `hud-modern`, with `.line` for a line of text), `.frame` and `.frame-inner` for a frame in the side's colours, and `.key`, its `img` frames and `.ring` for a button with normal, pressed and disabled frames. A document sets its own placement and colours, not these. |
@@ -315,12 +341,17 @@ a default and returns it when the section or entry is missing.
 | `Sound_Effect(voc, coord, handle, group)` | `voc.h` | A sound at a map position, attenuated and panned by the view. |
 | `Unit_Voice_Effect(voc)` | `voc.h` | A unit voice response; it follows the unit-voices volume option. |
 | `Play_If_In_Range`, `Follow_Sound` | `voc.h` | Keep a placed sound going while it is in range. |
+| `PlacedSoundRetry` | `voc.h` | Like `Play_If_In_Range` for a looping placed sound, but one the mixer refused or cut at once is asked for again after 8 ticks, not every tick. |
 | `Speak(voice)`, `Speak_Eva(name)` | `vox.h` | EVA speech. |
+| `Apply_Sound_Mix()`, `Modern_Sound_Mix_In_Force()` | `voc.h` | Gives the engine the sound mix and the speech duck in force, the sound INI's `[General]` choice over the player's option; call it after changing either. |
 | `Voc_Count()`, `Voc_Type_Data(voc)` | `voc.h` | The number of sound list entries, and an entry's sound data with its sample names. |
 | `AudioTrace.Write(kind, format, ...)` | `audio/audiotrace.h` | Writes an audio test log line with the game frame and audio clock. Check `AudioTrace.Is_On()` first so a run without the log pays nothing. |
 | `Audio_Write_Wav(path, samples, frames, rate, channels)`, `AudioWavWriterClass` | `audio/audiowav.h` | Writes 16-bit PCM WAV files, whole or a block at a time. |
 | `Post_Player_Message(text, ticks)` | `playerdisplay.h` | Message in the local player's scheme. |
 | `Show_Super_Message(label, style)` | `super.h` | A string-table message for ten seconds. |
+| `Add_Flying_Text(text, coord, scheme, offset)` | `flyingtext.h` | Text that rises from a map position for about a second of game time. Display only; it is not saved. |
+| `Add_Flying_Money(amount, source, owner, houses, coord, offset)` | `flyingtext.h` | A credit change as green `+$` or red `-$` flying text for the local player. It checks shroud, a hidden source and the affected-houses list. |
+| `FlyingMoneyKeys` | `flyingtext.h` | The `<key>`, `<key>.Houses` and `<key>.Offset` keys of one credit text. `Read` loads them and `Shown`, `Allowed_Houses` and `Offset` apply a default for what a section leaves out. |
 | `Planning_Refusal(label)`, `Planning_Message(label)` | `planning.h` | Planning-mode refusal (message and scold sound, at most once a frame) and message. |
 
 ## Game actions
@@ -337,10 +368,65 @@ a default and returns it when the section or entry is missing.
 | `Team_Has_Members(team)` | `init.h` | True when a player-controlled, non-limbo object belongs to the team. |
 | `Strike_Cell_Damage(...)`, `Wide_Area_Damage(...)`, `Explosion_Damage(...)` | `combat.h` | Cell, area and blast damage. |
 | `Aim_Coord(target)`, `Beam_Coord(target)` | `object.h` | The point a projectile homes on, and the point a beam is drawn to. They differ for a cell on a bridge. |
+| `ProductionRules::Type_Or_Rule(type_value, rule_value)` | `productionrules.h` | A type's own setting, or the rules value when the type's is below 0, as the Ares per-type overrides of global keys fall back. |
+| `ProductionRules::Scaled_Plant_Bonus(bonus, multiplier)` | `productionrules.h` | A factory plant price factor with its effect scaled by `FactoryPlant.Multiplier`; 1.0 returns the factor unchanged. |
+| `ProductionRules::Base_Build_Time(cost, speed, frames_per_minute)` | `productionrules.h` | The unmodified build time in frames of an object of that cost at that `BuildSpeed`. |
+| `EconomyRules::Harvester_Cells(type_cells, rule_leptons)` | `economyrules.h` | An ore scan distance in cells: the type's `Harvester.*` key when 0 or more, else the `[General]` lepton distance cut to cells. |
+| `EconomyRules::Kick_Due(idle_frames, rule_delay, type_set, type_delay)` | `economyrules.h` | Whether an idle mobile slave miner wakes, with `Harvester.KickDelay` replacing `SlaveMinerKickFrameDelay` when written. |
+| `EconomyRules::Degrade_Amount(type_amount, power, normal, consumer)` | `economyrules.h` | The hitpoints a structure loses at each low-power wear step (Ares `Degrade.*`). |
+| `WarheadRules::Relative_Damage(percent, max_strength, strength, negative)` | `warheadrules.h` | The damage of an Ares `RelativeDamage` hit: a share of full strength when positive, of strength left when negative. |
+| `ProjectileRules::Rotating_Frame(facing, anim_length, anim_rate, game_frame)` | `projectilerules.h` | The image frame of a `Rotates=yes` projectile with Ares `AnimLength` frames for each of its 32 facings. |
+| `CampaignListRules::List_Height(size, show_summary)`, `Dialog_Height(list_height, summary_room)` | `campaignlistrules.h` | The heights of the campaign list and its dialog for Ares `CampaignListSize` and a summary under the difficulty. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
+| `Get_Affected_Targets(ini, section, entry, fallback)`, `Get_Affected_Houses(...)` | `phobostarget.h` | Read a Phobos affected-target list (`land`, `units` and so on) or affected-house list (`owner`, `enemies`, `team` and so on) as `PhobosRules` flags. |
+| `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
+| `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
+| `Get_Phobos_Flags(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a comma-separated list of names from a `PhobosRules::FlagName` table as flags, logging an unknown name. |
+| `Civilian_House()` | `house.h` | The first house of the Civilian side (Neutral in the stock rules), or NULL. |
+| `AnimClass::Make_Owner_Of_Kind(kind, invoker, killer, victim)` | `anim.h` | The house a `MakeInfantryOwner` or `CreateUnit.Owner` kind names (invoker, killer, victim, Civilian, Special, Neutral or random). |
+| `SuperWeaponTypeClass::Is_Inhibited_At(house, cell)`, `Has_Designator_At(house, cell)` | `suprtype.h` | Whether an enemy inhibitor covers the cell, and whether a designator does or none is asked for; the two tests inside `Can_Fire_At`. |
+| `SuperClass::Launch_From_Warhead(cell, real_launch, ignore_inhibitors, ignore_designators)` | `super.h` | Fires a superweapon at a cell for its house, owned or not, as `LaunchSW` does. |
+| `TechnoClass::Is_Line_Below_Ground(source, target, weapon)` | `techno.h` | The `SubjectToGround` test: whether the straight line from the predicted muzzle to the target dips below the ground. |
+| `Phobos_Cell_And_Objects_Allowed` | `phobostarget.h` | Whether a cell and every object in it pass a Phobos affected-target list, and with an owner the affected-house list, as Phobos tests the cell an AreaFire shot strikes. |
+| `Get_Int_Vector`, `Get_Percent_List`, `Get_Switch_List` | `phobostarget.h` | Read a Phobos per-item list of whole numbers, chances (`50%` or `0.5`) or switches into a `std::vector`. |
+| `PhobosRules::List_Entry(list, index, fallback)`, `Weight_Sum`, `Weighted_Index` | `phobosrules.h` | Take a per-item list's entry for an item (the last entry past the end), and pick a place by weights. |
+| `PhobosRules::Set_Or(value, fallback)` | `phobosrules.h` | Resolves a switch stored as 1 or 0 when a type sets it and -1 when it does not, such as a warhead key that defaults to a `[General]` key. |
+| `PhobosRules::FrameTimer` | `phobosrules.h` | A countdown in game frames that can be paused and resumed and is saved as two ints; a stopped timer that resumes completes at once, as Phobos timers do. |
+| `PhobosRules::Saturating_Multiply(value, factor)` | `phobosrules.h` | An int times a double, held inside the range of an int. |
+| `PhobosRules::Health_In_Threshold(ratio, minimum, maximum)` | `phobosrules.h` | Whether a health ratio is above a lower and at most an upper Phobos percentage, an object with no health left passing a lower bound of 0 or less. |
+| `PhobosRules::Shield_Amount(value, strength)` | `phobosrules.h` | The points a Phobos percentage-or-absolute amount stands for: a share of the strength for -1 to 1, else the number itself. |
+| `PhobosRules::Shield_Condition`, `Shield_Pip_Frame`, `Shield_Pip_Count`, `Shield_Border_Frame`, `Condition_Entry` | `phobosrules.h` | The colour condition of a shield, the pip frame, number of full pips and border frame of its bar, and the entry a condition picks from a green, yellow and red list. |
+| `PhobosRules::Shield_Transfer_Strength`, `Rescale_Frames` | `phobosrules.h` | A shield's strength share on a type of another strength, and a running timer's frames after its rate changes. |
+| `PhobosRules::TintRules`, `TintAmount`, `Tint_Of`, `Tint_Combine`, `Tinted_Brightness` | `phobosrules.h` | The Phobos `Tint.*` keys of a type, a tint as palette amounts and brightness, how tints combine, and the brightness after a tint. |
+| `PhobosRules::Cumulative_Anim_Index(count, increment, size)` | `phobosrules.h` | The `CumulativeAnimations` entry for a number of active instances. |
+| `Phobos_Tint(owner)`, `Phobos_Tinted_Brightness`, `Phobos_Tint_Visible`, `Phobos_Tint_Changed` | `phobosobject.h` | The tint the local player sees on an object from its shield and attached effects, the brightness after it, and the redraw a structure needs when it changes. |
+| `Warhead_Affects_House`, `Play_Random_Anim`, `Damage_Armor_Multiplier`, `Firer_Damage_Multiplier`, `Phobos_Powered_Online` | `phobosobject.h` | Phobos object helpers: whether a warhead's AffectsAllies, AffectsOwner and AffectsEnemies reach an object, a random animation from a list, an object's armor and firepower multipliers as Phobos counts them, and whether a `Powered` shield or effect works. |
+| `NamedTypeList<T>` | `namedtypes.h` | Types of one kind that a list section declares and keys name by number, held by value: find or add by name, read one name or a list, read every section, save. |
+| `Shield_Type(index)`, `Get_Shield_Type`, `Get_Shield_Type_List` | `shieldtype.h` | A Phobos shield type by number, and the readers for a `ShieldType` name or a list of them, which add a type the rules have not listed. |
+| `Create_Status_Anim(owner, type, house)`, `Remove_Status_Anim(anim)` | `attacheffect.h` | A looping animation attached to an object as a status effect, as attached effects show them, and its safe removal. `Apply_Anim_Action(anim, action)` pauses or warps it for an off-line or warped object. |
+| `Effect_Type(index)`, `Get_Effect_Type_List`, `Get_Effect_Group_List` | `effecttype.h` | A Phobos attached effect type by number, and the readers for a list of type names, which add a type the rules have not listed, or of effect group names. |
+| `Effect_Types_In_Groups(groups)` | `effecttype.h` | The numbers of the Phobos attached effect types in any of the groups, in definition order. |
+| `Effect_Requirements_Allow(rules, warhead, firer, target)` | `phoboseffect.h` | Whether a weapon's Phobos `AttachEffect.Required*` and `.Disallowed*` keys let the firer shoot at the target. `WeaponTypeClass::Allows_Target` calls it. |
+| `Forced_Weapon(techno, target)` | `forceweapon.h` | The weapon number an object's Phobos `ForceWeapon.*` keys force against the target, or -1. `What_Weapon_Should_I_Use` calls it once both weapons exist. |
+| `Leave_Transport(techno)` | `autodeath.h` | Takes a passenger out of its `Transporter`'s hold, handing the gunner's place on as an unload does, before the passenger is removed. |
+| `InfantryTypeClass::Sequence_From_Name(name)` | `infatype.h` | The infantry sequence (`DoType`) with an art sequence name such as `Walk`, or `DO_NOTHING`. |
+| `TechnoClass::FLH_Coord(flh, on_turret)` | `techno.h` | The world point at a forward, lateral, height offset from an object as drawn, turned with its turret too when asked. `Turret_Coord` adds the weapon mounting and burst side to it. |
+| `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |
+| `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |
+| `BulletClass::Detonate_Lone_Warhead(coord, target, warhead, damage, full, bright)` | `bullet.h` | Sets off a warhead alone for a projectile's firer: a full detonation bursts an Invisible projectile, otherwise it deals blast damage only. Extra warheads and Crit.Warhead use it. |
+| `Detonate_Warhead_At(coord, target, warhead, damage, firer, house, full, bright, projectile)` | `bullet.h` | The same for any firer and house, with no projectile needed; the firer may be null. |
+| `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |
+| `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
+| `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
+| `TechnoClass::Is_Culled_By(warhead, firer)` | `techno.h` | Whether a hit by a `Culling=yes` warhead from that firer culls the object; may roll the synchronized random number generator. |
+| `TechnoClass::Is_Attack_Moving()` | `techno.h` | Whether the object is on an attack-move order, the mega mission that runs its Move and Attack missions. Use it instead of testing for `MISSION_ATTACK_MOVE`, which no object acts on. |
+| `TechnoClass::Has_Mega_Mission()` | `techno.h` | Whether an order event left the object an order that outlasts its current mission; only an attack-move does. A parasite coming out keeps its target and destination then. |
+| `FootClass::Garrison_Structure()`, `Enter_Battle_Bunker()`, `Enter_Bio_Reactor()` | `foot.h` | Send the object to the nearest structure of that kind that takes it now, as gamemd does, and set the flag that makes its guard mission look again. |
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |
+| `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
+| `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |
 
@@ -351,6 +437,7 @@ a default and returns it when the section or entry is missing.
 | `RTTI_Is_Foot(rtti)` | `rtti.hh` | True for `RTTI_UNIT`, `RTTI_INFANTRY` and `RTTI_AIRCRAFT`, the only `FootClass` types. `Is_Foot()` is this test on `Fetch_RTTI()`. |
 | `As_FootClass()`, `As_UnitClass()`, `As_InfantryClass()`, `As_AircraftClass()`, `As_BuildingClass()`, `As_TechnoClass()` | `abstract.h` | The checked cast from an `AbstractClass`, through `Fetch_RTTI()` instead of `dynamic_cast`. They return NULL for anything else. Use them for a type test on a hot path. |
 | `Locomotor_As<T>(locomotion)` | `loco.h` | The locomotor as `T` when its exact type is `T`, for a final locomotor class such as `JumpjetLocomotionClass`. |
+| `Piggyback_Of(locomotion)` | `ipiggy.h` | The `IPiggyback` side of a locomotor, or null, without a `dynamic_cast`. A locomotor class that adds `IPiggyback` overrides `LocomotionClass::As_Piggyback`. |
 | `RTTI_CROSSCHECK(agrees)` | `rtti.hh` | In a Debug build, or with `OPENTS_RTTI_CROSSCHECK`, counts a call and logs a disagreement between a fast type test and the `dynamic_cast` it replaced. Counts go to `rtti_crosscheck.txt`. |
 
 ## Mode and state queries
@@ -392,6 +479,9 @@ a default and returns it when the section or entry is missing.
 | `UI_Settings_Tab_Bar(pages, offered)`, `UI_Settings_Declared_Tab(index)`, `UI_Tab_Bit(tab)` | `ui/uisettingshost.h`, `ui/uiscreen.h` | The Settings tab bar (built-in tabs, then declared pages), a declared page's tab number, and a tab's bit in an offered mask. |
 | `UI_Setting_Rows`, `UI_Setting_Rows_Refresh`, `UI_Setting_Row_Execute`, `UI_Setting_Rows_Reset`, `UI_Setting_Rows_Changed`, `UI_Setting_Rows_Apply`, `UI_Setting_Rows_Set_Outside` | `ui/uisettingrows.h` | The rows a page builds from declarations, with their greying and pending values. `SettingPresetChoice` rows set several rows at once, including rows the page draws by hand (`UISettingOutsideRows`), and `.Fold` hides rows behind a button ([SETTINGS.md](SETTINGS.md#folds-and-presets)). |
 | `UI_Rml_Setting_Rows_Bind(model, name, rows)` | `ui/rml/rmlsettingrows.h` | Binds the rows for a page's markup. |
+| `UI_Rml_Show_Selection(document, id, seen)` | `ui/rml/rmlsettingrows.h` | Keeps a drop-down's shown text with its chosen option after the presenter moved the option. |
+| `UI_Lobby_Build_Rows`, `UI_Lobby_Take_Rows`, `UI_Lobby_Locked_Tip` | `ui/uilobbyrows.h` | A mod's declared lobby options as setting rows, for the skirmish lobby and the CnCNet room ([LOBBY_MODES.md](LOBBY_MODES.md)). |
+| `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
 
 ## Release names

@@ -566,6 +566,24 @@ void Test_Task_Force_Members(void)
 }
 
 
+void Test_Base_Nodes(void)
+{
+	IniCheck::Catalog const catalog = Load_Catalog();
+	char const map[] =
+		"[Houses]\n"
+		"0=RU2 House\n"
+		"[RU2 House]\n"
+		"NodeCount=2\n"
+		"000=NAHAND,135,200\n"
+		"001=NAWALL,136,204\n"
+		"002=NAWALL,141,204\n"
+		"3=NAWALL,141,209\n";
+	IniCheck::Report const report = IniCheck::Check_Map(catalog, map, "");
+	Check(!Has(report, IniCheck::FindingType::UNKNOWN_KEY, "000", 5) && !Has(report, IniCheck::FindingType::UNKNOWN_KEY, "001", 6), "a house's base nodes below NodeCount are read keys");
+	Check(Has(report, IniCheck::FindingType::UNKNOWN_KEY, "002", 7) && Has(report, IniCheck::FindingType::UNKNOWN_KEY, "3", 8), "a base node at or past NodeCount, or not written with three digits, is still reported");
+}
+
+
 void Test_Rules_Overlay(void)
 {
 	IniCheck::Catalog const catalog = Load_Catalog();
@@ -596,6 +614,7 @@ int main(void)
 	Test_Art();
 	Test_Map_Listing();
 	Test_Task_Force_Members();
+	Test_Base_Nodes();
 	Test_Rules_Overlay();
 	Test_References();
 	Test_Difficulty();

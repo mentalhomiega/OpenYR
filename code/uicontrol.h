@@ -15,11 +15,18 @@
 #include "rgb.h"
 #include "rtti.hh"
 #include "stimer.h"
+#include "superbarlayout.h"
+#include "uicolors.h"
 
 #include <string>
 #include <vector>
 
 class CCINIClass;
+
+// The meaning of a force key such as SupportPowersTab: 1 for yes, 0 for no, and FORCE_NONE for any other value,
+// such as auto, which leaves the choice to the player.
+constexpr int FORCE_NONE = -1;
+int Force_Choice(std::string const & text);
 
 
 /*
@@ -144,8 +151,47 @@ class UIControlsClass
 		UILobbyColorType LobbyColors[PLAYER_COLOR_LISTED_MAX];
 		UILobbyColorType ObserverColor;
 
+		// The [Sidebar] keys of Phobos. The superweapon column is off until SuperWeaponSidebar says otherwise.
+		bool IsSuperBar = false;
+		SuperBarLayoutType SuperBarLayout;
+
+		// The power surplus and harvester counters near the credits. A counter is on screen when the player's
+		// ShowSidebarCounters option is on and the file allows it (Show, yes unless the file says no), or when the
+		// file forces it (Force, no by default), whatever the option says. A counter turns yellow, then red, as its
+		// fraction passes the condition: the power used over the power made for the power counter (above), and the
+		// harvesters at work over all harvesters for the other (at or below).
+		bool IsPowerDeltaAllowed = true;
+		bool IsPowerDeltaForced = false;
+		double PowerDeltaYellow = 0.75;
+		double PowerDeltaRed = 1.0;
+		bool IsHarvesterCounterAllowed = true;
+		bool IsHarvesterCounterForced = false;
+		std::string HarvesterCounterLabel;
+		double HarvesterCounterYellow = 0.99;
+		double HarvesterCounterRed = 0.5;
+
+		// [Sidebar] SupportPowersTab: 1 puts superweapons and support powers on a tab of their own for every player, 0 leaves them on the
+		// defence tab, and FORCE_NONE lets the player's SupportPowersTab option decide. The rules and a map can say it too, and win.
+		int SupportPowersTabForce = FORCE_NONE;
+
+		// [Sidebar] CameoLabelPlates: 1 sets the queued unit count and the Hold and Ready labels on a dark plate for every player, 0 draws them
+		// bare, and FORCE_NONE lets the player's CameoLabelPlates option decide. The rules and a map can say it too, and win.
+		int CameoLabelPlatesForce = FORCE_NONE;
+
 		// What [UISettings] says each title menu button does, UI_ACTION_DEFAULT when it says nothing.
 		UIMenuActionType MenuButtonActions[UI_BUTTON_COUNT] = {};
+
+		// The colors the dialogs' controls are drawn in, from the Ares Color.* keys of [UISettings].
+		UIDialogColorsType DialogColors;
+
+		// Whether the campaign list also offers the campaigns marked DebugOnly (Ares ShowDebugCampaigns).
+		bool IsShowDebugCampaigns = false;
+
+		// Whether the campaign list shows a campaign's summary under the difficulty (Ares ShowSummary).
+		bool IsShowSummary = true;
+
+		// The rows the campaign list shows without scrolling, or 0 to keep the screen's own height (Ares CampaignListSize).
+		int CampaignListSize = 0;
 
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;

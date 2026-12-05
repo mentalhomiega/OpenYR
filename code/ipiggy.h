@@ -10,6 +10,7 @@
 #pragma once
 
 #include "iloco.h"
+#include "loco.h"
 
 #include <memory>
 
@@ -42,5 +43,8 @@ struct IPiggyback
 // The piggyback side of a locomotor, or null when it cannot carry one.
 inline IPiggyback * Piggyback_Of(ILocomotion * locomotion)
 {
-	return(dynamic_cast<IPiggyback *>(locomotion));
+	// Every ILocomotion is a LocomotionClass, so this is the dynamic_cast without the type search.
+	IPiggyback * piggy = locomotion != nullptr ? static_cast<LocomotionClass *>(locomotion)->As_Piggyback() : nullptr;
+	RTTI_CROSSCHECK(piggy == dynamic_cast<IPiggyback *>(locomotion));
+	return(piggy);
 }

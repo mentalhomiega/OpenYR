@@ -442,7 +442,7 @@ After the scenario has loaded and before the connections are created, each machi
 
 | Level | Text names |
 | --- | --- |
-| Game build | The other player's build number and ours |
+| Game build | The other player's build and ours, as version and platform, such as `0.2.0, 64-bit`. The build number is the packed project version with the platform in its top byte: `1` for x64, `0` for a 32-bit build and for every build before the platform was added ([BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only)) |
 | Mod list | The mods each side runs, which mods one side lacks, mods whose files differ, and a different order |
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
 
@@ -523,10 +523,8 @@ with the same frame model and values that every machine agrees on.
 
 - **Unit tests.** Extend `tests/nettiming` with the rung limits (4000 × r / F and 6000 / F) and the
   1.25 × R drop threshold. Add the staged-drop activation and the master handoff.
-- **Latency switch, test builds only.** Add a command-line option that holds each outgoing datagram
-  in `code/netsocket_win32.cpp` and `code/netsocket_posix.cpp`, with a fixed delay and seeded
-  jitter. Keep order. The switch is off by default. The runner passes it to each copy on the command
-  line.
+- **Latency.** `scripts/run_netsync.ps1 -Tunnel -LatencyMs <ms> -JitterMs <ms>` delays each datagram on a local relay, so the
+  engine needs no latency switch. The runs under Measurements use it.
 - **Matrix.** Run symmetric links at 25 and 50 ms per side (round trips of 50 and 100 ms), an
   asymmetric pair, and 0 and 10 ms of jitter, each for at least 400 seconds, at 45 fps. Script orders
   on consecutive frames, as in run 2, to measure the send-frame wait at each FSR.

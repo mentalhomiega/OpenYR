@@ -11,6 +11,9 @@
 
 #include "ui/rml/rmlsettingrows.h"
 
+#include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
+
 
 bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * name, std::vector<UISettingRow> & rows)
 {
@@ -34,4 +37,21 @@ bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * na
 	row.RegisterMember("items", &UISettingRow::Items);
 	row.RegisterMember("note", &UISettingRow::Note);
 	return(model.Bind(name, &rows));
+}
+
+
+void UI_Rml_Show_Selection(Rml::ElementDocument * document, std::string const & id, std::map<std::string, int> & seen)
+{
+	Rml::ElementFormControlSelect * select = document != nullptr ? rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById(id)) : nullptr;
+	if (select == nullptr) {
+		return;
+	}
+	int const chosen = select->GetSelection();
+	auto const known = seen.find(id);
+	if (known == seen.end() || known->second != chosen) {
+		seen[id] = chosen;
+		if (chosen >= 0) {
+			select->SetSelection(chosen);
+		}
+	}
 }

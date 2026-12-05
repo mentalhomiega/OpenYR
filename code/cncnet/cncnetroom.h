@@ -239,6 +239,7 @@ class CnCNetRoomClass
 		uint64_t Changes = 0;
 		std::string ProblemText;
 		bool PlayersTooLong = false;
+		bool OptionsTooLong = false;
 };
 
 

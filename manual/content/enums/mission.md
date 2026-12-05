@@ -65,6 +65,8 @@ A mission that an object does not act on still becomes its mission. The object t
 
 An infantryman, vehicle or aircraft put on `Selling` keeps it for the rest of the game. It ignores every later mission and does nothing.
 
+An aircraft on `Retreat`, `Paradrop Approach`, `Paradrop Overfly`, `Spyplane Approach` or `Spyplane Overfly` ignores every mission other than those five, unless it is one of the planes of an airstrike whose caller is still in the game.
+
 The missions no kind acts on differ in what ends them:
 
 - The wake-up trigger actions, such as [Wakeup self](/mapping/actions/taction-wakeup-self/), move an object on `Sleep` or `Harmless` to `Guard`.

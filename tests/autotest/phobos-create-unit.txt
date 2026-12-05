@@ -1,0 +1,18 @@
+; CreateUnit (Phobos): an animation turns into a unit when it ends. The mod in tests/autotest/phobos-create-unit/ gives RING1,
+; PIFF, PIFFPIFF and WARPOUT the keys its art.ini describes.
+; Expected "createunit" lines, in this order:
+;   E2 owner Americans at 60,20 facing 64 mission 0 (RING1 over a cell, owned by the player, keeps the animation's house); the mission is Sleep.
+;   MTNK owner Neutral (the Civilian side's house) at 60,24 facing 128 (PIFF with CreateUnit.Owner=Civilian).
+;   No line for PIFFPIFF at 60,28 (CreateUnit.RequireOwner=yes and the animation has no owner); one for E1 at 60,30 facing 32 once an owner is given.
+;   E2 owner Americans at the Rhino's cell with the Rhino's facing, 30 frames or so after the Rhino is killed (WARPOUT as its DestroyAnim).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-create-unit.txt -Mods src-agent30/tests/autotest/phobos-create-unit -Seconds 60 -Filter "createunit|AUTOTEST   (who|owners|facing)|Exception"
+30 command CenterBase
+35 reveal
+40 playanim RING1 60 20 player
+41 playanim PIFF 60 24
+42 playanim PIFFPIFF 60 28
+43 playanim PIFFPIFF 60 30 player
+50 grantunit HTNK 70 40
+51 face 192 70 40
+100 kill HTNK 1
+260 quit

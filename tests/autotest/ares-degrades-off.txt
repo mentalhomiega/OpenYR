@@ -1,0 +1,12 @@
+; Degrades=no (Ares) on the player's country with the overlay ares-degrades-off.ini; otherwise as ares-degrade.txt. The player
+; owns an ore refinery (GAREFN, which needs power) and no power plant. Start as the Americans (-Country 0).
+; Expected: the where lines at frames 50 and 1100 show the refinery at the same full strength. Without Degrades=no it loses
+; strength, as in ares-degrade.txt.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-degrades-off.txt -Country 0 -Seconds 60 -Filter "AUTOTEST   where|Exception"
+10 rules ares-degrades-off.ini
+30 command CenterBase
+35 reveal
+41 own GAREFN 66 40
+50 where GAREFN
+1100 where GAREFN
+1150 quit

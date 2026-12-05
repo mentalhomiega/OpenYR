@@ -92,6 +92,7 @@
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "vector.h"
 #include "video.h"
+#include "voc.h"
 #include "vox.h"
 
 #include "diff.hh"
@@ -232,6 +233,9 @@ OptionsClass::OptionsClass(void) :
 	PrioritySelectionFiltering(true),
 	CombatSelectionFirst(true),
 	FlatPlacementGrid(true),
+	ShowSidebarCounters(false),
+	SupportPowersTab(true),
+	CameoLabelPlates(true),
 	SimulateWhileUnfocused(false),
 	TextBackgroundColor(12),
 	AutoSaveInterval(10800),
@@ -715,6 +719,9 @@ void OptionsClass::Load_Settings(void)
 	PrioritySelectionFiltering = ConfigINI.Get_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
 	CombatSelectionFirst = ConfigINI.Get_Bool("Options", "CombatSelectionFirst", CombatSelectionFirst);
 	FlatPlacementGrid = ConfigINI.Get_Bool("Options", "FlatPlacementGrid", FlatPlacementGrid);
+	ShowSidebarCounters = ConfigINI.Get_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
+	SupportPowersTab = ConfigINI.Get_Bool("Options", "SupportPowersTab", SupportPowersTab);
+	CameoLabelPlates = ConfigINI.Get_Bool("Options", "CameoLabelPlates", CameoLabelPlates);
 
 	SimulateWhileUnfocused = ConfigINI.Get_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	DebugString("SimulateWhileUnfocused is %s\n", On_Off(SimulateWhileUnfocused));
@@ -776,6 +783,7 @@ void OptionsClass::Load_Settings(void)
 
 	Set_Repeat(ConfigINI.Get_Bool("Audio", "IsScoreRepeat", IsScoreRepeat));
 	Set_Shuffle(ConfigINI.Get_Bool("Audio", "IsScoreShuffle", IsScoreShuffle));
+	Apply_Sound_Mix();
 
 	CustomMusicModeType custom = CUSTOM_MUSIC_BOTH;
 	std::string const customname = ConfigINI.Get_String("Audio", "CustomMusic", Custom_Music_Mode_Name(custom));
@@ -919,6 +927,9 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
 	ConfigINI.Put_Bool("Options", "CombatSelectionFirst", CombatSelectionFirst);
 	ConfigINI.Put_Bool("Options", "FlatPlacementGrid", FlatPlacementGrid);
+	ConfigINI.Put_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
+	ConfigINI.Put_Bool("Options", "SupportPowersTab", SupportPowersTab);
+	ConfigINI.Put_Bool("Options", "CameoLabelPlates", CameoLabelPlates);
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Bool("Options", "RecordReplays", Replay_Is_Recording_Enabled());
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);
@@ -998,6 +1009,7 @@ void OptionsClass::Set(void)
 	Set_Score_Volume(ScoreVolume, false);
 	Set_Repeat(IsScoreRepeat);
 	Set_Shuffle(IsScoreShuffle);
+	Apply_Sound_Mix();
 	Set_Custom_Music(CustomMusic);
 	Map.Toggle_Cameo_Text(SidebarCameoText);
 	TechnoClass::Set_Action_Lines(ActionLines);

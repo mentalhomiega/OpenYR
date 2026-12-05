@@ -1,0 +1,15 @@
+---
+key: CombatAlert.UseEVA
+scope: global-rules
+summary: "Whether a combat alert speaks an EVA line when no voice played, for types that do not say."
+when_omitted:
+  kind: value
+  value: "yes"
+---
+
+This Phobos key is the value [`CombatAlert.UseEVA`](/keys/combatalert.useeva/#scope-aircrafttype) takes on a type that does not set it.
+
+```ini title="rulesmd.ini"
+[AudioVisual]
+CombatAlert.UseEVA=yes
+```

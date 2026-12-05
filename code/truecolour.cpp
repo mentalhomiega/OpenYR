@@ -94,6 +94,8 @@ struct EntryType
 	int Width = 0;
 	int Height = 0;
 	int Count = 0;
+	// The entry of Sheets under the upper-case name, found at the first lookup. Sheets never erases one.
+	SheetRecord * Record = nullptr;
 };
 
 // A shape made for a PNG sheet that has no SHP. Its data is kept for the rest of the session, so
@@ -382,7 +384,10 @@ SheetRecord * Record_For(void const * data)
 		Entries.erase(found);
 		return(NULL);
 	}
-	SheetRecord & record = Sheets[Upper(entry.Name)];
+	if (entry.Record == nullptr) {
+		entry.Record = &Sheets[Upper(entry.Name)];
+	}
+	SheetRecord & record = *entry.Record;
 	if (record.Width != entry.Width || record.Height != entry.Height || record.Count != entry.Count) {
 		record = SheetRecord();
 		record.Width = entry.Width;

@@ -34,17 +34,23 @@
 
 #include "abstype.h"
 #include "attacheffect.h"
+#include "crit.h"
+#include "effecttype.h"
+#include "flyingtext.h"
+#include "shieldtype.h"
 #include "typelist.h"
 
 #include "armor.hh"
 #include "voc.hh"
 
+#include <optional>
 #include <vector>
 
 class AnimTypeClass;
 class TechnoTypeClass;
 class ParticleSystemTypeClass;
 class VoxelAnimTypeClass;
+class WeaponTypeClass;
 
 // The house a vehicle goes to when a KillDriver warhead takes its driver.
 enum KillDriverOwnerType {
@@ -79,6 +85,19 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// The damage multiplier against an armor type; 1 for a type this warhead has not read.
 		double Versus(ArmorType armor) const;
+		bool Is_Mind_Control_Removal_Silent(bool permanent) const;
+		bool Is_Decloaking_Damaged_Targets(void) const;
+		void Read_Shield_INI(CCINIClass const & ini);
+		void Read_Crit_INI(CCINIClass const & ini);
+		void Read_Launch_SW_INI(CCINIClass const & ini);
+
+		// Fires the LaunchSW weapons for the house at the cell the warhead burst in.
+		void Launch_Super_Weapons(Coord const & coord, HouseClass * house) const;
+
+		// Pays the house the TransactMoney credits and shows them where the warhead burst, or over the firer.
+		void Transact_Money(Coord const & coord, HouseClass * house, TechnoClass const * firer) const;
+		void Read_Money_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 
 		// Whether this warhead's weapons may fire at an object of the armor type at all, as when ordered to.
 		bool Can_Force_Fire(ArmorType armor) const;
@@ -88,6 +107,7 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// Whether this warhead's weapons may pick an object of the armor type as a target on their own.
 		bool Can_Passive_Acquire(ArmorType armor) const;
+		bool Is_Bridge_Absolute_Destroyer(void) const;
 
 	private:
 		void Size_Armor_Tables(void);
@@ -128,6 +148,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		 * point of damage, however small the fraction.
 		 */
 		double ProneDamage;
+
+		// The share of the damage a deployed infantryman takes, who is never prone (Ares Damage.Deployed).
+		double DeployedDamage;
 
 		/*
 		 * Damage at or below this amount will never crater the ground, however lucky the
@@ -207,6 +230,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		// A WallAbsoluteDestroyer warhead knocks down any wall in its blast outright.
 		bool IsWallAbsoluteDestroyer;
 
+		// BridgeAbsoluteDestroyer (Ares): 1 or 0 when written, -1 to leave it to whether this is the IonCannonWarhead.
+		int BridgeAbsoluteDestroyer;
+
 		/*
 		 * A NukeMaker warhead does no damage where it goes off. Instead it drops the
 		 * NukePayload weapon's projectile onto its target from high above.
@@ -227,6 +253,11 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// A Culling warhead of a giant squid's grapple kills a victim already in poor health instead of damaging it.
 		bool IsCulling;
+
+		// The Culling.*BelowHealth thresholds and Culling.*Chance odds in percent for a rookie, veteran and elite
+		// firer (Ares). The defaults give the stock squid: red victims, or yellow ones too for an elite firer.
+		int CullingBelowHealth[3];
+		int CullingChance[3];
 
 		// An Ivan bomb warhead fixes a time bomb to its target instead of hurting it.
 		bool IsIvanBomb;
@@ -290,6 +321,34 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// Frames of the ion cannon's shockwave that a detonation shows, 0 for none (Ares IonCannon.Ripple, once Ripple.Radius).
 		int IonRipple;
+
+		// Whether IonCannon.Ripple or Ripple.Radius is written; an IonCannon warhead's shockwave otherwise runs its whole length.
+		bool HasIonRipple;
+
+		// IonCannon (Ares): where the warhead goes off it also sets off an ion cannon blast, with its animations, damage and shockwave.
+		bool IsIonCannon;
+
+		// IonCannon.Damage (Ares): the damage of this warhead's ion blast, used when HasIonCannonDamage is set; otherwise IonCannonDamage.
+		bool HasIonCannonDamage;
+		int IonCannonDamage;
+
+		// IonCannon.Warhead (Ares): the warhead of this warhead's ion blast, used when HasIonCannonWarhead is set, NULL for no
+		// damage; otherwise IonCannonWarhead.
+		bool HasIonCannonWarhead;
+		WarheadTypeClass const * IonCannonWarhead;
+
+		// IonCannon.Blast (Ares): the animation of this warhead's ion blast on land, used when HasIonCannonBlast is set, NULL for
+		// none; otherwise IonBlast.
+		bool HasIonCannonBlast;
+		AnimTypeClass const * IonCannonBlast;
+
+		// IonCannon.Beam (Ares): the second animation of this warhead's ion blast, used when HasIonCannonBeam is set, NULL for
+		// none; otherwise IonBeam.
+		bool HasIonCannonBeam;
+		AnimTypeClass const * IonCannonBeam;
+
+		// IonCannon.Rock (Ares): whether this warhead's ion blast rocks the voxel units its shockwave reaches.
+		bool IsIonCannonRock;
 
 		// A disguise warhead makes its firer look like the soldier it hits.
 		bool IsMakesDisguise;
@@ -458,9 +517,70 @@ class WarheadTypeClass : public AbstractTypeClass
 		int RelativeDamageAircraft;
 		int RelativeDamageInfantry;
 		int RelativeDamageVehicles;
+		int RelativeDamageTerrain;
 
 		// UnitLost.Suppress (Ares): a unit this warhead kills does not make EVA announce a lost unit.
 		bool IsUnitLostSuppress;
+
+		// RemoveDisguise and RemoveMindControl (Phobos): a hit strips a disguise or ends conventional mind control.
+		// RemoveMindControl.Silent and DecloakDamagedTargets are 1 or 0 when set, -1 for the rules value.
+		bool IsRemoveDisguise;
+
+		// CombatAlert.Suppress (Phobos): 1 or 0 when set. Unset, a hit from a warhead with Malicious=no raises no combat alert.
+		int CombatAlertSuppress;
+		bool IsRemoveMindControl;
+		int RemoveMindControlSilent;
+		int DecloakDamagedTargets;
+
+		// LaunchSW and its switches (Phobos): the super weapons, by type number, that go off at the blast point. RealLaunch (the
+		// default) needs each one charged in the firing house; IgnoreInhibitors and IgnoreDesignators skip the weapon's
+		// inhibitor and designator lists, and designators are skipped by default.
+		std::vector<int> LaunchSW;
+		bool IsLaunchSWRealLaunch;
+		bool IsLaunchSWIgnoreInhibitors;
+		bool IsLaunchSWIgnoreDesignators;
+
+		// LaunchSW.DisplayMoney, .Houses and .Offset (Phobos): the launched weapon's Money.Amount shows as floating text over the blast.
+		FlyingMoneyKeys LaunchSWDisplayMoney;
+
+		// TransactMoney (Phobos): credits the firing house gains (negative: loses) where the warhead bursts. TransactMoney.Display,
+		// .Houses and .Offset show them as floating text, over the firer instead of the blast with TransactMoney.Display.AtFirer.
+		int TransactMoney;
+		FlyingMoneyKeys TransactMoneyDisplay;
+		bool IsTransactMoneyDisplayAtFirer;
+
+		// The Shield.* keys (Phobos): how the warhead treats a Phobos shield. An unset override keeps the shield type's
+		// value; the Types lists hold shield type numbers, and an empty one leaves Shield.AffectTypes to decide.
+		bool IsShieldPenetrate;
+		bool IsShieldBreak;
+		TypeList<AnimTypeClass const *> ShieldBreakAnim;
+		TypeList<AnimTypeClass const *> ShieldHitAnim;
+		bool IsShieldSkipHitAnim;
+		bool IsShieldHitFlash;
+		WeaponTypeClass * ShieldBreakWeapon;
+		std::optional<double> ShieldAbsorbPercent;
+		std::optional<double> ShieldPassPercent;
+		std::optional<int> ShieldReceivedDamageMinimum;
+		std::optional<int> ShieldReceivedDamageMaximum;
+		double ShieldReceivedDamageMinMultiplier;
+		double ShieldReceivedDamageMaxMultiplier;
+		std::vector<int> ShieldAffectTypes;
+		std::vector<int> ShieldPenetrateTypes;
+		std::vector<int> ShieldBreakTypes;
+		// The Shield.Respawn.*, Shield.SelfHealing.* and Shield.AttachTypes keys: what the warhead changes about the
+		// shields of the objects it hits.
+		ShieldModifierRules ShieldRespawn;
+		ShieldModifierRules ShieldSelfHealing;
+		ShieldAttachRules ShieldAttach;
+		// Whether the warhead attaches, removes or retimes the shield of an object it hits.
+		bool Has_Shield_Modifiers(void) const {return(ShieldRespawn.Is_Set() || ShieldSelfHealing.Is_Set() || ShieldAttach.Is_Set());}
+
+		// The Crit.* keys (Phobos): chance-based extra damage on the objects the warhead hits.
+		CritRules Crit;
+
+		// The AttachEffect.* keys (Phobos): the effects the warhead attaches to and removes from the objects it hits.
+		EffectAttachRules EffectAttach;
+		EffectSuppressRules EffectSuppress;
 
 		// DieSound.Override and VoiceDie.Override (Ares): the sound and voice an object this warhead kills plays instead of its
 		// own; VOC_NONE when set is silence.
@@ -493,5 +613,8 @@ class WarheadTypeClass : public AbstractTypeClass
 		// PreImpactAnim (Ares): played where a projectile with this warhead hits. The blast and its damage follow when it ends. The
 		// NUKE warhead plays NUKEBALL when this is not set.
 		AnimTypeClass const * PreImpactAnim;
+
+		// PreImpactAnim.Moves (Ares): the projectile follows its PreImpactAnim and goes off where that animation ends, on its cell.
+		bool IsPreImpactAnimMoves;
 
 };

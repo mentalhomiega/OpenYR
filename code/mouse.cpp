@@ -452,6 +452,7 @@ bool MouseClass::Load(SaveStreamClass & stream)
 		}
 
 		Array.Clear();
+		Invalidate_Cell_Occupancy();
 
 		stream.Set_Context("MouseClass");
 		Serialize(stream);
@@ -824,6 +825,20 @@ MouseType MouseClass::Find_Cursor(char const * name)
 		}
 	}
 	return((MouseType)-1);
+}
+
+
+MouseType MouseClass::Infantry_Heal_Cursor(void)
+{
+	static char const * const NAME = "InfantryHeal";
+	MouseType const named = Find_Cursor(NAME);
+	if (named != (MouseType)-1) {
+		return(named);
+	}
+	MouseStruct const fallback = {355, 1, 0, -1, 1, MOUSE_HOTSPOT_CENTER, MOUSE_HOTSPOT_CENTER};
+	CustomNames.push_back(NAME);
+	CustomControl.push_back(fallback);
+	return((MouseType)(MOUSE_COUNT + (int)CustomNames.size() - 1));
 }
 
 

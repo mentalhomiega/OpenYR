@@ -1,0 +1,25 @@
+; Phobos shields, warhead modifiers. The overlay phobos-shield-warheads.ini gives four player units one weapon each,
+; with a warhead that attaches, breaks, quickly respawns or removes the shield SwapShield (50 points, respawn after
+; 4500 frames). They fire in turn at an enemy Conscript that starts with no shield.
+; Expected:
+;   frame 60 on: "shield attached E2 type SwapShield", then "shield hit E2 ... strength 50->40 passed 0".
+;   frame 200 on: "shield broken E2" (Shield.Break).
+;   frame 330 on: "shield respawned E2 strength 50" within a few frames, although the type's own respawn would take
+;       4500 frames (Shield.Respawn.Rate=0 for 900 frames).
+;   frame 500 on: "shield removed E2" (Shield.RemoveTypes).
+; Without the overlay none of these lines appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-shield-warheads.txt -Seconds 90 -Filter "AUTOTEST +shield|Exception"
+10 rules phobos-shield-warheads.ini
+20 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 30
+41 grantunit APOC 56 32
+42 grantunit MTNK 56 34
+43 grantunit E1 56 36
+45 enemy E2 66 33
+60 forceattack HTNK 66 33
+200 forceattack APOC 66 33
+330 forceattack MTNK 66 33
+500 forceattack E1 66 33
+700 quit

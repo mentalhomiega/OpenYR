@@ -1,0 +1,17 @@
+; The classic sidebar has four tabs, so the support powers tab does not exist there: with the option on, the superweapons stay on the defense tab
+; (column 1), "wanted" and "visible" are 0, and a uimd.ini that says yes changes nothing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/sidebar-support-tab-classic.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "AUTOTEST +(supertab|supportpowerstab|tab shown|frame \d+: log)|Exception"
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAPILL 50 46
+30 supercameo IronCurtainSpecial
+31 supercameo ChronoSphereSpecial
+32 supercameo NukeSpecial
+60 log case 1: classic sidebar, option on
+61 supertab
+62 uimd sidebar-support-tab-yes-uimd.ini
+64 log case 2: classic sidebar, uimd.ini says yes
+65 supertab
+66 windowshot sidebar-support-tab-classic
+70 quit

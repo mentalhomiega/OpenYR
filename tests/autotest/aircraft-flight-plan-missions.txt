@@ -1,0 +1,32 @@
+; A plane on the Retreat, paradrop or spy-plane mission that is in no airstrike refuses any other mission (AircraftClass::ForceMission
+; 0x41B9F0, QueueMission 0x41BA90, Override_Mission 0x41BB30). Each givemission line queues a mission and writes the plane's mission
+; before and after and the mission it then has queued. Expected:
+; - the paradrop plane on Paradrop Approach (121), Paradrop Overfly (301) and Retreat (331) and the spy plane on Spyplane Approach (131)
+;   and Spyplane Overfly (261) keep their mission with nothing queued ("queued <none>"), and the where lines after show them flying on;
+; - Boris's two MiGs, recalled by the stop order at 170 and on the Retreat mission, belong to his airstrike, so they take the order
+;   ("queued Move").
+; Before, every plane queued the new mission (the paradrop plane flew to its new destination instead of dropping).
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/aircraft-flight-plan-missions.txt -Country 8 -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   givemission|AUTOTEST   where (PDPLANE|SPYP)|Exception"
+10 view 46 36
+20 grantunit BORIS 44 36
+30 grant AmericanParaDropSpecial
+40 fire AmericanParaDropSpecial 50 40
+50 grant SpyPlaneSpecial
+70 fire SpyPlaneSpecial 40 30
+90 strike BORIS 46 36
+120 where PDPLANE
+121 givemission PDPLANE Move
+122 where PDPLANE
+130 where SPYP
+131 givemission SPYP Guard
+170 stop BORIS
+181 givemission BPLN Move
+200 where SPYP
+260 where SPYP
+261 givemission SPYP Guard
+300 where PDPLANE
+301 givemission PDPLANE Move
+330 where PDPLANE
+331 givemission PDPLANE Move
+340 where PDPLANE
+360 quit

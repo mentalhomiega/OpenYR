@@ -249,6 +249,7 @@ static NameEntry const Cloak_Names[] = { { "Translucent", GPU_VOXEL_CLOAK_TRANSL
 static NameEntry const Overlay_Names[] = { { "Off", PERF_OVERLAY_OFF }, { "Basic", PERF_OVERLAY_BASIC }, { "Detailed", PERF_OVERLAY_DETAILED } };
 static NameEntry const PanelArt_Names[] = { { "Modern", PANEL_ART_MODERN }, { "Classic", PANEL_ART_CLASSIC } };
 static NameEntry const ZoomOut_Names[] = { { "Original", ZOOM_OUT_VIEW_ORIGINAL }, { "4K", ZOOM_OUT_VIEW_4K } };
+static NameEntry const SoundMix_Names[] = { { "Classic", SOUND_MIX_CLASSIC }, { "Modern", SOUND_MIX_MODERN } };
 
 
 // The GPU options as OptionsClass reads and writes them today; kept here to pin the table against that code.
@@ -261,6 +262,9 @@ struct Old_Gpu
 	int GpuVoxelScale = 0;
 	int GpuVoxelLayerDepth = GPU_VOXEL_LAYER_DEPTH_SHARED;
 	int GpuVoxelCloak = GPU_VOXEL_CLOAK_TRANSLUCENT;
+	bool GpuVoxelCull = true;
+	bool GpuVoxelVisibleSets = true;
+	bool GpuBlitGrouping = true;
 	bool SteadyVoxelPlacement = true;
 	bool ShadowStacking = true;
 	bool StockArtFixes = true;
@@ -270,6 +274,7 @@ struct Old_Gpu
 	int PathThreads = 0;
 	int PerfOverlay = PERF_OVERLAY_OFF;
 	int ZoomOutView = ZOOM_OUT_VIEW_ORIGINAL;
+	bool AirstrikeRechargeCue = true;
 	bool HudFramework = false;
 	int SidebarRows = 4;
 	int SidebarOpacity = 80;
@@ -279,6 +284,8 @@ struct Old_Gpu
 	bool HudSeparateParts = false;
 	int PanelArt = PANEL_ART_MODERN;
 	int HudScale = 100;
+	int SoundMix = SOUND_MIX_MODERN;
+	bool DuckEffects = true;
 };
 
 
@@ -294,6 +301,9 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GpuVoxelLayerDepth = Enum_From_Name(Layer_Depth_Names, name, GPU_VOXEL_LAYER_DEPTH_SHARED);
 	ini.Get_String("Video", "GpuVoxelCloak", "Translucent", name, sizeof(name));
 	old.GpuVoxelCloak = Enum_From_Name(Cloak_Names, name, GPU_VOXEL_CLOAK_TRANSLUCENT);
+	old.GpuVoxelCull = ini.Get_Bool("Video", "GpuVoxelCull", old.GpuVoxelCull);
+	old.GpuVoxelVisibleSets = ini.Get_Bool("Video", "GpuVoxelVisibleSets", old.GpuVoxelVisibleSets);
+	old.GpuBlitGrouping = ini.Get_Bool("Video", "GpuBlitGrouping", old.GpuBlitGrouping);
 	old.SteadyVoxelPlacement = ini.Get_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	old.ShadowStacking = ini.Get_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	old.StockArtFixes = ini.Get_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -305,6 +315,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.PerfOverlay = Enum_From_Name(Overlay_Names, name, PERF_OVERLAY_OFF);
 	ini.Get_String("Video", "ZoomOutView", "Original", name, sizeof(name));
 	old.ZoomOutView = Enum_From_Name(ZoomOut_Names, name, ZOOM_OUT_VIEW_ORIGINAL);
+	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
 	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 80), 0, 100);
@@ -315,6 +326,9 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Options", "PanelArt", "Modern", name, sizeof(name));
 	old.PanelArt = Enum_From_Name(PanelArt_Names, name, PANEL_ART_MODERN);
 	old.HudScale = std::clamp(ini.Get_Int("Options", "HudScale", old.HudScale), 50, 200);
+	ini.Get_String("Audio", "SoundMix", "Modern", name, sizeof(name));
+	old.SoundMix = Enum_From_Name(SoundMix_Names, name, SOUND_MIX_MODERN);
+	old.DuckEffects = ini.Get_Bool("Audio", "DuckEffects", old.DuckEffects);
 }
 
 
@@ -327,6 +341,9 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Video", "GpuVoxelScale", old.GpuVoxelScale);
 	ini.Put_String("Video", "GpuVoxelLayerDepth", Enum_Name(Layer_Depth_Names, old.GpuVoxelLayerDepth, "Shared"));
 	ini.Put_String("Video", "GpuVoxelCloak", Enum_Name(Cloak_Names, old.GpuVoxelCloak, "Translucent"));
+	ini.Put_Bool("Video", "GpuVoxelCull", old.GpuVoxelCull);
+	ini.Put_Bool("Video", "GpuVoxelVisibleSets", old.GpuVoxelVisibleSets);
+	ini.Put_Bool("Video", "GpuBlitGrouping", old.GpuBlitGrouping);
 	ini.Put_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	ini.Put_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	ini.Put_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -336,6 +353,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Options", "PathThreads", old.PathThreads);
 	ini.Put_String("Video", "PerfOverlay", Enum_Name(Overlay_Names, old.PerfOverlay, "Off"));
 	ini.Put_String("Video", "ZoomOutView", Enum_Name(ZoomOut_Names, old.ZoomOutView, "Original"));
+	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
 	ini.Put_Int("Options", "SidebarRows", old.SidebarRows);
 	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
@@ -345,6 +363,8 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
 	ini.Put_String("Options", "PanelArt", Enum_Name(PanelArt_Names, old.PanelArt, "Modern"));
 	ini.Put_Int("Options", "HudScale", old.HudScale);
+	ini.Put_String("Audio", "SoundMix", Enum_Name(SoundMix_Names, old.SoundMix, "Modern"));
+	ini.Put_Bool("Audio", "DuckEffects", old.DuckEffects);
 }
 
 
@@ -403,11 +423,12 @@ void Test_Real_Table(void)
 	}
 
 	std::vector<std::string> const old_order = {
-		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "HudFramework",
+		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
+		"SoundMix", "DuckEffects",
 	};
-	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the game speed switch, the HUD switches and the panel art");
+	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the HUD switches and the panel art, the game speed switch and the sound mix switches");
 
 	std::vector<UISettingRow> rows = UI_Setting_Rows(settings, "graphics", [](Setting<OptionsClass> const & setting) { return(setting.Default); }, Option_Setting_Presets());
 	std::vector<std::string> labels;
@@ -421,6 +442,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
+		"Interface", "Show airstrike recharge",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");
@@ -458,6 +480,8 @@ void Test_Real_Table(void)
 		"[Video]\r\nPerfOverlay=Loud\r\n",
 		"[Video]\r\nZoomOutView=4K\r\n",
 		"[Video]\r\nZoomOutView=Unlimited\r\n",
+		"[Audio]\r\nSoundMix=Classic\r\nDuckEffects=no\r\n",
+		"[Audio]\r\nSoundMix=Loud\r\n",
 		"[Video]\r\nWeather=Bogus\r\nGpuVoxelPath=Sideways\r\nGpuVoxelCloak=Invisible\r\nGpuVoxels=true\r\nCloudShadowStrength=not a number\r\nWaterRipples=0\r\nShockwaves=TRUE\r\n",
 		"[Video]\r\nGpuRender=yes\r\nSoftShadows=no\r\nSoftShadowRadius=3\r\nShockwaves=no\r\nBloom=no\r\nBloomStrength=100\r\nWaterRipples=no\r\nWaterRippleStrength=100\r\nCloudShadows=no\r\nCloudShadowStrength=100\r\nGpuVoxels=no\r\nGpuVoxelSmooth=no\r\nGpuVoxelScale=1\r\nWeather=None\r\nWeatherStrength=100\r\n",
 	};

@@ -33,14 +33,17 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "abstype.h"
+#include "effecttype.h"
 #include "rgb.h"
 #include "typelist.h"
 
 #include "armor.hh"
 #include "mph.hh"
 #include "threat.hh"
+#include "wave.hh"
 #include "weapon.hh"
 
 class ParticleSystemTypeClass;
@@ -48,6 +51,9 @@ class AnimTypeClass;
 class WarheadTypeClass;
 class BulletTypeClass;
 class ShapeSet;
+class HouseClass;
+class AbstractClass;
+class TechnoClass;
 
 
 /**********************************************************************
@@ -104,6 +110,29 @@ class WeaponTypeClass : public AbstractTypeClass
 
 		// Strafing.Shots (Phobos): shots an aircraft fires in one strafing run with this weapon, at least 1.
 		int StrafingShots;
+		// Burst.Delays (Phobos): frames after each burst shot, the last value repeating for later shots. Empty, or a
+		// negative value, keeps the stock delay for that shot.
+		TypeList<int> BurstDelays;
+		// CanTarget and CanTargetHouses (Phobos): the targets and target houses the weapon may fire at, as PhobosRules
+		// AffectedTarget and AffectedHouse flags. Both default to all.
+		unsigned CanTarget;
+		unsigned CanTargetHouses;
+		// IsSingleColor (Phobos): a laser drawn as a house colored one, in LaserInnerColor.
+		bool IsSingleColor;
+		// AreaFire.Target (Phobos): where an AreaFire weapon strikes, as a PhobosRules::AreaFireTarget.
+		unsigned AreaFireTarget;
+		// ExtraWarheads (Phobos): warheads that go off after the main one where the projectile bursts, each with its
+		// damage, chance and kind of detonation; with RollChances, each roll that succeeds picks one of them by
+		// RandomWeights<n> instead.
+		TypeList<WarheadTypeClass const *> ExtraWarheads;
+		std::vector<int> ExtraWarheadsDamageOverrides;
+		std::vector<double> ExtraWarheadsDetonationChances;
+		std::vector<int> ExtraWarheadsFullDetonation;
+		std::vector<double> ExtraWarheadsRollChances;
+		std::vector<std::vector<int>> ExtraWarheadsRandomWeights;
+		// The AttachEffect.* keys (Phobos): the effects a shot attaches to and removes from the object it is fired at.
+		EffectAttachRules EffectAttach;
+		EffectRequirementRules EffectRequire;
 		// The rounds of its firer's ammunition one shot uses (Ares Ammo=). With 0 a shot uses none and does not restart the reload timer.
 		int AmmoUse;
 
@@ -229,9 +258,17 @@ class WeaponTypeClass : public AbstractTypeClass
 		int BoltColorMask;
 		RGBClass BoltColor[3];
 
+		// Bolt.ParticleSystem (Ares): the sparks an electric bolt starts at its target end, used when HasBoltParticleSystem is
+		// set; NULL there means none. Otherwise the bolt uses [CombatDamage] DefaultSparkSystem.
+		bool HasBoltParticleSystem;
+		ParticleSystemTypeClass * BoltParticleSystem;
+
 		// Beam.Color (Ares): the colour of the radiation beam, in place of the chrono or radiation colour.
 		bool HasBeamColor;
 		RGBClass BeamColor;
+
+		// Beam.IsHouseColor (Ares): the radiation beam takes the firer's house laser colour, in place of any other.
+		bool IsBeamHouseColor;
 
 		// Beam.Duration and Beam.Amplitude (Ares): how long a radiation beam shows and how far it arches; -1 keeps the stock values.
 		int BeamDuration;
@@ -247,6 +284,16 @@ class WeaponTypeClass : public AbstractTypeClass
 		bool HasWaveIntensity;
 		int WaveIntensity[3];
 
+		// Wave.IsHouseColor (Ares): the wave adds the firer's house laser colour in place of Wave.Color.
+		bool IsWaveHouseColor;
+
+		// Wave.IsLaser and Wave.IsBigLaser (Ares): the weapon draws a laser wave from the muzzle to the target. The stock
+		// IsBigLaser key does not set IsWaveBigLaser.
+		bool IsWaveLaser;
+		bool IsWaveBigLaser;
+		// The laser wave a shot draws, or WAVE_NONE: Wave.IsLaser draws the wider band and wins when both keys are set.
+		WaveType Laser_Wave(void) const;
+
 		// Wave.ReverseAgainstVehicles, Buildings, Infantry, Aircraft and Others (Ares): the wave is drawn from the target back to the firer. -1 follows IsMagBeam, which reverses a wave at a vehicle.
 		int WaveReverseVehicles;
 		int WaveReverseBuildings;
@@ -254,6 +301,15 @@ class WeaponTypeClass : public AbstractTypeClass
 		int WaveReverseAircraft;
 		int WaveReverseOthers;
 		bool Wave_Is_Reversed_Against(int rtti) const;
+		// The Burst.Delays frames after the given number of burst shots, or -1 for the stock delay.
+		int Burst_Delay(int shots_fired) const;
+		// Whether CanTarget or CanTargetHouses leaves out anything.
+		bool Has_Target_Filter(void) const;
+		void Read_Extra_Warheads_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
+		void Read_Effect_Requirement_INI(CCINIClass const & ini);
+		// Whether CanTarget, CanTargetHouses and the AttachEffect.Required* and Disallowed* keys let the firer shoot at the target.
+		bool Allows_Target(TechnoClass const * firer, AbstractClass const * target) const;
 
 		// Cursor.Attack and Cursor.AttackOutOfRange (Ares): the mouse cursor names for a target in range and out of range.
 		std::string CursorAttack;
@@ -404,6 +460,18 @@ class WeaponTypeClass : public AbstractTypeClass
 		int IvanDetonateOnSell;
 		int IvanDestroysBridges;
 		int IvanCanDetonateTimeBomb;
+
+		// IvanBomb.DeathBomb (Ares): a bomb this weapon plants on an enemy goes off only when its carrier dies or it is set off by hand.
+		bool IsIvanDeathBomb;
+
+		// IvanBomb.DeathBombOnAllies (Ares): the same for a bomb planted on the planter's own or an allied object.
+		bool IsIvanDeathBombOnAllies;
+
+		// IvanBomb.CanDetonateDeathBomb (Ares): 1 or 0 when written, -1 for [CombatDamage] CanDetonateDeathBomb.
+		int IvanCanDetonateDeathBomb;
+
+		// The frames each flicker image of the bomb icon shows, or below 0 for [CombatDamage] IvanIconFlickerRate (Ares IvanBomb.FlickerRate).
+		int IvanFlickerRate;
 
 		// The icon file IvanBomb.Image names, found the first time a bomb of this weapon is drawn. Not saved.
 		mutable ShapeSet const * IvanImageData;

@@ -7,9 +7,9 @@ when_omitted:
   note: The SoundVolume in effect when the game loads the settings. A settings file written before this key existed therefore plays movie sound at the sound effects level.
 ---
 
-`MovieVolume` sets the level of the sound in every movie: briefings, intros, campaign movies, the movies the radar plays during a mission, and the menu movies. It covers both the VQA and the Bink movie formats. A VQA movie that is playing takes a change at once. A Bink movie keeps the level it started with.
+`MovieVolume` sets the level of the sound in every movie: briefings, intros, campaign movies, the movies the radar plays during a mission, and the menu movies. It covers both the VQA and the Bink movie formats. A movie that is playing takes a change at once.
 
-At `0` or below, movie sound is silent. A Bink movie then plays without opening a sound device.
+At `0` or below, movie sound is silent.
 
 Values above `1` are read as `1`. A negative value is kept and saved back as written until the player presses OK in the sound options. OK stores the slider's position, which rounds the level to the nearest tenth and turns a negative value into `0`.
 

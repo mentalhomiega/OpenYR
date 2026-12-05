@@ -1,0 +1,13 @@
+; Promote.IncludePassengers (Ares) with the ares-promote-passengers mod. A Battle Fortress (BFRT) holding two GIs (E1) from its
+; initial payload is made elite, then a rookie. Expected: the `veterancy E1` line at 80 shows both GIs at rank 2 and experience 2,
+; and the one at 120 both at rank 0; a passenger keeps no experience of its own across the change.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-promote-passengers.txt -Mods tests/autotest/ares-promote-passengers -Seconds 60 -Filter "AUTOTEST   veterancy|Exception"
+30 command CenterBase
+35 reveal
+40 own BFRT 60 44
+50 veterancy E1
+60 rank BFRT 2
+80 veterancy E1
+100 rank BFRT 0
+120 veterancy E1
+140 quit

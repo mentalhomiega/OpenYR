@@ -11,6 +11,8 @@
 
 #include "alphalighting.h"
 
+#include "keptcopy.h"
+
 #include "vector.h"
 
 
@@ -107,4 +109,5 @@ AlphaLightingRemapClass::AlphaLightingRemapClass(int count)
 /// </summary>
 AlphaLightingRemapClass::~AlphaLightingRemapClass(void)
 {
+	Kept_Tables_Changed();
 }

@@ -42,6 +42,8 @@ enum GpuLineKind
 	GPU_LINE_ADDITIVE,
 	GPU_LINE_ANTIALIASED,
 	GPU_LINE_SONIC,
+	// An ion blast's shockwave (GpuDraw_Ion_Blast).
+	GPU_LINE_ION,
 	// A depth glow line. Its pixels are added to the list as a light blit of the line's strength, not as a line.
 	GPU_LINE_GLOW
 };
@@ -105,6 +107,10 @@ struct GpuBlit
 	// for each pixel, 0 where the line does not plot: the alpha buffer value for a shaded or additive
 	// line, the colour weight plus 1 for an antialiased one, and the wave amplitude plus 1 for a
 	// sonic wave, which shifts and tints the pixels the target held before it. -1 otherwise.
+	// An ion blast holds 0. Pixels then holds, for each pixel, how many rows below it the target pixel lies whose
+	// colour it takes, from the target as it stood before the blast; 0 leaves the pixel alone. A pixel in row r is
+	// replaced where the depth buffer value under it, ZFraction rows further down, is above ZFirst - r as a 16-bit
+	// number, and where the pixel it takes lies left of area column Tint[0] and above area row Tint[1].
 	int Line;
 	GpuLineKind LineKind;
 
@@ -152,7 +158,7 @@ struct GpuBlit
 
 
 // The most bytes the atlas holds; the GPU keeps it in the top rows of the index texture.
-inline constexpr std::size_t GPU_ATLAS_BYTES = 1024 * 4096;
+inline constexpr std::size_t GPU_ATLAS_BYTES = 2048 * 4096;
 
 // Cached voxel images decoded once for the GPU. An offset stays valid until the atlas is emptied,
 // which happens only between passes; Epoch counts the emptyings.
@@ -303,8 +309,14 @@ bool GpuDraw_Pixel(Surface const & surface, Point2D const & pixel, unsigned shor
 bool GpuDraw_Fill(Surface const & surface, Rect const & rect, unsigned short colour);
 
 // Records a spot light brightening dest, clipped to clip and the surface, by the 8-bit shape; true
-// means the GPU draws it and the caller must not.
+// means the GPU draws it and the caller must not. The pass keeps a copy of the shape, so its owner
+// calls Kept_Tables_Changed() (keptcopy.h) when it writes or frees the shape.
 bool GpuDraw_Brighten(Surface const & surface, Rect const & clip, Rect const & dest, Surface & shape, int disable);
+
+// Records an ion blast's shockwave over dest, which the caller has clipped to the map view and locked surface for.
+// shifts holds a value for each pixel of dest, row after row, and depth the wave's depth in the first row, as
+// GpuBlit::Line describes them. True means the GPU draws it and the caller must not touch the surface.
+bool GpuDraw_Ion_Blast(Surface const & surface, Rect const & dest, unsigned char const * shifts, int depth);
 
 // True while a pass records and GpuVoxels is on: a voxel object prepared now should be handed to
 // GpuDraw_Voxel_Part.
@@ -392,6 +404,9 @@ void GpuDraw_Keep_Prepared(GpuVoxelPrepKey const & key, GpuVoxelPreparedRef cons
 
 // True while the GPU draws the object pass into surface.
 bool GpuDraw_Is_Rendering(Surface const & surface);
+
+// True while the draws into surface are recorded, whether the GPU or the software draws them.
+bool GpuDraw_Is_Recording(Surface const & surface);
 
 // The maskcheck autotest step: each pass the GPU draws also writes its emissive plane at once, and logs how far the
 // kept list and the plane the GPU builds from it are from that plane.

@@ -1,0 +1,25 @@
+; A transport that explodes kills its passengers before its death weapon goes off (gamemd TechnoClass::ReceiveDamage,
+; 0x702603), unless Explodes.KillPassengers=no (Phobos). The overlay makes the IFV (FV) and the Battle Fortress (BFRT)
+; Explodes=yes with a death weapon; the Battle Fortress also sets Explodes.KillPassengers=no. An E1 boards the IFV and a
+; Guardian GI boards the Battle Fortress, then each transport takes a non-forced hit that destroys it.
+; Expected: "passenger E1 of FV killed" comes before "Death weapon: FV sets off TestBoom". The Battle Fortress logs
+; "Death weapon: BFRT sets off TestBoom" with no "passenger GGI of BFRT killed" line, and its passenger is put out alive:
+; the where line for GGI at frame 260 shows limbo 0 and none is listed for E1. Without the fix the IFV's E1 is put out alive as well.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/explodes-kill-passengers.txt -Seconds 60 -Filter "AUTOTEST +(passenger|where)|Death weapon:|Exception"
+10 rules explodes-kill-passengers.ini
+30 command CenterBase
+35 reveal
+36 firelog 1
+40 own FV 60 20
+41 own E1 59 20
+50 enter E1 60 20
+60 own BFRT 60 30
+61 own GGI 59 30
+70 enter GGI 60 30
+180 where E1
+180 where GGI
+190 hit FV:AP 5000
+230 hit BFRT:AP 5000
+260 where E1
+260 where GGI
+300 quit

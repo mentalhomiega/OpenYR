@@ -1,0 +1,15 @@
+; ExtraWarheads (Phobos) sets off more warheads where a weapon's projectile bursts, after its own. The overlay
+; phobos-extra-warheads.ini gives the Grizzly tank a weapon with two extra warheads, both dealing 25 through
+; ExtraWarheads.DamageOverrides, the first as blast damage alone and the second as a full detonation. The tank
+; force-fires at an enemy power plant.
+; Expected: after each "detonate frame" line for TestExtraShell, "extra warhead TestExtraWH of TestExtraGun damage 25
+; full 0" then "extra warhead TestExtraFullWH of TestExtraGun damage 25 full 1" and a "detonate frame" line for
+; Invisible at the same point. Without the keys only the TestExtraShell lines appear.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-extra-warheads.txt -Seconds 30 -Filter "detonate frame|extra warhead|Exception"
+10 rules phobos-extra-warheads.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 enemy GAPOWR 64 30
+60 forceattack MTNK 64 30
+200 quit

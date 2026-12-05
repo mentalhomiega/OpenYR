@@ -118,8 +118,8 @@ class FactoryClass : public AbstractClass, private StageClass
 	private:
 		/*
 		 * These are the object types waiting to be built once the current production has
-		 * finished, in the order they were ordered. Buildings are never queued, and the
-		 * queue holds no more than MaximumQueuedObjects entries.
+		 * finished, in the order they were ordered. Buildings are queued only with
+		 * BuildingProductionQueue, and the queue holds no more than MaximumQueuedObjects entries.
 		 */
 		DynamicVectorClass<const TechnoTypeClass *> QueuedObjects;
 

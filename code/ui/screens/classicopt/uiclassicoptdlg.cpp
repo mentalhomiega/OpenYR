@@ -44,6 +44,7 @@ void UI_Classic_Options_Labels(UIClassicOptionsLabels & labels)
 	labels.TargetLines = "Movement and target lines";
 	labels.ShowHidden = "Show units behind buildings";
 	labels.ShowDefenceRange = "Show defence range when selected";
+	labels.ShowSidebarCounters = "Show power and harvester counters";
 	labels.Keyboard = StringTable.Find_UTF8("GUI:Keyboard", "Keyboard");
 	labels.Mods = "Mods";
 	labels.More = "More Options";

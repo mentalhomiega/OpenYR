@@ -9,7 +9,7 @@ page of the settings, to draw in software everywhere.
 
 | Part | File | Role |
 |---|---|---|
-| Recorder | `code/gpudraw.cpp` | Records each draw of the object pass into the map view as a `GpuBlit`: blits from `RLE_Blit` and `Bit_Blit` (colour indices, depth values, translator, lighting remap and blend kind), solid fills, particle pixels, spot lights, the pixels of plain, depth-shaded, additive and antialiased lines (mind-control links, trails, electric bolts and lasers), and the pixels sonic and magnetron waves shift. |
+| Recorder | `code/gpudraw.cpp` | Records each draw of the object pass into the map view as a `GpuBlit`: blits from `RLE_Blit` and `Bit_Blit` (colour indices, depth values, translator, lighting remap and blend kind), solid fills, particle pixels, spot lights, the pixels of plain, depth-shaded, additive and antialiased lines (mind-control links, trails, electric bolts and lasers), the pixels sonic and magnetron waves shift, and the pixels an ion blast's shockwave moves. |
 | GPU renderer | `code/gpumap.cpp` | Draws a recorded pass with the map shaders into a texture that the present shows in place of the software picture. |
 | Shaders | `code/shaders/mapdraw/` | `vs_mapdraw.sc`, `fs_mapdraw.sc` (the pass), `fs_mapplane.sc` (the emissive plane of a pass that listed its writes), `fs_mapmask.sc` (the emissive mask of a pass with GPU voxels), `vs_mapclear.sc` with `fs_mapclear.sc` (emptying depth and stencil in the middle of a pass), and `vs_voxelscene.sc` and `vs_voxelface.sc` with `fs_voxelscene.sc` (voxel parts drawn straight into the pass as lines, cube outlines and faces, [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)), each compiled into a `.bin.h` header. `mapcommon.sh`, `voxelwalk.sh` and `voxelshade.sh` hold the code those shaders share. |
 | Voxel renderer | `code/gpumapvoxel.cpp` | Draws the voxel parts of a pass straight into it, at the place of their blits ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). |
@@ -22,6 +22,14 @@ The terrain, buildings and trees that stand still are still drawn in software in
 tile layer. Each frame the GPU receives that picture, the depth buffer and, when a blit needs it,
 the alpha buffer, then draws the objects over it. When the map view is drawn more than once before
 a frame is presented, only the last pass goes to the GPU.
+
+A pass draws its blits in the order they were recorded, and neighbouring quads that share a blend state go out in one
+draw call. A pass with GPU voxel parts first gathers the blits that take the same program and state
+(`Gpu_Blit_Order` in `code/gpuorder.cpp`, key `GpuBlitGrouping`), because every change between a voxel part's draws
+and the quads costs time. Each blit joins the earliest run of its state that comes after every blit whose rectangle
+it touches, so the picture is the one the recorded order gives. The rectangles are compared on a grid of 128 by 128
+cells over the area, and two blits in one cell count as touching. A sonic wave, an ion blast's shockwave and a rippled
+cloak show the picture under them, so no blit moves across one.
 
 After 30 passes in a row that the GPU drew, the tile layer is no longer copied into the frame; the
 GPU reads it from the tile layer directly. On Windows the GPU keeps a texture of the tile layer's
@@ -52,7 +60,9 @@ scroll copy the layer instead, which is how the two pictures were compared.
 
 The background pass of the map view names each rectangle it draws into (`Tactical::Note_Layer_Writes`):
 the whole view on a full redraw, the strips a scroll brings in, the cells flagged for redraw and the dirty
-areas. The depth and alpha buffers name what their own pans, fills and updates write. A pass sends the
+areas. The redraw of one cell (`Tactical::Draw_Tiles`) also draws the tiles of higher ground that hang over the
+cell, clipped to the whole view, so each of those tiles names its own rectangle, with the rectangles of its extra
+picture and its smudge (`Note_Cell_Draw`). The depth and alpha buffers name what their own pans, fills and updates write. A pass sends the
 named rectangles, each once: one named again or lying inside another is left out. A memory page written
 outside every named rectangle goes up as whole rows, so a draw that names nothing still reaches the GPU,
 unless it shares a page of 4,096 bytes with a named rectangle. More than 512 rectangles named between two
@@ -69,18 +79,43 @@ otherwise the GPU can keep showing the old pixels beside a rectangle that was na
 The autotest step `uploadcheck` ([AUTOTEST.md](AUTOTEST.md)) and `OPENYR_UPLOAD_CHECK=1` in the environment
 compare each upload with the buffer it came from and log an `UPLOAD_CHECK DIFFERENCE` line for an upload
 that left a value out. `tests/autotest/tile-scroll-uploads.txt` scrolls a zoomed-out view in every
-direction under the check.
+direction under the check, and `tests/autotest/tile-redraw-uploads.txt` uncovers shrouded cells below higher ground.
+
+## Kept copies
+
+The pass keeps copies of three kinds of table between passes: the translator tables of `ConvertClass`, the alpha
+lighting remaps and the spot light shapes. `Kept_Tables_Changed()` (`code/keptcopy.h`) counts the changes to them, and
+a pass compares a copy with its table only when the count has moved since the copy was last compared. A copy that
+then differs is replaced as before.
+
+Code that writes one of these tables in place or frees its memory must call `Kept_Tables_Changed()`; otherwise the
+GPU keeps drawing with the old values. A table built in memory that was never freed needs no call. The callers today:
+
+| Table | Calls `Kept_Tables_Changed()` |
+|---|---|
+| Translator tables | `ConvertClass::~ConvertClass`, `ConvertClass::Reinitialize_Hicolor_Tables`, `LightConvertClass::Apply_Tint` |
+| Lighting remaps | `AlphaLightingRemapClass::~AlphaLightingRemapClass` |
+| Spot light shapes | `SpotLightClass::One_Time`, `SpotLightClass::Clear_All` |
+
+Shape frames in the atlas are not covered: each is still compared with its kept rows once per pass (Limits).
+
+The `uploadcheck` step and `OPENYR_UPLOAD_CHECK=1` compare every copy in every pass and log
+`UPLOAD_CHECK DIFFERENCE kept <table> changed with no Kept_Tables_Changed call` for one that differs although the
+count stands. `OPENYR_TABLE_COMPARE=1` in the environment also compares every pass, which is how the pictures and
+times with and without the count were compared.
 
 ## Textures
 
 A pass makes a texture when it first needs it. The scene target, which the presenter shows, and the emissive
-mask target have the size of the pass's area, with a depth attachment of the same size when voxel parts are drawn, because
+mask target have the size of the pass's area. When voxel parts are drawn the scene target also has a depth and
+stencil attachment and an RG8 voxel attachment of its size, which holds the highlight strength of the voxel each pixel
+shows ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). The targets keep the exact size because
 the presenter finds a pixel by its texture coordinate and a larger texture would round some pixels to other texels. They are
 made again when the area changes, so a zoom step makes the scene target of its size. The shadow mask of
 `ShadowStacking=no` is read by pixel position, so it is made for the largest area so far or the view `GpuMap_Reserve`
 names, which the map surfaces ([PERFORMANCE.md](PERFORMANCE.md#zoom-changes)) set to the largest view the zoom limit
 allows, and a pass uses its corner.
-The readback and the snapshot exist only for `gpucheck` and for sonic waves and rippled cloaks. The `gpumemory` autotest step
+The readback and the snapshot exist only for `gpucheck` and for sonic waves, ion blast shockwaves and rippled cloaks. The `gpumemory` autotest step
 logs what is held and how many textures have been made ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Light fades
@@ -134,6 +169,9 @@ lines in the file.
 | `GpuVoxels` | `no` | With `GpuRender`, vehicles, aircraft, their shadows, voxel animations and bullets are drawn from their voxels on the GPU, and vehicles and aircraft with no turret feed their highlights to HDR Enhanced. The Graphics page sets it. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelSmooth` | `no` | With `GpuVoxels`, an object the GPU draws from its voxels turns to its exact facing instead of the nearest of 32. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelScale` | `0` | With `GpuVoxels`, 1 to 4: draws the map pass at that many times the map's pixels, with each voxel as its cube, so voxel objects stay sharp in a zoomed map view. 0, shown as **Auto**, takes the scale from the zoom: the screen pixels a map pixel covers, rounded to the nearest whole number from 1 to 4. A very large map view draws at a lower scale (Limits). See [GPU_VOXELS.md](GPU_VOXELS.md). |
+| `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
+| `GpuVoxelCull` | `yes` | With `GpuVoxels`, a voxel object drawn at one target pixel a map pixel is drawn without the voxels that those in front of them cover, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done). |
+| `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
 
 ## Limits
 
@@ -155,9 +193,13 @@ lines in the file.
 - A sonic or magnetron wave lifts each shifted pixel from the picture as it stood before the wave.
   The software lifts some pixels from ones the wave has already shifted, so the ripple can differ by
   a pixel. A pass with more than 8 waves is drawn in software.
-- A pass that would not fit the GPU's limits is drawn in software: more than 8 waves, a map view, depth buffer or alpha
+- An ion blast's shockwave (the ion cannon, the Psychic Dominator, and a warhead with `IonCannon.Ripple`) moves the
+  same pixels as the software's, from the picture as it stood before the blast: each pixel the wave covers takes the
+  colour of one a few rows below it, where the depth buffer is behind the wave (`IonBlastClass::Draw_It`). Each
+  shockwave counts as a wave towards the 8 of a pass. `tests/autotest/ion-ripple-gpu.txt` compares the two pictures.
+- A pass that would not fit the GPU's limits is drawn in software: more than 8 waves and shockwaves together, a map view, depth buffer or alpha
   buffer wider or taller than 16,384 pixels, an arena past the texture size, too many vertices for the frame, or more
-  than 12,582,912 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
+  than 8,388,608 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
   shader reads as 32-bit floats. If the GPU still cannot take the kept pass when the frame is presented, that frame
   shows the last GPU picture and the next pass is drawn in software.
 - The map view's pixel count has no limit of its own, because the shader finds a pixel of the depth and alpha buffers
@@ -184,7 +226,7 @@ lines in the file.
   visible surface. In alternating runs of the
   4K benchmark on a busy machine, this raised the rate from about 119 to 140 pictures per second.
 - Cached voxel images, such as vehicle shadows and the hulls of vehicles without a turret, are decoded
-  once into an atlas of up to 4 MB that the GPU keeps, and later passes refer to it instead of copying
+  once into an atlas of up to 8 MB that the GPU keeps, and later passes refer to it instead of copying
   their pixels. The voxel images leave the atlas when the cached voxel images are cleared, and the atlas is emptied when it fills. In four
   alternating pairs of the 4K benchmark it raised the rate from about 486 to about 508 pictures per second.
 - Frames of shapes, such as infantry, animations and buildings, join the same atlas, including frames drawn with
@@ -192,6 +234,14 @@ lines in the file.
   compares them once per pass, so a frame whose memory was freed and reused for another shape is decoded again. The
   benchmark's atlas held about 400 images in 1.3 MB without filling. It cut the objects phase of a draw by about 0.07
   ms at 4K, from about 0.38 ms to 0.31 ms, and the picture rate stayed within the run-to-run spread.
+- The shapes of the spot lights join the atlas whole, 32,768 bytes each, and a light's blit reads the part of its
+  shape the view shows. On the Mental Omega mission ETOTAL, 13 lights used to add about 420 KB to the pixels each
+  pass copied and sent ([PERFORMANCE.md](PERFORMANCE.md#what-a-pass-sends)).
+- The translators and lighting remaps of the blits are stacked into two textures that are kept from pass to pass. A pass
+  sends a stack only when it gained a table. A table whose entries changed empties both stacks, which then take the
+  tables of that pass. The stacks also start again past 4,096 rows.
+- A kept light shape, translator or lighting remap is compared with its source only after one of them has changed
+  ([Kept copies](#kept-copies)).
 - The modern build panel's background stays translucent at `SidebarOpacity` over the GPU map. Where the
   frame holds the map layer key, the panel writes one of two tint keys, and the presenter blends the
   panel's fill or well colour over the map there. The result is within 8 of 255 per channel of the

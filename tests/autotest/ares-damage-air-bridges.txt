@@ -1,0 +1,15 @@
+; DamageAirConsiderBridges (Ares) with the overlay ares-damage-air-bridges.ini. On Potomac a Kirov (ZEP) flies to the north bridge
+; deck at 84,49, as in bridge-air-over-deck-potomac.txt, and the HE warhead explodes on the deck beneath it. Expected: the
+; `where ZEP` line after the blast shows the same strength as before, since the blast now counts as on the ground (0 leptons up,
+; not above the stock DamageAirThreshold of 0). With the [General] line removed from the overlay the deck counts as 416 leptons up and the Kirov is hurt; check that
+; control on the first run, as the reach to a Kirov this high is not yet measured.
+; Run: scripts/run_autotest.ps1 -Script src-agent31/tests/autotest/ares-damage-air-bridges.txt -Build agent31 -Map Potomac.mmx -Seconds 200 -Filter "AUTOTEST   where|AUTOTEST   blast|Exception"
+10 rules ares-damage-air-bridges.ini
+30 reveal
+31 view 84 49
+41 grantunit ZEP 76 51
+51 move ZEP 84 49
+300 where ZEP
+310 blast HE 84 49 deck
+340 where ZEP
+400 quit

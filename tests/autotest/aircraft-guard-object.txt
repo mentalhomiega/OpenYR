@@ -1,0 +1,30 @@
+; Ctrl and Alt held over an object: gamemd offers the guard-area order there to everything but aircraft, which get the move order
+; (TechnoClass::MouseOverObject, 0x7001B0). Phobos's hook at that address keeps the guard order for an aircraft with
+; ExtendedAircraftMissions. The player's Black Eagle (BEAG), Grizzly (MTNK) and GI (E1, at 42,42) stand apart.
+; Expected: the cursor and action lines give the Black Eagle Move (mouse 18) and the Grizzly GuardArea (mouse 22), and the where
+; lines show the Black Eagle on Move and the Grizzly on Area Guard. After the rules at 130 set [General] ExtendedAircraftMissions=yes,
+; the Black Eagle gets GuardArea and goes on Area Guard (UnlandDamage=0 keeps it from crashing with no airfield). Before, the
+; Black Eagle got GuardArea in both cases.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/aircraft-guard-object.txt -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   cursor|AUTOTEST   action|AUTOTEST   where (BEAG|MTNK)|Exception"
+30 view 46 36
+35 reveal
+40 grantunit BEAG 40 40
+41 grantunit E1 42 42
+42 grantunit MTNK 38 42
+50 where BEAG
+60 hold 17
+61 hold 18
+70 cursor BEAG 42 42
+71 cursor MTNK 42 42
+80 clickon BEAG 42 42
+82 clickon MTNK 42 42
+90 where BEAG
+120 where BEAG
+121 where MTNK
+130 rules aircraft-guard-object-extended.ini
+140 cursor BEAG 42 42
+150 clickon BEAG 42 42
+190 where BEAG
+200 release 18
+201 release 17
+210 quit

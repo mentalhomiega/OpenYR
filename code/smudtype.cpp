@@ -65,6 +65,7 @@
 #include "mouse.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "shapeset.h"
 #include "smudge.h"
 #include "sun.h"
 #include "tactical.h"
@@ -255,6 +256,8 @@ void SmudgeTypeClass::Draw_It(Point2D const & point, Rect const & cliprect, int 
 			drawpoint.Y -= LEVEL_PIXEL_H * (height + width);
 			drawpoint.X -= ISO_TILE_PIXEL_W * (width - height) / 2;
 		}
+		Point2D const corner = drawpoint + cliprect.TopLeft - Point2D(ptr->Get_Width() / 2 + 1, ptr->Get_Height() / 2 + 1);
+		Note_Cell_Draw(Intersect(cliprect, Rect(corner.X, corner.Y, ptr->Get_Width() + 2, ptr->Get_Height() + 2)));
 		CellClass * cellptr = &Map[cell];
 		int brightness = cellptr->TileBrightness;
 		Draw_Shape(*LogicalSurface, *cellptr->Drawer, ptr, 0, drawpoint, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA), NULL, -1 - TacticalMap->Z_Lepton_To_Pixel(z), ZGRAD_GROUND, brightness);

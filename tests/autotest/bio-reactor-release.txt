@@ -1,0 +1,17 @@
+; Two soldiers (E1) walk into a Yuri Bio Reactor (YAPOWR at 60,20) and the reactor is then unloaded. Expected, from gamemd's
+; BuildingClass::Mission_Unload (0x44D880): each soldier is set down on a neighbour cell of the reactor's top left cell, searched
+; from the direction opposite the reactor's facing (south: 60,21 is under the reactor, so 59,21 is the first that can be entered), taken when the cell beyond it can be entered too,
+; faces away from the reactor and walks to the cell beyond. The mission returns after each soldier, so the second comes out a
+; mission delay later. The SOLDIER lines show both in limbo until the unload, the first on 59,21 at frame 301 and walking to 58,22, and the second on 59,21 at frame 315.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/bio-reactor-release.txt -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST *(soldierwatch|SOLDIER|unload|enter)|Exception"
+; Script lines must be in frame order, because the engine waits at each line until its frame.
+10 command CenterBase
+20 reveal
+25 view 62 24
+30 own YAPOWR 60 20
+40 own E1 58 20
+41 own E1 58 21
+100 enter E1 60 20
+299 soldierwatch E1
+300 unload 60 20
+500 quit

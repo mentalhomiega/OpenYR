@@ -48,6 +48,11 @@ constexpr NameEntry PanelArt_Names[] = {
 	{ "Classic", PANEL_ART_CLASSIC },
 };
 
+constexpr NameEntry SoundMix_Names[] = {
+	{ "Classic", SOUND_MIX_CLASSIC },
+	{ "Modern", SOUND_MIX_MODERN },
+};
+
 
 constexpr char const * GRAPHICS = "graphics";
 constexpr char const * QUALITY = "Graphics quality";
@@ -149,6 +154,18 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Number = &OptionsClass::GpuVoxelCloak, .Default = GPU_VOXEL_CLOAK_TRANSLUCENT, .Names = GpuVoxelCloak_Names,
 	},
 	{
+		.Section = "Video", .Key = "GpuVoxelCull",
+		.Flag = &OptionsClass::GpuVoxelCull, .Default = true,
+	},
+	{
+		.Section = "Video", .Key = "GpuVoxelVisibleSets",
+		.Flag = &OptionsClass::GpuVoxelVisibleSets, .Default = true,
+	},
+	{
+		.Section = "Video", .Key = "GpuBlitGrouping",
+		.Flag = &OptionsClass::GpuBlitGrouping, .Default = true,
+	},
+	{
 		.Section = "Video", .Key = "SteadyVoxelPlacement",
 		.Flag = &OptionsClass::SteadyVoxelPlacement, .Default = true,
 		.Page = GRAPHICS, .Group = VOXEL_DRAWING, .Label = "Steady vehicle placement",
@@ -209,6 +226,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.SwitchOn = ZOOM_OUT_VIEW_4K,
 	},
 	{
+		.Section = "Options", .Key = "AirstrikeRechargeCue",
+		.Flag = &OptionsClass::AirstrikeRechargeCue, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Show airstrike recharge",
+		.Tip = "When a designator such as Boris marks a target while his airstrike is recharging, he keeps a steady laser line on it and \"Charging...\" shows in the messages. Off shows neither, as the original game does. A mod or map can turn it on or off for every player.",
+	},
+	{
 		.Section = "Options", .Key = "HudFramework",
 		.Flag = &OptionsClass::HudFramework, .Default = false,
 		.Page = "interface", .Group = "Experimental", .Label = "Document-drawn HUD (experimental)",
@@ -225,7 +248,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Number = &OptionsClass::SidebarOpacity, .Default = HUD_DEFAULT_OPACITY, .Min = 0, .Max = 100,
 		.BeforeRenderer = true,
 	},
-	{
+		{
 		.Section = "Video", .Key = "ShowFPS",
 		.Flag = &OptionsClass::ShowFPS, .Default = false,
 	},
@@ -260,6 +283,16 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Page = "interface", .Group = "Size", .Label = "HUD size",
 		.Tip = "Draws the build panel, the command bar and the superweapon timers this much larger or smaller than the interface scale gives. 100% is the default size. Needs the document-drawn HUD and the modern interface.",
 		.Needs = "HudFramework", .Unit = "%",
+	},
+	{
+		// No row of its own here: the audio page shows it.
+		.Section = "Audio", .Key = "SoundMix",
+		.Number = &OptionsClass::SoundMix, .Default = SOUND_MIX_MODERN, .Names = SoundMix_Names,
+	},
+	{
+		// No row of its own here: the audio page shows it.
+		.Section = "Audio", .Key = "DuckEffects",
+		.Flag = &OptionsClass::DuckEffects, .Default = true,
 	},
 };
 

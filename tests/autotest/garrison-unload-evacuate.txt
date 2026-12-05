@@ -1,0 +1,22 @@
+; Three soldiers (E1) inside a civilian structure (CASANF01) the player owns, which is then given the unload order that a click
+; on its own cell sends. Expected, from gamemd's BuildingClass::Mission_Unload (0x44D880), which runs FUN_00457DE0 first and then
+; returns the structure to Guard: the soldiers come out on the first enterable cell of the ring around the foundation (the
+; bottom right corner, 62,42), last occupant first, and scatter away from the structure's centre. The structure stays standing,
+; empty, and the garrison line after the order shows 0 occupants. The SOLDIER lines show the soldiers in limbo before it.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/garrison-unload-evacuate.txt -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST *(soldierwatch|SOLDIER|occupy)|AUTOTEST   garrison CASANF01|Exception"
+; Script lines must be in frame order, because the engine waits at each line until its frame.
+30 command CenterBase
+35 reveal
+40 own CASANF01 60 40
+41 own E1 57 40
+42 own E1 57 41
+43 own E1 57 42
+60 view 60 40
+100 occupy E1 60 40
+101 occupy E1 60 40
+102 occupy E1 60 40
+110 garrisons
+119 soldierwatch E1
+120 unload 60 40
+130 garrisons
+200 quit

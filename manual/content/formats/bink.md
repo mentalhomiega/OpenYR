@@ -1,7 +1,7 @@
 ---
 format_id: bink
 title: Bink video
-summary: Stores the full-motion video Yuri's Revenge ships, which the engine plays full screen through the BINKW32.DLL of the player's own install.
+summary: Stores the full-motion video Yuri's Revenge ships, which the engine decodes itself and plays full screen.
 kind: binary
 extensions:
   - .BIK
@@ -13,11 +13,15 @@ related:
 source_files:
   - code/binkmovie.cpp
   - code/movie.cpp
+  - code/bink/binkfile.cpp
+  - code/bink/binkaudio.cpp
 ---
 
-A `.BIK` file holds a Bink movie. Yuri's Revenge ships its movies in this format inside its movie archives, such as `MOVMD03.MIX`. OpenTS plays a Bink movie only through `BINKW32.DLL`, which belongs to the player's Yuri's Revenge install and is not part of OpenTS. The game looks for it in the game's data folder first and then on the normal DLL search path.
+A `.BIK` file holds a Bink movie. Yuri's Revenge ships its movies in this format inside its movie archives, such as `MOVMD03.MIX`. OpenTS decodes Bink 1 movies, revisions `b` and `f` to `k`, with its own decoder, which is based on FFmpeg's. It does not use `BINKW32.DLL`, so every build plays them, the 64-bit build included.
 
-When the DLL is missing, or is not the 32-bit Bink 1 library Yuri's Revenge uses, a Bink movie does not play and the game goes on. This is also the case in a build that is not a 32-bit Windows build.
+The pictures of the Yuri's Revenge and Red Alert 2 movies are the same, pixel for pixel, as those the `BINKW32.DLL` of Yuri's Revenge produces. Their sound differs from that library's by one step of the 16-bit sample in one sample in 500 to 1,200, and is otherwise the same.
+
+A Bink 2 movie, or a file that is not a Bink movie, does not play, and the game goes on.
 
 ## Which movies play as Bink
 
@@ -31,4 +35,5 @@ The game reads the whole movie file into memory, then draws it a frame at a time
 
 - Escape ends the movie. In a game against other machines, the votes described in [Multiplayer movies](/systems/multiplayer-movies/) decide.
 - The movie pauses while the game window is in the background and continues when it returns.
-- The sound plays through Bink's own DirectSound output, at the engine's master volume times the [movies volume](/keys/movievolume/). The music and sound effect volume settings do not change it. While either is zero, the movie plays without opening a sound device.
+- The sound plays through the engine's mixer at the engine's master volume times the [movies volume](/keys/movievolume/), and a change to the movies volume applies at once. The music and sound effect volume settings do not change it. A movie with several sound tracks plays the first.
+- The picture keeps time with the sound, or with the clock for a movie without sound. A frame that is already late when the next one is due is decoded but not shown.

@@ -40,8 +40,12 @@ struct BuildType
 // Reads every file of a package laid out in a folder.
 bool Load_Folder_Payload(std::wstring const & folder, std::vector<PayloadFileType> & files, std::wstring & error);
 
-// Reads every file of a zip archive whose entries are stored without compression.
-bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> & files, std::wstring & error);
+// Expands the raw deflate data of one zip entry into exactly size bytes. False when the data is damaged.
+using InflateType = std::function<bool(char const * packed, std::size_t packed_size, std::size_t size, std::string & out)>;
+
+// Reads every file of a zip archive. Entries are stored without compression, as the packager writes
+// the setup's package, unless inflate is given: the launcher's patch zips are deflated and it passes one.
+bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> & files, std::wstring & error, InflateType const & inflate = nullptr);
 
 // Reads the package appended to the setup executable, from its trailer. False with no
 // error text when the executable carries no package.
@@ -103,6 +107,16 @@ struct InstalledType
 };
 
 InstalledType Read_Installed(std::wstring const & folder);
+
+// Writes the install record (openyr-install.ini) in the folder: the build, the Yuri's Revenge folder
+// and the install's file list. The launcher's patch uses it to record the build it brought the install to.
+bool Write_Install_Record(std::wstring const & folder, BuildType const & build, std::wstring const & yuri, std::vector<std::wstring> const & files, std::wstring & error);
+
+// Name of the uninstaller the setup copies into an install. It is in the record's file list but not in a package.
+inline constexpr wchar_t const * const UninstallerFileName = L"Uninstall OpenYR.exe";
+
+// Sets DisplayVersion of the Apps & Features entry, when the install has one. A patch changes the build without the setup.
+void Update_Display_Version(LocationType const & where, std::wstring const & build);
 
 // Empty when the folder can take an install of OpenYR for the Yuri's Revenge folder given. Otherwise the reason.
 std::wstring Check_Install_Folder(std::wstring const & folder, std::wstring const & yuri);

@@ -12,6 +12,7 @@
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnettext.h"
 #include "cncnet/spawnkeys.h"
+#include "objectkeyrules.h"
 #include "strutil.h"
 
 #include <algorithm>
@@ -89,8 +90,10 @@ int Spawn_Side(CnCNetMatchSeatType const & seat)
 
 
 CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & players, std::vector<int> const & sides,
-	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random)
+	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random,
+	std::vector<int> const & side_weights)
 {
+	int const weight_total = side_weights.size() == sides.size() ? ObjectKeyRules::Weight_Total(side_weights) : 0;
 	CnCNetMatchType match;
 	match.Seed = static_cast<int>(random() & 0x7FFFFFFF);
 	match.TunnelHost = tunnel_host;
@@ -113,7 +116,7 @@ CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & pl
 		if (spectator) {
 			seat.Team = -1;
 		} else if (seat.Side < 0 && !sides.empty()) {
-			seat.Side = sides[random() % sides.size()];
+			seat.Side = weight_total > 0 ? sides[ObjectKeyRules::Weighted_Index(side_weights, (int)(random() % (unsigned)weight_total))] : sides[random() % sides.size()];
 		}
 		seat.Color = player.Color;
 		for (int color = 0; seat.Color < 0 && color < colors; ++color) {
@@ -260,8 +263,26 @@ std::map<std::string, std::string> CnCNet_Network_Option_Values(NetTiming::HostN
 }
 
 
+// Sets a key of the [Settings] text the launch file holds so far: the value of a line that has the key, or a new line.
+static void Put_Setting(std::string & settings, std::string const & key, std::string const & value)
+{
+	std::string const entry = Without_Controls(key) + "=";
+	std::size_t line = 0;
+	while (line < settings.size()) {
+		std::size_t const end = std::min(settings.find('\n', line), settings.size());
+		if (end - line >= entry.size() && CnCNet_Equals_No_Case(std::string_view(settings).substr(line, entry.size()), entry)) {
+			settings.replace(line + entry.size(), end - line - entry.size(), Without_Controls(value));
+			return;
+		}
+		line = end + 1;
+	}
+	settings += entry + Without_Controls(value) + "\n";
+}
+
+
 std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string, std::string> const & options,
-	std::string const & own_name, uint16_t bridge_port, CnCNetRuleLimitsType const & limits, bool adaptive_timing)
+	std::string const & own_name, uint16_t bridge_port, CnCNetRuleLimitsType const & limits, bool adaptive_timing,
+	CnCNetLobbyLaunchType const & lobby)
 {
 	CnCNetMatchSeatType const * own = nullptr;
 	for (CnCNetMatchSeatType const & seat : match.Seats) {
@@ -331,6 +352,9 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	line("FogOfWar", Yes_No(options, CNCNET_OPTION_FOG_OF_WAR, false));
 	line("MCVRedeploy", Yes_No(options, CNCNET_OPTION_MCV_REDEPLOY, true));
 	line("MultiEngineer", Yes_No(options, CNCNET_OPTION_MULTI_ENGINEER, false));
+	for (auto const & key : lobby.Keys) {
+		Put_Setting(ini, key.first, key.second);
+	}
 
 	int other = 0;
 	for (CnCNetMatchSeatType const & seat : match.Seats) {
@@ -378,6 +402,13 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 		}
 		if (!section.empty()) {
 			ini += "\n[Multi" + std::to_string(index + 1) + "_Alliances]\n" + section;
+		}
+	}
+	if (!lobby.Mode.empty()) {
+		ini += "\n[LobbyChoice]\n";
+		line("Mode", lobby.Mode);
+		for (auto const & value : lobby.Values) {
+			line(value.first, std::to_string(value.second));
 		}
 	}
 	return(ini);

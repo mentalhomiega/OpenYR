@@ -108,6 +108,9 @@ VALUE_TYPES = {
     "Number_Of_Drives": "integer",
     "Color": "color",
     "Color_Scheme": "color scheme",
+    "Mission_List": "list of missions",
+    "Sequence_List": "list of infantry sequences",
+    "Land_Types": "list of land types",
 }
 
 # Common C++ section expressions. Reader-specific variables are classified by
@@ -364,12 +367,19 @@ READ_INI_HELPERS = {
     ("techtype.cpp", "TechnoTypeClass"): [
         "Read_General_INI", "Read_Movement_INI", "Read_Abilities_INI",
         "Read_Targeting_INI", "Read_Bounty_INI", "Read_Insignia_INI",
-        "Read_Attach_Effect_INI", "Read_Spawns_INI", "Read_Jumpjet_INI",
+        "Read_Attach_Effect_INI", "Read_AutoDeath_INI", "Read_Interceptor_INI", "Read_Force_Weapon_INI", "Read_Passenger_Deletion_INI", "Read_Attack_Move_INI", "Read_Drain_Display_INI", "Read_Effect_Attach_INI", "Read_Spawns_INI", "Read_Jumpjet_INI",
         "Read_Airstrike_INI", "Read_Destruction_INI", "Read_Weapons_INI",
         "Read_Transport_INI", "Read_Gattling_INI", "Read_Deploy_INI",
         "Read_Turret_INI", "Read_Effects_INI", "Read_Ammo_INI",
         "Read_Production_INI", "Read_AI_INI", "Read_Sounds_INI",
         "Read_Art_INI", "Read_Weapon_FLH_INI",
+    ],
+    ("weapon.cpp", "WeaponTypeClass"): [
+        "Read_Extra_Warheads_INI", "Read_Effect_Attach_INI", "Read_Effect_Requirement_INI",
+    ],
+    ("animtype.cpp", "AnimTypeClass"): ["Read_Create_Unit_INI"],
+    ("warhead.cpp", "WarheadTypeClass"): [
+        "Read_Shield_INI", "Read_Crit_INI", "Read_Effect_Attach_INI", "Read_Launch_SW_INI", "Read_Money_INI",
     ],
 }
 
@@ -1093,11 +1103,25 @@ GLOBAL_UNITS = [
     # Every sound section and [Defaults] go through the same free functions,
     # with the section as a parameter; [General] is read with a literal.
     ("vocini.cpp", "VocClass",
-     [":Read_Sounds", ":Read_Keys", "Read_Channels"],
+     [":Read_Sounds", ":Read_Keys", "Read_Channels", "Read_Mix_Choices"],
      {"file": "sound01.ini", "group": "Sounds",
       "section_vars": {"section": section_selectors.identifier("sound")}}),
     ("themeini.cpp", "ThemeClass", ["Read_General"],
      {"file": "theme01.ini", "group": "Themes"}),
+    # Each Phobos laser trail type's art section, named by [LaserTrailTypes].
+    ("lasertrail.cpp", "LaserTrailTypeClass", ["Read_INI"],
+     {"file": "art.ini", "group": "LaserTrailType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    # Each Phobos shield type's section, named by [ShieldTypes] or a ShieldType key.
+    ("shieldtype.cpp", "ShieldTypeClass", ["Read_INI"],
+     {"group": "ShieldType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    # The [AudioVisual] keys that shield types without their own values follow.
+    ("shieldtype.cpp", "ShieldDefaults", ["Read_INI"], None),
+    # Each Phobos attached effect type's section, named by [AttachEffectTypes] or an AttachEffect.*Types key.
+    ("effecttype.cpp", "EffectTypeClass", ["Read_INI"],
+     {"group": "AttachEffectType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",
       "section_vars": {"Name": section_selectors.identifier("theme"),

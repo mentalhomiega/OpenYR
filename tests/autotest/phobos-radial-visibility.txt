@@ -1,0 +1,11 @@
+; RadialIndicatorVisibility (Phobos) lets houses other than the owner see a structure's radial indicator. The overlay
+; phobos-radial-visibility.ini sets it to enemies. The player and an enemy each get a gap generator, which has a radial
+; indicator, and the radial step reports whether the player sees each one.
+; Expected: "radial GAGAP" lines with shown 1 for both owners. Without the key the enemy's gap generator has shown 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-radial-visibility.txt -Seconds 20 -Filter "AUTOTEST +radial|Exception"
+10 rules phobos-radial-visibility.ini
+30 command CenterBase
+40 own GAGAP 60 30
+41 enemy GAGAP 66 30
+60 radial GAGAP
+80 quit

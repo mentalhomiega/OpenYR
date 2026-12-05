@@ -65,6 +65,18 @@ void Test_Solid_Buildings(void)
 }
 
 
+void Test_Rotating_Frame(void)
+{
+	Check(ProjectileRules::Rotating_Frame(7, 1, 3, 100) == 7, "a length of 1 is the facing's frame");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 0) == 28, "facing 7 of four frames starts at frame 28");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 3) == 29, "the animation steps once every AnimRate frames");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 5) == 29, "frames between steps hold the frame");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 3, 12) == 28, "the animation loops after AnimLength steps");
+	Check(ProjectileRules::Rotating_Frame(31, 4, 3, 9) == 127, "the last facing ends at frame 127");
+	Check(ProjectileRules::Rotating_Frame(7, 4, 0, 99) == 28, "an AnimRate of 0 holds the first frame");
+}
+
+
 void Test_Airburst_Offsets(void)
 {
 	Check(ProjectileRules::Airburst_Offsets(0.5).size() == 1, "a spread of 0.5 targets the centre cell alone");
@@ -78,6 +90,14 @@ void Test_Airburst_Offsets(void)
 	auto const stock = ProjectileRules::Airburst_Stock_Offsets();
 	Check(stock.size() == 9, "the stock airburst targets nine cells");
 	Check(stock.front() == std::make_pair(0, -1) && stock.back() == std::make_pair(0, 0), "the stock airburst runs from the north neighbour to the centre cell");
+
+	Check(ProjectileRules::Airburst_Even_Picks(9, 3) == std::vector<int>({0, 4, 8}), "three of nine cells are the first, the middle and the last");
+	Check(ProjectileRules::Airburst_Even_Picks(9, 1) == std::vector<int>({0}), "one bomblet takes the first cell");
+	Check(ProjectileRules::Airburst_Even_Picks(2, 4) == std::vector<int>({0, 0, 1, 1}), "more bomblets than cells repeat cells");
+	Check(ProjectileRules::Airburst_Even_Picks(0, 3).empty() && ProjectileRules::Airburst_Even_Picks(9, 0).empty(), "no cells or no bomblets pick nothing");
+	auto const out = ProjectileRules::Centre_Out(ProjectileRules::Airburst_Offsets(1.5));
+	Check(out.front() == std::make_pair(0, 0) && out[1] == std::make_pair(0, -1), "the centre comes first, then its nearest neighbours in their old order");
+	Check(out.back().first != 0 && out.back().second != 0, "the corners come last");
 }
 
 }
@@ -88,6 +108,7 @@ int main(void)
 	Test_Ballistic_Scatter();
 	Test_Airburst_Offsets();
 	Test_Solid_Buildings();
+	Test_Rotating_Frame();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

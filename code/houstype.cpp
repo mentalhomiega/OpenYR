@@ -55,6 +55,7 @@
 #include "findmake.h"
 #include "globals.h"
 #include "infatype.h"
+#include "phobostarget.h"
 #include "savestream.h"
 #include "side.h"
 #include "sun.h"
@@ -119,6 +120,9 @@ HouseTypeClass::HouseTypeClass(char const * ininame) :
 	ListIndex(100),
 	IsMultiplay(false),
 	IsMultiplayPassive(false),
+	RandomSelectionWeight(1),
+	AIRandomSelectionWeight(-1),
+	Degrades(-1),
 	CanBeDriven(-1),
 	IsGivesBounty(true),
 	IsWallOwner(true),
@@ -277,10 +281,23 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 
 		IsMultiplay = ini.Get_Bool(Name(), "Multiplay", IsMultiplay);
 		IsMultiplayPassive = ini.Get_Bool(Name(), "MultiplayPassive", IsMultiplayPassive);
+		RandomSelectionWeight = ini.Get_Int(Name(), "RandomSelectionWeight", RandomSelectionWeight);
+		AIRandomSelectionWeight = ini.Get_Int(Name(), "AIRandomSelectionWeight", AIRandomSelectionWeight);
+		if (ini.Is_Present(Name(), "Degrades")) {
+			Degrades = ini.Get_Bool(Name(), "Degrades", true) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "CanBeDriven")) {
 			CanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", false) ? 1 : 0;
 		}
 		IsGivesBounty = ini.Get_Bool(Name(), "GivesBounty", IsGivesBounty);
+		EffectAttach.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", EffectAttach.AttachTypes);
+		EffectAttach.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", EffectAttach.DurationOverrides);
+		EffectAttach.Delays = Get_Int_Vector(ini, Name(), "AttachEffect.Delays", EffectAttach.Delays);
+		EffectAttach.InitialDelays = Get_Int_Vector(ini, Name(), "AttachEffect.InitialDelays", EffectAttach.InitialDelays);
+		EffectAttach.RecreationDelays = Get_Int_Vector(ini, Name(), "AttachEffect.RecreationDelays", EffectAttach.RecreationDelays);
+		if (ini.Is_Present(Name(), "AttachEffect.AttachOnOwnerChange")) {
+			AttachEffectAttachOnOwnerChange = ini.Get_Bool(Name(), "AttachEffect.AttachOnOwnerChange", false) ? 1 : 0;
+		}
 		IsWallOwner = ini.Get_Bool(Name(), "WallOwner", IsWallOwner);
 		IsSmartAI = ini.Get_Bool(Name(), "SmartAI", IsSmartAI);
 
@@ -389,6 +406,7 @@ void HouseTypeClass::Inherit_Country(HouseTypeClass const & parent)
 	strcpy(Suffix, parent.Suffix);
 	Prefix = parent.Prefix;
 	IsMultiplayPassive = parent.IsMultiplayPassive;
+	Degrades = parent.Degrades;
 	CanBeDriven = parent.CanBeDriven;
 	IsGivesBounty = parent.IsGivesBounty;
 	IsWallOwner = parent.IsWallOwner;
@@ -516,8 +534,13 @@ void HouseTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Prefix);
 	stream.Serialize(IsMultiplay);
 	stream.Serialize(IsMultiplayPassive);
+	stream.Serialize(RandomSelectionWeight);
+	stream.Serialize(AIRandomSelectionWeight);
+	stream.Serialize(Degrades);
 	stream.Serialize(CanBeDriven);
 	stream.Serialize(IsGivesBounty);
+	stream.Serialize(EffectAttach);
+	stream.Serialize(AttachEffectAttachOnOwnerChange);
 	stream.Serialize(IsWallOwner);
 	stream.Serialize(IsSmartAI);
 	stream.Serialize(VeteranInfantry);

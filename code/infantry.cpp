@@ -94,6 +94,7 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "building.h"
@@ -122,6 +123,7 @@
 #include "lightcon.h"
 #include "mixfile.h"
 #include "mono.h"
+#include "objectkeyrules.h"
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
@@ -333,6 +335,7 @@ void InfantryClass::Init(void)
 
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 
 		/*
 		**	Civilians carry much less ammo than soldiers do.
@@ -437,6 +440,9 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 	*/
 	if (warhead != NULL && IsProne && damage > 0 && !forced) {
 		damage = DamageRules::Prone_Damage(damage, warhead->ProneDamage);
+	} else if (warhead != NULL && warhead->DeployedDamage != 1.0 && damage > 0 && !forced && Is_Deployed()) {
+		// A deployed soldier takes the warhead's Damage.Deployed share instead, cut the same way (Ares).
+		damage = DamageRules::Prone_Damage(damage, warhead->DeployedDamage);
 	}
 
 	/*
@@ -630,8 +636,16 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						break;
 
 					case 5:
-						// Yuri's Revenge takes the second entry of [Animations] for electrocution.
-						deathanim = AnimTypes.Count() > ANIM_ELECT_DIE ? AnimTypes[ANIM_ELECT_DIE] : NULL;
+						// InfantryElectrocuted names the animation; Ares rules then look for ELECTRO, and Yuri's Revenge
+						// takes the second entry of [Animations].
+						deathanim = Rule->InfantryElectrocuted;
+						if (deathanim == NULL && Are_Ares_Rules()) {
+							AnimType const named = AnimTypeClass::From_Name("ELECTRO");
+							deathanim = named != ANIM_NONE ? AnimTypes[named] : NULL;
+						}
+						if (deathanim == NULL) {
+							deathanim = AnimTypes.Count() > ANIM_ELECT_DIE ? AnimTypes[ANIM_ELECT_DIE] : NULL;
+						}
 						break;
 
 					case 6:
@@ -962,7 +976,8 @@ bool InfantryClass::Garrison_Arrival(CellClass * cellptr)
 {
 	// A soldier that reaches the structure it was sent to garrison on the Capture mission goes inside, as gamemd's
 	// InfantryClass cell arrival (0x519630, the branch at 0x51967F) does; one that may no longer enter is turned away.
-	// An Assaulter that is not an Occupier kills the occupants instead of joining them, then steps away.
+	// An Assaulter that is not an Occupier kills the occupants instead of joining them. Either way a soldier that stays out steps
+	// away from the structure's centre, as gamemd's 0x5196D1 and 0x522910 do.
 	if (Mission == MISSION_CAPTURE && (Class->IsOccupier || Class->IsAssaulter) && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 		BuildingClass * building = (BuildingClass *)NavCom;
 		if (building == cellptr->Cell_Building()) {
@@ -976,11 +991,11 @@ bool InfantryClass::Garrison_Arrival(CellClass * cellptr)
 					building->Occupy(this);
 				} else {
 					building->Kill_Occupants(this);
-					Scatter(COORD_NONE, true);
+					Scatter(building->Center_Coord(), true, true);
 				}
 			} else {
 				Assign_Destination(NULL);
-				Scatter(COORD_NONE, true);
+				Scatter(building->Center_Coord(), true, true);
 			}
 			return(true);
 		}
@@ -1139,6 +1154,9 @@ bool InfantryClass::Capture_Arrival(CellClass * cellptr)
 					}
 					Break_Mind_Control_For_Theft(tech);
 					tech->Captured(House);
+					if (Class->IsVehicleThief) {
+						tech->PilotsKilled = ObjectKeyRules::Pilots_Killed_After_Theft(tech->PilotsKilled, Class->VehicleThiefKillPilots);
+					}
 					if (!Class->IsVehicleThief || !Class->IsVehicleThiefOneTime) {
 						tech->EnteredByInfType = Class->HeapID;
 					}
@@ -1218,11 +1236,11 @@ bool InfantryClass::Transport_Arrival(void)
 		}
 		if (techno->RTTI == RTTI_BUILDING) {
 			// A grinder takes the soldier in for good.
-			if (((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && techno->House == House) {
+			if (((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && House->Is_Ally(techno)) {
 				((BuildingClass *)techno)->Grind(this);
 				return(true);
 			}
-			if (((BuildingClass *)techno)->Class->IsInfantryAbsorb && techno == Get_Cell_Ptr()->Cell_Building()) {
+			if (((BuildingClass *)techno)->Class->Absorbs_Infantry() && techno == Get_Cell_Ptr()->Cell_Building()) {
 				if (((BuildingClass *)techno)->Can_Absorb(this)) {
 					NavCom = NULL;
 					ArchiveTarget = NULL;
@@ -1448,6 +1466,11 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 		return;
 	}
 
+	// A jumpjet soldier ignores a destination on its own cell (InfantryClass::SetDestination, 0x51AA40).
+	if (Class->IsJumpJet && target != NULL && target->Center_Coord().As_Cell() == Get_Cell()) {
+		return;
+	}
+
 	// A new destination ends a DirectRocker link on both units (InfantryClass::SetDestination, 0x51AA40).
 	Clear_Direct_Rocker_Link();
 
@@ -1490,7 +1513,9 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 				if (techno->In_Radio_Contact()) {
 // TCTCTC -- call for an update from the transport to get a good rendezvous position.
 
-					if (techno->RTTI == RTTI_BUILDING) {
+					if (techno->RTTI == RTTI_BUILDING || (techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter())) {
+						// Remembered as the structure or transport to move next to and enter later (QueueUpToEnter in gamemd, 0x51AA40).
+						NearbyObject = techno;
 						ArchiveTarget = NULL;
 						target = NULL;
 					} else {
@@ -1526,7 +1551,8 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 	}
 
 	if (Class->IsJumpJet && target != NULL && !Locomotion->Is_Moving()) {
-		bool should_fly = Should_JumpJet_Fly(Destination_Coord().As_Cell(), target->Center_Coord().As_Cell());
+		// A HoverAttack soldier, such as the Rocketeer, never walks (InfantryClass::SetDestination, 0x51AFA5).
+		bool const should_fly = Class->IsHoverAttack || Should_JumpJet_Fly(Destination_Coord().As_Cell(), target->Center_Coord().As_Cell());
 		if (Is_JumpJet()) {
 			if (!should_fly) {
 				IPiggyback * piggy = Piggyback_Of(Locomotion.get());
@@ -2461,6 +2487,11 @@ bool InfantryClass::Is_Immobilized(void) const
 bool InfantryClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 {
 	bool result = BASECLASS::Enter_Idle_Mode(initial, resume_waypoint);
+
+	// An attack-move order keeps the mission it gave the soldier (InfantryClass::EnterIdleMode, 0x51CBA0).
+	if (Has_Mega_Mission()) {
+		return(result);
+	}
 
 	// A planned leg that the base routine has just issued is the unit's next mission, so the idle mission below must not replace it.
 	if (Planned_Leg_Replaces_Idle(result)) {
@@ -3421,11 +3452,12 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_CAPTURE);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding && ((BuildingClass const *)object)->House == House) {
-		return(ACTION_ENTER);
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding) {
+		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0).
+		return(((BuildingClass const *)object)->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsInfantryAbsorb && ((BuildingClass const *)object)->House == House) {
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && House->Is_Ally(object)) {
 		return(((BuildingClass const *)object)->Can_Absorb(this) ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 
@@ -4457,6 +4489,9 @@ void InfantryClass::Firing_AI(void)
 					*/
 					if (Is_JumpJet()) {
 						Do_Action(DO_FIREFLY);
+					} else if (Class->AirstrikeTeam > 0 && (Doing == DO_SECONDARY_FIRE || Doing == DO_SECONDARY_PRONE)) {
+						// A soldier with an airstrike that holds its secondary pose rewinds it, so it launches again (0x52087A).
+						Set_Stage(0);
 					} else {
 						// A secondary weapon plays SecondaryProne when the soldier is prone and the art has it, else SecondaryFire when the
 						// art has that, even if the soldier is prone (InfantryClass 0x5206B0).
@@ -5256,20 +5291,16 @@ bool InfantryClass::Is_JumpJet(void) const
 
 
 /// <summary>
-/// Should the jumpjet infantry fly in order to reach the destination cell?
-/// This routine is used to choose between flying and walking for the next leg of a
-/// journey. A trip that ground movement can manage easily is walked, so that jumpjets
-/// do not take off for every step, but anything ground movement cannot reach -- or
-/// would take too long over -- is flown instead. An ion storm keeps the unit down.
+/// Should the jumpjet infantry fly in order to reach the destination cell? A soldier in the
+/// air flies. One on the ground walks a trip of one cell, and a trip of two or three cells
+/// inside the playable area that costs at most 7 to walk (gamemd 0x5221D0); it flies any
+/// other trip within its walking zone and any trip out of it. An ion storm keeps it down.
 /// </summary>
 /// <param name="from">The cell the infantry is starting out from.</param>
 /// <param name="to">The cell the infantry wants to reach.</param>
 /// <returns>bool; Should the trip be made by air?</returns>
 bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 {
-	int height = HeightAGL;
-	height = height; /// dead code
-
 	if (IonStormClass::Is_Ion_Storm_Active()) {
 		return(false);
 	}
@@ -5293,10 +5324,9 @@ bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 		if (dist == 1) {
 			return(false);
 		}
-		if (dist >= 12 || !Map.In_Local_Radar(from) || !Map.In_Local_Radar(to)) {
-			return(true);
+		if (dist < 4 && Map.In_Local_Radar(from) && Map.In_Local_Radar(to)) {
+			return(Search.Test_Cell_Walk(from, to, this, IsOnBridge, Map[to].IsUnderBridge, MZONE_INFANTRY) > 7);
 		}
-		return(Search.Test_Cell_Walk(from, to, this, IsOnBridge, Map[to].IsUnderBridge, MZONE_INFANTRY) > 15);
 	}
 
 	return(true);

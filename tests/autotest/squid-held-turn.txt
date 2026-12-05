@@ -1,0 +1,26 @@
+; A held vessel turns and fires as gamemd lets it. A Giant Squid's grip only sets the victim's ParalysisTimer, which the
+; paralyze step sets here. In gamemd the timer refuses moves (DriveLocomotionClass::Move_To 0x4AFD40, ShipLocomotionClass::Move_To
+; 0x69F450) and the player's cursor orders (TechnoClass::IsControllable 0x700C40), but the turn (Do_Turn 0x4B0EF0 and 0x6A05C0)
+; and the turn to face a target (UnitClass::UpdateFiring 0x736DF0, FIRE_FACING) do not read it.
+; 1. An idle held Destroyer (DEST, no turret) at 86,45, facing north, gets an enemy Landing Craft five cells south: it turns its
+;    body to 128 and fires (fire lines).
+; 2. A Typhoon sub (SUB, no turret) held while sailing east keeps its move (nav 94,40) and heading 64, and stops at the end of
+;    the cell it was crossing (89,40). In both games a unit with a destination does not turn to face a target.
+; Run: scripts/run_autotest.ps1 -Build agent32 -Map Lostlake.mmx -Script src-agent32/tests/autotest/squid-held-turn.txt -Settings "[Options]<newline>DebugMode=yes" -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST   facing|AUTOTEST fire|Exception"
+30 command CenterBase
+35 reveal
+36 command DebugRevealMap
+40 firelog 1
+50 own DEST 86 45
+60 paralyze DEST 3000
+70 where DEST
+100 enemy LCRF 86 50
+250 where DEST
+400 where DEST
+500 own SUB 88 40
+510 order SUB 94 40
+550 paralyze SUB 3000
+551 where SUB
+700 where SUB
+900 where SUB
+901 quit

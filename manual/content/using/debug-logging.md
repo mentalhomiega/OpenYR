@@ -32,7 +32,7 @@ At startup, the game deletes logs last written more than 14 days ago. A single l
 Every log opens with the OpenTS wordmark and a banner that identifies the build. For example:
 
 ```
-Version  : OpenTS 0.2.0 (x86 release build)
+Version  : OpenTS 0.2.0 (x64 release build)
 Commit   : f6842d2c on main (modified)
 Committed: 2026-08-17 05:30:39
 Started  : 2026-08-17 06:00:35
@@ -41,7 +41,7 @@ Codepage : ANSI 65001, OEM 437
 Options  : -XC
 ```
 
-- `Version` gives the platform, `x86` or `x64`, and whether this is a release or debug build.
+- `Version` gives the platform, `x64`, and whether this is a release or debug build. A 32-bit build made before December 2026 shows `x86`.
 - `modified` means the build was made from a working copy with edits, so it does not exactly match the named commit.
 - `Codepage` shows the text code pages Windows gave the game. The game asks for UTF-8, which is code page 65001. Windows versions before Windows 10 version 1903 ignore that request.
 - `Options` lists the launch options the game was started with.

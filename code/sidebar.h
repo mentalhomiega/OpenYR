@@ -83,8 +83,9 @@ class SidebarClass : public PowerClass
 			GRID_X=22,						// Upper left of the cameo grid, relative to the sidebar.
 			GRID_Y=69,
 
-			// One strip per sidebar tab: buildings, defenses, infantry, and vehicles with aircraft.
-			COLUMNS=4
+			// One strip per sidebar tab: buildings, defenses, infantry, vehicles with aircraft, and the support powers tab.
+			COLUMNS=5,
+			SUPPORT_TAB=4					// The tab that holds superweapons and support powers when the modern sidebar has one.
 		};
 
 		static ShapeSet const * SidebarShape;
@@ -136,6 +137,20 @@ class SidebarClass : public PowerClass
 		// Shows the strip of the tab given; the other strips keep running out of sight.
 		void Set_Tab(int tab);
 
+		// Does the modern sidebar list superweapons and support powers on a tab of their own? A rule or map key
+		// beats uimd.ini, which beats the player's SupportPowersTab option. The classic sidebar never has the tab.
+		static bool Support_Tab_Wanted(void);
+
+		// Are the queue count and the Hold and Ready labels set on dark plates? A rule or map key beats uimd.ini, which beats the player's
+		// CameoLabelPlates option. The classic sidebar never has them.
+		static bool Cameo_Plates_Wanted(void);
+
+		// Is the tab drawn and clickable? The four stock tabs always are; the support powers tab only when wanted and drawn for the side.
+		static bool Tab_Visible(int tab);
+
+		// Brings the strips and the tab button in line with Support_Tab_Wanted, moving the superweapon cameos to the tab that holds them now.
+		void Sync_Support_Tab(void);
+
 		// Records a building that has just finished, for the structure or defense tab that lists it.
 		void Note_Completed_Building(BuildingClass * building);
 
@@ -157,6 +172,12 @@ class SidebarClass : public PowerClass
 		// Starts the cameo that the grid key at the index starts, as a left click on that cameo does. A key with no cameo does nothing.
 		void Grid_Build(int index);
 
+		// Presses a superweapon's cameo, as a click on it does. The superweapon sidebar uses it for its own cameos.
+		static void Press_Super_Weapon(SuperWeaponType spc, bool right);
+
+		// Lists the superweapons the sidebar holds a cameo for, in the order of its strip.
+		void Super_Cameos(std::vector<SuperWeaponType> & list);
+
 		// Makes the cameo of the object type given flash for a number of frames.
 		void Flash_Cameo(TechnoTypeClass const * type, int frames);
 
@@ -169,6 +190,9 @@ class SidebarClass : public PowerClass
 		int ActiveTab;
 
 		static ShapeButtonClass TabButton[COLUMNS];
+
+		// The tab that lists superweapons: the support powers tab when it is on, else the defense tab.
+		static int Super_Tab(void);
 
 		// Whether the cameos show their grid keys, which the strips draw while the grid build modifier is held.
 		static bool IsGridLabelShown;
@@ -236,6 +260,10 @@ class SidebarClass : public PowerClass
 				void Serialize(SaveStreamClass & stream);
 
 				bool Add(RTTIType type, int ID);
+
+				// Takes the superweapon cameos of another strip into this one, keeping any this strip cannot hold. Returns whether any moved.
+				bool Take_Superweapons(StripClass & from);
+
 				bool Abandon_Production(FactoryClass const * factory);
 				bool Scroll(bool up);
 				bool Page(bool up);
@@ -254,6 +282,10 @@ class SidebarClass : public PowerClass
 				void Flash_Cameo(TechnoTypeClass const * type, int frames);
 				bool Is_Cameo_Flashing(TechnoTypeClass const * type) const;
 				ShapeSet const * Get_Special_Cameo(SuperWeaponType type);
+
+				// Draws a superweapon's cameo for the local player with its corner at the point, onto any surface,
+				// with the charge clock, the state text and the darkening of a weapon the house cannot pay for.
+				static void Draw_Special_Cameo(Surface & surface, Point2D const & at, SuperWeaponType spc);
 				static int Column_Step(void);
 				static int Slot_Columns(void);
 

@@ -38,7 +38,7 @@ extern DynamicVectorClass<AbstractClass *> TagPtrTracker;
 extern DynamicVectorClass<AbstractClass *> TriggerPtrTracker;
 extern DynamicVectorClass<AbstractClass *> AnimPtrTracker;
 
-// Adds an object that may store animation pointers to AnimPtrTracker, or takes it out again.
+// Adds an object that may store animation pointers to AnimPtrTracker, or takes it out again. Both are safe to repeat.
 void Track_Anim_Holder(AbstractClass * holder);
 void Untrack_Anim_Holder(AbstractClass * holder);
 extern DynamicVectorClass<AbstractClass *> FactoryPtrTracker;
@@ -64,6 +64,19 @@ class TypeTeardown
 		~TypeTeardown(void);
 		TypeTeardown(TypeTeardown const &) = delete;
 		TypeTeardown & operator=(TypeTeardown const &) = delete;
+};
+
+// While one exists, Delete_All_Objects is deleting every object. A deleted soldier or vehicle may still be linked into its
+// cell's occupier chain then, so an object told of a removal does no work that walks a chain.
+class ObjectTeardown
+{
+	public:
+		ObjectTeardown(void);
+		~ObjectTeardown(void);
+		ObjectTeardown(ObjectTeardown const &) = delete;
+		ObjectTeardown & operator=(ObjectTeardown const &) = delete;
+
+		static bool Is_Active(void);
 };
 
 // While one exists, removing a trigger event or action visits no holder, because the trigger type deleting its own

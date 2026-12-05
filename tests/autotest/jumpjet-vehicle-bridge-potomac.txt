@@ -1,0 +1,22 @@
+; A jump jet vehicle ordered to a cell under a bridge. gamemd's JumpjetLocomotionClass::Move_To (0x54B25D to 0x54B36A) asks
+; for the nearby spot with the under-bridge flag of the destination and bridge cells allowed only for soldiers, aircraft
+; and BalloonHover vehicles; any other vehicle passes both as off, so its spot is never a cell under a bridge. On Potomac a
+; Siege Chopper (SCHP, a plain vehicle), a Floating Disc and a Kirov (BalloonHover, which
+; go straight to the cell)
+; are ordered to 84,50, a cell under the north bridge (bridgearea: under 1).
+; Expected: the Chopper's nav cell is 84,51, the nearest cell that is not under a bridge; the Disc and Kirov keep 84,50.
+; Before the fix the Chopper kept 84,50.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/jumpjet-vehicle-bridge-potomac.txt -Build agent31 -Map Potomac.mmx -Seconds 120 -Filter "AUTOTEST( +(bridgeobj|bridgearea)| wait)|Exception"
+30 reveal
+31 view 84 49
+32 bridgearea 84 49
+40 grantunit DISK 76 49
+41 grantunit ZEP 76 51
+42 grantunit SCHP 76 47
+50 move DISK 84 50
+51 move ZEP 84 50
+52 move SCHP 84 50
+150 bridgeobj DISK
+151 bridgeobj ZEP
+153 bridgeobj SCHP
+154 quit

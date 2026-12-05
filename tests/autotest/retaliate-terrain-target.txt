@@ -1,0 +1,14 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/retaliate-terrain-target.txt -Seconds 120 -Uncapped -Filter "AUTOTEST (settarget|  where)|Exception|AUTOTEST quit"
+; A computer Grizzly (MTNK at 66,62) is attacking the tree on 64,60 when a player Grizzly (68,63) shells it. Before it retaliates,
+; a computer object weighs its current target against the attacker (TechnoClass::CanRetaliateToAttacker, 0x7087E0, through
+; TechnoClass::ThreatCoeffients, 0x70CD10, which takes a target that is not a techno by its type's armor). Expected (observed
+; 2026-12-03): no exception; at frame 200 the computer tank (Africans) has turned on the player tank (target 68,63); at 400 only
+; the player tank is left, on Guard; then the quit line. Before the fix the first hit read the tree as a techno and crashed
+; (the Mental Omega soak STROPH crash, TechnoClass::Targeting_Armor).
+40 enemy MTNK 66 62
+50 settarget MTNK 64 60 computer attack terrain
+60 own MTNK 68 63
+70 forceattack MTNK 66 62
+200 where MTNK
+400 where MTNK
+401 quit

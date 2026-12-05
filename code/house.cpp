@@ -174,6 +174,7 @@
 #include "mpmode.h"
 #include "overtype.h"
 #include "playerdisplay.h"
+#include "productionrules.h"
 #include "quarry.h"
 #include "revent.h"
 #include "rules.h"
@@ -212,8 +213,11 @@
 #include "psydom.h"
 #include "strategy.hh"
 
+#include "shellmap.h"
+
 #include <algorithm>
 #include <cassert>
+#include <unordered_map>
 #include <vector>
 
 
@@ -243,6 +247,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	HouseTags(),
 	ConYards(),
 	SecretLabs(),
+	TunnelCargo(),
 	Difficulty(Scen->CDifficulty),
 	FirepowerBias(1.0),
 	GroundspeedBias(1.0),
@@ -361,6 +366,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	ToCapture(NULL),
 	RadarSpied(),
 	UnitsRevealedTo(),
+	KeptRevealedTo(),
 	PointTotal(0),
 	PreferredTarget(QUARRY_ANYTHING),
 	PreferredTargetCell(CELL_NONE),
@@ -392,6 +398,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	NukeDest(0,0),
 	Allies(),
 	DamageTime(TICKS_PER_MINUTE * Rule->DamageDelay),
+	Degrades(-1),
 	TeamTime(1),
 	TriggerTime(0),
 	SpeakPowerDelay(1),
@@ -1041,6 +1048,23 @@ bool HouseClass::Has_Keep_Alive(void) const
 }
 
 
+CargoClass & HouseClass::Tunnel_Cargo(int network)
+{
+	assert(network >= 0);
+	if ((int)TunnelCargo.size() <= network) {
+		TunnelCargo.resize(network + 1);
+	}
+	return(TunnelCargo[network]);
+}
+
+
+CargoClass const & HouseClass::Tunnel_Cargo(int network) const
+{
+	static CargoClass const empty;
+	return(network >= 0 && network < (int)TunnelCargo.size() ? TunnelCargo[network] : empty);
+}
+
+
 /// <summary>
 /// Whether one of this house's tech secret labs offers the type.
 /// The house may then build it without its prerequisites, tech level or house limits.
@@ -1405,6 +1429,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 					countries.push_back(first->Class->Name());
 				}
 			}
+			countries.insert(countries.end(), FactoryPlans.begin(), FactoryPlans.end());
 			if (!ObjectKeyRules::Factory_Owners_Allow(owned_by->FactoryOwners, owned_by->FactoryOwnersForbidden, countries)) return(0);
 		}
 
@@ -1668,6 +1693,9 @@ void HouseClass::AI(void)
 			//IsMaxedOut = false;
 			if ((Capacity - Tiberium.Get_Total_Amount()) < 30/*0*/ && Capacity > 50/*0*/ /*&& (ActiveBScan & (STRUCTF_REFINERY | STRUCTF_CONST))*/) {
 				Speak(VOX_NEED_MO_CAPACITY);
+				if (!Rule->MessageSilosNeeded.empty()) {
+					Session.Messages.Add_Message(NULL, 0, Fetch_String_UTF8(Rule->MessageSilosNeeded.c_str()).c_str(), House_Display_Scheme(this), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE));
+				}
 				SpeakMaxedDelay = Options.Normalize_Delay(int(TICKS_PER_MINUTE * Rule->SpeakDelay));
 			}
 		}
@@ -1679,6 +1707,14 @@ void HouseClass::AI(void)
 			Speak(VOX_LOW_POWER);
 			Session.Messages.Add_Message(NULL, 0, Fetch_String(TXT_LOW_POWER), House_Display_Scheme(this), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE));
 			IsLowPowerAnnounced = true;
+		}
+	}
+
+	// Ares Degrade.Enabled: while short of power, this house's structures wear down at each DamageDelay.
+	if (Rule->IsDegradeEnabled && DamageTime == 0) {
+		DamageTime = (int)(TICKS_PER_MINUTE * Rule->DamageDelay);
+		if (Power_Fraction() < 1 && Degrades_Structures()) {
+			Degrade_Structures();
 		}
 	}
 
@@ -1865,6 +1901,19 @@ void HouseClass::Resolve_End_Flags(void)
 }
 
 
+// gamemd's defeat test (HouseClass::Update, 0x4F8F21) counts the buildings the house owns plus every vehicle,
+// soldier and aircraft that is active, meaning out of limbo, and the buildings of the third BuildRefinery entry.
+// An object that is owned but not active, such as one removed this frame and awaiting deletion, does not count.
+bool HouseClass::Owns_Nothing_Active(void) const
+{
+	if (CurBuildings != 0 || AUQuantity.Total() != 0 || AIQuantity.Total() != 0 || AAQuantity.Total() != 0) {
+		return(false);
+	}
+	constexpr int THIRD_REFINERY = 2;
+	return(Rule->BuildRefinery.Count() <= THIRD_REFINERY || ABQuantity.Value(Rule->BuildRefinery[THIRD_REFINERY]->HeapID) == 0);
+}
+
+
 void HouseClass::Check_Multiplayer_Defeat(void)
 {
 	/*
@@ -1882,9 +1931,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 				defeated = true;
 			}
 		} else {
-			if (!CurBuildings && !CurAircraft && !CurInfantry && CurUnits == 0) {
-				defeated = true;
-			}
+			defeated = Owns_Nothing_Active();
 		}
 
 		if (defeated) {
@@ -2123,6 +2170,31 @@ void HouseClass::Harvested(int tiberium, TiberiumType slot)
 
 
 /// <summary>
+/// Puts ore unloaded at a Refinery.UseStorage=yes refinery into this house's storage structures, filling them in the order
+/// they were built, as Tiberian Sun stores it (Ares). What does not fit is lost. The ore scores as it does when paid out.
+/// </summary>
+void HouseClass::Store_Harvested(int tiberium, TiberiumType slot)
+{
+	PointTotal += tiberium * 5;
+
+	int const oldtib = Tiberium.Get_Total_Amount();
+	for (int index = 0; index < Buildings.Count() && tiberium > 0; index++) {
+		BuildingClass * const store = Buildings[index];
+		if (store->House != this || store->IsInLimbo || store->Class->Capacity <= 0) {
+			continue;
+		}
+		int const put = std::min(tiberium, store->Class->Capacity - store->Storage.Get_Total_Amount());
+		if (put > 0) {
+			store->Storage.Increase_Amount(put, slot);
+			Tiberium.Increase_Amount(put, slot);
+			tiberium -= put;
+		}
+	}
+	Silo_Redraw_Check(oldtib, Capacity);
+}
+
+
+/// <summary>
 /// Raises the veterancy of a new trainable object to the best Academy.* level that a structure of this house offers its kind
 /// (Ares). The level is the highest one on offer, not the sum, and an object that already has more keeps it. Levels run from
 /// 1 for veteran to 2 for elite, with fractions counting as part of a promotion.
@@ -2282,7 +2354,7 @@ double HouseClass::Country_Build_Time_Multiplier(TechnoTypeClass const * type) c
 
 /// <summary>
 /// Fetches the bonus of every factory plant this house has on the map for the type's category,
-/// as HouseClass::Plant_Cost_Multiplier (0x50BEB0) reads it.
+/// as HouseClass::Plant_Cost_Multiplier (0x50BEB0) reads it, scaled by the type's FactoryPlant.Multiplier (Ares).
 /// </summary>
 double HouseClass::Plant_Cost_Multiplier(TechnoTypeClass const * type) const
 {
@@ -2299,7 +2371,7 @@ double HouseClass::Plant_Cost_Multiplier(TechnoTypeClass const * type) const
 			multiplier *= bonus[category];
 		}
 	}
-	return(multiplier);
+	return(ProductionRules::Scaled_Plant_Bonus(multiplier, type->FactoryPlantMultiplier));
 }
 
 
@@ -2689,11 +2761,12 @@ bool HouseClass::Shares_View_With(HouseClass const * house) const
 
 
 /// <summary>
-/// Recomputes UnitsRevealedTo from the spied SpyEffect.RevealRadar structures this house owns.
+/// Recomputes UnitsRevealedTo from the spied SpyEffect.RevealRadar structures this house owns and the views that
+/// SpyEffect.KeepRadar structures left when they were lost.
 /// </summary>
 void HouseClass::Update_Units_Revealed_To(void)
 {
-	UnitsRevealedTo.Clear();
+	UnitsRevealedTo = KeptRevealedTo;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * building = Buildings[index];
 		if (building->House == this) {
@@ -3030,7 +3103,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 	**	return with this failure code, unless we are restarting production.
 	*/
 	if (fptr != NULL) {
-		if (fptr->Is_Building() && type == RTTI_BUILDINGTYPE) {
+		if (fptr->Is_Building() && type == RTTI_BUILDINGTYPE && !Rule->IsBuildingProductionQueue) {
 			DebugString("Request to Begin_Production of '%s' was rejected. Cannot queue buildings.\n", (const char *)tech->GivenName);
 			return(PROD_CANT);
 		}
@@ -4210,6 +4283,14 @@ void HouseClass::MPlayer_Defeated(char const * reason)
 	DebugString("MPlayer_Defeated() - Alive = %d, Humans = %d\n", num_alive, num_humans);
 
 	/*
+	**	The menu battle has no player to win or lose. Shellmap_Service starts another battle when
+	**	fewer than two houses are left, so a defeat there flags nothing.
+	*/
+	if (Shellmap_In_Scope()) {
+		return;
+	}
+
+	/*
 	**	If all the houses left alive are allied with each other, then in reality
 	**	there's only one player left:
 	*/
@@ -4496,6 +4577,47 @@ void HouseClass::Init_Data(int color, HousesType house, int credits)
 }
 
 
+/// <summary>
+/// Whether this house's structures wear down while it is short of power (Ares Degrade.Enabled): the house's Degrades in a campaign
+/// map, else its country's, else all but a MultiplayPassive country.
+/// </summary>
+bool HouseClass::Degrades_Structures(void) const
+{
+	if (Degrades >= 0) {
+		return(Degrades != 0);
+	}
+	if (Class->Degrades >= 0) {
+		return(Class->Degrades != 0);
+	}
+	return(!Class->IsMultiplayPassive);
+}
+
+
+/// <summary>
+/// Wears down this house's structures for one DamageDelay of low power (Ares Degrade.Enabled). Each structure above its
+/// Degrade.Percentage of its strength takes its Degrade amount from the C4Warhead, with no attacker; the list is taken
+/// first, as a structure that falls can take others with it.
+/// </summary>
+void HouseClass::Degrade_Structures(void)
+{
+	std::vector<BuildingClass *> owned;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass * building = Buildings[index];
+		if (building->House == this && building->IsActive && !building->IsInLimbo) {
+			owned.push_back(building);
+		}
+	}
+	double const rule_floor = ProductionRules::Type_Or_Rule(Rule->DegradePercentage, Rule->ConditionYellow);
+	for (BuildingClass * building : owned) {
+		int damage = EconomyRules::Degrade_Amount(building->Class->DegradeAmount, building->Class->Power - building->Class->Drain, Rule->DegradeAmountNormal, Rule->DegradeAmountConsumer);
+		double const floor = ProductionRules::Type_Or_Rule(building->Class->DegradePercentage, rule_floor);
+		if (building->IsActive && damage > 0 && building->Get_Health_Ratio() > floor) {
+			building->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * HouseClass::Power_Fraction -- Fetches the current power output rating.                      *
  *                                                                                             *
@@ -4719,6 +4841,8 @@ void HouseClass::Recalc_Center(void)
 		int y = 0;
 		int count = 0;
 		int index;
+		// A type's price reads every structure of the house and is the same for the whole pass.
+		std::unordered_map<BuildingTypeClass const *, int> weights;
 
 		for (index = 0; index < Buildings.Count(); index++) {
 			BuildingClass const * b = Buildings[index];
@@ -4730,7 +4854,11 @@ void HouseClass::Recalc_Center(void)
 				**	buildings don't affect the base disposition as much as the more expensive
 				**	buildings do.
 				*/
-				int weight = (b->Class->Cost_Of(this) / 1000)+1;
+				auto found = weights.find(b->Class);
+				if (found == weights.end()) {
+					found = weights.emplace(b->Class, (b->Class->Cost_Of(this) / 1000)+1).first;
+				}
+				int const weight = found->second;
 				for (int i = 0; i < weight; i++) {
 					x += b->Center_Coord().X;
 					y += b->Center_Coord().Y;
@@ -6726,6 +6854,10 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	// default, so planes take the edge their base lies nearest instead of north.
 	Control.Edge = ini.Get_SourceType(hname, "Edge", SOURCE_NONE);
 	IsPlayerControl = ini.Get_Bool(hname, "PlayerControl", false);
+	// Ares reads a house's own Degrades in campaign maps only.
+	if (Session.Type == GAME_NORMAL && ini.Is_Present(hname, "Degrades")) {
+		Degrades = ini.Get_Bool(hname, "Degrades", true) ? 1 : 0;
+	}
 
 	// A campaign house the player controls starts with the difficulty's money delta, never below zero (HouseClass::Read_INI, 0x500B40).
 	if (IsPlayerControl && Session.Type == GAME_NORMAL) {
@@ -7093,14 +7225,25 @@ bool HouseClass::Fire_Sale(void)
  *=============================================================================================*/
 void HouseClass::All_To_Hunt(void)
 {
-	int index;
-
-	for (index = 0; index < Technos.Count(); index++) {
+	/*
+	**	As gamemd's IHouse::AllToHunt (0x501400) does, walk the objects from the last to the first. An Insignificant
+	**	object that a unit mind controls dies when the house is the computer's. Other soldiers, vehicles and aircraft leave
+	**	their team and hunt, and a structure with occupants lets them out to hunt.
+	*/
+	for (int index = Technos.Count() - 1; index >= 0; index--) {
 		TechnoClass * techno = Technos[index];
 
-		if (techno->Is_Foot() && this == techno->House && techno->IsDown && !techno->IsInLimbo) {
+		if (this != techno->House || !techno->IsDown || techno->IsInLimbo) {
+			continue;
+		}
+		if (techno->MindControlledBy != NULL && techno->TClass->IsInsignificant && !Is_Human_Player()) {
+			int damage = techno->TClass->MaxStrength;
+			techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+		} else if (techno->Is_Foot()) {
 			if (((FootClass *)techno)->Team) ((FootClass *)techno)->Team->Remove(((FootClass *)techno));
 			techno->Assign_Mission(MISSION_HUNT);
+		} else if (techno->RTTI == RTTI_BUILDING && ((BuildingClass *)techno)->Occupants.Count() > 0) {
+			((BuildingClass *)techno)->Eject_Occupants(false, true);
 		}
 	}
 
@@ -7827,6 +7970,18 @@ HouseClass * House_From_Name(char const * name)
 }
 
 
+HouseClass * Civilian_House(void)
+{
+	SideType const civilian = SideClass::From_Name("Civilian");
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index]->Class->Side == civilian) {
+			return(Houses[index]);
+		}
+	}
+	return(NULL);
+}
+
+
 /// <summary>
 /// Fetches the house that receives an object a scenario places on the map. Outside a campaign
 /// a country owner names only a passive house, such as Neutral, and never a player playing
@@ -7968,6 +8123,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HouseTags);
 	stream.Serialize(ConYards);
 	stream.Serialize(SecretLabs);
+	stream.Serialize(TunnelCargo);
 	stream.Serialize(Difficulty);
 	stream.Serialize(FirepowerBias);
 	stream.Serialize(GroundspeedBias);
@@ -7990,6 +8146,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSide1TechStolen);
 	stream.Serialize(IsSide2TechStolen);
 	stream.Serialize(ReversedTypes);
+	stream.Serialize(FactoryPlans);
 	stream.Serialize(IsBarracksInfiltrated);
 	stream.Serialize(IsWarFactoryInfiltrated);
 	stream.Serialize(IsNavalSpied);
@@ -7998,6 +8155,8 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(StolenTechs);
 	stream.Serialize(PowerBlackout);
 	stream.Serialize(IsPowerBlackout);
+	stream.Serialize(CombatAlertTimer.Start);
+	stream.Serialize(CombatAlertTimer.Length);
 	stream.Serialize(PoweredUnitCenters);
 	stream.Serialize(CountResourceGatherers);
 	stream.Serialize(CountResourceDestinations);
@@ -8096,6 +8255,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ToCapture);
 	stream.Serialize(RadarSpied);
 	stream.Serialize(UnitsRevealedTo);
+	stream.Serialize(KeptRevealedTo);
 	stream.Serialize(PointTotal);
 	stream.Serialize(PreferredTarget);
 	stream.Serialize(PreferredTargetCell);
@@ -8148,6 +8308,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(NukeDest);
 	stream.Serialize(Allies);
 	stream.Serialize(DamageTime);
+	stream.Serialize(Degrades);
 	stream.Serialize(TeamTime);
 	stream.Serialize(TriggerTime);
 	stream.Serialize(SpeakPowerDelay);
@@ -8609,10 +8770,14 @@ bool HouseClass::AI_Has_Prerequisites(TechnoTypeClass const * type, DynamicVecto
 
 /// <summary>
 /// Fetches the per-difficulty base defense counts for a side, as HouseClass::Make_Base_Nodes
-/// (0x5054B0) picks them: Allied for side 0, Soviet for side 1 and Third for side 2.
+/// (0x5054B0) picks them: Allied for side 0, Soviet for side 1 and Third for side 2. A side's own
+/// AI.BaseDefenseCounts comes first (Ares).
 /// </summary>
 static TypeList<int> const * Side_Base_Defense_Counts(int side)
 {
+	if (side >= 0 && side < Sides.Count() && Sides[side]->AIBaseDefenseCounts.Count() > 0) {
+		return(&Sides[side]->AIBaseDefenseCounts);
+	}
 	if (side == 0) {
 		return(&Rule->AlliedBaseDefenseCounts);
 	}
@@ -9576,6 +9741,9 @@ bool HouseClass::AI_Build_Defense(int nodeindex, DynamicVectorClass<Cell> * cell
 
 static TypeList<BuildingTypeClass const *> const & Side_Base_Defenses(int side)
 {
+	if (side >= 0 && side < Sides.Count() && Sides[side]->AIBaseDefenses.Count() > 0) {
+		return(Sides[side]->AIBaseDefenses);
+	}
 	if (side == 0) {
 		return(Rule->AlliedBaseDefenses);
 	}
@@ -9605,8 +9773,8 @@ static DynamicVectorClass<BuildingTypeClass *> Collect_Anti_Defenses(HouseClass 
 
 /// <summary>
 /// Fetches the anti-aircraft defenses this house could build.
-/// The candidates come from the AlliedBaseDefenses, SovietBaseDefenses or ThirdBaseDefenses
-/// list for this house's side. Only structures this house may own, that are within its tech
+/// The candidates come from the side's AI.BaseDefenses, or else the AlliedBaseDefenses,
+/// SovietBaseDefenses or ThirdBaseDefenses list for this house's side. Only structures this house may own, that are within its tech
 /// level, and whose prerequisites are already accounted for, are listed.
 /// </summary>
 /// <param name="owned">The structures to count as owned when testing prerequisites.</param>
@@ -9619,8 +9787,8 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Air_Defense_Buildin
 
 /// <summary>
 /// Fetches the anti-armor defenses this house could build.
-/// The candidates come from the AlliedBaseDefenses, SovietBaseDefenses or ThirdBaseDefenses
-/// list for this house's side. Only structures this house may own, that are within its tech
+/// The candidates come from the side's AI.BaseDefenses, or else the AlliedBaseDefenses,
+/// SovietBaseDefenses or ThirdBaseDefenses list for this house's side. Only structures this house may own, that are within its tech
 /// level, and whose prerequisites are already accounted for, are listed.
 /// </summary>
 /// <param name="owned">The structures to count as owned when testing prerequisites.</param>
@@ -9633,8 +9801,8 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Armor_Defense_Build
 
 /// <summary>
 /// Fetches the anti-infantry defenses this house could build.
-/// The candidates come from the AlliedBaseDefenses, SovietBaseDefenses or ThirdBaseDefenses
-/// list for this house's side. Only structures this house may own, that are within its tech
+/// The candidates come from the side's AI.BaseDefenses, or else the AlliedBaseDefenses,
+/// SovietBaseDefenses or ThirdBaseDefenses list for this house's side. Only structures this house may own, that are within its tech
 /// level, and whose prerequisites are already accounted for, are listed.
 /// </summary>
 /// <param name="owned">The structures to count as owned when testing prerequisites.</param>
@@ -9846,6 +10014,9 @@ static bool Is_Local_Drain(BuildingClass const * b)
 /// </summary>
 bool HouseClass::Is_Being_Drained(void) const
 {
+	if (!TechnoClass::DrainsExist) {
+		return(false);
+	}
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass const * b = Buildings[i];
 		if (Is_Drained_Plant(this, b) && !Is_Local_Drain(b)) {
@@ -11726,7 +11897,7 @@ bool HouseClass::Super_Weapon_Allowed(SuperClass const * super) const
 /// </summary>
 int HouseClass::Battery_Power(void) const
 {
-	if (!SuperWeaponTypeClass::BatteryTypesExist) {
+	if (!SuperWeaponTypeClass::BatteryTypesExist || !SuperClass::ChargeDrainsExist) {
 		return(0);
 	}
 	int power = 0;
@@ -11745,7 +11916,7 @@ int HouseClass::Battery_Power(void) const
 /// </summary>
 bool HouseClass::Battery_Affects(BuildingTypeClass const * type, bool overpower) const
 {
-	if (!SuperWeaponTypeClass::BatteryTypesExist) {
+	if (!SuperWeaponTypeClass::BatteryTypesExist || !SuperClass::ChargeDrainsExist) {
 		return(false);
 	}
 	for (int index = 0; index < SuperWeapon.Count(); index++) {

@@ -59,15 +59,19 @@
 #include "dbgprint.h"
 #include "dialog.h"
 #include "font.h"
+#include "hud.h"
 #include "keyboard.h"
 #include "rules.h"
 #include "scheme.h"
+#include "superbar.h"
 #include "surface.h"
 #include "txtlabel.h"
 #include "utf8.h"
 #include "vector.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <vector>
 
 
 /**************************** Globals **************************************/
@@ -387,10 +391,10 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 	print_this_pass = 0;
 	//Fancy_Text_Print(TXT_NONE, 0, 0, &ColorRemaps[color], TBLACK, style);
 	int wid = font->String_Pixel_Width(message);
-	if (wid > Width) {
+	if (wid > Line_Width()) {
 		i = 0;
 		int charw = 0;
-		while (charw <= Width) {
+		while (charw <= Line_Width()) {
 			if (message[i] == '\0' || message[i] == '\n') {
 				break;
 			}
@@ -399,7 +403,7 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 			i += length;
 		}
 
-		if (charw > Width) {
+		if (charw > Line_Width()) {
 			i = (int)(UTF8::Previous(message, message + i) - message);
 			print_this_pass = i;
 			if (i > 0) {
@@ -701,7 +705,7 @@ int MessageListClass::Concat_Message(char const * name, int id, char const * txt
 		width = font->String_Pixel_Width(concat_test) + name_width;
 		min_chars = 10;
 
-		while (width >= Width){
+		while (width >= Line_Width()){
 
 			max_chars = strlen (msg);
 			if (max_chars < min_chars) {
@@ -1185,7 +1189,7 @@ int MessageListClass::Input(KeyNumType &input)
 						//Fancy_Text_Print(TXT_NONE, 0, 0, EditLabel->Color, TBLACK, EditLabel->Style);
 						FontClass *font = Font_From_TPF(EditLabel->Style);
 						int width = font->String_Pixel_Width(EditBuf);
-						if (width >= Width-10) {
+						if (width >= Line_Width()-10) {
 							overflowed = true;
 							EditCurPos -= length;
 							EditBuf[EditCurPos] = 0;
@@ -1221,6 +1225,174 @@ int MessageListClass::Input(KeyNumType &input)
 }	// end of Input
 
 
+int MessageListClass::Text_Left(void)
+{
+	return(Super_Bar_Text_Left(MessageX));
+}
+
+
+/// <summary>
+/// The width a line may take: the list width less the shift that moves the text right of the superweapon column,
+/// and cut at the build panel's left edge while the panel floats over the view. A line is never narrower than
+/// MIN_LINE_WIDTH, so a narrow screen still wraps its text.
+/// </summary>
+int MessageListClass::Line_Width(void)
+{
+	int const shift = Text_Left() - MessageX;
+	int const stock = std::max(Width - shift, Width / 2);
+	int const beside_panel = Hud_Text_Right(Text_Left() + stock) - Text_Left();
+	return(std::max(std::min(stock, beside_panel), MIN_LINE_WIDTH));
+}
+
+
+int MessageListClass::Text_Right(void)
+{
+	int right = Text_Left();
+	GadgetClass * gadg = MessageList;
+	while (gadg) {
+		TextLabelClass const * label = (TextLabelClass const *)gadg;
+		right = std::max(right, label->X + Font_From_TPF(label->Style)->String_Pixel_Width(label->Text));
+		gadg = (GadgetClass *)gadg->Get_Next();
+	}
+	return(right);
+}
+
+
+int MessageListClass::Text_Limit(void)
+{
+	return(Text_Left() + Line_Width());
+}
+
+
+// The point where text breaks to fit the width: its last space that fits, else the first character that does not.
+// Returns the text when not even its first character fits.
+static char * Break_Point(FontClass * font, char * text, int width)
+{
+	int used = 0;
+	char * space = NULL;
+	char * at = text;
+	while (*at) {
+		int length = 0;
+		used += font->Char_Pixel_Width(UTF8::Peek(at, length));
+		if (used > width) {
+			break;
+		}
+		if (*at == ' ' && at != text) {
+			space = at;
+		}
+		at += length;
+	}
+	return(space != NULL ? space : at);
+}
+
+
+int MessageListClass::Free_Buffer(void)
+{
+	for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
+		if (BufferAvail[i]) {
+			return(i);
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Splits each message line wider than the width at its last space that fits, and moves the rest of the line into a
+/// new line below it. When no message buffer is free, the lines left wide keep their text and Place_Labels clips them.
+/// </summary>
+void MessageListClass::Rewrap_Labels(int width)
+{
+	std::vector<TextLabelClass *> lines;
+	for (GadgetClass * gadg = MessageList; gadg; gadg = (GadgetClass *)gadg->Get_Next()) {
+		lines.push_back((TextLabelClass *)gadg);
+	}
+
+	bool changed = false;
+	for (size_t i = 0; i < lines.size(); i++) {
+		TextLabelClass * label = lines[i];
+		FontClass * font = Font_From_TPF(label->Style);
+		if (font->String_Pixel_Width(label->Text) <= width) {
+			continue;
+		}
+		char * const cut = Break_Point(font, label->Text, width);
+		if (cut == label->Text) {
+			continue;
+		}
+		int const slot = Free_Buffer();
+		if (slot < 0) {
+			break;
+		}
+		char * const rest = *cut == ' ' ? cut + 1 : cut;
+		if (*rest == '\0') {
+			continue;
+		}
+		snprintf(MessageBuffers[slot], sizeof(MessageBuffers[slot]), "%s", rest);
+		*cut = '\0';
+
+		TextLabelClass * tail = new TextLabelClass(MessageBuffers[slot], label->X, label->Y, label->Color, label->Style);
+		tail->UserData1 = label->UserData1;
+		tail->UserData2 = label->UserData2;
+		BufferAvail[slot] = 0;
+		lines.insert(lines.begin() + i + 1, tail);
+		changed = true;
+	}
+	if (!changed) {
+		return;
+	}
+
+	for (TextLabelClass * label : lines) {
+		label->Zap();
+	}
+	while (MaxMessages > 0 && (int)lines.size() > MaxMessages) {
+		TextLabelClass * oldest = lines.front();
+		lines.erase(lines.begin());
+		for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
+			if (oldest->Text == MessageBuffers[i]) {
+				BufferAvail[i] = 1;
+			}
+		}
+		delete oldest;
+	}
+
+	MessageList = NULL;
+	for (TextLabelClass * label : lines) {
+		if (MessageList) {
+			label->Add_Tail(*MessageList);
+		} else {
+			MessageList = label;
+		}
+	}
+	Compute_Y();
+}
+
+
+/// <summary>
+/// Moves the message labels and an edit line attached to the list to the text edge and line width of this frame.
+/// While the superweapon column moves the text edge, the lines are re-wrapped to the line width first.
+/// </summary>
+void MessageListClass::Place_Labels(void)
+{
+	int const left = Text_Left();
+	int const width = Line_Width();
+	if (left != MessageX || width != Width) {
+		Rewrap_Labels(width);
+	}
+	if (MessageList) {
+		GadgetClass * gadg = MessageList;
+		while (gadg) {
+			((TextLabelClass *)gadg)->X = left;
+			((TextLabelClass *)gadg)->PixWidth = width;
+			gadg = (GadgetClass *)gadg->Get_Next();
+		}
+	}
+	if (IsEdit && AdjustEdit) {
+		EditLabel->X = left;
+		EditLabel->PixWidth = width;
+	}
+}
+
+
 /***************************************************************************
  * MessageListClass::Draw -- draws messages                                *
  *                                                                         *
@@ -1240,6 +1412,7 @@ void MessageListClass::Draw(void)
 {
 	char txt[2] = {0,0};
 
+	Place_Labels();
 	if (IsEdit) {
 		Hide_Mouse();
 		EditLabel->Draw_Me(true);

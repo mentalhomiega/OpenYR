@@ -49,6 +49,8 @@
 #include "always.h"
 
 #include "armortypes.h"
+#include "effecttype.h"
+#include "phobostarget.h"
 #include "rules.h"
 #include "mpmode.h"
 
@@ -75,6 +77,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "infatype.h"
+#include "lasertrail.h"
 #include "levitate.h"
 #include "mapgen.h"
 #include "mission.h"
@@ -90,6 +93,7 @@
 #include "scheme.h"
 #include "script.h"
 #include "session.h"
+#include "shieldtype.h"
 #include "side.h"
 #include "smudtype.h"
 #include "stimer.h"
@@ -102,6 +106,7 @@
 #include "terrtype.h"
 #include "tiberium.h"
 #include "trim.h"
+#include "uicontrol.h"
 #include "unittype.h"
 #include "vanimtype.h"
 #include "vector.h"
@@ -247,6 +252,62 @@ RulesClass::RulesClass(void) :
 	BuildupTime(.05),
 	HarvesterLoadRate(2),
 	HarvesterDumpRate(.016),
+	IsHarvesterScanAfterUnload(false),
+	IsDecloakDamagedTargets(true),
+	IsAmphibiousUnload(false),
+	IsNoQueueUpToUnload(false),
+	IsExtendedAircraftMissions(false),
+	ExtendedAircraftMissionsUnlandDamage(-1),
+	IsNoQueueUpToEnter(false),
+	NoQueueUpToEnterBoardDistance(384),
+	IsAmphibiousEnter(false),
+	IsAttackMoveAggressive(false),
+	IsAttackMoveUpdateTarget(false),
+	IsAttackMoveIgnoreWeaponCheck(false),
+	IsApproachTargetStopWhenInRange(false),
+	AIAttackMoveTargetingDelay(-1),
+	PlayerAttackMoveTargetingDelay(-1),
+	IsCombatAlert(false),
+	CombatAlertDefault(-1),
+	IsCombatAlertIgnoreBuilding(true),
+	IsCombatAlertSuppressIfInScreen(true),
+	CombatAlertInterval(150),
+	IsCombatAlertSuppressIfAllyDamage(true),
+	IsCombatAlertMakeAVoice(true),
+	IsCombatAlertUseFeedbackVoice(true),
+	IsCombatAlertUseAttackVoice(true),
+	IsCombatAlertUseEVA(true),
+	IsOpenToppedIgnoreRangefinding(false),
+	IsOpenToppedUseTransportRangeModifiers(false),
+	IsOpenToppedCheckTransportDisableWeapons(false),
+	IsMindControlIgnoreSize(true),
+	MindControlLinkVisibleToHouse(PhobosRules::HOUSE_ALL),
+	IsMultiMindControlReleaseVictim(false),
+	IsShieldApplyArmorMult(false),
+	IsProjectileInterceptable(false),
+	IsInterceptorGuardRangeCylindrical(false),
+	IsInterceptorApplyFirepowerMult(true),
+	IsCritApplyChancePerTarget(false),
+	IsCritExtraDamageApplyFirepowerMult(false),
+	IsSplitsTargetingDistanceCylindrical(false),
+	IsSplitsAllowRepeatTargets(false),
+	IsSplitsUseWeaponTargeting(false),
+	IsAirburstUseCluster(false),
+	IsAirburstTargetAsSourceSkipHeight(false),
+	IsAirburstWeaponApplyFirepowerMult(false),
+	IsCritAnimOnAffectedTargets(false),
+	IsCritSuppressWhenIntercepted(false),
+	IsBuildingTypeSelectable(false),
+	IsAttachEffectReplaceLongerDuration(false),
+	IsDiscardOnSequencesImmediate(true),
+	IsDiscardOnMoveBasedOnDestination(false),
+	IsDiscardOnConsiderHarvestingAsStationary(true),
+	IsAttachEffectsAttachOnOwnerChange(false),
+	IsForceWeaponInRangeTechnoOnly(true),
+	IsForceWeaponInRangeApplyRangeModifiers(false),
+	IsForceAAWeaponInRangeApplyRangeModifiers(false),
+	IsBuildingProductionQueue(false),
+	IsExplodesKillPassengers(true),
 	AtomDamage(1000),
 	Diff(),
 	IsComputerParanoid(true),
@@ -257,12 +318,15 @@ RulesClass::RulesClass(void) :
 	IsRecheckPrerequisites(true),
 	IsLargeSidebarStrips(false),
 	IsUseCameoSortOrder(false),
+	IsSortCameoByName(false),
 	AircraftWaypointReload(true),
 	WaypointAttackFromFirst(true),
 	IsBlendedFog(true),
 	IsCompEasyBonus(true),
 	IsFineDifficulty(false),
 	IsExplosiveHarvester(false),
+	TiberiumExplosiveWarhead(NULL),
+	TiberiumExplosiveAnim(NULL),
 	IsHealthBar(true),
 	IsAllyReveal(true),
 	IsSeparate(false),
@@ -281,12 +345,21 @@ RulesClass::RulesClass(void) :
 	AmbientLightChangeStep(.1),
 	CrateTime(10),
 	TimerWarning(2),
+	TiberiumTransmogrify(0),
+	IsTiberiumDamageEnabled(false),
+	IsTiberiumHealEnabled(false),
 	NukeTime(14),
 	EMPulseTime(5),
 	IonCannonTime(10),
 	FirestormTime(10),
 	SpeakDelay(2),
 	DamageDelay(1),
+	StealthSpeakDelay(0),
+	SubterraneanSpeakDelay(0),
+	IsDegradeEnabled(false),
+	DegradePercentage(-1.0),
+	DegradeAmountNormal(0),
+	DegradeAmountConsumer(1),
 	Gravity(3),
 	LeptonsPerSightIncrease(50),
 	Incoming(MPH_IMMOBILE),
@@ -295,6 +368,7 @@ RulesClass::RulesClass(void) :
 	RepairStep(5),
 	RepairPercent(.25),
 	IRepairStep(1),
+	URepairStep(-1),
 	CampaignMoneyDeltaEasy(5000),
 	CampaignMoneyDeltaHard(-5000),
 	RepairRate(.016),
@@ -381,6 +455,7 @@ RulesClass::RulesClass(void) :
 	JumpjetCloakDetectionRadius(0),
 	DropPodInfantryMinimum(3),
 	DropPodInfantryMaximum(5),
+	DropPodTypes(),
 	TalkBubbleTime(5 * TIMER_SECOND),
 	PrerequisiteGDIFactory(),
 	PrerequisiteNodFactory(),
@@ -389,14 +464,23 @@ RulesClass::RulesClass(void) :
 	IsEngineerAlwaysCaptureTech(true),
 	IsRepairStopOnInsufficientFunds(true),
 	IsTogglePowerAllowed(false),
+	IsUnitsUnsellable(false),
+	IsDamageAirConsiderBridges(false),
+	IsTypeSelectUseDeploy(true),
 	IsEnemyWrench(true),
 	AmmoCrateDamage(100),
+	OverlayExplodeThreshold(0),
 	OccupyDamageMultiplier(1.0),
 	OpenToppedDamageMultiplier(1.0),
 	BerserkROFMultiplier(0.5),
 	OpenToppedRangeBonus(0),
 	OpenTransportRangeBonus(0),
 	OpenTransportDamageMultiplier(1.0),
+	IsAutoDeathAllowLimboed(true),
+	IsAutoDeathTechnosDontExistAllowLimboed(false),
+	IsAutoDeathTechnosExistAllowLimboed(false),
+	IsShrapnelAffectsGround(false),
+	IsShrapnelAffectsBuildings(false),
 	BunkerDamageMultiplier(1.0),
 	BunkerROFMultiplier(1.0),
 	BunkerWeaponRangeBonus(2),
@@ -410,10 +494,21 @@ RulesClass::RulesClass(void) :
 	IvanDamage(0),
 	IvanTimedDelay(0),
 	IsCanDetonateTimeBomb(false),
+	IsCanDetonateDeathBomb(false),
+	IsAutoRepel(false),
+	IsPlayerAutoRepel(false),
 	IsChronoInfantryCrush(true),
 	IsCloningFacilityIgnoresFactories(true),
 	DisplayCreditsDelay(0.02),
 	IsBountyDisplay(false),
+	IsSuperBarAllowByDefault(true),
+	IsSuperBarKeys(false),
+	IsSuperBarToggleKey(false),
+	IsPowerDeltaForced(false),
+	IsHarvesterCounterForced(false),
+	SupportPowersTabForce(FORCE_NONE),
+	CameoLabelPlatesForce(FORCE_NONE),
+	AirstrikeRechargeCueForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -528,6 +623,10 @@ RulesClass::RulesClass(void) :
 	ForceShieldColor(0),
 	BerserkColor(0),
 	MindClearedSound(VOC_NONE),
+	IsRemoveMindControlSilent(false),
+	IsMindControlPermanentReplaceSilent(false),
+	IsRadialIndicatorVisibilitySet(false),
+	RadialIndicatorVisibility(PhobosRules::HOUSE_ALLIES),
 	MasterMindOverloadDeathSound(VOC_NONE),
 	MindControlAttackLineFrames(0),
 	OverloadCount(),
@@ -599,6 +698,7 @@ RulesClass::RulesClass(void) :
 	InfantryVirus(NULL),
 	InfantryMutate(NULL),
 	InfantryBrute(NULL),
+	InfantryElectrocuted(NULL),
 	AtmosphereEntry(NULL),
 	PrerequisitePower(),
 	PrerequisiteFactory(),
@@ -684,6 +784,7 @@ RulesClass::RulesClass(void) :
 	CliffBackImpassability(0),
 	VeteranRatio(10),
 	VeteranCombat(1),
+	VeteranCritChance(1.0),
 	VeteranSpeed(1),
 	VeteranSight(1),
 	VeteranArmor(1),
@@ -855,6 +956,7 @@ RulesClass::RulesClass(void) :
 	PrismSupportMax(8),
 	PrismSupportDelay(100),
 	PrismSupportDuration(15),
+	PrismSupportScale(100),
 	SplashList(),
 	DefaultMirageDisguises(),
 	InfantryBlinkDisguiseTime(0),
@@ -1013,6 +1115,9 @@ void RulesClass::Initialize(CCINIClass const & ini)
 		delete ::Warheads[0];
 	}
 	Clear_Armor_Types();
+	Clear_Shield_Types();
+	Clear_Effect_Types();
+	Clear_Laser_Trail_Types();
 	while (VoxelAnimTypes.Count()) {
 		delete VoxelAnimTypes[0];
 	}
@@ -1216,8 +1321,11 @@ bool RulesClass::Addition(CCINIClass const & ini)
 {
 	BStart(BENCH_RULES);
 
-	// Declared armor types come first, so warheads and objects can name them.
+	// Declared armor types and shield types come first, so warheads and objects can name them.
 	Read_Armor_Types(ini);
+	Declare_Shield_Types(ini);
+	Declare_Effect_Types(ini);
+	Declare_Laser_Trail_Types(ArtINI);
 
 	// Named cursors come before the superweapons that choose them.
 	MouseClass::Read_Cursors(ini);
@@ -1260,6 +1368,11 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Radiation(ini);
 	Elevation_Model(ini);
 
+	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
+	Read_Shield_Types(ini);
+	Read_Effect_Types(ini);
+	Read_Laser_Trail_Types(ArtINI);
+
 	// Combat_Damage and the sections after Objects can create types after the read loops in Objects. They are read unless
 	// ReadLateTypes=no keeps them at their defaults, as gamemd does; a weapon that still names no projectile takes the default one.
 	if (IsReadLateTypes) {
@@ -1291,6 +1404,7 @@ bool RulesClass::Global_Controls(CCINIClass const & ini)
 	}
 
 	IsAllowParallelAIQueues = ini.Get_Bool(GLOBALCONTROLS, "AllowParallelAIQueues", IsAllowParallelAIQueues);
+	IsDebugKeysEnabled = ini.Get_Bool(GLOBALCONTROLS, "DebugKeysEnabled", IsDebugKeysEnabled);
 	if (ini.Is_Present(GLOBALCONTROLS, "AllowBypassBuildLimit")) {
 		IsBypassBuildLimitSet = true;
 		std::vector<std::string> const values = Split_List(ini.Get_String(GLOBALCONTROLS, "AllowBypassBuildLimit"), ',', TRIM_SPACE_TAB, false);
@@ -1343,7 +1457,23 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	static char const * const AUDIOVISUAL = "AudioVisual";
 	// Yuri's Revenge moved these animations to [General]; a [General] entry overrides the [AudioVisual] one.
 	static char const * const YR_GENERAL = "General";
+
+	// The superweapon sidebar's hotkey switches sit in their own section but belong with its other keys.
+	IsSuperBarKeys = ini.Get_Bool("GlobalControls", "SuperWeaponSidebarKeysEnabled", IsSuperBarKeys);
+	IsSuperBarToggleKey = ini.Get_Bool("GlobalControls", "ToggleSuperWeaponSidebarKeyEnabled", IsSuperBarToggleKey);
+	IsPowerDeltaForced = ini.Get_Bool("Sidebar", "PowerDelta.Force", IsPowerDeltaForced);
+	IsHarvesterCounterForced = ini.Get_Bool("Sidebar", "HarvesterCounter.Force", IsHarvesterCounterForced);
+	if (ini.Is_Present("Sidebar", "SupportPowersTab")) {
+		SupportPowersTabForce = Force_Choice(ini.Get_String("Sidebar", "SupportPowersTab", ""));
+	}
+	if (ini.Is_Present("Sidebar", "CameoLabelPlates")) {
+		CameoLabelPlatesForce = Force_Choice(ini.Get_String("Sidebar", "CameoLabelPlates", ""));
+	}
+	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
+		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
+	}
 	if (ini.Is_Present(AUDIOVISUAL)) {
+		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
 		UnloadingHarvester = TGet_Class(ini, AUDIOVISUAL, "UnloadingHarvester", UnloadingHarvester);
 		IsBountyDisplay = ini.Get_Bool(AUDIOVISUAL, "BountyDisplay", IsBountyDisplay);
 		DisplayCreditsDelay = ini.Get_Float(AUDIOVISUAL, "DisplayCreditsDelay", DisplayCreditsDelay);
@@ -1384,6 +1514,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		InfantryVirus = TGet_Class(ini, YR_GENERAL, "InfantryVirus", InfantryVirus);
 		InfantryMutate = TGet_Class(ini, AUDIOVISUAL, "InfantryMutate", InfantryMutate);
 		InfantryBrute = TGet_Class(ini, AUDIOVISUAL, "InfantryBrute", InfantryBrute);
+		InfantryElectrocuted = TGet_Class(ini, AUDIOVISUAL, "InfantryElectrocuted", InfantryElectrocuted);
 		AtmosphereEntry = TGet_Class(ini, AUDIOVISUAL, "AtmosphereEntry", AtmosphereEntry);
 		GateUpSound = ini.Get_VocType(AUDIOVISUAL, "GateUp", GateUpSound);
 		SpySatActivationSound = ini.Get_VocType(AUDIOVISUAL, "SpySatActivationSound", SpySatActivationSound);
@@ -1495,6 +1626,30 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		BombTickingSound = ini.Get_VocType(AUDIOVISUAL, "BombTickingSound", BombTickingSound);
 		BombAttachSound = ini.Get_VocType(AUDIOVISUAL, "BombAttachSound", BombAttachSound);
 		MindClearedSound = ini.Get_VocType(AUDIOVISUAL, "MindClearedSound", MindClearedSound);
+		IsRemoveMindControlSilent = ini.Get_Bool(AUDIOVISUAL, "RemoveMindControl.Silent", IsRemoveMindControlSilent);
+		DisplayIncome.Read(ini, AUDIOVISUAL, "DisplayIncome");
+		DisplayIncomeDelay = std::max(1, ini.Get_Int(AUDIOVISUAL, "DisplayIncome.Delay", DisplayIncomeDelay));
+		IsDisplayIncomeAllowAI = ini.Get_Bool(AUDIOVISUAL, "DisplayIncome.AllowAI", IsDisplayIncomeAllowAI);
+		DrainMoneyDisplay.Read(ini, AUDIOVISUAL, "DrainMoneyDisplay");
+		IsDrainMoneyDisplayOnTarget = ini.Get_Bool(AUDIOVISUAL, "DrainMoneyDisplay.OnTarget", IsDrainMoneyDisplayOnTarget);
+		IsDrainMoneyDisplayOnTargetUseDisplayIncome = ini.Get_Bool(AUDIOVISUAL, "DrainMoneyDisplay.OnTarget.UseDisplayIncome", IsDrainMoneyDisplayOnTargetUseDisplayIncome);
+		IsCombatAlert = ini.Get_Bool(AUDIOVISUAL, "CombatAlert", IsCombatAlert);
+		if (ini.Is_Present(AUDIOVISUAL, "CombatAlert.Default")) {
+			CombatAlertDefault = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.Default", true) ? 1 : 0;
+		}
+		IsCombatAlertIgnoreBuilding = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.IgnoreBuilding", IsCombatAlertIgnoreBuilding);
+		IsCombatAlertSuppressIfInScreen = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.SuppressIfInScreen", IsCombatAlertSuppressIfInScreen);
+		CombatAlertInterval = ini.Get_Int(AUDIOVISUAL, "CombatAlert.Interval", CombatAlertInterval);
+		IsCombatAlertSuppressIfAllyDamage = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.SuppressIfAllyDamage", IsCombatAlertSuppressIfAllyDamage);
+		IsCombatAlertMakeAVoice = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.MakeAVoice", IsCombatAlertMakeAVoice);
+		IsCombatAlertUseFeedbackVoice = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.UseFeedbackVoice", IsCombatAlertUseFeedbackVoice);
+		IsCombatAlertUseAttackVoice = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.UseAttackVoice", IsCombatAlertUseAttackVoice);
+		IsCombatAlertUseEVA = ini.Get_Bool(AUDIOVISUAL, "CombatAlert.UseEVA", IsCombatAlertUseEVA);
+		IsMindControlPermanentReplaceSilent = ini.Get_Bool(AUDIOVISUAL, "MindControl.Permanent.ReplaceSilent", IsMindControlPermanentReplaceSilent);
+		if (ini.Is_Present(AUDIOVISUAL, "RadialIndicatorVisibility")) {
+			IsRadialIndicatorVisibilitySet = true;
+			RadialIndicatorVisibility = Get_Affected_Houses(ini, AUDIOVISUAL, "RadialIndicatorVisibility", RadialIndicatorVisibility);
+		}
 		MasterMindOverloadDeathSound = ini.Get_VocType(AUDIOVISUAL, "MasterMindOverloadDeathSound", MasterMindOverloadDeathSound);
 		ChronoOutSound = ini.Get_VocType(AUDIOVISUAL, "ChronoOutSound", ChronoOutSound);
 		LetsDoTheTimeWarpOutAgain = ini.Get_VocType(AUDIOVISUAL, "LetsDoTheTimeWarpOutAgain", LetsDoTheTimeWarpOutAgain);
@@ -1546,6 +1701,8 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		AmbientLightChangeRate = ini.Get_Float(AUDIOVISUAL, "AmbientChangeRate", AmbientLightChangeRate);
 		AmbientLightChangeStep = ini.Get_Float(AUDIOVISUAL, "AmbientChangeStep", AmbientLightChangeStep);
 		SpeakDelay = ini.Get_Float(AUDIOVISUAL, "SpeakDelay", SpeakDelay);
+		StealthSpeakDelay = ini.Get_Float(AUDIOVISUAL, "StealthSpeakDelay", StealthSpeakDelay);
+		SubterraneanSpeakDelay = ini.Get_Float(AUDIOVISUAL, "SubterraneanSpeakDelay", SubterraneanSpeakDelay);
 		TimerWarning = ini.Get_Float(AUDIOVISUAL, "TimerWarning", TimerWarning);
 
 		ExtraUnitLight = (int)(NORMAL_LIGHT * ini.Get_Float(AUDIOVISUAL, "ExtraUnitLight", ExtraUnitLight / NORMAL_LIGHT));
@@ -1656,6 +1813,25 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		OpenToppedRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenToppedRangeBonus", OpenToppedRangeBonus);
 		OpenTransportRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenTransport.RangeBonus", OpenTransportRangeBonus);
 		OpenTransportDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "OpenTransport.DamageMultiplier", OpenTransportDamageMultiplier);
+		IsAutoDeathAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.AllowLimboed", IsAutoDeathAllowLimboed);
+		IsAutoDeathTechnosDontExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosDontExist.AllowLimboed", IsAutoDeathTechnosDontExistAllowLimboed);
+		IsAutoDeathTechnosExistAllowLimboed = ini.Get_Bool(COMBATDAMAGE, "AutoDeath.TechnosExist.AllowLimboed", IsAutoDeathTechnosExistAllowLimboed);
+		IsShrapnelAffectsGround = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsGround", IsShrapnelAffectsGround);
+		IsShrapnelAffectsBuildings = ini.Get_Bool(COMBATDAMAGE, "Shrapnel.AffectsBuildings", IsShrapnelAffectsBuildings);
+		IsShieldApplyArmorMult = ini.Get_Bool(COMBATDAMAGE, "ShieldApplyArmorMult", IsShieldApplyArmorMult);
+		IsProjectileInterceptable = ini.Get_Bool(COMBATDAMAGE, "ProjectileInterceptable", IsProjectileInterceptable);
+		IsInterceptorGuardRangeCylindrical = ini.Get_Bool(COMBATDAMAGE, "Interceptor.GuardRange.IsCylindrical", IsInterceptorGuardRangeCylindrical);
+		IsInterceptorApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Interceptor.ApplyFirepowerMult", IsInterceptorApplyFirepowerMult);
+		IsCritApplyChancePerTarget = ini.Get_Bool(COMBATDAMAGE, "Crit.ApplyChancePerTarget", IsCritApplyChancePerTarget);
+		IsCritExtraDamageApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "Crit.ExtraDamage.ApplyFirepowerMult", IsCritExtraDamageApplyFirepowerMult);
+		IsSplitsTargetingDistanceCylindrical = ini.Get_Bool(COMBATDAMAGE, "Splits.TargetingDistance.Cylindrical", IsSplitsTargetingDistanceCylindrical);
+		IsSplitsAllowRepeatTargets = ini.Get_Bool(COMBATDAMAGE, "Splits.AllowRepeatTargets", IsSplitsAllowRepeatTargets);
+		IsSplitsUseWeaponTargeting = ini.Get_Bool(COMBATDAMAGE, "Splits.UseWeaponTargeting", IsSplitsUseWeaponTargeting);
+		IsAirburstUseCluster = ini.Get_Bool(COMBATDAMAGE, "Airburst.UseCluster", IsAirburstUseCluster);
+		IsAirburstTargetAsSourceSkipHeight = ini.Get_Bool(COMBATDAMAGE, "Airburst.TargetAsSource.SkipHeight", IsAirburstTargetAsSourceSkipHeight);
+		IsAirburstWeaponApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "AirburstWeapon.ApplyFirepowerMult", IsAirburstWeaponApplyFirepowerMult);
+		IsCritAnimOnAffectedTargets = ini.Get_Bool(COMBATDAMAGE, "Crit.AnimOnAffectedTargets", IsCritAnimOnAffectedTargets);
+		IsCritSuppressWhenIntercepted = ini.Get_Bool(COMBATDAMAGE, "Crit.SuppressWhenIntercepted", IsCritSuppressWhenIntercepted);
 		BunkerDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 		BunkerROFMultiplier = ini.Get_Float(COMBATDAMAGE, "BunkerROFMultiplier", BunkerROFMultiplier);
 		BunkerWeaponRangeBonus = ini.Get_Int(COMBATDAMAGE, "BunkerWeaponRangeBonus", BunkerWeaponRangeBonus);
@@ -1668,6 +1844,9 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IvanDamage = ini.Get_Int(COMBATDAMAGE, "IvanDamage", IvanDamage);
 		IvanTimedDelay = ini.Get_Int(COMBATDAMAGE, "IvanTimedDelay", IvanTimedDelay);
 		IsCanDetonateTimeBomb = ini.Get_Bool(COMBATDAMAGE, "CanDetonateTimeBomb", IsCanDetonateTimeBomb);
+		IsCanDetonateDeathBomb = ini.Get_Bool(COMBATDAMAGE, "CanDetonateDeathBomb", IsCanDetonateDeathBomb);
+		IsAutoRepel = ini.Get_Bool(COMBATDAMAGE, "AutoRepel", IsAutoRepel);
+		IsPlayerAutoRepel = ini.Get_Bool(COMBATDAMAGE, "PlayerAutoRepel", IsPlayerAutoRepel);
 		DeathWeapon = TGet_Class(ini, COMBATDAMAGE, "DeathWeapon", DeathWeapon);
 		IvanIconFlickerRate = ini.Get_Int(COMBATDAMAGE, "IvanIconFlickerRate", IvanIconFlickerRate);
 		OccupyROFMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OccupyROFMultiplier", OccupyROFMultiplier));
@@ -1732,6 +1911,8 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		MaxDamage = ini.Get_Int(COMBATDAMAGE, "MaxDamage", MaxDamage);
 		MinDamage = ini.Get_Int(COMBATDAMAGE, "MinDamage", MinDamage);
 		IsExplosiveHarvester = ini.Get_Bool(COMBATDAMAGE, "TiberiumExplosive", IsExplosiveHarvester);
+		TiberiumExplosiveWarhead = TGet_Class(ini, COMBATDAMAGE, "TiberiumExplosiveWarhead", TiberiumExplosiveWarhead);
+		TiberiumExplosiveAnim = TGet_Class(ini, COMBATDAMAGE, "TiberiumExplosiveAnim", TiberiumExplosiveAnim);
 		IsAutoCrush = ini.Get_Bool(COMBATDAMAGE, "PlayerAutoCrush", IsAutoCrush);
 		IsSmartDefense = ini.Get_Bool(COMBATDAMAGE, "PlayerReturnFire", IsSmartDefense);
 		IsScatter = ini.Get_Bool(COMBATDAMAGE, "PlayerScatter", IsScatter);
@@ -1968,6 +2149,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		PrismSupportMax = ini.Get_Int(GENERAL, "PrismSupportMax", PrismSupportMax);
 		PrismSupportDelay = ini.Get_Int(GENERAL, "PrismSupportDelay", PrismSupportDelay);
 		PrismSupportDuration = ini.Get_Int(GENERAL, "PrismSupportDuration", PrismSupportDuration);
+		PrismSupportScale = (int)(ini.Get_Float(GENERAL, "PrismSupportScale", PrismSupportScale / 100.0) * 100.0 + 0.5);
 		AIAutoDeployFrameDelay = ini.Get_IntList(GENERAL, "AIAutoDeployFrameDelay", AIAutoDeployFrameDelay);
 		AllyParaDropInf = TGet_TypeList<InfantryTypeClass>(ini, GENERAL, "AllyParaDropInf", AllyParaDropInf);
 		AllyParaDropNum = ini.Get_IntList(GENERAL, "AllyParaDropNum", AllyParaDropNum);
@@ -2071,6 +2253,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		HoverBrake = ini.Get_Float(GENERAL, "HoverBrake", HoverBrake);
 		VeteranRatio = ini.Get_Float(GENERAL, "VeteranRatio", VeteranRatio);
 		VeteranCombat = ini.Get_Float(GENERAL, "VeteranCombat", VeteranCombat);
+		VeteranCritChance = ini.Get_Double(GENERAL, "VeteranCritChance", VeteranCritChance);
 		VeteranSpeed = ini.Get_Float(GENERAL, "VeteranSpeed", VeteranSpeed);
 		VeteranSight = ini.Get_Float(GENERAL, "VeteranSight", VeteranSight);
 		VeteranArmor = ini.Get_Float(GENERAL, "VeteranArmor", VeteranArmor);
@@ -2146,6 +2329,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsRecheckPrerequisites = ini.Get_Bool(GENERAL, "RecheckPrerequisites", IsRecheckPrerequisites);
 		IsLargeSidebarStrips = ini.Get_Bool(GENERAL, "LargeSidebarStrips", IsLargeSidebarStrips);
 		IsUseCameoSortOrder = ini.Get_Bool(GENERAL, "UseCameoSortOrder", IsUseCameoSortOrder);
+		IsSortCameoByName = ini.Get_Bool(GENERAL, "SortCameoByName", IsSortCameoByName);
 		AircraftWaypointReload = ini.Get_Bool(GENERAL, "AircraftWaypointReload", AircraftWaypointReload);
 		WaypointAttackFromFirst = ini.Get_Bool(GENERAL, "WaypointAttackFromFirst", WaypointAttackFromFirst);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
@@ -2153,6 +2337,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsFirestormTriggerHumans = ini.Get_Bool(GENERAL, "FirestormTriggerHumans", IsFirestormTriggerHumans);
 		IsTeamRetaliate = ini.Get_Bool(GENERAL, "TeamRetaliate", IsTeamRetaliate);
 		IsReadLateTypes = ini.Get_Bool(GENERAL, "ReadLateTypes", IsReadLateTypes);
+		IsAirstrikeRechargeAnyTarget = ini.Get_Bool(GENERAL, "AirstrikeRechargeAnyTarget", IsAirstrikeRechargeAnyTarget);
 		AlliedBaseDefenseCounts = ini.Get_IntList(GENERAL, "AlliedBaseDefenseCounts", AlliedBaseDefenseCounts);
 		SovietBaseDefenseCounts = ini.Get_IntList(GENERAL, "SovietBaseDefenseCounts", SovietBaseDefenseCounts);
 		ThirdBaseDefenseCounts = ini.Get_IntList(GENERAL, "ThirdBaseDefenseCounts", ThirdBaseDefenseCounts);
@@ -2224,13 +2409,56 @@ bool RulesClass::General(CCINIClass const & ini)
 		BuildupTime = ini.Get_Float(GENERAL, "BuildupTime", BuildupTime);
 		HarvesterDumpRate = ini.Get_Float(GENERAL, "HarvesterDumpRate", HarvesterDumpRate);
 		HarvesterLoadRate = ini.Get_Int(GENERAL, "HarvesterLoadRate", HarvesterLoadRate);
+		IsHarvesterScanAfterUnload = ini.Get_Bool(GENERAL, "HarvesterScanAfterUnload", IsHarvesterScanAfterUnload);
+		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
+		IsAmphibiousUnload = ini.Get_Bool(GENERAL, "AmphibiousUnload", IsAmphibiousUnload);
+		IsNoQueueUpToUnload = ini.Get_Bool(GENERAL, "NoQueueUpToUnload", IsNoQueueUpToUnload);
+		IsExtendedAircraftMissions = ini.Get_Bool(GENERAL, "ExtendedAircraftMissions", IsExtendedAircraftMissions);
+		ExtendedAircraftMissionsUnlandDamage = ini.Get_Int(GENERAL, "ExtendedAircraftMissions.UnlandDamage", ExtendedAircraftMissionsUnlandDamage);
+		IsNoQueueUpToEnter = ini.Get_Bool(GENERAL, "NoQueueUpToEnter", IsNoQueueUpToEnter);
+		NoQueueUpToEnterBoardDistance = ini.Get_Int(GENERAL, "NoQueueUpToEnter.BoardDistance", NoQueueUpToEnterBoardDistance);
+		IsAmphibiousEnter = ini.Get_Bool(GENERAL, "AmphibiousEnter", IsAmphibiousEnter);
+		IsAttackMoveAggressive = ini.Get_Bool(GENERAL, "AttackMove.Aggressive", IsAttackMoveAggressive);
+		IsAttackMoveUpdateTarget = ini.Get_Bool(GENERAL, "AttackMove.UpdateTarget", IsAttackMoveUpdateTarget);
+		IsAttackMoveIgnoreWeaponCheck = ini.Get_Bool(GENERAL, "AttackMove.IgnoreWeaponCheck", IsAttackMoveIgnoreWeaponCheck);
+		IsApproachTargetStopWhenInRange = ini.Get_Bool(GENERAL, "AttackMove.StopWhenTargetAcquired", IsApproachTargetStopWhenInRange);
+		IsApproachTargetStopWhenInRange = ini.Get_Bool(GENERAL, "ApproachTarget.StopWhenInRange", IsApproachTargetStopWhenInRange);
+		if (ini.Is_Present(GENERAL, "AIAttackMoveTargetingDelay")) {
+			AIAttackMoveTargetingDelay = std::max(0, ini.Get_Int(GENERAL, "AIAttackMoveTargetingDelay", 0));
+		}
+		if (ini.Is_Present(GENERAL, "PlayerAttackMoveTargetingDelay")) {
+			PlayerAttackMoveTargetingDelay = std::max(0, ini.Get_Int(GENERAL, "PlayerAttackMoveTargetingDelay", 0));
+		}
+		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
+		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
+		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
+		IsMindControlIgnoreSize = ini.Get_Bool(GENERAL, "MindControl.IgnoreSize", IsMindControlIgnoreSize);
+		MindControlLinkVisibleToHouse = Get_Affected_Houses(ini, GENERAL, "MindControlLink.VisibleToHouse", MindControlLinkVisibleToHouse);
+		IsMultiMindControlReleaseVictim = ini.Get_Bool(GENERAL, "MultiMindControl.ReleaseVictim", IsMultiMindControlReleaseVictim);
+		IsBuildingTypeSelectable = ini.Get_Bool(GENERAL, "BuildingTypeSelectable", IsBuildingTypeSelectable);
+		IsAttachEffectReplaceLongerDuration = ini.Get_Bool(GENERAL, "AttachEffect.ReplaceLongerDuration", IsAttachEffectReplaceLongerDuration);
+		IsDiscardOnSequencesImmediate = ini.Get_Bool(GENERAL, "DiscardOn.Sequences.Immediate", IsDiscardOnSequencesImmediate);
+		IsDiscardOnMoveBasedOnDestination = ini.Get_Bool(GENERAL, "DiscardOn.MoveBasedOnDestination", IsDiscardOnMoveBasedOnDestination);
+		IsDiscardOnConsiderHarvestingAsStationary = ini.Get_Bool(GENERAL, "DiscardOn.ConsiderHarvestingAsStationary", IsDiscardOnConsiderHarvestingAsStationary);
+		IsAttachEffectsAttachOnOwnerChange = ini.Get_Bool(GENERAL, "AttachEffects.AttachOnOwnerChange", IsAttachEffectsAttachOnOwnerChange);
+		IsForceWeaponInRangeTechnoOnly = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.TechnoOnly", IsForceWeaponInRangeTechnoOnly);
+		IsForceWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceWeapon.InRange.ApplyRangeModifiers", IsForceWeaponInRangeApplyRangeModifiers);
+		IsForceAAWeaponInRangeApplyRangeModifiers = ini.Get_Bool(GENERAL, "ForceAAWeapon.InRange.ApplyRangeModifiers", IsForceAAWeaponInRangeApplyRangeModifiers);
+		IsBuildingProductionQueue = ini.Get_Bool(GENERAL, "BuildingProductionQueue", IsBuildingProductionQueue);
+		IsExplodesKillPassengers = ini.Get_Bool(GENERAL, "Explodes.KillPassengers", IsExplodesKillPassengers);
 		BuildSpeedBias = ini.Get_Float(GENERAL, "BuildSpeed", BuildSpeedBias);
+		MessageSilosNeeded = ini.Get_String(GENERAL, "Message.SilosNeeded", MessageSilosNeeded.c_str());
 		DamageDelay = ini.Get_Float(GENERAL, "DamageDelay", DamageDelay);
+		IsDegradeEnabled = ini.Get_Bool(GENERAL, "Degrade.Enabled", IsDegradeEnabled);
+		DegradePercentage = ini.Get_Float(GENERAL, "Degrade.Percentage", DegradePercentage);
+		DegradeAmountNormal = ini.Get_Int(GENERAL, "Degrade.AmountNormal", DegradeAmountNormal);
+		DegradeAmountConsumer = ini.Get_Int(GENERAL, "Degrade.AmountConsumer", DegradeAmountConsumer);
 		GrowthRate = ini.Get_Float(GENERAL, "GrowthRate", GrowthRate);
 		RefundPercent = ini.Get_Float(GENERAL, "RefundPercent", RefundPercent);
 		RepairPercent = ini.Get_Float(GENERAL, "RepairPercent", RepairPercent);
 		RepairStep = ini.Get_Int(GENERAL, "RepairStep", RepairStep);
 		IRepairStep = ini.Get_Int(GENERAL, "IRepairStep", IRepairStep);
+		URepairStep = ini.Get_Int(GENERAL, "URepairStep", URepairStep);
 		CampaignMoneyDeltaEasy = ini.Get_Int(GENERAL, "CampaignMoneyDeltaEasy", CampaignMoneyDeltaEasy);
 		CampaignMoneyDeltaHard = ini.Get_Int(GENERAL, "CampaignMoneyDeltaHard", CampaignMoneyDeltaHard);
 		RepairRate = ini.Get_Float(GENERAL, "RepairRate", RepairRate);
@@ -2247,6 +2475,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		AttackingAircraftSightRange = ini.Get_Int(GENERAL, "AttackingAircraftSightRange", AttackingAircraftSightRange);
 		LeptonsPerSightIncrease = ini.Get_Int(GENERAL, "LeptonsPerSightIncrease", LeptonsPerSightIncrease);
 		TiberiumTransmogrify = ini.Get_Int(GENERAL, "TiberiumTransmogrify", TiberiumTransmogrify);
+		IsTiberiumDamageEnabled = ini.Get_Bool(GENERAL, "TiberiumDamageEnabled", IsTiberiumDamageEnabled);
+		IsTiberiumHealEnabled = ini.Get_Bool(GENERAL, "TiberiumHealEnabled", IsTiberiumHealEnabled);
 		LightningFrequency = int(ini.Get_Float(GENERAL, "IonLightningFrequency", LightningFrequency / 10) * 10);
 		LightningRandomness = ini.Get_Int(GENERAL, "IonLightningRandomness", LightningRandomness);
 		LightningDamage = ini.Get_Int(GENERAL, "IonLightningDamage", LightningDamage);
@@ -2305,14 +2535,22 @@ bool RulesClass::General(CCINIClass const & ini)
 		MaximumQueuedObjects = ini.Get_Int(GENERAL, "MaximumQueuedObjects", MaximumQueuedObjects);
 		MaxWaypointPathLength = ini.Get_Int(GENERAL, "MaxWaypointPathLength", MaxWaypointPathLength);
 		TreeStrength = ini.Get_Int(GENERAL, "TreeStrength", TreeStrength);
+		OverlayExplodeThreshold = ini.Get_Int(GENERAL, "OverlayExplodeThreshold", OverlayExplodeThreshold);
 		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodInfantryMinimum", DropPodInfantryMinimum);
+		// Ares names the squad bounds DropPodMinimum and DropPodMaximum; the Ares name wins when both are written.
+		DropPodInfantryMinimum = ini.Get_Int(GENERAL, "DropPodMinimum", DropPodInfantryMinimum);
 		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodInfantryMaximum", DropPodInfantryMaximum);
+		DropPodInfantryMaximum = ini.Get_Int(GENERAL, "DropPodMaximum", DropPodInfantryMaximum);
+		DropPodTypes = SuperKeyParse::Text_Or(ini.Get_String(GENERAL, "DropPodTypes"), DropPodTypes);
 		LevitateLocomotionClass::Read_INI(ini);
 		EngineerCaptureLevel = (float)ini.Get_Float(GENERAL, "EngineerCaptureLevel", EngineerCaptureLevel);
 		EngineerDamage = (float)ini.Get_Float(GENERAL, "EngineerDamage", EngineerDamage);
 		IsEngineerAlwaysCaptureTech = ini.Get_Bool(GENERAL, "EngineerAlwaysCaptureTech", IsEngineerAlwaysCaptureTech);
 		IsRepairStopOnInsufficientFunds = ini.Get_Bool(GENERAL, "RepairStopOnInsufficientFunds", IsRepairStopOnInsufficientFunds);
 		IsTogglePowerAllowed = ini.Get_Bool(GENERAL, "TogglePowerAllowed", IsTogglePowerAllowed);
+		IsUnitsUnsellable = ini.Get_Bool(GENERAL, "UnitsUnsellable", IsUnitsUnsellable);
+		IsDamageAirConsiderBridges = ini.Get_Bool(GENERAL, "DamageAirConsiderBridges", IsDamageAirConsiderBridges);
+		IsTypeSelectUseDeploy = ini.Get_Bool(GENERAL, "TypeSelectUseDeploy", IsTypeSelectUseDeploy);
 		IsEnemyWrench = ini.Get_Bool(GENERAL, "EnemyWrench", IsEnemyWrench);
 		TalkBubbleTime = int(TIMER_SECOND * ini.Get_Float(GENERAL, "TalkBubbleTime", TalkBubbleTime * (1.0f/TIMER_SECOND)));
 		TiberiumShortScan = ini.Get_Lepton(GENERAL, "TiberiumShortScan", TiberiumShortScan);
@@ -3252,12 +3490,18 @@ void RulesClass::Load(SaveStreamClass & stream)
 void RulesClass::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(AmmoCrateDamage);
+	stream.Serialize(OverlayExplodeThreshold);
 	stream.Serialize(OccupyDamageMultiplier);
 	stream.Serialize(OpenToppedDamageMultiplier);
 	stream.Serialize(BerserkROFMultiplier);
 	stream.Serialize(OpenToppedRangeBonus);
 	stream.Serialize(OpenTransportRangeBonus);
 	stream.Serialize(OpenTransportDamageMultiplier);
+	stream.Serialize(IsAutoDeathAllowLimboed);
+	stream.Serialize(IsAutoDeathTechnosDontExistAllowLimboed);
+	stream.Serialize(IsAutoDeathTechnosExistAllowLimboed);
+	stream.Serialize(IsShrapnelAffectsGround);
+	stream.Serialize(IsShrapnelAffectsBuildings);
 	stream.Serialize(BunkerDamageMultiplier);
 	stream.Serialize(BunkerROFMultiplier);
 	stream.Serialize(BunkerWeaponRangeBonus);
@@ -3271,6 +3515,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IvanDamage);
 	stream.Serialize(IvanTimedDelay);
 	stream.Serialize(IsCanDetonateTimeBomb);
+	stream.Serialize(IsCanDetonateDeathBomb);
+	stream.Serialize(IsAutoRepel);
+	stream.Serialize(IsPlayerAutoRepel);
 	stream.Serialize(IsChronoInfantryCrush);
 	stream.Serialize(IsCloningFacilityIgnoresFactories);
 	stream.Serialize(DeathWeapon);
@@ -3384,6 +3631,16 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ColorAdd);
 	stream.Serialize(LaserTargetColor);
 	stream.Serialize(MindClearedSound);
+	stream.Serialize(IsRemoveMindControlSilent);
+	stream.Serialize(DisplayIncome);
+	stream.Serialize(DisplayIncomeDelay);
+	stream.Serialize(IsDisplayIncomeAllowAI);
+	stream.Serialize(DrainMoneyDisplay);
+	stream.Serialize(IsDrainMoneyDisplayOnTarget);
+	stream.Serialize(IsDrainMoneyDisplayOnTargetUseDisplayIncome);
+	stream.Serialize(IsMindControlPermanentReplaceSilent);
+	stream.Serialize(IsRadialIndicatorVisibilitySet);
+	stream.Serialize(RadialIndicatorVisibility);
 	stream.Serialize(MasterMindOverloadDeathSound);
 	stream.Serialize(MindControlAttackLineFrames);
 	stream.Serialize(OverloadCount);
@@ -3409,6 +3666,14 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BountyEnablers);
 	stream.Serialize(DisplayCreditsDelay);
 	stream.Serialize(IsBountyDisplay);
+	stream.Serialize(IsSuperBarAllowByDefault);
+	stream.Serialize(IsSuperBarKeys);
+	stream.Serialize(IsSuperBarToggleKey);
+	stream.Serialize(IsPowerDeltaForced);
+	stream.Serialize(IsHarvesterCounterForced);
+	stream.Serialize(SupportPowersTabForce);
+	stream.Serialize(CameoLabelPlatesForce);
+	stream.Serialize(AirstrikeRechargeCueForce);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);
@@ -3460,6 +3725,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InfantryVirus);
 	stream.Serialize(InfantryMutate);
 	stream.Serialize(InfantryBrute);
+	stream.Serialize(InfantryElectrocuted);
 	stream.Serialize(AtmosphereEntry);
 	stream.Serialize(PrerequisitePower);
 	stream.Serialize(PrerequisiteFactory);
@@ -3543,6 +3809,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CliffBackImpassability);
 	stream.Serialize(VeteranRatio);
 	stream.Serialize(VeteranCombat);
+	stream.Serialize(VeteranCritChance);
 	stream.Serialize(VeteranSpeed);
 	stream.Serialize(VeteranSight);
 	stream.Serialize(VeteranArmor);
@@ -3650,6 +3917,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AlliedBaseDefenses);
 	stream.Serialize(SovietBaseDefenses);
 	stream.Serialize(ThirdBaseDefenses);
+	stream.Serialize(TunnelTypes);
 	stream.Serialize(AIForcePredictionFudge);
 	stream.Serialize(AISafeDistance);
 	stream.Serialize(AIFriendlyDistance);
@@ -3700,6 +3968,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PrismSupportMax);
 	stream.Serialize(PrismSupportDelay);
 	stream.Serialize(PrismSupportDuration);
+	stream.Serialize(PrismSupportScale);
 	stream.Serialize(SplashList);
 	stream.Serialize(DefaultMirageDisguises);
 	stream.Serialize(InfantryBlinkDisguiseTime);
@@ -3868,6 +4137,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MPBuildLevel);
 	stream.Serialize(DropZoneRadius);
 	stream.Serialize(MessageDelay);
+	stream.Serialize(MessageSilosNeeded);
 	stream.Serialize(SavourDelay);
 	stream.Serialize(MaxPlayers);
 	stream.Serialize(BaseDefenseDelay);
@@ -3881,6 +4151,65 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BuildupTime);
 	stream.Serialize(HarvesterLoadRate);
 	stream.Serialize(HarvesterDumpRate);
+	stream.Serialize(IsHarvesterScanAfterUnload);
+	stream.Serialize(IsDecloakDamagedTargets);
+	stream.Serialize(IsAmphibiousUnload);
+	stream.Serialize(IsNoQueueUpToUnload);
+	stream.Serialize(IsExtendedAircraftMissions);
+	stream.Serialize(ExtendedAircraftMissionsUnlandDamage);
+	stream.Serialize(IsNoQueueUpToEnter);
+	stream.Serialize(NoQueueUpToEnterBoardDistance);
+	stream.Serialize(IsAmphibiousEnter);
+	stream.Serialize(IsAttackMoveAggressive);
+	stream.Serialize(IsAttackMoveUpdateTarget);
+	stream.Serialize(IsAttackMoveIgnoreWeaponCheck);
+	stream.Serialize(IsApproachTargetStopWhenInRange);
+	stream.Serialize(AIAttackMoveTargetingDelay);
+	stream.Serialize(PlayerAttackMoveTargetingDelay);
+	stream.Serialize(IsCombatAlert);
+	stream.Serialize(CombatAlertDefault);
+	stream.Serialize(IsCombatAlertIgnoreBuilding);
+	stream.Serialize(IsCombatAlertSuppressIfInScreen);
+	stream.Serialize(CombatAlertInterval);
+	stream.Serialize(IsCombatAlertSuppressIfAllyDamage);
+	stream.Serialize(IsCombatAlertMakeAVoice);
+	stream.Serialize(IsCombatAlertUseFeedbackVoice);
+	stream.Serialize(IsCombatAlertUseAttackVoice);
+	stream.Serialize(IsCombatAlertUseEVA);
+	stream.Serialize(IsOpenToppedIgnoreRangefinding);
+	stream.Serialize(IsOpenToppedUseTransportRangeModifiers);
+	stream.Serialize(IsOpenToppedCheckTransportDisableWeapons);
+	stream.Serialize(IsMindControlIgnoreSize);
+	stream.Serialize(MindControlLinkVisibleToHouse);
+	stream.Serialize(IsMultiMindControlReleaseVictim);
+	stream.Serialize(IsBuildingTypeSelectable);
+	stream.Serialize(IsAttachEffectReplaceLongerDuration);
+	stream.Serialize(IsDiscardOnSequencesImmediate);
+	stream.Serialize(IsDiscardOnMoveBasedOnDestination);
+	stream.Serialize(IsDiscardOnConsiderHarvestingAsStationary);
+	stream.Serialize(IsAttachEffectsAttachOnOwnerChange);
+	stream.Serialize(IsForceWeaponInRangeTechnoOnly);
+	stream.Serialize(IsForceWeaponInRangeApplyRangeModifiers);
+	stream.Serialize(IsForceAAWeaponInRangeApplyRangeModifiers);
+	stream.Serialize(IsBuildingProductionQueue);
+	stream.Serialize(IsExplodesKillPassengers);
+	stream.Serialize(IsShieldApplyArmorMult);
+	stream.Serialize(IsProjectileInterceptable);
+	stream.Serialize(IsInterceptorGuardRangeCylindrical);
+	stream.Serialize(IsInterceptorApplyFirepowerMult);
+	stream.Serialize(IsCritApplyChancePerTarget);
+	stream.Serialize(IsCritExtraDamageApplyFirepowerMult);
+	stream.Serialize(IsSplitsTargetingDistanceCylindrical);
+	stream.Serialize(IsSplitsAllowRepeatTargets);
+	stream.Serialize(IsSplitsUseWeaponTargeting);
+	stream.Serialize(IsAirburstUseCluster);
+	stream.Serialize(IsAirburstTargetAsSourceSkipHeight);
+	stream.Serialize(IsAirburstWeaponApplyFirepowerMult);
+	stream.Serialize(IsCritAnimOnAffectedTargets);
+	stream.Serialize(IsCritSuppressWhenIntercepted);
+	Serialize_Shield_Types(stream);
+	Serialize_Effect_Types(stream);
+	Serialize_Laser_Trail_Types(stream);
 	stream.Serialize(AtomDamage);
 	stream.Serialize(Diff);
 	stream.Serialize(QuakeDamagePercent);
@@ -3896,12 +4225,20 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CrateTime);
 	stream.Serialize(TimerWarning);
 	stream.Serialize(TiberiumTransmogrify);
+	stream.Serialize(IsTiberiumDamageEnabled);
+	stream.Serialize(IsTiberiumHealEnabled);
 	stream.Serialize(NukeTime);
 	stream.Serialize(EMPulseTime);
 	stream.Serialize(IonCannonTime);
 	stream.Serialize(FirestormTime);
 	stream.Serialize(SpeakDelay);
 	stream.Serialize(DamageDelay);
+	stream.Serialize(StealthSpeakDelay);
+	stream.Serialize(SubterraneanSpeakDelay);
+	stream.Serialize(IsDegradeEnabled);
+	stream.Serialize(DegradePercentage);
+	stream.Serialize(DegradeAmountNormal);
+	stream.Serialize(DegradeAmountConsumer);
 	stream.Serialize(Gravity);
 	stream.Serialize(LeptonsPerSightIncrease);
 	stream.Serialize(Incoming);
@@ -3910,6 +4247,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RepairStep);
 	stream.Serialize(RepairPercent);
 	stream.Serialize(IRepairStep);
+	stream.Serialize(URepairStep);
 	stream.Serialize(CampaignMoneyDeltaEasy);
 	stream.Serialize(CampaignMoneyDeltaHard);
 	stream.Serialize(RepairRate);
@@ -3967,10 +4305,13 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRecheckPrerequisites);
 	stream.Serialize(IsLargeSidebarStrips);
 	stream.Serialize(IsUseCameoSortOrder);
+	stream.Serialize(IsSortCameoByName);
 	stream.Serialize(IsBlendedFog);
 	stream.Serialize(IsCompEasyBonus);
 	stream.Serialize(IsFineDifficulty);
 	stream.Serialize(IsExplosiveHarvester);
+	stream.Serialize(TiberiumExplosiveWarhead);
+	stream.Serialize(TiberiumExplosiveAnim);
 	stream.Serialize(IsHealthBar);
 	stream.Serialize(IsAllyReveal);
 	stream.Serialize(IsSeparate);
@@ -4006,6 +4347,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(JumpjetCloakDetectionRadius);
 	stream.Serialize(DropPodInfantryMinimum);
 	stream.Serialize(DropPodInfantryMaximum);
+	stream.Serialize(DropPodTypes);
 	stream.Serialize(TalkBubbleTime);
 	stream.Serialize(PrerequisiteGDIFactory);
 	stream.Serialize(PrerequisiteNodFactory);
@@ -4014,11 +4356,16 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsEngineerAlwaysCaptureTech);
 	stream.Serialize(IsRepairStopOnInsufficientFunds);
 	stream.Serialize(IsTogglePowerAllowed);
+	stream.Serialize(IsUnitsUnsellable);
+	stream.Serialize(IsDamageAirConsiderBridges);
+	stream.Serialize(IsTypeSelectUseDeploy);
 	stream.Serialize(IsEnemyWrench);
 	stream.Serialize(GenericPrerequisites);
 	stream.Serialize(IsTeamRetaliate);
 	stream.Serialize(IsFirestormTriggerHumans);
+	stream.Serialize(IsAirstrikeRechargeAnyTarget);
 	stream.Serialize(IsAllowParallelAIQueues);
+	stream.Serialize(IsDebugKeysEnabled);
 	stream.Serialize(IsBypassBuildLimitSet);
 	stream.Serialize(AllowBypassBuildLimit);
 }
@@ -4042,6 +4389,8 @@ static void Detach_Pointer(AbstractClass const * target, T *& slot)
 void RulesClass::Detach(AbstractClass const * target, bool all)
 {
 	Detach_Pointer(target, LargeVisceroid);
+	Detach_Pointer(target, TiberiumExplosiveWarhead);
+	Detach_Pointer(target, TiberiumExplosiveAnim);
 	Detach_Pointer(target, SmallVisceroid);
 	Detach_Pointer(target, UnloadingHarvester);
 	Detach_Pointer(target, VeinAttack);
@@ -4126,6 +4475,7 @@ void RulesClass::Detach(AbstractClass const * target, bool all)
 	Detach_Pointer(target, InfantryVirus);
 	Detach_Pointer(target, InfantryMutate);
 	Detach_Pointer(target, InfantryBrute);
+	Detach_Pointer(target, InfantryElectrocuted);
 	Detach_Pointer(target, IonBlast);
 	Detach_Pointer(target, IronCurtainInvokeAnim);
 	Detach_Pointer(target, NukeTakeOff);
@@ -4253,6 +4603,9 @@ bool RulesClass::Objects(CCINIClass const & ini)
 	for (int side = 0; side < Sides.Count(); side++) {
 		Sides[side]->Read_INI(ini);
 	}
+
+	// Structures name their tunnel network when they read, so the networks come first.
+	TunnelNetworks::Read(ini, TunnelTypes);
 
 	/*
 	**	Fetch the game object values from the rules file.

@@ -1,0 +1,10 @@
+; A shape keeps the PNG record it found on its first draw: the report of a PNG-only HUD icon and of a shape with no PNG
+; reads the same before and after the interface has drawn them for a while.
+; Expected: two identical "truecolour HUDARP.SHP png-only" lines (png HUDARP.png) and two identical "truecolour PIPS.SHP" lines
+; ending "no override (no png)".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent29 -Script src-agent29/tests/autotest/truecolour-record-cache.txt -Seconds 120 -Filter "AUTOTEST   truecolour|Exception"
+5 truecolour HUDARP.SHP
+5 truecolour PIPS.SHP
+90 truecolour HUDARP.SHP
+90 truecolour PIPS.SHP
+95 quit

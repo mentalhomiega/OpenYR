@@ -131,7 +131,13 @@
 #include "uicontrol.h"
 #include "dbgprint.h"
 #include "drive.h"
+#include "economyrules.h"
+#include "houstype.h"
+#include "productionrules.h"
+#include "scenario.h"
+#include "tiberium.h"
 #include "jumpjet.h"
+#include "phobosrules.h"
 #include "unit.h"
 #include "walk.h"
 #include "unittype.h"
@@ -186,6 +192,11 @@ FootClass::FootClass(HouseClass * house) :
 	IsPiggybackEndPending(false),
 	WasSinking(false),
 	ChronoArrivalHold(0),
+	AttackMoveFollowers(0),
+	MegaMission(MISSION_NONE),
+	MegaTarget(NULL),
+	MegaDestination(NULL),
+	IsAttackMoveTargetTaken(false),
 	MoveSoundHandle(),
 	IsMoveSoundPlaying(false),
 	MoveSoundDelay(0),
@@ -201,13 +212,20 @@ FootClass::FootClass(HouseClass * house) :
 	IsIdle(false),
 	IsPlanRunning(false),
 	IsPlanAdvanceDeferred(false),
+	IsTiberiumCellEntered(false),
 	PlannedRunningOrder(),
 	HasPlannedRunningOrder(false),
+	PlannedLoopLead(-1),
+	IsPlannedRunningInLoop(false),
+	IsAdvancingPlan(false),
 	IonBlastYDrawOffset(0),
 	IsCrushing(false),
 	IsOccupyingCell(true),
 	IsToPathAroundBlockage(false),
 	IsDroppedFromTeam(false),
+	IsToEnterBioReactor(false),
+	IsToEnterBattleBunker(false),
+	IsToGarrisonStructure(false),
 	CurrentPath(PATH_NONE),
 	WaypointOffsetCell(0,0),
 	WaypointTargetCell(0,0),
@@ -701,103 +719,6 @@ int FootClass::Do_MISSION_MOVE(void)
 
 
 /// <summary>
-/// Handles the attack-move state machine. The unit travels to its destination, breaks off to engage a
-/// threat it can reach, and resumes travel to the same destination once that target is gone. An attack-move
-/// on an object or a cell has no destination: the unit pursues that target, and takes a threat within reach
-/// first while the target is out of reach (FootClass::UpdateAttackMove, 0x4DF3A0, with MegaTarget).
-/// </summary>
-/// <returns>The delay in game frames before this mission should be processed again.</returns>
-int FootClass::Do_MISSION_ATTACK_MOVE(void)
-{
-	enum {
-		ATTACK_MOVE_TRAVEL,		/// travelling; a threat within reach is taken
-		ATTACK_MOVE_ENGAGE,		/// fighting the target until it is gone or out of reach
-		ATTACK_MOVE_PURSUE		/// pursuing the ordered target, kept in ArchiveTarget, and taking a threat within reach on the way
-	};
-
-	// The order's target is kept in ArchiveTarget, which a travelling attack-move leaves empty until it engages.
-	if (Status == ATTACK_MOVE_TRAVEL && ArchiveTarget != NULL) {
-		Status = ATTACK_MOVE_PURSUE;
-	}
-
-	switch (Status) {
-
-		case ATTACK_MOVE_PURSUE: {
-			AbstractClass * ordered = ArchiveTarget;
-
-			// The ordered target is gone, so the order ends and the unit idles.
-			if (ordered == NULL || (ordered->As_ObjectClass() != NULL && !ordered->As_ObjectClass()->IsActive)) {
-				ArchiveTarget = NULL;
-				Assign_Target(NULL);
-				Enter_Idle_Mode();
-				return(1);
-			}
-
-			// The unit holds the target while it is within reach. Out of reach, it keeps a threat it took while that stays within reach,
-			// and otherwise scans for another threat within reach and falls back to the ordered target.
-			if (Is_Close_Enough_With_Selected_Weapon(ordered)) {
-				if (TarCom == NULL) {
-					Assign_Target(ordered);
-				}
-			} else if (TarCom == NULL || TarCom == ordered || !Is_Close_Enough_With_Selected_Weapon(TarCom)) {
-				Perf_Count(PERF_COUNT_SCAN_MISSION);
-				AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-				ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
-				AbstractClass * next = (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) ? target : ordered;
-				if (TarCom != next) {
-					Assign_Target(next);
-				}
-			}
-			if (TarCom != NULL) {
-				Approach_Target();
-			}
-			break;
-		}
-
-		case ATTACK_MOVE_TRAVEL: {
-			Perf_Count(PERF_COUNT_SCAN_MISSION);
-			AbstractClass * target = Greatest_Threat(THREAT_AREA, Get_Coord(), false);
-			ObjectClass * optr = (target != NULL) ? target->As_ObjectClass() : NULL;
-			if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
-				ArchiveTarget = NavCom;
-				Assign_Destination(NULL);
-				Assign_Target(target);
-				Status = ATTACK_MOVE_ENGAGE;
-				return(1);
-			}
-			if (NavCom == NULL && !Locomotion->Is_Moving()) {
-				Enter_Idle_Mode();
-				return(1);
-			}
-			break;
-		}
-
-		case ATTACK_MOVE_ENGAGE: {
-			ObjectClass * optr = (TarCom != NULL) ? TarCom->As_ObjectClass() : NULL;
-			if (optr != NULL && Is_Close_Enough_With_Selected_Weapon(optr)) {
-				Approach_Target();
-				if (TarCom != NULL) {
-					break;
-				}
-			}
-
-			// The target is gone or out of reach, so travel resumes toward the destination the unit had.
-			Assign_Target(NULL);
-			Status = ATTACK_MOVE_TRAVEL;
-			if (ArchiveTarget == NULL) {
-				Enter_Idle_Mode();
-				return(1);
-			}
-			Assign_Destination(ArchiveTarget);
-			ArchiveTarget = NULL;
-			return(1);
-		}
-	}
-	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
-}
-
-
-/// <summary>
 /// Handles the patrol mission state machine. The unit scans for threats while
 /// traveling, breaks off to engage any threat it can reach, then returns to
 /// its patrol point or resumes its archived travel destination.
@@ -1039,7 +960,7 @@ int FootClass::Do_MISSION_CAPTURE(void)
 /// </summary>
 void FootClass::Hover_Attack_Lift_Off(void)
 {
-	if (TClass->IsHoverAttack && Height == 0) {
+	if (TClass->IsHoverAttack && HeightAGL == 0) {
 		Assign_Destination(&Map[Nearby_Location(this)]);
 	}
 }
@@ -1074,6 +995,122 @@ int FootClass::Do_MISSION_ATTACK(void)
 }
 
 
+// Returns the nearest structure out of limbo for which accepts is true, by distance to its centre; an exact tie goes to the one
+// listed last.
+template<class ACCEPTS>
+static BuildingClass * Nearest_Structure(FootClass const * foot, ACCEPTS accepts)
+{
+	BuildingClass * best = NULL;
+	int best_distance = INT_MAX;
+	for (int index = Buildings.Count() - 1; index >= 0; index--) {
+		BuildingClass * building = Buildings[index];
+		if (building->IsInLimbo || !accepts(building)) {
+			continue;
+		}
+		int const distance = foot->Distance(building->Center_Coord());
+		if (distance < best_distance) {
+			best_distance = distance;
+			best = building;
+		}
+	}
+	return(best);
+}
+
+
+// A garrison is entered on the Capture mission, with the destination set first.
+static void Head_For_Garrison(FootClass * foot, BuildingClass * building)
+{
+	if (foot->NavCom != building || foot->CurrentMission != MISSION_CAPTURE) {
+		foot->Assign_Destination(building);
+		foot->Assign_Mission(MISSION_CAPTURE);
+	}
+}
+
+
+/// <summary>
+/// Sends this object into its owner's nearest structure that absorbs it now, such as a Bio Reactor
+/// with room (FootClass::EnterBioReactor, 0x4DFB70). An object already in radio contact with that
+/// structure, or already queued up to enter it (NearbyObject), keeps its orders. Sets IsToEnterBioReactor when a structure is found and clears it
+/// otherwise.
+/// </summary>
+/// <returns>bool; Was a structure found?</returns>
+bool FootClass::Enter_Bio_Reactor(void)
+{
+	BuildingClass * best = Nearest_Structure(this, [this](BuildingClass const * building) {return(building->Can_Absorb(this));});
+	IsToEnterBioReactor = best != NULL;
+	if (best != NULL && Contact_With_Whom() != best && NearbyObject != best) {
+		Assign_Mission(MISSION_ENTER);
+		Assign_Destination(best);
+	}
+	return(best != NULL);
+}
+
+
+/// <summary>
+/// Sends this soldier into its owner's nearest structure it can garrison now, such as a Battle
+/// Bunker (FootClass::EnterBattleBunker, 0x4DFCB0). Only structures with a TechLevel of 0 or more
+/// are offered, because the owner's list of occupiable structures holds only those
+/// (BuildingClass::Unlimbo, 0x440580). Sets IsToEnterBattleBunker when a structure is found and
+/// clears it otherwise.
+/// </summary>
+/// <returns>bool; Was a structure found?</returns>
+bool FootClass::Enter_Battle_Bunker(void)
+{
+	InfantryClass const * infantry = As_InfantryClass();
+	BuildingClass * best = Nearest_Structure(this, [&](BuildingClass const * building) {
+		return(building->House == House && building->Class->Level >= 0 && building->Can_Be_Occupied_By(infantry));
+	});
+	IsToEnterBattleBunker = best != NULL;
+	if (best != NULL) {
+		Head_For_Garrison(this, best);
+	}
+	return(best != NULL);
+}
+
+
+/// <summary>
+/// Sends this soldier into the nearest structure it can garrison now, whether its own house's or a
+/// neutral one (FootClass::GarrisonStructure, 0x4DFE00). Sets IsToGarrisonStructure when a
+/// structure is found and clears it otherwise.
+/// </summary>
+/// <returns>bool; Was a structure found?</returns>
+bool FootClass::Garrison_Structure(void)
+{
+	InfantryClass const * infantry = As_InfantryClass();
+	BuildingClass * best = Nearest_Structure(this, [&](BuildingClass const * building) {return(building->Can_Be_Occupied_By(infantry));});
+	IsToGarrisonStructure = best != NULL;
+	if (best != NULL) {
+		Head_For_Garrison(this, best);
+	}
+	return(best != NULL);
+}
+
+
+/// <summary>
+/// Looks again for a structure of the kind a script step sent this object into, when
+/// IsToEnterBioReactor, IsToEnterBattleBunker or IsToGarrisonStructure is set (FootClass::Mission_Guard, 0x4D5070, and Mission_AreaGuard, 0x4D6AA0). A
+/// soldier that found its structure full on arrival is sent to the next one this way.
+/// </summary>
+/// <returns>bool; Was a flag set, so that the search took the place of the guard mission's own work?</returns>
+bool FootClass::Retry_Structure_Entry(void)
+{
+	bool found = false;
+	if (IsToEnterBioReactor) {
+		found = Enter_Bio_Reactor();
+	} else if (IsToEnterBattleBunker) {
+		found = Enter_Battle_Bunker();
+	} else if (IsToGarrisonStructure) {
+		found = Garrison_Structure();
+	} else {
+		return(false);
+	}
+	TechnoClass const * structure = found && NavCom != NULL ? NavCom->As_TechnoClass() : NULL;
+	Cell const cell = structure != NULL ? structure->Get_Cell() : Cell(-1, -1);
+	DebugString("%s at %d,%d looks again for a structure to enter: %s at %d,%d\n", TClass->Name(), Get_Cell().X, Get_Cell().Y, structure != NULL ? structure->TClass->Name() : "none", cell.X, cell.Y);
+	return(true);
+}
+
+
 /***********************************************************************************************
  * FootClass::Mission_Guard -- Handles the AI for guarding in place.                           *
  *                                                                                             *
@@ -1091,6 +1128,10 @@ int FootClass::Do_MISSION_ATTACK(void)
  *=============================================================================================*/
 int FootClass::Do_MISSION_GUARD(void)
 {
+	if (Retry_Structure_Entry()) {
+		return(Current_Mission_Control().Normal_Delay());
+	}
+
 	// A soldier with an ElectricAssault second weapon starts charging its own Overpowerable structure next to it (FootClass::Mission_Guard, 0x4D5070).
 	if (TarCom == NULL && RTTI == RTTI_INFANTRY) {
 		WeaponTypeClass const * second = Get_Class_Weapon_Data(1)->Weapon;
@@ -1293,9 +1334,47 @@ void FootClass::Begin_Chrono_Warp(Coord dest)
 
 
 /// <summary>
+/// Whether this object may become the type with the weapons it was made with. A type whose primary weapon mind controls,
+/// freezes in time or parasites is refused when the object holds no mind control, temporal or parasite manager, as
+/// those are built with the object (Ares: a unit made without one cannot gain it through a type change).
+/// </summary>
+bool FootClass::Type_Change_Keeps_Weapon_Managers(TechnoTypeClass const * type) const
+{
+	for (WeaponDataStruct const * data : {&type->Weapons[0], &type->EliteWeapons[0]}) {
+		WeaponTypeClass const * weapon = data->Weapon;
+		WarheadTypeClass const * warhead = weapon != NULL ? weapon->WarheadPtr : NULL;
+		if (warhead == NULL) continue;
+		if ((warhead->IsMindControl && !CaptureManager) || (warhead->IsTemporal && !TemporalImUsing) || (warhead->IsParasite && !ParasiteImUsing)) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Whether the transport this object sits in still takes it as the new type: the type must be allowed as a passenger,
+/// fit the transport's SizeLimit, and the hold must have room for the change in size (Ares).
+/// </summary>
+bool FootClass::Type_Change_Fits_Transport(TechnoTypeClass const * type) const
+{
+	if (Transporter == NULL) {
+		return(true);
+	}
+	TechnoTypeClass const * hold = Transporter->TClass;
+	if (!ObjectKeyRules::Passenger_Allowed(type->Name(), hold->PassengersAllowed, hold->PassengersDisallowed) || type->Size > hold->SizeLimit) {
+		return(false);
+	}
+	return(!hold->IsPassengersBySize || Transporter->Cargo.Total_Size() - TClass->Size + type->Size <= hold->Max_Passengers());
+}
+
+
+/// <summary>
 /// Turns this object into another type of its own kind where it stands. It keeps its owner, rank, mission, team,
 /// selection and place, and the same share of its health; ammo above the new type's maximum is cut. A type with
-/// another locomotor is refused, because the locomotor of an object is built with it.
+/// another locomotor is refused, because the locomotor of an object is built with it. So is one that would gain a
+/// mind control, temporal or parasite weapon the object has no manager for, or that its transport no longer takes.
+/// The owner's prerequisites are checked again after a change.
 /// </summary>
 /// <param name="type">The new type, which the caller has checked is of this object's kind.</param>
 /// <param name="set_class">Stores the new type in the object's own type member.</param>
@@ -1311,6 +1390,15 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 		return(false);
 	}
 
+	if (!Type_Change_Keeps_Weapon_Managers(type)) {
+		DebugString("Convert: %s cannot become %s, which has a mind control, temporal or parasite weapon it lacks\n", old_type->Name(), type->Name());
+		return(false);
+	}
+	if (!Type_Change_Fits_Transport(type)) {
+		DebugString("Convert: %s cannot become %s inside its transport\n", old_type->Name(), type->Name());
+		return(false);
+	}
+
 	DebugString("Convert: %s becomes %s\n", old_type->Name(), type->Name());
 	if (House != NULL) {
 		House->Tracking_Remove(this);
@@ -1318,7 +1406,10 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	set_class(*this, type);
 	if (House != NULL) {
 		House->Tracking_Add(this);
+		House->IsRecalcNeeded = true;
 	}
+	Shield.Convert(this);
+	AttachedEffects.Phobos.Convert(this);
 	Strength = ObjectKeyRules::Converted_Strength(Strength, old_type->MaxStrength, type->MaxStrength);
 	EstimatedHealth = Strength;
 	if (type->MaxAmmo >= 0 && Ammo > type->MaxAmmo) {
@@ -1563,11 +1654,11 @@ void FootClass::Approach_Target(void)
 
 		// A CanApproachTarget=no object, a magnetron holding its victim, a vehicle in a bunker or a passenger
 		// of an open-topped transport forgets a target out of reach instead of chasing it. An attack order
-		// still chases, as does an attack-move (gamemd runs one as Attack), a human player's area guard and a computer player's hunt
+		// still chases, as do a human player's area guard and a computer player's hunt
 		// (FootClass::ApproachTarget, 0x4D5690).
 		bool const can_approach = TClass->IsCanApproachTarget && LocomotorTarget == NULL && BunkerLinkedItem == NULL && !IsInOpenToppedTransport;
 		if (!inrange && !can_approach) {
-			bool const chase = CurrentMission == MISSION_ATTACK || CurrentMission == MISSION_ATTACK_MOVE
+			bool const chase = CurrentMission == MISSION_ATTACK
 				|| (CurrentMission == MISSION_GUARD_AREA && House->Is_Human_Player())
 				|| (CurrentMission == MISSION_HUNT && !House->Is_Human_Player());
 			if (!chase) {
@@ -1598,6 +1689,13 @@ void FootClass::Approach_Target(void)
 		 * target is more than ApproachTargetResetMultiplier times the reach from it. gamemd
 		 * compares the whole-lepton 3D distance (FootClass::ApproachTarget, 0x4D59D2).
 		 */
+		struct ApproachEnd
+		{
+			FootClass * Foot;
+			bool InRange;
+			~ApproachEnd(void) { Foot->Approach_Target_Stop_When_In_Range(InRange); }
+		} approach_end = { this, inrange };
+
 		if (NavCom != NULL && !inrange && TClass->IsCanRecalcApproachTarget) {
 			if (Rule->ApproachTargetResetMultiplier * maxrange < (TarCom->Center_Coord() - NavCom->Center_Coord()).Gamemd_Length()) {
 				NavCom = NULL;
@@ -1613,6 +1711,13 @@ void FootClass::Approach_Target(void)
 		ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 		if (clsid == ClassID_JumpjetLocomotion) {
 			flyer = true;
+		}
+
+		// ApproachTarget.PursuitTarget (Phobos, 0x4D57EA): head for the target itself, not for a spot at weapon range from it,
+		// unless the target is in range and ApproachTarget.StopWhenInRange has the object stand.
+		if (TClass->AttackMove.IsApproachPursuit && !(inrange && Approach_Stops_When_In_Range())) {
+			Assign_Destination(TarCom);
+			return;
 		}
 
 		/*
@@ -1898,6 +2003,10 @@ void FootClass::Approach_Target(void)
  *=============================================================================================*/
 int FootClass::Do_MISSION_GUARD_AREA(void)
 {
+	if (Retry_Structure_Entry()) {
+		return(Current_Mission_Control().Normal_Delay());
+	}
+
 	if (!House->Is_Human_Player()) {
 		/*
 		**	The navigation queue only needs to be processed if there is
@@ -2068,6 +2177,100 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
 }
 
 
+/// <summary>
+/// Hurts this object for entering a tiberium cell (Ares TiberiumDamageEnabled), unless it is tiberium-proof, on a bridge or
+/// above HoverHeight. The hit has no attacker, and one that kills may bring back a SmallVisceroid.
+/// </summary>
+void FootClass::Tiberium_Contact_Damage(void)
+{
+	Coord const where = Center_Coord();
+	TiberiumType const tib = Map[where].Tiberium_Type_Here();
+	if (tib == TIBERIUM_NONE || IsOnBridge || Get_Height_AGL() > Rule->HoverHeight || Is_Tiberium_Proof()) {
+		return;
+	}
+	TiberiumClass const * tiberium = Tiberiums[tib];
+	int damage = EconomyRules::Tiberium_Damage(tiberium->ContactDamage, tiberium->Power);
+	WarheadTypeClass const * warhead = tiberium->ContactWarhead != NULL ? tiberium->ContactWarhead : Rule->C4Warhead;
+	if (Take_Damage(damage, 0, warhead, NULL, false) == RESULT_DESTROYED) {
+		Tiberium_Transmogrify(where);
+	}
+}
+
+
+/// <summary>
+/// Puts a neutral SmallVisceroid where this object died of tiberium, at its type's or the [General] TiberiumTransmogrify
+/// chance, in a map with TiberiumDeathToVisceroid=yes. A visceroid with no room to stand is not made.
+/// </summary>
+void FootClass::Tiberium_Transmogrify(Coord const & where)
+{
+	int const chance = ProductionRules::Type_Or_Rule(TClass->TiberiumTransmogrify, Rule->TiberiumTransmogrify);
+	if (!Scen->IsTiberiumDeathToVisceroid || Rule->SmallVisceroid == NULL || chance <= 0 || !Percent_Chance(chance)) {
+		return;
+	}
+	HouseClass * neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	if (neutral == NULL) {
+		return;
+	}
+	ObjectClass * visceroid = Rule->SmallVisceroid->Create_One_Of(neutral);
+	if (visceroid != NULL && !visceroid->Unlimbo(where, DIR_N)) {
+		visceroid->Delete_Me();
+	}
+}
+
+
+/// <summary>
+/// Mends this object on a tiberium cell (Ares TiberiumHealEnabled) when its type has TiberiumHeal=yes or it has the
+/// TIBERIUM_HEAL veteran ability, unless it is on a bridge or above HoverHeight. It mends on the frames that are a whole
+/// number of the tiberium's heal delays into the game.
+/// </summary>
+void FootClass::Tiberium_Heal(void)
+{
+	if (Strength <= 0 || Strength >= TClass->MaxStrength || !(TClass->IsTiberiumHeal || Has_Ability(ABILITY_TIBERIUM_HEAL))) {
+		return;
+	}
+	TiberiumType const tib = Map[Center_Coord()].Tiberium_Type_Here();
+	if (tib == TIBERIUM_NONE || IsOnBridge || Get_Height_AGL() > Rule->HoverHeight) {
+		return;
+	}
+	TiberiumClass const * tiberium = Tiberiums[tib];
+	double const minutes = ProductionRules::Type_Or_Rule(tiberium->HealDelay, Rule->TiberiumHeal);
+	if (Frame % std::max((int)(minutes * TICKS_PER_MINUTE), 1) != 0) {
+		return;
+	}
+	int step = ProductionRules::Type_Or_Rule(tiberium->HealStep, Rule->RepairStep);
+	if (RTTI == RTTI_INFANTRY) {
+		step = ProductionRules::Type_Or_Rule(tiberium->HealIStep, Rule->IRepairStep);
+	} else if (RTTI == RTTI_UNIT) {
+		step = ProductionRules::Type_Or_Rule(tiberium->HealUStep, ProductionRules::Type_Or_Rule(Rule->URepairStep, Rule->RepairStep));
+	}
+	Strength = std::min(Strength + step, TClass->MaxStrength);
+}
+
+
+/// <summary>
+/// Leaves tiberium in up to five of the cells around where this object was destroyed (Ares TiberiumRemains): the tiberium of
+/// its own cell, else the first tiberium type, in each neighbouring cell that can take it, starting north and going clockwise.
+/// </summary>
+void FootClass::Spill_Tiberium(Coord const & where) const
+{
+	Cell const cell = where.As_Cell();
+	TiberiumType tib = Map[cell].Tiberium_Type_Here();
+	if (tib == TIBERIUM_NONE) {
+		tib = TiberiumType(0);
+	}
+	if (tib >= Tiberiums.Count()) {
+		return;
+	}
+	int placed = 0;
+	for (int face = FACING_FIRST; face < FACING_COUNT && placed < 5; face++) {
+		Cell const next = Adjacent_Cell(cell, (FacingType)face);
+		if (Map.In_Radar(next) && Map[next].Place_Tiberium(tib, 0)) {
+			placed++;
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * FootClass::Take_Damage -- Handles taking damage to this object.                             *
  *                                                                                             *
@@ -2093,6 +2296,10 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
  *=============================================================================================*/
 ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
+	// Ares TiberiumRemains: whether this object leaves tiberium if the hit destroys it, and where it stands before the hit.
+	bool const remains = TClass->TiberiumRemains >= 0 ? TClass->TiberiumRemains != 0 : (Rule->IsTiberiumHealEnabled && TClass->IsTiberiumHeal);
+	Coord const where = remains ? Center_Coord() : Coord(0, 0, 0);
+
 	// A sonic warhead drives out a parasite eating this foot, and the attacker drops its target (FootClass::ReceiveDamage, 0x4D7330).
 	if (warhead != NULL && warhead->IsSonic && ParasiteEatingMe != NULL && ParasiteEatingMe->ParasiteImUsing) {
 		ParasiteEatingMe->ParasiteImUsing->Exit_Unit();
@@ -2110,6 +2317,10 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 
 	if (result == RESULT_ALREADY_DESTROYED) {
 		return(result);
+	}
+
+	if (result == RESULT_DESTROYED && remains) {
+		Spill_Tiberium(where);
 	}
 
 	if (result != RESULT_NONE && Team) {
@@ -2478,6 +2689,9 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 	if (!IsIdle) {
 		IsIdle = true;
 
+		// An attack-move that goes on keeps the object from taking its next planned order (TechnoClass::EnterIdleMode, 0x709A40).
+		bool const attack_moving = Refresh_Mega_Mission();
+
 		if (IsToScatter) {
 			IsToScatter = false;
 			Scatter(COORD_NONE, true);
@@ -2498,10 +2712,12 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 
 		// gamemd queues the next planned order as an event (TechnoClass::TryNextPlanningTokenNode, 0x6385c0), so the order
 		// reaches a unit that is placed on the map (TechnoClass::Unlimbo, 0x6F6E1B) after the order of whatever placed it.
-		if (initial && IsPlanRunning) {
-			IsPlanAdvanceDeferred = true;
-		} else if (Advance_Planned_Order()) {
-			return(true);
+		if (!attack_moving) {
+			if (initial && IsPlanRunning) {
+				IsPlanAdvanceDeferred = true;
+			} else if (Advance_Planned_Order()) {
+				return(true);
+			}
 		}
 
 		if (CurrentMission != MISSION_PATROL || Status == 0) {
@@ -2604,7 +2820,8 @@ namespace {
 /// </summary>
 /// <returns>PlannedOrderBlock; PLANNED_ORDER_OPEN when the unit can take one.</returns>
 /// <remarks>The order of the checks follows gamemd (PlanningNodeClass::ProcessCommand). A terminal or
-/// continual last order blocks before the count, and the house limit applies only to a unit with no plan yet.
+/// continual last order blocks first, then a closed loop (0x6383C4), then the count, and the house limit applies
+/// only to a unit with no plan yet.
 /// The house limit is also checked for the whole selection before any order is given (display.cpp).</remarks>
 PlannedOrderBlock FootClass::Planned_Order_Block(void) const
 {
@@ -2617,6 +2834,9 @@ PlannedOrderBlock FootClass::Planned_Order_Block(void) const
 		if (Planned_Order_Is_Continual(last.Mission, last.Target)) {
 			return(PLANNED_ORDER_AFTER_CONTINUAL);
 		}
+	}
+	if (PlannedLoopLead >= 0) {
+		return(PLANNED_ORDER_AFTER_LOOP);
 	}
 	if (queued >= PLANNED_ORDER_LIMIT) {
 		return(PLANNED_ORDER_NODE_FULL);
@@ -2709,24 +2929,45 @@ bool FootClass::Advance_Planned_Order(void)
 		return(false);
 	}
 
+	// A loop order that ends at once would start the next one inside this call, round the loop forever, so the next waits for the unit's update.
+	if (IsAdvancingPlan && PlannedLoopLead >= 0) {
+		IsPlanAdvanceDeferred = true;
+		return(false);
+	}
+
 	while (PlannedOrders.Count() > 0) {
 		PlannedOrderClass const order = PlannedOrders[0];
 		PlannedOrders.Delete_Index(0);
+
+		// gamemd puts an order of the loop back at the end of the plan as it starts it (TechnoClass::PopPlanningTokenNode, 0x636590).
+		bool const in_loop = PlannedLoopLead == 0;
+		if (PlannedLoopLead > 0) {
+			PlannedLoopLead--;
+		}
 		if (!Planned_Order_Objects_Live(order)) {
 			continue;
+		}
+		if (in_loop) {
+			PlannedOrders.Add(order);
 		}
 
 		PlannedRunningOrder = order;
 		HasPlannedRunningOrder = true;
-		PlannedLeg = order.Destination.Is_Valid() ? order.Destination : order.Target;
+		IsPlannedRunningInLoop = in_loop;
+		PlannedLeg = order.Place();
 		EventClass leg(House->HeapID, EventClass::MEGAMISSION, TargetClass(this), order.Mission, order.Target, order.Destination);
+		bool const was_advancing = IsAdvancingPlan;
+		IsAdvancingPlan = true;
 		leg.Execute_Planned_Leg();
+		IsAdvancingPlan = was_advancing;
 		Started_Planned_Leg();
 		return(true);
 	}
 
 	IsPlanRunning = false;
 	HasPlannedRunningOrder = false;
+	IsPlannedRunningInLoop = false;
+	PlannedLoopLead = -1;
 	PlannedLeg.Invalidate();
 	return(false);
 }
@@ -2758,9 +2999,14 @@ bool FootClass::Plan_Waits_For_Rearm(void) const
 void FootClass::Requeue_Interrupted_Planned_Leg(void)
 {
 	if (HasPlannedRunningOrder && PlannedRunningOrder.Mission == MISSION_ATTACK && Planned_Order_Objects_Live(PlannedRunningOrder)) {
+		// A loop order's copy already went back to the end of the plan; it moves to the front instead.
+		if (IsPlannedRunningInLoop && PlannedOrders.Count() > 0) {
+			PlannedOrders.Delete_Index(PlannedOrders.Count() - 1);
+		}
 		PlannedOrders.Add_Head(PlannedRunningOrder);
 	}
 	HasPlannedRunningOrder = false;
+	IsPlannedRunningInLoop = false;
 }
 
 
@@ -2773,7 +3019,51 @@ void FootClass::Clear_Planned_Orders(void)
 	IsPlanRunning = false;
 	IsPlanAdvanceDeferred = false;
 	HasPlannedRunningOrder = false;
+	IsPlannedRunningInLoop = false;
+	PlannedLoopLead = -1;
 	PlannedLeg.Invalidate();
+}
+
+
+/// <summary>
+/// Finds the first of the unit's planned orders that sends it to a place.
+/// </summary>
+/// <returns>int; The index in PlannedOrders, or -1 when no order goes there.</returns>
+int FootClass::Planned_Order_Index(xTargetClass const & place) const
+{
+	for (int index = 0; index < PlannedOrders.Count(); index++) {
+		if (PlannedOrders[index].Place() == place) {
+			return(index);
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Tells whether the unit's plan can loop back to the planned order at an index.
+/// </summary>
+/// <returns>bool; False when the plan is a loop already, when the index names no order, and when the order is
+/// one of the last two, so a loop always has at least three orders (TechnoClass check 0x63AC70).</returns>
+bool FootClass::Can_Close_Planned_Loop(int index) const
+{
+	return(PlannedLoopLead < 0 && index >= 0 && index <= PlannedOrders.Count() - 3);
+}
+
+
+/// <summary>
+/// Makes the unit's plan a closed loop back to the planned order at an index.
+/// </summary>
+/// <returns>bool; Was the loop closed? False when Can_Close_Planned_Loop refuses the index.</returns>
+/// <remarks>The orders before the index run once. The rest repeat in order until the unit gets a normal order
+/// (PlanningNodeClass loop, 0x639740).</remarks>
+bool FootClass::Close_Planned_Loop(int index)
+{
+	if (!Can_Close_Planned_Loop(index)) {
+		return(false);
+	}
+	PlannedLoopLead = index;
+	return(true);
 }
 
 
@@ -2815,6 +3105,10 @@ void FootClass::Per_Cell_Process(PCPType why)
 	Cell cell;
 
 	if (why == PCP_END) {
+
+		if (Rule->IsTiberiumDamageEnabled) {
+			IsTiberiumCellEntered = true;
+		}
 
 		IsScattering = false;
 
@@ -3238,9 +3532,20 @@ int FootClass::Do_MISSION_ENTER(void)
 		**	If the transport says to "bug off", then abort the enter mission. The transport may
 		**	likely say all is 'ok' with the "RADIO ROGER", then try again later.
 		*/
-		if (Transmit_Message(RADIO_DOCKING, contact) != RADIO_ROGER && !IsTethered) {
+		RadioMessageType const answer = Transmit_Message(RADIO_DOCKING, contact);
+
+		// A transport that answers with the docking message is driving to this passenger; with NoQueueUpToEnter or
+		// AmphibiousEnter on it, the passenger waits for it and keeps the link (Phobos's FootClass_Mission_Enter_CheckLink).
+		bool waits_for_transport = false;
+		if (answer == RADIO_DOCKING && contact->RTTI == RTTI_UNIT) {
+			UnitTypeClass const * transport_type = static_cast<UnitClass *>(contact)->Class;
+			waits_for_transport = PhobosRules::Set_Or(transport_type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter) || PhobosRules::Set_Or(transport_type->AmphibiousEnter, Rule->IsAmphibiousEnter);
+		}
+		if (answer != RADIO_ROGER && !IsTethered && !waits_for_transport) {
 			Transmit_Message(RADIO_OVER_OUT);
 			Enter_Idle_Mode();
+		} else if (waits_for_transport) {
+			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 		} else {
 			if (NavCom == NULL && RouteQueue.Count() > 0 ) {
 				IPiggyback * piggy = Piggyback_Of(Locomotion.get());
@@ -3591,6 +3896,15 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 		ArchiveTarget = NULL;
 	}
 
+	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
+	if (MegaTarget == target) {
+		MegaDestination = target != NULL ? &Map[target->Center_Coord()] : NULL;
+		MegaTarget = NULL;
+	}
+	if (MegaDestination == target) {
+		MegaDestination = NULL;
+	}
+
 	if (SuspendedNavCom == target) {
 		SuspendedNavCom = NULL;
 	}
@@ -3781,7 +4095,8 @@ bool FootClass::Can_Demolish(void) const
 			if (In_Radio_Contact() &&
 				Contact_With_Whom()->RTTI == RTTI_BUILDING &&
 				((BuildingClass *)Contact_With_Whom())->Class->IsUnitSell &&
-				Distance(Contact_With_Whom()->Center_Coord()) < CELL_LEPTON / 2) {
+				Distance(Contact_With_Whom()->Center_Coord()) < CELL_LEPTON / 2 &&
+				!(TClass->UnsellableAtDock < 0 ? Rule->IsUnitsUnsellable : TClass->UnsellableAtDock != 0)) {
 
 				return(true);
 			}
@@ -3817,7 +4132,11 @@ void FootClass::Sell_Back(int control)
 			Speak(VOX_UNIT_SOLD);
 			Sound_Effect(Rule->SellSound);
 		}
-		House->Refund_Money(Refund_Amount());
+		int const refund = Refund_Amount();
+		House->Refund_Money(refund);
+		if (Rule->DisplayIncome.Shown(false)) {
+			Add_Flying_Money(refund, this, House, Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL), Center_Coord());
+		}
 		Stun();
 		Limbo();
 		Delete_Me();
@@ -4219,6 +4538,10 @@ VisualType FootClass::Visual_Character(bool raw, HouseClass const * house) const
  *=============================================================================================*/
 void FootClass::AI(void)
 {
+	if (AttackMoveFollowers > 0) {
+		AttackMoveFollowers--;
+	}
+
 	BASECLASS::AI();
 
 	if (IsPlanAdvanceDeferred) {
@@ -4253,6 +4576,17 @@ void FootClass::AI(void)
 			int damage = (int)(level * Rule->RadLevelFactor);
 			Take_Damage(damage, 0, Rule->RadSiteWarhead, NULL, false, true);
 		}
+	}
+
+	// Ares tiberium damage, one hit for each tiberium cell this object enters.
+	if (IsTiberiumCellEntered) {
+		IsTiberiumCellEntered = false;
+		if (IsActive && !IsInLimbo) {
+			Tiberium_Contact_Damage();
+		}
+	}
+	if (Rule->IsTiberiumHealEnabled && IsActive && !IsInLimbo) {
+		Tiberium_Heal();
 	}
 
 	/*
@@ -4318,6 +4652,9 @@ void FootClass::AI(void)
 
 		Update_Move_Sound(stepped);
 
+		if (Try_Quick_Boarding()) {
+			return;
+		}
 
 		if ((Frame & 63) == 63 && NavCom == NULL && !IsOnBridge && Get_Cell_Ptr()->Ramp == 0 && Is_On_Elevation() && HeightAGL == 0) {
 			Scatter(Coord(0,0,0), true);
@@ -4613,7 +4950,13 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BlockagePathDelay);
 	stream.Serialize(ParalysisTimer);
 	stream.Serialize(WasSinking);
+	stream.Serialize(IsTiberiumCellEntered);
 	stream.Serialize(ChronoArrivalHold);
+	stream.Serialize(AttackMoveFollowers);
+	stream.Serialize(MegaMission);
+	stream.Serialize(MegaTarget);
+	stream.Serialize(MegaDestination);
+	stream.Serialize(IsAttackMoveTargetTaken);
 
 	/*
 	 * The locomotor is a sub-object rather than a member, so it travels as a record of
@@ -4649,6 +4992,9 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOccupyingCell);
 	stream.Serialize(IsToPathAroundBlockage);
 	stream.Serialize(IsDroppedFromTeam);
+	stream.Serialize(IsToEnterBioReactor);
+	stream.Serialize(IsToEnterBattleBunker);
+	stream.Serialize(IsToGarrisonStructure);
 }
 
 
@@ -5636,6 +5982,62 @@ void FootClass::Board_Transport(TechnoClass * transport)
 	}
 	transport->Play_Transport_Sound(true);
 	Hidden();
+}
+
+
+/// <summary>
+/// Boards the vehicle transport this object is entering as soon as it is within the transport's board distance, when
+/// the transport's NoQueueUpToEnter is on, instead of walking onto its cell and waiting for its turn on the radio.
+/// An object that is on its way to the transport with no destination is sent to it. Has no effect on any other object.
+/// </summary>
+/// <returns>Returns true if this object is now inside the transport.</returns>
+bool FootClass::Try_Quick_Boarding(void)
+{
+	if (Mission != MISSION_ENTER || IsInLimbo || (RTTI != RTTI_INFANTRY && RTTI != RTTI_UNIT)) {
+		return(false);
+	}
+
+	TechnoClass * transport = Contact_With_Whom();
+	if (transport == NULL || transport->RTTI != RTTI_UNIT) {
+		transport = Dynamic_Cast<TechnoClass *>(NavCom);
+	}
+	if (transport == NULL || transport->RTTI != RTTI_UNIT) {
+		transport = Dynamic_Cast<TechnoClass *>(ArchiveTarget);
+	}
+	if (transport == NULL || transport->RTTI != RTTI_UNIT || transport->IsInLimbo) {
+		return(false);
+	}
+
+	UnitTypeClass const * type = static_cast<UnitClass *>(transport)->Class;
+	if (type->Max_Passengers() <= 0 || !PhobosRules::Set_Or(type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter)) {
+		return(false);
+	}
+
+	int const board_distance = type->NoQueueUpToEnterBoardDistance != -1 ? type->NoQueueUpToEnterBoardDistance : Rule->NoQueueUpToEnterBoardDistance;
+	Coord const here = Get_Coord();
+	Coord const there = transport->Get_Coord();
+	if (abs(here.X - there.X) >= board_distance || abs(here.Y - there.Y) >= board_distance || abs(here.Z - there.Z) >= LEVEL_LEPTON_H) {
+		if (NavCom == NULL && static_cast<UnitClass *>(transport)->NavCom == NULL && !transport->IsOnBridge) {
+			Assign_Destination(transport);
+		}
+		return(false);
+	}
+
+	// The same refusals Phobos's CanEnterNow adds to the radio check: a transport on water takes nobody unless AmphibiousEnter is on.
+	bool const amphibious = PhobosRules::Set_Or(type->AmphibiousEnter, Rule->IsAmphibiousEnter);
+	if (transport->IsOnBridge || IsDeactivated || Is_Mind_Controlled()
+		|| (!amphibious && transport->Get_Cell_Ptr()->Land_Type() == LAND_WATER)
+		|| Transmit_Message(RADIO_CAN_LOAD, transport) != RADIO_ROGER) {
+		return(false);
+	}
+
+	if (transport->Tag) {
+		transport->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
+	}
+	ArchiveTarget = NULL;
+	Assign_Destination(NULL);
+	Board_Transport(transport);
+	return(true);
 }
 
 

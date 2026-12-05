@@ -100,6 +100,9 @@ bool GpuMap_Check(GpuMapPass const & pass, std::vector<unsigned short> const & e
 // be drawn. Its list and buffers must stay unchanged until it is drawn or dropped.
 bool GpuMap_Draw(GpuMapPass const & pass);
 
+// Why the last GpuMap_Draw call that returned false did so, in a few words.
+char const * GpuMap_Refusal(void);
+
 // Forgets the pass GpuMap_Draw kept; call it before changing the list or buffers that pass uses.
 void GpuMap_Drop(void);
 
@@ -118,6 +121,20 @@ void GpuMap_Set_Union_Shadows(bool union_shadows);
 
 // True when the renderer is running and can draw map passes.
 bool GpuMap_Supported(void);
+
+// With group (GpuBlitGrouping=yes), a pass with voxel parts draws the blits that share a program and state together
+// where that leaves the picture unchanged, instead of in the order they were recorded.
+void GpuMap_Set_Blit_Grouping(bool group);
+
+// Logs one GPU_DRAWS line for the pass the GPU drew last: its blits, the draw calls its quads took, and the layers,
+// draw calls and vertices of its voxel parts, with the layers drawn from a visible set and those drawn without their
+// hidden voxels.
+void GpuMap_Log_Draws(void);
+
+// Logs one GPU_CULL line for the pass the GPU drew last: its object layers, how many draw without their hidden voxels,
+// the voxels those layers have and keep, and how many of them would show another picture than their whole walk
+// (GpuVoxel_Check_Cull).
+void GpuMap_Log_Cull_Check(void);
 
 // Draws the map pass, and the voxel objects in it, at scale times the map's own pixels (1 to 4). A pass whose picture
 // at that scale would be over 16384 pixels a side or 2^27 pixels is drawn at the largest scale under both. Only the
@@ -146,8 +163,13 @@ void GpuMap_Plane_Check_Counts(int & checked, int & differed);
 void GpuMap_After_Frame(std::uint32_t frame);
 
 // Turns the upload check on or off (the uploadcheck autotest step). Turning it off logs how many uploads
-// left a store different from its values, and whether any upload sent named rectangles.
+// left a store different from its values or kept a copy of a table that had changed, and whether any upload
+// sent named rectangles.
 void GpuMap_Set_Upload_Check(bool enabled);
+
+// Reports a kept copy (keptcopy.h), last compared at the table generation given, that differs from its table. The
+// check counts and logs one that differs at the current generation, since nothing announced the change.
+void GpuMap_Note_Kept_Difference(unsigned compared, char const * what);
 
 // Makes the next pass the GPU draws log a GPU_VOXEL_SHADOW line with the shadow blits of voxel objects it holds
 // and how many of their pixels the finished picture shows darkened (the gpushadowcount autotest step).

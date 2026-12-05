@@ -285,7 +285,7 @@ void VoxelAnimClass::AI(void)
 
 	/*
 	 * The start sound is re-aimed at the current place on every update, so it follows the
-	 * animation as it flies. A sound that has ended is started again, as gamemd's
+	 * animation as it flies. An endless loop that has ended is started again, as gamemd's
 	 * VoxelAnimClass::Update does through AudioController::PlayEvent (0x749F30, 0x750D40).
 	 */
 	if (Class->StartSound != VOC_NONE) {

@@ -54,6 +54,7 @@
 #include "aircraft.h"
 #include "animtype.h"
 #include "findmake.h"
+#include "phobosrules.h"
 #include "globals.h"
 #include "incdec.h"
 #include "mixfile.h"
@@ -99,6 +100,12 @@ AircraftTypeClass::AircraftTypeClass(char const * ininame) :
 	ReloadRate(-1.0),
 	IsFighter(false),
 	IsAirportBound(false),
+	ExtendedMissions(-1),
+	ExtendedMissionsSmoothMoving(-1),
+	ExtendedMissionsEarlyDescend(-1),
+	ExtendedMissionsRearApproach(-1),
+	UnlandDamage(-1),
+	IsUnlandDamageSet(false),
 	IsFlyBy(false),
 	IsFlyBack(false),
 	IsCrashSpin(true),
@@ -107,6 +114,7 @@ AircraftTypeClass::AircraftTypeClass(char const * ininame) :
 	IsRotorEquipped(false),
 	IsRotorCustom(false),
 	IsCarryall(false),
+	CarryallSizeLimit(-1),
 	HeapID(AIRCRAFT_NONE)
 {
 	Create_ID();
@@ -123,11 +131,12 @@ AircraftTypeClass::AircraftTypeClass(char const * ininame) :
 
 
 /// <summary>
-/// Aircraft never take an attack-move order, whatever weapons they carry.
+/// An aircraft takes an attack-move order only with ExtendedAircraftMissions (Phobos), whatever weapons it carries and its
+/// PreventAttackMove.
 /// </summary>
 bool AircraftTypeClass::Can_Attack_Move(void) const
 {
-	return(false);
+	return(Extended_Missions());
 }
 
 
@@ -302,6 +311,11 @@ bool AircraftTypeClass::Read_INI(CCINIClass const & ini)
 	if (BASECLASS::Read_INI(ini)) {
 
 		IsLandable = ini.Get_Bool(Name(), "Landable", IsLandable);
+		PromoteVeteranType = TGet_Class(ini, Name(), "Promote.VeteranType", static_cast<AircraftTypeClass const *>(PromoteVeteranType));
+		PromoteEliteType = TGet_Class(ini, Name(), "Promote.EliteType", static_cast<AircraftTypeClass const *>(PromoteEliteType));
+		if (ini.Is_Present(Name(), "Unsellable")) {
+			UnsellableAtDock = ini.Get_Bool(Name(), "Unsellable", false) ? 1 : 0;
+		}
 		if (ini.Is_Present(Name(), "Smoke.Anim")) {
 			SmokeAnim = TGet_Class(ini, Name(), "Smoke.Anim", SmokeAnim);
 			IsSmokeAnimSet = true;
@@ -311,10 +325,27 @@ bool AircraftTypeClass::Read_INI(CCINIClass const & ini)
 		ReloadRate = ini.Get_Float(Name(), "ReloadRate", ReloadRate);
 		IsFighter = ini.Get_Bool(Name(), "Fighter", IsFighter);
 		IsAirportBound = ini.Get_Bool(Name(), "AirportBound", IsAirportBound);
+		if (ini.Is_Present(Name(), "ExtendedAircraftMissions")) {
+			ExtendedMissions = ini.Get_Bool(Name(), "ExtendedAircraftMissions", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "ExtendedAircraftMissions.SmoothMoving")) {
+			ExtendedMissionsSmoothMoving = ini.Get_Bool(Name(), "ExtendedAircraftMissions.SmoothMoving", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "ExtendedAircraftMissions.EarlyDescend")) {
+			ExtendedMissionsEarlyDescend = ini.Get_Bool(Name(), "ExtendedAircraftMissions.EarlyDescend", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "ExtendedAircraftMissions.RearApproach")) {
+			ExtendedMissionsRearApproach = ini.Get_Bool(Name(), "ExtendedAircraftMissions.RearApproach", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "ExtendedAircraftMissions.UnlandDamage")) {
+			UnlandDamage = ini.Get_Int(Name(), "ExtendedAircraftMissions.UnlandDamage", -1);
+			IsUnlandDamageSet = true;
+		}
 		IsFlyBy = ini.Get_Bool(Name(), "FlyBy", IsFlyBy);
 		IsFlyBack = ini.Get_Bool(Name(), "FlyBack", IsFlyBack);
 		IsCrashSpin = ini.Get_Bool(Name(), "CrashSpin", IsCrashSpin);
 		IsCarryall = ini.Get_Bool(Name(), "Carryall", IsCarryall);
+		CarryallSizeLimit = ini.Get_Int(Name(), "Carryall.SizeLimit", CarryallSizeLimit);
 		IsRotorEquipped = ArtINI.Get_Bool(Graphic_Name(), "Rotors", IsRotorEquipped);
 		IsRotorCustom = ArtINI.Get_Bool(Graphic_Name(), "CustomRotor", IsRotorCustom);
 		Trailer = TGet_Class(ArtINI, Graphic_Name(), "Trailer", Trailer);
@@ -396,6 +427,7 @@ void AircraftTypeClass::Serialize(SaveStreamClass & stream)
 
 	stream.Serialize(HeapID);
 	stream.Serialize(IsCarryall);
+	stream.Serialize(CarryallSizeLimit);
 	stream.Serialize(IsRotorEquipped);
 	stream.Serialize(IsRotorCustom);
 	stream.Serialize(IsLandable);
@@ -406,6 +438,12 @@ void AircraftTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ReloadRate);
 	stream.Serialize(IsFighter);
 	stream.Serialize(IsAirportBound);
+	stream.Serialize(ExtendedMissions);
+	stream.Serialize(ExtendedMissionsSmoothMoving);
+	stream.Serialize(ExtendedMissionsEarlyDescend);
+	stream.Serialize(ExtendedMissionsRearApproach);
+	stream.Serialize(UnlandDamage);
+	stream.Serialize(IsUnlandDamageSet);
 	stream.Serialize(IsFlyBy);
 	stream.Serialize(IsFlyBack);
 	stream.Serialize(IsCrashSpin);
@@ -440,4 +478,32 @@ ClassID AircraftTypeClass::Class_ID(void) const
 AircraftTypeClass * AircraftTypeClass::Find_Or_Make(char const * name)
 {
 	return(TFind_Or_Make<AircraftTypeClass>(name, AircraftTypes));
+}
+
+
+// ExtendedAircraftMissions on this type, or the [General] value when the type does not set it.
+bool AircraftTypeClass::Extended_Missions(void) const
+{
+	return(PhobosRules::Set_Or(ExtendedMissions, Rule->IsExtendedAircraftMissions));
+}
+
+bool AircraftTypeClass::Extended_Smooth_Moving(void) const
+{
+	return(PhobosRules::Set_Or(ExtendedMissionsSmoothMoving, Extended_Missions()));
+}
+
+bool AircraftTypeClass::Extended_Early_Descend(void) const
+{
+	return(PhobosRules::Set_Or(ExtendedMissionsEarlyDescend, Extended_Missions()));
+}
+
+bool AircraftTypeClass::Extended_Rear_Approach(void) const
+{
+	return(PhobosRules::Set_Or(ExtendedMissionsRearApproach, Extended_Missions()));
+}
+
+// The damage an aircraft with nowhere to land takes every four frames; a negative value crashes it at once.
+int AircraftTypeClass::Unland_Damage(void) const
+{
+	return(IsUnlandDamageSet ? UnlandDamage : Rule->ExtendedAircraftMissionsUnlandDamage);
 }

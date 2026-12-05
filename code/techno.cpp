@@ -10,6 +10,7 @@
  * EA's GPLv3 Section 7 additional terms and supplemental warranty
  * disclaimers apply; see LICENSE.md.
  ******************************************************************************/
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 /* $Header: /CounterStrike/TECHNO.CPP 5     3/17/97 1:28a Steve_tall $ */
 /***********************************************************************************************
@@ -197,6 +198,8 @@
 #include "navalweapon.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
+#include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
 #include "queue.h"
@@ -206,6 +209,8 @@
 #include "savestream.h"
 #include "scheme.h"
 #include "session.h"
+#include "csf.h"
+#include "playerdisplay.h"
 #include "shadowonce.h"
 #include "shapeset.h"
 #include "stimer.h"
@@ -246,6 +251,8 @@
 
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
 bool TechnoClass::ActionLines = true;
+bool TechnoClass::DrainsExist = false;
+bool TechnoClass::AirstrikesExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
@@ -321,6 +328,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	LetGoByHouse(NULL),
 	ThreatPosed(0),
 	AirstrikeReadyFrame(0),
+	AirstrikeTarget(NULL),
 	AirstrikeMarkedBy(NULL),
 	AirstrikeMarkedTarget(NULL),
 	AirstrikeMarkTimer(),
@@ -356,6 +364,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	BombHouse(NULL),
 	BombPlantFrame(0),
 	BombDetonateFrame(-1),
+	IsDeathBomb(false),
 	BombWeapon(NULL),
 	IsBerzerk(false),
 	BerzerkDuration(0),
@@ -381,6 +390,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	RockingSidewaysPerFrame(0.0),
 	RockingForwardsPerFrame(0.0),
 	EnteredByInfType(INFANTRY_NONE),
+	PilotsKilled(0),
 	Storage(),
 	Door(),
 	BarrelPitch(3),
@@ -389,6 +399,10 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	SprayIndex(0),
 	IsBurstResetPending(false),
 	BurstResetTimer(),
+	AutoDeathFrame(-1),
+	IsAutoDeathPending(false),
+	IsAutoDeathTracked(false),
+	IsPermaDisguiseRemoved(false),
 	TargetingLaserTimer(),
 	SinkingYOffset(0),
 	IsSinking(false),
@@ -590,6 +604,22 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	if (target == NULL) return(0);
 
+	// A Phobos interceptor shoots at a projectile with its Interceptor.Weapon.
+	if (TClass->Interceptor.IsInterceptor && target->Fetch_RTTI() == RTTI_BULLET) {
+		return(TClass->Interceptor.Weapon);
+	}
+
+	// The ForceWeapon.* keys (Phobos) pick a weapon where TechnoClass::SelectWeapon has both weapons (0x6F3428).
+	{
+		WeaponTypeClass const * const second = Get_Class_Weapon_Data(1)->Weapon;
+		if (Get_Class_Weapon_Data(0)->Weapon != NULL && second != NULL && !second->IsNeverUse) {
+			int const forced = Forced_Weapon(this, target);
+			if (forced >= 0) {
+				return(forced);
+			}
+		}
+	}
+
 	// An overpowered structure fires its second weapon, and a soldier charges an allied Overpowerable structure with its ElectricAssault one (TechnoClass::SelectWeapon, 0x6F3330).
 	if (RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(this)->IsOverpowered && SecondaryWeapon != NULL) {
 		return(1);
@@ -654,6 +684,15 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(1);
 	}
 
+	// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the target leaves it to the
+	// other, the second weapon tested first (Phobos).
+	if (!second->Allows_Target(this, target)) {
+		return(0);
+	}
+	if (!first->Allows_Target(this, target)) {
+		return(1);
+	}
+
 	// A naval object with LandTargeting=2 fires its second weapon at a land cell.
 	CellClass const * cell = target->As_CellClass();
 	if (cell != NULL) {
@@ -664,6 +703,11 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 	}
 	if (techno == NULL) {
 		return(0);
+	}
+
+	// A target behind an active Phobos shield is left to the second weapon when the first cannot hurt the shield.
+	if (techno->Shield.Is_Active() && first->WarheadPtr != NULL && first->WarheadPtr->Versus(techno->Targeting_Armor(first->WarheadPtr)) == 0.0) {
+		return(1);
 	}
 
 	// A weapon that cannot hurt the target's armor is passed over.
@@ -897,6 +941,25 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 	TechnoTypeClass const * tclass = TClass;
 	TPoint3D<int> flh = Weapon_FLH(which);
 
+	// A mounting named for this burst shot is used as it is, without the lateral flip of alternate shots (Phobos).
+	TPoint3D<int> const * burst_flh = tclass->Burst_FLH(which, Veterancy.Is_Elite(), BurstIndex);
+	int lateral_sign = BurstIndex % 2 != 0 ? -1 : 1;
+	if (burst_flh != NULL) {
+		flh = *burst_flh;
+		lateral_sign = 1;
+	}
+
+	return(FLH_Coord(TPoint3D<int>(flh.X + base.X, (flh.Y + base.Y) * lateral_sign, flh.Z + base.Z), true));
+}
+
+
+/// <summary>
+/// The world point at a forward, lateral and height offset from the object, turned with its body as it is drawn,
+/// and with its turret as well when on_turret is set. The turret's TurretOffset is applied along the body before
+/// the turret turns, as gamemd's TechnoClass::GetFLH (0x6F3AD0) does.
+/// </summary>
+Coord TechnoClass::FLH_Coord(TPoint3D<int> flh, bool on_turret) const
+{
 	Matrix3D matrix;
 	double angle = 0;
 	FootClass const * foot = As_FootClass();
@@ -908,10 +971,11 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 		matrix.Make_Identity();
 	}
 
-	// TurretOffset lies along the body, so it is applied before the turret turns (GetFLH, 0x6F3AD0).
-	matrix.Translate_X(tclass->TurretOffset);
-	matrix.Rotate_Z(Turret_Facing().As_Radian32() - angle);
-	matrix.Translate(flh.X + base.X, (flh.Y + base.Y) * (BurstIndex % 2 != 0 ? -1 : 1), flh.Z + base.Z);
+	if (on_turret) {
+		matrix.Translate_X(TClass->TurretOffset);
+		matrix.Rotate_Z(Turret_Facing().As_Radian32() - angle);
+	}
+	matrix.Translate(flh.X, flh.Y, flh.Z);
 
 	Vector3 firevec = matrix * Vector3(0, 0, 0);
 	Coord coord(firevec.X, -firevec.Y, firevec.Z);
@@ -999,6 +1063,7 @@ void TechnoClass::Init(void)
 TechnoClass::~TechnoClass(void)
 {
 	EBoltClass::Detach(this);
+	Untrack_Anim_Holder(this);
 	House=0;
 	Technos.Delete(this);
 	HousePtrTracker.Delete(this);
@@ -1038,7 +1103,10 @@ int TechnoClass::Time_To_Build(void) const
 	*/
 	// gamemd stores the power ratio as a float32 truncated toward zero (TechnoClass::TimeToBuild, 0x6F4808).
 	// The zero-speed floor is gamemd's float32 0.01 (TechnoClass::TimeToBuild, 0x7F4E34), not the double.
-	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), Rule->LowPowerPenaltyModifier, Rule->MinLowPowerProductionSpeed, Rule->MaxLowPowerProductionSpeed);
+	double const penalty = ProductionRules::Type_Or_Rule(TClass->BuildTimeLowPowerPenalty, Rule->LowPowerPenaltyModifier);
+	double const min_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMinLowPower, Rule->MinLowPowerProductionSpeed);
+	double const max_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMaxLowPower, Rule->MaxLowPowerProductionSpeed);
+	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), penalty, min_speed, max_speed);
 
 	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
 	bool const naval = RTTI == RTTI_UNIT && TClass != NULL && TClass->IsNaval;
@@ -1052,7 +1120,8 @@ int TechnoClass::Time_To_Build(void) const
 			val *= multiple;
 		}
 	}
-	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall) {
+	// A wall with its own BuildTime.Speed keeps that time (Ares).
+	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall && TClass->BuildTimeSpeed < 0) {
 		val *= Rule->WallBuildSpeedCoefficient;
 	}
 	return(val);
@@ -1508,7 +1577,16 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 			}
 		}
 		if (icons != NULL) {
-			int const frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), IvanBombRules::Icon_Blocks(icons->Get_Count()), Rule->IvanIconFlickerRate, Frame);
+			int const blocks = IvanBombRules::Icon_Blocks(icons->Get_Count());
+			int frame;
+			if (IsDeathBomb) {
+				frame = IvanBombRules::Death_Bomb_Icon_Frame(icons->Get_Count());
+			} else if (BombWeapon != NULL && BombWeapon->IvanFlickerRate == 0) {
+				frame = IvanBombRules::Icon_Frame_Unflickered(Frame - BombPlantFrame, Bomb_Delay(), blocks);
+			} else {
+				int const flicker = BombWeapon != NULL ? ProductionRules::Type_Or_Rule(BombWeapon->IvanFlickerRate, Rule->IvanIconFlickerRate) : Rule->IvanIconFlickerRate;
+				frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), blocks, flicker, Frame);
+			}
 			if (frame >= 0) {
 				Draw_Shape(*LogicalSurface, *NormalDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}
@@ -1863,6 +1941,9 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 			yoff -= 2;
 		}
 
+		// A Phobos shield draws its pips beside the first health pip, six pixels left and three up.
+		Shield.Draw_Building_Bar(Point2D(xpoint.X + p0.X + 4 * barlen + 3 - 6, xpoint.Y + p0.Y + ybase + 2 - 3), barlen, cliprect);
+
 	} else {
 
 		int delta = TClass->PixelSelectionBracketDelta;
@@ -1906,6 +1987,8 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 			point.X += 2 * index;
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)ObjectTypeClass::PipShapes, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER));
 		}
+
+		Shield.Draw_Bar(this, xpoint, cliprect);
 	}
 }
 
@@ -2059,6 +2142,8 @@ bool TechnoClass::Limbo(void)
 	Stop_Turret_Sound();
 
 	AttachedEffects.Limbo(this);
+	Shield.Limbo();
+	LaserTrails.Reset();
 
 	if (!IsInLimbo) {
 		House->Tracking_Active_Remove(this, false);
@@ -2106,6 +2191,10 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (!IsActive) {
 			return(true);
+		}
+
+		if (TClass->AutoDeath.Is_Set()) {
+			IsAutoDeathTracked = true;
 		}
 
 		// A mind control primary weapon holds up to its Damage in units (TechnoClass::Init, 0x6F3F40).
@@ -2354,9 +2443,58 @@ bool TechnoClass::Clear_Line_Of_Fire(Coord const & source, AbstractClass const *
 
 	CellClass * obstacle = Find_Projectile_Obstacle(source, target->Center_Coord(), weapon->Bullet, House);
 	if (obstacle == NULL) {
-		return(true);
+		return(!weapon->Bullet->IsSubjectToGround || !Is_Line_Below_Ground(source, target, weapon));
 	}
 	return(obstacle->Has_Wall_Or_Gate() && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsWallDestroyer);
+}
+
+
+/// <summary>
+/// Does the straight line from the muzzle to the target dip below the ground (Phobos SubjectToGround)? The muzzle is
+/// predicted from the cell the firer stands on, with the firer turned to face the target, so the answer does not change as
+/// the firer turns. A structure, an aircraft, a passenger, and a target in the air are never blocked. A burst weapon is
+/// measured from the centre line.
+/// </summary>
+bool TechnoClass::Is_Line_Below_Ground(Coord const & source, AbstractClass const * target, WeaponTypeClass const * weapon) const
+{
+	Coord const goal = target->Center_Coord();
+	if (!Is_Foot() || In_Air() || target->In_Air() || Transporter != NULL) {
+		return(false);
+	}
+
+	CellClass const & cell = Map[source];
+	Coord const base = IsOnBridge ? cell.Center_Coord() + Coord(0, 0, BRIDGE_LEPTON_HEIGHT) : cell.Center_Coord();
+	int const which = What_Weapon_Should_I_Use(const_cast<AbstractClass *>(target));
+	TPoint3D<int> const flh = Weapon_FLH(which);
+	bool const centre_line = Get_Class_Weapon_Data(which)->Weapon == weapon && weapon->Burst != 1;
+
+	Matrix3D matrix;
+	matrix.Make_Identity();
+	matrix.Rotate_Z(-(float)std::atan2((double)(goal.Y - base.Y), (double)(goal.X - base.X)));
+	if (TClass->IsTurretEquipped) {
+		matrix.Translate_X(TClass->TurretOffset);
+	}
+	matrix.Translate(flh.X, centre_line ? 0 : flh.Y, flh.Z);
+	Vector3 const offset = matrix * Vector3(0, 0, 0);
+	Coord const muzzle = base + Coord(offset.X, -offset.Y, offset.Z);
+
+	Cell const from = muzzle.As_Cell();
+	Cell const to = goal.As_Cell();
+	int const steps = std::max(abs(from.X - to.X), abs(from.Y - to.Y));
+	// One sample per cell step, from the muzzle to the target's own cell, each a whole-lepton step from the last.
+	Coord step(0, 0, 0);
+	if (steps > 0) {
+		double const stride = 1.0 / steps;
+		step = Coord((int)((goal.X - muzzle.X) * stride), (int)((goal.Y - muzzle.Y) * stride), (int)((goal.Z - muzzle.Z) * stride));
+	}
+	Coord at = muzzle;
+	for (int index = 0; index <= steps; index++) {
+		if (at.Z < Map.Get_Height_GL(at)) {
+			return(true);
+		}
+		at += step;
+	}
+	return(false);
 }
 
 
@@ -2467,6 +2605,21 @@ double TechnoClass::Area_Modify(Cell const & cell) const
 		}
 	}
 	return(odds);
+}
+
+
+/// <summary>
+/// Whether this object treats the object given as an enemy when it picks a target, though the object is a civilian: one of a
+/// MultiplayPassive house, attacking an object of this object's house or an ally, while [CombatDamage] AutoRepel is set for a
+/// computer house or PlayerAutoRepel for a human one (Ares).
+/// </summary>
+bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
+{
+	if (!object->House->Class->IsMultiplayPassive || object->TarCom == NULL) {
+		return(false);
+	}
+	bool const repel = House->Is_Human_Player() ? Rule->IsPlayerAutoRepel : Rule->IsAutoRepel;
+	return(repel && House->Is_Ally(object->TarCom));
 }
 
 
@@ -2595,7 +2748,11 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 
 	if (Is_Weapon_Equipped()) {
 		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Class_Of()->Armor)) {
+		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
+			return(false);
+		}
+		// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the object would not fire at it (Phobos).
+		if (weapon != NULL && !weapon->Allows_Target(this, object)) {
 			return(false);
 		}
 	}
@@ -2612,8 +2769,9 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 		return(false);
 	}
 
-	// A CivilianEnemy type is a target even when its owner is a neutral house (Ares).
-	if (Session.Type != GAME_NORMAL && object->House->Class->IsMultiplayPassive && !Session.Options.AttackNeutralUnits && !object->TClass->IsCivilianEnemy) {
+	// A CivilianEnemy type, or a civilian that AutoRepel turns on, is a target even when its owner is a neutral house (Ares).
+	if (Session.Type != GAME_NORMAL && object->House->Class->IsMultiplayPassive && !Session.Options.AttackNeutralUnits && !object->TClass->IsCivilianEnemy
+		&& !Is_Repelled_Civilian(object)) {
 		return(false);
 	}
 
@@ -2623,7 +2781,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	(TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
 	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
-		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive)) {
+		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)) {
 		bool capturable = false;
 		if (!House->Is_Human_Player() && Session.Type != GAME_NORMAL && RTTI == RTTI_INFANTRY && object->RTTI == RTTI_BUILDING) {
 			BuildingClass const * building = static_cast<BuildingClass const *>(object);
@@ -2721,11 +2879,12 @@ bool TechnoClass::Passes_After_Disguise_Roll(ThreatType method, TechnoClass cons
 	**	if the building is not aggressive. That is, unless it is part of a team. A team
 	**	is allowed to pick any target it so chooses.
 	*/
-	// A weapon that reaches nowhere leaves the building as harmless as an unarmed one.
+	// A weapon that reaches nowhere leaves the building as harmless as an unarmed one. AttackMove.Aggressive (Phobos) lifts
+	// the rule during an attack-move.
 	if ((!Is_Foot() || !((FootClass *)this)->Team != NULL) &&
 			House->Is_Human_Player() && !object->Considered_Vehicle() &&
 			otype == RTTI_BUILDING &&
-			(object->PrimaryWeapon == NULL || object->PrimaryWeapon->Range == 0)) {
+			(object->PrimaryWeapon == NULL || object->PrimaryWeapon->Range == 0) && !Is_Attack_Move_Aggressive()) {
 
 		if (!engineer) {
 			return(false);
@@ -3413,19 +3572,31 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer;
 	// Evaluates one ring cell: its occupant, then the cell as a wall while no object has been found.
 	// Evaluate_Cell finds nothing in a cell with no occupier, so an empty cell is not passed to it.
+	// The occupancy filter skips the read of a cell it knows to be empty.
+	Refresh_Cell_Occupancy();
+	struct RingCellCount {
+		int Cells = 0;
+		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
+	} visited;
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
 		if (Map.In_Radar(newcell)) {
-			Perf_Count(PERF_COUNT_RING_CELLS);
-			CellClass const & cellref = Map[newcell];
-			bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
-			if (occupied && Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
-				if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
-				(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
-					if (bestval < value) {
-						bestobject = object;
-						bestval = value;
+			visited.Cells++;
+			if (Cell_May_Be_Occupied(newcell)) {
+				CellClass const & cellref = Map[newcell];
+				bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+				if (!occupied) {
+					Note_Cell_Read_Empty(newcell);
+				} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
+					if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+					(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
+						if (bestval < value) {
+							bestobject = object;
+							bestval = value;
+						}
 					}
 				}
+			} else if (IsCellOccupancyChecked) {
+				Check_Cell_Skipped_Empty(newcell);
 			}
 			if (bestobject == NULL && walls_count) {
 				value = Evaluate_Just_Cell(newcell);
@@ -3629,6 +3800,9 @@ static bool Is_Aggressive_Team_Member(TechnoClass const * techno)
 }
 
 
+static void Show_Airstrike_Charging_Message(TechnoClass const * designator);
+
+
 /***********************************************************************************************
  * TechnoClass::AI -- Handles AI processing for techno object.                                 *
  *                                                                                             *
@@ -3649,8 +3823,18 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 	bool const elite = Veterancy.Is_Elite();
 	AircraftTypeClass const * type = elite && TClass->EliteAirstrikeTeamType != NULL ? TClass->EliteAirstrikeTeamType : TClass->AirstrikeTeamType;
 	int const count = elite ? TClass->EliteAirstrikeTeam : TClass->AirstrikeTeam;
-	// While the last strike's planes are out, a new target only redirects those with ammunition left.
+	// While the last strike's planes are out, a flare on the strike's own target does nothing (AirstrikeClass::StartMission,
+	// 0x41D830), planes with different ammunition are all recalled (AirstrikeClass::ResetTarget, 0x41DA20), and otherwise a
+	// new target redirects those with ammunition left.
 	if (!AirstrikePlanes.empty()) {
+		if (target == AirstrikeTarget) {
+			return;
+		}
+		int const ammo = AirstrikePlanes.front()->Ammo;
+		if (std::any_of(AirstrikePlanes.begin(), AirstrikePlanes.end(), [ammo](AircraftClass const * plane) { return plane->Ammo != ammo; })) {
+			Abort_Airstrike(false);
+			return;
+		}
 		for (AircraftClass * plane : AirstrikePlanes) {
 			if (plane->Ammo > 0 && plane->TarCom != target) {
 				plane->Assign_Target(target);
@@ -3658,18 +3842,26 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 			}
 		}
 		Mark_Airstrike_Target(target);
+		AirstrikeTarget = target->As_TechnoClass();
 		return;
 	}
-	if (type != NULL && count > 0 && Frame >= AirstrikeReadyFrame && target->As_ObjectClass() != NULL) {
+	if (type != NULL && count > 0 && target->As_ObjectClass() != NULL && Is_Airstrike_Recharging_For(target)) {
+		Show_Airstrike_Charging_Message(this);
+	} else if (type != NULL && count > 0 && target->As_ObjectClass() != NULL) {
 		Cell const cell = target->As_ObjectClass()->Center_Coord().As_Cell();
+		// The whole strike starts around one edge cell, and the first plane that cannot be placed ends the call (HouseClass::SendAirstrikePlanes, 0x65E850).
+		Cell const edge = Map.Calculated_Cell(House->Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
 		for (int index = 0; index < count; index++) {
-			AircraftClass * plane = House->Send_Plane(type, MISSION_ATTACK, cell, NULL, 0, target);
-			if (plane != NULL) {
-				AirstrikePlanes.push_back(plane);
+			AircraftClass * plane = House->Send_Plane(type, MISSION_ATTACK, cell, NULL, 0, target, NULL, Map.Nearby_Location(edge, SPEED_WINGED));
+			if (plane == NULL) {
+				break;
 			}
+			AirstrikePlanes.push_back(plane);
+			AirstrikesExist = true;
 		}
 		if (!AirstrikePlanes.empty()) {
 			Mark_Airstrike_Target(target);
+			AirstrikeTarget = target->As_TechnoClass();
 		}
 		// The recharge starts when the last plane of this strike leaves (Retire_Airstrike_Planes), not at the call.
 		if (House->Is_Player_Control()) {
@@ -3709,16 +3901,26 @@ void TechnoClass::Retire_Airstrike_Planes(void)
 /// If any plane is out of ammunition the whole strike is, then each plane gets the retreat mission
 /// with no target or destination, and the designation on the structure lifts. A designator that is
 /// lost while the strike is out also plays AirstrikeAbortSound to its owner (AirstrikeClass::
-/// InvalidatePointer, 0x41D540) and forgets the planes; losing the target structure only recalls them,
-/// and the recharge then starts when the last plane has left.
+/// InvalidatePointer, 0x41D540) and forgets the planes. Losing the target structure, the designator
+/// changing or dropping its target, or a new call while the planes have different ammunition only
+/// recalls them, and the recharge then starts when the last plane has left.
 /// </summary>
 /// <param name="owner_lost">Is the designator itself leaving the game?</param>
 void TechnoClass::Abort_Airstrike(bool owner_lost)
 {
+	AirstrikeTarget = NULL;
 	if (AirstrikePlanes.empty()) return;
 
-	if (owner_lost && House != NULL && House->Is_Player_Control() && Rule->AirstrikeAbortSound != VOC_NONE) {
-		Sound_Effect(Rule->AirstrikeAbortSound);
+	// The designator's VoiceAirstrikeAbort comes first, then the aircraft type's (Ares); an empty one plays nothing.
+	VocType abort_sound = Rule->AirstrikeAbortSound;
+	AircraftTypeClass const * plane_type = AirstrikePlanes.front() != NULL ? AirstrikePlanes.front()->Class : NULL;
+	if (TClass->IsVoiceAirstrikeAbortSet) {
+		abort_sound = TClass->VoiceAirstrikeAbort;
+	} else if (plane_type != NULL && plane_type->IsVoiceAirstrikeAbortSet) {
+		abort_sound = plane_type->VoiceAirstrikeAbort;
+	}
+	if (owner_lost && House != NULL && House->Is_Player_Control() && abort_sound != VOC_NONE) {
+		Sound_Effect(abort_sound);
 	}
 
 	bool const out_of_ammo = std::any_of(AirstrikePlanes.begin(), AirstrikePlanes.end(), [](AircraftClass const * plane) { return plane->Ammo == 0; });
@@ -3730,7 +3932,7 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 		plane->Assign_Target(NULL);
 		plane->Assign_Destination(NULL, true);
 	}
-	AUTOTEST_LOG("airstrike abort %s planes %d owner lost %d sound %d\n", TClass->Name(), (int)AirstrikePlanes.size(), owner_lost ? 1 : 0, owner_lost ? (int)Rule->AirstrikeAbortSound : -1);
+	AUTOTEST_LOG("airstrike abort %s planes %d owner lost %d sound %d\n", TClass->Name(), (int)AirstrikePlanes.size(), owner_lost ? 1 : 0, owner_lost ? (int)abort_sound : -1);
 	Clear_Airstrike_Designation();
 	// The planes stay listed until each leaves (0x41DC80), which starts the recharge. A lost designator drops them all and has no recharge to run.
 	if (owner_lost) {
@@ -3759,6 +3961,59 @@ void TechnoClass::Start_Airstrike_Recharge(void)
 {
 	AirstrikeReadyFrame = Frame + (Veterancy.Is_Elite() ? TClass->EliteAirstrikeRechargeTime : TClass->AirstrikeRechargeTime);
 	AUTOTEST_LOG("airstrike recharge %s frame %d ready %d\n", TClass->Name(), Frame, AirstrikeReadyFrame);
+}
+
+
+/// <summary>
+/// Whether this object's recharging airstrike refuses a call onto the target. With [General] AirstrikeRechargeAnyTarget=no only
+/// a call on the last strike's target is refused (AirstrikeClass::CanFire, 0x41D7E0); otherwise every call is.
+/// </summary>
+bool TechnoClass::Is_Airstrike_Recharging_For(AbstractClass const * target) const
+{
+	if (!AirstrikePlanes.empty() || Frame >= AirstrikeReadyFrame) {
+		return(false);
+	}
+	return(Rule->IsAirstrikeRechargeAnyTarget || target == AirstrikeTarget);
+}
+
+
+/// <summary>
+/// Whether this designator of the player's lases a target that its recharging airstrike would refuse, so the recharge cue
+/// draws its steady laser line. Only a target in range that the designator fires an Airstrike warhead at counts.
+/// </summary>
+bool TechnoClass::Shows_Airstrike_Recharge_Line(void) const
+{
+	if (House != PlayerPtr || TarCom == NULL || !TarCom->Is_Techno() || AirstrikeMarkedTarget != NULL || !Is_Airstrike_Recharging_For(TarCom)) {
+		return(false);
+	}
+	int const which = What_Weapon_Should_I_Use(TarCom);
+	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
+	return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsAirstrike && In_Range(TarCom, which));
+}
+
+
+/// <summary>
+/// Whether the player sees the airstrike recharge cue: [AudioVisual] AirstrikeRechargeCue in the rules or a map decides when it
+/// is yes or no, and the player's AirstrikeRechargeCue option otherwise.
+/// </summary>
+bool Show_Airstrike_Recharge_Cue(void)
+{
+	int const force = Rule != NULL ? Rule->AirstrikeRechargeCueForce : FORCE_NONE;
+	return(force == FORCE_NONE ? Options.AirstrikeRechargeCue : force != 0);
+}
+
+
+// Tells the player that the designator's airstrike call was refused while it recharges, at most once every five seconds.
+static void Show_Airstrike_Charging_Message(TechnoClass const * designator)
+{
+	static int shown_frame = -100000;
+	if (designator->House != PlayerPtr || !Show_Airstrike_Recharge_Cue() || std::abs(Frame - shown_frame) < TICKS_PER_SECOND * 5) {
+		return;
+	}
+	shown_frame = Frame;
+	std::string const text = std::string(designator->Full_Name()) + ": " + Fetch_String_UTF8("TXT_CHARGING");
+	Session.Messages.Add_Message(NULL, 0, text.c_str(), House_Display_Scheme(PlayerPtr), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), TICKS_PER_SECOND * 5);
+	AUTOTEST_LOG("airstrike charging %s frame %d ready %d message %s\n", designator->TClass->Name(), Frame, designator->AirstrikeReadyFrame, text.c_str());
 }
 
 
@@ -3956,6 +4211,10 @@ void TechnoClass::Powered_Unit_AI(void)
 
 void TechnoClass::AI(void)
 {
+	if (AutoDeath_AI(this)) {
+		return;
+	}
+
 	Turret_Recoil_AI();
 
 	Retire_Airstrike_Planes();
@@ -3979,7 +4238,7 @@ void TechnoClass::AI(void)
 	}
 
 	// A PermaDisguise object always looks like its side's default soldier when it has no other disguise (TechnoClass::Init, 0x6F3F40).
-	if (DisguiseType == NULL && TClass->IsCanDisguise && TClass->IsPermaDisguise) {
+	if (DisguiseType == NULL && TClass->IsCanDisguise && TClass->IsPermaDisguise && !IsPermaDisguiseRemoved) {
 		SideType const side = House->Class->Side;
 		DisguiseType = side >= 0 && side < Sides.Count() ? Sides[side]->Disguise_Type() : Rule->ThirdDisguise;
 		DisguiseHouse = House;
@@ -4000,6 +4259,7 @@ void TechnoClass::AI(void)
 		if (!IsActive) {
 			return;
 		}
+		CaptureManager->Release_Out_Of_Range();
 	}
 
 	if (SpawnManager) {
@@ -4017,6 +4277,10 @@ void TechnoClass::AI(void)
 	DiskLaser.AI();
 
 	AttachedEffects.AI(this);
+	Shield.AI(this);
+	LaserTrails.Update_Techno(this);
+	Interceptor_AI();
+	Passenger_Deletion_AI(this);
 
 	// A charge turret shows the turret that matches how much of its rearm is left (TechnoClass::AI, 0x6F9E50).
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
@@ -4039,6 +4303,7 @@ void TechnoClass::AI(void)
 		if (amount > 0) {
 			House->Spend_Money(amount);
 			DrainingMe->House->Refund_Money(amount);
+			Show_Drain_Money(amount);
 		}
 	}
 
@@ -4072,7 +4337,7 @@ void TechnoClass::AI(void)
 			Play_If_In_Range((VocType)sound, Center_Coord(), &BombSound, true);
 		}
 		// A bomb on an object that is off the map, such as a soldier in a transport, waits and goes off once the object is back (TechnoClass::Update, 0x6F9E50).
-		if (Frame > BombDetonateFrame && !IsInLimbo) {
+		if (!IsDeathBomb && Frame > BombDetonateFrame && !IsInLimbo) {
 			Detonate_Bomb();
 			if (!IsActive) {
 				return;
@@ -4125,8 +4390,20 @@ void TechnoClass::AI(void)
 					FlashCount = flash;
 				}
 			}
+			if (rank > CurrentRank) {
+				Convert_On_Promotion(rank);
+			}
 		}
-		CurrentRank = rank;
+		// The rank after any Promote.*Experience, so a rank taken back is no new promotion and no second change.
+		int const reached = Veterancy.Rank();
+		if (TClass->IsPromoteIncludePassengers && (CurrentRank != -1 || reached > 0)) {
+			Cargo.For_Each_Attached([reached](FootClass * passenger) {
+				if (passenger->TClass->IsTrainable) {
+					passenger->Veterancy.Set_Rank(reached);
+				}
+			});
+		}
+		CurrentRank = reached;
 	}
 
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
@@ -4205,14 +4482,22 @@ void TechnoClass::AI(void)
 
 	/*
 	 * TechnoClass::Update (0x6F9E50, 0x6FA65A to 0x6FA6F5) runs this after the mission's own update. Once the
-	 * targeting timer has run out, an object on a move, harvest or guard mission that can opportunity-fire takes a
-	 * range scan, which restarts the timer (TargetAndEstimateDamage, 0x709820). Attack-move scans in
-	 * FootClass::Do_MISSION_ATTACK_MOVE. The attack-move mega mission check that gamemd runs first is not mirrored here.
+	 * targeting timer has run out, an attack-mover takes its attack-move scan, and any other object on a move, harvest
+	 * or guard mission that can opportunity-fire takes a range scan. A range scan restarts the timer (TargetAndEstimateDamage,
+	 * 0x709820), so an attack-mover that keeps its target checks it again on the next frame. An aircraft with ExtendedAircraftMissions (Phobos, 0x6FA68B) takes neither while it is out of
+	 * ammunition or on the ground.
 	 */
-	if (Targeting_Timer_Finished() && (Mission == MISSION_MOVE || Mission == MISSION_HARVEST || Mission == MISSION_GUARD) && Can_Opportunity_Fire()) {
-		AbstractClass * const before = TarCom;
-		if (Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE) && TarCom != before) {
-			IsOpportunityTarget = true;
+	if (Targeting_Timer_Finished()) {
+		if (Is_Attack_Moving()) {
+			bool const paused = RTTI == RTTI_AIRCRAFT && ((AircraftClass *)this)->Class->Extended_Missions() && (Ammo == 0 || !In_Air());
+			if (!paused) {
+				((FootClass *)this)->Update_Attack_Move();
+			}
+		} else if ((Mission == MISSION_MOVE || Mission == MISSION_HARVEST || Mission == MISSION_GUARD) && Can_Opportunity_Fire()) {
+			AbstractClass * const before = TarCom;
+			if (Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE) && TarCom != before) {
+				IsOpportunityTarget = true;
+			}
 		}
 	}
 
@@ -4355,9 +4640,16 @@ void TechnoClass::AI(void)
 	TechnoTypeClass const * tclass = TClass;
 	if (tclass->IsDamageSparks && HealthRatio < Rule->ConditionYellow && HeightAGL > -10) {
 		DynamicVectorClass<ParticleSystemTypeClass const *> sparks;
-		for (int i = 0; i < tclass->DamageParticleSystems.Count(); i++) {
-			if (tclass->DamageParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SPARK) {
-				sparks.Add(tclass->DamageParticleSystems[i]);
+		if (tclass->DamageSparksParticleSystems.Count() > 0) {
+			// DamageSparksParticleSystems (Ares) replaces the Spark systems of DamageParticleSystems.
+			for (int i = 0; i < tclass->DamageSparksParticleSystems.Count(); i++) {
+				sparks.Add(tclass->DamageSparksParticleSystems[i]);
+			}
+		} else {
+			for (int i = 0; i < tclass->DamageParticleSystems.Count(); i++) {
+				if (tclass->DamageParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SPARK) {
+					sparks.Add(tclass->DamageParticleSystems[i]);
+				}
 			}
 		}
 
@@ -4574,6 +4866,24 @@ bool TechnoClass::Is_Cloak_Suppressed(void) const
 
 
 /// <summary>
+/// Whether this object may not cloak itself now, whatever its Cloakable or CLOAK ability: a Cloakable.Deployed soldier
+/// that is not deployed, or a Cloakable.Powered structure without power (Ares). A cloak generator's cover still applies.
+/// </summary>
+bool TechnoClass::Is_Self_Cloak_Blocked(void) const
+{
+	if (RTTI == RTTI_INFANTRY) {
+		InfantryClass const * soldier = static_cast<InfantryClass const *>(this);
+		return(soldier->Class->IsCloakableDeployed && !soldier->Is_Deployed());
+	}
+	if (RTTI == RTTI_BUILDING) {
+		BuildingClass const * building = static_cast<BuildingClass const *>(this);
+		return(building->Class->IsCloakablePowered && !building->Is_Powered_On());
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Should this object drop its cloak?
 /// An object that has lost the right to stay hidden -- because it may no longer recloak, is
 /// not a cloaking type at all, or has been immobilized -- must decloak, unless it carries
@@ -4584,6 +4894,9 @@ bool TechnoClass::Should_Uncloak(void) const
 {
 	if (!TClass->IsCloakAllowed) {
 		return(true);
+	}
+	if (Is_Self_Cloak_Blocked()) {
+		return(!Map[Center_Coord().As_Cell()].Is_Cloaked(House));
 	}
 	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
 	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
@@ -4613,6 +4926,9 @@ bool TechnoClass::Should_Uncloak(void) const
 bool TechnoClass::Is_Ready_To_Cloak(void) const
 {
 	if (!TClass->IsCloakAllowed) {
+		return(false);
+	}
+	if (Is_Self_Cloak_Blocked() && !Map[Center_Coord().As_Cell()].Is_Cloaked(House)) {
 		return(false);
 	}
 
@@ -4745,6 +5061,10 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		return(FIRE_ILLEGAL);
 	}
 
+	if (!weapon->Allows_Target(this, target)) {
+		return(FIRE_ILLEGAL);
+	}
+
 	// NavalTargeting can forbid firing at something on water, and LandTargeting=1 at anything on
 	// land (TechnoClass::GetFireError, 0x6FC339).
 	{
@@ -4834,7 +5154,7 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 	}
 
 	// A warhead that does nothing to the target's armor does not fire at it, even when ordered to (TechnoClass::GetFireError, 0x6FC3FE).
-	if (techno != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Force_Fire(techno->Class_Of()->Armor)) {
+	if (techno != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Force_Fire(techno->Targeting_Armor(weapon->WarheadPtr))) {
 		return(FIRE_ILLEGAL);
 	}
 
@@ -4896,6 +5216,16 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	// A vehicle a locomotor holds cannot fire, and a holder does not fire at the vehicle it holds (TechnoClass::GetFireError, 0x6FC0B0).
 	if (Is_Foot() && IsAttackedByLocomotor) {
 		return(FIRE_ILLEGAL);
+	}
+	// A Phobos DisableWeapons effect holds fire as a reload does, so the object keeps its target.
+	if (Get_Class_Weapon_Data(which)->Weapon != NULL && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsDisableWeapons)) {
+		return(FIRE_REARM);
+	}
+	// A passenger of a transport with OpenTopped.CheckTransportDisableWeapons holds fire while the transport's weapons are disabled.
+	if (IsInOpenToppedTransport && Transporter != NULL && Get_Class_Weapon_Data(which)->Weapon != NULL
+		&& PhobosRules::Set_Or(Transporter->TClass->OpenToppedCheckTransportDisableWeapons, Rule->IsOpenToppedCheckTransportDisableWeapons)
+		&& Transporter->AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsDisableWeapons)) {
+		return(FIRE_REARM);
 	}
 	if (LocomotorTarget == target) {
 		return(FIRE_REARM);
@@ -5077,6 +5407,15 @@ void TechnoClass::Stun(void)
 }
 
 
+// Whether this is a spawned aircraft, other than a missile, firing on its target with ammunition left: statuses 5 to 9 of
+// AircraftClass::Do_MISSION_ATTACK are the second shot and the strafing run.
+static bool Is_Spawn_In_Attack_Run(TechnoClass const * techno)
+{
+	return(techno->RTTI == RTTI_AIRCRAFT && techno->TClass->IsSpawned && !techno->TClass->IsMissileSpawn && techno->Ammo != 0
+		&& techno->CurrentMission == MISSION_ATTACK && techno->Status >= 5 && techno->Status <= 9);
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Assign_Target -- Assigns the targeting computer with specified target.         *
  *                                                                                             *
@@ -5106,9 +5445,16 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	IsOpportunityTarget = false;
 	if (target == TarCom) return;
 
+	// A designator that changes or drops its target sends its airstrike planes home (TechnoClass::SetTarget, 0x6FCDB0, into AirstrikeClass::ClearTarget, 0x41DB40).
+	Abort_Airstrike(false);
 	Clear_Airstrike_Designation();
 
 	if (target == NULL) {
+		target = NULL;
+	} else if (Is_Spawn_In_Attack_Run(this)) {
+		// A new target ends the run: the aircraft drops its ammunition and takes no target (TechnoClass::SetTarget, 0x6FCDB0).
+		AUTOTEST_LOG("spawn run ended %s frame %d status %d ammo %d\n", TClass->Name(), Frame, Status, Ammo);
+		Ammo = 0;
 		target = NULL;
 	} else {
 
@@ -5213,8 +5559,9 @@ int TechnoClass::Rearm_Delay(int which) const
 	}
 
 	if (BurstIndex < weapon->Burst) {
-		int delay = -1;
-		if (BurstIndex > 0 && BurstIndex <= 4 && What_Am_I() == RTTI_UNIT) {
+		// Burst.Delays does not apply to aircraft, which fire through their own attack runs (Phobos).
+		int delay = RTTI != RTTI_AIRCRAFT ? weapon->Burst_Delay(BurstIndex) : -1;
+		if (delay < 0 && BurstIndex > 0 && BurstIndex <= 4 && What_Am_I() == RTTI_UNIT) {
 			delay = static_cast<UnitClass const *>(this)->Class->BurstDelay[BurstIndex - 1];
 		}
 		if (delay == -1) delay = Random_Pick(3, 5);
@@ -5355,7 +5702,10 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 	// only sonic and magnetron waves.
 	if (RTTI == RTTI_BUILDING) {
 		BuildingClass const * building = (BuildingClass const *)this;
-		if (Rule->PrismType != NULL && building->Class == Rule->PrismType) {
+		if (building->Uses_Ares_Prism() && building->Is_Prism_Firer()) {
+			beam->IsSupported = building->SupportingPrisms > 0;
+			beam->Thickness = 3 + building->PrismBeamBoost;
+		} else if (building->Is_Prism_Firer()) {
 			beam->Thickness = 3;
 			if (building->SupportingPrisms > 0) {
 				beam->IsSupported = true;
@@ -5364,6 +5714,18 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 		}
 	} else if (weapon->IsHouseColor) {
 		beam->Thickness = 2;
+	}
+
+	// An IsSingleColor laser is drawn as a house colored one in its own inner color, LaserThickness lines out, and
+	// brightened as a supported beam when that is more than 3 (Phobos).
+	if (weapon->IsSingleColor && !weapon->IsHouseColor) {
+		beam->IsHouseColor = true;
+		if (weapon->LaserThickness > 1) {
+			beam->Thickness = weapon->LaserThickness;
+		} else if (RTTI != RTTI_BUILDING) {
+			beam->Thickness = 2;
+		}
+		beam->IsSupported = beam->Thickness > 3;
 	}
 }
 
@@ -5512,9 +5874,49 @@ AbstractClass * TechnoClass::Spray_Or_Area_Fire_Target(AbstractClass * target, W
 		}
 		target = &Map[Get_Coord() + spray[SprayIndex]];
 	} else if (weapon->IsAreaFire) {
-		target = &Map[Get_Cell()];
+		target = Area_Fire_Target(weapon);
 	}
 	return(target);
+}
+
+
+/// <summary>
+/// Picks where an AreaFire weapon strikes (Phobos AreaFire.Target): the firer's cell, the firer itself, or a cell
+/// drawn at random within the weapon's range. Returns NULL, so that no shot is fired, when the cell and its objects
+/// fail the weapon's CanTarget, or for a random cell when no cell in range passes CanTarget and CanTargetHouses.
+/// </summary>
+AbstractClass * TechnoClass::Area_Fire_Target(WeaponTypeClass const * weapon)
+{
+	CellClass * cell = &Map[Get_Cell()];
+	if (weapon->AreaFireTarget == PhobosRules::AREA_FIRE_BASE && !weapon->Has_Target_Filter()) {
+		return(cell);
+	}
+	// A bridge counts as land for a firer on it, or for a cell whose bridge deck is level with the firer's cell.
+	auto const bridge_is_land = [&](CellClass const * where) {
+		return(where->Is_Bridge_Here() && (IsOnBridge || where->Height + BRIDGE_LEPTON_HEIGHT / LEVEL_LEPTON_H == cell->Height));
+	};
+	switch (weapon->AreaFireTarget) {
+		case PhobosRules::AREA_FIRE_RANDOM: {
+			int const count = Cell_Spread_Count((int)((double)weapon->Range / CELL_LEPTON_W + 0.99));
+			for (int step = 0; step < count; step++) {
+				Cell const where = Get_Cell() + Cell_Spread_Offset((step + Random_Pick(0, count - 1)) % count);
+				if (!Map.Is_Valid(where)) {
+					continue;
+				}
+				CellClass * candidate = &Map[where];
+				if (Phobos_Cell_And_Objects_Allowed(candidate, weapon->CanTarget, weapon->CanTargetHouses, House, true, bridge_is_land(candidate))) {
+					return(candidate);
+				}
+			}
+			return(NULL);
+		}
+
+		case PhobosRules::AREA_FIRE_SELF:
+			return(Phobos_Cell_And_Objects_Allowed(cell, weapon->CanTarget, weapon->CanTargetHouses, NULL, false, IsOnBridge) ? this : NULL);
+
+		default:
+			return(Phobos_Cell_And_Objects_Allowed(cell, weapon->CanTarget, weapon->CanTargetHouses, NULL, false, bridge_is_land(cell)) ? cell : NULL);
+	}
 }
 
 
@@ -5538,6 +5940,9 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 		if (target->Is_Techno() && ((TechnoClass *)target)->TClass->IsDrainable && DrainTarget == NULL) {
 			if (Map[Get_Cell()].Cell_Building() == target) {
 				Start_Drain((TechnoClass *)target);
+				if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+					DebugString("AUTOTEST fire frame %d %s weapon %s drain starts\n", (int)Frame, TClass->Name(), weapon->Name());
+				}
 				Assign_Target(NULL);
 			} else if (Is_Foot() && ((FootClass *)this)->NavCom == NULL) {
 				Assign_Destination(&Map[((TechnoClass *)target)->Center_Coord().As_Cell()]);
@@ -5557,6 +5962,9 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 			Arm = Rearm_Delay(which);
 			ChargeTurretDelay = (int)Arm;
 			BurstIndex %= weapon->Burst;
+			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+				DebugString("AUTOTEST fire frame %d %s weapon %s disk laser rearm %d\n", (int)Frame, TClass->Name(), weapon->Name(), (int)Arm);
+			}
 		}
 		return(true);
 	}
@@ -5791,6 +6199,12 @@ void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass con
 		Wave = new WaveClass(fire_coord, target_coord, this, WAVE_MAGNETRON, target, weapon);
 	}
 
+	// A laser wave (Ares Wave.IsLaser and Wave.IsBigLaser) comes with every shot and is not kept in Wave, so it never holds back the next shot.
+	WaveType const laser_wave = weapon->Laser_Wave();
+	if (laser_wave != WAVE_NONE) {
+		new WaveClass(fire_coord, target_coord, this, laser_wave, target, weapon);
+	}
+
 	if (TClass->IsTargetLaser && House->Is_Player_Control()) {
 		TargetingLaserTimer = UIControls.TargetLaserTime;
 	}
@@ -5802,12 +6216,12 @@ void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass con
 	// As TechnoClass::Fire (0x6FDD50): a temporal warhead's beam takes ChronoBeamColor. A laser or bolt weapon makes no radiation beam.
 	if (weapon->IsRadBeam && !weapon->IsLaser && !weapon->IsElectricBolt) {
 		bool const temporal = weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsTemporal;
-		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), weapon->HasBeamColor ? weapon->BeamColor : (temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), Rad_Beam_Color(weapon, House, temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	// An eruption weapon throws arching beams to the cells around the firer, as many cells out as the warhead's whole CellSpread (TechnoClass::Fire, 0x6FDD50).
 	if (weapon->IsRadEruption && !weapon->IsLaser && !weapon->IsElectricBolt && !weapon->IsRadBeam && weapon->WarheadPtr != NULL) {
-		RadBeamClass::Fire_Eruption(Center_Coord(), (int)weapon->WarheadPtr->CellSpread, weapon->HasBeamColor ? weapon->BeamColor : Rule->RadColor, weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire_Eruption(Center_Coord(), (int)weapon->WarheadPtr->CellSpread, Rad_Beam_Color(weapon, House, Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	/*
@@ -5882,8 +6296,15 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
+	// The shot counts for DiscardOn=firing, and a weapon's AttachEffect.* keys (Phobos) act on the object it is fired
+	// at, also for a shot without a projectile.
+	AttachedEffects.Phobos.Note_Fired();
+	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
+		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
+	}
+
 	target = Spray_Or_Area_Fire_Target(target, weapon);
-	if (Fire_Without_Projectile(target, weapon, which)) {
+	if (target == NULL || Fire_Without_Projectile(target, weapon, which)) {
 		return(NULL);
 	}
 
@@ -5930,6 +6351,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	bullet->Weapon = weapon;
 	bullet->Limbo();
 
+	if (TClass->Interceptor.IsInterceptor && target->Fetch_RTTI() == RTTI_BULLET) {
+		bullet->Start_Intercept(this, static_cast<BulletClass *>(target), weapon);
+	}
+
 	/*
 	**	If this is firing from a moving platform, then the projectile is inaccurate. A jumpjet
 	**	type is exempt (TechnoClass::Fire, 0x6FDD50, reads TechnoTypeClass::JumpJet at 0xD94).
@@ -5972,6 +6397,12 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		bullet->IsOnBridge = true;
 	}
 
+	if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+		TechnoClass const * aimed = target->As_TechnoClass();
+		DebugString("AUTOTEST fire frame %d %s weapon %s burst %d from %d,%d,%d at %s\n", (int)Frame, TClass->Name(), weapon->Name(), BurstIndex,
+			turret_coord.X, turret_coord.Y, turret_coord.Z, aimed != NULL ? aimed->TClass->Name() : "cell");
+	}
+
 	// gamemd starts the recoil of any object with a turret in TechnoClass::Fire (0x6FDD50), for units and buildings alike.
 	if (Is_Turret_Equipped()) {
 		Start_Turret_Recoil();
@@ -6012,7 +6443,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 
 	LastFireFrame = Frame;
 	BurstIndex++;
-	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * Rule->BerserkROFMultiplier) : Rearm_Delay(which);
+	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * ProductionRules::Type_Or_Rule(TClass->BerserkROFMultiplier, Rule->BerserkROFMultiplier)) : Rearm_Delay(which);
 	ChargeTurretDelay = (int)Arm;
 	BurstIndex %= weapon->Burst;
 
@@ -6117,11 +6548,28 @@ static bool Force_Attack_Keys_Held(void)
 
 /// <summary>
 /// Whether this object can take an attack-move order (TechnoClass::CanAttackOnTheMove, 0x70F090): a soldier or a vehicle
-/// with a primary weapon and no PreventAttackMove=yes. A structure or an aircraft cannot.
+/// whose type allows it (TechnoTypeClass::Can_Attack_Move), or an aircraft with ExtendedAircraftMissions. A structure cannot.
 /// </summary>
 bool TechnoClass::Can_Attack_Move(void) const
 {
 	return(Is_Foot() && TClass->Can_Attack_Move());
+}
+
+
+/// <summary>
+/// The mission a player's order becomes. A move or an attack order becomes an attack-move while the attack-move mode is in
+/// use, or while Ctrl and Shift are held and every selected object can attack-move, and only for an object that can
+/// (TechnoClass::ClickedMission, 0x6FFBE0, with 0x731BF0). Whatever the order names stays as it is: a move keeps its
+/// destination, a cell or an object, and an attack keeps its target, a cell, an enemy or any other object.
+/// </summary>
+MissionType TechnoClass::Attack_Move_Order(MissionType mission, AbstractClass const * target, AbstractClass const * destination) const
+{
+	bool const move_order = (mission == MISSION_MOVE && target == NULL && destination != NULL);
+	bool const attack_order = (mission == MISSION_ATTACK && target != NULL);
+	if ((move_order || attack_order) && Can_Attack_Move() && (AttackMoveOrdering || (Force_Attack_Keys_Held() && All_Selected_Can_Attack_Move()))) {
+		return(MISSION_ATTACK_MOVE);
+	}
+	return(mission);
 }
 
 
@@ -6194,15 +6642,7 @@ void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass * tar
 		return;
 	}
 
-	// A move or an attack order becomes an attack-move while the attack-move mode is in use, or while Ctrl and Shift are
-	// held and every selected object can attack-move, and only for an object that can (TechnoClass::ClickedMission,
-	// 0x6FFBE0, with 0x731BF0). Whatever the order names stays as it is: a move keeps its destination, a cell or an object,
-	// and an attack keeps its target, a cell, an enemy or any other object.
-	bool const move_order = (mission == MISSION_MOVE && target == NULL && destination != NULL);
-	bool const attack_order = (mission == MISSION_ATTACK && target != NULL);
-	if ((move_order || attack_order) && Can_Attack_Move() && (AttackMoveOrdering || (Force_Attack_Keys_Held() && All_Selected_Can_Attack_Move()))) {
-		mission = MISSION_ATTACK_MOVE;
-	}
+	mission = Attack_Move_Order(mission, target, destination);
 
 	// A fully deployed simple deployer takes no plain move order until it packs up: gamemd's UnitClass::MouseOverCell (0x7404B0) gives a move over a deployed unit no action, so no order is issued. An attack-move passes.
 	if (mission == MISSION_MOVE && RTTI == RTTI_UNIT && ((UnitClass const *)this)->IsSimpleDeployed) {
@@ -6293,7 +6733,10 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 		**	Special guard area mission is possible if both the control and the
 		**	alt keys are held down.
 		*/
-		if (House->Is_Player_Control() && ctrldown && altdown && Can_Player_Move()) {
+		// Only an allied object can be guarded; otherwise, and for an aircraft without ExtendedAircraftMissions, the move order follows (TechnoClass::MouseOverObject, 0x7001A7; Phobos).
+		AircraftClass const * aircraft = As_AircraftClass();
+		bool const can_guard_object = House->Is_Ally(object) && (aircraft == NULL || aircraft->Class->Extended_Missions());
+		if (House->Is_Player_Control() && ctrldown && altdown && can_guard_object && Can_Player_Move()) {
 			return(ACTION_GUARD_AREA);
 		}
 
@@ -6597,6 +7040,9 @@ ActionType TechnoClass::What_Action(Cell const & cell, bool check_fog, bool disa
  *=============================================================================================*/
 bool TechnoClass::Can_Player_Move(void) const
 {
+	if (TClass->IsNoManualMove) {
+		return(false);
+	}
 	// A deployed simple deployer must pack up before it can move.
 	if (RTTI == RTTI_UNIT && ((UnitClass const *)this)->IsSimpleDeployed) {
 		return(false);
@@ -6834,8 +7280,14 @@ int TechnoClass::Weapon_Range(int which) const
 		return(0);
 	}
 
-	// As TechnoClass::GetWeaponRange (0x7012C0): an open-topped transport reaches no farther than its passengers' primary weapons.
-	if (TClass->IsOpenTopped) {
+	// A passenger firing out of a transport with OpenTopped.UseTransportRangeModifiers takes the transport's range modifiers.
+	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
+		return(Transporter->AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
+	}
+
+	// As TechnoClass::GetWeaponRange (0x7012C0): an open-topped transport reaches no farther than its passengers' primary
+	// weapons, unless OpenTopped.IgnoreRangefinding is set (Phobos).
+	if (TClass->IsOpenTopped && !PhobosRules::Set_Or(TClass->OpenToppedIgnoreRangefinding, Rule->IsOpenToppedIgnoreRangefinding)) {
 		int range = weapon->Range;
 		Cargo.For_Each_Attached([&range](FootClass * passenger) {
 			WeaponTypeClass const * primary = passenger->Get_Class_Weapon_Data(0)->Weapon;
@@ -6843,9 +7295,9 @@ int TechnoClass::Weapon_Range(int which) const
 				range = std::min(range, primary->Range);
 			}
 		});
-		return(range);
+		return(AttachedEffects.Phobos.Weapon_Range(range, weapon));
 	}
-	return(weapon->Range);
+	return(AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
 }
 
 /***************************************************************************
@@ -7055,6 +7507,11 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 		return(false);
 	}
 
+	AutoDeath_Owner_Changed(this, House, newowner);
+	if (House != NULL) {
+		AttachedEffects.Phobos.Note_Owner_Change(House->Is_Human_Player(), newowner->Is_Human_Player());
+	}
+
 	if (IsSelected && House == PlayerPtr) {
 		Unselect();
 	}
@@ -7156,6 +7613,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	IsOwnedByPlayer = (House == PlayerPtr);
 	OriginallyOwnedByHouse = NULL;
 	newowner->Tracking_Active_Add(this, true);
+	AttachedEffects.Phobos.Owner_Changed(this);
 
 	if (!IsInLimbo) {
 		// A structure unloading, or a radio contact that is a weapons factory, keeps its mission.
@@ -7188,9 +7646,9 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// <summary>
 /// Adjusts damage for armor, veterancy and immunities, and applies the effects a hit has before
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
-/// the hit.
+/// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
-bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply)
+bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
 
@@ -7207,11 +7665,9 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		}
 		if (percent == 0) {
 			damage = 0;
-			return(RESULT_NONE);
+			return(true);
 		}
-		int const basis = percent > 0 ? TClass->MaxStrength : Strength;
-		int const share = (int)((double)basis * (percent < 0 ? -percent : percent) / 100.0);
-		damage = negative ? -share : share;
+		damage = WarheadRules::Relative_Damage(percent, TClass->MaxStrength, Strength, negative);
 	}
 
 	// A vehicle in its bunker is hurt only by PenetratesBunker warheads, which leave the bunker
@@ -7233,7 +7689,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	if (!forced && !negative && !(damage == 0 && warhead != NULL && (warhead->IsWebby || warhead->IsAllowZeroDamage || warhead->AttachEffect.Is_Defined()))) {
 		// An attached effect with an armor multiplier of zero or less takes all the damage away, which is how a mod
 		// makes an object invulnerable for the effect's time; dividing by it would give no number at all.
-		double const effect_armor = AttachedEffects.Armor_Multiplier();
+		double const effect_armor = AttachedEffects.Armor_Multiplier(this, warhead, sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL));
 		if (effect_armor <= 0.0) {
 			damage = 0;
 		} else {
@@ -7243,7 +7699,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 				damage = VeteranRules::Divided(damage, Rule->VeteranArmor);
 			}
 
-			if (damage < 1) {
+			if (damage < 1 && !(keep_zero && damage == 0)) {
 				damage = 1;
 			}
 		}
@@ -7310,6 +7766,20 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	// A DisableWeapons.Duration warhead jams the weapons of an object that is not under the Iron Curtain (Ares).
 	if (warhead != NULL && warhead->DisableWeaponsDuration > 0 && Strength > 0 && effects_apply && !Is_Iron_Curtained()) {
 		WeaponsDisabledFrames = std::max(WeaponsDisabledFrames, warhead->DisableWeaponsDuration);
+	}
+
+	// A RemoveDisguise warhead strips the disguise of a soldier or vehicle, a permanent one included (Phobos).
+	if (warhead != NULL && warhead->IsRemoveDisguise && Strength > 0 && effects_apply && Is_Foot()) {
+		AUTOTEST_LOG("disguise removed %s by %s\n", TClass->Name(), warhead->Name());
+		Clear_Disguise();
+		if (TClass->IsPermaDisguise) {
+			IsPermaDisguiseRemoved = true;
+		}
+	}
+
+	// A RemoveMindControl warhead frees an object from conventional mind control; a permanent capture stays (Phobos).
+	if (warhead != NULL && warhead->IsRemoveMindControl && Strength > 0 && effects_apply && MindControlledBy != NULL && MindControlledBy->CaptureManager) {
+		MindControlledBy->CaptureManager->Free_Unit(this, warhead->Is_Mind_Control_Removal_Silent(false));
 	}
 
 	/*
@@ -7399,7 +7869,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
 		bool const ally = source != NULL && House->Is_Ally(source->House);
-		if (!ally && !Is_Immune_To_Psionics() && RTTI != RTTI_BUILDING) {
+		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			BerzerkDuration = Modify_Damage(damage, warhead, TClass->Armor, distance);
 			if (!IsBerzerk) {
 				IsBerzerk = true;
@@ -7491,6 +7961,63 @@ void TechnoClass::Spawn_Death_Debris(void)
 }
 
 
+/// <summary>
+/// Whether a hit by a Culling warhead from this firer kills this object outright: its health is below the warhead's
+/// Culling.*BelowHealth threshold for the firer's veterancy, and the firer's Culling.*Chance roll succeeds. A chance
+/// below 100 draws from the synchronized random number generator, so only game logic may ask.
+/// </summary>
+bool TechnoClass::Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const
+{
+	if (Strength <= 0) {
+		return(false);
+	}
+	int const rank = ObjectKeyRules::Rank_Index(firer->Veterancy.Is_Veteran(), firer->Veterancy.Is_Elite());
+	if (!ObjectKeyRules::Culling_Health_Reached(HealthRatio, warhead->CullingBelowHealth[rank], Rule->ConditionRed, Rule->ConditionYellow)) {
+		return(false);
+	}
+	int const chance = warhead->CullingChance[rank];
+	if (ObjectKeyRules::Culling_Needs_Roll(chance)) {
+		return(Percent_Chance(chance));
+	}
+	return(chance > 0);
+}
+
+
+/// <summary>
+/// Changes this infantryman, vehicle or aircraft into its type's Promote.EliteType when it has become elite, or its
+/// Promote.VeteranType when it has become a veteran, then adds the old type's matching Promote.*Experience (Ares). A
+/// rookie that becomes elite at once takes only the elite change. Nothing changes when the new type has another
+/// locomotor, or holds less passenger space than this object's passengers take.
+/// </summary>
+/// <param name="rank">The rank reached: 1 for veteran, 2 for elite.</param>
+void TechnoClass::Convert_On_Promotion(int rank)
+{
+	TechnoTypeClass const * to = rank == 2 ? TClass->PromoteEliteType : TClass->PromoteVeteranType;
+	double const experience = rank == 2 ? TClass->PromoteEliteExperience : TClass->PromoteVeteranExperience;
+	if (to == NULL || to->MaxPassengers < Cargo.Total_Size()) {
+		return;
+	}
+
+	bool converted = false;
+	switch (RTTI) {
+		case RTTI_UNIT:
+			converted = static_cast<UnitClass *>(this)->Convert_To(static_cast<UnitTypeClass const *>(to));
+			break;
+		case RTTI_INFANTRY:
+			converted = static_cast<InfantryClass *>(this)->Convert_To(static_cast<InfantryTypeClass const *>(to));
+			break;
+		case RTTI_AIRCRAFT:
+			converted = static_cast<AircraftClass *>(this)->Convert_To(static_cast<AircraftTypeClass const *>(to));
+			break;
+		default:
+			break;
+	}
+	if (converted && experience != 0.0) {
+		Veterancy.Experience = std::max(0.0, Veterancy.Experience + experience);
+	}
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Take_Damage -- Records damage assessed to this object.                       *
  *                                                                                             *
@@ -7526,10 +8053,40 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	};
 
+	if (Rule->IsCombatAlert && damage > 1) {
+		Raise_Combat_Alert(warhead, source, sourcehouse);
+	}
+
+	// A Phobos shield takes its share of an unforced hit first; a hit it takes whole is not raised to one point.
+	bool shield_took_all = false;
+	if (!forced && Shield.Type() != nullptr) {
+		Shield.Apply_Warhead(this, warhead);
+		int const hit = damage;
+		damage = Shield.Absorb(this, damage, distance, warhead, source, sourcehouse, shield_took_all);
+		Shield.Note_Hit(this, hit, damage, warhead);
+		negative = damage < 0;
+	}
+
 	bool effects_apply = false;
-	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply)) {
+	if (Apply_Damage_Modifiers(damage, distance, warhead, source, forced, negative, sourcehouse, effects_apply, shield_took_all)) {
 		trace("refused");
 		return(RESULT_NONE);
+	}
+
+	// Under Ares rules a Culling warhead on any weapon kills a victim already below its firer's threshold, when the hit
+	// would hurt it. A squid's grapple culls on its own, so its hits are left alone here.
+	if (!negative && damage > 0 && warhead != NULL && warhead->IsCulling && source != NULL && source != ParasiteEatingMe && Are_Ares_Rules() && !TClass->IsImmune) {
+		if (Modify_Damage(damage, warhead, TClass->Armor, distance) > 0 && Is_Culled_By(warhead, source)) {
+			damage = Strength;
+			forced = true;
+		}
+	}
+
+	// A Phobos Unkillable effect leaves an object that the hit would kill with 1 point of strength and takes the hit away.
+	if (!negative && damage != 0 && Strength > 0 && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable)
+		&& (forced ? damage : Modify_Damage(damage, warhead, TClass->Armor, distance)) >= Strength) {
+		Strength = 1;
+		damage = 0;
 	}
 
 	/*
@@ -7545,6 +8102,12 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	ResultType result = (ResultType)ObjectClass::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
 	trace("taken");
+
+	if (!negative && damage > 0 && result != RESULT_ALREADY_DESTROYED) {
+		HouseClass const * const attacker = sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL);
+		AttachedEffects.Phobos.Reflect(this, damage, warhead, source, attacker);
+		AttachedEffects.Phobos.Note_Damaged(this, attacker);
+	}
 
 	// A damaging hit holds back self healing for the type's SelfHealing.CombatDelay frames (Ares). Healing does not.
 	if (!negative && damage > 0 && TClass->SelfHealingCombatDelay > 0) {
@@ -7581,20 +8144,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	// A hit that hurts a disguised object strips its disguise, unless the disguise is permanent (TechnoClass::ReceiveDamage, 0x701900).
 	if (result != RESULT_NONE && result != RESULT_DESTROYED && TClass->IsCanDisguise && !TClass->IsPermaDisguise) {
-		if (DisguiseType != NULL) {
-			DisguiseType = NULL;
-			DisguiseHouse = NULL;
-			Mark(MARK_CHANGE);
-		}
-		// A DisguiseWhenStill vehicle's terrain look goes too (UnitClass::ClearDisguise, 0x746720), and it cannot take a
-		// new one for twice the damage in frames (InfantryBlinkTimer, 0x702012).
+		Clear_Disguise();
+		// A DisguiseWhenStill vehicle cannot take a new look for twice the damage in frames (InfantryBlinkTimer, 0x702012).
 		if (RTTI == RTTI_UNIT) {
-			UnitClass * unit = (UnitClass *)this;
-			if (unit->MirageType != NULL) {
-				unit->MirageType = NULL;
-				Mark(MARK_CHANGE);
-			}
-			unit->MirageBlockedUntil = Frame + std::max(damage, 0) * 2;
+			((UnitClass *)this)->MirageBlockedUntil = Frame + std::max(damage, 0) * 2;
 		}
 	}
 
@@ -7608,6 +8161,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	switch (result) {
 		case RESULT_DESTROYED:
+			AttachedEffects.Phobos.Destroyed(this);
 			Release_Dependents_On_Death(source);
 			Play_Death_Voices(warhead);
 
@@ -7640,17 +8194,23 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			 * Determine whether this object performs a violent collateral explosion on death.
 			 * Either the type is flagged exploding, or a veteran/elite has the explodes ability.
 			 */
-			if (!TClass->IsExploding && !Has_Ability(ABILITY_EXPLODES)) {
-				// A Suicide weapon as the current weapon sets off the death weapon without the cargo scatter (TechnoClass::ReceiveDamage, 0x701900, 0x7025F5).
-				WeaponTypeClass const * current = Get_Class_Weapon_Data(CurrentWeaponNumber)->Weapon;
-				if (current != NULL && current->IsSuicide) {
-					Fire_Death_Weapon();
-				}
-				break;
-			}
-
 			{
+				// A Suicide weapon as the current weapon also sets off the death weapon, without the cargo scatter (TechnoClass::ReceiveDamage, 0x701900, 0x7025F5).
+				bool const exploding = TClass->IsExploding || Has_Ability(ABILITY_EXPLODES);
+				WeaponTypeClass const * current = Get_Class_Weapon_Data(CurrentWeaponNumber)->Weapon;
+				if (!exploding && (current == NULL || !current->IsSuicide)) {
+					break;
+				}
+
+				// The passengers die first, credited to the attacker (TechnoClass::ReceiveDamage, 0x702603), unless
+				// Explodes.KillPassengers=no (Phobos).
+				if (PhobosRules::Set_Or(TClass->ExplodesKillPassengers, Rule->IsExplodesKillPassengers)) {
+					Kill_Cargo(source);
+				}
 				Fire_Death_Weapon();
+				if (!exploding) {
+					break;
+				}
 
 				/*
 				 * A destroyed harvester scatters its tiberium cargo into the surrounding cells.
@@ -7706,6 +8266,11 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			break;
 	}
 
+	// A destroyed object sets off its RevengeWeapon keys on the object that destroyed it (Phobos).
+	if (result == RESULT_DESTROYED) {
+		AttachedEffects.Phobos.Revenge(this, source, warhead);
+	}
+
 	// A destroyed object sets off the Ivan bomb it carries, whatever else its death did (TechnoClass::ReceiveDamage, 0x701900).
 	if (result == RESULT_DESTROYED) {
 		Detonate_Bomb();
@@ -7721,7 +8286,12 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				IsTickedOff = true;
 			}
 		}
-		Do_Shimmer();
+		// DecloakDamagedTargets=no (Phobos) leaves the cloak alone.
+		if (warhead == NULL || warhead->Is_Decloaking_Damaged_Targets()) {
+			Do_Shimmer();
+		} else if (Cloak == CLOAKED || Cloak == CLOAKING) {
+			AUTOTEST_LOG("cloak kept %s hit by %s\n", TClass->Name(), warhead->Name());
+		}
 
 		if (HealthRatio > Rule->ConditionYellow) {
 			if (ParticleSystems[3] != NULL) {
@@ -7732,9 +8302,16 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				DynamicVectorClass<ParticleSystemTypeClass const *> systems;
 				systems.Set_Growth_Step(10);
 
-				for (int index = TClass->DamageParticleSystems.Count() - 1; index >= 0; index--) {
-					if (TClass->DamageParticleSystems[index]->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
-						systems.Add(TClass->DamageParticleSystems[index]);
+				if (TClass->DamageSmokeParticleSystems.Count() > 0) {
+					// DamageSmokeParticleSystems (Ares) replaces the Smoke systems of DamageParticleSystems.
+					for (int index = TClass->DamageSmokeParticleSystems.Count() - 1; index >= 0; index--) {
+						systems.Add(TClass->DamageSmokeParticleSystems[index]);
+					}
+				} else {
+					for (int index = TClass->DamageParticleSystems.Count() - 1; index >= 0; index--) {
+						if (TClass->DamageParticleSystems[index]->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
+							systems.Add(TClass->DamageParticleSystems[index]);
+						}
 					}
 				}
 
@@ -7880,11 +8457,9 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 		double credit_modifier = 1.0;
 		TechnoClass * airstrike_caller = NULL;
 		if (killer->RTTI == RTTI_AIRCRAFT) {
-			for (int index = 0; index < Technos.Count() && airstrike_caller == NULL; index++) {
-				TechnoClass * caller = Technos[index];
-				if (caller->TClass->IsExperienceFromAirstrike && caller->IsActive && std::find(caller->AirstrikePlanes.begin(), caller->AirstrikePlanes.end(), killer) != caller->AirstrikePlanes.end()) {
-					airstrike_caller = caller;
-				}
+			TechnoClass * caller = static_cast<AircraftClass *>(killer)->Airstrike_Caller();
+			if (caller != NULL && caller->TClass->IsExperienceFromAirstrike && caller->IsActive) {
+				airstrike_caller = caller;
 			}
 		}
 		if (airstrike_caller != NULL && airstrike_caller->TClass->IsTrainable) {
@@ -8878,7 +9453,7 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 			UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, drawrect);
 		}
 
-		brightness = Apparent_Brightness(brightness);
+		brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 
 		switch (visual) {
 			case VISUAL_NORMAL:
@@ -9000,7 +9575,7 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 		flags = ShapeFlags_Type(flags|SHAPE_NOTRANS);
 	}
 
-	brightness = Apparent_Brightness(brightness);
+	brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 
 	/*
 	 * An airborne object, such as an aircraft or a flying Kirov, records the area its body covers so
@@ -9417,8 +9992,13 @@ void TechnoClass::Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weap
 	BombPlantFrame = Frame;
 	BombWeapon = weapon;
 	BombDetonateFrame = Frame + Bomb_Delay();
+	IsDeathBomb = weapon != NULL && (House->Is_Ally(BombHouse) ? weapon->IsIvanDeathBombOnAllies : weapon->IsIvanDeathBomb);
 	if (AutoTest_Active()) {
-		DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, goes off at frame %d\n", TClass->Name(), planter->TClass->Name(), weapon != NULL ? weapon->Name() : "no weapon", Frame, BombDetonateFrame);
+		if (IsDeathBomb) {
+			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, a death bomb\n", TClass->Name(), planter->TClass->Name(), weapon->Name(), Frame);
+		} else {
+			DebugString("AUTOTEST bomb planted on %s by %s with %s at frame %d, goes off at frame %d\n", TClass->Name(), planter->TClass->Name(), weapon != NULL ? weapon->Name() : "no weapon", Frame, BombDetonateFrame);
+		}
 	}
 	if (BombHouse->Is_Player_Control()) {
 		int const sound = weapon != NULL && weapon->IvanAttachSound != WeaponTypeClass::IVAN_SOUND_UNSET ? weapon->IvanAttachSound : Rule->BombAttachSound;
@@ -9437,10 +10017,14 @@ int TechnoClass::Bomb_Delay(void) const
 
 
 /// <summary>
-/// Can the player set off the bomb on this object by hand: the planting weapon's IvanBomb.CanDetonateTimeBomb, or CanDetonateTimeBomb?
+/// Can the player set off the bomb on this object by hand: the planting weapon's IvanBomb.CanDetonateTimeBomb, or
+/// CanDetonateTimeBomb, and for a death bomb IvanBomb.CanDetonateDeathBomb or CanDetonateDeathBomb (TechnoClass::MouseOverObject, 0x6FFEC0)?
 /// </summary>
 bool TechnoClass::Can_Detonate_Bomb(void) const
 {
+	if (IsDeathBomb) {
+		return(BombWeapon != NULL && BombWeapon->IvanCanDetonateDeathBomb >= 0 ? BombWeapon->IvanCanDetonateDeathBomb != 0 : Rule->IsCanDetonateDeathBomb);
+	}
 	return(BombWeapon != NULL && BombWeapon->IvanCanDetonateTimeBomb >= 0 ? BombWeapon->IvanCanDetonateTimeBomb != 0 : Rule->IsCanDetonateTimeBomb);
 }
 
@@ -9491,6 +10075,7 @@ void TechnoClass::Disarm_Bomb(void)
 	BombHouse = NULL;
 	BombWeapon = NULL;
 	BombDetonateFrame = -1;
+	IsDeathBomb = false;
 	BombSound.Stop();
 	BombSound.Clear();
 }
@@ -9769,6 +10354,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		}
 		DiskLaser.Detach(target);
 		AttachedEffects.Detach(target);
+		Shield.Detach(target);
 		if (std::erase(AirstrikePlanes, (AircraftClass *)target) != 0 && AirstrikePlanes.empty()) {
 			Start_Airstrike_Recharge();
 		}
@@ -9777,6 +10363,9 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 				Abort_Airstrike(false);
 			}
 			Clear_Airstrike_Designation();
+		}
+		if (AirstrikeTarget == target) {
+			AirstrikeTarget = NULL;
 		}
 		if (AirstrikeMarkedBy == target) {
 			AirstrikeMarkedBy = NULL;
@@ -9859,7 +10448,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 	if (TarCom == target && clear_target && (all || target->Owner_HouseClass() != House)) {
 		Shorten_Targeting_Delay();
 		Assign_Target(NULL);
-		if (Has_Suspended_Mission()) {
+		if (Has_Suspended_Mission() && !ObjectTeardown::Is_Active()) {
 			Restore_Mission();
 			if (RTTI == RTTI_AIRCRAFT && CurrentMission == MISSION_PATROL) {
 				Status = 0;
@@ -9914,10 +10503,22 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
  *=============================================================================================*/
 void TechnoClass::Kill_Cargo(TechnoClass * source)
 {
-	while (Cargo.Is_Something_Attached()) {
-		Cargo.Attached_Object()->Remove_From_Team();
-		FootClass * foot = Cargo.Detach_Object();
+	Kill_All_In(Cargo, source);
+}
+
+
+/// <summary>
+/// Destroys every object in the hold and their own cargo, crediting the kills to source.
+/// </summary>
+void TechnoClass::Kill_All_In(CargoClass & cargo, TechnoClass * source)
+{
+	while (cargo.Is_Something_Attached()) {
+		cargo.Attached_Object()->Remove_From_Team();
+		FootClass * foot = cargo.Detach_Object();
 		if (foot != NULL) {
+			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+				DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
+			}
 			foot->Kill_Cargo(foot);
 			foot->Record_The_Kill(source);
 			foot->Delete_Me();
@@ -10509,7 +11110,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	int which = What_Weapon_Should_I_Use((AbstractClass *)source);
 	WeaponDataStruct const * wdata = Get_Class_Weapon_Data(which);
 	if (wdata->Weapon->WarheadPtr != NULL &&
-		!wdata->Weapon->WarheadPtr->Can_Retaliate(source->TClass->Armor)) {
+		!wdata->Weapon->WarheadPtr->Can_Retaliate(source->Targeting_Armor(wdata->Weapon->WarheadPtr))) {
 			return(false);
 	}
 
@@ -10556,7 +11157,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	**	if it is currently attacking the greater threat.
 	*/
 	if (!House->Is_Human_Player() && TarCom != NULL && TarCom->As_ObjectClass() != NULL
-			&& Target_Threat((TechnoClass *)TarCom) > Target_Threat((TechnoClass *)source)) {
+			&& Target_Threat(TarCom->As_ObjectClass()) > Target_Threat((TechnoClass *)source)) {
 		return(false);
 	}
 
@@ -11039,10 +11640,14 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 
 
 // Restarts the targeting timer, then takes the estimate-enabled target scan for an object without a target
-// (TechnoClass::TargetAndEstimateDamage, 0x709820).
+// (TechnoClass::TargetAndEstimateDamage, 0x709820). An attack-move targeting delay (Phobos) replaces the timer's delay
+// during an attack-move.
 bool TechnoClass::Target_And_Estimate_Damage(Coord const & coord, ThreatType threat)
 {
-	int const delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
+	int delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
+	if (Is_Attack_Moving() && Attack_Move_Targeting_Delay() >= 0) {
+		delay = Attack_Move_Targeting_Delay();
+	}
 	TargetingTimer = delay + Random_Pick(0, 2);
 
 	// A target the on-the-move scan chose is given up when the weapon cannot fire at it or reach it. A carrier
@@ -11102,13 +11707,10 @@ bool TechnoClass::Can_Opportunity_Fire(void)
 		return(false);
 	}
 	// A BalloonHover soldier that has flown to its destination hovers on its move order, and scans from there whether or
-	// not its type has OpportunityFire (gamemd 0x709290 tests that its destination is the cell it is over). A Rocketeer
+	// not its type has OpportunityFire once its destination is the cell it is over (gamemd 0x709290). A Rocketeer
 	// idles this way; a Kirov or Siege Chopper takes the same test in gamemd, but we keep them on their move order.
-	if (Mission == MISSION_MOVE && RTTI == RTTI_INFANTRY && TClass->IsBalloonHover) {
-		FootClass const * foot = static_cast<FootClass const *>(this);
-		if (foot->NavCom == NULL && foot->Locomotion != NULL && foot->Locomotion->Is_Moving() && !foot->Locomotion->Is_Moving_Now()) {
-			return(true);
-		}
+	if (Mission == MISSION_MOVE && RTTI == RTTI_INFANTRY && TClass->IsBalloonHover && static_cast<FootClass const *>(this)->NavCom == &Map[Get_Cell()]) {
+		return(true);
 	}
 	if (Mission == MISSION_GUARD) {
 		if (!TClass->IsCanPassiveAquireGuard) {
@@ -11367,8 +11969,11 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 	ShapeSet const * pips2 = (ShapeSet const *)Class_Of()->Pip2Shapes;
 
 	// A structure on the Tiberium scale, a refinery or a silo, shows no pips and no group number
-	// (TechnoClass::DrawPipScalePips, 0x709A90).
+	// (TechnoClass::DrawPipScalePips, 0x709A90). Under Ares rules one that stores ore shows how full it is.
 	if (RTTI == RTTI_BUILDING && TClass->PipScale == PIPSCALE_TIBERIUM) {
+		if (((BuildingClass const *)this)->Shows_Storage_Pips()) {
+			Draw_Tiberium_Pips(xy, offset, pip_shapes, rect);
+		}
 		return;
 	}
 
@@ -11483,10 +12088,11 @@ void TechnoClass::Draw_Passenger_Pips(Point2D const & xy, Point2D const & offset
 	int const count = std::max(Class_Of()->Max_Pips(), 0);
 	std::vector<int> slots(count, PIP_EMPTY);
 	bool const absorber = RTTI == RTTI_BUILDING && ((BuildingClass const *)this)->Class->Is_Absorber();
+	CargoClass const & held = absorber ? ((BuildingClass const *)this)->Held_Cargo() : Cargo;
 
-	ObjectClass const * object = Cargo.Attached_Object();
-	int last = absorber ? 0 : Cargo.Total_Size() - 1;
-	for (int passengers = 0; object != NULL && passengers < Cargo.How_Many(); passengers++, object = object->Next) {
+	ObjectClass const * object = held.Attached_Object();
+	int last = absorber ? 0 : held.Total_Size() - 1;
+	for (int passengers = 0; object != NULL && passengers < held.How_Many(); passengers++, object = object->Next) {
 		int const shape = object->RTTI == RTTI_INFANTRY ? (int)((InfantryClass const *)object)->Class->Pip : (object->RTTI == RTTI_UNIT ? 5 : 1);
 		if (absorber) {
 			if (last < count) slots[last] = object->RTTI == RTTI_INFANTRY ? shape : (object->RTTI == RTTI_UNIT ? 4 : 1);
@@ -11545,7 +12151,7 @@ void TechnoClass::Draw_Mind_Control_Pips(Point2D const & xy, Point2D const & off
 {
 	if (CaptureManager) {
 		int const count = CaptureManager->Max_Nodes();
-		int const held = CaptureManager->Controlled_Count();
+		int const held = CaptureManager->Used_Slots();
 		for (int index = 0; index < count; index++) {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < held ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 		}
@@ -12156,7 +12762,7 @@ Coord TechnoClass::Predict_Target_Coord(void) const
 				int distance = Distance(TarCom);
 				WeaponTypeClass const * weapon = PrimaryWeapon;
 				if (weapon != NULL) {
-					int travel = (distance / (weapon->MaxSpeed * 0.9) * speed);
+					int travel = (distance / (static_cast<int>(weapon->MaxSpeed) * 0.9) * speed);
 					double dir = unit->PrimaryFacing.Current().As_Radian();
 					coord.Y -= std::sin(dir) * travel;
 					coord.X += std::cos(dir) * travel;
@@ -12252,6 +12858,11 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AttackedTargets);
 	stream.Serialize(DiskLaser);
 	stream.Serialize(AttachedEffects);
+	stream.Serialize(Shield);
+	if (stream.Is_Loading() && (AttachedEffects.Count() > 0 || !AttachedEffects.Phobos.Is_Empty() || Shield.Has_Idle_Anim())) {
+		Track_Anim_Holder(this);
+	}
+	stream.Serialize(PassengerDeletion);
 	stream.Serialize(LocomotorTarget);
 	stream.Serialize(LocomotorSource);
 	stream.Serialize(DirectRockerLinkedUnit);
@@ -12265,12 +12876,17 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AirstrikePlanes);
 	stream.Serialize(AirstrikeMarkedBy);
 	stream.Serialize(AirstrikeMarkedTarget);
+	stream.Serialize(AirstrikeTarget);
 	stream.Serialize(AirstrikeMarkTimer);
 	stream.Serialize(AirstrikeTintTimer);
 	stream.Serialize(AirstrikeTintStage);
 	stream.Serialize(DrainTarget);
 	stream.Serialize(DrainingMe);
 	stream.Serialize(DrainAnim);
+	if (stream.Is_Loading()) {
+		DrainsExist = true;
+		AirstrikesExist = true;
+	}
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);
 	stream.Serialize(ChargeTurretDelay);
@@ -12293,6 +12909,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BombHouse);
 	stream.Serialize(BombPlantFrame);
 	stream.Serialize(BombDetonateFrame);
+	stream.Serialize(IsDeathBomb);
 	stream.Serialize(BombWeapon);
 	stream.Serialize(IsBerzerk);
 	stream.Serialize(BerzerkDuration);
@@ -12320,6 +12937,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RockingSidewaysPerFrame);
 	stream.Serialize(RockingForwardsPerFrame);
 	stream.Serialize(EnteredByInfType);
+	stream.Serialize(PilotsKilled);
 	stream.Serialize(Storage);
 	stream.Serialize(Door);
 	stream.Serialize(BarrelPitch);
@@ -12330,6 +12948,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SprayIndex);
 	stream.Serialize(IsBurstResetPending);
 	stream.Serialize(BurstResetTimer);
+	stream.Serialize(AutoDeathFrame);
+	stream.Serialize(IsAutoDeathPending);
+	stream.Serialize(IsAutoDeathTracked);
+	stream.Serialize(IsPermaDisguiseRemoved);
 	stream.Serialize(TargetingLaserTimer);
 	stream.Serialize(SoundRandomSeed);
 	stream.Serialize(SinkingYOffset);
@@ -12384,6 +13006,8 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
 	crc(ArmorBias);
 	crc(FirepowerBias);
 	AttachedEffects.Compute_CRC(crc);
+	Shield.Compute_CRC(crc);
+	PassengerDeletion.Compute_CRC(crc);
 	crc((int)IdleTimer);
 	crc((int)TargetingTimer);
 	SpiedBy.Compute_CRC(crc);
@@ -12453,6 +13077,10 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
  *=============================================================================================*/
 bool TechnoClass::Is_Allowed_To_Recloak(void) const
 {
+	// A Phobos ForceDecloak effect keeps the object from cloaking while it lasts.
+	if (AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsForceDecloak)) {
+		return(false);
+	}
 	if (IsCloakable || AttachedEffects.Is_Cloakable()) {
 		return(true);
 	}
@@ -12664,7 +13292,7 @@ void TechnoClass::Plot_On_Radar(void) const
 /// already worked it out.</param>
 /// <returns>Returns with the threat score. A target with no type at all scores zero, and
 /// every real target scores above that.</returns>
-double TechnoClass::Target_Threat(TechnoClass * target, Coord const & firing_coord, std::optional<int> known_weapon_index) const
+double TechnoClass::Target_Threat(ObjectClass * target, Coord const & firing_coord, std::optional<int> known_weapon_index) const
 {
 	double target_effectiveness_coefficient;
 	double target_special_threat_coefficient;
@@ -12698,28 +13326,32 @@ double TechnoClass::Target_Threat(TechnoClass * target, Coord const & firing_coo
 	RTTIType target_rtti = target->RTTI;
 
 	if (target_rtti == RTTI_BUILDING || target_rtti == RTTI_INFANTRY || target_rtti == RTTI_UNIT || target_rtti == RTTI_AIRCRAFT) {
-		if (target != NULL) {
-			int target_weapon_index = target->What_Weapon_Should_I_Use((AbstractClass *)this);
-			WeaponTypeClass const * target_weapon = target->Get_Class_Weapon_Data(target_weapon_index)->Weapon;
+		TechnoClass const * techno = (TechnoClass const *)target;
+		if (techno != NULL) {
+			int target_weapon_index = techno->What_Weapon_Should_I_Use((AbstractClass *)this);
+			WeaponTypeClass const * target_weapon = techno->Get_Class_Weapon_Data(target_weapon_index)->Weapon;
 			WarheadTypeClass const * target_warhead = target_weapon != NULL ? target_weapon->WarheadPtr : NULL;
 			if (target_warhead != NULL) {
-				if (target->TarCom == (AbstractClass *)this) {
+				if (techno->TarCom == (AbstractClass *)this) {
 					threat = -target_effectiveness_coefficient * target_warhead->Versus(ttype->Armor);
 				} else {
 					threat = target_effectiveness_coefficient * target_warhead->Versus(ttype->Armor);
 				}
 			}
 
-			threat += target_special_threat_coefficient * target->TClass->SpecialThreatValue;
+			threat += target_special_threat_coefficient * techno->TClass->SpecialThreatValue;
 
-			if (House->Enemy != HOUSE_NONE && House->Enemy == target->House->HeapID) {
+			if (House->Enemy != HOUSE_NONE && House->Enemy == techno->House->HeapID) {
 				threat += Rule->EnemyHouseThreatBonus;
 			}
 		}
 	}
 
 	if (my_weapon && my_weapon->WarheadPtr) {
-		threat += my_effectiveness_coefficient * my_weapon->WarheadPtr->Versus(target->Class_Of()->Armor);
+		// A target that is not a techno, such as a tree, has its type's armor (TechnoClass::ThreatCoeffients, 0x70CD10).
+		TechnoClass const * techno = target->As_TechnoClass();
+		ArmorType const armor = techno != NULL ? techno->Targeting_Armor(my_weapon->WarheadPtr) : target->Class_Of()->Armor;
+		threat += my_effectiveness_coefficient * my_weapon->WarheadPtr->Versus(armor);
 	}
 
 	threat += target->HealthRatio * target_strength_coefficient;
@@ -12780,6 +13412,22 @@ bool TechnoClass::Is_Immune_To_Radiation(void) const
 
 
 /// <summary>
+/// Whether Ares tiberium damage spares this object: its type's TiberiumProof, which is yes by default for all but infantry,
+/// or the TIBERIUM_PROOF veteran ability.
+/// </summary>
+bool TechnoClass::Is_Tiberium_Proof(void) const
+{
+	if (Has_Ability(ABILITY_TIBERIUM_PROOF)) {
+		return(true);
+	}
+	if (TClass->TiberiumProof >= 0) {
+		return(TClass->TiberiumProof != 0);
+	}
+	return(RTTI != RTTI_INFANTRY);
+}
+
+
+/// <summary>
 /// Can temporal weapons warp this object? A veteran ability (Ares UNWARPABLE) works as Warpable=no.
 /// </summary>
 bool TechnoClass::Is_Warpable(void) const
@@ -12815,6 +13463,19 @@ bool TechnoClass::Is_Immune_To_Psionic_Weapons(void) const
 bool TechnoClass::Is_Immune_To_Psionics(void) const
 {
 	return(TClass->IsImmuneToPsionics || Has_Ability(ABILITY_PSIONICS_IMMUNE));
+}
+
+
+/// <summary>
+/// Is this object out of reach of Psychedelic=yes warheads? A type's ImmuneToBerserk decides when set; otherwise
+/// the object is immune exactly when it is immune to psionics (Ares).
+/// </summary>
+bool TechnoClass::Is_Immune_To_Berserk(void) const
+{
+	if (TClass->IsImmuneToBerserkSet) {
+		return(TClass->IsImmuneToBerserk);
+	}
+	return(Is_Immune_To_Psionics());
 }
 
 
@@ -12996,6 +13657,12 @@ ConvertClass * TechnoClass::Effect_Converter(ColorScheme * scheme) const
 	} else if (RTTI == RTTI_INFANTRY && IsBerzerk) {
 		add_entry(Rule->BerserkColor);
 	}
+
+	// The Phobos tint of a shield or an attached effect applies to every kind of object.
+	PhobosRules::TintAmount const phobos = Phobos_Tint(this);
+	red += phobos.Red;
+	green += phobos.Green;
+	blue += phobos.Blue;
 
 	red = std::min(red, 255);
 	green = std::min(green, 255);
@@ -13383,10 +14050,6 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 		if (IsInLimbo) {
 			return(false);
 		}
-		if (ttype->IsRadarVisible && !(Map.Is_Shrouded(Get_Coord()) && MainWindow)) {
-			return(true);
-		}
-
 		if (House->Is_Player_Control()) {
 			return(DiscoveredBy[PlayerPtr]);
 		}
@@ -13415,6 +14078,33 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Shows the credits a drainer just took from this structure as floating text, as the drainer's DrainMoneyDisplay keys
+/// say: over the drainer, and with OnTarget over this structure, either with the drainer's houses and offset or with the
+/// structure's DisplayIncome houses and offset.
+/// </summary>
+void TechnoClass::Show_Drain_Money(int amount) const
+{
+	TechnoClass const * const drainer = DrainingMe;
+	TechnoTypeClass const * const type = drainer->TClass;
+	unsigned const houses = type->DrainMoneyDisplay.Allowed_Houses(Rule->DrainMoneyDisplay.Allowed_Houses(PhobosRules::HOUSE_ALL));
+	if (type->DrainMoneyDisplay.Shown(Rule->DrainMoneyDisplay.Shown(false))) {
+		Add_Flying_Money(amount, drainer, drainer->House, houses, drainer->Center_Coord(), type->DrainMoneyDisplay.Offset());
+	}
+	bool const on_target = type->DrainMoneyDisplayOnTarget < 0 ? Rule->IsDrainMoneyDisplayOnTarget : type->DrainMoneyDisplayOnTarget != 0;
+	if (!on_target) {
+		return;
+	}
+	bool const use_income = type->DrainMoneyDisplayOnTargetUseDisplayIncome < 0 ? Rule->IsDrainMoneyDisplayOnTargetUseDisplayIncome : type->DrainMoneyDisplayOnTargetUseDisplayIncome != 0;
+	if (!use_income) {
+		Add_Flying_Money(-amount, this, drainer->House, houses, Center_Coord(), type->DrainMoneyDisplay.Offset());
+	} else if (RTTI == RTTI_BUILDING) {
+		FlyingMoneyKeys const & income = static_cast<BuildingClass const *>(this)->Class->DisplayIncome;
+		Add_Flying_Money(-amount, this, House, income.Allowed_Houses(Rule->DisplayIncome.Allowed_Houses(PhobosRules::HOUSE_ALL)), Center_Coord(), income.Offset());
+	}
 }
 
 
@@ -13626,6 +14316,14 @@ bool TechnoClass::Enter_Object_Nearby(void)
 			TechnoClass * techno = NearbyObject->As_TechnoClass();
 			if (techno != NULL) {
 				if (Transmit_Message(RADIO_HELLO, techno) == RADIO_ROGER) {
+					// A transport or structure that cannot take this passenger releases it at once, where it stands, as gamemd's queue check does (0x70D7E0).
+					if (Transmit_Message(RADIO_CAN_LOAD, techno) != RADIO_ROGER) {
+						MissionQueue = MISSION_NONE;
+						Assign_Destination(NULL);
+						NearbyObject = NULL;
+						Transmit_Message(RADIO_OVER_OUT, techno);
+						return(true);
+					}
 					Assign_Mission(MISSION_ENTER);
 					Assign_Destination(techno);
 					NearbyObject = NULL;
@@ -13687,6 +14385,27 @@ void TechnoClass::Scatter_Incoming_Infantry(void) const
 }
 
 
+// Plays the line for an object the local player has just detected, when the rules are Ares rules. The line is
+// EVA_CloakedUnitDetected or EVA_SubterraneanUnitDetected; stock evamd.ini has neither, so nothing is said without a mod's entry.
+// A kind of line waits for its [AudioVisual] speak delay after it plays. The frames are local to this machine and never saved.
+static void Announce_Detected(DetectedType detected)
+{
+	if (!Are_Ares_Rules()) {
+		return;
+	}
+	bool const underground = detected == DETECTED_SUBTERRANEAN;
+	double const minutes = underground ? Rule->SubterraneanSpeakDelay : Rule->StealthSpeakDelay;
+	static int lastspoken[2] = {-1, -1};
+	int & last = lastspoken[underground ? 1 : 0];
+	// A frame count that has gone backwards belongs to an earlier game.
+	if (last >= 0 && last <= Frame && Frame - last < Options.Normalize_Delay(int(TICKS_PER_MINUTE * minutes))) {
+		return;
+	}
+	last = Frame;
+	Speak_Eva(underground ? "EVA_SubterraneanUnitDetected" : "EVA_CloakedUnitDetected");
+}
+
+
 /// <summary>
 /// Keeps this object's blip in the right place on the radar.
 /// This routine is called as the object moves about. It works out where the object now
@@ -13716,9 +14435,12 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 
 	if (detected != DETECTED_NONE) {
 		// Gamemd raises this for any sensed object, whoever owns it; only a foot object inside a tube is skipped.
-		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7).
-		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST)) {
-			Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell());
+		// Gamemd plays no announcer line for a detection (TechnoClass::RadarTrackingUpdate, 0x70DAD7); Ares rules add one.
+		// SensorArray.Warn=no (Ares) keeps the event off, though the object still shows.
+		if (visible && (!Is_Foot() || ((FootClass *)this)->CurrentTube < TUBE_FIRST) && (TClass->IsSensorWarn || !Are_Ares_Rules())) {
+			if (Submit_Radar_Event(RADAREVENT_ENEMY_SENSED, Get_Coord().As_Cell())) {
+				Announce_Detected(detected);
+			}
 		}
 	}
 
@@ -13788,6 +14510,27 @@ void TechnoClass::Set_Talker(TechnoClass * techno, TalkType bubble)
 		TalkBubbleType = TALK_NONE;
 		TalkBubbleOwner = NULL;
 		TalkBubbleTimer = 0;
+	}
+}
+
+
+/// <summary>
+/// Drops the object's disguise, and a DisguiseWhenStill vehicle's terrain look (UnitClass::ClearDisguise, 0x746720).
+/// A vehicle takes a new terrain look once it stands still again.
+/// </summary>
+void TechnoClass::Clear_Disguise(void)
+{
+	if (DisguiseType != NULL) {
+		DisguiseType = NULL;
+		DisguiseHouse = NULL;
+		Mark(MARK_CHANGE);
+	}
+	if (RTTI == RTTI_UNIT) {
+		UnitClass * unit = (UnitClass *)this;
+		if (unit->MirageType != NULL) {
+			unit->MirageType = NULL;
+			Mark(MARK_CHANGE);
+		}
 	}
 }
 
@@ -13876,12 +14619,39 @@ void TechnoClass::Fire_Death_Weapon(void)
 	}
 
 	DebugString("Death weapon: %s sets off %s for %d at %d,%d\n", TClass->Name(), weapon->Name(), damage, Get_Cell().X, Get_Cell().Y);
-	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, this, damage, weapon->WarheadPtr, 0, weapon->IsBright);
+	Detonate_Weapon_On_Self(weapon, damage);
+}
+
+
+void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage)
+{
+	Detonate_Weapon_On_Self(weapon, damage, this, House);
+}
+
+
+void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house)
+{
+	if (weapon == NULL || weapon->Bullet == NULL) {
+		return;
+	}
+	BulletClass * bullet = Create_Bullet(weapon->Bullet, this, firer, damage, weapon->WarheadPtr, 0, weapon->IsBright);
 	if (bullet != NULL) {
 		bullet->Weapon = weapon;
+		if (firer == NULL) {
+			bullet->CreditedHouse = house;
+		}
 		bullet->Detonate(Center_Coord());
 		delete bullet;
 	}
+}
+
+
+ArmorType TechnoClass::Targeting_Armor(WarheadTypeClass const * warhead) const
+{
+	if (Shield.Is_Active() && !Shield.Is_Penetrated_By(warhead)) {
+		return(Shield.Armor_On(TClass));
+	}
+	return(TClass->Armor);
 }
 
 
@@ -13909,6 +14679,7 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 	if (target == NULL) {
 		return;
 	}
+	DrainsExist = true;
 	target->DrainingMe = this;
 	DrainTarget = target;
 	target->House->RecalcPower = true;

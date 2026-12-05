@@ -100,6 +100,7 @@
 #include "airctype.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
 #include "bullet.h"
@@ -136,9 +137,11 @@
 #include "_voxel.h"
 #include "unittype.h"
 #include "waypoint.h"
+#include "voxelcachekey.h"
 #include "weapon.h"
 
 #include <algorithm>
+#include <cmath>
 
 
 char const * const AircraftClass::INI_NAME = "Aircraft";
@@ -276,6 +279,7 @@ void AircraftClass::Init(void)
 		Ammo = Class->Initial_Ammo();
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 	}
 
 	if (House != NULL) {
@@ -472,7 +476,10 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		if (key != -1) {
 			// The locomotor's key leaves out the airborne state that decides the tilt, and the body frame.
 			bool const airborne = HeightAGL > 0 || Class->IsDropship;
-			key = body_frame < 32 ? (body_frame | (key << 5) | (airborne ? 1 << 13 : 0)) : -1;
+			key = Voxel_Frame_Cache_Key(key, body_frame);
+			if (key != -1 && airborne) {
+				key |= 1 << 13;
+			}
 		}
 		Draw_Voxel(Class->Voxel, body_frame, key, &Class->VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL);
 	}
@@ -684,6 +691,11 @@ void AircraftClass::AI(void)
 	**	destroyed, then detect this and bail from this AI routine early.
 	*/
 	BASECLASS::AI();
+	if (!IsActive) {
+		return;
+	}
+
+	Update_Without_Dock();
 	if (!IsActive) {
 		return;
 	}
@@ -1332,6 +1344,13 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 				Advance_Waypoint_Path();
 			}
 
+			if (Smooth_Moving_Arrived()) {
+				if (MissionQueue != MISSION_GUARD_AREA) {
+					Enter_Idle_Mode();
+				}
+				return(1);
+			}
+
 			if (Locomotion->Is_Moving()) {
 				if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), false)) {
 					Status = VALIDATE_LZ;
@@ -1351,6 +1370,12 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 		**	Land on target.
 		*/
 		case LAND:
+			if (Smooth_Moving_Arrived()) {
+				if (MissionQueue != MISSION_GUARD_AREA) {
+					Enter_Idle_Mode();
+				}
+				return(1);
+			}
 			if (Locomotion->Is_Moving()) {
 				if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), true)) {
 					Status = VALIDATE_LZ;
@@ -1449,7 +1474,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 				House->Is_Ally(target) &&
 				(!target->Is_Techno() || target->Owner_HouseClass()->Is_Ally(this))
 				&& target->RTTI == RTTI_UNIT
-				&& ((UnitClass *)target)->Class->IsTotable) {
+				&& Can_Tote((UnitClass const *)target)) {
 				DebugString("Do_MISSION_MOVE_Carryall - VALIDATE_LZ - target != NULL\n");
 				if (Contact_With_Whom() != target) {
 					Transmit_Message(RADIO_OVER_OUT);
@@ -1685,6 +1710,12 @@ int AircraftClass::Do_MISSION_PATROL(void)
 }
 
 
+static bool Is_Flight_Plan_Mission(MissionType mission)
+{
+	return(mission == MISSION_RETREAT || mission == MISSION_PARADROP_APPROACH || mission == MISSION_PARADROP_OVERFLY || mission == MISSION_SPYPLANE_APPROACH || mission == MISSION_SPYPLANE_OVERFLY);
+}
+
+
 /***********************************************************************************************
  * AircraftClass::Enter_Idle_Mode -- Gives the aircraft an appropriate mission.                *
  *                                                                                             *
@@ -1712,8 +1743,8 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 		return(false);
 	}
 
-	// A paradrop or spy plane on its approach or overfly keeps that mission, and one with a queued approach starts it (AircraftClass::EnterIdleMode, 0x4176F0).
-	if (CurrentMission == MISSION_PARADROP_APPROACH || CurrentMission == MISSION_PARADROP_OVERFLY || CurrentMission == MISSION_SPYPLANE_APPROACH || CurrentMission == MISSION_SPYPLANE_OVERFLY) {
+	// A retreating, paradrop or spy plane keeps that mission unless it belongs to an airstrike, and one with a queued approach starts it (AircraftClass::EnterIdleMode, 0x4176F0).
+	if (Is_Flight_Plan_Mission(CurrentMission) && Airstrike_Caller() == NULL) {
 		return(false);
 	}
 	if (MissionQueue == MISSION_PARADROP_APPROACH || MissionQueue == MISSION_SPYPLANE_APPROACH) {
@@ -1837,8 +1868,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 								**	An aircraft that can only land at a docking structure has
 								**	nowhere to land and crashes.
 								*/
-								Crash(NULL);
-								return(false);
+								return(Circle_Without_Dock());
 							} else {
 								move_mission = MISSION_MOVE;
 								assign_move = true;
@@ -1869,8 +1899,7 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 		BuildingClass * building = Find_Dock_Building();
 		if (building == NULL) {
 			if (Class->IsAirportBound) {
-				Crash(NULL);
-				return(false);
+				return(Circle_Without_Dock());
 			}
 		} else {
 			Assign_Destination(building);
@@ -1916,6 +1945,60 @@ BuildingClass * AircraftClass::Find_Dock_Building(void)
 	BuildingClass * building = Find_Docking_Bay(Class->Dock, false, true);
 	DockNowHeadingTo = building;
 	return(building);
+}
+
+
+/// <summary>
+/// Fetches the object whose airstrike this plane flies in, or NULL when it is in none. A plane stays
+/// in its strike until it leaves the map or is destroyed, or until the caller is lost.
+/// </summary>
+TechnoClass * AircraftClass::Airstrike_Caller(void) const
+{
+	if (!AirstrikesExist) {
+		return(NULL);
+	}
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * caller = Technos[index];
+		if (std::find(caller->AirstrikePlanes.begin(), caller->AirstrikePlanes.end(), this) != caller->AirstrikePlanes.end()) {
+			return(caller);
+		}
+	}
+	return(NULL);
+}
+
+
+/// <summary>
+/// Whether this plane refuses the mission: a plane on the retreat, paradrop or spy-plane mission that is in no airstrike
+/// takes only another of those missions (AircraftClass::ForceMission 0x41B9F0, QueueMission 0x41BA90, Override_Mission 0x41BB30).
+/// </summary>
+bool AircraftClass::Refuses_Mission(MissionType mission) const
+{
+	return(Is_Flight_Plan_Mission(CurrentMission) && !Is_Flight_Plan_Mission(mission) && Airstrike_Caller() == NULL);
+}
+
+
+void AircraftClass::Assign_Mission(MissionType mission)
+{
+	if (!Refuses_Mission(mission)) {
+		BASECLASS::Assign_Mission(mission);
+	}
+}
+
+
+void AircraftClass::Set_Mission(MissionType mission)
+{
+	if (!Refuses_Mission(mission)) {
+		BASECLASS::Set_Mission(mission);
+	}
+}
+
+
+// A refused override also leaves the plane's target and destination unchanged.
+void AircraftClass::Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom)
+{
+	if (!Refuses_Mission(mission)) {
+		BASECLASS::Override_Mission(mission, tarcom, navcom);
+	}
 }
 
 
@@ -2038,10 +2121,37 @@ bool AircraftClass::Active_Click_With(ActionType action, Cell const & cell, bool
  *=============================================================================================*/
 void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * target, AbstractClass * destination)
 {
+	// An attack order stays an attack while the attack-move mode is in use; only a move order can become an attack-move.
+	if (mission == MISSION_MOVE) {
+		mission = Attack_Move_Order(mission, target, destination);
+	}
 	Order_Voice(mission, target);
 	TargetClass dest(destination);
 	TargetClass targ(target);
 	Queue_Mission(TargetClass(this), mission, targ, dest);
+}
+
+
+/// <summary>
+/// Whether this carryall may lift the vehicle: its Totable, its Carryall.Allowed, which under Ares rules refuses an
+/// Organic=yes or NonVehicle=yes vehicle when it is not written, and the carryall's Carryall.SizeLimit.
+/// </summary>
+bool AircraftClass::Can_Tote(UnitClass const * unit) const
+{
+	UnitTypeClass const * type = unit->Class;
+	if (!type->IsTotable) {
+		return(false);
+	}
+	if (Are_Ares_Rules() && unit->ParasiteEatingMe != NULL) {
+		return(false);
+	}
+	if (Class->CarryallSizeLimit >= 0 && type->Size > Class->CarryallSizeLimit) {
+		return(false);
+	}
+	if (type->CarryallAllowed >= 0) {
+		return(type->CarryallAllowed != 0);
+	}
+	return(!Are_Ares_Rules() || (!type->IsOrganic && !type->IsNonVehicle));
 }
 
 
@@ -2070,7 +2180,7 @@ ActionType AircraftClass::What_Action(ObjectClass const * target, bool disallow_
 		if (action == ACTION_SELECT || action == ACTION_NONE) {
 			if (House->Is_Ally(target)) {
 				if (!target->Is_Techno() || target->Owner_HouseClass()->Is_Ally(this)) {
-					if (!Cargo.Is_Something_Attached() && target->RTTI == RTTI_UNIT && ((UnitClass const *)target)->Class->IsTotable) {
+					if (!Cargo.Is_Something_Attached() && target->RTTI == RTTI_UNIT && Can_Tote((UnitClass const *)target)) {
 						action = ACTION_TOTE;
 					}
 				}
@@ -2174,6 +2284,227 @@ ActionType AircraftClass::What_Action(Cell const & cell, bool check_fog, bool di
 Dir256 AircraftClass::Pose_Dir(void) const
 {
 	return(Rule->PoseDir);
+}
+
+
+/// <summary>
+/// The radius of the circle this aircraft flies at full speed, in leptons: its speed divided by its turn rate in
+/// radians per frame. An aircraft that cannot turn has radius 0.
+/// </summary>
+int AircraftClass::Turning_Radius(void) const
+{
+	double const radians_per_frame = std::abs(PrimaryFacing.Rate()) * (2.0 * 3.14159265358979323846 / 65536.0);
+	return(radians_per_frame > 1e-10 ? (int)((double)(int)Class->MaxSpeed / radians_per_frame) : 0);
+}
+
+
+/// <summary>
+/// Has an airport-bound aircraft with SmoothMoving come within half its slowdown distance, or its turning radius if that
+/// is more, of its destination? It is then due to leave its move mission, to the next planned leg or to idle mode, so
+/// that it lines up on its dock. An aircraft in a team, a loaner or one that can land anywhere is never due.
+/// </summary>
+bool AircraftClass::Smooth_Moving_Arrived(void) const
+{
+	if (NavCom == NULL || Team != NULL || IsALoaner || !Class->IsAirportBound || !Class->Extended_Smooth_Moving()) {
+		return(false);
+	}
+	Coord const target = NavCom->Destination_Coord_For(this);
+	int const distance = (int)Point2D(Get_Coord()).Gamemd_Distance_To(Coord(target));
+	return(distance <= std::max(Class->SlowdownDistance / 2, Turning_Radius()));
+}
+
+
+/// <summary>
+/// Handles an airport-bound aircraft that has nowhere to land. With a non-negative ExtendedAircraftMissions.UnlandDamage
+/// it starts an area guard of a clear place instead of crashing, and circles there. Otherwise, and for a loaner, it crashes.
+/// </summary>
+/// <returns>Returns false, as the idle mode handler does after this.</returns>
+bool AircraftClass::Circle_Without_Dock(void)
+{
+	if (IsALoaner || Class->Unland_Damage() < 0) {
+		Crash(NULL);
+		return(false);
+	}
+	if (Team == NULL && (CurrentMission != MISSION_GUARD_AREA || ArchiveTarget == NULL)) {
+		AbstractClass * landing_zone = Good_LZ();
+		Assign_Destination(landing_zone);
+		ArchiveTarget = landing_zone;
+		Assign_Mission(MISSION_GUARD_AREA);
+	} else if (NavCom == NULL) {
+		Assign_Destination(Good_LZ());
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Keeps an airport-bound aircraft with ExtendedAircraftMissions from loitering: one on an area guard that has lost
+/// its target flies back after its guard range, looks for a dock, and one with a dock returns to it. An aircraft in the
+/// air with no dock takes ExtendedAircraftMissions.UnlandDamage every four frames, or crashes if that is negative.
+/// </summary>
+void AircraftClass::Update_Without_Dock(void)
+{
+	if (!IsActive || !Class->IsAirportBound || IsALoaner) {
+		return;
+	}
+
+	bool const extended = Class->Extended_Missions();
+	if (extended) {
+		if (ArchiveTarget != NULL && TarCom != NULL && !IsFiring && !IsLocked && Distance(ArchiveTarget) > (int)(Threat_Range(1) * 1.1)) {
+			Assign_Target(NULL);
+			Assign_Destination(ArchiveTarget);
+		}
+		Find_Dock_Building();
+	}
+
+	if (DockNowHeadingTo != NULL) {
+		if (extended && CurrentMission == MISSION_GUARD_AREA && Status != 0) {
+			ArchiveTarget = NULL;
+			Enter_Idle_Mode();
+		}
+	} else if (In_Air()) {
+		int damage = Class->Unland_Damage();
+		if (damage > 0) {
+			if (!extended && Find_Dock_Building() != NULL) {
+				return;
+			}
+			if (((Frame + Fetch_ID()) & 3) == 0) {
+				Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false);
+			}
+		} else if (damage < 0 && extended) {
+			Crash(NULL);
+		}
+	}
+}
+
+
+/// <summary>
+/// Sends a guarding aircraft with ExtendedAircraftMissions back to the area it was told to guard when it has one and
+/// still has ammunition.
+/// </summary>
+/// <returns>Returns true if the guard mission was replaced by an area guard.</returns>
+bool AircraftClass::Extended_Guard(void)
+{
+	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || Airstrike_Caller() != NULL || IsALoaner || ArchiveTarget == NULL || Ammo == 0) {
+		return(false);
+	}
+	Assign_Destination(ArchiveTarget);
+	Assign_Mission(MISSION_GUARD_AREA);
+	return(true);
+}
+
+
+/// <summary>
+/// Flies a circle round a point: steers for a spot off to one side of it, four times as far as the aircraft is from that
+/// spot so that it does not slow down, and locks the heading while it is still outside the turning circle.
+/// </summary>
+void AircraftClass::Hover_Over(Coord const & center)
+{
+	Coord const here = Get_Coord();
+	int const radius = Turning_Radius();
+	double const distance = std::max(1.0, (double)Point2D(center).Gamemd_Distance_To(Coord(here)));
+	double const ratio = (((Frame + Fetch_ID()) & 1) ? radius : -radius) / distance;
+	Coord destination;
+	destination.X = ((int)(center.X - ratio * (here.Y - center.Y)) - here.X) * 4 + here.X;
+	destination.Y = ((int)(center.Y + ratio * (here.X - center.X)) - here.Y) * 4 + here.Y;
+	destination.Z = center.Z;
+	Locomotion->Move_To(destination);
+	IsLocked = distance < radius;
+}
+
+
+/// <summary>
+/// The area guard of an aircraft with ExtendedAircraftMissions, at any height: with ammunition it hunts for a target near
+/// the place it guards and circles there while it finds none; without it, it goes back to a dock.
+/// </summary>
+/// <returns>Returns true if this handled the mission, and false for an aircraft that takes the normal area guard.</returns>
+bool AircraftClass::Extended_Area_Guard(void)
+{
+	if (!Class->Extended_Missions() || Team != NULL || !Is_Weapon_Equipped() || Airstrike_Caller() != NULL || IsALoaner) {
+		return(false);
+	}
+
+	auto enter_idle = [this]() -> bool {
+		if (Status != 0) {
+			return(false);
+		}
+		Enter_Idle_Mode();
+		if (DockNowHeadingTo != NULL) {
+			return(true);
+		}
+		Status = 1;
+		return(false);
+	};
+
+	if (ArchiveTarget != NULL) {
+		if (Ammo != 0) {
+			Coord const center = ArchiveTarget->Center_Coord();
+			if (TargetingTimer.Value() == 0 && Target_And_Estimate_Damage(center, THREAT_AREA)) {
+				if (Status != 0) {
+					ArchiveTarget = NULL;
+				}
+				Assign_Mission(MISSION_ATTACK);
+			} else {
+				if (Status == 0 && Find_Dock_Building() == NULL) {
+					Status = 1;
+				}
+				Hover_Over(center);
+			}
+		} else if (!enter_idle() && IsActive) {
+			Hover_Over(ArchiveTarget->Center_Coord());
+		}
+	} else if (NavCom == NULL) {
+		enter_idle();
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Is this aircraft flying to the structure it docks at, or to the aircraft carrier that launched it?
+/// </summary>
+bool AircraftClass::Is_Heading_To_Dock(void) const
+{
+	return(NavCom != NULL && (NavCom == DockNowHeadingTo || NavCom == SpawnOwner));
+}
+
+
+/// <summary>
+/// Gives the point a landing aircraft with RearApproach flies to first, so that it reaches its landing spot flying in
+/// its landing direction. An aircraft that is behind the landing spot flies straight in; one that is beside or ahead of
+/// it swings out to the side of the point behind the spot, by about the radius of its turning circle.
+/// </summary>
+/// <param name="destination">The place the aircraft flies to.</param>
+/// <returns>Returns with the point to steer to.</returns>
+Coord AircraftClass::Rear_Approach_Point(Coord const & destination)
+{
+	static const int step_x[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+	static const int step_y[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+
+	Coord const here = Get_Coord();
+	DirType const landing = DirType(FacingType(Landing_Direction()));
+	int const behind = (landing.As_Dir8() + 4) & 7;
+	int const toward = ::Direction(here, destination).As_Int() - landing.As_Int();
+	short const difference = (short)toward;
+	int const horizontal = (int)Point2D(here).Gamemd_Distance_To(Coord(destination));
+	int const cells = std::max(Class->SlowdownDistance / CELL_LEPTON, Turning_Radius() / 128);
+
+	int dx = step_x[behind] * CELL_LEPTON;
+	int dy = step_y[behind] * CELL_LEPTON;
+	if (std::abs((int)difference) >= 12288) {
+		int const side = (difference > 0 ? behind + 2 : behind - 2) & 7;
+		dx = (dx + step_x[side] * CELL_LEPTON) * cells;
+		dy = (dy + step_y[side] * CELL_LEPTON) * cells;
+	} else {
+		int const reach = std::min(cells, (behind & 1) ? horizontal / 724 : horizontal / 512);
+		dx *= reach;
+		dy *= reach;
+	}
+
+	Coord result = destination;
+	result.X += dx;
+	result.Y += dy;
+	return(result);
 }
 
 
@@ -2602,6 +2933,21 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 			} else if (TarCom != NULL) {
 				Status = PICK_ATTACK_LOCATION;
 				return(1);
+			} else if (Class->Extended_Missions() && Airstrike_Caller() == NULL && !IsALoaner) {
+				// With ammunition left, an attack-mover flies on to the place and an aircraft outside a team goes back to the
+				// spot it guarded (Phobos's hook at 0x418CD1).
+				if (Is_Attack_Moving() && MegaDestination != NULL) {
+					ArchiveTarget = NULL;
+					Assign_Destination(MegaDestination);
+					Assign_Mission(MISSION_MOVE);
+					IsAttackMoveTargetTaken = false;
+					return(1);
+				}
+				if (Team == NULL && ArchiveTarget != NULL) {
+					Assign_Destination(ArchiveTarget);
+					Assign_Mission(MISSION_GUARD_AREA);
+					return(1);
+				}
 			}
 
 			IsLockedStraight = false;
@@ -3027,7 +3373,7 @@ bool AircraftClass::Cell_Seems_Ok(Cell const & cell, bool strict) const
 		}
 	}
 
-	bool is_toting = (Class->IsCarryall && NavCom != NULL && NavCom->RTTI == RTTI_UNIT && ((UnitClass const *)NavCom)->Class->IsTotable);
+	bool is_toting = (Class->IsCarryall && NavCom != NULL && NavCom->RTTI == RTTI_UNIT && Can_Tote((UnitClass const *)NavCom));
 
 	/*
 	**	Make sure that no other aircraft are heading to the selected location. If they
@@ -3452,6 +3798,10 @@ bool AircraftClass::On_Ground(void) const
  *=============================================================================================*/
 int AircraftClass::Do_MISSION_GUARD(void)
 {
+	if (Extended_Guard()) {
+		return(1);
+	}
+
 	if (HeightAGL == Class->Flight_Level()) {
 
 		/*
@@ -3564,6 +3914,9 @@ int AircraftClass::Do_MISSION_GUARD(void)
  *=============================================================================================*/
 int AircraftClass::Do_MISSION_GUARD_AREA(void)
 {
+	if (Extended_Area_Guard()) {
+		return(1);
+	}
 	if (HeightAGL == Class->Flight_Level()) {
 		if (Team == NULL) Enter_Idle_Mode();
 		return(1);
@@ -4557,4 +4910,16 @@ DirType AircraftClass::Turret_Facing(void) const
 ObjectTypeClass const * AircraftClass::Class_Of(void) const
 {
 	return(Class);
+}
+
+
+/// <summary>
+/// Turns this aircraft into another aircraft type where it is, as FootClass::Convert_Class describes.
+/// </summary>
+/// <returns>bool; Did the aircraft change type?</returns>
+bool AircraftClass::Convert_To(AircraftTypeClass const * type)
+{
+	return(Convert_Class(type, [](FootClass & self, TechnoTypeClass const * to) {
+		static_cast<AircraftClass &>(self).Class = const_cast<AircraftTypeClass *>(static_cast<AircraftTypeClass const *>(to));
+	}));
 }

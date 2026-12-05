@@ -104,6 +104,7 @@
 #include "abuffer.h"
 #include "airctype.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bsurface.h"
 #include "building.h"
@@ -1936,6 +1937,10 @@ static bool Is_Disallowed_Waypoint_Action(ActionType action)
  */
 static std::optional<MouseType> Visible_Cursor_For_Action(ActionType action, AbstractClass * target, ObjectClass const * object)
 {
+	// Under Ares rules healing allied infantry shows the InfantryHeal cursor, where Yuri's Revenge shows the disallowed one.
+	if (action == ACTION_HEAL && Are_Ares_Rules()) {
+		return(MouseClass::Infantry_Heal_Cursor());
+	}
 	if (Is_Disallowed_Waypoint_Action(action)) {
 		return(MOUSE_DISALLOWED);
 	}
@@ -2311,11 +2316,19 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			}
 		}
 
+		bool const was_band = IsRubberBand;
+		bool band_click = false;
 		if (IsRubberBand) {
 			TacticalMap->IsToRedraw = true;
 
+			// Without Shift, a band that holds no object counts as a click as well, so a click made while the mouse moves
+			// still gives its order (DisplayClass::LeftMouseButtonUp, 0x4ABA0B).
 			if (!Keyboard->Down(KN_LSHIFT)) {
-				Unselect_All();
+				if (TacticalMap->Rubber_Band_Catches_Any(Under_Opaque_Panel)) {
+					Unselect_All();
+				} else {
+					band_click = true;
+				}
 			}
 
 			BandCaught.clear();
@@ -2327,8 +2340,9 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			Set_Default_Mouse(MOUSE_NORMAL, wsmall);
 			IsTentative = false;
 			drag_select_aborted = true;
+		}
 
-		} else {
+		if (!was_band || band_click) {
 
 			/*
 			**	Toggle the select state of the object.
@@ -2794,6 +2808,13 @@ namespace {
 	// The enter and exit hints each show once per scenario, as gamemd's DAT_00ac4bf8 and DAT_00ac4bfc slots do.
 	bool Planning_Enter_Hint_Shown = false;
 	bool Planning_Exit_Hint_Shown = false;
+
+	// The loop hint shows once per scenario, as gamemd's DAT_00ac4c00 count allows.
+	bool Planning_Loop_Hint_Shown = false;
+
+	// A left press that the planning code took, and the node it was on when the selection can loop back to it.
+	bool Planning_Press_Taken = false;
+	PlanningNodeHit Planning_Press_Node;
 }
 
 
@@ -2840,6 +2861,7 @@ void DisplayClass::Planning_Mode_Control(int control, int hold_key)
 	if (!mode) {
 		IsPlanningMode = false;
 		PlanningHoldKey = -1;
+		Planning_Press_Node = PlanningNodeHit();
 		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PLAN_COMMIT));
 		Revert_Mouse_Shape();
 		Sound_Effect(Rule->EndPlanningModeSound);
@@ -2872,6 +2894,7 @@ void DisplayClass::Reset_Planning_Hints(void)
 {
 	Planning_Enter_Hint_Shown = false;
 	Planning_Exit_Hint_Shown = false;
+	Planning_Loop_Hint_Shown = false;
 }
 
 
@@ -2894,6 +2917,86 @@ void DisplayClass::Reset_Planning_Mode(void)
 {
 	IsPlanningMode = false;
 	PlanningHoldKey = -1;
+	Planning_Press_Taken = false;
+	Planning_Press_Node = PlanningNodeHit();
+}
+
+
+/// <summary>
+/// Takes a left press on the map in planning mode when it lands on a node of the local player's planned orders
+/// and a selected unit has a plan (PlanningNodeClass press handler, 0x63A5A0).
+/// </summary>
+/// <param name="point">The press position in tactical view pixels.</param>
+/// <returns>bool; True when the press was taken, so it starts no click or band. A node the selection can loop back
+/// to waits for the release; any other node is refused with a message and the scold sound.</returns>
+bool DisplayClass::Planning_Node_Press(Point2D const & point)
+{
+	Planning_Press_Taken = false;
+	Planning_Press_Node = PlanningNodeHit();
+	if (!IsPlanningMode || Replay_Is_Playing()) {
+		return(false);
+	}
+
+	PlanningNodeHit const hit = Planning_Node_At(point);
+	PlanningLoopCheck const check = Planning_Loop_Check(hit);
+	if (check == PlanningLoopCheck::NO_PLAN) {
+		return(false);
+	}
+	Planning_Press_Taken = true;
+	if (check == PlanningLoopCheck::REFUSED) {
+		Planning_Refusal(PLANNING_MSG_INVALID_NODE);
+	} else {
+		Planning_Press_Node = hit;
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Finishes a left press that Planning_Node_Press took (PlanningNodeClass release handler, 0x63A8E0).
+/// </summary>
+/// <param name="point">The release position in tactical view pixels.</param>
+/// <returns>bool; True when the press was taken, so the release gives no other order. When it is over the pressed
+/// node and the selection can still loop back to it, the selection's plans close into loops there.</returns>
+bool DisplayClass::Planning_Node_Release(Point2D const & point)
+{
+	if (!Planning_Press_Taken) {
+		return(false);
+	}
+	Planning_Press_Taken = false;
+	PlanningNodeHit const pressed = Planning_Press_Node;
+	Planning_Press_Node = PlanningNodeHit();
+
+	if (IsPlanningMode && pressed.Unit != NULL) {
+		PlanningNodeHit const hit = Planning_Node_At(point);
+		if (hit == pressed && Planning_Loop_Check(hit) == PlanningLoopCheck::OPEN) {
+			Planning_Queue_Loop(hit);
+			if (!Planning_Loop_Hint_Shown) {
+				Planning_Loop_Hint_Shown = true;
+				Planning_Message(PLANNING_MSG_LOOP_HELP);
+			}
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Shows the plain pointer in planning mode over a node the selection can loop back to, and while a press on such
+/// a node is held (PlanningNodeClass cursor check, 0x63AB60).
+/// </summary>
+/// <param name="point">The pointer position in tactical view pixels.</param>
+/// <returns>bool; True when the pointer was set, so the hover sets no action cursor.</returns>
+bool DisplayClass::Planning_Node_Hover(Point2D const & point)
+{
+	if (!IsPlanningMode) {
+		return(false);
+	}
+	if (Planning_Press_Node.Unit == NULL && Planning_Loop_Check(Planning_Node_At(point)) != PlanningLoopCheck::OPEN) {
+		return(false);
+	}
+	Set_Default_Mouse(MOUSE_NORMAL, false);
+	return(true);
 }
 
 
@@ -3657,18 +3760,15 @@ int DisplayClass::Stash_Map_State(void * stash, int)
 
 	int count = 0;
 
-	for (int i = 0; i < WAYPT_COUNT; i++) {
-		if (Scen->Is_Valid_Waypoint((WAYPOINT)i)) {
+	for (WAYPOINT const i : Scen->Placed_Waypoints()) {
+		(*(int *)data) = i;
+		data += sizeof(i);
 
-			(*(int *)data) = i;
-			data += sizeof(i);
+		int val = Scen->Get_Waypoint_Cell(i).X + Scen->Get_Waypoint_Cell(i).Y * 1000;
+		(*(int *)data) = val;
+		data += sizeof(val);
 
-			int val = Scen->Get_Waypoint_Cell((WAYPOINT)i).X + Scen->Get_Waypoint_Cell((WAYPOINT)i).Y * 1000;
-			(*(int *)data) = val;
-			data += sizeof(val);
-
-			count++;
-		}
+		count++;
 	}
 
 	int *nptr = (int *)data;

@@ -9,6 +9,7 @@
 
 #include "ui/screens/netlobby/uinetlobby.h"
 
+#include "ui/rml/rmlsettingrows.h"
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
 #include "ui/screens/colorpick/uicolorpick.h"
@@ -18,6 +19,7 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <algorithm>
 #include <cstdlib>
+#include <map>
 #include <utility>
 
 
@@ -79,7 +81,16 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)) {
 		return;
 	}
-	if (intent.Name == "handle") {
+	if (State.Host && UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
+		Service.Set_Lobby_Rows(State.LobbyRows);
+		return;
+	}
+	if (intent.Name == "lobbymode") {
+		if (State.Host && Index_In_Range(intent.Value, State.Modes.size()) && intent.Value != State.Mode) {
+			State.Mode = intent.Value;
+			Service.Set_Lobby_Mode(State.Mode);
+		}
+	} else if (intent.Name == "handle") {
 		State.Handle = intent.Text;
 		Service.Set_Handle(State.Handle.c_str());
 	} else if (intent.Name == "game") {
@@ -480,11 +491,28 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "speed", "aiplayers", "ailevel", "units", "tech", "credits", "canaccept", "cango"});
+				"redeploy", "speed", "aiplayers", "ailevel", "units", "tech", "credits", "canaccept", "cango",
+				"declared", "modes", "mode", "modetip", "settingrows"});
 			Dirty_Color_Picker(Model);
 
 			Show_Surface("preview", Shown, Data.State.Preview);
 			Show_Picker(Data.State.Picker);
+		}
+
+		/// <summary>
+		/// A mode or a map can change a lobby drop-down's value, which leaves the old text showing, so the drop-downs
+		/// are kept with their chosen option.
+		/// </summary>
+		virtual void Placed(void) override
+		{
+			UINetLobbyViewClass::Placed();
+
+			UI_Rml_Show_Selection(Document(), "lobby-mode", LobbyChosen);
+			for (UISettingRow const & row : Data.State.LobbyRows) {
+				if (row.Kind == UISettingRowKind::CHOICE) {
+					UI_Rml_Show_Selection(Document(), row.ElementId, LobbyChosen);
+				}
+			}
 		}
 
 	protected:
@@ -529,8 +557,17 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("creditsmax", &state.CreditsMax)
 				&& model.Bind("creditsstep", &state.CreditsStep)
 				&& model.Bind("canaccept", &state.CanAccept)
-				&& model.Bind("cango", &state.CanGo));
+				&& model.Bind("cango", &state.CanGo)
+				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", state.LobbyRows)
+				&& model.Bind("declared", &state.Declared)
+				&& model.Bind("modes", &state.Modes)
+				&& model.Bind("mode", &state.Mode)
+				&& model.Bind("modetip", &state.ModeTip));
 		}
+
+	private:
+		// The lobby's drop-downs' chosen options by element id, for UI_Rml_Show_Selection.
+		std::map<std::string, int> LobbyChosen;
 };
 
 }

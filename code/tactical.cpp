@@ -59,6 +59,7 @@
 #include "fog.h"
 #include "font.h"
 #include "foot.h"
+#include "planning.h"
 #include "globals.h"
 #include "gmmath.h"
 #include "goptions.h"
@@ -85,8 +86,11 @@
 #include "rules.h"
 #include "savestream.h"
 #include "csf.h"
+#include "custompalette.h"
 #include "scheme.h"
 #include "session.h"
+#include "side.h"
+#include "strutil.h"
 #include "shellmap.h"
 #include "shapeset.h"
 #include "sidebar.h"
@@ -1127,6 +1131,20 @@ static void Note_Layer_Write(Rect const & rect)
 }
 
 
+static bool _NamingCellDraws = false;
+// The rectangles Note_Cell_Draw named in this background pass. Neighbouring cells redraw the same tiles.
+static std::vector<Rect> _CellDrawsNamed;
+
+
+void Note_Cell_Draw(Rect const & rect)
+{
+	if (_NamingCellDraws && rect.Is_Valid() && std::find(_CellDrawsNamed.begin(), _CellDrawsNamed.end(), rect) == _CellDrawsNamed.end()) {
+		_CellDrawsNamed.push_back(rect);
+		Note_Layer_Write(rect);
+	}
+}
+
+
 // Moves the tile layer's picture and planes by the pan without copying the picture, when the layer
 // can scroll; false means nothing moved. The rectangles are the kept part before and after the move.
 static bool Scroll_Tile_Layer(int xoffset, int yoffset, Rect const & destrect, Rect const & sourcerect)
@@ -1146,6 +1164,7 @@ static bool Scroll_Tile_Layer(int xoffset, int yoffset, Rect const & destrect, R
 // Names the rectangles the layer renderers of the background pass clip their draws to.
 void Tactical::Note_Layer_Writes(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
 {
+	_CellDrawsNamed.clear();
 	if (fullredraw) {
 		Note_Layer_Write(TacticalRect);
 		return;
@@ -1548,16 +1567,36 @@ void Tactical::Clear_Caption_Text(void)
 }
 
 
+// The side of the local player's country, or NULL when there is no player or the country has no side.
+static SideClass const * Caption_Side(void)
+{
+	if (PlayerPtr == NULL || PlayerPtr->Class == NULL) {
+		return(NULL);
+	}
+	SideType const side = PlayerPtr->Class->Side;
+	return(side != SIDE_NONE && side < Sides.Count() ? Sides[side] : NULL);
+}
+
+
 /// <summary>
 /// Fetches the caption art, GRFXTXT.SHP, which the game reads when it is first wanted, as
-/// gamemd reads it at start up (0x52ba60, GRFXTXT_SHP) when the file exists.
+/// gamemd reads it at start up (0x52ba60, GRFXTXT_SHP) when the file exists. The local
+/// player's side can name another file with GraphicalText.Image (Ares), read again when the
+/// player's side changes.
 /// </summary>
 /// <returns>The shape, or NULL when the game has no such file.</returns>
 ShapeSet const * Tactical::Caption_Art(void)
 {
-	if (!CaptionArtTried) {
+	std::string name = "GRFXTXT.SHP";
+	SideClass const * side = Caption_Side();
+	if (side != NULL && !side->GraphicalTextImage.empty()) {
+		name = side->GraphicalTextImage;
+	}
+	if (!CaptionArtTried || !Equals_No_Case(CaptionArtName, name)) {
 		CaptionArtTried = true;
-		CCFileClass file("GRFXTXT.SHP");
+		CaptionArtName = name;
+		CaptionArtData.reset();
+		CCFileClass file(name.c_str());
 		if (file.Is_Available()) {
 			CaptionArtData.reset((char *)Load_Alloc_Data(file));
 		}
@@ -1583,7 +1622,17 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 		return;
 	}
 
-	if (CaptionStyle != CAPTION_NONE && GrfxTxtDrawer != NULL) {
+	// GraphicalText.Palette (Ares) of the local player's side replaces GRFXTXT.PAL when its file can be read.
+	ConvertClass * drawer = GrfxTxtDrawer;
+	SideClass const * side = Caption_Side();
+	if (side != NULL && !side->GraphicalTextPalette.empty()) {
+		ConvertClass * custom = Custom_Palette_Drawer(side->GraphicalTextPalette);
+		if (custom != NULL) {
+			drawer = custom;
+		}
+	}
+
+	if (CaptionStyle != CAPTION_NONE && drawer != NULL) {
 		ShapeSet const * art = Caption_Art();
 		if (art != NULL && CaptionStyle < art->Get_Count()) {
 			// gamemd centres the art in its view, which has no sidebar in it. Horizontally this is the
@@ -1592,7 +1641,7 @@ void Tactical::Draw_Screen_Text(wchar_t const * text)
 			int const right = Modern_Interface() ? Hud_Panel_Place().Shown.X : view.X + view.Width;
 			Point2D const centre = Screen_To_View_Offset(Point2D(view.X + (right - view.X) / 2 - ScreenTacticalRect.X, 0));
 			Point2D point(TacticalRect.X + centre.X - art->Get_Width() / 2, TacticalRect.Y + (TacticalRect.Height - art->Get_Height()) / 2);
-			Draw_Shape(*CompositeSurface, *GrfxTxtDrawer, art, CaptionStyle, point, TacticalRect, SHAPE_NORMAL);
+			Draw_Shape(*CompositeSurface, *drawer, art, CaptionStyle, point, TacticalRect, SHAPE_NORMAL);
 			return;
 		}
 	}
@@ -2791,6 +2840,8 @@ void Tactical::Draw_Tile_Shadows(Rect const & area, Rect const & cliprect)
 /// <param name="cliprect">Not referenced; the tiles clip to the tactical rectangle.</param>
 void Tactical::Draw_Tiles(Cell const & cell, Rect const & cliprect)
 {
+	// The tiles below clip to the whole view, past the rectangle Note_Layer_Writes names for the cell, so each names its own.
+	_NamingCellDraws = true;
 	CellClass * basecell = &Map[cell];
 
 	Coord coord = Coord_Whole(Coord(cell));
@@ -2884,6 +2935,7 @@ void Tactical::Draw_Tiles(Cell const & cell, Rect const & cliprect)
 		x++;
 		y++;
 	}
+	_NamingCellDraws = false;
 }
 
 
@@ -3580,24 +3632,49 @@ void Tactical::Modify_Rubber_Band(Point2D const & point)
 void Tactical::Select_Rubber_Band(void (*select_callback)(ObjectClass * object), bool (*blocked)(Point2D const & view_point))
 {
 	if (RubberBandStart != Point2D(0, 0)) {
-
-		Point2D start = RubberBandStart;
-		Point2D end = RubberBandEnd;
-
-		/*
-		**	Ensure that coordinate number one represents the upper left corner
-		**	and coordinate number two represents the lower right corner.
-		*/
-		if (start.X > end.X) {
-			std::swap(start.X, end.X);
-		}
-		if (start.Y > end.Y) {
-			std::swap(start.Y, end.Y);
-		}
-
-		Select_These(Rect(start, end.X - start.X + 1, end.Y - start.Y + 1), select_callback, blocked);
+		Select_These(Rubber_Band_Rect(), select_callback, blocked);
 		RubberBandStart = Point2D(0, 0);
 	}
+}
+
+
+/// <summary>
+/// Tells whether the rubber band holds any active object that a band can select, whoever owns it
+/// (DisplayClass::IsAnySelectableInDragRect, 0x6DA080).
+/// </summary>
+/// <param name="blocked">Tells whether an object at a view point lies under an opaque part of the modern build panel; NULL for none.</param>
+/// <returns>bool; False when no band is in progress.</returns>
+bool Tactical::Rubber_Band_Catches_Any(bool (*blocked)(Point2D const & view_point)) const
+{
+	if (RubberBandStart == Point2D(0, 0)) {
+		return(false);
+	}
+	Rect const rect = Rubber_Band_Rect();
+	for (Selectable const & sel : SelectableObjects) {
+		if (sel.Object == NULL || !sel.Object->IsActive) {
+			continue;
+		}
+		Point2D const pos = sel.Position - Point2D(TacPixelX, TacPixelY);
+		if (rect.Is_Point_Within(pos) && (blocked == NULL || !blocked(pos))) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// The band as a rectangle whose corners are in order, including both end points.
+Rect Tactical::Rubber_Band_Rect(void) const
+{
+	Point2D start = RubberBandStart;
+	Point2D end = RubberBandEnd;
+	if (start.X > end.X) {
+		std::swap(start.X, end.X);
+	}
+	if (start.Y > end.Y) {
+		std::swap(start.Y, end.Y);
+	}
+	return(Rect(start, end.X - start.X + 1, end.Y - start.Y + 1));
 }
 
 
@@ -4338,26 +4415,6 @@ void Tactical::Draw_Waypoints(bool inshroud)
 }
 
 
-// Returns false when the target names neither a live object nor a cell. A cell's ground height is
-// used, lifted onto a bridge deck, so the marker sits on the drawn surface.
-static bool Planned_Leg_Coord(xTargetClass const & leg, Coord & coord)
-{
-	AbstractClass * abstract = leg.As_Abstract();
-	if (abstract == NULL) {
-		return(false);
-	}
-
-	coord = abstract->Center_Coord();
-	if (leg.As_Cell() != NULL) {
-		coord.Z = Map.Get_Height_GL(coord);
-		if (Map[coord].IsUnderBridge) {
-			coord.Z += BRIDGE_LEPTON_HEIGHT;
-		}
-	}
-	return(true);
-}
-
-
 /// <summary>
 /// Blends a color toward another by factor / 256, as gamemd's color blend (0x6612C0) does: each
 /// channel moves by the distance to the target times the factor, divided by 256 and truncated.
@@ -4409,17 +4466,25 @@ static void Collect_Planned_Legs(Tactical & tactical, std::vector<Leg> & legs)
 
 		Coord from = foot->Center_Coord();
 		Coord to;
-		if (Planned_Leg_Coord(foot->PlannedLeg, to)) {
+		if (Planned_Place_Coord(foot->PlannedLeg, to)) {
 			add_leg(from, to, foot->HasPlannedRunningOrder ? foot->PlannedRunningOrder.Mission : MISSION_NONE);
 			from = to;
 		}
 
 		for (int index = 0; index < foot->PlannedOrders.Count(); index++) {
 			PlannedOrderClass const & order = foot->PlannedOrders[index];
-			xTargetClass const & place = order.Destination.Is_Valid() ? order.Destination : order.Target;
-			if (Planned_Leg_Coord(place, to)) {
+			if (Planned_Place_Coord(order.Place(), to)) {
 				add_leg(from, to, order.Mission);
 				from = to;
+			}
+		}
+
+		// A loop's last leg returns to its first order. While a loop order runs, its copy at the end of the plan already closes the loop.
+		int const loop = foot->PlannedLoopLead;
+		if (loop >= 0 && loop < foot->PlannedOrders.Count() && !(loop == 0 && foot->IsPlannedRunningInLoop)) {
+			PlannedOrderClass const & order = foot->PlannedOrders[loop];
+			if (Planned_Place_Coord(order.Place(), to)) {
+				add_leg(from, to, order.Mission);
 			}
 		}
 	}
@@ -4557,7 +4622,7 @@ void Tactical::Draw_Mind_Control_Links(void)
 {
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
-		if (!techno->CaptureManager || techno->CaptureManager->Controlled_Count() == 0 || techno->IsInLimbo) {
+		if (!techno->CaptureManager || techno->CaptureManager->Controlled_Count() == 0 || techno->IsInLimbo || !techno->CaptureManager->Is_Link_Visible_To(PlayerPtr)) {
 			continue;
 		}
 		CaptureManagerClass const & manager = *techno->CaptureManager;
@@ -4899,8 +4964,9 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 			// A ready weapon's timer blinks once a second between the house colour and a grey (the original blinks
 			// between the house colour and a palette entry of its scheme).
 			ColorScheme * scheme = ColorSchemes[House_Display_Scheme(house)];
-			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1)) {
-				scheme = Fetch_Scheme_By_Name("Grey");
+			ColorScheme * const grey = Fetch_Scheme_By_Name("Grey");
+			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1) && grey != NULL) {
+				scheme = grey;
 			}
 			lines.push_back({buffer, scheme});
 		}
@@ -5131,21 +5197,30 @@ void Tactical::Draw_Chrono_Screen_Effect(void)
 /// owner, except in planning mode. The structure's end moves up to 15 leptons in X and Z on the
 /// wall clock, to a new place every 128 ms, and each line takes its brightness from the
 /// non-critical generator every time it is drawn, so drawing never touches the game's random numbers.
+/// With the airstrike recharge cue on, a designator of the player's that lases a target its recharging
+/// airstrike refuses gets a steady red line to that target; gamemd draws none.
 /// </summary>
 void Tactical::Draw_Airstrike_Lines(void)
 {
+	constexpr int AIRSTRIKE_RECHARGE_LINE_BRIGHTNESS = 200;
+
 	if (Map.IsPlanningMode) {
 		return;
 	}
+	bool const recharge_cue = Show_Airstrike_Recharge_Cue();
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
 		TechnoClass const * target = techno->AirstrikeMarkedTarget;
-		if (target == NULL) {
+		if (target == NULL && (!recharge_cue || !techno->Shows_Airstrike_Recharge_Line())) {
 			continue;
 		}
 		unsigned tick = timeGetTime() >> 7;
 		int brightness = 0;
-		if (!AutoTest_Airstrike_Line_Pin(tick, brightness)) {
+		bool const pinned = AutoTest_Airstrike_Line_Pin(tick, brightness);
+		if (target == NULL) {
+			target = techno->TarCom->As_TechnoClass();
+			brightness = AIRSTRIKE_RECHARGE_LINE_BRIGHTNESS;
+		} else if (!pinned) {
 			brightness = Sim_Random_Pick(190, 270);
 		}
 		Coord to = target->Center_Coord();
@@ -5164,7 +5239,7 @@ void Tactical::Draw_Airstrike_Lines(void)
 /// </summary>
 /// <param name="from">The designator's firing point for weapon 0, in leptons.</param>
 /// <param name="to">The point on the target the line ends at, in leptons.</param>
-/// <param name="brightness">190 to 255 draws the line in red at that brightness; 256 to 270 turns it orange.</param>
+/// <param name="brightness">Up to 255 draws the line in red at that brightness; 256 to 270 turns it orange.</param>
 void Tactical::Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness)
 {
 	Point2D start;
@@ -5268,6 +5343,48 @@ void Tactical::Draw_Hidden_Markers(void)
 }
 
 
+namespace {
+
+bool Is_Working_Psychic_Detector(BuildingClass const & building)
+{
+	return(building.House == PlayerPtr && building.Class->PsychicDetectionRadius > 0 && !building.IsInLimbo && building.Is_Powered_On());
+}
+
+
+// Can the player see this foot's order lines at all, whatever the detectors cover?
+bool Is_Psychic_Candidate(FootClass const & foot)
+{
+	return(PlayerPtr != NULL && !PlayerPtr->Is_Ally(foot.House) && !foot.House->Is_Player_Control() && !foot.IsInLimbo);
+}
+
+
+bool Psychic_Detector_Covers(BuildingClass const & detector, FootClass const & foot)
+{
+	AbstractClass const * const queued = foot.NavQueue.Count() > 0 ? foot.NavQueue[foot.NavQueue.Count() - 1] : foot.NavCom;
+	Coord const center = detector.Center_Coord();
+	int const reach = detector.Class->PsychicDetectionRadius * CELL_LEPTON_W;
+	AbstractClass const * const goals[2] = {foot.TarCom, queued};
+	for (AbstractClass const * goal : goals) {
+		if (goal == NULL || (goal->RTTI != RTTI_CELL && !goal->Is_Techno())) {
+			continue;
+		}
+		Coord const place = goal->Center_Coord();
+		double const dx = center.X - place.X;
+		double const dy = center.Y - place.Y;
+		double const dz = center.Z - place.Z;
+		if ((int)std::sqrt(dx * dx + dy * dy + dz * dz) <= reach) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+int PsychicLinesDrawn = 0;
+
+}
+
+
 /// <summary>
 /// Does one of the player's working psychic detectors cover what this enemy soldier or vehicle is
 /// ordered to go to or attack (BuildingClass psychic range test, 0x43B150)? The player's allies and
@@ -5277,30 +5394,13 @@ void Tactical::Draw_Hidden_Markers(void)
 /// </summary>
 bool Tactical::Is_Psychic_Seen(FootClass const & foot)
 {
-	if (PlayerPtr == NULL || PlayerPtr->Is_Ally(foot.House) || foot.House->Is_Player_Control() || foot.IsInLimbo) {
+	if (!Is_Psychic_Candidate(foot)) {
 		return(false);
 	}
-
-	AbstractClass const * const queued = foot.NavQueue.Count() > 0 ? foot.NavQueue[foot.NavQueue.Count() - 1] : foot.NavCom;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * detector = Buildings[index];
-		if (detector->House != PlayerPtr || detector->Class->PsychicDetectionRadius <= 0 || detector->IsInLimbo || !detector->Is_Powered_On()) {
-			continue;
-		}
-		Coord const center = detector->Center_Coord();
-		int const reach = detector->Class->PsychicDetectionRadius * CELL_LEPTON_W;
-		AbstractClass const * const goals[2] = {foot.TarCom, queued};
-		for (AbstractClass const * goal : goals) {
-			if (goal == NULL || (goal->RTTI != RTTI_CELL && !goal->Is_Techno())) {
-				continue;
-			}
-			Coord const place = goal->Center_Coord();
-			double const dx = center.X - place.X;
-			double const dy = center.Y - place.Y;
-			double const dz = center.Z - place.Z;
-			if ((int)std::sqrt(dx * dx + dy * dy + dz * dz) <= reach) {
-				return(true);
-			}
+		if (Is_Working_Psychic_Detector(*detector) && Psychic_Detector_Covers(*detector, foot)) {
+			return(true);
 		}
 	}
 	return(false);
@@ -5313,10 +5413,45 @@ bool Tactical::Is_Psychic_Seen(FootClass const & foot)
 /// </summary>
 void Tactical::Draw_Psychic_Lines(void)
 {
-	for (int index = 0; index < Technos.Count(); index++) {
-		TechnoClass const * techno = Technos[index];
-		if (techno->Is_Foot() && Is_Psychic_Seen(*static_cast<FootClass const *>(techno))) {
-			static_cast<FootClass const *>(techno)->Draw_Order_Line(*LogicalSurface);
+	PsychicLinesDrawn = 0;
+
+	// Most games have no detector, so the walk over every soldier and vehicle is skipped.
+	static std::vector<BuildingClass const *> detectors;
+	detectors.clear();
+	if (PlayerPtr != NULL) {
+		for (int index = 0; index < Buildings.Count(); index++) {
+			if (Is_Working_Psychic_Detector(*Buildings[index])) {
+				detectors.push_back(Buildings[index]);
+			}
 		}
 	}
+	if (detectors.empty()) {
+		return;
+	}
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (!techno->Is_Foot()) {
+			continue;
+		}
+		FootClass const & foot = *static_cast<FootClass const *>(techno);
+		if (!Is_Psychic_Candidate(foot)) {
+			continue;
+		}
+		for (BuildingClass const * detector : detectors) {
+			if (Psychic_Detector_Covers(*detector, foot)) {
+				foot.Draw_Order_Line(*LogicalSurface);
+				PsychicLinesDrawn++;
+				break;
+			}
+		}
+	}
+}
+
+
+/// <summary>
+/// The number of order lines the last Draw_Psychic_Lines drew.
+/// </summary>
+int Tactical::Psychic_Lines_Drawn(void)
+{
+	return(PsychicLinesDrawn);
 }

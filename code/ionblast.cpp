@@ -19,6 +19,7 @@
 #include "_tactica.h"
 #include "_zbuffer.h"
 #include "anim.h"
+#include "animtype.h"
 #include "bsurface.h"
 #include "building.h"
 #include "cell.h"
@@ -26,12 +27,14 @@
 #include "foot.h"
 #include "globals.h"
 #include "goptions.h"
+#include "gpudraw.h"
 #include "infantry.h"
 #include "rules.h"
 #include "tactical.h"
 #include "unit.h"
 #include "vector.h"
 #include "vector3.h"
+#include "warhead.h"
 #include "zbuffer.h"
 
 #include <algorithm>
@@ -72,6 +75,7 @@ const double WaveReach = 256.0;
 double WaveSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 
 DynamicVectorClass<IonBlastClass *> IonBlastClass::IonBlasts;
+bool IonBlastClass::IsDealingDamage = false;
 
 int Point_To_Spiral_Index(Point2D point);
 void Calculate_Index_To_Surface_LUT(int stride);
@@ -81,12 +85,13 @@ Point2D Spiral_Index_To_Point(int index);
 /// <summary>
 /// Creates an ion cannon ground blast at the specified location.
 /// The blast adds itself to the list of blasts in progress and is looked after from
-/// there until its shockwave has expired. The ion cannon superweapon and the trigger
-/// action of the same name are the two things that set one off.
+/// there until its shockwave has expired. The ion cannon superweapon, the trigger action of
+/// the same name and a warhead with the Ares IonCannon key set one off.
 /// </summary>
-IonBlastClass::IonBlastClass(Coord coord, bool wave_only, int frames) :
+IonBlastClass::IonBlastClass(Coord coord, bool wave_only, int frames, WarheadTypeClass const * warhead) :
+	Position(coord),
 	Lifetime(0),
-	Position(coord)
+	Warhead(warhead)
 {
 	IsWaveOnly = wave_only;
 	LastFrame = std::clamp(frames, 1, (int)WAVE_FRAMES);
@@ -154,22 +159,40 @@ void IonBlastClass::AI(void)
 	if (Lifetime == 0) {
 		Coord coord;
 
+		AnimTypeClass const * const blast = (Warhead != NULL && Warhead->HasIonCannonBlast) ? Warhead->IonCannonBlast : Rule->IonBlast;
+		AnimTypeClass const * const beam = (Warhead != NULL && Warhead->HasIonCannonBeam) ? Warhead->IonCannonBeam : Rule->IonBeam;
+		WarheadTypeClass const * const warhead = (Warhead != NULL && Warhead->HasIonCannonWarhead) ? Warhead->IonCannonWarhead : Rule->IonCannonWarhead;
+		int const damage = (Warhead != NULL && Warhead->HasIonCannonDamage) ? Warhead->IonCannonDamage : Rule->IonCannonDamage;
+
+		if (Warhead != NULL) {
+			AUTOTEST_LOG("ionblast frame %d at %d,%d from %s: blast %s beam %s warhead %s damage %d\n", Frame, Position.X, Position.Y, Warhead->Name(),
+				blast != NULL ? blast->Name() : "none", beam != NULL ? beam->Name() : "none", warhead != NULL ? warhead->Name() : "none", damage);
+		}
+
 		if (Map[Position].Land_Type() == LAND_WATER) {
-			new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
-		} else {
-			new AnimClass(Rule->IonBlast, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			if (Rule->SplashList.Count() > 0) {
+				new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			}
+		} else if (blast != NULL) {
+			new AnimClass(blast, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 		}
-		new AnimClass(Rule->IonBeam, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
-
-		if (Map[Position].IsUnderBridge) {
-			coord.X = Position.X;
-			coord.Z = BRIDGE_LEPTON_HEIGHT + Position.Z;
-			coord.Y = Position.Y;
-			Explosion_Damage(coord, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
+		if (beam != NULL) {
+			new AnimClass(beam, Position + Coord(0,0,5), 0, 1, (ShapeFlags_Type)(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 		}
 
-		Explosion_Damage(Position, Rule->IonCannonDamage, NULL, Rule->IonCannonWarhead, true);
-		Combat_Lighting(Position, Rule->IonCannonDamage, Rule->IonCannonWarhead, false);
+		if (warhead != NULL) {
+			IsDealingDamage = true;
+			if (Map[Position].IsUnderBridge) {
+				coord.X = Position.X;
+				coord.Z = BRIDGE_LEPTON_HEIGHT + Position.Z;
+				coord.Y = Position.Y;
+				Explosion_Damage(coord, damage, NULL, warhead, true);
+			}
+
+			Explosion_Damage(Position, damage, NULL, warhead, true);
+			IsDealingDamage = false;
+			Combat_Lighting(Position, damage, warhead, false);
+		}
 	}
 
 	Cell center(Position);
@@ -246,7 +269,7 @@ static void Rock_Voxel(FootClass * occupier, Coord blast_coord, int lifetime)
 }
 
 
-// Stops an infantry or vehicle that the shockwave reaches and rocks it away from the blast; other foot objects are left alone.
+// Stops an infantry or vehicle that the shockwave reaches and rocks a voxel one away from the blast; other foot objects are left alone.
 void IonBlastClass::Rock_Occupier(FootClass * occupier, Point2D blast_pixel)
 {
 	if (dynamic_cast<InfantryClass *>((ObjectClass *)occupier) == NULL && dynamic_cast<UnitClass *>((ObjectClass *)occupier) == NULL) {
@@ -271,9 +294,11 @@ void IonBlastClass::Rock_Occupier(FootClass * occupier, Point2D blast_pixel)
 		occupier->IonBlastYDrawOffset = 2 * draw_offset;
 	}
 
+	// A warhead's IonCannon.Rock=no (Ares) leaves voxel units level; they are still stopped.
 	if (occupier->Techno_Type_Class()->Voxel.VoxLib == NULL
 		|| occupier->Techno_Type_Class()->Voxel.VoxLib->Load_Failed()
-		|| *displacement < 0) {
+		|| *displacement < 0
+		|| (Warhead != NULL && !Warhead->IsIonCannonRock)) {
 		return;
 	}
 
@@ -389,6 +414,28 @@ static bool Fetch_In_View(int x, int y, int index)
 }
 
 
+// Fills shifts with GpuDraw_Ion_Blast's value for each pixel of the rectangle of a wave surface that starts at
+// source. False means a pixel takes its colour from one that is not straight below it, which that call cannot say.
+static bool Wave_Shifts(char const * source, Rect const & rect, std::vector<unsigned char> & shifts)
+{
+	shifts.assign((std::size_t)rect.Width * rect.Height, 0);
+	for (int y = 0; y < rect.Height; y++) {
+		for (int x = 0; x < rect.Width; x++) {
+			int const index = source[y * BlastSurfaceWidth + x];
+			if (index <= 0) {
+				continue;
+			}
+			Point2D const & offset = SpiralIndexToScreenLUT[index];
+			if (offset.X != 0 || offset.Y <= 0 || offset.Y > 255) {
+				return(false);
+			}
+			shifts[(std::size_t)y * rect.Width + x] = (unsigned char)offset.Y;
+		}
+	}
+	return(true);
+}
+
+
 /// <summary>
 /// Draws this blast's shockwave onto the tactical view.
 /// Nothing of the wave is actually drawn; instead the scene already on the surface is
@@ -445,8 +492,13 @@ void IonBlastClass::Draw_It(void)
 				}
 			};
 
+			static std::vector<unsigned char> shifts;
+			bool const gpu_drawn = GpuDraw_Is_Recording(*dest_surface) && Wave_Shifts(sbuffer, srect, shifts) && GpuDraw_Ion_Blast(*dest_surface, drect, shifts.data(), draw_z);
+
 			// Get_Buffer_Offset wraps a position past the buffer end, so the direct row walk is used only when the rectangle ends before it.
-			if (zbuffer_base + surface_width + height * buffer_width < DepthBuffer->Get_Buffer_End()) {
+			if (gpu_drawn) {
+				// The surface is left as it is.
+			} else if (zbuffer_base + surface_width + height * buffer_width < DepthBuffer->Get_Buffer_End()) {
 				warp([&](int x, int y) { return zbuffer_base[y * buffer_width + drect.X + x]; });
 			} else {
 				warp([&](int x, int y) { return *DepthBuffer->Get_Buffer_Offset(Point2D(drect.X + x, drect.Y + y)); });

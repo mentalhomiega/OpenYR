@@ -90,6 +90,7 @@
 #include "abuffer.h"
 #include "anim.h"
 #include "astar.h"
+#include "_astar.h"
 #include "bench.h"
 #include "building.h"
 #include "builtype.h"
@@ -140,8 +141,49 @@
 
 #include <algorithm>
 
+// Tells the path search when a cell's terrain, as its cell entry tests read it, has changed.
+struct PathTerrainWatch {
+	CellClass const * Cell;
+	LandType Land;
+	int Height;
+	int Ramp;
+	int Tube;
+	bool UnderBridge;
+	bool Traversable;
+	bool EastWest;
 
-static OverlayType Tiberium_Overlay_Here(CellClass const & cell, TiberiumClass const & tiberium);
+	explicit PathTerrainWatch(CellClass const * cell) :
+		Cell(cell), Land(cell->Land_Type()), Height(cell->Height), Ramp(cell->Ramp), Tube(cell->Tube),
+		UnderBridge(cell->IsUnderBridge), Traversable(cell->IsBridgeTraversable), EastWest(cell->IsBridgeEastWest)
+	{
+	}
+
+	static unsigned Closed_To(LandType land)
+	{
+		unsigned mask = 0;
+		for (int speed = 0; speed < SPEED_COUNT; speed++) {
+			if (Ground[land].Cost[speed] == 0) {
+				mask |= 1u << speed;
+			}
+		}
+		return(mask);
+	}
+
+	~PathTerrainWatch()
+	{
+		unsigned speeds = 0;
+		if (Height != Cell->Height || Ramp != Cell->Ramp || Tube != Cell->Tube || UnderBridge != Cell->IsUnderBridge
+			|| Traversable != Cell->IsBridgeTraversable || EastWest != Cell->IsBridgeEastWest) {
+			speeds = ~0u;
+		} else if (Land != Cell->Land_Type()) {
+			speeds = Closed_To(Land) ^ Closed_To(Cell->Land_Type());
+		}
+		if (speeds != 0) {
+			Search.Note_Terrain_Change(Cell->CellID, speeds);
+		}
+	}
+};
+
 
 
 /// <summary>
@@ -349,8 +391,11 @@ int CellClass::Preview_Cell_Color(unsigned char & unknown, bool terrainonly) con
 	}
 
 	if (IsUnderBridge) {
-		RGBClass bridge_color = OverlayTypes[OVERLAY_BRIDGE1]->Get_Radar_Color(0);
-		unsigned int color = DSurface::Build_Hicolor_Pixel(bridge_color.Get_Red(), bridge_color.Get_Green(), bridge_color.Get_Blue());
+		OverlayTypeClass const * bridge = OverlayTypes[OVERLAY_BRIDGE1];
+		unsigned int color = DSurface::Build_Hicolor_Pixel(bridge->Get_Radar_Color(0));
+		if (color == 0) {
+			color = DSurface::Build_Hicolor_Pixel(bridge->RadarColor);
+		}
 		return((color << 16) | color);
 	}
 
@@ -455,32 +500,9 @@ RGBClass CellClass::Cell_Color(void) const
 			return(shape->Get_Color(OverlayData));
 		}
 
-		/*
-		 * Tiberium present in this cell. Pick the overlay shape for the tiberium type
-		 * (taking ramp/variety into account) and use its palette color. A cell whose overlay is a
-		 * second or third tiberium overlay swaps green and blue.
-		 */
-		TiberiumType tib = Tiberium_Type_Here();
-		if (tib != TIBERIUM_NONE) {
-			TiberiumClass * tiberium = Tiberiums[tib];
-
-			// A slope the set draws nothing on still takes the color of one of its flat overlays.
-			OverlayType index = Tiberium_Overlay_Here(*this, *tiberium);
-			if (index == OVERLAY_NONE) {
-				index = OverlayType(tiberium->Overlay->HeapID + CellID.X * CellID.Y % tiberium->Variety);
-			}
-
-			ShapeSet * shape = (ShapeSet *)OverlayTypes[index]->Get_Image_Data();
-			if (shape != NULL) {
-				RGBClass color = shape->Get_Color(OverlayData);
-
-				if ((Overlay >= OVERLAY_TIBERIUM2_01 && Overlay <= OVERLAY_TIBERIUM2_12) ||
-					(Overlay >= OVERLAY_TIBERIUM3_01 && Overlay <= OVERLAY_TIBERIUM3_12)) {
-					color = RGBClass(color.Get_Red(), color.Get_Blue(), color.Get_Green());
-				}
-
-				return(color);
-			}
+		// Ore and gems without a cell animation draw in one fixed light olive, whatever their artwork or RadarColor says (0x47C204).
+		if (Which_Tiberium_Type(overlay) != TIBERIUM_NONE) {
+			return(RGBClass(170, 170, 130));
 		}
 	}
 
@@ -1255,6 +1277,8 @@ void CellClass::Recalc_Attributes(int cell_height)
 		return;
 	}
 
+	PathTerrainWatch const terrain_watch(this);
+
 	CellZoneStruct * zone = &Map.CellZones[Map.Get_Cell_Zone_Index(CellID)];
 	CellSubzoneStruct * subzone = &Map.CellSubzones[Map.Get_Cell_Zone_Index(CellID)];
 
@@ -1492,6 +1516,8 @@ void CellClass::Destroy_Bridge(void)
 /// bridge down here.</param>
 void CellClass::Set_Under_Bridge(FacingType facing, bool state)
 {
+	Search.Note_Terrain_Change(CellID, ~0u);
+
 	/*
 	 * Preload this deck cell's overlay frame for the bridge orientation. This is
 	 * immediately overwritten by the assignment below, so it is redundant.
@@ -1693,11 +1719,13 @@ void CellClass::Occupy_Down(ObjectClass * object, bool bridge)
 		if (optr == NULL || optr->Next != object) {
 			object->Next = optr;
 			BridgeOccupierPtr = object;
+			Note_Cell_Occupied(CellID);
 		}
 	} else {
 		if (optr == NULL || optr->Next != object) {
 			object->Next = optr;
 			OccupierPtr = object;
+			Note_Cell_Occupied(CellID);
 		}
 	}
 
@@ -4546,6 +4574,7 @@ void CellClass::Post_Load(void)
 		Map.Array[id] = NULL;
 	}
 	Map.Array[id] = this;
+	Invalidate_Cell_Occupancy();
 }
 
 

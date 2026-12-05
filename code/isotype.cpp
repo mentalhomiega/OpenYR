@@ -48,6 +48,7 @@
 #include "shapeset.h"
 #include "sun.h"
 #include "swizzle.h"
+#include "tactical.h"
 #include "tracker.h"
 #include "vector.h"
 #include "zbuffer.h"
@@ -1890,6 +1891,10 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 				if (record == NULL) {
 					AlphaLightingRemapInit.Deinit(aremap);
 					return;
+				}
+				Note_Cell_Draw(Intersect(cliprect, Rect(x, y, ISO_WIDTH, ISO_HEIGHT)));
+				if (record->IsHasExtraData) {
+					Note_Cell_Draw(Intersect(cliprect, Rect(record->ExtraX - record->X + x, record->ExtraY - record->Y + y, record->ExtraWidth, record->ExtraHeight)));
 				}
 
 				IsoDrawData.SpanWidth = spanw;

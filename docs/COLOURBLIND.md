@@ -1,9 +1,15 @@
 # Colour-blind correction
 
-The colour-blind correction is one 3x3 matrix on linear RGB for each deficiency. The composite pass
-applies it to the whole picture, so the units, the terrain and the interface all change together. The
-settings are [`ColorBlindMode`](/keys/colorblindmode/) and [`ColorBlindStrength`](/keys/colorblindstrength/).
-[`Brightness`](/keys/brightness/) and [`Gamma`](/keys/gamma/) use the same hook.
+Settings > Accessibility has two controls for the correction:
+
+| Control | Key | Values | Default |
+| --- | --- | --- | --- |
+| Colour-blind mode | `[Video] ColorBlindMode` | `Off`, `Protanopia`, `Deuteranopia`, `Tritanopia` | `Off` |
+| Strength | `[Video] ColorBlindStrength` | 0 to 100 in the settings file, in steps of 5 on the slider | 100 |
+
+The correction is one 3x3 matrix on linear RGB for each deficiency. The composite pass applies it to the whole picture, so the units, the terrain and the interface all change together. The manual describes the keys [`ColorBlindMode`](../manual/content/keys/colorblindmode--client-settings.md) and [`ColorBlindStrength`](../manual/content/keys/colorblindstrength--client-settings.md). [`Brightness`](../manual/content/keys/brightness--client-settings.md) and [`Gamma`](../manual/content/keys/gamma--client-settings.md) use the same hook.
+
+The Player colors choice on the same tab (`[Options] PlayerColors`) changes how house colours are drawn, with the values `Default`, `ColorBlindSafe` and `Relationship`.
 
 ## Where the matrices are
 
@@ -31,7 +37,7 @@ The `K` values are the ones the common open-source Daltonize implementations use
 a paper, and nobody has checked them against a colour-blind observer. Judge them on a display before you
 rely on them.
 
-`M` at strength `s` is `(1 - s) I + s M`. At `s = 0` the result is the identity exactly, so the picture is
+`M` at strength `s`, the Strength setting divided by 100, is `(1 - s) I + s M`. At `s = 0` the result is the identity exactly, so the picture is
 unchanged. Strength is clamped to 0 to 1.
 
 ## Where it applies

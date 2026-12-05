@@ -94,6 +94,8 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const * ininame) :
 	RechargeTime(4500),
 	CameoData(NULL),
 	CameoSortOrder(0),
+	CameoPriority(0),
+	SuperBarAllow(-1),
 	Action(ACTION_NONE),
 	StartSound(VOC_NONE),
 	SpecialSound(VOC_NONE),
@@ -172,12 +174,17 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Type);
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
+	stream.Serialize(CameoPriority);
+	stream.Serialize(SuperBarAllow);
+	stream.Serialize(SuperBarPriorityHouses);
+	stream.Serialize(SuperBarRequiredHouses);
 	stream.Serialize(Action);
 	stream.Serialize(StartSound);
 	stream.Serialize(SpecialSound);
 	stream.Serialize(AuxBuilding);
 	stream.Serialize(SidebarImage);
 	stream.Serialize(SidebarPCX);
+	stream.Serialize(SidebarPalette);
 	stream.Serialize(UseChargeDrain);
 	stream.Serialize(AIDefendAgainst);
 	stream.Serialize(IsPowered);
@@ -296,6 +303,12 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 			if (type != SUPER_NONE) PreDependent = type;
 		}
 		CameoSortOrder = ini.Get_Int(IniName, "CameoSortOrder", CameoSortOrder);
+		CameoPriority = ini.Get_Int(IniName, "CameoPriority", CameoPriority);
+		if (ini.Is_Present(IniName, "SuperWeaponSidebar.Allow")) {
+			SuperBarAllow = ini.Get_Bool(IniName, "SuperWeaponSidebar.Allow", SuperBarAllow != 0) ? 1 : 0;
+		}
+		SuperBarPriorityHouses = ini.Get_House_List(IniName, "SuperWeaponSidebar.PriorityHouses", SuperBarPriorityHouses);
+		SuperBarRequiredHouses = ini.Get_House_List(IniName, "SuperWeaponSidebar.RequiredHouses", SuperBarRequiredHouses);
 		Range = (float)ini.Get_Float(IniName, "Range", Range);
 		LineMultiplier = ini.Get_Int(IniName, "LineMultiplier", LineMultiplier);
 
@@ -365,6 +378,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		Keys.MessageInsufficientFunds = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.InsufficientFunds"), Keys.MessageInsufficientFunds);
 		Keys.MessageCannotFire = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.CannotFire"), Keys.MessageCannotFire);
 		Keys.MessageFirerColor = ini.Get_Bool(IniName, "Message.FirerColor", Keys.MessageFirerColor);
+		Keys.MessageColor = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Message.Color"), Keys.MessageColor);
 		Keys.TextHold = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Hold"), Keys.TextHold);
 		Keys.TextReady = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Ready"), Keys.TextReady);
 		Keys.TextCharging = SuperKeyParse::Text_Or(ini.Get_String(IniName, "Text.Charging"), Keys.TextCharging);
@@ -510,6 +524,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		char pcx[64];
 		ini.Get_String(IniName, "SidebarPCX", SidebarPCX.c_str(), pcx, sizeof(pcx));
 		SidebarPCX = pcx;
+		SidebarPalette = ini.Get_String(IniName, "SidebarPalette", SidebarPalette.c_str());
 
 		char fullname[_MAX_FNAME+_MAX_EXT];
 		_makepath(fullname, NULL, NULL, SidebarImage, ".SHP");

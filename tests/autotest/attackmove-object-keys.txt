@@ -2,7 +2,7 @@
 ; selected object can attack-move (AllSelectedCanAttackForced, 0x731BF0). The AttackMove command arms only then too (0x731AF0).
 ; An enemy Grizzly (MTNK) stands at 64,48, which is at window pixel 260,390 in view 60 42. A harvester (CMIN) has no weapon, so it
 ; cannot attack-move.
-; Case 1: E1 selected, Ctrl and Shift held, click the Grizzly. Expected: Attack Move with the Grizzly as its target.
+; Case 1: E1 selected, Ctrl and Shift held, click the Grizzly. Expected: Attack on the Grizzly, which is also the attack-move order's target.
 ; Case 2: E1 and the harvester selected, Ctrl and Shift held, click the Grizzly. Expected: E1 gets a plain Attack.
 ; Case 3: E1 and the harvester selected, the AttackMove command, click the ground at 62,45 (290,315). Expected: the command is
 ;   refused, so E1 gets Move to that cell.

@@ -1,0 +1,26 @@
+; A computer team's garrison step (script action 64) has each member look for the nearest structure it can garrison on its own
+; (TeamClass::AI 0x6E9443 calls FootClass::GarrisonStructure 0x4DFE00 for each member), so all seven E2 head for the nearest house
+; although it holds 5. The two that find it full on arrival are turned away, and their guard mission looks again
+; (FootClass::Mission_Guard 0x4D5070 and Mission_AreaGuard 0x4D6AA0 call GarrisonStructure while ShouldGarrisonStructure is set),
+; so they go to the next structure, the map's CATEXS06 at 70 42.
+; E2 is used because a computer's E1 is a Deployer: its guard mission runs the deploy step before the search, as in gamemd,
+; and may skip the search.
+; Stock CAHSE02 is a neutral house with MaxNumberOccupants=5; CATEXS06 holds 10.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/garrison-team-overflow.txt -Seconds 120 -Filter "AUTOTEST   garrison (CAHSE02|CATEXS06 cell 70)|AUTOTEST team|sends E2|looks again|Exception"
+; Expected: seven "Team TSTGART sends E2 into CAHSE02" lines, then "E2 at x,y looks again for a structure to enter: CATEXS06
+; at 70,42" lines.
+; At frame 1500 CAHSE02 holds 5/5 and the CATEXS06 at 70,42 holds 2/10. Before the fix the team sent five E2 to CAHSE02 and two straight to
+; the structure nearest them with room, with no "looks again" lines.
+30 reveal
+32 neutral CAHSE02 60 42
+40 enemy E2 54 40
+41 enemy E2 54 41
+42 enemy E2 54 42
+43 enemy E2 54 43
+44 enemy E2 54 44
+45 enemy E2 55 40
+46 enemy E2 55 41
+100 teamini garrison-team-overflow.ini
+110 team TSTGART
+1500 garrisons
+1510 quit

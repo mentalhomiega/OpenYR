@@ -191,6 +191,9 @@ def glyph(kind, W, H):
         d.line((P(14, 3.5), P(14, 24.5)), fill=255, width=int(2.2 * u))
     elif kind == 'power':  # a lightning bolt
         d.polygon([P(16.5, 3.5), P(7.5, 15.5), P(13, 15.5), P(10.5, 24.5), P(20.5, 11.5), P(15, 11.5)], fill=255)
+    elif kind == 'support':  # a lightning bolt inside a ring, for the superweapon tab
+        d.ellipse((*P(3.5, 3.5), *P(24.5, 24.5)), outline=255, width=int(2 * u))
+        d.polygon([P(15.5, 7), P(9.5, 15), P(13.2, 15), P(11.5, 21.5), P(18.5, 12.8), P(14.8, 12.8)], fill=255)
     elif kind == 'beacon':  # an arrow down onto a marker ring
         d.ellipse((*P(5, 16.5), *P(23, 24.5)), outline=255, width=int(2.4 * u))
         d.rectangle((*P(12.4, 3.5), *P(15.6, 13)), fill=255)
@@ -281,7 +284,7 @@ def symbol(kind):
 
 
 # The file stem for each icon; the side's letter follows HUD.
-ICONS = [('T0', 'build'), ('T1', 'defense'), ('T2', 'infantry'), ('T3', 'vehicle'),
+ICONS = [('T0', 'build'), ('T1', 'defense'), ('T2', 'infantry'), ('T3', 'vehicle'), ('T4', 'support'),
          ('RP', 'repair'), ('SL', 'sell'), ('PW', 'power'), ('BC', 'beacon'), ('OP', 'options'), ('C1', 'team1'), ('C2', 'team2'), ('C3', 'team3'), ('TS', 'typeselect'), ('DP', 'deploy'),
          ('AM', 'attackmove'), ('GD', 'guard'), ('ST', 'stop'), ('PL', 'planning'), ('CH', 'cheer'),
          ('UP', 'up'), ('DN', 'down')]

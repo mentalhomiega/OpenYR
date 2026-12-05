@@ -1,0 +1,15 @@
+; OverlayExplodeThreshold (Ares) with the overlay ares-overlay-explode-threshold.ini, which makes the sandbag wall (GASAND)
+; explosive. Sandbags are built at 60,40 and 62,40; a 150-damage SoftBlastWH blast goes off on the first, a 250 one on the second.
+; Expected: the cell line for 60,40 after the blasts still shows the sandbag overlay (150 is not above 200), and the one for 62,40
+; shows overlay -1 (250 is). Without the key both sandbags go off.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-overlay-explode-threshold.txt -Seconds 30 -Filter "AUTOTEST wall|AUTOTEST   cell|AUTOTEST   blast|Exception"
+10 rules ares-overlay-explode-threshold.ini
+30 command CenterBase
+35 reveal
+40 wall GASAND 60 40
+41 wall GASAND 62 40
+50 blast SoftBlastWH:150 60 40
+51 blast SoftBlastWH:250 62 40
+60 cell 60 40
+61 cell 62 40
+90 quit

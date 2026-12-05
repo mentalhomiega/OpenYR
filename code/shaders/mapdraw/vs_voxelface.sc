@@ -1,4 +1,4 @@
-$output v_texcoord1
+$output v_texcoord1, v_texcoord2
 
 // Draws the faces of one layer of a voxel part that are turned toward the viewer into the map pass's scene target
 // (code/gpumapvoxel.cpp), in place of vs_voxelscene.sc's cube outlines. A face is two triangles, six
@@ -25,6 +25,7 @@ uniform vec4 u_vface[2];
 
 void main()
 {
+	int voxLayer = 0;
 	int id = int(gl_VertexID);
 	int face = id / 6;
 	int corner = id - face * 6;
@@ -52,12 +53,14 @@ void main()
 
 	int index;
 	int strength;
-	Voxel_Shade(int(record.y & 255u), int((record.y >> 8) & 255u), index, strength);
-	vec2 at = Voxel_Cube_Place(Voxel_Point(cell), offset);
+	Voxel_Shade(voxLayer, int(record.y & 255u), int((record.y >> 8) & 255u), index, strength);
+	vec2 at = Voxel_Cube_Place(voxLayer, Voxel_Point(voxLayer, cell), offset);
 	float d = u_vdepth[1].x + dot(vec3(cell) + offset, u_vdepth[1].yzw);
 	float depth = (u_vdepth[0].x + clamp(d, 0.0, 1.0)) * u_vdepth[0].y;
 	// The corner goes on one of the rasterizer's 1/256-pixel steps before the division, as in vs_voxelscene.sc.
-	gl_Position = mul(u_viewProj, vec4(round(at * 256.0) / 256.0 / u_vox[3].y, 0.0, 1.0));
+	gl_Position = mul(u_viewProj, vec4(round(at * 256.0) / 256.0 / VOX(3).y, 0.0, 1.0));
 	gl_Position.z = u_vdepth[0].z > 0.5 ? depth * 2.0 - 1.0 : depth;
 	v_texcoord1 = vec4(float(index), float(strength), 0.0, 0.0);
+	// The draw's scissor is the layer's clip.
+	v_texcoord2 = vec4(-1.0, -1.0, 65536.0, 65536.0);
 }

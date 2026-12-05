@@ -7,7 +7,7 @@
 ; move to 110,52, far from it. The Conscript stands clear of the 4x4 building CASTL02 (80,47 to 83,50): a soldier on Area
 ; Guard inside a structure's cell scatters out of it (InfantryClass::Update, 0x51BAB0).
 ; Expected: seen 1 for the Rhino (target), seen 1 for the Grizzly (destination only), seen 0 for the Conscript. Before the order is given
-; (frame 50) all three show seen 0.
+; (frame 50) all three show seen 0. The draw shows the two seen orders: psychiclines 0 at frame 50 and 2 at frames 70 and 120.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent29 -Script src-agent29/tests/autotest/psychic-sensor-orders.txt -Seconds 120 -Filter "AUTOTEST   psychic|Exception"
 30 command CenterBase
 35 reveal
@@ -20,13 +20,16 @@
 50 psychic HTNK
 50 psychic MTNK
 50 psychic E2
+50 psychiclines
 60 enemystrike HTNK 63 40
 61 enemymove MTNK 62 44
 62 enemymove E2 110 52
 70 psychic HTNK
 70 psychic MTNK
 70 psychic E2
+70 psychiclines
 120 psychic HTNK
 120 psychic MTNK
 120 psychic E2
+120 psychiclines
 140 quit

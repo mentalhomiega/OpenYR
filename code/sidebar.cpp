@@ -76,6 +76,7 @@
 
 #include "sidebar.h"
 #include "sidebargrid.h"
+#include "superbar.h"
 #include "cameopcx.h"
 
 #include "_bench.h"
@@ -88,12 +89,14 @@
 #include "_surface.h"
 #include "_tooltip.h"
 #include "_ui.h"
+#include "_uicontrol.h"
 #include "bench.h"
 #include "building.h"
 #include "builtype.h"
 #include "cctooltip.h"
 #include "conquer.h"
 #include "convert.h"
+#include "custompalette.h"
 #include "data.h"
 #include "dialog.h"
 #include "draw.h"
@@ -127,6 +130,7 @@
 #include "techtype.h"
 #include "ui/hud/uihud.h"
 #include "ui/uishell.h"
+#include "uicontrol.h"
 #include "utf8.h"
 #include "viewzoom.h"
 #include "voc.h"
@@ -151,7 +155,7 @@ enum ButtonNumberType {
 	BUTTON_WAYPOINT,
 
 	BUTTON_TAB = 230,		// One per tab, after the strips' scroll and select buttons.
-	BUTTON_OPTIONS = BUTTON_TAB + 4,
+	BUTTON_OPTIONS = BUTTON_TAB + 5,
 	BUTTON_DIPLOMACY,
 	BUTTON_BEACON
 };
@@ -184,6 +188,9 @@ static ShapeSet const * HudIconSet = NULL;
 // Whether each classic tab is disabled, as it was last set in AI. A gadget does not expose its own state.
 static bool TabDisabled[SidebarClass::COLUMNS] = {};
 
+// Whether the support powers tab's button is in the map's button list.
+static bool SupportTabInList = false;
+
 // The cameo slots of the shown strip that are in the map's button list. Changing the rows of the
 // modern build panel adds or removes the difference.
 static int Registered_Slots = 0;
@@ -202,6 +209,14 @@ static std::string Classic_Tip(char const * label, char const * fallback, bool e
 		text += "\n(" + Panel_Text("Tip:Disabled", "Disabled") + ")";
 	}
 	return(text);
+}
+
+// The tooltip of a tab, from the string table. The classic sidebar has the first four tabs; the modern one adds the support powers tab.
+static std::string Tab_Tip(int tab, bool enabled)
+{
+	static char const * const labels[SidebarClass::COLUMNS] = {"Tip:Tab1", "Tip:Tab2", "Tip:Tab3", "Tip:Tab4", "Tip:Tab5"};
+	static char const * const fallbacks[SidebarClass::COLUMNS] = {"Structures Tab", "Armory Tab", "Infantry Tab", "Vehicles Tab", "Support Powers Tab"};
+	return(Classic_Tip(labels[tab], fallbacks[tab], enabled));
 }
 
 ShapeButtonClass SidebarClass::OptionsButton;
@@ -225,6 +240,9 @@ ShapeSet const * SidebarClass::StripClass::RechargeClockShapes;
 ShapeSet const * SidebarClass::StripClass::DarkenShapes;
 
 void Print_Cameo_Text(char const * string, Point2D const & point, Rect const & cliprect, int maxlinelen);
+static TextPrintType const LABEL_LEFT = TextPrintType(0);	// Text prints left aligned when neither TPF_CENTER nor TPF_RIGHT is set.
+static void Draw_Cameo_Label(char const * text, Point2D const & at, Rect const & cliprect, TextPrintType alignment, char const * classicscheme);
+static void Draw_Queue_Count(int total, Point2D const & at, Rect const & cliprect);
 
 
 enum CameoCategoryType {
@@ -336,17 +354,48 @@ static CameoOrderType Cameo_Order(SidebarClass::StripClass::BuildType const & en
 }
 
 
+// The entry's CameoPriority (Phobos), 0 for a type the rules do not have.
+static int Cameo_Priority(SidebarClass::StripClass::BuildType const & entry)
+{
+	if (entry.BuildableType == RTTI_SPECIAL) {
+		return((unsigned)entry.BuildableID < (unsigned)SuperWeaponTypes.Count() ? SuperWeaponTypes[entry.BuildableID]->CameoPriority : 0);
+	}
+	TechnoTypeClass const * tech = Fetch_Techno_Type(entry.BuildableType, entry.BuildableID);
+	return(tech != NULL ? tech->CameoPriority : 0);
+}
+
+
+// Whether two type IDs settle the order under SortCameoByName (Phobos), and if so whether left goes first.
+static bool Sorted_By_Id(char const * left, char const * right, bool & before)
+{
+	if (!Rule->IsSortCameoByName) {
+		return(false);
+	}
+	int const compare = strcmp(left, right);
+	before = compare < 0;
+	return(compare != 0);
+}
+
+
 /// <summary>
 /// Whether the left cameo goes before the right one in Yuri's Revenge's sidebar order
-/// (BuildType::SortsBefore, 0x6A8420). Superweapons come first by recharge time; then the
-/// player's own side's types; then ground types, aircraft and ships; then technology level,
-/// cost to the player and name. Two entries that tie on all of these return true both ways.
+/// (BuildType::SortsBefore, 0x6A8420). A greater CameoPriority (Phobos) goes first. Then
+/// superweapons come first by recharge time; then the player's own side's types; then ground
+/// types, aircraft and ships; then technology level, cost to the player, the type ID with
+/// SortCameoByName (Phobos), and name. Two entries that tie on all of these return true both ways.
 /// </summary>
 static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & left, SidebarClass::StripClass::BuildType const & right)
 {
 	if (right.BuildableType == RTTI_NONE) {
 		return(true);
 	}
+
+	int const left_priority = Cameo_Priority(left);
+	int const right_priority = Cameo_Priority(right);
+	if (left_priority != right_priority) {
+		return(left_priority > right_priority);
+	}
+	bool before = false;
 
 	bool const left_special = left.BuildableType == RTTI_SPECIAL;
 	bool const right_special = right.BuildableType == RTTI_SPECIAL;
@@ -365,6 +414,9 @@ static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & lef
 		SuperWeaponTypeClass const * rsuper = SuperWeaponTypes[right.BuildableID];
 		if (lsuper->RechargeTime != rsuper->RechargeTime) {
 			return(lsuper->RechargeTime < rsuper->RechargeTime);
+		}
+		if (Sorted_By_Id(lsuper->Name(), rsuper->Name(), before)) {
+			return(before);
 		}
 		return(strcmp(lsuper->Full_Name(), rsuper->Full_Name()) <= 0);
 	}
@@ -418,6 +470,9 @@ static bool Classic_Sorts_Before(SidebarClass::StripClass::BuildType const & lef
 	int const rcost = rtech->Cost_Of(PlayerPtr);
 	if (lcost != rcost) {
 		return(lcost < rcost);
+	}
+	if (Sorted_By_Id(ltech->Name(), rtech->Name(), before)) {
+		return(before);
 	}
 
 	return(strcmp(ltech->Full_Name(), rtech->Full_Name()) <= 0);
@@ -674,9 +729,12 @@ void SidebarClass::Init_For_House(void)
 		StripClass::DownButton[i].Set_Shape((ShapeSet *)MFCD::Retrieve("R-DN.SHP"));
 		StripClass::DownButton[i].ShapeDrawer = SidebarDrawer;
 
-		char name[16];
-		sprintf(name, "TAB%02d.SHP", i);
-		TabButton[i].Set_Shape((ShapeSet *)MFCD::Retrieve(name));
+		// Yuri's Revenge's art has four tabs; the support powers tab only has an icon in the ui folder.
+		if (i != SUPPORT_TAB) {
+			char name[16];
+			sprintf(name, "TAB%02d.SHP", i);
+			TabButton[i].Set_Shape((ShapeSet *)MFCD::Retrieve(name));
+		}
 		TabButton[i].ShapeDrawer = SidebarDrawer;
 	}
 
@@ -722,7 +780,7 @@ void SidebarClass::Use_Hud_Icons(void)
 			OptionsButton.Label.clear();
 		}
 		bool const is_tab = icon.Button >= &TabButton[0] && icon.Button < &TabButton[COLUMNS];
-		tabs = tabs && (!is_tab || shape != NULL);
+		tabs = tabs && (!is_tab || icon.Button == &TabButton[SUPPORT_TAB] || shape != NULL);
 	}
 	TabIcons = tabs;
 	HudIconSet = Hud_Icon("T0");
@@ -840,7 +898,7 @@ int SidebarClass::Which_Column(RTTIType type, int id)
 			return(BuildingTypes[id]->BuildCat == BUILDCAT_COMBAT ? 1 : 0);
 
 		case RTTI_SPECIAL:
-			return(1);
+			return(Super_Tab());
 
 		case RTTI_INFANTRY:
 		case RTTI_INFANTRYTYPE:
@@ -1241,7 +1299,9 @@ void SidebarClass::Draw_It(bool complete)
 			OptionsButton.Draw_Me(true);
 		}
 		for (int index = 0; index < COLUMNS; index++) {
-			TabButton[index].Draw_Me(true);
+			if (Tab_Visible(index)) {
+				TabButton[index].Draw_Me(true);
+			}
 		}
 		IsToBlitSidebar = true;
 	}
@@ -1289,11 +1349,14 @@ void SidebarClass::Draw_Build_Area(void)
 
 	HudLayout const layout = Hud_Layout();
 	int const left = layout.Tabs.X - 1;
-	int const top = layout.Grid.Y - 2;
+	int const top = layout.Tabs.Y - 2;
 	int const bottom = layout.Arrows.Y + layout.Arrows.Height + 1;
 	Draw_Hud_Fill(*SidebarSurface, Rect(left, top, layout.Panel.Width - 2 - left, bottom - top));
 
 	for (int index = 0; index < COLUMNS; index++) {
+		if (!Tab_Visible(index)) {
+			continue;
+		}
 		ShapeButtonClass & tab = TabButton[index];
 		int outline = -1;
 		if (index == ActiveTab) {
@@ -1349,8 +1412,9 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 			return(true);
 		}
 	}
-	for (ShapeButtonClass const & tab : TabButton) {
-		if (Rect(tab.X + tab.DrawOffsetX, tab.Y + tab.DrawOffsetY, tab.Width, tab.Height).Is_Point_Within(point)) {
+	for (int index = 0; index < COLUMNS; index++) {
+		ShapeButtonClass const & tab = TabButton[index];
+		if (Tab_Visible(index) && Rect(tab.X + tab.DrawOffsetX, tab.Y + tab.DrawOffsetY, tab.Width, tab.Height).Is_Point_Within(point)) {
 			return(true);
 		}
 	}
@@ -1498,25 +1562,28 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 			}
 		};
 
-		for (int index = 0; index < SidebarClass::COLUMNS; index++) {
+		for (int index = 0; index < SUPPORT_TAB; index++) {
 			sync(TabDisabled[index], Column[index].BuildableCount > 0, { &TabButton[index] });
 		}
 
 		// The arrows of a classic strip are enabled only when it holds more cameos than fit, as gamemd's UpdateScrollButtons (0x6A6610) decides.
 		int const visible = Max_Visible();
-		for (int index = 0; index < SidebarClass::COLUMNS; index++) {
+		for (int index = 0; index < SUPPORT_TAB; index++) {
 			sync(ArrowsDisabled[index], Column[index].BuildableCount > visible, { &StripClass::UpButton[index], &StripClass::DownButton[index] });
 		}
 	}
 
 	if (Modern_Interface()) {
+		Sync_Support_Tab();
 		Flash_Ready_Tabs();
 		Point2D const hover = Hud_Panel_Input_Point(xy);
 		for (ShapeButtonClass * button : {&OptionsButton, &DiplomacyButton, &Repair, &Upgrade, &Power, &BeaconButton}) {
 			button->Track_Hover(hover);
 		}
 		for (int index = 0; index < COLUMNS; index++) {
-			TabButton[index].Track_Hover(hover);
+			if (Tab_Visible(index)) {
+				TabButton[index].Track_Hover(hover);
+			}
 			StripClass::UpButton[index].Track_Hover(hover);
 			StripClass::DownButton[index].Track_Hover(hover);
 		}
@@ -1560,7 +1627,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 
 		for (int index = 0; index < COLUMNS; index++) {
-			if (input == KeyNumType((BUTTON_TAB + index)|KN_BUTTON)) {
+			if (Tab_Visible(index) && input == KeyNumType((BUTTON_TAB + index)|KN_BUTTON)) {
 				TabButton[index].IsPressed = false;
 				if (!Modern_Interface()) Sound_Effect(Rule->GUITabSound);
 				Set_Tab(index);
@@ -1712,9 +1779,12 @@ bool SidebarClass::Activate(int control)
 			Upgrade.Zap();
 			Add_A_Button(Upgrade);
 			for (int index = 0; index < COLUMNS; index++) {
-				TabButton[index].Zap();
-				Add_A_Button(TabButton[index]);
+				if (Tab_Visible(index)) {
+					TabButton[index].Zap();
+					Add_A_Button(TabButton[index]);
+				}
 			}
+			SupportTabInList = Tab_Visible(SUPPORT_TAB);
 			OptionsButton.Zap();
 			Add_A_Button(OptionsButton);
 			if (Modern_Interface()) {
@@ -1733,6 +1803,7 @@ bool SidebarClass::Activate(int control)
 			Add_A_Button(Background);
 			RadarButton.Zap();
 			Add_A_Button(RadarButton);
+			Super_Bar_Activate(true);
 		} else {
 			Stop_Ingame_Movie();
 			Remove_A_Button(Repair);
@@ -1740,6 +1811,7 @@ bool SidebarClass::Activate(int control)
 			for (int index = 0; index < COLUMNS; index++) {
 				Remove_A_Button(TabButton[index]);
 			}
+			SupportTabInList = false;
 			Remove_A_Button(OptionsButton);
 			if (Modern_Interface()) {
 				Remove_A_Button(Power);
@@ -1750,6 +1822,7 @@ bool SidebarClass::Activate(int control)
 			Remove_A_Button(Background);
 			Column[ActiveTab].Deactivate();
 			Remove_A_Button(RadarButton);
+			Super_Bar_Activate(false);
 		}
 
 		/*
@@ -2031,6 +2104,33 @@ bool SidebarClass::StripClass::Add(RTTIType type, int id)
 		return(true);
 	}
 	return(false);
+}
+
+
+bool SidebarClass::StripClass::Take_Superweapons(StripClass & from)
+{
+	bool moved = false;
+	for (int index = 0; index < from.BuildableCount; ) {
+		BuildType const entry = from.Buildables[index];
+		bool held = false;
+		for (int mine = 0; mine < BuildableCount; mine++) {
+			held = held || Buildables[mine] == entry;
+		}
+		if (entry.BuildableType != RTTI_SPECIAL || !(held || Add(entry.BuildableType, entry.BuildableID))) {
+			index++;
+			continue;
+		}
+		memmove(&from.Buildables[index], &from.Buildables[index + 1], sizeof(from.Buildables[0]) * (from.BuildableCount - index - 1));
+		from.BuildableCount--;
+		from.Buildables[from.BuildableCount] = BuildType();
+		moved = true;
+	}
+	if (moved) {
+		from.TopIndex = std::clamp(from.TopIndex, 0, std::max(0, from.BuildableCount - Map.Max_Visible()));
+		from.IsToRedraw = true;
+		IsToRedraw = true;
+	}
+	return(moved);
 }
 
 
@@ -2471,6 +2571,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 			char const * name = NULL;
 			TechnoTypeClass const * obj = NULL;
 			Surface const * pcx = NULL;
+			std::string cameo_palette;
 
 			/*
 			**	Fetch the shape number for the object type located at this current working
@@ -2505,6 +2606,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 
 						shapefile = (ShapeSet const *)obj->Get_Cameo_Data();
 						pcx = PCX_Cameo(obj->Get_Cameo_PCX());
+						cameo_palette = obj->CameoPalette;
 						factory = Buildables[index].Factory;
 						if (factory != NULL) {
 							production	= true;
@@ -2533,6 +2635,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					name = SuperWeaponTypes[spc]->Full_Name();
 					shapefile = Get_Special_Cameo(spc);
 					pcx = PCX_Cameo(SuperWeaponTypes[spc]->SidebarPCX);
+					cameo_palette = SuperWeaponTypes[spc]->SidebarPalette;
 
 					production = true;
 					completed = PlayerPtr->SuperWeapon[spc]->Is_Charging() == false;
@@ -2561,7 +2664,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				if (pcx != NULL) {
 					Draw_PCX_Cameo(*SidebarSurface, *pcx, Point2D(x, y), cliprect);
 				} else if (shapefile != NULL) {
-					Draw_Shape(*SidebarSurface, *CameoDrawer, shapefile, 0, Point2D(x, y), cliprect, ShapeFlags_Type(SHAPE_WIN_REL));
+					Draw_Shape(*SidebarSurface, *Cameo_Palette_Drawer(cameo_palette), shapefile, 0, Point2D(x, y), cliprect, ShapeFlags_Type(SHAPE_WIN_REL));
 				}
 
 				/*
@@ -2592,15 +2695,20 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				Print_Cameo_Text(name, Point2D(x, y + CAMEO_TEXT_Y_OFFSET), cliprect, OBJECT_WIDTH-2);
 			}
 
+			// The classic count prints under the clock shape, as in Yuri's Revenge; the modern one after it, so the clock does not tint it.
 			bool hasqueuecount = false;
+			int queued_total = 0;
 			if (obj != NULL) {
 				FactoryClass * factory = PlayerPtr->Fetch_Factory(obj->RTTI, obj->Fetch_Heap_ID());
 
 				if (factory != NULL) {
 					int total = factory->Total(obj);
 					if (total > 1 || total > 0 && !factory->Is_Currently_Producing(obj)) {
-						Fancy_Text_Print("%d", *SidebarSurface, cliprect, Point2D(x + QUEUE_COUNT_X_OFFSET, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_RIGHT|TPF_FULLSHADOW|TPF_8POINT), total);
+						queued_total = total;
 						hasqueuecount = true;
+						if (!Modern_Interface()) {
+							Draw_Queue_Count(total, Point2D(x + QUEUE_COUNT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect);
+						}
 					}
 				}
 			}
@@ -2615,7 +2723,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				**	Display text showing that the object is ready to place.
 				*/
 				if (state != NULL) {
-					Fancy_Text_Print(state, *SidebarSurface, cliprect, Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightBlue"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_8POINT));
+					Draw_Cameo_Label(state, Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect, TPF_CENTER, "LightBlue");
 				}
 
 				if (!completed) {
@@ -2631,14 +2739,17 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					*/
 					if (factory && !factory->Is_Building()) {
 						if (!hasqueuecount) {
-							Fancy_Text_Print(TXT_HOLD, *SidebarSurface, cliprect, Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_8POINT));
+							Draw_Cameo_Label(Fetch_String(TXT_HOLD), Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect, TPF_CENTER, "LightGrey");
 						} else {
-							Fancy_Text_Print(TXT_HOLD, *SidebarSurface, cliprect, Point2D(x, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_FULLSHADOW|TPF_8POINT));
+							Draw_Cameo_Label(Fetch_String(TXT_HOLD), Point2D(x, y + TEXT_Y_OFFSET), cliprect, LABEL_LEFT, "LightGrey");
 						}
 					} else if (factory && Modern_Interface() && factory->Is_Waiting_For_Money()) {
 						Draw_No_Funds_Mark(Point2D(x, y), cliprect);
 					}
 				}
+			}
+			if (queued_total > 0 && Modern_Interface()) {
+				Draw_Queue_Count(queued_total, Point2D(x + QUEUE_COUNT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect);
 			}
 			/*
 			**	While the grid build modifier is held, each of the first cameos shows the grid key that starts it.
@@ -2661,6 +2772,77 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 		blit_if_drawn(UpButton[ID]);
 		blit_if_drawn(DownButton[ID]);
 	}
+}
+
+
+/// <summary>
+/// Draws a superweapon's cameo as the strip does, at screen coordinates of the given surface.
+/// </summary>
+/// <param name="surface">The surface to draw on; the point is relative to its corner.</param>
+/// <param name="at">The cameo's top left corner.</param>
+/// <param name="spc">The weapon; one the local player has no state for draws nothing.</param>
+void SidebarClass::StripClass::Draw_Special_Cameo(Surface & surface, Point2D const & at, SuperWeaponType spc)
+{
+	if (PlayerPtr == NULL || (unsigned)spc >= (unsigned)SuperWeaponTypes.Count() || (unsigned)spc >= (unsigned)PlayerPtr->SuperWeapon.Count()) {
+		return;
+	}
+	SuperWeaponTypeClass const * type = SuperWeaponTypes[spc];
+	SuperClass const * super = PlayerPtr->SuperWeapon[spc];
+	Rect const window = surface.Get_Rect();
+
+	Surface const * pcx = PCX_Cameo(type->SidebarPCX);
+	if (pcx != NULL) {
+		Draw_PCX_Cameo(surface, *pcx, at, window);
+	} else if (type->CameoData != NULL) {
+		Draw_Shape(surface, *CameoDrawer, type->CameoData, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
+	}
+
+	if (!SuperRules::Can_Afford(PlayerPtr->Available_Money(), type->Keys.MoneyAmount)) {
+		Rect const dark = Intersect(Rect(at.X, at.Y, OBJECT_WIDTH, OBJECT_HEIGHT), window);
+		Draw_Shape(surface, *SidebarDrawer, DarkenShapes, 0, Point2D(at.X - dark.X, at.Y - dark.Y), dark, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_DARKEN));
+	}
+
+	char const * state = super->Caption();
+	if (state != NULL) {
+		Fancy_Text_Print(state, surface, window, Point2D(at.X + TEXT_X_OFFSET, at.Y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightBlue"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_8POINT));
+	}
+	if (super->Is_Charging()) {
+		Draw_Shape(surface, *SidebarDrawer, super->Can_Place() ? RechargeClockShapes : ClockShapes, super->Anim_Stage() + 1, at, window, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_TRANSLUCENT50));
+	}
+}
+
+
+// Prints a label on a cameo at the point, centred, left or right aligned as the alignment says. The modern sidebar sets it in light grey on a dark
+// plate when Cameo_Plates_Wanted, so it reads by its lightness over any cameo; otherwise the label prints on the cameo in the classic scheme, as Yuri's
+// Revenge does (gamemd's cameo draw at 006a9540 prints the queue count in the tooltip text colour, with the same full shadow).
+static void Draw_Cameo_Label(char const * text, Point2D const & at, Rect const & cliprect, TextPrintType alignment, char const * classicscheme)
+{
+	TextPrintType const flags = TextPrintType(alignment|TPF_FULLSHADOW|TPF_8POINT);
+	if (!SidebarClass::Cameo_Plates_Wanted()) {
+		Fancy_Text_Print(text, *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name(classicscheme), TBLACK, flags);
+		return;
+	}
+	FontClass const * font = Font_From_TPF(flags);
+	int const padding = 2;
+	int const width = font->String_Pixel_Width(text);
+	int left = at.X;
+	if (alignment == TPF_CENTER) {
+		left -= width / 2;
+	} else if (alignment == TPF_RIGHT) {
+		left -= width;
+	}
+	Rect const plate(left - padding, at.Y - 1, width + padding * 2, font->Get_Height() + 2);
+	SidebarSurface->Fill_Rect_Trans(Intersect(plate, cliprect), RGBClass(0, 0, 0), 75);
+	Fancy_Text_Print(text, *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name("LightGrey"), TBLACK, flags);
+}
+
+
+// Prints the number of units queued on a cameo, right-aligned at the point.
+static void Draw_Queue_Count(int total, Point2D const & at, Rect const & cliprect)
+{
+	char digits[16];
+	snprintf(digits, sizeof(digits), "%d", total);
+	Draw_Cameo_Label(digits, at, cliprect, TPF_RIGHT, "LightGrey");
 }
 
 
@@ -2972,15 +3154,17 @@ void Queue_Produce(RTTIType type, int id, int count)
 
 /// <summary>
 /// What a left click on a cameo whose type is not the one its strip is building does: a structure refuses
-/// while another is under way, a unit or infantry type queues the Shift count (or one) more, and otherwise
-/// production starts with the announcement.
+/// while another is under way, unless BuildingProductionQueue (Phobos) is set; a unit or infantry type, or a
+/// structure that queues, queues the Shift count (or one) more; and otherwise production starts with the
+/// announcement.
 /// </summary>
 static void Click_Cameo_Produce(RTTIType otype, int oid)
 {
 	FactoryClass const * factory = PlayerPtr->Fetch_Factory(otype, oid);
-	int const count = (otype != RTTI_BUILDINGTYPE) ? Cameo_Produce_Count(factory) : 1;
+	bool const queues = otype != RTTI_BUILDINGTYPE || Rule->IsBuildingProductionQueue;
+	int const count = queues ? Cameo_Produce_Count(factory) : 1;
 	if (factory != NULL && (factory->Is_Building() || factory->Has_Production_Target())) {
-		if (otype == RTTI_BUILDINGTYPE) {
+		if (!queues) {
 			Speak(VOX_NO_FACTORY);
 		} else {
 			Send_Produce(otype, oid, count);
@@ -3005,6 +3189,60 @@ static void Cameo_Abandon(RTTIType otype, int oid, TechnoTypeClass const * choic
 		}
 	}
 	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON, otype, oid));
+}
+
+
+/// <summary>
+/// Lists the superweapons the sidebar holds a cameo for, in the order of the strip that carries them.
+/// </summary>
+/// <param name="list">Replaced by the weapons, which are the ones the house has been granted.</param>
+void SidebarClass::Super_Cameos(std::vector<SuperWeaponType> & list)
+{
+	list.clear();
+	StripClass const & strip = Column[Which_Column(RTTI_SPECIAL, 0)];
+	for (int index = 0; index < strip.BuildableCount; index++) {
+		if (strip.Buildables[index].BuildableType == RTTI_SPECIAL && (unsigned)strip.Buildables[index].BuildableID < (unsigned)SuperWeaponTypes.Count()) {
+			list.push_back(SuperWeaponType(strip.Buildables[index].BuildableID));
+		}
+	}
+}
+
+
+/// <summary>
+/// Does what a press on a superweapon cameo does, wherever the cameo is drawn. A right press leaves
+/// targeting mode. A left press fires a weapon that is ready and needs no target, starts aiming one that does,
+/// and makes the weapon's impatient reply when it is still charging; a weapon that fires on its own ignores it.
+/// </summary>
+/// <param name="spc">The weapon the cameo stands for.</param>
+/// <param name="right">Was it the right button?</param>
+void SidebarClass::Press_Super_Weapon(SuperWeaponType spc, bool right)
+{
+	if (right) {
+		Map.IsTargettingMode = SUPER_NONE;
+		return;
+	}
+
+	if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
+		if (PlayerPtr->SuperWeapon[spc]->Can_Place()) {
+			if (PlayerPtr->SuperWeapon[spc]->Class->Keys.AutoFire && !PlayerPtr->SuperWeapon[spc]->Class->Keys.ManualFire) {
+				// The weapon fires on its own when it is ready.
+			} else if (!PlayerPtr->SuperWeapon[spc]->Class->Needs_Target()) {
+				OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, PlayerPtr->SuperWeapon[spc]->Class->HeapID, Cell(0, 0)));
+			} else {
+				Map.Place_Beacon_Mode_Control(0);
+				Map.IsTargettingMode = spc;
+				Unselect_All();
+				SuperWeaponKeys const & select = PlayerPtr->SuperWeapon[spc]->Class->Keys;
+				if (select.EvaSelectTarget.empty()) {
+					Speak(VOX_SELECT_TARGET);
+				} else if (!SuperRules::Same(select.EvaSelectTarget, "none")) {
+					Speak_Eva(select.EvaSelectTarget.c_str());
+				}
+			}
+		} else {
+			PlayerPtr->SuperWeapon[spc]->Impatient_Click();
+		}
+	}
 }
 
 
@@ -3059,40 +3297,11 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 			flags &= ~LEFTUP;
 		}
 
-		/*
-		**	A right mouse button signals "cancel".  If we are in targeting
-		**	mode then we don't want to be any more.
-		*/
 		if (flags & RIGHTPRESS) {
-			Map.IsTargettingMode = SUPER_NONE;
+			Press_Super_Weapon(spc, true);
 		}
-		/*
-		**	A left mouse press signal "activate".  If our weapon type is
-		**	available then we should activate it.
-		*/
 		if (flags & LEFTPRESS) {
-
-			if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
-				if (PlayerPtr->SuperWeapon[spc]->Can_Place()) {
-					if (PlayerPtr->SuperWeapon[spc]->Class->Keys.AutoFire && !PlayerPtr->SuperWeapon[spc]->Class->Keys.ManualFire) {
-						// The weapon fires on its own when it is ready.
-					} else if (!PlayerPtr->SuperWeapon[spc]->Class->Needs_Target()) {
-						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, PlayerPtr->SuperWeapon[spc]->Class->HeapID, Cell(0, 0)));
-					} else {
-						Map.Place_Beacon_Mode_Control(0);
-						Map.IsTargettingMode = spc;
-						Unselect_All();
-						SuperWeaponKeys const & select = PlayerPtr->SuperWeapon[spc]->Class->Keys;
-						if (select.EvaSelectTarget.empty()) {
-							Speak(VOX_SELECT_TARGET);
-						} else if (!SuperRules::Same(select.EvaSelectTarget, "none")) {
-							Speak_Eva(select.EvaSelectTarget.c_str());
-						}
-					}
-				} else {
-					PlayerPtr->SuperWeapon[spc]->Impatient_Click();
-				}
-			}
+			Press_Super_Weapon(spc, false);
 		}
 
 	} else {
@@ -3545,10 +3754,25 @@ void SidebarClass::Reposition_Panel(void)
 		OptionsButton.Set_Size(layout.Options.Width + 36, layout.Options.Height);
 	}
 
-	int y = layout.Tabs.Y;
+	// The tabs fill the Tabs rectangle from its start, down a column or along a row, and a row is centred.
+	int row_width = -layout.TabGap;
 	for (int index = 0; index < COLUMNS; index++) {
-		place(TabButton[index], layout.Tabs.X + (layout.Tabs.Width - TabButton[index].Width) / 2, y);
-		y += TabButton[index].Height + 4;
+		row_width += Tab_Visible(index) ? TabButton[index].Width + layout.TabGap : 0;
+	}
+	int tab_x = layout.Tabs.X + (layout.Tabs.Width - row_width) / 2;
+	int tab_y = layout.Tabs.Y;
+	for (int index = 0; index < COLUMNS; index++) {
+		if (!Tab_Visible(index)) {
+			continue;
+		}
+		ShapeButtonClass & tab = TabButton[index];
+		if (layout.TabsAcross) {
+			place(tab, tab_x, middle(layout.Tabs, tab.Height));
+			tab_x += tab.Width + layout.TabGap;
+		} else {
+			place(tab, layout.Tabs.X + (layout.Tabs.Width - tab.Width) / 2, tab_y);
+			tab_y += tab.Height + layout.TabGap;
+		}
 	}
 
 	int const centre = layout.Arrows.X + layout.Arrows.Width / 2;
@@ -3618,6 +3842,17 @@ void SidebarClass::Add_Tool_Tips(void)
 				tooltip.Text = TXT_NONE;
 				tooltip.Region.Set(button->X, button->Y, button->Width, button->Height);
 				ToolTips->Replace(&tooltip);
+			}
+			for (int tab = 0; tab < COLUMNS; tab++) {
+				ShapeButtonClass const & button = TabButton[tab];
+				tooltip.ID = button.ID;
+				tooltip.Text = TXT_NONE;
+				if (Tab_Visible(tab)) {
+					tooltip.Region.Set(button.X, button.Y, button.Width, button.Height);
+					ToolTips->Replace(&tooltip);
+				} else {
+					ToolTips->Remove(tooltip.ID);
+				}
 			}
 		} else {
 			for (ShapeButtonClass const * button : {&OptionsButton, &DiplomacyButton}) {
@@ -3753,7 +3988,7 @@ void Modern_Panel_Rows_Changed(void)
 /// </summary>
 void SidebarClass::Set_Tab(int tab)
 {
-	if (tab < 0 || tab >= COLUMNS || tab == ActiveTab) {
+	if (tab < 0 || tab >= COLUMNS || tab == ActiveTab || !Tab_Visible(tab)) {
 		return;
 	}
 
@@ -3770,6 +4005,79 @@ void SidebarClass::Set_Tab(int tab)
 	Column[ActiveTab].Flag_To_Redraw();
 	Flag_To_Redraw();
 	Fit_Panel_To_Strip();
+}
+
+
+bool SidebarClass::Support_Tab_Wanted(void)
+{
+	if (!Modern_Interface()) {
+		return(false);
+	}
+	int choice = Rule != NULL ? Rule->SupportPowersTabForce : FORCE_NONE;
+	if (choice == FORCE_NONE) {
+		choice = UIControls.SupportPowersTabForce;
+	}
+	return(choice == FORCE_NONE ? Options.SupportPowersTab : choice != 0);
+}
+
+
+bool SidebarClass::Cameo_Plates_Wanted(void)
+{
+	if (!Modern_Interface()) {
+		return(false);
+	}
+	int choice = Rule != NULL ? Rule->CameoLabelPlatesForce : FORCE_NONE;
+	if (choice == FORCE_NONE) {
+		choice = UIControls.CameoLabelPlatesForce;
+	}
+	return(choice == FORCE_NONE ? Options.CameoLabelPlates : choice != 0);
+}
+
+
+bool SidebarClass::Tab_Visible(int tab)
+{
+	return(tab != SUPPORT_TAB || (Support_Tab_Wanted() && TabButton[SUPPORT_TAB].Get_Shape_Data() != NULL));
+}
+
+
+int SidebarClass::Super_Tab(void)
+{
+	return(Tab_Visible(SUPPORT_TAB) ? int(SUPPORT_TAB) : 1);
+}
+
+
+/// <summary>
+/// Moves the superweapon cameos to the tab that holds them now, and shows or hides the support
+/// powers tab's button to match. It runs every frame of the modern sidebar, so a change of the
+/// option, of a mod's force key, or a loaded save made under another setting all take effect at once.
+/// </summary>
+void SidebarClass::Sync_Support_Tab(void)
+{
+	int const home = Super_Tab();
+	int const other = home == SUPPORT_TAB ? 1 : int(SUPPORT_TAB);
+	bool changed = Column[home].Take_Superweapons(Column[other]);
+
+	bool const shown = Tab_Visible(SUPPORT_TAB);
+	if (IsSidebarActive && shown != SupportTabInList) {
+		if (shown) {
+			TabButton[SUPPORT_TAB].Zap();
+			Add_A_Button(TabButton[SUPPORT_TAB]);
+		} else {
+			Remove_A_Button(TabButton[SUPPORT_TAB]);
+		}
+		SupportTabInList = shown;
+		changed = true;
+	}
+	if (!shown && ActiveTab == SUPPORT_TAB) {
+		Set_Tab(home);
+		changed = true;
+	}
+	if (changed) {
+		Reposition_Sidebar();
+		IsToRedraw = true;
+		Flag_Strips_To_Redraw();
+		Flag_To_Redraw();
+	}
 }
 
 
@@ -3934,6 +4242,12 @@ const char * SidebarClass::Help_Text(int id)
 	// The branches below share _text, so the next call overwrites a pointer returned here.
 	static std::string _text;
 
+	if (id >= BUTTON_TAB && id < BUTTON_TAB + COLUMNS && Tab_Visible(id - BUTTON_TAB)) {
+		int const index = id - BUTTON_TAB;
+		_text = Tab_Tip(index, !TabDisabled[index]);
+		return(_text.c_str());
+	}
+
 	if (Modern_Interface()) {
 		switch (id) {
 			case BUTTON_POWER:
@@ -3947,19 +4261,12 @@ const char * SidebarClass::Help_Text(int id)
 				return(_text.c_str());
 		}
 	} else {
-		// gamemd's tips for tabs and scroll arrows (0x6AC210) use these CSF labels.
-		static char const * const tab_labels[COLUMNS] = {"Tip:Tab1", "Tip:Tab2", "Tip:Tab3", "Tip:Tab4"};
-		static char const * const tab_fallbacks[COLUMNS] = {"Structures Tab", "Armory Tab", "Infantry Tab", "Vehicles Tab"};
-		if (id >= BUTTON_TAB && id < BUTTON_TAB + COLUMNS) {
-			int const index = id - BUTTON_TAB;
-			_text = Classic_Tip(tab_labels[index], tab_fallbacks[index], !TabDisabled[index]);
-			return(_text.c_str());
-		}
-		if (id >= StripClass::BUTTON_UP && id < StripClass::BUTTON_UP + COLUMNS) {
+		// gamemd's tips for scroll arrows (0x6AC210) use these CSF labels.
+		if (id >= StripClass::BUTTON_UP && id < StripClass::BUTTON_UP + SUPPORT_TAB) {
 			_text = Classic_Tip("Tip:ScrollUp", "Up Scroll Arrow", !ArrowsDisabled[id - StripClass::BUTTON_UP]);
 			return(_text.c_str());
 		}
-		if (id >= StripClass::BUTTON_DOWN && id < StripClass::BUTTON_DOWN + COLUMNS) {
+		if (id >= StripClass::BUTTON_DOWN && id < StripClass::BUTTON_DOWN + SUPPORT_TAB) {
 			_text = Classic_Tip("Tip:ScrollDown", "Down Scroll Arrow", !ArrowsDisabled[id - StripClass::BUTTON_DOWN]);
 			return(_text.c_str());
 		}

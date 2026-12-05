@@ -216,8 +216,9 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 
 	HeadToCoord = to;
 
-	// A BalloonHover unit never lands, so it goes to the destination itself, over a structure if need be.
-	if (to != COORD_NONE && LinkedTo->TClass->IsBalloonHover && Map.In_Radar(to.As_Cell())) {
+	// A BalloonHover vehicle never lands, so it goes to the destination itself, over a structure if need be. A BalloonHover
+	// soldier, such as the Rocketeer, goes to a free spot of a nearby cell as other soldiers do (JumpjetLocomotionClass::Move_To, 0x54B415).
+	if (to != COORD_NONE && LinkedTo->RTTI == RTTI_UNIT && LinkedTo->TClass->IsBalloonHover && Map.In_Radar(to.As_Cell())) {
 		HeadToCoord = Map[to.As_Cell()].Center_Coord();
 		LinkedTo->NavCom = &Map[HeadToCoord];
 		IsMoving = true;
@@ -230,15 +231,20 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 
 	if (to != COORD_NONE) {
 		// gamemd searches for the spot with SpeedType Hover and the Fly movement zone whatever the unit's own speed type is (JumpjetLocomotionClass::Move_To, 0x54B2C7 and 0x54B36A).
-		// A held vehicle, and an aircraft that a locomotor warhead carries, take that search so that their spot can be over water or beside a structure.
-		// The hold flag is set only after the carrier's first destination is assigned, so the holder link is read as well.
-		bool const held = LinkedTo->IsAttackedByLocomotor || LinkedTo->LocomotorSource != NULL || LinkedTo->RTTI == RTTI_AIRCRAFT;
-		SpeedType const speed = held ? SPEED_HOVER : LinkedTo->TClass->Speed;
-		Cell cell = Map.Nearby_Location(to.As_Cell(), speed, -1, MZONE_FLYER, Map[to].IsUnderBridge);
+		// A vehicle that does not hover as a balloon keeps off the cells under a bridge and ignores the bridge flag of its destination;
+		// soldiers, aircraft and BalloonHover vehicles allow them and follow the flag (gamemd 0x54B25D to 0x54B36A).
+		bool const plain_vehicle = LinkedTo->RTTI == RTTI_UNIT && !LinkedTo->TClass->IsBalloonHover;
+		bool const under_bridge = !plain_vehicle && Map[to].IsUnderBridge;
+		Cell cell = Map.Nearby_Location(to.As_Cell(), SPEED_HOVER, -1, MZONE_FLYER, under_bridge, Point2D(1, 1), false, false, false, !plain_vehicle);
 		Coord free = Closest_Free_Spot(cell);
 		if (free != COORD_NONE) {
 			HeadToCoord = free;
-			LinkedTo->NavCom = &Map[HeadToCoord];
+			// A soldier on its way into a transport or structure keeps that as its destination (0x54B421). gamemd does
+			// this for vehicles too, where it also keeps the head-to point; that part is not ported.
+			bool const entering = LinkedTo->MissionQueue == MISSION_ENTER || LinkedTo->Get_Mission() == MISSION_ENTER;
+			if (LinkedTo->RTTI != RTTI_INFANTRY || !entering) {
+				LinkedTo->NavCom = &Map[HeadToCoord];
+			}
 			IsMoving = true;
 			if (CurrentState == DESCENDING) {
 				CurrentState = ASCENDING;
@@ -481,6 +487,36 @@ bool JumpjetLocomotionClass::Hovers_At_Stop(void) const
 
 
 /// <summary>
+/// Is the unit hovering with no flight left to make? A unit still flying toward its destination is not.
+/// </summary>
+bool JumpjetLocomotionClass::Is_Stopped_Aloft(void) const
+{
+	if (LinkedTo->HeightAGL <= 0 || CurrentState != HOVERING) {
+		return(false);
+	}
+	return(!IsMoving || Point2D(HeadToCoord) == Point2D(LinkedTo->PositionCoord));
+}
+
+
+/// <summary>
+/// Does the unit stay in the air over the coordinate instead of coming down? A jump jet does over water or beach
+/// (JumpjetLocomotionClass, 0x54C550), unless it is entering something or a locomotor warhead holds it. A unit landing
+/// to deploy looks for land around it instead.
+/// </summary>
+bool JumpjetLocomotionClass::Hovers_Over_Water(Coord const & at) const
+{
+	LandType const land = Map[at].Land_Type();
+	if (land != LAND_WATER && land != LAND_BEACH) {
+		return(false);
+	}
+	if (LinkedTo->IsAttackedByLocomotor || LinkedTo->Get_Mission() == MISSION_ENTER || LinkedTo->MissionQueue == MISSION_ENTER) {
+		return(false);
+	}
+	return(LinkedTo->RTTI != RTTI_UNIT || !static_cast<UnitClass const *>(LinkedTo)->IsLandingToDeploy);
+}
+
+
+/// <summary>
 /// Gives the speed for a slowed turn: the speed divided by the divisor, but never below one
 /// lepton per game frame.
 /// </summary>
@@ -619,7 +655,7 @@ void JumpjetLocomotionClass::Process_Hover(void)
 				if (Hovers_At_Stop()) {
 					FlightLevel = LinkedTo->TClass->JumpjetHeight;
 					Arrive_Aloft();
-				} else {
+				} else if (!Hovers_Over_Water(headto)) {
 					CurrentState = DESCENDING;
 				}
 			}
@@ -711,14 +747,14 @@ bool JumpjetLocomotionClass::Relocate_If_Claimed(Cell const & cell)
 
 
 /// <summary>
-/// Settles a unit that stays in the air at its destination. The unit keeps its moving flag and goes on
-/// hovering, so its Move mission continues and it takes no target of its own. Then it is given the next
-/// waypoint of its path, if it has one. A hovering unit never goes idle, so Enter_Idle_Mode does not do this.
+/// Settles a unit that stays in the air at its destination. The unit keeps its moving flag and its
+/// destination and goes on hovering, so its Move mission continues and it takes no target of its own
+/// (JumpjetLocomotionClass, 0x54BE62). Then it is given the next waypoint of its path, if it has one.
+/// A hovering unit never goes idle, so Enter_Idle_Mode does not do this.
 /// A vehicle still linked to the weapons factory it left is released from it.
 /// </summary>
 void JumpjetLocomotionClass::Arrive_Aloft(void)
 {
-	LinkedTo->Assign_Destination(NULL);
 	// A vehicle that flew out of a weapons factory is released from it on reaching the door cell.
 	if (LinkedTo->RTTI == RTTI_UNIT && LinkedTo->IsTethered) {
 		static_cast<UnitClass *>(LinkedTo)->Break_Away_From_Contact();
@@ -843,6 +879,15 @@ void JumpjetLocomotionClass::Process_Descent(void)
 	bool const deploy_landing = LinkedTo->RTTI == RTTI_UNIT && static_cast<UnitClass *>(LinkedTo)->IsLandingToDeploy;
 	bool const wet = Map[HeadToCoord].Land_Type() == LAND_WATER || Map[HeadToCoord].Land_Type() == LAND_BEACH;
 
+	if (Hovers_Over_Water(HeadToCoord)) {
+		if (Relocate_If_Claimed(HeadToCoord.As_Cell())) {
+			return;
+		}
+		CurrentState = HOVERING;
+		FlightLevel = LinkedTo->TClass->JumpjetHeight;
+		return;
+	}
+
 	if (!(deploy_landing && wet && !IsLanding) &&
 		(cellptr->Is_Spot_Free(spot, cellptr->IsUnderBridge) || IsLanding) &&
 		(Map[HeadToCoord].IsUnderBridge || move <= MOVE_MOVING_BLOCK && (move != MOVE_MOVING_BLOCK || IsLanding))) {
@@ -898,7 +943,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 	// A deploying unit whose landing is blocked or on water tries only the cells around it, and cancels the deploy when none fits.
 	if (stop && deploy_landing) {
 		UnitClass * unit = static_cast<UnitClass *>(LinkedTo);
-		Cell const landing = unit->Deploy_Landing_Cell();
+		Cell const landing = unit->Nearby_Landing_Cell(false);
 		if (landing != CELL_NONE) {
 			Move_To(Map[landing].Center_Coord());
 		} else {

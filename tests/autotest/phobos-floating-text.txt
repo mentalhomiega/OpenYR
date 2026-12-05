@@ -1,0 +1,30 @@
+; Floating credit text (Phobos): TransactMoney.Display, LaunchSW.DisplayMoney and DisplayIncome with their .Houses and
+; .Offset keys. The mod in tests/autotest/phobos-floating-text/ gives five attackers a gun whose warhead pays or launches,
+; and each force-fires at its own enemy GI.
+; Expected "AUTOTEST floating text" lines:
+;   +$300 at the first target, offset 0,-10 (TransactMoney=300).
+;   no line for TransactMoney=-100 with Houses=enemies (the player owns the warhead's house, so the text is hidden, but the
+;     credits are still taken).
+;   +$200 at the third attacker's cell (AtFirer).
+;   -$500 with offset 5,0 (LaunchSW.DisplayMoney); no line for the fifth attacker (Houses=enemies).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/phobos-floating-text.txt -Mods src-agent31/tests/autotest/phobos-floating-text -Seconds 150 -Filter "floating text|AUTOTEST   house Am|Exception"
+30 command CenterBase
+35 reveal
+41 grantunit MTNK 60 20
+42 enemy E1 63 20
+43 grantunit HTNK 60 26
+44 enemy E1 63 26
+45 grantunit APOC 60 32
+46 enemy E1 63 32
+47 grantunit E2 60 38
+48 enemy E1 63 38
+49 grantunit GGI 60 50
+50 enemy E1 63 50
+90 houses
+101 forceattack MTNK 63 20
+140 forceattack HTNK 63 26
+200 forceattack APOC 63 32
+260 forceattack E2 63 38
+320 forceattack GGI 63 50
+440 houses
+460 quit

@@ -99,6 +99,9 @@ class UnitTypeClass : public TechnoTypeClass
 		 */
 		bool IsToVeinHarvest;
 
+		// HarvesterScanAfterUnload (Phobos): 1 or 0 as the type says, or -1 for the [General] value.
+		int HarvesterScanAfterUnload;
+
 		/*
 		**	If this unit has a firing animation, this flag is true. Infantry and some special
 		**	vehicles are the ones with firing animations.
@@ -154,6 +157,25 @@ class UnitTypeClass : public TechnoTypeClass
 		 * unrestricted.
 		 */
 		bool IsTotable;
+
+		// Carryall.Allowed (Ares): 1 or 0 when written; -1 leaves Ares rules refusing Organic=yes and NonVehicle=yes vehicles.
+		int CarryallAllowed;
+
+		// HunterSeeker.* (Ares): a hunter seeker's own flight settings, each below 0 for the [General] HunterSeeker* setting.
+		int HunterSeekerDescendProximity;	// the distance in leptons from its target below which it starts to come down
+		int HunterSeekerDetonateProximity;	// the distance in leptons from its target below which it goes off
+		int HunterSeekerDescentSpeed;	// the drop per frame to a lower flight level
+		int HunterSeekerAscentSpeed;	// the climb per frame to a higher flight level
+		int HunterSeekerEmergeSpeed;	// the climb per frame when it leaves its launch site
+
+		// Harvester.TooFarDistance (Ares): the distance in cells within which this harvester reserves a free refinery, below 0
+		// for [General] ChronoHarvTooFarDistance or HarvesterTooFarDistance.
+		int HarvesterTooFarDistance;
+
+		// Harvester.KickDelay (Ares): for a slave miner, the idle frames before it wakes on its own, -1 for never; read only when
+		// written, as -1 is a setting here.
+		bool HasHarvesterKickDelay;
+		int HarvesterKickDelay;
 
 		/*
 		 * If this type is the small visceroid, then this flag will be true. A small

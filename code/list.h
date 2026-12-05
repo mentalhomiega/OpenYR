@@ -37,6 +37,7 @@
 #include "font.h"
 #include "shapebtn.h"
 #include "slider.h"
+#include "uicolors.h"
 #include "vector.h"
 
 #include <algorithm>
@@ -97,9 +98,14 @@ class ListClass : public ControlClass
 		virtual LinkClass & Add_Head(LinkClass & object) override;
 		virtual LinkClass * Remove(void) override;
 
+		// The kind of control the Ares Color.<kind>.* keys of the UI file treat this list as: a list box, or the list of a dropdown.
+		void Set_Color_Kind(UIControlKind kind) {ColorKind = kind;}
+
 	protected:
 		virtual int  Action(unsigned flags, KeyNumType &key) override;
 		virtual void Draw_Entry(int index, int x, int y, int width, int selected);
+
+		UIControlKind ColorKind = UI_CONTROL_LIST;
 
 		/*
 		**	This controls what the text looks like. It uses the basic TPF_ flags that

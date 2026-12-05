@@ -1,0 +1,10 @@
+; Deliver.Owner=civilian on a unit delivery. The mod in tests/autotest/deliver-owner-civilian/ sets it. No stock house is named Civilian, so the choice must take the
+; Civilian side's house (Neutral in stock rules).
+; Expected: "delivered 1 of 1 objects" and the E1 near 52,40 owned by Neutral, not the firing house (Americans). Before the fix the owner lookup found no house
+; and the infantryman went to the firing house.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent11 -Script src-agent11/tests/autotest/deliver-owner-civilian.txt -Mods src-agent11/tests/autotest/deliver-owner-civilian -Seconds 120 -Filter "AUTOTEST   where|SUPER|Exception"
+20 own GAPOWR 56 40
+40 grant TestDeliver
+60 fire TestDeliver 52 40
+120 where E1
+180 quit

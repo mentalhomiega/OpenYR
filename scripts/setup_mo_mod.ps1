@@ -118,6 +118,7 @@ MapSelect=MAPSELMO.INI
 
 [Archives]
 ExpandPrefix=EXPANDMO,EXPANDMD
+Theme=THEMEMO.MIX
 
 [Menu]
 FollowMenuButtons=no

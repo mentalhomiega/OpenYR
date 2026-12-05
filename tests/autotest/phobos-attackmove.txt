@@ -1,0 +1,97 @@
+; The AttackMove keys (Phobos). The mod in tests/autotest/phobos-attackmove sets [General] AttackMove.IgnoreWeaponCheck=yes,
+; AttackMove.Aggressive=yes on the Rhino (HTNK), the GI (E1) and the Grizzly (MTNK), AttackMove.UpdateTarget=yes on the GI,
+; AttackMove.Follow=yes on the unarmed Soviet MCV (SMCV) and PlayerAttackMoveTargetingDelay=300 on the Grizzly. View 60 42: cell
+; (x,y) is at window pixel 320+30*((x-60)-(y-42)), 240+15*((x-60)+(y-42)); every order is an attack-move to 67,43 (pixel 500 360)
+; unless noted.
+; Part 1, Aggressive: a Rhino and a light tank (LTNK) pass an enemy power plant (GAPOWR at 63,40). Expected: the Rhino takes the
+;   plant as its target (tarcom GAPOWR, the plant's strength drops); the light tank does not, as stock units ignore a structure that
+;   cannot fight back.
+; Part 2, UpdateTarget: a GI engages the same kind of plant. Once it has, an enemy Conscript (E2) appears at 61,43. Expected: the
+;   GI switches to the Conscript while the plant still stands. Stock keeps the plant until it is gone, and a human unit with a target
+;   does not turn on its attacker.
+; Part 3, Follow and IgnoreWeaponCheck: a GI and an MCV are ordered together. Expected: the command arms although the MCV is
+;   unarmed, the GI goes on Move, and the MCV follows it: its nav becomes the GI's cell, and Area Guard is queued and starts once
+;   the MCV stands still. Then the GI is removed and the MCV alone is ordered to 62,46 (pixel 260 330): with no attack-mover near
+;   it, the order becomes a plain Move to 62,46.
+; Part 4, targeting delay: a Grizzly and a Rhino set out together for 70,46 (pixel 500 450). Once the Grizzly has made its first scan, which finds nothing and
+;   restarts its targeting timer at 300 frames, an enemy power plant appears beside their route at 64,45. Expected: the Rhino
+;   engages it; the Grizzly keeps no target until its timer runs out.
+; Run: scripts/run_autotest.ps1 -Build agent8 -Script src-agent8/tests/autotest/phobos-attackmove.txt -Mods src-agent8/tests/autotest/phobos-attackmove -Width 640 -Height 480 -Seconds 400 -Filter "AUTOTEST   where|AUTOTEST   selected|Exception"
+30 scheme Modern
+32 view 60 42
+35 reveal
+36 kill E1 1
+40 grantunit HTNK 60 42
+41 grantunit LTNK 60 44
+44 spawn GAPOWR 63 40
+50 select HTNK
+51 selectadd LTNK
+52 selected
+53 command AttackMove
+55 windowclick 500 360
+70 where HTNK
+71 where LTNK
+100 where HTNK
+101 where LTNK
+140 where HTNK
+141 where LTNK
+200 where HTNK
+201 where LTNK
+202 where GAPOWR
+250 kill HTNK 1
+251 kill LTNK 1
+252 kill GAPOWR
+260 spawn GAPOWR 63 40
+270 grantunit E1 60 42
+278 select E1
+280 command AttackMove
+282 windowclick 500 360
+296 where E1
+310 where E1
+311 where GAPOWR
+330 where E1
+331 where GAPOWR
+336 spawn E2 61 43
+360 where E1
+361 where GAPOWR
+390 where E1
+391 where GAPOWR
+420 kill E1 1
+421 kill GAPOWR
+422 kill E2
+430 grantunit E1 60 42
+431 grantunit SMCV 59 44
+440 select E1
+441 selectadd SMCV
+442 selected
+444 command AttackMove
+446 windowclick 500 360
+452 where E1
+453 where SMCV
+470 where E1
+471 where SMCV
+520 where E1
+521 where SMCV
+560 kill E1 1
+570 select SMCV
+571 selected
+572 command AttackMove
+574 windowclick 260 330
+580 where SMCV
+600 where SMCV
+620 kill SMCV 1
+621 kill E1 1
+630 grantunit MTNK 60 42
+631 grantunit HTNK 60 44
+700 select MTNK
+701 selectadd HTNK
+702 command AttackMove
+704 windowclick 500 450
+760 spawn GAPOWR 64 45
+780 where MTNK
+781 where HTNK
+800 where MTNK
+801 where HTNK
+820 where MTNK
+821 where HTNK
+850 quit

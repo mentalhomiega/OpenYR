@@ -1,0 +1,13 @@
+; Mental Omega names a custom palette for the art of some particle pictures (WCCLOUD1, RUINFX, SCRMUZZ), and a particle is drawn with the
+; palette its picture's art section names. Without it the grey smoke cloud of a damaged unit (GasCloud2) draws in the animation palette,
+; as orange, lavender and pale green blotches. Expected: GasCloud1 and GasCloud2 palette [oldunitpal.pal] found 1, RuinerPart palette
+; [obliw.pal] found 1, DominatorPart palette [domwave.pal] found 1, and LargeGreySmoke, whose art names none, an empty palette.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/mo-particle-palette.txt -Mods MentalOmega -Seconds 60 -Filter "AUTOTEST   particlepalette|Exception"
+10 particlepalette GasCloud1
+11 particlepalette GasCloud2
+12 particlepalette GasCloudD1
+13 particlepalette RuinerPart
+14 particlepalette DominatorPart
+15 particlepalette LargeGreySmoke
+20 quit

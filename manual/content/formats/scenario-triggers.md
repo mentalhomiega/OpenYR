@@ -9,6 +9,7 @@ source_files:
 - code/tevent.cpp
 - code/taction.cpp
 - code/scenario.cpp
+- code/waypoint.cpp
 - code/display.cpp
 - code/persist.hh
 filenames:
@@ -101,6 +102,8 @@ A team, trigger or tag named in an action must be named by its ID; display names
 Write as many actions as the count says. As with events, a row with fewer fields than its count requires crashes the game when the scenario loads. A trigger with no actions may leave out its row or write `0`.
 
 The last action in a row may leave out its final field, which then means waypoint `A`, or time `0` under `4`. In any earlier action, leaving out the final field shifts every later field.
+
+A waypoint field holds the waypoint's letter label: `A` to `Z` name waypoints `0` to `25`, and `AA` to `ZZ` name `26` to `701`. A label of three or more letters names a higher number, as Phobos reads it: `AAA` is `702`. The `[Waypoints]` section places waypoints by number, and every number from `0` up is read, so a map made for Phobos can place waypoints past `701` and name them in actions, team types and script lines.
 
 ## The tag row
 

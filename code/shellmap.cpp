@@ -820,6 +820,36 @@ std::uint64_t Shellmap_Frame_Count(void)
 }
 
 
+void Shellmap_Log_Outcome(bool defeat)
+{
+	if (!Running) {
+		DebugString("AUTOTEST shellmap outcome running 0\n");
+		return;
+	}
+	BattleScope scope;
+	if (defeat) {
+		for (int index = 0; index < Houses.Count(); index++) {
+			HouseClass * house = Houses[index];
+			if (house != NULL && !house->IsObserver && !house->IsDefeated && house->Class->IsMultiplay && !house->Class->IsMultiplayPassive) {
+				DebugString("AUTOTEST shellmap defeating %s\n", (char const *)house->IniName);
+				house->MPlayer_Defeated("test");
+				break;
+			}
+		}
+	}
+	int flagged = 0;
+	int alive = 0;
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * house = Houses[index];
+		if (house != NULL) {
+			flagged += house->IsToWin || house->IsToLose;
+			alive += !house->IsObserver && !house->IsDefeated && house->Class->IsMultiplay && !house->Class->IsMultiplayPassive;
+		}
+	}
+	DebugString("AUTOTEST shellmap outcome running 1 alive %d flagged %d player wins %d loses %d\n", alive, flagged, (int)PlayerWins, (int)PlayerLoses);
+}
+
+
 void Shellmap_Pause(void)
 {
 	Paused = true;

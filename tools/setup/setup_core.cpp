@@ -26,7 +26,6 @@ namespace {
 
 wchar_t const * const GameName = L"Game.exe";
 wchar_t const * const LauncherName = L"OpenYR.exe";
-wchar_t const * const UninstallerName = L"Uninstall OpenYR.exe";
 wchar_t const * const ShortcutName = L"OpenYR.lnk";
 wchar_t const * const UninstallShortcutName = L"Uninstall OpenYR.lnk";
 wchar_t const * const ProgramsFolderName = L"OpenYR";
@@ -42,7 +41,7 @@ enum class KindType
 };
 
 /*
- * The files of a package that an install copies: the engine and its launcher, its interface, the
+ * The files of a package that an install copies: the engine, its launcher and its content list, its interface, the
  * licences and the notes, and the CnCNet setup script. The Play scripts and README are left out,
  * because they assume the package sits next to Yuri's Revenge. Settings under user\ are copied
  * only when missing.
@@ -52,6 +51,7 @@ KindType Classify(std::wstring const & name)
 	static wchar_t const * const Programs[] = {
 		L"Game.exe",
 		L"OpenYR.exe",
+		L"content.ini",
 		L"Language.dll",
 		L"LICENSE.md",
 		L"TESTERS.md",
@@ -635,7 +635,7 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 	}
 
 	// The uninstaller is this setup without its package, so it is a little over half a megabyte.
-	std::wstring const uninstaller = Join(folder, UninstallerName);
+	std::wstring const uninstaller = Join(folder, UninstallerFileName);
 	if (!request.UninstallerSource.empty()) {
 		if (!Same_Path(request.UninstallerSource, uninstaller)) {
 			std::string source;
@@ -654,7 +654,7 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 				return(false);
 			}
 		}
-		written.push_back(UninstallerName);
+		written.push_back(UninstallerFileName);
 	}
 
 	Say(report, 90, L"Writing " + std::wstring(ConfigName));
@@ -750,7 +750,7 @@ bool Uninstall_Package(UninstallType const & request, ReportType const & report,
 		Say(report, 2, L"Removing the shortcuts");
 		Remove_Own_Shortcut(Desktop_Folder(where) + L"\\" + ShortcutName, folder);
 		Remove_Own_Shortcut(start_folder + L"\\" + ShortcutName, folder);
-		Remove_Shortcut_To(start_folder + L"\\" + UninstallShortcutName, Join(folder, UninstallerName));
+		Remove_Shortcut_To(start_folder + L"\\" + UninstallShortcutName, Join(folder, UninstallerFileName));
 		Remove_Folder_If_Empty(start_folder);
 	}
 
@@ -832,6 +832,22 @@ bool Uninstall_Package(UninstallType const & request, ReportType const & report,
 
 	Say(report, 100, L"OpenYR was removed");
 	return(left.empty() && error.empty());
+}
+
+
+bool Write_Install_Record(std::wstring const & folder, BuildType const & build, std::wstring const & yuri, std::vector<std::wstring> const & files, std::wstring & error)
+{
+	return(Write_Record(folder, build, yuri, files, error));
+}
+
+
+void Update_Display_Version(LocationType const & where, std::wstring const & build)
+{
+	std::wstring const key = Uninstall_Key(where);
+	std::wstring current;
+	if (Registry_String(HKEY_CURRENT_USER, 0, key.c_str(), L"DisplayVersion", current)) {
+		Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayVersion", Build_Text(build));
+	}
 }
 
 

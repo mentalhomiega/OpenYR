@@ -165,6 +165,12 @@ allocates for a file's content.
 `Load_Game` reads and checks the whole file before it tears down the running
 game, so a refused file costs nothing.
 
+A loaded game draws random numbers from the generator state the save holds,
+whether it is loaded during a game, from the main menu or by a launch file with
+`LoadSaveGame=yes`, so it plays on as the saved game did. Yuri's
+Revenge reseeds the generator after a single-player load from the menu, so its
+loaded games play differently.
+
 A save written before this format is an OLE compound document, which begins
 with a signature of its own, so the reader answers `RESULT_NOT_A_SAVE` and the
 load dialog leaves the file out of its list. Nothing converts those files.

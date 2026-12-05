@@ -9,6 +9,13 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/bgfx.cmake/CMakeLists.txt")
         "  git submodule update --init --recursive")
 endif()
 
+# The libraries the game links are compiled for link-time code generation with it.
+if(OPENTS_WHOLE_PROGRAM)
+    string(APPEND CMAKE_C_FLAGS_RELEASE " /GL")
+    string(APPEND CMAKE_CXX_FLAGS_RELEASE " /GL")
+    string(APPEND CMAKE_STATIC_LINKER_FLAGS_RELEASE " /LTCG")
+endif()
+
 # bgfx builds shader and texture tools by default; the engine ships neither.
 set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -23,19 +30,6 @@ add_subdirectory(bgfx.cmake)
 # These libraries support the disabled texture tools and are not linked into OpenTS.
 set_target_properties(bimg_decode bimg_encode PROPERTIES EXCLUDE_FROM_ALL TRUE)
 
-if(OPENTS_EXPERIMENTAL_CLANG_CL AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-    # bx treats Clang with the MSVC CRT like a non-x86 compiler and erases
-    # __stdcall. Restore it before Windows declarations are parsed.
-    foreach(target bx bimg bgfx)
-        target_compile_options(${target} PRIVATE
-            "$<$<COMPILE_LANGUAGE:CXX>:/FI${PROJECT_SOURCE_DIR}/thirdparty/bx-clang-compat.h>"
-        )
-    endforeach()
-
-    # The ASTC encoder selects a 64-bit popcount intrinsic when SSE4.2 is enabled,
-    # but that intrinsic is unavailable for the Win32 target. Its SSE2 path is portable.
-    target_compile_definitions(bimg PRIVATE ASTCENC_POPCNT=0 ASTCENC_SSE=20)
-endif()
 
 #
 # ---------------------------------------------------------

@@ -67,6 +67,9 @@ constexpr PerfPhaseInfo Phase_Table[PERF_PHASE_COUNT] = {
 	{"gpu", PERF_PRESENT_TOTAL, false},
 	{"ui", PERF_PRESENT_TOTAL, false},
 	{"gputime", NO_PARENT, false},
+	{"gpumapshadow", PERF_PRESENT_GPU_TIME, false},
+	{"gpumapdraw", PERF_PRESENT_GPU_TIME, false},
+	{"gpumapmask", PERF_PRESENT_GPU_TIME, false},
 };
 
 // Counter names in the order of PerfCounter.
@@ -76,8 +79,11 @@ char const * const Counter_Names[PERF_COUNTER_COUNT] = {
 	"scans ring", "scans air", "scans full", "scan targeting", "scan mission", "scan team", "scan house",
 	"ring cells", "cell candidates", "object evals", "area modify", "weapon selects",
 	"detach calls", "detach visits", "detach bullet", "detach anim", "detach particle", "detach techno", "detach other",
-	"draws skipped", "presents busy", "gpu voxel parts", "gpu voxel direct", "gpu voxel faces", "hud changes", "ui upload bytes", "ui uploads",
+	"draws skipped", "presents busy", "gpu voxel parts", "gpu voxel direct", "gpu voxel faces",
+	"gpu voxel draws", "gpu voxel layers", "gpu voxel shadow layers", "gpu voxel vertices", "gpu voxel visible made",
+	"hud changes", "ui upload bytes", "ui uploads",
 	"logic over 20 ms", "logic over 33 ms", "logic over 50 ms", "presents held",
+	"path fail hits", "path fail records",
 };
 
 // Enough for five seconds of draws at 400 a second.

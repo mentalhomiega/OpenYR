@@ -263,10 +263,9 @@ bool FactoryClass::Has_Changed(void)
  *=============================================================================================*/
 bool FactoryClass::Set(TechnoTypeClass const & object, HouseClass & house, bool resume)
 {
-	/*
-	**	If there is any production currently in progress, abandon it.
-	*/
-	if (object.RTTI == RTTI_BUILDINGTYPE) {
+	// A structure abandons whatever the factory holds, unless BuildingProductionQueue (Phobos) queues it like a unit.
+	bool const queues = object.RTTI != RTTI_BUILDINGTYPE || Rule->IsBuildingProductionQueue;
+	if (!queues) {
 		Abandon();
 	}
 
@@ -278,7 +277,7 @@ bool FactoryClass::Set(TechnoTypeClass const & object, HouseClass & house, bool 
 		return(false);
 	}
 
-	if (object.RTTI != RTTI_BUILDINGTYPE && (Is_Building() || QueuedObjects.Count() > 0 || Is_Suspended()) && !resume) {
+	if (queues && (Is_Building() || QueuedObjects.Count() > 0 || Is_Suspended()) && !resume) {
 		if (QueuedObjects.Count() < Rule->MaximumQueuedObjects) {
 			QueuedObjects.Add(&object);
 			return(true);

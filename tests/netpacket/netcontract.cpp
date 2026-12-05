@@ -159,7 +159,7 @@ void Test_Event_Contract(void)
 {
 	Check(EventClass::LATENCYFUDGE == 35, "the last inherited event keeps numeric ID 35");
 	Check(EventClass::NETWORK_REPORT == 36 && EventClass::ABANDON_COUNT == 37 && EventClass::DETONATE == 38 && EventClass::ALL_CHEER == 39, "the timing report, the multi-abandon, the bomb detonation and the all-cheer keep their inherited numbers");
-	Check(EventClass::PLAN_ORDER == 40 && EventClass::PLAN_COMMIT == 41 && EventClass::BEACON_PLACE == 42 && EventClass::BEACON_DELETE == 43 && EventClass::BEACON_TEXT == 44 && EventClass::LAST_EVENT == 45, "the planned orders and the beacon events append after the inherited events");
+	Check(EventClass::PLAN_ORDER == 40 && EventClass::PLAN_COMMIT == 41 && EventClass::BEACON_PLACE == 42 && EventClass::BEACON_DELETE == 43 && EventClass::BEACON_TEXT == 44 && EventClass::PLAN_LOOP == 45 && EventClass::LAST_EVENT == 46, "the planned orders and the beacon events append after the inherited events");
 	Check(EventClass::EventLength[EventClass::BEACON_PLACE] == sizeof(xCoord), "BEACON_PLACE carries its location");
 	Check(EventClass::EventLength[EventClass::BEACON_DELETE] == sizeof(int), "BEACON_DELETE carries its slot");
 	Check(EventClass::EventLength[EventClass::BEACON_TEXT] == sizeof(unsigned int) && EventClass::Has_Variable_Payload(EventClass::BEACON_TEXT), "BEACON_TEXT carries a variable payload behind its size");
@@ -169,6 +169,7 @@ void Test_Event_Contract(void)
 	Check(std::strcmp(EventClass::EventNames[EventClass::PLAN_ORDER], "PLAN_ORDER") == 0, "PLAN_ORDER has a diagnostic name");
 	Check(EventClass::EventLength[EventClass::PLAN_COMMIT] == 0, "PLAN_COMMIT carries no payload");
 	Check(std::strcmp(EventClass::EventNames[EventClass::PLAN_COMMIT], "PLAN_COMMIT") == 0, "PLAN_COMMIT has a diagnostic name");
+	Check(EventClass::EventLength[EventClass::PLAN_LOOP] == EventClass::EventLength[EventClass::ARCHIVE] && std::strcmp(EventClass::EventNames[EventClass::PLAN_LOOP], "PLAN_LOOP") == 0, "PLAN_LOOP carries a unit and a place, as ARCHIVE does");
 	Check(EventClass::EventLength[EventClass::NETWORK_REPORT] == sizeof(NetworkReportType) && sizeof(NetworkReportType) == 6, "NETWORK_REPORT uses its six-byte payload");
 	Check(std::strcmp(EventClass::EventNames[EventClass::NETWORK_REPORT], "NETWORK_REPORT") == 0, "NETWORK_REPORT has a diagnostic name");
 	Check(EventClass::EventLength[EventClass::ABANDON_COUNT] == sizeof(AbandonCountType) && sizeof(AbandonCountType) == 12, "ABANDON_COUNT uses its twelve-byte payload");

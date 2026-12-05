@@ -58,9 +58,12 @@
 #include "savestream.h"
 #include "sun.h"
 #include "swizzle.h"
+#include "techno.h"
 #include "tracker.h"
 #include "emissive.h"
 #include "objectkeyrules.h"
+#include "phoboseffect.h"
+#include "phobostarget.h"
 #include "rtti.hh"
 #include "warhead.h"
 
@@ -116,6 +119,10 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IvanDetonateOnSell(-1),
 	IvanDestroysBridges(-1),
 	IvanCanDetonateTimeBomb(-1),
+	IsIvanDeathBomb(false),
+	IsIvanDeathBombOnAllies(false),
+	IvanCanDetonateDeathBomb(-1),
+	IvanFlickerRate(-1),
 	IvanImageData(NULL),
 	IvanImageLooked(false),
 	OpenToppedAnim(NULL),
@@ -135,6 +142,11 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsIonSensitive(false),
 	Burst(1),
 	StrafingShots(5),
+	BurstDelays(),
+	CanTarget(PhobosRules::TARGET_ALL),
+	CanTargetHouses(PhobosRules::HOUSE_ALL),
+	IsSingleColor(false),
+	AreaFireTarget(PhobosRules::AREA_FIRE_BASE),
 	AmmoUse(1),
 	Bullet(NULL),
 	Attack(0),
@@ -154,7 +166,10 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	IsRailgun(false),
 	IsDetachedRailgun(false),
 	BoltColorMask(0),
+	HasBoltParticleSystem(false),
+	BoltParticleSystem(NULL),
 	HasBeamColor(false),
+	IsBeamHouseColor(false),
 	BeamDuration(-1),
 	BeamAmplitude(-1.0),
 	LaserThickness(1),
@@ -162,6 +177,9 @@ WeaponTypeClass::WeaponTypeClass(char const * ininame) :
 	WaveColor{},
 	HasWaveIntensity(false),
 	WaveIntensity{},
+	IsWaveHouseColor(false),
+	IsWaveLaser(false),
+	IsWaveBigLaser(false),
 	WaveReverseVehicles(-1),
 	WaveReverseBuildings(-1),
 	WaveReverseInfantry(-1),
@@ -262,6 +280,14 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			Burst = 1;
 		}
 		StrafingShots = std::max(1, ini.Get_Int(IniName, "Strafing.Shots", StrafingShots));
+		BurstDelays = ini.Get_IntList(IniName, "Burst.Delays", BurstDelays);
+		CanTarget = Get_Affected_Targets(ini, IniName, "CanTarget", CanTarget);
+		CanTargetHouses = Get_Affected_Houses(ini, IniName, "CanTargetHouses", CanTargetHouses);
+		IsSingleColor = ini.Get_Bool(IniName, "IsSingleColor", IsSingleColor);
+		AreaFireTarget = Get_Area_Fire_Target(ini, IniName, "AreaFire.Target", AreaFireTarget);
+		Read_Extra_Warheads_INI(ini);
+		Read_Effect_Attach_INI(ini);
+		Read_Effect_Requirement_INI(ini);
 		AmmoUse = std::max(ini.Get_Int(IniName, "Ammo", AmmoUse), 0);
 		Attack = ini.Get_Int(IniName, "Damage", Attack);
 		MaxSpeed = ini.Get_MPHType(IniName, "Speed", MaxSpeed);
@@ -310,6 +336,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			IvanImageData = NULL;
 			IvanImageLooked = false;
 		}
+		IvanFlickerRate = ini.Get_Int(IniName, "IvanBomb.FlickerRate", IvanFlickerRate);
 		if (ini.Is_Present(IniName, "IvanBomb.Detachable")) {
 			IvanDetachable = ini.Get_Bool(IniName, "IvanBomb.Detachable", true) ? 1 : 0;
 		}
@@ -321,6 +348,11 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		if (ini.Is_Present(IniName, "IvanBomb.CanDetonateTimeBomb")) {
 			IvanCanDetonateTimeBomb = ini.Get_Bool(IniName, "IvanBomb.CanDetonateTimeBomb", false) ? 1 : 0;
+		}
+		IsIvanDeathBomb = ini.Get_Bool(IniName, "IvanBomb.DeathBomb", IsIvanDeathBomb);
+		IsIvanDeathBombOnAllies = ini.Get_Bool(IniName, "IvanBomb.DeathBombOnAllies", IsIvanDeathBombOnAllies);
+		if (ini.Is_Present(IniName, "IvanBomb.CanDetonateDeathBomb")) {
+			IvanCanDetonateDeathBomb = ini.Get_Bool(IniName, "IvanBomb.CanDetonateDeathBomb", false) ? 1 : 0;
 		}
 		OpenToppedAnim = TGet_Class(ini, IniName, "OpenToppedAnim", OpenToppedAnim);
 		OccupantAnim = TGet_Class(ini, IniName, "OccupantAnim", OccupantAnim);
@@ -354,10 +386,19 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 			BoltColor[2] = ini.Get_RGBClass(IniName, "Bolt.Color3", BoltColor[2]);
 			BoltColorMask |= 4;
 		}
+		if (ini.Is_Present(IniName, "Bolt.ParticleSystem")) {
+			char sparks[64] = "";
+			ini.Get_String(IniName, "Bolt.ParticleSystem", "", sparks, sizeof(sparks));
+			// "none" starts no system, where From_Name would make a type of that name.
+			ParticleSystemType const system = stricmp(sparks, "none") == 0 ? PARTSYS_NONE : ParticleSystemTypeClass::From_Name(sparks);
+			BoltParticleSystem = (system != PARTSYS_NONE) ? ParticleSystemTypes[system] : NULL;
+			HasBoltParticleSystem = true;
+		}
 		if (ini.Is_Present(IniName, "Beam.Color")) {
 			BeamColor = ini.Get_RGBClass(IniName, "Beam.Color", BeamColor);
 			HasBeamColor = true;
 		}
+		IsBeamHouseColor = ini.Get_Bool(IniName, "Beam.IsHouseColor", IsBeamHouseColor);
 		IsLobber = ini.Get_Bool(IniName, "Lobber", IsLobber);
 
 		LaserInnerColor = ini.Get_RGBClass(IniName, "LaserInnerColor", LaserInnerColor);
@@ -365,7 +406,11 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		LaserOuterSpread = ini.Get_RGBClass(IniName, "LaserOuterSpread", LaserOuterSpread);
 		LaserDuration = ini.Get_Int(IniName, "LaserDuration", LaserDuration);
 		IsBigLaser = ini.Get_Bool(IniName, "IsBigLaser", IsBigLaser);
-		IsBigLaser = ini.Get_Bool(IniName, "Wave.IsBigLaser", IsBigLaser);
+		IsWaveBigLaser = ini.Get_Bool(IniName, "Wave.IsBigLaser", IsWaveBigLaser);
+		if (ini.Is_Present(IniName, "Wave.IsBigLaser")) {
+			IsBigLaser = IsWaveBigLaser;
+		}
+		IsWaveLaser = ini.Get_Bool(IniName, "Wave.IsLaser", IsWaveLaser);
 		LaserThickness = std::max(1, ini.Get_Int(IniName, "LaserThickness", LaserThickness));
 		BeamDuration = ini.Get_Int(IniName, "Beam.Duration", BeamDuration);
 		BeamAmplitude = ini.Get_Float(IniName, "Beam.Amplitude", BeamAmplitude);
@@ -375,6 +420,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(IniName, "Wave.Intensity")) {
 			HasWaveIntensity = ObjectKeyRules::Parse_Triplet(ini.Get_String(IniName, "Wave.Intensity"), WaveIntensity);
 		}
+		IsWaveHouseColor = ini.Get_Bool(IniName, "Wave.IsHouseColor", IsWaveHouseColor);
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstVehicles")) WaveReverseVehicles = ini.Get_Bool(IniName, "Wave.ReverseAgainstVehicles", false) ? 1 : 0;
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstBuildings")) WaveReverseBuildings = ini.Get_Bool(IniName, "Wave.ReverseAgainstBuildings", false) ? 1 : 0;
 		if (ini.Is_Present(IniName, "Wave.ReverseAgainstInfantry")) WaveReverseInfantry = ini.Get_Bool(IniName, "Wave.ReverseAgainstInfantry", false) ? 1 : 0;
@@ -615,6 +661,19 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AmbientDamage);
 	stream.Serialize(Burst);
 	stream.Serialize(StrafingShots);
+	stream.Serialize(BurstDelays);
+	stream.Serialize(CanTarget);
+	stream.Serialize(CanTargetHouses);
+	stream.Serialize(IsSingleColor);
+	stream.Serialize(AreaFireTarget);
+	stream.Serialize(ExtraWarheads);
+	stream.Serialize(ExtraWarheadsDamageOverrides);
+	stream.Serialize(ExtraWarheadsDetonationChances);
+	stream.Serialize(ExtraWarheadsFullDetonation);
+	stream.Serialize(ExtraWarheadsRollChances);
+	stream.Serialize(ExtraWarheadsRandomWeights);
+	stream.Serialize(EffectAttach);
+	stream.Serialize(EffectRequire);
 	stream.Serialize(AmmoUse);
 	stream.Serialize(Bullet);
 	stream.Serialize(Attack);
@@ -693,18 +752,28 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IvanDetonateOnSell);
 	stream.Serialize(IvanDestroysBridges);
 	stream.Serialize(IvanCanDetonateTimeBomb);
+	stream.Serialize(IsIvanDeathBomb);
+	stream.Serialize(IsIvanDeathBombOnAllies);
+	stream.Serialize(IvanCanDetonateDeathBomb);
+	stream.Serialize(IvanFlickerRate);
 	stream.Serialize(IsDetachedRailgun);
 	stream.Serialize(BoltColorMask);
 	stream.Serialize(BoltColor[0]);
 	stream.Serialize(BoltColor[1]);
 	stream.Serialize(BoltColor[2]);
+	stream.Serialize(HasBoltParticleSystem);
+	stream.Serialize(BoltParticleSystem);
 	stream.Serialize(HasBeamColor);
 	stream.Serialize(BeamColor);
+	stream.Serialize(IsBeamHouseColor);
 	stream.Serialize(BeamDuration);
 	stream.Serialize(BeamAmplitude);
 	stream.Serialize(LaserThickness);
 	stream.Serialize(HasWaveColor);
 	stream.Serialize(WaveColor);
+	stream.Serialize(IsWaveHouseColor);
+	stream.Serialize(IsWaveLaser);
+	stream.Serialize(IsWaveBigLaser);
 	stream.Serialize(HasWaveIntensity);
 	stream.Serialize(WaveIntensity);
 	stream.Serialize(WaveReverseVehicles);
@@ -714,6 +783,16 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WaveReverseOthers);
 	stream.Serialize(CursorAttack);
 	stream.Serialize(CursorAttackOutOfRange);
+}
+
+
+// gamemd's wave sizes make its second wave kind (WAVE_BIG_LASER) the wider band, which the Ares page gives to Wave.IsLaser.
+WaveType WeaponTypeClass::Laser_Wave(void) const
+{
+	if (IsWaveLaser) {
+		return(WAVE_BIG_LASER);
+	}
+	return(IsWaveBigLaser ? WAVE_LASER : WAVE_NONE);
 }
 
 
@@ -744,6 +823,104 @@ bool WeaponTypeClass::Wave_Is_Reversed_Against(int rtti) const
 			break;
 	}
 	return(setting < 0 ? by_default : setting != 0);
+}
+
+
+int WeaponTypeClass::Burst_Delay(int shots_fired) const
+{
+	int const count = BurstDelays.Count();
+	return(PhobosRules::Burst_Delay(count > 0 ? &BurstDelays[0] : nullptr, count, shots_fired));
+}
+
+
+// Reads the AttachEffect.* keys (Phobos); a key the section leaves out keeps its value.
+void WeaponTypeClass::Read_Effect_Attach_INI(CCINIClass const & ini)
+{
+	EffectAttachRules & rules = EffectAttach;
+	rules.AttachTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.AttachTypes", rules.AttachTypes);
+	rules.CumulativeSourceMaxCount = ini.Get_Int(IniName, "AttachEffect.CumulativeSourceMaxCount", rules.CumulativeSourceMaxCount);
+	rules.IsCumulativeRefreshAll = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll", rules.IsCumulativeRefreshAll);
+	rules.IsCumulativeRefreshAllOnAttach = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshAll.OnAttach", rules.IsCumulativeRefreshAllOnAttach);
+	rules.IsCumulativeRefreshSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.CumulativeRefreshSameSourceOnly", rules.IsCumulativeRefreshSameSourceOnly);
+	if (ini.Is_Present(IniName, "AttachEffect.ReplaceLongerDuration")) {
+		rules.ReplaceLongerDuration = ini.Get_Bool(IniName, "AttachEffect.ReplaceLongerDuration", false) ? 1 : 0;
+	}
+	rules.RemoveTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RemoveTypes", rules.RemoveTypes);
+	rules.RemoveGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RemoveGroups", rules.RemoveGroups);
+	rules.CumulativeRemoveMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMinCounts", rules.CumulativeRemoveMinCounts);
+	rules.CumulativeRemoveMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.CumulativeRemoveMaxCounts", rules.CumulativeRemoveMaxCounts);
+	rules.DurationOverrides = Get_Int_Vector(ini, IniName, "AttachEffect.DurationOverrides", rules.DurationOverrides);
+}
+
+
+// Reads the AttachEffect.Required* and Disallowed* keys (Phobos); a key the section leaves out keeps its value.
+void WeaponTypeClass::Read_Effect_Requirement_INI(CCINIClass const & ini)
+{
+	EffectRequirementRules & rules = EffectRequire;
+	rules.RequiredTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.RequiredTypes", rules.RequiredTypes);
+	rules.DisallowedTypes = Get_Effect_Type_List(ini, IniName, "AttachEffect.DisallowedTypes", rules.DisallowedTypes);
+	rules.RequiredGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.RequiredGroups", rules.RequiredGroups);
+	rules.DisallowedGroups = Get_Effect_Group_List(ini, IniName, "AttachEffect.DisallowedGroups", rules.DisallowedGroups);
+	rules.RequiredMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.RequiredMinCounts", rules.RequiredMinCounts);
+	rules.RequiredMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.RequiredMaxCounts", rules.RequiredMaxCounts);
+	rules.IsRequiredAny = ini.Get_Bool(IniName, "AttachEffect.Required.Any", rules.IsRequiredAny);
+	rules.RequiredHouses = Get_Affected_Houses(ini, IniName, "AttachEffect.Required.Houses", rules.RequiredHouses);
+	rules.DisallowedMinCounts = Get_Int_Vector(ini, IniName, "AttachEffect.DisallowedMinCounts", rules.DisallowedMinCounts);
+	rules.DisallowedMaxCounts = Get_Int_Vector(ini, IniName, "AttachEffect.DisallowedMaxCounts", rules.DisallowedMaxCounts);
+	rules.IsDisallowedAny = ini.Get_Bool(IniName, "AttachEffect.Disallowed.Any", rules.IsDisallowedAny);
+	rules.DisallowedHouses = Get_Affected_Houses(ini, IniName, "AttachEffect.Disallowed.Houses", rules.DisallowedHouses);
+	rules.IsCheckOnFirer = ini.Get_Bool(IniName, "AttachEffect.CheckOnFirer", rules.IsCheckOnFirer);
+	rules.IsIgnoreFromSameSource = ini.Get_Bool(IniName, "AttachEffect.IgnoreFromSameSource", rules.IsIgnoreFromSameSource);
+	rules.IsSameSourceOnly = ini.Get_Bool(IniName, "AttachEffect.SameSourceOnly", rules.IsSameSourceOnly);
+}
+
+
+// Reads the ExtraWarheads keys (Phobos). The numbered RandomWeights lists are read until one is absent, and an
+// unnumbered RandomWeights replaces RandomWeights0, as Phobos reads them.
+void WeaponTypeClass::Read_Extra_Warheads_INI(CCINIClass const & ini)
+{
+	ExtraWarheads = TGet_TypeList<WarheadTypeClass>(ini, IniName, "ExtraWarheads", ExtraWarheads);
+	ExtraWarheadsDamageOverrides = Get_Int_Vector(ini, IniName, "ExtraWarheads.DamageOverrides", ExtraWarheadsDamageOverrides);
+	ExtraWarheadsDetonationChances = Get_Percent_List(ini, IniName, "ExtraWarheads.DetonationChances", ExtraWarheadsDetonationChances);
+	ExtraWarheadsFullDetonation = Get_Switch_List(ini, IniName, "ExtraWarheads.FullDetonation", ExtraWarheadsFullDetonation);
+	ExtraWarheadsRollChances = Get_Percent_List(ini, IniName, "ExtraWarheads.RollChances", ExtraWarheadsRollChances);
+
+	std::vector<std::vector<int>> weights;
+	for (int roll = 0; ; roll++) {
+		char key[64];
+		snprintf(key, sizeof(key), "ExtraWarheads.RandomWeights%d", roll);
+		std::vector<int> list = Get_Int_Vector(ini, IniName, key, {});
+		if (list.empty()) {
+			break;
+		}
+		weights.push_back(std::move(list));
+	}
+	std::vector<int> first = Get_Int_Vector(ini, IniName, "ExtraWarheads.RandomWeights", {});
+	if (!first.empty()) {
+		if (weights.empty()) {
+			weights.push_back(std::move(first));
+		} else {
+			weights[0] = std::move(first);
+		}
+	}
+	if (!weights.empty()) {
+		ExtraWarheadsRandomWeights = std::move(weights);
+	}
+}
+
+
+bool WeaponTypeClass::Has_Target_Filter(void) const
+{
+	return(CanTarget != PhobosRules::TARGET_ALL || CanTargetHouses != PhobosRules::HOUSE_ALL);
+}
+
+
+bool WeaponTypeClass::Allows_Target(TechnoClass const * firer, AbstractClass const * target) const
+{
+	if (Has_Target_Filter() && !Phobos_Target_Allowed(target, firer->House, CanTarget, CanTargetHouses)) {
+		return(false);
+	}
+	return(Effect_Requirements_Allow(EffectRequire, WarheadPtr, firer, target));
 }
 
 

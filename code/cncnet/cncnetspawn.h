@@ -42,6 +42,22 @@ inline constexpr char const * CNCNET_OPTION_AI_DIFFICULTY = "AIDifficulty";
 inline constexpr char const * CNCNET_OPTION_UNIT_COUNT = "UnitCount";
 inline constexpr char const * CNCNET_OPTION_TECH_LEVEL = "TechLevel";
 inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
+// A mod's declared lobby (docs/LOBBY_MODES.md): the chosen mode's name, one character per declared option, and the
+// declaration's signature, so a guest can tell that it reads the same files as the host.
+inline constexpr char const * CNCNET_OPTION_LOBBY_MODE = "LobbyMode";
+inline constexpr char const * CNCNET_OPTION_LOBBY_VALUES = "LobbyValues";
+inline constexpr char const * CNCNET_OPTION_LOBBY_SIGNATURE = "LobbySig";
+
+
+// What a mod's declared lobby adds to a match: the launch keys the host's choice writes for the map, which replace the
+// room's own values of the same keys, and the choice itself, which the match's [LobbyChoice] section carries so that
+// the mode's overlays apply when the scenario is read.
+struct CnCNetLobbyLaunchType
+{
+	std::vector<std::pair<std::string, std::string>> Keys;
+	std::string Mode;
+	std::vector<std::pair<std::string, int>> Values;
+};
 
 
 struct CnCNetMatchSeatType
@@ -69,8 +85,10 @@ struct CnCNetMatchType
 // Settles the room's random sides, colours and starts and draws a seed and a
 // tunnel number per player. sides lists the countries a random side may
 // become; starts lists the map's start positions.
+// side_weights, when it has one entry for each side, weights the pick for a Random seat (Ares RandomSelectionWeight).
 CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & players, std::vector<int> const & sides,
-	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random);
+	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random,
+	std::vector<int> const & side_weights = {});
 
 std::map<std::string, std::string> CnCNet_Match_Info(CnCNetMatchType const & match);
 
@@ -83,7 +101,8 @@ bool CnCNet_Read_Match(std::map<std::string, std::string> const & info, CnCNetMa
 // A host who chose a send period and no look-ahead gets the measured look-ahead (MeasuredMaxAhead=yes), started from
 // the match's RoundTripMS when it has one.
 std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string, std::string> const & options,
-	std::string const & own_name, uint16_t bridge_port, CnCNetRuleLimitsType const & limits, bool adaptive_timing = true);
+	std::string const & own_name, uint16_t bridge_port, CnCNetRuleLimitsType const & limits, bool adaptive_timing = true,
+	CnCNetLobbyLaunchType const & lobby = CnCNetLobbyLaunchType());
 
 // The network choices in a room's options (FrameSendRate, MaxAhead and Protocol). A key that is absent or out of
 // range is no choice, so a room that never set one gives the defaults.

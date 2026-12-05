@@ -72,6 +72,8 @@
 #include "globals.h"
 #include "hud.h"
 #include "hudlayout.h"
+#include "sidecounters.h"
+#include "superbar.h"
 #include "goptions.h"
 #include "keyboard.h"
 #include "logic.h"
@@ -81,6 +83,7 @@
 #include "surface.h"
 #include "tactical.h"
 #include "ui/hud/uihud.h"
+#include "tilediff.h"
 #include "replay.h"
 #include "scenario.h"
 #include "emissive.h"
@@ -580,6 +583,11 @@ static Rect Shown_Map_Part(Rect const & screen_part)
 }
 
 
+// The height of the two lines of ShowFPS counts, and of the frame-time graph below them.
+constexpr int FRAME_RATES_TEXT_HEIGHT = 22;
+constexpr int FRAME_GRAPH_HEIGHT = 40;
+
+
 /// <summary>
 /// Draws the frame-time graph: one column for each gap between presents, newest at the right.
 /// A column is 1 pixel per millisecond, and a gap of 40 ms or more fills the graph's full height.
@@ -592,7 +600,7 @@ static Rect Shown_Map_Part(Rect const & screen_part)
 /// <param name="surface">The surface the graph is drawn on.</param>
 static void Draw_Frame_Graph(Surface & surface)
 {
-	constexpr int height = 40;
+	constexpr int height = FRAME_GRAPH_HEIGHT;
 
 	HudPlacement const place = Hud_Drawn_Place(HUD_FRAME_GRAPH);
 	Rect const & box = place.Box;
@@ -633,6 +641,27 @@ int Frame_Rates_Top(void)
 
 
 /// <summary>
+/// The screen row just below the ShowFPS counts and the frame-time graph, or 0 while they are off.
+/// </summary>
+int Frame_Rates_Bottom(void)
+{
+	if (!Options.ShowFPS) {
+		return(0);
+	}
+	return(Frame_Rates_Top() + FRAME_RATES_TEXT_HEIGHT + (Options.ShowFrameGraph ? FRAME_GRAPH_HEIGHT : 0));
+}
+
+
+/// <summary>
+/// The screen column the ShowFPS counts start at: the stock edge, or just right of the superweapon column while it is drawn.
+/// </summary>
+int Frame_Rates_Left(void)
+{
+	return(Super_Bar_Text_Left(4));
+}
+
+
+/// <summary>
 /// The ShowFPS counts, one text for each line. The first line is the rendered rate: the presents per second that
 /// reached the display in the last complete second. The second line is the game rate: the game frames run in about the
 /// last second, scaled to exactly one second.
@@ -663,7 +692,7 @@ static void Draw_Frame_Rates(Surface & surface)
 		// Counts placed in the rows the message list uses start below its last line.
 		int y = std::max(box.Y, box.Y < Session.Messages.Bottom_Y() ? Frame_Rates_Top() : box.Y);
 		for (std::string const & text : Hud_Frame_Rate_Lines()) {
-			Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(box.X, y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW), text.c_str());
+			Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(std::max(box.X, Frame_Rates_Left()), y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW), text.c_str());
 			y += 10;
 		}
 	}
@@ -785,6 +814,9 @@ void GScreenClass::Render(void)
 	GpuMap_Set_Voxel_Scale(Options.GpuVoxels ? Gpu_Voxel_Pass_Scale(Options.GpuVoxelScale, DisplayZoom * InterfaceScale) : 1);
 	GpuVoxel_Set_Shared_Depth(Options.GpuVoxelLayerDepth == GPU_VOXEL_LAYER_DEPTH_SHARED);
 	GpuVoxel_Set_Cloak_Ripple(Options.GpuVoxelCloak == GPU_VOXEL_CLOAK_RIPPLE);
+	GpuVoxel_Set_Cull_Hidden(Options.GpuVoxelCull);
+	GpuVoxel_Set_Visible_Sets(Options.GpuVoxelVisibleSets);
+	GpuMap_Set_Blit_Grouping(Options.GpuBlitGrouping);
 	GpuDraw_Begin(*CompositeSurface, gpu_area, gpu_render);
 	TacticalMap->Render(*CompositeSurface, map_redraw, DRAW_PASS_FOREGROUND);
 	bool gpu_drawn = false;
@@ -842,9 +874,12 @@ void GScreenClass::Render(void)
 		**	This way, they'll Blit along with the rest of the map.
 		*/
 		if (hud) {
+			Super_Bar_Draw(*LogicalSurface);
+			Sidebar_Counters_Draw_Panel(*LogicalSurface);
 			if (!UIHud.Replaces("messages")) {
 				Session.Messages.Draw();
 			}
+			Super_Bar_Draw_Hover(*LogicalSurface);
 			if (!UIHud.Replaces("timers")) {
 				TacticalMap->Draw_Super_Timers();
 			}
@@ -1027,7 +1062,10 @@ void Update_Visible_Surface(Surface *surface, Rect *rect)
 		int const shift = dest_rect.Y - src_rect.Y;
 		_SinceCopy.For_Each_Rect(Rect(src_rect.X, src_rect.Y, width, height), [&](Rect const & rect) {
 			VisibleSurface->Blit_From(Rect(rect.X + shift_x, rect.Y + shift, rect.Width, rect.Height), *surface, rect, false, true);
-			std::fill(_CopiedRows.begin() + (rect.Y + shift), _CopiedRows.begin() + (rect.Y + rect.Height + shift), (unsigned char)1);
+			unsigned char const eighths = Tile_Row_Eighths(rect.X + shift_x, rect.Width, visible->Get_Width());
+			for (int y = rect.Y + shift; y < rect.Y + rect.Height + shift; y++) {
+				_CopiedRows[y] |= eighths;
+			}
 		});
 		// Emissive values can change where the pixels did not, so all of them follow.
 		Emissive_After_Bit_Blit(*VisibleSurface, dest_rect.X, dest_rect.Y, *surface, src_rect.X, src_rect.Y, width, height);

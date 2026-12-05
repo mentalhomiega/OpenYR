@@ -1,0 +1,508 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// Drives the content logic of the launcher's content window: the data file, the state of packages and
+// mods, source identification, copying and the mod download. Fake files in temporary folders stand in
+// for the game; no game asset, network or window is used.
+
+#include <windows.h>
+
+#include <miniz/miniz.h>
+
+#include "launcher_content.h"
+#include "launcher_core.h"
+#include "launcher_patch.h"
+#include "launcher_system.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+
+namespace fs = std::filesystem;
+namespace content = launcher::content;
+
+int Failures = 0;
+
+void Check(bool condition, char const * what)
+{
+	std::printf("%-76s %s\n", what, condition ? "ok" : "FAILED");
+
+	if (!condition) {
+		Failures++;
+	}
+}
+
+
+void Write(fs::path const & path, std::string const & data)
+{
+	fs::create_directories(path.parent_path());
+	std::ofstream(path, std::ios::binary) << data;
+}
+
+
+std::string Read(fs::path const & path)
+{
+	std::ifstream file(path, std::ios::binary);
+	return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+
+fs::path Fresh(char const * name)
+{
+	fs::path const folder = fs::temp_directory_path() / (std::string("openyr-content-test-") + name + "-" + std::to_string(GetCurrentProcessId()));
+	fs::remove_all(folder);
+	fs::create_directories(folder);
+	return folder;
+}
+
+
+// Bytes that do not compress, so a zip of them is as large as they are.
+std::string Noise(std::size_t size)
+{
+	std::string bytes(size, 'a');
+	std::uint32_t seed = 12345;
+	for (char & c : bytes) {
+		seed = seed * 1664525u + 1013904223u;
+		c = static_cast<char>(seed >> 24);
+	}
+	return bytes;
+}
+
+
+std::string Make_Zip(std::vector<std::pair<std::string, std::string>> const & entries)
+{
+	mz_zip_archive zip{};
+	mz_zip_writer_init_heap(&zip, 0, 0);
+	for (auto const & [name, data] : entries) {
+		mz_zip_writer_add_mem(&zip, name.c_str(), data.data(), data.size(), MZ_DEFAULT_COMPRESSION);
+	}
+	void * buffer = nullptr;
+	std::size_t size = 0;
+	mz_zip_writer_finalize_heap_archive(&zip, &buffer, &size);
+	std::string bytes(static_cast<char const *>(buffer), size);
+	mz_zip_writer_end(&zip);
+	free(buffer);
+	return bytes;
+}
+
+
+char const * const SampleData =
+	"; test data\n"
+	"[Package.RA2]\nName=Base\nDescription=Base files\nRequired=yes\nFiles=ra2.mix, language.mix\n"
+	"[Package.YR]\nName=Yuri\nRequired=yes\nFiles=ra2md.mix, audiomd.mix|audio.mix\nOptional=expandmd01.mix\n"
+	"[Package.Movies]\nName=Movies\nFiles=movmd*.mix|movies*.mix\n"
+	"[Source.Fixed]\nName=Fixed source\nKind=folder\nFolder=%OPENYR_TEST_SOURCE%\nSubFolder=INSTALL\n"
+	"[Source.Other]\nName=Another folder\nKind=browse\nSubFolder=INSTALL\n"
+	"[Mod.Base]\nName=Base mod\nVersion=1.2\nFolder=BaseMod\nWebsite=https://example.org/base\nModDB=https://www.moddb.com/mods/base\nCommunity=http://insecure.example\n"
+	"[Mod.Addon]\nName=Addon\nVersion=2.0\nFolder=Addon\nNeeds=Base\n";
+
+
+void Test_Parse(void)
+{
+	content::DataType data;
+	std::wstring error;
+	Check(content::Parse_Data(SampleData, data, error), "the sample data file parses");
+	Check(data.Packages.size() == 3 && data.Sources.size() == 2 && data.Mods.size() == 2, "it holds 3 packages, 2 sources and 2 mods");
+	Check(data.Packages[0].Required && !data.Packages[2].Required, "Required= is read");
+	Check(data.Packages[1].Files.size() == 2 && data.Packages[1].Files[1].size() == 2, "alternatives are split at |");
+	Check(data.Mods[0].Links.size() == 2 && data.Mods[0].Links[0].Label == L"Website" && data.Mods[0].Links[1].Label == L"ModDB", "links are in order: website, then ModDB");
+	Check(!data.Warnings.empty(), "an http:// community link is dropped with a warning");
+	Check(data.Mods[1].Links.empty(), "a mod with no links has none");
+
+	Check(content::Parse_Data(std::string("\xEF\xBB\xBF") + "[Package.B]\nName=b\nFiles=b.mix\n", data, error) && data.Packages.size() == 1, "a byte order mark before the first section is ignored");
+	Check(!content::Parse_Data("[Source.X]\nName=x\nKind=floppy\n", data, error), "an unknown source kind is refused");
+	Check(!content::Parse_Data("[Package.X]\nName=x\n", data, error), "a package with no Files is refused");
+	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix\nKnown=a.mix,12,notahash\n", data, error), "a bad digest is refused");
+	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=..\\evil\n", data, error), "a mod folder with a separator is refused");
+	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=X\nDownloadUrl=https://example.org/x.zip\n", data, error), "a download without size and digest is refused");
+	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=X\n[Mod.X]\nName=y\nFolder=Y\n", data, error), "a repeated mod id is refused");
+
+	std::string const digest(64, 'a');
+	Check(content::Parse_Data("[Mod.X]\nName=x\nFolder=X\nDownloadUrl=https://example.org/x.zip\nDownloadSize=10\nDownloadSha256=" + digest + "\n", data, error) && data.Mods[0].Size == 10, "a complete download entry parses");
+
+	Check(content::Name_Matches(L"mov*.mix", L"MOVMD03.MIX") && !content::Name_Matches(L"mov*.mix", L"ra2.mix") && content::Name_Matches(L"a?c", L"ABC"), "wildcards match without regard to case");
+	Check(content::Compare_Versions(L"3.3.6", L"3.10") < 0 && content::Compare_Versions(L"1.0", L"1") == 0 && content::Compare_Versions(L"2", L"1.9.9") > 0, "versions compare number by number");
+}
+
+
+content::PlacesType Places_For(fs::path const & install)
+{
+	return content::Work_Out_Places(std::string(), install.wstring(), std::wstring());
+}
+
+
+void Test_States(void)
+{
+	content::DataType data;
+	std::wstring error;
+	content::Parse_Data(SampleData, data, error);
+
+	fs::path const install = Fresh("states");
+	content::PlacesType const places = Places_For(install);
+
+	auto states = content::Package_States(data, places);
+	Check(states.size() == 3 && states[0].State == content::StateType::Missing && states[0].MissingFiles.size() == 2, "an empty folder: every package is missing");
+	Check(content::Required_Missing(states), "a required package is missing");
+
+	Write(install / "RA2.MIX", "a");
+	Write(install / "language.mix", "b");
+	Write(install / "ra2md.mix", "c");
+	states = content::Package_States(data, places);
+	Check(states[0].State == content::StateType::Installed, "file names match without regard to case");
+	Check(states[1].State == content::StateType::Missing && states[1].MissingFiles.size() == 1 && states[1].MissingFiles[0] == L"audiomd.mix", "the first alternative is named when none is found");
+
+	Write(install / "audio.mix", "d");
+	states = content::Package_States(data, places);
+	Check(states[1].State == content::StateType::Installed && !content::Required_Missing(states), "either alternative satisfies an entry");
+
+	Check(states[2].State == content::StateType::Missing, "the optional movies are missing and do not block");
+	Write(install / "MOVMD03.MIX", "e");
+	Check(content::Package_States(data, places)[2].State == content::StateType::Installed, "a wildcard entry finds a numbered archive");
+
+	// A known size that differs is an update.
+	content::DataType known;
+	content::Parse_Data("[Package.K]\nName=K\nFiles=ra2.mix\nKnown=ra2.mix,99\n", known, error);
+	Check(content::Package_States(known, places)[0].State == content::StateType::UpdateAvailable, "an installed file of another size than known is an update");
+
+	// A second search folder: the data directory named by OPENTS.INI.
+	fs::path const data_folder = Fresh("states-data");
+	Write(data_folder / "language.mix", "x");
+	fs::remove(install / "language.mix");
+	std::string const ini = "[Paths]\r\nDataDirectory=" + data_folder.string() + "\r\n";
+	content::PlacesType const with_data = content::Work_Out_Places(ini, install.wstring(), std::wstring());
+	Check(content::Package_States(data, with_data)[0].State == content::StateType::Installed, "a file in the data directory counts");
+	Check(with_data.Mods == install.wstring() + L"\\Mods" && with_data.DataMods == data_folder.wstring() + L"\\Mods", "mods go in the Mods folder of the install folder, and the data directory's Mods folder is kept apart");
+	Check(content::Work_Out_Places("", install.wstring(), std::wstring()).DataMods.empty(), "with no separate data directory there is one Mods folder");
+
+	fs::remove_all(install);
+	fs::remove_all(data_folder);
+}
+
+
+void Test_Mods(void)
+{
+	content::DataType data;
+	std::wstring error;
+	content::Parse_Data(SampleData, data, error);
+
+	fs::path const install = Fresh("mods");
+	content::PlacesType const places = Places_For(install);
+
+	auto mods = content::Mod_States(data, places);
+	Check(mods[0].State == content::StateType::Missing && mods[1].MissingNeeds.size() == 1 && mods[1].MissingNeeds[0] == L"Base mod", "a missing mod and a mod that needs it");
+
+	Write(install / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\nVersion=1.0\n");
+	mods = content::Mod_States(data, places);
+	Check(mods[0].State == content::StateType::UpdateAvailable && mods[0].InstalledVersion == L"1.0", "an older installed version is an update");
+	Check(mods[1].MissingNeeds.empty(), "the dependency is met once its folder exists");
+
+	Write(install / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\n");
+	Check(content::Mod_States(data, places)[0].State == content::StateType::Installed, "a mod unpacked by hand without a version counts as installed");
+
+	// A mod left in the Mods folder of a separate data directory counts, and the install folder's copy wins.
+	fs::path const old_data = Fresh("mods-data");
+	std::string const ini = "[Paths]\r\nDataDirectory=" + old_data.string() + "\r\n";
+	content::PlacesType const split = content::Work_Out_Places(ini, install.wstring(), std::wstring());
+	fs::remove_all(install / "Mods");
+	Check(content::Mod_States(data, split)[0].State == content::StateType::Missing, "with no copy in either place a mod is missing");
+	Write(old_data / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\nVersion=1.0\n");
+	Check(content::Mod_States(data, split)[0].State == content::StateType::UpdateAvailable && content::Mod_States(data, split)[0].InstalledVersion == L"1.0", "a mod only in the data directory's Mods folder is installed, and its version is read there");
+	Write(install / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\nVersion=9.0\n");
+	Check(content::Mod_States(data, split)[0].State == content::StateType::Installed && content::Mod_States(data, split)[0].InstalledVersion == L"9.0", "a copy in the install folder is the one that counts");
+
+	fs::remove_all(old_data);
+	fs::remove_all(install);
+}
+
+
+std::string const GoodMix(1000, 'g');
+std::string const OtherMix(1000, 'o');
+
+
+void Test_Sources(void)
+{
+	std::wstring error;
+	content::DataType data;
+
+	std::string text = SampleData;
+	text += "[Source.Strict]\nName=Strict source\nKind=folder\nFolder=%OPENYR_TEST_STRICT%\nId=ra2md.mix,1000," + launcher::Sha256_Hex(GoodMix) + "\n";
+	content::Parse_Data(text, data, error);
+
+	fs::path const root = Fresh("sources");
+	SetEnvironmentVariableW(L"OPENYR_TEST_SOURCE", (root / "plain").c_str());
+	SetEnvironmentVariableW(L"OPENYR_TEST_STRICT", (root / "strict").c_str());
+
+	Write(root / "plain" / "INSTALL" / "RA2.MIX", "a");
+	Write(root / "plain" / "INSTALL" / "language.mix", "b");
+	Write(root / "plain" / "INSTALL" / "readme.txt", "not offered");
+
+	content::DiscoverOptionsType options;
+	options.UseRegistry = false;
+	options.UseDrives = false;
+	options.SteamFolder = (root / "nosteam").wstring();
+
+	auto sources = content::Find_Sources(data, options);
+	Check(sources.size() == 1 && sources[0].Name == L"Fixed source" && sources[0].Verify == content::VerifyType::Unverified, "a folder with files but no identifying data is found, not verified");
+	Check(sources[0].Offers.size() == 1 && sources[0].Offers[0].PackageId == L"RA2" && sources[0].Offers[0].Complete && sources[0].Offers[0].Files.size() == 2, "it offers the base package, complete, found in INSTALL");
+	Check(sources[0].Offers[0].Files[0].second == L"RA2.MIX", "a file keeps the name it has in the source");
+
+	Write(root / "strict" / "ra2md.mix", GoodMix);
+	sources = content::Find_Sources(data, options);
+	Check(sources.size() == 2 && sources[1].Verify == content::VerifyType::Verified, "identifying files that match by size and SHA-256 verify a source");
+
+	Write(root / "strict" / "ra2md.mix", OtherMix);
+	sources = content::Find_Sources(data, options);
+	Check(sources.size() == 2 && sources[1].Verify == content::VerifyType::Mismatch && sources[1].Offers.empty(), "the same name and size with other content is not offered");
+
+	fs::remove(root / "strict" / "ra2md.mix");
+	Write(root / "strict" / "other.txt", "x");
+	Check(content::Find_Sources(data, options).size() == 1, "a folder without the identifying file is not that source");
+
+	// Another folder: named by its content when a definition matches, generic otherwise.
+	Write(root / "elsewhere" / "ra2md.mix", GoodMix);
+	content::FoundSourceType found;
+	Check(content::Inspect_Folder(data, (root / "elsewhere").wstring(), found) && found.Name == L"Strict source" && found.Verify == content::VerifyType::Verified, "a browsed folder is named after the source its files identify");
+	Write(root / "elsewhere2" / "audio.mix", "q");
+	Check(content::Inspect_Folder(data, (root / "elsewhere2").wstring(), found) && found.Name == L"Another folder", "a browsed folder no source claims is Another folder");
+	fs::create_directories(root / "empty");
+	Check(!content::Inspect_Folder(data, (root / "empty").wstring(), found), "a folder with none of the files offers nothing");
+
+	options.Browsed.push_back((root / "elsewhere2").wstring());
+	Check(content::Find_Sources(data, options).size() == 2, "Browsed folders are added to the sources");
+
+	auto const lines = content::Identify_Lines(data, (root / "elsewhere").wstring());
+	Check(lines.size() == 1 && lines[0] == L"Id=ra2md.mix,1000," + launcher::Utf8_To_Wide(launcher::Sha256_Hex(GoodMix)), "Identify_Lines writes name, size and digest");
+
+	SetEnvironmentVariableW(L"OPENYR_TEST_SOURCE", nullptr);
+	SetEnvironmentVariableW(L"OPENYR_TEST_STRICT", nullptr);
+	Check(content::Find_Sources(data, options).size() == 1, "a source whose variable is not set is skipped");
+	fs::remove_all(root);
+}
+
+
+void Test_Copy(void)
+{
+	std::wstring error;
+	content::DataType data;
+	content::Parse_Data("[Package.P]\nName=P\nFiles=a.mix, b.mix\n[Package.K]\nName=K\nFiles=k.mix\nKnown=k.mix,3," + launcher::Sha256_Hex("abc") + "\n", data, error);
+
+	fs::path const root = Fresh("copy");
+	std::string const big(3 * 1024 * 1024, 'z');
+	Write(root / "src" / "a.mix", big);
+	Write(root / "src" / "b.mix", "bee");
+
+	content::OfferType offer;
+	offer.PackageId = L"P";
+	offer.Complete = true;
+	offer.Files = {{(root / "src" / "a.mix").wstring(), L"a.mix"}, {(root / "src" / "b.mix").wstring(), L"b.mix"}};
+
+	content::CopyOptionsType copy;
+	copy.Link = false;
+	std::uint64_t last_done = 0;
+	copy.Progress = [&last_done](std::wstring const &, std::uint64_t done, std::uint64_t) { last_done = done; };
+	Check(content::Copy_Offer(data, offer, (root / "dest").wstring(), false, copy, error) == content::ResultType::Done, "a copy finishes");
+	Check(Read(root / "dest" / "a.mix") == big && Read(root / "dest" / "b.mix") == "bee" && last_done == big.size() + 3, "both files arrive whole and progress reaches the total");
+	Check(!fs::exists(root / "dest" / "a.mix.openyr-part"), "no temporary file is left");
+
+	// An existing file is kept unless replace is set.
+	Write(root / "dest" / "b.mix", "old");
+	content::Copy_Offer(data, offer, (root / "dest").wstring(), false, copy, error);
+	Check(Read(root / "dest" / "b.mix") == "old", "an existing file is kept");
+	content::Copy_Offer(data, offer, (root / "dest").wstring(), true, copy, error);
+	Check(Read(root / "dest" / "b.mix") == "bee", "replace overwrites it");
+
+	// A link where the volume allows it: the content is the same and no copy was made.
+	fs::remove_all(root / "linked");
+	content::CopyOptionsType link;
+	link.Link = true;
+	Check(content::Copy_Offer(data, offer, (root / "linked").wstring(), false, link, error) == content::ResultType::Done && Read(root / "linked" / "a.mix") == big, "a link-or-copy gives the same file");
+
+	// Cancel part way: nothing half written stays.
+	fs::remove_all(root / "cancel");
+	content::CopyOptionsType cancel;
+	cancel.Link = false;
+	cancel.Cancelled = []() { return true; };
+	Check(content::Copy_Offer(data, offer, (root / "cancel").wstring(), false, cancel, error) == content::ResultType::Cancelled, "a cancel is reported");
+	bool leftover = false;
+	for (auto const & entry : fs::directory_iterator(root / "cancel")) {
+		leftover = leftover || entry.is_regular_file();
+	}
+	Check(!leftover, "a cancelled copy leaves no file");
+
+	// A known digest that does not match removes the copy.
+	Write(root / "src" / "k.mix", "xyz");
+	content::OfferType bad;
+	bad.PackageId = L"K";
+	bad.Files = {{(root / "src" / "k.mix").wstring(), L"k.mix"}};
+	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), false, copy, error) == content::ResultType::Failed && !fs::exists(root / "known" / "k.mix"), "a copy that does not match the known digest is removed");
+	Write(root / "src" / "k.mix", "abc");
+	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), false, copy, error) == content::ResultType::Done && Read(root / "known" / "k.mix") == "abc", "one that matches is kept");
+
+	fs::remove_all(root);
+}
+
+
+void Test_Zip(void)
+{
+	fs::path const root = Fresh("zip");
+	std::wstring error;
+
+	Write(root / "ok.zip", Make_Zip({{"mod.ini", "[Mod]\nName=x\n"}, {"sub/data.txt", "data"}}));
+	Check(content::Extract_Zip((root / "ok.zip").wstring(), (root / "out").wstring(), 0, error) && Read(root / "out" / "sub" / "data.txt") == "data", "a zip unpacks with its folders");
+
+	Write(root / "slip.zip", Make_Zip({{"fine.txt", "x"}, {"../evil.txt", "bad"}}));
+	fs::create_directories(root / "slipout");
+	Check(!content::Extract_Zip((root / "slip.zip").wstring(), (root / "slipout").wstring(), 0, error) && !fs::exists(root / "evil.txt"), "an entry that leaves the folder fails the unpack");
+
+	Write(root / "abs.zip", Make_Zip({{"C:/evil.txt", "bad"}}));
+	Check(!content::Extract_Zip((root / "abs.zip").wstring(), (root / "absout").wstring(), 0, error), "a drive path fails the unpack");
+
+	Write(root / "big.zip", Make_Zip({{"big.bin", std::string(100000, 'q')}}));
+	Check(!content::Extract_Zip((root / "big.zip").wstring(), (root / "bigout").wstring(), 1000, error), "an archive over the unpack limit fails");
+
+	Write(root / "not.zip", "plain text");
+	Check(!content::Extract_Zip((root / "not.zip").wstring(), (root / "notout").wstring(), 0, error), "a file that is not a zip fails");
+
+	fs::remove_all(root);
+}
+
+
+content::ModType Mod_From(std::string const & zip, fs::path const & file, std::wstring const & folder)
+{
+	Write(file, zip);
+	content::ModType mod;
+	mod.Id = L"Test";
+	mod.Name = L"Test mod";
+	mod.Folder = folder;
+	mod.Url = file.wstring();
+	mod.Size = zip.size();
+	mod.Sha256 = launcher::Sha256_Hex(zip);
+	return mod;
+}
+
+
+void Test_Install(void)
+{
+	fs::path const root = Fresh("install");
+	content::PlacesType const places = Places_For(root / "game");
+	std::wstring error;
+
+	// A zip with one top folder is taken from inside it.
+	std::string const zip = Make_Zip({{"Top/mod.ini", "[Mod]\nName=T\nVersion=2.0\n"}, {"Top/Art/a.txt", std::string(200000, 'a')}});
+	content::ModType mod = Mod_From(zip, root / "feed" / "test.zip", L"TestMod");
+
+	std::vector<std::wstring> stages;
+	content::InstallOptionsType options;
+	options.Progress = [&stages](std::wstring const & stage, std::uint64_t, std::uint64_t) {
+		if (stages.empty() || stages.back() != stage) {
+			stages.push_back(stage);
+		}
+	};
+	Check(content::Install_Mod(mod, places, options, error) == content::ResultType::Done, "a mod installs from a local file");
+	Check(fs::exists(root / "game" / "Mods" / "TestMod" / "mod.ini") && fs::exists(root / "game" / "Mods" / "TestMod" / "Art" / "a.txt"), "it unpacks into Mods\\<Folder>, without its top folder");
+	Check(stages.size() >= 3 && stages[0] == L"Downloading" && stages.back() == L"Unpacking", "the stages are download, check and unpack");
+	Check(!fs::exists(root / "game" / content::DownloadFolder), "the download folder is removed on success");
+
+	// An update replaces the old folder whole: a file only the old version had is gone.
+	Write(root / "game" / "Mods" / "TestMod" / "oldonly.txt", "old");
+	Check(content::Install_Mod(mod, places, options, error) == content::ResultType::Done && !fs::exists(root / "game" / "Mods" / "TestMod" / "oldonly.txt"), "an update replaces the old folder");
+
+	// A checksum that does not match changes nothing and keeps nothing.
+	Write(root / "game" / "Mods" / "TestMod" / "keep.txt", "keep");
+	content::ModType wrong = mod;
+	wrong.Sha256 = std::string(64, 'b');
+	Check(content::Install_Mod(wrong, places, options, error) == content::ResultType::Failed && error.find(L"checksum") != std::wstring::npos, "a wrong checksum fails");
+	Check(Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / content::DownloadFolder / "Test" / "package.zip"), "the installed mod is untouched and the bad download is discarded");
+
+	// A wrong declared size fails before anything is unpacked.
+	content::ModType short_size = mod;
+	short_size.Size = zip.size() + 5;
+	Check(content::Install_Mod(short_size, places, options, error) == content::ResultType::Failed, "a size that differs from the data file fails");
+
+	// A zip that would write outside the mod folder fails and leaves the old mod.
+	content::ModType slip = Mod_From(Make_Zip({{"../escape.txt", "bad"}}), root / "feed" / "slip.zip", L"TestMod");
+	Check(content::Install_Mod(slip, places, options, error) == content::ResultType::Failed && Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / "Mods" / "escape.txt"), "a bad zip fails and the old mod stays");
+	Check(!fs::exists(root / "game" / content::DownloadFolder / "Test" / "unpack"), "nothing half unpacked is left");
+
+	// Cancel keeps the partial download; the next try resumes it.
+	fs::remove_all(root / "game");
+	std::string const big = Make_Zip({{"mod.ini", "[Mod]\nName=B\n"}, {"data.bin", Noise(2 * 1024 * 1024)}});
+	content::ModType resume = Mod_From(big, root / "feed" / "resume.zip", L"Resumed");
+	content::InstallOptionsType cancelling;
+	bool first = true;
+	cancelling.Cancelled = [&first]() { bool const now = !first; first = false; return now; };
+	Check(content::Install_Mod(resume, places, cancelling, error) == content::ResultType::Cancelled, "a cancel is reported");
+	fs::path const part = root / "game" / content::DownloadFolder / "Test" / "package.part";
+	Check(fs::exists(part) && fs::file_size(part) > 0 && fs::file_size(part) < big.size(), "the cancelled download leaves a partial file for the next try");
+	Check(!fs::exists(root / "game" / "Mods" / "Resumed"), "nothing is installed by a cancelled run");
+	std::uint64_t first_progress = ~0ull;
+	content::InstallOptionsType resuming;
+	resuming.Progress = [&first_progress](std::wstring const & stage, std::uint64_t done, std::uint64_t) {
+		if (stage == L"Downloading" && first_progress == ~0ull) {
+			first_progress = done;
+		}
+	};
+	Check(content::Install_Mod(resume, places, resuming, error) == content::ResultType::Done && fs::exists(root / "game" / "Mods" / "Resumed" / "data.bin"), "the next try finishes the mod");
+	Check(first_progress != ~0ull && first_progress > 64 * 1024, "it continued the partial file rather than starting again");
+
+	// A mod with no download is refused.
+	content::ModType none;
+	none.Name = L"None";
+	none.Folder = L"None";
+	Check(content::Install_Mod(none, places, options, error) == content::ResultType::Failed, "a mod with no download fails");
+
+	fs::remove_all(root);
+}
+
+
+void Test_Describe(void)
+{
+	content::DataType data;
+	std::wstring error;
+	content::Parse_Data(SampleData, data, error);
+
+	fs::path const install = Fresh("describe");
+	Write(install / "ra2.mix", "a");
+	auto const lines = content::Describe(data, Places_For(install), {});
+	std::wstring all;
+	for (std::wstring const & line : lines) {
+		all += line + L"\n";
+	}
+	Check(all.find(L"Package RA2: Missing (required) missing language.mix") != std::wstring::npos, "the state report names what is missing");
+	Check(all.find(L"Mod Base: Not installed") != std::wstring::npos && all.find(L"no download (opens its ModDB page)") != std::wstring::npos, "the report says a mod without a download opens its page");
+	fs::remove_all(install);
+}
+
+}
+
+
+int main()
+{
+	Test_Parse();
+	Test_States();
+	Test_Mods();
+	Test_Sources();
+	Test_Copy();
+	Test_Zip();
+	Test_Install();
+	Test_Describe();
+
+	if (Failures != 0) {
+		std::printf("%d check(s) failed.\n", Failures);
+		return 1;
+	}
+	std::printf("All launcher content checks passed.\n");
+	return 0;
+}

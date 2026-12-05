@@ -59,6 +59,7 @@
 #include "incdec.h"
 #include "inline.h"
 #include "map.h"
+#include "productionrules.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -79,6 +80,16 @@ static const int const3 = 6;
 static const int const4 = 0;
 //static const float const5 = 0.02;
 static const int const6 = 10;
+
+
+// A hunter seeker's flight setting: its vehicle type's HunterSeeker.* key, or the [General] value when the type sets none (Ares).
+static int Hunter_Seeker_Setting(FootClass const * foot, int UnitTypeClass::* setting, int rule_value)
+{
+	if (foot->RTTI != RTTI_UNIT) {
+		return(rule_value);
+	}
+	return(ProductionRules::Type_Or_Rule(static_cast<UnitClass const *>(foot)->Class->*setting, rule_value));
+}
 
 /// <summary>
 /// Constructs a flying locomotor.
@@ -673,11 +684,11 @@ void FlyLocomotionClass::Movement_AI(void)
 		} else if (is_hunter_seeker) {
 			if (IsTakingOff) {
 				int climb = FlightLevel - current_height;
-				climb = std::min(Rule->HunterSeekerEmergeSpeed, climb);
+				climb = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerEmergeSpeed, Rule->HunterSeekerEmergeSpeed), climb);
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			} else {
 				int climb = FlightLevel - current_height;
-				climb = std::min(Rule->HunterSeekerAscentSpeed, climb);
+				climb = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerAscentSpeed, Rule->HunterSeekerAscentSpeed), climb);
 				LinkedTo->Set_Height_AGL(bridge_height + current_height + climb);
 			}
 		} else {
@@ -710,7 +721,7 @@ void FlyLocomotionClass::Movement_AI(void)
 				}
 			}
 		} else if (is_hunter_seeker) {
-			descent = std::min(Rule->HunterSeekerDescentSpeed, current_height);
+			descent = std::min(Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescentSpeed, Rule->HunterSeekerDescentSpeed), current_height);
 		} else {
 			if (descent / 20 < descent) {
 				descent /= 20;
@@ -1154,10 +1165,23 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 	Point2D diff = Point2D(LinkedTo->Center_Coord()) - Point2D(aim);
 	int dist = diff.Gamemd_Length();
 
+	AircraftClass * const aircraft = LinkedTo->RTTI == RTTI_AIRCRAFT ? static_cast<AircraftClass *>(LinkedTo) : NULL;
+
 	/*
-	 * Turn the body of the aircraft to face the destination coordinate.
+	 * Turn the body of the aircraft to face the destination coordinate. An aircraft with RearApproach that is
+	 * heading for its dock first steers for a point behind it, so that it lands flying in its landing direction.
 	 */
-	if (flyctrl == NULL || !flyctrl->Is_Locked()) {
+	if (aircraft != NULL && aircraft->Class->Extended_Rear_Approach() && (flyctrl == NULL || !flyctrl->Is_Locked())) {
+		if (aircraft->Is_Heading_To_Dock()) {
+			coord = aircraft->Rear_Approach_Point(coord);
+		}
+		Coord const here = aircraft->Get_Coord();
+		if (here.X != coord.X || here.Y != coord.Y) {
+			LinkedTo->PrimaryFacing.Set_Desired(Direction(here, coord));
+		} else {
+			LinkedTo->PrimaryFacing.Set_Desired(DirType(FacingType(flyctrl != NULL ? flyctrl->Landing_Direction() : 0)));
+		}
+	} else if (flyctrl == NULL || !flyctrl->Is_Locked()) {
 		DirType dir = Direction(LinkedTo->Center_Coord(), coord);
 
 		bool turn = true;
@@ -1215,7 +1239,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 		Coord dst = DestinationCoord;
 		int proximity = (Point2D(here) - Point2D(dst)).Gamemd_Length();
 
-		if (proximity < Rule->HunterSeekerDetonateProximity) {
+		if (proximity < Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDetonateProximity, Rule->HunterSeekerDetonateProximity)) {
 
 			/*
 			 * Close enough to detonate. Take the target with it.
@@ -1236,7 +1260,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 				return(0);
 			}
 
-		} else if (proximity < Rule->HunterSeekerDescendProximity) {
+		} else if (proximity < Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescendProximity, Rule->HunterSeekerDescendProximity)) {
 
 			/*
 			 * Descend smoothly toward the target as it gets closer.
@@ -1244,7 +1268,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 			int targetz = tarcom->Center_Coord().Z;
 			int floor = Map.Get_Height_GL(LinkedTo->Get_Coord());
 			int level = floor + LinkedTo->TClass->Flight_Level();
-			float ratio = (float)proximity / Rule->HunterSeekerDescendProximity;
+			float ratio = (float)proximity / Hunter_Seeker_Setting(LinkedTo, &UnitTypeClass::HunterSeekerDescendProximity, Rule->HunterSeekerDescendProximity);
 			int newlevel = (int)std::lerp((double)targetz, (double)level, (double)ratio) - floor;
 			if (newlevel < 10) {
 				newlevel = 10;
@@ -1297,7 +1321,19 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 		if (IsElevating && dist < 3 * CELL_LEPTON) {
 			FlightLevel = DestinationCoord.Z - Map.Get_Height_GL(DestinationCoord);
 		} else {
-			if (LinkedTo->TClass->IsDropship) {
+			if (aircraft != NULL && !LinkedTo->TClass->IsDropship && aircraft->Class->Extended_Early_Descend()) {
+				// With EarlyDescend an aircraft heading for its dock starts down within the slowdown distance, wherever it is above the
+				// approach, as far as it has come, instead of flying level until it is over the dock.
+				int const level = LinkedTo->TClass->Flight_Level();
+				bool const lined_up = !aircraft->Class->Extended_Rear_Approach()
+					|| std::abs((int)(short)(DirType(FacingType(aircraft->Landing_Direction())).As_Int() - LinkedTo->PrimaryFacing.Current().As_Int())) < 16384;
+				if (dist < LinkedTo->TClass->SlowdownDistance && aircraft->Is_Heading_To_Dock() && lined_up) {
+					int const floor_level = DestinationCoord.Z - Map.Get_Height_GL(DestinationCoord) + 1;
+					FlightLevel = (int)((level - floor_level) * ((double)dist / LinkedTo->TClass->SlowdownDistance)) + floor_level;
+				} else {
+					FlightLevel = level;
+				}
+			} else if (LinkedTo->TClass->IsDropship) {
 				if (dist >= LinkedTo->TClass->SlowdownDistance) {
 					FlightLevel = LinkedTo->TClass->Flight_Level();
 				} else {
@@ -1705,7 +1741,7 @@ void FlyLocomotionClass::Tumble(void)
 /// <returns>Returns with the distance the aircraft will cover in one game frame.</returns>
 int FlyLocomotionClass::Apparent_Speed(void)
 {
-	return(LinkedTo->TClass->MaxSpeed * CurrentSpeed);
+	return(static_cast<int>(LinkedTo->TClass->MaxSpeed) * CurrentSpeed);
 }
 
 

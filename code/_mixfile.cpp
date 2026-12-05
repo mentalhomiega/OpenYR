@@ -44,6 +44,7 @@ MFCD * IsoGenericMix = NULL;
 MFCD * BaseIsoGenericMix = NULL;
 MFCD * CameoMix = NULL;
 MFCD * BaseCameoMix = NULL;
+MFCD * ModThemeMix = NULL;
 MFCD * ThemeMix = NULL;
 MFCD * BaseThemeMix = NULL;
 MFCD * LanguageMix = NULL;

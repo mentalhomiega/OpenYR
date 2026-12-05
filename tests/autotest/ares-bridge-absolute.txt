@@ -1,0 +1,16 @@
+; BridgeAbsoluteDestroyer (Ares) with the overlay ares-bridge-absolute.ini, on the Carville railway spans that
+; bridge-rail-weapon-carville.txt uses. Each blast carries 1 damage, which almost never passes the BridgeStrength=1500 roll.
+; Expected: the BridgeAbsWH blast (BridgeAbsoluteDestroyer=yes) removes the deck at 52,63 (bridge line overlay -1, deck 0); the
+; ion cannon warhead's blast at 60,54, with BridgeAbsoluteDestroyer=no, leaves its deck standing. In stock rules the ion cannon
+; warhead removes it.
+; Run: scripts/run_autotest.ps1 -Script src-agent31/tests/autotest/ares-bridge-absolute.txt -Build agent31 -Map Carville.mmx -Seconds 60 -Filter "AUTOTEST( +(bridge [0-9]|blast))|Exception"
+10 rules ares-bridge-absolute.ini
+30 reveal
+31 view 52 63
+40 bridge 52 63
+41 bridge 60 54
+50 blast BridgeAbsWH:1 52 63 deck
+51 blast ion:1 60 54 deck
+52 bridge 52 63
+53 bridge 60 54
+100 quit

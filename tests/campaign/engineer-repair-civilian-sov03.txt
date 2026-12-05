@@ -1,0 +1,20 @@
+; Engineers and civilian structures on SOV03UMD.MAP (Soviet 3). gamemd's InfantryClass::MouseOverObject (0x51E3B0) and the engineer arrival (0x519630) treat an
+; occupiable structure of a multiplayer-passive house like an ally's: a wounded one gets the repair cursor, a whole one the unneeded-repair cursor, and the engineer
+; restores it. A civilian structure that cannot be occupied keeps its own cursor (capture for a derrick, no move for a plain building).
+; Expected: action ENGINEER on CAWASH10 (occupiable, damaged to 25 percent by the map) writes GRepair, on CALOND06 (occupiable, whole) NoGRepair, on CAOILD (a capturable
+; derrick) Capture and on CAEURO05 (not occupiable) NoMove. The engineer sent into CAWASH10 at 57,82 restores it: bshape CAWASH10 shows health 0.250 before the order and 1.000 at frame 250.
+; The mission locks the input at its start, so action 47 (Unlock input) runs first.
+; Run: scripts/run_autotest.ps1 -Build agent11 -Script src-agent11/tests/campaign/engineer-repair-civilian-sov03.txt -Campaign -Map SOV03UMD.MAP -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST   (action|bshape CAWASH10 at 57)|Exception|game over"
+ui briefing
+30 trigaction 47 0 0
+40 reveal
+50 grantunit ENGINEER 58 80
+51 view 57 81
+100 bshape CAWASH10
+100 action ENGINEER 57 82
+102 action ENGINEER 63 60
+104 action ENGINEER 33 77
+106 action ENGINEER 117 79
+110 capture ENGINEER 57 82
+250 bshape CAWASH10
+260 quit

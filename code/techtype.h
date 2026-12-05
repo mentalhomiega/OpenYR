@@ -21,7 +21,15 @@ class ShapeSet;
 
 #include "_weapon.h"
 #include "attacheffect.h"
+#include "attackmove.h"
+#include "autodeath.h"
+#include "flyingtext.h"
+#include "effecttype.h"
 #include "classids.h"
+#include "forceweapon.h"
+#include "interceptor.h"
+#include "lasertrail.h"
+#include "passengerdeletion.h"
 #include "objtype.h"
 #include "typelist.h"
 
@@ -93,6 +101,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// that are not allied with its owner.
 		int RadarJamRadius;
 		static bool RadarJammersExist;
+		// Whether any type has been read with Interceptor=yes; such an object can hold a projectile as its target.
+		static bool InterceptorsExist;
 
 		// A PipsDrawForAll=yes object shows its pips to every player, not only its owner's allies.
 		bool IsPipsDrawForAll;
@@ -338,6 +348,14 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The psychic dominator cannot take over an ImmuneToPsionics or BalloonHover object.
 		bool IsImmuneToPsionics;
 
+		// Whether Psychedelic=yes warheads cannot drive an object of this type berserk, when set; unset follows
+		// ImmuneToPsionics and the PSIONICSIMMUNE ability (Ares ImmuneToBerserk).
+		bool IsImmuneToBerserkSet;
+		bool IsImmuneToBerserk;
+
+		// The reload time multiplier while berserk, or below 0 for [CombatDamage] BerserkROFMultiplier (Ares Berserk.ROFMultiplier).
+		double BerserkROFMultiplier;
+
 		// Does a berzerk object refuse to fire at objects of this type?
 		bool IsBerserkFriendly;
 
@@ -372,6 +390,11 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// An ImmuneToAbduction type (Ares) is never taken aboard by an Abductor weapon, which damages it as any other weapon does.
 		bool IsImmuneToAbduction;
+
+		// ImmuneToCrit (Phobos): Crit.* critical hits never land on the type.
+		bool IsImmuneToCrit;
+		// VeteranCritChance (Phobos): the critical hit chance multiplier with the CRITCHANCE ability; unset follows [General].
+		std::optional<double> VeteranCritChance;
 
 		// Does any weapon slot of the type, elite ones included, hold an Abductor weapon?
 		bool Has_Abductor_Weapon(void) const;
@@ -432,7 +455,7 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		int Initial_Ammo(void) const { return(InitialAmmo == -1 ? MaxAmmo : InitialAmmo); }
 
-		// Whether an object of this type can take an attack-move order: it needs a primary weapon and no PreventAttackMove=yes.
+		// Whether an object of this type can take an attack-move order: it needs a primary weapon, unless AttackMove.IgnoreWeaponCheck=yes, and no PreventAttackMove=yes.
 		virtual bool Can_Attack_Move(void) const;
 
 		/*
@@ -461,6 +484,15 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// How far above the object a mind control link line ends, in leptons.
 		int LeptonMindControlOffset;
+
+		// Phobos mind control keys. For a controller: MindControlRangeLimit, in cells, frees a unit farther away when
+		// above 0; MindControl.IgnoreSize, MindControlLink.VisibleToHouse and MultiMindControl.ReleaseVictim are -1
+		// for the [General] value. For a unit taken: MindControlSize, the control slots it fills.
+		double MindControlRangeLimit;
+		int MindControlIgnoreSize;
+		int MindControlLinkVisibleToHouse;
+		int MultiMindControlReleaseVictim;
+		int MindControlSize;
 
 		/*
 		 * A teleporter survives the chronosphere even when organic. A teleporting vehicle
@@ -499,8 +531,22 @@ class TechnoTypeClass : public ObjectTypeClass
 		// Whether a CanDrive soldier may take this vehicle over (Ares CanBeDriven).
 		bool IsCanBeDriven;
 
+		// Whether a sensor array that detects this type raises its EVA line and radar event (Ares SensorArray.Warn).
+		bool IsSensorWarn;
+
 		// The build time factor per extra factory, or below 0 for [General] MultipleFactory (Ares BuildTime.MultipleFactory).
 		double BuildTimeMultipleFactory;
+
+		// Minutes to build 1000 credits' worth, or below 0 for [General] BuildSpeed (Ares BuildTime.Speed).
+		double BuildTimeSpeed;
+
+		// The credits the build time is worked out from, or below 0 for Cost (Ares BuildTime.Cost).
+		int BuildTimeCost;
+
+		// The low power limits on this type's production, or below 0 for the [General] value (Ares BuildTime.LowPowerPenalty, BuildTime.MinLowPower, BuildTime.MaxLowPower).
+		double BuildTimeLowPowerPenalty;
+		double BuildTimeMinLowPower;
+		double BuildTimeMaxLowPower;
 
 		// Whether a destroyed aircraft falls and crashes; when not, it is destroyed where it flies (Ares Crashable).
 		bool IsCrashable;
@@ -513,16 +559,39 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsVoiceAirstrikeAttackSet;
 		VocType VoiceAirstrikeAttack;
 
+		// Unsellable on a vehicle or aircraft type (Ares): 1 when it cannot be sold at UnitSell docks, 0 when it can, and
+		// -1 to follow [General] UnitsUnsellable. Each kind's own reader fills it.
+		int UnsellableAtDock;
+
+		// VoiceAirstrikeAbort (Ares): the sound played to the owner when this designator is lost while its strike is out.
+		bool IsVoiceAirstrikeAbortSet;
+		VocType VoiceAirstrikeAbort;
+
 		// The frames an object flashes on promotion to veteran and elite, or below zero for the [AudioVisual] VeteranFlashTimer and
 		// EliteFlashTimer (Ares Promote.VeteranFlash and Promote.EliteFlash).
 		int PromoteVeteranFlash;
 		int PromoteEliteFlash;
+
+		// The type of the same kind an infantryman, vehicle or aircraft becomes on promotion to veteran and to elite, or
+		// NULL to stay (Ares Promote.VeteranType and Promote.EliteType). Each kind's own reader fills these.
+		TechnoTypeClass const * PromoteVeteranType;
+		TechnoTypeClass const * PromoteEliteType;
+
+		// The experience added after such a change, in ranks: -1.0 takes one back (Ares Promote.*Experience).
+		double PromoteVeteranExperience;
+		double PromoteEliteExperience;
+
+		// Whether every Trainable passenger takes this transport's rank whenever that rank changes (Ares Promote.IncludePassengers).
+		bool IsPromoteIncludePassengers;
 
 		// Whether the health bar is left undrawn (Phobos HealthBar.Hide).
 		bool IsHealthBarHidden;
 
 		// The multiplier on how long an EM pulse stuns this object (Ares EMP.Modifier).
 		double EMPModifier;
+
+		// How much of the factory plants' price bonus this type gets: 1.0 all of it, 0.0 none (Ares FactoryPlant.Multiplier).
+		double FactoryPlantMultiplier;
 
 		/*
 		 * The longest stun the object survives: above a positive value an EM pulse destroys it, above
@@ -533,6 +602,35 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The effect this object attaches to itself (Ares AttachEffect).
 		AttachEffectTypeClass AttachEffect;
+
+		// The AutoDeath.* keys (Phobos).
+		AutoDeathRules AutoDeath;
+
+		// The Interceptor.* keys (Phobos).
+		InterceptorRules Interceptor;
+
+		// The ForceWeapon.* and ForceAAWeapon.* keys (Phobos).
+		ForceWeaponRules ForceWeapon;
+
+		// The PassengerDeletion.* keys (Phobos).
+		PassengerDeletionRules PassengerDeletion;
+
+		// The AttackMove.* keys and the attack-move targeting delays (Phobos).
+		AttackMoveRules AttackMove;
+
+		// The DrainMoneyDisplay keys (Phobos): the credit text over a drainer and, with OnTarget, over the drained structure.
+		// The switches are 1 or 0 when set and -1 for the [AudioVisual] value.
+		FlyingMoneyKeys DrainMoneyDisplay;
+		int DrainMoneyDisplayOnTarget = -1;
+		int DrainMoneyDisplayOnTargetUseDisplayIncome = -1;
+
+		// The AttachEffect.AttachTypes effects this object keeps on itself (Phobos), with their durations and delays.
+		EffectAttachRules EffectAttach;
+
+		// RevengeWeapon (Phobos): the weapon set off on the object that destroys this one, when RevengeWeapon.AffectsHouse
+		// allows that object's owner.
+		WeaponTypeClass * RevengeWeapon = nullptr;
+		unsigned RevengeWeaponHouses = PhobosRules::HOUSE_ALL;
 
 		// Whether grinding this object in a reverse engineering building teaches its type (Ares CanBeReversed).
 		bool IsCanBeReversed;
@@ -583,6 +681,16 @@ class TechnoTypeClass : public ObjectTypeClass
 		VocType SlamSound;
 		bool IsSlamSoundSet;
 
+		// The animations a Tunnel locomotor plays as this object digs in and digs out, or NULL for [AudioVisual] Dig (Ares DigIn, DigOut).
+		AnimTypeClass const * DigInAnim;
+		AnimTypeClass const * DigOutAnim;
+
+		// The sounds it plays then, and whether the type sets them; VOC_NONE with the flag set is silent (Ares DigInSound, DigOutSound).
+		VocType DigInSound;
+		VocType DigOutSound;
+		bool IsDigInSoundSet;
+		bool IsDigOutSoundSet;
+
 		// The radius in cells of the ring drawn around this object while it is selected, or 0 for none (Ares RadialIndicatorRadius).
 		double RadialIndicatorRadius;
 
@@ -595,6 +703,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The structures that each release a free copy of this object when a factory releases it; when set, cloning vats and
 		// CloningFacility structures do not copy it (Ares ClonedAt).
 		TypeList<BuildingTypeClass const *> ClonedAt;
+		// ClonedAs (Ares): the type a cloning structure releases in place of this one, NULL for this type.
+		TechnoTypeClass const * ClonedAs;
 
 		// The countries whose factories may, and may not, build this type; empty for any (Ares FactoryOwners, FactoryOwners.Forbidden).
 		std::vector<std::string> FactoryOwners;
@@ -705,6 +815,9 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// Where the second of a pair of spawned missiles leaves, relative to the object's center.
 		TPoint3D<int> SecondSpawnOffset;
+
+		// The art's LaserTrail0, LaserTrail1 and later entries (Phobos): the laser trails an object of this type draws.
+		std::vector<LaserTrailMount> LaserTrails;
 
 		// The object is launched by a spawner; a MissileSpawn one flies as a missile and is spent on impact.
 		bool IsSpawned;
@@ -855,6 +968,14 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The passengers of an open-topped transport fire from inside it; OpenTransportWeapon picks their weapon there.
 		bool IsOpenTopped;
 		int OpenTransportWeapon;
+		// OpenTopped.IgnoreRangefinding (Phobos): 1 or 0 when set, -1 for the [General] value. With it, an open-topped
+		// transport keeps its own weapon range instead of its passengers' shortest.
+		int OpenToppedIgnoreRangefinding;
+		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos): 1 or 0 when set, -1 for
+		// the [General] value. With the first, passengers that fire out take the range modifiers of this transport's attached
+		// effects in place of their own; with the second, they hold fire while a DisableWeapons effect holds this transport's.
+		int OpenToppedUseTransportRangeModifiers;
+		int OpenToppedCheckTransportDisableWeapons;
 
 		/*
 		**	If this is a transporter object (e.g., hovercraft, chinook, APC), then this
@@ -1012,11 +1133,17 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The PCX picture drawn in place of the alternate cameo (Ares AltCameoPCX in the art).
 		std::string AltCameoPCX;
 
+		// The palette file the cameo and the alternate cameo are drawn with, or empty for CAMEO.PAL (Ares CameoPalette in the art).
+		std::string CameoPalette;
+
 		/*
 		 * Where this type's cameo sorts among the others of its kind on the sidebar, lowest
 		 * first.
 		 */
 		int CameoSortOrder;
+
+		// CameoPriority (Phobos): in Yuri's Revenge's sidebar order, a greater value goes first, before any other rule.
+		int CameoPriority;
 
 		/*
 		**	The number of animation frames allotted to rotation is specified here.
@@ -1082,6 +1209,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		 * supplies the damage smoke.
 		 */
 		TypeList<ParticleSystemTypeClass const *> DamageParticleSystems;
+		// DamageSparksParticleSystems (Ares): the spark systems a damaged object picks from; empty for the Spark ones above.
+		TypeList<ParticleSystemTypeClass const *> DamageSparksParticleSystems;
+		// DamageSmokeParticleSystems (Ares): the smoke systems a damaged object picks from; empty for the Smoke ones above.
+		TypeList<ParticleSystemTypeClass const *> DamageSmokeParticleSystems;
 		TPoint3D<int> DamageSmokeOffset;
 
 		/*
@@ -1130,6 +1261,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The passenger seats of an open-topped transport, AlternateFLH0 to AlternateFLH4, and one more for each seat
 		// beyond five that Passengers allows (Ares). Weapon index -1 reads seat 1, the first entry, in TechnoClass::Weapon_FLH.
 		std::vector<TPoint3D<int>> AlternativeFLH;
+
+		// The <weapon>FLH.Burst<n> mountings (Phobos), at index slot * 2 plus 1 for the elite weapon, each listing a
+		// mounting per burst shot. Empty unless the art names one.
+		std::vector<std::vector<TPoint3D<int>>> BurstFLH;
 
 		/*
 		 * If this object cannot be harmed by another object of its own type and house, then
@@ -1193,6 +1328,10 @@ class TechnoTypeClass : public ObjectTypeClass
 		int RequiredHouses;
 		int ForbiddenHouses;
 
+		// The countries a secret lab may give this type to when it draws its item, in the Ownable layout; -1 places no limit (Ares SecretLab.RequiredHouses, SecretLab.ForbiddenHouses).
+		int SecretLabRequiredHouses;
+		int SecretLabForbiddenHouses;
+
 		/*
 		 * The side whose computer houses put this type in their base plans, or -1 for any side.
 		 */
@@ -1209,8 +1348,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		/*
 		 * If this object throws sparks once it has been hurt, then this flag will be true. The
 		 * spark system is picked from the DamageParticleSystems list and appears once the
-		 * object drops below the condition yellow health level. Only Cyborg infantry set it, as
-		 * in gamemd (TechnoTypeClass::DamageSparks).
+		 * object drops below the condition yellow health level. Cyborg infantry set it, as in
+		 * gamemd (TechnoTypeClass::DamageSparks), and the Ares key DamageSparks sets it for any type.
 		 */
 		bool IsDamageSparks;
 
@@ -1239,6 +1378,18 @@ class TechnoTypeClass : public ObjectTypeClass
 		 * never reads it, so an object does not mend on tiberium or spill it when destroyed.
 		 */
 		bool IsTiberiumHeal;
+
+		// Harvester.LongScan (Ares): how far in cells this ore gatherer looks for a new ore field, below 0 for the [General] distance.
+		int HarvesterLongScan;
+		// Harvester.ShortScan (Ares): how far in cells it looks for more ore close by, below 0 for the [General] distance.
+		int HarvesterShortScan;
+
+		// TiberiumProof (Ares, for any type): 1 or 0 when written; -1 leaves infantry hurt by tiberium and other types proof.
+		signed char TiberiumProof;
+		// TiberiumTransmogrify (Ares): this type's visceroid chance, below 0 for the [General] one.
+		int TiberiumTransmogrify;
+		// TiberiumRemains (Ares): 1 or 0 when written; -1 for TiberiumHeal when [General] TiberiumHealEnabled=yes, else no.
+		signed char TiberiumRemains;
 
 		/*
 		 * If this object must come to a halt before it may cloak again, then this flag will be
@@ -1425,6 +1576,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		*/
 		bool IsExploding;
 
+		// Explodes.KillPassengers (Phobos): 1 or 0 when set, -1 for the [General] value.
+		int ExplodesKillPassengers = -1;
+
 		/*
 		 * If this object never chooses targets for itself while a human player owns it, then
 		 * this flag will be true. The threat scan gives up immediately, so the object fires
@@ -1537,6 +1691,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual void Compute_CRC(CRCEngine & crc) const override;
 		bool Is_Two_Shooter(void) const;
 		bool Allows_Country_Mask(int mask) const;
+		bool Allows_Secret_Lab_Country_Mask(int mask) const;
 		virtual bool Is_Immune_To_EMP(void) const;
 		virtual bool Legal_Placement(Cell const & pos, HouseClass * house) const;
 		virtual int Raw_Cost(void) const;
@@ -1561,6 +1716,8 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		WeaponDataStruct const * Get_Weapon(int which) const;
 		WeaponDataStruct const * Get_Elite_Weapon(int which) const;
+		// The mounting a burst shot fires from, counting shots from 0, or NULL when the art names none for that shot.
+		TPoint3D<int> const * Burst_FLH(int which, bool elite, int burst) const;
 		Coord Particle_System_Offset(void) const;
 		bool Has_Multiple_Turrets(void) const { return(TurretCount > 0); }
 
@@ -1619,6 +1776,28 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// LowSelectionPriority (Phobos): a drag selection leaves this object out when it also catches one without the flag.
 		bool IsLowSelectionPriority;
+		// NoManualMove (Phobos): the player cannot order this object to move, nor a structure of this type to undeploy.
+		bool IsNoManualMove;
+
+		// The CombatAlert keys (Phobos); each tri-state is 1 or 0 when set and -1 for the [AudioVisual] value. CombatAlertNotBuilding keeps
+		// a structure on the alert list, and CombatAlertEVA names the EVA line, EVA_UnitsInCombat when empty.
+		// AmphibiousUnload and NoQueueUpToUnload (Phobos): 1 or 0 when set, -1 for the [General] value.
+		int AmphibiousUnload;
+		int NoQueueUpToUnload;
+
+		// NoQueueUpToEnter, its .BoardDistance and AmphibiousEnter (Phobos): 1 or 0 (a distance in leptons) when set, -1 for the [General] value.
+		int NoQueueUpToEnter;
+		int NoQueueUpToEnterBoardDistance;
+		int AmphibiousEnter;
+
+		int CombatAlert;
+		int CombatAlertNotBuilding;
+		int CombatAlertUseFeedbackVoice;
+		int CombatAlertUseAttackVoice;
+		int CombatAlertUseEVA;
+		std::string CombatAlertEVA;
+		// ShieldType (Phobos): the number of the shield type an object of this type starts with, or -1 for none.
+		int ShieldType;
 
 		// The art Palette: a palette file (without extension) the object is drawn with in place of its house colour scheme palette; empty for none.
 		std::string PaletteName;
@@ -1638,6 +1817,13 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Bounty_INI(CCINIClass const & ini);
 		void Read_Insignia_INI(CCINIClass const & ini);
 		void Read_Attach_Effect_INI(CCINIClass const & ini);
+		void Read_AutoDeath_INI(CCINIClass const & ini);
+		void Read_Interceptor_INI(CCINIClass const & ini);
+		void Read_Force_Weapon_INI(CCINIClass const & ini);
+		void Read_Passenger_Deletion_INI(CCINIClass const & ini);
+		void Read_Attack_Move_INI(CCINIClass const & ini);
+		void Read_Drain_Display_INI(CCINIClass const & ini);
+		void Read_Effect_Attach_INI(CCINIClass const & ini);
 		void Read_Spawns_INI(CCINIClass const & ini);
 		void Read_Jumpjet_INI(CCINIClass const & ini);
 		void Read_Airstrike_INI(CCINIClass const & ini);
@@ -1654,4 +1840,5 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Sounds_INI(CCINIClass const & ini);
 		void Read_Art_INI(void);
 		void Read_Weapon_FLH_INI(void);
+		void Read_Burst_FLH_INI(int slot, char const * key);
 };

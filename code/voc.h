@@ -19,6 +19,8 @@
 
 #include "voc.hh"
 
+#include <string>
+
 class CCINIClass;
 class INIClass;
 class SaveStreamClass;
@@ -70,8 +72,26 @@ AudioHandle Voice_Sound_Effect(VocType voc, float volume = 1.0f);
 // comes back, and without its attack.
 AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
 
+// Asks for the placed sound each tick, as Play_If_In_Range does, except that a sound the mixer refused or cut
+// as soon as it started waits RETRY_TICKS before it is asked for again. Keep one per placed sound.
+class PlacedSoundRetry
+{
+	public:
+		enum { RETRY_TICKS = 8 };
+
+		AudioHandle Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
+		void Reset(void) { *this = PlacedSoundRetry(); }
+
+	private:
+		enum { NOT_STARTED = -1000000 };
+
+		int StartFrame = NOT_STARTED;
+		int RetryFrame = 0;
+};
+
 // Re-aims a sound that follows an object at coord with Play_If_In_Range, and logs the place when
-// sound logging is on. An endless sound is restarted when it has ended.
+// sound logging is on. An endless loop that has ended starts again without its attack; a one-shot stays ended
+// (AudioController::PlayEvent, 0x750D40).
 void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle);
 
 // Starts a placed sound as gamemd's VocClass::PlayAt does: a live sound of another type is
@@ -81,12 +101,24 @@ AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * h
 // Does the sound loop until it is stopped?
 bool Voc_Never_Ends(VocType voc);
 
+// Is a sound of this type loud enough to hear at the place?
+bool Voc_Audible_At(VocType voc, Coord const & coord);
+
 // The level, 0..1, a sound of this type has at the place, and its pan.
 float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & type, int & pan);
 
 // Once per game tick.
 void Sound_Effect_AI(void);
 void Stop_All_Sound_Effects(void);
+
+// Gives the engine the sound mix and the speech duck in force: the sound INI's [General] SoundMix= and
+// DuckEffects= when it sets them, otherwise the player's SoundMix and DuckEffects options.
+void Apply_Sound_Mix(void);
+bool Modern_Sound_Mix_In_Force(void);
+bool Speech_Duck_In_Force(void);
+// The sound INI sets the mix or the duck, so the player's option does not apply.
+bool Sound_Mix_Forced(void);
+bool Speech_Duck_Forced(void);
 
 // Sounds fixed at a place on the map, kept while the view scrolls over them.
 // A looping one plays whenever its place is in range and travels with a save;
@@ -130,6 +162,9 @@ class VocClass
 
 		// [General] Channels=, or the fallback, clamped to what the engine can hold.
 		static int Read_Channels(INIClass const & ini, int fallback);
+
+		// [General] SoundMix= and DuckEffects= as written, empty when absent.
+		static void Read_Mix_Choices(INIClass const & ini, std::string & mix, std::string & duck);
 
 		// Fills the type from [section], taking every key the section omits from the
 		// defaults. Returns false when the section is absent; the type is then the

@@ -47,6 +47,15 @@ void Test_Survivors(void)
 	Check(ObjectKeyRules::Pilot_Count(3, false) == 3, "Survivor.Pilots lifts the transport rule");
 	Check(ObjectKeyRules::Pilot_Count(0, true) == 0, "Survivor.Pilots=0 leaves none");
 
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(0, 0) == 0, "a thief without VehicleThief.KillPilots kills nobody");
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(1, 2) == 3, "a second theft adds to the pilots already killed");
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(1, -1) == -1, "VehicleThief.KillPilots=-1 kills them all");
+	Check(ObjectKeyRules::Pilots_Killed_After_Theft(-1, 2) == -1, "all stay killed after a later theft");
+	Check(ObjectKeyRules::Pilots_Left(3, 0) == 3, "no killed pilot leaves the count alone");
+	Check(ObjectKeyRules::Pilots_Left(3, 2) == 1, "two killed pilots leave one of three");
+	Check(ObjectKeyRules::Pilots_Left(1, 4) == 0, "more killed pilots than there are leave none");
+	Check(ObjectKeyRules::Pilots_Left(3, -1) == 0, "all killed leaves none");
+
 	Check(ObjectKeyRules::Passenger_Survives(-1, 99), "an unset chance leaves the stock rule alone");
 	Check(!ObjectKeyRules::Passenger_Survives(0, 0), "a chance of 0 kills every passenger");
 	Check(ObjectKeyRules::Passenger_Survives(100, 99), "a chance of 100 saves every passenger");
@@ -204,6 +213,61 @@ void Test_Cloning_Facility(void)
 }
 
 
+void Test_Culling(void)
+{
+	double const red = 0.25;
+	double const yellow = 0.5;
+	Check(ObjectKeyRules::Culling_Health_Reached(0.25, 0, red, yellow), "0 culls at the red level");
+	Check(!ObjectKeyRules::Culling_Health_Reached(0.3, 0, red, yellow), "0 spares a yellow victim");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.5, -1, red, yellow), "-1 culls at the yellow level");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.1, -1, red, yellow), "-1 culls a red victim too");
+	Check(!ObjectKeyRules::Culling_Health_Reached(0.6, -1, red, yellow), "-1 spares a green victim");
+	Check(ObjectKeyRules::Culling_Health_Reached(1.0, -2, red, yellow), "-2 culls at any health");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.39, 40, red, yellow), "40 culls below 40%");
+	Check(!ObjectKeyRules::Culling_Health_Reached(0.4, 40, red, yellow), "40 spares a victim at 40%");
+	Check(!ObjectKeyRules::Culling_Health_Reached(1.0, 250, red, yellow), "a threshold above 100 counts as 100");
+	Check(ObjectKeyRules::Culling_Health_Reached(0.99, 250, red, yellow), "100 culls any damaged victim");
+
+	Check(!ObjectKeyRules::Culling_Needs_Roll(100), "a chance of 100 needs no roll");
+	Check(!ObjectKeyRules::Culling_Needs_Roll(0), "a chance of 0 needs no roll");
+	Check(!ObjectKeyRules::Culling_Needs_Roll(-5), "a negative chance needs no roll");
+	Check(ObjectKeyRules::Culling_Needs_Roll(70), "a chance of 70 is rolled");
+}
+
+
+void Test_Weighted_Pick(void)
+{
+	std::vector<int> const even = {1, 1, 1};
+	Check(ObjectKeyRules::Weight_Total(even) == 3, "three weights of 1 make 3");
+	bool same = true;
+	for (int roll = 0; roll < 3; roll++) {
+		same = same && ObjectKeyRules::Weighted_Index(even, roll) == roll;
+	}
+	Check(same, "with every weight 1 the roll is the choice");
+
+	std::vector<int> const weighted = {2, 0, 1};
+	Check(ObjectKeyRules::Weight_Total(weighted) == 3, "a weight of 0 adds nothing");
+	Check(ObjectKeyRules::Weighted_Index(weighted, 0) == 0 && ObjectKeyRules::Weighted_Index(weighted, 1) == 0, "a weight of 2 takes two rolls");
+	Check(ObjectKeyRules::Weighted_Index(weighted, 2) == 2, "a weight of 0 is skipped");
+	Check(ObjectKeyRules::Weighted_Index(weighted, 3) == -1, "a roll past the total picks nothing");
+	Check(ObjectKeyRules::Weight_Total({0, -4}) == 0, "negative weights count as 0");
+}
+
+
+void Test_Rubble_Strength(void)
+{
+	Check(ObjectKeyRules::Rubble_Strength(0, 500) == 500, "0, the default, gives full strength");
+	Check(ObjectKeyRules::Rubble_Strength(300, 500) == 300, "a positive value is used as written");
+	Check(ObjectKeyRules::Rubble_Strength(500, 500) == 500, "full strength itself is used as written");
+	Check(ObjectKeyRules::Rubble_Strength(501, 500) == 500, "a value over full strength gives full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-1, 500) == 5, "-1 is 1% of full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-50, 500) == 250, "-50 is half of full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-99, 500) == 495, "-99 is 99% of full strength");
+	Check(ObjectKeyRules::Rubble_Strength(-1, 50) == 1, "a percentage keeps at least 1 point");
+	Check(ObjectKeyRules::Rubble_Strength(-100, 500) == 500, "-100 gives full strength");
+}
+
+
 int main(void)
 {
 	Test_Survivors();
@@ -217,6 +281,9 @@ int main(void)
 	Test_EMP_Recover_Mission();
 	Test_Shut_Down();
 	Test_Cloning_Facility();
+	Test_Culling();
+	Test_Weighted_Pick();
+	Test_Rubble_Strength();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

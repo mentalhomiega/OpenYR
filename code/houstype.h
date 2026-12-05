@@ -14,6 +14,7 @@
 #pragma once
 
 #include "abstype.h"
+#include "effecttype.h"
 #include "paragroup.h"
 
 #include "house.hh"
@@ -132,6 +133,14 @@ class HouseTypeClass : public AbstractTypeClass
 		 */
 		bool IsMultiplayPassive;
 
+		// RandomSelectionWeight (Ares): this country's share of a random country pick among the Multiplay=yes ones; 0 never.
+		int RandomSelectionWeight;
+		// AIRandomSelectionWeight (Ares): the same share for a computer player's country, below 0 for RandomSelectionWeight.
+		int AIRandomSelectionWeight;
+
+		// Degrades (Ares): 1 or 0 when written; -1 leaves low-power wear to all but MultiplayPassive countries.
+		int Degrades;
+
 		// CanBeDriven (Ares): 1 or 0 as the country says, or -1 to follow MultiplayPassive.
 		signed char CanBeDriven;
 
@@ -196,6 +205,12 @@ class HouseTypeClass : public AbstractTypeClass
 
 		// The country's own ParaDrop.Types, ParaDrop.Num and ParaDrop.Aircraft (Ares); what is left out follows the side.
 		ParaDropList ParaDrop;
+
+		// The AttachEffect.* keys (Phobos): the effects every object of a house of this country gets on itself, with their
+		// durations and delays. A country based on another does not take them from it.
+		EffectAttachRules EffectAttach;
+		// AttachEffect.AttachOnOwnerChange (Phobos): 1 or 0 when set, -1 for [General] AttachEffects.AttachOnOwnerChange.
+		int AttachEffectAttachOnOwnerChange = -1;
 
 		//------------------------------------------------------------------------
 		HouseTypeClass(char const * ininame = NULL);

@@ -57,7 +57,7 @@ class WaveClass : public ObjectClass
 
 	private:
 		void Set_Sonic_Pixel(int x, int xoff, int y, int yscreen, unsigned short * buffer, Rect const & cliprect) const;
-		void Set_Laser_Pixel(unsigned short * buffer, int mult) const;
+		void Set_Laser_Pixel(int x, int y, unsigned short * buffer, int mult) const;
 		bool Tint_Pixel(unsigned short * buffer, int mult) const;
 
 		void Laser_AI(void);
@@ -67,6 +67,7 @@ class WaveClass : public ObjectClass
 		void Build_Wave_Shape(Coord const & coord1, Coord const & coord2);
 		void Wave_Shape_AI(void);
 		void Sonic_Damage(Coord const & coord);
+		void Ambient_Damage_Cells(void);
 		void Sonic_Add_Cell(Cell const & cell);
 
 		void Init_Offset_Tables(void);

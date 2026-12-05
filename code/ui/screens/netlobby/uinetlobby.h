@@ -10,6 +10,7 @@
 #pragma once
 
 #include "ui/uipreview.h"
+#include "ui/uisettingrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/uiscreen.h"
 
@@ -176,6 +177,15 @@ struct UINetLobbyState
 	int CreditsMax = 0;
 	int CreditsStep = 1;
 
+	/// A mod's declared lobby (docs/LOBBY_MODES.md) for the room: its game modes, the chosen one, and the game options
+	/// as rows, which take the place of the switches and the sliders but the AI ones. Declared is false, and the rest
+	/// empty, when no mod declares one. A guest's mode and rows are the host's, locked.
+	bool Declared = false;
+	std::vector<UINetOption> Modes;
+	int Mode = 0;
+	std::string ModeTip;
+	std::vector<UISettingRow> LobbyRows;
+
 	bool CanAccept = false;
 	bool CanGo = true;
 	/// Set by the presenter: whether a player the host may remove is picked in the list, and the kick button's tip.
@@ -198,6 +208,9 @@ class UINetLobbyServiceClass
 		virtual void Set_Start(int) {}
 		virtual void Set_Switch(UINetSwitch which, bool on) = 0;
 		virtual void Set_Slider(UINetSlider which, int value) = 0;
+		/// The host picked the mode at this place in State.Modes, or changed a lobby row; the service reads the rows' values.
+		virtual void Set_Lobby_Mode(int) {}
+		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const &) {}
 		virtual void Kick(std::vector<std::string> const & names) = 0;
 		virtual void Accept(void) = 0;
 		virtual void Pick_Map(void) = 0;

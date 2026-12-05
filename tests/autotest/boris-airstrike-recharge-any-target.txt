@@ -1,0 +1,13 @@
+; [General] AirstrikeRechargeAnyTarget=no restores gamemd's rule (AirstrikeClass::CanFire, 0x41D7E0): during the recharge, a call
+; on another target than the last strike's is not refused. The steps are those of boris-airstrike-recharge-cue.txt: the MiGs
+; destroy the tech building at 46,36, the recharge runs from frame 385 to 485, and at 400 Boris is ordered onto the house at
+; 47,40. Here his flare calls the planes at once ("AUTOTEST airstrike call BORIS frame 401 planes 2"), where the default rule
+; refuses it with "AUTOTEST airstrike charging BORIS frame 401".
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-recharge-any-target.txt -Country 8 -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST airstrike (call|charging|recharge)|Exception"
+10 rules boris-airstrike-recharge-any-target.ini
+30 view 46 38
+40 grantunit BORIS 44 36
+50 neutral CAHSE02 47 40
+90 strike BORIS 46 36
+400 strike BORIS 47 40
+430 quit

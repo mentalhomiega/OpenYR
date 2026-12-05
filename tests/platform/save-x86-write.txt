@@ -1,0 +1,11 @@
+; Writes the 32-bit save that load-x86-save.txt loads in the 64-bit build. Only a 32-bit build made before
+; December 2026 can run it, since the build no longer configures for 32-bit. Stock skirmish on XMP08T2.MAP with three
+; computer players: quick-save at frame 600, then a state hash every 30 frames from 601 to 1500 (31 lines). Keep
+; Saved Games\QUICKSAVE_SKIRMISH.SAV of the run and its log. The save holds text from the game's data, so it stays outside the
+; repository.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -InstallDir <32-bit build folder with OPENTS.INI> -Script tests/platform/save-x86-write.txt -Map XMP08T2.MAP -AIPlayers 3 -AICountries 5,5,5 -Width 1280 -Height 720 -Seconds 300 -Uncapped -Filter "AUTOTEST hash|SAVING GAME|LOADING GAME|Exception"
+1 detaillog 0
+600 command QuickSave
+601 hash 30
+1500 log BENCH_END
+1501 quit

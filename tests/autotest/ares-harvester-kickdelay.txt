@@ -1,0 +1,14 @@
+; Harvester.KickDelay (Ares) with the overlay ares-harvester-kickdelay.ini, on XMP08T2, whose ore field covers x 39 to 46,
+; y 68 to 77. A player Slave Miner vehicle (SMIN) is put on the ore at 42,72 and left idle.
+; Expected: the where SMIN lines still list the vehicle at 42,72 at frame 900 and the where YAREFN line lists nothing: with -1 it
+; never deploys by itself. Without the overlay it deploys into a YAREFN once it has stood idle for [General]
+; SlaveMinerKickFrameDelay (150) frames, as it stands on ore.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-harvester-kickdelay.txt -Map XMP08T2.MAP -Seconds 90 -Filter "AUTOTEST   where|Slave: |Exception"
+10 rules ares-harvester-kickdelay.ini
+30 command CenterBase
+35 reveal
+40 own SMIN 42 72
+300 where SMIN
+900 where SMIN
+901 where YAREFN
+950 quit

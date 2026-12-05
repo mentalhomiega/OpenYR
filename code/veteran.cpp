@@ -66,7 +66,9 @@ static const char *AbilityName[ABILITY_COUNT] = {
 	"POISONIMMUNE",
 	"PSIONICWEAPONIMMUNE",
 	"PSIONICSIMMUNE",
-	"PROTECTED_DRIVER"
+	"PROTECTED_DRIVER",
+	"CRITIMMUNE",
+	"CRITCHANCE"
 };
 
 
@@ -262,6 +264,12 @@ void VeterancyClass::Set_Elite(bool set)
 	} else {
 		Experience = 0;
 	}
+}
+
+
+void VeterancyClass::Set_Rank(int rank)
+{
+	Experience = rank >= 2 ? 2 : (rank == 1 ? 1 : 0);
 }
 
 

@@ -186,7 +186,8 @@ bool ParasiteClass::Can_Infect(TechnoClass const * target) const
 /// <summary>
 /// Gets into the target when the leap lands (ParasiteClass::TryInfect, 0x62A980). A parasite
 /// that cannot get in comes back onto the map where it leapt from and enters its idle mission,
-/// or is lost if the map refuses it.
+/// or is lost if the map refuses it. It drops its target and destination unless it is on an
+/// attack-move order.
 /// </summary>
 void ParasiteClass::Try_Infect(TechnoClass * target)
 {
@@ -198,8 +199,10 @@ void ParasiteClass::Try_Infect(TechnoClass * target)
 			Owner->Delete_Me();
 			return;
 		}
-		Owner->Assign_Target(NULL);
-		Owner->Assign_Destination(NULL);
+		if (!Owner->Has_Mega_Mission()) {
+			Owner->Assign_Target(NULL);
+			Owner->Assign_Destination(NULL);
+		}
 		Owner->Enter_Idle_Mode(false, true);
 		return;
 	}
@@ -332,11 +335,10 @@ void ParasiteClass::Update_Squid(void)
 					}
 				}
 
-				// A Culling warhead sinks a red victim, or a yellow one when the squid is elite, instead of damaging it.
+				// A Culling warhead sinks a victim below its Culling.*BelowHealth threshold instead of damaging it: by default a
+				// red one, or a yellow one too when the squid is elite.
 				if (warhead->IsCulling) {
-					bool const red = victim->Strength > 0 && victim->HealthRatio <= Rule->ConditionRed;
-					bool const yellow = victim->HealthRatio > Rule->ConditionRed && victim->HealthRatio <= Rule->ConditionYellow;
-					if (red || (yellow && Owner->Veterancy.Is_Elite())) {
+					if (victim->Is_Culled_By(warhead, Owner)) {
 						if (Owner->TClass->IsTrainable) {
 							Owner->Veterancy.Made_A_Kill(Owner->TClass->Cost_Of(Owner->House), victim->TClass->Cost_Of(victim->House));
 						}
@@ -635,7 +637,8 @@ void ParasiteClass::Free_Victim(void)
 /// 0x62A4A0, and ParasiteClass::PointerExpired, 0x62A260): it is selected again if it should
 /// be, rejoins the team a LimboLaunch shot took it from when the team takes it, drops its
 /// target and destination, and enters its idle mission, which is Area Guard for a type with
-/// DefaultToGuardArea.
+/// DefaultToGuardArea. A parasite still on an attack-move order once it is back on the map keeps its
+/// target and destination (FootClass::HaveMegaMission, 0x4DF1C0), and its idle mode carries the order on.
 /// </summary>
 void ParasiteClass::Resume_After_Exit(void)
 {
@@ -646,9 +649,11 @@ void ParasiteClass::Resume_After_Exit(void)
 	if (Owner->OldTeam != nullptr && Owner->Is_Foot()) {
 		Owner->OldTeam->Add((FootClass *)Owner);
 	}
-	Owner->ArchiveTarget = NULL;
-	Owner->Assign_Target(NULL);
-	Owner->Assign_Destination(NULL);
+	if (!Owner->Has_Mega_Mission()) {
+		Owner->ArchiveTarget = NULL;
+		Owner->Assign_Target(NULL);
+		Owner->Assign_Destination(NULL);
+	}
 	Owner->Enter_Idle_Mode(false, true);
 }
 

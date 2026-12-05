@@ -1,0 +1,28 @@
+; Refused Promote.*Type changes (Ares) with the ares-promote-refusals mod. A Grizzly tank (MTNK), a Conscript (E2) and a Shock
+; Trooper (SHK) made veterans would become types with a temporal, mind control or parasite weapon they were not made with, and
+; two GIs (E1) made elite inside a full Battle Fortress (BFRT) would become Guardian GIs of size 2 with no room. Expected:
+; no "becomes" line for MTNK, E2 or SHK, a "cannot become" line for each of the three weapons, and two "cannot become GGI inside
+; its transport" lines for the BFRT. The Flak Track (HTK), which has a temporal gun, gets "Convert: HTK becomes HTNK", and the two
+; GIs in the open-topped Amphibious Transport (SAPC), which has four places, "Convert: E1 becomes GGI" twice.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-promote-refusals.txt -Mods src-agent31/tests/autotest/ares-promote-refusals -Seconds 60 -Filter "Convert: |AUTOTEST   veterancy|Exception"
+30 command CenterBase
+35 reveal
+40 own MTNK 60 44
+41 own HTK 62 44
+42 own E2 64 44
+43 own SHK 66 44
+44 own BFRT 60 47
+45 own SAPC 64 47
+60 rank MTNK 1
+61 rank HTK 1
+62 rank E2 1
+63 rank SHK 1
+80 veterancy MTNK
+81 veterancy HTNK
+82 veterancy E2
+83 veterancy SHK
+100 rank BFRT 2
+101 rank SAPC 2
+120 veterancy E1
+121 veterancy GGI
+140 quit

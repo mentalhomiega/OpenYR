@@ -22,6 +22,7 @@
 #include "autotest.h"
 #include "conquer.h"
 #include "csf.h"
+#include "dbgprint.h"
 #include "dsurface.h"
 #include "globals.h"
 #include "side.h"
@@ -120,6 +121,7 @@ struct Figures {
 	std::string YourValue;
 	std::string Caption;
 	std::string Status;
+	bool IsUnderPar = false;
 };
 
 /*
@@ -195,6 +197,7 @@ Figures Collect_Figures(void)
 	int const par = Scen->ParTime[difficulty];
 	int const elapsed = (int)Scen->ElapsedTimer;
 	bool const under_par = (elapsed / TIMER_SECOND) <= (par / TIMER_SECOND);
+	figures.IsUnderPar = under_par;
 
 	figures.Rank = Fetch_String_UTF8(under_par ? Scen->UnderParTitle : Scen->OverParTitle);
 	figures.Message = Fetch_String_UTF8(under_par ? Scen->UnderParMessage : Scen->OverParMessage);
@@ -476,8 +479,14 @@ void ScoreClass::Presentation(void)
 	Keyboard->Clear();
 	Stage.Clear_Screen();
 
+	Figures const figures = Collect_Figures();
+	SideClass const * own = ScoreStageClass::Player_Side();
+
+	// A side may name its own theme for a mission won under and over par time; each defaults to SCORE.
 	Theme.Stop();
-	Theme.Play_Song(Theme.From_Name("SCORE"));
+	ThemeType const score_theme = ScoreStageClass::Score_Theme(own == NULL ? std::string() : (figures.IsUnderPar ? own->CampaignScoreUnderParTheme : own->CampaignScoreOverParTheme));
+	AUTOTEST_LOG("score theme %s\n", Theme.Base_Name(score_theme) != NULL ? Theme.Base_Name(score_theme) : "-");
+	Theme.Play_Song(score_theme);
 
 	int const side = Side_Index();
 	ShellArt shell;
@@ -485,19 +494,17 @@ void ScoreClass::Presentation(void)
 		Load_Shell(Stage, shell);
 	}
 
-	// A side's own CampaignScore* keys replace the stock art for its palette, background and emblem animation.
-	SideClass const * own = ScoreStageClass::Player_Side();
+	// A side's own CampaignScore* keys replace the stock art for its palette, background, plate and emblem animation.
 	auto const art = [own](std::string SideClass::* key, char const * stock) {
 		return(own != NULL && !(own->*key).empty() ? (own->*key).c_str() : stock);
 	};
 	Stage.Load_Palette(art(&SideClass::CampaignScorePalette, PALETTE[side]));
 
 	ShapeSet * background = Stage.Load_Shape(art(&SideClass::CampaignScoreBackground, BACKGROUND[side]));
-	ShapeSet * plate = Stage.Load_Shape(PLATE[side]);
+	ShapeSet * plate = Stage.Load_Shape(art(&SideClass::CampaignScoreTransition, PLATE[side]));
 	ShapeSet * emblem = Stage.Load_Shape(art(&SideClass::CampaignScoreAnimation, EMBLEM[side]));
 
 	Rect const whole(0, 0, Stage.Width(), Stage.Height());
-	Figures const figures = Collect_Figures();
 	Rect emblem_box;
 	Rect button;
 

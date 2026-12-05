@@ -108,9 +108,12 @@ class SuperClass : public AbstractClass
 		bool Check_Launch(Cell const & cell, bool player) const;
 		void Begin_Launch(Cell const & cell, bool player);
 		void Update_Deferred(void);
+		bool Launch_From_Warhead(Cell const & cell, bool real_launch, bool ignore_inhibitors, bool ignore_designators);
 		int Pending_Count(void) const {return((int)Pending.size());}
 		int Shots_Fired(void) const {return(ShotsFired);}
 		bool Is_Drain_Active(void) const;
+		// False while no super weapon can be switched on: Discharged and a load set it, a cleared scenario resets it.
+		static bool ChargeDrainsExist;
 		double Drain_Ratio(void) const;
 		bool Is_Exhausted(void) const;
 		void Note_Enabled(bool player);

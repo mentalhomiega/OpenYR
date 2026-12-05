@@ -111,6 +111,7 @@ namespace {
 		InvalidAbandonCount,
 		InvalidPlannedOrder,
 		PlannedOrderLimit,
+		InvalidPlannedLoop,
 		InvalidBeaconLocation,
 		BeaconLimit,
 		MissingBeacon,
@@ -140,6 +141,7 @@ namespace {
 		"invalid abandon count",
 		"invalid planned order",
 		"planned order limit",
+		"invalid planned loop",
 		"invalid beacon location",
 		"beacon limit",
 		"missing beacon",
@@ -250,6 +252,7 @@ namespace {
 				return(event.Data.Target.Whom.As_Techno());
 
 			case EventClass::ARCHIVE:
+			case EventClass::PLAN_LOOP:
 				return(event.Data.NavCom.Whom.As_Techno());
 
 			case EventClass::MEGAMISSION:
@@ -1191,7 +1194,8 @@ void EventClass::Execute(void)
 				*/
 				bool q = (Data.MegaMission.Mission == MISSION_QMOVE);
 
-				techno->Assign_Mission((MissionType)Data.MegaMission.Mission);
+				// An attack-move becomes a Move or an Attack under the attack-move order, and any other order ends one (EventClass::Execute, 0x4C6CB0).
+				techno->Assign_Mission(techno->Respond_Mega_Mission((MissionType)Data.MegaMission.Mission, Data.MegaMission.Target.As_Abstract(), Data.MegaMission.Destination.As_Abstract()));
 
 				FootClass * foot = dynamic_cast<FootClass *>(techno); /// Note, not As_FootClass(), that uses Abstract to Foot, this is Techno to Foot
 				if (foot != NULL) {
@@ -1220,11 +1224,6 @@ void EventClass::Execute(void)
 						}
 						techno->Assign_Target(Data.MegaMission.Target.As_Abstract());
 						techno->Assign_Destination(Data.MegaMission.Destination.As_Abstract());
-
-						// An attack-move on a target alone, with no destination, pursues that target: MegaTarget in gamemd (FootClass::RespondMegaEventMission, 0x4DF0E0).
-						if (foot != NULL && Data.MegaMission.Mission == MISSION_ATTACK_MOVE && !Data.MegaMission.Destination.Is_Valid() && Data.MegaMission.Target.Is_Valid()) {
-							foot->ArchiveTarget = Data.MegaMission.Target.As_Abstract();
-						}
 					}
 				}
 
@@ -1272,6 +1271,11 @@ void EventClass::Execute(void)
 				techno->Transmit_Message(RADIO_OVER_OUT);
 				techno->Assign_Destination(NULL);
 				techno->Assign_Target(NULL);
+
+				// A stop ends an attack-move, which idle mode would otherwise carry on (Phobos's fix at 0x4C75DA).
+				if (techno->Is_Foot()) {
+					((FootClass *)techno)->Clear_Mega_Mission();
+				}
 
 				// A stop ends a magnetron's hold. gamemd gets there when its attack mission finds no target (FootClass::Mission_Attack, 0x4D4DC0,
 				// into UnitClass::EnterIdleMode, 0x738970, which releases the vehicle); this stop sets the guard mission at once.
@@ -1341,6 +1345,20 @@ void EventClass::Execute(void)
 						}
 						// The local player hears the add sound once an order is queued (FUN_00638120, 0x638597).
 						Sound_Effect(Rule->AddPlanningModeCommandSound);
+					}
+				}
+			}
+			break;
+
+		// Closes a unit's plan into a loop (gamemd's PlanConnect event 0x2A, which finds the node by its place, 0x637E00).
+		case PLAN_LOOP:
+			techno = Data.NavCom.Whom.As_Techno();
+			if (techno != NULL && techno->IsActive && techno->Is_Foot() && techno->House == house) {
+				FootClass * foot = static_cast<FootClass *>(techno);
+				if (!foot->Close_Planned_Loop(foot->Planned_Order_Index(Data.NavCom.Where))) {
+					Log_Event_Rejection(EventRejectReason::InvalidPlannedLoop, Type, ID, foot->PlannedOrders.Count());
+					if (house == PlayerPtr) {
+						Planning_Refusal(PLANNING_MSG_INVALID_NODE);
 					}
 				}
 			}

@@ -75,6 +75,9 @@ class DeploymentConfigClass
 		std::string ExpandPrefixes = "EXPANDMD";
 		std::string CachePrefixes = "ECACHE";
 
+		// A score archive mounted ahead of THEMEMD.MIX, such as the THEMEMO.MIX of Mental Omega; empty for none.
+		std::string ThemeArchive;
+
 		// Does the title menu follow the button actions of the UI file's [UISettings]? A mod written
 		// for a launcher that supplies its own menus can turn this off to keep every button.
 		bool FollowMenuButtons = true;

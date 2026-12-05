@@ -23,8 +23,20 @@ class INIClass;
 // names any, which leaves every lobby as it was.
 LobbyDeclarationsClass const & Mod_Lobby(void);
 
-// The launch keys a choice writes for a map, as the CnCNet client writes them into its launch file.
-std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map);
+// The same mod's declarations for a network room, which the client reads from the [MultiplayerGameLobby] section of
+// its options file: the modes and maps are the skirmish lobby's, the options are the room's own.
+LobbyDeclarationsClass const & Mod_Lobby_Network(void);
+
+// The launch keys a choice writes for a map, as the CnCNet client writes them into its launch file. A network room's
+// choice is read against the room's declarations.
+std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map, bool network = false);
+
+// Where a lobby moves its map when the mode changes: the session's own map when the mode offers it, otherwise the
+// first map on hand the mode offers, as an index in Session.Scenarios. -1 when no map on hand is offered in the mode.
+int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode);
+
+// How many maps on hand the mode offers.
+int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode);
 
 // Applies the overlays of the session's lobby choice over the scenario being read, in the client's order. Only a
 // skirmish or a match a launch file started has a choice; any other game, and a game with no choice, is left alone.

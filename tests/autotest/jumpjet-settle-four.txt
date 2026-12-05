@@ -1,0 +1,15 @@
+; Four Rocketeers (JUMPJET) start on one cell and are ordered onto another together, so they all arrive on the same frame. gamemd's jump jet
+; arrival (JumpjetLocomotionClass, 0x54BFF0) claims the cell for the first one at once (CellClass::TryAssignJumpjet, 0x487D70), and each later
+; arrival picks one of the eight neighbours at random. Before the fix the three that arrived while the first was still descending all
+; landed on the target cell. Expected: the four where lines of each time name four different cells.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/jumpjet-settle-four.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit JUMPJET 60 30
+41 grantunit JUMPJET 60 30
+42 grantunit JUMPJET 60 30
+43 grantunit JUMPJET 60 30
+60 move JUMPJET 80 30
+450 where JUMPJET
+650 where JUMPJET
+651 quit

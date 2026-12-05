@@ -17,13 +17,24 @@
 #include "ccrand.h"
 #include "cell.h"
 #include "dsurface.h"
+#include "house.h"
 #include "logic.h"
 #include "map.h"
 #include "session.h"
 #include "tactical.h"
+#include "weapon.h"
 
 #include <algorithm>
 #include <cmath>
+
+
+RGBClass Rad_Beam_Color(WeaponTypeClass const * weapon, HouseClass const * house, RGBClass const & fallback)
+{
+	if (weapon->IsBeamHouseColor && house != NULL) {
+		return(house->Laser_Color());
+	}
+	return(weapon->HasBeamColor ? weapon->BeamColor : fallback);
+}
 
 
 DynamicVectorClass<RadBeamClass *> RadBeamClass::Beams;

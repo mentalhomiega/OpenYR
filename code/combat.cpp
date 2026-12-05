@@ -175,7 +175,7 @@ constexpr int CONCRETE_LOW_BRIDGE_ROLL_LAST = 230;
 
 static bool Bridge_Takes_Hit(WarheadTypeClass const * warhead, int strength)
 {
-	return(warhead == Rule->IonCannonWarhead || Random_Pick(1, Rule->BridgeStrength) < strength);
+	return(warhead->Is_Bridge_Absolute_Destroyer() || Random_Pick(1, Rule->BridgeStrength) < strength);
 }
 
 
@@ -200,14 +200,14 @@ static void Damage_Bridge_Span(Cell const & cell, CellClass * cellptr, Coord con
 		if (warhead->IsWallDestroyer && Bridge_Takes_Hit(warhead, strength)) {
 			bool bridge_damaged = false;
 			int tries = 4;
-			bool const ion_cannon = warhead == Rule->IonCannonWarhead;
+			bool const absolute = warhead->Is_Bridge_Absolute_Destroyer();
 			do {
 				bridge_damaged = Map.Damage_Bridge(cell);
 				tries--;
 				if (bridge_damaged) {
 					break;
 				}
-			} while (ion_cannon && tries > 0);
+			} while (absolute && tries > 0);
 
 			if (bridge_damaged) {
 				TechnoClass::Remove_Target(cellptr);
@@ -234,7 +234,11 @@ static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadT
 	 * Objects flying over the blast. A pinpoint blast on an object under the Iron Curtain
 	 * spends itself there and spares everything else.
 	 */
-	if (coord.Z - Map.Get_Height_GL(cell) > warhead->DamageAirThreshold) {
+	int height = coord.Z - Map.Get_Height_GL(cell);
+	if (Rule->IsDamageAirConsiderBridges && Map[cell].IsUnderBridge && height >= BRIDGE_LEPTON_HEIGHT) {
+		height -= BRIDGE_LEPTON_HEIGHT;
+	}
+	if (height > warhead->DamageAirThreshold) {
 		DynamicVectorClass<FootClass *> flyers;
 		for (int index = 0; index < Aircraft.Count(); index++) {
 			flyers.Add(Aircraft[index]);
@@ -465,9 +469,13 @@ static void Damage_Blast_Bridges(Coord const & coord, Cell const & cell, CellCla
 }
 
 
-// Detonates the explosive barrel at the cell, if there is one, and sets fire to explosive neighbours.
-static void Explode_Barrel(Coord const & coord, CellClass * cellptr)
+// Detonates the explosive barrel at the cell, if there is one, and sets fire to explosive neighbours. A blast at or below a
+// positive [General] OverlayExplodeThreshold leaves it be (Ares).
+static void Explode_Barrel(Coord const & coord, CellClass * cellptr, int strength)
 {
+	if (Rule->OverlayExplodeThreshold > 0 && strength <= Rule->OverlayExplodeThreshold) {
+		return;
+	}
 	if (cellptr->Overlay != OVERLAY_NONE && OverlayTypes[cellptr->Overlay]->IsExplosive) {
 		cellptr->Register_For_Redraw();
 		cellptr->Overlay = OVERLAY_NONE;
@@ -636,7 +644,14 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 
 	if (Scen->Special.IsInert || warhead == NULL) return(false);
 
-	IonBlastClass::Ripple(coord, warhead->IonRipple);
+	// An IonCannon warhead (Ares) sets off a whole ion blast, whose shockwave takes the place of the ripple.
+	if (warhead->IsIonCannon) {
+		if (!IonBlastClass::Is_Dealing_Damage()) {
+			new IonBlastClass(coord, false, warhead->HasIonRipple ? warhead->IonRipple : IonBlastClass::WAVE_FRAMES, warhead);
+		}
+	} else {
+		IonBlastClass::Ripple(coord, warhead->IonRipple);
+	}
 
 	// A warhead that attaches an effect reaches the objects in its spread even with no damage to deal: Ares applies
 	// the effect where the warhead goes off, whatever the damage is.
@@ -667,7 +682,7 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 	Deal_Blast_Damage(hits, coord, strength, source, warhead, sourcehouse, range, curtain_hit);
 	Rock_Blast_Cells(coord, cell, strength, source, warhead, isbridge);
 	Damage_Blast_Bridges(coord, cell, cellptr, strength, warhead);
-	Explode_Barrel(coord, cellptr);
+	Explode_Barrel(coord, cellptr, strength);
 	Apply_Blast_Terrain_Effects(coord, cellptr, strength, warhead, sourcehouse);
 	return(curtain_hit);
 }
@@ -694,7 +709,7 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
  * HISTORY:                                                                                    *
  *   05/19/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord)
+AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord, bool critical)
 {
 	enum {
 		DAMAGE_PER_SPLASH_ANIM = 35,
@@ -721,12 +736,15 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 		return(Rule->WeatherConBoltExplosion);
 	}
 
-	if (warhead->ExplosionSet.Count()) {
-		if (warhead->Is_EM_Pulse()) {
-			return(warhead->ExplosionSet[Random_Pick(0, warhead->ExplosionSet.Count() - 1)]);
+	// A Phobos critical hit takes the animation from Crit.AnimList instead of AnimList.
+	bool const crit_list = critical && warhead->Crit.Replaces_Blast_Anim();
+	TypeList<AnimTypeClass const *> const & set = crit_list ? warhead->Crit.AnimList : warhead->ExplosionSet;
+	if (set.Count()) {
+		if (warhead->Is_EM_Pulse() || (crit_list && PhobosRules::Set_Or(warhead->Crit.AnimListPickRandom, false))) {
+			return(set[Random_Pick(0, set.Count() - 1)]);
 		}
-		int val = std::max(0, std::min(damage, DAMAGE_PER_EXPLOSION_ANIM * warhead->ExplosionSet.Count() - 1));
-		return(warhead->ExplosionSet[val / DAMAGE_PER_EXPLOSION_ANIM]);
+		int val = std::max(0, std::min(damage, DAMAGE_PER_EXPLOSION_ANIM * set.Count() - 1));
+		return(set[val / DAMAGE_PER_EXPLOSION_ANIM]);
 	}
 
 	return(NULL);

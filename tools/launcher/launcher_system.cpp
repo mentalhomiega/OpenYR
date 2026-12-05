@@ -39,7 +39,7 @@ DWORD const SecureProtocolTls13 = 0x00002000;
  * the game within a few seconds. The response is checked for status 200. Redirects are
  * followed by WinHTTP, as GitHub sends release downloads through another host.
  */
-bool Open_Request(std::wstring const & url, DWORD resolve_ms, DWORD connect_ms, DWORD send_ms, DWORD receive_ms, HINTERNET & session, HINTERNET & connection, HINTERNET & request, std::wstring & error)
+bool Open_Request(std::wstring const & url, DWORD resolve_ms, DWORD connect_ms, DWORD send_ms, DWORD receive_ms, HINTERNET & session, HINTERNET & connection, HINTERNET & request, std::wstring & error, std::uint64_t range_from = 0, DWORD * status_out = nullptr)
 {
 	session = connection = request = nullptr;
 
@@ -91,7 +91,10 @@ bool Open_Request(std::wstring const & url, DWORD resolve_ms, DWORD connect_ms, 
 	DWORD redirects = WINHTTP_OPTION_REDIRECT_POLICY_DISALLOW_HTTPS_TO_HTTP;
 	WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY, &redirects, sizeof(redirects));
 
-	std::wstring const headers = L"Accept: application/vnd.github+json\r\n";
+	std::wstring headers = L"Accept: application/vnd.github+json\r\n";
+	if (range_from != 0) {
+		headers = L"Accept: */*\r\nRange: bytes=" + std::to_wstring(range_from) + L"-\r\n";
+	}
 	if (!WinHttpSendRequest(request, headers.c_str(), static_cast<DWORD>(headers.size()), WINHTTP_NO_REQUEST_DATA, 0, 0, 0)
 		|| !WinHttpReceiveResponse(request, nullptr)) {
 		error = L"No answer from " + std::wstring(host) + L".";
@@ -100,12 +103,16 @@ bool Open_Request(std::wstring const & url, DWORD resolve_ms, DWORD connect_ms, 
 
 	DWORD status = 0;
 	DWORD size = sizeof(status);
+	bool const asked_range = range_from != 0;
 	if (!WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX)
-		|| status != 200) {
+		|| (status != 200 && !(asked_range && status == 206))) {
 		error = L"The server answered with status " + std::to_wstring(status) + L".";
 		return false;
 	}
 
+	if (status_out != nullptr) {
+		*status_out = status;
+	}
 	return true;
 }
 
@@ -346,6 +353,163 @@ bool Download_File(std::wstring const & source, std::wstring const & path, Progr
 
 	if (!ok) {
 		DeleteFileW(path.c_str());
+		if (error.empty()) {
+			error = L"The download stopped before it was complete.";
+		}
+	}
+	return ok;
+}
+
+
+bool Download_To_File(std::wstring const & source, std::wstring const & path, DownloadOptionsType const & options, ProgressType const & progress, std::wstring & error)
+{
+	error.clear();
+
+	auto const cancelled = [&options]() { return options.Cancelled && options.Cancelled(); };
+	auto const file_size = [](std::wstring const & name) {
+		WIN32_FILE_ATTRIBUTE_DATA info{};
+		if (!GetFileAttributesExW(name.c_str(), GetFileExInfoStandard, &info)) {
+			return std::uint64_t(0);
+		}
+		return (static_cast<std::uint64_t>(info.nFileSizeHigh) << 32) | info.nFileSizeLow;
+	};
+
+	SourceType const kind = Source_Kind(source);
+	if (kind == SourceType::Refused) {
+		error = L"The download address must start with https://, or be a full local path.";
+		return false;
+	}
+
+	// A partial file is continued only when the caller asked for it.
+	std::uint64_t have = options.Resume ? file_size(path) : 0;
+	if (!options.Resume) {
+		DeleteFileW(path.c_str());
+	}
+
+	HINTERNET session = nullptr;
+	HINTERNET connection = nullptr;
+	HINTERNET request = nullptr;
+	HANDLE input = INVALID_HANDLE_VALUE;
+	std::uint64_t total = 0;
+
+	if (kind == SourceType::LocalFile) {
+		input = CreateFileW(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		LARGE_INTEGER length{};
+		if (input == INVALID_HANDLE_VALUE || !GetFileSizeEx(input, &length)) {
+			error = L"Could not read " + source + L".";
+			if (input != INVALID_HANDLE_VALUE) {
+				CloseHandle(input);
+			}
+			return false;
+		}
+		total = static_cast<std::uint64_t>(length.QuadPart);
+		if (have > total) {
+			have = 0;
+		}
+		LARGE_INTEGER at{};
+		at.QuadPart = static_cast<LONGLONG>(have);
+		SetFilePointerEx(input, at, nullptr, FILE_BEGIN);
+	} else {
+		DWORD status = 0;
+		if (!Open_Request(source, 5000, 10000, 30000, 30000, session, connection, request, error, have, &status)) {
+			Close_Request(session, connection, request);
+			return false;
+		}
+
+		// A server that ignores the range sends the whole file with status 200.
+		if (status != 206) {
+			have = 0;
+		}
+
+		std::uint64_t length = 0;
+		wchar_t text[32] = {};
+		DWORD text_size = sizeof(text) - sizeof(wchar_t);
+		if (WinHttpQueryHeaders(request, WINHTTP_QUERY_CONTENT_LENGTH, WINHTTP_HEADER_NAME_BY_INDEX, text, &text_size, WINHTTP_NO_HEADER_INDEX)) {
+			length = _wcstoui64(text, nullptr, 10);
+		}
+		total = length == 0 ? 0 : have + length;
+	}
+
+	std::uint64_t const limit = options.Limit == 0 ? DownloadLimit : options.Limit;
+	if (total > limit) {
+		error = L"The download is larger than the limit for this file.";
+		if (input != INVALID_HANDLE_VALUE) {
+			CloseHandle(input);
+		}
+		Close_Request(session, connection, request);
+		return false;
+	}
+
+	HANDLE const file = CreateFileW(path.c_str(), have != 0 ? FILE_APPEND_DATA : GENERIC_WRITE, 0, nullptr, have != 0 ? OPEN_EXISTING : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (file == INVALID_HANDLE_VALUE) {
+		error = L"Could not write " + path + L".";
+		if (input != INVALID_HANDLE_VALUE) {
+			CloseHandle(input);
+		}
+		Close_Request(session, connection, request);
+		return false;
+	}
+
+	bool ok = true;
+	std::uint64_t done = have;
+	std::vector<char> buffer(64 * 1024);
+	ULONGLONG const deadline = GetTickCount64() + (options.TotalMs == 0 ? UpdateTimeoutMs : options.TotalMs);
+	while (ok) {
+		if (cancelled()) {
+			ok = false;
+			error = L"Cancelled.";
+			break;
+		}
+		if (GetTickCount64() >= deadline) {
+			ok = false;
+			error = L"The download took too long.";
+			break;
+		}
+
+		DWORD read = 0;
+		if (input != INVALID_HANDLE_VALUE) {
+			if (!ReadFile(input, buffer.data(), static_cast<DWORD>(buffer.size()), &read, nullptr)) {
+				ok = false;
+				break;
+			}
+		} else {
+			DWORD available = 0;
+			if (!WinHttpQueryDataAvailable(request, &available)) {
+				ok = false;
+				break;
+			}
+			if (available > buffer.size()) {
+				buffer.resize(available);
+			}
+			if (available != 0 && !WinHttpReadData(request, buffer.data(), available, &read)) {
+				ok = false;
+				break;
+			}
+		}
+		if (read == 0) {
+			break;
+		}
+
+		DWORD wrote = 0;
+		ok = WriteFile(file, buffer.data(), read, &wrote, nullptr) && wrote == read;
+		done += read;
+		if (ok && (done > limit || (total != 0 && done > total))) {
+			ok = false;
+			error = L"The download is larger than the server said or than the limit for this file.";
+		}
+		progress(done, total);
+	}
+
+	ok = CloseHandle(file) && ok && (total == 0 || done == total);
+	if (input != INVALID_HANDLE_VALUE) {
+		CloseHandle(input);
+	}
+	Close_Request(session, connection, request);
+
+	if (!ok) {
+		if (!options.Resume || error == L"The download is larger than the server said or than the limit for this file.") {
+			DeleteFileW(path.c_str());
+		}
 		if (error.empty()) {
 			error = L"The download stopped before it was complete.";
 		}

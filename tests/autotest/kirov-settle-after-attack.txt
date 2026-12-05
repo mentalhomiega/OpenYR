@@ -1,0 +1,23 @@
+; Four Kirovs (ZEP) and four Rocketeers (JUMPJET) force-fire at an empty cell, then all are ordered onto one cell far off. A Rocketeer (HoverAttack=yes) flies every trip; walking infantry would share a cell three to a cell. Both are jump jets, so gamemd's
+; arrival code (JumpjetLocomotionClass, 0x54BFF0) spreads later arrivals over free neighbours however they got there. The where lines after the
+; return give each unit's cell: every line of one type should differ.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/kirov-settle-after-attack.txt -Country 8 -Seconds 150 -Filter "AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit ZEP 60 30
+41 grantunit ZEP 60 32
+42 grantunit ZEP 62 30
+43 grantunit ZEP 62 32
+44 grantunit JUMPJET 60 40
+45 grantunit JUMPJET 60 42
+46 grantunit JUMPJET 62 40
+47 grantunit JUMPJET 62 42
+100 forceattack ZEP 70 36
+100 forceattack JUMPJET 70 46
+900 move ZEP 62 34
+900 move JUMPJET 80 44
+1800 where ZEP
+1800 where JUMPJET
+2400 where ZEP
+2400 where JUMPJET
+2401 quit

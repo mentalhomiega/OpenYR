@@ -464,6 +464,13 @@ void Test_Clock_Clamp(void)
 }
 
 
+// Whether the handle's event is playing now.
+static bool Playing(RigClass & rig, AudioHandle handle)
+{
+	return(rig.Pool.State(handle) == AUDIO_EVENT_PLAYING);
+}
+
+
 void Test_Limit(void)
 {
 	RigClass rig;
@@ -473,42 +480,76 @@ void Test_Limit(void)
 	AudioHandle loud = rig.Pool.Start(type, AUDIO_GROUP_SFX, 1.0f, 0.0f);
 	AudioHandle quiet = rig.Pool.Start(type, AUDIO_GROUP_SFX, 0.5f, 0.0f);
 	AudioHandle mid = rig.Pool.Start(type, AUDIO_GROUP_SFX, 0.8f, 0.0f);
-	Check(!mid.Is_Null(), "third start admitted");
-	Check(!rig.Pool.Is_Playing(quiet), "quietest evicted");
-	Check(rig.Pool.Is_Playing(loud) && rig.Pool.Is_Playing(mid), "louder two remain");
+	Check(!Playing(rig, loud), "a limited type's request waits for the next service");
+	rig.Tick(1);
+	Check(Playing(rig, mid), "third start admitted");
+	Check(!rig.Pool.Is_Valid(quiet), "quietest evicted");
+	Check(Playing(rig, loud) && Playing(rig, mid), "louder two remain");
 	Check(rig.Pool.Live_Count(type) == 2 && type.LiveCount == 2, "limit holds");
 	AudioHandle softer = rig.Pool.Start(type, AUDIO_GROUP_SFX, 0.3f, 0.0f);
-	Check(softer.Is_Null(), "a quieter newcomer is refused");
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(softer), "a quieter newcomer is refused");
 	Check(rig.Pool.Live_Count(type) == 2 && type.LiveCount == 2, "refusal leaves the count");
 
 	AudioEventTypeClass & single = rig.Type("ONE", 1);
 	single.Limit = 1;
 	AudioHandle first = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
 	AudioHandle second = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
-	Check(second.Is_Null() && rig.Pool.Is_Playing(first), "equal volume: newcomer refused");
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(second) && Playing(rig, first), "equal volume: a newcomer is refused by a copy from an earlier service");
+	rig.Pool.Stop(first);
+	rig.Tick(1);
+	first = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	second = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(first) && Playing(rig, second), "equal volume: the later of two requests in one service wins");
+	rig.Pool.Stop(second);
+	rig.Tick(1);
+	second = rig.Pool.Start(single, AUDIO_GROUP_SFX, 0.95f, 0.0f);
+	rig.Tick(1);
+	AudioHandle near = rig.Pool.Start(single, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(near) && Playing(rig, second), "within a tenth of the type's volume counts as equal");
+	near = second;
+	rig.Pool.Stop(near);
+	rig.Tick(1);
 
 	AudioEventTypeClass & interrupt = rig.Type("INT", 1, SOUND_CONTROL_INTERRUPT);
 	interrupt.Limit = 1;
 	first = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 1.0f, 0.0f);
-	second = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 1.0f, 0.0f);
-	Check(!second.Is_Null() && !rig.Pool.Is_Playing(first) && rig.Pool.Is_Playing(second), "interrupt: oldest evicted on a tie");
+	rig.Tick(1);
+	second = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.92f, 0.0f);
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(first) && Playing(rig, second), "interrupt: an equal newcomer replaces a copy from an earlier service");
+	AudioHandle third = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.92f, 0.0f);
+	AudioHandle fourth = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.92f, 0.0f);
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(fourth) && !rig.Pool.Is_Valid(second) && Playing(rig, third), "interrupt: the first of two equal requests in one service wins");
+	fourth = rig.Pool.Start(interrupt, AUDIO_GROUP_SFX, 0.8f, 0.0f);
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(fourth) && Playing(rig, third), "interrupt: a newcomer quieter by more than a tenth is refused");
 
 	AudioEventTypeClass & unlimited = rig.Type("ANY", 1);
 	unlimited.Limit = 0;
 	for (int i = 0; i < 6; i++) {
-		Check(!rig.Pool.Start(unlimited, AUDIO_GROUP_SFX, 1.0f, 0.0f).Is_Null(), "unlimited type admits");
+		AudioHandle any = rig.Pool.Start(unlimited, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+		Check(!any.Is_Null() && Playing(rig, any), "unlimited type starts at once");
 	}
 
 	AudioEventTypeClass & queued = rig.Type("QUE", 1, SOUND_CONTROL_QUEUE);
 	queued.Limit = 1;
 	first = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
 	second = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
 	Check(!second.Is_Null() && rig.Pool.State(second) == AUDIO_EVENT_PENDING, "queue parks the newcomer");
 	rig.Tick(50);
-	Check(rig.Pool.State(second) == AUDIO_EVENT_PENDING && rig.Pool.Is_Playing(first), "parked while the first plays");
+	Check(rig.Pool.State(second) == AUDIO_EVENT_PENDING && Playing(rig, first), "parked while the first plays");
 	rig.Tick(60);
 	Check(!rig.Pool.Is_Valid(first) && rig.Pool.State(second) == AUDIO_EVENT_PLAYING, "queued event starts when the slot frees");
-	AudioHandle third = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	third = rig.Pool.Start(queued, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
 	rig.Pool.Stop(second);
 	for (int i = 0; i < 25; i++) {
 		rig.Tick(100);
@@ -1010,6 +1051,44 @@ void Test_Unit_Voice_Budget(void)
 }
 
 
+// With a unit voice budget of their own, unit voices and effects never take each other's voices: a full effect budget
+// leaves a unit voice its place, a higher-priority effect does not steal it, and only another unit voice can.
+void Test_Separate_Unit_Voice_Budget(void)
+{
+	RigClass rig;
+	rig.Pool.Set_Budget(2);
+	rig.Pool.Set_Unit_Voice_Budget(1);
+	Check(rig.Pool.Unit_Voice_Budget() == 1, "unit voice budget set");
+
+	AudioEventTypeClass & reply = rig.Type("REPLY", 1);
+	reply.Priority = 10;
+	AudioEventTypeClass & effect = rig.Type("BOOM", 1);
+	effect.Priority = 50;
+	AudioEventTypeClass & cry = rig.Type("CRY", 1);
+	cry.Priority = 50;
+	AudioEventTypeClass & big = rig.Type("BIG", 1);
+	big.Priority = 100;
+
+	AudioHandle first = rig.Pool.Start(effect, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	AudioHandle second = rig.Pool.Start(effect, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	AudioHandle voice = rig.Pool.Start(reply, AUDIO_GROUP_UNIT_VOICE, 1.0f, 0.0f);
+	Check(!first.Is_Null() && !second.Is_Null() && !voice.Is_Null(), "a unit voice plays with the effect budget full");
+
+	AudioHandle third = rig.Pool.Start(big, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	Check(!third.Is_Null() && rig.Pool.Is_Playing(voice) && !rig.Pool.Is_Playing(first), "a stronger effect takes an effect's place, not the unit voice's");
+
+	AudioHandle louder = rig.Pool.Start(cry, AUDIO_GROUP_UNIT_VOICE, 1.0f, 0.0f);
+	Check(!louder.Is_Null() && !rig.Pool.Is_Playing(voice) && rig.Pool.Is_Playing(second) && rig.Pool.Is_Playing(third), "a stronger unit voice takes the weaker one's place");
+
+	rig.Pool.Set_Unit_Voice_Budget(0);
+	AudioHandle shared = rig.Pool.Start(effect, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	Check(shared.Is_Null() && rig.Pool.Effects_In_Use() == 3, "with no budget of their own unit voices count against the effect budget again");
+
+	rig.Tick(200);
+	Check(rig.Pool.Live_Count() == 0 && rig.Provider.Balanced(), "separate budget test is done and balanced");
+}
+
+
 // Keeps every report the pool makes.
 class RecorderClass : public AudioEventObserverClass
 {
@@ -1029,6 +1108,40 @@ class RecorderClass : public AudioEventObserverClass
 };
 
 
+// gamemd ranks a request at the next service and ends the copies past the Limit before they start; a sound that waits
+// on PREDELAY takes part in the ranking from the moment it is asked for.
+void Test_Limit_Timing(void)
+{
+	RigClass rig;
+	RecorderClass recorder;
+	rig.Pool.Set_Observer(&recorder);
+
+	AudioEventTypeClass & type = rig.Type("TIM", 1);
+	type.Limit = 1;
+	AudioHandle quiet = rig.Pool.Start(type, AUDIO_GROUP_SFX, 0.5f, 0.0f);
+	AudioHandle loud = rig.Pool.Start(type, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	Check(recorder.Fates.empty(), "timing: nothing starts or is cut before the service");
+	rig.Tick(1);
+	Check(recorder.Fates.size() == 2, "timing: one refusal and one start");
+	if (recorder.Fates.size() == 2) {
+		Check(recorder.Fates[0] == AudioEventFate::REFUSED_LIMIT && recorder.Handles[0] == quiet && recorder.Bys[0] == loud, "timing: the quieter copy is refused before it starts");
+		Check(recorder.Fates[1] == AudioEventFate::STARTED && recorder.Handles[1] == loud, "timing: the louder copy starts");
+	}
+
+	AudioEventTypeClass & pre = rig.Type("PRE", 1, SOUND_CONTROL_PREDELAY);
+	pre.Limit = 1;
+	pre.DelayMin = 500;
+	pre.DelayMax = 500;
+	AudioHandle waiting = rig.Pool.Start(pre, AUDIO_GROUP_SFX, 0.5f, 0.0f);
+	AudioHandle later = rig.Pool.Start(pre, AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(waiting) && rig.Pool.State(later) == AUDIO_EVENT_PENDING, "timing: a waiting PREDELAY copy is ranked when asked for");
+	rig.Tick(250);
+	rig.Tick(260);
+	Check(rig.Pool.State(later) == AUDIO_EVENT_PLAYING && rig.Pool.Live_Count(pre) == 1, "timing: the surviving PREDELAY copy plays when its delay ends");
+}
+
+
 void Test_Observer(void)
 {
 	RigClass rig;
@@ -1045,14 +1158,14 @@ void Test_Observer(void)
 	AudioHandle quiet = rig.Pool.Start(type, AUDIO_GROUP_SFX, 0.5f, 0.0f);
 	AudioHandle loud = rig.Pool.Start(type, AUDIO_GROUP_SFX, 1.0f, 0.0f);
 	AudioHandle refused = rig.Pool.Start(type, AUDIO_GROUP_SFX, 0.2f, 0.0f);
-	Check(refused.Is_Null(), "observer: the quieter third is refused");
-	Check(recorder.Fates.size() == 4, "observer: start, cut, start and refusal reported");
-	if (recorder.Fates.size() == 4) {
-		Check(recorder.Fates[0] == AudioEventFate::STARTED && recorder.Handles[0] == quiet, "observer: the first start names its handle");
-		Check(recorder.Sounds[0] == "OBS0", "observer: the start names the sound picked");
-		Check(recorder.Fates[1] == AudioEventFate::CUT_LIMIT && recorder.Handles[1] == quiet && recorder.Bys[1] == loud, "observer: the cut names the event that took its place");
+	rig.Tick(1);
+	Check(!rig.Pool.Is_Valid(refused), "observer: the quieter third is refused");
+	Check(recorder.Fates.size() == 3, "observer: two refusals and a start reported");
+	if (recorder.Fates.size() == 3) {
+		Check(recorder.Fates[0] == AudioEventFate::REFUSED_LIMIT && recorder.Handles[0] == quiet && recorder.Bys[0] == loud, "observer: the refusal names the event that took its place");
+		Check(recorder.Fates[1] == AudioEventFate::REFUSED_LIMIT && recorder.Handles[1] == refused, "observer: the refusal gives the limit as its reason");
 		Check(recorder.Fates[2] == AudioEventFate::STARTED && recorder.Handles[2] == loud, "observer: the louder start");
-		Check(recorder.Fates[3] == AudioEventFate::REFUSED_LIMIT, "observer: the refusal gives the limit as its reason");
+		Check(recorder.Sounds[2] == "OBS0", "observer: the start names the sound picked");
 	}
 
 	for (int i = 0; i < 4; i++) {
@@ -1083,8 +1196,10 @@ int main(void)
 	Test_Delays();
 	Test_Clock_Clamp();
 	Test_Limit();
+	Test_Limit_Timing();
 	Test_Budget();
 	Test_Unit_Voice_Budget();
+	Test_Separate_Unit_Voice_Budget();
 	Test_Levels();
 	Test_Samples_And_Handles();
 	Test_Voice_Ownership();

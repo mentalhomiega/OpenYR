@@ -1,0 +1,33 @@
+; The removal broadcast and the target ring scans skip holders and cells that cannot matter (docs/PERFORMANCE.md,
+; "Object removal broadcast" and "Game logic on large missions"). This battle makes bullets, animations, particles and
+; target scans, and logs the state hash every 30 frames. With the two check switches set, the game visits every skipped
+; holder and reads every skipped cell as well and logs a line for any that mattered.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$env:OPENYR_DETACH_CHECK='1'; $env:OPENYR_OCCUPANCY_CHECK='1'; & scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/removal-and-scan-skips.txt -Map XMP08T2.MAP -AIPlayers 1 -Seconds 200 -Uncapped -Filter 'AUTOTEST hash|CHECK DIFFERENCE|DETACH holders changed|Exception'"
+; Expected: 67 hash lines, the same with and without the switches, and no "CHECK DIFFERENCE" and no
+; "DETACH holders changed" line. Before the skips existed the hash lines were the same; a skip that drops a holder or a
+; cell that mattered logs "CHECK DIFFERENCE" here.
+1 detaillog 0
+1 hash 30
+10 grantunit MTNK 40 40
+10 grantunit MTNK 42 40
+10 grantunit HTNK 44 40
+10 grantunit HTNK 46 40
+10 grantunit E1 40 42
+10 grantunit E1 42 42
+10 grantunit E2 44 42
+10 grantunit E2 46 42
+10 grantunit HIND 40 38
+10 houseunit MTNK@#1 40 44
+10 houseunit MTNK@#1 42 44
+10 houseunit HTNK@#1 44 44
+10 houseunit HTNK@#1 46 44
+10 houseunit E1@#1 40 45
+10 houseunit E1@#1 42 45
+10 houseunit E2@#1 44 45
+10 houseunit E2@#1 46 45
+60 hunt MTNK
+60 hunt HTNK
+60 hunt E1
+60 hunt E2
+60 hunt HIND
+2000 quit

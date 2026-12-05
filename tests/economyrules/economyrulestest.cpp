@@ -179,6 +179,45 @@ void Test_Harvester_Target(void)
 	Check(as_documented, "HarvestersPerRefinery=2,2,1 keeps 6, 6, 3 and 0 gatherers for 3 refineries at slots 0 to 3");
 }
 
+
+void Test_Harvester_Cells(void)
+{
+	Check(EconomyRules::Harvester_Cells(-1, 32 * 256) == 32, "an unset type key keeps the [General] distance in cells");
+	Check(EconomyRules::Harvester_Cells(-1, 6 * 256 + 128) == 6, "the [General] distance is cut to whole cells");
+	Check(EconomyRules::Harvester_Cells(10, 32 * 256) == 10, "a type key replaces the [General] distance");
+	Check(EconomyRules::Harvester_Cells(0, 32 * 256) == 0, "a type key of 0 is a distance of 0");
+}
+
+
+void Test_Kick_Due(void)
+{
+	Check(!EconomyRules::Kick_Due(300, 300, false, 0), "with no type key the miner waits out SlaveMinerKickFrameDelay");
+	Check(EconomyRules::Kick_Due(301, 300, false, 0), "and wakes the frame after");
+	Check(EconomyRules::Kick_Due(51, 300, true, 50), "a type key replaces the [General] delay");
+	Check(!EconomyRules::Kick_Due(50, 300, true, 50), "and is waited out in full");
+	Check(!EconomyRules::Kick_Due(100000, 300, true, -1), "a type key of -1 never wakes the miner");
+	Check(EconomyRules::Kick_Due(1, 300, true, 0), "a type key of 0 wakes it after one idle frame");
+}
+
+
+void Test_Degrade_Amount(void)
+{
+	Check(EconomyRules::Degrade_Amount(-1, -50, 0, 1) == 1, "a structure that needs power loses Degrade.AmountConsumer");
+	Check(EconomyRules::Degrade_Amount(-1, 0, 0, 1) == 0, "one with Power=0 loses Degrade.AmountNormal");
+	Check(EconomyRules::Degrade_Amount(-1, 200, 3, 1) == 3, "a power plant loses Degrade.AmountNormal");
+	Check(EconomyRules::Degrade_Amount(5, -50, 0, 1) == 5, "the type's Degrade.Amount replaces both");
+	Check(EconomyRules::Degrade_Amount(0, -50, 0, 1) == 0, "a type's Degrade.Amount of 0 spares it");
+}
+
+
+void Test_Tiberium_Damage(void)
+{
+	Check(EconomyRules::Tiberium_Damage(-1, 120) == 12, "an unset Damage is a tenth of the Power");
+	Check(EconomyRules::Tiberium_Damage(-1, 5) == 1, "and at least 1");
+	Check(EconomyRules::Tiberium_Damage(30, 120) == 30, "a written Damage replaces it");
+	Check(EconomyRules::Tiberium_Damage(0, 120) == 0, "a Damage of 0 does no damage");
+}
+
 }
 
 
@@ -190,6 +229,10 @@ int main(void)
 	Test_Purifier_Single_Precision();
 	Test_Difficulty_Entry();
 	Test_Harvester_Target();
+	Test_Harvester_Cells();
+	Test_Kick_Due();
+	Test_Degrade_Amount();
+	Test_Tiberium_Damage();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

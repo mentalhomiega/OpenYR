@@ -1,0 +1,16 @@
+; CombatAlert (Phobos): a hit on the player's unit raises a radar event. The mod in tests/autotest/phobos-combat-alert/ turns it on
+; with a 60 frame interval and no voice, and turns it off for the GI.
+; Expected "combat alert" lines: MTNK at frame 60 and again at frame 260. None for the blast at frame 62 (the interval runs),
+; the Malicious=no warhead at 130, the one-point blast at 140, or the GI at 200 (CombatAlert=no).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-combat-alert.txt -Mods src-agent30/tests/autotest/phobos-combat-alert -Seconds 60 -Filter "AUTOTEST frame|combat alert|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 grantunit E1 66 30
+60 blast HE:50 60 30
+62 blast HE:50 60 30
+130 blast QuietWH:50 60 30
+140 blast HE:1 60 30
+200 blast HE:50 66 30
+260 blast HE:50 60 30
+300 quit

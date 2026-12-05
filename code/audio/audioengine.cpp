@@ -23,6 +23,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <iterator>
 #include <set>
 #include <string>
 #include <thread>
@@ -247,6 +248,7 @@ AudioEngineClass::AudioEngineClass(void)
 {
 	for (int i = 0; i < AUDIO_GROUP_COUNT; i++) {
 		GroupGains[i] = 1.0f;
+		Ducks[i] = 1.0f;
 	}
 }
 
@@ -283,7 +285,7 @@ void AudioEngineClass::Trace_Clock(unsigned & ms, long long & position)
 {
 	if (AudioEngine.Capture.Is_Open()) {
 		ms = (unsigned)(AudioEngine.Rendered * 1000 / AUDIO_MIX_RATE);
-		position = (long long)AudioEngine.Rendered;
+		position = (long long)(AudioEngine.Rendered + AudioEngine.Mixer.Output_Delay_Frames());
 	} else {
 		ms = AudioEngine.Now_Ms();
 		position = -1;
@@ -342,7 +344,10 @@ bool AudioEngineClass::Init(void)
 	// The option sliders may have been applied before the device existed.
 	for (int i = 0; i < AUDIO_GROUP_COUNT; i++) {
 		Push_Level(AudioCommandType::GROUP_SET_GAIN, (AudioGroupType)i, GroupGains[i], 0.0f);
+		Push_Duck((AudioGroupType)i, 0.0f);
 	}
+	Mixer.Set_Limiter(ModernMix);
+	Apply_Budgets();
 	Push_Level(AudioCommandType::MASTER_SET_GAIN, AUDIO_GROUP_SFX, MasterGain, 0.0f);
 
 	Observer.reset(new EngineObserverClass(GroupGains, Capture, CaptureSounds));
@@ -698,13 +703,32 @@ void AudioEngineClass::Trace_Changed(void)
 void AudioEngineClass::Render_Offline(unsigned frames)
 {
 	while (frames > 0) {
-		unsigned count = std::min(frames, (unsigned)AUDIO_MAX_RENDER_FRAMES);
+		uint64_t const second_end = (uint64_t)(CaptureSecond + 1) * AUDIO_MIX_RATE;
+		unsigned count = (unsigned)std::min<uint64_t>({frames, (unsigned)AUDIO_MAX_RENDER_FRAMES, second_end - Rendered});
 		Feeder.Service_Streams();
 		Mixer.Render(CaptureBuffer.get(), count);
 		Capture.Write(CaptureBuffer.get(), count);
 		Rendered += count;
 		frames -= count;
+		if (Rendered >= second_end) {
+			AudioMixStatsClass const second = Mixer.Take_Stats();
+			CaptureMix.Add(second);
+			Trace_Mix("second", second);
+			CaptureSecond++;
+		}
 	}
+}
+
+
+// Writes the levels of the mix to the audio test log: the largest sample of the summed voices and how many samples
+// of it pass the soft clip's threshold, the same after the limiter, and the limiter's deepest gain.
+void AudioEngineClass::Trace_Mix(char const * label, AudioMixStatsClass const & stats)
+{
+	if (!AudioTrace.Is_On()) {
+		return;
+	}
+	AudioTrace.Write("mix", "%s n=%u mode=%s voices=%u peak=%.3f over=%u out=%.3f shaped=%u gain=%.3f samples=%u", label, CaptureSecond,
+		ModernMix ? "modern" : "classic", stats.MaxVoices, stats.Peak, stats.Over, stats.OutPeak, stats.Shaped, stats.MinGain, stats.Samples);
 }
 
 
@@ -716,6 +740,8 @@ void AudioEngineClass::Enter_Offline(void)
 		Device->Stop();
 	}
 	Offline = true;
+	// Levels the device rendered belong to no recorded second.
+	Mixer.Take_Stats();
 	unsigned const base = now - (unsigned)(Rendered * 1000 / AUDIO_MIX_RATE);
 	OfflineBase = base + (CAPTURE_CLOCK_ALIGN_MS - base % CAPTURE_CLOCK_ALIGN_MS) % CAPTURE_CLOCK_ALIGN_MS;
 	Push_Level(AudioCommandType::MASTER_SET_GAIN, AUDIO_GROUP_SFX, 1.0f, 0.0f);
@@ -753,6 +779,8 @@ bool AudioEngineClass::Start_Capture(std::string const & path, unsigned ticks_nu
 	TicksDen = ticks_den;
 	Ticks = 0;
 	Rendered = 0;
+	CaptureSecond = 0;
+	CaptureMix = AudioMixStatsClass();
 	CaptureSounds.clear();
 	CaptureStreams.clear();
 	Enter_Offline();
@@ -773,6 +801,8 @@ void AudioEngineClass::Stop_Capture(std::string const & soundfolder)
 	if (!Capture.Is_Open()) {
 		return;
 	}
+	CaptureMix.Add(Mixer.Take_Stats());
+	Trace_Mix("total", CaptureMix);
 	if (Offline) {
 		Leave_Offline();
 	}
@@ -923,9 +953,59 @@ void AudioEngineClass::Set_Duck(AudioGroupType group, float level, int ms)
 	if (!Available || group >= AUDIO_GROUP_COUNT) {
 		return;
 	}
-	if (level < 0.0f) level = 0.0f;
-	if (level > 1.0f) level = 1.0f;
-	Push_Level(AudioCommandType::GROUP_SET_DUCK, group, level, ms > 0 ? (float)ms / 1000.0f : AUDIO_DUCK_RAMP_SECONDS);
+	Ducks[group] = std::clamp(level, 0.0f, 1.0f);
+	Push_Duck(group, ms > 0 ? (float)ms / 1000.0f : AUDIO_DUCK_RAMP_SECONDS);
+}
+
+
+void AudioEngineClass::Push_Duck(AudioGroupType group, float ramp)
+{
+	if (!Available) {
+		return;
+	}
+	float const speech = (group == AUDIO_GROUP_SFX && SpeechDucked) ? AUDIO_SPEECH_DUCK_LEVEL : 1.0f;
+	Push_Level(AudioCommandType::GROUP_SET_DUCK, group, Ducks[group] * speech, ramp);
+}
+
+
+void AudioEngineClass::Set_Speech_Duck(bool on)
+{
+	SpeechDuck = on;
+	Update_Speech_Duck();
+}
+
+
+void AudioEngineClass::Duck_Under(AudioHandle handle)
+{
+	if (handle.Is_Null()) {
+		return;
+	}
+	AudioHandle * slot = std::find_if(std::begin(DuckHandles), std::end(DuckHandles), [this](AudioHandle const & held) {
+		return(!Pool.Is_Valid(held));
+	});
+	if (slot == std::end(DuckHandles)) {
+		slot = std::begin(DuckHandles);
+	}
+	*slot = handle;
+	Update_Speech_Duck();
+}
+
+
+void AudioEngineClass::Update_Speech_Duck(void)
+{
+	bool active = false;
+	if (Available && SpeechDuck) {
+		active = Pool.Is_Group_Playing(AUDIO_GROUP_SPEECH) || std::any_of(std::begin(DuckHandles), std::end(DuckHandles), [this](AudioHandle const & held) {
+			return(Pool.Is_Playing(held));
+		});
+	}
+	if (active != SpeechDucked) {
+		SpeechDucked = active;
+		Push_Duck(AUDIO_GROUP_SFX, active ? AUDIO_SPEECH_DUCK_ATTACK_SECONDS : AUDIO_SPEECH_DUCK_RELEASE_SECONDS);
+		if (AudioTrace.Is_On()) {
+			AudioTrace.Write("mix", "duck %s", active ? "on" : "off");
+		}
+	}
 }
 
 
@@ -942,7 +1022,23 @@ void AudioEngineClass::Set_Master_Gain(float gain, int ms)
 
 void AudioEngineClass::Set_Channels(int channels)
 {
-	Pool.Set_Budget(channels);
+	Channels = channels;
+	Apply_Budgets();
+}
+
+
+void AudioEngineClass::Set_Modern_Mix(bool modern)
+{
+	ModernMix = modern;
+	Mixer.Set_Limiter(modern);
+	Apply_Budgets();
+}
+
+
+void AudioEngineClass::Apply_Budgets(void)
+{
+	Pool.Set_Budget(ModernMix ? AUDIO_MODERN_EFFECT_VOICES : Channels);
+	Pool.Set_Unit_Voice_Budget(ModernMix ? AUDIO_MODERN_UNIT_VOICES : 0);
 }
 
 
@@ -1000,6 +1096,7 @@ void AudioEngineClass::Sound_Callback(void)
 	unsigned now = Now_Ms();
 	Pool.Service(now);
 	Reap_Streams();
+	Update_Speech_Duck();
 
 	unsigned dropped = Mixer.Dropped_Commands();
 	if (dropped != LastDropped && now - LastDropReport >= DROP_REPORT_MS) {

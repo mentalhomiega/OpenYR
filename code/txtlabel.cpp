@@ -37,11 +37,13 @@
 #include "txtlabel.h"
 
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "dialog.h"
 #include "dsurface.h"
 #include "globals.h"
 #include "goptions.h"
 #include "scheme.h"
+#include "uicontrol.h"
 #include "vector.h"
 
 
@@ -95,6 +97,7 @@ TextLabelClass::TextLabelClass(char *txt, int x, int y, int color, TextPrintType
 int TextLabelClass::Draw_Me(int forced)
 {
 	if (BASECLASS::Draw_Me(forced)) {
+		UITextColorScope const color(UIControls.DialogColors.Print_Color_For(UI_CONTROL_LABEL, IsDisabled));
 		if (PixWidth == -1) {
 			Simple_Text_Print(Text, *LogicalSurface, LogicalSurface->Get_Rect(), Point2D(X, Y), ColorSchemes[Color], Options.TextBackgroundColor, Style, 1);
 //			Fancy_Text_Print(Text, X, Y, Color, TBLACK, Style);

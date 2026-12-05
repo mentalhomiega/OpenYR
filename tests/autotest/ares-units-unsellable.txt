@@ -1,0 +1,25 @@
+; UnitsUnsellable and Unsellable on vehicle types (Ares) with the overlay ares-units-unsellable.ini. A damaged Grizzly tank (MTNK)
+; enters a Service Depot (GADEPT, UnitSell from UnitRepair) and is probed while it stands on the pad, then a damaged Apocalypse tank
+; (HTNK) with Unsellable=no does the same. Expected: "candemolish MTNK ... 0" while the Grizzly is docked and
+; "candemolish HTNK ... 1" while the Apocalypse tank is docked. Without the overlay a docked Grizzly shows 1. The probe frames
+; are a guess until the first run; move them to frames where the `where` lines put the tank on the pad.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-units-unsellable.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST   candemolish|where MTNK|where HTNK|Exception"
+10 rules ares-units-unsellable.ini
+30 command CenterBase
+300 own GADEPT 60 22
+302 own MTNK 60 28
+304 reveal
+318 damage MTNK 200
+340 enter MTNK 60 22
+400 where MTNK
+401 candemolish MTNK
+430 where MTNK
+431 candemolish MTNK
+900 own HTNK 60 28
+902 damage HTNK 300
+910 enter HTNK 60 22
+970 where HTNK
+971 candemolish HTNK
+1000 where HTNK
+1001 candemolish HTNK
+1100 quit

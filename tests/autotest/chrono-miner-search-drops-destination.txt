@@ -1,0 +1,24 @@
+; UnitClass::Mission_Harvest (gamemd 0x73E5E0) compares the locomotor's class id with Teleport while the unit looks for ore and, on a
+; match, clears the destination (SetDestination(NULL)) before the ore search. A Chrono Miner (CMIN) has the teleport locomotor on top
+; only while a jump is pending; a move order swaps it for the driving one first (0x741970), so a CMIN with a move order is not
+; cleared and keeps the order like the War Miner (HARV). This script pins that: both are sent to 56,34 and 56,36 (no ore), put on
+; Harvest, and keep their nav cell until they arrive. A stunned CMIN (EMP) jumps at once, so no order is left for the clear to drop.
+; Ore overlay 102 is at 62,36 on XMP29U2.MAP.
+; Expected: the where lines at 20 to 40 show CMIN nav 56,34 and HARV nav 56,36 on both sides of the change.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/chrono-miner-search-drops-destination.txt -Seconds 90 -Filter "AUTOTEST   where"
+1 reveal
+2 view 58 38
+4 own GAREFN 54 40
+6 own CMIN 60 36
+7 own HARV 60 38
+10 move CMIN 56 34
+10 move HARV 56 36
+16 harvestmission CMIN
+16 harvestmission HARV
+20 where CMIN
+20 where HARV
+30 where CMIN
+30 where HARV
+40 where CMIN
+40 where HARV
+100 quit

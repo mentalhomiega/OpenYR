@@ -11,11 +11,11 @@ Phobos comes first. The owner knows that the next major version of Mental Omega 
 How each extension may be used:
 
 - **Ares: documentation and observed behaviour only.** Never disassemble, decompile or otherwise reverse engineer `Ares.dll`. Its behaviour is learned from its documentation, and later from comparison tests the owner runs with the real Ares on their PC.
-- **Phobos: read its source freely** to understand exactly what a tag does, and describe that behaviour. Whether Phobos code may be copied into this project is still the owner's decision (Phobos is GPL-3.0 only, this project GPL-3.0 or later); until then, write your own code from the behaviour.
+- **Phobos: read its source freely** to understand exactly what a tag does. Phobos code may be copied and adapted (Phobos is GPL-3.0 only, this project GPL-3.0 or later, so a build containing it is GPL-3.0-only). Each source file that contains it gets the header note "Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only." Do not copy from the YRpp headers, which state no licence.
 
 ## Sources
 
-- Phobos (https://github.com/Phobos-developers/Phobos) is open source under GPL-3.0, the same licence as this project. Read its documentation and source to understand each tag. Describe behaviour in your own words and link the page or file; do not copy its code into this repository.
+- Phobos (https://github.com/Phobos-developers/Phobos) is open source under GPL-3.0, the same licence as this project. Read its documentation and source to understand each tag. Describe behaviour in your own words in the tables and specs and link the page or file; code may be adapted into `code/` under the rule above.
 - Ares is closed source. Use only its public documentation.
 - ModEnc (https://modenc.renegadeprojects.com) documents the stock Yuri's Revenge keys.
 - This repository: `manual/data/ini-keys.yaml` lists every key the engine reads now, and `code/` shows where each system lives.

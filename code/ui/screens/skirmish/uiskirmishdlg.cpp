@@ -20,6 +20,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "houstype.h"
+#include "objectkeyrules.h"
 #include "language/language.h"
 #include "mapgen.h"
 #include "modlobby.h"
@@ -37,6 +38,7 @@
 #include "ui/screens/skirmish/uiskirmish.h"
 #include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
+#include "ui/uilobbyrows.h"
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
@@ -273,14 +275,18 @@ static void Seat_Players(UISkirmishState const & state)
 		int side = Slot_Side(state, state.Slots[0]);
 		if (side < 0) {
 			std::vector<int> sides;
+			std::vector<int> weights;
 			for (UISkirmishOption const & option : state.Sides) {
 				if (option.Value >= 0) {
 					sides.push_back(option.Value);
+					weights.push_back(option.Value < HouseTypes.Count() ? HouseTypes[option.Value]->RandomSelectionWeight : 1);
 				}
 			}
+			int const total = ObjectKeyRules::Weight_Total(weights);
 			if (!sides.empty()) {
+				// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
 				std::random_device source;
-				side = sides[source() % sides.size()];
+				side = total > 0 ? sides[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : sides[source() % sides.size()];
 			} else {
 				side = Session.House;
 			}
@@ -409,17 +415,15 @@ static void Show_Session_Map(UISkirmishState & state)
 static void Move_To_Mode_Map(UISkirmishState & state, int mode)
 {
 	LobbyDeclarationsClass const & lobby = Mod_Lobby();
-	if (lobby.Map_In_Mode(Session.ScenarioFileName, mode)) {
+	int const index = Mod_Lobby_Map_For_Mode(lobby, mode);
+	if (index == Session.Options.ScenarioIndex) {
 		return;
 	}
-	for (int index = 0; index < Session.Scenarios.Count(); index++) {
-		char const * file = Session.Scenarios[index]->Get_Filename();
-		if (lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available() && Set_Scenario_Info_From_Index(index)) {
-			Session.Options.ScenarioIndex = index;
-			Refresh_Preview();
-			Show_Session_Map(state);
-			return;
-		}
+	if (index >= 0 && Set_Scenario_Info_From_Index(index)) {
+		Session.Options.ScenarioIndex = index;
+		Refresh_Preview();
+		Show_Session_Map(state);
+		return;
 	}
 	DebugString("[Lobby] No map on hand is offered in %s; the lobby keeps %s.\n", lobby.Modes[mode].Name.c_str(), Session.ScenarioFileName);
 }
@@ -441,35 +445,16 @@ static void Settle_Lobby(UISkirmishState & state, bool mode_changed)
 		Move_To_Mode_Map(state, mode);
 	}
 
-	std::vector<LobbyResolvedType> const resolved = lobby.Resolve(state.Lobby, Session.ScenarioFileName);
-	int locked = 0;
-	state.LobbyRows.clear();
-	for (std::size_t index = 0; index < lobby.Options.size(); index++) {
-		LobbyOptionType const & option = lobby.Options[index];
-		if (!option.Shown) {
-			continue;
-		}
-		UISettingRow row;
-		row.Kind = option.Kind == LobbyOptionKind::CHECK ? UISettingRowKind::SWITCH : UISettingRowKind::CHOICE;
-		row.Key = UI_SKIRMISH_LOBBY_KEY + option.Name;
-		row.Label = option.Label;
-		row.Tip = option.Tip;
-		row.Items = option.Labels;
-		row.Value = resolved[index].Value;
-		row.Start = row.Value;
-		row.Default = option.Default;
-		if (resolved[index].Forced) {
-			std::string const by = resolved[index].ForcedBy.empty() ? "the map" : resolved[index].ForcedBy;
-			row.Locked = true;
-			row.Note = "Set by " + by;
-			row.Tip += (row.Tip.empty() ? "" : " ") + std::string("Locked: ") + by + " sets this option.";
-			locked++;
-		}
-		state.LobbyRows.push_back(row);
+	int const locked = UI_Lobby_Build_Rows(lobby, state.Lobby, Session.ScenarioFileName, UI_SKIRMISH_LOBBY_KEY, false, state.LobbyRows);
+	state.ModeTip = UI_Lobby_Locked_Tip(locked);
+	// The lobby settles again on every redraw's change event; the log lists each distinct result once.
+	static std::string logged;
+	std::string const now = lobby.Modes[mode].Name + "|" + Session.ScenarioFileName + "|" + std::to_string(locked);
+	if (AutoTest_Active() && now != logged) {
+		logged = now;
+		DebugString("AUTOTEST lobby settled mode %s map %s offered %d locked %d\n", lobby.Modes[mode].Name.c_str(), Session.ScenarioFileName,
+			Mod_Lobby_Maps_Offered(lobby, mode), locked);
 	}
-	UI_Setting_Rows_Refresh(state.LobbyRows, [](SettingCondition) { return(true); });
-
-	state.ModeTip = locked == 0 ? std::string() : std::to_string(locked) + (locked == 1 ? " option is" : " options are") + " set by this mode or map.";
 }
 
 

@@ -62,6 +62,11 @@ SideClass::SideClass(char const * ininame) :
 	IsHudColor(false),
 	HudColor{0, 0, 0},
 	LoadingTheme(),
+	SuperBarOnPCX(),
+	SuperBarOffPCX(),
+	SuperBarTopPCX(),
+	SuperBarCenterPCX(),
+	SuperBarBottomPCX(),
 	MultiplayerScoreBackground(),
 	MultiplayerScorePalette(),
 	MultiplayerScoreBars(),
@@ -69,7 +74,14 @@ SideClass::SideClass(char const * ininame) :
 	MultiplayerScoreLoseTheme(),
 	CampaignScoreBackground(),
 	CampaignScoreAnimation(),
-	CampaignScorePalette()
+	CampaignScorePalette(),
+	CampaignScoreTransition(),
+	CampaignScoreUnderParTheme(),
+	CampaignScoreOverParTheme(),
+	GraphicalTextImage(),
+	GraphicalTextPalette(),
+	AIBaseDefenses(),
+	AIBaseDefenseCounts()
 {
 	Create_ID();
 	Sides.Add(this);
@@ -341,6 +353,11 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 		HudColor[2] = color.Get_Blue();
 	}
 	LoadingTheme = ini.Get_String(Name(), "LoadingTheme", LoadingTheme.c_str());
+	SuperBarOnPCX = ini.Get_String(Name(), "SuperWeaponSidebar.OnPCX", SuperBarOnPCX.c_str());
+	SuperBarOffPCX = ini.Get_String(Name(), "SuperWeaponSidebar.OffPCX", SuperBarOffPCX.c_str());
+	SuperBarTopPCX = ini.Get_String(Name(), "SuperWeaponSidebar.TopPCX", SuperBarTopPCX.c_str());
+	SuperBarCenterPCX = ini.Get_String(Name(), "SuperWeaponSidebar.CenterPCX", SuperBarCenterPCX.c_str());
+	SuperBarBottomPCX = ini.Get_String(Name(), "SuperWeaponSidebar.BottomPCX", SuperBarBottomPCX.c_str());
 	MultiplayerScoreBackground = ini.Get_String(Name(), "MultiplayerScore.Background", MultiplayerScoreBackground.c_str());
 	MultiplayerScorePalette = ini.Get_String(Name(), "MultiplayerScore.Palette", MultiplayerScorePalette.c_str());
 	MultiplayerScoreBars = ini.Get_String(Name(), "MultiplayerScore.Bars", MultiplayerScoreBars.c_str());
@@ -349,6 +366,13 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	CampaignScoreBackground = ini.Get_String(Name(), "CampaignScore.Background", CampaignScoreBackground.c_str());
 	CampaignScoreAnimation = ini.Get_String(Name(), "CampaignScore.Animation", CampaignScoreAnimation.c_str());
 	CampaignScorePalette = ini.Get_String(Name(), "CampaignScore.Palette", CampaignScorePalette.c_str());
+	CampaignScoreTransition = ini.Get_String(Name(), "CampaignScore.Transition", CampaignScoreTransition.c_str());
+	CampaignScoreUnderParTheme = ini.Get_String(Name(), "CampaignScore.UnderParTheme", CampaignScoreUnderParTheme.c_str());
+	CampaignScoreOverParTheme = ini.Get_String(Name(), "CampaignScore.OverParTheme", CampaignScoreOverParTheme.c_str());
+	GraphicalTextImage = ini.Get_String(Name(), "GraphicalText.Image", GraphicalTextImage.c_str());
+	GraphicalTextPalette = ini.Get_String(Name(), "GraphicalText.Palette", GraphicalTextPalette.c_str());
+	AIBaseDefenses = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AI.BaseDefenses", AIBaseDefenses);
+	AIBaseDefenseCounts = ini.Get_IntList(Name(), "AI.BaseDefenseCounts", AIBaseDefenseCounts);
 	return(true);
 }
 
@@ -395,6 +419,11 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHudColor);
 	stream.Serialize(HudColor);
 	stream.Serialize(LoadingTheme);
+	stream.Serialize(SuperBarOnPCX);
+	stream.Serialize(SuperBarOffPCX);
+	stream.Serialize(SuperBarTopPCX);
+	stream.Serialize(SuperBarCenterPCX);
+	stream.Serialize(SuperBarBottomPCX);
 	stream.Serialize(MultiplayerScoreBackground);
 	stream.Serialize(MultiplayerScorePalette);
 	stream.Serialize(MultiplayerScoreBars);
@@ -403,4 +432,11 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CampaignScoreBackground);
 	stream.Serialize(CampaignScoreAnimation);
 	stream.Serialize(CampaignScorePalette);
+	stream.Serialize(CampaignScoreTransition);
+	stream.Serialize(CampaignScoreUnderParTheme);
+	stream.Serialize(CampaignScoreOverParTheme);
+	stream.Serialize(GraphicalTextImage);
+	stream.Serialize(GraphicalTextPalette);
+	stream.Serialize(AIBaseDefenses);
+	stream.Serialize(AIBaseDefenseCounts);
 }

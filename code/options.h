@@ -72,6 +72,13 @@ enum PanelArtType {
 	PANEL_ART_CLASSIC
 };
 
+// How the sound is mixed (docs/AUDIO_TESTING.md): Modern limits the output and keeps voices for unit voices, Classic
+// shares one voice budget and soft-clips the sum as the original engine port did.
+enum SoundMixType {
+	SOUND_MIX_CLASSIC,
+	SOUND_MIX_MODERN
+};
+
 // How GpuVoxels orders the layers of one object: Shared by their depth, Ordered as the software draws them, each
 // over the ones before it (docs/GPU_DIRECT_VOXELS.md).
 enum GpuVoxelLayerDepthMode {
@@ -273,6 +280,15 @@ class OptionsClass {
 		// Are the building placement squares drawn flat, at the height of the square under the pointer? Only the modern interface style does so.
 		bool FlatPlacementGrid;
 
+		// Does the sidebar show the power surplus and harvester counters? A mod's UIMD.INI, or the rules, can force either on.
+		bool ShowSidebarCounters;
+
+		// Does the modern sidebar list superweapons and support powers on a tab of their own? A mod's UIMD.INI, or the rules, can force it either way.
+		bool SupportPowersTab;
+
+		// Does the modern sidebar set the queued unit count and the Hold and Ready labels on a dark plate? A mod's UIMD.INI, or the rules, can force it either way.
+		bool CameoLabelPlates;
+
 		/*
 		 * If true, a solo or skirmish game keeps running, silent and without input, while
 		 * another program has the focus.
@@ -366,6 +382,12 @@ class OptionsClass {
 		// With GpuVoxels, a GpuVoxelLayerDepthMode and a GpuVoxelCloakMode.
 		int GpuVoxelLayerDepth;
 		int GpuVoxelCloak;
+		// With GpuVoxels, the GPU leaves out the voxels that others of their layer hide, where the picture stays the same.
+		bool GpuVoxelCull;
+		// With GpuVoxels, a layer that stands still is drawn from the voxels of it that show, for the same picture.
+		bool GpuVoxelVisibleSets;
+		// With GpuVoxels, a pass draws the blits that share a state together where the picture allows.
+		bool GpuBlitGrouping;
 		// Places a voxel object's picture on a whole pixel, so a turning object does not wobble by a pixel.
 		// Off places it as the original game does, with the fraction of the scene centre cut off (docs/GPU_VOXELS.md).
 		bool SteadyVoxelPlacement;
@@ -406,6 +428,9 @@ class OptionsClass {
 
 		// A ZoomOutViewLimit: the most map the player's zoom-out shows.
 		int ZoomOutView;
+
+		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
+		bool AirstrikeRechargeCue;
 
 		/*
 		 * If presents are to wait for the display's refresh, then this flag will be true.
@@ -487,6 +512,12 @@ class OptionsClass {
 		bool IsScoreRepeat;				// Score should repeat?
 		bool IsScoreShuffle;			// Score list should shuffle?
 		CustomMusicModeType CustomMusic;	// Whether the playlist has the stock scores, the Music folder, or both.
+
+		// A SoundMixType. A mod's [General] SoundMix= in its sound INI overrides it.
+		int SoundMix;
+
+		// Sound effects are lowered while the announcer or a unit's reply speaks. [General] DuckEffects= overrides it.
+		bool DuckEffects;
 
 		/*
 		 * This is how far ahead of the movie the sound card is assumed to be running, expressed

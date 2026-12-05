@@ -21,9 +21,12 @@
 #include "crc.h"
 #include "dbgprint.h"
 #include "globals.h"
+#include "house.h"
 #include "houstype.h"
 #include "infatype.h"
 #include "mission.hh"
+#include "playerdisplay.h"
+#include "scheme.h"
 #include "savestream.h"
 #include "side.h"
 #include "techtype.h"
@@ -367,6 +370,23 @@ AnimTypeClass const * SuperWeaponKeys::Psi_Warning_Anim(void) const
 }
 
 
+/// <summary>
+/// The colour scheme the weapon's messages print in. Message.FirerColor gives the firer's scheme and wins over
+/// Message.Color; a Message.Color naming a scheme the rules do not have is ignored.
+/// </summary>
+int SuperWeaponKeys::Message_Scheme(HouseClass const * firer) const
+{
+	if (!MessageFirerColor && !MessageColor.empty()) {
+		int const named = Fetch_Scheme_Index_By_Name(MessageColor.c_str());
+		if (named >= 0) {
+			return(named);
+		}
+	}
+	HouseClass const * colour = (MessageFirerColor && firer != NULL) ? firer : PlayerPtr;
+	return(colour != NULL ? House_Display_Scheme(colour) : 3);
+}
+
+
 AnimTypeClass const * SuperWeaponKeys::Default_Psi_Warning_Anim(void)
 {
 	AnimType const warning = Anim_From_Name("PSIWARN");
@@ -527,6 +547,7 @@ void SuperWeaponKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MessageInsufficientFunds);
 	stream.Serialize(MessageCannotFire);
 	stream.Serialize(MessageFirerColor);
+	stream.Serialize(MessageColor);
 	stream.Serialize(TextHold);
 	stream.Serialize(TextReady);
 	stream.Serialize(TextCharging);

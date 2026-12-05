@@ -31,6 +31,7 @@
 #include "houstype.h"
 #include "side.h"
 #include "sidebar.h"
+#include "superbar.h"
 #include "hsv.h"
 #include "truecolour.h"
 #include "shapeset.h"
@@ -116,6 +117,9 @@ int Sidebar_Surface_Width(void)
 bool Point_Over_Map(Point2D const & point)
 {
 	if (!ScreenTacticalRect.Is_Point_Within(point)) {
+		return(false);
+	}
+	if (Super_Bar_Blocks_Point(point)) {
 		return(false);
 	}
 	if (!Map_Under_Hud()) {
@@ -276,6 +280,18 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height)
 	std::span<HudElementId const> const parts = Hud_Panel_Parts();
 	for (size_t index = 0; index < parts.size(); index++) {
 		layout.Parts[index] = solved.Docked(parts[index]) - origin;
+	}
+	// A column of tabs that would run past the grid closes its gaps up, and then stands in a row above the grid instead.
+	int const gaps = SidebarClass::COLUMNS - 1;
+	int const spare = layout.Tabs.Height - SidebarClass::COLUMNS * HUD_TAB_WIDTH;
+	layout.TabsAcross = spare < gaps * HUD_TAB_MIN_GAP;
+	layout.TabGap = layout.TabsAcross ? int(HUD_TAB_GAP) : std::clamp(spare / gaps, int(HUD_TAB_MIN_GAP), int(HUD_TAB_GAP));
+	if (layout.TabsAcross) {
+		int const shift = HUD_TAB_WIDTH + 4;
+		layout.Tabs = Rect(layout.Grid.X, layout.Grid.Y, layout.Grid.Width, HUD_TAB_WIDTH);
+		layout.Grid.Y += shift;
+		layout.Arrows.Y += shift;
+		layout.Panel.Height += shift;
 	}
 
 	_last_rows = rows;
@@ -518,6 +534,15 @@ unsigned Hud_Take_Pressed_Button(void)
 	unsigned const id = HudPressedButton;
 	HudPressedButton = 0;
 	return(id);
+}
+
+
+int Hud_Text_Right(int stock_right)
+{
+	if (!Modern_Interface() || !GameActive || !ScenarioActive || !Map.IsSidebarActive) {
+		return(stock_right);
+	}
+	return(std::min(stock_right, Hud_Layout().Panel.X - HUD_MARGIN));
 }
 
 

@@ -1,0 +1,38 @@
+; A computer team's battle bunker step (script action 63) and bio reactor step (62) have each member look for the nearest structure
+; on its own (TeamClass::AI 0x6E9443 calls FootClass::EnterBattleBunker 0x4DFCB0 and EnterBioReactor 0x4DFB70 for each member), so
+; all seven E2 of each team head for the nearest one although it holds 5. The two that find it full on arrival are turned away, and
+; their guard mission looks again (FootClass::Mission_Guard 0x4D5070 and Mission_AreaGuard 0x4D6AA0), so they go to the other one.
+; E2 is used because a computer's E1 is a Deployer: its guard mission runs the deploy step before the search, as in gamemd,
+; and may skip the search.
+; Stock NABNKR holds 5 occupants and YAPOWR 5 passengers.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/team-structure-overflow.txt -Seconds 150 -Filter "AUTOTEST   garrison NABNKR|listhouse Africans obj [0-9]* YAPOWR|AUTOTEST team|sends E2|looks again|Exception"
+; Expected: seven "Team TSTBNKT sends E2 into NABNKR" lines, then "E2 at x,y looks again for a structure to enter: NABNKR at 66,46" lines, and at
+; frame 900 the bunker at 60,42 holds 5/5 and the one at 66,46 holds 2/5. Then seven "Team TSTBIOT sends E2 into YAPOWR" lines and
+; "looks again ... YAPOWR at 66,32" lines, and at frame 1800 the reactor at 60,32 carries 5 and the one at 66,32 carries 2.
+; Before the fix the teams sent five E2 to the near structure and two straight to the far one, with no "looks again" lines.
+30 reveal
+32 enemy NABNKR 60 42
+33 enemy NABNKR 66 46
+34 enemy YAPOWR 60 32
+35 enemy YAPOWR 66 32
+40 enemy E2 54 40
+41 enemy E2 54 41
+42 enemy E2 54 42
+43 enemy E2 54 43
+44 enemy E2 54 44
+45 enemy E2 55 40
+46 enemy E2 55 41
+100 teamini team-structure-overflow.ini
+110 team TSTBNKT
+900 garrisons
+1000 enemy E2 54 30
+1001 enemy E2 54 31
+1002 enemy E2 54 32
+1003 enemy E2 54 33
+1004 enemy E2 54 34
+1005 enemy E2 55 30
+1006 enemy E2 55 31
+1010 team TSTBIOT
+1800 listhouse Africans
+1800 where E2
+1810 quit

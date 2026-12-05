@@ -60,6 +60,9 @@ class AircraftTypeClass : public TechnoTypeClass
 		 */
 		bool IsCarryall;
 
+		// Carryall.SizeLimit (Ares): the largest Size a carryall of this type lifts, or below 0 for any size.
+		int CarryallSizeLimit;
+
 		/*
 		**	Does this aircraft have a rotor blade (helicopter) type propulsion?
 		*/
@@ -101,6 +104,20 @@ class AircraftTypeClass : public TechnoTypeClass
 		 * (Rules key AirportBound.)
 		 */
 		bool IsAirportBound;
+
+		// ExtendedAircraftMissions and its sub-keys (Phobos): 1 or 0 when set, -1 for the [General] value, or for ExtendedAircraftMissions
+		// itself in the sub-keys' case. ExtendedAircraftMissions.UnlandDamage is held in UnlandDamage when IsUnlandDamageSet.
+		int ExtendedMissions;
+		int ExtendedMissionsSmoothMoving;
+		int ExtendedMissionsEarlyDescend;
+		int ExtendedMissionsRearApproach;
+		int UnlandDamage;
+		bool IsUnlandDamageSet;
+		bool Extended_Missions(void) const;
+		bool Extended_Smooth_Moving(void) const;
+		bool Extended_Early_Descend(void) const;
+		bool Extended_Rear_Approach(void) const;
+		int Unland_Damage(void) const;
 
 		/*
 		 * Is this aircraft exempt from being removed when it flies off the map? A fly by

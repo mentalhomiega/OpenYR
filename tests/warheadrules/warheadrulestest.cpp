@@ -229,6 +229,16 @@ void Test_EMEffect_Pulse(void)
 }
 
 
+void Test_Relative_Damage(void)
+{
+	Check(WarheadRules::Relative_Damage(25, 400, 100, false) == 100, "a positive percent is taken from the full strength");
+	Check(WarheadRules::Relative_Damage(-25, 400, 100, false) == 25, "a negative percent is taken from the strength left");
+	Check(WarheadRules::Relative_Damage(25, 400, 100, true) == -100, "a healing hit gives the share back");
+	Check(WarheadRules::Relative_Damage(33, 10, 10, false) == 3, "the share rounds down");
+	Check(WarheadRules::Relative_Damage(100, 750, 1, false) == 750, "100 percent is the whole strength");
+}
+
+
 int main(void)
 {
 	Test_Targeting_Switches();
@@ -246,6 +256,7 @@ int main(void)
 	Test_Combat_Light_Size();
 	Test_Keep_Warhead_Verses();
 	Test_EMEffect_Pulse();
+	Test_Relative_Damage();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

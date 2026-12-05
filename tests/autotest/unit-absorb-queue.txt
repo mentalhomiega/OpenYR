@@ -1,0 +1,17 @@
+; One Grizzly (MTNK) ordered into a free structure with UnitAbsorb=yes (a Service Depot given the key by the rules overlay). gamemd's
+; UnitClass::SetDestination (0x741970) queues a unit up to such a structure at once, busy or not (QueueUpToEnter = the structure, archive
+; target cleared, destination dropped): the tank moves next to it and asks to enter from there.
+; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/unit-absorb-queue.txt -Map XMP29U2.MAP -Seconds 120 -Filter "AUTOTEST   queued|AUTOTEST enter|Exception"
+; Expected: at frame 342 the MTNK shows "queued-to GADEPT" with no contact. Without the key (or before the change) it shows "-" and walks in directly.
+5 rules unit-absorb-queue.ini
+30 command CenterBase
+300 own GADEPT 60 22
+302 own MTNK 60 28
+306 reveal
+307 view 61 23
+310 damage MTNK 200
+340 enter MTNK 60 22
+342 queued MTNK
+400 queued MTNK
+600 queued MTNK
+601 quit

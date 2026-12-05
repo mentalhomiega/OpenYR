@@ -1,0 +1,17 @@
+; Promote.VeteranType, Promote.EliteType and Promote.VeteranExperience (Ares) with the ares-promote-types mod. A Grizzly tank (MTNK)
+; made a veteran becomes an Rhino tank (HTNK) and loses the rank again, so the Rhino tank's own Promote.VeteranType does
+; not apply. A rookie GI (E1) made elite at once takes only its Promote.EliteType. Expected: "Convert: MTNK becomes HTNK" and
+; "Convert: E1 becomes GGI", no other Convert line; `veterancy HTNK` shows rank 0 and experience 0, `veterancy GGI` rank 2, and the
+; MTNK and E1 lines show nothing left of those types.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-promote-types.txt -Mods tests/autotest/ares-promote-types -Seconds 60 -Filter "Convert: |AUTOTEST   veterancy|Exception"
+30 command CenterBase
+35 reveal
+40 own MTNK 60 44
+41 own E1 62 44
+60 rank MTNK 1
+61 rank E1 2
+80 veterancy HTNK
+81 veterancy MTNK
+82 veterancy GGI
+83 veterancy E1
+100 quit

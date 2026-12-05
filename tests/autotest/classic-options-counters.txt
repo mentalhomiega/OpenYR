@@ -1,0 +1,16 @@
+; The classic menu style's options page has the Show power and harvester counters checkbox, under the Interface Options. The picture is written
+; as classic-options-counters.tga (the page as it opens) and classic-options-counters-on.tga (after the checkbox is clicked).
+; Expected: the ids list holds sidebarcounters; it reads checked 0 as the page opens and checked 1 after the click.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/classic-options-counters.txt -Menus -MenuStyle Classic -Width 1024 -Height 768 -Seconds 90 -Filter "UISCRIPT [a-z]|no such|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui ids
+ui checked sidebarcounters
+ui shot classic-options-counters
+ui click sidebarcounters
+ui wait 500
+ui checked sidebarcounters
+ui shot classic-options-counters-on
+ui quit

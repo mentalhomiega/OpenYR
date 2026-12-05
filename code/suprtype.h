@@ -60,6 +60,11 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		// May the house fire this weapon at the cell, given the object the cursor is over (NULL for the cell itself)?
 		bool Can_Fire_At(HouseClass const * house, Cell const & cell, ObjectClass const * object) const;
 
+		// Does one of the house's enemies' inhibitors cover the cell, and does one of the house's designators (or none are
+		// asked for) cover it? Both read the weapon's SW.Inhibitors and SW.Designators lists.
+		bool Is_Inhibited_At(HouseClass const * house, Cell const & cell) const;
+		bool Has_Designator_At(HouseClass const * house, Cell const & cell) const;
+
 		// The cursor for an action while this weapon is being aimed; the stock cursor stands when the weapon names none.
 		MouseType Mouse_For(ActionType action, MouseType stock) const;
 
@@ -121,6 +126,19 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		 */
 		int CameoSortOrder;
 
+		// CameoPriority (Phobos): in Yuri's Revenge's sidebar order, a greater value goes first, before any other rule.
+		int CameoPriority;
+
+		/*
+		 * The superweapon sidebar keys of Phobos. SuperBarAllow is 1 or 0 as SuperWeaponSidebar.Allow says,
+		 * or -1 to follow the rules' AllowByDefault. The house lists hold country indexes: a weapon whose
+		 * required list is not empty shows only for those countries, and one whose priority list holds the
+		 * player's country comes first in the column.
+		 */
+		int SuperBarAllow;
+		TypeList<int> SuperBarPriorityHouses;
+		TypeList<int> SuperBarRequiredHouses;
+
 		/*
 		 * This is the mouse action the player performs to aim this super weapon. It decides
 		 * the cursor shown over the map and is how the click finds its way back here.
@@ -145,6 +163,9 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 
 		// A PCX picture drawn as the sidebar cameo instead of the SidebarImage shape (Ares SidebarPCX).
 		std::string SidebarPCX;
+
+		// The palette file SidebarImage is drawn with, or empty for CAMEO.PAL (Ares SidebarPalette).
+		std::string SidebarPalette;
 
 		/*
 		 * If this super weapon stays switched on once fired and drains its charge back down

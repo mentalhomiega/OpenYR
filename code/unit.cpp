@@ -10,6 +10,7 @@
  * EA's GPLv3 Section 7 additional terms and supplemental warranty
  * disclaimers apply; see LICENSE.md.
  ******************************************************************************/
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), GPL-3.0-only.
 
 /* $Header: /CounterStrike/UNIT.CPP 1     3/03/97 10:26a Joe_bostic $ */
 /***********************************************************************************************
@@ -113,6 +114,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "blit.h"
@@ -130,6 +132,7 @@
 #include "objectkeyrules.h"
 #include "draw.h"
 #include "drive.h"
+#include "economyrules.h"
 #include "emissive.h"
 #include "emissive_surface.h"
 #include "fog.h"
@@ -148,6 +151,9 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosobject.h"
+#include "phobosrules.h"
+#include "productionrules.h"
 #include "revent.h"
 #include "rules.h"
 #include "savestream.h"
@@ -157,6 +163,7 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "tactical.h"
+#include "teleport.h"
 #include "tag.h"
 #include "tagtype.h"
 #include "jumpjet.h"
@@ -171,6 +178,7 @@
 #include "_voxel.h"
 #include "warhead.h"
 #include "warheadrules.h"
+#include "voxelcachekey.h"
 #include "weapon.h"
 
 #include "bench.hh"
@@ -297,6 +305,7 @@ UnitClass::UnitClass(UnitTypeClass const * type, HouseClass * house) :
 		IsCloakable = Class->IsCloakable;
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
+		Shield.Init(Class);
 	}
 
 	Reload = 0;
@@ -438,7 +447,7 @@ void UnitClass::Tunnel_AI(void)
 
 		DirType direction_temp;
 		DirType direction = direction_temp.Direction(Center_Coord(), LastTubeCoord);
-		int speed = (int)(Class->MaxSpeed * 1.5);
+		int speed = (int)(static_cast<int>(Class->MaxSpeed) * 1.5);
 
 		Coord exit(tube->Exit);
 		Coord enter(tube->Enter);
@@ -1312,10 +1321,12 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		**	The refinery has told this harvester that it should begin the backup procedure
 		**	so that proper unloading may take place.
 		*/
-		case RADIO_BACKUP_NOW:
+		case RADIO_BACKUP_NOW: {
 			BASECLASS::Receive_Message(from, message, param);
-			if (!IsRotating && PrimaryFacing.Current() != DIR_E) {
-				Locomotion->Do_Turn(DirType(DIR_E));
+			BuildingClass const * dock = from != NULL ? from->As_BuildingClass() : NULL;
+			DirType const backup = dock != NULL ? dock->Dock_Unload_Dir() : DirType(DIR_E);
+			if (!IsRotating && PrimaryFacing.Current() != backup) {
+				Locomotion->Do_Turn(backup);
 			} else {
 				if (!Locomotion->Is_Moving()) {
 					TechnoClass	* whom = Contact_With_Whom();
@@ -1329,6 +1340,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				}
 			}
 			return(RADIO_ROGER);
+		}
 
 		/*
 		**	This message is sent by the passenger when it determines that it has
@@ -1382,6 +1394,26 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 					**	hold on for a bit.
 					*/
 					//return(RADIO_ROGER);
+				}
+			}
+
+			/*
+			**	An idle transport that stands where the passenger cannot walk to, or on water, drives to the
+			**	passenger instead and answers with the docking message (UnitClass radio handler, 0x7377D8 to 0x73797B).
+			**	AmphibiousEnter lets a passenger board a transport on water. The passenger's own zone is compared
+			**	with the transport's cell, as gamemd does with the movement zone of the passenger's type.
+			*/
+			if (NavCom == NULL) {
+				bool const amphibious = PhobosRules::Set_Or(Class->AmphibiousEnter, Rule->IsAmphibiousEnter);
+				bool reachable = false;
+				if (from->Is_Foot()) {
+					TechnoTypeClass const * passenger_type = from->TClass;
+					Cell const transport_cell = Get_Cell();
+					reachable = Map.Get_Cell_Zone(transport_cell, passenger_type->MZone, false) == Map.Get_Cell_Zone(from->Get_Cell(), passenger_type->MZone, false);
+				}
+				if (!reachable || (!amphibious && Map[Get_Cell()].Land_Type() == LAND_WATER)) {
+					Assign_Destination(const_cast<RadioClass *>(from), true);
+					return(RADIO_DOCKING);
 				}
 			}
 
@@ -1569,11 +1601,7 @@ bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead)
 			break;
 
 		case KILLDRIVER_OWNER_CIVILIAN:
-			for (int index = 0; owner == NULL && index < Houses.Count(); index++) {
-				if (Houses[index]->Class->Side == SIDE_CIVILIAN) {
-					owner = Houses[index];
-				}
-			}
+			owner = Civilian_House();
 			break;
 
 		default:
@@ -1748,7 +1776,7 @@ void UnitClass::Resolve_Crew_And_Crate_On_Death(bool no_crew, bool select)
 
 	if (EnteredByInfType == INFANTRY_NONE) {
 		if (!no_crew && Class->IsCrew) {
-			int const count = ObjectKeyRules::Pilot_Count(Class->SurvivorPilots, Class->Max_Passengers() == 0);
+			int const count = ObjectKeyRules::Pilots_Left(ObjectKeyRules::Pilot_Count(Class->SurvivorPilots, Class->Max_Passengers() == 0), PilotsKilled);
 			double const escape = ObjectKeyRules::Pilot_Escape_Fraction(Class->SurvivorPilotChance[ObjectKeyRules::Rank_Index(Veterancy.Is_Veteran(), Veterancy.Is_Elite())], Rule->CrewEscape);
 			for (int pilot = 0; pilot < count; pilot++) {
 				if (escape > Random_Double(0.0, 1.0)) {
@@ -2136,6 +2164,11 @@ bool UnitClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 
 	bool res = BASECLASS::Enter_Idle_Mode(initial, resume_waypoint);
 
+	// An attack-move order keeps the mission it gave the unit (UnitClass::EnterIdleMode, 0x738970).
+	if (Has_Mega_Mission()) {
+		return(res);
+	}
+
 	// A planned leg that the base routine has just issued is the unit's next mission, so the idle mission below must not replace it.
 	if (Planned_Leg_Replaces_Idle(res)) {
 		return(res);
@@ -2391,6 +2424,8 @@ bool UnitClass::Try_To_Deploy(void)
 					building->ActLike = ActLike;
 					building->Group = Group;
 					building->Veterancy = Veterancy;
+					building->Shield.Take_Over(building, Shield, false);
+					building->AttachedEffects.Phobos.Take_Over(building, this);
 					building->LimpetType = LimpetType;
 					building->LimpetSpeedFactor = LimpetSpeedFactor;
 
@@ -2631,7 +2666,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 
 		if (Mission == MISSION_ENTER && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 			BuildingClass * grinder = (BuildingClass *)NavCom;
-			if (grinder->Class->IsGrinding && grinder->House == House && Get_Cell_Ptr()->Cell_Building() == grinder) {
+			if (grinder->Class->IsGrinding && House->Is_Ally(grinder) && Get_Cell_Ptr()->Cell_Building() == grinder) {
 				grinder->Grind(this);
 				return;
 			}
@@ -2646,7 +2681,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 					Transmit_Message(RADIO_OVER_OUT, grinder);
 				}
 			}
-			if (grinder->Class->IsUnitAbsorb && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
+			if (grinder->Class->Absorbs_Units() && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
 				NavCom = NULL;
 				ArchiveTarget = NULL;
 				grinder->Absorb(this);
@@ -3144,9 +3179,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	// The pose the locomotor folded into the key (ramp and facing), which the turret and barrel keys build on.
 	int const pose = key;
 
-	if (key != -1) {
-		key = frame | (key << 5);
-	}
+	key = Voxel_Frame_Cache_Key(key, frame);
 
 	Rect rect = cliprect;
 	if (!has_turret && SinkingYOffset > 0) {
@@ -3513,7 +3546,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA));
 		}
 
-		int apparent_brightness = Apparent_Brightness(brightness);
+		int apparent_brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
 		Unit_Blit_Voxel(*old_surface, xdrawpoint, xcliprect, apparent_brightness);
 		LogicalSurface->Fill_Rect(UnitCompositeDirtyRect, 0);
 		LogicalSurface = old_surface;
@@ -3966,7 +3999,7 @@ bool UnitClass::Do_Special_Unload(int & delay)
 }
 
 
-bool UnitClass::Unload_Next_Passenger(void)
+bool UnitClass::Unload_Next_Passenger(bool play_sound)
 {
 	FootClass * passenger = Cargo.Detach_Object();
 	if (passenger != NULL && Class->IsGunner && Cargo.How_Many() == 0) {
@@ -4006,7 +4039,9 @@ bool UnitClass::Unload_Next_Passenger(void)
 
 		if (placed) {
 			// gamemd's UnitClass::Mission_Unload (0x73DC67) plays this only once the passenger is placed.
-			Play_Transport_Sound(false);
+			if (play_sound) {
+				Play_Transport_Sound(false);
+			}
 			passenger->Assign_Mission(MISSION_MOVE);
 			passenger->Assign_Destination(&Map[newcell]);
 			if (Team != NULL) {
@@ -4042,6 +4077,23 @@ int UnitClass::Unload_Passengers(void)
 	/// derives from RA's UNIT_TRUCK
 	switch (Status) {
 		case INITIAL_CHECK:
+			{
+				// A jump jet transport in the air lands on its own cell or one of the eight around it before it unloads, and the
+				// unload is cancelled when none of them fits (a tester's request; UnitClass::Mission_Unload, 0x73D630, has no such search).
+				JumpjetLocomotionClass const * jumpjet = Locomotor_As<JumpjetLocomotionClass const>(Locomotion.get());
+				if (jumpjet != NULL && jumpjet->Is_Stopped_Aloft()) {
+					Cell const landing = Nearby_Landing_Cell(true);
+					if (landing == CELL_NONE) {
+						Assign_Mission(MISSION_GUARD);
+						break;
+					}
+					Assign_Target(NULL);
+					if (landing != Get_Cell() || !Locomotion->Is_Moving()) {
+						Assign_Destination(&Map[landing]);
+					}
+					return(10);
+				}
+			}
 			if (Locomotion->Is_Moving()) {
 				return(10);
 			}
@@ -4064,7 +4116,18 @@ int UnitClass::Unload_Passengers(void)
 
 		case UNLOADING:
 			if (Cargo.How_Many()) {
-				if (!Unload_Next_Passenger()) {
+				int const no_queue = Class->NoQueueUpToUnload != -1 ? Class->NoQueueUpToUnload : (int)Rule->IsNoQueueUpToUnload;
+				if (no_queue) {
+					// Every passenger leaves in this frame, and the sound plays once, when the last one is out or no more fit.
+					bool any = false;
+					while (Cargo.How_Many() && Unload_Next_Passenger(false)) {
+						any = true;
+					}
+					if (any) {
+						Play_Transport_Sound(false);
+					}
+					Status = CLOSING_DOOR;
+				} else if (!Unload_Next_Passenger()) {
 					Status = CLOSING_DOOR;
 				}
 			} else {
@@ -4209,12 +4272,19 @@ int UnitClass::Dump_Harvester_Load(void)
 				// (0x73D630) does; weed goes to the harvester's house.
 				HouseClass * const payee = Class->IsToVeinHarvest ? House : building->House;
 				int const before = payee->Credits;
+				int const available_before = payee->Available_Money();
 				if (Class->IsToVeinHarvest) {
 					payee->Harvested_Weed(amount, slot);
 				} else {
-					payee->Harvested(amount, (TiberiumType)slot);
+					// The purifier bonus is paid to the bank even when the ore itself is stored (Ares Refinery.UseStorage).
+					if (building->Class->IsRefineryUseStorage) {
+						payee->Store_Harvested(amount, (TiberiumType)slot);
+					} else {
+						payee->Harvested(amount, (TiberiumType)slot);
+					}
 					payee->Purified(amount, (TiberiumType)slot);
 				}
+				building->Note_Income(payee->Available_Money() - available_before);
 				DebugString("Harvester: frame %d %s unloads %d of ore type %d for %d credits\n", Frame, Class->Name(), amount, slot, payee->Credits - before);
 				Set_Stage(0);
 			}
@@ -4258,9 +4328,11 @@ int UnitClass::Unload_Harvester(void)
 		return(1);
 	}
 
-	if (PrimaryFacing.Current().As_Dir256() != DIR_E) {
+	BuildingClass const * dock = Contact_With_Whom() != NULL ? Contact_With_Whom()->As_BuildingClass() : NULL;
+	DirType const unload = dock != NULL ? dock->Dock_Unload_Dir() : DirType(DIR_E);
+	if (PrimaryFacing.Current().As_Dir256() != unload.As_Dir256()) {
 		if (!IsRotating) {
-			Locomotion->Do_Turn(DirType(DIR_E));
+			Locomotion->Do_Turn(unload);
 		}
 		return(5);
 	}
@@ -4295,6 +4367,29 @@ int UnitClass::Unload_Harvester(void)
 		}
 	}
 	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+}
+
+
+/// <summary>
+/// Picks where a harvester that has unloaded goes back to: the ore cell it last mined, or with HarvesterScanAfterUnload
+/// (Phobos) the ore nearest to it within TiberiumLongScan when that is closer. A weeder always goes back.
+/// </summary>
+AbstractClass * UnitClass::Ore_After_Unload(AbstractClass * last_ore)
+{
+	bool const scan = PhobosRules::Set_Or(Class->HarvesterScanAfterUnload, Rule->IsHarvesterScanAfterUnload);
+	if (!scan || Class->IsToVeinHarvest) {
+		return(last_ore);
+	}
+	Cell const found = Search_For_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W);
+	if (found == CELL_NONE || !Map.Is_Valid(found)) {
+		return(last_ore);
+	}
+	CellClass * cell = &Map[found];
+	int const to_found = Distance(cell->Center_Coord());
+	if (to_found > 0 && to_found < Distance(last_ore->Center_Coord())) {
+		return(cell);
+	}
+	return(last_ore);
 }
 
 
@@ -4383,15 +4478,19 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				**	Look for ore where we last found some - mine the same patch
 				*/
 				if (ArchiveTarget != NULL) {
-					Assign_Destination(ArchiveTarget);
+					Assign_Destination(Ore_After_Unload(ArchiveTarget));
 					ArchiveTarget = 0;
 				}
 				IsHarvesting = false;
 				bool ok = false;
 				if (Class->IsToVeinHarvest) {
-					ok = Goto_Weed(Rule->TiberiumLongScan / CELL_LEPTON_W);
+					ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				} else {
-					ok = Goto_Tiberium(Rule->TiberiumLongScan / CELL_LEPTON_W);
+					// gamemd (0x73E828) drops the order of a unit with a teleport locomotor before it looks for ore.
+					if (Locomotor_As<TeleportLocomotionClass const>(Locomotion.get()) != NULL && NavCom != NULL) {
+						Assign_Destination(NULL);
+					}
+					ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				}
 				if (ok) {
 					IsHarvesting = true;
@@ -4447,9 +4546,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 					Status = FINDHOME;
 					Cell cell;
 					if (Class->IsToHarvest) {
-						cell = Search_For_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						cell = Search_For_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					} else {
-						cell = Search_For_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						cell = Search_For_Weed(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					}
 					if (cell != CELL_NONE) {
 						ArchiveTarget = &Map[cell];
@@ -4459,9 +4558,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				} else {
 					bool ok;
 					if (Class->IsToHarvest) {
-						ok = Goto_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					} else {
-						ok = Goto_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
+						ok = Goto_Weed(EconomyRules::Harvester_Cells(Class->HarvesterShortScan, Rule->TiberiumShortScan));
 					}
 					if (!ok && NavCom == NULL)	{
 						ArchiveTarget = NULL;
@@ -4497,7 +4596,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 				**	A free refinery is reserved only when it is within reach. Otherwise the harvester drives
 				**	to the nearest refinery of any kind and waits there. A Chrono Miner always drives there.
 				*/
-				int const reach = (Class->IsTeleporter ? Rule->ChronoHarvTooFarDistance : Rule->HarvesterTooFarDistance) * CELL_LEPTON;
+				int const reach = ProductionRules::Type_Or_Rule(Class->HarvesterTooFarDistance, Class->IsTeleporter ? Rule->ChronoHarvTooFarDistance : Rule->HarvesterTooFarDistance) * CELL_LEPTON;
 				/*
 				**	Since the refinery said it was ok to load, establish radio
 				**	contact with the refinery and then await docking orders.
@@ -4932,7 +5031,7 @@ std::optional<MoveType> UnitClass::Building_Occupant_Verdict(ObjectClass * obj, 
 	 * UnitClass::CanReach (0x73F0A0, type flag 0x16AE) allows. A repair bay keeps its blocked columns closed
 	 * to it and is entered from the cells beside them.
 	 */
-	if (dir != FACING_NONE && bptr->Class->IsUnitAbsorb && Mission == MISSION_ENTER && obj == NavCom) {
+	if (dir != FACING_NONE && bptr->Class->Absorbs_Units() && Mission == MISSION_ENTER && obj == NavCom) {
 		skip = true;
 		return(std::nullopt);
 	}
@@ -5199,7 +5298,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 
 	// A Bunkerable vehicle may enter its owner's empty bunker.
 	BuildingClass const * bunker = object != NULL && object->RTTI == RTTI_BUILDING ? (BuildingClass const *)object : NULL;
-	if (bunker != NULL && bunker->Class->IsBunker && bunker->House == House && House->Is_Player_Control() && BunkerLinkedItem != bunker) {
+	if (bunker != NULL && bunker->Class->IsBunker && House->Is_Ally(bunker) && House->Is_Player_Control() && BunkerLinkedItem != bunker) {
 		action = bunker->Can_Bunker(this) ? ACTION_ENTER : ACTION_NO_ENTER;
 	}
 
@@ -5210,7 +5309,8 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 	*/
 	if (House->Is_Player_Control() && techno != NULL && techno->House->Is_Ally(this) && House->Is_Ally(techno->House)) {
 		if (object->RTTI == RTTI_BUILDING && ((UnitClass *)this)->Transmit_Message(RADIO_CAN_LOAD, (TechnoClass*)object) == RADIO_ROGER) {
-			action = ACTION_ENTER;
+			// An aircraft never enters a structure by the ground cursor (UnitClass::MouseOverObject, 0x73FD50).
+			action = TClass->MZone == MZONE_FLYER ? ACTION_NO_ENTER : ACTION_ENTER;
 		}
 	}
 
@@ -5507,7 +5607,12 @@ FacingType UnitClass::Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) c
 			value = (passenger->Can_Enter_Cell(&Map[cellnum], face, Get_Cell_Height()) == MOVE_OK || passenger->PositionCell == cellnum) ? 128 : -128;
 		} else {
 			CellClass * cell = &Map[Cell(cellnum)];
-			if (Ground[cell->Land_Type()].Cost[SPEED_FOOT] == 0 || cell->Flag.Occupy.Building || cell->Flag.Occupy.Vehicle || cell->Flag.Occupy.Monolith || (cell->Flag.Composite & 0x01F) == 0x01F) {
+			// An AmphibiousUnload transport lets its first passenger's own speed type decide which cells can take it.
+			SpeedType unload_speed = SPEED_FOOT;
+			if ((Class->AmphibiousUnload != -1 ? Class->AmphibiousUnload != 0 : Rule->IsAmphibiousUnload) && Cargo.Attached_Object() != NULL && Cargo.Attached_Object()->Is_Foot()) {
+				unload_speed = ((FootClass const *)Cargo.Attached_Object())->TClass->Speed;
+			}
+			if (Ground[cell->Land_Type()].Cost[unload_speed] == 0 || cell->Flag.Occupy.Building || cell->Flag.Occupy.Vehicle || cell->Flag.Occupy.Monolith || (cell->Flag.Composite & 0x01F) == 0x01F) {
 				value = -128;
 			} else {
 				if (cell->Cell_Techno() && !House->Is_Ally(cell->Cell_Techno())) {
@@ -6401,16 +6506,29 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				**	Determine if the transport is already in radio contact. If so, then just move
 				**	toward the transport and try to establish contact at a later time.
 				*/
-				if (b->In_Radio_Contact()) {
-					ArchiveTarget = target;
+				// An UnitAbsorb structure is queued up to even when free (QueueUpToEnter, gamemd UnitClass::SetDestination, 0x741970).
+				if (b->Class->IsUnitAbsorb) {
+					NearbyObject = b;
+					ArchiveTarget = NULL;
+					target = NULL;
+				} else if (b->In_Radio_Contact()) {
+					// A busy Tank Bunker takes no archive target: the vehicle gives up its destination (gamemd UnitClass::SetDestination, 0x741970).
+					if (b->Class->IsBunker) {
+						target = NULL;
+					} else {
+						ArchiveTarget = target;
+					}
 
 					/*
 					**	HACK ALERT: The repair bay is counting on the assignment of the NavCom by this routine.
 					**	The refinery must NOT have the navcom assigned by this routine.
+					**	A busy repair bay only holds a place for a unit that is damaged below ConditionGreen.
 					*/
 					if (b->Class->IsCanUnitRepair) {
 						target = NULL;
-						NearbyObject = b;
+						if (Get_Health_Ratio() < Rule->ConditionGreen) {
+							NearbyObject = b;
+						}
 					}
 				} else {
 					AbstractClass * oldnav = NavCom;
@@ -6427,7 +6545,13 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				}
 			} else {
 				TechnoClass * techno = Dynamic_Cast<TechnoClass *>(target);
-				if (techno != NULL) {
+				if (techno != NULL && techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter()) {
+
+					// A vehicle sent into another vehicle always queues up beside it first (QueueUpToEnter, gamemd 0x741970).
+					NearbyObject = techno;
+					ArchiveTarget = NULL;
+					target = NULL;
+				} else if (techno != NULL) {
 
 					/*
 					**	Determine if the transport is already in radio contact. If so, then just move
@@ -6567,6 +6691,16 @@ void UnitClass::Swap_Tunnel_For_Drive_Locomotor(AbstractClass * target, bool nee
 }
 
 
+/// <summary>
+/// Tells whether a passenger sent into this transport queues up beside it first. Phobos's NoQueueUpToEnter, from the
+/// type or [General], turns that off, and passengers then walk to the transport and board it.
+/// </summary>
+bool UnitClass::Queues_Up_To_Enter(void) const
+{
+	return(!PhobosRules::Set_Or(Class->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter));
+}
+
+
 bool UnitClass::Dock_At_Repair_Facility(BuildingClass * b, AbstractClass *& target, bool immediate)
 {
 	/*
@@ -6575,7 +6709,10 @@ bool UnitClass::Dock_At_Repair_Facility(BuildingClass * b, AbstractClass *& targ
 	*/
 	if (b != NULL && b->Class->IsCanUnitRepair) {
 		if (b->In_Radio_Contact() && b->Contact_With_Whom() != this) {
-			ArchiveTarget = target;
+			// Negotiate_Entry_Contact has already kept the bay as the archive target and dropped the destination, as gamemd does (0x741970).
+			if (target != NULL) {
+				ArchiveTarget = target;
+			}
 		} else {
 
 			/*
@@ -7892,7 +8029,17 @@ void UnitClass::Explode(void)
 			for (int i = 0; i < Tiberiums.Count(); i++) {
 				power += Storage.Get_Amount(i) * Tiberiums[i]->Power;
 			}
-			Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
+			// Ares rules deal the blast through TiberiumExplosiveWarhead and its own CellSpread, and only a positive one.
+			if (!Are_Ares_Rules()) {
+				Wide_Area_Damage(PositionCoord, CELL_LEPTON * 1.5, power, this, Rule->C4Warhead);
+			} else {
+				if (Rule->TiberiumExplosiveAnim != NULL) {
+					new AnimClass(Rule->TiberiumExplosiveAnim, PositionCoord);
+				}
+				if (Rule->TiberiumExplosiveWarhead != NULL && power > 0) {
+					Explosion_Damage(PositionCoord, power, this, Rule->TiberiumExplosiveWarhead);
+				}
+			}
 		}
 
 		/*
@@ -7908,7 +8055,14 @@ void UnitClass::Explode(void)
 
 	// Plays with or without an Explosion list; gamemd (0x738680) draws this pick after the explosion effects.
 	if (Class->DestroyAnim.Count() > 0) {
-		new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		AnimClass * const wreck = new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		if (wreck->Class->CreateUnit.Type != NULL) {
+			wreck->OwnerHouse = (HousesType)House->HeapID;
+			wreck->IsFromDeathUnit = true;
+			wreck->DeathFacing = PrimaryFacing.Current().As_Dir256();
+			wreck->DeathHasTurret = Class->IsTurretEquipped;
+			wreck->DeathTurretFacing = SecondaryFacing.Current().As_Dir256();
+		}
 	}
 }
 
@@ -8045,26 +8199,32 @@ int UnitClass::Simple_Deploy_AI(void)
 
 
 /// <summary>
-/// Finds the cell a DeployToLand unit can land on when the cell it is over cannot take it.
-/// Only the eight cells around the unit are tried: a land cell that is clear and free to occupy.
+/// Finds a land cell a flying unit can come down on: its own cell when include_own is set, then the
+/// eight cells around it. A cell fits when it is land, not under a bridge, open to the unit and holds no other object.
 /// </summary>
-/// <returns>Cell; The landing cell, or CELL_NONE when no neighbouring cell fits.</returns>
-Cell UnitClass::Deploy_Landing_Cell(void) const
+/// <returns>Cell; The landing cell, or CELL_NONE when none of those cells fits.</returns>
+Cell UnitClass::Nearby_Landing_Cell(bool include_own) const
 {
-	Cell const here = Get_Cell();
-	for (FacingType face = FACING_N; face < FACING_COUNT; face++) {
-		Cell const cell = Adjacent_Cell(here, face);
+	auto const fits = [this](Cell const & cell) {
 		CellClass * cellptr = &Map[cell];
 		if (cellptr->Land_Type() == LAND_WATER || cellptr->Land_Type() == LAND_BEACH || cellptr->IsUnderBridge) {
-			continue;
+			return(false);
 		}
 		if (Can_Enter_Cell(cellptr) != MOVE_OK) {
-			continue;
+			return(false);
 		}
-		if (!cellptr->Is_Spot_Free(CellClass::Spot_Index(cellptr->Center_Coord()), false)) {
-			continue;
+		return(cellptr->Cell_Techno(Point2D(0, 0), false, this) == NULL);
+	};
+
+	Cell const here = Get_Cell();
+	if (include_own && fits(here)) {
+		return(here);
+	}
+	for (FacingType face = FACING_N; face < FACING_COUNT; face++) {
+		Cell const cell = Adjacent_Cell(here, face);
+		if (fits(cell)) {
+			return(cell);
 		}
-		return(cell);
 	}
 	return(CELL_NONE);
 }

@@ -14,6 +14,7 @@
 #pragma once
 
 #include "face.h"
+#include "flyingtext.h"
 #include "techtype.h"
 
 #include "banim.hh"
@@ -23,6 +24,8 @@
 #include "super.hh"
 
 #include <vector>
+
+#include "prismforward.h"
 
 class OverlayTypeClass;
 class IsometricTileTypeClass;
@@ -542,6 +545,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		*/
 		bool IsUnsellable;
 
+		// Whether this structure cloaks itself only while it has power (Ares Cloakable.Powered); a cloak generator still covers it.
+		bool IsCloakablePowered;
+
 		/*
 		 * If this building provides its owner with a radar map, then this flag will be true.
 		 * Spying on one hands the spy that radar, so the RadarSpied tally tracks it.
@@ -603,6 +609,10 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool IsSpyable;
 		bool IsUnitAbsorb;
 		int ExtraPowerBonus;
+
+		// The tunnel network this structure is an entrance to, as an index into RulesClass::TunnelTypes, or -1 (Ares Tunnel).
+		// An entrance takes in its owner's infantry and vehicles into the network's hold that the owner shares among its entrances.
+		int TunnelIndex;
 
 		// A negative ExtraPower is the power a charged gap generator draws on top of its Power (BuildingTypeClass::ExtraPowerDrain).
 		int ExtraPowerDrain;
@@ -703,6 +713,21 @@ class BuildingTypeClass : public TechnoTypeClass
 		 * harvester docks with one to unload and returns to it whenever it fills up.
 		 */
 		bool IsRefinery;
+
+		// Whether ore a harvester unloads here goes into its owner's storage structures instead of the bank (Ares Refinery.UseStorage).
+		bool IsRefineryUseStorage;
+
+		// Harvester.ScanCorrection (Ares): for a slave miner structure, how many cells nearer a new deploy spot must be before it
+		// packs up to move there, below 0 for [General] SlaveMinerScanCorrection.
+		int HarvesterScanCorrection;
+
+		// Degrade.Percentage and Degrade.Amount (Ares): this structure's own low-power wear floor, as a share of its strength, and
+		// its hitpoints lost a step; each below 0 for the [General] value.
+		double DegradePercentage;
+		int DegradeAmount;
+
+		// FactoryOwners.Permanent (Ares): a house that captures this structure keeps its first owner's plans for good.
+		bool IsFactoryOwnersPermanent;
 
 		/*
 		 * If this building processes veins rather than tiberium, then this flag will be true.
@@ -819,6 +844,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		// Does the SpecialAnim play as a charge and hold the weapon back for DelayedFireDelay frames, as a Tesla coil's or prism tower's does?
 		bool IsAnimDelayedFire;
 
+		// The structure's part in an Ares prism network, read only under Ares rules (PrismForwarding.*).
+		PrismForwardingKeys PrismForwarding;
+
 		// Can soldiers with an ElectricAssault weapon charge this structure?
 		bool IsOverpowerable;
 
@@ -867,6 +895,13 @@ class BuildingTypeClass : public TechnoTypeClass
 		int NumberOfDocks;
 		std::vector<TPoint3D<int>> DockingOffsets;
 
+		// The foundation cell a harvester drives to before it backs into this refinery, and whether the art sets it (Ares DockUnloadCell).
+		TPoint2D<int> DockUnloadCell;
+		bool IsDockUnloadCellSet;
+
+		// The facing, from 0 to 31, a harvester turns to as it backs in to unload, or -1 for east (Ares DockUnloadFacing).
+		int DockUnloadFacing;
+
 		/*
 		 * If this building is the GDI barracks, then this flag will be true. Infantry leaving
 		 * it prefer the cell one in and two down, shifted by the ExitCoordinate.
@@ -899,10 +934,19 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool IsSpyResetRadar;
 		// SpyEffect.RevealRadar (Ares): a spy in this Radar=yes structure makes its owner's units reveal the map to the spy's house.
 		bool IsSpyRevealRadar;
+		// SpyEffect.KeepRadar (Ares): the spy's house keeps that view after this structure is destroyed, sold or captured.
+		bool IsSpyKeepRadar;
 		int SpyPowerOutage;
 		double SpyStolenMoneyPercentage;
 		int SpyStolenMoneyAmount;
 		bool IsSpyResetSuperweapons;
+		// SpyEffect.SabotageDelay (Ares): a spy sets this structure to blow up as a C4 charge would after this many frames, or the
+		// [CombatDamage] C4Delay when below 0; 0 for no sabotage.
+		int SpySabotageDelay;
+		// SpyEffect.SuperWeapon (Ares): the super weapon a spy's house gains from this structure, SUPER_NONE for none.
+		SuperWeaponType SpySuperWeapon;
+		// SpyEffect.SuperWeaponPermanent (Ares): the super weapon comes uncharged and stays, needing no structure.
+		bool IsSpySuperWeaponPermanent;
 		std::vector<int> SpyStolenTechIndex;
 		bool IsSpyUndoReverseEngineer;
 		bool IsSpyInfantryVeterancy;
@@ -1215,11 +1259,42 @@ class BuildingTypeClass : public TechnoTypeClass
 		// ProduceCashDisplay (Ares): the cash this structure pays shows as floating text over it.
 		bool IsProduceCashDisplay;
 
+		// DisplayIncome, .Houses and .Offset (Phobos): the credit text over this structure when it earns from ore, slaves or grinding;
+		// unset keys follow [AudioVisual]. DisplayIncomeDelay is the frames over which income is added up into one text, or 0 for
+		// the rules value.
+		FlyingMoneyKeys DisplayIncome;
+		int DisplayIncomeDelay = 0;
+
 		// A SecretLab=yes structure offers one item, named by the first type below that is set or else drawn at game start.
 		bool IsSecretLab;
 		InfantryTypeClass const * SecretInfantry;
 		UnitTypeClass const * SecretUnit;
 		BuildingTypeClass const * SecretBuilding;
+
+		// The type names a lab may draw its item from under Ares rules, or empty for the [General] secret lists (Ares SecretLab.PossibleBoons).
+		std::vector<std::string> SecretLabPossibleBoons;
+
+		// Whether the lab draws a new item each time a playing country takes it, not only the first time (Ares SecretLab.GenerateOnCapture).
+		bool IsSecretLabGenerateOnCapture;
+
+		// Rubble.Destroyed (Ares): the structure type that takes this structure's place when it is destroyed, owned as
+		// Rubble.Destroyed.Owner says and as strong as Rubble.Destroyed.Strength says (ObjectKeyRules::Rubble_Strength).
+		// Rubble.Destroyed.Remove leaves no structure, and Rubble.Destroyed.Anim plays where the structure stood in both cases.
+		enum RubbleOwnerType {
+			RUBBLE_OWNER_DEFAULT,
+			RUBBLE_OWNER_CIVILIAN,
+			RUBBLE_OWNER_SPECIAL,
+			RUBBLE_OWNER_NEUTRAL
+		};
+		BuildingTypeClass const * RubbleDestroyed;
+		bool IsRubbleDestroyedRemove;
+		int RubbleDestroyedOwner;
+		int RubbleDestroyedStrength;
+		AnimTypeClass const * RubbleDestroyedAnim;
+		// Whether the Rubble.Destroyed keys, not LeaveRubble, decide what a destroyed structure of this type leaves.
+		bool Has_Rubble_Destroyed(void) const;
+		// Whether a structure of the other type covers the same cells: the same stock size, or the same custom foundation.
+		bool Same_Foundation(BuildingTypeClass const & other) const;
 
 		/*
 		 * This is the theater qualified name of the building's shape file, recorded as the
@@ -1280,7 +1355,10 @@ class BuildingTypeClass : public TechnoTypeClass
 		// A vehicle deploying into this type stands on its top-left cell when the foundation is at most 2x2, else on the cell
 		// south-east of it (UnitClass::TryToDeploy, 0x7393C0; BuildingClass::Mission_Selling, 0x449C30).
 		bool Vehicle_On_Corner(void) const {return(Width() <= 2 && Height(false) <= 2);}
-		bool Is_Absorber(void) const {return(IsInfantryAbsorb || IsUnitAbsorb);}
+		bool Is_Tunnel_Entrance(void) const {return(TunnelIndex >= 0);}
+		bool Absorbs_Infantry(void) const {return(IsInfantryAbsorb || Is_Tunnel_Entrance());}
+		bool Absorbs_Units(void) const {return(IsUnitAbsorb || Is_Tunnel_Entrance());}
+		bool Is_Absorber(void) const {return(Absorbs_Infantry() || Absorbs_Units());}
 		bool Is_Walk_In_Facility(void) const {return(IsGrinding || Is_Absorber());}
 		virtual int Raw_Cost(void) const override;
 

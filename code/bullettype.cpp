@@ -48,6 +48,8 @@
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
+#include "lasertrail.h"
+#include "phobosrules.h"
 #include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
@@ -57,6 +59,8 @@
 #include "tracker.h"
 #include "vector.h"
 #include "weapon.h"
+
+#include <algorithm>
 
 
 /***********************************************************************************************
@@ -82,6 +86,7 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	IsSubjectToElevation(false),
 	IsHigh(false),
 	IsSubjectToCliffs(false),
+	IsSubjectToGround(false),
 	IsSubjectToWalls(false),
 	IsSubjectToTrenches(true),
 	IsSubjectToBuildings(false),
@@ -108,9 +113,17 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	BallisticScatterMax(-1),
 	IsAntiVehicle(false),
 	Cluster(1),
+	ClusterScatterMin(CELL_LEPTON),
+	ClusterScatterMax(CELL_LEPTON * 2),
+	Interceptable(-1),
+	IsInterceptableDeleteOnIntercept(false),
+	InterceptableWeaponOverride(nullptr),
+	IsInterceptArmored(false),
 	AirburstWeapon(NULL),
 	ShrapnelWeapon(NULL),
 	ShrapnelCount(0),
+	ShrapnelAffectsGround(-1),
+	ShrapnelAffectsBuildings(-1),
 	Elasticity(.75),
 	Acceleration(3),
 	CourseLockDuration(0),
@@ -128,7 +141,8 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	Arming(0),
 	AnimLow(0),
 	AnimHigh(0),
-	AnimRate(0)
+	AnimRate(0),
+	AnimLength(1)
 {
 	Create_ID();
 
@@ -179,6 +193,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 	if (BASECLASS::Read_INI(ini)) {
 
 		Arming = ini.Get_Int(Name(), "Arm", Arming);
+		AnimLength = std::max(ini.Get_Int(Name(), "AnimLength", AnimLength), 1);
 		ROT = ini.Get_Int(Name(), "ROT", ROT);
 		Elasticity = ini.Get_Float(Name(), "Elasticity", Elasticity);
 		Acceleration = ini.Get_Int(Name(), "Acceleration", Acceleration);
@@ -192,6 +207,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		IsHigh = ini.Get_Bool(Name(), "High", IsHigh);
 		IsSubjectToCliffs = ini.Get_Bool(Name(), "SubjectToCliffs", IsSubjectToCliffs);
 		IsSubjectToWalls = ini.Get_Bool(Name(), "SubjectToWalls", IsSubjectToWalls);
+		IsSubjectToGround = ini.Get_Bool(Name(), "SubjectToGround", IsSubjectToGround);
 		IsSubjectToTrenches = ini.Get_Bool(Name(), "SubjectToTrenches", IsSubjectToTrenches);
 		IsSubjectToBuildings = ini.Get_Bool(Name(), "SubjectToBuildings", IsSubjectToBuildings);
 		IsVeryHigh = ini.Get_Bool(Name(), "VeryHigh", IsVeryHigh);
@@ -209,6 +225,8 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		IsBouncy = ini.Get_Bool(Name(), "Bouncy", IsBouncy);
 		IsAirburst = ini.Get_Bool(Name(), "Airburst", IsAirburst);
 		Cluster = ini.Get_Int(Name(), "Cluster", Cluster);
+		ClusterScatterMin = ini.Get_Lepton(Name(), "ClusterScatter.Min", ClusterScatterMin);
+		ClusterScatterMax = ini.Get_Lepton(Name(), "ClusterScatter.Max", ClusterScatterMax);
 		IsAntiVehicle = ini.Get_Bool(Name(), "AV", IsAntiVehicle);
 		IsSplits = ini.Get_Bool(Name(), "Splits", IsSplits);
 		{
@@ -223,6 +241,32 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 			BallisticScatterMax = scatter_max >= 0.0 ? (int)(scatter_max * CELL_LEPTON_W) : -1;
 		}
 		RetargetAccuracy = ini.Get_Float(Name(), "RetargetAccuracy", RetargetAccuracy);
+		IsRetargetSelf = ini.Get_Bool(Name(), "RetargetSelf", IsRetargetSelf);
+		RetargetSelfProbability = ini.Get_Double(Name(), "RetargetSelf.Probability", RetargetSelfProbability);
+		SplitsTargetingDistance = ini.Get_Lepton(Name(), "Splits.TargetingDistance", SplitsTargetingDistance);
+		if (ini.Is_Present(Name(), "Splits.TargetingDistance.Cylindrical")) {
+			SplitsTargetingDistanceCylindrical = ini.Get_Bool(Name(), "Splits.TargetingDistance.Cylindrical", false) ? 1 : 0;
+		}
+		SplitsTargetCellRange = ini.Get_Int(Name(), "Splits.TargetCellRange", SplitsTargetCellRange);
+		if (ini.Is_Present(Name(), "Splits.AllowRepeatTargets")) {
+			SplitsAllowRepeatTargets = ini.Get_Bool(Name(), "Splits.AllowRepeatTargets", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "Splits.UseWeaponTargeting")) {
+			SplitsUseWeaponTargeting = ini.Get_Bool(Name(), "Splits.UseWeaponTargeting", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "Airburst.UseCluster")) {
+			AirburstUseCluster = ini.Get_Bool(Name(), "Airburst.UseCluster", false) ? 1 : 0;
+		}
+		IsAirburstRandomClusters = ini.Get_Bool(Name(), "Airburst.RandomClusters", IsAirburstRandomClusters);
+		IsAirburstTargetAsSource = ini.Get_Bool(Name(), "Airburst.TargetAsSource", IsAirburstTargetAsSource);
+		if (ini.Is_Present(Name(), "Airburst.TargetAsSource.SkipHeight")) {
+			AirburstTargetAsSourceSkipHeight = ini.Get_Bool(Name(), "Airburst.TargetAsSource.SkipHeight", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "AirburstWeapon.ApplyFirepowerMult")) {
+			AirburstWeaponApplyFirepowerMult = ini.Get_Bool(Name(), "AirburstWeapon.ApplyFirepowerMult", false) ? 1 : 0;
+		}
+		AirburstWeaponSourceScatterMin = ini.Get_Lepton(Name(), "AirburstWeapon.SourceScatterMin", AirburstWeaponSourceScatterMin);
+		AirburstWeaponSourceScatterMax = ini.Get_Lepton(Name(), "AirburstWeapon.SourceScatterMax", AirburstWeaponSourceScatterMax);
 		AttachedSystem = TGet_Class(ini, Name(), "AttachedSystem", AttachedSystem);
 
 		IsScalable = ini.Get_Bool(Name(), "Scalable", IsScalable);
@@ -235,14 +279,32 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		}
 
 		AirburstWeapon = TGet_Class(ini, Name(), "AirburstWeapon", AirburstWeapon);
+		if (ini.Is_Present(Name(), "Interceptable")) {
+			Interceptable = ini.Get_Bool(Name(), "Interceptable", false) ? 1 : 0;
+		}
+		IsInterceptableDeleteOnIntercept = ini.Get_Bool(Name(), "Interceptable.DeleteOnIntercept", IsInterceptableDeleteOnIntercept);
+		InterceptableWeaponOverride = TGet_Class(ini, Name(), "Interceptable.WeaponOverride", InterceptableWeaponOverride);
+		IsInterceptArmored = IsInterceptArmored || ini.Is_Present(Name(), "Armor");
 		ShrapnelWeapon = TGet_Class(ini, Name(), "ShrapnelWeapon", ShrapnelWeapon);
 		ShrapnelCount = ini.Get_Int(Name(), "ShrapnelCount", ShrapnelCount);
+		if (ini.Is_Present(Name(), "Shrapnel.AffectsGround")) {
+			ShrapnelAffectsGround = ini.Get_Bool(Name(), "Shrapnel.AffectsGround", false) ? 1 : 0;
+		}
+		if (ini.Is_Present(Name(), "Shrapnel.AffectsBuildings")) {
+			ShrapnelAffectsBuildings = ini.Get_Bool(Name(), "Shrapnel.AffectsBuildings", false) ? 1 : 0;
+		}
 
 		AnimLow = ArtINI.Get_Int(Graphic_Name(), "AnimLow", AnimLow);
 		AnimHigh = ArtINI.Get_Int(Graphic_Name(), "AnimHigh", AnimHigh);
 		AnimRate = ArtINI.Get_Int(Graphic_Name(), "AnimRate", AnimRate);
 
 		IsAnimPalette = ArtINI.Get_Bool(Graphic_Name(), "AnimPalette", IsAnimPalette);
+		// A projectile without an Image key keeps its art under its own name.
+		if (Graphic_Name()[0] != 0) {
+			LaserTrailTypes = Get_Laser_Trail_Type_List(ArtINI, Graphic_Name(), "LaserTrail.Types", LaserTrailTypes);
+		} else {
+			LaserTrailTypes = Get_Laser_Trail_Type_List(ArtINI, Name(), "LaserTrail.Types", LaserTrailTypes);
+		}
 
 		if (!IsInvisible) {
 			Fetch_Normal_Image();
@@ -329,6 +391,9 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsHigh);
 	crc(IsSubjectToCliffs);
 	crc(IsSubjectToWalls);
+	if (IsSubjectToGround) {
+		crc(IsSubjectToGround);
+	}
 	crc(IsSubjectToTrenches);
 	crc(IsSubjectToBuildings);
 	crc(IsShadow);
@@ -356,6 +421,22 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(BallisticScatterMin);
 	crc(BallisticScatterMax);
 	crc(RetargetAccuracy);
+	// The Phobos split and airburst keys join the check only when set away from their defaults, so stock data gives the
+	// same value as before. The numbers are the defaults in bullettype.h.
+	if (IsRetargetSelf != true) crc(IsRetargetSelf);
+	if (RetargetSelfProbability != 0.5) crc(RetargetSelfProbability);
+	if (SplitsTargetingDistance != 1280) crc(SplitsTargetingDistance);
+	if (SplitsTargetingDistanceCylindrical != -1) crc(SplitsTargetingDistanceCylindrical);
+	if (SplitsTargetCellRange != 3) crc(SplitsTargetCellRange);
+	if (SplitsAllowRepeatTargets != -1) crc(SplitsAllowRepeatTargets);
+	if (SplitsUseWeaponTargeting != -1) crc(SplitsUseWeaponTargeting);
+	if (AirburstUseCluster != -1) crc(AirburstUseCluster);
+	if (IsAirburstRandomClusters != false) crc(IsAirburstRandomClusters);
+	if (IsAirburstTargetAsSource != false) crc(IsAirburstTargetAsSource);
+	if (AirburstTargetAsSourceSkipHeight != -1) crc(AirburstTargetAsSourceSkipHeight);
+	if (AirburstWeaponApplyFirepowerMult != -1) crc(AirburstWeaponApplyFirepowerMult);
+	if (AirburstWeaponSourceScatterMin != 0) crc(AirburstWeaponSourceScatterMin);
+	if (AirburstWeaponSourceScatterMax != 0) crc(AirburstWeaponSourceScatterMax);
 	crc(SpawnDelay);
 	crc(IsScalable);
 }
@@ -379,6 +460,13 @@ void BulletTypeClass::Post_Load(void)
 /// Lists the members this bullet type carries.
 /// </summary>
 /// <param name="stream">The stream carrying the members.</param>
+// Whether interceptors may shoot at the projectile: its Interceptable, else [CombatDamage] ProjectileInterceptable (Phobos).
+bool BulletTypeClass::Is_Interceptable(void) const
+{
+	return(PhobosRules::Set_Or(Interceptable, Rule->IsProjectileInterceptable));
+}
+
+
 void BulletTypeClass::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
@@ -389,6 +477,7 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHigh);
 	stream.Serialize(IsSubjectToCliffs);
 	stream.Serialize(IsSubjectToWalls);
+	stream.Serialize(IsSubjectToGround);
 	stream.Serialize(IsSubjectToTrenches);
 	stream.Serialize(IsSubjectToBuildings);
 	stream.Serialize(IsVeryHigh);
@@ -414,9 +503,18 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSplits);
 	stream.Serialize(IsAntiVehicle);
 	stream.Serialize(Cluster);
+	stream.Serialize(ClusterScatterMin);
+	stream.Serialize(ClusterScatterMax);
+	stream.Serialize(LaserTrailTypes);
+	stream.Serialize(Interceptable);
+	stream.Serialize(IsInterceptableDeleteOnIntercept);
+	stream.Serialize(InterceptableWeaponOverride);
+	stream.Serialize(IsInterceptArmored);
 	stream.Serialize(AirburstWeapon);
 	stream.Serialize(ShrapnelWeapon);
 	stream.Serialize(ShrapnelCount);
+	stream.Serialize(ShrapnelAffectsGround);
+	stream.Serialize(ShrapnelAffectsBuildings);
 	stream.Serialize(Elasticity);
 	stream.Serialize(Acceleration);
 	stream.Serialize(CourseLockDuration);
@@ -427,10 +525,25 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AttachedSystem);
 	stream.Serialize(ROT);
 	stream.Serialize(RetargetAccuracy);
+	stream.Serialize(IsRetargetSelf);
+	stream.Serialize(RetargetSelfProbability);
+	stream.Serialize(SplitsTargetingDistance);
+	stream.Serialize(SplitsTargetingDistanceCylindrical);
+	stream.Serialize(SplitsTargetCellRange);
+	stream.Serialize(SplitsAllowRepeatTargets);
+	stream.Serialize(SplitsUseWeaponTargeting);
+	stream.Serialize(AirburstUseCluster);
+	stream.Serialize(IsAirburstRandomClusters);
+	stream.Serialize(IsAirburstTargetAsSource);
+	stream.Serialize(AirburstTargetAsSourceSkipHeight);
+	stream.Serialize(AirburstWeaponApplyFirepowerMult);
+	stream.Serialize(AirburstWeaponSourceScatterMin);
+	stream.Serialize(AirburstWeaponSourceScatterMax);
 	stream.Serialize(Arming);
 	stream.Serialize(AnimLow);
 	stream.Serialize(AnimHigh);
 	stream.Serialize(AnimRate);
+	stream.Serialize(AnimLength);
 	stream.Serialize(Tumble);
 	stream.Serialize(AirburstSpread);
 	stream.Serialize(AroundTarget);

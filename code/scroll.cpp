@@ -609,7 +609,9 @@ void ScrollClass::Scroll_AI(void)
 				HoverObject = NULL;
 			} else if (Point_Over_Map(mouse) && Resolve_Point(point, cell, coord, object, fog, shadow)) {
 				HoverObject = object;
-				Map.Mouse_Left_Up(cell, shadow, object, What_Action(cell, object, true));
+				if (!Map.Planning_Node_Hover(point)) {
+					Map.Mouse_Left_Up(cell, shadow, object, What_Action(cell, object, true));
+				}
 			} else {
 				HoverObject = NULL;
 				if (Map_Under_Hud() && !Point_Over_Map(mouse)) {
@@ -700,7 +702,8 @@ void ScrollClass::Handle_Window_Event(WindowEvent const & event)
 
 			point = Screen_To_View_Point(Point2D(event.X, event.Y));
 
-			if (Resolve_Point(point, cell, coord, object, fog, shadow)) {
+			// A press on a planned order's node in planning mode is taken by the planning code and starts no click or band.
+			if (Resolve_Point(point, cell, coord, object, fog, shadow) && !Map.Planning_Node_Press(point)) {
 				Map.Mouse_Left_Up(cell, shadow, object, What_Action(cell, object, true));
 				Map.Mouse_Left_Press(point);
 				Main_Window_Capture_Mouse(true);
@@ -709,17 +712,21 @@ void ScrollClass::Handle_Window_Event(WindowEvent const & event)
 		}
 
 	} else if (release && event.Button == WINDOW_BUTTON_LEFT) {
-		if (IsMouseDown == true) {
-
-			point = Screen_To_View_Point(Point2D(event.X, event.Y));
+		point = Screen_To_View_Point(Point2D(event.X, event.Y));
+		if (Map.Planning_Node_Release(point)) {
+			// The press was on a node, so the release closes a loop or does nothing.
+		} else if (IsMouseDown == true) {
 
 			// With the map under the interface, a release over the command bar, the panel or the floating classic sidebar or
 			// strip orders nothing and places nothing, except that a rubber band in progress still finishes, and it skips the
-			// objects under them.
+			// objects under them. Such a band gives no order, even when it holds no object.
 			bool const over_hud = Map_Under_Hud() && !Point_Over_Map(Point2D(event.X, event.Y));
-			if (!over_hud || (IsRubberBand && Map.PendingObjectPtr == NULL)) {
+			if (!over_hud) {
 				Resolve_Point(point, cell, coord, object, fog, shadow);
 				Map.Mouse_Left_Release(coord, cell, object, What_Action(cell, object, false));
+			} else if (IsRubberBand && Map.PendingObjectPtr == NULL) {
+				Resolve_Point(point, cell, coord, object, fog, shadow);
+				Map.Mouse_Left_Release(coord, cell, NULL, ACTION_NONE);
 			} else {
 				IsTentative = false;
 			}

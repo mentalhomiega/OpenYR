@@ -1,0 +1,52 @@
+; The modern sidebar's support powers tab, the fifth tab, which holds the superweapons and support powers that the defense tab holds otherwise.
+; The player owns a base with a pillbox (a defense cameo) and is granted six superweapons and support powers with cameos (supercameo). Each case ends with a supertab line:
+; "wanted" is whether the tab is on, "visible" whether its button is drawn, "holds tab" the tab that lists the superweapons, "shown" the tab on screen,
+; and a column line lists the superweapons of that tab and how many other cameos it holds.
+; Expected:
+;   case 1, default option (on), nothing forced: wanted 1, the superweapons in column 4 and the pillbox alone in column 1. After the
+;     SupportPowersTab command, shown 4, and a windowshot of the tab; after DefenseTab, shown 1, and a windowshot of the defense tab.
+;   case 2, option off: wanted 0, the superweapons back in column 1 beside the pillbox, column 4 empty, and the tab shown is 1 even though tab 4 was shown.
+;   case 3, option off, uimd.ini says yes: wanted 1, the superweapons in column 4 again.
+;   case 4, option on, uimd.ini says no: wanted 0.
+;   case 5, uimd.ini says no, the rules say yes: wanted 1, because the rules win over uimd.ini.
+;   case 6, the rules value set to auto, uimd.ini still no: wanted 0. Then uimd.ini set to auto with the option on: wanted 1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/sidebar-support-tab.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST +(supertab|supportpowerstab|tab shown|frame \d+: log)|Exception"
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAPILL 50 46
+30 supercameo IronCurtainSpecial
+31 supercameo ChronoSphereSpecial
+32 supercameo NukeSpecial
+33 supercameo LightningStormSpecial
+34 supercameo ParaDropSpecial
+35 supercameo SpyPlaneSpecial
+60 log case 1: option on, nothing forced
+61 supertab
+62 command SupportPowersTab
+64 supertab
+65 windowshot sidebar-support-tab-modern
+66 command DefenseTab
+68 supertab
+69 windowshot sidebar-defense-tab-modern
+70 command SupportPowersTab
+72 log case 2: option off
+73 supportpowerstab 0
+75 supertab
+76 log case 3: option off, uimd.ini says yes
+77 uimd sidebar-support-tab-yes-uimd.ini
+79 supertab
+80 log case 4: option on, uimd.ini says no
+81 supportpowerstab 1
+82 uimd sidebar-support-tab-no-uimd.ini
+84 supertab
+85 log case 5: uimd.ini says no, the rules say yes
+86 rules sidebar-support-tab-yes-rules.ini
+88 supertab
+89 log case 6: the rules value set to auto, uimd.ini still says no
+90 rules sidebar-support-tab-auto-rules.ini
+92 supertab
+93 log case 7: uimd.ini set to auto, the option on
+94 uimd sidebar-support-tab-auto-uimd.ini
+96 supertab
+100 quit

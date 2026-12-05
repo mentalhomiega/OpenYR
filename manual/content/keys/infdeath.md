@@ -45,7 +45,7 @@ These deaths ignore the warhead's value:
 A cyborg killed by forced damage is removed at once, whatever the value. With `1` or `2` its death sequence starts, but the body disappears in the same game frame.
 
 :::caution[The electrocution animation is fixed to a slot]
-`InfDeath=5` does not name its animation. It plays the second animation in the [`[Animations]` list](/formats/rules-registries/), which is `ELECTRO` in the shipped rules. Inserting, removing or reordering entries ahead of that position changes what an electrocuted soldier leaves behind.
+`InfDeath=5` plays the animation [`InfantryElectrocuted`](/keys/infantryelectrocuted/) names. Without it, it plays the second animation in the [`[Animations]` list](/formats/rules-registries/), which is `ELECTRO` in the shipped rules; under Ares rules an animation named `ELECTRO` is looked for first. Inserting, removing or reordering entries ahead of that position changes what an electrocuted soldier leaves behind.
 :::
 
 :::caution[A burning soldier uses the viewer's colors]

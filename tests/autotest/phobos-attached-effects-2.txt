@@ -1,0 +1,22 @@
+; Phobos attached effects, phase 2. The overlay phobos-attached-effects-2.ini gives the player's Rhino tank a cannon
+; that needs the Rhino's own TestReady effect (AttachEffect.RequiredTypes with CheckOnFirer=yes), which it gets
+; 150 frames after it arrives (AttachEffect.InitialDelays=150). The enemy Grizzly tank keeps TestMirror on itself,
+; which reflects 1 point of each hit (ReflectDamage.Override=1) with a 45-frame ReflectDamage.Delay, and its type
+; sets off RevengeWeapon=TestPop on whatever destroys it. The cannon deals 60 a shot every 30 frames.
+; Expected:
+;   frames 60 to about 190: no "fire frame" line for HTNK, though it is ordered to attack at frame 60.
+;   from about frame 190: "fire frame ... HTNK weapon TestReqCannon" lines every 30 frames until the Grizzly dies.
+;   a "reflect damage 1 ... from MTNK to HTNK" line for the first hit and then for every other hit, since the
+;              delay outlasts one reload; the hit that destroys the Grizzly can reflect too.
+;   one "revenge weapon TestPop of MTNK on HTNK" line when the Grizzly is destroyed.
+; Without the overlay none of these lines appears for TestReqCannon, and no reflect or revenge line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-attached-effects-2.txt -Seconds 90 -Filter "AUTOTEST fire frame|AUTOTEST +reflect damage|AUTOTEST +revenge weapon|Exception"
+10 rules phobos-attached-effects-2.ini
+20 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 30
+42 enemy MTNK 66 30
+60 forceattack HTNK 66 30
+220 forceattack HTNK 66 30
+600 quit

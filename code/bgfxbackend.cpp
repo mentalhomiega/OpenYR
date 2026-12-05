@@ -940,7 +940,7 @@ static bool Upload_Keyed_Mask(void const * pixels, int pitch, unsigned char cons
 		if (listed && _KeyedMaskDiff.Is_Valid() && _KeyedMaskLitKnown && (int)_KeyedMaskLit.size() == _FrameHeight) {
 			_KeyedMaskRows.resize((size_t)_FrameHeight);
 			for (int y = 0; y < _FrameHeight; y++) {
-				_KeyedMaskRows[y] = (lit[y] | _KeyedMaskLit[y]) != 0;
+				_KeyedMaskRows[y] = (lit[y] | _KeyedMaskLit[y]) != 0 ? TILE_ROW_ALL : 0;
 			}
 			rows = _KeyedMaskRows.data();
 		}
@@ -1195,6 +1195,30 @@ static void Start_Capture(void)
 	_ReadbackFrame = bgfx::readTexture(_ReadbackTexture, _ReadbackPixels.data());
 	_ReadbackPending = true;
 	_ShotRequested = false;
+}
+
+
+static bool _ViewTimes = false;
+
+static void Add_Map_View_Times(bgfx::Stats const & stats)
+{
+	if (stats.gpuTimerFreq <= 0) {
+		return;
+	}
+	for (int i = 0; i < stats.numViews; i++) {
+		bgfx::ViewStats const & view = stats.viewStats[i];
+		if (view.gpuTimeEnd <= view.gpuTimeBegin) {
+			continue;
+		}
+		double const milliseconds = (double)(view.gpuTimeEnd - view.gpuTimeBegin) * 1000.0 / (double)stats.gpuTimerFreq;
+		if (view.view == VIEW_MAPSHADOW) {
+			Perf_Add_Time(PERF_GPU_MAP_SHADOW, milliseconds);
+		} else if (view.view >= VIEW_MAPDRAW && view.view <= VIEW_MAPWAVE_LAST) {
+			Perf_Add_Time(PERF_GPU_MAP_DRAW, milliseconds);
+		} else if (view.view == VIEW_MAPPLANE || view.view == VIEW_MAPMASK) {
+			Perf_Add_Time(PERF_GPU_MAP_MASK, milliseconds);
+		}
+	}
 }
 
 
@@ -1979,6 +2003,12 @@ void Backend_End_Frame(void)
 		if (stats->gpuTimerFreq > 0 && stats->gpuTimeEnd > stats->gpuTimeBegin) {
 			Perf_Add_Time(PERF_PRESENT_GPU_TIME, (double)(stats->gpuTimeEnd - stats->gpuTimeBegin) * 1000.0 / (double)stats->gpuTimerFreq);
 		}
+		Add_Map_View_Times(*stats);
+	}
+	// bgfx times each view only with its profiler on, which the Perf lines' map pass rows need.
+	if (_ViewTimes != Perf_Enabled) {
+		_ViewTimes = Perf_Enabled;
+		bgfx::setDebug(_ViewTimes ? BGFX_DEBUG_PROFILER : BGFX_DEBUG_NONE);
 	}
 }
 

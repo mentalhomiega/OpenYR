@@ -30,6 +30,9 @@ constexpr std::size_t ZipEndBytes = 22;
 constexpr std::size_t ZipCentralBytes = 46;
 constexpr std::size_t ZipLocalBytes = 30;
 
+// The largest file a zip may hold. A deflated entry names its size beforehand, which must not be taken at its word.
+constexpr std::size_t MaxEntryBytes = 256u << 20;
+
 
 std::uint32_t U16(std::string const & bytes, std::size_t at)
 {
@@ -161,7 +164,7 @@ bool Load_Folder_Payload(std::wstring const & folder, std::vector<PayloadFileTyp
 }
 
 
-bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> & files, std::wstring & error)
+bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> & files, std::wstring & error, InflateType const & inflate)
 {
 	files.clear();
 
@@ -193,6 +196,7 @@ bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> 
 
 		std::uint32_t const method = U16(archive, at + 10);
 		std::uint32_t const crc = U32(archive, at + 16);
+		std::size_t const packed = U32(archive, at + 20);
 		std::size_t const size = U32(archive, at + 24);
 		std::size_t const name_length = U16(archive, at + 28);
 		std::size_t const extra_length = U16(archive, at + 30);
@@ -211,8 +215,12 @@ bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> 
 			continue;
 		}
 
-		if (method != 0) {
+		if (method != 0 && !(method == 8 && inflate)) {
 			return(Zip_Failed(error, L"an entry is compressed; the setup reads stored entries only"));
+		}
+
+		if (size > MaxEntryBytes || (method == 0 && packed != size)) {
+			return(Zip_Failed(error, L"an entry's size is not valid"));
 		}
 
 		if (local > archive.size() || ZipLocalBytes > archive.size() - local || U32(archive, local) != ZipLocalSignature) {
@@ -220,11 +228,18 @@ bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> 
 		}
 
 		std::size_t const data = local + ZipLocalBytes + U16(archive, local + 26) + U16(archive, local + 28);
-		if (data > archive.size() || size > archive.size() - data) {
+		if (data > archive.size() || packed > archive.size() - data) {
 			return(Zip_Failed(error, L"an entry's data lies outside the archive"));
 		}
 
-		if (Crc32(archive, data, size) != crc) {
+		std::string content;
+		if (method == 0) {
+			content = archive.substr(data, size);
+		} else if (!inflate(archive.data() + data, packed, size, content) || content.size() != size) {
+			return(Zip_Failed(error, L"an entry's compressed data is damaged"));
+		}
+
+		if (Crc32(content, 0, content.size()) != crc) {
 			return(Zip_Failed(error, L"an entry fails its checksum"));
 		}
 
@@ -236,7 +251,7 @@ bool Load_Zip_Payload(std::string const & archive, std::vector<PayloadFileType> 
 
 		PayloadFileType file;
 		file.Name = clean;
-		file.Data = archive.substr(data, size);
+		file.Data = std::move(content);
 		files.push_back(std::move(file));
 	}
 

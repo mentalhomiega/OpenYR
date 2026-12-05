@@ -65,6 +65,7 @@ void AmbientSoundTable::Attach(ObjectClass * object, VocType voc)
 	Entries[slot].Voc = voc;
 	Entries[slot].Handle.Clear();
 	Entries[slot].Started = false;
+	Entries[slot].Retry.Reset();
 }
 
 
@@ -81,6 +82,7 @@ void AmbientSoundTable::Detach(ObjectClass const * object)
 	Entries[slot].Voc = VOC_NONE;
 	Entries[slot].Handle.Clear();
 	Entries[slot].Started = false;
+	Entries[slot].Retry.Reset();
 }
 
 
@@ -106,7 +108,7 @@ void AmbientSoundTable::AI(void)
 			continue;
 		}
 		// A sound that is not a loop starts again each time it ends, as VocClass::PlayAt (0x7509E0) does every frame.
-		Play_If_In_Range(entry.Voc, entry.Object->Center_Coord(), &entry.Handle, !entry.Started || !Voc_Never_Ends(entry.Voc));
+		entry.Retry.Play(entry.Voc, entry.Object->Center_Coord(), &entry.Handle, !entry.Started || !Voc_Never_Ends(entry.Voc));
 		entry.Started = true;
 	}
 }
@@ -122,6 +124,7 @@ void AmbientSoundTable::Clear(void)
 		Entries[i].Voc = VOC_NONE;
 		Entries[i].Handle.Clear();
 		Entries[i].Started = false;
+	Entries[i].Retry.Reset();
 	}
 }
 

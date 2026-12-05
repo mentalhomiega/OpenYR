@@ -1,0 +1,14 @@
+; Harvester.ShortScan (Ares) for slaves, with the overlay ares-harvester-shortscan.ini, on XMP29U2. A Slave Miner structure
+; (YAREFN) is placed beside the ore at 62,38, as in slave-release-placed.txt, and lets its slaves out.
+; Expected: the "slaves" lines (sampleslaves 1) show each released node go to status 1 (scanning) and straight back home, never
+; to moving: a slave's scan of 0 cells finds ore only on its own cell. Without the overlay the slaves scan [General]
+; SlaveMinerSlaveScan (14 cells) and walk out to the ore.
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-harvester-shortscan.txt -Country 9 -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST slaves|AUTOTEST own|Slave: |Exception"
+5 rules ares-harvester-shortscan.ini
+10 command CenterBase
+20 command DebugInfiniteMoney
+21 reveal
+30 view 62 38
+40 sampleslaves 1
+41 own YAREFN 61 39
+150 quit

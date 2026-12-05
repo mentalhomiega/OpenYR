@@ -86,8 +86,12 @@ class AircraftClass : public FootClass, public IFlyControl
 
 		virtual bool Commence(void) override;
 		virtual bool Ready_To_Commence(void) override;
+		virtual void Assign_Mission(MissionType mission) override;
+		virtual void Set_Mission(MissionType mission) override;
+		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
 
 		virtual int Do_MISSION_ATTACK(void) override;
+		virtual AbstractClass * Greatest_Threat(ThreatType threat, Coord const & coord, bool onlyenemy) const override;
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual int Do_MISSION_HUNT(void) override;
 		virtual int Do_MISSION_RETREAT(void) override;
@@ -113,16 +117,29 @@ class AircraftClass : public FootClass, public IFlyControl
 		virtual DirType Turret_Facing(void) const override;
 		virtual MoveType Can_Enter_Cell(CellClass const * cell, FacingType facing = FACING_NONE, int cell_height = -1, CellClass const * = 0, bool = true) const override;
 		virtual ObjectTypeClass const * Class_Of(void) const override;
+		bool Convert_To(AircraftTypeClass const * type);
 		virtual char const * Full_Name(void) const override;
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const override;
+		bool Can_Tote(UnitClass const * unit) const;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		virtual FacingType Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) const override;
 		AbstractClass * Good_Fire_Location(AbstractClass * target) const;
 		bool Cell_Seems_Ok(Cell const & cell, bool landing=false) const;
 		bool Waypoint_Reached(void) const;
 		Dir256 Pose_Dir(void) const;
+		int Turning_Radius(void) const;
+		bool Is_Heading_To_Dock(void) const;
+		Coord Rear_Approach_Point(Coord const & destination);
+		bool Smooth_Moving_Arrived(void) const;
+		bool Circle_Without_Dock(void);
+		void Update_Without_Dock(void);
+		bool Extended_Guard(void);
+		bool Extended_Area_Guard(void);
+		void Hover_Over(Coord const & center);
 		AbstractClass * Good_LZ(void) const;
 		BuildingClass * Find_Dock_Building(void);
+		TechnoClass * Airstrike_Caller(void) const;
+		bool Refuses_Mission(MissionType mission) const;
 
 		/*
 		 * Whether the aircraft has limited ammunition and a weapon, so that it rearms at a dock.

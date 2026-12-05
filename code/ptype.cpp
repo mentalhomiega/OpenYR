@@ -11,6 +11,7 @@
 
 #include "ptype.h"
 
+#include "_rules.h"
 #include "ccini.h"
 #include "findmake.h"
 #include "globals.h"
@@ -121,6 +122,9 @@ bool ParticleTypeClass::Read_INI(CCINIClass const & ini)
 		IsNormalized = ini.Get_Bool(IniName, "Normalized", IsNormalized);
 		if (ini.Is_Present(IniName, "Palette")) {
 			PaletteName = ini.Get_String(IniName, "Palette");
+		} else if (PaletteName.empty() && ArtINI.Is_Present(Graphic_Name(), "CustomPalette")) {
+			// The picture of a particle is drawn with the CustomPalette its art section names, as a mod sets it up for the same picture shown as an animation.
+			PaletteName = ArtINI.Get_String(Graphic_Name(), "CustomPalette");
 		}
 		ColorSpeed = ini.Get_Float(IniName, "ColorSpeed", ColorSpeed);
 

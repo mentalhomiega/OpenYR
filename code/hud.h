@@ -63,11 +63,13 @@ struct HudLayout {
 	Rect Credits;
 	Rect PowerReadout;
 	Rect Power;			// The power bar, beside the tabs.
-	Rect Tabs;			// The category tabs, one above the other.
+	Rect Tabs;			// The category tabs, one above the other, or side by side above the grid while TabsAcross.
 	Rect Grid;			// The cameo slots.
 	Rect Arrows;		// The cameo scroll buttons, directly under the grid.
 	Rect Parts[HUD_PANEL_PARTS];		// The parts HudSeparateParts lets the player move, in the order of Hud_Panel_Parts.
 	int Rows;			// The cameo rows the grid shows.
+	bool TabsAcross;	// Are the tabs in a row above the grid because a column of them would not fit beside it?
+	int TabGap;			// The gap between neighbouring tabs: HUD_TAB_GAP, less when the column is short.
 };
 
 enum HudEnums {
@@ -75,6 +77,8 @@ enum HudEnums {
 	HUD_MARGIN=6,
 	HUD_GRID_COLUMNS=3,
 	HUD_TAB_WIDTH=28,
+	HUD_TAB_GAP=4,			// The gap between neighbouring tabs.
+	HUD_TAB_MIN_GAP=2,		// The least gap a column of tabs closes up to before they stand in a row instead.
 	HUD_MIN_ROWS=1,			// The fewest cameo rows the Sidebar rows setting can ask for.
 	HUD_DEFAULT_ROWS=4,		// The Sidebar rows setting's default, as OpenRA's sidebar shows.
 	HUD_ARROWS_HEIGHT=26,	// The scroll arrows' row, with the gap above it.
@@ -166,6 +170,10 @@ Rect Hud_Tooltip_Shown_Rect(unsigned id, Rect const & laid);
 // clicked. Hud_Take_Pressed_Button returns the gadget's id once, or zero when none is queued.
 void Hud_Press_Button(unsigned id);
 unsigned Hud_Take_Pressed_Button(void);
+
+// The screen column text at the top of the view must stay left of while the build panel floats over it: the stock right
+// edge given, or the panel's left edge less a margin when that is further left.
+int Hud_Text_Right(int stock_right);
 
 // Lays the build panel out again after its row count changes, at once rather than on the next frame.
 void Modern_Panel_Rows_Changed(void);

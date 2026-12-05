@@ -1,0 +1,22 @@
+; HarvesterScanAfterUnload (Phobos) sends a harvester that has unloaded to the nearest ore instead of back to the ore it
+; last mined. On Potomac the player's refinery stands at 91,46 on the east bank, the west bank's ore is around 67,39 and
+; the east bank's ore field around 96,56 is nearer the refinery. An empty War Miner starts on the west ore, fills up
+; there, crosses the north bridge to unload, and then picks where to go next. The overlay phobos-harvester-rescan.ini
+; sets [General] HarvesterScanAfterUnload=yes.
+; Expected: once the miner has unloaded, its where lines show it heading to the east ore (destination near 96,56) and
+; mining there. Without the key it drives back over the bridge to the west ore it last mined.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-harvester-rescan.txt -Map Potomac.mmx -Seconds 300 -Filter "AUTOTEST +where|Exception"
+10 rules phobos-harvester-rescan.ini
+30 reveal
+31 view 80 46
+40 own GAREFN 91 46
+41 own HARV 67 40
+200 where HARV
+600 where HARV
+1000 where HARV
+1400 where HARV
+1800 where HARV
+2200 where HARV
+2600 where HARV
+3000 where HARV
+3001 quit

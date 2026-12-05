@@ -70,6 +70,9 @@ struct AssetType
 {
 	std::wstring Name;
 	std::wstring Url;
+
+	// The size in bytes the release gives, or zero when it gives none.
+	std::uint64_t Size = 0;
 };
 
 struct ReleaseType
@@ -86,6 +89,14 @@ bool Parse_Release(std::string const & json, ReleaseType & release, std::wstring
 // The release's OpenYR-<tag>-Setup.exe and its .sha256. Both must be present.
 bool Choose_Release_Assets(ReleaseType const & release, AssetType & setup, AssetType & checksum, std::wstring & error);
 
+// The names of a release's file list and of its patch for an installed build. The patch holds only the
+// files that differ from that build. See docs/LAUNCHER.md.
+std::wstring Files_Asset_Name(std::wstring const & tag);
+std::wstring Patch_Asset_Name(std::wstring const & tag, std::wstring const & installed);
+
+// "3.1 MB", "820 KB" or "12 bytes", for a download the player is asked to accept.
+std::wstring Download_Size_Text(std::uint64_t bytes);
+
 // The SHA-256 digest a checksum file holds, in lower-case hex. The file is one hex digest, optionally
 // followed by a space and a file name, as sha256sum writes it. A second line with text, a control
 // character other than tab and line ends, or a token that is not 64 hex digits makes it false.
@@ -100,18 +111,31 @@ struct UpdateType
 	AssetType Setup;
 	AssetType Checksum;
 
+	// The release's file list and its patch from the installed build, when both are present and the
+	// patch is small enough (see DefaultPatchMaxPercent). The update then tries the patch before the setup.
+	bool UsePatch = false;
+	AssetType Files;
+	AssetType Patch;
+
+	// What the player downloads if all goes as planned: the patch or the setup. Zero when the feed gives no size.
+	std::uint64_t DownloadBytes = 0;
+
 	// Why an update is or is not offered, for the log.
 	std::wstring Reason;
 };
 
+// A patch is used only when its size is at most this percent of the setup's. [Update] PatchMaxPercent=
+// changes it; 0 turns patches off. A feed that gives no sizes does not limit the patch.
+inline constexpr unsigned DefaultPatchMaxPercent = 80;
+
 // Compares the installed build (beta number) with the release. An update is offered only for a newer
 // beta that has both assets. A build that is not a beta name is never offered over.
-UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release);
+UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release, unsigned patch_max_percent = DefaultPatchMaxPercent);
 
 // Reads a feed's text and decides, for the installed build, whether to offer its release. Offer is false
 // with the reason in Reason when the feed does not parse, names nothing newer, or names assets its kind
 // of feed may not use (see Asset_Sources_Allowed).
-UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body);
+UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent = DefaultPatchMaxPercent);
 
 // Where a feed or download comes from: an https:// URL, an absolute local path, or something refused.
 enum class SourceType { Https, LocalFile, Refused };
@@ -149,6 +173,9 @@ struct ConfigType
 
 	// Whether the launcher asks about an update itself. By default the game offers it on its title menus.
 	bool AskInLauncher = false;
+
+	// See DefaultPatchMaxPercent.
+	unsigned PatchMaxPercent = DefaultPatchMaxPercent;
 };
 
 // Reads OPENTS.INI text. A missing key takes its default; UserDirectory is returned as the setup writes it.

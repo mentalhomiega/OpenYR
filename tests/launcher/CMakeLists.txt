@@ -21,6 +21,20 @@ opents_add_test(LauncherModsTests
     LIBRARIES OpenYRLauncherCore advapi32 shell32
 )
 
+opents_add_test(LauncherPatchTests
+    NAME launcherpatch
+    SOURCES launcher_patch_tests.cpp
+    INCLUDES "${CMAKE_SOURCE_DIR}/tools/common"
+    LIBRARIES OpenYRLauncherPatch advapi32 shell32 ole32 uuid
+)
+
+opents_add_test(LauncherContentTests
+    NAME launchercontent
+    SOURCES launcher_content_tests.cpp
+    INCLUDES "${CMAKE_SOURCE_DIR}/tools/common"
+    LIBRARIES OpenYRLauncherContent advapi32 shell32 ole32 uuid
+)
+
 add_dependencies(LauncherTests OpenYRLauncher OpenYRSetup)
 
 add_test(NAME launcher_e2e
@@ -28,4 +42,10 @@ add_test(NAME launcher_e2e
         -File "${CMAKE_CURRENT_SOURCE_DIR}/launcher_e2e.ps1"
         -Launcher "$<TARGET_FILE:OpenYRLauncher>"
         -Setup "$<TARGET_FILE:OpenYRSetup>"
+)
+
+add_test(NAME launcher_content_e2e
+    COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+        -File "${CMAKE_CURRENT_SOURCE_DIR}/launcher_content_e2e.ps1"
+        -Launcher "$<TARGET_FILE:OpenYRLauncher>"
 )

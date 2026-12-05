@@ -46,6 +46,31 @@ class BitFontData
 };
 
 
+// Calls each(start, end) for every run of set pixels in columns first to last - 1 of one glyph row,
+// whose bits run most significant first. A run ends at an unset pixel or at last.
+template<class F>
+inline void For_Each_Glyph_Run(unsigned char const * bits, int first, int last, F each)
+{
+	auto const is_set = [bits](int column) {return((bits[column >> 3] & (0x80 >> (column & 7))) != 0);};
+	int column = first;
+	while (column < last) {
+		if ((column & 7) == 0 && bits[column >> 3] == 0) {
+			column += 8;
+			continue;
+		}
+		if (!is_set(column)) {
+			column++;
+			continue;
+		}
+		int const start = column;
+		while (column < last && is_set(column)) {
+			column++;
+		}
+		each(start, column);
+	}
+}
+
+
 /*
 **	Draws text with a Yuri's Revenge Unicode font. Set bits take the remap table's foreground
 **	colour (index 1); a shadow colour at index 2 is drawn one pixel down and right first.

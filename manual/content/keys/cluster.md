@@ -9,7 +9,7 @@ when_omitted:
 
 [`Splits`](/keys/splits/) decides which of the two the value counts. An [`Airburst=yes`](/keys/airburst/) projectile that does not write `Splits=yes` ignores it.
 
-An ordinary projectile detonates this many times, and each blast deals the projectile's full damage around its point. The first blast lands at the point of impact. Each later blast lands one to two cells from that point in a random direction, with the distance drawn again for every blast. Only the first blast therefore strikes the point of impact at full strength.
+An ordinary projectile detonates this many times, and each blast deals the projectile's full damage around its point. The first blast lands at the point of impact. Each later blast lands one to two cells from that point in a random direction, or between [`ClusterScatter.Min`](/keys/clusterscatter.min/) and [`ClusterScatter.Max`](/keys/clusterscatter.max/), with the distance drawn again for every blast. Only the first blast therefore strikes the point of impact at full strength.
 
 A splitting projectile detonates once and then releases this many bomblets of its [`AirburstWeapon`](/keys/airburstweapon/). [`RetargetAccuracy`](/keys/retargetaccuracy/) decides what each bomblet aims at. [Clusters and splitting](/systems/projectile-flight/#clusters-and-splitting) gives the order of the split.
 

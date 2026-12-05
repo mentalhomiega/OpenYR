@@ -60,6 +60,7 @@ bool All_Selected_Can_Attack_Move(void);
 #include "matrix3d.h"
 #include "point.h"
 #include "radio.h"
+#include "shield.h"
 #include "stage.h"
 #include "stbuffer.h"
 #include "storage.h"
@@ -253,6 +254,15 @@ class TechnoClass :	public RadioClass,
 		// The Ares AttachEffect instances on this object.
 		AttachedEffectsClass AttachedEffects;
 
+		// The Phobos shield on this object, empty unless its type has a ShieldType.
+		ShieldClass Shield;
+
+		// The countdown to erasing the next passenger, for a type with PassengerDeletion.* keys (Phobos).
+		PassengerDeletionTimer PassengerDeletion;
+
+		// The object's Phobos laser trails. Draw-only; not saved.
+		LaserTrailsClass LaserTrails;
+
 		// The vehicle this object holds with a locomotor warhead, the object holding this one, whether
 		// this one is being held, whether it was let go and may hand its locomotor back on landing
 		// (IsLetGoByLocomotor, 0x6AE), and whether it is falling after a let go in the air (IsCrashing, 0x425).
@@ -283,11 +293,18 @@ class TechnoClass :	public RadioClass,
 		// The frame this object can call its next airstrike, and the planes of the strike still out.
 		int AirstrikeReadyFrame;
 		std::vector<AircraftClass *> AirstrikePlanes;
+		// False while every AirstrikePlanes list is empty: a plane added to one and a load set it, a cleared scenario resets it.
+		static bool AirstrikesExist;
 		void Call_Airstrike(AbstractClass * target);
 		void Retire_Airstrike_Planes(void);
 		void Abort_Airstrike(bool owner_lost);
 		virtual void Detach_All(bool all=true) override;
 		void Start_Airstrike_Recharge(void);
+		bool Is_Airstrike_Recharging_For(AbstractClass const * target) const;
+		bool Shows_Airstrike_Recharge_Line(void) const;
+
+		// The object the last airstrike was called or redirected onto, until this object changes its target (AirstrikeClass +0x50).
+		TechnoClass * AirstrikeTarget;
 
 		// The airstrike designator that marks this structure, and the structure this object's airstrike marked (both NULL when none).
 		TechnoClass * AirstrikeMarkedBy;
@@ -304,6 +321,8 @@ class TechnoClass :	public RadioClass,
 		TechnoClass * DrainTarget;
 		TechnoClass * DrainingMe;
 		AnimClass * DrainAnim;
+		// False while no object can have a DrainingMe: Start_Drain and a load set it, a cleared scenario resets it.
+		static bool DrainsExist;
 		void Start_Drain(TechnoClass * target);
 		void Stop_Drain(void);
 
@@ -352,12 +371,17 @@ class TechnoClass :	public RadioClass,
 		// The soldier and house this object looks like to houses that are not its owner's allies.
 		InfantryTypeClass const * DisguiseType;
 		HouseClass * DisguiseHouse;
+		// A RemoveDisguise warhead (Phobos) has taken a PermaDisguise object's disguise, which then does not come back.
+		bool IsPermaDisguiseRemoved;
 
 		// The Ivan bomb on this object: who planted it, for which house, and when it goes off (BombDetonateFrame is -1 with no bomb).
 		TechnoClass * BombOwner;
 		HouseClass * BombHouse;
 		int BombPlantFrame;
 		int BombDetonateFrame;
+
+		// A death bomb has no timer: it goes off when this object dies or the planter's house sets it off (Ares IvanBomb.DeathBomb).
+		bool IsDeathBomb;
 
 		// The weapon that planted the bomb, whose IvanBomb keys it follows. NULL for a bomb that follows the rules' settings alone.
 		WeaponTypeClass const * BombWeapon;
@@ -512,6 +536,9 @@ class TechnoClass :	public RadioClass,
 		 */
 		InfantryType EnteredByInfType;
 
+		// The pilots that vehicle thieves have killed inside this object, which no longer try to escape it, or -1 for all of them (Ares VehicleThief.KillPilots).
+		int PilotsKilled;
+
 		/*
 		**	This is a count of the # of loads of the various minerals that the
 		**	unit has harvested.
@@ -565,6 +592,13 @@ class TechnoClass :	public RadioClass,
 		 */
 		bool IsBurstResetPending;
 		CDTimerClass<FrameTimerClass> BurstResetTimer;
+
+		// AutoDeath (Phobos): the frame AutoDeath.AfterDelay runs out, or -1 before its count starts; whether an owner
+		// change has marked the object to die on its next check; and whether it has been on the map, so that it is still
+		// checked as a passenger.
+		int AutoDeathFrame;
+		bool IsAutoDeathPending;
+		bool IsAutoDeathTracked;
 
 		/*
 		 * This is the countdown that keeps the targeting laser drawn from this object to
@@ -800,6 +834,7 @@ class TechnoClass :	public RadioClass,
 		virtual bool Is_Ready_To_Move(void) const;
 		virtual bool Is_Ready_To_Cloak(void) const;
 		virtual bool Should_Uncloak(void) const;
+		bool Is_Self_Cloak_Blocked(void) const;
 		bool Is_Cloak_Suppressed(void) const;
 		virtual DirType Turret_Facing(void) const;
 		virtual bool Is_Weapon_Equipped(void) const;
@@ -837,10 +872,18 @@ class TechnoClass :	public RadioClass,
 		int Bomb_Delay(void) const;
 		bool Can_Detonate_Bomb(void) const;
 		bool Is_Disguised_To_Player(void) const;
+		void Clear_Disguise(void);
 		bool Looks_Friendly_To(HouseClass const * viewer) const;
 		bool Is_Bomb_Visible(void) const;
 		void Fire_Death_Weapon(void);
+		// Sets off the weapon's projectile at this object's centre, with this object as the firer.
+		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage);
+		// The same with another firer, or with none and the house the blast is credited to.
+		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house);
+		// The armor a warhead meets when it is aimed at this object: an active Phobos shield's unless the warhead penetrates it.
+		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;
+		void Kill_All_In(CargoClass & cargo, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
 		void Gattling_Rate_Up(int frames);
@@ -865,6 +908,10 @@ class TechnoClass :	public RadioClass,
 		virtual Cell Find_Exit_Cell(TechnoClass const * techno) const;
 		virtual Coord Turret_Coord(int which=0, TPoint3D<int> base=TPoint3D<int>(0, 0, 0)) const;
 		TPoint3D<int> Weapon_FLH(int which) const;
+		void Raise_Combat_Alert(WarheadTypeClass const * warhead, TechnoClass const * source, HouseClass const * sourcehouse);
+		bool Is_Line_Below_Ground(Coord const & source, AbstractClass const * target, WeaponTypeClass const * weapon) const;
+		Coord FLH_Coord(TPoint3D<int> flh, bool on_turret) const;
+		void Interceptor_AI(void);
 		int Passenger_Seat(FootClass const * passenger) const;
 		virtual FacingType Desired_Load_Dir(ObjectClass * , Cell & moveto) const;
 		virtual DirType Fire_Direction(void) const;
@@ -880,6 +927,9 @@ class TechnoClass :	public RadioClass,
 
 		virtual bool Is_Radar_Visible(DetectedType & detected) const;
 		virtual bool Is_Sensed_By_Player(void) const;
+
+		// DrainMoneyDisplay (Phobos): shows credits a drainer took from this structure over the drainer and, as its type says, over this.
+		void Show_Drain_Money(int amount) const;
 		virtual bool Is_Sensed_By_House(HouseClass const * house) const;
 		virtual bool Is_Renovator(void) const;
 		virtual void Advance_Waypoint_Path(void);
@@ -924,6 +974,14 @@ class TechnoClass :	public RadioClass,
 		void Order_Voice(MissionType mission, AbstractClass * target);
 		virtual VocType Deploy_Voice(void) const;
 		bool Can_Attack_Move(void) const;
+		MissionType Attack_Move_Order(MissionType mission, AbstractClass const * target, AbstractClass const * destination) const;
+		bool Is_Attack_Moving(void) const;
+		// The mission an order event gives this object for the order's mission (gamemd vtable FootClass::RespondMegaEventMission);
+		// a structure takes the order's mission as it is.
+		virtual MissionType Respond_Mega_Mission(MissionType mission, AbstractClass *, AbstractClass *) {return(mission);}
+		virtual bool Has_Mega_Mission(void) const {return(false);}
+		bool Is_Attack_Move_Aggressive(void) const;
+		int Attack_Move_Targeting_Delay(void) const;
 		virtual void Player_Assign_Mission(MissionType order, AbstractClass * target=NULL, AbstractClass * destination=NULL);
 		Coord Predict_Target_Coord(void) const;
 
@@ -987,16 +1045,21 @@ class TechnoClass :	public RadioClass,
 		bool Has_Ability(AbilityType ability) const;
 		bool Is_Immune_To_EMP(void) const;
 		bool Is_Immune_To_Radiation(void) const;
+		bool Is_Tiberium_Proof(void) const;
 		bool Is_Warpable(void) const;
 		bool Is_Immune_To_Poison(void) const;
 		bool Is_Immune_To_Psionic_Weapons(void) const;
 		bool Is_Immune_To_Psionics(void) const;
+		bool Is_Immune_To_Berserk(void) const;
 		bool Should_Use_High_Arc(int which) const;
-		double Target_Threat(TechnoClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
+		double Target_Threat(ObjectClass * target, Coord const & firing_coord = COORD_NONE, std::optional<int> known_weapon_index = std::nullopt) const;
 
 		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * sourcehouse=NULL) override;
+		bool Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const;
+		void Convert_On_Promotion(int rank);
 		bool Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const ** object, int & value, int zone=0) const;
 		bool Evaluate_Object(ThreatType method, int mask, int range, TechnoClass const * object, int & value, int zone=-1, Coord const & coord=COORD_NONE) const;
+		bool Is_Repelled_Civilian(TechnoClass const * object) const;
 		bool Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const;
 		bool Passes_Mirage_Roll(TechnoClass const * object) const;
 		bool Passes_After_Disguise_Roll(ThreatType method, TechnoClass const * object, bool engineer) const;
@@ -1159,13 +1222,14 @@ class TechnoClass :	public RadioClass,
 	private:
 		FireErrorType Weapon_Target_Refusal(WeaponTypeClass const * weapon, TechnoClass const * techno, AbstractClass * target, CellClass const * cellptr) const;
 		AbstractClass * Spray_Or_Area_Fire_Target(AbstractClass * target, WeaponTypeClass const * weapon);
+		AbstractClass * Area_Fire_Target(WeaponTypeClass const * weapon);
 		bool Fire_Without_Projectile(AbstractClass * target, WeaponTypeClass * weapon, int which);
 		void Apply_Ballistic_Scatter(BulletClass const * bullet, Coord & displacement, Coord const & turret_coord, int which);
 		DirType Launch_Direction(BulletClass * bullet, WeaponTypeClass const * weapon, Coord const & displacement, Coord & fire_coord, int & max_speed);
 		bool Launch_Pitch(BulletClass const * bullet, int which, int max_speed, Coord displacement, Coord const & turret_coord, DirType & pitch) const;
 		void Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire);
 		void Start_Beam_Effects(AbstractClass * target, WeaponTypeClass const * weapon, int which, Coord const & fire_coord, Coord const & target_coord);
-		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply);
+		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero);
 		void Release_Dependents_On_Death(TechnoClass * source);
 		void Play_Death_Voices(WarheadTypeClass const * warhead);
 		void Spawn_Death_Debris(void);
@@ -1286,3 +1350,5 @@ class SelectionVoiceScope
 		SelectionVoiceScope(SelectionVoiceScope const &) = delete;
 		SelectionVoiceScope & operator=(SelectionVoiceScope const &) = delete;
 };
+
+bool Show_Airstrike_Recharge_Cue(void);

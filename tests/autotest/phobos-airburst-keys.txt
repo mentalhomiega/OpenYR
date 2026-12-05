@@ -1,0 +1,16 @@
+; Phobos split and airburst keys. The overlay phobos-airburst-keys.ini gives the Rhino tank a shell that splits into six
+; bomblets with Splits.TargetingDistance=2, Splits.TargetCellRange=-1 and Splits.AllowRepeatTargets=yes, and the Tesla
+; tank one that bursts over 1.5 cells with Airburst.UseCluster=yes and Cluster=3. Each fires at a power plant 6 cells away.
+; Expected: an "AUTOTEST split TestRepeatShellP ..." line followed by six "AUTOTEST split bomblet at GAPOWR" lines, with
+;   no cell and no HTNK, since the tank is out of the 2-cell distance; and an "AUTOTEST airburst TestClusterP ... 3 cells"
+;   line. Without the keys the split adds cells and uses the power plant once, and the airburst covers 9 cells.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/phobos-airburst-keys.txt -Seconds 60 -Filter "AUTOTEST split|AUTOTEST airburst|Exception"
+5 rules phobos-airburst-keys.ini
+30 command CenterBase
+100 own HTNK 60 36
+101 spawn GAPOWR 66 36
+102 own TTNK 60 44
+103 spawn GAPOWR 66 44
+200 strike HTNK 66 36
+201 strike TTNK 66 44
+400 quit

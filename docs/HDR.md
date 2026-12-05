@@ -10,13 +10,13 @@ The keys are in `[Video]`. Each has a manual page.
 
 | Key | Default | Applies |
 | --- | --- | --- |
-| [`HDROutput`](/keys/hdroutput/) | `Automatic` | At the next start |
-| [`HDRPaperWhite`](/keys/hdrpaperwhite/) | `Auto` (Windows SDR content brightness, or 200 nits) | At once |
-| [`HDRPeakBrightness`](/keys/hdrpeakbrightness/) | `Auto` (the display's reported peak, or 1000 nits) | At once |
-| [`ColorBlindMode`](/keys/colorblindmode/) | `Off` | At once (see [COLOURBLIND.md](COLOURBLIND.md)) |
-| [`ColorBlindStrength`](/keys/colorblindstrength/) | `100` | At once |
-| [`Brightness`](/keys/brightness/) | `100` | At once |
-| [`Gamma`](/keys/gamma/) | `1.0` | At once |
+| [`HDROutput`](../manual/content/keys/hdroutput--client-settings.md) | `Automatic` | At the next start |
+| [`HDRPaperWhite`](../manual/content/keys/hdrpaperwhite--client-settings.md) | `Auto` (Windows SDR content brightness, or 200 nits) | At once |
+| [`HDRPeakBrightness`](../manual/content/keys/hdrpeakbrightness--client-settings.md) | `Auto` (the display's reported peak, or 1000 nits) | At once |
+| [`ColorBlindMode`](../manual/content/keys/colorblindmode--client-settings.md) | `Off` | At once (see [COLOURBLIND.md](COLOURBLIND.md)) |
+| [`ColorBlindStrength`](../manual/content/keys/colorblindstrength--client-settings.md) | `100` | At once |
+| [`Brightness`](../manual/content/keys/brightness--client-settings.md) | `100` | At once |
+| [`Gamma`](../manual/content/keys/gamma--client-settings.md) | `1.0` | At once |
 
 The Display page of the settings shows the HDR output list (Automatic, On, Off), the Highlights list,
 and the Paper white and Peak brightness sliders. The sliders show the effective value when the key is

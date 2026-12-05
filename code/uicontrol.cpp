@@ -27,6 +27,7 @@ char const * const INGAME = "Ingame";
 char const * const PIPS = "Pips";
 char const * const RELATIONSHIP = "Relationship";
 char const * const COLORBLIND_SAFE = "ColorBlindSafe";
+char const * const SIDEBAR = "Sidebar";
 
 // Empty names between commas are skipped.
 std::vector<std::string> Split_Button_List(std::string const & value)
@@ -34,6 +35,22 @@ std::vector<std::string> Split_Button_List(std::string const & value)
 	return(Split_List(value, ',', std::string_view(), true));
 }
 
+}
+
+
+int Force_Choice(std::string const & text)
+{
+	std::string const word = Trimmed(text, TRIM_SPACE_TAB);
+	if (word.empty()) {
+		return(FORCE_NONE);
+	}
+	if (Starts_With_No_Case(word, "y") || Starts_With_No_Case(word, "t") || word[0] == '1') {
+		return(1);
+	}
+	if (Starts_With_No_Case(word, "n") || Starts_With_No_Case(word, "f") || word[0] == '0') {
+		return(0);
+	}
+	return(FORCE_NONE);
 }
 
 
@@ -83,6 +100,31 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	PlayerColorAlly = ini.Get_RGBClass(RELATIONSHIP, "AllyColor", PlayerColorAlly);
 	PlayerColorEnemy = ini.Get_RGBClass(RELATIONSHIP, "EnemyColor", PlayerColorEnemy);
 
+	IsSuperBar = ini.Get_Bool(SIDEBAR, "SuperWeaponSidebar", IsSuperBar);
+	SuperBarLayout.Pyramid = ini.Get_Bool(SIDEBAR, "SuperWeaponSidebar.Pyramid", SuperBarLayout.Pyramid);
+	SuperBarLayout.Interval = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.Interval", SuperBarLayout.Interval);
+	SuperBarLayout.LeftOffset = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.LeftOffset", SuperBarLayout.LeftOffset);
+	SuperBarLayout.CameoHeight = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.CameoHeight", SuperBarLayout.CameoHeight);
+	SuperBarLayout.Max = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.Max", SuperBarLayout.Max);
+	SuperBarLayout.MaxColumns = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.MaxColumns", SuperBarLayout.MaxColumns);
+
+	IsPowerDeltaAllowed = ini.Get_Bool(SIDEBAR, "PowerDelta.Show", IsPowerDeltaAllowed);
+	IsPowerDeltaForced = ini.Get_Bool(SIDEBAR, "PowerDelta.Force", IsPowerDeltaForced);
+	PowerDeltaYellow = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionYellow", PowerDeltaYellow);
+	PowerDeltaRed = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionRed", PowerDeltaRed);
+	IsHarvesterCounterAllowed = ini.Get_Bool(SIDEBAR, "HarvesterCounter.Show", IsHarvesterCounterAllowed);
+	IsHarvesterCounterForced = ini.Get_Bool(SIDEBAR, "HarvesterCounter.Force", IsHarvesterCounterForced);
+	HarvesterCounterLabel = ini.Get_String(SIDEBAR, "HarvesterCounter.Label", HarvesterCounterLabel.c_str());
+	HarvesterCounterYellow = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionYellow", HarvesterCounterYellow);
+	HarvesterCounterRed = ini.Get_Double(SIDEBAR, "HarvesterCounter.ConditionRed", HarvesterCounterRed);
+
+	if (ini.Is_Present(SIDEBAR, "SupportPowersTab")) {
+		SupportPowersTabForce = Force_Choice(ini.Get_String(SIDEBAR, "SupportPowersTab", ""));
+	}
+	if (ini.Is_Present(SIDEBAR, "CameoLabelPlates")) {
+		CameoLabelPlatesForce = Force_Choice(ini.Get_String(SIDEBAR, "CameoLabelPlates", ""));
+	}
+
 	// The stock lobby colors in lobby order: gold, red, blue, green, orange, sky blue, purple and pink.
 	static char const * const STOCK_KEYS[PLAYER_COLOR_SEATS] = {"Gold", "Red", "Blue", "Green", "Orange", "SkyBlue", "Purple", "Pink"};
 	for (int seat = 0; seat < PLAYER_COLOR_SEATS; seat++) {
@@ -125,6 +167,11 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 			}
 		}
 	}
+
+	DialogColors.Read(ini);
+	IsShowDebugCampaigns = ini.Get_Bool("UISettings", "ShowDebugCampaigns", IsShowDebugCampaigns);
+	IsShowSummary = ini.Get_Bool("UISettings", "ShowSummary", IsShowSummary);
+	CampaignListSize = ini.Get_Int("UISettings", "CampaignListSize", CampaignListSize);
 
 	// A missing section keeps its list; an empty one clears it.
 	if (ini.Is_Present("AdvancedCommandBar")) {

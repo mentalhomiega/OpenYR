@@ -102,6 +102,7 @@ bool CampaignClass::Read_INI(CCINIClass const & ini)
 		ini.Get_String(IniName, "Description", Description, Description, sizeof(Description));
 		RequiredAddon = ini.Get_Int(IniName, "RequiredAddon", RequiredAddon);
 		DebugOnly = ini.Get_Bool(IniName, "DebugOnly", DebugOnly);
+		Summary = ini.Get_String(IniName, "Summary", Summary.c_str());
 		return(true);
 	}
 	return(false);

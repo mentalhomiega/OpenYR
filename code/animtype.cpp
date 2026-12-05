@@ -51,6 +51,7 @@
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
+#include "mission.h"
 #include "mixfile.h"
 #include "overtype.h"
 #include "ptype.h"
@@ -58,6 +59,8 @@
 #include "savestream.h"
 #include "scenario.h"
 #include "shapeset.h"
+#include "strutil.h"
+#include "techtype.h"
 #include "sun.h"
 #include "swizzle.h"
 #include "tracker.h"
@@ -154,6 +157,8 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	ChainTo(NULL),
 	SpawnsParticle(PARTICLE_NONE),
 	NumParticles(0),
+	SpawnsParticleRangeMinimum(0.0),
+	SpawnsParticleRangeMaximum(0.0),
 	DetailLevel(0),
 	TranslucencyDetailLevel(0),
 	RandomLoopDelayMin(0),
@@ -450,6 +455,49 @@ AnimType AnimTypeClass::From_Name(char const * name)
 /// </summary>
 /// <param name="ini">The rules database to read this animation's section from.</param>
 /// <returns>bool; Was the animation type's data read?</returns>
+// Reads the CreateUnit keys (Phobos); a key the section leaves out keeps its value. A name that is no object type, or that
+// names a structure, leaves the animation making nothing.
+void AnimTypeClass::Read_Create_Unit_INI(CCINIClass const & ini)
+{
+	CreateUnitRules & rules = CreateUnit;
+	if (ini.Is_Present(Name(), "CreateUnit")) {
+		TechnoTypeClass const * type = TechnoTypeClass::From_Name(ini.Get_String(Name(), "CreateUnit").c_str());
+		rules.Type = (type != NULL && type->RTTI != RTTI_BUILDINGTYPE) ? type : NULL;
+	}
+	if (rules.Type == NULL) {
+		return;
+	}
+
+	std::string const owner = Trimmed(ini.Get_String(Name(), "CreateUnit.Owner"), TRIM_SPACE_TAB);
+	static char const * const owners[] = {"invoker", "killer", "victim", "civilian", "special", "neutral", "random"};
+	for (int index = 0; index < 7; index++) {
+		if (stricmp(owner.c_str(), owners[index]) == 0) {
+			rules.Owner = index;
+		}
+	}
+	rules.IsRequireOwner = ini.Get_Bool(Name(), "CreateUnit.RequireOwner", rules.IsRequireOwner);
+	rules.IsRemapAnim = ini.Get_Bool(Name(), "CreateUnit.RemapAnim", rules.IsRemapAnim);
+	if (ini.Is_Present(Name(), "CreateUnit.Mission")) {
+		MissionType const mission = MissionClass::Mission_From_Name(ini.Get_String(Name(), "CreateUnit.Mission").c_str());
+		if (mission != MISSION_NONE) {
+			rules.Mission = mission;
+		}
+	}
+	if (ini.Is_Present(Name(), "CreateUnit.AIMission")) {
+		rules.AIMission = MissionClass::Mission_From_Name(ini.Get_String(Name(), "CreateUnit.AIMission").c_str());
+	}
+	rules.Facing = ini.Get_Int(Name(), "CreateUnit.Facing", rules.Facing) & 0xFF;
+	rules.IsRandomFacing = ini.Get_Bool(Name(), "CreateUnit.RandomFacing", rules.IsRandomFacing);
+	rules.IsInheritFacings = ini.Get_Bool(Name(), "CreateUnit.InheritFacings", rules.IsInheritFacings);
+	rules.IsInheritTurretFacings = ini.Get_Bool(Name(), "CreateUnit.InheritTurretFacings", rules.IsInheritTurretFacings);
+	rules.IsAlwaysSpawnOnGround = ini.Get_Bool(Name(), "CreateUnit.AlwaysSpawnOnGround", rules.IsAlwaysSpawnOnGround);
+	rules.IsSpawnParachutedInAir = ini.Get_Bool(Name(), "CreateUnit.SpawnParachutedInAir", rules.IsSpawnParachutedInAir);
+	rules.IsConsiderPathfinding = ini.Get_Bool(Name(), "CreateUnit.ConsiderPathfinding", rules.IsConsiderPathfinding);
+	rules.SpawnAnim = TGet_TypeList<AnimTypeClass>(ini, Name(), "CreateUnit.SpawnAnim", rules.SpawnAnim);
+	rules.SpawnHeight = ini.Get_Int(Name(), "CreateUnit.SpawnHeight", rules.SpawnHeight);
+}
+
+
 bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 {
 	if (!ini.Section_Present(IniName)) {
@@ -492,6 +540,7 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 				}
 			}
 		}
+		Read_Create_Unit_INI(ini);
 		// Surface= is an older key for the ground layer. A recognised Layer= value overrides it,
 		// and a key left out keeps the layer already set.
 		LayerType layer = Layer;
@@ -546,6 +595,8 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 			SpawnsParticle = ParticleTypeClass::From_Name(particle);
 		}
 		NumParticles = ini.Get_Int(Name(), "NumParticles", NumParticles);
+		SpawnsParticleRangeMinimum = ini.Get_Double(Name(), "SpawnsParticle.RangeMinimum", SpawnsParticleRangeMinimum);
+		SpawnsParticleRangeMaximum = ini.Get_Double(Name(), "SpawnsParticle.RangeMaximum", SpawnsParticleRangeMaximum);
 
 		DetailLevel = ini.Get_Int(Name(), "DetailLevel", DetailLevel);
 		TranslucencyDetailLevel = ini.Get_Int(Name(), "TranslucencyDetailLevel", TranslucencyDetailLevel);
@@ -719,6 +770,21 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNormalized);
 	stream.Serialize(MakeInfantry);
 	stream.Serialize(MakeInfantryOwner);
+	stream.Serialize(CreateUnit.Type);
+	stream.Serialize(CreateUnit.Owner);
+	stream.Serialize(CreateUnit.IsRequireOwner);
+	stream.Serialize(CreateUnit.IsRemapAnim);
+	stream.Serialize(CreateUnit.Mission);
+	stream.Serialize(CreateUnit.AIMission);
+	stream.Serialize(CreateUnit.Facing);
+	stream.Serialize(CreateUnit.IsRandomFacing);
+	stream.Serialize(CreateUnit.IsInheritFacings);
+	stream.Serialize(CreateUnit.IsInheritTurretFacings);
+	stream.Serialize(CreateUnit.IsAlwaysSpawnOnGround);
+	stream.Serialize(CreateUnit.IsSpawnParachutedInAir);
+	stream.Serialize(CreateUnit.IsConsiderPathfinding);
+	stream.Serialize(CreateUnit.SpawnAnim);
+	stream.Serialize(CreateUnit.SpawnHeight);
 	stream.Serialize(Layer);
 	stream.Serialize(IsFlat);
 	stream.Serialize(IsDoubleThick);
@@ -734,6 +800,8 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsShouldFogRemove);
 	stream.Serialize(SpawnsParticle);
 	stream.Serialize(NumParticles);
+	stream.Serialize(SpawnsParticleRangeMinimum);
+	stream.Serialize(SpawnsParticleRangeMaximum);
 	stream.Serialize(IsPsiWarning);
 }
 

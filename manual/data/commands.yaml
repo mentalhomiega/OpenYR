@@ -14,6 +14,52 @@ registered_commands:
     source: code/init.cpp
     class: FollowCommandClass
     guard: null
+- id: DumpTypes
+  route_id: dumptypes
+  kind: registered
+  title: Dump Types
+  description: Writes the type counts and the current weight of every AI trigger to the debug log.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DumpTypesCommandClass
+    guard: null
+- id: DumpAIBasePlan
+  route_id: dumpaibaseplan
+  kind: registered
+  title: Dump AI Base Plan
+  description: Writes each computer player's base plan, node by node, to the debug log.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DumpAIBasePlanCommandClass
+    guard: null
+- id: MapSnapshot
+  route_id: mapsnapshot
+  kind: registered
+  title: Map Snapshot
+  description: Saves the game as it stands as a map file, snapshot_NNNN.map in the user folder, for a
+    map editor.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: MapSnapshotCommandClass
+    guard: null
 - id: ReloadRules
   route_id: reloadrules
   kind: registered
@@ -556,6 +602,21 @@ registered_commands:
     source: code/init.cpp
     class: NextSidebarTabCommandClass
     guard: null
+- id: SupportPowersTab
+  route_id: supportpowerstab
+  kind: registered
+  title: Support powers tab
+  description: Shows the sidebar tab that lists superweapons and support powers.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SupportPowersTabCommandClass
+    guard: null
 - id: AttackMove
   route_id: attackmove
   kind: registered
@@ -646,6 +707,171 @@ registered_commands:
   _provenance:
     source: code/init.cpp
     class: HeldModifierCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire1
+  route_id: superweaponsidebarfire1
+  kind: registered
+  title: Fire superweapon 1
+  description: Fires superweapon 1 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire2
+  route_id: superweaponsidebarfire2
+  kind: registered
+  title: Fire superweapon 2
+  description: Fires superweapon 2 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire3
+  route_id: superweaponsidebarfire3
+  kind: registered
+  title: Fire superweapon 3
+  description: Fires superweapon 3 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire4
+  route_id: superweaponsidebarfire4
+  kind: registered
+  title: Fire superweapon 4
+  description: Fires superweapon 4 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire5
+  route_id: superweaponsidebarfire5
+  kind: registered
+  title: Fire superweapon 5
+  description: Fires superweapon 5 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire6
+  route_id: superweaponsidebarfire6
+  kind: registered
+  title: Fire superweapon 6
+  description: Fires superweapon 6 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire7
+  route_id: superweaponsidebarfire7
+  kind: registered
+  title: Fire superweapon 7
+  description: Fires superweapon 7 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire8
+  route_id: superweaponsidebarfire8
+  kind: registered
+  title: Fire superweapon 8
+  description: Fires superweapon 8 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire9
+  route_id: superweaponsidebarfire9
+  kind: registered
+  title: Fire superweapon 9
+  description: Fires superweapon 9 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: SuperWeaponSidebarFire10
+  route_id: superweaponsidebarfire10
+  kind: registered
+  title: Fire superweapon 10
+  description: Fires superweapon 10 of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarFireCommandClass
+    guard: null
+- id: ToggleSuperWeaponSidebar
+  route_id: togglesuperweaponsidebar
+  kind: registered
+  title: Toggle superweapon sidebar
+  description: Hides or shows the cameos of the superweapon sidebar.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SuperBarToggleCommandClass
     guard: null
 - id: DefenseTab
   route_id: defensetab

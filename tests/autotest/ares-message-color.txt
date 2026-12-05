@@ -1,0 +1,13 @@
+; Message.Color (Ares) with the mod in tests/autotest/ares-message-color, which makes the paradrop superweapon print its launch message
+; in the Magenta scheme. The player (the Americans, yellow) is granted the paradrop and fires it.
+; Expected: the window shots show the launch message in the top left in pink, not in the player's yellow. The label is not in the string
+; table, so the text reads MISSING:'NOSTR:Paratroopers away'; only the colour is being checked.
+; Judged from the pictures; no log line says it.
+; Run from the repository root, with -ShotDir naming the folder the shots go to:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/ares-message-color.txt -Mods tests/autotest/ares-message-color -ShotDir <folder> -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   grant|Exception"
+30 command CenterBase
+35 reveal
+40 grant ParaDropSpecial
+60 fire ParaDropSpecial 60 40
+70 windowshot message-color
+340 quit

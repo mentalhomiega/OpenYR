@@ -1,15 +1,23 @@
 # The OpenYR launcher and beta updates
 
-`OpenYR.exe` is the launcher the setup installs beside `Game.exe`. The Start Menu and desktop shortcuts start it. It starts `Game.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
+`OpenYR.exe` is the launcher the setup program (`OpenYR-beta<N>-Setup.exe`) installs beside `Game.exe`. The setup is the supported way to install and update; the zip is a fallback and has no install record, so the game offers no updates for it. The Start Menu and desktop shortcuts start it. It starts `Game.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
 
 The game checks our GitHub releases for a newer beta and offers it on its title menus. We never update without the player pressing Update, and the check never delays the menus.
+
+## When something goes wrong
+
+- Every run of the launcher appends to `user\OpenYR-Launcher.log` in the install folder ([Logs](#logs)). Send that file with a report about an update or the mod picker.
+- The game's own update lines (`UPDATE feed failed`, `UPDATE offered`, `UPDATE not offered`) are in the newest file of the `Debug` folder.
+- To stop update checks, set `Check=no` under `[Update]` in `OPENTS.INI`. The game and the launcher still start.
+- A failed update leaves the installed version as it was and starts it. Run the newest `OpenYR-beta<N>-Setup.exe` over the install to update by hand; settings and saves are kept.
+- To stop the mod picker from opening, tick "Do not ask again" in it, or turn off "Ask which mod to use when OpenYR starts" on the in-game Mods page. The launcher's `/PICKER` switch shows it again for one run.
 
 ## What the game does
 
 1. On its first title menu, the game reads the installed beta from `openyr-install.ini`, the record the setup writes. Without that record, for example in an unpacked zip, it checks nothing and shows no panel. It also checks nothing when `[Update] Check=` is off or OPENTS.INI names no Yuri's Revenge folder.
 2. A worker thread fetches the release feed, and the menus stay responsive. A feed that cannot be reached, or does not parse, is logged in the game's debug log as `UPDATE feed failed: <reason>` and no panel appears.
 3. The launcher's own code decides the offer: a newer beta with both release assets, never a draft or prerelease. The game logs `UPDATE offered: ...` or `UPDATE not offered: ...`.
-4. An offer shows a panel at the top right of the title menus, under the profile panel in the modern style and in the top right corner in the classic style. It reads "Beta 34 is available" over "You have Beta 33", with the buttons Update and Later. The panel never shows in a match.
+4. An offer shows a panel at the top right of the title menus, under the profile panel in the modern style and in the top right corner in the classic style. It reads "Beta 34 is available" over "You have Beta 33, 3.1 MB download", with the buttons Update and Later. The size is the patch's when the offer includes one (see "File-level updates") and the setup's otherwise, and is left out when the feed gives no size. The panel never shows in a match.
 5. Later hides the panel until the game is started again.
 6. Update starts `OpenYR.exe` from the install folder with `/UPDATENOW=<game process id>` and closes the game. If the launcher cannot be started, the panel says why and the game keeps running.
 
@@ -17,20 +25,38 @@ The game checks our GitHub releases for a newer beta and offers it on its title 
 
 1. It waits for the game's process to close, up to 60 seconds.
 2. It reads the feed again, as the check above does, and stops with a message if nothing newer is offered. It does not ask a question.
-3. It copies itself to a temporary folder and starts the copy, which downloads the setup and its checksum, checks the SHA-256 digest, waits for the launcher to close, runs the setup silently over the install, and then starts `Game.exe`.
+3. It copies itself to a temporary folder and starts the copy. When the offer includes a patch, the copy tries the file-level update below first. Otherwise, or when that fails, it downloads the setup and its checksum, checks the SHA-256 digest, waits for the launcher to close, runs the setup silently over the install, and then starts `Game.exe`.
 4. A failed download, a checksum that does not match, or a setup that does not finish stops the update. The copy tells the player and starts the version already installed.
+
+Both routes run only after the game has closed: the launcher waits for the game's process (step 1), the copy checks that no `Game.exe` from the install is running, and the install is changed only once the launcher has closed too.
 
 The copy runs from the temporary folder because the setup replaces `OpenYR.exe` in the install. The launcher exits as soon as the copy starts, so nothing in the install folder is in use while the setup runs.
 
+## File-level updates
+
+A hotfix changes a few files, so the release also offers a list of every installed file and a patch with only the files that differ from one earlier build. The update copy then downloads a few megabytes instead of the whole setup.
+
+1. The offer includes a patch when the release has `OpenYR-<tag>-files.json` and `OpenYR-<tag>-patch-from-<installed build>.zip` for the build the install record names, and the patch is at most `[Update] PatchMaxPercent=` percent of the setup's size. A feed that gives no sizes does not limit it. A release with no patch for the installed build, for example when the player skipped several betas, offers the setup.
+2. The copy reads the install record and the file list, then hashes every listed file on disk. A file that is missing or differs from the list is changed, whatever the record says, so a damaged install is repaired by the same update. Files that the record names and the list does not are removed, except the uninstaller.
+3. If any file needs writing, the copy downloads the patch zip. Each file in it must have the size and SHA-256 that the list gives, and every file to write must be in it. Otherwise nothing is changed.
+4. The files are staged in `openyr-update.tmp` inside the install. The copy then waits for the launcher to close and moves each old file into the stage, moves the new file in, and replaces `openyr-install.ini` with the new build, commit and file list. It hashes the written files again. Any failure puts every old file back and removes the stage.
+5. On success the stage is removed, the Apps & Features version is updated, and the game starts. On any failure the install is as it was, the copy logs `No patch: <reason>`, and the update goes on with the setup (steps 3 and 4 above).
+
+The patch never reads or writes `user\`, `OPENTS.INI`, `Debug\` or the install record's other lines: the list may not name them, and the loader refuses such a list. The uninstaller is written only by the setup, so a patch keeps the one that is installed. The record's file list stays exact, so an uninstall still removes every file.
+
+We chose patch zips over single-file assets: one download per update, and a release carries one zip for each build we support patching from. A zip is deflated; the setup's own package stays stored.
+
 ## Asking in the launcher
 
-With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts the game, as earlier betas did, and asks "Beta 23 is available (you have Beta 22). Update now?" with the buttons Yes and Not now. Not now, or closing the question, starts the installed version. A Yes continues as in step 3 above. The game still shows its own panel.
+With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts the game, as earlier betas did, and asks "Beta 23 is available (you have Beta 22, 3.1 MB download). Update now?" with the buttons Yes and Not now. Not now, or closing the question, starts the installed version. A Yes continues as in step 3 above. The game still shows its own panel.
 
 ## The mod picker
 
-The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
+The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the install folder and of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
 
-The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folder, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
+The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folders, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
+
+When `content.ini` is beside the launcher, the picker has a Content button that opens the content window ([INSTALLER.md](INSTALLER.md)) and returns to the picker when it closes.
 
 The picker is not shown, and the log says why, when:
 
@@ -54,6 +80,7 @@ The in-game Mods page and the picker read and write the same key with the same r
 | `[Update] FeedURL=` | the GitHub latest release | The release feed. An `https://` address, or an absolute local path for tests. A plain `http://` address is refused. |
 | `[Update] Check=` | `yes` | `no`, `0`, `off` or `false` turns update checks off, in the game and in the launcher. The game still starts. |
 | `[Update] AskInLauncher=` | `no` | `yes`, `1`, `on` or `true` makes the launcher check the feed and ask before it starts the game. |
+| `[Update] PatchMaxPercent=` | `80` | A patch is used only when its size is at most this percent of the setup's. `0` turns patches off, and the update always downloads the setup. A value that is not a number from 0 to 100 reads as 80. |
 | `[Paths] DataDirectory=` | set by the setup | The Yuri's Revenge folder. The update passes it to the setup. |
 | `[Paths] UserDirectory=` | `user` | The folder for settings, saves and the launcher log. A relative path is taken from the install folder. The mod picker writes its choice to the settings file in this folder, and beside `Game.exe` when the key is absent, as the game does. |
 | `[Paths] Mods=` | empty | The mods used while the player's settings hold no list. The picker reads it and never writes it. |
@@ -73,20 +100,28 @@ The launcher passes any argument it does not know to `Game.exe`, and so does any
 | `/NOGAME` | Does not start `Game.exe`. |
 | `/QUIET` | Shows no message box and asks no question. The log keeps the text. |
 | `/NOSHORTCUTS` | Passed to the setup on an update. The setup writes no shortcuts or registry entry. |
+| `/NOPICKER` | Does not show the mod picker this run. |
+| `/PICKER` | Shows the mod picker even when "Do not ask again" is ticked. |
+| `/SETMOD=<list>` | Sets the player's `Mods=` list without asking (`""` for no mods) and goes on. |
+| `/CONTENT`, `/NOCONTENT`, `/CONTENTSTATE`, `/CONTENTDATA=<file>`, `/IDENTIFY=<folder>` | The content window for the game's packages and the community mods; see [INSTALLER.md](INSTALLER.md). |
 | `/UPDATENOW=<pid>` | The game with that process id asked for the update. The launcher waits for it to close, then updates without a question. The game passes it; do not pass it by hand. |
 
 `/QUIET`, `/NOGAME`, `/NOSHORTCUTS` and `/SETMOD=` are for the tests; `/NOGAME` alone shows the picker, which makes it the way to look at the picker without starting the game. `/CHECKONLY` is for checking a feed.
 
-The update copy also takes switches the launcher writes itself: `/UPDATE=`, `/SETUPURL=`, `/SUMURL=`, `/FOLDER=`, `/YR=` and `/WAITFOR=`. Do not pass them by hand.
+The update copy also takes switches the launcher writes itself: `/UPDATE=`, `/SETUPURL=`, `/SUMURL=`, `/PATCHURL=`, `/FILESURL=`, `/FOLDER=`, `/YR=` and `/WAITFOR=`. Do not pass them by hand.
 
 ## Release assets
 
-A release is named by its beta, for example `beta23`. A hotfix to a beta adds a dot and a number of 1 or more, for example `beta34.1`; its assets are `OpenYR-beta34.1-Setup.exe` and `.sha256`. It has two assets:
+A release is named by its beta, for example `beta23`. A hotfix to a beta adds a dot and a number of 1 or more, for example `beta34.1`; its assets are `OpenYR-beta34.1-Setup.exe` and so on. The first two assets are required; the packager (`scripts/package_modern.ps1`) writes all of them:
 
 | Asset | Contents |
 | --- | --- |
 | `OpenYR-beta23-Setup.exe` | The setup with its package, as the packager writes it. |
 | `OpenYR-beta23-Setup.exe.sha256` | The SHA-256 digest of the setup as 64 hex digits. A file name after the digest, as `sha256sum` writes, is allowed. The file is refused if a later line holds text or any control character other than tab and line ends. |
+| `OpenYR-beta23-files.json` | Optional. `format` 1, `build`, `commit` and `files`, each file with its `path` (forward slashes, relative to the install), `size` and `sha256`. It lists the package files the setup installs and no others: not `user/`, the Play scripts or the README. |
+| `OpenYR-beta23-patch-from-beta22.zip` | Optional, one per build we patch from, and used only with the file list. A deflated zip of the files that are new or differ from beta22. |
+
+`-PatchFrom` on the packager names the builds to patch from, as a `files.json`, a package folder, or a version whose `OpenYR-<version>-files.json` is in `build\packages`. It prints the files each patch removes; the launcher works the removals out from the install record and the list, so the zip holds none. We pass the last one or two releases. The packager keeps every `files.json`, which is what later builds patch from.
 
 The feed is the latest release. A tag that is not a beta name is never offered. Beta numbers compare as numbers, so `beta9` is older than `beta22`. Within a beta the hotfix number decides: `beta34` is older than `beta34.1`, which is older than `beta35`. `beta34.0`, `beta34.` and `beta34.1.2` are not beta names. The label shows `Beta 34` or `Beta 34.1`.
 
@@ -109,8 +144,11 @@ Each run appends to `user\OpenYR-Launcher.log`: the feed it read, the decision, 
 
 - `LauncherTests` (ctest `launcher`) covers the beta names, the JSON feed, the asset choice, the checksum file, the update decision, the INI keys, the process id and the update-now command, and argument quoting.
 - `LauncherModsTests` (ctest `launchermods`) covers the INI text the launcher reads and edits, the settings and mod folders it finds, the choices the picker offers and their agreement with the game's `ModChoiceClass`.
-- `launcher_e2e.ps1` (ctest `launcher_e2e`) installs a fake beta22, reads a local feed, runs a check-only pass, runs the update asked for in the game (`/UPDATENOW`) against a feed with nothing newer and against beta23, runs the update copy against a bad checksum, a setup that refuses the Yuri's Revenge folder, and a good download, then checks the install and `/SETMOD`. It starts no game and shows no dialog. It writes only under a temporary folder.
+- `LauncherPatchTests` (ctest `launcherpatch`) covers the file list, the plan against files on disk (changed, missing, damaged, removed), reading stored and deflated patch zips, applying a patch, a file whose digest does not match (nothing changes), a patch with a missing or wrong-sized file, a rollback when a file cannot be replaced, and the install record after a patch. `LauncherTests` also covers choosing the patch for the installed build, the size limit, and the https rules for the new assets.
+- `launcher_e2e.ps1` (ctest `launcher_e2e`) installs a fake beta22, reads a local feed, runs a check-only pass, runs the update asked for in the game (`/UPDATENOW`) against a feed with nothing newer and against beta23, runs the update copy against a bad checksum, a setup that refuses the Yuri's Revenge folder, and a good download, then checks the install and `/SETMOD`. It then updates beta23 to a beta24 by patch, using the packager's own file list code, and to a beta25 whose patch has a file that fails the list, which falls back to the setup. It starts no game and shows no dialog. It writes only under a temporary folder.
 
 - `tests/autotest/update-panel-menu.txt` gives the title menu inline release text through the `ui updatecheck <build> <feed>` step, and checks the log lines for an offer, no offer and a missing feed, with a screenshot of the panel and the Later button. It does not press Update.
+
+- `LauncherContentTests` (ctest `launchercontent`) and `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) cover the content window's logic and switches; see [INSTALLER.md](INSTALLER.md).
 
 The picker window, the question dialog, a running game, the Update button and the progress window are not covered by these tests. Check them by hand when the launcher or the panel changes.

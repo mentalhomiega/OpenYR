@@ -1,0 +1,21 @@
+; Seven computer E2 sent by a bio reactor team step (script action 62) to one Bio Reactor (YAPOWR, 5 passengers). Each looks for
+; the nearest reactor with room (FootClass::EnterBioReactor, 0x4DFB70). A soldier that finds the reactor busy with another's radio
+; link is queued up to it (InfantryClass::SetDestination, 0x51AA40 sets QueueUpToEnter) and its search leaves it alone while it
+; waits there, instead of ordering it to enter again.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/bio-reactor-queue.txt -Seconds 120 -Filter "AUTOTEST   listhouse.*YAPOWR|sends E2|looks again|Exception"
+; Expected: seven "Team TSTBIOT sends E2 into YAPOWR" lines, two "looks again ... none" lines for the soldiers turned away, and the reactor
+; carrying 5 at frame 1500, as before the change. It guards the queued-soldier path against regressions.
+30 reveal
+34 enemy YAPOWR 60 32
+40 enemy E2 54 30
+41 enemy E2 54 31
+42 enemy E2 54 32
+43 enemy E2 54 33
+44 enemy E2 54 34
+45 enemy E2 55 30
+46 enemy E2 55 31
+100 teamini bio-reactor-queue.ini
+110 team TSTBIOT
+1500 listhouse Africans
+1500 where E2
+1510 quit

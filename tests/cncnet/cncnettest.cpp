@@ -1066,6 +1066,19 @@ void Test_Build_Gate(void)
 	host.Apply(Room_Event(IRCEventKind::PARTED, "Stranger", ROOM), 30);
 	Check(host.Can_Start(), "build gate: the host can start once that player has left");
 
+	// The same commit built for another platform computes a different game.
+	CnCNetRoomClass wide = CnCNetRoomClass::Guest(Room_Config("Wide", CnCNet_Build_Identity("abc1234", false, "x64", 0x200)), 40);
+	wide.Apply(Room_Event(IRCEventKind::JOINED, "Wide", ROOM), 40);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Wide", ROOM), 40);
+	Deliver(wide, "Wide", {&host}, 40);
+	Deliver(host, "Host", {&guest, &wide}, 40);
+	wide.Set_Ready(true);
+	Deliver(wide, "Wide", {&host}, 50);
+	CnCNetRoomPlayerType const * wide_row = host.Find_Player("Wide");
+	Check(wide_row != nullptr && host.Build_Problem(*wide_row) == "different OpenYR build (abc1234)" && !host.Can_Start()
+		&& wide.Build_Differs_From_Host(), "build gate: the same commit on another platform is held back");
+	host.Apply(Room_Event(IRCEventKind::PARTED, "Wide", ROOM), 60);
+
 	std::vector<CnCNetRoomPlayerType> players(3);
 	players[0].Name = "Host";
 	players[0].Host = true;
@@ -1253,6 +1266,19 @@ void Test_Spawn(void)
 	Check(Has(CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules, false), "TimingPolicy=Gamemd\n"), "spawn: gamemd timing when asked");
 	Check(Has(CnCNet_Spawn_Ini(match, options, "Host", 40000, rules), "Host=yes\n"), "spawn: the first seat hosts");
 	Check(Has(ini, "FrameSendRate=7\nProtocol=2\n") && !Has(ini, "HostTiming") && !Has(ini, "MaxAhead"), "spawn: no network choice writes the client's defaults");
+
+	// A declared lobby's launch keys replace the room's own values of the same keys, and its choice is the match's [LobbyChoice].
+	CnCNetLobbyLaunchType lobby;
+	lobby.Keys = {{"credits", "30000"}, {"NoGarrisons", "True"}, {"UIGameMode", "Unholy Alliance"}};
+	lobby.Mode = "Unholy Alliance";
+	lobby.Values = {{"chkCrates", 1}, {"cmbCredits", 2}};
+	std::string const lobby_ini = CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules, true, lobby);
+	Check(Has(lobby_ini, "Credits=30000\n") && !Has(lobby_ini, "Credits=5000\n") && !Has(lobby_ini, "credits=30000"), "spawn: a lobby key replaces the room's value of the same key, whatever its case");
+	Check(Has(lobby_ini, "NoGarrisons=True\n") && Has(lobby_ini, "UIGameMode=Unholy Alliance\n") && !Has(lobby_ini, "UIGameMode=Standard"),
+		"spawn: a lobby key the room lacks is added to the settings, and the game mode's name replaces Standard");
+	Check(lobby_ini.find("NoGarrisons=True\n") < lobby_ini.find("[Other1]"), "spawn: the lobby's keys stay in the settings section");
+	Check(Has(lobby_ini, "[LobbyChoice]\nMode=Unholy Alliance\nchkCrates=1\ncmbCredits=2\n"), "spawn: the lobby's choice is written as [LobbyChoice]");
+	Check(!Has(ini, "LobbyChoice"), "spawn: no lobby, no [LobbyChoice]");
 
 	std::map<std::string, std::string> chosen = options;
 	chosen["FrameSendRate"] = "6";
@@ -1575,6 +1601,34 @@ void Test_Room_Line_Limit(void)
 }
 
 
+void Test_Room_Options_Line_Limit(void)
+{
+	std::vector<std::string> names = Long_Names(2, 15);
+	CnCNetRoomClass host = Full_Host(names, true);
+	host.Take_Outgoing();
+	host.Take_Problem();
+
+	// The options of a room under a declared lobby: the map, the mode, the signature and a character per option.
+	std::map<std::string, std::string> options = {
+		{"Map", "circuitboard.map"}, {"MapName", "(2-4) Circuit Board"}, {"MapSHA1", "0123456789abcdef0123456789abcdef01234567"},
+		{"AIPlayers", "2"}, {"AIDifficulty", "1"}, {"FrameSendRate", "6"}, {"MaxAhead", "40"}, {"Protocol", "2"},
+		{"LobbyMode", "Tournament 2v2"}, {"LobbySig", "1a2b3c4d"}, {"LobbyValues", "1.1.2.0..3.1.2.0.0.1.2.0.1.0"}};
+	host.Set_Options(options);
+	Check(Sent_Command(host.Take_Outgoing(), "OYROPTS") && host.Take_Problem().empty(), "options line: a declared lobby's options fit in one line");
+
+	options["MapName"] = std::string(400, 'x');
+	host.Set_Options(options);
+	Check(!Sent_Command(host.Take_Outgoing(), "OYROPTS") && host.Take_Problem().find("room options") != std::string::npos,
+		"options line: options over the limit are not sent and the host is told");
+	host.Set_Options(options);
+	Check(host.Take_Problem().empty(), "options line: the host is told once");
+
+	options["MapName"] = "Short";
+	host.Set_Options(options);
+	Check(Sent_Command(host.Take_Outgoing(), "OYROPTS"), "options line: options are sent again once they fit");
+}
+
+
 void Test_Match_End_Marker(void)
 {
 	CnCNetRoomPlayerType host;
@@ -1778,6 +1832,7 @@ int main(void)
 	Test_Tunnel_Listed();
 	Test_Spawn();
 	Test_Room_Line_Limit();
+	Test_Room_Options_Line_Limit();
 	Test_Match_End_Marker();
 	Test_TCP_Stop();
 	Test_Tunnel_Envelope();

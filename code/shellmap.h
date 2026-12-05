@@ -53,6 +53,10 @@ void Shellmap_Log_Map_Choices(void);
 // The logic frames the battle has run since the game started.
 std::uint64_t Shellmap_Frame_Count(void);
 
+// For tests: with "defeat" set, defeats the first living computer house of the battle, then logs which houses
+// are flagged to win or lose and whether the battle still runs.
+void Shellmap_Log_Outcome(bool defeat);
+
 // Freezes the battle until Shellmap_Resume: Shellmap_Service runs no frames and draws nothing, and
 // the battle keeps its state. The lobby pauses it while a match runs in another process.
 void Shellmap_Pause(void);

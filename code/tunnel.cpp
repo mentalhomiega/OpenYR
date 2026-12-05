@@ -15,6 +15,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "anim.h"
+#include "animtype.h"
 #include "cell.h"
 #include "combat.h"
 #include "coord.h"
@@ -29,9 +30,30 @@
 #include "scenario.h"
 #include "sun.h"
 #include "tactical.h"
+#include "techtype.h"
 
 #include "layer.hh"
 #include "visual.hh"
+
+
+namespace {
+
+// The dig sound and animation of the object, its own DigIn or DigOut keys first (Ares), then [AudioVisual] DigSound and Dig.
+void Play_Dig_Sound(FootClass const * object, bool out)
+{
+	TechnoTypeClass const * type = object->TClass;
+	bool const set = out ? type->IsDigOutSoundSet : type->IsDigInSoundSet;
+	Sound_Effect(set ? (out ? type->DigOutSound : type->DigInSound) : Rule->DigSound, object->PositionCoord);
+}
+
+
+void Play_Dig_Anim(FootClass const * object, bool out)
+{
+	AnimTypeClass const * anim = out ? object->TClass->DigOutAnim : object->TClass->DigInAnim;
+	new AnimClass(anim != NULL ? anim : Rule->Dig, object->PositionCoord);
+}
+
+}
 
 
 /// <summary>
@@ -281,8 +303,8 @@ void TunnelLocomotionClass::Process_Turning(void)
 		} else {
 			DigTimer = ((64.0 / LinkedTo->TClass->ROT) / Rule->TunnelSpeed);
 			State = STATE_DIGGING_IN;
-			Sound_Effect(Rule->DigSound, LinkedTo->PositionCoord);
-			new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
+			Play_Dig_Sound(LinkedTo, false);
+			Play_Dig_Anim(LinkedTo, false);
 			IsUnderground = false;
 		}
 	}
@@ -298,8 +320,8 @@ void TunnelLocomotionClass::Process_Digging_In(void)
 	if (DigTimer.Progress() >= 1.0) {
 		LinkedTo->Set_Speed(1.0);
 		State = STATE_DESCENDING;
-		Sound_Effect(Rule->DigSound, LinkedTo->PositionCoord);
-		new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
+		Play_Dig_Sound(LinkedTo, false);
+		Play_Dig_Anim(LinkedTo, false);
 		LinkedTo->Detach_All(false);
 	}
 }
@@ -380,7 +402,7 @@ void TunnelLocomotionClass::Process_Tunneling(void)
 
 		} else {
 			if (LinkedTo->HeightAGL > -50) {
-				Sound_Effect(Rule->DigSound, LinkedTo->PositionCoord);
+				Play_Dig_Sound(LinkedTo, true);
 			}
 			State = STATE_ASCENDING;
 			LinkedTo->Mark(MARK_DOWN);
@@ -420,8 +442,8 @@ void TunnelLocomotionClass::Process_Ascending(void)
 		LinkedTo->PositionCoord = coord;
 
 		if (height <= -50 && LinkedTo->HeightAGL > -50) {
-			Sound_Effect(Rule->DigSound, LinkedTo->PositionCoord);
-			new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
+			Play_Dig_Sound(LinkedTo, true);
+			Play_Dig_Anim(LinkedTo, true);
 		}
 	} else {
 		LinkedTo->Look();
