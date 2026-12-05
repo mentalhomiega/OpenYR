@@ -2106,7 +2106,7 @@ GpuDrawObjectScope::GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart p
 	if (_Target == NULL || _ObjectOpen || !DrawKey_Check_Is_On()) {
 		return;
 	}
-	_ObjectMark = { _List.Blits.size(), _List.MaskOps.size(), _List.Voxels.size(), _List.Unsupported };
+	_ObjectMark = { _List.Blits.size(), _List.MaskOps.size(), _List.Voxels.size(), _List.Unsupported, _MaskListed };
 	_ObjectOpen = true;
 	DrawKey_Begin_Object(object, part);
 }
@@ -2116,7 +2116,7 @@ GpuDrawObjectScope::~GpuDrawObjectScope(void)
 {
 	if (_ObjectOpen) {
 		_ObjectOpen = false;
-		DrawKey_End_Object(_List, _ObjectMark);
+		DrawKey_End_Object(_List, _ObjectMark, _MaskListed);
 	}
 }
 

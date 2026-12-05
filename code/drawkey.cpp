@@ -79,6 +79,22 @@ struct KeyBlit
 	std::uint64_t Fields[KEY_FIELD_COUNT];
 };
 
+// The values of one emissive plane write that the check compares; the blit is counted from the object's first.
+enum MaskField
+{
+	MASK_KIND, MASK_X, MASK_Y, MASK_WIDTH, MASK_HEIGHT, MASK_VALUE, MASK_DEPTH, MASK_BLIT, MASK_VALUES,
+	MASK_FIELD_COUNT
+};
+
+char const * const MASK_FIELD_NAMES[MASK_FIELD_COUNT] = { "kind", "x", "y", "width", "height", "value", "depth test", "blit", "values" };
+
+struct KeyMask
+{
+	std::uint64_t Fields[MASK_FIELD_COUNT];
+
+	bool operator==(KeyMask const &) const = default;
+};
+
 
 // What an object drew in the pass before, with the key it had then: its own bytes and the values Outside_Of gathers.
 struct KeyRecord
@@ -89,7 +105,11 @@ struct KeyRecord
 	bool Visible = false;
 	int Pass = 0;
 	std::vector<KeyBlit> Blits;
-	std::uint64_t Masks = 0;
+	std::vector<KeyMask> Masks;
+	// False when the pass stopped listing its emissive writes, so Masks does not hold all of the draw's.
+	bool MasksListed = false;
+	// The draws the pass could not record.
+	int Unsupported = 0;
 };
 
 // The objects of one kind and part, by what changed since the pass before.
@@ -544,7 +564,7 @@ char const * Part_Name(int part)
 }
 
 
-void Log_Difference(ObjectClass const & object, DrawKeyPart part, KeyRecord const & record, std::vector<KeyBlit> const & blits)
+void Log_Difference(ObjectClass const & object, DrawKeyPart part, KeyRecord const & record, std::vector<KeyBlit> const & blits, std::vector<KeyMask> const & masks, int unsupported)
 {
 	ObjectTypeClass const * const type = object.Class_Of();
 	std::string const name = std::string(Name_From_RTTI(object.RTTI)) + " " + (type != NULL ? type->Name() : "?") + " " + Part_Name(part);
@@ -562,8 +582,21 @@ void Log_Difference(ObjectClass const & object, DrawKeyPart part, KeyRecord cons
 			KEY_FIELD_NAMES[field], (unsigned long long)record.Blits[first].Fields[field], (unsigned long long)blits[first].Fields[field]);
 	} else if (first < blits.size() || first < record.Blits.size()) {
 		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d then %d now\n", name.c_str(), (int)record.Blits.size(), (int)blits.size());
+	} else if (masks.size() != record.Masks.size()) {
+		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d the same, emissive writes %d then %d now\n", name.c_str(), (int)blits.size(), (int)record.Masks.size(), (int)masks.size());
+	} else if (masks != record.Masks) {
+		std::size_t op = 0;
+		while (masks[op] == record.Masks[op]) {
+			op++;
+		}
+		int field = 0;
+		while (masks[op].Fields[field] == record.Masks[op].Fields[field]) {
+			field++;
+		}
+		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d the same, emissive write %d of %d differs in %s: %llx then, %llx now\n", name.c_str(), (int)blits.size(), (int)op, (int)masks.size(),
+			MASK_FIELD_NAMES[field], (unsigned long long)record.Masks[op].Fields[field], (unsigned long long)masks[op].Fields[field]);
 	} else {
-		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d the same, emissive writes differ\n", name.c_str(), (int)blits.size());
+		DebugString("DRAW_KEY DIFFERENCE %s: key and place unchanged, blits %d the same, unrecorded draws %d then %d now\n", name.c_str(), (int)blits.size(), record.Unsupported, unsupported);
 	}
 }
 
@@ -675,7 +708,7 @@ void DrawKey_Begin_Object(ObjectClass const & object, DrawKeyPart part)
 }
 
 
-void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark)
+void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark, bool masks_listed)
 {
 	if (Open.Object == NULL) {
 		return;
@@ -688,17 +721,26 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark)
 	for (std::size_t i = mark.Blits; i < list.Blits.size(); i++) {
 		blits.push_back(Blit_Of(list, list.Blits[i]));
 	}
-	std::uint64_t masks = Add(FNV64_BASIS, list.Unsupported - mark.Unsupported);
-	for (std::size_t i = mark.MaskOps; i < list.MaskOps.size(); i++) {
+	int const unsupported = list.Unsupported - mark.Unsupported;
+	static std::vector<KeyMask> masks;
+	masks.clear();
+	masks_listed = masks_listed && mark.MasksListed;
+	for (std::size_t i = mark.MaskOps; masks_listed && i < list.MaskOps.size(); i++) {
 		GpuMaskOp const & op = list.MaskOps[i];
-		masks = Add(masks, (int)op.Kind);
-		masks = Add(masks, op.X);
-		masks = Add(masks, op.Y);
-		masks = Add(masks, op.Width);
-		masks = Add(masks, op.Height);
-		masks = Add(masks, op.Value);
-		masks = Add(masks, op.Depth);
-		masks = Add(masks, op.Blit < 0 ? -1 : op.Blit - (int)mark.Blits);
+		KeyMask mask = {};
+		mask.Fields[MASK_KIND] = (std::uint64_t)op.Kind;
+		mask.Fields[MASK_X] = (std::uint64_t)op.X;
+		mask.Fields[MASK_Y] = (std::uint64_t)op.Y;
+		mask.Fields[MASK_WIDTH] = (std::uint64_t)op.Width;
+		mask.Fields[MASK_HEIGHT] = (std::uint64_t)op.Height;
+		mask.Fields[MASK_VALUE] = op.Value;
+		mask.Fields[MASK_DEPTH] = op.Depth;
+		mask.Fields[MASK_BLIT] = (std::uint64_t)(op.Blit < 0 ? -1 : op.Blit - (int)mark.Blits);
+		std::size_t const size = (std::size_t)op.Width * op.Height;
+		if (op.Kind == GPU_MASK_VALUES && op.Values + size <= list.MaskValues.size()) {
+			mask.Fields[MASK_VALUES] = Bytes_Hash(&list.MaskValues[op.Values], size);
+		}
+		masks.push_back(mask);
 	}
 
 	KeyCount & count = Counts[(int)object.RTTI * DRAW_KEY_PART_COUNT + Open.Part];
@@ -707,7 +749,8 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark)
 	KeyRecord & record = Records[((std::uint64_t)(unsigned)object.ID << 8) | ((std::uint64_t)object.RTTI << 2) | (std::uint64_t)Open.Part];
 	bool const same_place = record.Visible == Open.Visible && record.Place == Open.Place;
 	bool const known = record.Pass == Pass - 1;
-	bool const same_blits = known && same_place && masks == record.Masks && Same(blits, record.Blits, true);
+	bool const same_masks = !masks_listed || !record.MasksListed || masks == record.Masks;
+	bool const same_blits = known && same_place && unsupported == record.Unsupported && same_masks && Same(blits, record.Blits, true);
 	bool const same_bytes = known && Same_Bytes(object, record.Bytes);
 	count.Drawn += !blits.empty();
 	count.DrawnSame += !blits.empty() && same_blits;
@@ -729,7 +772,7 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark)
 		count.DrawnClean += !blits.empty();
 		if (!same_blits) {
 			count.Differing++;
-			Log_Difference(object, Open.Part, record, blits);
+			Log_Difference(object, Open.Part, record, blits, masks, unsupported);
 		}
 	}
 	record.Bytes.assign((unsigned char const *)&object, (unsigned char const *)&object + Size_Of(object));
@@ -739,4 +782,6 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark)
 	record.Pass = Pass;
 	record.Blits = blits;
 	record.Masks = masks;
+	record.MasksListed = masks_listed;
+	record.Unsupported = unsupported;
 }

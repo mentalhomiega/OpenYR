@@ -36,6 +36,8 @@ struct DrawKeyMark
 	std::size_t MaskOps;
 	std::size_t Voxels;
 	int Unsupported;
+	// Whether the pass lists its emissive plane writes.
+	bool MasksListed;
 };
 
 // True while the check is on: with OPENYR_DRAWKEY_CHECK=1 in the environment or after DrawKey_Set_Check(true).
@@ -48,6 +50,7 @@ void DrawKey_Set_Check(bool enabled);
 void DrawKey_Next_Pass(void);
 
 // Call before an object's draw; reads the object's key. DrawKey_End_Object then takes what the list gained since the
-// mark as that draw.
+// mark as that draw. masks_listed says whether the pass still lists its emissive plane writes; the writes of a draw
+// are compared only while both passes listed them from its begin to its end.
 void DrawKey_Begin_Object(ObjectClass const & object, DrawKeyPart part);
-void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark);
+void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark, bool masks_listed);
