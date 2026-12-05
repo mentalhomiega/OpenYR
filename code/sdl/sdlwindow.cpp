@@ -361,7 +361,7 @@ bool Main_Window_Create(bool windowed, int width, int height)
 		flags |= SDL_WINDOW_NOT_FOCUSABLE;
 	}
 
-	_Window = SDL_CreateWindow("Tiberian Sun", width, height, flags);
+	_Window = SDL_CreateWindow("OpenYR", width, height, flags);
 	if (_Window == nullptr) {
 		DebugString("SDL: the window was not created: %s\n", SDL_GetError());
 		return(false);
