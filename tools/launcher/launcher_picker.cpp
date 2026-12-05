@@ -23,6 +23,7 @@ enum ControlIdType {
 	IdList = 100,
 	IdDescription,
 	IdAsk,
+	IdContent,
 	IdPlay = IDOK,
 	IdCancel = IDCANCEL,
 };
@@ -63,13 +64,14 @@ void Show_Description(PickerStateType & state)
 }
 
 
-void Finish(PickerStateType & state, bool play)
+void Finish(PickerStateType & state, bool play, bool content = false)
 {
 	int const row = Selected_Row(state.List);
-	if (play && row >= 0) {
+	if ((play || content) && row >= 0) {
 		state.Request->Selected = row;
 	}
 	state.Request->DontAskAgain = SendMessageW(state.Ask, BM_GETCHECK, 0, 0) == BST_CHECKED;
+	state.Request->OpenContent = content;
 	state.Play = play && row >= 0;
 	state.Done = true;
 }
@@ -97,6 +99,9 @@ bool Create_Controls(PickerStateType & state, HWND window)
 	Add_Control(state, window, L"STATIC", L"Description", SS_LEFT, 16, 232, 448, 18, 0);
 	state.Description = Add_Control(state, window, L"STATIC", L"", SS_LEFT, 16, 252, 448, 56, IdDescription);
 	state.Ask = Add_Control(state, window, L"BUTTON", L"Do not ask again (turn it back on in the game under Options, Mods)", WS_TABSTOP | BS_AUTOCHECKBOX, 16, 318, 448, 22, IdAsk);
+	if (request.ContentButton) {
+		Add_Control(state, window, L"BUTTON", L"Content...", WS_TABSTOP | BS_PUSHBUTTON, 16, 352, 110, 28, IdContent);
+	}
 	Add_Control(state, window, L"BUTTON", L"Play", WS_TABSTOP | WS_GROUP | BS_DEFPUSHBUTTON, 276, 352, 90, 28, IdPlay);
 	Add_Control(state, window, L"BUTTON", L"Cancel", WS_TABSTOP | BS_PUSHBUTTON, 374, 352, 90, 28, IdCancel);
 
@@ -156,6 +161,8 @@ LRESULT CALLBACK Picker_Procedure(HWND window, UINT message, WPARAM wparam, LPAR
 			if (state != nullptr && HIWORD(wparam) == BN_CLICKED) {
 				if (LOWORD(wparam) == IdPlay) {
 					Finish(*state, true);
+				} else if (LOWORD(wparam) == IdContent) {
+					Finish(*state, false, true);
 				} else if (LOWORD(wparam) == IdCancel) {
 					Finish(*state, false);
 				}

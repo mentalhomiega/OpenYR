@@ -1,0 +1,1321 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "launcher_content.h"
+
+#include "launcher_core.h"
+#include "launcher_mods.h"
+#include "launcher_system.h"
+#include "setup_core.h"
+#include "setup_system.h"
+
+#include <miniz/miniz.h>
+
+#include <algorithm>
+#include <cwchar>
+#include <cwctype>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <set>
+
+namespace launcher::content {
+namespace {
+
+namespace fs = std::filesystem;
+
+std::uint64_t const DefaultUnpackedLimit = 16ull * 1024 * 1024 * 1024;
+wchar_t const * const PartSuffix = L".openyr-part";
+
+
+std::wstring Lower(std::wstring text)
+{
+	for (wchar_t & c : text) {
+		c = static_cast<wchar_t>(std::towlower(c));
+	}
+	return text;
+}
+
+
+bool Same_Text(std::wstring const & left, std::wstring const & right)
+{
+	return Lower(left) == Lower(right);
+}
+
+
+std::wstring Trim(std::wstring const & text)
+{
+	std::wstring::size_type const first = text.find_first_not_of(L" \t\r\n");
+	if (first == std::wstring::npos) {
+		return std::wstring();
+	}
+	return text.substr(first, text.find_last_not_of(L" \t\r\n") - first + 1);
+}
+
+
+std::vector<std::wstring> Split(std::wstring const & text, wchar_t separator)
+{
+	std::vector<std::wstring> parts;
+	std::wstring::size_type start = 0;
+	while (start <= text.size()) {
+		std::wstring::size_type end = text.find(separator, start);
+		if (end == std::wstring::npos) {
+			end = text.size();
+		}
+		std::wstring const part = Trim(text.substr(start, end - start));
+		if (!part.empty()) {
+			parts.push_back(part);
+		}
+		start = end + 1;
+	}
+	return parts;
+}
+
+
+bool Is_Hex_Digest(std::string const & text)
+{
+	return text.size() == 64 && text.find_first_not_of("0123456789abcdef") == std::string::npos;
+}
+
+
+bool Parse_Number(std::wstring const & text, std::uint64_t & value)
+{
+	if (text.empty() || text.size() > 19 || text.find_first_not_of(L"0123456789") != std::wstring::npos) {
+		return false;
+	}
+	value = _wcstoui64(text.c_str(), nullptr, 10);
+	return true;
+}
+
+
+bool Yes(std::wstring const & text)
+{
+	std::wstring const word = Lower(text);
+	return word == L"yes" || word == L"1" || word == L"true" || word == L"on";
+}
+
+
+// The sections of the data file, each with its keys in file order. A key may repeat.
+struct SectionType
+{
+	std::wstring Name;
+	std::vector<std::pair<std::wstring, std::wstring>> Items;
+
+	std::wstring Get(wchar_t const * key) const
+	{
+		for (auto const & item : Items) {
+			if (Same_Text(item.first, key)) {
+				return item.second;
+			}
+		}
+		return std::wstring();
+	}
+
+	std::vector<std::wstring> All(wchar_t const * key) const
+	{
+		std::vector<std::wstring> values;
+		for (auto const & item : Items) {
+			if (Same_Text(item.first, key)) {
+				values.push_back(item.second);
+			}
+		}
+		return values;
+	}
+};
+
+
+std::vector<SectionType> Read_Sections(std::string const & utf8)
+{
+	std::vector<SectionType> sections;
+	// A byte order mark, which some editors write, is not part of the first line.
+	std::wstring const text = Utf8_To_Wide(utf8.compare(0, 3, "\xEF\xBB\xBF") == 0 ? utf8.substr(3) : utf8);
+
+	std::wstring::size_type start = 0;
+	while (start < text.size()) {
+		std::wstring::size_type end = text.find(L'\n', start);
+		if (end == std::wstring::npos) {
+			end = text.size();
+		}
+		std::wstring const line = Trim(text.substr(start, end - start));
+		start = end + 1;
+
+		if (line.empty() || line[0] == L';' || line[0] == L'#') {
+			continue;
+		}
+		if (line[0] == L'[') {
+			std::wstring::size_type const close = line.find(L']');
+			SectionType section;
+			section.Name = Trim(line.substr(1, close == std::wstring::npos ? std::wstring::npos : close - 1));
+			sections.push_back(section);
+			continue;
+		}
+
+		std::wstring::size_type const equals = line.find(L'=');
+		if (equals == std::wstring::npos || sections.empty()) {
+			continue;
+		}
+		sections.back().Items.emplace_back(Trim(line.substr(0, equals)), Trim(line.substr(equals + 1)));
+	}
+	return sections;
+}
+
+
+bool Starts_With(std::wstring const & text, wchar_t const * prefix)
+{
+	std::size_t const length = wcslen(prefix);
+	return text.size() > length && _wcsnicmp(text.c_str(), prefix, length) == 0;
+}
+
+
+// "name,size,sha256" with the last two optional.
+bool Parse_Id(std::wstring const & value, IdFileType & id, std::wstring & problem)
+{
+	std::vector<std::wstring> const parts = Split(value, L',');
+	if (parts.empty() || parts.size() > 3) {
+		problem = L"an identifying file needs name[,size[,sha256]]";
+		return false;
+	}
+
+	id.Name = parts[0];
+	if (parts.size() > 1 && !Parse_Number(parts[1], id.Size)) {
+		problem = L"the size of " + id.Name + L" is not a number";
+		return false;
+	}
+	if (parts.size() > 2) {
+		id.Sha256 = Wide_To_Utf8(Lower(parts[2]));
+		if (!Is_Hex_Digest(id.Sha256)) {
+			problem = L"the digest of " + id.Name + L" is not 64 hex digits";
+			return false;
+		}
+	}
+	return true;
+}
+
+
+bool Https_Link(std::wstring const & url)
+{
+	return url.size() > 8 && _wcsnicmp(url.c_str(), L"https://", 8) == 0 && url.find_first_of(L" \t\"<>") == std::wstring::npos;
+}
+
+
+bool Single_Folder_Name(std::wstring const & name)
+{
+	return !name.empty() && name != L"." && name != L".." && name.find_first_of(L"\\/:*?\"<>|") == std::wstring::npos
+		&& name.front() != L' ' && name.back() != L' ' && name.back() != L'.';
+}
+
+
+bool Read_Package(SectionType const & section, DataType & data, std::wstring & error)
+{
+	PackageType package;
+	package.Id = section.Name.substr(8);
+	package.Name = section.Get(L"Name");
+	package.Description = section.Get(L"Description");
+	package.Required = Yes(section.Get(L"Required"));
+
+	for (std::wstring const & entry : Split(section.Get(L"Files"), L',')) {
+		package.Files.push_back(Split(entry, L'|'));
+	}
+	package.Optional = Split(section.Get(L"Optional"), L',');
+
+	for (std::wstring const & value : section.All(L"Known")) {
+		IdFileType id;
+		std::wstring problem;
+		if (!Parse_Id(value, id, problem)) {
+			error = L"[" + section.Name + L"] Known: " + problem + L".";
+			return false;
+		}
+		package.Known.push_back(id);
+	}
+
+	if (package.Id.empty() || package.Name.empty() || package.Files.empty()) {
+		error = L"[" + section.Name + L"] needs a name and a Files list.";
+		return false;
+	}
+	if (data.Find_Package(package.Id) != nullptr) {
+		error = L"[" + section.Name + L"] appears twice.";
+		return false;
+	}
+	data.Packages.push_back(package);
+	return true;
+}
+
+
+bool Read_Source(SectionType const & section, DataType & data, std::wstring & error)
+{
+	SourceDefType source;
+	source.Id = section.Name.substr(7);
+	source.Name = section.Get(L"Name");
+
+	std::wstring const kind = Lower(section.Get(L"Kind"));
+	if (kind == L"registry") {
+		source.Kind = SourceKindType::Registry;
+	} else if (kind == L"steam") {
+		source.Kind = SourceKindType::Steam;
+	} else if (kind == L"folder") {
+		source.Kind = SourceKindType::Folder;
+	} else if (kind == L"disc") {
+		source.Kind = SourceKindType::Disc;
+	} else if (kind == L"browse") {
+		source.Kind = SourceKindType::Browse;
+	} else {
+		error = L"[" + section.Name + L"] Kind must be registry, steam, folder, disc or browse.";
+		return false;
+	}
+
+	source.Keys = section.All(L"Key");
+	if (!section.Get(L"Value").empty()) {
+		source.Value = section.Get(L"Value");
+	}
+	source.Folders = section.All(L"Folder");
+	source.SubFolders = section.All(L"SubFolder");
+	source.Probe = section.Get(L"Probe");
+
+	for (std::wstring const & value : section.All(L"Id")) {
+		IdFileType id;
+		std::wstring problem;
+		if (!Parse_Id(value, id, problem)) {
+			error = L"[" + section.Name + L"] Id: " + problem + L".";
+			return false;
+		}
+		source.Ids.push_back(id);
+	}
+
+	if (source.Id.empty() || source.Name.empty()) {
+		error = L"[" + section.Name + L"] needs a name.";
+		return false;
+	}
+	data.Sources.push_back(source);
+	return true;
+}
+
+
+bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error)
+{
+	ModType mod;
+	mod.Id = section.Name.substr(4);
+	mod.Name = section.Get(L"Name");
+	mod.Author = section.Get(L"Author");
+	mod.Version = section.Get(L"Version");
+	mod.Description = section.Get(L"Description");
+	mod.Folder = section.Get(L"Folder");
+	mod.Needs = Split(section.Get(L"Needs"), L',');
+
+	if (mod.Id.empty() || mod.Name.empty() || !Single_Folder_Name(mod.Folder)) {
+		error = L"[" + section.Name + L"] needs a name and a Folder that is a single folder name.";
+		return false;
+	}
+	if (data.Find_Mod(mod.Id) != nullptr) {
+		error = L"[" + section.Name + L"] appears twice.";
+		return false;
+	}
+
+	struct { wchar_t const * Key; wchar_t const * Label; } const links[] = {
+		{L"Website", L"Website"}, {L"ModDB", L"ModDB"}, {L"Community", L"Community"},
+	};
+	for (auto const & link : links) {
+		std::wstring const url = section.Get(link.Key);
+		if (url.empty()) {
+			continue;
+		}
+		if (!Https_Link(url)) {
+			data.Warnings.push_back(L"[" + section.Name + L"] " + link.Key + L" is not an https:// address and is ignored.");
+			continue;
+		}
+		mod.Links.push_back({link.Label, url});
+		if (Same_Text(link.Key, L"ModDB")) {
+			mod.ModDbPage = url;
+		}
+	}
+
+	mod.Url = section.Get(L"DownloadUrl");
+	if (!mod.Url.empty()) {
+		std::wstring const size = section.Get(L"DownloadSize");
+		mod.Sha256 = Wide_To_Utf8(Lower(section.Get(L"DownloadSha256")));
+		if (Source_Kind(mod.Url) == SourceType::Refused || !Parse_Number(size, mod.Size) || mod.Size == 0 || !Is_Hex_Digest(mod.Sha256)) {
+			error = L"[" + section.Name + L"] DownloadUrl needs an https:// address or a local path, a DownloadSize and a 64-digit DownloadSha256.";
+			return false;
+		}
+		Parse_Number(section.Get(L"UnpackedLimit"), mod.UnpackedLimit);
+	}
+
+	data.Mods.push_back(mod);
+	return true;
+}
+
+
+// Every file in the folders that matches the pattern, as full paths in a stable order.
+std::vector<std::wstring> Find_Files(std::vector<std::wstring> const & folders, std::wstring const & pattern)
+{
+	std::vector<std::wstring> found;
+	for (std::wstring const & folder : folders) {
+		std::error_code ignored;
+		std::vector<std::wstring> here;
+		for (fs::directory_iterator it(fs::path(folder), ignored), end; !ignored && it != end; it.increment(ignored)) {
+			std::wstring const name = it->path().filename().wstring();
+			if (Name_Matches(pattern, name) && it->is_regular_file(ignored)) {
+				here.push_back(it->path().wstring());
+			}
+		}
+		std::sort(here.begin(), here.end());
+		found.insert(found.end(), here.begin(), here.end());
+	}
+	return found;
+}
+
+
+std::uint64_t Size_Of(std::wstring const & path)
+{
+	std::error_code error;
+	std::uintmax_t const size = fs::file_size(fs::path(path), error);
+	return error ? 0 : static_cast<std::uint64_t>(size);
+}
+
+
+bool Exists_Folder(std::wstring const & path)
+{
+	return setup::Is_Directory(path);
+}
+
+
+void Add_Folder(std::vector<std::wstring> & folders, std::wstring const & folder)
+{
+	std::wstring const place = setup::Normalize_Path(folder);
+	if (place.empty()) {
+		return;
+	}
+	for (std::wstring const & seen : folders) {
+		if (setup::Same_Path(seen, place)) {
+			return;
+		}
+	}
+	folders.push_back(place);
+}
+
+
+// A registry value that names the game's folder, or its executable.
+std::wstring Folder_From_Value(std::wstring const & value)
+{
+	std::wstring folder = setup::Normalize_Path(value);
+	if (folder.size() > 4 && _wcsicmp(folder.substr(folder.size() - 4).c_str(), L".exe") == 0) {
+		std::wstring::size_type const slash = folder.find_last_of(L'\\');
+		folder = slash == std::wstring::npos ? std::wstring() : folder.substr(0, slash);
+	}
+	return folder;
+}
+
+
+std::wstring Steam_Folder(std::wstring const & given)
+{
+	if (!given.empty()) {
+		return given;
+	}
+	std::wstring steam;
+	if (setup::Registry_String(HKEY_CURRENT_USER, 0, L"Software\\Valve\\Steam", L"SteamPath", steam) && !steam.empty()) {
+		return steam;
+	}
+	if (setup::Registry_String(HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY, L"SOFTWARE\\Valve\\Steam", L"InstallPath", steam) && !steam.empty()) {
+		return steam;
+	}
+	return std::wstring();
+}
+
+
+std::vector<std::wstring> Candidate_Folders(SourceDefType const & def, DiscoverOptionsType const & options)
+{
+	std::vector<std::wstring> folders;
+
+	switch (def.Kind) {
+		case SourceKindType::Registry:
+			if (options.UseRegistry) {
+				for (HKEY root : {HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER}) {
+					for (std::wstring const & key : def.Keys) {
+						for (REGSAM view : {KEY_WOW64_32KEY, KEY_WOW64_64KEY}) {
+							std::wstring value;
+							if (setup::Registry_String(root, view, key.c_str(), def.Value.c_str(), value)) {
+								Add_Folder(folders, Folder_From_Value(value));
+							}
+						}
+					}
+				}
+			}
+			break;
+
+		case SourceKindType::Steam: {
+			std::wstring const steam = Steam_Folder(options.SteamFolder);
+			if (!steam.empty()) {
+				for (std::wstring const & library : setup::Steam_Library_Folders(steam)) {
+					for (std::wstring const & name : def.Folders) {
+						Add_Folder(folders, library + L"\\steamapps\\common\\" + name);
+					}
+				}
+			}
+			break;
+		}
+
+		case SourceKindType::Folder:
+			for (std::wstring const & path : def.Folders) {
+				wchar_t expanded[2048] = {};
+				DWORD const length = ExpandEnvironmentStringsW(path.c_str(), expanded, 2048);
+				// A name that still holds %NAME% is a variable this system lacks.
+				if (length != 0 && length <= 2048 && wcschr(expanded, L'%') == nullptr) {
+					Add_Folder(folders, expanded);
+				}
+			}
+			break;
+
+		case SourceKindType::Disc:
+			if (options.UseDrives) {
+				DWORD const drives = GetLogicalDrives();
+				for (int letter = 0; letter < 26; letter++) {
+					std::wstring const root = std::wstring(1, static_cast<wchar_t>(L'A' + letter)) + L":\\";
+					if ((drives & (1u << letter)) != 0 && GetDriveTypeW(root.c_str()) == DRIVE_CDROM
+						&& (def.Probe.empty() || setup::Is_File(root + def.Probe))) {
+						Add_Folder(folders, root);
+					}
+				}
+			}
+			break;
+
+		case SourceKindType::Browse:
+			break;
+	}
+
+	return folders;
+}
+
+
+std::vector<std::wstring> Search_Folders(SourceDefType const & def, std::wstring const & folder)
+{
+	std::vector<std::wstring> dirs;
+	if (Exists_Folder(folder)) {
+		dirs.push_back(folder);
+	}
+	for (std::wstring const & sub : def.SubFolders) {
+		std::wstring const path = folder + L"\\" + sub;
+		if (Exists_Folder(path)) {
+			dirs.push_back(setup::Normalize_Path(path));
+		}
+	}
+	return dirs;
+}
+
+
+// Checks the identifying files. Found is false when one of them is not in the folder at all.
+VerifyType Verify_Ids(std::vector<IdFileType> const & ids, std::vector<std::wstring> const & dirs, bool & found)
+{
+	found = true;
+	VerifyType result = ids.empty() ? VerifyType::Unverified : VerifyType::Verified;
+
+	for (IdFileType const & id : ids) {
+		std::vector<std::wstring> const files = Find_Files(dirs, id.Name);
+		if (files.empty()) {
+			found = false;
+			return VerifyType::Mismatch;
+		}
+
+		std::wstring const & path = files.front();
+		bool matches = id.Size == 0 || Size_Of(path) == id.Size;
+		if (matches && !id.Sha256.empty()) {
+			std::string digest;
+			std::wstring error;
+			matches = Sha256_File(path, digest, error) && digest == id.Sha256;
+		}
+		if (!matches) {
+			result = VerifyType::Mismatch;
+		}
+	}
+	return result;
+}
+
+
+void Collect_Offers(DataType const & data, std::vector<std::wstring> const & dirs, std::vector<OfferType> & offers)
+{
+	for (PackageType const & package : data.Packages) {
+		OfferType offer;
+		offer.PackageId = package.Id;
+		offer.Complete = true;
+
+		for (std::vector<std::wstring> const & alternatives : package.Files) {
+			bool have = false;
+			for (std::wstring const & name : alternatives) {
+				for (std::wstring const & path : Find_Files(dirs, name)) {
+					offer.Files.emplace_back(path, fs::path(path).filename().wstring());
+					have = true;
+				}
+				if (have) {
+					break;
+				}
+			}
+			offer.Complete = offer.Complete && have;
+		}
+		for (std::wstring const & pattern : package.Optional) {
+			for (std::wstring const & path : Find_Files(dirs, pattern)) {
+				offer.Files.emplace_back(path, fs::path(path).filename().wstring());
+			}
+		}
+
+		if (!offer.Files.empty()) {
+			offers.push_back(offer);
+		}
+	}
+}
+
+
+// A source folder judged by one definition. False when the folder is not that source or offers nothing.
+bool Judge(DataType const & data, SourceDefType const & def, std::wstring const & folder, FoundSourceType & found)
+{
+	std::vector<std::wstring> const dirs = Search_Folders(def, folder);
+	if (dirs.empty()) {
+		return false;
+	}
+
+	bool have_ids = true;
+	found = FoundSourceType();
+	found.DefId = def.Id;
+	found.Name = def.Name;
+	found.Folder = folder;
+	found.Verify = Verify_Ids(def.Ids, dirs, have_ids);
+	if (!have_ids) {
+		return false;
+	}
+
+	if (found.Verify != VerifyType::Mismatch) {
+		Collect_Offers(data, dirs, found.Offers);
+		return !found.Offers.empty();
+	}
+	return true;
+}
+
+
+void Describe_Offer(std::vector<std::wstring> & lines, FoundSourceType const & source)
+{
+	std::wstring line = L"  Source " + source.Name + L" in " + source.Folder + L": ";
+	line += source.Verify == VerifyType::Verified ? L"verified" : source.Verify == VerifyType::Unverified ? L"not verified (no identifying files)" : L"not recognised (files differ from the known copy)";
+	lines.push_back(line);
+	for (OfferType const & offer : source.Offers) {
+		lines.push_back(L"    offers " + offer.PackageId + L" (" + std::to_wstring(offer.Files.size()) + L" file(s), " + (offer.Complete ? L"complete" : L"partial") + L")");
+	}
+}
+
+
+std::wstring Sanitize(std::wstring name)
+{
+	for (wchar_t & c : name) {
+		if (!std::iswalnum(c) && c != L'-' && c != L'_') {
+			c = L'_';
+		}
+	}
+	return name;
+}
+
+
+bool Remove_All(std::wstring const & path)
+{
+	std::error_code error;
+	fs::remove_all(fs::path(path), error);
+	return !error;
+}
+
+
+struct ExtractState
+{
+	FILE * Out = nullptr;
+};
+
+
+std::size_t Write_Block(void * opaque, mz_uint64, void const * data, std::size_t size)
+{
+	return fwrite(data, 1, size, static_cast<ExtractState *>(opaque)->Out);
+}
+
+
+// A zip entry name as a relative path under the folder, or empty when the name could leave it.
+fs::path Safe_Entry_Path(std::string const & name)
+{
+	std::wstring text = Utf8_To_Wide(name);
+	std::replace(text.begin(), text.end(), L'\\', L'/');
+	if (text.empty() || text.front() == L'/' || text.find(L':') != std::wstring::npos) {
+		return fs::path();
+	}
+
+	fs::path result;
+	for (std::wstring const & part : Split(text, L'/')) {
+		if (part == L"." ) {
+			continue;
+		}
+		if (part == L".." || part.find_first_of(L"*?\"<>|") != std::wstring::npos) {
+			return fs::path();
+		}
+		result /= part;
+	}
+	return result;
+}
+
+
+}
+
+
+PackageType const * DataType::Find_Package(std::wstring const & id) const
+{
+	for (PackageType const & package : Packages) {
+		if (Same_Text(package.Id, id)) {
+			return &package;
+		}
+	}
+	return nullptr;
+}
+
+
+ModType const * DataType::Find_Mod(std::wstring const & id) const
+{
+	for (ModType const & mod : Mods) {
+		if (Same_Text(mod.Id, id)) {
+			return &mod;
+		}
+	}
+	return nullptr;
+}
+
+
+bool Parse_Data(std::string const & text, DataType & data, std::wstring & error)
+{
+	data = DataType();
+	error.clear();
+
+	for (SectionType const & section : Read_Sections(text)) {
+		bool ok = true;
+		if (Starts_With(section.Name, L"Package.")) {
+			ok = Read_Package(section, data, error);
+		} else if (Starts_With(section.Name, L"Source.")) {
+			ok = Read_Source(section, data, error);
+		} else if (Starts_With(section.Name, L"Mod.")) {
+			ok = Read_Mod(section, data, error);
+		}
+		if (!ok) {
+			data = DataType();
+			return false;
+		}
+	}
+
+	for (ModType const & mod : data.Mods) {
+		for (std::wstring const & need : mod.Needs) {
+			if (data.Find_Mod(need) == nullptr) {
+				data.Warnings.push_back(L"Mod " + mod.Id + L" needs " + need + L", which the data file does not list.");
+			}
+		}
+	}
+	return true;
+}
+
+
+bool Name_Matches(std::wstring const & pattern, std::wstring const & name)
+{
+	std::wstring const p = Lower(pattern);
+	std::wstring const n = Lower(name);
+
+	std::size_t pi = 0;
+	std::size_t ni = 0;
+	std::size_t star = std::wstring::npos;
+	std::size_t mark = 0;
+	while (ni < n.size()) {
+		if (pi < p.size() && (p[pi] == L'?' || p[pi] == n[ni])) {
+			pi++;
+			ni++;
+		} else if (pi < p.size() && p[pi] == L'*') {
+			star = pi++;
+			mark = ni;
+		} else if (star != std::wstring::npos) {
+			pi = star + 1;
+			ni = ++mark;
+		} else {
+			return false;
+		}
+	}
+	while (pi < p.size() && p[pi] == L'*') {
+		pi++;
+	}
+	return pi == p.size();
+}
+
+
+PlacesType Work_Out_Places(std::string const & opents_ini, std::wstring const & install, std::wstring const & data_override)
+{
+	ModPlaceType const place = Mod_Place(opents_ini, fs::path(install));
+
+	PlacesType places;
+	places.Install = setup::Normalize_Path(install);
+	fs::path data = place.Data;
+	if (!data_override.empty()) {
+		data = fs::path(data_override).is_absolute() ? fs::path(data_override) : fs::path(install) / data_override;
+	}
+	places.Data = setup::Normalize_Path(data.wstring());
+	places.Mods = places.Data + L"\\Mods";
+	Add_Folder(places.Search, places.Install);
+	Add_Folder(places.Search, places.Data);
+	return places;
+}
+
+
+std::vector<PackageStatusType> Package_States(DataType const & data, PlacesType const & places)
+{
+	std::vector<PackageStatusType> states;
+
+	for (PackageType const & package : data.Packages) {
+		PackageStatusType status;
+		status.Package = &package;
+		status.State = StateType::Installed;
+		bool differs = false;
+
+		for (std::vector<std::wstring> const & alternatives : package.Files) {
+			bool have = false;
+			for (std::wstring const & name : alternatives) {
+				for (std::wstring const & path : Find_Files(places.Search, name)) {
+					have = true;
+					for (IdFileType const & known : package.Known) {
+						if (known.Size != 0 && Same_Text(known.Name, fs::path(path).filename().wstring()) && Size_Of(path) != known.Size) {
+							differs = true;
+						}
+					}
+				}
+				if (have) {
+					break;
+				}
+			}
+			if (!have) {
+				status.MissingFiles.push_back(alternatives.front());
+			}
+		}
+
+		if (!status.MissingFiles.empty()) {
+			status.State = StateType::Missing;
+		} else if (differs) {
+			status.State = StateType::UpdateAvailable;
+		}
+		states.push_back(status);
+	}
+	return states;
+}
+
+
+bool Required_Missing(std::vector<PackageStatusType> const & states)
+{
+	for (PackageStatusType const & status : states) {
+		if (status.Package->Required && status.State == StateType::Missing) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+int Compare_Versions(std::wstring const & left, std::wstring const & right)
+{
+	std::vector<std::wstring> const a = Split(left, L'.');
+	std::vector<std::wstring> const b = Split(right, L'.');
+	for (std::size_t index = 0; index < std::max(a.size(), b.size()); index++) {
+		std::wstring const x = index < a.size() ? a[index] : L"0";
+		std::wstring const y = index < b.size() ? b[index] : L"0";
+		std::uint64_t nx = 0;
+		std::uint64_t ny = 0;
+		int order = 0;
+		if (Parse_Number(x, nx) && Parse_Number(y, ny)) {
+			order = nx < ny ? -1 : nx > ny ? 1 : 0;
+		} else {
+			order = Lower(x).compare(Lower(y));
+			order = order < 0 ? -1 : order > 0 ? 1 : 0;
+		}
+		if (order != 0) {
+			return order;
+		}
+	}
+	return 0;
+}
+
+
+std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & places)
+{
+	std::vector<ModStatusType> states;
+
+	auto const installed = [&places](ModType const & mod) {
+		return Exists_Folder(places.Mods + L"\\" + mod.Folder);
+	};
+
+	for (ModType const & mod : data.Mods) {
+		ModStatusType status;
+		status.Mod = &mod;
+
+		if (installed(mod)) {
+			status.State = StateType::Installed;
+
+			std::ifstream file(fs::path(places.Mods) / mod.Folder / "mod.ini", std::ios::binary);
+			std::string manifest((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+			std::string version;
+			if (Ini_Read_Text(manifest, "Mod", "Version", version) && !version.empty()) {
+				status.InstalledVersion = Ansi_To_Wide(version);
+				if (!mod.Version.empty() && Compare_Versions(status.InstalledVersion, mod.Version) < 0) {
+					status.State = StateType::UpdateAvailable;
+				}
+			}
+		}
+
+		for (std::wstring const & need : mod.Needs) {
+			ModType const * const other = data.Find_Mod(need);
+			if (other == nullptr) {
+				status.MissingNeeds.push_back(need);
+			} else if (!installed(*other)) {
+				status.MissingNeeds.push_back(other->Name);
+			}
+		}
+		states.push_back(status);
+	}
+	return states;
+}
+
+
+std::vector<FoundSourceType> Find_Sources(DataType const & data, DiscoverOptionsType const & options)
+{
+	std::vector<FoundSourceType> sources;
+
+	auto const add = [&sources](FoundSourceType const & found) {
+		for (FoundSourceType const & seen : sources) {
+			if (setup::Same_Path(seen.Folder, found.Folder)) {
+				return;
+			}
+		}
+		sources.push_back(found);
+	};
+
+	for (SourceDefType const & def : data.Sources) {
+		for (std::wstring const & folder : Candidate_Folders(def, options)) {
+			FoundSourceType found;
+			if (Judge(data, def, folder, found)) {
+				add(found);
+			}
+		}
+	}
+
+	for (std::wstring const & folder : options.Browsed) {
+		FoundSourceType found;
+		if (Inspect_Folder(data, setup::Normalize_Path(folder), found)) {
+			add(found);
+		}
+	}
+	return sources;
+}
+
+
+bool Inspect_Folder(DataType const & data, std::wstring const & folder, FoundSourceType & found)
+{
+	SourceDefType generic;
+	generic.Id = L"folder";
+	generic.Name = L"Another folder";
+	generic.Kind = SourceKindType::Browse;
+
+	for (SourceDefType const & def : data.Sources) {
+		if (def.Kind == SourceKindType::Browse) {
+			generic.Id = def.Id;
+			generic.Name = def.Name;
+		}
+		for (std::wstring const & sub : def.SubFolders) {
+			if (std::find(generic.SubFolders.begin(), generic.SubFolders.end(), sub) == generic.SubFolders.end()) {
+				generic.SubFolders.push_back(sub);
+			}
+		}
+	}
+
+	for (SourceDefType const & def : data.Sources) {
+		if (def.Kind != SourceKindType::Browse && !def.Ids.empty()) {
+			FoundSourceType candidate;
+			if (Judge(data, def, folder, candidate) && candidate.Verify == VerifyType::Verified) {
+				found = candidate;
+				return true;
+			}
+		}
+	}
+
+	return Judge(data, generic, folder, found);
+}
+
+
+ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstring const & folder, bool replace, CopyOptionsType const & options, std::wstring & error)
+{
+	error.clear();
+	std::error_code ignored;
+	fs::create_directories(fs::path(folder), ignored);
+
+	PackageType const * const package = data.Find_Package(offer.PackageId);
+	std::uint64_t total = 0;
+	for (auto const & file : offer.Files) {
+		total += Size_Of(file.first);
+	}
+	std::uint64_t done = 0;
+
+	for (auto const & file : offer.Files) {
+		std::wstring const & source = file.first;
+		std::wstring const destination = folder + L"\\" + file.second;
+		std::wstring const part = destination + PartSuffix;
+		std::uint64_t const size = Size_Of(source);
+
+		if (setup::Same_Path(source, destination) || (!replace && setup::Is_File(destination))) {
+			done += size;
+			continue;
+		}
+
+		bool placed = false;
+		if (options.Link && !setup::Is_File(destination) && CreateHardLinkW(destination.c_str(), source.c_str(), nullptr)) {
+			placed = true;
+			done += size;
+		}
+
+		if (!placed) {
+			HANDLE const input = CreateFileW(source.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+			HANDLE const output = input == INVALID_HANDLE_VALUE ? INVALID_HANDLE_VALUE : CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			bool ok = input != INVALID_HANDLE_VALUE && output != INVALID_HANDLE_VALUE;
+			bool cancelled = false;
+			if (!ok) {
+				error = L"Could not copy " + source + L" to " + destination + L".";
+			}
+
+			std::vector<char> buffer(1 << 20);
+			while (ok) {
+				if (options.Cancelled && options.Cancelled()) {
+					cancelled = true;
+					break;
+				}
+				DWORD read = 0;
+				if (!ReadFile(input, buffer.data(), static_cast<DWORD>(buffer.size()), &read, nullptr)) {
+					ok = false;
+					error = L"Could not read " + source + L".";
+					break;
+				}
+				if (read == 0) {
+					break;
+				}
+				DWORD wrote = 0;
+				if (!WriteFile(output, buffer.data(), read, &wrote, nullptr) || wrote != read) {
+					ok = false;
+					error = L"Could not write " + part + L". Is the disk full?";
+					break;
+				}
+				done += read;
+				if (options.Progress) {
+					options.Progress(file.second, done, total);
+				}
+			}
+
+			if (input != INVALID_HANDLE_VALUE) {
+				CloseHandle(input);
+			}
+			if (output != INVALID_HANDLE_VALUE) {
+				CloseHandle(output);
+			}
+			if (ok && !cancelled) {
+				ok = MoveFileExW(part.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
+				if (!ok) {
+					error = L"Could not put " + destination + L" in place.";
+				}
+			}
+			if (!ok || cancelled) {
+				DeleteFileW(part.c_str());
+				return cancelled ? ResultType::Cancelled : ResultType::Failed;
+			}
+		}
+
+		if (package != nullptr) {
+			for (IdFileType const & known : package->Known) {
+				if (!Same_Text(known.Name, file.second)) {
+					continue;
+				}
+				std::string digest;
+				std::wstring problem;
+				bool const bad = (known.Size != 0 && Size_Of(destination) != known.Size)
+					|| (!known.Sha256.empty() && (!Sha256_File(destination, digest, problem) || digest != known.Sha256));
+				if (bad) {
+					DeleteFileW(destination.c_str());
+					error = file.second + L" does not match the known copy, so it was not kept.";
+					return ResultType::Failed;
+				}
+			}
+		}
+	}
+	return ResultType::Done;
+}
+
+
+bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error)
+{
+	error.clear();
+	if (limit == 0) {
+		limit = DefaultUnpackedLimit;
+	}
+
+	FILE * source = nullptr;
+	if (_wfopen_s(&source, zip_path.c_str(), L"rb") != 0 || source == nullptr) {
+		error = L"Could not open " + zip_path + L".";
+		return false;
+	}
+
+	mz_zip_archive zip{};
+	if (!mz_zip_reader_init_cfile(&zip, source, 0, 0)) {
+		fclose(source);
+		error = L"The download is not a zip file.";
+		return false;
+	}
+
+	bool ok = true;
+	std::uint64_t unpacked = 0;
+	for (mz_uint index = 0; ok && index < mz_zip_reader_get_num_files(&zip); index++) {
+		mz_zip_archive_file_stat stat{};
+		if (!mz_zip_reader_file_stat(&zip, index, &stat)) {
+			ok = false;
+			error = L"The zip file is damaged.";
+			break;
+		}
+
+		fs::path const relative = Safe_Entry_Path(stat.m_filename);
+		if (relative.empty()) {
+			ok = false;
+			error = L"The zip file holds a path that leaves the mod folder: " + Utf8_To_Wide(stat.m_filename) + L".";
+			break;
+		}
+
+		unpacked += stat.m_uncomp_size;
+		if (unpacked > limit) {
+			ok = false;
+			error = L"The zip file unpacks to more than " + Download_Size_Text(limit) + L".";
+			break;
+		}
+
+		fs::path const target = fs::path(folder) / relative;
+		std::error_code made;
+		if (mz_zip_reader_is_file_a_directory(&zip, index)) {
+			fs::create_directories(target, made);
+			continue;
+		}
+
+		fs::create_directories(target.parent_path(), made);
+		ExtractState state;
+		if (_wfopen_s(&state.Out, target.c_str(), L"wb") != 0 || state.Out == nullptr) {
+			ok = false;
+			error = L"Could not write " + target.wstring() + L".";
+			break;
+		}
+		bool const wrote = mz_zip_reader_extract_to_callback(&zip, index, Write_Block, &state, 0) != 0;
+		ok = (fclose(state.Out) == 0) && wrote;
+		if (!ok) {
+			error = L"Could not unpack " + relative.wstring() + L".";
+		}
+	}
+
+	mz_zip_reader_end(&zip);
+	fclose(source);
+	return ok;
+}
+
+
+ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error)
+{
+	error.clear();
+	auto const cancelled = [&options]() { return options.Cancelled && options.Cancelled(); };
+	auto const stage_line = [&options](wchar_t const * stage, std::uint64_t done, std::uint64_t total) {
+		if (options.Progress) {
+			options.Progress(stage, done, total);
+		}
+	};
+
+	if (mod.Url.empty() || mod.Size == 0 || mod.Sha256.empty() || !Single_Folder_Name(mod.Folder)) {
+		error = mod.Name + L" has no download.";
+		return ResultType::Failed;
+	}
+
+	std::wstring const stage = places.Data + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id);
+	std::wstring const part = stage + L"\\package.part";
+	std::wstring const archive = stage + L"\\package.zip";
+	std::wstring const unpack = stage + L"\\unpack";
+	std::wstring const old = stage + L"\\old";
+	std::wstring const target = places.Mods + L"\\" + mod.Folder;
+
+	std::error_code made;
+	fs::create_directories(fs::path(stage), made);
+	if (made) {
+		error = L"Could not make " + stage + L".";
+		return ResultType::Failed;
+	}
+	Remove_All(unpack);
+	Remove_All(old);
+
+	// A finished download from an earlier try is reused after its checks below.
+	if (!setup::Is_File(archive)) {
+		if (Size_Of(part) > mod.Size) {
+			DeleteFileW(part.c_str());
+		}
+
+		bool got = Size_Of(part) == mod.Size;
+		for (unsigned attempt = 1; !got && attempt <= std::max(1u, options.Tries); attempt++) {
+			DownloadOptionsType download;
+			download.Limit = mod.Size;
+			download.Resume = true;
+			download.TotalMs = 6 * 60 * 60 * 1000;
+			download.Cancelled = options.Cancelled;
+
+			got = Download_To_File(mod.Url, part, download, [&stage_line](std::uint64_t done, std::uint64_t total) {
+				stage_line(L"Downloading", done, total);
+			}, error);
+			if (!got && cancelled()) {
+				error.clear();
+				return ResultType::Cancelled;
+			}
+		}
+		if (!got) {
+			return ResultType::Failed;
+		}
+
+		if (Size_Of(part) != mod.Size) {
+			DeleteFileW(part.c_str());
+			error = L"The download is not the size the data file gives.";
+			return ResultType::Failed;
+		}
+		if (!MoveFileExW(part.c_str(), archive.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+			error = L"Could not keep the download in " + stage + L".";
+			return ResultType::Failed;
+		}
+	}
+
+	stage_line(L"Checking", 0, 0);
+	std::string digest;
+	if (!Sha256_File(archive, digest, error)) {
+		return ResultType::Failed;
+	}
+	if (digest != mod.Sha256) {
+		DeleteFileW(archive.c_str());
+		error = L"The download does not match its checksum, so it was discarded.";
+		return ResultType::Failed;
+	}
+	if (cancelled()) {
+		return ResultType::Cancelled;
+	}
+
+	stage_line(L"Unpacking", 0, 0);
+	fs::create_directories(fs::path(unpack), made);
+	if (!Extract_Zip(archive, unpack, mod.UnpackedLimit, error)) {
+		Remove_All(unpack);
+		return ResultType::Failed;
+	}
+
+	// A zip that holds one top folder is taken from inside it.
+	std::wstring root = unpack;
+	std::vector<fs::path> entries;
+	for (fs::directory_iterator it(fs::path(unpack), made), end; !made && it != end; it.increment(made)) {
+		entries.push_back(it->path());
+	}
+	if (entries.size() == 1 && fs::is_directory(entries.front(), made)) {
+		root = entries.front().wstring();
+	}
+	if (entries.empty()) {
+		Remove_All(unpack);
+		error = L"The download holds no files.";
+		return ResultType::Failed;
+	}
+
+	fs::create_directories(fs::path(places.Mods), made);
+	bool const had_old = setup::Is_Directory(target);
+	if (had_old && !MoveFileExW(target.c_str(), old.c_str(), 0)) {
+		Remove_All(unpack);
+		error = L"Could not move the installed " + mod.Name + L" aside. Is a file in it open?";
+		return ResultType::Failed;
+	}
+	if (!MoveFileExW(root.c_str(), target.c_str(), 0)) {
+		if (had_old) {
+			MoveFileExW(old.c_str(), target.c_str(), 0);
+		}
+		Remove_All(unpack);
+		error = L"Could not put " + mod.Name + L" in " + places.Mods + L".";
+		return ResultType::Failed;
+	}
+
+	Remove_All(stage);
+	std::error_code ignored;
+	fs::remove(fs::path(places.Data) / DownloadFolder, ignored);
+	return ResultType::Done;
+}
+
+
+std::vector<std::wstring> Describe(DataType const & data, PlacesType const & places, std::vector<FoundSourceType> const & sources)
+{
+	std::vector<std::wstring> lines;
+	lines.push_back(L"Content folder " + places.Install + L", data folder " + places.Data + L", mods " + places.Mods + L".");
+
+	for (PackageStatusType const & status : Package_States(data, places)) {
+		std::wstring line = L"  Package " + status.Package->Id + L": " + State_Text(status.State) + (status.Package->Required ? L" (required)" : L"");
+		for (std::wstring const & name : status.MissingFiles) {
+			line += L" missing " + name;
+		}
+		lines.push_back(line);
+	}
+	for (FoundSourceType const & source : sources) {
+		Describe_Offer(lines, source);
+	}
+	for (ModStatusType const & status : Mod_States(data, places)) {
+		std::wstring line = L"  Mod " + status.Mod->Id + L": " + (status.State == StateType::Missing ? L"Not installed" : State_Text(status.State));
+		if (!status.InstalledVersion.empty()) {
+			line += L" version " + status.InstalledVersion;
+		}
+		for (std::wstring const & need : status.MissingNeeds) {
+			line += L"; needs " + need;
+		}
+		line += status.Mod->Url.empty() ? L"; no download (opens its ModDB page)" : L"; download available";
+		lines.push_back(line);
+	}
+	for (std::wstring const & warning : data.Warnings) {
+		lines.push_back(L"  Warning: " + warning);
+	}
+	return lines;
+}
+
+
+std::vector<std::wstring> Identify_Lines(DataType const & data, std::wstring const & folder)
+{
+	std::vector<std::wstring> lines;
+	SourceDefType generic;
+	for (SourceDefType const & def : data.Sources) {
+		for (std::wstring const & sub : def.SubFolders) {
+			generic.SubFolders.push_back(sub);
+		}
+	}
+
+	std::vector<OfferType> offers;
+	Collect_Offers(data, Search_Folders(generic, setup::Normalize_Path(folder)), offers);
+	for (OfferType const & offer : offers) {
+		for (auto const & file : offer.Files) {
+			std::string digest;
+			std::wstring problem;
+			if (Sha256_File(file.first, digest, problem)) {
+				lines.push_back(L"Id=" + file.second + L"," + std::to_wstring(Size_Of(file.first)) + L"," + Utf8_To_Wide(digest));
+			}
+		}
+	}
+	return lines;
+}
+
+
+wchar_t const * State_Text(StateType state)
+{
+	switch (state) {
+		case StateType::Installed:
+			return L"Installed";
+		case StateType::UpdateAvailable:
+			return L"Update available";
+		case StateType::Missing:
+			break;
+	}
+	return L"Missing";
+}
+
+}

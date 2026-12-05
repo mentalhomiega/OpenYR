@@ -56,6 +56,8 @@ The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in
 
 The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folder, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
 
+When `content.ini` is beside the launcher, the picker has a Content button that opens the content window ([INSTALLER.md](INSTALLER.md)) and returns to the picker when it closes.
+
 The picker is not shown, and the log says why, when:
 
 - `/QUIET`, `/CHECKONLY` or `/NOPICKER` is given.
@@ -101,6 +103,7 @@ The launcher passes any argument it does not know to `Game.exe`, and so does any
 | `/NOPICKER` | Does not show the mod picker this run. |
 | `/PICKER` | Shows the mod picker even when "Do not ask again" is ticked. |
 | `/SETMOD=<list>` | Sets the player's `Mods=` list without asking (`""` for no mods) and goes on. |
+| `/CONTENT`, `/NOCONTENT`, `/CONTENTSTATE`, `/CONTENTDATA=<file>`, `/IDENTIFY=<folder>` | The content window for the game's packages and the community mods; see [INSTALLER.md](INSTALLER.md). |
 | `/UPDATENOW=<pid>` | The game with that process id asked for the update. The launcher waits for it to close, then updates without a question. The game passes it; do not pass it by hand. |
 
 `/QUIET`, `/NOGAME`, `/NOSHORTCUTS` and `/SETMOD=` are for the tests; `/NOGAME` alone shows the picker, which makes it the way to look at the picker without starting the game. `/CHECKONLY` is for checking a feed.
@@ -145,5 +148,7 @@ Each run appends to `user\OpenYR-Launcher.log`: the feed it read, the decision, 
 - `launcher_e2e.ps1` (ctest `launcher_e2e`) installs a fake beta22, reads a local feed, runs a check-only pass, runs the update asked for in the game (`/UPDATENOW`) against a feed with nothing newer and against beta23, runs the update copy against a bad checksum, a setup that refuses the Yuri's Revenge folder, and a good download, then checks the install and `/SETMOD`. It then updates beta23 to a beta24 by patch, using the packager's own file list code, and to a beta25 whose patch has a file that fails the list, which falls back to the setup. It starts no game and shows no dialog. It writes only under a temporary folder.
 
 - `tests/autotest/update-panel-menu.txt` gives the title menu inline release text through the `ui updatecheck <build> <feed>` step, and checks the log lines for an offer, no offer and a missing feed, with a screenshot of the panel and the Later button. It does not press Update.
+
+- `LauncherContentTests` (ctest `launchercontent`) and `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) cover the content window's logic and switches; see [INSTALLER.md](INSTALLER.md).
 
 The picker window, the question dialog, a running game, the Update button and the progress window are not covered by these tests. Check them by hand when the launcher or the panel changes.

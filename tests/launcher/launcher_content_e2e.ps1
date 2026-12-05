@@ -1,0 +1,106 @@
+# Runs OpenYR.exe against fake game folders and a test content.ini: the state report, the content window
+# (saved as a picture by /CONTENTSHOT, which closes it) and the runs that must not show it. It starts no
+# game, shows no window the script does not close, and writes only under a temporary folder.
+param(
+	[Parameter(Mandatory = $true)][string]$Launcher
+)
+
+$ErrorActionPreference = 'Stop'
+$failures = 0
+
+function Check([bool]$condition, [string]$what) {
+	$state = if ($condition) { 'ok' } else { 'FAILED' }
+	'{0,-76} {1}' -f $what, $state
+	if (-not $condition) { $script:failures++ }
+}
+
+$root = Join-Path ([IO.Path]::GetTempPath()) ("openyr-content-e2e-" + $PID)
+if (Test-Path $root) { Remove-Item $root -Recurse -Force }
+$install = Join-Path $root 'install'
+New-Item -ItemType Directory -Force -Path $install, "$root\disc\INSTALL", "$root\other" | Out-Null
+Copy-Item $Launcher "$install\OpenYR.exe"
+
+Set-Content "$root\disc\INSTALL\ra2.mix" 'a'
+Set-Content "$root\disc\INSTALL\language.mix" 'b'
+Set-Content "$root\other\ra2md.mix" 'c'
+Set-Content "$root\other\langmd.mix" 'd'
+Set-Content "$root\other\audiomd.mix" 'e'
+
+@"
+[Package.RA2]
+Name=Base
+Required=yes
+Files=ra2.mix, language.mix
+[Package.YR]
+Name=Yuri
+Required=yes
+Files=ra2md.mix, langmd.mix, audiomd.mix|audio.mix
+[Source.Disc]
+Name=Test disc
+Kind=folder
+Folder=$root\disc
+SubFolder=INSTALL
+[Source.Other]
+Name=Another folder
+Kind=browse
+[Mod.Test]
+Name=Test mod
+Version=1.0
+Folder=TestMod
+ModDB=https://www.moddb.com/mods/test
+"@ | Set-Content "$install\content.ini" -Encoding UTF8
+
+function Run([string[]]$arguments, [string]$tag) {
+	$log = "$root\$tag.log"
+	$out = "$root\$tag.out"
+	$process = Start-Process "$install\OpenYR.exe" -ArgumentList ($arguments + "/LOG=$log") -RedirectStandardOutput $out -PassThru -NoNewWindow
+	$null = $process.Handle
+	if (-not $process.WaitForExit(60000)) {
+		Stop-Process -Id $process.Id -Force
+		$script:failures++
+		'the launcher did not exit within 60 seconds'
+	}
+	[pscustomobject]@{ Log = $(if (Test-Path $log) { Get-Content $log -Raw } else { '' }); Out = $(if (Test-Path $out) { Get-Content $out -Raw } else { '' }); Code = $process.ExitCode }
+}
+
+$state = Run @('/CONTENTSTATE') 'state'
+Check ($state.Code -eq 0) 'the state report exits with 0'
+Check ($state.Out -match 'Package RA2: Missing \(required\) missing ra2.mix missing language.mix') 'it reports the base package missing'
+Check ($state.Out -match 'Source Test disc .*: not verified' -and $state.Out -match 'offers RA2 \(2 file\(s\), complete\)') 'it finds the disc source and what it offers'
+Check ($state.Out -match 'Mod Test: Not installed; no download') 'it reports a mod with no download'
+
+$identify = Run @("/IDENTIFY=$root\disc") 'identify'
+Check ($identify.Out -match 'Id=ra2.mix,\d+,[0-9a-f]{64}') '/IDENTIFY writes Id lines'
+
+$shot = "$root\window.bmp"
+$window = Run @(('/CONTENTSHOT=' + $shot), '/NOGAME', '/NOPICKER') 'window'
+Check ($window.Log -match 'A required package is missing, so the content window opens') 'a missing required package opens the window'
+Check ((Test-Path $shot) -and (Get-Item $shot).Length -gt 10000) 'the window was drawn and saved as a picture'
+Check ($window.Log -match 'The content window was closed. Nothing is started.') 'closing the window ends the run'
+
+$quiet = Run @('/QUIET', '/NOGAME', '/NOPICKER') 'quiet'
+Check ($quiet.Log -match 'The content window is not shown on this run') '/QUIET never opens the window'
+
+# Everything required is present: no window unless asked for.
+Set-Content "$install\ra2.mix" 'a'
+Set-Content "$install\language.mix" 'b'
+Set-Content "$install\ra2md.mix" 'c'
+Set-Content "$install\langmd.mix" 'd'
+Set-Content "$install\audio.mix" 'e'
+$ready = Run @('/NOGAME', '/NOPICKER') 'ready'
+Check ($ready.Log -match 'All required game content is installed') 'with the required packages present the window stays closed'
+$asked = Run @('/CONTENT', '/NOGAME', '/NOPICKER', "/CONTENTSHOT=$root\asked.bmp") 'asked'
+Check ($asked.Log -match 'The content window opens \(/CONTENT\)' -and (Test-Path "$root\asked.bmp")) '/CONTENT opens it on demand'
+
+# No data file: the launcher goes on as before.
+Remove-Item "$install\content.ini"
+$none = Run @('/NOGAME', '/NOPICKER') 'none'
+Check ($none.Code -eq 0 -and $none.Log -match 'No content data file') 'a missing data file is logged and the launcher goes on'
+
+Remove-Item $root -Recurse -Force
+if ($failures -ne 0) {
+	"$failures check(s) failed."
+	exit 1
+}
+'All launcher content end-to-end checks passed.'
+exit 0
