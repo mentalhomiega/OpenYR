@@ -179,6 +179,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `primary <TypeID>` | Toggles the primary flag of the player's first structure of that type, as the structure's self action does when the house has more than one factory of its kind |
 | `factories` | Writes each structure that builds something, whoever owns it, with what it builds (`vehicle`, `infantry`, `aircraft` or `structure`), whether it is naval, whether it is its house's primary factory and whether it is in limbo |
 | `kill <TypeID> [1]` | Destroys every computer object of the type with no attacker, the C4 warhead forced; with a `1`, every player object of the type instead |
+| `sinkrow <TypeID>` | Logs, for each object of the type, whether it is sinking, the waterline row it keeps for drawing and its sync check value |
 | `hollow <TypeID>` | Sets the strength of the player's factory-held object of that type to zero while it is in production, so it leaves the factory with no radio link (the state of an internal dummy unit). It logs each object it sets. |
 | `setlocal <index> <value>`, `setglobal <index> <value>` | Sets a scenario variable when the value is 1 and clears it when it is 0, as a trigger action does |
 | `stockcheck` | Reads every VXL, HVA, SHP and PCX that the art and rules INI files name, through the game's own loaders, and logs each one a loader refuses with its reason; the summary counts what was read and lists the MIX archives attached with their entry counts |
