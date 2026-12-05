@@ -617,7 +617,8 @@ class TechnoClass :	public RadioClass,
 		/*
 		 * This is the screen row below which a sinking object is clipped away, recalculated as
 		 * it is drawn. Cutting the image off rather than shrinking it is what makes the object
-		 * appear to slide beneath the surface.
+		 * appear to slide beneath the surface. It depends on the view of the machine that draws the
+		 * object, so it is left out of the sync checksum.
 		 */
 		short SinkingYOffset;
 

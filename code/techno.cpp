@@ -13030,7 +13030,6 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
 	crc(AngleRotatedForwards);
 	crc(RockingSidewaysPerFrame);
 	crc(RockingForwardsPerFrame);
-	crc(SinkingYOffset);
 	crc(IsSinking);
 	crc(IsNeedingRescue);
 	crc(IsUseless);

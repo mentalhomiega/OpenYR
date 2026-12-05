@@ -1,0 +1,10 @@
+; Sinking ship seen on one screen only, side B. It does what side A does, but keeps the view on the far corner of
+; the map, so this copy never draws the sinking ship. See sinking-crc-side-a.txt.
+1 log netsync side B: looks away while a ship sinks
+30 neutral DEST 76 64
+40 view 10 10
+45 kill DEST
+60 statecrc
+60 sinkrow DEST
+80 statecrc
+80 sinkrow DEST

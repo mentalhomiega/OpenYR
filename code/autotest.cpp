@@ -6486,6 +6486,20 @@ static void Kill_Step(StepType const & step)
 }
 
 
+// sinkrow <TypeID>: logs whether each object of the type is sinking, the waterline row it keeps for drawing, and its sync check value.
+static void Sinkrow_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (!techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			CRCEngine crc;
+			techno->Compute_CRC(crc);
+			DebugString("AUTOTEST   sinkrow %s sinking %d row %d crc %08X\n", techno->TClass->Name(), (int)techno->IsSinking, (int)techno->SinkingYOffset, (unsigned)crc());
+		}
+	}
+}
+
+
 // ironcurtain <TypeID> <frames>: puts each object of the type, whoever owns it, under an Iron Curtain for that many frames.
 static void Ironcurtain_Step(StepType const & step)
 {
@@ -10287,6 +10301,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shake", Shake_Step},
 		{"screen", Screen_Step},
 		{"kill", Kill_Step},
+		{"sinkrow", Sinkrow_Step},
 		{"ironcurtain", Ironcurtain_Step},
 		{"setlocal", [](StepType const & step) {Set_Scenario_Variable(step, false);}},
 		{"setglobal", [](StepType const & step) {Set_Scenario_Variable(step, true);}},
