@@ -635,6 +635,12 @@ body.titlemenu.main.count-8 #backdrop #reveal
 	margin-top: -212dp;
 }
 
+body.titlemenu.main.count-9 #backdrop #reveal
+{
+	height: 472dp;
+	margin-top: -236dp;
+}
+
 body.titlemenu #wallpaper, body.lobby #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper
 {
 	border-width: 1dp 1dp 1dp 3dp;
@@ -1659,6 +1665,42 @@ body.dlg-movies #movies
 body.dlg-movies #buttons
 {
 	margin-top: 16dp;
+}
+
+body.dlg-credits #reveal
+{
+	width: 560dp;
+	height: 480dp;
+	margin-top: -240dp;
+}
+
+body.dlg-credits #lines
+{
+	margin-top: 0;
+	height: 326dp;
+}
+
+body.dlg-credits #lines .item
+{
+	height: auto;
+	padding: 3dp 12dp;
+	line-height: 18dp;
+}
+
+body.dlg-credits #lines .item.heading
+{
+	margin-top: 10dp;
+	color: var(--t-accent-strong, #d29bff);
+}
+
+body.dlg-credits #buttons
+{
+	margin-top: 16dp;
+}
+
+body.dlg-credits #back
+{
+	margin-left: 0;
 }
 
 body.dlg-savegame #reveal

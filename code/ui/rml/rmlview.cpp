@@ -687,11 +687,38 @@ Rml::String UIRmlViewClass::Row_Text(Rml::Element * row)
 }
 
 
+// Scrolls a list with class scroll, whose rows are not picked, by a line, a page or to either end.
+static bool Scroll_List(Rml::Element * list, Rml::ElementList const & rows, int key)
+{
+	float const line = rows[0]->GetBox().GetSize(Rml::BoxArea::Border).y;
+	float const page = list->GetClientHeight() - line;
+	float const top = list->GetScrollTop();
+	float wanted;
+
+	switch (key) {
+		case Rml::Input::KI_UP:    wanted = top - line; break;
+		case Rml::Input::KI_DOWN:  wanted = top + line; break;
+		case Rml::Input::KI_PRIOR: wanted = top - page; break;
+		case Rml::Input::KI_NEXT:  wanted = top + page; break;
+		case Rml::Input::KI_HOME:  wanted = 0.0f; break;
+		case Rml::Input::KI_END:   wanted = list->GetScrollHeight(); break;
+		default: return(false);
+	}
+
+	list->SetScrollTop(wanted);
+	return(true);
+}
+
+
 bool UIRmlViewClass::Navigate_List(Rml::Element * list, int key)
 {
 	Rml::ElementList rows = Rows_Of(list);
 	if (rows.empty()) {
 		return(false);
+	}
+
+	if (list->IsClassSet("scroll")) {
+		return(Scroll_List(list, rows, key));
 	}
 
 	float height = rows[0]->GetBox().GetSize(Rml::BoxArea::Border).y;
