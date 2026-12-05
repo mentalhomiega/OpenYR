@@ -37,14 +37,14 @@ Game.exe -MOD=HighTech -MOD="D:\Mods\Map Pack"
 
 The game takes the mods the list names first, then the command line's mods in the order given, and reads them in that order. The list is the player's `Mods=` under `[Options]` in `RA2MD.INI` when the file has that key, and otherwise the `Mods=` under `[Paths]` in `OPENTS.INI`, which a deployment can ship as a default. A player's list replaces the deployment's; it does not add to it, and `Mods=,` in `RA2MD.INI` turns off every mod the deployment lists. Where two mods hold the same file or write the same key, the later mod's version is used. The mods are chosen at startup and stay in force until the game exits.
 
-A name is a folder inside the `Mods` folder of the game data directory, so `HighTech` is `Mods\HighTech\`. The game data directory is the one [`-DATADIR`](/using/command-line/data-directory/) names, or the game's own directory. A path that starts with a drive letter or a backslash names the folder directly.
+A name is a folder inside a `Mods` folder, so `HighTech` is `Mods\HighTech\`. The game looks in the `Mods` folder of the game's own directory first, then in the `Mods` folder of the game data directory, which is the one [`-DATADIR`](/using/command-line/data-directory/) names. When a mod of that name is in both, the game's own copy is used and the debug log says so. The two are one folder when no data directory is named. A path that starts with a drive letter or a backslash names the folder directly.
 
 - A mod whose folder does not exist is skipped, and the debug log names the folder it looked for.
 - A folder named twice is used once, in the position where it was first named.
 
 ### The Mods screen
 
-**Options**, then **Mods**, on the main menu opens a list of every folder in the `Mods` folder of the game data directory, together with the mods the list names and the mods the command line names. Each row shows the mod's name from its [`mod.ini`](/formats/mod-ini/), or its folder's name, and selecting a row shows the mod's description and folder. A ticked mod is on. The mods the game can read are numbered in the order it reads them, so each mod overrides the ones above it.
+**Options**, then **Mods**, on the main menu opens a list of every folder in the `Mods` folders of the game's own directory and the game data directory, together with the mods the list names and the mods the command line names. Each row shows the mod's name from its [`mod.ini`](/formats/mod-ini/), or its folder's name, and selecting a row shows the mod's description and folder. A ticked mod is on. The mods the game can read are numbered in the order it reads them, so each mod overrides the ones above it.
 
 - Tick a mod, or select it and choose **Turn On**, to add it to the end of the list. Untick it, or choose **Turn Off**, to take it out.
 - **Move Up** and **Move Down** move the selected mod within the list.
@@ -60,7 +60,7 @@ OK writes the list as `Mods=` under `[Options]` in the player's `RA2MD.INI`, whi
 
 ### The launcher picker
 
-`OpenYR.exe`, the launcher the setup installs, shows a window before it starts the game. It lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the game data directory, with the name and description from each [`mod.ini`](/formats/mod-ini/). Select one and choose **Play** to start with that mod alone. **Cancel** starts nothing.
+`OpenYR.exe`, the launcher the setup installs, shows a window before it starts the game. It lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folders of the game's own directory and the game data directory, with the name and description from each [`mod.ini`](/formats/mod-ini/). Select one and choose **Play** to start with that mod alone. **Cancel** starts nothing.
 
 The picker writes the choice as `Mods=` under `[Options]` in `RA2MD.INI`, in the same place and form as the Mods screen, so the screen shows the choice and the picker opens on a list saved in the game. Choosing no mods writes `Mods=,`. A list of several mods, a mod that is not in the `Mods` folder, or a folder that does not exist appears as a first row, **Keep the current mods**, which is selected; **Play** with that row changes nothing. Any other row replaces the whole list with that one choice, so use the Mods screen to run several mods or change their order.
 

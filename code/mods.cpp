@@ -47,8 +47,32 @@ std::string const & ModClass::Overlay(ModOverlayType type) const
 
 
 /// <summary>
-/// Names the folder a mod is read from. A path with a drive or a root is used as written;
-/// anything else names a folder inside the Mods folder of the data directory.
+/// The folders whose Mods folder is searched, first one first: the game's own folder, then the
+/// data directory when it is a different one. The game's own folder is written empty, as
+/// everything the game names beside itself is.
+/// </summary>
+static std::vector<std::string> Mod_Roots(std::string const & datadirectory)
+{
+	std::vector<std::string> roots;
+	roots.push_back(std::string());
+	if (!datadirectory.empty()) {
+		roots.push_back(datadirectory);
+	}
+	return(roots);
+}
+
+
+static std::string Mods_Path(std::string const & root, std::string const & trimmed)
+{
+	return(Terminate_Path(root + ModsFolder + (char)std::filesystem::path::preferred_separator + trimmed));
+}
+
+
+/// <summary>
+/// Names the folder a mod is read from. A path with a drive or a root is used as written. Anything
+/// else names a folder inside a Mods folder: the one in the game's own folder when it holds the
+/// mod, otherwise the one in the data directory, found or not. A mod that sits in both places is
+/// read from the game's own folder, so the folder that holds the game wins over an older copy.
 /// </summary>
 /// <param name="name">The mod as the list or the command line names it.</param>
 /// <param name="datadirectory">The data directory, empty or ending in a separator.</param>
@@ -61,7 +85,37 @@ std::string Mod_Folder_Name(std::string const & name, std::string const & datadi
 		return(Terminate_Path(trimmed));
 	}
 
-	return(Terminate_Path(datadirectory + ModsFolder + (char)std::filesystem::path::preferred_separator + trimmed));
+	std::vector<std::string> const roots = Mod_Roots(datadirectory);
+	for (std::string const & root : roots) {
+		std::string const folder = Mods_Path(root, trimmed);
+		std::error_code error;
+		if (std::filesystem::is_directory(folder, error)) {
+			return(folder);
+		}
+	}
+
+	return(Mods_Path(roots.back(), trimmed));
+}
+
+
+/// <summary>
+/// The folder of the same name in a later place that the one Mod_Folder_Name picked hides, or an
+/// empty string when there is none.
+/// </summary>
+static std::string Hidden_Mod_Folder(std::string const & name, std::string const & datadirectory)
+{
+	std::string const trimmed = Trimmed(name, TRIM_SPACE_TAB);
+	if (std::filesystem::path(trimmed).has_root_path() || datadirectory.empty()) {
+		return(std::string());
+	}
+
+	std::string const first = Mods_Path(std::string(), trimmed);
+	std::string const second = Mods_Path(datadirectory, trimmed);
+	std::error_code error;
+	if (std::filesystem::is_directory(first, error) && std::filesystem::is_directory(second, error)) {
+		return(second);
+	}
+	return(std::string());
 }
 
 
@@ -130,23 +184,34 @@ ModClass Read_Mod(std::string const & folder)
 
 
 /// <summary>
-/// Lists every folder in the Mods folder of the data directory, ordered by folder name
-/// without regard to case, each described as Read_Mod describes it. Files in the Mods folder
-/// are passed over, and a missing Mods folder gives an empty list.
+/// Lists every folder in the Mods folders, the game's own first and then the data directory's, ordered
+/// by folder name without regard to case, each described as Read_Mod describes it. A name found in both
+/// places is listed once, from the game's own folder. Files in a Mods folder are passed over, and a
+/// missing Mods folder gives an empty list.
 /// </summary>
 /// <param name="datadirectory">The data directory, empty or ending in a separator.</param>
 std::vector<ModClass> Find_Mods(std::string const & datadirectory)
 {
 	std::vector<ModClass> mods;
 
-	std::error_code error;
-	std::filesystem::directory_iterator entry(datadirectory + ModsFolder, error);
-	std::filesystem::directory_iterator const end;
+	for (std::string const & root : Mod_Roots(datadirectory)) {
+		std::error_code error;
+		std::filesystem::directory_iterator entry(root + ModsFolder, error);
+		std::filesystem::directory_iterator const end;
 
-	for (; !error && entry != end; entry.increment(error)) {
-		std::error_code kind;
-		if (entry->is_directory(kind)) {
-			mods.push_back(Read_Mod(Terminate_Path(entry->path().string())));
+		for (; !error && entry != end; entry.increment(error)) {
+			std::error_code kind;
+			if (!entry->is_directory(kind)) {
+				continue;
+			}
+
+			std::string const own = entry->path().filename().string();
+			bool const listed = std::any_of(mods.begin(), mods.end(), [&](ModClass const & mod) {
+				return(_stricmp(Mod_Folder_Own_Name(mod.Folder).c_str(), own.c_str()) == 0);
+			});
+			if (!listed) {
+				mods.push_back(Read_Mod(Terminate_Path(entry->path().string())));
+			}
 		}
 	}
 
@@ -296,6 +361,11 @@ void Init_Mods(char const * list)
 		if (!std::filesystem::is_directory(folder, error)) {
 			DebugString("[Mods] Mod folder %s not found; mod %s skipped.\n", folder.c_str(), name.c_str());
 			continue;
+		}
+
+		std::string const hidden = Hidden_Mod_Folder(name, datadirectory);
+		if (!hidden.empty()) {
+			DebugString("[Mods] %s is in %s and in %s; the game's own folder is used.\n", name.c_str(), folder.c_str(), hidden.c_str());
 		}
 
 		ModClass const mod = Read_Mod(folder);

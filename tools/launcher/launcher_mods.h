@@ -31,7 +31,7 @@ struct ModPlaceType
 {
 	std::filesystem::path Install;
 
-	// The game data directory, whose Mods folder holds the mods. The install folder when OPENTS.INI names none.
+	// The game data directory, whose Mods folder holds the mods that are not in the install folder. The install folder when OPENTS.INI names none.
 	std::filesystem::path Data;
 
 	// The folder for the player's own files; empty when OPENTS.INI names none, which puts them in the install folder.
@@ -43,6 +43,10 @@ struct ModPlaceType
 	// [Paths] Mods= of OPENTS.INI, the list used while the player's settings hold none.
 	std::string DeploymentMods;
 };
+
+// The folders whose Mods folder the game searches, in order: the install folder, then the data directory
+// when it is another folder. A mod in both places is read from the install folder.
+std::vector<std::filesystem::path> Mod_Roots(ModPlaceType const & place);
 
 // Reads OPENTS.INI text (bytes) for the folders, the settings file name and the deployment's mod list.
 ModPlaceType Mod_Place(std::string const & opents_ini, std::filesystem::path const & install);
@@ -113,9 +117,9 @@ struct ModPickerType
 	bool Worth_Showing(void) const;
 };
 
-// The options for the current list: no mods, then every mod in the data directory's Mods folder by name.
+// The options for the current list: no mods, then every mod in the install folder's and the data directory's Mods folders by name.
 // A list that is not exactly none or one of those mods, such as several mods, a mod outside the Mods
-// folder or a folder that is missing, adds a first option that keeps it, and that option is selected.
+// folders or a folder that is missing, adds a first option that keeps it, and that option is selected.
 ModPickerType Build_Mod_Picker(ModPlaceType const & place, std::string const & current_list);
 
 // The Mods= list the option makes. The Keep option gives the current list unchanged.

@@ -52,9 +52,9 @@ With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts
 
 ## The mod picker
 
-The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
+The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the install folder and of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
 
-The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folder, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
+The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folders, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
 
 When `content.ini` is beside the launcher, the picker has a Content button that opens the content window ([INSTALLER.md](INSTALLER.md)) and returns to the picker when it closes.
 
