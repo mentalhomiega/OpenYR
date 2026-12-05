@@ -30,6 +30,11 @@ struct ContentWindowRequestType
 	// For the tests: save a picture of the window to this .bmp once it is drawn, then close it.
 	std::wstring ScreenshotPath;
 
+	// For the tests: install this mod (an id) from the zip or folder at InstallFilePath as soon as the
+	// window is drawn, without the file dialog.
+	std::wstring InstallFileMod;
+	std::wstring InstallFilePath;
+
 	// For the tests: open tall enough to show every section, even on a small screen.
 	bool Tall = false;
 };

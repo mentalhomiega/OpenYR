@@ -29,6 +29,9 @@
  *   /CONTENT             open the content window (game packages, sources, mods) even when nothing is missing
  *   /NOCONTENT           do not open the content window this time, even when a required package is missing
  *   /CONTENTSTATE        write the state of every package, source and mod to the log and standard output, show nothing
+ *                        With /NOGAME it is a way in on its own: the window closes and nothing starts, even while
+ *                        the game runs (the game's Mods page and the Start menu use it)
+ *   /INSTALLMODFILE=<id>,<zip or folder>  install that mod from the file when the window opens, then close it (for the tests)
  *   /CONTENTDATA=<file>  the data file for this run (default: content.ini beside the launcher)
  *   /IDENTIFY=<folder>   write the Id= lines for the package files in a folder, for content.ini
  *   /UPDATENOW=<pid>     the player pressed Update in the game with that process id: wait for it to
@@ -83,6 +86,7 @@ struct OptionsType
 	std::wstring ContentData;
 	std::wstring Identify;
 	std::wstring Shot;
+	std::wstring InstallModFile;
 	bool Tall = false;
 	std::optional<std::wstring> SetMod;
 	std::vector<std::wstring> GameArgs;
@@ -157,6 +161,8 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.Identify = value;
 		} else if (_wcsicmp(arg.c_str(), L"/CONTENTTALL") == 0) {
 			options.Tall = true;
+		} else if (Switch_Value(arg, L"/INSTALLMODFILE=", value)) {
+			options.InstallModFile = value;
 		} else if (Switch_Value(arg, L"/CONTENTSHOT=", value)) {
 			options.Shot = value;
 		} else if (Switch_Value(arg, L"/SETMOD=", value)) {
@@ -410,6 +416,11 @@ launcher::ContentWindowResultType Show_Content(OptionsType const & options, std:
 	request.Log = [&log](std::wstring const & line) { launcher::Append_Log(log, line); };
 	request.ScreenshotPath = options.Shot;
 	request.Tall = options.Tall;
+	std::size_t const comma = options.InstallModFile.find(L',');
+	if (comma != std::wstring::npos) {
+		request.InstallFileMod = options.InstallModFile.substr(0, comma);
+		request.InstallFilePath = options.InstallModFile.substr(comma + 1);
+	}
 	return launcher::Show_Content_Window(request);
 }
 
@@ -636,7 +647,9 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return 1;
 	}
 
-	if (launcher::Game_Running(folder)) {
+	// /CONTENT /NOGAME only manages content, so it also works while the game runs.
+	bool const content_only = options.Content && options.NoGame;
+	if (!content_only && launcher::Game_Running(folder)) {
 		Say(options, log, L"Game.exe from this install is running. Nothing is started and no update is checked.");
 		Tell(options, log, L"OpenYR is already running.", false);
 		return 0;
@@ -646,6 +659,11 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 	bool content_loaded = false;
 	bool mod_chosen = false;
 	if (!options.UpdateNow && !Content_Step(options, folder, log, content, content_loaded, mod_chosen)) {
+		return 0;
+	}
+
+	if (content_only) {
+		Say(options, log, L"Content only (/CONTENT /NOGAME): nothing is started.");
 		return 0;
 	}
 
