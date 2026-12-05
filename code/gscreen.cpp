@@ -817,6 +817,8 @@ void GScreenClass::Render(void)
 	GpuVoxel_Set_Cull_Hidden(Options.GpuVoxelCull);
 	GpuVoxel_Set_Visible_Sets(Options.GpuVoxelVisibleSets);
 	GpuMap_Set_Blit_Grouping(Options.GpuBlitGrouping);
+	GpuMap_Set_Voxel_Batching(Options.GpuVoxelBatching);
+	GpuDraw_Set_Kept_Frames(Options.GpuKeptFrames);
 	GpuDraw_Begin(*CompositeSurface, gpu_area, gpu_render);
 	TacticalMap->Render(*CompositeSurface, map_redraw, DRAW_PASS_FOREGROUND);
 	bool gpu_drawn = false;

@@ -181,6 +181,8 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `presents held` | Presents whose hand-over to the renderer (`present.gpu`) took longer than a quarter of the present interval, so the display held them. See [Presents faster than the display](#presents-faster-than-the-display) |
 | `path fail hits` | Path searches skipped because the same search failed and nothing it reads has changed. See [Failed path searches](#failed-path-searches) |
 | `path fail records` | Failed searches recorded for that |
+| `gpu frame compares` | Shape frames the recorder of the GPU map pass compared with their source: once a pass for each frame in view whose memory is not registered, and every frame under the upload check ([GPU_MAP.md](GPU_MAP.md#kept-copies)) |
+| `gpu arena bytes`, `gpu quad draws` | Of the passes the GPU drew: the colour indices copied into the pass because their picture is not in the atlas, and the draw calls submitted for quads |
 
 The `ring cells` counter is taken only when the cell walk runs. Each radar-map ring cell the walk visits adds one
 counter increment while recording.

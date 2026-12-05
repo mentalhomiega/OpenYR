@@ -11,7 +11,7 @@ opents_add_test(MixMembersContract
     NAME mixmembers
     SOURCES mixmemberscontract.cpp
     ENGINE
-        mixfile.cpp ccfile.cpp cdfile.cpp rawfile.cpp startuptrace.cpp file.cpp ${MIXMEMBERS_FILE_PLATFORM} bfiofile.cpp
+        mixfile.cpp shapememory.cpp ccfile.cpp cdfile.cpp rawfile.cpp startuptrace.cpp file.cpp ${MIXMEMBERS_FILE_PLATFORM} bfiofile.cpp
         pk.cpp pkstraw.cpp shastraw.cpp sha.cpp blwstraw.cpp blowfish.cpp rndstraw.cpp random.cpp _syncrec.cpp syncrec.cpp
         buff.cpp crc.cpp int.cpp mpmath.cpp pipe.cpp straw.cpp xpipe.cpp xstraw.cpp dbgprint.cpp
     INCLUDES ${OPENTS_GENERATED_DIR}

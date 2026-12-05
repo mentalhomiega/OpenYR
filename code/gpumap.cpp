@@ -246,6 +246,23 @@ struct ShadowCountState
 
 static ShadowCountState _ShadowCount;
 
+// The batch check (GpuMap_Check_Batching): the pictures of two passes in a row, the second drawn with every voxel blit
+// in draws of its own.
+struct BatchCheckState
+{
+	enum StageType { IDLE, WANTS_BATCHED, READS_BATCHED, WANTS_SINGLE, READS_SINGLE };
+
+	StageType Stage = IDLE;
+	std::uint32_t ReadyFrame = 0;
+	bgfx::TextureHandle Readback = BGFX_INVALID_HANDLE;
+	int Frame = 0;
+	int Blits = 0;
+	std::vector<unsigned char> Batched;
+	std::vector<unsigned char> Single;
+};
+
+static BatchCheckState _BatchCheck;
+
 
 static bool Start(void)
 {
@@ -367,6 +384,7 @@ static void Destroy_Scene(void)
 	Release_Handle(_VoxelTopTexture);
 	Release_Handle(_Readback);
 	Release_Handle(_ShadowCount.Readback);
+	Release_Handle(_BatchCheck.Readback);
 	Release_Handle(_Snapshot);
 	Release_Handle(_Fade);
 	_FadeWidth = 0;
@@ -971,6 +989,16 @@ static void Set_Map_View(bgfx::ViewId view, bgfx::FrameBufferHandle target, Rect
 }
 
 
+static bool _BatchVoxels = true;
+
+
+// Whether the pass being submitted draws its voxel blits in shared draws. The second pass of the batch check does not.
+static bool Voxels_Batched(void)
+{
+	return(_BatchVoxels && _BatchCheck.Stage != BatchCheckState::WANTS_SINGLE);
+}
+
+
 // A blit of a voxel part as GpuVoxel_Draw_Direct takes it into a target at scale, with the values of the blit's quad;
 // the caller sets its state.
 static GpuVoxelDirectBlit Direct_Blit(GpuBlit const & blit, MapVertex const & quad, Rect const & area, int scale)
@@ -1035,12 +1063,18 @@ static void Submit_Shadows(GpuDrawList const & list, int scale, Rect const & are
 	bgfx::setViewClear(VIEW_MAPSHADOW, BGFX_CLEAR_COLOR, 0x00000000);
 	float const shadow_scale[4] = { (float)scale, 0.0f, 0.0f, 0.0f };
 	auto const is_voxel = [&](int index) { return(blits[index] != NULL && blits[index]->Voxel >= 0); };
-	// Every other quad draws the same coverage with the same state, so a run of them goes in one draw.
+	auto const bind = [ring]() { Bind_Stores(ring); };
+	// Every other quad draws the same coverage with the same state, so a run of them goes in one draw, and the voxel
+	// shadows share draws whatever lies between them.
 	for (int i = 1; i < shadowquads;) {
 		if (is_voxel(i)) {
 			GpuVoxelDirectBlit direct = Direct_Blit(*blits[i], vertex[i * 6], area, 1);
 			direct.State = BGFX_STATE_WRITE_RGB;
-			GpuVoxel_Draw_Direct(list, direct, 1, VIEW_MAPSHADOW, [ring]() { Bind_Stores(ring); });
+			if (Voxels_Batched()) {
+				GpuVoxel_Queue_Direct(0, list, direct, 1, VIEW_MAPSHADOW, bind);
+			} else {
+				GpuVoxel_Draw_Direct(list, direct, 1, VIEW_MAPSHADOW, bind);
+			}
 			i++;
 			continue;
 		}
@@ -1059,6 +1093,7 @@ static void Submit_Shadows(GpuDrawList const & list, int scale, Rect const & are
 		bgfx::submit(VIEW_MAPSHADOW, _Program);
 		i = end;
 	}
+	GpuVoxel_Flush_Direct(0, 1, VIEW_MAPSHADOW, bind);
 }
 
 
@@ -1670,6 +1705,17 @@ static uint32_t Once_Stencil(int & stencils)
 static uint32_t const KEEP_VOXEL_TOP = BGFX_STATE_BLEND_FUNC_RT_1(BGFX_STATE_BLEND_ZERO, BGFX_STATE_BLEND_ONE);
 
 
+// A voxel shadow drawn into the scene with the stencil state given, which lets it darken each pixel once.
+static GpuVoxelDirectBlit Shadow_Blit(GpuBlit const & blit, MapVertex const & quad, Rect const & area, int scale, std::uint32_t stencil)
+{
+	GpuVoxelDirectBlit direct = Direct_Blit(blit, quad, area, scale);
+	direct.State = Blend_State_For(KIND_DARKEN, 0) | BGFX_STATE_BLEND_INDEPENDENT;
+	direct.Blend = KEEP_VOXEL_TOP;
+	direct.Stencil = stencil;
+	return(direct);
+}
+
+
 // A voxel blit drawn into the scene. A copy writes the next depth slice. A translucent blit takes the next slice too
 // and blends once a pixel where the depth its pre-pass wrote (Depth_Pre_Pass) is equal, which is its nearest voxel,
 // drawing last first so that of voxels at equal depth the one a copy would show blends. A shadow darkens each pixel
@@ -1677,13 +1723,10 @@ static uint32_t const KEEP_VOXEL_TOP = BGFX_STATE_BLEND_FUNC_RT_1(BGFX_STATE_BLE
 // shadow keeps it. slices must be below GPU_VOXEL_SLICES and stencils below GPU_VOXEL_STENCILS.
 static GpuVoxelDirectBlit Scene_Blit(GpuBlit const & blit, MapVertex const & quad, Rect const & area, int scale, int & slices, int & stencils, int ordinal)
 {
-	GpuVoxelDirectBlit direct = Direct_Blit(blit, quad, area, scale);
 	if (blit.Class() == GPU_BLIT_SHADOW) {
-		direct.State = Blend_State_For(KIND_DARKEN, 0) | BGFX_STATE_BLEND_INDEPENDENT;
-		direct.Blend = KEEP_VOXEL_TOP;
-		direct.Stencil = Once_Stencil(stencils);
-		return(direct);
+		return(Shadow_Blit(blit, quad, area, scale, Once_Stencil(stencils)));
 	}
+	GpuVoxelDirectBlit direct = Direct_Blit(blit, quad, area, scale);
 	direct.Values[0] = (float)Voxel_Ordinal(ordinal);
 	if (Is_Translucent(blit)) {
 		direct.Slice = slices++;
@@ -1808,6 +1851,51 @@ static bool Joins_Draw(GpuDrawList const & list, std::vector<int> const & order,
 }
 
 
+// The voxel blits of the scene that wait in open draws (GpuVoxel_Queue_Direct): copies in draw 0, and shadows in the
+// draws after it, each of which holds shadows that touch no other shadow in it and share one stencil value. Shadows
+// that share a value darken a pixel once between them, which is what each does alone when none overlaps another.
+// Darkening twice gives the same colour in either order, so the draws of a run of shadows can go out in any order.
+struct VoxelBatches
+{
+	static constexpr int COPIES = 0;
+	static constexpr int SHADOW_DRAWS = GPU_VOXEL_OPEN_DRAWS - 1;
+
+	struct ShadowDraw
+	{
+		std::vector<Rect> Rects;
+		std::uint32_t Stencil = 0;
+	};
+
+	ShadowDraw Shadows[SHADOW_DRAWS];
+	int NextEvicted = 0;
+	bool HoldsCopies = false;
+	bool HoldsShadows = false;
+
+	// The shadow draw the rectangle can join, or -1.
+	int Find_Shadow_Draw(Rect const & rect) const
+	{
+		for (int i = 0; i < SHADOW_DRAWS; i++) {
+			ShadowDraw const & draw = Shadows[i];
+			if (draw.Stencil != 0 && std::none_of(draw.Rects.begin(), draw.Rects.end(), [&rect](Rect const & other) { return(rect.Is_Overlapping(other)); })) {
+				return(i);
+			}
+		}
+		return(-1);
+	}
+
+	// A shadow draw with no stencil value yet, or -1.
+	int Find_Unused_Draw(void) const
+	{
+		for (int i = 0; i < SHADOW_DRAWS; i++) {
+			if (Shadows[i].Stencil == 0) {
+				return(i);
+			}
+		}
+		return(-1);
+	}
+};
+
+
 // Draws the base quad and then each blit's quad into the target, in the order given, which buffer's quads and kinds
 // follow; a voxel blit submits its part's layers instead. A sonic wave or an ion blast copies the target first, so
 // it reads everything drawn before it. Neighbouring blit quads with the same blend state go in one draw.
@@ -1836,6 +1924,32 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 	// The views left for rippled cloaks once every sonic wave and ion blast has its own.
 	int ripple_views = GpuVoxel_Cloak_Ripple() ? VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1 - Count_Waves(list) : 0;
 	_CloakCount = CloakCount();
+	static VoxelBatches batches;
+	auto const bind_stores = [ring]() { Bind_Stores(ring); };
+	auto const flush_shadows = [&]() {
+		for (int draw = 0; draw < VoxelBatches::SHADOW_DRAWS; draw++) {
+			GpuVoxel_Flush_Direct(1 + draw, scale, view, bind_stores);
+			batches.Shadows[draw].Rects.clear();
+			batches.Shadows[draw].Stencil = 0;
+		}
+		batches.HoldsShadows = false;
+	};
+	auto const flush_voxels = [&]() {
+		if (batches.HoldsCopies) {
+			GpuVoxel_Flush_Direct(VoxelBatches::COPIES, scale, view, bind_stores);
+			batches.HoldsCopies = false;
+		}
+		if (batches.HoldsShadows) {
+			flush_shadows();
+		}
+	};
+	// No blit reads the depth or stencil value an earlier blit left, so emptying both changes no pixel.
+	auto const reset_depth = [&]() {
+		flush_voxels();
+		Submit_Depth_Reset(view, buffer);
+		slices = 0;
+		stencils = 0;
+	};
 	for (int i = 0; i < quads; i++) {
 		int kind = KIND_BASE;
 		if (i > 0) {
@@ -1846,12 +1960,39 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 		}
 		if (i > 0 && list.Blits[order[i - 1]].Voxel >= 0) {
 			GpuBlit const & blit = list.Blits[order[i - 1]];
-			// No blit reads the depth or stencil value an earlier blit left, so emptying both changes no pixel.
 			if (slices == GPU_VOXEL_SLICES || stencils == GPU_VOXEL_STENCILS) {
-				Submit_Depth_Reset(view, buffer);
-				slices = 0;
-				stencils = 0;
+				reset_depth();
 			}
+			if (Voxels_Batched() && blit.Class() == GPU_BLIT_SHADOW) {
+				if (batches.HoldsCopies) {
+					flush_voxels();
+				}
+				Rect const rect = Intersect(Rect(blit.X - area.X, blit.Y - area.Y, blit.Width, blit.Height), Rect(0, 0, area.Width, area.Height));
+				int draw = batches.Find_Shadow_Draw(rect);
+				if (draw < 0) {
+					draw = batches.Find_Unused_Draw();
+					if (draw < 0) {
+						draw = batches.NextEvicted;
+						batches.NextEvicted = (batches.NextEvicted + 1) % VoxelBatches::SHADOW_DRAWS;
+						GpuVoxel_Flush_Direct(1 + draw, scale, view, bind_stores);
+						batches.Shadows[draw].Rects.clear();
+					}
+					batches.Shadows[draw].Stencil = Once_Stencil(stencils);
+				}
+				batches.Shadows[draw].Rects.push_back(rect);
+				batches.HoldsShadows = true;
+				GpuVoxel_Queue_Direct(1 + draw, list, Shadow_Blit(blit, vertices[i * 6], area, scale, batches.Shadows[draw].Stencil), scale, view, bind_stores);
+				continue;
+			}
+			if (Voxels_Batched() && !Is_Translucent(blit)) {
+				if (batches.HoldsShadows) {
+					flush_voxels();
+				}
+				batches.HoldsCopies = true;
+				GpuVoxel_Queue_Direct(VoxelBatches::COPIES, list, Scene_Blit(blit, vertices[i * 6], area, scale, slices, stencils, ordinals[order[i - 1]]), scale, view, bind_stores);
+				continue;
+			}
+			flush_voxels();
 			GpuVoxelDirectBlit drawn = Scene_Blit(blit, vertices[i * 6], area, scale, slices, stencils, ordinals[order[i - 1]]);
 			bool const cloaked = Is_Cloaked(blit);
 			bool const rippled = cloaked && blit.Predator >= 0 && ripple_views > 0;
@@ -1875,6 +2016,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 			GpuVoxel_Draw_Direct(list, drawn, scale, view, bind);
 			continue;
 		}
+		flush_voxels();
 		uint64_t const state = Blend_State_For(kind, i > 0 ? list.Blits[order[i - 1]].Fade : 0);
 		int joined = 1;
 		if (i > 0 && !Reads_Snapshot(kind)) {
@@ -1913,6 +2055,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 		_QuadDraws++;
 		i += joined - 1;
 	}
+	flush_voxels();
 }
 
 
@@ -1989,6 +2132,8 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		Submit_Shadows(list, scale, area, projection, ring, shadowquads);
 	}
 	Submit_Draws(list, order, scale, kinds, buffer, area, projection, ring, world, shadowed, faded);
+	Perf_Count(PERF_COUNT_GPU_QUAD_DRAWS, (std::uint64_t)_QuadDraws);
+	Perf_Count(PERF_COUNT_GPU_ARENA_BYTES, list.PixelArena.size());
 
 	bgfx::TextureHandle emissive = _EmissivePlane;
 	if (planed) {
@@ -2128,6 +2273,12 @@ void GpuMap_Set_Blit_Grouping(bool group)
 }
 
 
+void GpuMap_Set_Voxel_Batching(bool batch)
+{
+	_BatchVoxels = batch;
+}
+
+
 void GpuMap_Log_Cull_Check(void)
 {
 	GpuVoxelCullCheck const check = GpuVoxel_Check_Cull();
@@ -2259,6 +2410,57 @@ static void Finish_Shadow_Count(void)
 }
 
 
+void GpuMap_Check_Batching(void)
+{
+	_BatchCheck.Stage = BatchCheckState::WANTS_BATCHED;
+}
+
+
+bool GpuMap_Batch_Check_Pending(void)
+{
+	return(_BatchCheck.Stage != BatchCheckState::IDLE);
+}
+
+
+// Starts reading back the picture of the pass drawn just now for the batch check.
+static void Read_Batch_Check_Pass(GpuMapPass const & pass, int scale)
+{
+	std::size_t const bytes = (std::size_t)pass.Area.Width * pass.Area.Height * scale * scale * 4;
+	bool const first = _BatchCheck.Stage == BatchCheckState::WANTS_BATCHED;
+	std::vector<unsigned char> & pixels = first ? _BatchCheck.Batched : _BatchCheck.Single;
+	if (!first && bytes != _BatchCheck.Batched.size()) {
+		// The view changed size between the two passes, so the check starts again.
+		_BatchCheck.Stage = BatchCheckState::WANTS_BATCHED;
+		return;
+	}
+	if (first) {
+		Release_Handle(_BatchCheck.Readback);
+		_BatchCheck.Readback = Create_Texture(pass.Area.Width * scale, pass.Area.Height * scale, bgfx::TextureFormat::RGBA8, BGFX_TEXTURE_BLIT_DST | BGFX_TEXTURE_READ_BACK | BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP);
+	}
+	if (!bgfx::isValid(_BatchCheck.Readback)) {
+		return;
+	}
+	pixels.assign(bytes, 0);
+	_BatchCheck.Frame = pass.Frame;
+	_BatchCheck.Blits = (int)pass.List->Blits.size();
+	bgfx::blit(VIEW_MAPREAD, _BatchCheck.Readback, 0, 0, _TargetTexture);
+	_BatchCheck.ReadyFrame = bgfx::readTexture(_BatchCheck.Readback, pixels.data());
+	_BatchCheck.Stage = first ? BatchCheckState::READS_BATCHED : BatchCheckState::READS_SINGLE;
+}
+
+
+static void Finish_Batch_Check(void)
+{
+	int differing = 0;
+	for (std::size_t i = 0; i < _BatchCheck.Batched.size(); i += 4) {
+		differing += std::memcmp(&_BatchCheck.Batched[i], &_BatchCheck.Single[i], 4) != 0;
+	}
+	GpuVoxelDrawCount const count = GpuVoxel_Draw_Count();
+	DebugString("GPU_BATCH frame %d blits %d voxel layers %d pixels %d differing %d\n", _BatchCheck.Frame, _BatchCheck.Blits, count.Layers, (int)(_BatchCheck.Batched.size() / 4), differing);
+	_BatchCheck = BatchCheckState{ BatchCheckState::IDLE, 0, _BatchCheck.Readback };
+}
+
+
 std::uint16_t GpuMap_Texture(void)
 {
 	if (_HasKept) {
@@ -2268,6 +2470,9 @@ std::uint16_t GpuMap_Texture(void)
 			_TargetDrawn = true;
 			if (_ShadowCount.Armed) {
 				Begin_Shadow_Count(_Kept, scale);
+			}
+			if (_BatchCheck.Stage == BatchCheckState::WANTS_BATCHED || _BatchCheck.Stage == BatchCheckState::WANTS_SINGLE) {
+				Read_Batch_Check_Pass(_Kept, scale);
 			}
 		} else {
 			// The map area holds the key colour, so this frame shows the last picture, if one of the
@@ -2330,6 +2535,11 @@ void GpuMap_After_Frame(std::uint32_t frame)
 	if (_ShadowCount.Pending && frame >= _ShadowCount.ReadyFrame) {
 		_ShadowCount.Pending = false;
 		Finish_Shadow_Count();
+	}
+	if (_BatchCheck.Stage == BatchCheckState::READS_BATCHED && frame >= _BatchCheck.ReadyFrame) {
+		_BatchCheck.Stage = BatchCheckState::WANTS_SINGLE;
+	} else if (_BatchCheck.Stage == BatchCheckState::READS_SINGLE && frame >= _BatchCheck.ReadyFrame) {
+		Finish_Batch_Check();
 	}
 	if (!_Pending || frame < _ReadyFrame) {
 		return;
