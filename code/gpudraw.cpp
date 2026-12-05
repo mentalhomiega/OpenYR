@@ -36,10 +36,12 @@
 #include "perfstat.h"
 #include "shapememory.h"
 #include "surface.h"
+#include "terrain.h"
 #include "tilediff.h"
 #include "tactical.h"
 #include "convert.h"
 #include "unittype.h"
+#include "viewzoom.h"
 #include "voxlib.h"
 #include "wave.h"
 #include "xsurface.h"
@@ -57,6 +59,7 @@
 #include <bit>
 #include <cstdint>
 #include <cstring>
+#include <iterator>
 #include <string>
 #include <unordered_map>
 
@@ -67,6 +70,7 @@ static bool _Render = false;
 static bool _Voxels = false;
 static bool _VoxelsSmooth = false;
 static bool _KeptFrames = true;
+static bool _KeptDraws = false;
 // The part in GpuDrawList::Voxels the next blit from its source (the voxel buffer, or the scratch surface for
 // a composite) shows, or -1, and whether a blit has shown it yet.
 static int _PendingPart = -1;
@@ -1439,6 +1443,11 @@ static int _MaskEndedEarly = 0;
 
 
 // Whether a rectangle lies inside the area the GPU draws.
+// The count of listed writes when the last object draw began or ended: a write joins no write made before it, so
+// that a draw's writes are its own.
+static std::size_t _MaskJoinFloor = 0;
+
+
 static bool Inside_Area(int x, int y, int width, int height)
 {
 	return(x >= _Area.X && y >= _Area.Y && x + width <= _Area.X + _Area.Width && y + height <= _Area.Y + _Area.Height);
@@ -1448,7 +1457,7 @@ static bool Inside_Area(int x, int y, int width, int height)
 // Lists a write. A one-pixel-high fill that continues the row of the fill before it, with the same value, joins it.
 static void Add_Mask_Op(GpuMaskOp const & op)
 {
-	if (op.Kind == GPU_MASK_FILL && op.Height == 1 && !_List.MaskOps.empty()) {
+	if (op.Kind == GPU_MASK_FILL && op.Height == 1 && _List.MaskOps.size() > _MaskJoinFloor) {
 		GpuMaskOp & last = _List.MaskOps.back();
 		if (last.Kind == GPU_MASK_FILL && last.Height == 1 && last.Y == op.Y && last.Value == op.Value && last.X + last.Width == op.X) {
 			last.Width += op.Width;
@@ -1579,6 +1588,7 @@ static void Defer_Flush(void)
 	_List.MaskOps.clear();
 	_List.MaskValues.clear();
 	_MaskListed = false;
+	_MaskJoinFloor = 0;
 }
 
 
@@ -2096,19 +2106,333 @@ void GpuDraw_Set_Kept_Frames(bool enabled)
 }
 
 
-// Where the object draw that a GpuDrawObjectScope opened began in the list.
-static DrawKeyMark _ObjectMark;
+void GpuDraw_Set_Kept_Draws(bool enabled)
+{
+	_KeptDraws = enabled;
+}
+
+
+// The passes of the keptdrawcheck step still to come.
+enum KeptCheckStage
+{
+	KEPT_CHECK_IDLE,
+	KEPT_CHECK_FIRST,
+	KEPT_CHECK_KEPT,
+	KEPT_CHECK_FRESH,
+	KEPT_CHECK_AGAIN
+};
+static KeptCheckStage _KeptCheck = KEPT_CHECK_IDLE;
+// The pass that took the kept draws: its list values, click list and count of kept draws, and the values of each
+// kept draw by its object.
+static std::vector<std::uint64_t> _KeptCheckValues;
+static std::vector<unsigned char> _KeptCheckSelectables;
+static int _KeptCheckDraws = 0;
+static int _KeptCheckKept = 0;
+static std::unordered_map<ObjectClass const *, std::vector<std::uint64_t>> _KeptCheckObjects;
+// The kept draws that the pass after it made differently, and the first of them.
+static int _KeptCheckDiffering = 0;
+static std::string _KeptCheckFirst;
+// What the pass after the kept draws found against it: click list entries and list values that differ.
+static int _KeptCheckClicks = 0;
+static int _KeptCheckPassDiffering = 0;
+// The pass replayed in software, and the pixels in which the pass with kept draws differs from the one after it.
+static std::vector<unsigned short> _KeptCheckPicture;
+static int _KeptCheckPixels = -1;
+
+
+void GpuDraw_Check_Kept_Draws(void)
+{
+	_KeptCheck = KEPT_CHECK_FIRST;
+}
+
+
+bool GpuDraw_Kept_Check_Pending(void)
+{
+	return(_KeptCheck != KEPT_CHECK_IDLE);
+}
+
+
+static std::vector<unsigned char> Selectable_Bytes(void)
+{
+	unsigned char const * const entries = (unsigned char const *)Tactical::SelectableObjects.data();
+	return(std::vector<unsigned char>(entries, entries + Tactical::SelectableObjects.size() * sizeof(Tactical::Selectable)));
+}
+
+
+// The values that one of the two lists holds more often than the other, whatever their order.
+static int Values_Differing(std::vector<std::uint64_t> a, std::vector<std::uint64_t> b)
+{
+	std::sort(a.begin(), a.end());
+	std::sort(b.begin(), b.end());
+	std::vector<std::uint64_t> only;
+	std::set_symmetric_difference(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(only));
+	return((int)only.size());
+}
+
+
+// The list replayed in software over an even grey, or nothing when the list holds a voxel blit without pixels.
+static std::vector<unsigned short> Replayed_Picture(void)
+{
+	std::vector<unsigned short> picture;
+	if (std::none_of(_List.Blits.begin(), _List.Blits.end(), [](GpuBlit const & blit) { return(blit.NoPixels); })) {
+		picture.assign((std::size_t)_Area.Width * _Area.Height, 0x8410);
+		Replay(picture);
+	}
+	return(picture);
+}
+
+
+// The pixels in which two replayed pictures differ, or -1 when one is missing.
+static int Pixels_Differing(std::vector<unsigned short> const & a, std::vector<unsigned short> const & b)
+{
+	if (a.empty() || a.size() != b.size()) {
+		return(-1);
+	}
+	int differing = 0;
+	for (std::size_t index = 0; index < a.size(); index++) {
+		differing += a[index] != b[index];
+	}
+	return(differing);
+}
+
+
+// Moves the keptdrawcheck step on by the pass that has just been recorded.
+static void Step_Kept_Check(void)
+{
+	if (_KeptCheck == KEPT_CHECK_FIRST) {
+		_KeptCheck = KEPT_CHECK_KEPT;
+	} else if (_KeptCheck == KEPT_CHECK_KEPT) {
+		_KeptCheckValues = DrawKey_List_Values(_List);
+		_KeptCheckPicture = Replayed_Picture();
+		_KeptCheckSelectables = Selectable_Bytes();
+		_KeptCheckKept = _KeptCheckDraws;
+		_KeptCheck = KEPT_CHECK_FRESH;
+	} else if (_KeptCheck == KEPT_CHECK_FRESH) {
+		std::vector<std::uint64_t> values = DrawKey_List_Values(_List);
+		std::vector<unsigned char> const selectables = Selectable_Bytes();
+		_KeptCheckPassDiffering = Values_Differing(values, _KeptCheckValues);
+		_KeptCheckValues = std::move(values);
+		std::vector<unsigned short> picture = Replayed_Picture();
+		_KeptCheckPixels = Pixels_Differing(picture, _KeptCheckPicture);
+		_KeptCheckPicture = std::move(picture);
+		std::size_t const entry = sizeof(Tactical::Selectable);
+		std::size_t const common = std::min(selectables.size(), _KeptCheckSelectables.size()) / entry;
+		_KeptCheckClicks = (int)(std::max(selectables.size(), _KeptCheckSelectables.size()) / entry - common);
+		for (std::size_t index = 0; index < common; index++) {
+			_KeptCheckClicks += std::memcmp(&selectables[index * entry], &_KeptCheckSelectables[index * entry], entry) != 0;
+		}
+		_KeptCheck = KEPT_CHECK_AGAIN;
+	} else if (_KeptCheck == KEPT_CHECK_AGAIN) {
+		// Two passes that both make every draw differ where a draw reads a clock or the frame rate; that count is the
+		// measure for the difference between the pass with kept draws and the one after it.
+		int const control = Values_Differing(DrawKey_List_Values(_List), _KeptCheckValues);
+		int const pixels = Pixels_Differing(Replayed_Picture(), _KeptCheckPicture);
+		_KeptCheckPicture.clear();
+		DebugString("GPU_KEPT frame %d blits %d writes %d kept draws %d differing %d click entries %d differing %d pass values differing %d control %d pixels differing %d control %d%s\n", Frame, (int)_List.Blits.size(), (int)_List.MaskOps.size(),
+			_KeptCheckKept, _KeptCheckDiffering, (int)(_KeptCheckSelectables.size() / sizeof(Tactical::Selectable)), _KeptCheckClicks, _KeptCheckPassDiffering, control, _KeptCheckPixels, pixels, _KeptCheckFirst.c_str());
+		_KeptCheck = KEPT_CHECK_IDLE;
+		_KeptCheckObjects.clear();
+		_KeptCheckDiffering = 0;
+		_KeptCheckFirst.clear();
+	}
+	_KeptCheckDraws = 0;
+}
+
+
+// Where the object draw that a GpuDrawObjectScope opened began in the list and in the pass's other records.
+struct ObjectMark
+{
+	DrawKeyMark Key;
+	std::size_t Pixels;
+	std::size_t ZShapes;
+	std::size_t MaskValues;
+	std::size_t Selectables;
+	int Locks;
+	int LockedBlits;
+};
+static ObjectMark _ObjectMark;
 static bool _ObjectOpen = false;
+// Where the open draw's record is kept when the draw ends, or NULL.
+static GpuKeptDraw * _ObjectKept = NULL;
+static ObjectClass const * _ObjectDrawn = NULL;
+
+
+// True for the draws GpuKeptDraws keeps: the bodies of the objects whose draws make picture and shadow blits only.
+static bool Is_Kept_Kind(ObjectClass const & object, DrawKeyPart part)
+{
+	if (part != DRAW_KEY_BODY) {
+		return(false);
+	}
+	if (object.RTTI == RTTI_TERRAIN) {
+		return(static_cast<TerrainClass const &>(object).Is_Animating());
+	}
+	return(object.RTTI == RTTI_INFANTRY || object.RTTI == RTTI_UNIT || object.RTTI == RTTI_ANIM);
+}
+
+
+template <typename T, typename A>
+static void Take_From(std::vector<T> & out, std::vector<T, A> const & from, std::size_t first)
+{
+	out.assign(from.begin() + (std::ptrdiff_t)first, from.end());
+}
+
+
+// Copies what the pass recorded since the mark into kept. Leaves kept unusable when the draw did anything that
+// the copy does not hold: a line, fill, light or unrecorded draw, a lock no blit accounts for, or an emissive
+// write made at once.
+static void Keep_Draw(GpuKeptDraw & kept)
+{
+	ObjectMark const & mark = _ObjectMark;
+	kept.Usable = false;
+	bool const whole = _Render && _Composite < 0 && _PendingPart < 0 && !_MaskCheck
+		&& _List.Unsupported == mark.Key.Unsupported
+		&& _Locks - mark.Locks == _LockedBlits - mark.LockedBlits
+		&& _MaskListed == mark.Key.MasksListed && (_MaskListed || _MaskPlane == NULL)
+		&& _List.MaskOps.size() >= mark.Key.MaskOps && _List.MaskValues.size() >= mark.MaskValues
+		&& Tactical::SelectableObjects.size() >= mark.Selectables;
+	if (!whole) {
+		return;
+	}
+	Take_From(kept.Blits, _List.Blits, mark.Key.Blits);
+	for (GpuBlit & blit : kept.Blits) {
+		GpuBlitClass const kind = blit.Class();
+		if (kind != GPU_BLIT_IMAGE && kind != GPU_BLIT_SHADOW) {
+			return;
+		}
+		if (!blit.InAtlas) {
+			blit.Pixels -= (std::uint32_t)mark.Pixels;
+		}
+		if (blit.ZShape >= 0) {
+			blit.ZShape -= (std::int32_t)mark.ZShapes;
+		}
+		if (blit.Voxel >= 0) {
+			if (blit.Voxel < (int)mark.Key.Voxels) {
+				return;
+			}
+			blit.Voxel -= (int)mark.Key.Voxels;
+		}
+	}
+	Take_From(kept.MaskOps, _List.MaskOps, mark.Key.MaskOps);
+	for (GpuMaskOp & op : kept.MaskOps) {
+		if (!Inside_Area(op.X, op.Y, op.Width, op.Height) || (op.Blit >= 0 && op.Blit < (int)mark.Key.Blits)) {
+			return;
+		}
+		if (op.Blit >= 0) {
+			op.Blit -= (int)mark.Key.Blits;
+		}
+		if (op.Kind == GPU_MASK_VALUES) {
+			op.Values -= (std::uint32_t)mark.MaskValues;
+		}
+	}
+	Take_From(kept.Pixels, _List.PixelArena, mark.Pixels);
+	Take_From(kept.ZShapes, _List.ZShapeArena, mark.ZShapes);
+	Take_From(kept.Voxels, _List.Voxels, mark.Key.Voxels);
+	Take_From(kept.MaskValues, _List.MaskValues, mark.MaskValues);
+	unsigned char const * const entries = (unsigned char const *)Tactical::SelectableObjects.data();
+	kept.Selectables.assign(entries + mark.Selectables * sizeof(Tactical::Selectable), entries + Tactical::SelectableObjects.size() * sizeof(Tactical::Selectable));
+	kept.AtlasEpoch = _Atlas.Epoch;
+	kept.MasksListed = _MaskListed;
+	kept.Usable = true;
+}
+
+
+// Adds a kept draw to the pass as the object's draw would record it again. False means the pass cannot take it.
+static bool Add_Kept_Draw(GpuKeptDraw const & kept)
+{
+	if (!kept.Usable || !_Render || _MaskCheck || kept.AtlasEpoch != _Atlas.Epoch || kept.MasksListed != _MaskListed || (!_MaskListed && _MaskPlane != NULL)) {
+		return(false);
+	}
+	std::uint32_t const pixels = (std::uint32_t)_List.PixelArena.size();
+	std::int32_t const zshapes = (std::int32_t)_List.ZShapeArena.size();
+	int const voxels = (int)_List.Voxels.size();
+	int const blits = (int)_List.Blits.size();
+	std::uint32_t const values = (std::uint32_t)_List.MaskValues.size();
+	for (GpuBlit blit : kept.Blits) {
+		if (!blit.InAtlas) {
+			blit.Pixels += pixels;
+		}
+		if (blit.ZShape >= 0) {
+			blit.ZShape += zshapes;
+		}
+		if (blit.Voxel >= 0) {
+			blit.Voxel += voxels;
+		}
+		_List.Blits.push_back(blit);
+	}
+	_List.PixelArena.insert(_List.PixelArena.end(), kept.Pixels.begin(), kept.Pixels.end());
+	_List.ZShapeArena.insert(_List.ZShapeArena.end(), kept.ZShapes.begin(), kept.ZShapes.end());
+	_List.Voxels.insert(_List.Voxels.end(), kept.Voxels.begin(), kept.Voxels.end());
+	_List.MaskValues.insert(_List.MaskValues.end(), kept.MaskValues.begin(), kept.MaskValues.end());
+	for (GpuMaskOp op : kept.MaskOps) {
+		if (op.Blit >= 0) {
+			op.Blit += blits;
+		}
+		if (op.Kind == GPU_MASK_VALUES) {
+			op.Values += values;
+		}
+		_List.MaskOps.push_back(op);
+	}
+	_MaskJoinFloor = _List.MaskOps.size();
+	std::size_t const count = kept.Selectables.size() / sizeof(Tactical::Selectable);
+	for (std::size_t index = 0; index < count && (int)Tactical::SelectableObjects.size() < View_Selectables_Limit(); index++) {
+		Tactical::Selectable entry;
+		std::memcpy(&entry, &kept.Selectables[index * sizeof(Tactical::Selectable)], sizeof(entry));
+		Tactical::SelectableObjects.push_back(entry);
+	}
+	Perf_Count(PERF_COUNT_GPU_KEPT_DRAWS);
+	_KeptCheckDraws++;
+	return(true);
+}
+
+
+// For the keptdrawcheck step: compares the draw the object has just made with the draw the pass before kept for it.
+static void Compare_Kept_Draw(ObjectClass const & object)
+{
+	auto const found = _KeptCheckObjects.find(&object);
+	if (found == _KeptCheckObjects.end()) {
+		return;
+	}
+	if (found->second != DrawKey_List_Values(_List, _ObjectMark.Key.Blits, _ObjectMark.Key.MaskOps)) {
+		if (_KeptCheckDiffering++ == 0) {
+			ObjectTypeClass const * const type = object.Class_Of();
+			_KeptCheckFirst = std::string(", first ") + (type != NULL ? type->Name() : "?");
+		}
+	}
+}
 
 
 GpuDrawObjectScope::GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part)
 {
-	if (_Target == NULL || _ObjectOpen || !DrawKey_Check_Is_On()) {
+	if (_Target == NULL || _ObjectOpen) {
 		return;
 	}
-	_ObjectMark = { _List.Blits.size(), _List.MaskOps.size(), _List.Voxels.size(), _List.Unsupported, _MaskListed };
+	bool const checking = DrawKey_Check_Is_On();
+	bool const wanted = _KeptCheck != KEPT_CHECK_IDLE || (_KeptDraws && DrawKey_Pass_Repeats_Frame());
+	bool const keeping = !checking && wanted && _Render && Is_Kept_Kind(object, part);
+	if (!checking && !keeping) {
+		return;
+	}
+	GpuKeptDraw * kept = NULL;
+	bool const same = DrawKey_Begin_Object(object, part, keeping, kept);
+	if (!checking && kept == NULL) {
+		return;
+	}
+	std::size_t const first_blit = _List.Blits.size();
+	std::size_t const first_write = _List.MaskOps.size();
+	if (same && _KeptCheck != KEPT_CHECK_FRESH && _KeptCheck != KEPT_CHECK_AGAIN && Add_Kept_Draw(*kept)) {
+		DrawKey_Keep_Object();
+		WasKept = true;
+		if (_KeptCheck == KEPT_CHECK_KEPT) {
+			_KeptCheckObjects[&object] = DrawKey_List_Values(_List, first_blit, first_write);
+		}
+		return;
+	}
+	_ObjectDrawn = &object;
+	_ObjectMark = { { _List.Blits.size(), _List.MaskOps.size(), _List.Voxels.size(), _List.Unsupported, _MaskListed },
+		_List.PixelArena.size(), _List.ZShapeArena.size(), _List.MaskValues.size(), Tactical::SelectableObjects.size(), _Locks, _LockedBlits };
+	_MaskJoinFloor = _List.MaskOps.size();
 	_ObjectOpen = true;
-	DrawKey_Begin_Object(object, part);
+	_ObjectKept = kept;
 }
 
 
@@ -2116,7 +2440,15 @@ GpuDrawObjectScope::~GpuDrawObjectScope(void)
 {
 	if (_ObjectOpen) {
 		_ObjectOpen = false;
-		DrawKey_End_Object(_List, _ObjectMark, _MaskListed);
+		if (_ObjectKept != NULL) {
+			Keep_Draw(*_ObjectKept);
+			_ObjectKept = NULL;
+		}
+		if (_KeptCheck == KEPT_CHECK_FRESH) {
+			Compare_Kept_Draw(*_ObjectDrawn);
+		}
+		_MaskJoinFloor = _List.MaskOps.size();
+		DrawKey_End_Object(_List, _ObjectMark.Key, _MaskListed);
 	}
 }
 
@@ -2206,6 +2538,7 @@ void GpuDraw_Begin(Surface & target, Rect const & area, bool render)
 	_List.MaskOps.clear();
 	_List.MaskValues.clear();
 	_MaskListed = false;
+	_MaskJoinFloor = 0;
 	_List.Unsupported = 0;
 	_List.Voxels.clear();
 	_PendingPart = -1;
@@ -2261,6 +2594,7 @@ bool GpuDraw_End(void)
 	Surface & target = *_Target;
 	_Target = NULL;
 	if (_Render) {
+		Step_Kept_Check();
 		return(Finish_Render(target));
 	}
 

@@ -119,6 +119,7 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_GPU_FRAME_COMPARES, // shape frames the map pass recorder compared with their source
 	PERF_COUNT_GPU_ARENA_BYTES, // colour indices copied into the passes the GPU drew, in place of atlas images
 	PERF_COUNT_GPU_QUAD_DRAWS,  // draw calls submitted for the quads of those passes
+	PERF_COUNT_GPU_KEPT_DRAWS,  // object draws a pass took from the pass before in place of drawing the object (GpuKeptDraws)
 	PERF_COUNTER_COUNT
 };
 

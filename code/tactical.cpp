@@ -3337,7 +3337,9 @@ void Tactical::Draw_Objects(bool forced)
 					continue;
 				}
 				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
-				obj->Render(TacticalRect, forced, false);
+				if (!scope.Kept()) {
+					obj->Render(TacticalRect, forced, false);
+				}
 			}
 			else if (rtti == RTTI_ANIM) {
 
@@ -3354,7 +3356,9 @@ void Tactical::Draw_Objects(bool forced)
 					continue;
 				}
 				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
-				anim->Render(TacticalRect, forced, false);
+				if (!scope.Kept()) {
+					anim->Render(TacticalRect, forced, false);
+				}
 			}
 			else {
 
@@ -3382,8 +3386,10 @@ void Tactical::Draw_Objects(bool forced)
 				Point2D pixel;
 				if (TacticalMap->Coord_To_Pixel(obj->Center_Coord(), pixel)) {
 					pixel += obj->Render_Blend_Offset();
-					obj->Draw_Pre_Render(pixel, TacticalRect);
-					obj->Render(TacticalRect, forced, false);
+					if (!scope.Kept()) {
+						obj->Draw_Pre_Render(pixel, TacticalRect);
+						obj->Render(TacticalRect, forced, false);
+					}
 					post_render.emplace_back(obj, pixel);
 				}
 			}

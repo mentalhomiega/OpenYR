@@ -9051,6 +9051,8 @@ static unsigned int const Capture_Timeout = 10000;
 
 // The time the hold of a gpubatchcheck step began, in milliseconds, or zero while none holds the script.
 static unsigned int BatchCheckStarted = 0;
+// Says whether the check that holds the script still waits for a pass.
+static bool (*BatchCheckPending)(void) = NULL;
 
 
 // gpubatchcheck: holds the script while the GPU draws the scene as it stands twice, the second time with every voxel
@@ -9060,6 +9062,19 @@ static void Gpubatchcheck_Step(StepType const & step)
 	DebugString("AUTOTEST %s\n", step.Command.c_str());
 	GpuMap_Check_Batching();
 	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+	BatchCheckPending = GpuMap_Batch_Check_Pending;
+}
+
+
+// keptdrawcheck: holds the script while the GPU draws the scene as it stands three times, the second time with the
+// object draws kept from the first (GpuKeptDraws), and logs one GPU_KEPT line with what differs between the second
+// and the third.
+static void Keptdrawcheck_Step(StepType const & step)
+{
+	DebugString("AUTOTEST %s\n", step.Command.c_str());
+	GpuDraw_Check_Kept_Draws();
+	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+	BatchCheckPending = GpuDraw_Kept_Check_Pending;
 }
 
 
@@ -10004,6 +10019,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
 		{"gpubatchcheck", Gpubatchcheck_Step},
+		{"keptdrawcheck", Keptdrawcheck_Step},
 		{"drawprobe", [](StepType const & step) {Draw_Check_Step(step, Video_Set_Draw_Probe);}},
 		{"shield", Shield_Step},
 		{"bridge", Bridge_Cell_Step},
@@ -10776,10 +10792,10 @@ T * First_Followed(DynamicVectorClass<T *> & list)
 bool AutoTest_Capture_Hold(void)
 {
 	if (Active && BatchCheckStarted != 0) {
-		if (!GpuMap_Batch_Check_Pending()) {
+		if (!BatchCheckPending()) {
 			BatchCheckStarted = 0;
 		} else if (timeGetTime() - BatchCheckStarted > Capture_Timeout) {
-			DebugString("AUTOTEST gpubatchcheck FAILED the GPU drew no two passes in %u ms\n", Capture_Timeout);
+			DebugString("AUTOTEST %s FAILED the GPU drew too few passes in %u ms\n", BatchCheckPending == GpuMap_Batch_Check_Pending ? "gpubatchcheck" : "keptdrawcheck", Capture_Timeout);
 			BatchCheckStarted = 0;
 		} else {
 			// Each turn records the same scene as a new pass, since no game frame runs.

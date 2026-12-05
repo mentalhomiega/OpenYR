@@ -104,6 +104,9 @@ struct KeyRecord
 	Point2D Place;
 	bool Visible = false;
 	int Pass = 0;
+	// The game frame of that pass, and the draw itself while GpuKeptDraws keeps it.
+	int GameFrame = -1;
+	GpuKeptDraw Kept;
 	std::vector<KeyBlit> Blits;
 	std::vector<KeyMask> Masks;
 	// False when the pass stopped listing its emissive writes, so Masks does not hold all of the draw's.
@@ -141,6 +144,14 @@ struct KeyCount
 bool Enabled = false;
 int Pass = 1;
 int Passes = 0;
+// The game frame of the pass and how many passes it has had; and the count of the game frame before.
+int PassFrame = -1;
+int FramePasses = 0;
+int FramePassesBefore = 0;
+// Changes when a setting does.
+std::uint64_t Settings = 0;
+// What every draw of the pass reads that can change between two passes of one game frame (View_Of).
+std::uint64_t PassView = 0;
 int DifferencesLogged = 0;
 std::unordered_map<std::uint64_t, KeyRecord> Records;
 std::map<int, KeyCount> Counts;
@@ -155,6 +166,7 @@ struct
 	std::uint64_t Outside = 0;
 	Point2D Place;
 	bool Visible = false;
+	KeyRecord * Record = NULL;
 } Open;
 
 
@@ -391,7 +403,66 @@ std::uint64_t Outside_Of(ObjectClass const & object, DrawKeyPart part)
 	}
 	hash = Add(hash, Kept_Table_Generation());
 	hash = Add(hash, TacticalRect);
+	// The view: a draw depends on its origin and zoom beyond the object's own pixel, as the click list entries do.
+	hash = Add(hash, TacticalMap->TacPixelX);
+	hash = Add(hash, TacticalMap->TacPixelY);
+	hash = Add(hash, TacticalMap->ZoomFactor);
+	hash = Add(hash, Settings);
+	if (Options.GpuVoxelSubpixel && object.Is_Foot()) {
+		float shift[2] = { 0.0f, 0.0f };
+		object.Render_Sub_Offset(shift[0], shift[1]);
+		hash = Add(hash, shift);
+	}
 	return(Add(hash, (int)part));
+}
+
+
+std::uint64_t Mix(std::uint64_t hash, std::uint64_t value)
+{
+	return((hash ^ value) * 0x9E3779B97F4A7C15ull);
+}
+
+
+std::uint64_t Pass_View(void)
+{
+	std::uint64_t hash = Fnv64_Add_Bytes(FNV64_BASIS, &TacticalRect, sizeof(TacticalRect));
+	hash = Add(hash, TacticalMap->TacPixelX);
+	hash = Add(hash, TacticalMap->TacPixelY);
+	hash = Add(hash, TacticalMap->ZoomFactor);
+	hash = Add(hash, Settings);
+	hash = Add(hash, Kept_Table_Generation());
+	hash = Add(hash, PlayerPtr);
+	hash = Add(hash, (bool)Debug_Map);
+	hash = Add(hash, LastFramesPerSecond >= Detail_Min_Frame_Rate());
+	return(hash);
+}
+
+
+// What the object's draws read that can change between two passes of one game frame, during which the game's own
+// state stands still: the view, the settings, the drawing tables, the pointer and the clocks that do not count game
+// frames. With the object's bytes, its place and the game frame it is the key of a kept draw.
+std::uint64_t View_Of(ObjectClass const & object, DrawKeyPart part)
+{
+	std::uint64_t hash = Mix(PassView, (std::uint64_t)part);
+	if (object.Is_Techno()) {
+		// A turn in progress is drawn part way back toward the game frame before, by the time since that frame.
+		TechnoClass const & techno = static_cast<TechnoClass const &>(object);
+		hash = Mix(hash, (std::uint64_t)techno.PrimaryFacing.Current().As_Int());
+		hash = Mix(hash, (std::uint64_t)techno.SecondaryFacing.Current().As_Int());
+		hash = Mix(hash, (std::uint64_t)techno.BarrelPitch.Current().As_Int());
+		hash = Mix(hash, Map.HoverObject == &object);
+		if (TechnoClass::TalkBubbleOwner == &object) {
+			hash = Mix(hash, (std::uint64_t)TechnoClass::TalkBubbleType * 2 + ((int)TechnoClass::TalkBubbleTimer > 0));
+		}
+		if (Options.GpuVoxelSubpixel) {
+			float shift[2] = { 0.0f, 0.0f };
+			object.Render_Sub_Offset(shift[0], shift[1]);
+			std::uint64_t bits = 0;
+			std::memcpy(&bits, shift, sizeof(bits));
+			hash = Mix(hash, bits);
+		}
+	}
+	return(hash);
 }
 
 
@@ -527,6 +598,26 @@ KeyBlit Blit_Of(GpuDrawList const & list, GpuBlit const & blit)
 	f[KEY_Z_FIRST] = (std::uint64_t)blit.ZFirst;
 	f[KEY_Z_FRACTION] = (std::uint64_t)blit.ZFraction;
 	return(key);
+}
+
+
+// The write with its blit counted from first_blit.
+KeyMask Mask_Of(GpuDrawList const & list, GpuMaskOp const & op, int first_blit)
+{
+	KeyMask mask = {};
+	mask.Fields[MASK_KIND] = (std::uint64_t)op.Kind;
+	mask.Fields[MASK_X] = (std::uint64_t)op.X;
+	mask.Fields[MASK_Y] = (std::uint64_t)op.Y;
+	mask.Fields[MASK_WIDTH] = (std::uint64_t)op.Width;
+	mask.Fields[MASK_HEIGHT] = (std::uint64_t)op.Height;
+	mask.Fields[MASK_VALUE] = op.Value;
+	mask.Fields[MASK_DEPTH] = op.Depth;
+	mask.Fields[MASK_BLIT] = (std::uint64_t)(op.Blit < 0 ? -1 : op.Blit - first_blit);
+	std::size_t const size = (std::size_t)op.Width * op.Height;
+	if (op.Kind == GPU_MASK_VALUES && op.Values + size <= list.MaskValues.size()) {
+		mask.Fields[MASK_VALUES] = Bytes_Hash(&list.MaskValues[op.Values], size);
+	}
+	return(mask);
 }
 
 
@@ -678,17 +769,48 @@ void DrawKey_Set_Check(bool enabled)
 }
 
 
+std::vector<std::uint64_t> DrawKey_List_Values(GpuDrawList const & list, std::size_t first_blit, std::size_t first_write)
+{
+	std::vector<std::uint64_t> values;
+	for (std::size_t index = first_blit; index < list.Blits.size(); index++) {
+		KeyBlit const key = Blit_Of(list, list.Blits[index]);
+		values.push_back(Bytes_Hash(key.Fields, sizeof(key.Fields)));
+	}
+	for (std::size_t index = first_write; index < list.MaskOps.size(); index++) {
+		KeyMask const mask = Mask_Of(list, list.MaskOps[index], (int)first_blit);
+		values.push_back(Bytes_Hash(mask.Fields, sizeof(mask.Fields)));
+	}
+	return(values);
+}
+
+
+bool DrawKey_Pass_Repeats_Frame(void)
+{
+	return(FramePasses > 1 || FramePassesBefore > 1);
+}
+
+
 void DrawKey_Next_Pass(void)
 {
-	if (!DrawKey_Check_Is_On()) {
-		return;
-	}
 	Pass++;
-	Passes++;
 	Open.Object = NULL;
-	// With the environment variable alone nothing turns the check off, so the counts are logged as the game goes.
-	if (!Enabled && Passes % 1000 == 0) {
-		Log_Counts();
+	if (PassFrame != Frame) {
+		PassFrame = Frame;
+		FramePassesBefore = FramePasses;
+		FramePasses = 0;
+	}
+	FramePasses++;
+	Settings = Fnv64_Add_Bytes(FNV64_BASIS, static_cast<OptionsClass const *>(&Options), sizeof(OptionsClass));
+	PassView = Pass_View();
+	if (DrawKey_Check_Is_On()) {
+		if (Passes == 0 && !Enabled) {
+			DebugString("DRAW_KEY check on from the environment\n");
+		}
+		Passes++;
+		// With the environment variable alone nothing turns the check off, so the counts are logged as the game goes.
+		if (!Enabled && Passes % 1000 == 0) {
+			Log_Counts();
+		}
 	}
 	if (Pass % 256 == 0) {
 		for (auto it = Records.begin(); it != Records.end();) {
@@ -698,13 +820,65 @@ void DrawKey_Next_Pass(void)
 }
 
 
-void DrawKey_Begin_Object(ObjectClass const & object, DrawKeyPart part)
+namespace {
+
+std::uint64_t Record_Id(ObjectClass const & object, DrawKeyPart part)
 {
+	return(((std::uint64_t)(unsigned)object.ID << 8) | ((std::uint64_t)object.RTTI << 2) | (std::uint64_t)part);
+}
+
+}
+
+
+bool DrawKey_Begin_Object(ObjectClass const & object, DrawKeyPart part, bool keeping, GpuKeptDraw * & kept)
+{
+	kept = NULL;
+	Open.Object = NULL;
+	Open.Visible = TacticalMap->Coord_To_Pixel(object.Render_Coord(), Open.Place);
+	// The body draws that are kept begin with this test and record nothing when it fails.
+	if (keeping && !Open.Visible) {
+		return(false);
+	}
 	Open.Object = &object;
 	Open.Part = part;
-	Open.Outside = Outside_Of(object, part);
-	Open.Visible = TacticalMap->Coord_To_Pixel(object.Render_Coord(), Open.Place);
 	Open.Place += object.Render_Blend_Offset();
+	Open.Record = &Records[Record_Id(object, part)];
+	if (!keeping) {
+		Open.Outside = Outside_Of(object, part);
+		Open.Record->Kept.Usable = false;
+		return(false);
+	}
+	Open.Outside = View_Of(object, part);
+	KeyRecord const & record = *Open.Record;
+	kept = &Open.Record->Kept;
+	return(record.Pass == Pass - 1 && record.GameFrame == Frame && record.Visible && record.Place == Open.Place
+		&& record.Outside == Open.Outside && Same_Bytes(object, record.Bytes));
+}
+
+
+void DrawKey_Keep_Object(void)
+{
+	if (Open.Object != NULL) {
+		// The draw clears the flag; the logic sets it again.
+		Open.Object->IsToDisplay = false;
+		Open.Record->Pass = Pass;
+		Open.Object = NULL;
+	}
+}
+
+
+namespace {
+
+void Store_Key(ObjectClass const & object, KeyRecord & record)
+{
+	record.Bytes.assign((unsigned char const *)&object, (unsigned char const *)&object + Size_Of(object));
+	record.Outside = Open.Outside;
+	record.Place = Open.Place;
+	record.Visible = Open.Visible;
+	record.Pass = Pass;
+	record.GameFrame = Frame;
+}
+
 }
 
 
@@ -715,6 +889,11 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark, bool
 	}
 	ObjectClass const & object = *Open.Object;
 	Open.Object = NULL;
+	KeyRecord & record = *Open.Record;
+	if (!DrawKey_Check_Is_On()) {
+		Store_Key(object, record);
+		return;
+	}
 
 	static std::vector<KeyBlit> blits;
 	blits.clear();
@@ -726,27 +905,12 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark, bool
 	masks.clear();
 	masks_listed = masks_listed && mark.MasksListed;
 	for (std::size_t i = mark.MaskOps; masks_listed && i < list.MaskOps.size(); i++) {
-		GpuMaskOp const & op = list.MaskOps[i];
-		KeyMask mask = {};
-		mask.Fields[MASK_KIND] = (std::uint64_t)op.Kind;
-		mask.Fields[MASK_X] = (std::uint64_t)op.X;
-		mask.Fields[MASK_Y] = (std::uint64_t)op.Y;
-		mask.Fields[MASK_WIDTH] = (std::uint64_t)op.Width;
-		mask.Fields[MASK_HEIGHT] = (std::uint64_t)op.Height;
-		mask.Fields[MASK_VALUE] = op.Value;
-		mask.Fields[MASK_DEPTH] = op.Depth;
-		mask.Fields[MASK_BLIT] = (std::uint64_t)(op.Blit < 0 ? -1 : op.Blit - (int)mark.Blits);
-		std::size_t const size = (std::size_t)op.Width * op.Height;
-		if (op.Kind == GPU_MASK_VALUES && op.Values + size <= list.MaskValues.size()) {
-			mask.Fields[MASK_VALUES] = Bytes_Hash(&list.MaskValues[op.Values], size);
-		}
-		masks.push_back(mask);
+		masks.push_back(Mask_Of(list, list.MaskOps[i], (int)mark.Blits));
 	}
 
 	KeyCount & count = Counts[(int)object.RTTI * DRAW_KEY_PART_COUNT + Open.Part];
 	count.Objects++;
 	count.Blits += (long long)blits.size();
-	KeyRecord & record = Records[((std::uint64_t)(unsigned)object.ID << 8) | ((std::uint64_t)object.RTTI << 2) | (std::uint64_t)Open.Part];
 	bool const same_place = record.Visible == Open.Visible && record.Place == Open.Place;
 	bool const known = record.Pass == Pass - 1;
 	bool const same_masks = !masks_listed || !record.MasksListed || masks == record.Masks;
@@ -775,11 +939,7 @@ void DrawKey_End_Object(GpuDrawList const & list, DrawKeyMark const & mark, bool
 			Log_Difference(object, Open.Part, record, blits, masks, unsupported);
 		}
 	}
-	record.Bytes.assign((unsigned char const *)&object, (unsigned char const *)&object + Size_Of(object));
-	record.Outside = Open.Outside;
-	record.Place = Open.Place;
-	record.Visible = Open.Visible;
-	record.Pass = Pass;
+	Store_Key(object, record);
 	record.Blits = blits;
 	record.Masks = masks;
 	record.MasksListed = masks_listed;
