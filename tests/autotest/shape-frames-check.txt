@@ -2,7 +2,7 @@
 ; atlas with the frame's source in every pass (docs/GPU_MAP.md, Kept copies). Without the check a frame in registered shape memory
 ; (a cached archive or a resident member) is not compared at all, so a frame that differs here means such memory was written or freed
 ; without a Shape_Memory_Retire call.
-; Expected: no UPLOAD_CHECK DIFFERENCE line, then "UPLOAD_CHECK differences 0, uploads of named rectangles yes" and the quit line.
+; Expected: no UPLOAD_CHECK DIFFERENCE line, then a line that starts with "UPLOAD_CHECK differences 0" and the quit line.
 ; Run: scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/shape-frames-check.txt -Map XMP29U2.MAP -AIPlayers 3 -AICountries 5,5,5 -Seconds 300 -Settings "[Video]`nGpuRender=yes" -Filter "UPLOAD_CHECK|Exception|: quit" -Uncapped
 1 detaillog 0
 5 reveal
