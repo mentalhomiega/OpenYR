@@ -183,7 +183,8 @@ void Test_States(void)
 	std::string const ini = "[Paths]\r\nDataDirectory=" + data_folder.string() + "\r\n";
 	content::PlacesType const with_data = content::Work_Out_Places(ini, install.wstring(), std::wstring());
 	Check(content::Package_States(data, with_data)[0].State == content::StateType::Installed, "a file in the data directory counts");
-	Check(with_data.Mods == data_folder.wstring() + L"\\Mods", "mods go in the Mods folder of the data directory");
+	Check(with_data.Mods == install.wstring() + L"\\Mods" && with_data.DataMods == data_folder.wstring() + L"\\Mods", "mods go in the Mods folder of the install folder, and the data directory's Mods folder is kept apart");
+	Check(content::Work_Out_Places("", install.wstring(), std::wstring()).DataMods.empty(), "with no separate data directory there is one Mods folder");
 
 	fs::remove_all(install);
 	fs::remove_all(data_folder);
@@ -210,6 +211,18 @@ void Test_Mods(void)
 	Write(install / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\n");
 	Check(content::Mod_States(data, places)[0].State == content::StateType::Installed, "a mod unpacked by hand without a version counts as installed");
 
+	// A mod left in the Mods folder of a separate data directory counts, and the install folder's copy wins.
+	fs::path const old_data = Fresh("mods-data");
+	std::string const ini = "[Paths]\r\nDataDirectory=" + old_data.string() + "\r\n";
+	content::PlacesType const split = content::Work_Out_Places(ini, install.wstring(), std::wstring());
+	fs::remove_all(install / "Mods");
+	Check(content::Mod_States(data, split)[0].State == content::StateType::Missing, "with no copy in either place a mod is missing");
+	Write(old_data / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\nVersion=1.0\n");
+	Check(content::Mod_States(data, split)[0].State == content::StateType::UpdateAvailable && content::Mod_States(data, split)[0].InstalledVersion == L"1.0", "a mod only in the data directory's Mods folder is installed, and its version is read there");
+	Write(install / "Mods" / "BaseMod" / "mod.ini", "[Mod]\nName=Base\nVersion=9.0\n");
+	Check(content::Mod_States(data, split)[0].State == content::StateType::Installed && content::Mod_States(data, split)[0].InstalledVersion == L"9.0", "a copy in the install folder is the one that counts");
+
+	fs::remove_all(old_data);
 	fs::remove_all(install);
 }
 

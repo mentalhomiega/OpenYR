@@ -482,7 +482,7 @@ bool Choose_Mod(OptionsType const & options, std::wstring const & folder, std::w
 
 	launcher::ModPickerType picker = launcher::Build_Mod_Picker(place, settings.List);
 	if (!picker.Worth_Showing() && content == nullptr) {
-		Say(options, log, L"The mod picker is skipped: there is no mod folder in " + (place.Data / "Mods").wstring() + L".");
+		Say(options, log, L"The mod picker is skipped: there is no mod folder in " + (place.Install / "Mods").wstring() + L" or " + (place.Data / "Mods").wstring() + L".");
 		return true;
 	}
 
@@ -682,7 +682,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return Start_Game(options, folder, log);
 	}
 
-	UpdateType const update = launcher::Evaluate_Feed(build, feed, body, config.PatchMaxPercent);
+	UpdateType const update = launcher::Evaluate_Feed(build, feed, body, config.PatchMaxPercent, config.OfferExperimental);
 	Say(options, log, update.Reason);
 	if (!update.Offer) {
 		if (options.UpdateNow) {
@@ -696,7 +696,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return Start_Game(options, folder, log);
 	}
 
-	std::wstring const offered = launcher::Beta_Label(update.Offered);
+	std::wstring const offered = launcher::Beta_Label(update.Offered) + (update.Experimental ? L" (experimental)" : L"");
 	std::wstring const installed = launcher::Beta_Label(update.Installed);
 	if (options.CheckOnly) {
 		Say(options, log, L"CHECKONLY: would ask to update from " + installed + L" to " + offered + L" with " + update.Setup.Name + L". Nothing was downloaded or changed.");
@@ -716,7 +716,10 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 	}
 
 	std::wstring const size = update.DownloadBytes != 0 ? L", " + launcher::Download_Size_Text(update.DownloadBytes) + L" download" : std::wstring();
-	if (!launcher::Ask_Update(offered + L" is available (you have " + installed + size + L"). Update now?")) {
+	std::wstring const experimental_note = update.Experimental
+		? L"\n\nExperimental: it passed our basic checks, but the full test run is still going. You can stay on your current build."
+		: std::wstring();
+	if (!launcher::Ask_Update(offered + L" is available (you have " + installed + size + L"). Update now?" + experimental_note)) {
 		Say(options, log, L"Update declined.");
 		return Start_Game(options, folder, log);
 	}

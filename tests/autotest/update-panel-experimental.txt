@@ -1,0 +1,16 @@
+; The update panel for an experimental build. A release list names beta35 and beta36 as prereleases and beta34 as a full release.
+; An installed beta35 is told its own build is experimental (the note by the version at the bottom left) and is offered beta36
+; with "(experimental)" in the title and a note saying the full test run is still going. An installed beta36 gets no panel.
+; No network is used and Update is not pressed, since it starts the launcher.
+; Run: scripts/run_autotest.ps1 -Script src-agent31/tests/autotest/update-panel-experimental.txt -Menus -MenuStyle Modern -Width 800 -Height 600 -Seconds 40 -Filter 'UPDATE|Exception'
+ui waitfor backdrop
+ui wait 1500
+ui updatecheck beta36 [{"tag_name":"beta36","draft":false,"prerelease":true,"assets":[{"name":"OpenYR-beta36-Setup.exe","browser_download_url":"C:/test/a.exe"},{"name":"OpenYR-beta36-Setup.exe.sha256","browser_download_url":"C:/test/a.sha"}]},{"tag_name":"beta35","draft":false,"prerelease":true,"assets":[]},{"tag_name":"beta34","draft":false,"prerelease":false,"assets":[]}]
+ui wait 800
+ui updatecheck beta35 [{"tag_name":"beta36","draft":false,"prerelease":true,"assets":[{"name":"OpenYR-beta36-Setup.exe","size":3250000,"browser_download_url":"C:/test/a.exe"},{"name":"OpenYR-beta36-Setup.exe.sha256","browser_download_url":"C:/test/a.sha"}]},{"tag_name":"beta35","draft":false,"prerelease":true,"assets":[]},{"tag_name":"beta34","draft":false,"prerelease":false,"assets":[]}]
+ui wait 1000
+ui shot update-experimental-main
+ui press Single Player
+ui wait 1500
+ui shot update-experimental-single-player
+ui quit

@@ -64,46 +64,44 @@ static std::vector<std::string> List_Items(CCINIClass const & ini, char const * 
 }
 
 
-std::vector<int> Get_Int_Vector(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+// The values a key's items give through convert, or fallback when the key is absent or empty.
+template <typename Value, typename Convert>
+static std::vector<Value> Get_List_Values(CCINIClass const & ini, char const * section, char const * entry, std::vector<Value> const & fallback, Convert convert)
 {
 	std::vector<std::string> const items = List_Items(ini, section, entry);
 	if (items.empty()) {
 		return(fallback);
 	}
-	std::vector<int> values;
+	std::vector<Value> values;
 	for (std::string const & item : items) {
-		values.push_back(atoi(item.c_str()));
+		values.push_back(convert(item));
 	}
 	return(values);
+}
+
+
+std::vector<int> Get_Int_Vector(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
+{
+	return(Get_List_Values(ini, section, entry, fallback, [](std::string const & item) {
+		return(atoi(item.c_str()));
+	}));
 }
 
 
 std::vector<double> Get_Percent_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<double> const & fallback)
 {
-	std::vector<std::string> const items = List_Items(ini, section, entry);
-	if (items.empty()) {
-		return(fallback);
-	}
-	std::vector<double> values;
-	for (std::string const & item : items) {
-		values.push_back(item.find('%') != std::string::npos ? atof(item.c_str()) / 100.0 : atof(item.c_str()));
-	}
-	return(values);
+	return(Get_List_Values(ini, section, entry, fallback, [](std::string const & item) {
+		return(item.find('%') != std::string::npos ? atof(item.c_str()) / 100.0 : atof(item.c_str()));
+	}));
 }
 
 
 std::vector<int> Get_Switch_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback)
 {
-	std::vector<std::string> const items = List_Items(ini, section, entry);
-	if (items.empty()) {
-		return(fallback);
-	}
-	std::vector<int> values;
-	for (std::string const & item : items) {
+	return(Get_List_Values(ini, section, entry, fallback, [](std::string const & item) {
 		char const first = (char)std::toupper((unsigned char)item[0]);
-		values.push_back(first == 'Y' || first == 'T' || first == '1' ? 1 : 0);
-	}
-	return(values);
+		return(first == 'Y' || first == 'T' || first == '1' ? 1 : 0);
+	}));
 }
 
 

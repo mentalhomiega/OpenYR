@@ -137,7 +137,17 @@ std::string Folder_Text(fs::path const & folder)
 fs::path Mod_Folder(ModPlaceType const & place, std::string const & entry)
 {
 	fs::path const named(entry);
-	return named.has_root_path() ? named : place.Data / ModsFolder / named;
+	if (named.has_root_path()) {
+		return named;
+	}
+
+	for (fs::path const & root : Mod_Roots(place)) {
+		std::error_code error;
+		if (fs::is_directory(root / ModsFolder / named, error)) {
+			return root / ModsFolder / named;
+		}
+	}
+	return Mod_Roots(place).back() / ModsFolder / named;
 }
 
 
@@ -173,17 +183,27 @@ std::vector<ModChoiceType> Listed_Choices(ModPlaceType const & place, std::strin
 }
 
 
-// Every folder in the Mods folder, by the folder's own name.
+// Every folder in the Mods folders, by the folder's own name; a name in both places is taken from the install folder.
 std::vector<ModChoiceType> Found_Choices(ModPlaceType const & place)
 {
 	std::vector<ModChoiceType> choices;
 
-	std::error_code error;
-	fs::directory_iterator entry(place.Data / ModsFolder, error);
-	for (; !error && entry != fs::directory_iterator(); entry.increment(error)) {
-		std::error_code kind;
-		if (entry->is_directory(kind)) {
-			choices.push_back(Read_Choice(entry->path(), Own_Name(entry->path())));
+	for (fs::path const & root : Mod_Roots(place)) {
+		std::error_code error;
+		fs::directory_iterator entry(root / ModsFolder, error);
+		for (; !error && entry != fs::directory_iterator(); entry.increment(error)) {
+			std::error_code kind;
+			if (!entry->is_directory(kind)) {
+				continue;
+			}
+
+			std::string const own = Own_Name(entry->path());
+			bool const listed = std::any_of(choices.begin(), choices.end(), [&](ModChoiceType const & choice) {
+				return Lower(choice.Entry) == Lower(own);
+			});
+			if (!listed) {
+				choices.push_back(Read_Choice(entry->path(), own));
+			}
 		}
 	}
 	return choices;
@@ -405,6 +425,17 @@ bool Write_Mod_Settings(ModPlaceType const & place, std::optional<std::string> c
 		return false;
 	}
 	return true;
+}
+
+
+std::vector<fs::path> Mod_Roots(ModPlaceType const & place)
+{
+	std::vector<fs::path> roots{place.Install};
+	std::error_code error;
+	if (!place.Data.empty() && !fs::equivalent(place.Install, place.Data, error)) {
+		roots.push_back(place.Data);
+	}
+	return roots;
 }
 
 
