@@ -140,6 +140,10 @@ class SidebarClass : public PowerClass
 		// beats uimd.ini, which beats the player's SupportPowersTab option. The classic sidebar never has the tab.
 		static bool Support_Tab_Wanted(void);
 
+		// Are the queue count and the Hold and Ready labels set on dark plates? A rule or map key beats uimd.ini, which beats the player's
+		// CameoLabelPlates option. The classic sidebar never has them.
+		static bool Cameo_Plates_Wanted(void);
+
 		// Is the tab drawn and clickable? The four stock tabs always are; the support powers tab only when wanted and drawn for the side.
 		static bool Tab_Visible(int tab);
 

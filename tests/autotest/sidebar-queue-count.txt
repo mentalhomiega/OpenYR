@@ -1,8 +1,10 @@
-; The number of units queued on a build cameo. The modern sidebar prints it light on a dark plate in the cameo's top right corner, so it reads
-; by its lightness over any cameo, a busy one included; the classic sidebar prints it plain on the cameo as Yuri's Revenge does.
+; The number of units queued on a build cameo. The modern sidebar prints it in light grey on a dark plate in the cameo's top right corner, so it reads
+; by its lightness over any cameo, a busy one included; the classic sidebar prints it plain on the cameo as Yuri's Revenge does (gamemd 006a9540).
+; The plate follows the Dark plates behind cameo labels option, on by default, which a [Sidebar] CameoLabelPlates=yes/no/auto key in uimd.ini or the rules can force.
 ; Five engineers are queued with Shift held (as in shift-queue) and one more without it. Expected: queuestate at 250 reads pending 6, queued 5 (a classic sidebar, where Shift does not queue five, reads fewer but at least 2). The picture,
-; sidebar-queue-count.tga, shows the count on the Engineer cameo.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/sidebar-queue-count.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST +(queuestate|cameopress)|Exception"
+; sidebar-queue-count.tga, shows the count on the Engineer cameo. Then the cameoplates lines read: default option 1 wanted 1 (modern; classic reads wanted 0),
+; option 0 wanted 0 with a second picture, sidebar-queue-count-bare.tga, option 1 and uimd.ini saying no wanted 0, then the rules saying yes wanted 1 (picture sidebar-queue-count-forced.tga).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/sidebar-queue-count.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST +(queuestate|cameopress|cameoplates)|Exception"
 30 own GACNST 50 96
 40 own GAPOWR 46 92
 50 own GAPILE 56 100
@@ -14,4 +16,13 @@
 225 cameopress ENGINEER left
 250 queuestate ENGINEER
 255 windowshot sidebar-queue-count
-260 quit
+256 cameoplates
+257 cameoplates 0
+258 windowshot sidebar-queue-count-bare
+259 cameoplates 1
+260 uimd sidebar-cameo-plates-no-uimd.ini
+261 cameoplates
+262 rules sidebar-cameo-plates-yes-rules.ini
+263 cameoplates
+264 windowshot sidebar-queue-count-forced
+270 quit

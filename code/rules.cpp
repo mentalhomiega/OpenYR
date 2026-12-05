@@ -507,6 +507,7 @@ RulesClass::RulesClass(void) :
 	IsPowerDeltaForced(false),
 	IsHarvesterCounterForced(false),
 	SupportPowersTabForce(FORCE_NONE),
+	CameoLabelPlatesForce(FORCE_NONE),
 	AirstrikeRechargeCueForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
@@ -1464,6 +1465,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	IsHarvesterCounterForced = ini.Get_Bool("Sidebar", "HarvesterCounter.Force", IsHarvesterCounterForced);
 	if (ini.Is_Present("Sidebar", "SupportPowersTab")) {
 		SupportPowersTabForce = Force_Choice(ini.Get_String("Sidebar", "SupportPowersTab", ""));
+	}
+	if (ini.Is_Present("Sidebar", "CameoLabelPlates")) {
+		CameoLabelPlatesForce = Force_Choice(ini.Get_String("Sidebar", "CameoLabelPlates", ""));
 	}
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
@@ -3668,6 +3672,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPowerDeltaForced);
 	stream.Serialize(IsHarvesterCounterForced);
 	stream.Serialize(SupportPowersTabForce);
+	stream.Serialize(CameoLabelPlatesForce);
 	stream.Serialize(AirstrikeRechargeCueForce);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);

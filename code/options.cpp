@@ -236,6 +236,7 @@ OptionsClass::OptionsClass(void) :
 	FlatPlacementGrid(true),
 	ShowSidebarCounters(false),
 	SupportPowersTab(true),
+	CameoLabelPlates(true),
 	SimulateWhileUnfocused(false),
 	TextBackgroundColor(12),
 	AutoSaveInterval(10800),
@@ -721,6 +722,7 @@ void OptionsClass::Load_Settings(void)
 	FlatPlacementGrid = ConfigINI.Get_Bool("Options", "FlatPlacementGrid", FlatPlacementGrid);
 	ShowSidebarCounters = ConfigINI.Get_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
 	SupportPowersTab = ConfigINI.Get_Bool("Options", "SupportPowersTab", SupportPowersTab);
+	CameoLabelPlates = ConfigINI.Get_Bool("Options", "CameoLabelPlates", CameoLabelPlates);
 
 	SimulateWhileUnfocused = ConfigINI.Get_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	DebugString("SimulateWhileUnfocused is %s\n", On_Off(SimulateWhileUnfocused));
@@ -932,6 +934,7 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "FlatPlacementGrid", FlatPlacementGrid);
 	ConfigINI.Put_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
 	ConfigINI.Put_Bool("Options", "SupportPowersTab", SupportPowersTab);
+	ConfigINI.Put_Bool("Options", "CameoLabelPlates", CameoLabelPlates);
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Bool("Options", "RecordReplays", Replay_Is_Recording_Enabled());
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);

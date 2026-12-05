@@ -274,6 +274,9 @@ class OptionsClass {
 		// Does the modern sidebar list superweapons and support powers on a tab of their own? A mod's UIMD.INI, or the rules, can force it either way.
 		bool SupportPowersTab;
 
+		// Does the modern sidebar set the queued unit count and the Hold and Ready labels on a dark plate? A mod's UIMD.INI, or the rules, can force it either way.
+		bool CameoLabelPlates;
+
 		/*
 		 * If true, a solo or skirmish game keeps running, silent and without input, while
 		 * another program has the focus.

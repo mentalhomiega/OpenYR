@@ -235,6 +235,8 @@ ShapeSet const * SidebarClass::StripClass::RechargeClockShapes;
 ShapeSet const * SidebarClass::StripClass::DarkenShapes;
 
 void Print_Cameo_Text(char const * string, Point2D const & point, Rect const & cliprect, int maxlinelen);
+static TextPrintType const LABEL_LEFT = TextPrintType(0);	// Text prints left aligned when neither TPF_CENTER nor TPF_RIGHT is set.
+static void Draw_Cameo_Label(char const * text, Point2D const & at, Rect const & cliprect, TextPrintType alignment, char const * classicscheme);
 static void Draw_Queue_Count(int total, Point2D const & at, Rect const & cliprect);
 
 
@@ -2683,7 +2685,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				**	Display text showing that the object is ready to place.
 				*/
 				if (state != NULL) {
-					Fancy_Text_Print(state, *SidebarSurface, cliprect, Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightBlue"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_8POINT));
+					Draw_Cameo_Label(state, Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect, TPF_CENTER, "LightBlue");
 				}
 
 				if (!completed) {
@@ -2699,9 +2701,9 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					*/
 					if (factory && !factory->Is_Building()) {
 						if (!hasqueuecount) {
-							Fancy_Text_Print(TXT_HOLD, *SidebarSurface, cliprect, Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_CENTER|TPF_FULLSHADOW|TPF_8POINT));
+							Draw_Cameo_Label(Fetch_String(TXT_HOLD), Point2D(x + TEXT_X_OFFSET, y + TEXT_Y_OFFSET), cliprect, TPF_CENTER, "LightGrey");
 						} else {
-							Fancy_Text_Print(TXT_HOLD, *SidebarSurface, cliprect, Point2D(x, y + TEXT_Y_OFFSET), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_FULLSHADOW|TPF_8POINT));
+							Draw_Cameo_Label(Fetch_String(TXT_HOLD), Point2D(x, y + TEXT_Y_OFFSET), cliprect, LABEL_LEFT, "LightGrey");
 						}
 					}
 				}
@@ -2770,20 +2772,37 @@ void SidebarClass::StripClass::Draw_Special_Cameo(Surface & surface, Point2D con
 }
 
 
-// Prints the number of units queued on a cameo, right-aligned at the point. The modern sidebar sets the digits on a dark plate,
-// so they read by their lightness over any cameo; the classic one prints them on the cameo as Yuri's Revenge does.
+// Prints a label on a cameo at the point, centred, left or right aligned as the alignment says. The modern sidebar sets it in light grey on a dark
+// plate when Cameo_Plates_Wanted, so it reads by its lightness over any cameo; otherwise the label prints on the cameo in the classic scheme, as Yuri's
+// Revenge does (gamemd's cameo draw at 006a9540 prints the queue count in the tooltip text colour, with the same full shadow).
+static void Draw_Cameo_Label(char const * text, Point2D const & at, Rect const & cliprect, TextPrintType alignment, char const * classicscheme)
+{
+	TextPrintType const flags = TextPrintType(alignment|TPF_FULLSHADOW|TPF_8POINT);
+	if (!SidebarClass::Cameo_Plates_Wanted()) {
+		Fancy_Text_Print(text, *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name(classicscheme), TBLACK, flags);
+		return;
+	}
+	FontClass const * font = Font_From_TPF(flags);
+	int const padding = 2;
+	int const width = font->String_Pixel_Width(text);
+	int left = at.X;
+	if (alignment == TPF_CENTER) {
+		left -= width / 2;
+	} else if (alignment == TPF_RIGHT) {
+		left -= width;
+	}
+	Rect const plate(left - padding, at.Y - 1, width + padding * 2, font->Get_Height() + 2);
+	SidebarSurface->Fill_Rect_Trans(Intersect(plate, cliprect), RGBClass(0, 0, 0), 75);
+	Fancy_Text_Print(text, *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name("LightGrey"), TBLACK, flags);
+}
+
+
+// Prints the number of units queued on a cameo, right-aligned at the point.
 static void Draw_Queue_Count(int total, Point2D const & at, Rect const & cliprect)
 {
-	TextPrintType const flags = TextPrintType(TPF_RIGHT|TPF_FULLSHADOW|TPF_8POINT);
-	if (Modern_Interface()) {
-		char digits[16];
-		snprintf(digits, sizeof(digits), "%d", total);
-		FontClass const * font = Font_From_TPF(flags);
-		int const padding = 2;
-		Rect const plate(at.X + 1 - font->String_Pixel_Width(digits) - padding * 2, at.Y - 1, font->String_Pixel_Width(digits) + padding * 2, font->Get_Height() + 2);
-		SidebarSurface->Fill_Rect_Trans(Intersect(plate, cliprect), RGBClass(0, 0, 0), 75);
-	}
-	Fancy_Text_Print("%d", *SidebarSurface, cliprect, at, Fetch_Scheme_By_Name("LightGrey"), TBLACK, flags, total);
+	char digits[16];
+	snprintf(digits, sizeof(digits), "%d", total);
+	Draw_Cameo_Label(digits, at, cliprect, TPF_RIGHT, "LightGrey");
 }
 
 
@@ -3953,6 +3972,19 @@ bool SidebarClass::Support_Tab_Wanted(void)
 		choice = UIControls.SupportPowersTabForce;
 	}
 	return(choice == FORCE_NONE ? Options.SupportPowersTab : choice != 0);
+}
+
+
+bool SidebarClass::Cameo_Plates_Wanted(void)
+{
+	if (!Modern_Interface()) {
+		return(false);
+	}
+	int choice = Rule != NULL ? Rule->CameoLabelPlatesForce : FORCE_NONE;
+	if (choice == FORCE_NONE) {
+		choice = UIControls.CameoLabelPlatesForce;
+	}
+	return(choice == FORCE_NONE ? Options.CameoLabelPlates : choice != 0);
 }
 
 

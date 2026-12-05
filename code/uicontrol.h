@@ -174,6 +174,10 @@ class UIControlsClass
 		// defence tab, and FORCE_NONE lets the player's SupportPowersTab option decide. The rules and a map can say it too, and win.
 		int SupportPowersTabForce = FORCE_NONE;
 
+		// [Sidebar] CameoLabelPlates: 1 sets the queued unit count and the Hold and Ready labels on a dark plate for every player, 0 draws them
+		// bare, and FORCE_NONE lets the player's CameoLabelPlates option decide. The rules and a map can say it too, and win.
+		int CameoLabelPlatesForce = FORCE_NONE;
+
 		// What [UISettings] says each title menu button does, UI_ACTION_DEFAULT when it says nothing.
 		UIMenuActionType MenuButtonActions[UI_BUTTON_COUNT] = {};
 
