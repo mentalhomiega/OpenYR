@@ -778,7 +778,7 @@ PatchResultType Try_Patch(OptionsType const & options, std::wstring const & labe
 
 	std::vector<setup::PayloadFileType> payload;
 	if (!plan.Changed.empty()) {
-		std::wstring const patch = self_folder + L"\patch.zip";
+		std::wstring const patch = self_folder + L"\\patch.zip";
 		window.Set_Line(L"Downloading " + label + L"...");
 		std::string archive;
 		bool ok = launcher::Download_File(options.PatchUrl, patch, [&window, &label](std::uint64_t done, std::uint64_t total) {
