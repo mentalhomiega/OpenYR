@@ -495,6 +495,20 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 	color: var(--t-muted, #a99bc9);
 }
 
+#update-note
+{
+	display: none;
+	margin-top: 4dp;
+	font-size: 11dp;
+	line-height: 14dp;
+	color: var(--t-text-hot, #ffffff);
+}
+
+#update-note.shown
+{
+	display: block;
+}
+
 #update-error
 {
 	display: none;
@@ -548,6 +562,20 @@ body.titlemenu.update-offer #update
 	text-align: left;
 	color: #e8e8e8d8;
 	font-effect: shadow(1dp 1dp #000000);
+}
+
+#badge-experimental
+{
+	display: none;
+	font-size: 11dp;
+	line-height: 14dp;
+	color: #ffe9a8;
+	font-effect: shadow(1dp 1dp #000000);
+}
+
+#badge-experimental.shown
+{
+	display: block;
 }
 
 body.titlemenu #profile, body.titlemenu #emblem

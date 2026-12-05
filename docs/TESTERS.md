@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 34.1** (`OpenYR-beta34.1`), 27 November 2026
+**Beta 35** (`OpenYR-beta35`), [PENDING: release date]
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -18,10 +18,11 @@ Run `OpenYR-beta<N>-Setup.exe`, the file in the package you were sent. It:
 2. Installs OpenYR to `%LOCALAPPDATA%\Programs\OpenYR`. You can choose another folder. No administrator rights are needed.
 3. Makes a desktop shortcut, if you keep the box ticked, and a Start Menu entry, and lists OpenYR under Apps & Features.
 
-Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR.exe`, a small launcher that lets you pick a mod and then starts the game.
+Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR.exe`, a small launcher that lets you pick a mod and then starts the game. OpenYR is 64-bit only, so it needs 64-bit Windows.
 
 - **Your files:** your Yuri's Revenge folder is not changed. Settings and saves are in the `user` folder inside the OpenYR folder, and the settings file is `user\RA2MD.INI`. Running a newer setup over an install keeps them.
-- **Updates:** the game offers a newer beta in a panel at the top right of the title menus. Press Update to install it; Later hides the panel until the next start. Updates keep your settings and saves. To turn the check off, add `[Update]` with `Check=no` to `OPENTS.INI` in the OpenYR folder.
+- **Content window:** if a required Yuri's Revenge file is missing, the launcher opens a window that lists the game packages, the places on this PC that hold your files (Steam, the EA app, the First Decade, discs, or a folder you choose) and the community mods. It copies what is missing from your own copy and never downloads game files. The mod picker's Content button opens it again. Mods go in the `Mods` folder of the OpenYR folder.
+- **Updates:** the game offers a newer beta in a panel at the top right of the title menus. Press Update to install it; it downloads only the files that changed. Later hides the panel until the next start. Updates keep your settings and saves. To turn the check off, add `[Update]` with `Check=no` to `OPENTS.INI` in the OpenYR folder.
 - **Removing it:** use Apps & Features. The uninstaller asks whether to delete your settings and saves, and keeps them unless you say so.
 
 **If you cannot run the setup**, use the zip. Extract its folder inside your Yuri's Revenge folder, next to `gamemd.exe`, and start `Play.bat` (main menu), `Quick skirmish.bat` (straight into a skirmish against one AI; edit `user\SPAWN.INI` to change the map or AI count) or `Play mission.bat` (any campaign mission, see below). The zip has no update panel. The setup does not install these `.bat` files or `README.txt`.
@@ -39,7 +40,9 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Key
 - **Multiplayer menu:** the main menu has one Multiplayer entry. It opens a menu with Online lobby (the built-in CnCNet lobby, experimental), CnCNet client (sets up OpenYR for the CnCNet client) and Local network (LAN); Back returns to the main menu.
 - **Replays:** Game > "Record replays" saves every skirmish you start. The main menu's Replays entry plays or deletes them.
 - **Colour-blind modes:** Accessibility > "Colour-blind mode" and "Strength".
+- **Sound:** Audio > "Modern sound mix" (on by default) limits a busy battle's peaks and plays up to 48 effects at once; "Lower effects under speech" turns the effects down while EVA or a unit speaks.
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds any command.
+- **Experimental builds:** the update panel also offers a build marked "(experimental)" that is still going through our full test run. Press Later to stay on your build, or set `OfferExperimental=no` under `[Update]` in `OPENTS.INI` to stop these offers.
 - **Mods:** put a mod in `Mods\<name>\` inside your Yuri's Revenge folder, then turn it on in Options > Mods and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
 
 ## Jump straight to a campaign mission
@@ -173,6 +176,7 @@ admins allow us to test it. Our games show as normal Yuri's Revenge games in the
 - **Loading screens** at your normal resolution.
 - **Custom maps** you already have.
 - **Menu styles:** switch between them and use both for a while.
+- **Movies:** play the intro and a campaign briefing; they use our own decoder now. Tell us about any that stutter, lose sound or show wrong colours.
 - **Counters and the support powers tab** (Options > Game): turn each on and off, in the modern and classic in-game interfaces.
 - **Zoom limits:** zoom out with the wheel, then try Graphics > "Zoom out to a 4K view".
 
@@ -199,8 +203,9 @@ These are missing on purpose for now; no need to report them.
 - **Saves from earlier builds usually do not load.** A build refuses a save written with a
   different save revision, and the revision changes whenever the saved game state does. Start a
   new game with each new build.
-- **Everyone in a network game needs this build.** An older 32-bit OpenYR cannot join a game of the 64-bit build;
-  the lobby says the builds differ. The log's `Version` line names the build (`x64`).
+- **Everyone in a network game needs this build.** Beta 35 is 64-bit only. A 32-bit OpenYR (Beta 34.1 and
+  earlier) cannot join its games, and the lobby says the builds differ; a replay from a 32-bit build does not play.
+  The log's `Version` line names the build (`x64`).
 - **The modern in-game interface** is a preview: its icons are placeholders and its layout may
   still change. Tell us what you like and what gets in the way.
 
@@ -217,6 +222,101 @@ Send each problem with:
 Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
+
+- **New in 35:**
+  - **Install and update:**
+    - OpenYR is 64-bit only. There is no 32-bit build any more. A 64-bit game and a 32-bit game refuse each other
+      in the lobby and in a launch-file match, and a replay from the other platform will not play.
+    - The `OpenYR.exe` launcher has a content window. It lists the game packages, the places on this PC that hold
+      your Red Alert 2 files (Steam, the EA app, the First Decade, discs, or a folder you choose) and the community
+      mods, and copies missing files from your own copy. It opens when a required package is missing, or from the
+      mod picker's Content button.
+    - Mods are installed in the `Mods` folder of the OpenYR folder, and the game and the mod picker look there first.
+    - An update downloads only the files that changed.
+    - The game window is titled OpenYR.
+    - Movies play with our own Bink decoder, so the game no longer needs `BINKW32.DLL`.
+  - **Fixes from tester reports:**
+    - A crash when an effect animation was deleted while an object still pointed at it is fixed.
+    - A crash when a computer unit attacking a tree was hit is fixed.
+    - A crash when "Parallel path searches" was on and a game was reloaded is fixed.
+    - A planned path (Z) can be closed into a loop, and a band selection through the planning mode counts an empty
+      band as a click.
+    - The map picture no longer flashes while a mission's camera zoom ends and the map draw is late.
+    - Radar blips follow the original's rules for neutral buildings, radar-invisible objects and the fog.
+    - Ore and gems are drawn on the radar in the original's fixed colour.
+    - A Night Hawk lands near the jump jets hovering over water to unload them, and a vessel held by a Giant Squid
+      turns to its target.
+    - A defeated computer house no longer ends the battle behind the title menus.
+    - A mission that gave a computer house `Civilian` units now names the Civilian side's house the way the
+      original does (trigger deliveries, driver kills, mutated soldiers).
+    - Waypoints past number 701 and three-letter waypoint names are read, as in the original.
+    - Loading a game from the menu or a launch file keeps the saved random generator, so the game goes on as saved.
+  - **Gameplay now matching the original:**
+    - Boris's airstrike: the planes start around one edge cell; the airstrike can flare again and call the next
+      strike after the recharge; planes recalled early fly home; a designator that drops its target recalls the
+      planes; a strike whose planes have different ammunition is recalled; aircraft on a retreat, paradrop or spy
+      mission keep it. A laser line and the "Charging..." message show a refused strike (Graphics > "Show airstrike
+      recharge", on by default; a mod can force it).
+    - Garrisons: soldiers walk out of an emptied structure, absorbed passengers are set down beside it, garrisons
+      outside the playable area are refused, and a team sent to garrison one structure looks again when it is full.
+    - Transports and structures: passengers queue up to busy transports and to Unit Absorb structures; a full
+      transport releases a queued passenger; allies use grinders, absorbers and bunkers; a busy Tank Bunker drops
+      its destination, and a bio reactor skips a structure that is queued up.
+    - Jump jet soldiers (Rocketeers) fly on every trip and settle on a free spot; jump jet vehicles keep off bridge
+      cells and search every spot as hover units; aircraft keep their momentum on a second move order and idle
+      aircraft spread over tiles. Hover units and Kirovs settle on their own cells.
+    - Attack-move runs as the original's mega mission over Move and Attack, and an attack-moving Terror Drone
+      keeps its target and destination when it leaves a vehicle.
+    - Computer players: Yuri's miners keep working on Easy; a coop defeat tests active units, not owned counts; a
+      teleporting harvester drops its destination before it searches for ore.
+    - The Floating Disc spins and fires at the original rate; chrono-warped infantry and the Legionnaire take the
+      original's tint.
+    - Prism Tower support scales at 100% by default, as in the real game.
+    - A unit told to guard an object that is not allied is given the move order instead.
+    - Sounds: copies of one sound over the Limit rank as the original's audio service does; a following one-shot
+      sound plays once; a refused ambient loop is asked for every 8 ticks.
+  - **Interface and menus:**
+    - A tab for support powers beside the build tabs (Settings > Game, on by default; a mod can force it).
+    - Settings > Game can show the power surplus and the harvesters beside the credits (off by default; a mod can
+      force it).
+    - Cameo labels (queue count, Hold, Ready) sit on plates and are easy to read.
+    - The sidebar tabs fit, have tooltips, and the leftover overlaps in the in-game interface are fixed. The
+      messages are wrapped to the column edge, the FPS counts start below them, and the superweapon column starts
+      below the counts.
+    - [PENDING: Multiplayer menu on the title screen.]
+    - [PENDING: credits screen thanking testers.]
+    - [PENDING: the modern HUD from the UI framework: redesigned panels, sharp icon sheets, radar at screen
+      resolution, the Interface page, the classic panel art option. Source: `git log --first-parent dev..uifw-int`.]
+  - **Audio:**
+    - A modern sound mix (Settings > Audio, on by default): a limiter keeps a busy battle from distorting, 48 sound
+      effects play at once, and unit replies have 12 voices of their own. "Lower effects under speech" turns the
+      effects down while EVA or a unit speaks. Classic mixes as before. A mod can force either.
+    - A mod can name its own music archive with `[Archives] Theme=`.
+  - **Graphics and performance:**
+    - Zoomed-out maps with many units run faster: voxel units are culled and batched at a 4K view, path searches
+      that must fail again are skipped until the terrain changes, removals and target scans skip empty cells, and
+      kept GPU tables are compared only after one changes.
+    - Ion cannon shockwaves draw in the GPU map pass.
+    - Particles use the custom palette of their picture's art section; the Lasher Tank's stray barrel bar is gone
+      with the stock art fixes on.
+    - Text draws faster, and the player's psychic detectors are found once for each draw.
+  - **Multiplayer:**
+    - The CnCNet room offers a mod's game modes, with a Mental Omega and Gedo package.
+    - A launch-file match and a LAN game refuse a player on the other platform. Everyone needs build 35.
+  - **Modding:**
+    - Many Phobos and Ares keys are read, among them the attack-move keys, `ExtendedAircraftMissions` with its
+      smooth, descent and landing keys, `NoQueueUpToEnter` and `NoQueueUpToUnload`, `CombatAlert`, `CreateUnit`,
+      `SubjectToGround`, `LaunchSW`, floating credit text (`DisplayIncome`, `TransactMoney`,
+      `LaunchSW.DisplayMoney`, `DrainMoneyDisplay`), `Culling.BelowHealth`, `Rubble.Destroyed`, laser and big laser
+      waves, `AmbientDamage` of magnetron and laser waves (only under Ares rules), promotion refusals, and a
+      carryall that refuses a vehicle with a parasite inside, and the campaign list keys `CampaignListSize`,
+      `ShowSummary` and `Summary`. They do nothing in stock data.
+    - The manual lists each key. `docs/TESTERS.md` and the manual's settings page list the player settings.
+  - **Known problems:** [PENDING: fill from the candidate's check.]
+  - **Saves:** saves from Beta 34.1 and earlier do not load in this build (save revision 177). Every player in a
+    multiplayer game needs this build.
+
+## Earlier builds
 
 - **New in 34.1 (hotfix):**
   - A vehicle in a Tank Bunker sits inside it: the front walls cover its tracks and lower hull.
@@ -341,8 +441,6 @@ Copy the form below once for your details, and the issue block once per problem.
       Please report terrain that stays wrong.
   - **Saves:** saves from Beta 33 and earlier do not load in this build. Every player in a
     multiplayer game needs this build.
-
-## Earlier builds
 
 - **New in 33:**
   - **Gameplay:**

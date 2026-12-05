@@ -217,6 +217,20 @@ body.main #content button:active, body.singleplayer #content button:active, body
 	color: #e8dcff;
 }
 
+#update-note
+{
+	display: none;
+	margin-top: 4dp;
+	font-size: 11dp;
+	line-height: 14dp;
+	color: #ffe9a8;
+}
+
+#update-note.shown
+{
+	display: block;
+}
+
 #update-error
 {
 	display: none;

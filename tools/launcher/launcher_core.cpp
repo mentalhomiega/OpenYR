@@ -466,15 +466,10 @@ bool Json_Parse(std::string const & text, JsonValueType & value, std::string & e
 }
 
 
-bool Parse_Release(std::string const & json, ReleaseType & release, std::wstring & error)
-{
-	JsonValueType root;
-	std::string why;
-	if (!Json_Parse(json, root, why)) {
-		error = L"The release feed is not JSON: " + Utf8_To_Wide(why) + L".";
-		return false;
-	}
+namespace {
 
+bool Release_From_Json(JsonValueType const & root, ReleaseType & release, std::wstring & error)
+{
 	if (root.Kind != JsonValueType::KindType::Object || !String_Member(root, "tag_name", release.Tag)) {
 		error = L"The release feed has no tag_name.";
 		return false;
@@ -498,6 +493,50 @@ bool Parse_Release(std::string const & json, ReleaseType & release, std::wstring
 		}
 	}
 
+	return true;
+}
+
+}
+
+
+bool Parse_Release(std::string const & json, ReleaseType & release, std::wstring & error)
+{
+	JsonValueType root;
+	std::string why;
+	if (!Json_Parse(json, root, why)) {
+		error = L"The release feed is not JSON: " + Utf8_To_Wide(why) + L".";
+		return false;
+	}
+	return Release_From_Json(root, release, error);
+}
+
+
+bool Parse_Releases(std::string const & json, std::vector<ReleaseType> & releases, std::wstring & error)
+{
+	JsonValueType root;
+	std::string why;
+	if (!Json_Parse(json, root, why)) {
+		error = L"The release feed is not JSON: " + Utf8_To_Wide(why) + L".";
+		return false;
+	}
+
+	releases.clear();
+	if (root.Kind != JsonValueType::KindType::Array) {
+		releases.resize(1);
+		return Release_From_Json(root, releases[0], error);
+	}
+
+	for (JsonValueType const & item : root.Items) {
+		ReleaseType release;
+		std::wstring ignored;
+		if (Release_From_Json(item, release, ignored)) {
+			releases.push_back(release);
+		}
+	}
+	if (releases.empty()) {
+		error = L"The release feed lists no release.";
+		return false;
+	}
 	return true;
 }
 
@@ -633,7 +672,7 @@ void Choose_Patch(ReleaseType const & release, std::wstring const & installed, u
 }
 
 
-UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release, unsigned patch_max_percent)
+UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & release, unsigned patch_max_percent, bool offer_experimental)
 {
 	UpdateType update;
 
@@ -642,8 +681,13 @@ UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & rel
 		return update;
 	}
 
-	if (release.Draft || release.Prerelease) {
-		update.Reason = L"The feed names a draft or prerelease, which is not offered.";
+	if (release.Draft) {
+		update.Reason = L"The feed names a draft, which is not offered.";
+		return update;
+	}
+
+	if (release.Prerelease && !offer_experimental) {
+		update.Reason = L"The feed names a pre-release, and [Update] OfferExperimental is off.";
 		return update;
 	}
 
@@ -666,22 +710,41 @@ UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & rel
 	Choose_Patch(release, installed, patch_max_percent, update);
 	update.Offer = true;
 	update.Tag = release.Tag;
-	update.Reason = Beta_Label(update.Offered) + L" is available; this install has " + Beta_Label(update.Installed) + L".";
+	update.Experimental = release.Prerelease;
+	update.Reason = Beta_Label(update.Offered) + (update.Experimental ? L" (experimental)" : L"") + L" is available; this install has " + Beta_Label(update.Installed) + L".";
 	return update;
 }
 
 
-UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent)
+UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent, bool offer_experimental)
 {
 	UpdateType update;
-	ReleaseType release;
+	std::vector<ReleaseType> releases;
 	std::wstring error;
-	if (!Parse_Release(body, release, error)) {
+	if (!Parse_Releases(body, releases, error)) {
 		update.Reason = L"Update check skipped: " + error;
 		return update;
 	}
 
-	update = Decide_Update(installed, release, patch_max_percent);
+	// The newest offer wins; when none is offered, the first reason (the newest release's) is kept.
+	bool installed_experimental = false;
+	BetaVersionType installed_version;
+	bool const installed_is_beta = Parse_Beta(installed, installed_version);
+	bool first = true;
+	for (ReleaseType const & release : releases) {
+		BetaVersionType version;
+		if (installed_is_beta && !release.Draft && release.Prerelease && Parse_Beta(release.Tag, version) && version == installed_version) {
+			installed_experimental = true;
+		}
+
+		UpdateType const candidate = Decide_Update(installed, release, patch_max_percent, offer_experimental);
+		bool const take = first || (candidate.Offer && (!update.Offer || candidate.Offered > update.Offered));
+		if (take) {
+			update = candidate;
+		}
+		first = false;
+	}
+	update.InstalledExperimental = installed_experimental;
 	if (update.Offer && !Asset_Sources_Allowed(feed, update, error)) {
 		update.Offer = false;
 		update.Reason = L"Update check skipped: " + error;
@@ -786,6 +849,11 @@ ConfigType Read_Config(std::wstring const & ini_text)
 	if (Ini_Value(ini_text, L"Update", L"AskInLauncher", value)) {
 		std::wstring const word = Lower_Wide(value);
 		config.AskInLauncher = (word == L"yes" || word == L"1" || word == L"on" || word == L"true");
+	}
+
+	if (Ini_Value(ini_text, L"Update", L"OfferExperimental", value)) {
+		std::wstring const word = Lower_Wide(value);
+		config.OfferExperimental = !(word == L"no" || word == L"0" || word == L"off" || word == L"false");
 	}
 
 	// A number from 0 to 100; anything else keeps the default.

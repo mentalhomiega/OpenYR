@@ -157,16 +157,26 @@ class UIMenuViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			UpdateOfferType const offer = Update_Offer();
-			if (Document() == nullptr || offer.Visible == OfferShown && offer.Error == ErrorShown) {
+			if (Document() == nullptr || offer.Visible == OfferShown && offer.Error == ErrorShown && offer.InstalledExperimental == ExperimentalShown) {
 				return;
 			}
 			OfferShown = offer.Visible;
 			ErrorShown = offer.Error;
+			ExperimentalShown = offer.InstalledExperimental;
 
 			Document()->SetClass("update-offer", offer.Visible);
 			Set_Text("update-title", offer.Title);
 			Set_Text("update-line", offer.Line);
+			Set_Text("update-note", offer.Note);
 			Set_Text("update-error", offer.Error);
+			Rml::Element * note = Document()->GetElementById("update-note");
+			if (note != nullptr) {
+				note->SetClass("shown", !offer.Note.empty());
+			}
+			Rml::Element * badge = Document()->GetElementById("badge-experimental");
+			if (badge != nullptr) {
+				badge->SetClass("shown", offer.InstalledExperimental);
+			}
 			Rml::Element * error = Document()->GetElementById("update-error");
 			if (error != nullptr) {
 				error->SetClass("shown", !offer.Error.empty());
@@ -185,6 +195,7 @@ class UIMenuViewClass : public UIRmlViewClass
 		UIMenuPresenterClass & Data;
 		bool OfferShown = false;
 		std::string ErrorShown;
+		bool ExperimentalShown = false;
 };
 
 }
