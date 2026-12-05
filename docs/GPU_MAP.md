@@ -97,11 +97,18 @@ GPU keeps drawing with the old values. A table built in memory that was never fr
 | Lighting remaps | `AlphaLightingRemapClass::~AlphaLightingRemapClass` |
 | Spot light shapes | `SpotLightClass::One_Time`, `SpotLightClass::Clear_All` |
 
-Shape frames in the atlas are not covered: each is still compared with its kept rows once per pass (Limits).
+The pass also keeps the decoded frames of shape files in its atlas, each found by the address of its source. A frame
+whose source lies in registered shape memory (`code/shapememory.h`) is taken as unchanged while that memory stays
+registered (`GpuKeptFrames`): an archive cached in memory (`MixFileClass::Cache`) and a resident member of an archive are registered
+until they are freed. An uncompressed frame in registered memory is kept in the atlas as well. A frame in any other
+memory, such as a shape file loaded on its own with `Load_Alloc_Data`, is compared with its kept rows once per pass if
+it is compressed and copied into the pass at every blit if it is not. Code that registers memory must retire it before
+it frees or writes it (`Shape_Memory_Retire`).
 
 The `uploadcheck` step and `OPENYR_UPLOAD_CHECK=1` compare every copy in every pass and log
 `UPLOAD_CHECK DIFFERENCE kept <table> changed with no Kept_Tables_Changed call` for one that differs although the
-count stands. `OPENYR_TABLE_COMPARE=1` in the environment also compares every pass, which is how the pictures and
+count stands, and `UPLOAD_CHECK DIFFERENCE kept shape frame changed in registered shape memory` for a frame that differs
+from its registered source. `tests/autotest/shape-frames-check.txt` runs a battle under the check. `OPENYR_TABLE_COMPARE=1` in the environment also compares every pass, which is how the pictures and
 times with and without the count were compared.
 
 ## Textures
@@ -172,6 +179,7 @@ lines in the file.
 | `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
 | `GpuVoxelCull` | `yes` | With `GpuVoxels`, a voxel object drawn at one target pixel a map pixel is drawn without the voxels that those in front of them cover, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done). |
 | `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
+| `GpuKeptFrames` | `yes` | A pass takes a shape frame in registered memory from the atlas without comparing it with its source, compressed or not ([Kept copies](#kept-copies)). `no` compares each compressed frame once per pass and copies each uncompressed one into the pass. The picture is the same. No row on the Graphics page. |
 
 ## Limits
 

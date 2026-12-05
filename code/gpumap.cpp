@@ -1989,6 +1989,8 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		Submit_Shadows(list, scale, area, projection, ring, shadowquads);
 	}
 	Submit_Draws(list, order, scale, kinds, buffer, area, projection, ring, world, shadowed, faded);
+	Perf_Count(PERF_COUNT_GPU_QUAD_DRAWS, (std::uint64_t)_QuadDraws);
+	Perf_Count(PERF_COUNT_GPU_ARENA_BYTES, list.PixelArena.size());
 
 	bgfx::TextureHandle emissive = _EmissivePlane;
 	if (planed) {
