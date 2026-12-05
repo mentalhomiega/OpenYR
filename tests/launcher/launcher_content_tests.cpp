@@ -485,6 +485,22 @@ void Test_Describe(void)
 	fs::remove_all(install);
 }
 
+// The shipped data file against a retail copy's archives. The Steam, EA app and First Decade copies keep
+// AUDIOMD.MIX inside another archive, so the four loose archives must be enough for the required packages.
+void Test_Shipped_Data(void)
+{
+	content::DataType data;
+	std::wstring error;
+	Check(content::Parse_Data(Read(SHIPPED_CONTENT_INI), data, error), "the shipped content.ini parses");
+
+	fs::path const install = Fresh("retail");
+	for (char const * name : {"ra2.mix", "language.mix", "ra2md.mix", "langmd.mix", "expandmd01.mix", "THEME.MIX"}) {
+		Write(install / name, "r");
+	}
+	auto const states = content::Package_States(data, Places_For(install));
+	Check(!content::Required_Missing(states), "a retail copy without a loose AUDIOMD.MIX has every required package");
+}
+
 }
 
 
@@ -498,6 +514,7 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Describe();
+	Test_Shipped_Data();
 
 	if (Failures != 0) {
 		std::printf("%d check(s) failed.\n", Failures);

@@ -46,7 +46,7 @@ A file is hard-linked when the source is on the same volume, and copied otherwis
 | `Optional` | Patterns that are copied when a source has them and never change the state. |
 | `Known` | `name,size,sha256`, repeatable. An installed file of another size makes the package Update available. A copied file that does not match is deleted. |
 
-The required files are those `Game.exe` mounts at startup: `RA2.MIX`, `LANGUAGE.MIX`, `RA2MD.MIX`, `LANGMD.MIX` and one of `AUDIOMD.MIX` or `AUDIO.MIX`. `EXPANDMD01.MIX` and the other expansion, map and cache archives are optional in the game, so they are in `Optional`.
+The required files are those `Game.exe` mounts at startup that retail copies hold as loose files: `RA2.MIX`, `LANGUAGE.MIX`, `RA2MD.MIX` and `LANGMD.MIX`. `AUDIOMD.MIX` is not required: the Steam, EA app and First Decade copies keep it inside another archive, where the game finds it, so it is in `Optional` with `AUDIO.MIX`. `EXPANDMD01.MIX` and the other expansion, map and cache archives are optional in the game, so they are in `Optional`.
 
 ### Source
 
