@@ -33,6 +33,7 @@
 #include "keptcopy.h"
 #include "objtype.h"
 #include "ovrlight.h"
+#include "perfstat.h"
 #include "shapememory.h"
 #include "surface.h"
 #include "tilediff.h"
@@ -65,6 +66,7 @@ static bool _GpuCheck = false;
 static bool _Render = false;
 static bool _Voxels = false;
 static bool _VoxelsSmooth = false;
+static bool _KeptFrames = true;
 // The part in GpuDrawList::Voxels the next blit from its source (the voxel buffer, or the scratch surface for
 // a composite) shows, or -1, and whether a blit has shown it yet.
 static int _PendingPart = -1;
@@ -179,7 +181,7 @@ static void Look_Up_Registration(AtlasImage & image, void const * base)
 // Whether the frame at base still lies in the registered shape memory it was decoded from.
 static bool Still_Registered(AtlasImage & image, void const * base)
 {
-	if (image.Serial == 0) {
+	if (!_KeptFrames || image.Serial == 0) {
 		return(false);
 	}
 	if (image.Verified != Shape_Memory_Generation()) {
@@ -231,6 +233,7 @@ static std::int64_t Atlas_Image(void)
 			if (registered && !Upload_Check_Is_On()) {
 				return(image.Offset);
 			}
+			Perf_Count(PERF_COUNT_GPU_FRAME_COMPARES);
 			if (Rows_Match(source, image)) {
 				image.Checked = _AtlasPass;
 				Look_Up_Registration(image, source.Base);
@@ -318,7 +321,7 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 static std::int64_t Atlas_Bit_Image(void)
 {
 	BlitRecordSource const & source = Blit_Record_Source;
-	if (_AtlasStale || source.Base == NULL || source.Width <= 0 || source.Height <= 0) {
+	if (!_KeptFrames || _AtlasStale || source.Base == NULL || source.Width <= 0 || source.Height <= 0) {
 		return(-1);
 	}
 	unsigned char const * const pixels = (unsigned char const *)source.Base;
@@ -2084,6 +2087,12 @@ void GpuDraw_Set_Voxels(bool enabled, bool smooth)
 {
 	_Voxels = enabled;
 	_VoxelsSmooth = smooth;
+}
+
+
+void GpuDraw_Set_Kept_Frames(bool enabled)
+{
+	_KeptFrames = enabled;
 }
 
 

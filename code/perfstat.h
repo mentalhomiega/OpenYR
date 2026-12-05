@@ -116,6 +116,9 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_PRESENTS_HELD,   // presents whose hand-over to the renderer took over a quarter of the present interval
 	PERF_COUNT_PATH_FAIL_HITS,  // path searches skipped because the same search had failed and nothing it reads changed
 	PERF_COUNT_PATH_FAIL_RECORDS, // failed path searches recorded for that
+	PERF_COUNT_GPU_FRAME_COMPARES, // shape frames the map pass recorder compared with their source
+	PERF_COUNT_GPU_ARENA_BYTES, // colour indices copied into the passes the GPU drew, in place of atlas images
+	PERF_COUNT_GPU_QUAD_DRAWS,  // draw calls submitted for the quads of those passes
 	PERF_COUNTER_COUNT
 };
 

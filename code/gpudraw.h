@@ -437,4 +437,8 @@ void GpuDraw_Set_Gpu_Check(bool enabled);
 // smooth (GpuVoxelSmooth) the turning of hull-only objects to their exact facing.
 void GpuDraw_Set_Voxels(bool enabled, bool smooth = false);
 
+// With enabled (GpuKeptFrames), the passes that follow take a shape frame in registered shape memory (shapememory.h)
+// from the atlas without comparing it with its source, and keep uncompressed frames there as well.
+void GpuDraw_Set_Kept_Frames(bool enabled);
+
 GpuAtlas const & GpuDraw_Atlas(void);

@@ -376,6 +376,8 @@ class OptionsClass {
 		bool GpuVoxelVisibleSets;
 		// With GpuVoxels, a pass draws the blits that share a state together where the picture allows.
 		bool GpuBlitGrouping;
+		// The GPU map pass keeps the frames of shape files in registered memory without comparing them each pass.
+		bool GpuKeptFrames;
 		// Places a voxel object's picture on a whole pixel, so a turning object does not wobble by a pixel.
 		// Off places it as the original game does, with the fraction of the scene centre cut off (docs/GPU_VOXELS.md).
 		bool SteadyVoxelPlacement;
