@@ -356,6 +356,9 @@ Rect HarvestSampleBlock;
 int TraceSampleInterval = 0;
 // The frames between the sampletarget step's logs, 0 when it is off.
 int TargetSampleInterval = 0;
+// The frames between the samplevisible step's logs, 0 when it is off, and the house whose sensors it reports (empty for the local player).
+int VisibleSampleInterval = 0;
+std::string VisibleObserver;
 
 // The types whose spawns the spawntrack step logs each frame while they return; empty when it is off.
 std::vector<std::string> SpawnTrackTypes;
@@ -1375,6 +1378,41 @@ static void Log_Spawn_Track(void)
 			}
 		}
 	}
+}
+
+
+static HouseClass * Named_House(std::string name);
+
+// samplevisible <interval> [house]: logs how the local player is shown the sampled types on every frame that is a multiple of the interval; 0 stops.
+// With a house (as the steps that take one write it), the sensed column reports that house's sensors instead of the local player's.
+static void Samplevisible_Step(StepType const & step)
+{
+	std::string const & argument = step.Argument;
+	VisibleSampleInterval = std::max(0, step.Argument_Int());
+	size_t const space = argument.find(' ');
+	VisibleObserver = space == std::string::npos ? std::string() : argument.substr(space + 1);
+}
+
+
+/// <summary>
+/// Logs each object of the sampled types with its cloak state (CloakType: 0 uncloaked, 1 cloaking, 2 cloaked, 3 uncloaking), its
+/// cloak stage, whether the local player's sensors cover its cell, the visual character the player is shown (0 normal, 1 indistinct,
+/// 2 darken, 3 shadowy, 4 ripple, 5 hidden), its target's object number, health, mission and position in leptons. The gamemd comparison
+/// harness reads the same fields from Yuri's Revenge, so the fields and their units must stay as they are.
+/// </summary>
+static void Log_Visible(void)
+{
+	HouseClass const * observer = VisibleObserver.empty() ? NULL : Named_House(VisibleObserver);
+	For_Technos(
+		Is_Sampled,
+		[&](TechnoClass * techno) {
+			Coord const at = techno->Center_Coord();
+			TechnoClass * target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
+			DebugString("AUTOTEST visible frame %d id %d type %s house %s cloak %d stage %d sensed %d character %d tid %d health %d mission %d x %d y %d\n",
+				Frame, techno->ID, techno->TClass->Name(), techno->House->Class->Name(), (int)techno->Cloak, techno->CloakingDevice.Fetch_Stage(),
+				(int)(observer != NULL ? techno->Is_Sensed_By_House(observer) : techno->Is_Sensed_By_Player()), (int)techno->Visual_Character(false), target != NULL ? target->ID : (techno->TarCom != NULL ? -1 : 0),
+				(int)techno->Strength, (int)techno->Get_Mission(), at.X, at.Y);
+		});
 }
 
 
@@ -9980,6 +10018,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sample", Sample_Step},
 		{"sampletrace", Sampletrace_Step},
 		{"sampletarget", Sampletarget_Step},
+		{"samplevisible", Samplevisible_Step},
 		{"spawntrack", Spawn_Track_Step},
 		{"sampleprod", Sampleprod_Step},
 		{"samplevet", Samplevet_Step},
@@ -10830,6 +10869,10 @@ void AutoTest_Frame(void)
 
 	if (TargetSampleInterval > 0 && (Frame % TargetSampleInterval) == 0) {
 		Log_Targets();
+	}
+
+	if (VisibleSampleInterval > 0 && (Frame % VisibleSampleInterval) == 0) {
+		Log_Visible();
 	}
 
 	if (!SpawnTrackTypes.empty()) {
