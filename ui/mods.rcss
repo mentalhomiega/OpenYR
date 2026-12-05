@@ -31,7 +31,7 @@
 #mods
 {
 	margin-top: 7dp;
-	height: 154dp;
+	height: 120dp;
 }
 
 /* Taller rows than the kit's, to hold a check box. */
@@ -122,6 +122,13 @@
 {
 	flex: 0 0 auto;
 	margin: 0 8dp 0 1dp;
+}
+
+#getcontent
+{
+	margin-top: 8dp;
+	width: 270dp;
+	white-space: nowrap;
 }
 
 #buttons

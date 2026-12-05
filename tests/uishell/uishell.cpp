@@ -1534,6 +1534,10 @@ class RecordingModsServiceClass : public UIModsServiceClass
 		virtual bool Ask_For_Mod(void) override { return(Asked); }
 		virtual bool Save_Ask_For_Mod(bool ask) override { SavedAsk.push_back(ask); return(Writable); }
 		virtual std::string File_Name(void) override { return("D:\\Users\\Player\\RA2MD.INI"); }
+		virtual bool Open_Content(void) override { ContentOpened++; return(ContentWorks); }
+
+		int ContentOpened = 0;
+		bool ContentWorks = true;
 };
 
 
@@ -1688,6 +1692,18 @@ void Test_Mods_Presenter(void)
 		Drive(presenter, "move", 1);
 		Drive(presenter, "ok");
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Saved.empty(), "and OK leaves");
+	}
+
+	{
+		RecordingModsServiceClass service;
+		UIModsPresenterClass presenter(service, Mods_Fixture());
+		Drive(presenter, "content");
+		Check(service.ContentOpened == 1 && presenter.State.ContentOpened && !presenter.Result.has_value() && presenter.State.Status.find("after a restart") != std::string::npos, "Get mods and game content starts the launcher, keeps the screen open and says a restart is needed");
+		Drive(presenter, "toggle", presenter.State.Selected);
+		Check(!presenter.State.ContentOpened, "the note goes with the next action");
+		service.ContentWorks = false;
+		Drive(presenter, "content");
+		Check(presenter.State.ContentFailed && presenter.State.Status.find("could not start") != std::string::npos, "a launcher that cannot start is reported");
 	}
 }
 

@@ -541,6 +541,8 @@ void Test_Install_And_Uninstall(void)
 	std::wstring target;
 	Check(setup::Shortcut_Target(Path_Of(Programs, L"OpenYR\\OpenYR.lnk"), target) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")), "the Start Menu entry starts the launcher");
 	Check(setup::Shortcut_Target(Path_Of(Desktop, L"OpenYR.lnk"), target) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")), "the desktop shortcut starts the launcher");
+	std::wstring arguments;
+	Check(setup::Shortcut_Target(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk"), target, &arguments) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")) && arguments == L"/CONTENT /NOGAME", "the Start Menu has an entry that opens the content window without the game");
 	Check(Read_Text(Path_Of(folder, L"Uninstall OpenYR.exe")).size() == 4096, "the uninstaller is the stub's bytes, without a package");
 	Check(Exists(Path_Of(Desktop, L"OpenYR.lnk")), "the desktop shortcut is made when asked for");
 
@@ -574,6 +576,7 @@ void Test_Install_And_Uninstall(void)
 	Check(!Exists(Path_Of(folder, L"OPENTS.INI")) && !Exists(Path_Of(folder, L"openyr-install.ini")), "uninstall removes the configuration and the record");
 	Check(!Exists(Path_Of(Desktop, L"OpenYR.lnk")), "uninstall removes the desktop shortcut");
 	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR.lnk")), "uninstall removes the Start Menu entry");
+	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")) && !Exists(Path_Of(Programs, L"OpenYR")), "uninstall removes the content entry and the empty Start Menu folder");
 	Check(!setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey, L"DisplayName", version), "uninstall removes the Apps & Features entry");
 	Check(Read_Text(Path_Of(folder, L"user\\RA2MD.INI")) == "[Video]\r\nScreenWidth=1920\r\n", "uninstall keeps the player's settings");
 	Check(Read_Text(Path_Of(folder, L"user\\Saved Games\\mission.sav")) == "a save", "uninstall keeps the player's saves");
@@ -793,6 +796,7 @@ void Test_Shortcuts(void)
 	setup::Delete_File_Forced(desktop_link);
 	Check(Install_Keeping_Desktop(folder, no_launcher, false, error), "a package without the launcher installs");
 	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, game), "without a launcher the shortcut starts Game.exe");
+	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")), "without a launcher there is no content entry");
 
 	Check(Install_Keeping_Desktop(folder, Package("engine", "beta23", false, false), true, error), "an update that keeps the desktop shortcut succeeds");
 	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, launcher), "the kept shortcut is refreshed to start the launcher");

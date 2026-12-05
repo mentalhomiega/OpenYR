@@ -28,6 +28,7 @@ wchar_t const * const GameName = L"Game.exe";
 wchar_t const * const LauncherName = L"OpenYR.exe";
 wchar_t const * const ShortcutName = L"OpenYR.lnk";
 wchar_t const * const UninstallShortcutName = L"Uninstall OpenYR.lnk";
+wchar_t const * const ContentShortcutName = L"OpenYR content and mods.lnk";
 wchar_t const * const ProgramsFolderName = L"OpenYR";
 wchar_t const * const DefaultUninstallKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OpenYR";
 wchar_t const * const HelpUrl = L"https://github.com/mentalhomiega/OpenYR";
@@ -682,6 +683,10 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 			if (!Create_Shortcut(start_folder + L"\\" + ShortcutName, start, folder, start, 0, L"OpenYR", shortcut_error)) {
 				Say(report, -1, shortcut_error);
 			}
+			if (Is_File(Join(folder, LauncherName))
+				&& !Create_Shortcut(start_folder + L"\\" + ContentShortcutName, start, folder, start, 0, L"Get game content and mods", shortcut_error, L"/CONTENT /NOGAME")) {
+				Say(report, -1, shortcut_error);
+			}
 			if (!Create_Shortcut(start_folder + L"\\" + UninstallShortcutName, uninstaller, folder, uninstaller, 0, L"Uninstall OpenYR", shortcut_error)) {
 				Say(report, -1, shortcut_error);
 			}
@@ -750,6 +755,7 @@ bool Uninstall_Package(UninstallType const & request, ReportType const & report,
 		Say(report, 2, L"Removing the shortcuts");
 		Remove_Own_Shortcut(Desktop_Folder(where) + L"\\" + ShortcutName, folder);
 		Remove_Own_Shortcut(start_folder + L"\\" + ShortcutName, folder);
+		Remove_Shortcut_To(start_folder + L"\\" + ContentShortcutName, Join(folder, LauncherName));
 		Remove_Shortcut_To(start_folder + L"\\" + UninstallShortcutName, Join(folder, UninstallerFileName));
 		Remove_Folder_If_Empty(start_folder);
 	}

@@ -107,7 +107,8 @@ struct ModType
 	std::vector<LinkType> Links;
 	std::wstring ModDbPage;
 
-	// The download. Url is empty when the mod has none; the Install button then opens the ModDB page.
+	// The download. Url is empty when the mod has none; Install then opens its ModDB page or first link, and
+	// Install from file takes a zip or folder.
 	std::wstring Url;
 	std::uint64_t Size = 0;
 	std::string Sha256;
@@ -187,6 +188,23 @@ struct ModStatusType
 	// Names of the mods this one needs that are not installed.
 	std::vector<std::wstring> MissingNeeds;
 };
+
+// What a mod row offers, in button order. Every mod that is not installed has at least one action that
+// does something: a download, its page, or an install from a file the player has.
+enum class ModActionType {
+	Download,		// Install_Mod from the data file's download
+	OpenPage,		// open the ModDB page or first link
+	FromFile,		// Install_Mod_From_Path with a zip or folder the player chooses
+	Play,
+};
+
+std::vector<ModActionType> Mod_Actions(ModStatusType const & status);
+
+// The page Install opens for a mod with no download: its ModDB page, else its first link; empty when it has none.
+std::wstring Mod_Page(ModType const & mod);
+
+// The sentence on a missing mod's row that says what Install does; empty when it has a download.
+std::wstring Mod_Install_Note(ModType const & mod);
 
 std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & places);
 
@@ -272,6 +290,11 @@ struct InstallOptionsType
 // Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial download, kept for
 // a retry, is left behind. A mod with no Url fails.
 ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error);
+
+// Installs the mod from a zip or an unpacked folder the player chose, as Mods\<Folder>, with the limits and
+// checks of a download. The mod root is the top of the zip (or folder) when it holds mod.ini, else its single
+// top folder; with no mod.ini at that root the install is refused. An old folder is put back on any failure.
+ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error);
 
 // Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
 // than the limit, fails the whole unpack.

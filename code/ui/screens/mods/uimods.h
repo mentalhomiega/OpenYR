@@ -31,6 +31,9 @@ class UIModsServiceClass
 		virtual bool Ask_For_Mod(void) = 0;
 		virtual bool Save_Ask_For_Mod(bool ask) = 0;
 		virtual std::string File_Name(void) = 0;
+
+		// Opens the launcher's content window; false when it cannot start.
+		virtual bool Open_Content(void) = 0;
 };
 
 
@@ -59,6 +62,10 @@ struct UIModsState
 	bool CanRaise = false;
 	bool CanLower = false;
 	bool AskForMod = true;
+
+	// Set by the Get mods and game content button; the status line then says what happened.
+	bool ContentOpened = false;
+	bool ContentFailed = false;
 };
 
 

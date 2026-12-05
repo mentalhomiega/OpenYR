@@ -53,3 +53,7 @@ void Update_Later(void);
 // Starts the launcher, which updates once this game has closed. True when it started; the caller then
 // ends the game. False leaves the reason in the offer's Error.
 bool Update_Now(void);
+
+// Starts the launcher's content window (OpenYR.exe /CONTENT /NOGAME) beside Game.exe and leaves the game
+// running. False when the launcher is missing or does not start.
+bool Content_Window_Open(void);

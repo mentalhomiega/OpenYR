@@ -842,6 +842,53 @@ int Compare_Versions(std::wstring const & left, std::wstring const & right)
 }
 
 
+std::wstring Mod_Page(ModType const & mod)
+{
+	if (!mod.ModDbPage.empty()) {
+		return mod.ModDbPage;
+	}
+	return mod.Links.empty() ? std::wstring() : mod.Links.front().Url;
+}
+
+
+std::vector<ModActionType> Mod_Actions(ModStatusType const & status)
+{
+	ModType const & mod = *status.Mod;
+	if (status.State == StateType::Installed) {
+		return {ModActionType::Play};
+	}
+
+	std::vector<ModActionType> actions;
+	if (!mod.Url.empty()) {
+		actions.push_back(ModActionType::Download);
+	} else {
+		if (!Mod_Page(mod).empty()) {
+			actions.push_back(ModActionType::OpenPage);
+		}
+		actions.push_back(ModActionType::FromFile);
+	}
+	if (status.State == StateType::UpdateAvailable) {
+		actions.push_back(ModActionType::Play);
+	}
+	return actions;
+}
+
+
+std::wstring Mod_Install_Note(ModType const & mod)
+{
+	if (!mod.Url.empty()) {
+		return std::wstring();
+	}
+	if (!mod.ModDbPage.empty()) {
+		return L"Install opens its ModDB page; use From file for what you download.";
+	}
+	if (!Mod_Page(mod).empty()) {
+		return L"Install opens its page; use From file for what you download.";
+	}
+	return L"No download link yet. Get the mod from its author, then use Install from file, or put it in the Mods\\" + mod.Folder + L" folder.";
+}
+
+
 std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & places)
 {
 	std::vector<ModStatusType> states;
@@ -1132,6 +1179,142 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 }
 
 
+// Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
+// root is the unpack folder when it holds mod.ini, else its single top folder. Without a mod.ini a download
+// still installs from a single top folder, but a manual install (require_ini) is refused.
+static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & places, std::wstring const & unpack, std::wstring const & old, bool require_ini, std::wstring & error)
+{
+	std::error_code made;
+	std::wstring root = unpack;
+	std::vector<fs::path> entries;
+	for (fs::directory_iterator it(fs::path(unpack), made), end; !made && it != end; it.increment(made)) {
+		entries.push_back(it->path());
+	}
+	if (entries.empty()) {
+		Remove_All(unpack);
+		error = L"There are no files to install.";
+		return ResultType::Failed;
+	}
+
+	bool const top_folder = entries.size() == 1 && fs::is_directory(entries.front(), made);
+	if (fs::exists(fs::path(unpack) / L"mod.ini", made)) {
+		root = unpack;
+	} else if (top_folder) {
+		root = entries.front().wstring();
+	}
+	if (require_ini && !fs::exists(fs::path(root) / L"mod.ini", made)) {
+		Remove_All(unpack);
+		error = L"There is no mod.ini at the top of the file or in its single top folder, so it does not look like a mod.";
+		return ResultType::Failed;
+	}
+
+	std::wstring const target = places.Mods + L"\\" + mod.Folder;
+	fs::create_directories(fs::path(places.Mods), made);
+	bool const had_old = setup::Is_Directory(target);
+	if (had_old && !MoveFileExW(target.c_str(), old.c_str(), 0)) {
+		Remove_All(unpack);
+		error = L"Could not move the installed " + mod.Name + L" aside. Is a file in it open?";
+		return ResultType::Failed;
+	}
+	if (!MoveFileExW(root.c_str(), target.c_str(), 0)) {
+		if (had_old) {
+			MoveFileExW(old.c_str(), target.c_str(), 0);
+		}
+		Remove_All(unpack);
+		error = L"Could not put " + mod.Name + L" in " + places.Mods + L".";
+		return ResultType::Failed;
+	}
+	return ResultType::Done;
+}
+
+
+// Copies a mod folder the player chose into the empty folder `to`, failing past the size limit. Links and
+// anything that is neither a file nor a folder are skipped.
+static bool Copy_Mod_Folder(fs::path const & from, fs::path const & to, std::uint64_t limit, std::wstring & error)
+{
+	std::error_code failed;
+	std::uint64_t total = 0;
+	for (fs::recursive_directory_iterator it(from, failed), end; !failed && it != end; it.increment(failed)) {
+		fs::directory_entry const & entry = *it;
+		fs::path const target = to / fs::relative(entry.path(), from);
+		if (entry.is_symlink(failed)) {
+			continue;
+		}
+		if (entry.is_directory(failed)) {
+			fs::create_directories(target, failed);
+		} else if (entry.is_regular_file(failed)) {
+			total += entry.file_size(failed);
+			if (total > limit) {
+				error = L"The folder holds more than " + Download_Size_Text(limit) + L".";
+				return false;
+			}
+			fs::create_directories(target.parent_path(), failed);
+			fs::copy_file(entry.path(), target, fs::copy_options::overwrite_existing, failed);
+		}
+	}
+	if (failed) {
+		error = L"Could not copy " + from.wstring() + L".";
+		return false;
+	}
+	return true;
+}
+
+
+ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
+{
+	error.clear();
+	auto const progress = [&options](wchar_t const * stage) {
+		if (options.Progress) {
+			options.Progress(stage, 0, 0);
+		}
+	};
+	if (!Single_Folder_Name(mod.Folder)) {
+		error = mod.Name + L" has no folder name in the data file.";
+		return ResultType::Failed;
+	}
+
+	bool const is_folder = setup::Is_Directory(path);
+	if (!is_folder && !setup::Is_File(path)) {
+		error = L"Could not find " + path + L".";
+		return ResultType::Failed;
+	}
+	std::error_code made;
+	if (is_folder && fs::equivalent(fs::path(path), fs::path(places.Mods) / mod.Folder, made)) {
+		error = L"That folder is already the installed " + mod.Name + L".";
+		return ResultType::Failed;
+	}
+
+	std::wstring const stage = places.Data + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + L"_file";
+	std::wstring const unpack = stage + L"\\unpack";
+	std::wstring const old = stage + L"\\old";
+	Remove_All(stage);
+	fs::create_directories(fs::path(unpack), made);
+	if (made) {
+		error = L"Could not make " + stage + L".";
+		return ResultType::Failed;
+	}
+
+	progress(is_folder ? L"Copying" : L"Unpacking");
+	bool const unpacked = is_folder
+		? Copy_Mod_Folder(fs::path(path), fs::path(unpack), mod.UnpackedLimit != 0 ? mod.UnpackedLimit : DefaultUnpackedLimit, error)
+		: Extract_Zip(path, unpack, mod.UnpackedLimit, error);
+	if (!unpacked) {
+		Remove_All(stage);
+		return ResultType::Failed;
+	}
+	if (options.Cancelled && options.Cancelled()) {
+		Remove_All(stage);
+		return ResultType::Cancelled;
+	}
+
+	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, true, error);
+	Remove_All(stage);
+	std::error_code ignored;
+	fs::remove(fs::path(places.Data) / DownloadFolder, ignored);
+	return swapped;
+}
+
+
 ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error)
 {
 	error.clear();
@@ -1152,7 +1335,6 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 	std::wstring const archive = stage + L"\\package.zip";
 	std::wstring const unpack = stage + L"\\unpack";
 	std::wstring const old = stage + L"\\old";
-	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 
 	std::error_code made;
 	fs::create_directories(fs::path(stage), made);
@@ -1221,35 +1403,9 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 		return ResultType::Failed;
 	}
 
-	// A zip that holds one top folder is taken from inside it.
-	std::wstring root = unpack;
-	std::vector<fs::path> entries;
-	for (fs::directory_iterator it(fs::path(unpack), made), end; !made && it != end; it.increment(made)) {
-		entries.push_back(it->path());
-	}
-	if (entries.size() == 1 && fs::is_directory(entries.front(), made)) {
-		root = entries.front().wstring();
-	}
-	if (entries.empty()) {
-		Remove_All(unpack);
-		error = L"The download holds no files.";
-		return ResultType::Failed;
-	}
-
-	fs::create_directories(fs::path(places.Mods), made);
-	bool const had_old = setup::Is_Directory(target);
-	if (had_old && !MoveFileExW(target.c_str(), old.c_str(), 0)) {
-		Remove_All(unpack);
-		error = L"Could not move the installed " + mod.Name + L" aside. Is a file in it open?";
-		return ResultType::Failed;
-	}
-	if (!MoveFileExW(root.c_str(), target.c_str(), 0)) {
-		if (had_old) {
-			MoveFileExW(old.c_str(), target.c_str(), 0);
-		}
-		Remove_All(unpack);
-		error = L"Could not put " + mod.Name + L" in " + places.Mods + L".";
-		return ResultType::Failed;
+	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, false, error);
+	if (swapped != ResultType::Done) {
+		return swapped;
 	}
 
 	Remove_All(stage);
@@ -1282,7 +1438,7 @@ std::vector<std::wstring> Describe(DataType const & data, PlacesType const & pla
 		for (std::wstring const & need : status.MissingNeeds) {
 			line += L"; needs " + need;
 		}
-		line += status.Mod->Url.empty() ? L"; no download (opens its ModDB page)" : L"; download available";
+		line += !status.Mod->Url.empty() ? L"; download available" : Mod_Page(*status.Mod).empty() ? L"; no download, no page (install from file)" : L"; no download (opens its page; install from file)";
 		lines.push_back(line);
 	}
 	for (std::wstring const & warning : data.Warnings) {

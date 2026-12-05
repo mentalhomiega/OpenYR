@@ -239,7 +239,7 @@ bool Write_File_Replacing(std::wstring const & path, char const * data, std::siz
 }
 
 
-bool Create_Shortcut(std::wstring const & link, std::wstring const & target, std::wstring const & working, std::wstring const & icon, int icon_index, std::wstring const & description, std::wstring & error)
+bool Create_Shortcut(std::wstring const & link, std::wstring const & target, std::wstring const & working, std::wstring const & icon, int icon_index, std::wstring const & description, std::wstring & error, std::wstring const & arguments)
 {
 	ComScopeType com;
 
@@ -253,7 +253,8 @@ bool Create_Shortcut(std::wstring const & link, std::wstring const & target, std
 	bool ok = SUCCEEDED(shortcut->SetPath(target.c_str()))
 		&& SUCCEEDED(shortcut->SetWorkingDirectory(working.c_str()))
 		&& SUCCEEDED(shortcut->SetIconLocation(icon.c_str(), icon_index))
-		&& SUCCEEDED(shortcut->SetDescription(description.c_str()));
+		&& SUCCEEDED(shortcut->SetDescription(description.c_str()))
+		&& SUCCEEDED(shortcut->SetArguments(arguments.c_str()));
 
 	IPersistFile * file = nullptr;
 	if (ok) {
@@ -277,7 +278,7 @@ bool Create_Shortcut(std::wstring const & link, std::wstring const & target, std
 }
 
 
-bool Shortcut_Target(std::wstring const & link, std::wstring & target)
+bool Shortcut_Target(std::wstring const & link, std::wstring & target, std::wstring * arguments)
 {
 	ComScopeType com;
 
@@ -296,6 +297,10 @@ bool Shortcut_Target(std::wstring const & link, std::wstring & target)
 		wchar_t path[MAX_PATH] = {};
 		ok = SUCCEEDED(shortcut->GetPath(path, MAX_PATH, nullptr, 0));
 		target = path;
+		wchar_t found[INFOTIPSIZE] = {};
+		if (ok && arguments != nullptr && SUCCEEDED(shortcut->GetArguments(found, INFOTIPSIZE))) {
+			*arguments = found;
+		}
 	}
 
 	if (file != nullptr) {

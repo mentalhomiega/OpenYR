@@ -20,6 +20,7 @@
 #include "launcher_patch.h"
 #include "launcher_system.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -467,6 +468,92 @@ void Test_Install(void)
 }
 
 
+void Test_Install_From_File(void)
+{
+	fs::path const root = Fresh("fromfile");
+	content::PlacesType const places = Places_For(root / "game");
+	content::InstallOptionsType options;
+	std::wstring error;
+
+	content::ModType mod;
+	mod.Id = L"Gedo";
+	mod.Name = L"Gedo";
+	mod.Folder = L"GedoMod";
+	fs::path const target = root / "game" / "Mods" / "GedoMod";
+
+	Write(root / "top.zip", Make_Zip({{"Pack/mod.ini", "[Mod]\nName=G\n"}, {"Pack/Art/a.txt", "art"}}));
+	Check(content::Install_Mod_From_Path(mod, places, (root / "top.zip").wstring(), options, error) == content::ResultType::Done, "a zip with one top folder installs");
+	Check(fs::exists(target / "mod.ini") && fs::exists(target / "Art" / "a.txt") && !fs::exists(target / "Pack"), "the top folder is taken from inside");
+
+	fs::remove_all(root / "game" / "Mods");
+	Write(root / "flat.zip", Make_Zip({{"mod.ini", "[Mod]\nName=G\n"}, {"Art/a.txt", "art"}}));
+	Check(content::Install_Mod_From_Path(mod, places, (root / "flat.zip").wstring(), options, error) == content::ResultType::Done && fs::exists(target / "mod.ini") && fs::exists(target / "Art" / "a.txt"), "a zip with its files at the root installs");
+
+	Write(target / "keep.txt", "keep");
+	Write(root / "slip.zip", Make_Zip({{"mod.ini", "x"}, {"../escape.txt", "bad"}}));
+	Check(content::Install_Mod_From_Path(mod, places, (root / "slip.zip").wstring(), options, error) == content::ResultType::Failed && fs::exists(target / "keep.txt") && !fs::exists(root / "game" / "Mods" / "escape.txt"), "a zip that leaves the folder is refused and the installed mod stays");
+
+	Write(root / "plain.zip", Make_Zip({{"readme.txt", "hi"}}));
+	Check(content::Install_Mod_From_Path(mod, places, (root / "plain.zip").wstring(), options, error) == content::ResultType::Failed && error.find(L"mod.ini") != std::wstring::npos && fs::exists(target / "keep.txt"), "a zip with no mod.ini is refused");
+
+	content::ModType limited = mod;
+	limited.UnpackedLimit = 10;
+	Check(content::Install_Mod_From_Path(limited, places, (root / "flat.zip").wstring(), options, error) == content::ResultType::Failed && fs::exists(target / "keep.txt"), "the unpacked limit applies");
+
+	Write(root / "src" / "Inner" / "mod.ini", "[Mod]\nName=F\n");
+	Write(root / "src" / "Inner" / "d.txt", "data");
+	Check(content::Install_Mod_From_Path(mod, places, (root / "src").wstring(), options, error) == content::ResultType::Done && fs::exists(target / "d.txt") && !fs::exists(target / "keep.txt"), "an unpacked folder installs and replaces the old one");
+	Check(content::Install_Mod_From_Path(mod, places, target.wstring(), options, error) == content::ResultType::Failed, "the installed folder itself is refused");
+	Check(content::Install_Mod_From_Path(mod, places, (root / "missing.zip").wstring(), options, error) == content::ResultType::Failed, "a missing file fails");
+	Check(!fs::exists(root / "game" / content::DownloadFolder), "nothing is left in the download folder");
+
+	fs::remove_all(root);
+}
+
+
+void Test_Mod_Actions(void)
+{
+	content::ModType mod;
+	mod.Id = L"Quiet";
+	mod.Name = L"Quiet";
+	mod.Folder = L"Quiet";
+
+	content::ModStatusType status;
+	status.Mod = &mod;
+	auto const has = [](std::vector<content::ModActionType> const & list, content::ModActionType action) {
+		return std::find(list.begin(), list.end(), action) != list.end();
+	};
+
+	auto actions = content::Mod_Actions(status);
+	Check(actions.size() == 1 && actions[0] == content::ModActionType::FromFile, "a mod with no download and no link offers an install from file");
+	std::wstring const note = content::Mod_Install_Note(mod);
+	Check(note.find(L"No download link yet") != std::wstring::npos && note.find(L"Mods\\Quiet") != std::wstring::npos && note.find(L"ModDB") == std::wstring::npos, "its note does not claim a page");
+
+	mod.Links.push_back({L"Website", L"https://example.org/"});
+	actions = content::Mod_Actions(status);
+	Check(has(actions, content::ModActionType::OpenPage) && has(actions, content::ModActionType::FromFile) && content::Mod_Page(mod) == L"https://example.org/", "a mod with a page opens it and also installs from file");
+
+	mod.ModDbPage = L"https://moddb.example/x";
+	Check(content::Mod_Page(mod) == mod.ModDbPage && content::Mod_Install_Note(mod).find(L"ModDB") != std::wstring::npos, "the ModDB page comes first");
+
+	mod.Url = L"https://example.org/x.zip";
+	actions = content::Mod_Actions(status);
+	Check(actions.size() == 1 && actions[0] == content::ModActionType::Download && content::Mod_Install_Note(mod).empty(), "a mod with a download installs it");
+
+	status.State = content::StateType::Installed;
+	actions = content::Mod_Actions(status);
+	Check(actions.size() == 1 && actions[0] == content::ModActionType::Play, "an installed mod plays");
+
+	// Every state of a mod with neither a download nor a link has an action that does something.
+	mod.Url.clear();
+	mod.ModDbPage.clear();
+	mod.Links.clear();
+	status.State = content::StateType::UpdateAvailable;
+	actions = content::Mod_Actions(status);
+	Check(has(actions, content::ModActionType::FromFile) && has(actions, content::ModActionType::Play), "an update with no link installs from file");
+}
+
+
 void Test_Describe(void)
 {
 	content::DataType data;
@@ -481,7 +568,7 @@ void Test_Describe(void)
 		all += line + L"\n";
 	}
 	Check(all.find(L"Package RA2: Missing (required) missing language.mix") != std::wstring::npos, "the state report names what is missing");
-	Check(all.find(L"Mod Base: Not installed") != std::wstring::npos && all.find(L"no download (opens its ModDB page)") != std::wstring::npos, "the report says a mod without a download opens its page");
+	Check(all.find(L"Mod Base: Not installed") != std::wstring::npos && all.find(L"no download (opens its page; install from file)") != std::wstring::npos, "the report says a mod without a download opens its page");
 	fs::remove_all(install);
 }
 
@@ -513,6 +600,8 @@ int main()
 	Test_Copy();
 	Test_Zip();
 	Test_Install();
+	Test_Install_From_File();
+	Test_Mod_Actions();
 	Test_Describe();
 	Test_Shipped_Data();
 

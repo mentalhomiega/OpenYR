@@ -48,6 +48,12 @@ Name=Test mod
 Version=1.0
 Folder=TestMod
 ModDB=https://www.moddb.com/mods/test
+[Mod.Quiet]
+Name=Quiet mod
+Version=4.0.1
+Folder=QuietMod
+Needs=Test
+Description=A mod with no download and no link.
 "@ | Set-Content "$install\content.ini" -Encoding UTF8
 
 function Run([string[]]$arguments, [string]$tag) {
@@ -68,15 +74,18 @@ Check ($state.Code -eq 0) 'the state report exits with 0'
 Check ($state.Out -match 'Package RA2: Missing \(required\) missing ra2.mix missing language.mix') 'it reports the base package missing'
 Check ($state.Out -match 'Source Test disc .*: not verified' -and $state.Out -match 'offers RA2 \(2 file\(s\), complete\)') 'it finds the disc source and what it offers'
 Check ($state.Out -match 'Mod Test: Not installed; no download') 'it reports a mod with no download'
+Check ($state.Out -match 'Mod Quiet: Not installed; needs Test mod; no download, no page \(install from file\)') 'it reports a mod with no download and no page'
 
 $identify = Run @("/IDENTIFY=$root\disc") 'identify'
 Check ($identify.Out -match 'Id=ra2.mix,\d+,[0-9a-f]{64}') '/IDENTIFY writes Id lines'
 
 $shot = "$root\window.bmp"
-$window = Run @(('/CONTENTSHOT=' + $shot), '/NOGAME', '/NOPICKER') 'window'
+$window = Run @(('/CONTENTSHOT=' + $shot), '/CONTENTTALL', '/NOGAME', '/NOPICKER') 'window'
 Check ($window.Log -match 'A required package is missing, so the content window opens') 'a missing required package opens the window'
 Check ((Test-Path $shot) -and (Get-Item $shot).Length -gt 10000) 'the window was drawn and saved as a picture'
 Check ($window.Log -match 'The content window was closed. Nothing is started.') 'closing the window ends the run'
+
+if ($env:OPENYR_SHOT_DIR) { Copy-Item $shot (Join-Path $env:OPENYR_SHOT_DIR 'content-window.bmp') }
 
 $quiet = Run @('/QUIET', '/NOGAME', '/NOPICKER') 'quiet'
 Check ($quiet.Log -match 'The content window is not shown on this run') '/QUIET never opens the window'
@@ -91,6 +100,34 @@ $ready = Run @('/NOGAME', '/NOPICKER') 'ready'
 Check ($ready.Log -match 'All required game content is installed') 'with the required packages present the window stays closed'
 $asked = Run @('/CONTENT', '/NOGAME', '/NOPICKER', "/CONTENTSHOT=$root\asked.bmp") 'asked'
 Check ($asked.Log -match 'The content window opens \(/CONTENT\)' -and (Test-Path "$root\asked.bmp")) '/CONTENT opens it on demand'
+
+# /CONTENT /NOGAME is a way in on its own: the window closes and nothing starts.
+$only = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/only.bmp") 'only'
+Check ($only.Code -eq 0 -and $only.Log -match 'The content window opens' -and $only.Log -match 'Nothing is started' -and $only.Log -notmatch 'Not starting Game.exe') '/CONTENT /NOGAME ends with the window and starts nothing'
+
+# Install from file, without the dialog: a zip with a top folder, then one that has no mod.ini.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function New-Zip([string]$path, [hashtable]$files) {
+	if (Test-Path $path) { Remove-Item $path }
+	$zip = [IO.Compression.ZipFile]::Open($path, 'Create')
+	foreach ($name in $files.Keys) {
+		$entry = $zip.CreateEntry($name)
+		$writer = New-Object IO.StreamWriter($entry.Open())
+		$writer.Write($files[$name])
+		$writer.Dispose()
+	}
+	$zip.Dispose()
+}
+$mods = Join-Path $install 'Mods/QuietMod'
+New-Zip (Join-Path $root 'quiet.zip') @{ 'QuietPack/mod.ini' = "[Mod]`r`nName=Quiet mod`r`nVersion=4.0.1`r`n"; 'QuietPack/art/a.txt' = 'art' }
+$filed = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'quiet.zip')), "/CONTENTSHOT=$root/filed.bmp", '/CONTENTTALL') 'filed'
+Check ($filed.Log -match 'Install Quiet from .*quiet.zip: done' -and (Test-Path "$mods/mod.ini") -and (Test-Path "$mods/art/a.txt")) 'Install from file unpacks the zip into Mods/<Folder>'
+Check (-not (Test-Path "$install/openyr-download.tmp")) 'and leaves no staging folder'
+if ($env:OPENYR_SHOT_DIR) { Copy-Item "$root/filed.bmp" (Join-Path $env:OPENYR_SHOT_DIR 'content-window-installed.bmp') }
+
+New-Zip (Join-Path $root 'bad.zip') @{ 'readme.txt' = 'no mod here' }
+$refused = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'bad.zip')), "/CONTENTSHOT=$root/refused.bmp") 'refused'
+Check ($refused.Log -match 'Install Quiet from .*bad.zip: failed' -and (Test-Path "$mods/mod.ini")) 'a zip with no mod.ini is refused and the installed mod stays'
 
 # No data file: the launcher goes on as before.
 Remove-Item "$install\content.ini"

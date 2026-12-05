@@ -20,6 +20,7 @@
 #include "mods.h"
 #include "msgbox.h"
 #include "ui/screens/mods/uimods.h"
+#include "updatecheck.h"
 #include "ui/uienginehost.h"
 #include "ui/uiview.h"
 
@@ -71,6 +72,11 @@ class UIModsEngineServiceClass : public UIModsServiceClass
 				ConfigINI.Clear("Launcher", "ModPicker");
 			}
 			return(false);
+		}
+
+		virtual bool Open_Content(void) override
+		{
+			return(Content_Window_Open());
 		}
 
 		virtual std::string File_Name(void) override

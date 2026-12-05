@@ -48,11 +48,11 @@ bool Registry_Delete_Tree(HKEY root, wchar_t const * subkey);
 // Writes a file by way of a temporary file beside it, so a failed write leaves the old file in place.
 bool Write_File_Replacing(std::wstring const & path, char const * data, std::size_t size, std::wstring & error);
 
-// Creates or replaces a shortcut. The link's folder must exist.
-bool Create_Shortcut(std::wstring const & link, std::wstring const & target, std::wstring const & working, std::wstring const & icon, int icon_index, std::wstring const & description, std::wstring & error);
+// Creates or replaces a shortcut that starts the target with the arguments. The link's folder must exist.
+bool Create_Shortcut(std::wstring const & link, std::wstring const & target, std::wstring const & working, std::wstring const & icon, int icon_index, std::wstring const & description, std::wstring & error, std::wstring const & arguments = std::wstring());
 
-// The file a shortcut points to, or false when the file is not a readable shortcut.
-bool Shortcut_Target(std::wstring const & link, std::wstring & target);
+// The file a shortcut points to, and its arguments when asked for; false when the file is not a readable shortcut.
+bool Shortcut_Target(std::wstring const & link, std::wstring & target, std::wstring * arguments = nullptr);
 
 // Deletes a file, clearing a read-only flag first. A missing file is not a failure.
 bool Delete_File_Forced(std::wstring const & path);

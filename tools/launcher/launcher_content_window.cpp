@@ -14,6 +14,7 @@
 #include "resource.h"
 
 #include <commctrl.h>
+#include <commdlg.h>
 #include <shellapi.h>
 #include <shlobj.h>
 
@@ -36,7 +37,7 @@ enum ControlIdType {
 	IdFirstDynamic = 1000,
 };
 
-enum class ActionType { None, Detect, Browse, CopyPackage, CopySource, ModInstall, ModPlay, Cancel };
+enum class ActionType { None, Detect, Browse, CopyPackage, CopySource, ModInstall, ModInstallFile, ModPlay, Cancel };
 
 struct ActionEntryType
 {
@@ -482,7 +483,7 @@ void Build_Rows(WindowStateType & state)
 			note += status.MissingNeeds.empty() ? L"." : L" (not installed).";
 		}
 		if (status.State == StateType::Missing && mod.Url.empty()) {
-			note += (note.empty() ? L"" : L" ") + std::wstring(L"Install opens its ModDB page.");
+			note += (note.empty() ? L"" : L" ") + Mod_Install_Note(mod);
 		}
 		if (!mod.Description.empty()) {
 			note = mod.Description + (note.empty() ? L"" : L" ") + note;
@@ -490,20 +491,29 @@ void Build_Rows(WindowStateType & state)
 		if (!details.empty()) {
 			note = details + L". " + note;
 		}
-		Text(state, note, 48, mod.Links.empty() ? y + 22 : y + 42, 600, 34, state.Font);
+		Text(state, note, 48, mod.Links.empty() ? y + 22 : y + 42, 600, mod.Links.empty() ? 60 : 44, state.Font);
 
 		Text(state, State_Label(status.State, true), 556, y + 2, 112, 20, state.Bold);
 		HWND const state_text = state.Controls.back();
 		(void)state_text;
 
 		bool const can_play = status.State != StateType::Missing && status.MissingNeeds.empty() && game_ready;
-		if (status.State == StateType::Installed) {
-			Button(state, L"Play", 676, y, 106, ActionType::ModPlay, index, can_play);
-		} else if (status.State == StateType::UpdateAvailable) {
-			Button(state, L"Update", 676, y, 106, ActionType::ModInstall, index);
-			Button(state, L"Play", 676, y + 30, 106, ActionType::ModPlay, index, can_play);
-		} else {
-			Button(state, L"Install", 676, y, 106, ActionType::ModInstall, index);
+		std::vector<ModActionType> const actions = Mod_Actions(status);
+		bool const update = status.State == StateType::UpdateAvailable;
+		for (std::size_t slot = 0; slot < actions.size(); slot++) {
+			int const top = y + static_cast<int>(slot) * 30;
+			switch (actions[slot]) {
+				case ModActionType::Download:
+				case ModActionType::OpenPage:
+					Button(state, update ? L"Update" : L"Install", 676, top, 106, ActionType::ModInstall, index);
+					break;
+				case ModActionType::FromFile:
+					Button(state, actions.size() == 1 ? L"Install from file..." : L"From file...", 676, top, 106, ActionType::ModInstallFile, index);
+					break;
+				case ModActionType::Play:
+					Button(state, L"Play", 676, top, 106, ActionType::ModPlay, index, can_play);
+					break;
+			}
 		}
 		y += 86;
 	}
@@ -710,7 +720,7 @@ void Install_Mod_Row(WindowStateType & state, std::size_t index, HWND button)
 {
 	ModType const mod = *state.Mods[index].Mod;
 	if (mod.Url.empty()) {
-		std::wstring const page = !mod.ModDbPage.empty() ? mod.ModDbPage : (mod.Links.empty() ? std::wstring() : mod.Links.front().Url);
+		std::wstring const page = Mod_Page(mod);
 		Log(state, L"Install " + mod.Id + L": no download in the data file; opening " + page);
 		Open_Link(state.Window, page);
 		return;
@@ -730,6 +740,84 @@ void Install_Mod_Row(WindowStateType & state, std::size_t index, HWND button)
 	End_Job(state);
 	if (result == ResultType::Failed) {
 		SetWindowTextW(state.Status, (L"The install failed. " + error + L" Nothing was changed.").c_str());
+	}
+}
+
+
+// A zip the player picks, or empty when the dialog is cancelled.
+std::wstring Choose_Zip(WindowStateType const & state, std::wstring const & mod_name)
+{
+	wchar_t file[MAX_PATH] = {};
+	std::wstring const title = L"Choose the zip file for " + mod_name;
+	wchar_t const filter[] = L"Zip files (*.zip)\0*.zip\0All files\0*.*\0";
+	OPENFILENAMEW dialog{};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = state.Window;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = file;
+	dialog.nMaxFile = MAX_PATH;
+	dialog.lpstrTitle = title.c_str();
+	dialog.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY | OFN_NOCHANGEDIR;
+	return GetOpenFileNameW(&dialog) ? std::wstring(file) : std::wstring();
+}
+
+
+// A folder the player picks, or empty when the dialog is cancelled.
+std::wstring Choose_Mod_Folder(WindowStateType const & state, std::wstring const & mod_name)
+{
+	std::wstring const title = L"Choose the unpacked folder for " + mod_name;
+	BROWSEINFOW info{};
+	info.hwndOwner = state.Window;
+	info.lpszTitle = title.c_str();
+	info.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
+	PIDLIST_ABSOLUTE const picked = SHBrowseForFolderW(&info);
+	if (picked == nullptr) {
+		return std::wstring();
+	}
+	wchar_t path[MAX_PATH] = {};
+	bool const ok = SHGetPathFromIDListW(picked, path) != FALSE;
+	CoTaskMemFree(const_cast<ITEMIDLIST *>(picked));
+	return ok ? std::wstring(path) : std::wstring();
+}
+
+
+// Installs the mod from a zip or folder. The path is asked for when empty.
+void Install_Mod_File(WindowStateType & state, std::size_t index, HWND button, std::wstring path)
+{
+	ModType const mod = *state.Mods[index].Mod;
+	if (path.empty()) {
+		HMENU const menu = CreatePopupMenu();
+		AppendMenuW(menu, MF_STRING, 1, L"A zip file...");
+		AppendMenuW(menu, MF_STRING, 2, L"An unpacked folder...");
+		RECT rect{};
+		GetWindowRect(button, &rect);
+		int const pick = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_LEFTALIGN | TPM_TOPALIGN, rect.left, rect.bottom, 0, state.Window, nullptr);
+		DestroyMenu(menu);
+		if (pick == 0) {
+			return;
+		}
+		path = pick == 1 ? Choose_Zip(state, mod.Name) : Choose_Mod_Folder(state, mod.Name);
+		if (path.empty()) {
+			return;
+		}
+	}
+
+	Begin_Job(state, button, button != nullptr ? Label_Before(state, button) : nullptr);
+
+	InstallOptionsType options;
+	options.Cancelled = [&state]() { return state.CancelJob; };
+	options.Progress = [&state](std::wstring const & stage, std::uint64_t done, std::uint64_t total) {
+		Show_Progress(state, stage, done, total);
+	};
+
+	std::wstring error;
+	ResultType const result = Install_Mod_From_Path(mod, state.Request->Places, path, options, error);
+	Log(state, L"Install " + mod.Id + L" from " + path + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
+	End_Job(state);
+	if (result == ResultType::Failed) {
+		SetWindowTextW(state.Status, (L"The install failed. " + error + L" Nothing was changed.").c_str());
+	} else if (result == ResultType::Done) {
+		SetWindowTextW(state.Status, (mod.Name + L" is installed.").c_str());
 	}
 }
 
@@ -799,6 +887,9 @@ void Handle_Action(WindowStateType & state, int id)
 			break;
 		case ActionType::ModInstall:
 			Install_Mod_Row(state, action.Index, button);
+			break;
+		case ActionType::ModInstallFile:
+			Install_Mod_File(state, action.Index, button, std::wstring());
 			break;
 		case ActionType::ModPlay:
 			state.Result.Play = true;
@@ -1086,6 +1177,15 @@ ContentWindowResultType Show_Content_Window(ContentWindowRequestType & request)
 	ShowWindow(state.Window, SW_SHOW);
 	SetForegroundWindow(state.Window);
 	UpdateWindow(state.Window);
+
+	if (!request.InstallFileMod.empty()) {
+		for (std::size_t index = 0; index < state.Mods.size(); index++) {
+			if (state.Mods[index].Mod->Id == request.InstallFileMod) {
+				Install_Mod_File(state, index, nullptr, request.InstallFilePath);
+			}
+		}
+		state.Done = state.Done || request.ScreenshotPath.empty();
+	}
 
 	bool shot_taken = request.ScreenshotPath.empty();
 	int shot_delay = 0;
