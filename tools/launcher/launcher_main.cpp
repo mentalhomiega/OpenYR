@@ -482,7 +482,7 @@ bool Choose_Mod(OptionsType const & options, std::wstring const & folder, std::w
 
 	launcher::ModPickerType picker = launcher::Build_Mod_Picker(place, settings.List);
 	if (!picker.Worth_Showing() && content == nullptr) {
-		Say(options, log, L"The mod picker is skipped: there is no mod folder in " + (place.Data / "Mods").wstring() + L".");
+		Say(options, log, L"The mod picker is skipped: there is no mod folder in " + (place.Install / "Mods").wstring() + L" or " + (place.Data / "Mods").wstring() + L".");
 		return true;
 	}
 
