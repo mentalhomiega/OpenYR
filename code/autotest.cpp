@@ -207,7 +207,6 @@
 #include <unordered_map>
 #include <vector>
 
-extern int VoxelNormalTableEntryCount[];
 
 // Where the pointer rests, in window pixels.
 static int Pointer_X = 200;

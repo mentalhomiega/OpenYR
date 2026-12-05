@@ -22,9 +22,14 @@
 #include "cell.h"
 #include "dbgprint.h"
 #include "fnv.h"
+#include "goptions.h"
 #include "gpudraw.h"
+#include "house.h"
 #include "infantry.h"
+#include "ion.h"
 #include "keptcopy.h"
+#include "loco.h"
+#include "logic.h"
 #include "object.h"
 #include "objtype.h"
 #include "particle.h"
@@ -34,6 +39,7 @@
 #include "tracker.h"
 #include "unit.h"
 #include "vanim.h"
+#include "voxlib.h"
 #include "wave.h"
 
 #include <algorithm>
@@ -55,7 +61,7 @@ enum KeyField
 {
 	KEY_KIND, KEY_ZREAD, KEY_TRANSLATOR, KEY_ALPHA_REMAP, KEY_MASK, KEY_WIDTH, KEY_HEIGHT, KEY_ALPHA_LEVEL, KEY_COLOUR, KEY_BRIGHTEN, KEY_LINE,
 	KEY_LINE_KIND, KEY_FADE, KEY_FLAGS, KEY_PREDATOR, KEY_Z_NUMERATOR, KEY_Z_DENOMINATOR, KEY_Z_WRAP, KEY_TINT, KEY_PICTURE, KEY_Z_SHAPE,
-	KEY_VOXEL_AREA, KEY_VOXEL_SHIFT, KEY_VOXEL_OFFSET, KEY_VOXEL_PIECES, KEY_VOXEL_DEST,
+	KEY_VOXEL_AREA, KEY_VOXEL_SHIFT, KEY_VOXEL_OFFSET, KEY_VOXEL_LIGHTING, KEY_VOXEL_PIECES, KEY_VOXEL_DEST,
 	KEY_PLACE_FIRST,
 	KEY_X = KEY_PLACE_FIRST, KEY_Y, KEY_Z_FIRST, KEY_Z_FRACTION,
 	KEY_FIELD_COUNT
@@ -64,7 +70,7 @@ enum KeyField
 char const * const KEY_FIELD_NAMES[KEY_FIELD_COUNT] = {
 	"blit kind", "depth test", "translator", "lighting remap", "mask", "width", "height", "alpha level", "fill colour", "spot light", "line",
 	"line kind", "fade", "flags", "predator offset", "depth numerator", "depth denominator", "depth wrap", "tint", "picture", "depth shape",
-	"voxel area", "voxel shift", "voxel offset", "voxel pieces", "voxel piece place",
+	"voxel area", "voxel shift", "voxel offset", "voxel lighting", "voxel pieces", "voxel piece place",
 	"x", "y", "depth", "depth fraction"
 };
 
@@ -231,10 +237,126 @@ bool Same_Bytes(ObjectClass const & object, std::vector<unsigned char> const & c
 }
 
 
+// A draw that reads the game frame or a running timer takes the frame into its key, so the key holds only between
+// two draws of one game frame.
+std::uint64_t Add_Frame(std::uint64_t hash)
+{
+	return(Add(hash, Frame));
+}
+
+
+// The facings count down by the game frame, so a turn changes them while the object's bytes stand still.
+std::uint64_t Add_Facing(std::uint64_t hash, FacingClass const & facing)
+{
+	return(Add(hash, facing.Current().As_Int()));
+}
+
+
+std::uint64_t Add_Locomotor(std::uint64_t hash, FootClass const & foot)
+{
+	ILocomotion * const locomotor = foot.Locomotion.get();
+	if (locomotor == NULL) {
+		return(hash);
+	}
+	hash = Add(hash, locomotor->Draw_Matrix(NULL));
+	hash = Add(hash, locomotor->Shadow_Matrix(NULL));
+	hash = Add(hash, locomotor->Draw_Point());
+	hash = Add(hash, locomotor->Shadow_Point());
+	return(Add(hash, locomotor->Is_Moving_Now()));
+}
+
+
+std::uint64_t Add_Unit(std::uint64_t hash, UnitClass const & unit)
+{
+	if (unit.MirageType != NULL && PlayerPtr != NULL) {
+		hash = Add(hash, unit.Is_Shown_As_Terrain_To(PlayerPtr));
+		hash = Add(hash, unit.Mirage_Shimmer_Flags());
+	}
+	// The gather sparkles, a carried flag and the targeting laser are drawn by the game frame.
+	if (unit.IsHarvesting || unit.Flagged != HOUSE_NONE || unit.TargetingLaserTimer != 0) {
+		hash = Add_Frame(hash);
+	}
+	return(hash);
+}
+
+
+std::uint64_t Add_Building(std::uint64_t hash, BuildingClass const & building)
+{
+	// The repair wrench blinks by the game frame.
+	if (building.Is_Wrench_Shown_To(PlayerPtr)) {
+		hash = Add_Frame(hash);
+	}
+	return(hash);
+}
+
+
+std::uint64_t Add_Techno(std::uint64_t hash, TechnoClass const & techno)
+{
+	hash = Add_Facing(hash, techno.PrimaryFacing);
+	hash = Add_Facing(hash, techno.SecondaryFacing);
+	hash = Add_Facing(hash, techno.BarrelPitch);
+	hash = Add(hash, (int)techno.Visual_Character());
+	hash = Add(hash, techno.Get_Z_Adjust());
+	hash = Add(hash, Map.HoverObject == &techno);
+	if (TechnoClass::TalkBubbleOwner == &techno) {
+		hash = Add(hash, (int)TechnoClass::TalkBubbleType);
+		hash = Add(hash, (int)TechnoClass::TalkBubbleTimer > 0);
+	}
+	if (techno.House != NULL) {
+		hash = Add(hash, techno.House->Is_Ally(PlayerPtr));
+		hash = Add(hash, techno.Pips_Visible_To_Player());
+	}
+	// The bomb icon counts down by the game frame.
+	if (techno.Is_Bomb_Visible()) {
+		hash = Add_Frame(hash);
+	}
+	if (techno.Is_Foot()) {
+		hash = Add_Locomotor(hash, static_cast<FootClass const &>(techno));
+	}
+	if (techno.RTTI == RTTI_UNIT) {
+		hash = Add_Unit(hash, static_cast<UnitClass const &>(techno));
+	}
+	if (techno.RTTI == RTTI_BUILDING) {
+		hash = Add_Building(hash, static_cast<BuildingClass const &>(techno));
+	}
+	return(hash);
+}
+
+
+std::uint64_t Add_Anim(std::uint64_t hash, AnimClass const & anim)
+{
+	// Detailed animations are left out while the frame rate is low.
+	hash = Add(hash, LastFramesPerSecond >= Detail_Min_Frame_Rate());
+	if (anim.IsBuildingAnim) {
+		BuildingClass const * const building = Map[anim.Render_Coord().As_Cell()].Cell_Building();
+		int tint[3] = { 0, 0, 0 };
+		hash = Add(hash, building != NULL && building->Effect_Tint(tint[0], tint[1], tint[2]));
+		hash = Add(hash, tint);
+	}
+	return(hash);
+}
+
+
 // What the object's draws read outside the object itself.
 std::uint64_t Outside_Of(ObjectClass const & object, DrawKeyPart part)
 {
 	std::uint64_t hash = FNV64_BASIS;
+	// An attached animation takes its place and height from its owner.
+	Coord const coord = object.Render_Coord();
+	hash = Add(hash, coord);
+	hash = Add(hash, object.Get_Height());
+	hash = Add(hash, Map.Is_Shrouded(coord));
+	hash = Add(hash, Map.Is_Fogged(coord));
+	hash = Add(hash, PlayerPtr);
+	hash = Add(hash, (bool)Debug_Map);
+	hash = Add(hash, Options.DetailLevel);
+	hash = Add(hash, IonStormClass::Level_Light());
+	if (object.Is_Techno()) {
+		hash = Add_Techno(hash, static_cast<TechnoClass const &>(object));
+	}
+	if (object.RTTI == RTTI_ANIM) {
+		hash = Add_Anim(hash, static_cast<AnimClass const &>(object));
+	}
 	// The light of the cell the object stands on and of the cell it takes its brightness from.
 	CellClass const * const cells[2] = { &Map[(Coord const &)object.PositionCoord], &Map[object.Get_Target_Cell()] };
 	for (CellClass const * cell : cells) {
@@ -279,6 +401,42 @@ void Count_Changed_Bytes(ObjectClass const & object, std::vector<unsigned char> 
 std::uint64_t Bytes_Hash(void const * data, std::size_t length)
 {
 	return(Fnv64_Add_Bytes(FNV64_BASIS, data, length));
+}
+
+
+// The lighting rows the object's layers read. The rows past the entries of the layers' normal table are whatever
+// the object prepared before left there.
+std::uint64_t Add_Lighting(std::uint64_t hash, GpuVoxelPrepared const & prepared)
+{
+	if (prepared.Scene.Objects.empty()) {
+		return(hash);
+	}
+	VoxelRenderStruct const & first = prepared.Scene.Objects.front();
+	int const normal_type = first.VoxLib->Get_Layer_Info(first.Layer, first.Info).NormalType;
+	std::size_t const count = normal_type >= 1 && normal_type <= 4 ? (std::size_t)VoxelNormalTableEntryCount[normal_type] : sizeof(prepared.Lighting);
+	return(Fnv64_Add_Bytes(hash, prepared.Lighting, std::min(count, sizeof(prepared.Lighting))));
+}
+
+
+// The layers of a prepared voxel object by what they hold: an object that nothing keeps is prepared anew every pass.
+std::uint64_t Add_Layers(std::uint64_t hash, GpuVoxelPrepared const & prepared)
+{
+	for (VoxelShadowRenderStruct const & shadow : prepared.Scene.Shadows) {
+		hash = Add(hash, shadow.VoxLib);
+		hash = Add(hash, shadow.Layer);
+		hash = Add(hash, shadow.Info);
+		hash = Add(hash, shadow.ShadowCorner);
+	}
+	for (VoxelRenderStruct const & object : prepared.Scene.Objects) {
+		hash = Add(hash, object.VoxLib);
+		hash = Add(hash, object.Layer);
+		hash = Add(hash, object.Info);
+		hash = Add(hash, object.AnchorCornerIndex);
+		hash = Add(hash, object.MinBounds);
+		hash = Add(hash, object.MaxBounds);
+		hash = Add(hash, object.BoxCorner);
+	}
+	return(hash);
 }
 
 
@@ -327,12 +485,20 @@ KeyBlit Blit_Of(GpuDrawList const & list, GpuBlit const & blit)
 		f[KEY_VOXEL_AREA] = Add(Add(FNV64_BASIS, part.Area), part.Scratch);
 		f[KEY_VOXEL_SHIFT] = Add(Add(FNV64_BASIS, part.ShiftX), part.ShiftY);
 		f[KEY_VOXEL_OFFSET] = Add(Add(FNV64_BASIS, blit.VoxelX), blit.VoxelY);
+		std::uint64_t lighting = FNV64_BASIS;
 		std::uint64_t pieces = FNV64_BASIS;
 		std::uint64_t dests = FNV64_BASIS;
 		for (GpuVoxelPiece const & piece : part.Pieces) {
-			pieces = Add(pieces, piece.Prepared.get());
 			dests = Add(dests, piece.Dest);
+			if (piece.Prepared) {
+				lighting = Add_Lighting(lighting, *piece.Prepared);
+				pieces = Add_Layers(pieces, *piece.Prepared);
+				dests = Add(dests, piece.Prepared->Scene.Center);
+				dests = Add(dests, piece.Prepared->Scene.Region.Point);
+				dests = Add(dests, piece.Prepared->Scene.Region.Bounds);
+			}
 		}
+		f[KEY_VOXEL_LIGHTING] = lighting;
 		f[KEY_VOXEL_PIECES] = pieces;
 		f[KEY_VOXEL_DEST] = dests;
 	}

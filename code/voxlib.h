@@ -222,6 +222,9 @@ class VoxelPaletteLibrary
 	};
 };
 
+// The number of normals in each normal table, by NormalType.
+extern int VoxelNormalTableEntryCount[];
+
 extern "C" {
 extern short VoxelPixelDeltaTable[VOXEL_BITMAP_WIDTH][2];
 extern unsigned char VoxelNormalTranslateTable[VOXEL_PALETTE_SIZE];
