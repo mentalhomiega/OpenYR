@@ -1,0 +1,26 @@
+; In the classic menu style the Credits screen opens from Movies & Credits; scrolls to its end with the keys and goes back. The shots show its first and last page.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/credits-screen-classic.txt -Menus -MenuStyle Classic -Width 1600 -Height 1200 -Seconds 90 -ShotDir "E:\Claude ra2 decomp\shots\credits-1080" -Filter "UISCRIPT [a-z]|AUTOTEST ui|no such|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui press Movies & Credits
+ui wait 1000
+ui press OpenYR Credits
+ui waitfor lines
+ui wait 1200
+ui shot credits-first
+ui key tab
+ui key pagedown
+ui key pagedown
+ui key pagedown
+ui key pagedown
+ui key pagedown
+ui key pagedown
+ui wait 600
+ui shot credits-last
+ui problems
+ui press OK
+ui wait 1200
+ui waitfor backdrop
+ui shot credits-back
+ui problems
+ui quit

@@ -18,6 +18,7 @@
 #include "ui/rml/rmlsystem.h"
 #include "ui/rml/rmlview.h"
 #include "ui/screens/classicopt/uiclassicopt.h"
+#include "ui/screens/credits/uicredits.h"
 #include "optionsettings.h"
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
@@ -2414,6 +2415,56 @@ class MissingViewClass : public UIRmlViewClass
 			return(true);
 		}
 };
+
+
+void Test_Credits_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::ifstream file(std::filesystem::path(OPENTS_UI_DIR) / "credits.ini", std::ios::binary);
+	std::string const text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	Check(!text.empty(), "ui/credits.ini is shipped");
+
+	std::vector<UICreditsRow> rows = UI_Credits_Parse(text);
+	auto has = [&rows](char const * line) {
+		for (UICreditsRow const & row : rows) {
+			if (row.Text == line && !row.Heading) {
+				return(true);
+			}
+		}
+		return(false);
+	};
+	for (char const * name : { "Volmer", "Thunder", "frisysics", "Killerbote", "ComradeJarif", "SomeoneYouUsedToKnow", "Gedo" }) {
+		Check(has(name), (std::string("the credits file thanks ") + name).c_str());
+	}
+	Check(!rows.empty() && rows.front().Heading, "the credits file opens with a section heading");
+
+	std::vector<UICreditsRow> ordered = UI_Credits_Parse("[Credits]\nSections=B,A\n[A]\nHeading=First\n1=one\n[B]\nHeading=Second\n1=\n[C]\nHeading=Unlisted\n");
+	Check(ordered.size() == 5 && ordered[0].Text == "Second" && ordered[0].Heading && ordered[1].Gap && ordered[2].Gap && ordered[3].Text == "First",
+		"credits sections follow Sections=, an empty value is a gap and an unlisted section is left out");
+
+	int problems = system.Problems;
+	UICreditsPresenterClass presenter(rows);
+	std::unique_ptr<UIViewClass> view = UI_Credits_View(presenter);
+	Check(Rml(*view).Prepare(context), "the credits view prepares against the test context");
+	view->Show(true);
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the credits screen raises no RmlUi warning or error");
+
+	Rml::ElementDocument * document = Rml(*view).Document();
+	Rml::Element * back = (document != nullptr) ? document->GetElementById("back") : nullptr;
+	Check(back != nullptr, "the credits screen has its OK button");
+	if (back != nullptr) {
+		Rml::Vector2f at = Center_Of(back);
+		context.ProcessMouseMove((int)at.x, (int)at.y, 0);
+		context.Update();
+		context.ProcessMouseButtonDown(0, 0);
+		context.ProcessMouseButtonUp(0, 0);
+		context.Update();
+		presenter.Drain();
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_CANCELLED, "OK leaves the credits screen");
+	}
+	view->Show(false);
+}
 
 
 void Test_Version_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
@@ -7686,6 +7737,7 @@ void Test_Documents(void)
 		Test_Net_Setup_Screen(*context, system);
 		Test_Net_Setup_Declared_Lobby(*context, system);
 		Test_Version_Screen(*context, system);
+		Test_Credits_Screen(*context, system);
 		Test_Save_Game_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);

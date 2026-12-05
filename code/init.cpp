@@ -223,6 +223,7 @@
 #include "ui/screens/cncnet/uicncnet.h"
 #include "updatecheck.h"
 #include "ui/screens/cncnetlobby/uicncnetlobby.h"
+#include "ui/screens/credits/uicredits.h"
 #include "ui/screens/menu/uimenu.h"
 #include "ui/screens/movies/uimovies.h"
 #include "ui/screens/replays/uireplays.h"
@@ -3228,6 +3229,7 @@ static int const MENU_PLAY_MOVIES = 105;
 static int const MENU_CNCNET = 106;
 static int const MENU_CNCNET_LOBBY = 107;
 static int const MENU_REPLAYS = 108;
+static int const MENU_CREDITS = 109;
 
 
 // The button that leaves a sub-menu: Yuri's Revenge's "Main Menu", or "Back" in the modern style.
@@ -3328,6 +3330,9 @@ static int Movies_Menu(void)
 		Add_Button(menu, UI_BUTTON_SNEAK_PEEKS, "GUI:SneakPeeks", "Sneak Peeks", SEL_INTRO, true);
 		Add_Button(menu, UI_BUTTON_PLAY_MOVIES, "GUI:PlayMovies", "Play Movies", MENU_PLAY_MOVIES, true);
 		Add_Button(menu, UI_BUTTON_VIEW_CREDITS, "GUI:ViewCredits", "View Credits", SEL_VIEW_CREDITS, true);
+		if (Options.IsClassicMenus) {
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:OpenYRCredits", "OpenYR Credits"), MENU_CREDITS, true});
+		}
 		menu.Items.push_back(Back_Item());
 		Show_Title_Badges(menu);
 		UI_Menu_Place(menu);
@@ -3340,6 +3345,9 @@ static int Movies_Menu(void)
 			if (choice == MENU_PLAY_MOVIES) {
 				UI_Movies_Dialog();
 			}
+			continue;
+		} else if (choice == MENU_CREDITS) {
+			UI_Credits_Dialog();
 			continue;
 		} else if (choice == SEL_VIEW_CREDITS) {
 			choice = Button_Choice(UI_BUTTON_VIEW_CREDITS, "TXT_VIEWCREDITSBUTTON_MSG", choice);
@@ -3373,6 +3381,10 @@ static int Menu_Selection(int choice)
 
 		case MENU_REPLAYS:
 			return(SEL_REPLAYS);
+
+		case MENU_CREDITS:
+			UI_Credits_Dialog();
+			return(SEL_NONE);
 
 		case MENU_NETWORK:
 		case MENU_SKIRMISH:
@@ -3445,6 +3457,9 @@ int Main_Menu(unsigned int timeout)
 		}
 		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", "Movies & Credits", MENU_MOVIES, true);
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Options", "Options"), SEL_OPTIONS, true});
+		if (!Options.IsClassicMenus) {
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Credits", "Credits"), MENU_CREDITS, true});
+		}
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:ExitGame", "Exit Game"), SEL_EXIT, true});
 		if (Options.IsClassicMenus) {
 			menu.Stamp.push_back(Version_Text());

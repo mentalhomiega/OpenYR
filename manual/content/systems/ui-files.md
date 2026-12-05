@@ -22,6 +22,7 @@ The `ui` directory sits beside the executable and holds everything the screens a
 | `glow.png` | The glow the template draws around a screen |
 | `cursor.png` | The arrow pointer shown over the screens, with its tip at the top-left pixel. [`SystemCursor`](/keys/systemcursor/) replaces it with the Windows pointer |
 | `arrow-up.png`, `arrow-down.png` | The arrows the menu styles draw on scroll bars and drop-down lists |
+| `credits.ini` | The text of the Credits screen: `[Credits] Sections=` lists the sections to show, in order, and each listed section holds a `Heading=` and its lines. An empty value is a blank line. Edit it to change the names without a rebuild |
 | `themes/<style>/` | The files of each [menu style](#menu-styles) |
 | `Arimo.ttf` | The face a font family uses when its own face is missing, with its license in `OFL.txt` |
 
@@ -65,6 +66,10 @@ The player's side is set when a scenario is read or a saved game loads. It is cl
 
 The sheet is found like any other file here, so a side's own archive can carry it. A rule in it reaches every screen with a matching element. To limit a rule to one screen, begin its selector with that screen's body, such as `body[data-model="restate"] .line.ink { color: #fc1c1c; }`.
 
+## The Credits screen
+
+The modern main menu has a Credits entry beside Options; the classic menu style lists OpenYR Credits under Movies & Credits. The screen is `credits.rml`, a scrolling list that reads its text from `credits.ini`, so a build can change the names it thanks without a rebuild. The list scrolls with the mouse wheel, the scroll bar, and the arrow, Page Up, Page Down, Home and End keys. A list in any document gets that key behavior, instead of picking rows, when it has the class `scroll`.
+
 ## Strings
 
 Write `[[TXT_NAME]]` in a document for an engine string, using an identifier name that `code/language/language.h` defines, such as `[[TXT_CANCEL]]`. The game substitutes the string as it lays the text out. An unknown name is left as typed, so the mistake shows on screen, and the debug log names it.
@@ -73,7 +78,7 @@ Write `[[TXT_NAME]]` in a document for an engine string, using an identifier nam
 
 These screens are documents:
 
-- the [classic main menu](/systems/developer-mode/#the-main-menu-code-recognizer), the menus under it, and the version screen
+- the [classic main menu](/systems/developer-mode/#the-main-menu-code-recognizer), the menus under it, the version screen and the Credits screen
 - the campaign and multiplayer choosers
 - the options menu, with its sound, display, game control, keyboard and mods screens
 - the skirmish setup, the map chooser and the random map generator
