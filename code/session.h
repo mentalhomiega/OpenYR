@@ -407,6 +407,7 @@ struct GlobalPacketType {
 			int ArtID;
 			int AIID;
 			char Mods[MOD_SIGNATURE_MAX];		// As ModSync writes them.
+			unsigned int Switches;				// PeerCheck::SWITCH_* bits: development switches in force. A build without the field sends none.
 		} PeerCheck;
 	};
 };

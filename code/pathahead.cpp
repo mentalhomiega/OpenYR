@@ -354,6 +354,16 @@ void Path_Ahead_Choose_Rule(void)
 }
 
 
+int Path_Ahead_Override(void)
+{
+	char const * threads = std::getenv("OPENYR_PATH_AHEAD");
+	if (threads == NULL) {
+		return(-1);
+	}
+	return(std::atoi(threads) > 0 ? 1 : 0);
+}
+
+
 bool Path_Ahead_Enabled(void)
 {
 	if (ThreadCount < 0) {

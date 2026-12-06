@@ -30,6 +30,7 @@
 #include "shellmap.h"
 #include "replay.h"
 #include "spawner.h"
+#include "spawnpeers.h"
 #include "statehash.h"
 #include "rulesreload.h"
 
@@ -205,6 +206,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 
@@ -10529,9 +10531,27 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 }
 
 
+// Steps that change this copy of the game, or show what only this copy's player may see, without an
+// event the other copies apply. Another player's script could use them to cheat.
+static bool Changes_This_Copy_Only(std::string_view command)
+{
+	static std::unordered_set<std::string_view> const steps = {
+		"own", "neutral", "spawn", "grantunit", "kill", "killhouse", "killtag", "hurt", "grant", "grantai",
+		"chargeai", "produceai", "credits", "transfer", "cmove", "setlocal", "setglobal", "trigaction",
+		"trigactionline", "tagtype", "reveal", "settile",
+	};
+	return(steps.count(command) != 0);
+}
+
+
 void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
+
+	if (Network_Game() && Changes_This_Copy_Only(step.Command) && !Peers_Harness_Agreed()) {
+		DebugString("AUTOTEST refused %s: it changes this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
+		return;
+	}
 
 	auto const & handlers = Step_Handlers();
 	auto const handler = handlers.find(std::string_view(step.Command));

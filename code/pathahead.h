@@ -25,6 +25,10 @@ void Path_Ahead_Choose_Rule(void);
 // True while paths are made ahead in this game.
 bool Path_Ahead_Enabled(void);
 
+// What the OPENYR_PATH_AHEAD development switch forces on this machine: 1 on, 0 off, -1 not set.
+// The peer check compares it, because it overrides the match's rule.
+int Path_Ahead_Override(void);
+
 // Searches this frame's paths. LogicClass::AI calls it once a frame, before the object loop.
 void Path_Ahead_Frame(void);
 
