@@ -10,7 +10,7 @@
 # does not force a recompile.
 #
 # Expects OPENTS_VERSION_MAJOR, OPENTS_VERSION_MINOR, OPENTS_VERSION_PATCH,
-# OPENTS_VERSION_PRERELEASE, OPENTS_OFFICIAL_BUILD, OPENTS_NIGHTLY, OPENTS_SOURCE_DIR,
+# OPENTS_VERSION_PRERELEASE, OPENTS_OFFICIAL_BUILD, OPENTS_NIGHTLY, OPENTS_BUILD_NAME, OPENTS_SOURCE_DIR,
 # OPENTS_VERSION_HEADER, and OPENTS_STAMP_HEADER to be set.
 
 # The packed form spends one byte on each component, and the save and network stamps are
@@ -241,6 +241,10 @@ set(STAMP_CONTENT
 #define OPENTS_BRANCH            \"${OPENTS_BRANCH}\"
 #define OPENTS_COMMIT_DATE       \"${OPENTS_COMMIT_DATE}\"
 #define OPENTS_COMMIT_DIRTY      ${OPENTS_COMMIT_DIRTY}
+
+/* The release the build is packaged as, and its nightly label. Either is empty when it does not apply. */
+#define OPENTS_BUILD_NAME        \"${OPENTS_BUILD_NAME}\"
+#define OPENTS_NIGHTLY_NAME      \"${OPENTS_NIGHTLY_LABEL}\"
 
 /* The commit and branch as one line, for reports with no room to lay the parts out. */
 #define OPENTS_BUILD_DESCRIPTION \"${OPENTS_BUILD_DESCRIPTION}\"

@@ -15,6 +15,10 @@ option(OPENTS_OFFICIAL_BUILD "Build as an official release of the declared versi
 # its commit time, for example "Nightly 3 after Beta 32, 2026-11-01 17:34".
 option(OPENTS_NIGHTLY "Name the build as a numbered nightly" OFF)
 
+# The release a build is packaged as, such as "beta35.2". The title menu shows it when the game folder
+# has no install record or OPENYR-BUILD.txt that names the build. Leave it empty for a dev build.
+set(OPENTS_BUILD_NAME "" CACHE STRING "Release name baked into the build, such as beta35.2")
+
 option(OPENTS_EXPERIMENTAL_CLANG_CL "Build with clang-cl using the MSVC ABI" OFF)
 
 # Registers the tests that take over the desktop: they raise their own window, set the keyboard
@@ -116,6 +120,7 @@ set(OPENTS_STAMP_ARGS
     "-DOPENTS_VERSION_PRERELEASE=${OPENTS_VERSION_PRERELEASE}"
     "-DOPENTS_OFFICIAL_BUILD=${OPENTS_OFFICIAL_BUILD}"
     "-DOPENTS_NIGHTLY=${OPENTS_NIGHTLY}"
+    "-DOPENTS_BUILD_NAME=${OPENTS_BUILD_NAME}"
     "-DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
     "-DOPENTS_VERSION_HEADER=${OPENTS_VERSION_HEADER}"
     "-DOPENTS_STAMP_HEADER=${OPENTS_STAMP_HEADER}"

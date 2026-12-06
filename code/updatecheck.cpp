@@ -11,6 +11,7 @@
 
 #if defined(_WIN32)
 
+#include "buildname.h"
 #include "cncnet/cncnethttp.h"
 #include "dbgprint.h"
 #include "launcher_core.h"
@@ -48,16 +49,6 @@ bool OfferExperimental = true;
 launcher::UpdateType Update;
 std::string FailureText;
 bool InstalledExperimental = false;
-
-
-std::wstring Game_Folder(void)
-{
-	wchar_t path[MAX_PATH * 2] = {};
-	GetModuleFileNameW(nullptr, path, static_cast<DWORD>(sizeof(path) / sizeof(path[0])));
-	std::wstring const folder = path;
-	std::wstring::size_type const cut = folder.find_last_of(L"\\/");
-	return(cut == std::wstring::npos ? std::wstring() : folder.substr(0, cut));
-}
 
 
 bool Read_File(std::wstring const & path, std::string & bytes)
@@ -120,14 +111,12 @@ void Update_Check_Begin(void)
 	}
 
 	std::wstring const folder = Game_Folder();
-	std::string bytes;
-	std::wstring build;
-	if (!Read_File(folder + L"\\openyr-install.ini", bytes)
-		|| !launcher::Ini_Value(launcher::Utf8_To_Wide(bytes), L"OpenYR", L"Build", build) || build.empty()) {
+	std::wstring const build = Install_Record_Build(folder);
+	if (build.empty()) {
 		return;
 	}
 
-	bytes.clear();
+	std::string bytes;
 	Read_File(folder + L"\\OPENTS.INI", bytes);
 	launcher::ConfigType const config = launcher::Read_Config(launcher::Ansi_To_Wide(bytes));
 	if (!config.Check || config.DataDirectory.empty()) {
