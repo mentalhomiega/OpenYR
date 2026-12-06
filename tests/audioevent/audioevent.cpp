@@ -530,6 +530,26 @@ void Test_Limit(void)
 	rig.Tick(1);
 	Check(!rig.Pool.Is_Valid(fourth) && Playing(rig, third), "interrupt: a newcomer quieter by more than a tenth is refused");
 
+	// A burst like Explosion14 (Limit 5, INTERRUPT): ten equal requests in one service keep five, and a later single request
+	// replaces one copy, so the live count never passes the Limit.
+	AudioEventTypeClass & burst = rig.Type("BURST", 1, SOUND_CONTROL_INTERRUPT);
+	burst.Limit = 5;
+	AudioHandle volley[10];
+	for (int i = 0; i < 10; i++) {
+		volley[i] = rig.Pool.Start(burst, AUDIO_GROUP_SFX, 0.8f, 0.0f);
+	}
+	rig.Tick(1);
+	int kept = 0;
+	for (int i = 0; i < 10; i++) {
+		kept += rig.Pool.Is_Valid(volley[i]) ? 1 : 0;
+	}
+	Check(kept == 5 && rig.Pool.Live_Count(burst) == 5, "interrupt burst: ten requests in one service leave five copies");
+	AudioHandle latecomer = rig.Pool.Start(burst, AUDIO_GROUP_SFX, 0.8f, 0.0f);
+	rig.Tick(1);
+	Check(Playing(rig, latecomer) && rig.Pool.Live_Count(burst) == 5, "interrupt burst: a later request replaces one copy");
+	rig.Pool.Stop_All();
+	rig.Tick(1);
+
 	AudioEventTypeClass & unlimited = rig.Type("ANY", 1);
 	unlimited.Limit = 0;
 	for (int i = 0; i < 6; i++) {
