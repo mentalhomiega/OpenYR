@@ -329,6 +329,10 @@ class HudLayoutClass
 		// changes size. Only for an element the layout places.
 		int Anchor(HudElementId id, bool vertical);
 
+		// Do the modern build tabs stand in a row above the cameo grid, because a column of them would not fit beside the rows?
+		// The grid and everything under it are then lowered by HUD_TAB_ROW_HEIGHT.
+		bool Tabs_Across(void);
+
 		// The settings the layout applies to the element: the player's for the settings the element takes when the input
 		// asks for them, and the defaults otherwise.
 		HudElementSettings Applied_Settings(HudElementId id) const;

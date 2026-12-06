@@ -9731,7 +9731,7 @@ static void Supertab_Step(StepType const &)
 
 
 // tabfit: the modern panel's rows and whether its tabs stand in a column or a row, then each shown tab's rectangle in the panel and whether it
-// lies inside the panel clear of the cameo grid and the scroll arrows, and a total of the tabs that do.
+// lies inside the panel clear of the cameo grid and the scroll arrows, a total of the tabs that do, and whether the grid and the arrows lie inside the panel.
 static void Tabfit_Step(StepType const &)
 {
 	HudLayout const layout = Hud_Layout();
@@ -9750,7 +9750,10 @@ static void Tabfit_Step(StepType const &)
 		shown++;
 		fitting += fits;
 	}
-	DebugString("AUTOTEST   tabfit rows %d layout %s panel %dx%d tabs %d fits %d\n", layout.Rows, layout.TabsAcross ? "row" : "column", panel.Width, panel.Height, shown, fitting);
+	HudLayoutClass document(Hud_Current_Input(true));
+	int const frame_height = document.Docked(HUD_BUILD_PANEL).Height;
+	bool const holds = layout.Grid.Y + layout.Grid.Height <= frame_height && layout.Arrows.Y + layout.Arrows.Height <= frame_height;
+	DebugString("AUTOTEST   tabfit rows %d layout %s panel %dx%d tabs %d fits %d grid and arrows inside %d\n", layout.Rows, layout.TabsAcross ? "row" : "column", panel.Width, panel.Height, shown, fitting, (int)holds);
 }
 
 
