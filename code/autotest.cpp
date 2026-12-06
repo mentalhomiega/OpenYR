@@ -207,7 +207,6 @@
 #include <unordered_map>
 #include <vector>
 
-extern int VoxelNormalTableEntryCount[];
 
 // Where the pointer rests, in window pixels.
 static int Pointer_X = 200;
@@ -3676,6 +3675,7 @@ static void Crush_Check_Step(StepType const & step)
 //   presentdigest logs a PRESENT_DIGEST line at each present that reaches the presenter.
 //   gpureplay records each object pass of the map view and logs how far a replay of the record is from it.
 //   gpucheck draws each object pass of the map view on the GPU too and logs how far it is from the map view.
+//   drawkeycheck compares each object's draw in a recorded pass with its draw in the pass before; switching it off logs the counts.
 //   drawprobe counts the call stacks that lock the map view in its foreground pass; switching it off logs them.
 static void Draw_Check_Step(StepType const & step, void (*setter)(bool))
 {
@@ -9065,6 +9065,8 @@ static unsigned int const Capture_Timeout = 10000;
 
 // The time the hold of a gpubatchcheck step began, in milliseconds, or zero while none holds the script.
 static unsigned int BatchCheckStarted = 0;
+// Says whether the check that holds the script still waits for a pass.
+static bool (*BatchCheckPending)(void) = NULL;
 
 
 // gpubatchcheck: holds the script while the GPU draws the scene as it stands twice, the second time with every voxel
@@ -9074,6 +9076,19 @@ static void Gpubatchcheck_Step(StepType const & step)
 	DebugString("AUTOTEST %s\n", step.Command.c_str());
 	GpuMap_Check_Batching();
 	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+	BatchCheckPending = GpuMap_Batch_Check_Pending;
+}
+
+
+// keptdrawcheck: holds the script while the GPU draws the scene as it stands three times, the second time with the
+// object draws kept from the first (GpuKeptDraws), and logs one GPU_KEPT line with what differs between the second
+// and the third.
+static void Keptdrawcheck_Step(StepType const & step)
+{
+	DebugString("AUTOTEST %s\n", step.Command.c_str());
+	GpuDraw_Check_Kept_Draws();
+	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+	BatchCheckPending = GpuDraw_Kept_Check_Pending;
 }
 
 
@@ -10011,12 +10026,14 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"tilecells", Tilecells_Step},
 		{"gpureplay", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Replay_Check);}},
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
+		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
 		{"gpubatchcheck", Gpubatchcheck_Step},
+		{"keptdrawcheck", Keptdrawcheck_Step},
 		{"drawprobe", [](StepType const & step) {Draw_Check_Step(step, Video_Set_Draw_Probe);}},
 		{"shield", Shield_Step},
 		{"bridge", Bridge_Cell_Step},
@@ -10790,10 +10807,10 @@ T * First_Followed(DynamicVectorClass<T *> & list)
 bool AutoTest_Capture_Hold(void)
 {
 	if (Active && BatchCheckStarted != 0) {
-		if (!GpuMap_Batch_Check_Pending()) {
+		if (!BatchCheckPending()) {
 			BatchCheckStarted = 0;
 		} else if (timeGetTime() - BatchCheckStarted > Capture_Timeout) {
-			DebugString("AUTOTEST gpubatchcheck FAILED the GPU drew no two passes in %u ms\n", Capture_Timeout);
+			DebugString("AUTOTEST %s FAILED the GPU drew too few passes in %u ms\n", BatchCheckPending == GpuMap_Batch_Check_Pending ? "gpubatchcheck" : "keptdrawcheck", Capture_Timeout);
 			BatchCheckStarted = 0;
 		} else {
 			// Each turn records the same scene as a new pass, since no game frame runs.

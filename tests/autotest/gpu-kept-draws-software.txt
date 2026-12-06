@@ -1,0 +1,61 @@
+; Checks GpuKeptDraws (docs/GPU_MAP.md, Draw keys) with the software voxel renderer (GpuVoxels=no), on the scene of gpu-kept-draws.txt. A kept draw can differ
+; from the draw made afresh in form, where the first shows a picture it rendered and the second the cached copy of it, so the proof is the replayed picture.
+; Expected: every GPU_KEPT line has "kept draws" above 0, click entries "differing 0" and "pixels differing 0 control 0".
+; Run: scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/gpu-kept-draws-software.txt -Map XMP08T2.MAP -AIPlayers 0 -Width 800 -Height 600 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=no`nGpuVoxelScale=1`nHDRHighlights=Classic" -Filter "GPU_KEPT|keptdrawcheck FAILED|Exception|: quit" -Uncapped
+1 view 39 37
+2 reveal
+4 grantunit E1 30 28
+4 grantunit E1 31 28
+4 grantunit E1 32 28
+4 grantunit E1 33 28
+4 grantunit E1 34 28
+4 grantunit E1 35 28
+4 grantunit E1 36 28
+4 grantunit E1 37 28
+4 grantunit E1 38 28
+4 grantunit E1 39 28
+4 grantunit E1 30 29
+4 grantunit E1 31 29
+4 grantunit E1 32 29
+4 grantunit E1 33 29
+4 grantunit E1 34 29
+4 grantunit E1 35 29
+4 grantunit E1 36 29
+4 grantunit E1 37 29
+4 grantunit E1 38 29
+4 grantunit E1 39 29
+4 grantunit MTNK 30 31
+4 grantunit MTNK 32 31
+4 grantunit MTNK 34 31
+4 grantunit MTNK 36 31
+4 grantunit MTNK 38 31
+4 grantunit MTNK 40 31
+4 grantunit MTNK 30 33
+4 grantunit MTNK 32 33
+4 grantunit MTNK 34 33
+4 grantunit MTNK 36 33
+4 grantunit MTNK 38 33
+4 grantunit MTNK 40 33
+4 grantunit HTNK 30 36
+4 grantunit HTNK 32 36
+4 grantunit HTNK 34 36
+4 grantunit HTNK 36 36
+4 grantunit HTNK 38 36
+4 grantunit HTNK 40 36
+4 grantunit HARV 34 39
+4 grantunit HARV 38 39
+4 grantunit DOG 36 41
+4 grantunit FV 40 41
+12 zoom 0.5
+14 view 39 37
+40 face 40 30 30
+40 face 150 39 37
+40 face 200 34 33
+45 keptdrawcheck
+60 keptdrawcheck
+90 keptdrawcheck
+150 keptdrawcheck
+300 keptdrawcheck
+600 keptdrawcheck
+900 keptdrawcheck
+901 quit

@@ -350,7 +350,7 @@ static bool Holder_Cannot_Name(RTTIType holder, RTTIType removed, bool intercept
 }
 
 
-static size_t Skipped_Holder_Size(AbstractClass const * holder)
+size_t Skipped_Holder_Size(AbstractClass const * holder)
 {
 	switch ((RTTIType)holder->RTTI) {
 		case RTTI_UNIT: return(sizeof(UnitClass));
