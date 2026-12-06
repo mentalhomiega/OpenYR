@@ -24,6 +24,7 @@ opents_add_test(UIShell
         ui/screens/colorpick/uicolorpickview.cpp
         rgb.cpp
         ui/rml/rmlfont.cpp
+        ui/rml/rmlfontfallback.cpp
         ui/rml/rmlfontfon.cpp
         ui/rml/rmlfontsheet.cpp
         ui/rml/rmlimage.cpp

@@ -9,6 +9,7 @@
 
 #include "ui/uishell.h"
 
+#include "ui/rml/rmlfontfallback.h"
 #include "ui/rml/rmlfontfon.h"
 #include "ui/rml/rmlimage.h"
 #include "ui/rml/rmlkeys.h"
@@ -52,6 +53,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -7246,6 +7248,78 @@ void Test_Effects_Documents(Rml::Context & context, RecordingRenderInterfaceClas
 }
 
 
+// The width of each character of text in the shipped face, summed per character. A character the
+// face lacks is drawn as the replacement glyph, so it has the replacement's width.
+static bool Characters_All_Drawn(Rml::FontEngineInterface & engine, Rml::FontFaceHandle handle, char const * const * characters, int count)
+{
+	Rml::String language;
+	Rml::TextShapingContext shaping{language};
+	int replacement = engine.GetStringWidth(handle, "\xEF\xBF\xBD", shaping);
+
+	for (int index = 0; index < count; index++) {
+		int width = engine.GetStringWidth(handle, Rml::StringView(characters[index]), shaping);
+		if (width <= 0 || width == replacement) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+void Test_Fallback_Fonts(void)
+{
+	std::filesystem::path directory(OPENTS_UI_DIR);
+	std::filesystem::current_path(directory);
+
+	RecordingRenderInterfaceClass render;
+	CountingSystemInterfaceClass system;
+	Rml::SetRenderInterface(&render);
+	Rml::SetSystemInterface(&system);
+	Check(Rml::Initialise(), "RmlUi initialises for the fallback font test");
+
+	Check(Rml::LoadFontFace((directory / "Arimo.ttf").string(), "fullfnt", Rml::Style::FontStyle::Normal), "the shipped face answers for the family");
+
+	static char const * const chinese[] = {"\xE4\xBD\xA0", "\xE5\xA5\xBD", "\xE4\xB8\x96", "\xE7\x95\x8C"};
+	static char const * const cyrillic[] = {"\xD0\x9F", "\xD1\x80", "\xD0\xB8", "\xD0\xB2", "\xD0\xB5", "\xD1\x82"};
+	static char const * const greek[] = {"\xCE\xA9", "\xCE\xB1", "\xCE\xB2"};
+
+	Rml::FontEngineInterface * engine = Rml::GetFontEngineInterface();
+	Rml::FontFaceHandle handle = engine->GetFontFaceHandle("fullfnt", Rml::Style::FontStyle::Normal, Rml::Style::FontWeight::Normal, 16);
+	Check(handle != 0, "the shipped face has a handle at 16 pixels");
+
+	bool shippedhasreplacement = engine->GetStringWidth(handle, "\xEF\xBF\xBD", Rml::TextShapingContext{Rml::String()}) > 0;
+	Check(shippedhasreplacement, "the shipped face draws the replacement glyph, so a missing character can be told apart");
+	Check(Characters_All_Drawn(*engine, handle, cyrillic, 6), "Cyrillic is drawn by the shipped face");
+	Check(Characters_All_Drawn(*engine, handle, greek, 3), "Greek is drawn by the shipped face");
+
+	Check(!Characters_All_Drawn(*engine, handle, chinese, 4), "Chinese is missing from the shipped face alone");
+
+	char const * windows = std::getenv("WINDIR");
+	std::vector<std::vector<unsigned char>> data;
+	std::vector<UILoadedFallback> loaded = UI_Load_Fallback_Fonts([windows](char const * name) {
+		std::filesystem::path path = std::filesystem::path(windows != nullptr ? windows : "") / "Fonts" / name;
+		return(windows != nullptr && std::filesystem::exists(path) ? path.string() : std::string());
+	}, data);
+
+	bool haschinese = false;
+	for (UILoadedFallback const & face : loaded) {
+		std::printf("  fallback %s (%s)\n", face.File, face.Script);
+		haschinese = haschinese || std::strcmp(face.Script, "Chinese") == 0;
+	}
+
+	if (haschinese) {
+		handle = engine->GetFontFaceHandle("fullfnt", Rml::Style::FontStyle::Normal, Rml::Style::FontWeight::Normal, 16);
+		Check(Characters_All_Drawn(*engine, handle, chinese, 4), "Chinese is drawn once a Chinese fallback face is loaded");
+		Check(Characters_All_Drawn(*engine, handle, cyrillic, 6), "Cyrillic is still drawn after the fallback faces load");
+	} else {
+		std::printf("  no Chinese system font on this machine, so the fallback check was skipped\n");
+	}
+
+	Rml::Shutdown();
+}
+
+
+
 void Test_Documents(void)
 {
 	std::filesystem::path directory(OPENTS_UI_DIR);
@@ -8766,6 +8840,7 @@ int main(void)
 	Test_Restate_Presenter();
 	Test_Strings();
 	Test_Documents();
+	Test_Fallback_Fonts();
 	Test_Shell();
 
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");

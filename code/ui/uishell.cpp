@@ -13,6 +13,7 @@
 #include "strutil.h"
 #include "ui/dev/uidev.h"
 #include "ui/rml/rmlfont.h"
+#include "ui/rml/rmlfontfallback.h"
 #include "ui/rml/rmlkeys.h"
 #include "ui/rml/rmlrender.h"
 #include "ui/rml/rmlsystem.h"
@@ -569,6 +570,11 @@ void UIShellClass::Register_Fonts(void)
 	UI_Add_Shipped_Weights(UI_PRINT_FONT_FAMILY);
 
 	UI_Add_Shipped_Weights(UI_SHEET_FONT_FAMILY);
+
+	FallbackFontData.clear();
+	for (UILoadedFallback const & face : UI_Load_Fallback_Fonts([this](char const * name) { return(Host.System_Font_Path(name)); }, FallbackFontData)) {
+		Log("UI: %s answers for missing %s glyphs\n", face.File, face.Script);
+	}
 }
 
 
