@@ -6909,42 +6909,13 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	Read the raw data.
 					*/
-					int strength = MapParse::Next_Int();
-
-					Cell cell;
+					int strength;
 					Coord coord;
-					if (NewINIFormat >= 4) {
-						unsigned short x = MapParse::Next_Int();
-						unsigned short y = MapParse::Next_Int();
-						cell = Cell(x,y);
-					} else {
-						int c = MapParse::Next_Int();
-						cell = Cell(c);
-					}
+					Dir256 dir;
+					MissionType mission;
+					Read_Placed_Foot_Fields(unit, strength, coord, dir, mission);
 
-					coord = cell;
-
-					Dir256 dir = (Dir256)MapParse::Next_Int();
-					MissionType mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
-
-					TagTypeClass * tp = TagTypeClass::From_Name(strtok(NULL,","));
-					if (tp != NULL) {
-						TagClass * tt = Find_Or_Make(tp);
-						if (tt != NULL) {
-							unit->Attach_Tag(tt);
-						}
-					}
-
-					char * token = strtok(NULL, ",");
-					if (token != NULL) {
-						unit->Veterancy.From_Integer(atoi(token));
-					}
-
-					token = strtok(NULL, ",");
-					if (token != NULL) {
-						unit->Group = atoi(token);
-					}
-
+					char * token;
 					token = strtok(NULL, ",");
 					if (token != NULL) {
 						unit->IsOnBridge = atoi(token) != 0;

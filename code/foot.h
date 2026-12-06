@@ -770,6 +770,10 @@ inline FootClass const * AbstractClass::As_FootClass(void) const
 
 extern DynamicVectorClass<FootClass *> Feet;
 
+// Reads the fields a placed unit or aircraft line starts with, after its house and type name:
+// strength, cell, facing, mission, tag, veterancy and group. The caller reads what follows.
+void Read_Placed_Foot_Fields(FootClass * foot, int & strength, Coord & coord, Dir256 & dir, MissionType & mission);
+
 // Starts the planned orders of every unit of the house (the PLAN_COMMIT event).
 void Planned_Orders_Commit(HouseClass const * house);
 
