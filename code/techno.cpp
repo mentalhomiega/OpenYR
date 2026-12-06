@@ -9905,12 +9905,6 @@ void TechnoClass::Techno_Blit_Voxel(StaticBufferClass::Entry const & entry, Poin
 void TechnoClass::Calculate_Sinking_Offset(short height, int y) const
 {
 	SinkingYOffset = TacticalMap->TacPixelY + height + y - 10;
-
-	// An object first drawn after it has sunk some way, as after a load, is cut off near the row it left the surface at.
-	if (HeightAGL < 0) {
-		SinkingYOffset -= Tactical::Z_Lepton_To_Pixel(-HeightAGL);
-	}
-
 	FacingType dir = PrimaryFacing.Current().As_Dir8();
 	if (dir == FACING_N || dir == FACING_W) {
 		SinkingYOffset -= 8;
@@ -12979,6 +12973,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPermaDisguiseRemoved);
 	stream.Serialize(TargetingLaserTimer);
 	stream.Serialize(SoundRandomSeed);
+	// Drawing sets the waterline row, so it is the player's view and no part of the game state.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(SinkingYOffset);
+	}
 	stream.Serialize(IsSinking);
 	stream.Serialize(IsNeedingRescue);
 	stream.Serialize(IsUseless);

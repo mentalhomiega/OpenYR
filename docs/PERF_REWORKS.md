@@ -199,7 +199,7 @@ The stages, each mergeable alone:
 
 1. **Pure draws.** Done for the game state (2026-12-06): the draw purity check below finds no value of the game
    state that a draw changes. Drawing still writes the redraw notes it keeps inside game objects, which are no
-   longer saved or hashed; stage 2 moves them into the render items.
+   longer saved or hashed, and the waterline row of a sinking object; stage 2 moves them into the render items.
 2. **Render items on one thread**, class by class, starting with the four kinds the kept draws cover (soldiers,
    vehicles, animations, animating terrain). A check draws from the object and from the item and compares the
    recorded blits, as the draw key check does. Two passes whose items are equal give the same draw, so a draw can be
@@ -238,7 +238,7 @@ What the check found drawing to write, and what we did:
 
 | Value | Written by | Now |
 | --- | --- | --- |
-| `TechnoClass::SinkingYOffset`, the waterline row of a sinking object | `Calculate_Sinking_Offset`, at the first draw of the sinking object | Draw-only and not saved. A first draw that comes late, as after a load, takes off the height already sunk; the row then lies a few pixels lower than the first one, since it is measured from the tilted hull's picture (15 pixels in `tests/autotest/sinking-row-load.txt`). |
+| `TechnoClass::SinkingYOffset`, the waterline row of a sinking object | `Calculate_Sinking_Offset`, at the first draw of the sinking object | Still saved, so a ship saved while sinking loads with the same waterline (`tests/autotest/sinking-row-load.txt`), and left out of the snapshot as part of the player's view. The row comes from the height of the ship's picture at its first sinking draw; stage 2 must work it out outside the draw before the thread of stage 4. |
 | `TunnelLocomotionClass::IsUnderground` | `Z_Adjust`, when a draw saw the dig-in 40% done | Set by `Process_Digging_In` in the game frame. Nothing reads it. |
 | `ObjectClass::IsToDisplay`, the redraw flag | Every `Render` clears it | Not saved, and out of the single-player sync checksum. |
 | `BuildingClass::LastRenderRect`, `LastRenderCoord`, `LastRenderOffset` and `BuildingTypeClass::DrawRect` | `Get_Render_Rect` and `Get_Draw_Rect` keep their last answer | Not saved. |

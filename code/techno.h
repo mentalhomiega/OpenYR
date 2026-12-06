@@ -626,8 +626,9 @@ class TechnoClass :	public RadioClass,
 		/*
 		 * This is the screen row below which a sinking object is clipped away, recalculated as
 		 * it is drawn. Cutting the image off rather than shrinking it is what makes the object
-		 * appear to slide beneath the surface. Only drawing reads and writes it, so it is in neither
-		 * the sync checksum nor a saved game; 0 means the object has not been drawn sinking yet.
+		 * appear to slide beneath the surface. Only drawing reads and writes it, so it is left out of the
+		 * sync checksum and of game state snapshots; a save keeps it so that a load shows the same
+		 * waterline. 0 means the object has not been drawn sinking yet.
 		 */
 		mutable short SinkingYOffset;
 
