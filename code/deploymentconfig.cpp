@@ -70,6 +70,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	CachePrefixes = ini.Get_String("Archives", "CachePrefix", CachePrefixes.c_str());
 	ThemeArchive = ini.Get_String("Archives", "Theme", ThemeArchive.c_str());
 	FollowMenuButtons = ini.Get_Bool("Menu", "FollowMenuButtons", FollowMenuButtons);
+	if (ini.Is_Present("Display", "OriginalGameFont")) {
+		OriginalGameFont = ini.Get_Bool("Display", "OriginalGameFont", true);
+	}
 }
 
 
