@@ -335,7 +335,7 @@ void TunnelLocomotionClass::Process_Aborting(void)
 {
 	if (DigTimer.Progress() >= 1.0) {
 		State = STATE_IDLE;
-		LinkedTo->NavCom = NULL;
+		Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 	}
 }
 
@@ -465,7 +465,7 @@ void TunnelLocomotionClass::Process_Emerging(void)
 		if (LinkedTo != NULL && LinkedTo->IsActive && !LinkedTo->IsInLimbo && !LinkedTo->IsFalling) {
 			Stop_Moving();
 			State = STATE_IDLE;
-			LinkedTo->NavCom = NULL;
+			Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 		}
 	}
 }

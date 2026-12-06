@@ -220,7 +220,7 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 	// soldier, such as the Rocketeer, goes to a free spot of a nearby cell as other soldiers do (JumpjetLocomotionClass::Move_To, 0x54B415).
 	if (to != COORD_NONE && LinkedTo->RTTI == RTTI_UNIT && LinkedTo->TClass->IsBalloonHover && Map.In_Radar(to.As_Cell())) {
 		HeadToCoord = Map[to.As_Cell()].Center_Coord();
-		LinkedTo->NavCom = &Map[HeadToCoord];
+		Set_Ref(LinkedTo, LinkedTo->NavCom, &Map[HeadToCoord]);
 		IsMoving = true;
 		if (CurrentState == DESCENDING) {
 			CurrentState = ASCENDING;
@@ -243,7 +243,7 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 			// this for vehicles too, where it also keeps the head-to point; that part is not ported.
 			bool const entering = LinkedTo->MissionQueue == MISSION_ENTER || LinkedTo->Get_Mission() == MISSION_ENTER;
 			if (LinkedTo->RTTI != RTTI_INFANTRY || !entering) {
-				LinkedTo->NavCom = &Map[HeadToCoord];
+				Set_Ref(LinkedTo, LinkedTo->NavCom, &Map[HeadToCoord]);
 			}
 			IsMoving = true;
 			if (CurrentState == DESCENDING) {
@@ -542,7 +542,7 @@ std::unique_ptr<ILocomotion> JumpjetLocomotionClass::End_Piggyback(void)
 	if (Piggybacker.Has_Locomotor()) {
 		LinkedTo->IsAttackedByLocomotor = false;
 		LinkedTo->IsLetGoByLocomotor = false;
-		LinkedTo->LetGoBy = NULL;
+		Set_Ref(LinkedTo, LinkedTo->LetGoBy, NULL);
 		LinkedTo->LetGoByHouse = NULL;
 	}
 	return(Piggybacker.End());

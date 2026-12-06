@@ -55,9 +55,9 @@ TemporalClass * TemporalClass::Of(TechnoClass * owner)
 
 void TemporalClass::Clear(void)
 {
-	Target = nullptr;
-	Next = nullptr;
-	Prev = nullptr;
+	Set_Ref(Owner, Target, nullptr);
+	Set_Ref(Owner, Next, nullptr);
+	Set_Ref(Owner, Prev, nullptr);
 }
 
 
@@ -109,10 +109,10 @@ void TemporalClass::Fire(TechnoClass * target)
 		return;
 	}
 
-	Target = target;
+	Set_Ref(Owner, Target, target);
 	TemporalClass * head = Of(target->WarpedBy);
 	if (head == nullptr) {
-		target->WarpedBy = Owner;
+		Set_Ref(target, target->WarpedBy, Owner);
 		WarpRemaining = target->TClass->MaxStrength * 10;
 
 		// Temporal.HealthFactor (Ares) takes that share of the warp from the health the target has already lost.
@@ -131,11 +131,11 @@ void TemporalClass::Fire(TechnoClass * target)
 			}
 		}
 	} else {
-		Next = head->Owner;
-		Prev = head->Prev;
-		head->Prev = Owner;
+		Set_Ref(Owner, Next, head->Owner);
+		Set_Ref(Owner, Prev, head->Prev);
+		Set_Ref(head->Owner, head->Prev, Owner);
 		if (Of(Prev) != nullptr) {
-			Of(Prev)->Next = Owner;
+			Set_Ref(Prev, Of(Prev)->Next, Owner);
 		}
 	}
 
@@ -205,12 +205,12 @@ void TemporalClass::Update(void)
 	// An Abductor.Temporal weapon takes the target aboard when the warp finishes. A target it cannot take is erased as usual.
 	WeaponTypeClass const * weapon = Owner->Weapon_Against(nullptr);
 	if (weapon != nullptr && weapon->IsAbductor && weapon->IsAbductTemporal) {
-		target->WarpedBy = nullptr;
+		Set_Ref(target, target->WarpedBy, nullptr);
 		target->IsBeingWarpedOut = false;
 		if (Owner->Abduct(target, weapon)) {
 			return;
 		}
-		target->WarpedBy = Owner;
+		Set_Ref(target, target->WarpedBy, Owner);
 		target->IsBeingWarpedOut = true;
 	}
 
@@ -221,6 +221,7 @@ void TemporalClass::Update(void)
 		BuildingClass * building = static_cast<BuildingClass *>(target);
 		while (building->Occupants.Count() > 0) {
 			InfantryClass * occupant = building->Occupants[0];
+			Referrer_Removed(building, occupant);
 			building->Occupants.Delete_Index(0);
 			occupant->Record_The_Kill(nullptr);
 			occupant->Delete_Me();
@@ -249,23 +250,32 @@ void TemporalClass::Let_Go(void)
 	if (next == nullptr) {
 		if (prev != nullptr) {
 			if (Target != nullptr) {
-				Target->WarpedBy = Prev;
+				Set_Ref(Target, Target->WarpedBy, Prev);
 			}
-			prev->Next = nullptr;
+			Set_Ref(prev->Owner, prev->Next, nullptr);
 			prev->WarpRemaining = WarpRemaining;
 		} else if (Target != nullptr) {
-			Target->WarpedBy = nullptr;
+			Set_Ref(Target, Target->WarpedBy, nullptr);
 			Target->IsBeingWarpedOut = false;
 			Flag_Building_Recalc(Target);
 			Target->Mark(MARK_CHANGE);
 		}
 	} else if (prev == nullptr) {
-		next->Prev = nullptr;
+		Set_Ref(next->Owner, next->Prev, nullptr);
 	} else {
-		prev->Next = Next;
-		next->Prev = Prev;
+		Set_Ref(prev->Owner, prev->Next, Next);
+		Set_Ref(next->Owner, next->Prev, Prev);
 	}
 	Clear();
+}
+
+
+void TemporalClass::Set_Owner(TechnoClass * owner)
+{
+	for (TechnoClass * pointee : {Target, Next, Prev}) {
+		Referrer_Moved(Owner, owner, pointee);
+	}
+	Owner = owner;
 }
 
 
@@ -275,10 +285,10 @@ void TemporalClass::Detach(AbstractClass const * target)
 		Clear();
 	}
 	if (target == Next) {
-		Next = nullptr;
+		Set_Ref(Owner, Next, nullptr);
 	}
 	if (target == Prev) {
-		Prev = nullptr;
+		Set_Ref(Owner, Prev, nullptr);
 	}
 	if (target == Owner) {
 		Owner = nullptr;

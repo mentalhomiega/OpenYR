@@ -1739,7 +1739,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 					if (warning != NULL) {
 						AnimClass * marker = new AnimClass(warning, target.As_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 						marker->OwnerHouse = (HousesType)House->HeapID;
-						marker->AttachedBullet = bullet;
+						Set_Ref(marker, marker->AttachedBullet, bullet);
 						bullet->IsNamedByAnim = true;
 					}
 

@@ -28,6 +28,8 @@ class TemporalClass
 		void Update(void);
 		void Let_Go(void);
 		void Detach(AbstractClass const * target);
+		// Makes another object the user of this temporal, as when a gunner boards or leaves a vehicle.
+		void Set_Owner(TechnoClass * owner);
 		void Serialize(SaveStreamClass & stream);
 
 		TechnoClass * Owner;

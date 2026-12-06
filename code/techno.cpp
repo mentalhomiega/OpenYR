@@ -424,6 +424,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsDeactivated(false),
 	LimpetType()
 {
+	Cargo.Holder = this;
 	if (house != NULL) {
 		ActLike = house->ActLike;
 	}
@@ -432,7 +433,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	HousePtrTracker.Add(this);
 
 	for (int i = 0; i < ARRAY_SIZE(ParticleSystems); i++) {
-		ParticleSystems[i] = NULL;
+		Set_Ref(this, ParticleSystems[i], NULL);
 	}
 	SoundRandomSeed = Scen->RandomNumber();
 }
@@ -2182,7 +2183,7 @@ bool TechnoClass::Limbo(void)
 bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 {
 	IsInOpenToppedTransport = false;
-	Transporter = NULL;
+	Set_Ref(this, Transporter, NULL);
 
 	if (BASECLASS::Unlimbo(coord, dir)) {
 
@@ -3120,6 +3121,7 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
 			TechnoClass * candidate = const_cast<TechnoClass *>(object);
 			if (std::none_of(ThreatCandidates.begin(), ThreatCandidates.end(), [candidate](std::pair<TechnoClass *, int> const & entry) { return(entry.first == candidate); })) {
 				ThreatCandidates.emplace_back(candidate, value);
+				Referrer_Added(this, candidate);
 			}
 		}
 		return(true);
@@ -3359,6 +3361,9 @@ AbstractClass * TechnoClass::Greatest_Threat(ThreatType method, Coord const & co
 	// A DistributedFire object keeps every target the scan accepts (TechnoClass::GreatestThreat, 0x6F8F80).
 	IsCollectingThreats = TClass->IsDistributedFire;
 	if (IsCollectingThreats) {
+		for (auto const & entry : ThreatCandidates) {
+			Referrer_Removed(this, entry.first);
+		}
 		ThreatCandidates.clear();
 	}
 	AbstractClass * result = Greatest_Threat_Scan(method, coord, onlyenemy);
@@ -3842,7 +3847,7 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 			}
 		}
 		Mark_Airstrike_Target(target);
-		AirstrikeTarget = target->As_TechnoClass();
+		Set_Ref(this, AirstrikeTarget, target->As_TechnoClass());
 		return;
 	}
 	if (type != NULL && count > 0 && target->As_ObjectClass() != NULL && Is_Airstrike_Recharging_For(target)) {
@@ -3857,11 +3862,12 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 				break;
 			}
 			AirstrikePlanes.push_back(plane);
+			Referrer_Added(this, plane);
 			AirstrikesExist = true;
 		}
 		if (!AirstrikePlanes.empty()) {
 			Mark_Airstrike_Target(target);
-			AirstrikeTarget = target->As_TechnoClass();
+			Set_Ref(this, AirstrikeTarget, target->As_TechnoClass());
 		}
 		// The recharge starts when the last plane of this strike leaves (Retire_Airstrike_Planes), not at the call.
 		if (House->Is_Player_Control()) {
@@ -3889,7 +3895,13 @@ void TechnoClass::Retire_Airstrike_Planes(void)
 {
 	if (AirstrikePlanes.empty()) return;
 
-	std::erase_if(AirstrikePlanes, [](AircraftClass * plane) { return plane == NULL || plane->IsInLimbo; });
+	std::erase_if(AirstrikePlanes, [this](AircraftClass * plane) {
+		bool const gone = plane == NULL || plane->IsInLimbo;
+		if (gone) {
+			Referrer_Removed(this, plane);
+		}
+		return(gone);
+	});
 	if (AirstrikePlanes.empty()) {
 		Start_Airstrike_Recharge();
 	}
@@ -3908,7 +3920,7 @@ void TechnoClass::Retire_Airstrike_Planes(void)
 /// <param name="owner_lost">Is the designator itself leaving the game?</param>
 void TechnoClass::Abort_Airstrike(bool owner_lost)
 {
-	AirstrikeTarget = NULL;
+	Set_Ref(this, AirstrikeTarget, NULL);
 	if (AirstrikePlanes.empty()) return;
 
 	// The designator's VoiceAirstrikeAbort comes first, then the aircraft type's (Ares); an empty one plays nothing.
@@ -3936,6 +3948,7 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 	Clear_Airstrike_Designation();
 	// The planes stay listed until each leaves (0x41DC80), which starts the recharge. A lost designator drops them all and has no recharge to run.
 	if (owner_lost) {
+		Referrers_Removed(this, AirstrikePlanes);
 		AirstrikePlanes.clear();
 	}
 }
@@ -4033,11 +4046,11 @@ void TechnoClass::Mark_Airstrike_Target(AbstractClass * target)
 	Clear_Airstrike_Designation();
 	if (structure == NULL || structure->RTTI != RTTI_BUILDING) return;
 
-	structure->AirstrikeMarkedBy = this;
+	Set_Ref(structure, structure->AirstrikeMarkedBy, this);
 	structure->AirstrikeMarkTimer = 100000;
 	structure->AirstrikeTintStage = 0;
 	structure->Mark(MARK_CHANGE);
-	AirstrikeMarkedTarget = structure;
+	Set_Ref(this, AirstrikeMarkedTarget, structure);
 	AUTOTEST_LOG("airstrike mark %s by %s color %d of %d\n", structure->TClass->Name(), TClass->Name(), Rule->LaserTargetColor, (int)Rule->ColorAdd.size());
 }
 
@@ -4053,19 +4066,19 @@ void TechnoClass::Clear_Airstrike_Designation(void)
 	TechnoClass * structure = AirstrikeMarkedTarget;
 	if (structure == NULL) return;
 
-	AirstrikeMarkedTarget = NULL;
+	Set_Ref(this, AirstrikeMarkedTarget, NULL);
 	if (ObjectTeardown::Is_Active()) {
 		if (structure->AirstrikeMarkedBy == this) {
-			structure->AirstrikeMarkedBy = NULL;
+			Set_Ref(structure, structure->AirstrikeMarkedBy, NULL);
 		}
 		return;
 	}
 	if (structure->AirstrikeMarkedBy == this) {
-		structure->AirstrikeMarkedBy = NULL;
+		Set_Ref(structure, structure->AirstrikeMarkedBy, NULL);
 		for (int index = 0; index < Technos.Count(); index++) {
 			TechnoClass * other = Technos[index];
 			if (other != this && other->AirstrikeMarkedTarget == structure) {
-				structure->AirstrikeMarkedBy = other;
+				Set_Ref(structure, structure->AirstrikeMarkedBy, other);
 			}
 		}
 		if (structure->AirstrikeMarkedBy == NULL) {
@@ -4359,7 +4372,7 @@ void TechnoClass::AI(void)
 		Cargo.For_Each_Attached([this](FootClass * passenger) {
 			if (!passenger->IsInOpenToppedTransport) {
 				passenger->IsInOpenToppedTransport = true;
-				passenger->Transporter = this;
+				Set_Ref(passenger, passenger->Transporter, this);
 				passenger->Assign_Target(NULL);
 				passenger->Assign_Destination(NULL);
 				passenger->Assign_Mission(MISSION_GUARD);
@@ -4662,7 +4675,7 @@ void TechnoClass::AI(void)
 		if (ParticleSystems[ATTACHED_PARTICLE_SPARK] == NULL && sparks.Count() > 0) {
 			double probability = HealthRatio < Rule->ConditionRed ? Rule->ConditionRedSparkingProbability : Rule->ConditionYellowSparkingProbability;
 			if (Random_Double(0.0, 1.0) < probability) {
-				ParticleSystems[ATTACHED_PARTICLE_SPARK] = new ParticleSystemClass(sparks[Random_Pick(0, sparks.Count() - 1)], Center_Coord() + TClass->Particle_System_Offset(), NULL, this);
+				Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_SPARK], new ParticleSystemClass(sparks[Random_Pick(0, sparks.Count() - 1)], Center_Coord() + TClass->Particle_System_Offset(), NULL, this));
 			}
 		}
 	}
@@ -5484,7 +5497,7 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	/*
 	**	Set the unit's targeting computer.
 	*/
-	TarCom = target;
+	Set_Ref(this, TarCom, target);
 
 	// Losing the target cancels a queued spawn target (TechnoClass::SetTarget, 0x6FCDB0).
 	if (target == NULL && SpawnManager) {
@@ -5521,7 +5534,7 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	if (ParticleSystems[ATTACHED_PARTICLE_FIRE]) {
 		if (!In_Range(target)) {
 			ParticleSystems[ATTACHED_PARTICLE_FIRE]->Delete_Me();
-			ParticleSystems[ATTACHED_PARTICLE_FIRE] = NULL;
+			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_FIRE], NULL);
 		}
 	}
 }
@@ -6197,12 +6210,12 @@ void TechnoClass::Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord
 void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass const * weapon, int which, Coord const & fire_coord, Coord const & target_coord)
 {
 	if (weapon->IsSonic) {
-		Wave = new WaveClass(fire_coord, target_coord, this, WAVE_SONIC, target, weapon);
+		Set_Ref(this, Wave, new WaveClass(fire_coord, target_coord, this, WAVE_SONIC, target, weapon));
 	}
 
 	// A magnetron beam is drawn while none is showing, when the weapon is no laser, bolt or radiation weapon. A cell target is enough (TechnoClass::Fire, 0x6FDD50).
 	if (weapon->IsMagBeam && !weapon->IsLaser && !weapon->IsElectricBolt && !weapon->IsRadBeam && !weapon->IsRadEruption && Wave == NULL) {
-		Wave = new WaveClass(fire_coord, target_coord, this, WAVE_MAGNETRON, target, weapon);
+		Set_Ref(this, Wave, new WaveClass(fire_coord, target_coord, this, WAVE_MAGNETRON, target, weapon));
 	}
 
 	// A laser wave (Ares Wave.IsLaser and Wave.IsBigLaser) comes with every shot and is not kept in Wave, so it never holds back the next shot.
@@ -6422,10 +6435,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		DebugString("AUTOTEST designator fire %s %s which %d origin %d,%d,%d center %d,%d,%d flh %d,%d,%d\n", TClass->Name(), weapon->Name(), which, fire_coord.X, fire_coord.Y, fire_coord.Z, center.X, center.Y, center.Z, flh.X, flh.Y, flh.Z);
 	}
 	if (weapon->UseFireParticles && ParticleSystems[ATTACHED_PARTICLE_FIRE] == NULL) {
-		ParticleSystems[ATTACHED_PARTICLE_FIRE] = new ParticleSystemClass(weapon->AttachedParticleSystem, fire_coord, target, this);
+		Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_FIRE], new ParticleSystemClass(weapon->AttachedParticleSystem, fire_coord, target, this));
 	}
 	if (weapon->UseSparkParticles && ParticleSystems[ATTACHED_PARTICLE_SPARK] == NULL) {
-		ParticleSystems[ATTACHED_PARTICLE_SPARK] = new ParticleSystemClass(weapon->AttachedParticleSystem, fire_coord, target, this);
+		Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_SPARK], new ParticleSystemClass(weapon->AttachedParticleSystem, fire_coord, target, this));
 	}
 	if ((weapon->IsRailgun && ParticleSystems[ATTACHED_PARTICLE_RAILGUN] == NULL) || weapon->IsDetachedRailgun) {
 		Coord start = fire_coord;
@@ -6436,7 +6449,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		}
 		// A detached beam is not remembered, so it does not hold up the next shot.
 		if (weapon->IsRailgun) {
-			ParticleSystems[ATTACHED_PARTICLE_RAILGUN] = beam;
+			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_RAILGUN], beam);
 		}
 	}
 
@@ -6461,6 +6474,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		TechnoClass * shot = (TechnoClass *)target;
 		if (std::find(AttackedTargets.begin(), AttackedTargets.end(), shot) == AttackedTargets.end()) {
 			AttackedTargets.push_back(shot);
+			Referrer_Added(this, shot);
 		}
 		Assign_Target(NULL);
 	}
@@ -7330,7 +7344,7 @@ void TechnoClass::Override_Mission(MissionType mission, AbstractClass * tarcom, 
 		Sync_Record_Mission(*this, CurrentMission, mission, SYNC_MISSION_OVERRIDE, (unsigned)(uintptr_t)_ReturnAddress());
 	}
 
-	SuspendedTarCom = TarCom;
+	Set_Ref(this, SuspendedTarCom, TarCom);
 	BASECLASS::Override_Mission(mission, tarcom, navcom);
 	Assign_Target(tarcom);
 }
@@ -8179,7 +8193,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			 */
 			if (ParticleSystems[0] != NULL) {
 				ParticleSystems[0]->Delete_Me();
-				ParticleSystems[0] = NULL;
+				Set_Ref(this, ParticleSystems[0], NULL);
 			}
 
 			/*
@@ -8323,7 +8337,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 				if (ParticleSystems[3] == NULL && systems.Count() > 0 && HeightAGL > -10) {
 					Coord spawn = TClass->Particle_System_Offset();
-					ParticleSystems[3] = new ParticleSystemClass(systems[Scen->RandomNumber(0, systems.Count() - 1)], Get_Coord() + spawn, NULL, this, COORD_NONE);
+					Set_Ref(this, ParticleSystems[3], new ParticleSystemClass(systems[Scen->RandomNumber(0, systems.Count() - 1)], Get_Coord() + spawn, NULL, this, COORD_NONE));
 				}
 			}
 		}
@@ -9965,7 +9979,7 @@ void TechnoClass::Delete_Me(void)
 		ParasiteImUsing->Reset_Grapple();
 	}
 	if (ParasiteImUsing && ParasiteImUsing->Victim != NULL) {
-		ParasiteImUsing->Victim->ParasiteEatingMe = NULL;
+		Set_Ref(ParasiteImUsing->Victim, ParasiteImUsing->Victim->ParasiteEatingMe, NULL);
 		ParasiteImUsing->Victim = NULL;
 	}
 	Disarm_Bomb();
@@ -9993,7 +10007,7 @@ void TechnoClass::Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weap
 	if (planter == NULL || planter->RTTI != RTTI_INFANTRY || BombDetonateFrame != -1) {
 		return;
 	}
-	BombOwner = planter;
+	Set_Ref(this, BombOwner, planter);
 	BombHouse = planter->House;
 	BombPlantFrame = Frame;
 	BombWeapon = weapon;
@@ -10077,7 +10091,7 @@ void TechnoClass::Detonate_Bomb(void)
 
 void TechnoClass::Disarm_Bomb(void)
 {
-	BombOwner = NULL;
+	Set_Ref(this, BombOwner, NULL);
 	BombHouse = NULL;
 	BombWeapon = NULL;
 	BombDetonateFrame = -1;
@@ -10213,7 +10227,7 @@ void TechnoClass::Receive_Gunner(FootClass * gunner)
 	if (gunner->TemporalImUsing.has_value()) {
 		bool rearming = gunner->Arm.Value() != 0;
 		TemporalImUsing = std::move(gunner->TemporalImUsing);
-		TemporalImUsing->Owner = this;
+		TemporalImUsing->Set_Owner(this);
 		gunner->TemporalImUsing.reset();
 
 		Set_Turret_Weapon(7);
@@ -10237,7 +10251,7 @@ void TechnoClass::Remove_Gunner(FootClass * gunner)
 	if (gunner != NULL && TemporalImUsing.has_value()) {
 		bool rearming = Arm.Value() != 0;
 		gunner->TemporalImUsing = std::move(TemporalImUsing);
-		gunner->TemporalImUsing->Owner = gunner;
+		gunner->TemporalImUsing->Set_Owner(gunner);
 		TemporalImUsing.reset();
 
 		if (gunner->TemporalImUsing->Target != NULL) {
@@ -10349,12 +10363,16 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			SlaveManager->Detach(target);
 		}
 		if (SlaveOwner == target) {
-			SlaveOwner = NULL;
+			Set_Ref(this, SlaveOwner, NULL);
 		}
-		std::erase_if(ThreatCandidates, [target](std::pair<TechnoClass *, int> const & entry) { return(entry.first == target); });
-		std::erase(AttackedTargets, (TechnoClass *)target);
+		if (std::erase_if(ThreatCandidates, [target](std::pair<TechnoClass *, int> const & entry) { return(entry.first == target); }) != 0) {
+			Referrer_Removed(this, target);
+		}
+		if (std::erase(AttackedTargets, (TechnoClass *)target) != 0) {
+			Referrer_Removed(this, target);
+		}
 		if (BunkerLinkedItem == target) {
-			BunkerLinkedItem = NULL;
+			Set_Ref(this, BunkerLinkedItem, NULL);
 			// While a scenario is cleared, gamemd only drops the link (0x7077C0); new anims would need colour schemes already freed.
 			if (RTTI == RTTI_BUILDING && !ScenarioInit) {
 				((BuildingClass *)this)->Bunker_Walls_Down_Anims();
@@ -10363,8 +10381,11 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		DiskLaser.Detach(target);
 		AttachedEffects.Detach(target);
 		Shield.Detach(target);
-		if (std::erase(AirstrikePlanes, (AircraftClass *)target) != 0 && AirstrikePlanes.empty()) {
-			Start_Airstrike_Recharge();
+		if (std::erase(AirstrikePlanes, (AircraftClass *)target) != 0) {
+			Referrer_Removed(this, target);
+			if (AirstrikePlanes.empty()) {
+				Start_Airstrike_Recharge();
+			}
 		}
 		if (AirstrikeMarkedTarget == target) {
 			// A scenario being cleared only drops the links: the planes may already be freed and nothing is left to order about.
@@ -10374,19 +10395,19 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			Clear_Airstrike_Designation();
 		}
 		if (AirstrikeTarget == target) {
-			AirstrikeTarget = NULL;
+			Set_Ref(this, AirstrikeTarget, NULL);
 		}
 		if (AirstrikeMarkedBy == target) {
-			AirstrikeMarkedBy = NULL;
+			Set_Ref(this, AirstrikeMarkedBy, NULL);
 		}
 		if (LocomotorTarget == target) {
-			LocomotorTarget = NULL;
+			Set_Ref(this, LocomotorTarget, NULL);
 		}
 		if (LetGoBy == target) {
-			LetGoBy = NULL;
+			Set_Ref(this, LetGoBy, NULL);
 		}
 		if (LocomotorSource == target) {
-			LocomotorSource = NULL;
+			Set_Ref(this, LocomotorSource, NULL);
 			if (IsAttackedByLocomotor && !clearing) {
 				Release_Held_Vehicle(NULL);
 			}
@@ -10396,33 +10417,33 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		}
 		if (DrainTarget == target) {
 			if (clearing) {
-				DrainTarget = NULL;
+				Set_Ref(this, DrainTarget, NULL);
 				DrainAnim = NULL;
 			} else {
 				Stop_Drain();
 			}
 		}
 		if (DrainingMe == target) {
-			DrainingMe = NULL;
+			Set_Ref(this, DrainingMe, NULL);
 			House->RecalcPower = true;
 		}
 		if (DrainAnim == target) {
 			DrainAnim = NULL;
 		}
 		if (SpawnOwner == target) {
-			SpawnOwner = NULL;
+			Set_Ref(this, SpawnOwner, NULL);
 		}
 		if (MindControlledBy == target) {
-			MindControlledBy = NULL;
+			Set_Ref(this, MindControlledBy, NULL);
 		}
 		if (Transporter == target) {
-			Transporter = NULL;
+			Set_Ref(this, Transporter, NULL);
 		}
 		if (TemporalImUsing) {
 			TemporalImUsing->Detach(target);
 		}
 		if (WarpedBy == target) {
-			WarpedBy = NULL;
+			Set_Ref(this, WarpedBy, NULL);
 			IsBeingWarpedOut = false;
 			if (RTTI == RTTI_BUILDING && !Rule->ChronoErasedSuperWeapons) {
 				House->IsRecalcNeeded = true;
@@ -10432,10 +10453,10 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			ParasiteImUsing->Detach(target);
 		}
 		if (ParasiteEatingMe == target) {
-			ParasiteEatingMe = NULL;
+			Set_Ref(this, ParasiteEatingMe, NULL);
 		}
 		if (BombOwner == target) {
-			BombOwner = NULL;
+			Set_Ref(this, BombOwner, NULL);
 		}
 		if (BombHouse == target) {
 			BombHouse = NULL;
@@ -10463,7 +10484,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		Shorten_Targeting_Delay();
 		if (clearing) {
 			// Assign_Target would abort airstrikes and give orders to objects that are being freed.
-			TarCom = NULL;
+			Set_Ref(this, TarCom, NULL);
 		} else {
 			Assign_Target(NULL);
 		}
@@ -10477,7 +10498,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 	}
 
 	if (SuspendedTarCom == target && clear_target) {
-		SuspendedTarCom = NULL;
+		Set_Ref(this, SuspendedTarCom, NULL);
 	}
 
 	if (House == target) {
@@ -10486,17 +10507,17 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	for (int i = 0; i < ATTACHED_PARTICLE_COUNT; i++) {
 		if (ParticleSystems[i] == target) {
-			ParticleSystems[i] = NULL;
+			Set_Ref(this, ParticleSystems[i], NULL);
 		}
 	}
 
 	if (Wave == target) {
-		Wave = NULL;
+		Set_Ref(this, Wave, NULL);
 	}
 
 	if (all) {
 		if (NearbyObject == target) {
-			NearbyObject = NULL;
+			Set_Ref(this, NearbyObject, NULL);
 		}
 		if (ArchiveTarget == target) {
 			ArchiveTarget = NULL;
@@ -12654,8 +12675,8 @@ static void Clamp_Rocking_Tilt(float & angle, float & rate, float previous, floa
 void TechnoClass::Clear_Direct_Rocker_Link(void)
 {
 	if (DirectRockerLinkedUnit != NULL) {
-		DirectRockerLinkedUnit->DirectRockerLinkedUnit = NULL;
-		DirectRockerLinkedUnit = NULL;
+		Set_Ref(DirectRockerLinkedUnit, DirectRockerLinkedUnit->DirectRockerLinkedUnit, NULL);
+		Set_Ref(this, DirectRockerLinkedUnit, NULL);
 	}
 }
 
@@ -13114,7 +13135,7 @@ bool TechnoClass::Is_Allowed_To_Recloak(void) const
 /// <param name="target">Object to store as the archived target.</param>
 void TechnoClass::Assign_Archive_Target(AbstractClass * target)
 {
-	ArchivedTarget = target;
+	Set_Ref(this, ArchivedTarget, target);
 }
 
 
@@ -13861,6 +13882,7 @@ void TechnoClass::Create_Initial_Payload(void)
 			if (garrison) {
 				passenger->Limbo();
 				building->Occupants.Add(static_cast<InfantryClass *>(passenger));
+				Referrer_Added(building, passenger);
 			} else if (building != NULL) {
 				passenger->Limbo();
 				Cargo.Attach(passenger);
@@ -14328,13 +14350,13 @@ bool TechnoClass::Enter_Object_Nearby(void)
 					if (Transmit_Message(RADIO_CAN_LOAD, techno) != RADIO_ROGER) {
 						MissionQueue = MISSION_NONE;
 						Assign_Destination(NULL);
-						NearbyObject = NULL;
+						Set_Ref(this, NearbyObject, NULL);
 						Transmit_Message(RADIO_OVER_OUT, techno);
 						return(true);
 					}
 					Assign_Mission(MISSION_ENTER);
 					Assign_Destination(techno);
-					NearbyObject = NULL;
+					Set_Ref(this, NearbyObject, NULL);
 					return(true);
 				}
 				if (techno->RTTI == RTTI_BUILDING && RTTI == RTTI_AIRCRAFT) {
@@ -14345,7 +14367,7 @@ bool TechnoClass::Enter_Object_Nearby(void)
 				}
 			}
 		} else {
-			NearbyObject = NULL;
+			Set_Ref(this, NearbyObject, NULL);
 		}
 	}
 	return(false);
@@ -14375,7 +14397,7 @@ bool TechnoClass::Move_To_Object_Nearby(void)
 				return(true);
 			}
 		} else {
-			NearbyObject = NULL;
+			Set_Ref(this, NearbyObject, NULL);
 		}
 	}
 	return(false);
@@ -14688,8 +14710,8 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 		return;
 	}
 	DrainsExist = true;
-	target->DrainingMe = this;
-	DrainTarget = target;
+	Set_Ref(target, target->DrainingMe, this);
+	Set_Ref(this, DrainTarget, target);
 	target->House->RecalcPower = true;
 	if (target->CaptureManager) {
 		target->CaptureManager->Free_All();
@@ -14715,9 +14737,9 @@ void TechnoClass::Stop_Drain(void)
 	}
 	if (DrainTarget != NULL) {
 		DebugString("Drain: %s stops draining %s\n", TClass->Name(), DrainTarget->TClass->Name());
-		DrainTarget->DrainingMe = NULL;
+		Set_Ref(DrainTarget, DrainTarget->DrainingMe, NULL);
 		DrainTarget->House->RecalcPower = true;
-		DrainTarget = NULL;
+		Set_Ref(this, DrainTarget, NULL);
 	}
 }
 
@@ -14732,8 +14754,8 @@ void TechnoClass::Release_Locomotor(bool clear_target)
 		return;
 	}
 	TechnoClass * target = LocomotorTarget;
-	LocomotorTarget = NULL;
-	target->LocomotorSource = NULL;
+	Set_Ref(this, LocomotorTarget, NULL);
+	Set_Ref(target, target->LocomotorSource, NULL);
 	target->Release_Held_Vehicle(this);
 	if (clear_target) {
 		Assign_Target(NULL);
@@ -14757,7 +14779,7 @@ void TechnoClass::Release_Held_Vehicle(TechnoClass * holder)
 	if (HeightAGL > 0) {
 		IsCrashing = true;
 		if (holder != NULL) {
-			LetGoBy = holder;
+			Set_Ref(this, LetGoBy, holder);
 			LetGoByHouse = holder->House;
 		}
 		Stun();
@@ -14895,10 +14917,10 @@ void TechnoClass::Imbue_Locomotor(TechnoClass * source, ClassID const & locomoto
 
 	IsLetGoByLocomotor = false;
 	IsCrashing = false;
-	LetGoBy = NULL;
+	Set_Ref(this, LetGoBy, NULL);
 	LetGoByHouse = source->House;
-	LocomotorSource = source;
-	source->LocomotorTarget = this;
+	Set_Ref(this, LocomotorSource, source);
+	Set_Ref(source, source->LocomotorTarget, this);
 	Assign_Target(NULL);
 	// A held vehicle refuses new destinations, so the carrier is sent to the source before the hold is set (ImbueLocomotor, 0x710000).
 	foot->Assign_Destination(source);
@@ -14936,11 +14958,16 @@ void TechnoClass::Transfer_Slaves(TechnoClass * to)
 AbstractClass * TechnoClass::Distributed_Target(void)
 {
 	if (ThreatCandidates.empty()) {
+		Referrers_Removed(this, AttackedTargets);
 		AttackedTargets.clear();
 		return(NULL);
 	}
 	std::erase_if(AttackedTargets, [this](TechnoClass * shot) {
-		return(std::none_of(ThreatCandidates.begin(), ThreatCandidates.end(), [shot](std::pair<TechnoClass *, int> const & entry) { return(entry.first == shot); }));
+		bool const gone = std::none_of(ThreatCandidates.begin(), ThreatCandidates.end(), [shot](std::pair<TechnoClass *, int> const & entry) { return(entry.first == shot); });
+		if (gone) {
+			Referrer_Removed(this, shot);
+		}
+		return(gone);
 	});
 
 	for (int pass = 0; pass < 2; pass++) {
@@ -14955,6 +14982,7 @@ AbstractClass * TechnoClass::Distributed_Target(void)
 		if (best != NULL) {
 			return(best);
 		}
+		Referrers_Removed(this, AttackedTargets);
 		AttackedTargets.clear();
 	}
 	return(NULL);

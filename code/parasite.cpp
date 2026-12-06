@@ -211,8 +211,8 @@ void ParasiteClass::Try_Infect(TechnoClass * target)
 	if (Owner->Is_Foot()) {
 		((FootClass *)Owner)->Locomotion->Force_Track(-1, target->PositionCoord);
 	}
-	target->ParasiteEatingMe = Owner;
-	Victim = target;
+	Set_Ref(target, target->ParasiteEatingMe, Owner);
+	Set_Ref(Owner, Victim, target);
 }
 
 
@@ -628,8 +628,8 @@ void ParasiteClass::Free_Victim(void)
 	TechnoClass * const victim = Victim;
 	victim->AngleRotatedSideways = 0.0f;
 	Set_Paralysis(victim, 0);
-	victim->ParasiteEatingMe = nullptr;
-	Victim = nullptr;
+	Set_Ref(victim, victim->ParasiteEatingMe, nullptr);
+	Set_Ref(Owner, Victim, nullptr);
 }
 
 
@@ -670,7 +670,7 @@ void ParasiteClass::Detach(AbstractClass const * target)
 			Set_Grapple_Anim(nullptr);
 		}
 		if (target == Victim) {
-			Victim = nullptr;
+			Set_Ref(Owner, Victim, nullptr);
 		}
 		return;
 	}

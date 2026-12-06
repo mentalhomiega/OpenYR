@@ -70,7 +70,7 @@ void DiskLaserClass::Fire(TechnoClass * owner, AbstractClass * target, WeaponTyp
 		return;
 	}
 	Owner = owner;
-	Target = target;
+	Set_Ref(Owner, Target, target);
 	Weapon = weapon;
 	Damage = damage;
 
@@ -158,7 +158,7 @@ void DiskLaserClass::Detach(AbstractClass const * target)
 {
 	if (target == Owner || target == Target) {
 		Stop();
-		Target = NULL;
+		Set_Ref(Owner, Target, NULL);
 	}
 }
 

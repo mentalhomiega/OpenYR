@@ -16,6 +16,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <deque>
 #include <new>
 #include <optional>
@@ -143,6 +144,19 @@ class SaveStreamClass
 				unsigned int Previous;
 		};
 		unsigned int Size(void) const {return((unsigned int)Buffer->size());}
+
+		/*
+		 * Makes a saving stream hand every pointer to a game object to the visitor and
+		 * write its address in place of a swizzle identity. Such an image compares two
+		 * states of one object within a run and is never written to a file.
+		 */
+		typedef void (*PointerVisitor)(void * context, AbstractClass const * pointee, std::source_location const & where);
+		void Visit_Pointers(PointerVisitor visitor, void * context)
+		{
+			Visitor = visitor;
+			VisitorContext = context;
+		}
+		bool Is_Inspecting(void) const {return(Visitor != nullptr);}
 		void Overwrite_Bytes(unsigned int offset, void const * data, int length);
 
 		void Serialize_Bytes(void * data, int length);
@@ -206,6 +220,15 @@ class SaveStreamClass
 		template<SwizzleTarget T>
 		void Serialize(T * & pointer, std::source_location const & where = std::source_location::current())
 		{
+			if (Visitor != nullptr) {
+				std::uintptr_t address = (std::uintptr_t)pointer;
+				Serialize_Bytes(&address, sizeof(address));
+				if constexpr (std::is_base_of_v<AbstractClass, std::remove_cv_t<T>>) {
+					Visitor(VisitorContext, pointer, where);
+				}
+				return;
+			}
+
 			SwizzleIDType id = Is_Loading() ? 0 : Swizzler.ID_Of(pointer);
 			Serialize_Bytes(&id, sizeof(id));
 
@@ -455,6 +478,9 @@ class SaveStreamClass
 		 */
 		char const * OwnerType;
 		SwizzleIDType OwnerID;
+
+		PointerVisitor Visitor = nullptr;
+		void * VisitorContext = nullptr;
 };
 
 

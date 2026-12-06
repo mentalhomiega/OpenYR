@@ -2183,7 +2183,7 @@ bool BuildingClass::Trigger_C4_Timeout(void)
 		Map.Destroy_Bridge_At(Get_Cell());
 		IsGoingToBlow = false;
 		IsC4Applied = false;
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 		Mark(MARK_CHANGE);
 	} else {
 		int damage = Strength;
@@ -2458,7 +2458,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL) {
 			Coord sysloc = Class->NaturalParticleLocation;
-			ParticleSystems[ATTACHED_PARTICLE_NATURAL] = new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL);
+			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL));
 		}
 
 		if (Class == Rule->WallTower) {
@@ -2482,7 +2482,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		}
 
 		if (Class->HasSpotlight) {
-			BuildingLight = new BuildingLightClass(this);
+			Set_Ref(this, BuildingLight, new BuildingLightClass(this));
 		}
 
 		// A new factory is primary only when its house has no primary of its kind (BuildingClass::Unlimbo, 0x440580).
@@ -3042,7 +3042,7 @@ void BuildingClass::Destroy_Docked_Objects(void)
 			contact->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
 		} else {
 			Transmit_Message(RADIO_RUN_AWAY, contact);
-			contact->NearbyObject = NULL;
+			Set_Ref(contact, contact->NearbyObject, NULL);
 		}
 	}
 }
@@ -6989,7 +6989,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								continue;
 							}
 							if (radio->NavCom != NULL) {
-								radio->NavCom = NULL;
+								Set_Ref(radio, radio->NavCom, NULL);
 							}
 						}
 
@@ -7009,7 +7009,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											mover->Assign_Mission(MISSION_MOVE);
 											mover->Assign_Destination(mover->ArchiveTarget);
 											mover->ArchiveTarget = NULL;
-											mover->NearbyObject = NULL;
+											Set_Ref(mover, mover->NearbyObject, NULL);
 											Transmit_Message(RADIO_OVER_OUT, mover);
 										} else {
 											Cell exit = Find_Exit_Cell(mover);
@@ -7018,7 +7018,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 												mover->Assign_Destination(&Map[exit]);
 												mover->ArchiveTarget = NULL;
 												Transmit_Message(RADIO_OVER_OUT, mover);
-												mover->NearbyObject = NULL;
+												Set_Ref(mover, mover->NearbyObject, NULL);
 											}
 										}
 									}
@@ -7133,7 +7133,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 										foot->Assign_Destination(foot->ArchiveTarget);
 										foot->ArchiveTarget = NULL;
 										Transmit_Message(RADIO_OVER_OUT, foot);
-										foot->NearbyObject = NULL;
+										Set_Ref(foot, foot->NearbyObject, NULL);
 									} else {
 										// gamemd (BuildingClass::Mission_Repair, 0x44B780) sends the unit to the depot's rally point when one is set.
 										Cell exit = ArchiveTarget != NULL ? ArchiveTarget->Center_Coord().As_Cell() : Find_Exit_Cell(foot);
@@ -7141,7 +7141,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											foot->Assign_Mission(MISSION_MOVE);
 											foot->Assign_Destination(&Map[exit]);
 											Transmit_Message(RADIO_OVER_OUT, foot);
-											foot->NearbyObject = NULL;
+											Set_Ref(foot, foot->NearbyObject, NULL);
 										}
 									}
 								}
@@ -7309,7 +7309,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						bullet->NukeSuper = launched->HeapID;
 						// The warning passes to the missile bullet and stays up until that bullet is removed.
 						if (PsiWarnAnim != NULL) {
-							PsiWarnAnim->AttachedBullet = bullet;
+							Set_Ref(PsiWarnAnim, PsiWarnAnim->AttachedBullet, bullet);
 							bullet->IsNamedByAnim = true;
 							PsiWarnAnim = NULL;
 						}
@@ -8114,12 +8114,13 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 	BASECLASS::Detach(target, all);
 
 	if (WhomToRepay == target) {
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 	}
 	bool lost_occupant = false;
 	for (int index = Occupants.Count() - 1; index >= 0; index--) {
 		if (Occupants[index] == target) {
 			Occupants.Delete(Occupants[index]);
+			Referrer_Removed(this, target);
 			lost_occupant = true;
 		}
 	}
@@ -8136,7 +8137,7 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 		Factory = NULL;
 	}
 	if (BuildingLight == target) {
-		BuildingLight = NULL;
+		Set_Ref(this, BuildingLight, NULL);
 	}
 	if (LightSource == target) {
 		LightSource = NULL;
@@ -10394,6 +10395,7 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 {
 	infantry->Limbo();
 	Occupants.Add(infantry);
+	Referrer_Added(this, infantry);
 	Update_Threat_In_Cell();
 	Mark(MARK_CHANGE);
 	IsToDisplay = true;
@@ -10579,8 +10581,8 @@ void BuildingClass::Update_Bunker(void)
 			break;
 
 		case BUNKER_RAISE_WALLS:
-			BunkerLinkedItem = unit;
-			unit->BunkerLinkedItem = this;
+			Set_Ref(this, BunkerLinkedItem, unit);
+			Set_Ref(unit, unit->BunkerLinkedItem, this);
 			unit->Group = -1;
 			unit->Unselect();
 			BunkerState = BUNKER_BUNKERED;
@@ -10612,8 +10614,8 @@ void BuildingClass::Bunker_Down(void)
 		return;
 	}
 	TechnoClass * leaving = BunkerLinkedItem;
-	leaving->BunkerLinkedItem = NULL;
-	BunkerLinkedItem = NULL;
+	Set_Ref(leaving, leaving->BunkerLinkedItem, NULL);
+	Set_Ref(this, BunkerLinkedItem, NULL);
 	if (Contains_Link(leaving)) {
 		Transmit_Message(RADIO_OVER_OUT, leaving);
 	}
@@ -10966,6 +10968,7 @@ std::vector<InfantryClass *> BuildingClass::Take_Occupants(void)
 	for (int index = 0; index < Occupants.Count(); index++) {
 		occupants.push_back(Occupants[index]);
 	}
+	Referrers_Removed(this, Occupants);
 	Occupants.Clear();
 	Update_Threat_In_Cell();
 	return(occupants);
@@ -12554,7 +12557,7 @@ void BuildingClass::Cloaking_AI(bool fast)
 				Cloak = CLOAKED;
 				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] != NULL) {
 					delete ParticleSystems[ATTACHED_PARTICLE_NATURAL];
-					ParticleSystems[ATTACHED_PARTICLE_NATURAL] = NULL;
+					Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], NULL);
 				}
 			}
 		}
@@ -12572,7 +12575,7 @@ void BuildingClass::Cloaking_AI(bool fast)
 				Cloak = UNCLOAKED;
 				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && Class->NaturalParticleLocation != COORD_NONE) {
 					Coord coord = Coord(Class->NaturalParticleLocation);
-					ParticleSystems[ATTACHED_PARTICLE_NATURAL] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL);
+					Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL));
 				}
 			}
 		}
@@ -13535,7 +13538,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 		IsC4Applied = true;
 		Clicked_As_Target(frames / 2);
 		CountDown = frames;
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 	}
 
 	// SpyEffect.SuperWeapon (Ares): the spy's house gains one charged shot of the super weapon, as a crate gives, or with
@@ -14164,7 +14167,7 @@ void BuildingClass::Iron_Curtain(int duration, HouseClass * source, bool force_s
 	if (IsGoingToBlow) {
 		IsGoingToBlow = false;
 		IsC4Applied = false;
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 		CountDown = 0;
 	}
 	TechnoClass::Iron_Curtain(duration, source, force_shield);

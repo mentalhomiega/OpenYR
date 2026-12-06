@@ -35,6 +35,8 @@
 
 #include "tracker.h"
 #include "perfstat.h"
+#include "referrers.h"
+#include "savestream.h"
 
 #include "_kamikaze.h"
 #include "_logic.h"
@@ -71,8 +73,14 @@
 #include "unit.h"
 #include "vector.h"
 
+#include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
+#include <optional>
+#include <source_location>
+#include <string>
 #include <typeinfo>
 #include <unordered_set>
 #include <vector>
@@ -139,7 +147,7 @@ static int SortedHolders = 0;
 static unsigned ObjectHolderChanges = 0;
 
 
-static bool Is_Numerous_Kind(RTTIType rtti)
+bool Is_Numerous_Kind(RTTIType rtti)
 {
 	switch (rtti) {
 		case RTTI_UNIT:
@@ -168,6 +176,7 @@ void Track_Object_Holder(AbstractClass * holder)
 
 void Untrack_Object_Holder(AbstractClass * holder)
 {
+	Forget_Referrers(holder);
 	int const index = ObjectPtrTracker.ID(holder);
 	if (index != -1 && ObjectPtrTracker.Delete_Index(index)) {
 		if (index < SortedHolders) {
@@ -279,6 +288,9 @@ void Untrack_Anim_Holder(AbstractClass * holder)
 }
 
 
+// The offset of the first byte the last Detach_Changes_Holder call found changed.
+static int LastChangedOffset = 0;
+
 // Detaches target from holder and returns whether that changed any of the holder's first size bytes. A size of 0,
 // for a holder of unknown size, counts as a change.
 static bool Detach_Changes_Holder(AbstractClass * holder, size_t size, AbstractClass const * target, bool all)
@@ -286,7 +298,12 @@ static bool Detach_Changes_Holder(AbstractClass * holder, size_t size, AbstractC
 	static std::vector<unsigned char> before;
 	before.assign((unsigned char const *)holder, (unsigned char const *)holder + size);
 	holder->Detach(target, all);
-	return(size == 0 || memcmp(before.data(), holder, size) != 0);
+	if (size == 0) {
+		return(true);
+	}
+	unsigned char const * const now = (unsigned char const *)holder;
+	LastChangedOffset = (int)(std::mismatch(before.begin(), before.end(), now).first - before.begin());
+	return(LastChangedOffset != (int)size);
 }
 
 
@@ -533,6 +550,211 @@ static void Check_Few_Object_Holders(void)
 }
 
 
+// The referrer list check: what a removal broadcast changes, compared with the list of the object removed.
+// Index 0 counts the broadcasts that keep friendly pointers (a cloak), index 1 the full removals.
+struct ListCheckTotals
+{
+	long long Broadcasts = 0;
+	// Visits to units, soldiers, aircraft, buildings, bullets, animations, terrain and particles.
+	long long WalkVisits = 0;
+	long long ListVisits = 0;
+	long long Changed = 0;
+	long long Missed = 0;
+	long long Stale = 0;
+};
+static ListCheckTotals ListTotals[2];
+static long long ListCheckBroadcasts = 0;
+static int ListCheckDeepInterval = 1;
+
+// The Serialize call of each member that pointed at the removed object, as "file:line", with a count.
+static std::map<std::string, long long> MissedMembers;
+static std::map<std::string, long long> UnlistedMembers;
+
+
+class ListCheck
+{
+	public:
+		ListCheck(AbstractClass const * target, bool all);
+		~ListCheck(void);
+		ListCheck(ListCheck const &) = delete;
+		ListCheck & operator=(ListCheck const &) = delete;
+
+		// Detaches the target from the holder and compares the result with the list. `visited` is false for a holder
+		// the walk skips.
+		void Visit(AbstractClass * holder, bool visited);
+
+	private:
+		static void Note_Pointer(void * context, AbstractClass const * pointee, std::source_location const & where);
+		void Take_Image(AbstractClass * holder, std::vector<unsigned char> & image, bool note_names);
+
+		AbstractClass const * Target;
+		bool All;
+		bool IsDeep;
+		ListCheckTotals & Totals;
+		std::vector<AbstractClass const *> Listed;
+		std::size_t ListedSeen = 0;
+		std::vector<std::string> Names;
+};
+
+
+ListCheck::ListCheck(AbstractClass const * target, bool all) :
+	Target(target),
+	All(all),
+	IsDeep(ListCheckBroadcasts++ % ListCheckDeepInterval == 0),
+	Totals(ListTotals[all ? 1 : 0])
+{
+	if (std::vector<ReferrerEntry> const * list = Referrers_Of(target)) {
+		for (ReferrerEntry const & entry : *list) {
+			Listed.push_back(entry.Holder);
+		}
+	}
+	Totals.Broadcasts++;
+	Totals.ListVisits += (long long)Listed.size();
+}
+
+
+ListCheck::~ListCheck(void)
+{
+	if (ListedSeen != Listed.size()) {
+		Totals.Stale += (long long)(Listed.size() - ListedSeen);
+		DebugString("DETACH LISTS STALE frame %d target rtti %d: %d listed holders are not tracked\n", Frame, (int)Target->RTTI, (int)(Listed.size() - ListedSeen));
+		Detach_Check_Failed();
+	}
+}
+
+
+void ListCheck::Note_Pointer(void * context, AbstractClass const * pointee, std::source_location const & where)
+{
+	ListCheck * check = (ListCheck *)context;
+	if (pointee == check->Target) {
+		std::string const file = where.file_name();
+		check->Names.push_back(file.substr(file.find_last_of("\\/") + 1) + ":" + std::to_string(where.line()));
+	}
+}
+
+
+void ListCheck::Take_Image(AbstractClass * holder, std::vector<unsigned char> & image, bool note_names)
+{
+	image.clear();
+	SaveStreamClass stream(image, SaveStreamClass::MODE_SAVE);
+	stream.Visit_Pointers(note_names ? &Note_Pointer : [](void *, AbstractClass const *, std::source_location const &) {}, this);
+	holder->Serialize(stream);
+}
+
+
+void ListCheck::Visit(AbstractClass * holder, bool visited)
+{
+	static std::vector<unsigned char> before;
+	static std::vector<unsigned char> after;
+	static int logged = 0;
+
+	Names.clear();
+	if (IsDeep) {
+		Take_Image(holder, before, true);
+	}
+	bool changed = Detach_Changes_Holder(holder, Skipped_Holder_Size(holder), Target, All);
+	if (IsDeep && !changed) {
+		Take_Image(holder, after, false);
+		changed = before != after;
+	}
+
+	bool const listed = std::find(Listed.begin(), Listed.end(), holder) != Listed.end();
+	ListedSeen += listed;
+	Totals.WalkVisits += visited;
+	Totals.Changed += changed;
+
+	if (changed && !visited) {
+		DebugString("DETACH CHECK DIFFERENCE frame %d holder rtti %d target rtti %d\n", Frame, (int)holder->RTTI, (int)Target->RTTI);
+		Detach_Check_Failed();
+	}
+	if (changed && !listed) {
+		Totals.Missed++;
+		std::string members;
+		for (std::string const & name : Names) {
+			MissedMembers[name]++;
+			members += " " + name;
+		}
+		if (Names.empty()) {
+			MissedMembers[(IsDeep ? "(no serialized member) rtti " : "(members not read) rtti ") + std::to_string((int)holder->RTTI) + " offset " + std::to_string(LastChangedOffset)]++;
+		}
+		if (logged++ < 40) {
+			DebugString("DETACH LISTS MISSED frame %d all %d holder rtti %d target rtti %d members%s\n", Frame, (int)All, (int)holder->RTTI, (int)Target->RTTI, members.c_str());
+		}
+		Detach_Check_Failed();
+	} else if (!listed) {
+		for (std::string const & name : Names) {
+			UnlistedMembers[name]++;
+		}
+	}
+}
+
+
+int Detach_Check_Level(void)
+{
+	Detach_Is_Checked();
+	return(DetachCheckLevel);
+}
+
+
+static void Write_Lists_Report(void (*print)(char const * line, void * context), void * context, char const * prefix)
+{
+	char line[512];
+	char const * const kinds[2] = {"cloak", "removal"};
+	for (int kind = 0; kind < 2; kind++) {
+		ListCheckTotals const & totals = ListTotals[kind];
+		double const saved = totals.WalkVisits > 0 ? 100.0 * (double)(totals.WalkVisits - totals.ListVisits) / (double)totals.WalkVisits : 0.0;
+		std::snprintf(line, sizeof(line), "%sdetach lists %s: %lld broadcasts, %lld walk visits, %lld list visits (%.1f%% saved), %lld changed, %lld missed, %lld stale\n",
+			prefix, kinds[kind], totals.Broadcasts, totals.WalkVisits, totals.ListVisits, saved, totals.Changed, totals.Missed, totals.Stale);
+		print(line, context);
+	}
+	for (auto const & [name, count] : MissedMembers) {
+		std::snprintf(line, sizeof(line), "%sdetach lists missed member %s: %lld\n", prefix, name.c_str(), count);
+		print(line, context);
+	}
+	for (auto const & [name, count] : UnlistedMembers) {
+		std::snprintf(line, sizeof(line), "%sdetach lists unlisted member %s: %lld\n", prefix, name.c_str(), count);
+		print(line, context);
+	}
+}
+
+
+void Detach_Lists_Report(char const * prefix)
+{
+	Write_Lists_Report([](char const * line, void *) { DebugString("%s", line); }, NULL, prefix);
+}
+
+
+// With OPENYR_DETACH_CHECK_LOG set, the totals of the run are added to that file when the game ends.
+static void Append_Lists_Report_At_Exit(void)
+{
+	char const * path = std::getenv("OPENYR_DETACH_CHECK_LOG");
+	std::FILE * file = path != NULL ? std::fopen(path, "a") : NULL;
+	if (file != NULL) {
+		std::fprintf(file, "run %s\n", GetCommandLineA());
+		Write_Lists_Report([](char const * line, void * context) { std::fputs(line, (std::FILE *)context); }, file, "");
+		std::fclose(file);
+	}
+}
+
+
+void Detach_Lists_Enable(void)
+{
+	static bool enabled = false;
+	if (enabled) {
+		return;
+	}
+	enabled = true;
+	Detach_Is_Checked();
+	if (DetachCheckLevel == 0) {
+		DetachCheckLevel = 1;
+	}
+	char const * deep = std::getenv("OPENYR_DETACH_CHECK_DEEP");
+	ListCheckDeepInterval = std::max(1, deep != NULL ? std::atoi(deep) : 1);
+	std::atexit(Append_Lists_Report_At_Exit);
+	Keep_Referrers();
+}
+
+
 void Detach_This_From_All(AbstractClass const * target, bool all)
 {
 	int index = 0;
@@ -607,6 +829,9 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		// A particle is held by its own system alone; one without a system visits every system.
 		AbstractClass const * const only_system = removed == RTTI_PARTICLE ? ((ParticleClass const *)target)->System : NULL;
 		bool const checked = Detach_Is_Checked();
+		if (checked) {
+			Detach_Lists_Enable();
+		}
 		int visits = 0;
 		bool const all_sorted = Sort_New_Object_Holders();
 		if (checked && all_sorted) {
@@ -627,10 +852,20 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 				DebugString("DETACH holders changed during the removal of rtti %d, frame %d\n", (int)removed, Frame);
 			}
 		}
+		// The lists stand in for the walk over the numerous kinds, which a plain bullet or particle never takes.
+		bool const numerous_walk = anim_names || interceptable || (removed != RTTI_BULLET && removed != RTTI_PARTICLE);
+		std::optional<ListCheck> list_check;
+		if (checked && AreReferrersKept && numerous_walk && !ObjectTeardown::Is_Active()) {
+			list_check.emplace(target, all);
+		}
 		for (index = 0; !few_only && index < ObjectPtrTracker.Count(); index++) {
 			RTTIType const holder_rtti = Object_Holder_Rtti(index);
 			bool const other_system = only_system != NULL && holder_rtti == RTTI_PARTICLESYSTEM && ObjectPtrTracker[index] != only_system;
-			if (!other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names)) {
+			bool const visited = !other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names);
+			if (list_check && Is_Numerous_Kind(holder_rtti) && ObjectPtrTracker[index] != target) {
+				visits += visited;
+				list_check->Visit(ObjectPtrTracker[index], visited);
+			} else if (visited) {
 				visits++;
 				ObjectPtrTracker[index]->Detach(target, all);
 			} else if (checked) {

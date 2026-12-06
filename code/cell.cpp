@@ -1715,17 +1715,17 @@ void CellClass::Occupy_Down(ObjectClass * object, bool bridge)
 			assert(optr->RTTI != RTTI_BUILDING);
 			optr = optr->Next;
 		}
-		optr->Next = object;
-		object->Next = NULL;
+		Set_Ref(optr, optr->Next, object);
+		Set_Ref(object, object->Next, NULL);
 	} else if (bridge) {
 		if (optr == NULL || optr->Next != object) {
-			object->Next = optr;
+			Set_Ref(object, object->Next, optr);
 			BridgeOccupierPtr = object;
 			Note_Cell_Occupied(CellID);
 		}
 	} else {
 		if (optr == NULL || optr->Next != object) {
-			object->Next = optr;
+			Set_Ref(object, object->Next, optr);
 			OccupierPtr = object;
 			Note_Cell_Occupied(CellID);
 		}
@@ -1787,13 +1787,13 @@ void CellClass::Occupy_Up(ObjectClass * object, bool bridge)
 		} else {
 			OccupierPtr = following;
 		}
-		object->Next = NULL;
+		Set_Ref(object, object->Next, NULL);
 	} else {
 		bool found = false;
 		while (optr != NULL) {
 			if (optr->Next == object) {
-				optr->Next = Occupant_After(object, CellID);
-				object->Next = NULL;
+				Set_Ref(optr, optr->Next, Occupant_After(object, CellID));
+				Set_Ref(object, object->Next, NULL);
 				found = true;
 				break;
 			}

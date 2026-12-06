@@ -324,7 +324,7 @@ void LevitateLocomotionClass::Process_Arrived(void)
 	} else if (Validate_NavCom()) {
 		if (Has_Arrived(LinkedTo->NavCom->Center_Coord())) {
 			if (!LinkedTo->NavCom->Is_Techno()) {
-				LinkedTo->NavCom = NULL;
+				Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 			}
 		} else {
 			Steer_Towards(LinkedTo->NavCom->Center_Coord());
@@ -437,7 +437,7 @@ bool LevitateLocomotionClass::Validate_NavCom(void)
 		if (techno != NULL && techno->IsActive && techno->IsDown) {
 			return(true);
 		}
-		LinkedTo->NavCom = NULL;
+		Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 	}
 	return(false);
 }
@@ -680,7 +680,7 @@ void LevitateLocomotionClass::Move_AI(void)
 		if (BlockTriesRemaining-- <= 0) {
 			BlockTriesRemaining = GlobalControls.MaxBlockCount;
 			if (Needs_New_Target()) {
-				LinkedTo->NavCom = NULL;
+				Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 			}
 		}
 

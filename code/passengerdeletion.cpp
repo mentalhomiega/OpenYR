@@ -74,7 +74,7 @@ void Show_Refund(TechnoClass const * transport, PassengerDeletionRules const & r
 void Erase(TechnoClass * transport, FootClass * passenger, PassengerDeletionRules const & rules)
 {
 	passenger->Remove_From_Team();
-	passenger->Transporter = transport;
+	Set_Ref(passenger, passenger->Transporter, transport);
 	Leave_Transport(passenger);
 
 	if (rules.ReportSound >= 0) {
