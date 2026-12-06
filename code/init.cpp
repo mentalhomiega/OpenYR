@@ -2787,13 +2787,8 @@ static bool Init_Secondary_Mixfiles(void)
  *=============================================================================================*/
 static bool Bootstrap(void)
 {
-	/*
-	**	Process the message loop until we are in focus. We need to be in focus to read pixels from
-	**	the screen.
-	*/
-	do {
-		Keyboard->Check();
-	} while (!GameInFocus);
+	// Handles the messages waiting. The start does not wait for the window's focus.
+	Keyboard->Check();
 
 	/*
 	**	Perform any special debug-only processing. This includes preparing the
@@ -5771,6 +5766,9 @@ class ScreenCaptureCommandClass : public CommandClass
 				if (!Write_PNG_File(file, surface->Get_Width(), surface->Get_Height(), surface->Stride(), pixels)) {
 					DebugString("Failed to write screen capture %s!\n", path.c_str());
 					file.Delete();
+					Post_Player_Message("Screenshot failed: the file could not be written.", TICKS_PER_SECOND * 4);
+				} else {
+					Post_Player_Message((std::string("Screenshot saved: ") + fname).c_str(), TICKS_PER_SECOND * 4);
 				}
 			}
 		}
@@ -7685,7 +7683,7 @@ static void Init_Commands(void)
 	Claim_Debug_Key(KN_U, debugunlockcmd);
 	Claim_Debug_Key(KN_B, debuginstantcmd);
 	Claim_Debug_Key(KN_V, debugrevealcmd);
-	Claim_Debug_Key(KN_P, debugfullpowercmd);
+	Claim_Debug_Key(KN_O, debugfullpowercmd);
 	Claim_Debug_Key(KN_G, debuginvulnerablecmd);
 	Claim_Debug_Key(KN_W, debugwincmd);
 	Claim_Debug_Key(KN_L, debuglosecmd);

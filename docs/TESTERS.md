@@ -37,12 +37,12 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Key
 - **4K screens:** the sidebar, command bar and tooltips are drawn larger on tall screens (2x at 2160p) while the map keeps full detail. Display > "UI scale" changes it.
 - **Counters:** Game > "Show power and harvester counters" (off by default) shows the power surplus and the harvesters at work beside the credits.
 - **Support powers:** Game > "Separate tab for support powers" (on by default, modern in-game interface only) lists superweapons and support powers on a tab of their own. A mod can force this for every player.
-- **Replays:** Game > "Record replays" saves every skirmish you start. The main menu's Replays entry plays or deletes them.
+- **Replays:** Game > "Record replays" saves every skirmish you start; a campaign, a loaded game or an unwritable folder is not recorded, and a message says so. The main menu's Replays entry plays or deletes them.
 - **Colour-blind modes:** Accessibility > "Colour-blind mode" and "Strength".
 - **Sound:** Audio > "Modern sound mix" (on by default) limits a busy battle's peaks and plays up to 48 effects at once; "Lower effects under speech" turns the effects down while EVA or a unit speaks.
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds any command.
 - **Experimental builds:** the update panel also offers a build marked "(experimental)" that is still going through our full test run. Press Later to stay on your build, or set `OfferExperimental=no` under `[Update]` in `OPENTS.INI` to stop these offers.
-- **Mods:** put a mod in `Mods\<name>\` inside your Yuri's Revenge folder, then turn it on in Options > Mods and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
+- **Mods:** put a mod in `Mods\<name>\` in the OpenYR folder (a `Mods` folder inside your Yuri's Revenge folder is searched too, and the OpenYR folder wins), then turn it on in Options > Mods and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
 
 ## Jump straight to a campaign mission
 
@@ -50,7 +50,7 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Key
 mission. Pick one, set the difficulty and press Play. With the classic menus, use Single Player >
 Campaign > **Mission Select**.
 
-`Play mission.bat` also starts any campaign mission without playing the ones before it. Keep it in
+`Play mission.bat` also starts any campaign mission without playing the ones before it. It comes with the zip, not the setup; keep it in
 the same folder as `Game.exe`.
 
 - **Double-click it**, type the mission (`A1` to `A7` for Allied, `S1` to `S7` for Soviet) and
@@ -85,7 +85,7 @@ games. The keys can be changed in Options > Keyboard, under Debug, which shows o
 | Ctrl+Shift+U | Unlock everything your side can build (on/off) |
 | Ctrl+Shift+B | Instant build (on/off) |
 | Ctrl+Shift+V | Reveal the map (on/off) |
-| Ctrl+Shift+P | Full power (on/off); the performance overlay holds this key, so bind Full power to another key under Debug |
+| Ctrl+Shift+O | Full power (on/off) |
 | Ctrl+Shift+G | Your units and buildings take no damage (on/off) |
 | Ctrl+Shift+K | Charge all your superweapons now |
 | Ctrl+Shift+W | Win the mission now (a campaign continues to the next mission) |
@@ -134,7 +134,7 @@ this with other testers, everyone on the same OpenYR build:
 7. To remove the copy, choose Remove OpenYR copy on the CnCNet page and confirm, or run
    `CnCNet setup.bat` and choose 2. Either deletes only that folder.
 
-Two testers have played one match this way with build 21, and it stayed in sync. If the client
+Matches played this way in earlier builds stayed in sync. If the client
 refuses to start the game or warns about modified files, tell us what it says. With the `Debug` folders, say the time, the map
 and the number of computer players.
 

@@ -700,11 +700,9 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		UIShell.Init();
 		Startup_Mark("interface shell");
 
-		do {
-			Windows_Message_Handler();
-		}
-		while (!GameInFocus);
-		Startup_Mark("window in focus");
+		// The data loads whether or not the window has the focus; the main loop pauses input while it lacks it.
+		Windows_Message_Handler();
+		Startup_Mark("window opened");
 
 		VisibleSurface->Fill(0);
 

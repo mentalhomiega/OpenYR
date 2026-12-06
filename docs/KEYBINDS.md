@@ -193,7 +193,7 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `DebugChargeSuperweapons` | Debug | none | none | OpenTS only; Ctrl+Shift+K (843) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugDestroySelected` | Debug | none | none | OpenTS only; Ctrl+Shift+D (836) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugFastForward` | Debug | none | none | OpenTS only; Ctrl+Shift+F (838) when the file binds neither the command nor the key; works only with Debug mode on |
-| `DebugFullPower` | Debug | none | none | OpenTS only; would take Ctrl+Shift+P, which `PerfOverlay` holds, so it has no key until one is set; works only with Debug mode on |
+| `DebugFullPower` | Debug | none | none | OpenTS only; Ctrl+Shift+O (847) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugHealSelected` | Debug | none | none | OpenTS only; Ctrl+Shift+H (840) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugInfiniteMoney` | Debug | none | none | OpenTS only; Ctrl+Shift+I (841) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugInstantBuild` | Debug | none | none | OpenTS only; Ctrl+Shift+B (834) when the file binds neither the command nor the key; works only with Debug mode on |
