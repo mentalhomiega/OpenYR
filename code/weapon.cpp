@@ -783,6 +783,10 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WaveReverseOthers);
 	stream.Serialize(CursorAttack);
 	stream.Serialize(CursorAttackOutOfRange);
+	stream.Serialize(IvanImage);
+	stream.Serialize(EmissiveStrength);
+	// IvanImageData -- found again from IvanImage the first time a bomb of this weapon is drawn.
+	// IvanImageLooked
 }
 
 

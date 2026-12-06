@@ -238,6 +238,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "When a designator such as Boris marks a target while his airstrike is recharging, he keeps a steady laser line on it and \"Charging...\" shows in the messages. Off shows neither, as the original game does. A mod or map can turn it on or off for every player.",
 	},
 	{
+		.Section = "Options", .Key = "OriginalGameFont",
+		.Flag = &OptionsClass::OriginalGameFont, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Original game font",
+		.Tip = "Draws the game's text with the font Yuri's Revenge ships, even when a mod ships a font of its own. Turn it off for a mod whose font has letters the original lacks, such as a translation. A mod can force it on or off for every player.",
+		.NeedsRestart = true, .BeforeRenderer = true,
+	},
+	{
 		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,

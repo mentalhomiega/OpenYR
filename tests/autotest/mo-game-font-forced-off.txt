@@ -1,0 +1,6 @@
+; Needs Mental Omega in game\Mods\MentalOmega, whose expandmo97.mix ships its own GAME.FNT. The "Game font:" line names the archive the font was read from and
+; the sum of the widths of its 95 ASCII glyphs, which tells MO's font from the stock one (stock RA2MD/EXPANDMD archives against EXPANDMO97.MIX).
+; The setting on, and a second mod forcing it off with [Display] OriginalGameFont=no in its mod.ini (game-font-force-off): expected the font of MO and "forced by a mod".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent38 -Script src-agent38/tests/autotest/mo-game-font-forced-off.txt -Mods "MentalOmega,tests/autotest/game-font-force-off" -Menus -Width 800 -Height 600 -Seconds 90 -Filter "Game font:|Exception"
+ui wait 30
+ui quit

@@ -1834,7 +1834,22 @@ static std::vector<int> Draw_Order(GpuDrawList const & list, Rect const & area, 
 			placed.Barrier = Reads_Snapshot(kind);
 		}
 	}
-	return(Gpu_Blit_Order(blits, area.Width, area.Height));
+	// The order follows from these values alone, so a pass whose blits equal those of the pass before takes its order.
+	static std::vector<GpuOrderBlit> kept_blits;
+	static std::vector<int> kept_order;
+	static Rect kept_area;
+	if (blits == kept_blits && area.Width == kept_area.Width && area.Height == kept_area.Height) {
+		Perf_Count(PERF_COUNT_GPU_KEPT_ORDERS);
+		if (Upload_Is_Checked() && kept_order != Gpu_Blit_Order(blits, area.Width, area.Height)) {
+			DebugString("UPLOAD_CHECK DIFFERENCE kept blit order of %d blits\n", (int)blits.size());
+			_UploadDifferences++;
+		}
+		return(kept_order);
+	}
+	kept_order = Gpu_Blit_Order(blits, area.Width, area.Height);
+	kept_blits.swap(blits);
+	kept_area = area;
+	return(kept_order);
 }
 
 

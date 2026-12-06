@@ -12989,6 +12989,8 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	// TalkBubbleOwner
 	// TalkBubbleTimer
 	// BodyShape
+	stream.Serialize(TurretRecoil);
+	stream.Serialize(BarrelRecoil);
 }
 
 

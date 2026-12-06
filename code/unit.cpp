@@ -7441,6 +7441,7 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeathCounter);
 	stream.Serialize(IsSinkingWreck);
 	stream.Serialize(Unused1);
+	stream.Serialize(MirageCreationFrame);
 }
 
 
