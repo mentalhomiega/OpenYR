@@ -27,6 +27,7 @@ function(opents_add_test target)
 
     target_include_directories(${target} PRIVATE
         "${CMAKE_SOURCE_DIR}/code"
+        "${CMAKE_SOURCE_DIR}/tests"
         ${TEST_INCLUDES}
     )
 

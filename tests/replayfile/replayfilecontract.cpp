@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "replayfile.h"
+#include "testscratch.h"
 
 namespace {
 
@@ -75,8 +76,7 @@ std::vector<std::uint8_t> Read_File(char const * path)
 
 std::string Temp_Path(void)
 {
-	char const * dir = std::getenv("TEMP");
-	return(std::string(dir != nullptr ? dir : ".") + "\\replayfile-contract.rep");
+	return(TestScratch::File("replayfile-contract.rep").string());
 }
 
 
