@@ -1661,7 +1661,8 @@ int BuildingClass::Shape_Number(void) const
 /// past that half is a shadow frame. With Rule->IsBodyFrameFromIdle set, it is replaced by the
 /// first frame of the idle sequence, plus one when health is at or below ConditionYellow; if that
 /// frame is itself a shadow frame, the first shadow frame is drawn. Garrison, gate, laser fence,
-/// firestorm wall and construction frames are always clamped to the first shadow frame.
+/// firestorm wall and construction frames are always clamped to the first shadow frame. With the
+/// same setting a construction yard in its active state draws that idle frame whatever its stage.
 /// </summary>
 /// <param name="frames">The frame count of the building's image.</param>
 /// <returns>Returns with the frame index of the image to draw.</returns>
@@ -1669,6 +1670,14 @@ int BuildingClass::Body_Frame(int frames) const
 {
 	int const shape = Shape_Number();
 	int const body = frames / 2;
+	int const idle = Class->Anims[BSTATE_IDLE].Start + (Is_Damaged_Art() ? 1 : 0);
+
+	// A construction yard's active sequence is its crane overlay. Yuri's Revenge keeps the yard's body on its idle frame
+	// through it, where our stage counter would step the body through its damaged frames.
+	if (Rule->IsBodyFrameFromIdle && Class->IsConstructionYard && BState == BSTATE_ACTIVE) {
+		return(idle < body ? idle : body);
+	}
+
 	if (shape < body) {
 		return(shape);
 	}
@@ -1677,7 +1686,6 @@ int BuildingClass::Body_Frame(int frames) const
 		return(body);
 	}
 
-	int const idle = Class->Anims[BSTATE_IDLE].Start + (Is_Damaged_Art() ? 1 : 0);
 	return(idle < body ? idle : body);
 }
 
