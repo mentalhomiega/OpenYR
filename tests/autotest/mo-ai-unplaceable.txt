@@ -1,8 +1,9 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega. Four computer players on combatzone.map (Europeans, Latin,
 ; ScorpionCell, Guild2) with a spectator. ScorpionCell's base has no room for its Fake Pandora Hub, and the Europeans' power plant upgrade has nothing to go on.
-; Expected: BUILDTRACE "drops YATXCH node 36 after 3 failed searches" at frame 20741 (ScorpionCell) and "drops GAPOWRUP node 23 after 1 failed
-; searches" at frame 19613 (Europeans); aisummary shows ScorpionCell with 23 structures at frame 20000 and 25 at frame 25000, Guild2 with 20
-; at both. Before the bound the Pandora Hub was retried without end. Guild2 drops no node at this seed (Seed=3 does drop Guild2's FATRAP).
+; Expected: BUILDTRACE "finds no place for YAAIRF (node yes)" for ScorpionCell at frame 17848, and no "drops" line. The aisummary
+; at frame 20000 shows ScorpionCell with 3 structures and at frame 25000 with none (enemies destroy its base), Europeans with 17 then 18,
+; Latin 28 then 31 and Guild2 4 at both. The drop after failed searches (a Fake Pandora Hub or the Europeans' power plant upgrade with
+; nothing to go on) no longer happens in this run; ai-unplaceable-node.txt covers that rule.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/mo-ai-unplaceable.txt -Mods MentalOmega -Map combatzone.map -Country 0 -AICountries 1,4,7,10 -AIPlayers 4 -Uncapped -Seconds 900 -Settings "[Settings]`nIsSpectator=yes" -Filter "BUILDTRACE.*(drops|no place)|aisummary|Exception"
 10 buildtrace 1
 20000 aisummary
