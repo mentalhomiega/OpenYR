@@ -18,6 +18,8 @@ At `no`, the body draws the first shadow frame. That is the frame Yuri's Revenge
 
 The key changes only the body of a structure drawn from its animation stage. Garrisoned structures, gates, laser fences, firestorm walls and construction frames are drawn the same at both settings. Overlay animations are unaffected.
 
-The default is `yes`. The Allied Construction Yard is the case that shows the difference: its active sequence runs through stages past the body half, so at `no` its hangar disappears for as long as the sequence runs, and at `yes` it stays drawn. The reason the shipped game does not show this is not known, so the default follows the look of the shipped game rather than a known mechanism.
+A Construction Yard in its active state, which plays while it builds a structure, draws its idle body frame at `yes` whatever its stage, because the shipped game keeps the yard's body unchanged through its crane sequence. At `no` it follows its stage: the first stages draw the body's damaged frames, and the stages past the body half draw the first shadow frame, so its hangar disappears.
+
+The default is `yes`. The Allied Construction Yard is the case that shows the difference: its active sequence runs through stages past the body half. The reason the shipped game does not show this is not known, so the default follows the look of the shipped game rather than a known mechanism.
 
 The key is read for drawing only. It is neither saved nor part of the checksum.
