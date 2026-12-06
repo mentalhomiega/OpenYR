@@ -123,6 +123,7 @@
 #include "debugmode.h"
 #include "deploymentconfig.h"
 #include "dialog.h"
+#include "drawpure.h"
 #include "dsurface.h"
 #include "ebolt.h"
 #include "linetrail.h"
@@ -1606,6 +1607,11 @@ static bool Parse_Launch_Option(char const * string, char * original)
 
 	if (stricmp(string, "-AUTOTEST-STOP-AFTER-STEPS") == 0) {
 		AutoTest_Set_Stop_After_Steps();
+		return(true);
+	}
+
+	if (char const * interval = Option_Value(string, original, "-DRAWPURECHECK=")) {
+		DrawPure_Set_Check(atoi(interval));
 		return(true);
 	}
 

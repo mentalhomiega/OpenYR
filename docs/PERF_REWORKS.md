@@ -225,8 +225,8 @@ save runs with the simulation thread stopped. The scene is not saved; a load fil
 - Selection and orders act on what the player sees, which is up to one game frame older than the simulation. Today
   the same holds between two draws of one frame.
 
-**Stage 1: the draw purity check.** `OPENYR_DRAW_PURE_CHECK=<interval>` in the environment, or the autotest step
-`drawpurecheck <interval>`, frames every draw (`GScreenClass::Render`), or every second one with 2 and so on, with two
+**Stage 1: the draw purity check.** `-DRAWPURECHECK=<interval>` on the command line, `OPENYR_DRAW_PURE_CHECK=<interval>`
+in the environment, or the autotest step `drawpurecheck <interval>` frames every draw (`GScreenClass::Render`), or every second one with 2 and so on, with two
 snapshots of the game state and compares them (`code/drawpure.cpp`). A snapshot is the save stream of the whole game
 (`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the
 sync checksum of every object. The random generator is in the snapshot. A `DRAW_PURE` line names each object and
@@ -266,7 +266,15 @@ Limits of the check:
 - The values that left the save are still written by draws into objects the simulation owns. They are single flags
   and whole members, and logic only sets them, but stage 2 must move them to the render items before stage 4.
 
-Scenes checked with no `DRAW_PURE` line (2026-12-06, 1280x720, `GpuRender=yes`): SCENES_PLACEHOLDER
+Scenes checked with no `DRAW_PURE` line (2026-12-06):
+
+- Unthinkable (ETOTAL) to frame 3,000 and Gedo `coop_paradoxPVP` to frame 2,500, with no input at the furthest zoom,
+  at 1280x720 with `GpuRender=yes`, every 8th and every 16th draw.
+- The campaign scripts `win-ra2-sov03` (19,758 frames), `win-ra2-sov07` (41,149 frames), `win-ra2-all04`, `win-all01`,
+  `win-all02`, `win-all04`, `win-sov05` and `win-sov03-play`, every 8th draw.
+- The Mental Omega soak skirmish `mo-soak-skirmish` for 10 minutes (72,529 frames), every 32nd draw.
+- The autotests `aircraft-kirov-bomb` and `squid-grapple`, every 2nd draw, and `boris-airstrike-line`,
+  `ares-wave-laser`, `gpu-voxel-still`, `destroyer-sink-cursor` and `save-mixed-units` (a save and a load), every draw.
 
 **Expected gain.** Without the frame limit a frame costs the larger of the two parts plus the fill: about 2.7 to 3.3
 ms on the headline scene against 4.8 ms, so 300 to 370 frames a second against 207 (estimate from the phase times).

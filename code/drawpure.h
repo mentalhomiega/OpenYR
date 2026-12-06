@@ -14,7 +14,8 @@
 // value that the draw changed is logged once as a DRAW_PURE line naming the object, the source line that saves the
 // value, and the value before and after.
 
-// True while the check is on: with OPENYR_DRAW_PURE_CHECK=<interval> in the environment or after DrawPure_Set_Check.
+// True while the check is on: with OPENYR_DRAW_PURE_CHECK=<interval> in the environment, or after DrawPure_Set_Check,
+// which -DRAWPURECHECK=<interval> on the command line and the drawpurecheck autotest step call.
 bool DrawPure_Check_Is_On(void);
 
 // Checks every draw with an interval of 1, every second draw with 2 and so on; 0 turns the check off and logs how many
