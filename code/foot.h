@@ -683,12 +683,14 @@ class FootClass : public TechnoClass
 		virtual int Do_MISSION_HUNT(void) override;
 		virtual int Do_MISSION_GUARD_AREA(void) override;
 		virtual int Do_MISSION_RESCUE(void) override;
+		virtual int Do_MISSION_EATEN(void) override;
 		virtual int Do_MISSION_PATROL(void) override;
 		virtual bool Is_Allowed_To_Recloak(void) const override;
 		virtual bool Is_In_Team(void) const override {return(Team!=NULL);};
 		virtual void Advance_Waypoint_Path(void) override;
 		void Remove_From_Team(bool enter_idle=true) {if (Team != NULL) Team->Remove(this, -1, enter_idle);}
 		bool Enter_Bio_Reactor(void);
+		bool Enter_Grinder(void);
 		bool Enter_Battle_Bunker(void);
 		bool Garrison_Structure(void);
 		bool Retry_Structure_Entry(void);

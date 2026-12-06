@@ -105,6 +105,7 @@
 #include "cell.h"
 #include "convert.h"
 #include "ddist.h"
+#include "gmmath.h"
 #include "goptions.h"
 #include "house.h"
 #include "incdec.h"
@@ -1024,6 +1025,52 @@ static void Head_For_Garrison(FootClass * foot, BuildingClass * building)
 		foot->Assign_Destination(building);
 		foot->Assign_Mission(MISSION_CAPTURE);
 	}
+}
+
+
+/// <summary>
+/// Sends this object into the nearest grinder of its owner (FootClass::EnterGrinder, 0x4DFA70). The scan runs
+/// from the last building back to the first, so a tie goes to the later one, as it does in gamemd's list. The
+/// object takes the eaten mission with the grinder as its destination, and is ground up on arrival.
+/// </summary>
+/// <returns>bool; Was a grinder found?</returns>
+bool FootClass::Enter_Grinder(void)
+{
+	BuildingClass * best = NULL;
+	int best_distance = INT_MAX;
+	for (int index = Buildings.Count() - 1; index >= 0; index--) {
+		BuildingClass * building = Buildings[index];
+		if (building->House != House || building->IsInLimbo || building->Strength <= 0 || !building->Class->IsGrinding) {
+			continue;
+		}
+		Coord const from = Center_Coord();
+		Coord const to = building->Center_Coord();
+		int const distance = Gamemd_Length_3D(from.X - to.X, from.Y - to.Y, from.Z - to.Z);
+		if (distance < best_distance) {
+			best_distance = distance;
+			best = building;
+		}
+	}
+	if (best == NULL) {
+		return(false);
+	}
+	Assign_Destination(best);
+	Assign_Mission(MISSION_EATEN);
+	return(true);
+}
+
+
+/// <summary>
+/// Carries out the eaten mission (FootClass::Mission_Eaten, 0x4D4CB0): the object keeps heading for the structure
+/// it was sent into, which grinds it up on arrival. One with no destination left goes idle.
+/// </summary>
+/// <returns>The delay in game frames before this mission should be processed again.</returns>
+int FootClass::Do_MISSION_EATEN(void)
+{
+	if (NavCom == NULL) {
+		Enter_Idle_Mode();
+	}
+	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 }
 
 
@@ -3539,7 +3586,7 @@ int FootClass::Do_MISSION_ENTER(void)
 		bool waits_for_transport = false;
 		if (answer == RADIO_DOCKING && contact->RTTI == RTTI_UNIT) {
 			UnitTypeClass const * transport_type = static_cast<UnitClass *>(contact)->Class;
-			waits_for_transport = PhobosRules::Set_Or(transport_type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter) || PhobosRules::Set_Or(transport_type->AmphibiousEnter, Rule->IsAmphibiousEnter);
+			waits_for_transport = transport_type->Max_Passengers() > 0 && (PhobosRules::Set_Or(transport_type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter) || PhobosRules::Set_Or(transport_type->AmphibiousEnter, Rule->IsAmphibiousEnter));
 		}
 		if (answer != RADIO_ROGER && !IsTethered && !waits_for_transport) {
 			Transmit_Message(RADIO_OVER_OUT);

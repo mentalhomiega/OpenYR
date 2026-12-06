@@ -5277,6 +5277,19 @@ static void Enter_Step(StepType const & step)
 }
 
 
+// grinder <TypeID>: the player's objects of that type go into the player's nearest grinder as a script step or a mind
+// control release does (FootClass::Enter_Grinder, on the eaten mission). The log lists each that found one.
+static void Grinder_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Or_Control_Foot_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			bool const found = static_cast<FootClass *>(techno)->Enter_Grinder();
+			DebugString("AUTOTEST grinder %s: %d queued %s\n", step.Argument.c_str(), (int)found, MissionClass::Mission_Name(techno->MissionQueue));
+		});
+}
+
+
 // spy <TypeID> x y: the player's objects of that type get the capture order a click on an enemy structure gives
 // (FootClass::Active_Click_With ACTION_CAPTURE, which sets the structure as the destination). Infiltration happens on arrival.
 static void Spy_Step(StepType const & step)
@@ -10233,6 +10246,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shotlog", Shotlog_Step},
 		{"follow", Follow_Step},
 		{"enter", Enter_Step},
+		{"grinder", Grinder_Step},
 		{"spy", Spy_Step},
 		{"teamspy", Teamspy_Step},
 		{"unload", Unload_Step},

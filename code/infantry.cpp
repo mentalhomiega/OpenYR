@@ -1230,6 +1230,16 @@ bool InfantryClass::Transport_Arrival(void)
 		}
 	}
 
+	// A soldier on the eaten mission is ground up by the structure it reaches, ally or not (InfantryClass::UpdatePosition, 0x519746).
+	if (Mission == MISSION_EATEN && techno != NULL && techno->RTTI == RTTI_BUILDING && (NavCom == techno || TarCom == techno)
+		&& ((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building()) {
+		if (techno->Tag) {
+			techno->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
+		}
+		((BuildingClass *)techno)->Grind(this);
+		return(true);
+	}
+
 	if (Mission == MISSION_ENTER && techno != NULL && (NavCom == techno || TarCom == techno || on_target_cell != NULL && techno == on_target_cell)) {
 		if (techno->Tag) {
 			techno->Tag->Spring(TEVENT_PLAYER_ENTERED, this);

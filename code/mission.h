@@ -115,6 +115,7 @@ class MissionClass : public ObjectClass
 		virtual int Do_MISSION_STOP(void);
 		virtual int Do_MISSION_UNLOAD(void);
 		virtual int Do_MISSION_ENTER(void);
+		virtual int Do_MISSION_EATEN(void);
 		virtual int Do_MISSION_CONSTRUCTION(void);
 		virtual int Do_MISSION_DECONSTRUCTION(void);
 		virtual int Do_MISSION_REPAIR(void);
