@@ -76,6 +76,12 @@ many modules contain duplicate initializations of the same globals. Each new
 set marks the start of another module's functions and data, allowing code to be
 assigned to modules with high confidence.
 
+## The C runtime's trigonometry is the same on every CPU
+
+Some simulation code still calls the C runtime for sine, cosine, tangent, arctangent, arcsine, exponent, logarithm and power: the rocket, drop pod, bounce, hover, jump jet and bullet code, the building facing and the random map generator. The 64-bit Microsoft runtime picks between two implementations of these at start-up, by whether the CPU has FMA3 instructions, and the two give different results. On the machine we measured, with the chop rounding the game runs in, `sin(1)` differed in its low bits. The simulation truncates these results to integer coordinates and facings, so two players on different CPUs could disagree on where a rocket lands.
+
+`Sim_Math_Init()` in `code/simmath.h` calls `_set_FMA3_enable(0)`, so every machine uses the one implementation. Start-up calls it before anything else runs, and a test program that checks simulation maths calls it too. `tests/simmath` pins the results of fourteen calls as bit patterns and fails on a machine that takes the other path; with the call removed it fails here. The Linux port needs its own answer, because glibc is a third implementation: the calls have to go through one function we own, such as the `gmmath.h` tables, before a Linux build can play a Windows build.
+
 ## Gamemd-exact distances and trigonometry
 
 Simulation code that must match the original executable uses the helpers in

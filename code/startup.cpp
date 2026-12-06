@@ -33,6 +33,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "restart.h"
+#include "simmath.h"
 #include "always.h"
 
 #include "_alpha.h"
@@ -498,6 +499,9 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 	// re-asserts it). On x64 this sets the MXCSR rounding field, which all floating-point code uses.
 	unsigned int fp_control = 0;
 	_controlfp_s(&fp_control, _RC_CHOP, _MCW_RC);
+
+	// Same trigonometry on every CPU: the C runtime's FMA3 variants differ in the last bit.
+	Sim_Math_Init();
 
 	ProgramInstance = instance;
 
