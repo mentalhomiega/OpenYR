@@ -1,3 +1,4 @@
+; Regress: capped the cue flash is timed by the wall clock
 ; The modern build panel's status cues with the framework on. The player owns a construction yard, a barracks and a power plant.
 ; An infantry is started, then the money is set to 0: the count falls fast (the down arrow), and the barracks waits for money,
 ; so the credits pulse and the cameo shows the "No funds" mark. Money comes back: the mark and the pulse go, the count rises fast

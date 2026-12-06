@@ -186,7 +186,7 @@ int Hud_Max_Rows_For_Frame(int frame_height)
 	int shape_height = 0;
 	Map.Radar_Shape(shape_width, shape_height);
 	if (frame_height != _last_height || shape_width != _last_shape_width || shape_height != _last_shape_height) {
-		_last_top = Panel_Layout(HUD_MIN_ROWS, HUD_PANEL_WIDTH, frame_height).Docked(HUD_CAMEO_GRID).Y;
+		_last_top = Panel_Layout(HUD_MIN_ROWS, HUD_PANEL_WIDTH, frame_height).Docked(HUD_TABS).Y;
 		_last_height = frame_height;
 		_last_shape_width = shape_width;
 		_last_shape_height = shape_height;
@@ -281,17 +281,13 @@ HudLayout Hud_Layout_For_Frame(int rows, int frame_width, int frame_height)
 	for (size_t index = 0; index < parts.size(); index++) {
 		layout.Parts[index] = solved.Docked(parts[index]) - origin;
 	}
-	// A column of tabs that would run past the grid closes its gaps up, and then stands in a row above the grid instead.
+	// The document lowers the grid for a row of tabs, which then stands in the space above it.
 	int const gaps = SidebarClass::COLUMNS - 1;
 	int const spare = layout.Tabs.Height - SidebarClass::COLUMNS * HUD_TAB_WIDTH;
-	layout.TabsAcross = spare < gaps * HUD_TAB_MIN_GAP;
+	layout.TabsAcross = solved.Tabs_Across();
 	layout.TabGap = layout.TabsAcross ? int(HUD_TAB_GAP) : std::clamp(spare / gaps, int(HUD_TAB_MIN_GAP), int(HUD_TAB_GAP));
 	if (layout.TabsAcross) {
-		int const shift = HUD_TAB_WIDTH + 4;
-		layout.Tabs = Rect(layout.Grid.X, layout.Grid.Y, layout.Grid.Width, HUD_TAB_WIDTH);
-		layout.Grid.Y += shift;
-		layout.Arrows.Y += shift;
-		layout.Panel.Height += shift;
+		layout.Tabs = Rect(layout.Grid.X, layout.Grid.Y - HUD_TAB_ROW_HEIGHT, layout.Grid.Width, HUD_TAB_WIDTH);
 	}
 
 	_last_rows = rows;

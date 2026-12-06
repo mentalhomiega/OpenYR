@@ -78,6 +78,7 @@ enum HudEnums {
 	HUD_GRID_COLUMNS=3,
 	HUD_TAB_WIDTH=28,
 	HUD_TAB_GAP=4,			// The gap between neighbouring tabs.
+	HUD_TAB_ROW_HEIGHT=HUD_TAB_WIDTH + 4,	// The height a row of tabs above the cameo grid takes.
 	HUD_TAB_MIN_GAP=2,		// The least gap a column of tabs closes up to before they stand in a row instead.
 	HUD_MIN_ROWS=1,			// The fewest cameo rows the Sidebar rows setting can ask for.
 	HUD_DEFAULT_ROWS=4,		// The Sidebar rows setting's default, as OpenRA's sidebar shows.

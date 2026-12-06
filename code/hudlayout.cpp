@@ -641,8 +641,21 @@ int HudLayoutClass::Anchor(HudElementId id, bool vertical)
 {
 	HudAxisRule const & rule = Rule(id, vertical);
 	HudElementSettings const settings = Chain_Settings(id);
-	int const offset = rule.Offset * Parent_Scale(id) / 100 + (vertical ? settings.OffsetY : settings.OffsetX);
+	int offset = rule.Offset * Parent_Scale(id) / 100 + (vertical ? settings.OffsetY : settings.OffsetX);
+	if (id == HUD_CAMEO_GRID && vertical && Tabs_Across()) {
+		offset += HUD_TAB_ROW_HEIGHT;
+	}
 	return(Edge_Position(rule.Target, rule.TargetEdge, vertical) + offset);
+}
+
+
+bool HudLayoutClass::Tabs_Across(void)
+{
+	if (!Input.Modern) {
+		return(false);
+	}
+	int const spare = Length(HUD_TABS, true) - SidebarClass::COLUMNS * HUD_TAB_WIDTH;
+	return(spare < (SidebarClass::COLUMNS - 1) * HUD_TAB_MIN_GAP);
 }
 
 
