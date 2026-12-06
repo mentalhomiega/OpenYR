@@ -113,62 +113,115 @@ times with and without the count were compared.
 
 ## Draw keys
 
-A draw key is what an object's draws read: while it and the object's place on the screen stand still, the object
-records the same blits as in the pass before. Keys are the first step towards keeping an object's blits from pass to
-pass instead of calling its `Draw_It` again; no pass reuses a blit yet. `code/drawkey.cpp` holds the key and a check
-that measures it.
+With `GpuKeptDraws=yes` (the default) a pass the GPU draws takes an object's draw from the pass before instead of
+calling its `Draw_It` again, when both passes show the same game frame and nothing the draw reads has changed. That
+happens when the game draws several pictures for each game frame, which it does with the frame limit on. With one
+picture a game frame nothing is kept and nothing is compared. `code/drawkey.cpp` holds the keys and the draw key
+check; `code/gpudraw.cpp` keeps and adds the draws.
 
-The key of an object is two things:
+**What is kept.** `Tactical::Draw_Objects` wraps each object's draws in a `GpuDrawObjectScope`: the body with what is
+drawn under it, the indicators drawn over every body, and a building's attached pieces. Only the body of a soldier,
+a vehicle, an animation or an animating terrain object is kept. When the body's draw ends, `Keep_Draw` copies what
+the pass recorded for it: the blits, their pixels and depth shapes outside the atlas, the voxel parts, the emissive
+plane writes and the click list entries (`Tactical::SelectableObjects`). A draw is not kept when it did anything
+the copy does not hold:
 
-- **Its own bytes**, except the members listed in `Ignored_Of`. A member belongs there only when no draw of the class
-  reads it, so a member that is missing from the list costs a needless redraw and never a stale picture. The list
-  holds `IsToDisplay`, the mission counters `MissionAccumulateTime` and `MissionStartFrame`, the weapon delays
-  `TargetingTimer`, `WeaponsDisabledFrames` and `BurstResetTimer`, and the path search waits `PathDelay` and
-  `BlockagePathDelay`.
-- **What it reads outside itself**, gathered by `Outside_Of`: the brightness, tints, drawer and overshadow flag of the
-  cell it stands on and of its target cell, the count of drawing table changes ([Kept copies](#kept-copies)) and the
-  view rectangle. This list is not complete (below).
+- a line, fill, pixel run or spot light, which test the depth or alpha buffer when they are recorded;
+- a draw the recorder could not record, or a lock of the target that no blit accounts for;
+- a voxel composite left open, or a blit that shows a voxel part recorded before the draw began;
+- an emissive write made at once (outside the area the GPU draws, under `maskcheck`, or after the pass stopped listing
+  its writes).
 
-**The check.** `Tactical::Draw_Objects` wraps each object's draws in a `GpuDrawObjectScope`: the body with what is
-drawn under it, the indicators drawn over every body, and a building's attached pieces. With the autotest step
-`drawkeycheck 1` ([AUTOTEST.md](AUTOTEST.md)) or `OPENYR_DRAWKEY_CHECK=1` in the environment, the check compares each
-such draw with the same object's draw in the pass before, blit for blit, by what is drawn (tables, picture, size,
-voxel part) and where (position and depth). It logs:
+A draw that does something a later pass cannot repeat from the list calls `GpuDraw_Note_Unkept()` and is not kept
+either. The RING1 animation does: it queues its glow for the end of the frame and records no blit.
 
-- `DRAW_KEY DIFFERENCE <class> <type> <part>: ...` once for each kind of object whose blits changed while its key and
-  place did not, with what changed first: the count, the translator or lighting remap, the picture, another source
-  value, or the place. Such a kind would show a stale picture if its blits were kept. At most 40 lines.
-- When the step turns the check off (every 1,000 passes with the environment variable alone): a `DRAW_KEY` line for
-  each class and part with its objects by what changed (new, clean, moved, dirty), a line with the object bytes that
-  changed most often while the blits stayed the same, which names the members to read the draws for next, and the
-  totals. `DRAW_KEY drawn` counts the objects that recorded a blit, those whose blits and place equal the pass before,
-  and those the key calls clean.
+**When it is used.** In the next pass the scope adds the kept draw, and `Draw_Objects` skips the object's
+`Draw_Pre_Render` and `Render`, when all of these hold:
 
-**Measured** (2026-12-05, x64 Release, 3840x2160 map view at the furthest zoom, one draw a game frame, passes of
-frames 1,400 to 3,000; the stock map from frame 600):
+- the kept draw was made or added in the pass before, at the same game frame;
+- the object's bytes are the same, except the members in `Ignored_Of`;
+- the object's place on the screen is the same, with the blend back toward the frame before (`Render_Blend_Offset`);
+- `View_Of` gives the same value: the view rectangle, origin and zoom, a hash of the settings, the count of drawing
+  table changes ([Kept copies](#kept-copies)), the player's house, the map editor flag, the frame-rate gate of
+  detailed animations, and for a soldier or vehicle its three facings as drawn now (a turn is drawn part way back
+  toward the frame before), whether the pointer rests on it, its talk bubble and its sub-pixel shift;
+- the atlas has not been emptied since, and the pass lists its emissive writes as the pass before did.
+
+Inside one game frame the game's own state stands still, so these are the values that can change between two
+passes: what the player and the view do, the settings, and the clocks that do not count game frames. The adding
+repeats the click list entries and clears `IsToDisplay`, as the draw does.
+
+**Across game frames.** Nothing is kept from one game frame to the next yet. The draw key check measures a key that
+would allow it: the object's bytes and `Outside_Of`, which gathers what the draws read outside the object. That is
+the light and tints of its cells, shroud and fog of its place, the render coordinate and height (an attached
+animation takes them from its owner), the ion storm level, and for technos the facings, `Visual_Character`, the
+depth adjustment, hover, talk bubble, ally and pips flags, the locomotor's draw and shadow matrices and points, and
+the game frame while a draw reads it (a bomb icon, a repair wrench, a harvester at work, a carried flag, a targeting
+laser). Known inputs it does not hold: a vehicle's radio contact (the door of the building it leaves), a spawner's
+docked count, cargo, and running timers such as the iron curtain tint. These must be added, or the objects in such
+states left out, before a draw is kept across game frames.
+
+**The checks.**
+
+- `keptdrawcheck` ([AUTOTEST.md](AUTOTEST.md)) holds the game and records the scene four times: with every draw
+  made, with the kept draws, and twice more with every draw made. Its `GPU_KEPT` line gives the kept draws and how
+  many of them differ from the same object's draw in the third pass (`, first <type>` names one), the click list
+  entries that differ, the blits and writes in which the second and third pass differ as wholes with the same count
+  for the third and fourth as a control, and with `GpuVoxels=no` the pixels in which the passes differ when replayed
+  in software. `tests/autotest/gpu-kept-draws.txt` and `gpu-kept-draws-software.txt` run it.
+- `drawkeycheck 1` or `OPENYR_DRAWKEY_CHECK=1` in the environment turns the keeping off and compares each object's
+  draw with its draw in the pass before, blit for blit, by what is drawn and where. It logs
+  `DRAW_KEY DIFFERENCE <class> <type> <part>: ...` once for each kind of object whose blits changed while its bytes,
+  `Outside_Of` and place did not, with the first value that differs then and now (at most 40 lines), and when the
+  step turns it off (every 1,000 passes with the environment variable alone) the counts for each class and part.
+  `tests/autotest/draw-key-check.txt` runs it.
+
+**Measured** (2026-12-05, x64 Release, 3840x2160 map view at the furthest zoom).
+
+The kept draws, with the frame limit on (45 game frames a second), `GpuKeptDraws=no` against `yes`:
+
+| Scene | Draw, ms | Of which the object walk, ms | Draws a second | Draws kept a second |
+|---|---:|---:|---:|---:|
+| ETOTAL (Epsilon 22), `GpuVoxels=yes`, three runs each | 2.18 to 1.74 | 1.06 to 0.65 | 211 to 261 | 228,000 |
+| ETOTAL, `GpuVoxels=no` | 2.25 to 1.78 | 1.11 to 0.68 | 212 to 259 | 220,000 |
+| EMIGDAL (Epsilon 24) | 1.95 to 1.64 | 0.80 to 0.57 | 230 to 269 | 119,000 |
+| Gedo `coop_paradoxPVP` | 3.74 to 3.93 | 1.55 to 1.66 | 59 to 57 | 0 |
+| Stock large battle (XMP04T8) | 0.73 to 0.60 | 0.20 to 0.09 | 733 to 877 | 95,000 |
+
+One run each unless said, with no other game running; the three ETOTAL runs gave 2.33, 2.14 and 2.08 ms without and
+1.78, 1.71 and 1.72 ms with the kept draws. On the Gedo map the computer draws about 1.3 pictures a game frame, so
+few passes repeat a game frame and nothing was kept in the measured window; the difference there is within the
+spread of single runs.
+
+The check, 31 to 49 `keptdrawcheck` steps a scene between frames 1,400 and 3,000 (the stock map from frame 600):
+
+| Scene | Draws kept | Kept draws that differ | Click entries that differ |
+|---|---:|---:|---:|
+| ETOTAL (Epsilon 22) | 32,175 | 0 | 0 |
+| EMIGDAL (Epsilon 24) | 22,577 | 0 | 0 |
+| Gedo `coop_paradoxPVP` | 29,459 | 0 | 0 |
+| Stock XMP29U2, three computer players | 3,488 | 0 | 0 |
+
+On EMIGDAL and the Gedo map the passes differ as wholes in 660 and 688 blits and writes, in the frames and by about
+the counts in which two passes with every draw made differ (638 and 654): some draw outside the kept kinds is not the
+same from pass to pass at one game state. With `GpuVoxels=no`, 28 kept draws on EMIGDAL and 3 on the stock map differ
+from the fresh draw in form: the first pass renders a vehicle and the later ones show the cached copy of that
+picture. The replayed pictures of those frames have no differing pixel. A build that adds each kept blit one pixel
+to the right reports 63 of 68 kept draws as differing.
+
+The key across game frames, one draw a game frame (`drawkeycheck`, passes of frames 1,400 to 3,000):
 
 | Scene | Objects visited a pass | With blits | Same blits and place as the pass before | Clean by key | Kinds differing |
 |---|---:|---:|---:|---:|---:|
 | ETOTAL (Epsilon 22) | 4,208 | 785 | 83.6% | 65.3% | 0 |
-| EMIGDAL (Epsilon 24) | 3,915 | 696 | 56.1% | 25.3% | 29 |
-| Gedo `coop_paradoxPVP` | 8,308 | 861 | 72.2% | 52.3% | 17 |
-| Stock XMP29U2, three computer players | 820 | 67 | 93.4% | 81.0% | 1 |
+| EMIGDAL (Epsilon 24) | 3,915 | 696 | 56.1% | 25.2% | 0 |
+| Gedo `coop_paradoxPVP` | 8,308 | 861 | 72.2% | 52.1% | 0 |
+| Stock XMP29U2, three computer players | 820 | 67 | 93.4% | 81.0% | 0 |
 
-So at most five drawn objects in six can skip their draw on the headline scene, and the key as it stands finds two in
-three of them. Most visited objects record nothing because they are outside the view.
-
-**What is missing before a blit can be kept.**
-
-- The key misses inputs on three of the four scenes. The check names vehicles there (a source value other than the
-  tables and the picture, on 9 kinds on EMIGDAL and 8 on Gedo), the indicators of buildings (the picture), animations
-  and aircraft (the place or depth, and on the stock map an animation that drew nothing in one pass and a blit in the
-  next), bullets and buildings. Their draws must be read for what they take from other objects, from the game frame
-  and from global state. `InfantryClass::Draw_It`, for one, reads the ion storm level, the bridge flags of
-  neighbouring cells and `IonBlastYDrawOffset` besides its cells.
-- A draw has effects other than its blits that a kept draw must repeat, such as `Tactical::Add_To_Selectables` and
-  clearing `IsToDisplay`.
-- A kept blit names its picture by its place in the atlas, so every kept draw ends when the atlas is emptied.
-- The compare costs time itself: an infantry object is 2,544 bytes.
+So across game frames at most five drawn objects in six could skip their draw on the headline scene, and the key as
+it stands finds two in three of them. Most visited objects record nothing because they are outside the view. The
+members that change most often while the picture stays are the animation stage and its timer, the mission timer and
+`StunDuration`; a narrower key would read the frame the draw shows in place of those bytes.
 
 ## Textures
 
@@ -240,6 +293,7 @@ lines in the file.
 | `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
 | `GpuVoxelBatching` | `yes` | With `GpuVoxels`, voxel blits that follow each other in a pass share draw calls: objects together, and each shadow with shadows it does not overlap. The picture is the same. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#shared-draws-for-voxel-blits-done). |
 | `GpuKeptFrames` | `yes` | A pass takes a shape frame in registered memory from the atlas without comparing it with its source, compressed or not ([Kept copies](#kept-copies)). `no` compares each compressed frame once per pass and copies each uncompressed one into the pass. The picture is the same. No row on the Graphics page. |
+| `GpuKeptDraws` | `yes` | A pass takes the body draw of a soldier, vehicle, animation or animating terrain object from the pass before while the game frame, the object, its place and the view are the same ([Draw keys](#draw-keys)). `no` draws every object in every pass. The picture is the same. No row on the Graphics page. |
 
 ## Limits
 

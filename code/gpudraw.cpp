@@ -2255,6 +2255,14 @@ static bool _ObjectOpen = false;
 // Where the open draw's record is kept when the draw ends, or NULL.
 static GpuKeptDraw * _ObjectKept = NULL;
 static ObjectClass const * _ObjectDrawn = NULL;
+// Set by GpuDraw_Note_Unkept for the open draw.
+static bool _ObjectUnkept = false;
+
+
+void GpuDraw_Note_Unkept(void)
+{
+	_ObjectUnkept = true;
+}
 
 
 // True for the draws GpuKeptDraws keeps: the bodies of the objects whose draws make picture and shadow blits only.
@@ -2284,7 +2292,7 @@ static void Keep_Draw(GpuKeptDraw & kept)
 {
 	ObjectMark const & mark = _ObjectMark;
 	kept.Usable = false;
-	bool const whole = _Render && _Composite < 0 && _PendingPart < 0 && !_MaskCheck
+	bool const whole = !_ObjectUnkept && _Render && _Composite < 0 && _PendingPart < 0 && !_MaskCheck
 		&& _List.Unsupported == mark.Key.Unsupported
 		&& _Locks - mark.Locks == _LockedBlits - mark.LockedBlits
 		&& _MaskListed == mark.Key.MasksListed && (_MaskListed || _MaskPlane == NULL)
@@ -2428,6 +2436,7 @@ GpuDrawObjectScope::GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart p
 		return;
 	}
 	_ObjectDrawn = &object;
+	_ObjectUnkept = false;
 	_ObjectMark = { { _List.Blits.size(), _List.MaskOps.size(), _List.Voxels.size(), _List.Unsupported, _MaskListed },
 		_List.PixelArena.size(), _List.ZShapeArena.size(), _List.MaskValues.size(), Tactical::SelectableObjects.size(), _Locks, _LockedBlits };
 	_MaskJoinFloor = _List.MaskOps.size();

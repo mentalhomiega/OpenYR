@@ -478,6 +478,10 @@ class GpuDrawObjectScope
 		bool WasKept = false;
 };
 
+// Call from a draw that does something a later pass cannot repeat from the pass's list, such as queueing a picture
+// for later in the frame: the object draw that is open is then not kept.
+void GpuDraw_Note_Unkept(void);
+
 // With enabled (GpuKeptDraws), a pass the GPU draws takes the body draw of an infantry object, vehicle, animation or
 // terrain object from the pass before while the game frame, the object's draw key and its place are the same.
 void GpuDraw_Set_Kept_Draws(bool enabled);
