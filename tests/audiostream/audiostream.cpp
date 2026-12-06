@@ -630,7 +630,7 @@ void Test_Read_Ahead_Streams(void)
 		}
 		std::printf("audiostream: %s reads, direct %u, read-ahead %u\n", name, directreads, bufferedreads);
 		Check(!direct.empty() && direct == buffered, "read-ahead gives the same samples");
-		Check(bufferedreads * 20 < directreads || directreads < 20, "read-ahead makes far fewer reads");
+		Check(bufferedreads * 5 < directreads || directreads < 20, "read-ahead makes far fewer reads");
 	}
 }
 

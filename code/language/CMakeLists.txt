@@ -3,6 +3,14 @@ file(GLOB_RECURSE LANG_SRC CONFIGURE_DEPENDS
     "*.h" "*.hpp" "*.hm"
 )
 
+# Language.dll links without the C runtime, which the sanitizer cannot do; it holds only resources, so
+# the AddressSanitizer option leaves it out.
+if(OPENTS_ASAN)
+    get_directory_property(LANG_COMPILE_OPTIONS COMPILE_OPTIONS)
+    list(FILTER LANG_COMPILE_OPTIONS EXCLUDE REGEX "fsanitize")
+    set_directory_properties(PROPERTIES COMPILE_OPTIONS "${LANG_COMPILE_OPTIONS}")
+endif()
+
 add_library(Language SHARED ${LANG_SRC})
 target_compile_features(Language PRIVATE cxx_std_20)
 target_compile_definitions(Language PRIVATE NOMINMAX)
