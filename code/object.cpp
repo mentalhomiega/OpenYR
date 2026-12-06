@@ -2201,7 +2201,10 @@ void ObjectClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EstimatedHealth);
 	stream.Serialize(IsDown);
 	stream.Serialize(IsToDamage);
-	stream.Serialize(IsToDisplay);
+	// IsToDisplay -- a redraw flag that drawing clears; the load asks for a complete draw.
+	if (stream.Is_Loading()) {
+		IsToDisplay = false;
+	}
 	stream.Serialize(IsInLimbo);
 	stream.Serialize(IsSelected);
 	stream.Serialize(IsAnimAttached);
@@ -2407,7 +2410,6 @@ void ObjectClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsDown);
 	crc(IsToDamage);
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
-		crc(IsToDisplay);
 		crc(IsSelected);
 	}
 	crc(IsInLimbo);

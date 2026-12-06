@@ -3002,7 +3002,7 @@ void UnitClass::Unit_Blit_Voxel(Surface & surface, Point2D drawpoint, Rect clipr
 	Rect rect = Composite_Screen_Rect(UnitCompositeDirtyRect, drawpoint);
 
 	if (IsSinking && SinkingYOffset == 0) {
-		((UnitClass *)this)->Calculate_Sinking_Offset(rect.Y + cliprect.Y, UnitCompositeDirtyRect.Height);
+		Calculate_Sinking_Offset(rect.Y + cliprect.Y, UnitCompositeDirtyRect.Height);
 	}
 
 	if (fudge) {

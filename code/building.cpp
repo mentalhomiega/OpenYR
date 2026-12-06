@@ -12070,9 +12070,12 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LaserFenceFrame);
 	stream.Serialize(FirestormWallFrame);
 	stream.Serialize(BuildingStage);
-	stream.Serialize(LastRenderRect);
-	stream.Serialize(LastRenderCoord);
-	stream.Serialize(LastRenderOffset);
+	// LastRenderRect, LastRenderCoord, LastRenderOffset -- Get_Render_Rect's answer for the last view asked about.
+	if (stream.Is_Loading()) {
+		LastRenderRect = RECT_NONE;
+		LastRenderCoord = COORD_NONE;
+		LastRenderOffset = Point2D(0, 0);
+	}
 	stream.Serialize(IsOn);
 	stream.Serialize(IsNominal);
 	stream.Serialize(IsToRebuild);

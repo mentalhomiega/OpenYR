@@ -9771,7 +9771,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 		if (SinkingYOffset > 0) {
 			cliprect = Intersect(cliprect, Rect(0, 0, TacticalRect.Width, SinkingYOffset - TacticalMap->TacPixelY));
 		} else if (IsSinking) {
-			((TechnoClass *)this)->Calculate_Sinking_Offset(region.Bounds.Height, point.Y);
+			Calculate_Sinking_Offset(region.Bounds.Height, point.Y);
 		}
 	}
 
@@ -9902,9 +9902,15 @@ void TechnoClass::Techno_Blit_Voxel(StaticBufferClass::Entry const & entry, Poin
 /// </summary>
 /// <param name="height">Pixel height of the object's drawn image.</param>
 /// <param name="y">The screen row the object is being drawn at.</param>
-void TechnoClass::Calculate_Sinking_Offset(short height, int y)
+void TechnoClass::Calculate_Sinking_Offset(short height, int y) const
 {
 	SinkingYOffset = TacticalMap->TacPixelY + height + y - 10;
+
+	// An object first drawn after it has sunk some way, as after a load, is cut off at the row it left the surface at.
+	if (HeightAGL < 0) {
+		SinkingYOffset -= Tactical::Z_Lepton_To_Pixel(-HeightAGL);
+	}
+
 	FacingType dir = PrimaryFacing.Current().As_Dir8();
 	if (dir == FACING_N || dir == FACING_W) {
 		SinkingYOffset -= 8;
@@ -12973,7 +12979,6 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPermaDisguiseRemoved);
 	stream.Serialize(TargetingLaserTimer);
 	stream.Serialize(SoundRandomSeed);
-	stream.Serialize(SinkingYOffset);
 	stream.Serialize(IsSinking);
 	stream.Serialize(IsNeedingRescue);
 	stream.Serialize(IsUseless);
