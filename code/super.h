@@ -112,6 +112,8 @@ class SuperClass : public AbstractClass
 		int Pending_Count(void) const {return((int)Pending.size());}
 		int Shots_Fired(void) const {return(ShotsFired);}
 		bool Is_Drain_Active(void) const;
+		void Stop_Drain_Active(bool player);
+		void Pay_Money_Drain(bool player);
 		// False while no super weapon can be switched on: Discharged and a load set it, a cleared scenario resets it.
 		static bool ChargeDrainsExist;
 		double Drain_Ratio(void) const;

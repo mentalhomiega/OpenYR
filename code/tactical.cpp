@@ -3317,6 +3317,7 @@ void Tactical::Draw_Objects(bool forced)
 				 * pass, so only its attached extras render here. Terrain that never moves is
 				 * not drawn a second time, as that would merely cost time.
 				 */
+				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
 				Point2D pixel;
 				if (TacticalMap->Coord_To_Pixel(obj->Center_Coord(), pixel)) {
 					obj->Draw_Pre_Render(pixel, TacticalRect);
@@ -3336,7 +3337,10 @@ void Tactical::Draw_Objects(bool forced)
 				if (MainWindow && !Debug_Map && Map.Is_Fogged(obj->PositionCoord)) {
 					continue;
 				}
-				obj->Render(TacticalRect, forced, false);
+				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
+				if (!scope.Kept()) {
+					obj->Render(TacticalRect, forced, false);
+				}
 			}
 			else if (rtti == RTTI_ANIM) {
 
@@ -3352,7 +3356,10 @@ void Tactical::Draw_Objects(bool forced)
 					&& !anim->IsBuildingAnim && anim->Class->IsShouldFogRemove) {
 					continue;
 				}
-				anim->Render(TacticalRect, forced, false);
+				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
+				if (!scope.Kept()) {
+					anim->Render(TacticalRect, forced, false);
+				}
 			}
 			else {
 
@@ -3376,11 +3383,14 @@ void Tactical::Draw_Objects(bool forced)
 					}
 				}
 
+				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
 				Point2D pixel;
 				if (TacticalMap->Coord_To_Pixel(obj->Center_Coord(), pixel)) {
 					pixel += obj->Render_Blend_Offset();
-					obj->Draw_Pre_Render(pixel, TacticalRect);
-					obj->Render(TacticalRect, forced, false);
+					if (!scope.Kept()) {
+						obj->Draw_Pre_Render(pixel, TacticalRect);
+						obj->Render(TacticalRect, forced, false);
+					}
 					post_render.emplace_back(obj, pixel);
 				}
 			}
@@ -3398,6 +3408,7 @@ void Tactical::Draw_Objects(bool forced)
 				if (bptr->IsDown) {
 					Point2D pixel;
 					if (Coord_To_Pixel(bptr->Render_Coord(), pixel)) {
+						GpuDrawObjectScope const scope(*bptr, DRAW_KEY_OVERLAYS);
 						Rect rect = TacticalRect;
 						bptr->Draw_Overlays(pixel, rect);
 					}
@@ -3410,6 +3421,7 @@ void Tactical::Draw_Objects(bool forced)
 	 * Runs after every layer, so no body drawn later covers an indicator.
 	 */
 	for (std::pair<ObjectClass *, Point2D> const & entry : post_render) {
+		GpuDrawObjectScope const scope(*entry.first, DRAW_KEY_POST);
 		entry.first->Draw_Post_Render(entry.second, TacticalRect);
 	}
 }

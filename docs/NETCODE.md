@@ -367,7 +367,7 @@ With a fixed delay and no pauses, neither policy stalls. The longest report wait
 
 ### Jittered runs
 
-These runs add `-JitterMs 30` to the same relay, so each datagram is delayed by 50 ms plus or minus 30 ms in each direction. Both ran at game speed 0 with the host in seat 8, which is the owner's case. Both copies run the pacing in the changed build, but the logs do not record when the pacing waits fired.
+These runs add `-JitterMs 30` to the same relay, so each datagram is delayed by 50 ms plus or minus 30 ms in each direction. Both ran at game speed 0 with the host in seat 8. Both copies run the pacing in the changed build, but the logs do not record when the pacing waits fired.
 
 | Run | Common frames | FPS (A / B) | Steady gap (A / B) | Longest report wait | Look-ahead | Datagrams the relay forwarded |
 | --- | --- | --- | --- | --- | --- | --- |

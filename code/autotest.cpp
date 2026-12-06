@@ -213,7 +213,6 @@
 #include <unordered_map>
 #include <vector>
 
-extern int VoxelNormalTableEntryCount[];
 
 // Where the pointer rests, in window pixels.
 static int Pointer_X = 200;
@@ -1202,10 +1201,10 @@ static void Log_Hash_Check(void)
 
 
 /// <summary>
-/// Logs two checksums of the game state: Object_CRCs, the per-object checksum that the multiplayer
-/// check folds in and that leaves out each object's target, and a second checksum over every
-/// object's target. Runs with the same script and seed should log the same values. Reading the
-/// state does not change it.
+/// Logs three checksums of the game state: Object_CRCs, which folds in the per-machine state that
+/// Heap_CRCs leaves out, Heap_CRCs itself, and the target checksum of Compute_Sim_State_Hash. The
+/// multiplayer check compares Compute_Sim_State_Hash (Hash_Now in replay.cpp), not Object_CRCs. Runs
+/// with the same script and seed should log the same values. Reading the state does not change it.
 /// </summary>
 void Log_State_CRC(void)
 {
@@ -3682,6 +3681,7 @@ static void Crush_Check_Step(StepType const & step)
 //   presentdigest logs a PRESENT_DIGEST line at each present that reaches the presenter.
 //   gpureplay records each object pass of the map view and logs how far a replay of the record is from it.
 //   gpucheck draws each object pass of the map view on the GPU too and logs how far it is from the map view.
+//   drawkeycheck compares each object's draw in a recorded pass with its draw in the pass before; switching it off logs the counts.
 //   drawprobe counts the call stacks that lock the map view in its foreground pass; switching it off logs them.
 static void Draw_Check_Step(StepType const & step, void (*setter)(bool))
 {
@@ -5409,6 +5409,19 @@ static void Enter_Step(StepType const & step)
 }
 
 
+// grinder <TypeID>: the player's objects of that type go into the player's nearest grinder as a script step or a mind
+// control release does (FootClass::Enter_Grinder, on the eaten mission). The log lists each that found one.
+static void Grinder_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Player_Or_Control_Foot_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			bool const found = static_cast<FootClass *>(techno)->Enter_Grinder();
+			DebugString("AUTOTEST grinder %s: %d queued %s\n", step.Argument.c_str(), (int)found, MissionClass::Mission_Name(techno->MissionQueue));
+		});
+}
+
+
 // spy <TypeID> x y: the player's objects of that type get the capture order a click on an enemy structure gives
 // (FootClass::Active_Click_With ACTION_CAPTURE, which sets the structure as the destination). Infiltration happens on arrival.
 static void Spy_Step(StepType const & step)
@@ -6777,6 +6790,20 @@ static void Kill_Step(StepType const & step)
 		if (player == (step.X == 1) && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			DebugString("AUTOTEST   kill %s at %d,%d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y);
 			Destroy_Techno(techno, NULL);
+		}
+	}
+}
+
+
+// sinkrow <TypeID>: logs whether each object of the type is sinking, the waterline row it keeps for drawing, and its sync check value.
+static void Sinkrow_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (!techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			CRCEngine crc;
+			techno->Compute_CRC(crc);
+			DebugString("AUTOTEST   sinkrow %s sinking %d row %d crc %08X\n", techno->TClass->Name(), (int)techno->IsSinking, (int)techno->SinkingYOffset, (unsigned)crc());
 		}
 	}
 }
@@ -9446,6 +9473,8 @@ static unsigned int const Capture_Timeout = 10000;
 
 // The time the hold of a gpubatchcheck step began, in milliseconds, or zero while none holds the script.
 static unsigned int BatchCheckStarted = 0;
+// Says whether the check that holds the script still waits for a pass.
+static bool (*BatchCheckPending)(void) = NULL;
 
 
 // gpubatchcheck: holds the script while the GPU draws the scene as it stands twice, the second time with every voxel
@@ -9455,6 +9484,19 @@ static void Gpubatchcheck_Step(StepType const & step)
 	DebugString("AUTOTEST %s\n", step.Command.c_str());
 	GpuMap_Check_Batching();
 	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+	BatchCheckPending = GpuMap_Batch_Check_Pending;
+}
+
+
+// keptdrawcheck: holds the script while the GPU draws the scene as it stands three times, the second time with the
+// object draws kept from the first (GpuKeptDraws), and logs one GPU_KEPT line with what differs between the second
+// and the third.
+static void Keptdrawcheck_Step(StepType const & step)
+{
+	DebugString("AUTOTEST %s\n", step.Command.c_str());
+	GpuDraw_Check_Kept_Draws();
+	BatchCheckStarted = std::max<unsigned int>(timeGetTime(), 1);
+	BatchCheckPending = GpuDraw_Kept_Check_Pending;
 }
 
 
@@ -10403,12 +10445,14 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"tilecells", Tilecells_Step},
 		{"gpureplay", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Replay_Check);}},
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
+		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
 		{"gpubatchcheck", Gpubatchcheck_Step},
+		{"keptdrawcheck", Keptdrawcheck_Step},
 		{"drawprobe", [](StepType const & step) {Draw_Check_Step(step, Video_Set_Draw_Probe);}},
 		{"shield", Shield_Step},
 		{"bridge", Bridge_Cell_Step},
@@ -10611,6 +10655,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shotlog", Shotlog_Step},
 		{"follow", Follow_Step},
 		{"enter", Enter_Step},
+		{"grinder", Grinder_Step},
 		{"spy", Spy_Step},
 		{"teamspy", Teamspy_Step},
 		{"unload", Unload_Step},
@@ -10715,6 +10760,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shake", Shake_Step},
 		{"screen", Screen_Step},
 		{"kill", Kill_Step},
+		{"sinkrow", Sinkrow_Step},
 		{"ironcurtain", Ironcurtain_Step},
 		{"setlocal", [](StepType const & step) {Set_Scenario_Variable(step, false);}},
 		{"setglobal", [](StepType const & step) {Set_Scenario_Variable(step, true);}},
@@ -11228,10 +11274,10 @@ T * First_Followed(DynamicVectorClass<T *> & list)
 bool AutoTest_Capture_Hold(void)
 {
 	if (Active && BatchCheckStarted != 0) {
-		if (!GpuMap_Batch_Check_Pending()) {
+		if (!BatchCheckPending()) {
 			BatchCheckStarted = 0;
 		} else if (timeGetTime() - BatchCheckStarted > Capture_Timeout) {
-			DebugString("AUTOTEST gpubatchcheck FAILED the GPU drew no two passes in %u ms\n", Capture_Timeout);
+			DebugString("AUTOTEST %s FAILED the GPU drew too few passes in %u ms\n", BatchCheckPending == GpuMap_Batch_Check_Pending ? "gpubatchcheck" : "keptdrawcheck", Capture_Timeout);
 			BatchCheckStarted = 0;
 		} else {
 			// Each turn records the same scene as a new pass, since no game frame runs.

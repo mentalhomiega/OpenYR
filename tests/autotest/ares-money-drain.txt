@@ -1,0 +1,24 @@
+; Money.DrainAmount, Money.DrainDelay and Money.DrainStops (Ares) on charge-drain weapons, defined by the mod in
+; tests/autotest/ares-money-drain/. Each weapon is active for 180 frames (RechargeTime 90 frames, ratio 2) and pays every 30.
+; Expected: "fire TestPay" is followed by "drain paid -100" lines about every 30 frames and the player's money falling by 100
+; each time; the same for TestEarn with "drain paid 50" and money rising by 50. "fire TestBroke" gives one "cannot pay its
+; drain of -1000000" line at its first payment, after which the weapon is ready again, not active. With the keys unset
+; (every stock weapon) no "drain paid" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent29 -Script src-agent29/tests/autotest/ares-money-drain.txt -Mods tests/autotest/ares-money-drain -Seconds 120 -Filter "AUTOTEST   house Am|AUTOTEST   supers|SUPER|Exception"
+30 command CenterBase
+400 own GAPOWR 56 40
+420 own GAWEAP 60 40
+600 supers
+610 houses
+640 fire TestPay 0 0
+700 houses
+760 houses
+880 houses
+1000 houses
+1010 fire TestEarn 0 0
+1100 houses
+1220 houses
+1300 fire TestBroke 0 0
+1400 supers
+1410 houses
+1500 quit

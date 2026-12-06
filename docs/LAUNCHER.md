@@ -44,7 +44,7 @@ A hotfix changes a few files, so the release also offers a list of every install
 
 The patch never reads or writes `user\`, `OPENTS.INI`, `Debug\` or the install record's other lines: the list may not name them, and the loader refuses such a list. The uninstaller is written only by the setup, so a patch keeps the one that is installed. The record's file list stays exact, so an uninstall still removes every file.
 
-We chose patch zips over single-file assets: one download per update, and a release carries one zip for each build we support patching from. A zip is deflated; the setup's own package stays stored.
+A patch is one zip, so an update is one download, and a release carries one zip for each build we patch from. A zip is deflated; the setup's own package stays stored.
 
 ## Experimental builds
 
@@ -54,11 +54,11 @@ We publish each tester build as a GitHub pre-release first and clear the flag on
 - `[Update] OfferExperimental=no` stops pre-releases from being offered. The newest full release is still offered.
 - A draft is never offered.
 - When the feed lists the running build as a pre-release, the modern title menus show "Experimental build" under the version at the bottom left. The note goes away at the next check after we clear the flag. The classic menus show no version, so they show no note.
-- A feed that is one release object, such as the latest-release address, works as before.
+- A feed that is one release object, such as the latest-release address, works too.
 
 ## Asking in the launcher
 
-With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts the game, as earlier betas did, and asks "Beta 23 is available (you have Beta 22, 3.1 MB download). Update now?" with the buttons Yes and Not now. Not now, or closing the question, starts the installed version. A Yes continues as in step 3 above. The game still shows its own panel.
+With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts the game, and asks "Beta 23 is available (you have Beta 22, 3.1 MB download). Update now?" with the buttons Yes and Not now. Not now, or closing the question, starts the installed version. A Yes continues as in step 3 above. The game still shows its own panel.
 
 ## The mod picker
 
@@ -135,7 +135,7 @@ A release is named by its beta, for example `beta23`. A hotfix to a beta adds a 
 
 `-PatchFrom` on the packager names the builds to patch from, as a `files.json`, a package folder, or a version whose `OpenYR-<version>-files.json` is in `build\packages`. It prints the files each patch removes; the launcher works the removals out from the install record and the list, so the zip holds none. We pass the last one or two releases. The packager keeps every `files.json`, which is what later builds patch from.
 
-The feed is the latest release. A tag that is not a beta name is never offered. Beta numbers compare as numbers, so `beta9` is older than `beta22`. Within a beta the hotfix number decides: `beta34` is older than `beta34.1`, which is older than `beta35`. `beta34.0`, `beta34.` and `beta34.1.2` are not beta names. The label shows `Beta 34` or `Beta 34.1`.
+The default feed lists the ten newest releases. A tag that is not a beta name is never offered. Beta numbers compare as numbers, so `beta9` is older than `beta22`. Within a beta the hotfix number decides: `beta34` is older than `beta34.1`, which is older than `beta35`. `beta34.0`, `beta34.` and `beta34.1.2` are not beta names. The label shows `Beta 34` or `Beta 34.1`.
 
 The checksum comes from the same release as the setup. It catches a damaged or cut-short download. It does not protect against a release that was changed on GitHub; we do not sign releases yet.
 

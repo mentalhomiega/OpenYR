@@ -124,6 +124,7 @@ int MissionClass::Do_MISSION_RETURN(void) {return(TICKS_PER_SECOND*30);};
 int MissionClass::Do_MISSION_STOP(void) {return(TICKS_PER_SECOND*30);};
 int MissionClass::Do_MISSION_UNLOAD(void) {return(TICKS_PER_SECOND*30);};
 int MissionClass::Do_MISSION_ENTER(void) {return(TICKS_PER_SECOND*30);};
+int MissionClass::Do_MISSION_EATEN(void) {return(TICKS_PER_SECOND*30);};
 int MissionClass::Do_MISSION_CONSTRUCTION(void) {return(TICKS_PER_SECOND*30);};
 int MissionClass::Do_MISSION_DECONSTRUCTION(void) {return(TICKS_PER_SECOND*30);};
 int MissionClass::Do_MISSION_REPAIR(void) {return(TICKS_PER_SECOND*30);};
@@ -259,6 +260,7 @@ void MissionClass::AI(void)
 			INVOKE(SLEEP);
 			INVOKE(HARMLESS);
 			INVOKE(ENTER);
+			INVOKE(EATEN);
 			INVOKE(CONSTRUCTION);
 			INVOKE(DECONSTRUCTION);
 			INVOKE(ATTACK);

@@ -4350,9 +4350,7 @@ void TeamClass::TMission_ENTER_BIO_REACTOR(TeamMissionClass *, bool)
 /// </summary>
 void TeamClass::TMission_ENTER_GRINDER(TeamMissionClass *, bool)
 {
-	Send_Members_Into([](BuildingClass const * building, FootClass const * member, int) {
-		return(building->Class->IsGrinding && building->CurrentMission != MISSION_CONSTRUCTION && building->CurrentMission != MISSION_DECONSTRUCTION && building->Takes_Walk_Ins(member));
-	});
+	Send_Members_Into(&FootClass::Enter_Grinder);
 }
 
 

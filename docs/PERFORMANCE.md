@@ -26,9 +26,7 @@ The three kinds of sample:
 A phase nested in another phase also adds to the outer one. `frame.objects` contains
 `frame.pathfind` and `frame.threat`, and `draw.objects` contains `draw.voxels` and `draw.particles`.
 The phase table in `code/perfstat.cpp` names each phase's parent; the overlay builds its breakdown
-from it. `frame.objects` covers the object AI loop alone. Before 2026-11-12 its scope ran to the end
-of `LogicClass::AI`, so older `frame.objects` numbers also hold `map`, `tactical`, `factories` and
-`houses`.
+from it. `frame.objects` covers the object AI loop alone, not `map`, `tactical`, `factories` or `houses`.
 `frame.threat` contains `frame.ring` (the cell ring walk of an area or range scan) and `frame.eval`
 (the `Evaluate_Object` calls that the ring walk makes for the occupant of a cell). Those calls are the only
 ones in `frame.eval`; the full-map scan's calls are in `frame.threat` alone. The ring walk's own cost,
@@ -183,6 +181,7 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `path fail records` | Failed searches recorded for that |
 | `gpu frame compares` | Shape frames the recorder of the GPU map pass compared with their source: once a pass for each frame in view whose memory is not registered, and every frame under the upload check ([GPU_MAP.md](GPU_MAP.md#kept-copies)) |
 | `gpu arena bytes`, `gpu quad draws` | Of the passes the GPU drew: the colour indices copied into the pass because their picture is not in the atlas, and the draw calls submitted for quads |
+| `gpu kept draws` | Object draws a pass took from the pass before in place of drawing the object, which happens between game frames with `GpuKeptDraws=yes` ([GPU_MAP.md](GPU_MAP.md#draw-keys) has the timings) |
 
 The `ring cells` counter is taken only when the cell walk runs. Each radar-map ring cell the walk visits adds one
 counter increment while recording.

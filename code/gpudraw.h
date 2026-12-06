@@ -11,6 +11,7 @@
 
 #include "blitter.h"
 #include "draw.hh"
+#include "drawkey.h"
 #include "point.h"
 #include "rect.h"
 #include "voxdrsys.h"
@@ -436,6 +437,62 @@ void GpuDraw_Set_Gpu_Check(bool enabled);
 // Turns the GPU drawing of voxel objects (GpuVoxels) on or off for the passes that follow, and with
 // smooth (GpuVoxelSmooth) the turning of hull-only objects to their exact facing.
 void GpuDraw_Set_Voxels(bool enabled, bool smooth = false);
+
+// One object's draw as a pass the GPU draws recorded it, kept to be added to a later pass in place of drawing the
+// object again (GpuKeptDraws). Offsets and indices count from the draw's own first blit, pixel, part and write.
+struct GpuKeptDraw
+{
+	std::vector<GpuBlit> Blits;
+	std::vector<unsigned char> Pixels;
+	std::vector<signed char> ZShapes;
+	std::vector<GpuVoxelPart> Voxels;
+	std::vector<GpuMaskOp> MaskOps;
+	std::vector<unsigned char> MaskValues;
+
+	// The click list entries the draw added, as Tactical::SelectableObjects holds them.
+	std::vector<unsigned char> Selectables;
+
+	// The atlas emptying count the blits' atlas offsets belong to, and whether the pass listed its emissive writes.
+	unsigned AtlasEpoch = 0;
+	bool MasksListed = false;
+
+	// False when the draw did more than the members hold, so it must be made again.
+	bool Usable = false;
+};
+
+// Marks what the pass records while it lives as one draw of the object (drawkey.h): for the draw key check, and
+// with GpuKeptDraws to keep the draw for the passes that follow. While Kept() is true the scope has added the draw
+// the pass before recorded for the object, with its click list entries, and the caller must not draw the object.
+// Does nothing while no pass is recorded.
+class GpuDrawObjectScope
+{
+	public:
+		GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part);
+		~GpuDrawObjectScope(void);
+		GpuDrawObjectScope(GpuDrawObjectScope const &) = delete;
+		GpuDrawObjectScope & operator=(GpuDrawObjectScope const &) = delete;
+
+		bool Kept(void) const {return(WasKept);}
+
+	private:
+		bool WasKept = false;
+};
+
+// Call from a draw that does something a later pass cannot repeat from the pass's list, such as queueing a picture
+// for later in the frame: the object draw that is open is then not kept.
+void GpuDraw_Note_Unkept(void);
+
+// With enabled (GpuKeptDraws), a pass the GPU draws takes the body draw of an infantry object, vehicle, animation or
+// terrain object from the pass before while the game frame, the object's draw key and its place are the same.
+void GpuDraw_Set_Kept_Draws(bool enabled);
+
+// The keptdrawcheck autotest step: the next four passes the GPU draws record the scene with every draw made, then
+// with the draws kept from that pass, then twice with every draw made again. A GPU_KEPT line gives the kept draws
+// that differ from the same object's draw in the third pass, the click list entries and the blits and emissive
+// writes in which the second and third pass differ as wholes, and as a control the blits and writes in which the
+// third and fourth differ. The caller keeps the scene as it is until GpuDraw_Kept_Check_Pending() is false.
+void GpuDraw_Check_Kept_Draws(void);
+bool GpuDraw_Kept_Check_Pending(void);
 
 // With enabled (GpuKeptFrames), the passes that follow take a shape frame in registered shape memory (shapememory.h)
 // from the atlas without comparing it with its source, and keep uncompressed frames there as well.

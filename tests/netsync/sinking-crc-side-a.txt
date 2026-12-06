@@ -1,0 +1,17 @@
+; Sinking ship seen on one screen only, side A, for scripts/run_netsync.ps1, with side B running sinking-crc-side-b.txt.
+; A neutral destroyer is placed and sunk on both copies at the same frames, as a map trigger would. Side A keeps the
+; view on the ship while it sinks, and side B looks away, so only copy A draws it going down. Drawing the sinking ship
+; used to store a view-dependent waterline row in the ship, which is part of the frame check value, so the copies
+; disagreed. gamemd does not keep the row in the check value. The live frame check (IN SYNC) uses only positions and facings,
+; so it never shows this. The test compares the logged lines instead: the statecrc heaps value and the sinkrow crc value at frames 60 and 80
+; must be equal in the two logs, while the sinkrow row differs (a number on A, 0 on B). Before the fix the crc and heaps values differed.
+; Run: scripts/run_netsync.ps1 -Build agent35 -Map XMP08T2.MAP -AI 0 -ScriptA src-agent35/tests/netsync/sinking-crc-side-a.txt -ScriptB src-agent35/tests/netsync/sinking-crc-side-b.txt -Seconds 90
+1 log netsync side A: watches a ship sink
+30 neutral DEST 76 64
+40 view 76 64
+45 kill DEST
+60 statecrc
+60 sinkrow DEST
+80 statecrc
+80 sinkrow DEST
+200 view 76 64

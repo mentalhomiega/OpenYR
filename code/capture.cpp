@@ -432,38 +432,6 @@ bool CaptureManagerClass::Is_Link_Shown(int index) const
 
 
 /// <summary>
-/// Sends a soldier or vehicle to the nearest of its owner's grinders (FootClass::EnterGrinder,
-/// 0x4DFA70). The scan runs from the last building back to the first, so a tie goes to the later
-/// one, as it does in gamemd's list.
-/// </summary>
-/// <returns>bool; Was a grinder found?</returns>
-static bool Send_To_Grinder(FootClass * foot)
-{
-	BuildingClass * best = NULL;
-	int bestdist = INT_MAX;
-	for (int index = Buildings.Count() - 1; index >= 0; index--) {
-		BuildingClass * building = Buildings[index];
-		if (building->House != foot->House || building->IsInLimbo || building->Strength <= 0) continue;
-		if (!building->Class->IsGrinding) continue;
-		// gamemd ranks by its table square root of the 3D distance, truncated (FootClass::EnterGrinder, 0x4DFA70).
-		Coord const from = foot->Center_Coord();
-		Coord const to = building->Center_Coord();
-		int const dist = Gamemd_Length_3D(from.X - to.X, from.Y - to.Y, from.Z - to.Z);
-		if (dist < bestdist) {
-			bestdist = dist;
-			best = building;
-		}
-	}
-	if (best == NULL) {
-		return(false);
-	}
-	foot->Assign_Mission(MISSION_ENTER);
-	foot->Assign_Destination(best);
-	return(true);
-}
-
-
-/// <summary>
 /// Decides what a unit does on changing hands (CaptureManagerClass::DecideUnitFate, 0x4723B0).
 /// It leaves its team and lets go of a unit it is warping. A unit now owned by a computer house then rolls against the AICapture
 /// weights that fit the controlling house's money and power and the unit's health, or follows
@@ -528,7 +496,7 @@ void CaptureManagerClass::Decide_Unit_Fate(TechnoClass * unit) const
 			}
 			break;
 		case 2:
-			done = Send_To_Grinder(foot);
+			done = foot->Enter_Grinder();
 			break;
 		case 3:
 			done = foot->Enter_Bio_Reactor();
