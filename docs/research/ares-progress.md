@@ -75,7 +75,7 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 1. Small per-type switches: `ImmuneToSaboteurs` (needs saboteur support first: no saboteur infantry exists yet), `CloakHeight`, `QuickExit`, `HoverSound`, `TakeVehicle`, `Temporal.WarpAway`, `Assaulter.Level`, `Bunker.Raidable`, `CanBeOccupiedBy`.
 2. Weapons and warheads: `SolidLevel`.
 3. Superweapons: `SW.AnimationVisibility`.
-4. Buildings: `Rubble.Intact.*`, `Factory.ExplicitOnly`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `Money.DrainAmount`, `Money.DrainDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
+4. Buildings: `Rubble.Intact.*`, `Factory.ExplicitOnly`, `IsTrench`, `RepairTrench`, `TogglePowerDelay`, `DeactivateDimEMP`, `DeactivateDimOperator`, `DeactivateDimPowered`, `ReturnStructures`.
 5. Harvesters: none left.
 6. Tiberium: `TiberiumSpill`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
@@ -89,7 +89,6 @@ These need the real game to settle what the Ares page leaves open, so they stay 
 | Tag | Open question |
 |---|---|
 | `CloakHeight` | The engine has no cloak-height check yet, and where the stock rule that only grounded objects cloak applies needs research first. |
-| `Money.DrainAmount`, `Money.DrainDelay` | Whether the drain repeats every delay and what happens when the house cannot pay. |
 | `Factory.ExplicitOnly` | Depends on `BuiltAt`, which is not read. |
 | `TogglePowerDelay` | Times the AI's power toggling, which the engine lacks; the Ares page says the order of shutdowns and restarts is unspecified. |
 | `TiberiumSpill` | The page does not say where the spilled bales land. |
@@ -206,6 +205,7 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares GraphicalText.Image and GraphicalText.Palette, one commit each | `GraphicalText.Image`, `GraphicalText.Palette` | none: needs a screenshot of a won or lost mission | not built |
 | Read Ares ShowDebugCampaigns, Summary, ShowSummary and CampaignListSize, one commit each | `ShowDebugCampaigns`, `Summary`, `ShowSummary`, `CampaignListSize` | `tests/campaignlist`; the screen needs a screenshot | not built |
 | Draw Ares laser waves with Wave.IsLaser and Wave.IsBigLaser | `Wave.IsLaser`, `Wave.IsBigLaser` | `ares-wave-laser.txt` (window shots) | tested |
+| Pay Ares Money.DrainAmount every Money.DrainDelay frames while a charge-drain weapon is active | `Money.DrainAmount`, `Money.DrainDelay`, `Money.DrainStops` (ours) | `ares-money-drain.txt` | tested; whether Ares stops the weapon or skips the payment when the house cannot pay is unobserved, so `Money.DrainStops` chooses (default skip) |
 | Replace destroyed structures with Ares Rubble.Destroyed | `Rubble.Destroyed`, `Rubble.Destroyed.Owner`, `Rubble.Destroyed.Strength`, `Rubble.Destroyed.Remove`, `Rubble.Destroyed.Anim` | `tests/objectkeyrules`, `ares-rubble-destroyed.txt` | tested |
 
 ## Not yet built or tested

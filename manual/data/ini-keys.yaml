@@ -38929,6 +38929,57 @@ Money.Amount:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+Money.DrainAmount:
+  key: Money.DrainAmount
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: Keys.MoneyDrainAmount
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
+Money.DrainDelay:
+  key: Money.DrainDelay
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: Keys.MoneyDrainDelay
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
+Money.DrainStops:
+  key: Money.DrainStops
+  scopes:
+  - applies_to: *id007
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: SuperWeaponTypeClass
+      member: Keys.MoneyDrainStops
+      source: code/suprtype.cpp
+      guard: null
+    level: SuperWeaponTypeClass
 MonorailSlopes:
   key: MonorailSlopes
   scopes:

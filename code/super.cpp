@@ -483,9 +483,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 	if (Class->UseChargeDrain) {
 		if (House->Is_Human_Player() || Class->Type == SUPER_BATTERY) {
 			if (ChargeDrainState == FIRESTORM_ON) {
-				ChargeDrainState = READY;
-				Control = Get_Recharge_Time() - Control.Value() / Drain_Ratio();
-				Deactivate_Firestorm(0, player);
+				Stop_Drain_Active(player);
 				return(false);
 			}
 			if (ChargeDrainState == READY) {
@@ -629,6 +627,7 @@ bool SuperClass::AI(bool player)
 				return(true);
 			}
 		} else {
+			Pay_Money_Drain(player);
 			if (Control == 0) {
 				if (Class->UseChargeDrain) {
 					if (ChargeDrainState == FIRESTORM_ON) {
@@ -1791,6 +1790,45 @@ void SuperClass::Place(Cell const & cell, bool player)
 			Hunter_Seeker_Launch();
 		break;
 	}
+}
+
+
+/// <summary>
+/// Switches an active charge-drain weapon off by hand: it is ready again, with the charge it would have kept had it drained
+/// at the drain ratio so far.
+/// </summary>
+void SuperClass::Stop_Drain_Active(bool player)
+{
+	ChargeDrainState = READY;
+	Control = Get_Recharge_Time() - Control.Value() / Drain_Ratio();
+	Deactivate_Firestorm(0, player);
+}
+
+
+/// <summary>
+/// The Ares Money.DrainAmount payment: while a charge-drain weapon is active its owner is paid the amount (or charged, when it
+/// is negative) every Money.DrainDelay frames. A house that cannot pay misses the payment, or with Money.DrainStops
+/// switches the weapon off. Which of the two Ares does has not been observed, so the key lets a mod choose.
+/// </summary>
+void SuperClass::Pay_Money_Drain(bool player)
+{
+	SuperWeaponKeys const & keys = Class->Keys;
+	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || Frame % keys.MoneyDrainDelay != 0) {
+		return;
+	}
+	if (!SuperRules::Can_Afford(House->Available_Money(), keys.MoneyDrainAmount)) {
+		DebugString("SUPER %s cannot pay its drain of %d\n", Class->Name(), keys.MoneyDrainAmount);
+		if (keys.MoneyDrainStops) {
+			Stop_Drain_Active(player);
+		}
+		return;
+	}
+	if (keys.MoneyDrainAmount < 0) {
+		House->Spend_Money(-keys.MoneyDrainAmount);
+	} else {
+		House->Refund_Money(keys.MoneyDrainAmount);
+	}
+	DebugString("SUPER %s drain paid %d to %s\n", Class->Name(), keys.MoneyDrainAmount, House->Class->Name());
 }
 
 
