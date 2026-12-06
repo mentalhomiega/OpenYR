@@ -29,7 +29,9 @@ draw call. A pass with GPU voxel parts first gathers the blits that take the sam
 and the quads costs time. Each blit joins the earliest run of its state that comes after every blit whose rectangle
 it touches, so the picture is the one the recorded order gives. The rectangles are compared on a grid of 128 by 128
 cells over the area, and two blits in one cell count as touching. A sonic wave, an ion blast's shockwave and a rippled
-cloak show the picture under them, so no blit moves across one.
+cloak show the picture under them, so no blit moves across one. A pass whose blits have the rectangles, states
+and barriers of the pass before takes that pass's order without working it out again; the upload check works it out
+all the same and logs `UPLOAD_CHECK DIFFERENCE kept blit order` when the two differ.
 
 After 30 passes in a row that the GPU drew, the tile layer is no longer copied into the frame; the
 GPU reads it from the tile layer directly. On Windows the GPU keeps a texture of the tile layer's
@@ -141,10 +143,13 @@ either. The RING1 animation does: it queues its glow for the end of the frame an
 - the kept draw was made or added in the pass before, at the same game frame;
 - the object's bytes are the same, except the members in `Ignored_Of`;
 - the object's place on the screen is the same, with the blend back toward the frame before (`Render_Blend_Offset`);
-- `View_Of` gives the same value: the view rectangle, origin and zoom, a hash of the settings, the count of drawing
-  table changes ([Kept copies](#kept-copies)), the player's house, the map editor flag, the frame-rate gate of
-  detailed animations, and for a soldier or vehicle its three facings as drawn now (a turn is drawn part way back
-  toward the frame before), whether the pointer rests on it, its talk bubble and its sub-pixel shift;
+- `View_Of` gives the same value: the view rectangle and zoom, a hash of the settings, the count of drawing table
+  changes ([Kept copies](#kept-copies)), the player's house, the map editor flag, the frame-rate gate of detailed
+  animations, and for a soldier or vehicle its three facings as drawn now (a turn is drawn part way back toward the
+  frame before), whether the pointer rests on it and its talk bubble;
+- `Placing_Of` gives the same value: the view's origin and, for a vehicle with `GpuVoxelSubpixel`, the part of a pixel
+  its voxels are moved by. A draw that fails only this test or the place test is counted as `gpu moved draws`
+  ([PERFORMANCE.md](PERFORMANCE.md)): it is the kept draw at another place, and is drawn again all the same;
 - the atlas has not been emptied since, and the pass lists its emissive writes as the pass before did.
 
 Inside one game frame the game's own state stands still, so these are the values that can change between two

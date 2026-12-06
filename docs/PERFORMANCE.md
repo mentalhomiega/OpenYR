@@ -184,6 +184,7 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `gpu frame compares` | Shape frames the recorder of the GPU map pass compared with their source: once a pass for each frame in view whose memory is not registered, and every frame under the upload check ([GPU_MAP.md](GPU_MAP.md#kept-copies)) |
 | `gpu arena bytes`, `gpu quad draws` | Of the passes the GPU drew: the colour indices copied into the pass because their picture is not in the atlas, and the draw calls submitted for quads |
 | `gpu kept draws` | Object draws a pass took from the pass before in place of drawing the object, which happens between game frames with `GpuKeptDraws=yes` ([GPU_MAP.md](GPU_MAP.md#draw-keys) has the timings) |
+| `gpu moved draws`, `gpu kept orders` | With `GpuKeptDraws=yes`: object draws made again although the kept draw differed only in where it lies (a scroll, or an object between two positions); and passes that took the blit order of the pass before because their blits lay the same |
 
 The `ring cells` counter is taken only when the cell walk runs. Each radar-map ring cell the walk visits adds one
 counter increment while recording.
