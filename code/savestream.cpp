@@ -50,7 +50,7 @@ void SaveStreamClass::Fail(void)
 /// hand back a partly read value, and every later call is ignored. A negative length is
 /// a count that wrapped, and fails the same way.
 /// </summary>
-void SaveStreamClass::Serialize_Bytes(void * data, int length)
+void SaveStreamClass::Serialize_Bytes(void * data, int length, std::source_location const & where)
 {
 	if (Failed) {
 		return;
@@ -66,6 +66,9 @@ void SaveStreamClass::Serialize_Bytes(void * data, int length)
 	unsigned char * const bytes = (unsigned char *)data;
 
 	if (Mode == MODE_SAVE) {
+		if (Trace != nullptr) {
+			Trace->push_back({Cursor, where.file_name(), where.line()});
+		}
 		Buffer->insert(Buffer->end(), bytes, bytes + length);
 		Cursor = (unsigned int)Buffer->size();
 	} else {

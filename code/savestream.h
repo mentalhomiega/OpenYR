@@ -28,6 +28,14 @@
 
 class SaveStreamClass;
 
+// Where one Serialize_Bytes call put its bytes in a save, and the source line that made the call.
+struct SaveTraceEntry
+{
+	unsigned int Offset;
+	char const * File;
+	unsigned int Line;
+};
+
 /*
  * A pointer is worth swizzling only when the object it names announces a swizzle
  * identity as it loads. The two persistent roots do that; nothing else does.
@@ -145,7 +153,16 @@ class SaveStreamClass
 		unsigned int Size(void) const {return((unsigned int)Buffer->size());}
 		void Overwrite_Bytes(unsigned int offset, void const * data, int length);
 
-		void Serialize_Bytes(void * data, int length);
+		void Serialize_Bytes(void * data, int length, std::source_location const & where = std::source_location::current());
+
+		// While saving, each Serialize_Bytes call adds where its bytes start and the source line that asked for
+		// them, so a byte of the save can be traced to the member it holds. NULL stops the trace.
+		void Set_Trace(std::vector<SaveTraceEntry> * trace) {Trace = trace;}
+
+		// A steady stream holds a snapshot that is compared and never loaded. A class leaves out of it each value
+		// that follows the computer's clock, so two snapshots of one game state are the same bytes.
+		void Set_Steady(bool steady) {Steady = steady;}
+		bool Is_Steady(void) const {return(Steady);}
 
 		/*
 		 * Refuses a count that the bytes left in the stream could not hold, so a damaged
@@ -193,9 +210,9 @@ class SaveStreamClass
 		 * Numbers and enumerations travel as their declared width.
 		 */
 		template<typename T> requires (std::is_arithmetic_v<T> || std::is_enum_v<T>)
-		void Serialize(T & value)
+		void Serialize(T & value, std::source_location const & where = std::source_location::current())
 		{
-			Serialize_Bytes(&value, sizeof(value));
+			Serialize_Bytes(&value, sizeof(value), where);
 		}
 
 		/*
@@ -207,7 +224,7 @@ class SaveStreamClass
 		void Serialize(T * & pointer, std::source_location const & where = std::source_location::current())
 		{
 			SwizzleIDType id = Is_Loading() ? 0 : Swizzler.ID_Of(pointer);
-			Serialize_Bytes(&id, sizeof(id));
+			Serialize_Bytes(&id, sizeof(id), where);
 
 			if (Is_Loading() && !Was_Error()) {
 				Swizzler.Swizzle((void **)&pointer, id, OwnerType, OwnerID, typeid(T).name(), where.file_name(), where.line());
@@ -240,7 +257,7 @@ class SaveStreamClass
 		void Serialize(T (&array)[N], std::source_location const & where = std::source_location::current())
 		{
 			if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>) {
-				Serialize_Bytes(array, sizeof(array));
+				Serialize_Bytes(array, sizeof(array), where);
 			} else {
 				for (int index = 0; index < N; index++) {
 					Serialize_Element(array[index], where);
@@ -253,7 +270,7 @@ class SaveStreamClass
 		// every reader of these buffers treats them as C strings. This claims every
 		// char[N], so one holding bytes rather than text would be cut at its first zero.
 		template<int N>
-		void Serialize(char (&value)[N], std::source_location const & = std::source_location::current())
+		void Serialize(char (&value)[N], std::source_location const & where = std::source_location::current())
 		{
 			int count = 0;
 
@@ -263,7 +280,7 @@ class SaveStreamClass
 				}
 			}
 
-			Serialize(count);
+			Serialize(count, where);
 
 			if (Is_Loading() && (count < 0 || count >= N)) {
 				Fail();
@@ -271,7 +288,7 @@ class SaveStreamClass
 			}
 
 			if (count > 0) {
-				Serialize_Bytes(value, count);
+				Serialize_Bytes(value, count, where);
 			}
 
 			if (Is_Loading()) {
@@ -289,7 +306,7 @@ class SaveStreamClass
 		{
 			if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>) {
 				if constexpr (N > 0) {
-					Serialize_Bytes(value.data(), (int)(sizeof(T) * N));
+					Serialize_Bytes(value.data(), (int)(sizeof(T) * N), where);
 				}
 			} else {
 				for (std::size_t index = 0; index < N; index++) {
@@ -306,7 +323,7 @@ class SaveStreamClass
 		void Serialize(std::vector<T> & value, std::source_location const & where = std::source_location::current())
 		{
 			int count = (int)value.size();
-			Serialize(count);
+			Serialize(count, where);
 
 			if (Is_Loading()) {
 				if (!Fits(count, (std::is_arithmetic_v<T> || std::is_enum_v<T>) ? sizeof(T) : 1)) {
@@ -319,7 +336,7 @@ class SaveStreamClass
 
 			if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>) {
 				if (count > 0) {
-					Serialize_Bytes(value.data(), (int)(sizeof(T) * count));
+					Serialize_Bytes(value.data(), (int)(sizeof(T) * count), where);
 				}
 			} else {
 				for (int index = 0; index < count; index++) {
@@ -441,6 +458,8 @@ class SaveStreamClass
 		}
 
 		std::vector<unsigned char> * Buffer;
+		std::vector<SaveTraceEntry> * Trace = nullptr;
+		bool Steady = false;
 		unsigned int Cursor;
 
 		// A read is judged against the record being loaded rather than the whole stream.

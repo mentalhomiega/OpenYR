@@ -180,8 +180,11 @@ static double const SAVE_STEP_MAP = 0.37;
 static double const SAVE_STEP_OBJECTS = 0.68;
 static double const SAVE_STEP_BATTLEFIELD = 0.99;
 
-// While Dump_Game_State runs, the offset and class of each object record it writes.
-static std::vector<std::pair<unsigned int, std::string>> * DumpRecords = nullptr;
+// While Snapshot_Game_State runs, the parts and object records it writes.
+static std::vector<SaveRecordMark> * DumpRecords = nullptr;
+
+// Whether the snapshot being taken keeps the save's section lines out of the log.
+static bool QuietSnapshot = false;
 
 
 /// <summary>
@@ -191,7 +194,7 @@ static std::vector<std::pair<unsigned int, std::string>> * DumpRecords = nullptr
 void Dump_Mark(SaveStreamClass const & stream, char const * name)
 {
 	if (DumpRecords != nullptr) {
-		DumpRecords->emplace_back(stream.Offset(), std::string("section ") + name);
+		DumpRecords->push_back({stream.Offset(), 0, name, nullptr});
 	}
 }
 
@@ -203,7 +206,9 @@ void Dump_Mark(SaveStreamClass const & stream, char const * name)
 template<class Save>
 static bool Save_Section(SaveStreamClass & stream, char const * name, Save save)
 {
-	DebugString("Saving %s\n", name);
+	if (!QuietSnapshot) {
+		DebugString("Saving %s\n", name);
+	}
 	Dump_Mark(stream, name);
 	if (!save()) {
 		DebugString("\t***** FAILED!\n");
@@ -228,8 +233,9 @@ bool Save_Object(SaveStreamClass & stream, IPersistent * persist)
 	}
 
 	if (DumpRecords != nullptr) {
-		DumpRecords->emplace_back(stream.Offset(), typeid(*persist).name());
+		DumpRecords->push_back({stream.Offset(), 0, typeid(*persist).name(), persist});
 	}
+	std::size_t const mark = DumpRecords != nullptr ? DumpRecords->size() - 1 : 0;
 
 	ClassID classid = persist->Class_ID();
 	stream.Serialize_Bytes(&classid, sizeof(classid));
@@ -245,6 +251,9 @@ bool Save_Object(SaveStreamClass & stream, IPersistent * persist)
 
 	length = stream.Offset() - start;
 	stream.Overwrite_Bytes(lengthat, &length, sizeof(length));
+	if (DumpRecords != nullptr) {
+		(*DumpRecords)[mark].End = stream.Offset();
+	}
 	return(!stream.Was_Error());
 }
 
@@ -1019,6 +1028,31 @@ std::vector<std::pair<char const *, unsigned>> Type_State_Checksums(void)
 
 
 /// <summary>
+/// Replaces content with the game state a save would hold, uncompressed, and records with where
+/// each part and object record starts in it. Two snapshots of games in the same state are the
+/// same bytes. With a trace, it also receives the source line of every value written. A quiet
+/// snapshot logs nothing. The game itself is left as it was.
+/// </summary>
+/// <returns>bool; Was the whole state written?</returns>
+bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveRecordMark> & records, std::vector<SaveTraceEntry> * trace, bool quiet)
+{
+	content.clear();
+	records.clear();
+
+	Swizzler.Begin_Save();
+	DumpRecords = &records;
+	QuietSnapshot = quiet;
+	SaveStreamClass stream(content, SaveStreamClass::MODE_SAVE);
+	stream.Set_Trace(trace);
+	stream.Set_Steady(true);
+	bool const result = Put_All(stream, 0);
+	QuietSnapshot = false;
+	DumpRecords = nullptr;
+	return(result);
+}
+
+
+/// <summary>
 /// Writes the game state a save would hold, uncompressed, to the file named, and the offset
 /// and class of each object record in it, one per line, to that name with .idx added. Two
 /// dumps of games in the same state are the same bytes, so comparing dumps taken at the same
@@ -1028,14 +1062,9 @@ std::vector<std::pair<char const *, unsigned>> Type_State_Checksums(void)
 bool Dump_Game_State(char const * path)
 {
 	std::vector<unsigned char> content;
-	std::vector<std::pair<unsigned int, std::string>> records;
+	std::vector<SaveRecordMark> records;
 
-	Swizzler.Begin_Save();
-	DumpRecords = &records;
-	SaveStreamClass stream(content, SaveStreamClass::MODE_SAVE);
-	bool const result = Put_All(stream, 0);
-	DumpRecords = nullptr;
-	if (!result) {
+	if (!Snapshot_Game_State(content, records)) {
 		return(false);
 	}
 
@@ -1052,7 +1081,7 @@ bool Dump_Game_State(char const * path)
 		return(false);
 	}
 	for (auto const & record : records) {
-		std::fprintf(file, "%u %s\n", record.first, record.second.c_str());
+		std::fprintf(file, "%u %s%s\n", record.Offset, record.Object == nullptr ? "section " : "", record.Name);
 	}
 	std::fclose(file);
 	return(written);

@@ -22,6 +22,7 @@
 
 class SaveStreamClass;
 class SaveVersionInfo;
+struct SaveTraceEntry;
 struct ILocomotion;
 
 /*
@@ -62,6 +63,17 @@ bool Get_Savefile_Info(char const * name, SaveVersionInfo * info);
 bool Save_Game(const char *file_name, char const * descr);
 bool Load_Game(const char *file_name);
 bool Dump_Game_State(char const * path);
+
+// Where a part of the game state or an object record starts in a snapshot. For a part, Object is NULL and End is 0;
+// a part ends where the next one starts. An object record can hold other object records.
+struct SaveRecordMark
+{
+	unsigned int Offset;
+	unsigned int End;
+	char const * Name;
+	IPersistent const * Object;
+};
+bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveRecordMark> & records, std::vector<SaveTraceEntry> * trace = nullptr, bool quiet = false);
 std::vector<std::pair<char const *, unsigned>> Type_State_Checksums(void);
 void Dump_Mark(SaveStreamClass const & stream, char const * name);
 bool Reconcile_Players(void);
