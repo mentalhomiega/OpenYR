@@ -1195,10 +1195,10 @@ static void Log_Hash_Check(void)
 
 
 /// <summary>
-/// Logs two checksums of the game state: Object_CRCs, the per-object checksum that the multiplayer
-/// check folds in and that leaves out each object's target, and a second checksum over every
-/// object's target. Runs with the same script and seed should log the same values. Reading the
-/// state does not change it.
+/// Logs three checksums of the game state: Object_CRCs, which folds in the per-machine state that
+/// Heap_CRCs leaves out, Heap_CRCs itself, and the target checksum of Compute_Sim_State_Hash. The
+/// multiplayer check compares Compute_Sim_State_Hash (Hash_Now in replay.cpp), not Object_CRCs. Runs
+/// with the same script and seed should log the same values. Reading the state does not change it.
 /// </summary>
 void Log_State_CRC(void)
 {
