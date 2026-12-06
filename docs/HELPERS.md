@@ -480,6 +480,12 @@ a default and returns it when the section or entry is missing.
 |---|---|---|
 | `launcher::Parse_Beta`, `launcher::BetaVersionType`, `launcher::Beta_Label` | `tools/launcher/launcher_core.h` | Parse `betaN` and `betaN.M` into major and hotfix, compare them with `<`, and print "Beta N" or "Beta N.M". The launcher, setup and the in-game update panel all use them. |
 
+## Unit-test harnesses
+
+| Helper | Header | Use |
+|---|---|---|
+| `TestScratch::Folder(name)`, `TestScratch::File(name)`, `TestScratch::Run_Id()` | `tests/testscratch.h` | A scratch folder or file in the temporary folder that only this run of the harness uses. A harness never names a fixed path in the temporary folder, since ctest runs harnesses side by side and agents run ctest at the same time. |
+
 ## Local to one file
 
 These are written once, in a `.cpp`, and nothing else can call them. Move one

@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "dbgprint.h"
+#include "testscratch.h"
 
 namespace {
 
@@ -273,7 +274,8 @@ int main(void)
 	Check(intact == (THREAD_COUNT + 1) * MESSAGES_PER_THREAD, "every message reached the log");
 
 	// Pruning must leave a file that is younger than the threshold alone.
-	std::string const keep = directory + "\\DEBUG_keepme.LOG";
+	// Named for this run: the Debug folder is shared, and another copy of this test prunes it too.
+	std::string const keep = directory + "\\DEBUG_keepme-" + TestScratch::Run_Id() + ".LOG";
 	FILE * young = std::fopen(keep.c_str(), "wb");
 	if (young != NULL) {
 		std::fputs("young\n", young);

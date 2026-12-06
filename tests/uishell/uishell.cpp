@@ -8,6 +8,7 @@
  ******************************************************************************/
 
 #include "ui/uishell.h"
+#include "testscratch.h"
 
 #include "ui/rml/rmlfontfallback.h"
 #include "ui/rml/rmlfontfon.h"
@@ -6481,21 +6482,12 @@ static void Collect_Outside(Rml::Element * element, Rml::Vector2f low, Rml::Vect
 }
 
 
-// Another copy of this test (two checks at once) must not share our scratch folders, so each run names its own.
-static std::string Run_Id(void)
-{
-	static std::string const id = std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-	return(id);
-}
-
 // Lays the setup out the way a menu style does: the style's own files laid over the shipped ones, in
 // a context the size the style is designed for, with every seat a map could hold in use.
 static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfaceClass & system, char const * style, int width, int height, Rml::Vector2f panel)
 {
 	std::filesystem::path const shipped(OPENTS_UI_DIR);
-	std::filesystem::path const folder = std::filesystem::temp_directory_path() / (std::string("openyr-skirmish-") + style + "-" + Run_Id());
-	std::filesystem::remove_all(folder);
-	std::filesystem::create_directories(folder);
+	std::filesystem::path const folder = TestScratch::Folder(std::string("skirmish-") + style);
 	for (std::filesystem::path const & from : {shipped, shipped / "themes" / style}) {
 		for (std::filesystem::directory_entry const & entry : std::filesystem::directory_iterator(from)) {
 			if (entry.is_regular_file()) {
