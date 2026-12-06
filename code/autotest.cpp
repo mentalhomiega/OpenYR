@@ -9793,6 +9793,17 @@ static void Statecrc_Step(StepType const & step)
 }
 
 
+// objectcrcs: logs the checksum of every game object on its own, named by heap and place in it, so two runs can be compared object by object.
+static void Objectcrcs_Step(StepType const &)
+{
+	std::vector<std::string> names;
+	std::vector<unsigned int> const sums = Object_CRC_List(&names);
+	for (std::size_t index = 0; index < sums.size() && index < names.size(); index++) {
+		DebugString("AUTOTEST objectcrc frame %d %s %08X\n", Frame, names[index].c_str(), sums[index]);
+	}
+}
+
+
 // syncrec on|<path>: "on" starts the desync recorder's histories afresh and the outside-frame-logic check; a path writes the histories to that file.
 static void Syncrec_Step(StepType const & step)
 {
@@ -10628,6 +10639,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"hash", Hash_Step},
 		{"hashcheck", Hashcheck_Step},
 		{"statecrc", Statecrc_Step},
+		{"objectcrcs", Objectcrcs_Step},
 		{"syncrec", Syncrec_Step},
 		{"log", No_Action_Step},
 		{"searchdir", No_Action_Step},

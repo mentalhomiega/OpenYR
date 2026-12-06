@@ -4579,8 +4579,8 @@ int Adjust_To_CPU_Timing(int time)
 
 /// <summary>
 /// Submits the scenario state to a CRC calculation.
-/// This routine is used by the multiplayer sync check, which compares the CRC taken on
-/// each machine in order to spot a game that has drifted out of step.
+/// The elapsed timer is left out: it counts the computer's clock, so it differs between runs
+/// of one game.
 /// </summary>
 void ScenarioClass::Compute_CRC(CRCEngine & crc) const
 {
@@ -4617,7 +4617,6 @@ void ScenarioClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)FogTimer);
 	crc((int)IceGrowthTimer);
 	crc((int)VeinGrowthTimer);
-	crc((int)ElapsedTimer);
 	crc(Difficulty);
 	crc(CDifficulty);
 	crc(Theater);
