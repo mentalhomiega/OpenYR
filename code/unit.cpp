@@ -2664,6 +2664,15 @@ void UnitClass::Per_Cell_Process(PCPType why)
 			((BuildingClass *)BunkerLinkedItem)->Bunker_Down();
 		}
 
+		// A vehicle on the eaten mission is ground up by the structure it reaches, ally or not (UnitClass::UpdatePosition, 0x73A0E0).
+		if (Mission == MISSION_EATEN && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
+			BuildingClass * grinder = (BuildingClass *)NavCom;
+			if (grinder->Class->IsGrinding && Get_Cell_Ptr()->Cell_Building() == grinder) {
+				grinder->Grind(this);
+				return;
+			}
+		}
+
 		if (Mission == MISSION_ENTER && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 			BuildingClass * grinder = (BuildingClass *)NavCom;
 			if (grinder->Class->IsGrinding && House->Is_Ally(grinder) && Get_Cell_Ptr()->Cell_Building() == grinder) {
@@ -4822,7 +4831,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, in
 			if (obj == Contact_With_Whom() && IsTethered) {
 				return(MOVE_OK);
 			}
-			if (obj == NavCom && Mission == MISSION_ENTER && obj->RTTI == RTTI_BUILDING && ((BuildingClass *)obj)->Takes_Walk_Ins(this)) {
+			if (obj == NavCom && (Mission == MISSION_ENTER || Mission == MISSION_EATEN) && obj->RTTI == RTTI_BUILDING && ((BuildingClass *)obj)->Takes_Walk_Ins(this)) {
 				return(MOVE_OK);
 			}
 			if (obj == BunkerLinkedItem) {
