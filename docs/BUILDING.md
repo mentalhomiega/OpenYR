@@ -1,10 +1,9 @@
 # Building OpenTS
 
 > [!IMPORTANT]
-> OpenTS supports Visual Studio 2022 `x64` builds in Debug and Release. Since
-> 2026-12-04 there is no 32-bit build: configuration stops with an error for
-> any platform other than `x64`. A successful build does not verify runtime
-> behavior.
+> OpenTS supports Visual Studio 2022 `x64` builds in Debug and Release. There
+> is no 32-bit build: configuration stops with an error for any platform other
+> than `x64`. A successful build does not verify runtime behavior.
 
 ## Supported target
 
@@ -29,7 +28,7 @@ source tree.
 
 ### Why the build is 64-bit only
 
-We stopped building the 32-bit (`Win32`) game on 2026-12-04. The 64-bit build ran 12 to 51% more frames a second in
+We build the 64-bit game only. The 64-bit build ran 12 to 51% more frames a second in
 our measurements ([PERFORMANCE.md](PERFORMANCE.md#build-variants)), and the two builds do not compute the same game,
 so they could not share network games or replays. The flight of homing projectiles differs in the last bits of its
 double-precision math, which we put down to the two C runtimes' math functions, and the difference grows: on a large
@@ -414,19 +413,14 @@ CI collects the uploaded artifacts from `build/bin/<configuration>/`.
 
 ## Verification boundary
 
-The then-supported matrix was verified on September 11, 2026 with CMake 4.3.3,
-Visual Studio 2022 Community 17.14.37614.0, MSVC 19.44.35228, and Windows SDK
-10.0.26100. Fresh Win32 and x64 builds completed successfully in both
-configurations, and CTest passed the 40 tests registered then in each of the four.
-On December 4, 2026, when the 32-bit build was dropped, a fresh x64 Release build
-with Visual Studio 2026 (MSVC 19.51) passed all 143 tests. The builds retain
-inherited MSVC warnings; warnings are not treated as errors, but contributions
+The supported matrix was last verified with a fresh x64 Release build with
+Visual Studio 2026 (MSVC 19.51), which passed all 143 CTest tests. The builds
+retain inherited MSVC warnings; warnings are not treated as errors, but contributions
 should not add new warnings.
 
 This verifies only that the supported toolchain compiles, links, passes the
 tests, and produces the listed files. Runtime behavior requires separate play
-testing. Until December 2026 the 32-bit build was the one played; the x64 build
-has been played since in our tests, but by fewer players.
+testing.
 
 The repository contains no maps, movies, audio, or other original game assets.
 Keep legally obtained runtime data local and outside version control. The
