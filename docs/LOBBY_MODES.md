@@ -92,9 +92,37 @@ launch keys the choice writes for the map, which replace the room's values of th
 skirmish does, so every copy reads the same map. A match copy that has a network game type reads the choice against
 the `[MultiplayerGameLobby]` declarations; a skirmish reads it against `[SkirmishLobby]`.
 
+## The LAN lobby
+
+The LAN lobby shows the same declarations as the CnCNet room, under the options file's `[MultiplayerGameLobby]`
+section, with the same mode drop-down, option rows and map filter (`code/lanlobbymode.*`). The host's choice is sent as
+one extra game options line, which starts with `L`: the signature as eight hex digits, one character per declared
+option, and the mode's name, apart by `|`. The host sends it with the other game options, which it repeats every two
+seconds, and a guest that gets a changed line loses its Accept, as it does for any other option the host changes. A guest
+whose files give another signature, or no such mode, or whose copy lacks the mode's map code file, sees the reason in the
+start note and cannot accept. A build from before this line does not know it, so every machine in a LAN game needs the same build.
+
+Both machines apply the choice as the game starts: the launch keys for the map set the match options and the multiplayer
+mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayersOnly` is true sets the AI players to 0.
+
+## Modes the mod cannot play
+
+A mode whose map code file (`INI\Map Code\<name>.ini`, or the file `MapCodeIniName` names) is not in the mod's folder is
+listed with "(unavailable)" after its name and cannot be picked, in the skirmish lobby, the CnCNet room and the LAN
+lobby. The line under the mode list says which file is missing. A remembered choice of such a mode gives way to the first
+mode that can be played. A guest whose host plays such a mode is told in the room's start note. For Mental Omega
+the missing files are `Mission Hard.ini` and `Mission Mental.ini`; the Gedo Edition's folder lacks `Co-Op MO2.0 Easy.ini`,
+`Co-Op MO2.0 Hard.ini` and `Defend/Survival.ini`.
+
+## Map names
+
+A mod that declares a lobby has its maps named in one format wherever a lobby shows them: the description the
+declaration gives the map, else the map's own name, else its file name read as words. A leading player count such as
+`(2) ` is dropped, since the map picker shows the count in its own column. A name in a script the interface font cannot
+draw gives way to the next source. Files are not renamed.
+
 ## Not done yet
 
-- The LAN lobby, which has no room messages to send the host's choice with.
 - Co-op and challenge rules: the map's co-op houses, human-only seats, `CoopDifficultyLevel`, `MinPlayersOverride`,
   `EnforceMaxPlayers`, `ForceNoTeams` and `ForceRandomStartLocations`. A co-op mode's overlays apply when a launch file
   names it, but the seats are not arranged as the client arranges them.

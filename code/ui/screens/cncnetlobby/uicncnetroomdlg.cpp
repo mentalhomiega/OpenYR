@@ -176,9 +176,6 @@ int Map_Player_Limit(void)
 }
 
 
-// The key a lobby row carries between the room and the rows' markup.
-char const LOBBY_KEY[] = "LobbyOption";
-
 // The host's choice of mode and options in a mod's declared lobby, kept for as long as the game runs so that a new room
 // starts where the last one left off.
 LobbyChoiceType HostLobbyChoice;
@@ -236,6 +233,10 @@ std::string Lobby_Problem(std::map<std::string, std::string> const & options)
 		|| values == options.end() || !lobby.Choice_From_Digits(mode->second, values->second, choice)) {
 		return("Your game mode and option files differ from the host's. Install the same mod files as the host.");
 	}
+	int const place = lobby.Find_Mode(choice.Mode);
+	if (!lobby.Mode_Is_Playable(place)) {
+		return("The host's game mode " + choice.Mode + " cannot be played here. " + lobby.Modes[place].Problem);
+	}
 	return(std::string());
 }
 
@@ -254,8 +255,8 @@ void Settle_Host_Lobby(void)
 	if (lobby.Is_Empty()) {
 		return;
 	}
-	if (Lobby_Mode_Of(HostLobbyChoice) < 0) {
-		HostLobbyChoice.Mode = lobby.Modes[0].Name;
+	if (!lobby.Mode_Is_Playable(Lobby_Mode_Of(HostLobbyChoice))) {
+		HostLobbyChoice.Mode = lobby.Modes[std::max(0, lobby.Playable_Mode(0))].Name;
 	}
 	int const mode = Lobby_Mode_Of(HostLobbyChoice);
 	int const index = Mod_Lobby_Map_For_Mode(lobby, mode);
@@ -905,25 +906,7 @@ void CnCNetRoomServiceClass::Fill_Options(UINetLobbyState & state)
 /// </summary>
 void CnCNetRoomServiceClass::Fill_Lobby(UINetLobbyState & state)
 {
-	state.Declared = false;
-	state.Modes.clear();
-	state.LobbyRows.clear();
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
-	LobbyChoiceType const & choice = Lobby_Choice();
-	int const mode = Lobby_Mode_Of(choice);
-	if (lobby.Is_Empty() || mode < 0) {
-		return;
-	}
-
-	state.Declared = true;
-	for (LobbyModeType const & entry : lobby.Modes) {
-		UINetOption option;
-		option.Label = entry.UIName;
-		state.Modes.push_back(option);
-	}
-	state.Mode = mode;
-	int const locked = UI_Lobby_Build_Rows(lobby, choice, Session.ScenarioFileName, LOBBY_KEY, !TheRoom.Is_Host(), state.LobbyRows);
-	state.ModeTip = UI_Lobby_Locked_Tip(locked);
+	UI_Net_Fill_Lobby(state, Mod_Lobby_Network(), Lobby_Choice(), !TheRoom.Is_Host());
 }
 
 
@@ -1112,6 +1095,9 @@ void CnCNetRoomServiceClass::Set_Lobby_Mode(int index)
 	if (!TheRoom.Is_Host() || index < 0 || index >= static_cast<int>(lobby.Modes.size())) {
 		return;
 	}
+	if (!lobby.Mode_Is_Playable(index)) {
+		return;
+	}
 	HostLobbyChoice.Mode = lobby.Modes[index].Name;
 	Settle_Host_Lobby();
 	Publish();
@@ -1125,7 +1111,7 @@ void CnCNetRoomServiceClass::Set_Lobby_Rows(std::vector<UISettingRow> const & ro
 	if (!TheRoom.Is_Host()) {
 		return;
 	}
-	UI_Lobby_Take_Rows(rows, LOBBY_KEY, HostLobbyChoice);
+	UI_Lobby_Take_Rows(rows, UI_NET_LOBBY_KEY, HostLobbyChoice);
 	Publish();
 }
 

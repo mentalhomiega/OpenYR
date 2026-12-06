@@ -147,6 +147,105 @@ void Load_Map(INIClass & ini, char const * text)
 }
 
 
+// The mode list as Mental Omega's client file writes it: a name with a blank after it, a name with a slash, and modes that
+// have no section of their own.
+char const * const CLIENT_MAPS =
+	"[GameModes]\n"
+	"0=Standard\n"
+	"1=Mission Hard\n"
+	"2=Co-Op MO2.0 Easy\n"
+	"3=Defend/Survival \n"
+	"[Standard]\n"
+	"[Mission Hard]\n"
+	"UIName=Campaign COOP\n"
+	"HumanPlayersOnly=true\n"
+	"[MultiMaps]\n"
+	"0=MapsMO/Standard/actionreaction\n"
+	"1=MapsMO/MO2.0/A1-Dead Gardens\n"
+	"[MapsMO/Standard/actionreaction]\n"
+	"Description=(2) Action Reaction\n"
+	"GameModes=Standard\n"
+	"[MapsMO/MO2.0/A1-Dead Gardens]\n"
+	"Description=Allied 01: Dead Gardens\n"
+	"GameModes=Mission Hard\n";
+
+
+LobbyDeclarationsClass Client_Declarations(void)
+{
+	LobbyIniClass maps;
+	LobbyIniClass options;
+	maps.Parse(CLIENT_MAPS);
+	LobbyDeclarationsClass lobby;
+	lobby.Read(maps, options, "SkirmishLobby");
+	// The mod folder holds the map code of two of the four modes.
+	lobby.Check_Map_Codes([](std::string const & path) {
+		return(path.find("Standard.ini") != std::string::npos || path.find("Mission Hard.ini") != std::string::npos);
+	});
+	return(lobby);
+}
+
+
+void Check_Mode_List_From_Client_Data(void)
+{
+	LobbyDeclarationsClass const lobby = Client_Declarations();
+	Check(lobby.Modes.size() == 4, "the client's mode list gives four modes");
+	Check(lobby.Modes[3].Name == "Defend/Survival", "a mode's name is trimmed and keeps its slash");
+	Check(lobby.Modes[1].UIName == "Campaign COOP" && lobby.Modes[1].HumanPlayersOnly, "a mode section's UI name and human-only flag are read");
+	Check(lobby.Modes[2].UIName == "Co-Op MO2.0 Easy", "a mode with no section is listed under its name");
+	Check(lobby.Map_In_Mode("actionreaction.map", 0) && !lobby.Map_In_Mode("actionreaction.map", 1), "a declared map is offered only in its modes");
+	Check(lobby.Map_In_Mode("A1-Dead Gardens.map", 1) && !lobby.Map_In_Mode("A1-Dead Gardens.map", 0), "the mode picks the maps by their declaration");
+	Check(!lobby.Map_In_Mode("undeclared.map", 0), "a map no declaration names is offered in no mode without CustomMapModes");
+}
+
+
+void Check_Missing_Map_Code(void)
+{
+	LobbyDeclarationsClass const lobby = Client_Declarations();
+	Check(lobby.Mode_Is_Playable(0) && lobby.Mode_Is_Playable(1), "modes whose map code file is there can be played");
+	Check(!lobby.Mode_Is_Playable(2) && !lobby.Mode_Is_Playable(3), "modes whose map code file is missing cannot");
+	Check(lobby.Modes[2].Problem.find("Co-Op MO2.0 Easy.ini") != std::string::npos, "the reason names the missing file");
+	Check(lobby.Playable_Mode(2) == 0 && lobby.Playable_Mode(1) == 1, "an unplayable wanted mode gives way to the first playable one");
+
+	LobbyDeclarationsClass none = lobby;
+	none.Check_Map_Codes([](std::string const &) { return(false); });
+	Check(none.Playable_Mode(0) == -1, "no mode is playable when no map code file is there");
+}
+
+
+void Check_Network_Line(void)
+{
+	LobbyDeclarationsClass const lobby = Client_Declarations();
+	LobbyChoiceType choice;
+	choice.Mode = "Mission Hard";
+	std::string const text = lobby.Network_Text(choice);
+	Check(text.size() < 400, "the LAN line is short enough for the options packet");
+
+	LobbyChoiceType read;
+	using ReadType = LobbyDeclarationsClass::NetworkReadType;
+	Check(lobby.Network_Read(text, read) == ReadType::OK && read.Mode == "Mission Hard", "a LAN line reads back as the host's choice");
+
+	choice.Mode = "Co-Op MO2.0 Easy";
+	Check(lobby.Network_Read(lobby.Network_Text(choice), read) == ReadType::UNPLAYABLE, "a LAN line for a mode whose file is missing here is unplayable");
+	choice.Mode = "Standard";
+	std::string line = lobby.Network_Text(choice);
+	line[1] = line[1] == '0' ? '1' : '0';
+	Check(lobby.Network_Read(line, read) == ReadType::SIGNATURE, "a LAN line from other declarations is refused");
+	Check(lobby.Network_Read("Lzzzz", read) == ReadType::MALFORMED, "a short line is malformed");
+	Check(lobby.Network_Read(lobby.Network_Text(choice) + "x", read) == ReadType::UNKNOWN_MODE, "a mode that is not declared is refused");
+}
+
+
+void Check_Map_Names(void)
+{
+	Check(Lobby_Map_Name("(2) Action Reaction", "", "a.map") == "Action Reaction", "a player count prefix is dropped");
+	Check(Lobby_Map_Name("(2-4)  Moon  Base ", "", "a.map") == "Moon Base", "a ranged prefix and extra blanks are dropped");
+	Check(Lobby_Map_Name("", "[8] Eight", "a.map") == "Eight", "the map's own name is used without a declaration");
+	Check(Lobby_Map_Name("Allied 01: Dead Gardens", "Dead Gardens", "a.map") == "Allied 01: Dead Gardens", "the declaration wins over the map's own name");
+	Check(Lobby_Map_Name("", "\xE9\x9A\x8F\xE6\x9C\xBA", "Alaman.map") == "Alaman", "a name the font cannot draw gives way to the file name");
+	Check(Lobby_Map_Name("", "", "MapsMO/Standard/BloodFeudTwo.map") == "Blood Feud Two", "the file name is read as words");
+}
+
+
 int main(void)
 {
 	LobbyIniClass maps;
@@ -310,6 +409,11 @@ int main(void)
 	Load_Map(other, map_text);
 	Lobby_Apply_Map_Code(other, code, "Skirmish", loader);
 	Check(other.Get_Int("GAPOWR", "Power") == 100, "another mode's include is not applied");
+
+	Check_Mode_List_From_Client_Data();
+	Check_Missing_Map_Code();
+	Check_Network_Line();
+	Check_Map_Names();
 
 	std::printf("%s\n", Failures == 0 ? "all checks passed" : "CHECKS FAILED");
 	return(Failures == 0 ? 0 : 1);

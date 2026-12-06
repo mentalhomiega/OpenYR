@@ -120,6 +120,9 @@ struct LobbyModeType
 	std::vector<LobbyKeyValueType> ForcedLaunch;
 	bool MultiplayerOnly = false;
 	bool HumanPlayersOnly = false;
+	// Why the mode cannot be played, in words; empty when it can. A mode whose map code file the mod lacks is shown
+	// but cannot be picked.
+	std::string Problem;
 };
 
 
@@ -171,6 +174,14 @@ class LobbyDeclarationsClass
 
 		bool Is_Empty(void) const {return(Modes.empty());}
 
+		// Marks each mode whose map code file is missing, with the file named in its Problem. exists tells whether a path,
+		// taken from the declaration folder, is there.
+		void Check_Map_Codes(std::function<bool(std::string const & path)> const & exists);
+
+		bool Mode_Is_Playable(int mode) const;
+		// The wanted mode when it can be played, otherwise the first mode that can; -1 when none can.
+		int Playable_Mode(int wanted) const;
+
 		int Find_Mode(std::string_view name) const;
 		int Find_Option(std::string_view name) const;
 		// The declaration of a map file, matched by file name alone; -1 when none declares it.
@@ -200,6 +211,19 @@ class LobbyDeclarationsClass
 		std::string Choice_Digits(LobbyChoiceType const & choice) const;
 		bool Choice_From_Digits(std::string_view mode, std::string_view digits, LobbyChoiceType & choice) const;
 
+		// A choice as the one line a LAN lobby sends: "L", the signature as eight hex digits, the digits, then the mode's
+		// name, apart by '|'. Network_Read checks a line against these declarations and the mods' own files.
+		std::string Network_Text(LobbyChoiceType const & choice) const;
+		enum class NetworkReadType
+		{
+			OK,
+			MALFORMED,
+			SIGNATURE,
+			UNKNOWN_MODE,
+			UNPLAYABLE,
+		};
+		NetworkReadType Network_Read(std::string_view text, LobbyChoiceType & choice) const;
+
 		std::vector<LobbyModeType> Modes;
 		std::vector<LobbyOptionType> Options;
 		std::vector<LobbyMapType> Maps;
@@ -207,6 +231,11 @@ class LobbyDeclarationsClass
 		std::vector<std::string> CustomMapModes;
 };
 
+
+// The name a lobby shows for a map, in one format: the declared description, else the map's own name, else its file name
+// read as words. A leading player count such as "(2) " or "(2-4) " is dropped, since the lobby shows the count in its own
+// column, and a name the interface font cannot draw is passed over for the next.
+std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file);
 
 // The file name a map path declares, lower case with .map added: Maps\Standard\Example gives example.map.
 std::string Lobby_Map_File(std::string_view path);

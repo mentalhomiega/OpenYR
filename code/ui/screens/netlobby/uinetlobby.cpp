@@ -86,7 +86,8 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		return;
 	}
 	if (intent.Name == "lobbymode") {
-		if (State.Host && Index_In_Range(intent.Value, State.Modes.size()) && intent.Value != State.Mode) {
+		if (State.Host && Index_In_Range(intent.Value, State.Modes.size()) && intent.Value != State.Mode
+			&& !State.Modes[intent.Value].Disabled) {
 			State.Mode = intent.Value;
 			Service.Set_Lobby_Mode(State.Mode);
 		}
@@ -384,6 +385,7 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 			option.RegisterMember("value", &UINetOption::Value);
 			option.RegisterMember("color", &UINetOption::Color);
 			option.RegisterMember("tip", &UINetOption::Tip);
+			option.RegisterMember("disabled", &UINetOption::Disabled);
 			line.RegisterMember("text", &UINetChatLine::Text);
 			line.RegisterMember("color", &UINetChatLine::Color);
 			row.RegisterMember("name", &UINetPlayerRow::Name);

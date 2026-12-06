@@ -20,6 +20,9 @@
 #include "spawner.h"
 #include "strutil.h"
 
+#include <algorithm>
+#include <filesystem>
+
 
 namespace
 {
@@ -67,6 +70,15 @@ void Log_Missing_Overlays(LobbyDeclarationsClass const & lobby, std::string cons
 }
 
 
+bool File_Exists_In(std::string const & folder, std::string const & path)
+{
+	std::string portable = folder + path;
+	std::replace(portable.begin(), portable.end(), '\\', '/');
+	std::error_code error;
+	return(std::filesystem::is_regular_file(std::filesystem::path(portable), error));
+}
+
+
 void Read_Declarations(DeclaredType & declared, char const * lobby)
 {
 	declared.Read = true;
@@ -93,6 +105,7 @@ void Read_Declarations(DeclaredType & declared, char const * lobby)
 
 	declared.Declarations.Read(maps, options, lobby);
 	Log_Missing_Overlays(declared.Declarations, declaring->Folder);
+	declared.Declarations.Check_Map_Codes([&declaring](std::string const & path) { return(File_Exists_In(declaring->Folder, path)); });
 	declared.Declarations.CustomMapModes = Split_List(declaring->LobbyCustomMapModes, ',', TRIM_SPACE_TAB, true);
 	Folder = declaring->Folder;
 	DebugString("[Lobby] %s declares %d game modes, %d game options and %d maps for the %s lobby.\n", declaring->Name.c_str(),
@@ -132,6 +145,17 @@ std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & cho
 }
 
 
+std::string Mod_Lobby_Map_Name(char const * file, char const * own)
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby();
+	if (lobby.Is_Empty()) {
+		return(own != nullptr ? own : "");
+	}
+	int const map = lobby.Find_Map(file);
+	return(Lobby_Map_Name(map >= 0 ? lobby.Maps[map].Description : std::string(), own != nullptr ? own : "", file));
+}
+
+
 int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode)
 {
 	if (lobby.Map_In_Mode(Session.ScenarioFileName, mode)) {
@@ -163,10 +187,10 @@ void Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map)
 	if (Session.Options.LobbyChoice.empty() || Shellmap_In_Scope()) {
 		return;
 	}
-	if (Session.Type != GAME_SKIRMISH && !Spawner_Is_Active()) {
+	if (Session.Type != GAME_SKIRMISH && Session.Type != GAME_IPX && !Spawner_Is_Active()) {
 		return;
 	}
-	// A skirmish took its choice from the skirmish lobby; a network match, from the room's.
+	// A skirmish took its choice from the skirmish lobby; a network match, from the room's or the LAN lobby's.
 	LobbyDeclarationsClass const & lobby = Session.Type == GAME_SKIRMISH ? Mod_Lobby() : Mod_Lobby_Network();
 	LobbyChoiceType const choice = LobbyChoiceType::From_Text(Session.Options.LobbyChoice);
 	if (lobby.Is_Empty() || lobby.Find_Mode(choice.Mode) < 0) {

@@ -62,6 +62,8 @@ namespace NetGlobal
 	// ScenarioDigest holds 33 characters and a terminator.
 	constexpr std::size_t MAX_GAMEOPT_SCENARIO_NAME = 259;
 	constexpr std::size_t MAX_GAMEOPT_DIGEST = 33;
+	// The longest game mode line, which starts with 'L', a LAN host sends.
+	constexpr std::size_t MAX_GAMEOPT_LOBBY_TEXT = 400;
 
 	// Values the options text may carry. Each matches the range its consumer indexes with.
 	constexpr long GAMEOPT_MAX_GAME_SPEED = 6;
