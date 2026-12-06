@@ -159,6 +159,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -244,7 +245,8 @@ bool Save_Object(SaveStreamClass & stream, IPersistent * persist)
 	stream.Serialize(length);
 	unsigned int const start = stream.Offset();
 
-	bool result = persist->Save(stream, true);
+	// A snapshot leaves the object as it found it.
+	bool result = persist->Save(stream, !stream.Is_Steady());
 	if (!result) {
 		return(false);
 	}
@@ -412,6 +414,44 @@ CRCEngine Object_CRCs(void)
 	crc((int)Frame);
 	crc(CurrentObject.Count());
 	return(crc);
+}
+
+
+/// <summary>
+/// Lists the checksum of each object Object_CRCs covers, each on its own and in its order. The scenario is left
+/// out, since its checksum follows the computer's clock. With names, it also receives each entry's heap and place
+/// in it, and the type's name for a map object.
+/// </summary>
+std::vector<unsigned int> Object_CRC_List(std::vector<std::string> * names)
+{
+	std::vector<unsigned int> sums;
+	if (names != nullptr) {
+		names->clear();
+	}
+
+	auto add = [&](auto const & heap, char const * heapname) {
+		for (int index = 0; index < heap.Count(); index++) {
+			CRCEngine crc;
+			heap[index]->Compute_CRC(crc);
+			sums.push_back((unsigned int)crc());
+			if (names != nullptr) {
+				std::string name = std::string(heapname) + "[" + std::to_string(index) + "]";
+				if constexpr (std::is_base_of_v<ObjectClass, std::remove_pointer_t<std::remove_cvref_t<decltype(heap[index])>>>) {
+					ObjectTypeClass const * const type = heap[index]->Class_Of();
+					name += std::string(" ") + (type != NULL ? type->Name() : "?");
+				}
+				names->push_back(name);
+			}
+		}
+	};
+
+#define ADD_HEAP_CRCS(VECTOR) add(VECTOR, #VECTOR);
+
+	OBJECT_HEAP_LIST(ADD_HEAP_CRCS)
+
+#undef ADD_HEAP_CRCS
+
+	return(sums);
 }
 
 

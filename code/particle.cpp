@@ -933,7 +933,9 @@ void ParticleClass::Serialize(SaveStreamClass & stream)
 bool ParticleClass::Save(SaveStreamClass & stream, bool cleardirty)
 {
 	bool result = BASECLASS::Save(stream, cleardirty);
-	WasSaved = true;
+	if (cleardirty) {
+		WasSaved = true;
+	}
 	return(result);
 }
 

@@ -28,12 +28,16 @@
 
 class SaveStreamClass;
 
-// Where one Serialize_Bytes call put its bytes in a save, and the source line that made the call.
+// Where one Serialize_Bytes call put its bytes in a save, and the source line that made the call. When the value is
+// part of a member that lists its own parts, such as a coordinate, Member names the line that saved that member;
+// otherwise MemberFile is NULL.
 struct SaveTraceEntry
 {
 	unsigned int Offset;
 	char const * File;
 	unsigned int Line;
+	char const * MemberFile;
+	unsigned int MemberLine;
 };
 
 /*
@@ -159,8 +163,9 @@ class SaveStreamClass
 		// them, so a byte of the save can be traced to the member it holds. NULL stops the trace.
 		void Set_Trace(std::vector<SaveTraceEntry> * trace) {Trace = trace;}
 
-		// A steady stream holds a snapshot that is compared and never loaded. A class leaves out of it each value
-		// that follows the computer's clock, so two snapshots of one game state are the same bytes.
+		// A steady stream holds a snapshot of the game state that is compared and never loaded. A class leaves out of
+		// it what follows the computer's clock and what belongs to the player's view (the map view, the radar, the
+		// credit readout), so two snapshots of one game state are the same bytes whatever was drawn in between.
 		void Set_Steady(bool steady) {Steady = steady;}
 		bool Is_Steady(void) const {return(Steady);}
 
@@ -235,9 +240,17 @@ class SaveStreamClass
 		 * Anything that describes its own members.
 		 */
 		template<typename T> requires (HasSerializeMember<T> && !HasSerializeMemberWhere<T>)
-		void Serialize(T & object)
+		void Serialize(T & object, std::source_location const & where = std::source_location::current())
 		{
+			bool const outermost = Trace != nullptr && MemberFile == nullptr;
+			if (outermost) {
+				MemberFile = where.file_name();
+				MemberLine = where.line();
+			}
 			object.Serialize(*this);
+			if (outermost) {
+				MemberFile = nullptr;
+			}
 		}
 
 		/*
@@ -459,6 +472,10 @@ class SaveStreamClass
 
 		std::vector<unsigned char> * Buffer;
 		std::vector<SaveTraceEntry> * Trace = nullptr;
+
+		// While tracing, the line that is saving a member that lists its own parts.
+		char const * MemberFile = nullptr;
+		unsigned int MemberLine = 0;
 		bool Steady = false;
 		unsigned int Cursor;
 

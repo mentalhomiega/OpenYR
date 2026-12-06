@@ -57,6 +57,11 @@ class CreditClass {
 		template<typename S>
 		void Serialize(S & stream)
 		{
+			// The readout is the player's and drawing moves it on, so it is no part of the game state.
+			if (stream.Is_Steady()) {
+				return;
+			}
+
 			stream.Serialize(Credits);
 			stream.Serialize(Current);
 			stream.Serialize(IsUp);

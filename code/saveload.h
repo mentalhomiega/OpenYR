@@ -17,6 +17,7 @@
 
 #include <cstdio>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -80,6 +81,7 @@ bool Reconcile_Players(void);
 void Print_Heap_CRCs(FILE * fp);
 class CRCEngine;
 CRCEngine Object_CRCs(void);
+std::vector<unsigned int> Object_CRC_List(std::vector<std::string> * names = nullptr);
 unsigned int Heap_CRCs(void);
 
 extern unsigned int ExpectedGameVersion;

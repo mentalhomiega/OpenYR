@@ -42,7 +42,9 @@ struct StateSnapshot
 {
 	std::vector<unsigned char> Content;
 	std::vector<SaveRecordMark> Records;
-	unsigned int Checksum = 0;
+
+	// The sync checksum of each object, which also covers values a save leaves out.
+	std::vector<unsigned int> Checksums;
 };
 
 // The most DRAW_PURE lines one run logs.
@@ -82,7 +84,7 @@ int Active_Interval(void)
 
 bool Take(StateSnapshot & snapshot, std::vector<SaveTraceEntry> * trace = nullptr)
 {
-	snapshot.Checksum = (unsigned int)Object_CRCs()();
+	snapshot.Checksums = Object_CRC_List();
 	return(Snapshot_Game_State(snapshot.Content, snapshot.Records, trace, true));
 }
 
@@ -228,8 +230,12 @@ void Log_Differences(StateSnapshot const & earlier, StateSnapshot const & later,
 		} else {
 			SaveTraceEntry const & entry = *(next - 1);
 			std::size_t const start = entry.Offset;
-			if (LoggedValues.emplace(std::string(mark != nullptr ? mark->Name : "") + (resized ? " resized" : ""), entry.File, entry.Line).second) {
-				Log_Line("%s%s: %s:%u %s: %s -> %s%s", what, Describe(mark).c_str(), File_Name(entry.File), entry.Line,
+			std::string member;
+			if (entry.MemberFile != nullptr) {
+				member = std::string(File_Name(entry.MemberFile)) + ":" + std::to_string(entry.MemberLine) + " " + Source_Text(entry.MemberFile, entry.MemberLine) + " > ";
+			}
+			if (LoggedValues.emplace(std::string(mark != nullptr ? mark->Name : "") + (resized ? " resized " : " ") + member, entry.File, entry.Line).second) {
+				Log_Line("%s%s: %s%s:%u %s: %s -> %s%s", what, Describe(mark).c_str(), member.c_str(), File_Name(entry.File), entry.Line,
 					Source_Text(entry.File, entry.Line).c_str(), Hex(before + start, end - start).c_str(), Hex(after + start, end - start).c_str(),
 					resized ? "; the saved state changed size here, so later values are not compared" : "");
 			}
@@ -270,15 +276,26 @@ void Compare(void)
 {
 	CheckedDraws++;
 	bool const same_state = Before.Content == After.Content;
-	if (same_state && Before.Checksum == After.Checksum) {
+	if (same_state && Before.Checksums == After.Checksums) {
 		return;
 	}
 
 	ImpureDraws++;
-	if (same_state) {
-		Log_Line("the sync checksum changed from %08X to %08X but no saved value did", Before.Checksum, After.Checksum);
-	} else {
+	if (!same_state) {
 		Log_Changed_Values();
+		return;
+	}
+
+	// The same objects are alive, since the saved state is the same.
+	std::vector<std::string> names;
+	Object_CRC_List(&names);
+	for (std::size_t index = 0; index < Before.Checksums.size() && index < After.Checksums.size() && index < names.size(); index++) {
+		if (Before.Checksums[index] != After.Checksums[index]) {
+			std::string const heap = names[index].substr(0, names[index].find('['));
+			if (LoggedValues.emplace(heap, "sync checksum", 0).second) {
+				Log_Line("the sync checksum of %s changed from %08X to %08X but no saved value did", names[index].c_str(), Before.Checksums[index], After.Checksums[index]);
+			}
+		}
 	}
 }
 

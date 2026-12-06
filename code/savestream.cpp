@@ -67,7 +67,7 @@ void SaveStreamClass::Serialize_Bytes(void * data, int length, std::source_locat
 
 	if (Mode == MODE_SAVE) {
 		if (Trace != nullptr) {
-			Trace->push_back({Cursor, where.file_name(), where.line()});
+			Trace->push_back({Cursor, where.file_name(), where.line(), MemberFile, MemberLine});
 		}
 		Buffer->insert(Buffer->end(), bytes, bytes + length);
 		Cursor = (unsigned int)Buffer->size();
