@@ -291,10 +291,6 @@ bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool fo
 		return(false);
 	}
 
-	if (Class->House == NULL && Session.Type != GAME_NORMAL) {
-		return(false);
-	}
-
 	bool all_sprung = true;
 	if (!forced) {
 		TEventClass * tevent = Class->FirstEvent;
@@ -349,10 +345,6 @@ HouseClass * TriggerClass::Triggering_House(void) const
 bool TriggerClass::Spring(ObjectClass * object, Cell cell)
 {
 	if (!IsEnabled || Is_Marked_To_Delete()) {
-		return(false);
-	}
-
-	if (Class->House == NULL && Session.Type != GAME_NORMAL) {
 		return(false);
 	}
 

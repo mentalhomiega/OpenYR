@@ -531,16 +531,14 @@ bool TriggerTypeClass::Read_INI(CCINIClass const & ini)
 		House = stricmp(token, "<none>") == 0 ? House_From_HousesType(HOUSE_FIRST) : House_From_Name(token);
 		if (House == NULL) {
 			/*
-			**	A campaign map names owners that nobody plays, such as the Americans in a mission that
-			**	is played as the Soviets. As in Yuri's Revenge such a trigger still runs, with no house
-			**	to look at, so it is kept.
+			**	A map names owners that nobody plays, such as the Americans in a mission that is played as
+			**	the Soviets. In Yuri's Revenge a trigger's owner is a country (TriggerTypeClass::LoadFromINI,
+			**	0x727240 keeps the house type), so such a trigger still runs with no house to look at, in a
+			**	campaign and in a multiplayer game alike. Co-operative maps depend on it: the triggers that
+			**	hand the map's objects to the players are owned by a country the players may not play.
 			*/
 			if (stricmp(token, "<none>") != 0) {
 				Log_Unresolved_House(INI_NAME, (std::string((char const *)IniName) + " owner").c_str(), token);
-			}
-			if (Session.Type != GAME_NORMAL) {
-				DebugString("Trigger %s is dropped: no house in this game is called %s\n", (char const *)IniName, token);
-				return(false);
 			}
 		}
 		token = strtok(NULL, ",");
