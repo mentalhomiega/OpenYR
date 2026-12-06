@@ -9906,7 +9906,7 @@ void TechnoClass::Calculate_Sinking_Offset(short height, int y) const
 {
 	SinkingYOffset = TacticalMap->TacPixelY + height + y - 10;
 
-	// An object first drawn after it has sunk some way, as after a load, is cut off at the row it left the surface at.
+	// An object first drawn after it has sunk some way, as after a load, is cut off near the row it left the surface at.
 	if (HeightAGL < 0) {
 		SinkingYOffset -= Tactical::Z_Lepton_To_Pixel(-HeightAGL);
 	}

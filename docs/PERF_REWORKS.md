@@ -197,10 +197,9 @@ game objects.
 
 The stages, each mergeable alone:
 
-1. **Pure draws.** A check compares the game state before and after `Map.Render` and names what a draw changed. We
-   fix each write. Known ones: `TechnoClass::Calculate_Sinking_Offset` writes `SinkingYOffset`, which is saved and in
-   the sync hash, from the local scroll position; `TunnelLocomotionClass::Z_Adjust` sets `IsUnderground`;
-   `CellClass::Init_Drawer` runs on first draw; `IsToDisplay` and the click list (`Tactical::Add_To_Selectables`).
+1. **Pure draws.** Done for the game state (2026-12-06): the draw purity check below finds no value of the game
+   state that a draw changes. Drawing still writes the redraw notes it keeps inside game objects, which are no
+   longer saved or hashed; stage 2 moves them into the render items.
 2. **Render items on one thread**, class by class, starting with the four kinds the kept draws cover (soldiers,
    vehicles, animations, animating terrain). A check draws from the object and from the item and compares the
    recorded blits, as the draw key check does. Two passes whose items are equal give the same draw, so a draw can be
@@ -226,10 +225,48 @@ save runs with the simulation thread stopped. The scene is not saved; a load fil
 - Selection and orders act on what the player sees, which is up to one game frame older than the simulation. Today
   the same holds between two draws of one frame.
 
-**First step.** The purity check: `OPENYR_DRAW_PURE_CHECK=1` and an autotest step hash the game state and the random
-generator before and after each `Map.Render` and log the first object and member that differ. Run it on the regress
-suite and fix `SinkingYOffset` first, since a saved, synced value that depends on one player's scroll position is a
-fault in its own right.
+**Stage 1: the draw purity check.** `OPENYR_DRAW_PURE_CHECK=<interval>` in the environment, or the autotest step
+`drawpurecheck <interval>`, frames every draw (`GScreenClass::Render`), or every second one with 2 and so on, with two
+snapshots of the game state and compares them (`code/drawpure.cpp`). A snapshot is the save stream of the whole game
+(`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the
+sync checksum of every object. The random generator is in the snapshot. A `DRAW_PURE` line names each object and
+value a draw changed, with the source line that saves the value. `tests/autotest/draw-purity.txt` runs the check in
+regress and expects no change.
+
+What the check found drawing to write, and what we did:
+
+| Value | Written by | Now |
+| --- | --- | --- |
+| `TechnoClass::SinkingYOffset`, the waterline row of a sinking object | `Calculate_Sinking_Offset`, at the first draw of the sinking object | Draw-only and not saved. A first draw that comes late, as after a load, takes off the height already sunk; the row then lies a few pixels lower than the first one, since it is measured from the tilted hull's picture (15 pixels in `tests/autotest/sinking-row-load.txt`). |
+| `TunnelLocomotionClass::IsUnderground` | `Z_Adjust`, when a draw saw the dig-in 40% done | Set by `Process_Digging_In` in the game frame. Nothing reads it. |
+| `ObjectClass::IsToDisplay`, the redraw flag | Every `Render` clears it | Not saved, and out of the single-player sync checksum. |
+| `BuildingClass::LastRenderRect`, `LastRenderCoord`, `LastRenderOffset` and `BuildingTypeClass::DrawRect` | `Get_Render_Rect` and `Get_Draw_Rect` keep their last answer | Not saved. |
+| `CellClass::LastRedrawFrame`, `LastBridgeDrawFrame`, `LastBridgeDrawRect`, `LastBridgeDrawRedraws` | The tile and bridge draws, to skip a repeat | Not saved. |
+| `CellClass::ShadowFrame`, `FogFrame`, the shroud and fog frames on the player's screen | `Draw_Shroud_And_Fog` | Not saved. Logic compares them only to decide a redraw. |
+| `LocomotionClass::Dirty`, `ParticleClass::WasSaved` | Taking a snapshot, not a draw | A snapshot no longer changes them. |
+
+The save revision rose by one for the values that left the save. The first draw after a load is a complete one and
+sets them again.
+
+The view is left out of the snapshot because it belongs to the main thread with the drawing: the map view
+(`Tactical`), the radar (`RadarClass` and the radar events) and the credit tab (`TabClass` with its `CreditClass`).
+Draws change it today: a draw empties the radar's pixel lists, steps the radar's opening animation and the event
+marks by the clock, clears the map view's redraw flag and notes the last scroll position, and
+`CreditClass::Graphic_Logic` plays the credit tick sound, speaks the mission timer reminders and sets
+`FlasherTimer`. A reminder is therefore spoken only if a draw falls on the game frame the timer reaches the minute.
+Stage 3 covers these.
+
+Limits of the check:
+
+- It sees a value only if a save holds it or an object's sync checksum covers it. The cell drawers
+  (`CellClass::Init_Drawer`), the voxel and shape caches and the click list (`Tactical::Add_To_Selectables`) are in
+  neither, and drawing fills them.
+- It does not see logic reading the view. `DisplayClass::Map_Cell` reads `ShadowFrame`, and logic calls
+  `Get_Render_Rect` and `Register_Dirty_Area`; each such read must go before the thread of stage 4.
+- The values that left the save are still written by draws into objects the simulation owns. They are single flags
+  and whole members, and logic only sets them, but stage 2 must move them to the render items before stage 4.
+
+Scenes checked with no `DRAW_PURE` line (2026-12-06, 1280x720, `GpuRender=yes`): SCENES_PLACEHOLDER
 
 **Expected gain.** Without the frame limit a frame costs the larger of the two parts plus the fill: about 2.7 to 3.3
 ms on the headline scene against 4.8 ms, so 300 to 370 frames a second against 207 (estimate from the phase times).

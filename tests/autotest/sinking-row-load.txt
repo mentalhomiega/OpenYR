@@ -1,0 +1,18 @@
+; Waterline of a sinking ship across a save and load. A neutral destroyer (DEST) at 76,64 is killed at frame 45 with the
+; view on it, the game is saved at frame 70 with the ship part of the way down, and loaded again.
+; The waterline row is draw-only state that a save does not hold. The first draw after the load works it out again and
+; takes off the height the ship has already sunk, so the ship is cut off near where it was before the save. The row
+; is not the same: it is measured from the height of the ship's picture, and the tilted hull's picture is taller.
+; Expected: sinkrow row 2157 at frame 69 and 2172 at frame 90. The height correction takes 19 pixels off
+; the row at frame 90 (the ship is about 130 leptons down at the first draw after the load).
+; Run: scripts/run_autotest.ps1 -Build agent47 -Script tests/autotest/sinking-row-load.txt -Map XMP08T2.MAP -Seconds 240 -Filter "AUTOTEST|Exception"
+30 neutral DEST 76 64
+35 view 76 64
+45 kill DEST
+69 sinkrow DEST
+69 lift DEST
+70 command QuickSave
+71 command QuickLoad
+90 sinkrow DEST
+90 lift DEST
+100 quit
