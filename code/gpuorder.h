@@ -23,6 +23,8 @@ struct GpuOrderBlit
 	int Height = 0;
 	std::uint64_t State = 0;
 	bool Barrier = false;
+
+	bool operator==(GpuOrderBlit const &) const = default;
 };
 
 // The order in which to draw the blits of a pass over an area of width by height pixels so that blits of one state

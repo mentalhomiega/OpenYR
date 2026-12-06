@@ -81,7 +81,7 @@ char const * const Counter_Names[PERF_COUNTER_COUNT] = {
 	"gpu voxel draws", "gpu voxel layers", "gpu voxel shadow layers", "gpu voxel vertices", "gpu voxel visible made",
 	"logic over 20 ms", "logic over 33 ms", "logic over 50 ms", "presents held",
 	"path fail hits", "path fail records",
-	"gpu frame compares", "gpu arena bytes", "gpu quad draws", "gpu kept draws",
+	"gpu frame compares", "gpu arena bytes", "gpu quad draws", "gpu kept draws", "gpu moved draws", "gpu kept orders",
 };
 
 // Enough for five seconds of draws at 400 a second.
