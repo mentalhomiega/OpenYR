@@ -163,6 +163,25 @@ holders whose `Detach` changed anything with the holders the lists name. Log the
 save. Run it on `coop_paradoxPVP`, Unthinkable, Babel and the regress suite. Nothing uses the lists yet, so the game
 state cannot change.
 
+**First step, 2026-12-06.** The lists exist under the check switch and cover full removals as well as cloak
+broadcasts: each object lists the units, soldiers, aircraft, buildings, bullets and animations that point at it
+through any member a `Detach` clears, not only targets and destinations
+([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). On `coop_paradoxPVP` to frame 8,000 the walk made 293 million
+visits to those kinds for 61,130 cloak broadcasts and 117 million for 49,187 removals; the lists name 13,316 and
+7,984 holders. No holder that a visit changed was missing from a list there, on the ETOTAL intro, in a Mental Omega
+skirmish or in the regress scripts played under the check. Nothing reads the lists in play.
+
+What the second step still needs:
+
+- The whole regress suite under `OPENYR_DETACH_CHECK=2`, with no missed, stale or unlisted line.
+- The listed holders visited in tracker order, with the short holder list merged in by tracker place, so the visits
+  keep today's order. A list is unsorted now.
+- A list read once before the visits start: a `Detach` takes its holder off the list it is being visited from.
+- The check cannot see a `Detach` that changes only another object. We found none in the `Detach` functions of the
+  listed kinds and their managers; a new holder kind needs the same reading.
+- The cost of keeping the lists with the check off is not measured: the lists are kept only under the check, in two
+  hash tables. A list kept in the object, or indexed by heap ID, is the likely form for play.
+
 **Expected gain.** Removal broadcast: most of `detach`, so up to 17% of logic on `coop_paradoxPVP` and 8% on the
 Mental Omega missions; the basis is the phase times above and the 2026-12-04 result that narrowing the broadcast for
 bullets and particles took `detach` from 4.81 to 1.70 ms there. Scan index: 5 to 8% of logic, from the walk that

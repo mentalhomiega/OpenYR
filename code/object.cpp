@@ -1540,7 +1540,7 @@ void ObjectClass::Detach(AbstractClass const * target, bool all)
 	if (all) {
 		if (target == Next) {
 			if (target) {
-				Next = Next->Next;
+				Set_Ref(this, Next, Next->Next);
 			}
 		}
 	}

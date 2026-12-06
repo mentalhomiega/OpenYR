@@ -1013,7 +1013,7 @@ bool TeamClass::Add(FootClass * obj, bool force)
 		Quantity[typeindex]++;
 	}
 	obj->IsInitiated = (Member == NULL);
-	obj->Member = Member;
+	Set_Ref(obj, obj->Member, Member);
 	Member = obj;
 	obj->Team = this;
 	obj->Group = Class->Get_Group();
@@ -1222,16 +1222,16 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool enter_idle)
 	while (curr != NULL && (!found || !initiated)) {
 		if (curr == obj) {
 			if (prev != NULL) {
-				prev->Member = curr->Member;
+				Set_Ref(prev, prev->Member, curr->Member);
 			} else {
 				Member = curr->Member;
 			}
 			FootClass * temp = curr->Member;
-			curr->Member = 0;
+			Set_Ref(curr, curr->Member, 0);
 			curr->Team = 0;
 			curr->SuspendedMission = MISSION_NONE;
-			curr->SuspendedNavCom = NULL;
-			curr->SuspendedTarCom = NULL;
+			Set_Ref(curr, curr->SuspendedNavCom, NULL);
+			Set_Ref(curr, curr->SuspendedTarCom, NULL);
 			curr = temp;
 			Total--;
 			found = true;

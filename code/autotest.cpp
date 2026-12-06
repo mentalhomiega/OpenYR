@@ -6773,6 +6773,18 @@ static void Restart_Step(StepType const &)
 }
 
 
+// detachlists on: turns on the detach check with the referrer list check, from this frame on.
+// detachlists: logs the totals of the referrer list check so far.
+static void Detachlists_Step(StepType const & step)
+{
+	if (step.Argument == "on") {
+		Detach_Lists_Enable();
+	} else {
+		Detach_Lists_Report("AUTOTEST   ");
+	}
+}
+
+
 // trackers: the counts of trigger types, tag types, events and actions, and whether the removal trackers list exactly them.
 static void Trackers_Step(StepType const &)
 {
@@ -10039,14 +10051,15 @@ static void Link_Step(StepType const & step)
 	}
 	if (a != NULL && b != NULL) {
 		if (kind == "spawn") {
-			b->SpawnOwner = a;
+			Set_Ref(b, b->SpawnOwner, a);
 		} else if (kind == "mindcontrol") {
-			b->MindControlledBy = a;
+			Set_Ref(b, b->MindControlledBy, a);
 		} else if (kind == "passenger") {
 			b->IsInOpenToppedTransport = true;
-			b->Transporter = a;
+			Set_Ref(b, b->Transporter, a);
 		} else if (kind == "airstrike" && b->RTTI == RTTI_AIRCRAFT) {
 			a->AirstrikePlanes.push_back(static_cast<AircraftClass *>(b));
+			Referrer_Added(a, b);
 			TechnoClass::AirstrikesExist = true;
 		}
 		DebugString("AUTOTEST   link %s %s to %s\n", kind.c_str(), first.c_str(), second.c_str());
@@ -10448,6 +10461,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"runtrigger", Runtrigger_Step},
 		{"restart", Restart_Step},
 		{"trackers", Trackers_Step},
+		{"detachlists", Detachlists_Step},
 		{"triggers", Triggers_Step},
 		{"planes", Planes_Step},
 		{"inrange", Inrange_Step},

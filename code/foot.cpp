@@ -1749,7 +1749,7 @@ void FootClass::Approach_Target(void)
 
 		if (NavCom != NULL && !inrange && TClass->IsCanRecalcApproachTarget) {
 			if (Rule->ApproachTargetResetMultiplier * maxrange < (TarCom->Center_Coord() - NavCom->Center_Coord()).Gamemd_Length()) {
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 			}
 		}
 
@@ -1782,6 +1782,7 @@ void FootClass::Approach_Target(void)
 			 */
 			if (RouteQueue.Count() > 0) {
 				Assign_Destination(RouteQueue[0], false);
+				Referrer_Removed(this, RouteQueue[0]);
 				RouteQueue.Delete_Index(0);
 				return;
 			}
@@ -2073,6 +2074,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 			*/
 			if (target != NULL) {
 				Assign_Destination(target);
+				Referrer_Removed(this, NavQueue[0]);
 				NavQueue.Delete_Index(0);
 
 				/*
@@ -2080,6 +2082,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 				**	target value from the first part to the end of the queue.
 				*/
 				if (IsNavQueueLoop) {
+					Referrer_Added(this, target);
 					NavQueue.Add(target);
 				}
 			}
@@ -2757,6 +2760,7 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 
 		if (RouteQueue.Count() > 0) {
 			Assign_Destination(RouteQueue[0], false);
+			Referrer_Removed(this, RouteQueue[0]);
 			RouteQueue.Delete_Index(0);
 			return(true);
 		}
@@ -3376,7 +3380,7 @@ void FootClass::Override_Mission(MissionType mission, AbstractClass * tarcom, Ab
 {
 	Sync_Record_Mission(*this, CurrentMission, mission, SYNC_MISSION_OVERRIDE, (unsigned)(uintptr_t)_ReturnAddress());
 
-	SuspendedNavCom = NavCom;
+	Set_Ref(this, SuspendedNavCom, NavCom);
 	BASECLASS::Override_Mission(mission, tarcom, navcom);
 
 	Assign_Destination(navcom);
@@ -3605,13 +3609,14 @@ int FootClass::Do_MISSION_ENTER(void)
 				}
 				if (RouteQueue.Count() > 0) {
 					Assign_Destination(RouteQueue[0], false);
+					Referrer_Removed(this, RouteQueue[0]);
 					RouteQueue.Delete_Index(0);
 				}
 			} else if (TClass->IsTeleporter) {
 				// A teleporter is given its destination again each time, as gamemd's Mission_Enter does
 				// (0x4D9290), because its locomotor refuses a destination while it holds after a jump.
 				AbstractClass * destination = NavCom;
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 				Assign_Destination(destination, true);
 			}
 		}
@@ -3672,12 +3677,12 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 		Release_Locomotor(true);
 	}
 
-	NavCom = target;
+	Set_Ref(this, NavCom, target);
 
 	if (NavCom != NULL) {
 		if (ParticleSystems[ATTACHED_PARTICLE_FIRE] != NULL) {
 			ParticleSystems[ATTACHED_PARTICLE_FIRE]->Delete_Me();
-			ParticleSystems[ATTACHED_PARTICLE_FIRE] = NULL;
+			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_FIRE], NULL);
 		}
 
 		ClassID const locoid = Locomotion_Class_ID(Locomotion.get());
@@ -3690,7 +3695,7 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 
 	} else if (RTTI != RTTI_AIRCRAFT || (CurrentMission != MISSION_ATTACK && MissionQueue != MISSION_ATTACK) || TarCom == NULL) {
 		Locomotion->Stop_Moving();
-		NavCom = NULL;
+		Set_Ref(this, NavCom, NULL);
 	}
 
 	/*
@@ -3939,7 +3944,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	if (Member == target && all) {
 		if (target != NULL) {
-			Member = Member->Member;
+			Set_Ref(this, Member, Member->Member);
 		}
 	}
 
@@ -3950,14 +3955,14 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
 	if (MegaTarget == target) {
 		MegaDestination = target != NULL && !ObjectTeardown::Is_Active() ? &Map[target->Center_Coord()] : NULL;
-		MegaTarget = NULL;
+		Set_Ref(this, MegaTarget, NULL);
 	}
 	if (MegaDestination == target) {
 		MegaDestination = NULL;
 	}
 
 	if (SuspendedNavCom == target) {
-		SuspendedNavCom = NULL;
+		Set_Ref(this, SuspendedNavCom, NULL);
 	}
 
 	/*
@@ -3967,7 +3972,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	if (NavCom == target) {
 		CellClass * cptr;
 		if (all || !target->Is_Techno() || (cptr = &Map[target->Center_Coord()], !cptr->Is_Sensed(House))) {
-			NavCom = NULL;
+			Set_Ref(this, NavCom, NULL);
 		}
 		//Restore_Mission();
 	}
@@ -3977,6 +3982,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	*/
 	for (index = 0; index < NavQueue.Count(); index++) {
 		if (NavQueue[index] == target) {
+			Referrer_Removed(this, NavQueue[index]);
 			NavQueue.Delete_Index(index);
 			index--;
 		}
@@ -3984,6 +3990,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	for (index = 0; index < RouteQueue.Count(); index++) {
 		if (RouteQueue[index] == target) {
+			Referrer_Removed(this, RouteQueue[index]);
 			RouteQueue.Delete_Index(index);
 			index--;
 		}
@@ -4274,6 +4281,7 @@ void FootClass::Handle_Navigation_List(void)
 		*/
 		if (target != NULL) {
 			Assign_Destination(target);
+			Referrer_Removed(this, NavQueue[0]);
 			NavQueue.Delete_Index(0);
 
 			/*
@@ -4281,6 +4289,7 @@ void FootClass::Handle_Navigation_List(void)
 			**	target value from the first part to the end of the queue.
 			*/
 			if (IsNavQueueLoop) {
+				Referrer_Added(this, target);
 				NavQueue.Add(target);
 			}
 		}
@@ -4323,6 +4332,7 @@ void FootClass::Queue_Navigation_List(AbstractClass * target)
 			if (count == 0) {
 				IsNavQueueLoop = false;
 			}
+			Referrer_Added(this, target);
 			NavQueue.Add(target);
 		}
 
@@ -4359,6 +4369,7 @@ void FootClass::Queue_Navigation_List(AbstractClass * target)
  *=============================================================================================*/
 void FootClass::Clear_Navigation_List(void)
 {
+	Referrers_Removed(this, NavQueue);
 	NavQueue.Clear();
 }
 

@@ -310,6 +310,8 @@ a default and returns it when the section or entry is missing.
 | `SaveStreamClass::Is_Steady()` | `savestream.h` | True in a snapshot. Leave out of a steady stream what follows the computer's clock or belongs to the player's view; never use it to change what a real save holds. |
 | `Object_CRC_List(names)` | `saveload.h` | The sync checksum of each object on its own, in the order of `Object_CRCs`, with each one's heap and place when asked. |
 | `DrawPureScope`, `DrawPure_Check_Is_On()`, `DrawPure_Set_Check(interval)` | `drawpure.h` | The draw purity check: a scope around a draw compares the game state before and after and logs a `DRAW_PURE` line for each value the draw changed ([PERF_REWORKS.md](PERF_REWORKS.md#rework-c-simulate-and-draw-in-parallel)). |
+| `SaveStreamClass::Visit_Pointers(visitor, context)` | `savestream.h` | Makes a saving stream hand every pointer to a game object to the visitor, with the `Serialize` call that named it, and write addresses in place of swizzle identities. Use it to list what an object points at or to compare two states of one object; never write such a stream to a file. |
+| `Set_Ref(holder, slot, value)`, `Referrer_Added`, `Referrer_Removed`, `Referrers_Removed(holder, list)`, `Referrer_Moved` | `referrers.h` | Store a pointer to a game object in a member the holder's `Detach` clears. Every such store in a unit, soldier, aircraft, building, bullet or animation goes through `Set_Ref`; a list member calls `Referrer_Added` and `Referrer_Removed` beside its own add and erase ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). |
 
 ## UI screens
 

@@ -1253,7 +1253,7 @@ bool InfantryClass::Transport_Arrival(void)
 			}
 			if (((BuildingClass *)techno)->Class->Absorbs_Infantry() && techno == Get_Cell_Ptr()->Cell_Building()) {
 				if (((BuildingClass *)techno)->Can_Absorb(this)) {
-					NavCom = NULL;
+					Set_Ref(this, NavCom, NULL);
 					ArchiveTarget = NULL;
 					((BuildingClass *)techno)->Absorb(this);
 				} else {
@@ -1266,7 +1266,7 @@ bool InfantryClass::Transport_Arrival(void)
 				Limbo();
 				Transmit_Message(RADIO_HELLO, techno);
 				techno->Cargo.Attach(this);
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 				return(true);
 			}
 		} else {
@@ -1317,9 +1317,9 @@ bool InfantryClass::Sabotage_Arrival(CellClass * cellptr)
 				building->IsC4Applied = true;
 				building->Clicked_As_Target((Rule->C4Delay * TICKS_PER_MINUTE) / 2);
 				building->CountDown = Rule->C4Delay * TICKS_PER_MINUTE;
-				building->WhomToRepay = this;
+				Set_Ref(building, building->WhomToRepay, this);
 			}
-			NavCom = NULL;
+			Set_Ref(this, NavCom, NULL);
 			Do_Uncloak();
 			Arm = Rearm_Delay(true);
 			// gamemd calls InfantryClass::Ignite (0x51D0D0) here; Scatter chooses the cell differently.
@@ -1526,7 +1526,7 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 
 					if (techno->RTTI == RTTI_BUILDING || (techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter())) {
 						// Remembered as the structure or transport to move next to and enter later (QueueUpToEnter in gamemd, 0x51AA40).
-						NearbyObject = techno;
+						Set_Ref(this, NearbyObject, techno);
 						ArchiveTarget = NULL;
 						target = NULL;
 					} else {
@@ -1553,6 +1553,7 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 	if (target != NULL && Class->IsJumpJet && Locomotion->Is_Moving()) {
 		ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 		if (clsid == ClassID_WalkLocomotion) {
+			Referrer_Added(this, target);
 			NavQueue.Add_Head(target);
 			target = Get_Target_Cell_Ptr();
 			if (target != NULL && ((CellClass *)target)->IsUnderBridge) {
@@ -4529,7 +4530,7 @@ void InfantryClass::Firing_AI(void)
 					**	stop and keep firing.
 					*/
 					if (TarCom == NavCom) {
-						NavCom = NULL;
+						Set_Ref(this, NavCom, NULL);
 						Path[0] = FACING_NONE;
 					}
 					break;

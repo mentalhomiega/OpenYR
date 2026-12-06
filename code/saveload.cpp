@@ -45,6 +45,7 @@
 #include "always.h"
 
 #include "saveload.h"
+#include "referrers.h"
 
 #include "_deploymentconfig.h"
 #include "_kamikaze.h"
@@ -245,8 +246,8 @@ bool Save_Object(SaveStreamClass & stream, IPersistent * persist)
 	stream.Serialize(length);
 	unsigned int const start = stream.Offset();
 
-	// A snapshot leaves the object as it found it.
-	bool result = persist->Save(stream, !stream.Is_Steady());
+	// A snapshot or a pointer inspection leaves the object as it found it.
+	bool result = persist->Save(stream, !stream.Is_Steady() && !stream.Is_Inspecting());
 	if (!result) {
 		return(false);
 	}
@@ -1239,6 +1240,7 @@ bool Load_Game(const char *file_name)
 	**	data loaded.
 	*/
 	Post_Load_Game();
+	Rebuild_Referrers();
 
 	// The next mission of a resumed campaign is played at the pair the save carries.
 	Session.CampaignDifficulty = Scen->Difficulty;

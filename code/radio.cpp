@@ -178,7 +178,7 @@ RadioMessageType RadioClass::Receive_Message(RadioClass * from, RadioMessageType
 		int const slot = RadioSlots::Find(Links, from);
 		if (slot != -1) {
 			BASECLASS::Receive_Message(from, message, param);
-			Links[slot] = NULL;
+			Set_Ref(this, Links[slot], NULL);
 			return(RADIO_ROGER);
 		}
 	}
@@ -192,7 +192,7 @@ RadioMessageType RadioClass::Receive_Message(RadioClass * from, RadioMessageType
 		if (from != NULL && ((TechnoClass *)from)->House->Is_Ally(this) && Is_Techno() && ((TechnoClass *)this)->House->Is_Ally(from)) {
 			int const slot = RadioSlots::Hello_Slot(Links, from);
 			if (slot != -1) {
-				Links[slot] = from;
+				Set_Ref(this, Links[slot], from);
 				return(RADIO_ROGER);
 			}
 		}
@@ -239,7 +239,11 @@ RadioMessageType RadioClass::Transmit_Message(RadioMessageType message, intptr_t
 	**	are transmitted.
 	*/
 	if (message == RADIO_OVER_OUT) {
-		RadioSlots::Release(Links, to);
+		for (RadioClass * & link : Links) {
+			if (link == to) {
+				Set_Ref(this, link, NULL);
+			}
+		}
 	}
 
 	/*
@@ -258,7 +262,7 @@ RadioMessageType RadioClass::Transmit_Message(RadioMessageType message, intptr_t
 			slot = 0;
 		}
 		if (to->Receive_Message(Dynamic_Cast<TechnoClass *>(this), message, param) == RADIO_ROGER) {
-			Links[slot] = to;
+			Set_Ref(this, Links[slot], to);
 			return(RADIO_ROGER);
 		}
 		return(RADIO_NEGATIVE);
@@ -334,7 +338,7 @@ void RadioClass::Detach(AbstractClass const * target, bool all)
 	if (all) {
 		for (RadioClass * & link : Links) {
 			if (link == target) {
-				link = NULL;
+				Set_Ref(this, link, NULL);
 			}
 		}
 	}

@@ -78,7 +78,7 @@ class AttachedEffectsClass
 		void AI(TechnoClass * owner);
 		void Limbo(TechnoClass * owner);
 		void Clear(void);
-		void Detach(AbstractClass const * target);
+		void Detach(TechnoClass const * owner, AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
 		void Compute_CRC(CRCEngine & crc) const;
 

@@ -1171,7 +1171,7 @@ void EventClass::Execute(void)
 					}
 				}
 				if (techno->NearbyObject != NULL) {
-					techno->NearbyObject = NULL;
+					Set_Ref(techno, techno->NearbyObject, NULL);
 				}
 				if (techno->Is_Foot()) {
 					//if (!formation) ((FootClass *)techno)->IsFormationMove = false;
@@ -1199,9 +1199,9 @@ void EventClass::Execute(void)
 
 				FootClass * foot = dynamic_cast<FootClass *>(techno); /// Note, not As_FootClass(), that uses Abstract to Foot, this is Techno to Foot
 				if (foot != NULL) {
-					foot->SuspendedNavCom = NULL;
+					Set_Ref(foot, foot->SuspendedNavCom, NULL);
 				}
-				techno->SuspendedTarCom = NULL;
+				Set_Ref(techno, techno->SuspendedTarCom, NULL);
 
 				/*
 				**	Guard area mode is handled with care. The specified target is actually
@@ -1261,6 +1261,7 @@ void EventClass::Execute(void)
 				}
 
 				if (techno->Is_Foot()) {
+					Referrers_Removed(techno, ((FootClass *)techno)->NavQueue);
 					((FootClass *)techno)->NavQueue.Clear();
 					((FootClass *)techno)->Clear_Navigation_List();
 					((FootClass *)techno)->CurrentPath = PATH_NONE;

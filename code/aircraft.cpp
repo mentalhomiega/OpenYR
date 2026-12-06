@@ -1940,11 +1940,11 @@ BuildingClass * AircraftClass::Find_Dock_Building(void)
 		if (Transmit_Message(RADIO_CAN_LOAD, DockNowHeadingTo) == RADIO_ROGER) {
 			return(DockNowHeadingTo);
 		}
-		DockNowHeadingTo = NULL;
+		Set_Ref(this, DockNowHeadingTo, NULL);
 	}
 
 	BuildingClass * building = Find_Docking_Bay(Class->Dock, false, true);
-	DockNowHeadingTo = building;
+	Set_Ref(this, DockNowHeadingTo, building);
 	return(building);
 }
 
@@ -3435,7 +3435,7 @@ int AircraftClass::Do_MISSION_ENTER(void)
 	**	aircraft has arrived.
 	*/
 	if (HeightAGL == 0 && Class->IsAirportBound && NavCom != NULL && NavCom != Get_Cell_Ptr()->Cell_Building()) {
-		DockNowHeadingTo = NavCom->RTTI == RTTI_BUILDING ? (BuildingClass *)NavCom : NULL;
+		Set_Ref(this, DockNowHeadingTo, NavCom->RTTI == RTTI_BUILDING ? (BuildingClass *)NavCom : NULL);
 		Transmit_Message(RADIO_OVER_OUT);
 		Assign_Mission(MISSION_MOVE);
 		if (Ready_To_Commence()) {
@@ -3448,7 +3448,7 @@ int AircraftClass::Do_MISSION_ENTER(void)
 	**	While airborne the aircraft follows the structure it has been ordered to enter.
 	*/
 	if (HeightAGL > 0 && NavCom != NULL && DockNowHeadingTo != NavCom && NavCom->RTTI == RTTI_BUILDING) {
-		DockNowHeadingTo = (BuildingClass *)NavCom;
+		Set_Ref(this, DockNowHeadingTo, (BuildingClass *)NavCom);
 	}
 
 	/*
@@ -4051,7 +4051,7 @@ void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
 						}
 
 						if (destination->Class->IsCanUnitRepair) {
-							NearbyObject = destination;
+							Set_Ref(this, NearbyObject, destination);
 							dest = NULL;
 						}
 
@@ -4433,7 +4433,7 @@ void AircraftClass::Detach(AbstractClass const * target, bool all)
 		Class = NULL;
 	}
 	if (DockNowHeadingTo == target) {
-		DockNowHeadingTo = NULL;
+		Set_Ref(this, DockNowHeadingTo, NULL);
 	}
 }
 

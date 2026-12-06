@@ -101,7 +101,7 @@ MissionType FootClass::Respond_Mega_Mission(MissionType mission, AbstractClass *
 		return(MISSION_MOVE);
 	}
 	if (target != NULL) {
-		MegaTarget = target;
+		Set_Ref(this, MegaTarget, target);
 		return(MISSION_ATTACK);
 	}
 	Clear_Mega_Mission();
@@ -123,7 +123,7 @@ void FootClass::Clear_Mega_Mission(void)
 {
 	MegaMission = MISSION_NONE;
 	MegaDestination = NULL;
-	MegaTarget = NULL;
+	Set_Ref(this, MegaTarget, NULL);
 	IsAttackMoveTargetTaken = false;
 }
 
@@ -199,7 +199,7 @@ bool FootClass::In_Auxiliary_Search_Range(AbstractClass * target) const
 void FootClass::Update_Attack_Move(void)
 {
 	if (Attack_Move_Drops_Target()) {
-		TarCom = NULL;
+		Set_Ref(this, TarCom, NULL);
 		IsAttackMoveTargetTaken = false;
 	}
 	if (Attack_Move_Follow()) {
@@ -215,9 +215,9 @@ void FootClass::Update_Attack_Move(void)
 		if (IsAttackMoveTargetTaken && In_Auxiliary_Search_Range(TarCom)) {
 			return;
 		}
-		TarCom = NULL;
+		Set_Ref(this, TarCom, NULL);
 		if (!Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE)) {
-			TarCom = MegaTarget;
+			Set_Ref(this, TarCom, MegaTarget);
 			return;
 		}
 	} else {
@@ -225,7 +225,7 @@ void FootClass::Update_Attack_Move(void)
 			if (holds || In_Auxiliary_Search_Range(TarCom)) {
 				return;
 			}
-			TarCom = NULL;
+			Set_Ref(this, TarCom, NULL);
 		}
 		if (!Target_And_Estimate_Damage(PositionCoord, THREAT_RANGE)) {
 			return;
@@ -346,8 +346,8 @@ void FootClass::Approach_Target_Stop_When_In_Range(bool in_range)
 {
 	if (in_range && IsActive && !IsInLimbo && Approach_Stops_When_In_Range() && Locomotion->Is_Really_Moving_Now()) {
 		Locomotion->Stop_Moving();
-		NavCom = NULL;
-		SuspendedNavCom = NULL;
+		Set_Ref(this, NavCom, NULL);
+		Set_Ref(this, SuspendedNavCom, NULL);
 	}
 }
 

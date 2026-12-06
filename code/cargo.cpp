@@ -113,9 +113,13 @@ void CargoClass::Attach_Group(FootClass * object)
 		}
 	}
 	if (o != NULL) {
-		o->Next = CargoHold;
+		for (ObjectClass * added = object; added != NULL; added = added->Next) {
+			Referrer_Added(Holder, added);
+		}
+		Set_Ref(o, o->Next, CargoHold);
 	} else {
-		object->Next = CargoHold;
+		Referrer_Added(Holder, object);
+		Set_Ref(object, object->Next, CargoHold);
 	}
 
 	/*
@@ -157,7 +161,8 @@ FootClass * CargoClass::Detach_Object(void)
 
 	if (unit != NULL) {
 		CargoHold = (FootClass *)(ObjectClass *)unit->Next;
-		unit->Next = 0;
+		Set_Ref(unit, unit->Next, 0);
+		Referrer_Removed(Holder, unit);
 		Quantity--;
 	}
 	return((FootClass *)unit);
@@ -208,9 +213,10 @@ void CargoClass::Attach(FootClass * object)
 	if (object == NULL) return;
 
 	object->Limbo();
-	object->Next = CargoHold;
+	Set_Ref(object, object->Next, CargoHold);
 	CargoHold = object;
 	Quantity++;
+	Referrer_Added(Holder, object);
 }
 
 
@@ -245,8 +251,9 @@ void CargoClass::Detach(FootClass * object)
 	if (object != NULL && CargoHold != NULL) {
 		if (CargoHold == object) {
 			CargoHold = (FootClass *)CargoHold->Next;
-			object->Next = NULL;
+			Set_Ref(object, object->Next, NULL);
 			Quantity--;
+			Referrer_Removed(Holder, object);
 		} else {
 			FootClass * o = CargoHold;
 			if (o->Next != NULL) {
@@ -254,9 +261,10 @@ void CargoClass::Detach(FootClass * object)
 					o = (FootClass*)o->Next;
 					if (o->Next == NULL) return;
 				}
-				o->Next = o->Next->Next;
-				object->Next = NULL;
+				Set_Ref(o, o->Next, o->Next->Next);
+				Set_Ref(object, object->Next, NULL);
 				Quantity--;
+				Referrer_Removed(Holder, object);
 			}
 		}
 	}

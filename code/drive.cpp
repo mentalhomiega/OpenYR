@@ -1235,7 +1235,7 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 				//LinkedTo->Mark(MARK_UP);
 
 				if (arrived) {
-					LinkedTo->NavCom = NULL;
+					Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 					LinkedTo->Path[0] = FACING_NONE;
 					if (LinkedTo->Mission == MISSION_MOVE && LinkedTo->Enter_Idle_Mode()) {
 						return(true);
@@ -2123,7 +2123,7 @@ bool DriveLocomotionClass::Abandon_Navigation(void)
 		return(false);
 	}
 
-	LinkedTo->NavCom = NULL;
+	Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 	return(LinkedTo->Enter_Idle_Mode());
 }
 

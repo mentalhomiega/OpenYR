@@ -157,7 +157,7 @@ void TeleportLocomotionClass::Move_To(Coord to)
 {
 	// An order given during a chronosphere warp, a hold or a chrono arrival is refused and the object's destination is dropped (0x71820F).
 	if (WarpPhase != TELEPORT_IDLE || IsArrival) {
-		LinkedTo->NavCom = NULL;
+		Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 		return;
 	}
 	// A soldier ordered to jump while it is being set down on the map moves everything off the cell it jumps to first (0x71816F).
