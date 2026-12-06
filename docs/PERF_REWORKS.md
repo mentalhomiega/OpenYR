@@ -225,9 +225,10 @@ save runs with the simulation thread stopped. The scene is not saved; a load fil
 - Selection and orders act on what the player sees, which is up to one game frame older than the simulation. Today
   the same holds between two draws of one frame.
 
-**Stage 1: the draw purity check.** `-DRAWPURECHECK=<interval>` on the command line, `OPENYR_DRAW_PURE_CHECK=<interval>`
-in the environment, or the autotest step `drawpurecheck <interval>` frames every draw (`GScreenClass::Render`), or every second one with 2 and so on, with two
-snapshots of the game state and compares them (`code/drawpure.cpp`). A snapshot is the save stream of the whole game
+**Stage 1: the draw purity check.** `-DRAWPURECHECK=<interval>` on the command line,
+`OPENYR_DRAW_PURE_CHECK=<interval>` in the environment, or the autotest step `drawpurecheck <interval>` frames every
+draw (`GScreenClass::Render`), or every second one with 2 and so on, with two snapshots of the game state and
+compares them (`code/drawpure.cpp`). A snapshot is the save stream of the whole game
 (`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the
 sync checksum of every object. The random generator is in the snapshot. A `DRAW_PURE` line names each object and
 value a draw changed, with the source line that saves the value. `tests/autotest/draw-purity.txt` runs the check in
@@ -261,10 +262,12 @@ Limits of the check:
 - It sees a value only if a save holds it or an object's sync checksum covers it. The cell drawers
   (`CellClass::Init_Drawer`), the voxel and shape caches and the click list (`Tactical::Add_To_Selectables`) are in
   neither, and drawing fills them.
-- It does not see logic reading the view. `DisplayClass::Map_Cell` reads `ShadowFrame`, and logic calls
-  `Get_Render_Rect` and `Register_Dirty_Area`; each such read must go before the thread of stage 4.
-- The values that left the save are still written by draws into objects the simulation owns. They are single flags
-  and whole members, and logic only sets them, but stage 2 must move them to the render items before stage 4.
+- It does not see logic reading the view. `DisplayClass::Uncover_Cell` and `Fog_Cell` read `ShadowFrame` and
+  `FogFrame`, and `BuildingClass::Limbo` calls `Get_Render_Rect` and `Register_Dirty_Area`; each such read must go
+  before the thread of stage 4.
+- The values that left the save are still written by draws into objects the simulation owns, and logic writes some
+  of them too: it sets the redraw flag and the shroud frames. Stage 2 must move them to the render items before
+  stage 4.
 
 Scenes checked with no `DRAW_PURE` line (2026-12-06):
 
