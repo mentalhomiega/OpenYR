@@ -42261,6 +42261,24 @@ Organic:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+OriginalGameFont:
+  key: OriginalGameFont
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: OriginalGameFont
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 OverParMessage:
   key: OverParMessage
   scopes:

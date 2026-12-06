@@ -2409,14 +2409,23 @@ static void Compare_Kept_Draw(ObjectClass const & object)
 }
 
 
-GpuDrawObjectScope::GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part)
+bool GpuDrawObjectScope::Wanted = false;
+
+
+// Whether the pass that begins checks or keeps object draws.
+static bool Pass_Wants_Scopes(void)
+{
+	return(DrawKey_Check_Is_On() || (_Render && (_KeptCheck != KEPT_CHECK_IDLE || (_KeptDraws && DrawKey_Pass_Repeats_Frame()))));
+}
+
+
+void GpuDrawObjectScope::Open(ObjectClass const & object, DrawKeyPart part)
 {
 	if (_Target == NULL || _ObjectOpen) {
 		return;
 	}
 	bool const checking = DrawKey_Check_Is_On();
-	bool const wanted = _KeptCheck != KEPT_CHECK_IDLE || (_KeptDraws && DrawKey_Pass_Repeats_Frame());
-	bool const keeping = !checking && wanted && _Render && Is_Kept_Kind(object, part);
+	bool const keeping = !checking && _Render && Is_Kept_Kind(object, part);
 	if (!checking && !keeping) {
 		return;
 	}
@@ -2442,10 +2451,11 @@ GpuDrawObjectScope::GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart p
 	_MaskJoinFloor = _List.MaskOps.size();
 	_ObjectOpen = true;
 	_ObjectKept = kept;
+	Opened = true;
 }
 
 
-GpuDrawObjectScope::~GpuDrawObjectScope(void)
+void GpuDrawObjectScope::Close(void)
 {
 	if (_ObjectOpen) {
 		_ObjectOpen = false;
@@ -2571,6 +2581,7 @@ void GpuDraw_Begin(Surface & target, Rect const & area, bool render)
 	_Target = &target;
 	_ObjectOpen = false;
 	DrawKey_Next_Pass();
+	GpuDrawObjectScope::Wanted = Pass_Wants_Scopes();
 	_Locks = 0;
 	_LockedBlits = 0;
 	_LockTraces.clear();
@@ -2592,6 +2603,7 @@ bool GpuDraw_End(void)
 	if (_Target == NULL) {
 		return(false);
 	}
+	GpuDrawObjectScope::Wanted = false;
 	Blit_Record_RLE = NULL;
 	Blit_Record_Bit = NULL;
 	Draw_Line_Record = NULL;

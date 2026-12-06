@@ -8331,6 +8331,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EnemyInfantryForcePrediction);
 	stream.Serialize(PowerSurplus);
 	stream.Serialize(SpawnWaypoint);
+	stream.Serialize(IsLowPowerAnnounced);
 }
 
 

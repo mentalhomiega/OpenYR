@@ -55,6 +55,14 @@ struct PlannedOrderClass
 	xTargetClass Target;
 	xTargetClass Destination;
 
+	template<typename S>
+	void Serialize(S & stream)
+	{
+		stream.Serialize(Mission);
+		stream.Serialize(Target);
+		stream.Serialize(Destination);
+	}
+
 	// The place the order sends the unit to, where the overlay draws its node: the destination, or else the target.
 	xTargetClass const & Place(void) const { return(Destination.Is_Valid() ? Destination : Target); }
 };
