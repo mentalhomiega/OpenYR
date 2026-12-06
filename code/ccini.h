@@ -107,6 +107,7 @@ class CCINIClass : public INIClass
 		int Load(Straw & file, bool withdigest, bool loadcomments, char const * source);
 		int Save(FileClass & file, bool withdigest) const;
 		int Save(Pipe & pipe, bool withdigest) const;
+		bool Save_Replacing(char const * path, bool withdigest) const;
 
 		using BASECLASS::Get_String;
 

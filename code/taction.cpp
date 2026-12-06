@@ -41,6 +41,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "taction.h"
 
@@ -521,13 +522,13 @@ void TActionClass::Read_INI(void)
 	Data.Value = 0;
 	Extra = 0;
 	Text[0] = '\0';
-	int action = atoi(strtok(NULL, ","));
+	int action = MapParse::Next_Int();
 	Action = TActionType(action);
 	if (action < TACTION_NONE || action >= TACTION_COUNT) {
 		DebugString("TAction: map uses action %d, which this engine does not know; it does nothing\n", action);
 		Action = TACTION_NONE;
 	}
-	ParamCodeType code = (ParamCodeType)atoi(strtok(NULL, ","));
+	ParamCodeType code = (ParamCodeType)MapParse::Next_Int();
 	char * text = strtok(NULL, ",");
 	if (text == NULL) {
 		text = const_cast<char *>("0");
@@ -552,7 +553,7 @@ void TActionClass::Read_INI(void)
 				Team = NULL;
 			} else {
 				if (strlen(text) < 3) {
-					Team = TeamTypes[val];
+					Team = MapParse::Index_Fits(val, TeamTypes.Count(), "team type") ? TeamTypes[val] : NULL;
 				} else {
 					Team = TeamTypeClass::Find_Or_Make(text);
 				}
@@ -564,7 +565,7 @@ void TActionClass::Read_INI(void)
 				Trigger = NULL;
 			} else {
 				if (strlen(text) < 3) {
-					Trigger = TriggerTypes[val];
+					Trigger = MapParse::Index_Fits(val, TriggerTypes.Count(), "trigger") ? TriggerTypes[val] : NULL;
 				} else {
 					Trigger = TriggerTypeClass::Find_Or_Make(text);
 				}
@@ -575,7 +576,7 @@ void TActionClass::Read_INI(void)
 				Tag = NULL;
 			} else {
 				if (strlen(text) < 3) {
-					Tag = TagTypes[val];
+					Tag = MapParse::Index_Fits(val, TagTypes.Count(), "tag") ? TagTypes[val] : NULL;
 				} else {
 					Tag = TagTypeClass::Find_Or_Make(text);
 				}
@@ -622,10 +623,10 @@ void TActionClass::Read_INI(void)
 			break;
 	}
 
-	TriggerRect.X = atoi(strtok(NULL, ","));
-	TriggerRect.Y = atoi(strtok(NULL, ","));
-	TriggerRect.Width = atoi(strtok(NULL, ","));
-	TriggerRect.Height = atoi(strtok(NULL, ","));
+	TriggerRect.X = MapParse::Next_Int();
+	TriggerRect.Y = MapParse::Next_Int();
+	TriggerRect.Width = MapParse::Next_Int();
+	TriggerRect.Height = MapParse::Next_Int();
 	char *temp = strtok(NULL, ",");
 	if (temp != NULL) {
 		if (code == PARAM_CODE_TEAM_AND_TIME) {

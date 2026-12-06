@@ -142,6 +142,7 @@
 #include "video.h"
 #include "bgfxbackend.h"
 #include "gamedirs.h"
+#include "loaddlg.h"
 #include "hexformat.h"
 #include "littleendian.h"
 #include "theme.h"
@@ -6348,6 +6349,40 @@ static void Fill_Storage(StepType const & step, char const * label, int divisor,
 }
 
 
+// Lists the saves the way the load dialog does, and logs each file name it holds.
+class SaveListProbe : public LoadOptionsClass
+{
+	public:
+		void List(void)
+		{
+			Gather_Files();
+			DebugString("AUTOTEST   longsave: %d saves listed\n", Files.Count());
+			for (int index = 0; index < Files.Count(); index++) {
+				DebugString("AUTOTEST   longsave: entry %s\n", Files[index]->Filename);
+			}
+			Clear_List();
+		}
+};
+
+
+// longsave <length>: copies the quick save to a file whose name is length characters, lists the saves as the load dialog
+// does and checks the main menu's save check, then deletes the copy. A name of 32 or more characters must be left
+// out or shown by its short name; it must not overflow the list.
+static void Longsave_Step(StepType const & step)
+{
+	int const length = std::max(1, step.Argument_Int());
+	std::string const source = Saved_Game_Name("QUICKSAVE.SAV");
+	std::string const copy = Saved_Game_Name((std::string(length, 'L') + ".SAV").c_str());
+	if (!CopyFileA(source.c_str(), copy.c_str(), FALSE)) {
+		DebugString("AUTOTEST   longsave: no quick save to copy\n");
+		return;
+	}
+	SaveListProbe().List();
+	DebugString("AUTOTEST   longsave: saves present %d\n", LoadOptionsClass().Files_Present() ? 1 : 0);
+	DeleteFileA(copy.c_str());
+}
+
+
 static void Load_Step(StepType const & step)
 {
 	Fill_Storage(step, "load", 1, 0);
@@ -10319,6 +10354,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cratesounds", Cratesounds_Step},
 		{"elite", Elite_Step},
 		{"load", Load_Step},
+		{"longsave", Longsave_Step},
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
 		{"candemolish", Candemolish_Step},

@@ -12,6 +12,7 @@
 #include "win.h"
 
 #include <stdint.h>
+#include <string>
 #include <vector>
 
 
@@ -82,6 +83,7 @@ class SwizzleManagerClass
 		void Here_I_Am(SwizzleIDType id, void * pointer);
 
 		void Resolve(void);
+		bool Try_Resolve(std::string & problem);
 		void Discard(void);
 
 		/*

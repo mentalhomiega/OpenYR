@@ -90,6 +90,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "aircraft.h"
 
@@ -4280,6 +4281,7 @@ void AircraftClass::Read_INI(CCINIClass const & ini)
 		char const * entry = ini.Get_Entry(INI_NAME, index);
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		HouseClass * inhousep = Placed_Object_House(strtok(buf, ","));
 		if (inhousep != NULL) {
@@ -4292,22 +4294,22 @@ void AircraftClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	Read the raw data.
 					*/
-					int strength = atoi(strtok(NULL, ","));
+					int strength = MapParse::Next_Int();
 
 					Cell cell;
 					Coord coord;
 					if (NewINIFormat >= 4) {
-						unsigned short x = atoi(strtok(NULL, ","));
-						unsigned short y = atoi(strtok(NULL, ","));
+						unsigned short x = MapParse::Next_Int();
+						unsigned short y = MapParse::Next_Int();
 						cell = Cell(x,y);
 					} else {
-						int c = atoi(strtok(NULL, ","));
+						int c = MapParse::Next_Int();
 						cell = Cell(c);
 					}
 
 					coord = cell;
 
-					Dir256 dir = (Dir256)atoi(strtok(NULL, ","));
+					Dir256 dir = (Dir256)MapParse::Next_Int();
 
 					MissionType mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
 

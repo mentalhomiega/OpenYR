@@ -45,6 +45,7 @@
 #include "campaign.h"
 #include "conquer.h"
 #include "data.h"
+#include "dbgprint.h"
 #include "gamedirs.h"
 #include "globals.h"
 #include "goptions.h"
@@ -704,11 +705,11 @@ bool LoadOptionsClass::Read_File(FileEntryClass * fdata, WIN32_FIND_DATAA * ff)
 	fdata->Scenario = savever.Get_Scenario_Number();
 	fdata->Num = savever.Get_Campaign_Number();
 	fdata->Type = (GameType)savever.Get_Game_Type();
-	strcpy(fdata->Filename, ff->cFileName);
-	strcpy(fdata->PlayerName, savever.Get_Player_House());
-	if (strlen(fdata->Filename) == 0) {
-		strcpy(fdata->Filename, ff->cAlternateFileName);
+	if (!fdata->Set_File_Name(*ff)) {
+		DebugString("Save game %s is not listed: its name is too long\n", ff->cFileName);
+		return(false);
 	}
+	snprintf(fdata->PlayerName, sizeof(fdata->PlayerName), "%s", savever.Get_Player_House());
 	fdata->DateTime.dwHighDateTime = ff->ftLastWriteTime.dwHighDateTime;
 	fdata->DateTime.dwLowDateTime = ff->ftLastWriteTime.dwLowDateTime;
 	return(true);

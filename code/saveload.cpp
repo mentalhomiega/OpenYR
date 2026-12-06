@@ -1159,7 +1159,11 @@ bool Load_Game(const char *file_name)
 	}
 
 	Load_Progress_Step("Preparing the battlefield...", SAVE_STEP_BATTLEFIELD);
-	Swizzler.Resolve();
+	std::string unresolved;
+	if (!Swizzler.Try_Resolve(unresolved)) {
+		DebugString("\t***** FAILED! (%s)\n", unresolved.c_str());
+		return(false);
+	}
 
 	/*
 	**	Fixup any expediency data that can be inferred from the physical
