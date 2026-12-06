@@ -165,7 +165,7 @@ class SaveStreamClass
 
 		// A steady stream holds a snapshot of the game state that is compared and never loaded. A class leaves out of
 		// it what follows the computer's clock and what belongs to the player's view (the map view, the radar, the
-		// credit readout), so two snapshots of one game state are the same bytes whatever was drawn in between.
+		// credit tab), so two snapshots of one game state are the same bytes whatever was drawn in between.
 		void Set_Steady(bool steady) {Steady = steady;}
 		bool Is_Steady(void) const {return(Steady);}
 
