@@ -44,6 +44,7 @@
 #include "scheme.h"
 #include "shapebtn.h"
 #include "shapeset.h"
+#include "simmath.h"
 #include "stimer.h"
 #include "techtype.h"
 #include "unittype.h"
@@ -912,7 +913,7 @@ void Dropship_Screen(void)
 				int previous_display = money_display;
 				double distance = (double)abs(money - (int)money_display);
 				double elapsed_time = (double)elapsed;
-				double step = std::min(std::sqrt(distance) * elapsed_time * 0.04, distance);
+				double step = std::min(Sim_Sqrt(distance) * elapsed_time * 0.04, distance);
 
 				int delta = (int)step;
 				if (money < (int)money_display) {

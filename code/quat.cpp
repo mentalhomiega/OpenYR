@@ -16,6 +16,7 @@
 #include "quat.h"
 
 #include "matrix3d.h"
+#include "simmath.h"
 
 #include <algorithm>
 
@@ -277,7 +278,7 @@ Quaternion Trackball(float x0, float y0, float x1, float y1, float size)
 	} else if (t < -1.0f) {
 		t = -1.0f;
 	}
-	phi = 2.0 * std::asin((double)t);
+	phi = 2.0 * Sim_Asin((double)t);
 
 	return(Axis_To_Quat(a, phi));
 }
@@ -302,8 +303,8 @@ Quaternion Axis_To_Quat(const Vector3 &a, float phi)
 	q.Y = tmp[1];
 	q.Z = tmp[2];
 
-	q.Scale(std::sin(phi / 2.0f));
-	q.W = std::cos(phi / 2.0f);
+	q.Scale(Sim_Sin(phi / 2.0f));
+	q.W = Sim_Cos(phi / 2.0f);
 
 	return(q);
 }
@@ -324,9 +325,9 @@ static float project_to_sphere(float r, float x, float y)
 
 	float d, t, z;
 
-	d = std::sqrt(x * x + y * y);
+	d = Sim_Sqrt(x * x + y * y);
 	if (d < r * (SQRT2 / 2.0f)) {
-		z = (float)std::sqrt(r * r - d * d);
+		z = (float)Sim_Sqrt(r * r - d * d);
 	} else {
 		t = r * (SQRT2 / 2.0f);
 		z = t * t / d;
@@ -375,10 +376,10 @@ Quaternion Slerp(const Quaternion &a, const Quaternion &b, float t)
 			// normal slerp!
 			// The epsilon test bounds cos_t away from one but not from just
 			// outside the domain, where acos would answer with a NaN.
-			theta = std::acos(std::clamp(cos_t, -1.0, 1.0));
-			sin_t = std::sin(theta);
-			beta = std::sin((1.0 - (double)t) * theta) / sin_t;
-			alpha = std::sin((double)t * theta) / sin_t;
+			theta = Sim_Acos(std::clamp(cos_t, -1.0, 1.0));
+			sin_t = Sim_Sin(theta);
+			beta = Sim_Sin((1.0 - (double)t) * theta) / sin_t;
+			alpha = Sim_Sin((double)t * theta) / sin_t;
 		} else {
 			// if q is very close to p, just linearly interpolate
 			// between the two.
@@ -391,8 +392,8 @@ Quaternion Slerp(const Quaternion &a, const Quaternion &b, float t)
 			res[i] = (beta * a[i]) + (alpha * b[i]);
 		}
 	} else {
-		beta = std::sin((1.0 - (double)t) * M_PI_2);
-		alpha = std::sin((double)t * M_PI_2);
+		beta = Sim_Sin((1.0 - (double)t) * M_PI_2);
+		alpha = Sim_Sin((double)t * M_PI_2);
 		/// Interpolate.
 		for (int i = 0; i < 4; i++) {
 			res[i] = (beta * a[i]) + (alpha * b[i]);
@@ -441,7 +442,7 @@ Quaternion Build_Quaternion(const Matrix3D& mat)
 
 	if (tr > 0.0) {
 
-		s = std::sqrt(tr + 1.0);
+		s = Sim_Sqrt(tr + 1.0);
 		q[3] = (s * 0.5);
 		s = 0.5 / s;
 
@@ -474,7 +475,7 @@ Quaternion Build_Quaternion(const Matrix3D& mat)
 		double dj = m[tab1[j]];
 		double dk = m[tab1[k]];
 
-		s = std::sqrt(di - (dj + dk) + 1.0);
+		s = Sim_Sqrt(di - (dj + dk) + 1.0);
 
 		q[i] = (s * 0.5);
 		s = 0.5 / s;

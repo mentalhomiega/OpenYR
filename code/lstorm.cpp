@@ -46,6 +46,7 @@
 #include "techno.h"
 #include "voc.h"
 #include <cmath>
+#include "simmath.h"
 #include "vox.h"
 
 
@@ -458,7 +459,7 @@ Cell LightningStormClass::Rod_Target(Cell const & cell)
 		Cell const at = building->Center_Coord().As_Cell();
 		double const dx = at.X - cell.X;
 		double const dy = at.Y - cell.Y;
-		double const distance = std::sqrt(dx * dx + dy * dy);
+		double const distance = Sim_Sqrt(dx * dx + dy * dy);
 		if (distance <= nearest && (!found || distance < nearest)) {
 			nearest = distance;
 			best = at;

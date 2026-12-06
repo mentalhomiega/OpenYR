@@ -128,6 +128,7 @@
 #include "savestream.h"
 #include "session.h"
 #include "shapeset.h"
+#include "simmath.h"
 #include "swizzle.h"
 #include "tactical.h"
 #include "tag.h"
@@ -2941,7 +2942,7 @@ static bool Render_Blends(Coord const & delta, double & back)
 /// </summary>
 void ObjectClass::Render_Sub_Offset(float & x, float & y) const
 {
-	static double const z_pixels = std::sin(DEG_TO_RAD(60)) * ISO_TILE_PIXEL_W / CELL_LEPTON_DIAG;
+	static double const z_pixels = Sim_Sin(DEG_TO_RAD(60)) * ISO_TILE_PIXEL_W / CELL_LEPTON_DIAG;
 
 	Coord const current = Render_Coord();
 	Point2D whole = TacticalMap->Coord_To_Pixel_Absolute(current);

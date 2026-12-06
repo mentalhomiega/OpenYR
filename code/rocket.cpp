@@ -28,6 +28,7 @@
 #include "map.h"
 #include "rules.h"
 #include "savestream.h"
+#include "simmath.h"
 #include "veteran.h"
 #include "weapon.h"
 
@@ -183,7 +184,7 @@ bool RocketLocomotionClass::Process(void)
 	AircraftTypeClass const * type = (AircraftTypeClass const *)LinkedTo->TClass;
 	double const maxspeed = std::max(1, (int)LinkedTo->TClass->MaxSpeed);
 	Coord const position = LinkedTo->Get_Coord();
-	double const horizontal = std::hypot(double(DestinationCoord.X - position.X), double(DestinationCoord.Y - position.Y));
+	double const horizontal = Sim_Hypot(double(DestinationCoord.X - position.X), double(DestinationCoord.Y - position.Y));
 	double const below = double(DestinationCoord.Z - position.Z);
 
 	switch (MissionState) {
@@ -238,7 +239,7 @@ bool RocketLocomotionClass::Process(void)
 					return(false);
 				}
 				double const ratio = horizontal / double(ApogeeDistance);
-				double const angle = horizontal > 0.0 ? std::atan(below / horizontal) : -M_PI_2;
+				double const angle = horizontal > 0.0 ? Sim_Atan(below / horizontal) : -M_PI_2;
 				CurrentPitch = float(angle * (1.0 - ratio) + rocket.PitchFinal * ratio * M_PI_2);
 			}
 			if (horizontal > 0.0) {
@@ -252,7 +253,7 @@ bool RocketLocomotionClass::Process(void)
 			if (Is_Impact_Due()) {
 				return(false);
 			}
-			double const desired = horizontal > 0.0 ? std::atan(below / horizontal) : -M_PI_2;
+			double const desired = horizontal > 0.0 ? Sim_Atan(below / horizontal) : -M_PI_2;
 			double const turn = desired - CurrentPitch;
 			if (std::abs(turn) <= rocket.TurnRate) {
 				CurrentPitch = float(desired);
@@ -315,8 +316,8 @@ void RocketLocomotionClass::Move_Along(void)
 	Coord const position = LinkedTo->Get_Coord();
 	double const dx = double(DestinationCoord.X - position.X);
 	double const dy = double(DestinationCoord.Y - position.Y);
-	double const horizontal = std::hypot(dx, dy);
-	double const across = std::cos(CurrentPitch) * CurrentSpeed;
+	double const horizontal = Sim_Hypot(dx, dy);
+	double const across = Sim_Cos(CurrentPitch) * CurrentSpeed;
 
 	Coord coord = position;
 	if (horizontal > 0.0) {
@@ -324,7 +325,7 @@ void RocketLocomotionClass::Move_Along(void)
 		coord.X += int(dx / horizontal * step);
 		coord.Y += int(dy / horizontal * step);
 	}
-	coord.Z += int(std::sin(CurrentPitch) * CurrentSpeed);
+	coord.Z += int(Sim_Sin(CurrentPitch) * CurrentSpeed);
 
 	if (Map.In_Radar(coord.As_Cell())) {
 		LinkedTo->Mark(MARK_UP);

@@ -14,6 +14,7 @@
 #include <cmath>
 
 #include "gmmath.h"
+#include "simmath.h"
 
 
 template <typename T>
@@ -40,8 +41,8 @@ class TVelocity2D
 		{
 			Nonzero_Check();
 			T horizontal_speed = Speed();
-			X = horizontal_speed * std::cos(yaw.As_Radian());
-			Y = -horizontal_speed * std::sin(yaw.As_Radian());
+			X = horizontal_speed * Sim_Cos(yaw.As_Radian());
+			Y = -horizontal_speed * Sim_Sin(yaw.As_Radian());
 		}
 
 		/*
@@ -126,12 +127,12 @@ class TVelocity3D : public TVelocity2D<T>
 			double current_pitch = Get_Pitch().As_Radian();
 			T speed = Speed();
 			if (current_pitch != 0) {
-				X /= std::cos(current_pitch);
-				Y /= std::cos(current_pitch);
+				X /= Sim_Cos(current_pitch);
+				Y /= Sim_Cos(current_pitch);
 			}
-			X *= std::cos(pitch.As_Radian());
-			Y *= std::cos(pitch.As_Radian());
-			Z = speed * std::sin(pitch.As_Radian());
+			X *= Sim_Cos(pitch.As_Radian());
+			Y *= Sim_Cos(pitch.As_Radian());
+			Z = speed * Sim_Sin(pitch.As_Radian());
 		}
 
 		/*
@@ -205,9 +206,9 @@ template <typename T>
 TVelocity3D<T>::TVelocity3D(Dir256 pitch, Dir256 yaw, T magnitude)
 	: BASECLASS(
 		TVelocity2D<T>(
-			std::cos(DirType(pitch).As_Radian()) * std::cos(DirType(yaw).As_Radian()) * magnitude,
-			std::cos(DirType(pitch).As_Radian()) * std::sin(DirType(yaw).As_Radian()) * magnitude)),
-		Z(std::sin(DirType(pitch).As_Radian()) * magnitude)
+			Sim_Cos(DirType(pitch).As_Radian()) * Sim_Cos(DirType(yaw).As_Radian()) * magnitude,
+			Sim_Cos(DirType(pitch).As_Radian()) * Sim_Sin(DirType(yaw).As_Radian()) * magnitude)),
+		Z(Sim_Sin(DirType(pitch).As_Radian()) * magnitude)
 {
 }
 
@@ -220,9 +221,9 @@ template <typename T>
 TVelocity3D<T>::TVelocity3D(DirType const & yaw, DirType const & pitch, T magnitude)
 	: BASECLASS(
 		TVelocity2D<T>(
-			std::cos(yaw.As_Radian()) * std::cos(pitch.As_Radian()) * magnitude,
-			std::sin(yaw.As_Radian()) * std::cos(pitch.As_Radian()) * magnitude)),
-		Z(std::sin(pitch.As_Radian()) * magnitude)
+			Sim_Cos(yaw.As_Radian()) * Sim_Cos(pitch.As_Radian()) * magnitude,
+			Sim_Sin(yaw.As_Radian()) * Sim_Cos(pitch.As_Radian()) * magnitude)),
+		Z(Sim_Sin(pitch.As_Radian()) * magnitude)
 {
 }
 
@@ -235,7 +236,7 @@ TVelocity3D<T>::TVelocity3D(DirType const & yaw, DirType const & pitch, T magnit
 template <typename T>
 TVelocity3D<T>::TVelocity3D(double angle, T magnitude)
 {
-	X = magnitude * std::cos(angle);
-	Y = -(magnitude * std::sin(angle));
+	X = magnitude * Sim_Cos(angle);
+	Y = -(magnitude * Sim_Sin(angle));
 	Z = 0;
 }

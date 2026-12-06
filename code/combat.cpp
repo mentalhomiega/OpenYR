@@ -502,7 +502,7 @@ static void Explode_Barrel(Coord const & coord, CellClass * cellptr, int strengt
 		for (int f = 0; f < ARRAY_SIZE(_part_facings); f++) {
 			Coord adjacent = Adjacent_Coord_With_Height(coord, _part_facings[f]);
 			if (Map[adjacent].Overlay != OVERLAY_NONE && OverlayTypes[Map[adjacent].Overlay]->IsExplosive) {
-				new AnimClass(AnimTypes[AnimTypeClass::From_Name("FIRE3")], adjacent, Random_Pick(1, 3) + 3);
+				Spawn_Named_Anim("FIRE3", adjacent, Random_Pick(1, 3) + 3);
 			}
 		}
 	}

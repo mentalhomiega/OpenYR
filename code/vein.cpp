@@ -48,6 +48,8 @@
 #include "vector.h"
 
 #include "ramp.hh"
+#include "simmath.h"
+#include "typelookup.h"
 
 #include <cstdio>
 #include <optional>
@@ -308,11 +310,14 @@ void VeinholeMonsterClass::AI(void)
 		if (Control.Fetch_Stage() >= 0 && _state_to_mouth_frame[CurrentState][Control.Fetch_Stage()] == 11) {
 			if (!IsToPuffGas) {
 				Coord coord = Coord(CellID, Map.Get_Height_GL(CellID) + 400);
-				ParticleClass * particle = GasSystem->Spawn_Particle(ParticleTypes[ParticleTypeClass::From_Name("GasCloudM1")], coord);
-				particle->GasDrift.Z = 12;
-				double angle = Random_Double(0.0, 1.0) * DEG_TO_RAD(360);
-				particle->GasDrift.X = std::cos(angle) * 8;
-				particle->GasDrift.Y = std::sin(angle) * 8;
+				ParticleTypeClass * cloud = Find_Type<ParticleTypeClass>(ParticleTypes, "GasCloudM1");
+				if (GasSystem != NULL && cloud != NULL) {
+					ParticleClass * particle = GasSystem->Spawn_Particle(cloud, coord);
+					particle->GasDrift.Z = 12;
+					double angle = Random_Double(0.0, 1.0) * DEG_TO_RAD(360);
+					particle->GasDrift.X = Sim_Cos(angle) * 8;
+					particle->GasDrift.Y = Sim_Sin(angle) * 8;
+				}
 				IsToPuffGas = true;
 			}
 		} else {

@@ -26,6 +26,7 @@
 #include "radbeam.h"
 #include "_rules.h"
 #include "rules.h"
+#include "simmath.h"
 #include "voc.h"
 #include "weapon.h"
 
@@ -124,7 +125,7 @@ int Tower_Distance(BuildingClass const * a, BuildingClass const * b)
 	double const dx = (double)(a->PositionCoord.X - b->PositionCoord.X);
 	double const dy = (double)(a->PositionCoord.Y - b->PositionCoord.Y);
 	double const dz = (double)(a->PositionCoord.Z - b->PositionCoord.Z);
-	return((int)std::sqrt(dx * dx + dy * dy + dz * dz));
+	return((int)Sim_Sqrt(dx * dx + dy * dy + dz * dz));
 }
 
 

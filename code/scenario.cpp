@@ -206,6 +206,7 @@
 #include "radsite.h"
 #include "rawfile.h"
 #include "rulescheck.h"
+#include "typelookup.h"
 
 #include <algorithm>
 #include <optional>
@@ -1153,7 +1154,10 @@ void Fill_In_Data(void)
 	Map.Set_WasUnderBridge_Flags();
 
 	if (GasSystem == NULL) {
-		GasSystem = new ParticleSystemClass(ParticleSystemTypes[ParticleSystemTypeClass::From_Name("GasCloudSys")], Cell(10, 10));
+		ParticleSystemTypeClass * gas_type = Find_Type<ParticleSystemTypeClass>(ParticleSystemTypes, "GasCloudSys");
+		if (gas_type != NULL) {
+			GasSystem = new ParticleSystemClass(gas_type, Cell(10, 10));
+		}
 	}
 
 	// One ore cell in OreTwinkleChance gets a sparkle that plays for the rest of the game.
@@ -2979,13 +2983,14 @@ void Assign_Houses(void)
 		}
 	}
 
-	HouseClass * neutral_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Neutral")]);
-	neutral_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", NUM_INTENSITY_LEVELS);
-	neutral_house->Initialize_Radar_Color();
-
-	HouseClass * special_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Special")]);
-	special_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", NUM_INTENSITY_LEVELS);
-	special_house->Initialize_Radar_Color();
+	for (char const * name : {"Neutral", "Special"}) {
+		HouseTypeClass * type = Find_Type<HouseTypeClass>(HouseTypes, name);
+		if (type != NULL) {
+			HouseClass * house = new HouseClass(type);
+			house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", NUM_INTENSITY_LEVELS);
+			house->Initialize_Radar_Color();
+		}
+	}
 }
 
 

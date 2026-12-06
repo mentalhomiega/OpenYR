@@ -113,6 +113,8 @@
 #include "infantry.h"
 #include "infatype.h"
 #include "side.h"
+#include "simmath.h"
+#include "typelookup.h"
 
 #include <algorithm>
 #include <cmath>
@@ -463,11 +465,11 @@ void Shorten_Attached_Anims(ObjectClass * obj)
 /// <returns>The new animation, or NULL when no animation type has that name. Nothing is created then.</returns>
 AnimClass * Spawn_Named_Anim(char const * name, Coord const & coord, int timedelay, int zadjust, ShapeFlags_Type flags)
 {
-	AnimType const anim = AnimTypeClass::From_Name(name);
-	if (anim == ANIM_NONE) {
+	AnimTypeClass const * type = Find_Type<AnimTypeClass>(AnimTypes, name);
+	if (type == NULL) {
 		return(NULL);
 	}
-	return(new AnimClass(AnimTypes[anim], coord, timedelay, 1, flags, zadjust));
+	return(new AnimClass(type, coord, timedelay, 1, flags, zadjust));
 }
 
 
@@ -836,7 +838,7 @@ static bool Psychic_Warning_Seen(CellClass const & cell, HouseClass const * owne
 		double const dx = center.X - target.X;
 		double const dy = center.Y - target.Y;
 		double const dz = center.Z - target.Z;
-		int const distance = (int)std::sqrt(dx * dx + dy * dy + dz * dz);
+		int const distance = (int)Sim_Sqrt(dx * dx + dy * dy + dz * dz);
 		if (distance <= detector->Class->PsychicDetectionRadius * CELL_LEPTON_W) {
 			return(true);
 		}

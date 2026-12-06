@@ -153,6 +153,7 @@ add_subdirectory(zshapewindow)
 add_subdirectory(priorityqueue)
 add_subdirectory(gmmath)
 add_subdirectory(simmath)
+add_subdirectory(typelookup)
 add_subdirectory(save)
 add_subdirectory(saverevision)
 add_subdirectory(png)
@@ -203,4 +204,11 @@ endif()
 add_test(NAME toolkitheaders
     COMMAND "${CMAKE_COMMAND}" -DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P "${CMAKE_SOURCE_DIR}/cmake/CheckToolkitHeaders.cmake"
+)
+
+# Simulation code calls maths only through the Sim_ functions in code/simmath.h. The script reads
+# the sources directly and lists the draw-only files it skips.
+add_test(NAME simmathlint
+    COMMAND "${CMAKE_COMMAND}" -DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+        -P "${CMAKE_SOURCE_DIR}/cmake/CheckSimMath.cmake"
 )

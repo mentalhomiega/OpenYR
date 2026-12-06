@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "gmmath.h"
+#include "simmath.h"
 
 #include <array>
 #include <cmath>
@@ -167,7 +168,7 @@ double Asin_Formula(double x)
 	if (magnitude <= 0.5) {
 		result = Asin_Series(magnitude);
 	} else {
-		result = HALF_PI_DOUBLE - 2.0 * Asin_Series(std::sqrt((1.0 - magnitude) / 2.0));
+		result = HALF_PI_DOUBLE - 2.0 * Asin_Series(Sim_Sqrt((1.0 - magnitude) / 2.0));
 	}
 	return x < 0.0 ? -result : result;
 }
@@ -283,7 +284,7 @@ std::array<float, ATAN_TABLE_SIZE> const & Atan_Table(void)
 		std::array<float, ATAN_TABLE_SIZE> built{};
 		float argument = 0.0f;
 		for (int index = 0; index < ATAN_TABLE_SIZE; index++) {
-			built[index] = Truncate_To_Single(std::atan(double(argument)));
+			built[index] = Truncate_To_Single(Sim_Atan(double(argument)));
 			argument = Truncate_To_Single(double(argument) + double(ATAN_STEP));
 		}
 		return built;

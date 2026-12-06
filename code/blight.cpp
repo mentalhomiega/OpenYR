@@ -27,6 +27,7 @@
 #include "ovrlight.h"
 #include "rules.h"
 #include "savestream.h"
+#include "simmath.h"
 #include "sun.h"
 #include "tactical.h"
 #include "techno.h"
@@ -125,7 +126,7 @@ void BuildingLightClass::Draw_It(Point2D const & point, Rect const & cliprect) c
 	int detection = Detection_Radius();
 
 	if (distance >= detection) {
-		double angle = std::asin((double)detection / (double)distance);
+		double angle = Sim_Asin((double)detection / (double)distance);
 
 		Matrix3D mat;
 		mat.Make_Identity();

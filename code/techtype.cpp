@@ -54,6 +54,7 @@
 #include "weapon.h"
 
 #include "pip.hh"
+#include "simmath.h"
 #include "voc.hh"
 
 #include <algorithm>
@@ -3387,7 +3388,7 @@ Coord TechnoTypeClass::Particle_System_Offset(void) const
 
 	Vector3 const pixel = TacticalMap->CoordToPixelMatrix * Vector3((float)DamageSmokeOffset.X, (float)DamageSmokeOffset.Y, 0.0f);
 	int const z = DamageSmokeOffset.Z;
-	int const lift = (int)std::sqrt(2.0 * (10.0 * z) * (10.0 * z));
+	int const lift = (int)Sim_Sqrt(2.0 * (10.0 * z) * (10.0 * z));
 	return(Coord((int)pixel.X - 10 * z, (int)pixel.Y - 10 * z, z >= 0 ? -lift : lift));
 }
 
