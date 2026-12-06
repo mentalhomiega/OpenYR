@@ -1,0 +1,26 @@
+; A cell where the building being placed cannot go carries a white cross, so a blocked spot differs from a valid one by shape
+; and not only by red against green. A power plant (2x2) is carried over the power plant standing at 56,40 (every cell blocked),
+; then over open ground at 52,36 (every cell valid). The pictures are placement-cross-blocked.tga and placement-cross-valid.tga.
+; windowdark C1 measures the blocked cursor with the cross; the cursor is then carried back and the overlay sets
+; [AudioVisual] BlockedPlacementCross=no, and C2 measures the same place without the cross (placement-cross-forced-off.tga).
+; Expected: "AUTOTEST placement" lists the cursor on 56,40 and 52,36 with 4 cells marked; the mean of C1 is above the mean of C2
+; (the white lines), and the picture of the valid cursor has no lines.
+; Run: scripts/run_autotest.ps1 -Build agent26 -Script src-agent26/tests/autotest/placement-blocked-cross.txt -Country 8 -Width 1920 -Height 1080 -Seconds 120 -Filter "AUTOTEST placement|AUTOTEST windowdark|Exception"
+20 command CenterBase
+30 own GACNST 50 30
+31 own GAPOWR 56 40
+40 produce GAPOWR
+50 view 54 38
+600 cameopress GAPOWR left
+610 windowcell move 56 40
+620 placement
+625 windowshot placement-cross-blocked
+626 windowdark C1 900 460 120 80
+630 windowcell move 52 36
+640 placement
+645 windowshot placement-cross-valid
+650 windowcell move 56 40
+655 rules placement-blocked-cross-off.ini
+660 windowshot placement-cross-forced-off
+661 windowdark C2 900 460 120 80
+680 quit

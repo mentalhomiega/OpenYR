@@ -12,6 +12,7 @@
 #include "bitfont.h"
 
 #include "convert.h"
+#include "emissive_surface.h"
 #include "gpudraw.h"
 #include "surface.h"
 #include "utf8.h"
@@ -178,9 +179,11 @@ Point2D BitFontClass::Print(char const * string, Surface & surface, Rect const &
 			continue;
 		}
 
-		if (remap[0] != 0) {
-			Rect crect = Intersect(Rect(xpos, ypos, glyph[0] + XSpacing, Get_Height()), cliprect);
-			if (crect.Is_Valid()) {
+		// Text is drawn over the picture, so the emissive mask under the character goes to zero.
+		Rect const crect = Intersect(Rect(xpos, ypos, glyph[0] + XSpacing, Get_Height()), cliprect);
+		if (crect.Is_Valid()) {
+			Planes_After_Fill(surface, crect);
+			if (remap[0] != 0) {
 				surface.Fill_Rect(crect, converter.Convert_Pixel(remap[0]));
 			}
 		}

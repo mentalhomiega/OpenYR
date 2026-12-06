@@ -82,6 +82,10 @@
 
 #include "foot.h"
 
+#include "mapparse.h"
+#include "tag.h"
+#include "tagtype.h"
+
 #include "_astar.h"
 #include "_bench.h"
 #include "_convert.h"
@@ -3945,7 +3949,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
 	if (MegaTarget == target) {
-		MegaDestination = target != NULL ? &Map[target->Center_Coord()] : NULL;
+		MegaDestination = target != NULL && !ObjectTeardown::Is_Active() ? &Map[target->Center_Coord()] : NULL;
 		MegaTarget = NULL;
 	}
 	if (MegaDestination == target) {
@@ -5042,6 +5046,22 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsToEnterBioReactor);
 	stream.Serialize(IsToEnterBattleBunker);
 	stream.Serialize(IsToGarrisonStructure);
+	stream.Serialize(PlannedOrders);
+	stream.Serialize(PlannedLeg);
+	stream.Serialize(IsPlanRunning);
+	stream.Serialize(IsPlanAdvanceDeferred);
+	stream.Serialize(PlannedRunningOrder);
+	stream.Serialize(HasPlannedRunningOrder);
+	stream.Serialize(PlannedLoopLead);
+	stream.Serialize(IsPlannedRunningInLoop);
+	// IsAdvancingPlan -- set and cleared inside Advance_Planned_Order, so it is false whenever a save is made.
+	// IsLocomotorProcessing -- true only while the locomotor's Process runs.
+	// IsPiggybackEndPending -- set and consumed within one Process call.
+	// MoveSoundHandle -- sound state; a loaded object starts its move sound again.
+	// IsMoveSoundPlaying
+	// MoveSoundDelay
+	// MoveSoundVoc
+	// SensorRadius -- rebuilt by Restore_Sensor_Radii once the types are resolved.
 }
 
 
@@ -6356,4 +6376,54 @@ void FootClass::Update_Sensors(bool lift)
 	SensorCell = now;
 	SensorHouse = now == CELL_NONE ? NULL : House;
 	SensorRadius = radius;
+}
+
+
+/***********************************************************************************************
+ * Read_Placed_Foot_Fields -- Reads the common fields of a unit or aircraft line of a map.      *
+ *                                                                                             *
+ *    The line is under way in strtok, past the house and type name. A short line gives zero   *
+ *    and a map report instead of ending the game.                                             *
+ *                                                                                             *
+ * INPUT:   foot     -- The object just made for the line.                                     *
+ *          strength -- Receives the strength out of 256.                                      *
+ *          coord    -- Receives the cell, as a coordinate.                                    *
+ *          dir      -- Receives the facing.                                                   *
+ *          mission  -- Receives the mission.                                                  *
+ *=============================================================================================*/
+void Read_Placed_Foot_Fields(FootClass * foot, int & strength, Coord & coord, Dir256 & dir, MissionType & mission)
+{
+	strength = MapParse::Next_Int();
+
+	Cell cell;
+	if (NewINIFormat >= 4) {
+		unsigned short x = MapParse::Next_Int();
+		unsigned short y = MapParse::Next_Int();
+		cell = Cell(x,y);
+	} else {
+		int c = MapParse::Next_Int();
+		cell = Cell(c);
+	}
+	coord = cell;
+
+	dir = (Dir256)MapParse::Next_Int();
+	mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
+
+	TagTypeClass * tp = TagTypeClass::From_Name(strtok(NULL,","));
+	if (tp != NULL) {
+		TagClass * tt = Find_Or_Make(tp);
+		if (tt != NULL) {
+			foot->Attach_Tag(tt);
+		}
+	}
+
+	char * token = strtok(NULL, ",");
+	if (token != NULL) {
+		foot->Veterancy.From_Integer(atoi(token));
+	}
+
+	token = strtok(NULL, ",");
+	if (token != NULL) {
+		foot->Group = atoi(token);
+	}
 }

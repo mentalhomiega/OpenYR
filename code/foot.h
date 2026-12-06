@@ -55,6 +55,14 @@ struct PlannedOrderClass
 	xTargetClass Target;
 	xTargetClass Destination;
 
+	template<typename S>
+	void Serialize(S & stream)
+	{
+		stream.Serialize(Mission);
+		stream.Serialize(Target);
+		stream.Serialize(Destination);
+	}
+
 	// The place the order sends the unit to, where the overlay draws its node: the destination, or else the target.
 	xTargetClass const & Place(void) const { return(Destination.Is_Valid() ? Destination : Target); }
 };
@@ -769,6 +777,10 @@ inline FootClass const * AbstractClass::As_FootClass(void) const
 
 
 extern DynamicVectorClass<FootClass *> Feet;
+
+// Reads the fields a placed unit or aircraft line starts with, after its house and type name:
+// strength, cell, facing, mission, tag, veterancy and group. The caller reads what follows.
+void Read_Placed_Foot_Fields(FootClass * foot, int & strength, Coord & coord, Dir256 & dir, MissionType & mission);
 
 // Starts the planned orders of every unit of the house (the PLAN_COMMIT event).
 void Planned_Orders_Commit(HouseClass const * house);

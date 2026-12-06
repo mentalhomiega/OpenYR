@@ -27,11 +27,18 @@
 #include <type_traits>
 #include <vector>
 #include <vs_debugdraw_fill_texture.bin.h>
+#include "shaders/fs_uimask.bin.h"
 
 
 static const bgfx::EmbeddedShader _EmbeddedShaders[] = {
 	BGFX_EMBEDDED_SHADER(vs_debugdraw_fill_texture),
 	BGFX_EMBEDDED_SHADER(fs_debugdraw_fill_texture),
+	BGFX_EMBEDDED_SHADER_END()
+};
+
+// The program that zeroes the emissive mask under the overlay, so an HDR highlight cannot glow through a menu.
+static const bgfx::EmbeddedShader _MaskShaders[] = {
+	BGFX_EMBEDDED_SHADER_D3D11(fs_uimask),
 	BGFX_EMBEDDED_SHADER_END()
 };
 
@@ -86,6 +93,9 @@ static bgfx::TextureHandle Texture_Handle(Rml::TextureHandle handle)
 UIRmlBgfxRenderClass::UIRmlBgfxRenderClass(void) :
 	IsReady(false),
 	Program(bgfx::kInvalidHandle),
+	MaskProgram(bgfx::kInvalidHandle),
+	UiMaskReady(false),
+	DevMaskReady(false),
 	Sampler(bgfx::kInvalidHandle),
 	WhiteTexture(bgfx::kInvalidHandle),
 	ClearVertices(bgfx::kInvalidHandle),
@@ -159,6 +169,8 @@ bool UIRmlBgfxRenderClass::Init(void)
 	}
 
 	Program = program.idx;
+	// Only Direct3D 11 has the program, and it is the only renderer with HDR output, so the others need no mask draw.
+	MaskProgram = Create_Embedded_Program(_EmbeddedShaders, "vs_debugdraw_fill_texture", _MaskShaders, "fs_uimask").idx;
 	Sampler = sampler.idx;
 	WhiteTexture = whitetexture.idx;
 	ClearVertices = clearvertices.idx;
@@ -184,9 +196,11 @@ void UIRmlBgfxRenderClass::Shutdown(void)
 	bgfx::TextureHandle whitetexture = { WhiteTexture };
 	bgfx::UniformHandle sampler = { Sampler };
 	bgfx::ProgramHandle program = { Program };
+	bgfx::ProgramHandle maskprogram = { MaskProgram };
 	bgfx::VertexBufferHandle clearvertices = { ClearVertices };
 	bgfx::IndexBufferHandle clearindices = { ClearIndices };
 
+	Release_Handle(maskprogram);
 	bgfx::destroy(clearindices);
 	bgfx::destroy(clearvertices);
 	bgfx::destroy(whitetexture);
@@ -198,6 +212,9 @@ void UIRmlBgfxRenderClass::Shutdown(void)
 	WhiteTexture = bgfx::kInvalidHandle;
 	Sampler = bgfx::kInvalidHandle;
 	Program = bgfx::kInvalidHandle;
+	MaskProgram = bgfx::kInvalidHandle;
+	UiMaskReady = false;
+	DevMaskReady = false;
 	Statistics = UIRenderStats();
 	TextureBytes.clear();
 	IsReady = false;
@@ -218,6 +235,17 @@ void UIRmlBgfxRenderClass::Set_View(unsigned short view, int x, int y, int width
 	bgfx::setViewMode(view, bgfx::ViewMode::Sequential);
 	bgfx::setViewRect(view, (uint16_t)x, (uint16_t)y, (uint16_t)width, (uint16_t)height);
 	bgfx::setViewTransform(view, NULL, projection);
+
+	// The same draws go to the emissive mask target as zero, in a view of the same size, after the scene's masks.
+	bool const developer = (view == VIEW_DEV);
+	unsigned short const maskview = developer ? VIEW_MASK_DEV : VIEW_MASK_UI;
+	bool const masked = bgfx::isValid(bgfx::ProgramHandle{ MaskProgram }) && Backend_Set_Mask_View_Target(maskview);
+	if (masked) {
+		bgfx::setViewMode(maskview, bgfx::ViewMode::Sequential);
+		bgfx::setViewRect(maskview, (uint16_t)x, (uint16_t)y, (uint16_t)width, (uint16_t)height);
+		bgfx::setViewTransform(maskview, NULL, projection);
+	}
+	(developer ? DevMaskReady : UiMaskReady) = masked;
 }
 
 
@@ -383,6 +411,22 @@ bool UIRmlBgfxRenderClass::Submit_Geometry(Rml::CompiledGeometryHandle handle, R
 	bgfx::setStencil(stencil);
 	bgfx::submit(VIEW_UI, program);
 	Statistics.DrawCalls++;
+
+	// Every colour draw of the overlay zeroes the emissive mask under the pixels it covers, whatever opened it. The
+	// clip mask draws write no colour and add nothing, and the mask target has no stencil, so a clipped fragment
+	// still zeroes its pixels.
+	if (UiMaskReady && (state & BGFX_STATE_WRITE_RGB) != 0 && Draw_Available()) {
+		bgfx::setTransform(model);
+		bgfx::setVertexBuffer(0, geometry->Vertices);
+		bgfx::setIndexBuffer(geometry->Indices);
+		bgfx::setTexture(0, sampler, sampled, Backend_Frame_Is_Point_Sampled() ? BGFX_SAMPLER_POINT : BGFX_SAMPLER_NONE);
+		bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A);
+		if (ScissorEnabled) {
+			Apply_Scissor();
+		}
+		bgfx::submit(VIEW_MASK_UI, bgfx::ProgramHandle{ MaskProgram });
+		Statistics.DrawCalls++;
+	}
 	return(true);
 }
 
@@ -777,6 +821,17 @@ void UIRmlBgfxRenderClass::Render_ImGui(ImDrawData * data)
 			bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A | BGFX_STATE_BLEND_FUNC_SEPARATE(BGFX_STATE_BLEND_SRC_ALPHA, BGFX_STATE_BLEND_INV_SRC_ALPHA, BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_INV_SRC_ALPHA));
 			bgfx::submit(VIEW_DEV, program);
 			Statistics.DrawCalls++;
+
+			if (DevMaskReady && Draw_Available()) {
+				bgfx::setScissor(clip.X, clip.Y, clip.Width, clip.Height);
+				bgfx::setTransform(identity);
+				bgfx::setVertexBuffer(0, &vertices, command.VtxOffset, vertexcount - command.VtxOffset);
+				bgfx::setIndexBuffer(&indices, command.IdxOffset, command.ElemCount);
+				bgfx::setTexture(0, sampler, sampled, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);
+				bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A);
+				bgfx::submit(VIEW_MASK_DEV, bgfx::ProgramHandle{ MaskProgram });
+				Statistics.DrawCalls++;
+			}
 		}
 	}
 }

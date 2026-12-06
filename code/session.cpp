@@ -943,7 +943,6 @@ bool SessionClass::Log_To_File(FILE *out)
  *=========================================================================*/
 void SessionClass::Write_MultiPlayer_Settings(void)
 {
-	CDFileClass file(DeploymentConfig.SettingsFile.c_str());
 	{
 		// Save the player's last-used Handle & Color
 		ConfigINI.Put_Int("MultiPlayer", "Color", (int)PrefColor);
@@ -952,7 +951,7 @@ void SessionClass::Write_MultiPlayer_Settings(void)
 		ConfigINI.Put_String("MultiPlayer", "Handle", Handle);
 
 		// Write the INI data out to a file.
-		ConfigINI.Save(file, false);
+		ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 	}
 }
 

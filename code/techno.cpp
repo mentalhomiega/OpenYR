@@ -3946,7 +3946,7 @@ void TechnoClass::Abort_Airstrike(bool owner_lost)
 /// </summary>
 void TechnoClass::Detach_All(bool all)
 {
-	if (all) {
+	if (all && !ObjectTeardown::Is_Active()) {
 		Abort_Airstrike(true);
 	}
 	BASECLASS::Detach_All(all);
@@ -4054,6 +4054,12 @@ void TechnoClass::Clear_Airstrike_Designation(void)
 	if (structure == NULL) return;
 
 	AirstrikeMarkedTarget = NULL;
+	if (ObjectTeardown::Is_Active()) {
+		if (structure->AirstrikeMarkedBy == this) {
+			structure->AirstrikeMarkedBy = NULL;
+		}
+		return;
+	}
 	if (structure->AirstrikeMarkedBy == this) {
 		structure->AirstrikeMarkedBy = NULL;
 		for (int index = 0; index < Technos.Count(); index++) {
@@ -10328,6 +10334,8 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		OldTeam = NULL;
 	}
 
+	bool const clearing = ObjectTeardown::Is_Active();
+
 	// The managers this object owns name it as their owner; its own departure from the map leaves them intact.
 	if (all && target != this) {
 		Cargo.Detach((FootClass *)target);
@@ -10359,7 +10367,8 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			Start_Airstrike_Recharge();
 		}
 		if (AirstrikeMarkedTarget == target) {
-			if (all) {
+			// A scenario being cleared only drops the links: the planes may already be freed and nothing is left to order about.
+			if (!clearing) {
 				Abort_Airstrike(false);
 			}
 			Clear_Airstrike_Designation();
@@ -10378,7 +10387,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		}
 		if (LocomotorSource == target) {
 			LocomotorSource = NULL;
-			if (IsAttackedByLocomotor) {
+			if (IsAttackedByLocomotor && !clearing) {
 				Release_Held_Vehicle(NULL);
 			}
 		}
@@ -10386,7 +10395,12 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			Clear_Direct_Rocker_Link();
 		}
 		if (DrainTarget == target) {
-			Stop_Drain();
+			if (clearing) {
+				DrainTarget = NULL;
+				DrainAnim = NULL;
+			} else {
+				Stop_Drain();
+			}
 		}
 		if (DrainingMe == target) {
 			DrainingMe = NULL;
@@ -10447,8 +10461,13 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 	*/
 	if (TarCom == target && clear_target && (all || target->Owner_HouseClass() != House)) {
 		Shorten_Targeting_Delay();
-		Assign_Target(NULL);
-		if (Has_Suspended_Mission() && !ObjectTeardown::Is_Active()) {
+		if (clearing) {
+			// Assign_Target would abort airstrikes and give orders to objects that are being freed.
+			TarCom = NULL;
+		} else {
+			Assign_Target(NULL);
+		}
+		if (Has_Suspended_Mission() && !clearing) {
 			Restore_Mission();
 			if (RTTI == RTTI_AIRCRAFT && CurrentMission == MISSION_PATROL) {
 				Status = 0;
@@ -12989,6 +13008,8 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	// TalkBubbleOwner
 	// TalkBubbleTimer
 	// BodyShape
+	stream.Serialize(TurretRecoil);
+	stream.Serialize(BarrelRecoil);
 }
 
 

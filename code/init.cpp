@@ -101,6 +101,7 @@
 #include "beacon.h"
 #include "bench.h"
 #include "bitfont.h"
+#include "gamefont.h"
 #include "blight.h"
 #include "building.h"
 #include "builtype.h"
@@ -191,6 +192,7 @@
 #include "saveload.h"
 #include "savemgr.h"
 #include "savever.h"
+#include "startupfail.h"
 #include "startuptrace.h"
 #include "scenario.h"
 #include "scheme.h"
@@ -2261,20 +2263,21 @@ static bool Init_Fonts(void)
 	/*
 	**	Yuri's Revenge draws all of its text with the one Unicode font.
 	*/
-	CCFileClass unicode("GAME.FNT");
-	if (unicode.Is_Available()) {
-		std::vector<unsigned char> image;
-		if (Read_File_Bytes(unicode, image)) {
-			std::shared_ptr<BitFontData const> data = BitFontData::Parse(image.data(), image.size());
-			if (data != NULL) {
-				Metal12FontPtr = new BitFontClass(data);
-				MapFontPtr = new BitFontClass(data);
-				Font6Ptr = new BitFontClass(data);
-				EditorFont = new BitFontClass(data);
-				Font8Ptr = new BitFontClass(data);
-				GradFont6Ptr = new BitFontClass(data);
-				return(true);
-			}
+	std::vector<unsigned char> image;
+	std::string source;
+	if (Read_Game_Font(image, source)) {
+		std::shared_ptr<BitFontData const> data = BitFontData::Parse(image.data(), image.size());
+		if (data != NULL) {
+			DebugString("Game font: GAME.FNT from %s, original game font %s%s, ASCII widths %d.\n", source.c_str(),
+				Original_Game_Font_In_Force() ? "on" : "off", Original_Game_Font_Forced() ? " (forced by a mod)" : "",
+				data->Ascii_Width_Sum());
+			Metal12FontPtr = new BitFontClass(data);
+			MapFontPtr = new BitFontClass(data);
+			Font6Ptr = new BitFontClass(data);
+			EditorFont = new BitFontClass(data);
+			Font8Ptr = new BitFontClass(data);
+			GradFont6Ptr = new BitFontClass(data);
+			return(true);
 		}
 		DebugString("GAME.FNT is not a usable font; using the older fonts.\n");
 	}
@@ -2392,6 +2395,20 @@ static MFCD * Mount_If_Available(const char *name)
 		return(new MFCD(name, &FastKey));
 	}
 	return(NULL);
+}
+
+
+/// <summary>
+/// Notes the game file as missing, for the message the player gets if the start fails, unless Yuri's Revenge's
+/// file or the Red Alert 2 file it falls back to can be found.
+/// </summary>
+/// <param name="name">Yuri's Revenge's archive.</param>
+/// <param name="base">Red Alert 2's archive of the pair.</param>
+static void Note_Archive_Missing(char const * name, char const * base)
+{
+	if (!CCFileClass(name).Is_Available() && !CCFileClass(base).Is_Available()) {
+		Startup_Failure_Missing(name);
+	}
 }
 
 
@@ -2549,10 +2566,12 @@ static bool Init_Bootstrap_Mixfiles(void)
 
 	// The language archives hold localised content such as CAMEOMD.MIX, which the secondary
 	// archives need.
+	Note_Archive_Missing("LANGMD.MIX", "LANGUAGE.MIX");
 	LanguageMix = new MFCD("LANGMD.MIX", &FastKey);
 	BaseLanguageMix = new MFCD("LANGUAGE.MIX", &FastKey);
 
 	if (!Load_String_Table("RA2MD.STR")) {
+		Startup_Failure_Missing("RA2MD.CSF");
 		DebugString("Unable to read the string table RA2MD.CSF\n");
 		return(false);
 	}
@@ -2567,6 +2586,7 @@ static bool Init_Bootstrap_Mixfiles(void)
 	Detect_Addons();
 
 	// Registration order is search order, so Yuri's Revenge's archive of each pair comes first.
+	Note_Archive_Missing("RA2MD.MIX", "RA2.MIX");
 	GameMix = new MFCD("RA2MD.MIX", &FastKey);
 	BaseGameMix = new MFCD("RA2.MIX", &FastKey);
 #endif
@@ -2578,6 +2598,7 @@ static bool Init_Bootstrap_Mixfiles(void)
 	CacheMix = new MFCD("CACHEMD.MIX", &FastKey);
 
 	if (MFCD::Cache("CACHEMD.MIX") == false) {
+		Startup_Failure_Missing("CACHEMD.MIX");
 		return(false);
 	}
 
@@ -2586,6 +2607,7 @@ static bool Init_Bootstrap_Mixfiles(void)
 	BaseCacheMix = new MFCD("CACHE.MIX", &FastKey);
 
 	if (MFCD::Cache("CACHE.MIX") == false) {
+		Startup_Failure_Missing("CACHE.MIX");
 		return(false);
 	}
 
@@ -2627,6 +2649,7 @@ static bool Init_Secondary_Mixfiles(void)
 	DebugStringNoPrefix(" CONQMD.MIX");
 
 	if (ConquerMix == NULL) {
+		Startup_Failure_Missing("CONQMD.MIX");
 		return(false);
 	}
 
@@ -2645,6 +2668,7 @@ static bool Init_Secondary_Mixfiles(void)
 	DebugStringNoPrefix(" CONQUER.MIX");
 
 	if (BaseConquerMix == NULL) {
+		Startup_Failure_Missing("CONQUER.MIX");
 		return(false);
 	}
 
@@ -2765,13 +2789,8 @@ static bool Init_Secondary_Mixfiles(void)
  *=============================================================================================*/
 static bool Bootstrap(void)
 {
-	/*
-	**	Process the message loop until we are in focus. We need to be in focus to read pixels from
-	**	the screen.
-	*/
-	do {
-		Keyboard->Check();
-	} while (!GameInFocus);
+	// Handles the messages waiting. The start does not wait for the window's focus.
+	Keyboard->Check();
 
 	/*
 	**	Perform any special debug-only processing. This includes preparing the
@@ -3440,9 +3459,7 @@ int Main_Menu(unsigned int timeout)
 		}
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNet", "CnCNet"), MENU_CNCNET, true});
 		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:Network", "Network", MENU_NETWORK, true);
-		if (!Options.IsClassicMenus) {
-			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Replays", "Replays"), MENU_REPLAYS, true});
-		}
+		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Replays", "Replays"), MENU_REPLAYS, true});
 		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", "Movies & Credits", MENU_MOVIES, true);
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Options", "Options"), SEL_OPTIONS, true});
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:ExitGame", "Exit Game"), SEL_EXIT, true});
@@ -5751,6 +5768,9 @@ class ScreenCaptureCommandClass : public CommandClass
 				if (!Write_PNG_File(file, surface->Get_Width(), surface->Get_Height(), surface->Stride(), pixels)) {
 					DebugString("Failed to write screen capture %s!\n", path.c_str());
 					file.Delete();
+					Post_Player_Message("Screenshot failed: the file could not be written.", TICKS_PER_SECOND * 4);
+				} else {
+					Post_Player_Message((std::string("Screenshot saved: ") + fname).c_str(), TICKS_PER_SECOND * 4);
 				}
 			}
 		}
@@ -7665,7 +7685,7 @@ static void Init_Commands(void)
 	Claim_Debug_Key(KN_U, debugunlockcmd);
 	Claim_Debug_Key(KN_B, debuginstantcmd);
 	Claim_Debug_Key(KN_V, debugrevealcmd);
-	Claim_Debug_Key(KN_P, debugfullpowercmd);
+	Claim_Debug_Key(KN_O, debugfullpowercmd);
 	Claim_Debug_Key(KN_G, debuginvulnerablecmd);
 	Claim_Debug_Key(KN_W, debugwincmd);
 	Claim_Debug_Key(KN_L, debuglosecmd);

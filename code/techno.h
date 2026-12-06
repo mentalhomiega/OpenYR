@@ -108,6 +108,15 @@ struct TechnoRecoilState {
 	void Fire(TechnoTypeClass::RecoilControlType const & control);
 	void Update(TechnoTypeClass::RecoilControlType const & control);
 
+	template<typename S>
+	void Serialize(S & stream)
+	{
+		stream.Serialize(CurrentPhase);
+		stream.Serialize(FramesLeft);
+		stream.Serialize(TravelPerFrame);
+		stream.Serialize(TravelSoFar);
+	}
+
 	Phase CurrentPhase;
 	int FramesLeft;
 	float TravelPerFrame;

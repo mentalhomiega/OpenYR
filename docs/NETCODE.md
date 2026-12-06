@@ -315,6 +315,21 @@ The reference is the decomp in `E:\Claude ra2 decomp\decomp`. We traced the prot
 | Online pacing (mode 4, MA ≥ 31) | +10 ms per threshold reached by the per-connection lag. | Same, with the peer frame lag. | None. |
 | Tunnelled response term | Adds the largest per-connection value (default 20 ticks). | Not reproduced. | None. |
 
+## LAN lobby input checks
+
+The LAN lobby treats every packet as input from an untrusted machine. No packet layout changes, so peers that follow the gamemd lobby protocol still connect.
+
+| Input | Rule |
+| --- | --- |
+| File offered by the host | The name is a short name with an extension of `.MAP`, `.MPR`, `.YRM`, `.MMX`, `.SED` or `.BIN`, and a DOS device name such as `CON` is refused. A host cannot choose `RA2MD.INI` or another settings file. |
+| File download | The guest writes `<name>.PART` and moves it over the old file when every chunk has arrived. A transfer that times out leaves the old file unchanged. |
+| Map preview | The file size and the announced size are capped at 16 MB, the picture sides at 4096, the palette at 256 entries, and every pixel index must lie inside the palette. A preview that fails is ignored. |
+| Roster | The roster never holds more than `MAX_PLAYERS` players or more than the map's seats. A host's lobby ignores `NET_ANSWER_PLAYER`, and a guest ignores one that reuses a listed name. |
+| Host options | `UnitCount` is 0 to 100, the tech level 0 to 10 and the credits 0 to 100000000. Options outside these ranges are dropped whole. |
+| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`. |
+
+A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
+
 ## Stall analysis
 
 We read the two tester logs from `tester-inbox\files\mp-host-1014` and `mp-thunder-1014`. Both are from build `9737a743`, which predates the master fix. That build started at 30 fps and sent no timing event, so both copies ran with look-ahead 6 and send period 2 for the whole match. The order-delay lines show delays of 6 and 7 frames.

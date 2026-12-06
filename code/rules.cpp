@@ -509,6 +509,7 @@ RulesClass::RulesClass(void) :
 	SupportPowersTabForce(FORCE_NONE),
 	CameoLabelPlatesForce(FORCE_NONE),
 	AirstrikeRechargeCueForce(FORCE_NONE),
+	BlockedPlacementCrossForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1471,6 +1472,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	}
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
+	}
+	if (ini.Is_Present(AUDIOVISUAL, "BlockedPlacementCross")) {
+		BlockedPlacementCrossForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "BlockedPlacementCross", ""));
 	}
 	if (ini.Is_Present(AUDIOVISUAL)) {
 		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
@@ -3674,6 +3678,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SupportPowersTabForce);
 	stream.Serialize(CameoLabelPlatesForce);
 	stream.Serialize(AirstrikeRechargeCueForce);
+	stream.Serialize(BlockedPlacementCrossForce);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);
@@ -4368,6 +4373,20 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDebugKeysEnabled);
 	stream.Serialize(IsBypassBuildLimitSet);
 	stream.Serialize(AllowBypassBuildLimit);
+	stream.Serialize(MutateFriendly);
+	stream.Serialize(IronCurtainColor);
+	stream.Serialize(ForceShieldColor);
+	stream.Serialize(BerserkColor);
+	stream.Serialize(ScriptedCameraHeight);
+	stream.Serialize(IsKeepWarheadVerses);
+	stream.Serialize(IsKeepWarheadVersesSet);
+	stream.Serialize(IsEMEffectPulse);
+	stream.Serialize(IsEMEffectPulseSet);
+	stream.Serialize(IsMoveToCellWide);
+	stream.Serialize(IsMoveToCellWideSet);
+	stream.Serialize(IsBodyFrameFromIdle);
+	stream.Serialize(AircraftWaypointReload);
+	stream.Serialize(WaypointAttackFromFirst);
 }
 
 

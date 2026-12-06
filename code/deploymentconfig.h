@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <optional>
 #include <string>
 
 class INIClass;
@@ -81,6 +82,10 @@ class DeploymentConfigClass
 		// Does the title menu follow the button actions of the UI file's [UISettings]? A mod written
 		// for a launcher that supplies its own menus can turn this off to keep every button.
 		bool FollowMenuButtons = true;
+
+		// A mod's [Display] OriginalGameFont=: yes or no forces the player's "Original game font" setting on or off, and
+		// nothing leaves it to the player.
+		std::optional<bool> OriginalGameFont;
 
 		// The file a player's own settings are read from and written back to.
 		std::string SettingsFile = "RA2MD.INI";

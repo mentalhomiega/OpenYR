@@ -155,7 +155,8 @@ body.singleplayer #content button:nth-child(1), body.movies #content button:nth-
 body.singleplayer #content button:nth-child(2), body.movies #content button:nth-child(2) { top: 242dp; }
 body.singleplayer #content button:nth-child(3), body.movies #content button:nth-child(3) { top: 286dp; }
 body.main #content button:nth-child(6) { top: 423dp; }
-body.main #content button:nth-child(7) { top: 537dp; }
+body.main #content button:nth-child(7) { top: 467dp; }
+body.main #content button.last { top: 537dp; }
 body.singleplayer #content button:nth-child(4), body.movies #content button:nth-child(4) { top: 563dp; }
 
 body.multiplayer #content button:nth-child(1) { top: 203dp; }
@@ -729,4 +730,67 @@ body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whispe
 body[data-model="skirmish"] #reveal
 {
 	margin-top: -190dp;
+}
+
+/* The Settings screen (opened from the classic options page's More settings button) keeps its column of tabs at the
+   left, in the classic purple, as the modern style shows it. */
+#tabs
+{
+	display: none;
+}
+
+.settings #tabs
+{
+	display: flex;
+	flex-direction: column;
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 200dp;
+	padding: 16dp 12dp 0 12dp;
+	background-color: #0a0612f0;
+	border-right: 2dp #7d5cb8;
+	z-index: 2;
+}
+
+#tabs button.tab
+{
+	display: block;
+	width: 100%;
+	height: 40dp;
+	margin: 0 0 6dp 0;
+	padding: 12dp 12dp 0 16dp;
+	border: 1dp #4d3d6b;
+	text-align: left;
+	color: #cdbfe8;
+	background-color: transparent;
+	decorator: vertical-gradient(#2a2238 #18131f);
+}
+
+#tabs button.tab:hover
+{
+	border-color: #b46bff;
+	color: #ffffff;
+}
+
+#tabs button.tab:active
+{
+	padding-top: 13dp;
+}
+
+/* The tab of the page on show has a thick accent edge at its left, so it reads without its colour. */
+#tabs button.tab.active, #tabs button.tab.active:hover, #tabs button.tab.active:active
+{
+	border-color: #d29bff;
+	border-left-width: 5dp;
+	color: #ffffff;
+	background-color: #120d1c;
+	decorator: none;
+}
+
+.keys #tabs button.tab:focus
+{
+	color: #ffffff;
+	border-color: #d29bff;
 }

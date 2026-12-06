@@ -80,6 +80,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "infantry.h"
@@ -4064,6 +4065,7 @@ void InfantryClass::Read_INI(CCINIClass const & ini)
 		**	Get an infantry entry
 		*/
 		ini.Get_String(INI_Name, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_Name, entry);
 
 		/*
 		**	1st token: house name.
@@ -4084,18 +4086,18 @@ void InfantryClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	3rd token: strength.
 					*/
-					int strength = atoi(strtok(NULL, ","));
+					int strength = MapParse::Next_Int();
 
 					/*
 					**	4th token: cell #.
 					*/
 					int x, y;
 					if (NewINIFormat >= 4) {
-						x = atoi(strtok(NULL, ","));
-						y = atoi(strtok(NULL, ","));
+						x = MapParse::Next_Int();
+						y = MapParse::Next_Int();
 						x = (short)x;
 					} else {
-						int cellnum = atoi(strtok(NULL, ","));
+						int cellnum = MapParse::Next_Int();
 						x = cellnum % 128;
 						y = cellnum / 128;
 					}
@@ -4105,7 +4107,10 @@ void InfantryClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	5th token: cell sub-location.
 					*/
-					int sub = atoi(strtok(NULL, ","));
+					int sub = MapParse::Next_Int();
+					if (!MapParse::Index_Fits(sub, ARRAY_SIZE(StoppingCoordAbs), "sub-cell")) {
+						sub = 0;
+					}
 					coord = Coord_Whole(coord) + StoppingCoordAbs[sub];
 
 					/*

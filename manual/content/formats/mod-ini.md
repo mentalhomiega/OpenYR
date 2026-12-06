@@ -8,6 +8,7 @@ source_files:
   - code/mods.h
   - code/deploymentconfig.cpp
   - code/init.cpp
+  - code/gamefont.cpp
   - code/rules.cpp
   - code/rulesreload.cpp
   - code/rulescheck.cpp
@@ -80,6 +81,15 @@ CachePrefix=ECACHE
 A key the mod leaves out keeps the value the deployment or an earlier mod gave, and where two mods write the same key the later mod's value is used. These keys replace a file's name, so they differ from `Rules=`, `Art=` and `AI=` under `[Mod]`, which name an overlay that is read over the base file. `Settings` cannot be set here: the player's settings file is read before any mod is installed.
 
 While a mod is active, the game mounts the patch and expansion archives ahead of the language archives. `RA2MD.CSF`, and any other file the language archives hold, can then come from the mod's `EXPANDCV` archive. Without a mod the language archives stay first. A file the game reads into memory, such as a shape or a palette, is read from a mod's expansion archive on first use and kept until the game exits, so a mod's large expansion archives need not be cached.
+
+## The Display section
+
+`[Display]` `OriginalGameFont` forces the player's [Original game font](/keys/originalgamefont/) setting on or off for every player while the mod is active. `yes` reads the game's text font, `GAME.FNT`, from the base game's archives and passes over the mod's own; `no` uses the first `GAME.FNT` the game finds, which is the mod's when it ships one. The page of the player's setting then has no say, and the choice applies from the next start. A mod leaves the key out to let each player decide. A mod whose font has glyphs the original lacks, such as a translation, sets `no`, and where two mods write the key the later mod's value is used.
+
+```ini title="mod.ini"
+[Display]
+OriginalGameFont=no
+```
 
 ## How overlays are read
 

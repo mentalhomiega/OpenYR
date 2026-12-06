@@ -25,6 +25,7 @@
 		</div>
 	</div>
 	<div id="backdrop">
+		<div id="tabs"></div>
 		<div id="reveal">
 			<div id="chrome">
 				<div id="wallpaper"><div id="wallpaper-art"></div></div>

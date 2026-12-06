@@ -120,6 +120,8 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_GPU_ARENA_BYTES, // colour indices copied into the passes the GPU drew, in place of atlas images
 	PERF_COUNT_GPU_QUAD_DRAWS,  // draw calls submitted for the quads of those passes
 	PERF_COUNT_GPU_KEPT_DRAWS,  // object draws a pass took from the pass before in place of drawing the object (GpuKeptDraws)
+	PERF_COUNT_GPU_MOVED_DRAWS, // object draws made again although only the place of the kept draw had changed
+	PERF_COUNT_GPU_KEPT_ORDERS, // passes that took the draw order of the pass before because their blits lay the same
 	PERF_COUNTER_COUNT
 };
 

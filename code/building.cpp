@@ -103,6 +103,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "autotest.h"
@@ -1661,8 +1662,7 @@ int BuildingClass::Shape_Number(void) const
 /// past that half is a shadow frame. With Rule->IsBodyFrameFromIdle set, it is replaced by the
 /// first frame of the idle sequence, plus one when health is at or below ConditionYellow; if that
 /// frame is itself a shadow frame, the first shadow frame is drawn. Garrison, gate, laser fence,
-/// firestorm wall and construction frames are always clamped to the first shadow frame. With the
-/// same setting a construction yard in its active state draws that idle frame whatever its stage.
+/// firestorm wall and construction frames are always clamped to the first shadow frame.
 /// </summary>
 /// <param name="frames">The frame count of the building's image.</param>
 /// <returns>Returns with the frame index of the image to draw.</returns>
@@ -1670,14 +1670,6 @@ int BuildingClass::Body_Frame(int frames) const
 {
 	int const shape = Shape_Number();
 	int const body = frames / 2;
-	int const idle = Class->Anims[BSTATE_IDLE].Start + (Is_Damaged_Art() ? 1 : 0);
-
-	// A construction yard's active sequence is its crane overlay. Yuri's Revenge keeps the yard's body on its idle frame
-	// through it, where our stage counter would step the body through its damaged frames.
-	if (Rule->IsBodyFrameFromIdle && Class->IsConstructionYard && BState == BSTATE_ACTIVE) {
-		return(idle < body ? idle : body);
-	}
-
 	if (shape < body) {
 		return(shape);
 	}
@@ -1686,6 +1678,7 @@ int BuildingClass::Body_Frame(int frames) const
 		return(body);
 	}
 
+	int const idle = Class->Anims[BSTATE_IDLE].Start + (Is_Damaged_Art() ? 1 : 0);
 	return(idle < body ? idle : body);
 }
 
@@ -8130,7 +8123,7 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 			lost_occupant = true;
 		}
 	}
-	if (lost_occupant) {
+	if (lost_occupant && !ObjectTeardown::Is_Active()) {
 		Update_Threat_In_Cell();
 	}
 	if (AnimToTrack == target) {
@@ -8225,7 +8218,7 @@ void BuildingClass::Detach_All(bool all)
 		**	build that thing, we may be the last building for that house that can
 		**	build that thing; if so, abandon production of it.
 		*/
-		if (House) {
+		if (House && !ObjectTeardown::Is_Active()) {
 
 			/*
 			**	A structure and a defense are built by separate factories, so both are checked.
@@ -8632,6 +8625,7 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 		**	Get a building entry.
 		*/
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		/*
 		**	1st token: house name.
@@ -8654,23 +8648,23 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 			/*
 			**	3rd token: strength.
 			*/
-			strength = atoi(strtok(NULL, ","));
+			strength = MapParse::Next_Int();
 
 			/*
 			**	4th token: cell #.
 			*/
 			if (NewINIFormat >= 4) {
-				int x = atoi(strtok(NULL, ","));
-				int y = atoi(strtok(NULL, ","));
+				int x = MapParse::Next_Int();
+				int y = MapParse::Next_Int();
 				cell = Cell(x,y);
 			} else {
-				cell = Cell(atoi(strtok(NULL, ",")));
+				cell = Cell(MapParse::Next_Int());
 			}
 
 			/*
 			**	5th token: facing.
 			*/
-			facing = (Dir256)atoi(strtok(NULL, ","));
+			facing = (Dir256)MapParse::Next_Int();
 
 			/*
 			**	6th token: triggername (can be NULL).
@@ -9972,6 +9966,9 @@ void BuildingClass::Detach_Anim(AnimClass * anim)
 		for (int i = 0; i < BANIM_COUNT; i++) {
 			if (Anims[i] == anim) {
 				Anims[i] = NULL;
+				if (ObjectTeardown::Is_Active()) {
+					continue;
+				}
 				bool const damaged = Is_Damaged_Art();
 
 				// PointerExpired plays these two before AnimExpired looks at the animation, so neither asks whether it ended.

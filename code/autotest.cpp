@@ -143,6 +143,7 @@
 #include "video.h"
 #include "bgfxbackend.h"
 #include "gamedirs.h"
+#include "loaddlg.h"
 #include "hexformat.h"
 #include "littleendian.h"
 #include "theme.h"
@@ -4468,6 +4469,55 @@ static void Planstate_Step(StepType const & step)
 }
 
 
+// savefields <TypeName>: lists what a save has to carry that the rules and types set: the rule flags, the emissive and Ivan
+// image keys, the turret bob and palette of unit types, the player's low power announcement, and for the player's units of that type
+// the mirage look frame and the turret and barrel recoil. A save and a load in between must leave every line as it was.
+static void Savefields_Step(StepType const & step)
+{
+	DebugString("AUTOTEST   savefields rules mutate %d ironcurtain %d forceshield %d berserk %d camera %d keepverses %d/%d empulse %d/%d movewide %d/%d bodyidle %d waypointreload %d waypointfirst %d\n",
+		(int)Rule->MutateFriendly, Rule->IronCurtainColor, Rule->ForceShieldColor, Rule->BerserkColor, Rule->ScriptedCameraHeight, (int)Rule->IsKeepWarheadVerses, (int)Rule->IsKeepWarheadVersesSet,
+		(int)Rule->IsEMEffectPulse, (int)Rule->IsEMEffectPulseSet, (int)Rule->IsMoveToCellWide, (int)Rule->IsMoveToCellWideSet, (int)Rule->IsBodyFrameFromIdle, (int)Rule->AircraftWaypointReload, (int)Rule->WaypointAttackFromFirst);
+
+	std::string anims;
+	for (int index = 0; index < AnimTypes.Count(); index++) {
+		AnimTypeClass const * type = AnimTypes[index];
+		if (type->IsEmissiveKeyed || type->EmissiveStrength != 0) {
+			anims += std::string(" ") + type->Name() + ":" + std::to_string((int)type->EmissiveStrength) + "/" + std::to_string((int)type->IsEmissiveKeyed);
+		}
+	}
+	DebugString("AUTOTEST   savefields anims%s\n", anims.c_str());
+
+	std::string weapons;
+	for (int index = 0; index < Weapons.Count(); index++) {
+		WeaponTypeClass const * weapon = Weapons[index];
+		if (weapon->EmissiveStrength != 0 || !weapon->IvanImage.empty()) {
+			weapons += std::string(" ") + weapon->Name() + ":" + std::to_string((int)weapon->EmissiveStrength) + "/" + weapon->IvanImage;
+		}
+	}
+	DebugString("AUTOTEST   savefields weapons%s\n", weapons.c_str());
+
+	std::string units;
+	for (int index = 0; index < UnitTypes.Count(); index++) {
+		UnitTypeClass const * type = UnitTypes[index];
+		if (type->IsTurretBob || !type->PaletteFile.empty()) {
+			units += std::string(" ") + type->Name() + ":" + std::to_string((int)type->IsTurretBob) + "/" + type->PaletteFile;
+		}
+	}
+	DebugString("AUTOTEST   savefields units%s\n", units.c_str());
+	DebugString("AUTOTEST   savefields player lowpower %d\n", (int)PlayerPtr->IsLowPowerAnnounced);
+
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (techno->House == PlayerPtr && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			int const mirage = techno->RTTI == RTTI_UNIT ? static_cast<UnitClass const *>(techno)->MirageCreationFrame : -1;
+			DebugString("AUTOTEST   savefields object %s mirage %d recoil turret %d/%d/%.2f barrel %d/%d/%.2f\n", techno->TClass->Name(), mirage,
+				(int)techno->TurretRecoil.CurrentPhase, techno->TurretRecoil.FramesLeft, techno->TurretRecoil.TravelSoFar,
+				(int)techno->BarrelRecoil.CurrentPhase, techno->BarrelRecoil.FramesLeft, techno->BarrelRecoil.TravelSoFar);
+		}
+	}
+}
+
+
 // primary <TypeID>: queues the sidebar's primary command for the player's first building of that type.
 static void Primary_Step(StepType const & step)
 {
@@ -6347,6 +6397,40 @@ static void Fill_Storage(StepType const & step, char const * label, int divisor,
 			techno->Storage.Increase_Amount(techno->TClass->Capacity / divisor, kind);
 			DebugString("AUTOTEST   %s %s: %d held\n", label, techno->TClass->Name(), techno->Storage.Get_Total_Amount());
 		});
+}
+
+
+// Lists the saves the way the load dialog does, and logs each file name it holds.
+class SaveListProbe : public LoadOptionsClass
+{
+	public:
+		void List(void)
+		{
+			Gather_Files();
+			DebugString("AUTOTEST   longsave: %d saves listed\n", Files.Count());
+			for (int index = 0; index < Files.Count(); index++) {
+				DebugString("AUTOTEST   longsave: entry %s\n", Files[index]->Filename);
+			}
+			Clear_List();
+		}
+};
+
+
+// longsave <length>: copies the quick save to a file whose name is length characters, lists the saves as the load dialog
+// does and checks the main menu's save check, then deletes the copy. A name of 32 or more characters must be left
+// out or shown by its short name; it must not overflow the list.
+static void Longsave_Step(StepType const & step)
+{
+	int const length = std::max(1, step.Argument_Int());
+	std::string const source = Saved_Game_Name("QUICKSAVE.SAV");
+	std::string const copy = Saved_Game_Name((std::string(length, 'L') + ".SAV").c_str());
+	if (!CopyFileA(source.c_str(), copy.c_str(), FALSE)) {
+		DebugString("AUTOTEST   longsave: no quick save to copy\n");
+		return;
+	}
+	SaveListProbe().List();
+	DebugString("AUTOTEST   longsave: saves present %d\n", LoadOptionsClass().Files_Present() ? 1 : 0);
+	DeleteFileA(copy.c_str());
 }
 
 
@@ -10044,6 +10128,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
+		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
@@ -10177,6 +10262,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beacon", Beacon_Step},
 		{"beacontext", Beacontext_Step},
 		{"planstate", Planstate_Step},
+		{"savefields", Savefields_Step},
 		{"primary", Primary_Step},
 		{"factories", Factories_Step},
 		{"command", Command_Step},
@@ -10321,6 +10407,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cratesounds", Cratesounds_Step},
 		{"elite", Elite_Step},
 		{"load", Load_Step},
+		{"longsave", Longsave_Step},
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
 		{"candemolish", Candemolish_Step},

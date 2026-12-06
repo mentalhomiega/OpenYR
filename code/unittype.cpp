@@ -748,6 +748,9 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WalkFrames);
 	stream.Serialize(FiringFrames);
 	stream.Serialize(AltImageFile);
+	stream.Serialize(IsTurretBob);
+	// ChargerTurrets -- artwork, fetched again by Fetch_Voxel_Image in Post_Load.
+	// ChargerBarrels
 }
 
 

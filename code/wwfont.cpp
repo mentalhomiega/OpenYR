@@ -48,6 +48,7 @@
 #include "convert.h"
 
 #include "dbgprint.h"
+#include "emissive_surface.h"
 #include "utf8.h"
 
 #include <algorithm>
@@ -528,6 +529,11 @@ Point2D WWFontClass::Print(char const * string, Surface & surface, Rect const & 
 			*/
 			crect = Intersect(crect, cliprect);
 			if (crect.Is_Valid()) {
+
+				/*
+				**	Text is drawn over the picture, so the emissive mask under the character goes to zero.
+				*/
+				Planes_After_Fill(surface, crect);
 
 				/*
 				**	Fill the background of the character if the background

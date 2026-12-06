@@ -96,6 +96,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "playerdisplay.h"
@@ -6894,6 +6895,7 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 		char const * entry = ini.Get_Entry(INI_NAME, index);
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		HouseClass * inhousep = Placed_Object_House(strtok(buf, ","));
 		if (inhousep != NULL) {
@@ -6907,42 +6909,13 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	Read the raw data.
 					*/
-					int strength = atoi(strtok(NULL, ","));
-
-					Cell cell;
+					int strength;
 					Coord coord;
-					if (NewINIFormat >= 4) {
-						unsigned short x = atoi(strtok(NULL, ","));
-						unsigned short y = atoi(strtok(NULL, ","));
-						cell = Cell(x,y);
-					} else {
-						int c = atoi(strtok(NULL, ","));
-						cell = Cell(c);
-					}
+					Dir256 dir;
+					MissionType mission;
+					Read_Placed_Foot_Fields(unit, strength, coord, dir, mission);
 
-					coord = cell;
-
-					Dir256 dir = (Dir256)atoi(strtok(NULL, ","));
-					MissionType mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
-
-					TagTypeClass * tp = TagTypeClass::From_Name(strtok(NULL,","));
-					if (tp != NULL) {
-						TagClass * tt = Find_Or_Make(tp);
-						if (tt != NULL) {
-							unit->Attach_Tag(tt);
-						}
-					}
-
-					char * token = strtok(NULL, ",");
-					if (token != NULL) {
-						unit->Veterancy.From_Integer(atoi(token));
-					}
-
-					token = strtok(NULL, ",");
-					if (token != NULL) {
-						unit->Group = atoi(token);
-					}
-
+					char * token;
 					token = strtok(NULL, ",");
 					if (token != NULL) {
 						unit->IsOnBridge = atoi(token) != 0;
@@ -7441,6 +7414,7 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeathCounter);
 	stream.Serialize(IsSinkingWreck);
 	stream.Serialize(Unused1);
+	stream.Serialize(MirageCreationFrame);
 }
 
 
