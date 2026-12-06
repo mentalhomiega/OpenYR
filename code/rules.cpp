@@ -509,6 +509,7 @@ RulesClass::RulesClass(void) :
 	SupportPowersTabForce(FORCE_NONE),
 	CameoLabelPlatesForce(FORCE_NONE),
 	AirstrikeRechargeCueForce(FORCE_NONE),
+	BlockedPlacementCrossForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1471,6 +1472,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	}
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
+	}
+	if (ini.Is_Present(AUDIOVISUAL, "BlockedPlacementCross")) {
+		BlockedPlacementCrossForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "BlockedPlacementCross", ""));
 	}
 	if (ini.Is_Present(AUDIOVISUAL)) {
 		IsSuperBarAllowByDefault = ini.Get_Bool(AUDIOVISUAL, "SuperWeaponSidebar.AllowByDefault", IsSuperBarAllowByDefault);
@@ -3674,6 +3678,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SupportPowersTabForce);
 	stream.Serialize(CameoLabelPlatesForce);
 	stream.Serialize(AirstrikeRechargeCueForce);
+	stream.Serialize(BlockedPlacementCrossForce);
 	stream.Serialize(IsEnemyInsignia);
 	stream.Serialize(IsKeepAliveSet);
 	stream.Serialize(IsFreeMCV);

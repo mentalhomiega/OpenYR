@@ -1,0 +1,25 @@
+; With classic menu art, the options page has a More settings button that opens the tabbed Settings screen, so the Accessibility
+; and Graphics pages can be reached in both menu styles. The main menu keeps a Replays button too. The pictures are
+; classic-main-menu.tga, classic-options-more.tga (the page with the button), and classic-settings-accessibility.tga (the
+; tabbed screen opened from it, on the Accessibility tab).
+; Expected: the ids list of the options page holds settings; after the click the ids hold tab-accessibility and the click on
+; it finds the colorblind selector; closing the Settings screen returns to the options page (ids hold settings again).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent26 -Script src-agent26/tests/autotest/classic-options-more-settings.txt -Menus -MenuStyle Classic -Width 1920 -Height 1080 -Seconds 90 -Filter "UISCRIPT [a-z]|no such|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui shot classic-main-menu
+ui press Options
+ui wait 1500
+ui ids
+ui shot classic-options-more
+ui click settings
+ui wait 1500
+ui ids
+ui click tab-accessibility
+ui wait 700
+ui ids
+ui shot classic-settings-accessibility
+ui click footer-cancel
+ui wait 1000
+ui ids
+ui quit

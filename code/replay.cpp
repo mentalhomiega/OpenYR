@@ -28,6 +28,7 @@
 #include "mods.h"
 #include "msgbox.h"
 #include "opents_build.h"
+#include "playerdisplay.h"
 #include "rules.h"
 #include "scenario.h"
 #include "session.h"
@@ -469,6 +470,7 @@ bool Replay_Begin(void)
 	}
 	if (!skirmish || launch.empty() || Session.Type != GAME_SKIRMISH || Session.LoadGame) {
 		DebugString("REPLAY not recording: only a skirmish can be recorded\n");
+		Post_Player_Message("Replay not recorded: only a skirmish is recorded.", TICKS_PER_SECOND * 5);
 		return(true);
 	}
 
@@ -481,6 +483,7 @@ bool Replay_Begin(void)
 	std::string const path = Recording_Path();
 	if (!Writer.Open(path.c_str(), header)) {
 		DebugString("REPLAY not recording: %s cannot be written\n", path.c_str());
+		Post_Player_Message("Replay not recorded: its folder cannot be written.", TICKS_PER_SECOND * 5);
 		return(true);
 	}
 

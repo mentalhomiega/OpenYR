@@ -215,6 +215,7 @@ void UIDisplayPresenterClass::Reset_Page(void)
 		State.PlayerColors = Index_Of(State.PlayerColorChoices, 0, State.PlayerColors);
 		State.ScreenShake = true;
 		State.ScriptedCameraZoom = true;
+		UI_Setting_Rows_Reset(State.AccessibilityRows);
 		Show_Colour_Preview();
 	}
 }
@@ -258,9 +259,11 @@ void UIDisplayPresenterClass::Restore_Preview(void)
 
 void UIDisplayPresenterClass::Refresh_Setting_Rows(void)
 {
-	UI_Setting_Rows_Refresh(State.SettingRows, [this](SettingCondition condition) {
+	auto met = [this](SettingCondition condition) {
 		return(condition != SettingCondition::MODERN_INTERFACE || State.ModernInterface);
-	});
+	};
+	UI_Setting_Rows_Refresh(State.SettingRows, met);
+	UI_Setting_Rows_Refresh(State.AccessibilityRows, met);
 }
 
 
@@ -302,6 +305,9 @@ void UIDisplayPresenterClass::Apply_Settings(void)
 	}
 	if (UI_Setting_Rows_Changed(State.SettingRows)) {
 		Service.Set_Declared_Settings(State.SettingRows);
+	}
+	if (UI_Setting_Rows_Changed(State.AccessibilityRows)) {
+		Service.Set_Declared_Settings(State.AccessibilityRows);
 	}
 	if (Choice_Changed(State.Filters, State.Filter, Start.Filter)) {
 		Service.Set_Filter(State.Filters[State.Filter].Value);
@@ -414,7 +420,8 @@ void UIDisplayPresenterClass::Execute(UIIntent const & intent)
 
 void UIDisplayPresenterClass::Execute_Intent(UIIntent const & intent)
 {
-	if (UI_Setting_Row_Execute(State.SettingRows, intent.Name, intent.Value)) {
+	if (UI_Setting_Row_Execute(State.SettingRows, intent.Name, intent.Value)
+			|| UI_Setting_Row_Execute(State.AccessibilityRows, intent.Name, intent.Value)) {
 		return;
 	}
 
@@ -625,7 +632,8 @@ class UIDisplayViewClass : public UIRmlViewClass
 	public:
 		UIDisplayViewClass(UIDisplayPresenterClass & presenter, UISettingsTab page) :
 			UIRmlViewClass(presenter, Page_Document(page), Page_Model(page)),
-			Data(presenter)
+			Data(presenter),
+			Declared(page == UI_TAB_ACCESSIBILITY)
 		{
 		}
 
@@ -722,7 +730,7 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("fullscreen", &state.Fullscreen)
 				&& model.Bind("vsync", &state.VSync)
 				&& model.Bind("integerscaling", &state.IntegerScaling)
-				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", state.SettingRows)
+				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", Declared ? state.AccessibilityRows : state.SettingRows)
 				&& model.Bind("filters", &state.Filters)
 				&& model.Bind("filter", &state.Filter)
 				&& model.Bind("framerates", &state.FrameRates)
@@ -758,6 +766,8 @@ class UIDisplayViewClass : public UIRmlViewClass
 
 	private:
 		UIDisplayPresenterClass & Data;
+		// Whether the page's declared rows are the accessibility page's, in place of the graphics page's.
+		bool Declared;
 };
 
 

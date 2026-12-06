@@ -61,6 +61,11 @@ void UIClassicOptionsPresenterClass::Execute(UIIntent const & intent)
 		Next = NEXT_MODS;
 		Result = UI_RESULT_ACCEPTED;
 
+	} else if (intent.Name == "settings") {
+		Apply();
+		Next = NEXT_SETTINGS;
+		Result = UI_RESULT_ACCEPTED;
+
 	} else if (intent.Name == "cancel") {
 		Sound.Restore_Changed_Volumes();
 		Result = UI_RESULT_CANCELLED;
@@ -135,6 +140,7 @@ class UIClassicOptionsViewClass : public UIRmlViewClass
 			labels.RegisterMember("showsidebarcounters", &UIClassicOptionsLabels::ShowSidebarCounters);
 			labels.RegisterMember("keyboard", &UIClassicOptionsLabels::Keyboard);
 			labels.RegisterMember("mods", &UIClassicOptionsLabels::Mods);
+			labels.RegisterMember("settings", &UIClassicOptionsLabels::Settings);
 			labels.RegisterMember("more", &UIClassicOptionsLabels::More);
 			labels.RegisterMember("edgescroll", &UIClassicOptionsLabels::EdgeScroll);
 			labels.RegisterMember("coasting", &UIClassicOptionsLabels::Coasting);

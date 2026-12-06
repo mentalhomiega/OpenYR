@@ -4974,6 +4974,13 @@ void Test_Classic_Options_Presenter(void)
 		Drive(presenter, "mods");
 		Check(presenter.Result.has_value() && presenter.Next == UIClassicOptionsPresenterClass::NEXT_MODS, "the Mods button names the mods screen next");
 	}
+
+	{
+		RecordingClassicOptionsPartsClass parts;
+		UIClassicOptionsPresenterClass presenter = Classic_Options_Presenter(parts);
+		Drive(presenter, "settings");
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Next == UIClassicOptionsPresenterClass::NEXT_SETTINGS, "the More settings button applies the page and names the tabbed settings next");
+	}
 }
 
 

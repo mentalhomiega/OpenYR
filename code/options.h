@@ -413,6 +413,9 @@ class OptionsClass {
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
 
+		// Draws a cross over each cell where the pending building cannot be placed, so placement does not rest on colour alone (Show_Blocked_Placement_Cross).
+		bool BlockedPlacementCross;
+
 		/*
 		 * If presents are to wait for the display's refresh, then this flag will be true.
 		 * Presents are already limited to the refresh rate without it.

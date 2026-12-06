@@ -145,15 +145,16 @@ button:active
 
 #keyboard { top: 198dp; }
 #mods { top: 242dp; }
+#settings { top: 286dp; }
 #cancel { top: 519dp; }
 #ok { top: 563dp; }
 
 #more
 {
 	left: 636dp;
-	top: 290dp;
+	top: 330dp;
 	width: 160dp;
-	height: 196dp;
+	height: 180dp;
 	font-size: 14dp;
 	background-color: #0a0612e0;
 	border: 1dp #7d5cb8;

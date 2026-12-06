@@ -49,6 +49,7 @@ constexpr NameEntry SoundMix_Names[] = {
 
 
 constexpr char const * GRAPHICS = "graphics";
+constexpr char const * ACCESSIBILITY = "accessibility";
 constexpr char const * QUALITY = "Graphics quality";
 constexpr char const * ADVANCED = "Advanced";
 constexpr char const * GPU_DRAWING = "Graphics card";
@@ -236,6 +237,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::AirstrikeRechargeCue, .Default = true,
 		.Page = GRAPHICS, .Group = "Interface", .Label = "Show airstrike recharge",
 		.Tip = "When a designator such as Boris marks a target while his airstrike is recharging, he keeps a steady laser line on it and \"Charging...\" shows in the messages. Off shows neither, as the original game does. A mod or map can turn it on or off for every player.",
+	},
+	{
+		.Section = "Options", .Key = "BlockedPlacementCross",
+		.Flag = &OptionsClass::BlockedPlacementCross, .Default = true,
+		.Page = ACCESSIBILITY, .Group = "Building placement", .Label = "Cross on blocked building spots",
+		.Tip = "Draws a white cross over each cell where the building you are placing cannot go, so a blocked spot differs from a valid one by shape and not only by red and green. A mod or map can turn it on or off for every player.",
 	},
 	{
 		.Section = "Options", .Key = "OriginalGameFont",
