@@ -226,6 +226,7 @@ Copy the form below once for your details, and the issue block once per problem.
 
 - **New in 35.2:**
   - A mod with no download link can be installed from a zip or folder (From file... in the content window), and the window opens from the Start Menu ("OpenYR content and mods") and from the Mods tab of the settings ("Get mods and game content...").
+  - With the new interface and the build tabs in a row, the sidebar frame is tall enough again: the scroll arrows sat below it at 1 or 2 rows.
 - **New in 35.1:**
   - The content window finds the Yuri's Revenge files in Steam, EA app and First Decade copies. Beta 35 reported
     them as missing, because it looked for `audiomd.mix` as a separate file.
@@ -325,7 +326,6 @@ Copy the form below once for your details, and the issue block once per problem.
       `ShowSummary` and `Summary`. They do nothing in stock data.
     - The manual lists each key. `docs/TESTERS.md` and the manual's settings page list the player settings.
   - **Known problems:**
-    - With the new interface on, a sidebar of 1 or 2 rows has no tab row above the grid.
     - Saves and recordings from Beta 34.1 and earlier do not load.
     - This build is experimental: the full regression run is still going, so tell us about anything that looks off.
   - **Saves:** saves from Beta 34.1 and earlier do not load in this build (save revision 177). Every player in a
