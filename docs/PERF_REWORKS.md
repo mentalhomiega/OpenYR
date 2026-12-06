@@ -182,6 +182,15 @@ What the second step still needs:
 - The cost of keeping the lists with the check off is not measured: the lists are kept only under the check, in two
   hash tables. A list kept in the object, or indexed by heap ID, is the likely form for play.
 
+**Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the
+object itself in tracker order, and the lists are always kept ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). The
+list is read again before each visit instead of once, because the walk also reaches a holder that a visit puts on
+the list. `detach` fell from 3.0 to 3.5 ms a frame to 0.32 to 0.36 ms on `coop_paradoxPVP` and from 0.23 to 0.27 ms
+to about 0.03 ms on the ETOTAL intro, with the same state hashes; keeping the lists costs at most 0.05 and 0.023 ms a
+frame there. `OPENYR_REFERRER_WALK=1` brings the walk back. Still open from the list above: the `Detach` that
+changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its
+time on, and particle systems, waves, alpha shapes and factories could be listed too.
+
 **Expected gain.** Removal broadcast: most of `detach`, so up to 17% of logic on `coop_paradoxPVP` and 8% on the
 Mental Omega missions; the basis is the phase times above and the 2026-12-04 result that narrowing the broadcast for
 bullets and particles took `detach` from 4.81 to 1.70 ms there. Scan index: 5 to 8% of logic, from the walk that
