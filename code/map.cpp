@@ -2956,7 +2956,8 @@ int MapClass::Zone_Reset(void)
 		nzone[0] = 0xFFFF;
 	}
 
-	return(Zones[0][bestzone]);
+	// A map without a passable cell has no best zone; the empty map of a new scenario is one.
+	return(bestzone < 0 ? 0 : Zones[0][bestzone]);
 }
 
 
