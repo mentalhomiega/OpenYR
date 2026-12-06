@@ -239,9 +239,9 @@ logs what is held and how many textures have been made ([AUTOTEST.md](AUTOTEST.m
 
 ## Light fades
 
-A change of the ambient light used to redraw the whole tile layer at every step, because each cell's
-brightness goes into the colours the software draws. While the GPU reads the tile layer in place, a step
-now leaves the layer alone (`code/layerfade.h`):
+Each cell's brightness goes into the colours the software draws, so a change of the ambient light would
+redraw the whole tile layer at every step. While the GPU reads the tile layer in place, a step
+leaves the layer alone (`code/layerfade.h`):
 
 - The layer keeps the picture it drew at the light level the fade started from. Anything drawn into the
   layer during the fade, such as a strip a scroll brings in or a building that changes, is drawn with the
@@ -276,9 +276,8 @@ are greyed out until **Draw with the graphics card** is ticked, and it is greyed
 [SETTINGS.md](SETTINGS.md#folds-and-presets) lists what each preset sets. The rows and keys are declared in
 `code/optionsettings.cpp`; [SETTINGS.md](SETTINGS.md) describes it.
 
-Earlier builds had GPU picture effects: `SoftShadows`, `SoftShadowRadius`, `Shockwaves`, `Bloom`, `BloomStrength`,
-`WaterRipples`, `WaterRippleStrength`, `CloudShadows`, `CloudShadowStrength`, `Weather` and `WeatherStrength`. They
-are gone, and a settings file that still holds them loads as before: the game ignores those keys and leaves their
+These GPU picture effect keys no longer exist: `SoftShadows`, `SoftShadowRadius`, `Shockwaves`, `Bloom`, `BloomStrength`,
+`WaterRipples`, `WaterRippleStrength`, `CloudShadows`, `CloudShadowStrength`, `Weather` and `WeatherStrength`. A settings file that still holds them loads: the game ignores those keys and leaves their
 lines in the file.
 
 | Key | Default | Effect |
@@ -288,6 +287,7 @@ lines in the file.
 | `GpuVoxels` | `no` | With `GpuRender`, vehicles, aircraft, their shadows, voxel animations and bullets are drawn from their voxels on the GPU, and vehicles and aircraft with no turret feed their highlights to HDR Enhanced. The Graphics page sets it. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelSmooth` | `no` | With `GpuVoxels`, an object the GPU draws from its voxels turns to its exact facing instead of the nearest of 32. See [GPU_VOXELS.md](GPU_VOXELS.md). |
 | `GpuVoxelScale` | `0` | With `GpuVoxels`, 1 to 4: draws the map pass at that many times the map's pixels, with each voxel as its cube, so voxel objects stay sharp in a zoomed map view. 0, shown as **Auto**, takes the scale from the zoom: the screen pixels a map pixel covers, rounded to the nearest whole number from 1 to 4. A very large map view draws at a lower scale (Limits). See [GPU_VOXELS.md](GPU_VOXELS.md). |
+| `GpuVoxelSubpixel` | `no` | With `GpuVoxels`, moving objects are placed by screen pixels instead of map pixels while the view is zoomed in, so a slow move glides. It does nothing at `GpuVoxelScale` 1. |
 | `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
 | `GpuVoxelCull` | `yes` | With `GpuVoxels`, a voxel object drawn at one target pixel a map pixel is drawn without the voxels that those in front of them cover, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done). |
 | `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
@@ -357,7 +357,7 @@ lines in the file.
   benchmark's atlas held about 400 images in 1.3 MB without filling. It cut the objects phase of a draw by about 0.07
   ms at 4K, from about 0.38 ms to 0.31 ms, and the picture rate stayed within the run-to-run spread.
 - The shapes of the spot lights join the atlas whole, 32,768 bytes each, and a light's blit reads the part of its
-  shape the view shows. On the Mental Omega mission ETOTAL, 13 lights used to add about 420 KB to the pixels each
+  shape the view shows. On the Mental Omega mission ETOTAL, whole shapes would add about 420 KB for 13 lights to the pixels each
   pass copied and sent ([PERFORMANCE.md](PERFORMANCE.md#what-a-pass-sends)).
 - The translators and lighting remaps of the blits are stacked into two textures that are kept from pass to pass. A pass
   sends a stack only when it gained a table. A table whose entries changed empties both stacks, which then take the
