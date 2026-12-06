@@ -5650,6 +5650,10 @@ bool FootClass::Tiberium_Check(Cell & center)
  *    as additional harvesting is required. When this routine returns false, then it should    *
  *    be called again until such time as it returns true.                                      *
  *                                                                                             *
+ *    gamemd's MoveToTiberium (0x4DCFE0) takes a second flag, which Mission_Harvest sets       *
+ *    when the archive target was empty. It only hands the flag on to ScanForTiberium          *
+ *    (0x4DD0A0), which never reads it, so the flag changes nothing and we have no parameter.  *
+ *                                                                                             *
  * INPUT:   rad = size of ring to search                                                       *
  *                                                                                             *
  * OUTPUT:  Has the unit reached Tiberium and harvesting should begin?                         *
