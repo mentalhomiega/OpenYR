@@ -3583,7 +3583,7 @@ static std::string Version_Text(void)
 	char version[128];
 	strcpy(version, Version_Name());
 	Cheat_Version_Suffix(version);
-	return(std::string("V") + version);
+	return(std::string(version));
 }
 
 

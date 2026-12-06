@@ -44,6 +44,8 @@
 
 #include "version.h"
 
+#include "buildname.h"
+
 #include "globals.h"
 #include "opents_build.h"
 #include "rawfile.h"
@@ -487,13 +489,19 @@ unsigned int VersionClass::Max_Version(void)
 
 
 /// <summary>
-/// Fetches the product version string of the running program.
-/// The text is the build stamp, so the number shown to the player always matches the build
-/// that shipped. Use this routine for anything the player sees -- the menu version line, the
+/// Fetches the version text of the running program: the release name ("Beta 35.2"), the nightly
+/// label or "Dev build", then the commit the binary was built from and its architecture.
+/// Use this routine for anything the player sees -- the menu version line, the
 /// crash report, and the sync error log all print it.
 /// </summary>
 /// <returns>Returns with the product version text.</returns>
 char const * Version_Name(void)
 {
-	return(OPENTS_VERSION_DISPLAY);
+#if defined(_WIN32)
+	std::string const name = Build_Name_Running();
+#else
+	std::string const name = OPENTS_BUILD_NAME;
+#endif
+	static std::string const text = Build_Display_Text(name, OPENTS_NIGHTLY_NAME, OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH);
+	return(text.c_str());
 }
