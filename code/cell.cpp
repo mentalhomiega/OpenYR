@@ -4941,8 +4941,14 @@ FacingType CellClass::Bounce_Direction(Coord const & xorigin) const
 	int dx = CellID.X - origin.X;
 	int dy = CellID.Y - origin.Y;
 
-	static FacingType _facing_lookup[5] = { FACING_NONE, FACING_E, FACING_SW, FACING_S, FACING_SE }; /// the index below is not range checked
-	FacingType base_direction = _facing_lookup[(CellID.X - origin.X) + 3 * (CellID.Y - origin.Y)]; /// dx + 3 * dy
+	// gamemd keeps the table for dx + 3 * dy from -4 to 4 (0x81CD4C). The old version held only the last five.
+	static FacingType const _facing_lookup[9] = { FACING_NW, FACING_N, FACING_NE, FACING_W, FACING_NONE, FACING_E, FACING_SW, FACING_S, FACING_SE };
+	// An origin more than one cell away reads past the table in gamemd; here it does not bounce.
+	int const lookup_index = dx + 3 * dy + 4;
+	if (lookup_index < 0 || lookup_index > 8) {
+		return(FACING_NONE);
+	}
+	FacingType base_direction = _facing_lookup[lookup_index];
 
 	if (dx != 0 && dy != 0) {
 		bool bounce_left;

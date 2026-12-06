@@ -447,8 +447,10 @@ bool Do_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 	// below must already carry it.
 	teamtype->Ensure_Script();
 
-	AircraftTypeClass const * dshp = AircraftTypes[AircraftTypeClass::From_Name("DSHP")];
-	if (teamtype->TaskForce->ClassCount == 1 && teamtype->TaskForce->Members[0].Class == dshp && teamtype->House->CurrentDropship < 3) {
+	// Rules without a DSHP aircraft type have no dropship team, and the lookup then gives -1.
+	AircraftType const dshp_type = AircraftTypeClass::From_Name("DSHP");
+	AircraftTypeClass const * dshp = dshp_type != AIRCRAFT_NONE ? AircraftTypes[dshp_type] : NULL;
+	if (teamtype->TaskForce->ClassCount == 1 && dshp != NULL && teamtype->TaskForce->Members[0].Class == dshp && teamtype->House->CurrentDropship < 3) {
 
 		if (!PlayerPtr->DropshipLoadouts[PlayerPtr->CurrentDropship].EntryCount) {
 			return(NULL);
