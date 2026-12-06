@@ -26,9 +26,7 @@ The three kinds of sample:
 A phase nested in another phase also adds to the outer one. `frame.objects` contains
 `frame.pathfind` and `frame.threat`, and `draw.objects` contains `draw.voxels` and `draw.particles`.
 The phase table in `code/perfstat.cpp` names each phase's parent; the overlay builds its breakdown
-from it. `frame.objects` covers the object AI loop alone. Before 2026-11-12 its scope ran to the end
-of `LogicClass::AI`, so older `frame.objects` numbers also hold `map`, `tactical`, `factories` and
-`houses`.
+from it. `frame.objects` covers the object AI loop alone, not `map`, `tactical`, `factories` or `houses`.
 `frame.threat` contains `frame.ring` (the cell ring walk of an area or range scan) and `frame.eval`
 (the `Evaluate_Object` calls that the ring walk makes for the occupant of a cell). Those calls are the only
 ones in `frame.eval`; the full-map scan's calls are in `frame.threat` alone. The ring walk's own cost,
