@@ -1,0 +1,22 @@
+; Emissive mask under the in-game options menu: a menu draws after the frame, so it must leave a mask of zero under its pixels,
+; or an HDR highlight (HDRHighlights=Enhanced) glows through it in the menu's own colour (docs/EMISSIVE_MASK.md, Overlays after the frame).
+; maskprobe 2 shows the finished mask target as the picture, after drawing a mask of 255 over the whole window as a scene lit everywhere, so
+; windowdark reads the mask without an HDR display and whatever the scene draws. The first measure, with no menu, must read mean 85 (255 / 3
+; in the red channel); the second, with the options menu open over the same rectangle, must read mean 0 and darkest 0; the third, after
+; Resume, must read mean 85 again.
+; Run: scripts/run_autotest.ps1 -Build agent39 -Script src-agent39/tests/autotest/hdr-mask-menu.txt -Width 1024 -Height 768 -Seconds 120 -Settings "[Video]`nEmissiveDebugView=yes`nHDRHighlights=Classic" -Filter "AUTOTEST windowdark|AUTOTEST maskprobe|UISCRIPT waitfor|Exception|AUTOTEST quit"
+; Expected: "mask-scene" mean 85.00; "mask-menu" mean 0.00 darkest 0; "mask-resumed" mean 85.00; no Exception line.
+1 maskprobe 2
+60 view 62 62
+70 reveal
+300 windowdark mask-scene 412 304 200 160
+360 options
+ui waitfor resume 60
+ui wait 1500
+ui measure mask-menu 412 304 200 160
+ui wait 1500
+ui press Resume Mission
+ui wait 1500
+ui measure mask-resumed 412 304 200 160
+ui wait 1500
+ui quit

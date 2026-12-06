@@ -10091,6 +10091,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
+		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
