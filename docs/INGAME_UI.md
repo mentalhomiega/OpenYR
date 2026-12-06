@@ -10,8 +10,7 @@ At 1920x1080:
 
 - **The map fills the whole screen.** There is no sidebar column and no strip kept for the command
   bar; panels draw over the map, and the map scrolls under them. The view stops at the map's
-  edges, so the panel covers the map's top-right corner when we scroll fully right. We chose this
-  over letting the view pass the edge, which showed a black strip below the panel.
+  edges, so the panel covers the map's top-right corner when we scroll fully right. A view that passed the edge would show a black strip below the panel.
 - **The build panel** sits in the top-right corner, 250 pixels wide, framed in the side's colour
   (blue for the Allies, red for the Soviets, purple for Yuri). From the top:
   - a row of buttons: place beacon, sell, power down (only when the rules set `TogglePowerAllowed=yes`) and repair, then the options button. Place
@@ -25,15 +24,15 @@ At 1920x1080:
   - the build area: the power bar on the left edge, the category tabs in a column beside it (in a
     row above the grid when the Sidebar rows setting is 1 or 2, where a column would not fit), and
     the cameos of the chosen tab in a grid of three columns. Each cameo carries its name and, while
-    it builds, the countdown shading. The grid has as many rows as the chosen tab's cameos need,
-    at least four and no more than the screen allows, with the scroll buttons under it. The panel
-    grows and shrinks with the grid.
+    it builds, the countdown shading. The grid has the number of rows that `[Options] SidebarRows` sets (default 4, at least 1),
+    cut to what the screen allows, with the scroll buttons under it. The panel grows and shrinks
+    with the grid.
 - **The command bar** is a slim framed strip in the bottom-left corner, holding the [AdvancedCommandBar]
   buttons as icons in the same style as the panel's buttons. It is only as wide as the buttons the
   list names, and it has no end cap, so it cannot be closed. A button's tooltip, its `Tip:` label
   from the string table as in Yuri's Revenge, shows just above the bar.
 - **Superweapon timers** and the mission timer stack in the bottom-left corner, above the command
-  bar, one line each in the owner's colour.
+  bar, one line each in the colour of the player it belongs to.
 - **Messages** (chat, EVA text) keep their place at the top left of the map. A line stops at the
   panel's left edge and wraps there, so no text prints under the panel. The superweapon column's
   hover label prints on a row below the messages, and below the ShowFPS counts, when beside its
@@ -53,7 +52,7 @@ The column holds a fifth tab, icon code `T4` (a lightning bolt in a ring), for s
 support powers. It is on unless the player turns off the `SupportPowersTab` option or a mod forces
 it off (`[Sidebar] SupportPowersTab=` in UIMD.INI, the rules or a map). With it off, or in the
 classic interface, which has no room for a fifth button, the superweapons stay on the defense tab.
-An older `ui` folder without `T4` shows the power button's icon on it.
+A `ui` folder without `T4` shows the power button's icon on it.
 
 ## How it is built
 
@@ -122,22 +121,10 @@ Set each step's fraction to the share of the load's time that the steps before i
 mod, so the bar moves at an even pace. The autotest command `loadsteps` logs each step and can save
 a picture of each ([AUTOTEST.md](AUTOTEST.md)).
 
-## Build order
+## Checks
 
-We built the interface in these steps.
-
-1. **Full-screen map with the classic sidebar floating over it.** The view takes the whole screen;
-   the existing sidebar is copied onto the map at the top right and hit-tested first. This proves the
-   drawing and input changes with art that already works.
-2. **The build panel layout.** Code-drawn frames; the icon row; the radar and power bar; the credits,
-   time and power strip; tabs in a column; three cameo columns with names; scrolling.
-3. **The command bar** in the bottom-left corner.
-4. **Superweapon timers** in the bottom-left corner.
-5. **Polish:** side colours, hover and pressed states, flashing tabs, tooltips placed beside the
-   panel, UI scale for high resolutions, and the options screen choice.
-
-Each step is checked in game with screenshots from the autotest runner (`-ShotDir`) at 1920x1080
-and at 1280x720, plus the campaign wins, since every mission is played through this interface.
+We check the interface in game with screenshots from the autotest runner (`-ShotDir`) at 1920x1080
+and at 1280x720, plus the campaign wins, since every mission is played through it.
 
 ## Open questions
 

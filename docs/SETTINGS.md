@@ -159,20 +159,20 @@ greyed in the classic interface, since Enhanced and Smooth turn the modern inter
 
 A save writes each entry in table order, and `INIClass` moves a key it writes to the end of its section. The table
 order is therefore the order of those keys in a saved file, and keys the table does not declare stay above them. To
-keep a saved file the same as before, add a converted key at the place its old `Put_` call had.
+keep a saved file's key order, add a converted key at the place its old `Put_` call had.
 
 A page shows its rows grouped: each group under its `.Group` heading, in the order the table first names the group. A preset choice comes first, and the groups of a fold follow its button at the place its first group would be.
 The row markup is one `data-for` block in the template `ui/setting-rows.rml`, which `ui/graphics.rml` and `ui/settingspage.rml` both insert; it needs no edit for a new row.
 
 ## Reading and greying
 
-A key the file does not hold keeps the member's value, as the old code did. Unknown keys and sections in a settings
+A key the file does not hold keeps the member's value. Unknown keys and sections in a settings
 file are never touched: a save only rewrites declared keys.
 
 `UI_Setting_Row_Execute` ignores an intent for a greyed row, the same check the row's markup shows. On the Graphics page, `Set_Declared_Settings`
 writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
-## Converted so far
+## Converted settings
 
 Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay` and `ZoomOutView`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds` and `AirstrikeRechargeCue`. The preset choice `GraphicsQuality` is declared too, with no key.
 
@@ -181,4 +181,3 @@ Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`,
 - `ZoomOutView` is the Zoom out to a 4K view switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
 - `ShowSidebarCounters` and `SupportPowersTab` are written by hand in `OptionsClass::Load_Settings`, and their rows are in the game controls dialog (`ui/gamectrl.rml`). The classic menu style's options page (`ui/classicopt.rml`) has the counters row too, and no support powers row because the classic sidebar has no fifth tab.
 
-`.Names` and `.Number` cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.

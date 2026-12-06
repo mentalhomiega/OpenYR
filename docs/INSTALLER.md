@@ -19,7 +19,7 @@ We never download Red Alert 2 or Yuri's Revenge files. Package files are copied 
 
 Play OpenYR continues to the mod picker and the game. Play on a mod row sets the player's `Mods=` to that mod (the same setting the picker writes) and starts the game. Closing the window ends the run.
 
-A launcher with no `content.ini` beside it logs that and goes on as before.
+A launcher with no `content.ini` beside it logs that and goes on without the window.
 
 ## Where files go
 
@@ -77,7 +77,7 @@ The required files are those `Game.exe` mounts at startup: `RA2.MIX`, `LANGUAGE.
 | `DownloadUrl`, `DownloadSize`, `DownloadSha256` | The download. All three are required together. The URL is `https://` or an absolute local path (used by the tests). |
 | `UnpackedLimit` | The most the zip may unpack to, in bytes. The default is 16 GB. |
 
-A mod unpacked into `Mods` by hand is detected as installed without any of this. The window also detects a mod in the `Mods` folder of a separate data directory, the place earlier versions installed to, and reads its version there. A mod in both places is detected from the install folder. Update and Install always write to the install folder, which then takes precedence over the older copy; the older copy is not touched.
+A mod unpacked into `Mods` by hand is detected as installed without any of this. The window also detects a mod in the `Mods` folder of a separate data directory, and reads its version there. A mod in both places is detected from the install folder. Update and Install always write to the install folder, which then takes precedence over the older copy; the older copy is not touched.
 
 ## Installing a mod from a download
 

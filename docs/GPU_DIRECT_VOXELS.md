@@ -50,7 +50,7 @@ The image route had four limits that this design removed.
   `UnitClass::Unit_Draw_Voxel` composes them, which swaps barrel and turret by turret facing.
 - **Sharpness.** A tile was the software's buffer region times the scale, so the picture was capped by the tile.
 
-The `voxel-depth-cubes` experiment (`scratch-agent/voxel-cubes/REPORT.md`) drew voxels as depth-tested cubes inside the
+The `voxel-depth-cubes` experiment drew voxels as depth-tested cubes inside the
 tile at scale 2 and got the same picture as the ordered drawing, because for whole cubes a layer's walk is already back
 to front. Depth testing cubes therefore costs nothing in look, and it frees the drawing from the walk order.
 
@@ -381,7 +381,7 @@ The "the voxel parts cannot be drawn" line is not a fallback count: a pass whose
 refused by `Pass_Fits` without a line, and the line appears only when `Submit_Pass` fails afterwards. The checks above
 count fallbacks from `GPU_RENDER` lines.
 
-**Measurements.** 48 Kirovs (`scratch-agent/voxel-kirov/kirovs.txt` with `perflog 1`) at 3840x2160, uncapped game
+**Measurements.** 48 Kirovs (a test script with `perflog 1`) at 3840x2160, uncapped game
 speed, `HDRHighlights=Classic` and `Bloom=no` so that the mask is off; with this PC's default highlights the mask is on
 and, until stage 5, both routes were the image route. Passes are the first six `GPU_RENDER` lines; times are means of the per-second
 `Perf` lines after the first three.
@@ -592,8 +592,7 @@ object; it is described after the checks. Stage 6, the face store, came next.
 What we built:
 
 1. **Routing.** `GpuVoxel_Direct_Parts` takes a part that only copy or translucent blits show. A translucent blit takes
-   a stencil value, as a hard shadow does, from the same 255 a pass (`GPU_VOXEL_STENCILS`, formerly
-   `GPU_VOXEL_SHADOW_STENCILS`); when a pass needs more, its parts with such blits take the image route.
+   a stencil value, as a hard shadow does, from the same 255 a pass (`GPU_VOXEL_STENCILS`); when a pass needs more, its parts with such blits take the image route.
 2. **Depth pre-pass.** For a translucent blit `Submit_Draws` draws the part's layers twice in the blit's slice
    (`Scene_Blit`, `Depth_Pre_Pass` in `code/gpumap.cpp`): first writing depth only, test `LEQUAL`, then with depth test
    `EQUAL`, no depth write, the blend `Blend_State_For` gives the blit's kind, and a stencil value that passes each pixel
@@ -1172,9 +1171,8 @@ gives 0 at seven frames of it.
   the next pass is drawn in software.
 - **Zoomed out at 4K.** At the campaign and skirmish limit (`VIEW_ZOOM_MIN`, half the native zoom, `View_Zoom_Min` in
   `code/viewzoom.cpp`), the map view is twice the screen's map area each way: up to 7,680 by 4,320 map pixels on a
-  3840x2160 screen. `Pass_Fits` used to refuse every view over 2^24 pixels, so such passes were drawn in software
-  at about 20 ms a picture. The depth and alpha buffers are now addressed by row and column, the limit is gone, and
-  on XMP04T8 (a 7546x4245 view) every pass is drawn on the GPU ([GPU_MAP.md](GPU_MAP.md), Limits). What remains at
+  3840x2160 screen. `Pass_Fits` has no pixel limit, because the depth and alpha buffers are addressed by row and column. Before that,
+  a view over 2^24 pixels was drawn in software at about 20 ms a picture. On XMP04T8 (a 7546x4245 view) every pass is drawn on the GPU ([GPU_MAP.md](GPU_MAP.md), Limits). What remains at
   that size is a map view wider or taller than 16,384 pixels, and the scale cap described under GPU memory below.
 - **Interface and minimap.** The radar draws units as pixels (`RadarTrackingClass`) and the sidebar draws shapes; neither
   reads the map pass, so they do not change. The CPU picture holds no voxel pixels while the GPU draws the pass, as
@@ -1259,7 +1257,7 @@ was drawn in software. On XMP04T8 at zoom 0.50 (a 7546x4245 view), uncapped (`VS
 At zoom 0.59 and 0.69 the software draw took 13.52 ms and 9.97 ms before; after, 0.56 ms and 0.47 ms, with no pass
 in software.
 
-The large battle is `bench-large-battle-xmp04-zoomed-out.txt`: the forces of `bench-large-battle.txt` (336 objects) on XMP04T8 with the map revealed, at zoom 0.50 and 3840x2160. No pass is drawn in software. Capped at `RenderFrameRate=240` and uncapped, steadier of two runs, with other games running on the machine (`scratch-agent/direct-voxels/ZOOMED_OUT.md` has every run):
+The large battle is `bench-large-battle-xmp04-zoomed-out.txt`: the forces of `bench-large-battle.txt` (336 objects) on XMP04T8 with the map revealed, at zoom 0.50 and 3840x2160. No pass is drawn in software. Capped at `RenderFrameRate=240` and uncapped, steadier of two runs, with other games running on the machine:
 
 | Keys | Capped draws a second | Capped mean / p95 draw | Uncapped draws a second | Uncapped mean / p95 draw | Uncapped `draw.gpumap` | Uncapped `present.gputime` |
 |---|---:|---:|---:|---:|---:|---:|
