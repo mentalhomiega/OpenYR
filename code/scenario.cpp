@@ -3806,6 +3806,11 @@ static Cell const Clip_Move(Cell const & cell, FacingType facing, int dist)
 /// </summary>
 void ScenarioClass::Save(SaveStreamClass & stream) const
 {
+	if (stream.Is_Steady()) {
+		const_cast<ScenarioClass *>(this)->Serialize(stream);
+		return;
+	}
+
 	DebugString("Scenario Save: ElapsedTimer = %d\n", (int)ElapsedTimer);
 	ElapsedTimer.Stop();
 
@@ -3852,7 +3857,9 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RandomNumber);
 	stream.Serialize(Difficulty);
 	stream.Serialize(CDifficulty);
-	stream.Serialize(ElapsedTimer);
+	if (!stream.Is_Steady()) {
+		stream.Serialize(ElapsedTimer);
+	}
 	stream.Serialize(Waypoint);
 	stream.Serialize(ExtraWaypoints);
 	stream.Serialize(MissionTimer);

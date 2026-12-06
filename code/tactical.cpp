@@ -4857,6 +4857,11 @@ void Tactical::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
 
+	// The view is the player's and drawing moves it on, so it is no part of the game state.
+	if (stream.Is_Steady()) {
+		return;
+	}
+
 	// The caption is saved as UTF-16 code units, so the layout is the same on every platform.
 	char16_t caption[ARRAY_SIZE(ScreenText)] = {};
 	if (stream.Is_Saving()) {

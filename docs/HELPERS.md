@@ -306,6 +306,10 @@ a default and returns it when the section or entry is missing.
 | `Is_Current_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `Get_Savefile_Info(name, info)` | `saveload.h` | Reads a save's listing fields without loading it. |
 | `Save_Object`, `Load_Object`, `Load_Object_As<T>` | `saveload.h` | Object records. `Load_Object_As` destroys a record of the wrong class and fails the stream. |
+| `Snapshot_Game_State(content, records, trace, quiet)`, `SaveRecordMark` | `saveload.h` | The game state a save would hold as bytes in memory, with where each part and object record starts. Two snapshots of one game state are equal. With a trace it also names the source line that wrote each value. The game is left as it was. |
+| `SaveStreamClass::Is_Steady()` | `savestream.h` | True in a snapshot. Leave out of a steady stream what follows the computer's clock or belongs to the player's view; never use it to change what a real save holds. |
+| `Object_CRC_List(names)` | `saveload.h` | The sync checksum of each object on its own, in the order of `Object_CRCs`, with each one's heap and place when asked. |
+| `DrawPureScope`, `DrawPure_Check_Is_On()`, `DrawPure_Set_Check(interval)` | `drawpure.h` | The draw purity check: a scope around a draw compares the game state before and after and logs a `DRAW_PURE` line for each value the draw changed ([PERF_REWORKS.md](PERF_REWORKS.md#rework-c-simulate-and-draw-in-parallel)). |
 
 ## UI screens
 

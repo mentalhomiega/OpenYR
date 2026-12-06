@@ -4518,10 +4518,15 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Owner);
 	stream.Serialize(InfType);
 	stream.Serialize(BridgeInfType);
-	stream.Serialize(LastRedrawFrame);
-	stream.Serialize(LastUnknownDrawFrame);
-	stream.Serialize(LastBridgeDrawFrame);
-	stream.Serialize(LastBridgeDrawRect);
+	// LastRedrawFrame, LastUnknownDrawFrame and the LastBridgeDraw members -- drawing keeps them to skip a repeated
+	// draw, and the first draw after a load repeats nothing.
+	if (stream.Is_Loading()) {
+		LastRedrawFrame = -1;
+		LastUnknownDrawFrame = -1;
+		LastBridgeDrawFrame = -1;
+		LastBridgeDrawRect = Rect(0, 0, 0, 0);
+		LastBridgeDrawRedraws = (unsigned char)-1;
+	}
 	stream.Serialize(CloakCount);
 	stream.Serialize(SensorCount);
 	stream.Serialize(DisguiseSensorCount);
@@ -4539,7 +4544,6 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GreenTint);
 	stream.Serialize(BlueTint);
 	stream.Serialize(Tube);
-	stream.Serialize(LastBridgeDrawRedraws);
 	stream.Serialize(IsIceGrowthAllowed);
 	stream.Serialize(SubTile);
 	stream.Serialize(Height);
@@ -4547,8 +4551,11 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Elevation);
 	stream.Serialize(OverlayData);
 	stream.Serialize(SmudgeData);
-	stream.Serialize(ShadowFrame);
-	stream.Serialize(FogFrame);
+	// ShadowFrame, FogFrame -- the shroud and fog frames the player's screen shows for the cell, which drawing sets.
+	if (stream.Is_Loading()) {
+		ShadowFrame = -2;
+		FogFrame = -2;
+	}
 	stream.Serialize(AdjacentObjectCount);
 
 	/*

@@ -374,6 +374,10 @@ void RadarEventClass::Get_Event_Rect(Point2D (& event_rect)[4]) const
 /// <returns>bool; Were the events written successfully?</returns>
 bool RadarEventClass::Save(SaveStreamClass & stream)
 {
+	// The radar's event marks are the player's and drawing animates them, so they are no part of the game state.
+	if (stream.Is_Steady()) {
+		return(true);
+	}
 
 	int count = RadarEvents.Count();
 	stream.Serialize(count);

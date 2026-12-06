@@ -626,10 +626,11 @@ class TechnoClass :	public RadioClass,
 		/*
 		 * This is the screen row below which a sinking object is clipped away, recalculated as
 		 * it is drawn. Cutting the image off rather than shrinking it is what makes the object
-		 * appear to slide beneath the surface. It depends on the view of the machine that draws the
-		 * object, so it is left out of the sync checksum.
+		 * appear to slide beneath the surface. Only drawing reads and writes it, so it is left out of the
+		 * sync checksum and of game state snapshots; a save keeps it so that a load shows the same
+		 * waterline. 0 means the object has not been drawn sinking yet.
 		 */
-		short SinkingYOffset;
+		mutable short SinkingYOffset;
 
 		/*
 		 * If this object is sinking out of sight, as a vehicle does when it breaks through the
@@ -1147,7 +1148,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Do_Cloak(bool silent=false);
 		virtual void Do_Shimmer(void) override;
 		int Get_Predator_Offset(void) const;
-		void Calculate_Sinking_Offset(short height, int y);
+		void Calculate_Sinking_Offset(short height, int y) const;
 		void Draw_Target_Laser(void) const;
 		static void Draw_Double_Selection_Bracket(Coord const & coord1, Coord const & coord2, int color);
 		static void Draw_Single_Selection_Bracket(Coord const & coord1, Coord const & coord2, int color);

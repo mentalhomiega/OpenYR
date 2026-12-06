@@ -147,6 +147,11 @@ void TabClass::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
 
+	// The credit readout and its timers are the player's and drawing moves them on, so they are no part of the game state.
+	if (stream.Is_Steady()) {
+		return;
+	}
+
 	stream.Serialize(Credits);
 	stream.Serialize(FlasherTimer);
 

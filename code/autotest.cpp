@@ -56,6 +56,7 @@
 #include "ccini.h"
 #include "data.h"
 #include "diskfile.h"
+#include "drawpure.h"
 #include "lcwstraw.h"
 #include "xstraw.h"
 #include "builtype.h"
@@ -3685,6 +3686,16 @@ static void Draw_Check_Step(StepType const & step, void (*setter)(bool))
 	bool const on = step.Argument_Int() != 0;
 	setter(on);
 	DebugString("AUTOTEST %s %d\n", step.Command.c_str(), (int)on);
+}
+
+
+// drawpurecheck <interval>: checks that every draw of the map view (every second one with 2, and so on) leaves the
+// game state as it found it, logging a DRAW_PURE line for each saved value a draw changed; 0 stops the check and logs
+// how many checked draws changed the state.
+static void Drawpurecheck_Step(StepType const & step)
+{
+	DebugString("AUTOTEST %s %d\n", step.Command.c_str(), step.Argument_Int());
+	DrawPure_Set_Check(step.Argument_Int());
 }
 
 
@@ -10126,6 +10137,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpureplay", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Replay_Check);}},
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
+		{"drawpurecheck", Drawpurecheck_Step},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
