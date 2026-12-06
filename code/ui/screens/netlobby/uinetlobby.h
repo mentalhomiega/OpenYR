@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "lobbymodes.h"
 #include "ui/uipreview.h"
 #include "ui/uisettingrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
@@ -71,6 +72,8 @@ struct UINetOption
 	std::string Color;
 	/// The tip shown while the pointer rests on the box that holds the option; empty for none.
 	std::string Tip;
+	/// Shown but not pickable, such as a game mode whose files the mod lacks.
+	bool Disabled = false;
 };
 
 
@@ -251,6 +254,13 @@ std::unique_ptr<UIViewClass> UI_Net_Setup_View(UINetLobbyPresenterClass & presen
 bool UI_Net_Apply_Switch(UINetSwitch which, bool on);
 bool UI_Net_Apply_Slider(UINetSlider which, int value);
 void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min);
+
+// A declared lobby row's key is this followed by the declared option's name.
+inline constexpr char UI_NET_LOBBY_KEY[] = "LobbyOption";
+
+// Shows the declared lobby: its modes with the unplayable ones disabled, the chosen mode, and the options as rows,
+// which read_only locks, as a guest's are. The state shows no declared lobby when the choice names no declared mode.
+void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, bool read_only);
 
 UINetLobbyServiceClass & UI_Net_Lobby_Service(void);
 UINetChoice UI_Net_Lobby_Run(void);

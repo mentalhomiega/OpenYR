@@ -71,6 +71,8 @@ struct UISkirmishOption
 	std::string Color;
 	/// The tip shown while the pointer rests on the box that holds the option; empty for none.
 	std::string Tip;
+	/// Shown but not pickable, such as a game mode whose files the mod lacks.
+	bool Disabled = false;
 };
 
 
