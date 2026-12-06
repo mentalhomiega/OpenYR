@@ -502,7 +502,6 @@ bool RLE_Blit(Surface & dest, Rect const & destrect, Surface const & source, Rec
  *=============================================================================================*/
 bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surface const & source, Rect const & scliprect, Rect const & ssrect, RLEBlitter const & blitter, int zdepth, ZGradientType zgrad, int alpha, int, Surface * zshape, Point2D zpoint)
 {
-	static char _temp_buf[256];
 
 	unsigned short * zbuffer_offset = NULL;
 	unsigned short * abuffer_offset = NULL;
@@ -593,7 +592,13 @@ bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 				zshapelock = (char *)zshape_window.data();
 			}
 		} else {
-			zshapelock = _temp_buf;
+			// Without a depth shape, a blit that reads one sees 0 for every pixel of a row, however wide the row is.
+			static std::vector<char> no_zshape;
+			std::size_t const needed = (std::size_t)std::max(0, srect.Width + leftmargin);
+			if (no_zshape.size() < needed) {
+				no_zshape.assign(needed, 0);
+			}
+			zshapelock = no_zshape.data();
 		}
 	}
 

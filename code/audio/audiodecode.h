@@ -140,6 +140,32 @@ class AudioByteSourceClass
 };
 
 
+// Reads another source in large blocks, so a decoder that asks for a few bytes at a time reaches the
+// file layer once per block. Position and Size are those of the bytes handed out.
+class AudioReadAheadSourceClass : public AudioByteSourceClass
+{
+	public:
+		static size_t const BLOCK_BYTES = 65536;
+
+		explicit AudioReadAheadSourceClass(std::unique_ptr<AudioByteSourceClass> inner);
+
+		size_t Read(void * buffer, size_t bytes) override;
+		bool Seek(size_t position) override;
+		size_t Position(void) const override { return(Cursor); }
+		size_t Size(void) const override { return(Inner->Size()); }
+
+	private:
+		bool Fill_Block(void);
+
+		std::unique_ptr<AudioByteSourceClass> Inner;
+		std::vector<uint8_t> Block;
+		// The offset in the file of Block[0], and how many bytes of Block are valid.
+		size_t BlockStart;
+		size_t BlockLength;
+		size_t Cursor;
+};
+
+
 // The frames of an Ogg file per its first stream's last page, or zero for
 // data that is not Ogg. Streamed Vorbis states no length of its own.
 uint64_t Audio_Ogg_Length_Frames(AudioByteSourceClass & source);

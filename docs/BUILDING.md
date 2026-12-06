@@ -348,6 +348,19 @@ Git is optional at build time once the complete source tree is present. Without
 Git or repository metadata, the build records the commit as `unknown` and shows
 the version without one.
 
+## Memory-checked build (AddressSanitizer)
+
+A build with the MSVC AddressSanitizer reports a read or write past an object, a use after free and a double free at the first bad access, with the stacks that allocated and freed the memory. We use it to find the faults that otherwise show up as a crash somewhere else, hours later. It needs the 64-bit build and Release, and it takes its own build folder, so it never mixes with the normal one:
+
+```powershell
+cmake -S . -B build-asan -G "Visual Studio 17 2022" -A x64 -DOPENTS_ASAN=ON
+cmake --build build-asan --config Release --parallel 2
+```
+
+`OPENTS_ASAN=ON` compiles every file of the tree, the third-party libraries included, with `/fsanitize=address /Oy- /Zi`, links with `/DEBUG /INCREMENTAL:NO`, and removes `NDEBUG` from the game so that its asserts (for example the index check of `VectorClass`) run. It cannot be combined with `OPENTS_LTO` or `OPENTS_PGO`, and Debug configurations are left as they are.
+
+Expect the game to run at about half speed and to use about twice the memory. The configure step copies the sanitizer's runtime DLL (`clang_rt.asan_dynamic-x86_64.dll`) beside the game, the launcher and the tests, so they start without the compiler's folder on the path. The unit tests run as usual (`ctest --test-dir build-asan -C Release`), except that `launcher_e2e` is left out, because it copies the launcher to other folders. To play an autotest, copy the build's `bin\Release` to a folder, put the runtime DLL in it with an `OPENTS.INI`, and run the script with `scripts/run_autotest.ps1 -InstallDir`, as the regression suite does. Set `ASAN_OPTIONS=log_path=/folder/name` first, with no drive letter (a colon ends the option): the game has no console, and the report would otherwise be lost. A report ends the game; we treat it like a crash. Leak reports are not available on Windows. A run takes about three times as long, and the watchdog may write a few `exception-hang` folders for frames that took over 5 seconds; they are not hangs. An assert that fails in this build opens a message box and stops the game until the watchdog's report names it (the stack in `stall.txt` shows the assert).
+
 ## Fuzz tests
 
 `tests/fuzz` holds one CTest test, named `fuzz_<parser>`, for each parser that reads data from outside the game:
