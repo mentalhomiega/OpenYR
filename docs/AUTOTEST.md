@@ -425,6 +425,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `fpscolumn` | Logs the top row and right edge of the superweapon column, the left edges of the messages and the `ShowFPS` counts, and whether the column overlaps either text. A right edge of -1 means the column draws nothing. |
 | `fullname <TypeID>` | Logs the name players see for the type and the string label it comes from. |
 | `hashparts` | Logs each value the state hash covers, one object per line, so two runs whose hashes differ can be compared line by line. |
+| `savefields <Type>` | Logs the rule flags, the emissive and Ivan image keys, the turret bob and palette of unit types and the low power announcement, and for the player's objects of that type the mirage look frame and the recoil. A save and a load in between must leave every line as it was (`save-state-fields.txt`). |
 | `heights <TypeID>` | Logs the height above the ground of each object of that type, whoever owns it, with its cell. |
 | `highcell` | Logs the highest cell on the map. |
 | `ini <section>` | Logs every entry of that section of the rules file, as the game read it. |

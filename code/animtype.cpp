@@ -803,6 +803,10 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SpawnsParticleRangeMinimum);
 	stream.Serialize(SpawnsParticleRangeMaximum);
 	stream.Serialize(IsPsiWarning);
+	stream.Serialize(EmissiveStrength);
+	stream.Serialize(IsEmissiveKeyed);
+	// IsArtMissing -- a cache of one failed art lookup; the lookup is made again.
+	// ArtMissingTheater
 }
 
 

@@ -1,0 +1,30 @@
+; A plan made in planning mode survives a save and a load. E1 is given three planned orders and the plan is committed, so
+; it is running; at frame 410 the game is quick-saved, at frame 420 a normal order wipes the plan, and at frame 500 the save is
+; loaded. The plan state (queued orders, whether the plan runs, the order being carried out and the leg) was not saved, so a
+; loaded game forgot the plan.
+; Expected: planstate E1 at frames 400 and 560 shows the same cell, orders count, running flag, mission and target; frame 425
+; shows orders 0 running 0 (the normal order); and the unit goes on through the planned cells afterwards (where E1 at 700 to 1500
+; keeps visiting 70,63, 70,68 and 66,68 in turn), as an unsaved run does.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent35 -Script src-agent35/tests/autotest/save-plan-state.txt -Width 1024 -Height 768 -Seconds 200 -Filter "AUTOTEST   (planstate|where)|LOADING GAME|Exception"
+30 command CenterBase
+300 grantunit E1 60 63
+305 reveal
+306 view 65 65
+310 select E1
+320 planning 1
+330 clickcell E1 70 63
+331 clickcell E1 70 68
+332 clickcell E1 66 68
+340 planning 0
+400 planstate E1
+410 command QuickSave
+420 clickcell E1 56 56
+425 planstate E1
+500 command QuickLoad
+560 planstate E1
+700 where E1
+900 where E1
+1100 where E1
+1300 where E1
+1500 where E1
+1600 quit
