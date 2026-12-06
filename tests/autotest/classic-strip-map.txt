@@ -2,7 +2,7 @@
 ; Map input round a command strip that was moved, at 1280x720: HudCommandBar OffsetX 100 and OffsetY -380 puts the strip at 100,308 1112x32 over the middle of the map, and the map takes the whole screen. Four units, at the window
 ; pixels cellpixel gives for them: E1 at 640,330 and E2 at 760,330 under the strip, FV at 460,420 below it, and GGI at 430,705 where the strip used to stand.
 ; 1. A band from 300,250 to 900,450 passes over the strip: it selects FV, and skips E1 and E2 under the strip.
-; 2. A band from 300,600 to 800,719 over the strip's old place selects GGI: the map shows there now.
+; 2. A band from 300,600 to 800,715 over the strip's old place selects GGI: the map shows there now.
 ; 3. With GGI selected, a press on the strip at 500,324 dragged to 900,450 and released there starts no band: GGI stays selected.
 ; 4. A right click on the strip at 500,324 leaves GGI selected; a right click on the map at 900,200 deselects it.
 ; 5. With GGI selected, a click at 500,324 orders nothing, and a click at 600,700, where the strip used to stand, orders it to move.
@@ -29,9 +29,9 @@
 100 windowpress 300 600
 101 hold 01
 102 windowmove 600 650
-103 windowmove 800 719
-104 windowmove 800 719
-105 windowrelease 800 719
+103 windowmove 800 715
+104 windowmove 800 715
+105 windowrelease 800 715
 106 release 01
 130 selected
 150 windowpress 500 324
