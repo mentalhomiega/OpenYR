@@ -32,6 +32,10 @@ extern bool AreReferrersKept;
 // whole, and no switch asks for the walk.
 bool Referrers_Drive_Removals(void);
 
+// With OPENYR_REFERRER_TIME=1, the calls that kept the lists (a changed store, or an object forgotten) and the time
+// they took, clock reads included. Returns false when the switch is off.
+bool Referrer_Keeping_Cost(long long & calls, double & milliseconds);
+
 // A load stores pointers without Set_Ref. From this call until Rebuild_Referrers the lists are not whole.
 void Referrers_Are_Loading(void);
 

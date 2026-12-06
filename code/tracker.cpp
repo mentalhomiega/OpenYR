@@ -149,7 +149,7 @@ static unsigned ObjectHolderChanges = 0;
 
 // The order number of the ObjectPtrTracker entry at the same index. A new entry takes the next number, so the
 // numbers ascend with the index, and the place of a holder is found from its number without a walk. A particle
-// system or a wave is tracked twice, by ObjectClass and by its own class; its HolderOrder is that of the first entry.
+// system is tracked twice, by ObjectClass and by its own class; its HolderOrder is that of the first entry.
 static std::vector<unsigned long long> ObjectHolderOrders;
 static unsigned long long LastHolderOrder = 0;
 
@@ -791,10 +791,11 @@ static int Walk_Object_Holders(ObjectRemoval const & removal, int from, bool che
 }
 
 
-// The broadcasts the lists drove, the visits they made, and the broadcasts the walk finished because a visit
-// added or removed a holder.
+// The broadcasts the lists drove, the visits they made, those of them to a listed holder or the object itself, and
+// the broadcasts the walk finished because a visit added or removed a holder.
 static long long ListDrivenBroadcasts = 0;
 static long long ListDrivenVisits = 0;
+static long long ListDrivenListedVisits = 0;
 static long long ListDrivenFinishedByWalk = 0;
 
 
@@ -834,10 +835,12 @@ static int Detach_Listed_Holders(ObjectRemoval const & removal)
 		AbstractClass * holder = Next_Listed_Holder(removal.Target, last);
 		RTTIType holder_rtti = holder != NULL ? (RTTIType)holder->RTTI : RTTI_NONE;
 		unsigned long long order = holder != NULL ? holder->HolderOrder : 0;
+		bool is_listed = holder != NULL;
 		if (few < FewObjectHolders.size() && (holder == NULL || FewObjectHolders[few].Order < order)) {
 			holder = FewObjectHolders[few].Holder;
 			holder_rtti = FewObjectHolders[few].Rtti;
 			order = FewObjectHolders[few].Order;
+			is_listed = false;
 			few++;
 		}
 		if (holder == NULL) {
@@ -851,6 +854,7 @@ static int Detach_Listed_Holders(ObjectRemoval const & removal)
 		unsigned const changes = ObjectHolderChanges;
 		std::size_t const removed = HolderOrdersRemoved.size();
 		visits++;
+		ListDrivenListedVisits += is_listed;
 		holder->Detach(removal.Target, removal.All);
 		if (changes != ObjectHolderChanges) {
 			// Every entry taken out before the one just visited moved that one down a place.
@@ -906,7 +910,24 @@ static void Write_Lists_Report(void (*print)(char const * line, void * context),
 	}
 	std::snprintf(line, sizeof(line), "%sdetach lists audits: %lld pointers, %lld unlisted\n", prefix, AuditPointers, AuditUnlisted);
 	print(line, context);
-	std::snprintf(line, sizeof(line), "%sdetach lists drove %lld broadcasts with %lld visits; the walk finished %lld\n", prefix, ListDrivenBroadcasts, ListDrivenVisits, ListDrivenFinishedByWalk);
+	long long keeping_calls = 0;
+	double keeping_ms = 0.0;
+	if (Referrer_Keeping_Cost(keeping_calls, keeping_ms)) {
+		std::snprintf(line, sizeof(line), "%sdetach lists keeping: %lld calls, %.1f ms, frame %d\n", prefix, keeping_calls, keeping_ms, Frame);
+		print(line, context);
+		// The holders every broadcast still visits, by kind.
+		std::map<int, int> few_kinds;
+		for (FewHolder const & few : FewObjectHolders) {
+			few_kinds[(int)few.Rtti]++;
+		}
+		std::string kinds;
+		for (auto const & [rtti, count] : few_kinds) {
+			kinds += " rtti " + std::to_string(rtti) + ": " + std::to_string(count) + ",";
+		}
+		std::snprintf(line, sizeof(line), "%sdetach lists short holder list: %d holders,%s\n", prefix, (int)FewObjectHolders.size(), kinds.c_str());
+		print(line, context);
+	}
+	std::snprintf(line, sizeof(line), "%sdetach lists drove %lld broadcasts with %lld visits, %lld to listed holders; the walk finished %lld\n", prefix, ListDrivenBroadcasts, ListDrivenVisits, ListDrivenListedVisits, ListDrivenFinishedByWalk);
 	print(line, context);
 	for (auto const & [name, count] : AuditMembers) {
 		std::snprintf(line, sizeof(line), "%sdetach lists audit unlisted member %s: %lld\n", prefix, name.c_str(), count);
