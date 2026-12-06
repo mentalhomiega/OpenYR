@@ -101,6 +101,7 @@
 #include "beacon.h"
 #include "bench.h"
 #include "bitfont.h"
+#include "gamefont.h"
 #include "blight.h"
 #include "building.h"
 #include "builtype.h"
@@ -2261,20 +2262,21 @@ static bool Init_Fonts(void)
 	/*
 	**	Yuri's Revenge draws all of its text with the one Unicode font.
 	*/
-	CCFileClass unicode("GAME.FNT");
-	if (unicode.Is_Available()) {
-		std::vector<unsigned char> image;
-		if (Read_File_Bytes(unicode, image)) {
-			std::shared_ptr<BitFontData const> data = BitFontData::Parse(image.data(), image.size());
-			if (data != NULL) {
-				Metal12FontPtr = new BitFontClass(data);
-				MapFontPtr = new BitFontClass(data);
-				Font6Ptr = new BitFontClass(data);
-				EditorFont = new BitFontClass(data);
-				Font8Ptr = new BitFontClass(data);
-				GradFont6Ptr = new BitFontClass(data);
-				return(true);
-			}
+	std::vector<unsigned char> image;
+	std::string source;
+	if (Read_Game_Font(image, source)) {
+		std::shared_ptr<BitFontData const> data = BitFontData::Parse(image.data(), image.size());
+		if (data != NULL) {
+			DebugString("Game font: GAME.FNT from %s, original game font %s%s, ASCII widths %d.\n", source.c_str(),
+				Original_Game_Font_In_Force() ? "on" : "off", Original_Game_Font_Forced() ? " (forced by a mod)" : "",
+				data->Ascii_Width_Sum());
+			Metal12FontPtr = new BitFontClass(data);
+			MapFontPtr = new BitFontClass(data);
+			Font6Ptr = new BitFontClass(data);
+			EditorFont = new BitFontClass(data);
+			Font8Ptr = new BitFontClass(data);
+			GradFont6Ptr = new BitFontClass(data);
+			return(true);
 		}
 		DebugString("GAME.FNT is not a usable font; using the older fonts.\n");
 	}
