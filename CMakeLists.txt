@@ -56,7 +56,7 @@ if(OPENTS_ASAN)
     # One setting for the whole tree, because the standard library marks its containers differently under
     # the sanitizer and the linker refuses objects that disagree.
     add_compile_options("$<$<CONFIG:Release>:/fsanitize=address>" "$<$<CONFIG:Release>:/Oy->")
-    add_link_options("$<$<CONFIG:Release>:/INCREMENTAL:NO>")
+    add_link_options("$<$<CONFIG:Release>:/INCREMENTAL:NO>" "$<$<CONFIG:Release>:/DEBUG>")
 endif()
 
 set(OPENTS_WHOLE_PROGRAM OFF)
