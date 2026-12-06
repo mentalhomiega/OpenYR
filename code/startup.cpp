@@ -738,9 +738,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		if (Special.IsFromInstall == true && !Spawner_Is_Requested()) {
 			ConfigINI.Put_Bool("Intro", "PlayIntro", false);
 
-			// Left closed, so that saving opens it for writing itself.
-			cfile->Close();
-			ConfigINI.Save(*cfile, false);
+			ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 		}
 
 		cfile->Close();

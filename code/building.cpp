@@ -103,6 +103,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "autotest.h"
@@ -8624,6 +8625,7 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 		**	Get a building entry.
 		*/
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		/*
 		**	1st token: house name.
@@ -8646,23 +8648,23 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 			/*
 			**	3rd token: strength.
 			*/
-			strength = atoi(strtok(NULL, ","));
+			strength = MapParse::Next_Int();
 
 			/*
 			**	4th token: cell #.
 			*/
 			if (NewINIFormat >= 4) {
-				int x = atoi(strtok(NULL, ","));
-				int y = atoi(strtok(NULL, ","));
+				int x = MapParse::Next_Int();
+				int y = MapParse::Next_Int();
 				cell = Cell(x,y);
 			} else {
-				cell = Cell(atoi(strtok(NULL, ",")));
+				cell = Cell(MapParse::Next_Int());
 			}
 
 			/*
 			**	5th token: facing.
 			*/
-			facing = (Dir256)atoi(strtok(NULL, ","));
+			facing = (Dir256)MapParse::Next_Int();
 
 			/*
 			**	6th token: triggername (can be NULL).

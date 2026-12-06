@@ -58,6 +58,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "lobbycolor.h"
 #include "pathahead.h"
@@ -2106,11 +2107,18 @@ std::string Mission_Database_Briefing_Label(char const * map, bool & has_databas
 }
 
 
+// Writes a problem found in a map's lines to the debug log.
+static void Log_Map_Problem(char const * text)
+{
+	DebugString("%s", text);
+}
+
+
 // Adds the mission INI files of the scenario being started to the rules, and reads its name and
 // briefing from them.
 static void Read_Mission_Files(void)
 {
-	char buffer[32];
+	char buffer[_MAX_FNAME + 8];
 	CCINIClass mini;
 	CCFileClass cfile;
 
@@ -2340,6 +2348,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	DebugString("Finished Rule->Addition() with scenario overrides\n");
 	HouseTypeClass::Prepare_RA2_Numbering(ini);
 	AutoTest_Require_RA2_Numbering(HouseTypeClass::RA2_Numbering_Loaded());
+	MapParse::Begin_Map(Scen->ScenarioName, Log_Map_Problem);
 	Check_Map_Rules(Scen->ScenarioName, std::string_view(Scen->SourceFile.Data(), Scen->SourceFile.Size()), DeploymentConfig.RulesFile.c_str());
 	TutorialText.Read_Overrides(ini);
 	AutoTest_Rules_Read();
@@ -4180,8 +4189,11 @@ bool ScenarioClass::Read_Local_INI(CCINIClass const & ini)
 		}
 
 		ini.Get_String(SECTION, entry, NULL, buffer, sizeof(buffer));
+		MapParse::Begin_Line(SECTION, entry);
 		char * token = strtok(buffer, ",");
-		strcpy(LocalFlags[index].VariableName, token);
+		if (!MapParse::Copy_Text(LocalFlags[index].VariableName, sizeof(LocalFlags[index].VariableName), token)) {
+			MapParse::Report("the variable name is too long and is cut");
+		}
 
 		token = strtok(NULL, ",");
 		if (token != NULL) {

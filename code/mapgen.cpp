@@ -4029,7 +4029,7 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 			if (ini.Load(file)) {
 				if (ini.Get_String("RandomMap", "Description", 0, buffer, sizeof(buffer)) > 0 )
 				{
-					strncpy(entry->Descr, buffer, sizeof(buffer));
+					snprintf(entry->Descr, sizeof(entry->Descr), "%s", buffer);
 					entry->Valid = true;
 				} else {
 					entry->Descr[0] = 0;
@@ -4037,9 +4037,8 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 				}
 				entry->Scenario = 0;
 				entry->House = HOUSE_FIRST;
-				strncpy(entry->Filename, ff->cFileName, sizeof(entry->Filename));
-				if (!strlen(entry->Filename)) {
-					strncpy(entry->Filename, ff->cAlternateFileName, sizeof(entry->Filename));
+				if (!entry->Set_File_Name(*ff)) {
+					return(false);
 				}
 				entry->DateTime.dwHighDateTime = ff->ftLastWriteTime.dwHighDateTime;
 				entry->DateTime.dwLowDateTime = ff->ftLastWriteTime.dwLowDateTime;

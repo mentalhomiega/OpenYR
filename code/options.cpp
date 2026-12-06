@@ -897,8 +897,6 @@ void OptionsClass::Load_HDR_Output(void)
  *=============================================================================================*/
 void OptionsClass::Save_Settings (void)
 {
-	CCFileClass file(DeploymentConfig.SettingsFile.c_str());
-
 	DebugString("Saving game settings\n");
 
 	/*
@@ -987,7 +985,7 @@ void OptionsClass::Save_Settings (void)
 	/*
 	**	Write the INI data out to a file.
 	*/
-	ConfigINI.Save(file, false);
+	ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 }
 
 

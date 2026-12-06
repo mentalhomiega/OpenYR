@@ -44,6 +44,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "base.h"
 
@@ -466,6 +467,7 @@ void BaseClass::Read_INI(CCINIClass const & ini, char const * hname)
 		*/
 		sprintf(uname,"%03d",i);
 		ini.Get_String(hname, uname, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(hname, uname);
 
 		/*
 		**	Set the node's building type
@@ -480,8 +482,8 @@ void BaseClass::Read_INI(CCINIClass const & ini, char const * hname)
 		**	Read & set the node's coordinate
 		*/
 		Cell cell;
-		cell.X = atoi(strtok(NULL,","));
-		cell.Y = atoi(strtok(NULL,","));
+		cell.X = MapParse::Next_Int();
+		cell.Y = MapParse::Next_Int();
 		node.CellID = cell;
 
 		/*

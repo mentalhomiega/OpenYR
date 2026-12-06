@@ -161,20 +161,18 @@ void SwizzleManagerClass::Here_I_Am(SwizzleIDType id, void * pointer)
 
 
 /// <summary>
-/// Fills in every outstanding pointer request.
-/// The requests registered by Swizzle are matched
-/// against the addresses announced by Here_I_Am, and each real address is written into the
-/// pointer that asked for it. Both tables are emptied once the matching is done.
+/// Fills in every outstanding pointer request, and says so when one cannot be filled.
+/// The requests registered by Swizzle are matched against the addresses announced by
+/// Here_I_Am, and each real address is written into the pointer that asked for it. Both
+/// tables are emptied once the matching is done, whether or not it was whole.
 /// </summary>
-/// <remarks>Every ID handed to Swizzle must have been announced by Here_I_Am. An unmatched
-/// request is fatal: by this point the game state it belonged to has already been replaced,
-/// so the orphans are reported and the game exits rather than run on dangling pointers.
-/// </remarks>
-void SwizzleManagerClass::Resolve(void)
+/// <param name="problem">Receives the text for the player when a request found no match.</param>
+/// <returns>bool; Was every request answered?</returns>
+bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 {
 	if (RequestTable.empty()) {
 		Discard();
-		return;
+		return(true);
 	}
 
 	std::sort(PointerTable.begin(), PointerTable.end(),
@@ -221,10 +219,9 @@ void SwizzleManagerClass::Resolve(void)
 
 	if (orphans > 0) {
 		char txt[512];
-		sprintf(txt, "Save game load failed!  %d pointer(s) could not be remapped.\n\n"
+		sprintf(txt, "%d pointer(s) could not be remapped.\n\n"
 			"The first names ID %08X, wanted by a %s slot in %s record %08X,\n"
-			"serialized at %s(%u).\n\n"
-			"The game will now exit.",
+			"serialized at %s(%u).",
 			orphans,
 			first_orphan->ID,
 			first_orphan->SlotType != NULL ? first_orphan->SlotType : "<unknown>",
@@ -232,13 +229,34 @@ void SwizzleManagerClass::Resolve(void)
 			first_orphan->OwnerID,
 			Base_Name(first_orphan->File),
 			first_orphan->Line);
-		WWMessageBox()._Process(txt, 0);
+		problem = txt;
+		Discard();
+		return(false);
+	}
+
+	Discard();
+	return(true);
+}
+
+
+/// <summary>
+/// Fills in every outstanding pointer request.
+/// </summary>
+/// <remarks>Every ID handed to Swizzle must have been announced by Here_I_Am. An unmatched
+/// request is fatal here: by this point the game state it belonged to has already been replaced,
+/// so the orphans are reported and the game exits rather than run on dangling pointers. A
+/// save file is read with Try_Resolve instead, which lets the load fail and the menu return.
+/// </remarks>
+void SwizzleManagerClass::Resolve(void)
+{
+	std::string problem;
+	if (!Try_Resolve(problem)) {
+		std::string const text = "Save game load failed!  " + problem + "\n\nThe game will now exit.";
+		WWMessageBox()._Process(text.c_str(), 0);
 
 		Emergency_Exit();
 		exit(EXIT_FAILURE);
 	}
-
-	Discard();
 }
 
 

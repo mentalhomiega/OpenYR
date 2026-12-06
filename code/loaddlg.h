@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include "mapparse.h"
 #include "session.h"
 
 #include "house.hh"
@@ -67,6 +68,20 @@ class FileEntryClass {
 			PlayerName[0] = '\0';
 			DateTime.dwHighDateTime = 0;
 			DateTime.dwLowDateTime = 0;
+		}
+
+		// Takes the file name from a directory search. A name too long for the entry gives way to the
+		// short name the file system keeps for it, and a file that has neither is left out.
+		bool Set_File_Name(WIN32_FIND_DATAA const & found)
+		{
+			if (found.cFileName[0] != '\0' && MapParse::Copy_Text(Filename, sizeof(Filename), found.cFileName)) {
+				return(true);
+			}
+			if (MapParse::Copy_Text(Filename, sizeof(Filename), found.cAlternateFileName) && Filename[0] != '\0') {
+				return(true);
+			}
+			Filename[0] = '\0';
+			return(false);
 		}
 };
 
