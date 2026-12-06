@@ -18,15 +18,51 @@
 #include "vector.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <unordered_map>
 
 
-// With the check asked for by the environment, the lists are kept from the first object on.
-bool AreReferrersKept = Detach_Check_Level() > 0;
+// Both tables are looked up by address and never walked for anything the game reads. They are never destroyed,
+// because objects are still deleted after the static destructors have run (Prog_End).
+static std::unordered_map<AbstractClass const *, std::vector<ReferrerEntry>> & ReferrersByPointee = *new std::unordered_map<AbstractClass const *, std::vector<ReferrerEntry>>;
+static std::unordered_map<AbstractClass const *, std::vector<AbstractClass const *>> & PointeesByHolder = *new std::unordered_map<AbstractClass const *, std::vector<AbstractClass const *>>;
 
-// Both tables are looked up by address and never walked for anything the game reads.
-static std::unordered_map<AbstractClass const *, std::vector<ReferrerEntry>> ReferrersByPointee;
-static std::unordered_map<AbstractClass const *, std::vector<AbstractClass const *>> PointeesByHolder;
+// OPENYR_REFERRER_WALK: 0 or unset, the lists drive the removal broadcast; 1, the walk does and no lists are
+// kept; 2, the walk does and the lists are kept.
+static int Referrer_Walk_Mode(void)
+{
+	static int const mode = [] {
+		char const * value = std::getenv("OPENYR_REFERRER_WALK");
+		return(value != NULL && (value[0] == '1' || value[0] == '2') ? value[0] - '0' : 0);
+	}();
+	return(mode);
+}
+
+// The lists are kept from the first object on, unless the walk alone is asked for and the check is off.
+bool AreReferrersKept = Referrer_Walk_Mode() != 1 || Detach_Check_Level() > 0;
+
+// False between the start of a load and the rebuild that follows it.
+static bool AreReferrersWhole = true;
+
+
+bool Referrers_Drive_Removals(void)
+{
+	return(AreReferrersKept && AreReferrersWhole && Referrer_Walk_Mode() == 0);
+}
+
+
+void Referrers_Are_Loading(void)
+{
+	AreReferrersWhole = false;
+}
+
+
+void Referrers_Cleared(void)
+{
+	ReferrersByPointee.clear();
+	PointeesByHolder.clear();
+	AreReferrersWhole = true;
+}
 
 
 // An animation's removal has its own holder list (AnimPtrTracker), so no list is kept for one.
@@ -174,6 +210,7 @@ void Rebuild_Referrers(void)
 	}
 	ReferrersByPointee.clear();
 	PointeesByHolder.clear();
+	AreReferrersWhole = true;
 	For_Each_Stored_Pointer([](AbstractClass const * holder, AbstractClass const * pointee, std::source_location const &) {
 		Referrer_Added(holder, pointee);
 	});

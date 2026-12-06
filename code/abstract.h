@@ -95,6 +95,13 @@ class AbstractClass : public IPersistent
 		bool Dirty;
 
 		/*
+		 * The place of this object in ObjectPtrTracker: a number that grows with every holder the tracker
+		 * takes, or 0 for an object it does not hold. Only tracker.cpp reads it, to visit holders in tracker
+		 * order. It is not saved and not hashed.
+		 */
+		unsigned long long HolderOrder;
+
+		/*
 		**	Constructor & destructors.
 		*/
 		AbstractClass(void);
