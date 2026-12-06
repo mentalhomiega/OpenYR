@@ -1,5 +1,5 @@
-; A Soviet Construction Yard (NACNST) builds and places a Tesla Reactor (NAPOWR). Placement keeps the yard linked to the plant, so the yard enters bstate 2 (BuildingClass::Mission_Repair 0x44B780) for the plant's buildup and plays its active animation. NACNST.SHP has 6 frames (3 body, 3 shadow), and the active sequence runs past frame 3, so without BodyFrameFromIdle the body would draw a shadow frame.
-; Expected: while the yard at 50,30 is in bstate 2, the drawn frame is 0, the idle frame, whatever the shape: plain YR keeps a construction yard's body unchanged through its crane sequence (watched frame by frame on the Allied yard, whose body frames 1 and 2 are visibly darker). The second NACNST at 51,96 is the computer's yard and stays at bstate 1.
+; A Soviet Construction Yard (NACNST) builds and places a Tesla Reactor (NAPOWR). As with the Allied yard, placement ends the builder's radio contact, so the yard stays in bstate 1 (mission 5) and only plays its production animation.
+; Expected: every bshape NACNST line for the yard at 50,30 has bstate 1, mission 5, shape 0 and drawn 0. The second NACNST at 51,96 is the computer's yard and stays at bstate 1.
 ; Run: scripts/run_autotest.ps1 -Build agent26 -Script src-agent26/tests/autotest/soviet-yard-anim-produce.txt -Country 8 -Width 800 -Height 600 -RenderFrameRate 30 -Settings "[Options]<newline>DebugMode=yes" -Seconds 60 -Filter "AUTOTEST|Exception"
 20 own NACNST 50 30
 30 command CenterBase
