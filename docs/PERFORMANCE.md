@@ -826,10 +826,10 @@ The totals count, for cloak broadcasts (friendly pointers stay) and full removal
 |---|---|---|---|---|---|---|---|---|---|---|
 | ETOTAL intro (Mental Omega), no input | 3,000 | 589 | 1,331,545 | 23 | 8,862 | 11,108,217 | 3,087 | 0 | 0 | 13,024, 0 |
 | Gedo `coop_paradoxPVP`, no input, image every 4th broadcast | 8,000 | 61,130 | 293,202,294 | 13,316 | 49,187 | 116,708,687 | 7,984 | 0 | 0 | 53,637, 0 |
-| Mental Omega skirmish of six computer players (`mo-soak-skirmish.txt`), image every 2nd broadcast | 20,000 | 193 | 218,765 | 77 | 8,140 | 6,002,815 | 579 | 0 | 0 | 13,296, 0 |
+| Mental Omega skirmish of six computer players (`mo-soak-skirmish.txt`) | 120,005 | 304 | 371,579 | 105 | 37,835 | 42,777,762 | 6,498 | 0 | 0 | 84,998, 0 |
 | 252 regress scripts (save, load, removal, capture, mind control, transports, spawners, teams, and the first four Allied and Soviet missions) | - | 353 | 401,315 | 43 | 253,164 | 31,719,187 | 1,755 | 0 | 0 | 6,443, 0 |
 
-The lists would make under 0.04% of the walk's visits to these kinds in every scene. Of the 252 scripts, the 251 with a recorded log gave the same log under the check; one more Mental Omega script, `mo-libra-reload.txt`, wrote a hang report while the older type check slowed its exit, so its totals are missing. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
+The lists would make under 0.04% of the walk's visits to these kinds in every scene. The skirmish and, of the 252 scripts, the 251 with a recorded log gave the same log under the check as the one recorded without it; one more Mental Omega script, `mo-libra-reload.txt`, wrote a hang report while the older type check slowed its exit, so its totals are missing. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
 
 Two things came out of the runs. The first run of `coop_paradoxPVP` missed 9 pointers by frame 2,000: reinforcements chained their members through `Next` without `Set_Ref`, the chain was later cleared through it, and members of one team lost the entry for their team link. The audit was added after that. And the older check logged a false `DETACH CHECK DIFFERENCE` for every unit and soldier that holds an animation of an attached effect, 936,000 lines by frame 1,120 of ETOTAL, because it did not know their size; it now compares them as the skipped-holder check does.
 
