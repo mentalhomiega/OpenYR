@@ -873,6 +873,10 @@ bool DSurface::Fill_Rect_Trans(Rect const & xcliprect, const RGBClass & color, u
 	}
 
 	Unlock();
+	// A translucent fill is drawn over the picture, so the emissive mask under it goes to zero.
+	if (opacity > 0) {
+		Planes_After_Fill(*this, cliprect);
+	}
 	return(true);
 }
 
