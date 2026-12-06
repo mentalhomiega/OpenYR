@@ -15,7 +15,67 @@
 
 #include "miniaudio.h"
 
+#include <algorithm>
 #include <cstring>
+
+
+AudioReadAheadSourceClass::AudioReadAheadSourceClass(std::unique_ptr<AudioByteSourceClass> inner) :
+	Inner(std::move(inner)),
+	BlockStart(0),
+	BlockLength(0),
+	Cursor(0)
+{
+}
+
+
+bool AudioReadAheadSourceClass::Fill_Block(void)
+{
+	Block.resize(BLOCK_BYTES);
+	BlockStart = Cursor;
+	BlockLength = 0;
+	if (Inner->Position() != Cursor && !Inner->Seek(Cursor)) {
+		return(false);
+	}
+	BlockLength = Inner->Read(Block.data(), BLOCK_BYTES);
+	return(BlockLength > 0);
+}
+
+
+size_t AudioReadAheadSourceClass::Read(void * buffer, size_t bytes)
+{
+	uint8_t * out = (uint8_t *)buffer;
+	size_t total = 0;
+	while (total < bytes) {
+		if (Cursor >= BlockStart && Cursor < BlockStart + BlockLength) {
+			size_t const count = std::min(bytes - total, BlockStart + BlockLength - Cursor);
+			std::memcpy(out + total, Block.data() + (Cursor - BlockStart), count);
+			total += count;
+			Cursor += count;
+		} else if (bytes - total >= BLOCK_BYTES) {
+			// A request as big as a block goes straight to the source.
+			if (Inner->Position() != Cursor && !Inner->Seek(Cursor)) {
+				break;
+			}
+			size_t const got = Inner->Read(out + total, bytes - total);
+			total += got;
+			Cursor += got;
+			break;
+		} else if (!Fill_Block()) {
+			break;
+		}
+	}
+	return(total);
+}
+
+
+bool AudioReadAheadSourceClass::Seek(size_t position)
+{
+	if (position > Inner->Size()) {
+		return(false);
+	}
+	Cursor = position;
+	return(true);
+}
 
 
 bool Aud_Read_Header(void const * data, size_t size, AUDHeaderType & header)
