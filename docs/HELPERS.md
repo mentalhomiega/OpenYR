@@ -470,6 +470,8 @@ a default and returns it when the section or entry is missing.
 | `UI_Setting_Rows`, `UI_Setting_Rows_Refresh`, `UI_Setting_Row_Execute`, `UI_Setting_Rows_Reset`, `UI_Setting_Rows_Changed`, `UI_Setting_Rows_Apply`, `UI_Setting_Rows_Set_Outside` | `ui/uisettingrows.h` | The rows a page builds from declarations, with their greying and pending values. `SettingPresetChoice` rows set several rows at once, including rows the page draws by hand (`UISettingOutsideRows`), and `.Fold` hides rows behind a button ([SETTINGS.md](SETTINGS.md#folds-and-presets)). |
 | `UI_Rml_Setting_Rows_Bind(model, name, rows)` | `ui/rml/rmlsettingrows.h` | Binds the rows for a page's markup. |
 | `UI_Rml_Show_Selection(document, id, seen)` | `ui/rml/rmlsettingrows.h` | Keeps a drop-down's shown text with its chosen option after the presenter moved the option. |
+| `UI_Lobby_Mode_Label`, `UI_Lobby_Mode_Tip`, `UI_Net_Fill_Lobby` | `ui/uilobbyrows.h`, `ui/screens/netlobby/uinetlobby.h` | A mode list with its unplayable modes disabled and the line under it, shared by the CnCNet room and the LAN lobby. |
+| `Lobby_Map_Name`, `Mod_Lobby_Map_Name` | `lobbymodes.h`, `modlobby.h` | The one format a lobby shows a map's name in. |
 | `UI_Lobby_Build_Rows`, `UI_Lobby_Take_Rows`, `UI_Lobby_Locked_Tip` | `ui/uilobbyrows.h` | A mod's declared lobby options as setting rows, for the skirmish lobby and the CnCNet room ([LOBBY_MODES.md](LOBBY_MODES.md)). |
 | `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
@@ -479,6 +481,12 @@ a default and returns it when the section or entry is missing.
 | Helper | Header | Use |
 |---|---|---|
 | `launcher::Parse_Beta`, `launcher::BetaVersionType`, `launcher::Beta_Label` | `tools/launcher/launcher_core.h` | Parse `betaN` and `betaN.M` into major and hotfix, compare them with `<`, and print "Beta N" or "Beta N.M". The launcher, setup and the in-game update panel all use them. |
+
+## Unit-test harnesses
+
+| Helper | Header | Use |
+|---|---|---|
+| `TestScratch::Folder(name)`, `TestScratch::File(name)`, `TestScratch::Run_Id()` | `tests/testscratch.h` | A scratch folder or file in the temporary folder that only this run of the harness uses. A harness never names a fixed path in the temporary folder, since ctest runs harnesses side by side and agents run ctest at the same time. |
 
 ## Local to one file
 

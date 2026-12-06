@@ -1,0 +1,395 @@
+# Performance reworks: designs and order
+
+This page ranks the large performance reworks by gain for the work they need, and gives each one a design, its
+risks, a first step and an expected gain. It is a plan: none of the designs below is built unless the page says so.
+[PERFORMANCE.md](PERFORMANCE.md) holds the measurements, [GPU_MAP.md](GPU_MAP.md) and
+[GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md) the GPU stages that are done, and
+[RENDER_THREAD.md](RENDER_THREAD.md) the render thread.
+
+## Where a frame goes now
+
+Timed on 2026-12-06 with no other game running, plain 64-bit Release, 3840x2160 map view at the furthest zoom a
+player can reach, no input, no frame limit, one draw for each game frame, `GpuRender=yes`, `GpuVoxels=yes`. Times
+are ms a game frame, means of two or three runs.
+
+| Scene | Frames a second | Logic | Draw | Of the draw: object walk | Of the draw: present |
+|---|---:|---:|---:|---:|---:|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the headline | 207 | 2.27 | 2.34 | 1.01 | 0.78 |
+| The same, `GpuVoxels=no` | 202 | 2.27 | 2.46 | 1.10 | 0.83 |
+| Mental Omega Epsilon 24 "Babel" (EMIGDAL) | 186 | 2.74 | 2.44 | 0.83 | 0.89 |
+| Gedo Edition `coop_paradoxPVP` | 74 | 9.2 | 3.7 | 1.43 | 1.13 |
+| Stock large battle (XMP04T8) | 914 | 0.31 | 0.74 | 0.20 | 0.30 |
+
+Logic by phase in the same runs (ms a game frame; `threat`, `pathfind` and `detach` are inside the object phases,
+and `ring` is inside `threat`):
+
+| Scene | Logic | Soldiers | Vehicles | Structures | `threat` | of which `ring` | `pathfind` | `detach` | Triggers |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Unthinkable (ETOTAL) | 2.26 | 0.70 | 0.55 | 0.54 | 0.61 | 0.42 | 0.09 | 0.19 | 0.02 |
+| Babel (EMIGDAL) | 2.70 | 0.55 | 0.58 | 0.89 | 0.64 | 0.52 | 0.17 | 0.24 | 0.11 |
+| Gedo `coop_paradoxPVP` | 8.98 | 2.96 | 2.78 | 1.94 | 1.60 | 1.22 | 2.01 | 1.49 | 0.07 |
+| Allied 23 "Withershins" (AWITHER), whole mission, frame limit on | 2.49 | 0.35 | 0.48 | 1.35 | 0.53 | 0.50 | 0.00 | 0.02 | 0.07 |
+
+The Withershins row is the one finale played through so far: 81,000 game frames with no input at the default
+zoom-out limit, where a draw took 0.74 ms and the game drew 591 pictures a second.
+
+With the frame limit on (45 game frames a second) the game draws several pictures for each game frame. On
+Unthinkable a draw then takes 1.63 ms and the game draws 279 pictures a second; while the view scrolls a draw takes
+2.66 ms and the game draws 179. On `coop_paradoxPVP` the game drew 57 to 59 pictures a second, about 1.3 for each
+game frame.
+
+What these numbers say:
+
+- On the headline scene logic and drawing cost the same, and they run one after the other. With the frame limit on
+  the headline scene already draws more than 240 pictures a second while the view stands still.
+- On the heavy scenes logic is the larger part: 71% of a frame on `coop_paradoxPVP`. Three systems make up 57% of
+  its logic: path searches, target scans and the removal broadcast.
+- Triggers cost 0.02 to 0.11 ms a frame on every scene we have.
+
+## Ranking
+
+| Rank | Rework | Expected gain | Work | State |
+|---:|---|---|---|---|
+| 1 | Profile-guided build | 7 to 22% more frames a second; logic 15 to 28% shorter | Days | Build options exist; release packages are plain builds |
+| 2 | F: hot data arrays and indexes for logic | Logic 10 to 25% shorter, most on the heavy maps | One to two weeks for each index | Not started |
+| 3 | C: simulate and draw in parallel | Headline without the frame limit from 207 to about 300 to 370 frames a second; draws no longer wait for a long game frame | Months, in stages that each pay | Not started |
+| 4 | D: parallel deterministic simulation | Logic up to 20% shorter on path-heavy and scan-heavy maps | Path part: a decision. Scan part: weeks | Path searches built, off by default |
+| 5 | A: GPU-resident scene | 8 to 10% on the headline without the frame limit; little with it | One to two weeks for the keys; months for terrain | Kept frames, kept draws inside a game frame and kept order are in; the rest dropped or open |
+| 6 | B: batched voxels and GPU placement | Under 0.3 ms a draw | Days to a week | Batching is in; GPU placement dropped |
+| 7 | E: event-driven triggers | At most 0.1 ms a frame | Weeks | Not worth building |
+
+We do the profile-guided build first. Then we start F with the removal broadcast, and in parallel take the first
+step of C, which is a check that costs little and finds real faults. The first three steps are:
+
+1. Build a 64-bit profile-guided game from today's source, time it against the plain build on the five scenes above,
+   and compare state hashes and a network game between the two.
+2. Add the list of objects that target each object, in check mode only, and count on `coop_paradoxPVP` how many
+   removal broadcast visits it would save.
+3. Add the draw purity check, which compares the game state before and after each draw, and fix what it finds.
+
+Two measurements cost one run each and decide later steps, so we take them with step 1: `ParallelPaths=yes` on
+`coop_paradoxPVP` and the finales (rework D), and the parts of the 1.0 ms a scroll adds to a draw (rework A).
+
+## Profile-guided and link-time build
+
+**Where time goes.** This is a compiler change, so it applies to all processor time. On 2026-12-04 the 64-bit
+profile-guided build ran against the plain 64-bit build at 218 against 194 frames a second on Unthinkable (+12%),
+234 against 200 with `GpuVoxels=no` (+17%), 69 against 64 on Babel (+7%), and 21 to 22% faster on the three Gedo
+maps. Logic fell by 15 to 28% and drawing hardly changed ([PERFORMANCE.md](PERFORMANCE.md#build-variants)).
+Link-time optimisation alone gave 1 to 7% in the 32-bit build and is part of a profile-guided build.
+
+**Design.** The CMake options `OPENTS_LTO`, `OPENTS_PGO` and `OPENTS_PGO_DATA` exist
+([BUILDING.md](BUILDING.md#whole-program-and-profile-guided-builds)). What is missing is the release path:
+
+- A training script, `scripts/pgo_train.ps1`, that plays a fixed list of autotest scripts with the instrumented game
+  and lets each exit normally. The list: Unthinkable to frame 3,000 with `GpuVoxels` yes and no, the stock large
+  battle, the late-game benchmark (path searches), Gedo `coop_paradox` to frame 2,500, a start from the menus into a
+  stock skirmish, and one save and load. The link compiles functions the profile never saw for size, so the list
+  must cover start-up, loading and the menus as well as the battles.
+- The package script takes a switch that runs the three steps (instrumented build, training, optimised link) and
+  packages the result.
+- The release check runs the dev check and regress on the profile-guided `Game.exe`, since that is the file players
+  get.
+
+**Determinism and saves.** The profile-guided builds gave the plain build's state hashes in every run of 2026-12-04:
+36 runs of the 32-bit pair, and every run of the 64-bit pair, including four scenes the profile had not seen. All
+builds keep `/fp:precise`. Saves hold no code addresses. Each release repeats the proof: hashes of the plain and
+profile-guided builds on Unthinkable, Babel and one Gedo map, and one network game between a plain and a
+profile-guided copy.
+
+**Risks.**
+
+- A scene unlike the training set runs code optimised for size. Babel gained least for that reason. We widen the
+  training list when a finale measures worse than the plain build.
+- The profile must be recorded again after every source change, which adds about 20 minutes and two links to a
+  release build. It needs Mental Omega and Gedo Edition on the build computer, so a cloud session cannot make it.
+- A profile-guided build is harder to debug. The `.map` and `.pdb` of each release must be kept for crash reports.
+- The figures are from before the voxel batching and the kept draws, so they must be measured again.
+
+**First step.** Build the 64-bit profile-guided game from today's dev with the training list above. Time it against
+the plain build in alternating runs on the five scenes of the first table and on Withershins. Compare the hash
+lines, and play one network game between the two.
+
+**Expected gain.** 7 to 22% more frames a second and 15 to 28% less logic time, from the 2026-12-04 runs. Drawing
+has become cheaper since, so logic is a larger share of a frame and the gain should lie in the upper half.
+
+## Rework F: hot data arrays and indexes for logic
+
+**Where time goes.** Three costs in the logic are walks over lists of whole objects to find a few:
+
+- The removal broadcast (`detach`): 1.49 ms a frame on `coop_paradoxPVP` (17% of logic), 0.19 to 0.24 ms on
+  Unthinkable and Babel (8 to 9%). On the Gedo map most of it is cloaking: about 60,000 broadcasts in 8,000 frames,
+  each a walk over about 8,000 holders ([PERFORMANCE.md](PERFORMANCE.md#game-logic-on-large-missions-december-2026)).
+- The ring walk of a target scan: `ring` less the candidate evaluation is 0.28 ms on Unthinkable and 0.74 ms on
+  `coop_paradoxPVP`, timers included. Temporary counters on 2026-12-04 gave 0.12 ms on Unthinkable and 0.40 ms on
+  Gedo DYZ.
+- Structures: 1.35 of 2.49 ms on Withershins, where target scans are only 0.53 ms. The rest is work every structure
+  does each frame, 0.4 to 0.65 microseconds for a structure with no weapon. We have no split of that work by
+  function; it must be measured before we design anything for it.
+
+**Design.** Each part is an index that is rebuilt from the game state and never saved.
+
+- *Targeter lists.* `TechnoClass::Assign_Target` and `Assign_Destination` (`techno.cpp`, `foot.cpp`) are the places
+  a target or destination pointer is stored. Each techno gets a list of the technos that hold it as target or
+  destination, kept in those two functions. A cloak broadcast in `Detach_This_From_All` (`tracker.cpp`) then visits
+  the targeter list, sorted by the holder's place in `ObjectPtrTracker`, and the short lists of the other holder
+  kinds (teams, tags, houses), in place of every holder. The sort keeps the visits in today's order.
+- *Scan candidates in ring order.* `TechnoClass::Scan_Threats_Ring` (`techno.cpp`) takes the occupied cells of its
+  square from `CellOccupancyBits` (`map.h`) a row at a time with bit scans, gives each the key (ring, place in the
+  ring) and visits them in key order, running the after-ring stop test whenever the ring changes. The two cases that
+  need every cell keep the walk: a computer house at a wall-destroying difficulty with nothing found yet, and
+  locations with no cell. `scratch-agent/perf-logic-1204-notes.md` has the detail.
+- *Structure upkeep.* After the measurement, the likely form is a compact array of the values the per-frame tests
+  read (power state, timers due, flags), so that a structure with nothing due this frame costs one array read. This
+  is the first hot path to move toward the entity-component shape of [DIRECTION.md](DIRECTION.md).
+
+**Determinism and saves.** Every index is derived state: built after a load and after `Clear_Scenario`, as the
+occupancy bits are (`Refresh_Cell_Occupancy`), and left out of the save and the sync hash. Each keeps the visit
+order of the walk it replaces, so results, ties and random draws stay the same. Each gets a check switch that runs
+the old walk beside it and logs a difference, as `OPENYR_DETACH_CHECK` and `OPENYR_OCCUPANCY_CHECK` do, and an
+autotest that runs under the switch for good.
+
+**Risks.**
+
+- A pointer stored without `Assign_Target`, for example by a load, a copy or a direct assignment to `TarCom`, leaves
+  a targeter list wrong, and a cloaked unit then stays targeted. The check switch must run over the whole regress
+  suite before the list replaces the walk.
+- A `Detach` that acts on more than the stored pointer (a team that re-forms, a house that picks a new enemy) must
+  stay on the full walk. Each holder kind needs reading.
+- The scan index gains at most the ring walk that is left, and the occupancy filter already took the larger part.
+
+**First step.** Keep the targeter lists and, under `OPENYR_DETACH_CHECK=1`, compare for every cloak broadcast the
+holders whose `Detach` changed anything with the holders the lists name. Log the count of visits the lists would
+save. Run it on `coop_paradoxPVP`, Unthinkable, Babel and the regress suite. Nothing uses the lists yet, so the game
+state cannot change.
+
+**Expected gain.** Removal broadcast: most of `detach`, so up to 17% of logic on `coop_paradoxPVP` and 8% on the
+Mental Omega missions; the basis is the phase times above and the 2026-12-04 result that narrowing the broadcast for
+bullets and particles took `detach` from 4.81 to 1.70 ms there. Scan index: 5 to 8% of logic, from the walk that
+is left. Structure upkeep: unknown until measured; the bound on Withershins is the 0.8 ms that is not target scans.
+
+## Rework C: simulate and draw in parallel
+
+**Where time goes.** Logic and drawing run one after the other on the main thread (`Main_Loop` and `Sync_Delay` in
+`mainloop.cpp`). Without the frame limit a frame costs their sum: 2.27 + 2.34 ms on the headline scene. With the
+frame limit the draws fill the wait after each game frame, so nothing is drawn while a game frame runs. On
+`coop_paradoxPVP` that is 9 ms in every 22, and the 32-bit build of 2026-12-04 had 370 game frames over 20 ms in
+8,000 there. We have not measured why that map
+draws only 1.3 pictures for each game frame when the time left would allow about three; that comes first.
+
+**Design.** The game frame moves to a simulation thread. The main thread keeps the window, input, the recorder and
+the bgfx calls, so the GPU code and `RenderThread` stay as they are. The draw reads a render scene in place of the
+game objects.
+
+- *Render scene* (new `code/renderscene.h/.cpp`). One render item for each object in the map layers: position and
+  previous position, facings and previous facings, frame, type, owner colour, health, selection, cloak stage, tints
+  and the other values `Draw_It` reads. `drawkey.cpp` already lists them for each class: the object's bytes less
+  `Ignored_Of`, plus `Outside_Of`. The scene also holds what the interface reads from houses (credits, power, build
+  progress), the cells the tile layer must redraw, and radar and shroud changes. This is the render component of
+  [DIRECTION.md](DIRECTION.md).
+- *Filling.* At the end of `LogicClass::AI` each object fills its item (`ObjectClass::Fill_Render`, new). The
+  simulation thread writes the next scene, and the two threads swap scenes at one point of the frame.
+- *Drawing.* `Tactical::Draw_Objects` and each class's `Draw_It`, `Draw_Pre_Render` and `Draw_Post_Render` read the
+  item. Type classes stay shared, since they do not change during a mission.
+- *What logic may not do off the main thread.* Sound, speech, sidebar and message changes go into a queue that the
+  main thread applies at the swap. A map load, a save, a movie and the end of a mission stop the simulation thread
+  and run on the main thread.
+
+The stages, each mergeable alone:
+
+1. **Pure draws.** A check compares the game state before and after `Map.Render` and names what a draw changed. We
+   fix each write. Known ones: `TechnoClass::Calculate_Sinking_Offset` writes `SinkingYOffset`, which is saved and in
+   the sync hash, from the local scroll position; `TunnelLocomotionClass::Z_Adjust` sets `IsUnderground`;
+   `CellClass::Init_Drawer` runs on first draw; `IsToDisplay` and the click list (`Tactical::Add_To_Selectables`).
+2. **Render items on one thread**, class by class, starting with the four kinds the kept draws cover (soldiers,
+   vehicles, animations, animating terrain). A check draws from the object and from the item and compares the
+   recorded blits, as the draw key check does. Two passes whose items are equal give the same draw, so a draw can be
+   kept across game frames; this delivers what is left of rework A.
+3. **The interface and the tile layer** read the scene.
+4. **The thread.** `Logic.AI()` and `Queue_AI()` run on the simulation thread behind a setting, off by default.
+
+**Determinism and saves.** The simulation thread runs the same code in the same order as today, and the draw side
+reads only the scene, so the game state cannot depend on the draw. After stage 1 the purity check stays in regress
+and guards this. Draw-side random numbers come only from `NonCriticalRandomNumber`; stage 1 also checks that the
+game's generator stands still across a draw. Player input reaches the game as events through `Queue_AI`, as now. A
+save runs with the simulation thread stopped. The scene is not saved; a load fills it before the first draw.
+
+**Risks.**
+
+- Size. Every `Draw_It` and the whole interface read game objects today. Stage 2 is weeks for the four kinds and
+  months for all.
+- A value missing from an item shows a stale or wrong picture. The compare of stage 2 must run in regress for good.
+- Logic that touches the interface, sound or files from the simulation thread is a data race. Each such call needs
+  finding; a debug build can assert the thread in those functions.
+- Filling the scene costs time every game frame, also for players whose computer has no spare core. Estimate: 0.05
+  to 0.2 ms for 3,000 to 8,000 objects. The lock-step mode must stay.
+- Selection and orders act on what the player sees, which is up to one game frame older than the simulation. Today
+  the same holds between two draws of one frame.
+
+**First step.** The purity check: `OPENYR_DRAW_PURE_CHECK=1` and an autotest step hash the game state and the random
+generator before and after each `Map.Render` and log the first object and member that differ. Run it on the regress
+suite and fix `SinkingYOffset` first, since a saved, synced value that depends on one player's scroll position is a
+fault in its own right.
+
+**Expected gain.** Without the frame limit a frame costs the larger of the two parts plus the fill: about 2.7 to 3.3
+ms on the headline scene against 4.8 ms, so 300 to 370 frames a second against 207 (estimate from the phase times).
+With the frame limit the count of draws on a quiet scene does not rise, but draws go on while a long game frame
+runs; on `coop_paradoxPVP` the bound is one draw every 3.7 ms, about 270 a second against 57 to 59 (estimate; the
+unexplained low count must be understood first). Stage 2 alone gives the across-frame kept draws: see rework A.
+
+## Rework D: parallel deterministic simulation
+
+**Where time goes.** Path searches are 2.01 ms of 8.98 on `coop_paradoxPVP` (22%), 2.2 ms of 4.5 in the late-game
+benchmark, and under 0.2 ms on the Mental Omega missions measured. Target scans are 0.6 ms on the Mental
+Omega missions (24 to 27%) and 1.6 ms on `coop_paradoxPVP` (18%).
+
+**Design.**
+
+- *Path searches.* `ParallelPaths=yes` (`pathahead.cpp`) is built and checked: in the late-game benchmark path time
+  fell from 3.00 to 1.30 ms a frame. It is off by default because the paths differ from the original game's, and it
+  is a rule of the match ([PERFORMANCE.md](PERFORMANCE.md#parallel-path-searches)). The open point is a decision:
+  whether campaign and skirmish games started from the menus use it by default.
+- *Target scans ahead.* The same pattern for `TechnoClass::Greatest_Threat`: before the object loop of
+  `LogicClass::AI`, the scans that objects will ask for in this frame are run on several threads against the state
+  at the start of the frame, and an object takes its result when it asks with the same inputs. A scan that meets a
+  candidate needing a disguise roll stops and is left to the object's turn, because the roll draws from the game's
+  generator. The results depend on the game state alone, never on the thread count.
+- We do not plan to run the object loop itself on several threads. Each object's turn reads what the objects before
+  it wrote.
+
+**Determinism and saves.** A scan run ahead sees the state at the start of the frame, where today's scan sees what
+earlier objects did in the same frame. So it is a match rule, as `ParallelPaths` is: every player uses the same
+value, the value is stored in the save, and multiplayer keeps it off until a network test passes. We found no cheap
+exact test that a result is still valid at the object's turn: `Target_Threat` reads too much of other objects. A
+check switch repeats every batch on one thread and compares, as `OPENYR_PATH_AHEAD_CHECK` does.
+
+**Risks.**
+
+- Results differ from dev with the rule on, so regress expected logs hold only with it off, and campaign balance can
+  shift in small ways (a defence fires one frame later at a unit that moved into range in the same frame).
+- Predicting which objects will scan in a frame needs a read-only copy of each mission's scan timing. A wrong
+  prediction costs time only.
+- The scan functions are `const`, but they clear stale occupancy bits and use caches. Each write must move out of
+  the parallel part.
+
+**First step.** Time `ParallelPaths=yes` against `no` on `coop_paradoxPVP`, DYZ and Withershins. For scans, add a
+counting mode only: at the start of each frame run every scan that the frame will make, with the random generator
+put back, and count how many give the same target as the real scan later in the frame. That number says how much
+the rule would change the game before we build anything.
+
+**Expected gain.** Paths: about half of `pathfind`, from the late-game benchmark, so about 1 ms of 9 on
+`coop_paradoxPVP` and nothing on Unthinkable. Scans: on 8 threads perhaps two thirds of `threat` (estimate), which is
+0.4 ms on Unthinkable and 1.0 ms on `coop_paradoxPVP`, less what rework F's scan index takes first.
+
+## Rework A: GPU-resident scene
+
+**Done and dropped** ([GPU_MAP.md](GPU_MAP.md)). Kept frames (`GpuKeptFrames`), kept draws inside one game frame
+(`GpuKeptDraws`) and the kept blit order are in dev. With the frame limit on they took a draw on Unthinkable from
+2.07 to 1.63 ms and the pictures a second from 223 to 279; without the frame limit nothing changed, because a draw
+is kept only between passes of one game frame. Not built, with the reason:
+
+| Stage | Reason |
+|---|---|
+| Persistent quad buffer | Filling the vertices costs about 0.02 ms a pass, half of what ordering the blits cost. |
+| A2, still buildings and trees as GPU objects | The tile layer costs 0.01 ms a draw standing still. The gain is bounded by the scroll cost and the redraw hitches. |
+| A4, terrain on the GPU | The same bound, against a rewrite of the layer that `GpuRender=no` and every fallback need. |
+
+**Where time goes now.** Without the frame limit the object walk is 1.01 ms of a 2.34 ms draw on the headline
+scene. A scroll at the 3840x2160 view adds about 1.0 ms to a draw (1.63 to 2.66 ms), of which the tile layer is 0.36
+to 0.42 ms and the walk about 0.2 ms; the rest is not split yet. The measured scroll moved the view once a game
+frame, so its draws were still kept. A scroll that moves the view at every draw would keep none, and we have not
+measured which of the two a player's scroll does.
+
+**Design for what is left.**
+
+- *Draws kept across game frames.* The draw key check shows that 84% of the drawn objects on Unthinkable record the
+  same blits as in the pass before, and the key of object bytes finds 65% (Babel 56% and 25%, `coop_paradoxPVP` 72%
+  and 52%). The members that change while the picture stays are animation stage timers, the mission timer and
+  `StunDuration`. We get the narrower key from the render items of rework C stage 2: an item holds only what the
+  draw reads. The keeping itself (`Keep_Draw`, `Add_Kept_Draw` in `gpudraw.cpp`, `drawkey.cpp`) stays as built.
+- *Scrolling.* Measure first. If a player's scroll moves the view at every draw, a kept draw must be placed at a new
+  origin. A blit's depth is rounded to the depth gradient's step (`RLE_Blit`, `blit.cpp`), so each kept blit would
+  keep its raw depth and gradient and round again, and a blit clipped at the view's edge is drawn fresh.
+- A2 and A4 stay dropped unless the scroll measurement shows the tile layer as the larger part of the 1.0 ms.
+
+**Determinism and saves.** Nothing here writes game state. The keys read it; the purity check of rework C guards
+that.
+
+**Risks.** A value missing from a key shows a stale object until it next changes. `keptdrawcheck` and
+`drawkeycheck` stay in regress, and the known missing inputs (radio contact, docked spawns, cargo, running tint
+timers) must be in the item or their objects left out.
+
+**First step.** One capped Unthinkable run with a hand-held style scroll script that moves the view at every draw,
+reading `gpu kept draws`, `gpu moved draws` and the draw phases, plus temporary timers that split the remaining 0.4
+ms of the scroll cost.
+
+**Expected gain.** Across game frames: at most 84% of the walk for drawn objects, and the walk also visits objects
+out of view, so about 0.4 to 0.5 ms of the 4.8 ms headline frame, 8 to 10% more frames a second without the frame
+limit (estimate from the kept-draw result inside a frame, 0.99 to 0.62 ms). With the frame limit one draw in six is
+the first of its game frame, so the gain is about 4% of draw time. Scrolling: up to 1.0 ms a draw while the view
+moves, if every part of it can be removed.
+
+## Rework B: batched voxels and GPU placement
+
+**Done and dropped.** Voxel blits that follow each other share draw calls (`GpuVoxelBatching`): 409 to 90 voxel
+draws a pass on Unthinkable. On a quiet computer the present fell from about 0.89 to 0.83 ms; under load the gain
+was larger. Placement in the vertex shader (B2) is dropped: with position blending on, the draws that moved while
+all else stayed were 0.2% of the kept draws on Unthinkable and 5% on Babel, and none without blending.
+
+**Where time goes now.** The present is 0.78 ms on the headline scene and 1.13 ms on `coop_paradoxPVP`. On Babel
+and the Gedo map `GpuVoxel_Submit` (`gpumapvoxel.cpp`) was 35 to 43% of the submit before batching, because turning
+vehicles make new visible sets every pass. With `GpuVoxels=no`, the default, the cost is the software voxel
+renderer instead, about 0.3 ms a draw in the 64-bit build. Both must be measured again on the current build.
+
+**Design for what is left.** We have none to propose before the measurement. Visible sets are already kept by
+layer and projection (`Use_Visible_Set` in `gpumapvoxel.cpp`), and the walk they are cut from is kept by model, so
+a vehicle that returns to a facing finds its set. What can still cost is a layer that has not rested at a
+projection long enough to get a set and draws its whole walk, and the making of sets for projections not seen
+before. If the count shows the first, the change is to make a set sooner for a model with few voxels; if the second,
+to make the sets of a model's 32 facings ahead, a few a pass.
+
+**Determinism and saves.** Draw side only. `gpubatchcheck` and `tests/autotest/gpu-voxel-compare.txt` cover the
+picture.
+
+**Risks.** Memory: sets made ahead take room in the model texture, which is emptied when it fills, and every set is
+then made again.
+
+**First step.** Count a pass's layers drawn from a set, layers drawn as a whole walk and sets made, and time
+`GpuVoxel_Submit`, on Babel and `coop_paradoxPVP` in the current build.
+
+**Expected gain.** Under 0.3 ms a draw on the turning-heavy scenes (estimate: a third of a present of about 1 ms),
+nothing on the headline scene.
+
+## Rework E: event-driven triggers
+
+**Where time goes.** `Process_Logic_Triggers` (`logic.cpp`) takes 0.02 ms a frame on Unthinkable, 0.10 to 0.11 ms on
+Babel with its 2,966 triggers, 0.06 to 0.07 ms on `coop_paradoxPVP` and 0.07 ms over the whole of Withershins. The
+slow trigger frames are single frames in which many actions run at once (130 ms in the first second of Babel, 12.5
+ms worst on Withershins); polling less often would not shorten them.
+
+**Design, if a map ever needs it.** `TagClass` keeps the earliest frame at which one of its time events can spring,
+and `Process_Logic_Triggers` skips a tag before that frame unless one of the scenario flags (crate, global, ambient
+light, mission timer) is set. The loop still runs over `LogicTags` in order, so tags spring in today's order.
+
+**Determinism and saves.** The earliest frame is derived from the events' timers and rebuilt after a load. A check
+switch would spring every skipped tag on a copy of its timers and log one that would have sprung.
+
+**Risks.** `TEVENT_RANDOM_TIME` draws a random number when its timer is set, so the skip must not move that draw.
+
+**First step.** None now. When the remaining finales are timed, read the `triggers` phase of each; we take this up
+only if one shows more than 10% of logic there.
+
+**Expected gain.** At most 0.1 ms a frame on the scenes measured, 4% of logic on Babel.
+
+## Measurements still missing
+
+- The profile-guided 64-bit build on today's source (step 1).
+- The other seven finales as whole missions: Allied 24 "Hamartia" (AHAMARTIA), Soviet 23 "Fatal Impact" (SFATAL),
+  Soviet 24 "Death's Hand" (SHAND), Epsilon 23 "Reality Check" (EREALITY), Epsilon 24 "Babel" (EMIGDAL), Foehn
+  Origins 5 "Vanishing Point" (FPOINT) and Foehn Origins 6 "The Remnant" (FREMNANT). Only Withershins is done.
+- Why `coop_paradoxPVP` draws 1.3 pictures for each game frame with the frame limit on.
+- Structure upkeep by function on Withershins and Gedo DYZ.
+- `ParallelPaths=yes` on the heavy maps.
+- The split of the scroll cost, and whether a player's scroll moves the view at every draw.
+- Which Gedo map is the heaviest. The 8,000-frame sweep of 2026-12-04 has `coop_paradoxPVP` as the slowest (362 s),
+  then `coop_awither` (314 s) and DYZ (283 s); Gedo names one map as the heaviest, and we should time that one too.

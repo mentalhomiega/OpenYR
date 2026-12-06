@@ -582,6 +582,90 @@ void Test_Movie_Clock(void)
 	Check(clock.Ticks(13230 + latency, 1, 270) == 34, "resume while running changes nothing");
 }
 
+// Hands every request to a memory source and counts them, as the file layer sees them.
+class CountingSourceClass : public AudioByteSourceClass
+{
+	public:
+		CountingSourceClass(std::vector<uint8_t> const & bytes, unsigned * reads) : Memory(bytes), Reads(reads) {}
+
+		size_t Read(void * buffer, size_t bytes) override
+		{
+			(*Reads)++;
+			return(Memory.Read(buffer, bytes));
+		}
+
+		bool Seek(size_t position) override { return(Memory.Seek(position)); }
+		size_t Position(void) const override { return(Memory.Position()); }
+		size_t Size(void) const override { return(Memory.Size()); }
+
+	private:
+		MemoryByteSourceClass Memory;
+		unsigned * Reads;
+};
+
+
+// A streamed WAV and a streamed AUD decode the same through the read-ahead source with far fewer reads.
+void Test_Read_Ahead_Streams(void)
+{
+	std::vector<uint8_t> const wav = Make_Wav(400000, 44100);
+	std::vector<uint8_t> const aud = Make_Sos_File(300, 22050);
+	for (int kind = 0; kind < 2; kind++) {
+		std::vector<uint8_t> const & file = kind == 0 ? wav : aud;
+		char const * name = kind == 0 ? "WAV" : "AUD";
+		unsigned directreads = 0;
+		unsigned bufferedreads = 0;
+		std::vector<int16_t> direct;
+		std::vector<int16_t> buffered;
+		for (int mode = 0; mode < 2; mode++) {
+			unsigned * reads = mode == 0 ? &directreads : &bufferedreads;
+			std::unique_ptr<AudioByteSourceClass> source(new CountingSourceClass(file, reads));
+			if (mode == 1) {
+				source.reset(new AudioReadAheadSourceClass(std::move(source)));
+			}
+			AudioStreamClass stream;
+			stream.Init(16000, 1, 22050);
+			AudioFileStreamProducerClass producer;
+			Check(producer.Open(std::move(source), false), "producer opens over a counted source");
+			(mode == 0 ? direct : buffered) = Drain(producer, stream, 1000000);
+		}
+		std::printf("audiostream: %s reads, direct %u, read-ahead %u\n", name, directreads, bufferedreads);
+		Check(!direct.empty() && direct == buffered, "read-ahead gives the same samples");
+		Check(bufferedreads * 5 < directreads || directreads < 20, "read-ahead makes far fewer reads");
+	}
+}
+
+
+// Reads and seeks at random give what the plain source gives, edges included.
+void Test_Read_Ahead_Random_Access(void)
+{
+	std::vector<uint8_t> bytes(300000);
+	for (size_t i = 0; i < bytes.size(); i++) {
+		bytes[i] = (uint8_t)Next_Random();
+	}
+	unsigned reads = 0;
+	AudioReadAheadSourceClass source(std::unique_ptr<AudioByteSourceClass>(new CountingSourceClass(bytes, &reads)));
+	MemoryByteSourceClass plain(bytes);
+	Check(source.Size() == bytes.size(), "read-ahead reports the size of its source");
+
+	size_t const sizes[] = {1, 3, 4, 100, 65535, 65536, 65537, 140000, 400000};
+	bool same = true;
+	for (int step = 0; step < 400 && same; step++) {
+		if (Next_Random() % 3 == 0) {
+			size_t where = Next_Random() % (bytes.size() + 1);
+			same = source.Seek(where) == plain.Seek(where);
+		}
+		size_t count = sizes[Next_Random() % (sizeof(sizes) / sizeof(sizes[0]))];
+		std::vector<uint8_t> a(count);
+		std::vector<uint8_t> b(count);
+		size_t gota = source.Read(a.data(), count);
+		size_t gotb = plain.Read(b.data(), count);
+		same = same && gota == gotb && source.Position() == plain.Position() && std::memcmp(a.data(), b.data(), gota) == 0;
+	}
+	Check(same, "random reads and seeks match a plain source");
+	Check(!source.Seek(bytes.size() + 1), "a seek past the end fails");
+	Check(source.Seek(bytes.size()) && source.Read(&bytes[0], 4) == 0, "a read at the end returns nothing");
+}
+
 } // namespace
 
 
@@ -596,6 +680,8 @@ int main(void)
 	Test_Recovery();
 	Test_Reopen();
 	Test_Movie_Clock();
+	Test_Read_Ahead_Streams();
+	Test_Read_Ahead_Random_Access();
 
 	std::printf("audiostream: %d checks, %d failures\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);

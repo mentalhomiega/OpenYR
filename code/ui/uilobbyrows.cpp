@@ -59,6 +59,25 @@ void UI_Lobby_Take_Rows(std::vector<UISettingRow> const & rows, std::string_view
 }
 
 
+std::string UI_Lobby_Mode_Label(LobbyModeType const & mode)
+{
+	return(mode.Problem.empty() ? mode.UIName : mode.UIName + " (unavailable)");
+}
+
+
+std::string UI_Lobby_Mode_Tip(LobbyDeclarationsClass const & lobby, int locked)
+{
+	std::string tip = UI_Lobby_Locked_Tip(locked);
+	for (LobbyModeType const & mode : lobby.Modes) {
+		if (!mode.Problem.empty()) {
+			tip += (tip.empty() ? "" : " ") + mode.UIName + ": " + mode.Problem;
+			break;
+		}
+	}
+	return(tip);
+}
+
+
 std::string UI_Lobby_Locked_Tip(int locked)
 {
 	return(locked == 0 ? std::string() : std::to_string(locked) + (locked == 1 ? " option is" : " options are") + " set by this mode or map.");

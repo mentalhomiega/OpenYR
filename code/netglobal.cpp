@@ -520,6 +520,11 @@ namespace NetGlobal
 			return(DecodeError::NONE);
 		}
 
+		// The host's game mode line is read against the mod's own declarations; only its length is bounded here.
+		if (text[0] == 'L') {
+			return(std::strlen(text) <= MAX_GAMEOPT_LOBBY_TEXT ? DecodeError::NONE : DecodeError::INVALID_GAMEOPT);
+		}
+
 		std::vector<char> work(text, text + std::strlen(text) + 1);
 
 		char * token = std::strtok(work.data(), ",");

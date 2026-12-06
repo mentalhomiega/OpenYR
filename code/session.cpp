@@ -48,6 +48,7 @@
 
 #include "session.h"
 #include "mods.h"
+#include "modlobby.h"
 #include "mapgen.h"
 #include "lobbycolor.h"
 
@@ -1328,6 +1329,14 @@ void SessionClass::Read_Scenario_Descriptions(void)
 
 	ini.Clear();
 	Write_Kept_Map_Infos();
+
+	// A mod that declares a lobby has its maps named in one format.
+	if (!Mod_Lobby().Is_Empty()) {
+		for (int index = 0; index < Scenarios.Count(); index++) {
+			MultiMission * const mission = Scenarios[index];
+			mission->Set_Description(Mod_Lobby_Map_Name(mission->Get_Filename(), mission->Description()).c_str());
+		}
+	}
 
 	// A listed map whose file no archive or folder holds cannot be started; the log names each one. A loose .MAP
 	// file listed above was found in a folder a moment before.

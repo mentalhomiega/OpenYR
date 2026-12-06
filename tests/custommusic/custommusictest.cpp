@@ -18,6 +18,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include "testscratch.h"
 
 namespace {
 
@@ -67,9 +68,8 @@ void Test_List(void)
 
 void Test_Scan_Folder(void)
 {
-	std::filesystem::path const root = std::filesystem::temp_directory_path() / "opents-custommusic-test";
+	std::filesystem::path const root = TestScratch::Folder("custommusic");
 	std::error_code error;
-	std::filesystem::remove_all(root, error);
 	std::filesystem::create_directories(root / "sub", error);
 	Touch(root / "one.mp3");
 	Touch(root / "Two.wav");

@@ -14,6 +14,8 @@
 #include <string>
 #include <vector>
 
+#include "testscratch.h"
+
 static int Failures = 0;
 static int Checks = 0;
 static std::string Scratch;
@@ -463,7 +465,8 @@ int main(int argc, char ** argv)
 		return(2);
 	}
 
-	Scratch = (argc > 1) ? argv[1] : ".";
+	// Without a folder on the command line the files go in one that only this run uses, as ctest runs several copies at once.
+	Scratch = (argc > 1) ? std::string(argv[1]) : TestScratch::Folder("save").string();
 	CreateDirectoryA(Scratch.c_str(), nullptr);
 
 	Test_Round_Trip();
@@ -478,6 +481,9 @@ int main(int argc, char ** argv)
 		"LIMITS.SAV", "PLAIN.SAV", "GOOD.SAV", "DAMAGED.SAV" };
 	for (char const * name : names) {
 		DeleteFileA(Scratch_Path(name).c_str());
+	}
+	if (argc <= 1) {
+		RemoveDirectoryA(Scratch.c_str());
 	}
 
 	printf("%d checks, %d failures\n", Checks, Failures);

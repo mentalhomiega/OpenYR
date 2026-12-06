@@ -20,6 +20,7 @@
 #include "goptions.h"
 #include "gameoptrules.h"
 #include "ipxmgr.h"
+#include "lanlobbymode.h"
 #include "language/language.h"
 #include "lzopipe.h"
 #include "lzostraw.h"
@@ -317,6 +318,7 @@ void PumpGameopts(bool force, bool now)
 			Net2EncodeGameopt(buffer, sizeof(buffer));
 
 			SendPublicGameopts(buffer);
+			Lan_Lobby_Send();
 		}
 	}
 }
@@ -418,6 +420,17 @@ bool DecodePubGameopt(char * options, char * name)
 	if (token[0] == 'A') {
 		int status = atol(&token[1]);
 		Net2SetAccept(name, status);
+		free(string);
+		return(false);
+	}
+
+	if (token[0] == 'L') {
+		// A host that changes the mode or an option takes back every guest's accept, as any other option does.
+		if (Lan_Lobby_Take_Text(token) && Net2GetAccept(NULL) == 1) {
+			Net2SetAccept(NULL, 0);
+			PMessagePrintf(-1, Fetch_String(TXT_HOST_CHANGED_OPTIONS));
+			SendPublicGameopts("A0");
+		}
 		free(string);
 		return(false);
 	}

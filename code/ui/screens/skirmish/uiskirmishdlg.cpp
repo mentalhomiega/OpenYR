@@ -446,7 +446,7 @@ static void Settle_Lobby(UISkirmishState & state, bool mode_changed)
 	}
 
 	int const locked = UI_Lobby_Build_Rows(lobby, state.Lobby, Session.ScenarioFileName, UI_SKIRMISH_LOBBY_KEY, false, state.LobbyRows);
-	state.ModeTip = UI_Lobby_Locked_Tip(locked);
+	state.ModeTip = UI_Lobby_Mode_Tip(lobby, locked);
 	// The lobby settles again on every redraw's change event; the log lists each distinct result once.
 	static std::string logged;
 	std::string const now = lobby.Modes[mode].Name + "|" + Session.ScenarioFileName + "|" + std::to_string(locked);
@@ -469,8 +469,9 @@ static void Fill_Lobby(UISkirmishState & state)
 	for (std::size_t index = 0; index < lobby.Modes.size(); index++) {
 		if (!lobby.Modes[index].MultiplayerOnly) {
 			UISkirmishOption mode;
-			mode.Label = lobby.Modes[index].UIName;
+			mode.Label = UI_Lobby_Mode_Label(lobby.Modes[index]);
 			mode.Value = (int)index;
+			mode.Disabled = !lobby.Mode_Is_Playable((int)index);
 			state.Modes.push_back(mode);
 		}
 	}
@@ -482,8 +483,19 @@ static void Fill_Lobby(UISkirmishState & state)
 	state.Lobby = LobbyChoiceType::From_Text(Memory.Lobby);
 	state.Mode = 0;
 	for (std::size_t index = 0; index < state.Modes.size(); index++) {
-		if (Equals_No_Case(lobby.Modes[state.Modes[index].Value].Name, state.Lobby.Mode)) {
+		if (Equals_No_Case(lobby.Modes[state.Modes[index].Value].Name, state.Lobby.Mode) && !state.Modes[index].Disabled) {
 			state.Mode = (int)index;
+		}
+	}
+	// A remembered mode that cannot be played gives way to the first one that can.
+	for (std::size_t index = 0; index < state.Modes.size() && state.Modes[state.Mode].Disabled; index++) {
+		state.Mode = (int)index;
+	}
+	if (AutoTest_Active()) {
+		for (UISkirmishOption const & mode : state.Modes) {
+			if (mode.Disabled) {
+				DebugString("AUTOTEST lobby mode unavailable %s\n", lobby.Modes[mode.Value].Name.c_str());
+			}
 		}
 	}
 	Settle_Lobby(state, true);

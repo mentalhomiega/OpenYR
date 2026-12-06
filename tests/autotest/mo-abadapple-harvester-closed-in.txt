@@ -1,0 +1,16 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent43 -Script src-agent43/tests/autotest/mo-abadapple-harvester-closed-in.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 1920 -Height 1080 -Seconds 200 -Uncapped -Filter "AUTOTEST   entergrid|Exception"
+; Needs the Mental Omega files in game\Mods\MentalOmega. In the Epsilon mission ABADAPPLE the computer's War Miner (HARV, USSR) never
+; harvests: it stands on the plateau at 97,172 and keeps picking the ore around 117,188 on the low ground. The ore is in its movement
+; zone (zones ignore structures, gamemd CellClass::Recalc_Passability, 0x483C80), but the USSR's own hedgehogs (CABARR01) and Tesla
+; coils close the low ground's east side, and a stationary structure of the miner's own house blocks it (UnitClass::CanReach, 0x73F0A0),
+; so every path search fails, as in gamemd. scripts/yrcompare scenario harvest_sealed shows the same in plain Yuri's Revenge: a miner
+; ringed by its own house's pillboxes keeps load 0 and mission Harvest for 1,500 frames.
+; Expected: the miner's own cell 97,172 and the plateau cell 114,176 are "+" (reached), the ore cell 117,188 is "." (enterable, not
+; reached), the hedgehog cell 126,186 is "7", and the cell 128,186 east of the hedgehog line is "+" (reached).
+1 detaillog 0
+900 entergrid HARV 97 172 97 172 at 97 172
+900 entergrid HARV 114 176 114 176 at 97 172
+900 entergrid HARV 117 188 117 188 at 97 172
+900 entergrid HARV 126 186 126 186 at 97 172
+900 entergrid HARV 128 186 128 186 at 97 172
+901 quit

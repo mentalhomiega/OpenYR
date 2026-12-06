@@ -114,6 +114,17 @@ class CCFileByteSourceClass : public AudioByteSourceClass
 };
 
 
+// A file of the game's file layer as a byte source read in large blocks, or null when it cannot be opened.
+std::unique_ptr<AudioByteSourceClass> Open_File_Source(char const * filename)
+{
+	std::unique_ptr<CCFileByteSourceClass> file(new CCFileByteSourceClass(filename));
+	if (!file->Is_Open()) {
+		return(nullptr);
+	}
+	return(std::unique_ptr<AudioByteSourceClass>(new AudioReadAheadSourceClass(std::move(file))));
+}
+
+
 // A byte source over a file read whole into memory.
 class MemoryByteSourceClass : public AudioByteSourceClass
 {
@@ -228,8 +239,8 @@ class EngineObserverClass : public AudioTraceObserverClass
 // or a WAV the sample bag holds, read whole.
 std::unique_ptr<AudioByteSourceClass> Open_Stream_Source(char const * filename, AudioAssetReaderClass * reader)
 {
-	std::unique_ptr<CCFileByteSourceClass> file(new CCFileByteSourceClass(filename));
-	if (file->Is_Open()) {
+	std::unique_ptr<AudioByteSourceClass> file = Open_File_Source(filename);
+	if (file != nullptr) {
 		return(file);
 	}
 	// A WAV with no file of its own is read whole from the sample bag, where Yuri's Revenge
@@ -547,8 +558,8 @@ float AudioEngineClass::Stream_Seconds(char const * filename)
 	if (filename == nullptr || filename[0] == '\0') {
 		return(0.0f);
 	}
-	std::unique_ptr<CCFileByteSourceClass> source(new CCFileByteSourceClass(filename));
-	if (!source->Is_Open()) {
+	std::unique_ptr<AudioByteSourceClass> source = Open_File_Source(filename);
+	if (source == nullptr) {
 		return(0.0f);
 	}
 	AudioFileStreamProducerClass producer;
@@ -557,9 +568,9 @@ float AudioEngineClass::Stream_Seconds(char const * filename)
 	}
 	uint64_t frames = producer.Length_Frames();
 	if (frames == 0) {
-		CCFileByteSourceClass tail(filename);
-		if (tail.Is_Open()) {
-			frames = Audio_Ogg_Length_Frames(tail);
+		std::unique_ptr<AudioByteSourceClass> tail = Open_File_Source(filename);
+		if (tail != nullptr) {
+			frames = Audio_Ogg_Length_Frames(*tail);
 		}
 	}
 	double seconds = (double)frames / (double)producer.Rate();
@@ -572,9 +583,9 @@ bool AudioEngineClass::Can_Decode(char const * filename)
 	if (filename == nullptr || filename[0] == '\0') {
 		return(false);
 	}
-	std::unique_ptr<CCFileByteSourceClass> source(new CCFileByteSourceClass(filename));
+	std::unique_ptr<AudioByteSourceClass> source = Open_File_Source(filename);
 	AudioFileStreamProducerClass producer;
-	return(source->Is_Open() && producer.Open(std::move(source), false) && producer.Rate() != 0);
+	return(source != nullptr && producer.Open(std::move(source), false) && producer.Rate() != 0);
 }
 
 
@@ -593,9 +604,9 @@ bool AudioEngineClass::Find_Named_File(char const * basename, char * filename, s
 		if (name.size() >= size) {
 			continue;
 		}
-		std::unique_ptr<CCFileByteSourceClass> source(new CCFileByteSourceClass(name.c_str()));
+		std::unique_ptr<AudioByteSourceClass> source = Open_File_Source(name.c_str());
 		AudioFileStreamProducerClass producer;
-		if (source->Is_Open() && producer.Open(std::move(source), false)) {
+		if (source != nullptr && producer.Open(std::move(source), false)) {
 			std::memcpy(filename, name.c_str(), name.size() + 1);
 			return(true);
 		}

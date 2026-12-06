@@ -18,6 +18,7 @@
 
 #include "replayfile.h"
 #include "replaylist.h"
+#include "testscratch.h"
 
 namespace {
 
@@ -65,9 +66,7 @@ void Write_Replay(std::string const & path, std::uint32_t recorded, char const *
 
 int main(void)
 {
-	std::filesystem::path const folder = std::filesystem::temp_directory_path() / "replaylist-test";
-	std::filesystem::remove_all(folder);
-	std::filesystem::create_directories(folder);
+	std::filesystem::path const folder = TestScratch::Folder("replaylist");
 
 	Write_Replay((folder / "older.rep").string(), 4000000000u, "Dustbowl", ReplayFile::ResultType::LOST, true);
 	Write_Replay((folder / "newer.REP").string(), 4000003600u, "The Alamo (2)", ReplayFile::ResultType::WON, true);

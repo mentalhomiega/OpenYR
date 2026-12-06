@@ -19,6 +19,7 @@
 
 #include "modsync.h"
 #include "peercheck.h"
+#include "testscratch.h"
 
 namespace {
 
@@ -84,8 +85,7 @@ ModSync::Difference Differ(ModSync::Signature const & here, ModSync::Signature c
 
 int main(void)
 {
-	std::filesystem::path const root = std::filesystem::temp_directory_path() / "opents-modsync-test";
-	std::filesystem::remove_all(root);
+	std::filesystem::path const root = TestScratch::Folder("modsync");
 
 	ModClass const alpha = Make_Mod(root, "Alpha", "[GAPOWR]\nCost=800\n");
 	ModClass const beta = Make_Mod(root, "Beta", "[HTNK]\nCost=900\n");

@@ -42,6 +42,38 @@ if(NOT OPENTS_PGO MATCHES "^(OFF|INSTRUMENT|OPTIMIZE)$")
     message(FATAL_ERROR "OPENTS_PGO must be OFF, INSTRUMENT or OPTIMIZE, not '${OPENTS_PGO}'.")
 endif()
 
+# AddressSanitizer build: every C and C++ file in the tree is compiled with /fsanitize=address, and the game
+# keeps its asserts (NDEBUG is undefined) and its frame pointers. Release only; use a separate build folder.
+# docs/BUILDING.md says how to run it. The tests in tests/fuzz bring their own sanitizer flags.
+option(OPENTS_ASAN "Build Release with the MSVC AddressSanitizer (x64, own build folder)" OFF)
+# The launcher and setup load DLLs from the system folder only; the AddressSanitizer build also needs the
+# application folder for its runtime.
+set(OPENTS_DEPENDENT_LOAD_FLAG 0x800)
+if(OPENTS_ASAN)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        message(FATAL_ERROR "OPENTS_ASAN needs the MSVC compiler.")
+    endif()
+    if(OPENTS_LTO OR NOT OPENTS_PGO STREQUAL "OFF")
+        message(FATAL_ERROR "OPENTS_ASAN cannot be combined with OPENTS_LTO or OPENTS_PGO.")
+    endif()
+    # One setting for the whole tree, because the standard library marks its containers differently under
+    # the sanitizer and the linker refuses objects that disagree.
+    add_compile_options("$<$<CONFIG:Release>:/fsanitize=address>" "$<$<CONFIG:Release>:/Oy->")
+    # /DEBUG would turn off the removal of unused code, leaving imports that only comctl32 version 6 has.
+    add_link_options("$<$<CONFIG:Release>:/INCREMENTAL:NO>" "$<$<CONFIG:Release>:/DEBUG>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
+    set(OPENTS_DEPENDENT_LOAD_FLAG 0xA00)
+    # The runtime DLL sits beside the compiler. The launcher loads DLLs from its own folder only, and the
+    # tests and the game should start without the compiler's folder on the path.
+    get_filename_component(OPENTS_ASAN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    find_file(OPENTS_ASAN_DLL "clang_rt.asan_dynamic-x86_64.dll" PATHS "${OPENTS_ASAN_DIR}" NO_DEFAULT_PATH)
+    if(NOT OPENTS_ASAN_DLL)
+        message(FATAL_ERROR "OPENTS_ASAN: clang_rt.asan_dynamic-x86_64.dll not found beside ${CMAKE_CXX_COMPILER}.")
+    endif()
+    foreach(OPENTS_ASAN_TARGET_DIR bin/Release test-bin/Release)
+        file(COPY "${OPENTS_ASAN_DLL}" DESTINATION "${CMAKE_BINARY_DIR}/${OPENTS_ASAN_TARGET_DIR}")
+    endforeach()
+endif()
+
 set(OPENTS_WHOLE_PROGRAM OFF)
 if(OPENTS_LTO OR NOT OPENTS_PGO STREQUAL "OFF")
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")

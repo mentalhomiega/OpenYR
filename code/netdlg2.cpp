@@ -32,6 +32,7 @@
 #include "houstype.h"
 #include "init.h"
 #include "ipxmgr.h"
+#include "lanlobbymode.h"
 #include "language/language.h"
 #include "mapgen.h"
 #include "modsync.h"
@@ -479,6 +480,22 @@ void Net2Pick_Map(void)
 }
 
 
+void Net2_Set_Map(int index)
+{
+	int const old = Session.Options.ScenarioIndex;
+	Session.Options.ScenarioIndex = index;
+	if (!Set_Scenario_Info_From_Index(index)) {
+		Session.Options.ScenarioIndex = old;
+		Set_Scenario_Info_From_Index(old);
+		return;
+	}
+	Remember_Lan_Map();
+	IsRandomMap = true;
+	Net2Refresh_Preview();
+	PumpGameopts(1, 0);
+}
+
+
 void Net2Join_Game(void)
 {
 	Session.NetStealth = false;
@@ -681,6 +698,12 @@ void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 
 	Net2LobbyPhase = phase;
 	Net2_Enter_Lobby(phase);
+	if (phase == NET2_LOBBY_HOST || phase == NET2_LOBBY_GUEST) {
+		Lan_Lobby_Forget_Guest();
+	}
+	if (phase == NET2_LOBBY_HOST) {
+		Lan_Lobby_Settle_Host();
+	}
 }
 
 
@@ -1140,6 +1163,7 @@ bool Net2Remote_Connect(void)
 			MultiplayerMapPreview = NULL;
 
 			Net2_Set_Start_Timing();
+			Lan_Lobby_Commit(false);
 
 			break;
 		}
@@ -1155,6 +1179,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			Net2_Set_Start_Timing();
+			Lan_Lobby_Commit(true);
 
 			Ipx.Set_Timing(std::max<unsigned>(TIMER_SECOND / 2, (unsigned int)Ipx.Global_Response_Time() + 2), (unsigned int)-1, 10 * TIMER_SECOND);
 

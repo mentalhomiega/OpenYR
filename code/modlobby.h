@@ -31,6 +31,10 @@ LobbyDeclarationsClass const & Mod_Lobby_Network(void);
 // choice is read against the room's declarations.
 std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map, bool network = false);
 
+// The name the lobbies show for a map file, in one format (Lobby_Map_Name), from the mod's declaration and the map's own
+// name. The map's own name is returned as it is when no mod declares a lobby.
+std::string Mod_Lobby_Map_Name(char const * file, char const * own);
+
 // Where a lobby moves its map when the mode changes: the session's own map when the mode offers it, otherwise the
 // first map on hand the mode offers, as an index in Session.Scenarios. -1 when no map on hand is offered in the mode.
 int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode);

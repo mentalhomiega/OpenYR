@@ -18,6 +18,8 @@
 #include <string>
 #include <vector>
 
+#include "testscratch.h"
+
 namespace {
 
 int Failures = 0;
@@ -76,7 +78,7 @@ void Test_Conversion(void)
 
 void Test_Whole(void)
 {
-	std::string const path = "audiowav-whole.wav";
+	std::string const path = TestScratch::File("audiowav-whole.wav").string();
 	int16_t const pcm[] = {0, 1000, -1000, 32767, -32768, 7};
 	Check(Audio_Write_Wav(path, pcm, 3, 22050, 2), "whole sound written");
 	std::vector<unsigned char> bytes = Read_All(path);
@@ -93,7 +95,7 @@ void Test_Whole(void)
 
 void Test_Blocks(void)
 {
-	std::string const path = "audiowav-blocks.wav";
+	std::string const path = TestScratch::File("audiowav-blocks.wav").string();
 	AudioWavWriterClass writer;
 	Check(writer.Open(path, 48000, 2), "recording opened");
 	float block[8] = {0.0f, 0.25f, -0.25f, 0.5f, 1.0f, -1.0f, 0.0f, 0.0f};

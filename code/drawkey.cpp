@@ -253,6 +253,41 @@ std::vector<ByteRange> const & Ignored_Of(ObjectClass const & object)
 }
 
 
+// The key compares the raw bytes of an object, and among them the unused part of an inline std::string buffer, which
+// the address sanitizer marks as unreadable. Only the sanitizer's build reads these bytes one by one, past its check.
+#ifdef __SANITIZE_ADDRESS__
+__declspec(no_sanitize_address) bool Same_Raw(unsigned char const * a, unsigned char const * b, std::size_t size)
+{
+	for (std::size_t i = 0; i < size; i++) {
+		if (a[i] != b[i]) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+__declspec(no_sanitize_address) void Copy_Raw(unsigned char const * from, std::size_t size, std::vector<unsigned char> & to)
+{
+	to.resize(size);
+	for (std::size_t i = 0; i < size; i++) {
+		to[i] = from[i];
+	}
+}
+#else
+bool Same_Raw(unsigned char const * a, unsigned char const * b, std::size_t size)
+{
+	return(std::memcmp(a, b, size) == 0);
+}
+
+
+void Copy_Raw(unsigned char const * from, std::size_t size, std::vector<unsigned char> & to)
+{
+	to.assign(from, from + size);
+}
+#endif
+
+
 // Whether the object's bytes outside the ignored ranges equal the copy.
 bool Same_Bytes(ObjectClass const & object, std::vector<unsigned char> const & copy)
 {
@@ -263,12 +298,12 @@ bool Same_Bytes(ObjectClass const & object, std::vector<unsigned char> const & c
 	unsigned char const * const bytes = (unsigned char const *)&object;
 	std::size_t at = 0;
 	for (ByteRange const & range : Ignored_Of(object)) {
-		if (std::memcmp(bytes + at, copy.data() + at, range.First - at) != 0) {
+		if (!Same_Raw(bytes + at, copy.data() + at, range.First - at)) {
 			return(false);
 		}
 		at = range.First + range.Size;
 	}
-	return(std::memcmp(bytes + at, copy.data() + at, size - at) == 0);
+	return(Same_Raw(bytes + at, copy.data() + at, size - at));
 }
 
 
@@ -477,6 +512,9 @@ std::uint64_t Placing_Of(ObjectClass const & object)
 
 
 // Counts the bytes in which the object differs from the copy, outside the ignored ranges.
+#ifdef __SANITIZE_ADDRESS__
+__declspec(no_sanitize_address)
+#endif
 void Count_Changed_Bytes(ObjectClass const & object, std::vector<unsigned char> const & copy, KeyCount & count)
 {
 	if (copy.size() != Size_Of(object)) {
@@ -889,7 +927,7 @@ namespace {
 
 void Store_Key(ObjectClass const & object, KeyRecord & record)
 {
-	record.Bytes.assign((unsigned char const *)&object, (unsigned char const *)&object + Size_Of(object));
+	Copy_Raw((unsigned char const *)&object, Size_Of(object), record.Bytes);
 	record.Outside = Open.Outside;
 	record.Placing = Open.Placing;
 	record.Place = Open.Place;

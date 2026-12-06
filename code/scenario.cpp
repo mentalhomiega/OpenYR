@@ -429,7 +429,10 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	DebugString("\n----- Starting scnenario: %s -----\n", name);
 	DebugString("Player Count: %d\n", Session.Players.Count());
 
-	strcpy(Scen->ScenarioName, name);
+	// Restarts pass the scenario's own name, and strcpy may not copy a string onto itself.
+	if (name != Scen->ScenarioName) {
+		strcpy(Scen->ScenarioName, name);
+	}
 	strupr(Scen->ScenarioName);
 
 	Path_Ahead_Choose_Rule();
