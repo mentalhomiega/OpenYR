@@ -49,6 +49,7 @@
 #include <ctime>
 #include <map>
 #include <string>
+#include <vector>
 
 
 const COLORREF ColorSystem     = RGB(255, 255, 255)|(255<<24);  /// 0xFFFFFFFF
@@ -907,29 +908,40 @@ void Receive_Random_Map_Preview(void)
 
 	DebugString("Loading the compressed preview image\n");
 	CDFileClass file(preview_name);
-	int size = file.Size();
-	char * buffer = new char[size];
-	file.Read(buffer, size);
-	int preview_size = ((int *)buffer)[0];
+	int const size = file.Size();
+	if (size <= 0 || size > NetGlobal::MAX_PREVIEW_BYTES) {
+		DebugString("The preview file has an unusable size; ignoring it\n");
+		Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
+		return;
+	}
+	std::vector<char> buffer(size);
+	int preview_size = 0;
+	if (file.Read(buffer.data(), size) != size
+		|| NetGlobal::Validate_Preview_File(buffer.data(), buffer.size(), preview_size) != NetGlobal::DecodeError::NONE) {
+		DebugString("The preview file is unreadable or has an invalid header; ignoring it\n");
+		Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
+		return;
+	}
 
 	DebugString("Decompressing the preview image\n");
 
-	BufferStraw bstraw(&((int *)buffer)[1], size);
+	BufferStraw bstraw(buffer.data() + sizeof(int), size - static_cast<int>(sizeof(int)));
 	LZOStraw lzostraw(LZOStraw::DECOMPRESS);
 	lzostraw.Get_From(&bstraw);
-	char * preview = new char[2 * preview_size];
-	lzostraw.Get(preview, preview_size);
+	std::vector<char> preview(preview_size);
+	int const produced = lzostraw.Get(preview.data(), preview_size);
+	if (produced != preview_size || NetGlobal::Validate_Preview_Image(preview.data(), preview.size()) != NetGlobal::DecodeError::NONE) {
+		DebugString("The preview image is invalid; ignoring it\n");
+		Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
+		return;
+	}
 
 	DebugString("Creating the new preview surface\n");
 	if (MultiplayerMapPreview) {
 		delete MultiplayerMapPreview;
 	}
 	MultiplayerMapPreview = new MapPreviewClass;
-	MultiplayerMapPreview->Create_Preview_Surface(preview);
-
-	DebugString("Cleaning up the temporary decompression buffers\n");
-	delete [] preview;
-	delete [] buffer;
+	MultiplayerMapPreview->Create_Preview_Surface(preview.data());
 
 	Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
 }

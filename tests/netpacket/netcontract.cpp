@@ -1205,6 +1205,128 @@ void Test_Gameopt_Text(void)
 }
 
 
+// Feeds the host-chosen file name, the preview, the roster limit and the sender rules a table of bad inputs.
+void Test_Lobby_Input_Limits(void)
+{
+	char const * const refused[] = {
+		"RA2MD.INI", "RA2.INI", "GAME.EXE", "A.DLL", "MAP", ".MAP", "CON.MAP", "nul.mpr", "COM1.YRM", "LPT9.MAP",
+		"AUX.BIN", "SCU01EA.MAP.", "SCU01EA.INI", "..", "A.MAP\\B", "A/B.MAP", "A:B.MAP", "A B*.MAP", "", "TOOLONGNAME.MAP",
+	};
+	for (char const * const name : refused) {
+		Check(!NetGlobal::Is_Transfer_File_Name(name), name);
+	}
+	char const * const allowed[] = {"SCU01EA.MAP", "scu01ea.mpr", "TEST.YRM", "A.mmx", "RandMap.Sed", "Preview.bin", "COM10.MAP", "CONSOLE.MAP"};
+	for (char const * const name : allowed) {
+		Check(NetGlobal::Is_Transfer_File_Name(name), name);
+	}
+
+	GlobalPacketType offer;
+	NetGlobal::Initialize_Packet(offer, NET_FILE_INFO);
+	offer.ScenarioInfo.FileLength = 1000;
+	std::strcpy(offer.ScenarioInfo.ShortFileName, "RA2MD.INI");
+	char name[13] = {};
+	std::uint32_t length = 0;
+	Check(NetGlobal::Validate_File_Info(&offer, sizeof(offer), name, sizeof(name), length) == NetGlobal::DecodeError::INVALID_FILE_INFO,
+		"a file offer naming a settings file is refused");
+
+	// The preview file: a size, then data.
+	int decompressed = 0;
+	std::vector<unsigned char> file(64, 1);
+	auto Set_Size = [&](std::int32_t value) { std::memcpy(file.data(), &value, sizeof(value)); };
+	Set_Size(100);
+	Check(NetGlobal::Validate_Preview_File(file.data(), file.size(), decompressed) == NetGlobal::DecodeError::NONE && decompressed == 100,
+		"a preview file with a sane size is accepted");
+	std::int32_t const bad_sizes[] = {0, -1, std::numeric_limits<std::int32_t>::min(), NetGlobal::MAX_PREVIEW_BYTES + 1, std::numeric_limits<std::int32_t>::max()};
+	for (std::int32_t const bad : bad_sizes) {
+		Set_Size(bad);
+		Check(NetGlobal::Validate_Preview_File(file.data(), file.size(), decompressed) == NetGlobal::DecodeError::INVALID_PREVIEW,
+			"a preview file announcing an unusable size is refused");
+	}
+	Set_Size(100);
+	for (std::size_t length_try : {std::size_t(0), std::size_t(1), std::size_t(3), std::size_t(4)}) {
+		Check(NetGlobal::Validate_Preview_File(file.data(), length_try, decompressed) == NetGlobal::DecodeError::INVALID_PREVIEW,
+			"a preview file too short for its size and data is refused");
+	}
+	Check(NetGlobal::Validate_Preview_File(NULL, 10, decompressed) == NetGlobal::DecodeError::INVALID_PREVIEW, "a missing preview file is refused");
+
+	// The decompressed image: width, height, palette count, palette, indexes.
+	auto Image = [](std::int32_t width, std::int32_t height, std::int32_t colors, std::size_t pixel_bytes, unsigned char index) {
+		std::vector<unsigned char> image(12 + std::max<std::int32_t>(colors, 0) * 2 + pixel_bytes, index);
+		std::memcpy(image.data(), &width, 4);
+		std::memcpy(image.data() + 4, &height, 4);
+		std::memcpy(image.data() + 8, &colors, 4);
+		return(image);
+	};
+	std::vector<unsigned char> const good = Image(4, 3, 64, 12, 5);
+	Check(NetGlobal::Validate_Preview_Image(good.data(), good.size()) == NetGlobal::DecodeError::NONE, "a well-formed preview image is accepted");
+	Check(NetGlobal::Validate_Preview_Image(good.data(), good.size() - 1) == NetGlobal::DecodeError::INVALID_PREVIEW,
+		"a preview image one pixel short is refused");
+	Check(NetGlobal::Validate_Preview_Image(good.data(), 11) == NetGlobal::DecodeError::INVALID_PREVIEW, "a preview image without its fixed header is refused");
+	Check(NetGlobal::Validate_Preview_Image(good.data(), 12 + 64) == NetGlobal::DecodeError::INVALID_PREVIEW, "a preview image that ends inside its palette is refused");
+	std::vector<unsigned char> const bad_images[] = {
+		Image(0, 3, 64, 0, 0), Image(4, 0, 64, 0, 0), Image(-4, 3, 64, 12, 0), Image(4, -3, 64, 12, 0),
+		Image(4, 3, 0, 12, 0), Image(4, 3, -1, 12, 0), Image(4, 3, 257, 12, 0),
+		Image(NetGlobal::MAX_PREVIEW_SIDE + 1, 1, 64, NetGlobal::MAX_PREVIEW_SIDE + 1, 0),
+		Image(std::numeric_limits<std::int32_t>::max(), std::numeric_limits<std::int32_t>::max(), 64, 12, 0),
+		Image(4, 3, 64, 12, 64),
+		Image(4, 3, 64, 12, 255),
+	};
+	for (std::vector<unsigned char> const & image : bad_images) {
+		Check(NetGlobal::Validate_Preview_Image(image.data(), image.size()) == NetGlobal::DecodeError::INVALID_PREVIEW,
+			"a malformed preview image is refused");
+	}
+
+	// The roster.
+	Check(NetGlobal::Roster_Has_Room(0, 8) && NetGlobal::Roster_Has_Room(MAX_PLAYERS - 1, 8), "a roster below the limit takes a player");
+	Check(!NetGlobal::Roster_Has_Room(MAX_PLAYERS, 8), "a full roster of the most players takes no more");
+	Check(!NetGlobal::Roster_Has_Room(MAX_PLAYERS, 1000), "a map that offers more seats than MAX_PLAYERS does not widen the roster");
+	Check(!NetGlobal::Roster_Has_Room(2, 2) && NetGlobal::Roster_Has_Room(1, 2), "the roster stops at the seats the map offers");
+	Check(!NetGlobal::Roster_Has_Room(-1, 8) && !NetGlobal::Roster_Has_Room(0, 0) && !NetGlobal::Roster_Has_Room(0, -5), "a negative count or no seats takes no player");
+
+	// Host options: the three numbers a host sends first.
+	constexpr std::size_t Capacity = MAX_GAMEOPT_LENGTH;
+	auto Options_Error = [&](std::string const & text) {
+		std::vector<char> buffer(Capacity, '\0');
+		std::memcpy(buffer.data(), text.data(), std::min(text.size(), Capacity - 1));
+		return(NetGlobal::Validate_Gameopt_Text(buffer.data(), Capacity, 4));
+	};
+	char const * const bad_options[] = {
+		"-1,2,3", "101,2,3", "99999999999,2,3", "1,-1,3", "1,11,3", "1,2,-5", "1,2,100000001", "1,2,99999999999999999999",
+	};
+	for (char const * const text : bad_options) {
+		Check(Options_Error(text) == NetGlobal::DecodeError::INVALID_GAMEOPT, text);
+	}
+	Check(Options_Error("10,10,10000") == NetGlobal::DecodeError::NONE, "stock unit count, tech level and credits are accepted");
+	Check(Options_Error("100,10,100000000") == NetGlobal::DecodeError::NONE, "the largest unit count, tech level and credits are accepted");
+
+	// Who may speak in the lobby.
+	auto Allowed = [](NetCommandType command, bool we_host, bool is_host, bool is_member, bool accept_only = false) {
+		NetGlobal::LobbySender sender;
+		sender.WeAreHost = we_host;
+		sender.IsHost = is_host;
+		sender.IsMember = is_member;
+		sender.AcceptOnly = accept_only;
+		return(NetGlobal::Lobby_Sender_Allowed(command, sender));
+	};
+	NetCommandType const host_commands[] = {NET_CONFIRM_JOIN, NET_GO, NET_LOADGAME, NET_PREVIEW_MODE};
+	for (NetCommandType const command : host_commands) {
+		Check(Allowed(command, false, true, true), "a guest obeys the host's address");
+		Check(!Allowed(command, false, false, true), "a guest ignores a host command from another address, member or not");
+		Check(!Allowed(command, true, true, true), "a host ignores host commands");
+	}
+	Check(Allowed(NET_PUB_GAMEOPT, false, true, true), "a guest takes full options from the host");
+	Check(!Allowed(NET_PUB_GAMEOPT, false, false, true), "a guest ignores full options from a player who is not the host");
+	Check(!Allowed(NET_PUB_GAMEOPT, false, true, false), "a guest ignores options from an address that does not match a roster name");
+	Check(!Allowed(NET_PUB_GAMEOPT, true, false, true), "a host ignores full options from a guest");
+	Check(Allowed(NET_PUB_GAMEOPT, true, false, true, true) && Allowed(NET_PUB_GAMEOPT, false, false, true, true), "an accept status is taken from any roster player");
+	Check(!Allowed(NET_PUB_GAMEOPT, true, false, false, true), "an accept status from a stranger is ignored");
+	Check(Allowed(NET_PRIV_GAMEOPT, true, false, true) && !Allowed(NET_PRIV_GAMEOPT, true, false, false) && !Allowed(NET_PRIV_GAMEOPT, false, true, true),
+		"private options reach only a host, from the address of the player named");
+	Check(Allowed(NET_QUERY_JOIN, true, false, false) && !Allowed(NET_QUERY_JOIN, false, false, false), "only a host takes a request to join");
+	Check(Allowed(NET_CHAT_ANNOUNCE, false, false, false), "other lobby commands are not gated");
+}
+
+
 // Checks the file offer and the chunks a client accepts from its host.
 void Test_File_Transfer_Packets(void)
 {
@@ -1318,6 +1440,7 @@ int main(void)
 	Test_Received_Global_Packets();
 	Test_Gameopt_Text();
 	Test_File_Transfer_Packets();
+	Test_Lobby_Input_Limits();
 
 	std::printf("\n%s\n", Failures == 0 ? "All checks passed." : "Some checks FAILED.");
 	return(Failures == 0 ? 0 : 1);

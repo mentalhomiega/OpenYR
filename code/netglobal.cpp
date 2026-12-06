@@ -127,6 +127,12 @@ namespace NetGlobal
 		bool Gameopt_Number_Is_Valid(int field, long value)
 		{
 			switch (field) {
+				case 0:		// UnitCount
+					return(value >= 0 && value <= GAMEOPT_MAX_UNIT_COUNT);
+				case 1:		// BuildLevel
+					return(value >= 0 && value <= MPLAYER_BUILD_LEVEL_MAX);
+				case 2:		// Credits
+					return(value >= 0 && value <= GAMEOPT_MAX_CREDITS);
 				case 12:	// GameSpeed
 				case 17:	// GameSpeed, repeated
 					return(value >= 0 && value <= GAMEOPT_MAX_GAME_SPEED);
@@ -560,6 +566,152 @@ namespace NetGlobal
 
 
 	/// <summary>
+	/// Checks the name of a file a host offers against the file types the lobby transfers.
+	/// </summary>
+	/// <remarks>A host chooses the name the guest writes under, so the name must be a short name of
+	/// a map type: a scenario (.MAP .MPR .YRM .MMX), the random map seed (.SED) or the preview
+	/// (.BIN). The base name may not be a DOS device. Settings files such as RA2MD.INI do not pass.</remarks>
+	bool Is_Transfer_File_Name(char const * name) noexcept
+	{
+		if (name == NULL || !Is_Safe_File_Name(name)) {
+			return(false);
+		}
+
+		char const * const dot = std::strrchr(name, '.');
+		if (dot == NULL || dot == name) {
+			return(false);
+		}
+
+		static char const * const extensions[] = {".MAP", ".MPR", ".YRM", ".MMX", ".SED", ".BIN"};
+		bool known = false;
+		for (char const * extension : extensions) {
+			known = known || stricmp(dot, extension) == 0;
+		}
+		if (!known) {
+			return(false);
+		}
+
+		// A device name is refused with any extension: CON.MAP opens the console.
+		std::size_t const base_length = static_cast<std::size_t>(dot - name);
+		if (base_length > 8) {
+			return(false);
+		}
+		char base[9] = {};
+		std::memcpy(base, name, base_length);
+		static char const * const devices[] = {"CON", "PRN", "AUX", "NUL", "CLOCK$"};
+		for (char const * device : devices) {
+			if (stricmp(base, device) == 0) {
+				return(false);
+			}
+		}
+		if (base_length == 4 && (strnicmp(base, "COM", 3) == 0 || strnicmp(base, "LPT", 3) == 0) && base[3] >= '0' && base[3] <= '9') {
+			return(false);
+		}
+		return(true);
+	}
+
+
+	/// <summary>Checks the preview file a host sent: a size, then the compressed picture.</summary>
+	DecodeError Validate_Preview_File(void const * data, std::size_t size, int & decompressed_size) noexcept
+	{
+		// The size and at least a byte of compressed data.
+		if (data == NULL || size < sizeof(std::int32_t) + 1 || size > static_cast<std::size_t>(MAX_PREVIEW_BYTES)) {
+			return(DecodeError::INVALID_PREVIEW);
+		}
+
+		std::int32_t announced = 0;
+		std::memcpy(&announced, data, sizeof(announced));
+		if (announced <= 0 || announced > MAX_PREVIEW_BYTES) {
+			return(DecodeError::INVALID_PREVIEW);
+		}
+
+		decompressed_size = announced;
+		return(DecodeError::NONE);
+	}
+
+
+	/// <summary>Checks a decompressed preview so that drawing it reads only inside it.</summary>
+	DecodeError Validate_Preview_Image(void const * image, std::size_t size) noexcept
+	{
+		constexpr std::size_t FIXED = 3 * sizeof(std::int32_t);
+
+		if (image == NULL || size < FIXED) {
+			return(DecodeError::INVALID_PREVIEW);
+		}
+
+		unsigned char const * const bytes = static_cast<unsigned char const *>(image);
+		std::int32_t width = 0;
+		std::int32_t height = 0;
+		std::int32_t colors = 0;
+		std::memcpy(&width, bytes, sizeof(width));
+		std::memcpy(&height, bytes + 4, sizeof(height));
+		std::memcpy(&colors, bytes + 8, sizeof(colors));
+
+		if (width <= 0 || width > MAX_PREVIEW_SIDE || height <= 0 || height > MAX_PREVIEW_SIDE || colors <= 0 || colors > 256) {
+			return(DecodeError::INVALID_PREVIEW);
+		}
+
+		std::size_t const pixels = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
+		std::size_t const palette_end = FIXED + static_cast<std::size_t>(colors) * sizeof(std::uint16_t);
+		if (size < palette_end || size - palette_end < pixels) {
+			return(DecodeError::INVALID_PREVIEW);
+		}
+
+		// Each pixel picks a palette entry, so each index must lie inside the palette.
+		unsigned char const * const indexes = bytes + palette_end;
+		for (std::size_t pixel = 0; pixel < pixels; pixel++) {
+			if (indexes[pixel] >= colors) {
+				return(DecodeError::INVALID_PREVIEW);
+			}
+		}
+		return(DecodeError::NONE);
+	}
+
+
+	/// <summary>Whether the roster has a seat for another player.</summary>
+	/// <param name="seats">The seats the map offers; the roster never exceeds MAX_PLAYERS whatever it says.</param>
+	bool Roster_Has_Room(int count, int seats) noexcept
+	{
+		return(count >= 0 && count < std::min(seats, static_cast<int>(MAX_PLAYERS)));
+	}
+
+
+	/// <summary>
+	/// Decides whether a lobby packet may act on our lobby, from who sent it.
+	/// </summary>
+	/// <remarks>Packets from the host (the start order, the join confirmation, the full game options,
+	/// the preview) must come from the host's address; the host's own lobby ignores them. Packets
+	/// that speak for a player (private options, an accept status) must come from that player's
+	/// address, not just carry the name. A request to join goes to the host only.</remarks>
+	bool Lobby_Sender_Allowed(NetCommandType command, LobbySender const & sender) noexcept
+	{
+		switch (command) {
+			case NET_CONFIRM_JOIN:
+			case NET_GO:
+			case NET_LOADGAME:
+			case NET_PREVIEW_MODE:
+				return(!sender.WeAreHost && sender.IsHost);
+
+			case NET_PUB_GAMEOPT:
+				if (!sender.IsMember) {
+					return(false);
+				}
+				return(sender.AcceptOnly || (!sender.WeAreHost && sender.IsHost));
+
+			case NET_PRIV_GAMEOPT:
+				return(sender.WeAreHost && sender.IsMember);
+
+			case NET_QUERY_JOIN:
+			case NET_REQ_PREVIEW:
+				return(sender.WeAreHost);
+
+			default:
+				return(true);
+		}
+	}
+
+
+	/// <summary>
 	/// Checks a NET_FILE_INFO packet and copies out the file it offers.
 	/// </summary>
 	/// <param name="name">Receives the short file name, NUL-terminated. Needs 13 bytes.</param>
@@ -578,7 +730,7 @@ namespace NetGlobal
 
 		GlobalPacketType const * const message = static_cast<GlobalPacketType const *>(packet);
 		char const * const field = message->ScenarioInfo.ShortFileName;
-		if (!Has_Terminator(field, NAME_FIELD) || !Is_Safe_File_Name(field)) {
+		if (!Has_Terminator(field, NAME_FIELD) || !Is_Safe_File_Name(field) || !Is_Transfer_File_Name(field)) {
 			return(DecodeError::INVALID_FILE_INFO);
 		}
 
@@ -676,6 +828,7 @@ namespace NetGlobal
 			case DecodeError::UNTERMINATED_SERIAL: return("unterminated serial");
 			case DecodeError::UNTERMINATED_OPTIONS: return("unterminated game options");
 			case DecodeError::UNTERMINATED_MODS: return("unterminated mod list");
+			case DecodeError::INVALID_PREVIEW: return("invalid map preview");
 			case DecodeError::INVALID_GAMEOPT: return("invalid game options value");
 			case DecodeError::INVALID_HOUSE: return("invalid house");
 			case DecodeError::INVALID_FILE_INFO: return("invalid file offer");
