@@ -8130,7 +8130,7 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 			lost_occupant = true;
 		}
 	}
-	if (lost_occupant) {
+	if (lost_occupant && !ObjectTeardown::Is_Active()) {
 		Update_Threat_In_Cell();
 	}
 	if (AnimToTrack == target) {
@@ -8225,7 +8225,7 @@ void BuildingClass::Detach_All(bool all)
 		**	build that thing, we may be the last building for that house that can
 		**	build that thing; if so, abandon production of it.
 		*/
-		if (House) {
+		if (House && !ObjectTeardown::Is_Active()) {
 
 			/*
 			**	A structure and a defense are built by separate factories, so both are checked.
@@ -9972,6 +9972,9 @@ void BuildingClass::Detach_Anim(AnimClass * anim)
 		for (int i = 0; i < BANIM_COUNT; i++) {
 			if (Anims[i] == anim) {
 				Anims[i] = NULL;
+				if (ObjectTeardown::Is_Active()) {
+					continue;
+				}
 				bool const damaged = Is_Damaged_Art();
 
 				// PointerExpired plays these two before AnimExpired looks at the animation, so neither asks whether it ended.

@@ -1543,13 +1543,17 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 		Map.Remove(this);
 		xObject = NULL;
 		IsToDelete = true;
-		Mark(MARK_UP);
+		if (!ObjectTeardown::Is_Active()) {
+			Mark(MARK_UP);
+		}
 	}
 	if (AttachedBullet != NULL && (AbstractClass const *)AttachedBullet == target) {
 		Map.Remove(this);
 		AttachedBullet = NULL;
 		IsToDelete = true;
-		Mark(MARK_UP);
+		if (!ObjectTeardown::Is_Active()) {
+			Mark(MARK_UP);
+		}
 	}
 	if (Class == target) {
 		Class = NULL;

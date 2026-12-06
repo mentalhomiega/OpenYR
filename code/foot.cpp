@@ -3945,7 +3945,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
 	if (MegaTarget == target) {
-		MegaDestination = target != NULL ? &Map[target->Center_Coord()] : NULL;
+		MegaDestination = target != NULL && !ObjectTeardown::Is_Active() ? &Map[target->Center_Coord()] : NULL;
 		MegaTarget = NULL;
 	}
 	if (MegaDestination == target) {
