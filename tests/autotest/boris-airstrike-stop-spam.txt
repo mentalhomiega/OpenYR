@@ -1,0 +1,118 @@
+; Spamming Stop on Boris must not call extra strikes or free the planes. The tech building at 46,36 has 20000 strength so it survives.
+; Boris flares at 70 and calls two MiGs at 71. Stop is sent every frame from 80 to 119: the planes go on the Retreat mission with no
+; target (TechnoClass::SetTarget, 0x6FCDB0, into AirstrikeClass::ClearTarget, 0x41DB40), and no second strike is called while they are
+; listed. The order at 130 sends those with ammunition back to the structure (AirstrikeClass::ResetTarget, 0x41DA20). The recharge
+; runs from 403 to 503 ("AUTOTEST airstrike recharge BORIS frame 403 ready 503"); Stop and a new order on the same structure every
+; three frames from 446 to 533 are all refused ("AUTOTEST airstrike charging BORIS frame 433 ...") until the one call at 554.
+; boris-airstrike-stop-spam-gamemd.txt is the same script with [General] AirstrikeRechargeAnyTarget=no, gamemd's rule.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-stop-spam.txt -Country 8 -Width 800 -Height 600 -Seconds 150 -Uncapped -StopAfterSteps -Filter "AUTOTEST airstrike (call|abort|recharge|charging)|AUTOTEST   airstrike plane|Exception"
+10 rules boris-airstrike-stop-spam.ini
+30 view 46 36
+40 grantunit BORIS 44 36
+55 hurtat 46 36 100
+70 strike BORIS 46 36
+80 stop BORIS
+81 stop BORIS
+82 stop BORIS
+83 stop BORIS
+84 stop BORIS
+85 stop BORIS
+86 stop BORIS
+87 stop BORIS
+88 stop BORIS
+89 stop BORIS
+90 stop BORIS
+91 stop BORIS
+92 stop BORIS
+93 stop BORIS
+94 stop BORIS
+95 stop BORIS
+96 stop BORIS
+97 stop BORIS
+98 stop BORIS
+99 stop BORIS
+100 stop BORIS
+101 stop BORIS
+102 stop BORIS
+103 stop BORIS
+104 stop BORIS
+105 stop BORIS
+106 stop BORIS
+107 stop BORIS
+108 stop BORIS
+109 stop BORIS
+110 stop BORIS
+111 stop BORIS
+112 stop BORIS
+113 stop BORIS
+114 stop BORIS
+115 stop BORIS
+116 stop BORIS
+117 stop BORIS
+118 stop BORIS
+119 stop BORIS
+125 airstrike BORIS
+130 strike BORIS 46 36
+300 airstrike BORIS
+446 stop BORIS
+447 strike BORIS 46 36
+449 stop BORIS
+450 strike BORIS 46 36
+452 stop BORIS
+453 strike BORIS 46 36
+455 stop BORIS
+456 strike BORIS 46 36
+458 stop BORIS
+459 strike BORIS 46 36
+461 stop BORIS
+462 strike BORIS 46 36
+464 stop BORIS
+465 strike BORIS 46 36
+467 stop BORIS
+468 strike BORIS 46 36
+470 stop BORIS
+471 strike BORIS 46 36
+473 stop BORIS
+474 strike BORIS 46 36
+476 stop BORIS
+477 strike BORIS 46 36
+479 stop BORIS
+480 strike BORIS 46 36
+482 stop BORIS
+483 strike BORIS 46 36
+485 stop BORIS
+486 strike BORIS 46 36
+488 stop BORIS
+489 strike BORIS 46 36
+491 stop BORIS
+492 strike BORIS 46 36
+494 stop BORIS
+495 strike BORIS 46 36
+497 stop BORIS
+498 strike BORIS 46 36
+500 stop BORIS
+501 strike BORIS 46 36
+503 stop BORIS
+504 strike BORIS 46 36
+506 stop BORIS
+507 strike BORIS 46 36
+509 stop BORIS
+510 strike BORIS 46 36
+512 stop BORIS
+513 strike BORIS 46 36
+515 stop BORIS
+516 strike BORIS 46 36
+518 stop BORIS
+519 strike BORIS 46 36
+521 stop BORIS
+522 strike BORIS 46 36
+524 stop BORIS
+525 strike BORIS 46 36
+527 stop BORIS
+528 strike BORIS 46 36
+530 stop BORIS
+531 strike BORIS 46 36
+533 stop BORIS
+534 strike BORIS 46 36
+700 airstrike BORIS
+800 quit
