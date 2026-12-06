@@ -3559,11 +3559,9 @@ bool HouseClass::Place_Object(RTTIType type, int id, Cell const & cell)
 							Speak(VOX_DEPLOY);
 						}
 					}
-					// A placed structure keeps the builder's contact until its construction ends, since the
-					// construction start (RADIO_BUILDING) is what starts the builder's active animation.
-					if (!placed) {
-						builder->Transmit_Message(RADIO_OVER_OUT);
-					}
+					// The builder's contact ends with the placement (HouseClass::Place_Object, 0x4FB0E0), so a construction
+					// yard never hears the structure's construction start and never enters its active state.
+					builder->Transmit_Message(RADIO_OVER_OUT);
 				}
 			} else {
 
