@@ -348,7 +348,7 @@ AnimClass::~AnimClass(void)
 
 			// A unit or infantryman does not hear of a deleted anim through the anim pointer tracker, so it drops an AttachEffect anim here.
 			if (to->Is_Techno()) {
-				to->As_TechnoClass()->AttachedEffects.Detach(this);
+				to->As_TechnoClass()->AttachedEffects.Detach(to->As_TechnoClass(), this);
 			}
 
 			/*
@@ -1538,7 +1538,7 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 	if (xObject == target) {
 		// An object about to leave the map or die keeps its AttachEffect pointers, which this deletion would leave dangling.
 		if (target->Is_Techno()) {
-			const_cast<TechnoClass *>(target->As_TechnoClass())->AttachedEffects.Detach(this);
+			const_cast<TechnoClass *>(target->As_TechnoClass())->AttachedEffects.Detach(target->As_TechnoClass(), this);
 		}
 		Map.Remove(this);
 		Set_Ref(this, xObject, NULL);

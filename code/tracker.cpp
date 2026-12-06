@@ -267,7 +267,8 @@ static size_t Anim_Holder_Size(AbstractClass const * holder)
 		case RTTI_BUILDING: return(sizeof(BuildingClass));
 		case RTTI_BULLET: return(sizeof(BulletClass));
 		case RTTI_SUPERWEAPON: return(sizeof(SuperClass));
-		default: return(0);
+		// A unit, soldier or aircraft with an attached effect holds its status animations.
+		default: return(Skipped_Holder_Size(holder));
 	}
 }
 
@@ -570,6 +571,14 @@ static int ListCheckDeepInterval = 1;
 static std::map<std::string, long long> MissedMembers;
 static std::map<std::string, long long> UnlistedMembers;
 
+// The audits, made every LIST_AUDIT_FRAMES frames and by Detach_Lists_Report: the pointers they read and those
+// whose holder was not listed.
+static constexpr int LIST_AUDIT_FRAMES = 256;
+static long long AuditPointers = 0;
+static long long AuditUnlisted = 0;
+static std::map<std::string, long long> AuditMembers;
+static std::string Member_Name(std::source_location const & where);
+
 
 class ListCheck
 {
@@ -605,7 +614,9 @@ ListCheck::ListCheck(AbstractClass const * target, bool all) :
 {
 	if (std::vector<ReferrerEntry> const * list = Referrers_Of(target)) {
 		for (ReferrerEntry const & entry : *list) {
-			Listed.push_back(entry.Holder);
+			if (Is_Numerous_Kind((RTTIType)entry.Holder->RTTI) && entry.Holder->RTTI != RTTI_PARTICLE) {
+				Listed.push_back(entry.Holder);
+			}
 		}
 	}
 	Totals.Broadcasts++;
@@ -627,8 +638,7 @@ void ListCheck::Note_Pointer(void * context, AbstractClass const * pointee, std:
 {
 	ListCheck * check = (ListCheck *)context;
 	if (pointee == check->Target) {
-		std::string const file = where.file_name();
-		check->Names.push_back(file.substr(file.find_last_of("\\/") + 1) + ":" + std::to_string(where.line()));
+		check->Names.push_back(Member_Name(where));
 	}
 }
 
@@ -711,6 +721,12 @@ static void Write_Lists_Report(void (*print)(char const * line, void * context),
 		std::snprintf(line, sizeof(line), "%sdetach lists missed member %s: %lld\n", prefix, name.c_str(), count);
 		print(line, context);
 	}
+	std::snprintf(line, sizeof(line), "%sdetach lists audits: %lld pointers, %lld unlisted\n", prefix, AuditPointers, AuditUnlisted);
+	print(line, context);
+	for (auto const & [name, count] : AuditMembers) {
+		std::snprintf(line, sizeof(line), "%sdetach lists audit unlisted member %s: %lld\n", prefix, name.c_str(), count);
+		print(line, context);
+	}
 	for (auto const & [name, count] : UnlistedMembers) {
 		std::snprintf(line, sizeof(line), "%sdetach lists unlisted member %s: %lld\n", prefix, name.c_str(), count);
 		print(line, context);
@@ -718,8 +734,34 @@ static void Write_Lists_Report(void (*print)(char const * line, void * context),
 }
 
 
+static std::string Member_Name(std::source_location const & where)
+{
+	std::string const file = where.file_name();
+	return(file.substr(file.find_last_of("\\/") + 1) + ":" + std::to_string(where.line()));
+}
+
+
+// Compares the lists with every pointer the holders store. `skip` is an object in the middle of its removal.
+static void Audit_Lists(AbstractClass const * skip)
+{
+	long long unlisted = 0;
+	AuditPointers += Audit_Referrers([](std::source_location const & where, void * context) {
+		++*(long long *)context;
+		AuditMembers[Member_Name(where)]++;
+	}, &unlisted, skip);
+	if (unlisted != 0) {
+		AuditUnlisted += unlisted;
+		DebugString("DETACH LISTS UNLISTED frame %d: %lld stored pointers\n", Frame, unlisted);
+		Detach_Check_Failed();
+	}
+}
+
+
 void Detach_Lists_Report(char const * prefix)
 {
+	if (AreReferrersKept) {
+		Audit_Lists(NULL);
+	}
 	Write_Lists_Report([](char const * line, void *) { DebugString("%s", line); }, NULL, prefix);
 }
 
@@ -856,13 +898,18 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		bool const numerous_walk = anim_names || interceptable || (removed != RTTI_BULLET && removed != RTTI_PARTICLE);
 		std::optional<ListCheck> list_check;
 		if (checked && AreReferrersKept && numerous_walk && !ObjectTeardown::Is_Active()) {
+			static int audited = -1;
+			if (audited != Frame / LIST_AUDIT_FRAMES) {
+				audited = Frame / LIST_AUDIT_FRAMES;
+				Audit_Lists(target);
+			}
 			list_check.emplace(target, all);
 		}
 		for (index = 0; !few_only && index < ObjectPtrTracker.Count(); index++) {
 			RTTIType const holder_rtti = Object_Holder_Rtti(index);
 			bool const other_system = only_system != NULL && holder_rtti == RTTI_PARTICLESYSTEM && ObjectPtrTracker[index] != only_system;
 			bool const visited = !other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names);
-			if (list_check && Is_Numerous_Kind(holder_rtti) && ObjectPtrTracker[index] != target) {
+			if (list_check && Is_Numerous_Kind(holder_rtti) && holder_rtti != RTTI_PARTICLE && ObjectPtrTracker[index] != target) {
 				visits += visited;
 				list_check->Visit(ObjectPtrTracker[index], visited);
 			} else if (visited) {

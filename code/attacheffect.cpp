@@ -228,14 +228,14 @@ void AttachedEffectsClass::Clear(void)
 }
 
 
-void AttachedEffectsClass::Detach(AbstractClass const * target)
+void AttachedEffectsClass::Detach(TechnoClass const * owner, AbstractClass const * target)
 {
 	for (EffectStruct & effect : Effects) {
 		if (effect.Anim == target) {
 			effect.Anim = nullptr;
 		}
 	}
-	Phobos.Detach(target);
+	Phobos.Detach(owner, target);
 }
 
 

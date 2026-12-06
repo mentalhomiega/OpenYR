@@ -29,12 +29,17 @@ static std::unordered_map<AbstractClass const *, std::vector<ReferrerEntry>> Ref
 static std::unordered_map<AbstractClass const *, std::vector<AbstractClass const *>> PointeesByHolder;
 
 
+// An animation's removal has its own holder list (AnimPtrTracker), so no list is kept for one.
+static bool Is_Listed_Pointee(AbstractClass const * pointee)
+{
+	return(pointee->As_ObjectClass() != NULL && pointee->RTTI != RTTI_ANIM);
+}
+
+
 void Referrer_Added(AbstractClass const * holder, AbstractClass const * pointee)
 {
-	if (!AreReferrersKept || holder == NULL || pointee == NULL || pointee == holder) {
-		return;
-	}
-	if (!Is_Numerous_Kind((RTTIType)holder->RTTI) || pointee->As_ObjectClass() == NULL) {
+	// The holder's kind is not read: a constructor or destructor of a base class may be the caller.
+	if (!AreReferrersKept || holder == NULL || pointee == NULL || pointee == holder || !Is_Listed_Pointee(pointee)) {
 		return;
 	}
 	std::vector<ReferrerEntry> & list = ReferrersByPointee[pointee];
@@ -119,6 +124,49 @@ std::vector<ReferrerEntry> const * Referrers_Of(AbstractClass const * pointee)
 }
 
 
+// Calls visit with every pointer to another object that the members of every listed kind of holder store, as
+// Serialize names them, and with the Serialize call that named it.
+template<class Visit>
+static void For_Each_Stored_Pointer(Visit visit)
+{
+	struct VisitContext
+	{
+		Visit & Call;
+		AbstractClass * Holder;
+	};
+	std::vector<unsigned char> image;
+	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
+		AbstractClass * holder = ObjectPtrTracker[index];
+		// No removal visits a particle, which names only its own system, and every removal visits the other kinds.
+		if (!Is_Numerous_Kind((RTTIType)holder->RTTI) || holder->RTTI == RTTI_PARTICLE) {
+			continue;
+		}
+		image.clear();
+		SaveStreamClass stream(image, SaveStreamClass::MODE_SAVE);
+		VisitContext context{visit, holder};
+		stream.Visit_Pointers([](void * context, AbstractClass const * pointee, std::source_location const & where) {
+			VisitContext * visiting = (VisitContext *)context;
+			if (pointee != NULL && pointee != visiting->Holder && Is_Listed_Pointee(pointee)) {
+				visiting->Call(visiting->Holder, pointee, where);
+			}
+		}, &context);
+		holder->Serialize(stream);
+
+		// A hold serializes its first passenger only; the others hang off that one.
+		if (TechnoClass * techno = holder->As_TechnoClass()) {
+			bool first = true;
+			std::source_location const where = std::source_location::current();
+			techno->Cargo.For_Each_Attached([&](FootClass * passenger) {
+				if (!first) {
+					visit(holder, passenger, where);
+				}
+				first = false;
+			});
+		}
+	}
+}
+
+
 void Rebuild_Referrers(void)
 {
 	if (!AreReferrersKept) {
@@ -126,31 +174,26 @@ void Rebuild_Referrers(void)
 	}
 	ReferrersByPointee.clear();
 	PointeesByHolder.clear();
+	For_Each_Stored_Pointer([](AbstractClass const * holder, AbstractClass const * pointee, std::source_location const &) {
+		Referrer_Added(holder, pointee);
+	});
+}
 
-	std::vector<unsigned char> image;
-	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
-		AbstractClass * holder = ObjectPtrTracker[index];
-		if (!Is_Numerous_Kind((RTTIType)holder->RTTI)) {
-			continue;
-		}
-		image.clear();
-		SaveStreamClass stream(image, SaveStreamClass::MODE_SAVE);
-		stream.Visit_Pointers([](void * context, AbstractClass const * pointee, std::source_location const &) {
-			Referrer_Added((AbstractClass const *)context, pointee);
-		}, holder);
-		holder->Serialize(stream);
 
-		// A hold serializes its first passenger only; the others hang off that one.
-		if (TechnoClass * techno = holder->As_TechnoClass()) {
-			bool first = true;
-			techno->Cargo.For_Each_Attached([&first, techno](FootClass * passenger) {
-				if (!first) {
-					Referrer_Added(techno, passenger);
-				}
-				first = false;
-			});
+long long Audit_Referrers(void (*unlisted)(std::source_location const & where, void * context), void * context, AbstractClass const * skip)
+{
+	long long pointers = 0;
+	For_Each_Stored_Pointer([&](AbstractClass const * holder, AbstractClass const * pointee, std::source_location const & where) {
+		if (holder == skip || pointee == skip) {
+			return;
 		}
-	}
+		pointers++;
+		std::vector<ReferrerEntry> const * list = Referrers_Of(pointee);
+		if (list == NULL || std::none_of(list->begin(), list->end(), [holder](ReferrerEntry const & e) { return(e.Holder == holder); })) {
+			unlisted(where, context);
+		}
+	});
+	return(pointers);
 }
 
 

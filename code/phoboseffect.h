@@ -51,7 +51,7 @@ class PhobosEffectsClass
 		void Take_Over(TechnoClass * owner, TechnoClass * from);
 		// Adds the tint the active effects give the object, for the local player's view.
 		void Add_Tint(TechnoClass const * owner, PhobosRules::TintAmount & total) const;
-		void Detach(AbstractClass const * target);
+		void Detach(TechnoClass const * owner, AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
 		void Compute_CRC(CRCEngine & crc) const;
 

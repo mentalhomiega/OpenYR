@@ -10379,7 +10379,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			}
 		}
 		DiskLaser.Detach(target);
-		AttachedEffects.Detach(target);
+		AttachedEffects.Detach(this, target);
 		Shield.Detach(target);
 		if (std::erase(AirstrikePlanes, (AircraftClass *)target) != 0) {
 			Referrer_Removed(this, target);

@@ -91,7 +91,7 @@ static bool _Pop_Group_Out_Of_Object(FootClass * group, TechnoClass * object)
 	while (group != NULL) {
 		TechnoClass * todo = group;
 		group = (FootClass *)(ObjectClass *)group->Next;
-		todo->Next = NULL;
+		Set_Ref(todo, todo->Next, NULL);
 
 		switch ((RTTIType)object->RTTI) {
 
@@ -276,13 +276,13 @@ static FootClass * _Create_Group(TeamTypeClass const * teamtype)
 					/*
 					**	Link to the list of transports.
 					*/
-					temp->Next = transport;
+					Set_Ref(temp, temp->Next, transport);
 					transport = temp;
 				} else {
 					/*
 					**	Link to the list of normal objects.
 					*/
-					temp->Next = object;
+					Set_Ref(temp, temp->Next, object);
 					object = temp;
 				}
 			}
@@ -571,7 +571,7 @@ bool Do_Chrono_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 	FootClass * placed = NULL;
 	while (member != NULL) {
 		FootClass * const next = (FootClass *)member->Next;
-		member->Next = NULL;
+		Set_Ref(member, member->Next, NULL);
 
 		Coord coord = Map[origin].Cell_Coord();
 		bool const is_aircraft = member->RTTI == RTTI_AIRCRAFT;
@@ -600,7 +600,7 @@ bool Do_Chrono_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 
 		if (is_placed) {
 			member->Begin_Chrono_Arrival(coord);
-			member->Next = placed;
+			Set_Ref(member, member->Next, placed);
 			placed = member;
 		} else {
 			delete member;
@@ -610,7 +610,7 @@ bool Do_Chrono_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 
 	while (placed != NULL) {
 		FootClass * const next = (FootClass *)placed->Next;
-		placed->Next = NULL;
+		Set_Ref(placed, placed->Next, NULL);
 		placed->Start_Chrono_Arrival();
 		placed->Commence();
 		placed = next;
@@ -687,7 +687,7 @@ bool Create_Reinforcement(TeamTypeClass const * teamtype, FootClass * object, Ce
 	Cell newcell = cell;
 
 	FootClass * o = (FootClass *)object->Next;
-	object->Next = NULL;
+	Set_Ref(object, object->Next, NULL);
 	bool okvoice = false;
 	if (newcell != CELL_NONE) {
 		while (newcell != CELL_NONE && object != NULL) {
@@ -790,7 +790,7 @@ bool Create_Reinforcement(TeamTypeClass const * teamtype, FootClass * object, Ce
 			object = o;
 			if (object != NULL) {
 				o = (FootClass *)(ObjectClass *)object->Next;
-				object->Next = NULL;
+				Set_Ref(object, object->Next, NULL);
 			}
 		}
 
@@ -820,7 +820,7 @@ bool Create_Reinforcement(TeamTypeClass const * teamtype, FootClass * object, Ce
 		while (o != NULL) {
 			FootClass * old = o;
 			o = (FootClass *)(ObjectClass *)o->Next;
-			old->Next = 0;
+			Set_Ref(old, old->Next, 0);
 
 			delete old;
 		}

@@ -7578,6 +7578,7 @@ int UnitClass::Get_Max_Speed(void) const
 AbstractClass * UnitClass::Plan_Route(AbstractClass const & object) const
 {
 	DynamicVectorClass<AbstractClass *> & route = ((UnitClass *)this)->RouteQueue;
+	Referrers_Removed(this, route);
 	route.Clear();
 
 	bool onbridge = Is_Moving_Onto_Bridge();
@@ -7851,7 +7852,9 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass const & object) const
 	}
 
 	route.Add(dest);
+	Referrer_Added(this, dest);
 	AbstractClass * next = RouteQueue[0];
+	Referrer_Removed(this, route[0]);
 	route.Delete_Index(0);
 	return(next);
 }

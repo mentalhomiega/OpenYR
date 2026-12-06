@@ -306,6 +306,8 @@ a default and returns it when the section or entry is missing.
 | `Is_Current_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `Get_Savefile_Info(name, info)` | `saveload.h` | Reads a save's listing fields without loading it. |
 | `Save_Object`, `Load_Object`, `Load_Object_As<T>` | `saveload.h` | Object records. `Load_Object_As` destroys a record of the wrong class and fails the stream. |
+| `SaveStreamClass::Visit_Pointers(visitor, context)` | `savestream.h` | Makes a saving stream hand every pointer to a game object to the visitor, with the `Serialize` call that named it, and write addresses in place of swizzle identities. Use it to list what an object points at or to compare two states of one object; never write such a stream to a file. |
+| `Set_Ref(holder, slot, value)`, `Referrer_Added`, `Referrer_Removed`, `Referrers_Removed(holder, list)`, `Referrer_Moved` | `referrers.h` | Store a pointer to a game object in a member the holder's `Detach` clears. Every such store in a unit, soldier, aircraft, building, bullet or animation goes through `Set_Ref`; a list member calls `Referrer_Added` and `Referrer_Removed` beside its own add and erase ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). |
 
 ## UI screens
 

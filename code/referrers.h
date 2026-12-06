@@ -8,6 +8,7 @@
 #pragma once
 
 #include <iterator>
+#include <source_location>
 #include <type_traits>
 #include <vector>
 
@@ -70,6 +71,11 @@ void Keep_Referrers(void);
 
 // Builds the lists again from the members every object serializes. A load calls it, because it stores pointers itself.
 void Rebuild_Referrers(void);
+
+// Counts the pointers to other objects that the holders' members store, and calls unlisted with the Serialize call of
+// each one whose holder is not on the object's list. No call means every such store went through Set_Ref. Pointers
+// held by or naming `skip` are left out.
+long long Audit_Referrers(void (*unlisted)(std::source_location const & where, void * context), void * context, AbstractClass const * skip = NULL);
 
 // The holders listed for an object, or NULL when there is none.
 std::vector<ReferrerEntry> const * Referrers_Of(AbstractClass const * pointee);
