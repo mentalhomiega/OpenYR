@@ -37,6 +37,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <sstream>
 #include <string>
@@ -273,6 +274,26 @@ bool Step_Shot(Rml::Context *, UIStepType const & step, long long now)
 	ShotPath = Screenshot_Name((step.Argument + ".tga").c_str());
 	Backend_Request_Window_Capture(ShotPath.c_str());
 	// A still screen is not shown again until something changes, so one is asked for.
+	Video_Mark_Overlay_Dirty();
+	WaitUntil = now + 500;
+	return(true);
+}
+
+
+// "measure <name> <x> <y> <w> <h>" asks for the mean and the darkest value of a window rectangle, as the game script's windowdark step does, and the
+// result is logged as an AUTOTEST windowdark line. With the maskprobe step on, the window shows the emissive mask, so the menu's pixels read zero.
+bool Step_Measure(Rml::Context *, UIStepType const & step, long long now)
+{
+	char label[128] = {};
+	int x = 0;
+	int y = 0;
+	int width = 0;
+	int height = 0;
+	if (std::sscanf(step.Argument.c_str(), "%127s %d %d %d %d", label, &x, &y, &width, &height) != 5) {
+		DebugString("UISCRIPT measure needs a name and a rectangle: %s\n", step.Argument.c_str());
+		return(false);
+	}
+	Backend_Request_Window_Measure(Rect(x, y, width, height), label, false);
 	Video_Mark_Overlay_Dirty();
 	WaitUntil = now + 500;
 	return(true);
@@ -701,6 +722,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 	static struct { char const * Command; StepHandler Handler; } const handlers[] = {
 		{"wait", Step_Wait},
 		{"shot", Step_Shot},
+		{"measure", Step_Measure},
 		{"frames", Step_Frames},
 		{"battlerate", Step_Battlerate},
 		{"battleoutcome", Step_Battleoutcome},
@@ -875,6 +897,11 @@ bool UIScript_Fullscreen_Tick(void)
 			Backend_Request_Window_Capture(ShotPath.c_str());
 			Video_Mark_Overlay_Dirty();
 			WaitUntil = now + 500;
+			return(false);
+		} else if (step.Command == "measure") {
+			Next++;
+			DebugString("UISCRIPT %s %s\n", step.Command.c_str(), step.Argument.c_str());
+			Step_Measure(nullptr, step, now);
 			return(false);
 		} else if (step.Command == "devicelost" || step.Command == "devicestate") {
 			Next++;

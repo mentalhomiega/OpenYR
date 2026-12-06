@@ -218,6 +218,18 @@ static bgfx::TextureHandle _KeyedMaskTexture = BGFX_INVALID_HANDLE;
 static bool _KeyedMaskUploaded = false;
 // Set by any mask draw this frame. Without one the composite reads no mask.
 static bool _MaskDrawn = false;
+// The autotest probe: keeps the mask target without HDR output and shows it as the picture, so a test reads the
+// final mask, UI zeroes included, from a capture. See Backend_Set_Mask_Probe.
+static int _MaskProbe = 0;
+
+// A 1x1 mask of 255, for the probe's lit mode.
+static bgfx::TextureHandle _ProbeLit = BGFX_INVALID_HANDLE;
+
+/// True when the emissive mask target is kept: under HDR output, or while the autotest probe is on.
+static bool Masks_Wanted(void)
+{
+	return(_HdrActive || _MaskProbe != 0);
+}
 
 
 struct BackendVertex
@@ -822,6 +834,38 @@ static bool Submit_Mask(bgfx::TextureHandle texture, float x, float y, float wid
 }
 
 
+static bgfx::FrameBufferHandle Frame_Target(void);
+
+
+/// <summary>
+/// Draws the finished mask target over the frame's target, as the picture, once every mask draw of the frame is in.
+/// The autotest probe uses it, so a capture holds the mask in its red channel.
+/// </summary>
+static void Show_Mask_Probe(bool lit)
+{
+	// With lit, the scene is taken to be a light everywhere: a mask of 255 over the window, in the view of the scene's
+	// masks, before any overlay zeroes it. That makes a test independent of what the scene draws.
+	if (lit) {
+		if (!bgfx::isValid(_ProbeLit)) {
+			unsigned char const full = 255;
+			_ProbeLit = Create_Texture(1, 1, bgfx::TextureFormat::R8);
+			if (bgfx::isValid(_ProbeLit)) {
+				bgfx::updateTexture2D(_ProbeLit, 0, 0, 0, 0, 1, 1, bgfx::copy(&full, 1));
+			}
+		}
+		if (bgfx::isValid(_ProbeLit)) {
+			Submit_Mask(_ProbeLit, 0.0f, 0.0f, (float)_DrawableWidth, (float)_DrawableHeight, false, false);
+		}
+	}
+
+	bgfx::setViewFrameBuffer(VIEW_MASK_SHOW, Frame_Target());
+	bgfx::setViewMode(VIEW_MASK_SHOW, bgfx::ViewMode::Sequential);
+	Set_View_Transform(VIEW_MASK_SHOW, _DrawableWidth, _DrawableHeight);
+	unsigned int const sampler = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | BGFX_SAMPLER_POINT;
+	Submit_Quad(VIEW_MASK_SHOW, bgfx::getTexture(_MaskTarget), 0.0f, 0.0f, (float)_DrawableWidth, (float)_DrawableHeight, sampler);
+}
+
+
 static void Destroy_Layer(void)
 {
 	Destroy_Mask(_LayerMask);
@@ -1043,6 +1087,7 @@ static void Destroy_Targets(void)
 	Release_Handle(_SceneTarget);
 	Release_Handle(_ShotTarget);
 	Release_Handle(_MaskTarget);
+	Release_Handle(_ProbeLit);
 	if (!_ReadbackPending && bgfx::isValid(_ReadbackTexture)) {
 		Release_Handle(_ReadbackTexture);
 		_ReadbackPixels.clear();
@@ -1071,7 +1116,7 @@ static bool Ensure_Targets(void)
 	if (_Routed && !bgfx::isValid(_SceneTarget) && !Make_Drawable_Target(_SceneTarget, "scene target")) {
 		return(false);
 	}
-	if (_HdrActive && !bgfx::isValid(_MaskTarget) && !Make_Drawable_Target(_MaskTarget, "emissive mask target")) {
+	if (Masks_Wanted() && !bgfx::isValid(_MaskTarget) && !Make_Drawable_Target(_MaskTarget, "emissive mask target")) {
 		return(false);
 	}
 	if (_HdrActive && !bgfx::isValid(_ShotTarget) && !Make_Drawable_Target(_ShotTarget, "screenshot target")) {
@@ -1703,7 +1748,7 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 			return(false);
 		}
 		_LayerMask.Uploaded = false;
-		if (emissive != NULL && emissive->Layer != NULL && (_HdrActive || _MaskView)) {
+		if (emissive != NULL && emissive->Layer != NULL && (Masks_Wanted() || _MaskView)) {
 			Upload_Mask(_LayerMask, emissive->Layer, emissive->LayerPitch, emissive->LayerWidth, emissive->LayerHeight, layer.Width, layer.Height);
 		}
 	} else if (!_LayerUploaded) {
@@ -1718,7 +1763,7 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 		// The plain frame texture now holds an older picture than the screen shows.
 		_FrameUploaded = false;
 		// The keyed mask is made from the same pixels, so it keys out exactly where the keyed frame does.
-		if (_HdrActive) {
+		if (Masks_Wanted()) {
 			Upload_Keyed_Mask(pixels, pitch, emissive != NULL ? emissive->Frame : NULL, emissive != NULL ? emissive->FramePitch : 0, emissive != NULL ? emissive->FrameWidth : 0, emissive != NULL ? emissive->FrameHeight : 0, emissive != NULL ? emissive->FrameLit : NULL);
 		} else {
 			_KeyedMaskCurrent = false;
@@ -1740,7 +1785,7 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 	// The debug view shows the layer's mask alone, since it covers the same area as the frame.
 	// Masks follow the colour in the same order: the layer's mask, or zero, over the layer, then the
 	// keyed mask over the frame, which blends so that keyed pixels keep the layer's mask.
-	bool const masks = _HdrActive && emissive != NULL;
+	bool const masks = Masks_Wanted() && emissive != NULL;
 	bgfx::TextureHandle layermask = _LayerMask.Uploaded ? _LayerMask.Handle : bgfx::TextureHandle{ bgfx::kInvalidHandle };
 	if (layer.Gpu) {
 		layermask.idx = GpuMap_Mask_Texture();
@@ -1850,7 +1895,7 @@ bool Backend_Present(void const * pixels, int pitch, int destx, int desty, int d
 	}
 
 	// Masks are drawn only for an HDR composite that has emissive planes this present.
-	bool const masks = _HdrActive && emissive != NULL;
+	bool const masks = Masks_Wanted() && emissive != NULL;
 
 	if (layer != NULL && Present_With_Layer(pixels, pitch, destx, desty, destwidth, destheight, mode, *layer, emissive)) {
 		return(true);
@@ -1862,7 +1907,7 @@ bool Backend_Present(void const * pixels, int pitch, int destx, int desty, int d
 
 	if (pixels != NULL) {
 		// The mask is drawn only into an HDR composite, or shown by the debug view.
-		if (emissive != NULL && emissive->Frame != NULL && (_HdrActive || _MaskView)) {
+		if (emissive != NULL && emissive->Frame != NULL && (Masks_Wanted() || _MaskView)) {
 			Upload_Mask(_FrameMask, emissive->Frame, emissive->FramePitch, emissive->FrameWidth, emissive->FrameHeight, _FrameWidth, _FrameHeight);
 		}
 
@@ -1947,6 +1992,22 @@ void Backend_Set_Emissive_View(bool masks)
 }
 
 
+void Backend_Set_Mask_Probe(int mode)
+{
+	_MaskProbe = mode;
+}
+
+
+bool Backend_Set_Mask_View_Target(unsigned short view)
+{
+	if (!Masks_Wanted() || !bgfx::isValid(_MaskTarget)) {
+		return(false);
+	}
+	bgfx::setViewFrameBuffer((bgfx::ViewId)view, _MaskTarget);
+	return(true);
+}
+
+
 bool Backend_Frame_Is_Point_Sampled(void)
 {
 	return(_FramePointSampled);
@@ -1964,12 +2025,15 @@ void Backend_End_Frame(void)
 	if (_ReadbackPending && _LastFrame >= _ReadbackFrame) {
 		Write_Capture();
 	}
-	if (_Routed) {
-		// The mask target is cleared on every HDR frame, even one with no masks, so the composite reads zero there.
-		if (_HdrActive) {
-			Begin_Mask_View();
-			bgfx::touch(VIEW_MASK);
+	// The mask target is cleared on every HDR frame, even one with no masks, so the composite reads zero there.
+	if (Masks_Wanted() && bgfx::isValid(_MaskTarget)) {
+		Begin_Mask_View();
+		bgfx::touch(VIEW_MASK);
+		if (_MaskProbe != 0) {
+			Show_Mask_Probe(_MaskProbe >= 2);
 		}
+	}
+	if (_Routed) {
 		Submit_Composite(VIEW_COMPOSITE, BGFX_INVALID_HANDLE, _HdrActive);
 	}
 	if (_ShotRequested && !_ReadbackPending) {
