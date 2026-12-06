@@ -769,6 +769,20 @@ struct ObjectRemoval
 };
 
 
+// The index the walk is at after a visit that added or removed holders: that of the entry it visited, which had
+// this order number, before the visit. `removed` is the size of HolderOrdersRemoved before the visit. Every entry
+// taken out before the visited one moved it down a place.
+static int Walk_Index_After_Visit(unsigned long long order, std::size_t removed)
+{
+	int const index = Index_Of_Holder_Order(order);
+	return(index + (int)std::count_if(HolderOrdersRemoved.begin() + removed, HolderOrdersRemoved.end(), [order](unsigned long long gone) { return(gone < order); }));
+}
+
+
+// The visits of a checked walk that added or removed holders. Each compared Walk_Index_After_Visit with the walk's index.
+static long long WalkIndexChecks = 0;
+
+
 // The walk: tells every holder from the ObjectPtrTracker entry `from` on of the removal. Returns the visits made.
 static int Walk_Object_Holders(ObjectRemoval const & removal, int from, bool checked, ListCheck * list_check)
 {
@@ -777,6 +791,9 @@ static int Walk_Object_Holders(ObjectRemoval const & removal, int from, bool che
 		AbstractClass * const holder = ObjectPtrTracker[index];
 		RTTIType const holder_rtti = Object_Holder_Rtti(index);
 		bool const visited = removal.Visits(holder, holder_rtti);
+		unsigned const changes = ObjectHolderChanges;
+		std::size_t const removed = HolderOrdersRemoved.size();
+		unsigned long long const order = ObjectHolderOrders[index];
 		if (list_check != NULL && Is_Numerous_Kind(holder_rtti) && holder_rtti != RTTI_PARTICLE && holder != removal.Target) {
 			visits += visited;
 			list_check->Visit(holder, visited);
@@ -785,6 +802,13 @@ static int Walk_Object_Holders(ObjectRemoval const & removal, int from, bool che
 			holder->Detach(removal.Target, removal.All);
 		} else if (checked) {
 			Check_Skipped_Holder(holder, removal.Target, removal.All);
+		}
+		if (checked && changes != ObjectHolderChanges) {
+			WalkIndexChecks++;
+			if (Walk_Index_After_Visit(order, removed) != index) {
+				DebugString("DETACH CHECK DIFFERENCE frame %d walk index %d worked out as %d\n", Frame, index, Walk_Index_After_Visit(order, removed));
+				Detach_Check_Failed();
+			}
 		}
 	}
 	return(visits);
@@ -857,11 +881,8 @@ static int Detach_Listed_Holders(ObjectRemoval const & removal)
 		ListDrivenListedVisits += is_listed;
 		holder->Detach(removal.Target, removal.All);
 		if (changes != ObjectHolderChanges) {
-			// Every entry taken out before the one just visited moved that one down a place.
-			int index = Index_Of_Holder_Order(order);
-			index += (int)std::count_if(HolderOrdersRemoved.begin() + removed, HolderOrdersRemoved.end(), [order](unsigned long long gone) { return(gone < order); });
 			ListDrivenFinishedByWalk++;
-			visits += Walk_Object_Holders(removal, index + 1, false, NULL);
+			visits += Walk_Object_Holders(removal, Walk_Index_After_Visit(order, removed) + 1, false, NULL);
 			break;
 		}
 	}
@@ -927,7 +948,7 @@ static void Write_Lists_Report(void (*print)(char const * line, void * context),
 		std::snprintf(line, sizeof(line), "%sdetach lists short holder list: %d holders,%s\n", prefix, (int)FewObjectHolders.size(), kinds.c_str());
 		print(line, context);
 	}
-	std::snprintf(line, sizeof(line), "%sdetach lists drove %lld broadcasts with %lld visits, %lld to listed holders; the walk finished %lld\n", prefix, ListDrivenBroadcasts, ListDrivenVisits, ListDrivenListedVisits, ListDrivenFinishedByWalk);
+	std::snprintf(line, sizeof(line), "%sdetach lists drove %lld broadcasts with %lld visits, %lld to listed holders; the walk finished %lld; %lld walk index checks\n", prefix, ListDrivenBroadcasts, ListDrivenVisits, ListDrivenListedVisits, ListDrivenFinishedByWalk, WalkIndexChecks);
 	print(line, context);
 	for (auto const & [name, count] : AuditMembers) {
 		std::snprintf(line, sizeof(line), "%sdetach lists audit unlisted member %s: %lld\n", prefix, name.c_str(), count);
