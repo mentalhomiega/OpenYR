@@ -6,9 +6,10 @@
 ; missiles, a chrono legionnaire, a terror drone, and a quick save and load in the middle.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent48 -Script src-agent48/tests/autotest/detach-lists-removals.txt -Map XMP08T2.MAP -AIPlayers 1 -Mods tests/autotest/cloak-rules -Seconds 300 -Uncapped -Filter "AUTOTEST   detach lists|AUTOTEST hash|DETACH|LOADING GAME|Exception"
 ; Expected: the "detach lists cloak" and "detach lists removal" lines at frames 395 and 900 count broadcasts and end
-; in "0 missed, 0 stale", and no "detach lists missed member" line follows them. The hash lines are the same with
-; the "detachlists on" line removed. A store of a pointer that does not go through Set_Ref gives a missed count
-; above 0 and a "missed member" line that names the Serialize call of the member.
+; in "0 missed, 0 stale", the "detach lists audits" lines end in "0 unlisted", and no "DETACH LISTS" line and no
+; "member" line is logged. The hash lines are the same with the "detachlists on" line removed. With the Set_Ref
+; in TechnoClass::Assign_Target replaced by a plain store, the run logs "DETACH LISTS UNLISTED", 2 missed and
+; 4 unlisted, and names the member as techno.cpp and the line of its Serialize call.
 1 detaillog 0
 1 detachlists on
 1 hash 60
