@@ -7,6 +7,7 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
+#include "tracker.h"
 #include "always.h"
 
 #include "parasite.h"
@@ -660,6 +661,19 @@ void ParasiteClass::Resume_After_Exit(void)
 
 void ParasiteClass::Detach(AbstractClass const * target)
 {
+	// A scenario being cleared only drops the links; the parasite is not placed back on the map.
+	if (ObjectTeardown::Is_Active()) {
+		if (target == Owner) {
+			Owner = nullptr;
+		}
+		if (target == GrappleAnim) {
+			Set_Grapple_Anim(nullptr);
+		}
+		if (target == Victim) {
+			Victim = nullptr;
+		}
+		return;
+	}
 	if (target == Owner) {
 		Owner = nullptr;
 		return;

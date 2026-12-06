@@ -9972,6 +9972,9 @@ void BuildingClass::Detach_Anim(AnimClass * anim)
 		for (int i = 0; i < BANIM_COUNT; i++) {
 			if (Anims[i] == anim) {
 				Anims[i] = NULL;
+				if (ObjectTeardown::Is_Active()) {
+					continue;
+				}
 				bool const damaged = Is_Damaged_Art();
 
 				// PointerExpired plays these two before AnimExpired looks at the animation, so neither asks whether it ended.

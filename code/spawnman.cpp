@@ -7,6 +7,7 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
+#include "tracker.h"
 #include "always.h"
 
 #include "spawnman.h"
@@ -156,6 +157,21 @@ int SpawnManagerClass::Launching_Count(void) const
 /// </summary>
 void SpawnManagerClass::Detach(AbstractClass const * target)
 {
+	// A scenario being cleared only drops the links; there is nothing left to send to the kamikaze list or to regenerate.
+	if (ObjectTeardown::Is_Active()) {
+		if (target == Target) {
+			Target = NULL;
+		}
+		if (target == NewTarget) {
+			NewTarget = NULL;
+		}
+		for (NodeType & node : Nodes) {
+			if ((AbstractClass const *)node.Unit == target) {
+				node.Unit = NULL;
+			}
+		}
+		return;
+	}
 	if (target == Target) {
 		Target = NULL;
 		if (NewTarget == NULL) {
