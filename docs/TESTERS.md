@@ -31,7 +31,7 @@ Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR
 
 ## Settings you may want
 
-Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Keyboard, Accessibility, Performance and Mods.
+Press Options in the main menu. The tabs are Game, Display, Graphics, Interface, Audio, Keyboard, Accessibility, Performance and Mods.
 
 - **Zoom** the map with the mouse wheel. By default it zooms out as far as the original game shows at 2560x1440. Graphics > "Zoom out to a 4K view" allows the 3840x2160 view, which is the furthest any setting goes. Debug mode lifts the limit in a single-player game.
 - **Menu style:** Graphics > "Classic menu art" switches between the new look and Yuri's Revenge's original menu screens. Graphics > "Modern in-game interface" switches the in-game sidebar.
@@ -45,7 +45,7 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Key
 - **Sound:** Audio > "Modern sound mix" (on by default) limits a busy battle's peaks and plays up to 48 effects at once; "Lower effects under speech" turns the effects down while EVA or a unit speaks.
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds any command.
 - **Experimental builds:** the update panel also offers a build marked "(experimental)" that is still going through our full test run. Press Later to stay on your build, or set `OfferExperimental=no` under `[Update]` in `OPENTS.INI` to stop these offers.
-- **Mods:** put a mod in `Mods\<name>\` inside your Yuri's Revenge folder, then turn it on in Options > Mods and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
+- **Mods:** put a mod in `Mods\<name>\` in the OpenYR folder (a `Mods` folder inside your Yuri's Revenge folder is searched too, and the OpenYR folder wins), then turn it on in Options > Mods and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
 
 ## Jump straight to a campaign mission
 
@@ -53,7 +53,7 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Audio, Key
 mission. Pick one, set the difficulty and press Play. With the classic menus, use Single Player >
 Campaign > **Mission Select**.
 
-`Play mission.bat` also starts any campaign mission without playing the ones before it. Keep it in
+`Play mission.bat` also starts any campaign mission without playing the ones before it. It comes with the zip, not the setup; keep it in
 the same folder as `Game.exe`.
 
 - **Double-click it**, type the mission (`A1` to `A7` for Allied, `S1` to `S7` for Soviet) and
@@ -137,7 +137,7 @@ this with other testers, everyone on the same OpenYR build:
 7. To remove the copy, choose Remove OpenYR copy on the CnCNet page and confirm, or run
    `CnCNet setup.bat` and choose 2. Either deletes only that folder.
 
-Two testers have played one match this way with build 21, and it stayed in sync. If the client
+Matches played this way in earlier builds stayed in sync. If the client
 refuses to start the game or warns about modified files, tell us what it says. With the `Debug` folders, say the time, the map
 and the number of computer players.
 
@@ -230,9 +230,8 @@ Copy the form below once for your details, and the issue block once per problem.
   - 3D vehicles and aircraft draw faster: the graphics card batches their drawing and reuses unchanged frames. This applies with "Draw vehicles and aircraft in 3D" on.
   - Units that enter a grinder are taken in reliably.
   - A construction yard no longer flashes while it is active.
-  - A sinking ship no longer counts toward the sync checksum, so it cannot cause a false out-of-sync report.
+  - A sinking ship can no longer cause a false out-of-sync report in multiplayer.
   - Mods using Ares `Money.DrainAmount` on a charge-drain weapon now pay out the drained credits.
-  - Pressing Stop repeatedly on Boris calls no extra airstrikes, now covered by a test.
   - **Saves:** the save format changed (178). Saves from Beta 35.1 and earlier do not load in 35.2.
 - **New in 35.1:**
   - The content window finds the Yuri's Revenge files in Steam, EA app and First Decade copies. Beta 35 reported
