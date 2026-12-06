@@ -139,6 +139,7 @@ fixed-point class.
 | `TPoint2D<T>`, `TPoint3D<T>` `Length()`, `Distance_To()`, `Normalize()`, `Dot_Product()` | `point.h` | Vector maths with double-precision square roots. Fine for UI and approximate work. |
 | `Gamemd_Length()`, `Gamemd_Distance_To()`, `Gamemd_Distance(a, b)` | `point.h` | Lengths as gamemd computes them. Simulation code that must match gamemd uses these in place of `Length`. |
 | `Gamemd_Sqrt`, `Gamemd_Sine`, `Gamemd_Cosine`, `Gamemd_Acos`, `Gamemd_Atan2`, `Gamemd_Length_2D`, `Gamemd_Length_3D`, `Gamemd_Magnitude_2D`, `Gamemd_Magnitude_3D` | `gmmath.h` | gamemd's table-based results bit for bit, identical on every machine. |
+| `Sim_Math_Init()` | `simmath.h` | Turns off the C runtime's FMA3 maths paths so sin, cos, atan and the rest give the same bits on every x64 CPU. Start-up and any test of simulation maths call it first. |
 | `Gamemd_Lepton_To_Pixel`, `Gamemd_Reveal_Shift_Cells` | `gmmath.h` | gamemd's height-to-pixel lift and the sight shift it implies. |
 | `Truncate_To_Single(value)` | `always.h` | Rounds a double toward zero to single precision, as gamemd's float stores do. |
 | `Parse_Nearest_Double`, `Parse_Nearest_Single`, `Snprintf_Nearest` | `numparse.h` | Number text read and written under round-to-nearest, whatever the FPU mode. |

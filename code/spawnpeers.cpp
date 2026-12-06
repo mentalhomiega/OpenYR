@@ -11,10 +11,12 @@
 
 #include "spawnpeers.h"
 
+#include "autotest.h"
 #include "conquer.h"
 #include "dbgprint.h"
 #include "ipxmgr.h"
 #include "netglobal.h"
+#include "pathahead.h"
 #include "rules.h"
 #include "session.h"
 #include "spawner.h"
@@ -37,6 +39,7 @@ static constexpr unsigned PEER_LINGER_TICKS = 3 * TIMER_SECOND;
 static PeerCheck::Mode CheckMode = PeerCheck::Mode::REFUSE;
 static PeerCheck::Facts LocalFacts;
 static PeerCheck::Roster Reports;
+static bool HarnessAgreed = false;
 
 
 /// <summary>
@@ -51,6 +54,13 @@ static PeerCheck::Facts Describe_Local(void)
 	facts.Art = RulesClass::Get_Art_Unique_ID();
 	facts.AI = RulesClass::Get_AI_Unique_ID();
 	facts.Mods = ModSync::Describe_Active();
+	if (AutoTest_Active()) {
+		facts.Switches |= PeerCheck::SWITCH_HARNESS;
+	}
+	int const path_ahead = Path_Ahead_Override();
+	if (path_ahead >= 0) {
+		facts.Switches |= path_ahead > 0 ? PeerCheck::SWITCH_PATH_AHEAD_ON : PeerCheck::SWITCH_PATH_AHEAD_OFF;
+	}
 	return(facts);
 }
 
@@ -82,6 +92,7 @@ void Peers_Announce(PeerCheck::Mode mode)
 	packet.PeerCheck.AIID = LocalFacts.AI;
 	std::string const mods = ModSync::Encode(LocalFacts.Mods);
 	std::memcpy(packet.PeerCheck.Mods, mods.data(), std::min(mods.size(), sizeof(packet.PeerCheck.Mods) - 1));
+	packet.PeerCheck.Switches = LocalFacts.Switches;
 
 	Log_Facts("This machine", LocalFacts);
 
@@ -104,6 +115,7 @@ void Peers_Receive(int seat, GlobalPacketType const & packet)
 	facts.Art = packet.PeerCheck.ArtID;
 	facts.AI = packet.PeerCheck.AIID;
 	ModSync::Decode(std::string_view(packet.PeerCheck.Mods, strnlen(packet.PeerCheck.Mods, sizeof(packet.PeerCheck.Mods))), facts.Mods);
+	facts.Switches = packet.PeerCheck.Switches;
 	Reports.Note(static_cast<std::size_t>(seat), facts);
 
 	Log_Facts(Session.Players[seat]->Name, facts);
@@ -122,8 +134,15 @@ static bool Awaiting_Report(void)
 }
 
 
+bool Peers_Harness_Agreed(void)
+{
+	return(HarnessAgreed);
+}
+
+
 bool Peers_Verify(void)
 {
+	HarnessAgreed = false;
 	if (CheckMode == PeerCheck::Mode::OFF || Session.Players.Count() < 2) {
 		return(true);
 	}
@@ -149,12 +168,15 @@ bool Peers_Verify(void)
 			continue;
 		}
 		DebugString("[PeerCheck] %s differs (%s): %s\n", name.c_str(),
-			verdict.Differs == PeerCheck::Level::BUILD ? "game build" : verdict.Differs == PeerCheck::Level::MODS ? "mod list" : "game data",
+			verdict.Differs == PeerCheck::Level::BUILD ? "game build" : verdict.Differs == PeerCheck::Level::MODS ? "mod list"
+				: verdict.Differs == PeerCheck::Level::SWITCHES ? "development switches" : "game data",
 			verdict.Text.c_str());
 		differences += (differences.empty() ? "" : " ") + verdict.Text;
 	}
 
 	if (differences.empty()) {
+		// Equal switches from every player, and the harness among them: the players run the same script.
+		HarnessAgreed = !Awaiting_Report() && (LocalFacts.Switches & PeerCheck::SWITCH_HARNESS) != 0;
 		return(true);
 	}
 

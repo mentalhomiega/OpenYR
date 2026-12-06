@@ -453,13 +453,14 @@ delay until the round trip passes 133 ms.
 
 Every player of a launch-file network match, whether it came from the CnCNet client or from our built-in lobby, sends every other player a `NET_PEER_CHECK` message as soon as the network opens. The message carries the game build number, the identities of the rules, art and AI files, and the mod signature ([`code/modsync.h`](../code/modsync.h)), the same facts a LAN host compares when a player joins. Each machine keeps its own facts from that moment, so a rules overlay that the scenario loads later changes nothing.
 
-After the scenario has loaded and before the connections are created, each machine compares its own facts with every other player's report. The first difference found is named, coarsest first:
+After the scenario has loaded and before the connections are created, each machine compares its own facts with every other player's report. The first difference found is named, coarsest first. The harness also uses the check: it refuses steps that change one copy only unless every player runs it ([AUTOTEST.md](AUTOTEST.md#the-harness-in-a-network-game)).
 
 | Level | Text names |
 | --- | --- |
 | Game build | The other player's build and ours, as version and platform, such as `0.2.0, 64-bit`. The build number is the packed project version with the platform in its top byte: `1` for x64, `0` for a 32-bit build and for every build before the platform was added ([BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only)) |
 | Mod list | The mods each side runs, which mods one side lacks, mods whose files differ, and a different order |
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
+| Development switches | Whether the autotest harness is active, and whether `OPENYR_PATH_AHEAD` forces paths ahead on or off. Both change what a copy does and neither is part of the match's identity, so every player must have the same ones. The netsync runner starts both copies the same way. The message carries them as a `Switches` word after the mod signature; a build without it sends a shorter message and counts as no report |
 
 A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start.
 
