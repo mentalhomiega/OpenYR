@@ -1,7 +1,8 @@
 ; Runs the draw key check (docs/GPU_MAP.md, Draw keys) on a base that stands still: every object's draw in a pass is compared with its
 ; draw in the pass before, and a kind of object whose blits change while its draw key and place do not logs a DRAW_KEY DIFFERENCE line.
+; GpuVoxels=yes, because the software voxel renderer records a vehicle it renders and one it takes from its cache in different forms.
 ; Expected: the two drawkeycheck lines and the quit line, and no DRAW_KEY DIFFERENCE line.
-; Run: scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/draw-key-check.txt -Seconds 120 -Country 8 -Settings "[Video]`nGpuRender=yes" -Filter "DRAW_KEY DIFFERENCE|AUTOTEST drawkeycheck|Exception|: quit"
+; Run: scripts/run_autotest.ps1 -Build agent25 -Script src-agent25/tests/autotest/draw-key-check.txt -Seconds 120 -Country 8 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=yes" -Filter "DRAW_KEY DIFFERENCE|AUTOTEST drawkeycheck|Exception|: quit"
 10 zoom 0.5
 30 command CenterBase
 35 reveal
