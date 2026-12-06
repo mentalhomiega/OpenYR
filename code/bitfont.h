@@ -30,6 +30,9 @@ class BitFontData
 		int Max_Width(void) const {return(FontWidth);}
 		unsigned char const * Glyph(char32_t code) const;
 
+		// The widths of the printable ASCII glyphs added up, which tells one font from another in the log.
+		int Ascii_Width_Sum(void) const;
+
 	private:
 		int FontWidth = 0;
 		int Stride = 0;

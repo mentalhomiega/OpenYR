@@ -1,0 +1,24 @@
+; What a save carries for the rules and the types, and for a few objects. The overlays save-state-fields-rules.ini and
+; save-state-fields-art.ini set the General rule flags, the colours, an emissive strength on an animation and on a weapon, an
+; Ivan bomb image, TurretBob on the Mirage tank and a palette on the Grizzly away from their defaults, and the player has a
+; barracks with no power, so the low power announcement is made, and a Mirage tank that has taken a tree look. The game is
+; saved, the look changes, and the save is loaded.
+; Expected: the savefields lines logged at frame 400, before the save, and at frame 560, after the load, are the same, and show
+; the non-default values (mutate 0, camera 1000, bodyidle 0, RING1:77/1 among the anims, 105mm:90/BOMBCURS among the weapons,
+; MGTK:1/ among the units, lowpower 1, a mirage frame above 0). Before the fix the load gave back the defaults.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent35 -Script src-agent35/tests/autotest/save-state-fields.txt -Seconds 200 -Filter "AUTOTEST   savefields|LOADING GAME|Exception"
+5 rules save-state-fields-rules.ini
+6 art save-state-fields-art.ini
+30 command CenterBase
+35 reveal
+40 own GACNST 60 42
+41 own GAPILE 62 46
+42 own MGTK 56 42
+43 own MTNK 56 46
+300 where MGTK
+400 savefields MGTK
+410 command QuickSave
+420 damage MGTK 100
+500 command QuickLoad
+560 savefields MGTK
+570 quit

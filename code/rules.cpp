@@ -4368,6 +4368,20 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDebugKeysEnabled);
 	stream.Serialize(IsBypassBuildLimitSet);
 	stream.Serialize(AllowBypassBuildLimit);
+	stream.Serialize(MutateFriendly);
+	stream.Serialize(IronCurtainColor);
+	stream.Serialize(ForceShieldColor);
+	stream.Serialize(BerserkColor);
+	stream.Serialize(ScriptedCameraHeight);
+	stream.Serialize(IsKeepWarheadVerses);
+	stream.Serialize(IsKeepWarheadVersesSet);
+	stream.Serialize(IsEMEffectPulse);
+	stream.Serialize(IsEMEffectPulseSet);
+	stream.Serialize(IsMoveToCellWide);
+	stream.Serialize(IsMoveToCellWideSet);
+	stream.Serialize(IsBodyFrameFromIdle);
+	stream.Serialize(AircraftWaypointReload);
+	stream.Serialize(WaypointAttackFromFirst);
 }
 
 
