@@ -3586,7 +3586,7 @@ int FootClass::Do_MISSION_ENTER(void)
 		bool waits_for_transport = false;
 		if (answer == RADIO_DOCKING && contact->RTTI == RTTI_UNIT) {
 			UnitTypeClass const * transport_type = static_cast<UnitClass *>(contact)->Class;
-			waits_for_transport = transport_type->Max_Passengers() > 0 && (PhobosRules::Set_Or(transport_type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter) || PhobosRules::Set_Or(transport_type->AmphibiousEnter, Rule->IsAmphibiousEnter));
+			waits_for_transport = PhobosRules::Set_Or(transport_type->NoQueueUpToEnter, Rule->IsNoQueueUpToEnter) || PhobosRules::Set_Or(transport_type->AmphibiousEnter, Rule->IsAmphibiousEnter);
 		}
 		if (answer != RADIO_ROGER && !IsTethered && !waits_for_transport) {
 			Transmit_Message(RADIO_OVER_OUT);
