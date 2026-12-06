@@ -134,6 +134,11 @@ set(OPENTS_COMPILE_OPTIONS
     >
 )
 
+if(OPENTS_ASAN)
+    # Asserts on, so that an index past a VectorClass is reported where it happens.
+    list(APPEND OPENTS_COMPILE_OPTIONS $<$<CONFIG:Release>:/UNDEBUG>)
+endif()
+
 if(OPENTS_WHOLE_PROGRAM)
     # /GL leaves the code generation, and with it the cross-file inlining, to the link.
     list(APPEND OPENTS_COMPILE_OPTIONS $<$<CONFIG:Release>:/GL>)

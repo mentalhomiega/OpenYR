@@ -42,6 +42,23 @@ if(NOT OPENTS_PGO MATCHES "^(OFF|INSTRUMENT|OPTIMIZE)$")
     message(FATAL_ERROR "OPENTS_PGO must be OFF, INSTRUMENT or OPTIMIZE, not '${OPENTS_PGO}'.")
 endif()
 
+# AddressSanitizer build: every C and C++ file in the tree is compiled with /fsanitize=address, and the game
+# keeps its asserts (NDEBUG is undefined) and its frame pointers. Release only; use a separate build folder.
+# docs/BUILDING.md says how to run it. The tests in tests/fuzz bring their own sanitizer flags.
+option(OPENTS_ASAN "Build Release with the MSVC AddressSanitizer (x64, own build folder)" OFF)
+if(OPENTS_ASAN)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        message(FATAL_ERROR "OPENTS_ASAN needs the MSVC compiler.")
+    endif()
+    if(OPENTS_LTO OR NOT OPENTS_PGO STREQUAL "OFF")
+        message(FATAL_ERROR "OPENTS_ASAN cannot be combined with OPENTS_LTO or OPENTS_PGO.")
+    endif()
+    # One setting for the whole tree, because the standard library marks its containers differently under
+    # the sanitizer and the linker refuses objects that disagree.
+    add_compile_options("$<$<CONFIG:Release>:/fsanitize=address>" "$<$<CONFIG:Release>:/Oy->")
+    add_link_options("$<$<CONFIG:Release>:/INCREMENTAL:NO>")
+endif()
+
 set(OPENTS_WHOLE_PROGRAM OFF)
 if(OPENTS_LTO OR NOT OPENTS_PGO STREQUAL "OFF")
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
