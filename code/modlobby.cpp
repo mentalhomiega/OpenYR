@@ -104,9 +104,11 @@ void Read_Declarations(DeclaredType & declared, char const * lobby)
 	}
 
 	declared.Declarations.Read(maps, options, lobby);
-	Log_Missing_Overlays(declared.Declarations, declaring->Folder);
-	declared.Declarations.Check_Map_Codes([&declaring](std::string const & path) { return(File_Exists_In(declaring->Folder, path)); });
 	declared.Declarations.CustomMapModes = Split_List(declaring->LobbyCustomMapModes, ',', TRIM_SPACE_TAB, true);
+	declared.Declarations.Drop_Duplicate_Modes();
+	declared.Declarations.Check_Map_Codes([&declaring](std::string const & path) { return(File_Exists_In(declaring->Folder, path)); },
+		declaring->LobbyLegacyMapCode);
+	Log_Missing_Overlays(declared.Declarations, declaring->Folder);
 	Folder = declaring->Folder;
 	DebugString("[Lobby] %s declares %d game modes, %d game options and %d maps for the %s lobby.\n", declaring->Name.c_str(),
 		(int)declared.Declarations.Modes.size(), (int)declared.Declarations.Options.size(), (int)declared.Declarations.Maps.size(), lobby);

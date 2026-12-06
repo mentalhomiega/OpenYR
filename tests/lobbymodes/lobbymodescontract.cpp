@@ -198,6 +198,63 @@ void Check_Mode_List_From_Client_Data(void)
 }
 
 
+// Gedo's list names "Co-Op MO2.0 Easy" while its maps and section say "Co-Op MO2Easy", and "Defend/Survival" names its
+// overlay through CustomIniPath only.
+char const * const GEDO_MAPS =
+	"[GameModes]\n"
+	"0=Standard\n"
+	"1=Co-Op MO2.0 Easy\n"
+	"2=Defend/Survival\n"
+	"[Standard]\n"
+	"[Co-Op MO2Easy]\n"
+	"UIName=Co-Op MO2.0 Easy\n"
+	"CustomIniPath=INI/Co-Op Hard.ini\n"
+	"[Defend/Survival]\n"
+	"UIName=Survival\n"
+	"CustomIniPath=INI/Defend.ini\n"
+	"[MultiMaps]\n"
+	"0=MapsMO/MO2.0/A1-Dead Gardens\n"
+	"1=MapsMO/Standard/alpha\n"
+	"[MapsMO/MO2.0/A1-Dead Gardens]\n"
+	"Description=Allied 01: Dead Gardens\n"
+	"GameModes=Co-Op MO2Easy\n"
+	"[MapsMO/Standard/alpha]\n"
+	"GameModes=Standard,Defend/Survival\n";
+
+
+LobbyDeclarationsClass Gedo_Declarations(bool legacy_paths)
+{
+	LobbyIniClass maps;
+	LobbyIniClass options;
+	maps.Parse(GEDO_MAPS);
+	LobbyDeclarationsClass lobby;
+	lobby.Read(maps, options, "SkirmishLobby");
+	lobby.Drop_Duplicate_Modes();
+	lobby.Check_Map_Codes([](std::string const & path) {
+		return(path.find("Standard.ini") != std::string::npos || path.find("Co-Op Hard.ini") != std::string::npos
+			|| path.find("Defend.ini") != std::string::npos);
+	}, legacy_paths);
+	return(lobby);
+}
+
+
+void Check_Map_Named_Modes(void)
+{
+	LobbyDeclarationsClass const lobby = Gedo_Declarations(true);
+	int const coop = lobby.Find_Mode("Co-Op MO2Easy");
+	Check(coop >= 0 && lobby.Modes[coop].UIName == "Co-Op MO2.0 Easy", "a mode only a map names is made from its own section");
+	Check(lobby.Find_Mode("Co-Op MO2.0 Easy") < 0, "the same mode listed under its display name is dropped");
+	Check(coop >= 0 && lobby.Map_In_Mode("A1-Dead Gardens.map", coop), "the maps that name the mode are offered in it");
+	Check(lobby.Mode_Is_Playable(coop), "the mode takes the overlay its CustomIniPath names when its own file is missing");
+	int const defend = lobby.Find_Mode("Defend/Survival");
+	Check(defend >= 0 && lobby.Mode_Is_Playable(defend) && lobby.Modes[defend].MapCode.find("Defend.ini") != std::string::npos,
+		"a listed mode takes its CustomIniPath file too");
+
+	LobbyDeclarationsClass const strict = Gedo_Declarations(false);
+	Check(!strict.Mode_Is_Playable(strict.Find_Mode("Defend/Survival")), "with legacy paths off the mode stays unavailable");
+}
+
+
 void Check_Missing_Map_Code(void)
 {
 	LobbyDeclarationsClass const lobby = Client_Declarations();
@@ -412,6 +469,7 @@ int main(void)
 
 	Check_Mode_List_From_Client_Data();
 	Check_Missing_Map_Code();
+	Check_Map_Named_Modes();
 	Check_Network_Line();
 	Check_Map_Names();
 

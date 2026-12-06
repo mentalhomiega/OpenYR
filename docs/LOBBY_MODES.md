@@ -111,8 +111,15 @@ A mode whose map code file (`INI\Map Code\<name>.ini`, or the file `MapCodeIniNa
 listed with "(unavailable)" after its name and cannot be picked, in the skirmish lobby, the CnCNet room and the LAN
 lobby. The line under the mode list says which file is missing. A remembered choice of such a mode gives way to the first
 mode that can be played. A guest whose host plays such a mode is told in the room's start note. For Mental Omega
-the missing files are `Mission Hard.ini` and `Mission Mental.ini`; the Gedo Edition's folder lacks `Co-Op MO2.0 Easy.ini`,
-`Co-Op MO2.0 Hard.ini` and `Defend/Survival.ini`.
+the missing files are `Mission Hard.ini` and `Mission Mental.ini`. The Gedo Edition's modes all find a file once the
+`CustomIniPath` fallback below applies.
+
+A mode that `[GameModes]` does not list but a map's `GameModes` names is added from its own section, after the listed
+modes. Mental Omega's Gedo Edition lists "Co-Op MO2.0 Easy" while its 56 co-op maps and its section say "Co-Op MO2Easy",
+whose `UIName` is "Co-Op MO2.0 Easy". We match a map to a mode by that name, never by `UIName`, so the maps reach the
+mode, and the listed mode that no map names and that has no section is dropped as the same mode. A mode whose own map
+code file is missing uses the file its section's `CustomIniPath` names (`Defend.ini` for Defend/Survival, `Co-Op Hard.ini`
+for the Co-Op MO2 modes) when the mod's `INI/Map Code` folder holds it; `[Lobby] LegacyMapCode=no` turns that off.
 
 ## Map names
 

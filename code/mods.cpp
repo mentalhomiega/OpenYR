@@ -166,6 +166,7 @@ static void Read_Manifest(ModClass & mod)
 	mod.LobbyMapsFile = Overlay_Path(ini, mod.Folder, "Maps", "Lobby");
 	mod.LobbyOptionsFile = Overlay_Path(ini, mod.Folder, "Options", "Lobby");
 	mod.LobbyCustomMapModes = ini.Get_String("Lobby", "CustomMapModes");
+	mod.LobbyLegacyMapCode = ini.Get_Bool("Lobby", "LegacyMapCode", true);
 }
 
 

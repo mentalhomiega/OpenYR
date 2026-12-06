@@ -116,6 +116,11 @@ struct LobbyModeType
 	std::string UIName;
 	// The rules overlay, as a path from the declaration folder.
 	std::string MapCode;
+	// The file name an older client's CustomIniPath gives the mode's overlay, which the same folder holds; empty when
+	// the section has none.
+	std::string LegacyMapCode;
+	// True when the mode's section is in the map list's file, as opposed to a mode only a map names.
+	bool HasSection = false;
 	std::vector<LobbyForcedType> Forced;
 	std::vector<LobbyKeyValueType> ForcedLaunch;
 	bool MultiplayerOnly = false;
@@ -175,8 +180,14 @@ class LobbyDeclarationsClass
 		bool Is_Empty(void) const {return(Modes.empty());}
 
 		// Marks each mode whose map code file is missing, with the file named in its Problem. exists tells whether a path,
-		// taken from the declaration folder, is there.
-		void Check_Map_Codes(std::function<bool(std::string const & path)> const & exists);
+		// taken from the declaration folder, is there. With legacy_paths, a mode whose own file is missing takes the file
+		// its section's CustomIniPath names from the same folder, when that is there.
+		void Check_Map_Codes(std::function<bool(std::string const & path)> const & exists, bool legacy_paths = true);
+
+		// Read lists a mode that only a map's GameModes names, as the client does, from the mode's own section. A listed
+		// mode that no map names, has no section and shares its UI name with another mode that a map names is the same
+		// mode spelled for display, and is dropped. Call after CustomMapModes is set.
+		void Drop_Duplicate_Modes(void);
 
 		bool Mode_Is_Playable(int mode) const;
 		// The wanted mode when it can be played, otherwise the first mode that can; -1 when none can.

@@ -198,11 +198,17 @@ LobbyOptionType List_Option(LobbyIniClass const & ini, std::string const & name)
 
 LobbyModeType Mode_Of(LobbyIniClass const & ini, std::string const & name)
 {
+	bool const maps_has_section = ini.Find(name) != nullptr;
 	LobbyModeType mode;
 	mode.Name = name;
 	mode.UIName = Is_Drawable(ini.Get(name, "UIName", name)) ? ini.Get(name, "UIName", name) : name;
 	std::string const code = ini.Get(name, "MapCodeIniName", ini.Get(name, "MapCodeININame", name + ".ini"));
 	mode.MapCode = MAP_CODE_FOLDER + code;
+	mode.HasSection = maps_has_section;
+	std::string const legacy = ini.Get(name, "CustomIniPath");
+	if (!legacy.empty()) {
+		mode.LegacyMapCode = std::string(Base_Name(legacy));
+	}
 	std::string const forced = ini.Get(name, "ForcedOptions");
 	if (!forced.empty()) {
 		mode.Forced = Forced_From(ini, forced);
@@ -458,18 +464,54 @@ bool LobbyDeclarationsClass::Read(LobbyIniClass const & maps, LobbyIniClass cons
 		}
 	}
 
+	// A mode only a map names comes after the listed ones, in the order the maps first name it.
+	for (LobbyMapType const & map : Maps) {
+		for (std::string const & name : map.Modes) {
+			if (Find_Mode(name) < 0) {
+				Modes.push_back(Mode_Of(maps, name));
+			}
+		}
+	}
+
 	return(!Modes.empty());
 }
 
 
-void LobbyDeclarationsClass::Check_Map_Codes(std::function<bool(std::string const & path)> const & exists)
+void LobbyDeclarationsClass::Check_Map_Codes(std::function<bool(std::string const & path)> const & exists, bool legacy_paths)
 {
 	for (LobbyModeType & mode : Modes) {
 		mode.Problem.clear();
-		if (!mode.MapCode.empty() && !exists(mode.MapCode)) {
-			mode.Problem = "Its map code file " + mode.MapCode + " is not in the mod.";
+		if (mode.MapCode.empty() || exists(mode.MapCode)) {
+			continue;
+		}
+		std::string const legacy = MAP_CODE_FOLDER + mode.LegacyMapCode;
+		if (legacy_paths && !mode.LegacyMapCode.empty() && exists(legacy)) {
+			mode.MapCode = legacy;
+			continue;
+		}
+		mode.Problem = "Its map code file " + mode.MapCode + " is not in the mod.";
+	}
+}
+
+
+void LobbyDeclarationsClass::Drop_Duplicate_Modes(void)
+{
+	auto const named_by_a_map = [this](LobbyModeType const & mode) {
+		return(std::any_of(Maps.begin(), Maps.end(), [&mode](LobbyMapType const & map) {
+			return(std::any_of(map.Modes.begin(), map.Modes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); }));
+		}) || std::any_of(CustomMapModes.begin(), CustomMapModes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); }));
+	};
+	std::vector<LobbyModeType> kept;
+	for (LobbyModeType const & mode : Modes) {
+		bool const orphan = !mode.HasSection && !named_by_a_map(mode);
+		bool const twin = std::any_of(Modes.begin(), Modes.end(), [&](LobbyModeType const & other) {
+			return(&other != &mode && Equals_No_Case(other.UIName, mode.UIName) && named_by_a_map(other));
+		});
+		if (!(orphan && twin)) {
+			kept.push_back(mode);
 		}
 	}
+	Modes = std::move(kept);
 }
 
 
