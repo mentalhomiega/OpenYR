@@ -5042,6 +5042,22 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsToEnterBioReactor);
 	stream.Serialize(IsToEnterBattleBunker);
 	stream.Serialize(IsToGarrisonStructure);
+	stream.Serialize(PlannedOrders);
+	stream.Serialize(PlannedLeg);
+	stream.Serialize(IsPlanRunning);
+	stream.Serialize(IsPlanAdvanceDeferred);
+	stream.Serialize(PlannedRunningOrder);
+	stream.Serialize(HasPlannedRunningOrder);
+	stream.Serialize(PlannedLoopLead);
+	stream.Serialize(IsPlannedRunningInLoop);
+	// IsAdvancingPlan -- set and cleared inside Advance_Planned_Order, so it is false whenever a save is made.
+	// IsLocomotorProcessing -- true only while the locomotor's Process runs.
+	// IsPiggybackEndPending -- set and consumed within one Process call.
+	// MoveSoundHandle -- sound state; a loaded object starts its move sound again.
+	// IsMoveSoundPlaying
+	// MoveSoundDelay
+	// MoveSoundVoc
+	// SensorRadius -- rebuilt by Restore_Sensor_Radii once the types are resolved.
 }
 
 

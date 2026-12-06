@@ -3178,6 +3178,10 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ZFudgeColumn);
 	stream.Serialize(ZFudgeTunnel);
 	stream.Serialize(ZFudgeBridge);
+	stream.Serialize(PaletteFile);
+	// IsClearAllWeapons -- only acts while the weapon keys are read.
+	// InsigniaShapes -- artwork, fetched again by Load_Insignia_Shapes in Post_Load.
+	// EnemyUINameText -- a text cache, filled on first use.
 }
 
 bool TechnoTypeClass::Has_Abductor_Weapon(void) const

@@ -4466,6 +4466,55 @@ static void Planstate_Step(StepType const & step)
 }
 
 
+// savefields <TypeName>: lists what a save has to carry that the rules and types set: the rule flags, the emissive and Ivan
+// image keys, the turret bob and palette of unit types, the player's low power announcement, and for the player's units of that type
+// the mirage look frame and the turret and barrel recoil. A save and a load in between must leave every line as it was.
+static void Savefields_Step(StepType const & step)
+{
+	DebugString("AUTOTEST   savefields rules mutate %d ironcurtain %d forceshield %d berserk %d camera %d keepverses %d/%d empulse %d/%d movewide %d/%d bodyidle %d waypointreload %d waypointfirst %d\n",
+		(int)Rule->MutateFriendly, Rule->IronCurtainColor, Rule->ForceShieldColor, Rule->BerserkColor, Rule->ScriptedCameraHeight, (int)Rule->IsKeepWarheadVerses, (int)Rule->IsKeepWarheadVersesSet,
+		(int)Rule->IsEMEffectPulse, (int)Rule->IsEMEffectPulseSet, (int)Rule->IsMoveToCellWide, (int)Rule->IsMoveToCellWideSet, (int)Rule->IsBodyFrameFromIdle, (int)Rule->AircraftWaypointReload, (int)Rule->WaypointAttackFromFirst);
+
+	std::string anims;
+	for (int index = 0; index < AnimTypes.Count(); index++) {
+		AnimTypeClass const * type = AnimTypes[index];
+		if (type->IsEmissiveKeyed || type->EmissiveStrength != 0) {
+			anims += std::string(" ") + type->Name() + ":" + std::to_string((int)type->EmissiveStrength) + "/" + std::to_string((int)type->IsEmissiveKeyed);
+		}
+	}
+	DebugString("AUTOTEST   savefields anims%s\n", anims.c_str());
+
+	std::string weapons;
+	for (int index = 0; index < Weapons.Count(); index++) {
+		WeaponTypeClass const * weapon = Weapons[index];
+		if (weapon->EmissiveStrength != 0 || !weapon->IvanImage.empty()) {
+			weapons += std::string(" ") + weapon->Name() + ":" + std::to_string((int)weapon->EmissiveStrength) + "/" + weapon->IvanImage;
+		}
+	}
+	DebugString("AUTOTEST   savefields weapons%s\n", weapons.c_str());
+
+	std::string units;
+	for (int index = 0; index < UnitTypes.Count(); index++) {
+		UnitTypeClass const * type = UnitTypes[index];
+		if (type->IsTurretBob || !type->PaletteFile.empty()) {
+			units += std::string(" ") + type->Name() + ":" + std::to_string((int)type->IsTurretBob) + "/" + type->PaletteFile;
+		}
+	}
+	DebugString("AUTOTEST   savefields units%s\n", units.c_str());
+	DebugString("AUTOTEST   savefields player lowpower %d\n", (int)PlayerPtr->IsLowPowerAnnounced);
+
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (techno->House == PlayerPtr && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			int const mirage = techno->RTTI == RTTI_UNIT ? static_cast<UnitClass const *>(techno)->MirageCreationFrame : -1;
+			DebugString("AUTOTEST   savefields object %s mirage %d recoil turret %d/%d/%.2f barrel %d/%d/%.2f\n", techno->TClass->Name(), mirage,
+				(int)techno->TurretRecoil.CurrentPhase, techno->TurretRecoil.FramesLeft, techno->TurretRecoil.TravelSoFar,
+				(int)techno->BarrelRecoil.CurrentPhase, techno->BarrelRecoil.FramesLeft, techno->BarrelRecoil.TravelSoFar);
+		}
+	}
+}
+
+
 // primary <TypeID>: queues the sidebar's primary command for the player's first building of that type.
 static void Primary_Step(StepType const & step)
 {
@@ -10175,6 +10224,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beacon", Beacon_Step},
 		{"beacontext", Beacontext_Step},
 		{"planstate", Planstate_Step},
+		{"savefields", Savefields_Step},
 		{"primary", Primary_Step},
 		{"factories", Factories_Step},
 		{"command", Command_Step},
