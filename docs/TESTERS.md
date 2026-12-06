@@ -227,6 +227,13 @@ Copy the form below once for your details, and the issue block once per problem.
 - **New in 35.2:**
   - A mod with no download link can be installed from a zip or folder (From file... in the content window), and the window opens from the Start Menu ("OpenYR content and mods") and from the Mods tab of the settings ("Get mods and game content...").
   - With the new interface and the build tabs in a row, the sidebar frame is tall enough again: the scroll arrows sat below it at 1 or 2 rows.
+  - 3D vehicles and aircraft draw faster: the graphics card batches their drawing and reuses unchanged frames. This applies with "Draw vehicles and aircraft in 3D" on.
+  - Units that enter a grinder are taken in reliably.
+  - A construction yard no longer flashes while it is active.
+  - A sinking ship no longer counts toward the sync checksum, so it cannot cause a false out-of-sync report.
+  - Mods using Ares `Money.DrainAmount` on a charge-drain weapon now pay out the drained credits.
+  - Pressing Stop repeatedly on Boris calls no extra airstrikes, now covered by a test.
+  - **Saves:** the save format changed (178). Saves from Beta 35.1 and earlier do not load in 35.2.
 - **New in 35.1:**
   - The content window finds the Yuri's Revenge files in Steam, EA app and First Decade copies. Beta 35 reported
     them as missing, because it looked for `audiomd.mix` as a separate file.
