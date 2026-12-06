@@ -115,6 +115,8 @@ struct UIDisplayState
 	bool IntegerScaling = false;
 	// The rows built from declared settings (optionsettings.cpp).
 	std::vector<UISettingRow> SettingRows;
+	// The rows declared for the accessibility page.
+	std::vector<UISettingRow> AccessibilityRows;
 	std::vector<UIChoice> Filters;
 	int Filter = 0;
 	std::vector<UIChoice> FrameRates;

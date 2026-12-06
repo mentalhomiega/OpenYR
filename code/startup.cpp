@@ -119,6 +119,7 @@
 #include "scheme.h"
 #include "script.h"
 #include "sdl/sdlwindow.h"
+#include "startupfail.h"
 #include "startuptrace.h"
 #include "session.h"
 #include "shapeset.h"
@@ -389,6 +390,7 @@ static bool Claim_Single_Instance(void)
 			AppMutex = NULL;
 		}
 		DebugString("TibSun is already running...Bail!\n");
+		Main_Window_Error_Box("OpenYR", Startup_Already_Running_Message().c_str());
 		return(false);
 	} else {
 

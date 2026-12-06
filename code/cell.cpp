@@ -100,6 +100,7 @@
 #include "dsurface.h"
 #include "fog.h"
 #include "globals.h"
+#include "goptions.h"
 #include "houstype.h"
 #include "incdec.h"
 #include "infatype.h"
@@ -129,6 +130,7 @@
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
+#include "uicontrol.h"
 #include "unit.h"
 #include "unittype.h"
 #include "vein.h"
@@ -1867,6 +1869,21 @@ InfantryClass * CellClass::Cell_Infantry(bool bridge) const
 }
 
 
+/// <summary>Draws a white cross, two pixels wide, across the diamond of a cell; its centre is the pixel on the surface.</summary>
+static void Draw_Blocked_Cross(Point2D const & centre, Rect const & cliprect)
+{
+	int const white = DSurface::Build_Hicolor_Pixel(255, 255, 255);
+	int const half_width = ISO_TILE_PIXEL_W / 6;
+	int const half_height = ISO_TILE_PIXEL_H / 6;
+	for (int thickness = 0; thickness < 2; thickness++) {
+		Point2D const left(centre.X - half_width + thickness, centre.Y - half_height);
+		Point2D const right(centre.X + half_width + thickness, centre.Y + half_height);
+		LogicalSurface->Draw_Line(cliprect, left, right, white);
+		LogicalSurface->Draw_Line(cliprect, Point2D(left.X, right.Y), Point2D(right.X, left.Y), white);
+	}
+}
+
+
 /// <summary>
 /// Draws the building placement cursor over this cell.
 /// This routine is called for each cell the placement cursor covers while the player carries a
@@ -1974,10 +1991,25 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 		} else {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
 				ramp + 1, point + xpoint, cliprect, flags, 0, height_offset);
+			if (Show_Blocked_Placement_Cross()) {
+				// The shape is drawn about its top corner, so the diamond's middle is half a cell lower.
+				Draw_Blocked_Cross(point + xpoint + Point2D(cliprect.X, cliprect.Y + ISO_TILE_PIXEL_H / 2), cliprect);
+			}
 		}
 	}
 
 	return(ok);
+}
+
+
+/// <summary>
+/// Whether a cross is drawn over the cells where the pending building cannot go: [AudioVisual] BlockedPlacementCross in the
+/// rules or a map decides when it is yes or no, and the player's BlockedPlacementCross option otherwise.
+/// </summary>
+bool CellClass::Show_Blocked_Placement_Cross(void)
+{
+	int const force = Rule != NULL ? Rule->BlockedPlacementCrossForce : FORCE_NONE;
+	return(force == FORCE_NONE ? Options.BlockedPlacementCross : force != 0);
 }
 
 
