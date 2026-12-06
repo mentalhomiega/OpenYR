@@ -348,6 +348,19 @@ Git is optional at build time once the complete source tree is present. Without
 Git or repository metadata, the build records the commit as `unknown` and shows
 the version without one.
 
+## Memory-checked build (AddressSanitizer)
+
+A build with the MSVC AddressSanitizer reports a read or write past an object, a use after free and a double free at the first bad access, with the stacks that allocated and freed the memory. We use it to find the faults that otherwise show up as a crash somewhere else, hours later. It needs the 64-bit build and Release, and it takes its own build folder, so it never mixes with the normal one:
+
+```powershell
+cmake -S . -B build-asan -G "Visual Studio 17 2022" -A x64 -DOPENTS_ASAN=ON
+cmake --build build-asan --config Release --parallel 2
+```
+
+`OPENTS_ASAN=ON` compiles every file of the tree, the third-party libraries included, with `/fsanitize=address /Oy- /Zi`, links with `/DEBUG /INCREMENTAL:NO`, and removes `NDEBUG` from the game so that its asserts (for example the index check of `VectorClass`) run. It cannot be combined with `OPENTS_LTO` or `OPENTS_PGO`, and Debug configurations are left as they are.
+
+Expect the game to run at about half speed and to use about twice the memory. The unit tests run as usual (`ctest --test-dir build-asan -C Release`). To play an autotest, copy the build's `bin\Release` to a folder and run it with `scripts/run_autotest.ps1 -InstallDir`, as the regression suite does. Set `ASAN_OPTIONS=log_path=<folder>san` first: the game has no console, and the report would otherwise be lost. A report ends the game; we treat it like a crash. Leak reports are not available on Windows.
+
 ## Fuzz tests
 
 `tests/fuzz` holds one CTest test, named `fuzz_<parser>`, for each parser that reads data from outside the game:
