@@ -1,0 +1,5 @@
+; PGO training scene: Soviet 5 (SOV05UMD.MAP), the mission's own scripts, bases and attack teams with no input from us.
+; Played by scripts/pgo_build.ps1 (not by the regress). The run stops at frame 3,000.
+ui briefing
+1 detaillog 0
+3000 quit
