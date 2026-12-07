@@ -527,7 +527,7 @@ That is 5 to 8 microseconds a cell, about what a scroll strip costs (4.7 microse
 view). With GPU drawing about 40% of it is the first write to each memory page of the tile layer and the depth and alpha
 buffers after the GPU pass took their written pages: the depth reset of the ring took 1.0 ms with GPU drawing and 0.1 ms in
 software. A step also cleared the ring in the depth and alpha buffers when it moved them, about 1 ms each with GPU drawing,
-and the edges were cleared again when drawn. The step now leaves the ring as it was (`Move_Area` with `clear_edges` false in
+and the edges were cleared again when drawn. The step now leaves the ring as it was (`RingBuffer16::Move_Area` with `clear_edges` false, the base of
 `ZBuffer` and `ABuffer`), since the edges are registered as dirty areas and drawing them resets those entries first. A step's
 buffer fitting fell from about 2.3 ms to under 0.1 ms at the 3840x2160 view.
 
@@ -600,36 +600,12 @@ shot of the skirmish equals the shot of the build before the change, pixel for p
 dozen pixels in the same three or four blocks of 16 by 16 pixels, as two runs of the build before the change do. A glide's
 result equals a full redraw and, apart from those blocks, setting the zoom directly.
 
-The picture was first kept across zoom changes in an earlier change, which still made new surfaces and
-buffers at each step and copied the kept part of the picture into them. Before that change, one step at
-3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes: 14 ms for the two map surfaces,
-9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting the new
-picture, most of it in the GPU frame that takes the new textures. A step to the furthest zoom on XMP04T8 (a 7546x4245 view) took about 100, 250 and 85 ms for the
-same three parts.
-
-That change was measured with `zoom-glide.txt` played without the frame limit, before and after it, two
-runs each, with no other game running except in eight of the 3840x2160 runs, which had one; the times are
-the sum of the game frame intervals over each glide's 61 frames and the longest frame interval, in ms:
-
-| Screen, map | Drawing | Glide out before | after | Longest frame before | after |
-|---|---|---|---|---|---|
-| 1920x1080, XMP22S8 | Software | 518, 541 | 307, 319 | 77, 80 | 52, 55 |
-| 1920x1080, XMP22S8 | GPU | 300, 332 | 237, 249 | 83, 102 | 61, 72 |
-| 1920x1080, XMP22S8 | GPU, `GpuVoxels=yes` | 402, 394 | 307, 265 | 92, 96 | 83, 69 |
-| 3840x2160, XMP04T8 | Software | 2230, 2212 | 1094, 1144 | 370, 372 | 228, 244 |
-| 3840x2160, XMP04T8 | GPU | 1383, 1406 | 922, 927 | 413, 446 | 276, 278 |
-| 3840x2160, XMP04T8 | GPU, `GpuVoxels=yes` | 1727, 1646 | 976, 933 | 411, 444 | 292, 275 |
+Before the picture was kept across zoom changes, one step at 3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes (14 ms for the two map surfaces, 9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting), and a step to the furthest zoom on XMP04T8 about 100, 250 and 85 ms for the same three parts. The change that kept the picture, still with new buffers at each step, cut the glide out on XMP04T8 at 3840x2160 from about 2,200 ms to about 1,100 ms in software drawing and from about 1,400 ms to about 925 ms with GPU drawing, and the longest frame from about 370 ms to about 235 ms in software drawing (two runs each, `zoom-glide.txt` without the frame limit).
 
 ## Start-up with a large mod
 
 Measured with Mental Omega (790 loose maps, rules of about 2 MB) to the title menu with the menu battle on, on
-a computer that had read the files before:
-
-| Step | Before | After |
-|---|---|---|
-| To the title menu | 6.2 s | 4.6 s |
-
-On a first start after the computer was switched on the same build took about 20 seconds, most of it reading
+a computer that had read the files before, the start fell from 6.2 s to 4.6 s. The next section has the later figures. On a first start after the computer was switched on the same build took about 20 seconds, most of it reading
 the head of every loose map from the disk; that reading is what the first item below removes.
 
 - With a mod active, the only time loose `.MAP` files are listed, the name and flags of each are kept in `mapinfo.cache` in the player's folder, with the
@@ -990,7 +966,7 @@ Thread processor cycles a draw from frame 1,400 to 4,000, one run of the samplin
 
 In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games, and its two runs differed by more than a factor of two in logic time, so it compares nothing.
 
-What is left there, in the order of the time it would save: an ion blast (`IonBlastClass::Draw_It`) writes into the locked map view itself, so the ten or so passes it shows in still fall back; making a visible set (`Gpu_Voxel_Visible`) is about 9% of the present; the frame compare is about 8%.
+What was left there, in the order of the time it would save: the ion blast fallback (done: [GPU pass fallbacks](#gpu-pass-fallbacks) has it), making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
 
 The co-op map `coop_awither` is light at this view: a draw takes about 2.0 ms and the game holds its 45 frames a second.
 
@@ -1178,7 +1154,7 @@ What is left, in the order of the time it would save:
 
 - Message text costs about 0.15 ms a draw even after the change. Most of it is drawing every glyph again each frame; keeping each message's drawn rows would save most of it.
 - The atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`.
-- `Battery_Affects`, `Is_Being_Drained` and `Overpowerer_Count` (about 0.15 ms a frame together) each walk a whole list for every structure. A list of the battery super weapons per house, or counts kept as objects change, would remove the walks, but they are in the game logic, so each needs the determinism checks.
+- `Battery_Affects` and `Is_Being_Drained` are done: flags skip their walks until the first drain or charge-drain super weapon ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)). `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power.
 - The two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
 
 ## Target scans
@@ -1219,7 +1195,7 @@ Two batches of three alternating pairs of ETOTAL runs, before and after, with tw
 
 In the first batch the averages were 5.5 and 4.1 ms; one of its pairs had other load in both runs and gave 108 and 69 frames over 20 ms. The worst frames are the one-off frames above and frames where the game thread did not run, so they did not change. `threat` fell from 1.95 to 1.34 ms, `building` from 1.89 to 1.09 ms and `detach` from 0.85 to 0.37 ms.
 
-What is left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic, a pass over the house's super weapons for each structure each frame), `HouseClass::Is_Being_Drained` (1%, a pass over every structure for each power plant), the `Map` cell lookup and `In_Radar`, which are not inlined (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the timers themselves: with recording on, the clock reads of the per-object and per-candidate scopes took about 9% of logic.
+What was left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic), `HouseClass::Is_Being_Drained` (1%), the `Map` cell lookup and `In_Radar` (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the clock reads of the per-object and per-candidate scopes while recording (about 9% of logic). The next section says which of these are done: the two house walks, the cast, `In_Radar` and the clock reads are, the ring walk is the rest.
 
 ## Game logic on large missions, December 2026
 
@@ -1231,7 +1207,7 @@ Each change leaves the game state the same:
 - **Removal broadcast.** The rules in [Object removal broadcast](#object-removal-broadcast): no animation is visited for an object no animation stored, no particle is visited at all, a particle visits only its own system, a bullet visits units and structures only when an interceptor could have targeted it, and bullet and particle removals walk the short holder list.
 - **Base centre.** `HouseClass::Recalc_Center` asked for the price of every structure, and each price read every structure of the house for its factory plant bonus. The price is now worked out once per structure type in a pass. On Gedo coop_paradoxPVP (about 1,700 structures) this was 3.6% of logic.
 - **Flags for rare states.** `HouseClass::Is_Being_Drained` walked every structure for each power plant each frame, `HouseClass::Battery_Affects` walked the house's super weapons for each structure each frame, and `AircraftClass::Airstrike_Caller` walked every object for each aircraft. `TechnoClass::DrainsExist`, `SuperClass::ChargeDrainsExist` and `TechnoClass::AirstrikesExist` are false until the first drain, the first switched-on charge-drain super weapon and the first airstrike plane of the scenario; while one is false its walk is skipped. A load sets all three, and `Clear_Scenario` resets them after it has deleted every object and house.
-- **Piggyback lookup.** `Piggyback_Of` calls `LocomotionClass::As_Piggyback` instead of a `dynamic_cast` across the class hierarchy, which every unit and soldier made each frame.
+- **Piggyback lookup.** `Piggyback_Of` calls the locomotor's `IPiggyback::As_Piggyback` (`ipiggy.h`) instead of a `dynamic_cast` across the class hierarchy, which every unit and soldier made each frame.
 - **Timing.** `LogicClass::AI` reads the clock once per object instead of twice: an object's time runs from the end of the object before it. With recording on, the clock reads were about 10% of the recorded logic time; this removes about a quarter of them.
 
 How it was checked. The `hash` lines (one every 30 frames) of the branch and of dev were compared on ETOTAL and EMIGDAL to frame 6,000 (202 lines each), on Gedo coop_awither and DYZ to frame 8,000 (268 lines each), on the late-game benchmark (361 lines), the large battle (241 lines) and the `camera-determinism-still.txt` skirmish (36 lines): every line was the same. `OPENYR_OCCUPANCY_CHECK=1` reads every cell a scan skips and logs `CELL OCCUPANCY CHECK DIFFERENCE` for one that is missing or occupied; `OPENYR_DETACH_CHECK=1` is described in [Object removal broadcast](#object-removal-broadcast). Both switches were on for ETOTAL (110 million skipped cells, 280 million skipped visits), EMIGDAL (215 million and 1,065 million), and coop_awither and DYZ to frame 1,500, with no difference logged. `tests/autotest/removal-and-scan-skips.txt` is a small battle to run with both switches.
