@@ -4,11 +4,12 @@
 ; players and level are locked to the map's, so the lobby's AI count equals the seats ("ai N").
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent47 -Script src-agent47/tests/autotest/lobby-coop-mo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods MentalOmega -Filter "AUTOTEST|Lobby|Exception"
 ui waitfor backdrop
-ui wait 8000
+ui waitbutton Network 60
 ui press Network
-ui wait 3500
+ui waitfor new 60
 ui click new
-ui wait 3000
+ui waitfor lobby-mode 60
+ui wait 1000
 ui set lobby-mode 22
 ui wait 3000
 ui shot lobby-coop-mo
