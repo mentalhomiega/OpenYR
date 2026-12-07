@@ -41,7 +41,7 @@ test('Drop pod approach selection keeps its ordered candidates and unconditional
 
 	assert.match(
 		moveTo,
-		/double\s+dropradius\s*=\s*\(double\)Rule->DropPodHeight\s*\/\s*std::tan\(Rule->DropPodAngle\)/,
+		/double\s+dropradius\s*=\s*\(double\)Rule->DropPodHeight\s*\/\s*Sim_Tan\(Rule->DropPodAngle\)/,
 	);
 	assert.equal(
 		(moveTo.match(/Map\.In_Local_Radar\(dropcoord\)/g) ?? []).length,
@@ -336,7 +336,7 @@ test('House assignment takes each seat as written before the neutral houses exis
 	assertOrdered(assign, [
 		'Seated_Node(seatnum)',
 		'Make_Ally',
-		'HouseTypeClass::From_Name("Neutral")',
+		'Find_Type<HouseTypeClass>(HouseTypes, name)',
 	], 'the alliance table names seats, so it is applied before any house that is not one');
 });
 

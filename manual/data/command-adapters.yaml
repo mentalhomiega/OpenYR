@@ -573,6 +573,14 @@ launch_options:
     availability: *all
     sites:
       - { file: code/init.cpp, function: Parse_Directory_Option, expression: 'literal:-MOD=' }
+  - id: launch:draw-pure-check
+    title: Draw purity check
+    syntax: -DRAWPURECHECK=<interval>
+    description: Compares the saved game state and each object's sync checksum before and after every map draw (every second draw with 2, and so on) and logs what a draw changed. Each checked draw saves the state twice, so the game plays much slower. docs/AUTOTEST.md describes the output.
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Launch_Option, expression: 'literal:-DRAWPURECHECK=' }
   - id: launch:autotest
     title: Unattended test run
     syntax: -AUTOTEST=<script>
