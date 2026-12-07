@@ -1,0 +1,14 @@
+; Opens the skirmish lobby of the lobby-modes-hide test mod, which asks for a mode it lacks files for to be hidden
+; ([Lobby] UnplayableModes=hide) and declares a map the game has no file for. The log has "[Lobby] The game mode Missing Code is
+; hidden", "[Lobby] The map nosuchmap.map is hidden" and a game mode count that leaves Missing Code out. The lobby-modes test,
+; whose mod lists Missing Code disabled, is the contrast.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent52 -Script src-agent52/tests/autotest/lobby-modes-hide.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Mods src-agent52/tests/autotest/lobby-modes-hide -Filter "AUTOTEST|Lobby|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui shot lobby-modes-hide-open
+ui wait 500
+20 quit

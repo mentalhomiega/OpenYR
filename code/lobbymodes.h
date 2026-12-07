@@ -128,6 +128,8 @@ struct LobbyModeType
 	// Why the mode cannot be played, in words; empty when it can. A mode whose map code file the mod lacks is shown
 	// but cannot be picked.
 	std::string Problem;
+	// True when the mode's own map code file is missing and the file its section's CustomIniPath names stands in.
+	bool FellBack = false;
 };
 
 
@@ -141,6 +143,8 @@ struct LobbyMapType
 	std::vector<std::string> Modes;
 	std::vector<LobbyForcedType> Forced;
 	std::vector<LobbyKeyValueType> ForcedLaunch;
+	// True when the mod has no file for the map, so no lobby offers it.
+	bool Missing = false;
 };
 
 
@@ -184,6 +188,18 @@ class LobbyDeclarationsClass
 		// its section's CustomIniPath names from the same folder, when that is there.
 		void Check_Map_Codes(std::function<bool(std::string const & path)> const & exists, bool legacy_paths = true);
 
+		// Marks each declared map whose file the mod lacks. A mode that some declared map names, and no other map can be
+		// picked for, whose maps are all missing, cannot be played and says so in its Problem. exists tells whether a map
+		// file name, such as example.map, is on hand.
+		void Check_Map_Files(std::function<bool(std::string const & file)> const & exists);
+
+		// One line for each mode that cannot be played and each declared map that is missing, for the log. hidden says
+		// whether the lobby drops such modes (Drop_Unplayable_Modes) or lists them disabled.
+		std::vector<std::string> Availability_Lines(bool hidden) const;
+
+		// Removes every mode that cannot be played, for a mod that asks for them hidden.
+		void Drop_Unplayable_Modes(void);
+
 		// Read lists a mode that only a map's GameModes names, as the client does, from the mode's own section. A listed
 		// mode that no map names, has no section and shares its UI name with another mode that a map names is the same
 		// mode spelled for display, and is dropped. Call after CustomMapModes is set.
@@ -210,7 +226,8 @@ class LobbyDeclarationsClass
 
 		// The overlay files in the order they apply over the map: the mode's map code, GlobalCode.ini, the
 		// check boxes in their order, then the drop-downs.
-		std::vector<std::string> Overlays(LobbyChoiceType const & choice, std::string_view file) const;
+		// GlobalCode.ini is left out when with_global is false, since a mod need not have it.
+		std::vector<std::string> Overlays(LobbyChoiceType const & choice, std::string_view file, bool with_global = true) const;
 
 		// A number that stands for the modes and options as declared, so a host and a guest can tell they read the same
 		// files: it covers the mode names, and each option's name, kind and item count.

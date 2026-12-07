@@ -10,6 +10,7 @@
 // Pins how a mod's lobby declarations are read, resolved into launch keys and overlays, and merged into a map,
 // from declaration text written for this test. No game data is read.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -269,6 +270,39 @@ void Check_Missing_Map_Code(void)
 }
 
 
+void Check_Missing_Map_Files(void)
+{
+	// Only alpha.map is on hand: the Co-Op mode's one map is missing, and Defend/Survival keeps alpha.
+	LobbyDeclarationsClass lobby = Gedo_Declarations(true);
+	lobby.Check_Map_Files([](std::string const & file) { return(file == "alpha.map"); });
+	Check(lobby.Maps[0].Missing && !lobby.Maps[1].Missing, "only the map without a file is marked");
+	int const coop = lobby.Find_Mode("Co-Op MO2Easy");
+	Check(!lobby.Mode_Is_Playable(coop) && lobby.Modes[coop].Problem.find("maps") != std::string::npos,
+		"a mode whose maps are all missing cannot be played, and says so");
+	Check(lobby.Mode_Is_Playable(lobby.Find_Mode("Defend/Survival")) && lobby.Mode_Is_Playable(lobby.Find_Mode("Standard")),
+		"a mode with a map on hand, or one no map names, stays playable");
+	Check(lobby.Modes[lobby.Find_Mode("Defend/Survival")].FellBack, "the mode that used CustomIniPath says so");
+
+	std::vector<std::string> const lines = lobby.Availability_Lines(false);
+	Check(lines.size() == 2, "one line for the disabled mode and one for the missing map");
+	Check(lines.size() == 2 && lines[0].find("Co-Op MO2Easy is disabled") != std::string::npos, "the mode line says disabled");
+	Check(lines.size() == 2 && lines[1].find("a1-dead gardens.map is hidden") != std::string::npos, "the map line names the file");
+	Check(lobby.Availability_Lines(true)[0].find("is hidden") != std::string::npos, "a hiding mod's mode line says hidden");
+
+	lobby.Drop_Unplayable_Modes();
+	Check(lobby.Find_Mode("Co-Op MO2Easy") < 0 && lobby.Find_Mode("Standard") >= 0, "hiding removes only the unplayable modes");
+
+	LobbyDeclarationsClass strict = Gedo_Declarations(false);
+	strict.Check_Map_Files([](std::string const &) { return(true); });
+	Check(strict.Availability_Lines(false).size() == 2, "a mode missing its map code file is listed in the log with its file");
+
+	LobbyChoiceType choice;
+	choice.Mode = "Standard";
+	Check(lobby.Overlays(choice, "alpha.map").size() == lobby.Overlays(choice, "alpha.map", false).size() + 1,
+		"GlobalCode.ini can be left out of the required files");
+}
+
+
 void Check_Network_Line(void)
 {
 	LobbyDeclarationsClass const lobby = Client_Declarations();
@@ -469,6 +503,7 @@ int main(void)
 
 	Check_Mode_List_From_Client_Data();
 	Check_Missing_Map_Code();
+	Check_Missing_Map_Files();
 	Check_Map_Named_Modes();
 	Check_Network_Line();
 	Check_Map_Names();

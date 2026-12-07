@@ -109,10 +109,20 @@ mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayer
 
 A mode whose map code file (`INI\Map Code\<name>.ini`, or the file `MapCodeIniName` names) is not in the mod's folder is
 listed with "(unavailable)" after its name and cannot be picked, in the skirmish lobby, the CnCNet room and the LAN
-lobby. The line under the mode list says which file is missing. A remembered choice of such a mode gives way to the first
-mode that can be played. A guest whose host plays such a mode is told in the room's start note. For Mental Omega
-the missing files are `Mission Hard.ini` and `Mission Mental.ini`. The Gedo Edition's modes all find a file once the
-`CustomIniPath` fallback below applies.
+lobby. The line under the mode list says which file is missing. A mode that some declared map names, none of whose maps
+the mod has, is unavailable the same way, unless `CustomMapModes` lists it. `[Lobby] UnplayableModes=hide` leaves such modes
+out of the lobbies instead; the default is `disable`. A remembered choice of an unavailable mode gives way to the first
+mode that can be played. A guest whose host plays such a mode is told in the room's start note.
+
+A declared map whose file the mod lacks is not offered in any mode. The skirmish lobby's startup log has one
+`[Lobby] The game mode <name> is disabled` or `is hidden` line for each unplayable mode and one
+`[Lobby] The map <file> is hidden` line for each missing map.
+
+A game never starts without the map code file of its mode or the file of an option it turns on: the match is refused
+and the log says which file is missing. `INI\Map Code\GlobalCode.ini` may be absent. For Mental Omega the modes without
+their own file are Mission Hard and Mission Mental; both use `Co-Op Hard.ini` through the fallback below, and Mission Mental
+is also unavailable because the mod has none of its maps. The Gedo Edition's co-op and survival modes use the fallback
+too, and its lobby hides four maps the package lacks: `coop_shandpvp`, `coop_ereality`, `shenji` and `deadofnight`.
 
 A mode that `[GameModes]` does not list but a map's `GameModes` names is added from its own section, after the listed
 modes. Mental Omega's Gedo Edition lists "Co-Op MO2.0 Easy" while its 56 co-op maps and its section say "Co-Op MO2Easy",
