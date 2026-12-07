@@ -1,10 +1,10 @@
 ; The render item check on soldiers (docs/PERF_REWORKS.md, rework C, stage 2): each draw of a soldier's body is made
 ; from the soldier and from its render item with nothing drawn, and the Draw_Shape calls of the two must be equal.
-; The scene covers what a soldier's draws read: standing, turning and walking GIs, one of which is walked between game
-; frames; a flash from a hit; the Iron Curtain on a soldier; a cloaking soldier (the overlay render-items-infantry.ini) of
-; the player's and of the computer's; a computer spy that looks like a GI; soldiers hit, killed and dying; an ambient fade;
-; a Rocketeer in flight; GIs dropped by parachute at frame 45 that fall and land, one of them saved and loaded in the air at frames 300
-; and 301; a scroll and two zooms.
+; The scene covers what a soldier's draws read: standing, turning and walking GIs, drawn between game frames (the Run line
+; sets the render frame rate); a flash from a hit; the Iron Curtain on a soldier; cloaking soldiers of the player's and of
+; the computer's (the overlay makes SEAL and E2 cloak); a computer spy that looks like a GI; a Rocketeer in flight; a
+; Chrono Legionnaire; GIs dropped by parachute at frame 45 that fall and land, saved and loaded in the air at frames 300 and
+; 301; soldiers hit, killed and dying; an ambient fade; a scroll and two zooms.
 ; Expected: no "RENDER_ITEM DIFFERENCE" line, and "RENDER_ITEM checked yes, draws that differed 0, of them from a stale item 0".
 ; Run: scripts/run_autotest.ps1 -Build agent47 -Script tests/autotest/render-items-infantry.txt -RenderFrameRate 60 -Seconds 240 -Filter "AUTOTEST|RENDER_ITEM|SAVING GAME|LOADING GAME|Exception"
 1 renderitemcheck 1
