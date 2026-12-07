@@ -141,6 +141,13 @@ class ObjectClass : public AbstractClass
 		// Where the render scene keeps this object's item, or -1 before the first fill (renderscene.h). Not saved.
 		int RenderItem = -1;
 
+		// A value the draws of this object read has changed since the render scene last filled the object's
+		// item. The fill clears it. Not saved.
+		bool IsRenderChanged = true;
+
+		// Call after changing a value the draws of this object read, unless Mark() is called for the change.
+		void Render_Changed(void) {IsRenderChanged = true;}
+
 		/*
 		**	An object in the game may be valid yet held in a state of "limbo". Units are in such
 		**	a state if they are being transported or are otherwise "inside" another unit. They can

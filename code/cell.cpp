@@ -115,6 +115,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "playerdisplay.h"
+#include "renderscene.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scheme.h"
@@ -4694,6 +4695,37 @@ void CellClass::Recalc_Passability(void)
 }
 
 
+namespace {
+
+// Tells the render scene when the cell's drawer or light is not what it was when the scope began.
+class CellLightNote
+{
+	public:
+		explicit CellLightNote(CellClass const & cell) :
+			Cell(cell), Drawer(cell.Drawer), Intensity(cell.Intensity), Ambient(cell.Ambient), Brightness(cell.Brightness), TileBrightness(cell.TileBrightness) {}
+
+		~CellLightNote(void)
+		{
+			if (Cell.Drawer != Drawer || Cell.Intensity != Intensity || Cell.Ambient != Ambient || Cell.Brightness != Brightness || Cell.TileBrightness != TileBrightness) {
+				RenderScene_Cells_Relit();
+			}
+		}
+
+		CellLightNote(CellLightNote const &) = delete;
+		CellLightNote & operator=(CellLightNote const &) = delete;
+
+	private:
+		CellClass const & Cell;
+		LightConvertClass const * Drawer;
+		int Intensity;
+		int Ambient;
+		int Brightness;
+		int TileBrightness;
+};
+
+}
+
+
 /// <summary>
 /// Sets up the drawer and lighting values that this cell draws with.
 /// Pass a drawer to force the cell onto it, or NULL to have the cell work its own lighting
@@ -4706,6 +4738,7 @@ void CellClass::Recalc_Passability(void)
 /// discarded.</remarks>
 void CellClass::Init_Drawer(LightConvertClass * drawer, int intensity, int ambient, int brightness, int tile_brightness, int alt_brightness)
 {
+	CellLightNote const light_note(*this);
 	bool got_drawer = false;
 	int red_tint, green_tint, blue_tint;
 

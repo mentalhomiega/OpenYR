@@ -124,6 +124,7 @@
 #include "mono.h"
 #include "objtype.h"
 #include "goptions.h"
+#include "renderscene.h"
 #include "rules.h"
 #include "savestream.h"
 #include "session.h"
@@ -212,6 +213,7 @@ ObjectClass::~ObjectClass(void)
 
 	// An open-topped passenger is in the logic list while aboard (TechnoClass::EnteredOpenTopped, 0x710470), so it leaves the list before its memory is freed.
 	Logic.Remove(this);
+	RenderScene_Forget(*this);
 
 	Next = NULL;
 	IsActive = false;
@@ -1338,6 +1340,7 @@ void ObjectClass::Mark_For_Redraw(void)
 {
 	assert(this != NULL);
 
+	Render_Changed();
 	if (!IsToDisplay) {
 		IsToDisplay = true;
 
@@ -1409,6 +1412,7 @@ bool ObjectClass::Limbo(void)
 		Hidden();
 		IsInLimbo = true;
 		IsToDisplay = false;
+		Render_Changed();
 		return(true);
 	}
 	return(false);
@@ -1442,6 +1446,7 @@ bool ObjectClass::Unlimbo(Coord const & coord, Dir256 )
 		if (ScenarioInit || Can_Enter_Cell(&Map[coord], FACING_NONE, -1, NULL, false) == MOVE_OK) {
 			IsInLimbo = false;
 			IsToDisplay = false;
+			Render_Changed();
 
 			ObjectTypeClass const * objclass = Class_Of();
 			Coord ucoord = coord;
@@ -1932,6 +1937,7 @@ bool ObjectClass::Mark(MarkType mark)
 {
 	assert(this != NULL);
 
+	Render_Changed();
 	if (!IsInLimbo) {
 
 		/*
@@ -2288,6 +2294,7 @@ void ObjectClass::Set_Height_AGL(int height)
 		Mark(MARK_DOWN);
 	} else {
 		Position.Z = height + Map.Get_Height_GL(PositionCoord);
+		Render_Changed();
 	}
 }
 
@@ -2309,6 +2316,7 @@ void ObjectClass::Set_Height(int z)
 		Mark(MARK_DOWN);
 	} else {
 		Position.Z = z;
+		Render_Changed();
 	}
 }
 
@@ -2588,6 +2596,7 @@ void ObjectClass::Delete_Me(void)
 	Detach_This_From_All(this);
 	Limbo();
 	IsActive = false;
+	Render_Changed();
 	ObjectsToDelete.Add(this);
 }
 

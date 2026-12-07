@@ -169,6 +169,8 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 		}
 
 		res = BASECLASS::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
+		// The picture follows the strength.
+		Render_Changed();
 
 		if (res == RESULT_ALREADY_DESTROYED) {
 			return(res);
@@ -653,6 +655,11 @@ void TerrainClass::AI(void)
 {
 	BASECLASS::AI();
 
+	// The stage of an animating terrain object moves here, and the player's fog over it changes outside it.
+	if (Is_Animating()) {
+		Render_Changed();
+	}
+
 	if (Class->IsAnimated) {
 		if (Fetch_Rate() == 0) {
 			double r = (abs(Scen->RandomNumber()) % 1000000) / 1000000.0;
@@ -727,6 +734,7 @@ void TerrainClass::Start_To_Crumble(void)
 		IsCrumbling = true;
 		Set_Rate(2);
 		Set_Stage(0);
+		Render_Changed();
 	}
 }
 
