@@ -739,7 +739,7 @@ void AnimClass::Fill_Render(AnimRenderItem & item) const
 {
 	item.Class = Class;
 	item.Place = Render_Coord();
-	item.Owner = xObject;
+	item.AttachedTo = xObject;
 	item.Height = Height;
 	item.HeightAboveGround = IsBouncing ? (int)HeightAGL : 0;
 	item.DrawOffset = DrawOffset;
@@ -788,8 +788,8 @@ bool AnimClass::Render_Item(AnimRenderItem const & item, Rect & cliprect, bool f
 	if (cliprect.Y > TacticalRect.Y) {
 		point.Y += TacticalRect.Y - cliprect.Y;
 	}
-	if (item.Owner != NULL) {
-		point += item.Owner->Render_Blend_Offset();
+	if (item.AttachedTo != NULL) {
+		point += item.AttachedTo->Render_Blend_Offset();
 	}
 	Draw_Item(item, point, cliprect);
 	return(true);
