@@ -372,9 +372,10 @@ nothing drawn, from the object and from the item, and compares the `Draw_Shape` 
 argument. When they differ it fills a fresh item from the object and draws from that: equal calls mean the scene's
 item was stale, and unequal calls mean the item or its draw lacks a value. A `RENDER_ITEM DIFFERENCE` line is
 logged once for each kind of object, pass and cause, and `renderitemcheck 0` logs
-`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`. The check fills the scene even
-with `RenderItems=no`. `tests/autotest/render-items-terrain.txt` and `render-items-anims.txt` run it in regress and
-expect no difference.
+`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`, then a `RENDER_SCENE kind` line for
+each kind with the steps it compared, those that drew and those that differed. The check fills the scene even
+with `RenderItems=no`. `tests/autotest/render-items-terrain.txt`, `render-items-anims.txt` and `render-items-infantry.txt` run it in
+regress and expect no difference.
 
 The check compares `Draw_Shape` calls and not the blits the GPU map pass records, because static terrain is drawn
 into the tile layer, which that pass does not record, and because the check must also run with `GpuRender=no`.

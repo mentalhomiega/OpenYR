@@ -109,7 +109,7 @@ void Log_Summary(void)
 	DebugString("RENDER_ITEM checked %s, draws that differed %lld, of them from a stale item %lld\n", Drawn > 0 ? "yes" : "no", Differing, Stale);
 	DebugString("RENDER_SCENE compared %lld, with a draw %lld\n", Compared, Drawn);
 	for (auto const & [rtti, kind] : Kinds) {
-		DebugString("RENDER_ITEM kind %s compared %lld, with a draw %lld, differed %lld\n", Name_From_RTTI((RTTIType)rtti), kind.Compared, kind.Drawn, kind.Differing);
+		DebugString("RENDER_SCENE kind %s compared %lld, with a draw %lld, differed %lld\n", Name_From_RTTI((RTTIType)rtti), kind.Compared, kind.Drawn, kind.Differing);
 	}
 	RenderScene_Log();
 }
