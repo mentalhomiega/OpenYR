@@ -476,6 +476,7 @@ void LogicClass::AI(void)
 			**	If the object was destroyed in the process of performing its AI, then
 			**	adjust the index so that no object gets skipped.
 			*/
+			// gamemd does not adjust the index either (LogicClass::Update, 0055afb0): an object leaving the list skips the next one.
 			//if (obj != (*this)[index]) {
 			//	index--;
 			//}
