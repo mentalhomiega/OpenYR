@@ -2,7 +2,7 @@
 ; radar mark and "No radar"; a radar building starts the opening, which shows the mark with a sweep line, a filling bar and
 ; "Radar starting", then wipes the map in from the centre line over the last four frames of the animation; losing the radar wipes
 ; the map out the same way and leaves the empty well. With Reduce motion the map comes in whole when the radar becomes usable.
-; radaranim holds the animation at a frame for the pictures and lets it run on again; the animation runs off the system clock, so a slowframe step gives it real time to finish (the frame count between two steps is not time). A beacon is placed for the marker's size.
+; radaranim holds the animation at a frame for the pictures and lets it run on again; in a test run the animation's clock counts four ticks for each game frame, so it runs the same on every run. A beacon is placed for the marker's size.
 ; Expected: radarwell none screen 1 wipe 0 label "No radar"; opening wipe 0 label "Radar starting"; opening wipe 8 with no label;
 ; map; closing wipe 12 with no label; none with "No radar"; with Reduce motion opening wipe 0 label "Radar starting" at frame 30,
 ; then map. hudclass radar-label carries hidden exactly where the label is empty.

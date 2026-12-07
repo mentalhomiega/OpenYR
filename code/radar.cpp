@@ -88,6 +88,7 @@
 #include "dialog.h"
 #include "draw.h"
 #include "audio/audioengine.h"
+#include "autotest.h"
 #include "dsurface.h"
 #include "goptions.h"
 #include "house.h"
@@ -465,6 +466,20 @@ constexpr int WIPE_STEPS = WIPE_FRAMES * WIPE_FRAME_TICKS;
 }
 
 
+/// <summary>
+/// The radar animation's clock, in 16 ms ticks: the system clock, or in an unattended test run four ticks per game frame
+/// (the 15 frames a second the game runs at), so the animation's state at a frame is the same on every run.
+/// </summary>
+int RadarClockClass::operator () (void) const
+{
+	if (AutoTest_Active()) {
+		return(Frame * 4);
+	}
+	return(SystemTimerClass()());
+}
+
+
+
 char const * Radar_Well_Name(RadarWellType well)
 {
 	switch (well) {
@@ -638,6 +653,7 @@ void RadarClass::Init_Clear(void)
 	RadarState 				= RSTATE_INACTIVE;
 	RadarMode 				= RMODE_UNAVAILABLE;
 	RadarAnimFrame 			= 0;
+	RadarAnimTimer 			= 0;
 	DoesRadarExist 			= false;
 	IsToRedraw 				= true;
 	BackgroundStack.Clear();

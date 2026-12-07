@@ -52,6 +52,18 @@ template<class T> class DynamicVectorClass;
 typedef DynamicVectorClass<Point2D> FOUNDATION_LIST;
 
 /*
+ * The clock the radar's open and close animation runs on: the system clock, in 16 ms ticks. In an unattended test run it
+ * counts four ticks for each game frame instead, so the animation's state at a frame does not depend on how fast the
+ * frames play. At the normal game speed the two agree.
+ */
+class RadarClockClass
+{
+	public:
+		int operator () (void) const;
+		operator int (void) const { return((*this)()); }
+};
+
+/*
  * The objects that show up as blips on the radar, listed by the radar pixel each one occupies.
  * A building covers several pixels and is tracked once for each of them, and several objects
  * can stand on one pixel, so a pixel holds a list rather than a single object. The radar draws
@@ -455,7 +467,7 @@ class RadarClass: public DisplayClass
 		 * animation. The animation only advances when this timer expires, which paces the
 		 * radar opening and closing independently of the game frame rate.
 		 */
-		CDTimerClass<SystemTimerClass> RadarAnimTimer;
+		CDTimerClass<RadarClockClass> RadarAnimTimer;
 
 		/*
 		 * The surface the radar draws its picture on for a document that shows the radar at screen resolution: the whole
