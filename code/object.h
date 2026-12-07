@@ -281,6 +281,9 @@ class ObjectClass : public AbstractClass
 		Coord RenderPrevCoord;
 		Point2D Render_Blend_Offset(void) const;
 		void Render_Sub_Offset(float & x, float & y) const;
+		// The same for an object at a place that was at another place a game frame before; a render item holds both.
+		static Point2D Render_Blend_Offset_Between(Coord const & current, Coord const & previous);
+		static void Render_Sub_Offset_Between(Coord const & current, Coord const & previous, float & x, float & y);
 		virtual Coord Exit_Coord(void) const {return(Center_Coord());}
 		virtual int Sort_Y(void) const;
 		virtual bool On_Ground(void) const override;

@@ -38,6 +38,8 @@
 #include "do.hh"
 #include "fear.hh"
 
+struct InfantryRenderItem;
+
 
 class InfantryClass : public FootClass
 {
@@ -165,6 +167,18 @@ class InfantryClass : public FootClass
 		int Deploy_Delay(void) const;
 		virtual void const * Get_Image_Data(void) const override;
 		int Shape_Number(void) const;
+
+		/*
+		**	The draws from a render item (renderscene.h). They are static so that they read the
+		**	item and the soldier's type, never a soldier.
+		*/
+		void Fill_Render(InfantryRenderItem & item) const;
+		// A soldier on the map is drawn between game frames from where it was a game frame before, and its
+		// light, drawer and fog come from the cells and houses around it, so it is filled on every game frame.
+		bool Needs_Render_Fill(void) const {return(IsRenderChanged || !IsInLimbo);}
+		static bool Render_Item(InfantryRenderItem const & item, Rect & cliprect, bool forced);
+		static void Draw_Item(InfantryRenderItem const & item, Point2D const & point, Rect const & cliprect);
+		static int Shape_Number_Of(InfantryRenderItem const & item);
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		bool Convert_To(InfantryTypeClass const * type);
 		virtual const char * Full_Name(void) const override;
@@ -279,6 +293,10 @@ class InfantryClass : public FootClass
 		**	axis.
 		*/
 		static int const HumanShape[32];
+		void Fill_Shape(InfantryRenderItem & item) const;
+		int Draw_Brightness(void) const;
+		int Draw_Shadow_Height(void) const;
+		static void Draw_Item_Body(InfantryRenderItem const & item, ShapeSet const * shapefile, int shapenum, Point2D const & point, Rect const & cliprect, int zadjust, int brightness);
 
 	private:
 

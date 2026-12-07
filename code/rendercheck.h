@@ -80,7 +80,7 @@ class RenderCheckCapture
 bool RenderCheck_Same(RenderCheckCalls const & a, RenderCheckCalls const & b);
 
 // Counts one compared draw.
-void RenderCheck_Count(RenderCheckCalls const & from_object, bool same);
+void RenderCheck_Count(ObjectClass const & object, RenderCheckCalls const & from_object, bool same);
 
 // Logs a draw whose calls differ; fresh_same says whether an item filled at that moment gives the object's calls.
 void RenderCheck_Report(char const * pass, ObjectClass const & object, RenderCheckCalls const & from_object, RenderCheckCalls const & from_item, bool fresh_same);
@@ -108,7 +108,7 @@ void RenderCheck_Compare(char const * pass, ObjectClass const & object, Item con
 		from_item(item);
 	}
 	bool const same = RenderCheck_Same(object_calls, item_calls);
-	RenderCheck_Count(object_calls, same);
+	RenderCheck_Count(object, object_calls, same);
 	if (same) {
 		return;
 	}

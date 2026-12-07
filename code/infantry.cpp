@@ -110,7 +110,9 @@
 #include "draw.h"
 #include "fly.h"
 #include "fog.h"
+#include "_rect.h"
 #include "goptions.h"
+#include "gpudraw.h"
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -129,6 +131,7 @@
 #include "overtype.h"
 #include "partsys.h"
 #include "playerdisplay.h"
+#include "renderscene.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scheme.h"
@@ -750,54 +753,60 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
  *=============================================================================================*/
 int InfantryClass::Shape_Number(void) const
 {
-	/*
-	**	Fetch the shape pointer to use for the infantry. This is controlled by what
-	**	choreograph sequence the infantry is performing, it's facing, and whether it
-	**	is prone.
-	*/
+	InfantryRenderItem item;
+	Fill_Shape(item);
+	return(Shape_Number_Of(item));
+}
+
+
+/// <summary>
+/// Fills the values the shape number is worked out from. This is controlled by what choreograph
+/// sequence the infantry is performing, it's facing, and whether it is prone.
+/// </summary>
+void InfantryClass::Fill_Shape(InfantryRenderItem & item) const
+{
+	item.Class = Class;
 	DoType doit = Doing;
 	// With no sequence the soldier stands ready, or treads water over a water cell that is not under a bridge (InfantryClass::DrawShape, 0x518D80).
 	if (doit == DO_NOTHING) {
 		doit = (Map[Get_Cell()].Land_Type() == LAND_WATER && !IsOnBridge) ? DO_TREAD : DO_STAND_READY;
 	}
+	item.Doing = doit;
+	item.Stage = Fetch_Stage();
+	item.Facing = PrimaryFacing;
+	item.IsFacingTarget = Is_JumpJet() && TarCom != NULL && !Class->IsJumpJetTurn;
+	item.TargetFacing = item.IsFacingTarget ? Direction(TarCom).As_Dir32() : 0;
+}
+
+
+/// <summary>
+/// Works out the shape number from what Fill_Shape gathered. A facing turning at the moment reads part way between
+/// two game frames, so this is worked out at each draw.
+/// </summary>
+int InfantryClass::Shape_Number_Of(InfantryRenderItem const & item)
+{
+	DoInfoStruct const & control = item.Class->DoControls[item.Doing];
 
 	/*
 	**	The infantry shape is always modulo the number of animation frames
 	**	of the action stage that the infantry is doing.
 	*/
-	int shapenum = Fetch_Stage() % std::max(Class->DoControls[doit].Count, 1);
+	int shapenum = item.Stage % std::max(control.Count, 1);
 
-	if (Is_JumpJet() && TarCom != NULL && !Class->IsJumpJetTurn) {
-
-		/*
-		**	If facing makes a difference, then the shape number will be incremented
-		**	by the facing accordingly.
-		*/
-		if (Class->DoControls[doit].Jump > 0) {
-			shapenum += HumanShape[Direction(TarCom).As_Dir32()] * Class->DoControls[doit].Jump;
-		}
-
-	} else {
-
-		/*
-		**	If facing makes a difference, then the shape number will be incremented
-		**	by the facing accordingly.
-		*/
-		if (Class->DoControls[doit].Jump > 0) {
-			shapenum += HumanShape[DirType(PrimaryFacing.Current()).As_Dir32()] * Class->DoControls[doit].Jump;
-		}
+	/*
+	**	If facing makes a difference, then the shape number will be incremented
+	**	by the facing accordingly.
+	*/
+	if (control.Jump > 0) {
+		int const facing = item.IsFacingTarget ? item.TargetFacing : DirType(item.Facing.Current()).As_Dir32();
+		shapenum += HumanShape[facing] * control.Jump;
 	}
 
 	/*
 	**	Finally, the shape number is biased according to the starting frame number for
 	**	that action in the infantry shape file.
 	*/
-	shapenum += Class->DoControls[doit].Frame;
-
-	/*
-	**	Return with the final infantry shape number.
-	*/
-	return(shapenum);
+	return(shapenum + control.Frame);
 }
 
 
@@ -860,28 +869,10 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 
 			if (shapefile == NULL) return;
 
-			Cell tcell = Get_Target_Cell();
-
 			TacticalMap->Add_To_Selectables((ObjectClass *)this, point);
 
-			int brightness;
-			if (IsOnBridge || (Map[(Coord const &)PositionCoord].IsOvershadowed && PositionCoord.Z > Map.Get_Height_GL(PositionCoord) + (BRIDGE_LEPTON_HEIGHT / 2))) {
-				int light = IonStormClass::Level_Light() * (HeightAGL / (2 * LEVEL_LEPTON_H));
-				brightness = Map[tcell].Brightness + light;
-			} else {
-				brightness = Map[tcell].Brightness + (Map[(Coord const &)PositionCoord].IsOvershadowed ? -500 : 0);
-			}
-			brightness += Rule->ExtraInfantryLight;
-
-			int height = HeightAGL;
-			CellClass *cellptr = &Map[(Coord const &)PositionCoord];
-
-			if (cellptr->IsUnderBridge && height >= BRIDGE_LEPTON_HEIGHT) {
-				if ((cellptr->IsBridgeEastWest && cellptr->Adjacent_Cell(FACING_N).IsUnderBridge) ||
-					(!cellptr->IsBridgeEastWest && cellptr->Adjacent_Cell(FACING_W).IsUnderBridge)) {
-					height -= BRIDGE_LEPTON_HEIGHT;
-				}
-			}
+			int const brightness = Draw_Brightness();
+			int const height = Draw_Shadow_Height();
 
 			// The shadow is frame 1 of INFSHDW.SHP on the ground, not a copy of the body (gamemd InfantryClass::DrawIt 0x519552).
 			if (height > 0) {
@@ -908,6 +899,199 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 	}
 
 	BASECLASS::Draw_It(point, cliprect);
+}
+
+
+/// <summary>
+/// Fetches the brightness this soldier's cell gives it, which a bridge over or under it changes, before a flash,
+/// the Iron Curtain or a tint.
+/// </summary>
+int InfantryClass::Draw_Brightness(void) const
+{
+	Cell const tcell = Get_Target_Cell();
+	int brightness;
+	if (IsOnBridge || (Map[(Coord const &)PositionCoord].IsOvershadowed && PositionCoord.Z > Map.Get_Height_GL(PositionCoord) + (BRIDGE_LEPTON_HEIGHT / 2))) {
+		int light = IonStormClass::Level_Light() * (HeightAGL / (2 * LEVEL_LEPTON_H));
+		brightness = Map[tcell].Brightness + light;
+	} else {
+		brightness = Map[tcell].Brightness + (Map[(Coord const &)PositionCoord].IsOvershadowed ? -500 : 0);
+	}
+	return(brightness + Rule->ExtraInfantryLight);
+}
+
+
+/// <summary>
+/// Fetches how high above the ground the soldier's blob shadow is drawn: the height above the ground, less a bridge's
+/// deck when the soldier is over a cell the bridge passes over.
+/// </summary>
+int InfantryClass::Draw_Shadow_Height(void) const
+{
+	int height = HeightAGL;
+	CellClass * cellptr = &Map[(Coord const &)PositionCoord];
+
+	if (cellptr->IsUnderBridge && height >= BRIDGE_LEPTON_HEIGHT) {
+		if ((cellptr->IsBridgeEastWest && cellptr->Adjacent_Cell(FACING_N).IsUnderBridge) ||
+			(!cellptr->IsBridgeEastWest && cellptr->Adjacent_Cell(FACING_W).IsUnderBridge)) {
+			height -= BRIDGE_LEPTON_HEIGHT;
+		}
+	}
+	return(height);
+}
+
+
+/// <summary>
+/// Fills the render item with what the draws of this soldier read. A soldier in limbo is not drawn, so only the
+/// values that say so are filled.
+/// </summary>
+void InfantryClass::Fill_Render(InfantryRenderItem & item) const
+{
+	item.IsInLimbo = IsInLimbo;
+	if (IsInLimbo) {
+		return;
+	}
+
+	item.Place = Render_Coord();
+	item.PreviousPlace = RenderPrevCoord;
+	item.IsFogged = Scen->Special.IsFogOfWar && Map.Is_Fogged(PositionCoord);
+	item.IsInTube = CurrentTube != -1;
+	item.IsInTransport = IsInTransport;
+	item.Height = Height;
+	item.HeightAGL = HeightAGL;
+	item.IonBlastOffset = IonBlastYDrawOffset;
+	item.Image = (ShapeSet const *)Get_Image_Data();
+	item.ZAdjust = Get_Z_Adjust();
+	item.Brightness = Drawn_Brightness(Draw_Brightness());
+	item.ShadowHeight = Draw_Shadow_Height();
+	item.PlaceZ = PositionCoord.Z;
+
+	item.Visual = Visual_Character();
+	item.IsCloakStaged = CloakingDevice.Fetch_Stage() != 0;
+	item.IsWarpFading = Is_Warp_Fading();
+	item.Drawer = Shape_Drawer();
+	// A spy of another house looks like a soldier of the viewer's house.
+	if (!IsOwnedByPlayer && Class->IsDisguised) {
+		item.Drawer = ColorSchemes[House_Display_Scheme(PlayerPtr)]->Converter;
+	}
+
+	item.IsParachuting = HeightAGL > 0 && Locomotion_Class_ID(Locomotion.get()) == ClassID_BallisticLocomotion;
+	if (item.IsParachuting) {
+		item.ChuteShadowOffset = Point2D(Locomotion->Shadow_Point());
+		item.ChuteFrame = Locomotion->Drawing_Code();
+		item.ChuteBrightness = Drawn_Brightness(NORMAL_LIGHT);
+	}
+	Fill_Shape(item);
+}
+
+
+/// <summary>
+/// Renders a soldier from its render item, as Render does from the soldier.
+/// </summary>
+/// <param name="cliprect">The clipping rectangle to draw within. It is narrowed to the
+/// tactical map before use.</param>
+/// <param name="forced">Should the soldier be drawn even if it did not ask for a
+/// redraw?</param>
+/// <returns>bool; Was the soldier drawn?</returns>
+bool InfantryClass::Render_Item(InfantryRenderItem const & item, Rect & cliprect, bool forced)
+{
+	if (MainWindow && !((forced || item.IsToDisplay) && !item.IsInLimbo)) {
+		return(false);
+	}
+	Point2D point;
+	if (!TacticalMap->Coord_To_Pixel(item.Place, point)) {
+		return(false);
+	}
+	point += ObjectClass::Render_Blend_Offset_Between(item.Place, item.PreviousPlace);
+
+	cliprect = Intersect(cliprect, TacticalRect);
+	if (cliprect.X > TacticalRect.X) {
+		point.X += TacticalRect.X - cliprect.X;
+	}
+	if (cliprect.Y > TacticalRect.Y) {
+		point.Y += TacticalRect.Y - cliprect.Y;
+	}
+
+	bool const shifted = Options.GpuVoxelSubpixel;
+	if (shifted) {
+		float x = 0.0f;
+		float y = 0.0f;
+		ObjectClass::Render_Sub_Offset_Between(item.Place, item.PreviousPlace, x, y);
+		GpuDraw_Set_Voxel_Shift(x, y);
+	}
+	Draw_Item(item, point, cliprect);
+	if (shifted) {
+		GpuDraw_Set_Voxel_Shift(0.0f, 0.0f);
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Draws a soldier from its render item, as Draw_It does from the soldier.
+/// </summary>
+/// <param name="point">The screen location to draw the soldier at (centered).</param>
+/// <param name="cliprect">The clipping rectangle to draw within.</param>
+void InfantryClass::Draw_Item(InfantryRenderItem const & item, Point2D const & point, Rect const & cliprect)
+{
+	static int const body_depth = -10;
+	// The click list names the soldier and never follows the pointer.
+	ObjectClass * const object = const_cast<ObjectClass *>(item.Owner);
+
+	if (item.IsInTube) {
+		TacticalMap->Add_To_Selectables(object, point);
+		return;
+	}
+
+	if (item.IsParachuting) {
+		ShapeSet const * shapefile = (ShapeSet const *)MFCD::Retrieve("POD.SHP");
+		Draw_Shape(*LogicalSurface, *NormalDrawer, shapefile, item.ChuteFrame, point + item.ChuteShadowOffset, cliprect, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_DARKEN), NULL, item.ZAdjust - 2);
+		Draw_Item_Body(item, shapefile, item.ChuteFrame, point, cliprect, 0, item.ChuteBrightness);
+		return;
+	}
+
+	if (item.Image == NULL) {
+		return;
+	}
+	TacticalMap->Add_To_Selectables(object, point);
+
+	// The shadow is frame 1 of INFSHDW.SHP on the ground, not a copy of the body (gamemd InfantryClass::DrawIt 0x519552).
+	if (item.ShadowHeight > 0) {
+		ShapeSet const * blob = (ShapeSet const *)MFCD::Retrieve("INFSHDW.SHP");
+		if (blob != NULL) {
+			Draw_Shape(*LogicalSurface, *NormalDrawer, blob, 1, point + Point2D(0, -item.IonBlastOffset) + Point2D(0, TacticalMap->Z_Lepton_To_Pixel(item.ShadowHeight)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_DARKEN), NULL, -5 - TacticalMap->Z_Lepton_To_Pixel(item.PlaceZ - item.ShadowHeight));
+		}
+	}
+
+	Draw_Item_Body(item, item.Image, Shape_Number_Of(item), point + Point2D(0, -item.IonBlastOffset), cliprect, body_depth, item.Brightness);
+}
+
+
+/// <summary>
+/// Draws a shape of a soldier and its shadow as Techno_Draw_Object does for a soldier, from the render item.
+/// </summary>
+/// <param name="zadjust">The depth adjustment before the soldier's own.</param>
+/// <param name="brightness">The brightness after a flash, the Iron Curtain and a tint.</param>
+void InfantryClass::Draw_Item_Body(InfantryRenderItem const & item, ShapeSet const * shapefile, int shapenum, Point2D const & point, Rect const & cliprect, int zadjust, int brightness)
+{
+	ShapeFlags_Type flags = SHAPE_NORMAL;
+	if (!Visual_Shape_Flags(item.Visual, item.IsCloakStaged, flags)) {
+		return;
+	}
+	// Warping out or in draws the soldier half see-through.
+	if (item.IsWarpFading) {
+		flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
+	}
+
+	// A soldier in the air has no shadow of its own and is sorted by its height.
+	bool shadow = DrawShapeShadows;
+	if (item.HeightAGL == 0) {
+		zadjust += item.ZAdjust;
+	} else {
+		zadjust -= TacticalMap->Z_Lepton_To_Pixel(item.Height);
+		shadow = false;
+	}
+
+	flags = ShapeFlags_Type(flags|SHAPE_ZGRAD|SHAPE_ALPHA);
+	Draw_Shape_And_Shadow(item.Visual, *item.Drawer, shapefile, shapenum, point, cliprect, flags, zadjust, ZGRAD_90DEG, brightness, NULL, 0, Point2D(0, 0), shadow, item.Height, item.IsInTransport);
 }
 
 
