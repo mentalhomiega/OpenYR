@@ -570,7 +570,7 @@ Check=yes
 | [`[Files] Keyboard`](../manual/content/formats/opents-ini.md#the-files-it-reads) | `KEYBOARDMD.INI` | The hotkey file, read at startup and saved by the keyboard dialog. |
 | [`[Palettes] Scheme`](../manual/content/formats/opents-ini.md#the-palettes-it-starts-with) | `UNITSNO.PAL` | The palette player colors are built against until a theater loads. |
 | [`[Palettes] Game`](../manual/content/formats/opents-ini.md#the-palettes-it-starts-with) | `TEMPERAT.PAL` | The palette the game is drawn with until a theater loads. |
-| [`[Update] FeedURL`](LAUNCHER.md#settings-in-opentsini) | the GitHub latest release | The release feed. An `https://` address, or an absolute local path for tests. A plain `http://` address is refused. |
+| [`[Update] FeedURL`](LAUNCHER.md#settings-in-opentsini) | the ten newest GitHub releases | The release feed; [LAUNCHER.md](LAUNCHER.md#settings-in-opentsini) has the rules. |
 | [`[Update] Check`](LAUNCHER.md#settings-in-opentsini) | yes | `no`, `0`, `off` or `false` turns update checks off. The game still starts. |
 
 ## Keeping this page current
