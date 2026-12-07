@@ -173,6 +173,10 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::GpuKeptDraws, .Default = true,
 	},
 	{
+		.Section = "Video", .Key = "RenderItems",
+		.Flag = &OptionsClass::RenderItems, .Default = true,
+	},
+	{
 		.Section = "Video", .Key = "SteadyVoxelPlacement",
 		.Flag = &OptionsClass::SteadyVoxelPlacement, .Default = true,
 		.Page = GRAPHICS, .Group = VOXEL_DRAWING, .Label = "Steady vehicle placement",

@@ -47,6 +47,7 @@ constexpr PerfPhaseInfo Phase_Table[PERF_PHASE_COUNT] = {
 	{"factories", PERF_FRAME_LOGIC, false},
 	{"houses", PERF_FRAME_LOGIC, false},
 	{"queue", NO_PARENT, false},
+	{"scene", NO_PARENT, false},
 	{"detach", NO_PARENT, true},
 	{"wait", NO_PARENT, false},
 	{"total", NO_PARENT, false},

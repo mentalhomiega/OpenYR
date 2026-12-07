@@ -62,6 +62,7 @@
 
 #include "lobbycolor.h"
 #include "pathahead.h"
+#include "renderscene.h"
 #include "playerdisplay.h"
 #include "scenario.h"
 #include "layerfade.h"
@@ -1246,6 +1247,7 @@ void Clear_Scenario(void)
 	Forget_Player_View_Zoom();
 	LayerFade_Clear();
 	Path_Ahead_Clear();
+	RenderScene_Invalidate();
 	Stop_All_Sound_Effects();
 	Reset_Speech();
 	Sync_Recorder_Disarm();
