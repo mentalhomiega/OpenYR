@@ -38,6 +38,15 @@ LobbyChoiceType const & Lan_Lobby_Guest_Choice(void);
 // Why this machine cannot play the host's choice, in words; empty when it can.
 std::string const & Lan_Lobby_Guest_Problem(void);
 
+// The seats the mode and the map of the host's choice (host true) or the guest's fix: a co-op or challenge map's computer
+// seats, and the countries and colors the people may take.
+LobbyLayoutType Lan_Lobby_Layout(bool host);
+
+// Brings the host's session in line with the layout: the computer players and their difficulty are the map's, and a
+// player holding a country or color the map bars gets the first it allows. True when a player's seat changed, which the
+// host then sends. Does nothing for a map that fixes no seats.
+bool Lan_Lobby_Settle_Seats(void);
+
 // Applies the choice to the session as the game starts, on the host (true) or a guest (false): the launch keys for the
 // map set the match options and the multiplayer mode, and the session keeps the choice for the map's overlays. A game
 // with no choice clears the session's.

@@ -216,7 +216,45 @@ LobbyModeType Mode_Of(LobbyIniClass const & ini, std::string const & name)
 	mode.ForcedLaunch = Keys_From(ini, ini.Get(name, "ForcedSpawnIniOptions", name + "ForcedSpawnIniOptions"));
 	mode.MultiplayerOnly = Text_Is_True(ini.Get(name, "MultiplayerOnly"));
 	mode.HumanPlayersOnly = Text_Is_True(ini.Get(name, "HumanPlayersOnly"));
+	std::optional<int> const difficulty = Parse_Decimal_Int(ini.Get(name, "CoopDifficultyLevel"));
+	mode.CoopDifficulty = difficulty.has_value() ? std::clamp(*difficulty, 0, 2) : -1;
+	mode.ForceNoTeams = Text_Is_True(ini.Get(name, "ForceNoTeams"));
+	mode.ForceRandomStarts = Text_Is_True(ini.Get(name, "ForceRandomStartLocations"));
 	return(mode);
+}
+
+
+std::vector<int> Numbers_Of(std::string const & text)
+{
+	std::vector<int> numbers;
+	for (std::string const & item : List_Of(text)) {
+		std::optional<int> const number = Parse_Decimal_Int(item);
+		if (number.has_value()) {
+			numbers.push_back(*number);
+		}
+	}
+	return(numbers);
+}
+
+
+// The client's co-op map keys. The computer seats are EnemyHouse0, EnemyHouse1 and so on, each "country,colour,start",
+// and the list ends at the first number a map does not have.
+LobbyCoopMapType Coop_Of(LobbyIniClass const & ini, std::string const & path)
+{
+	LobbyCoopMapType coop;
+	coop.Is = Text_Is_True(ini.Get(path, "IsCoopMission"));
+	if (!coop.Is) {
+		return(coop);
+	}
+	coop.DisallowedSides = Numbers_Of(ini.Get(path, "DisallowedPlayerSides"));
+	coop.DisallowedColors = Numbers_Of(ini.Get(path, "DisallowedPlayerColors"));
+	for (int index = 0; ini.Has(path, "EnemyHouse" + std::to_string(index)); index++) {
+		std::vector<int> const seat = Numbers_Of(ini.Get(path, "EnemyHouse" + std::to_string(index)));
+		if (seat.size() >= 3) {
+			coop.Enemies.push_back(LobbyEnemyType{seat[0], seat[1], seat[2]});
+		}
+	}
+	return(coop);
 }
 
 
@@ -244,6 +282,7 @@ LobbyMapType Map_Of(LobbyIniClass const & ini, std::string const & path)
 	if (!bases.empty()) {
 		map.ForcedLaunch.push_back(LobbyKeyValueType{"Bases", bases});
 	}
+	map.Coop = Coop_Of(ini, path);
 	return(map);
 }
 
@@ -586,6 +625,68 @@ int LobbyDeclarationsClass::Find_Mode(std::string_view name) const
 		}
 	}
 	return(-1);
+}
+
+
+bool LobbyLayoutType::Side_Allowed(int side) const
+{
+	if (side < 0) {
+		return(DisallowedSides.empty());
+	}
+	return(std::find(DisallowedSides.begin(), DisallowedSides.end(), side) == DisallowedSides.end());
+}
+
+
+bool LobbyLayoutType::Color_Allowed(int color) const
+{
+	return(std::find(DisallowedColors.begin(), DisallowedColors.end(), color) == DisallowedColors.end());
+}
+
+
+bool LobbyLayoutType::Start_Reserved(int start) const
+{
+	return(std::any_of(Enemies.begin(), Enemies.end(), [start](LobbyEnemyType const & enemy) { return(enemy.Start == start); }));
+}
+
+
+std::string LobbyLayoutType::Describe(void) const
+{
+	std::string text = Coop ? "co-op" : "open";
+	text += " difficulty " + std::to_string(Difficulty) + " allied " + (EnemiesAllied ? "1" : "0");
+	text += NoTeams ? " noteams" : "";
+	text += RandomStarts ? " randomstarts" : "";
+	text += HumansOnly ? " humansonly" : "";
+	for (LobbyEnemyType const & enemy : Enemies) {
+		text += " enemy " + std::to_string(enemy.Side) + "/" + std::to_string(enemy.Color) + "/" + std::to_string(enemy.Start);
+	}
+	text += " barred sides " + std::to_string(DisallowedSides.size()) + " colors " + std::to_string(DisallowedColors.size());
+	return(text);
+}
+
+
+LobbyLayoutType LobbyDeclarationsClass::Layout(int mode, std::string_view file) const
+{
+	LobbyLayoutType layout;
+	if (mode < 0 || mode >= (int)Modes.size()) {
+		return(layout);
+	}
+	LobbyModeType const & chosen = Modes[mode];
+	layout.NoTeams = chosen.ForceNoTeams;
+	layout.RandomStarts = chosen.ForceRandomStarts;
+	layout.HumansOnly = chosen.HumanPlayersOnly;
+	layout.EnemiesAllied = CoopEnemiesAllied;
+
+	int const map = Find_Map(file);
+	if (map < 0 || !Maps[map].Coop.Is || !Map_In_Mode(file, mode)) {
+		return(layout);
+	}
+	LobbyCoopMapType const & coop = Maps[map].Coop;
+	layout.Coop = true;
+	layout.Enemies = coop.Enemies;
+	layout.DisallowedSides = coop.DisallowedSides;
+	layout.DisallowedColors = coop.DisallowedColors;
+	layout.Difficulty = chosen.CoopDifficulty;
+	return(layout);
 }
 
 

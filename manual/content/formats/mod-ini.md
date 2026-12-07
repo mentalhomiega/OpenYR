@@ -128,5 +128,6 @@ CustomMapModes=Standard,No Bases
 | `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room |
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 | `LegacyMapCode` | `yes` (the default) lets a mode whose own map code file is missing use the file its section's `CustomIniPath` names, when the `INI/Map Code` folder holds it. `no` leaves such a mode unavailable. |
+| `CoopEnemiesAllied` | `yes` (the default) puts the computer seats a co-op or challenge map fixes on one team, allied with each other. `no` leaves each of them on its own. |
 
 The skirmish lobby and the room of the built-in CnCNet lobby then show a game mode list and the declared options in place of their own switches and sliders, and list only the maps the chosen mode offers. In a room the host chooses and every other player sees the choice, and a player whose files differ from the host's cannot get ready. When several mods name `Maps`, the last one is used. A game in which no mod names `Maps` keeps the lobby as it was. How the game reads the declarations and applies them to a match is described in `docs/LOBBY_MODES.md` in the source tree.

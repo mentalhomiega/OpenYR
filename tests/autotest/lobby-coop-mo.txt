@@ -1,0 +1,18 @@
+; Needs Mental Omega (game\Mods\MentalOmega). Opens the LAN lobby as host and picks the Co-Op Easy mode, a mode only a network
+; game offers, which moves the lobby to a co-op map. The log has "AUTOTEST lan layout co-op ..." with the map's computer seats and
+; the barred countries and colors, then "row <name> color <css> <side> Set by the map, start N" for each computer seat. The AI
+; players and level are locked to the map's, so the lobby's AI count equals the seats ("ai N").
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent47 -Script src-agent47/tests/autotest/lobby-coop-mo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods MentalOmega -Filter "AUTOTEST|Lobby|Exception"
+ui waitfor backdrop
+ui wait 8000
+ui press Network
+ui wait 3500
+ui click new
+ui wait 3000
+ui set lobby-mode 22
+ui wait 3000
+ui shot lobby-coop-mo
+ui set lobby-mode 0
+ui wait 2000
+ui shot lobby-coop-mo-open
+ui quit

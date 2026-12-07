@@ -105,6 +105,7 @@ void Read_Declarations(DeclaredType & declared, char const * lobby)
 
 	declared.Declarations.Read(maps, options, lobby);
 	declared.Declarations.CustomMapModes = Split_List(declaring->LobbyCustomMapModes, ',', TRIM_SPACE_TAB, true);
+	declared.Declarations.CoopEnemiesAllied = declaring->LobbyCoopEnemiesAllied;
 	declared.Declarations.Drop_Duplicate_Modes();
 	declared.Declarations.Check_Map_Codes([&declaring](std::string const & path) { return(File_Exists_In(declaring->Folder, path)); },
 		declaring->LobbyLegacyMapCode);
@@ -191,6 +192,16 @@ int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode)
 		offered += lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available();
 	}
 	return(offered);
+}
+
+
+LobbyLayoutType Mod_Lobby_Session_Layout(void)
+{
+	if (Session.Options.LobbyChoice.empty() || Session.Type == GAME_SKIRMISH) {
+		return(LobbyLayoutType());
+	}
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	return(lobby.Layout(lobby.Find_Mode(LobbyChoiceType::From_Text(Session.Options.LobbyChoice).Mode), Session.ScenarioFileName));
 }
 
 

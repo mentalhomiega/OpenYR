@@ -248,8 +248,8 @@ void UINetLobbyPresenterClass::Move(UINetSlider which, int value)
 
 	switch (which) {
 		case UI_NET_SPEED: State.GameSpeed = Clamp_Low_Wins(value, 0, 6); break;
-		case UI_NET_AI_PLAYERS: State.AIPlayers = Clamp_Low_Wins(value, 0, State.AIPlayersMax); break;
-		case UI_NET_AI_LEVEL: State.AILevel = Clamp_Low_Wins(value, 0, 2); break;
+		case UI_NET_AI_PLAYERS: State.AIPlayers = State.AILocked ? State.AIPlayers : Clamp_Low_Wins(value, 0, State.AIPlayersMax); break;
+		case UI_NET_AI_LEVEL: State.AILevel = State.AILocked ? State.AILevel : Clamp_Low_Wins(value, 0, 2); break;
 		case UI_NET_UNITS: State.UnitCount = Clamp_Low_Wins(value, State.UnitCountMin, State.UnitCountMax); break;
 		case UI_NET_TECH: State.TechLevel = Clamp_Low_Wins(value, 1, State.TechLevelMax); break;
 		case UI_NET_CREDITS: State.Credits = Clamp_Low_Wins(value, State.CreditsMin, State.CreditsMax); break;
@@ -493,7 +493,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "speed", "aiplayers", "ailevel", "units", "tech", "credits", "canaccept", "cango",
+				"redeploy", "speed", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
 				"declared", "modes", "mode", "modetip", "settingrows"});
 			Dirty_Color_Picker(Model);
 
@@ -549,6 +549,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("aiplayers", &state.AIPlayers)
 				&& model.Bind("aiplayersmax", &state.AIPlayersMax)
 				&& model.Bind("ailevel", &state.AILevel)
+				&& model.Bind("ailocked", &state.AILocked)
 				&& model.Bind("units", &state.UnitCount)
 				&& model.Bind("unitsmin", &state.UnitCountMin)
 				&& model.Bind("unitsmax", &state.UnitCountMax)

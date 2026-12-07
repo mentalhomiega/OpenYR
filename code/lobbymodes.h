@@ -125,11 +125,64 @@ struct LobbyModeType
 	std::vector<LobbyKeyValueType> ForcedLaunch;
 	bool MultiplayerOnly = false;
 	bool HumanPlayersOnly = false;
+	// A co-op or challenge mode's computer difficulty as a handicap (0 the hardest, 2 the easiest); -1 when not set.
+	int CoopDifficulty = -1;
+	// The mode takes the team and start choices away from the players.
+	bool ForceNoTeams = false;
+	bool ForceRandomStarts = false;
 	// Why the mode cannot be played, in words; empty when it can. A mode whose map code file the mod lacks is shown
 	// but cannot be picked.
 	std::string Problem;
 	// True when the mode's own map code file is missing and the file its section's CustomIniPath names stands in.
 	bool FellBack = false;
+};
+
+
+// A computer seat a co-op or challenge map fixes: the country and colour as the client numbers them, and the map's start
+// waypoint, counted from 0.
+struct LobbyEnemyType
+{
+	int Side = -1;
+	int Color = -1;
+	int Start = -1;
+};
+
+
+// What a co-op or challenge map fixes about the seats: IsCoopMission, DisallowedPlayerSides, DisallowedPlayerColors and
+// the EnemyHouse<n> entries.
+struct LobbyCoopMapType
+{
+	bool Is = false;
+	std::vector<int> DisallowedSides;
+	std::vector<int> DisallowedColors;
+	std::vector<LobbyEnemyType> Enemies;
+};
+
+
+// The seats a mode and a map settle together for the lobby rows (docs/LOBBY_MODES.md, "Co-op and challenge seats").
+struct LobbyLayoutType
+{
+	// The map is a co-op or challenge map in this mode: the people share a team and the computer seats are the map's.
+	bool Coop = false;
+	std::vector<LobbyEnemyType> Enemies;
+	std::vector<int> DisallowedSides;
+	std::vector<int> DisallowedColors;
+	// The computer seats' handicap, or -1 for the lobby's own difficulty.
+	int Difficulty = -1;
+	// Whether the computer seats are on one team, which the mod's CoopEnemiesAllied key sets.
+	bool EnemiesAllied = true;
+	// The mode's own locks, which hold for any map.
+	bool NoTeams = false;
+	bool RandomStarts = false;
+	bool HumansOnly = false;
+
+	// A country or colour a person may take. A random country (-1) is allowed only when none is barred.
+	bool Side_Allowed(int side) const;
+	bool Color_Allowed(int color) const;
+	// Whether a computer seat holds the start, counted from 0.
+	bool Start_Reserved(int start) const;
+	// A line for a log: the seats and what is barred.
+	std::string Describe(void) const;
 };
 
 
@@ -145,6 +198,7 @@ struct LobbyMapType
 	std::vector<LobbyKeyValueType> ForcedLaunch;
 	// True when the mod has no file for the map, so no lobby offers it.
 	bool Missing = false;
+	LobbyCoopMapType Coop;
 };
 
 
@@ -214,6 +268,9 @@ class LobbyDeclarationsClass
 		// The declaration of a map file, matched by file name alone; -1 when none declares it.
 		int Find_Map(std::string_view file) const;
 
+		// The seats the mode and the map fix. Not Coop when the map is not declared a co-op map or is not offered in the mode.
+		LobbyLayoutType Layout(int mode, std::string_view file) const;
+
 		// A map the declarations name is offered in its modes; any other map in the modes listed in CustomMapModes.
 		bool Map_In_Mode(std::string_view file, int mode) const;
 
@@ -257,6 +314,8 @@ class LobbyDeclarationsClass
 		std::vector<LobbyMapType> Maps;
 		std::vector<LobbyKeyValueType> ForcedLaunch;
 		std::vector<std::string> CustomMapModes;
+		// Whether a co-op map's computer seats are allies of each other, from the mod's [Lobby] CoopEnemiesAllied.
+		bool CoopEnemiesAllied = true;
 };
 
 

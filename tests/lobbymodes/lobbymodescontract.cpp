@@ -337,6 +337,62 @@ void Check_Map_Names(void)
 }
 
 
+// A co-op and a challenge mode, and a map that fixes the computer seats, as the CnCNet client's files write them.
+void Check_Co_Op_Layout()
+{
+	LobbyIniClass maps;
+	maps.Parse(
+		"[GameModes]\n"
+		"0=Open\n"
+		"1=Co-Op Hard\n"
+		"2=Challenge Easy\n"
+		"3=Locked\n"
+		"[Co-Op Hard]\n"
+		"CoopDifficultyLevel=0\n"
+		"HumanPlayersOnly=true\n"
+		"MultiplayerOnly=true\n"
+		"[Challenge Easy]\n"
+		"CoopDifficultyLevel=2\n"
+		"[Locked]\n"
+		"ForceNoTeams=true\n"
+		"ForceRandomStartLocations=yes\n"
+		"[MultiMaps]\n"
+		"0=Maps\\Coop\\duo\n"
+		"1=Maps\\Std\\plain\n"
+		"[Maps\\Coop\\duo]\n"
+		"GameModes=Co-Op Hard,Challenge Easy\n"
+		"IsCoopMission=true\n"
+		"DisallowedPlayerSides=1,2,3\n"
+		"DisallowedPlayerColors=0,1,3\n"
+		"EnemyHouse0=4,1,2 ; Confederation, Red\n"
+		"EnemyHouse1=4,7,3\n"
+		"EnemyHouse3=9,9,9\n"
+		"[Maps\\Std\\plain]\n"
+		"GameModes=Open,Locked\n");
+	LobbyDeclarationsClass lobby;
+	lobby.Read(maps, LobbyIniClass(), "SkirmishLobby");
+
+	LobbyLayoutType const hard = lobby.Layout(lobby.Find_Mode("Co-Op Hard"), "duo.map");
+	Check(hard.Coop && hard.HumansOnly && hard.Difficulty == 0, "a co-op map in a co-op mode fixes the seats and takes its difficulty");
+	Check(hard.Enemies.size() == 2 && hard.Enemies[0].Side == 4 && hard.Enemies[0].Color == 1 && hard.Enemies[0].Start == 2
+		&& hard.Enemies[1].Color == 7 && hard.Enemies[1].Start == 3, "the computer seats are the map's EnemyHouse entries, ending at the first gap");
+	Check(hard.Side_Allowed(0) && !hard.Side_Allowed(2) && hard.Side_Allowed(4) && !hard.Side_Allowed(-1), "barred countries are refused, and random with them");
+	Check(hard.Color_Allowed(2) && !hard.Color_Allowed(1), "barred colors are refused");
+	Check(hard.Start_Reserved(2) && hard.Start_Reserved(3) && !hard.Start_Reserved(0), "a computer seat reserves its start");
+	Check(lobby.Layout(lobby.Find_Mode("Challenge Easy"), "duo.map").Difficulty == 2, "another mode sets another difficulty");
+	Check(!lobby.Layout(lobby.Find_Mode("Open"), "duo.map").Coop, "a map in a mode that does not list it fixes no seats");
+	Check(!lobby.Layout(lobby.Find_Mode("Open"), "plain.map").Coop && !lobby.Layout(lobby.Find_Mode("Open"), "plain.map").NoTeams,
+		"an ordinary map fixes none");
+
+	LobbyLayoutType const locked = lobby.Layout(lobby.Find_Mode("Locked"), "plain.map");
+	Check(!locked.Coop && locked.NoTeams && locked.RandomStarts, "a mode's team and start locks hold on an ordinary map");
+	Check(locked.Side_Allowed(-1) && locked.Side_Allowed(3), "an ordinary map bars nothing");
+	Check(hard.EnemiesAllied, "the computer seats are allies unless the mod says otherwise");
+	lobby.CoopEnemiesAllied = false;
+	Check(!lobby.Layout(lobby.Find_Mode("Co-Op Hard"), "duo.map").EnemiesAllied, "the mod's CoopEnemiesAllied key turns that off");
+}
+
+
 int main(void)
 {
 	LobbyIniClass maps;
@@ -507,6 +563,7 @@ int main(void)
 	Check_Map_Named_Modes();
 	Check_Network_Line();
 	Check_Map_Names();
+	Check_Co_Op_Layout();
 
 	std::printf("%s\n", Failures == 0 ? "all checks passed" : "CHECKS FAILED");
 	return(Failures == 0 ? 0 : 1);

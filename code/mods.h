@@ -59,6 +59,8 @@ class ModClass
 		// [Lobby] UnplayableModes=: "disable" lists a mode whose files are missing, greyed out with the reason;
 		// "hide" leaves it out of the lobby. Disable by default.
 		bool LobbyHideUnplayableModes = false;
+		// [Lobby] CoopEnemiesAllied=: whether the computer seats a co-op or challenge map fixes are allies of each other.
+		bool LobbyCoopEnemiesAllied = true;
 
 		std::string const & Overlay(ModOverlayType type) const;
 };

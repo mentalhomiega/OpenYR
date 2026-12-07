@@ -40,8 +40,10 @@ enum SlotField
 };
 
 
-/// The position of the first option holding the value, or none.
-int Find_Option(std::vector<UISkirmishOption> const & options, int value)
+}
+
+
+int UI_Skirmish_Option_Index(std::vector<UISkirmishOption> const & options, int value)
 {
 	for (int index = 0; index < (int)options.size(); index++) {
 		if (options[index].Value == value) {
@@ -49,8 +51,6 @@ int Find_Option(std::vector<UISkirmishOption> const & options, int value)
 		}
 	}
 	return(-1);
-}
-
 }
 
 
@@ -106,6 +106,9 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 
 	// A color already taken by an earlier row goes to the first one nobody holds.
 	for (int row = 1; row < UI_SKIRMISH_MAX_SLOTS; row++) {
+		if (state.Slots[row].Locked) {
+			continue;
+		}
 		bool taken = false;
 		for (int other = 0; other < row; other++) {
 			taken = taken || state.Slots[other].Color == state.Slots[row].Color;
@@ -128,7 +131,7 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		slot.Shown = row < state.Rows;
 		slot.Active = state.Is_Active(row);
 
-		if (slot.Start > 0 && slot.Active) {
+		if (slot.Start > 0 && slot.Active && !slot.Locked) {
 			for (int other = 0; other < row; other++) {
 				if (state.Slots[other].Active && state.Slots[other].Start == slot.Start) {
 					slot.Start = 0;
@@ -156,7 +159,7 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 void UISkirmishPresenterClass::Choose(int row, int field, int index)
 {
 	UISkirmishState & state = State;
-	if (row < 0 || row >= state.Rows || (field == FIELD_KIND && row == 0)) {
+	if (row < 0 || row >= state.Rows || (field == FIELD_KIND && row == 0) || state.Slots[row].Locked) {
 		return;
 	}
 
@@ -169,13 +172,13 @@ void UISkirmishPresenterClass::Choose(int row, int field, int index)
 			break;
 
 		case FIELD_SIDE:
-			if (Index_In_Range(index, state.Sides.size())) {
+			if (Index_In_Range(index, state.Sides.size()) && !state.Sides[index].Disabled) {
 				slot.Side = index;
 			}
 			break;
 
 		case FIELD_START:
-			if (Index_In_Range(index, state.Starts.size())) {
+			if (Index_In_Range(index, state.Starts.size()) && !state.Starts[index].Disabled && !state.StartsLocked) {
 				for (int other = 0; index > 0 && other < state.Rows; other++) {
 					if (other != row && state.Is_Active(other) && state.Slots[other].Start == index) {
 						state.Slots[other].Start = slot.Start;
@@ -186,7 +189,7 @@ void UISkirmishPresenterClass::Choose(int row, int field, int index)
 			break;
 
 		case FIELD_TEAM:
-			if (index >= 0 && index <= UI_SKIRMISH_MAX_TEAMS) {
+			if (index >= 0 && index <= UI_SKIRMISH_MAX_TEAMS && !state.TeamsLocked) {
 				slot.Team = index;
 			}
 			break;
@@ -203,7 +206,8 @@ void UISkirmishPresenterClass::Choose(int row, int field, int index)
 void UISkirmishPresenterClass::Take_Color(int row, int index)
 {
 	UISkirmishState & state = State;
-	if (row < 0 || row >= state.Rows || !Index_In_Range(index, state.Colors.size())) {
+	if (row < 0 || row >= state.Rows || !Index_In_Range(index, state.Colors.size()) || state.Slots[row].Locked
+		|| (state.Layout.Coop && !state.Layout.Color_Allowed(index))) {
 		return;
 	}
 
@@ -354,6 +358,7 @@ void UISkirmishPresenterClass::Take_Lobby_Rows(void)
 		}
 	}
 	Service.Settle_Lobby(State, false);
+	Settle_Slots();
 }
 
 
@@ -363,7 +368,7 @@ void UISkirmishPresenterClass::Take_Lobby_Rows(void)
 /// </summary>
 void UISkirmishPresenterClass::Open_Picker(int row)
 {
-	if (row < 0 || row >= State.Rows || !State.Is_Active(row)) {
+	if (row < 0 || row >= State.Rows || !State.Is_Active(row) || State.Slots[row].Locked) {
 		return;
 	}
 	UI_Color_Pick_Open(State.Picker, row, State.Slots[row].Custom, State.Slots[row].Color, Rivals(row));
@@ -401,6 +406,14 @@ void UISkirmishPresenterClass::Apply_Picker(void)
 		return;
 	}
 
+	if (State.Layout.Coop && picker.Custom != 0) {
+		picker.Notice = "This map only allows its own colors.";
+		return;
+	}
+	if (State.Layout.Coop && picker.Custom == 0 && !State.Layout.Color_Allowed(picker.Seat)) {
+		picker.Notice = "This map does not allow that color.";
+		return;
+	}
 	if (UI_Color_Pick_Clashes(picker, Rivals(picker.Row))) {
 		picker.Notice = "Another player has a color too close to this one.";
 		return;
@@ -460,10 +473,10 @@ void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const 
 	UISkirmishSlot & slot = state.Slots[row];
 	slot.Kind = values[0];
 
-	int index = Find_Option(state.Sides, values[1]);
+	int index = UI_Skirmish_Option_Index(state.Sides, values[1]);
 	slot.Side = index >= 0 ? index : 0;
 	slot.Color = values[2];
-	index = Find_Option(state.Starts, values[3]);
+	index = UI_Skirmish_Option_Index(state.Starts, values[3]);
 	slot.Start = index >= 0 ? index : 0;
 	slot.Team = values[4];
 	slot.Custom = (read == 6 && Player_Color_Is_Custom(custom)) ? Player_Color_Pack(Player_Color_Unpack(custom)) : 0;
@@ -554,6 +567,8 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			slot.RegisterMember("color", &UISkirmishSlot::Color);
 			slot.RegisterMember("start", &UISkirmishSlot::Start);
 			slot.RegisterMember("team", &UISkirmishSlot::Team);
+			slot.RegisterMember("locked", &UISkirmishSlot::Locked);
+			slot.RegisterMember("note", &UISkirmishSlot::Note);
 			slot.RegisterMember("shown", &UISkirmishSlot::Shown);
 			slot.RegisterMember("active", &UISkirmishSlot::Active);
 			slot.RegisterMember("swatch", &UISkirmishSlot::Swatch);
@@ -579,8 +594,10 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& model.RegisterArray<std::vector<UIColorRampStep>>()
 				&& live("handle", &state.Handle)
 				&& model.Bind("kinds", &state.Kinds)
-				&& model.Bind("sides", &state.Sides)
+				&& live("sides", &state.Sides)
 				&& live("starts", &state.Starts)
+				&& live("teamslocked", &state.TeamsLocked)
+				&& live("startslocked", &state.StartsLocked)
 				&& model.Bind("teams", &state.Teams)
 				&& model.Bind("declared", &state.Declared)
 				&& model.Bind("modes", &state.Modes)
