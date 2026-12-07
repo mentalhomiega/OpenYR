@@ -588,7 +588,7 @@ void RadarClass::Draw_No_Radar_Mark(bool opening)
 	for (int inset = 0; inset < 2 * ScreenLine; inset++) {
 		for (int index = 0; index < points; index++) {
 			double const angle = index * 6.283185307179586 / points;
-			ScreenSurface->Put_Pixel(Point2D(cx + (int)std::lround((radius - inset) * std::cos(angle)), cy + (int)std::lround((radius - inset) * std::sin(angle))), ink);
+			ScreenSurface->Put_Pixel(Point2D(cx + (int)std::lround((radius - inset) * std::cos(angle)), cy + (int)std::lround((radius - inset) * std::sin(angle))), ink); // sim-math-ok
 		}
 	}
 	ScreenSurface->Fill_Rect(well, Rect(cx - ScreenLine, cy - ScreenLine, 2 * ScreenLine, 2 * ScreenLine), ink);
