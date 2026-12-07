@@ -39,7 +39,9 @@ std::string Mod_Lobby_Map_Name(char const * file, char const * own);
 // first map on hand the mode offers, as an index in Session.Scenarios. -1 when no map on hand is offered in the mode.
 int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode);
 
-// How many maps on hand the mode offers.
+// How many maps on hand the declaration names in the mode. A custom mode also offers every map the declaration lacks,
+// such as the snapshots and dumps a test or a player leaves in the user's folder; those are left out, so the number
+// does not change with the files in the folder.
 int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode);
 
 // The seats the session's lobby choice fixes on the map being played, for a network match: not Coop when the choice or

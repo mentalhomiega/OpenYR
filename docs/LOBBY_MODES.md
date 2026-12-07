@@ -136,7 +136,14 @@ for the Co-Op MO2 modes) when the mod's `INI/Map Code` folder holds it; `[Lobby]
 A mod that declares a lobby has its maps named in one format wherever a lobby shows them: the description the
 declaration gives the map, else the map's own name, else its file name read as words. A leading player count such as
 `(2) ` is dropped, since the map picker shows the count in its own column. A name in a script the interface font cannot
-draw gives way to the next source. Files are not renamed.
+draw gives way to the next source, and so does a placeholder such as `No Name` or `<none>`. A name written all in one
+case, and a name made from a file name, get capitals on its words (`a_hill_to_die_on` gives A Hill To Die On); a name in
+mixed case is left as written. The picker sorts the names with numbers by value, and a mode's maps only are listed.
+`[Lobby] TidyMapNames=no` shows the names as the files give them. Files are not renamed.
+
+The log line `AUTOTEST lobby settled mode ... offered N` counts only the maps the declaration names in the mode. A custom
+mode also offers maps the declaration lacks, among them the snapshots and dumps a player or another test leaves in the
+user's folder, so counting them made the number change from one run to the next.
 
 ## Co-op and challenge seats
 

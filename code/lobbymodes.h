@@ -321,8 +321,9 @@ class LobbyDeclarationsClass
 
 // The name a lobby shows for a map, in one format: the declared description, else the map's own name, else its file name
 // read as words. A leading player count such as "(2) " or "(2-4) " is dropped, since the lobby shows the count in its own
-// column, and a name the interface font cannot draw is passed over for the next.
-std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file);
+// column, and a name the interface font cannot draw is passed over for the next. With tidy set, a placeholder such as
+// "No Name" or "<none>" is passed over too, and a name in one case, or made from a file name, gets capitals on its words.
+std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file, bool tidy = true);
 
 // The file name a map path declares, lower case with .map added: Maps\Standard\Example gives example.map.
 std::string Lobby_Map_File(std::string_view path);

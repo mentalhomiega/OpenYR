@@ -169,6 +169,7 @@ static void Read_Manifest(ModClass & mod)
 	mod.LobbyLegacyMapCode = ini.Get_Bool("Lobby", "LegacyMapCode", true);
 	mod.LobbyHideUnplayableModes = Equals_No_Case(ini.Get_String("Lobby", "UnplayableModes"), "hide");
 	mod.LobbyCoopEnemiesAllied = ini.Get_Bool("Lobby", "CoopEnemiesAllied", true);
+	mod.LobbyTidyMapNames = ini.Get_Bool("Lobby", "TidyMapNames", true);
 }
 
 

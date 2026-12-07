@@ -135,6 +135,45 @@ std::string Clean_Map_Name(std::string_view text)
 }
 
 
+// What a map editor or a loader leaves in a map's Name when nobody named it.
+bool Is_Placeholder_Map_Name(std::string_view name)
+{
+	for (char const * placeholder : {"No Name", "<none>", "none", "unnamed", "untitled"}) {
+		if (Equals_No_Case(name, placeholder)) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// A name written all in one case reads as shouting or as a file name, so its words start with capitals. A name with
+// mixed case was written by a person and is left alone, unless force is set, as it is for a name made from a file name.
+std::string Title_Case_If_Uniform(std::string name, bool force = false)
+{
+	bool lower = false;
+	bool upper = false;
+	for (char ch : name) {
+		lower = lower || std::islower((unsigned char)ch);
+		upper = upper || std::isupper((unsigned char)ch);
+	}
+	if ((!force && lower && upper) || (!force && !lower && name.size() <= 4)) {
+		return(name);
+	}
+	bool word_start = true;
+	for (char & ch : name) {
+		unsigned char const byte = (unsigned char)ch;
+		if (std::isalpha(byte)) {
+			ch = (char)(word_start ? std::toupper(byte) : (upper && !lower ? std::tolower(byte) : byte));
+			word_start = false;
+		} else {
+			word_start = !std::isdigit(byte) && ch != '\'';
+		}
+	}
+	return(name);
+}
+
+
 std::string Label_Or(std::string const & text, std::string_view name)
 {
 	return(Is_Drawable(text) ? text : Readable_Name(name));
@@ -823,15 +862,16 @@ LobbyDeclarationsClass::NetworkReadType LobbyDeclarationsClass::Network_Read(std
 }
 
 
-std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file)
+std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file, bool tidy)
 {
 	for (std::string_view text : {declared, own}) {
 		std::string name = Clean_Map_Name(text);
-		if (!name.empty() && Is_Drawable(name)) {
-			return(name);
+		if (!name.empty() && Is_Drawable(name) && !(tidy && Is_Placeholder_Map_Name(name))) {
+			return(tidy ? Title_Case_If_Uniform(name) : name);
 		}
 	}
-	return(Readable_Name(Base_Name(file)));
+	std::string const words = Readable_Name(Base_Name(file));
+	return(tidy ? Title_Case_If_Uniform(Clean_Map_Name(words), true) : words);
 }
 
 

@@ -41,6 +41,8 @@ DeclaredType Skirmish;
 DeclaredType Network;
 // The declaring mod's folder, ending in a separator, which the declarations' file paths are taken from.
 std::string Folder;
+// [Lobby] TidyMapNames= of the declaring mod.
+bool TidyMapNames = true;
 
 
 // Says which overlay files the declarations name that the mod's folder lacks, so a mode that would play without its map code
@@ -121,6 +123,7 @@ void Read_Declarations(DeclaredType & declared, char const * lobby)
 		declared.Declarations.Drop_Unplayable_Modes();
 	}
 	Folder = declaring->Folder;
+	TidyMapNames = declaring->LobbyTidyMapNames;
 	DebugString("[Lobby] %s declares %d game modes, %d game options and %d maps for the %s lobby.\n", declaring->Name.c_str(),
 		(int)declared.Declarations.Modes.size(), (int)declared.Declarations.Options.size(), (int)declared.Declarations.Maps.size(), lobby);
 }
@@ -165,7 +168,7 @@ std::string Mod_Lobby_Map_Name(char const * file, char const * own)
 		return(own != nullptr ? own : "");
 	}
 	int const map = lobby.Find_Map(file);
-	return(Lobby_Map_Name(map >= 0 ? lobby.Maps[map].Description : std::string(), own != nullptr ? own : "", file));
+	return(Lobby_Map_Name(map >= 0 ? lobby.Maps[map].Description : std::string(), own != nullptr ? own : "", file, TidyMapNames));
 }
 
 
@@ -189,7 +192,7 @@ int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode)
 	int offered = 0;
 	for (int index = 0; index < Session.Scenarios.Count(); index++) {
 		char const * file = Session.Scenarios[index]->Get_Filename();
-		offered += lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available();
+		offered += lobby.Find_Map(file) >= 0 && lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available();
 	}
 	return(offered);
 }
