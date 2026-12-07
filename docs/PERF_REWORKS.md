@@ -185,8 +185,8 @@ What the second step still needs:
 **Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the
 object itself in tracker order, and the lists are always kept ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). The
 list is read again before each visit instead of once, because the walk also reaches a holder that a visit puts on
-the list. `detach` fell from 3.0 to 3.5 ms a frame to 0.32 to 0.36 ms on `coop_paradoxPVP` and from 0.23 to 0.27 ms
-to about 0.03 ms on the ETOTAL intro, with the same state hashes; keeping the lists costs at most 0.05 and 0.023 ms a
+the list. `detach` fell from 2.2 ms a frame to 0.23 ms on `coop_paradoxPVP` (4.0 to 0.29 ms with other games running) and
+from 0.16 to 0.02 ms on the ETOTAL intro, with the same state hashes; keeping the lists costs at most 0.05 and 0.023 ms a
 frame there. `OPENYR_REFERRER_WALK=1` brings the walk back. Still open from the list above: the `Detach` that
 changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its
 time on, and particle systems, waves, alpha shapes and factories could be listed too.

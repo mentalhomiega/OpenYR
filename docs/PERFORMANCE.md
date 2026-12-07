@@ -796,7 +796,7 @@ A removal broadcast for an object visits every unit, soldier, aircraft and build
 
 The walk over every holder (`Walk_Object_Holders`) is still used in four cases:
 
-- A visit added or removed a holder. The walk skips the entry after one that is removed under it, and it reaches an entry added behind it. The broadcast works out the index the walk would be at, from the order numbers of the entries removed during the visit, and lets the walk finish from the next entry. The scenes below never needed it.
+- A visit added or removed a holder. The walk skips the entry after one that is removed under it, and it reaches an entry added behind it. The broadcast works out the index the walk would be at, from the order numbers of the entries removed during the visit, and lets the walk finish from the next entry. Under the detach check the walk compares that worked-out index with its own at every such visit and logs `DETACH CHECK DIFFERENCE` if they differ. In the whole regress suite only `campaign/win-all05.txt` had such visits, four of them, and the index was right each time; the timed scenes below had none.
 - The lists are not whole: between the start of a load and the rebuild after it.
 - `Delete_All_Objects` is clearing a scenario. The check does not cover those broadcasts.
 - A switch asks for it. `OPENYR_REFERRER_WALK=1` walks and keeps no lists, which is the game as it was before the lists; a desync or a difference can be bisected with it. `OPENYR_REFERRER_WALK=2` walks and keeps the lists all the same. The detach check walks as well.
@@ -813,8 +813,9 @@ The totals count, for cloak broadcasts (friendly pointers stay) and full removal
 | Gedo `coop_paradoxPVP`, no input, image every 4th broadcast | 8,000 | 61,130 | 293,202,294 | 13,316 | 49,187 | 116,708,687 | 7,984 | 0 | 0 | 53,637, 0 |
 | Mental Omega skirmish of six computer players (`mo-soak-skirmish.txt`) | 120,005 | 304 | 371,579 | 105 | 37,835 | 42,777,762 | 6,498 | 0 | 0 | 84,998, 0 |
 | 252 regress scripts (save, load, removal, capture, mind control, transports, spawners, teams, and the first four Allied and Soviet missions) | - | 353 | 401,315 | 43 | 253,164 | 31,719,187 | 1,755 | 0 | 0 | 6,443, 0 |
+| The whole regress suite, 1,327 scripts, with the list read at each holder's turn | - | 10,033 | 17,572,025 | 2,340 | 1,473,240 | 287,574,369 | 63,923 | 0 | 0 | 265,133, 0 |
 
-The lists would make under 0.04% of the walk's visits to these kinds in every scene. The skirmish and, of the 252 scripts, the 251 with a recorded log gave the same log under the check as the one recorded without it; one more Mental Omega script, `mo-libra-reload.txt`, wrote a hang report while the older type check slowed its exit, so its totals are missing. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
+The lists would make under 0.04% of the walk's visits to these kinds in every scene. The skirmish and, of the 252 scripts, the 251 with a recorded log gave the same log under the check as the one recorded without it; one more Mental Omega script, `mo-libra-reload.txt`, wrote a hang report while the older type check slowed its exit, so its totals are missing. Of the whole suite under the check, 1,309 scripts gave the recorded log. Twelve wrote a hang report while the check held the main thread for five seconds or ran into their time limit, with the log otherwise the same, and the changed ones were the two tests of the lists themselves, the two `save-mixed-units` scripts, whose object checksum then included the wall clock, and two unrelated to the lists. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
 
 Two things came out of the runs. The first run of `coop_paradoxPVP` missed 9 pointers by frame 2,000: reinforcements chained their members through `Next` without `Set_Ref`, the chain was later cleared through it, and members of one team lost the entry for their team link. The audit was added after that. And the older check logged a false `DETACH CHECK DIFFERENCE` for every unit and soldier that holds an animation of an attached effect, 936,000 lines by frame 1,120 of ETOTAL, because it did not know their size; it now compares them as the skipped-holder check does.
 
@@ -828,6 +829,16 @@ Two things came out of the runs. The first run of `coop_paradoxPVP` missed 9 poi
 | Gedo `coop_paradoxPVP` | 8,000 | 3.03 to 3.46 | 3.67 to 3.72 | 0.32 to 0.36 | 18.0 to 21.1 | 20.5 to 20.6 | 16.4 to 18.9 |
 
 The state hashes, one every 30 frames, are the same in every run of a scene: 101 lines in the six ETOTAL runs and 267 lines in the seven `coop_paradoxPVP` runs.
+
+A later round played the lists and the walk in turn, twice each, with fewer programs running: no other game during the ETOTAL runs, at most two during the first `coop_paradoxPVP` pair and three or four during the second.
+
+| Scene | `detach`, walk | `detach`, lists | Logic, walk | Logic, lists |
+|---|---:|---:|---:|---:|
+| ETOTAL intro | 0.157, 0.159 | 0.020, 0.016 | 2.38, 2.31 | 2.41, 2.18 |
+| `coop_paradoxPVP`, first pair | 2.20 | 0.23 | 14.35 | 11.93 |
+| `coop_paradoxPVP`, second pair | 4.03 | 0.29 | 22.4 | 15.6 |
+
+The hashes were the same again. To frame 8,000 of `coop_paradoxPVP` the lists drove 110,297 broadcasts and made 88,022 visits to listed holders, where the walk made about 410 million to those kinds; on the ETOTAL intro 9,451 broadcasts made 6,240.
 
 What keeping the lists costs does not show between the two walk columns, so it is timed directly: `OPENYR_REFERRER_TIME=1` reads the clock around every call that changes a list (a store that changes a pointer, and each object that is deleted) and adds a `detach lists keeping` line to the `detachlists` report. On `coop_paradoxPVP` that was 1,297,845 calls and 404 ms to frame 8,000, at most 0.05 ms a frame against about 3 ms saved; on the ETOTAL intro 444,466 calls and 70 ms to frame 3,000, at most 0.023 ms a frame against about 0.2 ms saved. Both figures include the clock reads and the stores made while the map loads, so the cost in play is lower.
 
