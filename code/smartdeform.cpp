@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "smartdeform.h"
+#include "renderscene.h"
 
 #include "_isotile.h"
 #include "_map.h"
@@ -438,6 +439,7 @@ void Init_Deform_Grid_RMG(void)
 /// next height change.</remarks>
 bool Commit_Deform_Grid(Cell center, bool forced)
 {
+	RenderScene_Terrain_Changed();
 	Cell top_left = center - Cell(MAX_TERRAIN_HEIGHT + 2, MAX_TERRAIN_HEIGHT + 2);
 	Cell bottom_right = center + Cell(MAX_TERRAIN_HEIGHT + 2, MAX_TERRAIN_HEIGHT + 2);
 
@@ -603,6 +605,7 @@ bool Commit_Deform_Grid(Cell center, bool forced)
 /// before the next round of height changes.</remarks>
 bool Commit_Deform_Grid_RMG(void)
 {
+	RenderScene_Terrain_Changed();
 	Map.Reset_Iterator();
 	CellClass * cellptr = NULL;
 

@@ -12,14 +12,19 @@
 #include "coord.h"
 #include "point.h"
 
+#include "do.hh"
 #include "draw.hh"
+#include "facing.h"
+#include "visual.hh"
 
 #include <cstddef>
 #include <vector>
 
 class AnimTypeClass;
 class ConvertClass;
+class InfantryTypeClass;
 class ObjectClass;
+class ShapeSet;
 class TerrainTypeClass;
 
 // The render scene (docs/PERF_REWORKS.md, rework C, stage 2). The scene holds one render item for each game object
@@ -111,6 +116,71 @@ struct AnimRenderItem : RenderItem
 	bool IsFalling = false;
 };
 
+// What the draws of a soldier read (InfantryClass::Fill_Render). The body, its shadow and the parachute are drawn from
+// the item; the draws after the body (selection, health bar, pips, insignia) still read the soldier.
+struct InfantryRenderItem : RenderItem
+{
+	InfantryTypeClass const * Class = NULL;
+
+	// Where the soldier is drawn and where it was drawn a game frame before; a draw between two game frames
+	// takes a place between the two (ObjectClass::Render_Blend_Offset_Between).
+	Coord Place;
+	Coord PreviousPlace;
+
+	bool IsInLimbo = false;
+	// Under the player's fog of war, which hides the soldier.
+	bool IsFogged = false;
+	// Inside a tube, where the soldier is listed as clickable and not drawn.
+	bool IsInTube = false;
+	bool IsInTransport = false;
+
+	int Height = 0;
+	int HeightAGL = 0;
+	// How far an ion blast has moved the soldier's picture up the screen.
+	int IonBlastOffset = 0;
+	// The soldier's shape file, which a disguise or a web changes, and the depth adjustment of its cell.
+	ShapeSet const * Image = NULL;
+	int ZAdjust = 0;
+	// What ZAdjust was worked out from (InfantryClass::Cached_Z_Adjust), which stays while none of it changes.
+	struct ZAdjustKey
+	{
+		Cell Position;
+		Cell Placed;
+		int Facing = -1;
+		bool IsOnBridge = false;
+		unsigned Stamp = 0;
+	} ZAdjustFrom;
+	int ZAdjustRest = 0;
+	bool IsZAdjustKnown = false;
+
+	// The brightness the body is drawn at, after a flash, the Iron Curtain and a tint. A soldier on a bridge or
+	// under one is lit differently from one on the ground.
+	int Brightness = 0;
+	// How high the soldier's blob shadow stands above the ground, and the height its depth is worked out from.
+	int ShadowHeight = 0;
+	int PlaceZ = 0;
+
+	// What the cloak makes of the body, and the drawer, which a house colour, a tint and a disguise choose.
+	VisualType Visual = VISUAL_NORMAL;
+	bool IsCloakStaged = false;
+	bool IsWarpFading = false;
+	ConvertClass * Drawer = NULL;
+
+	// A soldier dropped by parachute: the shadow's offset and the picture's frame come from the locomotion.
+	bool IsParachuting = false;
+	Point2D ChuteShadowOffset;
+	int ChuteFrame = 0;
+	int ChuteBrightness = 0;
+
+	// What picks the frame: the sequence, its stage, the facing the soldier is turning through (a draw between
+	// game frames reads it part way) and the direction to the target for a jump jet that keeps it.
+	DoType Doing = DO_NOTHING;
+	int Stage = 0;
+	FacingClass Facing;
+	bool IsFacingTarget = false;
+	int TargetFacing = 0;
+};
+
 // The items of one kind. An object keeps the place of its item in ObjectClass::RenderItem, and the item stays
 // there from one fill to the next until the object is forgotten.
 template <typename Item>
@@ -140,6 +210,7 @@ struct RenderScene
 {
 	RenderItemList<TerrainRenderItem> Terrain;
 	RenderItemList<AnimRenderItem> Anim;
+	RenderItemList<InfantryRenderItem> Infantry;
 };
 
 // True while the scene is filled: with [Video] RenderItems=yes or while the render item check is on, outside the
@@ -165,6 +236,16 @@ void RenderScene_Forget(ObjectClass const & object);
 // the items hold the light and the drawer of their object's cell.
 void RenderScene_Cells_Relit(void);
 
+// Call when a cell's tile, height, ramp, tunnel or bridge state changes: the soldiers' depth adjustments, which read
+// the cells around them, are worked out again.
+void RenderScene_Terrain_Changed(void);
+
+// Counts the calls of RenderScene_Terrain_Changed.
+unsigned RenderScene_Terrain_Stamp(void);
+
+// Counts the depth adjustments a soldier's fill took from its item and the ones it worked out, for the log.
+void RenderScene_Count_Z_Adjust(bool kept);
+
 // Call before a draw of the map view, outside the draw purity scope: fills the scene when it is not the one the
 // last game frame left.
 void RenderScene_Prepare_Draw(void);
@@ -175,6 +256,9 @@ TerrainRenderItem const * RenderScene_Terrain(ObjectClass const & object);
 
 // The same for an animation.
 AnimRenderItem const * RenderScene_Anim(ObjectClass const & object);
+
+// The same for a soldier.
+InfantryRenderItem const * RenderScene_Infantry(ObjectClass const & object);
 
 // Logs a RENDER_SCENE line: the fills made so far, the time they took, how many items they filled and how many
 // they left alone, and the items the scene holds.

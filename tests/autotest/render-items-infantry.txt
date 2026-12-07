@@ -1,0 +1,58 @@
+; The render item check on soldiers (docs/PERF_REWORKS.md, rework C, stage 2): each draw of a soldier's body is made
+; from the soldier and from its render item with nothing drawn, and the Draw_Shape calls of the two must be equal.
+; The scene covers what a soldier's draws read: standing, turning and walking GIs, drawn between game frames (the Run line
+; sets the render frame rate); a flash from a hit; the Iron Curtain on a soldier; cloaking soldiers of the player's and of
+; the computer's (the overlay makes SEAL and E2 cloak); a computer spy that looks like a GI; a Rocketeer in flight; a
+; Chrono Legionnaire; GIs dropped by parachute at frame 45 that fall and land, saved and loaded in the air at frames 300 and
+; 301; soldiers hit, killed and dying; an ambient fade; a scroll and two zooms.
+; Expected: no "RENDER_ITEM DIFFERENCE" line, and "RENDER_ITEM checked yes, draws that differed 0, of them from a stale item 0".
+; Run: scripts/run_autotest.ps1 -Build agent47 -Script tests/autotest/render-items-infantry.txt -RenderFrameRate 60 -Seconds 240 -Filter "AUTOTEST|RENDER_ITEM|SAVING GAME|LOADING GAME|Exception"
+1 renderitemcheck 1
+5 art render-items-infantry.ini
+10 command CenterBase
+20 reveal
+30 view 72 40
+35 own E1 70 40
+36 own E1 71 40
+37 own SEAL 72 40
+38 own E2 73 40
+39 own CLEG 74 40
+41 own JUMPJET 69 38
+40 grant IronCurtainSpecial
+41 grant ParaDropSpecial
+42 enemy SPY 76 42
+43 enemy E1 77 43
+44 enemy SEAL 78 42
+45 fire ParaDropSpecial 66 50
+45 enemy ENGINEER 79 43
+46 disguise SPY
+50 order E1 72 44
+52 order SEAL 75 44
+54 order E2 70 46
+56 order CLEG 76 38
+58 order JUMPJET 74 36
+60 damage E1 30
+70 where E1
+80 fire IronCurtainSpecial 70 40
+100 hurt E2 20
+110 order E1 68 36
+120 kill E1 1
+130 kill SEAL 1
+140 kill ENGINEER 1
+150 where E2
+160 trigaction 73 40 0
+200 lighting
+210 panview 240 160
+230 zoom 0.5
+260 zoom 1
+270 view 72 40
+300 command QuickSave
+301 command QuickLoad
+310 order E2 74 42
+340 lighting
+500 airborne E1
+650 airborne E1
+800 airborne E1
+950 airborne E1
+1000 renderitemcheck 0
+1001 quit

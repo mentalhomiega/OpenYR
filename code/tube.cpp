@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "tube.h"
+#include "renderscene.h"
 
 #include "_map.h"
 #include "ccini.h"
@@ -52,6 +53,7 @@ TubeClass::TubeClass(Cell const &cell, FacingType dir) :
 	if (cell != Cell(0, 0)) {
 		CellClass *cptr = &Map[cell];
 		cptr->Tube = Tubes.ID(this);
+		RenderScene_Terrain_Changed();
 	}
 }
 
@@ -69,6 +71,7 @@ TubeClass::~TubeClass(void)
 	if (cptr) {
 		if (cptr->Tube == Tubes.ID(this)) {
 			cptr->Tube = -1;
+			RenderScene_Terrain_Changed();
 		}
 	}
 
@@ -111,9 +114,11 @@ void TubeClass::Assign_Tubes(void)
 			delete tube;
 			tube_count--;
 			cptr->Tube = -1;
+			RenderScene_Terrain_Changed();
 			index--;
 		} else {
 			cptr->Tube = ++current_tube;
+			RenderScene_Terrain_Changed();
 		}
 	}
 }
@@ -183,6 +188,7 @@ void TubeClass::Read_INI(CCINIClass const & ini)
 		}
 
 		Map[tube->Enter].Tube = index;
+		RenderScene_Terrain_Changed();
 	}
 }
 

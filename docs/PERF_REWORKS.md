@@ -230,8 +230,8 @@ The stages, each mergeable alone:
 2. **Render items on one thread**, class by class, starting with the four kinds the kept draws cover (soldiers,
    vehicles, animations, animating terrain). A check draws from the object and from the item and compares the
    two. Two passes whose items are equal give the same draw, so a draw can be kept across game frames; this delivers
-   what is left of rework A. Started (2026-12-07): the scene, the check, terrain objects and animations are done, see
-   [Stage 2](#stage-2-render-items) below.
+   what is left of rework A. Started (2026-12-07): the scene, the check, terrain objects, animations and soldiers are
+   done, vehicles and aircraft are not, see [Stage 2](#stage-2-render-items) below.
 3. **The interface and the tile layer** read the scene.
 4. **The thread.** `Logic.AI()` and `Queue_AI()` run on the simulation thread behind a setting, off by default.
 
@@ -309,9 +309,9 @@ Scenes checked with no `DRAW_PURE` line (2026-12-06):
 
 ### Stage 2: render items
 
-**Done (2026-12-07).** The render scene exists, terrain objects and animations are drawn from it, a fill leaves
-the items of unchanged objects alone, and the render item check compares the two ways of drawing in regress. Every
-other kind is still drawn from its game object.
+**Done (2026-12-07).** The render scene exists, terrain objects, animations and the bodies of soldiers are drawn
+from it, a fill leaves the items of unchanged terrain objects alone, and the render item check compares the two ways
+of drawing in regress. Vehicles, aircraft and structures are still drawn from their game objects.
 
 **The scene** (`code/renderscene.h`). A `RenderItem` names its object and holds the object's redraw request. Each
 converted kind adds a struct with the values its draws read and a `RenderItemList` of them in `RenderScene`. An
@@ -371,9 +371,10 @@ nothing drawn, from the object and from the item, and compares the `Draw_Shape` 
 argument. When they differ it fills a fresh item from the object and draws from that: equal calls mean the scene's
 item was stale, and unequal calls mean the item or its draw lacks a value. A `RENDER_ITEM DIFFERENCE` line is
 logged once for each kind of object, pass and cause, and `renderitemcheck 0` logs
-`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`. The check fills the scene even
-with `RenderItems=no`. `tests/autotest/render-items-terrain.txt` and `render-items-anims.txt` run it in regress and
-expect no difference.
+`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`, then a `RENDER_SCENE kind` line for
+each kind with the steps it compared, those that drew and those that differed. The check fills the scene even
+with `RenderItems=no`. `tests/autotest/render-items-terrain.txt`, `render-items-anims.txt` and `render-items-infantry.txt` run it in
+regress and expect no difference.
 
 The check compares `Draw_Shape` calls and not the blits the GPU map pass records, because static terrain is drawn
 into the tile layer, which that pass does not record, and because the check must also run with `GpuRender=no`.
@@ -462,8 +463,115 @@ games were running, so the times are provisional):
 - On the stock map XMP08T2 with 249 terrain objects a fill took 0.00075 ms before animations were converted, 3
   nanoseconds an item against 37 without the skip, and filled 2 items a game frame.
 
+**Results with soldiers** (2026-12-07, other agents' builds and games were running, so the times are provisional):
+
+- The sim hashes of the Unthinkable (ETOTAL) intro to frame 3,000 are the same with `RenderItems=yes` and `no`
+  (6FE6D8A5 at frame 3,000; 4K view at the furthest zoom, `GpuRender=yes`, `GpuVoxels=yes`, two runs each, and
+  `GpuRender=no` once), and the same as before soldiers were converted. On a busy skirmish (`XMP29U2`, 80 soldiers
+  and 40 tanks hunting each other, 1,500 frames) the hashes are the same with `yes` and `no`, with `GpuRender` on and off.
+- The render item check finds no difference. Unthinkable (1280x720, 3,000 frames): 1,900,782 compared steps of
+  soldiers of which 251,163 drew, 0 differing, with `GpuRender=yes` and `no`. The busy skirmish: 101,759 soldier steps,
+  all drawing, 0 differing, with `GpuRender` on and off. `render-items-infantry.txt`: 27,989 soldier steps, 0 differing.
+  The draw purity check on every 8th draw of Unthinkable logs no `DRAW_PURE` line. We checked that the check sees a
+  fault: with 1 added to the item's brightness it logged a difference on all 113,596 soldier draws of the test.
+- The fill takes 0.40 to 0.42 ms a game frame on Unthinkable with 761 to 804 soldiers and 791 to 868 animations
+  (0.048 ms before soldiers), about 450 nanoseconds for each soldier. The Perf lines give it as the `scene` phase.
+  Of a soldier's fill, 70 percent is `Get_Z_Adjust`. The game frames ran at 150 and 147 a second with `yes` and 147 and 89
+  (a disturbed run) with `no`: the draw of objects fell by 0.14 ms (0.96 to 0.82), which pays about a third of the
+  fill, so the fill is a net cost at one draw for each game frame. By these numbers it would pay for itself from about
+  three draws for each game frame, where the render frame rate is well above the game's; we have not measured that.
+
+**Results with the kept depth adjustment** (2026-12-07; no other game was running, three runs of each setting on Unthinkable,
+4K, `GpuRender=yes`):
+
+- `InfantryClass::Cached_Z_Adjust` keeps a soldier's depth adjustment in its item and works it out again only when the
+  soldier's cell, cell of placement, facing (eight directions) or bridge flag changed, or `RenderScene_Terrain_Changed()`
+  was called. The height and the locomotion's own adjustment are added at each fill, so a soldier walking a slope keeps
+  its value. A soldier standing on a ramp is always worked out again, because the overlays beside a ramp
+  are not tracked. Over frames 200 to 3,000 of Unthinkable 1,882,666 fills kept the value and 19,321 worked it out (`RENDER_SCENE` line).
+- `RenderScene_Terrain_Changed()` is called wherever a cell's tile, sub-tile, height, ramp, tunnel or bridge state
+  can change: `Recalc_Attributes` (when one of those changed), the bridge flag setter, the map's bridge repair, ice and
+  map reading routines, tile marking, tube changes, the vein and terrain deform tools and the autotest height step.
+  Calls from the footstep routine (`Crack_Ice`, which runs for every step on any theater) and from each shadow-caster recalculation made every soldier work it out again in
+  31 percent of the fills, so both now call it only when something changed.
+- The fill takes 0.14 to 0.19 ms a game frame (0.146, 0.165, 0.210; the scene phase), against 0.40 to 0.42 ms before the cache. A full `Get_Z_Adjust` costs about 200 ns; a kept one costs a few
+  nanoseconds. The other work of a soldier's fill is about 190 ns: its place, light, shape file, drawer and visual character.
+- Game frames a second with `RenderItems=yes`: 163, 212, 193; with `no`: 199, 202, 186. The object draw
+  takes 0.58 to 0.76 ms with `yes` and 0.69 to 0.74 with `no`. The fill is about what the draw saves at one draw
+  for each game frame, so the soldiers are break-even there; more draws for each game frame make it a gain.
+- The sim hash at frame 3,000 is 6FE6D8A5 with `yes` and `no`, the busy skirmish hash at frame 1,500 is 695C21E6, as before.
+  The render item check finds 0 differing draws on Unthinkable (1280x720, `GpuRender` on and off) and on the busy
+  skirmish (`GpuRender` on and off).
+- A soldier is still filled on every game frame. A stationary soldier cannot be skipped yet, since its light, fog,
+  drawer and cloak come from cells, houses and the player that do not report a change.
+
+**Soldiers** (`InfantryClass`). `InfantryRenderItem` holds the type; the place and the place a game frame before;
+the fog, tube, transport, height and ion blast flags; the shape file (a disguise or a web changes it) and the
+depth adjustment of the soldier's cell; the brightness after a flash, the Iron Curtain and a tint; the visual
+character of the cloak, whether the cloaking device is part way, whether a warp holds the soldier, and the drawer
+that the house colour, a tint and a disguise choose; the parachute's frame, shadow offset and brightness; and what
+picks the picture's frame: the sequence, its stage, a copy of the facing and, for a jump jet that keeps its target
+in view, the direction to it. `InfantryClass::Render_Item` and `Draw_Item` draw the body, its blob shadow and the
+parachute from it in the object pass (`Tactical::Draw_Objects`). A soldier is filled on every game frame while it is
+on the map (`Needs_Render_Fill`): its light, drawer, fog and cloak come from cells, houses and the player, none of
+which report a change to the soldier.
+
+The draw reads two values that move with the clock and not with the game frame, so the item holds what they are
+worked out from. The facing is a copy of the soldier's `FacingClass`, which reads part way back toward the
+previous game frame while a draw falls between two (`Shape_Number_Of`). The place between two game frames comes
+from the two places the item holds (`ObjectClass::Render_Blend_Offset_Between`, which the object's own
+`Render_Blend_Offset` now calls too). The depth adjustment (`Get_Z_Adjust`) reads the facing as it stands at the fill,
+where the draw before read it part way through a turn; the check found no draw that this changes.
+
+The code the body draw shares with `Techno_Draw_Object` moved into `TechnoClass::Visual_Shape_Flags`,
+`Draw_Shape_And_Shadow`, `Shape_Drawer` and `Drawn_Brightness`, so that the two ways of drawing cannot drift apart
+and vehicles and aircraft can use them. `Tactical::Add_To_Selectables` ignores a call made while the check
+gathers calls, so that a soldier is listed once.
+
+What the soldier draws still read outside the item:
+
+- The type, the view (`TacticalMap`, `TacticalRect`), `DrawShapeShadows`, and the two shape files `INFSHDW.SHP` and
+  `POD.SHP`.
+- The draws after the body: `Draw_Pre_Render`, which a soldier has no use for, and `Draw_Post_Render` (the insignia,
+  the bomb icon, the selection brackets, the health bar, the pips, the group number, the talk bubble). They read the
+  soldier, as the object pass lists the soldier for them, and the check does not compare them. They draw lines,
+  text and the shield's bar as well as shapes, and read the selection, the pointer and the house's state; they are the
+  next piece of this kind.
+- The object pass still walks `DisplayClass::Layer`, and the draw key scope still compares the soldier's bytes.
+- The click list takes the soldier from the item's owner pointer.
+- Soldiers inside structures and transports are filled only when they change, and are not drawn.
+
+`tests/autotest/render-items-infantry.txt` (with `.ini`) covers standing, walking and turning GIs with the render frame
+rate on, a flash, the Iron Curtain, a cloaking soldier of the player's and of the computer's (the overlay makes the
+Navy SEAL and the Conscript cloak), a computer spy disguised as a GI, a Rocketeer in flight, a Chrono Legionnaire
+warping, a paradrop that falls and lands with a save and load in the air, soldiers hit, killed and dying, an ambient
+fade, a scroll and two zooms. The stock skirmish map has no tube, no web and no bridge under a soldier, so those
+branches of the fill are not played by a test.
+
+**Vehicles and aircraft: not converted.** They are the blocker of this stage. A vehicle's draw reads much more
+than the values of its object:
+
+- The locomotor builds the voxel's matrices, keys and depth adjustment (`Draw_Matrix`, `Shadow_Matrix`, `Draw_Key`,
+  `Shadow_Key`, `Z_Adjust` and `Z_Gradient` of each locomotor class) from its own state and from the facings part way
+  between two game frames. An item needs all of that, or the locomotors need draw functions that take an item.
+- A turreted vehicle is composed on a scratch surface and blitted from there, with a cache of finished pictures,
+  and the draw writes state into the vehicle (`UnitCompositeDirtyRect`, `IsCompositingToEightBitSurface`, the
+  swapped `Class` of a harvester that unloads or crosses water).
+- The GPU voxel path takes the matrices and keys as parts of its own, and the render item check gathers only
+  `Draw_Shape` calls. Vehicles need the voxel and composite calls gathered too, with and without `GpuRender`.
+- A shape vehicle, the Mirage Tank's terrain look, the gather sparkles, the flag, and the targeting laser each add
+  reads.
+
+None of this is hard to see, but each part is a piece of work the size of the animation kind or larger, and doing it
+half would leave a draw that reads the object under a name that says it does not. The next piece is the locomotor
+interface, then the voxel call capture, then the unit.
+
 **Open for the later stages.**
 
+- A soldier is filled on every game frame, and the fill costs about 450 nanoseconds a soldier on Unthinkable. Most
+  of it is `Get_Z_Adjust`, which looks at the cells around the soldier. Skipping it for a soldier that stands in
+  one cell with the same facing needs the fill to know when the cells around change (a bridge, a wall, a ramp), and
+  no common place reports that.
 - A fill still visits every object to read its flags. At 3 nanoseconds an object that is 0.024 ms for 8,000; a
   list of the changed objects would remove the visit.
 - An animation on the map is filled on every game frame, 0.05 ms on Unthinkable. To skip an animation that stands

@@ -60,6 +60,7 @@
 #include "always.h"
 
 #include "map.h"
+#include "renderscene.h"
 
 #include "_alpha.h"
 #include "_map.h"
@@ -859,6 +860,7 @@ void MapClass::Init_Cells(void)
  *=============================================================================================*/
 void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_height, bool refresh_map)
 {
+	RenderScene_Terrain_Changed();
 	int i = 0;
 
 	int w = PlayRect.Width;
@@ -1545,6 +1547,7 @@ int MapClass::Overpass(void)
 /// <param name="overlay_ns">Deck overlay laid on a north-south span.</param>
 void MapClass::Repair_Bridge_Span(CellClass * cptr, FacingType dir, Rect * dirty, IsometricTileType tileset, OverlayType overlay_ew, OverlayType overlay_ns)
 {
+	RenderScene_Terrain_Changed();
 	Cell cell = CELL_NONE;
 	CellClass * cellptr = &Map[cptr->Fetch_CellID()];
 
@@ -1757,6 +1760,7 @@ void MapClass::Repair_Train_Bridge_Span(CellClass * cptr, FacingType dir, Rect *
 /// </summary>
 void MapClass::Repair_All_High_Bridges(void)
 {
+	RenderScene_Terrain_Changed();
 	for (int y = MapRect.Y; y < MapRect.Y + MapRect.Height; y++) {
 		for (int x = MapRect.X; x < MapRect.X + MapRect.Width; x++) {
 			Cell cell(x, y);
@@ -1833,6 +1837,7 @@ void MapClass::Repair_All_High_Bridges(void)
 /// <param name="overlay_ns">Deck overlay laid on a north-south span.</param>
 void MapClass::Repair_Bridge_From_Cell(Cell const & cell, IsometricTileType tileset, OverlayType overlay_ew, OverlayType overlay_ns)
 {
+	RenderScene_Terrain_Changed();
 	int radius = 1;
 
 	while (true) {
@@ -2173,6 +2178,7 @@ int MapClass::Write_Binary_5(Pipe & pipe)
  *=============================================================================================*/
 bool MapClass::Read_Binary_1(Straw & straw)
 {
+	RenderScene_Terrain_Changed();
 	LCWStraw decomp(LCWStraw::DECOMPRESS);
 	decomp.Get_From(&straw);
 
@@ -2221,6 +2227,7 @@ bool MapClass::Read_Binary_1(Straw & straw)
 /// <returns>bool; Was the map read? This routine always succeeds.</returns>
 bool MapClass::Read_Binary_2(Straw & straw)
 {
+	RenderScene_Terrain_Changed();
 	LCWStraw decomp(LCWStraw::DECOMPRESS);
 	decomp.Get_From(&straw);
 
@@ -2256,6 +2263,7 @@ bool MapClass::Read_Binary_2(Straw & straw)
 /// <returns>bool; Was the map read? This routine always succeeds.</returns>
 bool MapClass::Read_Binary_3(Straw & straw)
 {
+	RenderScene_Terrain_Changed();
 	Cell cell;
 	straw.Get(&cell, sizeof(cell));
 
@@ -2284,6 +2292,7 @@ bool MapClass::Read_Binary_3(Straw & straw)
 template<std::size_t BodySize, bool HasIceGrowth>
 static bool Read_Binary_Cells(MapClass & target, Straw & straw)
 {
+	RenderScene_Terrain_Changed();
 	static_assert(sizeof(BlubCell.ITType) + sizeof(BlubCell.SubTile) + sizeof(BlubCell.Height) + (HasIceGrowth ? sizeof(BlubCell.IsIceGrowthAllowed) : 0) == BodySize,
 		"a cell record holds a tile type, a sub-tile, a height and, from version 5, the ice growth flag");
 
@@ -4116,6 +4125,7 @@ bool MapClass::Locate_Bridge_Repair_Origin(Cell const & cell, Cell & origin, boo
 /// away.</param>
 void MapClass::Repair_Train_Bridge(Cell const & cell)
 {
+	RenderScene_Terrain_Changed();
 	Cell origin;
 	bool east_west;
 	if (!Locate_Bridge_Repair_Origin(cell, origin, east_west)) {
@@ -5066,6 +5076,7 @@ void MapClass::Internal_Destroy_Bridge_NS_TopRight(Cell const & cell, FacingType
 /// away.</param>
 void MapClass::Repair_Bridge(Cell const & cell)
 {
+	RenderScene_Terrain_Changed();
 	Cell origin;
 	bool east_west;
 	if (!Locate_Bridge_Repair_Origin(cell, origin, east_west)) {
@@ -6446,6 +6457,7 @@ bool MapClass::Try_Open_Gate(FootClass * foot, Cell const & cell)
 /// <param name="smooth_shore">Should the shoreline around the cell be redressed too?</param>
 void MapClass::Smoothen_Ice(Cell const & cell, bool smooth_shore)
 {
+	RenderScene_Terrain_Changed();
 	if (TheaterClass::As_Reference(Scen->Theater).IsIceGrowth) {
 		IsometricTileType ice1 = IsometricTileTypeClass::Ice1Set;
 		IsometricTileType ice1_cracked = IsometricTileType(IsometricTileTypeClass::Ice1Set + ICE_CRACKED);
@@ -6517,6 +6529,7 @@ void MapClass::Smoothen_Ice(Cell const & cell, bool smooth_shore)
 /// <param name="not_cracked">Should a cell of cracked ice be left as it is?</param>
 void MapClass::Smoothen_Full_Ice(Cell const & cell, bool not_cracked)
 {
+	RenderScene_Terrain_Changed();
 	if (TheaterClass::As_Reference(Scen->Theater).IsIceGrowth) {
 		int index = 0;
 
@@ -6644,6 +6657,7 @@ char const IceSetLut[] = {
 /// </summary>
 void MapClass::Smoothen_Ice_Shore(Cell const & cell)
 {
+	RenderScene_Terrain_Changed();
 	if (TheaterClass::As_Reference(Scen->Theater).IsIceGrowth) {
 		int index = 0;
 
@@ -6740,6 +6754,7 @@ void MapClass::Smoothen_Ice_Shore(Cell const & cell)
 /// </summary>
 void MapClass::Smoothen_Ice_Edge(Cell const & cell)
 {
+	RenderScene_Terrain_Changed();
 	if (TheaterClass::As_Reference(Scen->Theater).IsIceGrowth) {
 		int index = 0;
 
@@ -6965,6 +6980,7 @@ bool MapClass::Is_Tile_Water_Ice(IsometricTileType tile)
 /// <returns>bool; Was the ice broken?</returns>
 bool MapClass::Break_Ice(CellClass * cellptr, FootClass * object)
 {
+	RenderScene_Terrain_Changed();
 	static const Point2D _directions[] = {
 		Point2D(1,-1),
 		Point2D(1,-1),
@@ -7095,6 +7111,7 @@ bool MapClass::Ice_Growth_AI(void)
 				IsometricTileType tile = iter->ITType;
 				if (tile > ice1_cracked && tile < ice2_lat || tile > ice2_cracked) {
 					iter->ITType = ice11;
+					RenderScene_Terrain_Changed();
 					Smoothen_Ice(iter->Fetch_CellID(), false);
 					smoothed = true;
 				}
@@ -7138,6 +7155,7 @@ void MapClass::Ice_Solidification_AI(void)
 			if (solidify_frame < Frame) {
 				if (cellptr->ITType > ice1 && cellptr->ITType < ice1 + ICE_EDGE || cellptr->ITType > ice2 && cellptr->ITType < ice2 + ICE_EDGE || cellptr->ITType > ice3 && cellptr->ITType < ice3 + ICE_EDGE) {
 					Map[cracked_cell].ITType = Pick_Ice_Tile_Set();
+					RenderScene_Terrain_Changed();
 					for (int facing = FACING_FIRST; facing < FACING_COUNT; facing += FACING_90) {
 						CellClass * adjacent = &Map[cracked_cell].Adjacent_Cell(FacingType(facing));
 						if (adjacent->ITType == ice1_cracked || adjacent->ITType == ice2_cracked || adjacent->ITType == ice3_cracked) {
@@ -7380,6 +7398,7 @@ bool MapClass::Build_All_Cliffs(int, int region_id)
 /// region halts the fill.</returns>
 bool MapClass::Expand_High_Ground(CellClass * cellptr, int region_id)
 {
+	RenderScene_Terrain_Changed();
 	bool expand = false;
 	int mask = Get_High_Ground_Mask(cellptr);
 
@@ -7756,6 +7775,7 @@ bool MapClass::Build_All_Shores(int region_id)
 /// <param name="cellptr">The water cell to test.</param>
 void MapClass::Prune_Water(CellClass * cellptr)
 {
+	RenderScene_Terrain_Changed();
 	IsometricTileType itype = cellptr->ITType;
 	if (itype >= IsometricTileTypeClass::WaterSet && itype < IsometricTileType(IsometricTileTypeClass::WaterSet + WATER_COUNT-2)) {
 		int mask = Get_Water_Mask(cellptr, 2);
@@ -7795,6 +7815,7 @@ void MapClass::Prune_Water(CellClass * cellptr)
 /// region halts the fill.</returns>
 bool MapClass::Expand_Water(CellClass * cellptr, int region_id)
 {
+	RenderScene_Terrain_Changed();
 	bool expand = false;
 
 	MapRegionClass::CellData & data = MapRegionClass::Get_Cell_Data(cellptr->Fetch_CellID());
@@ -8270,6 +8291,7 @@ int MapClass::Get_Water_Mask(CellClass * cellptr, int control)
 /// <returns>bool; Did the placement go through without a clash?</returns>
 bool MapClass::Pick_Random_Tile_Variant(IsometricTileType tile, int max_tile, int base_height, int seed, bool & success)
 {
+	RenderScene_Terrain_Changed();
 	if (Map.PendingObject->RTTI == RTTI_ISOTILETYPE) {
 
 		IsometricTileTypeClass * ttype = (IsometricTileTypeClass *)Map.PendingObject;
@@ -11281,6 +11303,7 @@ Cell MapClass::Closest_Edge_Cell(Cell const & cell, bool inset)
 /// </summary>
 void MapClass::Set_WasUnderBridge_Flags(void)
 {
+	RenderScene_Terrain_Changed();
 	for (int index = ZoneConnections.Count() - 1; index >= 0; index--) {
 		ZoneConnectionClass * con = &ZoneConnections[index];
 
