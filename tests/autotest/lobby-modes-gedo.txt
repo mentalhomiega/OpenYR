@@ -1,7 +1,7 @@
 ; Needs the Gedo Edition mod (game\Mods\GedoEdition, made by scripts/gedo_mp/setup_gedo_mp.ps1). Opens the skirmish lobby
 ; with the mod's game modes and checks that a mode whose map code file the mod lacks is listed but cannot be picked: the log
 ; has "AUTOTEST lobby mode unavailable" lines for Co-Op MO2.0 Easy, Co-Op MO2.0 Hard and Defend/Survival. It then picks
-; Assault, which offers only maps its declarations name ("AUTOTEST lobby settled mode Assault map ... offered N"), and shows the
+; Assault, which offers only maps its declarations name ("AUTOTEST lobby settled mode Assault map ... offered N", which counts the maps the declarations name, so the files other tests leave in the user folder do not change it), and shows the
 ; map picker so a shot lists the maps the mode offers under one name format.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/lobby-modes-gedo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods GedoEdition -Filter "AUTOTEST|Lobby|Exception"
 ui waitfor backdrop

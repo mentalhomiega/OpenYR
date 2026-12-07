@@ -300,6 +300,14 @@ void Check_Map_Names(void)
 	Check(Lobby_Map_Name("Allied 01: Dead Gardens", "Dead Gardens", "a.map") == "Allied 01: Dead Gardens", "the declaration wins over the map's own name");
 	Check(Lobby_Map_Name("", "\xE9\x9A\x8F\xE6\x9C\xBA", "Alaman.map") == "Alaman", "a name the font cannot draw gives way to the file name");
 	Check(Lobby_Map_Name("", "", "MapsMO/Standard/BloodFeudTwo.map") == "Blood Feud Two", "the file name is read as words");
+	Check(Lobby_Map_Name("", "No Name", "MapsMO/a_hill_to_die_on.map") == "A Hill To Die On", "a placeholder name gives way to a cleaned file name");
+	Check(Lobby_Map_Name("", "<none>", "Moon_Walk.map") == "Moon Walk", "<none> is a placeholder");
+	Check(Lobby_Map_Name("(4) DEAD GARDENS", "", "a.map") == "Dead Gardens", "a name in capitals gets capitals on its words only");
+	Check(Lobby_Map_Name("(4) a little moonwalk", "", "a.map") == "A Little Moonwalk", "a name in lower case gets capitals on its words");
+	Check(Lobby_Map_Name("(2) A little Moonwalk", "", "a.map") == "A little Moonwalk", "a name with mixed case is a person's and stays");
+	Check(Lobby_Map_Name("", "USA", "a.map") == "USA", "a short name in capitals stays");
+	Check(Lobby_Map_Name("", "No Name", "BloodFeudTwo.map", false) == "No Name", "TidyMapNames=no keeps the map's own name");
+	Check(Lobby_Map_Name("", "", "a_hill.map", false) == "a hill", "TidyMapNames=no keeps the file name as words");
 }
 
 

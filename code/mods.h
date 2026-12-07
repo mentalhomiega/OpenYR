@@ -56,6 +56,9 @@ class ModClass
 		// [Lobby] LegacyMapCode=: whether a mode whose own map code file is missing uses the file its section's
 		// CustomIniPath names. On by default.
 		bool LobbyLegacyMapCode = true;
+		// [Lobby] TidyMapNames=: whether the lobby passes over placeholder map names and gives the words of a name in one
+		// case, or made from a file name, capitals. On by default.
+		bool LobbyTidyMapNames = true;
 
 		std::string const & Overlay(ModOverlayType type) const;
 };
