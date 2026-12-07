@@ -24,5 +24,4 @@ ui wait 2500
 ui shot lobby-mo-assault
 ui click ok
 ui wait 1000
-30 houses
 60 quit
