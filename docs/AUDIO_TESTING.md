@@ -193,39 +193,20 @@ may be missed.
 
 ## Announcer rules
 
-The announcer queue in `code/vox.cpp` and `code/voxqueue.cpp` follows gamemd's `VoxClass` (decompiled `gamemd.exe`).
+The announcer queue is in `code/vox.cpp` and `code/voxqueue.cpp` and follows gamemd's `VoxClass`. [EVA speech](../manual/content/systems/eva-speech.md) in the manual describes its behaviour. These are the gamemd addresses it was read from:
 
-Each line has a Type and a priority from the announcer file (`Type=` and `Priority=` in EVAMD.INI; a line that sets
-neither is STANDARD and NORMAL). The waiting lines are kept in four kinds of list, each first in first out:
-
-| Kind | Holds | gamemd |
-| --- | --- | --- |
-| QUEUED_INTERRUPT list | Every QUEUED_INTERRUPT line | `FUN_00752590`, 0x752590 |
-| CRITICAL list | Every STANDARD or INTERRUPT line of CRITICAL priority | same |
-| Held STANDARD line | One STANDARD or INTERRUPT line of lower priority | same |
-| QUEUE lists | One list per priority; a CRITICAL QUEUE line waits in the top QUEUE list | same |
-
-- A line starts at once when the announcer is free: nothing plays and at least 500 ms have passed since the last line
-  ended (`FUN_00752760`, called from `VoxClass::PlayIndex`, 0x752480; the stream stores its end time through
-  0x407a30).
-- The next line is the first QUEUED_INTERRUPT line, else the first CRITICAL line, else the held line, else the first
-  line of the highest-priority QUEUE list. A held line is discarded when a QUEUED_INTERRUPT or CRITICAL line starts.
-- A STANDARD line is held only when no QUEUED_INTERRUPT or CRITICAL line waits and the held line, if any, has a lower
-  priority; it then replaces the held line. Otherwise it is dropped.
-- The lists have no limit.
-- A line asked for while it plays is dropped. A line asked for while a copy waits is dropped when its Type matches
-  the waiting copy's (`FUN_00752680`); with another Type a second copy waits.
-- An INTERRUPT line asked for while a line plays stops it, clears every waiting line and starts with no gap
-  (`PlayIndex` stops the stream through `0x407f40` and empties the lists through `0x752370`). With nothing playing
-  it clears nothing and waits as a STANDARD line.
-- A line asked for at speech volume 0 takes its turn, silent: `PlayIndex` never reads the volume.
-- Some callers replace a line's Type or priority. The Play Speech trigger action asks for its line as INTERRUPT
-  (`TActionClass::Execute`, 0x6de904). The radar's incoming-transmission line before a radar movie is asked for as
-  STANDARD with CRITICAL priority (0x6579ac); in our code that is what `Speak(..., true)` asks.
-- While the chronoshift screen effect runs, and from a radar movie's incoming-transmission line until the movie
-  starts, every new line is dropped (`0x753570`, lifted by `RadarClass::Update`, 0x653850). During a movie and while
-  the game has lost the focus, the line playing is paused and none starts (`0x7535b0`, `0x753620`). The end of a
-  scenario lifts both (`0x7535d0`).
+| Rule | gamemd |
+| --- | --- |
+| The four kinds of waiting list, and the choice of the next line | `FUN_00752590`, 0x752590 |
+| A line starts at once when the announcer is free (nothing plays, 500 ms since the last line ended) | `FUN_00752760`, called from `VoxClass::PlayIndex`, 0x752480; the stream stores its end time through 0x407a30 |
+| A repeated line is dropped when its Type matches the waiting copy's | `FUN_00752680` |
+| An INTERRUPT line stops the stream and empties the lists | `PlayIndex`, through 0x407f40 and 0x752370 |
+| A line asked for at speech volume 0 takes its turn | `PlayIndex` never reads the volume |
+| Play Speech asks for its line as INTERRUPT | `TActionClass::Execute`, 0x6de904 |
+| The radar's incoming-transmission line is STANDARD with CRITICAL priority (`Speak(..., true)` in our code) | 0x6579ac |
+| Every new line is dropped during the chronoshift screen effect and from a radar movie's transmission line until the movie starts | 0x753570, lifted by `RadarClass::Update`, 0x653850 |
+| The line playing is paused and none starts during a movie and while the game has lost the focus | 0x7535b0, 0x753620 |
+| The end of a scenario lifts both | 0x7535d0 |
 
 These differences remain:
 
