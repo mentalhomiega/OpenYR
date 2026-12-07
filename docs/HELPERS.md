@@ -104,6 +104,7 @@ needs them.
 | `Monotonic_Milliseconds()` | `monotonic.h` | Steady clock in milliseconds. Only differences mean anything. Not sync-safe. |
 | `Monotonic_Elapsed_Milliseconds(begin)` | `monotonic.h` | Milliseconds since a `steady_clock` reading. |
 | `Monotonic_Nanoseconds()` | `monotonic.h` | The steady clock in nanoseconds, for waits finer than a millisecond. |
+| `RadarClockClass()()`, `RadarClockClass().Milliseconds()` | `radar.h` | The clock for animations that should not depend on how fast frames play: the system clock (60 ticks a second), or in an autotest run four ticks per game frame. Used by the radar animation and, in milliseconds, the HUD status cues. |
 | `Fine_Wait_Until(deadline)` | `framewait.h` | Waits until `Monotonic_Nanoseconds()` reaches `deadline`: a coarse sleep, then a short spin. |
 | `NetTiming::FrameDeadline`, `FramePeriod` | `nettiming.h` | Frame end times that add an exact period each frame, so a rate that does not divide a second does not drift. A frame more than 2 ms late restarts the schedule, so a slow frame is never made up. |
 | `Local_Time(stamp, parts)`, `Utc_Time(stamp, parts)` | `wallclock.h` | Portable calendar fields of a `time_t`. Returns false when the conversion fails; read `parts` only after true. |

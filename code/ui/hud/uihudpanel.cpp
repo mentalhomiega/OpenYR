@@ -28,6 +28,7 @@
 #include "houstype.h"
 #include "hud.h"
 #include "monotonic.h"
+#include "radar.h"
 #include "rgb.h"
 #include "sidebar.h"
 #include "ui/rml/rmlsurface.h"
@@ -673,7 +674,7 @@ class UIHudPanelClass : public UIHudElementClass
 		// the count moves fast. With ReduceMotion each pulse becomes a steady outline and there is no flash.
 		bool Refresh_Cues(bool observer, bool short_of_power)
 		{
-			long long const now = Monotonic_Milliseconds();
+			long long const now = RadarClockClass().Milliseconds();
 			bool const steady = Options.ReduceMotion;
 			if (CuesKnown && short_of_power != CueShort && !steady) {
 				FlashUntil = now + CUE_FLASH_MS;

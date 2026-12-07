@@ -52,7 +52,7 @@ template<class T> class DynamicVectorClass;
 typedef DynamicVectorClass<Point2D> FOUNDATION_LIST;
 
 /*
- * The clock the radar's open and close animation runs on: the system clock, in 16 ms ticks. In an unattended test run it
+ * The clock the radar's open and close animation and the HUD's status cues run on: the system clock, in 16 ms ticks. In an unattended test run it
  * counts four ticks for each game frame instead, so the animation's state at a frame does not depend on how fast the
  * frames play. At the normal game speed the two agree.
  */
@@ -61,6 +61,8 @@ class RadarClockClass
 	public:
 		int operator () (void) const;
 		operator int (void) const { return((*this)()); }
+		// The same clock in milliseconds, for animations that are timed in them.
+		long long Milliseconds(void) const { return((long long)(*this)() * 1000 / 60); }
 };
 
 /*
