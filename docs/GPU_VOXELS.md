@@ -31,15 +31,8 @@ body is a shape stays in software (the scratch surface holds a sprite the GPU do
 
 A voxel object drawn this way never uses the voxel picture cache.
 
-The other keys need `GpuVoxels=yes`:
-
-| Key in `[Video]` | Default | What it does |
-|---|---|---|
-| `GpuVoxelScale` (0 to 4) | 0 | The scale the map pass is drawn at; see Sharpness |
-| `GpuVoxelSmooth` | `no` | Objects turn to their exact facing; see Smooth facing |
-| `GpuVoxelSubpixel` | `no` | Moving objects are placed by screen pixels instead of map pixels while the view is zoomed in; see [GPU_MAP.md](GPU_MAP.md#settings) |
-| `GpuVoxelLayerDepth` (`Shared`, `Ordered`) | `Shared` | Whether layers and turret pieces hide each other by depth or by the software's draw order ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)) |
-| `GpuVoxelCloak` (`Translucent`, `Ripple`) | `Translucent` | Whether a cloaked voxel object ripples ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md), "Cloak ripple") |
+The other keys need `GpuVoxels=yes`: `GpuVoxelScale` (see Sharpness), `GpuVoxelSmooth` (see Smooth facing), `GpuVoxelSubpixel`,
+`GpuVoxelLayerDepth` and `GpuVoxelCloak`. [GPU_MAP.md](GPU_MAP.md#settings) lists every key with its default.
 
 While the emissive mask is on (`HDRHighlights=Enhanced` with an HDR display, or `EmissiveDebugView`), the GPU also
 draws each voxel's highlight strength into the mask that feeds the HDR picture, turreted vehicles included

@@ -1293,20 +1293,13 @@ and behind it at the 2560x1440 view and in the battles.
 All keys are in `[Video]` of `RA2MD.INI` unless marked. `GpuVoxelPath` (`Image`, `Direct`), added in stage 1, was
 removed in stage 8; the game ignores it in an existing `RA2MD.INI`.
 
-| Key | Values | Default | Status |
-|---|---|---|---|
-| `GpuVoxels` | `yes`, `no` | `no` | Draws voxel objects on the GPU, straight into the map pass |
-| `GpuVoxelSmooth` | `yes`, `no` | `no` | Unchanged |
-| `GpuVoxelScale` | 0 to 4 | `0` | Since stage 7, 0 takes the scale from the zoom and is the default; 1 to 4 are unchanged |
-| `GpuVoxelLayerDepth` | `Ordered`, `Shared` | `Shared` | Added in stage 1: a developer key with no row; `Ordered` is the exact mode the checks use |
-| `GpuVoxelCloak` | `Translucent`, `Ripple` | `Translucent` | Added after stage 4: a developer key with no row; `Ripple` needs `GpuVoxels=yes` |
-| `GpuVoxelVisibleSets` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. At scale 1 a layer that keeps its projection is drawn from the voxels of its walk that show; the picture is the same |
-| `GpuVoxelCull` | `yes`, `no` | `yes` | Added with the cost work and made exact after it ("An exact cull"): a developer key with no row. At scale 1 a layer is drawn without the voxels whose seven neighbours toward the viewer cover them; the picture is the same |
-| `GpuBlitGrouping` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. A pass with voxel parts draws the blits of one program and state together where the picture allows |
-| `GpuVoxelBatching` | `yes`, `no` | `yes` | Added with "Shared draws for voxel blits": a developer key with no row. Voxel blits that follow each other in a pass share draw calls; the picture is the same |
-| `GpuVoxelSmoothTilt` | `yes`, `no` | `no` | Proposal, not built: the key does not exist |
-| `GpuVoxelSubpixel` | `yes`, `no` | `no` | Moving objects are placed by target pixels ([Placement between map pixels](#placement-between-map-pixels)); the Smooth preset turns it on |
-| `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini`, and per type in `artmd.ini` | `Row`, `Voxel` | `Row` | Proposal, not built: the key is not read. As a mod key it would be: the row test as now, or the per-voxel footprint depth. A mod sets it because its `ZFudge*` values decide whether `Voxel` looks right |
+[GPU_MAP.md](GPU_MAP.md#settings) lists every key with its default and effect. What this design added, by stage:
+
+- Stage 1: `GpuVoxelLayerDepth` (`Ordered` is the exact mode the checks use). After stage 4: `GpuVoxelCloak`.
+- Stage 7: `GpuVoxelScale=0` takes the scale from the zoom and is the default.
+- The cost work: `GpuVoxelVisibleSets`, `GpuVoxelCull` (exact since "An exact cull"), `GpuBlitGrouping` and `GpuVoxelBatching`, all on by default and with the same picture.
+- `GpuVoxelSmooth` and `GpuVoxelSubpixel` are older keys with their own sections here and in [GPU_VOXELS.md](GPU_VOXELS.md).
+- Proposals we have not built, so the keys do not exist: `GpuVoxelSmoothTilt` (smooth tilt on a slope), and `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini` and per type in `artmd.ini` (`Row` or `Voxel`; a mod would set it because its `ZFudge*` values decide whether `Voxel` looks right).
 
 A pass picks its route like this:
 
