@@ -78,14 +78,14 @@ profile-guided build ran against the plain 64-bit build at 218 against 194 frame
 maps. Logic fell by 15 to 28% and drawing hardly changed ([PERFORMANCE.md](PERFORMANCE.md#build-variants)).
 Link-time optimisation alone gave 1 to 7% in the 32-bit build and is part of a profile-guided build.
 
-**Design.** The CMake options `OPENTS_LTO`, `OPENTS_PGO` and `OPENTS_PGO_DATA` exist
-([BUILDING.md](BUILDING.md#whole-program-and-profile-guided-builds)). What is missing is the release path:
+**Design.** The CMake options `OPENTS_LTO`, `OPENTS_PGO` and `OPENTS_PGO_DATA` exist, and `scripts/pgo_build.ps1` runs
+the instrumented build, the training and the optimised link ([BUILDING.md](BUILDING.md#whole-program-and-profile-guided-builds)).
+The six training scenes are in `tests/pgo` and `menu-layout-fit.txt`. What is missing is the release path:
 
-- A training script, `scripts/pgo_train.ps1`, that plays a fixed list of autotest scripts with the instrumented game
-  and lets each exit normally. The list: Unthinkable to frame 3,000 with `GpuVoxels` yes and no, the stock large
-  battle, the late-game benchmark (path searches), Gedo `coop_paradox` to frame 2,500, a start from the menus into a
-  stock skirmish, and one save and load. The link compiles functions the profile never saw for size, so the list
-  must cover start-up, loading and the menus as well as the battles.
+- A training list that matches the one we want: Unthinkable to frame 3,000 with `GpuVoxels` yes and no, the stock
+  large battle, the late-game benchmark (path searches), Gedo `coop_paradox` to frame 2,500, a start from the menus
+  into a stock skirmish, and one save and load. The link compiles functions the profile never saw for size, so the
+  list must cover start-up, loading and the menus as well as the battles. The script's scenes cover part of it.
 - The package script takes a switch that runs the three steps (instrumented build, training, optimised link) and
   packages the result.
 - The release check runs the dev check and regress on the profile-guided `Game.exe`, since that is the file players
