@@ -50,6 +50,10 @@ void LayerFade_Clear(void);
 // number that changes whenever the plane is given other values than the last call left in it.
 bool LayerFade_Fill(std::vector<unsigned short> & plane, int & width, int & height, Rect const & area, int & version);
 
+// True while a LayerFadeDrawScope holds the cells at the frozen light level: a draw that takes its lighting from a
+// render item then works the brightness out for LayerFade_Frozen_Ambient().
+bool LayerFade_Draws_Frozen(void);
+
 // Gives the cells the lighting of the frozen light level for as long as it lives, so that a draw into the tile
 // layer matches the picture already there. cells must hold every cell the draws read the lighting of, and stay
 // unchanged meanwhile. It does nothing when nothing is deferred. A redraw of the whole layer needs no match: it

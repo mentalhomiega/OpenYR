@@ -382,6 +382,8 @@ class OptionsClass {
 		bool GpuKeptFrames;
 		// The GPU map pass takes an object's draw from the pass before while the game frame and the object's draw key stand still.
 		bool GpuKeptDraws;
+		// The draws of the converted kinds of object read render items filled at the end of each game frame (docs/PERF_REWORKS.md, rework C).
+		bool RenderItems;
 		// Places a voxel object's picture on a whole pixel, so a turning object does not wobble by a pixel.
 		// Off places it as the original game does, with the fraction of the scene centre cut off (docs/GPU_VOXELS.md).
 		bool SteadyVoxelPlacement;

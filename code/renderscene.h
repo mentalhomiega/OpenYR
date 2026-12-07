@@ -1,0 +1,112 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include "coord.h"
+#include "point.h"
+
+#include <cstddef>
+#include <vector>
+
+class ConvertClass;
+class ObjectClass;
+class TerrainTypeClass;
+
+// The render scene (docs/PERF_REWORKS.md, rework C, stage 2). The scene holds one render item for each game object
+// of a converted kind, with every value the draws of that kind read. The game fills the items at the end of each
+// game frame, and the draws of a converted kind read the item and the object's type, never the object.
+
+// What every render item holds.
+struct RenderItem
+{
+	// Names the object the item was filled from. A draw compares the pointer and never follows it.
+	ObjectClass const * Owner = NULL;
+
+	// The object asked for a redraw since the fill before. The fill clears the object's own request.
+	bool IsToDisplay = false;
+};
+
+// What the draws of a terrain object read (TerrainClass::Fill_Render).
+struct TerrainRenderItem : RenderItem
+{
+	TerrainTypeClass const * Class = NULL;
+
+	// Where the picture is centred: on the map, and in map pixels with the type's YDrawFudge added.
+	Coord Place;
+	Point2D MapPixel;
+	int Height = 0;
+
+	// The frame of the type's shape file.
+	int Frame = 0;
+
+	// The drawer of the object's cell, and the brightness the cell gives this type.
+	ConvertClass * CellDrawer = NULL;
+	int Brightness = 0;
+	// The cell's light without the ambient light, and what the cell scales the sum by, for a draw at the light
+	// level a deferred fade keeps (layerfade.h).
+	int LightBase = 0;
+	int LightIntensity = 0;
+
+	bool IsAnimating = false;
+	// Down on the map and out of limbo.
+	bool IsPlaced = false;
+	bool IsActive = false;
+	// Under the player's fog; filled only for an animating object, the only kind the fog hides.
+	bool IsFogged = false;
+};
+
+// The items of one kind, in the order they were filled. An object keeps the place of its item in
+// ObjectClass::RenderItem.
+template <typename Item>
+class RenderItemList
+{
+	public:
+		void Clear(void) {Items.clear();}
+		std::size_t Count(void) const {return(Items.size());}
+
+		// Adds the item of the object; the caller fills it.
+		Item & Add(ObjectClass & object);
+
+		// The item filled from the object, or NULL when the object has had no fill since the list was cleared.
+		Item const * Find(ObjectClass const & object) const;
+
+	private:
+		std::vector<Item> Items;
+};
+
+struct RenderScene
+{
+	RenderItemList<TerrainRenderItem> Terrain;
+};
+
+// True while the scene is filled: with [Video] RenderItems=yes or while the render item check is on, outside the
+// map editor.
+bool RenderScene_Is_Used(void);
+
+// True while the draws of the converted kinds read their items.
+bool RenderScene_Draws_Items(void);
+
+// Fills the scene from the game objects. Call at the end of a game frame, after the frame's orders have run.
+void RenderScene_Fill(void);
+
+// Call before the game objects change outside RenderScene_Fill's game frame, as a load does, and when a game
+// frame starts: a draw that comes before the next fill then fills the scene first.
+void RenderScene_Invalidate(void);
+
+// Call before a draw of the map view, outside the draw purity scope: fills the scene when it is not the one the
+// last game frame left.
+void RenderScene_Prepare_Draw(void);
+
+// The item of a terrain object, or NULL while the scene is not used or holds no item for it; the caller then draws
+// from the object.
+TerrainRenderItem const * RenderScene_Terrain(ObjectClass const & object);
+
+// Logs a RENDER_SCENE line: the fills made so far, the time they took and the terrain items of the last one.
+void RenderScene_Log(void);

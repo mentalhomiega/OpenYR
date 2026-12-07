@@ -56,6 +56,8 @@
 #include "emissive_surface.h"
 #include "linetrail.h"
 #include "radbeam.h"
+#include "rendercheck.h"
+#include "renderscene.h"
 #include "fog.h"
 #include "font.h"
 #include "foot.h"
@@ -3282,6 +3284,45 @@ void Tactical::Update_Visible_Cells(void)
 }
 
 
+static bool Fog_Hides(bool fogged)
+{
+	return(MainWindow && !Debug_Map && fogged);
+}
+
+
+// A terrain object's turn in the object pass as Tactical::Draw_Objects takes it from the object: only an
+// animating one is drawn there, and the fog hides it.
+static void Render_Animating_Terrain(TerrainClass const & terrain, bool forced)
+{
+	if (terrain.Is_Animating() && !Fog_Hides(Map.Is_Fogged(terrain.PositionCoord))) {
+		terrain.Render(TacticalRect, forced, false);
+	}
+}
+
+
+// The same turn taken from the render item.
+static void Render_Animating_Terrain_Item(TerrainRenderItem const & item, bool forced)
+{
+	if (item.IsAnimating && !Fog_Hides(item.IsFogged)) {
+		TerrainClass::Render_Item(item, TacticalRect, forced);
+	}
+}
+
+
+// The same step of a draw pass taken from the terrain object's render item and from the object, for the render
+// item check.
+template <typename FromObject, typename FromItem>
+static void Check_Terrain_Draw(char const * pass, TerrainClass const & terrain, TerrainRenderItem const & item, FromObject && from_object, FromItem && from_item)
+{
+	RenderCheck_Compare(pass, terrain, item, from_object, from_item, [&] {
+		TerrainRenderItem fresh;
+		fresh.IsToDisplay = terrain.IsToDisplay;
+		terrain.Fill_Render(fresh);
+		return(fresh);
+	});
+}
+
+
 /// <summary>
 /// Renders every object in each display layer (and, after the ground layer, the overlay sprites
 /// of placed buildings). Each object kind takes a slightly different path: buildings and static
@@ -3309,7 +3350,18 @@ void Tactical::Draw_Objects(bool forced)
 				Perf_Count(PERF_COUNT_OBJECTS);
 			}
 
-			if (rtti == RTTI_BUILDING || (rtti == RTTI_TERRAIN && !((TerrainClass *)obj)->Is_Animating())) {
+			// A terrain object with a render item is drawn from the item (docs/PERF_REWORKS.md, rework C).
+			TerrainRenderItem const * const terrain_item = rtti == RTTI_TERRAIN ? RenderScene_Terrain(*obj) : NULL;
+			if (terrain_item != NULL) {
+				TerrainClass const & terrain = *(TerrainClass *)obj;
+				Check_Terrain_Draw("object pass", terrain, *terrain_item,
+					[&] {Render_Animating_Terrain(terrain, forced);},
+					[&](TerrainRenderItem const & item) {Render_Animating_Terrain_Item(item, forced);});
+			}
+			bool const from_item = terrain_item != NULL && RenderScene_Draws_Items();
+			bool const animating_terrain = rtti == RTTI_TERRAIN && (from_item ? terrain_item->IsAnimating : ((TerrainClass *)obj)->Is_Animating());
+
+			if (rtti == RTTI_BUILDING || (rtti == RTTI_TERRAIN && !animating_terrain)) {
 
 				/*
 				 * Buildings and terrain that is standing still get their pre-render hook here.
@@ -3319,8 +3371,11 @@ void Tactical::Draw_Objects(bool forced)
 				 */
 				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
 				Point2D pixel;
-				if (TacticalMap->Coord_To_Pixel(obj->Center_Coord(), pixel)) {
-					obj->Draw_Pre_Render(pixel, TacticalRect);
+				if (TacticalMap->Coord_To_Pixel(from_item ? terrain_item->Place : obj->Center_Coord(), pixel)) {
+					// A terrain object has neither hook; its entry keeps the draw key counts of the post-render pass.
+					if (!from_item) {
+						obj->Draw_Pre_Render(pixel, TacticalRect);
+					}
 					post_render.emplace_back(obj, pixel);
 				}
 				if (rtti == RTTI_BUILDING) {
@@ -3334,12 +3389,16 @@ void Tactical::Draw_Objects(bool forced)
 				 * cached and must render here. Under the fog it stays hidden -- the fog
 				 * layer shows it as the player last saw it.
 				 */
-				if (MainWindow && !Debug_Map && Map.Is_Fogged(obj->PositionCoord)) {
+				if (Fog_Hides(from_item ? terrain_item->IsFogged : Map.Is_Fogged(obj->PositionCoord))) {
 					continue;
 				}
 				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
 				if (!scope.Kept()) {
-					obj->Render(TacticalRect, forced, false);
+					if (from_item) {
+						Render_Animating_Terrain_Item(*terrain_item, forced);
+					} else {
+						obj->Render(TacticalRect, forced, false);
+					}
 				}
 			}
 			else if (rtti == RTTI_ANIM) {
@@ -3438,15 +3497,36 @@ void Tactical::Draw_Objects(bool forced)
 void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect)
 {
 	Rect inter = Intersect(area, cliprect);
-	for (int i = DisplayClass::Layer[LAYER_GROUND].Count() - 1; i >= 0; i--) {
-		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
-		if (obj->RTTI == RTTI_TERRAIN && !obj->Is_Inactive() && !((TerrainClass*)obj)->Is_Animating()) {
+	auto const from_object = [&](ObjectClass * obj) {
+		if (!obj->Is_Inactive() && !((TerrainClass*)obj)->Is_Animating()) {
 			Rect render = obj->Get_Render_Rect() + Point2D(TacticalRect.X, TacticalRect.Y);
 			if (render.Is_Overlapping(inter)) {
 				Rect clip = cliprect;
 				obj->Render(clip, forced, false);
 				obj->IsToDisplay = false;
 			}
+		}
+	};
+	auto const from_item = [&](TerrainRenderItem const & item) {
+		if (item.IsActive && !item.IsAnimating && (TerrainClass::Item_Render_Rect(item) + TacticalRect.Top_Left()).Is_Overlapping(inter)) {
+			Rect clip = cliprect;
+			TerrainClass::Render_Item(item, clip, forced);
+		}
+	};
+
+	for (int i = DisplayClass::Layer[LAYER_GROUND].Count() - 1; i >= 0; i--) {
+		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
+		if (obj->RTTI != RTTI_TERRAIN) {
+			continue;
+		}
+		TerrainRenderItem const * const item = RenderScene_Terrain(*obj);
+		if (item != NULL) {
+			Check_Terrain_Draw("tile layer", *(TerrainClass *)obj, *item, [&] {from_object(obj);}, from_item);
+		}
+		if (item != NULL && RenderScene_Draws_Items()) {
+			from_item(*item);
+		} else {
+			from_object(obj);
 		}
 	}
 }

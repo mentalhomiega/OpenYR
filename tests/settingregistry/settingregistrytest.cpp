@@ -267,6 +267,7 @@ struct Old_Gpu
 	bool GpuVoxelBatching = true;
 	bool GpuKeptFrames = true;
 	bool GpuKeptDraws = true;
+	bool RenderItems = true;
 	bool SteadyVoxelPlacement = true;
 	bool ShadowStacking = true;
 	bool StockArtFixes = true;
@@ -304,6 +305,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GpuVoxelBatching = ini.Get_Bool("Video", "GpuVoxelBatching", old.GpuVoxelBatching);
 	old.GpuKeptFrames = ini.Get_Bool("Video", "GpuKeptFrames", old.GpuKeptFrames);
 	old.GpuKeptDraws = ini.Get_Bool("Video", "GpuKeptDraws", old.GpuKeptDraws);
+	old.RenderItems = ini.Get_Bool("Video", "RenderItems", old.RenderItems);
 	old.SteadyVoxelPlacement = ini.Get_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	old.ShadowStacking = ini.Get_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	old.StockArtFixes = ini.Get_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -341,6 +343,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Video", "GpuVoxelBatching", old.GpuVoxelBatching);
 	ini.Put_Bool("Video", "GpuKeptFrames", old.GpuKeptFrames);
 	ini.Put_Bool("Video", "GpuKeptDraws", old.GpuKeptDraws);
+	ini.Put_Bool("Video", "RenderItems", old.RenderItems);
 	ini.Put_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	ini.Put_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	ini.Put_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -415,7 +418,7 @@ void Test_Real_Table(void)
 	}
 
 	std::vector<std::string> const old_order = {
-		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
+		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "ClassicGameSpeeds",
 		"SoundMix", "DuckEffects",
 	};

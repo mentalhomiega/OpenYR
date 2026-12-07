@@ -61,6 +61,8 @@
 #include "diskfile.h"
 #include "autosave.h"
 #include "drawpure.h"
+#include "rendercheck.h"
+#include "renderscene.h"
 #include "lcwstraw.h"
 #include "xstraw.h"
 #include "builtype.h"
@@ -3684,6 +3686,7 @@ static void Crush_Check_Step(StepType const & step)
 //   gpureplay records each object pass of the map view and logs how far a replay of the record is from it.
 //   gpucheck draws each object pass of the map view on the GPU too and logs how far it is from the map view.
 //   drawkeycheck compares each object's draw in a recorded pass with its draw in the pass before; switching it off logs the counts.
+//   renderitemcheck draws each object of a converted kind from the object and from its render item with nothing drawn, and compares the two; switching it off logs how many differed.
 //   drawprobe counts the call stacks that lock the map view in its foreground pass; switching it off logs them.
 static void Draw_Check_Step(StepType const & step, void (*setter)(bool))
 {
@@ -10186,6 +10189,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"drawpurecheck", Drawpurecheck_Step},
+		{"renderitemcheck", [](StepType const & step) {Draw_Check_Step(step, RenderCheck_Set);}},
+		{"renderscene", [](StepType const &) {RenderScene_Log();}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},

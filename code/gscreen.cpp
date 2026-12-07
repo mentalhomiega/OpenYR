@@ -69,6 +69,7 @@
 #include "cctooltip.h"
 #include "dialog.h"
 #include "drawpure.h"
+#include "renderscene.h"
 #include "gadget.h"
 #include "globals.h"
 #include "hud.h"
@@ -696,6 +697,7 @@ static void Draw_Replay_Label(Surface & surface)
 void GScreenClass::Render(void)
 {
 	BStart(BENCH_GSCREEN_RENDER);
+	RenderScene_Prepare_Draw();
 	DrawPureScope pure_scope;
 	PerfDrawSample draw_sample;
 	PerfScope draw_scope(PERF_DRAW_TOTAL);
