@@ -202,6 +202,15 @@ static void Load_Memory(void)
 }
 
 
+/// The state with the person's own rows in place of a co-op map's seats, for what the settings file keeps.
+static UISkirmishState Own_State(UISkirmishState const & state)
+{
+	UISkirmishState own = state;
+	own.Slots = state.OwnSlots;
+	return(own);
+}
+
+
 /// <summary>
 /// Records the lobby's setup as the remembered one and writes it to the settings file. The map is
 /// the session's file name, which the lobby's own map choice sets.
@@ -223,10 +232,12 @@ static void Remember_Preferences(UISkirmishState const & state)
 
 	// Written to the settings file by the Session.Write_MultiPlayer_Settings call that follows.
 	ConfigINI.Put_String(SKIRMISH_SECTION, "Map", Memory.Map.c_str());
+	// A co-op map's seats are its own; the settings keep the rows the person set up.
+	UISkirmishState const & own = state.OwnKept ? Own_State(state) : state;
 	for (int row = 0; row < (int)state.Slots.size(); row++) {
 		char key[16];
 		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
-		Memory.Slots[row] = UI_Skirmish_Slot_Text(state, row);
+		Memory.Slots[row] = UI_Skirmish_Slot_Text(own, row);
 		ConfigINI.Put_String(SKIRMISH_SECTION, key, Memory.Slots[row].c_str());
 	}
 	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
@@ -277,7 +288,7 @@ static void Seat_Players(UISkirmishState const & state)
 			std::vector<int> sides;
 			std::vector<int> weights;
 			for (UISkirmishOption const & option : state.Sides) {
-				if (option.Value >= 0) {
+				if (option.Value >= 0 && !option.Disabled) {
 					sides.push_back(option.Value);
 					weights.push_back(option.Value < HouseTypes.Count() ? HouseTypes[option.Value]->RandomSelectionWeight : 1);
 				}
@@ -429,6 +440,126 @@ static void Move_To_Mode_Map(UISkirmishState & state, int mode)
 }
 
 
+/// Logs the seats once for each distinct layout, so an autotest can check what the rows showed.
+static void Log_Layout(UISkirmishState const & state)
+{
+	std::string text = state.Layout.Describe() + " map " + Session.ScenarioFileName;
+	for (int row = 0; row < state.Rows && row < (int)state.Slots.size(); row++) {
+		UISkirmishSlot const & slot = state.Slots[row];
+		text += "|row " + std::to_string(row) + " " + UI_Skirmish_Slot_Text(state, row) + (slot.Locked ? " locked" : "");
+	}
+	static std::string logged;
+	if (text != logged) {
+		logged = text;
+		for (std::string_view line : Split_Views(text, '|')) {
+			DebugString("AUTOTEST lobby layout %.*s\n", (int)line.size(), line.data());
+		}
+	}
+}
+
+
+/// The row kind a computer seat of the given handicap plays at: handicap 0 is the hardest.
+static int Seat_Kind(int handicap)
+{
+	return(handicap < 0 ? UI_SKIRMISH_SLOT_MEDIUM : UI_SKIRMISH_SLOT_EASY + (DIFF_HARD - handicap));
+}
+
+
+/// Puts the person's row inside what a co-op map allows: a country and color it bars give way to the first it allows, the
+/// team is the shared one, and a start a computer seat holds is left to the game.
+static void Seat_Co_Op_Person(UISkirmishState & state, LobbyLayoutType const & layout)
+{
+	UISkirmishSlot & person = state.Slots[0];
+	person.Team = 1;
+	person.Custom = 0;
+	if (!Index_In_Range(person.Side, state.Sides.size()) || state.Sides[person.Side].Disabled) {
+		auto const allowed = std::find_if(state.Sides.begin(), state.Sides.end(),
+			[](UISkirmishOption const & side) { return(side.Value >= 0 && !side.Disabled); });
+		person.Side = allowed != state.Sides.end() ? (int)(allowed - state.Sides.begin()) : 0;
+	}
+	for (int color = 0; !layout.Color_Allowed(person.Color) && color < (int)state.Colors.size(); color++) {
+		person.Color = layout.Color_Allowed(color) ? color : person.Color;
+	}
+	if (person.Start > 0 && state.Starts[person.Start].Disabled) {
+		person.Start = 0;
+	}
+}
+
+
+/// Lays a co-op or challenge map's seats over the rows: the person on team 1, one locked computer row for each of the
+/// map's computer seats with the country, color and start it names, and the rows left over closed.
+static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & layout)
+{
+	Seat_Co_Op_Person(state, layout);
+
+	for (int row = 1; row < UI_SKIRMISH_MAX_SLOTS; row++) {
+		UISkirmishSlot slot;
+		slot.Locked = true;
+		slot.Kind = UI_SKIRMISH_SLOT_CLOSED;
+		slot.Note = "Closed by the map";
+		slot.Color = row;
+
+		if (row - 1 < (int)layout.Enemies.size()) {
+			LobbyEnemyType const & enemy = layout.Enemies[row - 1];
+			slot.Kind = Seat_Kind(layout.Difficulty);
+			slot.Side = std::max(0, UI_Skirmish_Option_Index(state.Sides, enemy.Side));
+			slot.Color = enemy.Color;
+			slot.Start = std::max(0, UI_Skirmish_Option_Index(state.Starts, enemy.Start + 1));
+			slot.Team = layout.EnemiesAllied ? 2 : 0;
+			slot.Note = "Set by the map";
+		}
+		state.Slots[row] = slot;
+	}
+}
+
+
+/// <summary>
+/// Brings the player rows in line with what the chosen mode and map fix, as a CnCNet client's lobby does. A co-op or
+/// challenge map seats its computer players itself and puts the people on one team, with only the countries and colors
+/// it allows; a mode can also take the team and start choices away. The person's own rows are kept for the next mode.
+/// </summary>
+static void Apply_Layout(UISkirmishState & state)
+{
+	int const mode = Declared_Mode(state);
+	LobbyLayoutType const layout = mode >= 0 ? Mod_Lobby().Layout(mode, Session.ScenarioFileName) : LobbyLayoutType();
+	state.Layout = layout;
+	state.TeamsLocked = layout.Coop || layout.NoTeams;
+	state.StartsLocked = layout.RandomStarts;
+
+	for (UISkirmishOption & side : state.Sides) {
+		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
+	}
+	for (std::size_t start = 1; start < state.Starts.size(); start++) {
+		state.Starts[start].Disabled = layout.Coop && layout.Start_Reserved(state.Starts[start].Value - 1);
+	}
+
+	state.Slots.resize(UI_SKIRMISH_MAX_SLOTS);
+	if (layout.Coop && !state.OwnKept) {
+		state.OwnSlots = state.Slots;
+		state.OwnKept = true;
+	} else if (!layout.Coop && state.OwnKept) {
+		state.Slots = state.OwnSlots;
+		state.OwnKept = false;
+	}
+
+	if (layout.Coop) {
+		Seat_Co_Op_Rows(state, layout);
+	}
+	for (UISkirmishSlot & slot : state.Slots) {
+		if (!layout.Coop) {
+			slot.Locked = false;
+			slot.Note.clear();
+		}
+		slot.Team = layout.NoTeams ? 0 : slot.Team;
+		slot.Start = layout.RandomStarts ? 0 : slot.Start;
+	}
+
+	if (AutoTest_Active()) {
+		Log_Layout(state);
+	}
+}
+
+
 /// <summary>
 /// Builds the declared game options as rows from the choice and the map: a value the mode or the map sets is
 /// locked, and its note and tip name who set it. Hidden options keep their values in the choice but have no row.
@@ -447,6 +578,7 @@ static void Settle_Lobby(UISkirmishState & state, bool mode_changed)
 
 	int const locked = UI_Lobby_Build_Rows(lobby, state.Lobby, Session.ScenarioFileName, UI_SKIRMISH_LOBBY_KEY, false, state.LobbyRows);
 	state.ModeTip = UI_Lobby_Mode_Tip(lobby, locked);
+	Apply_Layout(state);
 	// The lobby settles again on every redraw's change event; the log lists each distinct result once.
 	static std::string logged;
 	std::string const now = lobby.Modes[mode].Name + "|" + Session.ScenarioFileName + "|" + std::to_string(locked);
@@ -686,6 +818,7 @@ void UI_Skirmish_State(UISkirmishState & state)
 	Restore_Remembered_Options(state);
 	Fill_Lobby(state);
 	Fill_Slots(state);
+	Apply_Layout(state);
 
 	Clear_Vector(&Session.Players);
 	Clear_Vector(&Session.Computers);

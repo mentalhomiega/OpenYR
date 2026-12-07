@@ -89,6 +89,11 @@ struct UISkirmishSlot
 	int Start = 0;
 	int Team = 0;
 
+	/// A mode or a map fixes the row (a co-op map's computer seat, or a seat it closes); none of its choices can change.
+	bool Locked = false;
+	/// Who fixes the row, for its tip; empty when none does.
+	std::string Note;
+
 	/// Does the map hold the row, and does it hold somebody who plays? The presenter keeps these,
 	/// the swatch and the color name in step.
 	bool Shown = false;
@@ -152,6 +157,15 @@ struct UISkirmishState
 	LobbyChoiceType Lobby;
 	std::vector<UISettingRow> LobbyRows;
 
+	/// The seats the chosen mode and map fix (a co-op or challenge map's computer seats, the countries and colors the
+	/// people may take, locked teams and starts). Coop is false, and the rest empty, when none are fixed.
+	LobbyLayoutType Layout;
+	/// The person's own rows, kept while a co-op layout holds the list, so a later mode gets them back.
+	std::vector<UISkirmishSlot> OwnSlots;
+	bool OwnKept = false;
+	bool TeamsLocked = false;
+	bool StartsLocked = false;
+
 	int Computer_Count(void) const;
 	bool Is_Active(int row) const;
 };
@@ -186,6 +200,9 @@ std::unique_ptr<UIViewClass> UI_Skirmish_View(UISkirmishPresenterClass & present
 void UI_Skirmish_State(UISkirmishState & state);
 
 bool UI_Skirmish_Dialog(void);
+
+/// The position of the first option holding the value, or -1.
+int UI_Skirmish_Option_Index(std::vector<UISkirmishOption> const & options, int value);
 
 std::string UI_Skirmish_Slot_Text(UISkirmishState const & state, int row);
 void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const & text);

@@ -480,6 +480,7 @@ a default and returns it when the section or entry is missing.
 | `UI_Rml_Show_Selection(document, id, seen)` | `ui/rml/rmlsettingrows.h` | Keeps a drop-down's shown text with its chosen option after the presenter moved the option. |
 | `UI_Lobby_Mode_Label`, `UI_Lobby_Mode_Tip`, `UI_Net_Fill_Lobby` | `ui/uilobbyrows.h`, `ui/screens/netlobby/uinetlobby.h` | A mode list with its unplayable modes disabled and the line under it, shared by the CnCNet room and the LAN lobby. |
 | `Lobby_Map_Name`, `Mod_Lobby_Map_Name` | `lobbymodes.h`, `modlobby.h` | The one format a lobby shows a map's name in. |
+| `LobbyDeclarationsClass::Layout(mode, file)`, `LobbyLayoutType`, `Mod_Lobby_Session_Layout()` | `lobbymodes.h`, `modlobby.h` | The seats a mode and a co-op or challenge map fix (computer seats, barred countries and colors, locked teams and starts). The skirmish and LAN lobbies and the house assignment read it (LOBBY_MODES.md). |
 | `UI_Lobby_Build_Rows`, `UI_Lobby_Take_Rows`, `UI_Lobby_Locked_Tip` | `ui/uilobbyrows.h` | A mod's declared lobby options as setting rows, for the skirmish lobby and the CnCNet room ([LOBBY_MODES.md](LOBBY_MODES.md)). |
 | `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |

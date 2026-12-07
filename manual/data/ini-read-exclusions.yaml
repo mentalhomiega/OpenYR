@@ -249,7 +249,7 @@ site_exclusions:
 
   - path: code/mods.cpp
     function: Read_Manifest
-    keys: [Name, Description, CustomMapModes, LegacyMapCode]
+    keys: [Name, Description, CustomMapModes, LegacyMapCode, CoopEnemiesAllied]
     classification: excluded
     reason: Each is a setting of a mod folder's own mod.ini, documented as that format rather than as game data.
 

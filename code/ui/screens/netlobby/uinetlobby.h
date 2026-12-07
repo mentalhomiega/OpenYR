@@ -170,6 +170,8 @@ struct UINetLobbyState
 	int AIPlayers = 0;
 	int AIPlayersMax = 7;
 	int AILevel = 0;
+	/// A co-op or challenge map fixes the computer players and their level, so the host cannot change them.
+	bool AILocked = false;
 	int UnitCount = 0;
 	int UnitCountMin = 0;
 	int UnitCountMax = 0;

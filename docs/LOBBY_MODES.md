@@ -128,10 +128,43 @@ declaration gives the map, else the map's own name, else its file name read as w
 `(2) ` is dropped, since the map picker shows the count in its own column. A name in a script the interface font cannot
 draw gives way to the next source. Files are not renamed.
 
+## Co-op and challenge seats
+
+A map the declarations mark `IsCoopMission=true` and offer in the chosen mode fixes the seats, as the client's lobby
+does. We read these keys of the map's section:
+
+| Key | What it fixes |
+| --- | --- |
+| `EnemyHouse0`, `EnemyHouse1`, ... | One computer seat each, `country,color,start`: the country and color as the client numbers them (the same numbers the launch file uses), and the map's start waypoint counted from 0. The list ends at the first number the map lacks. |
+| `DisallowedPlayerSides` | The countries a person may not take. Random is barred with them, since it could land on one. |
+| `DisallowedPlayerColors` | The colors a person may not take. The free color picker is off on such a map. |
+
+and these keys of the mode's section: `CoopDifficultyLevel` (the computer seats' handicap: 0 is the hardest, 2 the easiest),
+`ForceNoTeams` and `ForceRandomStartLocations`. A mode's own locks hold on any map; the rest hold on a co-op map.
+
+The lobbies then show:
+
+- The skirmish lobby's first row is the person, on team 1, with the countries and colors the map allows, and no start a
+  computer seat holds. One locked row follows for each computer seat, with the level, country, color, start and team 2 the
+  map names, and the rows after them are closed. Each locked row says "Set by the map" in its tip. The person's own rows
+  come back when a mode or map with no fixed seats is chosen, and the settings file keeps those, not the map's.
+- The LAN lobby lists the computer seats after the people as rows the map sets, locks the AI players and AI level at the
+  map's, and greys the countries the map bars. The host moves a player who holds a barred country or color to the first
+  one allowed. When the match starts, every machine seats the computer players the map names, with those handicaps and
+  starts, and puts all the people on one team and the computer players on another when the houses are made.
+- A mode with `ForceNoTeams` shows every team as None and locks the team column; `ForceRandomStartLocations` does the
+  same for the start column.
+
+A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team instead of one team of allies.
+
+The Gedo Edition's "Co-Op MO2Easy" and "Co-Op MO2Hard" write `HHumanPlayersOnly` in their sections; the client reads
+nothing from that key, so we do not either, and those modes leave the AI slider where the seats put it.
+
+The built-in CnCNet room does not arrange co-op seats yet.
+
 ## Not done yet
 
-- Co-op and challenge rules: the map's co-op houses, human-only seats, `CoopDifficultyLevel`, `MinPlayersOverride`,
-  `EnforceMaxPlayers`, `ForceNoTeams` and `ForceRandomStartLocations`. A co-op mode's overlays apply when a launch file
-  names it, but the seats are not arranged as the client arranges them.
+- `MinPlayersOverride` and `EnforceMaxPlayers`, which limit how many people a room takes.
+- The built-in CnCNet room's co-op seats.
 - Randomized map code (`RandomizedMapCodeIniNames`), `MultiplayerGlobalCode.ini`, the difficulty drop-down's overlays,
   and options that disable sides (`DisallowedSideIndices`).

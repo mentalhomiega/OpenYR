@@ -42,6 +42,10 @@ int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode);
 // How many maps on hand the mode offers.
 int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode);
 
+// The seats the session's lobby choice fixes on the map being played, for a network match: not Coop when the choice or
+// the map fixes none.
+LobbyLayoutType Mod_Lobby_Session_Layout(void);
+
 // Applies the overlays of the session's lobby choice over the scenario being read, in the client's order. Only a
 // skirmish or a match a launch file started has a choice; any other game, and a game with no choice, is left alone.
 void Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map);

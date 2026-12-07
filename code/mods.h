@@ -56,6 +56,8 @@ class ModClass
 		// [Lobby] LegacyMapCode=: whether a mode whose own map code file is missing uses the file its section's
 		// CustomIniPath names. On by default.
 		bool LobbyLegacyMapCode = true;
+		// [Lobby] CoopEnemiesAllied=: whether the computer seats a co-op or challenge map fixes are allies of each other.
+		bool LobbyCoopEnemiesAllied = true;
 
 		std::string const & Overlay(ModOverlayType type) const;
 };

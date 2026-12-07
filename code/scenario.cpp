@@ -2735,6 +2735,30 @@ static NodeNameType * Seated_Node(int seat)
 }
 
 
+/// <summary>
+/// Makes the playing houses of one kind allies of each other: the people, the computer players, or both.
+/// </summary>
+static void Ally_Players_By_Kind(bool humans, bool computers)
+{
+	for (int first = 0; first < Houses.Count(); first++) {
+		HouseClass * housep = Houses[first];
+		if (housep->IsObserver || housep->Class->IsMultiplayPassive) {
+			continue;
+		}
+		for (int second = first + 1; second < Houses.Count(); second++) {
+			HouseClass * other = Houses[second];
+			if (other->IsObserver || other->Class->IsMultiplayPassive || housep->Is_Human_Player() != other->Is_Human_Player()) {
+				continue;
+			}
+			if (housep->Is_Human_Player() ? humans : computers) {
+				housep->Make_Ally(other);
+				other->Make_Ally(housep);
+			}
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * Assign_Houses -- Assigns multiplayer houses to various players                              *
  *                                                                                             *
@@ -2968,19 +2992,15 @@ void Assign_Houses(void)
 	 * (gamemd's AllyTeams for that mode, slot 34 at 0x5C3220).
 	 */
 	if (MPMode_Is_Cooperative()) {
-		for (int first = 0; first < Houses.Count(); first++) {
-			HouseClass * housep = Houses[first];
-			if (housep->IsObserver || housep->Class->IsMultiplayPassive) {
-				continue;
-			}
-			for (int second = first + 1; second < Houses.Count(); second++) {
-				HouseClass * other = Houses[second];
-				if (!other->IsObserver && !other->Class->IsMultiplayPassive && housep->Is_Human_Player() == other->Is_Human_Player()) {
-					housep->Make_Ally(other);
-					other->Make_Ally(housep);
-				}
-			}
-		}
+		Ally_Players_By_Kind(true, true);
+	}
+
+	// A co-op or challenge map of a mod's lobby seats the people as one team, and its computer seats as another unless
+	// the mod says each plays alone.
+	LobbyLayoutType const layout = Mod_Lobby_Session_Layout();
+	if (layout.Coop) {
+		Ally_Players_By_Kind(true, layout.EnemiesAllied);
+		Scen->TeamsPresent = true;
 	}
 
 	for (char const * name : {"Neutral", "Special"}) {

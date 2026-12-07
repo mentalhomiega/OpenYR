@@ -16,6 +16,7 @@
 #include "lobbycolor.h"
 #include "conquer.h"
 #include "data.h"
+#include "diff.hh"
 #include "globals.h"
 #include "houstype.h"
 #include "ipxmgr.h"
@@ -30,6 +31,7 @@
 #include "ui/uilobbyrows.h"
 #include "rules.h"
 #include "session.h"
+#include "strutil.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/screens/netlobby/uinetlobby.h"
@@ -41,6 +43,8 @@
 
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <string_view>
 #include <utility>
 
 
@@ -55,6 +59,60 @@ static UINetLobbyKind Kind_Of(Net2LobbyPhaseType phase)
 		case NET2_LOBBY_HOST: return(UI_NET_LOBBY_HOST);
 		case NET2_LOBBY_GUEST: return(UI_NET_LOBBY_GUEST);
 		default: return(UI_NET_LOBBY_NONE);
+	}
+}
+
+
+/// <summary>
+/// Gives a player row the picture and the name of the country's side.
+/// </summary>
+static void Show_House(UINetPlayerRow & row, int country)
+{
+	SideType side = (country >= HOUSE_FIRST && country < HouseTypes.Count()) ? HouseTypes[country]->Side : SIDE_NONE;
+	if (side == SIDE_GDI) {
+		row.House = "gdii.pcx";
+		row.Hint = Fetch_String(TXT_GDI);
+	} else {
+		row.House = "nodi.pcx";
+		row.Hint = (side == SIDE_NOD || side == SIDE_NONE) ? Fetch_String(TXT_NOD) : (char const *)HouseTypes[country]->GivenName;
+	}
+}
+
+
+/// <summary>
+/// Lists the computer players a co-op or challenge map seats after the people, as locked rows: the level, the country
+/// and the color are the map's, and the note says which start each holds.
+/// </summary>
+static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & layout)
+{
+	if (!AutoTest_Active()) {
+		return;
+	}
+	std::string text = layout.Describe() + " map " + Session.ScenarioFileName + " ai " + std::to_string(state.AIPlayers);
+	for (UINetPlayerRow const & row : state.Players) {
+		text += "|row " + row.Name + " color " + row.Color + " " + row.Hint + (row.Note.empty() ? "" : " " + row.Note);
+	}
+	static std::string logged;
+	if (text != logged) {
+		logged = text;
+		for (std::string_view line : Split_Views(text, '|')) {
+			DebugString("AUTOTEST lan layout %.*s\n", (int)line.size(), line.data());
+		}
+	}
+}
+
+
+static void Show_Layout_Computers(UINetLobbyState & state, LobbyLayoutType const & layout)
+{
+	for (LobbyEnemyType const & enemy : layout.Enemies) {
+		UINetPlayerRow row;
+		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
+		row.Name = Computer_Difficulty_Name(level);
+		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
+		Show_House(row, enemy.Side);
+		row.Note = "Set by the map, start " + std::to_string(enemy.Start + 1);
+		row.Kickable = false;
+		state.Players.push_back(row);
 	}
 }
 
@@ -231,15 +289,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			row.Name = who->Name;
 			row.Color = Player_Color_Is_Custom(who->Player.CustomColor) ? UI_Color_CSS(Player_Color_Preview(who->Player.CustomColor)) : UI_Color_Text(Lobby_Color_Ref(who->Player.Color));
 
-			int country = who->Player.House;
-			SideType side = (country >= HOUSE_FIRST && country < HouseTypes.Count()) ? HouseTypes[country]->Side : SIDE_NONE;
-			if (side == SIDE_GDI) {
-				row.House = "gdii.pcx";
-				row.Hint = Fetch_String(TXT_GDI);
-			} else {
-				row.House = "nodi.pcx";
-				row.Hint = (side == SIDE_NOD || side == SIDE_NONE) ? Fetch_String(TXT_NOD) : (char const *)HouseTypes[country]->GivenName;
-			}
+			Show_House(row, who->Player.House);
 
 			if (std::strcmp(who->Name, Session.GameName) == 0) {
 				who->Player.Status = 1;
@@ -250,6 +300,16 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 			state.Players.push_back(row);
 		}
+	}
+
+	LobbyLayoutType layout;
+	bool const in_room = Lan_Lobby_Offered() && (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST);
+	if (in_room) {
+		if (state.Host && Lan_Lobby_Settle_Seats()) {
+			PumpGameopts(1, 0);
+		}
+		layout = Lan_Lobby_Layout(state.Host);
+		Show_Layout_Computers(state, layout);
 	}
 
 	state.Chat.clear();
@@ -263,6 +323,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.Sides.clear();
 	state.Side = 0;
 	UI_Fill_Multiplay_Sides(state.Sides, Session.House, &state.Side);
+	for (UINetOption & side : state.Sides) {
+		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
+	}
 
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Color = (Session.ColorIdx >= 0 && Session.ColorIdx < (int)state.Colors.size()) ? Session.ColorIdx : 0;
@@ -296,6 +359,12 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		state.StartNote = state.Host ? std::string() : Lan_Lobby_Guest_Problem();
 	}
 	UI_Net_Fill_Options(state, humans_only ? 0 : 6, UI_NET_MIN_MONEY);
+	state.AILocked = layout.Coop;
+	if (layout.Coop) {
+		state.AIPlayersMax = (int)layout.Enemies.size();
+		state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
+		Log_Layout(state, layout);
+	}
 
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
 		&& Lan_Lobby_Guest_Problem().empty();
@@ -324,7 +393,7 @@ void UINetLobbyEngineServiceClass::Say(char const * text)
 void UINetLobbyEngineServiceClass::Set_Side(int index)
 {
 	int country = Net2Country_At(index);
-	if (country < 0) {
+	if (country < 0 || !Lan_Lobby_Layout(Net2LobbyPhase == NET2_LOBBY_HOST).Side_Allowed(country)) {
 		return;
 	}
 
