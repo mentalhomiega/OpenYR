@@ -61,3 +61,7 @@ manual/data/.manual-generate-*/
 # Owner-local documents (untracked adjudication material)
 /docs/local/
 !tests/mapinfo/sample.map
+
+# Profile-guided optimisation data (scripts/pgo_build.ps1)
+*.pgd
+*.pgc

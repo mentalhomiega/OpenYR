@@ -1,0 +1,4 @@
+; PGO training scene: a Mental Omega skirmish on XMP08T2 against three computer players, which build and fight with
+; no input from us. Played by scripts/pgo_build.ps1 (not by the regress). The run stops at frame 4,000.
+1 detaillog 0
+4000 quit

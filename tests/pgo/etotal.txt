@@ -1,0 +1,6 @@
+; PGO training scene: Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the intro with no input, at the furthest zoom a
+; player reaches. Played by scripts/pgo_build.ps1 (not by the regress). The run stops at frame 3,000.
+1 detaillog 0
+60 zoom 0.1
+1400 zoom 0.1
+3000 quit
