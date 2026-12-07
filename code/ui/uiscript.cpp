@@ -842,11 +842,9 @@ void UIScript_Tick(Rml::Context * context)
 				if (now - WaitForSince < seconds * 1000LL) {
 					return;
 				}
-				DebugString("UISCRIPT %s %s: not found after %d seconds
-", step.Command.c_str(), target.c_str(), seconds);
+				DebugString("UISCRIPT %s %s: not found after %d seconds\n", step.Command.c_str(), target.c_str(), seconds);
 			} else {
-				DebugString("UISCRIPT %s %s: found
-", step.Command.c_str(), target.c_str());
+				DebugString("UISCRIPT %s %s: found\n", step.Command.c_str(), target.c_str());
 			}
 			WaitForSince = 0;
 			Next++;
