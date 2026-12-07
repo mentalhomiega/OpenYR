@@ -5,11 +5,12 @@
 ; and each computer seat is a locked row on team 2. Picking Assault afterwards logs "open" and gives the rows back.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent47 -Script src-agent47/tests/autotest/lobby-coop-gedo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods GedoEdition -Filter "AUTOTEST|Lobby|Exception"
 ui waitfor backdrop
-ui wait 15000
-ui press #1
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
 ui wait 3000
-ui press #3
-ui wait 5000
 ui value lobby-mode
 ui set lobby-mode 25
 ui wait 3000
