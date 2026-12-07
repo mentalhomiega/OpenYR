@@ -9233,6 +9233,8 @@ struct PendingCapture
 	bool AsIs = false;
 	// The second capture of a windowcompare holds the path of the first, which it is compared with once it is written.
 	std::string ComparePath;
+	// How far between two game frames the shot is drawn (RenderBlend); 1 is the current frame.
+	double Blend = 1.0;
 };
 static std::deque<PendingCapture> PendingCaptures;
 
@@ -9277,6 +9279,40 @@ static void Windowshot_Step(StepType const & step)
 	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
 	bool const asis = step.Words.size() > 3 && step.Words[3] == "asis";
 	PendingCaptures.push_back({false, Rect(), name, Screenshot_Name((name + ".tga").c_str()), 0, false, asis});
+}
+
+
+// blendshot <name> <fraction>: a windowshot drawn as at that fraction of the way from the previous game frame to the
+// current one, as the extra draws between game frames are (render frame rate above 0); 1 draws the current frame.
+static void Blendshot_Step(StepType const & step)
+{
+	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
+	PendingCapture capture{false, Rect(), name, Screenshot_Name((name + ".tga").c_str()), 0, false, false};
+	capture.Blend = step.Words.size() > 3 ? std::clamp(atof(step.Words[3].c_str()), 0.0, 1.0) : 1.0;
+	PendingCaptures.push_back(capture);
+}
+
+
+// blendprobe <TypeID> <fraction>: logs, for each unit of the type, the pixels its draw is shifted by at that fraction of
+// the way between game frames and the shift of each animation attached to it, which must be the same.
+static void Blendprobe_Step(StepType const & step)
+{
+	double const saved = RenderBlend;
+	RenderBlend = step.Words.size() > 3 ? std::clamp(atof(step.Words[3].c_str()), 0.0, 1.0) : 1.0;
+	For_Technos(
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			Point2D const owner = techno->Render_Blend_Offset();
+			DebugString("AUTOTEST   blendprobe %s shift %d,%d\n", techno->TClass->Name(), owner.X, owner.Y);
+			for (int index = 0; index < Anims.Count(); index++) {
+				AnimClass const * anim = Anims[index];
+				if (anim != NULL && anim->xObject == techno) {
+					Point2D const shift = anim->Render_Blend_Offset();
+					DebugString("AUTOTEST   blendprobe anim %s shift %d,%d same %d\n", anim->Class->Name(), shift.X, shift.Y, (int)(shift == owner));
+				}
+			}
+		});
+	RenderBlend = saved;
 }
 
 
@@ -10675,6 +10711,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shellmaps", Shellmaps_Step},
 		{"options", Options_Step},
 		{"windowshot", Windowshot_Step},
+		{"blendshot", Blendshot_Step},
+		{"blendprobe", Blendprobe_Step},
 		{"windowcompare", Windowcompare_Step},
 		{"rightdrag", Rightdrag_Step},
 		{"windowdark", Windowdark_Step},
@@ -11067,7 +11105,7 @@ bool AutoTest_Capture_Hold(void)
 	char const * const name = capture.Red ? "windowred" : (capture.Measure ? "windowdark" : "windowshot");
 	if (capture.Started == 0) {
 		capture.Started = std::max<unsigned int>(timeGetTime(), 1);
-		RenderBlend = 1.0;
+		RenderBlend = capture.Blend;
 		if (!capture.Red && !capture.AsIs) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}

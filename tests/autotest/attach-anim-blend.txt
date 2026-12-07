@@ -1,0 +1,22 @@
+; An animation attached to a moving unit is drawn with the unit between game frames. A burning Grizzly (FIRE3 attached
+; through attach-anim-order.ini) and an Apocalypse tank with RING1 drive across the view; at three points of their move
+; a blendprobe logs the pixels the tank and its animations are shifted by, and a blendshot draws the view part way
+; between two game frames, where the fire used to stay at the new place while the tank was drawn behind it.
+; Expected: every "blendprobe anim" line says "same 1", and the shifts at 0.5 are not 0,0 for a tank that moved.
+; Run: scripts/run_autotest.ps1 -Build agent49 -Script tests/autotest/attach-anim-blend.txt -Seconds 120 -RenderFrameRate 60 -Width 1280 -Height 960 -Filter "AUTOTEST   blendprobe|AUTOTEST blendshot|Exception"
+5 art attach-anim-order.ini
+10 command CenterBase
+20 reveal
+30 view 72 40
+35 own HTNK 70 42
+36 own MTNK 70 44
+60 order HTNK 76 46
+60 order MTNK 76 48
+90 blendprobe MTNK 0.5
+90 blendprobe HTNK 0.5
+100 blendshot attach-blend-0 0
+100 blendshot attach-blend-half 0.5
+100 blendshot attach-blend-1 1
+130 blendprobe MTNK 0.25
+130 blendprobe HTNK 0.75
+131 quit
