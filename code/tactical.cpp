@@ -3309,15 +3309,34 @@ static void Render_Animating_Terrain_Item(TerrainRenderItem const & item, bool f
 }
 
 
-// The same step of a draw pass taken from the terrain object's render item and from the object, for the render
-// item check.
-template <typename FromObject, typename FromItem>
-static void Check_Terrain_Draw(char const * pass, TerrainClass const & terrain, TerrainRenderItem const & item, FromObject && from_object, FromItem && from_item)
+// An animation's turn in the object pass as Tactical::Draw_Objects takes it from the animation. One that lifts
+// the fog is held back while its cell is under the fog, unless it belongs to a building.
+static void Render_Anim(AnimClass const & anim, bool forced)
 {
-	RenderCheck_Compare(pass, terrain, item, from_object, from_item, [&] {
-		TerrainRenderItem fresh;
-		fresh.IsToDisplay = terrain.IsToDisplay;
-		terrain.Fill_Render(fresh);
+	if (!(Fog_Hides(Map.Is_Fogged(anim.Center_Coord())) && !anim.IsBuildingAnim && anim.Class->IsShouldFogRemove)) {
+		anim.Render(TacticalRect, forced, false);
+	}
+}
+
+
+// The same turn taken from the render item.
+static void Render_Anim_Item(AnimRenderItem const & item, bool forced)
+{
+	if (!Fog_Hides(item.IsHeldByFog)) {
+		AnimClass::Render_Item(item, TacticalRect, forced);
+	}
+}
+
+
+// The same step of a draw pass taken from the object's render item and from the object, for the render item
+// check.
+template <typename Object, typename Item, typename FromObject, typename FromItem>
+static void Check_Item_Draw(char const * pass, Object const & object, Item const & item, FromObject && from_object, FromItem && from_item)
+{
+	RenderCheck_Compare(pass, object, item, from_object, from_item, [&] {
+		Item fresh;
+		fresh.IsToDisplay = object.IsToDisplay;
+		object.Fill_Render(fresh);
 		return(fresh);
 	});
 }
@@ -3354,7 +3373,7 @@ void Tactical::Draw_Objects(bool forced)
 			TerrainRenderItem const * const terrain_item = rtti == RTTI_TERRAIN ? RenderScene_Terrain(*obj) : NULL;
 			if (terrain_item != NULL) {
 				TerrainClass const & terrain = *(TerrainClass *)obj;
-				Check_Terrain_Draw("object pass", terrain, *terrain_item,
+				Check_Item_Draw("object pass", terrain, *terrain_item,
 					[&] {Render_Animating_Terrain(terrain, forced);},
 					[&](TerrainRenderItem const & item) {Render_Animating_Terrain_Item(item, forced);});
 			}
@@ -3411,13 +3430,24 @@ void Tactical::Draw_Objects(bool forced)
 				 * already given itself away.
 				 */
 				AnimClass * anim = (AnimClass *)obj;
-				if (MainWindow && !Debug_Map && Map.Is_Fogged(anim->Center_Coord())
-					&& !anim->IsBuildingAnim && anim->Class->IsShouldFogRemove) {
+				AnimRenderItem const * const anim_item = RenderScene_Anim(*obj);
+				if (anim_item != NULL) {
+					Check_Item_Draw("object pass", *anim, *anim_item,
+						[&] {Render_Anim(*anim, forced);},
+						[&](AnimRenderItem const & item) {Render_Anim_Item(item, forced);});
+				}
+				bool const anim_from_item = anim_item != NULL && RenderScene_Draws_Items();
+				bool const held_by_fog = anim_from_item ? anim_item->IsHeldByFog : !anim->IsBuildingAnim && anim->Class->IsShouldFogRemove && Map.Is_Fogged(anim->Center_Coord());
+				if (Fog_Hides(held_by_fog)) {
 					continue;
 				}
 				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
 				if (!scope.Kept()) {
-					anim->Render(TacticalRect, forced, false);
+					if (anim_from_item) {
+						AnimClass::Render_Item(*anim_item, TacticalRect, forced);
+					} else {
+						anim->Render(TacticalRect, forced, false);
+					}
 				}
 			}
 			else {
@@ -3521,7 +3551,7 @@ void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprec
 		}
 		TerrainRenderItem const * const item = RenderScene_Terrain(*obj);
 		if (item != NULL) {
-			Check_Terrain_Draw("tile layer", *(TerrainClass *)obj, *item, [&] {from_object(obj);}, from_item);
+			Check_Item_Draw("tile layer", *(TerrainClass *)obj, *item, [&] {from_object(obj);}, from_item);
 		}
 		if (item != NULL && RenderScene_Draws_Items()) {
 			from_item(*item);

@@ -91,6 +91,7 @@
 #include "particle.h"
 #include "partsys.h"
 #include "playerdisplay.h"
+#include "renderscene.h"
 #include "ringglow.h"
 #include "rules.h"
 #include "savestream.h"
@@ -557,6 +558,39 @@ bool AnimClass::Render(Rect & rect, bool forced, bool extras_only) const
 }
 
 
+// Adds to the flags the translucency an animation of the type is drawn with at the stage and at the level its
+// building fades it to. Returns false when the animation is fully see-through and is not drawn.
+static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, ShapeFlags_Type & flags)
+{
+	if (type.TranslucencyDetailLevel > Options.DetailLevel) {
+		return(true);
+	}
+	if (type.IsTranslucent) {
+		if (level >= 15) return(false);
+		if (stage > type.Stages * 0.6) {
+			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
+		} else if (stage > type.Stages * 0.4) {
+			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
+		} else if (stage > type.Stages * 0.2) {
+			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
+		}
+	} else if (type.Translucency > 0) {
+		if (level >= 15) return(false);
+		if (type.Translucency == 25) {
+			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
+		} else if (type.Translucency == 50) {
+			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
+		} else if (type.Translucency == 75) {
+			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
+		}
+	} else if (level != 0) {
+		if (level > 15) return(false);
+		flags = ShapeFlags_Type(flags|(level > 5 ? SHAPE_TRANSLUCENT50 : SHAPE_TRANSLUCENT25));
+	}
+	return(true);
+}
+
+
 /***********************************************************************************************
  * AnimClass::Draw_It -- Draws the animation at the location specified.                        *
  *                                                                                             *
@@ -608,35 +642,8 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			**	If the translucent table hasn't been determined yet, then check to see if it
 			**	should use the white or normal translucent tables.
 			*/
-			if (Class->TranslucencyDetailLevel <= Options.DetailLevel) {
-				if (Class->IsTranslucent) {
-					if (TranslucencyLevel >= 15) return;
-					if (Fetch_Stage() > Class->Stages * 0.6) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
-					} else if (Fetch_Stage() > Class->Stages * 0.4) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-					} else if (Fetch_Stage() > Class->Stages * 0.2) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
-					}
-				} else if (Class->Translucency > 0) {
-					if (TranslucencyLevel >= 15) return;
-					if (Class->Translucency == 25) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
-					} else if (Class->Translucency == 50) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-					} else if (Class->Translucency == 75) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
-					}
-				} else if (TranslucencyLevel != 0) {
-					if (TranslucencyLevel > 15) return;
-					if (TranslucencyLevel > 10) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-					} else if (TranslucencyLevel > 5) {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-					} else {
-						flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
-					}
-				}
+			if (!Add_Translucency(*Class, Fetch_Stage(), TranslucencyLevel, flags)) {
+				return;
 			}
 
 			if ((flags & SHAPE_DARKEN) == 0) {
@@ -644,26 +651,8 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			}
 
 			int height = HeightAGL;
-			int brightness = NORMAL_LIGHT;
+			int brightness = Draw_Brightness();
 			ConvertClass * convert = Draw_Converter();
-
-			if (Class->IsVeins) {
-				if (!Class->IsUseNormalLight) {
-					brightness = Map[Render_Coord()].TileBrightness;
-				}
-			} else if (IsAttachedToCell) {
-				if (!Class->IsUseNormalLight) {
-					brightness = Map[Render_Coord().As_Cell()].TileBrightness;
-				}
-			} else if (AlternativeDrawer != NULL) {
-				if (!Class->IsUseNormalLight) {
-					brightness = AlternativeBrightness;
-				}
-			} else {
-				if (!Class->IsUseNormalLight) {
-					brightness = Map[Render_Coord().As_Cell()].Brightness;
-				}
-			}
 
 			/*
 			**	Draw the animation shape.
@@ -715,6 +704,167 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 		}
 		BEnd(BENCH_ANIMS);
 	}
+}
+
+
+/// <summary>
+/// Fetches the light this animation's picture is drawn at.
+/// </summary>
+int AnimClass::Draw_Brightness(void) const
+{
+	if (Class->IsUseNormalLight) {
+		return(NORMAL_LIGHT);
+	}
+	if (Class->IsVeins || IsAttachedToCell) {
+		return(Map[Render_Coord().As_Cell()].TileBrightness);
+	}
+	if (AlternativeDrawer != NULL) {
+		return(AlternativeBrightness);
+	}
+	return(Map[Render_Coord().As_Cell()].Brightness);
+}
+
+
+/// <summary>
+/// Fills the render item with what the draws of this animation read.
+/// The drawer of the animation's cell is made first if a cell animation's cell has none yet.
+/// </summary>
+void AnimClass::Fill_Render(AnimRenderItem & item) const
+{
+	item.Class = Class;
+	item.Place = Render_Coord();
+	item.Height = Height;
+	item.HeightAboveGround = IsBouncing ? (int)HeightAGL : 0;
+	item.DrawOffset = DrawOffset;
+	item.Stage = Fetch_Stage();
+	item.Rate = Fetch_Rate();
+	item.Elapsed = item.Rate * item.Stage - Fetch_Time_Left() + item.Rate;
+	item.ShapeFlags = ShapeFlags;
+	item.ZAdjust = ZAdjust;
+	item.TranslucencyLevel = TranslucencyLevel;
+	item.Drawer = Draw_Converter();
+	item.Brightness = Draw_Brightness();
+	item.EmissiveStrength = Emissive_Strength();
+	item.IsDelayed = Delay != 0;
+	item.IsInLimbo = IsInLimbo;
+	item.IsHidden = IsInvisible || IsPsychicHidden || (IsFogged && Class->IsShouldFogRemove);
+	item.IsHeldByFog = !IsBuildingAnim && Class->IsShouldFogRemove && Map.Is_Fogged(Center_Coord());
+	item.IsUnderTemporal = IsUnderTemporal;
+	item.IsBouncing = IsBouncing;
+	item.IsFalling = IsFalling;
+}
+
+
+/// <summary>
+/// Renders an animation from its render item, as Render does from the animation.
+/// </summary>
+/// <param name="cliprect">The clipping rectangle to draw within. It is narrowed to the
+/// tactical map before use.</param>
+/// <param name="forced">Should the animation be drawn even if it did not ask for a
+/// redraw?</param>
+/// <returns>bool; Was the animation drawn?</returns>
+bool AnimClass::Render_Item(AnimRenderItem const & item, Rect & cliprect, bool forced)
+{
+	if (item.IsDelayed || (MainWindow && !((forced || item.IsToDisplay) && !item.IsInLimbo))) {
+		return(false);
+	}
+
+	Point2D point;
+	if (!TacticalMap->Coord_To_Pixel(item.Place, point)) {
+		return(false);
+	}
+
+	cliprect = Intersect(cliprect, TacticalRect);
+	if (cliprect.X > TacticalRect.X) {
+		point.X += TacticalRect.X - cliprect.X;
+	}
+	if (cliprect.Y > TacticalRect.Y) {
+		point.Y += TacticalRect.Y - cliprect.Y;
+	}
+	Draw_Item(item, point, cliprect);
+	return(true);
+}
+
+
+/// <summary>
+/// Draws an animation from its render item, as Draw_It does from the animation.
+/// </summary>
+/// <param name="drawn">The screen location to draw the animation at (centered).</param>
+/// <param name="cliprect">The clipping rectangle to draw within.</param>
+void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Rect const & cliprect)
+{
+	AnimTypeClass const & type = *item.Class;
+	Point2D const point = drawn + item.DrawOffset;
+	// How far toward the camera the picture's height puts it.
+	int const lift = type.YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(item.Height);
+
+	if (Rule->IsRing1Glow && DepthBuffer != NULL && stricmp(type.Name(), "RING1") == 0) {
+		Point2D const center = point + cliprect.Top_Left();
+		int const depth = (unsigned short)(DepthBuffer->Get_Scroll() + DepthBuffer->Bounds.Y - center.Y) + item.ZAdjust + lift - 2;
+		Ring_Glow_Add(center, item.Elapsed, type.Stages * item.Rate, depth, cliprect);
+		return;
+	}
+
+	ShapeSet const * const shapefile = (ShapeSet const *)type.Get_Image_Data();
+	bool const detailed_enough = type.DetailLevel <= Options.DetailLevel && (type.DetailLevel <= 1 || LastFramesPerSecond >= Detail_Min_Frame_Rate());
+	if (item.IsHidden || !detailed_enough || shapefile == NULL) {
+		return;
+	}
+
+	ShapeFlags_Type flags = item.ShapeFlags;
+	if (item.IsUnderTemporal) {
+		flags = ShapeFlags_Type(flags|(type.IsDoubleThick ? SHAPE_TRANSLUCENT75 : SHAPE_TRANSLUCENT50));
+	}
+	if (!Add_Translucency(type, item.Stage, item.TranslucencyLevel, flags)) {
+		return;
+	}
+	if ((flags & SHAPE_DARKEN) == 0) {
+		flags = ShapeFlags_Type(flags|SHAPE_ALPHA);
+	}
+
+	ShapeFlags_Type const shadow_flags = ShapeFlags_Type(SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD);
+	Point2D const picture_point(point.X, point.Y + type.YDrawOffset);
+	int const frame = type.Start + item.Stage;
+	ConvertClass & drawer = *item.Drawer;
+
+	BStart(BENCH_ANIMS);
+	if (item.IsBouncing) {
+		Draw_Shape(*LogicalSurface, drawer, shapefile, frame, Point2D(point.X, picture_point.Y + TacticalMap->Z_Lepton_To_Pixel(item.HeightAboveGround)), cliprect, shadow_flags, NULL, lift);
+	}
+
+	// The picture is emissive by the share of its mask that its translucency lets through. The bounce pass above
+	// and the shadow are not.
+	unsigned char const strength = Emissive_Is_Enabled() && (flags & SHAPE_DARKEN) == 0 ? item.EmissiveStrength : (unsigned char)0;
+	EmissiveDrawScope const emissive_scope(Emissive_Scale_By_Opacity(strength, Shape_Opacity(flags)));
+	ShapeFlags_Type const picture_flags = ShapeFlags_Type(flags|SHAPE_ZGRAD);
+
+	if (type.IsTiled) {
+		// The tiles go up the screen from the draw point to its top, each a tile and a half farther from the camera.
+		int const tile_height = shapefile->Get_Rect(0).Height;
+		int depth = item.ZAdjust + lift - 50;
+		for (int y = point.Y - tile_height / 2; ; y -= tile_height) {
+			Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, frame, Point2D(point.X, y + type.YDrawOffset), TacticalRect, picture_flags, NULL, depth, ZGRAD_90DEG, item.Brightness);
+			if (y < 0) {
+				break;
+			}
+			depth -= tile_height / 2 + tile_height;
+		}
+	} else if (type.IsFlat) {
+		Draw_Shape(*LogicalSurface, drawer, shapefile, frame, picture_point, cliprect, picture_flags, NULL, item.ZAdjust + lift - 3, ZGRAD_GROUND, item.Brightness);
+	} else {
+		Draw_Shape(*LogicalSurface, drawer, shapefile, frame, picture_point, cliprect, picture_flags, NULL, item.ZAdjust + lift - 2, ZGRAD_90DEG, item.Brightness);
+	}
+
+	// The shadow of an upright animation is the second half of the shape file, drawn at the draw point without a depth test.
+	int const shadow_frame = frame + shapefile->Get_Count() / 2;
+	if (type.IsShadow && !type.IsTiled && !type.IsFlat) {
+		EmissiveDrawScope const shadow_scope(0);
+		Draw_Shape(*LogicalSurface, drawer, shapefile, shadow_frame, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75)|SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL), NULL, -2 - TacticalMap->Z_Lepton_To_Pixel(item.Height), ZGRAD_GROUND, item.Brightness);
+	}
+	if (type.IsFlamingGuy && !item.IsFalling) {
+		Draw_Shape(*LogicalSurface, drawer, shapefile, shadow_frame, picture_point, cliprect, shadow_flags, NULL, item.ZAdjust + lift - 3, ZGRAD_GROUND, item.Brightness);
+	}
+	BEnd(BENCH_ANIMS);
 }
 
 

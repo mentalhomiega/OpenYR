@@ -23,7 +23,7 @@ class Surface;
 
 // The render item check (docs/PERF_REWORKS.md, rework C, stage 2). While the check is on, each draw of an object of
 // a converted kind is made twice with nothing drawn, once from the object and once from its render item, and the
-// Draw_Shape calls of the two are compared. A RENDER_ITEM DIFFERENCE line names each kind of object whose calls
+// Draw_Shape calls of the two, with their emissive strength, and the ring glows they queue are compared. A RENDER_ITEM DIFFERENCE line names each kind of object whose calls
 // differ, and says whether an item filled from the object at that moment gives the object's calls: the item was
 // then stale, and otherwise the item or its draw lacks a value.
 
@@ -51,13 +51,20 @@ struct RenderCheckCall
 	ShapeSet const * ZShape;
 	int ZFrame;
 	Point2D ZOffset;
+	// The strength the call writes into the emissive mask (emissive.h).
+	int Emissive;
+	// A glow queued by Ring_Glow_Add and not a Draw_Shape call: Point holds its centre, Frame the frames
+	// played, Intensity the frames it lasts, HeightOffset its depth and Window its clip rectangle.
+	bool IsRingGlow;
 };
 
 using RenderCheckCalls = std::vector<RenderCheckCall>;
 
-// True while a compare gathers calls: Draw_Shape then hands its arguments to RenderCheck_Capture and draws nothing.
+// True while a compare gathers calls: Draw_Shape and Ring_Glow_Add then hand their arguments to RenderCheck_Capture
+// or RenderCheck_Capture_Ring_Glow and draw nothing.
 extern bool RenderCheck_Capturing;
 void RenderCheck_Capture(RenderCheckCall const & call);
+void RenderCheck_Capture_Ring_Glow(Point2D const & center, int elapsed, int duration, int depth, Rect const & cliprect);
 
 // Gathers the Draw_Shape calls made until the scope ends into the list, which it empties first.
 class RenderCheckCapture

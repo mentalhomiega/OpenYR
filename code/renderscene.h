@@ -12,9 +12,12 @@
 #include "coord.h"
 #include "point.h"
 
+#include "draw.hh"
+
 #include <cstddef>
 #include <vector>
 
+class AnimTypeClass;
 class ConvertClass;
 class ObjectClass;
 class TerrainTypeClass;
@@ -66,6 +69,46 @@ struct TerrainRenderItem : RenderItem
 	bool IsFogged = false;
 };
 
+// What the draws of an animation read (AnimClass::Fill_Render).
+struct AnimRenderItem : RenderItem
+{
+	AnimTypeClass const * Class = NULL;
+
+	// Where the picture is centred and how high, with the place and height of the object the animation is
+	// attached to added.
+	Coord Place;
+	int Height = 0;
+	// The height above the ground, filled only for a bouncing animation.
+	int HeightAboveGround = 0;
+	// The pixels an attached effect moves the picture by.
+	Point2D DrawOffset;
+
+	// The stage of the animation, the game frames one stage lasts and the game frames played so far.
+	int Stage = 0;
+	int Rate = 0;
+	int Elapsed = 0;
+
+	ShapeFlags_Type ShapeFlags = SHAPE_NORMAL;
+	int ZAdjust = 0;
+	int TranslucencyLevel = 0;
+
+	// AnimClass::Draw_Converter and the light the picture is drawn at.
+	ConvertClass * Drawer = NULL;
+	int Brightness = 0;
+	unsigned char EmissiveStrength = 0;
+
+	// Waiting for its start delay to run out.
+	bool IsDelayed = false;
+	bool IsInLimbo = false;
+	// Invisible, a psychic warning the player may not see, or the animation of a building under the fog.
+	bool IsHidden = false;
+	// An animation that lifts the fog, on a cell under the player's fog.
+	bool IsHeldByFog = false;
+	bool IsUnderTemporal = false;
+	bool IsBouncing = false;
+	bool IsFalling = false;
+};
+
 // The items of one kind. An object keeps the place of its item in ObjectClass::RenderItem, and the item stays
 // there from one fill to the next until the object is forgotten.
 template <typename Item>
@@ -94,6 +137,7 @@ class RenderItemList
 struct RenderScene
 {
 	RenderItemList<TerrainRenderItem> Terrain;
+	RenderItemList<AnimRenderItem> Anim;
 };
 
 // True while the scene is filled: with [Video] RenderItems=yes or while the render item check is on, outside the
@@ -126,6 +170,9 @@ void RenderScene_Prepare_Draw(void);
 // The item of a terrain object, or NULL while the scene is not used or holds no item for it; the caller then draws
 // from the object.
 TerrainRenderItem const * RenderScene_Terrain(ObjectClass const & object);
+
+// The same for an animation.
+AnimRenderItem const * RenderScene_Anim(ObjectClass const & object);
 
 // Logs a RENDER_SCENE line: the fills made so far, the time they took, how many items they filled and how many
 // they left alone, and the items the scene holds.

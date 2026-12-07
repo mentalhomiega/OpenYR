@@ -14,6 +14,7 @@
 #include "abuffer.h"
 #include "dsurface.h"
 #include "gpudraw.h"
+#include "rendercheck.h"
 #include "surface.h"
 #include "zbuffer.h"
 
@@ -79,6 +80,11 @@ int Widen(int value, int bits)
 
 void Ring_Glow_Add(Point2D const & center, int elapsed, int duration, int depth, Rect const & cliprect)
 {
+	if (RenderCheck_Capturing) {
+		RenderCheck_Capture_Ring_Glow(center, elapsed, duration, depth, cliprect);
+		return;
+	}
+
 	// The glow is drawn after the objects, from this list and not from the animation's own draw.
 	GpuDraw_Note_Unkept();
 	if (duration <= 0 || Glows.size() >= MAX_GLOWS) {

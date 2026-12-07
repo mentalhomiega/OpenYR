@@ -103,6 +103,8 @@ class TerrainClass : public ObjectClass, public StageClass
 		**	the item and its type, never a terrain object.
 		*/
 		void Fill_Render(TerrainRenderItem & item) const;
+		// The stage of an animating terrain object moves without a mark, and the player's fog over it changes outside it.
+		bool Needs_Render_Fill(void) const {return(IsRenderChanged || Is_Animating());}
 		static bool Render_Item(TerrainRenderItem const & item, Rect & cliprect, bool forced);
 		static void Draw_Item(TerrainRenderItem const & item, Point2D const & point, Rect const & cliprect);
 		static Rect Item_Render_Rect(TerrainRenderItem const & item);

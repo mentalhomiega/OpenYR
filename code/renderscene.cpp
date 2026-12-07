@@ -11,6 +11,7 @@
 
 #include "renderscene.h"
 
+#include "anim.h"
 #include "dbgprint.h"
 #include "globals.h"
 #include "goptions.h"
@@ -31,6 +32,7 @@ RenderScene Scene;
 void Drop_Items(void)
 {
 	Scene.Terrain.Clear();
+	Scene.Anim.Clear();
 }
 
 // The game frame the scene was filled at the end of; a draw of that scene comes after the frame count has risen.
@@ -62,7 +64,7 @@ void Fill_Kind(Objects const & objects, RenderItemList<Item> & items, bool every
 			item = &items.Add(object);
 			object.IsRenderChanged = true;
 		}
-		if (every || object.IsRenderChanged || object.IsToDisplay) {
+		if (every || object.Needs_Render_Fill() || object.IsToDisplay) {
 			item->IsToDisplay = object.IsToDisplay;
 			object.IsToDisplay = false;
 			object.IsRenderChanged = false;
@@ -132,6 +134,7 @@ Item const * RenderItemList<Item>::Find(ObjectClass const & object) const
 
 
 template class RenderItemList<TerrainRenderItem>;
+template class RenderItemList<AnimRenderItem>;
 
 
 bool RenderScene_Is_Used(void)
@@ -160,6 +163,7 @@ void RenderScene_Fill(void)
 	bool const every = CellLight != FilledCellLight;
 	FilledCellLight = CellLight;
 	Fill_Kind(Terrains, Scene.Terrain, every);
+	Fill_Kind(Anims, Scene.Anim, every);
 	Fills++;
 	FillNanoseconds += Monotonic_Nanoseconds() - start;
 }
@@ -182,6 +186,7 @@ void RenderScene_Forget(ObjectClass const & object)
 {
 	// Called from the object's destructor, where its kind can no longer be asked for.
 	Scene.Terrain.Forget(object);
+	Scene.Anim.Forget(object);
 }
 
 
@@ -207,8 +212,14 @@ TerrainRenderItem const * RenderScene_Terrain(ObjectClass const & object)
 }
 
 
+AnimRenderItem const * RenderScene_Anim(ObjectClass const & object)
+{
+	return(Scene.Anim.Find(object));
+}
+
+
 void RenderScene_Log(void)
 {
-	DebugString("RENDER_SCENE fills %d, fill time %.3f ms in all, items filled %lld, left alone %lld, terrain items %d\n", Fills, (double)FillNanoseconds / 1e6, ItemsFilled, ItemsKept,
-		(int)Scene.Terrain.Count());
+	DebugString("RENDER_SCENE fills %d, fill time %.3f ms in all, items filled %lld, left alone %lld, terrain items %d, animation items %d\n", Fills, (double)FillNanoseconds / 1e6, ItemsFilled, ItemsKept,
+		(int)Scene.Terrain.Count(), (int)Scene.Anim.Count());
 }

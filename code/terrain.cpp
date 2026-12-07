@@ -655,11 +655,6 @@ void TerrainClass::AI(void)
 {
 	BASECLASS::AI();
 
-	// The stage of an animating terrain object moves here, and the player's fog over it changes outside it.
-	if (Is_Animating()) {
-		Render_Changed();
-	}
-
 	if (Class->IsAnimated) {
 		if (Fetch_Rate() == 0) {
 			double r = (abs(Scen->RandomNumber()) % 1000000) / 1000000.0;
