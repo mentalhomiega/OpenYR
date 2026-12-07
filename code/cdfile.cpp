@@ -231,6 +231,24 @@ bool CDFileClass::User_Path_For(char const * filename, char * buffer, int size)
 
 
 /// <summary>
+/// Works out where a file the game writes ends up: in the player's own directory when one is
+/// set and the name carries no directory, otherwise under the name as given. Opening a file
+/// for writing goes through this, and so does anything else that writes a file by itself.
+/// </summary>
+/// <param name="filename">The name the game asked for.</param>
+/// <returns>The pathname the write belongs at.</returns>
+std::string CDFileClass::Write_Path_For(char const * filename)
+{
+	char path[_MAX_PATH];
+
+	if (User_Path_For(filename, path, sizeof(path))) {
+		return(path);
+	}
+	return(filename != NULL ? filename : "");
+}
+
+
+/// <summary>
 /// Keeps a copy of the name the game asked for.
 /// The copy is this object's own, so that the name survives the object being pointed at a
 /// copy found elsewhere, and survives a mixfile lookup writing over the name in place.
@@ -259,13 +277,7 @@ void CDFileClass::Point_At_Own_Copy(void)
 {
 	if (IsDisabled || RequestedName == NULL) return;
 
-	char path[_MAX_PATH];
-
-	if (User_Path_For(RequestedName, path, sizeof(path))) {
-		BASECLASS::Set_Name(path);
-	} else {
-		BASECLASS::Set_Name(RequestedName);
-	}
+	BASECLASS::Set_Name(Write_Path_For(RequestedName).c_str());
 }
 
 

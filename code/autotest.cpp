@@ -148,6 +148,8 @@
 #include "video.h"
 #include "bgfxbackend.h"
 #include "gamedirs.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "loaddlg.h"
 #include "hexformat.h"
 #include "littleendian.h"
@@ -6450,6 +6452,51 @@ static void Longsave_Step(StepType const & step)
 }
 
 
+// usersettings <directory>: sets that directory as the player's own, changes the scroll rate and saves the settings as
+// the options menu does, then logs whether the file landed there, reads back as written, and left the working
+// folder's copy alone. The directory, the scroll rate and the working folder's file are put back afterwards.
+static void Usersettings_Step(StepType const & step)
+{
+	std::string const directory = Word(step.Words, 2);
+	std::string const previous = User_Directory();
+	int const rate = Options.ScrollRate;
+	int const wanted = rate + 1;
+	char const * const name = DeploymentConfig.SettingsFile.c_str();
+
+	WIN32_FILE_ATTRIBUTE_DATA before = {};
+	bool const had_working_copy = GetFileAttributesExA(name, GetFileExInfoStandard, &before) != FALSE;
+
+	CreateDirectoryA(directory.c_str(), NULL);
+	Set_User_Directory(directory.c_str());
+	std::string const target = User_Directory() + name;
+	DeleteFileA(target.c_str());
+
+	Options.ScrollRate = wanted;
+	Options.Save_Settings();
+
+	CCINIClass readback;
+	{
+		RawFileClass file(target.c_str());
+		if (file.Is_Available()) {
+			readback.Load(file, false);
+		}
+	}
+	bool const landed = GetFileAttributesA(target.c_str()) != INVALID_FILE_ATTRIBUTES;
+	bool const leftover = GetFileAttributesA((target + ".tmp").c_str()) != INVALID_FILE_ATTRIBUTES;
+	WIN32_FILE_ATTRIBUTE_DATA after = {};
+	bool const has_working_copy = GetFileAttributesExA(name, GetFileExInfoStandard, &after) != FALSE;
+	bool const working_untouched = had_working_copy == has_working_copy
+		&& (!has_working_copy || CompareFileTime(&before.ftLastWriteTime, &after.ftLastWriteTime) == 0);
+	DebugString("AUTOTEST   usersettings: in user directory %d, reads back %d, temporary left %d, working copy untouched %d\n",
+		landed ? 1 : 0, readback.Get_Int("Options", "ScrollRate", -1) == wanted ? 1 : 0, leftover ? 1 : 0, working_untouched ? 1 : 0);
+
+	DeleteFileA(target.c_str());
+	RemoveDirectoryA(directory.c_str());
+	Set_User_Directory(previous.c_str());
+	Options.ScrollRate = rate;
+}
+
+
 static void Load_Step(StepType const & step)
 {
 	Fill_Storage(step, "load", 1, 0);
@@ -10468,6 +10515,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"elite", Elite_Step},
 		{"load", Load_Step},
 		{"longsave", Longsave_Step},
+		{"usersettings", Usersettings_Step},
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
 		{"candemolish", Candemolish_Step},
