@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 
 inline bool Z_Shape_Window_Fits(int shape_width, int shape_height, int x, int y, int width, int height)
@@ -34,4 +35,12 @@ inline void Z_Shape_Window_Copy(signed char const * shape, int shape_width, int 
 			window[row * width + column] = inside ? shape[shape_y * shape_width + shape_x] : 0;
 		}
 	}
+}
+
+
+// The bytes a depth shape's memory needs for a frame to be read as width x height plain bytes from its data offset,
+// when that reaches past the file's size. A frame of an RLE compressed shape is shorter than that.
+inline std::size_t Z_Shape_Padded_Size(std::size_t file_size, std::size_t data_offset, int width, int height)
+{
+	return std::max(file_size, data_offset + (std::size_t)std::max(width, 0) * (std::size_t)std::max(height, 0));
 }

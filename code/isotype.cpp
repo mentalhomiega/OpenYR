@@ -52,8 +52,10 @@
 #include "tracker.h"
 #include "vector.h"
 #include "zbuffer.h"
+#include "zshapewindow.h"
 
 #include <algorithm>
+#include <cstring>
 #include <limits>
 #include <vector>
 
@@ -110,6 +112,33 @@ static int const * Iso_Row_Bases(void)
 #define IS_SET_VALID(setname) (IsometricTileTypeClass::setname != ISOTILE_INVALID)
 #define IS_TILE_IN_SET(setname, setsize) (ITType >= IsometricTileTypeClass::setname && ITType < IsometricTileTypeClass::setname + setsize)
 #define IS_TILE_IN_VALID_SET(setname, setsize) (IS_SET_VALID(setname) && IS_TILE_IN_SET(setname, setsize))
+
+/// <summary>
+/// Reads a depth shape of a slope. A blit reads a frame's depth values as width x height plain bytes
+/// though the frame is RLE compressed, so the frame's cells run past the end of the file. The
+/// memory is padded with 0, the value for no depth offset, to hold them.
+/// </summary>
+static ShapeSet * Read_Slope_Z_Shape(CCFileClass & file)
+{
+	int const size = file.Size();
+	std::vector<char> content(size);
+	file.Read(content.data(), size);
+
+	ShapeSet const * const shape = (ShapeSet const *)content.data();
+	std::size_t padded = size;
+	for (int frame = 0; frame < shape->Get_Count(); frame++) {
+		Rect const rect = shape->Get_Rect(frame);
+		char const * const data = (char const *)shape->Get_Data(frame);
+		if (data != NULL) {
+			padded = Z_Shape_Padded_Size(padded, data - content.data(), rect.Width, rect.Height);
+		}
+	}
+
+	char * const memory = new char[padded]();
+	std::memcpy(memory, content.data(), size);
+	return((ShapeSet *)memory);
+}
+
 
 /*
  * Z-depth shape data for the four straight ramp directions, loaded from
@@ -736,28 +765,14 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 		}
 	}
 
+	// SLOP01Z through SLOP04Z; index five is the digit of the "SLOP01Z" literal.
 	char slopzname[_MAX_PATH];
 	sprintf(slopzname, "SLOP01Z.%s", data.Suffix.c_str());
-	CCFileClass slopz(slopzname);
-
-	SlopeZShapes[0] = (ShapeSet *)new char[slopz.Size()];
-	slopz.Read(SlopeZShapes[0], slopz.Size());
-
-	// Index five is the digit of the "SLOP01Z" literal above.
-	slopzname[5] = '2';
-	slopz.Set_Name(slopzname);
-	SlopeZShapes[1] = (ShapeSet *)new char[slopz.Size()];
-	slopz.Read(SlopeZShapes[1], slopz.Size());
-
-	slopzname[5] = '3';
-	slopz.Set_Name(slopzname);
-	SlopeZShapes[2] = (ShapeSet *)new char[slopz.Size()];
-	slopz.Read(SlopeZShapes[2], slopz.Size());
-
-	slopzname[5] = '4';
-	slopz.Set_Name(slopzname);
-	SlopeZShapes[3] = (ShapeSet *)new char[slopz.Size()];
-	slopz.Read(SlopeZShapes[3], slopz.Size());
+	for (i = 0; i < ARRAY_SIZE(SlopeZShapes); i++) {
+		slopzname[5] = char('1' + i);
+		CCFileClass slopz(slopzname);
+		SlopeZShapes[i] = Read_Slope_Z_Shape(slopz);
+	}
 
 	while (IsometricTileTypes.Count() != 0) {
 		delete IsometricTileTypes[0];

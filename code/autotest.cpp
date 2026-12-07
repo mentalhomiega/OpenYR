@@ -56,6 +56,7 @@
 #include "ccini.h"
 #include "data.h"
 #include "diskfile.h"
+#include "autosave.h"
 #include "drawpure.h"
 #include "lcwstraw.h"
 #include "xstraw.h"
@@ -6427,13 +6428,14 @@ class SaveListProbe : public LoadOptionsClass
 };
 
 
-// longsave <length>: copies the quick save to a file whose name is length characters, lists the saves as the load dialog
+// longsave <length>: copies the quick save the game wrote to a file whose name is length characters, lists the saves as the load dialog
 // does and checks the main menu's save check, then deletes the copy. A name of 32 or more characters must be left
 // out or shown by its short name; it must not overflow the list.
 static void Longsave_Step(StepType const & step)
 {
 	int const length = std::max(1, step.Argument_Int());
-	std::string const source = Saved_Game_Name("QUICKSAVE.SAV");
+	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
+	std::string const source = Saved_Game_Name(Quick_Save_File_Name(kind).c_str());
 	std::string const copy = Saved_Game_Name((std::string(length, 'L') + ".SAV").c_str());
 	if (!CopyFileA(source.c_str(), copy.c_str(), FALSE)) {
 		DebugString("AUTOTEST   longsave: no quick save to copy\n");
