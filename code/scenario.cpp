@@ -1247,7 +1247,7 @@ void Clear_Scenario(void)
 	Forget_Player_View_Zoom();
 	LayerFade_Clear();
 	Path_Ahead_Clear();
-	RenderScene_Invalidate();
+	RenderScene_Reset();
 	Stop_All_Sound_Effects();
 	Reset_Speech();
 	Sync_Recorder_Disarm();

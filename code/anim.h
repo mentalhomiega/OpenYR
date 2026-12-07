@@ -44,6 +44,7 @@
 
 class BulletClass;
 class ConvertClass;
+struct AnimRenderItem;
 
 
 /**********************************************************************************************
@@ -90,6 +91,9 @@ class AnimClass : public ObjectClass, public StageClass
 		// The strength this animation's picture takes in the emissive mask before any translucency scales it.
 		ConvertClass * Draw_Converter(void) const;
 
+		// The light the picture is drawn at: that of its cell, or of the building or unit that gave it a drawer.
+		int Draw_Brightness(void) const;
+
 		// A pixel offset from where the animation would be drawn. An attached effect sets it each frame it keeps the animation,
 		// so it is kept out of saves and the checksum.
 		Point2D DrawOffset{0, 0};
@@ -115,6 +119,17 @@ class AnimClass : public ObjectClass, public StageClass
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		virtual Cell const * Occupy_List(bool = false) const override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
+
+		/*
+		 * The draws from a render item (renderscene.h). They are static so that they read the
+		 * item and its type, never an animation.
+		 */
+		void Fill_Render(AnimRenderItem & item) const;
+		// An animation on the map changes its picture on most game frames, and its place, light, fog and tint come
+		// from the object it is attached to, its cell and its building.
+		bool Needs_Render_Fill(void) const {return(IsRenderChanged || !IsInLimbo);}
+		static bool Render_Item(AnimRenderItem const & item, Rect & cliprect, bool forced);
+		static void Draw_Item(AnimRenderItem const & item, Point2D const & point, Rect const & cliprect);
 		virtual void AI(void) override;
 		virtual void Detach(AbstractClass const * target, bool all) override;
 

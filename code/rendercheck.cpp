@@ -77,6 +77,8 @@ CallField const CALL_FIELDS[] = {
 	{ "depth frame", [](RenderCheckCall const & call) {return((long long)call.ZFrame);} },
 	{ "depth shape x", [](RenderCheckCall const & call) {return((long long)call.ZOffset.X);} },
 	{ "depth shape y", [](RenderCheckCall const & call) {return((long long)call.ZOffset.Y);} },
+	{ "emissive strength", [](RenderCheckCall const & call) {return((long long)call.Emissive);} },
+	{ "ring glow", [](RenderCheckCall const & call) {return((long long)call.IsRingGlow);} },
 };
 
 
@@ -131,6 +133,19 @@ void RenderCheck_Set(bool enabled)
 
 void RenderCheck_Capture(RenderCheckCall const & call)
 {
+	Captured->push_back(call);
+}
+
+
+void RenderCheck_Capture_Ring_Glow(Point2D const & center, int elapsed, int duration, int depth, Rect const & cliprect)
+{
+	RenderCheckCall call{};
+	call.Point = center;
+	call.Frame = elapsed;
+	call.Intensity = duration;
+	call.HeightOffset = depth;
+	call.Window = cliprect;
+	call.IsRingGlow = true;
 	Captured->push_back(call);
 }
 
