@@ -6238,6 +6238,8 @@ static void Rule_Step(StepType const & step)
 		Rule->BallisticScatter = step.X;
 	} else if (stricmp(step.Argument.c_str(), "AircraftWaypointReload") == 0) {
 		Rule->AircraftWaypointReload = step.X != 0;
+	} else if (stricmp(step.Argument.c_str(), "PathUnrestrictedFallback") == 0) {
+		Rule->PathUnrestrictedFallback = step.X != 0;
 	} else {
 		DebugString("AUTOTEST   rule %s: unknown\n", step.Argument.c_str());
 		return;
