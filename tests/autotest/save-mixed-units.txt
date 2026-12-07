@@ -5,10 +5,11 @@
 ; as country sets), and a Slave Miner refinery waiting for soldiers to leave the cell it undeploys onto (UndeployWaitStart, with UndeployScattersInfantry on).
 ; The game is saved at frame 350 and loaded at 351; the script's frames then run on from 352 as the loaded game replays them. `hash` and `statecrc` log every 4 frames
 ; from frame 300. Save-mixed-units-nosave.txt is this script without the save and load. For every frame the last `hash` line and the `heaps` and `targets` values of the
-; last `statecrc` line must be the same in both logs (`objects` is not: it includes the wall-clock elapsed timer).
+; last `statecrc` line must be the same in both logs.
+; `objects` is the same in every run of one script but differs between the two from frame 352: the `rules` step reads the rules again after the map's art is loaded, which leaves LoopEnd 0 in eight animation types
+; (NAWEAP_3 and YAWEAP_1 among them), and the load's art reload fills it from Stages. A normal game loads its art after the rules and has the filled value either way.
 ; Run both, then compare, for each log, the last such line of every frame:
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/save-mixed-units.txt -Map XMP08T2.MAP -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST|SAVING GAME|LOADING GAME|SWIZZLE|Exception"
-; Regress: capped the state checksum includes the scenario elapsed timer, which counts wall time
 5 rules E:/Claude ra2 decomp/src-agent27/tests/autotest/slave-undeploy-scatter-on.ini
 20 reveal
 30 view 92 62
