@@ -40,6 +40,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "tevent.h"
 
@@ -728,13 +729,13 @@ void TEventClass::Read_INI(void)
 	TechnoName[0] = '\0';
 	TechnoType = NULL;
 	IsTechnoTypeResolved = false;
-	int event = atoi(strtok(NULL, ","));
+	int event = MapParse::Next_Int();
 	Event = TEventType(event);
 	if (event < TEVENT_NONE || event >= TEVENT_COUNT || !Event_Is_Supported(Event)) {
 		DebugString("TEvent: map uses event %d, which this engine does not run; it never fires\n", event);
 		Event = TEVENT_NONE;
 	}
-	int code = atoi(strtok(NULL, ","));
+	int code = MapParse::Next_Int();
 	char * text = strtok(NULL, ",");
 	int val = text != NULL ? atoi(text) : 0;
 

@@ -23,6 +23,7 @@
 #include "crc.h"
 #include "rndstraw.h"
 #include "mixfile.h"
+#include "testscratch.h"
 
 // The pieces of the game that the archive reader reaches and this harness does not build.
 void Call_Back(void) {}
@@ -138,7 +139,7 @@ void Test_Resident_Members(void)
 	};
 	std::vector<char> const archive = Archive(members);
 
-	std::string const path = (std::filesystem::temp_directory_path() / "mixmembers_contract.mix").string();
+	std::string const path = TestScratch::File("mixmembers_contract.mix").string();
 	std::FILE * file = std::fopen(path.c_str(), "wb");
 	Check(file != nullptr, "the harness writes its archive");
 	if (file == nullptr) {

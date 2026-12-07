@@ -600,6 +600,10 @@ class RulesClass
 		// FORCE_NONE leaves it to the player's AirstrikeRechargeCue option.
 		int AirstrikeRechargeCueForce;
 
+		// [AudioVisual] BlockedPlacementCross in the rules or a map's rule overrides: 1 or 0 forces the cross over blocked placement cells on or off,
+		// FORCE_NONE leaves it to the player's BlockedPlacementCross option.
+		int BlockedPlacementCrossForce;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 

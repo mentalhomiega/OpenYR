@@ -315,6 +315,21 @@ The reference is the decomp in `E:\Claude ra2 decomp\decomp`. We traced the prot
 | Online pacing (mode 4, MA ≥ 31) | +10 ms per threshold reached by the per-connection lag. | Same, with the peer frame lag. | None. |
 | Tunnelled response term | Adds the largest per-connection value (default 20 ticks). | Not reproduced. | None. |
 
+## LAN lobby input checks
+
+The LAN lobby treats every packet as input from an untrusted machine. No packet layout changes, so peers that follow the gamemd lobby protocol still connect.
+
+| Input | Rule |
+| --- | --- |
+| File offered by the host | The name is a short name with an extension of `.MAP`, `.MPR`, `.YRM`, `.MMX`, `.SED` or `.BIN`, and a DOS device name such as `CON` is refused. A host cannot choose `RA2MD.INI` or another settings file. |
+| File download | The guest writes `<name>.PART` and moves it over the old file when every chunk has arrived. A transfer that times out leaves the old file unchanged. |
+| Map preview | The file size and the announced size are capped at 16 MB, the picture sides at 4096, the palette at 256 entries, and every pixel index must lie inside the palette. A preview that fails is ignored. |
+| Roster | The roster never holds more than `MAX_PLAYERS` players or more than the map's seats. A host's lobby ignores `NET_ANSWER_PLAYER`, and a guest ignores one that reuses a listed name. |
+| Host options | `UnitCount` is 0 to 100, the tech level 0 to 10 and the credits 0 to 100000000. Options outside these ranges are dropped whole. |
+| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`. |
+
+A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
+
 ## Stall analysis
 
 We read the two tester logs from `tester-inbox\files\mp-host-1014` and `mp-thunder-1014`. Both are from build `9737a743`, which predates the master fix. That build started at 30 fps and sent no timing event, so both copies ran with look-ahead 6 and send period 2 for the whole match. The order-delay lines show delays of 6 and 7 frames.
@@ -438,13 +453,14 @@ delay until the round trip passes 133 ms.
 
 Every player of a launch-file network match, whether it came from the CnCNet client or from our built-in lobby, sends every other player a `NET_PEER_CHECK` message as soon as the network opens. The message carries the game build number, the identities of the rules, art and AI files, and the mod signature ([`code/modsync.h`](../code/modsync.h)), the same facts a LAN host compares when a player joins. Each machine keeps its own facts from that moment, so a rules overlay that the scenario loads later changes nothing.
 
-After the scenario has loaded and before the connections are created, each machine compares its own facts with every other player's report. The first difference found is named, coarsest first:
+After the scenario has loaded and before the connections are created, each machine compares its own facts with every other player's report. The first difference found is named, coarsest first. The harness also uses the check: it refuses steps that change one copy only unless every player runs it ([AUTOTEST.md](AUTOTEST.md#the-harness-in-a-network-game)).
 
 | Level | Text names |
 | --- | --- |
 | Game build | The other player's build and ours, as version and platform, such as `0.2.0, 64-bit`. The build number is the packed project version with the platform in its top byte: `1` for x64, `0` for a 32-bit build and for every build before the platform was added ([BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only)) |
 | Mod list | The mods each side runs, which mods one side lacks, mods whose files differ, and a different order |
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
+| Development switches | Whether the autotest harness is active, and whether `OPENYR_PATH_AHEAD` forces paths ahead on or off. Both change what a copy does and neither is part of the match's identity, so every player must have the same ones. The netsync runner starts both copies the same way. The message carries them as a `Switches` word after the mod signature; a build without it sends a shorter message and counts as no report |
 
 A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start.
 

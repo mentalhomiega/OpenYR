@@ -99,6 +99,15 @@ void Check_Overrun_Copy(std::vector<signed char> const & shape)
 }
 
 
+void Check_Padded_Size()
+{
+	// SLOP02Z: a 1768-byte file whose frame 0 is 60 x 38 and starts at byte 56, but is RLE compressed.
+	Check(Z_Shape_Padded_Size(1768, 56, 60, 38) == 56 + 60 * 38, "a frame longer than the file is padded to its cells");
+	Check(Z_Shape_Padded_Size(5000, 56, 60, 38) == 5000, "a file that holds the frame keeps its size");
+	Check(Z_Shape_Padded_Size(100, 56, -3, 38) == 100, "a frame with no width adds nothing");
+}
+
+
 void Check_Null_Shape()
 {
 	std::vector<signed char> window(4 * 3, 99);
@@ -121,6 +130,7 @@ int main()
 	Check_Inside_Copy(shape);
 	Check_Overrun_Copy(shape);
 	Check_Null_Shape();
+	Check_Padded_Size();
 
 	if (Failures == 0) {
 		std::printf("zshapewindow: all checks passed\n");

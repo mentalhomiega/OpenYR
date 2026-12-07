@@ -84,6 +84,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "display.h"
 
@@ -3443,6 +3444,13 @@ bool DisplayClass::Read_INI(CCINIClass const & ini)
 	char const * const name = "Map";
 
 	Rect rect = ini.Get_Rect(name, "Size", Rect(1, 1, 50, 50));
+	if (!MapParse::Size_Fits(rect.Width, rect.Height)) {
+		char problem[96];
+		snprintf(problem, sizeof(problem), "Size %d,%d,%d,%d does not fit the cell array", rect.X, rect.Y, rect.Width, rect.Height);
+		MapParse::Begin_Line(name, "Size");
+		MapParse::Report(problem);
+		return(false);
+	}
 
 	Init_Cells();
 

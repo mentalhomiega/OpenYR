@@ -29,6 +29,7 @@
 #include "weapon.h"
 
 #include "layer.hh"
+#include "simmath.h"
 
 
 /// <summary>
@@ -94,7 +95,7 @@ bool DropPodLocomotionClass::Process(void)
 		speed = Rule->DropPodSpeed;
 	}
 
-	double horspeed = std::cos(Rule->DropPodAngle) * speed;
+	double horspeed = Sim_Cos(Rule->DropPodAngle) * speed;
 
 	switch (Direction) {
 		case DPOD_DIR_NE:
@@ -112,7 +113,7 @@ bool DropPodLocomotionClass::Process(void)
 			break;
 	}
 
-	coord.Z -= std::sin(Rule->DropPodAngle) * speed;
+	coord.Z -= Sim_Sin(Rule->DropPodAngle) * speed;
 
 	int height = LinkedTo->HeightAGL;
 	FootClass * linked = LinkedTo;
@@ -155,8 +156,8 @@ bool DropPodLocomotionClass::Process(void)
 			if (Frame % 6 == 0 && Rule->DropPodTrailer != NULL) {
 				new AnimClass(Rule->DropPodTrailer, smoke_coord);
 			}
-		} else if (weapon != NULL && Frame % 6 == 0 && AnimTypeClass::From_Name("SMOKEY") != ANIM_NONE) {
-			new AnimClass(AnimTypes[AnimTypeClass::From_Name("SMOKEY")], smoke_coord);
+		} else if (weapon != NULL && Frame % 6 == 0) {
+			Spawn_Named_Anim("SMOKEY", smoke_coord);
 		}
 
 		if (weapon != NULL) {
@@ -194,7 +195,7 @@ void DropPodLocomotionClass::Move_To(Coord to)
 
 		Coord dropcoord = DestinationCoord;
 		dropcoord.Z += Rule->DropPodHeight;
-		double dropradius = (double)Rule->DropPodHeight / std::tan(Rule->DropPodAngle);
+		double dropradius = (double)Rule->DropPodHeight / Sim_Tan(Rule->DropPodAngle);
 		dropcoord.X += dropradius;
 
 		CellClass * cptr = &Map[dropcoord];

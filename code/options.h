@@ -435,8 +435,14 @@ class OptionsClass {
 		// A ZoomOutViewLimit: the most map the player's zoom-out shows.
 		int ZoomOutView;
 
+		// Reads GAME.FNT from the base game's archives instead of a mod's (Read_Game_Font). A mod's [Display] OriginalGameFont= overrides it.
+		bool OriginalGameFont;
+
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
+
+		// Draws a cross over each cell where the pending building cannot be placed, so placement does not rest on colour alone (Show_Blocked_Placement_Cross).
+		bool BlockedPlacementCross;
 
 		/*
 		 * If presents are to wait for the display's refresh, then this flag will be true.

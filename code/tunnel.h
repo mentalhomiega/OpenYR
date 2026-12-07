@@ -77,5 +77,5 @@ class TunnelLocomotionClass : public LocomotionClass
 
 		Coord DestinationCoord;                         /// World coordinate the unit is burrowing toward (COORD_NONE when idle).
 		ProgressTimerClass<FrameTimerClass> DigTimer;   /// Times (and gates) the dig-in / surfacing / levelling rotations.
-		bool IsUnderground;                             /// Latched true partway through the dig-in rotation (see Z_Adjust); no other reader.
+		bool IsUnderground;                             /// Latched true partway through the dig-in rotation (see Process_Digging_In); no other reader.
 };

@@ -113,6 +113,8 @@
 #include "infantry.h"
 #include "infatype.h"
 #include "side.h"
+#include "simmath.h"
+#include "typelookup.h"
 
 #include <algorithm>
 #include <cmath>
@@ -348,7 +350,7 @@ AnimClass::~AnimClass(void)
 
 			// A unit or infantryman does not hear of a deleted anim through the anim pointer tracker, so it drops an AttachEffect anim here.
 			if (to->Is_Techno()) {
-				to->As_TechnoClass()->AttachedEffects.Detach(this);
+				to->As_TechnoClass()->AttachedEffects.Detach(to->As_TechnoClass(), this);
 			}
 
 			/*
@@ -368,7 +370,7 @@ AnimClass::~AnimClass(void)
 				to->Fire_Out();
 				to->IsAnimAttached = false;
 			}
-			xObject = NULL;
+			Set_Ref(this, xObject, NULL);
 		}
 		Limbo();
 	}
@@ -377,7 +379,7 @@ AnimClass::~AnimClass(void)
 
 	Class->Free_Image();
 
-	xObject = NULL;
+	Set_Ref(this, xObject, NULL);
 	Class = 0;
 
 	if (Fetch_ID() == -2) {
@@ -463,11 +465,11 @@ void Shorten_Attached_Anims(ObjectClass * obj)
 /// <returns>The new animation, or NULL when no animation type has that name. Nothing is created then.</returns>
 AnimClass * Spawn_Named_Anim(char const * name, Coord const & coord, int timedelay, int zadjust, ShapeFlags_Type flags)
 {
-	AnimType const anim = AnimTypeClass::From_Name(name);
-	if (anim == ANIM_NONE) {
+	AnimTypeClass const * type = Find_Type<AnimTypeClass>(AnimTypes, name);
+	if (type == NULL) {
 		return(NULL);
 	}
-	return(new AnimClass(AnimTypes[anim], coord, timedelay, 1, flags, zadjust));
+	return(new AnimClass(type, coord, timedelay, 1, flags, zadjust));
 }
 
 
@@ -836,7 +838,7 @@ static bool Psychic_Warning_Seen(CellClass const & cell, HouseClass const * owne
 		double const dx = center.X - target.X;
 		double const dy = center.Y - target.Y;
 		double const dz = center.Z - target.Z;
-		int const distance = (int)std::sqrt(dx * dx + dy * dy + dz * dz);
+		int const distance = (int)Sim_Sqrt(dx * dx + dy * dy + dz * dz);
 		if (distance <= detector->Class->PsychicDetectionRadius * CELL_LEPTON_W) {
 			return(true);
 		}
@@ -1269,7 +1271,7 @@ void AnimClass::Attach_To(ObjectClass * obj)
 		}
 
 		Coord center = Center_Coord();
-		xObject = NULL;
+		Set_Ref(this, xObject, NULL);
 
 		PositionCoord = center;
 
@@ -1284,7 +1286,7 @@ void AnimClass::Attach_To(ObjectClass * obj)
 	Coord center = Center_Coord();
 	Map.Remove(this);
 	obj->IsAnimAttached = true;
-	xObject = obj;
+	Set_Ref(this, xObject, obj);
 	obj->IsNamedByAnim = true;
 	PositionCoord = center - obj->Center_Coord();
 	Map.Submit(this);
@@ -1538,18 +1540,22 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 	if (xObject == target) {
 		// An object about to leave the map or die keeps its AttachEffect pointers, which this deletion would leave dangling.
 		if (target->Is_Techno()) {
-			const_cast<TechnoClass *>(target->As_TechnoClass())->AttachedEffects.Detach(this);
+			const_cast<TechnoClass *>(target->As_TechnoClass())->AttachedEffects.Detach(target->As_TechnoClass(), this);
 		}
 		Map.Remove(this);
-		xObject = NULL;
+		Set_Ref(this, xObject, NULL);
 		IsToDelete = true;
-		Mark(MARK_UP);
+		if (!ObjectTeardown::Is_Active()) {
+			Mark(MARK_UP);
+		}
 	}
 	if (AttachedBullet != NULL && (AbstractClass const *)AttachedBullet == target) {
 		Map.Remove(this);
-		AttachedBullet = NULL;
+		Set_Ref(this, AttachedBullet, NULL);
 		IsToDelete = true;
-		Mark(MARK_UP);
+		if (!ObjectTeardown::Is_Active()) {
+			Mark(MARK_UP);
+		}
 	}
 	if (Class == target) {
 		Class = NULL;

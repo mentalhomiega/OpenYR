@@ -33,6 +33,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "restart.h"
+#include "simmath.h"
 #include "always.h"
 
 #include "_alpha.h"
@@ -121,6 +122,7 @@
 #include "scheme.h"
 #include "script.h"
 #include "sdl/sdlwindow.h"
+#include "startupfail.h"
 #include "startuptrace.h"
 #include "session.h"
 #include "shapeset.h"
@@ -393,6 +395,7 @@ static bool Claim_Single_Instance(void)
 			AppMutex = NULL;
 		}
 		DebugString("TibSun is already running...Bail!\n");
+		Main_Window_Error_Box("OpenYR", Startup_Already_Running_Message().c_str());
 		return(false);
 	} else {
 
@@ -502,6 +505,9 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 	// re-asserts it). On x64 this sets the MXCSR rounding field, which all floating-point code uses.
 	unsigned int fp_control = 0;
 	_controlfp_s(&fp_control, _RC_CHOP, _MCW_RC);
+
+	// Same trigonometry on every CPU: the C runtime's FMA3 variants differ in the last bit.
+	Sim_Math_Init();
 
 	ProgramInstance = instance;
 
@@ -704,11 +710,9 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		Hud_Register_Setting_Previews();
 		Startup_Mark("interface shell");
 
-		do {
-			Windows_Message_Handler();
-		}
-		while (!GameInFocus);
-		Startup_Mark("window in focus");
+		// The data loads whether or not the window has the focus; the main loop pauses input while it lacks it.
+		Windows_Message_Handler();
+		Startup_Mark("window opened");
 
 		VisibleSurface->Fill(0);
 
@@ -744,9 +748,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		if (Special.IsFromInstall == true && !Spawner_Is_Requested()) {
 			ConfigINI.Put_Bool("Intro", "PlayIntro", false);
 
-			// Left closed, so that saving opens it for writing itself.
-			cfile->Close();
-			ConfigINI.Save(*cfile, false);
+			ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 		}
 
 		cfile->Close();

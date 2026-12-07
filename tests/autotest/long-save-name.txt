@@ -1,0 +1,12 @@
+; A save file whose name is 32 characters or more must not overflow the load list. The quick save is copied to
+; files named 31, 33, 40 and 100 characters long and the saves are listed after each copy. Expects a count of
+; saves listed after each copy, no entry name of 32 characters or more, and no exception.
+; Run from the repository root:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/long-save-name.txt -Seconds 120 -Filter "AUTOTEST|Exception|Save game"
+30 command CenterBase
+130 command QuickSave
+200 longsave 31
+210 longsave 33
+220 longsave 40
+230 longsave 100
+300 quit

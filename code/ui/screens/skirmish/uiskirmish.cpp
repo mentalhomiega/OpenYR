@@ -269,7 +269,7 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		return;
 	}
 	if (intent.Name == "lobbymode") {
-		if (Index_In_Range(intent.Value, State.Modes.size()) && intent.Value != State.Mode) {
+		if (Index_In_Range(intent.Value, State.Modes.size()) && intent.Value != State.Mode && !State.Modes[intent.Value].Disabled) {
 			State.Mode = intent.Value;
 			Service.Settle_Lobby(State, true);
 			Settle_Slots();
@@ -547,6 +547,7 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			option.RegisterMember("value", &UISkirmishOption::Value);
 			option.RegisterMember("color", &UISkirmishOption::Color);
 			option.RegisterMember("tip", &UISkirmishOption::Tip);
+			option.RegisterMember("disabled", &UISkirmishOption::Disabled);
 
 			slot.RegisterMember("kind", &UISkirmishSlot::Kind);
 			slot.RegisterMember("side", &UISkirmishSlot::Side);

@@ -51,6 +51,7 @@
 #include "stimer.h"
 
 #include <algorithm>
+#include <string>
 
 bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_progress);
 bool Send_Remote_File ( char const *file_name );
@@ -215,17 +216,9 @@ bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_
 
 	DebugString("Receiving download of file %s\n", (const char *)file_name);
 
-	CDFileClass save_file (file_name);
-
-	/*
-	**	If the file already exists then delete it and re-create it.
-	*/
-	if (save_file.Is_Available()) save_file.Delete();
-
-	/*
-	**	Open the file for write
-	*/
-	save_file.Open ( FileClass::WRITE );
+	// The file arrives under a temporary name and replaces the old copy only when complete.
+	std::string const partial_name = std::string(file_name) + ".PART";
+	CDFileClass save_file (partial_name.c_str());
 
 	/*
 	 * Work out how many blocks make up the whole file and allocate a flag array so we can
@@ -301,17 +294,25 @@ bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_
 	}
 
 	/*
-	 * The transfer is finished (or timed out). Write the whole reassembled buffer out to the
-	 * file in one go and free up the working buffers.
+	 * A complete transfer is written out in one go and moved over the old copy. A transfer that
+	 * timed out leaves the old copy alone.
 	 */
-	save_file.Write ( file_buffer, file_length );
+	if (return_code) {
+		return_code = save_file.Open ( FileClass::WRITE ) != 0 && save_file.Write ( file_buffer, file_length ) == (int)file_length;
+		std::string const partial_path = save_file.File_Name();
+		save_file.Close();
+		if (return_code) {
+			std::string const final_path = partial_path.substr(0, partial_path.size() - 5);
+			return_code = MoveFileExA(partial_path.c_str(), final_path.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
+		}
+		if (!return_code) {
+			DeleteFileA(partial_path.c_str());
+		}
+	}
 	delete [] file_buffer;
 	delete [] block_received;
 
-	DebugString("File download completed OK\n");
-
-	save_file.Close();
-	DebugString("Download file closed\n");
+	DebugString("File download %s\n", return_code ? "completed OK" : "failed");
 
 	if (show_progress) {
 		Progress.End_Dialog();

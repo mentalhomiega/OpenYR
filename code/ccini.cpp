@@ -87,6 +87,7 @@
 #include "airctype.h"
 #include "builtype.h"
 #include "category.h"
+#include "rawfile.h"
 #include "conquer.h"
 #include "coord.h"
 #include "dbgprint.h"
@@ -113,6 +114,8 @@
 #include "xstraw.h"
 
 #include <algorithm>
+#include <filesystem>
+#include <string>
 
 
 char const * const ActionName[ACTION_COUNT] = {
@@ -333,6 +336,35 @@ int CCINIClass::Save(FileClass & file, bool withdigest) const
 {
 	FilePipe pipe(file);
 	return(Save(pipe, withdigest));
+}
+
+
+/// <summary>
+/// Saves the INI database to a file in one piece. The data goes to a temporary file beside the
+/// path and is moved over the old file once it is whole, so a crash or a power cut while writing
+/// leaves the old file as it was.
+/// </summary>
+/// <returns>bool; Was the file replaced? On false the old file is untouched.</returns>
+bool CCINIClass::Save_Replacing(char const * path, bool withdigest) const
+{
+	std::string const temporary = std::string(path) + ".tmp";
+	int written = 0;
+	{
+		RawFileClass out(temporary.c_str());
+		written = Save(out, withdigest);
+	}
+
+	std::error_code error;
+	bool ok = written > 0 && std::filesystem::file_size(temporary, error) == (std::uintmax_t)written && !error;
+	if (ok) {
+		std::filesystem::rename(temporary, path, error);
+		ok = !error;
+	}
+	if (!ok) {
+		std::filesystem::remove(temporary, error);
+		DebugString("Could not replace %s; the old file is kept\n", path);
+	}
+	return(ok);
 }
 
 

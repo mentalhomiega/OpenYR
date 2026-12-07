@@ -70,11 +70,34 @@ follow the colour exactly, so the mask and the picture agree:
    uses the keyed mask: its red channel is the frame mask, and its alpha is
    zero where the frame has the layer key. The blend then keeps the layer's
    mask at keyed pixels.
-4. The composite binds the mask target as `s_mask`, point sampled, only while
+4. The overlay draws zero over what it covers ([below](#overlays-after-the-frame)).
+5. The composite binds the mask target as `s_mask`, point sampled, only while
    the frame drew a mask. Otherwise it reads no mask.
 
 The masks are point sampled throughout. The mask target is BGRA8, with the mask
 in the red channel. SDR output clears the target and never reads it.
+
+## Overlays after the frame
+
+Menus, dialogs, the in-game options and pause screens, and the developer overlay are drawn after the frame, on top of
+the colour. They must leave a mask of zero under every pixel they cover, opaque or translucent, or a light under a menu
+would boost the menu's own colour in the composite. Each kind of draw does this in the place it is made, so no screen
+needs a rule of its own:
+
+- **RmlUi and ImGui, drawn by the GPU.** `UIRmlBgfxRenderClass` (`code/ui/rml/rmlrender.cpp`) sends every colour draw
+  to the mask target a second time, with the same geometry, texture, transform and scissor, in the views `VIEW_MASK_UI`
+  and `VIEW_MASK_DEV`. They run after `VIEW_MASK`, which holds the scene's masks. The program is `fs_uimask.sc`: it
+  writes zero where the draw's alpha is 0.002 or more and discards the rest, so a fully clear pixel keeps the scene's
+  mask. Clip mask draws write no colour and are not repeated. The mask target is cleared and the scene's masks drawn
+  each frame, so a frame the game kept (`GpuKeptFrames`, `GpuKeptDraws`) or did not redraw still gets the overlay's
+  zero on top: nothing of the overlay is stored in the mask planes. SDR output has no mask target, and the draws are
+  skipped.
+- **Software draws on a surface with a plane.** Translucent fills (`DSurface::Fill_Rect_Trans`) and text (`WWFontClass`
+  and `BitFontClass`, one character cell at a time) call `Planes_After_Fill`, as plain fills and blits already did,
+  so the plane under them goes to zero before the frame is presented.
+
+The autotest step `maskprobe 1` ([AUTOTEST.md](AUTOTEST.md)) shows the finished mask target as the picture, without an
+HDR display, and `tests/autotest/hdr-mask-menu.txt` reads it with a light post under the in-game options menu.
 
 ## Writes of a pass the GPU draws
 
@@ -138,8 +161,10 @@ found it, and the mask the GPU built, with that mask, pass by pass.
 - Light posts have a name default (`NAPOST_A`, `NAPOST_AD`, `NAPOST_B`). The
   Chronosphere and Iron Curtain effects have no separate rule. They are emissive
   through their flags, such as `Translucency=50`, or through an `Emissive=` key.
-- Overlays drawn after the frame, such as menus, do not clear the mask under
-  them. A light source can glow through an overlay's pixels.
+- The overlay's clip masks (rounded corners) are not copied to the mask target, which has no stencil. A fragment the clip
+  mask cuts away still zeroes the mask under it, so the mask can be zero a few pixels beyond a rounded corner.
+- Text and translucent fills that the software draws zero the mask under the whole character cell or fill, not only
+  under the lit pixels.
 
 ## Where the code is
 

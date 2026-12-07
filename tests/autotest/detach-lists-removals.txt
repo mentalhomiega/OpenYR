@@ -1,0 +1,60 @@
+; The referrer lists name, for each object, the objects that point at it (docs/PERFORMANCE.md, "Referrer lists").
+; "detachlists on" turns on the detach check with the list check: at every removal broadcast each unit, soldier,
+; aircraft, building, bullet and animation is still visited, and one that the visit changed without being on the
+; removed object's list is counted as missed. This scene removes objects in the ways that store pointers: a battle
+; between cloaking tanks and soldiers, a loaded transport destroyed, a mind controller killed, V3 and carrier
+; missiles, a chrono legionnaire, a terror drone, and a quick save and load in the middle.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent48 -Script src-agent48/tests/autotest/detach-lists-removals.txt -Map XMP08T2.MAP -AIPlayers 1 -Mods tests/autotest/cloak-rules -Seconds 300 -Uncapped -Filter "AUTOTEST   detach lists|AUTOTEST hash|DETACH|LOADING GAME|Exception"
+; Expected: the "detach lists cloak" and "detach lists removal" lines at frames 395 and 900 count broadcasts and end
+; in "0 missed, 0 stale", the "detach lists audits" lines end in "0 unlisted", and no "DETACH LISTS" line and no
+; "member" line is logged. The hash lines are the same with the "detachlists on" line removed. With the Set_Ref
+; in TechnoClass::Assign_Target replaced by a plain store, the run logs "DETACH LISTS UNLISTED", 2 missed and
+; 4 unlisted, and names the member as techno.cpp and the line of its Serialize call.
+1 detaillog 0
+1 detachlists on
+1 hash 60
+20 reveal
+30 own MTNK 40 40
+30 own MTNK 42 40
+30 own HTNK 44 40
+30 own E1 40 42
+30 own E1 42 42
+30 own E2 44 42
+31 enemy MTNK 40 46
+31 enemy MTNK 42 46
+31 enemy HTNK 44 46
+31 enemy E1 40 47
+31 enemy E1 42 47
+32 own SAPC 50 40
+33 own GGI 51 40
+33 own GGI 51 41
+34 own MIND 56 40
+34 enemy E2 56 37
+35 own V3 60 42
+35 enemy NAPOWR 60 34
+36 own CLEG 47 40
+36 own DRON 48 42
+36 enemy HTNK 48 46
+37 own CARRIER 86 70
+37 neutral DEST 75 65
+50 enter GGI 50 40
+60 hunt MTNK
+60 hunt HTNK
+60 hunt E1
+60 hunt E2
+80 strike MIND 56 37
+80 strike V3 60 34
+80 strike CLEG 44 46
+80 strike DRON 48 46
+110 strike CARRIER 75 65
+300 command QuickSave
+360 hit SAPC:AP 5000
+380 kill MIND 1
+395 detachlists
+400 command QuickLoad
+460 hit SAPC:AP 5000
+480 kill MIND 1
+500 kill V3 1
+520 kill CARRIER 1
+900 detachlists
+910 quit

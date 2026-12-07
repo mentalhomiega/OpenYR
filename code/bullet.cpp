@@ -80,6 +80,7 @@
 #include "inline.h"
 #include "lightcon.h"
 #include "lstorm.h"
+#include "simmath.h"
 #include "suprtype.h"
 #include "map.h"
 #include "missile.h"
@@ -181,8 +182,8 @@ BulletClass::BulletClass(void) :
 void BulletClass::Set_Bullet_Data(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright)
 {
 	Class = (BulletTypeClass *)type;
-	Payback = payback;
-	TarCom = target;
+	Set_Ref(this, Payback, payback);
+	Set_Ref(this, TarCom, target);
 	MaxSpeed = max_speed;
 	Warhead = (WarheadTypeClass *)warhead;
 	IsBright = bright;
@@ -280,7 +281,7 @@ BulletClass::~BulletClass(void)
 					}
 				}
 
-				Payback = 0;
+				Set_Ref(this, Payback, 0);
 
 				if (!unlimbo) {
 					delete dog;
@@ -292,7 +293,7 @@ BulletClass::~BulletClass(void)
 	}
 
 	Class=0;
-	Payback=0;
+	Set_Ref(this, Payback, 0);
 	Bullets.Delete(this);
 }
 
@@ -391,7 +392,7 @@ void BulletClass::AI(void)
 		}
 		SpawnNextAnim = false;
 		if (follows) {
-			TarCom = &Map[PositionCoord];
+			Set_Ref(this, TarCom, &Map[PositionCoord]);
 		}
 		Bullet_Explodes(false);
 		Delete_Me();
@@ -587,7 +588,7 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	 */
 	double & rotvar = Rule->MissileROTVar;
 	double phase = ((Frame + Fetch_ID()) % TICKS_PER_SECOND) * (1.0 / TICKS_PER_SECOND);
-	int rot = (std::sin(phase * DEG_TO_RAD(360)) * rotvar + (rotvar + 1)) * Class->ROT;
+	int rot = (Sim_Sin(phase * DEG_TO_RAD(360)) * rotvar + (rotvar + 1)) * Class->ROT;
 
 	/*
 	 * Allow a sharper turn over the last cell of the approach so that the
@@ -1021,7 +1022,7 @@ int BulletClass::Shape_Number(void) const
 	int shapenum = 0;
 
 	if (!Class->IsFaceless) {
-		shapenum = UnitClass::BodyShape[DirType(std::atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
+		shapenum = UnitClass::BodyShape[DirType(Sim_Atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
 		shapenum = ProjectileRules::Rotating_Frame(shapenum, Class->AnimLength, Class->AnimRate, Frame);
 	}
 
@@ -1149,20 +1150,20 @@ void BulletClass::Detach(AbstractClass const * target, bool all)
 		**	in limbo, then don't detach.  If for any other reason, detach.
 		*/
 		if (Payback->What_Am_I() != RTTI_INFANTRY || !((InfantryClass *)Payback)->Class->IsDog) {
-			Payback = 0;
+			Set_Ref(this, Payback, 0);
 		}
 	}
 
 	if (all && target == TarCom) {
-		TarCom = NULL;
+		Set_Ref(this, TarCom, NULL);
 	}
 #endif
 
 	if (Payback == target) {
-		Payback = NULL;
+		Set_Ref(this, Payback, NULL);
 	}
 	if (TarCom == target) {
-		TarCom = NULL;
+		Set_Ref(this, TarCom, NULL);
 	}
 	if (Class == target) {
 		Class = NULL;
@@ -1171,7 +1172,7 @@ void BulletClass::Detach(AbstractClass const * target, bool all)
 		NextAnim = NULL;
 	}
 	if (AttachedSystem == target) {
-		AttachedSystem = NULL;
+		Set_Ref(this, AttachedSystem, NULL);
 	}
 }
 
@@ -1292,7 +1293,7 @@ bool BulletClass::Unlimbo(Coord const & coord, TVelocity3D<double> const & veloc
 
 		// Ares supports only smoke systems here; another kind of system is not attached.
 		if (IsActive && AttachedSystem == NULL && Class->AttachedSystem != NULL && Class->AttachedSystem->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
-			AttachedSystem = new ParticleSystemClass(Class->AttachedSystem, PositionCoord, NULL, this);
+			Set_Ref(this, AttachedSystem, new ParticleSystemClass(Class->AttachedSystem, PositionCoord, NULL, this));
 			AUTOTEST_LOG("attached system %s on %s\n",Class->AttachedSystem->Name(), Class->Name());
 		}
 
@@ -1985,8 +1986,8 @@ void BulletClass::Direct_Rock(void)
 		if (Payback->Is_Foot()) {
 			FootClass * victim = (FootClass *)target;
 			FootClass * firer = (FootClass *)Payback;
-			victim->DirectRockerLinkedUnit = firer;
-			firer->DirectRockerLinkedUnit = victim;
+			Set_Ref(victim, victim->DirectRockerLinkedUnit, firer);
+			Set_Ref(firer, firer->DirectRockerLinkedUnit, victim);
 		}
 	}
 }
@@ -2396,7 +2397,7 @@ ClassID BulletClass::Class_ID(void) const
 void BulletClass::Assign_Target(AbstractClass * target)
 {
 	Sync_Record_Target(*this, target, (unsigned)(uintptr_t)_ReturnAddress());
-	TarCom = target;
+	Set_Ref(this, TarCom, target);
 }
 
 

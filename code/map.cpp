@@ -106,6 +106,7 @@
 
 #include "overlay.hh"
 #include "ramp.hh"
+#include "typelookup.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -2956,7 +2957,8 @@ int MapClass::Zone_Reset(void)
 		nzone[0] = 0xFFFF;
 	}
 
-	return(Zones[0][bestzone]);
+	// A map without a passable cell has no best zone; the empty map of a new scenario is one.
+	return(bestzone < 0 ? 0 : Zones[0][bestzone]);
 }
 
 
@@ -9365,9 +9367,9 @@ void MapClass::Collapse_Cliff_Tile(Cell point, int tile_type, int slope_a, int s
 	/*
 	 * Scatter the debris animations across the collapsed area.
 	 */
-	AnimTypeClass * med1 = AnimTypes[AnimTypeClass::From_Name("XGRYMED1")];
-	AnimTypeClass * med2 = AnimTypes[AnimTypeClass::From_Name("XGRYMED2")];
-	AnimTypeClass * sml1 = AnimTypes[AnimTypeClass::From_Name("XGRYSML1")];
+	AnimTypeClass * med1 = Find_Type<AnimTypeClass>(AnimTypes, "XGRYMED1");
+	AnimTypeClass * med2 = Find_Type<AnimTypeClass>(AnimTypes, "XGRYMED2");
+	AnimTypeClass * sml1 = Find_Type<AnimTypeClass>(AnimTypes, "XGRYSML1");
 
 	for (y = point.Y; y < point.Y + extent.Y; y++) {
 		for (x = point.X; x < point.X + extent.X; x++) {
@@ -9386,6 +9388,9 @@ void MapClass::Collapse_Cliff_Tile(Cell point, int tile_type, int slope_a, int s
 					case 2:
 						type = sml1;
 						break;
+				}
+				if (type == NULL) {
+					continue;
 				}
 				AnimClass * anim = new AnimClass(type, Coord(cell, LEVEL_LEPTON_H * Map[cell].Height) + Coord(Scen->RandomNumber(-12, 12), Scen->RandomNumber(-8, 8), 0), Random_Pick(0, 2), 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 			}

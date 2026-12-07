@@ -106,6 +106,7 @@ void Remove_Occupants(TechnoClass * techno)
 	}
 	while (building->Occupants.Count() > 0) {
 		InfantryClass * occupant = building->Occupants[0];
+		Referrer_Removed(building, occupant);
 		building->Occupants.Delete_Index(0);
 		occupant->Record_The_Kill(techno);
 		occupant->Delete_Me();
@@ -130,7 +131,7 @@ void Leave_Transport(TechnoClass * techno)
 	}
 	bool const was_gunner = transport->Cargo.Attached_Object() == foot;
 	transport->Cargo.Detach(foot);
-	techno->Transporter = NULL;
+	Set_Ref(techno, techno->Transporter, NULL);
 	if (transport->TClass->IsGunner && was_gunner) {
 		FootClass * next = transport->Cargo.Attached_Object();
 		if (next == NULL) {

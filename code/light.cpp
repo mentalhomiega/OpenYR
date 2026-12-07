@@ -22,6 +22,7 @@
 #include "map.h"
 #include "milsectmr.h"
 #include "savestream.h"
+#include "simmath.h"
 #include "sun.h"
 #include "tactical.h"
 #include "tracker.h"
@@ -226,7 +227,7 @@ void LightSourceClass::Recalculate_Affected_Cells(bool defer)
 					int dy = cell_coord.Y - Position.Y;
 					int dist = dx * dx + dy * dy;
 
-					if (int(std::sqrt(dist)) <= Visibility) {
+					if (int(Sim_Sqrt(dist)) <= Visibility) {
 						if (defer) {
 							PendingCells.Add(new PendingCellClass(test_cell));
 						} else {

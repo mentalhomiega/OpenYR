@@ -22,3 +22,8 @@ void Peers_Receive(int seat, GlobalPacketType const & packet);
 // Judges every other player's report before the first frame. Answers false after telling the player why
 // when the match must not start.
 bool Peers_Verify(void);
+
+// True once a match's peer check found that every other player reported and runs the same
+// development switches as this machine, the autotest harness among them. Only then may the harness
+// change the game state of this copy alone in a network game, as the netsync tests expect.
+bool Peers_Harness_Agreed(void);

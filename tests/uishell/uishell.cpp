@@ -8,7 +8,9 @@
  ******************************************************************************/
 
 #include "ui/uishell.h"
+#include "testscratch.h"
 
+#include "ui/rml/rmlfontfallback.h"
 #include "ui/rml/rmlfontfon.h"
 #include "ui/rml/rmlimage.h"
 #include "ui/rml/rmlkeys.h"
@@ -54,6 +56,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -3599,7 +3602,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(Fixture_Row(presenter.State, "GraphicsQuality")->Value == 3, "ticking the vehicle switch by hand makes the graphics quality read Custom");
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("declared settings", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000") != service.Calls.end(), "accepting applies the declared switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 1100000000") != service.Calls.end(), "accepting applies the declared switches together");
 
 		view->Release();
 		context.Update();
@@ -4044,7 +4047,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
 			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
@@ -4067,7 +4070,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {
@@ -5370,6 +5373,13 @@ void Test_Classic_Options_Presenter(void)
 		UIClassicOptionsPresenterClass presenter = Classic_Options_Presenter(parts);
 		Drive(presenter, "mods");
 		Check(presenter.Result.has_value() && presenter.Next == UIClassicOptionsPresenterClass::NEXT_MODS, "the Mods button names the mods screen next");
+	}
+
+	{
+		RecordingClassicOptionsPartsClass parts;
+		UIClassicOptionsPresenterClass presenter = Classic_Options_Presenter(parts);
+		Drive(presenter, "settings");
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Next == UIClassicOptionsPresenterClass::NEXT_SETTINGS, "the More settings button applies the page and names the tabbed settings next");
 	}
 }
 
@@ -6869,21 +6879,12 @@ static void Collect_Outside(Rml::Element * element, Rml::Vector2f low, Rml::Vect
 }
 
 
-// Another copy of this test (two checks at once) must not share our scratch folders, so each run names its own.
-static std::string Run_Id(void)
-{
-	static std::string const id = std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-	return(id);
-}
-
 // Lays the setup out the way a menu style does: the style's own files laid over the shipped ones, in
 // a context the size the style is designed for, with every seat a map could hold in use.
 static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfaceClass & system, char const * style, int width, int height, Rml::Vector2f panel)
 {
 	std::filesystem::path const shipped(OPENTS_UI_DIR);
-	std::filesystem::path const folder = std::filesystem::temp_directory_path() / (std::string("openyr-skirmish-") + style + "-" + Run_Id());
-	std::filesystem::remove_all(folder);
-	std::filesystem::create_directories(folder);
+	std::filesystem::path const folder = TestScratch::Folder(std::string("skirmish-") + style);
 	for (std::filesystem::path const & from : {shipped, shipped / "themes" / style}) {
 		for (std::filesystem::directory_entry const & entry : std::filesystem::directory_iterator(from)) {
 			if (entry.is_regular_file()) {
@@ -7634,6 +7635,78 @@ void Test_Effects_Documents(Rml::Context & context, RecordingRenderInterfaceClas
 
 	Check(!render.ClipMaskEnabled, "a document that clipped leaves no mask in force behind it");
 }
+
+
+// The width of each character of text in the shipped face, summed per character. A character the
+// face lacks is drawn as the replacement glyph, so it has the replacement's width.
+static bool Characters_All_Drawn(Rml::FontEngineInterface & engine, Rml::FontFaceHandle handle, char const * const * characters, int count)
+{
+	Rml::String language;
+	Rml::TextShapingContext shaping{language};
+	int replacement = engine.GetStringWidth(handle, "\xEF\xBF\xBD", shaping);
+
+	for (int index = 0; index < count; index++) {
+		int width = engine.GetStringWidth(handle, Rml::StringView(characters[index]), shaping);
+		if (width <= 0 || width == replacement) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+void Test_Fallback_Fonts(void)
+{
+	std::filesystem::path directory(OPENTS_UI_DIR);
+	std::filesystem::current_path(directory);
+
+	RecordingRenderInterfaceClass render;
+	CountingSystemInterfaceClass system;
+	Rml::SetRenderInterface(&render);
+	Rml::SetSystemInterface(&system);
+	Check(Rml::Initialise(), "RmlUi initialises for the fallback font test");
+
+	Check(Rml::LoadFontFace((directory / "Arimo.ttf").string(), "fullfnt", Rml::Style::FontStyle::Normal), "the shipped face answers for the family");
+
+	static char const * const chinese[] = {"\xE4\xBD\xA0", "\xE5\xA5\xBD", "\xE4\xB8\x96", "\xE7\x95\x8C"};
+	static char const * const cyrillic[] = {"\xD0\x9F", "\xD1\x80", "\xD0\xB8", "\xD0\xB2", "\xD0\xB5", "\xD1\x82"};
+	static char const * const greek[] = {"\xCE\xA9", "\xCE\xB1", "\xCE\xB2"};
+
+	Rml::FontEngineInterface * engine = Rml::GetFontEngineInterface();
+	Rml::FontFaceHandle handle = engine->GetFontFaceHandle("fullfnt", Rml::Style::FontStyle::Normal, Rml::Style::FontWeight::Normal, 16);
+	Check(handle != 0, "the shipped face has a handle at 16 pixels");
+
+	bool shippedhasreplacement = engine->GetStringWidth(handle, "\xEF\xBF\xBD", Rml::TextShapingContext{Rml::String()}) > 0;
+	Check(shippedhasreplacement, "the shipped face draws the replacement glyph, so a missing character can be told apart");
+	Check(Characters_All_Drawn(*engine, handle, cyrillic, 6), "Cyrillic is drawn by the shipped face");
+	Check(Characters_All_Drawn(*engine, handle, greek, 3), "Greek is drawn by the shipped face");
+
+	Check(!Characters_All_Drawn(*engine, handle, chinese, 4), "Chinese is missing from the shipped face alone");
+
+	char const * windows = std::getenv("WINDIR");
+	std::vector<std::vector<unsigned char>> data;
+	std::vector<UILoadedFallback> loaded = UI_Load_Fallback_Fonts([windows](char const * name) {
+		std::filesystem::path path = std::filesystem::path(windows != nullptr ? windows : "") / "Fonts" / name;
+		return(windows != nullptr && std::filesystem::exists(path) ? path.string() : std::string());
+	}, data);
+
+	bool haschinese = false;
+	for (UILoadedFallback const & face : loaded) {
+		std::printf("  fallback %s (%s)\n", face.File, face.Script);
+		haschinese = haschinese || std::strcmp(face.Script, "Chinese") == 0;
+	}
+
+	if (haschinese) {
+		handle = engine->GetFontFaceHandle("fullfnt", Rml::Style::FontStyle::Normal, Rml::Style::FontWeight::Normal, 16);
+		Check(Characters_All_Drawn(*engine, handle, chinese, 4), "Chinese is drawn once a Chinese fallback face is loaded");
+		Check(Characters_All_Drawn(*engine, handle, cyrillic, 6), "Cyrillic is still drawn after the fallback faces load");
+	} else {
+		std::printf("  no Chinese system font on this machine, so the fallback check was skipped\n");
+	}
+
+	Rml::Shutdown();
+}
+
 
 
 void Test_Documents(void)
@@ -9169,6 +9242,7 @@ int main(void)
 	Test_Restate_Presenter();
 	Test_Strings();
 	Test_Documents();
+	Test_Fallback_Fonts();
 	Test_Shell();
 
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");

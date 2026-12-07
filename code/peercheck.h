@@ -32,7 +32,17 @@ namespace PeerCheck
 		int Art = 0;
 		int AI = 0;
 		ModSync::Signature Mods;
+
+		// SWITCH_* bits: development switches that change what the simulation does.
+		unsigned int Switches = 0;
 	};
+
+	// The autotest harness is running: its steps can change a copy of the game without an event.
+	constexpr unsigned int SWITCH_HARNESS = 1;
+
+	// OPENYR_PATH_AHEAD forces paths ahead on or off, whatever the match's rule says.
+	constexpr unsigned int SWITCH_PATH_AHEAD_ON = 2;
+	constexpr unsigned int SWITCH_PATH_AHEAD_OFF = 4;
 
 	// How far apart two players are, coarsest first. A different build makes everything else moot, and
 	// different mods usually explain different data.
@@ -42,6 +52,7 @@ namespace PeerCheck
 		BUILD,
 		MODS,
 		DATA,
+		SWITCHES,
 	};
 
 	struct Verdict

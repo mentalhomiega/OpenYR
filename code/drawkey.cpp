@@ -34,6 +34,7 @@
 #include "objtype.h"
 #include "particle.h"
 #include "partsys.h"
+#include "perfstat.h"
 #include "tactical.h"
 #include "terrain.h"
 #include "tracker.h"
@@ -104,8 +105,9 @@ struct KeyRecord
 	Point2D Place;
 	bool Visible = false;
 	int Pass = 0;
-	// The game frame of that pass, and the draw itself while GpuKeptDraws keeps it.
+	// The game frame of that pass, Placing_Of then, and the draw itself while GpuKeptDraws keeps it.
 	int GameFrame = -1;
+	std::uint64_t Placing = 0;
 	GpuKeptDraw Kept;
 	std::vector<KeyBlit> Blits;
 	std::vector<KeyMask> Masks;
@@ -164,6 +166,7 @@ struct
 	ObjectClass const * Object = NULL;
 	DrawKeyPart Part = DRAW_KEY_BODY;
 	std::uint64_t Outside = 0;
+	std::uint64_t Placing = 0;
 	Point2D Place;
 	bool Visible = false;
 	KeyRecord * Record = NULL;
@@ -250,6 +253,41 @@ std::vector<ByteRange> const & Ignored_Of(ObjectClass const & object)
 }
 
 
+// The key compares the raw bytes of an object, and among them the unused part of an inline std::string buffer, which
+// the address sanitizer marks as unreadable. Only the sanitizer's build reads these bytes one by one, past its check.
+#ifdef __SANITIZE_ADDRESS__
+__declspec(no_sanitize_address) bool Same_Raw(unsigned char const * a, unsigned char const * b, std::size_t size)
+{
+	for (std::size_t i = 0; i < size; i++) {
+		if (a[i] != b[i]) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+__declspec(no_sanitize_address) void Copy_Raw(unsigned char const * from, std::size_t size, std::vector<unsigned char> & to)
+{
+	to.resize(size);
+	for (std::size_t i = 0; i < size; i++) {
+		to[i] = from[i];
+	}
+}
+#else
+bool Same_Raw(unsigned char const * a, unsigned char const * b, std::size_t size)
+{
+	return(std::memcmp(a, b, size) == 0);
+}
+
+
+void Copy_Raw(unsigned char const * from, std::size_t size, std::vector<unsigned char> & to)
+{
+	to.assign(from, from + size);
+}
+#endif
+
+
 // Whether the object's bytes outside the ignored ranges equal the copy.
 bool Same_Bytes(ObjectClass const & object, std::vector<unsigned char> const & copy)
 {
@@ -260,12 +298,12 @@ bool Same_Bytes(ObjectClass const & object, std::vector<unsigned char> const & c
 	unsigned char const * const bytes = (unsigned char const *)&object;
 	std::size_t at = 0;
 	for (ByteRange const & range : Ignored_Of(object)) {
-		if (std::memcmp(bytes + at, copy.data() + at, range.First - at) != 0) {
+		if (!Same_Raw(bytes + at, copy.data() + at, range.First - at)) {
 			return(false);
 		}
 		at = range.First + range.Size;
 	}
-	return(std::memcmp(bytes + at, copy.data() + at, size - at) == 0);
+	return(Same_Raw(bytes + at, copy.data() + at, size - at));
 }
 
 
@@ -426,8 +464,6 @@ std::uint64_t Mix(std::uint64_t hash, std::uint64_t value)
 std::uint64_t Pass_View(void)
 {
 	std::uint64_t hash = Fnv64_Add_Bytes(FNV64_BASIS, &TacticalRect, sizeof(TacticalRect));
-	hash = Add(hash, TacticalMap->TacPixelX);
-	hash = Add(hash, TacticalMap->TacPixelY);
 	hash = Add(hash, TacticalMap->ZoomFactor);
 	hash = Add(hash, Settings);
 	hash = Add(hash, Kept_Table_Generation());
@@ -439,8 +475,8 @@ std::uint64_t Pass_View(void)
 
 
 // What the object's draws read that can change between two passes of one game frame, during which the game's own
-// state stands still: the view, the settings, the drawing tables, the pointer and the clocks that do not count game
-// frames. With the object's bytes, its place and the game frame it is the key of a kept draw.
+// state stands still, apart from where the object is drawn: the size and zoom of the view, the settings, the drawing
+// tables, the pointer and the clocks that do not count game frames.
 std::uint64_t View_Of(ObjectClass const & object, DrawKeyPart part)
 {
 	std::uint64_t hash = Mix(PassView, (std::uint64_t)part);
@@ -454,19 +490,31 @@ std::uint64_t View_Of(ObjectClass const & object, DrawKeyPart part)
 		if (TechnoClass::TalkBubbleOwner == &object) {
 			hash = Mix(hash, (std::uint64_t)TechnoClass::TalkBubbleType * 2 + ((int)TechnoClass::TalkBubbleTimer > 0));
 		}
-		if (Options.GpuVoxelSubpixel) {
-			float shift[2] = { 0.0f, 0.0f };
-			object.Render_Sub_Offset(shift[0], shift[1]);
-			std::uint64_t bits = 0;
-			std::memcpy(&bits, shift, sizeof(bits));
-			hash = Mix(hash, bits);
-		}
+	}
+	return(hash);
+}
+
+
+// Where the object is drawn beyond its whole pixel: the view's origin, which the depth and the click list entries
+// take, and for a vehicle the part of a pixel its voxels are moved by.
+std::uint64_t Placing_Of(ObjectClass const & object)
+{
+	std::uint64_t hash = Mix((std::uint64_t)(unsigned)TacticalMap->TacPixelX, (std::uint64_t)(unsigned)TacticalMap->TacPixelY);
+	if (Options.GpuVoxelSubpixel && object.RTTI == RTTI_UNIT) {
+		float shift[2] = { 0.0f, 0.0f };
+		object.Render_Sub_Offset(shift[0], shift[1]);
+		std::uint64_t bits = 0;
+		std::memcpy(&bits, shift, sizeof(bits));
+		hash = Mix(hash, bits);
 	}
 	return(hash);
 }
 
 
 // Counts the bytes in which the object differs from the copy, outside the ignored ranges.
+#ifdef __SANITIZE_ADDRESS__
+__declspec(no_sanitize_address)
+#endif
 void Count_Changed_Bytes(ObjectClass const & object, std::vector<unsigned char> const & copy, KeyCount & count)
 {
 	if (copy.size() != Size_Of(object)) {
@@ -849,10 +897,18 @@ bool DrawKey_Begin_Object(ObjectClass const & object, DrawKeyPart part, bool kee
 		return(false);
 	}
 	Open.Outside = View_Of(object, part);
+	Open.Placing = Placing_Of(object);
 	KeyRecord const & record = *Open.Record;
 	kept = &Open.Record->Kept;
-	return(record.Pass == Pass - 1 && record.GameFrame == Frame && record.Visible && record.Place == Open.Place
-		&& record.Outside == Open.Outside && Same_Bytes(object, record.Bytes));
+	if (record.Pass != Pass - 1 || record.GameFrame != Frame || !record.Visible || record.Outside != Open.Outside || !Same_Bytes(object, record.Bytes)) {
+		return(false);
+	}
+	if (record.Place != Open.Place || record.Placing != Open.Placing) {
+		// The draw is the one kept but for where it lies.
+		Perf_Count(PERF_COUNT_GPU_MOVED_DRAWS);
+		return(false);
+	}
+	return(true);
 }
 
 
@@ -871,8 +927,9 @@ namespace {
 
 void Store_Key(ObjectClass const & object, KeyRecord & record)
 {
-	record.Bytes.assign((unsigned char const *)&object, (unsigned char const *)&object + Size_Of(object));
+	Copy_Raw((unsigned char const *)&object, Size_Of(object), record.Bytes);
 	record.Outside = Open.Outside;
+	record.Placing = Open.Placing;
 	record.Place = Open.Place;
 	record.Visible = Open.Visible;
 	record.Pass = Pass;

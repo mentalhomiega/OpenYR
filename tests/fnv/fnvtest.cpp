@@ -23,6 +23,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include "testscratch.h"
 #include <string>
 
 namespace {
@@ -93,8 +94,7 @@ void Test_64(void)
 
 void Test_File(void)
 {
-	std::filesystem::path const folder = std::filesystem::temp_directory_path() / "opents-fnvtest";
-	std::filesystem::create_directories(folder);
+	std::filesystem::path const folder = TestScratch::Folder("fnv");
 	for (Vector const & vector : VECTORS) {
 		std::filesystem::path const file = folder / "hashed.bin";
 		{

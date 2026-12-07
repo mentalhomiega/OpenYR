@@ -20,6 +20,8 @@
 #include <cstdio>
 #include <string>
 
+#include "testscratch.h"
+
 namespace {
 
 int Failures = 0;
@@ -78,7 +80,7 @@ int main(int argc, char ** argv)
 	 * The revision survives the file on disk and the fields-only read the load list makes.
 	 */
 	{
-		std::string const scratch = (argc > 1) ? argv[1] : ".";
+		std::string const scratch = (argc > 1) ? std::string(argv[1]) : TestScratch::Folder("saverevision").string();
 		CreateDirectoryA(scratch.c_str(), nullptr);
 		std::string const path = scratch + "\\REVISION.SAV";
 
@@ -96,6 +98,9 @@ int main(int argc, char ** argv)
 		Check(back.Load(listed) && back.Is_Current_Revision(), "the listed save is current");
 
 		DeleteFileA(path.c_str());
+		if (argc <= 1) {
+			RemoveDirectoryA(scratch.c_str());
+		}
 	}
 
 	/*

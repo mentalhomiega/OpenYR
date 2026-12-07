@@ -278,6 +278,8 @@ struct Old_Gpu
 	int PerfOverlay = PERF_OVERLAY_OFF;
 	int ZoomOutView = ZOOM_OUT_VIEW_ORIGINAL;
 	bool AirstrikeRechargeCue = true;
+	bool BlockedPlacementCross = true;
+	bool OriginalGameFont = true;
 	bool HudFramework = false;
 	int SidebarRows = 4;
 	int SidebarOpacity = 80;
@@ -322,6 +324,8 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Video", "ZoomOutView", "Original", name, sizeof(name));
 	old.ZoomOutView = Enum_From_Name(ZoomOut_Names, name, ZOOM_OUT_VIEW_ORIGINAL);
 	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
+	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
+	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
 	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 80), 0, 100);
@@ -363,6 +367,8 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_String("Video", "PerfOverlay", Enum_Name(Overlay_Names, old.PerfOverlay, "Off"));
 	ini.Put_String("Video", "ZoomOutView", Enum_Name(ZoomOut_Names, old.ZoomOutView, "Original"));
 	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
+	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
+	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
 	ini.Put_Int("Options", "SidebarRows", old.SidebarRows);
 	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
@@ -433,7 +439,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
 		"SoundMix", "DuckEffects",
 	};
@@ -451,7 +457,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
-		"Interface", "Show airstrike recharge",
+		"Interface", "Show airstrike recharge", "Original game font",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");

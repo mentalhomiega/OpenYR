@@ -11,6 +11,7 @@
 
 #include "_rules.h"
 #include "_ui.h"
+#include "autotest.h"
 #include "csf.h"
 #include "lobbycolor.h"
 #include "conquer.h"
@@ -18,14 +19,19 @@
 #include "globals.h"
 #include "houstype.h"
 #include "ipxmgr.h"
+#include "dbgprint.h"
+#include "lanlobbymode.h"
 #include "language/language.h"
+#include "modlobby.h"
 #include "netdlg.h"
 #include "netdlg2.h"
 #include "netshare.h"
 #include "options.h"
+#include "ui/uilobbyrows.h"
 #include "rules.h"
 #include "session.h"
 #include "ui/screens/colorpick/uicolorpick.h"
+#include "ui/screens/scenario/uiscenario.h"
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
@@ -127,6 +133,29 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 }
 
 
+void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, bool read_only)
+{
+	state.Declared = false;
+	state.Modes.clear();
+	state.LobbyRows.clear();
+	int const mode = lobby.Find_Mode(choice.Mode);
+	if (lobby.Is_Empty() || mode < 0) {
+		return;
+	}
+
+	state.Declared = true;
+	for (int index = 0; index < static_cast<int>(lobby.Modes.size()); index++) {
+		UINetOption option;
+		option.Label = UI_Lobby_Mode_Label(lobby.Modes[index]);
+		option.Disabled = !lobby.Mode_Is_Playable(index);
+		state.Modes.push_back(option);
+	}
+	state.Mode = mode;
+	int const locked = UI_Lobby_Build_Rows(lobby, choice, Session.ScenarioFileName, UI_NET_LOBBY_KEY, read_only, state.LobbyRows);
+	state.ModeTip = UI_Lobby_Mode_Tip(lobby, locked);
+}
+
+
 namespace
 {
 
@@ -142,6 +171,8 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Color(int index, unsigned int custom) override;
 		virtual void Set_Switch(UINetSwitch which, bool on) override;
 		virtual void Set_Slider(UINetSlider which, int value) override;
+		virtual void Set_Lobby_Mode(int index) override;
+		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override;
 		virtual void Kick(std::vector<std::string> const & names) override;
 		virtual void Accept(void) override;
 		virtual void Pick_Map(void) override;
@@ -251,9 +282,23 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.MapName = Session.Options.ScenarioDescription;
 	UI_Map_Preview_Image(state.Preview);
 
-	UI_Net_Fill_Options(state, 6, UI_NET_MIN_MONEY);
+	// A mod's declared lobby: the host chooses, and a guest sees the host's choice, or why it cannot be played.
+	bool humans_only = false;
+	state.Declared = false;
+	state.Modes.clear();
+	state.LobbyRows.clear();
+	if (Lan_Lobby_Offered() && (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST)) {
+		LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+		LobbyChoiceType const & choice = state.Host ? Lan_Lobby_Host_Choice() : Lan_Lobby_Guest_Choice();
+		UI_Net_Fill_Lobby(state, lobby, choice, !state.Host);
+		int const mode = lobby.Find_Mode(choice.Mode);
+		humans_only = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly;
+		state.StartNote = state.Host ? std::string() : Lan_Lobby_Guest_Problem();
+	}
+	UI_Net_Fill_Options(state, humans_only ? 0 : 6, UI_NET_MIN_MONEY);
 
-	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0;
+	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
+		&& Lan_Lobby_Guest_Problem().empty();
 	state.CanGo = true;
 }
 
@@ -331,6 +376,30 @@ void UINetLobbyEngineServiceClass::Set_Slider(UINetSlider which, int value)
 }
 
 
+void UINetLobbyEngineServiceClass::Set_Lobby_Mode(int index)
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	if (Net2LobbyPhase != NET2_LOBBY_HOST || !lobby.Mode_Is_Playable(index)) {
+		return;
+	}
+	Lan_Lobby_Host_Choice().Mode = lobby.Modes[index].Name;
+	Lan_Lobby_Settle_Host();
+	PumpGameopts(1, 0);
+	DebugString("[Lobby] LAN game mode %s on %s, %d maps offered.\n", lobby.Modes[index].Name.c_str(), Session.ScenarioFileName,
+		AutoTest_Active() ? Mod_Lobby_Maps_Offered(lobby, index) : -1);
+}
+
+
+void UINetLobbyEngineServiceClass::Set_Lobby_Rows(std::vector<UISettingRow> const & rows)
+{
+	if (Net2LobbyPhase != NET2_LOBBY_HOST) {
+		return;
+	}
+	UI_Lobby_Take_Rows(rows, UI_NET_LOBBY_KEY, Lan_Lobby_Host_Choice());
+	PumpGameopts(1, 0);
+}
+
+
 void UINetLobbyEngineServiceClass::Kick(std::vector<std::string> const & names)
 {
 	for (std::string const & name : names) {
@@ -353,7 +422,13 @@ void UINetLobbyEngineServiceClass::Accept(void)
 
 void UINetLobbyEngineServiceClass::Pick_Map(void)
 {
+	// A declared lobby offers only the maps its mode lists.
+	int const mode = Lan_Lobby_Offered() ? Mod_Lobby_Network().Find_Mode(Lan_Lobby_Host_Choice().Mode) : -1;
+	if (mode >= 0) {
+		UI_Scenario_Dialog_Filter([mode](std::string const & file) { return(Mod_Lobby_Network().Map_In_Mode(file, mode)); });
+	}
 	Net2Pick_Map();
+	UI_Scenario_Dialog_Filter(nullptr);
 }
 
 

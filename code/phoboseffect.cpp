@@ -280,6 +280,8 @@ bool PhobosEffectsClass::Attach(TechnoClass * owner, int type_index, TechnoClass
 	bool const apply_firepower = type->IsDurationApplyFirepowerMult && invoker != nullptr;
 	added.Duration = PhobosRules::Effect_Duration(duration, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(invoker) : 1.0, type->IsDurationApplyArmorMultOnTarget, armor);
 	Effects.push_back(added);
+	Referrer_Added(owner, added.Invoker);
+	Referrer_Added(owner, added.Source);
 	if (type->Tint.Is_Set()) {
 		Phobos_Tint_Changed(owner);
 	}
@@ -676,6 +678,8 @@ void PhobosEffectsClass::AI(TechnoClass * owner)
 		Hand_On_Anim(effect);
 		Remove_Status_Anim(effect.Anim);
 		bool const tinted = effect.Kind().Tint.Is_Set();
+		Referrer_Removed(owner, Effects[index].Invoker);
+		Referrer_Removed(owner, Effects[index].Source);
 		Effects.erase(Effects.begin() + index);
 		if (tinted) {
 			Phobos_Tint_Changed(owner);
@@ -701,6 +705,8 @@ void PhobosEffectsClass::Limbo(TechnoClass * owner)
 			continue;
 		}
 		Add_Expire_Shot(owner, effect, PhobosRules::EXPIRE_ON_DISCARD, shots, false);
+		Referrer_Removed(owner, Effects[index].Invoker);
+		Referrer_Removed(owner, Effects[index].Source);
 		Effects.erase(Effects.begin() + index);
 	}
 	if (!ScenarioInit && owner->Strength > 0) {
@@ -846,17 +852,17 @@ void PhobosEffectsClass::Clear(void)
 
 
 // Forgets a removed animation or invoker. An effect with DiscardOn=invokerdie ends when its invoker is removed.
-void PhobosEffectsClass::Detach(AbstractClass const * target)
+void PhobosEffectsClass::Detach(TechnoClass const * owner, AbstractClass const * target)
 {
 	for (EffectStruct & effect : Effects) {
 		if (effect.Anim == target) {
 			effect.Anim = nullptr;
 		}
 		if (effect.Source == target) {
-			effect.Source = nullptr;
+			Set_Ref(owner, effect.Source, nullptr);
 		}
 		if (effect.Invoker == target) {
-			effect.Invoker = nullptr;
+			Set_Ref(owner, effect.Invoker, nullptr);
 			if ((effect.Kind().DiscardOn & PhobosRules::DISCARD_INVOKERDIE) != 0) {
 				effect.IsDiscardPending = true;
 			}
@@ -1210,6 +1216,8 @@ int PhobosEffectsClass::Remove_All_Of_Type(TechnoClass * owner, int type, int mi
 		}
 		Hand_On_Anim(effect);
 		Remove_Status_Anim(effect.Anim);
+		Referrer_Removed(owner, Effects[index].Invoker);
+		Referrer_Removed(owner, Effects[index].Source);
 		Effects.erase(Effects.begin() + index);
 		if (!kind->IsCumulative) {
 			break;
@@ -1331,6 +1339,8 @@ void PhobosEffectsClass::Convert(TechnoClass * owner)
 		AUTOTEST_LOG("effect %s ended by the change to %s\n", kind.Name.c_str(), owner->TClass->Name());
 		Hand_On_Anim(effect);
 		Remove_Status_Anim(effect.Anim);
+		Referrer_Removed(owner, Effects[index].Invoker);
+		Referrer_Removed(owner, Effects[index].Source);
 		Effects.erase(Effects.begin() + index);
 	}
 	Fire_Expire_Shots(owner, shots);
@@ -1383,6 +1393,8 @@ void PhobosEffectsClass::Take_Over(TechnoClass * owner, TechnoClass * from)
 			copy.Source = owner;
 		}
 		Effects.push_back(copy);
+		Referrer_Added(owner, copy.Invoker);
+		Referrer_Added(owner, copy.Source);
 		AUTOTEST_LOG("effect %s moved to %s\n", kind.Name.c_str(), owner->TClass->Name());
 	}
 }

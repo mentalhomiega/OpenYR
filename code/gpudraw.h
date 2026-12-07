@@ -467,15 +467,32 @@ struct GpuKeptDraw
 class GpuDrawObjectScope
 {
 	public:
-		GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part);
-		~GpuDrawObjectScope(void);
+		GpuDrawObjectScope(ObjectClass const & object, DrawKeyPart part)
+		{
+			if (Wanted) {
+				Open(object, part);
+			}
+		}
+		~GpuDrawObjectScope(void)
+		{
+			if (Opened) {
+				Close();
+			}
+		}
 		GpuDrawObjectScope(GpuDrawObjectScope const &) = delete;
 		GpuDrawObjectScope & operator=(GpuDrawObjectScope const &) = delete;
 
 		bool Kept(void) const {return(WasKept);}
 
+		// Set for the passes that check or keep object draws, so that a scope costs one test in any other pass.
+		static bool Wanted;
+
 	private:
+		void Open(ObjectClass const & object, DrawKeyPart part);
+		void Close(void);
+
 		bool WasKept = false;
+		bool Opened = false;
 };
 
 // Call from a draw that does something a later pass cannot repeat from the pass's list, such as queueing a picture

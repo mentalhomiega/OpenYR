@@ -25,6 +25,8 @@
 #include "savestream.h"
 
 #include "layer.hh"
+#include "simmath.h"
+#include "typelookup.h"
 
 
 LevitateLocomotionClass::GlobalControlsStruct LevitateLocomotionClass::GlobalControls = {
@@ -120,7 +122,7 @@ void LevitateLocomotionClass::Hover_AI(void)
 		bob_scale = 1.1;
 	}
 
-	double bob = std::sinf((double)((Frame + 2 * id) % (int)(bob_scale * Rule->HoverBob * TICKS_PER_MINUTE)) * DEG_TO_RAD(360) / (bob_scale * Rule->HoverBob * TICKS_PER_MINUTE));
+	double bob = Sim_Sinf((double)((Frame + 2 * id) % (int)(bob_scale * Rule->HoverBob * TICKS_PER_MINUTE)) * DEG_TO_RAD(360) / (bob_scale * Rule->HoverBob * TICKS_PER_MINUTE));
 	int final_height = (int)(bob + bob + (double)height);
 	if (final_height < 0) {
 		Dampen = 0;
@@ -324,7 +326,7 @@ void LevitateLocomotionClass::Process_Arrived(void)
 	} else if (Validate_NavCom()) {
 		if (Has_Arrived(LinkedTo->NavCom->Center_Coord())) {
 			if (!LinkedTo->NavCom->Is_Techno()) {
-				LinkedTo->NavCom = NULL;
+				Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 			}
 		} else {
 			Steer_Towards(LinkedTo->NavCom->Center_Coord());
@@ -377,8 +379,8 @@ void LevitateLocomotionClass::Process_Recentering(void)
 		}
 
 		double angle = dir.As_Radian();
-		double sine = std::sinf(angle);
-		double cosine = std::cosf(angle);
+		double sine = Sim_Sinf(angle);
+		double cosine = Sim_Cosf(angle);
 
 		AccelerationsRemaining = 0;
 		MoveRate = 0;
@@ -437,7 +439,7 @@ bool LevitateLocomotionClass::Validate_NavCom(void)
 		if (techno != NULL && techno->IsActive && techno->IsDown) {
 			return(true);
 		}
-		LinkedTo->NavCom = NULL;
+		Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 	}
 	return(false);
 }
@@ -457,8 +459,8 @@ void LevitateLocomotionClass::Accelerate(double & angle)
 
 	AccelerationsRemaining = GlobalControls.AccelerationDuration;
 
-	double sine = std::sinf(angle);
-	double cosine = std::cosf(angle);
+	double sine = Sim_Sinf(angle);
+	double cosine = Sim_Cosf(angle);
 
 	AccelerationX = +(GlobalControls.Acceleration * cosine);
 	AccelerationY = -(GlobalControls.Acceleration * sine);
@@ -467,11 +469,14 @@ void LevitateLocomotionClass::Accelerate(double & angle)
 	MoveY -= GlobalControls.InitialBoost * sine;
 	Update_Speed();
 
-	ParticleSystemClass *psys = new ParticleSystemClass(ParticleSystemTypes[ParticleSystemTypeClass::From_Name("GasPuffSys")], LinkedTo->PositionCoord);
-	ParticleClass *part = psys->Spawn_Held_Particle(LinkedTo->PositionCoord, LinkedTo->PositionCoord);
-	part->GasDrift.Z = -12;
-	part->GasDrift.X = (int)(cosine * -16.0);
-	part->GasDrift.Y = (int)(sine * 16.0);
+	ParticleSystemTypeClass * puff_type = Find_Type<ParticleSystemTypeClass>(ParticleSystemTypes, "GasPuffSys");
+	if (puff_type != NULL) {
+		ParticleSystemClass *psys = new ParticleSystemClass(puff_type, LinkedTo->PositionCoord);
+		ParticleClass *part = psys->Spawn_Held_Particle(LinkedTo->PositionCoord, LinkedTo->PositionCoord);
+		part->GasDrift.Z = -12;
+		part->GasDrift.X = (int)(cosine * -16.0);
+		part->GasDrift.Y = (int)(sine * 16.0);
+	}
 	MoveRate = GlobalControls.Drag;
 	State = STATE_ACCELERATING;
 }
@@ -519,8 +524,8 @@ void LevitateLocomotionClass::Drift_Towards(Coord const & coord)
 void LevitateLocomotionClass::Drift(DirType const & dir)
 {
 	double angle = dir.As_Radian();
-	double sine = std::sinf(angle);
-	double cosine = std::cosf(angle);
+	double sine = Sim_Sinf(angle);
+	double cosine = Sim_Cosf(angle);
 
 	AccelerationsRemaining = 0;
 	MoveRate = 0;
@@ -680,7 +685,7 @@ void LevitateLocomotionClass::Move_AI(void)
 		if (BlockTriesRemaining-- <= 0) {
 			BlockTriesRemaining = GlobalControls.MaxBlockCount;
 			if (Needs_New_Target()) {
-				LinkedTo->NavCom = NULL;
+				Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 			}
 		}
 
@@ -699,7 +704,7 @@ void LevitateLocomotionClass::Move_AI(void)
 /// <returns>The recomputed speed.</returns>
 double LevitateLocomotionClass::Update_Speed(void)
 {
-	Speed = std::sqrt(MoveX * MoveX + MoveY * MoveY);
+	Speed = Sim_Sqrt(MoveX * MoveX + MoveY * MoveY);
 	return(Speed);
 }
 

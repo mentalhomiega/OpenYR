@@ -275,9 +275,17 @@ std::string Describe_Start(std::vector<unsigned char> const & bytes)
 }
 
 
+// A sheet wider or taller than this is refused before any pixel is decoded, so a damaged or hostile
+// file cannot ask for gigabytes.
+int const MAX_SHEET_SIDE = 16384;
+
+
 std::uint32_t const * Decode(std::vector<unsigned char> const & bytes, int & width, int & height)
 {
 	int channels = 0;
+	if (!stbi_info_from_memory(bytes.data(), (int)bytes.size(), &width, &height, &channels) || width > MAX_SHEET_SIDE || height > MAX_SHEET_SIDE) {
+		return(NULL);
+	}
 	return((std::uint32_t const *)stbi_load_from_memory(bytes.data(), (int)bytes.size(), &width, &height, &channels, 4));
 }
 
@@ -517,7 +525,7 @@ void Make_Shape(MadeShapeType & made, std::string const & name)
 	int width = 0;
 	int height = 0;
 	int channels = 0;
-	if (!stbi_info_from_memory(bytes.data(), (int)bytes.size(), &width, &height, &channels) || width <= 0 || height <= 0) {
+	if (!stbi_info_from_memory(bytes.data(), (int)bytes.size(), &width, &height, &channels) || width <= 0 || height <= 0 || width > MAX_SHEET_SIDE || height > MAX_SHEET_SIDE) {
 		if (Is_Shape_Header(bytes)) {
 			return;
 		}

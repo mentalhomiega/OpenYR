@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <filesystem>
 #include <optional>
 
@@ -112,6 +113,28 @@ std::string Readable_Name(std::string_view name)
 }
 
 
+// A map's name as the lobby shows it: without a leading player count, such as "(2) ", and with its blanks tidied.
+std::string Clean_Map_Name(std::string_view text)
+{
+	text = Trim_Chars(text, TRIM_SPACE_TAB_EOL);
+	if (!text.empty() && (text.front() == '(' || text.front() == '[')) {
+		std::size_t const close = text.find(text.front() == '(' ? ')' : ']');
+		if (close != std::string_view::npos && close > 1
+			&& std::all_of(text.begin() + 1, text.begin() + close, [](char ch) { return(std::isdigit((unsigned char)ch) || ch == '-' || ch == ' '); })) {
+			text = Trim_Chars(text.substr(close + 1), TRIM_SPACE_TAB_EOL);
+		}
+	}
+	std::string name;
+	for (char ch : text) {
+		if (ch == ' ' && !name.empty() && name.back() == ' ') {
+			continue;
+		}
+		name.push_back(ch);
+	}
+	return(name);
+}
+
+
 std::string Label_Or(std::string const & text, std::string_view name)
 {
 	return(Is_Drawable(text) ? text : Readable_Name(name));
@@ -175,11 +198,17 @@ LobbyOptionType List_Option(LobbyIniClass const & ini, std::string const & name)
 
 LobbyModeType Mode_Of(LobbyIniClass const & ini, std::string const & name)
 {
+	bool const maps_has_section = ini.Find(name) != nullptr;
 	LobbyModeType mode;
 	mode.Name = name;
 	mode.UIName = Is_Drawable(ini.Get(name, "UIName", name)) ? ini.Get(name, "UIName", name) : name;
 	std::string const code = ini.Get(name, "MapCodeIniName", ini.Get(name, "MapCodeININame", name + ".ini"));
 	mode.MapCode = MAP_CODE_FOLDER + code;
+	mode.HasSection = maps_has_section;
+	std::string const legacy = ini.Get(name, "CustomIniPath");
+	if (!legacy.empty()) {
+		mode.LegacyMapCode = std::string(Base_Name(legacy));
+	}
 	std::string const forced = ini.Get(name, "ForcedOptions");
 	if (!forced.empty()) {
 		mode.Forced = Forced_From(ini, forced);
@@ -196,7 +225,7 @@ LobbyMapType Map_Of(LobbyIniClass const & ini, std::string const & path)
 	LobbyMapType map;
 	map.Path = path;
 	map.File = Lobby_Map_File(path);
-	map.Description = ini.Get(path, "Description", path);
+	map.Description = ini.Get(path, "Description");
 	map.Modes = List_Of(ini.Get(path, "GameModes"));
 	for (std::string const & section : List_Of(ini.Get(path, "ForcedOptions"))) {
 		map.Forced = Forced_From(ini, section, std::move(map.Forced));
@@ -435,7 +464,74 @@ bool LobbyDeclarationsClass::Read(LobbyIniClass const & maps, LobbyIniClass cons
 		}
 	}
 
+	// A mode only a map names comes after the listed ones, in the order the maps first name it.
+	for (LobbyMapType const & map : Maps) {
+		for (std::string const & name : map.Modes) {
+			if (Find_Mode(name) < 0) {
+				Modes.push_back(Mode_Of(maps, name));
+			}
+		}
+	}
+
 	return(!Modes.empty());
+}
+
+
+void LobbyDeclarationsClass::Check_Map_Codes(std::function<bool(std::string const & path)> const & exists, bool legacy_paths)
+{
+	for (LobbyModeType & mode : Modes) {
+		mode.Problem.clear();
+		if (mode.MapCode.empty() || exists(mode.MapCode)) {
+			continue;
+		}
+		std::string const legacy = MAP_CODE_FOLDER + mode.LegacyMapCode;
+		if (legacy_paths && !mode.LegacyMapCode.empty() && exists(legacy)) {
+			mode.MapCode = legacy;
+			continue;
+		}
+		mode.Problem = "Its map code file " + mode.MapCode + " is not in the mod.";
+	}
+}
+
+
+void LobbyDeclarationsClass::Drop_Duplicate_Modes(void)
+{
+	auto const named_by_a_map = [this](LobbyModeType const & mode) {
+		return(std::any_of(Maps.begin(), Maps.end(), [&mode](LobbyMapType const & map) {
+			return(std::any_of(map.Modes.begin(), map.Modes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); }));
+		}) || std::any_of(CustomMapModes.begin(), CustomMapModes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); }));
+	};
+	std::vector<LobbyModeType> kept;
+	for (LobbyModeType const & mode : Modes) {
+		bool const orphan = !mode.HasSection && !named_by_a_map(mode);
+		bool const twin = std::any_of(Modes.begin(), Modes.end(), [&](LobbyModeType const & other) {
+			return(&other != &mode && Equals_No_Case(other.UIName, mode.UIName) && named_by_a_map(other));
+		});
+		if (!(orphan && twin)) {
+			kept.push_back(mode);
+		}
+	}
+	Modes = std::move(kept);
+}
+
+
+bool LobbyDeclarationsClass::Mode_Is_Playable(int mode) const
+{
+	return(mode >= 0 && mode < (int)Modes.size() && Modes[mode].Problem.empty());
+}
+
+
+int LobbyDeclarationsClass::Playable_Mode(int wanted) const
+{
+	if (Mode_Is_Playable(wanted)) {
+		return(wanted);
+	}
+	for (int index = 0; index < (int)Modes.size(); index++) {
+		if (Mode_Is_Playable(index)) {
+			return(index);
+		}
+	}
+	return(-1);
 }
 
 
@@ -538,6 +634,60 @@ bool LobbyDeclarationsClass::Choice_From_Digits(std::string_view mode, std::stri
 		}
 	}
 	return(true);
+}
+
+
+namespace
+{
+
+std::string Signature_Text(unsigned int signature)
+{
+	char text[16];
+	std::snprintf(text, sizeof(text), "%08x", signature);
+	return(text);
+}
+
+}
+
+
+std::string LobbyDeclarationsClass::Network_Text(LobbyChoiceType const & choice) const
+{
+	return("L" + Signature_Text(Signature()) + "|" + Choice_Digits(choice) + "|" + choice.Mode);
+}
+
+
+LobbyDeclarationsClass::NetworkReadType LobbyDeclarationsClass::Network_Read(std::string_view text, LobbyChoiceType & choice) const
+{
+	choice = LobbyChoiceType();
+	std::size_t const first = text.find('|');
+	std::size_t const second = first == std::string_view::npos ? first : text.find('|', first + 1);
+	if (text.empty() || text.front() != 'L' || first != 9 || second == std::string_view::npos) {
+		return(NetworkReadType::MALFORMED);
+	}
+	if (text.substr(1, 8) != Signature_Text(Signature())) {
+		return(NetworkReadType::SIGNATURE);
+	}
+	std::string_view const mode = text.substr(second + 1);
+	int const found = Find_Mode(mode);
+	if (found < 0) {
+		return(NetworkReadType::UNKNOWN_MODE);
+	}
+	if (!Choice_From_Digits(mode, text.substr(first + 1, second - first - 1), choice)) {
+		return(NetworkReadType::MALFORMED);
+	}
+	return(Mode_Is_Playable(found) ? NetworkReadType::OK : NetworkReadType::UNPLAYABLE);
+}
+
+
+std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file)
+{
+	for (std::string_view text : {declared, own}) {
+		std::string name = Clean_Map_Name(text);
+		if (!name.empty() && Is_Drawable(name)) {
+			return(name);
+		}
+	}
+	return(Readable_Name(Base_Name(file)));
 }
 
 

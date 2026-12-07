@@ -33,6 +33,8 @@ class BitFontData
 		// The glyph's picture, a byte for each pixel (255 where it is set) in Height() rows of columns pixels. A character
 		// the font lacks, and the columns past the glyph's width, are clear.
 		std::vector<std::uint8_t> Coverage(char32_t code, int columns) const;
+		// The widths of the printable ASCII glyphs added up, which tells one font from another in the log.
+		int Ascii_Width_Sum(void) const;
 
 	private:
 		int FontWidth = 0;

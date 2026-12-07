@@ -256,7 +256,8 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 	node.OriginalOwner = original;
 	node.LinkTimer = Rule->MindControlAttackLineFrames;
 	Nodes.push_back(node);
-	target->MindControlledBy = Owner;
+	Referrer_Added(Owner, target);
+	Set_Ref(target, target->MindControlledBy, Owner);
 	AUTOTEST_LOG("mind control %s taken from %s by %s, link %d frames, ring %s\n", target->TClass->Name(), original != NULL ? original->Class->Name() : "-",
 		Owner->House->Class->Name(), (int)Rule->MindControlAttackLineFrames, Rule->ControlledAnimationType != NULL ? Rule->ControlledAnimationType->Name() : "none");
 
@@ -289,6 +290,7 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 		}
 		HouseClass * const original = Nodes[index].OriginalOwner;
 		Nodes.erase(Nodes.begin() + index);
+		Referrer_Removed(Owner, unit);
 
 		for (int anim = Anims.Count() - 1; anim >= 0; anim--) {
 			if (Anims[anim]->xObject == unit && Anims[anim]->Class == Rule->ControlledAnimationType) {
@@ -305,7 +307,7 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 			unit->Set_Owning_House(original, true);
 		}
 		Decide_Unit_Fate(unit);
-		unit->MindControlledBy = NULL;
+		Set_Ref(unit, unit->MindControlledBy, NULL);
 	}
 }
 
@@ -520,6 +522,7 @@ void CaptureManagerClass::Detach(AbstractClass const * target)
 	for (int index = (int)Nodes.size() - 1; index >= 0; index--) {
 		if (Nodes[index].Unit == target) {
 			Nodes.erase(Nodes.begin() + index);
+			Referrer_Removed(Owner, target);
 		} else if (Nodes[index].OriginalOwner == target) {
 			Nodes[index].OriginalOwner = NULL;
 		}

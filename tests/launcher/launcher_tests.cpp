@@ -626,8 +626,10 @@ void Test_Dll_Search(void)
 
 	wchar_t module[MAX_PATH] = {};
 	GetModuleFileNameW(nullptr, module, MAX_PATH);
+	// Named for this process, as the program's folder is shared by every copy of this test that runs.
+	std::wstring const app_name = L"openyr-probe-app-" + std::to_wstring(GetCurrentProcessId()) + L".dll";
 	std::wstring app_dll = module;
-	app_dll = app_dll.substr(0, app_dll.find_last_of(L'\\')) + L"\\openyr-probe-app.dll";
+	app_dll = app_dll.substr(0, app_dll.find_last_of(L'\\')) + L"\\" + app_name;
 	bool const app_ready = CopyFileW(real.c_str(), app_dll.c_str(), FALSE) != 0;
 
 	wchar_t old_directory[MAX_PATH] = {};
@@ -636,7 +638,7 @@ void Test_Dll_Search(void)
 
 	// Before the call the planted copies load, which is what the call must stop.
 	HMODULE const cwd_before = cwd_ready ? LoadLibraryW(L"openyr-probe-cwd.dll") : nullptr;
-	HMODULE const app_before = app_ready ? LoadLibraryW(L"openyr-probe-app.dll") : nullptr;
+	HMODULE const app_before = app_ready ? LoadLibraryW(app_name.c_str()) : nullptr;
 	if (cwd_before != nullptr) {
 		FreeLibrary(cwd_before);
 	}
@@ -655,7 +657,7 @@ void Test_Dll_Search(void)
 		}
 	}
 	if (app_ready) {
-		HMODULE const after = LoadLibraryW(L"openyr-probe-app.dll");
+		HMODULE const after = LoadLibraryW(app_name.c_str());
 		Check(after == nullptr && GetLastError() == ERROR_MOD_NOT_FOUND, "afterwards a DLL beside the program is not loaded");
 		if (after != nullptr) {
 			FreeLibrary(after);

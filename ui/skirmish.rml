@@ -79,7 +79,7 @@
 			<div id="lobby-mode-frame" class="frame" data-if="declared">
 				<span class="caption">Game Mode</span>
 				<select id="lobby-mode" data-event-change="queue('lobbymode', ev.value)">
-					<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode">{{entry.label}}</option>
+					<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 				</select>
 				<span id="lobby-mode-tip">{{modetip}}</span>
 			</div>

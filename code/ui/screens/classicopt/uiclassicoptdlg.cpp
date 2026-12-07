@@ -47,6 +47,7 @@ void UI_Classic_Options_Labels(UIClassicOptionsLabels & labels)
 	labels.ShowSidebarCounters = "Show power and harvester counters";
 	labels.Keyboard = StringTable.Find_UTF8("GUI:Keyboard", "Keyboard");
 	labels.Mods = "Mods";
+	labels.Settings = "More settings...";
 	labels.More = "More Options";
 	labels.EdgeScroll = "Edge Scrolling";
 	labels.Coasting = "Scroll Coasting";

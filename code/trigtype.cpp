@@ -47,6 +47,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "trigtype.h"
 
@@ -458,6 +459,27 @@ AttachType TriggerTypeClass::Attaches_To(void) const
 }
 
 
+/// <summary>
+/// Reads the number of events or actions a trigger line starts with, and starts the strtok list
+/// that the entries are read from. A line cannot hold more entries than it has characters, so
+/// a larger number is cut to that and cannot make the loader build millions of empty entries.
+/// </summary>
+static int Counted_Entries(std::string & line)
+{
+	char const * field = strtok(line.data(), ",");
+	if (field == NULL) {
+		MapParse::Report("the entry count is missing");
+		return(0);
+	}
+	int const count = atoi(field);
+	if (count < 0 || count > (int)line.size()) {
+		MapParse::Report("the entry count does not fit the line");
+		return(0);
+	}
+	return(count);
+}
+
+
 /***********************************************************************************************
  * TriggerTypeClass::Read_INI -- reads triggers from the INI file                              *
  *                                                                                             *
@@ -500,25 +522,28 @@ bool TriggerTypeClass::Read_INI(CCINIClass const & ini)
 	std::string line = ini.Get_String(INI_NAME, IniName);
 
 	if (!line.empty()) {
+		MapParse::Begin_Line(INI_NAME, IniName);
 		char * token = strtok(line.data(), ",");
+		if (token == NULL) {
+			MapParse::Report("the line has no owner");
+			token = const_cast<char *>("<none>");
+		}
 		House = stricmp(token, "<none>") == 0 ? House_From_HousesType(HOUSE_FIRST) : House_From_Name(token);
 		if (House == NULL) {
 			/*
-			**	A campaign map names owners that nobody plays, such as the Americans in a mission that
-			**	is played as the Soviets. As in Yuri's Revenge such a trigger still runs, with no house
-			**	to look at, so it is kept.
+			**	A map names owners that nobody plays, such as the Americans in a mission that is played as
+			**	the Soviets. In Yuri's Revenge a trigger's owner is a country (TriggerTypeClass::LoadFromINI,
+			**	0x727240 keeps the house type), so such a trigger still runs with no house to look at, in a
+			**	campaign and in a multiplayer game alike. Co-operative maps depend on it: the triggers that
+			**	hand the map's objects to the players are owned by a country the players may not play.
 			*/
 			if (stricmp(token, "<none>") != 0) {
 				Log_Unresolved_House(INI_NAME, (std::string((char const *)IniName) + " owner").c_str(), token);
 			}
-			if (Session.Type != GAME_NORMAL) {
-				DebugString("Trigger %s is dropped: no house in this game is called %s\n", (char const *)IniName, token);
-				return(false);
-			}
 		}
 		token = strtok(NULL, ",");
 		LinkedTo = NULL;
-		if (stricmp(token, "<none>") != 0) {
+		if (token != NULL && stricmp(token, "<none>") != 0) {
 			LinkedTo = From_Name(token);
 		}
 		GivenName = strtok(NULL, ",");
@@ -552,7 +577,8 @@ bool TriggerTypeClass::Read_INI(CCINIClass const & ini)
 
 		line = ini.Get_String(INI_EVENT_NAME, IniName);
 		if (!line.empty()) {
-			int count = atoi(strtok(line.data(), ","));
+			MapParse::Begin_Line(INI_EVENT_NAME, IniName);
+			int count = Counted_Entries(line);
 			while (count) {
 				TEventClass * tevent = new TEventClass;
 				tevent->Read_INI();
@@ -564,7 +590,8 @@ bool TriggerTypeClass::Read_INI(CCINIClass const & ini)
 
 		line = ini.Get_String(INI_ACTION_NAME, IniName);
 		if (!line.empty()) {
-			int count = atoi(strtok(line.data(), ","));
+			MapParse::Begin_Line(INI_ACTION_NAME, IniName);
+			int count = Counted_Entries(line);
 			FirstAction = NULL;
 			TActionClass * last = NULL;
 

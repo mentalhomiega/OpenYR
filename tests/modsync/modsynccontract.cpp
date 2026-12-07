@@ -19,6 +19,7 @@
 
 #include "modsync.h"
 #include "peercheck.h"
+#include "testscratch.h"
 
 namespace {
 
@@ -84,8 +85,7 @@ ModSync::Difference Differ(ModSync::Signature const & here, ModSync::Signature c
 
 int main(void)
 {
-	std::filesystem::path const root = std::filesystem::temp_directory_path() / "opents-modsync-test";
-	std::filesystem::remove_all(root);
+	std::filesystem::path const root = TestScratch::Folder("modsync");
 
 	ModClass const alpha = Make_Mod(root, "Alpha", "[GAPOWR]\nCost=800\n");
 	ModClass const beta = Make_Mod(root, "Beta", "[HTNK]\nCost=900\n");
@@ -266,8 +266,19 @@ int main(void)
 		Check(PeerCheck::Judge(here, there, "Bob").Differs == PeerCheck::Level::SAME, "equal facts are the same");
 		Check(PeerCheck::Judge(here, there, "Bob").Text.empty(), "equal facts give no text");
 
-		there.Rules = 99;
+		there.Switches = PeerCheck::SWITCH_HARNESS;
 		PeerCheck::Verdict verdict = PeerCheck::Judge(here, there, "Bob");
+		Check(verdict.Differs == PeerCheck::Level::SWITCHES, "a harness on one side only is a switch difference");
+		Check(verdict.Text.find("the autotest harness") != std::string::npos, "the switch text names the harness");
+		here.Switches = PeerCheck::SWITCH_HARNESS;
+		Check(PeerCheck::Judge(here, there, "Bob").Differs == PeerCheck::Level::SAME, "a harness on both sides is the same");
+		there.Switches |= PeerCheck::SWITCH_PATH_AHEAD_OFF;
+		Check(PeerCheck::Judge(here, there, "Bob").Differs == PeerCheck::Level::SWITCHES, "a forced path-ahead rule on one side only is a switch difference");
+		here.Switches = 0;
+		there.Switches = 0;
+
+		there.Rules = 99;
+		verdict = PeerCheck::Judge(here, there, "Bob");
 		Check(verdict.Differs == PeerCheck::Level::DATA, "different rules with the same mods are a data difference");
 		Check_Text(verdict.Text, "Bob has different game data. These files differ: rules.", "the data text names the file");
 		there.AI = 5;

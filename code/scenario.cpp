@@ -58,6 +58,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "lobbycolor.h"
 #include "pathahead.h"
@@ -205,6 +206,7 @@
 #include "radsite.h"
 #include "rawfile.h"
 #include "rulescheck.h"
+#include "typelookup.h"
 
 #include <algorithm>
 #include <optional>
@@ -428,7 +430,10 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	DebugString("\n----- Starting scnenario: %s -----\n", name);
 	DebugString("Player Count: %d\n", Session.Players.Count());
 
-	strcpy(Scen->ScenarioName, name);
+	// Restarts pass the scenario's own name, and strcpy may not copy a string onto itself.
+	if (name != Scen->ScenarioName) {
+		strcpy(Scen->ScenarioName, name);
+	}
 	strupr(Scen->ScenarioName);
 
 	Path_Ahead_Choose_Rule();
@@ -1149,7 +1154,10 @@ void Fill_In_Data(void)
 	Map.Set_WasUnderBridge_Flags();
 
 	if (GasSystem == NULL) {
-		GasSystem = new ParticleSystemClass(ParticleSystemTypes[ParticleSystemTypeClass::From_Name("GasCloudSys")], Cell(10, 10));
+		ParticleSystemTypeClass * gas_type = Find_Type<ParticleSystemTypeClass>(ParticleSystemTypes, "GasCloudSys");
+		if (gas_type != NULL) {
+			GasSystem = new ParticleSystemClass(gas_type, Cell(10, 10));
+		}
 	}
 
 	// One ore cell in OreTwinkleChance gets a sparkle that plays for the rest of the game.
@@ -2106,11 +2114,18 @@ std::string Mission_Database_Briefing_Label(char const * map, bool & has_databas
 }
 
 
+// Writes a problem found in a map's lines to the debug log.
+static void Log_Map_Problem(char const * text)
+{
+	DebugString("%s", text);
+}
+
+
 // Adds the mission INI files of the scenario being started to the rules, and reads its name and
 // briefing from them.
 static void Read_Mission_Files(void)
 {
-	char buffer[32];
+	char buffer[_MAX_FNAME + 8];
 	CCINIClass mini;
 	CCFileClass cfile;
 
@@ -2340,6 +2355,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	DebugString("Finished Rule->Addition() with scenario overrides\n");
 	HouseTypeClass::Prepare_RA2_Numbering(ini);
 	AutoTest_Require_RA2_Numbering(HouseTypeClass::RA2_Numbering_Loaded());
+	MapParse::Begin_Map(Scen->ScenarioName, Log_Map_Problem);
 	Check_Map_Rules(Scen->ScenarioName, std::string_view(Scen->SourceFile.Data(), Scen->SourceFile.Size()), DeploymentConfig.RulesFile.c_str());
 	TutorialText.Read_Overrides(ini);
 	AutoTest_Rules_Read();
@@ -2967,13 +2983,14 @@ void Assign_Houses(void)
 		}
 	}
 
-	HouseClass * neutral_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Neutral")]);
-	neutral_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", NUM_INTENSITY_LEVELS);
-	neutral_house->Initialize_Radar_Color();
-
-	HouseClass * special_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Special")]);
-	special_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", NUM_INTENSITY_LEVELS);
-	special_house->Initialize_Radar_Color();
+	for (char const * name : {"Neutral", "Special"}) {
+		HouseTypeClass * type = Find_Type<HouseTypeClass>(HouseTypes, name);
+		if (type != NULL) {
+			HouseClass * house = new HouseClass(type);
+			house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", NUM_INTENSITY_LEVELS);
+			house->Initialize_Radar_Color();
+		}
+	}
 }
 
 
@@ -3794,6 +3811,11 @@ static Cell const Clip_Move(Cell const & cell, FacingType facing, int dist)
 /// </summary>
 void ScenarioClass::Save(SaveStreamClass & stream) const
 {
+	if (stream.Is_Steady()) {
+		const_cast<ScenarioClass *>(this)->Serialize(stream);
+		return;
+	}
+
 	DebugString("Scenario Save: ElapsedTimer = %d\n", (int)ElapsedTimer);
 	ElapsedTimer.Stop();
 
@@ -3840,7 +3862,9 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RandomNumber);
 	stream.Serialize(Difficulty);
 	stream.Serialize(CDifficulty);
-	stream.Serialize(ElapsedTimer);
+	if (!stream.Is_Steady()) {
+		stream.Serialize(ElapsedTimer);
+	}
 	stream.Serialize(Waypoint);
 	stream.Serialize(ExtraWaypoints);
 	stream.Serialize(MissionTimer);
@@ -4180,8 +4204,11 @@ bool ScenarioClass::Read_Local_INI(CCINIClass const & ini)
 		}
 
 		ini.Get_String(SECTION, entry, NULL, buffer, sizeof(buffer));
+		MapParse::Begin_Line(SECTION, entry);
 		char * token = strtok(buffer, ",");
-		strcpy(LocalFlags[index].VariableName, token);
+		if (!MapParse::Copy_Text(LocalFlags[index].VariableName, sizeof(LocalFlags[index].VariableName), token)) {
+			MapParse::Report("the variable name is too long and is cut");
+		}
 
 		token = strtok(NULL, ",");
 		if (token != NULL) {
@@ -4557,8 +4584,8 @@ int Adjust_To_CPU_Timing(int time)
 
 /// <summary>
 /// Submits the scenario state to a CRC calculation.
-/// This routine is used by the multiplayer sync check, which compares the CRC taken on
-/// each machine in order to spot a game that has drifted out of step.
+/// The elapsed timer is left out: it counts the computer's clock, so it differs between runs
+/// of one game.
 /// </summary>
 void ScenarioClass::Compute_CRC(CRCEngine & crc) const
 {
@@ -4595,7 +4622,6 @@ void ScenarioClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)FogTimer);
 	crc((int)IceGrowthTimer);
 	crc((int)VeinGrowthTimer);
-	crc((int)ElapsedTimer);
 	crc(Difficulty);
 	crc(CDifficulty);
 	crc(Theater);

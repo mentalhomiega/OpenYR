@@ -596,10 +596,10 @@ static void Spawner_Setup_Session(void)
 /// The launch file a lobby choice writes for a map, read as the game reads one: the client's defaults with the
 /// choice's launch keys in [Settings].
 /// </summary>
-static SpawnerConfigClass Lobby_Launch_Config(LobbyChoiceType const & choice, char const * map)
+static SpawnerConfigClass Lobby_Launch_Config(LobbyChoiceType const & choice, char const * map, bool network = false)
 {
 	INIClass ini;
-	for (LobbyKeyValueType const & key : Mod_Lobby_Launch_Keys(choice, map)) {
+	for (LobbyKeyValueType const & key : Mod_Lobby_Launch_Keys(choice, map, network)) {
 		ini.Put_String("Settings", key.Key.c_str(), key.Value.c_str());
 	}
 	SpawnerConfigClass config;
@@ -614,9 +614,9 @@ static SpawnerConfigClass Lobby_Launch_Config(LobbyChoiceType const & choice, ch
 /// the match options and the multiplayer mode as a launch file would, and the session keeps the choice, whose
 /// overlays apply when the scenario is read.
 /// </summary>
-void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * map)
+void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * map, bool network)
 {
-	SpawnerConfigClass const config = Lobby_Launch_Config(choice, map);
+	SpawnerConfigClass const config = Lobby_Launch_Config(choice, map, network);
 	Spawner_Log_Unread(config);
 	Spawner_Bind_Match_Options(config);
 	Options.GameSpeed = config.GameSpeed;
@@ -628,7 +628,7 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 		DebugString("[Spawner] GameMode %d is not listed in MPModesMD.ini; the skirmish runs as Battle.\n", config.GameMode);
 	}
 	Spawner_Bind_Mode(mode);
-	DebugString("[Lobby] Skirmish in %s on %s with %s.\n", choice.Mode.c_str(), map, config.LobbyChoice.c_str());
+	DebugString("[Lobby] %s in %s on %s with %s.\n", network ? "LAN game" : "Skirmish", choice.Mode.c_str(), map, config.LobbyChoice.c_str());
 }
 
 

@@ -1,0 +1,8 @@
+; A trigger owned by a country nobody plays still runs in a skirmish or multiplayer game, as in Yuri's Revenge, where a trigger's
+; owner is a country (TriggerTypeClass::LoadFromINI, 0x727240). The map's one trigger is owned by Koreans, the game has the
+; Americans and the default computer country, and the trigger waits for 0 time units. Co-operative Mental Omega maps hand their
+; objects to the players with such triggers, owned by a country the players cannot choose.
+; Expected: "AUTOTEST   sprung 01000001 'Absent owner' frame 0" and no "is dropped" line. Before the fix the
+; trigger was dropped while the map was read: "Trigger 01000001 is dropped: no house in this game is called Koreans".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent46 -Script src-agent46/tests/autotest/absent-trigger-owner.txt -Mods src-agent46/tests/autotest/absent-trigger-owner -Map ABSENTOWN.MAP -Seconds 90 -Uncapped -Filter "sprung|is dropped|Exception|AUTOTEST frame"
+60 quit

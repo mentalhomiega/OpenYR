@@ -317,6 +317,10 @@ void TunnelLocomotionClass::Process_Turning(void)
 /// </summary>
 void TunnelLocomotionClass::Process_Digging_In(void)
 {
+	if (DigTimer.Progress() > 0.4) {
+		IsUnderground = true;
+	}
+
 	if (DigTimer.Progress() >= 1.0) {
 		LinkedTo->Set_Speed(1.0);
 		State = STATE_DESCENDING;
@@ -335,7 +339,7 @@ void TunnelLocomotionClass::Process_Aborting(void)
 {
 	if (DigTimer.Progress() >= 1.0) {
 		State = STATE_IDLE;
-		LinkedTo->NavCom = NULL;
+		Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 	}
 }
 
@@ -465,7 +469,7 @@ void TunnelLocomotionClass::Process_Emerging(void)
 		if (LinkedTo != NULL && LinkedTo->IsActive && !LinkedTo->IsInLimbo && !LinkedTo->IsFalling) {
 			Stop_Moving();
 			State = STATE_IDLE;
-			LinkedTo->NavCom = NULL;
+			Set_Ref(LinkedTo, LinkedTo->NavCom, NULL);
 		}
 	}
 }
@@ -580,9 +584,6 @@ int TunnelLocomotionClass::Z_Adjust(void)
 			return(tunnel_Z_Adjust[0] * (1.0 - progress) + zadjust);
 
 		case STATE_DIGGING_IN:
-			if (progress > 0.4 && !IsUnderground) {
-				IsUnderground = true;
-			}
 			if (face > Dir256(70) && face < Dir256(140)) {
 				zadjust = tunnel_Z_Adjust[1] + zadjust;
 			} else {

@@ -1,0 +1,19 @@
+; Opens the LAN lobby of the lobby modes test mod as host. Unlike the skirmish lobby, it lists the mode only a network game
+; offers. The log has "[Lobby] LAN game mode Power Down" and "[Lobby] LAN game mode Network Only"; picking the disabled
+; Missing Code mode, the fourth, logs no mode line. The match is not started.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/lan-lobby-modes.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Mods src-agent44/tests/autotest/lobby-modes -Filter "UISCRIPT|Lobby|Exception"
+ui waitfor backdrop
+ui wait 3000
+ui press Network
+ui wait 3500
+ui click new
+ui wait 3000
+ui shot lan-host
+ui set lobby-mode 1
+ui wait 1500
+ui set lobby-mode 2
+ui wait 1500
+ui set lobby-mode 3
+ui wait 1500
+ui shot lan-host-modes
+ui quit

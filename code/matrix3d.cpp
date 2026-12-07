@@ -50,6 +50,7 @@
 
 #include "matrix3d.h"
 #include "gmmath.h"
+#include "simmath.h"
 
 
 #include <cstring>
@@ -470,8 +471,8 @@ void Matrix3D::Shear_XZ(float x, float z)
  *=============================================================================================*/
 void Matrix3D::Pre_Rotate_X(float theta)
 {
-	float s = std::sin(theta);
-	float c = std::cos(theta);
+	float s = Sim_Sin(theta);
+	float c = Sim_Cos(theta);
 	float ns = -s;
 
 	float m10 = Row[1].X;
@@ -511,8 +512,8 @@ void Matrix3D::Pre_Rotate_X(float theta)
  *=============================================================================================*/
 void Matrix3D::Pre_Rotate_Y(float theta)
 {
-	float s = std::sin(theta);
-	float c = std::cos(theta);
+	float s = Sim_Sin(theta);
+	float c = Sim_Cos(theta);
 	float ns = -s;
 
 	float m00 = Row[0].X;
@@ -552,8 +553,8 @@ void Matrix3D::Pre_Rotate_Y(float theta)
  *=============================================================================================*/
 void Matrix3D::Pre_Rotate_Z(float theta)
 {
-	float s = std::sin(theta);
-	float c = std::cos(theta);
+	float s = Sim_Sin(theta);
+	float c = Sim_Cos(theta);
 	float ns = -s;
 
 	float m00 = Row[0].X;
@@ -587,8 +588,8 @@ void Matrix3D::Rotate_X(float theta)
 	double tmp1,tmp2;
 	float s,c;
 
-	s = (float)std::sin(theta);
-	c = (float)std::cos(theta);
+	s = (float)Sim_Sin(theta);
+	c = (float)Sim_Cos(theta);
 
 	tmp1 = Row[0].Y; tmp2 = Row[0].Z;
 	Row[0].Y = (float)( c*tmp1 + s*tmp2);
@@ -639,8 +640,8 @@ void Matrix3D::Rotate_Y(float theta)
 	double tmp1,tmp2;
 	float s,c;
 
-	s = (float)std::sin(theta);
-	c = (float)std::cos(theta);
+	s = (float)Sim_Sin(theta);
+	c = (float)Sim_Cos(theta);
 
 	tmp1 = Row[0].X; tmp2 = Row[0].Z;
 	Row[0].X = (float)(c*tmp1 - s*tmp2);
@@ -690,8 +691,8 @@ void Matrix3D::Rotate_Z(float theta)
 	double tmp1,tmp2;
 	float s, c;
 
-	c = (float)std::cos(theta);
-	s = (float)std::sin(theta);
+	c = (float)Sim_Cos(theta);
+	s = (float)Sim_Sin(theta);
 
 	tmp1 = Row[0].X; tmp2 = Row[0].Y;
 	Row[0].X = (float)( c*tmp1 + s*tmp2);
@@ -777,7 +778,7 @@ float Matrix3D::Get_Z_Val(void)
 float Matrix3D::Get_X_Rotation(void)
 {
 	Vector3 v = (*this) * Vector3(0, 1, 0);
-	return(std::atan2((double)v.Z, (double)v.Y));
+	return(Sim_Atan2((double)v.Z, (double)v.Y));
 }
 
 
@@ -790,7 +791,7 @@ float Matrix3D::Get_X_Rotation(void)
 float Matrix3D::Get_Y_Rotation(void)
 {
 	Vector3 v = (*this) * Vector3(0, 0, 1);
-	return(std::atan2(v.X, v.Z));
+	return(Sim_Atan2(v.X, v.Z));
 }
 
 
@@ -803,7 +804,7 @@ float Matrix3D::Get_Y_Rotation(void)
 float Matrix3D::Get_Z_Rotation(void)
 {
 	Vector3 v = (*this) * Vector3(1, 0, 0);
-	return(std::atan2(v.Y, v.X));
+	return(Sim_Atan2(v.Y, v.X));
 }
 
 
@@ -841,8 +842,8 @@ void Matrix3D::Look_At(const Vector3 &p, const Vector3 &t, float roll)
 	float dy = t.Y - p.Y;
 	float dz = t.Z - p.Z;
 
-	float len1 = std::sqrt(dx * dx + dy * dy + dz * dz);
-	float len2 = std::sqrt(dx * dx + dz * dz);
+	float len1 = Sim_Sqrt(dx * dx + dy * dy + dz * dz);
+	float len2 = Sim_Sqrt(dx * dx + dz * dz);
 
 	if ( len1 != 0.0f ) {
 		sinp = dy / len1;
@@ -898,18 +899,18 @@ void Matrix3D::Obj_Look_At(const Vector3 &p, const Vector3 &t, float roll)
 		yaw = Gamemd_Atan2(d.Y, d.X);
 	}
 
-	float len = std::sqrt(d[1] * d[1] + d[0] * d[0]);
+	float len = Sim_Sqrt(d[1] * d[1] + d[0] * d[0]);
 
 	float pitch = Gamemd_Atan2(-d.Z, len);
 
-	cosy = std::cos(yaw);
-	siny = std::sin(yaw);
+	cosy = Sim_Cos(yaw);
+	siny = Sim_Sin(yaw);
 
-	cosp = std::cos(pitch);
-	sinp = std::sin(pitch);
+	cosp = Sim_Cos(pitch);
+	sinp = Sim_Sin(pitch);
 
-	cosr = std::cos(roll);
-	sinr = std::sin(roll);
+	cosr = Sim_Cos(roll);
+	sinr = Sim_Sin(roll);
 
 	s.X = cosr * sinp * cosy + sinr * siny;
 	s.Y = cosr * sinp * siny - sinr * cosy;

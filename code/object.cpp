@@ -128,6 +128,7 @@
 #include "savestream.h"
 #include "session.h"
 #include "shapeset.h"
+#include "simmath.h"
 #include "swizzle.h"
 #include "tactical.h"
 #include "tag.h"
@@ -1540,7 +1541,7 @@ void ObjectClass::Detach(AbstractClass const * target, bool all)
 	if (all) {
 		if (target == Next) {
 			if (target) {
-				Next = Next->Next;
+				Set_Ref(this, Next, Next->Next);
 			}
 		}
 	}
@@ -2201,7 +2202,10 @@ void ObjectClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EstimatedHealth);
 	stream.Serialize(IsDown);
 	stream.Serialize(IsToDamage);
-	stream.Serialize(IsToDisplay);
+	// IsToDisplay -- a redraw flag that drawing clears; the load asks for a complete draw.
+	if (stream.Is_Loading()) {
+		IsToDisplay = false;
+	}
 	stream.Serialize(IsInLimbo);
 	stream.Serialize(IsSelected);
 	stream.Serialize(IsAnimAttached);
@@ -2407,7 +2411,6 @@ void ObjectClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsDown);
 	crc(IsToDamage);
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
-		crc(IsToDisplay);
 		crc(IsSelected);
 	}
 	crc(IsInLimbo);
@@ -2939,7 +2942,7 @@ static bool Render_Blends(Coord const & delta, double & back)
 /// </summary>
 void ObjectClass::Render_Sub_Offset(float & x, float & y) const
 {
-	static double const z_pixels = std::sin(DEG_TO_RAD(60)) * ISO_TILE_PIXEL_W / CELL_LEPTON_DIAG;
+	static double const z_pixels = Sim_Sin(DEG_TO_RAD(60)) * ISO_TILE_PIXEL_W / CELL_LEPTON_DIAG;
 
 	Coord const current = Render_Coord();
 	Point2D whole = TacticalMap->Coord_To_Pixel_Absolute(current);

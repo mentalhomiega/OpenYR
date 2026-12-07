@@ -13,6 +13,8 @@
 
 #pragma once
 
+#include "rtti.hh"
+
 class AbstractClass;
 template<class T> class DynamicVectorClass;
 
@@ -105,3 +107,16 @@ extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 // The size in bytes of the object classes the detach check compares whole, and of the trigger and type classes it
 // knows; 0 for any other class.
 size_t Skipped_Holder_Size(AbstractClass const * holder);
+
+// True for the kinds of object a large battle has thousands of: units, soldiers, aircraft, buildings, terrain,
+// particles, bullets and animations. The referrer lists stand in for the removal broadcast's visits to these.
+bool Is_Numerous_Kind(RTTIType rtti);
+
+// The level OPENYR_DETACH_CHECK asks for: 0 off, 1 log, 2 stop the game at a difference.
+int Detach_Check_Level(void);
+
+// Turns on the detach check and the referrer list check beside it (docs/PERFORMANCE.md, "Referrer lists").
+void Detach_Lists_Enable(void);
+
+// Logs the totals of the referrer list check, each line after the prefix.
+void Detach_Lists_Report(char const * prefix);

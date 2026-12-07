@@ -89,6 +89,10 @@ static bool Classic_Options_Page(void)
 		} else if (outcome.Next == UIClassicOptionsPresenterClass::NEXT_INTERFACE) {
 			UI_Hud_Settings_Dialog();
 			reopen = true;
+		} else if (outcome.Next == UIClassicOptionsPresenterClass::NEXT_SETTINGS) {
+			// The tabbed screen holds the pages the classic page has no room for, such as Accessibility and Graphics.
+			UI_Settings_Run(UI_TAB_GAME);
+			reopen = true;
 		}
 
 		// Switching to the modern menu style ends the classic page.

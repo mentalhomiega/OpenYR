@@ -82,6 +82,10 @@
 
 #include "foot.h"
 
+#include "mapparse.h"
+#include "tag.h"
+#include "tagtype.h"
+
 #include "_astar.h"
 #include "_bench.h"
 #include "_convert.h"
@@ -1745,7 +1749,7 @@ void FootClass::Approach_Target(void)
 
 		if (NavCom != NULL && !inrange && TClass->IsCanRecalcApproachTarget) {
 			if (Rule->ApproachTargetResetMultiplier * maxrange < (TarCom->Center_Coord() - NavCom->Center_Coord()).Gamemd_Length()) {
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 			}
 		}
 
@@ -1778,6 +1782,7 @@ void FootClass::Approach_Target(void)
 			 */
 			if (RouteQueue.Count() > 0) {
 				Assign_Destination(RouteQueue[0], false);
+				Referrer_Removed(this, RouteQueue[0]);
 				RouteQueue.Delete_Index(0);
 				return;
 			}
@@ -2069,6 +2074,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 			*/
 			if (target != NULL) {
 				Assign_Destination(target);
+				Referrer_Removed(this, NavQueue[0]);
 				NavQueue.Delete_Index(0);
 
 				/*
@@ -2076,6 +2082,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 				**	target value from the first part to the end of the queue.
 				*/
 				if (IsNavQueueLoop) {
+					Referrer_Added(this, target);
 					NavQueue.Add(target);
 				}
 			}
@@ -2753,6 +2760,7 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 
 		if (RouteQueue.Count() > 0) {
 			Assign_Destination(RouteQueue[0], false);
+			Referrer_Removed(this, RouteQueue[0]);
 			RouteQueue.Delete_Index(0);
 			return(true);
 		}
@@ -3372,7 +3380,7 @@ void FootClass::Override_Mission(MissionType mission, AbstractClass * tarcom, Ab
 {
 	Sync_Record_Mission(*this, CurrentMission, mission, SYNC_MISSION_OVERRIDE, (unsigned)(uintptr_t)_ReturnAddress());
 
-	SuspendedNavCom = NavCom;
+	Set_Ref(this, SuspendedNavCom, NavCom);
 	BASECLASS::Override_Mission(mission, tarcom, navcom);
 
 	Assign_Destination(navcom);
@@ -3601,13 +3609,14 @@ int FootClass::Do_MISSION_ENTER(void)
 				}
 				if (RouteQueue.Count() > 0) {
 					Assign_Destination(RouteQueue[0], false);
+					Referrer_Removed(this, RouteQueue[0]);
 					RouteQueue.Delete_Index(0);
 				}
 			} else if (TClass->IsTeleporter) {
 				// A teleporter is given its destination again each time, as gamemd's Mission_Enter does
 				// (0x4D9290), because its locomotor refuses a destination while it holds after a jump.
 				AbstractClass * destination = NavCom;
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 				Assign_Destination(destination, true);
 			}
 		}
@@ -3668,12 +3677,12 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 		Release_Locomotor(true);
 	}
 
-	NavCom = target;
+	Set_Ref(this, NavCom, target);
 
 	if (NavCom != NULL) {
 		if (ParticleSystems[ATTACHED_PARTICLE_FIRE] != NULL) {
 			ParticleSystems[ATTACHED_PARTICLE_FIRE]->Delete_Me();
-			ParticleSystems[ATTACHED_PARTICLE_FIRE] = NULL;
+			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_FIRE], NULL);
 		}
 
 		ClassID const locoid = Locomotion_Class_ID(Locomotion.get());
@@ -3686,7 +3695,7 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 
 	} else if (RTTI != RTTI_AIRCRAFT || (CurrentMission != MISSION_ATTACK && MissionQueue != MISSION_ATTACK) || TarCom == NULL) {
 		Locomotion->Stop_Moving();
-		NavCom = NULL;
+		Set_Ref(this, NavCom, NULL);
 	}
 
 	/*
@@ -3935,7 +3944,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	if (Member == target && all) {
 		if (target != NULL) {
-			Member = Member->Member;
+			Set_Ref(this, Member, Member->Member);
 		}
 	}
 
@@ -3945,15 +3954,15 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
 	if (MegaTarget == target) {
-		MegaDestination = target != NULL ? &Map[target->Center_Coord()] : NULL;
-		MegaTarget = NULL;
+		MegaDestination = target != NULL && !ObjectTeardown::Is_Active() ? &Map[target->Center_Coord()] : NULL;
+		Set_Ref(this, MegaTarget, NULL);
 	}
 	if (MegaDestination == target) {
 		MegaDestination = NULL;
 	}
 
 	if (SuspendedNavCom == target) {
-		SuspendedNavCom = NULL;
+		Set_Ref(this, SuspendedNavCom, NULL);
 	}
 
 	/*
@@ -3963,7 +3972,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	if (NavCom == target) {
 		CellClass * cptr;
 		if (all || !target->Is_Techno() || (cptr = &Map[target->Center_Coord()], !cptr->Is_Sensed(House))) {
-			NavCom = NULL;
+			Set_Ref(this, NavCom, NULL);
 		}
 		//Restore_Mission();
 	}
@@ -3973,6 +3982,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 	*/
 	for (index = 0; index < NavQueue.Count(); index++) {
 		if (NavQueue[index] == target) {
+			Referrer_Removed(this, NavQueue[index]);
 			NavQueue.Delete_Index(index);
 			index--;
 		}
@@ -3980,6 +3990,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	for (index = 0; index < RouteQueue.Count(); index++) {
 		if (RouteQueue[index] == target) {
+			Referrer_Removed(this, RouteQueue[index]);
 			RouteQueue.Delete_Index(index);
 			index--;
 		}
@@ -4270,6 +4281,7 @@ void FootClass::Handle_Navigation_List(void)
 		*/
 		if (target != NULL) {
 			Assign_Destination(target);
+			Referrer_Removed(this, NavQueue[0]);
 			NavQueue.Delete_Index(0);
 
 			/*
@@ -4277,6 +4289,7 @@ void FootClass::Handle_Navigation_List(void)
 			**	target value from the first part to the end of the queue.
 			*/
 			if (IsNavQueueLoop) {
+				Referrer_Added(this, target);
 				NavQueue.Add(target);
 			}
 		}
@@ -4319,6 +4332,7 @@ void FootClass::Queue_Navigation_List(AbstractClass * target)
 			if (count == 0) {
 				IsNavQueueLoop = false;
 			}
+			Referrer_Added(this, target);
 			NavQueue.Add(target);
 		}
 
@@ -4355,6 +4369,7 @@ void FootClass::Queue_Navigation_List(AbstractClass * target)
  *=============================================================================================*/
 void FootClass::Clear_Navigation_List(void)
 {
+	Referrers_Removed(this, NavQueue);
 	NavQueue.Clear();
 }
 
@@ -5042,6 +5057,22 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsToEnterBioReactor);
 	stream.Serialize(IsToEnterBattleBunker);
 	stream.Serialize(IsToGarrisonStructure);
+	stream.Serialize(PlannedOrders);
+	stream.Serialize(PlannedLeg);
+	stream.Serialize(IsPlanRunning);
+	stream.Serialize(IsPlanAdvanceDeferred);
+	stream.Serialize(PlannedRunningOrder);
+	stream.Serialize(HasPlannedRunningOrder);
+	stream.Serialize(PlannedLoopLead);
+	stream.Serialize(IsPlannedRunningInLoop);
+	// IsAdvancingPlan -- set and cleared inside Advance_Planned_Order, so it is false whenever a save is made.
+	// IsLocomotorProcessing -- true only while the locomotor's Process runs.
+	// IsPiggybackEndPending -- set and consumed within one Process call.
+	// MoveSoundHandle -- sound state; a loaded object starts its move sound again.
+	// IsMoveSoundPlaying
+	// MoveSoundDelay
+	// MoveSoundVoc
+	// SensorRadius -- rebuilt by Restore_Sensor_Radii once the types are resolved.
 }
 
 
@@ -5629,6 +5660,10 @@ bool FootClass::Tiberium_Check(Cell & center)
  *    the Tiberium is reached, then this routine should not be called again until such time    *
  *    as additional harvesting is required. When this routine returns false, then it should    *
  *    be called again until such time as it returns true.                                      *
+ *                                                                                             *
+ *    gamemd's MoveToTiberium (0x4DCFE0) takes a second flag, which Mission_Harvest sets       *
+ *    when the archive target was empty. It only hands the flag on to ScanForTiberium          *
+ *    (0x4DD0A0), which never reads it, so the flag changes nothing and we have no parameter.  *
  *                                                                                             *
  * INPUT:   rad = size of ring to search                                                       *
  *                                                                                             *
@@ -6356,4 +6391,54 @@ void FootClass::Update_Sensors(bool lift)
 	SensorCell = now;
 	SensorHouse = now == CELL_NONE ? NULL : House;
 	SensorRadius = radius;
+}
+
+
+/***********************************************************************************************
+ * Read_Placed_Foot_Fields -- Reads the common fields of a unit or aircraft line of a map.      *
+ *                                                                                             *
+ *    The line is under way in strtok, past the house and type name. A short line gives zero   *
+ *    and a map report instead of ending the game.                                             *
+ *                                                                                             *
+ * INPUT:   foot     -- The object just made for the line.                                     *
+ *          strength -- Receives the strength out of 256.                                      *
+ *          coord    -- Receives the cell, as a coordinate.                                    *
+ *          dir      -- Receives the facing.                                                   *
+ *          mission  -- Receives the mission.                                                  *
+ *=============================================================================================*/
+void Read_Placed_Foot_Fields(FootClass * foot, int & strength, Coord & coord, Dir256 & dir, MissionType & mission)
+{
+	strength = MapParse::Next_Int();
+
+	Cell cell;
+	if (NewINIFormat >= 4) {
+		unsigned short x = MapParse::Next_Int();
+		unsigned short y = MapParse::Next_Int();
+		cell = Cell(x,y);
+	} else {
+		int c = MapParse::Next_Int();
+		cell = Cell(c);
+	}
+	coord = cell;
+
+	dir = (Dir256)MapParse::Next_Int();
+	mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
+
+	TagTypeClass * tp = TagTypeClass::From_Name(strtok(NULL,","));
+	if (tp != NULL) {
+		TagClass * tt = Find_Or_Make(tp);
+		if (tt != NULL) {
+			foot->Attach_Tag(tt);
+		}
+	}
+
+	char * token = strtok(NULL, ",");
+	if (token != NULL) {
+		foot->Veterancy.From_Integer(atoi(token));
+	}
+
+	token = strtok(NULL, ",");
+	if (token != NULL) {
+		foot->Group = atoi(token);
+	}
 }

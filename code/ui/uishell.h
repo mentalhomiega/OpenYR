@@ -146,6 +146,7 @@ class UIShellClass
 
 		std::vector<unsigned char> SystemFontData;
 		std::vector<unsigned char> PrintFontData;
+		std::vector<std::vector<unsigned char>> FallbackFontData;
 
 		void Register_Fonts(void);
 		void Ensure_Dialog_Font(void);

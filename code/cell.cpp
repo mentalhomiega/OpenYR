@@ -100,6 +100,7 @@
 #include "dsurface.h"
 #include "fog.h"
 #include "globals.h"
+#include "goptions.h"
 #include "houstype.h"
 #include "incdec.h"
 #include "infatype.h"
@@ -129,6 +130,7 @@
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
+#include "uicontrol.h"
 #include "unit.h"
 #include "unittype.h"
 #include "vein.h"
@@ -1713,17 +1715,17 @@ void CellClass::Occupy_Down(ObjectClass * object, bool bridge)
 			assert(optr->RTTI != RTTI_BUILDING);
 			optr = optr->Next;
 		}
-		optr->Next = object;
-		object->Next = NULL;
+		Set_Ref(optr, optr->Next, object);
+		Set_Ref(object, object->Next, NULL);
 	} else if (bridge) {
 		if (optr == NULL || optr->Next != object) {
-			object->Next = optr;
+			Set_Ref(object, object->Next, optr);
 			BridgeOccupierPtr = object;
 			Note_Cell_Occupied(CellID);
 		}
 	} else {
 		if (optr == NULL || optr->Next != object) {
-			object->Next = optr;
+			Set_Ref(object, object->Next, optr);
 			OccupierPtr = object;
 			Note_Cell_Occupied(CellID);
 		}
@@ -1785,13 +1787,13 @@ void CellClass::Occupy_Up(ObjectClass * object, bool bridge)
 		} else {
 			OccupierPtr = following;
 		}
-		object->Next = NULL;
+		Set_Ref(object, object->Next, NULL);
 	} else {
 		bool found = false;
 		while (optr != NULL) {
 			if (optr->Next == object) {
-				optr->Next = Occupant_After(object, CellID);
-				object->Next = NULL;
+				Set_Ref(optr, optr->Next, Occupant_After(object, CellID));
+				Set_Ref(object, object->Next, NULL);
 				found = true;
 				break;
 			}
@@ -1864,6 +1866,21 @@ AircraftClass * CellClass::Cell_Aircraft(bool bridge) const
 InfantryClass * CellClass::Cell_Infantry(bool bridge) const
 {
 	return((InfantryClass*)Cell_Find_Object(RTTI_INFANTRY, bridge));
+}
+
+
+/// <summary>Draws a white cross, two pixels wide, across the diamond of a cell; its centre is the pixel on the surface.</summary>
+static void Draw_Blocked_Cross(Point2D const & centre, Rect const & cliprect)
+{
+	int const white = DSurface::Build_Hicolor_Pixel(255, 255, 255);
+	int const half_width = ISO_TILE_PIXEL_W / 6;
+	int const half_height = ISO_TILE_PIXEL_H / 6;
+	for (int thickness = 0; thickness < 2; thickness++) {
+		Point2D const left(centre.X - half_width + thickness, centre.Y - half_height);
+		Point2D const right(centre.X + half_width + thickness, centre.Y + half_height);
+		LogicalSurface->Draw_Line(cliprect, left, right, white);
+		LogicalSurface->Draw_Line(cliprect, Point2D(left.X, right.Y), Point2D(right.X, left.Y), white);
+	}
 }
 
 
@@ -1974,10 +1991,25 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 		} else {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
 				ramp + 1, point + xpoint, cliprect, flags, 0, height_offset);
+			if (Show_Blocked_Placement_Cross()) {
+				// The shape is drawn about its top corner, so the diamond's middle is half a cell lower.
+				Draw_Blocked_Cross(point + xpoint + Point2D(cliprect.X, cliprect.Y + ISO_TILE_PIXEL_H / 2), cliprect);
+			}
 		}
 	}
 
 	return(ok);
+}
+
+
+/// <summary>
+/// Whether a cross is drawn over the cells where the pending building cannot go: [AudioVisual] BlockedPlacementCross in the
+/// rules or a map decides when it is yes or no, and the player's BlockedPlacementCross option otherwise.
+/// </summary>
+bool CellClass::Show_Blocked_Placement_Cross(void)
+{
+	int const force = Rule != NULL ? Rule->BlockedPlacementCrossForce : FORCE_NONE;
+	return(force == FORCE_NONE ? Options.BlockedPlacementCross : force != 0);
 }
 
 
@@ -4486,10 +4518,15 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Owner);
 	stream.Serialize(InfType);
 	stream.Serialize(BridgeInfType);
-	stream.Serialize(LastRedrawFrame);
-	stream.Serialize(LastUnknownDrawFrame);
-	stream.Serialize(LastBridgeDrawFrame);
-	stream.Serialize(LastBridgeDrawRect);
+	// LastRedrawFrame, LastUnknownDrawFrame and the LastBridgeDraw members -- drawing keeps them to skip a repeated
+	// draw, and the first draw after a load repeats nothing.
+	if (stream.Is_Loading()) {
+		LastRedrawFrame = -1;
+		LastUnknownDrawFrame = -1;
+		LastBridgeDrawFrame = -1;
+		LastBridgeDrawRect = Rect(0, 0, 0, 0);
+		LastBridgeDrawRedraws = (unsigned char)-1;
+	}
 	stream.Serialize(CloakCount);
 	stream.Serialize(SensorCount);
 	stream.Serialize(DisguiseSensorCount);
@@ -4507,7 +4544,6 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GreenTint);
 	stream.Serialize(BlueTint);
 	stream.Serialize(Tube);
-	stream.Serialize(LastBridgeDrawRedraws);
 	stream.Serialize(IsIceGrowthAllowed);
 	stream.Serialize(SubTile);
 	stream.Serialize(Height);
@@ -4515,8 +4551,11 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Elevation);
 	stream.Serialize(OverlayData);
 	stream.Serialize(SmudgeData);
-	stream.Serialize(ShadowFrame);
-	stream.Serialize(FogFrame);
+	// ShadowFrame, FogFrame -- the shroud and fog frames the player's screen shows for the cell, which drawing sets.
+	if (stream.Is_Loading()) {
+		ShadowFrame = -2;
+		FogFrame = -2;
+	}
 	stream.Serialize(AdjacentObjectCount);
 
 	/*
@@ -4941,8 +4980,14 @@ FacingType CellClass::Bounce_Direction(Coord const & xorigin) const
 	int dx = CellID.X - origin.X;
 	int dy = CellID.Y - origin.Y;
 
-	static FacingType _facing_lookup[5] = { FACING_NONE, FACING_E, FACING_SW, FACING_S, FACING_SE }; /// the index below is not range checked
-	FacingType base_direction = _facing_lookup[(CellID.X - origin.X) + 3 * (CellID.Y - origin.Y)]; /// dx + 3 * dy
+	// gamemd keeps the table for dx + 3 * dy from -4 to 4 (0x81CD4C). The old version held only the last five.
+	static FacingType const _facing_lookup[9] = { FACING_NW, FACING_N, FACING_NE, FACING_W, FACING_NONE, FACING_E, FACING_SW, FACING_S, FACING_SE };
+	// An origin more than one cell away reads past the table in gamemd; here it does not bounce.
+	int const lookup_index = dx + 3 * dy + 4;
+	if (lookup_index < 0 || lookup_index > 8) {
+		return(FACING_NONE);
+	}
+	FacingType base_direction = _facing_lookup[lookup_index];
 
 	if (dx != 0 && dy != 0) {
 		bool bounce_left;

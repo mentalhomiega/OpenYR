@@ -40,6 +40,7 @@
 #include "rtti.hh"
 
 #include "persist.h"
+#include "referrers.h"
 
 class AbstractTypeClass;
 class CRCEngine;

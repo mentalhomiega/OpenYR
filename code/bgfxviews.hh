@@ -27,6 +27,11 @@ enum BgfxViewType : unsigned short
 	VIEW_UI,
 	VIEW_DEV,
 	VIEW_MASK,
+	// Zeroes the emissive mask under what the overlay draws, in the mask target and after the scene masks.
+	VIEW_MASK_UI,
+	VIEW_MASK_DEV,
+	// The autotest probe: shows the finished mask target as the picture, over the overlays.
+	VIEW_MASK_SHOW,
 	VIEW_COMPOSITE,
 	VIEW_SHOT,
 	VIEW_READBACK,

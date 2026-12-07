@@ -103,3 +103,14 @@ std::vector<std::uint8_t> BitFontData::Coverage(char32_t code, int columns) cons
 	}
 	return(picture);
 }
+
+
+int BitFontData::Ascii_Width_Sum(void) const
+{
+	int sum = 0;
+	for (char32_t code = 0x20; code < 0x7F; code++) {
+		unsigned char const * glyph = Glyph(code);
+		sum += glyph != NULL ? glyph[0] : 0;
+	}
+	return(sum);
+}

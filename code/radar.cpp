@@ -2411,6 +2411,11 @@ void RadarClass::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
 
+	// The radar picture is the player's and drawing moves it on, so it is no part of the game state.
+	if (stream.Is_Steady()) {
+		return;
+	}
+
 	// RadX -- the radar pane's place on the screen, which One_Time measures from the sidebar of
 	// the display the game is running on now.
 	// RadY

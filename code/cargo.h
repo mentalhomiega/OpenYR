@@ -33,6 +33,7 @@
 #pragma once
 
 
+class AbstractClass;
 class FootClass;
 class MonoClass;
 
@@ -95,6 +96,9 @@ class CargoClass {
 		**	objects, they might contain more than one object.
 		*/
 		unsigned Quantity;
+
+		// The object whose hold this is, for the referrer lists; NULL for a tunnel network's hold. Not saved.
+		AbstractClass const * Holder = NULL;
 
 		/*
 		**	This is the target value of any attached object. A value of zero indicates

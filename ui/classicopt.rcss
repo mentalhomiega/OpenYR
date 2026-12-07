@@ -146,15 +146,16 @@ button:active
 #keyboard { top: 198dp; }
 #mods { top: 242dp; }
 #interface { top: 286dp; }
+#settings { top: 330dp; }
 #cancel { top: 519dp; }
 #ok { top: 563dp; }
 
 #more
 {
 	left: 636dp;
-	top: 290dp;
+	top: 374dp;
 	width: 160dp;
-	height: 196dp;
+	height: 142dp;
 	font-size: 14dp;
 	background-color: #0a0612e0;
 	border: 1dp #7d5cb8;
@@ -169,7 +170,7 @@ button:active
 #more-heading
 {
 	left: 0;
-	top: 4dp;
+	top: 1dp;
 	width: 158dp;
 	text-align: center;
 	color: #ffffff;
@@ -183,16 +184,16 @@ button:active
 	line-height: 17dp;
 }
 
-#switch-edge { top: 28dp; }
-#switch-coasting { top: 52dp; }
-#switch-stretch { top: 76dp; }
-#switch-system-cursor { top: 100dp; }
-#switch-classic-menus { top: 124dp; }
+#switch-edge { top: 18dp; }
+#switch-coasting { top: 37dp; }
+#switch-stretch { top: 56dp; }
+#switch-system-cursor { top: 75dp; }
+#switch-classic-menus { top: 94dp; }
 
 #scale-label
 {
 	left: 8dp;
-	top: 152dp;
+	top: 116dp;
 	width: 96dp;
 	height: 24dp;
 	line-height: 24dp;
@@ -201,7 +202,7 @@ button:active
 #scale
 {
 	left: 104dp;
-	top: 152dp;
+	top: 116dp;
 	width: 48dp;
 }
 

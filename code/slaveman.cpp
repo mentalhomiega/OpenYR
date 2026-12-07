@@ -102,7 +102,7 @@ SlaveManagerClass::SlaveManagerClass(TechnoClass * owner, InfantryTypeClass * ty
 {
 	Nodes.resize(std::max(count, 0));
 	for (NodeType & node : Nodes) {
-		node.Slave = Create_Slave();
+		Set_Ref(Owner, node.Slave, Create_Slave());
 		node.Status = node.Slave != NULL ? NODE_READY : NODE_DEAD;
 		node.Start_Timer(0);
 	}
@@ -118,7 +118,7 @@ InfantryClass * SlaveManagerClass::Create_Slave(void) const
 	}
 	InfantryClass * slave = (InfantryClass *)SlaveType->Create_One_Of(Owner->House);
 	if (slave != NULL) {
-		slave->SlaveOwner = Owner;
+		Set_Ref(slave, slave->SlaveOwner, Owner);
 	}
 	return(slave);
 }
@@ -129,10 +129,13 @@ InfantryClass * SlaveManagerClass::Create_Slave(void) const
 /// </summary>
 void SlaveManagerClass::Set_Owner(TechnoClass * owner)
 {
+	for (NodeType & node : Nodes) {
+		Referrer_Moved(Owner, owner, node.Slave);
+	}
 	Owner = owner;
 	for (NodeType & node : Nodes) {
 		if (node.Slave != NULL) {
-			node.Slave->SlaveOwner = owner;
+			Set_Ref(node.Slave, node.Slave->SlaveOwner, owner);
 		}
 	}
 }
@@ -244,7 +247,7 @@ void SlaveManagerClass::AI(void)
 
 			case NODE_DEAD:
 				if (node.Is_Timer_Expired()) {
-					node.Slave = Create_Slave();
+					Set_Ref(Owner, node.Slave, Create_Slave());
 					if (node.Slave != NULL) {
 						node.Status = NODE_READY;
 					}
@@ -355,7 +358,7 @@ void SlaveManagerClass::Node_Returning(NodeType & node)
 		Unload(node);
 		// Limbo detaches the slave from this manager as if it had died, so keep it.
 		slave->Limbo();
-		node.Slave = slave;
+		Set_Ref(Owner, node.Slave, slave);
 		node.Status = NODE_RELOADING;
 		node.Start_Timer(ReloadRate);
 		return;
@@ -704,12 +707,12 @@ void SlaveManagerClass::Free_All(TechnoClass * killer)
 	bool freed = false;
 	for (NodeType & node : Nodes) {
 		InfantryClass * slave = node.Slave;
-		node.Slave = NULL;
+		Set_Ref(Owner, node.Slave, NULL);
 		node.Status = NODE_DEAD;
 		if (slave == NULL || !slave->IsActive) {
 			continue;
 		}
-		slave->SlaveOwner = NULL;
+		Set_Ref(slave, slave->SlaveOwner, NULL);
 		if (slave->IsInLimbo) {
 			slave->Record_The_Kill(killer);
 			slave->Delete_Me();
@@ -747,7 +750,7 @@ void SlaveManagerClass::Detach(AbstractClass const * target)
 {
 	for (NodeType & node : Nodes) {
 		if (node.Slave != NULL && node.Slave == target) {
-			node.Slave = NULL;
+			Set_Ref(Owner, node.Slave, NULL);
 			node.Status = NODE_DEAD;
 			node.Start_Timer(RegenRate);
 		}

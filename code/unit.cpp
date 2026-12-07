@@ -96,6 +96,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "playerdisplay.h"
@@ -183,6 +184,7 @@
 
 #include "bench.hh"
 #include "color.hh"
+#include "simmath.h"
 #include "tube.hh"
 
 #include <algorithm>
@@ -199,7 +201,7 @@ namespace {
 
 // Voxel units per lepton that DrawAsVXL (0x73B470) places the turret and the turretless barrel by: a cell's 362.04
 // lepton diagonal spans 60 pixels (0xB1D008, set at 0x7351D0).
-double const VOXEL_UNITS_PER_LEPTON = 1.0 / (std::sqrt(2.0 * 256.0 * 256.0) / 60.0);
+double const VOXEL_UNITS_PER_LEPTON = 1.0 / (Sim_Sqrt(2.0 * 256.0 * 256.0) / 60.0);
 
 struct VoxelCompositeKey {
 	void const * Type;
@@ -1736,7 +1738,7 @@ void UnitClass::Resolve_Passengers_On_Death(TechnoClass * source, bool forced, b
 		}
 
 		if (placed) {
-			object->Transporter = NULL;
+			Set_Ref(object, object->Transporter, NULL);
 			if (Class->IsOpenTopped && House != object->House) {
 				object->Assign_Target(NULL);
 			}
@@ -1951,7 +1953,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 				if (IsFollowing) {
 					for (int i = 0; i < Units.Count(); i++) {
 						if (Units[i]->FollowingMe == this) {
-							Units[i]->FollowingMe = NULL;
+							Set_Ref(Units[i], Units[i]->FollowingMe, NULL);
 						}
 					}
 					IsFollowing = false;
@@ -1963,7 +1965,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 						tmp->Locomotion->Stop_Moving();
 					}
 					if (tmp == tmp->FollowingMe) {
-						tmp->FollowingMe = NULL;
+						Set_Ref(tmp, tmp->FollowingMe, NULL);
 						break;
 					}
 					tmp = tmp->FollowingMe;
@@ -2570,7 +2572,7 @@ void UnitClass::Break_Away_From_Contact(void)
 					if (target != NULL && target != NavCom) {
 						Assign_Destination(target);
 					} else {
-						NavCom = NULL;
+						Set_Ref(this, NavCom, NULL);
 						Scatter(COORD_NONE, true);
 					}
 				}
@@ -2683,7 +2685,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 			if (grinder->Class->IsBunker && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Bunker(this) && (!grinder->In_Radio_Contact() || grinder->Contains_Link(this))) {
 				if (Transmit_Message(RADIO_HELLO, grinder) == RADIO_ROGER) {
 					if (Transmit_Message(RADIO_IM_IN, grinder) == RADIO_ROGER) {
-						NavCom = NULL;
+						Set_Ref(this, NavCom, NULL);
 						ArchiveTarget = NULL;
 						return;
 					}
@@ -2691,7 +2693,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 				}
 			}
 			if (grinder->Class->Absorbs_Units() && Get_Cell_Ptr()->Cell_Building() == grinder && grinder->Can_Absorb(this)) {
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 				ArchiveTarget = NULL;
 				grinder->Absorb(this);
 				return;
@@ -2707,7 +2709,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 			if (Center_Coord().As_Cell() == arrival && whom->RTTI == RTTI_BUILDING) {
 				ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 				if (clsid == ClassID_HoverLocomotion && static_cast<BuildingClass *>(whom)->Class->IsCanUnitRepair && NavCom == nullptr) {
-					NavCom = whom;
+					Set_Ref(this, NavCom, whom);
 				}
 				if (whom == NavCom) {
 					BASECLASS::Per_Cell_Process(PCP_END);
@@ -3001,7 +3003,7 @@ void UnitClass::Unit_Blit_Voxel(Surface & surface, Point2D drawpoint, Rect clipr
 	Rect rect = Composite_Screen_Rect(UnitCompositeDirtyRect, drawpoint);
 
 	if (IsSinking && SinkingYOffset == 0) {
-		((UnitClass *)this)->Calculate_Sinking_Offset(rect.Y + cliprect.Y, UnitCompositeDirtyRect.Height);
+		Calculate_Sinking_Offset(rect.Y + cliprect.Y, UnitCompositeDirtyRect.Height);
 	}
 
 	if (fudge) {
@@ -6390,6 +6392,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		 */
 		if (!surface) {
 			if (immediate) {
+				Referrers_Removed(this, RouteQueue);
 				RouteQueue.Clear();
 				surface = true;
 			}
@@ -6400,6 +6403,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		 */
 		if (surface) {
 			if (Locomotion->Is_Surfacing()) {
+				Referrer_Added(this, target);
 				RouteQueue.Add_Head(target);
 				target = &Map[Get_Coord()];
 			}
@@ -6412,6 +6416,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		 */
 		Swap_Tunnel_For_Drive_Locomotor(target, needsswap);
 	} else {
+		Referrers_Removed(this, RouteQueue);
 		RouteQueue.Clear();
 	}
 
@@ -6517,7 +6522,7 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				*/
 				// An UnitAbsorb structure is queued up to even when free (QueueUpToEnter, gamemd UnitClass::SetDestination, 0x741970).
 				if (b->Class->IsUnitAbsorb) {
-					NearbyObject = b;
+					Set_Ref(this, NearbyObject, b);
 					ArchiveTarget = NULL;
 					target = NULL;
 				} else if (b->In_Radio_Contact()) {
@@ -6536,7 +6541,7 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 					if (b->Class->IsCanUnitRepair) {
 						target = NULL;
 						if (Get_Health_Ratio() < Rule->ConditionGreen) {
-							NearbyObject = b;
+							Set_Ref(this, NearbyObject, b);
 						}
 					}
 				} else {
@@ -6557,7 +6562,7 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				if (techno != NULL && techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter()) {
 
 					// A vehicle sent into another vehicle always queues up beside it first (QueueUpToEnter, gamemd 0x741970).
-					NearbyObject = techno;
+					Set_Ref(this, NearbyObject, techno);
 					ArchiveTarget = NULL;
 					target = NULL;
 				} else if (techno != NULL) {
@@ -6597,7 +6602,9 @@ void UnitClass::Retarget_Subterranean_Drive(AbstractClass *& target, bool & imme
 	if (target != NULL && Class->IsSubterranean && Locomotion->Is_Moving()) {
 		ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 		if (clsid == ClassID_DriveLocomotion) {
+			Referrer_Added(this, target);
 			NavQueue.Add_Head(target);
+			Referrers_Removed(this, RouteQueue);
 			RouteQueue.Clear();
 			CellClass * tcell = Get_Target_Cell_Ptr();
 			target = tcell;
@@ -6755,7 +6762,9 @@ bool UnitClass::Queue_For_Weapons_Factory(AbstractClass * target)
 	if (wf != NULL && wf->Fetch_RTTI() == RTTI_BUILDING && wf->Class->IsWeaponsFactory) {
 		Cell exitcell = wf->Get_Coord().As_Cell() + Cell(3, 1);
 		if (target != &Map[exitcell]) {
+			Referrers_Removed(this, NavQueue);
 			NavQueue.Clear();
+			Referrers_Removed(this, RouteQueue);
 			RouteQueue.Clear();
 			if (target != NULL) {
 				Queue_Navigation_List(target);
@@ -6894,6 +6903,7 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 		char const * entry = ini.Get_Entry(INI_NAME, index);
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		HouseClass * inhousep = Placed_Object_House(strtok(buf, ","));
 		if (inhousep != NULL) {
@@ -6907,42 +6917,13 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	Read the raw data.
 					*/
-					int strength = atoi(strtok(NULL, ","));
-
-					Cell cell;
+					int strength;
 					Coord coord;
-					if (NewINIFormat >= 4) {
-						unsigned short x = atoi(strtok(NULL, ","));
-						unsigned short y = atoi(strtok(NULL, ","));
-						cell = Cell(x,y);
-					} else {
-						int c = atoi(strtok(NULL, ","));
-						cell = Cell(c);
-					}
+					Dir256 dir;
+					MissionType mission;
+					Read_Placed_Foot_Fields(unit, strength, coord, dir, mission);
 
-					coord = cell;
-
-					Dir256 dir = (Dir256)atoi(strtok(NULL, ","));
-					MissionType mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
-
-					TagTypeClass * tp = TagTypeClass::From_Name(strtok(NULL,","));
-					if (tp != NULL) {
-						TagClass * tt = Find_Or_Make(tp);
-						if (tt != NULL) {
-							unit->Attach_Tag(tt);
-						}
-					}
-
-					char * token = strtok(NULL, ",");
-					if (token != NULL) {
-						unit->Veterancy.From_Integer(atoi(token));
-					}
-
-					token = strtok(NULL, ",");
-					if (token != NULL) {
-						unit->Group = atoi(token);
-					}
-
+					char * token;
 					token = strtok(NULL, ",");
 					if (token != NULL) {
 						unit->IsOnBridge = atoi(token) != 0;
@@ -6998,10 +6979,10 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 		if (unit != NULL) {
 			int followerid = followers[index];
 			if (followerid >= 0 && followerid < len && source_units[followerid] != NULL) {
-				unit->FollowingMe = source_units[followerid];
+				Set_Ref(unit, unit->FollowingMe, source_units[followerid]);
 				source_units[followerid]->IsFollowing = true;
 			} else {
-				unit->FollowingMe = NULL;
+				Set_Ref(unit, unit->FollowingMe, NULL);
 			}
 		}
 	}
@@ -7441,6 +7422,7 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeathCounter);
 	stream.Serialize(IsSinkingWreck);
 	stream.Serialize(Unused1);
+	stream.Serialize(MirageCreationFrame);
 }
 
 
@@ -7491,7 +7473,7 @@ void UnitClass::Detach(AbstractClass const * target, bool all)
 {
 	BASECLASS::Detach(target, all);
 	if (FollowingMe == target) {
-		FollowingMe = NULL;
+		Set_Ref(this, FollowingMe, NULL);
 	}
 	if (Class == target) {
 		Class = NULL;
@@ -7597,6 +7579,7 @@ int UnitClass::Get_Max_Speed(void) const
 AbstractClass * UnitClass::Plan_Route(AbstractClass const & object) const
 {
 	DynamicVectorClass<AbstractClass *> & route = ((UnitClass *)this)->RouteQueue;
+	Referrers_Removed(this, route);
 	route.Clear();
 
 	bool onbridge = Is_Moving_Onto_Bridge();
@@ -7870,7 +7853,9 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass const & object) const
 	}
 
 	route.Add(dest);
+	Referrer_Added(this, dest);
 	AbstractClass * next = RouteQueue[0];
+	Referrer_Removed(this, route[0]);
 	route.Delete_Index(0);
 	return(next);
 }
@@ -7920,7 +7905,7 @@ bool UnitClass::Captured(HouseClass * house)
 
 		if (follower != NULL) {
 			follower->Captured(house);
-			FollowingMe = follower;
+			Set_Ref(this, FollowingMe, follower);
 			follower->IsFollowing = true;
 		}
 
@@ -7946,7 +7931,7 @@ bool UnitClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	IsFollowing = false;
 	if (follower != NULL) {
 		follower->Set_Owning_House(newowner, true);
-		FollowingMe = follower;
+		Set_Ref(this, FollowingMe, follower);
 		follower->IsFollowing = true;
 	}
 	return(BASECLASS::Set_Owning_House(newowner, announce));

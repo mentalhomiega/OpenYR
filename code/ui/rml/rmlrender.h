@@ -141,6 +141,11 @@ class UIRmlBgfxRenderClass : public UIRmlRenderClass
 
 		bool IsReady;
 		unsigned short Program;
+		// Draws a quad's covered pixels as zero in the emissive mask target (fs_uimask.sc). Invalid without it.
+		unsigned short MaskProgram;
+		// True while this frame's overlay and developer views draw into the mask target as well.
+		bool UiMaskReady;
+		bool DevMaskReady;
 		unsigned short Sampler;
 		unsigned short WhiteTexture;
 

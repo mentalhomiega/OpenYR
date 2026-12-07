@@ -2705,7 +2705,10 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AntiInfantryValue);
 	stream.Serialize(BuildCat);
 	stream.Serialize(ZShapePointMove);
-	stream.Serialize(DrawRect);
+	// DrawRect -- worked out from the art by the first Get_Draw_Rect.
+	if (stream.Is_Loading()) {
+		DrawRect = RECT_NONE;
+	}
 	stream.Serialize(ExtraLight);
 	stream.Serialize(IsCanTogglePower);
 	stream.Serialize(HasSpotlight);

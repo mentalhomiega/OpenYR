@@ -64,6 +64,17 @@
 #include "worlddom.h"
 
 #include "ramp.hh"
+#include "simmath.h"
+#include "typelookup.h"
+
+// Plants the named terrain object, or nothing when the rules define no such type.
+static void Place_Terrain(char const * name, Cell const & cell)
+{
+	TerrainTypeClass * type = Find_Type<TerrainTypeClass>(TerrainTypes, name);
+	if (type != NULL) {
+		new TerrainClass(type, cell);
+	}
+}
 
 #include <algorithm>
 #include <deque>
@@ -526,9 +537,9 @@ double MapRegionClass::Get_Angle_Score(const Cell & cell1, const Cell & cell2, d
 	int dx = cell2.X - cell1.X;
 	int dy = cell2.Y - cell1.Y;
 
-	double length = std::sqrt((double)(dx * dx + dy * dy));
+	double length = Sim_Sqrt((double)(dx * dx + dy * dy));
 
-	double angle = (dx != 0) ? std::atan(-((double)dy / (double)dx)) : M_PI_2;
+	double angle = (dx != 0) ? Sim_Atan(-((double)dy / (double)dx)) : M_PI_2;
 	if (dx < 0) {
 		angle += M_PI;
 	}
@@ -1808,8 +1819,11 @@ bool MapRegionClass::Place_Bridge_Hut(Rect const & rect) const
 			CellClass *cptr = &Map[Cell(x,y)];
 			if (cptr->Overlay == OVERLAY_NONE && cptr->Is_Tile_Clear() && cptr->Cell_Occupier() == NULL) {
 				HouseClass *hptr = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
-				StructType caba = BuildingTypeClass::From_Name("CABHUT");
-				BuildingClass *thehut = new BuildingClass(BuildingTypes[caba], hptr);
+				BuildingTypeClass * hut_type = Find_Type<BuildingTypeClass>(BuildingTypes, "CABHUT");
+				if (hut_type == NULL) {
+					return(false);
+				}
+				BuildingClass *thehut = new BuildingClass(hut_type, hptr);
 				thehut->Unlimbo(cptr->CellID);
 				return(true);
 			}
@@ -3080,7 +3094,7 @@ DynamicVectorClass<Cell> * Pick_Spread_Cells(DynamicVectorClass<Cell> & cells)
 					int dy = c1y - c2.Y;
 					int region2 = MapRegionClass::CellData::Get_Region(c2);
 
-					double score = std::sqrt((double)(dy * dy + dx * dx)) + (double)(region2 != region1 ? 20 : 0);
+					double score = Sim_Sqrt((double)(dy * dy + dx * dx)) + (double)(region2 != region1 ? 20 : 0);
 
 					/*
 					 * The check against zero here is always true; the inner cursor
@@ -3119,7 +3133,7 @@ DynamicVectorClass<Cell> * Pick_Spread_Cells(DynamicVectorClass<Cell> & cells)
 				int dy = c1.Y - c2.Y;
 				int region2 = MapRegionClass::CellData::Get_Region(c2);
 
-				double score = std::sqrt((double)(dy * dy + dx * dx)) + (double)(region2 != region1 ? 20 : 0);
+				double score = Sim_Sqrt((double)(dy * dy + dx * dx)) + (double)(region2 != region1 ? 20 : 0);
 				if (score < min_score) {
 					min_score = score;
 				}
@@ -4029,7 +4043,7 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 			if (ini.Load(file)) {
 				if (ini.Get_String("RandomMap", "Description", 0, buffer, sizeof(buffer)) > 0 )
 				{
-					strncpy(entry->Descr, buffer, sizeof(buffer));
+					snprintf(entry->Descr, sizeof(entry->Descr), "%s", buffer);
 					entry->Valid = true;
 				} else {
 					entry->Descr[0] = 0;
@@ -4037,9 +4051,8 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 				}
 				entry->Scenario = 0;
 				entry->House = HOUSE_FIRST;
-				strncpy(entry->Filename, ff->cFileName, sizeof(entry->Filename));
-				if (!strlen(entry->Filename)) {
-					strncpy(entry->Filename, ff->cAlternateFileName, sizeof(entry->Filename));
+				if (!entry->Set_File_Name(*ff)) {
+					return(false);
 				}
 				entry->DateTime.dwHighDateTime = ff->ftLastWriteTime.dwHighDateTime;
 				entry->DateTime.dwLowDateTime = ff->ftLastWriteTime.dwLowDateTime;
@@ -4128,8 +4141,8 @@ double NormalDistribution::operator ()(void)
 		s = v * v + u * u;
 	} while (s >= 1.0 || s == 0.0);
 
-	double l = log(s);
-	s = std::sqrt((-l - l) / s);
+	double l = Sim_Log(s);
+	s = Sim_Sqrt((-l - l) / s);
 	Spare = s * v;
 	HasSpare = true;
 	return(s * u);
@@ -5324,7 +5337,7 @@ void MapGeneratorClass::Generate_Swamp(DynamicVectorClass<Cell> &cells, int last
 			char terrain_name[8];
 			int terrain_index = Pick_Random_UInt(1, 5);
 			sprintf(terrain_name, "FONA0%d", terrain_index);
-			new TerrainClass(TerrainTypes[TerrainTypeClass::From_Name(terrain_name)], c);
+			Place_Terrain(terrain_name, c);
 		}
 	}
 
@@ -5570,7 +5583,7 @@ double MapGeneratorClass::Get_Ice_Score(const Cell & cell1, const Cell & cell2, 
 {
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
-	double dist = std::sqrt(x * x + y * y);
+	double dist = Sim_Sqrt(x * x + y * y);
 	return(RMG_RANDOM_DOUBLE(random_range) + dist);
 }
 
@@ -5618,7 +5631,7 @@ double MapGeneratorClass::Get_Spread_Score(const Cell & cell1, const Cell & cell
 
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
-	float dist = std::sqrt(x * x + y * y);
+	float dist = Sim_Sqrt(x * x + y * y);
 
 	float random_value = _random_range * (float)Random_Fraction();
 	float step_term = (spread_step * _step_weight);
@@ -5699,8 +5712,8 @@ bool MapGeneratorClass::Seed_River(const Cell & cell, double start_angle, bool i
 	double stop_roll = 1.0;
 	while (My_In_Radar(Cell((int)cur_x, (int)cur_y)) && success) {
 
-		double step_y = std::cos(cur_angle);
-		double step_x = std::sin(cur_angle);
+		double step_y = Sim_Cos(cur_angle);
+		double step_x = Sim_Sin(cur_angle);
 
 		int span = (int)(width + 0.5);
 		bool x_run = true;
@@ -5962,8 +5975,8 @@ bool MapGeneratorClass::Seed_Arctic_River(const Cell & cell, double start_angle)
 
 	while (My_In_Radar(Cell((int)cur_x, (int)cur_y)) && success) {
 
-		double step_y = std::cos(cur_angle);
-		double step_x = std::sin(cur_angle);
+		double step_y = Sim_Cos(cur_angle);
+		double step_x = Sim_Sin(cur_angle);
 
 		int span = (int)(length + 0.5);
 		double px = cur_x - step_x * (double)(span - 1) * 0.5;
@@ -6779,7 +6792,7 @@ bool MapGeneratorClass::Grow_Water_Region(int region_id, float spread_scale, Rec
 	/*
 	 * Compute how far to spread.
 	 */
-	double scale = log((double)seed_count);
+	double scale = Sim_Log((double)seed_count);
 	if (1.0 > scale) {
 		scale = 1.0;
 	}
@@ -6897,7 +6910,7 @@ double MapGeneratorClass::Get_Angle_Score(const Cell & cell1, const Cell & cell2
 	int dx = cell2.X - cell1.X;
 	int dy = cell2.Y - cell1.Y;
 
-	double angle = (dx != 0) ? std::atan(-((double)dy / (double)dx)) : M_PI_2;
+	double angle = (dx != 0) ? Sim_Atan(-((double)dy / (double)dx)) : M_PI_2;
 	if (dx < 0) {
 		angle += M_PI;
 	}
@@ -7097,7 +7110,7 @@ bool MapGeneratorClass::Init_Start_Points(void)
 							newnode.Element = ncell;
 							int dx = ncell.X - seed.X;
 							int dy = ncell.Y - seed.Y;
-							newnode.Score = std::sqrt((double)(dx * dx + dy * dy));
+							newnode.Score = Sim_Sqrt((double)(dx * dx + dy * dy));
 							MapRegionClass::Get_Cell_Data(ncell).SpreadID = patch_id;
 							queue.Insert(newnode);
 						}
@@ -7177,7 +7190,7 @@ void MapGeneratorClass::Create_Tiberium(void)
 				int x = waypoint.X;
 				do {
 					Cell c = (*TiberiumLayoutCells)[tib_index];
-					total_distance += std::sqrt((double)((c.X - x) * (c.X - x) + (c.Y - y) * (c.Y - y)));
+					total_distance += Sim_Sqrt((double)((c.X - x) * (c.X - x) + (c.Y - y) * (c.Y - y)));
 					tib_index++;
 				} while (tib_index < TiberiumLayoutCells->Count());
 				tib_index = 0;
@@ -7352,9 +7365,11 @@ void MapGeneratorClass::Create_Tiberium_Patch(Cell const &cell, int count, int p
 				int creature_index = Pick_Random_UInt(0, 3);
 				FootClass *foot = NULL;
 				if (creature_index < 3) {
-					foot = new UnitClass(UnitTypes[UnitTypeClass::From_Name(_tib_creature_names[creature_index])], neutral);
+					UnitTypeClass * type = Find_Type<UnitTypeClass>(UnitTypes, _tib_creature_names[creature_index]);
+					foot = type != NULL ? new UnitClass(type, neutral) : NULL;
 				} else {
-					foot = new InfantryClass(InfantryTypes[InfantryTypeClass::From_Name(_tib_creature_names[creature_index])], neutral);
+					InfantryTypeClass * type = Find_Type<InfantryTypeClass>(InfantryTypes, _tib_creature_names[creature_index]);
+					foot = type != NULL ? new InfantryClass(type, neutral) : NULL;
 				}
 
 				if (foot != NULL) {
@@ -7396,7 +7411,7 @@ void MapGeneratorClass::Create_Tiberium_Patch(Cell const &cell, int count, int p
 	if (place_tree) {
 		if (first_placed_cell != CELL_NONE) {
 			Map[first_placed_cell].Overlay = OVERLAY_NONE;
-			new TerrainClass(TerrainTypes[TerrainTypeClass::From_Name(_tib_tree_names[Pick_Random_UInt(0, 2)])], first_placed_cell);
+			Place_Terrain(_tib_tree_names[Pick_Random_UInt(0, 2)], first_placed_cell);
 		}
 	}
 
@@ -7417,7 +7432,7 @@ double MapGeneratorClass::Get_Tiberium_Score(const Cell & cell1, const Cell & ce
 
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
-	double dist = std::sqrt(x * x + y * y);
+	double dist = Sim_Sqrt(x * x + y * y);
 	return(RMG_RANDOM_DOUBLE(_random_range) + dist);
 }
 
@@ -7922,7 +7937,7 @@ void MapGeneratorClass::Place_Forest(CellClass const * cellptr, int count, doubl
 				int tree_index = Pick_Random_UInt(min_tree, max_tree);
 				sprintf(tree_name, "TREE%d%d", tree_index / 10, tree_index % 10);
 				if (TreesLeft > 0) {
-					new TerrainClass(TerrainTypes[TerrainTypeClass::From_Name(tree_name)], cptr->Fetch_CellID());
+					Place_Terrain(tree_name, cptr->Fetch_CellID());
 					TreesLeft--;
 				}
 			}
@@ -7963,7 +7978,7 @@ double MapGeneratorClass::Get_Forest_Score(const Cell & cell1, const Cell & cell
 
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
-	double dist = std::sqrt(x * x + y * y);
+	double dist = Sim_Sqrt(x * x + y * y);
 	return(RMG_RANDOM_DOUBLE(_random_range) + dist);
 }
 
@@ -8037,7 +8052,7 @@ double MapGeneratorClass::Get_Tile_Patch_Score(const Cell & cell1, const Cell & 
 
 	int x = cell1.X - cell2.X;
 	int y = cell1.Y - cell2.Y;
-	double dist = std::sqrt(x * x + y * y);
+	double dist = Sim_Sqrt(x * x + y * y);
 	return(RMG_RANDOM_DOUBLE(_random_range) + dist);
 }
 
@@ -8150,7 +8165,7 @@ void MapGeneratorClass::Generate_Mold(void)
 				char terrain_name[8];
 				int terrain_index = Pick_Random_UInt(1, 5);
 				sprintf(terrain_name, "FONA0%d", terrain_index);
-				new TerrainClass(TerrainTypes[TerrainTypeClass::From_Name(terrain_name)], c);
+				Place_Terrain(terrain_name, c);
 			} else {
 				Map[c].Overlay = OVERLAY_LARGE_TIBERIUM01;
 				Map[c].OverlayData = 0;
@@ -8303,7 +8318,7 @@ void MapGeneratorClass::Generate_Crystals(const Cell & cell)
 			char terrain_name[8];
 			int terrain_index = Pick_Random_UInt(6, 15);
 			sprintf(terrain_name, "FONA%d%d", terrain_index / 10, terrain_index % 10);
-			new TerrainClass(TerrainTypes[TerrainTypeClass::From_Name(terrain_name)], c);
+			Place_Terrain(terrain_name, c);
 		}
 	}
 
@@ -8752,8 +8767,12 @@ void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> 
 				break;
 			}
 			int name_index = Pick_Random_UInt(0, names.Count() - 1);
-			StructType bindex = BuildingTypeClass::From_Name(names[name_index]);
-			BuildingClass * building = new BuildingClass(BuildingTypes[bindex], neutral);
+			BuildingTypeClass * btype = Find_Type<BuildingTypeClass>(BuildingTypes, names[name_index]);
+			if (btype == NULL) {
+				tries++;
+				continue;
+			}
+			BuildingClass * building = new BuildingClass(btype, neutral);
 
 			int tries_here = 0;
 			bool was_placed = false;
@@ -8831,9 +8850,15 @@ static void Place_Neutral_Units(char const * const (&names)[NameCount], int cons
 		int name_index = Pick_Random_UInt(0, NameCount - 1);
 		FootClass * foot = NULL;
 		if (name_index <= 2) {
-			foot = new InfantryClass(InfantryTypes[InfantryTypeClass::From_Name(names[name_index])], neutral);
+			InfantryTypeClass * type = Find_Type<InfantryTypeClass>(InfantryTypes, names[name_index]);
+			foot = type != NULL ? new InfantryClass(type, neutral) : NULL;
 		} else {
-			foot = new UnitClass(UnitTypes[UnitTypeClass::From_Name(names[name_index])], neutral);
+			UnitTypeClass * type = Find_Type<UnitTypeClass>(UnitTypes, names[name_index]);
+			foot = type != NULL ? new UnitClass(type, neutral) : NULL;
+		}
+		if (foot == NULL) {
+			tries++;
+			continue;
 		}
 
 		int tries_here = 0;
@@ -9561,9 +9586,9 @@ void MapGeneratorClass::Generate_Rural_Buildings(const Cell & cell)
 				break;
 			}
 			int name_index = Pick_Random_UInt(min_building, max_building);
-			StructType bindex = BuildingTypeClass::From_Name(names[name_index]);
-			if (bindex != STRUCT_NONE) {
-				BuildingClass * building = new BuildingClass(BuildingTypes[bindex], neutral);
+			BuildingTypeClass * btype = Find_Type<BuildingTypeClass>(BuildingTypes, names[name_index]);
+			if (btype != NULL) {
+				BuildingClass * building = new BuildingClass(btype, neutral);
 
 				int tries_here = 0;
 				bool was_placed = false;

@@ -43,6 +43,7 @@ namespace NetGlobal
 		INVALID_FILE_INFO,
 		INVALID_FILE_CHUNK,
 		UNTERMINATED_MODS,
+		INVALID_PREVIEW,
 		COUNT,
 	};
 
@@ -61,10 +62,19 @@ namespace NetGlobal
 	// ScenarioDigest holds 33 characters and a terminator.
 	constexpr std::size_t MAX_GAMEOPT_SCENARIO_NAME = 259;
 	constexpr std::size_t MAX_GAMEOPT_DIGEST = 33;
+	// The longest game mode line, which starts with 'L', a LAN host sends.
+	constexpr std::size_t MAX_GAMEOPT_LOBBY_TEXT = 400;
 
 	// Values the options text may carry. Each matches the range its consumer indexes with.
 	constexpr long GAMEOPT_MAX_GAME_SPEED = 6;
 	constexpr long GAMEOPT_DIFFICULTY_COUNT = 3;
+	constexpr long GAMEOPT_MAX_UNIT_COUNT = 100;
+	constexpr long GAMEOPT_MAX_CREDITS = 100000000;
+
+	// Limits on the map preview a host sends: the compressed file's decompressed size, and the
+	// preview picture's sides. The picture holds one palette index per pixel.
+	constexpr int MAX_PREVIEW_BYTES = 16 * 1024 * 1024;
+	constexpr int MAX_PREVIEW_SIDE = 4096;
 
 
 	struct Endpoint
@@ -141,6 +151,34 @@ namespace NetGlobal
 
 	// Checks a NET_FILE_CHUNK packet against the length of the file being assembled.
 	DecodeError Validate_File_Chunk(void const * packet, std::size_t packet_length, std::uint32_t file_length) noexcept;
+
+	// Checks a file name a host offers: a short name that names no path or device, with an
+	// extension of a file type the lobby transfers (maps, the random map seed, the preview).
+	bool Is_Transfer_File_Name(char const * name) noexcept;
+
+	// Checks the downloaded preview file: a 32-bit decompressed size, then the compressed bytes.
+	// On success `decompressed_size` is the size the compressed data must expand to.
+	DecodeError Validate_Preview_File(void const * data, std::size_t size, int & decompressed_size) noexcept;
+
+	// Checks a decompressed preview image of `size` bytes before it is drawn: two 32-bit sides, a
+	// 32-bit palette count, the 16-bit palette and one palette index per pixel.
+	DecodeError Validate_Preview_Image(void const * image, std::size_t size) noexcept;
+
+	// Whether a lobby roster of `count` players can take one more, given the seats the map offers.
+	bool Roster_Has_Room(int count, int seats) noexcept;
+
+	// What the lobby knows about the sender of a packet when it decides whether to act on it.
+	struct LobbySender
+	{
+		bool WeAreHost = false;			// this machine runs the game
+		bool IsHost = false;			// the packet came from the address of the host we joined
+		bool IsMember = false;			// a roster player with the packet's name and the packet's address
+		bool AcceptOnly = false;		// the packet is an accept status, which every player sends
+	};
+
+	// Whether a lobby packet of this command may change our lobby, given who sent it. Commands
+	// the lobby does not gate are allowed.
+	bool Lobby_Sender_Allowed(NetCommandType command, LobbySender const & sender) noexcept;
 
 	void Initialize_Packet(GlobalPacketType & packet, NetCommandType command) noexcept;
 	EndpointResolution Resolve_Sender(Endpoint const & sender, std::span<Endpoint const> roster) noexcept;

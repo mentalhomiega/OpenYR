@@ -196,6 +196,29 @@ cmake build/pgo -DOPENTS_PGO=OPTIMIZE
 cmake --build build/pgo --config Release --target OpenTS
 ```
 
+`scripts/pgo_build.ps1 -Build <name>` runs all four steps on `build-<name>` in the workspace that holds the worktree:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/pgo_build.ps1 -Build agent50
+```
+
+The script builds the instrumented game, plays six training scenes hidden through the workspace's `scripts/run_autotest.ps1`, merges the `.pgc` files into `Game.pgd` with `pgomgr`, deletes them, and links the optimised game. `-Stage instrument`, `train` or `optimize` runs one step, and `-Scenes` limits the training to the named scenes. A scene that leaves no `.pgc` file stops the script. The scenes are:
+
+| Scene | Script | What it plays |
+| --- | --- | --- |
+| `etotal` | `tests/pgo/etotal.txt` | Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), 3,000 frames, 3840x2160, furthest zoom |
+| `gedo` | `tests/pgo/gedo.txt` | Gedo Edition co-op map `coop_paradox`, 2,500 frames, 3840x2160, furthest zoom |
+| `campaign-all02` | `tests/pgo/campaign-all02.txt` | Allied 2 (`ALL02UMD`) with 240 placed units sent against the Yuri bases, 4,200 frames |
+| `campaign-sov05` | `tests/pgo/campaign-sov05.txt` | Soviet 5 (`SOV05UMD`) with no input, 3,000 frames |
+| `mo-skirmish` | `tests/pgo/mo-skirmish.txt` | Mental Omega skirmish on `XMP08T2` against three computer players, 4,000 frames |
+| `menus` | `tests/autotest/menu-layout-fit.txt` | The title menu and every Settings page |
+
+The scenes need the Mental Omega and Gedo Edition mods in the game folder. The training takes about 25 minutes. The profile data stays in the build directory: `bin/Release/Game.pgd`, plus a copy of it and `training.txt` (the scenes and the commit) in `pgo-profile`. `*.pgd` and `*.pgc` are ignored by git.
+
+The optimised game plays the same game as the plain build. `/fp:precise`, the `_controlfp_s` round-toward-zero call and `Sim_Math_Init()` (`_set_FMA3_enable(0)`) are unchanged, and `/LTCG` keeps the calls in `WinMain` in that order. The disassembly of the optimised and the plain `Game.exe` holds the same 438 FMA instructions, all in runtime and library code. The profile changes which functions are compiled for speed (22% of them in the first profile) and how they are laid out, not what floating-point operations they use. Check a new profile the same way: run the regress against `expected-dev` and a network game between the optimised and the plain `Game.exe`.
+
+A release package would use the optimised folder in place of the plain one: run `scripts/pgo_build.ps1` on the build directory, then `scripts/package_modern.ps1 -Build <name>` as before, since the packager reads `Game.exe` from `build-<name>\bin\Release`. The packager runs no PGO step yet, and the release packages are still plain builds.
+
 The instrumented game runs several times slower than a Release build and loads `pgort140.dll`, which the build
 copies beside it from the compiler's folder. Each game that exits normally writes one `Game!<n>.pgc` file into
 the folder it ran in; a game that is killed writes none. The `OPTIMIZE` link merges every `.pgc` file that is
@@ -347,6 +370,19 @@ build names the pull request instead of `HEAD`.
 Git is optional at build time once the complete source tree is present. Without
 Git or repository metadata, the build records the commit as `unknown` and shows
 the version without one.
+
+## Memory-checked build (AddressSanitizer)
+
+A build with the MSVC AddressSanitizer reports a read or write past an object, a use after free and a double free at the first bad access, with the stacks that allocated and freed the memory. We use it to find the faults that otherwise show up as a crash somewhere else, hours later. It needs the 64-bit build and Release, and it takes its own build folder, so it never mixes with the normal one:
+
+```powershell
+cmake -S . -B build-asan -G "Visual Studio 17 2022" -A x64 -DOPENTS_ASAN=ON
+cmake --build build-asan --config Release --parallel 2
+```
+
+`OPENTS_ASAN=ON` compiles every file of the tree, the third-party libraries included, with `/fsanitize=address /Oy- /Zi`, links with `/DEBUG /INCREMENTAL:NO`, and removes `NDEBUG` from the game so that its asserts (for example the index check of `VectorClass`) run. It cannot be combined with `OPENTS_LTO` or `OPENTS_PGO`, and Debug configurations are left as they are.
+
+Expect the game to run at about half speed and to use about twice the memory. The configure step copies the sanitizer's runtime DLL (`clang_rt.asan_dynamic-x86_64.dll`) beside the game, the launcher and the tests, so they start without the compiler's folder on the path. The unit tests run as usual (`ctest --test-dir build-asan -C Release`), except that `launcher_e2e` is left out, because it copies the launcher to other folders. To play an autotest, copy the build's `bin\Release` to a folder, put the runtime DLL in it with an `OPENTS.INI`, and run the script with `scripts/run_autotest.ps1 -InstallDir`, as the regression suite does. Set `ASAN_OPTIONS=log_path=/folder/name` first, with no drive letter (a colon ends the option): the game has no console, and the report would otherwise be lost. A report ends the game; we treat it like a crash. Leak reports are not available on Windows. A run takes about three times as long, and the watchdog may write a few `exception-hang` folders for frames that took over 5 seconds; they are not hangs. An assert that fails in this build opens a message box and stops the game until the watchdog's report names it (the stack in `stall.txt` shows the assert).
 
 ## Fuzz tests
 

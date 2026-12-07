@@ -54,6 +54,7 @@
 #include "weapon.h"
 
 #include "pip.hh"
+#include "simmath.h"
 #include "voc.hh"
 
 #include <algorithm>
@@ -3178,6 +3179,10 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ZFudgeColumn);
 	stream.Serialize(ZFudgeTunnel);
 	stream.Serialize(ZFudgeBridge);
+	stream.Serialize(PaletteFile);
+	// IsClearAllWeapons -- only acts while the weapon keys are read.
+	// InsigniaShapes -- artwork, fetched again by Load_Insignia_Shapes in Post_Load.
+	// EnemyUINameText -- a text cache, filled on first use.
 }
 
 bool TechnoTypeClass::Has_Abductor_Weapon(void) const
@@ -3383,7 +3388,7 @@ Coord TechnoTypeClass::Particle_System_Offset(void) const
 
 	Vector3 const pixel = TacticalMap->CoordToPixelMatrix * Vector3((float)DamageSmokeOffset.X, (float)DamageSmokeOffset.Y, 0.0f);
 	int const z = DamageSmokeOffset.Z;
-	int const lift = (int)std::sqrt(2.0 * (10.0 * z) * (10.0 * z));
+	int const lift = (int)Sim_Sqrt(2.0 * (10.0 * z) * (10.0 * z));
 	return(Coord((int)pixel.X - 10 * z, (int)pixel.Y - 10 * z, z >= 0 ? -lift : lift));
 }
 

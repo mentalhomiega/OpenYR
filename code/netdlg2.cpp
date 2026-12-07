@@ -32,6 +32,7 @@
 #include "houstype.h"
 #include "init.h"
 #include "ipxmgr.h"
+#include "lanlobbymode.h"
 #include "language/language.h"
 #include "mapgen.h"
 #include "modsync.h"
@@ -104,6 +105,30 @@ bool Net2IsGameListActive = true;
 bool Net2GameStarted = false;
 
 Net2LobbyPhaseType Net2LobbyPhase = NET2_LOBBY_NONE;
+
+// The address of the host we asked to take us in. A guest acts on host-only packets only from it.
+static IPXAddressClass Lobby_Host_Address;
+static bool Lobby_Host_Known = false;
+
+/// <summary>
+/// Whether the packet in Session.GPacket may change our lobby, judged by its sender's address.
+/// Checks the host-only commands against the host we joined and the player-speaking commands
+/// against the roster entry with the packet's name.
+/// </summary>
+static bool Lobby_Packet_Allowed(void)
+{
+	NetGlobal::LobbySender sender;
+	sender.WeAreHost = Net2LobbyPhase == NET2_LOBBY_HOST;
+	sender.IsHost = Lobby_Host_Known && Session.GAddress == Lobby_Host_Address;
+	sender.AcceptOnly = Session.GPacket.Options.Buf[0] == 'A';
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		if (strcmp(Session.Players[index]->Name, Session.GPacket.Name) == 0 && Session.Players[index]->Address == Session.GAddress) {
+			sender.IsMember = true;
+			break;
+		}
+	}
+	return(NetGlobal::Lobby_Sender_Allowed(Session.GPacket.Command, sender));
+}
 
 int RulesID;
 int ArtID;
@@ -455,6 +480,22 @@ void Net2Pick_Map(void)
 }
 
 
+void Net2_Set_Map(int index)
+{
+	int const old = Session.Options.ScenarioIndex;
+	Session.Options.ScenarioIndex = index;
+	if (!Set_Scenario_Info_From_Index(index)) {
+		Session.Options.ScenarioIndex = old;
+		Set_Scenario_Info_From_Index(old);
+		return;
+	}
+	Remember_Lan_Map();
+	IsRandomMap = true;
+	Net2Refresh_Preview();
+	PumpGameopts(1, 0);
+}
+
+
 void Net2Join_Game(void)
 {
 	Session.NetStealth = false;
@@ -657,6 +698,12 @@ void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 
 	Net2LobbyPhase = phase;
 	Net2_Enter_Lobby(phase);
+	if (phase == NET2_LOBBY_HOST || phase == NET2_LOBBY_GUEST) {
+		Lan_Lobby_Forget_Guest();
+	}
+	if (phase == NET2_LOBBY_HOST) {
+		Lan_Lobby_Settle_Host();
+	}
 }
 
 
@@ -1116,6 +1163,7 @@ bool Net2Remote_Connect(void)
 			MultiplayerMapPreview = NULL;
 
 			Net2_Set_Start_Timing();
+			Lan_Lobby_Commit(false);
 
 			break;
 		}
@@ -1131,6 +1179,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			Net2_Set_Start_Timing();
+			Lan_Lobby_Commit(true);
 
 			Ipx.Set_Timing(std::max<unsigned>(TIMER_SECOND / 2, (unsigned int)Ipx.Global_Response_Time() + 2), (unsigned int)-1, 10 * TIMER_SECOND);
 
@@ -1160,7 +1209,7 @@ bool Net2Remote_Connect(void)
 				Call_Back();
 				int retcode = Ipx.Get_Global_Message(&Session.GPacket, sizeof(Session.GPacket), &Session.GPacketlen, &Session.GAddress, &Session.GProductID);
 				if (retcode && Session.GProductID == IPXGlobalConnClass::COMMAND_AND_CONQUER2) {
-					for (int i = 1; i < Session.Players.Count(); i++) {
+					for (int i = 1; i < Session.Players.Count() && i < MAX_PLAYERS; i++) {
 						if (Session.Players[i]->Address == Session.GAddress) {
 							if (!responses[i]) {
 								if (Session.GPacket.Command == NET_REQ_SCENARIO) {
@@ -1183,7 +1232,7 @@ bool Net2Remote_Connect(void)
 			if (send_scenario) {
 				memset(Session.ScenarioRequests, 0, sizeof(Session.ScenarioRequests));
 				Session.RequestCount = 0;
-				for (int i = 1; i < Session.Players.Count(); i++) {
+				for (int i = 1; i < Session.Players.Count() && i < MAX_PLAYERS; i++) {
 					if (responses[i] == NET_REQ_SCENARIO) {
 						Session.ScenarioRequests[Session.RequestCount++] = i;
 					}
@@ -1311,6 +1360,8 @@ static int Request_To_Join(int join_index)
 	DebugString("MPRuleINI = %lX\n", MPRuleINI.Get_Unique_ID());
 	DebugString("FSMPRuleINI = %lX\n", FSMPRuleINI.Get_Unique_ID());
 
+	Lobby_Host_Address = Session.Games[CurGame]->Address;
+	Lobby_Host_Known = true;
 	Ipx.Send_Global_Message(&Session.GPacket, sizeof(GlobalPacketType), 1, &(Session.Games[CurGame]->Address));
 
 	return(true);
@@ -1687,7 +1738,7 @@ static void Get_Join_Responses(void)
 		}
 
 		if (Session.GPacket.Command==NET_PREVIEW_MODE) {
-			if (Net2LobbyPhase == NET2_LOBBY_GUEST) {
+			if (Net2LobbyPhase == NET2_LOBBY_GUEST && Lobby_Packet_Allowed()) {
 				Receive_Random_Map_Preview();
 			}
 			continue;
@@ -1832,6 +1883,20 @@ static void Get_Join_Responses(void)
 			}
 
 			//.....................................................................
+			// The roster is filled by the host's joins; an answer from a host's lobby is
+			// ignored, as is one that reuses a listed name from another address or finds
+			// the roster full.
+			//.....................................................................
+			if (Net2LobbyPhase == NET2_LOBBY_HOST || !NetGlobal::Roster_Has_Room(Session.Players.Count(), MAX_PLAYERS)) {
+				found = 1;
+			}
+			for (i = 0; i < Session.Players.Count(); i++) {
+				if (!strcmp(Session.Players[i]->Name, Session.GPacket.Name)) {
+					found = 1;
+				}
+			}
+
+			//.....................................................................
 			//	name not found, or address didn't match; add to player list box
 			// & Players Vector
 			//.....................................................................
@@ -1883,8 +1948,9 @@ static void Get_Join_Responses(void)
 		// as being confirmed, and start answering queries from other systems
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_CONFIRM_JOIN) {
-			if ( JoinState != JOIN_CONFIRMED) {
+			if ( JoinState != JOIN_CONFIRMED && Lobby_Packet_Allowed()) {
 				JoinState = JOIN_CONFIRMED;
+				Session.HostAddress = Session.GAddress;
 				strcpy (Session.GameName, Session.GPacket.Name);
 				Session.House = Session.GPacket.PlayerInfo.House;
 				Session.ColorIdx = Session.GPacket.PlayerInfo.Color;
@@ -2013,19 +2079,16 @@ static void Get_Join_Responses(void)
 		}
 
 		if (Session.GPacket.Command==NET_PUB_GAMEOPT) {
-			for (i = 0; i < Session.Players.Count(); i++) {
-				if (!strcmp(Session.Players[i]->Name,Session.GPacket.Name)) {
-					if (i != -1 && !Net2GameStarted) {
-						Session.HostAddress = Session.GAddress;
-						DecodePubGameopt(Session.GPacket.Options.Buf, Session.GPacket.Name);
-					}
-					break;
-				}
+			if (!Net2GameStarted && Lobby_Packet_Allowed()) {
+				DecodePubGameopt(Session.GPacket.Options.Buf, Session.GPacket.Name);
 			}
 			continue;
 		}
 
 		if (Session.GPacket.Command==NET_PRIV_GAMEOPT) {
+			if (!Lobby_Packet_Allowed()) {
+				continue;
+			}
 			char *opts = strdup(GameoptRules::Private_Fields(Session.GPacket.Options.Buf));
 			if (opts == NULL) {
 				continue;
@@ -2045,7 +2108,7 @@ static void Get_Join_Responses(void)
 			}
 
 			for (i = 1; i < Session.Players.Count(); i++) {
-				if (!strcmp(Session.Players[i]->Name,Session.GPacket.Name)) {
+				if (!strcmp(Session.Players[i]->Name,Session.GPacket.Name) && Session.Players[i]->Address == Session.GAddress) {
 
 					if (i != -1 && Net2GameStarted != 1) {
 						int oldhouse = Session.Players[i]->Player.House;
@@ -2212,7 +2275,7 @@ static void Get_Join_Responses(void)
 		// NET_GO: The game's owner is signalling us to start playing.
 		//------------------------------------------------------------------------
 		else if (Session.GPacket.Command==NET_GO || Session.GPacket.Command==NET_LOADGAME) {
-			if ( JoinState==JOIN_CONFIRMED) {
+			if ( JoinState==JOIN_CONFIRMED && Lobby_Packet_Allowed()) {
 				if (Session.GPacket.Command == NET_GO) {
 					// A host that chose nothing sends the short packet, which leaves these at the defaults.
 					NetTiming::HostNetworkOptions received_options;
@@ -2376,6 +2439,10 @@ static void Get_Join_Responses(void)
 		if (Session.GPacket.Command==NET_QUERY_JOIN) {
 			GlobalPacketType packet = {};
 
+			if (!Lobby_Packet_Allowed()) {
+				continue;
+			}
+
 			if (!Session.Players.Count()) {
 				memset (&packet, 0, sizeof(GlobalPacketType));
 				packet.Command = NET_REJECT_JOIN;
@@ -2428,7 +2495,7 @@ static void Get_Join_Responses(void)
 			//.....................................................................
 			// Reject if there are too many players
 			//.....................................................................
-			else if ( (Session.Players.Count() >= Session.MaxPlayers) && !resend) {
+			else if (!resend && !NetGlobal::Roster_Has_Room(Session.Players.Count(), Session.MaxPlayers)) {
 				memset (&packet, 0, sizeof(GlobalPacketType));
 				packet.Command = NET_REJECT_JOIN;
 				packet.Reject.Why = (int)REJECT_GAME_FULL;

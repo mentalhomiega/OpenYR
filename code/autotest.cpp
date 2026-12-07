@@ -31,6 +31,7 @@
 #include "shellmap.h"
 #include "replay.h"
 #include "spawner.h"
+#include "spawnpeers.h"
 #include "statehash.h"
 #include "rulesreload.h"
 
@@ -56,6 +57,8 @@
 #include "ccini.h"
 #include "data.h"
 #include "diskfile.h"
+#include "autosave.h"
+#include "drawpure.h"
 #include "lcwstraw.h"
 #include "xstraw.h"
 #include "builtype.h"
@@ -148,6 +151,7 @@
 #include "video.h"
 #include "bgfxbackend.h"
 #include "gamedirs.h"
+#include "loaddlg.h"
 #include "hexformat.h"
 #include "littleendian.h"
 #include "theme.h"
@@ -211,6 +215,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 
@@ -3691,6 +3696,16 @@ static void Draw_Check_Step(StepType const & step, void (*setter)(bool))
 }
 
 
+// drawpurecheck <interval>: checks that every draw of the map view (every second one with 2, and so on) leaves the
+// game state as it found it, logging a DRAW_PURE line for each saved value a draw changed; 0 stops the check and logs
+// how many checked draws changed the state.
+static void Drawpurecheck_Step(StepType const & step)
+{
+	DebugString("AUTOTEST %s %d\n", step.Command.c_str(), step.Argument_Int());
+	DrawPure_Set_Check(step.Argument_Int());
+}
+
+
 // drawdigest <0|1|2>: 1 logs a DRAW_DIGEST line for each draw of the map view, 2 only for a draw whose game frame or
 // hash differs from the line before, and 0 stops the lines.
 static void Drawdigest_Step(StepType const & step)
@@ -4478,6 +4493,55 @@ static void Planstate_Step(StepType const & step)
 			std::string const loop = foot->PlannedLoopLead >= 0 ? " loop " + std::to_string(foot->PlannedLoopLead) : std::string();
 			DebugString("AUTOTEST   planstate %s at %d,%d orders %d running %d mission %d leg %d target %d%s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y,
 				foot->PlannedOrders.Count(), foot->IsPlanRunning ? 1 : 0, (int)foot->CurrentMission, foot->HasPlannedRunningOrder ? (int)foot->PlannedRunningOrder.Mission : -1, (int)foot->PlannedRunningOrder.Target.Is_Valid(), loop.c_str());
+		}
+	}
+}
+
+
+// savefields <TypeName>: lists what a save has to carry that the rules and types set: the rule flags, the emissive and Ivan
+// image keys, the turret bob and palette of unit types, the player's low power announcement, and for the player's units of that type
+// the mirage look frame and the turret and barrel recoil. A save and a load in between must leave every line as it was.
+static void Savefields_Step(StepType const & step)
+{
+	DebugString("AUTOTEST   savefields rules mutate %d ironcurtain %d forceshield %d berserk %d camera %d keepverses %d/%d empulse %d/%d movewide %d/%d bodyidle %d waypointreload %d waypointfirst %d\n",
+		(int)Rule->MutateFriendly, Rule->IronCurtainColor, Rule->ForceShieldColor, Rule->BerserkColor, Rule->ScriptedCameraHeight, (int)Rule->IsKeepWarheadVerses, (int)Rule->IsKeepWarheadVersesSet,
+		(int)Rule->IsEMEffectPulse, (int)Rule->IsEMEffectPulseSet, (int)Rule->IsMoveToCellWide, (int)Rule->IsMoveToCellWideSet, (int)Rule->IsBodyFrameFromIdle, (int)Rule->AircraftWaypointReload, (int)Rule->WaypointAttackFromFirst);
+
+	std::string anims;
+	for (int index = 0; index < AnimTypes.Count(); index++) {
+		AnimTypeClass const * type = AnimTypes[index];
+		if (type->IsEmissiveKeyed || type->EmissiveStrength != 0) {
+			anims += std::string(" ") + type->Name() + ":" + std::to_string((int)type->EmissiveStrength) + "/" + std::to_string((int)type->IsEmissiveKeyed);
+		}
+	}
+	DebugString("AUTOTEST   savefields anims%s\n", anims.c_str());
+
+	std::string weapons;
+	for (int index = 0; index < Weapons.Count(); index++) {
+		WeaponTypeClass const * weapon = Weapons[index];
+		if (weapon->EmissiveStrength != 0 || !weapon->IvanImage.empty()) {
+			weapons += std::string(" ") + weapon->Name() + ":" + std::to_string((int)weapon->EmissiveStrength) + "/" + weapon->IvanImage;
+		}
+	}
+	DebugString("AUTOTEST   savefields weapons%s\n", weapons.c_str());
+
+	std::string units;
+	for (int index = 0; index < UnitTypes.Count(); index++) {
+		UnitTypeClass const * type = UnitTypes[index];
+		if (type->IsTurretBob || !type->PaletteFile.empty()) {
+			units += std::string(" ") + type->Name() + ":" + std::to_string((int)type->IsTurretBob) + "/" + type->PaletteFile;
+		}
+	}
+	DebugString("AUTOTEST   savefields units%s\n", units.c_str());
+	DebugString("AUTOTEST   savefields player lowpower %d\n", (int)PlayerPtr->IsLowPowerAnnounced);
+
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (techno->House == PlayerPtr && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			int const mirage = techno->RTTI == RTTI_UNIT ? static_cast<UnitClass const *>(techno)->MirageCreationFrame : -1;
+			DebugString("AUTOTEST   savefields object %s mirage %d recoil turret %d/%d/%.2f barrel %d/%d/%.2f\n", techno->TClass->Name(), mirage,
+				(int)techno->TurretRecoil.CurrentPhase, techno->TurretRecoil.FramesLeft, techno->TurretRecoil.TravelSoFar,
+				(int)techno->BarrelRecoil.CurrentPhase, techno->BarrelRecoil.FramesLeft, techno->BarrelRecoil.TravelSoFar);
 		}
 	}
 }
@@ -6644,6 +6708,41 @@ static void Fill_Storage(StepType const & step, char const * label, int divisor,
 }
 
 
+// Lists the saves the way the load dialog does, and logs each file name it holds.
+class SaveListProbe : public LoadOptionsClass
+{
+	public:
+		void List(void)
+		{
+			Gather_Files();
+			DebugString("AUTOTEST   longsave: %d saves listed\n", Files.Count());
+			for (int index = 0; index < Files.Count(); index++) {
+				DebugString("AUTOTEST   longsave: entry %s\n", Files[index]->Filename);
+			}
+			Clear_List();
+		}
+};
+
+
+// longsave <length>: copies the quick save the game wrote to a file whose name is length characters, lists the saves as the load dialog
+// does and checks the main menu's save check, then deletes the copy. A name of 32 or more characters must be left
+// out or shown by its short name; it must not overflow the list.
+static void Longsave_Step(StepType const & step)
+{
+	int const length = std::max(1, step.Argument_Int());
+	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
+	std::string const source = Saved_Game_Name(Quick_Save_File_Name(kind).c_str());
+	std::string const copy = Saved_Game_Name((std::string(length, 'L') + ".SAV").c_str());
+	if (!CopyFileA(source.c_str(), copy.c_str(), FALSE)) {
+		DebugString("AUTOTEST   longsave: no quick save to copy\n");
+		return;
+	}
+	SaveListProbe().List();
+	DebugString("AUTOTEST   longsave: saves present %d\n", LoadOptionsClass().Files_Present() ? 1 : 0);
+	DeleteFileA(copy.c_str());
+}
+
+
 static void Load_Step(StepType const & step)
 {
 	Fill_Storage(step, "load", 1, 0);
@@ -6969,6 +7068,18 @@ static void Runtrigger_Step(StepType const & step)
 static void Restart_Step(StepType const &)
 {
 	PlayerRestarts = true;
+}
+
+
+// detachlists on: turns on the detach check with the referrer list check, from this frame on.
+// detachlists: logs the totals of the referrer list check so far.
+static void Detachlists_Step(StepType const & step)
+{
+	if (step.Argument == "on") {
+		Detach_Lists_Enable();
+	} else {
+		Detach_Lists_Report("AUTOTEST   ");
+	}
 }
 
 
@@ -10090,6 +10201,17 @@ static void Statecrc_Step(StepType const & step)
 }
 
 
+// objectcrcs: logs the checksum of every game object on its own, named by heap and place in it, so two runs can be compared object by object.
+static void Objectcrcs_Step(StepType const &)
+{
+	std::vector<std::string> names;
+	std::vector<unsigned int> const sums = Object_CRC_List(&names);
+	for (std::size_t index = 0; index < sums.size() && index < names.size(); index++) {
+		DebugString("AUTOTEST objectcrc frame %d %s %08X\n", Frame, names[index].c_str(), sums[index]);
+	}
+}
+
+
 // syncrec on|<path>: "on" starts the desync recorder's histories afresh and the outside-frame-logic check; a path writes the histories to that file.
 static void Syncrec_Step(StepType const & step)
 {
@@ -10348,14 +10470,15 @@ static void Link_Step(StepType const & step)
 	}
 	if (a != NULL && b != NULL) {
 		if (kind == "spawn") {
-			b->SpawnOwner = a;
+			Set_Ref(b, b->SpawnOwner, a);
 		} else if (kind == "mindcontrol") {
-			b->MindControlledBy = a;
+			Set_Ref(b, b->MindControlledBy, a);
 		} else if (kind == "passenger") {
 			b->IsInOpenToppedTransport = true;
-			b->Transporter = a;
+			Set_Ref(b, b->Transporter, a);
 		} else if (kind == "airstrike" && b->RTTI == RTTI_AIRCRAFT) {
 			a->AirstrikePlanes.push_back(static_cast<AircraftClass *>(b));
+			Referrer_Added(a, b);
 			TechnoClass::AirstrikesExist = true;
 		}
 		DebugString("AUTOTEST   link %s %s to %s\n", kind.c_str(), first.c_str(), second.c_str());
@@ -10446,8 +10569,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpureplay", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Replay_Check);}},
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
+		{"drawpurecheck", Drawpurecheck_Step},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
+		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
@@ -10581,6 +10706,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beacon", Beacon_Step},
 		{"beacontext", Beacontext_Step},
 		{"planstate", Planstate_Step},
+		{"savefields", Savefields_Step},
 		{"primary", Primary_Step},
 		{"factories", Factories_Step},
 		{"command", Command_Step},
@@ -10747,6 +10873,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cratesounds", Cratesounds_Step},
 		{"elite", Elite_Step},
 		{"load", Load_Step},
+		{"longsave", Longsave_Step},
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
 		{"candemolish", Candemolish_Step},
@@ -10775,6 +10902,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"runtrigger", Runtrigger_Step},
 		{"restart", Restart_Step},
 		{"trackers", Trackers_Step},
+		{"detachlists", Detachlists_Step},
 		{"triggers", Triggers_Step},
 		{"planes", Planes_Step},
 		{"inrange", Inrange_Step},
@@ -10947,6 +11075,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"hash", Hash_Step},
 		{"hashcheck", Hashcheck_Step},
 		{"statecrc", Statecrc_Step},
+		{"objectcrcs", Objectcrcs_Step},
 		{"syncrec", Syncrec_Step},
 		{"log", No_Action_Step},
 		{"searchdir", No_Action_Step},
@@ -10963,9 +11092,27 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 }
 
 
+// Steps that change this copy of the game, or show what only this copy's player may see, without an
+// event the other copies apply. Another player's script could use them to cheat.
+static bool Changes_This_Copy_Only(std::string_view command)
+{
+	static std::unordered_set<std::string_view> const steps = {
+		"own", "neutral", "spawn", "grantunit", "kill", "killhouse", "killtag", "hurt", "grant", "grantai",
+		"chargeai", "produceai", "credits", "transfer", "cmove", "setlocal", "setglobal", "trigaction",
+		"trigactionline", "tagtype", "reveal", "settile",
+	};
+	return(steps.count(command) != 0);
+}
+
+
 void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
+
+	if (Network_Game() && Changes_This_Copy_Only(step.Command) && !Peers_Harness_Agreed()) {
+		DebugString("AUTOTEST refused %s: it changes this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
+		return;
+	}
 
 	auto const & handlers = Step_Handlers();
 	auto const handler = handlers.find(std::string_view(step.Command));

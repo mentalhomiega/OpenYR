@@ -27,6 +27,7 @@
 #include "ptype.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "simmath.h"
 #include "sun.h"
 #include "techno.h"
 #include "tracker.h"
@@ -543,8 +544,8 @@ void ParticleSystemClass::Railgun_AI(void)
 		double dz_double = (double)dz;
 		double dy_double = (double)dy;
 		double dx_double = (double)dx;
-		int total_dist = (int)std::sqrt(dx_double * dx_double + dy_double * dy_double + dz_double * dz_double);
-		int horiz_dist = (int)std::sqrt(dy_double * dy_double + dx_double * dx_double);
+		int total_dist = (int)Sim_Sqrt(dx_double * dx_double + dy_double * dy_double + dz_double * dz_double);
+		int horiz_dist = (int)Sim_Sqrt(dy_double * dy_double + dx_double * dx_double);
 
 		int clamped_z = dz;
 		int clamped_x = dx;
@@ -558,8 +559,8 @@ void ParticleSystemClass::Railgun_AI(void)
 		int num_particles = (int)((double)total_dist * Class->ParticlesPerCoord);
 		float dist_f = (float)total_dist;
 
-		float elevation = (float)std::asin((double)clamped_z / (double)dist_f);
-		float azimuth = (float)std::acos((double)clamped_x / (double)horiz_dist);
+		float elevation = (float)Sim_Asin((double)clamped_z / (double)dist_f);
+		float azimuth = (float)Sim_Acos((double)clamped_x / (double)horiz_dist);
 
 		if (dy < 0) {
 			azimuth = -azimuth;
@@ -578,8 +579,8 @@ void ParticleSystemClass::Railgun_AI(void)
 				float frac = (float)i / num_particles_f;
 				double angle = dist_f * frac * Class->SpiralDeltaPerCoord;
 
-				double sine = std::sin(angle);
-				double cosine = std::cos(angle);
+				double sine = Sim_Sin(angle);
+				double cosine = Sim_Cos(angle);
 				Vector3 spiral(0.0f, cosine, sine);
 				spiral = mat * spiral;
 				Vector3 scaled = spiral * (float)Class->SpiralRadius;
@@ -683,7 +684,7 @@ void ParticleSystemClass::Fire_AI(void)
 		int distsq = dx * dx + dy * dy + dz * dz;
 
 		int divisor;
-		if ((float)std::sqrt((double)distsq) < 200.0f) {
+		if ((float)Sim_Sqrt((double)distsq) < 200.0f) {
 			divisor = 3;
 		} else {
 			divisor = 1;

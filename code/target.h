@@ -112,6 +112,13 @@ class xTargetClass
 
 		unsigned Value(void) const {return(ID);};
 
+		template<typename S>
+		void Serialize(S & stream)
+		{
+			stream.Serialize(RTTI);
+			stream.Serialize(ID);
+		}
+
 		void Invalidate(void) {RTTI = RTTI_NONE; /*ID  = 0*/;}
 		bool Is_Valid(void) const {return(RTTI != RTTI_NONE);}
 

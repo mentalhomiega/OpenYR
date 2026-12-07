@@ -35,6 +35,30 @@ namespace PeerCheck
 	}
 
 
+	// Names the switches that one player has in force and the other does not.
+	static std::string Differing_Switches(Facts const & here, Facts const & there)
+	{
+		struct Named
+		{
+			unsigned int Bit;
+			char const * Name;
+		};
+		static constexpr Named NAMED[] = {
+			{SWITCH_HARNESS, "the autotest harness"},
+			{SWITCH_PATH_AHEAD_ON, "OPENYR_PATH_AHEAD forcing paths ahead on"},
+			{SWITCH_PATH_AHEAD_OFF, "OPENYR_PATH_AHEAD forcing paths ahead off"},
+		};
+		std::string text;
+		for (Named const & named : NAMED) {
+			if ((here.Switches & named.Bit) != (there.Switches & named.Bit)) {
+				text += text.empty() ? "" : ", ";
+				text += named.Name;
+			}
+		}
+		return(text);
+	}
+
+
 	Verdict Judge(Facts const & here, Facts const & there, std::string const & who)
 	{
 		Verdict verdict;
@@ -56,6 +80,13 @@ namespace PeerCheck
 		if (!data.empty()) {
 			verdict.Differs = Level::DATA;
 			verdict.Text = who + " has different game data. These files differ: " + data + ".";
+			return(verdict);
+		}
+
+		std::string const switches = Differing_Switches(here, there);
+		if (!switches.empty()) {
+			verdict.Differs = Level::SWITCHES;
+			verdict.Text = who + " and you differ in development switches: " + switches + ". Every player must use the same ones.";
 		}
 		return(verdict);
 	}

@@ -1,0 +1,6 @@
+; PGO training scene: a Gedo Edition co-op map with every seat filled (gedo-paradox.ini), no input, furthest zoom.
+; Played by scripts/pgo_build.ps1 (not by the regress). The run stops at frame 2,500.
+1 detaillog 0
+60 zoom 0.1
+1400 zoom 0.1
+2500 quit

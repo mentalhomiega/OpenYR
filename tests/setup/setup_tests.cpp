@@ -24,6 +24,7 @@
 #include "setup_core.h"
 #include "setup_names.h"
 #include "setup_system.h"
+#include "testscratch.h"
 
 namespace {
 
@@ -38,8 +39,9 @@ std::wstring Programs;
 std::wstring Installs;
 std::wstring Steam;
 
-wchar_t const * const TestKey = L"Software\\OpenYRSetupTests\\Uninstall\\OpenYR";
-wchar_t const * const TestKeyRoot = L"Software\\OpenYRSetupTests";
+// The registry key is named for this run: a second copy of the test would otherwise delete it from under us.
+std::wstring TestKeyRoot;
+std::wstring TestKey;
 
 
 void Check(bool condition, char const * what)
@@ -259,7 +261,7 @@ setup::LocationType Where(void)
 	setup::LocationType where;
 	where.DesktopFolder = Desktop;
 	where.ProgramsFolder = Programs;
-	where.UninstallKey = TestKey;
+	where.UninstallKey = TestKey.c_str();
 	return(where);
 }
 
@@ -325,7 +327,7 @@ void Make_Steam_Fixture(void)
 
 void Remove_Test_Keys(void)
 {
-	setup::Registry_Delete_Tree(HKEY_CURRENT_USER, TestKeyRoot);
+	setup::Registry_Delete_Tree(HKEY_CURRENT_USER, TestKeyRoot.c_str());
 }
 
 
@@ -547,9 +549,9 @@ void Test_Install_And_Uninstall(void)
 	Check(Exists(Path_Of(Desktop, L"OpenYR.lnk")), "the desktop shortcut is made when asked for");
 
 	std::wstring version;
-	Check(setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey, L"DisplayVersion", version) && version == L"2026-10-14i", "the Apps & Features entry names the build");
+	Check(setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey.c_str(), L"DisplayVersion", version) && version == L"2026-10-14i", "the Apps & Features entry names the build");
 	std::wstring uninstall;
-	Check(setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey, L"UninstallString", uninstall) && uninstall.find(L"/UNINSTALL") != std::wstring::npos, "the entry's uninstall command runs the uninstaller");
+	Check(setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey.c_str(), L"UninstallString", uninstall) && uninstall.find(L"/UNINSTALL") != std::wstring::npos, "the entry's uninstall command runs the uninstaller");
 
 	// Settings the player changed survive an update, and so do the new defaults' absence of a change.
 	Make_File(Path_Of(folder, L"user\\RA2MD.INI"), "[Video]\r\nScreenWidth=1920\r\n");
@@ -577,7 +579,7 @@ void Test_Install_And_Uninstall(void)
 	Check(!Exists(Path_Of(Desktop, L"OpenYR.lnk")), "uninstall removes the desktop shortcut");
 	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR.lnk")), "uninstall removes the Start Menu entry");
 	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")) && !Exists(Path_Of(Programs, L"OpenYR")), "uninstall removes the content entry and the empty Start Menu folder");
-	Check(!setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey, L"DisplayName", version), "uninstall removes the Apps & Features entry");
+	Check(!setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey.c_str(), L"DisplayName", version), "uninstall removes the Apps & Features entry");
 	Check(Read_Text(Path_Of(folder, L"user\\RA2MD.INI")) == "[Video]\r\nScreenWidth=1920\r\n", "uninstall keeps the player's settings");
 	Check(Read_Text(Path_Of(folder, L"user\\Saved Games\\mission.sav")) == "a save", "uninstall keeps the player's saves");
 	Check(!setup::Read_Installed(folder).Present, "without its record the folder no longer counts as an install");
@@ -830,7 +832,7 @@ void Test_Shortcuts(void)
 	std::vector<std::wstring> left;
 	Check(setup::Uninstall_Package(quiet_uninstall, nullptr, error, left), "an uninstall with no shortcuts succeeds");
 	std::wstring version;
-	Check(Exists(desktop_link) && setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey, L"DisplayName", version), "and it leaves the desktop shortcut and the Apps & Features entry in place");
+	Check(Exists(desktop_link) && setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey.c_str(), L"DisplayName", version), "and it leaves the desktop shortcut and the Apps & Features entry in place");
 	setup::Delete_File_Forced(desktop_link);
 	setup::Remove_Tree(folder, error);
 }
@@ -875,6 +877,9 @@ int main()
 	char name[MAX_PATH];
 	std::snprintf(name, sizeof(name), "%sopenyr-setup-tests-%lu", temp, GetCurrentProcessId());
 	std::wstring wide(name, name + std::strlen(name));
+	std::string const run = TestScratch::Run_Id();
+	TestKeyRoot = L"Software\\OpenYRSetupTests-" + std::wstring(run.begin(), run.end());
+	TestKey = TestKeyRoot + L"\\Uninstall\\OpenYR";
 	Root = wide;
 	Yuri = Root + L"\\Yuri";
 	Desktop = Root + L"\\desktop";

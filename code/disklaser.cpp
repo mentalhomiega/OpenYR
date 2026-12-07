@@ -21,6 +21,7 @@
 #include "laser.h"
 #include "rules.h"
 #include "savestream.h"
+#include "simmath.h"
 #include "techno.h"
 #include "voc.h"
 #include "warhead.h"
@@ -39,7 +40,7 @@ Coord Ring_Point(Coord const & center, int index)
 {
 	static int const _angles[RING_POINTS] = {270, 292, 315, 337, 0, 22, 45, 67, 90, 112, 135, 157, 180, 202, 225, 247};
 	double const radians = _angles[((index % RING_POINTS) + RING_POINTS) % RING_POINTS] * 0.017453292519943295;
-	return(Coord(center.X + int(std::cos(radians) * RING_RADIUS), center.Y + int(std::sin(radians) * RING_RADIUS), center.Z));
+	return(Coord(center.X + int(Sim_Cos(radians) * RING_RADIUS), center.Y + int(Sim_Sin(radians) * RING_RADIUS), center.Z));
 }
 
 
@@ -70,7 +71,7 @@ void DiskLaserClass::Fire(TechnoClass * owner, AbstractClass * target, WeaponTyp
 		return;
 	}
 	Owner = owner;
-	Target = target;
+	Set_Ref(Owner, Target, target);
 	Weapon = weapon;
 	Damage = damage;
 
@@ -158,7 +159,7 @@ void DiskLaserClass::Detach(AbstractClass const * target)
 {
 	if (target == Owner || target == Target) {
 		Stop();
-		Target = NULL;
+		Set_Ref(Owner, Target, NULL);
 	}
 }
 

@@ -52,6 +52,7 @@ struct UIClassicOptionsLabels
 	std::string ShowSidebarCounters;
 	std::string Keyboard;
 	std::string Mods;
+	std::string Settings;
 	std::string More;
 	std::string EdgeScroll;
 	std::string Coasting;
@@ -72,7 +73,8 @@ class UIClassicOptionsPresenterClass : public UIPresenterClass
 			NEXT_NONE,
 			NEXT_KEYBOARD,
 			NEXT_MODS,
-			NEXT_INTERFACE
+			NEXT_INTERFACE,
+			NEXT_SETTINGS
 		};
 
 		// The sound service is heard as the volumes move and puts them back on Cancel.

@@ -66,6 +66,15 @@ void Backend_Set_Colour_Adjust(float const * matrix, float brightness, float gam
 // and the window otherwise.
 void Backend_Set_View_Target(unsigned short view);
 
+// Points a renderer view at the emissive mask target, for an overlay that zeroes the mask under what it draws
+// (docs/EMISSIVE_MASK.md). False means frames have no mask target, as under SDR output, and the view is left alone.
+bool Backend_Set_Mask_View_Target(unsigned short view);
+
+// The autotest probe: keeps the mask target without HDR output and shows it as the picture, so a capture reads the
+// final mask, overlays included. Mode 2 also draws a mask of 255 over the whole window first, as a scene lit everywhere.
+// 0 stops. The `maskprobe` step sets it.
+void Backend_Set_Mask_Probe(int mode);
+
 bool Backend_Set_Frame_Size(int width, int height);
 void Backend_On_Resize(int drawablewidth, int drawableheight);
 void Backend_Set_VSync(bool vsync);

@@ -28,6 +28,7 @@
 #include "csf.h"
 #include "foot.h"
 #include "side.h"
+#include "simmath.h"
 #include "unittype.h"
 #include "dbgprint.h"
 #include "globals.h"
@@ -108,7 +109,7 @@ double Cell_Distance(Cell const & a, Cell const & b)
 {
 	double const dx = a.X - b.X;
 	double const dy = a.Y - b.Y;
-	return(std::sqrt(dx * dx + dy * dy));
+	return(Sim_Sqrt(dx * dx + dy * dy));
 }
 
 

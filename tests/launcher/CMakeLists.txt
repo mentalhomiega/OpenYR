@@ -38,12 +38,15 @@ opents_add_test(LauncherContentTests
 
 add_dependencies(LauncherTests OpenYRLauncher OpenYRSetup)
 
-add_test(NAME launcher_e2e
-    COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
-        -File "${CMAKE_CURRENT_SOURCE_DIR}/launcher_e2e.ps1"
-        -Launcher "$<TARGET_FILE:OpenYRLauncher>"
-        -Setup "$<TARGET_FILE:OpenYRSetup>"
-)
+# The e2e script copies the launcher to other folders; the sanitizer runtime would have to follow every copy.
+if(NOT OPENTS_ASAN)
+    add_test(NAME launcher_e2e
+        COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+            -File "${CMAKE_CURRENT_SOURCE_DIR}/launcher_e2e.ps1"
+            -Launcher "$<TARGET_FILE:OpenYRLauncher>"
+            -Setup "$<TARGET_FILE:OpenYRSetup>"
+    )
+endif()
 
 add_test(NAME launcher_content_e2e
     COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass

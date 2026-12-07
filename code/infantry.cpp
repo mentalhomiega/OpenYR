@@ -80,6 +80,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "infantry.h"
@@ -1252,7 +1253,7 @@ bool InfantryClass::Transport_Arrival(void)
 			}
 			if (((BuildingClass *)techno)->Class->Absorbs_Infantry() && techno == Get_Cell_Ptr()->Cell_Building()) {
 				if (((BuildingClass *)techno)->Can_Absorb(this)) {
-					NavCom = NULL;
+					Set_Ref(this, NavCom, NULL);
 					ArchiveTarget = NULL;
 					((BuildingClass *)techno)->Absorb(this);
 				} else {
@@ -1265,7 +1266,7 @@ bool InfantryClass::Transport_Arrival(void)
 				Limbo();
 				Transmit_Message(RADIO_HELLO, techno);
 				techno->Cargo.Attach(this);
-				NavCom = NULL;
+				Set_Ref(this, NavCom, NULL);
 				return(true);
 			}
 		} else {
@@ -1316,9 +1317,9 @@ bool InfantryClass::Sabotage_Arrival(CellClass * cellptr)
 				building->IsC4Applied = true;
 				building->Clicked_As_Target((Rule->C4Delay * TICKS_PER_MINUTE) / 2);
 				building->CountDown = Rule->C4Delay * TICKS_PER_MINUTE;
-				building->WhomToRepay = this;
+				Set_Ref(building, building->WhomToRepay, this);
 			}
-			NavCom = NULL;
+			Set_Ref(this, NavCom, NULL);
 			Do_Uncloak();
 			Arm = Rearm_Delay(true);
 			// gamemd calls InfantryClass::Ignite (0x51D0D0) here; Scatter chooses the cell differently.
@@ -1525,7 +1526,7 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 
 					if (techno->RTTI == RTTI_BUILDING || (techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Queues_Up_To_Enter())) {
 						// Remembered as the structure or transport to move next to and enter later (QueueUpToEnter in gamemd, 0x51AA40).
-						NearbyObject = techno;
+						Set_Ref(this, NearbyObject, techno);
 						ArchiveTarget = NULL;
 						target = NULL;
 					} else {
@@ -1552,6 +1553,7 @@ void InfantryClass::Assign_Destination(AbstractClass * target, bool immediate)
 	if (target != NULL && Class->IsJumpJet && Locomotion->Is_Moving()) {
 		ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 		if (clsid == ClassID_WalkLocomotion) {
+			Referrer_Added(this, target);
 			NavQueue.Add_Head(target);
 			target = Get_Target_Cell_Ptr();
 			if (target != NULL && ((CellClass *)target)->IsUnderBridge) {
@@ -4064,6 +4066,7 @@ void InfantryClass::Read_INI(CCINIClass const & ini)
 		**	Get an infantry entry
 		*/
 		ini.Get_String(INI_Name, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_Name, entry);
 
 		/*
 		**	1st token: house name.
@@ -4084,18 +4087,18 @@ void InfantryClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	3rd token: strength.
 					*/
-					int strength = atoi(strtok(NULL, ","));
+					int strength = MapParse::Next_Int();
 
 					/*
 					**	4th token: cell #.
 					*/
 					int x, y;
 					if (NewINIFormat >= 4) {
-						x = atoi(strtok(NULL, ","));
-						y = atoi(strtok(NULL, ","));
+						x = MapParse::Next_Int();
+						y = MapParse::Next_Int();
 						x = (short)x;
 					} else {
-						int cellnum = atoi(strtok(NULL, ","));
+						int cellnum = MapParse::Next_Int();
 						x = cellnum % 128;
 						y = cellnum / 128;
 					}
@@ -4105,7 +4108,10 @@ void InfantryClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	5th token: cell sub-location.
 					*/
-					int sub = atoi(strtok(NULL, ","));
+					int sub = MapParse::Next_Int();
+					if (!MapParse::Index_Fits(sub, ARRAY_SIZE(StoppingCoordAbs), "sub-cell")) {
+						sub = 0;
+					}
 					coord = Coord_Whole(coord) + StoppingCoordAbs[sub];
 
 					/*
@@ -4524,7 +4530,7 @@ void InfantryClass::Firing_AI(void)
 					**	stop and keep firing.
 					*/
 					if (TarCom == NavCom) {
-						NavCom = NULL;
+						Set_Ref(this, NavCom, NULL);
 						Path[0] = FACING_NONE;
 					}
 					break;

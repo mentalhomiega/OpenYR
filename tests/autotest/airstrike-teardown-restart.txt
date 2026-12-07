@@ -1,0 +1,15 @@
+; Restarting the mission while an airstrike is in the air clears the scenario without running orders on freed planes.
+; Boris marks a power plant and two MiGs are in the air at frame 100. 
+; Passes when no "airstrike abort" line follows the quit, restart or load step (clearing the scenario only drops links) and the log has no
+; "HANG" or "Exception" line. Before the fix each abort ran during Delete_All_Objects (TechnoClass::Detach -> Abort_Airstrike), and the game hung in
+; AircraftClass::Assign_Destination on freed planes.
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/airstrike-teardown-restart.txt -Country 8 -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST (airstrike|quit|restart)|SAVING GAME|LOADING GAME|Exception"
+30 view 46 36
+35 reveal
+40 grantunit BORIS 44 36
+50 enemy GAPOWR 46 38
+80 strike BORIS 46 38
+100 airstrike GAPOWR
+105 restart
+300 airstrike GAPOWR
+305 quit

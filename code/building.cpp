@@ -103,6 +103,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 #include "perfstat.h"
 
 #include "autotest.h"
@@ -198,6 +199,7 @@
 #include "weapon.h"
 
 #include "color.hh"
+#include "simmath.h"
 
 #include <algorithm>
 #include <limits>
@@ -1435,14 +1437,14 @@ DirType BuildingClass::Barrel_Pitch(AbstractClass * target) const
 			int d;
 
 			d = fire.X * fire.X + fire.Y * fire.Y;
-			dr = std::sqrt(d);
+			dr = Sim_Sqrt(d);
 			d = fire.Gamemd_Length();
 			dr = dr / d;
 			if (dr > 1) {
 				dr = 1;
 			}
 
-			DirType dir = (int)((std::asin(dr) * 16384.0) * M_2_PI);
+			DirType dir = (int)((Sim_Asin(dr) * 16384.0) * M_2_PI);
 			if (fire.Z < 0) {
 				dir = DirType(DIR_S) - dir;
 			}
@@ -1466,9 +1468,9 @@ DirType BuildingClass::Barrel_Pitch(AbstractClass * target) const
 		int distance2 = disp.X * disp.X + disp.Y * disp.Y;
 
 		DirType pitch;
-		bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+		bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 		if (!valid) {
-			valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed * 10 / 8, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+			valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 		}
 		return(pitch);
 	} else {
@@ -1661,8 +1663,7 @@ int BuildingClass::Shape_Number(void) const
 /// past that half is a shadow frame. With Rule->IsBodyFrameFromIdle set, it is replaced by the
 /// first frame of the idle sequence, plus one when health is at or below ConditionYellow; if that
 /// frame is itself a shadow frame, the first shadow frame is drawn. Garrison, gate, laser fence,
-/// firestorm wall and construction frames are always clamped to the first shadow frame. With the
-/// same setting a construction yard in its active state draws that idle frame whatever its stage.
+/// firestorm wall and construction frames are always clamped to the first shadow frame.
 /// </summary>
 /// <param name="frames">The frame count of the building's image.</param>
 /// <returns>Returns with the frame index of the image to draw.</returns>
@@ -1670,14 +1671,6 @@ int BuildingClass::Body_Frame(int frames) const
 {
 	int const shape = Shape_Number();
 	int const body = frames / 2;
-	int const idle = Class->Anims[BSTATE_IDLE].Start + (Is_Damaged_Art() ? 1 : 0);
-
-	// A construction yard's active sequence is its crane overlay. Yuri's Revenge keeps the yard's body on its idle frame
-	// through it, where our stage counter would step the body through its damaged frames.
-	if (Rule->IsBodyFrameFromIdle && Class->IsConstructionYard && BState == BSTATE_ACTIVE) {
-		return(idle < body ? idle : body);
-	}
-
 	if (shape < body) {
 		return(shape);
 	}
@@ -1686,6 +1679,7 @@ int BuildingClass::Body_Frame(int frames) const
 		return(body);
 	}
 
+	int const idle = Class->Anims[BSTATE_IDLE].Start + (Is_Damaged_Art() ? 1 : 0);
 	return(idle < body ? idle : body);
 }
 
@@ -2190,7 +2184,7 @@ bool BuildingClass::Trigger_C4_Timeout(void)
 		Map.Destroy_Bridge_At(Get_Cell());
 		IsGoingToBlow = false;
 		IsC4Applied = false;
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 		Mark(MARK_CHANGE);
 	} else {
 		int damage = Strength;
@@ -2465,7 +2459,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 
 		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL) {
 			Coord sysloc = Class->NaturalParticleLocation;
-			ParticleSystems[ATTACHED_PARTICLE_NATURAL] = new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL);
+			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL));
 		}
 
 		if (Class == Rule->WallTower) {
@@ -2489,7 +2483,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		}
 
 		if (Class->HasSpotlight) {
-			BuildingLight = new BuildingLightClass(this);
+			Set_Ref(this, BuildingLight, new BuildingLightClass(this));
 		}
 
 		// A new factory is primary only when its house has no primary of its kind (BuildingClass::Unlimbo, 0x440580).
@@ -2740,7 +2734,7 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 			Coord coord = Adjacent_Coord_With_Height(PositionCoord, _facings[i]);
 			if (Map[coord].Overlay != OVERLAY_NONE) {
 				if (OverlayTypes[Map[coord].Overlay]->IsExplosive) {
-					new AnimClass(AnimTypes[AnimTypeClass::From_Name("FIRE3")], coord, Random_Pick(1, 3) + 3);
+					Spawn_Named_Anim("FIRE3", coord, Random_Pick(1, 3) + 3);
 				}
 			}
 		}
@@ -3049,7 +3043,7 @@ void BuildingClass::Destroy_Docked_Objects(void)
 			contact->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
 		} else {
 			Transmit_Message(RADIO_RUN_AWAY, contact);
-			contact->NearbyObject = NULL;
+			Set_Ref(contact, contact->NearbyObject, NULL);
 		}
 	}
 }
@@ -6996,7 +6990,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								continue;
 							}
 							if (radio->NavCom != NULL) {
-								radio->NavCom = NULL;
+								Set_Ref(radio, radio->NavCom, NULL);
 							}
 						}
 
@@ -7016,7 +7010,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											mover->Assign_Mission(MISSION_MOVE);
 											mover->Assign_Destination(mover->ArchiveTarget);
 											mover->ArchiveTarget = NULL;
-											mover->NearbyObject = NULL;
+											Set_Ref(mover, mover->NearbyObject, NULL);
 											Transmit_Message(RADIO_OVER_OUT, mover);
 										} else {
 											Cell exit = Find_Exit_Cell(mover);
@@ -7025,7 +7019,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 												mover->Assign_Destination(&Map[exit]);
 												mover->ArchiveTarget = NULL;
 												Transmit_Message(RADIO_OVER_OUT, mover);
-												mover->NearbyObject = NULL;
+												Set_Ref(mover, mover->NearbyObject, NULL);
 											}
 										}
 									}
@@ -7140,7 +7134,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 										foot->Assign_Destination(foot->ArchiveTarget);
 										foot->ArchiveTarget = NULL;
 										Transmit_Message(RADIO_OVER_OUT, foot);
-										foot->NearbyObject = NULL;
+										Set_Ref(foot, foot->NearbyObject, NULL);
 									} else {
 										// gamemd (BuildingClass::Mission_Repair, 0x44B780) sends the unit to the depot's rally point when one is set.
 										Cell exit = ArchiveTarget != NULL ? ArchiveTarget->Center_Coord().As_Cell() : Find_Exit_Cell(foot);
@@ -7148,7 +7142,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											foot->Assign_Mission(MISSION_MOVE);
 											foot->Assign_Destination(&Map[exit]);
 											Transmit_Message(RADIO_OVER_OUT, foot);
-											foot->NearbyObject = NULL;
+											Set_Ref(foot, foot->NearbyObject, NULL);
 										}
 									}
 								}
@@ -7316,7 +7310,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						bullet->NukeSuper = launched->HeapID;
 						// The warning passes to the missile bullet and stays up until that bullet is removed.
 						if (PsiWarnAnim != NULL) {
-							PsiWarnAnim->AttachedBullet = bullet;
+							Set_Ref(PsiWarnAnim, PsiWarnAnim->AttachedBullet, bullet);
 							bullet->IsNamedByAnim = true;
 							PsiWarnAnim = NULL;
 						}
@@ -7428,9 +7422,9 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						int distance2 = disp.X * disp.X + disp.Y * disp.Y;
 
 						DirType pitch;
-						bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+						bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 						if (!valid) {
-							valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed * 10 / 8, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+							valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 							if (!valid) {
 								pitch = DirType(Dir256(DIR_NW + 26));
 								valid = true;
@@ -8121,16 +8115,17 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 	BASECLASS::Detach(target, all);
 
 	if (WhomToRepay == target) {
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 	}
 	bool lost_occupant = false;
 	for (int index = Occupants.Count() - 1; index >= 0; index--) {
 		if (Occupants[index] == target) {
 			Occupants.Delete(Occupants[index]);
+			Referrer_Removed(this, target);
 			lost_occupant = true;
 		}
 	}
-	if (lost_occupant) {
+	if (lost_occupant && !ObjectTeardown::Is_Active()) {
 		Update_Threat_In_Cell();
 	}
 	if (AnimToTrack == target) {
@@ -8143,7 +8138,7 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 		Factory = NULL;
 	}
 	if (BuildingLight == target) {
-		BuildingLight = NULL;
+		Set_Ref(this, BuildingLight, NULL);
 	}
 	if (LightSource == target) {
 		LightSource = NULL;
@@ -8225,7 +8220,7 @@ void BuildingClass::Detach_All(bool all)
 		**	build that thing, we may be the last building for that house that can
 		**	build that thing; if so, abandon production of it.
 		*/
-		if (House) {
+		if (House && !ObjectTeardown::Is_Active()) {
 
 			/*
 			**	A structure and a defense are built by separate factories, so both are checked.
@@ -8632,6 +8627,7 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 		**	Get a building entry.
 		*/
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		/*
 		**	1st token: house name.
@@ -8654,23 +8650,23 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 			/*
 			**	3rd token: strength.
 			*/
-			strength = atoi(strtok(NULL, ","));
+			strength = MapParse::Next_Int();
 
 			/*
 			**	4th token: cell #.
 			*/
 			if (NewINIFormat >= 4) {
-				int x = atoi(strtok(NULL, ","));
-				int y = atoi(strtok(NULL, ","));
+				int x = MapParse::Next_Int();
+				int y = MapParse::Next_Int();
 				cell = Cell(x,y);
 			} else {
-				cell = Cell(atoi(strtok(NULL, ",")));
+				cell = Cell(MapParse::Next_Int());
 			}
 
 			/*
 			**	5th token: facing.
 			*/
-			facing = (Dir256)atoi(strtok(NULL, ","));
+			facing = (Dir256)MapParse::Next_Int();
 
 			/*
 			**	6th token: triggername (can be NULL).
@@ -9972,6 +9968,9 @@ void BuildingClass::Detach_Anim(AnimClass * anim)
 		for (int i = 0; i < BANIM_COUNT; i++) {
 			if (Anims[i] == anim) {
 				Anims[i] = NULL;
+				if (ObjectTeardown::Is_Active()) {
+					continue;
+				}
 				bool const damaged = Is_Damaged_Art();
 
 				// PointerExpired plays these two before AnimExpired looks at the animation, so neither asks whether it ended.
@@ -10397,6 +10396,7 @@ void BuildingClass::Occupy(InfantryClass * infantry)
 {
 	infantry->Limbo();
 	Occupants.Add(infantry);
+	Referrer_Added(this, infantry);
 	Update_Threat_In_Cell();
 	Mark(MARK_CHANGE);
 	IsToDisplay = true;
@@ -10582,8 +10582,8 @@ void BuildingClass::Update_Bunker(void)
 			break;
 
 		case BUNKER_RAISE_WALLS:
-			BunkerLinkedItem = unit;
-			unit->BunkerLinkedItem = this;
+			Set_Ref(this, BunkerLinkedItem, unit);
+			Set_Ref(unit, unit->BunkerLinkedItem, this);
 			unit->Group = -1;
 			unit->Unselect();
 			BunkerState = BUNKER_BUNKERED;
@@ -10615,8 +10615,8 @@ void BuildingClass::Bunker_Down(void)
 		return;
 	}
 	TechnoClass * leaving = BunkerLinkedItem;
-	leaving->BunkerLinkedItem = NULL;
-	BunkerLinkedItem = NULL;
+	Set_Ref(leaving, leaving->BunkerLinkedItem, NULL);
+	Set_Ref(this, BunkerLinkedItem, NULL);
 	if (Contains_Link(leaving)) {
 		Transmit_Message(RADIO_OVER_OUT, leaving);
 	}
@@ -10969,6 +10969,7 @@ std::vector<InfantryClass *> BuildingClass::Take_Occupants(void)
 	for (int index = 0; index < Occupants.Count(); index++) {
 		occupants.push_back(Occupants[index]);
 	}
+	Referrers_Removed(this, Occupants);
 	Occupants.Clear();
 	Update_Threat_In_Cell();
 	return(occupants);
@@ -12073,9 +12074,12 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LaserFenceFrame);
 	stream.Serialize(FirestormWallFrame);
 	stream.Serialize(BuildingStage);
-	stream.Serialize(LastRenderRect);
-	stream.Serialize(LastRenderCoord);
-	stream.Serialize(LastRenderOffset);
+	// LastRenderRect, LastRenderCoord, LastRenderOffset -- Get_Render_Rect's answer for the last view asked about.
+	if (stream.Is_Loading()) {
+		LastRenderRect = RECT_NONE;
+		LastRenderCoord = COORD_NONE;
+		LastRenderOffset = Point2D(0, 0);
+	}
 	stream.Serialize(IsOn);
 	stream.Serialize(IsNominal);
 	stream.Serialize(IsToRebuild);
@@ -12557,7 +12561,7 @@ void BuildingClass::Cloaking_AI(bool fast)
 				Cloak = CLOAKED;
 				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] != NULL) {
 					delete ParticleSystems[ATTACHED_PARTICLE_NATURAL];
-					ParticleSystems[ATTACHED_PARTICLE_NATURAL] = NULL;
+					Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], NULL);
 				}
 			}
 		}
@@ -12575,7 +12579,7 @@ void BuildingClass::Cloaking_AI(bool fast)
 				Cloak = UNCLOAKED;
 				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && Class->NaturalParticleLocation != COORD_NONE) {
 					Coord coord = Coord(Class->NaturalParticleLocation);
-					ParticleSystems[ATTACHED_PARTICLE_NATURAL] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL);
+					Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL));
 				}
 			}
 		}
@@ -13538,7 +13542,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 		IsC4Applied = true;
 		Clicked_As_Target(frames / 2);
 		CountDown = frames;
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 	}
 
 	// SpyEffect.SuperWeapon (Ares): the spy's house gains one charged shot of the super weapon, as a crate gives, or with
@@ -14167,7 +14171,7 @@ void BuildingClass::Iron_Curtain(int duration, HouseClass * source, bool force_s
 	if (IsGoingToBlow) {
 		IsGoingToBlow = false;
 		IsC4Applied = false;
-		WhomToRepay = NULL;
+		Set_Ref(this, WhomToRepay, NULL);
 		CountDown = 0;
 	}
 	TechnoClass::Iron_Curtain(duration, source, force_shield);
@@ -14215,7 +14219,7 @@ bool BuildingClass::Prism_Charge(int weapon)
 			double const dx = (double)(PositionCoord.X - other->PositionCoord.X);
 			double const dy = (double)(PositionCoord.Y - other->PositionCoord.Y);
 			double const dz = (double)(PositionCoord.Z - other->PositionCoord.Z);
-			int const dist = (int)std::sqrt(dx * dx + dy * dy + dz * dz);
+			int const dist = (int)Sim_Sqrt(dx * dx + dy * dy + dz * dz);
 			if (dist <= range && (best == NULL || dist < bestdist)) {
 				bestdist = dist;
 				best = other;

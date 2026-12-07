@@ -19,6 +19,8 @@ if (Test-Path $root) { Remove-Item $root -Recurse -Force }
 $install = Join-Path $root 'install'
 New-Item -ItemType Directory -Force -Path $install, "$root\disc\INSTALL", "$root\other" | Out-Null
 Copy-Item $Launcher "$install\OpenYR.exe"
+# The AddressSanitizer build keeps its runtime beside the launcher.
+Copy-Item "$(Split-Path $Launcher)\clang_rt.*.dll" $install -ErrorAction SilentlyContinue
 
 Set-Content "$root\disc\INSTALL\ra2.mix" 'a'
 Set-Content "$root\disc\INSTALL\language.mix" 'b'

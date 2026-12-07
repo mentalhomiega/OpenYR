@@ -182,6 +182,7 @@ between two redraws that happen, so a due redraw that is skipped again and again
 | `gpu frame compares` | Shape frames the recorder of the GPU map pass compared with their source: once a pass for each frame in view whose memory is not registered, and every frame under the upload check ([GPU_MAP.md](GPU_MAP.md#kept-copies)) |
 | `gpu arena bytes`, `gpu quad draws` | Of the passes the GPU drew: the colour indices copied into the pass because their picture is not in the atlas, and the draw calls submitted for quads |
 | `gpu kept draws` | Object draws a pass took from the pass before in place of drawing the object, which happens between game frames with `GpuKeptDraws=yes` ([GPU_MAP.md](GPU_MAP.md#draw-keys) has the timings) |
+| `gpu moved draws`, `gpu kept orders` | With `GpuKeptDraws=yes`: object draws made again although the kept draw differed only in where it lies (a scroll, or an object between two positions); and passes that took the blit order of the pass before because their blits lay the same |
 
 The `ring cells` counter is taken only when the cell walk runs. Each radar-map ring cell the walk visits adds one
 counter increment while recording.
@@ -526,7 +527,7 @@ That is 5 to 8 microseconds a cell, about what a scroll strip costs (4.7 microse
 view). With GPU drawing about 40% of it is the first write to each memory page of the tile layer and the depth and alpha
 buffers after the GPU pass took their written pages: the depth reset of the ring took 1.0 ms with GPU drawing and 0.1 ms in
 software. A step also cleared the ring in the depth and alpha buffers when it moved them, about 1 ms each with GPU drawing,
-and the edges were cleared again when drawn. The step now leaves the ring as it was (`Move_Area` with `clear_edges` false in
+and the edges were cleared again when drawn. The step now leaves the ring as it was (`RingBuffer16::Move_Area` with `clear_edges` false, the base of
 `ZBuffer` and `ABuffer`), since the edges are registered as dirty areas and drawing them resets those entries first. A step's
 buffer fitting fell from about 2.3 ms to under 0.1 ms at the 3840x2160 view.
 
@@ -599,36 +600,12 @@ shot of the skirmish equals the shot of the build before the change, pixel for p
 dozen pixels in the same three or four blocks of 16 by 16 pixels, as two runs of the build before the change do. A glide's
 result equals a full redraw and, apart from those blocks, setting the zoom directly.
 
-The picture was first kept across zoom changes in an earlier change, which still made new surfaces and
-buffers at each step and copied the kept part of the picture into them. Before that change, one step at
-3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes: 14 ms for the two map surfaces,
-9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting the new
-picture, most of it in the GPU frame that takes the new textures. A step to the furthest zoom on XMP04T8 (a 7546x4245 view) took about 100, 250 and 85 ms for the
-same three parts.
-
-That change was measured with `zoom-glide.txt` played without the frame limit, before and after it, two
-runs each, with no other game running except in eight of the 3840x2160 runs, which had one; the times are
-the sum of the game frame intervals over each glide's 61 frames and the longest frame interval, in ms:
-
-| Screen, map | Drawing | Glide out before | after | Longest frame before | after |
-|---|---|---|---|---|---|
-| 1920x1080, XMP22S8 | Software | 518, 541 | 307, 319 | 77, 80 | 52, 55 |
-| 1920x1080, XMP22S8 | GPU | 300, 332 | 237, 249 | 83, 102 | 61, 72 |
-| 1920x1080, XMP22S8 | GPU, `GpuVoxels=yes` | 402, 394 | 307, 265 | 92, 96 | 83, 69 |
-| 3840x2160, XMP04T8 | Software | 2230, 2212 | 1094, 1144 | 370, 372 | 228, 244 |
-| 3840x2160, XMP04T8 | GPU | 1383, 1406 | 922, 927 | 413, 446 | 276, 278 |
-| 3840x2160, XMP04T8 | GPU, `GpuVoxels=yes` | 1727, 1646 | 976, 933 | 411, 444 | 292, 275 |
+Before the picture was kept across zoom changes, one step at 3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes (14 ms for the two map surfaces, 9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting), and a step to the furthest zoom on XMP04T8 about 100, 250 and 85 ms for the same three parts. The change that kept the picture, still with new buffers at each step, cut the glide out on XMP04T8 at 3840x2160 from about 2,200 ms to about 1,100 ms in software drawing and from about 1,400 ms to about 925 ms with GPU drawing, and the longest frame from about 370 ms to about 235 ms in software drawing (two runs each, `zoom-glide.txt` without the frame limit).
 
 ## Start-up with a large mod
 
 Measured with Mental Omega (790 loose maps, rules of about 2 MB) to the title menu with the menu battle on, on
-a computer that had read the files before:
-
-| Step | Before | After |
-|---|---|---|
-| To the title menu | 6.2 s | 4.6 s |
-
-On a first start after the computer was switched on the same build took about 20 seconds, most of it reading
+a computer that had read the files before, the start fell from 6.2 s to 4.6 s. The next section has the later figures. On a first start after the computer was switched on the same build took about 20 seconds, most of it reading
 the head of every loose map from the disk; that reading is what the first item below removes.
 
 - With a mod active, the only time loose `.MAP` files are listed, the name and flags of each are kept in `mapinfo.cache` in the player's folder, with the
@@ -809,6 +786,31 @@ Type tests on the simulation's hot paths use `Fetch_RTTI()` or the exact locomot
 
 `OPENYR_DETACH_CHECK=1` visits every skipped holder as well, compares its bytes before and after, and logs `DETACH CHECK DIFFERENCE` for a holder the visit changed; `2` also stops the game there. With the check on, every removal takes the full walk, and the short holder list is compared with the tracker at each removal. With the check on, the late-game benchmark made 130 million skipped visits and the full regress ran, with no difference, and the benchmark's game-state hashes are the same as before the skips.
 
+## Referrer lists
+
+A removal broadcast for an object visits every unit, soldier, aircraft and building, and for some objects every bullet and animation, to clear pointers to the object that leaves. Almost none of them hold one. The referrer lists name, for each object, the objects of those kinds that point at it. Nothing reads them in play yet: the broadcast still makes every visit, and the lists exist only while the detach check is on. `PERF_REWORKS.md`, rework F, has the plan to visit the listed holders in place of all of them.
+
+**What keeps them.** A store to a pointer member that a `Detach` clears goes through `Set_Ref(holder, member, value)` (`referrers.h`), which takes the holder off the old object's list and puts it on the new one's. That covers the target and destination members (`TarCom`, `NavCom`, their suspended copies, the archive target, the attack-move target), radio links, the cell and cargo chain (`ObjectClass::Next`), the team chain, the links between two objects (mind control, spawn and slave owners, transporter, drain, bunker, airstrike, temporal, parasite, bomb, magnetron), a bullet's target and firer, an animation's object and bullet, and attached particle systems, waves and building lights. A list member (`NavQueue`, `RouteQueue`, building occupants, distributed-fire candidates, airstrike planes, the nodes of the capture, spawn and slave managers, Phobos effect invokers and sources) calls `Referrer_Added` and `Referrer_Removed` beside its own add and erase. A transport is listed for every passenger, not only the first one its hold points at, because losing a passenger changes its count. `ArchiveTarget` already had one setter, `TechnoClass::Assign_Archive_Target`.
+
+**Saves.** The lists are in two tables beside the objects (`referrers.cpp`), keyed by address and never walked for anything the game reads. They are not saved and not in the sync hash; the save revision is unchanged. A load stores pointers without `Set_Ref`, so `Load_Game` calls `Rebuild_Referrers` afterwards: it asks every object for its members through `Serialize` with `SaveStreamClass::Visit_Pointers`, which hands each pointer to a visitor. The audit described below reads the members the same way. `CargoClass::Holder`, the hold's owner, is the one new member; it is set in the constructor and not saved.
+
+**The check.** With `OPENYR_DETACH_CHECK=1` (or `2`, which stops the game at a failure) the lists are kept from the first object on. The autotest step `detachlists on` turns the same check on from that frame and builds the lists as a load does. At every broadcast for an object, each holder of the numerous kinds is visited as before, and the check compares the holder before and after: its own bytes, and the image its `Serialize` writes, which includes the lists and managers it owns. A holder that changed without being on the removed object's list is a missed pointer: `DETACH LISTS MISSED` names the `Serialize` call of each member that pointed at the object. A listed holder that is no longer among the tracked holders logs `DETACH LISTS STALE`. Every 256 frames, and at the `detachlists` step, an audit reads every pointer the holders store, through the same visitor, and logs `DETACH LISTS UNLISTED` when a holder is not on the list of an object it points at. The audit finds a store that bypassed `Set_Ref` before the object is ever removed. It matters for more than that one pointer: when such a pointer is later cleared through `Set_Ref`, the holder's count on that list drops by one too many, and a second, properly stored pointer of the same holder to the same object loses its entry. `OPENYR_DETACH_CHECK_DEEP=N` compares the `Serialize` image at every Nth broadcast only, for a scene with many thousands of holders. `OPENYR_DETACH_CHECK_LOG=<file>` adds the run's totals to a file when the game ends, and the step `detachlists` logs them. Broadcasts made while a scenario is cleared, and those for a bullet or particle that already walk the short holder list, are not counted.
+
+The totals count, for cloak broadcasts (friendly pointers stay) and full removals apart, the visits the walk makes to the numerous kinds and the visits the lists would make instead:
+
+| Scene | Frames | Cloak broadcasts | Walk visits | List visits | Removal broadcasts | Walk visits | List visits | Missed | Stale | Audited pointers, unlisted |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ETOTAL intro (Mental Omega), no input | 3,000 | 589 | 1,331,545 | 23 | 8,862 | 11,108,217 | 3,087 | 0 | 0 | 13,024, 0 |
+| Gedo `coop_paradoxPVP`, no input, image every 4th broadcast | 8,000 | 61,130 | 293,202,294 | 13,316 | 49,187 | 116,708,687 | 7,984 | 0 | 0 | 53,637, 0 |
+| Mental Omega skirmish of six computer players (`mo-soak-skirmish.txt`) | 120,005 | 304 | 371,579 | 105 | 37,835 | 42,777,762 | 6,498 | 0 | 0 | 84,998, 0 |
+| 252 regress scripts (save, load, removal, capture, mind control, transports, spawners, teams, and the first four Allied and Soviet missions) | - | 353 | 401,315 | 43 | 253,164 | 31,719,187 | 1,755 | 0 | 0 | 6,443, 0 |
+
+The lists would make under 0.04% of the walk's visits to these kinds in every scene. The skirmish and, of the 252 scripts, the 251 with a recorded log gave the same log under the check as the one recorded without it; one more Mental Omega script, `mo-libra-reload.txt`, wrote a hang report while the older type check slowed its exit, so its totals are missing. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
+
+Two things came out of the runs. The first run of `coop_paradoxPVP` missed 9 pointers by frame 2,000: reinforcements chained their members through `Next` without `Set_Ref`, the chain was later cleared through it, and members of one team lost the entry for their team link. The audit was added after that. And the older check logged a false `DETACH CHECK DIFFERENCE` for every unit and soldier that holds an animation of an attached effect, 936,000 lines by frame 1,120 of ETOTAL, because it did not know their size; it now compares them as the skipped-holder check does.
+
+`tests/autotest/detach-lists-removals.txt` runs the check on a small battle with cloaking units, a loaded transport, mind control, spawned missiles, a chrono legionnaire, a terror drone and a quick save and load, and expects 0 missed, 0 stale and 0 unlisted. The lists cost one test of a flag at each store while the check is off.
+
 ## Leaving a large mission
 
 `Delete_All_Objects` deletes every object and type when the game exits, when a mission restarts, and before the next mission or a saved game loads. Each deletion goes through the [object removal broadcast](#object-removal-broadcast), so the cost grows with the square of the number of types. The Mental Omega Epsilon mission EMIGDAL has 2,966 triggers with 5,047 events and 14,792 actions, and 21,498 types in all. Of the 4.75 s from the quit line to the end of `Prog_End`, deleting the types took 4.46 s, most of it in visits to and from the trigger events and actions.
@@ -964,7 +966,7 @@ Thread processor cycles a draw from frame 1,400 to 4,000, one run of the samplin
 
 In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games, and its two runs differed by more than a factor of two in logic time, so it compares nothing.
 
-What is left there, in the order of the time it would save: an ion blast (`IonBlastClass::Draw_It`) writes into the locked map view itself, so the ten or so passes it shows in still fall back; making a visible set (`Gpu_Voxel_Visible`) is about 9% of the present; the frame compare is about 8%.
+What was left there, in the order of the time it would save: the ion blast fallback (done: [GPU pass fallbacks](#gpu-pass-fallbacks) has it), making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
 
 The co-op map `coop_awither` is light at this view: a draw takes about 2.0 ms and the game holds its 45 frames a second.
 
@@ -1152,7 +1154,7 @@ What is left, in the order of the time it would save:
 
 - Message text costs about 0.15 ms a draw even after the change. Most of it is drawing every glyph again each frame; keeping each message's drawn rows would save most of it.
 - The atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`.
-- `Battery_Affects`, `Is_Being_Drained` and `Overpowerer_Count` (about 0.15 ms a frame together) each walk a whole list for every structure. A list of the battery super weapons per house, or counts kept as objects change, would remove the walks, but they are in the game logic, so each needs the determinism checks.
+- `Battery_Affects` and `Is_Being_Drained` are done: flags skip their walks until the first drain or charge-drain super weapon ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)). `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power.
 - The two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
 
 ## Target scans
@@ -1291,7 +1293,7 @@ Two batches of three alternating pairs of ETOTAL runs, before and after, with tw
 
 In the first batch the averages were 5.5 and 4.1 ms; one of its pairs had other load in both runs and gave 108 and 69 frames over 20 ms. The worst frames are the one-off frames above and frames where the game thread did not run, so they did not change. `threat` fell from 1.95 to 1.34 ms, `building` from 1.89 to 1.09 ms and `detach` from 0.85 to 0.37 ms.
 
-What is left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic, a pass over the house's super weapons for each structure each frame), `HouseClass::Is_Being_Drained` (1%, a pass over every structure for each power plant), the `Map` cell lookup and `In_Radar`, which are not inlined (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the timers themselves: with recording on, the clock reads of the per-object and per-candidate scopes took about 9% of logic.
+What was left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic), `HouseClass::Is_Being_Drained` (1%), the `Map` cell lookup and `In_Radar` (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the clock reads of the per-object and per-candidate scopes while recording (about 9% of logic). The next section says which of these are done: the two house walks, the cast, `In_Radar` and the clock reads are, the ring walk is the rest.
 
 ## Game logic on large missions, December 2026
 
@@ -1303,7 +1305,7 @@ Each change leaves the game state the same:
 - **Removal broadcast.** The rules in [Object removal broadcast](#object-removal-broadcast): no animation is visited for an object no animation stored, no particle is visited at all, a particle visits only its own system, a bullet visits units and structures only when an interceptor could have targeted it, and bullet and particle removals walk the short holder list.
 - **Base centre.** `HouseClass::Recalc_Center` asked for the price of every structure, and each price read every structure of the house for its factory plant bonus. The price is now worked out once per structure type in a pass. On Gedo coop_paradoxPVP (about 1,700 structures) this was 3.6% of logic.
 - **Flags for rare states.** `HouseClass::Is_Being_Drained` walked every structure for each power plant each frame, `HouseClass::Battery_Affects` walked the house's super weapons for each structure each frame, and `AircraftClass::Airstrike_Caller` walked every object for each aircraft. `TechnoClass::DrainsExist`, `SuperClass::ChargeDrainsExist` and `TechnoClass::AirstrikesExist` are false until the first drain, the first switched-on charge-drain super weapon and the first airstrike plane of the scenario; while one is false its walk is skipped. A load sets all three, and `Clear_Scenario` resets them after it has deleted every object and house.
-- **Piggyback lookup.** `Piggyback_Of` calls `LocomotionClass::As_Piggyback` instead of a `dynamic_cast` across the class hierarchy, which every unit and soldier made each frame.
+- **Piggyback lookup.** `Piggyback_Of` calls the locomotor's `IPiggyback::As_Piggyback` (`ipiggy.h`) instead of a `dynamic_cast` across the class hierarchy, which every unit and soldier made each frame.
 - **Timing.** `LogicClass::AI` reads the clock once per object instead of twice: an object's time runs from the end of the object before it. With recording on, the clock reads were about 10% of the recorded logic time; this removes about a quarter of them.
 
 How it was checked. The `hash` lines (one every 30 frames) of the branch and of dev were compared on ETOTAL and EMIGDAL to frame 6,000 (202 lines each), on Gedo coop_awither and DYZ to frame 8,000 (268 lines each), on the late-game benchmark (361 lines), the large battle (241 lines) and the `camera-determinism-still.txt` skirmish (36 lines): every line was the same. `OPENYR_OCCUPANCY_CHECK=1` reads every cell a scan skips and logs `CELL OCCUPANCY CHECK DIFFERENCE` for one that is missing or occupied; `OPENYR_DETACH_CHECK=1` is described in [Object removal broadcast](#object-removal-broadcast). Both switches were on for ETOTAL (110 million skipped cells, 280 million skipped visits), EMIGDAL (215 million and 1,065 million), and coop_awither and DYZ to frame 1,500, with no difference logged. `tests/autotest/removal-and-scan-skips.txt` is a small battle to run with both switches.

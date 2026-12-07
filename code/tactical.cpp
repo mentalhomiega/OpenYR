@@ -108,6 +108,7 @@
 
 #include "ramp.hh"
 #include "scrspeed.hh"
+#include "simmath.h"
 
 #include <cstdlib>
 #include <algorithm>
@@ -313,7 +314,7 @@ int Tactical::Z_Lepton_To_Pixel(LEPTON lepton)
 /// <returns>Returns with the height that the pixel lift stands for.</returns>
 LEPTON Tactical::Pixel_To_Z_Lepton(int pixel)
 {
-	static double z_leptons_per_pixel = CELL_LEPTON_DIAG / (std::sin(RAD_60) * ISO_TILE_PIXEL_W);
+	static double z_leptons_per_pixel = CELL_LEPTON_DIAG / (Sim_Sin(RAD_60) * ISO_TILE_PIXEL_W);
 
 	return(LEPTON(z_leptons_per_pixel * (pixel - 0.5)));
 }
@@ -1778,7 +1779,7 @@ void Tactical::Draw_Placement(bool drawtrans)
 /// <returns>Returns with the radius in pixels.</returns>
 int Tactical::Radial_Ring_Radius(double cells)
 {
-	return((int)(((double)cells + 0.5) / std::sqrt(2.0) * 60.0));
+	return((int)(((double)cells + 0.5) / Sim_Sqrt(2.0) * 60.0));
 }
 
 
@@ -1859,7 +1860,7 @@ void Tactical::Draw_Placement_Range(void)
 		Cell cell = Cell(building->Center_Coord());
 		int dx = cell.X - cursor.X;
 		int dy = cell.Y - cursor.Y;
-		return((int)std::sqrt((double)(dx * dx + dy * dy)));
+		return((int)Sim_Sqrt((double)(dx * dx + dy * dy)));
 	};
 
 	int nearest = -1;
@@ -4551,7 +4552,7 @@ static void Draw_Planned_Legs(std::vector<Leg> const & legs)
 		double const dx = leg.From.X - leg.To.X;
 		double const dy = leg.From.Y - leg.To.Y;
 		middle = Point2D((leg.From.X + leg.To.X) / 2, (leg.From.Y + leg.To.Y) / 2);
-		return((int)sqrt(dx * dx + dy * dy) > 36);
+		return((int)Sim_Sqrt(dx * dx + dy * dy) > 36);
 	};
 
 	auto pixel = [](RGBClass const & rgb) {
@@ -4858,6 +4859,11 @@ void Tactical::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
 
+	// The view is the player's and drawing moves it on, so it is no part of the game state.
+	if (stream.Is_Steady()) {
+		return;
+	}
+
 	// The caption is saved as UTF-16 code units, so the layout is the same on every platform.
 	char16_t caption[ARRAY_SIZE(ScreenText)] = {};
 	if (stream.Is_Saving()) {
@@ -5143,8 +5149,8 @@ static void Draw_Chrono_Swirl(Surface & dest, Surface const & picture, int count
 				double const dx = x - cx;
 				double angle = (1.0 - (dx * dx + dy * dy) / radius2) * 5.0;
 				angle = angle * angle * strength;
-				double const s = std::sin(angle);
-				double const c = std::cos(angle);
+				double const s = Sim_Sin(angle);
+				double const c = Sim_Cos(angle);
 
 				int const sx = std::clamp((int)std::floor(s * dx + c * dy + cx + 0.5), 0, width - 1);
 				int const sy = std::clamp((int)std::floor(s * dy - c * dx + cy + 0.5), 0, height - 1);
@@ -5384,7 +5390,7 @@ bool Psychic_Detector_Covers(BuildingClass const & detector, FootClass const & f
 		double const dx = center.X - place.X;
 		double const dy = center.Y - place.Y;
 		double const dz = center.Z - place.Z;
-		if ((int)std::sqrt(dx * dx + dy * dy + dz * dz) <= reach) {
+		if ((int)Sim_Sqrt(dx * dx + dy * dy + dz * dz) <= reach) {
 			return(true);
 		}
 	}

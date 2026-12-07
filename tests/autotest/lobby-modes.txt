@@ -3,7 +3,9 @@
 ; as a launch key, and its overlay sets GAPOWR to TechLevel=11. The script picks Power Down and the Tech Level item
 ; Five. The log should show "AUTOTEST checked lobby-optionchk-no-refinery 1" (the forced box), the "[Lobby] Applied"
 ; lines for Power Down.ini and No Refinery.ini, "canbuild GAPOWR ... level 11", "canbuild GAREFN ... level 11",
-; houses at tech 5, and the player's 7777 credits in the houses line.
+; houses at tech 5, and the player's 7777 credits in the houses line. The mod's third mode, Missing Code, has no map code
+; file, so the lobby shows it disabled: the log has "AUTOTEST lobby mode unavailable Missing Code", and a script that sets it anyway
+; changes nothing: no "lobby settled mode Missing Code" line, and the match is "[Lobby] Skirmish in Power Down".
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/lobby-modes.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods src-agent31/tests/autotest/lobby-modes -Filter "AUTOTEST|Lobby|Spawner|Exception"
 ui waitfor backdrop
 ui wait 2000
@@ -15,6 +17,8 @@ ui shot lobby-modes-open
 ui set lobby-mode 1
 ui wait 800
 ui checked lobby-optionchk-no-refinery
+ui set lobby-mode 2
+ui wait 800
 ui set lobby-optioncmb-tech 1
 ui wait 800
 ui shot lobby-modes-chosen

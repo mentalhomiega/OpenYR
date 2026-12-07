@@ -31,6 +31,10 @@ needs them.
 |---|---|---|
 | `Read_Disk_File(path, text)` | `diskfile.h` | Reads a whole disk file as bytes into a `std::string`. Returns false and leaves `text` alone when the file cannot be opened. |
 | `Write_Disk_File(path, bytes)` | `diskfile.h` | Writes bytes over a disk file in place. Returns false when it cannot open or write. It does not write to a temporary file first. |
+| `CCINIClass::Save_Replacing(path, withdigest)` | `ccini.h` | Saves an INI to a temporary file and moves it over the old one, so a crash while writing keeps the old file. Returns false and keeps the old file when the write fails. Settings files use it. |
+| `MapParse::Next_Int(fallback)`, `Begin_Map`, `Begin_Line`, `Report` | `mapparse.h` | Reads the next number of a `strtok` comma list, giving the fallback and an INI-check style report (map, section, key) when the line is short. Use it in place of `atoi(strtok(NULL, ","))`. |
+| `Read_Placed_Foot_Fields` | `foot.h` | Reads strength, cell, facing, mission, tag, veterancy and group of a placed unit or aircraft map line. Used by `UnitClass` and `AircraftClass::Read_INI`. |
+| `MapParse::Size_Fits`, `Index_Fits`, `Copy_Text` | `mapparse.h` | Range checks for a map's size and list indices, and a copy that always ends the text and says when it was cut. |
 | `Read_File_Bytes(file, bytes)` | `data.h` | Reads a whole `FileClass` (a mix member, a search-path file or a `RawFileClass`). Returns false, with `bytes` empty, for a missing, empty or short read. |
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |
@@ -136,6 +140,9 @@ fixed-point class.
 | `TPoint2D<T>`, `TPoint3D<T>` `Length()`, `Distance_To()`, `Normalize()`, `Dot_Product()` | `point.h` | Vector maths with double-precision square roots. Fine for UI and approximate work. |
 | `Gamemd_Length()`, `Gamemd_Distance_To()`, `Gamemd_Distance(a, b)` | `point.h` | Lengths as gamemd computes them. Simulation code that must match gamemd uses these in place of `Length`. |
 | `Gamemd_Sqrt`, `Gamemd_Sine`, `Gamemd_Cosine`, `Gamemd_Acos`, `Gamemd_Atan2`, `Gamemd_Length_2D`, `Gamemd_Length_3D`, `Gamemd_Magnitude_2D`, `Gamemd_Magnitude_3D` | `gmmath.h` | gamemd's table-based results bit for bit, identical on every machine. |
+| `Sim_Math_Init()` | `simmath.h` | Turns off the C runtime's FMA3 maths paths so sin, cos, atan and the rest give the same bits on every x64 CPU. Start-up and any test of simulation maths call it first. |
+| `Sim_Sin`, `Sim_Cos`, `Sim_Tan`, `Sim_Asin`, `Sim_Acos`, `Sim_Atan`, `Sim_Atan2`, `Sim_Sqrt`, `Sim_Pow`, `Sim_Exp`, `Sim_Log`, `Sim_Log10`, `Sim_Hypot`, `Sim_Sinf` and the other f forms | `simmath.h` | The only way simulation code calls the C runtime's maths. They return what the `std::` function returns. The `simmathlint` test fails when a file under `code/` calls the runtime directly; draw-only files are listed in `cmake/CheckSimMath.cmake`. |
+| `Find_Type<TypeClass>(list, name)` | `typelookup.h` | A type from its list by the name the engine hard-codes, such as `Find_Type<AnimTypeClass>(AnimTypes, "FIRE3")`. Returns null and logs the name once when the rules define no such type, so callers never index with -1. `Spawn_Named_Anim` in `anim.h` makes an animation from a name the same way. |
 | `Gamemd_Lepton_To_Pixel`, `Gamemd_Reveal_Shift_Cells` | `gmmath.h` | gamemd's height-to-pixel lift and the sight shift it implies. |
 | `Truncate_To_Single(value)` | `always.h` | Rounds a double toward zero to single precision, as gamemd's float stores do. |
 | `Parse_Nearest_Double`, `Parse_Nearest_Single`, `Snprintf_Nearest` | `numparse.h` | Number text read and written under round-to-nearest, whatever the FPU mode. |
@@ -302,6 +309,12 @@ a default and returns it when the section or entry is missing.
 | `Is_Current_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `Get_Savefile_Info(name, info)` | `saveload.h` | Reads a save's listing fields without loading it. |
 | `Save_Object`, `Load_Object`, `Load_Object_As<T>` | `saveload.h` | Object records. `Load_Object_As` destroys a record of the wrong class and fails the stream. |
+| `Snapshot_Game_State(content, records, trace, quiet)`, `SaveRecordMark` | `saveload.h` | The game state a save would hold as bytes in memory, with where each part and object record starts. Two snapshots of one game state are equal. With a trace it also names the source line that wrote each value. The game is left as it was. |
+| `SaveStreamClass::Is_Steady()` | `savestream.h` | True in a snapshot. Leave out of a steady stream what follows the computer's clock or belongs to the player's view; never use it to change what a real save holds. |
+| `Object_CRC_List(names)` | `saveload.h` | The sync checksum of each object on its own, in the order of `Object_CRCs`, with each one's heap and place when asked. |
+| `DrawPureScope`, `DrawPure_Check_Is_On()`, `DrawPure_Set_Check(interval)` | `drawpure.h` | The draw purity check: a scope around a draw compares the game state before and after and logs a `DRAW_PURE` line for each value the draw changed ([PERF_REWORKS.md](PERF_REWORKS.md#rework-c-simulate-and-draw-in-parallel)). |
+| `SaveStreamClass::Visit_Pointers(visitor, context)` | `savestream.h` | Makes a saving stream hand every pointer to a game object to the visitor, with the `Serialize` call that named it, and write addresses in place of swizzle identities. Use it to list what an object points at or to compare two states of one object; never write such a stream to a file. |
+| `Set_Ref(holder, slot, value)`, `Referrer_Added`, `Referrer_Removed`, `Referrers_Removed(holder, list)`, `Referrer_Moved` | `referrers.h` | Store a pointer to a game object in a member the holder's `Detach` clears. Every such store in a unit, soldier, aircraft, building, bullet or animation goes through `Set_Ref`; a list member calls `Referrer_Added` and `Referrer_Removed` beside its own add and erase ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). |
 
 ## UI screens
 
@@ -429,6 +442,7 @@ a default and returns it when the section or entry is missing.
 | `Paradrop_Plane_Type()` | `house.h` | The PDPLANE type, or `NULL` when the rules have none. |
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |
 | `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
+| `Original_Game_Font_In_Force()`, `Original_Game_Font_Forced()`, `Read_Game_Font(image, source)` | `gamefont.h` | Whether the original game font is wanted (a mod's `[Display] OriginalGameFont=` force, else the player's option), whether a mod forces it, and the `GAME.FNT` image from the base game's archives or from the first archive that has it. |
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |
@@ -483,6 +497,8 @@ a default and returns it when the section or entry is missing.
 | `UI_Setting_Rows`, `UI_Setting_Rows_Refresh`, `UI_Setting_Row_Execute`, `UI_Setting_Rows_Reset`, `UI_Setting_Rows_Changed`, `UI_Setting_Rows_Apply`, `UI_Setting_Rows_Set_Outside` | `ui/uisettingrows.h` | The rows a page builds from declarations, with their greying and pending values. `SettingPresetChoice` rows set several rows at once, including rows the page draws by hand (`UISettingOutsideRows`), and `.Fold` hides rows behind a button ([SETTINGS.md](SETTINGS.md#folds-and-presets)). |
 | `UI_Rml_Setting_Rows_Bind(model, name, rows)` | `ui/rml/rmlsettingrows.h` | Binds the rows for a page's markup. |
 | `UI_Rml_Show_Selection(document, id, seen)` | `ui/rml/rmlsettingrows.h` | Keeps a drop-down's shown text with its chosen option after the presenter moved the option. |
+| `UI_Lobby_Mode_Label`, `UI_Lobby_Mode_Tip`, `UI_Net_Fill_Lobby` | `ui/uilobbyrows.h`, `ui/screens/netlobby/uinetlobby.h` | A mode list with its unplayable modes disabled and the line under it, shared by the CnCNet room and the LAN lobby. |
+| `Lobby_Map_Name`, `Mod_Lobby_Map_Name` | `lobbymodes.h`, `modlobby.h` | The one format a lobby shows a map's name in. |
 | `UI_Lobby_Build_Rows`, `UI_Lobby_Take_Rows`, `UI_Lobby_Locked_Tip` | `ui/uilobbyrows.h` | A mod's declared lobby options as setting rows, for the skirmish lobby and the CnCNet room ([LOBBY_MODES.md](LOBBY_MODES.md)). |
 | `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
@@ -492,6 +508,12 @@ a default and returns it when the section or entry is missing.
 | Helper | Header | Use |
 |---|---|---|
 | `launcher::Parse_Beta`, `launcher::BetaVersionType`, `launcher::Beta_Label` | `tools/launcher/launcher_core.h` | Parse `betaN` and `betaN.M` into major and hotfix, compare them with `<`, and print "Beta N" or "Beta N.M". The launcher, setup and the in-game update panel all use them. |
+
+## Unit-test harnesses
+
+| Helper | Header | Use |
+|---|---|---|
+| `TestScratch::Folder(name)`, `TestScratch::File(name)`, `TestScratch::Run_Id()` | `tests/testscratch.h` | A scratch folder or file in the temporary folder that only this run of the harness uses. A harness never names a fixed path in the temporary folder, since ctest runs harnesses side by side and agents run ctest at the same time. |
 
 ## Local to one file
 

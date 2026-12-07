@@ -164,7 +164,7 @@ class BulletClass : public ObjectClass
 
 	public:
 
-		void Set_Payback(TechnoClass * firer) { Payback = firer; }
+		void Set_Payback(TechnoClass * firer) { Set_Ref(this, Payback, firer); }
 
 		// Registers this Scalable projectile and lengthens its type's trail delay while many are in flight.
 		void Init_Scalable(void);

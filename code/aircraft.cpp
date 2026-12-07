@@ -90,6 +90,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "mapparse.h"
 
 #include "aircraft.h"
 
@@ -133,6 +134,7 @@
 #include "tagtype.h"
 #include "team.h"
 #include "tracker.h"
+#include "typelookup.h"
 #include "unit.h"
 #include "_voxel.h"
 #include "unittype.h"
@@ -747,7 +749,7 @@ void AircraftClass::AI(void)
 
 	if (HealthRatio < Rule->ConditionRed && HeightAGL > 0) {
 		if (Percent_Chance(Strength != 0 ? Class->SmokeChanceRed : Class->SmokeChanceDead)) {
-			AnimTypeClass const * smoke = Class->IsSmokeAnimSet ? Class->SmokeAnim : AnimTypes[AnimTypeClass::From_Name("SGRYSMK1")];
+			AnimTypeClass const * smoke = Class->IsSmokeAnimSet ? Class->SmokeAnim : Find_Type<AnimTypeClass>(AnimTypes, "SGRYSMK1");
 			if (smoke != NULL) {
 				new AnimClass(smoke, PositionCoord);
 			}
@@ -1939,11 +1941,11 @@ BuildingClass * AircraftClass::Find_Dock_Building(void)
 		if (Transmit_Message(RADIO_CAN_LOAD, DockNowHeadingTo) == RADIO_ROGER) {
 			return(DockNowHeadingTo);
 		}
-		DockNowHeadingTo = NULL;
+		Set_Ref(this, DockNowHeadingTo, NULL);
 	}
 
 	BuildingClass * building = Find_Docking_Bay(Class->Dock, false, true);
-	DockNowHeadingTo = building;
+	Set_Ref(this, DockNowHeadingTo, building);
 	return(building);
 }
 
@@ -3434,7 +3436,7 @@ int AircraftClass::Do_MISSION_ENTER(void)
 	**	aircraft has arrived.
 	*/
 	if (HeightAGL == 0 && Class->IsAirportBound && NavCom != NULL && NavCom != Get_Cell_Ptr()->Cell_Building()) {
-		DockNowHeadingTo = NavCom->RTTI == RTTI_BUILDING ? (BuildingClass *)NavCom : NULL;
+		Set_Ref(this, DockNowHeadingTo, NavCom->RTTI == RTTI_BUILDING ? (BuildingClass *)NavCom : NULL);
 		Transmit_Message(RADIO_OVER_OUT);
 		Assign_Mission(MISSION_MOVE);
 		if (Ready_To_Commence()) {
@@ -3447,7 +3449,7 @@ int AircraftClass::Do_MISSION_ENTER(void)
 	**	While airborne the aircraft follows the structure it has been ordered to enter.
 	*/
 	if (HeightAGL > 0 && NavCom != NULL && DockNowHeadingTo != NavCom && NavCom->RTTI == RTTI_BUILDING) {
-		DockNowHeadingTo = (BuildingClass *)NavCom;
+		Set_Ref(this, DockNowHeadingTo, (BuildingClass *)NavCom);
 	}
 
 	/*
@@ -4050,7 +4052,7 @@ void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
 						}
 
 						if (destination->Class->IsCanUnitRepair) {
-							NearbyObject = destination;
+							Set_Ref(this, NearbyObject, destination);
 							dest = NULL;
 						}
 
@@ -4280,6 +4282,7 @@ void AircraftClass::Read_INI(CCINIClass const & ini)
 		char const * entry = ini.Get_Entry(INI_NAME, index);
 
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
+		MapParse::Begin_Line(INI_NAME, entry);
 
 		HouseClass * inhousep = Placed_Object_House(strtok(buf, ","));
 		if (inhousep != NULL) {
@@ -4292,43 +4295,13 @@ void AircraftClass::Read_INI(CCINIClass const & ini)
 					/*
 					**	Read the raw data.
 					*/
-					int strength = atoi(strtok(NULL, ","));
-
-					Cell cell;
+					int strength;
 					Coord coord;
-					if (NewINIFormat >= 4) {
-						unsigned short x = atoi(strtok(NULL, ","));
-						unsigned short y = atoi(strtok(NULL, ","));
-						cell = Cell(x,y);
-					} else {
-						int c = atoi(strtok(NULL, ","));
-						cell = Cell(c);
-					}
+					Dir256 dir;
+					MissionType mission;
+					Read_Placed_Foot_Fields(air, strength, coord, dir, mission);
 
-					coord = cell;
-
-					Dir256 dir = (Dir256)atoi(strtok(NULL, ","));
-
-					MissionType mission = MissionClass::Mission_From_Name(strtok(NULL, ","));
-
-					TagTypeClass * tp = TagTypeClass::From_Name(strtok(NULL,","));
-					if (tp != NULL) {
-						TagClass * tt = Find_Or_Make(tp);
-						if (tt != NULL) {
-							air->Attach_Tag(tt);
-						}
-					}
-
-					char * token = strtok(NULL, ",");
-					if (token != NULL) {
-						air->Veterancy.From_Integer(atoi(token));
-					}
-
-					token = strtok(NULL, ",");
-					if (token != NULL) {
-						air->Group = atoi(token);
-					}
-
+					char * token;
 					token = strtok(NULL, ",");
 					if (token != NULL) {
 						air->IsTeamRecruitable = atoi(token) != 0;
@@ -4461,7 +4434,7 @@ void AircraftClass::Detach(AbstractClass const * target, bool all)
 		Class = NULL;
 	}
 	if (DockNowHeadingTo == target) {
-		DockNowHeadingTo = NULL;
+		Set_Ref(this, DockNowHeadingTo, NULL);
 	}
 }
 

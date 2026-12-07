@@ -7,6 +7,7 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
+#include "tracker.h"
 #include "always.h"
 
 #include "spawnman.h"
@@ -69,7 +70,7 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass * ty
 {
 	Nodes.resize(std::max(count, 0));
 	for (NodeType & node : Nodes) {
-		node.Unit = Create_Spawn(node);
+		Set_Ref(Owner, node.Unit, Create_Spawn(node));
 		node.Status = node.Unit != NULL ? NODE_IDLE : NODE_DEAD;
 		node.Start_Timer(0);
 	}
@@ -86,7 +87,7 @@ AircraftClass * SpawnManagerClass::Create_Spawn(NodeType & node) const
 	if (unit == NULL) {
 		return(NULL);
 	}
-	unit->SpawnOwner = Owner;
+	Set_Ref(unit, unit->SpawnOwner, Owner);
 	node.IsMissile = Rule->Rocket_Of(SpawnType) != NULL;
 	return(unit);
 }
@@ -99,7 +100,7 @@ AircraftClass * SpawnManagerClass::Create_Spawn(NodeType & node) const
 void SpawnManagerClass::Set_Target(AbstractClass * target)
 {
 	if (target != Target) {
-		NewTarget = target;
+		Set_Ref(Owner, NewTarget, target);
 	}
 }
 
@@ -156,15 +157,30 @@ int SpawnManagerClass::Launching_Count(void) const
 /// </summary>
 void SpawnManagerClass::Detach(AbstractClass const * target)
 {
+	// A scenario being cleared only drops the links; there is nothing left to send to the kamikaze list or to regenerate.
+	if (ObjectTeardown::Is_Active()) {
+		if (target == Target) {
+			Set_Ref(Owner, Target, NULL);
+		}
+		if (target == NewTarget) {
+			Set_Ref(Owner, NewTarget, NULL);
+		}
+		for (NodeType & node : Nodes) {
+			if ((AbstractClass const *)node.Unit == target) {
+				Set_Ref(Owner, node.Unit, NULL);
+			}
+		}
+		return;
+	}
 	if (target == Target) {
-		Target = NULL;
+		Set_Ref(Owner, Target, NULL);
 		if (NewTarget == NULL) {
 			Reset_Target();
 		}
 		return;
 	}
 	if (target == NewTarget) {
-		NewTarget = NULL;
+		Set_Ref(Owner, NewTarget, NULL);
 		return;
 	}
 
@@ -204,7 +220,7 @@ void SpawnManagerClass::Spawn_Deleted(AircraftClass const * unit)
 
 void SpawnManagerClass::Lose_Node(NodeType & node)
 {
-	node.Unit = NULL;
+	Set_Ref(Owner, node.Unit, NULL);
 	node.Status = NODE_DEAD;
 	node.Start_Timer(RegenRate);
 }
@@ -232,8 +248,8 @@ void SpawnManagerClass::Reset_Target(void)
 		Detach(node.Unit);
 	}
 	Status = STATUS_IDLE;
-	NewTarget = NULL;
-	Target = NULL;
+	Set_Ref(Owner, NewTarget, NULL);
+	Set_Ref(Owner, Target, NULL);
 }
 
 
@@ -299,8 +315,8 @@ void SpawnManagerClass::Launch(NodeType & node, int index)
 
 	if (node.IsMissile) {
 		if (NewTarget != NULL) {
-			Target = NewTarget;
-			NewTarget = NULL;
+			Set_Ref(Owner, Target, NewTarget);
+			Set_Ref(Owner, NewTarget, NULL);
 		}
 		unit->Assign_Mission(MISSION_SLEEP);
 		unit->Locomotion->Move_To(Aim_Coord(*Target));
@@ -363,8 +379,8 @@ void SpawnManagerClass::AI(void)
 
 			case NODE_ATTACKING:
 				if (NewTarget != NULL) {
-					Target = NewTarget;
-					NewTarget = NULL;
+					Set_Ref(Owner, Target, NewTarget);
+					Set_Ref(Owner, NewTarget, NULL);
 				}
 				if (unit == NULL) {
 					break;
@@ -410,7 +426,7 @@ void SpawnManagerClass::AI(void)
 
 			case NODE_DEAD:
 				if (node.Is_Timer_Expired()) {
-					node.Unit = Create_Spawn(node);
+					Set_Ref(Owner, node.Unit, Create_Spawn(node));
 					if (node.Unit != NULL) {
 						node.Status = NODE_IDLE;
 					}
@@ -422,8 +438,8 @@ void SpawnManagerClass::AI(void)
 	switch (Status) {
 		case STATUS_IDLE:
 			if (NewTarget != NULL) {
-				Target = NewTarget;
-				NewTarget = NULL;
+				Set_Ref(Owner, Target, NewTarget);
+				Set_Ref(Owner, NewTarget, NULL);
 			}
 			if (Target != NULL) {
 				// The range is that of the weapon the owner selects for the target (IsCloseEnoughToAttack, 0x6F7780).
@@ -506,13 +522,13 @@ void SpawnManagerClass::Kill_Nodes(void)
 		if (status == NODE_DEAD) {
 			continue;
 		}
-		node.Unit = NULL;
+		Set_Ref(Owner, node.Unit, NULL);
 		node.Status = NODE_DEAD;
 		node.Start_Timer(delay);
 		if (unit == NULL || !unit->IsActive) {
 			continue;
 		}
-		unit->SpawnOwner = NULL;
+		Set_Ref(unit, unit->SpawnOwner, NULL);
 
 		if (status == NODE_IDLE || status == NODE_RELOADING || unit->IsInLimbo) {
 			unit->Delete_Me();

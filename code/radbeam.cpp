@@ -21,6 +21,7 @@
 #include "logic.h"
 #include "map.h"
 #include "session.h"
+#include "simmath.h"
 #include "tactical.h"
 #include "weapon.h"
 
@@ -215,7 +216,7 @@ void RadBeamClass::Draw_It(void) const
 	double const dx = End.X - Start.X;
 	double const dy = End.Y - Start.Y;
 	double const dz = End.Z - Start.Z;
-	double const length = std::sqrt(dx * dx + dy * dy + dz * dz);
+	double const length = Sim_Sqrt(dx * dx + dy * dy + dz * dz);
 	int const pieces = (int)(length / Step);
 	if (pieces < 1) {
 		return;
@@ -225,7 +226,7 @@ void RadBeamClass::Draw_It(void) const
 	double const turn = M_PI / 180.0 * 2.0 * std::max(length, 360.0) / pieces;
 
 	auto point = [&](int piece) {
-		double const wave = std::sin(turn * piece) * height;
+		double const wave = Sim_Sin(turn * piece) * height;
 		return Coord((int)(Start.X + dx * piece / pieces), (int)(Start.Y + dy * piece / pieces), (int)(Start.Z + dz * piece / pieces + wave));
 	};
 
@@ -233,7 +234,7 @@ void RadBeamClass::Draw_It(void) const
 	for (int piece = 0; piece < pieces; piece++) {
 		Coord const to = point(piece + 1);
 		// The wave is truncated to whole units before the shade, as gamemd's FUN_00659AC0 does (0x659AC0).
-		int const wave = (int)(std::sin(turn * piece) * height);
+		int const wave = (int)(Sim_Sin(turn * piece) * height);
 		unsigned const color = Wave_Color(wave);
 
 		Draw_Piece(from, to, color);
@@ -275,7 +276,7 @@ void RadBeamClass::Draw_Eruption(void) const
 	int const dy = End.Y - Start.Y;
 	int const dz = End.Z - Start.Z;
 	int const squares = dx * dx + dy * dy + dz * dz;
-	int const pieces = (int)(std::sqrt((double)squares) / EruptionStep);
+	int const pieces = (int)(Sim_Sqrt((double)squares) / EruptionStep);
 	if (pieces <= 0) {
 		return;
 	}
@@ -288,8 +289,8 @@ void RadBeamClass::Draw_Eruption(void) const
 	double const radians = 0.017453292519943295;
 
 	for (int piece = 0; piece < pieces; piece++) {
-		double const first = std::sin(radians * ((double)piece / pieces * 180.0)) * height;
-		double const last = std::sin(radians * ((double)(piece + 1) / pieces * 180.0)) * height;
+		double const first = Sim_Sin(radians * ((double)piece / pieces * 180.0)) * height;
+		double const last = Sim_Sin(radians * ((double)(piece + 1) / pieces * 180.0)) * height;
 		Coord const from(Start.X + stepx * piece, Start.Y + stepy * piece, (int)((double)(Start.Z + stepz * piece) + first));
 		Coord const to(Start.X + stepx * (piece + 1), Start.Y + stepy * (piece + 1), (int)((double)(Start.Z + stepz * (piece + 1)) + last));
 

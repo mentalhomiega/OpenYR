@@ -29,6 +29,8 @@
 #include <string>
 #include <vector>
 
+#include "testscratch.h"
+
 
 namespace fs = std::filesystem;
 
@@ -467,10 +469,8 @@ int main(int argc, char ** argv)
 		return(Zip_Files(argv[2], argc - 3, argv + 3));
 	}
 
-	fs::path const root = fs::temp_directory_path() / "opents-report-test";
+	fs::path const root = TestScratch::Folder("report");
 	std::error_code error;
-	fs::remove_all(root, error);
-	fs::create_directories(root);
 
 	Test_Decision();
 	Test_Wanted();

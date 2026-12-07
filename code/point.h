@@ -35,6 +35,7 @@
 #include <type_traits>
 
 #include "gmmath.h"
+#include "simmath.h"
 
 
 template<class T> class TRect;
@@ -76,9 +77,9 @@ class TPoint2D {
 
 		// Vector support functions.
 		//T Length(void) const {return(T(sqrt(double(X*X + Y*Y))));}
-		[[nodiscard]] T Length(void) const {return(T(std::sqrt((double)X*(double)X + (double)Y*(double)Y)));}
+		[[nodiscard]] T Length(void) const {return(T(Sim_Sqrt((double)X*(double)X + (double)Y*(double)Y)));}
 		[[nodiscard]] TPoint2D<T> const Normalize(void) const {
-			double len = std::sqrt((double)(X*X + Y*Y));
+			double len = Sim_Sqrt((double)(X*X + Y*Y));
 			if (len != 0.0) {
 				return(TPoint2D<T>((T)(X / len), (T)(Y / len)));
 			} else {
@@ -195,9 +196,9 @@ class TPoint3D : public TPoint2D<T> {
 
 		// Vector support functions.
 		//T Length(void) const {return(T(sqrt(double(X*X + Y*Y + Z*Z))));}
-		[[nodiscard]] T Length(void) const {return(T(std::sqrt((double)X*(double)X + (double)Y*(double)Y + (double)Z*(double)Z)));}
+		[[nodiscard]] T Length(void) const {return(T(Sim_Sqrt((double)X*(double)X + (double)Y*(double)Y + (double)Z*(double)Z)));}
 		[[nodiscard]] TPoint3D<T> const Normalize(void) const {
-			double len = std::sqrt((double)(X*X + Y*Y + Z*Z));
+			double len = Sim_Sqrt((double)(X*X + Y*Y + Z*Z));
 			if (len != 0.0) {
 				return(TPoint3D<T>((T)(X / len), (T)(Y / len), (T)(Z / len)));
 			} else {
