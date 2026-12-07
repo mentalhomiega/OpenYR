@@ -75,6 +75,7 @@
 #include "ccrand.h"
 #include "coord.h"
 #include "facing.h"
+#include "simmath.h"
 #include "sun.h"
 
 #include <cmath>
@@ -271,7 +272,7 @@ inline Coord Move_Coord(Coord const & start, DirType const & dir, int distance)
 inline Cell Move_Cell(Cell const & start, DirType const & dir, short distance)
 {
 	double radians = dir.As_Radian();
-	return(Cell((start.X + std::cos(radians) * distance), (start.Y - std::sin(radians) * distance)));
+	return(Cell((start.X + Sim_Cos(radians) * distance), (start.Y - Sim_Sin(radians) * distance)));
 }
 
 
@@ -378,7 +379,7 @@ inline DirType Direction(Point2D const & coord1, Point2D const & coord2)
 	int x1 = coord1.X;
 	int x2 = coord2.X;
 
-	return(std::atan2((double)coord1.Y - (double)coord2.Y, (double)x2 - (double)x1));
+	return(Sim_Atan2((double)coord1.Y - (double)coord2.Y, (double)x2 - (double)x1));
 }
 
 

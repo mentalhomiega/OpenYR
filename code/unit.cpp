@@ -184,6 +184,7 @@
 
 #include "bench.hh"
 #include "color.hh"
+#include "simmath.h"
 #include "tube.hh"
 
 #include <algorithm>
@@ -200,7 +201,7 @@ namespace {
 
 // Voxel units per lepton that DrawAsVXL (0x73B470) places the turret and the turretless barrel by: a cell's 362.04
 // lepton diagonal spans 60 pixels (0xB1D008, set at 0x7351D0).
-double const VOXEL_UNITS_PER_LEPTON = 1.0 / (std::sqrt(2.0 * 256.0 * 256.0) / 60.0);
+double const VOXEL_UNITS_PER_LEPTON = 1.0 / (Sim_Sqrt(2.0 * 256.0 * 256.0) / 60.0);
 
 struct VoxelCompositeKey {
 	void const * Type;

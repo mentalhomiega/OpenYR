@@ -214,6 +214,8 @@
 #include "strategy.hh"
 
 #include "shellmap.h"
+#include "simmath.h"
+#include "typelookup.h"
 
 #include <algorithm>
 #include <cassert>
@@ -5654,7 +5656,7 @@ int HouseClass::AI_Building(void)
 	if (b->PowersUpToLevel <= 0 && b->PowersUpToLevel == -1 && node->CellID != CELL_NONE && !b->PowersUpBuilding.empty()) {
 
 		BuildingClass * existing_building = Map[node->CellID].Cell_Building();
-		BuildingTypeClass * powerup = BuildingTypes[BuildingTypeClass::From_Name(b->PowersUpBuilding)];
+		BuildingTypeClass * powerup = Find_Type<BuildingTypeClass>(BuildingTypes, b->PowersUpBuilding);
 
 		if (existing_building == NULL) {
 			node->CellID = Cell(0, 0);
@@ -8823,7 +8825,7 @@ static void Make_Counted_Base_Nodes(DynamicVectorClass<BaseNodeClass> & nodes, D
 static BuildingTypeClass * Pick_Excluded_Gap_Plug(void)
 {
 	static char const * const plug_names[] = {"GAPLUG2", "GAPLUG3", "GAPLUG4"};
-	return(BuildingTypes[BuildingTypeClass::From_Name(plug_names[Random_Pick(0, 2)])]);
+	return(Find_Type<BuildingTypeClass>(BuildingTypes, plug_names[Random_Pick(0, 2)]));
 }
 
 
@@ -11792,7 +11794,7 @@ RGBClass HouseClass::Laser_Color(void) const
 	// The cutoff zeroes channels below 96 after scaling; a zero norm leaves every channel at 255.
 	auto const scale = [](double red, double green, double blue, bool cutoff) {
 		Channels scaled = {255.0, 255.0, 255.0};
-		double const norm = std::sqrt(((blue * blue) + (green * green)) + (red * red));
+		double const norm = Sim_Sqrt(((blue * blue) + (green * green)) + (red * red));
 		if (norm != 0.0) {
 			scaled.red = std::min(255.0, red * 240.0 / norm);
 			scaled.green = std::min(255.0, green * 240.0 / norm);

@@ -199,6 +199,7 @@
 #include "weapon.h"
 
 #include "color.hh"
+#include "simmath.h"
 
 #include <algorithm>
 #include <limits>
@@ -1436,14 +1437,14 @@ DirType BuildingClass::Barrel_Pitch(AbstractClass * target) const
 			int d;
 
 			d = fire.X * fire.X + fire.Y * fire.Y;
-			dr = std::sqrt(d);
+			dr = Sim_Sqrt(d);
 			d = fire.Gamemd_Length();
 			dr = dr / d;
 			if (dr > 1) {
 				dr = 1;
 			}
 
-			DirType dir = (int)((std::asin(dr) * 16384.0) * M_2_PI);
+			DirType dir = (int)((Sim_Asin(dr) * 16384.0) * M_2_PI);
 			if (fire.Z < 0) {
 				dir = DirType(DIR_S) - dir;
 			}
@@ -1467,9 +1468,9 @@ DirType BuildingClass::Barrel_Pitch(AbstractClass * target) const
 		int distance2 = disp.X * disp.X + disp.Y * disp.Y;
 
 		DirType pitch;
-		bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+		bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 		if (!valid) {
-			valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed * 10 / 8, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+			valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 		}
 		return(pitch);
 	} else {
@@ -2733,7 +2734,7 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 			Coord coord = Adjacent_Coord_With_Height(PositionCoord, _facings[i]);
 			if (Map[coord].Overlay != OVERLAY_NONE) {
 				if (OverlayTypes[Map[coord].Overlay]->IsExplosive) {
-					new AnimClass(AnimTypes[AnimTypeClass::From_Name("FIRE3")], coord, Random_Pick(1, 3) + 3);
+					Spawn_Named_Anim("FIRE3", coord, Random_Pick(1, 3) + 3);
 				}
 			}
 		}
@@ -7421,9 +7422,9 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						int distance2 = disp.X * disp.X + disp.Y * disp.Y;
 
 						DirType pitch;
-						bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+						bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 						if (!valid) {
-							valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed * 10 / 8, std::sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+							valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
 							if (!valid) {
 								pitch = DirType(Dir256(DIR_NW + 26));
 								valid = true;
@@ -14218,7 +14219,7 @@ bool BuildingClass::Prism_Charge(int weapon)
 			double const dx = (double)(PositionCoord.X - other->PositionCoord.X);
 			double const dy = (double)(PositionCoord.Y - other->PositionCoord.Y);
 			double const dz = (double)(PositionCoord.Z - other->PositionCoord.Z);
-			int const dist = (int)std::sqrt(dx * dx + dy * dy + dz * dz);
+			int const dist = (int)Sim_Sqrt(dx * dx + dy * dy + dz * dz);
 			if (dist <= range && (best == NULL || dist < bestdist)) {
 				bestdist = dist;
 				best = other;

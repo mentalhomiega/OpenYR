@@ -124,8 +124,10 @@
 #include "voc.h"
 #include "vox.h"
 
+#include "simmath.h"
 #include "target.hh"
 #include "tube.hh"
+#include "typelookup.h"
 
 #include <map>
 #include <set>
@@ -2505,11 +2507,11 @@ void TeamClass::Gather_Near(FootClass * leader, Coord const & base, Coord const 
 {
 	double dx = toward.X - base.X;
 	double dy = toward.Y - base.Y;
-	double length = sqrt(dx * dx + dy * dy);
+	double length = Sim_Sqrt(dx * dx + dy * dy);
 	if (length < 1.0) {
 		double angle = Random_Pick(0, 255) * (2.0 * 3.14159265358979 / 256.0);
-		dx = cos(angle);
-		dy = sin(angle);
+		dx = Sim_Cos(angle);
+		dy = Sim_Sin(angle);
 		length = 1.0;
 	}
 
@@ -3718,7 +3720,10 @@ void TeamClass::TMission_UNLOAD_TRUCK(TeamMissionClass * mission, bool)
 	while (unit != NULL) {
 		if (unit->RTTI == RTTI_UNIT) {
 			if (!strcmpi(unit->TClass->IniName, "TRUCKB")) {
-				((UnitClass *)unit)->Class = UnitTypes[UnitTypeClass::From_Name("TRUCKA")];
+				UnitTypeClass * loaded = Find_Type<UnitTypeClass>(UnitTypes, "TRUCKA");
+				if (loaded != NULL) {
+					((UnitClass *)unit)->Class = loaded;
+				}
 			}
 		}
 		unit = unit->Member;
@@ -3738,7 +3743,10 @@ void TeamClass::TMission_LOAD_TRUCK(TeamMissionClass * mission, bool)
 	while (unit != NULL) {
 		if (unit->RTTI == RTTI_UNIT) {
 			if (!strcmpi(unit->TClass->IniName, "TRUCKA")) {
-				((UnitClass *)unit)->Class = UnitTypes[UnitTypeClass::From_Name("TRUCKB")];
+				UnitTypeClass * emptied = Find_Type<UnitTypeClass>(UnitTypes, "TRUCKB");
+				if (emptied != NULL) {
+					((UnitClass *)unit)->Class = emptied;
+				}
 			}
 		}
 		unit = unit->Member;

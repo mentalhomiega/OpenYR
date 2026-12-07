@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include "simmath.h"
 #include "vector3.h"
 
 #include <cmath>
@@ -38,7 +39,7 @@ class Quaternion
 
 		Quaternion operator-() const { return(Quaternion(-X,-Y,-Z,-W)); }
 
-		float Length(void) const { return((float)std::sqrt((double)Length2())); }
+		float Length(void) const { return((float)Sim_Sqrt((double)Length2())); }
 		float Length2(void) const { return(X * X + Y * Y + Z * Z + W * W); }
 
 		// Every 3D rotation can be expressed by two different quaternions,  This
@@ -70,8 +71,8 @@ class Quaternion
 
 inline Quaternion::Quaternion(const Vector3 & axis,float angle)
 {
-	float s = std::sin((double)(angle/2));
-	float c = std::cos((double)(angle/2));
+	float s = Sim_Sin((double)(angle/2));
+	float c = Sim_Cos((double)(angle/2));
 	X = s * axis[0];
 	Y = s * axis[1];
 	Z = s * axis[2];

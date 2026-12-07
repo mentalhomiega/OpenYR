@@ -80,6 +80,7 @@
 #include "inline.h"
 #include "lightcon.h"
 #include "lstorm.h"
+#include "simmath.h"
 #include "suprtype.h"
 #include "map.h"
 #include "missile.h"
@@ -587,7 +588,7 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	 */
 	double & rotvar = Rule->MissileROTVar;
 	double phase = ((Frame + Fetch_ID()) % TICKS_PER_SECOND) * (1.0 / TICKS_PER_SECOND);
-	int rot = (std::sin(phase * DEG_TO_RAD(360)) * rotvar + (rotvar + 1)) * Class->ROT;
+	int rot = (Sim_Sin(phase * DEG_TO_RAD(360)) * rotvar + (rotvar + 1)) * Class->ROT;
 
 	/*
 	 * Allow a sharper turn over the last cell of the approach so that the
@@ -1021,7 +1022,7 @@ int BulletClass::Shape_Number(void) const
 	int shapenum = 0;
 
 	if (!Class->IsFaceless) {
-		shapenum = UnitClass::BodyShape[DirType(std::atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
+		shapenum = UnitClass::BodyShape[DirType(Sim_Atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
 		shapenum = ProjectileRules::Rotating_Frame(shapenum, Class->AnimLength, Class->AnimRate, Frame);
 	}
 

@@ -15,6 +15,8 @@
 #include <string_view>
 #include <vector>
 
+#include "simmath.h"
+
 
 /*
  * Parsing and arithmetic for the generic Ares superweapon keys (SW.*, Money.Amount and the
@@ -290,7 +292,7 @@ namespace SuperRules
 		if (area.Radius < 0.0f) {
 			return(true);
 		}
-		return(std::sqrt(double(dx) * dx + double(dy) * dy) <= double(area.Radius) + 0.0001);
+		return(Sim_Sqrt(double(dx) * dx + double(dy) * dy) <= double(area.Radius) + 0.0001);
 	}
 
 

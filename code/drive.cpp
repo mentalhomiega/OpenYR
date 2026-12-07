@@ -78,6 +78,7 @@
 #include "wave.h"
 
 #include "layer.hh"
+#include "simmath.h"
 #include "tube.hh"
 
 #include <algorithm>
@@ -429,11 +430,11 @@ Matrix3D DriveLocomotionClass::Build_Draw_Matrix(int *key, bool matrix)
 		float val = LinkedTo->TClass->VoxelCenterY;
 		float val2 = LinkedTo->TClass->VoxelCenterX;
 
-		float fcos = std::cos(LinkedTo->AngleRotatedForwards);
-		float fsin = std::sin(LinkedTo->AngleRotatedForwards);
+		float fcos = Sim_Cos(LinkedTo->AngleRotatedForwards);
+		float fsin = Sim_Sin(LinkedTo->AngleRotatedForwards);
 
-		float scos = std::cos(LinkedTo->AngleRotatedSideways);
-		float ssin = std::sin(LinkedTo->AngleRotatedSideways);
+		float scos = Sim_Cos(LinkedTo->AngleRotatedSideways);
+		float ssin = Sim_Sin(LinkedTo->AngleRotatedSideways);
 
 		int num = fabs(ssin) * val + fabs(fsin) * val2;
 

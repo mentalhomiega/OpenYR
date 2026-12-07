@@ -71,6 +71,7 @@
 #include "weapon.h"
 
 #include "layer.hh"
+#include "simmath.h"
 
 #include <algorithm>
 
@@ -1066,9 +1067,9 @@ bool FlyLocomotionClass::Process_Landing(void)
 		CommencedLanding = true;
 
 		if (LinkedTo->TClass->IsDropship) {
-			new AnimClass(AnimTypes[AnimTypeClass::From_Name("DROPLAND")], coord);
+			Spawn_Named_Anim("DROPLAND", coord);
 		} else if (LinkedTo->RTTI == RTTI_AIRCRAFT && ((AircraftClass*)LinkedTo)->Class->IsCarryall) {
-			new AnimClass(AnimTypes[AnimTypeClass::From_Name("CARYLAND")], coord);
+			Spawn_Named_Anim("CARYLAND", coord);
 		}
 
 		if (LinkedTo->Strength > 0) {
@@ -1503,7 +1504,7 @@ Point2D FlyLocomotionClass::Draw_Point(void)
 	}
 
 	if (!LinkedTo->TClass->IsDropship && !IsLanding && !IsTakingOff && LinkedTo->HeightAGL > landing_altitude) {
-		y = (std::sin((Frame % 20) * M_PI / 10)) * 1.5 + 0.5;
+		y = (Sim_Sin((Frame % 20) * M_PI / 10)) * 1.5 + 0.5;
 	}
 
 	return(Point2D(0, y));

@@ -62,6 +62,7 @@
 #include "weapon.h"
 
 #include "bench.hh"
+#include "typelookup.h"
 
 
 /***************************************************************************
@@ -182,8 +183,8 @@ void Debug_Key(unsigned input)
 
 			case KN_O:
 				{
-					AircraftTypeClass *airtype = AircraftTypes[AircraftTypeClass::From_Name("ORCA")];
-					AircraftClass * air = new AircraftClass(airtype, PlayerPtr);
+					AircraftTypeClass *airtype = Find_Type<AircraftTypeClass>(AircraftTypes, "ORCA");
+					AircraftClass * air = airtype != NULL ? new AircraftClass(airtype, PlayerPtr) : NULL;
 					if (air) {
 						air->Height = 0;
 						air->Unlimbo(coord, DIR_N);
@@ -193,8 +194,8 @@ void Debug_Key(unsigned input)
 
 			case KN_B:
 				{
-					AircraftTypeClass *airtype = AircraftTypes[AircraftTypeClass::From_Name("ORCA")];
-					AircraftClass * air = new AircraftClass(airtype, PlayerPtr);
+					AircraftTypeClass *airtype = Find_Type<AircraftTypeClass>(AircraftTypes, "ORCA");
+					AircraftClass * air = airtype != NULL ? new AircraftClass(airtype, PlayerPtr) : NULL;
 					if (air) {
 						air->Height = 0;
 						air->Unlimbo(coord, DIR_N);

@@ -31,6 +31,7 @@
 #include "savestream.h"
 
 #include "layer.hh"
+#include "simmath.h"
 
 #include <algorithm>
 
@@ -1124,7 +1125,7 @@ void JumpjetLocomotionClass::Movement_AI(void)
 		CurrentWobble = 0;
 	}
 
-	int desired_height = std::sin(CurrentWobble) * (LinkedTo->TClass->IsJumpjetNoWobbles ? 0 : LinkedTo->TClass->JumpjetDeviation) + FlightLevel;
+	int desired_height = Sim_Sin(CurrentWobble) * (LinkedTo->TClass->IsJumpjetNoWobbles ? 0 : LinkedTo->TClass->JumpjetDeviation) + FlightLevel;
 	int height = LinkedTo->Height;
 	int ground_height = Map.Get_Height_GL(LinkedTo->PositionCoord);
 

@@ -60,6 +60,7 @@
 
 #pragma once
 
+#include "simmath.h"
 #include "visualc.h"
 
 #include <cassert>
@@ -315,7 +316,7 @@ inline Vector3 Normalize(const Vector3 & vec)
  *========================================================================*/
 inline float Vector3::Length(void) const
 {
-	return((float)std::sqrt((double)Length2()));
+	return((float)Sim_Sqrt((double)Length2()));
 }
 
 /**************************************************************************

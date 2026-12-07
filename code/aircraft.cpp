@@ -134,6 +134,7 @@
 #include "tagtype.h"
 #include "team.h"
 #include "tracker.h"
+#include "typelookup.h"
 #include "unit.h"
 #include "_voxel.h"
 #include "unittype.h"
@@ -748,7 +749,7 @@ void AircraftClass::AI(void)
 
 	if (HealthRatio < Rule->ConditionRed && HeightAGL > 0) {
 		if (Percent_Chance(Strength != 0 ? Class->SmokeChanceRed : Class->SmokeChanceDead)) {
-			AnimTypeClass const * smoke = Class->IsSmokeAnimSet ? Class->SmokeAnim : AnimTypes[AnimTypeClass::From_Name("SGRYSMK1")];
+			AnimTypeClass const * smoke = Class->IsSmokeAnimSet ? Class->SmokeAnim : Find_Type<AnimTypeClass>(AnimTypes, "SGRYSMK1");
 			if (smoke != NULL) {
 				new AnimClass(smoke, PositionCoord);
 			}

@@ -241,6 +241,7 @@
 #include "weapon.h"
 
 #include "bench.hh"
+#include "simmath.h"
 #include "tube.hh"
 
 #include <algorithm>
@@ -2471,7 +2472,7 @@ bool TechnoClass::Is_Line_Below_Ground(Coord const & source, AbstractClass const
 
 	Matrix3D matrix;
 	matrix.Make_Identity();
-	matrix.Rotate_Z(-(float)std::atan2((double)(goal.Y - base.Y), (double)(goal.X - base.X)));
+	matrix.Rotate_Z(-(float)Sim_Atan2((double)(goal.Y - base.Y), (double)(goal.X - base.X)));
 	if (TClass->IsTurretEquipped) {
 		matrix.Translate_X(TClass->TurretOffset);
 	}
@@ -6147,7 +6148,7 @@ bool TechnoClass::Launch_Pitch(BulletClass const * bullet, int which, int max_sp
 			if (planar < 0.05) {
 				planar = 0.05;
 			}
-			double angle = std::atan2f((double)abs_z - y, planar);
+			double angle = Sim_Atan2f((double)abs_z - y, planar);
 			if (displacement.Z < 0) {
 				angle = -angle;
 			}
@@ -12804,8 +12805,8 @@ Coord TechnoClass::Predict_Target_Coord(void) const
 				if (weapon != NULL) {
 					int travel = (distance / (static_cast<int>(weapon->MaxSpeed) * 0.9) * speed);
 					double dir = unit->PrimaryFacing.Current().As_Radian();
-					coord.Y -= std::sin(dir) * travel;
-					coord.X += std::cos(dir) * travel;
+					coord.Y -= Sim_Sin(dir) * travel;
+					coord.X += Sim_Cos(dir) * travel;
 				}
 			}
 		}
