@@ -299,6 +299,22 @@ bool Click_Visible(Rml::Element * element, UIStepType const & step, long long no
 }
 
 
+// A waitfor or waitbutton argument is a target, then optionally a number of seconds. A button label may hold spaces, so a last
+// word of digits after at least one other word is the seconds.
+void Split_Seconds(std::string & target, int & seconds)
+{
+	std::size_t const space = target.find_last_of(' ');
+	if (space == std::string::npos || space + 1 >= target.size()) {
+		return;
+	}
+	std::string const last = target.substr(space + 1);
+	if (last.find_first_not_of("0123456789") == std::string::npos) {
+		seconds = std::atoi(last.c_str());
+		target.erase(space);
+	}
+}
+
+
 bool Step_Wait(Rml::Context *, UIStepType const & step, long long now)
 {
 	WaitUntil = now + std::atoi(step.Argument.c_str());
@@ -972,7 +988,7 @@ bool UIScript_Pending(void)
 /// <summary>
 /// Carries out the menu steps that are due. A step that opens a screen running its own loop
 /// returns only when that screen closes, and the steps after it run from that loop's ticks.
-/// Steps: wait (milliseconds), waitfor (an element id, then optionally the seconds to wait for it, 20 when not given), briefing (clicks the mission
+/// Steps: wait (milliseconds), waitfor (an element id, then optionally the seconds to wait for it, 20 when not given), waitbutton (a button's label, then optionally the seconds, as waitfor), briefing (clicks the mission
 /// briefing's More button until its Resume button shows, then Resume; waits up to 120 seconds, or the number it is given), click (an element
 /// id), pointer (an element id and two fractions of its box, where the mouse is pressed and released),
 /// set (a slider's id and the value to give it, separated by a space; a text box's id alone empties it),
@@ -1004,21 +1020,22 @@ void UIScript_Tick(Rml::Context * context)
 
 		UIStepType const step = Steps[Next];
 
-		if (step.Command == "waitfor") {
-			std::istringstream fields(step.Argument);
-			std::string id;
+		if (step.Command == "waitfor" || step.Command == "waitbutton") {
+			bool const button = step.Command == "waitbutton";
+			std::string target = step.Argument;
 			int seconds = 20;
-			fields >> id >> seconds;
+			Split_Seconds(target, seconds);
 			if (WaitForSince == 0) {
 				WaitForSince = now;
 			}
-			if (Find_Element(context, id) == nullptr) {
+			bool const present = button ? Find_Button(context, target) != nullptr : Find_Element(context, target) != nullptr;
+			if (!present) {
 				if (now - WaitForSince < seconds * 1000LL) {
 					return;
 				}
-				DebugString("UISCRIPT waitfor %s: not found after %d seconds\n", id.c_str(), seconds);
+				DebugString("UISCRIPT %s %s: not found after %d seconds\n", step.Command.c_str(), target.c_str(), seconds);
 			} else {
-				DebugString("UISCRIPT waitfor %s: found\n", id.c_str());
+				DebugString("UISCRIPT %s %s: found\n", step.Command.c_str(), target.c_str());
 			}
 			WaitForSince = 0;
 			Next++;

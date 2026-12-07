@@ -232,6 +232,9 @@ std::vector<ByteRange> const & Ignored_Of(ObjectClass const & object)
 	std::vector<ByteRange> & ignored = ranges[(int)object.RTTI];
 	// Render clears it and the logic sets it; the object pass draws every object whatever it holds.
 	ignored.push_back(Range_Of(object, object.IsToDisplay));
+	// The render scene's notes on the object (renderscene.h).
+	ignored.push_back(Range_Of(object, object.RenderItem));
+	ignored.push_back(Range_Of(object, object.IsRenderChanged));
 	if (object.Is_Techno()) {
 		// Counters and delays of the mission and weapon logic (MissionClass::AI, TechnoClass::AI, TechnoClass::Rearm_Delay
 		// and the target scans), which no draw reads.

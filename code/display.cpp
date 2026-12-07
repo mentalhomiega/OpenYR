@@ -138,6 +138,7 @@
 #include "palette.h"
 #include "planning.h"
 #include "queue.h"
+#include "renderscene.h"
 #include "replay.h"
 #include "rules.h"
 #include "saveload.h"
@@ -4034,6 +4035,7 @@ void DisplayClass::Update_Cell_Colors(void)
 		cptr->Recalc_Light();
 		cptr = Map.Iterate();
 	}
+	RenderScene_Cells_Relit();
 }
 
 

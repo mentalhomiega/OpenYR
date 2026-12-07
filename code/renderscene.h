@@ -12,9 +12,12 @@
 #include "coord.h"
 #include "point.h"
 
+#include "draw.hh"
+
 #include <cstddef>
 #include <vector>
 
+class AnimTypeClass;
 class ConvertClass;
 class ObjectClass;
 class TerrainTypeClass;
@@ -22,6 +25,10 @@ class TerrainTypeClass;
 // The render scene (docs/PERF_REWORKS.md, rework C, stage 2). The scene holds one render item for each game object
 // of a converted kind, with every value the draws of that kind read. The game fills the items at the end of each
 // game frame, and the draws of a converted kind read the item and the object's type, never the object.
+//
+// A fill leaves the item of an object alone unless the object says a value its draws read has changed
+// (ObjectClass::Render_Changed), or a value outside the objects has (RenderScene_Cells_Relit). A change that
+// reports neither leaves a stale item, which the render item check (rendercheck.h) finds.
 
 // What every render item holds.
 struct RenderItem
@@ -62,28 +69,75 @@ struct TerrainRenderItem : RenderItem
 	bool IsFogged = false;
 };
 
-// The items of one kind, in the order they were filled. An object keeps the place of its item in
-// ObjectClass::RenderItem.
+// What the draws of an animation read (AnimClass::Fill_Render).
+struct AnimRenderItem : RenderItem
+{
+	AnimTypeClass const * Class = NULL;
+
+	// Where the picture is centred and how high, with the place and height of the object the animation is
+	// attached to added.
+	Coord Place;
+	int Height = 0;
+	// The height above the ground, filled only for a bouncing animation.
+	int HeightAboveGround = 0;
+	// The pixels an attached effect moves the picture by.
+	Point2D DrawOffset;
+
+	// The stage of the animation, the game frames one stage lasts and the game frames played so far.
+	int Stage = 0;
+	int Rate = 0;
+	int Elapsed = 0;
+
+	ShapeFlags_Type ShapeFlags = SHAPE_NORMAL;
+	int ZAdjust = 0;
+	int TranslucencyLevel = 0;
+
+	// AnimClass::Draw_Converter and the light the picture is drawn at.
+	ConvertClass * Drawer = NULL;
+	int Brightness = 0;
+	unsigned char EmissiveStrength = 0;
+
+	// Waiting for its start delay to run out.
+	bool IsDelayed = false;
+	bool IsInLimbo = false;
+	// Invisible, a psychic warning the player may not see, or the animation of a building under the fog.
+	bool IsHidden = false;
+	// An animation that lifts the fog, on a cell under the player's fog.
+	bool IsHeldByFog = false;
+	bool IsUnderTemporal = false;
+	bool IsBouncing = false;
+	bool IsFalling = false;
+};
+
+// The items of one kind. An object keeps the place of its item in ObjectClass::RenderItem, and the item stays
+// there from one fill to the next until the object is forgotten.
 template <typename Item>
 class RenderItemList
 {
 	public:
-		void Clear(void) {Items.clear();}
-		std::size_t Count(void) const {return(Items.size());}
+		void Clear(void);
+		std::size_t Count(void) const {return(Items.size() - Free.size());}
 
-		// Adds the item of the object; the caller fills it.
+		// Adds an empty item for the object; the caller fills it.
 		Item & Add(ObjectClass & object);
 
-		// The item filled from the object, or NULL when the object has had no fill since the list was cleared.
+		// Gives up the object's item, if it has one, for another object to take.
+		void Forget(ObjectClass const & object);
+
+		// The item filled from the object, or NULL when the object has none.
+		Item * Find(ObjectClass const & object);
 		Item const * Find(ObjectClass const & object) const;
 
 	private:
 		std::vector<Item> Items;
+		// The places in Items that no object holds.
+		std::vector<int> Free;
 };
 
 struct RenderScene
 {
 	RenderItemList<TerrainRenderItem> Terrain;
+	RenderItemList<AnimRenderItem> Anim;
 };
 
 // True while the scene is filled: with [Video] RenderItems=yes or while the render item check is on, outside the
@@ -96,9 +150,18 @@ bool RenderScene_Draws_Items(void);
 // Fills the scene from the game objects. Call at the end of a game frame, after the frame's orders have run.
 void RenderScene_Fill(void);
 
-// Call before the game objects change outside RenderScene_Fill's game frame, as a load does, and when a game
-// frame starts: a draw that comes before the next fill then fills the scene first.
+// Call when a game frame starts: a draw that comes before the frame's fill then fills the scene first.
 void RenderScene_Invalidate(void);
+
+// Drops every item. Call when the game objects are replaced, as a new scenario and a load do.
+void RenderScene_Reset(void);
+
+// Call when an object is destroyed: its item is given up.
+void RenderScene_Forget(ObjectClass const & object);
+
+// Call when the light or the drawer of a map cell has changed: the next fill fills every item again, since
+// the items hold the light and the drawer of their object's cell.
+void RenderScene_Cells_Relit(void);
 
 // Call before a draw of the map view, outside the draw purity scope: fills the scene when it is not the one the
 // last game frame left.
@@ -108,5 +171,9 @@ void RenderScene_Prepare_Draw(void);
 // from the object.
 TerrainRenderItem const * RenderScene_Terrain(ObjectClass const & object);
 
-// Logs a RENDER_SCENE line: the fills made so far, the time they took and the terrain items of the last one.
+// The same for an animation.
+AnimRenderItem const * RenderScene_Anim(ObjectClass const & object);
+
+// Logs a RENDER_SCENE line: the fills made so far, the time they took, how many items they filled and how many
+// they left alone, and the items the scene holds.
 void RenderScene_Log(void);

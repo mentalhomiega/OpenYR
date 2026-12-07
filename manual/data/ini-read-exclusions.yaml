@@ -15,6 +15,12 @@ reader_exclusions:
     reason: The overlay pack fields are compressed scenario payloads, not authored scalar settings.
 
 site_exclusions:
+  - path: code/autotest.cpp
+    function: Usersettings_Step
+    keys: [ScrollRate]
+    classification: excluded
+    reason: The test step reads back the settings file it just saved to check where it landed; the key itself is catalogued from the options reader.
+
   - path: code/ui/screens/cncnetlobby/uicncnetlobbydlg.cpp
     function: UI_CnCNet_Lobby_Enabled
     keys: [NativeLobby]

@@ -38,6 +38,7 @@
 #include "blit.h"
 #include "bsurface.h"
 #include "convert.h"
+#include "emissive.h"
 #include "rendercheck.h"
 #include "shapeset.h"
 #include "truecolour.h"
@@ -84,7 +85,7 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 	assert(shapenum != -1);
 
 	if (RenderCheck_Capturing) {
-		RenderCheck_Capture({&surface, &convert, shapefile, shapenum, point, window, flags, remap, height_offset, zgrad, intensity, z_shapefile, z_shapenum, z_off});
+		RenderCheck_Capture({&surface, &convert, shapefile, shapenum, point, window, flags, remap, height_offset, zgrad, intensity, z_shapefile, z_shapenum, z_off, Emissive_Draw_Strength, false});
 		return;
 	}
 
