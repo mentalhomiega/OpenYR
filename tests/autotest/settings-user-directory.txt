@@ -1,0 +1,7 @@
+; Saved settings belong in the player's own directory, where the game reads them, and not in the working folder.
+; Sets a user directory, changes the scroll rate, saves the settings and checks the file landed there and reads back.
+; Expects "in user directory 1, reads back 1, temporary left 0, working copy untouched 1".
+; Run from the repository root:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/settings-user-directory.txt -Seconds 60 -Filter "AUTOTEST|Exception|Could not replace"
+30 usersettings userdir-autotest
+60 quit

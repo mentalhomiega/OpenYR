@@ -13,10 +13,14 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include "bitfont.h"
+#include "glyphfallback.h"
+#include "glyphtruetype.h"
 
 namespace {
 
@@ -120,6 +124,109 @@ bool Glyph_Runs_Match(void)
 	return(true);
 }
 
+
+
+// A source that has glyphs for a set of characters, each 6 wide and as tall as the cell with every row 0xFC, and counts its calls.
+class TableSource : public GlyphSource
+{
+	public:
+		explicit TableSource(std::vector<char32_t> codes, int * calls) : Codes(std::move(codes)), Calls(calls) {}
+
+		virtual bool Render(char32_t code, int height, FallbackGlyph & glyph) override
+		{
+			(*Calls)++;
+			for (char32_t known : Codes) {
+				if (known == code) {
+					glyph.Stride = 1;
+					glyph.Bytes.assign(1 + height, 0xFC);
+					glyph.Bytes[0] = 6;
+					return(true);
+				}
+			}
+			return(false);
+		}
+
+	private:
+		std::vector<char32_t> Codes;
+		int * Calls;
+};
+
+
+// A face's glyph drawn at a cell height: sized as the cell, the width byte first, and with ink inside it.
+bool Face_Glyph_Is_Sound(char const * file, char32_t code, bool show)
+{
+	std::string const path = System_Font_File_Path(file);
+	if (path.empty()) {
+		std::printf("%-76s skipped, %s is not installed\n", "a system face draws a glyph at the cell height", file);
+		return(true);
+	}
+
+	TrueTypeGlyphSource source({{path, 0}});
+	FallbackGlyph glyph;
+	int const height = 16;
+	if (!source.Render(code, height, glyph)) {
+		return(false);
+	}
+	int const width = glyph.Bytes[0];
+	if (width < 4 || glyph.Stride != (width + 7) / 8 || glyph.Bytes.size() != 1 + (std::size_t)glyph.Stride * height) {
+		return(false);
+	}
+	int ink = 0;
+	for (int row = 0; row < height; row++) {
+		for (int column = 0; column < width; column++) {
+			bool const set = (glyph.Bytes[1 + row * glyph.Stride + (column >> 3)] & (0x80 >> (column & 7))) != 0;
+			ink += set ? 1 : 0;
+			if (show) {
+				std::printf("%c", set ? '#' : '.');
+			}
+		}
+		if (show) {
+			std::printf("\n");
+		}
+	}
+	return(ink > 10 && ink < width * height * 3 / 4);
+}
+
+
+void Test_Fallback(void)
+{
+	std::vector<unsigned char> image = Build({'A', '?'});
+	std::shared_ptr<BitFontData const> font = BitFontData::Parse(image.data(), image.size());
+	int calls = 0;
+	GlyphFallbackClass fallback(3, std::make_unique<TableSource>(std::vector<char32_t>{0x4E2D, 0x0416, 'A'}, &calls));
+
+	ResolvedGlyph own = Resolve_Glyph(*font, &fallback, 'A');
+	Check(own.Origin == GlyphOrigin::Original && own.Bytes == font->Glyph('A') && calls == 0, "a character the font has keeps its glyph and asks nothing of the fallback");
+
+	ResolvedGlyph han = Resolve_Glyph(*font, &fallback, 0x4E2D);
+	Check(han.Origin == GlyphOrigin::Fallback && han.Bytes != nullptr && han.Bytes[0] == 6 && han.Stride == 1, "a character the font lacks is drawn from the fallback");
+
+	Resolve_Glyph(*font, &fallback, 0x4E2D);
+	ResolvedGlyph again = Resolve_Glyph(*font, &fallback, 0x4E2D);
+	Check(again.Bytes == han.Bytes && calls == 1, "a fallback glyph is drawn once and keeps its address");
+
+	ResolvedGlyph none = Resolve_Glyph(*font, &fallback, 0x0E01);
+	Check(none.Origin == GlyphOrigin::Question && none.Bytes == font->Glyph('?'), "a character nothing has takes the font's question mark");
+
+	Resolve_Glyph(*font, &fallback, 0x0E01);
+	Check(calls == 2, "a character the fallback lacks is not asked for again");
+	Check(fallback.Cached_Count() == 1, "only the glyphs that exist count as cached");
+
+	ResolvedGlyph off = Resolve_Glyph(*font, nullptr, 0x4E2D);
+	Check(off.Origin == GlyphOrigin::Question, "without a fallback a missing character is a question mark, as before");
+
+	std::vector<unsigned char> bare = Build({'A'});
+	std::shared_ptr<BitFontData const> noquestion = BitFontData::Parse(bare.data(), bare.size());
+	Check(Resolve_Glyph(*noquestion, nullptr, 0x4E2D).Origin == GlyphOrigin::None, "a font with no question mark draws nothing for a missing character");
+
+	Check(Face_Glyph_Is_Sound("arial.ttf", 0x0416, false), "arial.ttf draws a Cyrillic letter at the cell height");
+	Check(Face_Glyph_Is_Sound("msyh.ttc", 0x4E2D, true), "msyh.ttc draws a Han character at the cell height");
+
+	TrueTypeGlyphSource nothing({});
+	FallbackGlyph glyph;
+	Check(!nothing.Render(0x4E2D, 16, glyph), "a source with no faces has no glyph");
+}
+
 }
 
 
@@ -160,6 +267,8 @@ int main()
 	std::memcpy(&overrun[28 + 'Z' * 2], &bad, 2);
 	std::shared_ptr<BitFontData const> guarded = BitFontData::Parse(overrun.data(), overrun.size());
 	Check(guarded != nullptr && guarded->Glyph('Z') == nullptr, "a table entry past the last glyph reads as missing");
+
+	Test_Fallback();
 
 	std::printf("%s\n", Failures == 0 ? "All checks passed." : "Some checks FAILED.");
 	return(Failures == 0 ? 0 : 1);

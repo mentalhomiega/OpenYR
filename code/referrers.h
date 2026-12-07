@@ -19,11 +19,28 @@ class AbstractClass;
  * member their Detach clears. They are derived state. Nothing saves them, the sync
  * hash leaves them out, and Rebuild_Referrers makes them again from the objects.
  *
- * The lists are kept only while AreReferrersKept is set, which the detach check does
- * (OPENYR_DETACH_CHECK, or the autotest step detachlists). The removal broadcast does
- * not read them yet; the check compares them with what the broadcast changes.
+ * The removal broadcast for an object visits the listed holders in place of every unit,
+ * soldier, aircraft, building, bullet and animation (Detach_This_From_All). The walk
+ * over all of them stays as a fallback: OPENYR_REFERRER_WALK=1 uses it and keeps no
+ * lists, OPENYR_REFERRER_WALK=2 uses it and keeps the lists all the same, to time what
+ * keeping them costs. The detach check (OPENYR_DETACH_CHECK, or the autotest step
+ * detachlists on) walks too, and compares what the walk changes with the lists.
  */
 extern bool AreReferrersKept;
+
+// True when the removal broadcast may visit the listed holders in place of all of them: the lists are kept and
+// whole, and no switch asks for the walk.
+bool Referrers_Drive_Removals(void);
+
+// With OPENYR_REFERRER_TIME=1, the calls that kept the lists (a changed store, or an object forgotten) and the time
+// they took, clock reads included. Returns false when the switch is off.
+bool Referrer_Keeping_Cost(long long & calls, double & milliseconds);
+
+// A load stores pointers without Set_Ref. From this call until Rebuild_Referrers the lists are not whole.
+void Referrers_Are_Loading(void);
+
+// Every holder is gone, after a scenario was cleared: empties the lists, which are whole again.
+void Referrers_Cleared(void);
 
 // One holder in an object's list, with the number of its members that point at the object.
 struct ReferrerEntry

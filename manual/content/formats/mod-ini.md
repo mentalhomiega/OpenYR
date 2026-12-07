@@ -94,6 +94,13 @@ While a mod is active, the game mounts the patch and expansion archives ahead of
 OriginalGameFont=no
 ```
 
+`[Display]` `GlyphFallback` forces the player's [Glyph fallback](/keys/glyphfallback/) setting on or off for every player while the mod is active. `yes` draws a character the game font lacks from an installed system font; `no` draws it as a question mark. The page of the player's setting then has no say, and the choice applies from the next start. A mod leaves the key out to let each player decide. Where two mods write the key the later mod's value is used.
+
+```ini title="mod.ini"
+[Display]
+GlyphFallback=yes
+```
+
 ## How overlays are read
 
 An overlay is read into the same database as the file it changes. A key it writes replaces the earlier value, a section or key it adds is added, and everything else keeps its earlier value. [INI syntax](/formats/ini-syntax/#repeats-and-later-files) covers how a replaced key moves within its section, which matters for type lists.
@@ -131,5 +138,7 @@ CustomMapModes=Standard,No Bases
 | `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room |
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 | `LegacyMapCode` | `yes` (the default) lets a mode whose own map code file is missing use the file its section's `CustomIniPath` names, when the `INI/Map Code` folder holds it. `no` leaves such a mode unavailable. |
+| `CoopEnemiesAllied` | `yes` (the default) puts the computer seats a co-op or challenge map fixes on one team, allied with each other. `no` leaves each of them on its own. |
+| `TidyMapNames` | `yes` (the default) passes over a map name that is a placeholder (`No Name`, `<none>`), gives the words of a name written in one case, or made from a file name, capitals, and lists the maps by those names. `no` shows the names as the map list and the maps give them. |
 
 The skirmish lobby and the room of the built-in CnCNet lobby then show a game mode list and the declared options in place of their own switches and sliders, and list only the maps the chosen mode offers. In a room the host chooses and every other player sees the choice, and a player whose files differ from the host's cannot get ready. When several mods name `Maps`, the last one is used. A game in which no mod names `Maps` keeps the lobby as it was. How the game reads the declarations and applies them to a match is described in `docs/LOBBY_MODES.md` in the source tree.

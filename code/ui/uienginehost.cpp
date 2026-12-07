@@ -21,6 +21,7 @@
 #include "dbgprint.h"
 #include "gamedlg.h"
 #include "globals.h"
+#include "glyphtruetype.h"
 #include "goptions.h"
 #include "houstype.h"
 #include "init.h"
@@ -229,18 +230,7 @@ class UIEngineHostClass : public UIShellHostClass
 
 		virtual std::string System_Font_Path(char const * face) const override
 		{
-			char directory[MAX_PATH];
-			unsigned int length = GetWindowsDirectoryA(directory, MAX_PATH);
-			if (length == 0 || length >= MAX_PATH) {
-				return(std::string());
-			}
-
-			std::string path = std::string(directory) + "\\Fonts\\" + face;
-			if (GetFileAttributesA(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
-				return(std::string());
-			}
-
-			return(path);
+			return(System_Font_File_Path(face));
 		}
 
 		// Looked up per screen, since a saved game mounts archives before the side list exists.

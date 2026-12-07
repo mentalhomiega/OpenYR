@@ -10,6 +10,7 @@
 #pragma once
 
 #include "font.h"
+#include "glyphfallback.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -28,6 +29,7 @@ class BitFontData
 
 		int Height(void) const {return(FontHeight);}
 		int Max_Width(void) const {return(FontWidth);}
+		int Row_Stride(void) const {return(Stride);}
 		unsigned char const * Glyph(char32_t code) const;
 
 		// The glyph's picture, a byte for each pixel (255 where it is set) in Height() rows of columns pixels. A character
@@ -80,7 +82,8 @@ inline void For_Each_Glyph_Run(unsigned char const * bits, int first, int last, 
 class BitFontClass : public FontClass
 {
 	public:
-		explicit BitFontClass(std::shared_ptr<BitFontData const> data);
+		// fallback, when there is one, draws the characters the font lacks (see Resolve_Glyph); fonts share one so that a glyph is made once.
+		explicit BitFontClass(std::shared_ptr<BitFontData const> data, std::shared_ptr<GlyphFallbackClass> fallback = nullptr);
 		virtual ~BitFontClass(void) override {}
 
 		virtual int Char_Pixel_Width(char32_t code) const override;
@@ -94,12 +97,15 @@ class BitFontClass : public FontClass
 
 		std::shared_ptr<BitFontData const> const & Font_Data(void) const {return(Data);}
 		int X_Spacing(void) const {return(XSpacing);}
+		// Where the glyph drawn for a character comes from, for the tests.
+		GlyphOrigin Glyph_Origin(char32_t code) const;
 
 	private:
-		unsigned char const * Glyph_Or_Question(char32_t code) const;
-		void Draw_Glyph(unsigned char const * glyph, void * buffer, Surface & surface, Rect const & cliprect, int x, int y, int pixel) const;
+		ResolvedGlyph Resolve(char32_t code) const;
+		void Draw_Glyph(ResolvedGlyph const & glyph, void * buffer, Surface & surface, Rect const & cliprect, int x, int y, int pixel) const;
 
 		std::shared_ptr<BitFontData const> Data;
+		std::shared_ptr<GlyphFallbackClass> Fallback;
 		int XSpacing = 1;
 		int YSpacing = 0;
 };

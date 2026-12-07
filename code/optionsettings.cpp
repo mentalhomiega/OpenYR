@@ -179,6 +179,10 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::GpuKeptDraws, .Default = true,
 	},
 	{
+		.Section = "Video", .Key = "RenderItems",
+		.Flag = &OptionsClass::RenderItems, .Default = true,
+	},
+	{
 		.Section = "Video", .Key = "SteadyVoxelPlacement",
 		.Flag = &OptionsClass::SteadyVoxelPlacement, .Default = true,
 		.Page = GRAPHICS, .Group = VOXEL_DRAWING, .Label = "Steady vehicle placement",
@@ -255,6 +259,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::OriginalGameFont, .Default = true,
 		.Page = GRAPHICS, .Group = "Interface", .Label = "Original game font",
 		.Tip = "Draws the game's text with the font Yuri's Revenge ships, even when a mod ships a font of its own. Turn it off for a mod whose font has letters the original lacks, such as a translation. A mod can force it on or off for every player.",
+		.NeedsRestart = true, .BeforeRenderer = true,
+	},
+	{
+		.Section = "Options", .Key = "GlyphFallback",
+		.Flag = &OptionsClass::GlyphFallback, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Glyph fallback",
+		.Tip = "Draws characters the game font lacks, such as Chinese, Japanese, Korean, Cyrillic and Greek letters, from a font installed on this computer instead of as question marks. Characters the game font has keep their original shape. A mod can force it on or off for every player.",
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{

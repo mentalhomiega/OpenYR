@@ -1032,9 +1032,10 @@ bool Is_Withheld_Superweapon_Building(BuildingTypeClass const * type)
 
 /// <summary>
 /// Whether the house owns an object that keeps it in a short game: one whose type sets
-/// KeepAlive=yes, or by default a building that is not Insignificant (Ares).
+/// KeepAlive=yes, or by default a building that is not Insignificant (Ares). With explicit_only,
+/// only an object whose type sets KeepAlive=yes counts.
 /// </summary>
-bool HouseClass::Has_Keep_Alive(void) const
+bool HouseClass::Has_Keep_Alive(bool explicit_only) const
 {
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
@@ -1042,7 +1043,7 @@ bool HouseClass::Has_Keep_Alive(void) const
 			continue;
 		}
 		signed char const keep = techno->TClass->KeepAlive;
-		if (keep > 0 || (keep < 0 && techno->RTTI == RTTI_BUILDING && !techno->TClass->IsInsignificant)) {
+		if (keep > 0 || (!explicit_only && keep < 0 && techno->RTTI == RTTI_BUILDING && !techno->TClass->IsInsignificant)) {
 			return(true);
 		}
 	}
@@ -1933,7 +1934,10 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 				defeated = true;
 			}
 		} else {
-			defeated = Owns_Nothing_Active();
+			// Mental Omega under Ares: an object whose type says KeepAlive=yes keeps its owner in the game even when
+			// it is Insignificant and nothing else is left. The co-operative maps hand each seat a flag building so
+			// that it survives the frames before its own objects arrive.
+			defeated = Owns_Nothing_Active() && !Has_Keep_Alive(true);
 		}
 
 		if (defeated) {

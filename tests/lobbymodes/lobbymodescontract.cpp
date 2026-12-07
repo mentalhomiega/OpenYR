@@ -10,6 +10,7 @@
 // Pins how a mod's lobby declarations are read, resolved into launch keys and overlays, and merged into a map,
 // from declaration text written for this test. No game data is read.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -269,6 +270,39 @@ void Check_Missing_Map_Code(void)
 }
 
 
+void Check_Missing_Map_Files(void)
+{
+	// Only alpha.map is on hand: the Co-Op mode's one map is missing, and Defend/Survival keeps alpha.
+	LobbyDeclarationsClass lobby = Gedo_Declarations(true);
+	lobby.Check_Map_Files([](std::string const & file) { return(file == "alpha.map"); });
+	Check(lobby.Maps[0].Missing && !lobby.Maps[1].Missing, "only the map without a file is marked");
+	int const coop = lobby.Find_Mode("Co-Op MO2Easy");
+	Check(!lobby.Mode_Is_Playable(coop) && lobby.Modes[coop].Problem.find("maps") != std::string::npos,
+		"a mode whose maps are all missing cannot be played, and says so");
+	Check(lobby.Mode_Is_Playable(lobby.Find_Mode("Defend/Survival")) && lobby.Mode_Is_Playable(lobby.Find_Mode("Standard")),
+		"a mode with a map on hand, or one no map names, stays playable");
+	Check(lobby.Modes[lobby.Find_Mode("Defend/Survival")].FellBack, "the mode that used CustomIniPath says so");
+
+	std::vector<std::string> const lines = lobby.Availability_Lines(false);
+	Check(lines.size() == 2, "one line for the disabled mode and one for the missing map");
+	Check(lines.size() == 2 && lines[0].find("Co-Op MO2Easy is disabled") != std::string::npos, "the mode line says disabled");
+	Check(lines.size() == 2 && lines[1].find("a1-dead gardens.map is hidden") != std::string::npos, "the map line names the file");
+	Check(lobby.Availability_Lines(true)[0].find("is hidden") != std::string::npos, "a hiding mod's mode line says hidden");
+
+	lobby.Drop_Unplayable_Modes();
+	Check(lobby.Find_Mode("Co-Op MO2Easy") < 0 && lobby.Find_Mode("Standard") >= 0, "hiding removes only the unplayable modes");
+
+	LobbyDeclarationsClass strict = Gedo_Declarations(false);
+	strict.Check_Map_Files([](std::string const &) { return(true); });
+	Check(strict.Availability_Lines(false).size() == 2, "a mode missing its map code file is listed in the log with its file");
+
+	LobbyChoiceType choice;
+	choice.Mode = "Standard";
+	Check(lobby.Overlays(choice, "alpha.map").size() == lobby.Overlays(choice, "alpha.map", false).size() + 1,
+		"GlobalCode.ini can be left out of the required files");
+}
+
+
 void Check_Network_Line(void)
 {
 	LobbyDeclarationsClass const lobby = Client_Declarations();
@@ -300,6 +334,70 @@ void Check_Map_Names(void)
 	Check(Lobby_Map_Name("Allied 01: Dead Gardens", "Dead Gardens", "a.map") == "Allied 01: Dead Gardens", "the declaration wins over the map's own name");
 	Check(Lobby_Map_Name("", "\xE9\x9A\x8F\xE6\x9C\xBA", "Alaman.map") == "Alaman", "a name the font cannot draw gives way to the file name");
 	Check(Lobby_Map_Name("", "", "MapsMO/Standard/BloodFeudTwo.map") == "Blood Feud Two", "the file name is read as words");
+	Check(Lobby_Map_Name("", "No Name", "MapsMO/a_hill_to_die_on.map") == "A Hill To Die On", "a placeholder name gives way to a cleaned file name");
+	Check(Lobby_Map_Name("", "<none>", "Moon_Walk.map") == "Moon Walk", "<none> is a placeholder");
+	Check(Lobby_Map_Name("(4) DEAD GARDENS", "", "a.map") == "Dead Gardens", "a name in capitals gets capitals on its words only");
+	Check(Lobby_Map_Name("(4) a little moonwalk", "", "a.map") == "A Little Moonwalk", "a name in lower case gets capitals on its words");
+	Check(Lobby_Map_Name("(2) A little Moonwalk", "", "a.map") == "A little Moonwalk", "a name with mixed case is a person's and stays");
+	Check(Lobby_Map_Name("", "USA", "a.map") == "USA", "a short name in capitals stays");
+	Check(Lobby_Map_Name("", "No Name", "BloodFeudTwo.map", false) == "No Name", "TidyMapNames=no keeps the map's own name");
+	Check(Lobby_Map_Name("", "", "a_hill.map", false) == "a hill", "TidyMapNames=no keeps the file name as words");
+}
+
+
+// A co-op and a challenge mode, and a map that fixes the computer seats, as the CnCNet client's files write them.
+void Check_Co_Op_Layout()
+{
+	LobbyIniClass maps;
+	maps.Parse(
+		"[GameModes]\n"
+		"0=Open\n"
+		"1=Co-Op Hard\n"
+		"2=Challenge Easy\n"
+		"3=Locked\n"
+		"[Co-Op Hard]\n"
+		"CoopDifficultyLevel=0\n"
+		"HumanPlayersOnly=true\n"
+		"MultiplayerOnly=true\n"
+		"[Challenge Easy]\n"
+		"CoopDifficultyLevel=2\n"
+		"[Locked]\n"
+		"ForceNoTeams=true\n"
+		"ForceRandomStartLocations=yes\n"
+		"[MultiMaps]\n"
+		"0=Maps\\Coop\\duo\n"
+		"1=Maps\\Std\\plain\n"
+		"[Maps\\Coop\\duo]\n"
+		"GameModes=Co-Op Hard,Challenge Easy\n"
+		"IsCoopMission=true\n"
+		"DisallowedPlayerSides=1,2,3\n"
+		"DisallowedPlayerColors=0,1,3\n"
+		"EnemyHouse0=4,1,2 ; Confederation, Red\n"
+		"EnemyHouse1=4,7,3\n"
+		"EnemyHouse3=9,9,9\n"
+		"[Maps\\Std\\plain]\n"
+		"GameModes=Open,Locked\n");
+	LobbyDeclarationsClass lobby;
+	lobby.Read(maps, LobbyIniClass(), "SkirmishLobby");
+
+	LobbyLayoutType const hard = lobby.Layout(lobby.Find_Mode("Co-Op Hard"), "duo.map");
+	Check(hard.Coop && hard.HumansOnly && hard.Difficulty == 0, "a co-op map in a co-op mode fixes the seats and takes its difficulty");
+	Check(hard.Enemies.size() == 2 && hard.Enemies[0].Side == 4 && hard.Enemies[0].Color == 1 && hard.Enemies[0].Start == 2
+		&& hard.Enemies[1].Color == 7 && hard.Enemies[1].Start == 3, "the computer seats are the map's EnemyHouse entries, ending at the first gap");
+	Check(hard.Side_Allowed(0) && !hard.Side_Allowed(2) && hard.Side_Allowed(4) && !hard.Side_Allowed(-1), "barred countries are refused, and random with them");
+	Check(hard.Color_Allowed(2) && !hard.Color_Allowed(1), "barred colors are refused");
+	Check(hard.Start_Reserved(2) && hard.Start_Reserved(3) && !hard.Start_Reserved(0), "a computer seat reserves its start");
+	Check(lobby.Layout(lobby.Find_Mode("Challenge Easy"), "duo.map").Difficulty == 2, "another mode sets another difficulty");
+	Check(!lobby.Layout(lobby.Find_Mode("Open"), "duo.map").Coop, "a map in a mode that does not list it fixes no seats");
+	Check(!lobby.Layout(lobby.Find_Mode("Open"), "plain.map").Coop && !lobby.Layout(lobby.Find_Mode("Open"), "plain.map").NoTeams,
+		"an ordinary map fixes none");
+
+	LobbyLayoutType const locked = lobby.Layout(lobby.Find_Mode("Locked"), "plain.map");
+	Check(!locked.Coop && locked.NoTeams && locked.RandomStarts, "a mode's team and start locks hold on an ordinary map");
+	Check(locked.Side_Allowed(-1) && locked.Side_Allowed(3), "an ordinary map bars nothing");
+	Check(hard.EnemiesAllied, "the computer seats are allies unless the mod says otherwise");
+	lobby.CoopEnemiesAllied = false;
+	Check(!lobby.Layout(lobby.Find_Mode("Co-Op Hard"), "duo.map").EnemiesAllied, "the mod's CoopEnemiesAllied key turns that off");
 }
 
 
@@ -469,9 +567,11 @@ int main(void)
 
 	Check_Mode_List_From_Client_Data();
 	Check_Missing_Map_Code();
+	Check_Missing_Map_Files();
 	Check_Map_Named_Modes();
 	Check_Network_Line();
 	Check_Map_Names();
+	Check_Co_Op_Layout();
 
 	std::printf("%s\n", Failures == 0 ? "all checks passed" : "CHECKS FAILED");
 	return(Failures == 0 ? 0 : 1);

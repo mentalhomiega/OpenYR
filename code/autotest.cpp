@@ -51,7 +51,10 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
+#include "_font.h"
+#include "bitfont.h"
 #include "building.h"
+#include "utf8.h"
 #include "factory.h"
 #include "ccfile.h"
 #include "ccini.h"
@@ -59,6 +62,8 @@
 #include "diskfile.h"
 #include "autosave.h"
 #include "drawpure.h"
+#include "rendercheck.h"
+#include "renderscene.h"
 #include "lcwstraw.h"
 #include "xstraw.h"
 #include "builtype.h"
@@ -151,6 +156,8 @@
 #include "video.h"
 #include "bgfxbackend.h"
 #include "gamedirs.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "loaddlg.h"
 #include "hexformat.h"
 #include "littleendian.h"
@@ -3687,6 +3694,7 @@ static void Crush_Check_Step(StepType const & step)
 //   gpureplay records each object pass of the map view and logs how far a replay of the record is from it.
 //   gpucheck draws each object pass of the map view on the GPU too and logs how far it is from the map view.
 //   drawkeycheck compares each object's draw in a recorded pass with its draw in the pass before; switching it off logs the counts.
+//   renderitemcheck draws each object of a converted kind from the object and from its render item with nothing drawn, and compares the two; switching it off logs how many differed.
 //   drawprobe counts the call stacks that lock the map view in its foreground pass; switching it off logs them.
 static void Draw_Check_Step(StepType const & step, void (*setter)(bool))
 {
@@ -6740,6 +6748,51 @@ static void Longsave_Step(StepType const & step)
 	SaveListProbe().List();
 	DebugString("AUTOTEST   longsave: saves present %d\n", LoadOptionsClass().Files_Present() ? 1 : 0);
 	DeleteFileA(copy.c_str());
+}
+
+
+// usersettings <directory>: sets that directory as the player's own, changes the scroll rate and saves the settings as
+// the options menu does, then logs whether the file landed there, reads back as written, and left the working
+// folder's copy alone. The directory, the scroll rate and the working folder's file are put back afterwards.
+static void Usersettings_Step(StepType const & step)
+{
+	std::string const directory = Word(step.Words, 2);
+	std::string const previous = User_Directory();
+	int const rate = Options.ScrollRate;
+	int const wanted = rate + 1;
+	char const * const name = DeploymentConfig.SettingsFile.c_str();
+
+	WIN32_FILE_ATTRIBUTE_DATA before = {};
+	bool const had_working_copy = GetFileAttributesExA(name, GetFileExInfoStandard, &before) != FALSE;
+
+	CreateDirectoryA(directory.c_str(), NULL);
+	Set_User_Directory(directory.c_str());
+	std::string const target = User_Directory() + name;
+	DeleteFileA(target.c_str());
+
+	Options.ScrollRate = wanted;
+	Options.Save_Settings();
+
+	CCINIClass readback;
+	{
+		RawFileClass file(target.c_str());
+		if (file.Is_Available()) {
+			readback.Load(file, false);
+		}
+	}
+	bool const landed = GetFileAttributesA(target.c_str()) != INVALID_FILE_ATTRIBUTES;
+	bool const leftover = GetFileAttributesA((target + ".tmp").c_str()) != INVALID_FILE_ATTRIBUTES;
+	WIN32_FILE_ATTRIBUTE_DATA after = {};
+	bool const has_working_copy = GetFileAttributesExA(name, GetFileExInfoStandard, &after) != FALSE;
+	bool const working_untouched = had_working_copy == has_working_copy
+		&& (!has_working_copy || CompareFileTime(&before.ftLastWriteTime, &after.ftLastWriteTime) == 0);
+	DebugString("AUTOTEST   usersettings: in user directory %d, reads back %d, temporary left %d, working copy untouched %d\n",
+		landed ? 1 : 0, readback.Get_Int("Options", "ScrollRate", -1) == wanted ? 1 : 0, leftover ? 1 : 0, working_untouched ? 1 : 0);
+
+	DeleteFileA(target.c_str());
+	RemoveDirectoryA(directory.c_str());
+	Set_User_Directory(previous.c_str());
+	Options.ScrollRate = rate;
 }
 
 
@@ -10021,6 +10074,25 @@ static void Missiontext_Step(StepType const & step)
 }
 
 
+// glyphs <text>: logs, for each character of the text, where the game font's glyph for it comes from (original, fallback or
+// question) and the width it takes, then shows the text in the message list as a mission's text action does. The text is UTF-8.
+static void Glyphs_Step(StepType const & step)
+{
+	BitFontClass const * font = dynamic_cast<BitFontClass const *>(Font6Ptr);
+	if (font == NULL) {
+		DebugString("AUTOTEST glyphs: the game font is not a bitmap font\n");
+		return;
+	}
+
+	char const * text = step.Argument.c_str();
+	while (*text != '\0') {
+		char32_t const code = UTF8::Decode(text);
+		DebugString("AUTOTEST glyphs U+%04X %s width %d\n", (unsigned)code, Glyph_Origin_Name(font->Glyph_Origin(code)), font->Char_Pixel_Width(code));
+	}
+	Post_Player_Message(step.Argument.c_str(), TICKS_PER_SECOND * 10);
+}
+
+
 // showfps <0|1>: sets the ShowFPS option, which draws the render and game rates at the top left.
 static void Showfps_Step(StepType const & step)
 {
@@ -10570,6 +10642,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"drawpurecheck", Drawpurecheck_Step},
+		{"renderitemcheck", [](StepType const & step) {Draw_Check_Step(step, RenderCheck_Set);}},
+		{"renderscene", [](StepType const &) {RenderScene_Log();}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
@@ -10874,6 +10948,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"elite", Elite_Step},
 		{"load", Load_Step},
 		{"longsave", Longsave_Step},
+		{"usersettings", Usersettings_Step},
 		{"loadgems", Loadgems_Step},
 		{"canrepair", Canrepair_Step},
 		{"candemolish", Candemolish_Step},
@@ -11061,6 +11136,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perfwindow", Perfwindow_Step},
 		{"gamespeed", Gamespeed_Step},
 		{"missiontext", Missiontext_Step},
+		{"glyphs", Glyphs_Step},
 		{"showfps", Showfps_Step},
 		{"fpslayout", Fpslayout_Step},
 		{"fpscolumn", Fpscolumn_Step},
@@ -11275,7 +11351,7 @@ static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
-		"binding", "scheme", "missiontext"};
+		"binding", "scheme", "missiontext", "glyphs"};
 	return(names.contains(command));
 }
 

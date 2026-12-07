@@ -3244,6 +3244,19 @@ launch_options:
   _provenance:
     source: code/init.cpp
     guard: null
+- id: launch:draw-pure-check
+  route_id: draw-pure-check
+  kind: launch
+  title: Draw purity check
+  description: Compares the saved game state and each object's sync checksum before and after every map
+    draw (every second draw with 2, and so on) and logs what a draw changed. Each checked draw saves the
+    state twice, so the game plays much slower. docs/AUTOTEST.md describes the output.
+  audience: developer
+  availability: *id001
+  syntax: -DRAWPURECHECK=<interval>
+  _provenance:
+    source: code/init.cpp
+    guard: null
 - id: launch:autotest
   route_id: autotest
   kind: launch

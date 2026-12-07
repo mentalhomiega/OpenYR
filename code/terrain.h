@@ -36,6 +36,8 @@
 #include "stage.h"
 #include "terrtype.h"
 
+struct TerrainRenderItem;
+
 
 /****************************************************************************
 **	Each type of terrain has certain pieces of static information associated
@@ -95,6 +97,15 @@ class TerrainClass : public ObjectClass, public StageClass
 		virtual void Editor_Draw_It(Point2D const & point, Rect const & cliprect) const override;
 		virtual bool Mark(MarkType mark=MARK_CHANGE) override;
 		virtual Rect Get_Render_Rect(void) override;
+
+		/*
+		**	The draws from a render item (renderscene.h). They are static so that they read
+		**	the item and its type, never a terrain object.
+		*/
+		void Fill_Render(TerrainRenderItem & item) const;
+		static bool Render_Item(TerrainRenderItem const & item, Rect & cliprect, bool forced);
+		static void Draw_Item(TerrainRenderItem const & item, Point2D const & point, Rect const & cliprect);
+		static Rect Item_Render_Rect(TerrainRenderItem const & item);
 
 		/*
 		**	Combat related.

@@ -73,6 +73,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Display", "OriginalGameFont")) {
 		OriginalGameFont = ini.Get_Bool("Display", "OriginalGameFont", true);
 	}
+	if (ini.Is_Present("Display", "GlyphFallback")) {
+		GlyphFallback = ini.Get_Bool("Display", "GlyphFallback", true);
+	}
 }
 
 

@@ -12,11 +12,17 @@
 #include "lanlobbymode.h"
 
 #include <algorithm>
+#include <cstdio>
 
 #include "dbgprint.h"
+#include "diff.hh"
+#include "houstype.h"
+#include "lobbycolor.h"
 #include "modlobby.h"
+#include "mplayer.h"
 #include "netdlg2.h"
 #include "netshare.h"
+#include "playercolor.h"
 #include "session.h"
 #include "spawner.h"
 
@@ -60,6 +66,60 @@ void Lan_Lobby_Settle_Host(void)
 	if (lobby.Modes[mode].HumanPlayersOnly) {
 		Session.Options.AIPlayers = 0;
 	}
+}
+
+
+LobbyLayoutType Lan_Lobby_Layout(bool host)
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	LobbyChoiceType const & choice = host ? HostChoice : GuestChoice;
+	return(lobby.Layout(lobby.Find_Mode(choice.Mode), Session.ScenarioFileName));
+}
+
+
+bool Lan_Lobby_Settle_Seats(void)
+{
+	LobbyLayoutType const layout = Lan_Lobby_Layout(true);
+	if (!layout.Coop) {
+		return(false);
+	}
+	Session.Options.AIPlayers = (int)layout.Enemies.size();
+	if (layout.Difficulty >= 0) {
+		Session.Options.AIDifficulty = (DiffType)Opposite_Difficulty(layout.Difficulty);
+	}
+
+	std::vector<int> const countries = HouseTypeClass::Lobby_Countries();
+	auto const first_country = std::find_if(countries.begin(), countries.end(), [&layout](int house) { return(layout.Side_Allowed(house)); });
+
+	bool changed = false;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		auto & player = Session.Players[index]->Player;
+		if (!layout.Side_Allowed(player.House) && first_country != countries.end()) {
+			player.House = *first_country;
+			changed = true;
+		}
+		if (layout.Color_Allowed(player.Color) && !Player_Color_Is_Custom(player.CustomColor)) {
+			continue;
+		}
+		for (int color = 0; color < Lobby_Color_Count(); color++) {
+			bool taken = false;
+			for (int other = 0; other < Session.Players.Count(); other++) {
+				taken = taken || (other != index && Session.Players[other]->Player.Color == color);
+			}
+			if (layout.Color_Allowed(color) && !taken) {
+				player.Color = color;
+				player.CustomColor = 0;
+				changed = true;
+				break;
+			}
+		}
+	}
+	if (Session.Players.Count() > 0) {
+		Session.House = Session.Players[0]->Player.House;
+		Session.ColorIdx = Session.Players[0]->Player.Color;
+		Session.CustomColor = Session.Players[0]->Player.CustomColor;
+	}
+	return(changed);
 }
 
 
@@ -126,6 +186,33 @@ std::string const & Lan_Lobby_Guest_Problem(void)
 }
 
 
+namespace
+{
+
+// A co-op or challenge map's computer players take the seats the map names, on every machine alike; the people's seats
+// are the lobby's own, and their team is joined when the houses are made (Scenario.cpp).
+void Seat_Layout_Computers(LobbyLayoutType const & layout)
+{
+	Clear_Vector(&Session.Computers);
+	if (!layout.Coop) {
+		return;
+	}
+	for (LobbyEnemyType const & enemy : layout.Enemies) {
+		NodeNameType * node = new NodeNameType;
+		node->Player.House = enemy.Side;
+		node->Player.Color = enemy.Color;
+		node->Player.SpawnChoice = enemy.Start;
+		node->Player.Handicap = layout.Difficulty;
+		std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_Difficulty_Name(Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL)));
+		Session.Computers.Add(node);
+	}
+	Session.Options.AIPlayers = (int)layout.Enemies.size();
+	DebugString("[Lobby] Co-op layout: %d computer players seated from the map.\n", (int)layout.Enemies.size());
+}
+
+}
+
+
 void Lan_Lobby_Commit(bool host)
 {
 	LobbyChoiceType const & choice = host ? HostChoice : GuestChoice;
@@ -134,4 +221,5 @@ void Lan_Lobby_Commit(bool host)
 		return;
 	}
 	Spawner_Commit_Lobby_Choice(choice, Session.ScenarioFileName, true);
+	Seat_Layout_Computers(Lan_Lobby_Layout(host));
 }

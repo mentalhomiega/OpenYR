@@ -88,6 +88,7 @@
 #include "builtype.h"
 #include "category.h"
 #include "rawfile.h"
+#include "cdfile.h"
 #include "conquer.h"
 #include "coord.h"
 #include "dbgprint.h"
@@ -340,14 +341,16 @@ int CCINIClass::Save(FileClass & file, bool withdigest) const
 
 
 /// <summary>
-/// Saves the INI database to a file in one piece. The data goes to a temporary file beside the
-/// path and is moved over the old file once it is whole, so a crash or a power cut while writing
+/// Saves the INI database to a file in one piece. The path is resolved as a file write is, into
+/// the player's own directory when there is one. The data goes to a temporary file beside it and is moved over the old file once it is whole, so a crash or a power cut while writing
 /// leaves the old file as it was.
 /// </summary>
 /// <returns>bool; Was the file replaced? On false the old file is untouched.</returns>
 bool CCINIClass::Save_Replacing(char const * path, bool withdigest) const
 {
-	std::string const temporary = std::string(path) + ".tmp";
+	// The file belongs where a CCFileClass write would put it, so the temporary file goes there too.
+	std::string const destination = CDFileClass::Write_Path_For(path);
+	std::string const temporary = destination + ".tmp";
 	int written = 0;
 	{
 		RawFileClass out(temporary.c_str());
@@ -357,7 +360,7 @@ bool CCINIClass::Save_Replacing(char const * path, bool withdigest) const
 	std::error_code error;
 	bool ok = written > 0 && std::filesystem::file_size(temporary, error) == (std::uintmax_t)written && !error;
 	if (ok) {
-		std::filesystem::rename(temporary, path, error);
+		std::filesystem::rename(temporary, destination, error);
 		ok = !error;
 	}
 	if (!ok) {

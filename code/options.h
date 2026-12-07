@@ -394,6 +394,8 @@ class OptionsClass {
 		bool GpuKeptFrames;
 		// The GPU map pass takes an object's draw from the pass before while the game frame and the object's draw key stand still.
 		bool GpuKeptDraws;
+		// The draws of the converted kinds of object read render items filled at the end of each game frame (docs/PERF_REWORKS.md, rework C).
+		bool RenderItems;
 		// Places a voxel object's picture on a whole pixel, so a turning object does not wobble by a pixel.
 		// Off places it as the original game does, with the fraction of the scene centre cut off (docs/GPU_VOXELS.md).
 		bool SteadyVoxelPlacement;
@@ -437,6 +439,9 @@ class OptionsClass {
 
 		// Reads GAME.FNT from the base game's archives instead of a mod's (Read_Game_Font). A mod's [Display] OriginalGameFont= overrides it.
 		bool OriginalGameFont;
+
+		// Draws the characters GAME.FNT lacks from a system TrueType font (Make_Glyph_Fallback). A mod's [Display] GlyphFallback= overrides it.
+		bool GlyphFallback;
 
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;

@@ -40,12 +40,19 @@ static constexpr int MOST_BRIGHTENING_PERCENT = 150;
 static bool _Active = false;
 static int _FrozenAmbient = 0;
 static int _Settled = 0;
+static bool _DrawsFrozen = false;
 
 
 static bool Fade_Allowed(void)
 {
 	static int const _allowed = std::getenv("OPENYR_NO_FADE_DEFER") == NULL ? 1 : 0;
 	return(_allowed != 0);
+}
+
+
+bool LayerFade_Draws_Frozen(void)
+{
+	return(_DrawsFrozen);
 }
 
 
@@ -199,6 +206,7 @@ LayerFadeDrawScope::LayerFadeDrawScope(bool whole_layer, std::vector<CellClass *
 	}
 	if (Swapped) {
 		Relight(_FrozenAmbient);
+		_DrawsFrozen = true;
 	}
 }
 
@@ -207,6 +215,7 @@ LayerFadeDrawScope::~LayerFadeDrawScope(void)
 {
 	if (Swapped) {
 		Relight(Saved);
+		_DrawsFrozen = false;
 	}
 }
 

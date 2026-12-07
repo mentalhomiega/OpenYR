@@ -141,10 +141,21 @@ struct FewHolder
 {
 	AbstractClass * Holder;
 	RTTIType Rtti;
+	unsigned long long Order;
 };
 static std::vector<FewHolder> FewObjectHolders;
 static int SortedHolders = 0;
 static unsigned ObjectHolderChanges = 0;
+
+// The order number of the ObjectPtrTracker entry at the same index. A new entry takes the next number, so the
+// numbers ascend with the index, and the place of a holder is found from its number without a walk. A particle
+// system is tracked twice, by ObjectClass and by its own class; its HolderOrder is that of the first entry.
+static std::vector<unsigned long long> ObjectHolderOrders;
+static unsigned long long LastHolderOrder = 0;
+
+// The order numbers of the entries taken out of ObjectPtrTracker while a removal broadcast for an object runs.
+static std::vector<unsigned long long> HolderOrdersRemoved;
+static int ObjectBroadcastDepth = 0;
 
 
 bool Is_Numerous_Kind(RTTIType rtti)
@@ -169,21 +180,50 @@ void Track_Object_Holder(AbstractClass * holder)
 {
 	if (ObjectPtrTracker.Add(holder)) {
 		ObjectHolderRtti.push_back(RTTI_NONE);
+		ObjectHolderOrders.push_back(++LastHolderOrder);
+		if (holder->HolderOrder == 0) {
+			holder->HolderOrder = LastHolderOrder;
+		}
 		ObjectHolderChanges++;
 	}
+}
+
+
+// The index of the first ObjectPtrTracker entry with this order number or a later one.
+static int Index_Of_Holder_Order(unsigned long long order)
+{
+	return((int)(std::lower_bound(ObjectHolderOrders.begin(), ObjectHolderOrders.end(), order) - ObjectHolderOrders.begin()));
+}
+
+
+// The index of the holder's first entry in ObjectPtrTracker, or -1.
+static int Object_Holder_Index(AbstractClass const * holder)
+{
+	if (holder->HolderOrder == 0) {
+		// The second entry of a holder that was tracked twice, after its first one went.
+		return(ObjectPtrTracker.ID(const_cast<AbstractClass *>(holder)));
+	}
+	int const index = Index_Of_Holder_Order(holder->HolderOrder);
+	return(index < ObjectPtrTracker.Count() && ObjectHolderOrders[index] == holder->HolderOrder ? index : -1);
 }
 
 
 void Untrack_Object_Holder(AbstractClass * holder)
 {
 	Forget_Referrers(holder);
-	int const index = ObjectPtrTracker.ID(holder);
+	int const index = Object_Holder_Index(holder);
+	holder->HolderOrder = 0;
 	if (index != -1 && ObjectPtrTracker.Delete_Index(index)) {
+		unsigned long long const order = ObjectHolderOrders[index];
 		if (index < SortedHolders) {
 			SortedHolders--;
-			std::erase_if(FewObjectHolders, [holder](FewHolder const & few) { return(few.Holder == holder); });
+			std::erase_if(FewObjectHolders, [order](FewHolder const & few) { return(few.Order == order); });
+		}
+		if (ObjectBroadcastDepth > 0) {
+			HolderOrdersRemoved.push_back(order);
 		}
 		ObjectHolderRtti.erase(ObjectHolderRtti.begin() + index);
+		ObjectHolderOrders.erase(ObjectHolderOrders.begin() + index);
 		ObjectHolderChanges++;
 	}
 }
@@ -209,7 +249,7 @@ static bool Sort_New_Object_Holders(void)
 			return(false);
 		}
 		if (!Is_Numerous_Kind(rtti)) {
-			FewObjectHolders.push_back({ObjectPtrTracker[SortedHolders], rtti});
+			FewObjectHolders.push_back({ObjectPtrTracker[SortedHolders], rtti, ObjectHolderOrders[SortedHolders]});
 		}
 	}
 	return(true);
@@ -458,7 +498,9 @@ ObjectTeardown::ObjectTeardown(void)
 
 ObjectTeardown::~ObjectTeardown(void)
 {
-	ObjectTeardownDepth--;
+	if (--ObjectTeardownDepth == 0 && ObjectPtrTracker.Count() == 0) {
+		Referrers_Cleared();
+	}
 }
 
 
@@ -529,19 +571,26 @@ static void Check_Trigger_List_Teardown(AbstractClass const * target, bool all)
 }
 
 
-// The check that the short holder list is ObjectPtrTracker without the numerous kinds, in the same order.
+// The check that the short holder list is ObjectPtrTracker without the numerous kinds, in the same order, and
+// that the order numbers ascend and lead from each holder back to its entry.
 static void Check_Few_Object_Holders(void)
 {
 	std::size_t few = 0;
-	bool same = true;
-	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
+	bool same = (int)ObjectHolderOrders.size() == ObjectPtrTracker.Count();
+	for (int index = 0; same && index < ObjectPtrTracker.Count(); index++) {
 		RTTIType const rtti = Object_Holder_Rtti(index);
 		if (rtti != (RTTIType)ObjectPtrTracker[index]->RTTI) {
 			same = false;
 		}
+		if (index > 0 && ObjectHolderOrders[index] <= ObjectHolderOrders[index - 1]) {
+			same = false;
+		}
 		if (!Is_Numerous_Kind(rtti)) {
-			same = same && few < FewObjectHolders.size() && FewObjectHolders[few].Holder == ObjectPtrTracker[index] && FewObjectHolders[few].Rtti == rtti;
+			same = same && few < FewObjectHolders.size() && FewObjectHolders[few].Holder == ObjectPtrTracker[index] && FewObjectHolders[few].Rtti == rtti
+				&& FewObjectHolders[few].Order == ObjectHolderOrders[index];
 			few++;
+		} else if (ObjectPtrTracker[index]->HolderOrder != ObjectHolderOrders[index] || Object_Holder_Index(ObjectPtrTracker[index]) != index) {
+			same = false;
 		}
 	}
 	if (!same || few != FewObjectHolders.size()) {
@@ -658,6 +707,9 @@ void ListCheck::Visit(AbstractClass * holder, bool visited)
 	static std::vector<unsigned char> after;
 	static int logged = 0;
 
+	// The lists are read as the broadcast reads them: a holder counts as listed if it is on the list when its turn comes.
+	std::vector<ReferrerEntry> const * const list = Referrers_Of(Target);
+	bool const listed = list != NULL && std::any_of(list->begin(), list->end(), [holder](ReferrerEntry const & e) { return(e.Holder == holder); });
 	Names.clear();
 	if (IsDeep) {
 		Take_Image(holder, before, true);
@@ -668,8 +720,7 @@ void ListCheck::Visit(AbstractClass * holder, bool visited)
 		changed = before != after;
 	}
 
-	bool const listed = std::find(Listed.begin(), Listed.end(), holder) != Listed.end();
-	ListedSeen += listed;
+	ListedSeen += std::find(Listed.begin(), Listed.end(), holder) != Listed.end();
 	Totals.WalkVisits += visited;
 	Totals.Changed += changed;
 
@@ -699,6 +750,163 @@ void ListCheck::Visit(AbstractClass * holder, bool visited)
 }
 
 
+// An object that is being removed, with what decides which holders its broadcast visits.
+struct ObjectRemoval
+{
+	AbstractClass const * Target;
+	bool All;
+	RTTIType Removed;
+	bool IsInterceptable;
+	bool IsNamedByAnim;
+	// The one particle system that holds a removed particle, or NULL.
+	AbstractClass const * OnlySystem;
+
+	bool Visits(AbstractClass const * holder, RTTIType holder_rtti) const
+	{
+		bool const other_system = OnlySystem != NULL && holder_rtti == RTTI_PARTICLESYSTEM && holder != OnlySystem;
+		return(!other_system && !Holder_Cannot_Name(holder_rtti, Removed, IsInterceptable, IsNamedByAnim));
+	}
+};
+
+
+// The index the walk is at after a visit that added or removed holders: that of the entry it visited, which had
+// this order number, before the visit. `removed` is the size of HolderOrdersRemoved before the visit. Every entry
+// taken out before the visited one moved it down a place.
+static int Walk_Index_After_Visit(unsigned long long order, std::size_t removed)
+{
+	int const index = Index_Of_Holder_Order(order);
+	return(index + (int)std::count_if(HolderOrdersRemoved.begin() + removed, HolderOrdersRemoved.end(), [order](unsigned long long gone) { return(gone < order); }));
+}
+
+
+// The visits of a checked walk that added or removed holders. Each compared Walk_Index_After_Visit with the walk's index.
+static long long WalkIndexChecks = 0;
+
+
+// The walk: tells every holder from the ObjectPtrTracker entry `from` on of the removal. Returns the visits made.
+static int Walk_Object_Holders(ObjectRemoval const & removal, int from, bool checked, ListCheck * list_check)
+{
+	int visits = 0;
+	for (int index = from; index < ObjectPtrTracker.Count(); index++) {
+		AbstractClass * const holder = ObjectPtrTracker[index];
+		RTTIType const holder_rtti = Object_Holder_Rtti(index);
+		bool const visited = removal.Visits(holder, holder_rtti);
+		unsigned const changes = ObjectHolderChanges;
+		std::size_t const removed = HolderOrdersRemoved.size();
+		unsigned long long const order = ObjectHolderOrders[index];
+		if (list_check != NULL && Is_Numerous_Kind(holder_rtti) && holder_rtti != RTTI_PARTICLE && holder != removal.Target) {
+			visits += visited;
+			list_check->Visit(holder, visited);
+		} else if (visited) {
+			visits++;
+			holder->Detach(removal.Target, removal.All);
+		} else if (checked) {
+			Check_Skipped_Holder(holder, removal.Target, removal.All);
+		}
+		if (checked && changes != ObjectHolderChanges) {
+			WalkIndexChecks++;
+			if (Walk_Index_After_Visit(order, removed) != index) {
+				DebugString("DETACH CHECK DIFFERENCE frame %d walk index %d worked out as %d\n", Frame, index, Walk_Index_After_Visit(order, removed));
+				Detach_Check_Failed();
+			}
+		}
+	}
+	return(visits);
+}
+
+
+// The broadcasts the lists drove, the visits they made, those of them to a listed holder or the object itself, and
+// the broadcasts the walk finished because a visit added or removed a holder.
+static long long ListDrivenBroadcasts = 0;
+static long long ListDrivenVisits = 0;
+static long long ListDrivenListedVisits = 0;
+static long long ListDrivenFinishedByWalk = 0;
+
+
+// The holder of a numerous kind that names the object on its referrer list, or the object itself, whose entry
+// comes first in ObjectPtrTracker after the place `after`. The list is read again for every holder, because the
+// visit before may have changed it.
+static AbstractClass * Next_Listed_Holder(AbstractClass const * target, unsigned long long after)
+{
+	AbstractClass const * next = NULL;
+	auto const consider = [&](AbstractClass const * holder) {
+		if (holder->HolderOrder > after && (next == NULL || holder->HolderOrder < next->HolderOrder) && Is_Numerous_Kind((RTTIType)holder->RTTI)) {
+			next = holder;
+		}
+	};
+	consider(target);
+	if (std::vector<ReferrerEntry> const * list = Referrers_Of(target)) {
+		for (ReferrerEntry const & entry : *list) {
+			consider(entry.Holder);
+		}
+	}
+	return(const_cast<AbstractClass *>(next));
+}
+
+
+// The removal broadcast without the walk: tells the few holders of the other kinds, the listed holders of the
+// numerous kinds and the object itself, in the order of their ObjectPtrTracker entries, which is the order the
+// walk tells them in. A holder that is not listed holds no pointer to the object, so the walk's visit to it
+// changes nothing. If a visit adds or removes a holder, the walk finishes the broadcast from the entry it would
+// visit next. Returns the visits made.
+static int Detach_Listed_Holders(ObjectRemoval const & removal)
+{
+	int visits = 0;
+	std::size_t few = 0;
+	unsigned long long last = 0;
+	ListDrivenBroadcasts++;
+	for (;;) {
+		AbstractClass * holder = Next_Listed_Holder(removal.Target, last);
+		RTTIType holder_rtti = holder != NULL ? (RTTIType)holder->RTTI : RTTI_NONE;
+		unsigned long long order = holder != NULL ? holder->HolderOrder : 0;
+		bool is_listed = holder != NULL;
+		if (few < FewObjectHolders.size() && (holder == NULL || FewObjectHolders[few].Order < order)) {
+			holder = FewObjectHolders[few].Holder;
+			holder_rtti = FewObjectHolders[few].Rtti;
+			order = FewObjectHolders[few].Order;
+			is_listed = false;
+			few++;
+		}
+		if (holder == NULL) {
+			break;
+		}
+		last = order;
+		if (!removal.Visits(holder, holder_rtti)) {
+			continue;
+		}
+
+		unsigned const changes = ObjectHolderChanges;
+		std::size_t const removed = HolderOrdersRemoved.size();
+		visits++;
+		ListDrivenListedVisits += is_listed;
+		holder->Detach(removal.Target, removal.All);
+		if (changes != ObjectHolderChanges) {
+			ListDrivenFinishedByWalk++;
+			visits += Walk_Object_Holders(removal, Walk_Index_After_Visit(order, removed) + 1, false, NULL);
+			break;
+		}
+	}
+	ListDrivenVisits += visits;
+	return(visits);
+}
+
+
+// Counts the removal broadcasts for objects that are running, one inside another when a visit removes an object.
+class ObjectBroadcast
+{
+	public:
+		ObjectBroadcast(void) { ObjectBroadcastDepth++; }
+		~ObjectBroadcast(void)
+		{
+			if (--ObjectBroadcastDepth == 0) {
+				HolderOrdersRemoved.clear();
+			}
+		}
+		ObjectBroadcast(ObjectBroadcast const &) = delete;
+		ObjectBroadcast & operator=(ObjectBroadcast const &) = delete;
+};
+
+
 int Detach_Check_Level(void)
 {
 	Detach_Is_Checked();
@@ -722,6 +930,25 @@ static void Write_Lists_Report(void (*print)(char const * line, void * context),
 		print(line, context);
 	}
 	std::snprintf(line, sizeof(line), "%sdetach lists audits: %lld pointers, %lld unlisted\n", prefix, AuditPointers, AuditUnlisted);
+	print(line, context);
+	long long keeping_calls = 0;
+	double keeping_ms = 0.0;
+	if (Referrer_Keeping_Cost(keeping_calls, keeping_ms)) {
+		std::snprintf(line, sizeof(line), "%sdetach lists keeping: %lld calls, %.1f ms, frame %d\n", prefix, keeping_calls, keeping_ms, Frame);
+		print(line, context);
+		// The holders every broadcast still visits, by kind.
+		std::map<int, int> few_kinds;
+		for (FewHolder const & few : FewObjectHolders) {
+			few_kinds[(int)few.Rtti]++;
+		}
+		std::string kinds;
+		for (auto const & [rtti, count] : few_kinds) {
+			kinds += " rtti " + std::to_string(rtti) + ": " + std::to_string(count) + ",";
+		}
+		std::snprintf(line, sizeof(line), "%sdetach lists short holder list: %d holders,%s\n", prefix, (int)FewObjectHolders.size(), kinds.c_str());
+		print(line, context);
+	}
+	std::snprintf(line, sizeof(line), "%sdetach lists drove %lld broadcasts with %lld visits, %lld to listed holders; the walk finished %lld; %lld walk index checks\n", prefix, ListDrivenBroadcasts, ListDrivenVisits, ListDrivenListedVisits, ListDrivenFinishedByWalk, WalkIndexChecks);
 	print(line, context);
 	for (auto const & [name, count] : AuditMembers) {
 		std::snprintf(line, sizeof(line), "%sdetach lists audit unlisted member %s: %lld\n", prefix, name.c_str(), count);
@@ -874,6 +1101,7 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		if (checked) {
 			Detach_Lists_Enable();
 		}
+		ObjectBroadcast const broadcast;
 		int visits = 0;
 		bool const all_sorted = Sort_New_Object_Holders();
 		if (checked && all_sorted) {
@@ -905,19 +1133,13 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 			}
 			list_check.emplace(target, all);
 		}
-		for (index = 0; !few_only && index < ObjectPtrTracker.Count(); index++) {
-			RTTIType const holder_rtti = Object_Holder_Rtti(index);
-			bool const other_system = only_system != NULL && holder_rtti == RTTI_PARTICLESYSTEM && ObjectPtrTracker[index] != only_system;
-			bool const visited = !other_system && !Holder_Cannot_Name(holder_rtti, removed, interceptable, anim_names);
-			if (list_check && Is_Numerous_Kind(holder_rtti) && holder_rtti != RTTI_PARTICLE && ObjectPtrTracker[index] != target) {
-				visits += visited;
-				list_check->Visit(ObjectPtrTracker[index], visited);
-			} else if (visited) {
-				visits++;
-				ObjectPtrTracker[index]->Detach(target, all);
-			} else if (checked) {
-				Check_Skipped_Holder(ObjectPtrTracker[index], target, all);
-			}
+		ObjectRemoval const removal{target, all, removed, interceptable, anim_names, only_system};
+		if (few_only) {
+			// Walked above.
+		} else if (numerous_walk && all_sorted && !checked && !ObjectTeardown::Is_Active() && Referrers_Drive_Removals()) {
+			visits += Detach_Listed_Holders(removal);
+		} else {
+			visits += Walk_Object_Holders(removal, 0, checked, list_check ? &*list_check : NULL);
 		}
 		Perf_Count(PERF_COUNT_DETACH_VISITS, visits);
 		if (TacticalMap != NULL) {

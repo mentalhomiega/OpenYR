@@ -87,6 +87,10 @@ class DeploymentConfigClass
 		// nothing leaves it to the player.
 		std::optional<bool> OriginalGameFont;
 
+		// A mod's [Display] GlyphFallback=: yes or no forces the player's "Glyph fallback" setting on or off, and nothing
+		// leaves it to the player.
+		std::optional<bool> GlyphFallback;
+
 		// The file a player's own settings are read from and written back to.
 		std::string SettingsFile = "RA2MD.INI";
 

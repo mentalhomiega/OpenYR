@@ -268,6 +268,7 @@ struct Old_Gpu
 	bool GpuVoxelBatching = true;
 	bool GpuKeptFrames = true;
 	bool GpuKeptDraws = true;
+	bool RenderItems = true;
 	bool SteadyVoxelPlacement = true;
 	bool ShadowStacking = true;
 	bool StockArtFixes = true;
@@ -280,6 +281,7 @@ struct Old_Gpu
 	bool AirstrikeRechargeCue = true;
 	bool BlockedPlacementCross = true;
 	bool OriginalGameFont = true;
+	bool GlyphFallback = true;
 	bool HudFramework = false;
 	int SidebarRows = 4;
 	int SidebarOpacity = 80;
@@ -312,6 +314,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GpuVoxelBatching = ini.Get_Bool("Video", "GpuVoxelBatching", old.GpuVoxelBatching);
 	old.GpuKeptFrames = ini.Get_Bool("Video", "GpuKeptFrames", old.GpuKeptFrames);
 	old.GpuKeptDraws = ini.Get_Bool("Video", "GpuKeptDraws", old.GpuKeptDraws);
+	old.RenderItems = ini.Get_Bool("Video", "RenderItems", old.RenderItems);
 	old.SteadyVoxelPlacement = ini.Get_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	old.ShadowStacking = ini.Get_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	old.StockArtFixes = ini.Get_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -326,6 +329,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
+	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
 	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 80), 0, 100);
@@ -357,6 +361,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Video", "GpuVoxelBatching", old.GpuVoxelBatching);
 	ini.Put_Bool("Video", "GpuKeptFrames", old.GpuKeptFrames);
 	ini.Put_Bool("Video", "GpuKeptDraws", old.GpuKeptDraws);
+	ini.Put_Bool("Video", "RenderItems", old.RenderItems);
 	ini.Put_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	ini.Put_Bool("Video", "ShadowStacking", old.ShadowStacking);
 	ini.Put_Bool("Video", "StockArtFixes", old.StockArtFixes);
@@ -369,6 +374,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
+	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
 	ini.Put_Int("Options", "SidebarRows", old.SidebarRows);
 	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
@@ -439,7 +445,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
 		"SoundMix", "DuckEffects",
 	};
@@ -457,7 +463,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
-		"Interface", "Show airstrike recharge", "Original game font",
+		"Interface", "Show airstrike recharge", "Original game font", "Glyph fallback",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");

@@ -138,6 +138,9 @@ class ObjectClass : public AbstractClass
 		*/
 		mutable bool IsToDisplay;
 
+		// Where the render scene keeps this object's item, or -1 before the first fill (renderscene.h). Not saved.
+		int RenderItem = -1;
+
 		/*
 		**	An object in the game may be valid yet held in a state of "limbo". Units are in such
 		**	a state if they are being transported or are otherwise "inside" another unit. They can

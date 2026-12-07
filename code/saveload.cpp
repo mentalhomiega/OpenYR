@@ -648,6 +648,7 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 static bool Get_All(SaveStreamClass & stream, bool save_net)
 {
 	Clear_Scenario();
+	Referrers_Are_Loading();
 	Scen->Load(stream);
 
 	// Building the objects for the load draws from the generator and takes identifiers from

@@ -69,10 +69,13 @@
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
+#include "ion.h"
+#include "layerfade.h"
 #include "inline.h"
 #include "lightcon.h"
 #include "overtype.h"
 #include "rect.h"
+#include "renderscene.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -87,6 +90,7 @@
 
 #include "draw.hh"
 
+#include <algorithm>
 #include <cstdio>
 
 
@@ -1082,6 +1086,132 @@ Rect TerrainClass::Get_Render_Rect(void)
 
 	Rect a = Union(rect1, rect2);
 	return(Rect(drawpoint.X + a.X - width / 2, drawpoint.Y + a.Y - height / 2, a.Width, a.Height));
+}
+
+
+/// <summary>
+/// Fills the render item with what the draws of this terrain object read.
+/// The cell's drawer is made first if the cell has none yet.
+/// </summary>
+void TerrainClass::Fill_Render(TerrainRenderItem & item) const
+{
+	CellClass & cell = Map[Get_Cell()];
+	if (cell.Drawer == NULL) {
+		cell.Init_Drawer();
+	}
+
+	item.Class = Class;
+	item.Place = Render_Coord();
+	item.MapPixel = RenderPixelPos;
+	item.Height = Height;
+	if (Class->IsAnimated) {
+		item.Frame = Fetch_Stage();
+	} else if (IsCrumbling) {
+		item.Frame = Fetch_Stage() + IsCrumbling;
+	} else {
+		item.Frame = Strength < 2 ? 1 : 0;
+	}
+	item.CellDrawer = cell.Drawer;
+	item.Brightness = Class->IsTiberiumSpawn ? cell.Brightness : cell.TileBrightness;
+	item.LightBase = cell.Ambient + cell.Height * IonStormClass::Level_Light() - IonStormClass::Ground_Light();
+	item.LightIntensity = cell.Intensity;
+	item.IsAnimating = Is_Animating();
+	item.IsPlaced = IsDown && !IsInLimbo;
+	item.IsActive = IsActive;
+	item.IsFogged = item.IsAnimating && Map.Is_Fogged(PositionCoord);
+}
+
+
+/// <summary>
+/// Fetches the screen rectangle a terrain object draws into, from its render item.
+/// The rectangle is the one Get_Render_Rect gives for the object the item was filled from.
+/// </summary>
+Rect TerrainClass::Item_Render_Rect(TerrainRenderItem const & item)
+{
+	ShapeSet const * sdata = (ShapeSet const *)item.Class->Get_Image_Data();
+	if (sdata == NULL) {
+		return(RECT_NONE);
+	}
+
+	Point2D drawpoint = item.MapPixel - Point2D(TacticalMap->TacPixelX, TacticalMap->TacPixelY);
+	Rect a = Union(sdata->Get_Rect(0), sdata->Get_Rect(sdata->Get_Count() / 2));
+	return(Rect(drawpoint.X + a.X - sdata->Get_Width() / 2, drawpoint.Y + a.Y - sdata->Get_Height() / 2, a.Width, a.Height));
+}
+
+
+/// <summary>
+/// Renders a terrain object from its render item, as Render does from the object.
+/// </summary>
+/// <param name="cliprect">The clipping rectangle to draw within. It is narrowed to the
+/// tactical map before use.</param>
+/// <param name="forced">Should the object be drawn even if it did not ask for a
+/// redraw?</param>
+/// <returns>bool; Was the terrain object drawn?</returns>
+bool TerrainClass::Render_Item(TerrainRenderItem const & item, Rect & cliprect, bool forced)
+{
+	if (MainWindow && !((forced || item.IsToDisplay) && item.IsPlaced)) {
+		return(false);
+	}
+
+	cliprect = Intersect(cliprect, TacticalRect);
+	if (!cliprect.Is_Overlapping(Item_Render_Rect(item) + TacticalRect.Top_Left())) {
+		return(false);
+	}
+
+	Point2D point;
+	TacticalMap->Coord_To_Pixel(item.Place, point);
+	if (cliprect.X > TacticalRect.X) {
+		point.X += TacticalRect.X - cliprect.X;
+	}
+	if (cliprect.Y > TacticalRect.Y) {
+		point.Y += TacticalRect.Y - cliprect.Y;
+	}
+	Draw_Item(item, point, cliprect);
+	return(true);
+}
+
+
+/// <summary>
+/// Draws a terrain object from its render item, as Draw_It does from the object.
+/// </summary>
+/// <param name="point">The screen location to draw the object at (centered).</param>
+/// <param name="cliprect">The clipping rectangle to draw within.</param>
+void TerrainClass::Draw_Item(TerrainRenderItem const & item, Point2D const & point, Rect const & cliprect)
+{
+	TerrainTypeClass const & type = *item.Class;
+	ShapeSet const * shapedata = (ShapeSet const *)type.Get_Image_Data();
+	if (shapedata == NULL) {
+		return;
+	}
+
+	Point2D drawpoint = point;
+	drawpoint.Y += type.YDrawFudge;
+	int const zadjust = type.YDrawFudge / 3 - TacticalMap->Z_Lepton_To_Pixel(item.Height);
+
+	ConvertClass * drawer = item.CellDrawer;
+	if (type.IsTiberiumSpawn) {
+		drawer = TiberiumDrawer;
+		drawpoint -= Point2D(0,16);
+	} else if (!type.PaletteName.empty()) {
+		if (ConvertClass * custom = Custom_Palette_Drawer(Palette_File_Name(type.PaletteName))) {
+			drawer = custom;
+		}
+	}
+
+	ShapeFlags_Type flags = ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA);
+	if (!item.IsAnimating) {
+		flags = ShapeFlags_Type(flags | SHAPE_ZWRITE);
+	}
+	// CellClass::Recalc_Light gives the cell these values while the tile layer keeps the picture of an earlier light level.
+	int brightness = item.Brightness;
+	if (LayerFade_Draws_Frozen()) {
+		int const light = item.LightBase + (NORMAL_LIGHT * LayerFade_Frozen_Ambient()) / 100;
+		brightness = std::clamp(type.IsTiberiumSpawn ? light : (light * item.LightIntensity) >> 16, 0, 2000);
+	}
+	Draw_Shape(*LogicalSurface, *drawer, shapedata, item.Frame, drawpoint, cliprect, flags, NULL, zadjust - 12, ZGRAD_90DEG, brightness);
+	if (DrawShapeShadows) {
+		Draw_Shape(*LogicalSurface, *item.CellDrawer, shapedata, item.Frame + shapedata->Get_Count() / 2, drawpoint, cliprect, ShapeFlags_Type(flags|SHAPE_DARKEN), NULL, zadjust - 3);
+	}
 }
 
 

@@ -182,6 +182,15 @@ What the second step still needs:
 - The cost of keeping the lists with the check off is not measured: the lists are kept only under the check, in two
   hash tables. A list kept in the object, or indexed by heap ID, is the likely form for play.
 
+**Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the
+object itself in tracker order, and the lists are always kept ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). The
+list is read again before each visit instead of once, because the walk also reaches a holder that a visit puts on
+the list. `detach` fell from 2.2 ms a frame to 0.23 ms on `coop_paradoxPVP` (4.0 to 0.29 ms with other games running) and
+from 0.16 to 0.02 ms on the ETOTAL intro, with the same state hashes; keeping the lists costs at most 0.05 and 0.023 ms a
+frame there. `OPENYR_REFERRER_WALK=1` brings the walk back. Still open from the list above: the `Detach` that
+changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its
+time on, and particle systems, waves, alpha shapes and factories could be listed too.
+
 **Expected gain.** Removal broadcast: most of `detach`, so up to 17% of logic on `coop_paradoxPVP` and 8% on the
 Mental Omega missions; the basis is the phase times above and the 2026-12-04 result that narrowing the broadcast for
 bullets and particles took `detach` from 4.81 to 1.70 ms there. Scan index: 5 to 8% of logic, from the walk that
@@ -221,8 +230,9 @@ The stages, each mergeable alone:
    longer saved or hashed, and the waterline row of a sinking object; stage 2 moves them into the render items.
 2. **Render items on one thread**, class by class, starting with the four kinds the kept draws cover (soldiers,
    vehicles, animations, animating terrain). A check draws from the object and from the item and compares the
-   recorded blits, as the draw key check does. Two passes whose items are equal give the same draw, so a draw can be
-   kept across game frames; this delivers what is left of rework A.
+   two. Two passes whose items are equal give the same draw, so a draw can be kept across game frames; this delivers
+   what is left of rework A. Started (2026-12-07): the scene, the check and terrain objects are done, see
+   [Stage 2](#stage-2-render-items) below.
 3. **The interface and the tile layer** read the scene.
 4. **The thread.** `Logic.AI()` and `Queue_AI()` run on the simulation thread behind a setting, off by default.
 
@@ -297,6 +307,107 @@ Scenes checked with no `DRAW_PURE` line (2026-12-06):
 - The Mental Omega soak skirmish `mo-soak-skirmish` for 10 minutes (72,529 frames), every 32nd draw.
 - The autotests `aircraft-kirov-bomb` and `squid-grapple`, every 2nd draw, and `boris-airstrike-line`,
   `ares-wave-laser`, `gpu-voxel-still`, `destroyer-sink-cursor` and `save-mixed-units` (a save and a load), every draw.
+
+### Stage 2: render items
+
+**Done (2026-12-07).** The render scene exists, terrain objects are drawn from it, and the render item check
+compares the two ways of drawing in regress. Every other kind is still drawn from its game object.
+
+**The scene** (`code/renderscene.h`). A `RenderItem` names its object and holds the object's redraw request. Each
+converted kind adds a struct with the values its draws read and a `RenderItemList` of them in `RenderScene`. An
+object keeps the place of its item in `ObjectClass::RenderItem`, which is not saved.
+
+- *Filling.* `RenderScene_Fill` runs in `Main_Loop` after `Queue_AI`, because the orders of a frame change objects
+  after `Logic.AI`. It empties the lists and fills an item for every object of a converted kind, on the map or not.
+  The fill takes the object's redraw request (`IsToDisplay`) into the item and clears it on the object, so drawing
+  no longer writes that flag for a converted kind.
+- *Outside the fill.* `Clear_Scenario` and the start of each game frame call `RenderScene_Invalidate`, and
+  `RenderScene_Prepare_Draw`, called by `GScreenClass::Render` before the draw purity scope, fills the scene again
+  when it was invalidated or when the frame count is not one past the fill's. A scenario start, a load, a draw made
+  while a game frame runs and the frames that end a mission are covered this way. Anything else that changes a
+  converted object between the fill and a draw shows one game frame late, and the check reports it as a stale
+  item.
+- *The switch.* `[Video] RenderItems=yes`, the default, fills the scene and draws the converted kinds from it;
+  `no` leaves the scene empty and draws from the objects. The map editor always draws from the objects.
+
+**What a kind needs.** A struct of plain values; a `Fill_Render(item)` member that copies them from the object; and
+its draws as static member functions that take the item, so that they cannot read the object. Pointers to type
+classes and to drawers are copied as they are, since types do not change during a mission. Values that follow the
+view stay out of the item and are worked out by the draw: the screen position, the screen rectangle, and the light
+level of a deferred fade (below). Each place that draws the kind asks the scene for the object's item, hands both
+ways of drawing to `RenderCheck_Compare`, and draws from the item when there is one.
+
+**The render item check** (`code/rendercheck.h`). The autotest step `renderitemcheck 1`, or
+`OPENYR_RENDER_ITEM_CHECK=1` in the environment, makes each step of a draw pass for a converted object twice with
+nothing drawn, from the object and from the item, and compares the `Draw_Shape` calls of the two argument by
+argument. When they differ it fills a fresh item from the object and draws from that: equal calls mean the scene's
+item was stale, and unequal calls mean the item or its draw lacks a value. A `RENDER_ITEM DIFFERENCE` line is
+logged once for each kind of object, pass and cause, and `renderitemcheck 0` logs
+`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`. The check fills the scene even
+with `RenderItems=no`. `tests/autotest/render-items-terrain.txt` runs it in regress and expects no difference.
+
+The check compares `Draw_Shape` calls and not the blits the GPU map pass records, because static terrain is drawn
+into the tile layer, which that pass does not record, and because the check must also run with `GpuRender=no`. A
+kind that draws voxels, lines or text needs those calls gathered too, or a compare of the recorded blits for its
+draws in the object pass.
+
+**Terrain objects** are the first kind because their draw reads the least: one picture and its shadow, with no
+owner, no colour remap, no hooks before or after the body, and no other object. An animation's draw reads many
+more values, among them its owner object and a building's tint. `TerrainRenderItem` holds the
+type, the place on the map and in map pixels, the height, the frame, the cell's drawer and brightness, and whether
+the object animates, is placed, is active, and is under the player's fog. `TerrainClass::Render_Item`, `Draw_Item`
+and `Item_Render_Rect` draw from it in both passes that draw terrain: the tile layer for static terrain
+(`Tactical::Draw_Terrain`) and the object pass for animating terrain (`Tactical::Draw_Objects`).
+
+What the terrain draws still read outside the item:
+
+- The type, the view (`TacticalMap`, `TacticalRect`), `DrawShapeShadows`, `MainWindow` and the palette drawer of a
+  type with `Palette=`, which the draw makes on first use.
+- The frozen light level of a deferred ambient fade (`layerfade.h`). While a fade is deferred the tile layer draws
+  with the cells relit to the level its picture has, so the item also holds the cell's light without the ambient
+  part and the cell's scale, and `Draw_Item` works the brightness out for `LayerFade_Frozen_Ambient()` as
+  `CellClass::Recalc_Light` does. The check found this case: without it, trees in a strip scrolled into view
+  during a fade were drawn 200 brightness units too dark.
+- The object pass still walks `DisplayClass::Layer`, and reads each object's kind and item place from the object.
+  The scene needs the layer order of its own before the walk can go.
+- The draw key scope (`GpuDrawObjectScope`) still compares the object's bytes to keep an animating terrain
+  object's draw between passes of one game frame. A static terrain object keeps its empty entry in the post-render
+  list, so the draw key counts are as before.
+- The map editor's draw (`Editor_Draw_It`) and the fog layer's copies of terrain objects (`fog.cpp`) are not
+  converted. The fog layer's copies hold their own values already.
+
+**Results** (2026-12-07, other games were running on the computer, so the times are provisional):
+
+- The sim hashes of the Unthinkable (ETOTAL) intro to frame 3,000 are the same with `RenderItems=yes` and `no`
+  (4K view at the furthest zoom, `GpuRender=yes`, `GpuVoxels=yes`, two runs each).
+- The render item check finds no difference on that intro (1280x720, 3,300 compared steps that drew) and in
+  `render-items-terrain.txt` (12,496), and the draw purity check on every 8th draw of the intro
+  logs no `DRAW_PURE` line.
+- The fill takes 0.002 ms a game frame on Unthinkable, which has 17 terrain objects (1.8 and 2.1 microseconds in
+  two runs), and 0.009 ms on the stock map XMP08T2 with 249 (37 nanoseconds an item). The Perf lines give it as
+  the `scene` phase. The autotest step `renderscene` logs the fills, their total time and the item count.
+
+**Open for the later stages.**
+
+- The fill copies every item every game frame. At 37 nanoseconds an item, 8,000 items of this size cost 0.3 ms,
+  and the items of soldiers and vehicles are larger, so the fill must skip objects that did not change before the
+  larger kinds are converted.
+- There is one scene. Stage 4 needs two and the swap.
+- `Process_Deferred_Deletion` runs after the fill and after the draws of `Sync_Delay`. With the thread it must run
+  before the swap.
+- An item holds the cell's drawer by pointer, and the game frees a drawer when no cell uses it. On one thread the
+  fill always precedes the draw; stage 4 must keep a drawer alive while a scene names it.
+- `TerrainClass::Fill_Render` makes the cell's drawer when the cell has none, which the draw did before.
+
+**Next kinds**, in this order:
+
+1. Animations: the most objects of the four kinds, and with them the across-frame kept draws begin to pay. The
+   item needs the owner's place and tint, and the RING1 glow queue must take an item.
+2. The draw key on the item: `DrawKey_Begin_Object` compares the item in place of the object's bytes, and a draw
+   is kept across game frames while the item and the view are equal.
+3. Soldiers, then vehicles and aircraft, whose items need the facings before and after, the locomotor's matrices
+   and the indicators of `Draw_Post_Render`. Their check needs the voxel, line and text calls.
+4. Bullets, particles, voxel animations, waves and structures, then the layer order in the scene.
 
 **Expected gain.** Without the frame limit a frame costs the larger of the two parts plus the fill: about 2.7 to 3.3
 ms on the headline scene against 4.8 ms, so 300 to 370 frames a second against 207 (estimate from the phase times).

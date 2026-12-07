@@ -59,6 +59,7 @@
 #include "nettiming.h"
 #include "pcx.h"
 #include "queue.h"
+#include "renderscene.h"
 #include "replay.h"
 #include "rules.h"
 #include "savemgr.h"
@@ -634,6 +635,8 @@ bool Main_Loop(void)
 	/*
 	**	AI logic operations are performed here.
 	*/
+	// A draw made while the frame runs, as a dialog's is, fills the scene from the objects as they then stand.
+	RenderScene_Invalidate();
 	{
 		PerfScope logic_scope(PERF_FRAME_LOGIC);
 		Sync_Enter_Frame_Logic();
@@ -663,6 +666,7 @@ bool Main_Loop(void)
 	}
 	Remember_Off_Map_Cell_Location();
 	Sync_Leave_Frame_Logic();
+	RenderScene_Fill();
 
 	Call_Back();
 

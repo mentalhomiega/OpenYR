@@ -20,20 +20,21 @@
 #include <algorithm>
 
 
-BitFontClass::BitFontClass(std::shared_ptr<BitFontData const> data) :
-	Data(std::move(data))
+BitFontClass::BitFontClass(std::shared_ptr<BitFontData const> data, std::shared_ptr<GlyphFallbackClass> fallback) :
+	Data(std::move(data)),
+	Fallback(std::move(fallback))
 {
 }
 
 
 /// <summary>
 /// Fetches the distance the print position advances for a character, including the spacing.
-/// A character the font lacks advances by its question mark, as it is drawn as one.
+/// A character the font lacks advances by its fallback glyph, or by its question mark when it has none, as it is drawn as one.
 /// </summary>
 int BitFontClass::Char_Pixel_Width(char32_t code) const
 {
-	unsigned char const * glyph = Glyph_Or_Question(code);
-	return(glyph != NULL ? glyph[0] + XSpacing : 0);
+	ResolvedGlyph const glyph = Resolve(code);
+	return(glyph.Bytes != NULL ? glyph.Bytes[0] + XSpacing : 0);
 }
 
 
@@ -45,13 +46,15 @@ int BitFontClass::String_Pixel_Width(char const * string) const
 }
 
 
-unsigned char const * BitFontClass::Glyph_Or_Question(char32_t code) const
+ResolvedGlyph BitFontClass::Resolve(char32_t code) const
 {
-	unsigned char const * glyph = Data->Glyph(code);
-	if (glyph == NULL) {
-		glyph = Data->Glyph('?');
-	}
-	return(glyph);
+	return(Resolve_Glyph(*Data, Fallback.get(), code));
+}
+
+
+GlyphOrigin BitFontClass::Glyph_Origin(char32_t code) const
+{
+	return(Resolve(code).Origin);
 }
 
 
@@ -105,8 +108,9 @@ int BitFontClass::Set_YSpacing(int y)
 }
 
 
-void BitFontClass::Draw_Glyph(unsigned char const * glyph, void * buffer, Surface & surface, Rect const & cliprect, int x, int y, int pixel) const
+void BitFontClass::Draw_Glyph(ResolvedGlyph const & resolved, void * buffer, Surface & surface, Rect const & cliprect, int x, int y, int pixel) const
 {
+	unsigned char const * glyph = resolved.Bytes;
 	int const width = glyph[0];
 	int const bbp = surface.Bytes_Per_Pixel();
 	unsigned char const * rows = glyph + 1;
@@ -118,7 +122,7 @@ void BitFontClass::Draw_Glyph(unsigned char const * glyph, void * buffer, Surfac
 	for (int row = top; row < bottom; row++) {
 		int const py = y + row;
 		char * line = static_cast<char *>(buffer) + py * surface.Stride();
-		For_Each_Glyph_Run(rows + row * Data->Stride, first, last, [&](int start, int end) {
+		For_Each_Glyph_Run(rows + row * resolved.Stride, first, last, [&](int start, int end) {
 			// A recorded map pass takes each run as a fill; the GPU draws it when it renders the pass.
 			if (bbp != 2 || !GpuDraw_Fill(surface, Rect(x + start, py, end - start, 1), (unsigned short)pixel)) {
 				for (int at = x + start; at < x + end; at++) {
@@ -174,10 +178,11 @@ Point2D BitFontClass::Print(char const * string, Surface & surface, Rect const &
 			continue;
 		}
 
-		unsigned char const * glyph = Glyph_Or_Question(code);
-		if (glyph == NULL) {
+		ResolvedGlyph const resolved = Resolve(code);
+		if (resolved.Bytes == NULL) {
 			continue;
 		}
+		unsigned char const * glyph = resolved.Bytes;
 
 		// Text is drawn over the picture, so the emissive mask under the character goes to zero.
 		Rect const crect = Intersect(Rect(xpos, ypos, glyph[0] + XSpacing, Get_Height()), cliprect);
@@ -188,9 +193,9 @@ Point2D BitFontClass::Print(char const * string, Surface & surface, Rect const &
 			}
 		}
 		if (remap[2] != 0 && remap[2] != remap[0]) {
-			Draw_Glyph(glyph, buffer, surface, cliprect, xpos + 1, ypos + 1, shadow);
+			Draw_Glyph(resolved, buffer, surface, cliprect, xpos + 1, ypos + 1, shadow);
 		}
-		Draw_Glyph(glyph, buffer, surface, cliprect, xpos, ypos, foreground);
+		Draw_Glyph(resolved, buffer, surface, cliprect, xpos, ypos, foreground);
 
 		xpos += glyph[0] + XSpacing;
 	}

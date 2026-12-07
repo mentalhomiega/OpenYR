@@ -135,6 +135,45 @@ std::string Clean_Map_Name(std::string_view text)
 }
 
 
+// What a map editor or a loader leaves in a map's Name when nobody named it.
+bool Is_Placeholder_Map_Name(std::string_view name)
+{
+	for (char const * placeholder : {"No Name", "<none>", "none", "unnamed", "untitled"}) {
+		if (Equals_No_Case(name, placeholder)) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// A name written all in one case reads as shouting or as a file name, so its words start with capitals. A name with
+// mixed case was written by a person and is left alone, unless force is set, as it is for a name made from a file name.
+std::string Title_Case_If_Uniform(std::string name, bool force = false)
+{
+	bool lower = false;
+	bool upper = false;
+	for (char ch : name) {
+		lower = lower || std::islower((unsigned char)ch);
+		upper = upper || std::isupper((unsigned char)ch);
+	}
+	if ((!force && lower && upper) || (!force && !lower && name.size() <= 4)) {
+		return(name);
+	}
+	bool word_start = true;
+	for (char & ch : name) {
+		unsigned char const byte = (unsigned char)ch;
+		if (std::isalpha(byte)) {
+			ch = (char)(word_start ? std::toupper(byte) : (upper && !lower ? std::tolower(byte) : byte));
+			word_start = false;
+		} else {
+			word_start = !std::isdigit(byte) && ch != '\'';
+		}
+	}
+	return(name);
+}
+
+
 std::string Label_Or(std::string const & text, std::string_view name)
 {
 	return(Is_Drawable(text) ? text : Readable_Name(name));
@@ -216,7 +255,45 @@ LobbyModeType Mode_Of(LobbyIniClass const & ini, std::string const & name)
 	mode.ForcedLaunch = Keys_From(ini, ini.Get(name, "ForcedSpawnIniOptions", name + "ForcedSpawnIniOptions"));
 	mode.MultiplayerOnly = Text_Is_True(ini.Get(name, "MultiplayerOnly"));
 	mode.HumanPlayersOnly = Text_Is_True(ini.Get(name, "HumanPlayersOnly"));
+	std::optional<int> const difficulty = Parse_Decimal_Int(ini.Get(name, "CoopDifficultyLevel"));
+	mode.CoopDifficulty = difficulty.has_value() ? std::clamp(*difficulty, 0, 2) : -1;
+	mode.ForceNoTeams = Text_Is_True(ini.Get(name, "ForceNoTeams"));
+	mode.ForceRandomStarts = Text_Is_True(ini.Get(name, "ForceRandomStartLocations"));
 	return(mode);
+}
+
+
+std::vector<int> Numbers_Of(std::string const & text)
+{
+	std::vector<int> numbers;
+	for (std::string const & item : List_Of(text)) {
+		std::optional<int> const number = Parse_Decimal_Int(item);
+		if (number.has_value()) {
+			numbers.push_back(*number);
+		}
+	}
+	return(numbers);
+}
+
+
+// The client's co-op map keys. The computer seats are EnemyHouse0, EnemyHouse1 and so on, each "country,colour,start",
+// and the list ends at the first number a map does not have.
+LobbyCoopMapType Coop_Of(LobbyIniClass const & ini, std::string const & path)
+{
+	LobbyCoopMapType coop;
+	coop.Is = Text_Is_True(ini.Get(path, "IsCoopMission"));
+	if (!coop.Is) {
+		return(coop);
+	}
+	coop.DisallowedSides = Numbers_Of(ini.Get(path, "DisallowedPlayerSides"));
+	coop.DisallowedColors = Numbers_Of(ini.Get(path, "DisallowedPlayerColors"));
+	for (int index = 0; ini.Has(path, "EnemyHouse" + std::to_string(index)); index++) {
+		std::vector<int> const seat = Numbers_Of(ini.Get(path, "EnemyHouse" + std::to_string(index)));
+		if (seat.size() >= 3) {
+			coop.Enemies.push_back(LobbyEnemyType{seat[0], seat[1], seat[2]});
+		}
+	}
+	return(coop);
 }
 
 
@@ -244,6 +321,7 @@ LobbyMapType Map_Of(LobbyIniClass const & ini, std::string const & path)
 	if (!bases.empty()) {
 		map.ForcedLaunch.push_back(LobbyKeyValueType{"Bases", bases});
 	}
+	map.Coop = Coop_Of(ini, path);
 	return(map);
 }
 
@@ -487,10 +565,53 @@ void LobbyDeclarationsClass::Check_Map_Codes(std::function<bool(std::string cons
 		std::string const legacy = MAP_CODE_FOLDER + mode.LegacyMapCode;
 		if (legacy_paths && !mode.LegacyMapCode.empty() && exists(legacy)) {
 			mode.MapCode = legacy;
+			mode.FellBack = true;
 			continue;
 		}
 		mode.Problem = "Its map code file " + mode.MapCode + " is not in the mod.";
 	}
+}
+
+
+void LobbyDeclarationsClass::Check_Map_Files(std::function<bool(std::string const & file)> const & exists)
+{
+	for (LobbyMapType & map : Maps) {
+		map.Missing = !exists(map.File);
+	}
+	for (LobbyModeType & mode : Modes) {
+		bool const custom = std::any_of(CustomMapModes.begin(), CustomMapModes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); });
+		auto const names_mode = [&mode](LobbyMapType const & map) {
+			return(std::any_of(map.Modes.begin(), map.Modes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); }));
+		};
+		bool const named = std::any_of(Maps.begin(), Maps.end(), names_mode);
+		bool const offered = std::any_of(Maps.begin(), Maps.end(), [&](LobbyMapType const & map) { return(!map.Missing && names_mode(map)); });
+		if (mode.Problem.empty() && !custom && named && !offered) {
+			mode.Problem = "None of its maps are in the mod.";
+		}
+	}
+}
+
+
+std::vector<std::string> LobbyDeclarationsClass::Availability_Lines(bool hidden) const
+{
+	std::vector<std::string> lines;
+	for (LobbyModeType const & mode : Modes) {
+		if (!mode.Problem.empty()) {
+			lines.push_back("The game mode " + mode.Name + " is " + (hidden ? "hidden" : "disabled") + ": " + mode.Problem);
+		}
+	}
+	for (LobbyMapType const & map : Maps) {
+		if (map.Missing) {
+			lines.push_back("The map " + map.File + " is hidden: the mod has no such file.");
+		}
+	}
+	return(lines);
+}
+
+
+void LobbyDeclarationsClass::Drop_Unplayable_Modes(void)
+{
+	Modes.erase(std::remove_if(Modes.begin(), Modes.end(), [](LobbyModeType const & mode) { return(!mode.Problem.empty()); }), Modes.end());
 }
 
 
@@ -543,6 +664,68 @@ int LobbyDeclarationsClass::Find_Mode(std::string_view name) const
 		}
 	}
 	return(-1);
+}
+
+
+bool LobbyLayoutType::Side_Allowed(int side) const
+{
+	if (side < 0) {
+		return(DisallowedSides.empty());
+	}
+	return(std::find(DisallowedSides.begin(), DisallowedSides.end(), side) == DisallowedSides.end());
+}
+
+
+bool LobbyLayoutType::Color_Allowed(int color) const
+{
+	return(std::find(DisallowedColors.begin(), DisallowedColors.end(), color) == DisallowedColors.end());
+}
+
+
+bool LobbyLayoutType::Start_Reserved(int start) const
+{
+	return(std::any_of(Enemies.begin(), Enemies.end(), [start](LobbyEnemyType const & enemy) { return(enemy.Start == start); }));
+}
+
+
+std::string LobbyLayoutType::Describe(void) const
+{
+	std::string text = Coop ? "co-op" : "open";
+	text += " difficulty " + std::to_string(Difficulty) + " allied " + (EnemiesAllied ? "1" : "0");
+	text += NoTeams ? " noteams" : "";
+	text += RandomStarts ? " randomstarts" : "";
+	text += HumansOnly ? " humansonly" : "";
+	for (LobbyEnemyType const & enemy : Enemies) {
+		text += " enemy " + std::to_string(enemy.Side) + "/" + std::to_string(enemy.Color) + "/" + std::to_string(enemy.Start);
+	}
+	text += " barred sides " + std::to_string(DisallowedSides.size()) + " colors " + std::to_string(DisallowedColors.size());
+	return(text);
+}
+
+
+LobbyLayoutType LobbyDeclarationsClass::Layout(int mode, std::string_view file) const
+{
+	LobbyLayoutType layout;
+	if (mode < 0 || mode >= (int)Modes.size()) {
+		return(layout);
+	}
+	LobbyModeType const & chosen = Modes[mode];
+	layout.NoTeams = chosen.ForceNoTeams;
+	layout.RandomStarts = chosen.ForceRandomStarts;
+	layout.HumansOnly = chosen.HumanPlayersOnly;
+	layout.EnemiesAllied = CoopEnemiesAllied;
+
+	int const map = Find_Map(file);
+	if (map < 0 || !Maps[map].Coop.Is || !Map_In_Mode(file, mode)) {
+		return(layout);
+	}
+	LobbyCoopMapType const & coop = Maps[map].Coop;
+	layout.Coop = true;
+	layout.Enemies = coop.Enemies;
+	layout.DisallowedSides = coop.DisallowedSides;
+	layout.DisallowedColors = coop.DisallowedColors;
+	layout.Difficulty = chosen.CoopDifficulty;
+	return(layout);
 }
 
 
@@ -679,15 +862,16 @@ LobbyDeclarationsClass::NetworkReadType LobbyDeclarationsClass::Network_Read(std
 }
 
 
-std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file)
+std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std::string_view file, bool tidy)
 {
 	for (std::string_view text : {declared, own}) {
 		std::string name = Clean_Map_Name(text);
-		if (!name.empty() && Is_Drawable(name)) {
-			return(name);
+		if (!name.empty() && Is_Drawable(name) && !(tidy && Is_Placeholder_Map_Name(name))) {
+			return(tidy ? Title_Case_If_Uniform(name) : name);
 		}
 	}
-	return(Readable_Name(Base_Name(file)));
+	std::string const words = Readable_Name(Base_Name(file));
+	return(tidy ? Title_Case_If_Uniform(Clean_Map_Name(words), true) : words);
 }
 
 
@@ -762,14 +946,16 @@ std::vector<LobbyKeyValueType> LobbyDeclarationsClass::Launch_Keys(LobbyChoiceTy
 }
 
 
-std::vector<std::string> LobbyDeclarationsClass::Overlays(LobbyChoiceType const & choice, std::string_view file) const
+std::vector<std::string> LobbyDeclarationsClass::Overlays(LobbyChoiceType const & choice, std::string_view file, bool with_global) const
 {
 	std::vector<std::string> overlays;
 	int const mode = Find_Mode(choice.Mode);
 	if (mode >= 0) {
 		overlays.push_back(Modes[mode].MapCode);
 	}
-	overlays.push_back(GLOBAL_CODE);
+	if (with_global) {
+		overlays.push_back(GLOBAL_CODE);
+	}
 
 	std::vector<LobbyResolvedType> const resolved = Resolve(choice, file);
 	for (std::size_t index = 0; index < Options.size(); index++) {

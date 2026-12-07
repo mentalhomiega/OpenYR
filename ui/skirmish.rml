@@ -30,25 +30,25 @@
 				<div class="slot" data-for="slot, row : slots" data-if="slot.shown" data-class-off="!slot.active">
 					<div class="cell col-player">
 						<input type="text" class="handle" data-if="row == 0" maxlength="11" data-value="handle" data-event-change="queue('handle', ev.value)"/>
-						<select class="pick kind" data-attr-id="'kind' + row" data-if="row != 0" data-event-change="queue('slotkind', row, ev.value)">
+						<select class="pick kind" data-attr-id="'kind' + row" data-if="row != 0" data-attrif-disabled="slot.locked" data-attr-tip="slot.note" data-event-change="queue('slotkind', row, ev.value)">
 							<option data-for="entry : kinds" data-attr-value="it_index" data-attrif-selected="it_index == slot.kind">{{entry.label}}</option>
 						</select>
 					</div>
 					<div class="cell col-side">
-						<select class="pick side" data-attr-id="'side' + row" data-attrif-disabled="!slot.active" data-attr-tip="sides[slot.side].tip" data-event-change="queue('slotside', row, ev.value)">
-							<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == slot.side">{{entry.label}}</option>
+						<select class="pick side" data-attr-id="'side' + row" data-attrif-disabled="!slot.active || slot.locked" data-attr-tip="sides[slot.side].tip" data-event-change="queue('slotside', row, ev.value)">
+							<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == slot.side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 						</select>
 					</div>
 					<div class="cell col-color">
-						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.active" data-attr-tip="slot.colortip" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
+						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.active || slot.locked" data-attr-tip="slot.colortip" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
 					</div>
 					<div class="cell col-start">
-						<select class="pick start" data-attr-id="'start' + row" data-attrif-disabled="!slot.active" data-event-change="queue('slotstart', row, ev.value)">
+						<select class="pick start" data-attr-id="'start' + row" data-attrif-disabled="!slot.active || slot.locked || startslocked" data-event-change="queue('slotstart', row, ev.value)">
 							<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == slot.start">{{entry.label}}</option>
 						</select>
 					</div>
 					<div class="cell col-team">
-						<select class="pick team" data-attr-id="'team' + row" data-attrif-disabled="!slot.active" data-event-change="queue('slotteam', row, ev.value)">
+						<select class="pick team" data-attr-id="'team' + row" data-attrif-disabled="!slot.active || slot.locked || teamslocked" data-event-change="queue('slotteam', row, ev.value)">
 							<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == slot.team">{{entry.label}}</option>
 						</select>
 					</div>

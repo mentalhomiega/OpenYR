@@ -109,10 +109,20 @@ mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayer
 
 A mode whose map code file (`INI\Map Code\<name>.ini`, or the file `MapCodeIniName` names) is not in the mod's folder is
 listed with "(unavailable)" after its name and cannot be picked, in the skirmish lobby, the CnCNet room and the LAN
-lobby. The line under the mode list says which file is missing. A remembered choice of such a mode gives way to the first
-mode that can be played. A guest whose host plays such a mode is told in the room's start note. For Mental Omega
-the missing files are `Mission Hard.ini` and `Mission Mental.ini`. The Gedo Edition's modes all find a file once the
-`CustomIniPath` fallback below applies.
+lobby. The line under the mode list says which file is missing. A mode that some declared map names, none of whose maps
+the mod has, is unavailable the same way, unless `CustomMapModes` lists it. `[Lobby] UnplayableModes=hide` leaves such modes
+out of the lobbies instead; the default is `disable`. A remembered choice of an unavailable mode gives way to the first
+mode that can be played. A guest whose host plays such a mode is told in the room's start note.
+
+A declared map whose file the mod lacks is not offered in any mode. The skirmish lobby's startup log has one
+`[Lobby] The game mode <name> is disabled` or `is hidden` line for each unplayable mode and one
+`[Lobby] The map <file> is hidden` line for each missing map.
+
+A game never starts without the map code file of its mode or the file of an option it turns on: the match is refused
+and the log says which file is missing. `INI\Map Code\GlobalCode.ini` may be absent. For Mental Omega the modes without
+their own file are Mission Hard and Mission Mental; both use `Co-Op Hard.ini` through the fallback below, and Mission Mental
+is also unavailable because the mod has none of its maps. The Gedo Edition's co-op and survival modes use the fallback
+too, and its lobby hides four maps the package lacks: `coop_shandpvp`, `coop_ereality`, `shenji` and `deadofnight`.
 
 A mode that `[GameModes]` does not list but a map's `GameModes` names is added from its own section, after the listed
 modes. Mental Omega's Gedo Edition lists "Co-Op MO2.0 Easy" while its 56 co-op maps and its section say "Co-Op MO2Easy",
@@ -126,12 +136,52 @@ for the Co-Op MO2 modes) when the mod's `INI/Map Code` folder holds it; `[Lobby]
 A mod that declares a lobby has its maps named in one format wherever a lobby shows them: the description the
 declaration gives the map, else the map's own name, else its file name read as words. A leading player count such as
 `(2) ` is dropped, since the map picker shows the count in its own column. A name in a script the interface font cannot
-draw gives way to the next source. Files are not renamed.
+draw gives way to the next source, and so does a placeholder such as `No Name` or `<none>`. A name written all in one
+case, and a name made from a file name, get capitals on its words (`a_hill_to_die_on` gives A Hill To Die On); a name in
+mixed case is left as written. The picker sorts the names with numbers by value, and a mode's maps only are listed.
+`[Lobby] TidyMapNames=no` shows the names as the files give them. Files are not renamed.
+
+The log line `AUTOTEST lobby settled mode ... offered N` counts only the maps the declaration names in the mode. A custom
+mode also offers maps the declaration lacks, among them the snapshots and dumps a player or another test leaves in the
+user's folder, so counting them made the number change from one run to the next.
+
+## Co-op and challenge seats
+
+A map the declarations mark `IsCoopMission=true` and offer in the chosen mode fixes the seats, as the client's lobby
+does. We read these keys of the map's section:
+
+| Key | What it fixes |
+| --- | --- |
+| `EnemyHouse0`, `EnemyHouse1`, ... | One computer seat each, `country,color,start`: the country and color as the client numbers them (the same numbers the launch file uses), and the map's start waypoint counted from 0. The list ends at the first number the map lacks. |
+| `DisallowedPlayerSides` | The countries a person may not take. Random is barred with them, since it could land on one. |
+| `DisallowedPlayerColors` | The colors a person may not take. The free color picker is off on such a map. |
+
+and these keys of the mode's section: `CoopDifficultyLevel` (the computer seats' handicap: 0 is the hardest, 2 the easiest),
+`ForceNoTeams` and `ForceRandomStartLocations`. A mode's own locks hold on any map; the rest hold on a co-op map.
+
+The lobbies then show:
+
+- The skirmish lobby's first row is the person, on team 1, with the countries and colors the map allows, and no start a
+  computer seat holds. One locked row follows for each computer seat, with the level, country, color, start and team 2 the
+  map names, and the rows after them are closed. Each locked row says "Set by the map" in its tip. The person's own rows
+  come back when a mode or map with no fixed seats is chosen, and the settings file keeps those, not the map's.
+- The LAN lobby lists the computer seats after the people as rows the map sets, locks the AI players and AI level at the
+  map's, and greys the countries the map bars. The host moves a player who holds a barred country or color to the first
+  one allowed. When the match starts, every machine seats the computer players the map names, with those handicaps and
+  starts, and puts all the people on one team and the computer players on another when the houses are made.
+- A mode with `ForceNoTeams` shows every team as None and locks the team column; `ForceRandomStartLocations` does the
+  same for the start column.
+
+A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team instead of one team of allies.
+
+The Gedo Edition's "Co-Op MO2Easy" and "Co-Op MO2Hard" write `HHumanPlayersOnly` in their sections; the client reads
+nothing from that key, so we do not either, and those modes leave the AI slider where the seats put it.
+
+The built-in CnCNet room does not arrange co-op seats yet.
 
 ## Not done yet
 
-- Co-op and challenge rules: the map's co-op houses, human-only seats, `CoopDifficultyLevel`, `MinPlayersOverride`,
-  `EnforceMaxPlayers`, `ForceNoTeams` and `ForceRandomStartLocations`. A co-op mode's overlays apply when a launch file
-  names it, but the seats are not arranged as the client arranges them.
+- `MinPlayersOverride` and `EnforceMaxPlayers`, which limit how many people a room takes.
+- The built-in CnCNet room's co-op seats.
 - Randomized map code (`RandomizedMapCodeIniNames`), `MultiplayerGlobalCode.ini`, the difficulty drop-down's overlays,
   and options that disable sides (`DisallowedSideIndices`).

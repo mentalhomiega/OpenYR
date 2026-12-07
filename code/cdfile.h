@@ -32,6 +32,8 @@
 
 #pragma once
 
+#include <string>
+
 #include "bfiofile.h"
 
 /*
@@ -77,6 +79,7 @@ class CDFileClass : public BufferIOFileClass
 
 		static void Set_User_Path(char const * path);
 		static char const * User_Path(void);
+		static std::string Write_Path_For(char const * filename);
 
 	private:
 
