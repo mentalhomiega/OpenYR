@@ -1,0 +1,29 @@
+; The render item check on terrain objects (docs/PERF_REWORKS.md, rework C, stage 2): each draw of a terrain object is
+; made from the object and from its render item with nothing drawn, and the Draw_Shape calls of the two must be equal.
+; The scene on XMP08T2 covers what a terrain object's draws read: trees under the shroud at the start and revealed at
+; frame 20, a tree at 47,27 hit until it crumbles and is removed (a quarter of its strength a hit, with the warhead of
+; ares-relative-terrain.ini), the Tiberium tree at 43,72 animating, the ambient
+; light lowered by trigger action 73, a scroll, two zooms, and a save and load at frames 300 and 301.
+; Expected: no "RENDER_ITEM DIFFERENCE" line, and "RENDER_ITEM checked yes, draws that differed 0, of them from a stale item 0".
+; Run: scripts/run_autotest.ps1 -Build agent47 -Script tests/autotest/render-items-terrain.txt -Map XMP08T2.MAP -Seconds 240 -Filter "AUTOTEST|RENDER_ITEM|SAVING GAME|LOADING GAME|Exception"
+1 renderitemcheck 1
+5 rules ares-relative-terrain.ini
+10 view 47 27
+20 reveal
+30 treehit RelTerrainWH 47 27
+40 treehit RelTerrainWH 47 27
+50 treehit RelTerrainWH 47 27
+60 treehit RelTerrainWH 47 27
+70 treehit RelTerrainWH 47 27
+120 view 43 72
+160 trigaction 73 40 0
+200 lighting
+210 panview 240 160
+230 zoom 0.5
+260 zoom 1
+270 view 47 27
+300 command QuickSave
+301 command QuickLoad
+340 lighting
+360 renderitemcheck 0
+361 quit
