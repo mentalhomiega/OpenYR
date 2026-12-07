@@ -2277,12 +2277,14 @@ static bool Init_Fonts(void)
 			DebugString("Game font: GAME.FNT from %s, original game font %s%s, ASCII widths %d.\n", source.c_str(),
 				Original_Game_Font_In_Force() ? "on" : "off", Original_Game_Font_Forced() ? " (forced by a mod)" : "",
 				data->Ascii_Width_Sum());
-			Metal12FontPtr = new BitFontClass(data);
-			MapFontPtr = new BitFontClass(data);
-			Font6Ptr = new BitFontClass(data);
-			EditorFont = new BitFontClass(data);
-			Font8Ptr = new BitFontClass(data);
-			GradFont6Ptr = new BitFontClass(data);
+			DebugString("Game font: glyph fallback %s%s.\n", Glyph_Fallback_In_Force() ? "on" : "off", Glyph_Fallback_Forced() ? " (forced by a mod)" : "");
+			std::shared_ptr<GlyphFallbackClass> fallback = Make_Glyph_Fallback(data->Height());
+			Metal12FontPtr = new BitFontClass(data, fallback);
+			MapFontPtr = new BitFontClass(data, fallback);
+			Font6Ptr = new BitFontClass(data, fallback);
+			EditorFont = new BitFontClass(data, fallback);
+			Font8Ptr = new BitFontClass(data, fallback);
+			GradFont6Ptr = new BitFontClass(data, fallback);
 			return(true);
 		}
 		DebugString("GAME.FNT is not a usable font; using the older fonts.\n");

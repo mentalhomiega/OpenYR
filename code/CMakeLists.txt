@@ -238,6 +238,7 @@ target_link_libraries(OpenTS PRIVATE
     miniaudio
     lzo
     RmlUi::Core
+    freetype
     imgui
     SDL3::SDL3-static
     comctl32

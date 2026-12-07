@@ -91,6 +91,13 @@ While a mod is active, the game mounts the patch and expansion archives ahead of
 OriginalGameFont=no
 ```
 
+`[Display]` `GlyphFallback` forces the player's [Glyph fallback](/keys/glyphfallback/) setting on or off for every player while the mod is active. `yes` draws a character the game font lacks from an installed system font; `no` draws it as a question mark. The page of the player's setting then has no say, and the choice applies from the next start. A mod leaves the key out to let each player decide. Where two mods write the key the later mod's value is used.
+
+```ini title="mod.ini"
+[Display]
+GlyphFallback=yes
+```
+
 ## How overlays are read
 
 An overlay is read into the same database as the file it changes. A key it writes replaces the earlier value, a section or key it adds is added, and everything else keeps its earlier value. [INI syntax](/formats/ini-syntax/#repeats-and-later-files) covers how a replaced key moves within its section, which matters for type lists.

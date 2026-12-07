@@ -6,7 +6,12 @@ opents_add_test(BitFontContract
     SOURCES bitfontcontract.cpp
     ENGINE
         bitfontdata.cpp
+        dbgprint.cpp
+        glyphfallback.cpp
+        glyphtruetype.cpp
     DEFINITIONS WIN32 _WINDOWS _MBCS NOMINMAX
+    INCLUDES "${CMAKE_SOURCE_DIR}/thirdparty/freetype/include" ${OPENTS_GENERATED_DIR}
+    LIBRARIES freetype
     UTF8
     STAMP
 )

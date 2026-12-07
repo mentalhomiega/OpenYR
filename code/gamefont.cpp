@@ -17,9 +17,12 @@
 #include "dbgprint.h"
 #include "deploymentconfig.h"
 #include "globals.h"
+#include "glyphtruetype.h"
 #include "mixfile.h"
 #include "mods.h"
 #include "goptions.h"
+
+#include "ui/rml/rmlfontfallback.h"
 
 #include <filesystem>
 
@@ -66,6 +69,36 @@ bool Original_Game_Font_Forced(void)
 bool Original_Game_Font_In_Force(void)
 {
 	return(DeploymentConfig.OriginalGameFont.value_or(Options.OriginalGameFont));
+}
+
+
+bool Glyph_Fallback_Forced(void)
+{
+	return(DeploymentConfig.GlyphFallback.has_value());
+}
+
+
+bool Glyph_Fallback_In_Force(void)
+{
+	return(DeploymentConfig.GlyphFallback.value_or(Options.GlyphFallback));
+}
+
+
+std::shared_ptr<GlyphFallbackClass> Make_Glyph_Fallback(int height)
+{
+	if (!Glyph_Fallback_In_Force()) {
+		return(nullptr);
+	}
+
+	// The faces the UI falls back on, so that a character shows in both with the same shape.
+	std::vector<GlyphFace> faces;
+	for (UIFallbackFace const & wanted : UI_Fallback_Faces()) {
+		std::string const path = System_Font_File_Path(wanted.File);
+		if (!path.empty()) {
+			faces.push_back({path, wanted.Index});
+		}
+	}
+	return(std::make_shared<GlyphFallbackClass>(height, std::make_unique<TrueTypeGlyphSource>(std::move(faces))));
 }
 
 

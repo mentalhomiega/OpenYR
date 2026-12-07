@@ -1,0 +1,6 @@
+; Characters the game font lacks are drawn from a system TrueType font. The glyphs step logs where each character's glyph comes from. A mod's
+; [Display] GlyphFallback=yes forces the fallback on. Letters of the game font, such as c, a, f and the e with an acute accent, stay "original".
+; Expected: "Game font: glyph fallback on (forced by a mod)". The stock font has most Chinese, Japanese and Korean characters, which stay "original". U+20BB7, the Cyrillic and the Greek letters are "fallback" on a machine with segoeui.ttf, msyh.ttc, YuGothR.ttc and malgun.ttf in its Windows fonts folder, and the Latin letters are "original".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent51 -Script src-agent51/tests/autotest/glyph-fallback.txt -Mods "tests/autotest/glyph-fallback-on" -Map XMP29U2.MAP -Seconds 40 -Filter "Game font: glyph|Glyph fallback:|AUTOTEST glyphs|Exception"
+30 glyphs 中龘鬱躑뷁𠮷ㅎ ひらがな 日本語 한국어 Привет Ελλάς café
+60 quit
