@@ -424,9 +424,10 @@ What the animation draws still read outside the item:
   between the two halves of the barrel, and makes it visible for that draw. It goes with the structures.
 - The fill makes drawers the draw made before: the drawer of a cell animation's cell, a custom palette's drawer
   and the tinted drawer of a structure under the Iron Curtain.
-- An animation takes no part in the blend between two game frames (`Render_Blend_Offset`), with or without the
-  item: `RenderPrevCoord` is kept only for units, soldiers, aircraft and bullets. An animation attached to a
-  moving unit is drawn at the unit's place of the current game frame while the unit is drawn part way back.
+- An animation attached to an object is drawn with the object's blend between two game frames: `AnimClass::Render_Blend_Offset`
+  returns the owner's, and the item keeps the owner (`AnimRenderItem::Owner`) to ask it at draw time.
+  `RenderPrevCoord` is kept only for units, soldiers, aircraft and bullets, so an animation that belongs to no
+  object, or to a building, is not shifted. `tests/autotest/attach-anim-blend.txt` covers it.
 
 `tests/autotest/render-items-anims.txt` covers looping structure animations, animations attached to a standing
 and a moving tank, a translucent animation, free explosions, fires on a damaged structure, the Iron Curtain,

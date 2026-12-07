@@ -80,6 +80,8 @@ struct AnimRenderItem : RenderItem
 	int Height = 0;
 	// The height above the ground, filled only for a bouncing animation.
 	int HeightAboveGround = 0;
+	// The object the animation is attached to; the picture follows its blended place between game frames.
+	ObjectClass const * Owner = NULL;
 	// The pixels an attached effect moves the picture by.
 	Point2D DrawOffset;
 

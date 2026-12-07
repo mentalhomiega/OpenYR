@@ -536,6 +536,12 @@ Coord AnimClass::Center_Coord(void) const
 }
 
 
+Point2D AnimClass::Render_Blend_Offset(void) const
+{
+	return(xObject != NULL ? xObject->Render_Blend_Offset() : Point2D(0, 0));
+}
+
+
 /***********************************************************************************************
  * AnimClass::Render -- Draws an animation object.                                             *
  *                                                                                             *
@@ -733,6 +739,7 @@ void AnimClass::Fill_Render(AnimRenderItem & item) const
 {
 	item.Class = Class;
 	item.Place = Render_Coord();
+	item.Owner = xObject;
 	item.Height = Height;
 	item.HeightAboveGround = IsBouncing ? (int)HeightAGL : 0;
 	item.DrawOffset = DrawOffset;
@@ -780,6 +787,9 @@ bool AnimClass::Render_Item(AnimRenderItem const & item, Rect & cliprect, bool f
 	}
 	if (cliprect.Y > TacticalRect.Y) {
 		point.Y += TacticalRect.Y - cliprect.Y;
+	}
+	if (item.Owner != NULL) {
+		point += item.Owner->Render_Blend_Offset();
 	}
 	Draw_Item(item, point, cliprect);
 	return(true);
