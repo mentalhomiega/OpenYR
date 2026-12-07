@@ -21,6 +21,20 @@ The GPU path no longer has to match gamemd pixel for pixel. The software rendere
 look (`GpuRender=no`, or `GpuVoxels=no`); the GPU path becomes the modern look. Stage 1 still has an exact mode, so
 its first check can demand zero differing pixels.
 
+## Current state
+
+- **One route.** `GpuVoxels=yes` draws every voxel part of a map pass as geometry in `code/gpumapvoxel.cpp`, with the
+  shaders in `code/shaders/mapdraw/`. There is no image route and no `GpuVoxelPath` key. `GpuVoxels` is off by default;
+  the Smooth quality preset turns it on ([Settings](#settings)).
+- **What stays in software.** A pass that `Pass_Misfit` (`code/gpumap.cpp`) refuses is drawn in software, and the
+  `GPU_RENDER` line counts the reason ([PERFORMANCE.md](PERFORMANCE.md#gpu-pass-fallbacks)).
+- **Keys.** The developer keys of the cost work (`GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`,
+  `GpuVoxelBatching`) are on by default and change no pixel. `GpuVoxelSubpixel` places moving objects between map
+  pixels. `GpuVoxelSmoothTilt` and `VoxelSceneDepth` were proposals and do not exist.
+- **Where to read.** [GPU_VOXELS.md](GPU_VOXELS.md) has what a player sees. The newest costs are in
+  "Cost at a 4K view (done)" and the sections after it. The Stages up to stage 8 are history: some names in them
+  (`Part_Signature`, `Place_Parts`, `GpuVoxelTileStore`, `Source_Offset`) are gone with the image route.
+
 ## Where we start
 
 The object pass is recorded as a list of blits and drawn in that order over the uploaded tile layer. The table is the
@@ -249,7 +263,7 @@ without it and 29, 30, 31, 32, 33, 34 with it. Shapes drawn with the object (a s
 stand on whole map pixels. No automatic test pins it yet.
 
 Tilt on a slope comes from `Get_Slope_Matrix` for the cell's ramp (`DriveLocomotionClass::Build_Draw_Matrix`,
-`code/drive.cpp`), so it changes at once at a cell edge. A smooth tilt (proposal, later, `GpuVoxelSmoothTilt`) would
+`code/drive.cpp`), so it changes at once at a cell edge. A smooth tilt (a proposal we have not built, `GpuVoxelSmoothTilt`) would
 blend from the previous slope matrix by the object's progress across the cell, in the draw code only. Every blended
 matrix is a new prepared-object key (`GpuVoxelPrepKey`), so it raises preparation cost until stage 6 moves lighting
 to the GPU.
@@ -378,7 +392,7 @@ What we built, in the order of the plan:
 | 48 Kirovs at scale 2, zoomed, `Shared` against `Ordered` | 15 of 7,731,216 pixels differ |
 
 The "the voxel parts cannot be drawn" line is not a fallback count: a pass whose parts do not fit an empty image is
-refused by `Pass_Fits` without a line, and the line appears only when `Submit_Pass` fails afterwards. The checks above
+refused by `Pass_Misfit` without a line, and the line appears only when `Submit_Pass` fails afterwards. The checks above
 count fallbacks from `GPU_RENDER` lines.
 
 **Measurements.** 48 Kirovs (a test script with `perflog 1`) at 3840x2160, uncapped game
@@ -809,7 +823,7 @@ route and `GpuVoxelPath` are deleted. `GpuVoxels` keeps its default `no`.
 
 What we built:
 
-1. **One route.** `GpuVoxel_Fits` (`code/gpumapvoxel.cpp`) stays in `Pass_Fits` with a new job: it accepts a pass
+1. **One route.** `GpuVoxel_Fits` (`code/gpumapvoxel.cpp`) stays in `Pass_Misfit` with a new job: it accepts a pass
    only when the GPU can draw every voxel blit in it. It accepts an image blit of a part without shadow layers and a
    shadow blit of a part that is one prepared shadow. Any other voxel blit, or voxel programs that could not start,
    makes the software draw the pass, with one `GPU_VOXEL:` log line until a pass is accepted again.
@@ -1164,14 +1178,14 @@ gives 0 at seven frames of it.
   view draws no layers since the cost work, so it has no reset. With `GpuBlitGrouping` a blit can be drawn earlier
   than it was recorded, but never before a blit whose rectangle it touches, so the painter's order holds wherever two
   blits can share a pixel.
-- **Fallback still switches look.** A pass `Pass_Fits` refuses (more than 8 sonic waves, a map view wider or taller
+- **Fallback still switches look.** A pass `Pass_Misfit` refuses (more than 8 sonic waves, a map view wider or taller
   than 16,384 pixels, the chronoshift effect, an unsupported draw, or a voxel blit `GpuVoxel_Fits` does not accept) is
   drawn in software and shows the classic voxels for that frame. A pass whose voxel layers do not fit an empty model
   texture, or whose lighting tables do not fit the 4,029 rows, is not drawn: that picture shows the previous one, and
   the next pass is drawn in software.
 - **Zoomed out at 4K.** At the campaign and skirmish limit (`VIEW_ZOOM_MIN`, half the native zoom, `View_Zoom_Min` in
   `code/viewzoom.cpp`), the map view is twice the screen's map area each way: up to 7,680 by 4,320 map pixels on a
-  3840x2160 screen. `Pass_Fits` has no pixel limit, because the depth and alpha buffers are addressed by row and column. Before that,
+  3840x2160 screen. `Pass_Misfit` has no pixel limit, because the depth and alpha buffers are addressed by row and column. Before that,
   a view over 2^24 pixels was drawn in software at about 20 ms a picture. On XMP04T8 (a 7546x4245 view) every pass is drawn on the GPU ([GPU_MAP.md](GPU_MAP.md), Limits). What remains at
   that size is a map view wider or taller than 16,384 pixels, and the scale cap described under GPU memory below.
 - **Interface and minimap.** The radar draws units as pixels (`RadarTrackingClass`) and the sidebar draws shapes; neither
@@ -1290,14 +1304,15 @@ removed in stage 8; the game ignores it in an existing `RA2MD.INI`.
 | `GpuVoxelCull` | `yes`, `no` | `yes` | Added with the cost work and made exact after it ("An exact cull"): a developer key with no row. At scale 1 a layer is drawn without the voxels whose seven neighbours toward the viewer cover them; the picture is the same |
 | `GpuBlitGrouping` | `yes`, `no` | `yes` | Added with the cost work: a developer key with no row. A pass with voxel parts draws the blits of one program and state together where the picture allows |
 | `GpuVoxelBatching` | `yes`, `no` | `yes` | Added with "Shared draws for voxel blits": a developer key with no row. Voxel blits that follow each other in a pass share draw calls; the picture is the same |
-| `GpuVoxelSmoothTilt` | `yes`, `no` | `no` | Later |
-| `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini`, and per type in `artmd.ini` | `Row`, `Voxel` | `Row` | Later mod key: the row test as now, or the per-voxel footprint depth. A mod sets it because its `ZFudge*` values decide whether `Voxel` looks right |
+| `GpuVoxelSmoothTilt` | `yes`, `no` | `no` | Proposal, not built: the key does not exist |
+| `GpuVoxelSubpixel` | `yes`, `no` | `no` | Moving objects are placed by target pixels ([Placement between map pixels](#placement-between-map-pixels)); the Smooth preset turns it on |
+| `VoxelSceneDepth` in `[AudioVisual]` of `rulesmd.ini`, and per type in `artmd.ini` | `Row`, `Voxel` | `Row` | Proposal, not built: the key is not read. As a mod key it would be: the row test as now, or the per-voxel footprint depth. A mod sets it because its `ZFudge*` values decide whether `Voxel` looks right |
 
 A pass picks its route like this:
 
 | Condition | Voxel objects are drawn by |
 |---|---|
-| `GpuRender=no`, the classic interface, or a pass `Pass_Fits` refuses | The software |
+| `GpuRender=no`, the classic interface, or a pass `Pass_Misfit` refuses | The software |
 | `GpuVoxels=no` | The software voxel renderer, shown as ordinary blits |
 | `GpuVoxels=yes`, Direct3D 11 with vertex ID support | The GPU, straight into the pass |
 | `GpuVoxels=yes` without vertex ID support, or when the voxel program or its textures could not be made | The software, which draws every pass that has a voxel object |
