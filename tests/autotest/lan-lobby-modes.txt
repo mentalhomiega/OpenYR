@@ -4,7 +4,9 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/lan-lobby-modes.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Mods src-agent44/tests/autotest/lobby-modes -Filter "UISCRIPT|Lobby|Exception"
 ui waitfor backdrop
 ui wait 3000
-ui press Network
+ui press Multiplayer
+ui wait 1500
+ui press Local network (LAN)
 ui wait 3500
 ui click new
 ui wait 3000
