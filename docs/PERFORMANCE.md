@@ -7,6 +7,8 @@ screen. The code is in `code/perfstat.h` and `code/perfstat.cpp`.
 
 The measurements further down name `SoftShadows`, `Bloom`, `Shockwaves` and `CloudShadows`. We removed those GPU effects on 2026-11-20 ([GPU_MAP.md](GPU_MAP.md#settings)), so the keys no longer exist. The runs stay as the record of their time.
 
+The sections from Texture updates on are mostly measurement records. Each names the scene, the settings and the build change it compared, and its figures stay as measured then; later builds are not re-measured. A key or script a record names can be one that no longer exists.
+
 ## Recording
 
 Recording is off by default. It runs while the Perf lines or the performance overlay are on. While
@@ -987,7 +989,7 @@ Thread processor cycles a draw from frame 1,400 to 4,000, one run of the samplin
 
 In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games, and its two runs differed by more than a factor of two in logic time, so it compares nothing.
 
-What was left there, in the order of the time it would save: the ion blast fallback (done: [GPU pass fallbacks](#gpu-pass-fallbacks) has it), making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
+What remained there was making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
 
 The co-op map `coop_awither` is light at this view: a draw takes about 2.0 ms and the game holds its 45 frames a second.
 
@@ -1175,7 +1177,7 @@ What is left, in the order of the time it would save:
 
 - Message text costs about 0.15 ms a draw even after the change. Most of it is drawing every glyph again each frame; keeping each message's drawn rows would save most of it.
 - The atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`.
-- `Battery_Affects` and `Is_Being_Drained` are done: flags skip their walks until the first drain or charge-drain super weapon ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)). `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power.
+- `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power. `Battery_Affects` and `Is_Being_Drained` were fixed afterwards ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)).
 - The two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
 
 ## Target scans
