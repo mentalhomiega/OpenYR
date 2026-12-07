@@ -7,12 +7,11 @@
 ; shenji and deadofnight, and one "[Lobby] The game mode ... is disabled" line for each mode that cannot be played.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/lobby-modes-gedo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods GedoEdition -Filter "AUTOTEST|Lobby|Exception"
 ui waitfor backdrop
-ui waitbutton #1 60
+ui wait 8000
 ui press #1
-ui waitbutton #3 60
+ui wait 3000
 ui press #3
-ui waitfor lobby-mode 60
-ui wait 1000
+ui wait 5000
 ui shot lobby-gedo-open
 ui value lobby-mode
 ui set lobby-mode 8
