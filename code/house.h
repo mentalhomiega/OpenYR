@@ -1109,7 +1109,7 @@ class HouseClass : public AbstractClass
 		int Active_Count(TechnoTypeClass const * type) const;
 		// How many objects of the type the house owns, as the Owned*Quantity counts hold them.
 		int Owned_Count(TechnoTypeClass const * type) const;
-		bool Has_Keep_Alive(void) const;
+		bool Has_Keep_Alive(bool explicit_only = false) const;
 		bool Add_Reversed(TechnoTypeClass const * type);
 
 		int Can_Build(ObjectTypeClass const * type, bool illegal, bool nofactory) const;

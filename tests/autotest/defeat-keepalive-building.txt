@@ -1,0 +1,18 @@
+; In the long game a living object whose type says KeepAlive=yes keeps its owner in the game even when the type is
+; Insignificant and the owned counts leave it out. Real Mental Omega under Ares behaves so: a co-operative seat that holds
+; only a flag building (Insignificant=yes, KeepAlive=yes) the frames before its own objects arrive is not defeated, and
+; one whose flag says KeepAlive=no is, at frame 1. The player here loses everything but one such power plant. The player
+; must not be defeated while it lives: "observer" at frame 80 reports defeated 0. After the plant is destroyed at frame
+; 100 the player is defeated and the run ends with "AUTOTEST game over frame N: lost". Before the fix the player was
+; defeated at frame 35 and "observer" at frame 80 reported defeated 1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent46 -Script src-agent46/tests/autotest/defeat-keepalive-building.txt -AIPlayers 0 -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST observer|AUTOTEST   counts|game over|Game end|Exception"
+5 rules defeat-keepalive-building.ini
+20 killhouse player 0
+20 kill E1 1
+20 own GAPOWR 63 22
+80 counts player
+80 observer
+100 kill GAPOWR 1
+150 listhouse player
+200 observer
+300 quit
