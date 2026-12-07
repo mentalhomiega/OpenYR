@@ -30,11 +30,15 @@ namespace {
 RenderScene Scene;
 
 
+// Raised by RenderScene_Terrain_Changed.
+unsigned TerrainStamp = 1;
+
 void Drop_Items(void)
 {
 	Scene.Terrain.Clear();
 	Scene.Anim.Clear();
 	Scene.Infantry.Clear();
+	TerrainStamp++;
 }
 
 // The game frame the scene was filled at the end of; a draw of that scene comes after the frame count has risen.
@@ -49,6 +53,8 @@ int Fills = 0;
 std::int64_t FillNanoseconds = 0;
 long long ItemsFilled = 0;
 long long ItemsKept = 0;
+long long ZAdjustKept = 0;
+long long ZAdjustWorked = 0;
 
 
 // Fills the items of the objects whose draws read a changed value, or of every object, and gives a new object
@@ -201,6 +207,24 @@ void RenderScene_Cells_Relit(void)
 }
 
 
+void RenderScene_Terrain_Changed(void)
+{
+	TerrainStamp++;
+}
+
+
+unsigned RenderScene_Terrain_Stamp(void)
+{
+	return(TerrainStamp);
+}
+
+
+void RenderScene_Count_Z_Adjust(bool kept)
+{
+	(kept ? ZAdjustKept : ZAdjustWorked)++;
+}
+
+
 void RenderScene_Prepare_Draw(void)
 {
 	if (Invalid || Frame != FilledFrame + 1) {
@@ -231,6 +255,6 @@ InfantryRenderItem const * RenderScene_Infantry(ObjectClass const & object)
 
 void RenderScene_Log(void)
 {
-	DebugString("RENDER_SCENE fills %d, fill time %.3f ms in all, items filled %lld, left alone %lld, terrain items %d, animation items %d, soldier items %d\n", Fills, (double)FillNanoseconds / 1e6, ItemsFilled, ItemsKept,
-		(int)Scene.Terrain.Count(), (int)Scene.Anim.Count(), (int)Scene.Infantry.Count());
+	DebugString("RENDER_SCENE fills %d, fill time %.3f ms in all, items filled %lld, left alone %lld, terrain items %d, animation items %d, soldier items %d, soldier depth adjustments kept %lld, worked out %lld, terrain changes %u\n", Fills, (double)FillNanoseconds / 1e6, ItemsFilled, ItemsKept,
+		(int)Scene.Terrain.Count(), (int)Scene.Anim.Count(), (int)Scene.Infantry.Count(), ZAdjustKept, ZAdjustWorked, TerrainStamp);
 }

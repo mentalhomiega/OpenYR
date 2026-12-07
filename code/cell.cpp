@@ -144,7 +144,8 @@
 
 #include <algorithm>
 
-// Tells the path search when a cell's terrain, as its cell entry tests read it, has changed.
+// Tells the path search when a cell's terrain, as its cell entry tests read it, has changed, and the render scene
+// when what the soldiers' depth adjustments read has.
 struct PathTerrainWatch {
 	CellClass const * Cell;
 	LandType Land;
@@ -154,10 +155,16 @@ struct PathTerrainWatch {
 	bool UnderBridge;
 	bool Traversable;
 	bool EastWest;
+	IsometricTileType Tile;
+	int SubTile;
+	bool Overshadowed;
+	bool WasUnder;
+	bool Tunnel;
 
 	explicit PathTerrainWatch(CellClass const * cell) :
 		Cell(cell), Land(cell->Land_Type()), Height(cell->Height), Ramp(cell->Ramp), Tube(cell->Tube),
-		UnderBridge(cell->IsUnderBridge), Traversable(cell->IsBridgeTraversable), EastWest(cell->IsBridgeEastWest)
+		UnderBridge(cell->IsUnderBridge), Traversable(cell->IsBridgeTraversable), EastWest(cell->IsBridgeEastWest),
+		Tile(cell->ITType), SubTile(cell->SubTile), Overshadowed(cell->IsOvershadowed), WasUnder(cell->WasUnderBridge), Tunnel(cell->Has_Tunnel())
 	{
 	}
 
@@ -174,6 +181,11 @@ struct PathTerrainWatch {
 
 	~PathTerrainWatch()
 	{
+		if (Height != Cell->Height || Ramp != Cell->Ramp || Tube != Cell->Tube || UnderBridge != Cell->IsUnderBridge
+			|| EastWest != Cell->IsBridgeEastWest || Tile != Cell->ITType || SubTile != Cell->SubTile
+			|| Overshadowed != Cell->IsOvershadowed || WasUnder != Cell->WasUnderBridge || Tunnel != Cell->Has_Tunnel()) {
+			RenderScene_Terrain_Changed();
+		}
 		unsigned speeds = 0;
 		if (Height != Cell->Height || Ramp != Cell->Ramp || Tube != Cell->Tube || UnderBridge != Cell->IsUnderBridge
 			|| Traversable != Cell->IsBridgeTraversable || EastWest != Cell->IsBridgeEastWest) {
@@ -1424,7 +1436,10 @@ void CellClass::Recalc_Attributes(int cell_height)
 			if (list) {
 				while (*list != REFRESH_EOL && *list != CELL_NONE) {
 					Cell pos = CellID + *list;
-					Map[pos].IsOvershadowed = true;
+					if (!Map[pos].IsOvershadowed) {
+						Map[pos].IsOvershadowed = true;
+						RenderScene_Terrain_Changed();
+					}
 					list++;
 				}
 			}
@@ -1520,6 +1535,7 @@ void CellClass::Destroy_Bridge(void)
 void CellClass::Set_Under_Bridge(FacingType facing, bool state)
 {
 	Search.Note_Terrain_Change(CellID, ~0u);
+	RenderScene_Terrain_Changed();
 
 	/*
 	 * Preload this deck cell's overlay frame for the bridge orientation. This is

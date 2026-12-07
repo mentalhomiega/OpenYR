@@ -481,6 +481,30 @@ games were running, so the times are provisional):
   fill, so the fill is a net cost at one draw for each game frame. By these numbers it would pay for itself from about
   three draws for each game frame, where the render frame rate is well above the game's; we have not measured that.
 
+**Results with the kept depth adjustment** (2026-12-07; no other game was running, three runs of each setting on Unthinkable,
+4K, `GpuRender=yes`):
+
+- `InfantryClass::Cached_Z_Adjust` keeps a soldier's depth adjustment in its item and works it out again only when the
+  soldier's cell, cell of placement, facing (eight directions) or bridge flag changed, or `RenderScene_Terrain_Changed()`
+  was called. The height and the locomotion's own adjustment are added at each fill, so a soldier walking a slope keeps
+  its value. A soldier standing on a ramp is always worked out again, because the overlays beside a ramp
+  are not tracked. Over frames 200 to 3,000 of Unthinkable 1,882,666 fills kept the value and 19,321 worked it out (`RENDER_SCENE` line).
+- `RenderScene_Terrain_Changed()` is called wherever a cell's tile, sub-tile, height, ramp, tunnel or bridge state
+  can change: `Recalc_Attributes` (when one of those changed), the bridge flag setter, the map's bridge repair, ice and
+  map reading routines, tile marking, tube changes, the vein and terrain deform tools and the autotest height step.
+  Calls from the footstep routine (`Crack_Ice`, which runs for every step on any theater) and from each shadow-caster recalculation made every soldier work it out again in
+  31 percent of the fills, so both now call it only when something changed.
+- The fill takes 0.14 to 0.19 ms a game frame (0.146, 0.165, 0.210; the scene phase), against 0.40 to 0.42 ms before the cache. A full `Get_Z_Adjust` costs about 200 ns; a kept one costs a few
+  nanoseconds. The other work of a soldier's fill is about 190 ns: its place, light, shape file, drawer and visual character.
+- Game frames a second with `RenderItems=yes`: 163, 212, 193; with `no`: 199, 202, 186. The object draw
+  takes 0.58 to 0.76 ms with `yes` and 0.69 to 0.74 with `no`. The fill is about what the draw saves at one draw
+  for each game frame, so the soldiers are break-even there; more draws for each game frame make it a gain.
+- The sim hash at frame 3,000 is 6FE6D8A5 with `yes` and `no`, the busy skirmish hash at frame 1,500 is 695C21E6, as before.
+  The render item check finds 0 differing draws on Unthinkable (1280x720, `GpuRender` on and off) and on the busy
+  skirmish (`GpuRender` on and off).
+- A soldier is still filled on every game frame. A stationary soldier cannot be skipped yet, since its light, fog,
+  drawer and cloak come from cells, houses and the player that do not report a change.
+
 **Soldiers** (`InfantryClass`). `InfantryRenderItem` holds the type; the place and the place a game frame before;
 the fog, tube, transport, height and ion blast flags; the shape file (a disguise or a web changes it) and the
 depth adjustment of the soldier's cell; the brightness after a flash, the Iron Curtain and a tint; the visual

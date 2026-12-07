@@ -173,6 +173,7 @@ class InfantryClass : public FootClass
 		**	item and the soldier's type, never a soldier.
 		*/
 		void Fill_Render(InfantryRenderItem & item) const;
+		int Cached_Z_Adjust(InfantryRenderItem & item) const;
 		// A soldier on the map is drawn between game frames from where it was a game frame before, and its
 		// light, drawer and fog come from the cells and houses around it, so it is filled on every game frame.
 		bool Needs_Render_Fill(void) const {return(IsRenderChanged || !IsInLimbo);}

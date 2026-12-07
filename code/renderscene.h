@@ -139,6 +139,17 @@ struct InfantryRenderItem : RenderItem
 	// The soldier's shape file, which a disguise or a web changes, and the depth adjustment of its cell.
 	ShapeSet const * Image = NULL;
 	int ZAdjust = 0;
+	// What ZAdjust was worked out from (InfantryClass::Cached_Z_Adjust), which stays while none of it changes.
+	struct ZAdjustKey
+	{
+		Cell Position;
+		Cell Placed;
+		int Facing = -1;
+		bool IsOnBridge = false;
+		unsigned Stamp = 0;
+	} ZAdjustFrom;
+	int ZAdjustRest = 0;
+	bool IsZAdjustKnown = false;
 
 	// The brightness the body is drawn at, after a flash, the Iron Curtain and a tint. A soldier on a bridge or
 	// under one is lit differently from one on the ground.
@@ -222,6 +233,16 @@ void RenderScene_Forget(ObjectClass const & object);
 // Call when the light or the drawer of a map cell has changed: the next fill fills every item again, since
 // the items hold the light and the drawer of their object's cell.
 void RenderScene_Cells_Relit(void);
+
+// Call when a cell's tile, height, ramp, tunnel or bridge state changes: the soldiers' depth adjustments, which read
+// the cells around them, are worked out again.
+void RenderScene_Terrain_Changed(void);
+
+// Counts the calls of RenderScene_Terrain_Changed.
+unsigned RenderScene_Terrain_Stamp(void);
+
+// Counts the depth adjustments a soldier's fill took from its item and the ones it worked out, for the log.
+void RenderScene_Count_Z_Adjust(bool kept);
 
 // Call before a draw of the map view, outside the draw purity scope: fills the scene when it is not the one the
 // last game frame left.

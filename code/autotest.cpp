@@ -5309,6 +5309,7 @@ static void Raise_Step(StepType const & step)
 			Cell const cell(x, y);
 			if (Map.Is_Valid(cell)) {
 				Map[cell].Height = (char)level;
+				RenderScene_Terrain_Changed();
 				if (ramp >= 0) {
 					Map[cell].Ramp = ramp;
 				}

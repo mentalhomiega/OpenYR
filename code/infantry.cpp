@@ -940,6 +940,37 @@ int InfantryClass::Draw_Shadow_Height(void) const
 
 
 /// <summary>
+/// Gives the depth adjustment of the soldier, which reads the cells around it, from the item when none of what it
+/// depends on has changed: the soldier's cell and facing, and the terrain (RenderScene_Terrain_Changed). A soldier
+/// on a ramp is always worked out again, as the overlays beside the ramp can change it.
+/// </summary>
+int InfantryClass::Cached_Z_Adjust(InfantryRenderItem & item) const
+{
+	// What the height and the locomotion add is worked out each time; the rest is the cells' part.
+	int const added = (Locomotion ? Locomotion->Z_Adjust() : 0) - TacticalMap->Z_Lepton_To_Pixel(Get_Height());
+	InfantryRenderItem::ZAdjustKey key;
+	key.Position = PositionCell;
+	key.Placed = Get_Cell();
+	key.Facing = (int)PrimaryFacing.Current().As_Dir8();
+	key.IsOnBridge = IsOnBridge;
+	key.Stamp = RenderScene_Terrain_Stamp();
+
+	if (item.IsZAdjustKnown && key.Position == item.ZAdjustFrom.Position && key.Placed == item.ZAdjustFrom.Placed
+		&& key.Facing == item.ZAdjustFrom.Facing && key.IsOnBridge == item.ZAdjustFrom.IsOnBridge
+		&& key.Stamp == item.ZAdjustFrom.Stamp) {
+		RenderScene_Count_Z_Adjust(true);
+		return(item.ZAdjustRest + added);
+	}
+	RenderScene_Count_Z_Adjust(false);
+	int const adjust = Get_Z_Adjust();
+	item.ZAdjustFrom = key;
+	item.ZAdjustRest = adjust - added;
+	item.IsZAdjustKnown = Map[PositionCell].Ramp == 0;
+	return(adjust);
+}
+
+
+/// <summary>
 /// Fills the render item with what the draws of this soldier read. A soldier in limbo is not drawn, so only the
 /// values that say so are filled.
 /// </summary>
@@ -959,7 +990,7 @@ void InfantryClass::Fill_Render(InfantryRenderItem & item) const
 	item.HeightAGL = HeightAGL;
 	item.IonBlastOffset = IonBlastYDrawOffset;
 	item.Image = (ShapeSet const *)Get_Image_Data();
-	item.ZAdjust = Get_Z_Adjust();
+	item.ZAdjust = Cached_Z_Adjust(item);
 	item.Brightness = Drawn_Brightness(Draw_Brightness());
 	item.ShadowHeight = Draw_Shadow_Height();
 	item.PlaceZ = PositionCoord.Z;
