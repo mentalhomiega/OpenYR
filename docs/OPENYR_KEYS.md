@@ -243,6 +243,7 @@ Bounty.Value=200
 | [`MoveToCellWide`](../manual/content/keys/movetocellwide--global-rules.md) | computed | Whether a Move to Cell team script line on a map with `NewINIFormat=4` or higher gives its cell as `1000 * Y + X`. | OpenYR |
 | [`MultipleFactoryCap`](../manual/content/keys/multiplefactorycap--global-rules.md) | `0` | The most factories of one category that count toward the MultipleFactory build-time adjustment. | OpenTS |
 | [`MutateFriendly`](../manual/content/keys/mutatefriendly.md) | `yes` | Whether the genetic mutator also mutates infantry of the firing house and its allies. | OpenYR |
+| [`PathUnrestrictedFallback`](../manual/content/keys/pathunrestrictedfallback--global-rules.md) | `no` | Lets a route search that failed inside its corridor five times run once more with no corridor, so a unit whose corridor crosses a blocked link still finds its way. | OpenYR |
 | [`RecheckPrerequisites`](../manual/content/keys/recheckprerequisites--global-rules.md) | `yes` | Removes a type's sidebar cameo and cancels its production once the house no longer meets the type's prerequisites, tech level or ownership rules. | OpenTS |
 | [`ScriptedCameraHeight`](../manual/content/keys/scriptedcameraheight.md) | `900` | The height, in map pixels, that a scripted scene's zoom shows. | OpenYR |
 | [`SelfHealCap`](../manual/content/keys/selfhealcap.md) | `-1` | The share of maximum strength at which self-healing stops. | OpenTS |
