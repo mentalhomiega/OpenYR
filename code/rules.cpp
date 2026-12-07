@@ -320,6 +320,7 @@ RulesClass::RulesClass(void) :
 	IsUseCameoSortOrder(false),
 	IsSortCameoByName(false),
 	AircraftWaypointReload(true),
+	PathUnrestrictedFallback(false),
 	WaypointAttackFromFirst(true),
 	IsBlendedFog(true),
 	IsCompEasyBonus(true),
@@ -2336,6 +2337,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsSortCameoByName = ini.Get_Bool(GENERAL, "SortCameoByName", IsSortCameoByName);
 		AircraftWaypointReload = ini.Get_Bool(GENERAL, "AircraftWaypointReload", AircraftWaypointReload);
 		WaypointAttackFromFirst = ini.Get_Bool(GENERAL, "WaypointAttackFromFirst", WaypointAttackFromFirst);
+		PathUnrestrictedFallback = ini.Get_Bool(GENERAL, "PathUnrestrictedFallback", PathUnrestrictedFallback);
 		IsFineDifficulty = ini.Get_Bool(GENERAL, "FineDiffControl", IsFineDifficulty);
 		TeamDelays = ini.Get_IntList(GENERAL, "TeamDelays", TeamDelays);
 		IsFirestormTriggerHumans = ini.Get_Bool(GENERAL, "FirestormTriggerHumans", IsFirestormTriggerHumans);
@@ -4387,6 +4389,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsBodyFrameFromIdle);
 	stream.Serialize(AircraftWaypointReload);
 	stream.Serialize(WaypointAttackFromFirst);
+	stream.Serialize(PathUnrestrictedFallback);
 }
 
 

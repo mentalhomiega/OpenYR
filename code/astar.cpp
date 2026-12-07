@@ -17,6 +17,7 @@
 
 #include "_astar.h"
 #include "_map.h"
+#include "_rules.h"
 #include "cell.h"
 #include "dbgprint.h"
 #include "foot.h"
@@ -31,6 +32,7 @@
 #include "overtype.h"
 #include "pathfail.h"
 #include "random.h"
+#include "rules.h"
 #include "scenario.h"
 #include "tunnel.h"
 #include "tube.h"
@@ -2215,6 +2217,7 @@ PathStruct * AStarClass::Search_Path(Cell const & from, Cell const & to, FootCla
 
 	i = 0;
 	int tries = (max_loops == -1) ? 5 : 1;
+	bool corridor_exhausted = false;
 
 	while (true) {
 
@@ -2250,15 +2253,26 @@ PathStruct * AStarClass::Search_Path(Cell const & from, Cell const & to, FootCla
 		with_hs = IsHSEnabled ? true : false;
 
 		if (i >= tries) {
+			corridor_exhausted = true;
 			break;
 		}
 
 		if (with_hs) {
 			if (!Find_Path_Hierarchical(hs_from, hs_to, move_zone, foot)) {
+				corridor_exhausted = true;
 				break;
 			}
 		}
 
+	}
+
+	/*
+	**	OpenYR only: gamemd gives up here. With PathUnrestrictedFallback the cell search runs once more
+	**	with no corridor, so a unit whose corridor crosses a blocked link still finds its way.
+	*/
+	if (path == NULL && corridor_exhausted && Rule->PathUnrestrictedFallback) {
+		Clear();
+		path = Find_Path_Regular(from, to, foot, moves, max_loops, false);
 	}
 
 	return(path);
@@ -2610,7 +2624,7 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 	key.Type = (uintptr_t)foot->TClass;
 	key.Rtti = foot->RTTI;
 	key.Flags = (foot->IsOnBridge ? 1 : 0) | (foot->IsLocked ? 2 : 0) | (foot->Is_Allowed_To_Leave_Map() ? 4 : 0)
-		| (foot->IsTethered ? 8 : 0) | (ScenarioInit ? 16 : 0);
+		| (foot->IsTethered ? 8 : 0) | (ScenarioInit ? 16 : 0) | (Rule->PathUnrestrictedFallback ? 32 : 0);
 	return(true);
 }
 

@@ -43,6 +43,7 @@ records:
   render-frame-rate: OpenYR
   sidebar-strip-default-capacity: OpenYR
   aircraft-waypoint-reload: OpenYR
+  path-unrestricted-fallback: OpenYR
   brightness-and-gamma: OpenYR
   colour-blind-correction: OpenYR
   frame-rate-limit-option: OpenYR

@@ -11,6 +11,7 @@ keys:
   - MovementZone
   - Passive
   - PathDelay
+  - PathUnrestrictedFallback
   - Speed
   - Stray
   - ThreatAvoidanceCoefficient
@@ -92,6 +93,10 @@ When a pass fails inside a corridor, the search strikes out corridor links at th
 In the second case, if that block is not on the corridor or the corridor has only one block, the corridor is dropped instead. If the five passes are not used up, one final pass then searches without it.
 
 If the block stage then finds no chain that avoids the struck links, the request ends with no route.
+
+:::note[OpenYR: one more pass with no corridor]
+The original game gives up after the fifth failed pass. With [`PathUnrestrictedFallback=yes`](/keys/pathunrestrictedfallback/), OpenYR runs one more pass with no corridor before it gives up. That diverges from the original game, and the key is off by default.
+:::
 
 When the search finds no route, the object stops. What happens next depends on where the destination is:
 
