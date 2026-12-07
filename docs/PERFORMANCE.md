@@ -77,11 +77,8 @@ The performance overlay shows the frame rates, two frame-time graphs and the tim
 the top left of the map view. It is for testers: turn it on where the game runs badly and take a
 screenshot for the report. The code is in `code/ui/dev/uiperfoverlay.cpp`.
 
-- The `PerfOverlay` command cycles it through Basic, Detailed and off. Its default key is Ctrl+Shift+P
-  in both control schemes, and the keyboard page rebinds it like any other command.
-- `PerfOverlay=Off|Basic|Detailed` under `[Video]` sets the level at start. The Graphics page shows it as
-  the Performance overlay switch, which picks Basic. The key changes the same setting, so the next save
-  of the settings keeps the level the key left.
+- The [`PerfOverlay` command](../manual/content/commands/perfoverlay.md) cycles it through Basic, Detailed and off.
+- The [`PerfOverlay` key](../manual/content/keys/perfoverlay--client-settings.md) sets the level at start.
 
 It is drawn with Dear ImGui at the window's own resolution, after the frame, so it shows with
 `GpuRender` on and off, in both interfaces and with the render thread. Its text is about 13 pixels high
@@ -289,16 +286,7 @@ The 200 `hash` lines are the same with the table on and off on all four missions
 
 `ParallelPaths=yes` searches the paths of walking and driving units in batches on several threads. It is off by default. With it on, paths and the order of some first steps differ from the original game's, so it is a rule of the match: every player plays the same value.
 
-| Game | Where the value comes from |
-|---|---|
-| Campaign or skirmish started from the menus | `ParallelPaths` in `[Options]` of `RA2MD.INI` |
-| Any game started from a launch file | `ParallelPaths` in `[Settings]` of the launch file |
-| Multiplayer started from the menus | Always off for now |
-| Saved game | The value the game was started with |
-
-`PathThreads` in `[Options]` of `RA2MD.INI` is the number of threads on this machine, 1 to 32. The default 0 uses one less than the number of processor threads, at most 8. The thread count does not change any path, so players in one match can use different counts.
-
-Both `RA2MD.INI` keys have a row on the Performance settings page: Parallel path searches and Path search threads.
+Where a game takes `ParallelPaths` from, and what `PathThreads` sets, are on the key pages: [`ParallelPaths`](../manual/content/keys/parallelpaths--client-settings.md) and [`PathThreads`](../manual/content/keys/paththreads--client-settings.md). A saved game keeps the value it was started with. The thread count does not change any path, so players in one match can use different counts.
 
 A frame makes two batches:
 
