@@ -56,6 +56,9 @@ class ModClass
 		// [Lobby] LegacyMapCode=: whether a mode whose own map code file is missing uses the file its section's
 		// CustomIniPath names. On by default.
 		bool LobbyLegacyMapCode = true;
+		// [Lobby] UnplayableModes=: "disable" lists a mode whose files are missing, greyed out with the reason;
+		// "hide" leaves it out of the lobby. Disable by default.
+		bool LobbyHideUnplayableModes = false;
 
 		std::string const & Overlay(ModOverlayType type) const;
 };

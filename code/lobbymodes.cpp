@@ -487,10 +487,53 @@ void LobbyDeclarationsClass::Check_Map_Codes(std::function<bool(std::string cons
 		std::string const legacy = MAP_CODE_FOLDER + mode.LegacyMapCode;
 		if (legacy_paths && !mode.LegacyMapCode.empty() && exists(legacy)) {
 			mode.MapCode = legacy;
+			mode.FellBack = true;
 			continue;
 		}
 		mode.Problem = "Its map code file " + mode.MapCode + " is not in the mod.";
 	}
+}
+
+
+void LobbyDeclarationsClass::Check_Map_Files(std::function<bool(std::string const & file)> const & exists)
+{
+	for (LobbyMapType & map : Maps) {
+		map.Missing = !exists(map.File);
+	}
+	for (LobbyModeType & mode : Modes) {
+		bool const custom = std::any_of(CustomMapModes.begin(), CustomMapModes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); });
+		auto const names_mode = [&mode](LobbyMapType const & map) {
+			return(std::any_of(map.Modes.begin(), map.Modes.end(), [&mode](std::string const & listed) { return(Equals_No_Case(listed, mode.Name)); }));
+		};
+		bool const named = std::any_of(Maps.begin(), Maps.end(), names_mode);
+		bool const offered = std::any_of(Maps.begin(), Maps.end(), [&](LobbyMapType const & map) { return(!map.Missing && names_mode(map)); });
+		if (mode.Problem.empty() && !custom && named && !offered) {
+			mode.Problem = "None of its maps are in the mod.";
+		}
+	}
+}
+
+
+std::vector<std::string> LobbyDeclarationsClass::Availability_Lines(bool hidden) const
+{
+	std::vector<std::string> lines;
+	for (LobbyModeType const & mode : Modes) {
+		if (!mode.Problem.empty()) {
+			lines.push_back("The game mode " + mode.Name + " is " + (hidden ? "hidden" : "disabled") + ": " + mode.Problem);
+		}
+	}
+	for (LobbyMapType const & map : Maps) {
+		if (map.Missing) {
+			lines.push_back("The map " + map.File + " is hidden: the mod has no such file.");
+		}
+	}
+	return(lines);
+}
+
+
+void LobbyDeclarationsClass::Drop_Unplayable_Modes(void)
+{
+	Modes.erase(std::remove_if(Modes.begin(), Modes.end(), [](LobbyModeType const & mode) { return(!mode.Problem.empty()); }), Modes.end());
 }
 
 
@@ -762,14 +805,16 @@ std::vector<LobbyKeyValueType> LobbyDeclarationsClass::Launch_Keys(LobbyChoiceTy
 }
 
 
-std::vector<std::string> LobbyDeclarationsClass::Overlays(LobbyChoiceType const & choice, std::string_view file) const
+std::vector<std::string> LobbyDeclarationsClass::Overlays(LobbyChoiceType const & choice, std::string_view file, bool with_global) const
 {
 	std::vector<std::string> overlays;
 	int const mode = Find_Mode(choice.Mode);
 	if (mode >= 0) {
 		overlays.push_back(Modes[mode].MapCode);
 	}
-	overlays.push_back(GLOBAL_CODE);
+	if (with_global) {
+		overlays.push_back(GLOBAL_CODE);
+	}
 
 	std::vector<LobbyResolvedType> const resolved = Resolve(choice, file);
 	for (std::size_t index = 0; index < Options.size(); index++) {

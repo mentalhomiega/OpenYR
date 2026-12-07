@@ -44,4 +44,6 @@ int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode);
 
 // Applies the overlays of the session's lobby choice over the scenario being read, in the client's order. Only a
 // skirmish or a match a launch file started has a choice; any other game, and a game with no choice, is left alone.
-void Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map);
+// False, with nothing applied, when the choice's mode cannot be played or a file it needs is missing: the game must
+// not start. GlobalCode.ini may be absent.
+bool Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map);

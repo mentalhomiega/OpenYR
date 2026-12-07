@@ -109,6 +109,16 @@ void Read_Declarations(DeclaredType & declared, char const * lobby)
 	declared.Declarations.Check_Map_Codes([&declaring](std::string const & path) { return(File_Exists_In(declaring->Folder, path)); },
 		declaring->LobbyLegacyMapCode);
 	Log_Missing_Overlays(declared.Declarations, declaring->Folder);
+	declared.Declarations.Check_Map_Files([](std::string const & file) { return(CCFileClass(file.c_str()).Is_Available()); });
+	if (lobby == SKIRMISH_LOBBY) {
+		// The room's declarations share the modes and maps, so only the skirmish lobby's are logged.
+		for (std::string const & line : declared.Declarations.Availability_Lines(declaring->LobbyHideUnplayableModes)) {
+			DebugString("[Lobby] %s\n", line.c_str());
+		}
+	}
+	if (declaring->LobbyHideUnplayableModes) {
+		declared.Declarations.Drop_Unplayable_Modes();
+	}
 	Folder = declaring->Folder;
 	DebugString("[Lobby] %s declares %d game modes, %d game options and %d maps for the %s lobby.\n", declaring->Name.c_str(),
 		(int)declared.Declarations.Modes.size(), (int)declared.Declarations.Options.size(), (int)declared.Declarations.Maps.size(), lobby);
@@ -184,20 +194,34 @@ int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode)
 }
 
 
-void Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map)
+bool Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map)
 {
 	if (Session.Options.LobbyChoice.empty() || Shellmap_In_Scope()) {
-		return;
+		return(true);
 	}
 	if (Session.Type != GAME_SKIRMISH && Session.Type != GAME_IPX && !Spawner_Is_Active()) {
-		return;
+		return(true);
 	}
 	// A skirmish took its choice from the skirmish lobby; a network match, from the room's or the LAN lobby's.
 	LobbyDeclarationsClass const & lobby = Session.Type == GAME_SKIRMISH ? Mod_Lobby() : Mod_Lobby_Network();
 	LobbyChoiceType const choice = LobbyChoiceType::From_Text(Session.Options.LobbyChoice);
 	if (lobby.Is_Empty() || lobby.Find_Mode(choice.Mode) < 0) {
 		DebugString("[Lobby] No mod declares the game mode %s; %s is played as it is.\n", choice.Mode.c_str(), map);
-		return;
+		return(true);
+	}
+
+	// A game never starts without a file its mode or options name; GlobalCode.ini alone may be absent.
+	if (!lobby.Mode_Is_Playable(lobby.Find_Mode(choice.Mode))) {
+		DebugString("[Lobby] %s is not started: the game mode %s cannot be played. %s\n", map, choice.Mode.c_str(),
+			lobby.Modes[lobby.Find_Mode(choice.Mode)].Problem.c_str());
+		return(false);
+	}
+	for (std::string const & path : lobby.Overlays(choice, map, false)) {
+		LobbyIniClass probe;
+		if (!Load_Overlay(path, probe)) {
+			DebugString("[Lobby] %s is not started: %s is not in %s.\n", map, path.c_str(), Folder.c_str());
+			return(false);
+		}
 	}
 
 	for (std::string const & path : lobby.Overlays(choice, map)) {
@@ -209,4 +233,5 @@ void Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map)
 		Lobby_Apply_Map_Code(scenario, code, choice.Mode, Load_Overlay);
 		DebugString("[Lobby] Applied %s over %s.\n", path.c_str(), map);
 	}
+	return(true);
 }
