@@ -58,7 +58,8 @@
 /// </summary>
 AbstractClass::AbstractClass(void) :
 	ID(-1),
-	Dirty(false)
+	Dirty(false),
+	HolderOrder(0)
 {
 }
 

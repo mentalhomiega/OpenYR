@@ -1,0 +1,58 @@
+; The removal broadcast for an object visits the holders on its referrer list in place of every unit, soldier,
+; aircraft, building, bullet and animation (docs/PERFORMANCE.md, "Referrer lists"). This is the scene of
+; detach-lists-removals.txt without the check, so the lists drive the broadcasts: cloaking tanks and soldiers, a loaded
+; transport destroyed, a mind controller killed, V3 and carrier missiles, a chrono legionnaire, a terror drone, and a
+; quick save and load in the middle.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent49 -Script src-agent49/tests/autotest/detach-lists-driven.txt -Map XMP08T2.MAP -AIPlayers 1 -Mods tests/autotest/cloak-rules -Seconds 300 -Uncapped -Filter "AUTOTEST   detach lists|AUTOTEST hash|DETACH|LOADING GAME|Exception"
+; Expected: the "detach lists drove" lines at frames 395 and 900 count broadcasts, and the count at frame 900 is the
+; larger, so the lists drive again after the load. The "detach lists audits" lines end in "0 unlisted". Every hash
+; line is the same as in detach-lists-removals.txt, which walks, and as in a run with OPENYR_REFERRER_WALK=1 set,
+; which walks and keeps no lists; that run logs "drove 0 broadcasts". A build without the list-driven broadcast
+; logs no "detach lists drove" line.
+1 detaillog 0
+1 hash 60
+20 reveal
+30 own MTNK 40 40
+30 own MTNK 42 40
+30 own HTNK 44 40
+30 own E1 40 42
+30 own E1 42 42
+30 own E2 44 42
+31 enemy MTNK 40 46
+31 enemy MTNK 42 46
+31 enemy HTNK 44 46
+31 enemy E1 40 47
+31 enemy E1 42 47
+32 own SAPC 50 40
+33 own GGI 51 40
+33 own GGI 51 41
+34 own MIND 56 40
+34 enemy E2 56 37
+35 own V3 60 42
+35 enemy NAPOWR 60 34
+36 own CLEG 47 40
+36 own DRON 48 42
+36 enemy HTNK 48 46
+37 own CARRIER 86 70
+37 neutral DEST 75 65
+50 enter GGI 50 40
+60 hunt MTNK
+60 hunt HTNK
+60 hunt E1
+60 hunt E2
+80 strike MIND 56 37
+80 strike V3 60 34
+80 strike CLEG 44 46
+80 strike DRON 48 46
+110 strike CARRIER 75 65
+300 command QuickSave
+360 hit SAPC:AP 5000
+380 kill MIND 1
+395 detachlists
+400 command QuickLoad
+460 hit SAPC:AP 5000
+480 kill MIND 1
+500 kill V3 1
+520 kill CARRIER 1
+900 detachlists
+910 quit
