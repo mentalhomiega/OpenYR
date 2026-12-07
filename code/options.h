@@ -410,6 +410,9 @@ class OptionsClass {
 		// Reads GAME.FNT from the base game's archives instead of a mod's (Read_Game_Font). A mod's [Display] OriginalGameFont= overrides it.
 		bool OriginalGameFont;
 
+		// Draws the characters GAME.FNT lacks from a system TrueType font (Make_Glyph_Fallback). A mod's [Display] GlyphFallback= overrides it.
+		bool GlyphFallback;
+
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
 

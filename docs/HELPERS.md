@@ -290,6 +290,8 @@ a default and returns it when the section or entry is missing.
 | `ZBuffer::Copy_From(source, from, to)`, `ABuffer::Copy_From(source, from, to)` | `zbuffer.h`, `abuffer.h` | Copies an area of another buffer of any size to a place in this one. Depths are rewritten for this buffer's scroll bias and row. `Copy_Ring_Rows` in `ringrows.h` does the copy for both. |
 | `Draw_Shape(...)`, `Blit_Block(...)` | `draw.h` | Draw a shape or surface block with a convert table and clip window. |
 | `For_Each_Glyph_Run(bits, first, last, each)` | `bitfont.h` | Passes each run of set pixels in a range of columns of a one-bit-per-pixel row, most significant bit first, as `(start, end)`. |
+| `Resolve_Glyph(font, fallback, code)`, `GlyphFallbackClass::Find(code)` | `glyphfallback.h` | The glyph a bitmap font draws for a character: its own, else one drawn from a fallback source and cached, else its question mark. Carries the origin (`GlyphOrigin`). |
+| `TrueTypeGlyphSource(faces)`, `System_Font_File_Path(file)` | `glyphtruetype.h` | Draws one-bit glyphs from TrueType faces at a bitmap font's height; finds a font by file name in the Windows fonts folder. |
 | `SidebarClass::StripClass::Draw_Special_Cameo(surface, at, spc)` | `sidebar.h` | Draws a superweapon's cameo for the local player onto any surface, with its charge clock, caption and darkening. |
 | `SidebarClass::Press_Super_Weapon(spc, right)` | `sidebar.h` | What a click on a superweapon cameo does: aim, fire, answer impatiently or leave targeting mode. Call it instead of repeating the click code. |
 | `Hud_Text_Right(stock_right)`, `Super_Bar_Text_Left(stock_left)` | `hud.h`, `superbar.h` | The right and left limits for text at the top of the view: the stock edge, or the modern build panel's left edge, or just right of the superweapon column, when that is further in. Messages and the ShowFPS counts use them. |
@@ -437,6 +439,7 @@ a default and returns it when the section or entry is missing.
 | `Paradrop_Plane_Type(house)` | `house.h` | The paradrop aircraft of a house: its country's ParaDrop.Aircraft, else its side's, else PDPLANE. |
 | `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
 | `Original_Game_Font_In_Force()`, `Original_Game_Font_Forced()`, `Read_Game_Font(image, source)` | `gamefont.h` | Whether the original game font is wanted (a mod's `[Display] OriginalGameFont=` force, else the player's option), whether a mod forces it, and the `GAME.FNT` image from the base game's archives or from the first archive that has it. |
+| `Glyph_Fallback_In_Force()`, `Glyph_Fallback_Forced()`, `Make_Glyph_Fallback(height)` | `gamefont.h` | Whether missing game font characters are drawn from a system font (a mod's `[Display] GlyphFallback=` force, else the player's option), whether a mod forces it, and the glyph cache the fonts share. |
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |

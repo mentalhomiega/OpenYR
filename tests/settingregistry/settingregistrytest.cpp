@@ -279,6 +279,7 @@ struct Old_Gpu
 	bool AirstrikeRechargeCue = true;
 	bool BlockedPlacementCross = true;
 	bool OriginalGameFont = true;
+	bool GlyphFallback = true;
 	bool ClassicGameSpeeds = false;
 	int SoundMix = SOUND_MIX_MODERN;
 	bool DuckEffects = true;
@@ -317,6 +318,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
+	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 	ini.Get_String("Audio", "SoundMix", "Modern", name, sizeof(name));
 	old.SoundMix = Enum_From_Name(SoundMix_Names, name, SOUND_MIX_MODERN);
@@ -351,6 +353,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
+	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	ini.Put_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);
 	ini.Put_String("Audio", "SoundMix", Enum_Name(SoundMix_Names, old.SoundMix, "Modern"));
 	ini.Put_Bool("Audio", "DuckEffects", old.DuckEffects);
@@ -413,7 +416,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "ClassicGameSpeeds",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "ClassicGameSpeeds",
 		"SoundMix", "DuckEffects",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the game speed switch and the two sound mix switches");
@@ -430,7 +433,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
-		"Interface", "Show airstrike recharge", "Original game font",
+		"Interface", "Show airstrike recharge", "Original game font", "Glyph fallback",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");

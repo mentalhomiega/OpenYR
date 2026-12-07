@@ -252,6 +252,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
+		.Section = "Options", .Key = "GlyphFallback",
+		.Flag = &OptionsClass::GlyphFallback, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Glyph fallback",
+		.Tip = "Draws characters the game font lacks, such as Chinese, Japanese, Korean, Cyrillic and Greek letters, from a font installed on this computer instead of as question marks. Characters the game font has keep their original shape. A mod can force it on or off for every player.",
+		.NeedsRestart = true, .BeforeRenderer = true,
+	},
+	{
 		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,

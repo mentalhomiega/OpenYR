@@ -50,7 +50,10 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
+#include "_font.h"
+#include "bitfont.h"
 #include "building.h"
+#include "utf8.h"
 #include "factory.h"
 #include "ccfile.h"
 #include "ccini.h"
@@ -9615,6 +9618,25 @@ static void Missiontext_Step(StepType const & step)
 }
 
 
+// glyphs <text>: logs, for each character of the text, where the game font's glyph for it comes from (original, fallback or
+// question) and the width it takes, then shows the text in the message list as a mission's text action does. The text is UTF-8.
+static void Glyphs_Step(StepType const & step)
+{
+	BitFontClass const * font = dynamic_cast<BitFontClass const *>(Font6Ptr);
+	if (font == NULL) {
+		DebugString("AUTOTEST glyphs: the game font is not a bitmap font\n");
+		return;
+	}
+
+	char const * text = step.Argument.c_str();
+	while (*text != '\0') {
+		char32_t const code = UTF8::Decode(text);
+		DebugString("AUTOTEST glyphs U+%04X %s width %d\n", (unsigned)code, Glyph_Origin_Name(font->Glyph_Origin(code)), font->Char_Pixel_Width(code));
+	}
+	Post_Player_Message(step.Argument.c_str(), TICKS_PER_SECOND * 10);
+}
+
+
 // showfps <0|1>: sets the ShowFPS option, which draws the render and game rates at the top left.
 static void Showfps_Step(StepType const & step)
 {
@@ -10627,6 +10649,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perfwindow", Perfwindow_Step},
 		{"gamespeed", Gamespeed_Step},
 		{"missiontext", Missiontext_Step},
+		{"glyphs", Glyphs_Step},
 		{"showfps", Showfps_Step},
 		{"fpslayout", Fpslayout_Step},
 		{"fpscolumn", Fpscolumn_Step},
@@ -10841,7 +10864,7 @@ static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
-		"binding", "scheme", "missiontext"};
+		"binding", "scheme", "missiontext", "glyphs"};
 	return(names.contains(command));
 }
 

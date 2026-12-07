@@ -216,7 +216,7 @@ site_exclusions:
 
   - path: code/deploymentconfig.cpp
     function: DeploymentConfigClass::Read_Mod_INI
-    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont]
+    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback]
     classification: excluded
     reason: Each is a setting of the deployment's own file or of a mod folder's mod.ini, documented as those formats rather than as game data.
 
