@@ -18,7 +18,7 @@ The file is `KEYBOARDMD.INI` unless [`Keyboard=`](/formats/opents-ini/#the-files
 
 ```ini title="KEYBOARDMD.INI"
 [Defaults]
-Version=5
+Version=7
 Scheme=Modern
 DoublePressMs=250
 HoldMs=400
@@ -93,10 +93,12 @@ Reset to defaults and Reset category unbind each command that the scheme gives n
 
 ## Version
 
-The `[Defaults]` section's `Version=` records the defaults the file was written against. The keyboard dialog writes version 5. A file with no `Version=` is version 1, which the earlier builds wrote; a file with `Version=2` is version 2.
+The `[Defaults]` section's `Version=` records the defaults the file was written against. The keyboard dialog writes version 7. A file with no `Version=` is version 1, which the earlier builds wrote; a file with `Version=2` is version 2.
 
-- Version 5 is read as saved. A command the file does not name has no key.
-- Version 4 is read as saved, except that a Classic file that does not name [Attack move](/commands/attackmove/) gains Control with Shift held, unless another binding holds that chord.
+- Version 7 is read as saved. A command the file does not name has no key.
+- Version 6 is read as saved, except that a file that does not name [PerfOverlay](/commands/perfoverlay/) gains it on Control with Shift and P, unless another binding holds that key.
+- Version 5 is read as saved, except that a file that does not name [ReplayPause](/commands/replaypause/) or [ReplayFast](/commands/replayfast/) gains it on Pause or numeric keypad plus, unless another binding holds that key. It also gains `PerfOverlay` as version 6 does.
+- Version 4 is read as saved, except that a Classic file that does not name [Attack move](/commands/attackmove/) gains Control with Shift held, unless another binding holds that chord. It also gains the keys versions 5 and 6 add.
 - Version 3 is read as saved, except that the grid build modifier of Modern and the Classic attack-move chord are filled in when the file does not name them and no other binding holds their key. A command the file does not name otherwise has no key.
 - Version 2 is read as saved, except that the held modifiers version 3 added are filled in when the file does not name them: `ForceFire` on Control, `ForceMove` on Alt, `SelectModifier` on Shift and `QueueMove` on Q. The grid build modifier and the attack-move chord are filled in when the file does not name them and their key is free. Those keys stay in use, so force fire and force move work as before.
 - Version 1 is upgraded to the current defaults of its scheme in memory, as each earlier build upgraded it. An entry that still has its old default takes the current default, or loses its key if the scheme gives that command none. A key the file binds to a command is kept, and a default that would take that key is dropped. A command the file does not name gets its current default, if that key is free.
