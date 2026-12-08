@@ -66,7 +66,12 @@
 
 static bool _ReplayCheck = false;
 static bool _GpuCheck = false;
+static bool _RefuseTranslucent = false;
+// The passes handed to the software part way since the gpurefuse step was turned on.
+static int _RefusedPasses = 0;
 static bool _Render = false;
+// Set when the pass began as one the GPU draws and Leave_Pass_To_Software handed it to the software part way.
+static bool _LeftToSoftware = false;
 static bool _Voxels = false;
 static bool _VoxelsSmooth = false;
 static bool _KeptFrames = true;
@@ -551,16 +556,54 @@ static unsigned char const * Decode_RLE_Rows(unsigned char * out, void const * r
 }
 
 
+static bool Finish_Render(Surface & target);
+static void Defer_Flush(void);
+
+
+// Called before a draw the list cannot hold writes the target of a pass the GPU was to draw: draws what the pass
+// recorded so far into the target in software and leaves the rest of the pass to the software, so that the draw
+// lands over the draws made before it. A voxel part or composite that is open ends first, and the pass then falls
+// back when it ends.
+static void Leave_Pass_To_Software(void)
+{
+	if (!_Render || _Composite >= 0 || _PendingPart >= 0) {
+		return;
+	}
+	_Undescribed = _List.Unsupported;
+	Defer_Flush();
+	Finish_Render(*_Target);
+	_Render = false;
+	_LeftToSoftware = true;
+	_RefusedPasses += _RefuseTranslucent;
+}
+
+
+// Whether the list takes a blit of that description; the gpurefuse step turns the translucent ones away.
+static bool Is_Recordable(BlitDesc const & desc)
+{
+	bool const translucent = desc.Kind == BlitDesc::LUCENT25 || desc.Kind == BlitDesc::LUCENT50 || desc.Kind == BlitDesc::LUCENT75;
+	return(!(_RefuseTranslucent && translucent));
+}
+
+
+// Counts a blit no blitter could describe, which its caller then draws into the target itself.
+static void Note_Undescribed(char const * blitter)
+{
+	_List.Unsupported++;
+	Trace_Lock(1);
+	Log_Undescribed(blitter);
+	Leave_Pass_To_Software();
+}
+
+
 static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha)
 {
 	if (&dest != _Target) {
 		return(false);
 	}
 	BlitDesc desc;
-	if (!blitter.Describe(desc) || width <= 0 || height <= 0) {
-		_List.Unsupported++;
-		Trace_Lock(1);
-		Log_Undescribed(typeid(blitter).name());
+	if (!blitter.Describe(desc) || !Is_Recordable(desc) || width <= 0 || height <= 0) {
+		Note_Undescribed(typeid(blitter).name());
 		return(false);
 	}
 	// A cached image is read from the atlas at the clipped corner, so no colour indices are copied.
@@ -591,10 +634,8 @@ static bool Record_Bit(Surface const & dest, Blitter const & blitter, int x, int
 		return(false);
 	}
 	BlitDesc desc;
-	if (!blitter.Describe(desc) || width <= 0 || height <= 0) {
-		_List.Unsupported++;
-		Trace_Lock(1);
-		Log_Undescribed(typeid(blitter).name());
+	if (!blitter.Describe(desc) || !Is_Recordable(desc) || width <= 0 || height <= 0) {
+		Note_Undescribed(typeid(blitter).name());
 		return(false);
 	}
 	// A picture in registered shape memory is read from the atlas at the clipped corner, as an RLE frame is.
@@ -2564,6 +2605,7 @@ void GpuDraw_Begin(Surface & target, Rect const & area, bool render)
 	_PartShown = false;
 	_Composite = -1;
 	_Render = render;
+	_LeftToSoftware = false;
 	_Area = Intersect(area, target.Get_Rect());
 	if (!_Render || target.Bytes_Per_Pixel() != 2 || _Area.Width <= 0 || _Area.Height <= 0 || TileSurface == NULL) {
 		Restore_Tiles(target);
@@ -2617,6 +2659,10 @@ bool GpuDraw_End(void)
 	if (_Render) {
 		Step_Kept_Check();
 		return(Finish_Render(target));
+	}
+	if (_LeftToSoftware) {
+		Step_Kept_Check();
+		return(false);
 	}
 
 	std::vector<unsigned short> after;
@@ -2697,6 +2743,16 @@ void GpuDraw_Set_Replay_Check(bool enabled)
 void GpuDraw_Set_Gpu_Check(bool enabled)
 {
 	_GpuCheck = enabled;
+}
+
+
+void GpuDraw_Set_Refuse_Translucent(bool enabled)
+{
+	if (_RefuseTranslucent && !enabled) {
+		DebugString("GPU_REFUSE passes handed to the software %s\n", _RefusedPasses > 0 ? "yes" : "no");
+	}
+	_RefuseTranslucent = enabled;
+	_RefusedPasses = 0;
 }
 
 

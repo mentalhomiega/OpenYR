@@ -38,8 +38,16 @@ GPU reads it from the tile layer directly. On Windows the GPU keeps a texture of
 memory as it lies, and a scroll moves the layer's picture inside that memory without copying it, so
 a scroll sends only the strips it brings into view ([Uploads](#uploads)). Elsewhere the layer is
 copied on a scroll and compared whole. If a pass then
-falls back to software, the draws the recorder does not hold are missing from that one frame, and
-the copy resumes until the GPU has again drawn 30 passes in a row.
+falls back to software, the copy resumes until the GPU has again drawn 30 passes in a row.
+
+A pass falls back in one of two ways. A blit whose blitter has no description (`Blitter::Describe`) hands the pass
+to the software where it stands (`Leave_Pass_To_Software` in `code/gpudraw.cpp`): the blits recorded so far are
+drawn into the frame, the blit is drawn over them, and the software draws the rest of the pass, so the picture is
+the software's. While a voxel part or composite is open the pass waits for its end. A pass that falls back at its
+end, because the frame was locked outside a blit or the GPU refused it, draws its recorded blits over whatever was
+written straight into the frame, and with the tile layer left to the GPU those straight writes are missing from
+that one frame. The autotest step `gpurefuse` keeps translucent blits out of the record, and
+`tests/autotest/gpu-fallback-order.txt` compares the picture of such a pass with the GPU's.
 
 The autotest steps `gpureplay` and `gpucheck` check the recorder and the GPU against the software
 result; [AUTOTEST.md](AUTOTEST.md) documents them.
