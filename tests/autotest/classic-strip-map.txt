@@ -5,7 +5,7 @@
 ; 2. A band from 300,600 to 800,715 over the strip's old place selects GGI: the map shows there now.
 ; 3. With GGI selected, a press on the strip at 500,324 dragged to 900,450 and released there starts no band: GGI stays selected.
 ; 4. A right click on the strip at 500,324 leaves GGI selected; a right click on the map at 900,200 deselects it.
-; 5. With GGI selected, a click at 500,324 orders nothing, and a click at 600,700, where the strip used to stand, orders it to move.
+; 5. With GGI selected, a click at 500,324 orders nothing, and a click at 600,692, where the strip used to stand, orders it to move.
 ; Expected: selected 1: FV at 70, selected 1: GGI at 130, selected 1: GGI at 200 and 230, selected 0 at 250, GGI Guard at 280 (no order from the strip) and Move at 320.
 10 view 46 40
 15 reveal
@@ -50,7 +50,7 @@
 270 windowclick 500 324
 271 windowclick 500 324
 280 where GGI
-290 windowclick 600 700
-291 windowclick 600 700
+290 windowclick 600 692
+291 windowclick 600 692
 320 where GGI
 340 quit
