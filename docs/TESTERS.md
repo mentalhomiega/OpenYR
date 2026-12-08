@@ -213,7 +213,6 @@ These are missing on purpose for now; no need to report them.
 - **The modern in-game interface** is a preview: its layout may still change. Tell us what you like and what gets in the way.
 - **Soldiers walking in place:** a soldier sometimes plays its walk animation without moving, which can also stop it deploying. We are working on it; a replay or the map and what you did just before helps.
 - **Magenta flash in Gedo Edition's Fallen Ashes** when the zoom-in cutscene ends. Not fixed yet.
-- **Mental Omega's Soviet Special Op "Eclipse":** taking the Control Center does not give you the robotic tanks, and the shroud can show wrongly at the start. Not fixed yet.
 - **A piece of cliff can vanish for a moment** and then draw again. We have not reproduced it yet; a screenshot with the map name helps.
 
 ## Reporting a problem
@@ -238,6 +237,7 @@ Copy the form below once for your details, and the issue block once per problem.
     - Chinese, Japanese, Korean and other scripts the game font lacks draw from a system font instead of boxes.
   - **Mental Omega and Gedo Edition:**
     - Seven co-op maps that were won or lost at the start now play normally, and two Chrono co-op maps are fixed.
+    - In the Soviet Special Op "Eclipse", the area around each Control Center is hidden again after the briefing; a lit strip stayed uncovered.
     - The lobby greys out or hides modes and maps your install lacks, and tidies map names.
     - Co-op and challenge seats are laid out as in the CnCNet client, and co-op computer players are allied.
   - **Fixes:**
