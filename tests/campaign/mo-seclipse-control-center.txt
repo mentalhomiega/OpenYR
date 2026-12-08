@@ -1,0 +1,19 @@
+; Needs Mental Omega (game\Mods\MentalOmega). Soviet Special Op: Eclipse hands the Pacific Front's robot tanks to the player in steps, all driven by triggers:
+; the Technician (a USSR soldier the player controls) reaching the first Robot Ops Control Center starts a 150 second decode ("[Technician] Reach ROCC"),
+; which ends by giving that Control Center and its War Factory to Chinese2, the player's ally. When the other two Control Centers are down ("[Obj2] ROCC All Down"),
+; the tagged X-0 tanks (AHVYBOT, which need a powered CAEAST01 of their house through Ares's PoweredBy) pass to the player and start up.
+; The Technician is placed on the Control Center's cell tag at frame 100, and Control Centers 2 and 3 are set down with the two locals the Saboteurs' infiltration sets.
+; Expected: Reach ROCC, Timer Start, Timer Stop, Capture - ROCC, Capture - WF, Take Control X-0 spring; GASCPF and GAWEAPB at 127,185 and 125,178 belong to Chinese2
+; (the War Factory to Europeans while the Technician decodes); 20 AHVYBOT "start up" and they belong to Chinese.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/campaign/mo-seclipse-control-center.txt -Campaign -Map SECLIPSE.MAP -Mods MentalOmega -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "AUTOTEST trigger fired frame [0-9]+: 0100(0164|0177|0170|0179|0494|0225|0231) |AUTOTEST   where (GASCPF|GAWEAPB|AHVYBOT) of (Chinese2|Europeans|Chinese) |Powered unit: AHVYBOT starts up|AUTOTEST frame|Exception"
+ui briefing
+1 triggerlog 1
+100 houseunit EINS@USSR 128 186
+2400 where GAWEAPB
+2400 log decoded
+2600 where GAWEAPB
+2600 where GASCPF
+3000 setlocal 1 1
+3000 setlocal 2 1
+3100 where AHVYBOT
+3110 quit

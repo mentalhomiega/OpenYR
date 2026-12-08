@@ -1153,6 +1153,20 @@ void MapClass::Set_Local_Dimensions(Rect const & size)
 }
 
 
+/// <summary>
+/// The cell a look from the coordinate is centred on: the cell the looker is drawn over, which gamemd finds by moving
+/// the coordinate by the same cell count on both axes for its height.
+/// </summary>
+Cell MapClass::Sight_Center_Cell(Coord const & coord)
+{
+	int const shift = Gamemd_Reveal_Shift_Cells(TacticalMap->Z_Lepton_To_Pixel(coord.Z));
+	Coord centered = coord;
+	centered.X = centered.X + shift * CELL_LEPTON;
+	centered.Y = centered.Y + shift * CELL_LEPTON;
+	return(centered.As_Cell());
+}
+
+
 /***********************************************************************************************
  * MapClass::Sight_From -- Mark as visible the cells within a specified radius.                *
  *                                                                                             *
@@ -1188,13 +1202,7 @@ void MapClass::Sight_From(Coord const & xcoord, int sightrange, HouseClass * hou
 
 	int cell_height = xcoord.Z / LEVEL_LEPTON_H;
 
-	// The look is centred on the cell the looker is drawn over: gamemd moves it by the same cell count on both axes.
-	int const shift = Gamemd_Reveal_Shift_Cells(TacticalMap->Z_Lepton_To_Pixel(xcoord.Z));
-	Coord coord = xcoord;
-	coord.X = coord.X + shift * CELL_LEPTON;
-	coord.Y = coord.Y + shift * CELL_LEPTON;
-
-	Cell cell = coord.As_Cell();                            /// Center cell as is appears on the map
+	Cell cell = Sight_Center_Cell(xcoord);                  /// Center cell as is appears on the map
 	Cell hoffset = cell - xcoord.As_Cell() - Cell(2, 2);    /// Height offset between real and apparent cells
 
 	/*
