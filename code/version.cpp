@@ -490,7 +490,7 @@ unsigned int VersionClass::Max_Version(void)
 
 /// <summary>
 /// Fetches the version text of the running program: the release name ("Beta 35.2"), the nightly
-/// label or "Dev build", then the commit the binary was built from and its architecture.
+/// label or "Dev build after Beta 35.2", then the commit the binary was built from and its architecture.
 /// Use this routine for anything the player sees -- the menu version line, the
 /// crash report, and the sync error log all print it.
 /// </summary>
@@ -502,6 +502,6 @@ char const * Version_Name(void)
 #else
 	std::string const name = OPENTS_BUILD_NAME;
 #endif
-	static std::string const text = Build_Display_Text(name, OPENTS_NIGHTLY_NAME, OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH);
+	static std::string const text = Build_Display_Text(name, OPENTS_NIGHTLY_NAME, OPENTS_BASE_BETA, OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH);
 	return(text.c_str());
 }

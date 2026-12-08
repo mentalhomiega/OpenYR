@@ -24,10 +24,11 @@ std::string Build_Label(std::string const & name);
 std::string Build_Name_Choose(std::string const & installed, std::string const & packaged, std::string const & baked);
 
 // The text the title menu shows. A named build reads "Beta 35.2 (a1b2c3d, x64)". Without a name,
-// a nightly reads "<nightly label> (a1b2c3d, x64)" and any other build reads "Dev build (a1b2c3d, x64)".
+// a nightly reads "<nightly label> (a1b2c3d, x64)" and any other build reads
+// "Dev build after <base> (a1b2c3d, x64)", or "Dev build (a1b2c3d, x64)" when the base beta is empty.
 // The commit is left out when it is "unknown", and ", modified" follows it for an edited tree.
-std::string Build_Display_Text(std::string const & name, std::string const & nightly, std::string const & commit,
-	bool modified, std::string const & arch);
+std::string Build_Display_Text(std::string const & name, std::string const & nightly, std::string const & base,
+	std::string const & commit, bool modified, std::string const & arch);
 
 // The "Build=" line of an OPENYR-BUILD.txt, which has no section. Empty when there is none.
 std::string Build_File_Value(std::string const & text);

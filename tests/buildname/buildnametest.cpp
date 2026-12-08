@@ -55,13 +55,15 @@ int main()
 	Check_Text(Build_File_Value("Commit=abc\nBuild = x\nBuild=beta7"), "beta7", "only a line that starts with Build= counts");
 	Check_Text(Build_File_Value("Commit=abc\r\n"), "", "a file without a build line");
 
-	Check_Text(Build_Display_Text("Beta 35.2", "", "a1b2c3d", false, "x64"), "Beta 35.2 (a1b2c3d, x64)", "a named build");
-	Check_Text(Build_Display_Text("Beta 35.2", "Nightly 2 after Beta 35", "a1b2c3d", false, "x64"), "Beta 35.2 (a1b2c3d, x64)", "a name beats the nightly label");
-	Check_Text(Build_Display_Text("", "Nightly 2 after Beta 35, 2026-12-06 10:00", "a1b2c3d", true, "x64"),
+	Check_Text(Build_Display_Text("Beta 35.2", "", "Beta 35.1", "a1b2c3d", false, "x64"), "Beta 35.2 (a1b2c3d, x64)", "a named build");
+	Check_Text(Build_Display_Text("Beta 35.2", "Nightly 2 after Beta 35", "Beta 35", "a1b2c3d", false, "x64"), "Beta 35.2 (a1b2c3d, x64)", "a name beats the nightly label");
+	Check_Text(Build_Display_Text("", "Nightly 2 after Beta 35, 2026-12-06 10:00", "Beta 35", "a1b2c3d", true, "x64"),
 		"Nightly 2 after Beta 35, 2026-12-06 10:00 (a1b2c3d, modified, x64)", "a nightly");
-	Check_Text(Build_Display_Text("", "", "a1b2c3d", false, "x64"), "Dev build (a1b2c3d, x64)", "a dev build says so");
-	Check_Text(Build_Display_Text("", "", "unknown", false, "x64"), "Dev build (x64)", "a build without git leaves the commit out");
-	Check_Text(Build_Display_Text("", "", "unknown", true, "x64"), "Dev build (modified, x64)", "an unknown commit can still be modified");
+	Check_Text(Build_Display_Text("", "", "Beta 35.2", "a1b2c3d", false, "x64"), "Dev build after Beta 35.2 (a1b2c3d, x64)",
+		"a dev build names the beta it came after");
+	Check_Text(Build_Display_Text("", "", "", "a1b2c3d", false, "x64"), "Dev build (a1b2c3d, x64)", "a dev build with no beta tag says so");
+	Check_Text(Build_Display_Text("", "", "", "unknown", false, "x64"), "Dev build (x64)", "a build without git leaves the commit out");
+	Check_Text(Build_Display_Text("", "", "", "unknown", true, "x64"), "Dev build (modified, x64)", "an unknown commit can still be modified");
 
 	if (Failures != 0) {
 		std::printf("%d failure(s)\n", Failures);

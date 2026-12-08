@@ -211,7 +211,7 @@ These are missing on purpose for now; no need to report them.
 - **Everyone in a network game needs this build.** Beta 35 is 64-bit only. A 32-bit OpenYR (Beta 34.1 and
   earlier) cannot join its games, and the lobby says the builds differ; a replay from a 32-bit build does not play.
   The log's `Version` line names the build (`x64`).
-- **Which build you are on:** the version text at the bottom left of the title menu reads like `Beta 35.2 (a1b2c3d, x64)`: the build, the commit it was made from and `x64`. A build that is not a numbered beta reads `Dev build` or `Nightly <n> after Beta <m>`. Tell us this text when you report a problem.
+- **Which build you are on:** the version text at the bottom left of the title menu reads like `Beta 35.2 (a1b2c3d, x64)`: the build, the commit it was made from and `x64`. A build that is not a numbered beta reads `Dev build after Beta <m>` or `Nightly <n> after Beta <m>`, where Beta <m> is the newest beta it contains. Tell us this text when you report a problem.
 - **The modern in-game interface** is a preview: its layout may still change. Tell us what you like and what gets in the way.
 
 ## Reporting a problem

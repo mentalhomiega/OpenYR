@@ -57,10 +57,11 @@ std::string Build_Name_Choose(std::string const & installed, std::string const &
 }
 
 
-std::string Build_Display_Text(std::string const & name, std::string const & nightly, std::string const & commit,
-	bool modified, std::string const & arch)
+std::string Build_Display_Text(std::string const & name, std::string const & nightly, std::string const & base,
+	std::string const & commit, bool modified, std::string const & arch)
 {
-	std::string const text = !name.empty() ? name : !nightly.empty() ? nightly : std::string("Dev build");
+	std::string const dev = base.empty() ? std::string("Dev build") : "Dev build after " + base;
+	std::string const text = !name.empty() ? name : !nightly.empty() ? nightly : dev;
 	std::string detail;
 	if (!commit.empty() && commit != "unknown") {
 		detail = commit;
