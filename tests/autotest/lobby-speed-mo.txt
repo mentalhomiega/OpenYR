@@ -1,0 +1,19 @@
+; Needs Mental Omega: sets the skirmish lobby's Game Speed drop-down to Slowest, then checks the drop-down still shows it and
+; the match runs at that speed. MO's drop-down writes GameSpeed by index (0 is the fastest, 6 the slowest), so the log should
+; show "AUTOTEST value lobby-optioncmb-skirmish-game-speed-cap 6", "cmbSkirmishGameSpeedCap=6" in the "[Lobby] Skirmish in" line
+; and "AUTOTEST pace speed 6 standard skirmish target 100.000 ms" both early and late in the match.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/lobby-speed-mo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods MentalOmega -Filter "AUTOTEST (value|pace)|Lobby\] Skirmish|Exception"
+ui waitfor backdrop
+ui wait 8000
+ui press #1
+ui wait 3000
+ui press #3
+ui wait 5000
+ui set lobby-optioncmb-skirmish-game-speed-cap 6
+ui wait 1000
+ui value lobby-optioncmb-skirmish-game-speed-cap
+ui click ok
+ui wait 1000
+30 pace
+300 pace
+310 quit
