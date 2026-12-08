@@ -1,0 +1,36 @@
+; A pass the GPU was to draw that meets a blit its record cannot hold is handed to the software where the blit stands
+; (docs/GPU_MAP.md, Leave_Pass_To_Software), so the blit lies over the draws made before it. Such a pass used to fall back when it
+; ended: the blit was written into the frame first and every recorded blit was drawn over it.
+; The scene is that of gpu-placement-squares.txt, a power plant carried over twelve soldiers. The first windowred line is the
+; GPU's picture. The gpurefuse step then keeps the translucent placement squares out of the record, and the second line is
+; the picture of a pass handed to the software.
+; Expected: "windowred gpu" with red 96.71 and reddish 1259, "windowred software" with red 96.57 and reddish 1148, which is the
+; software's picture of that frame (GpuRender=no gives red 96.63 and reddish 1153 fifty frames earlier), then
+; "GPU_REFUSE passes handed to the software yes" and the quit line. With the squares drawn under the soldiers the red mean is
+; below 95 and the count below 1100.
+; Run: scripts/run_autotest.ps1 -Build agent55 -Script src-agent55/tests/autotest/gpu-fallback-order.txt -Country 8 -Width 1280 -Height 720 -Seconds 180 -Settings "[Options]`nInterfaceStyle=Modern`n[Video]`nGpuRender=yes`nGpuVoxels=no`nHDRHighlights=Classic" -Filter "AUTOTEST windowred|AUTOTEST gpurefuse|GPU_REFUSE|Exception|: quit"
+20 command CenterBase
+25 reveal
+30 own GACNST 50 30
+31 own GAPOWR 56 40
+32 own E1 52 34
+32 own E1 53 34
+32 own E1 52 35
+32 own E1 53 35
+33 own E1 52 34
+33 own E1 53 34
+33 own E1 52 35
+33 own E1 53 35
+34 own E1 52 34
+34 own E1 53 34
+34 own E1 52 35
+34 own E1 53 35
+40 produce GAPOWR
+50 view 52 34
+600 cameopress GAPOWR left
+610 windowcell move 52 34
+700 windowred gpu 520 300 240 160
+710 gpurefuse 1
+760 windowred software 520 300 240 160
+770 gpurefuse 0
+780 quit

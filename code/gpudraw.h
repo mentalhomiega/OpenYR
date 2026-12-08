@@ -434,6 +434,10 @@ void GpuDraw_Set_Replay_Check(bool enabled);
 // The gpucheck autotest step: each pass is also drawn on the GPU and compared (code/gpumap.h).
 void GpuDraw_Set_Gpu_Check(bool enabled);
 
+// The gpurefuse autotest step: the list takes no translucent blit, as it takes none whose blitter has no description,
+// so a pass the GPU was to draw with one is handed to the software.
+void GpuDraw_Set_Refuse_Translucent(bool enabled);
+
 // Turns the GPU drawing of voxel objects (GpuVoxels) on or off for the passes that follow, and with
 // smooth (GpuVoxelSmooth) the turning of hull-only objects to their exact facing.
 void GpuDraw_Set_Voxels(bool enabled, bool smooth = false);

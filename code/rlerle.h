@@ -1378,6 +1378,13 @@ class RLEBlitTransLucent50 : public RLEBlitter {
 			}
 		}
 
+		virtual bool Describe(BlitDesc & desc) const override
+		{
+			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
+			desc = BlitDesc{BlitDesc::LUCENT50, false, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
+			return(true);
+		}
+
 	private:
 		T const * TranslateTable;
 		T Mask;
@@ -1878,6 +1885,13 @@ class RLEBlitTransLucent25 : public RLEBlitter {
 					length -= 1;
 				}
 			}
+		}
+
+		virtual bool Describe(BlitDesc & desc) const override
+		{
+			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
+			desc = BlitDesc{BlitDesc::LUCENT25, false, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
+			return(true);
 		}
 
 	private:
@@ -2386,6 +2400,13 @@ class RLEBlitTransLucent75 : public RLEBlitter {
 					length -= 1;
 				}
 			}
+		}
+
+		virtual bool Describe(BlitDesc & desc) const override
+		{
+			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
+			desc = BlitDesc{BlitDesc::LUCENT75, false, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
+			return(true);
 		}
 
 	private:

@@ -3693,6 +3693,7 @@ static void Crush_Check_Step(StepType const & step)
 //   presentdigest logs a PRESENT_DIGEST line at each present that reaches the presenter.
 //   gpureplay records each object pass of the map view and logs how far a replay of the record is from it.
 //   gpucheck draws each object pass of the map view on the GPU too and logs how far it is from the map view.
+//   gpurefuse keeps translucent blits out of the record of a pass the GPU draws, so the pass is handed to the software.
 //   drawkeycheck compares each object's draw in a recorded pass with its draw in the pass before; switching it off logs the counts.
 //   renderitemcheck draws each object of a converted kind from the object and from its render item with nothing drawn, and compares the two; switching it off logs how many differed.
 //   drawprobe counts the call stacks that lock the map view in its foreground pass; switching it off logs them.
@@ -10640,6 +10641,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"tilecells", Tilecells_Step},
 		{"gpureplay", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Replay_Check);}},
 		{"gpucheck", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Gpu_Check);}},
+		{"gpurefuse", [](StepType const & step) {Draw_Check_Step(step, GpuDraw_Set_Refuse_Translucent);}},
 		{"drawkeycheck", [](StepType const & step) {Draw_Check_Step(step, DrawKey_Set_Check);}},
 		{"drawpurecheck", Drawpurecheck_Step},
 		{"renderitemcheck", [](StepType const & step) {Draw_Check_Step(step, RenderCheck_Set);}},
