@@ -1,0 +1,20 @@
+; Needs Mental Omega (game\Mods\MentalOmega). Soviet Special Op: Eclipse reveals the ground around each Robot Ops Control Center for its briefing
+; (action 17), then hides it again (action 101, "[Obj2] 06.Switch to base"). Both must look from the same cell, which is moved back by half the
+; waypoint's height and again by the shift gamemd makes for that height. Expected: while the reveal is on (frame 1400) the three Control Center
+; cells are mapped; after the reshroud (frame 1700) they and a ring of cells on the NW side of the first one are all unmapped again, with no crescent left.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/campaign/mo-seclipse-reshroud.txt -Campaign -Map SECLIPSE.MAP -Mods MentalOmega -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "AUTOTEST   cell [0-9]|AUTOTEST frame|Exception"
+ui briefing
+700 killhouse Guild1 0
+1400 log revealed
+1400 cell 127 185
+1400 cell 112 33
+1400 cell 79 65
+1700 log reshrouded
+1700 cell 127 185
+1700 cell 112 33
+1700 cell 79 65
+1700 cell 121 179
+1700 cell 115 181
+1700 cell 123 173
+1700 cell 117 175
+1710 quit

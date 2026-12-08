@@ -1551,17 +1551,27 @@ bool TActionClass::TAction_CLEAR_GLOBAL(HouseClass * , ObjectClass * , TriggerCl
 
 
 /// <summary>
+/// The coordinate gamemd looks from when an action reveals or reshrouds around a waypoint: the waypoint's cell
+/// (raised by the bridge height under a bridge) moved back by half its height on both axes, at that height.
+/// </summary>
+static Coord Waypoint_Sight_Coord(Cell const & waypoint)
+{
+	int const height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
+	return(Coord(waypoint - Cell(height / 2, height / 2)) + Coord(0, 0, height * LEVEL_LEPTON_H));
+}
+
+
+/// <summary>
 /// Reveals the map around a waypoint to every player who has not already been granted full
 /// vision. The radius comes from the rules file.
 /// </summary>
 bool TActionClass::TAction_REVEAL_SOME(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Cell waypoint = Scen->Get_Waypoint_Cell(Data.Value);
-	int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
+	Coord const sight = Waypoint_Sight_Coord(Scen->Get_Waypoint_Cell(Data.Value));
 	for (int index = 0; index < Houses.Count(); index++) {
 		HouseClass * house = Houses[index];
 		if (house->Is_Player_View() && !house->IsVisionary) {
-			Map.Sight_From(Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H), Rule->RevealTriggerRadius, house, false ,false, false, true);
+			Map.Sight_From(sight, Rule->RevealTriggerRadius, house, false ,false, false, true);
 		}
 	}
 	return(true);
@@ -3819,9 +3829,7 @@ bool TActionClass::TAction_RESHROUD_AT(HouseClass * , ObjectClass * , TriggerCla
 		return(true);
 	}
 
-	Cell const waypoint = Scen->Get_Waypoint_Cell(Data.Value);
-	int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
-	Cell const center = waypoint - Cell(height / 2, height / 2);
+	Cell const center = Map.Sight_Center_Cell(Waypoint_Sight_Coord(Scen->Get_Waypoint_Cell(Data.Value)));
 	int const radius = Rule->RevealTriggerRadius;
 
 	for (int index = 0; index < Houses.Count(); index++) {
