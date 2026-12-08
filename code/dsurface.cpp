@@ -2656,6 +2656,46 @@ bool DSurface::Draw_Depth_Additive_Line(Rect const & cliprect, Point2D const & s
 }
 
 
+/**
+ * Walks a line through the alpha buffer in step with the pixels drawn on the surface.
+ * The alpha buffer is a ring, so each step wraps whichever end the line is heading for.
+ */
+class AlphaLineWalker
+{
+	public:
+		AlphaLineWalker(ABuffer * buffer, Point2D const & start, Point2D const & end) : Buffer(buffer), Stride(buffer->Get_Buffer_Width())
+		{
+			Point2D point = start;
+			point.Y -= buffer->Get_Bounds().Y;
+			Cell = buffer->Get_Buffer_Offset(point);
+			if (start.Y > end.Y) Stride = -Stride;
+		}
+
+		void Next_Column(void)
+		{
+			Cell++;
+			Wrap();
+		}
+
+		void Next_Row(void)
+		{
+			Cell += Stride;
+			Wrap();
+		}
+
+		unsigned short * Cell;
+		int Stride;
+
+	private:
+		void Wrap(void)
+		{
+			Cell = Stride > 0 ? Buffer->Wrap_Overflow(Cell) : Buffer->Wrap_Underflow(Cell);
+		}
+
+		ABuffer * Buffer;
+};
+
+
 /// <summary>
 /// Draws a dashed line masked against the alpha buffer.
 /// This routine is used by the tactical map for rally point and waypoint path lines, which
@@ -2691,178 +2731,82 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 		pattern_step = -1;
 	}
 
-	Point2D point = start;
-	point.Y -= AlphaBuffer->Get_Bounds().Y;
-	unsigned short * abuffer = AlphaBuffer->Get_Buffer_Offset(point);
-	int astride = AlphaBuffer->Get_Buffer_Width();
-	if (start.Y > end.Y) astride = -astride;
+	AlphaLineWalker alpha(AlphaBuffer, start, end);
 
 	void * buffer = (unsigned short *)Lock(start);
 	if (buffer != NULL) {
 		LinePixelSink sink(*this, color, buffer, start, 2);
-		if (draw_on_zero_alpha) {
+		if (start.Y == end.Y) {
 
-			if (start.Y == end.Y) {
-
-				/*
-				 * Simplest of the blits, straight horizontal line.
-				 */
-				for (int i = 0; i <= end.X - start.X; i++, offset += pattern_step) {
-					if (offset < 0) {
-						offset += 16;
-					}
-					if (offset >= 16) {
-						offset -= 16;
-					}
-
-					if (pattern[offset] && *abuffer == 0) {
-						sink.Put((unsigned short *)buffer + i);
-					}
-
-					if (astride > 0) {
-						abuffer++;
-						abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-					} else {
-						abuffer++;
-						abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-					}
+			/*
+			 * Simplest of the blits, straight horizontal line.
+			 */
+			for (int i = 0; i <= end.X - start.X; i++, offset += pattern_step) {
+				if (offset < 0) {
+					offset += 16;
 				}
-			} else if (start.X == end.X) {
-				int pitch = start.Y > end.Y ? -Stride() : Stride();
-
-				/*
-				 * Straight vertical line.
-				 */
-				int dy = abs(end.Y - start.Y);
-				for (int i = 0; i <= dy; i++, offset += pattern_step) {
-					if (offset < 0) {
-						offset += 16;
-					}
-					if (offset >= 16) {
-						offset -= 16;
-					}
-
-					if (pattern[offset] && *abuffer == 0) {
-						sink.Put((unsigned short *)buffer);
-					}
-
-					buffer = (unsigned char *)buffer + pitch;
-
-					if (astride > 0) {
-						abuffer += astride;
-						abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-					} else {
-						abuffer += astride;
-						abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-					}
-				}
-			} else {
-				/*
-				 * Distances to x and y.
-				 */
-				int dx = end.X - start.X;
-				int dy = end.Y - start.Y;
-				/*
-				 * The line isn't straight so we need to do some maths.
-				 */
-				int pitch = Stride();
-				if (dy < 0) {
-					pitch = -pitch;
+				if (offset >= 16) {
+					offset -= 16;
 				}
 
-				dy = abs(dy);
-				int dx2 = 2 * dx;
-				int dy2 = 2 * dy;
-
-				if (dx > dy) {
-
-					/*
-					 * The slope is not steep.
-					 */
-					int delta = dy2 - dx;
-
-					/*
-					 * Plot low line.
-					 */
-					for (int i = 0; i < dx; i++, offset += pattern_step) {
-						if (offset < 0) {
-							offset += 16;
-						}
-						if (offset >= 16) {
-							offset -= 16;
-						}
-
-						if (pattern[offset] && *abuffer == 0) {
-							sink.Put((unsigned short *)buffer + i);
-						}
-
-						if (delta > 0) {
-							buffer = (unsigned char *)buffer + pitch;
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							delta -= dx2;
-						}
-
-						delta += dy2;
-
-						if (astride > 0) {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-					}
-				} else {
-					/*
-					 * The slope is steep.
-					 */
-					int delta = dx2 - dy;
-					int k = 0;
-
-					/*
-					 * Plot high line.
-					 */
-					for (int i = 0; i < dy; i++, offset += pattern_step) {
-						if (offset < 0) {
-							offset += 16;
-						}
-						if (offset >= 16) {
-							offset -= 16;
-						}
-
-						if (pattern[offset] && *abuffer == 0) {
-							sink.Put((unsigned short *)buffer + k);
-						}
-
-						if (delta > 0) {
-							k++;
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							delta -= dy2;
-						}
-
-						delta += dx2;
-						buffer = (unsigned char *)buffer + pitch;
-
-						if (astride > 0) {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-					}
+				if (pattern[offset] && (*alpha.Cell == 0) == draw_on_zero_alpha) {
+					sink.Put((unsigned short *)buffer + i);
 				}
+
+				alpha.Next_Column();
+			}
+		} else if (start.X == end.X) {
+			int pitch = start.Y > end.Y ? -Stride() : Stride();
+
+			/*
+			 * Straight vertical line.
+			 */
+			int dy = abs(end.Y - start.Y);
+			for (int i = 0; i <= dy; i++, offset += pattern_step) {
+				if (offset < 0) {
+					offset += 16;
+				}
+				if (offset >= 16) {
+					offset -= 16;
+				}
+
+				if (pattern[offset] && (*alpha.Cell == 0) == draw_on_zero_alpha) {
+					sink.Put((unsigned short *)buffer);
+				}
+
+				buffer = (unsigned char *)buffer + pitch;
+
+				alpha.Next_Row();
 			}
 		} else {
+			/*
+			 * Distances to x and y.
+			 */
+			int dx = end.X - start.X;
+			int dy = end.Y - start.Y;
+			/*
+			 * The line isn't straight so we need to do some maths.
+			 */
+			int pitch = Stride();
+			if (dy < 0) {
+				pitch = -pitch;
+			}
 
-			if (start.Y == end.Y) {
+			dy = abs(dy);
+			int dx2 = 2 * dx;
+			int dy2 = 2 * dy;
+
+			if (dx > dy) {
 
 				/*
-				 * Simplest of the blits, straight horizontal line.
+				 * The slope is not steep.
 				 */
-				for (int i = 0; i <= end.X - start.X; i++, offset += pattern_step) {
+				int delta = dy2 - dx;
+
+				/*
+				 * Plot low line.
+				 */
+				for (int i = 0; i < dx; i++, offset += pattern_step) {
 					if (offset < 0) {
 						offset += 16;
 					}
@@ -2870,26 +2814,32 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 						offset -= 16;
 					}
 
-					if (pattern[offset] && *abuffer != 0) {
+					if (pattern[offset] && (*alpha.Cell == 0) == draw_on_zero_alpha) {
 						sink.Put((unsigned short *)buffer + i);
 					}
 
-					if (astride > 0) {
-						abuffer++;
-						abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-					} else {
-						abuffer++;
-						abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
+					if (delta > 0) {
+						buffer = (unsigned char *)buffer + pitch;
+						alpha.Cell += alpha.Stride;
+						alpha.Cell = AlphaBuffer->Wrap_Overflow(alpha.Cell);
+						delta -= dx2;
 					}
+
+					delta += dy2;
+
+					alpha.Next_Column();
 				}
-			} else if (start.X == end.X) {
-				int pitch = start.Y > end.Y ? -Stride() : Stride();
+			} else {
+				/*
+				 * The slope is steep.
+				 */
+				int delta = dx2 - dy;
+				int k = 0;
 
 				/*
-				 * Straight vertical line.
+				 * Plot high line.
 				 */
-				int dy = abs(end.Y - start.Y);
-				for (int i = 0; i <= dy; i++, offset += pattern_step) {
+				for (int i = 0; i < dy; i++, offset += pattern_step) {
 					if (offset < 0) {
 						offset += 16;
 					}
@@ -2897,117 +2847,21 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 						offset -= 16;
 					}
 
-					if (pattern[offset] && *abuffer != 0) {
-						sink.Put((unsigned short *)buffer);
+					if (pattern[offset] && (*alpha.Cell == 0) == draw_on_zero_alpha) {
+						sink.Put((unsigned short *)buffer + k);
 					}
 
+					if (delta > 0) {
+						k++;
+						alpha.Cell++;
+						alpha.Cell = AlphaBuffer->Wrap_Overflow(alpha.Cell);
+						delta -= dy2;
+					}
+
+					delta += dx2;
 					buffer = (unsigned char *)buffer + pitch;
 
-					if (astride > 0) {
-						abuffer += astride;
-						abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-					} else {
-						abuffer += astride;
-						abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-					}
-				}
-			} else {
-				/*
-				 * Distances to x and y.
-				 */
-				int dx = end.X - start.X;
-				int dy = end.Y - start.Y;
-				/*
-				 * The line isn't straight so we need to do some maths.
-				 */
-				int pitch = Stride();
-				if (dy < 0) {
-					pitch = -pitch;
-				}
-
-				dy = abs(dy);
-				int dx2 = 2 * dx;
-				int dy2 = 2 * dy;
-
-				if (dx > dy) {
-
-					/*
-					 * The slope is not steep.
-					 */
-					int delta = dy2 - dx;
-
-					/*
-					 * Plot low line.
-					 */
-					for (int i = 0; i < dx; i++, offset += pattern_step) {
-						if (offset < 0) {
-							offset += 16;
-						}
-						if (offset >= 16) {
-							offset -= 16;
-						}
-
-						if (pattern[offset] && *abuffer != 0) {
-							sink.Put((unsigned short *)buffer + i);
-						}
-
-						if (delta > 0) {
-							buffer = (unsigned char *)buffer + pitch;
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							delta -= dx2;
-						}
-
-						delta += dy2;
-
-						if (astride > 0) {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-					}
-				} else {
-					/*
-					 * The slope is steep.
-					 */
-					int delta = dx2 - dy;
-					int k = 0;
-
-					/*
-					 * Plot high line.
-					 */
-					for (int i = 0; i < dy; i++, offset += pattern_step) {
-						if (offset < 0) {
-							offset += 16;
-						}
-						if (offset >= 16) {
-							offset -= 16;
-						}
-
-						if (pattern[offset] && *abuffer != 0) {
-							sink.Put((unsigned short *)buffer + k);
-						}
-
-						if (delta > 0) {
-							k++;
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							delta -= dy2;
-						}
-
-						delta += dx2;
-						buffer = (unsigned char *)buffer + pitch;
-
-						if (astride > 0) {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-					}
+					alpha.Next_Row();
 				}
 			}
 		}
@@ -3050,267 +2904,109 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 			std::swap(start, end);
 		}
 
-		Point2D point = start;
-		point.Y -= AlphaBuffer->Get_Bounds().Y;
-		unsigned short * abuffer = AlphaBuffer->Get_Buffer_Offset(point);
-		int astride = AlphaBuffer->Get_Buffer_Width();
-		if (start.Y > end.Y) astride = -astride;
+		AlphaLineWalker alpha(AlphaBuffer, start, end);
 
 		void * buffer = (unsigned short *)Lock(start);
 		if (buffer != NULL) {
 			LinePixelSink sink(*this, color, buffer, start, 2);
-			if (draw_on_zero_alpha) {
+			if (start.Y == end.Y) {
 
-				if (start.Y == end.Y) {
-
-					/*
-					 * Simplest of the blits, straight horizontal line.
-					 */
-					for (int i = 0; i <= end.X - start.X; i++) {
-						if (*abuffer == 0) {
-							sink.Put((unsigned short *)buffer + i);
-						}
-
-						if (astride > 0) {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-					}
-				} else if (start.X == end.X) {
-					int pitch = start.Y > end.Y ? -Stride() : Stride();
-
-					/*
-					 * Straight vertical line.
-					 */
-					int dy = abs(end.Y - start.Y);
-					for (int i = 0; i <= dy; i++) {
-						if (*abuffer == 0) {
-							sink.Put((unsigned short *)buffer);
-						}
-
-						if (astride > 0) {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-
-						buffer = (unsigned char *)buffer + pitch;
-					}
-				} else {
-					/*
-					 * Distances to x and y.
-					 */
-					int dx = end.X - start.X;
-					int dy = end.Y - start.Y;
-					/*
-					 * The line isn't straight so we need to do some maths.
-					 */
-					int pitch = Stride();
-					if (dy < 0) {
-						pitch = -pitch;
+				/*
+				 * Simplest of the blits, straight horizontal line.
+				 */
+				for (int i = 0; i <= end.X - start.X; i++) {
+					if ((*alpha.Cell == 0) == draw_on_zero_alpha) {
+						sink.Put((unsigned short *)buffer + i);
 					}
 
-					dy = abs(dy);
-					int dx2 = 2 * dx;
-					int dy2 = 2 * dy;
+					alpha.Next_Column();
+				}
+			} else if (start.X == end.X) {
+				int pitch = start.Y > end.Y ? -Stride() : Stride();
 
-					if (dx > dy) {
-
-						/*
-						 * The slope is not steep.
-						 */
-						int delta = dy2 - dx;
-
-						/*
-						 * Plot low line.
-						 */
-						for (int i = 0; i < dx; i++) {
-							if (*abuffer == 0) {
-								sink.Put((unsigned short *)buffer + i);
-							}
-
-							if (delta > 0) {
-								buffer = (unsigned char *)buffer + pitch;
-								abuffer += astride;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-								delta -= dx2;
-							}
-
-							if (astride > 0) {
-								abuffer++;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							} else {
-								abuffer++;
-								abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-							}
-
-							delta += dy2;
-						}
-					} else {
-						/*
-						 * The slope is steep.
-						 */
-						int delta = dx2 - dy;
-						int k = 0;
-
-						/*
-						 * Plot high line.
-						 */
-						for (int i = 0; i < dy; i++) {
-							if (*abuffer == 0) {
-								sink.Put((unsigned short *)buffer + k);
-							}
-
-							if (delta > 0) {
-								k++;
-								delta -= dy2;
-								abuffer++;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							}
-
-							delta += dx2;
-							buffer = (unsigned char *)buffer + pitch;
-
-							if (astride > 0) {
-								abuffer += astride;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							} else {
-								abuffer += astride;
-								abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-							}
-						}
+				/*
+				 * Straight vertical line.
+				 */
+				int dy = abs(end.Y - start.Y);
+				for (int i = 0; i <= dy; i++) {
+					if ((*alpha.Cell == 0) == draw_on_zero_alpha) {
+						sink.Put((unsigned short *)buffer);
 					}
+
+					alpha.Next_Row();
+
+					buffer = (unsigned char *)buffer + pitch;
 				}
 			} else {
+				/*
+				 * Distances to x and y.
+				 */
+				int dx = end.X - start.X;
+				int dy = end.Y - start.Y;
+				/*
+				 * The line isn't straight so we need to do some maths.
+				 */
+				int pitch = Stride();
+				if (dy < 0) {
+					pitch = -pitch;
+				}
 
-				if (start.Y == end.Y) {
+				dy = abs(dy);
+				int dx2 = 2 * dx;
+				int dy2 = 2 * dy;
+
+				if (dx > dy) {
 
 					/*
-					 * Simplest of the blits, straight horizontal line.
+					 * The slope is not steep.
 					 */
-					for (int i = 0; i <= end.X - start.X; i++) {
-						if (*abuffer != 0) {
+					int delta = dy2 - dx;
+
+					/*
+					 * Plot low line.
+					 */
+					for (int i = 0; i < dx; i++) {
+						if ((*alpha.Cell == 0) == draw_on_zero_alpha) {
 							sink.Put((unsigned short *)buffer + i);
 						}
 
-						if (astride > 0) {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer++;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
-					}
-				} else if (start.X == end.X) {
-					int pitch = start.Y > end.Y ? -Stride() : Stride();
-
-					/*
-					 * Straight vertical line.
-					 */
-					int dy = abs(end.Y - start.Y);
-					for (int i = 0; i <= dy; i++) {
-						if (*abuffer != 0) {
-							sink.Put((unsigned short *)buffer);
+						if (delta > 0) {
+							buffer = (unsigned char *)buffer + pitch;
+							alpha.Cell += alpha.Stride;
+							alpha.Cell = AlphaBuffer->Wrap_Overflow(alpha.Cell);
+							delta -= dx2;
 						}
 
-						if (astride > 0) {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-						} else {
-							abuffer += astride;
-							abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-						}
+						alpha.Next_Column();
 
-						buffer = (unsigned char *)buffer + pitch;
+						delta += dy2;
 					}
 				} else {
 					/*
-					 * Distances to x and y.
+					 * The slope is steep.
 					 */
-					int dx = end.X - start.X;
-					int dy = end.Y - start.Y;
+					int delta = dx2 - dy;
+					int k = 0;
+
 					/*
-					 * The line isn't straight so we need to do some maths.
+					 * Plot high line.
 					 */
-					int pitch = Stride();
-					if (dy < 0) {
-						pitch = -pitch;
-					}
-
-					dy = abs(dy);
-					int dx2 = 2 * dx;
-					int dy2 = 2 * dy;
-
-					if (dx > dy) {
-
-						/*
-						 * The slope is not steep.
-						 */
-						int delta = dy2 - dx;
-
-						/*
-						 * Plot low line.
-						 */
-						for (int i = 0; i < dx; i++) {
-							if (*abuffer != 0) {
-								sink.Put((unsigned short *)buffer + i);
-							}
-
-							if (delta > 0) {
-								buffer = (unsigned char *)buffer + pitch;
-								abuffer += astride;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-								delta -= dx2;
-							}
-
-							if (astride > 0) {
-								abuffer++;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							} else {
-								abuffer++;
-								abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-							}
-
-							delta += dy2;
+					for (int i = 0; i < dy; i++) {
+						if ((*alpha.Cell == 0) == draw_on_zero_alpha) {
+							sink.Put((unsigned short *)buffer + k);
 						}
-					} else {
-						/*
-						 * The slope is steep.
-						 */
-						int delta = dx2 - dy;
-						int k = 0;
 
-						/*
-						 * Plot high line.
-						 */
-						for (int i = 0; i < dy; i++) {
-							if (*abuffer != 0) {
-								sink.Put((unsigned short *)buffer + k);
-							}
-
-							if (delta > 0) {
-								k++;
-								delta -= dy2;
-								abuffer++;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							}
-
-							delta += dx2;
-							buffer = (unsigned char *)buffer + pitch;
-
-							if (astride > 0) {
-								abuffer += astride;
-								abuffer = AlphaBuffer->Wrap_Overflow(abuffer);
-							} else {
-								abuffer += astride;
-								abuffer = AlphaBuffer->Wrap_Underflow(abuffer);
-							}
+						if (delta > 0) {
+							k++;
+							delta -= dy2;
+							alpha.Cell++;
+							alpha.Cell = AlphaBuffer->Wrap_Overflow(alpha.Cell);
 						}
+
+						delta += dx2;
+						buffer = (unsigned char *)buffer + pitch;
+
+						alpha.Next_Row();
 					}
 				}
 			}
