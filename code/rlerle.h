@@ -1849,10 +1849,10 @@ class RLEBlitTransLucent50ZReadWrite : public RLEBlitter
 **	This blitter performs 25% translucency as it draws. This effect is less than spectacular,
 **	but there are some uses for it. It only works with hicolor pixels.
 */
-template<class T>
-class RLEBlitTransLucent25 : public RLEBlitter {
+template<class T, bool SourceHeavy>
+class RLEBlitTransLucentQuarters : public RLEBlitter {
 	public:
-		RLEBlitTransLucent25(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {}
+		RLEBlitTransLucentQuarters(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {}
 
 		virtual void Blit(void * dest, void const * source, int length, int leadskip = 0, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 0, int warp_offset = 0, void * zshape = NULL) const override
 		{
@@ -1881,7 +1881,7 @@ class RLEBlitTransLucent25 : public RLEBlitter {
 				} else {
 					T qsource = (T)(((TranslateTable[value] >> 2) & Mask));
 					T qdest = (T)(((*dptr) >> 2) & Mask);
-					*dptr++ = (T)(qdest + qsource + qsource + qsource);
+					*dptr++ = SourceHeavy ? (T)(qdest + qsource + qsource + qsource) : (T)(qdest + qdest + qdest + qsource);
 					length -= 1;
 				}
 			}
@@ -1890,7 +1890,7 @@ class RLEBlitTransLucent25 : public RLEBlitter {
 		virtual bool Describe(BlitDesc & desc) const override
 		{
 			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT25, false, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
+			desc = BlitDesc{(SourceHeavy ? BlitDesc::LUCENT25 : BlitDesc::LUCENT75), false, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
 			return(true);
 		}
 
@@ -1898,6 +1898,9 @@ class RLEBlitTransLucent25 : public RLEBlitter {
 		T const * TranslateTable;
 		T Mask;
 };
+
+template<class T>
+using RLEBlitTransLucent25 = RLEBlitTransLucentQuarters<T, true>;
 
 
 template<class T>
@@ -2365,54 +2368,7 @@ class RLEBlitTransLucent25ZReadWrite : public RLEBlitter
 **	for optimization.
 */
 template<class T>
-class RLEBlitTransLucent75 : public RLEBlitter {
-	public:
-		RLEBlitTransLucent75(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {}
-
-		virtual void Blit(void * dest, void const * source, int length, int leadskip = 0, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 0, int warp_offset = 0, void * zshape = NULL) const override
-		{
-			unsigned char const * sptr = (unsigned char const *)source;
-			T * dptr = (T *)dest;
-
-			/*
-			**	Skip any leading pixels as requested.
-			*/
-			if (leadskip > 0) {
-				int transcount = Skip_Leading_Pixels(sptr, leadskip);
-				dptr += transcount;
-				length -= transcount;
-			}
-
-			/*
-			**	Uncompress and store the pixel stream until the length has been
-			**	exhausted.
-			*/
-			while (length > 0) {
-				unsigned char value = *sptr++;
-				if (value == '\0') {
-					value = *sptr++;
-					length -= value;
-					dptr += value;
-				} else {
-					T qsource = (T)(((TranslateTable[value] >> 2) & Mask));
-					T qdest = (T)(((*dptr) >> 2) & Mask);
-					*dptr++ = (T)(qdest + qdest + qdest + qsource);
-					length -= 1;
-				}
-			}
-		}
-
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT75, false, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
-			return(true);
-		}
-
-	private:
-		T const * TranslateTable;
-		T Mask;
-};
+using RLEBlitTransLucent75 = RLEBlitTransLucentQuarters<T, false>;
 
 
 template<class T>
