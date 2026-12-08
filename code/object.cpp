@@ -124,6 +124,7 @@
 #include "mono.h"
 #include "objtype.h"
 #include "goptions.h"
+#include "rendercheck.h"
 #include "renderscene.h"
 #include "rules.h"
 #include "savestream.h"
@@ -2951,16 +2952,24 @@ static bool Render_Blends(Coord const & delta, double & back)
 /// </summary>
 void ObjectClass::Render_Sub_Offset(float & x, float & y) const
 {
+	Render_Sub_Offset_Between(Render_Coord(), RenderPrevCoord, x, y);
+}
+
+
+/// <summary>
+/// Render_Sub_Offset for an object that stands at the current place and stood at the previous one, as a render item holds them.
+/// </summary>
+void ObjectClass::Render_Sub_Offset_Between(Coord const & current, Coord const & previous, float & x, float & y)
+{
 	static double const z_pixels = Sim_Sin(DEG_TO_RAD(60)) * ISO_TILE_PIXEL_W / CELL_LEPTON_DIAG;
 
-	Coord const current = Render_Coord();
 	Point2D whole = TacticalMap->Coord_To_Pixel_Absolute(current);
 	double drawn_x = current.X;
 	double drawn_y = current.Y;
 	double drawn_z = current.Z;
 	double back = 0.0;
-	if (RenderPrevCoord != COORD_NONE && Render_Blends(RenderPrevCoord - current, back)) {
-		Coord const delta = RenderPrevCoord - current;
+	if (previous != COORD_NONE && Render_Blends(previous - current, back)) {
+		Coord const delta = previous - current;
 		drawn_x += delta.X * back;
 		drawn_y += delta.Y * back;
 		drawn_z += delta.Z * back;
@@ -2976,18 +2985,26 @@ void ObjectClass::Render_Sub_Offset(float & x, float & y) const
 
 Point2D ObjectClass::Render_Blend_Offset(void) const
 {
-	if (RenderPrevCoord == COORD_NONE) {
+	return(Render_Blend_Offset_Between(Render_Coord(), RenderPrevCoord));
+}
+
+
+/// <summary>
+/// Render_Blend_Offset for an object that stands at the current place and stood at the previous one, as a render item holds them.
+/// </summary>
+Point2D ObjectClass::Render_Blend_Offset_Between(Coord const & current, Coord const & previous)
+{
+	if (previous == COORD_NONE) {
 		return(Point2D(0, 0));
 	}
-	Coord const current = Render_Coord();
-	Coord const delta = RenderPrevCoord - current;
+	Coord const delta = previous - current;
 	double back = 0.0;
 	if (!Render_Blends(delta, back)) {
 		return(Point2D(0, 0));
 	}
 	Coord const drawn(current.X + int(delta.X * back), current.Y + int(delta.Y * back), current.Z + int(delta.Z * back));
 	Point2D const offset = TacticalMap->Coord_To_Pixel_Absolute(drawn) - TacticalMap->Coord_To_Pixel_Absolute(current);
-	if (offset.X != 0 || offset.Y != 0) {
+	if ((offset.X != 0 || offset.Y != 0) && !RenderCheck_Capturing) {
 		RenderBlendShifts++;
 	}
 	return(offset);

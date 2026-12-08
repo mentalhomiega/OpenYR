@@ -57,6 +57,7 @@
 #include "linetrail.h"
 #include "radbeam.h"
 #include "rendercheck.h"
+#include "infantry.h"
 #include "renderscene.h"
 #include "fog.h"
 #include "font.h"
@@ -3329,6 +3330,31 @@ static void Render_Anim_Item(AnimRenderItem const & item, bool forced)
 }
 
 
+// A soldier's turn in the object pass as Tactical::Draw_Objects takes it from the soldier: its body is drawn
+// between the pre-render hook, which a soldier has nothing for, and the post-render hook that runs later.
+static void Render_Infantry(InfantryClass const & soldier, bool forced)
+{
+	if (MainWindow && !Debug_Map && Scen->Special.IsFogOfWar && Map.Is_Fogged(soldier.PositionCoord)) {
+		return;
+	}
+	Point2D pixel;
+	if (TacticalMap->Coord_To_Pixel(soldier.Center_Coord(), pixel)) {
+		pixel += soldier.Render_Blend_Offset();
+		soldier.Draw_Pre_Render(pixel, TacticalRect);
+		soldier.Render(TacticalRect, forced, false);
+	}
+}
+
+
+// The same turn taken from the render item.
+static void Render_Infantry_Item(InfantryRenderItem const & item, bool forced)
+{
+	if (!Fog_Hides(item.IsFogged)) {
+		InfantryClass::Render_Item(item, TacticalRect, forced);
+	}
+}
+
+
 // The same step of a draw pass taken from the object's render item and from the object, for the render item
 // check.
 template <typename Object, typename Item, typename FromObject, typename FromItem>
@@ -3458,6 +3484,16 @@ void Tactical::Draw_Objects(bool forced)
 				 * their two decoration hooks so that the shadow and the selection box end
 				 * up on the correct side of the body.
 				 */
+				// A soldier with a render item is drawn from the item (docs/PERF_REWORKS.md, rework C).
+				InfantryRenderItem const * const soldier_item = rtti == RTTI_INFANTRY ? RenderScene_Infantry(*obj) : NULL;
+				if (soldier_item != NULL) {
+					InfantryClass const & soldier = *(InfantryClass *)obj;
+					Check_Item_Draw("object pass", soldier, *soldier_item,
+						[&] {Render_Infantry(soldier, forced);},
+						[&](InfantryRenderItem const & item) {Render_Infantry_Item(item, forced);});
+				}
+				bool const soldier_from_item = soldier_item != NULL && RenderScene_Draws_Items();
+
 				if (rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT || rtti == RTTI_INFANTRY) {
 
 					/// The results of both calls are discarded.
@@ -3468,18 +3504,22 @@ void Tactical::Draw_Objects(bool forced)
 					 * A unit that has slipped back under the fog of war is not drawn at
 					 * all. What the player remembers of it is drawn by the fog layer.
 					 */
-					if (MainWindow && !Debug_Map && Scen->Special.IsFogOfWar && Map.Is_Fogged(obj->PositionCoord)) {
+					if (Fog_Hides(soldier_from_item ? soldier_item->IsFogged : Scen->Special.IsFogOfWar && Map.Is_Fogged(obj->PositionCoord))) {
 						continue;
 					}
 				}
 
 				GpuDrawObjectScope const scope(*obj, DRAW_KEY_BODY);
 				Point2D pixel;
-				if (TacticalMap->Coord_To_Pixel(obj->Center_Coord(), pixel)) {
-					pixel += obj->Render_Blend_Offset();
+				if (TacticalMap->Coord_To_Pixel(soldier_from_item ? soldier_item->Place : obj->Center_Coord(), pixel)) {
+					pixel += soldier_from_item ? ObjectClass::Render_Blend_Offset_Between(soldier_item->Place, soldier_item->PreviousPlace) : obj->Render_Blend_Offset();
 					if (!scope.Kept()) {
-						obj->Draw_Pre_Render(pixel, TacticalRect);
-						obj->Render(TacticalRect, forced, false);
+						if (soldier_from_item) {
+							InfantryClass::Render_Item(*soldier_item, TacticalRect, forced);
+						} else {
+							obj->Draw_Pre_Render(pixel, TacticalRect);
+							obj->Render(TacticalRect, forced, false);
+						}
 					}
 					post_render.emplace_back(obj, pixel);
 				}
@@ -3687,7 +3727,8 @@ void Tactical::Add_Buildings_To_Selectable(Rect rect)
 /// <returns>bool; Was the object added to the list?</returns>
 bool Tactical::Add_To_Selectables(ObjectClass * object, Point2D point)
 {
-	if ((int)SelectableObjects.size() >= View_Selectables_Limit()) {
+	// The render item check draws an object twice with nothing drawn, and it is listed once.
+	if (RenderCheck_Capturing || (int)SelectableObjects.size() >= View_Selectables_Limit()) {
 		return(false);
 	}
 	if (point.X >= -32 && point.X <= TacticalRect.Width + 32 && point.Y >= -32 && point.Y <= TacticalRect.Height + 32) {

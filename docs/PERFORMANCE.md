@@ -7,6 +7,8 @@ screen. The code is in `code/perfstat.h` and `code/perfstat.cpp`.
 
 The measurements further down name `SoftShadows`, `Bloom`, `Shockwaves` and `CloudShadows`. We removed those GPU effects on 2026-11-20 ([GPU_MAP.md](GPU_MAP.md#settings)), so the keys no longer exist. The runs stay as the record of their time.
 
+The sections from Texture updates on are mostly measurement records. Each names the scene, the settings and the build change it compared, and its figures stay as measured then; later builds are not re-measured. A key or script a record names can be one that no longer exists.
+
 ## Recording
 
 Recording is off by default. It runs while the Perf lines or the performance overlay are on. While
@@ -77,11 +79,8 @@ The performance overlay shows the frame rates, two frame-time graphs and the tim
 the top left of the map view. It is for testers: turn it on where the game runs badly and take a
 screenshot for the report. The code is in `code/ui/dev/uiperfoverlay.cpp`.
 
-- The `PerfOverlay` command cycles it through Basic, Detailed and off. Its default key is Ctrl+Shift+P
-  in both control schemes, and the keyboard page rebinds it like any other command.
-- `PerfOverlay=Off|Basic|Detailed` under `[Video]` sets the level at start. The Graphics page shows it as
-  the Performance overlay switch, which picks Basic. The key changes the same setting, so the next save
-  of the settings keeps the level the key left.
+- The [`PerfOverlay` command](../manual/content/commands/perfoverlay.md) cycles it through Basic, Detailed and off.
+- The [`PerfOverlay` key](../manual/content/keys/perfoverlay--client-settings.md) sets the level at start.
 
 It is drawn with Dear ImGui at the window's own resolution, after the frame, so it shows with
 `GpuRender` on and off, in both interfaces and with the render thread. Its text is about 13 pixels high
@@ -261,7 +260,7 @@ The big-map "before" is the cache turned off, before the prefetch; the ALL02 "be
 
 A unit that cannot reach its goal asks again at every Area Guard cycle and every time gets the same failure after the same long search: the Mental Omega missions AHYST (two Psi Corps Stingers, 4,500 cells a search), EGODSEND (one infantry, 11,900 failed requests in 6,000 frames) and FCAPSULE have such units. gamemd repeats these searches too, and we keep the repeat; `AStarClass::Find_Path` now answers it without searching while nothing the search reads has changed. The answer, and everything the game state sees of the search, is the same as the search's.
 
-A request is the start cell, the goal cell, the mover's type, whether it is on a bridge, locked, allowed to leave the map or tethered, and the scenario-init flag. Only requests that are certain to depend on nothing else are kept: units and infantry that are not trains, tunnellers, restricted to a land type or threat-avoiding, searched with `max_loops` -1, no zone override and `AVOIDANCE_NONE`, on the main pathfinder (the worker pathfinders of `ParallelPaths` keep nothing). A request that fails once is noted; when it fails a second time, that search runs with a recorder beside it, and the record is kept in a 256-slot table (`code/pathfail.h`, `PathFailCache`). Records are dropped when the zone graph changes (`Invalidate_Hierarchical_Cache`, which every zone rebuild already calls).
+A request is the start cell, the goal cell, the mover's type, whether it is on a bridge, locked, allowed to leave the map or tethered, the scenario-init flag, and whether `PathUnrestrictedFallback` is on (a search with the fallback can succeed where one without it fails, so the two never share a record). Only requests that are certain to depend on nothing else are kept: units and infantry that are not trains, tunnellers, restricted to a land type or threat-avoiding, searched with `max_loops` -1, no zone override and `AVOIDANCE_NONE`, on the main pathfinder (the worker pathfinders of `ParallelPaths` keep nothing). A request that fails once is noted; when it fails a second time, that search runs with a recorder beside it, and the record is kept in a 256-slot table (`code/pathfail.h`, `PathFailCache`). Records are dropped when the zone graph changes (`Invalidate_Hierarchical_Cache`, which every zone rebuild already calls).
 
 A record holds up to two proofs that the search would fail again, and the request is skipped when either holds.
 
@@ -289,16 +288,7 @@ The 200 `hash` lines are the same with the table on and off on all four missions
 
 `ParallelPaths=yes` searches the paths of walking and driving units in batches on several threads. It is off by default. With it on, paths and the order of some first steps differ from the original game's, so it is a rule of the match: every player plays the same value.
 
-| Game | Where the value comes from |
-|---|---|
-| Campaign or skirmish started from the menus | `ParallelPaths` in `[Options]` of `RA2MD.INI` |
-| Any game started from a launch file | `ParallelPaths` in `[Settings]` of the launch file |
-| Multiplayer started from the menus | Always off for now |
-| Saved game | The value the game was started with |
-
-`PathThreads` in `[Options]` of `RA2MD.INI` is the number of threads on this machine, 1 to 32. The default 0 uses one less than the number of processor threads, at most 8. The thread count does not change any path, so players in one match can use different counts.
-
-Both `RA2MD.INI` keys have a row on the Performance settings page: Parallel path searches and Path search threads.
+Where a game takes `ParallelPaths` from, and what `PathThreads` sets, are on the key pages: [`ParallelPaths`](../manual/content/keys/parallelpaths--client-settings.md) and [`PathThreads`](../manual/content/keys/paththreads--client-settings.md). A saved game keeps the value it was started with. The thread count does not change any path, so players in one match can use different counts.
 
 A frame makes two batches:
 
@@ -999,7 +989,7 @@ Thread processor cycles a draw from frame 1,400 to 4,000, one run of the samplin
 
 In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games, and its two runs differed by more than a factor of two in logic time, so it compares nothing.
 
-What was left there, in the order of the time it would save: the ion blast fallback (done: [GPU pass fallbacks](#gpu-pass-fallbacks) has it), making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
+What remained there was making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
 
 The co-op map `coop_awither` is light at this view: a draw takes about 2.0 ms and the game holds its 45 frames a second.
 
@@ -1187,7 +1177,7 @@ What is left, in the order of the time it would save:
 
 - Message text costs about 0.15 ms a draw even after the change. Most of it is drawing every glyph again each frame; keeping each message's drawn rows would save most of it.
 - The atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`.
-- `Battery_Affects` and `Is_Being_Drained` are done: flags skip their walks until the first drain or charge-drain super weapon ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)). `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power.
+- `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power. `Battery_Affects` and `Is_Being_Drained` were fixed afterwards ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)).
 - The two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
 
 ## Target scans

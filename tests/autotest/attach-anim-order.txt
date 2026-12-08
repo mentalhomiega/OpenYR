@@ -1,0 +1,15 @@
+; Tanks with attached animations take move orders and arrive. HTNK has RING1 and MTNK FIRE3 attached through
+; attach-anim-order.ini. Both start on cells free of trees (a unit placed on the tree cell 70,40 cannot leave it).
+; Expected: both tanks stand on their destination cells at frame 300, 76,46 and 76,48.
+; Run: scripts/run_autotest.ps1 -Build agent49 -Script tests/autotest/attach-anim-order.txt -Seconds 120 -Filter "AUTOTEST   where|Exception"
+5 art attach-anim-order.ini
+10 command CenterBase
+20 reveal
+30 view 72 40
+35 own HTNK 70 42
+36 own MTNK 70 44
+60 order HTNK 76 46
+60 order MTNK 76 48
+300 where HTNK
+300 where MTNK
+301 quit

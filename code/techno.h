@@ -1111,6 +1111,16 @@ class TechnoClass :	public RadioClass,
 		*/
 		void Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & drawpoint, Rect const & rect, Dir256 rotation=DIR_N, int scale=0x0100, int zadjust=0, ZGradientType zgrad=ZGRAD_GROUND, bool=false, int brightness=0, ShapeSet const * zshapefile=0, int zshapenum=0, Point2D zoff = Point2D(0,0), ShapeFlags_Type negflags=SHAPE_NORMAL) const;
 
+		/*
+		**	The parts of Techno_Draw_Object that a draw from a render item (renderscene.h) shares with it.
+		*/
+		static bool Visual_Shape_Flags(VisualType visual, bool cloak_staged, ShapeFlags_Type & flags);
+		static void Draw_Shape_And_Shadow(VisualType visual, ConvertClass & converter, ShapeSet const * shapefile, int shapenum, Point2D drawpoint, Rect const & rect, ShapeFlags_Type flags, int zadjust, ZGradientType zgrad, int brightness, ShapeSet const * zshapefile, int zshapenum, Point2D zoff, bool shadow, int height, bool in_transport);
+		// The drawer of a shape object that is not a structure: its house's colour scheme, or its disguise's.
+		ConvertClass * Shape_Drawer(void) const;
+		// The brightness an object is drawn at when its cell gives it the brightness: after a flash, the Iron Curtain and a tint.
+		int Drawn_Brightness(int brightness) const;
+
 		virtual void Draw_Pre_Render(Point2D const & point, Rect const & cliprect) const override;
 		virtual void Draw_Post_Render(Point2D const & point, Rect const & cliprect) const override;
 		void Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) const;

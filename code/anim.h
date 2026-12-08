@@ -119,6 +119,8 @@ class AnimClass : public ObjectClass, public StageClass
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		virtual Cell const * Occupy_List(bool = false) const override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
+		// An attached animation moves with the blended place of the object it is attached to.
+		virtual Point2D Render_Blend_Offset(void) const override;
 
 		/*
 		 * The draws from a render item (renderscene.h). They are static so that they read the

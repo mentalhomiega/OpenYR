@@ -1,0 +1,22 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/mo-path-fallback-on.txt -Mods MentalOmega -Map FCAPSULE.MAP -Campaign -Width 1280 -Height 720 -Seconds 300 -Uncapped -Filter "AUTOTEST   (findpath|rule)|AUTOTEST wait|Exception"
+; Needs the Mental Omega files in game\Mods\MentalOmega. In the Epsilon mission FCAPSULE the Headquarters house's tanks (YTNK at 251,220) cannot
+; reach its base at 209,259: the zone corridor runs through a link a vehicle cannot cross, and gamemd's AStarClass::Find_Path (0x42C900) gives up
+; after five corridor passes. PathUnrestrictedFallback (OpenYR only, off by default) adds one pass with no corridor.
+; Expected: with the key on, both searches find a path ("findpath YTNK from 251,220 to 209,259: found"), the key can be turned off and on again
+; with the matching answers (the failure cache keeps the two modes apart), and the YTNK ordered to 209,259 gets there:
+; "AUTOTEST wait done at frame N: 42 waitcell YTNK 209 259 3 1500".
+1 detaillog 0
+2 rule PathUnrestrictedFallback 1
+30 own YTNK 251 220
+31 findpath YTNK 209 259
+32 findpath YTNK 209 259
+33 rule PathUnrestrictedFallback 0
+34 findpath YTNK 209 259
+35 findpath YTNK 209 259
+36 findpath YTNK 209 259
+37 rule PathUnrestrictedFallback 1
+38 findpath YTNK 209 259
+40 select YTNK
+41 move YTNK 209 259
+42 waitcell YTNK 209 259 3 1500
+43 quit

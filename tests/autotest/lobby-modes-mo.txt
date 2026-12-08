@@ -9,11 +9,12 @@
 ; is disabled" line for each mode that cannot be played (Mission Mental, whose maps are all missing).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/lobby-modes-mo.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods MentalOmega -Filter "AUTOTEST|Lobby|Exception"
 ui waitfor backdrop
-ui wait 8000
-ui press #1
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
 ui wait 3000
-ui press #3
-ui wait 5000
 ui shot lobby-mo-open
 ui set lobby-mode 4
 ui wait 1500
@@ -23,5 +24,4 @@ ui wait 2500
 ui shot lobby-mo-assault
 ui click ok
 ui wait 1000
-30 houses
 60 quit

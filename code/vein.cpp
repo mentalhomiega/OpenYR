@@ -12,6 +12,8 @@
 #include "playerdisplay.h"
 #include "vein.h"
 
+#include "renderscene.h"
+
 #include "_map.h"
 #include "_mixfile.h"
 #include "_rect.h"
@@ -127,6 +129,7 @@ VeinholeMonsterClass::VeinholeMonsterClass(Cell const & cell) :
 			for (int y = -1; y <= 1; y++) {
 				for (int x = -1; x <= 1; x++) {
 					CellClass * cellptr = &Map[cell + Cell(x, y)];
+					RenderScene_Terrain_Changed();
 					cellptr->Ramp = _ramps[y + 1][x + 1];
 					if (cellptr->Ramp > RAMP_NONE) {
 						cellptr->ITType = IsometricTileType(cellptr->Ramp + IsometricTileTypeClass::RampStart - 1);

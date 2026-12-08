@@ -18,6 +18,7 @@
 #include "renderscene.h"
 
 #include <cstdlib>
+#include <map>
 #include <set>
 #include <string>
 
@@ -35,6 +36,15 @@ long long Drawn = 0;
 long long Differing = 0;
 long long Stale = 0;
 int LinesLogged = 0;
+
+// What was compared for each kind of object, by RTTI.
+struct KindCount
+{
+	long long Compared = 0;
+	long long Drawn = 0;
+	long long Differing = 0;
+};
+std::map<int, KindCount> Kinds;
 
 // The pass and kind of object of each line already logged.
 std::set<std::string> LoggedKinds;
@@ -98,6 +108,9 @@ void Log_Summary(void)
 {
 	DebugString("RENDER_ITEM checked %s, draws that differed %lld, of them from a stale item %lld\n", Drawn > 0 ? "yes" : "no", Differing, Stale);
 	DebugString("RENDER_SCENE compared %lld, with a draw %lld\n", Compared, Drawn);
+	for (auto const & [rtti, kind] : Kinds) {
+		DebugString("RENDER_SCENE kind %s compared %lld, with a draw %lld, differed %lld\n", Name_From_RTTI((RTTIType)rtti), kind.Compared, kind.Drawn, kind.Differing);
+	}
 	RenderScene_Log();
 }
 
@@ -122,6 +135,7 @@ void RenderCheck_Set(bool enabled)
 		Stale = 0;
 		LinesLogged = 0;
 		LoggedKinds.clear();
+		Kinds.clear();
 	}
 	Enabled = enabled;
 	if (enabled) {
@@ -179,11 +193,15 @@ bool RenderCheck_Same(RenderCheckCalls const & a, RenderCheckCalls const & b)
 }
 
 
-void RenderCheck_Count(RenderCheckCalls const & from_object, bool same)
+void RenderCheck_Count(ObjectClass const & object, RenderCheckCalls const & from_object, bool same)
 {
 	Compared++;
 	Drawn += !from_object.empty();
 	Differing += !same;
+	KindCount & kind = Kinds[object.RTTI];
+	kind.Compared++;
+	kind.Drawn += !from_object.empty();
+	kind.Differing += !same;
 }
 
 

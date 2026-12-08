@@ -9337,6 +9337,102 @@ int TechnoClass::Get_Z_Adjust(void) const
  *   07/08/1995 JLB : Created.                                                                 *
  *   01/11/1996 JLB : Added rotation and scaling.                                              *
  *=============================================================================================*/
+/// <summary>
+/// Gives the shape flags a visual character draws a shape with: a cloaked object is drawn see-through.
+/// Both ways of drawing an object's shape take it, from the object and from its render item.
+/// </summary>
+/// <param name="cloak_staged">Is the cloaking device partway through its stages?</param>
+/// <returns>bool; False when the visual character hides the object and nothing is drawn.</returns>
+bool TechnoClass::Visual_Shape_Flags(VisualType visual, bool cloak_staged, ShapeFlags_Type & flags)
+{
+	bool visible = false;
+	bool shadowy = true;
+	switch (visual) {
+		case VISUAL_DARKEN:
+		case VISUAL_SHADOWY:
+			visible = true;
+			shadowy = false;
+			break;
+
+		case VISUAL_HIDDEN:
+			return(false);
+
+		case VISUAL_RIPPLE:
+			visible = true;
+			if (cloak_staged) {
+				shadowy = false;
+			}
+			break;
+
+		case VISUAL_INDISTINCT:
+			visible = true;
+			break;
+	}
+	if (visible) {
+		flags = ShapeFlags_Type(flags|(shadowy ? SHAPE_TRANSLUCENT25 : SHAPE_TRANSLUCENT50));
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Draws a shape and, for the visual characters that have one, its shadow from the second half of the shape file.
+/// Techno_Draw_Object and the draw from a render item end in it, once they have worked out the flags, drawer,
+/// depth and brightness.
+/// </summary>
+/// <param name="flags">The flags of the body, as the end of Techno_Draw_Object has them.</param>
+/// <param name="shadow">May the shadow be drawn? An indistinct object draws it as the rules allow, whatever this says.</param>
+/// <param name="height">The object's height, which lowers the shadow's depth.</param>
+void TechnoClass::Draw_Shape_And_Shadow(VisualType visual, ConvertClass & converter, ShapeSet const * shapefile, int shapenum, Point2D drawpoint, Rect const & rect, ShapeFlags_Type flags, int zadjust, ZGradientType zgrad, int brightness, ShapeSet const * zshapefile, int zshapenum, Point2D zoff, bool shadow, int height, bool in_transport)
+{
+	switch (visual) {
+		case VISUAL_NORMAL:
+			Draw_Shape(*LogicalSurface, converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
+			if (shadow) {
+				zadjust = -2 - TacticalMap->Z_Lepton_To_Pixel(height);
+				if (in_transport) {
+					drawpoint.Y -= 14;
+				}
+				Draw_Shape(*LogicalSurface, converter, shapefile, shapenum + shapefile->Get_Count() / 2, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2);
+			}
+			break;
+
+		case VISUAL_INDISTINCT:
+			Draw_Shape(*LogicalSurface, converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
+			if (DrawShapeShadows) {
+				zadjust = -2 - TacticalMap->Z_Lepton_To_Pixel(height);
+				flags = ShapeFlags_Type(flags & ~SHAPE_TRANSLUCENT75);
+				if (in_transport) {
+					drawpoint.Y -= 14;
+				}
+				Draw_Shape(*LogicalSurface, converter, shapefile, shapenum + shapefile->Get_Count() / 2, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2);
+			}
+			break;
+
+		case VISUAL_DARKEN:
+		case VISUAL_RIPPLE:
+		case VISUAL_SHADOWY:
+			Draw_Shape(*LogicalSurface, converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
+			break;
+	}
+}
+
+
+ConvertClass * TechnoClass::Shape_Drawer(void) const
+{
+	if (Is_Disguised_To_Player()) {
+		return(Effect_Converter(ColorSchemes[House_Display_Scheme(DisguiseHouse)]));
+	}
+	return(Effect_Converter(ColorSchemes[House_Display_Scheme(House)]));
+}
+
+
+int TechnoClass::Drawn_Brightness(int brightness) const
+{
+	return(Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness)));
+}
+
+
 void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & xdrawpoint, Rect const & rect, Dir256 rotation, int scale, int xzadjust, ZGradientType zgrad, bool zwrite, int brightness, ShapeSet const * zshapefile, int zshapenum, Point2D zoff, ShapeFlags_Type negflags) const
 {
 	if (shapefile != NULL) {
@@ -9344,37 +9440,8 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 		VisualType visual = Visual_Character();
 
 		ShapeFlags_Type flags = SHAPE_NORMAL;
-		if (negflags == SHAPE_NORMAL) {
-			bool visible = false;
-			bool shadowy = true;
-			switch (visual) {
-				case VISUAL_DARKEN:
-				case VISUAL_SHADOWY:
-					visible = true;
-					shadowy = false;
-					break;
-
-				case VISUAL_HIDDEN:
-					return;
-
-				case VISUAL_RIPPLE:
-					visible = true;
-					if (CloakingDevice.Fetch_Stage()) {
-						shadowy = false;
-					}
-					break;
-
-				case VISUAL_INDISTINCT:
-					visible = true;
-					break;
-			}
-			if (visible) {
-				if (shadowy) {
-					flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
-				} else {
-					flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-				}
-			}
+		if (negflags == SHAPE_NORMAL && !Visual_Shape_Flags(visual, CloakingDevice.Fetch_Stage() != 0, flags)) {
+			return;
 		}
 
 		// Warping out or in draws the object half see-through, as the shape draw (gamemd 0x705E00) does.
@@ -9400,10 +9467,8 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 			} else if (RTTI == RTTI_BUILDING && Palette_Converter() != NULL) {
 				// TechnoClass::GetDrawer (0x705D70) answers with the type's Palette= before anything else.
 				converter = Palette_Converter();
-			} else if (Is_Disguised_To_Player()) {
-				converter = Effect_Converter(ColorSchemes[House_Display_Scheme(DisguiseHouse)]);
 			} else {
-				converter = Effect_Converter(ColorSchemes[House_Display_Scheme(House)]);
+				converter = Shape_Drawer();
 			}
 		}
 
@@ -9474,41 +9539,9 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 			UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, drawrect);
 		}
 
-		brightness = Phobos_Tinted_Brightness(this, Apparent_Brightness(brightness));
+		brightness = Drawn_Brightness(brightness);
 
-		switch (visual) {
-			case VISUAL_NORMAL:
-				Draw_Shape(*LogicalSurface, *converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
-				if (shadow) {
-					zadjust = -2 - TacticalMap->Z_Lepton_To_Pixel(Height);
-					if (IsInTransport) {
-						drawpoint.Y -= 14;
-					}
-					Draw_Shape(*LogicalSurface, *converter, shapefile, shapenum + shapefile->Get_Count() / 2, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2);
-				}
-				break;
-
-			case VISUAL_INDISTINCT:
-				Draw_Shape(*LogicalSurface, *converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
-				if (DrawShapeShadows) {
-					zadjust = -2 - TacticalMap->Z_Lepton_To_Pixel(Height);
-					flags = ShapeFlags_Type(flags & ~SHAPE_TRANSLUCENT75);
-					if (IsInTransport) {
-						drawpoint.Y -= 14;
-					}
-					Draw_Shape(*LogicalSurface, *converter, shapefile, shapenum + shapefile->Get_Count() / 2, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2);
-				}
-				break;
-
-			case VISUAL_DARKEN:
-			case VISUAL_RIPPLE:
-				Draw_Shape(*LogicalSurface, *converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
-				break;
-
-			case VISUAL_SHADOWY:
-				Draw_Shape(*LogicalSurface, *converter, shapefile, shapenum, drawpoint, rect, ShapeFlags_Type(flags|SHAPE_CENTER|SHAPE_WIN_REL), NULL, zadjust - 2, zgrad, brightness, zshapefile, zshapenum, zoff);
-				break;
-		}
+		Draw_Shape_And_Shadow(visual, *converter, shapefile, shapenum, drawpoint, rect, flags, zadjust, zgrad, brightness, zshapefile, zshapenum, zoff, shadow, Height, IsInTransport);
 	}
 }
 

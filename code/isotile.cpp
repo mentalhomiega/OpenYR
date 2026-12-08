@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "isotile.h"
+#include "renderscene.h"
 
 #include "_isotile.h"
 #include "_map.h"
@@ -37,6 +38,7 @@ bool IsometricTileClass::Mark(MarkType mark)
 {
 	IsoTileSet * set = (IsoTileSet *)Get_Image_Data();
 	if (set != NULL && BASECLASS::Mark(mark)) {
+		RenderScene_Terrain_Changed();
 
 		for (int y = 0; y < Class->Height; y++) {
 			for (int x = 0; x < Class->Width; x++) {

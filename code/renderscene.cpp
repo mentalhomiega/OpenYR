@@ -15,6 +15,7 @@
 #include "dbgprint.h"
 #include "globals.h"
 #include "goptions.h"
+#include "infantry.h"
 #include "monotonic.h"
 #include "object.h"
 #include "perfstat.h"
@@ -29,10 +30,15 @@ namespace {
 RenderScene Scene;
 
 
+// Raised by RenderScene_Terrain_Changed.
+unsigned TerrainStamp = 1;
+
 void Drop_Items(void)
 {
 	Scene.Terrain.Clear();
 	Scene.Anim.Clear();
+	Scene.Infantry.Clear();
+	TerrainStamp++;
 }
 
 // The game frame the scene was filled at the end of; a draw of that scene comes after the frame count has risen.
@@ -47,6 +53,8 @@ int Fills = 0;
 std::int64_t FillNanoseconds = 0;
 long long ItemsFilled = 0;
 long long ItemsKept = 0;
+long long ZAdjustKept = 0;
+long long ZAdjustWorked = 0;
 
 
 // Fills the items of the objects whose draws read a changed value, or of every object, and gives a new object
@@ -135,6 +143,7 @@ Item const * RenderItemList<Item>::Find(ObjectClass const & object) const
 
 template class RenderItemList<TerrainRenderItem>;
 template class RenderItemList<AnimRenderItem>;
+template class RenderItemList<InfantryRenderItem>;
 
 
 bool RenderScene_Is_Used(void)
@@ -164,6 +173,7 @@ void RenderScene_Fill(void)
 	FilledCellLight = CellLight;
 	Fill_Kind(Terrains, Scene.Terrain, every);
 	Fill_Kind(Anims, Scene.Anim, every);
+	Fill_Kind(Infantry, Scene.Infantry, every);
 	Fills++;
 	FillNanoseconds += Monotonic_Nanoseconds() - start;
 }
@@ -187,12 +197,31 @@ void RenderScene_Forget(ObjectClass const & object)
 	// Called from the object's destructor, where its kind can no longer be asked for.
 	Scene.Terrain.Forget(object);
 	Scene.Anim.Forget(object);
+	Scene.Infantry.Forget(object);
 }
 
 
 void RenderScene_Cells_Relit(void)
 {
 	CellLight++;
+}
+
+
+void RenderScene_Terrain_Changed(void)
+{
+	TerrainStamp++;
+}
+
+
+unsigned RenderScene_Terrain_Stamp(void)
+{
+	return(TerrainStamp);
+}
+
+
+void RenderScene_Count_Z_Adjust(bool kept)
+{
+	(kept ? ZAdjustKept : ZAdjustWorked)++;
 }
 
 
@@ -218,8 +247,14 @@ AnimRenderItem const * RenderScene_Anim(ObjectClass const & object)
 }
 
 
+InfantryRenderItem const * RenderScene_Infantry(ObjectClass const & object)
+{
+	return(Scene.Infantry.Find(object));
+}
+
+
 void RenderScene_Log(void)
 {
-	DebugString("RENDER_SCENE fills %d, fill time %.3f ms in all, items filled %lld, left alone %lld, terrain items %d, animation items %d\n", Fills, (double)FillNanoseconds / 1e6, ItemsFilled, ItemsKept,
-		(int)Scene.Terrain.Count(), (int)Scene.Anim.Count());
+	DebugString("RENDER_SCENE fills %d, fill time %.3f ms in all, items filled %lld, left alone %lld, terrain items %d, animation items %d, soldier items %d, soldier depth adjustments kept %lld, worked out %lld, terrain changes %u\n", Fills, (double)FillNanoseconds / 1e6, ItemsFilled, ItemsKept,
+		(int)Scene.Terrain.Count(), (int)Scene.Anim.Count(), (int)Scene.Infantry.Count(), ZAdjustKept, ZAdjustWorked, TerrainStamp);
 }

@@ -3184,6 +3184,14 @@ class RulesClass
 		bool AircraftWaypointReload;
 
 		/*
+		 * If true, a path search that the hierarchical zone corridor could not solve in its five tries
+		 * runs once more with no corridor before it gives up. gamemd's AStarClass::Find_Path (0x42C900)
+		 * gives up there, which leaves a unit whose corridor crosses a blocked diagonal link stuck.
+		 * Not in gamemd; off by default.
+		 */
+		bool PathUnrestrictedFallback;
+
+		/*
 		 * If true, a click that attacks a building or unit standing on a waypoint starts that path at its first
 		 * waypoint, so the legs before the attack run first. If false, the path starts at the clicked waypoint,
 		 * and the attack starts at once.

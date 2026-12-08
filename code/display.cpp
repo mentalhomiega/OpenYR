@@ -3472,6 +3472,7 @@ bool DisplayClass::Read_INI(CCINIClass const & ini)
 		cptr->ITType = ittype;
 		cptr->SubTile = 0;
 		cptr->Height += cell_height;
+		RenderScene_Terrain_Changed();
 		cptr = Iterate();
 	}
 
@@ -3880,6 +3881,7 @@ void DisplayClass::Restore_Map_State(void * stash)
 		//cptr->CellID = (*(Cell *)data);
 		data += sizeof(cptr->CellID);
 
+		RenderScene_Terrain_Changed();
 		cptr->ITType = (*(IsometricTileType *)data);
 		data += sizeof(cptr->ITType);
 
