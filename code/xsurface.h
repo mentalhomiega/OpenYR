@@ -33,6 +33,7 @@
 
 #include "surface.h"
 
+#include <cstddef>
 #include <vector>
 
 /*
@@ -154,3 +155,55 @@ bool Clip_Line_To_Rect(Point2D & point1, Point2D & point2, Rect const & rect);
 // While set, Draw_Line on a 16-bit surface passes the pixels it would set to this hook, in surface
 // coordinates; a true result means the hook draws them and the line writes nothing.
 extern bool (*Draw_Line_Record)(Surface const & surface, int color, std::vector<Point2D> const & pixels);
+
+
+/// <summary>
+/// Holds the pixels of one 16-bit line while it is drawn.
+/// When the GPU map pass records lines, Put collects each pixel position and Flush hands them
+/// to the recorder. Otherwise Put writes the pixel at once. Flush also writes the pixels itself
+/// when the recorder declines them.
+/// </summary>
+class LinePixelSink
+{
+	public:
+		LinePixelSink(XSurface & surface, int color, void const * first, Point2D const & start, int bpp) :
+			Surface(surface),
+			Color(color),
+			Collect(bpp == 2 && Draw_Line_Record != NULL),
+			Origin((char const *)first - start.Y * surface.Stride() - start.X * bpp)
+		{
+		}
+
+		void Put(unsigned short * pixel)
+		{
+			if (Collect) {
+				Collected.push_back(pixel);
+			} else {
+				*pixel = (unsigned short)Color;
+			}
+		}
+
+		void Flush()
+		{
+			if (!Collect) return;
+
+			std::vector<Point2D> pixels;
+			pixels.reserve(Collected.size());
+			for (unsigned short * pixel : Collected) {
+				std::ptrdiff_t const offset = (char const *)pixel - Origin;
+				pixels.push_back(Point2D((int)(offset % Surface.Stride()) / 2, (int)(offset / Surface.Stride())));
+			}
+			if (!Draw_Line_Record(Surface, Color, pixels)) {
+				for (unsigned short * pixel : Collected) {
+					*pixel = (unsigned short)Color;
+				}
+			}
+		}
+
+	private:
+		XSurface & Surface;
+		int Color;
+		bool Collect;
+		char const * Origin;
+		std::vector<unsigned short *> Collected;
+};

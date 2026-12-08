@@ -1,0 +1,13 @@
+; With GpuRender=yes, the dashed rally line of a selected factory (and the waypoint line, drawn the same way) must stay on the GPU.
+; A war factory with a rally point is selected, so its line shows for 1300 frames. GPU_RENDER logs one line per 600 passes and the filter keeps those with a fallback.
+; Expected: the rallyof line reads 58,52 and no GPU_RENDER line shows. Before the fix, every pass fell back with "target locked outside a blit".
+; Run: scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/gpu-rally-line.txt -Map XMP29U2.MAP -AIPlayers 0 -Width 800 -Height 600 -Seconds 120 -Uncapped -Settings "[Video]`nGpuRender=yes" -Filter "AUTOTEST   (rally|selected)|GPU_RENDER.*fallback [1-9]|Exception|: quit"
+10 command CenterBase
+21 reveal
+30 view 56 50
+40 own GAWEAP 52 46
+100 select GAWEAP
+110 rally GAWEAP 58 52
+120 rallyof GAWEAP
+130 selected
+1400 quit

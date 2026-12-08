@@ -2699,6 +2699,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 
 	void * buffer = (unsigned short *)Lock(start);
 	if (buffer != NULL) {
+		LinePixelSink sink(*this, color, buffer, start, 2);
 		if (draw_on_zero_alpha) {
 
 			if (start.Y == end.Y) {
@@ -2715,7 +2716,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 					}
 
 					if (pattern[offset] && *abuffer == 0) {
-						*((unsigned short *)buffer + i) = color;
+						sink.Put((unsigned short *)buffer + i);
 					}
 
 					if (astride > 0) {
@@ -2742,7 +2743,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 					}
 
 					if (pattern[offset] && *abuffer == 0) {
-						*(unsigned short *)buffer = color;
+						sink.Put((unsigned short *)buffer);
 					}
 
 					buffer = (unsigned char *)buffer + pitch;
@@ -2792,7 +2793,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 						}
 
 						if (pattern[offset] && *abuffer == 0) {
-							*((unsigned short *)buffer + i) = color;
+							sink.Put((unsigned short *)buffer + i);
 						}
 
 						if (delta > 0) {
@@ -2831,7 +2832,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 						}
 
 						if (pattern[offset] && *abuffer == 0) {
-							*((unsigned short *)buffer + k) = color;
+							sink.Put((unsigned short *)buffer + k);
 						}
 
 						if (delta > 0) {
@@ -2870,7 +2871,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 					}
 
 					if (pattern[offset] && *abuffer != 0) {
-						*((unsigned short *)buffer + i) = color;
+						sink.Put((unsigned short *)buffer + i);
 					}
 
 					if (astride > 0) {
@@ -2897,7 +2898,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 					}
 
 					if (pattern[offset] && *abuffer != 0) {
-						*(unsigned short *)buffer = color;
+						sink.Put((unsigned short *)buffer);
 					}
 
 					buffer = (unsigned char *)buffer + pitch;
@@ -2947,7 +2948,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 						}
 
 						if (pattern[offset] && *abuffer != 0) {
-							*((unsigned short *)buffer + i) = color;
+							sink.Put((unsigned short *)buffer + i);
 						}
 
 						if (delta > 0) {
@@ -2986,7 +2987,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 						}
 
 						if (pattern[offset] && *abuffer != 0) {
-							*((unsigned short *)buffer + k) = color;
+							sink.Put((unsigned short *)buffer + k);
 						}
 
 						if (delta > 0) {
@@ -3011,6 +3012,7 @@ int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const 
 			}
 		}
 
+		sink.Flush();
 		Unlock();
 		return(offset);
 	}
@@ -3056,6 +3058,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 
 		void * buffer = (unsigned short *)Lock(start);
 		if (buffer != NULL) {
+			LinePixelSink sink(*this, color, buffer, start, 2);
 			if (draw_on_zero_alpha) {
 
 				if (start.Y == end.Y) {
@@ -3065,7 +3068,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 					 */
 					for (int i = 0; i <= end.X - start.X; i++) {
 						if (*abuffer == 0) {
-							*((unsigned short *)buffer + i) = color;
+							sink.Put((unsigned short *)buffer + i);
 						}
 
 						if (astride > 0) {
@@ -3085,7 +3088,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 					int dy = abs(end.Y - start.Y);
 					for (int i = 0; i <= dy; i++) {
 						if (*abuffer == 0) {
-							*(unsigned short *)buffer = color;
+							sink.Put((unsigned short *)buffer);
 						}
 
 						if (astride > 0) {
@@ -3128,7 +3131,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 						 */
 						for (int i = 0; i < dx; i++) {
 							if (*abuffer == 0) {
-								*((unsigned short *)buffer + i) = color;
+								sink.Put((unsigned short *)buffer + i);
 							}
 
 							if (delta > 0) {
@@ -3160,7 +3163,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 						 */
 						for (int i = 0; i < dy; i++) {
 							if (*abuffer == 0) {
-								*((unsigned short *)buffer + k) = color;
+								sink.Put((unsigned short *)buffer + k);
 							}
 
 							if (delta > 0) {
@@ -3192,7 +3195,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 					 */
 					for (int i = 0; i <= end.X - start.X; i++) {
 						if (*abuffer != 0) {
-							*((unsigned short *)buffer + i) = color;
+							sink.Put((unsigned short *)buffer + i);
 						}
 
 						if (astride > 0) {
@@ -3212,7 +3215,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 					int dy = abs(end.Y - start.Y);
 					for (int i = 0; i <= dy; i++) {
 						if (*abuffer != 0) {
-							*(unsigned short *)buffer = color;
+							sink.Put((unsigned short *)buffer);
 						}
 
 						if (astride > 0) {
@@ -3255,7 +3258,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 						 */
 						for (int i = 0; i < dx; i++) {
 							if (*abuffer != 0) {
-								*((unsigned short *)buffer + i) = color;
+								sink.Put((unsigned short *)buffer + i);
 							}
 
 							if (delta > 0) {
@@ -3287,7 +3290,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 						 */
 						for (int i = 0; i < dy; i++) {
 							if (*abuffer != 0) {
-								*((unsigned short *)buffer + k) = color;
+								sink.Put((unsigned short *)buffer + k);
 							}
 
 							if (delta > 0) {
@@ -3312,6 +3315,7 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 				}
 			}
 
+			sink.Flush();
 			Unlock();
 			return(true);
 		}
