@@ -165,18 +165,23 @@ if(GIT_FOUND AND EXISTS "${OPENTS_SOURCE_DIR}/.git")
         set(OPENTS_COMMIT_DIRTY 1)
     endif()
 
-    # A nightly is numbered by the first-parent commits since the newest beta tag it contains,
-    # so each merge into the integration branch makes the next number.
+    # The newest beta tag the commit contains names what a dev build or nightly came after.
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" describe --tags --match "beta*" --abbrev=0 HEAD
+        WORKING_DIRECTORY "${OPENTS_SOURCE_DIR}"
+        OUTPUT_VARIABLE GIT_BETA_TAG
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+        RESULT_VARIABLE GIT_BETA_RESULT
+    )
+    if(GIT_BETA_RESULT EQUAL 0 AND GIT_BETA_TAG)
+        string(REGEX REPLACE "^beta" "Beta " GIT_BETA_NAME "${GIT_BETA_TAG}")
+    endif()
+
+    # A nightly is numbered by the first-parent commits since that tag, so each merge into the
+    # integration branch makes the next number.
     if(OPENTS_NIGHTLY)
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" describe --tags --match "beta*" --abbrev=0 HEAD
-            WORKING_DIRECTORY "${OPENTS_SOURCE_DIR}"
-            OUTPUT_VARIABLE GIT_BETA_TAG
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-            ERROR_QUIET
-            RESULT_VARIABLE GIT_BETA_RESULT
-        )
-        if(GIT_BETA_RESULT EQUAL 0 AND GIT_BETA_TAG)
+        if(DEFINED GIT_BETA_NAME)
             execute_process(
                 COMMAND "${GIT_EXECUTABLE}" rev-list --first-parent --count "${GIT_BETA_TAG}..HEAD"
                 WORKING_DIRECTORY "${OPENTS_SOURCE_DIR}"
@@ -191,7 +196,6 @@ if(GIT_FOUND AND EXISTS "${OPENTS_SOURCE_DIR}/.git")
                 OUTPUT_STRIP_TRAILING_WHITESPACE
                 ERROR_QUIET
             )
-            string(REGEX REPLACE "^beta" "Beta " GIT_BETA_NAME "${GIT_BETA_TAG}")
             set(OPENTS_NIGHTLY_LABEL "Nightly ${GIT_NIGHTLY_NUMBER} after ${GIT_BETA_NAME}, ${GIT_NIGHTLY_DATE}")
         endif()
     endif()
@@ -242,9 +246,11 @@ set(STAMP_CONTENT
 #define OPENTS_COMMIT_DATE       \"${OPENTS_COMMIT_DATE}\"
 #define OPENTS_COMMIT_DIRTY      ${OPENTS_COMMIT_DIRTY}
 
-/* The release the build is packaged as, and its nightly label. Either is empty when it does not apply. */
+/* The release the build is packaged as, its nightly label and the newest beta it came after.
+   Each is empty when it does not apply. */
 #define OPENTS_BUILD_NAME        \"${OPENTS_BUILD_NAME}\"
 #define OPENTS_NIGHTLY_NAME      \"${OPENTS_NIGHTLY_LABEL}\"
+#define OPENTS_BASE_BETA         \"${GIT_BETA_NAME}\"
 
 /* The commit and branch as one line, for reports with no room to lay the parts out. */
 #define OPENTS_BUILD_DESCRIPTION \"${OPENTS_BUILD_DESCRIPTION}\"
