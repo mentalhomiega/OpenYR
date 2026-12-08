@@ -1,8 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 35 (experimental)** (`OpenYR-beta35`), 5 December 2026
-
-This build is experimental: it passed our full check, and the regression run is still going.
+**Beta 35.3** (`OpenYR-beta35.3`), 8 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -213,6 +211,10 @@ These are missing on purpose for now; no need to report them.
   The log's `Version` line names the build (`x64`).
 - **Which build you are on:** the version text at the bottom left of the title menu reads like `Beta 35.2 (a1b2c3d, x64)`: the build, the commit it was made from and `x64`. A build that is not a numbered beta reads `Dev build after Beta <m>` or `Nightly <n> after Beta <m>`, where Beta <m> is the newest beta it contains. Tell us this text when you report a problem.
 - **The modern in-game interface** is a preview: its layout may still change. Tell us what you like and what gets in the way.
+- **Soldiers walking in place:** a soldier sometimes plays its walk animation without moving, which can also stop it deploying. We are working on it; a replay or the map and what you did just before helps.
+- **Magenta flash in Gedo Edition's Fallen Ashes** when the zoom-in cutscene ends. Not fixed yet.
+- **Mental Omega's Soviet Special Op "Eclipse":** taking the Control Center does not give you the robotic tanks, and the shroud can show wrongly at the start. Not fixed yet.
+- **A piece of cliff can vanish for a moment** and then draw again. We have not reproduced it yet; a screenshot with the map name helps.
 
 ## Reporting a problem
 
@@ -228,6 +230,22 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 35.3:**
+  - **Graphics:**
+    - Explosions and fire no longer show square, cut-off edges while a building is being placed. The placement squares now draw on the graphics card.
+    - Setting a rally point or waypoint no longer makes the game draw in software while the line shows.
+    - Fire, smoke and effects on a moving unit follow it smoothly between frames instead of lagging.
+    - Chinese, Japanese, Korean and other scripts the game font lacks draw from a system font instead of boxes.
+  - **Mental Omega and Gedo Edition:**
+    - Seven co-op maps that were won or lost at the start now play normally, and two Chrono co-op maps are fixed.
+    - The lobby greys out or hides modes and maps your install lacks, and tidies map names.
+    - Co-op and challenge seats are laid out as in the CnCNet client, and co-op computer players are allied.
+  - **Fixes:**
+    - Settings are saved in your `user` folder again, not the game folder.
+    - A crash when a shot landed on the edge of a slope is fixed.
+    - Large battles on busy maps run faster: removing or cloaking a unit is about ten times cheaper.
+  - **Version text:** a build that is not a numbered beta reads `Dev build after Beta 35.2`, naming the beta it came after.
+  - **Saves:** the save format changed (182). Saves from Beta 35.2 and earlier do not load in 35.3.
 - **New in 35.2:**
   - A mod with no download link can be installed from a zip or folder (From file... in the content window), and the window opens from the Start Menu ("OpenYR content and mods") and from the Mods tab of the settings ("Get mods and game content...").
   - With the new interface and the build tabs in a row, the sidebar frame is tall enough again: the scroll arrows sat below it at 1 or 2 rows.
