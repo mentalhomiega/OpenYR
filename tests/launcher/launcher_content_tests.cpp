@@ -17,8 +17,10 @@
 
 #include "launcher_content.h"
 #include "launcher_core.h"
+#include "launcher_mods.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
+#include "../../code/modchoice.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -413,7 +415,7 @@ void Test_Install(void)
 	Check(content::Install_Mod(mod, places, options, error) == content::ResultType::Done, "a mod installs from a local file");
 	Check(fs::exists(root / "game" / "Mods" / "TestMod" / "mod.ini") && fs::exists(root / "game" / "Mods" / "TestMod" / "Art" / "a.txt"), "it unpacks into Mods\\<Folder>, without its top folder");
 	Check(stages.size() >= 3 && stages[0] == L"Downloading" && stages.back() == L"Unpacking", "the stages are download, check and unpack");
-	Check(!fs::exists(root / "game" / content::DownloadFolder), "the download folder is removed on success");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder), "the download folder is removed on success");
 
 	// An update replaces the old folder whole: a file only the old version had is gone.
 	Write(root / "game" / "Mods" / "TestMod" / "oldonly.txt", "old");
@@ -424,7 +426,7 @@ void Test_Install(void)
 	content::ModType wrong = mod;
 	wrong.Sha256 = std::string(64, 'b');
 	Check(content::Install_Mod(wrong, places, options, error) == content::ResultType::Failed && error.find(L"checksum") != std::wstring::npos, "a wrong checksum fails");
-	Check(Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / content::DownloadFolder / "Test" / "package.zip"), "the installed mod is untouched and the bad download is discarded");
+	Check(Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / "Mods" / content::DownloadFolder / "Test" / "package.zip"), "the installed mod is untouched and the bad download is discarded");
 
 	// A wrong declared size fails before anything is unpacked.
 	content::ModType short_size = mod;
@@ -434,7 +436,7 @@ void Test_Install(void)
 	// A zip that would write outside the mod folder fails and leaves the old mod.
 	content::ModType slip = Mod_From(Make_Zip({{"../escape.txt", "bad"}}), root / "feed" / "slip.zip", L"TestMod");
 	Check(content::Install_Mod(slip, places, options, error) == content::ResultType::Failed && Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / "Mods" / "escape.txt"), "a bad zip fails and the old mod stays");
-	Check(!fs::exists(root / "game" / content::DownloadFolder / "Test" / "unpack"), "nothing half unpacked is left");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder / "Test" / "unpack"), "nothing half unpacked is left");
 
 	// Cancel keeps the partial download; the next try resumes it.
 	fs::remove_all(root / "game");
@@ -444,7 +446,7 @@ void Test_Install(void)
 	bool first = true;
 	cancelling.Cancelled = [&first]() { bool const now = !first; first = false; return now; };
 	Check(content::Install_Mod(resume, places, cancelling, error) == content::ResultType::Cancelled, "a cancel is reported");
-	fs::path const part = root / "game" / content::DownloadFolder / "Test" / "package.part";
+	fs::path const part = root / "game" / "Mods" / content::DownloadFolder / "Test" / "package.part";
 	Check(fs::exists(part) && fs::file_size(part) > 0 && fs::file_size(part) < big.size(), "the cancelled download leaves a partial file for the next try");
 	Check(!fs::exists(root / "game" / "Mods" / "Resumed"), "nothing is installed by a cancelled run");
 	std::uint64_t first_progress = ~0ull;
@@ -456,6 +458,33 @@ void Test_Install(void)
 	};
 	Check(content::Install_Mod(resume, places, resuming, error) == content::ResultType::Done && fs::exists(root / "game" / "Mods" / "Resumed" / "data.bin"), "the next try finishes the mod");
 	Check(first_progress != ~0ull && first_progress > 64 * 1024, "it continued the partial file rather than starting again");
+
+	// The download stages inside the Mods folder, never in the data directory (the original game's folder).
+	fs::remove_all(root / "game");
+	content::PlacesType const split = content::Work_Out_Places(std::string(), (root / "game").wstring(), (root / "yr").wstring());
+	first = true;
+	Check(content::Install_Mod(resume, split, cancelling, error) == content::ResultType::Cancelled, "a cancelled install with a separate data directory");
+	fs::path const staged = root / "game" / "Mods" / content::DownloadFolder / "Test";
+	Check(fs::exists(staged / "package.part") && !fs::exists(root / "yr"), "the partial download is in the install's Mods folder and nothing is written to the data directory");
+	Check(fs::path(split.Mods).root_name() == staged.root_name() && staged.wstring().rfind(split.Mods, 0) == 0, "the staging folder is on the same volume as Mods");
+	Check(std::string(ModStagingFolder) == fs::path(content::DownloadFolder).string(), "the launcher and the game skip the same folder name");
+
+	// The staging folder is not a mod.
+	Write(root / "game" / "Mods" / "RealMod" / "mod.ini", "[Mod]\nName=Real\n");
+	launcher::ModPickerType const picker = launcher::Build_Mod_Picker(launcher::Mod_Place(std::string(), root / "game"), std::string());
+	Check(picker.Options.size() == 2 && picker.Options[1].Entry == "RealMod", "the mod list leaves out the staging folder");
+
+	// A part kept for a different download is discarded: resumed, it would corrupt the new file.
+	std::string const other = Make_Zip({{"mod.ini", "[Mod]\nName=B\n"}, {"data.bin", Noise(3 * 1024 * 1024)}});
+	content::ModType changed = Mod_From(other, root / "feed" / "resume2.zip", L"Resumed");
+	Check(content::Install_Mod(changed, split, options, error) == content::ResultType::Done, "a part from another download is not resumed");
+
+	// An old copy left by an interrupted swap is put back when the mod is missing.
+	fs::remove_all(root / "game" / "Mods" / "Resumed");
+	Write(root / "game" / "Mods" / content::DownloadFolder / "Test" / "old" / "mod.ini", "[Mod]\nName=Old\n");
+	content::ModType broken = resume;
+	broken.Sha256 = std::string(64, 'c');
+	Check(content::Install_Mod(broken, split, options, error) == content::ResultType::Failed && fs::exists(root / "game" / "Mods" / "Resumed" / "mod.ini"), "an old copy left by an interrupted install is restored");
 
 	// A mod with no download is refused.
 	content::ModType none;

@@ -27,6 +27,12 @@ static std::string Trim(std::string const & text)
 }
 
 
+bool Is_Mod_Staging_Folder(std::string const & name)
+{
+	return(Equals_No_Case(name, ModStagingFolder));
+}
+
+
 /// <summary>
 /// Splits a configured mod list into the mods it names, in the order written, with the
 /// whitespace around each name dropped and empty entries passed over. Names are separated by
