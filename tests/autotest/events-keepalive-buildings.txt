@@ -1,0 +1,26 @@
+; Ares trigger event 88 (All KeepAlive Buildings Destroyed) for the player's house, Americans (house 0), each trigger on a volatile
+; general tag, so each springs once, on the first frame its condition holds. A default building counts as a KeepAlive building.
+; Expected log lines:
+;   ATEV1 (made at frame 20, while the player owns a power plant) does not spring until the plant is destroyed at frame 30, and
+;   springs shortly after it. The player keeps one soldier so that it is not defeated.
+;   ATEV2 (made at frame 52, while the player owns a power plant) does not spring until the plant is destroyed at frame 80, and
+;   springs shortly after it.
+;   ATEV3 (made at frame 123, while the player owns a power plant that says KeepAlive=no) springs at once, as the plant
+;   does not count.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/events-keepalive-buildings.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   (tagevent|sprung ATEV|counts Americans)|TEvent|Exception"
+10 own GAPOWR 63 22
+10 own E1 63 26
+20 tagevent general 88,0,0
+25 counts player
+30 kill GAPOWR 1
+40 counts player
+50 own GAPOWR 63 22
+52 tagevent general 88,0,0
+70 counts player
+80 kill GAPOWR 1
+90 counts player
+120 rules events-keepalive-buildings.ini
+121 own GAPOWR 66 22
+123 tagevent general 88,0,0
+130 counts player
+160 quit

@@ -32,7 +32,7 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 
 `Foundation.*`, `FoundationOutline.*`, `UC.*`, `EVA.Detected` and the `Missile.*` flight keys were already read; the scanner missed the `Missile.*` keys because the source builds their names from a `"Missile."` prefix, which it now follows.
 
-Map data that Mental Omega uses and the engine does not run (static count of 946 maps and `AIMO.INI`, 2026-12-09): trigger event 88 (All KeepAlive Buildings Destroyed) is used 43 times in 12 co-op maps such as `coop_abalance.map` and never fires; team script action 67 (Take Vehicles) is used once, in `AIMO.INI` team `FOEST019-G`, and the team stays on that line. Events 63-65, 67-70, 74, 76, 78-80 and 87, and script actions 65 and 66, are not used by Mental Omega.
+Map data that Mental Omega uses and the engine does not run (static count of 946 maps and `AIMO.INI`, 2026-12-09): team script action 67 (Take Vehicles) is used once, in `AIMO.INI` team `FOEST019-G`, and the team stays on that line. Events 63-65, 67-70, 74, 76, 78-80 and 87, and script actions 65 and 66, are not used by Mental Omega. Trigger event 88 (All KeepAlive Buildings Destroyed) is used 43 times in 12 co-op maps such as `coop_abalance.map`, mostly as the "seat sold out" win trigger of Player @ C and Player @ D (a fire sale and a win once that seat owns no KeepAlive building); events 87 and 88 now run (`code/tevent.cpp`, `HouseClass::Has_Keep_Alive_Object`, `tests/autotest/events-keepalive-buildings.txt` and `events-keepalive-objects.txt`).
 
 ## Parts of done features still missing
 

@@ -1032,22 +1032,38 @@ bool Is_Withheld_Superweapon_Building(BuildingTypeClass const * type)
 
 /// <summary>
 /// Whether the house owns an object that keeps it in a short game: one whose type sets
-/// KeepAlive=yes, or by default a building that is not Insignificant (Ares). With explicit_only,
-/// only an object whose type sets KeepAlive=yes counts.
+/// KeepAlive=yes, or by default a building that is neither Insignificant nor DontScore (Ares).
+/// With explicit_only, only an object whose type sets KeepAlive=yes counts. With buildings_only,
+/// only a building counts.
 /// </summary>
-bool HouseClass::Has_Keep_Alive(bool explicit_only) const
+bool HouseClass::Has_Keep_Alive(bool explicit_only, bool buildings_only) const
 {
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
 		if (techno->House != this || !techno->IsActive || techno->Strength <= 0) {
 			continue;
 		}
+		bool const is_building = techno->RTTI == RTTI_BUILDING;
+		if (buildings_only && !is_building) {
+			continue;
+		}
 		signed char const keep = techno->TClass->KeepAlive;
-		if (keep > 0 || (!explicit_only && keep < 0 && techno->RTTI == RTTI_BUILDING && !techno->TClass->IsInsignificant)) {
+		if (keep > 0 || (!explicit_only && keep < 0 && is_building && !techno->TClass->IsInsignificant && !techno->TClass->IsDontScore)) {
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Whether the house owns an object that Ares's All KeepAlives Destroyed events (87 and 88) count:
+/// a KeepAlive object, and for all objects a BaseUnit vehicle too. With buildings_only, only a
+/// KeepAlive building counts.
+/// </summary>
+bool HouseClass::Has_Keep_Alive_Object(bool buildings_only) const
+{
+	return(Has_Keep_Alive(false, buildings_only) || (!buildings_only && Count_Owned(UQuantity, Rule->BaseUnit) > 0));
 }
 
 
@@ -1929,7 +1945,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 		bool defeated = false;
 		if (Session.Options.ShortGame) {
 			if (Rule->IsKeepAliveSet) {
-				defeated = !Has_Keep_Alive() && Count_Owned(UQuantity, Rule->BaseUnit) == 0;
+				defeated = !Has_Keep_Alive_Object(false);
 			} else if (!CurBuildings && Count_Owned(UQuantity, Rule->BaseUnit) == 0) {
 				defeated = true;
 			}
