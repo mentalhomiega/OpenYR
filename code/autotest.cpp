@@ -7640,7 +7640,7 @@ static void Enter_Grid_Step(StepType const & step)
 		for (int x = x0; x <= x1; x++) {
 			Cell const cell(x, y);
 			if (!Map.Is_Valid(cell)) {
-				row += '\0';
+				row += ' ';
 			} else if (reached[x + MAP_CELL_W * y]) {
 				row += '+';
 			} else {
