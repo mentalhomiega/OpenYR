@@ -24,6 +24,7 @@
 #include "ccini.h"
 #include "dbgprint.h"
 #include "fog.h"
+#include "framelag.h"
 #include "foot.h"
 #include "globals.h"
 #include "goptions.h"
@@ -90,7 +91,7 @@ bool Restarting = false;
 // Set while a match runs in another process, so the battle runs no frames and draws nothing.
 bool Paused = false;
 
-double LastLogic = 0.0;
+FrameLag LogicLag;
 std::uint64_t LastPresent = ~std::uint64_t(0);
 unsigned int Started = 0;
 
@@ -640,7 +641,7 @@ bool Load_Battle(void)
 	}
 
 	Started = timeGetTime();
-	LastLogic = 0.0;
+	LogicLag.Reset();
 	LastCamera = 0;
 	LastPresent = ~std::uint64_t(0);
 	Focus = COORD_NONE;
@@ -719,18 +720,13 @@ void Shellmap_Service(void)
 		// The period spans Frames frames, so one frame lasts Nanoseconds / Frames. It is kept in fractional milliseconds so 30 frames a second stay 30.
 		NetTiming::FramePeriod const period = NetTiming::Solo_Frame_Period(MENU_BATTLE_GAME_SPEED, false, Options.ClassicGameSpeeds);
 		double const step = std::max(1.0, period.Nanoseconds / 1e6 / std::max(1u, period.Frames));
-		if (LastLogic == 0.0) {
-			LastLogic = now;
-		}
+		LogicLag.Tick(now);
 
-		for (int frames = 0; (now - LastLogic) >= step && frames < 3; frames++) {
+		for (int frames = 0; frames < 3 && LogicLag.Take(step); frames++) {
 			Logic_Frame();
-			LastLogic += step;
 		}
 		// After a stall (a load, a dragged window) the battle drops the time rather than racing.
-		if ((now - LastLogic) >= step * 3) {
-			LastLogic = now;
-		}
+		LogicLag.Drop_If_Over(step, 3.0);
 
 		restart = Battle_Over();
 
@@ -739,7 +735,7 @@ void Shellmap_Service(void)
 
 		if (Video_Present_Count() != LastPresent) {
 			LastPresent = Video_Present_Count();
-			RenderBlend = Options.Render_Frame_Rate() > 0 ? std::clamp((now - LastLogic) / step, 0.0, 1.0) : 1.0;
+			RenderBlend = Options.Render_Frame_Rate() > 0 ? std::clamp(LogicLag.Lag / step, 0.0, 1.0) : 1.0;
 			TacticalMap->AI();
 			Update_Fogged_Objects();
 			// The presenter shifts the map by the camera's part past the whole pixel the view is drawn at.
@@ -860,5 +856,5 @@ void Shellmap_Pause(void)
 void Shellmap_Resume(void)
 {
 	Paused = false;
-	LastLogic = 0.0;
+	LogicLag.Reset();
 }
