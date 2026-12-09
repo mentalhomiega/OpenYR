@@ -1,0 +1,30 @@
+; An attack-move onto an allied unit keeps that unit as the order's destination. When the unit dies while the mover is busy with a
+; threat, the order must not keep a pointer to it: the mover's Continue_Mega_Mission and Attack_Move_Follow read it afterwards.
+; View 60 42: cell (x,y) is at window pixel 320+30*((x-60)-(y-42)), 240+15*((x-60)+(y-42)). An allied Grizzly (MTNK) stands at 64,48.
+; A computer Conscript (E2), weakened and put to sleep, stands at 61,45 next to the mover's way.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/attackmove-object-dies.txt -Width 640 -Height 480 -Seconds 120 -Filter "AUTOTEST   where (E1|MTNK|E2)|AUTOTEST   kill|AUTOTEST alliance|DETACH|Exception"   (with OPENYR_DETACH_CHECK=2 in the environment)
+; Expected: E1 is attack-moving to 64,48 and takes the Conscript as a target on the way. The Grizzly is killed while E1 attacks, which ends
+; the order's destination ("attackmove to -1,-1"); after the Conscript dies E1 guards where it stands. The game does not stop and logs
+; no DETACH line. Before the fix the check stopped the run at the kill with "DETACH LISTS MISSED" naming foot.cpp's MegaDestination.
+5 alliance 1
+6 ally MTNK 64 48
+30 scheme Modern
+32 view 60 42
+35 reveal
+40 grantunit E1 59 44
+44 spawn E2 61 45
+46 givemission E2 Sleep
+47 hit E2:SA 100
+56 attackmoveobject E1 64 48
+80 where E1
+100 where E1
+101 where E2
+110 kill MTNK
+115 where E1
+130 where E1
+131 where E2
+150 kill E2
+155 where E1
+200 where E1
+260 where E1
+300 quit

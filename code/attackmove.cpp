@@ -97,7 +97,7 @@ MissionType FootClass::Respond_Mega_Mission(MissionType mission, AbstractClass *
 	IsAttackMoveTargetTaken = false;
 	MegaMission = MISSION_ATTACK_MOVE;
 	if (destination != NULL) {
-		MegaDestination = destination;
+		Set_Ref(this, MegaDestination, destination);
 		return(MISSION_MOVE);
 	}
 	if (target != NULL) {
@@ -122,7 +122,7 @@ bool FootClass::Has_Mega_Mission(void) const
 void FootClass::Clear_Mega_Mission(void)
 {
 	MegaMission = MISSION_NONE;
-	MegaDestination = NULL;
+	Set_Ref(this, MegaDestination, (AbstractClass *)NULL);
 	Set_Ref(this, MegaTarget, NULL);
 	IsAttackMoveTargetTaken = false;
 }

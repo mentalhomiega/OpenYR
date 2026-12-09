@@ -3963,11 +3963,11 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 
 	// An attack-move at an object that dies or cloaks goes on to the cell the object stood on (FootClass::PointerExpired, 0x4D9960).
 	if (MegaTarget == target) {
-		MegaDestination = target != NULL && !ObjectTeardown::Is_Active() ? &Map[target->Center_Coord()] : NULL;
+		Set_Ref(this, MegaDestination, target != NULL && !ObjectTeardown::Is_Active() ? (AbstractClass *)&Map[target->Center_Coord()] : NULL);
 		Set_Ref(this, MegaTarget, NULL);
 	}
 	if (MegaDestination == target) {
-		MegaDestination = NULL;
+		Set_Ref(this, MegaDestination, (AbstractClass *)NULL);
 	}
 
 	if (SuspendedNavCom == target) {
