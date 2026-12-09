@@ -196,6 +196,8 @@ class SuperClass : public AbstractClass
 		int OldStage;
 		// The frame the last recharge finished, or -100 before any did; see Should_Flash_Tab.
 		int ReadyFrame = -100;
+		// The frame a charge-drain weapon was switched on; Money.DrainDelay counts from it.
+		int DrainStartFrame = 0;
 
 		// The force shield's SpecialSound plays here once the timer runs out.
 		CDTimerClass<FrameTimerClass> SpecialSoundTimer;

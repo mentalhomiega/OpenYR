@@ -355,3 +355,12 @@
   search_aliases:
     - AltToRally
   summary: Swapped the plain click and the force-move key for rally points. A plain click sets the rally point and the force-move key moves the structure.
+- type: key
+  id: Money.DrainStops
+  route: /keys/money.drainstops/
+  search_aliases:
+    - Money.DrainStops
+  summary: Chose whether a house that could not pay a Money.DrainAmount payment ended the weapon. A weapon now always ends then, as in Ares.
+  replacement:
+    type: key
+    id: Money.DrainAmount

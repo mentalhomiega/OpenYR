@@ -491,6 +491,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 					return(false);
 				}
 				ChargeDrainState = FIRESTORM_ON;
+				DrainStartFrame = Frame;
 				ChargeDrainsExist = true;
 				Control = (Get_Recharge_Time() - Control.Value()) * Drain_Ratio();
 				Begin_Launch(cell, player);
@@ -1806,21 +1807,22 @@ void SuperClass::Stop_Drain_Active(bool player)
 
 
 /// <summary>
-/// The Ares Money.DrainAmount payment: while a charge-drain weapon is active its owner is paid the amount (or charged, when it
-/// is negative) every Money.DrainDelay frames. A house that cannot pay misses the payment, or with Money.DrainStops
-/// switches the weapon off. Which of the two Ares does has not been observed, so the key lets a mod choose.
+/// The Ares Money.DrainAmount payment: a charge-drain weapon pays its owner the amount (takes it, when negative) one
+/// Money.DrainDelay after it is switched on and every delay after that. A house that cannot afford a payment pays nothing and
+/// the weapon ends at once, with its charge starting again from empty, as in the real game.
 /// </summary>
 void SuperClass::Pay_Money_Drain(bool player)
 {
 	SuperWeaponKeys const & keys = Class->Keys;
-	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || Frame % keys.MoneyDrainDelay != 0) {
+	int elapsed = Frame - DrainStartFrame;
+	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || elapsed <= 0 || elapsed % keys.MoneyDrainDelay != 0) {
 		return;
 	}
 	if (!SuperRules::Can_Afford(House->Available_Money(), keys.MoneyDrainAmount)) {
 		DebugString("SUPER %s cannot pay its drain of %d\n", Class->Name(), keys.MoneyDrainAmount);
-		if (keys.MoneyDrainStops) {
-			Stop_Drain_Active(player);
-		}
+		ChargeDrainState = CHARGING;
+		Deactivate_Firestorm(0, player);
+		Control = Get_Recharge_Time();
 		return;
 	}
 	if (keys.MoneyDrainAmount < 0) {
@@ -1955,6 +1957,7 @@ void SuperClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WasEnabled);
 	stream.Serialize(IsVirtualCharging);
 	stream.Serialize(ReadyFrame);
+	stream.Serialize(DrainStartFrame);
 }
 
 
