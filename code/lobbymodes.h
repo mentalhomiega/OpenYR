@@ -196,6 +196,18 @@ struct LobbySelectorType
 };
 
 
+// One colour of the options file's [MPColors]: the name the lobby shows, the swatch it draws and the colour's place in the
+// game's own list, as the CnCNet client reads it (`Name=red,green,blue,index`).
+struct LobbyColorType
+{
+	std::string Name;
+	unsigned char Red = 0;
+	unsigned char Green = 0;
+	unsigned char Blue = 0;
+	int Index = 0;
+};
+
+
 struct LobbyMapType
 {
 	// As [MultiMaps] names it, such as Maps\Standard\example.
@@ -324,6 +336,7 @@ class LobbyDeclarationsClass
 		std::vector<LobbyMapType> Maps;
 		std::vector<LobbyKeyValueType> ForcedLaunch;
 		std::vector<LobbySelectorType> Selectors;
+		std::vector<LobbyColorType> Colors;
 		std::vector<std::string> CustomMapModes;
 		// Whether a co-op map's computer seats are allies of each other, from the mod's [Lobby] CoopEnemiesAllied.
 		bool CoopEnemiesAllied = true;

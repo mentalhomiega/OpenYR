@@ -544,6 +544,18 @@ bool LobbyDeclarationsClass::Read(LobbyIniClass const & maps, LobbyIniClass cons
 		}
 	}
 
+	Colors.clear();
+	LobbyIniClass::SectionType const * colors = options.Find("MPColors");
+	if (colors != nullptr) {
+		for (LobbyIniClass::EntryType const & entry : colors->Entries) {
+			std::vector<int> const values = Numbers_Of(entry.Value);
+			if (!entry.Key.empty() && Is_Drawable(entry.Key) && values.size() >= 3) {
+				auto const byte = [](int value) { return static_cast<unsigned char>(std::clamp(value, 0, 255)); };
+				Colors.push_back({entry.Key, byte(values[0]), byte(values[1]), byte(values[2]), values.size() > 3 ? values[3] : (int)Colors.size()});
+			}
+		}
+	}
+
 	LobbyIniClass::SectionType const * list = maps.Find("MultiMaps");
 	if (list != nullptr) {
 		for (LobbyIniClass::EntryType const & entry : list->Entries) {

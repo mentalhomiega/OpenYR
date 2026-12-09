@@ -14,6 +14,9 @@
 #include "convert.h"
 #include "csf.h"
 #include "dbgprint.h"
+#include "hsv.h"
+#include "modlobby.h"
+#include "netglobal.h"
 #include "netshare.h"
 #include "playercolor.h"
 #include "scheme.h"
@@ -47,9 +50,50 @@ ExtraColorType const EXTRA_COLORS[PLAYER_COLOR_LISTED_MAX - PLAYER_COLOR_SEATS] 
 	{255, 255, 255, "LightGrey", ""},
 };
 
+// The colors the declaring mod lists in its options file's [MPColors], or none when it lists fewer than the eight stock ones.
+std::vector<LobbyColorType> const & Mod_Colors(void)
+{
+	static std::vector<LobbyColorType> const none;
+	std::vector<LobbyColorType> const & listed = Mod_Lobby().Colors;
+	return(listed.size() >= (size_t)PLAYER_COLOR_SEATS ? listed : none);
+}
+
 int Clamped(int index)
 {
 	return(std::clamp(index, 0, Lobby_Color_Count() - 1));
+}
+
+// The scheme a mod color is drawn in: the rules' color closest to the swatch. The rules list the multiplayer colors first,
+// each scheme once for the plain palette and once for the lit one, with the game's white flash color among them, so only
+// the first colors, one more than the mod lists, are compared. The result is kept until the schemes change.
+int Mod_Color_Scheme(int index)
+{
+	static std::vector<int> schemes;
+	static int built_for = -1;
+	std::vector<LobbyColorType> const & colors = Mod_Colors();
+	if (index < 0 || index >= (int)colors.size()) {
+		return(-1);
+	}
+	if (built_for != ColorSchemes.Count()) {
+		built_for = ColorSchemes.Count();
+		schemes.assign(colors.size(), -1);
+		for (size_t color = 0; color < colors.size(); color++) {
+			long best = -1;
+			for (int candidate = 1; candidate < ColorSchemes.Count() && candidate < 2 * ((int)colors.size() + 1); candidate += 2) {
+				HSVClass const & hsv = ColorSchemes[candidate]->HSV;
+				RGBClass const rgb = hsv;
+				long const red = rgb.Get_Red() - colors[color].Red;
+				long const green = rgb.Get_Green() - colors[color].Green;
+				long const blue = rgb.Get_Blue() - colors[color].Blue;
+				long const distance = red * red + green * green + blue * blue;
+				if (best < 0 || distance < best) {
+					best = distance;
+					schemes[color] = candidate;
+				}
+			}
+		}
+	}
+	return(schemes[index]);
 }
 
 // "LightBlue" becomes "Light Blue".
@@ -79,7 +123,12 @@ int Lit_Scheme(std::string const & name)
 /// </summary>
 int Lobby_Color_Count(void)
 {
-	return(std::clamp(UIControls.LobbyColorCount, (int)PLAYER_COLOR_SEATS, (int)PLAYER_COLOR_LISTED_MAX));
+	int count = std::clamp(UIControls.LobbyColorCount, (int)PLAYER_COLOR_SEATS, (int)PLAYER_COLOR_LISTED_MAX);
+	if (!Mod_Colors().empty()) {
+		count = std::clamp((int)Mod_Colors().size(), (int)PLAYER_COLOR_SEATS, (int)PLAYER_COLOR_LISTED_MAX);
+	}
+	NetGlobal::Set_Color_Limit(count);
+	return(count);
 }
 
 
@@ -87,6 +136,10 @@ RGBClass Lobby_Color_RGB(int index)
 {
 	index = Clamped(index);
 	UILobbyColorType const & slot = UIControls.LobbyColors[index];
+	std::vector<LobbyColorType> const & mod = Mod_Colors();
+	if (index < (int)mod.size()) {
+		return(RGBClass(mod[index].Red, mod[index].Green, mod[index].Blue));
+	}
 	if (slot.HasDisplay) {
 		return(slot.Display);
 	}
@@ -121,6 +174,9 @@ std::string Lobby_Color_Name(int index)
 			return(text);
 		}
 	}
+	if (index < (int)Mod_Colors().size()) {
+		return(Mod_Colors()[index].Name);
+	}
 	if (!slot.Scheme.empty()) {
 		return(Spaced(slot.Scheme));
 	}
@@ -144,6 +200,9 @@ int Lobby_Color_Scheme(int index)
 		return(-1);
 	}
 	UILobbyColorType const & slot = UIControls.LobbyColors[index];
+	if (slot.Scheme.empty() && index < (int)Mod_Colors().size()) {
+		return(Mod_Color_Scheme(index));
+	}
 	std::string const & name = !slot.Scheme.empty() ? slot.Scheme : std::string(index >= PLAYER_COLOR_SEATS ? EXTRA_COLORS[index - PLAYER_COLOR_SEATS].Scheme : "");
 	int const scheme = Lit_Scheme(name);
 	if (scheme < 0 && !name.empty()) {

@@ -23,6 +23,7 @@
 #include "combat.h"
 #include "ebolt.h"
 #include "laser.h"
+#include "lobbycolor.h"
 #include "monotonic.h"
 #include "perfstat.h"
 #include "sdl/sdlwindow.h"
@@ -8142,6 +8143,19 @@ static void Effects_Step(StepType const & step)
 }
 
 
+// lobbycolors: the colors the lobbies offer, each with its name, swatch and the color scheme a player who picks it is drawn in.
+static void Lobby_Colors_Step(StepType const &)
+{
+	DebugString("AUTOTEST   lobbycolors count %d\n", Lobby_Color_Count());
+	for (int index = 0; index < Lobby_Color_Count(); index++) {
+		RGBClass const swatch = Lobby_Color_RGB(index);
+		int const scheme = Session.Color_Index_To_Scheme(index);
+		DebugString("AUTOTEST   lobbycolor %d name %s swatch %d,%d,%d scheme %d %s\n", index, Lobby_Color_Name(index).c_str(), swatch.Get_Red(),
+			swatch.Get_Green(), swatch.Get_Blue(), scheme, scheme >= 0 && scheme < ColorSchemes.Count() ? ColorSchemes[scheme]->Name : "-");
+	}
+}
+
+
 // schemes: every color scheme by list position, then the scheme each house draws with.
 static void Schemes_Step(StepType const &)
 {
@@ -10658,6 +10672,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"quantity", Quantity_Step},
 		{"effects", Effects_Step},
 		{"schemes", Schemes_Step},
+		{"lobbycolors", Lobby_Colors_Step},
 		{"seq", Seq_Step},
 		{"plan", Plan_Step},
 		{"aisummary", Aisummary_Step},
