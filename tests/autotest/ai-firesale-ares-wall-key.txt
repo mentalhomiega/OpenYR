@@ -1,0 +1,22 @@
+; A computer house that owns no factory fire-sells (see ai-no-factory-hunts.txt). A structure with no build-up animation is not sold, except
+; one whose FirestormWall key is set, which the sale removes (BuildingClass::AssignPlanningPath 0x447110). The Ares name Firestorm.Wall
+; does not set the engine's flag: in real Mental Omega under Ares the DUMMYDUMMY of coop_ablut (Firestorm.Wall=yes) survives the enemy
+; seats' fire sale, and the building type flag at +0x16C0 (read from FirestormWall) is 0 for every type (reference run q1209d).
+; The computer house owns two buildings without a build-up animation and one soldier. The Derrick has FirestormWall=yes, the Machine
+; Shop only Firestorm.Wall=yes. Expected: at 1000 and 1300 the Machine Shop is still there and the Derrick is gone, and the aisummary at 1300
+; shows 1 building. Before the fix both were removed (0 buildings), and a seat whose only building was one such piece was defeated.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/ai-firesale-ares-wall-key.txt -AICountries 5 -Seconds 150 -Uncapped -Filter "AUTOTEST   where.*Africans|AUTOTEST   aisummary|Game end|Exception"
+1 rules ai-firesale-ares-wall-key.ini
+30 command CenterBase
+42 houseunit E1@#1 56 54
+50 killhouse #1 1
+60 houseunit CAOILD@#1 58 54
+61 houseunit CAMSC01@#1 62 54
+70 where CAOILD
+70 where CAMSC01
+1000 where CAOILD
+1000 where CAMSC01
+1300 where CAOILD
+1300 where CAMSC01
+1300 aisummary
+1800 quit

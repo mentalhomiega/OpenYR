@@ -760,6 +760,12 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool IsFirestormWall;
 
 		/*
+		 * Whether the FirestormWall key alone makes this a firestorm wall. The engine's own sale code (selling a structure that has
+		 * no build-up animation, the computer's fire sale) tests this, not the Ares name Firestorm.Wall, which sets IsFirestormWall.
+		 */
+		bool IsEngineFirestormWall;
+
+		/*
 		 * If infantry may enter this building to be healed, then this flag will be true.
 		 * Whoever walks in is put to sleep while the repair mission tends to them.
 		 */

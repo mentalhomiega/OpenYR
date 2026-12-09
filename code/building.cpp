@@ -4742,7 +4742,7 @@ void BuildingClass::Sell_Back(int control)
 			Sound_Effect(Rule->GenericClick);
 		}
 	} else {
-		if (Class->IsFirestormWall) {
+		if (Class->IsEngineFirestormWall) {
 			/// The results of these two calls are discarded.
 			Class->Cost_Of(House);
 			House->Is_Human_Player();
@@ -4762,7 +4762,7 @@ void BuildingClass::Sell_Back(int control)
 void BuildingClass::Assign_Planning_Path(void)
 {
 	if (!HasBuildupData) {
-		if (Class->IsFirestormWall) {
+		if (Class->IsEngineFirestormWall) {
 			Class->Cost_Of(House);
 			Limbo();
 			Delete_Me();
