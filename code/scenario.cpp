@@ -3280,6 +3280,32 @@ static void Assign_Start_Positions(bool official)
 }
 
 
+/// <summary>
+/// Places a finished building on the open ground nearest a multiplayer start, laid out as the base unit would deploy
+/// from that cell. Ares' StartInMultiplayer.WithConst starts a country with its construction yard this way.
+/// </summary>
+/// <returns>bool; Was the building placed?</returns>
+static bool Place_Start_Building(HouseClass * house, BuildingTypeClass const * type, Cell const & start)
+{
+	constexpr int MAX_START_BUILDING_RADIUS = 8;
+
+	Cell const origin = type->Vehicle_On_Corner() ? start : Adjacent_Cell(start, FACING_NW);
+	for (int radius = 0; radius <= MAX_START_BUILDING_RADIUS; radius++) {
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x++) {
+				if (std::max(std::abs(x), std::abs(y)) != radius) continue;
+
+				Cell const cell(origin.X + x, origin.Y + y);
+				if (Map.In_Radar(cell) && type->Legal_Placement(cell, NULL) && house->Place_Scenario_Building(type, cell)) {
+					return(true);
+				}
+			}
+		}
+	}
+	return(false);
+}
+
+
 /***********************************************************************************************
  * Create_Units -- Creates infantry & units, for non-base multiplayer                          *
  *                                                                                             *
@@ -3433,7 +3459,15 @@ static void Create_Units(bool official)
 			bool const every_unit = MPMode_Spawns_All_Base_Units();
 			int const wanted = every_unit ? Rule->BaseUnit.Count() : 1;
 			bool flagged = false;
-			for (int which = 0; which < wanted; which++) {
+
+			// StartInMultiplayer.WithConst: the first construction yard the country may build stands in place of its base unit.
+			BuildingTypeClass const * const start_yard = hptr->Class->IsStartWithConst && !every_unit ? hptr->Get_First_Acted(Rule->BuildConst) : NULL;
+			bool const yard_placed = start_yard != NULL && Place_Start_Building(hptr, start_yard, centroid);
+			if (yard_placed) {
+				hptr->FlagHome = CELL_NONE;
+				hptr->FlagLocation = NULL;
+			}
+			for (int which = 0; which < wanted && !yard_placed; which++) {
 				UnitTypeClass const * baseunit = every_unit ? Rule->BaseUnit[which] : hptr->Get_Preferred(Rule->BaseUnit);
 				TechnoClass * obj = baseunit != NULL ? new UnitClass(baseunit, hptr) : NULL;
 				if (obj != NULL && !obj->Unlimbo(Coord(centroid))) {

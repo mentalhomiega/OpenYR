@@ -28,7 +28,7 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 
 `Hero=` (34 uses in each mod) is not an Ares tag: no page of the Ares documentation defines it, and Phobos does not either. A black-box run of the real game with Ares (2026-11-29, Mental Omega's TANY and VOLKOV with `Hero=` on and off) showed no difference in insignia, fight or outcome, so it is a Mental Omega-side tag and we do not read it. Sidebar, build and promotion behaviour were not tested.
 
-`StartInMultiplayer.WithConst` matched the Ares page in the same runs for the Allied case: a skirmish country started with a built construction yard instead of an MCV, and with `Bases=No` it started with nothing. Other sides were not run.
+`StartInMultiplayer.WithConst` matched the Ares page in the same runs for the Allied case: a skirmish country started with a built construction yard instead of an MCV, and with `Bases=No` it started with nothing. Other sides were not run. We now read it (`code/scenario.cpp`, `Create_Units`): the first buildable `BuildConst` structure stands at the start in place of the base unit, and Mental Omega's ConYard Start option starts both an Allied and a Latin country with a yard (`tests/autotest/mo-start-conyard.txt`). The start unit count and Unholy Alliance are not checked against the real game.
 
 `Foundation.*`, `FoundationOutline.*`, `UC.*`, `EVA.Detected` and the `Missile.*` flight keys were already read; the scanner missed the `Missile.*` keys because the source builds their names from a `"Missile."` prefix, which it now follows.
 
@@ -79,7 +79,7 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 5. Harvesters: none left.
 6. Tiberium: `TiberiumSpill`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
-8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AllowMultiEngineer`, `BuiltAt`.
+8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayerUnitCost`, `AllowMultiEngineer`, `BuiltAt`.
 9. Interface: done in batch 12 except `DialogBackground.Image`, `DialogBackground.Palette`, `CampaignList`, `CampaignX` with its `.Image`, `.Palette` and `.Subline`, `HoverSound` and `AllowMultiEngineer`, which the skip list below explains.
 
 ### Skipped until a runtime comparison
