@@ -12124,7 +12124,9 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell)
 	if (cell == CELL_NONE || !Map.In_Radar(cell)) {
 		return(false);
 	}
-	return(super->Class->Fits_AI_Target(this, cell));
+	// The modes that aim at a random or open cell rather than at an object.
+	bool const picks_empty_cell = mode == AITarget::ParaDrop || mode == AITarget::DropPod || mode == AITarget::LightningRandom;
+	return(super->Class->Fits_AI_Target(this, cell, picks_empty_cell));
 }
 
 
