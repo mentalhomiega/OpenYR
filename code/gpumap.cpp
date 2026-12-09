@@ -385,6 +385,9 @@ static void Destroy_Scene(void)
 	Release_Handle(_Readback);
 	Release_Handle(_ShadowCount.Readback);
 	Release_Handle(_BatchCheck.Readback);
+	if (_BatchCheck.Stage != BatchCheckState::IDLE) {
+		_BatchCheck.Stage = BatchCheckState::WANTS_BATCHED;
+	}
 	Release_Handle(_Snapshot);
 	Release_Handle(_Fade);
 	_FadeWidth = 0;
@@ -2469,6 +2472,8 @@ static void Read_Batch_Check_Pass(GpuMapPass const & pass, int scale)
 		_BatchCheck.Readback = Create_Texture(pass.Area.Width * scale, pass.Area.Height * scale, bgfx::TextureFormat::RGBA8, BGFX_TEXTURE_BLIT_DST | BGFX_TEXTURE_READ_BACK | BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP);
 	}
 	if (!bgfx::isValid(_BatchCheck.Readback)) {
+		// The readback went when the scene was rebuilt between the passes, so the check starts again.
+		_BatchCheck.Stage = BatchCheckState::WANTS_BATCHED;
 		return;
 	}
 	pixels.assign(bytes, 0);
