@@ -5941,6 +5941,19 @@ AbstractClass * TechnoClass::Area_Fire_Target(WeaponTypeClass const * weapon)
 
 
 /// <summary>
+/// Counts a shot that leaves this object for DiscardOn=firing, and applies the weapon's AttachEffect.* keys (Phobos)
+/// to the object it is aimed at. A call that does not fire (no strike cell, a busy or refused shot) must not reach here.
+/// </summary>
+void TechnoClass::Apply_Shot_Effects(AbstractClass * target, WeaponTypeClass const * weapon)
+{
+	AttachedEffects.Phobos.Note_Fired();
+	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
+		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
+	}
+}
+
+
+/// <summary>
 /// Handles a weapon that fires no projectile, and refuses a shot while this object's attached
 /// particle system or sonic wave from an earlier shot is still active. Returns true when Fire_At
 /// must return NULL.
@@ -5978,6 +5991,7 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 			// so a one-shot laser waits out its full ROF rather than the short burst delay.
 			BurstIndex++;
 			DiskLaser.Fire(this, target, weapon, Fire_Damage(weapon));
+			Apply_Shot_Effects(target, weapon);
 			LastFireFrame = Frame;
 			Arm = Rearm_Delay(which);
 			ChargeTurretDelay = (int)Arm;
@@ -6012,6 +6026,7 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 				techno->Tag->Spring(TEVENT_LIMPED, techno);
 			}
 			DebugString("Limped %s\n", (char const *)techno->TClass->IniName);
+			Apply_Shot_Effects(target, weapon);
 			Delete_Me();
 		}
 		return(true);
@@ -6316,17 +6331,13 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
-	// The shot counts for DiscardOn=firing, and a weapon's AttachEffect.* keys (Phobos) act on the object it is fired
-	// at, also for a shot without a projectile.
-	AttachedEffects.Phobos.Note_Fired();
-	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
-		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
-	}
-
+	// A spray or area shot strikes elsewhere, but its AttachEffect.* keys act on the object it was aimed at.
+	AbstractClass * const aimed = target;
 	target = Spray_Or_Area_Fire_Target(target, weapon);
 	if (target == NULL || Fire_Without_Projectile(target, weapon, which)) {
 		return(NULL);
 	}
+	Apply_Shot_Effects(aimed, weapon);
 
 	/*
 	**	Fetch the target coordinate for the target specified.
