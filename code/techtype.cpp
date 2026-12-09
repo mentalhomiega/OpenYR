@@ -2820,6 +2820,11 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		AutoDeath_Type_Uses();
 	}
 	stream.Serialize(Interceptor);
+	// The flags that gate the interceptor and jammer checks are set while the rules are read, which a load skips.
+	if (stream.Is_Loading()) {
+		InterceptorsExist |= Interceptor.IsInterceptor;
+		RadarJammersExist |= RadarJamRadius > 0;
+	}
 	stream.Serialize(ForceWeapon);
 	stream.Serialize(PassengerDeletion);
 	stream.Serialize(AttackMove);
