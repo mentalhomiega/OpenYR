@@ -7051,7 +7051,7 @@ static BuildingClass const * Fire_Sale_Holdout(HouseClass const * house)
 		if (b->IsGoingToBlow) continue;
 
 		if (!b->HasBuildupData) {
-			if (!b->Class->IsFirestormWall) {
+			if (!b->Class->IsEngineFirestormWall) {
 				stands = true;
 			}
 		} else if (keep == NULL) {
