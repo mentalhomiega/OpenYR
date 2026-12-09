@@ -1,0 +1,27 @@
+; Ares trigger event 87 (All KeepAlives Destroyed) for the computer house Africans (house 5), each trigger on a volatile general
+; tag, so each springs once, on the first frame its condition holds. A default building and a BaseUnit vehicle count as KeepAlive
+; objects. Expected log lines:
+;   ATEV1 (made at frame 20, while Africans owns a power plant) does not spring until its buildings and units are destroyed at
+;   frame 30, and springs shortly after. Africans keeps one soldier so that it is not defeated, and a soldier does not count.
+;   ATEV2 (made at frame 52, while Africans owns an Allied MCV, a BaseUnit vehicle) does not spring until the MCV is destroyed
+;   at frame 90, and springs shortly after.
+;   ATEV3 (made at frame 123, while Africans owns only a power plant that says KeepAlive=no) springs at once, as the plant
+;   does not count.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/events-keepalive-objects.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   (tagevent|sprung ATEV|counts Africans)|TEvent|Exception"
+10 command CenterBase
+10 enemy GAPOWR 70 70
+20 tagevent general 87,0,5
+25 counts Africans
+30 killhouse Africans 0
+30 enemy E1 70 72
+40 counts Africans
+50 enemy AMCV 72 72
+52 tagevent general 87,0,5
+70 counts Africans
+90 kill AMCV
+100 counts Africans
+120 rules events-keepalive-buildings.ini
+121 enemy GAPOWR 72 70
+123 tagevent general 87,0,5
+130 counts Africans
+160 quit
