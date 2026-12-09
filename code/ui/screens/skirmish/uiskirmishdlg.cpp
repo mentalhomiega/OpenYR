@@ -543,6 +543,7 @@ static void Seat_Co_Op_Person(UISkirmishState & state, LobbyLayoutType const & l
 static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & layout)
 {
 	Seat_Co_Op_Person(state, layout);
+	std::vector<LobbyEnemyType> const seats = layout.Computers();
 
 	for (int row = 1; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		UISkirmishSlot slot;
@@ -551,14 +552,15 @@ static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & lay
 		slot.Note = "Closed by the map";
 		slot.Color = row;
 
-		if (row - 1 < (int)layout.Enemies.size()) {
-			LobbyEnemyType const & enemy = layout.Enemies[row - 1];
+		if (row - 1 < (int)seats.size()) {
+			LobbyEnemyType const & enemy = seats[row - 1];
 			slot.Kind = Seat_Kind(layout.Difficulty);
 			slot.Side = std::max(0, UI_Skirmish_Option_Index(state.Sides, enemy.Side));
 			slot.Color = enemy.Color;
 			slot.Start = std::max(0, UI_Skirmish_Option_Index(state.Starts, enemy.Start + 1));
-			slot.Team = layout.EnemiesAllied ? 2 : 0;
-			slot.Note = "Set by the map";
+			bool const ally = row - 1 < (int)layout.Allies.size();
+			slot.Team = ally ? 1 : (layout.EnemiesAllied ? 2 : 0);
+			slot.Note = ally ? "Set by the map, on your team" : "Set by the map";
 		}
 		state.Slots[row] = slot;
 	}

@@ -104,13 +104,14 @@ static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & la
 
 static void Show_Layout_Computers(UINetLobbyState & state, LobbyLayoutType const & layout)
 {
-	for (LobbyEnemyType const & enemy : layout.Enemies) {
+	std::size_t seat = 0;
+	for (LobbyEnemyType const & enemy : layout.Computers()) {
 		UINetPlayerRow row;
 		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
 		row.Name = Computer_Difficulty_Name(level);
 		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
 		Show_House(row, enemy.Side);
-		row.Note = "Set by the map, start " + std::to_string(enemy.Start + 1);
+		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
 		row.Kickable = false;
 		state.Players.push_back(row);
 	}
@@ -421,7 +422,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	UI_Net_Fill_Options(state, humans_only ? 0 : 6, UI_NET_MIN_MONEY);
 	state.AILocked = layout.Coop;
 	if (layout.Coop) {
-		state.AIPlayersMax = (int)layout.Enemies.size();
+		state.AIPlayersMax = (int)layout.Computers().size();
 		state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
 		Log_Layout(state, layout);
 	}

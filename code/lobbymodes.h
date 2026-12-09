@@ -149,13 +149,15 @@ struct LobbyEnemyType
 
 
 // What a co-op or challenge map fixes about the seats: IsCoopMission, DisallowedPlayerSides, DisallowedPlayerColors and
-// the EnemyHouse<n> entries.
+// the EnemyHouse<n> and AllyHouse<n> entries.
 struct LobbyCoopMapType
 {
 	bool Is = false;
 	std::vector<int> DisallowedSides;
 	std::vector<int> DisallowedColors;
 	std::vector<LobbyEnemyType> Enemies;
+	// Computer seats on the people's team.
+	std::vector<LobbyEnemyType> Allies;
 };
 
 
@@ -165,6 +167,8 @@ struct LobbyLayoutType
 	// The map is a co-op or challenge map in this mode: the people share a team and the computer seats are the map's.
 	bool Coop = false;
 	std::vector<LobbyEnemyType> Enemies;
+	// Computer seats on the people's team.
+	std::vector<LobbyEnemyType> Allies;
 	std::vector<int> DisallowedSides;
 	std::vector<int> DisallowedColors;
 	// The computer seats' handicap, or -1 for the lobby's own difficulty.
@@ -175,6 +179,9 @@ struct LobbyLayoutType
 	bool NoTeams = false;
 	bool RandomStarts = false;
 	bool HumansOnly = false;
+
+	// Every computer seat the map fixes, the people's allies first.
+	std::vector<LobbyEnemyType> Computers(void) const;
 
 	// A country or colour a person may take. A random country (-1) is allowed only when none is barred.
 	bool Side_Allowed(int side) const;
