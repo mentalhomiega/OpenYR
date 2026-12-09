@@ -108,6 +108,29 @@ void Check_Padded_Size()
 }
 
 
+void Check_File_Memory_Size()
+{
+	// A header and one frame record whose data starts at byte 32, the frame being 4 x 3.
+	std::vector<char> file(32 + 5, 0);
+	short * header = (short *)file.data();
+	header[3] = 1;
+	short * record = (short *)(file.data() + sizeof(ShapeSet));
+	record[2] = 4;
+	record[3] = 3;
+	*(int *)(file.data() + sizeof(ShapeSet) + 20) = 32;
+	ShapeSet const & shape = *(ShapeSet const *)file.data();
+
+	Check(Z_Shape_File_Memory_Size(shape, file.size()) == 32 + 12, "a short frame is padded to its cells");
+	Check(Z_Shape_File_Memory_Size(shape, 0) == 0, "an empty file is not a shape");
+	Check(Z_Shape_File_Memory_Size(shape, 7) == 0, "a file shorter than the header is not a shape");
+	Check(Z_Shape_File_Memory_Size(shape, 20) == 0, "a file shorter than its frame table is not a shape");
+	*(int *)(file.data() + sizeof(ShapeSet) + 20) = 400;
+	Check(Z_Shape_File_Memory_Size(shape, file.size()) == 0, "a frame starting past the end of the file is not a shape");
+	header[3] = -1;
+	Check(Z_Shape_File_Memory_Size(shape, file.size()) == 0, "a negative frame count is not a shape");
+}
+
+
 void Check_Null_Shape()
 {
 	std::vector<signed char> window(4 * 3, 99);
@@ -131,6 +154,7 @@ int main()
 	Check_Overrun_Copy(shape);
 	Check_Null_Shape();
 	Check_Padded_Size();
+	Check_File_Memory_Size();
 
 	if (Failures == 0) {
 		std::printf("zshapewindow: all checks passed\n");
