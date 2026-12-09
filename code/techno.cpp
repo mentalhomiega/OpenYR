@@ -14712,7 +14712,7 @@ void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, 
 		if (firer == NULL) {
 			bullet->CreditedHouse = house;
 		}
-		bullet->Detonate(Center_Coord());
+		bullet->Detonate_Placed(Center_Coord());
 		delete bullet;
 	}
 }

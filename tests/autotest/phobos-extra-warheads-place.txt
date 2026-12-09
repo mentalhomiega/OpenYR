@@ -1,0 +1,11 @@
+; A full-detonation ExtraWarheads blast explodes where the weapon burst, not at cell 0,0. It reuses the overlay
+; phobos-extra-warheads.ini: the Grizzly tank force-fires at an enemy power plant at cell 64,30.
+; Expected: the "explode frame" line for the Invisible projectile ends with coordinates at the power plant, X 16640 and Y 7936, never 0,0,0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/phobos-extra-warheads-place.txt -Seconds 30 -Filter "explode frame [0-9]+ Invisible|Exception"
+10 rules phobos-extra-warheads.ini
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 60 30
+41 enemy GAPOWR 64 30
+60 forceattack MTNK 64 30
+200 quit
