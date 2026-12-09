@@ -3290,8 +3290,8 @@ static void Assign_Start_Positions(bool official)
 /// Places a finished building on the open ground nearest a multiplayer start, laid out as the base unit would deploy
 /// from that cell. Ares' StartInMultiplayer.WithConst starts a country with its construction yard this way.
 /// </summary>
-/// <returns>bool; Was the building placed?</returns>
-static bool Place_Start_Building(HouseClass * house, BuildingTypeClass const * type, Cell const & start)
+/// <returns>BuildingClass *; The building, or NULL when no cell would take it.</returns>
+static BuildingClass * Place_Start_Building(HouseClass * house, BuildingTypeClass const * type, Cell const & start)
 {
 	constexpr int MAX_START_BUILDING_RADIUS = 8;
 
@@ -3302,13 +3302,14 @@ static bool Place_Start_Building(HouseClass * house, BuildingTypeClass const * t
 				if (std::max(std::abs(x), std::abs(y)) != radius) continue;
 
 				Cell const cell(origin.X + x, origin.Y + y);
-				if (Map.In_Radar(cell) && type->Legal_Placement(cell, NULL) && house->Place_Scenario_Building(type, cell)) {
-					return(true);
+				BuildingClass * building = NULL;
+				if (Map.In_Radar(cell) && type->Legal_Placement(cell, NULL) && house->Place_Scenario_Building(type, cell, &building)) {
+					return(building);
 				}
 			}
 		}
 	}
-	return(false);
+	return(NULL);
 }
 
 
@@ -3469,8 +3470,15 @@ static void Create_Units(bool official)
 			// StartInMultiplayer.WithConst: the first construction yard the country may build stands in place of its base unit.
 			// Capture-the-flag keeps the base unit, since the flag needs a unit to carry it.
 			BuildingTypeClass const * const start_yard = hptr->Class->IsStartWithConst && !every_unit && !Scen->Special.IsCaptureTheFlag ? hptr->Get_First_Acted(Rule->BuildConst) : NULL;
-			bool const yard_placed = start_yard != NULL && Place_Start_Building(hptr, start_yard, centroid);
+			BuildingClass * const start_building = start_yard != NULL ? Place_Start_Building(hptr, start_yard, centroid) : NULL;
+			bool const yard_placed = start_building != NULL;
 			if (yard_placed) {
+				// The yard stands finished, so the computer starts its base as it would when its MCV deploys.
+				if (!hptr->Is_Player_Control()) {
+					start_building->IsToRebuild = true;
+					start_building->IsToRepair = true;
+				}
+				hptr->Start_Computer_Base(*start_building);
 				hptr->FlagHome = CELL_NONE;
 				hptr->FlagLocation = NULL;
 			}
