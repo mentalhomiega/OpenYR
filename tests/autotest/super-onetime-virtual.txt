@@ -1,0 +1,16 @@
+; A spent one-time shot of a SW.VirtualCharge weapon is gone for good. The mod in tests/autotest/super-onetime-virtual-mod/
+; defines TestOnce (SW.VirtualCharge=yes, granted by the GAPILE). Trigger action 33 hands the player one shot of it.
+; Expected:
+;   frame 100 "supers": TestOnce present 1 ready 1 after the one-time grant.
+;   frame 130 "supers": after the shot TestOnce is gone, present 0 virtual 0 ready 0 (not virtual 1, which would leave it charged for the next grant).
+;   frame 215 "supers": after the GAPILE is built, TestOnce is present 1 with ready 0 and a charge still counting down.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/super-onetime-virtual.txt -Mods src-agent53/tests/autotest/super-onetime-virtual-mod -Seconds 120 -Filter "AUTOTEST   super house Americans|SUPER Test|Exception"
+30 command CenterBase
+40 own GAPOWR 56 40
+90 trigaction 33 12 0
+100 supers
+110 fire TestOnce 66 44
+130 supers
+200 own GAPILE 60 46
+215 supers
+260 quit

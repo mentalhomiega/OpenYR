@@ -523,8 +523,9 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		first->Stop_Pre_Click_Anim();
 		first->IsReady = false;
 		if (first->IsOneTime) {
+			bool const removed = first->Remove();
 			first->IsOneTime = false;
-			return(first->Remove());
+			return(removed);
 		}
 		first->OldStage = -1;
 		first->Control = first->Get_Recharge_Time();
@@ -567,8 +568,9 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		}
 		IsReady = false;
 		if (IsOneTime) {
+			bool const removed = Remove();
 			IsOneTime = false;
-			return(Remove());
+			return(removed);
 		} else {
 			if (Class->IsManualControl) {
 				Control = Get_Recharge_Time();
