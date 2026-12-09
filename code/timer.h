@@ -460,6 +460,9 @@ class CDTimerClass : public BasicTimerClass<T> {
 		// Queries whether the timer is currently active.
 		bool Is_Active(void) const;
 
+		// How many ticks ago the countdown reached zero, or a large number while it is stopped or still counting.
+		int Ticks_Past_Zero(void) const;
+
 		// Carries the countdown timer to or from a save game.
 		template<typename S>
 		void Serialize(S & stream)
@@ -629,6 +632,17 @@ inline int CDTimerClass<T>::operator () (void) const
  * HISTORY:                                                                                    *
  *   02/06/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
+template<class T>
+inline int CDTimerClass<T>::Ticks_Past_Zero(void) const
+{
+	if (Started == -1) {
+		return(0x7FFFFFFF);
+	}
+	int const past = BASECLASS::Value() - DelayTime;
+	return(past >= 0 ? past : 0x7FFFFFFF);
+}
+
+
 template<class T>
 void CDTimerClass<T>::Stop(void)
 {
