@@ -1629,6 +1629,21 @@ bool FootClass::Crash(TechnoClass * source)
 }
 
 
+/// <summary>
+/// Heads for the first queued route point and drops it from the queue. Assigning the destination can already
+/// remove the point from the queue when its previous owner detaches, so the queue is read again afterwards.
+/// </summary>
+void FootClass::Advance_Route_Queue(void)
+{
+	AbstractClass * next = RouteQueue[0];
+	Assign_Destination(next, false);
+	if (RouteQueue.Count() > 0 && RouteQueue[0] == next) {
+		Referrer_Removed(this, next);
+		RouteQueue.Delete_Index(0);
+	}
+}
+
+
 /***********************************************************************************************
  * FootClass::Approach_Target -- Sets the navigation computer to approach target object.       *
  *                                                                                             *
@@ -1781,9 +1796,7 @@ void FootClass::Approach_Target(void)
 			 * If a queued route exists, then advance to the next location on it.
 			 */
 			if (RouteQueue.Count() > 0) {
-				Assign_Destination(RouteQueue[0], false);
-				Referrer_Removed(this, RouteQueue[0]);
-				RouteQueue.Delete_Index(0);
+				Advance_Route_Queue();
 				return;
 			}
 
@@ -2759,9 +2772,7 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 		}
 
 		if (RouteQueue.Count() > 0) {
-			Assign_Destination(RouteQueue[0], false);
-			Referrer_Removed(this, RouteQueue[0]);
-			RouteQueue.Delete_Index(0);
+			Advance_Route_Queue();
 			return(true);
 		}
 
@@ -3608,9 +3619,7 @@ int FootClass::Do_MISSION_ENTER(void)
 					Locomotion = piggy->End_Piggyback();
 				}
 				if (RouteQueue.Count() > 0) {
-					Assign_Destination(RouteQueue[0], false);
-					Referrer_Removed(this, RouteQueue[0]);
-					RouteQueue.Delete_Index(0);
+					Advance_Route_Queue();
 				}
 			} else if (TClass->IsTeleporter) {
 				// A teleporter is given its destination again each time, as gamemd's Mission_Enter does
