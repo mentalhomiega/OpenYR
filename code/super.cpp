@@ -1912,6 +1912,16 @@ bool SuperClass::Should_Flash_Tab(void) const
 
 
 /// <summary>
+/// Did a recharge finish on the previous frame or this one? A weapon made ready any other way, such as
+/// by a trigger action or SW.InitialReady, never counts.
+/// </summary>
+bool SuperClass::Became_Ready_Last_Frame(void) const
+{
+	return(IsReady && Frame - ReadyFrame <= 1);
+}
+
+
+/// <summary>
 /// Does this house see the weapon's ShowTimer countdown? SW.TimerVisibility names the houses, relative
 /// to the owner; an observer counts as allied to every house. With no viewer, everyone sees it.
 /// </summary>
