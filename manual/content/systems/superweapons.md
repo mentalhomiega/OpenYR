@@ -314,7 +314,7 @@ An effect switched off the moment it starts therefore gives back the full charge
 
 A charge-draining weapon always shows a clock on its cameo and never shows the plain ready face. It can be fired while ready or discharged, but not while charging or suspended.
 
-This cycle runs only for a house under human control. For any other house, firing the weapon only switches the effect on or off; the state and the countdown do not change.
+This cycle runs for a house under human control, and for a [Battery](#battery) on any house. For any other house, firing the weapon only switches the effect on or off; the state and the countdown do not change.
 
 ### The firestorm defense
 
