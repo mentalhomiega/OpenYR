@@ -1,0 +1,16 @@
+; A computer house's charge-drain battery weapon stays ready while it drains. The computer used to pick it again on every AI pass,
+; which switched it off and on again (Discharged toggles a draining weapon); in real Mental Omega the Psychic Flash of a computer house
+; activates once and drains without a break. TestBat (charge 90 frames, drain 360, SW.AITargeting=NoTarget) is granted to the computer.
+; Expected: one "TestBat fired" line in the first 330 frames after the grant, and the "supers" lines show it draining (left falling) all the time.
+; Before the fix there was a fired line on every AI pass (about every 105 frames).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/ai-battery-active.txt -Mods src-agent56/tests/autotest/ai-battery-active -AICountries 5 -Seconds 120 -Uncapped -Filter "TEAMTRACE.*TestBat|AUTOTEST   super house|Exception"
+10 command CenterBase
+20 teamtrace 1
+60 grantai TestBat
+100 supers
+200 supers
+300 supers
+400 supers
+500 supers
+600 supers
+700 quit

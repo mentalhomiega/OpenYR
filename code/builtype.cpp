@@ -374,6 +374,7 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	IsLaserFencePost(false),
 	IsLaserFence(false),
 	IsFirestormWall(false),
+	IsEngineFirestormWall(false),
 	IsHospital(false),
 	IsArmory(false),
 	IsEMPulseCannon(false),
@@ -1561,6 +1562,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsLaserFencePost = ini.Get_Bool(Name(), "LaserFencePost", IsLaserFencePost);
 		IsLaserFence = ini.Get_Bool(Name(), "LaserFence", IsLaserFence);
 		IsFirestormWall = ini.Get_Bool(Name(), "FirestormWall", IsFirestormWall);
+		IsEngineFirestormWall = IsFirestormWall;
 		IsFirestormWall = ini.Get_Bool(Name(), "Firestorm.Wall", IsFirestormWall);
 		IsHospital = ini.Get_Bool(Name(), "Hospital", IsHospital);
 		IsArmory = ini.Get_Bool(Name(), "Armory", IsArmory);
@@ -2795,6 +2797,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsLaserFencePost);
 	stream.Serialize(IsLaserFence);
 	stream.Serialize(IsFirestormWall);
+	stream.Serialize(IsEngineFirestormWall);
 	stream.Serialize(IsHospital);
 	stream.Serialize(IsArmory);
 	stream.Serialize(IsEMPulseCannon);

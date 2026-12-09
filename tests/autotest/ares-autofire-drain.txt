@@ -1,0 +1,21 @@
+; A charge-drain weapon with SW.AutoFire (AFDrain: charge 90 frames, active 180, Money.DrainAmount -100 every 30 frames).
+; AutoFire used to fire the weapon again while it drained, which switched it off, and while it recharged after a drain (its ready
+; flag stays set). It also paid on the activation frame, because AutoFire starts the drain before the weapon's update of that frame.
+; Expected: one "SUPER AFDrain fired" line per charge (the "autofire pick ... fire 1" lines are 270 frames apart or more, never 7
+; apart), the "supers" lines show it draining with left falling for the whole active time, and five payments of 100 (none on the
+; activation frame): the money falls by 500 in 180 frames, as for a weapon fired by hand in ares-money-drain.txt.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/ares-autofire-drain.txt -Mods src-agent44/tests/autotest/ares-autofire-drain -Seconds 120 -Uncapped -Filter "AUTOTEST autofire|AUTOTEST   supers|AUTOTEST   super house Americans index 1[2-5]|SUPER AFDrain|AUTOTEST   house Am|Exception"
+30 command CenterBase
+400 own GAPOWR 56 40
+420 own GAWEAP 60 40
+500 houses
+900 houses
+950 supers
+1000 houses
+1050 supers
+1100 houses
+1150 supers
+1200 houses
+1300 houses
+1400 houses
+1500 quit

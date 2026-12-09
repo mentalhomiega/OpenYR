@@ -1819,6 +1819,11 @@ void SuperClass::Pay_Money_Drain(bool player)
 	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || left <= 0 || left % keys.MoneyDrainDelay != 0) {
 		return;
 	}
+	// SW.AutoFire switches the weapon on before its update on the same frame, so the full active time is the activation frame,
+	// which pays nothing, as when the weapon is fired by hand.
+	if (left == static_cast<int>(Get_Recharge_Time() * Drain_Ratio())) {
+		return;
+	}
 	if (!SuperRules::Can_Afford(House->Available_Money(), keys.MoneyDrainAmount)) {
 		DebugString("SUPER %s cannot pay its drain of %d\n", Class->Name(), keys.MoneyDrainAmount);
 		ChargeDrainState = CHARGING;
