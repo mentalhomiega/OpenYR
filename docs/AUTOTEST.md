@@ -385,6 +385,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `houses` | writes each house's money, power, spy effects, resource gatherers and powered unit centres |
 | `houseobjects <house>` | writes the units, infantry, aircraft and buildings the house owns outside limbo, its objects in limbo, the objects it originally owns, and the living vehicles it owns |
 | `shortgame <0\|1>` | sets the Short Game option on this copy, as the setup screen does |
+| `matchoptions` | writes the match options the session holds: credits, unit count, tech level, game speed, bases, crates, short game, MCV redeploy, build off ally, allies allowed, superweapons, fog of war, bridge destruction and the engineer option |
 | `statics` | writes how many sounds that Play Sound Effect At started are still going |
 | `garrisons` | writes every structure that can be garrisoned |
 | `radarall <TypeID>` | writes each object of that type whoever owns it, with its owner and whether Is_Radar_Visible plots it |

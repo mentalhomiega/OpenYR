@@ -1031,9 +1031,10 @@ void LoadScreenClass::Draw_Match_Progress(ProgressScreenClass const & progress)
 
 /// <summary>
 /// Marks where each house starts on a match's map preview, in the house's colour. Call once the
-/// houses have their start positions.
+/// houses have their start positions. With mark_houses off the preview's own marks are blacked out and none are drawn,
+/// so the picture tells nothing of where anyone starts.
 /// </summary>
-void LoadScreenClass::Show_Start_Positions(void)
+void LoadScreenClass::Show_Start_Positions(bool mark_houses)
 {
 	if (!Active || Preview == nullptr || TacticalMap == NULL) {
 		return;
@@ -1078,7 +1079,7 @@ void LoadScreenClass::Show_Start_Positions(void)
 	Draw_Preview();
 
 	ShapeFile const marker("MMPB.SHP");
-	for (int index = 0; index < Houses.Count() && marker.Get() != NULL; index++) {
+	for (int index = 0; mark_houses && index < Houses.Count() && marker.Get() != NULL; index++) {
 		HouseClass const * house = Houses[index];
 		if (house->IsObserver || house->SpawnWaypoint < 0 || house->Scheme < 0 || house->Scheme >= ColorSchemes.Count()) {
 			continue;

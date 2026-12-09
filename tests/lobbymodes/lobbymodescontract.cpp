@@ -89,6 +89,10 @@ char const * const OPTIONS =
 	"[ForcedSpawnIniOptions]\n"
 	"FogOfWar=No\n"
 	"Credits=1\n"
+	"[RandomSelectors]\n"
+	"Any Pair=0, 2\n"
+	"No Members=\n"
+	"Not Numbers=x,y\n"
 	"[chkAlpha]\n"
 	"Text=Alpha Rule\n"
 	"ToolTip=Tip A\n"
@@ -423,6 +427,10 @@ int main(void)
 	Check(decl.Modes[2].MapCode == "INI\\Map Code\\Teams.ini", "MapCodeIniName names the mode's map code");
 	Check(decl.Modes[2].MultiplayerOnly && decl.Modes[2].HumanPlayersOnly, "MultiplayerOnly and HumanPlayersOnly are read");
 	Check(Keys_Text(decl.Modes[1].ForcedLaunch) == "GameMode=4;Credits=999;", "a mode's <name>ForcedSpawnIniOptions are read in order");
+
+	// Random country selectors: a name with at least one country number is kept, with its numbers in order.
+	Check(decl.Selectors.size() == 1 && decl.Selectors[0].Name == "Any Pair" && decl.Selectors[0].Sides == std::vector<int>({0, 2}),
+		"a random selector with countries is read, and one with none is left out");
 
 	// Options: check boxes first, then drop-downs, each in its list's order.
 	Check(decl.Options.size() == 5, "the lobby section lists five options");

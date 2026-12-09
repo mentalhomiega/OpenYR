@@ -38,7 +38,7 @@ class LoadScreenClass
 
 		bool Begin(char const * scenario, CCINIClass const * ini, int players);
 		void Draw_Progress(ProgressScreenClass const & progress);
-		void Show_Start_Positions(void);
+		void Show_Start_Positions(bool mark_houses = true);
 		void End(void);
 
 		bool Is_Active(void) const {return(Active);}
