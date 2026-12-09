@@ -27,6 +27,7 @@
 #include "monotonic.h"
 #include "perfstat.h"
 #include "sdl/sdlwindow.h"
+#include "sendfile.h"
 #include "session.h"
 #include "shellmap.h"
 #include "replay.h"
@@ -2537,6 +2538,29 @@ static void Preview_Time_Step(StepType const &)
 		std::chrono::duration<double, std::milli> const elapsed = std::chrono::steady_clock::now() - start;
 		DebugString("AUTOTEST   previewtime pass %d: %d maps on hand, %d with a preview, %.1f ms\n", pass, on_hand, previews, elapsed.count());
 	}
+}
+
+
+// findscenario <file>: looks the listed map up the way a LAN guest does, with the file name, size and digest the
+// host registered for it, and logs whether the guest's Find_Local_Scenario recognises it.
+static void Find_Scenario_Step(StepType const & step)
+{
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		MultiMission const * const mission = Session.Scenarios[index];
+		if (stricmp(mission->Get_Filename(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		char name[64];
+		char digest[64];
+		strncpy(name, mission->Get_Filename(), sizeof(name) - 1);
+		name[sizeof(name) - 1] = '\0';
+		strncpy(digest, mission->Get_Digest(), sizeof(digest) - 1);
+		digest[sizeof(digest) - 1] = '\0';
+		bool const found = Find_Local_Scenario(name, (unsigned)CCFileClass(mission->Get_Filename()).Size(), digest, mission->Get_Official());
+		DebugString("AUTOTEST   findscenario %s: digest [%s] %s\n", step.Argument.c_str(), digest, found ? "recognised" : "not recognised");
+		return;
+	}
+	DebugString("AUTOTEST   findscenario %s: not listed\n", step.Argument.c_str());
 }
 
 
@@ -7616,7 +7640,7 @@ static void Enter_Grid_Step(StepType const & step)
 		for (int x = x0; x <= x1; x++) {
 			Cell const cell(x, y);
 			if (!Map.Is_Valid(cell)) {
-				row += ' ';
+				row += '\0';
 			} else if (reached[x + MAP_CELL_W * y]) {
 				row += '+';
 			} else {
@@ -10451,6 +10475,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"placement", Placement_Step},
 		{"placementmarks", Placement_Marks_Step},
 		{"modsig", Mod_Signature_Step},
+		{"findscenario", Find_Scenario_Step},
 		{"stockcheck", Stock_Check_Step},
 		{"previewtime", Preview_Time_Step},
 		{"liveanims", Liveanims_Step},
