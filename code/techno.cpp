@@ -7669,7 +7669,7 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
 /// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
-bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
+bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
 
@@ -7843,6 +7843,11 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	// destroys the object becomes a lethal hit that skips armor.
 	if (warhead != NULL && warhead->EMPDuration != 0 && Strength > 0 && warhead->Versus(TClass->Armor) != 0.0 && !forced
 		&& EMPulseClass::Hit(this, warhead, source)) {
+		// A forced hit skips the immunity, so an immune object takes no lethal hit.
+		if (TClass->IsImmune) {
+			damage = 0;
+			return(true);
+		}
 		damage = TClass->MaxStrength;
 		warhead = Rule->C4Warhead;
 		forced = true;
