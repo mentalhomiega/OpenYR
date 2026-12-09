@@ -1,0 +1,26 @@
+; Hover_Over (the circling of an ExtendedAircraftMissions area guard) sets the aircraft's heading lock, not the flag that marks
+; an object as having entered the map. The Black Eagle (BEAG) is given the guard-area order over a GI (E1) with Ctrl and Alt
+; held, as in aircraft-guard-object.txt, and circles for several seconds with no target and no airfield
+; (aircraft-guard-object-extended.ini sets UnlandDamage=0). Expected: every probe of "where BEAG" shows mission Area Guard and
+; "entered 1", and "selected" lists the Black Eagle after the order and later (it stays selected). Before the fix the plane's entered flag
+; was cleared on every tick it was outside its turning radius, so it dropped out of the player's army and could not be selected.
+; Run: scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/aircraft-extended-guard-lock.txt -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   where BEAG|AUTOTEST   flight|AUTOTEST   selected|Exception"
+5 rules aircraft-guard-object-extended.ini
+30 view 46 36
+35 reveal
+40 grantunit BEAG 40 40
+41 grantunit E1 42 42
+50 where BEAG
+60 hold 17
+61 hold 18
+70 select BEAG
+80 clickon BEAG 42 42
+90 selected
+100 where BEAG
+160 where BEAG
+220 where BEAG
+230 selected
+240 where BEAG
+250 release 18
+251 release 17
+260 quit

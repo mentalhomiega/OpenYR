@@ -2352,7 +2352,7 @@ void AircraftClass::Update_Without_Dock(void)
 
 	bool const extended = Class->Extended_Missions();
 	if (extended) {
-		if (ArchiveTarget != NULL && TarCom != NULL && !IsFiring && !IsLocked && Distance(ArchiveTarget) > (int)(Threat_Range(1) * 1.1)) {
+		if (ArchiveTarget != NULL && TarCom != NULL && !IsFiring && !IsLockedStraight && Distance(ArchiveTarget) > (int)(Threat_Range(1) * 1.1)) {
 			Assign_Target(NULL);
 			Assign_Destination(ArchiveTarget);
 		}
@@ -2411,7 +2411,7 @@ void AircraftClass::Hover_Over(Coord const & center)
 	destination.Y = ((int)(center.Y + ratio * (here.X - center.X)) - here.Y) * 4 + here.Y;
 	destination.Z = center.Z;
 	Locomotion->Move_To(destination);
-	IsLocked = distance < radius;
+	IsLockedStraight = distance < radius;
 }
 
 
