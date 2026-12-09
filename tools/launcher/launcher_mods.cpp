@@ -198,6 +198,9 @@ std::vector<ModChoiceType> Found_Choices(ModPlaceType const & place)
 			}
 
 			std::string const own = Own_Name(entry->path());
+			if (Is_Mod_Staging_Folder(own)) {
+				continue;
+			}
 			bool const listed = std::any_of(choices.begin(), choices.end(), [&](ModChoiceType const & choice) {
 				return Lower(choice.Entry) == Lower(own);
 			});

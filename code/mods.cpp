@@ -210,6 +210,9 @@ std::vector<ModClass> Find_Mods(std::string const & datadirectory)
 			}
 
 			std::string const own = entry->path().filename().string();
+			if (Is_Mod_Staging_Folder(own)) {
+				continue;
+			}
 			bool const listed = std::any_of(mods.begin(), mods.end(), [&](ModClass const & mod) {
 				return(_stricmp(Mod_Folder_Own_Name(mod.Folder).c_str(), own.c_str()) == 0);
 			});

@@ -268,9 +268,9 @@ struct InstallOptionsType
 	unsigned Tries = 3;
 };
 
-// Downloads the mod, checks its size and SHA-256, unpacks it beside the Mods folder and swaps it in as
-// Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial download, kept for
-// a retry, is left behind. A mod with no Url fails.
+// Downloads the mod, checks its size and SHA-256, unpacks it in a staging folder inside the Mods folder
+// and swaps it in as Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial
+// download, kept for a retry of the same download, is left behind. A mod with no Url fails.
 ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error);
 
 // Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger

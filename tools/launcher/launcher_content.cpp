@@ -1147,7 +1147,8 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 		return ResultType::Failed;
 	}
 
-	std::wstring const stage = places.Data + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id);
+	// Staged inside the Mods folder, on the volume the mod is swapped into and where the install can write.
+	std::wstring const stage = places.Mods + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id);
 	std::wstring const part = stage + L"\\package.part";
 	std::wstring const archive = stage + L"\\package.zip";
 	std::wstring const unpack = stage + L"\\unpack";
@@ -1161,7 +1162,33 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 		return ResultType::Failed;
 	}
 	Remove_All(unpack);
-	Remove_All(old);
+
+	// An old copy left by an install that died between the two moves is put back before anything else.
+	if (setup::Is_Directory(old)) {
+		if (!setup::Is_Directory(target)) {
+			MoveFileExW(old.c_str(), target.c_str(), 0);
+		}
+		Remove_All(old);
+	}
+
+	// A part or archive kept from an earlier try only counts for the same download.
+	std::wstring const key_file = stage + L"\\package.key";
+	std::string const key = Wide_To_Utf8(mod.Url) + "\n" + std::to_string(mod.Size) + "\n" + mod.Sha256 + "\n";
+	std::string kept;
+	{
+		std::ifstream file{fs::path(key_file), std::ios::binary};
+		kept.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	}
+	if (kept != key) {
+		DeleteFileW(part.c_str());
+		DeleteFileW(archive.c_str());
+		std::ofstream file{fs::path(key_file), std::ios::binary | std::ios::trunc};
+		file << key;
+		if (!file) {
+			error = L"Could not write in " + stage + L".";
+			return ResultType::Failed;
+		}
+	}
 
 	// A finished download from an earlier try is reused after its checks below.
 	if (!setup::Is_File(archive)) {
@@ -1254,7 +1281,7 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 
 	Remove_All(stage);
 	std::error_code ignored;
-	fs::remove(fs::path(places.Data) / DownloadFolder, ignored);
+	fs::remove(fs::path(places.Mods) / DownloadFolder, ignored);
 	return ResultType::Done;
 }
 
