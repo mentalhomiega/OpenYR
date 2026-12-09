@@ -1,0 +1,8 @@
+; The usersettings step deletes the settings file in the directory it is given, so it must refuse the working folder.
+; Expects "usersettings: FAILED" for a missing directory, "." and the working folder's full path, and the working folder's settings untouched.
+; Run from the repository root:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/settings-user-directory-refused.txt -Seconds 60 -Filter "AUTOTEST|Exception|Could not replace"
+30 usersettings .
+35 usersettings .\
+40 usersettings
+60 quit
