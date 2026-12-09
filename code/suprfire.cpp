@@ -906,7 +906,10 @@ bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const &
 			return(false);
 		}
 		if (Keys.AIRequiresHouse != 0xFFFFFFFFu) {
-			if (occupancy.Owner == NULL || !House_Passes(Keys.AIRequiresHouse, occupancy.Owner == house, house->Is_Ally(occupancy.Owner))) {
+			// An empty cell has no owner to test: the ParaDrop and DropPod modes only pick empty cells, so the filter would
+			// otherwise stop them from ever firing.
+			if (occupancy.Kind != Occupant::Nothing
+					&& (occupancy.Owner == NULL || !House_Passes(Keys.AIRequiresHouse, occupancy.Owner == house, house->Is_Ally(occupancy.Owner)))) {
 				return(false);
 			}
 		}
