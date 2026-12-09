@@ -332,6 +332,12 @@ If a section's `Action=` is one that ordinary orders also use, the player's next
 An `Action=` value the engine does not recognize reads as `None`. Clicking the charged cameo then fires the weapon at once at cell 0,0, with no way to choose where the effect lands.
 :::
 
+### Firing automatically
+
+With [`SW.AutoFire=yes`](/keys/sw.autofire/), a player's weapon fires on the frame it becomes ready, aimed as the computer would aim it. The cell comes from the weapon's [AI targeting mode](#ai-targeting-modes). When the mode finds no cell, the weapon stays ready and the next check tries again. Only a player's weapon is fired this way; a computer house fires its own in [its AI pass](#the-computers-use).
+
+With the default [`SW.ManualFire=yes`](/keys/sw.manualfire/), clicking the cameo still arms targeting. With `SW.ManualFire=no`, the click does nothing.
+
 ### Two-click weapons
 
 The chronosphere takes two clicks: the first picks the units, and the second picks where they go. Each click fires a separate section, paired by three keys:
@@ -426,6 +432,33 @@ Each house stores one quarry, its preferred target, which starts as Anything. Th
 - **Any other quarry** makes the house look through its team list for the first attack team it owns. The team's leader, as an attack team picks it (see [`LeadershipRating`](/keys/leadershiprating/)), is the point the search starts from. The search takes the greatest threat of the quarry's kind that is an enemy, anywhere on the map, and the cell of that threat is the target. The kind each quarry scans for is the one a team's Attack line uses, as [the quarry enum](/reference/enums/quarry/) lists it. Anything and Base Threats scan for any enemy.
 
 A house with no attack team, or whose search finds no enemy, strikes nothing. The nuke and the lightning storm then stay charged and the next AI pass tries again. A house with no enemy does not fire the nuke or the storm, whatever its quarry.
+
+### AI targeting modes
+
+[`SW.AITargeting=`](/keys/sw.aitargeting/) names the mode a weapon uses to choose its cell. The mode applies to the computer, to [`SW.AutoFire=`](/keys/sw.autofire/) and to clicks under [`SW.UseAITargeting=`](/keys/sw.useaitargeting/).
+
+| Mode | Picks |
+| --- | --- |
+| `None` | Nothing. The weapon never fires through the mode. |
+| `Nuke`, `MultiMissile`, `LightningStorm`, `Offensive` | The cell the computer's nuke rule picks. Needs an enemy. |
+| `PsychicDominator` | The cell the computer's dominator rule picks. Needs an enemy. |
+| `GeneticMutator` | The cell the computer's mutator rule picks. |
+| `ParaDrop` | The cell the computer's paradrop rule picks. |
+| `DropPod`, `LightningRandom` | A random cell in one of the four map zones, moved to the nearest cell foot infantry can enter. |
+| `Self` | The center of the first active, powered structure of the house that grants the weapon. |
+| `Base` | The center of the house's first construction yard, or its starting cell when it has none. |
+| `EnemyBase` | The enemy's starting cell. Needs an enemy. |
+| `Stealth` | The center of the first cloaked object that the house does not ally. |
+| `HunterSeeker` | No cell; the drone chooses its target. Needs an enemy. |
+| `NoTarget` | No cell. The weapon fires as soon as it is ready. |
+| `Attack` | No cell. Needs a structure of the house that was attacked within the last minute. |
+| `LowPower` | No cell. Needs the house's power below full. |
+| `LowPowerAttack` | No cell. Needs both the `Attack` and the `LowPower` conditions. |
+| `IronCurtain`, `ForceShield` | Nothing. The computer uses the behavior's own rule for these. |
+
+A weapon that sets no mode uses the default for its behavior: `Offensive` for `GenericWarhead`, `ParaDrop` for `UnitDelivery`, `Stealth` for `SonarPulse`, `LowPower` for `Battery`, `DropPod` for `DropPod`, and `HunterSeeker` for `HunterSeeker`. Every other behavior defaults to `None`. For a player's weapon, a `Type=MultiMissile` weapon with no mode therefore never fires through `SW.AutoFire` or `SW.UseAITargeting`.
+
+[`SW.AITargeting.Constraints=`](/keys/sw.aitargeting.constraints/) must all hold before a mode picks anything. [`SW.AITargeting.Preference=`](/keys/sw.aitargeting.preference/) can replace a picked cell with the cell a trigger set. A cell must also pass [`SW.AIRequiresTarget=`](/keys/sw.airequirestarget/), [`SW.AIRequiresHouse=`](/keys/sw.airequireshouse/) and the weapon's own range, designator and inhibitor rules. A cell that fails them leaves the weapon ready.
 
 ## Announcements
 
