@@ -8,9 +8,9 @@ when_omitted:
   value: "0"
 ---
 
-While a weapon with `UseChargeDrain=yes` is switched on, its owner is paid this amount one `Money.DrainDelay` frames after the weapon is switched on, and again every delay after that. A negative amount is taken from the owner's credits. `Money.DrainDelay=` of 0 or less turns the payments off.
+While a weapon with `UseChargeDrain=yes` is switched on, its owner is paid this amount each time `Money.DrainDelay` divides the weapon's remaining active time in frames. The payments are counted back from the end of the active period: none falls at the start or at the end, and the first comes after the active time modulo the delay. A negative amount is taken from the owner's credits. `Money.DrainDelay=` of 0 or less turns the payments off.
 
-A house that cannot afford a negative payment pays nothing, and the weapon switches off at once. Its charge then starts again from empty, so the weapon is ready only after its full recharge time.
+A house that cannot afford a negative payment pays nothing, and the weapon switches off at once. There is no key to keep it on: `Money.DrainStops` was removed. Its charge then starts again from empty, so the weapon is ready only after its full recharge time.
 
 ```ini title="rulesmd.ini"
 [MyDrainer] ; example SuperWeaponType

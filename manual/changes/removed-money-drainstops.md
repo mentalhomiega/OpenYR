@@ -13,4 +13,4 @@ credit:
 - MentalHomiega
 ---
 
-A charge-drain weapon with [`Money.DrainAmount`](/keys/money.drainamount/) now makes its first payment one `Money.DrainDelay` after it is switched on and pays every delay after that, as in Ares. Before, payments fell on the global frame count. A house that cannot afford a payment pays nothing, the weapon ends at once, and its charge starts again from empty. Before, the payment was skipped and the weapon stayed on. `Money.DrainStops` is removed; the ending is now the only behavior.
+A charge-drain weapon with [`Money.DrainAmount`](/keys/money.drainamount/) now pays whenever `Money.DrainDelay` divides the weapon's remaining active time, so the payments are counted back from the end of the active period, as in real Mental Omega runs. Before, payments fell on the global frame count. A house that cannot afford a payment pays nothing, the weapon ends at once, and its charge starts again from empty. Before, the payment was skipped and the weapon stayed on. `Money.DrainStops` is removed; the ending is now the only behavior.
