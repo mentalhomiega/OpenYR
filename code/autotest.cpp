@@ -7507,18 +7507,44 @@ static void Airstrike_Step(StepType const & step)
 }
 
 
-// Searches a path for each of the player's objects of that type, from the cell it is on to the cell, and writes
-// whether one was found. The search runs directly, so a cell outside the cell grid reaches it as a path to there.
-static void Findpath_Step(StepType const & step)
+static void Find_Path_For_Owner(StepType const & step, bool player_owned)
 {
 	For_Technos(
-		[&](TechnoClass const * techno) {return(techno->Is_Foot() && Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			return(techno->Is_Foot() && (player_owned ? Is_Player_Techno_Named(techno, step.Argument)
+				: (!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument) && !Is_Player_Object(techno))));
+		},
 		[&](TechnoClass * techno) {
 			FootClass * foot = static_cast<FootClass *>(techno);
 			FacingType moves[256];
 			PathStruct * path = Search.Find_Path(foot->Get_Cell(), Cell(step.X, step.Y), foot, moves, -1, MZONE_NONE, AStarClass::AVOIDANCE_NONE);
 			DebugString("AUTOTEST   findpath %s from %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, path != NULL ? "found" : "none");
 		});
+}
+
+
+// Searches a path for each of the player's objects of that type, from the cell it is on to the cell, and writes
+// whether one was found. The search runs directly, so a cell outside the cell grid reaches it as a path to there.
+static void Findpath_Step(StepType const & step)
+{
+	Find_Path_For_Owner(step, true);
+}
+
+
+// enemyfindpath <TypeID> x y: findpath for the foot objects of that type that the player does not own. A computer
+// house's infantry treats a crate as a wall, which a player's does not.
+static void Enemy_Findpath_Step(StepType const & step)
+{
+	Find_Path_For_Owner(step, false);
+}
+
+
+// removecrate x y: takes the crate off the cell as a pick-up does, without a unit entering it.
+static void Remove_Crate_Step(StepType const & step)
+{
+	Cell const cell = step.Argument_Cell();
+	Map.Remove_Crate(cell);
+	DebugString("AUTOTEST removecrate at %d,%d: overlay %d\n", cell.X, cell.Y, (int)Map[cell].Overlay);
 }
 
 
@@ -10452,6 +10478,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"place", Place_Step},
 		{"placeat", Placeat_Step},
 		{"findpath", Findpath_Step},
+		{"enemyfindpath", Enemy_Findpath_Step},
+		{"removecrate", Remove_Crate_Step},
 		{"entergrid", Enter_Grid_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
 		{"order", [](StepType const & step) {Order(step.Argument, step.X, step.Y);}},
