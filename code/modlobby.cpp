@@ -239,7 +239,7 @@ std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & hou
 }
 
 
-int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback)
+int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer)
 {
 	if (pool.empty()) {
 		return(fallback);
@@ -247,7 +247,8 @@ int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback)
 	std::vector<int> weights;
 	for (int house : pool) {
 		// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
-		weights.push_back(house < HouseTypes.Count() ? HouseTypes[house]->RandomSelectionWeight : 1);
+		HouseTypeClass const * type = house < HouseTypes.Count() ? HouseTypes[house] : nullptr;
+		weights.push_back(type == nullptr ? 1 : (computer && type->AIRandomSelectionWeight >= 0 ? type->AIRandomSelectionWeight : type->RandomSelectionWeight));
 	}
 	// An autotest run draws from a fixed sequence, so a test's countries do not change between runs.
 	static std::mt19937 scripted(1);

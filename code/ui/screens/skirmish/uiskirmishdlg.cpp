@@ -180,9 +180,9 @@ static void Add_Random_Selectors(std::vector<UISkirmishOption> & sides)
 /// Settles a Random or selector choice into a country, with std::random_device so that the game's own random numbers stay
 /// as they were. An empty pool gives back fallback.
 /// </summary>
-static int Pick_Side(UISkirmishState const & state, int value, int fallback)
+static int Pick_Side(UISkirmishState const & state, int value, int fallback, bool computer = false)
 {
-	return(Mod_Lobby_Pick_House(Side_Pool(state, value), fallback));
+	return(Mod_Lobby_Pick_House(Side_Pool(state, value), fallback, computer));
 }
 
 
@@ -384,7 +384,7 @@ static void Seat_Players(UISkirmishState const & state)
 		// A Random country stays -1 for the game to pick, and a selector is settled here; the list has already kept colors apart.
 		node->Player.House = Slot_Side(state, slot);
 		if (node->Player.House < -1) {
-			node->Player.House = Pick_Side(state, node->Player.House, -1);
+			node->Player.House = Pick_Side(state, node->Player.House, -1, true);
 		}
 		node->Player.Color = slot.Color;
 		node->Player.CustomColor = slot.Custom;
@@ -851,7 +851,9 @@ static void Fill_Slots(UISkirmishState & state)
 
 	// The player's own country and color are the multiplayer preferences, which the network lobby
 	// changes too; the list keeps only a choice of Random for the country.
-	if (state.Slots[0].Side != 0 || !remembered) {
+	// A remembered Random or selector stays; Session.House holds the country it settled on last time.
+	bool const kept_choice = remembered && Index_In_Range(state.Slots[0].Side, state.Sides.size()) && state.Sides[state.Slots[0].Side].Value < 0;
+	if (!kept_choice && (state.Slots[0].Side != 0 || !remembered)) {
 		for (int index = 0; index < (int)state.Sides.size(); index++) {
 			if (state.Sides[index].Value == Session.House) {
 				state.Slots[0].Side = index;

@@ -1,5 +1,5 @@
-; A mod whose options file lists ten colors in [MPColors] (tests/autotest/lobby-colors) gives the lobbies ten colors with those
-; names and swatches, each drawn in the rules scheme nearest the swatch: the log has "lobbycolors count 10" and ten "lobbycolor" lines.
+; A mod whose options file lists eight colors in [MPColors] (tests/autotest/lobby-colors) gives the lobbies eight colors with those
+; names and swatches, each drawn in the rules scheme nearest the swatch: the log has "lobbycolors count 8" and eight "lobbycolor" lines.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/mo-lobby-colors-mod.txt -Mods src-agent54/tests/autotest/lobby-colors -Seconds 90 -Filter "lobbycolor|Exception"
 10 lobbycolors
 20 quit

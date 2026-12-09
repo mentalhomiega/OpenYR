@@ -62,9 +62,10 @@ std::vector<LobbySelectorRowType> Mod_Lobby_Selector_Rows(std::vector<std::strin
 // the selector names, minus any that `barred` marks. Empty for a value that is no selector.
 std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & houses, std::vector<bool> const & barred);
 
-// A country from the pool, weighted by RandomSelectionWeight. It uses std::random_device, so the game's own random numbers stay
+// A country from the pool, weighted by RandomSelectionWeight, or for a computer seat by AIRandomSelectionWeight when the country
+// sets one, as the game's own pick for a computer does. It uses std::random_device, so the game's own random numbers stay
 // as they were. An empty pool gives back fallback.
-int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback);
+int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer = false);
 
 // The seats the session's lobby choice fixes on the map being played, for a network match: not Coop when the choice or
 // the map fixes none.

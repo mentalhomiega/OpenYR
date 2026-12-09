@@ -65,7 +65,8 @@ int Clamped(int index)
 
 // The scheme a mod color is drawn in: the rules' color closest to the swatch. The rules list the multiplayer colors first,
 // each scheme once for the plain palette and once for the lit one, with the game's white flash color among them, so only
-// the first colors, one more than the mod lists, are compared. The result is kept until the schemes change.
+// the first colors, one more than the mod lists, are compared. A color whose game index (the fourth value of its [MPColors]
+// line) names a stock color takes that color's scheme, as the stock table gives it. The result is kept until the schemes change.
 int Mod_Color_Scheme(int index)
 {
 	static std::vector<int> schemes;
@@ -78,6 +79,11 @@ int Mod_Color_Scheme(int index)
 		built_for = ColorSchemes.Count();
 		schemes.assign(colors.size(), -1);
 		for (size_t color = 0; color < colors.size(); color++) {
+			int const given = colors[color].Index;
+			if (given >= 0 && given < (int)sizeof(PLAYER_COLOR_SCHEME_TABLE) - 1) {
+				schemes[color] = PLAYER_COLOR_SCHEME_TABLE[given];
+				continue;
+			}
 			long best = -1;
 			for (int candidate = 1; candidate < ColorSchemes.Count() && candidate < 2 * ((int)colors.size() + 1); candidate += 2) {
 				HSVClass const & hsv = ColorSchemes[candidate]->HSV;
