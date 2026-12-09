@@ -368,6 +368,7 @@ void Test_Zip(void)
 	std::wstring error;
 
 	Write(root / "ok.zip", Make_Zip({{"mod.ini", "[Mod]\nName=x\n"}, {"sub/data.txt", "data"}}));
+	Check(!content::Extract_Zip((root / "ok.zip").wstring(), (root / "stopped").wstring(), 0, error, [](std::uint64_t, std::uint64_t) { return false; }) && error.empty(), "an unpack that is told to stop fails with no error");
 	Check(content::Extract_Zip((root / "ok.zip").wstring(), (root / "out").wstring(), 0, error) && Read(root / "out" / "sub" / "data.txt") == "data", "a zip unpacks with its folders");
 
 	Write(root / "slip.zip", Make_Zip({{"fine.txt", "x"}, {"../evil.txt", "bad"}}));
@@ -464,6 +465,18 @@ void Test_Install(void)
 	};
 	Check(content::Install_Mod(resume, places, resuming, error) == content::ResultType::Done && fs::exists(root / "game" / "Mods" / "Resumed" / "data.bin"), "the next try finishes the mod");
 	Check(first_progress != ~0ull && first_progress > 64 * 1024, "it continued the partial file rather than starting again");
+
+	// A cancel while the download is checked, or unpacked, stops there and installs nothing.
+	fs::remove_all(root / "game" / "Mods");
+	for (wchar_t const * stage_name : {L"Checking", L"Unpacking"}) {
+		bool cancel_now = false;
+		content::InstallOptionsType stopping;
+		stopping.Cancelled = [&cancel_now]() { return cancel_now; };
+		stopping.Progress = [&cancel_now, stage_name](std::wstring const & stage, std::uint64_t, std::uint64_t) { cancel_now = cancel_now || stage == stage_name; };
+		Check(content::Install_Mod(resume, places, stopping, error) == content::ResultType::Cancelled, "a cancel during a later stage is reported");
+		Check(!fs::exists(root / "game" / "Mods" / "Resumed") && !fs::exists(root / "game" / content::DownloadFolder / "Test" / "unpack"), "it installs nothing and leaves nothing unpacked");
+		fs::remove_all(root / "game" / "Mods");
+	}
 
 	// A mod with no download is refused.
 	content::ModType none;

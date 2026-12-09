@@ -518,7 +518,7 @@ bool Download_To_File(std::wstring const & source, std::wstring const & path, Do
 }
 
 
-bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring & error)
+bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring & error, ContinueType const & keep_going)
 {
 	digest.clear();
 
@@ -544,8 +544,18 @@ bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring &
 		error = L"Could not read " + path + L" to check it.";
 	}
 
-	std::vector<UCHAR> buffer(64 * 1024);
+	LARGE_INTEGER file_size{};
+	std::uint64_t hashed = 0;
+	if (ok && keep_going && !GetFileSizeEx(file, &file_size)) {
+		file_size.QuadPart = 0;
+	}
+
+	std::vector<UCHAR> buffer(1 << 20);
 	while (ok) {
+		if (keep_going && !keep_going(hashed, static_cast<std::uint64_t>(file_size.QuadPart))) {
+			ok = false;
+			break;
+		}
 		DWORD read = 0;
 		if (!ReadFile(file, buffer.data(), static_cast<DWORD>(buffer.size()), &read, nullptr)) {
 			ok = false;
@@ -555,6 +565,7 @@ bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring &
 			break;
 		}
 		ok = BCRYPT_SUCCESS(BCryptHashData(hash, buffer.data(), read, 0));
+		hashed += read;
 	}
 
 	std::vector<UCHAR> sum(ok ? hash_size : 0);

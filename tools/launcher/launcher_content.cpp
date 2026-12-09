@@ -630,12 +630,23 @@ bool Remove_All(std::wstring const & path)
 struct ExtractState
 {
 	FILE * Out = nullptr;
+	ContinueType const * KeepGoing = nullptr;
+	std::uint64_t Done = 0;
+	std::uint64_t Total = 0;
+	bool Stopped = false;
 };
 
 
+// Writes one block of a zip entry; a short write makes miniz fail the entry.
 std::size_t Write_Block(void * opaque, mz_uint64, void const * data, std::size_t size)
 {
-	return fwrite(data, 1, size, static_cast<ExtractState *>(opaque)->Out);
+	ExtractState & state = *static_cast<ExtractState *>(opaque);
+	if (state.KeepGoing != nullptr && *state.KeepGoing && !(*state.KeepGoing)(state.Done, state.Total)) {
+		state.Stopped = true;
+		return 0;
+	}
+	state.Done += size;
+	return fwrite(data, 1, size, state.Out);
 }
 
 
@@ -1078,7 +1089,7 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 }
 
 
-bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error)
+bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going)
 {
 	error.clear();
 	if (limit == 0) {
@@ -1098,9 +1109,24 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		return false;
 	}
 
+	std::uint64_t total = 0;
+	for (mz_uint index = 0; keep_going && index < mz_zip_reader_get_num_files(&zip); index++) {
+		mz_zip_archive_file_stat stat{};
+		if (mz_zip_reader_file_stat(&zip, index, &stat)) {
+			total += stat.m_uncomp_size;
+		}
+	}
+
 	bool ok = true;
 	std::uint64_t unpacked = 0;
+	ExtractState state;
+	state.KeepGoing = &keep_going;
+	state.Total = total;
 	for (mz_uint index = 0; ok && index < mz_zip_reader_get_num_files(&zip); index++) {
+		if (keep_going && !keep_going(state.Done, total)) {
+			ok = false;
+			break;
+		}
 		mz_zip_archive_file_stat stat{};
 		if (!mz_zip_reader_file_stat(&zip, index, &stat)) {
 			ok = false;
@@ -1130,7 +1156,6 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		}
 
 		fs::create_directories(target.parent_path(), made);
-		ExtractState state;
 		if (_wfopen_s(&state.Out, target.c_str(), L"wb") != 0 || state.Out == nullptr) {
 			ok = false;
 			error = L"Could not write " + target.wstring() + L".";
@@ -1138,7 +1163,7 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		}
 		bool const wrote = mz_zip_reader_extract_to_callback(&zip, index, Write_Block, &state, 0) != 0;
 		ok = (fclose(state.Out) == 0) && wrote;
-		if (!ok) {
+		if (!ok && !state.Stopped) {
 			error = L"Could not unpack " + relative.wstring() + L".";
 		}
 	}
@@ -1219,8 +1244,18 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 
 	stage_line(L"Checking", 0, 0);
 	std::string digest;
-	if (!Sha256_File(archive, digest, error)) {
-		return ResultType::Failed;
+	// Reports a stage at most once per megabyte, which also lets the window handle a click on Cancel.
+	auto const keep_going = [&cancelled, &stage_line](wchar_t const * stage_name) {
+		return [&cancelled, &stage_line, stage_name, reported = std::uint64_t(0)](std::uint64_t done, std::uint64_t total) mutable {
+			if (done < reported || done - reported >= (1u << 20)) {
+				reported = done;
+				stage_line(stage_name, done, total);
+			}
+			return !cancelled();
+		};
+	};
+	if (!Sha256_File(archive, digest, error, keep_going(L"Checking"))) {
+		return cancelled() ? ResultType::Cancelled : ResultType::Failed;
 	}
 	if (digest != mod.Sha256) {
 		DeleteFileW(archive.c_str());
@@ -1233,9 +1268,13 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 
 	stage_line(L"Unpacking", 0, 0);
 	fs::create_directories(fs::path(unpack), made);
-	if (!Extract_Zip(archive, unpack, mod.UnpackedLimit, error)) {
+	if (!Extract_Zip(archive, unpack, mod.UnpackedLimit, error, keep_going(L"Unpacking"))) {
 		Remove_All(unpack);
-		return ResultType::Failed;
+		return error.empty() && cancelled() ? ResultType::Cancelled : ResultType::Failed;
+	}
+	if (cancelled()) {
+		Remove_All(unpack);
+		return ResultType::Cancelled;
 	}
 
 	// A zip that holds one top folder is taken from inside it.
