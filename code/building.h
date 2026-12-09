@@ -787,6 +787,7 @@ class BuildingClass : public TechnoClass
 
 		void Begin_Anim(BAnimType anim, bool damaged, int delay = 0, bool garrisoned = true);
 		void Begin_Opening_Anims(bool damaged, int delay = 0, bool placed = false);
+		int Opening_Damage_Delay(void) const;
 		void Freeze_Powered_Anims(bool frozen);
 		int Storage_Anim_Level(void) const;
 		void Update_Storage_Anims(void);
