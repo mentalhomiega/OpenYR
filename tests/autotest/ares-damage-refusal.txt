@@ -1,0 +1,17 @@
+; A warhead the object refuses must leave it untouched. An enemy Grizzly (MTNK) is hit by the player's Rhino (HTNK):
+;   FriendlyBlast (AffectsEnemies=no): "hit" says took 0, the Grizzly is not ticked off (tickedoff 0) and does not turn on the Rhino (reaction tarcom -).
+;   DriverTaker (KillDriver, owner Special): the Grizzly is driverless and is not ticked off and does not target the Rhino (tarcom -).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/ares-damage-refusal.txt -Mods src-agent54/tests/autotest/ares-damage-refusal -Seconds 60 -Filter "AUTOTEST   (hit|reaction|tickedoff)|Exception"
+30 command CenterBase
+100 own HTNK 56 36
+101 enemy MTNK 64 36
+102 enemy MTNK 64 44
+110 reaction MTNK
+111 tickedoff MTNK
+150 hit MTNK:FriendlyBlast@HTNK 100
+150 tickedoff MTNK
+170 reaction MTNK
+200 hit MTNK:DriverTaker@HTNK 100
+200 tickedoff MTNK
+220 reaction MTNK
+240 quit

@@ -7669,7 +7669,7 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
 /// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
-bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
+bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
 
@@ -7764,7 +7764,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		HouseClass const * const attacker = source != NULL ? source->House : sourcehouse;
 		if (attacker != NULL && !House->Is_Ally(attacker)) {
 			damage = 0;
-			return(RESULT_NONE);
+			return(true);
 		}
 	}
 
@@ -7836,13 +7836,18 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	if (warhead != NULL && warhead->IsKillDriver && !negative && RTTI == RTTI_UNIT && Strength > 0 && effects_apply
 		&& static_cast<UnitClass *>(this)->Kill_Driver(warhead)) {
 		damage = 0;
-		return(RESULT_NONE);
+		return(true);
 	}
 
 	// A warhead with an EMP.Duration changes the EMP counter of an object whose armor has a nonzero Verses (Ares). A hit that
 	// destroys the object becomes a lethal hit that skips armor.
 	if (warhead != NULL && warhead->EMPDuration != 0 && Strength > 0 && warhead->Versus(TClass->Armor) != 0.0 && !forced
 		&& EMPulseClass::Hit(this, warhead, source)) {
+		// A forced hit skips the immunity, so an immune object takes no lethal hit.
+		if (TClass->IsImmune) {
+			damage = 0;
+			return(true);
+		}
 		damage = TClass->MaxStrength;
 		warhead = Rule->C4Warhead;
 		forced = true;
