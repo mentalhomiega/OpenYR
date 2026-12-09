@@ -10548,7 +10548,8 @@ void HouseClass::AI_Super_Weapons(void)
 		for (int i = 0; i < SuperWeapon.Count(); i++) {
 			SuperClass * super = SuperWeapon[i];
 
-			if (super != NULL && super->Is_Ready()) {
+			// A charge-drain weapon stays ready while it drains; firing it again would switch it off.
+			if (super != NULL && super->Is_Ready() && !super->Is_Drain_Active()) {
 
 				// A weapon that names its own targeting rules (SW.AITargeting), and the Ares behaviors, pick their target by them.
 				if (Super_Weapon_Uses_Chosen_Target(super)) {
