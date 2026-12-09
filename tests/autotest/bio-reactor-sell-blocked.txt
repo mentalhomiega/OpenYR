@@ -1,9 +1,10 @@
-; A Yuri Bio Reactor (YAPOWR at 60,20, foundation 60-61,20-21) holds three soldiers (E1). Power plants are then put on the cells
-; round its top left cell (58,18 and 60,18 above and 58,20 to the left), so no passenger can be set down, and the reactor is sold.
-; gamemd's BuildingClass::Mission_Selling (0x449C30) removes a passenger it cannot place (RegisterDestruction, then delete).
-; Expected: listhouse at 380 shows three E1 in limbo inside the reactor; at 800 the reactor and the three soldiers are gone and
-; "limbo 0" ends the summary. The one E1 that stands by the plants is the sold structure's crew, a new object. Before the fix the
-; three passengers stayed in limbo for the rest of the game.
+; A Yuri Bio Reactor (YAPOWR at 60,20, foundation 60-61,20-21) holds five soldiers (E1). Power plants are then put on the cells
+; round its top left cell (58,18 and 60,18 above and 58,20 to the left), and the reactor is sold.
+; gamemd's BuildingClass::Mission_Selling (0x449C30) sets each passenger down on a foundation cell of the structure, whatever
+; stands round it, and removes one that cannot be set down. The neighbour search of Mission_Unload (0x44D880) found no cell
+; here, so before the fix the passengers stayed in limbo for the rest of the game.
+; Expected: listhouse at 380 shows five E1 in limbo inside the reactor; at 800 the reactor is gone, five E1 stand on the map
+; (and one more, the sold structure's crew, a new object) and "limbo 0" ends the summary.
 ; Run: scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/bio-reactor-sell-blocked.txt -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST *(listhouse|sell)|Exception"
 ; Script lines must be in frame order, because the engine waits at each line until its frame.
 10 command CenterBase
@@ -13,6 +14,8 @@
 40 own E1 57 20
 41 own E1 57 21
 42 own E1 57 22
+43 own E1 56 20
+44 own E1 56 21
 100 enter E1 60 20
 360 own GAPOWR 58 18
 361 own GAPOWR 60 18

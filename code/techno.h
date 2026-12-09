@@ -895,6 +895,7 @@ class TechnoClass :	public RadioClass,
 		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;
 		void Kill_All_In(CargoClass & cargo, TechnoClass * source);
+		void Kill_Passenger(FootClass * foot, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
 		void Gattling_Rate_Up(int frames);
