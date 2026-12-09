@@ -212,7 +212,6 @@ These are missing on purpose for now; no need to report them.
 - **Which build you are on:** the version text at the bottom left of the title menu reads like `Beta 35.2 (a1b2c3d, x64)`: the build, the commit it was made from and `x64`. A build that is not a numbered beta reads `Dev build after Beta <m>` or `Nightly <n> after Beta <m>`, where Beta <m> is the newest beta it contains. Tell us this text when you report a problem.
 - **The modern in-game interface** is a preview: its layout may still change. Tell us what you like and what gets in the way.
 - **Soldiers walking in place:** a soldier sometimes plays its walk animation without moving, which can also stop it deploying. We are working on it; a replay or the map and what you did just before helps.
-- **Magenta flash in Gedo Edition's Fallen Ashes** when the zoom-in cutscene ends. Not fixed yet.
 - **A piece of cliff can vanish for a moment** and then draw again. We have not reproduced it yet; a screenshot with the map name helps.
 
 ## Reporting a problem
