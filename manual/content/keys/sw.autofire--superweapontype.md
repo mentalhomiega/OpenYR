@@ -8,7 +8,7 @@ when_omitted:
   value: "no"
 ---
 
-A house a person controls checks twice a second. A computer house checks in its superweapon pass. With [`SW.ManualFire=no`](/keys/sw.manualfire/) as well, clicking the cameo does nothing.
+A house a person controls fires the weapon on the frame it becomes ready. A computer house fires it in its superweapon pass. With [`SW.ManualFire=no`](/keys/sw.manualfire/) as well, clicking the cameo does nothing.
 
 ```ini title="rulesmd.ini"
 [MySpecial] ; example SuperWeaponType

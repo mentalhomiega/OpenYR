@@ -36,6 +36,8 @@ Naming a structure also has these effects:
 - A computer house's vehicle whose structure is [`TickTank=yes`](/keys/ticktank/) can deploy to fire at its target, as that key explains.
 - A team member counts as slow for [`GuardSlower=yes`](/keys/guardslower/). This also applies to infantry and aircraft types that name a structure.
 
+A vehicle with [`Deployer=yes`](/keys/deployer/) as well still deploys into the structure; it does not fire an area weapon instead.
+
 Only vehicles deploy. On an aircraft or infantry type the key's only effect is the `GuardSlower=yes` rule above, and on a structure type it has none.
 
 A name that matches no registered BuildingType registers a new, unconfigured structure under that name. The values `none` and `<none>` name no structure, and a rules file that writes one clears a value an earlier file set.
