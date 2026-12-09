@@ -989,6 +989,7 @@ restart:
 	**	[Re]set any globals that need it, in preparation for a new scenario
 	*/
 	GameActive = true;
+	Load_Forget_Unplayable();
 	PlayerPtr = NULL;
 	DoList.clear();
 	OutList.clear();

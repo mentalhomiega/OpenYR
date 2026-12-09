@@ -170,6 +170,13 @@ void SwizzleManagerClass::Here_I_Am(SwizzleIDType id, void * pointer)
 /// <returns>bool; Was every request answered?</returns>
 bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 {
+	if (FailNextResolve) {
+		FailNextResolve = false;
+		problem = "a pointer was forced to have no owner";
+		Discard();
+		return(false);
+	}
+
 	if (RequestTable.empty()) {
 		Discard();
 		return(true);

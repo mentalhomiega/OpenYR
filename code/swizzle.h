@@ -86,6 +86,9 @@ class SwizzleManagerClass
 		bool Try_Resolve(std::string & problem);
 		void Discard(void);
 
+		// For tests: the next Try_Resolve fails as if a pointer had no owner.
+		void Fail_Next_Resolve(void) {FailNextResolve = true;}
+
 		/*
 		 * The tables' extent at some point of a load, so that a record which fails after
 		 * it can take back what it registered before its object is destroyed.
@@ -98,6 +101,8 @@ class SwizzleManagerClass
 		void Abandon(MarkType const & mark);
 
 	private:
+		bool FailNextResolve = false;
+
 		/*
 		 * These are the pointers read back from the save file that still hold a swizzle ID
 		 * instead of a real address. They stay in the order the file presented them, so a
