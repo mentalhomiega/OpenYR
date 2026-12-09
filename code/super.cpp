@@ -1702,7 +1702,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 		case SUPER_CHEM_MISSILE:
 			if (IsReady) {
 				// A one-time weapon, and a MultiMissile with Nuke.SiloLaunch=no, flies in from the map edge rather than from a silo.
-				if ((IsOneTime && IsPresent) || (Class->Type == SUPER_MULTI_MISSILE && !Class->Keys.NukeSiloLaunch)) {
+				if ((IsOneTime && IsPresent) || IsDeferredSkyDrop || (Class->Type == SUPER_MULTI_MISSILE && !Class->Keys.NukeSiloLaunch)) {
 					/*
 					 * A one-time missile needs no silo. Its NukePayload shell appears 20000 leptons
 					 * above the target and falls straight down at 100 leptons a frame, under the

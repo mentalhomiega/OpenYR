@@ -502,6 +502,7 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 		shot.FramesLeft = deferment;
 		shot.CellX = cell.X;
 		shot.CellY = cell.Y;
+		shot.SkyDrop = IsOneTime && IsPresent;
 		Pending.push_back(shot);
 		if (player) {
 			Map.IsTargettingMode = SUPER_NONE;
@@ -561,11 +562,14 @@ void SuperClass::Update_Deferred(void)
 			continue;
 		}
 		Cell const cell(shot.CellX, shot.CellY);
+		bool const sky_drop = shot.SkyDrop;
 		Pending.erase(Pending.begin() + index);
 		if (House != NULL && Class != NULL) {
 			bool const was_ready = IsReady;
 			IsReady = true;
+			IsDeferredSkyDrop = sky_drop;
 			Place(cell, false);
+			IsDeferredSkyDrop = false;
 			IsReady = was_ready;
 		}
 	}
@@ -577,6 +581,7 @@ void SuperClass::PendingShot::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FramesLeft);
 	stream.Serialize(CellX);
 	stream.Serialize(CellY);
+	stream.Serialize(SkyDrop);
 }
 
 

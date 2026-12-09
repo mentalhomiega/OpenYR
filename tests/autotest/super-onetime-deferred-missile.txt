@@ -1,0 +1,15 @@
+; A one-time missile with SW.Deferment still falls from the sky when its deferment ends. The mod in tests/autotest/super-onetime-virtual-mod/
+; defines TestMissile (MultiMissile, SW.Deferment=30, Nuke.SiloLaunch=no). Trigger action 33 hands the player one shot of it. The player has no silo.
+; Expected: "SUPER TestMissile fired" at frame 110, "explode frame 294 GiantNukeDown" at the barracks, and no "where GAPILE" line at frame 500
+; because the barracks is gone (strength 500 at frames 100 and 150). Before the fix the deferred shot searched for a silo, found none and the barracks stood untouched.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/super-onetime-deferred-missile.txt -Mods src-agent53/tests/autotest/super-onetime-virtual-mod -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST explode|SUPER Test|Exception"
+30 command CenterBase
+40 own GAPOWR 56 40
+50 enemy GAPILE 66 44
+60 reveal
+90 trigaction 33 13 0
+100 where GAPILE
+110 fire TestMissile 66 44
+150 where GAPILE
+500 where GAPILE
+520 quit

@@ -178,10 +178,15 @@ class SuperClass : public AbstractClass
 			int FramesLeft = 0;
 			int CellX = 0;
 			int CellY = 0;
+			// The one-time missile falls from the sky rather than leaving a silo.
+			bool SkyDrop = false;
 		};
 
 	private:
 		std::vector<PendingShot> Pending;
+
+		// Set while a deferred shot of a one-time missile runs, after the weapon itself has been spent.
+		bool IsDeferredSkyDrop = false;
 
 		// How many times the house has fired this weapon (SW.Shots), and whether it was ever enabled (SW.InitialReady).
 		int ShotsFired = 0;
