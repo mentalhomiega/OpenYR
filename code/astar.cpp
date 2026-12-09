@@ -564,7 +564,9 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 					RegularBridgeVisited[node_index] = UniqueID;
 					RegularBridgeMovementCosts[node_index] = new_node.MovementCost;
 				}
-				if (subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
+				// gamemd reads the entry past the corridor, which holds an earlier search's value.
+				bool const next_is_known = !IsWorker || HierNodeIndex + 1 < HierSubzonePathCount[SUBZONE_FINE];
+				if (next_is_known && subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
 					HierNodeIndex++;
 					HierLastNodeCell = neighbor_cell->CellID;
 				}
@@ -761,6 +763,7 @@ AStarClass::AStarClass(void) :
 	PredictedPath(MAP_CELL_TOTAL + 1, 0),
 	PredictedPathCount(0),
 	IsQuiet(false),
+	IsWorker(false),
 	FailCache(new PathFailCache(MAP_CELL_TOTAL)),
 	Recorder(NULL),
 	IsFailCacheEnabled(true),

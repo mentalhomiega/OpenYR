@@ -257,6 +257,7 @@ void Start_Threads(void)
 	for (int index = 0; index < ThreadCount; index++) {
 		Workers.push_back(std::make_unique<Worker>());
 		Workers.back()->Finder.Set_Quiet(true);
+		Workers.back()->Finder.Set_Worker(true);
 	}
 	// The main thread searches as the first worker. A new thread counts the batches of earlier matches as seen,
 	// or it would search at once, before its pathfinder is set up and while the main thread fills the requests.
@@ -308,6 +309,7 @@ void Check_Batch(void)
 	if (Checker == nullptr) {
 		Checker = std::make_unique<Worker>();
 		Checker->Finder.Set_Quiet(true);
+		Checker->Finder.Set_Worker(true);
 	}
 	Checker->Finder.Follow(Search);
 	for (Request const & request : Requests) {
