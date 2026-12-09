@@ -196,7 +196,11 @@ void Test_Shield_Numbers(void)
 	timer.Stop();
 	Check(!timer.Has_Started(), "a stopped timer has not started");
 	timer.Resume(400);
-	Check(timer.Completed(400), "a stopped timer that resumes completes at once");
+	Check(!timer.Is_Ticking() && !timer.Completed(400), "a stopped timer stays stopped when resumed");
+	timer.Start(500, 10);
+	timer.Pause(510);
+	timer.Resume(600);
+	Check(timer.Completed(600), "a timer paused with no time left completes when resumed");
 }
 
 
