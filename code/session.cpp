@@ -1309,7 +1309,8 @@ void SessionClass::Read_Scenario_Descriptions(void)
 				LooseMapInfo const & info = Loose_Map_Info(file_name);
 				if (info.IsMultiplayer) {
 					DebugString("Loose map %s: %s\n", file_name.c_str(), info.Name.c_str());
-					Scenarios.Add(new MultiMission(file_name.c_str(), info.Name.c_str(), "No Digest", info.IsOfficial, false));
+					// An empty digest makes a guest match the map on its name and size; a digest no file holds never would.
+					Scenarios.Add(new MultiMission(file_name.c_str(), info.Name.c_str(), "", info.IsOfficial, false));
 					loose_maps.insert(file_name);
 				}
 				continue;
