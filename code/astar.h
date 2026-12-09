@@ -75,6 +75,10 @@ class AStarClass
 		// A quiet pathfinder writes no log lines from a search.
 		void Set_Quiet(bool quiet) { IsQuiet = quiet; }
 
+		// A worker pathfinder serves requests in an order that depends on thread timing, so its
+		// regular search must not read corridor entries left by an earlier search.
+		void Set_Worker(bool worker) { IsWorker = worker; }
+
 		// True while a failed search is being recorded for the failure cache. MapClass::Build_Reachable_Subzones
 		// tells the record of the cells it tests and the verdicts it gets.
 		bool Is_Recording(void) const { return(Recorder != NULL); }
@@ -432,6 +436,7 @@ class AStarClass
 		int PredictedPathCount;
 
 		bool IsQuiet;
+		bool IsWorker;
 
 		/* -----------------------------------------------------------------------------------
 		 * Remembered failures (pathfail.h). Only the main pathfinder keeps them.
