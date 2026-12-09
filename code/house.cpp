@@ -2078,8 +2078,8 @@ void HouseClass::Super_Weapon_Handler(void)
 
 		super->Update_Deferred();
 
-		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it, checked twice a second.
-		if (super->Is_Ready() && super->Class->Keys.AutoFire && Is_Human_Player() && (Frame + HeapID) % (TICKS_PER_SECOND / 2) == 0) {
+		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it, on the frame it becomes ready.
+		if (super->Is_Ready() && super->Class->Keys.AutoFire && Is_Human_Player()) {
 			Cell chosen = CELL_NONE;
 			if (Pick_Super_Target(super, chosen)) {
 				Place_Special_Blast(special, chosen);
