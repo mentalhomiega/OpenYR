@@ -1,11 +1,13 @@
 ; Money.DrainAmount and Money.DrainDelay (Ares) on charge-drain weapons, defined by the mod in
-; tests/autotest/ares-money-drain/. Each weapon is active for 180 frames (RechargeTime 90 frames, ratio 2) and pays every 30
-; frames counted from its activation, not from the global frame. This matches real Mental Omega runs: a payment the house
+; tests/autotest/ares-money-drain/. Each weapon is active for 180 frames (RechargeTime 90 frames, ratio 2). Payments are
+; counted back from the end of the active time: every delay frames of remaining time, none at the start or the end (so the
+; first comes active-time mod delay frames after the start). This matches real Mental Omega runs. A payment the house
 ; cannot afford is skipped and ends the weapon at once, its charge starting again from empty.
 ; Expected:
-;  - "fire TestPay" at frame 640: no payment by frame 665, the first at 670 (640 + 30; the global frame 660 pays nothing),
-;    money 9900 at 675, then every 30 frames down to 9400 by frame 840 (six payments over the 180 active frames).
-;  - "fire TestEarn": the same with +50 each.
+;  - "fire TestPay" (delay 30) at frame 640: no payment by frame 665, the first at 670 (the global frame 660 pays nothing),
+;    money 9900 at 675, then every 30 frames: five payments, 9500 by frame 840 (none at the end of the active time).
+;  - "fire TestEarn" (+50, delay 40, a phase test): the first payment 20 frames after the fire (180 mod 40), money 9550 at
+;    frame 1035, none by 1025; then every 40 frames: 9600 at 1075, four payments in all, 9700 at 1155 and 1220.
 ;  - "fire TestBroke" (needs 1000000): at its first payment, 30 frames after the fire, one "cannot pay its drain of
 ;    -1000000" line, the money unchanged, and the weapon charging from empty (ready again by frame 1500).
 ;  - "fire TestExact" with 200 credits: two payments (100, then exactly the last 100: money 0), the third at +90 cannot be
@@ -25,7 +27,11 @@
 840 houses
 1000 houses
 1010 fire TestEarn 0 0
-1100 houses
+1025 houses
+1035 houses
+1065 houses
+1075 houses
+1155 houses
 1220 houses
 1300 fire TestBroke 0 0
 1305 houses

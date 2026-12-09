@@ -491,7 +491,6 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 					return(false);
 				}
 				ChargeDrainState = FIRESTORM_ON;
-				DrainStartFrame = Frame;
 				ChargeDrainsExist = true;
 				Control = (Get_Recharge_Time() - Control.Value()) * Drain_Ratio();
 				Begin_Launch(cell, player);
@@ -1807,15 +1806,17 @@ void SuperClass::Stop_Drain_Active(bool player)
 
 
 /// <summary>
-/// The Ares Money.DrainAmount payment: a charge-drain weapon pays its owner the amount (takes it, when negative) one
-/// Money.DrainDelay after it is switched on and every delay after that. A house that cannot afford a payment pays nothing and
-/// the weapon ends at once, with its charge starting again from empty, as in the real game.
+/// The Ares Money.DrainAmount payment: a charge-drain weapon pays its owner the amount (takes it, when negative) every
+/// Money.DrainDelay frames of its remaining active time, so the payments are counted back from the end of the active
+/// period: none at the start or at the end, and the first comes (active time mod delay) frames after the start. A house
+/// that cannot afford a payment pays nothing and the weapon ends at once, with its charge starting again from empty.
+/// Both match real Mental Omega runs.
 /// </summary>
 void SuperClass::Pay_Money_Drain(bool player)
 {
 	SuperWeaponKeys const & keys = Class->Keys;
-	int elapsed = Frame - DrainStartFrame;
-	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || elapsed <= 0 || elapsed % keys.MoneyDrainDelay != 0) {
+	int left = Control.Value();
+	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || left <= 0 || left % keys.MoneyDrainDelay != 0) {
 		return;
 	}
 	if (!SuperRules::Can_Afford(House->Available_Money(), keys.MoneyDrainAmount)) {
@@ -1957,7 +1958,6 @@ void SuperClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WasEnabled);
 	stream.Serialize(IsVirtualCharging);
 	stream.Serialize(ReadyFrame);
-	stream.Serialize(DrainStartFrame);
 }
 
 
