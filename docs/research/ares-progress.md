@@ -32,6 +32,8 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 
 `Foundation.*`, `FoundationOutline.*`, `UC.*`, `EVA.Detected` and the `Missile.*` flight keys were already read; the scanner missed the `Missile.*` keys because the source builds their names from a `"Missile."` prefix, which it now follows.
 
+Map data that Mental Omega uses and the engine does not run (static count of 946 maps and `AIMO.INI`, 2026-12-09): trigger event 88 (All KeepAlive Buildings Destroyed) is used 43 times in 12 co-op maps such as `coop_abalance.map` and never fires; team script action 67 (Take Vehicles) is used once, in `AIMO.INI` team `FOEST019-G`, and the team stays on that line. Events 63-65, 67-70, 74, 76, 78-80 and 87, and script actions 65 and 66, are not used by Mental Omega.
+
 ## Parts of done features still missing
 
 - Prism forwarding: `PrismForwarding.Intensity` is read from the firing tower for every beam of its network, and each beam's gain counts the longest chain behind the tower that draws it. In the 2026-11-29 runs `Intensity=3` made the beam of a long chain visibly thicker than a one-tower beam, as the page says; the default was not compared and the thickness was not measured.
