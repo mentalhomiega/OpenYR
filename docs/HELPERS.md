@@ -102,6 +102,7 @@ needs them.
 |---|---|---|
 | `Monotonic_Milliseconds()` | `monotonic.h` | Steady clock in milliseconds. Only differences mean anything. Not sync-safe. |
 | `Monotonic_Elapsed_Milliseconds(begin)` | `monotonic.h` | Milliseconds since a `steady_clock` reading. |
+| `Frame_Sample_Due(frame, last_frame, interval)` | `framesample.h` | Whether a reading taken every `interval` frames is due. A frame before the last reading (new game, loaded save) counts as due. |
 | `Monotonic_Nanoseconds()` | `monotonic.h` | The steady clock in nanoseconds, for waits finer than a millisecond. |
 | `Fine_Wait_Until(deadline)` | `framewait.h` | Waits until `Monotonic_Nanoseconds()` reaches `deadline`: a coarse sleep, then a short spin. |
 | `NetTiming::FrameDeadline`, `FramePeriod` | `nettiming.h` | Frame end times that add an exact period each frame, so a rate that does not divide a second does not drift. A frame more than 2 ms late restarts the schedule, so a slow frame is never made up. |
