@@ -411,6 +411,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `price <TypeID>` | writes what the player pays for the type |
 | `types <prefix>` | writes every structure type whose ID starts with the prefix |
 | `schemes` | writes the color schemes and the scheme each house draws with |
+| `lobbycolors` | writes the number of colors the lobbies offer, then for each its name, swatch and the color scheme (list position and name) a player who picks it is drawn in |
 | `seq <TypeID>` | writes an infantry type's art sequences |
 | `plan` | writes each computer house's base plan |
 | `aisummary` | writes one line per computer house: whether it is defeated, its structures, power and drain, harvesters, other vehicles, soldiers and aircraft (`army`), the objects it has destroyed and lost, the structure it is building and the first base node it has not built |

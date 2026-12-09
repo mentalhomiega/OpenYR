@@ -2770,6 +2770,46 @@ static void Ally_Players_By_Kind(bool humans, bool computers)
 }
 
 
+/// <summary>
+/// Puts the computer players a co-op map seats as the people's allies on the people's team, with each other, and, when the
+/// mod keeps the enemies together, the other computer players on one team.
+/// </summary>
+static void Ally_Computer_Seats(LobbyLayoutType const & layout)
+{
+	if (layout.Allies.empty()) {
+		return;
+	}
+	std::vector<HouseClass *> allies;
+	std::vector<HouseClass *> enemies;
+	for (int seat = 0; seat < Session.Computers.Count(); seat++) {
+		NodeNameType const * node = Session.Computers[seat];
+		if (node->Player.IsObserver || node->Player.ID < 0 || node->Player.ID >= Houses.Count()) {
+			continue;
+		}
+		(seat < (int)layout.Allies.size() ? allies : enemies).push_back(Houses[node->Player.ID]);
+	}
+	auto const join = [](HouseClass * first, HouseClass * second) {
+		first->Make_Ally(second);
+		second->Make_Ally(first);
+	};
+	for (std::size_t first = 0; first < allies.size(); first++) {
+		for (int person = 0; person < Houses.Count(); person++) {
+			if (Houses[person]->Is_Human_Player() && !Houses[person]->IsObserver) {
+				join(allies[first], Houses[person]);
+			}
+		}
+		for (std::size_t second = first + 1; second < allies.size(); second++) {
+			join(allies[first], allies[second]);
+		}
+	}
+	for (std::size_t first = 0; layout.EnemiesAllied && first < enemies.size(); first++) {
+		for (std::size_t second = first + 1; second < enemies.size(); second++) {
+			join(enemies[first], enemies[second]);
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * Assign_Houses -- Assigns multiplayer houses to various players                              *
  *                                                                                             *
@@ -3010,7 +3050,8 @@ void Assign_Houses(void)
 	// the mod says each plays alone.
 	LobbyLayoutType const layout = Mod_Lobby_Session_Layout();
 	if (layout.Coop) {
-		Ally_Players_By_Kind(true, layout.EnemiesAllied);
+		Ally_Players_By_Kind(true, layout.EnemiesAllied && layout.Allies.empty());
+		Ally_Computer_Seats(layout);
 		Scen->TeamsPresent = true;
 	}
 

@@ -134,6 +134,11 @@ struct UINetLobbyState
 	int Side = 0;
 	/// The tip of the box that holds the chosen country.
 	std::string SideTip;
+	/// Set by the services: the place of the first random selector in Sides, which holds only selectors from there on, and the
+	/// selector the player picked with the country it settled on (PickedSelector is 0 for none).
+	int FirstSelector = 0;
+	int PickedSelector = 0;
+	int PickedHouse = -1;
 	std::vector<UINetOption> Colors;
 	int Color = 0;
 	/// Whether the lobby lets each player choose a team and a start; the LAN lobby does not.
@@ -208,6 +213,9 @@ class UINetLobbyServiceClass
 		virtual void Select_Game(int index) = 0;
 		virtual void Say(char const * text) = 0;
 		virtual void Set_Side(int index) = 0;
+		/// The row of the country that choosing this row of State.Sides gives: the row itself for a country, a country picked at
+		/// random for a selector, or -1 when none can be had.
+		virtual int Resolve_Side(UINetLobbyState &, int row) { return(row); }
 		virtual void Set_Color(int index, unsigned int custom) = 0;
 		virtual void Set_Team(int) {}
 		virtual void Set_Start(int) {}
@@ -256,6 +264,10 @@ std::unique_ptr<UIViewClass> UI_Net_Setup_View(UINetLobbyPresenterClass & presen
 bool UI_Net_Apply_Switch(UINetSwitch which, bool on);
 bool UI_Net_Apply_Slider(UINetSlider which, int value);
 void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min);
+// Appends the mod's random selectors to State.Sides, showing the picked one while the player's country is the one it settled
+// on, and settles a choice of a selector row into a country row (the services' Resolve_Side).
+void UI_Net_Add_Selectors(UINetLobbyState & state);
+int UI_Net_Resolve_Side(UINetLobbyState & state, int row);
 
 // A declared lobby row's key is this followed by the declared option's name.
 inline constexpr char UI_NET_LOBBY_KEY[] = "LobbyOption";

@@ -122,9 +122,8 @@ static int Slot_Side(UISkirmishState const & state, UISkirmishSlot const & slot)
 }
 
 
-// The values of the country list: -1 is Random, a value below it names one of the mod's random selectors (-2 the first), and
-// a country is its house number.
-static constexpr int FIRST_SELECTOR_VALUE = -2;
+// The values of the country list: -1 is Random, a value below it names one of the mod's random selectors
+// (LOBBY_FIRST_SELECTOR_VALUE the first), and a country is its house number.
 
 
 /// <summary>
@@ -133,29 +132,23 @@ static constexpr int FIRST_SELECTOR_VALUE = -2;
 /// </summary>
 static std::vector<int> Side_Pool(UISkirmishState const & state, int value)
 {
-	std::vector<UISkirmishOption const *> countries;
+	// A selector counts the countries from the list's first, the ones a co-op map bars included.
+	std::vector<int> houses;
+	std::vector<bool> barred;
 	for (UISkirmishOption const & option : state.Sides) {
 		if (option.Value >= 0) {
-			countries.push_back(&option);
+			houses.push_back(option.Value);
+			barred.push_back(option.Disabled);
 		}
 	}
-
-	// A selector counts the countries from the list's first, the ones a co-op map bars included.
-	std::vector<int> places;
-	std::vector<LobbySelectorType> const & selectors = Mod_Lobby().Selectors;
-	int const selector = FIRST_SELECTOR_VALUE - value;
-	if (value >= -1) {
-		for (int place = 0; place < (int)countries.size(); place++) {
-			places.push_back(place);
-		}
-	} else if (selector < (int)selectors.size()) {
-		places = selectors[selector].Sides;
+	if (value < -1) {
+		return(Mod_Lobby_Selector_Pool(value, houses, barred));
 	}
 
 	std::vector<int> pool;
-	for (int place : places) {
-		if (Index_In_Range(place, countries.size()) && !countries[place]->Disabled) {
-			pool.push_back(countries[place]->Value);
+	for (std::size_t place = 0; place < houses.size(); place++) {
+		if (!barred[place]) {
+			pool.push_back(houses[place]);
 		}
 	}
 	return(pool);
@@ -173,21 +166,12 @@ static void Add_Random_Selectors(std::vector<UISkirmishOption> & sides)
 			names.push_back(option.Label);
 		}
 	}
-	std::vector<LobbySelectorType> const & selectors = Mod_Lobby().Selectors;
-	for (std::size_t index = 0; index < selectors.size(); index++) {
-		std::string members;
-		for (int place : selectors[index].Sides) {
-			if (Index_In_Range(place, names.size())) {
-				members += (members.empty() ? "" : ", ") + names[place];
-			}
-		}
-		if (!members.empty()) {
-			UISkirmishOption option;
-			option.Label = selectors[index].Name;
-			option.Value = FIRST_SELECTOR_VALUE - (int)index;
-			option.Tip = "One of these countries, picked at random: " + members + ".";
-			sides.push_back(option);
-		}
+	for (LobbySelectorRowType const & row : Mod_Lobby_Selector_Rows(names)) {
+		UISkirmishOption option;
+		option.Label = row.Label;
+		option.Value = row.Value;
+		option.Tip = row.Tip;
+		sides.push_back(option);
 	}
 }
 
@@ -196,20 +180,9 @@ static void Add_Random_Selectors(std::vector<UISkirmishOption> & sides)
 /// Settles a Random or selector choice into a country, with std::random_device so that the game's own random numbers stay
 /// as they were. An empty pool gives back fallback.
 /// </summary>
-static int Pick_Side(UISkirmishState const & state, int value, int fallback)
+static int Pick_Side(UISkirmishState const & state, int value, int fallback, bool computer = false)
 {
-	std::vector<int> const pool = Side_Pool(state, value);
-	if (pool.empty()) {
-		return(fallback);
-	}
-	std::vector<int> weights;
-	for (int house : pool) {
-		// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
-		weights.push_back(house < HouseTypes.Count() ? HouseTypes[house]->RandomSelectionWeight : 1);
-	}
-	std::random_device source;
-	int const total = ObjectKeyRules::Weight_Total(weights);
-	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : pool[source() % pool.size()]);
+	return(Mod_Lobby_Pick_House(Side_Pool(state, value), fallback, computer));
 }
 
 
@@ -411,7 +384,7 @@ static void Seat_Players(UISkirmishState const & state)
 		// A Random country stays -1 for the game to pick, and a selector is settled here; the list has already kept colors apart.
 		node->Player.House = Slot_Side(state, slot);
 		if (node->Player.House < -1) {
-			node->Player.House = Pick_Side(state, node->Player.House, -1);
+			node->Player.House = Pick_Side(state, node->Player.House, -1, true);
 		}
 		node->Player.Color = slot.Color;
 		node->Player.CustomColor = slot.Custom;
@@ -570,6 +543,7 @@ static void Seat_Co_Op_Person(UISkirmishState & state, LobbyLayoutType const & l
 static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & layout)
 {
 	Seat_Co_Op_Person(state, layout);
+	std::vector<LobbyEnemyType> const seats = layout.Computers();
 
 	for (int row = 1; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		UISkirmishSlot slot;
@@ -578,14 +552,15 @@ static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & lay
 		slot.Note = "Closed by the map";
 		slot.Color = row;
 
-		if (row - 1 < (int)layout.Enemies.size()) {
-			LobbyEnemyType const & enemy = layout.Enemies[row - 1];
+		if (row - 1 < (int)seats.size()) {
+			LobbyEnemyType const & enemy = seats[row - 1];
 			slot.Kind = Seat_Kind(layout.Difficulty);
 			slot.Side = std::max(0, UI_Skirmish_Option_Index(state.Sides, enemy.Side));
 			slot.Color = enemy.Color;
 			slot.Start = std::max(0, UI_Skirmish_Option_Index(state.Starts, enemy.Start + 1));
-			slot.Team = layout.EnemiesAllied ? 2 : 0;
-			slot.Note = "Set by the map";
+			bool const ally = row - 1 < (int)layout.Allies.size();
+			slot.Team = ally ? 1 : (layout.EnemiesAllied ? 2 : 0);
+			slot.Note = ally ? "Set by the map, on your team" : "Set by the map";
 		}
 		state.Slots[row] = slot;
 	}
@@ -876,7 +851,9 @@ static void Fill_Slots(UISkirmishState & state)
 
 	// The player's own country and color are the multiplayer preferences, which the network lobby
 	// changes too; the list keeps only a choice of Random for the country.
-	if (state.Slots[0].Side != 0 || !remembered) {
+	// A remembered Random or selector stays; Session.House holds the country it settled on last time.
+	bool const kept_choice = remembered && Index_In_Range(state.Slots[0].Side, state.Sides.size()) && state.Sides[state.Slots[0].Side].Value < 0;
+	if (!kept_choice && (state.Slots[0].Side != 0 || !remembered)) {
 		for (int index = 0; index < (int)state.Sides.size(); index++) {
 			if (state.Sides[index].Value == Session.House) {
 				state.Slots[0].Side = index;

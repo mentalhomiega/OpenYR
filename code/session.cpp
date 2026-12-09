@@ -1539,11 +1539,8 @@ void SessionClass::Trap_Object(void)
 /// <returns>Returns with the color scheme to draw that player with.</returns>
 int SessionClass::Color_Index_To_Scheme(int id)
 {
-	/*
-	 * Yuri's Revenge's table. The list holds each scheme twice and the odd entry of each pair
-	 * is the lighting-aware one. Color -2 takes the ninth entry.
-	 */
-	static char const _table[] = { 3, 11, 21, 29, 13, 25, 17, 15, 5 };
+	// Color -2 takes the table's ninth entry.
+	static char const (&_table)[sizeof(PLAYER_COLOR_SCHEME_TABLE)] = PLAYER_COLOR_SCHEME_TABLE;
 
 	if (id == -2) {
 		int const observer = Lobby_Observer_Scheme();

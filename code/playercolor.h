@@ -32,6 +32,12 @@
 #define PLAYER_COLOR_SEATS		8
 
 /*
+ * Yuri's Revenge's multiplayer color table: the scheme each stock color index is drawn in. The scheme list holds each scheme
+ * twice and the odd entry of each pair is the lighting-aware one. The ninth entry is the observer's.
+ */
+inline constexpr char PLAYER_COLOR_SCHEME_TABLE[] = {3, 11, 21, 29, 13, 25, 17, 15, 5};
+
+/*
  * The most lobby colors a UI file's [Colors] section can list.
  */
 #define PLAYER_COLOR_LISTED_MAX		16

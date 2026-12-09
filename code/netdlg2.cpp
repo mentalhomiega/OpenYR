@@ -569,7 +569,7 @@ bool Net2Can_Start(void)
 	}
 
 	bool ok = true;
-	if (Session.Players.Count() == 1) {
+	if (Session.Players.Count() == 1 && Session.Options.AIPlayers == 0) {
 		PMessagePrintf(-1, Fetch_String(TXT_ONLY_ONE));
 		ok = false;
 	} else {
@@ -583,7 +583,7 @@ bool Net2Can_Start(void)
 	}
 
 	int waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-	if (waypoints < Session.Players.Count()) {
+	if (waypoints < Session.Players.Count() + Session.Options.AIPlayers) {
 		PMessagePrintf(-1, Fetch_String(TXT_SCENARIO_TOO_SMALL));
 		ok = false;
 	}
