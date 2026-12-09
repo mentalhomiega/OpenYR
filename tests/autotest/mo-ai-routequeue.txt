@@ -1,0 +1,6 @@
+; Four Mental Omega computer houses fight on Alert Status Red until frame 15000. A unit that had a route queue emptied while it moved on to the next route point crashed the game at frame 14650 (FootClass::Approach_Target read the queue after the destination change had emptied it). The run ends at frame 15005 with no exception. Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent55 -Script tests/autotest/mo-ai-routequeue.txt -SpawnIni tests/autotest/mo-ai-routequeue.ini -Mods MentalOmega -Map alertstatusred.map -AICountries 1,4,7,10 -AIPlayers 4 -Width 1024 -Height 768 -Seconds 600 -Uncapped -Filter "AUTOTEST +(frame|census|quit)|Exception"
+10 log mo ai route queue start
+14000 census
+15000 census
+15005 quit

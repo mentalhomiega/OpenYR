@@ -3391,6 +3391,9 @@ bool HouseClass::Place_Special_Blast(SuperWeaponType id, Cell const & cell)
 		return(true);
 	}
 
+	if (TeamClass::TraceScripts) {
+		DebugString("TEAMTRACE frame %d house %s super %s fired at cell %d,%d\n", Frame, Class->Name(), SuperWeapon[id]->Class->Name(), (int)cell.X, (int)cell.Y);
+	}
 	SuperWeapon[id]->Discharged(this == PlayerPtr, cell);
 
 	// Every computer house gets to react to a strike, as HouseClass::Fire_SW (0x4FAE50) lets it.

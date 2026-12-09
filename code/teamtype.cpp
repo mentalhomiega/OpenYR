@@ -429,6 +429,10 @@ SUGGESTED_TEAM_LIST TeamTypeClass::Suggested_New_Team(HouseClass * house, bool)
 				}
 			}
 			AITriggerTypeClass *trig = trigdist.Sample();
+			if (TeamClass::TraceScripts && trig != NULL) {
+				DebugString("TEAMTRACE frame %d house %s trigger %s chosen from %d, teams %s %s\n", Frame, house->Class->Name(), trig->Name(), trigdist.Count(),
+					trig->Get_First_TeamType() != NULL ? trig->Get_First_TeamType()->Name() : "-", trig->Get_Second_TeamType() != NULL ? trig->Get_Second_TeamType()->Name() : "-");
+			}
 			if (trig != NULL) {
 				if (trig->Get_First_TeamType() != NULL) {
 					best.Add(trig->Get_First_TeamType());
