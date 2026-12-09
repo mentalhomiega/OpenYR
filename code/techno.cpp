@@ -7764,7 +7764,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		HouseClass const * const attacker = source != NULL ? source->House : sourcehouse;
 		if (attacker != NULL && !House->Is_Ally(attacker)) {
 			damage = 0;
-			return(RESULT_NONE);
+			return(true);
 		}
 	}
 
@@ -7836,7 +7836,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	if (warhead != NULL && warhead->IsKillDriver && !negative && RTTI == RTTI_UNIT && Strength > 0 && effects_apply
 		&& static_cast<UnitClass *>(this)->Kill_Driver(warhead)) {
 		damage = 0;
-		return(RESULT_NONE);
+		return(true);
 	}
 
 	// A warhead with an EMP.Duration changes the EMP counter of an object whose armor has a nonzero Verses (Ares). A hit that

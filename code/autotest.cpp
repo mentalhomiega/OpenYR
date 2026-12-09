@@ -6393,6 +6393,18 @@ static void Reaction_Step(StepType const & step)
 }
 
 
+// tickedoff <TypeID>: writes each object of the type, whoever owns it, with whether a hit from an enemy has ticked it off.
+// Put it after a hit step to see whether a refused hit still counted as an attack.
+static void Tickedoff_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			DebugString("AUTOTEST   tickedoff %s of %s %d\n", techno->TClass->Name(), techno->House->Class->Name(), (int)techno->IsTickedOff);
+		});
+}
+
+
 // radarevents: writes each radar event now in play with its kind and cell, then how many there are.
 static void Radarevents_Step(StepType const &)
 {
@@ -10680,6 +10692,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"candemolish", Candemolish_Step},
 		{"overpower", Overpower_Step},
 		{"reaction", Reaction_Step},
+		{"tickedoff", Tickedoff_Step},
 		{"radarevents", Radarevents_Step},
 		{"ruleanims", Ruleanims_Step},
 		{"canfire", Canfire_Step},
