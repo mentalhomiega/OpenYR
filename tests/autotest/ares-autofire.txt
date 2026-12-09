@@ -1,0 +1,17 @@
+; SW.AutoFire picks a player's target on the frame the weapon becomes ready, and while the pick finds nothing, twice a second
+; (every 15 frames, offset by the house's number) instead of every frame. The mod in ares-autofire/ gives the power plant AFEdge
+; (aims at the power plant, always succeeds) and AFNone (Attack mode, never succeeds), and the war factory AFPod (SW.UseAITargeting
+; and a random open cell). Each recharges in 90 frames. The "autofire pick" lines come from the pick in HouseClass::Super_Weapon_Handler.
+; Expected:
+;   AFEdge: one pick per charge, edge 1 fire 1, and a "SUPER AFEdge fired" line right after it; the next pick about 91 frames later.
+;   AFNone: a pick with edge 1 fire 0 on the ready frame, then picks 15 frames apart, all fire 0. Never a "SUPER AFNone fired" line.
+;     Before the change it picked on every frame (about 15 times as many lines).
+;   AFPod: every "fire 1" pick is followed by a "SUPER AFPod fired by ... at x,y" line with the same cell, and a pick that finds no
+;     cell is followed by nothing until the next retry. Before the change the pick was made a second time inside the shot.
+;   AFEdge: the first "SUPER AFEdge fired" frame is the same as with the build before this change (it fires on the ready frame).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/ares-autofire.txt -Mods src-agent44/tests/autotest/ares-autofire -Seconds 120 -Uncapped -Filter "AUTOTEST autofire|SUPER AF|Exception"
+30 command CenterBase
+400 own GAPOWR 56 40
+420 own GAWEAP 60 40
+1000 supers
+1100 quit
