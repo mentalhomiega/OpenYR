@@ -78,11 +78,10 @@ struct SuperWeaponKeys
 	 * fires; a positive one is paid to it. Deferment is -1 until the section sets it.
 	 */
 	int MoneyAmount;
-	// Money.DrainAmount: paid to the house (taken when negative) every Money.DrainDelay frames while a charge-drain weapon is
-	// active; Money.DrainStops=yes ends the activity when the house cannot pay, otherwise the payment is skipped.
+	// Money.DrainAmount: paid to the house (taken when negative) every Money.DrainDelay frames after the activation of a
+	// charge-drain weapon. A house that cannot pay switches the weapon off.
 	int MoneyDrainAmount;
 	int MoneyDrainDelay;
-	bool MoneyDrainStops;
 	int Deferment;
 	int Shots;
 	int MaxCount;

@@ -205,7 +205,7 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares GraphicalText.Image and GraphicalText.Palette, one commit each | `GraphicalText.Image`, `GraphicalText.Palette` | none: needs a screenshot of a won or lost mission | not built |
 | Read Ares ShowDebugCampaigns, Summary, ShowSummary and CampaignListSize, one commit each | `ShowDebugCampaigns`, `Summary`, `ShowSummary`, `CampaignListSize` | `tests/campaignlist`; the screen needs a screenshot | not built |
 | Draw Ares laser waves with Wave.IsLaser and Wave.IsBigLaser | `Wave.IsLaser`, `Wave.IsBigLaser` | `ares-wave-laser.txt` (window shots) | tested |
-| Pay Ares Money.DrainAmount every Money.DrainDelay frames while a charge-drain weapon is active | `Money.DrainAmount`, `Money.DrainDelay`, `Money.DrainStops` (ours) | `ares-money-drain.txt` | tested; whether Ares stops the weapon or skips the payment when the house cannot pay is unobserved, so `Money.DrainStops` chooses (default skip) |
+| Pay Ares Money.DrainAmount every Money.DrainDelay frames, counted from activation, while a charge-drain weapon is active; a payment the house cannot afford ends the weapon with its charge empty | `Money.DrainAmount`, `Money.DrainDelay` | `ares-money-drain.txt` | tested; matches real Mental Omega runs (drA, drB, drE) |
 | Replace destroyed structures with Ares Rubble.Destroyed | `Rubble.Destroyed`, `Rubble.Destroyed.Owner`, `Rubble.Destroyed.Strength`, `Rubble.Destroyed.Remove`, `Rubble.Destroyed.Anim` | `tests/objectkeyrules`, `ares-rubble-destroyed.txt` | tested |
 
 ## Not yet built or tested

@@ -39014,23 +39014,6 @@ Money.DrainDelay:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
-Money.DrainStops:
-  key: Money.DrainStops
-  scopes:
-  - applies_to: *id007
-    file: rules.ini
-    section:
-      kind: identifier
-      source: object-type
-    value_type: boolean
-    status: generated
-    _provenance:
-      default_candidate: null
-      declared_in: SuperWeaponTypeClass
-      member: Keys.MoneyDrainStops
-      source: code/suprtype.cpp
-      guard: null
-    level: SuperWeaponTypeClass
 MonorailSlopes:
   key: MonorailSlopes
   scopes:
