@@ -10632,6 +10632,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"speakas", Speakas_Step},
 		{"stopspeaking", [](StepType const &) {Stop_Speaking();}},
 		{"evalines", [](StepType const &) {Log_Eva_Lines();}},
+		{"evatypes", [](StepType const &) {Log_Eva_Types();}},
+		{"evavoice", [](StepType const & step) {
+			DebugString("AUTOTEST   evavoice %d: %s\n", step.Argument_Int(), Set_Eva_Voice(step.Argument_Int()) ? "set" : "refused");
+		}},
 		{"evafile", Evafile_Step},
 		{"musicstage", Musicstage_Step},
 		{"musicscan", Musicscan_Step},
