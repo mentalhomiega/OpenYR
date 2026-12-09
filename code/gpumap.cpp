@@ -2347,7 +2347,23 @@ static void Begin_Shadow_Count(GpuMapPass const & pass, int scale)
 			_ShadowCount.Rects.push_back(Intersect(Rect(blit.X - pass.Area.X, blit.Y - pass.Area.Y, blit.Width, blit.Height), area));
 		}
 	}
-	_ShadowCount.Base = *pass.Base;
+	if (pass.BaseRing.Values != NULL) {
+		// The tile layer is read in place, so pass.Base is not refreshed; read the area out of the ring.
+		GpuRing const & ring = pass.BaseRing;
+		_ShadowCount.Base.resize((std::size_t)area.Width * area.Height);
+		for (int y = 0; y < area.Height; y++) {
+			for (int x = 0; x < area.Width; x++) {
+				int const column = (ring.Start % ring.Width + x) % ring.Width;
+				int const row = (ring.Start / ring.Width + y) % ring.Height;
+				_ShadowCount.Base[(std::size_t)y * area.Width + x] = ring.Values[(std::size_t)row * ring.Width + column];
+			}
+		}
+	} else if (pass.Base->size() == (std::size_t)area.Width * area.Height) {
+		_ShadowCount.Base = *pass.Base;
+	} else {
+		DebugString("GPU_VOXEL_SHADOW skipped: the ground picture does not match the area\n");
+		return;
+	}
 	_ShadowCount.Pixels.assign((std::size_t)area.Width * area.Height * scale * scale * 4, 0);
 	bgfx::blit(VIEW_MAPREAD, _ShadowCount.Readback, 0, 0, _TargetTexture);
 	_ShadowCount.ReadyFrame = bgfx::readTexture(_ShadowCount.Readback, _ShadowCount.Pixels.data());
