@@ -1,0 +1,14 @@
+; SpyEffect.ResetRadar (Ares) in a two-player game. House #0 owns an Air Force Command (GAAIRC) with ResetRadar and has its whole
+; map revealed. Then house #1's spy enters that radar. House #0's map must be shrouded again on both machines, as the stock radar does.
+; A machine that tests the local player instead of the house's own view shrouds only on the victim's machine, and the two diverge.
+; Run both sides with this script and compare the shroudhash lines of the two logs:
+;   scripts/run_netsync.ps1 -Build agent44 -AI 0 -Mods <path to tests/autotest/spy-reset-radar-rules> -ScriptA src-agent44/tests/autotest/spy-reset-radar-netsync.txt -ScriptB src-agent44/tests/autotest/spy-reset-radar-netsync.txt -Seconds 60 -PortA 24731 -PortB 24732 -KeepDir <folder>
+; Expected: the frame 70 and frame 130 shroudhash lines of the two logs are the same for every house (the sync check itself does not cover the shroud, so it
+; reads IN SYNC either way). House #0 has mapped 7140 cells at frame 70 (revealed) and 210 at frame 130 (shrouded again) on both
+; copies; before the fix only the copy of house #0 read 210 at frame 130.
+20 houseunit GAAIRC@#0 50 30
+21 houseunit GAAIRC@#1 56 40
+30 reveal #0
+70 shroudhash
+90 spyon #1 50 30
+130 shroudhash

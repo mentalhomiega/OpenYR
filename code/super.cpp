@@ -1736,7 +1736,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 
 					// The warning belongs to the shell and goes when the shell does (HouseClass::PsiWarn, 0x43B5E0).
 					AnimTypeClass const * warning = Class->Keys.Psi_Warning_Anim();
-					if (warning != NULL) {
+					if (warning != NULL && bullet != NULL) {
 						AnimClass * marker = new AnimClass(warning, target.As_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 						marker->OwnerHouse = (HousesType)House->HeapID;
 						Set_Ref(marker, marker->AttachedBullet, bullet);

@@ -5775,10 +5775,13 @@ static void Hiddenmarker_Step(StepType const & step)
 }
 
 
-// reveal: uncovers the whole map, shroud and fog, for the player.
-static void Reveal_Step(StepType const &)
+// reveal [House]: uncovers the whole map, shroud and fog, for the player or the named house.
+static void Reveal_Step(StepType const & step)
 {
-	Map.Reveal_The_Map(PlayerPtr, true);
+	HouseClass * house = step.Argument.empty() ? PlayerPtr : Named_House(step.Argument);
+	if (house != NULL) {
+		Map.Reveal_The_Map(house, true);
+	}
 }
 
 
