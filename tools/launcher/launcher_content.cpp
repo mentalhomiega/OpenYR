@@ -220,7 +220,10 @@ bool Read_Package(SectionType const & section, DataType & data, std::wstring & e
 	package.Required = Yes(section.Get(L"Required"));
 
 	for (std::wstring const & entry : Split(section.Get(L"Files"), L',')) {
-		package.Files.push_back(Split(entry, L'|'));
+		std::vector<std::wstring> alternatives = Split(entry, L'|');
+		if (!alternatives.empty()) {
+			package.Files.push_back(std::move(alternatives));
+		}
 	}
 	package.Optional = Split(section.Get(L"Optional"), L',');
 

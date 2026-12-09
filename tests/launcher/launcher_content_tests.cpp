@@ -124,6 +124,9 @@ void Test_Parse(void)
 	Check(content::Parse_Data(std::string("\xEF\xBB\xBF") + "[Package.B]\nName=b\nFiles=b.mix\n", data, error) && data.Packages.size() == 1, "a byte order mark before the first section is ignored");
 	Check(!content::Parse_Data("[Source.X]\nName=x\nKind=floppy\n", data, error), "an unknown source kind is refused");
 	Check(!content::Parse_Data("[Package.X]\nName=x\n", data, error), "a package with no Files is refused");
+	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=|, ,\n", data, error), "a Files list of only separators is refused");
+	Check(content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix, |\n", data, error) && data.Packages.size() == 1 && data.Packages[0].Files.size() == 1, "an entry of only separators is skipped");
+	Check(content::Package_States(data, content::PlacesType()).size() == 1, "its package can be checked without a crash");
 	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix\nKnown=a.mix,12,notahash\n", data, error), "a bad digest is refused");
 	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=..\\evil\n", data, error), "a mod folder with a separator is refused");
 	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=X\nDownloadUrl=https://example.org/x.zip\n", data, error), "a download without size and digest is refused");
