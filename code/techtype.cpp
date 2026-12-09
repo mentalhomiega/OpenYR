@@ -1632,6 +1632,10 @@ void TechnoTypeClass::Read_Interceptor_INI(CCINIClass const & ini)
 		InterceptorsExist = true;
 	}
 	rules.Weapon = ini.Get_Int(Name(), "Interceptor.Weapon", rules.Weapon);
+	if (rules.Weapon < 0 || rules.Weapon >= WEAPON_SLOT_COUNT) {
+		DebugString("[%s] Interceptor.Weapon=%d is not a weapon slot; 0 is used.\n", Name(), rules.Weapon);
+		rules.Weapon = 0;
+	}
 	rules.TargetingDelay = ini.Get_Int(Name(), "Interceptor.TargetingDelay", rules.TargetingDelay);
 	if (rules.TargetingDelay < 1) {
 		DebugString("[%s] Interceptor.TargetingDelay=%d is below 1; 1 is used.\n", Name(), rules.TargetingDelay);
