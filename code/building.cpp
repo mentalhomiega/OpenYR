@@ -13484,6 +13484,17 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 }
 
 
+// Every copy of a network game must shroud the same houses, so the test is the house's own view, not the local player.
+static void Reshroud_Spied_Map(HouseClass * house)
+{
+	if (house->Is_Player_View()) {
+		Map.Shroud_The_Map(house);
+	} else {
+		house->IsVisionary = false;
+	}
+}
+
+
 static void Speak_Stolen_Tech(bool victim, bool spy)
 {
 	if (victim) {
@@ -13507,11 +13518,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 	bool spoke = false;
 
 	if (Class->IsSpyResetRadar && !House->IsSpySatActive) {
-		if (House == PlayerPtr) {
-			Map.Shroud_The_Map(House);
-		} else {
-			House->IsVisionary = false;
-		}
+		Reshroud_Spied_Map(House);
 		if (victim) Speak_Eva("EVA_RadarSabotaged");
 		if (spy) Speak_Eva("EVA_BuildingInfRadarSabotaged");
 		spoke = true;
@@ -13679,11 +13686,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		if (!House->IsSpySatActive) {
 			// A human owner's map is shrouded again; for a computer owner only the visionary flag is cleared. gamemd's HouseClass::ReshroudMap
 			// shrouds only the local player's map, so here every copy of a network game shrouds the same human house's map.
-			if (House->Is_Player_View()) {
-				Map.Shroud_The_Map(House);
-			} else {
-				House->IsVisionary = false;
-			}
+			Reshroud_Spied_Map(House);
 			if (victim) Speak_Eva("EVA_RadarSabotaged");
 			if (spy) Speak_Eva("EVA_BuildingInfRadarSabotaged");
 		}
