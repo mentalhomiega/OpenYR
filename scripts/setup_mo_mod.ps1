@@ -42,9 +42,13 @@ $wanted = @(
 $copied = 0
 $kept = 0
 function Install-File([System.IO.FileInfo]$file, [string]$target) {
-	if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target).Length -eq $file.Length)) {
-		$script:kept++
-		return
+	if (Test-Path -LiteralPath $target) {
+		# A hotfix can change a file without changing its size, so the write time must match as well.
+		$have = Get-Item -LiteralPath $target
+		if ($have.Length -eq $file.Length -and $have.LastWriteTimeUtc -eq $file.LastWriteTimeUtc) {
+			$script:kept++
+			return
+		}
 	}
 	if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
 	if ($Link) {
