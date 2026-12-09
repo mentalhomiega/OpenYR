@@ -4179,8 +4179,14 @@ static void Destroy_Selected(HouseClass * house, DestroyScope scope)
 		}
 
 		last = techno;
+		bool const was_inside = techno->IsInLimbo && techno->Is_Foot();
 		int damage = techno->Strength;
 		techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+
+		// A passenger destroyed in limbo (in an ally's transport, or a tunnel entrance's hold) never runs the death sequence the hit started, so it is deleted here.
+		if (was_inside && techno->IsActive && techno->Strength <= 0) {
+			techno->Delete_Me();
+		}
 	}
 }
 
