@@ -4692,6 +4692,19 @@ static void Plan_Order_Step(StepType const & step, char const * label, MissionTy
 }
 
 
+// attackmoveobject <TypeID> x y: the player's soldiers and vehicles of that type attack-move onto the object that stands on that
+// cell, so the order keeps the object itself as its destination (a click on the ground gives a cell).
+static void Attackmoveobject_Step(StepType const & step)
+{
+	TechnoClass * destination = Map[Cell(step.X, step.Y)].Cell_Techno();
+	if (destination == NULL) {
+		DebugString("AUTOTEST attackmoveobject %s: nothing on %d,%d\n", step.Argument.c_str(), step.X, step.Y);
+		return;
+	}
+	Plan_Order_Step(step, "attackmoveobject", MISSION_ATTACK_MOVE, NULL, destination);
+}
+
+
 // planmove <TypeID> x y: the player's objects of that type are given a move to the cell, as a click on the ground
 // gives them. While planning is on, the move is recorded as a planned leg, so the next leg of the plan follows it.
 static void Planmove_Step(StepType const & step)
@@ -10463,6 +10476,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"harvestmission", Harvestmission_Step},
 		{"attack", Attack_Step},
 		{"strike", Strike_Step},
+		{"attackmoveobject", Attackmoveobject_Step},
 		{"planmove", Planmove_Step},
 		{"plantbomb", Plantbomb_Step},
 		{"plantbombany", Plantbombany_Step},
