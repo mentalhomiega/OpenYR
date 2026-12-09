@@ -3467,7 +3467,8 @@ static void Create_Units(bool official)
 			bool flagged = false;
 
 			// StartInMultiplayer.WithConst: the first construction yard the country may build stands in place of its base unit.
-			BuildingTypeClass const * const start_yard = hptr->Class->IsStartWithConst && !every_unit ? hptr->Get_First_Acted(Rule->BuildConst) : NULL;
+			// Capture-the-flag keeps the base unit, since the flag needs a unit to carry it.
+			BuildingTypeClass const * const start_yard = hptr->Class->IsStartWithConst && !every_unit && !Scen->Special.IsCaptureTheFlag ? hptr->Get_First_Acted(Rule->BuildConst) : NULL;
 			bool const yard_placed = start_yard != NULL && Place_Start_Building(hptr, start_yard, centroid);
 			if (yard_placed) {
 				hptr->FlagHome = CELL_NONE;
