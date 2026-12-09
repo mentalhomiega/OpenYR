@@ -1,0 +1,17 @@
+; A KillDriver hit makes the vehicle's passengers climb out (UnitClass::Eject_Passengers). A passenger with no free cell,
+; here a GI with only water around it, stays aboard, and must not keep the passengers behind it from getting out.
+; An SAPC (Hover, Naval) on open water holds a Destroyer and then two GIs, so a GI is first out of the hold. The test mod
+; of tests/autotest/ares-small-e-keys defines KillDriverTestWH. Map XMP08T2.
+; Expected: after the hit the Destroyer stands on a cell beside the SAPC ("where DEST" gives limbo 0) and both GIs are
+; still aboard (limbo 1). Before the fix the Destroyer stayed aboard too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Map XMP08T2.MAP -Script src-agent44/tests/autotest/kill-driver-ejects-others.txt -Mods src-agent44/tests/autotest/ares-small-e-keys -Seconds 60 -Filter "AUTOTEST embark|AUTOTEST   (where|hit)|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit SAPC 85 70
+58 embark SAPC DEST
+60 embark SAPC E1
+61 embark SAPC E1
+100 hit SAPC:KillDriverTestWH 1
+120 where E1
+121 where DEST
+200 quit
