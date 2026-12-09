@@ -593,6 +593,16 @@ bool SuperClass::Is_Drain_Active(void) const
 
 
 /// <summary>
+/// Is a charge-drain weapon draining or recharging after a drain? It cannot be fired then: a shot while it drains switches it
+/// off, and its ready flag stays set while it recharges.
+/// </summary>
+bool SuperClass::Is_Drain_Busy(void) const
+{
+	return(Class->UseChargeDrain && ChargeDrainState != READY);
+}
+
+
+/// <summary>
 /// Has the weapon used up its SW.Shots? A weapon with no limit never does.
 /// </summary>
 bool SuperClass::Is_Exhausted(void) const

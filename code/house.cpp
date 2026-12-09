@@ -2096,7 +2096,7 @@ void HouseClass::Super_Weapon_Handler(void)
 
 		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it. It picks a target on the frame the
 		// weapon becomes ready, and while it finds none, twice a second.
-		if (super->Is_Ready() && super->Class->Keys.AutoFire && Is_Human_Player()
+		if (super->Is_Ready() && !super->Is_Drain_Busy() && super->Class->Keys.AutoFire && Is_Human_Player()
 				&& (super->Became_Ready_Last_Frame() || (Frame + HeapID) % (TICKS_PER_SECOND / 2) == 0)) {
 			Cell chosen = CELL_NONE;
 			bool const picked = Pick_Super_Target(super, chosen);
@@ -7156,15 +7156,43 @@ void HouseClass::Restore_Starting_Buildings(void)
 /// Creates a building of this house and places it on the cell as a scenario object is placed.
 /// </summary>
 /// <returns>bool; Was the building placed? One that could not be placed is deleted.</returns>
-bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell const & cell)
+bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell const & cell, BuildingClass ** placed_building)
 {
 	ScenarioInitScope const scope;
 	BuildingClass * building = new BuildingClass(type, this);
 	bool placed = building != NULL && building->Unlimbo(Coord(cell));
 	if (!placed) {
 		delete building;
+		building = NULL;
+	}
+	if (placed_building != NULL) {
+		*placed_building = building;
 	}
 	return(placed);
+}
+
+
+/// <summary>
+/// Starts a computer house's base around its new construction yard in a multiplayer match: the house takes the yard as its
+/// center and spawn cell, forms its computer alliances, and begins building. Runs when the base unit deploys and when a
+/// yard stands at the start (StartInMultiplayer.WithConst).
+/// </summary>
+/// <param name="yard">The construction yard just placed.</param>
+void HouseClass::Start_Computer_Base(BuildingClass const & yard)
+{
+	if (Is_Human_Player() || !yard.Class->IsConstructionYard || Session.Type == GAME_NORMAL) {
+		return;
+	}
+	Cell center = yard.PositionCoord.As_Cell();
+	Center = center;
+	BaseSpawnCell = center;
+
+	// Computer alliances form before the new base starts, as in gamemd's TryToDeploy.
+	Computer_Paranoid();
+	Begin_Construction(center);
+	IsStarted = true;
+	IsAITriggersOn = true;
+	IsBaseBuilding = true;
 }
 
 
