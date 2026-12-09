@@ -3797,6 +3797,11 @@ void HouseClass::Detach(AbstractClass const * target, bool all)
 			ConYards.Delete(((BuildingClass *)target));
 			SecretLabs.Delete(((BuildingClass *)target));
 		}
+	} else if (all && (target->RTTI == RTTI_INFANTRY || target->RTTI == RTTI_UNIT || target->RTTI == RTTI_AIRCRAFT)) {
+		// A tunnel network's hold has no holder object of its own, so an occupant that is deleted leaves it here.
+		for (CargoClass & hold : TunnelCargo) {
+			hold.Detach((FootClass *)target);
+		}
 	}
 
 	for (int i = 0; i < ARRAY_SIZE(Paths); i++) {
