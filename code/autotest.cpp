@@ -9564,6 +9564,29 @@ static void Supportpowerstab_Step(StepType const & step)
 }
 
 
+// interfacestyle <modern|classic>: switches the in-game interface style in place, as choosing it in the options does, without a display change.
+static void Interfacestyle_Step(StepType const & step)
+{
+	Options.ModernInterface = Options.IsModernInterfaceChosen = (step.Argument != "classic");
+	Map.Reposition_Sidebar();
+	DebugString("AUTOTEST interfacestyle %s\n", Options.ModernInterface ? "modern" : "classic");
+}
+
+
+// existflags [clear]: logs the flags that stand for "some type in the rules uses this" (interceptors, radar jammers, batteries), after clearing
+// them when asked, which is the state of a game that starts and loads a save, as nothing has read the rules.
+static void Existflags_Step(StepType const & step)
+{
+	if (step.Argument == "clear") {
+		TechnoTypeClass::InterceptorsExist = false;
+		TechnoTypeClass::RadarJammersExist = false;
+		SuperWeaponTypeClass::BatteryTypesExist = false;
+	}
+	DebugString("AUTOTEST   existflags interceptors %d jammers %d batteries %d\n", (int)TechnoTypeClass::InterceptorsExist,
+		(int)TechnoTypeClass::RadarJammersExist, (int)SuperWeaponTypeClass::BatteryTypesExist);
+}
+
+
 // cameoplates [0|1]: turns the Dark plates behind cameo labels option off or on when given a value, as the options screen does, then writes
 // the option and whether the sidebar draws the plates now, which a rule or uimd.ini key can force against the option.
 static void Cameoplates_Step(StepType const & step)
@@ -10757,6 +10780,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},
 		{"supertab", Supertab_Step},
+		{"interfacestyle", Interfacestyle_Step},
+		{"existflags", Existflags_Step},
 		{"tabfit", Tabfit_Step},
 		{"sidebarrows", Sidebarrows_Step},
 		{"msgpanel", Msgpanel_Step},

@@ -478,6 +478,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `msgpanel` | Writes the screen column the build panel starts at while it floats over the view, the rightmost pixel the message text would reach unclipped, the message lines, and whether the text runs under the panel |
 | `superlabel <place>` | Writes the rectangle of the name the superweapon column prints for the cameo at that place while the pointer is over it, the rows the messages and the ShowFPS counts end at, and whether the name overlaps them |
 | `supertab` | Writes whether the support powers tab is wanted and drawn, the tab that lists superweapons, the tab shown, and for each tab the superweapons it lists and how many other cameos it holds |
+| `interfacestyle <modern\|classic>` | Switches the in-game interface style in place, as the options do, without a display change |
+| `existflags [clear]` | Logs the flags that say an interceptor, a radar jammer or a battery type is in the rules, after clearing them when given `clear`, as in a fresh game that loads a save |
 | `evafile <EVA name>` | opens that announcer line's sample for the player's side at no volume, and writes the file and `opened` or `failed`, or `-` when the line has no file |
 | `glideclock` | times zoom glides by game frames instead of real time, for recordings |
 | `overlaypresent` | marks the UI overlay changed and runs the window message handler, which presents the frame if the refresh interval allows. It is the present a window message makes between draws |

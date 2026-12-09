@@ -172,6 +172,9 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VoxSuspend);
 	stream.Serialize(RechargeTime);
 	stream.Serialize(Type);
+	if (stream.Is_Loading() && Type == SUPER_BATTERY) {
+		BatteryTypesExist = true;
+	}
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
 	stream.Serialize(CameoPriority);
