@@ -18,8 +18,10 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <set>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -218,6 +220,37 @@ void Test_Radius(void)
 	Check(CellSpread::Radius_For(-3.0f) == 0, "a negative CellSpread reaches radius 0");
 }
 
+// Past radius 11 the extra cells fill in every cell the table lacks, so each cell inside the radius is hit once.
+// The table lists (-3, 11) twice, as gamemd's does.
+void Test_Beyond_Table(void)
+{
+	Check(CellSpread::Cells_Beyond_Table(CELL_SPREAD_MAX).empty(), "radius 11 needs no extra cells");
+	for (int radius = CELL_SPREAD_MAX + 1; radius <= 20; radius++) {
+		std::vector<CellSpread::Extra> const extra = CellSpread::Cells_Beyond_Table(radius);
+		std::map<Cell2, int> hits;
+		bool outside = false;
+		for (int index = 0; index < CellSpread::Count(CELL_SPREAD_MAX); index++) {
+			hits[Entry(index)]++;
+		}
+		for (CellSpread::Extra const & cell : extra) {
+			hits[Cell2(cell.X, cell.Y)]++;
+			if (CellSpread::Octagonal_Distance(cell.X, cell.Y) > radius) outside = true;
+		}
+		bool inside_once = true;
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x++) {
+				bool const inside = CellSpread::Octagonal_Distance(x, y) <= radius;
+				int const expected = !inside ? 0 : (x == -3 && y == 11) ? 2 : 1;
+				int const got = hits.count(Cell2(x, y)) ? hits[Cell2(x, y)] : 0;
+				if (inside && got != expected) inside_once = false;
+			}
+		}
+		Check(inside_once, "every cell inside the radius is hit exactly once");
+		Check(!outside, "no extra cell lies outside the radius");
+		Check(radius < 12 || hits[Cell2(8, 8)] == 1, "(8, 8) is hit at radius 12 and beyond");
+	}
+}
+
 }
 
 
@@ -229,6 +262,7 @@ int main(void)
 	Test_Ring_Eleven();
 	Test_Symmetry();
 	Test_Radius();
+	Test_Beyond_Table();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);
