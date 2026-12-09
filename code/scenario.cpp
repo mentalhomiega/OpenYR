@@ -2474,7 +2474,13 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	if (!Map.Read_INI(ini)) {
 		return(ScenarioState::TerrainDamaged);
 	}
-	LoadScreen.Show_Start_Positions();
+	// A mod lobby's "No Spawn Previews" option empties the [Header] entries that place the starts, which removes them from the
+	// merged map; the load screen then shows no start marks.
+	bool const show_starts = Session.Options.LobbyChoice.empty() || !ini.Is_Present("Header") || ini.Is_Present("Header", "NumberStartingPoints");
+	if (!show_starts) {
+		DebugString("[LoadScreen] The map shows no start positions.\n");
+	}
+	LoadScreen.Show_Start_Positions(show_starts);
 	Call_Back();
 
 	/*

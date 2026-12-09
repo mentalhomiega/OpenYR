@@ -132,7 +132,7 @@ CustomMapModes=Standard,No Bases
 | Key | Meaning |
 | --- | --- |
 | `Maps` | The client's map list file: its `[GameModes]`, one section per mode, `[MultiMaps]` and one section per map |
-| `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room |
+| `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room. Its `[RandomSelectors]` section names choices such as `Any Soviets=3,4,5` that the skirmish lobby adds to its country lists after Random: each stands for the listed countries, counted from 0 in the list's order, and one of them is picked at random when the match starts |
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 | `LegacyMapCode` | `yes` (the default) lets a mode whose own map code file is missing use the file its section's `CustomIniPath` names, when the `INI/Map Code` folder holds it. `no` leaves such a mode unavailable. |
 | `CoopEnemiesAllied` | `yes` (the default) puts the computer seats a co-op or challenge map fixes on one team, allied with each other. `no` leaves each of them on its own. |

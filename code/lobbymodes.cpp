@@ -533,6 +533,17 @@ bool LobbyDeclarationsClass::Read(LobbyIniClass const & maps, LobbyIniClass cons
 	}
 	ForcedLaunch = Keys_From(options, "ForcedSpawnIniOptions");
 
+	Selectors.clear();
+	LobbyIniClass::SectionType const * selectors = options.Find("RandomSelectors");
+	if (selectors != nullptr) {
+		for (LobbyIniClass::EntryType const & entry : selectors->Entries) {
+			LobbySelectorType selector{entry.Key, Numbers_Of(entry.Value)};
+			if (!selector.Name.empty() && !selector.Sides.empty()) {
+				Selectors.push_back(selector);
+			}
+		}
+	}
+
 	LobbyIniClass::SectionType const * list = maps.Find("MultiMaps");
 	if (list != nullptr) {
 		for (LobbyIniClass::EntryType const & entry : list->Entries) {

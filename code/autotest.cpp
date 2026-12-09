@@ -8733,6 +8733,17 @@ static void Shortgame_Step(StepType const & step)
 }
 
 
+// matchoptions: the match options the session holds, as a lobby or a launch file set them.
+static void Matchoptions_Step(StepType const &)
+{
+	GameOptionsType const & options = Session.Options;
+	DebugString("AUTOTEST matchoptions credits %d units %d techlevel %d speed %d bases %d crates %d shortgame %d redeploy %d buildoffally %d alliesallowed %d superweapons %d fog %d bridges %d engineers %d\n",
+		options.Credits, options.UnitCount, BuildLevel, options.GameSpeed, (int)options.Bases, (int)options.Goodies, (int)options.ShortGame,
+		(int)options.MCVRedeploy, (int)options.BuildOffAlly, (int)options.AlliesAllowed, (int)options.SWAllowed, (int)options.FogOfWar,
+		(int)options.BridgeDestruction, (int)options.CrapEngineers);
+}
+
+
 // observer: the local player's defeat and observer state, what it owns and selects, and its beacon mode.
 static void Observer_Step(StepType const &)
 {
@@ -10676,6 +10687,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"defeat", Defeat_Step},
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
+		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
 		{"fullname", Fullname_Step},
 		{"anims", Anims_Step},

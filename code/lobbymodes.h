@@ -186,6 +186,16 @@ struct LobbyLayoutType
 };
 
 
+// A name in the country list that stands for one of several countries picked at random, such as Mental Omega's "Any
+// Soviets": the options file's [RandomSelectors] entry, whose value lists the countries by their place in the lobby's
+// country list, counted from 0 and not counting Random.
+struct LobbySelectorType
+{
+	std::string Name;
+	std::vector<int> Sides;
+};
+
+
 struct LobbyMapType
 {
 	// As [MultiMaps] names it, such as Maps\Standard\example.
@@ -313,6 +323,7 @@ class LobbyDeclarationsClass
 		std::vector<LobbyOptionType> Options;
 		std::vector<LobbyMapType> Maps;
 		std::vector<LobbyKeyValueType> ForcedLaunch;
+		std::vector<LobbySelectorType> Selectors;
 		std::vector<std::string> CustomMapModes;
 		// Whether a co-op map's computer seats are allies of each other, from the mod's [Lobby] CoopEnemiesAllied.
 		bool CoopEnemiesAllied = true;

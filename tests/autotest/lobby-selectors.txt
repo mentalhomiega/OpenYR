@@ -1,0 +1,20 @@
+; Needs the lobby modes test mod. The mod's options file lists two random country selectors, "Only Russians" and "Any Soviet", which
+; the skirmish lobby puts after Random in each country list. The script gives the person Only Russians, so the person's country is
+; Russians, and the computer player Any Soviet, so its country is Confederation or Russians. The houses line names each player's country.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/lobby-selectors.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods src-agent54/tests/autotest/lobby-modes -Filter "AUTOTEST|Lobby|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui shot lobby-selectors-open
+ui set side0 11
+ui set side1 12
+ui wait 800
+ui shot lobby-selectors-chosen
+ui click ok
+ui wait 1000
+10 houses
+20 quit

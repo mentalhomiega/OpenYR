@@ -1,0 +1,21 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. Picks Ore Growth None (the fourth item) in the skirmish lobby and counts the Riparius ore cells at frame 5,
+; 2000 and 5000. With the option the ore neither grows nor spreads, so "AUTOTEST   ore Riparius cells" stays at its first count (it may drop by a cell or two as units drive on it);
+; mo-lobby-ore-double.txt picks Double and gains cells. Standard (the default) gains about 50 cells by frame 5000 on Circuit Board.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/mo-lobby-ore-none.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 400 -Uncapped -Mods MentalOmega -Filter "AUTOTEST   ore Riparius|Lobby|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1500
+ui set lobby-mode 0
+ui wait 800
+ui set lobby-optioncmb-ore-growth 3
+ui wait 500
+ui click ok
+ui wait 1000
+5 census ore
+2000 census ore
+5000 census ore
+5100 quit
