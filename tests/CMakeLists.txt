@@ -212,3 +212,9 @@ add_test(NAME simmathlint
     COMMAND "${CMAKE_COMMAND}" -DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P "${CMAKE_SOURCE_DIR}/cmake/CheckSimMath.cmake"
 )
+
+# The Gedo Edition manifest mounts the same archives as the Mental Omega one.
+add_test(NAME gedomanifest
+    COMMAND "${CMAKE_COMMAND}" -DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+        -P "${CMAKE_SOURCE_DIR}/cmake/CheckGedoManifest.cmake"
+)
