@@ -9649,6 +9649,23 @@ void BuildingClass::Begin_Anim(BAnimType anim, bool damaged, int delay, bool gar
 }
 
 
+// Reference runs of Mental Omega's spawner structures (Strength 10, an ActiveAnim that damages them) show the building outliving
+// its delivery superweapon's 9-frame charge, so the active animation's first damage waits this many frames.
+static int const OPENING_DAMAGE_DELAY = 5;
+
+/// <summary>
+/// Returns the extra frames the opening active animation waits before it starts when it damages the building.
+/// Only Ares rules delay it; stock rules start it at once.
+/// </summary>
+int BuildingClass::Opening_Damage_Delay(void) const
+{
+	if (!Are_Ares_Rules()) {
+		return(0);
+	}
+	AnimType const animtype = AnimTypeClass::From_Name(Class->AnimData[BANIM_ACTIVE_ONE].Anim);
+	return(animtype != ANIM_NONE && AnimTypes[animtype]->Damage > 0 ? OPENING_DAMAGE_DELAY : 0);
+}
+
 /// <summary>
 /// Starts the animations a building shows from the moment it is on the map, as
 /// BuildingClass::Place (0x445F80) and BuildingClass::BeginMode (0x447780) do. A building
@@ -9665,7 +9682,7 @@ void BuildingClass::Begin_Opening_Anims(bool damaged, int delay, bool placed)
 		return;
 	}
 	Begin_Anim(BANIM_IDLE, damaged);
-	Begin_Anim(BANIM_ACTIVE_ONE, damaged, delay);
+	Begin_Anim(BANIM_ACTIVE_ONE, damaged, delay + Opening_Damage_Delay());
 	Begin_Anim(BANIM_ACTIVE_TWO, damaged, 0, !placed);
 	Begin_Anim(BANIM_ACTIVE_THREE, damaged, 0, !placed);
 	Begin_Anim(BANIM_ACTIVE_FOUR, damaged, 0, !placed);

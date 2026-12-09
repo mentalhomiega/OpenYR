@@ -1912,6 +1912,17 @@ bool SuperClass::Should_Flash_Tab(void) const
 
 
 /// <summary>
+/// Did the weapon's charge reach full on the previous frame or this one? A recharge that finished, a
+/// forced charge, SW.InitialReady and a full Set_Charge all count, because each leaves the charge timer
+/// at zero from that frame on. A held weapon does not count until it is released.
+/// </summary>
+bool SuperClass::Became_Ready_Last_Frame(void) const
+{
+	return(IsReady && Control.Ticks_Past_Zero() <= 1);
+}
+
+
+/// <summary>
 /// Does this house see the weapon's ShowTimer countdown? SW.TimerVisibility names the houses, relative
 /// to the owner; an observer counts as allied to every house. With no viewer, everyone sees it.
 /// </summary>

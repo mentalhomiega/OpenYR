@@ -892,9 +892,10 @@ void SuperClass::EM_Pulse_Launch(Cell const & cell) const
 
 /// <summary>
 /// Applies the computer's target requirements to a cell: SW.AIRequiresTarget and SW.AIRequiresHouse,
-/// then the target rules every shot meets.
+/// then the target rules every shot meets. SW.AIRequiresHouse is not applied to an empty cell when
+/// the targeting mode picks empty cells (picks_empty_cell).
 /// </summary>
-bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const & cell) const
+bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const & cell, bool picks_empty_cell) const
 {
 	if (!Map.In_Radar(cell)) {
 		return(false);
@@ -906,9 +907,8 @@ bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const &
 			return(false);
 		}
 		if (Keys.AIRequiresHouse != 0xFFFFFFFFu) {
-			// An empty cell has no owner to test: the ParaDrop and DropPod modes only pick empty cells, so the filter would
-			// otherwise stop them from ever firing.
-			if (occupancy.Kind != Occupant::Nothing
+			// An empty cell has no owner to test, so a mode that only picks empty cells would never fire under the filter.
+			if (!(picks_empty_cell && occupancy.Kind == Occupant::Nothing)
 					&& (occupancy.Owner == NULL || !House_Passes(Keys.AIRequiresHouse, occupancy.Owner == house, house->Is_Ally(occupancy.Owner)))) {
 				return(false);
 			}

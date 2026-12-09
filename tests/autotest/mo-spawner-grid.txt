@@ -1,0 +1,17 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. Mental Omega's spawner structures (FAFILDS, FACONFS, NATRAPS, YAVNMMS, GACRYOS) have 10 strength and an
+; ActiveAnim, ZTARGET_A, that damages them, and a delivery superweapon (RechargeTime 0.01, 9 frames) that auto-fires. In the real game the superweapon fires before
+; the building dies: at frame 60 the log has 9 FAFILD, 9 FACONF, and 4 each of NATRAP, YAVNMM and GACRYO. With RechargeTime 0.011 (the second Run line) the stasis and
+; confusion grids do not spawn, as in the real game, while the mines still do. Before the opening animation waited and the superweapon fired on its ready frame, the building died first and nothing spawned.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/mo-spawner-grid.txt -Mods MentalOmega -Map i_depthcharge.map -Country 0 -AICountries 0 -AIPlayers 1 -Uncapped -Seconds 120 -Filter "AUTOTEST   where|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/mo-spawner-grid.txt -Mods MentalOmega,src-agent56/tests/autotest/mo-spawner-grid-slow -Map i_depthcharge.map -Country 0 -AICountries 0 -AIPlayers 1 -Uncapped -Seconds 120 -Filter "AUTOTEST   where|Exception"
+20 own FAFILDS 40 87
+20 own FACONFS 40 91
+20 own NATRAPS 48 87
+20 own YAVNMMS 48 91
+20 own GACRYOS 44 83
+60 where FAFILD
+60 where FACONF
+60 where NATRAP
+60 where YAVNMM
+60 where GACRYO
+61 quit

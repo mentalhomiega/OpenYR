@@ -1,0 +1,14 @@
+; SW.AIRequiresHouse does not apply to an empty cell only for the targeting modes that aim at open ground (ParaDrop, DropPod and
+; LightningRandom). The overlay ai-super-empty-cell-house.ini gives the nuke and the paradrop the same house filter and the
+; offensive cell as preference; `aimcell offensive 70 24` sets that cell to open ground, as trigger action 135 does.
+; Expected after the house has an enemy: aimpick ParaDropSpecial reports fire 1 at 70,24 (as before); aimpick NukeSpecial reports
+; fire 0, because the house filter refuses an empty cell for a nuke. Before this change the nuke reported fire 1 at 70,24.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/ai-super-empty-cell-house.txt -AICountries 5 -Seconds 90 -Uncapped -Filter "AUTOTEST   aim|Exception"
+10 rules ai-super-empty-cell-house.ini
+30 command CenterBase
+400 aimcell offensive 70 24
+401 aimpick ParaDropSpecial
+402 aimpick NukeSpecial
+800 aimpick ParaDropSpecial
+801 aimpick NukeSpecial
+900 quit
