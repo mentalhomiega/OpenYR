@@ -76,3 +76,7 @@ void AutoTest_Trigger_Sprung(TriggerTypeClass const * type);
 // Counts a unit, infantry, aircraft or structure that a house has just finished producing, so the
 // census can report production per house. The RTTI is the object's RTTIType.
 void AutoTest_Note_Built(HouseClass const * house, int rtti);
+
+// Forgets the trigger springs, production counts and tagged objects of the scenario that is being cleared, because
+// their keys are pointers that a later scenario may reuse.
+void AutoTest_Scenario_Cleared(void);

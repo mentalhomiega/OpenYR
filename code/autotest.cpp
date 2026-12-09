@@ -11398,6 +11398,15 @@ void AutoTest_Frame(void)
 }
 
 
+void AutoTest_Scenario_Cleared(void)
+{
+	TriggerSprings.clear();
+	Produced_Tally.clear();
+	TaggedTrigger = NULL;
+	TaggedObject = NULL;
+}
+
+
 /// <summary>
 /// Counts a spring of a trigger type for triggerlog, triggercoverage and waittrigger. TriggerClass::Spring
 /// calls it only while an autotest run is active.
