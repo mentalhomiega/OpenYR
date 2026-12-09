@@ -1,0 +1,22 @@
+; A later INI pass that touches a warhead's section without naming AffectsOwner keeps an earlier AffectsOwner=no (Phobos does the
+; same); it used to reset the flag to the AffectsAllies value (yes), so the warhead then hurt its owner's units. The overlay
+; affectsowner-later-pass.ini (read at frame 10) gives the player's Apocalypse tank (HTNK) an endless AttachEffect playing RING1,
+; which deals 2 points per frame with TestOwnerWH (AffectsOwner=no, CellSpread 3); a computer truck (TRUCKA) stands beside it.
+; At frame 20 affectsowner-later-pass-map.ini touches [TestOwnerWH] again, as a map INI does.
+; Expected: the tank keeps its full strength of 400 at every probe, and the truck (an enemy) is listed at 161, 93 and 93. Before the fix the tank lost
+; strength after frame 20.
+; This happens only in Ares rules, which let an animation deal damage with its own warhead: the mod tests/autotest/ares-rules.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/affectsowner-later-pass.txt -Mods src-agent56/tests/autotest/ares-rules -Seconds 120 -Filter "AUTOTEST   where|Exception"
+10 art affectsowner-later-pass.ini
+20 rules affectsowner-later-pass-map.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 70 40
+41 enemy TRUCKA 71 41
+100 where HTNK
+100 where TRUCKA
+200 where HTNK
+200 where TRUCKA
+300 where HTNK
+300 where TRUCKA
+310 quit
