@@ -226,7 +226,8 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		static bool BatteryTypesExist;
 
 		// May the house's computer rules fire this weapon at the cell, by SW.AIRequiresTarget, SW.AIRequiresHouse and the target rules?
-		bool Fits_AI_Target(HouseClass const * house, Cell const & cell) const;
+		// picks_empty_cell is true for a targeting mode that aims at empty ground, which SW.AIRequiresHouse does not apply to.
+		bool Fits_AI_Target(HouseClass const * house, Cell const & cell, bool picks_empty_cell = false) const;
 
 		// Is this weapon's Type a name the engine does not know, so that firing it does nothing?
 		bool Has_Unknown_Type(void) const {return(Type == SUPER_NONE);}

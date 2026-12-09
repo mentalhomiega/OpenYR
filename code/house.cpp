@@ -2078,11 +2078,20 @@ void HouseClass::Super_Weapon_Handler(void)
 
 		super->Update_Deferred();
 
-		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it, on the frame it becomes ready.
-		if (super->Is_Ready() && super->Class->Keys.AutoFire && Is_Human_Player()) {
+		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it. It picks a target on the frame the
+		// weapon becomes ready, and while it finds none, twice a second.
+		if (super->Is_Ready() && super->Class->Keys.AutoFire && Is_Human_Player()
+				&& (super->Became_Ready_Last_Frame() || (Frame + HeapID) % (TICKS_PER_SECOND / 2) == 0)) {
 			Cell chosen = CELL_NONE;
-			if (Pick_Super_Target(super, chosen)) {
-				Place_Special_Blast(special, chosen);
+			bool const picked = Pick_Super_Target(super, chosen);
+			AUTOTEST_LOG("autofire pick %s of %s frame %d edge %d fire %d cell %d,%d\n", super->Class->Name(), Class->Name(), Frame, (int)super->Became_Ready_Last_Frame(), (int)picked, (int)chosen.X, (int)chosen.Y);
+			if (picked) {
+				// The chosen cell goes straight to the shot, since Place_Special_Blast would pick again under SW.UseAITargeting.
+				if (super->Class->Keys.UseAITargeting) {
+					super->Discharged(this == PlayerPtr, chosen);
+				} else {
+					Place_Special_Blast(special, chosen);
+				}
 			}
 		}
 
@@ -12115,7 +12124,9 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell)
 	if (cell == CELL_NONE || !Map.In_Radar(cell)) {
 		return(false);
 	}
-	return(super->Class->Fits_AI_Target(this, cell));
+	// The modes that aim at a random or open cell rather than at an object.
+	bool const picks_empty_cell = mode == AITarget::ParaDrop || mode == AITarget::DropPod || mode == AITarget::LightningRandom;
+	return(super->Class->Fits_AI_Target(this, cell, picks_empty_cell));
 }
 
 
