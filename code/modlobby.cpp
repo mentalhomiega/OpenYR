@@ -11,6 +11,7 @@
 
 #include "modlobby.h"
 
+#include "autotest.h"
 #include "ccfile.h"
 #include "dbgprint.h"
 #include "houstype.h"
@@ -248,9 +249,12 @@ int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback)
 		// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
 		weights.push_back(house < HouseTypes.Count() ? HouseTypes[house]->RandomSelectionWeight : 1);
 	}
-	std::random_device source;
+	// An autotest run draws from a fixed sequence, so a test's countries do not change between runs.
+	static std::mt19937 scripted(1);
+	std::random_device real;
+	unsigned const roll = AutoTest_Active() ? (unsigned)scripted() : real();
 	int const total = ObjectKeyRules::Weight_Total(weights);
-	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : pool[source() % pool.size()]);
+	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(roll % (unsigned)total))] : pool[roll % pool.size()]);
 }
 
 
