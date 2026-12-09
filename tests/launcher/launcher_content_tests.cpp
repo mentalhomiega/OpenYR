@@ -353,6 +353,11 @@ void Test_Copy(void)
 	Write(root / "src" / "k.mix", "abc");
 	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), false, copy, error) == content::ResultType::Done && Read(root / "known" / "k.mix") == "abc", "one that matches is kept");
 
+	// A mismatching replacement leaves the installed file alone.
+	Write(root / "src" / "k.mix", "xyz");
+	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), true, copy, error) == content::ResultType::Failed && Read(root / "known" / "k.mix") == "abc", "a mismatching replacement keeps the installed file");
+	Check(!fs::exists(root / "known" / "k.mix.openyr-part"), "and leaves no temporary file");
+
 	fs::remove_all(root);
 }
 

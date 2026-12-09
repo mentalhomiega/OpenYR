@@ -959,6 +959,29 @@ bool Inspect_Folder(DataType const & data, std::wstring const & folder, FoundSou
 }
 
 
+// True when the file at path agrees with every Known= size and hash the package lists for this name.
+static bool Matches_Known(PackageType const * package, std::wstring const & name, std::wstring const & path, std::wstring & error)
+{
+	if (package == nullptr) {
+		return true;
+	}
+	for (IdFileType const & known : package->Known) {
+		if (!Same_Text(known.Name, name)) {
+			continue;
+		}
+		std::string digest;
+		std::wstring problem;
+		bool const bad = (known.Size != 0 && Size_Of(path) != known.Size)
+			|| (!known.Sha256.empty() && (!Sha256_File(path, digest, problem) || digest != known.Sha256));
+		if (bad) {
+			error = name + L" does not match the known copy, so it was not kept.";
+			return false;
+		}
+	}
+	return true;
+}
+
+
 ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstring const & folder, bool replace, CopyOptionsType const & options, std::wstring & error)
 {
 	error.clear();
@@ -1031,6 +1054,9 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 			if (output != INVALID_HANDLE_VALUE) {
 				CloseHandle(output);
 			}
+			if (ok && !cancelled && !Matches_Known(package, file.second, part, error)) {
+				ok = false;
+			}
 			if (ok && !cancelled) {
 				ok = MoveFileExW(part.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
 				if (!ok) {
@@ -1043,21 +1069,9 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 			}
 		}
 
-		if (package != nullptr) {
-			for (IdFileType const & known : package->Known) {
-				if (!Same_Text(known.Name, file.second)) {
-					continue;
-				}
-				std::string digest;
-				std::wstring problem;
-				bool const bad = (known.Size != 0 && Size_Of(destination) != known.Size)
-					|| (!known.Sha256.empty() && (!Sha256_File(destination, digest, problem) || digest != known.Sha256));
-				if (bad) {
-					DeleteFileW(destination.c_str());
-					error = file.second + L" does not match the known copy, so it was not kept.";
-					return ResultType::Failed;
-				}
-			}
+		if (placed && !Matches_Known(package, file.second, destination, error)) {
+			DeleteFileW(destination.c_str());
+			return ResultType::Failed;
 		}
 	}
 	return ResultType::Done;
