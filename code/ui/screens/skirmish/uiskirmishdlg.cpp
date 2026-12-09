@@ -122,9 +122,8 @@ static int Slot_Side(UISkirmishState const & state, UISkirmishSlot const & slot)
 }
 
 
-// The values of the country list: -1 is Random, a value below it names one of the mod's random selectors (-2 the first), and
-// a country is its house number.
-static constexpr int FIRST_SELECTOR_VALUE = -2;
+// The values of the country list: -1 is Random, a value below it names one of the mod's random selectors
+// (LOBBY_FIRST_SELECTOR_VALUE the first), and a country is its house number.
 
 
 /// <summary>
@@ -133,29 +132,23 @@ static constexpr int FIRST_SELECTOR_VALUE = -2;
 /// </summary>
 static std::vector<int> Side_Pool(UISkirmishState const & state, int value)
 {
-	std::vector<UISkirmishOption const *> countries;
+	// A selector counts the countries from the list's first, the ones a co-op map bars included.
+	std::vector<int> houses;
+	std::vector<bool> barred;
 	for (UISkirmishOption const & option : state.Sides) {
 		if (option.Value >= 0) {
-			countries.push_back(&option);
+			houses.push_back(option.Value);
+			barred.push_back(option.Disabled);
 		}
 	}
-
-	// A selector counts the countries from the list's first, the ones a co-op map bars included.
-	std::vector<int> places;
-	std::vector<LobbySelectorType> const & selectors = Mod_Lobby().Selectors;
-	int const selector = FIRST_SELECTOR_VALUE - value;
-	if (value >= -1) {
-		for (int place = 0; place < (int)countries.size(); place++) {
-			places.push_back(place);
-		}
-	} else if (selector < (int)selectors.size()) {
-		places = selectors[selector].Sides;
+	if (value < -1) {
+		return(Mod_Lobby_Selector_Pool(value, houses, barred));
 	}
 
 	std::vector<int> pool;
-	for (int place : places) {
-		if (Index_In_Range(place, countries.size()) && !countries[place]->Disabled) {
-			pool.push_back(countries[place]->Value);
+	for (std::size_t place = 0; place < houses.size(); place++) {
+		if (!barred[place]) {
+			pool.push_back(houses[place]);
 		}
 	}
 	return(pool);
@@ -173,21 +166,12 @@ static void Add_Random_Selectors(std::vector<UISkirmishOption> & sides)
 			names.push_back(option.Label);
 		}
 	}
-	std::vector<LobbySelectorType> const & selectors = Mod_Lobby().Selectors;
-	for (std::size_t index = 0; index < selectors.size(); index++) {
-		std::string members;
-		for (int place : selectors[index].Sides) {
-			if (Index_In_Range(place, names.size())) {
-				members += (members.empty() ? "" : ", ") + names[place];
-			}
-		}
-		if (!members.empty()) {
-			UISkirmishOption option;
-			option.Label = selectors[index].Name;
-			option.Value = FIRST_SELECTOR_VALUE - (int)index;
-			option.Tip = "One of these countries, picked at random: " + members + ".";
-			sides.push_back(option);
-		}
+	for (LobbySelectorRowType const & row : Mod_Lobby_Selector_Rows(names)) {
+		UISkirmishOption option;
+		option.Label = row.Label;
+		option.Value = row.Value;
+		option.Tip = row.Tip;
+		sides.push_back(option);
 	}
 }
 
@@ -198,18 +182,7 @@ static void Add_Random_Selectors(std::vector<UISkirmishOption> & sides)
 /// </summary>
 static int Pick_Side(UISkirmishState const & state, int value, int fallback)
 {
-	std::vector<int> const pool = Side_Pool(state, value);
-	if (pool.empty()) {
-		return(fallback);
-	}
-	std::vector<int> weights;
-	for (int house : pool) {
-		// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
-		weights.push_back(house < HouseTypes.Count() ? HouseTypes[house]->RandomSelectionWeight : 1);
-	}
-	std::random_device source;
-	int const total = ObjectKeyRules::Weight_Total(weights);
-	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : pool[source() % pool.size()]);
+	return(Mod_Lobby_Pick_House(Side_Pool(state, value), fallback));
 }
 
 

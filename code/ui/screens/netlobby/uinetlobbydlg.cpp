@@ -162,6 +162,64 @@ bool UI_Net_Apply_Slider(UINetSlider which, int value)
 /// Fills the option switches and sliders of a lobby state from Session.Options. The most computer
 /// players and the least credits the lobby offers are its own.
 /// </summary>
+void UI_Net_Add_Selectors(UINetLobbyState & state)
+{
+	std::vector<std::string> names;
+	for (UINetOption const & side : state.Sides) {
+		if (side.Value >= 0) {
+			names.push_back(side.Label);
+		}
+	}
+	int const current = state.Side >= 0 && state.Side < (int)state.Sides.size() ? state.Sides[state.Side].Value : -1;
+	state.FirstSelector = (int)state.Sides.size();
+	for (LobbySelectorRowType const & row : Mod_Lobby_Selector_Rows(names)) {
+		UINetOption option;
+		option.Label = row.Label;
+		option.Value = row.Value;
+		option.Tip = row.Tip;
+		if (row.Value == state.PickedSelector && current == state.PickedHouse) {
+			state.Side = (int)state.Sides.size();
+		}
+		state.Sides.push_back(option);
+	}
+}
+
+
+int UI_Net_Resolve_Side(UINetLobbyState & state, int row)
+{
+	if (row >= state.FirstSelector && row == state.Side && state.Sides[row].Value == state.PickedSelector) {
+		// The box repeating the choice it shows keeps the country picked.
+		for (int country = 0; country < state.FirstSelector; country++) {
+			if (state.Sides[country].Value == state.PickedHouse) {
+				return(country);
+			}
+		}
+	}
+	state.PickedSelector = 0;
+	if (row < state.FirstSelector) {
+		return(row);
+	}
+	std::vector<int> houses;
+	std::vector<bool> barred;
+	for (UINetOption const & side : state.Sides) {
+		if (side.Value >= 0) {
+			houses.push_back(side.Value);
+			barred.push_back(side.Disabled);
+		}
+	}
+	int const house = Mod_Lobby_Pick_House(Mod_Lobby_Selector_Pool(state.Sides[row].Value, houses, barred), -1);
+	for (int country = 0; country < state.FirstSelector; country++) {
+		if (house >= 0 && state.Sides[country].Value == house) {
+			state.PickedSelector = state.Sides[row].Value;
+			state.PickedHouse = house;
+			DebugString("[Lobby] The country selector %s settled on %s.\n",state.Sides[row].Label.c_str(), state.Sides[country].Label.c_str());
+			return(country);
+		}
+	}
+	return(-1);
+}
+
+
 void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min)
 {
 	GameOptionsType const & options = Session.Options;
@@ -226,6 +284,7 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 		virtual void Select_Game(int index) override;
 		virtual void Say(char const * text) override;
 		virtual void Set_Side(int index) override;
+		virtual int Resolve_Side(UINetLobbyState & state, int row) override { return(UI_Net_Resolve_Side(state, row)); }
 		virtual void Set_Color(int index, unsigned int custom) override;
 		virtual void Set_Switch(UINetSwitch which, bool on) override;
 		virtual void Set_Slider(UINetSlider which, int value) override;
@@ -326,6 +385,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	for (UINetOption & side : state.Sides) {
 		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
 	}
+	UI_Net_Add_Selectors(state);
 
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Color = (Session.ColorIdx >= 0 && Session.ColorIdx < (int)state.Colors.size()) ? Session.ColorIdx : 0;

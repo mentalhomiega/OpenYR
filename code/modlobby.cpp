@@ -13,8 +13,10 @@
 
 #include "ccfile.h"
 #include "dbgprint.h"
+#include "houstype.h"
 #include "ini.h"
 #include "mods.h"
+#include "objectkeyrules.h"
 #include "session.h"
 #include "shellmap.h"
 #include "spawner.h"
@@ -22,6 +24,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <random>
 
 
 namespace
@@ -195,6 +198,59 @@ int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode)
 		offered += lobby.Find_Map(file) >= 0 && lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available();
 	}
 	return(offered);
+}
+
+
+std::vector<LobbySelectorRowType> Mod_Lobby_Selector_Rows(std::vector<std::string> const & names)
+{
+	std::vector<LobbySelectorRowType> rows;
+	std::vector<LobbySelectorType> const & selectors = Mod_Lobby().Selectors;
+	for (std::size_t index = 0; index < selectors.size(); index++) {
+		std::string members;
+		for (int place : selectors[index].Sides) {
+			if (place >= 0 && place < (int)names.size()) {
+				members += (members.empty() ? "" : ", ") + names[place];
+			}
+		}
+		if (!members.empty()) {
+			rows.push_back({selectors[index].Name, LOBBY_FIRST_SELECTOR_VALUE - (int)index,
+				"One of these countries, picked at random: " + members + "."});
+		}
+	}
+	return(rows);
+}
+
+
+std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & houses, std::vector<bool> const & barred)
+{
+	std::vector<LobbySelectorType> const & selectors = Mod_Lobby().Selectors;
+	int const selector = LOBBY_FIRST_SELECTOR_VALUE - value;
+	std::vector<int> pool;
+	if (value > LOBBY_FIRST_SELECTOR_VALUE || selector >= (int)selectors.size()) {
+		return(pool);
+	}
+	for (int place : selectors[selector].Sides) {
+		if (place >= 0 && place < (int)houses.size() && !(place < (int)barred.size() && barred[place])) {
+			pool.push_back(houses[place]);
+		}
+	}
+	return(pool);
+}
+
+
+int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback)
+{
+	if (pool.empty()) {
+		return(fallback);
+	}
+	std::vector<int> weights;
+	for (int house : pool) {
+		// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
+		weights.push_back(house < HouseTypes.Count() ? HouseTypes[house]->RandomSelectionWeight : 1);
+	}
+	std::random_device source;
+	int const total = ObjectKeyRules::Weight_Total(weights);
+	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : pool[source() % pool.size()]);
 }
 
 

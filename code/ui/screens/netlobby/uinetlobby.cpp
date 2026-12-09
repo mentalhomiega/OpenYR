@@ -110,8 +110,12 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		}
 	} else if (intent.Name == "side") {
 		if (Index_In_Range(intent.Value, State.Sides.size())) {
+			int const country = Service.Resolve_Side(State, intent.Value);
+			if (country < 0) {
+				return;
+			}
 			State.Side = intent.Value;
-			Service.Set_Side(State.Side);
+			Service.Set_Side(country);
 			Settle_Colour(State);
 		}
 	} else if (intent.Name == "team") {
