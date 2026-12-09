@@ -1,0 +1,8 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. The skirmish lobby's ConYard Start option (INI\Game Options\ConYard Start.ini)
+; sets StartInMultiplayer.WithConst=yes on every country. Expected: each house starts with a finished construction yard in place of its
+; MCV, so "census units" at frame 5 lists a construction yard among each house's buildings and no MCV. mo-start-mcv.txt is the same
+; match without the option and starts with MCVs.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mo-start-conyard.txt -SpawnIni src-agent53/tests/autotest/mo-start-conyard.ini -Mods MentalOmega -Map actionreaction.map -Country 0 -AICountries 4 -AIPlayers 1 -Width 1024 -Height 768 -Seconds 120 -Filter "AUTOTEST|Lobby|Exception"
+5 census units
+30 windowshot mo-start-conyard
+60 quit

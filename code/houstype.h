@@ -186,6 +186,10 @@ class HouseTypeClass : public AbstractTypeClass
 		/// Unused
 		bool IsSmartAI;
 
+		// Ares StartInMultiplayer.WithConst: a multiplayer start gives the country a built construction yard in place
+		// of its base unit. It only matters when a match starts, so it is not saved.
+		bool IsStartWithConst;
+
 		// The country this one is based on, set by ParentCountry= or by a house taking its
 		// Country=, or HOUSE_NONE for a country that stands alone. Trigger house lookups read
 		// it, so a loaded game must carry it.

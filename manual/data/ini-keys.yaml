@@ -58073,6 +58073,23 @@ StartFrame:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
+StartInMultiplayer.WithConst:
+  key: StartInMultiplayer.WithConst
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: HouseTypeClass
+      member: IsStartWithConst
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 StartPitch:
   key: StartPitch
   scopes:
