@@ -6172,7 +6172,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);
 			} else if (Class->Is_Absorber()) {
-				// A passenger with no room to stand stays inside, so the loop ends when one fails to come out.
+				// A passenger with no room to stand ends the loop, and the sale removes those left (BuildingClass::Mission_Selling, 0x449C30).
 				for (int inside = Held_Cargo().How_Many(); inside > 0; ) {
 					Release_Passenger();
 					int const left = Held_Cargo().How_Many();
@@ -6181,6 +6181,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 					}
 					inside = left;
 				}
+				Kill_All_In(Held_Cargo(), NULL);
 			}
 
 			// Occupants leave a garrison being sold, and none is removed for want of a free cell.
