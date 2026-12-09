@@ -26,6 +26,7 @@
 // The transport logs through DebugString and reads the default port from the
 // game. Neither is worth starting an engine for.
 int WestwoodOnline_PortNumber = 1234;
+bool Debug_MultipleInstances = false;
 
 void __cdecl DebugString(char const *, ...)
 {
@@ -359,8 +360,54 @@ void Test_Refused_Datagram_Does_Not_Block(void)
 }
 
 
+/// A socket that refuses the ports below a limit, as another copy of the game holding them would.
+class BusySocketClass : public NullSocketClass
+{
+	public:
+		explicit BusySocketClass(unsigned short first_free) : FirstFree(first_free) {}
+
+		bool Open(unsigned short port, uint32_t local_address) override
+		{
+			if (port < FirstFree) return(false);
+			BoundPort = port;
+			return(NullSocketClass::Open(port, local_address));
+		}
+
+		unsigned short BoundPort = 0;
+
+	private:
+		unsigned short FirstFree;
+};
+
+
+/// Two copies started with -MULTIINSTANCE on one PC must both get a LAN socket: the second takes the next free port
+/// and addresses its broadcasts to it. A copy without the flag still fails on a busy port, as the game always did.
+void Test_Busy_Port_Moves_On(void)
+{
+	for (bool multiple : {false, true}) {
+		Debug_MultipleInstances = multiple;
+
+		UDPInterfaceClass transport;
+		auto socket = std::make_unique<BusySocketClass>(1236);
+		BusySocketClass * busy = socket.get();
+		transport.Set_Socket(std::move(socket));
+		transport.Set_Local_Port(1234);
+		transport.Set_Destination_Port(1234);
+
+		bool const opened = transport.Open_Socket();
+		if (multiple) {
+			Check(opened && busy->BoundPort == 1236, "a copy beside another takes the next free port");
+		} else {
+			Check(!opened, "a single copy still fails on a busy port");
+		}
+	}
+	Debug_MultipleInstances = false;
+}
+
+
 int main(void)
 {
+	Test_Busy_Port_Moves_On();
 	Test_Full_Socket_Keeps_The_Queue();
 	Test_Round_Trip();
 	Test_Drain_Is_Bounded();
