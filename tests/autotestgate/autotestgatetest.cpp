@@ -21,8 +21,7 @@ int Failures = 0;
 
 void Check(bool condition, char const * what)
 {
-	std::printf("%-64s %s
-", what, condition ? "ok" : "FAILED");
+	std::printf("%-64s %s\n", what, condition ? "ok" : "FAILED");
 	if (!condition) {
 		Failures++;
 	}
@@ -41,7 +40,7 @@ std::set<std::string> Registered_Steps(void)
 			inside = true;
 		} else if (inside && line.find("return(handlers)") != std::string::npos) {
 			break;
-		} else if (inside && line.rfind("		{\"", 0) == 0) {
+		} else if (inside && line.rfind("\t\t{\"", 0) == 0) {
 			std::size_t const end = line.find('"', 4);
 			names.insert(line.substr(4, end - 4));
 		}
@@ -63,8 +62,7 @@ void Test_Every_Registered_Step_Is_Classified(void)
 	}
 	Check(missing.empty(), "every registered step has a class");
 	if (!missing.empty()) {
-		std::printf("  unclassified:%s
-", missing.c_str());
+		std::printf("  unclassified:%s\n", missing.c_str());
 	}
 }
 
@@ -88,7 +86,6 @@ int main()
 {
 	Test_Every_Registered_Step_Is_Classified();
 	Test_Gate();
-	std::printf("%s
-", Failures == 0 ? "all passed" : "FAILURES");
+	std::printf("%s\n", Failures == 0 ? "all passed" : "FAILURES");
 	return(Failures == 0 ? 0 : 1);
 }
