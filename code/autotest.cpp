@@ -30,6 +30,7 @@
 #include "sendfile.h"
 #include "session.h"
 #include "shellmap.h"
+#include "swizzle.h"
 #include "replay.h"
 #include "spawner.h"
 #include "spawnpeers.h"
@@ -10125,6 +10126,22 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
+// orphanload: loads the quick save, then loads it again with its pointers made unresolvable, as a save with an orphan does.
+// Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
+static void Orphanload_Step(StepType const &)
+{
+	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
+	std::string const file = Quick_Save_File_Name(kind);
+	bool loaded = LoadOptionsClass().Load_File(file.c_str());
+	DebugString("AUTOTEST orphanload: good load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	Swizzler.Fail_Next_Resolve();
+	loaded = LoadOptionsClass().Load_File(file.c_str());
+	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
+	_exit(0);
+}
+
+
 // rounding <near|chop|up|down|guard>: sets the game thread's rounding mode for the rest of the run, or turns the per-frame guard back on.
 static void Rounding_Step(StepType const & step)
 {
@@ -10682,6 +10699,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"speakas", Speakas_Step},
 		{"stopspeaking", [](StepType const &) {Stop_Speaking();}},
 		{"evalines", [](StepType const &) {Log_Eva_Lines();}},
+		{"evatypes", [](StepType const &) {Log_Eva_Types();}},
+		{"evavoice", [](StepType const & step) {
+			DebugString("AUTOTEST   evavoice %d: %s\n", step.Argument_Int(), Set_Eva_Voice(step.Argument_Int()) ? "set" : "refused");
+		}},
 		{"evafile", Evafile_Step},
 		{"musicstage", Musicstage_Step},
 		{"musicscan", Musicscan_Step},
@@ -10938,6 +10959,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"typesread", No_Action_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
+		{"orphanload", Orphanload_Step},
 		{"rounding", Rounding_Step},
 		{"quit", Quit_Step},
 	};

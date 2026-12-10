@@ -1130,6 +1130,20 @@ bool Dump_Game_State(char const * path)
 }
 
 
+/// Set when a load failed after it had torn the running game down: what is in the heaps is not a game to resume.
+static bool LoadLeftGameUnplayable = false;
+
+bool Load_Left_Game_Unplayable(void)
+{
+	return(LoadLeftGameUnplayable);
+}
+
+void Load_Forget_Unplayable(void)
+{
+	LoadLeftGameUnplayable = false;
+}
+
+
 /***************************************************************************
  * Load_Game -- loads a saved game                                         *
  *                                                                         *
@@ -1204,6 +1218,8 @@ bool Load_Game(const char *file_name)
 	Debug_Cheats_Reset();
 
 	Swizzler.Discard();
+	// From here the running game is gone, so a failure leaves nothing to go back to.
+	LoadLeftGameUnplayable = true;
 
 	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_LOAD);
 	bool res = false;
@@ -1258,6 +1274,7 @@ bool Load_Game(const char *file_name)
 	Sync_Recorder_Arm();
 	Sync_Report_Reset();
 	SaveManager.Autosave.Schedule(Frame);
+	LoadLeftGameUnplayable = false;
 
 	// Only a save that records its mods is compared; a load under a different list goes
 	// ahead and tells the player.

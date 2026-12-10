@@ -1250,13 +1250,19 @@ static int Eva_Priority_Named(std::string const & name)
 static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 {
 	static char const * const LIST = "DialogList";
-	EvaTypes = {"Allied", "Russian", "Yuri"};
 	int const typecount = ini.Entry_Count("EVATypes");
 	for (int index = 0; index < typecount; index++) {
 		std::string const type = ini.Get_String("EVATypes", ini.Get_Entry("EVATypes", index));
-		if (!type.empty()) {
+		bool known = false;
+		for (std::string const & have : EvaTypes) {
+			known = known || _stricmp(have.c_str(), type.c_str()) == 0;
+		}
+		if (!type.empty() && !known) {
 			EvaTypes.push_back(type);
 		}
+	}
+	for (EvaLineType & earlier : EvaLines) {
+		earlier.Sample.resize(EvaTypes.size());
 	}
 	int const count = ini.Entry_Count(LIST);
 	for (int index = 0; index < count; index++) {
@@ -1293,6 +1299,7 @@ static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 void Load_Eva(void)
 {
 	EvaLines.clear();
+	EvaTypes = {"Allied", "Russian", "Yuri"};
 	std::fill(VoiceLines, VoiceLines + VOX_COUNT, -1);
 
 	CCINIClass ini;
@@ -1389,6 +1396,16 @@ int Eva_Line_Count(void)
 std::string Eva_Line_Name(int index)
 {
 	return(index >= 0 && index < (int)EvaLines.size() ? EvaLines[index].Name : std::string());
+}
+
+
+void Log_Eva_Types(void)
+{
+	std::string list;
+	for (std::string const & type : EvaTypes) {
+		list += (list.empty() ? "" : ",") + type;
+	}
+	DebugString("AUTOTEST   evatypes %s side %d name %s\n", list.c_str(), EvaSide, EvaVoiceName.c_str());
 }
 
 

@@ -39,6 +39,8 @@ int Eva_Line_Count(void);
 std::string Eva_Line_Name(int index);
 // Writes each announcer line with its priority, its Type and its volume to the debug log, for tests.
 void Log_Eva_Lines(void);
+// Writes the declared announcer voices, the position of the one speaking and its name, for tests.
+void Log_Eva_Types(void);
 void Speak_AI(void);
 void Stop_Speaking(void);
 void Reset_Speech(void);

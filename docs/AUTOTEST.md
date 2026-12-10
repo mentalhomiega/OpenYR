@@ -646,6 +646,8 @@ at 0, so raise the ones a test needs with `volume`.
 | `speaknow <EVA name>` | Asks for that announcer line as the radar asks for its incoming-transmission line: STANDARD, with CRITICAL priority |
 | `speakas <standard\|queue\|interrupt\|queued_interrupt> <EVA name>` | Asks for that announcer line with that Type in place of its own, as the Play Speech trigger action asks for its line as INTERRUPT |
 | `stopspeaking` | Stops the announcer and clears its waiting lines |
+| `evatypes` | Writes the declared announcer voices, the position of the one speaking (-1 for none) and its name |
+| `evavoice <index>` | Switches the announcer to the voice at that position as the Set EVA Voice trigger action does, and writes `set` or `refused` |
 | `evalines` | Writes each announcer line with its priority, type, volume and sample in the current voice, or `-` when it has none |
 
 ## Campaign missions

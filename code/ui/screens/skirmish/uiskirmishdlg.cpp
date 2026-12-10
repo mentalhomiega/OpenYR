@@ -532,7 +532,8 @@ static void Seat_Co_Op_Person(UISkirmishState & state, LobbyLayoutType const & l
 	for (int color = 0; !layout.Color_Allowed(person.Color) && color < (int)state.Colors.size(); color++) {
 		person.Color = layout.Color_Allowed(color) ? color : person.Color;
 	}
-	if (person.Start > 0 && state.Starts[person.Start].Disabled) {
+	// The row still holds a start of the map the lobby showed before, which this map may not have.
+	if (person.Start > 0 && (!Index_In_Range(person.Start, state.Starts.size()) || state.Starts[person.Start].Disabled)) {
 		person.Start = 0;
 	}
 }
@@ -875,6 +876,8 @@ void UI_Skirmish_State(UISkirmishState & state)
 	Restore_Remembered_Options(state);
 	Fill_Lobby(state);
 	Fill_Slots(state);
+	// Fill_Lobby's layout pass ran on empty rows; the player's rows are kept only from here.
+	state.OwnKept = false;
 	Apply_Layout(state);
 
 	Clear_Vector(&Session.Players);
