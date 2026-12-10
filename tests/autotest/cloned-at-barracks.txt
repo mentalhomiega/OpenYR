@@ -1,0 +1,13 @@
+; Ares ClonedAt naming the barracks itself, with CloningFacilityIgnoresFactories=no. The player owns two barracks (GAPILE) and a power
+; plant, and one barracks produces a GI. Expected: no stack overflow; count E1 shows 2 (the GI and the other barracks' copy).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/cloned-at-barracks.txt -Seconds 120 -Filter "AUTOTEST   count|AUTOTEST   where E1|Exception"
+10 rules cloned-at-barracks.ini
+30 command CenterBase
+35 reveal
+40 own GAPOWR 60 20
+41 own GAPILE 64 20
+42 own GAPILE 64 26
+60 produce E1
+400 count E1
+401 where E1
+500 quit

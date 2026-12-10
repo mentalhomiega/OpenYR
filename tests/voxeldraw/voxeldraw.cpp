@@ -236,6 +236,27 @@ int main(void)
 		Checked++;
 	}
 
+	// A rectangle larger than the buffer, or off its edges, is clipped to it.
+	struct ClipCase { int X, Y, W, H, ExpectX, ExpectY, ExpectW, ExpectH; };
+	ClipCase const clips[] = {
+		{ 4, 4, 100, 100, 4, 4, 100, 100 },
+		{ -20, -30, 400, 500, 0, 0, 256, 256 },
+		{ 200, 250, 100, 100, 200, 250, 56, 6 },
+		{ 300, 10, 20, 20, 300, 10, 0, 20 },
+		{ 10, -50, 20, 20, 10, 0, 20, 0 },
+	};
+	for (ClipCase const & clip : clips) {
+		int x = clip.X, y = clip.Y, w = clip.W, h = clip.H;
+		VoxelDrawSystem::Clip_To_Buffer(x, y, w, h);
+		bool const empty = clip.ExpectW == 0 || clip.ExpectH == 0;
+		bool const ok = empty ? (w == 0 || h == 0) : (x == clip.ExpectX && y == clip.ExpectY && w == clip.ExpectW && h == clip.ExpectH);
+		if (!ok) {
+			std::printf("FAILED clip %d,%d %dx%d gave %d,%d %dx%d\n", clip.X, clip.Y, clip.W, clip.H, x, y, w, h);
+			Failures++;
+		}
+		Checked++;
+	}
+
 	std::printf("%-52s %s\n", "Voxel drawing matches the recorded assembly", Failures == 0 ? "ok" : "FAILED");
 	std::printf("checked %d cases, %d mismatches\n", Checked, Failures);
 

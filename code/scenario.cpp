@@ -1251,6 +1251,7 @@ void Clear_Scenario(void)
 	Stop_All_Sound_Effects();
 	Reset_Speech();
 	Sync_Recorder_Disarm();
+	AutoTest_Scenario_Cleared();
 
 	int index;
 

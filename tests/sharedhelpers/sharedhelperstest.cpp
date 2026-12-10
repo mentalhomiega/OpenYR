@@ -11,6 +11,7 @@
 // the trim and text helpers in strutil.h and the mod folder name in mods.h. Needs no game data.
 
 #include "ahtoi.h"
+#include "framesample.h"
 #include "hexdigit.h"
 #include "hexformat.h"
 #include "littleendian.h"
@@ -232,8 +233,19 @@ void Test_Rtti_Is_Foot()
 }
 
 
+void Test_Frame_Sample_Due()
+{
+	Check(!Frame_Sample_Due(100, 100, 15), "a reading taken this frame is not due again");
+	Check(!Frame_Sample_Due(114, 100, 15), "a reading is not due before the interval passes");
+	Check(Frame_Sample_Due(115, 100, 15), "a reading is due when the interval has passed");
+	Check(Frame_Sample_Due(10, 40000, 15), "a game that starts over reads at once, not after the last game's length");
+	Check(Frame_Sample_Due(0, -30, 15), "the first reading is due");
+}
+
+
 int main()
 {
+	Test_Frame_Sample_Due();
 	Test_Little_Endian();
 	Test_Trim();
 	Test_Equals_No_Case();

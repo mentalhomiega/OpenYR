@@ -3655,6 +3655,15 @@ void BuildingClass::Release_Clones(TechnoClass const * base)
 	if ((!vehicle && !soldier) || !type->IsCloneable) {
 		return;
 	}
+	// A copy leaving a listed barracks must not release copies of itself in turn, or two such barracks would recurse for ever.
+	static bool releasing = false;
+	if (releasing) {
+		return;
+	}
+	struct ReleasingScope {
+		ReleasingScope() { releasing = true; }
+		~ReleasingScope() { releasing = false; }
+	} scope;
 	bool const listed = type->ClonedAt.Count() > 0;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass * vat = Buildings[index];

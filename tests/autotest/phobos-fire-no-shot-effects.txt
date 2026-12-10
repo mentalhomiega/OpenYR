@@ -1,0 +1,17 @@
+; A weapon's attached effects and the firer's DiscardOn=firing count belong to a shot that leaves the firer. The overlay
+; phobos-fire-no-shot-effects.ini gives the player's Rhino tank an AreaFire weapon with no strike cell, so it never fires,
+; and the player's Grizzly tank a cannon that fires every 30 frames. Both weapons attach the cumulative effect
+; TestMark to the enemy GI they are aimed at.
+; Expected: "fire frame" lines for MTNK only, and one "attached effect TestMark on E1" line per Grizzly shot (about
+; 9 in the run); none for the Rhino, which fires nothing. Before the fix the Rhino added one instance every frame.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/phobos-fire-no-shot-effects.txt -Seconds 60 -Filter "AUTOTEST fire frame|AUTOTEST +attached effect|Exception"
+10 rules phobos-fire-no-shot-effects.ini
+20 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 30
+41 grantunit MTNK 56 34
+42 enemy E1 66 32
+60 forceattack HTNK 66 32
+61 forceattack MTNK 66 32
+330 quit

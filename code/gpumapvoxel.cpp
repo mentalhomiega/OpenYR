@@ -766,9 +766,26 @@ static bool Load_Lights(GpuDrawList const & list, std::vector<std::vector<LayerD
 }
 
 
+// The drawer's projection matters through its I and J fields only; K is never written on the GPU path.
 static bool Same_Projection(Vector3i16 const (&a)[4], Vector3i16 const (&b)[4])
 {
-	return(std::memcmp(a, b, sizeof(a)) == 0);
+	for (int row = 0; row < 4; row++) {
+		if (a[row].I != b[row].I || a[row].J != b[row].J) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+static std::uint64_t Hash_Projection(std::uint64_t hash, Vector3i16 const (&projection)[4])
+{
+	unsigned short words[8];
+	for (int row = 0; row < 4; row++) {
+		words[row * 2] = projection[row].I;
+		words[row * 2 + 1] = projection[row].J;
+	}
+	return(Hash_Words(hash, words, sizeof(words)));
 }
 
 
@@ -795,7 +812,7 @@ static bool Cull_Wanted(LayerDraw const & layer, VoxelRenderStruct const & objec
 	}
 	VoxelFuncArgumentStruct const & arg = layer.Setup.Arg;
 	int const sizes[3] = { arg.XSize, arg.YSize, arg.ZSize };
-	std::uint64_t const hash = Hash_Words(Hash_Words(FNV64_BASIS, arg.TransformMatrix, sizeof(arg.TransformMatrix)), sizes, sizeof(sizes));
+	std::uint64_t const hash = Hash_Words(Hash_Projection(FNV64_BASIS, arg.TransformMatrix), sizes, sizeof(sizes));
 	CullAnswer & answer = _CullAnswers[(hash ^ (layer.Lit ? 1 : 0)) % std::size(_CullAnswers)];
 	if (!answer.Known || answer.Lit != layer.Lit || !Same_Projection(answer.Projection, arg.TransformMatrix) || std::memcmp(answer.Sizes, sizes, sizeof(sizes)) != 0) {
 		std::memcpy(answer.Projection, arg.TransformMatrix, sizeof(answer.Projection));
@@ -934,7 +951,7 @@ static void Use_Visible_Set(LayerDraw & layer, bool ordered, int & budget)
 	if (kept.SetEpoch != _VisibleEpoch) {
 		unsigned char const flags[2] = { (unsigned char)(layer.Lit ? 1 : 0), (unsigned char)(ordered ? 1 : 0) };
 		std::uint64_t hash = Hash_Words(FNV64_BASIS, &layer.Key, sizeof(layer.Key));
-		hash = Hash_Words(hash, projection, sizeof(projection));
+		hash = Hash_Projection(hash, projection);
 		hash = Hash_Words(hash, flags, sizeof(flags));
 		kept.Set = &_Visible[hash];
 		kept.SetEpoch = _VisibleEpoch;

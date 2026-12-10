@@ -1557,27 +1557,32 @@ bool UnitClass::Place_Passenger_Beside(FootClass * passenger)
 
 
 /// <summary>
-/// Puts every passenger on a free cell beside this vehicle. A passenger with no free cell to go to stays aboard.
+/// Puts every passenger on a free cell beside this vehicle. A passenger with no free cell to go to stays aboard, in
+/// its place in the hold, and does not hold up the others.
 /// </summary>
 void UnitClass::Eject_Passengers(void)
 {
-	for (int remaining = Cargo.How_Many(); remaining > 0; remaining--) {
+	std::vector<FootClass *> stayers;
+	while (Cargo.How_Many() > 0) {
 		FootClass * passenger = Cargo.Detach_Object();
 		if (passenger == NULL) {
 			break;
 		}
 
-		bool const placed = Place_Passenger_Beside(passenger);
-
-		if (placed) {
-			if (Class->IsGunner && Cargo.How_Many() == 0) {
+		if (Place_Passenger_Beside(passenger)) {
+			if (Class->IsGunner && Cargo.How_Many() == 0 && stayers.empty()) {
 				Remove_Gunner(passenger);
 			}
 			passenger->Assign_Mission(MISSION_GUARD);
 		} else {
-			Cargo.Attach(passenger);
-			passenger->Hidden();
+			stayers.push_back(passenger);
 		}
+	}
+
+	// The hold gives up its last passenger first, so the ones that stayed go back in the opposite order.
+	for (auto stayer = stayers.rbegin(); stayer != stayers.rend(); ++stayer) {
+		Cargo.Attach(*stayer);
+		(*stayer)->Hidden();
 	}
 }
 
