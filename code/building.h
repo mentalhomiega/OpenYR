@@ -719,6 +719,7 @@ class BuildingClass : public TechnoClass
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
 		bool Release_Absorbed(void);
+		void Release_Passengers_On_Sale(Cell const * foundation, int cells);
 		bool Takes_Walk_Ins(FootClass const * object) const;
 		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
 

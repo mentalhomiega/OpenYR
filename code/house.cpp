@@ -3797,6 +3797,11 @@ void HouseClass::Detach(AbstractClass const * target, bool all)
 			ConYards.Delete(((BuildingClass *)target));
 			SecretLabs.Delete(((BuildingClass *)target));
 		}
+	} else if (all && (target->RTTI == RTTI_INFANTRY || target->RTTI == RTTI_UNIT || target->RTTI == RTTI_AIRCRAFT)) {
+		// A tunnel network's hold has no holder object of its own, so an occupant that is deleted leaves it here.
+		for (CargoClass & hold : TunnelCargo) {
+			hold.Detach((FootClass *)target);
+		}
 	}
 
 	for (int i = 0; i < ARRAY_SIZE(Paths); i++) {
@@ -4174,8 +4179,14 @@ static void Destroy_Selected(HouseClass * house, DestroyScope scope)
 		}
 
 		last = techno;
+		bool const was_inside = techno->IsInLimbo && techno->Is_Foot();
 		int damage = techno->Strength;
 		techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+
+		// A passenger destroyed in limbo (in an ally's transport, or a tunnel entrance's hold) never runs the death sequence the hit started, so it is deleted here.
+		if (was_inside && techno->IsActive && techno->Strength <= 0) {
+			techno->Delete_Me();
+		}
 	}
 }
 

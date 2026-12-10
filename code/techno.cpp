@@ -10593,15 +10593,23 @@ void TechnoClass::Kill_All_In(CargoClass & cargo, TechnoClass * source)
 {
 	while (cargo.Is_Something_Attached()) {
 		cargo.Attached_Object()->Remove_From_Team();
-		FootClass * foot = cargo.Detach_Object();
-		if (foot != NULL) {
-			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
-				DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
-			}
-			foot->Kill_Cargo(foot);
-			foot->Record_The_Kill(source);
-			foot->Delete_Me();
+		Kill_Passenger(cargo.Detach_Object(), source);
+	}
+}
+
+
+/// <summary>
+/// Destroys one passenger that has already left its hold, with its own cargo, crediting the kill to source.
+/// </summary>
+void TechnoClass::Kill_Passenger(FootClass * foot, TechnoClass * source)
+{
+	if (foot != NULL) {
+		if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+			DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
 		}
+		foot->Kill_Cargo(foot);
+		foot->Record_The_Kill(source);
+		foot->Delete_Me();
 	}
 }
 

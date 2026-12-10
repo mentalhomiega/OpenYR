@@ -187,6 +187,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `primary <TypeID>` | Toggles the primary flag of the player's first structure of that type, as the structure's self action does when the house has more than one factory of its kind |
 | `factories` | Writes each structure that builds something, whoever owns it, with what it builds (`vehicle`, `infantry`, `aircraft` or `structure`), whether it is naval, whether it is its house's primary factory and whether it is in limbo |
 | `kill <TypeID> [1]` | Destroys every computer object of the type with no attacker, the C4 warhead forced; with a `1`, every player object of the type instead |
+| `deleteinside <TypeID>` | Deletes every soldier, vehicle or aircraft of the type that is in limbo (a passenger or a tunnel occupant), whoever owns it, without killing it first, and logs each |
 | `sinkrow <TypeID>` | Logs, for each object of the type, whether it is sinking, the waterline row it keeps for drawing and its sync check value |
 | `hollow <TypeID>` | Sets the strength of the player's factory-held object of that type to zero while it is in production, so it leaves the factory with no radio link (the state of an internal dummy unit). It logs each object it sets. |
 | `setlocal <index> <value>`, `setglobal <index> <value>` | Sets a scenario variable when the value is 1 and clears it when it is 0, as a trigger action does |
@@ -379,7 +380,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `hit <TypeID>:<Warhead>[@<FirerTypeID>] <amount>` | hits every object of that type, whoever owns it, with that warhead, fired by one of the player's objects of another type, or of the named type, and writes each one's strength, berzerk, stun, curtain and disabled-weapons state |
 | `action <TypeID> x y` | writes what the player's object of that type would do when clicked on the object standing on that cell |
 | `clickon <TypeID> x y` | clicks the player's object of that type on the object standing on that cell, as the player would with it selected |
-| `enter <TypeID> x y` | sends the player's soldiers or vehicles of that type into the structure on that cell |
+| `enter <TypeID> x y [enemy\|ally]` | sends the player's soldiers or vehicles of that type into the structure on that cell; with `enemy` or `ally`, those of an enemy or an ally of the player instead |
 | `capture <TypeID> x y` | sends the player's idle objects of that type to capture or infiltrate the structure on that cell |
 | `tabflash` | writes which tabs of the modern sidebar panel flash, one bit per tab |
 | `ambient <TypeID>` | writes the ambient sound each object of that type has attached |

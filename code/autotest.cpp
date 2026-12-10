@@ -5367,11 +5367,12 @@ static void Follow_Step(StepType const & step)
 }
 
 
-// enter <TypeID> x y [enemy]: the player's objects of that type enter the structure, or else the vehicle, on that cell.
+// enter <TypeID> x y [enemy|ally]: the player's objects of that type enter the structure, or else the vehicle, on that cell.
 // With enemy, the objects of the type that the player does not own and is not allied with enter it instead.
 static void Enter_Step(StepType const & step)
 {
 	bool const enemy_enters = Word(step.Words, 5) == "enemy";
+	bool const ally_enters = Word(step.Words, 5) == "ally";
 	TechnoClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	if (building == NULL) {
 		building = Map[Cell(step.X, step.Y)].Cell_Unit();
@@ -5379,7 +5380,8 @@ static void Enter_Step(StepType const & step)
 	DebugString("AUTOTEST enter %s -> %s\n", step.Argument.c_str(), building != NULL ? building->TClass->Name() : "(none)");
 	for (int index = 0; building != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
+		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) :
+			ally_enters ? (techno->House != PlayerPtr && techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
 		if (techno->Is_Foot() && owned && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			techno->Assign_Mission(MISSION_ENTER);
 			techno->Assign_Destination(building);
@@ -6702,6 +6704,20 @@ static void Kill_Step(StepType const & step)
 		if (player == (step.X == 1) && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			DebugString("AUTOTEST   kill %s at %d,%d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y);
 			Destroy_Techno(techno, NULL);
+		}
+	}
+}
+
+
+// deleteinside <TypeID>: deletes every soldier, vehicle or aircraft of the type that is in limbo (a passenger, a tunnel occupant), whoever
+// owns it, as a script or an effect that removes an object does, without killing it first.
+static void Deleteinside_Step(StepType const & step)
+{
+	for (int index = Technos.Count() - 1; index >= 0; index--) {
+		TechnoClass * techno = Technos[index];
+		if (techno->Is_Foot() && techno->IsInLimbo && Is_Techno_Named(techno, step.Argument)) {
+			DebugString("AUTOTEST   deleteinside %s of %s\n", techno->TClass->Name(), techno->House->Class->Name());
+			techno->Delete_Me();
 		}
 	}
 }
@@ -10709,6 +10725,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"setlocal", [](StepType const & step) {Set_Scenario_Variable(step, false);}},
 		{"setglobal", [](StepType const & step) {Set_Scenario_Variable(step, true);}},
 		{"killhouse", Killhouse_Step},
+		{"deleteinside", Deleteinside_Step},
 		{"mpainodes", Mpainodes_Step},
 		{"killtag", Killtag_Step},
 		{"price", Price_Step},
@@ -10915,7 +10932,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 static bool Changes_This_Copy_Only(std::string_view command)
 {
 	static std::unordered_set<std::string_view> const steps = {
-		"own", "neutral", "spawn", "grantunit", "kill", "killhouse", "killtag", "hurt", "grant", "grantai",
+		"own", "neutral", "spawn", "grantunit", "kill", "deleteinside", "killhouse", "killtag", "hurt", "grant", "grantai",
 		"chargeai", "produceai", "credits", "transfer", "cmove", "setlocal", "setglobal", "trigaction",
 		"trigactionline", "tagtype", "reveal", "settile",
 	};

@@ -1,0 +1,31 @@
+; Tunnel, [TunnelTypes], Passengers and MaxSize (Ares) with the ares-tunnel-delete-occupant mod: GAPOWR and NAPOWR are entrances to one network.
+; Three soldiers of the computer ally Special (E1, E2, ENGINEER) walk into the player's GAPOWR at 60,30. At frames 400 and 405 the Engineer (the last in, so the head of the hold) and the E1 are deleted
+; while the entrances stand, as a script or the defeat of its owner removes an object. The hold of the player's entrances then has
+; to forget it, whether it sat at the head of the chain or not. The player saves the game, has the NAPOWR at 66,28 unload, and
+; loses both entrances.
+; Expected: listhouse of Special at 300 shows three soldiers in limbo; at 410 only the E2 is left, in limbo; at 600 it stands on
+; the map beside the NAPOWR; the save, the unload and the destruction of the entrances run without a crash or a DETACH CHECK failure.
+; Before the fix the hold kept pointing at the deleted soldier, and a later unload or save used freed memory.
+; Run: scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/ares-tunnel-delete-occupant.txt -Mods src-agent53/tests/autotest/ares-tunnel-delete-occupant -Seconds 120 -Filter "AUTOTEST *(listhouse Special|deleteinside|enter)|Exception|DETACH|SAVING GAME"
+; Run it with OPENYR_DETACH_CHECK=2 as well.
+30 command CenterBase
+35 reveal
+40 own GAPOWR 60 30
+41 own NAPOWR 66 28
+50 ally E1 57 34
+51 ally E2 57 35
+52 ally ENGINEER 57 36
+60 enter E1 60 30 ally
+61 enter E2 60 30 ally
+62 enter ENGINEER 60 30 ally
+300 listhouse Special
+400 deleteinside ENGINEER
+405 deleteinside E1
+410 listhouse Special
+420 command QuickSave
+440 unload 66 28
+600 listhouse Special
+700 kill GAPOWR 1
+710 kill NAPOWR 1
+800 listhouse Special
+850 quit
