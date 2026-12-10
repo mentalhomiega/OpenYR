@@ -889,8 +889,9 @@ class TechnoClass :	public RadioClass,
 		void Fire_Death_Weapon(void);
 		// Sets off the weapon's projectile at this object's centre, with this object as the firer.
 		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage);
-		// The same with another firer, or with none and the house the blast is credited to.
-		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house);
+		// The same with another firer, or with none and the house the blast is credited to. The projectile is placed at the
+		// centre first, unless at_centre is false: gamemd's death weapon detonates a projectile that still sits at 0,0,0.
+		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house, bool at_centre = true);
 		// The armor a warhead meets when it is aimed at this object: an active Phobos shield's unless the warhead penetrates it.
 		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;

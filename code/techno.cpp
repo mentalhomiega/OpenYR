@@ -14710,7 +14710,9 @@ void TechnoClass::Fire_Death_Weapon(void)
 	}
 
 	DebugString("Death weapon: %s sets off %s for %d at %d,%d\n", TClass->Name(), weapon->Name(), damage, Get_Cell().X, Get_Cell().Y);
-	Detonate_Weapon_On_Self(weapon, damage);
+	// gamemd limbos the new projectile and detonates it at this object's coordinates without moving it (0x70D690), so its
+	// land type and animation read cell 0,0.
+	Detonate_Weapon_On_Self(weapon, damage, this, House, false);
 }
 
 
@@ -14720,7 +14722,7 @@ void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage)
 }
 
 
-void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house)
+void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house, bool at_centre)
 {
 	if (weapon == NULL || weapon->Bullet == NULL) {
 		return;
@@ -14731,7 +14733,11 @@ void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, 
 		if (firer == NULL) {
 			bullet->CreditedHouse = house;
 		}
-		bullet->Detonate_Placed(Center_Coord());
+		if (at_centre) {
+			bullet->Detonate_Placed(Center_Coord());
+		} else {
+			bullet->Detonate(Center_Coord());
+		}
 		delete bullet;
 	}
 }
