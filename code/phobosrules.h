@@ -587,11 +587,11 @@ namespace PhobosRules
 
 	/*
 	 * A countdown in game frames that can be paused, with the behaviour of the frame timers the Phobos shield keys are
-	 * described with. A stopped timer has no time left, so resuming it makes it complete at once.
+	 * described with. Resume continues a paused timer only; a stopped timer stays stopped.
 	 */
 	struct FrameTimer
 	{
-		// The frame the countdown last started or resumed on, or -1 while it is stopped or paused.
+		// The frame the countdown last started or resumed on, -1 while it is stopped and -2 while it is paused.
 		int StartFrame = -1;
 		// The frames it had left at StartFrame, or while paused.
 		int Duration = 0;
@@ -602,17 +602,17 @@ namespace PhobosRules
 		{
 			if (Is_Ticking()) {
 				Duration = Time_Left(now);
-				StartFrame = -1;
+				StartFrame = -2;
 			}
 		}
 		void Resume(int now)
 		{
-			if (!Is_Ticking()) {
+			if (StartFrame == -2) {
 				StartFrame = now;
 			}
 		}
 
-		bool Is_Ticking(void) const {return(StartFrame != -1);}
+		bool Is_Ticking(void) const {return(StartFrame >= 0);}
 		int Time_Left(int now) const
 		{
 			if (!Is_Ticking()) {

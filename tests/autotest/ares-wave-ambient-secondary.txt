@@ -1,0 +1,11 @@
+; The AmbientDamage of a laser wave comes from the weapon that fired it. The ares-wave-ambient-secondary mod gives the Grizzly (MTNK) a primary
+; laser with AmbientDamage 7 whose warhead does nothing to a barracks, and a secondary laser with AmbientDamage 3, so it fires the secondary at an enemy barracks 6 cells east.
+; Expected: "wave ambient type 1 damage 3" lines and none with damage 7.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/ares-wave-ambient-secondary.txt -Mods src-agent53/tests/autotest/ares-wave-ambient-secondary -Seconds 60 -Filter "AUTOTEST wave|AUTOTEST strike|Exception"
+30 command CenterBase
+100 own MTNK 60 44
+103 enemy GAPILE 66 44
+106 reveal
+110 view 63 47
+200 strike MTNK 66 44
+300 quit

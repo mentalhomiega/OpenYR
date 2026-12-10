@@ -66,7 +66,7 @@ class WaveClass : public ObjectClass
 		void Wave_Recalc_Affected_Cells(void);
 		void Build_Wave_Shape(Coord const & coord1, Coord const & coord2);
 		void Wave_Shape_AI(void);
-		void Sonic_Damage(Coord const & coord);
+		void Sonic_Damage(Coord const & coord, WeaponTypeClass const * weapon = NULL);
 		void Ambient_Damage_Cells(void);
 		void Sonic_Add_Cell(Cell const & cell);
 
@@ -176,6 +176,9 @@ class WaveClass : public ObjectClass
 		 * warhead the wave inflicts, and it is never harmed by its own wave.
 		 */
 		TechnoClass * Source;
+
+		// The weapon that fired the wave, whose AmbientDamage a laser or magnetron wave deals.
+		WeaponTypeClass const * Weapon;
 
 		/// Unused
 		FacingClass Facing;
