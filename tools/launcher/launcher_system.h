@@ -33,6 +33,9 @@ bool Fetch_Text(std::wstring const & source, std::string & body, std::wstring & 
 // Receives the bytes done and the total (zero when unknown). It may pump messages.
 using ProgressType = std::function<void(std::uint64_t done, std::uint64_t total)>;
 
+// Like ProgressType, but returning false stops the work (a cancel).
+using ContinueType = std::function<bool(std::uint64_t done, std::uint64_t total)>;
+
 // Copies a download to a file, or a local file. The file is removed when the download fails.
 bool Download_File(std::wstring const & source, std::wstring const & path, ProgressType const & progress, std::wstring & error);
 
@@ -57,8 +60,9 @@ struct DownloadOptionsType
 // restarts the file, and a failed download leaves the part for the next try.
 bool Download_To_File(std::wstring const & source, std::wstring const & path, DownloadOptionsType const & options, ProgressType const & progress, std::wstring & error);
 
-// The SHA-256 digest of a file, in lower-case hex.
-bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring & error);
+// The SHA-256 digest of a file, in lower-case hex. When keep_going returns false the check stops, and the
+// result is false with an empty error.
+bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring & error, ContinueType const & keep_going = nullptr);
 
 // True when a Game.exe is running from this folder. Other copies of Game.exe do not count.
 bool Game_Running(std::wstring const & folder);

@@ -105,6 +105,8 @@ needs them.
 | `Frame_Sample_Due(frame, last_frame, interval)` | `framesample.h` | Whether a reading taken every `interval` frames is due. A frame before the last reading (new game, loaded save) counts as due. |
 | `Monotonic_Nanoseconds()` | `monotonic.h` | The steady clock in nanoseconds, for waits finer than a millisecond. |
 | `Fine_Wait_Until(deadline)` | `framewait.h` | Waits until `Monotonic_Nanoseconds()` reaches `deadline`: a coarse sleep, then a short spin. |
+| `FrameLag` (`Tick(now)`, `Take(step)`, `Drop_If_Over`, `Reset`) | `framelag.h` | Time owed to a fixed-step loop from 32-bit millisecond readings such as `timeGetTime()`; correct across the clock's wrap. |
+| `Wait_Once(gave_up, wait)` | `waitonce.h` | Runs a timed wait unless an earlier one timed out, so a stuck thing costs one timeout in total. |
 | `NetTiming::FrameDeadline`, `FramePeriod` | `nettiming.h` | Frame end times that add an exact period each frame, so a rate that does not divide a second does not drift. A frame more than 2 ms late restarts the schedule, so a slow frame is never made up. |
 | `Local_Time(stamp, parts)`, `Utc_Time(stamp, parts)` | `wallclock.h` | Portable calendar fields of a `time_t`. Returns false when the conversion fails; read `parts` only after true. |
 | `Frame` | `ftimer.h` | The game frame counter. Sync-safe, and the same on every machine. |

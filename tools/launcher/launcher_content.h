@@ -15,6 +15,8 @@
 #include <utility>
 #include <vector>
 
+#include "launcher_system.h"
+
 /*
  * The launcher's content logic, without a window: the data file (content.ini) that lists the game
  * packages, the places a player's copy of Red Alert 2 and Yuri's Revenge may be found, and the community
@@ -274,8 +276,9 @@ struct InstallOptionsType
 ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error);
 
 // Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
-// than the limit, fails the whole unpack.
-bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error);
+// than the limit, fails the whole unpack. When keep_going returns false (checked per entry and per block)
+// the unpack stops: the result is false with an empty error.
+bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going = nullptr);
 
 // The name of the folder inside the Mods folder that holds the download while it installs; the folder is
 // next to Mods so that the swap stays on one volume.

@@ -97,6 +97,8 @@ add_subdirectory(lobbymodes)
 add_subdirectory(spawner)
 add_subdirectory(cncnetcopy)
 add_subdirectory(fnv)
+add_subdirectory(framelag)
+add_subdirectory(waitonce)
 add_subdirectory(cncnet)
 add_subdirectory(report)
 add_subdirectory(stallcapture)
@@ -211,4 +213,10 @@ add_test(NAME toolkitheaders
 add_test(NAME simmathlint
     COMMAND "${CMAKE_COMMAND}" -DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P "${CMAKE_SOURCE_DIR}/cmake/CheckSimMath.cmake"
+)
+
+# The Gedo Edition manifest mounts the same archives as the Mental Omega one.
+add_test(NAME gedomanifest
+    COMMAND "${CMAKE_COMMAND}" -DOPENTS_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+        -P "${CMAKE_SOURCE_DIR}/cmake/CheckGedoManifest.cmake"
 )

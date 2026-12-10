@@ -6519,6 +6519,14 @@ static void Longsave_Step(StepType const & step)
 }
 
 
+// True when both paths name the same existing folder.
+static bool Same_Directory(std::string const & first, std::string const & second)
+{
+	std::error_code error;
+	return(!first.empty() && !second.empty() && std::filesystem::equivalent(first, second, error));
+}
+
+
 // usersettings <directory>: sets that directory as the player's own, changes the scroll rate and saves the settings as
 // the options menu does, then logs whether the file landed there, reads back as written, and left the working
 // folder's copy alone. The directory, the scroll rate and the working folder's file are put back afterwards.
@@ -6526,6 +6534,11 @@ static void Usersettings_Step(StepType const & step)
 {
 	std::string const directory = Word(step.Words, 2);
 	std::string const previous = User_Directory();
+	// The step deletes the settings file it finds in the directory, so it never targets a folder holding the player's own.
+	if (directory.empty() || Same_Directory(directory, ".") || Same_Directory(directory, previous)) {
+		DebugString("AUTOTEST   usersettings: FAILED '%s' is the working folder or the player's own directory\n", directory.c_str());
+		return;
+	}
 	int const rate = Options.ScrollRate;
 	int const wanted = rate + 1;
 	char const * const name = DeploymentConfig.SettingsFile.c_str();

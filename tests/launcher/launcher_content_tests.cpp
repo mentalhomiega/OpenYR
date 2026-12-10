@@ -126,6 +126,9 @@ void Test_Parse(void)
 	Check(content::Parse_Data(std::string("\xEF\xBB\xBF") + "[Package.B]\nName=b\nFiles=b.mix\n", data, error) && data.Packages.size() == 1, "a byte order mark before the first section is ignored");
 	Check(!content::Parse_Data("[Source.X]\nName=x\nKind=floppy\n", data, error), "an unknown source kind is refused");
 	Check(!content::Parse_Data("[Package.X]\nName=x\n", data, error), "a package with no Files is refused");
+	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=|, ,\n", data, error), "a Files list of only separators is refused");
+	Check(content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix, |\n", data, error) && data.Packages.size() == 1 && data.Packages[0].Files.size() == 1, "an entry of only separators is skipped");
+	Check(content::Package_States(data, content::PlacesType()).size() == 1, "its package can be checked without a crash");
 	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix\nKnown=a.mix,12,notahash\n", data, error), "a bad digest is refused");
 	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=..\\evil\n", data, error), "a mod folder with a separator is refused");
 	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=X\nDownloadUrl=https://example.org/x.zip\n", data, error), "a download without size and digest is refused");
@@ -352,6 +355,11 @@ void Test_Copy(void)
 	Write(root / "src" / "k.mix", "abc");
 	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), false, copy, error) == content::ResultType::Done && Read(root / "known" / "k.mix") == "abc", "one that matches is kept");
 
+	// A mismatching replacement leaves the installed file alone.
+	Write(root / "src" / "k.mix", "xyz");
+	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), true, copy, error) == content::ResultType::Failed && Read(root / "known" / "k.mix") == "abc", "a mismatching replacement keeps the installed file");
+	Check(!fs::exists(root / "known" / "k.mix.openyr-part"), "and leaves no temporary file");
+
 	fs::remove_all(root);
 }
 
@@ -362,6 +370,7 @@ void Test_Zip(void)
 	std::wstring error;
 
 	Write(root / "ok.zip", Make_Zip({{"mod.ini", "[Mod]\nName=x\n"}, {"sub/data.txt", "data"}}));
+	Check(!content::Extract_Zip((root / "ok.zip").wstring(), (root / "stopped").wstring(), 0, error, [](std::uint64_t, std::uint64_t) { return false; }) && error.empty(), "an unpack that is told to stop fails with no error");
 	Check(content::Extract_Zip((root / "ok.zip").wstring(), (root / "out").wstring(), 0, error) && Read(root / "out" / "sub" / "data.txt") == "data", "a zip unpacks with its folders");
 
 	Write(root / "slip.zip", Make_Zip({{"fine.txt", "x"}, {"../evil.txt", "bad"}}));
@@ -485,6 +494,18 @@ void Test_Install(void)
 	content::ModType broken = resume;
 	broken.Sha256 = std::string(64, 'c');
 	Check(content::Install_Mod(broken, split, options, error) == content::ResultType::Failed && fs::exists(root / "game" / "Mods" / "Resumed" / "mod.ini"), "an old copy left by an interrupted install is restored");
+
+	// A cancel while the download is checked, or unpacked, stops there and installs nothing.
+	fs::remove_all(root / "game" / "Mods");
+	for (wchar_t const * stage_name : {L"Checking", L"Unpacking"}) {
+		bool cancel_now = false;
+		content::InstallOptionsType stopping;
+		stopping.Cancelled = [&cancel_now]() { return cancel_now; };
+		stopping.Progress = [&cancel_now, stage_name](std::wstring const & stage, std::uint64_t, std::uint64_t) { cancel_now = cancel_now || stage == stage_name; };
+		Check(content::Install_Mod(resume, places, stopping, error) == content::ResultType::Cancelled, "a cancel during a later stage is reported");
+		Check(!fs::exists(root / "game" / "Mods" / "Resumed") && !fs::exists(root / "game" / "Mods" / content::DownloadFolder / "Test" / "unpack"), "it installs nothing and leaves nothing unpacked");
+		fs::remove_all(root / "game" / "Mods");
+	}
 
 	// A mod with no download is refused.
 	content::ModType none;
