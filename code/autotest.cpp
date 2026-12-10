@@ -15,6 +15,7 @@
 #include "_astar.h"
 #include "custompalette.h"
 #include "autotest.h"
+#include "autotestgate.h"
 #include "isotype.h"
 #include "theater.h"
 #include "mainloop.h"
@@ -10946,25 +10947,12 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 }
 
 
-// Steps that change this copy of the game, or show what only this copy's player may see, without an
-// event the other copies apply. Another player's script could use them to cheat.
-static bool Changes_This_Copy_Only(std::string_view command)
-{
-	static std::unordered_set<std::string_view> const steps = {
-		"own", "neutral", "spawn", "grantunit", "kill", "deleteinside", "killhouse", "killtag", "hurt", "grant", "grantai",
-		"chargeai", "produceai", "credits", "transfer", "cmove", "setlocal", "setglobal", "trigaction",
-		"trigactionline", "tagtype", "reveal", "settile",
-	};
-	return(steps.count(command) != 0);
-}
-
-
 void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
 
-	if (Network_Game() && Changes_This_Copy_Only(step.Command) && !Peers_Harness_Agreed()) {
-		DebugString("AUTOTEST refused %s: it changes this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
+	if (AutoTest_Step_Refused(step.Command, Network_Game(), Peers_Harness_Agreed())) {
+		DebugString("AUTOTEST refused %s: it can change or show this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
 		return;
 	}
 
