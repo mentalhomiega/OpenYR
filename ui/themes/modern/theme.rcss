@@ -118,7 +118,13 @@ body.titlemenu.live #screen-vignette
 {
 	background-color: var(--t-panel, #120d1ce8);
 	border: 1dp var(--t-edge, #6b43a8);
-	border-radius: 6dp;
+	border-radius: var(--radius-panel);
+}
+
+/* The colon after a caption belongs to the classic style. */
+.colon
+{
+	display: none;
 }
 
 /* Text */
@@ -130,9 +136,9 @@ body.titlemenu.live #screen-vignette
 /* Buttons */
 button, button.wide, button.tall
 {
-	height: 26dp;
+	height: var(--btn-small);
 	border: 1dp var(--t-edge-dim, #4d3d6b);
-	border-radius: 3dp;
+	border-radius: var(--radius-btn);
 	padding: 4dp 8dp 0 8dp;
 	color: var(--t-text, #ece6f7);
 	background-color: transparent;
@@ -141,7 +147,7 @@ button, button.wide, button.tall
 
 button.tall
 {
-	height: 32dp;
+	height: var(--btn-mid);
 	padding-top: 7dp;
 }
 
@@ -161,6 +167,7 @@ button:active, button.wide:active, button.tall:active
 	decorator: vertical-gradient(var(--t-press-top, #1a1424) var(--t-press-bottom, #2a203a));
 }
 
+/* A disabled control is flat, with no gradient, no accent edge and dim text, so it reads without its colour. */
 button.disabled, button:disabled, button.wide.disabled, button.wide:disabled, button.tall.disabled, button.tall:disabled,
 button.disabled:active, button:disabled:active, button.wide.disabled:active, button.wide:disabled:active,
 button.tall.disabled:active, button.tall:disabled:active
@@ -170,13 +177,32 @@ button.tall.disabled:active, button.tall:disabled:active
 	border: 1dp var(--t-disabled-edge, #2c2638);
 	padding: 4dp 8dp 0 8dp;
 	color: var(--t-disabled-text, #5f5873);
-	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
+	background-color: var(--t-disabled-top, #1c1825);
+	decorator: none;
 }
 
-.keys button:focus, .keys label.check:focus
+/* The keyboard focus is a thicker edge round a button and an underline under a check box's label, so it shows without
+   its colour. */
+.keys button:focus
 {
 	color: var(--t-text-hot, #ffffff);
 	border-color: var(--t-accent-strong, #d29bff);
+	border-top-width: var(--edge-focus);
+	border-right-width: var(--edge-focus);
+	border-bottom-width: var(--edge-focus);
+}
+
+.keys label.check:focus
+{
+	color: var(--t-text-hot, #ffffff);
+	text-decoration: underline;
+}
+
+.keys button.disabled:focus
+{
+	border-top-width: 1dp;
+	border-right-width: 1dp;
+	border-bottom-width: 1dp;
 }
 
 .keys button.disabled:focus
@@ -210,7 +236,7 @@ input[type='range'], input[type='text'], input[type='password'], textarea, selec
    reads without its colour. */
 .list .item
 {
-	height: 26dp;
+	height: var(--row-list);
 	padding-left: 8dp;
 	border-left: 3dp transparent;
 	line-height: 24dp;
@@ -331,13 +357,13 @@ scrollbarvertical sliderarrowdec:active, scrollbarvertical sliderarrowinc:active
 /* Text everywhere in the vector face, a notch smaller than the bitmap font it replaces. */
 body
 {
-	font-size: 14dp;
+	font-size: var(--font-body);
 }
 
 .sans, input[type='text'], input[type='password'], textarea, .list, .tooltip, .hotkey, .group > label, .group > .rule
 {
 	font-family: fullfnt;
-	font-size: 14dp;
+	font-size: var(--font-body);
 }
 
 input[type='text'], input[type='password'], textarea, .hotkey, select, select option
@@ -462,7 +488,7 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 
 #profile-line
 {
-	font-size: 11dp;
+	font-size: var(--font-small);
 	line-height: 14dp;
 	color: var(--t-muted, #a99bc9);
 }
@@ -490,7 +516,7 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 
 #update-line
 {
-	font-size: 11dp;
+	font-size: var(--font-small);
 	line-height: 14dp;
 	color: var(--t-muted, #a99bc9);
 }
@@ -499,7 +525,7 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 {
 	display: none;
 	margin-top: 4dp;
-	font-size: 11dp;
+	font-size: var(--font-small);
 	line-height: 14dp;
 	color: var(--t-text-hot, #ffffff);
 }
@@ -513,7 +539,7 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 {
 	display: none;
 	margin-top: 4dp;
-	font-size: 11dp;
+	font-size: var(--font-small);
 	line-height: 14dp;
 	color: var(--t-text-hot, #ffffff);
 }
@@ -567,7 +593,7 @@ body.titlemenu.update-offer #update
 #badge-experimental
 {
 	display: none;
-	font-size: 11dp;
+	font-size: var(--font-small);
 	line-height: 14dp;
 	color: #ffe9a8;
 	font-effect: shadow(1dp 1dp #000000);
@@ -773,7 +799,7 @@ body.lobby #players
 {
 	padding: 10dp 12dp 8dp 12dp;
 	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 
 body.lobby #headings
@@ -820,7 +846,7 @@ body.lobby #switches
 	margin-top: 12dp;
 	padding: 12dp 14dp 8dp 14dp;
 	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 
 body.lobby #switches > label.check
@@ -846,7 +872,7 @@ body.lobby #lobby-options
 	margin-top: 12dp;
 	padding: 10dp 14dp 6dp 14dp;
 	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 
 body.lobby #lobby-options label.setting
@@ -871,7 +897,7 @@ body.lobby #lobby-mode-frame
 	margin-top: 12dp;
 	padding: 10dp 12dp 8dp 12dp;
 	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 
 body.lobby #lobby-mode
@@ -917,7 +943,7 @@ body.lobby #settings
 	margin-top: 12dp;
 	padding: 10dp 0 4dp 12dp;
 	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 
 body.lobby .setting
@@ -941,22 +967,24 @@ body.lobby #notice
 body.lobby #buttons
 {
 	margin-top: 6dp;
+	flex-direction: row-reverse;
+	justify-content: flex-start;
 }
 
 body.lobby #ok, body.lobby #cancel
 {
-	width: 136dp;
+	width: var(--btn-pair-w);
 }
 
 body.lobby #ok
 {
-	margin-right: 16dp;
+	margin-left: var(--gap-3);
+	margin-right: 0;
 }
 
 body.lobby #pick
 {
-	height: 36dp;
-	padding-top: 9dp;
+	height: var(--btn-mid);
 }
 
 /* The network game room is as big as the skirmish lobby. The players, the chat and the line to type in
@@ -977,9 +1005,9 @@ body.netgame .caption
 }
 
 body.netgame #cap-side { left: 28dp; top: 29dp; }
-body.netgame #side { left: 110dp; top: 24dp; width: 200dp; height: 30dp; }
+body.netgame #side { left: 110dp; top: 24dp; width: 200dp; height: var(--btn-mid); }
 body.netgame #cap-color { left: 336dp; top: 29dp; }
-body.netgame #color-pick { left: 420dp; top: 24dp; width: 248dp; height: 30dp; }
+body.netgame #color-pick { left: 420dp; top: 24dp; width: 248dp; height: var(--btn-mid); }
 
 body.netgame #cap-players { left: 28dp; top: 64dp; }
 body.netgame #players { left: 28dp; top: 102dp; width: 640dp; height: 208dp; }
@@ -1019,7 +1047,7 @@ body.netgame.teams #netline { display: block; left: 200dp; top: 314dp; width: 46
 body.netgame.teams #chat { top: 336dp; height: 204dp; }
 body.netgame #say { left: 28dp; top: 548dp; width: 640dp; height: 28dp; padding: 0 4dp; }
 
-body.netgame #pick { left: 696dp; top: 24dp; width: 316dp; height: 30dp; padding-top: 6dp; }
+body.netgame #pick { left: 696dp; top: 24dp; width: 316dp; height: var(--btn-mid); }
 body.netgame #mapname { left: 696dp; top: 60dp; width: 316dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 body.netgame.guest #cap-map { left: 696dp; top: 29dp; }
 body.netgame.guest #mapname { left: 740dp; top: 29dp; width: 272dp; }
@@ -1057,7 +1085,7 @@ body.netgame #lobby-options
 	height: 176dp;
 	padding: 6dp 10dp 4dp 10dp;
 	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 body.netgame #lobby-options label.setting { height: 26dp; line-height: 24dp; }
 body.netgame #lobby-options label.check > input { top: 4dp; }
@@ -1078,11 +1106,11 @@ body.netgame #switch-fog { top: 554dp; }
 body.netgame #kick, body.netgame #kick:active
 {
 	left: 28dp;
-	top: 594dp;
-	width: 120dp;
-	height: 30dp;
+	top: 588dp;
+	width: var(--btn-pair-w);
+	height: var(--btn-mid);
 	border: 1dp var(--t-edge-dim, #4d3d6b);
-	padding: 6dp 8dp 0 8dp;
+	padding: 7dp 8dp 0 8dp;
 	decorator: vertical-gradient(var(--t-face-top, #2e2640) var(--t-face-bottom, #18131f));
 }
 
@@ -1121,23 +1149,22 @@ body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #k
 {
 	border-color: var(--t-disabled-edge, #2c2638);
 	color: var(--t-disabled-text, #5f5873);
-	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
+	background-color: var(--t-disabled-top, #1c1825);
+	decorator: none;
 }
 
 /* What Go! or Accept is waiting for, in words, in the gap beside the buttons. */
-body.netgame #startnote { left: 164dp; top: 594dp; width: 588dp; height: 30dp; line-height: 15dp; overflow: hidden; font-size: 13dp; }
-body.netgame.guest #startnote { left: 28dp; width: 724dp; }
+body.netgame #startnote { left: 176dp; top: 584dp; width: 532dp; height: 40dp; line-height: 15dp; overflow: hidden; font-size: var(--font-small); }
+body.netgame.guest #startnote { left: 28dp; width: 680dp; }
 
 body.netgame #cancel, body.netgame #leave, body.netgame #go, body.netgame #accept
 {
-	top: 594dp;
-	width: 120dp;
-	height: 30dp;
-	padding-top: 6dp;
+	top: 584dp;
+	width: var(--btn-pair-w);
 }
 
-body.netgame #cancel, body.netgame #leave { left: 760dp; }
-body.netgame #go, body.netgame #accept { left: 892dp; }
+body.netgame #cancel, body.netgame #leave { left: 724dp; }
+body.netgame #go, body.netgame #accept { left: 876dp; }
 
 /* The Settings screen: a column of tabs down the left, with the page to its right. The whole screen is one
    translucent tinted backdrop, the .settings-backdrop class, so the game behind it shows through. The
@@ -1170,7 +1197,7 @@ body.netgame #go, body.netgame #accept { left: 892dp; }
 	margin: 0 0 6dp 0;
 	padding: 10dp 12dp 0 16dp;
 	border: 1dp var(--t-edge-dim, #4d3d6b);
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 	text-align: left;
 	color: var(--t-tab-text, #b9aad6);
 	background-color: transparent;
@@ -1273,14 +1300,14 @@ button.big, button.mid
 
 button.big
 {
-	height: 40dp;
+	height: var(--btn-big);
 	padding: 11dp 12dp 0 12dp;
-	font-size: 16dp;
+	font-size: var(--font-head);
 }
 
 button.mid
 {
-	height: 32dp;
+	height: var(--btn-mid);
 	padding: 7dp 10dp 0 10dp;
 }
 
@@ -1329,7 +1356,8 @@ button.primary.disabled, button.primary:disabled, button.primary.disabled:active
 	border-color: var(--t-disabled-edge, #2c2638);
 	border-left-width: 1dp;
 	color: var(--t-disabled-text, #5f5873);
-	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
+	background-color: var(--t-disabled-top, #1c1825);
+	decorator: none;
 }
 
 /* The Settings pages. The page sits in from the tab column and the screen edge, its rows are 44dp tall with a
@@ -1401,7 +1429,7 @@ body.page-settings .setting
 {
 	flex-wrap: nowrap;
 	width: 48.5%;
-	height: 44dp;
+	height: var(--row-setting);
 	margin: 0;
 	padding: 0 8dp 0 10dp;
 	border-left: 3dp transparent;
@@ -1420,8 +1448,9 @@ body.page-settings .setting > .caption
 	flex: 1 1 auto;
 	width: auto;
 	min-width: 0;
-	margin-right: 12dp;
-	line-height: 20dp;
+	margin-right: var(--gap-3);
+	white-space: normal;
+	line-height: 18dp;
 	color: var(--t-text, #ece6f7);
 }
 
@@ -1508,19 +1537,15 @@ body.page-settings #footer
 
 body.page-settings #footer button
 {
-	width: 120dp;
-	margin-left: 12dp;
+	width: var(--btn-pair-w);
+	height: var(--btn-big);
+	margin-left: var(--gap-3);
 }
 
 body.page-settings #footer #footer-reset
 {
-	width: 180dp;
+	width: var(--btn-wide-w);
 	margin-left: 0;
-}
-
-body.page-settings #footer #footer-ok
-{
-	width: 140dp;
 }
 
 /* The Keyboard page keeps its own columns; its buttons are medium. */
@@ -1625,19 +1650,25 @@ body.page-mods #up, body.page-mods #down
 	margin-left: 8dp;
 }
 
+body.page-mods #buttons .pair
+{
+	flex-direction: row-reverse;
+	margin-left: auto;
+}
+
 body.page-mods #ok, body.page-mods #cancel
 {
-	width: 110dp;
+	width: var(--btn-pair-w);
 }
 
 body.page-mods #ok
 {
-	margin-left: auto;
+	margin-left: var(--gap-3);
 }
 
 body.page-mods #cancel
 {
-	margin-left: 8dp;
+	margin-left: 0;
 }
 
 /* The small dialogs: Movies, Load, Save and Delete, Confirm and the message boxes. Each is a panel with the
@@ -1655,8 +1686,8 @@ body.dlg #buttons
 
 body.dlg #buttons button
 {
-	width: 120dp;
-	margin: 0 0 0 12dp;
+	width: var(--btn-pair-w);
+	margin: 0 0 0 var(--gap-3);
 }
 
 body.dlg #buttons button:first-child
@@ -1730,7 +1761,7 @@ body.dlg-savegame #headings
 	margin-top: 0;
 	height: 24dp;
 	line-height: 24dp;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	color: var(--t-muted, #a99bc9);
 }
 
@@ -1824,7 +1855,7 @@ body.dlg-confirm #reveal
 body.dlg-confirm #text
 {
 	height: 66dp;
-	font-size: 15dp;
+	font-size: var(--font-head);
 	line-height: 22dp;
 	color: var(--t-text-hot, #ffffff);
 }
@@ -1860,7 +1891,7 @@ body.dlg-message #text, body.dlg-message.net #text
 body.dlg-message #text p
 {
 	text-align: left;
-	font-size: 15dp;
+	font-size: var(--font-head);
 	line-height: 22dp;
 	color: var(--t-text-hot, #ffffff);
 }
@@ -1874,8 +1905,8 @@ body.dlg-message #buttons, body.dlg-message #buttons.alone, body.dlg-message.net
 
 body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg-message.net #buttons.alone button
 {
-	width: 120dp;
-	margin: 0 0 0 12dp;
+	width: var(--btn-pair-w);
+	margin: 0 0 0 var(--gap-3);
 }
 
 body.dlg-message #buttons button:first-child, body.dlg-message.net #buttons button:first-child
@@ -1936,7 +1967,8 @@ body.missionbrowser #difficulty
 
 body.missionbrowser #back, body.missionbrowser #play
 {
-	height: 40dp;
+	width: var(--btn-pair-w);
+	height: var(--btn-big);
 }
 
 body.lobby .trough
@@ -1992,7 +2024,7 @@ body.cncnet #title
 
 body.cncnet .line
 {
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 18dp;
 	margin: 0 0 4dp 0;
 	white-space: normal;
@@ -2024,7 +2056,7 @@ body.cncnet .stat-body
 
 body.cncnet .stat-head
 {
-	font-size: 18dp;
+	font-size: var(--font-head);
 	line-height: 26dp;
 	color: var(--t-text-hot, #ffffff);
 }
@@ -2047,7 +2079,7 @@ body.cncnet .mark
 	margin: 0 14dp 0 0;
 	border: 2dp var(--t-accent, #b46bff);
 	text-align: center;
-	font-size: 15dp;
+	font-size: var(--font-head);
 	line-height: 24dp;
 	color: var(--t-accent-strong, #d29bff);
 }
@@ -2060,7 +2092,7 @@ body.cncnet .mark.ok
 
 body.cncnet .mark.todo
 {
-	border-radius: 4dp;
+	border-radius: var(--radius-field);
 }
 
 body.cncnet .mark.bad
@@ -2105,36 +2137,20 @@ body.cncnet #actions button.disabled, body.cncnet #buttons button.disabled
 body.cncnet #actions button.primary, body.cncnet #buttons button.primary
 {
 	width: 100%;
-	height: 44dp;
+	height: var(--btn-big);
 	margin: 0 0 10dp 0;
-	padding: 13dp 16dp 0 16dp;
-	font-size: 17dp;
-	color: var(--t-ink, #05040a);
-	border-color: var(--t-accent-strong, #d29bff);
-	decorator: vertical-gradient(var(--t-accent-strong, #d29bff) var(--t-accent, #b46bff));
-}
-
-body.cncnet #actions button.primary:hover, body.cncnet #buttons button.primary:hover
-{
-	color: var(--t-ink, #05040a);
-	border-color: var(--t-text-hot, #ffffff);
-	border-left-width: 1dp;
-	padding-left: 16dp;
-	decorator: vertical-gradient(var(--t-text-hot, #ffffff) var(--t-accent-strong, #d29bff));
+	padding: 11dp 16dp 0 16dp;
+	font-size: var(--font-head);
 }
 
 body.cncnet #actions button.primary:active, body.cncnet #buttons button.primary:active
 {
-	padding: 14dp 16dp 0 16dp;
-	decorator: vertical-gradient(var(--t-accent, #b46bff) var(--t-accent-strong, #d29bff));
+	padding: 12dp 16dp 0 16dp;
 }
 
 body.cncnet #actions button.primary.disabled, body.cncnet #buttons button.primary.disabled
 {
-	padding: 13dp 16dp 0 16dp;
-	color: var(--t-disabled-text, #5f5873);
-	border-color: var(--t-disabled-edge, #2c2638);
-	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
+	padding: 11dp 16dp 0 16dp;
 }
 
 body.cncnet #buttons
@@ -2144,10 +2160,13 @@ body.cncnet #buttons
 	margin-top: 14dp;
 }
 
-body.cncnet #ok
+body.cncnet #buttons #ok
 {
-	width: 88dp;
+	width: var(--btn-pair-w);
+	height: var(--btn-big);
 	margin: 0 0 8dp auto;
+	padding: 11dp 12dp 0 12dp;
+	font-size: var(--font-head);
 }
 
 /* Progress and the status line */
@@ -2164,7 +2183,7 @@ body.cncnet progress
 body.cncnet #progresstext
 {
 	margin-top: 4dp;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 18dp;
 	color: var(--t-muted, #a99bc9);
 }
@@ -2251,7 +2270,7 @@ body.cncnet #details
 body.cncnet .d-head
 {
 	margin: 6dp 0 4dp 0;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 18dp;
 	color: var(--t-caption, #d9c8ff);
 }
@@ -2337,7 +2356,7 @@ body.netlobby #handle
 	width: 220dp;
 	height: 32dp;
 	padding: 0 10dp;
-	font-size: 15dp;
+	font-size: var(--font-head);
 	line-height: 30dp;
 }
 
@@ -2417,7 +2436,7 @@ body.netlobby #nogames
 {
 	display: block;
 	margin: 6dp 10dp 0 10dp;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 18dp;
 	color: var(--t-muted, #a99bc9);
 }
@@ -2425,10 +2444,10 @@ body.netlobby #nogames
 body.netlobby #cancel, body.netlobby #join, body.netlobby #new
 {
 	top: 482dp;
-	width: 132dp;
-	height: 40dp;
+	width: var(--btn-pair-w);
+	height: var(--btn-big);
 	padding: 11dp 8dp 0 8dp;
-	font-size: 16dp;
+	font-size: var(--font-head);
 	text-align: center;
 }
 
@@ -2438,35 +2457,8 @@ body.netlobby #cancel:active, body.netlobby #join:active, body.netlobby #new:act
 }
 
 body.netlobby #cancel { left: 28dp; }
-body.netlobby #new { left: 456dp; }
-body.netlobby #join { left: 600dp; }
-
-body.netlobby #join
-{
-	color: var(--t-ink, #05040a);
-	border-color: var(--t-accent-strong, #d29bff);
-	decorator: vertical-gradient(var(--t-accent-strong, #d29bff) var(--t-accent, #b46bff));
-}
-
-body.netlobby #join:hover
-{
-	color: var(--t-ink, #05040a);
-	border-color: var(--t-text-hot, #ffffff);
-	decorator: vertical-gradient(var(--t-text-hot, #ffffff) var(--t-accent-strong, #d29bff));
-}
-
-body.netlobby #join:active
-{
-	decorator: vertical-gradient(var(--t-accent, #b46bff) var(--t-accent-strong, #d29bff));
-}
-
-/* Join stays dim until a game is picked from the list. */
-body.netlobby #join.disabled, body.netlobby #join.disabled:hover, body.netlobby #join.disabled:active
-{
-	color: var(--t-disabled-text, #5f5873);
-	border-color: var(--t-disabled-edge, #2c2638);
-	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
-}
+body.netlobby #new { left: 448dp; }
+body.netlobby #join { left: 596dp; }
 
 /* The main menu shows the game's logo above its panel. titlelogo is cut from the installed title
    picture until a drawn logo replaces it; with a replaced picture it is empty. */
@@ -2486,4 +2478,41 @@ body.netlobby #join.disabled, body.netlobby #join.disabled:hover, body.netlobby 
 body.titlemenu.main.live #logo
 {
 	display: block;
+}
+
+/* The colour names on the picker's swatches take the smallest text size. */
+.preset, .preset:active
+{
+	font-size: var(--font-small);
+	line-height: 14dp;
+	padding-top: 6dp;
+}
+
+/* The colour picker's buttons stand at its lower right like the buttons of every dialog: Back, then the
+   primary one rightmost. */
+#picker-buttons
+{
+	flex-direction: row-reverse;
+	justify-content: flex-start;
+}
+
+#picker-buttons #picker-use, #picker-buttons #picker-back
+{
+	width: var(--btn-pair-w);
+}
+
+#picker-buttons #picker-use
+{
+	margin-left: var(--gap-3);
+	margin-right: 0;
+}
+
+.pick-arrow
+{
+	top: 0;
+	right: 0;
+	width: var(--btn-mid);
+	height: 100%;
+	background-color: var(--t-face-top, #2e2640);
+	decorator: image(arrow-down.png fill);
 }

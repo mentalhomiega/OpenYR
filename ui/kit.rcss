@@ -8,6 +8,34 @@
  ******************************************************************************/
 
 
+/* The shared sizes of the interface: font sizes, gaps, row heights, button sizes and corners. A screen takes its
+   size from these, so a theme or a mod restyles every screen by overriding them in a body rule of its own
+   theme.rcss. The colours are the --t- variables the tint files set. The classic style draws its controls
+   from the original art and reads only the font and gap tokens. */
+body
+{
+	--font-small: 12dp;
+	--font-body: 14dp;
+	--font-head: 16dp;
+	--gap-1: 4dp;
+	--gap-2: 8dp;
+	--gap-3: 12dp;
+	--gap-4: 16dp;
+	--gap-5: 24dp;
+	--row-form: 28dp;
+	--row-list: 26dp;
+	--row-setting: 44dp;
+	--btn-big: 40dp;
+	--btn-mid: 32dp;
+	--btn-small: 26dp;
+	--btn-pair-w: 136dp;
+	--btn-wide-w: 180dp;
+	--radius-btn: 3dp;
+	--radius-field: 4dp;
+	--radius-panel: 6dp;
+	--edge-focus: 2dp;
+}
+
 /* The document, and the elements a screen lays out in blocks. */
 body
 {
@@ -699,4 +727,27 @@ surface
 .disabled
 {
 	color: #848a84;
+}
+
+/* The colon after a caption. The classic style keeps it, as the original screens spell their labels; the modern style hides it. */
+.colon
+{
+	display: inline;
+}
+
+/* A button that opens a picker, such as the map picker, carries the drop-down arrow at its right edge, as a drop-down does. */
+.lobby #pick
+{
+	position: relative;
+}
+
+.pick-arrow
+{
+	display: block;
+	position: absolute;
+	right: 1dp;
+	top: 1dp;
+	width: 18dp;
+	height: 22dp;
+	decorator: image(dnarrowr.pcx scale-none left top);
 }

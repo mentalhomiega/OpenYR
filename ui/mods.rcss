@@ -161,3 +161,8 @@
 {
 	margin-left: 24dp;
 }
+
+.pair
+{
+	display: flex;
+}

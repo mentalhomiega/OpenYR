@@ -133,7 +133,7 @@
 	padding: 0 8dp;
 	line-height: 28dp;
 	text-align: center;
-	font-size: 15dp;
+	font-size: var(--font-head);
 	background-color: #1d1730b8;
 	border-top: 1dp #4d3d6b;
 	border-bottom: 1dp #4d3d6b;
@@ -163,7 +163,7 @@
 	padding: 0 12dp;
 	line-height: 30dp;
 	text-align: left;
-	font-size: 15dp;
+	font-size: var(--font-head);
 	background-color: #2a2145;
 	border: 2dp #8b78c4;
 	border-radius: 4dp;
@@ -303,7 +303,7 @@
 {
 	margin: 0 0 8dp 0;
 	line-height: 22dp;
-	font-size: 17dp;
+	font-size: var(--font-head);
 }
 
 .page-settings #description

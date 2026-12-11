@@ -152,7 +152,7 @@ body.page-hud #hudscroll > *
 body.page-hud #hud-hint
 {
 	margin: 0 0 6dp 0;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 17dp;
 	color: #ffffff;
 }
@@ -171,7 +171,7 @@ body.page-hud #framework-notice
 body.page-hud #framework-notice p
 {
 	flex: 1 1 auto;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 16dp;
 }
 
@@ -227,7 +227,7 @@ body.page-hud #presets .preset-name, body.page-hud #hud-size .preset-name
 body.page-hud #presets .preset-state, body.page-hud #hud-size .preset-state
 {
 	display: block;
-	font-size: 11dp;
+	font-size: var(--font-small);
 	line-height: 14dp;
 }
 
@@ -250,7 +250,7 @@ body.page-hud #style-note
 
 body.page-hud #picked #picked-name
 {
-	font-size: 15dp;
+	font-size: var(--font-head);
 	line-height: 20dp;
 	color: #ffffff;
 }
@@ -326,7 +326,7 @@ body.page-hud #controls .fold-row > button.fold, body.page-hud #advanced-part .f
 {
 	height: 26dp;
 	line-height: 26dp;
-	font-size: 13dp;
+	font-size: var(--font-small);
 }
 
 body.page-hud #controls .folded
@@ -420,7 +420,7 @@ body.page-hud #description
 {
 	min-height: 34dp;
 	margin: 4dp 0 4dp 0;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 17dp;
 }
 
@@ -511,7 +511,7 @@ body.page-hud #hud-footer button
 {
 	display: inline-block;
 	padding: 1dp 6dp;
-	font-size: 13dp;
+	font-size: var(--font-small);
 	line-height: 17dp;
 	color: #ffffff;
 	background-color: #000000e0;
