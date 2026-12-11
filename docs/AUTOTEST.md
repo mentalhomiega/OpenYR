@@ -913,7 +913,7 @@ A script can change a game or show what a player should not see: `reveal` lifts 
 
 A State step runs in a network game only when every player runs the harness. The peer check ([NETCODE.md](NETCODE.md#peer-check)) carries whether each copy has `-AUTOTEST` active. After it has passed, with every other player reported and all of them matching this copy, State steps run as they do in a local game. In a game without a peer check, such as a LAN lobby game, or when another player runs a build that sends no report, they are refused with an `AUTOTEST refused <step>` line in the log. A game where one player runs the harness and another does not does not start. The netsync runner starts both copies with a script, so its tests are not affected.
 
-A step that is in no class is refused as a State step, so a new step needs an entry in one of the three lists. `tests/autotestgate` fails when a step registered in `autotest.cpp` has no class. Outside a network game every step runs.
+A step that is in no class is refused as a State step, so a new step needs an entry in one of the three lists. `tests/autotestgate` fails when a step registered in `autotest.cpp` has no class. Outside a network game, and in a network game with no other player such as one the `lansession` step makes, every step runs.
 
 The steps of each class:
 
