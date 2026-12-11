@@ -74,7 +74,7 @@ body.missionbrowser #content
 
 #info-column
 {
-	width: 720dp;
+	width: 744dp;
 	height: 500dp;
 }
 
@@ -116,7 +116,7 @@ body.missionbrowser #content
 
 #summary
 {
-	width: 316dp;
+	width: 340dp;
 	margin-left: 20dp;
 }
 
