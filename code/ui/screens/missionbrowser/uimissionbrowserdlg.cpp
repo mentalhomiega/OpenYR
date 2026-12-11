@@ -18,6 +18,7 @@
 #include "csf.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "strutil.h"
 #include "dsurface.h"
 #include "globals.h"
 #include "goptions.h"
@@ -136,10 +137,21 @@ void Read_Map_Basic(char const * map, std::string & name, bool & ending)
 
 
 /// <summary>
+/// Says whether a description is only a map's file name, as a testing campaign gives, with or without brackets round it.
+/// </summary>
+bool Is_Map_File_Title(std::string const & title)
+{
+	std::string_view const name = Trim_Chars(title, "() \t");
+	return(Ends_With_No_Case(name, ".map") || Ends_With_No_Case(name, ".mpr"));
+}
+
+
+/// <summary>
 /// Gives a mission's title. A Red Alert 2 mission takes the name MISSION.INI gives its map under UIName=, resolved
 /// through the string table, as the game names it. Any other mission, or a Red Alert 2 map that names no resolvable
 /// label, keeps the campaign's description. A campaign with no description, such as a mod's epilogue, is named by its
-/// map's own name, and by its section name when the map has none either.
+/// map's own name, and by its section name when the map has none either. A description that is only the map's file name, as
+/// the testing campaigns have, gives the map's own name too, and else the file name without its extension.
 /// </summary>
 std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2_missions, std::string const & map_name)
 {
@@ -152,8 +164,12 @@ std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2
 	}
 
 	std::string const title = StringTable.Find_UTF8(campaign.Description, campaign.Description);
-	if (_stricmp(title.c_str(), campaign.Name()) == 0 && !map_name.empty()) {
+	if (!map_name.empty() && (_stricmp(title.c_str(), campaign.Name()) == 0 || Is_Map_File_Title(title))) {
 		return(map_name);
+	}
+	if (Is_Map_File_Title(title)) {
+		std::string_view const file = Base_Name(campaign.ScenarioName);
+		return(std::string(file.substr(0, Extension_Start(file))));
 	}
 	return(title);
 }

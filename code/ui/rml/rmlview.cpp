@@ -745,12 +745,12 @@ static bool Scroll_List(Rml::Element * list, Rml::ElementList const & rows, int 
 }
 
 
-// An open group's header is a label, not a stop: the arrow keys go past it to the next mission. A closed group's header
-// (class collapsed) is a stop, since a click on it opens the group and nothing else could.
+// A group's header is a label, not a stop, open or closed: the arrow keys go past it to the next mission and stop at the last
+// mission when none follows. A closed group, which has no mission row to land on, is opened with the mouse.
 static int Skip_Headers(Rml::ElementList const & rows, int wanted, int step, int current)
 {
 	for (int line = wanted; line >= 0 && line < (int)rows.size(); line += step) {
-		if (!rows[line]->IsClassSet("header") || rows[line]->IsClassSet("collapsed")) {
+		if (!rows[line]->IsClassSet("header")) {
 			return(line);
 		}
 	}
