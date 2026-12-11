@@ -21,6 +21,7 @@
 #include "goptions.h"
 #include "init.h"
 #include "options.h"
+#include "scenario.h"
 #include "surface.h"
 #include "ui/screens/campaign/uicampaign.h"
 #include "ui/screens/missionsel/uimissionsel.h"
@@ -48,7 +49,8 @@ void UI_Campaign_State(UICampaignState & state)
 		UICampaignEntry entry;
 		entry.Description = StringTable.Find_UTF8(campaign->Description, campaign->Description);
 		if (UIControls.IsShowSummary && !campaign->Summary.empty()) {
-			entry.Summary = StringTable.Find_UTF8(campaign->Summary.c_str(), campaign->Summary.c_str());
+			// A summary label the string table lacks gives no text, rather than the label itself.
+			entry.Summary = Mission_UI_Text(campaign->Summary).value_or(std::string());
 			state.HasSummary = true;
 		}
 		entry.Campaign = index;
