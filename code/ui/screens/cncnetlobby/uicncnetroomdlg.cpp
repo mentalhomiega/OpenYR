@@ -769,7 +769,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		row.Name = player.Name;
 		row.Note = TheRoom.Build_Problem(player);
 		row.Kickable = !player.Host;
-		row.ColorName = (player.Color >= 0 && player.Color < UI_Stock_Color_Count()) ? std::string(UI_Stock_Color_Name(player.Color)) : std::string("Random");
+		row.ColorName = (player.Color >= 0 && player.Color < (int)state.Colors.size()) ? state.Colors[player.Color].Label : std::string("Random");
 		row.Status = player.Host ? "Host" : player.Ready ? "Ready" : "Not ready";
 		row.Color = (player.Color >= 0 && player.Color < MAX_MPLAYER_COLORS) ? UI_Color_Text(PlayerColorTable[player.Color]) : std::string(PLAIN);
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
