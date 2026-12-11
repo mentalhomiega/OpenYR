@@ -1118,8 +1118,8 @@ body.netgame.guest #settings input[type='range'] sliderbar
 	background-color: var(--t-disabled-check, #5f4a80);
 }
 
-/* The CnCNet lobby's column headings start where the rows' text does: the row's 8dp padding and 3dp edge. */
-body[data-model="cncnetlobby"] .heading
+/* The CnCNet lobby's and the map picker's column headings start where the rows' text does: the row's 8dp padding and 3dp edge. */
+body[data-model="cncnetlobby"] .heading, body[data-model="scenario"] .heading
 {
 	padding-left: 12dp;
 }
