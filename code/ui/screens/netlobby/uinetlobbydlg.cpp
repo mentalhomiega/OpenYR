@@ -23,6 +23,7 @@
 #include "dbgprint.h"
 #include "lanlobbymode.h"
 #include "language/language.h"
+#include "mapgen.h"
 #include "modlobby.h"
 #include "netdlg.h"
 #include "netdlg2.h"
@@ -42,6 +43,7 @@
 #include "ui/uiview.h"
 #include "win.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -301,13 +303,31 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 };
 
 
-// Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
-std::string Host_Start_Problem(std::string const & note)
+// The start positions of the host's map, or -1 when they are not known without reading the generated map again.
+static int Map_Start_Count(void)
 {
-	if (Session.Players.Count() < 2) {
-		return("Go! waits for another player to join the game.");
+	int const index = Session.Options.ScenarioIndex;
+	if (index < 0 || index >= Session.Scenarios.Count() || stricmp(Session.Scenarios[index]->Get_Filename(), RANDOM_MAP_FILE_NAME) == 0) {
+		return(-1);
 	}
-	for (int index = 0; index < Session.Players.Count(); index++) {
+	int const starts = RandomMapWaypointCount(index);
+	return(starts > 0 ? starts : -1);
+}
+
+
+// Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
+static std::string Host_Start_Problem(std::string const & note, int starts)
+{
+	int const people = Session.Players.Count();
+	int const computers = Session.Options.AIPlayers;
+	if (people < 2 && computers == 0) {
+		return("Go! waits for another player to join, or for AI Players above 0.");
+	}
+	if (starts >= 0 && people + computers > starts) {
+		return("This map has " + std::to_string(starts) + " start positions, too few for " + std::to_string(people) + " people and "
+			+ std::to_string(computers) + " computer players. Pick a larger map.");
+	}
+	for (int index = 0; index < people; index++) {
 		NodeNameType const * who = Session.Players[index];
 		if (who->Player.Status == 0 && std::strcmp(who->Name, Session.GameName) != 0) {
 			return("Go! waits for " + std::string(who->Name) + " to press Accept.");
@@ -429,6 +449,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	// A mod's declared lobby: the host chooses, and a guest sees the host's choice, or why it cannot be played.
 	bool humans_only = false;
+	state.StartNote.clear();
 	state.Declared = false;
 	state.Modes.clear();
 	state.LobbyRows.clear();
@@ -440,7 +461,17 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		humans_only = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly;
 		state.StartNote = state.Host ? std::string() : Lan_Lobby_Guest_Problem();
 	}
-	UI_Net_Fill_Options(state, humans_only ? 0 : 6, UI_NET_MIN_MONEY);
+	// The computer players take start positions too, so the map's starts less the people cap them, as in the skirmish lobby.
+	int const starts = Map_Start_Count();
+	int computers_max = humans_only ? 0 : 6;
+	if (state.Host && starts >= 0) {
+		computers_max = std::min(computers_max, std::max(0, starts - Session.Players.Count()));
+	}
+	if (state.Host && !layout.Coop && Session.Options.AIPlayers > computers_max) {
+		Session.Options.AIPlayers = computers_max;
+		PumpGameopts(1, 0);
+	}
+	UI_Net_Fill_Options(state, computers_max, UI_NET_MIN_MONEY);
 	state.AILocked = layout.Coop;
 	if (layout.Coop) {
 		state.AIPlayersMax = (int)layout.Computers().size();
@@ -451,8 +482,12 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
 		&& Lan_Lobby_Guest_Problem().empty();
 	state.CanGo = true;
+	if (state.Kind == UI_NET_LOBBY_GUEST && state.StartNote.empty() && Session.Players.Count() > 0) {
+		state.StartNote = "The host sets the game options. " + (Session.Players[0]->Player.Status == 0
+			? std::string("Press Accept when you are ready.") : "Waiting for " + std::string(Session.GameName) + " to start the game.");
+	}
 	if (state.Kind == UI_NET_LOBBY_HOST) {
-		state.StartNote = Host_Start_Problem(state.StartNote);
+		state.StartNote = Host_Start_Problem(state.StartNote, starts);
 		state.CanGo = state.StartNote.empty();
 	}
 }
