@@ -120,23 +120,25 @@ void Check_Browser(void)
 		Make_Mission("TWO", "TWO.MAP", UI_BROWSER_OTHER, 2),
 		Make_Mission("ONE", "ONE.MAP", UI_BROWSER_OTHER, 3),
 		Make_Mission("TEST", "TEST.MAP", UI_BROWSER_TESTING, 4),
+		Make_Mission("EPILOGUE", "EPILOGUE.MAP", UI_BROWSER_OTHER, 5),
 	};
+	state.Missions[5].Ending = true;
 
 	int const placed = UI_Mission_Browser_Apply_List(state, Mission_List_Parse(LIST));
 	Check(placed == 3, "a list mission with no campaign (FIRST, MISSING) is passed over");
 	Check(state.Missions[0].Key == "ONE" && state.Missions[1].Key == "TWO" && state.Missions[2].Key == "THREE"
-		&& state.Missions[3].Key == "EXTRA" && state.Missions[4].Key == "TEST", "the listed missions come first in list order, the rest keep theirs");
+		&& state.Missions[3].Key == "EXTRA" && state.Missions[4].Key == "TEST" && state.Missions[5].Key == "EPILOGUE", "the listed missions come first in list order, the rest keep theirs");
 	Check(state.Missions[0].Title == "Mission One" && state.Missions[1].Title == "Undefined mission", "a listed mission takes the list's name");
 	Check(!state.Missions[2].Playable && !state.Missions[2].Reason.empty(), "a mission the list turns off cannot start");
 	Check(state.Missions[3].Title == "EXTRA" && state.Missions[3].ListGroup < 0, "an unlisted mission keeps its name and its own group");
 
 	UI_Mission_Browser_Build_Groups(state);
-	Check(state.Groups.size() == 4, "the list's groups come first, then the groups of the missions it omits");
+	Check(state.Groups.size() == 5, "the list's groups come first, then the groups of the missions it omits");
 	Check(UI_Mission_Browser_Group_Name(state, state.Groups[0]) == "Act One" && state.Groups[0].Missions.size() == 2
 		&& UI_Mission_Browser_Group_Name(state, state.Groups[1]) == "Act Two",
 		"a list group shows its heading and holds the missions in list order");
-	Check(state.Groups[2].Type == UI_BROWSER_YR_ALLIED && state.Groups[3].Type == UI_BROWSER_TESTING,
-		"an unlisted mission stays in its own group after the list's");
+	Check(state.Groups[2].Type == UI_BROWSER_YR_ALLIED && state.Groups[3].Type == UI_BROWSER_ENDINGS && state.Groups[4].Type == UI_BROWSER_TESTING,
+		"an unlisted mission stays in its own group after the list's, and one that ends the game joins the endings");
 	Check(UI_Mission_Browser_First_Playable(state) == 0, "the browser opens on the list's first mission");
 
 	FakeServiceClass service;

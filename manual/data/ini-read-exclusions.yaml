@@ -389,6 +389,11 @@ site_exclusions:
     classification: excluded
     reason: A Red Alert 2 mission's name label in MISSION.INI, which the browser shows as menu text; the label is not game or mod data.
   - path: code/ui/screens/missionbrowser/uimissionbrowserdlg.cpp
+    function: Read_Map_Basic
+    keys: [Name, EndOfGame]
+    classification: excluded
+    reason: The browser reads a map's [Basic] Name and EndOfGame before the map loads, to name a campaign that has no description and to group an epilogue; the scenario's own reading documents both keys.
+  - path: code/ui/screens/missionbrowser/uimissionbrowserdlg.cpp
     function: Read_Art_Entry
     keys: [LS800BkgdPal]
     classification: excluded

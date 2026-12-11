@@ -115,11 +115,31 @@ UIBrowserGroupType Group_Of(CampaignClass const & campaign)
 
 
 /// <summary>
+/// Reads the map's [Basic] section, which names the map and says whether it ends the game. A map that cannot be read gives
+/// an empty name and no ending.
+/// </summary>
+void Read_Map_Basic(char const * map, std::string & name, bool & ending)
+{
+	name.clear();
+	ending = false;
+	CCFileClass file(map);
+	if (!file.Is_Available()) {
+		return;
+	}
+	CCINIClass ini;
+	ini.Load(file, false);
+	name = ini.Get_String("Basic", "Name");
+	ending = ini.Get_Bool("Basic", "EndOfGame", false);
+}
+
+
+/// <summary>
 /// Gives a mission's title. A Red Alert 2 mission takes the name MISSION.INI gives its map under UIName=, resolved
 /// through the string table, as the game names it. Any other mission, or a Red Alert 2 map that names no resolvable
-/// label, keeps the campaign's description.
+/// label, keeps the campaign's description. A campaign with no description, such as a mod's epilogue, is named by its
+/// map's own name, and by its section name when the map has none either.
 /// </summary>
-std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2_missions)
+std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2_missions, std::string const & map_name)
 {
 	if (campaign.ScenarioArchive == "RA2") {
 		std::string const label = ra2_missions.Get_String(campaign.ScenarioName, "UIName");
@@ -129,7 +149,11 @@ std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2
 		}
 	}
 
-	return(StringTable.Find_UTF8(campaign.Description, campaign.Description));
+	std::string const title = StringTable.Find_UTF8(campaign.Description, campaign.Description);
+	if (_stricmp(title.c_str(), campaign.Name()) == 0 && !map_name.empty()) {
+		return(map_name);
+	}
+	return(title);
 }
 
 
@@ -169,7 +193,9 @@ UIMissionBrowserState Mission_Browser_State(void)
 		mission.Campaign = index;
 		mission.Group = Group_Of(*campaign);
 
-		mission.Title = Mission_Title(*campaign, ra2_missions);
+		std::string map_name;
+		Read_Map_Basic(mission.Map.c_str(), map_name, mission.Ending);
+		mission.Title = Mission_Title(*campaign, ra2_missions, map_name);
 
 		if (!CCFileClass(mission.Map.c_str()).Is_Available()) {
 			mission.Playable = false;

@@ -30,6 +30,7 @@ enum UIBrowserGroupType
 	UI_BROWSER_YR_SOVIET,
 	UI_BROWSER_RA2_ALLIED,
 	UI_BROWSER_RA2_SOVIET,
+	UI_BROWSER_ENDINGS,
 	UI_BROWSER_OTHER,
 	UI_BROWSER_TESTING,
 	UI_BROWSER_GROUP_COUNT
@@ -58,6 +59,9 @@ struct UIBrowserMission
 
 	/// The long description the mod's mission list gives, shown as the briefing; empty when the list gives none.
 	std::string Description;
+
+	/// Whether the map ends the game (its EndOfGame=yes), as a mod's epilogue map does.
+	bool Ending = false;
 
 	/// The campaign's index in the game's campaign list, which starting the mission selects.
 	int Campaign = -1;
@@ -198,7 +202,8 @@ std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, U
 /// <summary>
 /// Puts the mod's mission list over the missions. A mission whose map the list names as Scenario takes the list's name
 /// and long description, joins the list's group for it, and sorts into the list's order ahead of the missions the list
-/// does not name, which keep their order and their own groups. A mission the list turns off cannot start. A list entry
+/// does not name, which keep their order and their own groups, except an unlisted mission that ends the game, which joins
+/// the endings group. A mission the list turns off cannot start. A list entry
 /// that names no mission is passed over. Returns how many missions the list placed.
 /// </summary>
 int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list);

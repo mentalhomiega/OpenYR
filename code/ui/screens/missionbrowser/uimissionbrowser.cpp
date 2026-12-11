@@ -22,6 +22,7 @@ char const * const GROUP_TITLES[UI_BROWSER_GROUP_COUNT] = {
 	"Yuri's Revenge: Soviet",
 	"Red Alert 2: Allied",
 	"Red Alert 2: Soviet",
+	"Endings",
 	"Other campaigns",
 	"Testing",
 };
@@ -132,7 +133,11 @@ int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType
 	int const count = (int)ordered.size();
 	for (int index = 0; index < (int)state.Missions.size(); index++) {
 		if (!placed[index]) {
-			ordered.push_back(state.Missions[index]);
+			UIBrowserMission mission = state.Missions[index];
+			if (mission.Ending && mission.Group != UI_BROWSER_TESTING) {
+				mission.Group = UI_BROWSER_ENDINGS;
+			}
+			ordered.push_back(mission);
 		}
 	}
 	state.Missions = std::move(ordered);
