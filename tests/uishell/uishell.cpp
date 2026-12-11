@@ -6196,6 +6196,10 @@ void Test_Net_Browser_Screen(Rml::Context & context, CountingSystemInterfaceClas
 	Rml::Element * games = document->GetElementById("games");
 	Check(games != nullptr && games->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(170.0f, 111.0f), "the game list is its template's rect");
 
+	Rml::ElementList items;
+	games->GetElementsByClassName(items, "item");
+	Check(items.size() == 3 && items[0]->IsClassSet("channel") && !items[1]->IsClassSet("channel"), "only the Lobby row reads as a channel heading, not a game");
+
 	Rml::Element * join = document->GetElementById("join");
 	Drive(presenter, "join");
 	Check(service.Joins == 0 && join != nullptr && join->IsClassSet("disabled"), "Join does nothing and shows as off while only the lobby row is picked");
