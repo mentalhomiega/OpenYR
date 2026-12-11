@@ -7,6 +7,7 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
+#include "always.h"
 #include "ui/screens/missionbrowser/uimissionbrowser.h"
 #include "ui/uiclamp.h"
 
@@ -43,18 +44,27 @@ char const * UI_Mission_Browser_Group_Title(UIBrowserGroupType type)
 /// <summary>
 /// Returns the first mission that Play can start, walking the groups in the order of their type and each group's
 /// missions in list order. That is the first playable line of the list, so the browser opens on the top of the list.
+/// A mission named only by its campaign key, which a mod gives no description, comes after the described ones, so the
+/// browser does not open on a bare identifier when a real title is on offer.
 /// </summary>
 int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state)
 {
+	int bare = -1;
 	for (int type = 0; type < UI_BROWSER_GROUP_COUNT; type++) {
 		for (int index = 0; index < (int)state.Missions.size(); index++) {
 			UIBrowserMission const & mission = state.Missions[index];
-			if (mission.Group == type && mission.Playable) {
+			if (mission.Group != type || !mission.Playable) {
+				continue;
+			}
+			if (stricmp(mission.Title.c_str(), mission.Key.c_str()) != 0) {
 				return(index);
+			}
+			if (bare < 0) {
+				bare = index;
 			}
 		}
 	}
-	return(-1);
+	return(bare);
 }
 
 

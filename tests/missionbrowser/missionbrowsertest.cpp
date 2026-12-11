@@ -280,6 +280,15 @@ void Test_First_Playable(void)
 	state.Missions[1].Playable = false;
 	Check(UI_Mission_Browser_First_Playable(state) == 0, "a mission that cannot start is skipped");
 
+	state.Missions[1].Playable = true;
+	state.Missions[1].Title = state.Missions[1].Key;
+	Check(UI_Mission_Browser_First_Playable(state) == 0, "a mission titled by its bare key comes after a described one");
+	state.Missions[0].Playable = false;
+	Check(UI_Mission_Browser_First_Playable(state) == 1, "a bare-key mission is still chosen when nothing else can start");
+	state.Missions[1].Title = "Title of YR_ALL01";
+	state.Missions[0].Playable = true;
+	state.Missions[1].Playable = false;
+
 	state.Missions[0].Playable = false;
 	Check(UI_Mission_Browser_First_Playable(state) == -1, "nothing is chosen when no mission can start");
 }
