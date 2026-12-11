@@ -26,6 +26,11 @@ std::string UI_Theme_Directory(void);
 float UI_Theme_Reference_Width(void);
 float UI_Theme_Reference_Height(void);
 
+// Whether the title picture, Title.PCX, has no art: it is almost all one colour, as a mod's warning screen is. The classic
+// style cuts its menu column and bottom bar from that picture, so it draws plain panels in their place while this is true.
+// Settled the first time it is asked.
+bool UI_Theme_Title_Art_Missing(void);
+
 // The faction tints of the modern menus. The colours of each tint are set by its own sheet.
 enum UIMenuTintType
 {

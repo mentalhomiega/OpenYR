@@ -76,6 +76,17 @@ body
 	decorator: image(title-bar fill);
 }
 
+/* A mod's Title.PCX with no art, such as a warning screen, has no column or bar to cut: plain dark panels stand in. */
+.no-title-art #stage-column
+{
+	decorator: horizontal-gradient(#2e2828 #181414);
+}
+
+.no-title-art #stage-bar
+{
+	decorator: vertical-gradient(#2e2828 #181414);
+}
+
 .ingame #screen-bg
 {
 	display: none;

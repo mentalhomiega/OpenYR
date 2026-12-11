@@ -862,10 +862,12 @@ void UIShellClass::Tick(void)
 		bool const ingame = Host.Game_Running();
 		UIMenuTintType const tint = Host.Menu_Tint();
 		bool const live = Host.Live_Background();
+		bool const no_title_art = Host.Title_Art_Missing();
 		for (int index = 0; index < Context->GetNumDocuments(); index++) {
 			Rml::ElementDocument * document = Context->GetDocument(index);
 			document->SetClass("ingame", ingame);
 			document->SetClass("live", live);
+			document->SetClass("no-title-art", no_title_art);
 			for (int choice = 0; choice < UI_TINT_COUNT; choice++) {
 				document->SetClass(UI_Theme_Tint_Class((UIMenuTintType)choice), choice == tint);
 			}
