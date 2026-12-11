@@ -434,9 +434,9 @@ body.page-hud #description
 
 body.page-hud #hud-footer button
 {
-	width: 120dp;
-	height: 34dp;
-	margin: 0 0 0 10dp;
+	width: var(--btn-pair-w, 136dp);
+	height: var(--btn-big, 40dp);
+	margin: 0 0 0 var(--gap-3, 12dp);
 }
 
 /* An element on the stage. The box takes presses and the keys; its edge, name and handle show its state. */

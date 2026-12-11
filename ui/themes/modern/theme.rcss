@@ -2481,7 +2481,7 @@ body.titlemenu.main.live #logo
 }
 
 /* The colour names on the picker's swatches take the smallest text size. */
-.preset, .preset:active
+button.preset, button.preset:active
 {
 	font-size: var(--font-small);
 	line-height: 14dp;
