@@ -10,7 +10,7 @@
 ; (NAWEAP_3 and YAWEAP_1 among them), and the load's art reload fills it from Stages. A normal game loads its art after the rules and has the filled value either way.
 ; Run both, then compare, for each log, the last such line of every frame:
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent27 -Script src-agent27/tests/autotest/save-mixed-units.txt -Map XMP08T2.MAP -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST|SAVING GAME|LOADING GAME|SWIZZLE|Exception"
-5 rules E:/Claude ra2 decomp/src-agent27/tests/autotest/slave-undeploy-scatter-on.ini
+5 rules slave-undeploy-scatter-on.ini
 20 reveal
 30 view 92 62
 31 grantunit ZEP 86 66

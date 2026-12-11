@@ -8,7 +8,7 @@
 30 command CenterBase
 40 select AMCV
 45 command DeployObject
-50 teamini E:\Claude ra2 decomp\src-agent14\tests\autotest\team-kirov-crash-idle.ini
+50 teamini team-kirov-crash-idle.ini
 55 houseunit ZEP@Africans 40 80
 60 team TSTKT
 120 where ZEP
