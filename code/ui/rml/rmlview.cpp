@@ -1091,10 +1091,21 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 
 	int key = event.GetParameter<int>("key_identifier", 0);
 
-	// A drop-down that is open owns the keys: Escape closes it, and the screen behind it does not hear the rest.
+	// A drop-down that is open owns the keys: Escape closes it, and the screen behind it does not hear the rest. The
+	// arrow keys and Enter belong to the drop-down's own handler, which hears them only when it has the focus, so a key
+	// that arrives elsewhere on the screen is passed to it.
 	if (Rml::ElementFormControlSelect * open = Open_Select()) {
 		if (key == Rml::Input::KI_ESCAPE) {
 			open->CancelSelectBox();
+			event.StopPropagation();
+		} else if (key == Rml::Input::KI_UP || key == Rml::Input::KI_DOWN) {
+			int const wanted = open->GetSelection() + (key == Rml::Input::KI_DOWN ? 1 : -1);
+			if (wanted >= 0 && wanted < open->GetNumOptions()) {
+				open->SetSelection(wanted);
+			}
+			event.StopPropagation();
+		} else if (key == Rml::Input::KI_RETURN || key == Rml::Input::KI_NUMPADENTER) {
+			open->Click();
 			event.StopPropagation();
 		}
 		return;

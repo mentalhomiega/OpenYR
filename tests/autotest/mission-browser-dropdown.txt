@@ -1,7 +1,7 @@
 ; Mission browser difficulty drop-down: while the list of difficulties is open, the arrow keys do not move the mission selection
 ; behind it, and Escape closes the list and leaves the browser open (it used to close the whole screen). The log must show the same
 ; selected mission before and after the keys, and `waitfor missions: found` at the end.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-browser-dropdown.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST selected|UISCRIPT waitfor missions|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-browser-dropdown.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST selected|AUTOTEST value|UISCRIPT waitfor missions|Exception"
 ui waitfor backdrop
 ui wait 1500
 ui press Single Player
@@ -21,4 +21,16 @@ ui wait 600
 ui shot dropdown-closed
 ui selected missions
 ui waitfor missions 2
+ui value difficulty
+; The arrow keys and Enter arrive as window key events, the path a player's keyboard takes.
+ui click difficulty
+ui wait 500
+ui wkey down
+ui wait 300
+ui shot dropdown-key-down
+ui wkey return
+ui wait 600
+ui value difficulty
+ui selected missions
+ui shot dropdown-key-picked
 ui quit
