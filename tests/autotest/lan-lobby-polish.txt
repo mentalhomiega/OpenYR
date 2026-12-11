@@ -1,0 +1,35 @@
+; Walks the LAN game list and the hosted LAN lobby, the colour picker, map picker and Go! with nobody joined. Shots only.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/lan-lobby-polish.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "UISCRIPT"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui shot lan-0-mpmenu
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 1500
+ui shot lan-1-list
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui shot lan-2-host
+ui click color-pick
+ui wait 800
+ui shot lan-3-colorpick
+ui press Back
+ui wait 500
+ui click pick
+ui wait 2500
+ui shot lan-4-maps
+ui key escape
+ui wait 800
+ui set aiplayers 5
+ui wait 800
+ui shot lan-5-ai5
+ui click go
+ui wait 1200
+ui shot lan-6-go
+ui click cancel
+ui wait 1200
+ui shot lan-7-cancel
+ui quit

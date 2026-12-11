@@ -733,6 +733,8 @@ and merge of declaration text written for it.
 
 `tests/autotest/map-picker.txt` opens the map picker from the skirmish lobby, searches, filters by player count, orders by players, walks the list with the keys and picks a map with Enter, with a `ui shot` after each step. `tests/autotest/cncnet-room-ui.txt` opens the same picker from a hosted CnCNet room; its header gives the stand-in command. `tests/autotest/cncnet-room-screens.txt` walks the CnCNet game list, a guest room and a hosted room with a ready guest bot, picks a player for Kick Player and opens the picker, with a `ui shot` at each step. A `ui set` step with only a text box's id empties the box.
 
+`tests/autotest/skirmish-lobby-polish.txt` fills the skirmish lobby up to eight seats and opens the colour picker and the map picker, `lan-lobby-polish.txt` walks the Network games list and a hosted LAN lobby (Go! with nobody joined, the colour picker, the map picker), `cncnet-offline-polish.txt` shows the CnCNet pages with no server to reach, and `cncnet-host-polish.txt` hosts a CnCNet room against the local stand-in (its header gives the command). Each takes a `ui shot` per state; run them in both menu styles at 1280x720 and 3840x2160 and look at the pictures.
+
 ## Solo skirmish
 
 A skirmish with no computer player is a solo game: the person plays alone, and the game does not end

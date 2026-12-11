@@ -1,0 +1,27 @@
+; Walks a hosted CnCNet room against the local IRC stand-in (no live server): the game list, the room, the colour picker, the map picker and Start with nobody else in. Shots only.
+; Start the stand-in first:  python scripts/cncnet_irc_standin.py --port 16668 --bots 3
+; Run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668".
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 12000
+ui set password test
+ui wait 500
+ui shot ch-1-browser
+ui press Host game
+ui wait 8000
+ui shot ch-2-room
+ui press Multiplayer Map
+ui wait 2500
+ui shot ch-3-map
+ui key escape
+ui wait 1000
+ui shot ch-4-room-back
+ui press Close room
+ui wait 2000
+ui shot ch-5-closed
+ui quit
