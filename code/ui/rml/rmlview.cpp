@@ -24,6 +24,7 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/ElementScroll.h>
 #include <RmlUi/Core/ElementText.h>
+#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 #include <RmlUi/Core/Event.h>
 #include <RmlUi/Core/Factory.h>
 #include <RmlUi/Core/FileInterface.h>
@@ -616,6 +617,22 @@ Rml::Element * UIRmlViewClass::List_Of(Rml::Element * element) const
 }
 
 
+Rml::ElementFormControlSelect * UIRmlViewClass::Open_Select(void) const
+{
+	Rml::ElementList selects;
+	if (Doc != nullptr) {
+		Doc->GetElementsByTagName(selects, "select");
+	}
+	for (Rml::Element * element : selects) {
+		Rml::ElementFormControlSelect * select = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(element);
+		if (select != nullptr && select->IsSelectBoxVisible()) {
+			return(select);
+		}
+	}
+	return(nullptr);
+}
+
+
 // The list the arrow keys walk while nothing has the focus: the one marked default-list, so a screen whose main control
 // is a list answers the keys as it opens.
 Rml::Element * UIRmlViewClass::Default_List(void) const
@@ -1073,6 +1090,15 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 	}
 
 	int key = event.GetParameter<int>("key_identifier", 0);
+
+	// A drop-down that is open owns the keys: Escape closes it, and the screen behind it does not hear the rest.
+	if (Rml::ElementFormControlSelect * open = Open_Select()) {
+		if (key == Rml::Input::KI_ESCAPE) {
+			open->CancelSelectBox();
+			event.StopPropagation();
+		}
+		return;
+	}
 
 	if (Step_Tab(event, key)) {
 		event.StopPropagation();
