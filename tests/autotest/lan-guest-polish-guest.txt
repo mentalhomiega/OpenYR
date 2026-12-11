@@ -1,0 +1,31 @@
+; The guest half of lan-guest-polish-host.txt. Joins Hosty's LAN game, shows what a guest sees, tries to move the host-only sliders,
+; and presses Accept. Start it about 30 seconds after the host, from a second build folder (-Build agent560, a copy of agent56).
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent560 -Script src-agent56/tests/autotest/lan-guest-polish-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "UISCRIPT"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 22000
+ui shot guest-1-list
+ui choose Hosty's Game
+ui wait 800
+ui shot guest-2-picked
+ui press Join
+ui waitfor accept 30
+ui wait 2500
+ui shot guest-3-room
+ui set aiplayers 3
+ui set speed 2
+ui click bases
+ui wait 800
+ui shot guest-4-tried-host-options
+ui press Accept
+ui wait 2500
+ui shot guest-5-accepted
+ui wait 40000
+ui click leave
+ui wait 1500
+ui quit

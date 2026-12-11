@@ -2395,6 +2395,25 @@ body.netlobby #games .item.selected
 	border-left: 3dp var(--t-accent, #b46bff);
 }
 
+/* The Lobby row is the chat channel every player is in, not a game: it reads as a heading above the games. */
+body.netlobby #games .item.channel, body.netlobby #games .item.channel:hover, body.netlobby #games .item.channel.selected
+{
+	height: 24dp;
+	padding: 0 10dp;
+	border-left: 0;
+	border-bottom: 1dp var(--t-edge-dim, #4d3d6b);
+	background-color: transparent;
+	font-size: 12dp;
+	line-height: 24dp;
+	color: var(--t-muted, #a99bc9);
+}
+
+body.netlobby #games .item.channel .hash
+{
+	margin-right: 4dp;
+	font-weight: bold;
+}
+
 body.netlobby #chat .line
 {
 	padding: 0 12dp;

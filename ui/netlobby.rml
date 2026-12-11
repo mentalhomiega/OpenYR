@@ -24,7 +24,7 @@
 	<input type="text" id="say" maxlength="255" data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/>
 	<span class="caption" id="cap-games">Games:</span>
 	<div id="games" class="list"><div class="rows">
-		<div class="item" data-for="entry : games" data-class-selected="it_index == game" data-event-click="queue('game', it_index)" data-event-dblclick="queue('join')">{{entry.label}}</div>
+		<div class="item" data-for="entry : games" data-class-channel="it_index == 0" data-class-selected="it_index == game" data-event-click="queue('game', it_index)" data-event-dblclick="queue('join')"><span class="hash" data-if="it_index == 0">#</span>{{entry.label}}</div>
 		<p id="nogames" data-if="games.size &lt; 2">No games found on your network.</p>
 	</div></div>
 	<span class="caption" id="cap-players">Players:</span>

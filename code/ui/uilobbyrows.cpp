@@ -70,7 +70,7 @@ std::string UI_Lobby_Mode_Tip(LobbyDeclarationsClass const & lobby, int locked)
 	std::string tip = UI_Lobby_Locked_Tip(locked);
 	for (LobbyModeType const & mode : lobby.Modes) {
 		if (!mode.Problem.empty()) {
-			tip += (tip.empty() ? "" : " ") + mode.UIName + ": " + mode.Problem;
+			tip += (tip.empty() ? "" : " ") + mode.UIName + " is unavailable. " + mode.Problem;
 			break;
 		}
 	}
