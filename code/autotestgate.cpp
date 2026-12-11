@@ -39,6 +39,9 @@ static std::string_view const VIEW_STEPS[] = {
 	"showfps", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
 	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps",
 	"typesread", "quit",
+	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudframework", "hudlayout", "hudpreview",
+	"hudrevert", "hudtexts", "message", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",
+	"powerbar", "radaranim", "radarping", "radarwell", "reducemotion", "sidebarstate", "timerlines", "tooltip", "tooltips",
 };
 
 static std::string_view const EVENT_STEPS[] = {
@@ -48,6 +51,7 @@ static std::string_view const EVENT_STEPS[] = {
 	"attackmoveobject", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
 	"windowdouble", "windowpress", "windowrelease", "windowcell", "xbutton", "mapclick", "spy", "fire",
 	"clickcell", "clickcameo", "cameopress", "rightdrag",
+	"hudclick", "windowrightclick",
 };
 
 static std::string_view const STATE_STEPS[] = {
