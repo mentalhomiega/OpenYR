@@ -26,6 +26,18 @@ char const * const GROUP_TITLES[UI_BROWSER_GROUP_COUNT] = {
 	"Testing",
 };
 
+
+/// <summary>
+/// Puts a space on each empty line, since the page gives an empty line no height and a paragraph break would vanish.
+/// </summary>
+std::string Keep_Blank_Lines(std::string text)
+{
+	for (std::size_t at = text.find("\n\n"); at != std::string::npos; at = text.find("\n\n", at)) {
+		text.insert(at + 1, " ");
+	}
+	return(text);
+}
+
 }
 
 
@@ -50,21 +62,81 @@ char const * UI_Mission_Browser_Group_Title(UIBrowserGroupType type)
 int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state)
 {
 	int bare = -1;
-	for (int type = 0; type < UI_BROWSER_GROUP_COUNT; type++) {
+	auto const consider = [&](int index, int group, int list_group) {
+		UIBrowserMission const & mission = state.Missions[index];
+		if (mission.ListGroup != list_group || (list_group < 0 && mission.Group != group) || !mission.Playable) {
+			return(false);
+		}
+		if (stricmp(mission.Title.c_str(), mission.Key.c_str()) != 0) {
+			return(true);
+		}
+		if (bare < 0) {
+			bare = index;
+		}
+		return(false);
+	};
+
+	for (int heading = 0; heading < (int)state.ListHeadings.size(); heading++) {
 		for (int index = 0; index < (int)state.Missions.size(); index++) {
-			UIBrowserMission const & mission = state.Missions[index];
-			if (mission.Group != type || !mission.Playable) {
-				continue;
-			}
-			if (stricmp(mission.Title.c_str(), mission.Key.c_str()) != 0) {
+			if (consider(index, 0, heading)) {
 				return(index);
 			}
-			if (bare < 0) {
-				bare = index;
+		}
+	}
+	for (int type = 0; type < UI_BROWSER_GROUP_COUNT; type++) {
+		for (int index = 0; index < (int)state.Missions.size(); index++) {
+			if (consider(index, type, -1)) {
+				return(index);
 			}
 		}
 	}
 	return(bare);
+}
+
+
+std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, UIBrowserGroup const & group)
+{
+	if (Index_In_Range(group.ListGroup, state.ListHeadings.size())) {
+		return(state.ListHeadings[group.ListGroup]);
+	}
+	return(UI_Mission_Browser_Group_Title(group.Type));
+}
+
+
+int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list)
+{
+	std::vector<UIBrowserMission> ordered;
+	std::vector<bool> placed(state.Missions.size(), false);
+	state.ListHeadings = list.Headings;
+
+	for (MissionListMissionType const & entry : list.Missions) {
+		for (int index = 0; index < (int)state.Missions.size(); index++) {
+			UIBrowserMission & mission = state.Missions[index];
+			if (placed[index] || _stricmp(mission.Map.c_str(), entry.Scenario.c_str()) != 0) {
+				continue;
+			}
+
+			placed[index] = true;
+			mission.Title = entry.Title;
+			mission.Description = entry.Description;
+			mission.ListGroup = entry.Heading;
+			if (!entry.Enabled && mission.Playable) {
+				mission.Playable = false;
+				mission.Reason = "This mission is turned off in the mod's mission list.";
+			}
+			ordered.push_back(mission);
+			break;
+		}
+	}
+
+	int const count = (int)ordered.size();
+	for (int index = 0; index < (int)state.Missions.size(); index++) {
+		if (!placed[index]) {
+			ordered.push_back(state.Missions[index]);
+		}
+	}
+	state.Missions = std::move(ordered);
+	return(count);
 }
 
 
@@ -75,13 +147,26 @@ int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state)
 void UI_Mission_Browser_Build_Groups(UIMissionBrowserState & state)
 {
 	state.Groups.clear();
+	for (int heading = 0; heading < (int)state.ListHeadings.size(); heading++) {
+		UIBrowserGroup group;
+		group.ListGroup = heading;
+		for (int index = 0; index < (int)state.Missions.size(); index++) {
+			if (state.Missions[index].ListGroup == heading) {
+				group.Missions.push_back(index);
+			}
+		}
+		if (!group.Missions.empty()) {
+			state.Groups.push_back(group);
+		}
+	}
+
 	for (int type = 0; type < UI_BROWSER_GROUP_COUNT; type++) {
 		UIBrowserGroup group;
 		group.Type = (UIBrowserGroupType)type;
 		group.Expanded = (type != UI_BROWSER_TESTING);
 
 		for (int index = 0; index < (int)state.Missions.size(); index++) {
-			if (state.Missions[index].Group == type) {
+			if (state.Missions[index].Group == type && state.Missions[index].ListGroup < 0) {
 				group.Missions.push_back(index);
 			}
 		}
@@ -119,7 +204,7 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state)
 		header.Header = true;
 		header.Collapsed = !group.Expanded;
 		header.Index = group_index;
-		header.Text = std::string(group.Expanded ? "[-] " : "[+] ") + UI_Mission_Browser_Group_Title(group.Type)
+		header.Text = std::string(group.Expanded ? "[-] " : "[+] ") + UI_Mission_Browser_Group_Name(state, group)
 			+ " (" + std::to_string(group.Missions.size()) + ")";
 		state.Rows.push_back(header);
 
@@ -214,12 +299,16 @@ void UIMissionBrowserPresenterClass::Select(int index)
 
 	State.Selected = index;
 	UIBrowserMission const & mission = State.Missions[index];
-	State.Subtitle = UI_Mission_Browser_Group_Title(mission.Group);
+	State.Subtitle = Index_In_Range(mission.ListGroup, State.ListHeadings.size()) ? State.ListHeadings[mission.ListGroup]
+		: std::string(UI_Mission_Browser_Group_Title(mission.Group));
 	State.Title = mission.Title;
 	State.MapName = mission.Map;
 	State.Playable = mission.Playable;
 	State.Notice = mission.Playable ? std::string("Press Play to start this mission.") : mission.Reason;
 	Service.Show_Mission(State, index);
+	if (!mission.Description.empty()) {
+		State.Briefing = Keep_Blank_Lines(mission.Description);
+	}
 	if (State.Briefing.empty()) {
 		State.Briefing = "This mission has no briefing.";
 	}

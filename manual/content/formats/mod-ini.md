@@ -121,6 +121,24 @@ A type that a rules overlay adds to a type list, such as `[InfantryTypes]`, is c
 
 At startup and after each Reload rules, the game checks each mod's rules and art overlays for keys the engine does not read and values it cannot parse, and writes each finding to the debug log as an `INI check:` line under the overlay's path. The check runs only when `inicheck-catalog.tsv` is beside the executable. A type section in a rules overlay is checked when the rules file, an earlier mod's rules overlay or the overlay itself lists the type.
 
+## Mission list
+
+A mod played through a CnCNet client can give the mission browser the client's own mission list, which orders and groups the missions as the client does. The list is the client's `INI\Battle.ini`, or `INI\BattleClient.ini` as Mental Omega names it. The game finds either file in the mod's folder without a key, or reads the file `[Missions]` names.
+
+```ini title="mod.ini"
+[Missions]
+List=INI\BattleClient.ini
+```
+
+| Key | Meaning |
+| --- | --- |
+| `List` | The mission list file, relative to the mod's folder. `no` turns the list off for this mod. Without the key the game uses `INI\BattleClient.ini` or `INI\Battle.ini` from the folder when one is there. |
+
+The browser reads the list's `[Battles]` section in order, as the client does. A value that names a section without `Scenario=` is a group heading, and its `Description=` is the group's title, with the dashes around it dropped; a heading with a blank description only spaces the client's list and is not shown. Any other section is a mission. Its `Scenario=` names the map of a campaign the game offers, `Description=` is its name in the list, `LongDescription=` is its briefing text with each `@` a line break, and `Enabled=no` shows it greyed out so it cannot start. A value that names no section is passed over, and so is a mission whose map is no campaign of the game.
+
+The listed missions come first, in the list's groups and order. Missions the list does not name keep their usual groups after them. When several mods have a list, the last one is used. A game in which no mod has a list keeps the browser's own groups. The game logs the file it read and the missions it could not place on a `Mission browser:` line.
+
+
 ## Game modes and game options
 
 A mod can give the skirmish lobby its own game modes and game options, declared in the files of the CnCNet client the mod is played through. `[Lobby]` names those files, relative to the mod's folder, and the paths inside them are taken from the same folder.

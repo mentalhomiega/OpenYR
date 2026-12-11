@@ -1,0 +1,26 @@
+; Mission browser with a mod's client mission list (mods with INI\Battle.ini or INI\BattleClient.ini, or [Missions] List= in
+; mod.ini): the list's groups come first, in its order and with its names, the missions it omits follow in their own
+; groups, the long description is the briefing, and Enabled=no greys a mission out. The test mod's list is found by its
+; file name. The log should show "Mission browser: ... lists 3 missions, 3 of them placed".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-list.txt -Menus -MenuStyle Modern -Mods "E:\Claude ra2 decomp\src-agent53\tests\autotest\mission-list-mod" -Width 1920 -Height 1080 -Seconds 100 -Filter "AUTOTEST ui problems|UISCRIPT|Mission browser|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 1500
+ui shot mission-list-open
+ui problems
+ui choose [-] Test Act One (2)
+ui wait 500
+ui choose [+] Test Act One (2)
+ui wait 500
+ui choose Allied 01: turned off  (cannot start)
+ui wait 800
+ui shot mission-list-disabled
+ui choose Soviet 01: first of Act Two
+ui wait 800
+ui shot mission-list-selected
+ui problems
+ui quit

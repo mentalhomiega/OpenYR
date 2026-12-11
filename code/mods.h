@@ -69,6 +69,10 @@ class ModClass
 		// case, or made from a file name, capitals. On by default.
 		bool LobbyTidyMapNames = true;
 
+		// [Missions] List=: the full path of the client mission list the mission browser shows, or empty for none. Without
+		// the key it is INI\BattleClient.ini or INI\Battle.ini in the folder when one is there; List=no turns it off.
+		std::string MissionListFile;
+
 		std::string const & Overlay(ModOverlayType type) const;
 };
 
@@ -110,6 +114,9 @@ void Clear_Mods(void);
 
 // The mods in force, in the order they are read; a later one overrides an earlier one.
 std::vector<ModClass> const & Active_Mods(void);
+
+// The client mission list of the last active mod that has one, or an empty string.
+std::string Active_Mission_List_File(void);
 
 /*
  * Makes the file names and archive prefixes the active mods give in [Files], [Palettes] and

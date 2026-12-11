@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "missionlist.h"
 #include "ui/uipreview.h"
 #include "ui/uiscreen.h"
 
@@ -51,6 +52,13 @@ struct UIBrowserMission
 
 	UIBrowserGroupType Group = UI_BROWSER_OTHER;
 
+	/// The mod's mission list heading the mission sits under, as an index into UIMissionBrowserState::ListHeadings, or -1
+	/// for a mission the list does not name, which stays in its Group.
+	int ListGroup = -1;
+
+	/// The long description the mod's mission list gives, shown as the briefing; empty when the list gives none.
+	std::string Description;
+
 	/// The campaign's index in the game's campaign list, which starting the mission selects.
 	int Campaign = -1;
 
@@ -66,6 +74,9 @@ struct UIBrowserMission
 struct UIBrowserGroup
 {
 	UIBrowserGroupType Type = UI_BROWSER_OTHER;
+
+	/// The mod's mission list heading this group shows, or -1 for a group of the Type.
+	int ListGroup = -1;
 	bool Expanded = true;
 
 	/// Indexes into UIMissionBrowserState::Missions, in list order.
@@ -99,6 +110,9 @@ struct UIMissionBrowserState
 	std::vector<UIBrowserGroup> Groups;
 	std::vector<UIBrowserRow> Rows;
 	std::vector<UIChoice> Difficulties;
+
+	/// The headings of the mod's mission list, in order. They make the first groups when the list is in use.
+	std::vector<std::string> ListHeadings;
 
 	/// The mission the briefing shows, as an index into Missions, or -1 for none.
 	int Selected = -1;
@@ -175,6 +189,19 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state);
 /// Returns the title a group header shows.
 /// </summary>
 char const * UI_Mission_Browser_Group_Title(UIBrowserGroupType type);
+
+/// <summary>
+/// Returns the title of a group: the mod's mission list heading for a list group, otherwise the title of its type.
+/// </summary>
+std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, UIBrowserGroup const & group);
+
+/// <summary>
+/// Puts the mod's mission list over the missions. A mission whose map the list names as Scenario takes the list's name
+/// and long description, joins the list's group for it, and sorts into the list's order ahead of the missions the list
+/// does not name, which keep their order and their own groups. A mission the list turns off cannot start. A list entry
+/// that names no mission is passed over. Returns how many missions the list placed.
+/// </summary>
+int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list);
 
 std::unique_ptr<UIViewClass> UI_Mission_Browser_View(UIMissionBrowserPresenterClass & presenter);
 

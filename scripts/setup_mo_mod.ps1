@@ -8,6 +8,7 @@
 #   with -Maps, the .map files under MapsMO, flat into the folder, so a skirmish can name them
 #   the client's game modes and game options: INI\MentalOmegaMaps.ini, INI\Map Code\*.ini, INI\Game Options\*.ini and
 #   Resources\GameOptions.ini, kept in their folders, and a [Lobby] section in mod.ini that names them (docs/LOBBY_MODES.md)
+#   the client's mission list, INI\BattleClient.ini, which the mission browser finds in the mod folder without a mod.ini key
 # The mod's uimd.ini hides the Single Player and Skirmish buttons, which suits the launcher the mod is played through, so mod.ini
 # sets FollowMenuButtons=no to keep them. Remove that line to follow the mod's menu.
 # It never copies a DLL, an EXE, a save or any client file but the lobby files above. The base game's archives (ra2md.mix, langmd.mix and so on)
@@ -69,7 +70,7 @@ foreach ($file in Get-ChildItem -LiteralPath $sourceFull -File) {
 }
 
 # The lobby files keep their folders, because the client's files name one another by those paths.
-$lobby = @('INI\MentalOmegaMaps.ini', 'Resources\GameOptions.ini')
+$lobby = @('INI\MentalOmegaMaps.ini', 'INI\BattleClient.ini', 'Resources\GameOptions.ini')
 foreach ($folder in @('INI\Map Code', 'INI\Game Options')) {
 	$full = Join-Path $sourceFull $folder
 	if (Test-Path -LiteralPath $full -PathType Container) {
