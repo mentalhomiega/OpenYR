@@ -876,3 +876,10 @@ body[data-model="skirmish"] #reveal
 	color: #ffffff;
 	border-color: #d29bff;
 }
+
+/* The skirmish player's name box takes the drop-downs' font, so a row reads as one size. */
+body.lobby .cell > .handle
+{
+	font-family: dlgsys;
+	font-size: 16dp;
+}

@@ -93,10 +93,10 @@
 
 /* The five columns add up to the list's inner width, so no column shrinks. The color column holds
    a custom color's name, such as "Custom (near Lime)", at the name size below. */
-.col-player { width: 100dp; margin-right: 6dp; }
-.col-side { width: 92dp; margin-right: 6dp; }
+.col-player { width: 96dp; margin-right: 6dp; }
+.col-side { width: 88dp; margin-right: 6dp; }
 .col-color { width: 132dp; margin-right: 6dp; }
-.col-start { width: 64dp; margin-right: 6dp; }
+.col-start { width: 72dp; margin-right: 6dp; }
 .col-team { width: 56dp; margin-right: 0; }
 
 .cell
