@@ -12,7 +12,8 @@
 #
 # The mod.ini files come from the setup folder beside this script. Each names the client's lobby files, which the setup copies
 # into the mod folder in their own folders: INI\MentalOmegaMaps.ini, INI\Map Code, INI\Game Options and Resources\GameOptions.ini.
-# That is what gives the skirmish lobby and the CnCNet room their game modes and options.
+# That is what gives the skirmish lobby and the CnCNet room their game modes and options. INI\BattleClient.ini, the client's mission
+# list, is copied too; the mission browser finds it there and groups the missions as the client does.
 param(
 	[string]$Source = '',
 	[string]$Gedo = '',
@@ -82,7 +83,7 @@ function Put-Maps([string]$folder, [string]$dest, [hashtable]$prefer = @{}) {
 
 # The lobby files keep their folders, because the client's files name one another by those paths.
 function Put-Lobby([string]$folder, [string]$dest) {
-	$files = @('INI\MentalOmegaMaps.ini', 'Resources\GameOptions.ini')
+	$files = @('INI\MentalOmegaMaps.ini', 'INI\BattleClient.ini', 'Resources\GameOptions.ini')
 	foreach ($sub in 'INI\Map Code', 'INI\Game Options') {
 		$full = Join-Path $folder $sub
 		if (Test-Path -LiteralPath $full -PathType Container) {

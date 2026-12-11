@@ -143,6 +143,30 @@ static std::string Overlay_Path(INIClass const & ini, std::string const & folder
 }
 
 
+/// <summary>
+/// The mission list file of a mod: the path [Missions] List= gives, nothing for List=no, or else the client's own file
+/// name, INI\BattleClient.ini (Mental Omega) or INI\Battle.ini, when the folder holds one.
+/// </summary>
+static std::string Mission_List_Path(INIClass const & ini, std::string const & folder)
+{
+	std::string const named = Trimmed(ini.Get_String("Missions", "List"), TRIM_SPACE_TAB);
+	if (Equals_No_Case(named, "no") || Equals_No_Case(named, "off") || Equals_No_Case(named, "false")) {
+		return(std::string());
+	}
+	if (!named.empty()) {
+		return(folder + named);
+	}
+
+	for (char const * file : {"INI/BattleClient.ini", "INI/Battle.ini"}) {
+		std::error_code error;
+		if (std::filesystem::is_regular_file(std::filesystem::path(folder + file), error)) {
+			return(folder + file);
+		}
+	}
+	return(std::string());
+}
+
+
 static void Read_Manifest(ModClass & mod)
 {
 	mod.Name = Mod_Folder_Own_Name(mod.Folder);
@@ -174,6 +198,7 @@ static void Read_Manifest(ModClass & mod)
 	mod.LobbyHideUnplayableModes = Equals_No_Case(ini.Get_String("Lobby", "UnplayableModes"), "hide");
 	mod.LobbyCoopEnemiesAllied = ini.Get_Bool("Lobby", "CoopEnemiesAllied", true);
 	mod.LobbyTidyMapNames = ini.Get_Bool("Lobby", "TidyMapNames", true);
+	mod.MissionListFile = Mission_List_Path(ini, mod.Folder);
 }
 
 
@@ -436,6 +461,21 @@ void Clear_Mods(void)
 std::vector<ModClass> const & Active_Mods(void)
 {
 	return(Mods);
+}
+
+
+/// <summary>
+/// The mission list of the last active mod that has one, which is the list the mission browser shows.
+/// </summary>
+std::string Active_Mission_List_File(void)
+{
+	std::string file;
+	for (ModClass const & mod : Mods) {
+		if (!mod.MissionListFile.empty()) {
+			file = mod.MissionListFile;
+		}
+	}
+	return(file);
 }
 
 

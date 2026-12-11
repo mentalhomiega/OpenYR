@@ -23,6 +23,8 @@
 #include "goptions.h"
 #include "gscreen.h"
 #include "init.h"
+#include "missionlist.h"
+#include "mods.h"
 #include "loadscreen.h"
 #include "options.h"
 #include "palette.h"
@@ -35,6 +37,7 @@
 #include "ui/uiview.h"
 #include "winstub.h"
 
+#include <algorithm>
 #include <cstring>
 #include <memory>
 #include <optional>
@@ -132,7 +135,8 @@ std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2
 
 /// <summary>
 /// Lists the campaigns that can be offered and the mission each starts. A campaign whose map is one list already holds is
-/// left out, so a campaign listed by two battle files appears once; a testing campaign gives way to a regular one.
+/// left out, so a campaign listed by two battle files appears once; a testing campaign gives way to a regular one. A mod's
+/// mission list, when it has one, then orders and groups them.
 /// </summary>
 UIMissionBrowserState Mission_Browser_State(void)
 {
@@ -182,6 +186,27 @@ UIMissionBrowserState Mission_Browser_State(void)
 			state.Missions.push_back(mission);
 		} else if (state.Missions[existing].Group == UI_BROWSER_TESTING && mission.Group != UI_BROWSER_TESTING) {
 			state.Missions[existing] = mission;
+		}
+	}
+
+	// A mod's mission list, in the CnCNet client's format, gives the groups, order, names and descriptions.
+	std::string const list_file = Active_Mission_List_File();
+	if (!list_file.empty()) {
+		MissionListType const list = Mission_List_Load(list_file);
+		int const placed = UI_Mission_Browser_Apply_List(state, list);
+		DebugString("Mission browser: %s lists %d missions, %d of them placed among %d.\n", list_file.c_str(), (int)list.Missions.size(),
+			placed, (int)state.Missions.size());
+		for (MissionListMissionType const & entry : list.Missions) {
+			if (std::none_of(state.Missions.begin(), state.Missions.end(), [&entry](UIBrowserMission const & mission) {
+					return(mission.ListGroup >= 0 && _stricmp(mission.Map.c_str(), entry.Scenario.c_str()) == 0);
+				})) {
+				DebugString("Mission browser: the list's %s (%s) is no campaign of the game.\n", entry.Title.c_str(), entry.Scenario.c_str());
+			}
+		}
+		for (UIBrowserMission const & mission : state.Missions) {
+			if (mission.ListGroup < 0) {
+				DebugString("Mission browser: %s (%s) is not in the list.\n", mission.Key.c_str(), mission.Map.c_str());
+			}
 		}
 	}
 
