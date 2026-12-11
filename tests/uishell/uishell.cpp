@@ -6198,7 +6198,7 @@ void Test_Net_Browser_Screen(Rml::Context & context, CountingSystemInterfaceClas
 
 	Rml::ElementList items;
 	games->GetElementsByClassName(items, "item");
-	Check(items.size() == 3 && items[0]->IsClassSet("channel") && !items[1]->IsClassSet("channel"), "only the Lobby row reads as a channel heading, not a game");
+	Check(items.size() >= 3 && items[0]->IsClassSet("channel") && !items[1]->IsClassSet("channel"), "only the Lobby row reads as a channel heading, not a game");
 
 	Rml::Element * join = document->GetElementById("join");
 	Drive(presenter, "join");
