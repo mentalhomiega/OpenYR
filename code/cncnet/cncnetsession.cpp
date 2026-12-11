@@ -287,7 +287,7 @@ void CnCNetSessionClass::Run(void)
 		if (reached) {
 			Set_Lobby_Status(CnCNetStatus::RECONNECTING, std::string());
 		} else {
-			Set_Lobby_Status(CnCNetStatus::FAILED, "No CnCNet server answered. Trying again.");
+			Set_Lobby_Status(CnCNetStatus::FAILED, "No CnCNet server answered.");
 		}
 		if (!Pause(delay)) {
 			break;

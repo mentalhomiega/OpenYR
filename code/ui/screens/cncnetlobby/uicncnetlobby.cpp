@@ -216,7 +216,10 @@ void UICnCNetLobbyPresenterClass::Rebuild(void)
 			State.Status = "Connection lost. Reconnecting...";
 			break;
 		case CnCNetStatus::FAILED:
-			State.Status = Lobby.Status_Text() + " Trying again shortly.";
+			State.Status = Lobby.Status_Text();
+			if (State.Status.find("Try again") == std::string::npos) {
+				State.Status += " Trying again shortly.";
+			}
 			break;
 		case CnCNetStatus::OFFLINE:
 			State.Status = "Offline.";
