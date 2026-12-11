@@ -1,0 +1,61 @@
+; The modern menu style's shared rules: in every pair the dismiss button stands left of the confirm button and both have one size,
+; and the map button reads Map with its arrow. The captions keep their colon in the text and the modern style hides it, so the text lines show the colon. Logs AUTOTEST order, samesize and text lines for the skirmish lobby, the
+; mission browser, the LAN lobby and its colour picker, the Network games list and the options pages and Mods page.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-consistency-modern.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 200 -Filter "AUTOTEST (order|samesize|text|samefont)|no such"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui order back play
+ui samesize back play
+ui text #difficulty-caption
+ui press Cancel
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui order cancel ok
+ui samesize cancel ok
+ui text #setting-units .caption
+ui text #setting-speed .caption
+ui text #pick
+ui click swatch0
+ui wait 800
+ui order picker-back picker-use
+ui samesize picker-back picker-use
+ui click picker-back
+ui wait 500
+ui press Cancel
+ui wait 1500
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 1500
+ui order cancel new
+ui order new join
+ui samesize cancel join
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui order cancel go
+ui samesize cancel go
+ui text #row-speed .caption
+ui text #pick
+ui click cancel
+ui wait 1500
+ui click cancel
+ui wait 1500
+ui press Options
+ui wait 1500
+ui click tab-graphics
+ui wait 1000
+ui order footer-cancel footer-ok
+ui samesize footer-cancel footer-ok
+ui click tab-mods
+ui wait 1000
+ui order cancel ok
+ui samesize cancel ok
+ui quit

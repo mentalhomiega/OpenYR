@@ -1,0 +1,32 @@
+; The classic menu style keeps the original dialogs' button order, OK before Cancel, and spells every caption with its colon. Logs
+; AUTOTEST order and text lines for the skirmish lobby and the LAN lobby, so a change to either shows in the regress logs.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-consistency-classic.txt -Menus -MenuStyle Classic -Width 1920 -Height 1080 -Seconds 200 -Filter "AUTOTEST (order|samesize|text|samefont)|no such"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui order ok cancel
+ui samesize ok cancel
+ui text #setting-units .caption
+ui text #setting-speed .caption
+ui text #pick
+ui press Cancel
+ui wait 1500
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 1500
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui order cancel go
+ui text #row-speed .caption
+ui text #pick
+ui click cancel
+ui wait 1500
+ui click cancel
+ui wait 1500
+ui quit

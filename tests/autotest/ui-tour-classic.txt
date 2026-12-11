@@ -1,0 +1,87 @@
+; Walks the classic menu style: the title menu and its sub-menus, the options pages, the campaign list, the skirmish lobby with its pickers and the LAN list and room, with a shot and the audit lines of each screen.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-classic.txt -Menus -MenuStyle Classic -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST audit|UISCRIPT|no such"
+ui waitfor backdrop
+ui wait 2500
+ui shot TOUR-title
+ui audit title
+ui press Single Player
+ui wait 1500
+ui shot TOUR-single
+ui audit single
+ui press New Campaign
+ui wait 2500
+ui shot TOUR-campaign
+ui audit campaign
+ui press Cancel
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui shot TOUR-skirmish
+ui audit skirmish
+ui click swatch0
+ui wait 800
+ui shot TOUR-skirmish-colour
+ui audit skirmish-colour
+ui click picker-back
+ui wait 500
+ui click pick
+ui wait 2000
+ui shot TOUR-skirmish-map
+ui audit skirmish-map
+ui key escape
+ui wait 800
+ui press Cancel
+ui wait 1500
+ui press Multiplayer
+ui wait 1500
+ui shot TOUR-multi
+ui audit multi
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 1500
+ui shot TOUR-lan-list
+ui audit lan-list
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui shot TOUR-lan-room
+ui audit lan-room
+ui click color-pick
+ui wait 800
+ui shot TOUR-lan-colour
+ui audit lan-colour
+ui click picker-back
+ui wait 500
+ui click pick
+ui wait 2000
+ui shot TOUR-lan-map
+ui audit lan-map
+ui key escape
+ui wait 800
+ui click cancel
+ui wait 1500
+ui click cancel
+ui wait 1500
+ui press Options
+ui wait 1500
+ui shot TOUR-options
+ui audit options
+ui press Keyboard
+ui wait 1500
+ui shot TOUR-opt-keyboard
+ui audit opt-keyboard
+ui press Cancel
+ui wait 1200
+ui press Mods
+ui wait 1500
+ui shot TOUR-opt-mods
+ui audit opt-mods
+ui press Cancel
+ui wait 1200
+ui press Interface layout
+ui wait 1500
+ui shot TOUR-opt-interface
+ui audit opt-interface
+ui press Cancel
+ui wait 1200
+ui quit
