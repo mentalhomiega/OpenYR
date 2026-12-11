@@ -789,9 +789,10 @@ body.lobby #headings > .caption
 	color: var(--t-muted, #a99bc9);
 }
 
+/* Eight seats and the switches under them fit the 640dp panel, with the panel's side padding below the switches. */
 body.lobby .slot
 {
-	height: 42dp;
+	height: 40dp;
 	border-top: 1dp var(--t-rule, #2e2640);
 }
 
@@ -829,9 +830,9 @@ body.lobby #switches
 
 body.lobby #switches > label.check
 {
-	height: 30dp;
+	height: 28dp;
 	margin-bottom: 0;
-	line-height: 26dp;
+	line-height: 24dp;
 }
 
 body.lobby #switches > label.check > input
@@ -1000,7 +1001,7 @@ body.netgame #players .cell-detail { width: 150dp; }
 body.netgame.teams #cap-players { top: 64dp; }
 body.netgame.teams #roomtitle { left: 100dp; top: 64dp; width: 330dp; height: 20dp; line-height: 20dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t-text-hot, #ffffff); }
 body.netgame.teams #roomchannel { display: block; left: 440dp; top: 64dp; width: 228dp; height: 20dp; line-height: 20dp; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12dp; color: var(--t-muted, #a99bc9); }
-body.netgame.teams #player-head { display: block; left: 28dp; top: 86dp; width: 640dp; height: 16dp; line-height: 16dp; font-size: 12dp; color: var(--t-muted, #a99bc9); }
+body.netgame.teams #player-head { display: block; left: 32dp; top: 86dp; width: 636dp; height: 16dp; line-height: 16dp; font-size: 12dp; color: var(--t-muted, #a99bc9); }
 body.netgame.teams #player-head span { display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
 body.netgame.teams #player-head .head-mark { width: 24dp; margin-left: 6dp; }
 body.netgame.teams #player-head .head-house { width: 26dp; }

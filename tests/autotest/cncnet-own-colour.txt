@@ -1,0 +1,30 @@
+; Joins the stand-in's room as a guest and checks our own player row and the colour button agree on the colour.
+; Start the stand-in first, with the game's build id (the "[CnCNet] Room build id" line in its debug log):
+;   python scripts/cncnet_irc_standin.py --port 16668 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test
+; Run with -Menus and -Settings "[CnCNet]
+NativeLobby=yes
+AllowLiveServers=no
+Servers=127.0.0.1:16668".
+; The stand-in seats the guest with no colour: the row says Random, so the button must say Random too (not the first stock colour).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 34000
+ui set password test
+ui wait 500
+ui choose Eva_Host's game
+ui wait 1000
+ui press Join
+ui wait 12000
+ui shot own-colour-guest
+ui text #players .item:nth-child(2) .cell-color
+ui text #color-pick .colour-name
+ui value side
+ui text #players .item:nth-child(2) .cell-side
+ui press Leave room
+ui wait 2500
+ui quit

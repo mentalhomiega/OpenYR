@@ -345,7 +345,7 @@
 
 #chat { left: 27dp; top: 211dp; width: 384dp; height: 106dp; }
 .teams #cap-chat { display: block; left: 27dp; top: 205dp; }
-.teams #netline { display: block; left: 150dp; top: 205dp; width: 262dp; height: 17dp; line-height: 17dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11dp; text-align: right; color: #c8c8c8; }
+.teams #netline { display: block; left: 144dp; top: 205dp; width: 268dp; height: 17dp; line-height: 17dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10dp; text-align: right; color: #c8c8c8; }
 .teams #chat { top: 223dp; height: 94dp; }
 
 #say

@@ -11,7 +11,7 @@ player announces, says hello and gets ready. The build must be the game's build 
 log prints as "[CnCNet] Room build id".
 
   python scripts/cncnet_irc_standin.py [--port 6667] [--bots 3] [--game-version 1.001]
-      [--log FILE] [--openyr-build TEXT --room-password TEXT]
+      [--log FILE] [--openyr-build TEXT --room-password TEXT] [--guest-colour N]
 
 Nothing here leaves the machine: the server binds to the loopback address only.
 """
@@ -423,9 +423,10 @@ class OpenYRHostBot(Bot):
     """Hosts an OpenYR room behind the password: seats a player whose hello names the same build,
     accepts every setup request and marks ready players."""
 
-    def __init__(self, server, nick, game_version, build, password):
+    def __init__(self, server, nick, game_version, build, password, guest_colour=None):
         super().__init__(server, nick, game_version, hosts=True)
         self.build = build
+        self.guest_colour = guest_colour
         self.password = password
         self.seats = {}
         server.cmd_join(self.client, [self.room])
@@ -459,7 +460,7 @@ class OpenYRHostBot(Bot):
                     self.send('OYRREFUSE', '%s;%s' % (escape(sender), escape('This room runs OpenYR %s.' % self.build)))
                     self.server.cmd_kick(self.client, [self.room, sender, 'Wrong build'])
                     return
-                self.seats[sender] = {'setup': [-1, len(self.seats) + 1, -1, -1], 'ready': False}
+                self.seats[sender] = {'setup': [-1, len(self.seats) + 1 if self.guest_colour is None else self.guest_colour, -1, -1], 'ready': False}
                 self.send('OYROPTS', 'Map=%s;MapName=%s;Credits=10000' % (escape('lakeblitz.map'), escape(self.map_name)))
                 self.send_players()
             elif name == 'OYRREQ' and sender in self.seats:
@@ -522,6 +523,7 @@ async def main():
     parser.add_argument('--log', default='')
     parser.add_argument('--openyr-build', default='')
     parser.add_argument('--room-password', default='')
+    parser.add_argument('--guest-colour', type=int, default=None, help='the colour the hosting bot seats a joining player with (-1 is Random); the next free one when unset')
     args = parser.parse_args()
 
     server = Server(args.log)
@@ -545,7 +547,7 @@ async def main():
     bots = [Bot(server, name, args.game_version, hosts=index % 2 == 0, greets=index == 0)
             for index, name in enumerate(['Tanya', 'Yuri_Fan', 'Boris', 'Lt_Eva', 'Kirov'][:args.bots])]
     if args.openyr_build and args.room_password:
-        bots.append(OpenYRHostBot(server, 'Eva_Host', args.game_version, args.openyr_build, args.room_password))
+        bots.append(OpenYRHostBot(server, 'Eva_Host', args.game_version, args.openyr_build, args.room_password, args.guest_colour))
         bots.append(OpenYRGuestBot(server, 'Dasha_Guest', args.game_version, args.openyr_build, args.room_password))
     server.bots = bots
     print('CnCNet stand-in listening on 127.0.0.1:%d with %d bots' % (args.port, len(bots)), flush=True)
