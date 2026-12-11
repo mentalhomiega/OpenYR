@@ -186,6 +186,7 @@
 #include "preview.h"
 #include "ui/dev/uiperfoverlay.h"
 #include "ui/rml/rmlimage.h"
+#include "ui/screens/waitbox/uiwaitbox.h"
 #include "unittype.h"
 #include "light.h"
 #include "warhead.h"
@@ -11538,6 +11539,22 @@ void AutoTest_Load_Progress_Shown(char const * text, double fraction)
 	DebugString("AUTOTEST loadstep %d%% %s\n", (int)std::lround(fraction * 100.0), text);
 	if (!StepShotName.empty()) {
 		Capture_Load_Shot("stepshot", StepShotName, StepShotCount);
+	}
+}
+
+
+/// <summary>
+/// Logs whether the loading notice shows a progress bar and which rows of the window its panel covers, as
+/// "AUTOTEST loadnotice bar=<0|1> rows <top>-<bottom> of <height>", when the script asked for loadsteps.
+/// </summary>
+void AutoTest_Load_Notice_Shown(UIWaitBoxClass const & notice)
+{
+	int top = 0;
+	int bottom = 0;
+	int height = 0;
+	bool bar = false;
+	if (Active && LogLoadSteps && notice.Panel_Rows(top, bottom, height, bar)) {
+		DebugString("AUTOTEST loadnotice bar=%d rows %d-%d of %d\n", bar ? 1 : 0, top, bottom, height);
 	}
 }
 

@@ -14,6 +14,7 @@
 #include <memory>
 #include <string>
 
+class UIRmlViewClass;
 class UIViewClass;
 
 
@@ -33,7 +34,7 @@ class UIWaitBoxPresenterClass : public UIPresenterClass
 };
 
 
-std::unique_ptr<UIViewClass> UI_Wait_Box_View(UIWaitBoxPresenterClass & presenter);
+std::unique_ptr<UIRmlViewClass> UI_Wait_Box_View(UIWaitBoxPresenterClass & presenter);
 
 
 class UIWaitBoxClass
@@ -48,8 +49,9 @@ class UIWaitBoxClass
 		void Set_Step(char const * text, double fraction);
 		void Hide(void);
 		bool Is_Shown(void) const;
+		bool Panel_Rows(int & top, int & bottom, int & height, bool & bar) const;
 
 	private:
 		std::unique_ptr<UIWaitBoxPresenterClass> Presenter;
-		std::unique_ptr<UIViewClass> View;
+		std::unique_ptr<UIRmlViewClass> View;
 };

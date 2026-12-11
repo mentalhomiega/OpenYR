@@ -48,8 +48,9 @@ body.clear #screen-art, body.clear #screen-shade, body.clear #screen-vignette, b
 	display: none;
 }
 
-/* Over a loading picture the notice sits in the lower part of the screen, clear of the picture's middle. */
+/* Over a loading picture the notice is a short line with no bar, since the picture has its own, and sits in the empty map
+   area under the three portraits and above the picture's bottom frame, so it covers none of the art. */
 body.clear #reveal
 {
-	top: 80%;
+	top: 86%;
 }
