@@ -617,6 +617,10 @@ the title menu's version text and the Settings footer buttons on screen.
 `interface-page-fit.txt` and `interface-page-fit-ingame.txt` use it for the Interface page's footer buttons, element list
 and slider values (the span `value-<setting id>` beside each slider) inside the panel.
 
+The menu script step `ui selected <list id>` logs `AUTOTEST selected <id> <text>` with the text of the list's selected row
+(`(none)` when no row is selected), and `ui rightedge <id> <id>` logs `AUTOTEST rightedge <id> <x> <id> <x>: 1` when the two
+elements' right edges lie within a pixel of each other. `tests/autotest/mission-browser-polish.txt` uses them.
+
 The menu script step `ui battleview` logs the `viewstate` line of the game script, so a menu script can check the view the
 menu battle shows. `tests/autotest/menu-battle-zoom-skirmish.txt` and `menu-battle-zoom-campaign.txt` play a match at zoom 2
 and game speed 5, return to the menus, and check that the battle behind them shows zoom 1 at its own speed while the

@@ -616,6 +616,14 @@ Rml::Element * UIRmlViewClass::List_Of(Rml::Element * element) const
 }
 
 
+// The list the arrow keys walk while nothing has the focus: the one marked default-list, so a screen whose main control
+// is a list answers the keys as it opens.
+Rml::Element * UIRmlViewClass::Default_List(void) const
+{
+	return(Doc != nullptr ? Doc->QuerySelector(".list.default-list") : nullptr);
+}
+
+
 Rml::Element * UIRmlViewClass::Holder_Of(Rml::Element * list)
 {
 	if (list != nullptr && list->GetNumChildren() > 0 && list->GetChild(0)->IsClassSet("rows")) {
@@ -1124,6 +1132,9 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 	}
 
 	Rml::Element * list = List_Of(target);
+	if (list == nullptr && (target == nullptr || target == Doc || target->GetTagName() == "body")) {
+		list = Default_List();
+	}
 	if (list != nullptr && !list->IsClassSet("log") && Navigate_List(list, key)) {
 		Mark_Keyboard();
 		event.StopPropagation();

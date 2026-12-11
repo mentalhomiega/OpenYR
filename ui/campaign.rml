@@ -15,7 +15,7 @@
 </head>
 <body template="dialog" data-model="campaign">
 	<p id="title">Select Campaign:</p>
-	<div id="campaigns" class="list"><div class="rows">
+	<div id="campaigns" class="list default-list"><div class="rows">
 		<div class="item" data-for="entry : entries" data-class-selected="it_index == selected" data-event-click="queue('select', it_index)">{{entry.description}}</div>
 	</div></div>
 	<div id="row-difficulty"><span class="caption">Difficulty</span><span class="value" id="difficulty-name">{{difficultyname}}</span></div>

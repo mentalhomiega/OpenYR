@@ -42,6 +42,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
@@ -797,6 +798,43 @@ bool Step_Inside(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "id" logs the text of the list row that has the selected class: AUTOTEST selected <id> <text>, or (none).
+bool Step_Selected(Rml::Context * context, UIStepType const & step, long long)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+
+	Rml::Element * row = element->QuerySelector(".selected");
+	DebugString("AUTOTEST selected %s %s\n", step.Argument.c_str(), row != nullptr ? row->GetInnerRML().c_str() : "(none)");
+	return(false);
+}
+
+
+// "id id" logs whether the two elements' right edges lie within a pixel of each other: AUTOTEST rightedge <id> <id>: 1 or 0.
+bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
+{
+	std::istringstream fields(step.Argument);
+	std::string first_id;
+	std::string second_id;
+	fields >> first_id >> second_id;
+	Rml::Element * first = Find_Element(context, first_id);
+	Rml::Element * second = Find_Element(context, second_id);
+	if (first == nullptr || second == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+
+	float const first_edge = first->GetAbsoluteOffset(Rml::BoxArea::Border).x + first->GetBox().GetSize(Rml::BoxArea::Border).x;
+	float const second_edge = second->GetAbsoluteOffset(Rml::BoxArea::Border).x + second->GetBox().GetSize(Rml::BoxArea::Border).x;
+	DebugString("AUTOTEST rightedge %s %.0f %s %.0f: %d\n", first_id.c_str(), first_edge, second_id.c_str(), second_edge,
+		std::fabs(first_edge - second_edge) <= 1.0f ? 1 : 0);
+	return(false);
+}
+
+
 // "id" logs the value a drop-down or other form control holds: AUTOTEST value <id> <value>.
 bool Step_Value(Rml::Context * context, UIStepType const & step, long long)
 {
@@ -919,6 +957,8 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"checked", Step_Checked},
 		{"inside", Step_Inside},
 		{"value", Step_Value},
+		{"selected", Step_Selected},
+		{"rightedge", Step_Rightedge},
 		{"setting", Step_Setting},
 		{"problems", Step_Problems},
 		{"hudrows", Step_Hudrows},

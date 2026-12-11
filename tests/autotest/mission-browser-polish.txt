@@ -13,5 +13,25 @@ ui inside summary info-column
 ui inside title summary
 ui inside briefing info-column
 ui inside play buttons
+ui rightedge briefing buttons
+ui rightedge play briefing
 ui shot mission-browser-polish-open
+ui selected missions
+ui key down
+ui wait 300
+ui selected missions
+ui shot mission-browser-polish-down
+ui key down
+ui wait 300
+ui selected missions
+ui key down
+ui wait 300
+ui selected missions
+ui shot mission-browser-polish-testing
+ui key up
+ui wait 300
+ui selected missions
+ui key pagedown
+ui wait 300
+ui selected missions
 ui quit

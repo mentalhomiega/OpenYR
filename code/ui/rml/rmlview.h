@@ -88,6 +88,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		static int Selected_Row(Rml::ElementList const & rows);
 		static Rml::String Row_Text(Rml::Element * row);
 		Rml::Element * List_Of(Rml::Element * element) const;
+		Rml::Element * Default_List(void) const;
 		bool Navigate_List(Rml::Element * list, int key);
 		bool Step_Range(Rml::Element * element, int key);
 		bool Navigate_Grid(Rml::Element * element, int key);
