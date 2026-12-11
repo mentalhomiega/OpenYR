@@ -210,6 +210,9 @@ void UIMissionBrowserPresenterClass::Select(int index)
 	State.Playable = mission.Playable;
 	State.Notice = mission.Playable ? std::string("Press Play to start this mission.") : mission.Reason;
 	Service.Show_Mission(State, index);
+	if (State.Briefing.empty()) {
+		State.Briefing = "This mission has no briefing.";
+	}
 	UI_Mission_Browser_Layout(State);
 }
 

@@ -82,12 +82,13 @@ class FakeServiceClass : public UIMissionBrowserServiceClass
 		virtual void Show_Mission(UIMissionBrowserState & state, int index) override
 		{
 			Shows++;
-			state.Briefing = std::string("Briefing for ") + state.Missions[index].Key;
+			state.Briefing = Blank ? std::string() : std::string("Briefing for ") + state.Missions[index].Key;
 			LastShown = index;
 		}
 
 		int Shows = 0;
 		int LastShown = -1;
+		bool Blank = false;
 };
 
 
@@ -186,6 +187,17 @@ void Test_Presenter(void)
 	presenter.Execute(UIIntent{"ok", 0, std::string()});
 	Check(presenter.Picked.has_value() && *presenter.Picked == 1 && presenter.Result.has_value()
 		&& *presenter.Result == UI_RESULT_ACCEPTED, "Play accepts the selected mission's campaign");
+}
+
+
+void Test_Blank_Briefing_Is_Explained(void)
+{
+	FakeServiceClass service;
+	service.Blank = true;
+	UIMissionBrowserPresenterClass presenter(service, Sample_State());
+
+	presenter.Execute(UIIntent{"rowclick", 1, std::string()});
+	Check(presenter.State.Briefing == "This mission has no briefing.", "a mission with no briefing text says so");
 }
 
 
@@ -294,6 +306,7 @@ int main(void)
 	Test_Selection_Opens_Group();
 	Test_Presenter();
 	Test_Header_Click_Toggles_Group();
+	Test_Blank_Briefing_Is_Explained();
 	Test_Unplayable_Mission();
 	Test_Double_Click_Plays();
 	Test_Cancel_And_Empty_Play();
