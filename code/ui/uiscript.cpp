@@ -892,6 +892,19 @@ bool Step_Value(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "selector" logs the text of the first element a CSS selector finds on a visible screen: AUTOTEST text <selector> <text>.
+bool Step_Text(Rml::Context * context, UIStepType const & step, long long)
+{
+	Rml::Element * element = First_Visible(context, [&step](Rml::ElementDocument * document) { return document->QuerySelector(step.Argument); });
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+	} else {
+		DebugString("AUTOTEST text %s %s\n", step.Argument.c_str(), Plain_Text(element).c_str());
+	}
+	return(false);
+}
+
+
 // "Key Key ..." logs the value each named client setting holds now: AUTOTEST setting <Key> <value>, in one line.
 bool Step_Setting(Rml::Context *, UIStepType const & step, long long)
 {
@@ -1002,6 +1015,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"disabled", Step_Disabled},
 		{"inside", Step_Inside},
 		{"value", Step_Value},
+		{"text", Step_Text},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"setting", Step_Setting},

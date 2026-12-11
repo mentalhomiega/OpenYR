@@ -44,8 +44,10 @@ static void Settle_Colour(UINetLobbyState & state)
 	state.SideTip = state.Side >= 0 && state.Side < (int)state.Sides.size() ? state.Sides[state.Side].Tip : std::string();
 	bool const listed = Index_In_Range(state.Color, state.Colors.size());
 	std::string const stock = listed ? state.Colors[state.Color].Label : std::string();
-	state.ColorName = UI_Color_Button_Name(stock, state.CustomColor);
-	state.ColorTip = UI_Color_Name(stock, state.CustomColor);
+	// A room can leave a player's color open (Random, picked when the game starts), as its player row says.
+	bool const open = !listed && state.CustomColor == 0;
+	state.ColorName = open ? std::string("Random") : UI_Color_Button_Name(stock, state.CustomColor);
+	state.ColorTip = open ? std::string("Random: a color is picked when the game starts.") : UI_Color_Name(stock, state.CustomColor);
 
 	std::string const swatch = state.CustomColor != 0 ? UI_Color_CSS(Player_Color_Preview(state.CustomColor))
 		: (listed ? state.Colors[state.Color].Color : std::string());
@@ -517,6 +519,10 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 		{
 			UINetLobbyViewClass::Placed();
 
+			// A room can move our side, team or start behind the drop-down (the host seats us, or answers our request).
+			for (char const * id : {"side", "team", "start"}) {
+				UI_Rml_Show_Selection(Document(), id, LobbyChosen);
+			}
 			UI_Rml_Show_Selection(Document(), "lobby-mode", LobbyChosen);
 			for (UISettingRow const & row : Data.State.LobbyRows) {
 				if (row.Kind == UISettingRowKind::CHOICE) {

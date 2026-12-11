@@ -445,10 +445,11 @@ bool CnCNetRoomServiceClass::Service(void)
 	if (!TheRoom.Is_Host() && TheRoom.Revision() != OptionsRevision) {
 		OptionsRevision = TheRoom.Revision();
 		Take_Options(TheRoom.Options());
-		if (TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && !AskedSetup) {
+		// The request keeps the color the host seated us with, so it waits for the player list that holds our row.
+		CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick);
+		if (TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && !AskedSetup && self != nullptr) {
 			AskedSetup = true;
-			CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick);
-			TheRoom.Request_Setup(Session.House, self != nullptr ? self->Color : -1, -1, -1);
+			TheRoom.Request_Setup(Session.House, self->Color, -1, -1);
 		}
 	}
 
@@ -736,7 +737,7 @@ void CnCNetRoomServiceClass::Fill_Sides(UINetLobbyState & state, CnCNetRoomPlaye
 void CnCNetRoomServiceClass::Fill_Colors_Teams_Starts(UINetLobbyState & state, CnCNetRoomPlayerType const * self)
 {
 	UI_Fill_Stock_Colors(state.Colors, MAX_MPLAYER_COLORS);
-	state.Color = (self != nullptr && self->Color >= 0 && self->Color < static_cast<int>(state.Colors.size())) ? self->Color : 0;
+	state.Color = (self != nullptr && self->Color >= 0 && self->Color < static_cast<int>(state.Colors.size())) ? self->Color : -1;
 	state.CustomColor = 0;
 	state.Rivals.clear();
 
