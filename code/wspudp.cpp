@@ -48,8 +48,17 @@
 #include "vector.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <set>
+
+// OPENYR_LAN_MEET=1 lets copies on one PC list each other's games: a later copy keeps broadcasting to the first copy's
+// port, and a copy drops only the packets from its own port. Tests of a LAN guest use it.
+static bool Lan_Copies_Meet(void)
+{
+	char const * const meet = std::getenv("OPENYR_LAN_MEET");
+	return(meet != nullptr && meet[0] == '1');
+}
 
 
 extern int WestwoodOnline_PortNumber;
@@ -72,6 +81,7 @@ extern bool Debug_MultipleInstances;
 UDPInterfaceClass::UDPInterfaceClass (void) :
 	BASECLASS(),
 	LocalPort(0),
+	BoundPort(0),
 	LocalAddress(0),
 	DestinationPort(0),
 	LocalPortSet(false),
@@ -344,11 +354,12 @@ bool UDPInterfaceClass::Open_Socket(void)
 	if (!opened) {
 		return(false);
 	}
+	BoundPort = port;
 	if (port != wanted_port) {
 		DebugString("UDP port %d was busy; using %d\n", wanted_port, port);
 		// Broadcasts must reach the copy's own port, so a destination that matched the busy port follows.
 		unsigned short const destination = DestinationPortSet ? DestinationPort : static_cast<unsigned short>(WestwoodOnline_PortNumber);
-		if (destination == wanted_port) {
+		if (destination == wanted_port && !Lan_Copies_Meet()) {
 			Set_Destination_Port(port);
 		}
 	}
@@ -535,6 +546,8 @@ void UDPInterfaceClass::Receive_Pending(void)
 				break;
 			}
 		}
+		// Copies that meet share this PC's address, so only a packet from our own port is ours.
+		if (ours && Lan_Copies_Meet() && source.Get_Port() != Socket_Network_Port(BoundPort)) ours = false;
 		if (ours) continue;
 
 		/*

@@ -751,6 +751,8 @@ and merge of declaration text written for it.
 
 `tests/autotest/skirmish-lobby-polish.txt` fills the skirmish lobby up to eight seats and opens the colour picker and the map picker, `lan-lobby-polish.txt` walks the Network games list and a hosted LAN lobby (Go! with nobody joined, the colour picker, the map picker), `cncnet-offline-polish.txt` shows the CnCNet pages with no server to reach, and `cncnet-host-polish.txt` hosts a CnCNet room against the local stand-in (its header gives the command). Each takes a `ui shot` per state; run them in both menu styles at 1280x720 and 3840x2160 and look at the pictures.
 
+Two copies on one PC do not see each other's LAN games: the second takes the next free port and broadcasts to it. Start both copies with the environment variable `OPENYR_LAN_MEET=1`: the second broadcasts to the first copy's port and each copy drops only the packets from its own port, so the guest lists the host's game. `lan-guest-polish-host.txt` and `lan-guest-polish-guest.txt` use this to show a LAN lobby as a guest; their headers give the two commands, and the guest needs its own build folder (`-Build agent560`, a copy of `agent56`'s `bin\Release`) because runs of one build take turns.
+
 ## Solo skirmish
 
 A skirmish with no computer player is a solo game: the person plays alone, and the game does not end

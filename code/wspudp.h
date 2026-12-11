@@ -120,6 +120,7 @@ class UDPInterfaceClass : public WinsockInterfaceClass {
 		DynamicVectorClass <unsigned char *> LocalAddresses;
 
 		unsigned short LocalPort;
+		unsigned short BoundPort;
 		uint32_t LocalAddress;
 		unsigned short DestinationPort;
 		bool LocalPortSet;
