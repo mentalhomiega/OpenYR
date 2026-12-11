@@ -131,9 +131,11 @@ body.missionbrowser #content
 #title
 {
 	display: block;
-	height: 28dp;
-	line-height: 28dp;
+	min-height: 28dp;
+	max-height: 52dp;
+	line-height: 26dp;
 	font-size: 17dp;
+	white-space: normal;
 	overflow: hidden;
 }
 

@@ -1,0 +1,17 @@
+; Mission browser polish: the right column ends where the buttons do, a long mission title wraps inside its column, and the
+; arrow keys work from the moment the screen opens without a click or Tab. Each `AUTOTEST inside` line ends in 1 while the
+; element lies wholly inside its container. Run once at 1280x720 and once at 3840x2160 and look at the shots.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-browser-polish.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST inside|AUTOTEST ui problems|UISCRIPT choose|UISCRIPT key|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui inside summary info-column
+ui inside title summary
+ui inside briefing info-column
+ui inside play buttons
+ui shot mission-browser-polish-open
+ui quit
