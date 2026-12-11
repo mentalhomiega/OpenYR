@@ -14,6 +14,7 @@
 #include "_ui.h"
 #include "bgfxbackend.h"
 #include "ui/uishell.h"
+#include "ui/rml/rmlkeys.h"
 #include "ui/rml/rmlsystem.h"
 #include "dbgprint.h"
 #include "gamedirs.h"
@@ -572,6 +573,33 @@ bool Step_Key(Rml::Context * context, UIStepType const & step, long long now)
 }
 
 
+// Presses and releases a key through the shell's window events, which is the path a player's keyboard takes: the key
+// goes to the screen's focused element and its handlers, as `key` does not guarantee for a drop-down.
+bool Step_Wkey(Rml::Context *, UIStepType const & step, long long now)
+{
+	Rml::Input::KeyIdentifier key;
+	if (!Key_From_Name(step.Argument, key)) {
+		DebugString("UISCRIPT   wkey %s: unknown key\n", step.Argument.c_str());
+		return(false);
+	}
+
+	int virtualkey = 0;
+	for (int code = 1; code < 256 && virtualkey == 0; code++) {
+		if (UI_Key_Identifier(code) == key) {
+			virtualkey = code;
+		}
+	}
+
+	WindowEvent event;
+	event.VirtualKey = virtualkey;
+	event.Type = WINDOW_EVENT_KEY_DOWN;
+	UIShell.Handle_Window_Event(event);
+	event.Type = WINDOW_EVENT_KEY_UP;
+	UIShell.Handle_Window_Event(event);
+	return(Settle(now));
+}
+
+
 // Presses or releases one key, passing the shift, ctrl and alt keys that keydown steps hold, so a
 // capture sees each modifier go down and come up as a player's would.
 bool Step_Keydown_Or_Keyup(Rml::Context * context, UIStepType const & step, long long now)
@@ -641,6 +669,19 @@ bool Step_Checked(Rml::Context * context, UIStepType const & step, long long)
 		Log_No_Element(step, "");
 	} else {
 		DebugString("AUTOTEST checked %s %d\n", step.Argument.c_str(), element->HasAttribute("checked") ? 1 : 0);
+	}
+	return(false);
+}
+
+
+// Logs AUTOTEST disabled <id> 1 when the element is disabled, by its disabled class or its disabled attribute.
+bool Step_Disabled(Rml::Context * context, UIStepType const & step, long long)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+	} else {
+		DebugString("AUTOTEST disabled %s %d\n", step.Argument.c_str(), (element->IsClassSet("disabled") || element->HasAttribute("disabled")) ? 1 : 0);
 	}
 	return(false);
 }
@@ -948,6 +989,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"press", Step_Press},
 		{"choose", Step_Choose},
 		{"key", Step_Key},
+		{"wkey", Step_Wkey},
 		{"keydown", Step_Keydown_Or_Keyup},
 		{"keyup", Step_Keydown_Or_Keyup},
 		{"theme", Step_Theme},
@@ -955,6 +997,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"command", Step_Command},
 		{"movie", Step_Movie},
 		{"checked", Step_Checked},
+		{"disabled", Step_Disabled},
 		{"inside", Step_Inside},
 		{"value", Step_Value},
 		{"selected", Step_Selected},

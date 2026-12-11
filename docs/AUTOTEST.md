@@ -617,6 +617,8 @@ The menu script step `ui problems` logs `AUTOTEST ui problems <count>`, the numb
 
 The menu script step `ui value <id>` logs `AUTOTEST value <id> <value>` for a drop-down or other form control: for a drop-down, the value of the chosen item. `ui setting <Key> [<Key> ...]` logs `AUTOTEST setting <Key>=<value> ...` in one line, the value each named client setting of `code/optionsettings.cpp` holds now (a switch is 0 or 1, a named setting its number, and an unknown key `?`). `ui set <id> <value>` on a drop-down picks the item with that value as a click on it would, which `ui choose` does not do reliably for every drop-down. `tests/autotest/graphics-presets-page.txt` uses these three steps to walk the Graphics quality presets and log the switches each one sets, and `tests/autotest/graphics-presets-shots.txt` takes shots of the page for each preset with Advanced closed and open.
 
+The menu script step `ui disabled <id>` logs `AUTOTEST disabled <id> 1` when the element has the `disabled` class or attribute, otherwise 0. `ui wkey <name>` presses and releases a key through the shell's window events, as a player's keyboard does, where `ui key` hands the key to the document directly.
+
 The menu script step `ui checked <id>` logs `AUTOTEST checked <id> 1` or `0`, for whether the element has its `checked`
 attribute. A check box has it while ticked.
 

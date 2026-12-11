@@ -196,6 +196,16 @@ body.missionbrowser #content
 	height: 30dp;
 }
 
+/* Why Play is off, beside the buttons, so the dimmed button is not the only sign. */
+#play-note
+{
+	width: 330dp;
+	margin-left: 16dp;
+	font-size: 13dp;
+	line-height: 17dp;
+	color: var(--t-caption, #d9c8ff);
+}
+
 #actions
 {
 	margin-left: auto;
