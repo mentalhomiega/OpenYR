@@ -2,6 +2,7 @@
 ; Start the stand-in first, with the game's build id (the "[CnCNet] Room build id" line in its debug log):
 ;   python scripts/cncnet_irc_standin.py --port 16668 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test
 ; Run with -Menus and -Settings "[CnCNet]
+; Manual: needs the local CnCNet stand-in started by hand (see above).
 NativeLobby=yes
 AllowLiveServers=no
 Servers=127.0.0.1:16668".

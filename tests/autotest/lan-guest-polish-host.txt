@@ -1,6 +1,7 @@
 ; The host half of lan-guest-polish-guest.txt: hosts a LAN game named Hosty, waits for a guest, then shows the lobby before and
 ; after the guest presses Accept, and with the AI Players slider moved. Shots only. Run both halves at once (see the guest script).
 ; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/lan-guest-polish-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "UISCRIPT"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
 ui press Multiplayer
