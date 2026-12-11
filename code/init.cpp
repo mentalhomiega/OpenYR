@@ -305,6 +305,10 @@ static void Init_Keys(void);
 static bool Init_Rules(void);
 static void Init_Commands(void);
 static CampaignType Choose_Campaign(void);
+
+// Set when the player backs out of a screen that the Single Player menu opened, so the title menu comes back on that menu
+// rather than on the main one.
+static bool ReopenSinglePlayerMenu = false;
 static void Init_Threads(void);
 void Version_Dialog(void);
 
@@ -1127,6 +1131,7 @@ restart:
 					if (Scen->Campaign == CAMPAIGN_NONE) {
 						process = true;
 						selection = SEL_NONE;
+						ReopenSinglePlayerMenu = true;
 						break;
 					}
 
@@ -1155,6 +1160,7 @@ restart:
 						gameloaded = true;
 					} else {
 						selection = SEL_NONE;
+						ReopenSinglePlayerMenu = true;
 					}
 
 					break;
@@ -3526,10 +3532,14 @@ int Main_Menu(unsigned int timeout)
 		menu.Stamp.push_back(Fetch_String(TXT_COPYRIGHT));
 		UI_Menu_Place(menu);
 
-		int choice = UI_Menu_Dialog(menu, SEL_NONE, Main_Menu_Keys);
-		if (choice == SEL_NONE) {
-			choice = (MainMenuKeyResult != SEL_NONE) ? MainMenuKeyResult : SEL_EXIT;
+		int choice = MENU_SINGLE_PLAYER;
+		if (!ReopenSinglePlayerMenu) {
+			choice = UI_Menu_Dialog(menu, SEL_NONE, Main_Menu_Keys);
+			if (choice == SEL_NONE) {
+				choice = (MainMenuKeyResult != SEL_NONE) ? MainMenuKeyResult : SEL_EXIT;
+			}
 		}
+		ReopenSinglePlayerMenu = false;
 
 		if (choice == MENU_SINGLE_PLAYER) {
 			choice = Button_Choice(UI_BUTTON_SINGLE_PLAYER, "TXT_SINGLEPLAYERBUTTON_MSG", choice);

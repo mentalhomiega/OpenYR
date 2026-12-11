@@ -1,0 +1,7 @@
+; The loading screen of a campaign mission, shot as the mission loads: the mission's loading picture with the loading notice
+; (the step's text above a bar) at the centre. flow-load-1.tga is the loading screen and flow-step-<n>.tga each step of the notice.
+; Run with the mission's map: -Campaign -Map ALL01UMD.MAP for Yuri's Revenge, or any campaign map of a mod (-Mods).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-load-screen.txt -Campaign -Map ALL01UMD.MAP -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST stepshot|AUTOTEST loadstep|Exception"
+1 loadshot flow-load
+1 loadsteps flow-step
+100 quit
