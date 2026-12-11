@@ -326,6 +326,14 @@ input[type='range'], input[type='text'], input[type='password'], textarea, selec
 	color: #ffffff;
 }
 
+/* The Network games list's Lobby row is a chat channel, not a game: it keeps no selection bar and has a rule under it. */
+#games .item.channel, #games .item.channel.selected
+{
+	background-color: transparent;
+	border-bottom: 1dp #8a6cc4;
+	color: #cfc3e8;
+}
+
 .caption, .value
 {
 	color: #f0e6ff;
