@@ -122,6 +122,70 @@ static int Slot_Side(UISkirmishState const & state, UISkirmishSlot const & slot)
 }
 
 
+// The values of the country list: -1 is Random, a value below it names one of the mod's random selectors
+// (LOBBY_FIRST_SELECTOR_VALUE the first), and a country is its house number.
+
+
+/// <summary>
+/// The countries a Random or selector choice may land on, as house numbers: every country the list allows for Random, the
+/// selector's own for a selector.
+/// </summary>
+static std::vector<int> Side_Pool(UISkirmishState const & state, int value)
+{
+	// A selector counts the countries from the list's first, the ones a co-op map bars included.
+	std::vector<int> houses;
+	std::vector<bool> barred;
+	for (UISkirmishOption const & option : state.Sides) {
+		if (option.Value >= 0) {
+			houses.push_back(option.Value);
+			barred.push_back(option.Disabled);
+		}
+	}
+	if (value < -1) {
+		return(Mod_Lobby_Selector_Pool(value, houses, barred));
+	}
+
+	std::vector<int> pool;
+	for (std::size_t place = 0; place < houses.size(); place++) {
+		if (!barred[place]) {
+			pool.push_back(houses[place]);
+		}
+	}
+	return(pool);
+}
+
+
+/// <summary>
+/// Appends the mod's random country selectors to the country list, each as one name that stands for several countries.
+/// </summary>
+static void Add_Random_Selectors(std::vector<UISkirmishOption> & sides)
+{
+	std::vector<std::string> names;
+	for (UISkirmishOption const & option : sides) {
+		if (option.Value >= 0) {
+			names.push_back(option.Label);
+		}
+	}
+	for (LobbySelectorRowType const & row : Mod_Lobby_Selector_Rows(names)) {
+		UISkirmishOption option;
+		option.Label = row.Label;
+		option.Value = row.Value;
+		option.Tip = row.Tip;
+		sides.push_back(option);
+	}
+}
+
+
+/// <summary>
+/// Settles a Random or selector choice into a country, with std::random_device so that the game's own random numbers stay
+/// as they were. An empty pool gives back fallback.
+/// </summary>
+static int Pick_Side(UISkirmishState const & state, int value, int fallback, bool computer = false)
+{
+	return(Mod_Lobby_Pick_House(Side_Pool(state, value), fallback, computer));
+}
+
+
 // One remembered option: the settings key it is saved under, the memory field that holds it, how the lobby
 // state yields its value, and how a saved value that is not -1 is applied to the state.
 struct SkirmishOption
@@ -285,22 +349,7 @@ static void Seat_Players(UISkirmishState const & state)
 		// The choice of a country at random is made here, away from the game's own random numbers.
 		int side = Slot_Side(state, state.Slots[0]);
 		if (side < 0) {
-			std::vector<int> sides;
-			std::vector<int> weights;
-			for (UISkirmishOption const & option : state.Sides) {
-				if (option.Value >= 0 && !option.Disabled) {
-					sides.push_back(option.Value);
-					weights.push_back(option.Value < HouseTypes.Count() ? HouseTypes[option.Value]->RandomSelectionWeight : 1);
-				}
-			}
-			int const total = ObjectKeyRules::Weight_Total(weights);
-			if (!sides.empty()) {
-				// RandomSelectionWeight (Ares) weights the pick; with every weight 0 it is unweighted.
-				std::random_device source;
-				side = total > 0 ? sides[ObjectKeyRules::Weighted_Index(weights, (int)(source() % (unsigned)total))] : sides[source() % sides.size()];
-			} else {
-				side = Session.House;
-			}
+			side = Pick_Side(state, side, Session.House);
 		}
 		Session.House = side;
 
@@ -332,8 +381,11 @@ static void Seat_Players(UISkirmishState const & state)
 
 		std::snprintf(node->Name, sizeof(node->Name), "%s", state.Kinds[slot.Kind].Label.c_str());
 
-		// A Random country stays -1 for the game to pick; the list has already kept colors apart.
+		// A Random country stays -1 for the game to pick, and a selector is settled here; the list has already kept colors apart.
 		node->Player.House = Slot_Side(state, slot);
+		if (node->Player.House < -1) {
+			node->Player.House = Pick_Side(state, node->Player.House, -1, true);
+		}
 		node->Player.Color = slot.Color;
 		node->Player.CustomColor = slot.Custom;
 		node->Player.Handicap = DIFF_HARD - level;
@@ -480,7 +532,8 @@ static void Seat_Co_Op_Person(UISkirmishState & state, LobbyLayoutType const & l
 	for (int color = 0; !layout.Color_Allowed(person.Color) && color < (int)state.Colors.size(); color++) {
 		person.Color = layout.Color_Allowed(color) ? color : person.Color;
 	}
-	if (person.Start > 0 && state.Starts[person.Start].Disabled) {
+	// The row still holds a start of the map the lobby showed before, which this map may not have.
+	if (person.Start > 0 && (!Index_In_Range(person.Start, state.Starts.size()) || state.Starts[person.Start].Disabled)) {
 		person.Start = 0;
 	}
 }
@@ -491,6 +544,7 @@ static void Seat_Co_Op_Person(UISkirmishState & state, LobbyLayoutType const & l
 static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & layout)
 {
 	Seat_Co_Op_Person(state, layout);
+	std::vector<LobbyEnemyType> const seats = layout.Computers();
 
 	for (int row = 1; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		UISkirmishSlot slot;
@@ -499,14 +553,15 @@ static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & lay
 		slot.Note = "Closed by the map";
 		slot.Color = row;
 
-		if (row - 1 < (int)layout.Enemies.size()) {
-			LobbyEnemyType const & enemy = layout.Enemies[row - 1];
+		if (row - 1 < (int)seats.size()) {
+			LobbyEnemyType const & enemy = seats[row - 1];
 			slot.Kind = Seat_Kind(layout.Difficulty);
 			slot.Side = std::max(0, UI_Skirmish_Option_Index(state.Sides, enemy.Side));
 			slot.Color = enemy.Color;
 			slot.Start = std::max(0, UI_Skirmish_Option_Index(state.Starts, enemy.Start + 1));
-			slot.Team = layout.EnemiesAllied ? 2 : 0;
-			slot.Note = "Set by the map";
+			bool const ally = row - 1 < (int)layout.Allies.size();
+			slot.Team = ally ? 1 : (layout.EnemiesAllied ? 2 : 0);
+			slot.Note = ally ? "Set by the map, on your team" : "Set by the map";
 		}
 		state.Slots[row] = slot;
 	}
@@ -719,6 +774,7 @@ static void Fill_Choice_Tables(UISkirmishState & state)
 	random.Value = -1;
 	state.Sides.push_back(random);
 	UI_Fill_Multiplay_Sides(state.Sides, -1);
+	Add_Random_Selectors(state.Sides);
 
 	UI_Color_Pick_Build_Presets(state.Picker);
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
@@ -796,7 +852,9 @@ static void Fill_Slots(UISkirmishState & state)
 
 	// The player's own country and color are the multiplayer preferences, which the network lobby
 	// changes too; the list keeps only a choice of Random for the country.
-	if (state.Slots[0].Side != 0 || !remembered) {
+	// A remembered Random or selector stays; Session.House holds the country it settled on last time.
+	bool const kept_choice = remembered && Index_In_Range(state.Slots[0].Side, state.Sides.size()) && state.Sides[state.Slots[0].Side].Value < 0;
+	if (!kept_choice && (state.Slots[0].Side != 0 || !remembered)) {
 		for (int index = 0; index < (int)state.Sides.size(); index++) {
 			if (state.Sides[index].Value == Session.House) {
 				state.Slots[0].Side = index;
@@ -818,6 +876,8 @@ void UI_Skirmish_State(UISkirmishState & state)
 	Restore_Remembered_Options(state);
 	Fill_Lobby(state);
 	Fill_Slots(state);
+	// Fill_Lobby's layout pass ran on empty rows; the player's rows are kept only from here.
+	state.OwnKept = false;
 	Apply_Layout(state);
 
 	Clear_Vector(&Session.Players);

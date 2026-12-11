@@ -44,6 +44,29 @@ int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode);
 // does not change with the files in the folder.
 int Mod_Lobby_Maps_Offered(LobbyDeclarationsClass const & lobby, int mode);
 
+// A country list's value for the mod's first random selector, the next selector taking the next lower value: -1 is Random, so
+// a selector is any value from here down.
+inline constexpr int LOBBY_FIRST_SELECTOR_VALUE = -2;
+
+struct LobbySelectorRowType
+{
+	std::string Label;
+	int Value = 0;
+	std::string Tip;
+};
+
+// The rows the mod's random selectors add to a country list, given the names of the list's countries in order.
+std::vector<LobbySelectorRowType> Mod_Lobby_Selector_Rows(std::vector<std::string> const & names);
+
+// The countries a selector value may land on: those of `houses` (house numbers in list order, Random left out) at the places
+// the selector names, minus any that `barred` marks. Empty for a value that is no selector.
+std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & houses, std::vector<bool> const & barred);
+
+// A country from the pool, weighted by RandomSelectionWeight, or for a computer seat by AIRandomSelectionWeight when the country
+// sets one, as the game's own pick for a computer does. It uses std::random_device, so the game's own random numbers stay
+// as they were. An empty pool gives back fallback.
+int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer = false);
+
 // The seats the session's lobby choice fixes on the map being played, for a network match: not Coop when the choice or
 // the map fixes none.
 LobbyLayoutType Mod_Lobby_Session_Layout(void);

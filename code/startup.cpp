@@ -907,21 +907,10 @@ void __cdecl Prog_End(void)
 
 	Delete_And_Clear(IsometricTileTypeClass::CellShadowShapes);
 
-	if (SlopeZShapes[0] != NULL) {
-		delete (ShapeSet *)SlopeZShapes[0];
-		SlopeZShapes[0] = NULL;
-	}
-	if (SlopeZShapes[1] != NULL) {
-		delete (ShapeSet *)SlopeZShapes[1];
-		SlopeZShapes[1] = NULL;
-	}
-	if (SlopeZShapes[2] != NULL) {
-		delete (ShapeSet *)SlopeZShapes[2];
-		SlopeZShapes[2] = NULL;
-	}
-	if (SlopeZShapes[3] != NULL) {
-		delete (ShapeSet *)SlopeZShapes[3];
-		SlopeZShapes[3] = NULL;
+	for (ShapeSet *& slope : SlopeZShapes) {
+		// Read_Slope_Z_Shape allocates each one as a char array.
+		delete [] (char *)slope;
+		slope = NULL;
 	}
 
 	Delete_And_Clear(PreviewSurface);

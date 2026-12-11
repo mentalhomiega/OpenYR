@@ -1,24 +1,55 @@
-; Money.DrainAmount, Money.DrainDelay and Money.DrainStops (Ares) on charge-drain weapons, defined by the mod in
-; tests/autotest/ares-money-drain/. Each weapon is active for 180 frames (RechargeTime 90 frames, ratio 2) and pays every 30.
-; Expected: "fire TestPay" is followed by "drain paid -100" lines about every 30 frames and the player's money falling by 100
-; each time; the same for TestEarn with "drain paid 50" and money rising by 50. "fire TestBroke" gives one "cannot pay its
-; drain of -1000000" line at its first payment, after which the weapon is ready again, not active. With the keys unset
-; (every stock weapon) no "drain paid" line appears.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent29 -Script src-agent29/tests/autotest/ares-money-drain.txt -Mods tests/autotest/ares-money-drain -Seconds 120 -Filter "AUTOTEST   house Am|AUTOTEST   supers|SUPER|Exception"
+; Money.DrainAmount and Money.DrainDelay (Ares) on charge-drain weapons, defined by the mod in
+; tests/autotest/ares-money-drain/. Each weapon is active for 180 frames (RechargeTime 90 frames, ratio 2). Payments are
+; counted back from the end of the active time: every delay frames of remaining time, none at the start or the end (so the
+; first comes active-time mod delay frames after the start). This matches real Mental Omega runs. A payment the house
+; cannot afford is skipped and ends the weapon at once, its charge starting again from empty.
+; Expected:
+;  - "fire TestPay" (delay 30) at frame 640: no payment by frame 665, the first at 670 (the global frame 660 pays nothing),
+;    money 9900 at 675, then every 30 frames: five payments, 9500 by frame 840 (none at the end of the active time).
+;  - "fire TestEarn" (+50, delay 40, a phase test): the first payment 20 frames after the fire (180 mod 40), money 9550 at
+;    frame 1035, none by 1025; then every 40 frames: 9600 at 1075, four payments in all, 9700 at 1155 and 1220.
+;  - "fire TestBroke" (needs 1000000): at its first payment, 30 frames after the fire, one "cannot pay its drain of
+;    -1000000" line, the money unchanged, and the weapon charging from empty (ready again by frame 1500).
+;  - "fire TestExact" with 200 credits: two payments (100, then exactly the last 100: money 0), the third at +90 cannot be
+;    paid: money stays 0, the weapon is charging with left 90 at the frame after, and no more payments follow. After it is
+;    ready again and the credits are set back to 500, it pays again from its new activation (restart).
+; With the keys unset (every stock weapon) no "drain paid" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/ares-money-drain.txt -Mods src-agent56/tests/autotest/ares-money-drain -Seconds 120 -Filter "AUTOTEST   house Am|AUTOTEST   supers|AUTOTEST   super house Americans index 1[2-5]|SUPER|Exception"
 30 command CenterBase
 400 own GAPOWR 56 40
 420 own GAWEAP 60 40
 600 supers
 610 houses
 640 fire TestPay 0 0
-700 houses
-760 houses
-880 houses
+665 houses
+675 houses
+705 houses
+840 houses
 1000 houses
 1010 fire TestEarn 0 0
-1100 houses
+1025 houses
+1035 houses
+1065 houses
+1075 houses
+1155 houses
 1220 houses
 1300 fire TestBroke 0 0
-1400 supers
-1410 houses
-1500 quit
+1305 houses
+1310 supers
+1500 credits 200
+1510 fire TestExact 0 0
+1535 houses
+1545 houses
+1575 houses
+1605 houses
+1612 supers
+1640 houses
+1700 supers
+1760 supers
+1800 credits 500
+1810 fire TestExact 0 0
+1845 houses
+1875 houses
+1905 houses
+2100 houses
+2110 quit

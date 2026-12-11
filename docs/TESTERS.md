@@ -228,6 +228,39 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **Since Beta 35.3 (in development):**
+  - **Mental Omega:**
+    - ConYard Start gives every house a built construction yard in place of its MCV, for Allied, Soviet, Epsilon
+      and Foehn countries.
+    - Checked with no input: all 97 campaign missions run on without a crash or an unknown script line, 280 units
+      and 133 structures were spawned and drawn, every skirmish lobby option reaches the match, and the four
+      factions' computer players build, mine, attack and use superweapons over 25 game minutes.
+  - **Ares:**
+    - Superweapons that charge and drain (`Money.DrainAmount`) pay every `Money.DrainDelay` frames of their
+      remaining active time, and end with an empty charge when the house cannot pay. `Money.DrainStops` is gone.
+    - A superweapon with `SW.AutoFire` fires on the frame it is ready.
+  - **AI:**
+    - Computer players can fire the Risen Monolith, the Flame Tower and other paradrop and drop-pod superweapons
+      that name `SW.AIRequiresHouse`; they never fired before.
+  - **Lobby:**
+    - Skirmish: "Any Allies", "Any Soviets", "Any Epsilon" and "Any Foehn" are listed with the countries.
+  - **Fixes:**
+    - Deploying vehicles (Scorpion Miner, Quad, Boid and the like) unfold into their buildings again instead of
+      firing a weapon where they stand.
+    - The Foehn spawner structures (Stasis, Confusion and the other grid spawners) fire before their own damage
+      animation destroys them, so the grids appear.
+    - A computer team that follows a queued route no longer crashes the game when it reaches a route point whose
+      target has just gone.
+    - No Spawn Previews hides the start markers on the loading screen.
+  - **Saves:** the save version is now 187, so saves from Beta 35.3 and earlier do not load. Every player in a
+    multiplayer game needs this build.
+  - **Known issues:**
+    - We have not seen a computer player fire the Risen Monolith or the Flame Tower in a long run yet.
+    - The CnCNet room and the LAN lobby with Mental Omega are untested. A LAN game of one person and one computer
+      player hung after Go in a check.
+    - A few Mental Omega keys are still unread (`Hero`, `LaserInnerSpread`, `BurstDelay` beyond 4), and some unit
+      behaviour waits for a run of the real game (Cryobeam freeze, Raccoon EMP radius).
+
 - **New in 35.3:**
   - **Graphics:**
     - Explosions and fire no longer show square, cut-off edges while a building is being placed. The placement squares now draw on the graphics card.

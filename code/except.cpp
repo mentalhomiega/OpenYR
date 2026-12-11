@@ -53,6 +53,7 @@
 #include "hangwatch.h"
 #include "misc.h"
 #include "stallcapture.h"
+#include "waitonce.h"
 #include "resource.h"
 #include "version.h"
 #include "win.h"
@@ -136,6 +137,7 @@ static bool SymbolsVerified = false;
 static HANDLE SymbolThread = NULL;
 static std::atomic<DWORD> SymbolThreadId { 0 };
 static DWORD const SYMBOL_WAIT_MILLISECONDS = 5000;
+static std::atomic<bool> SymbolWaitGaveUp { false };
 
 // Entry gates. The first thread to fault owns the report and the exit; a second one parks
 // rather than racing it, and an owner that faults again degrades instead of looping.
@@ -334,12 +336,12 @@ static void Exception_Printf(_Printf_format_string_ char const * format, ...)
 
 /// <summary>
 /// Waits, for at most SYMBOL_WAIT_MILLISECONDS, while the symbol thread prepares the symbol handler, unless the
-/// caller is that thread.
+/// caller is that thread. After one wait has timed out, later calls return at once.
 /// </summary>
 static void Wait_For_Symbols(void)
 {
 	if (SymbolThread != NULL && SymbolState.load() == SymbolStateType::Initializing && GetCurrentThreadId() != SymbolThreadId.load()) {
-		WaitForSingleObject(SymbolThread, SYMBOL_WAIT_MILLISECONDS);
+		Wait_Once(SymbolWaitGaveUp, []() {return(WaitForSingleObject(SymbolThread, SYMBOL_WAIT_MILLISECONDS) == WAIT_OBJECT_0);});
 	}
 }
 
@@ -519,7 +521,7 @@ static BOOL Guarded_Mini_Dump_Write(HANDLE file, MINIDUMP_TYPE flags, MINIDUMP_E
 /// <returns>True when a symbol was found.</returns>
 static bool Resolve_Symbol(DWORD_PTR address, char * name, unsigned name_size, DWORD_PTR * displacement)
 {
-	if (!Symbols_Usable() || ThreadSymbolsOff) {
+	if (ThreadSymbolsOff || !Symbols_Usable()) {
 		return(false);
 	}
 
@@ -554,7 +556,7 @@ static bool Resolve_Symbol(DWORD_PTR address, char * name, unsigned name_size, D
 /// <returns>True when line information was found.</returns>
 static bool Resolve_Line(DWORD_PTR address, char * file, unsigned file_size, unsigned * line)
 {
-	if (!Symbols_Usable() || ThreadSymbolsOff) {
+	if (ThreadSymbolsOff || !Symbols_Usable()) {
 		return(false);
 	}
 

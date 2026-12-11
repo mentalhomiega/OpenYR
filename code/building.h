@@ -719,6 +719,7 @@ class BuildingClass : public TechnoClass
 		void Absorb(FootClass * object);
 		bool Release_Passenger(void);
 		bool Release_Absorbed(void);
+		void Release_Passengers_On_Sale(Cell const * foundation, int cells);
 		bool Takes_Walk_Ins(FootClass const * object) const;
 		bool Holds_Absorbed(void) const {return(Class->Is_Absorber() && Held_Cargo().How_Many() > 0);}
 
@@ -787,6 +788,7 @@ class BuildingClass : public TechnoClass
 
 		void Begin_Anim(BAnimType anim, bool damaged, int delay = 0, bool garrisoned = true);
 		void Begin_Opening_Anims(bool damaged, int delay = 0, bool placed = false);
+		int Opening_Damage_Delay(void) const;
 		void Freeze_Powered_Anims(bool frozen);
 		int Storage_Anim_Level(void) const;
 		void Update_Storage_Anims(void);

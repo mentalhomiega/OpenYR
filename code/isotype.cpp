@@ -121,17 +121,17 @@ static int const * Iso_Row_Bases(void)
 static ShapeSet * Read_Slope_Z_Shape(CCFileClass & file)
 {
 	int const size = file.Size();
+	if (size <= 0) {
+		return(NULL);
+	}
 	std::vector<char> content(size);
 	file.Read(content.data(), size);
 
-	ShapeSet const * const shape = (ShapeSet const *)content.data();
-	std::size_t padded = size;
-	for (int frame = 0; frame < shape->Get_Count(); frame++) {
-		Rect const rect = shape->Get_Rect(frame);
-		char const * const data = (char const *)shape->Get_Data(frame);
-		if (data != NULL) {
-			padded = Z_Shape_Padded_Size(padded, data - content.data(), rect.Width, rect.Height);
-		}
+	// A missing, empty or damaged file leaves the slope without a depth shape, as the callers allow.
+	std::size_t const padded = Z_Shape_File_Memory_Size(*(ShapeSet const *)content.data(), size);
+	if (padded == 0) {
+		DebugString("Slope depth shape %s is missing or damaged; its ramp cells have no depth offsets.\n", file.File_Name());
+		return(NULL);
 	}
 
 	char * const memory = new char[padded]();

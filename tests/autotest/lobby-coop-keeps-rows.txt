@@ -1,0 +1,16 @@
+; The skirmish lobby opens in a remembered co-op mode (the -Settings text remembers Co-Op Test with three opponents on XMP01T4.MAP). The
+; person's own rows must be the remembered ones, not default rows: switching to Open Field (mode 0) lists "row 1" to "row 3" as the
+; remembered computers (not Open), where the bug showed every row Open. The layout lines "AUTOTEST lobby layout row N" show each opening.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/lobby-coop-keeps-rows.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Mods src-agent56/tests/autotest/lobby-coop-keeps-rows -Settings "[Skirmish]`r`nMap=XMP01T4.MAP`r`nLobby=Co-Op Test`r`nUnits=8`r`nCredits=5000`r`nTech=5`r`nSpeed=3`r`nBases=0`r`nCrates=1`r`nFog=1`r`nBridges=0`r`nRedeploy=0`r`nShortGame=0`r`nEngineer=1`r`nSuperWeapons=0`r`nBuildOffAlly=1`r`nSlot1=0,-1,0,0,0,0`r`nSlot2=3,2,1,2,1,0`r`nSlot3=4,0,2,3,1,0`r`nSlot4=2,-1,3,4,2,0" -Filter "AUTOTEST lobby layout|AUTOTEST lobby mode|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1500
+ui set lobby-mode 0
+ui wait 1500
+ui click cancel
+ui wait 1500
+ui quit

@@ -64,7 +64,6 @@ SuperWeaponKeys::SuperWeaponKeys(void) :
 	MoneyAmount(0),
 	MoneyDrainAmount(0),
 	MoneyDrainDelay(0),
-	MoneyDrainStops(false),
 	Deferment(-1),
 	Shots(-1),
 	MaxCount(1),
@@ -488,7 +487,6 @@ void SuperWeaponKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MoneyAmount);
 	stream.Serialize(MoneyDrainAmount);
 	stream.Serialize(MoneyDrainDelay);
-	stream.Serialize(MoneyDrainStops);
 	stream.Serialize(Deferment);
 	stream.Serialize(Shots);
 	stream.Serialize(MaxCount);
@@ -662,7 +660,6 @@ void SuperWeaponKeys::Compute_CRC(CRCEngine & crc) const
 	crc(MoneyAmount);
 	crc(MoneyDrainAmount);
 	crc(MoneyDrainDelay);
-	crc(MoneyDrainStops);
 	crc(Deferment);
 	crc(Shots);
 	crc(MaxCount);

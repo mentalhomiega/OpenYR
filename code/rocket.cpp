@@ -363,7 +363,7 @@ void RocketLocomotionClass::Explode(void)
 		BulletClass * const bullet = Create_Bullet(weapon->Bullet, &Map[coord], source, weapon->Attack, weapon->WarheadPtr, 0, weapon->IsBright);
 		if (bullet != NULL) {
 			bullet->Weapon = weapon;
-			bullet->Detonate(coord);
+			bullet->Detonate_Placed(coord);
 			delete bullet;
 		}
 	} else if (warhead != NULL) {

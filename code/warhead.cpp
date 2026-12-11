@@ -460,8 +460,13 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 			IsVoiceDieOverridden = true;
 			VoiceDieOverride = ini.Get_VocType(Name(), "VoiceDie.Override", VOC_NONE);
 		}
-		IsAffectsOwnerSet = ini.Is_Present(Name(), "AffectsOwner");
-		IsAffectsOwner = IsAffectsOwnerSet ? ini.Get_Bool(Name(), "AffectsOwner", IsAffectsOwner) : IsAffectsAllies;
+		// An earlier explicit AffectsOwner stays through a later pass that does not name it (as Phobos does).
+		if (ini.Is_Present(Name(), "AffectsOwner")) {
+			IsAffectsOwnerSet = true;
+			IsAffectsOwner = ini.Get_Bool(Name(), "AffectsOwner", IsAffectsOwner);
+		} else if (!IsAffectsOwnerSet) {
+			IsAffectsOwner = IsAffectsAllies;
+		}
 		DeathWeaponSuppress = ini.Get_TechnoType_List(Name(), "DeathWeapon.Suppress", DeathWeaponSuppress);
 		IsDeathWeaponSuppressVehicles = ini.Get_Bool(Name(), "DeathWeapon.SuppressVehicles", IsDeathWeaponSuppressVehicles);
 		IsDeathWeaponSuppressInfantry = ini.Get_Bool(Name(), "DeathWeapon.SuppressInfantry", IsDeathWeaponSuppressInfantry);

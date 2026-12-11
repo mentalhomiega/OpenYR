@@ -5941,6 +5941,19 @@ AbstractClass * TechnoClass::Area_Fire_Target(WeaponTypeClass const * weapon)
 
 
 /// <summary>
+/// Counts a shot that leaves this object for DiscardOn=firing, and applies the weapon's AttachEffect.* keys (Phobos)
+/// to the object it is aimed at. A call that does not fire (no strike cell, a busy or refused shot) must not reach here.
+/// </summary>
+void TechnoClass::Apply_Shot_Effects(AbstractClass * target, WeaponTypeClass const * weapon)
+{
+	AttachedEffects.Phobos.Note_Fired();
+	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
+		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
+	}
+}
+
+
+/// <summary>
 /// Handles a weapon that fires no projectile, and refuses a shot while this object's attached
 /// particle system or sonic wave from an earlier shot is still active. Returns true when Fire_At
 /// must return NULL.
@@ -5978,6 +5991,7 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 			// so a one-shot laser waits out its full ROF rather than the short burst delay.
 			BurstIndex++;
 			DiskLaser.Fire(this, target, weapon, Fire_Damage(weapon));
+			Apply_Shot_Effects(target, weapon);
 			LastFireFrame = Frame;
 			Arm = Rearm_Delay(which);
 			ChargeTurretDelay = (int)Arm;
@@ -6012,6 +6026,7 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 				techno->Tag->Spring(TEVENT_LIMPED, techno);
 			}
 			DebugString("Limped %s\n", (char const *)techno->TClass->IniName);
+			Apply_Shot_Effects(target, weapon);
 			Delete_Me();
 		}
 		return(true);
@@ -6316,17 +6331,13 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
-	// The shot counts for DiscardOn=firing, and a weapon's AttachEffect.* keys (Phobos) act on the object it is fired
-	// at, also for a shot without a projectile.
-	AttachedEffects.Phobos.Note_Fired();
-	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
-		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
-	}
-
+	// A spray or area shot strikes elsewhere, but its AttachEffect.* keys act on the object it was aimed at.
+	AbstractClass * const aimed = target;
 	target = Spray_Or_Area_Fire_Target(target, weapon);
 	if (target == NULL || Fire_Without_Projectile(target, weapon, which)) {
 		return(NULL);
 	}
+	Apply_Shot_Effects(aimed, weapon);
 
 	/*
 	**	Fetch the target coordinate for the target specified.
@@ -7669,7 +7680,7 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
 /// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
-bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
+bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
 
@@ -7764,7 +7775,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		HouseClass const * const attacker = source != NULL ? source->House : sourcehouse;
 		if (attacker != NULL && !House->Is_Ally(attacker)) {
 			damage = 0;
-			return(RESULT_NONE);
+			return(true);
 		}
 	}
 
@@ -7836,13 +7847,18 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	if (warhead != NULL && warhead->IsKillDriver && !negative && RTTI == RTTI_UNIT && Strength > 0 && effects_apply
 		&& static_cast<UnitClass *>(this)->Kill_Driver(warhead)) {
 		damage = 0;
-		return(RESULT_NONE);
+		return(true);
 	}
 
 	// A warhead with an EMP.Duration changes the EMP counter of an object whose armor has a nonzero Verses (Ares). A hit that
 	// destroys the object becomes a lethal hit that skips armor.
 	if (warhead != NULL && warhead->EMPDuration != 0 && Strength > 0 && warhead->Versus(TClass->Armor) != 0.0 && !forced
 		&& EMPulseClass::Hit(this, warhead, source)) {
+		// A forced hit skips the immunity, so an immune object takes no lethal hit.
+		if (TClass->IsImmune) {
+			damage = 0;
+			return(true);
+		}
 		damage = TClass->MaxStrength;
 		warhead = Rule->C4Warhead;
 		forced = true;
@@ -10588,15 +10604,23 @@ void TechnoClass::Kill_All_In(CargoClass & cargo, TechnoClass * source)
 {
 	while (cargo.Is_Something_Attached()) {
 		cargo.Attached_Object()->Remove_From_Team();
-		FootClass * foot = cargo.Detach_Object();
-		if (foot != NULL) {
-			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
-				DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
-			}
-			foot->Kill_Cargo(foot);
-			foot->Record_The_Kill(source);
-			foot->Delete_Me();
+		Kill_Passenger(cargo.Detach_Object(), source);
+	}
+}
+
+
+/// <summary>
+/// Destroys one passenger that has already left its hold, with its own cargo, crediting the kill to source.
+/// </summary>
+void TechnoClass::Kill_Passenger(FootClass * foot, TechnoClass * source)
+{
+	if (foot != NULL) {
+		if (AutoTest_Active() && AutoTest_Fire_Logging()) {
+			DebugString("AUTOTEST passenger %s of %s killed at frame %d\n", foot->TClass->Name(), TClass->Name(), (int)Frame);
 		}
+		foot->Kill_Cargo(foot);
+		foot->Record_The_Kill(source);
+		foot->Delete_Me();
 	}
 }
 
@@ -14698,7 +14722,9 @@ void TechnoClass::Fire_Death_Weapon(void)
 	}
 
 	DebugString("Death weapon: %s sets off %s for %d at %d,%d\n", TClass->Name(), weapon->Name(), damage, Get_Cell().X, Get_Cell().Y);
-	Detonate_Weapon_On_Self(weapon, damage);
+	// gamemd limbos the new projectile and detonates it at this object's coordinates without moving it (0x70D690), so its
+	// land type and animation read cell 0,0.
+	Detonate_Weapon_On_Self(weapon, damage, this, House, false);
 }
 
 
@@ -14708,7 +14734,7 @@ void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage)
 }
 
 
-void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house)
+void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house, bool at_centre)
 {
 	if (weapon == NULL || weapon->Bullet == NULL) {
 		return;
@@ -14719,7 +14745,11 @@ void TechnoClass::Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, 
 		if (firer == NULL) {
 			bullet->CreditedHouse = house;
 		}
-		bullet->Detonate(Center_Coord());
+		if (at_centre) {
+			bullet->Detonate_Placed(Center_Coord());
+		} else {
+			bullet->Detonate(Center_Coord());
+		}
 		delete bullet;
 	}
 }

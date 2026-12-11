@@ -115,8 +115,8 @@ enum TEventType {
 	TEVENT_ATTACKED_OR_DESTROYED_BY,		/// 84: When hit by a house, the fatal hit included.
 	TEVENT_DESTROYED_BY_HOUSE,				/// 85: When destroyed by a house.
 	TEVENT_TECHTYPE_AT_MOST,				/// 86: While no more than a number of a type exist.
-	TEVENT_ALL_KEEPALIVES_DESTROYED,		/// 87: Unsupported.
-	TEVENT_ALL_KEEPALIVE_BUILDINGS_DESTROYED,	/// 88: Unsupported.
+	TEVENT_ALL_KEEPALIVES_DESTROYED,		/// 87: While the house has no KeepAlive object or BaseUnit vehicle.
+	TEVENT_ALL_KEEPALIVE_BUILDINGS_DESTROYED,	/// 88: While the house has no KeepAlive building.
 
 	/// OpenTS additions that neither Yuri's Revenge nor Ares has an event for. They follow both ranges.
 	TEVENT_LIMPED,							/// 89: When limped by a limpet drone.

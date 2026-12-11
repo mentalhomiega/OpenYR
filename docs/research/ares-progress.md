@@ -28,9 +28,11 @@ None. `DebugKeysEnabled` now switches the Dump Types, Dump AI Base Plan and Map 
 
 `Hero=` (34 uses in each mod) is not an Ares tag: no page of the Ares documentation defines it, and Phobos does not either. A black-box run of the real game with Ares (2026-11-29, Mental Omega's TANY and VOLKOV with `Hero=` on and off) showed no difference in insignia, fight or outcome, so it is a Mental Omega-side tag and we do not read it. Sidebar, build and promotion behaviour were not tested.
 
-`StartInMultiplayer.WithConst` matched the Ares page in the same runs for the Allied case: a skirmish country started with a built construction yard instead of an MCV, and with `Bases=No` it started with nothing. Other sides were not run.
+`StartInMultiplayer.WithConst` matched the Ares page in the same runs for the Allied case: a skirmish country started with a built construction yard instead of an MCV, and with `Bases=No` it started with nothing. A later run (2026-12-09) gave the Soviet, Epsilon and Foehn countries a built construction yard and no other unit too. We now read it (`code/scenario.cpp`, `Create_Units`): the first buildable `BuildConst` structure stands at the start in place of the base unit, and Mental Omega's ConYard Start option starts both an Allied and a Latin country with a yard (`tests/autotest/mo-start-conyard.txt`). The start unit count, blocked placement and Unholy Alliance are not checked against the real game.
 
 `Foundation.*`, `FoundationOutline.*`, `UC.*`, `EVA.Detected` and the `Missile.*` flight keys were already read; the scanner missed the `Missile.*` keys because the source builds their names from a `"Missile."` prefix, which it now follows.
+
+Map data that Mental Omega uses and the engine does not run (static count of 946 maps and `AIMO.INI`, 2026-12-09): team script action 67 (Take Vehicles) is used once, in `AIMO.INI` team `FOEST019-G`, and the team stays on that line. Events 63-65, 67-70, 74, 76, 78-80 and 87, and script actions 65 and 66, are not used by Mental Omega. Trigger event 88 (All KeepAlive Buildings Destroyed) is used 43 times in 12 co-op maps such as `coop_abalance.map`, mostly as the "seat sold out" win trigger of Player @ C and Player @ D (a fire sale and a win once that seat owns no KeepAlive building); events 87 and 88 now run (`code/tevent.cpp`, `HouseClass::Has_Keep_Alive_Object`, `tests/autotest/events-keepalive-buildings.txt` and `events-keepalive-objects.txt`).
 
 ## Parts of done features still missing
 
@@ -79,7 +81,7 @@ Not used by either mod, ranked by [`priorities.md`](priorities.md). Each line is
 5. Harvesters: none left.
 6. Tiberium: `TiberiumSpill`.
 7. Spotlights and lights: `Spotlight.AttachedTo`, `Spotlight.Disable*`, `DiskLaserAnimEnabled`.
-8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayer.WithConst`, `StartInMultiplayerUnitCost`, `AllowMultiEngineer`, `BuiltAt`.
+8. Multiplayer start and AI: `StartInMultiplayer.Types`, `StartInMultiplayerUnitCost`, `AllowMultiEngineer`, `BuiltAt`.
 9. Interface: done in batch 12 except `DialogBackground.Image`, `DialogBackground.Palette`, `CampaignList`, `CampaignX` with its `.Image`, `.Palette` and `.Subline`, `HoverSound` and `AllowMultiEngineer`, which the skip list below explains.
 
 ### Skipped until a runtime comparison
@@ -205,7 +207,10 @@ Done in this work: `secretlabboonweighting` and `toomanysecretlabs` (each lab dr
 | Read Ares GraphicalText.Image and GraphicalText.Palette, one commit each | `GraphicalText.Image`, `GraphicalText.Palette` | none: needs a screenshot of a won or lost mission | not built |
 | Read Ares ShowDebugCampaigns, Summary, ShowSummary and CampaignListSize, one commit each | `ShowDebugCampaigns`, `Summary`, `ShowSummary`, `CampaignListSize` | `tests/campaignlist`; the screen needs a screenshot | not built |
 | Draw Ares laser waves with Wave.IsLaser and Wave.IsBigLaser | `Wave.IsLaser`, `Wave.IsBigLaser` | `ares-wave-laser.txt` (window shots) | tested |
-| Pay Ares Money.DrainAmount every Money.DrainDelay frames while a charge-drain weapon is active | `Money.DrainAmount`, `Money.DrainDelay`, `Money.DrainStops` (ours) | `ares-money-drain.txt` | tested; whether Ares stops the weapon or skips the payment when the house cannot pay is unobserved, so `Money.DrainStops` chooses (default skip) |
+| Pay Ares Money.DrainAmount every Money.DrainDelay frames of the weapon's remaining active time (none at the start or the end) while a charge-drain weapon is active; a payment the house cannot afford ends the weapon with its charge empty | `Money.DrainAmount`, `Money.DrainDelay` | `ares-money-drain.txt` | tested; matches real Mental Omega runs (drA to drE) |
+| Fire an `SW.AutoFire=yes` weapon of a player's on the frame it becomes ready, not at the next half-second check; Mental Omega's spawner structures (Strength 10, damaged by their own opening animation) outlive their 9-frame delivery charge only with this and a 5-frame wait before an Ares-rules building's opening animation first damages it | `SW.AutoFire` | `mo-spawner-grid.txt` | tested; matches the real game's bracketed timing (FINDINGS section 13) |
+| Let `SW.AIRequiresHouse` pass an empty cell, so the `ParaDrop` and `DropPod` modes, which pick only empty cells, still fire | `SW.AIRequiresHouse` | `ai-super-paradrop-house.txt` | tested; the real game was not run |
+| Unfold a `Deployer=yes` vehicle that also has `DeploysInto` (Mental Omega's Scorpion Miner, Quad and Boid) instead of firing its area weapon; `Deployer` is not an Ares key, and a plain Deployer vehicle still fires | `Deployer`, `DeploysInto` | `mo-deployer-deploys-into.txt` | tested; whether the real game does this is on the reference-run queue |
 | Replace destroyed structures with Ares Rubble.Destroyed | `Rubble.Destroyed`, `Rubble.Destroyed.Owner`, `Rubble.Destroyed.Strength`, `Rubble.Destroyed.Remove`, `Rubble.Destroyed.Anim` | `tests/objectkeyrules`, `ares-rubble-destroyed.txt` | tested |
 
 ## Not yet built or tested

@@ -95,6 +95,7 @@ class SuperClass : public AbstractClass
 		bool Is_Charged(void) const {return(IsReady);}
 		bool Is_Suspended(void) const {return(IsSuspended);}
 		bool Should_Flash_Tab(void) const;
+		bool Became_Ready_Last_Frame(void) const;
 		bool Is_Timer_Visible_To(HouseClass const * viewer) const;
 		bool Is_One_Time(void) const {return(IsOneTime && IsPresent);}
 
@@ -112,6 +113,7 @@ class SuperClass : public AbstractClass
 		int Pending_Count(void) const {return((int)Pending.size());}
 		int Shots_Fired(void) const {return(ShotsFired);}
 		bool Is_Drain_Active(void) const;
+		bool Is_Drain_Busy(void) const;
 		void Stop_Drain_Active(bool player);
 		void Pay_Money_Drain(bool player);
 		// False while no super weapon can be switched on: Discharged and a load set it, a cleared scenario resets it.
@@ -176,10 +178,15 @@ class SuperClass : public AbstractClass
 			int FramesLeft = 0;
 			int CellX = 0;
 			int CellY = 0;
+			// The one-time missile falls from the sky rather than leaving a silo.
+			bool SkyDrop = false;
 		};
 
 	private:
 		std::vector<PendingShot> Pending;
+
+		// Set while a deferred shot of a one-time missile runs, after the weapon itself has been spent.
+		bool IsDeferredSkyDrop = false;
 
 		// How many times the house has fired this weapon (SW.Shots), and whether it was ever enabled (SW.InitialReady).
 		int ShotsFired = 0;

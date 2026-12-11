@@ -1,0 +1,130 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "autotestgate.h"
+
+#include <unordered_map>
+
+// The class of every step in autotest.cpp's Step_Handlers table. A step missing from all three lists
+// is refused in a network game; tests/autotestgate checks that the lists cover the table.
+
+static std::string_view const VIEW_STEPS[] = {
+	"cameopcx", "graphic", "lighting", "maphelp", "scenarios", "seatflh", "presentdigest", "drawdigest",
+	"gpureplay", "gpucheck", "drawkeycheck", "drawpurecheck", "renderitemcheck", "renderscene", "uploadcheck",
+	"maskcheck", "maskprobe", "gpushadowcount", "gpudrawcount", "gpucullcheck", "gpubatchcheck",
+	"keptdrawcheck", "drawprobe", "hutaction", "weapons", "weaponkeys", "weaponinfo", "typedump", "shape",
+	"shapechanges", "canbuild", "hotkey", "binding", "scheme", "bind", "camera", "tab", "modes",
+	"sidebarbuttons", "placement", "placementmarks", "modsig", "findscenario", "stockcheck", "previewtime",
+	"psoffset", "particlepalette", "triggerlog", "dumpfile", "mixof", "superbar", "sidecounters", "planning",
+	"planstate", "select", "selectadd", "selectany", "view", "panview", "windowmove", "windowresize",
+	"shroudhash", "shotlog", "follow", "ini", "speak", "speaknow", "speakas", "stopspeaking", "evalines",
+	"evafile", "evatypes", "evavoice", "musicstage", "musicscan", "musicmode", "musiclist", "musicopen", "maps", "inifile", "pcxcameo",
+	"truecolour", "truecolourdir", "extract", "exportshape", "exportpal", "versus", "typesounds",
+	"cratesounds", "pickable", "helptext", "cellpixel", "previewcell", "radarcell", "overlayradarcolors",
+	"dirtyarea", "hoverat", "pips", "pickat", "schemes", "lobbycolors", "detaillog", "cameos", "queuestate",
+	"prereqs", "selected", "fullname", "combatfirst", "record", "fps", "sounds", "firelog", "audiocapture",
+	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "ranking", "skipscore",
+	"zoomlevel", "gpumemory", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
+	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
+	"blendshot", "blendprobe", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
+	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
+	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
+	"scriptzoom", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
+	"showfps", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
+	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps",
+	"typesread", "quit",
+};
+
+static std::string_view const EVENT_STEPS[] = {
+	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "key", "hold", "release", "winkey", "wintype",
+	"alliance", "sell", "repairon", "superbarclick", "superbarfire", "poweroff", "rally", "rallyclick",
+	"beacon", "primary", "command", "produce", "place", "placeat", "move", "order", "attack", "strike",
+	"attackmoveobject", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
+	"windowdouble", "windowpress", "windowrelease", "windowcell", "xbutton", "mapclick", "spy", "fire",
+	"clickcell", "clickcameo", "cameopress", "rightdrag",
+};
+
+static std::string_view const STATE_STEPS[] = {
+	"aistrike", "cellattack", "wrench", "radial", "canmove", "attackvoice", "exp", "fall", "flash",
+	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus",
+	"bridgearea", "bridgeunit", "bridgeobj", "repairbridge", "bridgehit", "bridgehut", "bridgedecks",
+	"concretehit", "bridgefix", "passable", "targetaction", "enemystrike", "enemymove", "cloudcheck",
+	"crushcheck", "settarget", "threat", "hutc4", "c4watch", "airborne", "rocket", "spawns", "waypoint",
+	"wpstate", "padstate", "wpcell", "wpset", "swaim", "speed", "sample", "sampletrace", "sampletarget",
+	"samplevisible", "spawntrack", "sampleprod", "samplevet", "samplesuper", "samplebullets", "sampleslaves",
+	"samplecrates", "sampleai", "sampleharvest", "scatter", "chrono", "liveanims", "killanims", "landed",
+	"vanims", "movesounds", "particles", "veinholes", "treehit", "trees", "randommap", "terrainonore",
+	"triggercoverage", "trigaction", "tagevent", "tagtype", "trigactionline", "spyon", "infiltrate", "iq",
+	"crate", "crateat", "cratecensus", "occupy", "rank", "veterancy", "credits", "uimd", "ally", "transfer",
+	"beacontext", "savefields", "factories", "psychic", "psychiclines", "produceai", "findpath",
+	"enemyfindpath", "removecrate", "entergrid", "cmove", "hunt", "idle", "givemission", "repairmission",
+	"harvestmission", "plantbomb", "plantbombany", "lineoffire", "embark", "counts", "missiontimer", "allies",
+	"listhouse", "soldierwatch", "allhunt", "enemies", "threatscan", "neutralstrike", "bunkers", "owners",
+	"beams", "lasers", "animemissive", "animpalette", "buildingpalette", "voxelfile", "cell", "offmapcell",
+	"water", "terrain", "raise", "landscan", "enter", "grinder", "teamspy", "unload", "garrisons", "radar",
+	"radarall", "radarblip", "stripfill", "spawn", "grantunit", "houseunit", "own", "neutral", "enemy", "face",
+	"turretface", "pitch", "barrelpitch", "voxelshade", "hurt", "hurtat", "warpout", "cover", "hiddenmarker",
+	"reveal", "grant", "supercameo", "enable", "grantai", "chargeai", "timers", "nukeflash", "aimcell",
+	"aimpick", "rules", "reload", "art", "damage", "hollow", "rule", "disguise", "disguiseas", "action",
+	"clickon", "hit", "elite", "load", "longsave", "usersettings", "loadgems", "canrepair", "candemolish",
+	"overpower", "reaction", "tickedoff", "radarevents", "ruleanims", "canfire", "cloakcell", "blast", "shake",
+	"screen", "kill", "sinkrow", "ironcurtain", "setlocal", "setglobal", "killhouse", "deleteinside",
+	"mpainodes", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
+	"trackers", "detachlists", "triggers", "planes", "inrange", "elevation", "types", "typecounts", "capture",
+	"aiscan", "lockscan", "gattling", "animlog", "shroudholes", "tilecheck", "settile", "rallyof", "lift",
+	"spots", "airstrike", "where", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",
+	"heights", "settilt", "statics", "enterprobe", "supers", "tabflash", "ambient", "trails", "ammo", "houses",
+	"powerreadout", "country", "census", "count", "sensors", "partsys", "bullets", "bulletrange", "radbeams",
+	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "team", "teamtrace", "damagetrace",
+	"buildtrace", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
+	"rockerlink", "playanim", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
+	"observer", "anims", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
+	"gamespeed", "classicspeeds", "slowframe", "syncrec", "stall", "loadstall", "rounding",
+};
+
+
+static std::unordered_map<std::string_view, AutoTestStepClass> const & Step_Classes(void)
+{
+	static std::unordered_map<std::string_view, AutoTestStepClass> const classes = [] {
+		std::unordered_map<std::string_view, AutoTestStepClass> table;
+		for (std::string_view const name : VIEW_STEPS) {
+			table.emplace(name, AutoTestStepClass::VIEW);
+		}
+		for (std::string_view const name : EVENT_STEPS) {
+			table.emplace(name, AutoTestStepClass::EVENT);
+		}
+		for (std::string_view const name : STATE_STEPS) {
+			table.emplace(name, AutoTestStepClass::STATE);
+		}
+		return(table);
+	}();
+	return(classes);
+}
+
+
+bool AutoTest_Step_Class(std::string_view command, AutoTestStepClass & step_class)
+{
+	auto const & classes = Step_Classes();
+	auto const found = classes.find(command);
+	if (found == classes.end()) {
+		return(false);
+	}
+	step_class = found->second;
+	return(true);
+}
+
+
+bool AutoTest_Step_Refused(std::string_view command, bool network_game, bool peers_run_harness)
+{
+	if (!network_game || peers_run_harness) {
+		return(false);
+	}
+	AutoTestStepClass step_class;
+	return(!AutoTest_Step_Class(command, step_class) || step_class == AutoTestStepClass::STATE);
+}

@@ -15,6 +15,8 @@
 #include <utility>
 #include <vector>
 
+#include "launcher_system.h"
+
 /*
  * The launcher's content logic, without a window: the data file (content.ini) that lists the game
  * packages, the places a player's copy of Red Alert 2 and Yuri's Revenge may be found, and the community
@@ -286,9 +288,9 @@ struct InstallOptionsType
 	unsigned Tries = 3;
 };
 
-// Downloads the mod, checks its size and SHA-256, unpacks it beside the Mods folder and swaps it in as
-// Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial download, kept for
-// a retry, is left behind. A mod with no Url fails.
+// Downloads the mod, checks its size and SHA-256, unpacks it in a staging folder inside the Mods folder
+// and swaps it in as Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial
+// download, kept for a retry of the same download, is left behind. A mod with no Url fails.
 ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error);
 
 // Installs the mod from a zip or an unpacked folder the player chose, as Mods\<Folder>, with the limits and
@@ -297,8 +299,9 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error);
 
 // Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
-// than the limit, fails the whole unpack.
-bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error);
+// than the limit, fails the whole unpack. When keep_going returns false (checked per entry and per block)
+// the unpack stops: the result is false with an empty error.
+bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going = nullptr);
 
 // The name of the folder inside the Mods folder that holds the download while it installs; the folder is
 // next to Mods so that the swap stays on one volume.

@@ -15,6 +15,7 @@
 #include "_uicontrol.h"
 #include "csf.h"
 #include "dialog.h"
+#include "framesample.h"
 #include "globals.h"
 #include "house.h"
 #include "hud.h"
@@ -201,7 +202,7 @@ bool Sidebar_Counters_Update(void)
 	Counted.Output = PlayerPtr->Power_Output();
 	Counted.Drain = PlayerPtr->Power_Drain();
 	Counted.IsBlackout = PlayerPtr->Is_Power_Blackout();
-	if (shown[1] && Frame - LastHarvesterFrame >= TICKS_PER_SECOND / 2) {
+	if (shown[1] && Frame_Sample_Due(Frame, LastHarvesterFrame, TICKS_PER_SECOND / 2)) {
 		LastHarvesterFrame = Frame;
 		Count_Harvesters(Counted.Active, Counted.Total);
 	}

@@ -220,7 +220,10 @@ bool Read_Package(SectionType const & section, DataType & data, std::wstring & e
 	package.Required = Yes(section.Get(L"Required"));
 
 	for (std::wstring const & entry : Split(section.Get(L"Files"), L',')) {
-		package.Files.push_back(Split(entry, L'|'));
+		std::vector<std::wstring> alternatives = Split(entry, L'|');
+		if (!alternatives.empty()) {
+			package.Files.push_back(std::move(alternatives));
+		}
 	}
 	package.Optional = Split(section.Get(L"Optional"), L',');
 
@@ -627,12 +630,23 @@ bool Remove_All(std::wstring const & path)
 struct ExtractState
 {
 	FILE * Out = nullptr;
+	ContinueType const * KeepGoing = nullptr;
+	std::uint64_t Done = 0;
+	std::uint64_t Total = 0;
+	bool Stopped = false;
 };
 
 
+// Writes one block of a zip entry; a short write makes miniz fail the entry.
 std::size_t Write_Block(void * opaque, mz_uint64, void const * data, std::size_t size)
 {
-	return fwrite(data, 1, size, static_cast<ExtractState *>(opaque)->Out);
+	ExtractState & state = *static_cast<ExtractState *>(opaque);
+	if (state.KeepGoing != nullptr && *state.KeepGoing && !(*state.KeepGoing)(state.Done, state.Total)) {
+		state.Stopped = true;
+		return 0;
+	}
+	state.Done += size;
+	return fwrite(data, 1, size, state.Out);
 }
 
 
@@ -1003,6 +1017,29 @@ bool Inspect_Folder(DataType const & data, std::wstring const & folder, FoundSou
 }
 
 
+// True when the file at path agrees with every Known= size and hash the package lists for this name.
+static bool Matches_Known(PackageType const * package, std::wstring const & name, std::wstring const & path, std::wstring & error)
+{
+	if (package == nullptr) {
+		return true;
+	}
+	for (IdFileType const & known : package->Known) {
+		if (!Same_Text(known.Name, name)) {
+			continue;
+		}
+		std::string digest;
+		std::wstring problem;
+		bool const bad = (known.Size != 0 && Size_Of(path) != known.Size)
+			|| (!known.Sha256.empty() && (!Sha256_File(path, digest, problem) || digest != known.Sha256));
+		if (bad) {
+			error = name + L" does not match the known copy, so it was not kept.";
+			return false;
+		}
+	}
+	return true;
+}
+
+
 ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstring const & folder, bool replace, CopyOptionsType const & options, std::wstring & error)
 {
 	error.clear();
@@ -1075,6 +1112,9 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 			if (output != INVALID_HANDLE_VALUE) {
 				CloseHandle(output);
 			}
+			if (ok && !cancelled && !Matches_Known(package, file.second, part, error)) {
+				ok = false;
+			}
 			if (ok && !cancelled) {
 				ok = MoveFileExW(part.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
 				if (!ok) {
@@ -1087,28 +1127,16 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 			}
 		}
 
-		if (package != nullptr) {
-			for (IdFileType const & known : package->Known) {
-				if (!Same_Text(known.Name, file.second)) {
-					continue;
-				}
-				std::string digest;
-				std::wstring problem;
-				bool const bad = (known.Size != 0 && Size_Of(destination) != known.Size)
-					|| (!known.Sha256.empty() && (!Sha256_File(destination, digest, problem) || digest != known.Sha256));
-				if (bad) {
-					DeleteFileW(destination.c_str());
-					error = file.second + L" does not match the known copy, so it was not kept.";
-					return ResultType::Failed;
-				}
-			}
+		if (placed && !Matches_Known(package, file.second, destination, error)) {
+			DeleteFileW(destination.c_str());
+			return ResultType::Failed;
 		}
 	}
 	return ResultType::Done;
 }
 
 
-bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error)
+bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going)
 {
 	error.clear();
 	if (limit == 0) {
@@ -1128,9 +1156,24 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		return false;
 	}
 
+	std::uint64_t total = 0;
+	for (mz_uint index = 0; keep_going && index < mz_zip_reader_get_num_files(&zip); index++) {
+		mz_zip_archive_file_stat stat{};
+		if (mz_zip_reader_file_stat(&zip, index, &stat)) {
+			total += stat.m_uncomp_size;
+		}
+	}
+
 	bool ok = true;
 	std::uint64_t unpacked = 0;
+	ExtractState state;
+	state.KeepGoing = &keep_going;
+	state.Total = total;
 	for (mz_uint index = 0; ok && index < mz_zip_reader_get_num_files(&zip); index++) {
+		if (keep_going && !keep_going(state.Done, total)) {
+			ok = false;
+			break;
+		}
 		mz_zip_archive_file_stat stat{};
 		if (!mz_zip_reader_file_stat(&zip, index, &stat)) {
 			ok = false;
@@ -1160,7 +1203,6 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		}
 
 		fs::create_directories(target.parent_path(), made);
-		ExtractState state;
 		if (_wfopen_s(&state.Out, target.c_str(), L"wb") != 0 || state.Out == nullptr) {
 			ok = false;
 			error = L"Could not write " + target.wstring() + L".";
@@ -1168,7 +1210,7 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		}
 		bool const wrote = mz_zip_reader_extract_to_callback(&zip, index, Write_Block, &state, 0) != 0;
 		ok = (fclose(state.Out) == 0) && wrote;
-		if (!ok) {
+		if (!ok && !state.Stopped) {
 			error = L"Could not unpack " + relative.wstring() + L".";
 		}
 	}
@@ -1330,7 +1372,8 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 		return ResultType::Failed;
 	}
 
-	std::wstring const stage = places.Data + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id);
+	// Staged inside the Mods folder, on the volume the mod is swapped into and where the install can write.
+	std::wstring const stage = places.Mods + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id);
 	std::wstring const part = stage + L"\\package.part";
 	std::wstring const archive = stage + L"\\package.zip";
 	std::wstring const unpack = stage + L"\\unpack";
@@ -1343,7 +1386,33 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 		return ResultType::Failed;
 	}
 	Remove_All(unpack);
-	Remove_All(old);
+
+	// An old copy left by an install that died between the two moves is put back before anything else.
+	if (setup::Is_Directory(old)) {
+		if (!setup::Is_Directory(target)) {
+			MoveFileExW(old.c_str(), target.c_str(), 0);
+		}
+		Remove_All(old);
+	}
+
+	// A part or archive kept from an earlier try only counts for the same download.
+	std::wstring const key_file = stage + L"\\package.key";
+	std::string const key = Wide_To_Utf8(mod.Url) + "\n" + std::to_string(mod.Size) + "\n" + mod.Sha256 + "\n";
+	std::string kept;
+	{
+		std::ifstream file{fs::path(key_file), std::ios::binary};
+		kept.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	}
+	if (kept != key) {
+		DeleteFileW(part.c_str());
+		DeleteFileW(archive.c_str());
+		std::ofstream file{fs::path(key_file), std::ios::binary | std::ios::trunc};
+		file << key;
+		if (!file) {
+			error = L"Could not write in " + stage + L".";
+			return ResultType::Failed;
+		}
+	}
 
 	// A finished download from an earlier try is reused after its checks below.
 	if (!setup::Is_File(archive)) {
@@ -1384,8 +1453,18 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 
 	stage_line(L"Checking", 0, 0);
 	std::string digest;
-	if (!Sha256_File(archive, digest, error)) {
-		return ResultType::Failed;
+	// Reports a stage at most once per megabyte, which also lets the window handle a click on Cancel.
+	auto const keep_going = [&cancelled, &stage_line](wchar_t const * stage_name) {
+		return [&cancelled, &stage_line, stage_name, reported = std::uint64_t(0)](std::uint64_t done, std::uint64_t total) mutable {
+			if (done < reported || done - reported >= (1u << 20)) {
+				reported = done;
+				stage_line(stage_name, done, total);
+			}
+			return !cancelled();
+		};
+	};
+	if (!Sha256_File(archive, digest, error, keep_going(L"Checking"))) {
+		return cancelled() ? ResultType::Cancelled : ResultType::Failed;
 	}
 	if (digest != mod.Sha256) {
 		DeleteFileW(archive.c_str());
@@ -1398,9 +1477,13 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 
 	stage_line(L"Unpacking", 0, 0);
 	fs::create_directories(fs::path(unpack), made);
-	if (!Extract_Zip(archive, unpack, mod.UnpackedLimit, error)) {
+	if (!Extract_Zip(archive, unpack, mod.UnpackedLimit, error, keep_going(L"Unpacking"))) {
 		Remove_All(unpack);
-		return ResultType::Failed;
+		return error.empty() && cancelled() ? ResultType::Cancelled : ResultType::Failed;
+	}
+	if (cancelled()) {
+		Remove_All(unpack);
+		return ResultType::Cancelled;
 	}
 
 	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, false, error);
@@ -1410,7 +1493,7 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 
 	Remove_All(stage);
 	std::error_code ignored;
-	fs::remove(fs::path(places.Data) / DownloadFolder, ignored);
+	fs::remove(fs::path(places.Mods) / DownloadFolder, ignored);
 	return ResultType::Done;
 }
 

@@ -875,6 +875,28 @@ void Test_Guest_Start(void)
 	picky_guest.Apply(start, 710);
 	Check(picky_guest.Status() == CnCNetRoomStatus::STARTING, "guest start: the same start is taken once the guest can play the map");
 
+	// A guest whose options differ from the host's refuses the start; a matching digest is taken and kept out of the start info.
+	CnCNetRoomClass host_digest = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	CnCNetRoomClass stale_guest = CnCNetRoomClass::Guest(Room_Config("Guest", "b1"), 100);
+	Seat_Guest(host_digest, stale_guest, true);
+	std::string const digest = CnCNetRoomClass::Options_Digest({{"Map", "Lake"}});
+	std::string const other = CnCNetRoomClass::Options_Digest({{"Map", "Island"}});
+	Check(digest != other, "guest start: different options have different digests");
+	stale_guest.Apply(Room_Event(IRCEventKind::CTCP, "Host", ROOM, "OYRSTART", "Seed=5;OptDigest=" + other), 750);
+	Check(stale_guest.Status() == CnCNetRoomStatus::IN_ROOM && !stale_guest.Take_Problem().empty(),
+		"guest start: a start whose options digest differs from the guest's is refused with a message");
+	stale_guest.Apply(Room_Event(IRCEventKind::CTCP, "Host", ROOM, "OYRSTART", "Seed=5;OptDigest=" + digest), 760);
+	Check(stale_guest.Status() == CnCNetRoomStatus::STARTING && stale_guest.Start_Info().count("OptDigest") == 0,
+		"guest start: a start with the guest's own options digest is taken");
+	host_digest.Start({{"Seed", "5"}});
+	std::string sent_args;
+	for (CnCNetRoomSendType const & line : host_digest.Take_Outgoing()) {
+		if (line.Command == "OYRSTART") {
+			sent_args = line.Text;
+		}
+	}
+	Check(sent_args.find("OptDigest=" + digest) != std::string::npos, "guest start: the host's start carries its options digest");
+
 	CnCNetRoomClass host_old = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
 	CnCNetRoomClass old_guest = CnCNetRoomClass::Guest(Room_Config("Guest", "b2"), 100);
 	Seat_Guest(host_old, old_guest, true);
@@ -1622,6 +1644,9 @@ void Test_Room_Options_Line_Limit(void)
 		"options line: options over the limit are not sent and the host is told");
 	host.Set_Options(options);
 	Check(host.Take_Problem().empty(), "options line: the host is told once");
+	Check(host.Players().size() == 2 && !host.Can_Start() && !host.Start({{"Seed", "5"}}) && !Sent_Command(host.Take_Outgoing(), "OYRSTART")
+			&& host.Take_Problem().find("too long") != std::string::npos,
+		"options line: the host cannot start while the options are too long to send, and is told why");
 
 	options["MapName"] = "Short";
 	host.Set_Options(options);

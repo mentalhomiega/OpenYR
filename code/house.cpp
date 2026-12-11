@@ -1032,22 +1032,38 @@ bool Is_Withheld_Superweapon_Building(BuildingTypeClass const * type)
 
 /// <summary>
 /// Whether the house owns an object that keeps it in a short game: one whose type sets
-/// KeepAlive=yes, or by default a building that is not Insignificant (Ares). With explicit_only,
-/// only an object whose type sets KeepAlive=yes counts.
+/// KeepAlive=yes, or by default a building that is neither Insignificant nor DontScore (Ares).
+/// With explicit_only, only an object whose type sets KeepAlive=yes counts. With buildings_only,
+/// only a building counts.
 /// </summary>
-bool HouseClass::Has_Keep_Alive(bool explicit_only) const
+bool HouseClass::Has_Keep_Alive(bool explicit_only, bool buildings_only) const
 {
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
 		if (techno->House != this || !techno->IsActive || techno->Strength <= 0) {
 			continue;
 		}
+		bool const is_building = techno->RTTI == RTTI_BUILDING;
+		if (buildings_only && !is_building) {
+			continue;
+		}
 		signed char const keep = techno->TClass->KeepAlive;
-		if (keep > 0 || (!explicit_only && keep < 0 && techno->RTTI == RTTI_BUILDING && !techno->TClass->IsInsignificant)) {
+		if (keep > 0 || (!explicit_only && keep < 0 && is_building && !techno->TClass->IsInsignificant && !techno->TClass->IsDontScore)) {
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Whether the house owns an object that Ares's All KeepAlives Destroyed events (87 and 88) count:
+/// a KeepAlive object, and for all objects a BaseUnit vehicle too. With buildings_only, only a
+/// KeepAlive building counts.
+/// </summary>
+bool HouseClass::Has_Keep_Alive_Object(bool buildings_only) const
+{
+	return(Has_Keep_Alive(false, buildings_only) || (!buildings_only && Count_Owned(UQuantity, Rule->BaseUnit) > 0));
 }
 
 
@@ -1929,7 +1945,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 		bool defeated = false;
 		if (Session.Options.ShortGame) {
 			if (Rule->IsKeepAliveSet) {
-				defeated = !Has_Keep_Alive() && Count_Owned(UQuantity, Rule->BaseUnit) == 0;
+				defeated = !Has_Keep_Alive_Object(false);
 			} else if (!CurBuildings && Count_Owned(UQuantity, Rule->BaseUnit) == 0) {
 				defeated = true;
 			}
@@ -2078,11 +2094,20 @@ void HouseClass::Super_Weapon_Handler(void)
 
 		super->Update_Deferred();
 
-		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it, checked twice a second.
-		if (super->Is_Ready() && super->Class->Keys.AutoFire && Is_Human_Player() && (Frame + HeapID) % (TICKS_PER_SECOND / 2) == 0) {
+		// SW.AutoFire fires a ready weapon of a player's as the computer would aim it. It picks a target on the frame the
+		// weapon becomes ready, and while it finds none, twice a second.
+		if (super->Is_Ready() && !super->Is_Drain_Busy() && super->Class->Keys.AutoFire && Is_Human_Player()
+				&& (super->Became_Ready_Last_Frame() || (Frame + HeapID) % (TICKS_PER_SECOND / 2) == 0)) {
 			Cell chosen = CELL_NONE;
-			if (Pick_Super_Target(super, chosen)) {
-				Place_Special_Blast(special, chosen);
+			bool const picked = Pick_Super_Target(super, chosen);
+			AUTOTEST_LOG("autofire pick %s of %s frame %d edge %d fire %d cell %d,%d\n", super->Class->Name(), Class->Name(), Frame, (int)super->Became_Ready_Last_Frame(), (int)picked, (int)chosen.X, (int)chosen.Y);
+			if (picked) {
+				// The chosen cell goes straight to the shot, since Place_Special_Blast would pick again under SW.UseAITargeting.
+				if (super->Class->Keys.UseAITargeting) {
+					super->Discharged(this == PlayerPtr, chosen);
+				} else {
+					Place_Special_Blast(special, chosen);
+				}
 			}
 		}
 
@@ -3391,6 +3416,9 @@ bool HouseClass::Place_Special_Blast(SuperWeaponType id, Cell const & cell)
 		return(true);
 	}
 
+	if (TeamClass::TraceScripts) {
+		DebugString("TEAMTRACE frame %d house %s super %s fired at cell %d,%d\n", Frame, Class->Name(), SuperWeapon[id]->Class->Name(), (int)cell.X, (int)cell.Y);
+	}
 	SuperWeapon[id]->Discharged(this == PlayerPtr, cell);
 
 	// Every computer house gets to react to a strike, as HouseClass::Fire_SW (0x4FAE50) lets it.
@@ -3769,6 +3797,11 @@ void HouseClass::Detach(AbstractClass const * target, bool all)
 			ConYards.Delete(((BuildingClass *)target));
 			SecretLabs.Delete(((BuildingClass *)target));
 		}
+	} else if (all && (target->RTTI == RTTI_INFANTRY || target->RTTI == RTTI_UNIT || target->RTTI == RTTI_AIRCRAFT)) {
+		// A tunnel network's hold has no holder object of its own, so an occupant that is deleted leaves it here.
+		for (CargoClass & hold : TunnelCargo) {
+			hold.Detach((FootClass *)target);
+		}
 	}
 
 	for (int i = 0; i < ARRAY_SIZE(Paths); i++) {
@@ -4146,8 +4179,14 @@ static void Destroy_Selected(HouseClass * house, DestroyScope scope)
 		}
 
 		last = techno;
+		bool const was_inside = techno->IsInLimbo && techno->Is_Foot();
 		int damage = techno->Strength;
 		techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+
+		// A passenger destroyed in limbo (in an ally's transport, or a tunnel entrance's hold) never runs the death sequence the hit started, so it is deleted here.
+		if (was_inside && techno->IsActive && techno->Strength <= 0) {
+			techno->Delete_Me();
+		}
 	}
 }
 
@@ -7023,7 +7062,7 @@ static BuildingClass const * Fire_Sale_Holdout(HouseClass const * house)
 		if (b->IsGoingToBlow) continue;
 
 		if (!b->HasBuildupData) {
-			if (!b->Class->IsFirestormWall) {
+			if (!b->Class->IsEngineFirestormWall) {
 				stands = true;
 			}
 		} else if (keep == NULL) {
@@ -7128,15 +7167,43 @@ void HouseClass::Restore_Starting_Buildings(void)
 /// Creates a building of this house and places it on the cell as a scenario object is placed.
 /// </summary>
 /// <returns>bool; Was the building placed? One that could not be placed is deleted.</returns>
-bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell const & cell)
+bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell const & cell, BuildingClass ** placed_building)
 {
 	ScenarioInitScope const scope;
 	BuildingClass * building = new BuildingClass(type, this);
 	bool placed = building != NULL && building->Unlimbo(Coord(cell));
 	if (!placed) {
 		delete building;
+		building = NULL;
+	}
+	if (placed_building != NULL) {
+		*placed_building = building;
 	}
 	return(placed);
+}
+
+
+/// <summary>
+/// Starts a computer house's base around its new construction yard in a multiplayer match: the house takes the yard as its
+/// center and spawn cell, forms its computer alliances, and begins building. Runs when the base unit deploys and when a
+/// yard stands at the start (StartInMultiplayer.WithConst).
+/// </summary>
+/// <param name="yard">The construction yard just placed.</param>
+void HouseClass::Start_Computer_Base(BuildingClass const & yard)
+{
+	if (Is_Human_Player() || !yard.Class->IsConstructionYard || Session.Type == GAME_NORMAL) {
+		return;
+	}
+	Cell center = yard.PositionCoord.As_Cell();
+	Center = center;
+	BaseSpawnCell = center;
+
+	// Computer alliances form before the new base starts, as in gamemd's TryToDeploy.
+	Computer_Paranoid();
+	Begin_Construction(center);
+	IsStarted = true;
+	IsAITriggersOn = true;
+	IsBaseBuilding = true;
 }
 
 
@@ -10520,7 +10587,8 @@ void HouseClass::AI_Super_Weapons(void)
 		for (int i = 0; i < SuperWeapon.Count(); i++) {
 			SuperClass * super = SuperWeapon[i];
 
-			if (super != NULL && super->Is_Ready()) {
+			// A charge-drain weapon stays ready while it drains; firing it again would switch it off.
+			if (super != NULL && super->Is_Ready() && !super->Is_Drain_Active()) {
 
 				// A weapon that names its own targeting rules (SW.AITargeting), and the Ares behaviors, pick their target by them.
 				if (Super_Weapon_Uses_Chosen_Target(super)) {
@@ -12112,7 +12180,9 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell)
 	if (cell == CELL_NONE || !Map.In_Radar(cell)) {
 		return(false);
 	}
-	return(super->Class->Fits_AI_Target(this, cell));
+	// The modes that aim at a random or open cell rather than at an object.
+	bool const picks_empty_cell = mode == AITarget::ParaDrop || mode == AITarget::DropPod || mode == AITarget::LightningRandom;
+	return(super->Class->Fits_AI_Target(this, cell, picks_empty_cell));
 }
 
 

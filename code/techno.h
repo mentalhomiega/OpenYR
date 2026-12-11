@@ -889,12 +889,14 @@ class TechnoClass :	public RadioClass,
 		void Fire_Death_Weapon(void);
 		// Sets off the weapon's projectile at this object's centre, with this object as the firer.
 		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage);
-		// The same with another firer, or with none and the house the blast is credited to.
-		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house);
+		// The same with another firer, or with none and the house the blast is credited to. The projectile is placed at the
+		// centre first, unless at_centre is false: gamemd's death weapon detonates a projectile that still sits at 0,0,0.
+		void Detonate_Weapon_On_Self(WeaponTypeClass * weapon, int damage, TechnoClass * firer, HouseClass * house, bool at_centre = true);
 		// The armor a warhead meets when it is aimed at this object: an active Phobos shield's unless the warhead penetrates it.
 		ArmorType Targeting_Armor(WarheadTypeClass const * warhead) const;
 		void Play_Transport_Sound(bool entering) const;
 		void Kill_All_In(CargoClass & cargo, TechnoClass * source);
+		void Kill_Passenger(FootClass * foot, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
 		void Gattling_Rate_Up(int frames);
@@ -1245,12 +1247,13 @@ class TechnoClass :	public RadioClass,
 		AbstractClass * Spray_Or_Area_Fire_Target(AbstractClass * target, WeaponTypeClass const * weapon);
 		AbstractClass * Area_Fire_Target(WeaponTypeClass const * weapon);
 		bool Fire_Without_Projectile(AbstractClass * target, WeaponTypeClass * weapon, int which);
+		void Apply_Shot_Effects(AbstractClass * target, WeaponTypeClass const * weapon);
 		void Apply_Ballistic_Scatter(BulletClass const * bullet, Coord & displacement, Coord const & turret_coord, int which);
 		DirType Launch_Direction(BulletClass * bullet, WeaponTypeClass const * weapon, Coord const & displacement, Coord & fire_coord, int & max_speed);
 		bool Launch_Pitch(BulletClass const * bullet, int which, int max_speed, Coord displacement, Coord const & turret_coord, DirType & pitch) const;
 		void Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire);
 		void Start_Beam_Effects(AbstractClass * target, WeaponTypeClass const * weapon, int which, Coord const & fire_coord, Coord const & target_coord);
-		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero);
+		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero);
 		void Release_Dependents_On_Death(TechnoClass * source);
 		void Play_Death_Voices(WarheadTypeClass const * warhead);
 		void Spawn_Death_Debris(void);

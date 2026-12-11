@@ -1,0 +1,26 @@
+; The path-failure cache after the crate that blocked a path is picked up.
+; A computer house's infantry cannot enter a crate cell (InfantryClass::Overlay_Blocks_Entry). A soldier
+; stands at 67,55 inside a ring of walls; one ring cell, 66,55, holds a crate instead of a wall, so the
+; crate is the only gap to the goal at 60,55. The search fails four times, which makes the cache record a
+; closure and then answer from it. The crate is then taken off the cell as a pick-up does.
+; Expected: the four `enemyfindpath` lines before `removecrate` say none, and the one after `removecrate` says found.
+; Before the fix the closure kept the crate cell as a terrain block and the last search still said none.
+; Run: scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/path-fail-crate-removed.txt -Seconds 90 -Filter "AUTOTEST   findpath|AUTOTEST removecrate|Exception"
+30 command CenterBase
+300 enemy E1 67 55
+310 wall GAWALL 66 54
+311 wall GAWALL 67 54
+312 wall GAWALL 68 54
+313 wall GAWALL 68 55
+314 wall GAWALL 68 56
+315 wall GAWALL 67 56
+316 wall GAWALL 66 56
+317 crateat money 66 55
+400 reveal
+410 enemyfindpath E1 60 55
+411 enemyfindpath E1 60 55
+412 enemyfindpath E1 60 55
+413 enemyfindpath E1 60 55
+420 removecrate 66 55
+430 enemyfindpath E1 60 55
+440 quit

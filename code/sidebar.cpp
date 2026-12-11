@@ -1573,8 +1573,9 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 	}
 
+	// Classic runs it too, so a save made with the support tab on gives its superweapons back to the defense tab.
+	Sync_Support_Tab();
 	if (Modern_Interface()) {
-		Sync_Support_Tab();
 		Flash_Ready_Tabs();
 		Point2D const hover = Hud_Panel_Input_Point(xy);
 		for (ShapeButtonClass * button : {&OptionsButton, &DiplomacyButton, &Repair, &Upgrade, &Power, &BeaconButton}) {

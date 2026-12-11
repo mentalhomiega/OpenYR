@@ -3655,6 +3655,15 @@ void BuildingClass::Release_Clones(TechnoClass const * base)
 	if ((!vehicle && !soldier) || !type->IsCloneable) {
 		return;
 	}
+	// A copy leaving a listed barracks must not release copies of itself in turn, or two such barracks would recurse for ever.
+	static bool releasing = false;
+	if (releasing) {
+		return;
+	}
+	struct ReleasingScope {
+		ReleasingScope() { releasing = true; }
+		~ReleasingScope() { releasing = false; }
+	} scope;
 	bool const listed = type->ClonedAt.Count() > 0;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass * vat = Buildings[index];
@@ -4742,7 +4751,7 @@ void BuildingClass::Sell_Back(int control)
 			Sound_Effect(Rule->GenericClick);
 		}
 	} else {
-		if (Class->IsFirestormWall) {
+		if (Class->IsEngineFirestormWall) {
 			/// The results of these two calls are discarded.
 			Class->Cost_Of(House);
 			House->Is_Human_Player();
@@ -4762,7 +4771,7 @@ void BuildingClass::Sell_Back(int control)
 void BuildingClass::Assign_Planning_Path(void)
 {
 	if (!HasBuildupData) {
-		if (Class->IsFirestormWall) {
+		if (Class->IsEngineFirestormWall) {
 			Class->Cost_Of(House);
 			Limbo();
 			Delete_Me();
@@ -6168,19 +6177,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				Queue_Voice(Deploy_Voice());
 			}
 
-			// Selling an absorber lets everyone inside out first; a tunnel entrance does so only as its owner's last one.
+			// A tunnel entrance lets everyone inside out only as its owner's last one. Other absorbers set theirs down when the crew leaves.
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);
-			} else if (Class->Is_Absorber()) {
-				// A passenger with no room to stand stays inside, so the loop ends when one fails to come out.
-				for (int inside = Held_Cargo().How_Many(); inside > 0; ) {
-					Release_Passenger();
-					int const left = Held_Cargo().How_Many();
-					if (left >= inside) {
-						break;
-					}
-					inside = left;
-				}
 			}
 
 			// Occupants leave a garrison being sold, and none is removed for want of a free cell.
@@ -6261,6 +6260,10 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 					while (*occupy != REFRESH_EOL) {
 						num_cells++;
 						occupy++;
+					}
+
+					if ((Class->IsInfantryAbsorb || Class->IsUnitAbsorb) && !Class->Is_Tunnel_Entrance()) {
+						Release_Passengers_On_Sale(list, num_cells);
 					}
 
 					while (count) {
@@ -9649,6 +9652,23 @@ void BuildingClass::Begin_Anim(BAnimType anim, bool damaged, int delay, bool gar
 }
 
 
+// Reference runs of Mental Omega's spawner structures (Strength 10, an ActiveAnim that damages them) show the building outliving
+// its delivery superweapon's 9-frame charge, so the active animation's first damage waits this many frames.
+static int const OPENING_DAMAGE_DELAY = 5;
+
+/// <summary>
+/// Returns the extra frames the opening active animation waits before it starts when it damages the building.
+/// Only Ares rules delay it; stock rules start it at once.
+/// </summary>
+int BuildingClass::Opening_Damage_Delay(void) const
+{
+	if (!Are_Ares_Rules()) {
+		return(0);
+	}
+	AnimType const animtype = AnimTypeClass::From_Name(Class->AnimData[BANIM_ACTIVE_ONE].Anim);
+	return(animtype != ANIM_NONE && AnimTypes[animtype]->Damage > 0 ? OPENING_DAMAGE_DELAY : 0);
+}
+
 /// <summary>
 /// Starts the animations a building shows from the moment it is on the map, as
 /// BuildingClass::Place (0x445F80) and BuildingClass::BeginMode (0x447780) do. A building
@@ -9665,7 +9685,7 @@ void BuildingClass::Begin_Opening_Anims(bool damaged, int delay, bool placed)
 		return;
 	}
 	Begin_Anim(BANIM_IDLE, damaged);
-	Begin_Anim(BANIM_ACTIVE_ONE, damaged, delay);
+	Begin_Anim(BANIM_ACTIVE_ONE, damaged, delay + Opening_Damage_Delay());
 	Begin_Anim(BANIM_ACTIVE_TWO, damaged, 0, !placed);
 	Begin_Anim(BANIM_ACTIVE_THREE, damaged, 0, !placed);
 	Begin_Anim(BANIM_ACTIVE_FOUR, damaged, 0, !placed);
@@ -10834,6 +10854,46 @@ bool BuildingClass::Release_Absorbed(void)
 	House->RecalcPower = true;
 	Mark(MARK_CHANGE);
 	return(Held_Cargo().How_Many() > 0);
+}
+
+
+/// <summary>
+/// Sets every passenger of an InfantryAbsorb or UnitAbsorb structure down on its foundation cells as the sale
+/// begins, as BuildingClass::Mission_Selling (0x449C30) does: the nth passenger goes to the nth foundation cell
+/// (a soldier on the nearest free spot of that cell), facing the way the structure faces. A passenger that cannot
+/// be set down is recorded as destroyed and deleted. gamemd reads one foundation entry per passenger and goes on
+/// past the list's end when a structure holds more passengers than it has cells; we start the list again.
+/// </summary>
+/// <param name="foundation">The foundation cells, as offsets from the structure's cell.</param>
+/// <param name="cells">How many foundation cells there are.</param>
+void BuildingClass::Release_Passengers_On_Sale(Cell const * foundation, int cells)
+{
+	Dir256 const facing = (Dir256)((((unsigned)PrimaryFacing.Current().Raw >> 7) + 1) >> 1 & 255);
+	for (int index = 0; Held_Cargo().Is_Something_Attached(); index++) {
+		Held_Cargo().Attached_Object()->Remove_From_Team();
+		FootClass * passenger = Held_Cargo().Detach_Object();
+		Cell const cell = PositionCell + foundation[cells > 0 ? index % cells : 0];
+		bool placed = false;
+		if (cells > 0 && Map.Is_Valid(cell)) {
+			Coord coord = Map[cell].Center_Coord();
+			if (passenger->RTTI != RTTI_UNIT) {
+				coord = Map[cell].Closest_Free_Spot(coord + Coord(0, 36, 0), false);
+			}
+			ScenarioInitScope const scope;
+			passenger->IsOnBridge = IsOnBridge;
+			placed = coord != COORD_NONE && passenger->Unlimbo(coord, facing);
+		}
+		if (placed) {
+			passenger->IsToEnterBioReactor = false;
+			passenger->House->Tracking_Release(passenger);
+			if (!passenger->House->Is_Human_Player()) {
+				passenger->Assign_Mission(MISSION_HUNT);
+			}
+		} else {
+			Kill_Passenger(passenger, NULL);
+		}
+	}
+	House->RecalcPower = true;
 }
 
 
@@ -13467,6 +13527,17 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 }
 
 
+// Every copy of a network game must shroud the same houses, so the test is the house's own view, not the local player.
+static void Reshroud_Spied_Map(HouseClass * house)
+{
+	if (house->Is_Player_View()) {
+		Map.Shroud_The_Map(house);
+	} else {
+		house->IsVisionary = false;
+	}
+}
+
+
 static void Speak_Stolen_Tech(bool victim, bool spy)
 {
 	if (victim) {
@@ -13490,11 +13561,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 	bool spoke = false;
 
 	if (Class->IsSpyResetRadar && !House->IsSpySatActive) {
-		if (House == PlayerPtr) {
-			Map.Shroud_The_Map(House);
-		} else {
-			House->IsVisionary = false;
-		}
+		Reshroud_Spied_Map(House);
 		if (victim) Speak_Eva("EVA_RadarSabotaged");
 		if (spy) Speak_Eva("EVA_BuildingInfRadarSabotaged");
 		spoke = true;
@@ -13662,11 +13729,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		if (!House->IsSpySatActive) {
 			// A human owner's map is shrouded again; for a computer owner only the visionary flag is cleared. gamemd's HouseClass::ReshroudMap
 			// shrouds only the local player's map, so here every copy of a network game shrouds the same human house's map.
-			if (House->Is_Player_View()) {
-				Map.Shroud_The_Map(House);
-			} else {
-				House->IsVisionary = false;
-			}
+			Reshroud_Spied_Map(House);
 			if (victim) Speak_Eva("EVA_RadarSabotaged");
 			if (spy) Speak_Eva("EVA_BuildingInfRadarSabotaged");
 		}

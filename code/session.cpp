@@ -1309,7 +1309,8 @@ void SessionClass::Read_Scenario_Descriptions(void)
 				LooseMapInfo const & info = Loose_Map_Info(file_name);
 				if (info.IsMultiplayer) {
 					DebugString("Loose map %s: %s\n", file_name.c_str(), info.Name.c_str());
-					Scenarios.Add(new MultiMission(file_name.c_str(), info.Name.c_str(), "No Digest", info.IsOfficial, false));
+					// An empty digest makes a guest match the map on its name and size; a digest no file holds never would.
+					Scenarios.Add(new MultiMission(file_name.c_str(), info.Name.c_str(), "", info.IsOfficial, false));
 					loose_maps.insert(file_name);
 				}
 				continue;
@@ -1539,11 +1540,8 @@ void SessionClass::Trap_Object(void)
 /// <returns>Returns with the color scheme to draw that player with.</returns>
 int SessionClass::Color_Index_To_Scheme(int id)
 {
-	/*
-	 * Yuri's Revenge's table. The list holds each scheme twice and the odd entry of each pair
-	 * is the lighting-aware one. Color -2 takes the ninth entry.
-	 */
-	static char const _table[] = { 3, 11, 21, 29, 13, 25, 17, 15, 5 };
+	// Color -2 takes the table's ninth entry.
+	static char const (&_table)[sizeof(PLAYER_COLOR_SCHEME_TABLE)] = PLAYER_COLOR_SCHEME_TABLE;
 
 	if (id == -2) {
 		int const observer = Lobby_Observer_Scheme();

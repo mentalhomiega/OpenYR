@@ -920,7 +920,7 @@ class HouseClass : public AbstractClass
 		void Record_Starting_Forces(void);
 		void Restore_Starting_Buildings(void);
 		void Restore_Starting_Forces(void);
-		bool Place_Scenario_Building(BuildingTypeClass const * type, Cell const & cell);
+		bool Place_Scenario_Building(BuildingTypeClass const * type, Cell const & cell, BuildingClass ** placed_building = NULL);
 		void Mind_Control_Base(HouseClass * target);
 		void AI_Super_Weapon_Defense(SuperClass const * super, Cell const & target);
 		void Restore_Mind_Controlled_Base(HouseClass * target);
@@ -1018,6 +1018,7 @@ class HouseClass : public AbstractClass
 
 		void Begin_Construction(void);
 		void Begin_Construction(Cell const & center);
+		void Start_Computer_Base(BuildingClass const & yard);
 		int Acted_Mask(void) const;
 		int Own_Mask(void) const;
 		SideClass const * Acted_Side(void) const;
@@ -1109,7 +1110,8 @@ class HouseClass : public AbstractClass
 		int Active_Count(TechnoTypeClass const * type) const;
 		// How many objects of the type the house owns, as the Owned*Quantity counts hold them.
 		int Owned_Count(TechnoTypeClass const * type) const;
-		bool Has_Keep_Alive(bool explicit_only = false) const;
+		bool Has_Keep_Alive(bool explicit_only = false, bool buildings_only = false) const;
+		bool Has_Keep_Alive_Object(bool buildings_only) const;
 		bool Add_Reversed(TechnoTypeClass const * type);
 
 		int Can_Build(ObjectTypeClass const * type, bool illegal, bool nofactory) const;

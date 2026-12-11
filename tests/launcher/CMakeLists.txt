@@ -53,3 +53,9 @@ add_test(NAME launcher_content_e2e
         -File "${CMAKE_CURRENT_SOURCE_DIR}/launcher_content_e2e.ps1"
         -Launcher "$<TARGET_FILE:OpenYRLauncher>"
 )
+
+add_test(NAME setup_mo_mod
+    COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+        -File "${CMAKE_CURRENT_SOURCE_DIR}/setup_mo_mod_test.ps1"
+        -Script "${CMAKE_SOURCE_DIR}/scripts/setup_mo_mod.ps1"
+)

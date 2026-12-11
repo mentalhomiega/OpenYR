@@ -227,6 +227,38 @@ If the house already holds the weapon, the action only frees it from structures.
 If the weapon is suspended when the action runs, it stays suspended for the rest of the match. Only the structure check can resume a suspended weapon, and the action removes the weapon from that check.
 :::
 
+### Availability rules
+
+A weapon can set conditions that a house must meet to hold it, whatever structure grants it. A house that fails one does not receive the weapon, and a house that holds it loses it when the next update finds the condition failed.
+
+| Key | The house holds the weapon only when |
+| --- | --- |
+| [`SW.AllowPlayer=`](/keys/sw.allowplayer/) | a house that a person controls has not been shut out with `no` |
+| [`SW.AllowAI=`](/keys/sw.allowai/) | a computer house has not been shut out with `no` |
+| [`SW.RequiredHouses=`](/keys/sw.requiredhouses/) | its country is in the list, when the list is not empty |
+| [`SW.ForbiddenHouses=`](/keys/sw.forbiddenhouses/) | its country is not in the list |
+| [`SW.AuxBuildings=`](/keys/sw.auxbuildings/) | it owns at least one structure of a listed type, when the list is not empty |
+| [`SW.NegBuildings=`](/keys/sw.negbuildings/) | it owns no structure of a listed type |
+| [`SW.Shots=`](/keys/sw.shots/) | it has fired the weapon fewer times than the value |
+
+The country lists hold names from `[Countries]`. The structure lists add to the structure that grants the weapon and to [`AuxBuilding=`](/keys/auxbuilding/). A `SW.Shots=` of 0 means the house never receives the weapon, and a negative value allows unlimited shots. Every launch counts as a shot, including one that a trigger granted.
+
+A one-time weapon the house already holds is not taken away by these conditions. A house that has just been defeated loses every weapon, as [becoming available](#becoming-available) describes.
+
+[`SW.InitialReady=yes`](/keys/sw.initialready/) makes the weapon ready the first time the house holds it. Every later charge takes the full [`RechargeTime=`](/keys/rechargetime/).
+
+### Always granted
+
+[`SW.AlwaysGranted=yes`](/keys/sw.alwaysgranted/) gives the weapon to every house that has not been defeated, with no granting structure. The house holds and charges it from the start, and keeps it as long as it lives. A player's cameo appears unless [`SW.ShowCameo=no`](/keys/sw.showcameo/) hides it.
+
+The [availability rules](#availability-rules) still apply, so `SW.AllowPlayer=`, `SW.AllowAI=`, the country lists, the structure lists and `SW.Shots=` can still withhold or withdraw the weapon. A weapon with [`IsPowered=yes`](/keys/ispowered/) is suspended while the house is short of power, as any held weapon is.
+
+### Keeping the charge
+
+A weapon normally goes back to uncharged when its granting structures are gone. [`SW.VirtualCharge=yes`](/keys/sw.virtualcharge/) changes that for a repeating weapon without [`UseChargeDrain=yes`](/keys/usechargedrain/). When the house stops holding the weapon, its countdown keeps running, and the weapon becomes ready when the countdown ends. The cameo leaves the sidebar meanwhile, and the weapon cannot be fired.
+
+When the house holds the weapon again, it returns with the charge it had and its countdown is not restarted. A house that is short of power at that moment gets it back suspended. The key has no effect on a one-time weapon or a charge-draining weapon.
+
 ## Charging
 
 [`RechargeTime=`](/keys/rechargetime/) sets the charge delay in minutes, which the game converts at 900 frames a minute. The weapon's countdown starts at that delay, and the weapon is ready when the countdown reaches zero.
@@ -282,7 +314,7 @@ An effect switched off the moment it starts therefore gives back the full charge
 
 A charge-draining weapon always shows a clock on its cameo and never shows the plain ready face. It can be fired while ready or discharged, but not while charging or suspended.
 
-This cycle runs only for a house under human control. For any other house, firing the weapon only switches the effect on or off; the state and the countdown do not change.
+This cycle runs for a house under human control, and for a [Battery](#battery) on any house. For any other house, firing the weapon only switches the effect on or off; the state and the countdown do not change.
 
 ### The firestorm defense
 
@@ -331,6 +363,41 @@ If a section's `Action=` is one that ordinary orders also use, the player's next
 :::caution[A misspelled `Action=` becomes `None`]
 An `Action=` value the engine does not recognize reads as `None`. Clicking the charged cameo then fires the weapon at once at cell 0,0, with no way to choose where the effect lands.
 :::
+
+### Aiming rules
+
+A weapon can limit the cells it may be aimed at. A weapon that sets none of the keys below accepts every cell on the map.
+
+| Rule | A cell passes when |
+| --- | --- |
+| [`SW.RequiresTarget=`](/keys/sw.requirestarget/) | the ground and what stands on it are among the listed kinds |
+| [`SW.RequiresHouse=`](/keys/sw.requireshouse/) | an object stands there, and its owner is in a listed relation to the firing house |
+| [`SW.RangeMinimum=`](/keys/sw.rangeminimum/) and [`SW.RangeMaximum=`](/keys/sw.rangemaximum/) | it lies within the distance band of a structure that grants the weapon |
+| [`SW.Designators=`](/keys/sw.designators/) or [`SW.AnyDesignator=`](/keys/sw.anydesignator/) | the firing house or an ally has a designator within reach |
+| [`SW.Inhibitors=`](/keys/sw.inhibitors/) or [`SW.AnyInhibitor=`](/keys/sw.anyinhibitor/) | no enemy inhibitor is within reach |
+| [`SW.FireIntoShroud=no`](/keys/sw.fireintoshroud/) | it is not unexplored shroud, for the local player's cursor only |
+
+The distance band is measured in cells from the center cell of a structure that grants the weapon to the target cell. One such structure inside the band is enough. A house that holds the weapon without a structure, such as one granted by a trigger, has no band to check.
+
+A designator or inhibitor is a live object of a listed type, within its own reach of the cell. The reach is [`DesignatorRange=`](/keys/designatorrange/) or [`InhibitorRange=`](/keys/inhibitorrange/), and the object's [`Sight`](/keys/sight/) when that key is negative or missing. A designator belongs to the firing house or an ally. An inhibitor belongs to a house that is neither, and a structure inhibits only while it is powered on. With `SW.AnyDesignator=yes` or `SW.AnyInhibitor=yes`, an object of any type counts, and the key replaces its list.
+
+A refused cell shows the weapon's [`NoCursor=`](/keys/nocursor/) and a click on it fires nothing. A weapon that is aimed with a click is tested again when the shot launches, and the computer picks only cells that pass.
+
+Three more keys shape what an effect touches, not where it can be aimed. [`SW.Range=`](/keys/sw.range/) sets the area, as a radius or a block of cells. [`SW.AffectsHouse=`](/keys/sw.affectshouse/) and [`SW.AffectsTarget=`](/keys/sw.affectstarget/) limit whose objects and which kinds are affected. Each behavior reads only some of them, and each key's page lists which. A [`Type=PsychicReveal`](#psychic-reveal) or [`Type=SonarPulse`](#sonar-pulse) weapon with a negative `SW.Range=` fires from the cameo with no aiming.
+
+### Cost and timing
+
+[`Money.Amount=`](/keys/money.amount/) charges or pays the firing house when the shot launches. A shot the house cannot afford is refused, the weapon stays charged, and the player hears [`EVA.InsufficientFunds=`](/keys/eva.insufficientfunds/) and reads [`Message.InsufficientFunds=`](/keys/message.insufficientfunds/). The sidebar shows the price of a weapon that costs credits and darkens its cameo while the house holds less than that.
+
+[`SW.Deferment=`](/keys/sw.deferment/) sets the frames between the launch and the effect. The cost, the charge restart and [`Message.Launch=`](/keys/message.launch/) happen at the launch. The effect, [`Message.Activate=`](/keys/message.activate/) and the [target effects](#effects-at-the-target) wait. A weapon that sets no value waits 20 frames when it is `Type=UnitDelivery` and none otherwise. A weapon with [`PreClick=yes`](/keys/preclick/) never waits. `Type=ChronoSphere`, `ChronoWarp`, `Firestorm`, `Battery` and `ForceShield` ignore the key. A `Type=LightningStorm` weapon uses it in place of [`LightningDeferment`](/keys/lightningdeferment/).
+
+[`SW.ChargeToDrainRatio=`](/keys/sw.chargetodrainratio/) replaces the rules value of [`ChargeToDrainRatio`](/keys/chargetodrainratio/) for one weapon. A value of 0 or less keeps the rules value. [Charge-draining weapons](#charge-draining-weapons) covers what the ratio does.
+
+### Firing automatically
+
+With [`SW.AutoFire=yes`](/keys/sw.autofire/), a player's weapon fires on the frame it becomes ready, aimed as the computer would aim it. The cell comes from the weapon's [AI targeting mode](#ai-targeting-modes). When the mode finds no cell, the weapon stays ready and the next check tries again. Only a player's weapon is fired this way; a computer house fires its own in [its AI pass](#the-computers-use).
+
+With the default [`SW.ManualFire=yes`](/keys/sw.manualfire/), clicking the cameo still arms targeting. With `SW.ManualFire=no`, the click does nothing.
 
 ### Two-click weapons
 
@@ -427,6 +494,33 @@ Each house stores one quarry, its preferred target, which starts as Anything. Th
 
 A house with no attack team, or whose search finds no enemy, strikes nothing. The nuke and the lightning storm then stay charged and the next AI pass tries again. A house with no enemy does not fire the nuke or the storm, whatever its quarry.
 
+### AI targeting modes
+
+[`SW.AITargeting=`](/keys/sw.aitargeting/) names the mode a weapon uses to choose its cell. The mode applies to the computer, to [`SW.AutoFire=`](/keys/sw.autofire/) and to clicks under [`SW.UseAITargeting=`](/keys/sw.useaitargeting/).
+
+| Mode | Picks |
+| --- | --- |
+| `None` | Nothing. The weapon never fires through the mode. |
+| `Nuke`, `MultiMissile`, `LightningStorm`, `Offensive` | The cell the computer's nuke rule picks. Needs an enemy. |
+| `PsychicDominator` | The cell the computer's dominator rule picks. Needs an enemy. |
+| `GeneticMutator` | The cell the computer's mutator rule picks. |
+| `ParaDrop` | The cell the computer's paradrop rule picks. |
+| `DropPod`, `LightningRandom` | A random cell in one of the four map zones, moved to the nearest cell foot infantry can enter. |
+| `Self` | The center of the first active, powered structure of the house that grants the weapon. |
+| `Base` | The center of the house's first construction yard, or its starting cell when it has none. |
+| `EnemyBase` | The enemy's starting cell. Needs an enemy. |
+| `Stealth` | The center of the first cloaked object that the house does not ally. |
+| `HunterSeeker` | No cell; the drone chooses its target. Needs an enemy. |
+| `NoTarget` | No cell. The weapon fires as soon as it is ready. |
+| `Attack` | No cell. Needs a structure of the house that was attacked within the last minute. |
+| `LowPower` | No cell. Needs the house's power below full. |
+| `LowPowerAttack` | No cell. Needs both the `Attack` and the `LowPower` conditions. |
+| `IronCurtain`, `ForceShield` | Nothing. The computer uses the behavior's own rule for these. |
+
+A weapon that sets no mode uses the default for its behavior: `Offensive` for `GenericWarhead`, `ParaDrop` for `UnitDelivery`, `Stealth` for `SonarPulse`, `LowPower` for `Battery`, `DropPod` for `DropPod`, and `HunterSeeker` for `HunterSeeker`. Every other behavior defaults to `None`. For a player's weapon, a `Type=MultiMissile` weapon with no mode therefore never fires through `SW.AutoFire` or `SW.UseAITargeting`.
+
+[`SW.AITargeting.Constraints=`](/keys/sw.aitargeting.constraints/) must all hold before a mode picks anything. [`SW.AITargeting.Preference=`](/keys/sw.aitargeting.preference/) can replace a picked cell with the cell a trigger set. A cell must also pass [`SW.AIRequiresTarget=`](/keys/sw.airequirestarget/), [`SW.AIRequiresHouse=`](/keys/sw.airequireshouse/) and the weapon's own range, designator and inhibitor rules. A cell that fails them leaves the weapon ready.
+
 ## Announcements
 
 With [EVAMD.INI](/formats/eva-ini/), the announcer speaks the Yuri's Revenge line for each weapon's behavior, and [`RechargeVoice=`](/keys/rechargevoice/) is not used. The ready line plays to the weapon's owner. The fired line plays to every player.
@@ -445,6 +539,62 @@ With [EVAMD.INI](/formats/eva-ini/), the announcer speaks the Yuri's Revenge lin
 | `PsychicReveal` | `EVA_PsychicRevealReady` | none |
 
 Outside a campaign, the player also hears when a house that is not an ally places or captures a structure whose [`SuperWeapon=`](/keys/superweapon/) it could fire: `EVA_NuclearSiloDetected`, `EVA_IronCurtainDetected`, `EVA_WeatherDeviceReady` for a lightning storm, `EVA_ChronosphereDetected`, `EVA_PsychicDominatorDetected` or `EVA_GeneticMutatorDetected`. Other behaviors, `SuperWeapon2=`, and a weapon whose `AuxBuilding=` the house lacks are not announced.
+
+## Presentation
+
+These keys change how a weapon looks, sounds and reads on screen. None of them changes what the weapon does.
+
+### Captions
+
+[`Text.Hold=`](/keys/text.hold/), [`Text.Ready=`](/keys/text.ready/), [`Text.Charging=`](/keys/text.charging/) and [`Text.Active=`](/keys/text.active/) each name a string table label that replaces a caption of [the sidebar cameo](#the-sidebar-cameo). A key that is not set keeps the stock caption.
+
+| Key | Replaces the caption of |
+| --- | --- |
+| `Text.Hold=` | a suspended weapon |
+| `Text.Ready=` | a ready weapon; for a charge-draining weapon, one that is charged and switched off |
+| `Text.Charging=` | a charging weapon that is charge-draining; an ordinary weapon shows none while it charges |
+| `Text.Active=` | a charge-draining weapon while its drain runs |
+
+### Effects at the target
+
+When the effect of a ready weapon runs, after any [deferment](#cost-and-timing), the weapon can add three things at the target cell. [`SW.Animation=`](/keys/sw.animation/) plays an animation [`SW.AnimationHeight=`](/keys/sw.animationheight/) leptons above the cell. [`SW.Sound=`](/keys/sw.sound/) and [`SW.ActivationSound=`](/keys/sw.activationsound/) each play a sound there, at the same moment. [`SW.CreateRadarEvent=yes`](/keys/sw.createradarevent/) adds a superweapon radar event at the cell.
+
+None of them plays for a `Type=ChronoSphere` weapon, for a charge-draining weapon, or for a cell off the map. A few behaviors skip a default animation or sound of their own when the matching key is set, and the key's page names them.
+
+### Lighting
+
+A weapon that lights the map while its effect shows reads the `Light.*` keys. Only `Type=MultiMissile`, `Type=LightningStorm` and `Type=PsychicDominator` weapons read them.
+
+- [`Light.Enabled=no`](/keys/light.enabled/) leaves the map's lighting alone. A missile raises no flash, and a storm or a dominator blast leaves the scenario's lighting in place.
+- [`Light.Ambient=`](/keys/light.ambient/) sets the ambient light while the effect shows, where 100 is full daylight.
+- [`Light.Red=`](/keys/light.red/), [`Light.Green=`](/keys/light.green/) and [`Light.Blue=`](/keys/light.blue/) set each color's tint as a percentage, where 100 leaves the color alone.
+
+A negative value keeps what the effect uses without the key, which for a storm or a dominator blast comes from the scenario's `[Lighting]` section.
+
+### Named cursors
+
+[`Cursor=`](/keys/cursor/) and [`NoCursor=`](/keys/nocursor/) name a cursor. A name may be a cursor the game already has or one that the `[MouseCursors]` section defines. When both exist, the section's entry wins.
+
+`NoCursor=` shows over a cell that the [aiming rules](#aiming-rules) refuse, and the stock disallowed cursor shows when it is not set. `Cursor=` replaces the cursor of the weapon's own [`Action=`](/keys/action/#scope-superweapontype), when it is set. A weapon with `Action=Custom` shows `Cursor=` over every cell it accepts, and the attack cursor when the key is not set. Any other action keeps the stock cursor.
+
+An entry in `[MouseCursors]` reads seven values:
+
+```ini title="rulesmd.ini"
+[MouseCursors]
+MyCursor=355,1,0,-1,1,Center,Middle
+```
+
+| Position | Value |
+| --- | --- |
+| 1 | the first frame of the cursor in the cursor art |
+| 2 | the number of frames |
+| 3 | the interval between frames |
+| 4 | the first frame of the small version, or -1 for none |
+| 5 | the number of frames in the small version |
+| 6 | the horizontal hot spot: `Left`, `Center` or `Right` |
+| 7 | the vertical hot spot: `Top`, `Middle` or `Bottom` |
+
+Only the first two values are required, and the rest take the defaults in the example. An entry whose first value is below 0 or whose count is below 1 is skipped. An entry that repeats a name replaces the earlier one. The stock cursors include `Move`, `Attack`, `Select`, `Deploy`, `Sell`, `Repair`, `Nuke`, `ParaDrop`, `IronCurtain`, `Chronosphere`, `LightningStorm`, `PsychicDominator`, `PsychicReveal`, `SpyPlane`, `GeneticMutator`, `ForceShield` and `Disallowed`.
 
 ## What each behavior delivers
 
@@ -657,6 +807,48 @@ The shot goes to the house's [EM pulse cannon](/systems/emp-pulse/#em-pulse-cann
 :::caution[A one-time EM pulse launches nothing]
 An EM pulse granted by the [Add 1-time special weapon](/mapping/actions/taction-1-special/) trigger action or by a missile crate spends its charge and is removed from the house, but no cannon fires. The same section granted by a structure or by [Add repeating special weapon](/mapping/actions/taction-full-special/) launches normally.
 :::
+
+### Generic warhead
+
+A `Type=GenericWarhead` weapon detonates [`SW.Warhead=`](/keys/sw.warhead/) on the target cell for [`SW.Damage=`](/keys/sw.damage/), as a bullet's impact would. Everything in the warhead's spread takes damage, credited to the firing house. The warhead's explosion animation plays, and the map takes the warhead's lighting when the warhead is [`Bright=yes`](/keys/bright/).
+
+A weapon with no `SW.Warhead=`, or with `SW.Damage=` of 0 or less, does nothing when fired. Other behaviors read these two keys in their own ways, and each key's page lists them.
+
+### Unit delivery
+
+A `Type=UnitDelivery` weapon creates the objects of [`Deliver.Types=`](/keys/deliver.types/) around the target cell. [`Deliver.Owner=`](/keys/deliver.owner/) sets their owner, and the firing house owns them when it names none or names a house that does not exist. A type listed twice arrives twice.
+
+Each object takes the first free cell around the target, tried in widening rings up to six cells out. An object that finds no room is dropped. A delivered structure appears complete unless [`Deliver.Buildups=yes`](/keys/deliver.buildups/), and it needs a clear foundation. A delivered vehicle, infantryman or aircraft guards the area when a person controls its house and hunts otherwise.
+
+The effect waits 20 frames after the launch unless [`SW.Deferment=`](/keys/sw.deferment/) says otherwise. A weapon with no `Deliver.Types=` delivers nothing. The default [AI targeting mode](#ai-targeting-modes) is `ParaDrop`.
+
+### Drop pods
+
+A `Type=DropPod` weapon lands infantry around the target cell, each in a drop pod. [The drop pod page](/systems/drop-pods/#drop-pods-superweapon) covers the fall. The weapon's keys set the squad:
+
+- [`DropPod.Minimum=`](/keys/droppod.minimum/) and [`DropPod.Maximum=`](/keys/droppod.maximum/) give the number of pods, picked at random between them. A missing key uses [`DropPodInfantryMinimum`](/keys/droppodinfantryminimum/) or [`DropPodInfantryMaximum`](/keys/droppodinfantrymaximum/) from the rules. A maximum below the minimum is raised to it.
+- [`DropPod.Types=`](/keys/droppod.types/) lists the infantry. Each pod picks one at random, so a type listed twice is twice as likely, and names that are not infantry are ignored. Without the key, the rules' [`DropPodTypes`](/keys/droppodtypes/) applies. When neither names a type, each pod carries `E1` or `E2` with equal chance.
+- [`DropPod.Veterancy=`](/keys/droppod.veterancy/) of 2 or more lands elite infantry, from 1 up to 2 veteran infantry, and anything lower rookies. The default is 2.
+
+The landed infantry guard the area. A soldier that cannot find room to land is lost, so a squad can arrive smaller than the number picked.
+
+### Sonar pulse
+
+A `Type=SonarPulse` weapon decloaks every cloaked or cloaking object inside its area and keeps it from cloaking again for [`SonarPulse.Delay=`](/keys/sonarpulse.delay/) frames. The default delay is 60.
+
+[`SW.Range=`](/keys/sw.range/) sets the area, and a weapon that sets none uses a radius of ten cells around the target. A negative range covers the whole map and needs no aiming. [`SW.AffectsHouse=`](/keys/sw.affectshouse/) chooses whose objects are decloaked, and a weapon that sets none decloaks the objects of enemies only. The default [AI targeting mode](#ai-targeting-modes) is `Stealth`.
+
+### Battery
+
+A `Type=Battery` weapon is a charge-draining weapon that adds power while it runs. The engine turns [`UseChargeDrain`](/keys/usechargedrain/) on for it. Firing it from a ready state starts the drain, and firing it again during the drain stops it. [`SW.ChargeToDrainRatio=`](/keys/sw.chargetodrainratio/) sets how long it runs. Unlike the firestorm, it runs this cycle for computer houses as well as for players. Its default [AI targeting mode](#ai-targeting-modes) is `LowPower`.
+
+While the weapon runs:
+
+- [`Battery.Power=`](/keys/battery.power/) is added to the house's power output, whatever damage its structures have taken.
+- Structures of the types in [`Battery.Overpower=`](/keys/battery.overpower/) count as overpowered, with or without [`Overpowerable=yes`](/keys/overpowerable/).
+- Structures of the types in [`Battery.KeepOnline=`](/keys/battery.keeponline/) stay powered on while the house is short of power.
+
+When the drain ends or is switched off, the power and both lists stop applying.
 
 ## Scripting
 

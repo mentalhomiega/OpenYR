@@ -17,8 +17,10 @@
 
 #include "launcher_content.h"
 #include "launcher_core.h"
+#include "launcher_mods.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
+#include "../../code/modchoice.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -125,6 +127,9 @@ void Test_Parse(void)
 	Check(content::Parse_Data(std::string("\xEF\xBB\xBF") + "[Package.B]\nName=b\nFiles=b.mix\n", data, error) && data.Packages.size() == 1, "a byte order mark before the first section is ignored");
 	Check(!content::Parse_Data("[Source.X]\nName=x\nKind=floppy\n", data, error), "an unknown source kind is refused");
 	Check(!content::Parse_Data("[Package.X]\nName=x\n", data, error), "a package with no Files is refused");
+	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=|, ,\n", data, error), "a Files list of only separators is refused");
+	Check(content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix, |\n", data, error) && data.Packages.size() == 1 && data.Packages[0].Files.size() == 1, "an entry of only separators is skipped");
+	Check(content::Package_States(data, content::PlacesType()).size() == 1, "its package can be checked without a crash");
 	Check(!content::Parse_Data("[Package.X]\nName=x\nFiles=a.mix\nKnown=a.mix,12,notahash\n", data, error), "a bad digest is refused");
 	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=..\\evil\n", data, error), "a mod folder with a separator is refused");
 	Check(!content::Parse_Data("[Mod.X]\nName=x\nFolder=X\nDownloadUrl=https://example.org/x.zip\n", data, error), "a download without size and digest is refused");
@@ -351,6 +356,11 @@ void Test_Copy(void)
 	Write(root / "src" / "k.mix", "abc");
 	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), false, copy, error) == content::ResultType::Done && Read(root / "known" / "k.mix") == "abc", "one that matches is kept");
 
+	// A mismatching replacement leaves the installed file alone.
+	Write(root / "src" / "k.mix", "xyz");
+	Check(content::Copy_Offer(data, bad, (root / "known").wstring(), true, copy, error) == content::ResultType::Failed && Read(root / "known" / "k.mix") == "abc", "a mismatching replacement keeps the installed file");
+	Check(!fs::exists(root / "known" / "k.mix.openyr-part"), "and leaves no temporary file");
+
 	fs::remove_all(root);
 }
 
@@ -361,6 +371,7 @@ void Test_Zip(void)
 	std::wstring error;
 
 	Write(root / "ok.zip", Make_Zip({{"mod.ini", "[Mod]\nName=x\n"}, {"sub/data.txt", "data"}}));
+	Check(!content::Extract_Zip((root / "ok.zip").wstring(), (root / "stopped").wstring(), 0, error, [](std::uint64_t, std::uint64_t) { return false; }) && error.empty(), "an unpack that is told to stop fails with no error");
 	Check(content::Extract_Zip((root / "ok.zip").wstring(), (root / "out").wstring(), 0, error) && Read(root / "out" / "sub" / "data.txt") == "data", "a zip unpacks with its folders");
 
 	Write(root / "slip.zip", Make_Zip({{"fine.txt", "x"}, {"../evil.txt", "bad"}}));
@@ -414,7 +425,7 @@ void Test_Install(void)
 	Check(content::Install_Mod(mod, places, options, error) == content::ResultType::Done, "a mod installs from a local file");
 	Check(fs::exists(root / "game" / "Mods" / "TestMod" / "mod.ini") && fs::exists(root / "game" / "Mods" / "TestMod" / "Art" / "a.txt"), "it unpacks into Mods\\<Folder>, without its top folder");
 	Check(stages.size() >= 3 && stages[0] == L"Downloading" && stages.back() == L"Unpacking", "the stages are download, check and unpack");
-	Check(!fs::exists(root / "game" / content::DownloadFolder), "the download folder is removed on success");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder), "the download folder is removed on success");
 
 	// An update replaces the old folder whole: a file only the old version had is gone.
 	Write(root / "game" / "Mods" / "TestMod" / "oldonly.txt", "old");
@@ -425,7 +436,7 @@ void Test_Install(void)
 	content::ModType wrong = mod;
 	wrong.Sha256 = std::string(64, 'b');
 	Check(content::Install_Mod(wrong, places, options, error) == content::ResultType::Failed && error.find(L"checksum") != std::wstring::npos, "a wrong checksum fails");
-	Check(Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / content::DownloadFolder / "Test" / "package.zip"), "the installed mod is untouched and the bad download is discarded");
+	Check(Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / "Mods" / content::DownloadFolder / "Test" / "package.zip"), "the installed mod is untouched and the bad download is discarded");
 
 	// A wrong declared size fails before anything is unpacked.
 	content::ModType short_size = mod;
@@ -435,7 +446,7 @@ void Test_Install(void)
 	// A zip that would write outside the mod folder fails and leaves the old mod.
 	content::ModType slip = Mod_From(Make_Zip({{"../escape.txt", "bad"}}), root / "feed" / "slip.zip", L"TestMod");
 	Check(content::Install_Mod(slip, places, options, error) == content::ResultType::Failed && Read(root / "game" / "Mods" / "TestMod" / "keep.txt") == "keep" && !fs::exists(root / "game" / "Mods" / "escape.txt"), "a bad zip fails and the old mod stays");
-	Check(!fs::exists(root / "game" / content::DownloadFolder / "Test" / "unpack"), "nothing half unpacked is left");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder / "Test" / "unpack"), "nothing half unpacked is left");
 
 	// Cancel keeps the partial download; the next try resumes it.
 	fs::remove_all(root / "game");
@@ -445,7 +456,7 @@ void Test_Install(void)
 	bool first = true;
 	cancelling.Cancelled = [&first]() { bool const now = !first; first = false; return now; };
 	Check(content::Install_Mod(resume, places, cancelling, error) == content::ResultType::Cancelled, "a cancel is reported");
-	fs::path const part = root / "game" / content::DownloadFolder / "Test" / "package.part";
+	fs::path const part = root / "game" / "Mods" / content::DownloadFolder / "Test" / "package.part";
 	Check(fs::exists(part) && fs::file_size(part) > 0 && fs::file_size(part) < big.size(), "the cancelled download leaves a partial file for the next try");
 	Check(!fs::exists(root / "game" / "Mods" / "Resumed"), "nothing is installed by a cancelled run");
 	std::uint64_t first_progress = ~0ull;
@@ -457,6 +468,45 @@ void Test_Install(void)
 	};
 	Check(content::Install_Mod(resume, places, resuming, error) == content::ResultType::Done && fs::exists(root / "game" / "Mods" / "Resumed" / "data.bin"), "the next try finishes the mod");
 	Check(first_progress != ~0ull && first_progress > 64 * 1024, "it continued the partial file rather than starting again");
+
+	// The download stages inside the Mods folder, never in the data directory (the original game's folder).
+	fs::remove_all(root / "game");
+	content::PlacesType const split = content::Work_Out_Places(std::string(), (root / "game").wstring(), (root / "yr").wstring());
+	first = true;
+	Check(content::Install_Mod(resume, split, cancelling, error) == content::ResultType::Cancelled, "a cancelled install with a separate data directory");
+	fs::path const staged = root / "game" / "Mods" / content::DownloadFolder / "Test";
+	Check(fs::exists(staged / "package.part") && !fs::exists(root / "yr"), "the partial download is in the install's Mods folder and nothing is written to the data directory");
+	Check(fs::path(split.Mods).root_name() == staged.root_name() && staged.wstring().rfind(split.Mods, 0) == 0, "the staging folder is on the same volume as Mods");
+	Check(std::string(ModStagingFolder) == fs::path(content::DownloadFolder).string(), "the launcher and the game skip the same folder name");
+
+	// The staging folder is not a mod.
+	Write(root / "game" / "Mods" / "RealMod" / "mod.ini", "[Mod]\nName=Real\n");
+	launcher::ModPickerType const picker = launcher::Build_Mod_Picker(launcher::Mod_Place(std::string(), root / "game"), std::string());
+	Check(picker.Options.size() == 2 && picker.Options[1].Entry == "RealMod", "the mod list leaves out the staging folder");
+
+	// A part kept for a different download is discarded: resumed, it would corrupt the new file.
+	std::string const other = Make_Zip({{"mod.ini", "[Mod]\nName=B\n"}, {"data.bin", Noise(3 * 1024 * 1024)}});
+	content::ModType changed = Mod_From(other, root / "feed" / "resume2.zip", L"Resumed");
+	Check(content::Install_Mod(changed, split, options, error) == content::ResultType::Done, "a part from another download is not resumed");
+
+	// An old copy left by an interrupted swap is put back when the mod is missing.
+	fs::remove_all(root / "game" / "Mods" / "Resumed");
+	Write(root / "game" / "Mods" / content::DownloadFolder / "Test" / "old" / "mod.ini", "[Mod]\nName=Old\n");
+	content::ModType broken = resume;
+	broken.Sha256 = std::string(64, 'c');
+	Check(content::Install_Mod(broken, split, options, error) == content::ResultType::Failed && fs::exists(root / "game" / "Mods" / "Resumed" / "mod.ini"), "an old copy left by an interrupted install is restored");
+
+	// A cancel while the download is checked, or unpacked, stops there and installs nothing.
+	fs::remove_all(root / "game" / "Mods");
+	for (wchar_t const * stage_name : {L"Checking", L"Unpacking"}) {
+		bool cancel_now = false;
+		content::InstallOptionsType stopping;
+		stopping.Cancelled = [&cancel_now]() { return cancel_now; };
+		stopping.Progress = [&cancel_now, stage_name](std::wstring const & stage, std::uint64_t, std::uint64_t) { cancel_now = cancel_now || stage == stage_name; };
+		Check(content::Install_Mod(resume, places, stopping, error) == content::ResultType::Cancelled, "a cancel during a later stage is reported");
+		Check(!fs::exists(root / "game" / "Mods" / "Resumed") && !fs::exists(root / "game" / "Mods" / content::DownloadFolder / "Test" / "unpack"), "it installs nothing and leaves nothing unpacked");
+		fs::remove_all(root / "game" / "Mods");
+	}
 
 	// A mod with no download is refused.
 	content::ModType none;

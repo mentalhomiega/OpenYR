@@ -101,6 +101,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 	FadeProgress(0),
 	LaserEC(0),
 	Source(source),
+	Weapon(weapon),
 	AffectedCells(5),
 	IsReversed(type == WAVE_MAGNETRON && target != NULL && target->RTTI == RTTI_UNIT),
 	HasCustomColor(false),
@@ -197,6 +198,7 @@ WaveClass::WaveClass(void) :
 	FadeProgress(0),
 	LaserEC(0),
 	Source(NULL),
+	Weapon(NULL),
 	AffectedCells(5),
 	IsReversed(false),
 	HasCustomColor(false),
@@ -444,12 +446,15 @@ FacingType Facing_Between_Points(Point2D const & pt1, Point2D const & pt2)
 /// The object that fired the wave is never harmed by its own weapon.
 /// </summary>
 /// <param name="coord">The coordinate of the cell to damage.</param>
-void WaveClass::Sonic_Damage(Coord const & coord)
+/// <param name="weapon">The weapon whose ambient damage applies; the firer's primary weapon when NULL.</param>
+void WaveClass::Sonic_Damage(Coord const & coord, WeaponTypeClass const * weapon)
 {
 	if (Source != NULL) {
 		CellClass *cptr = &Map[coord.As_Cell()];
 
-		WeaponTypeClass * weapon = Source->PrimaryWeapon;
+		if (weapon == NULL) {
+			weapon = Source->PrimaryWeapon;
+		}
 		WarheadTypeClass const * warhead = weapon->WarheadPtr;
 
 		int damage = weapon->AmbientDamage;
@@ -484,18 +489,19 @@ void WaveClass::Sonic_Damage(Coord const & coord)
 
 
 /// <summary>
-/// Deals the firing weapon's AmbientDamage to every cell a magnetron or laser wave covers, as the Ares
+/// Deals the AmbientDamage of the weapon that fired the wave to every cell a magnetron or laser wave covers, as the Ares
 /// documentation has it for every wave type. gamemd deals it for the sonic wave only, so a weapon
 /// without AmbientDamage (every stock wave weapon of these kinds) is left alone and draws no random number.
 /// </summary>
 void WaveClass::Ambient_Damage_Cells(void)
 {
-	if (Source == NULL || Source->PrimaryWeapon == NULL || Source->PrimaryWeapon->AmbientDamage <= 0) {
+	WeaponTypeClass const * const weapon = Weapon != NULL ? Weapon : (Source != NULL ? Source->PrimaryWeapon : NULL);
+	if (Source == NULL || weapon == NULL || weapon->AmbientDamage <= 0) {
 		return;
 	}
-	AUTOTEST_LOG("wave ambient type %d damage %d cells %d\n", (int)Type, Source->PrimaryWeapon->AmbientDamage, AffectedCells.Count());
+	AUTOTEST_LOG("wave ambient type %d damage %d cells %d\n", (int)Type, weapon->AmbientDamage, AffectedCells.Count());
 	for (int i = 0; i < AffectedCells.Count(); i++) {
-		Sonic_Damage(AffectedCells[i]->Cell_Coord());
+		Sonic_Damage(AffectedCells[i]->Cell_Coord(), weapon);
 	}
 }
 
@@ -604,6 +610,7 @@ void WaveClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Direction);
 	stream.Serialize(LaserEC);
 	stream.Serialize(Source);
+	stream.Serialize(Weapon);
 	stream.Serialize(Facing);
 	stream.Serialize(AffectedCells);
 	stream.Serialize(IsReversed);

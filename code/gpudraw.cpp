@@ -1380,8 +1380,10 @@ static void Copy_Voxel_Mask(GpuVoxelPart & part)
 {
 	Rect const & area = part.Area;
 	part.MaskReference.resize((std::size_t)area.Width * area.Height);
-	for (int r = 0; r < area.Height; r++) {
-		std::memcpy(&part.MaskReference[(std::size_t)r * area.Width], VoxelMaskBuffer + (area.Y + r) * VOXEL_BITMAP_WIDTH + area.X, area.Width);
+	int x = area.X, y = area.Y, width = area.Width, height = area.Height;
+	VoxelDrawSystem::Clip_To_Buffer(x, y, width, height);
+	for (int r = 0; r < height; r++) {
+		std::memcpy(&part.MaskReference[(std::size_t)(y - area.Y + r) * area.Width + (x - area.X)], VoxelMaskBuffer + (y + r) * VOXEL_BITMAP_WIDTH + x, width);
 	}
 }
 

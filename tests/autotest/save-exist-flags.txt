@@ -1,0 +1,17 @@
+; The flags that say the rules hold an interceptor or a radar jammer are set while the rules are read, and a loaded save reads none. The overlay
+; save-exist-flags.ini makes the Mirage tank an interceptor and a radar jammer. The game is saved, the flags are cleared as in a fresh game, and
+; the save is loaded.
+; Expected: existflags shows interceptors 1 jammers 1 before the save, interceptors 0 jammers 0 after the clear, and interceptors 1 jammers 1 again
+; after the load. Before the fix the load left both at 0, so a deleted bullet left its interceptor with a stale target.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/save-exist-flags.txt -Seconds 200 -Filter "AUTOTEST   existflags|LOADING GAME|Exception"
+5 rules save-exist-flags.ini
+30 command CenterBase
+35 reveal
+40 own GACNST 60 42
+42 own MGTK 56 42
+300 existflags
+310 command QuickSave
+320 existflags clear
+500 command QuickLoad
+560 existflags
+570 quit

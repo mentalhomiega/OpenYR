@@ -1557,27 +1557,32 @@ bool UnitClass::Place_Passenger_Beside(FootClass * passenger)
 
 
 /// <summary>
-/// Puts every passenger on a free cell beside this vehicle. A passenger with no free cell to go to stays aboard.
+/// Puts every passenger on a free cell beside this vehicle. A passenger with no free cell to go to stays aboard, in
+/// its place in the hold, and does not hold up the others.
 /// </summary>
 void UnitClass::Eject_Passengers(void)
 {
-	for (int remaining = Cargo.How_Many(); remaining > 0; remaining--) {
+	std::vector<FootClass *> stayers;
+	while (Cargo.How_Many() > 0) {
 		FootClass * passenger = Cargo.Detach_Object();
 		if (passenger == NULL) {
 			break;
 		}
 
-		bool const placed = Place_Passenger_Beside(passenger);
-
-		if (placed) {
-			if (Class->IsGunner && Cargo.How_Many() == 0) {
+		if (Place_Passenger_Beside(passenger)) {
+			if (Class->IsGunner && Cargo.How_Many() == 0 && stayers.empty()) {
 				Remove_Gunner(passenger);
 			}
 			passenger->Assign_Mission(MISSION_GUARD);
 		} else {
-			Cargo.Attach(passenger);
-			passenger->Hidden();
+			stayers.push_back(passenger);
 		}
+	}
+
+	// The hold gives up its last passenger first, so the ones that stayed go back in the opposite order.
+	for (auto stayer = stayers.rbegin(); stayer != stayers.rend(); ++stayer) {
+		Cargo.Attach(*stayer);
+		(*stayer)->Hidden();
 	}
 }
 
@@ -2462,18 +2467,7 @@ bool UnitClass::Try_To_Deploy(void)
 					**	opponents will begin construction as soon as they start their
 					**	base.
 					*/
-					if (!House->Is_Human_Player() && building->Class->IsConstructionYard && Session.Type != GAME_NORMAL) {
-						Cell center = building->PositionCoord.As_Cell();
-						House->Center = center;
-						House->BaseSpawnCell = center;
-
-						// Computer alliances form before the new base starts, as in gamemd's TryToDeploy.
-						HouseClass::Computer_Paranoid();
-						House->Begin_Construction(center);
-						House->IsStarted = true;
-						House->IsAITriggersOn = true;
-						House->IsBaseBuilding = true;
-					}
+					House->Start_Computer_Base(*building);
 
 					/*
 					**	Force the newly placed construction yard to be in the same strength
@@ -3998,8 +3992,9 @@ bool UnitClass::Do_Special_Unload(int & delay)
 		return(true);
 	}
 
-	// A Deployer=yes vehicle, such as the Chaos Drone, fires its AreaFire weapon where it stands.
-	if (Class->IsDeployer) {
+	// A Deployer=yes vehicle, such as the Chaos Drone, fires its AreaFire weapon where it stands. One that also has
+	// DeploysInto (a Mental Omega Scorpion Miner, Quad or Boid) still unfolds into its building.
+	if (Class->IsDeployer && Class->DeploysInto == NULL) {
 		Assign_Destination(NULL);
 		Assign_Target(&Map[Get_Cell()]);
 		Assign_Mission(MISSION_ATTACK);

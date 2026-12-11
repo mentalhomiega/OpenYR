@@ -1561,6 +1561,17 @@ static bool Is_In_Own_Bunker(TechnoClass const * unit)
 
 
 /// <summary>
+/// Detonates a projectile that was never launched, with its position set to the blast point first so the land
+/// type, animation, debris, shrapnel, airburst and split read the blast point rather than cell 0,0.
+/// </summary>
+void BulletClass::Detonate_Placed(Coord const & coord)
+{
+	PositionCoord = coord;
+	Detonate(coord);
+}
+
+
+/// <summary>
 /// Performs the projectile's damage effect at the location specified.
 /// This routine applies whatever the warhead calls for -- an electromagnetic pulse, a
 /// tiberium web, or ordinary blast damage -- and then spawns the impact animation and any
@@ -1800,7 +1811,7 @@ void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTyp
 		BulletClass * bullet = Create_Bullet(dummy, target, firer, damage, warhead, 0, bright);
 		if (bullet != NULL) {
 			bullet->CreditedHouse = house;
-			bullet->Detonate(coord);
+			bullet->Detonate_Placed(coord);
 			delete bullet;
 		}
 		return;

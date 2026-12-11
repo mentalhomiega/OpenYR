@@ -15,6 +15,7 @@
 #include "_astar.h"
 #include "custompalette.h"
 #include "autotest.h"
+#include "autotestgate.h"
 #include "isotype.h"
 #include "theater.h"
 #include "mainloop.h"
@@ -23,12 +24,15 @@
 #include "combat.h"
 #include "ebolt.h"
 #include "laser.h"
+#include "lobbycolor.h"
 #include "monotonic.h"
 #include "perfstat.h"
 #include "sdl/sdlwindow.h"
 #include "playerdisplay.h"
+#include "sendfile.h"
 #include "session.h"
 #include "shellmap.h"
+#include "swizzle.h"
 #include "replay.h"
 #include "spawner.h"
 #include "spawnpeers.h"
@@ -1878,6 +1882,12 @@ static TriggerClass * Live_Tagged_Trigger(void)
 	return(Triggers.ID(TaggedTrigger) != -1 ? TaggedTrigger : NULL);
 }
 
+// TaggedObject while the game still holds it; an object that died or was deleted since the tagtype step gives NULL.
+static TechnoClass * Live_Tagged_Object(void)
+{
+	return(TaggedObject != NULL && Technos.ID(TaggedObject) != -1 ? TaggedObject : NULL);
+}
+
 // tagtype <TypeID>: attaches one test tag, with one test trigger, to every object of the type whoever owns it, so that
 // an action that works on the objects attached to its trigger has some. The trigger belongs to no map; trigaction
 // passes it to the action along with the first object tagged.
@@ -1916,7 +1926,7 @@ static void Trigger_Action_Line_Step(StepType const & step)
 	std::strtok(text.data(), ",");
 	TActionClass * action = new TActionClass;
 	action->Read_INI();
-	bool const done = (*action)(PlayerPtr, TaggedObject, Live_Tagged_Trigger(), Cell(0, 0));
+	bool const done = (*action)(PlayerPtr, Live_Tagged_Object(), Live_Tagged_Trigger(), Cell(0, 0));
 	DebugString("AUTOTEST   trigactionline %s: action %d, value %d, extra %d, %s\n", step.Argument.c_str(), (int)action->Action, action->Data.Value, action->Extra, done ? "done" : "failed");
 	delete action;
 }
@@ -1940,7 +1950,7 @@ static void Trigger_Action_Step(StepType const & step)
 	if (at != std::string::npos) {
 		house = Named_House(step.Argument.substr(at + 1));
 	}
-	bool const done = house != NULL && (*action)(house, TaggedObject, Live_Tagged_Trigger(), Cell(0, 0));
+	bool const done = house != NULL && (*action)(house, Live_Tagged_Object(), Live_Tagged_Trigger(), Cell(0, 0));
 	Point2D const view = TacticalMap->Get_Tactical_Position();
 	DebugString("AUTOTEST   trigaction %d value %d waypoint %d: %s, view %d,%d, scenario tint %d,%d,%d, first tile tint %d,%d,%d, waypoint cell %d,%d, lightning storm active %d pending %d\n", (int)action->Action, step.X, step.Y, done ? "done" : "failed", view.X, view.Y,
 		Scen->RedTint, Scen->GreenTint, Scen->BlueTint,
@@ -2542,6 +2552,29 @@ static void Preview_Time_Step(StepType const &)
 		std::chrono::duration<double, std::milli> const elapsed = std::chrono::steady_clock::now() - start;
 		DebugString("AUTOTEST   previewtime pass %d: %d maps on hand, %d with a preview, %.1f ms\n", pass, on_hand, previews, elapsed.count());
 	}
+}
+
+
+// findscenario <file>: looks the listed map up the way a LAN guest does, with the file name, size and digest the
+// host registered for it, and logs whether the guest's Find_Local_Scenario recognises it.
+static void Find_Scenario_Step(StepType const & step)
+{
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		MultiMission const * const mission = Session.Scenarios[index];
+		if (stricmp(mission->Get_Filename(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		char name[64];
+		char digest[64];
+		strncpy(name, mission->Get_Filename(), sizeof(name) - 1);
+		name[sizeof(name) - 1] = '\0';
+		strncpy(digest, mission->Get_Digest(), sizeof(digest) - 1);
+		digest[sizeof(digest) - 1] = '\0';
+		bool const found = Find_Local_Scenario(name, (unsigned)CCFileClass(mission->Get_Filename()).Size(), digest, mission->Get_Official());
+		DebugString("AUTOTEST   findscenario %s: digest [%s] %s\n", step.Argument.c_str(), digest, found ? "recognised" : "not recognised");
+		return;
+	}
+	DebugString("AUTOTEST   findscenario %s: not listed\n", step.Argument.c_str());
 }
 
 
@@ -4709,6 +4742,19 @@ static void Plan_Order_Step(StepType const & step, char const * label, MissionTy
 }
 
 
+// attackmoveobject <TypeID> x y: the player's soldiers and vehicles of that type attack-move onto the object that stands on that
+// cell, so the order keeps the object itself as its destination (a click on the ground gives a cell).
+static void Attackmoveobject_Step(StepType const & step)
+{
+	TechnoClass * destination = Map[Cell(step.X, step.Y)].Cell_Techno();
+	if (destination == NULL) {
+		DebugString("AUTOTEST attackmoveobject %s: nothing on %d,%d\n", step.Argument.c_str(), step.X, step.Y);
+		return;
+	}
+	Plan_Order_Step(step, "attackmoveobject", MISSION_ATTACK_MOVE, NULL, destination);
+}
+
+
 // planmove <TypeID> x y: the player's objects of that type are given a move to the cell, as a click on the ground
 // gives them. While planning is on, the move is recorded as a planned leg, so the next leg of the plan follows it.
 static void Planmove_Step(StepType const & step)
@@ -5462,11 +5508,12 @@ static void Follow_Step(StepType const & step)
 }
 
 
-// enter <TypeID> x y [enemy]: the player's objects of that type enter the structure, or else the vehicle, on that cell.
+// enter <TypeID> x y [enemy|ally]: the player's objects of that type enter the structure, or else the vehicle, on that cell.
 // With enemy, the objects of the type that the player does not own and is not allied with enter it instead.
 static void Enter_Step(StepType const & step)
 {
 	bool const enemy_enters = Word(step.Words, 5) == "enemy";
+	bool const ally_enters = Word(step.Words, 5) == "ally";
 	TechnoClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	if (building == NULL) {
 		building = Map[Cell(step.X, step.Y)].Cell_Unit();
@@ -5474,7 +5521,8 @@ static void Enter_Step(StepType const & step)
 	DebugString("AUTOTEST enter %s -> %s\n", step.Argument.c_str(), building != NULL ? building->TClass->Name() : "(none)");
 	for (int index = 0; building != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
+		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) :
+			ally_enters ? (techno->House != PlayerPtr && techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
 		if (techno->Is_Foot() && owned && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			techno->Assign_Mission(MISSION_ENTER);
 			techno->Assign_Destination(building);
@@ -5917,10 +5965,13 @@ static void Hiddenmarker_Step(StepType const & step)
 }
 
 
-// reveal: uncovers the whole map, shroud and fog, for the player.
-static void Reveal_Step(StepType const &)
+// reveal [House]: uncovers the whole map, shroud and fog, for the player or the named house.
+static void Reveal_Step(StepType const & step)
 {
-	Map.Reveal_The_Map(PlayerPtr, true);
+	HouseClass * house = step.Argument.empty() ? PlayerPtr : Named_House(step.Argument);
+	if (house != NULL) {
+		Map.Reveal_The_Map(house, true);
+	}
 }
 
 
@@ -6652,6 +6703,18 @@ static void Reaction_Step(StepType const & step)
 }
 
 
+// tickedoff <TypeID>: writes each object of the type, whoever owns it, with whether a hit from an enemy has ticked it off.
+// Put it after a hit step to see whether a refused hit still counted as an attack.
+static void Tickedoff_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			DebugString("AUTOTEST   tickedoff %s of %s %d\n", techno->TClass->Name(), techno->House->Class->Name(), (int)techno->IsTickedOff);
+		});
+}
+
+
 // radarevents: writes each radar event now in play with its kind and cell, then how many there are.
 static void Radarevents_Step(StepType const &)
 {
@@ -6755,6 +6818,14 @@ static void Longsave_Step(StepType const & step)
 }
 
 
+// True when both paths name the same existing folder.
+static bool Same_Directory(std::string const & first, std::string const & second)
+{
+	std::error_code error;
+	return(!first.empty() && !second.empty() && std::filesystem::equivalent(first, second, error));
+}
+
+
 // usersettings <directory>: sets that directory as the player's own, changes the scroll rate and saves the settings as
 // the options menu does, then logs whether the file landed there, reads back as written, and left the working
 // folder's copy alone. The directory, the scroll rate and the working folder's file are put back afterwards.
@@ -6762,6 +6833,11 @@ static void Usersettings_Step(StepType const & step)
 {
 	std::string const directory = Word(step.Words, 2);
 	std::string const previous = User_Directory();
+	// The step deletes the settings file it finds in the directory, so it never targets a folder holding the player's own.
+	if (directory.empty() || Same_Directory(directory, ".") || Same_Directory(directory, previous)) {
+		DebugString("AUTOTEST   usersettings: FAILED '%s' is the working folder or the player's own directory\n", directory.c_str());
+		return;
+	}
 	int const rate = Options.ScrollRate;
 	int const wanted = rate + 1;
 	char const * const name = DeploymentConfig.SettingsFile.c_str();
@@ -6946,6 +7022,20 @@ static void Kill_Step(StepType const & step)
 		if (player == (step.X == 1) && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			DebugString("AUTOTEST   kill %s at %d,%d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y);
 			Destroy_Techno(techno, NULL);
+		}
+	}
+}
+
+
+// deleteinside <TypeID>: deletes every soldier, vehicle or aircraft of the type that is in limbo (a passenger, a tunnel occupant), whoever
+// owns it, as a script or an effect that removes an object does, without killing it first.
+static void Deleteinside_Step(StepType const & step)
+{
+	for (int index = Technos.Count() - 1; index >= 0; index--) {
+		TechnoClass * techno = Technos[index];
+		if (techno->Is_Foot() && techno->IsInLimbo && Is_Techno_Named(techno, step.Argument)) {
+			DebugString("AUTOTEST   deleteinside %s of %s\n", techno->TClass->Name(), techno->House->Class->Name());
+			techno->Delete_Me();
 		}
 	}
 }
@@ -7902,18 +7992,44 @@ static void Airstrike_Step(StepType const & step)
 }
 
 
-// Searches a path for each of the player's objects of that type, from the cell it is on to the cell, and writes
-// whether one was found. The search runs directly, so a cell outside the cell grid reaches it as a path to there.
-static void Findpath_Step(StepType const & step)
+static void Find_Path_For_Owner(StepType const & step, bool player_owned)
 {
 	For_Technos(
-		[&](TechnoClass const * techno) {return(techno->Is_Foot() && Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			return(techno->Is_Foot() && (player_owned ? Is_Player_Techno_Named(techno, step.Argument)
+				: (!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument) && !Is_Player_Object(techno))));
+		},
 		[&](TechnoClass * techno) {
 			FootClass * foot = static_cast<FootClass *>(techno);
 			FacingType moves[256];
 			PathStruct * path = Search.Find_Path(foot->Get_Cell(), Cell(step.X, step.Y), foot, moves, -1, MZONE_NONE, AStarClass::AVOIDANCE_NONE);
 			DebugString("AUTOTEST   findpath %s from %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, path != NULL ? "found" : "none");
 		});
+}
+
+
+// Searches a path for each of the player's objects of that type, from the cell it is on to the cell, and writes
+// whether one was found. The search runs directly, so a cell outside the cell grid reaches it as a path to there.
+static void Findpath_Step(StepType const & step)
+{
+	Find_Path_For_Owner(step, true);
+}
+
+
+// enemyfindpath <TypeID> x y: findpath for the foot objects of that type that the player does not own. A computer
+// house's infantry treats a crate as a wall, which a player's does not.
+static void Enemy_Findpath_Step(StepType const & step)
+{
+	Find_Path_For_Owner(step, false);
+}
+
+
+// removecrate x y: takes the crate off the cell as a pick-up does, without a unit entering it.
+static void Remove_Crate_Step(StepType const & step)
+{
+	Cell const cell = step.Argument_Cell();
+	Map.Remove_Crate(cell);
+	DebugString("AUTOTEST removecrate at %d,%d: overlay %d\n", cell.X, cell.Y, (int)Map[cell].Overlay);
 }
 
 
@@ -8538,6 +8654,19 @@ static void Effects_Step(StepType const & step)
 }
 
 
+// lobbycolors: the colors the lobbies offer, each with its name, swatch and the color scheme a player who picks it is drawn in.
+static void Lobby_Colors_Step(StepType const &)
+{
+	DebugString("AUTOTEST   lobbycolors count %d\n", Lobby_Color_Count());
+	for (int index = 0; index < Lobby_Color_Count(); index++) {
+		RGBClass const swatch = Lobby_Color_RGB(index);
+		int const scheme = Session.Color_Index_To_Scheme(index);
+		DebugString("AUTOTEST   lobbycolor %d name %s swatch %d,%d,%d scheme %d %s\n", index, Lobby_Color_Name(index).c_str(), swatch.Get_Red(),
+			swatch.Get_Green(), swatch.Get_Blue(), scheme, scheme >= 0 && scheme < ColorSchemes.Count() ? ColorSchemes[scheme]->Name : "-");
+	}
+}
+
+
 // schemes: every color scheme by list position, then the scheme each house draws with.
 static void Schemes_Step(StepType const &)
 {
@@ -9126,6 +9255,17 @@ static void Shortgame_Step(StepType const & step)
 {
 	Session.Options.ShortGame = step.Argument_Int() != 0;
 	DebugString("AUTOTEST shortgame %d frame %d\n", (int)Session.Options.ShortGame, Frame);
+}
+
+
+// matchoptions: the match options the session holds, as a lobby or a launch file set them.
+static void Matchoptions_Step(StepType const &)
+{
+	GameOptionsType const & options = Session.Options;
+	DebugString("AUTOTEST matchoptions credits %d units %d techlevel %d speed %d bases %d crates %d shortgame %d redeploy %d buildoffally %d alliesallowed %d superweapons %d fog %d bridges %d engineers %d\n",
+		options.Credits, options.UnitCount, BuildLevel, options.GameSpeed, (int)options.Bases, (int)options.Goodies, (int)options.ShortGame,
+		(int)options.MCVRedeploy, (int)options.BuildOffAlly, (int)options.AlliesAllowed, (int)options.SWAllowed, (int)options.FogOfWar,
+		(int)options.BridgeDestruction, (int)options.CrapEngineers);
 }
 
 
@@ -9943,6 +10083,29 @@ static void Supportpowerstab_Step(StepType const & step)
 }
 
 
+// interfacestyle <modern|classic>: switches the in-game interface style in place, as choosing it in the options does, without a display change.
+static void Interfacestyle_Step(StepType const & step)
+{
+	Options.ModernInterface = Options.IsModernInterfaceChosen = (step.Argument != "classic");
+	Map.Reposition_Sidebar();
+	DebugString("AUTOTEST interfacestyle %s\n", Options.ModernInterface ? "modern" : "classic");
+}
+
+
+// existflags [clear]: logs the flags that stand for "some type in the rules uses this" (interceptors, radar jammers, batteries), after clearing
+// them when asked, which is the state of a game that starts and loads a save, as nothing has read the rules.
+static void Existflags_Step(StepType const & step)
+{
+	if (step.Argument == "clear") {
+		TechnoTypeClass::InterceptorsExist = false;
+		TechnoTypeClass::RadarJammersExist = false;
+		SuperWeaponTypeClass::BatteryTypesExist = false;
+	}
+	DebugString("AUTOTEST   existflags interceptors %d jammers %d batteries %d\n", (int)TechnoTypeClass::InterceptorsExist,
+		(int)TechnoTypeClass::RadarJammersExist, (int)SuperWeaponTypeClass::BatteryTypesExist);
+}
+
+
 // cameoplates [0|1]: turns the Dark plates behind cameo labels option off or on when given a value, as the options screen does, then writes
 // the option and whether the sidebar draws the plates now, which a rule or uimd.ini key can force against the option.
 static void Cameoplates_Step(StepType const & step)
@@ -10371,6 +10534,22 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
+// orphanload: loads the quick save, then loads it again with its pointers made unresolvable, as a save with an orphan does.
+// Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
+static void Orphanload_Step(StepType const &)
+{
+	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
+	std::string const file = Quick_Save_File_Name(kind);
+	bool loaded = LoadOptionsClass().Load_File(file.c_str());
+	DebugString("AUTOTEST orphanload: good load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	Swizzler.Fail_Next_Resolve();
+	loaded = LoadOptionsClass().Load_File(file.c_str());
+	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
+	_exit(0);
+}
+
+
 // rounding <near|chop|up|down|guard>: sets the game thread's rounding mode for the rest of the run, or turns the per-frame guard back on.
 static void Rounding_Step(StepType const & step)
 {
@@ -10772,6 +10951,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"placement", Placement_Step},
 		{"placementmarks", Placement_Marks_Step},
 		{"modsig", Mod_Signature_Step},
+		{"findscenario", Find_Scenario_Step},
 		{"stockcheck", Stock_Check_Step},
 		{"previewtime", Preview_Time_Step},
 		{"liveanims", Liveanims_Step},
@@ -10835,6 +11015,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"place", Place_Step},
 		{"placeat", Placeat_Step},
 		{"findpath", Findpath_Step},
+		{"enemyfindpath", Enemy_Findpath_Step},
+		{"removecrate", Remove_Crate_Step},
 		{"entergrid", Enter_Grid_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
 		{"order", [](StepType const & step) {Order(step.Argument, step.X, step.Y);}},
@@ -10846,6 +11028,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"harvestmission", Harvestmission_Step},
 		{"attack", Attack_Step},
 		{"strike", Strike_Step},
+		{"attackmoveobject", Attackmoveobject_Step},
 		{"planmove", Planmove_Step},
 		{"plantbomb", Plantbomb_Step},
 		{"plantbombany", Plantbombany_Step},
@@ -10933,6 +11116,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"speakas", Speakas_Step},
 		{"stopspeaking", [](StepType const &) {Stop_Speaking();}},
 		{"evalines", [](StepType const &) {Log_Eva_Lines();}},
+		{"evatypes", [](StepType const &) {Log_Eva_Types();}},
+		{"evavoice", [](StepType const & step) {
+			DebugString("AUTOTEST   evavoice %d: %s\n", step.Argument_Int(), Set_Eva_Voice(step.Argument_Int()) ? "set" : "refused");
+		}},
 		{"evafile", Evafile_Step},
 		{"musicstage", Musicstage_Step},
 		{"musicscan", Musicscan_Step},
@@ -10995,6 +11182,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"candemolish", Candemolish_Step},
 		{"overpower", Overpower_Step},
 		{"reaction", Reaction_Step},
+		{"tickedoff", Tickedoff_Step},
 		{"radarevents", Radarevents_Step},
 		{"ruleanims", Ruleanims_Step},
 		{"canfire", Canfire_Step},
@@ -11008,6 +11196,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"setlocal", [](StepType const & step) {Set_Scenario_Variable(step, false);}},
 		{"setglobal", [](StepType const & step) {Set_Scenario_Variable(step, true);}},
 		{"killhouse", Killhouse_Step},
+		{"deleteinside", Deleteinside_Step},
 		{"mpainodes", Mpainodes_Step},
 		{"killtag", Killtag_Step},
 		{"price", Price_Step},
@@ -11082,6 +11271,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"quantity", Quantity_Step},
 		{"effects", Effects_Step},
 		{"schemes", Schemes_Step},
+		{"lobbycolors", Lobby_Colors_Step},
 		{"seq", Seq_Step},
 		{"plan", Plan_Step},
 		{"aisummary", Aisummary_Step},
@@ -11111,6 +11301,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"defeat", Defeat_Step},
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
+		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
 		{"fullname", Fullname_Step},
 		{"anims", Anims_Step},
@@ -11166,6 +11357,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},
 		{"supertab", Supertab_Step},
+		{"interfacestyle", Interfacestyle_Step},
+		{"existflags", Existflags_Step},
 		{"tabfit", Tabfit_Step},
 		{"sidebarrows", Sidebarrows_Step},
 		{"msgpanel", Msgpanel_Step},
@@ -11203,6 +11396,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"typesread", No_Action_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
+		{"orphanload", Orphanload_Step},
 		{"rounding", Rounding_Step},
 		{"quit", Quit_Step},
 	};
@@ -11211,25 +11405,14 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 }
 
 
-// Steps that change this copy of the game, or show what only this copy's player may see, without an
-// event the other copies apply. Another player's script could use them to cheat.
-static bool Changes_This_Copy_Only(std::string_view command)
-{
-	static std::unordered_set<std::string_view> const steps = {
-		"own", "neutral", "spawn", "grantunit", "kill", "killhouse", "killtag", "hurt", "grant", "grantai",
-		"chargeai", "produceai", "credits", "transfer", "cmove", "setlocal", "setglobal", "trigaction",
-		"trigactionline", "tagtype", "reveal", "settile",
-	};
-	return(steps.count(command) != 0);
-}
-
-
 void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
 
-	if (Network_Game() && Changes_This_Copy_Only(step.Command) && !Peers_Harness_Agreed()) {
-		DebugString("AUTOTEST refused %s: it changes this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
+	// A network game with no other player, such as one the lansession step makes, cannot fall out of sync.
+	bool const has_peers = Network_Game() && Session.Players.Count() > 1;
+	if (AutoTest_Step_Refused(step.Command, has_peers, Peers_Harness_Agreed())) {
+		DebugString("AUTOTEST refused %s: it can change or show this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
 		return;
 	}
 
@@ -11725,6 +11908,15 @@ void AutoTest_Frame(void)
 	if (AiSampleInterval > 0 && (Frame % AiSampleInterval) == 0) {
 		Log_Ai_Timers();
 	}
+}
+
+
+void AutoTest_Scenario_Cleared(void)
+{
+	TriggerSprings.clear();
+	Produced_Tally.clear();
+	TaggedTrigger = NULL;
+	TaggedObject = NULL;
 }
 
 

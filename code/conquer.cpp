@@ -120,6 +120,7 @@
 #include "report/reportsend.h"
 #include "restate.h"
 #include "rules.h"
+#include "saveload.h"
 #include "savemgr.h"
 #include "scenario.h"
 #include "sdl/sdlwindow.h"
@@ -335,6 +336,13 @@ void Ingame_Menu_Dialog(void)
 				default:
 					break;
 			}
+		}
+
+		// A load that failed after it took the game down leaves nothing to resume, so the match ends.
+		if (Load_Left_Game_Unplayable()) {
+			DebugString("The game was left unplayable by a failed load; ending it\n");
+			GameActive = false;
+			return;
 		}
 
 		Resume_Scenario();

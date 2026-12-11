@@ -211,8 +211,8 @@ static const struct {
 	{"Attacked or destroyed by house...", "Triggers when a unit of the specified house hits the attached object, the fatal hit included."},
 	{"Destroyed by house...", "Triggers when the specified house destroys the attached object."},
 	{"TechType does not exist more than...", "Triggers while no more than the number given of objects of the type named exist, whoever owns them."},
-	{"All KeepAlives destroyed... (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"All KeepAlive buildings destroyed... (unsupported)", "Ares event this engine does not run; it never fires."},
+	{"All KeepAlives destroyed...", "Triggers while the specified house owns no KeepAlive object and no BaseUnit vehicle."},
+	{"All KeepAlive buildings destroyed...", "Triggers while the specified house owns no KeepAlive building."},
 	{"Limped", "Triggers when a object has been limped by a limpet drone."}
 };
 #endif
@@ -640,6 +640,17 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 				break;
 
 			/*
+			**	Ares's KeepAlive events hold while the house has no KeepAlive object (87) or building (88).
+			*/
+			case TEVENT_ALL_KEEPALIVES_DESTROYED:
+				if (house->Has_Keep_Alive_Object(false)) return(false);
+				break;
+
+			case TEVENT_ALL_KEEPALIVE_BUILDINGS_DESTROYED:
+				if (house->Has_Keep_Alive_Object(true)) return(false);
+				break;
+
+			/*
 			**	Verify that no naval unit is left.
 			*/
 			case TEVENT_NAVAL_UNITS_DESTROYED:
@@ -806,6 +817,8 @@ NeedType Event_Needs(TEventType event)
 		case TEVENT_ABDUCTED_BY_HOUSE:
 		case TEVENT_ATTACKED_OR_DESTROYED_BY:
 		case TEVENT_DESTROYED_BY_HOUSE:
+		case TEVENT_ALL_KEEPALIVES_DESTROYED:
+		case TEVENT_ALL_KEEPALIVE_BUILDINGS_DESTROYED:
 			return(NEED_HOUSE);
 
 		case TEVENT_SUPER_ACTIVATED:
@@ -1027,6 +1040,8 @@ AttachType Attaches_To(TEventType event)
 		case TEVENT_CREDITS:
 		case TEVENT_CREDITS_BELOW:
 		case TEVENT_THIEVED:
+		case TEVENT_ALL_KEEPALIVES_DESTROYED:
+		case TEVENT_ALL_KEEPALIVE_BUILDINGS_DESTROYED:
 		case TEVENT_ANY:
 			attach = AttachType(attach | ATTACH_HOUSE);
 			break;
@@ -1258,8 +1273,6 @@ bool Event_Is_Supported(TEventType event)
 		case TEVENT_REVERSE_ENGINEERED:
 		case TEVENT_REVERSE_ENGINEERS_ANYTHING:
 		case TEVENT_REVERSE_ENGINEERS_TYPE:
-		case TEVENT_ALL_KEEPALIVES_DESTROYED:
-		case TEVENT_ALL_KEEPALIVE_BUILDINGS_DESTROYED:
 			return(false);
 
 		default:

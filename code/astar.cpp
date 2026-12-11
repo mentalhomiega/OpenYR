@@ -564,7 +564,9 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 					RegularBridgeVisited[node_index] = UniqueID;
 					RegularBridgeMovementCosts[node_index] = new_node.MovementCost;
 				}
-				if (subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
+				// gamemd reads the entry past the corridor, which holds an earlier search's value.
+				bool const next_is_known = !IsWorker || HierNodeIndex + 1 < HierSubzonePathCount[SUBZONE_FINE];
+				if (next_is_known && subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
 					HierNodeIndex++;
 					HierLastNodeCell = neighbor_cell->CellID;
 				}
@@ -761,6 +763,7 @@ AStarClass::AStarClass(void) :
 	PredictedPath(MAP_CELL_TOTAL + 1, 0),
 	PredictedPathCount(0),
 	IsQuiet(false),
+	IsWorker(false),
 	FailCache(new PathFailCache(MAP_CELL_TOTAL)),
 	Recorder(NULL),
 	IsFailCacheEnabled(true),
@@ -2506,19 +2509,32 @@ static bool Path_Cell_Is_Occupied(CellClass const * cell)
 }
 
 
+// Does a wall or crate overlay stand in the cell? Path_Cell_Is_Occupied does not see overlays.
+static bool Path_Cell_Has_Wall_Or_Crate(CellClass const * cell)
+{
+	if (cell->Overlay == OVERLAY_NONE) {
+		return(false);
+	}
+	OverlayTypeClass const * overlay = OverlayTypes[cell->Overlay];
+	return(overlay->IsWall || overlay->IsCrate);
+}
+
+
+// Can the verdict on the cell change without a terrain change? Walls and crates come and go with
+// objects, so the cell's verdict has to be read again each time.
+static bool Path_Cell_Is_Dynamic(CellClass const * cell)
+{
+	return(Path_Cell_Has_Wall_Or_Crate(cell) || Path_Cell_Is_Occupied(cell));
+}
+
+
 // What a search reads of a cell, split as pathfail.h describes. `speed` is the mover's speed type.
 static PathCellState Read_Path_Cell_State(CellClass const * cell, int speed)
 {
 	PathCellState state;
-	uint64_t special = 0;
-	if (cell->Overlay != OVERLAY_NONE) {
-		OverlayTypeClass const * overlay = OverlayTypes[cell->Overlay];
-		if (overlay->IsWall || overlay->IsCrate) {
-			special = (uint64_t)((cell->Overlay + 1) & 0xFFFF);
-		}
-	}
+	uint64_t special = Path_Cell_Has_Wall_Or_Crate(cell) ? (uint64_t)((cell->Overlay + 1) & 0xFFFF) : 0;
 
-	state.Dirty = special != 0 || Path_Cell_Is_Occupied(cell);
+	state.Dirty = Path_Cell_Is_Dynamic(cell);
 	state.Adjacent = cell->AdjacentObjectCount != 0;
 
 	uint64_t sig = 0;
@@ -2801,7 +2817,7 @@ bool AStarClass::Replay_Fail_Block(PathFailBlock const & block, FootClass * foot
 	if (neighbor == NULL || from == NULL) {
 		return(false);
 	}
-	if (!block.Dynamic && !Path_Cell_Is_Occupied(neighbor)) {
+	if (!block.Dynamic && !Path_Cell_Is_Dynamic(neighbor)) {
 		return(true);
 	}
 	return(foot->Can_Enter_Cell(neighbor, (FacingType)block.Face, block.Height, from, UseLocomotorEnterCheck) >= MOVE_NO);
@@ -2925,7 +2941,7 @@ bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootCl
 				block.From = node.Slot;
 				block.Height = (short)node.Height;
 				block.Face = (signed char)face;
-				block.Dynamic = Path_Cell_Is_Occupied(neighbor) ? 1 : 0;
+				block.Dynamic = Path_Cell_Is_Dynamic(neighbor) ? 1 : 0;
 				blocks.push_back(block);
 			}
 		}

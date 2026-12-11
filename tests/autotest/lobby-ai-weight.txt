@@ -1,0 +1,20 @@
+; Needs the lobby AI weight test mod (tests/autotest/lobby-ai-weight): Confederation has RandomSelectionWeight 1000 and AIRandomSelectionWeight 0,
+; Russians 1 and 1. The computer player picks the selector Any Soviet, so it must land on Russians, as the game's own pick for a computer does;
+; with the person's weights it would be Confederation. The houses line names each player's country.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/lobby-ai-weight.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods src-agent54/tests/autotest/lobby-ai-weight -Filter "AUTOTEST|Lobby|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui shot lobby-selectors-open
+ui set side0 11
+ui set side1 12
+ui wait 800
+ui shot lobby-selectors-chosen
+ui click ok
+ui wait 1000
+10 houses
+20 quit

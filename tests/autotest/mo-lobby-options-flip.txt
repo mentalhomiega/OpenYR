@@ -1,0 +1,56 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. Opens the skirmish lobby with Mental Omega's declared options, flips every check box and moves every
+; drop-down off its default, starts the match and logs what each option did. Control: mo-lobby-options-default.txt (nothing changed).
+; Expected: "AUTOTEST matchoptions credits 40000 units 20 techlevel 7 speed 3 ... shortgame 0 redeploy 0 buildoffally 0 alliesallowed 0" (the drop-downs and the
+; switches that write launch keys reached the match); each house starts with one construction yard and no MCV (ConYard Start) and the player has 40000 credits;
+; the computer house has far more (MultiplayerAICM, which Mental AI Boost raises); "[LoadScreen] The map shows no start positions." (No Spawn Previews);
+; "AUTOTEST radar frame 0 is now on" (Permanent Radar); CAOILD armor concreted (Immune Oil Derricks); AMCV strength 3000 and price 2000 (Limited MCV);
+; canbuild GAWEAT and GAYARD at level 11 (Superweapons None, No Naval Combat); the Applied lines for each option's overlay.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/mo-lobby-options-flip.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods MentalOmega -Filter "AUTOTEST|Lobby|Spawner|LoadScreen|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1500
+ui shot mo-options-open
+ui set lobby-mode 0
+ui wait 800
+ui click lobby-optionchk-short-game
+ui click lobby-optionchk-no-garrisons
+ui click lobby-optionchk-redepl-m-c-v
+ui click lobby-optionchk-build-off-ally
+ui click lobby-optionchk-crates
+ui click lobby-optionchk-naval-combat
+ui click lobby-optionchk-ingame-allying
+ui click lobby-optionchk-stolen-tech
+ui click lobby-optionchk-mental-a-i
+ui click lobby-optionchk-limited-m-c-v
+ui click lobby-optionchk-immune-derricks
+ui click lobby-optionchk-free-radar
+ui click lobby-optionchk-no-spawn-previews
+ui click lobby-optionchk-con-yard-start
+ui set lobby-optioncmb-unit-count 3
+ui set lobby-optioncmb-skirmish-game-speed-cap 3
+ui set lobby-optioncmb-credits 1
+ui set lobby-optioncmb-tech-level 3
+ui set lobby-optioncmb-ore-growth 3
+ui set lobby-optioncmb-tech-defense 2
+ui set lobby-optioncmb-superweapons 2
+ui wait 800
+ui shot mo-options-flipped
+ui click ok
+ui wait 1000
+5 census units
+10 houses
+10 matchoptions
+10 weaponinfo CAOILD
+10 weaponinfo AMCV
+10 price AMCV
+10 price GACNST
+10 canbuild GAWEAT
+10 canbuild GAYARD
+10 canbuild GACSPH
+10 garrisons
+10 census ore
+30 quit

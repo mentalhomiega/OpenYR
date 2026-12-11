@@ -1,0 +1,6 @@
+; Side A for scripts/run_netsync.ps1 on XMP29U2.MAP with ParallelPaths=yes. The two copies search paths on different
+; thread counts, 1 on side A and 8 on side B, so each copy's pathfinders serve the requests in a different order.
+; Every path search must give the same result on both copies, so the frame check values must match.
+; Expected: RESULT: IN SYNC. Before the fix a search that read the entry past its corridor could differ between copies.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent53 -AI 4 -Seconds 240 -ParallelPaths -PathThreadsA 1 -PathThreadsB 8 -ScriptA src-agent53/tests/netsync/parallel-paths-threads-side-a.txt
+1 log netsync side A: parallel paths on 1 thread against 8

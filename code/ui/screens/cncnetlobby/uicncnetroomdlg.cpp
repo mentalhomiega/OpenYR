@@ -354,6 +354,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		virtual void Select_Game(int) override {}
 		virtual void Say(char const * text) override;
 		virtual void Set_Side(int index) override;
+		virtual int Resolve_Side(UINetLobbyState & state, int row) override { return(UI_Net_Resolve_Side(state, row)); }
 		virtual void Set_Color(int index, unsigned int) override;
 		virtual void Set_Team(int index) override;
 		virtual void Set_Start(int index) override;
@@ -728,6 +729,7 @@ void CnCNetRoomServiceClass::Fill_Sides(UINetLobbyState & state, CnCNetRoomPlaye
 		state.Side = static_cast<int>(state.Sides.size());
 	}
 	state.Sides.push_back(watch);
+	UI_Net_Add_Selectors(state);
 }
 
 

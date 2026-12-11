@@ -53,6 +53,7 @@
 
 
 extern int WestwoodOnline_PortNumber;
+extern bool Debug_MultipleInstances;
 
 /***********************************************************************************************
  * UDPInterfaceClass::UDPInterfaceClass -- Class constructor.                                  *
@@ -328,10 +329,28 @@ bool UDPInterfaceClass::Open_Socket(void)
 	/*
 	**	Create our UDP socket and bind it to our UDP port number
 	*/
-	unsigned short const port = LocalPortSet ? LocalPort : (unsigned short) WestwoodOnline_PortNumber;
+	unsigned short port = LocalPortSet ? LocalPort : (unsigned short) WestwoodOnline_PortNumber;
+	unsigned short const wanted_port = port;
 
-	if (!Socket->Open(port, LocalAddress)) {
+	// Copies started with -MULTIINSTANCE (every autotest, every regress slot) can run side by side, so a copy whose
+	// port another copy holds takes the next free one instead of leaving its LAN screen without a socket. Copies
+	// that share a port are not meant to see each other's games.
+	int const tries = (Debug_MultipleInstances && port != 0) ? 64 : 1;
+	bool opened = false;
+	for (int attempt = 0; attempt < tries && !opened; attempt++) {
+		opened = Socket->Open(static_cast<unsigned short>(wanted_port + attempt), LocalAddress);
+		port = static_cast<unsigned short>(wanted_port + attempt);
+	}
+	if (!opened) {
 		return(false);
+	}
+	if (port != wanted_port) {
+		DebugString("UDP port %d was busy; using %d\n", wanted_port, port);
+		// Broadcasts must reach the copy's own port, so a destination that matched the busy port follows.
+		unsigned short const destination = DestinationPortSet ? DestinationPort : static_cast<unsigned short>(WestwoodOnline_PortNumber);
+		if (destination == wanted_port) {
+			Set_Destination_Port(port);
+		}
 	}
 
 	// Winsock refuses a broadcast on a socket that never asked for one.

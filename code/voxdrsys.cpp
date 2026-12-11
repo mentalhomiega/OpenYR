@@ -443,8 +443,10 @@ void VoxelDrawSystem::Clear_Buffer(void)
 void VoxelDrawSystem::Fill_Mask(Rect const & bounds, unsigned char value)
 {
 	Emissive_Bind_Fixed(&VoxelSurface, VoxelMaskBuffer, VOXEL_BITMAP_WIDTH, VOXEL_BITMAP_HEIGHT);
-	for (int y = bounds.Y; y < bounds.Y + bounds.Height; y++) {
-		std::memset(VoxelMaskBuffer + y * VOXEL_BITMAP_WIDTH + bounds.X, value, bounds.Width);
+	int x = bounds.X, y = bounds.Y, width = bounds.Width, height = bounds.Height;
+	Clip_To_Buffer(x, y, width, height);
+	for (int row = y; row < y + height; row++) {
+		std::memset(VoxelMaskBuffer + row * VOXEL_BITMAP_WIDTH + x, value, width);
 	}
 }
 

@@ -1251,6 +1251,7 @@ void Clear_Scenario(void)
 	Stop_All_Sound_Effects();
 	Reset_Speech();
 	Sync_Recorder_Disarm();
+	AutoTest_Scenario_Cleared();
 
 	int index;
 
@@ -2474,7 +2475,13 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	if (!Map.Read_INI(ini)) {
 		return(ScenarioState::TerrainDamaged);
 	}
-	LoadScreen.Show_Start_Positions();
+	// A mod lobby's "No Spawn Previews" option empties the [Header] entries that place the starts, which removes them from the
+	// merged map; the load screen then shows no start marks.
+	bool const show_starts = Session.Options.LobbyChoice.empty() || !ini.Is_Present("Header") || ini.Is_Present("Header", "NumberStartingPoints");
+	if (!show_starts) {
+		DebugString("[LoadScreen] The map shows no start positions.\n");
+	}
+	LoadScreen.Show_Start_Positions(show_starts);
 	Call_Back();
 
 	/*
@@ -2764,6 +2771,46 @@ static void Ally_Players_By_Kind(bool humans, bool computers)
 }
 
 
+/// <summary>
+/// Puts the computer players a co-op map seats as the people's allies on the people's team, with each other, and, when the
+/// mod keeps the enemies together, the other computer players on one team.
+/// </summary>
+static void Ally_Computer_Seats(LobbyLayoutType const & layout)
+{
+	if (layout.Allies.empty()) {
+		return;
+	}
+	std::vector<HouseClass *> allies;
+	std::vector<HouseClass *> enemies;
+	for (int seat = 0; seat < Session.Computers.Count(); seat++) {
+		NodeNameType const * node = Session.Computers[seat];
+		if (node->Player.IsObserver || node->Player.ID < 0 || node->Player.ID >= Houses.Count()) {
+			continue;
+		}
+		(seat < (int)layout.Allies.size() ? allies : enemies).push_back(Houses[node->Player.ID]);
+	}
+	auto const join = [](HouseClass * first, HouseClass * second) {
+		first->Make_Ally(second);
+		second->Make_Ally(first);
+	};
+	for (std::size_t first = 0; first < allies.size(); first++) {
+		for (int person = 0; person < Houses.Count(); person++) {
+			if (Houses[person]->Is_Human_Player() && !Houses[person]->IsObserver) {
+				join(allies[first], Houses[person]);
+			}
+		}
+		for (std::size_t second = first + 1; second < allies.size(); second++) {
+			join(allies[first], allies[second]);
+		}
+	}
+	for (std::size_t first = 0; layout.EnemiesAllied && first < enemies.size(); first++) {
+		for (std::size_t second = first + 1; second < enemies.size(); second++) {
+			join(enemies[first], enemies[second]);
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * Assign_Houses -- Assigns multiplayer houses to various players                              *
  *                                                                                             *
@@ -3004,7 +3051,8 @@ void Assign_Houses(void)
 	// the mod says each plays alone.
 	LobbyLayoutType const layout = Mod_Lobby_Session_Layout();
 	if (layout.Coop) {
-		Ally_Players_By_Kind(true, layout.EnemiesAllied);
+		Ally_Players_By_Kind(true, layout.EnemiesAllied && layout.Allies.empty());
+		Ally_Computer_Seats(layout);
 		Scen->TeamsPresent = true;
 	}
 
@@ -3280,6 +3328,33 @@ static void Assign_Start_Positions(bool official)
 }
 
 
+/// <summary>
+/// Places a finished building on the open ground nearest a multiplayer start, laid out as the base unit would deploy
+/// from that cell. Ares' StartInMultiplayer.WithConst starts a country with its construction yard this way.
+/// </summary>
+/// <returns>BuildingClass *; The building, or NULL when no cell would take it.</returns>
+static BuildingClass * Place_Start_Building(HouseClass * house, BuildingTypeClass const * type, Cell const & start)
+{
+	constexpr int MAX_START_BUILDING_RADIUS = 8;
+
+	Cell const origin = type->Vehicle_On_Corner() ? start : Adjacent_Cell(start, FACING_NW);
+	for (int radius = 0; radius <= MAX_START_BUILDING_RADIUS; radius++) {
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x++) {
+				if (std::max(std::abs(x), std::abs(y)) != radius) continue;
+
+				Cell const cell(origin.X + x, origin.Y + y);
+				BuildingClass * building = NULL;
+				if (Map.In_Radar(cell) && type->Legal_Placement(cell, NULL) && house->Place_Scenario_Building(type, cell, &building)) {
+					return(building);
+				}
+			}
+		}
+	}
+	return(NULL);
+}
+
+
 /***********************************************************************************************
  * Create_Units -- Creates infantry & units, for non-base multiplayer                          *
  *                                                                                             *
@@ -3433,7 +3508,23 @@ static void Create_Units(bool official)
 			bool const every_unit = MPMode_Spawns_All_Base_Units();
 			int const wanted = every_unit ? Rule->BaseUnit.Count() : 1;
 			bool flagged = false;
-			for (int which = 0; which < wanted; which++) {
+
+			// StartInMultiplayer.WithConst: the first construction yard the country may build stands in place of its base unit.
+			// Capture-the-flag keeps the base unit, since the flag needs a unit to carry it.
+			BuildingTypeClass const * const start_yard = hptr->Class->IsStartWithConst && !every_unit && !Scen->Special.IsCaptureTheFlag ? hptr->Get_First_Acted(Rule->BuildConst) : NULL;
+			BuildingClass * const start_building = start_yard != NULL ? Place_Start_Building(hptr, start_yard, centroid) : NULL;
+			bool const yard_placed = start_building != NULL;
+			if (yard_placed) {
+				// The yard stands finished, so the computer starts its base as it would when its MCV deploys.
+				if (!hptr->Is_Player_Control()) {
+					start_building->IsToRebuild = true;
+					start_building->IsToRepair = true;
+				}
+				hptr->Start_Computer_Base(*start_building);
+				hptr->FlagHome = CELL_NONE;
+				hptr->FlagLocation = NULL;
+			}
+			for (int which = 0; which < wanted && !yard_placed; which++) {
 				UnitTypeClass const * baseunit = every_unit ? Rule->BaseUnit[which] : hptr->Get_Preferred(Rule->BaseUnit);
 				TechnoClass * obj = baseunit != NULL ? new UnitClass(baseunit, hptr) : NULL;
 				if (obj != NULL && !obj->Unlimbo(Coord(centroid))) {

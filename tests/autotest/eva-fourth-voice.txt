@@ -1,0 +1,10 @@
+; An announcer voice declared in the mod's EVAMD.INI [EVATypes] stays declared when the Red Alert 2 EVA.INI is read
+; after it. Expected: "evatypes Allied,Russian,Yuri,Foehn", "evavoice 3: set", then "evatypes ... side 3 name Foehn" and
+; an evaline EVA_TestFoehn with sample ceva016. An index past the list is "refused".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/eva-fourth-voice.txt -Mods src-agent56/tests/autotest/eva-fourth-voice -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST|Exception"
+10 evatypes
+20 evavoice 3
+30 evatypes
+40 evalines
+50 evavoice 4
+60 quit

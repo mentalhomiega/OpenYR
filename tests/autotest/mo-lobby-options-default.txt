@@ -1,0 +1,31 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. Control for mo-lobby-options-flip.txt: opens the skirmish lobby with Mental Omega's declared options, changes nothing and starts
+; the match. Expected: "AUTOTEST matchoptions credits 10000 units 0 techlevel 10 speed 1 ... shortgame 1 redeploy 1 buildoffally 1 alliesallowed 1", an MCV for each house and no
+; building, CAOILD armor concrete, AMCV strength 2000 and price 3000, GAWEAT at level 10, and the Applied lines for Standard, Allies Allowed, Stolen Tech, OreStandard, TDAll and SWAll only.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/mo-lobby-options-default.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods MentalOmega -Filter "AUTOTEST|Lobby|Spawner|LoadScreen|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1500
+ui shot mo-options-default
+ui set lobby-mode 0
+ui wait 800
+ui wait 800
+ui shot mo-options-default2
+ui click ok
+ui wait 1000
+5 census units
+10 houses
+10 matchoptions
+10 weaponinfo CAOILD
+10 weaponinfo AMCV
+10 price AMCV
+10 price GACNST
+10 canbuild GAWEAT
+10 canbuild GAYARD
+10 canbuild GACSPH
+10 garrisons
+10 census ore
+30 quit

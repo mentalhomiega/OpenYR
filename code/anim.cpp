@@ -1226,7 +1226,7 @@ void AnimClass::AI(void)
 						if (bullet != NULL) {
 							bullet->Weapon = Class->Weapon;
 							bullet->CreditedHouse = owner;
-							bullet->Detonate(Center_Coord());
+							bullet->Detonate_Placed(Center_Coord());
 							delete bullet;
 						}
 					} else {

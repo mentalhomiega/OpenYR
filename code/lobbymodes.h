@@ -149,13 +149,15 @@ struct LobbyEnemyType
 
 
 // What a co-op or challenge map fixes about the seats: IsCoopMission, DisallowedPlayerSides, DisallowedPlayerColors and
-// the EnemyHouse<n> entries.
+// the EnemyHouse<n> and AllyHouse<n> entries.
 struct LobbyCoopMapType
 {
 	bool Is = false;
 	std::vector<int> DisallowedSides;
 	std::vector<int> DisallowedColors;
 	std::vector<LobbyEnemyType> Enemies;
+	// Computer seats on the people's team.
+	std::vector<LobbyEnemyType> Allies;
 };
 
 
@@ -165,6 +167,8 @@ struct LobbyLayoutType
 	// The map is a co-op or challenge map in this mode: the people share a team and the computer seats are the map's.
 	bool Coop = false;
 	std::vector<LobbyEnemyType> Enemies;
+	// Computer seats on the people's team.
+	std::vector<LobbyEnemyType> Allies;
 	std::vector<int> DisallowedSides;
 	std::vector<int> DisallowedColors;
 	// The computer seats' handicap, or -1 for the lobby's own difficulty.
@@ -176,6 +180,9 @@ struct LobbyLayoutType
 	bool RandomStarts = false;
 	bool HumansOnly = false;
 
+	// Every computer seat the map fixes, the people's allies first.
+	std::vector<LobbyEnemyType> Computers(void) const;
+
 	// A country or colour a person may take. A random country (-1) is allowed only when none is barred.
 	bool Side_Allowed(int side) const;
 	bool Color_Allowed(int color) const;
@@ -183,6 +190,28 @@ struct LobbyLayoutType
 	bool Start_Reserved(int start) const;
 	// A line for a log: the seats and what is barred.
 	std::string Describe(void) const;
+};
+
+
+// A name in the country list that stands for one of several countries picked at random, such as Mental Omega's "Any
+// Soviets": the options file's [RandomSelectors] entry, whose value lists the countries by their place in the lobby's
+// country list, counted from 0 and not counting Random.
+struct LobbySelectorType
+{
+	std::string Name;
+	std::vector<int> Sides;
+};
+
+
+// One colour of the options file's [MPColors]: the name the lobby shows, the swatch it draws and the colour's place in the
+// game's own list, as the CnCNet client reads it (`Name=red,green,blue,index`).
+struct LobbyColorType
+{
+	std::string Name;
+	unsigned char Red = 0;
+	unsigned char Green = 0;
+	unsigned char Blue = 0;
+	int Index = 0;
 };
 
 
@@ -313,6 +342,8 @@ class LobbyDeclarationsClass
 		std::vector<LobbyOptionType> Options;
 		std::vector<LobbyMapType> Maps;
 		std::vector<LobbyKeyValueType> ForcedLaunch;
+		std::vector<LobbySelectorType> Selectors;
+		std::vector<LobbyColorType> Colors;
 		std::vector<std::string> CustomMapModes;
 		// Whether a co-op map's computer seats are allies of each other, from the mod's [Lobby] CoopEnemiesAllied.
 		bool CoopEnemiesAllied = true;

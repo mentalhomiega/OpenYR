@@ -11,7 +11,7 @@ written for us. A game in which no mod declares any keeps both lobbies exactly a
 | File | What we read |
 | --- | --- |
 | `Maps=`, the map list (`MentalOmegaMaps.ini`) | `[GameModes]`: the mode names, in order. One section per mode: `UIName`, `MapCodeIniName` (or `MapCodeININame`), `ForcedOptions`, `ForcedSpawnIniOptions`, `MultiplayerOnly`, `HumanPlayersOnly`. `[MultiMaps]` and one section per map: `Description`, `GameModes`, `ForcedOptions`, `ForcedSpawnIniOptions`, `Credits`, `UnitCount`, `Bases`. |
-| `Options=`, the game options (`GameOptions.ini`) | `[SkirmishLobby]` (the skirmish lobby) or `[MultiplayerGameLobby]` (the CnCNet room) `CheckBoxes` and `DropDowns`, one section per control, and `[ForcedSpawnIniOptions]`. A check box: `Text`, `ToolTip`, `Checked`, `SpawnIniOption`, `CustomIniPath`, `Reversed`, `EnabledSpawnIniValue`, `DisabledSpawnIniValue`, `Visible`. A drop-down: `OptionName`, `ToolTip`, `Items`, `ItemLabels`, `DefaultIndex`, `DataWriteMode`, `SpawnIniOption`, `Visible`. |
+| `Options=`, the game options (`GameOptions.ini`) | `[SkirmishLobby]` (the skirmish lobby) or `[MultiplayerGameLobby]` (the CnCNet room) `CheckBoxes` and `DropDowns`, one section per control, `[ForcedSpawnIniOptions]`, `[RandomSelectors]` and `[MPColors]`. A check box: `Text`, `ToolTip`, `Checked`, `SpawnIniOption`, `CustomIniPath`, `Reversed`, `EnabledSpawnIniValue`, `DisabledSpawnIniValue`, `Visible`. A drop-down: `OptionName`, `ToolTip`, `Items`, `ItemLabels`, `DefaultIndex`, `DataWriteMode`, `SpawnIniOption`, `Visible`. |
 
 Every path in the files, such as `INI\Game Options\Stolen Tech.ini`, is taken from the mod's folder.
 `scripts/setup_mo_mod.ps1` copies Mental Omega's files into the mod folder in their own folders and writes the
@@ -45,7 +45,7 @@ We follow the open-source CnCNet client (xna-cncnet-client): `GameMode.cs`, `Gam
   merges one more file. Its `ReplaceMap<Section>` sections (`Aircraft`, `Infantry`, `Units`, `Structures`, `Terrain`)
   swap the type of the map's objects of a type, or remove them when the value is empty.
 
-The client writes the merged map as `spawnmap.ini`. We merge into the scenario as the game reads it, before anything
+Mental Omega's No Spawn Previews option empties the `[Header]` entries that place the starts, which removes them from the merged map; the loading screen then marks no start positions (the log has `[LoadScreen] The map shows no start positions.`). The client writes the merged map as `spawnmap.ini`. We merge into the scenario as the game reads it, before anything
 in it is read, so the overlays' rules sections reach the rules as a map's own sections do.
 
 The launch keys set the match options the way a launch file does: the menu's own switches and sliders are not used,
@@ -65,7 +65,7 @@ restart applies the same overlays. The choice is part of the session identity on
 The lobby lists the declared modes in place of its sliders, apart from `MultiplayerOnly` modes, and the options as
 rows of the declared settings pattern (`code/ui/uisettingrows.*`, `ui/setting-rows.rml`) in place of its switches.
 A drop-down is the `CHOICE` row kind. A forced row is greyed and says "Set by <mode>" or "Set by the map" next to it,
-and its tip says the same. The map picker lists the maps the mode offers: those whose `GameModes` name it, and the maps
+and its tip says the same. A `[RandomSelectors]` entry (`Any Soviets=3,4,5`) adds a name to each row's country list after Random that stands for the listed countries, counted from 0 in the list's order. A match picks one of them for the row when it starts, away from the game's random numbers, and the lobby remembers the name. The room and the LAN lobby list the same selectors after the countries (after Spectator in the room). Choosing one there settles on one of its countries at once, away from the game's random numbers, so the other players see that country; the box keeps showing the selector while that country is the player's own. The map picker lists the maps the mode offers: those whose `GameModes` name it, and the maps
 the list does not name when the mode is in `CustomMapModes`. Choosing a mode the shown map is not in moves the lobby
 to the first map on hand that the mode offers.
 
@@ -152,6 +152,7 @@ does. We read these keys of the map's section:
 
 | Key | What it fixes |
 | --- | --- |
+| `AllyHouse0`, `AllyHouse1`, ... | The same, for computer players on the people's team. They come before the enemy seats in the lobby rows and in the seat list, and their starts are reserved too. |
 | `EnemyHouse0`, `EnemyHouse1`, ... | One computer seat each, `country,color,start`: the country and color as the client numbers them (the same numbers the launch file uses), and the map's start waypoint counted from 0. The list ends at the first number the map lacks. |
 | `DisallowedPlayerSides` | The countries a person may not take. Random is barred with them, since it could land on one. |
 | `DisallowedPlayerColors` | The colors a person may not take. The free color picker is off on such a map. |
@@ -179,9 +180,24 @@ nothing from that key, so we do not either, and those modes leave the AI slider 
 
 The built-in CnCNet room does not arrange co-op seats yet.
 
+## Player colors
+
+`[MPColors]` in the options file lists the colors the lobbies offer, one `Name=red,green,blue,index` line each. A mod that lists
+eight to sixteen of them replaces the lobbies' color list: the names and swatches are the file's, and the number of colors is the
+file's too. A color the mod's UI file gives a scheme (`SlotN.ColorScheme`) is drawn in that scheme. Any other is drawn in the
+rules' color scheme nearest its swatch, comparing only the first colors of the rules' `[Colors]`, one more than the mod lists, since
+the rules put the multiplayer colors first. `lobbycolors` in an autotest script writes each color's name, swatch and scheme. A mod
+with fewer than eight colors keeps the stock list.
+
+## Player limits
+
+`EnforceMaxPlayers` has nothing left to enforce: the skirmish lobby, the LAN lobby and the room already refuse a game with more
+people and computer players than the map has starts, whatever the key says. A LAN host may start with computer players and no other
+person; with no computer players either, the lobby says "Only one player?".
+
 ## Not done yet
 
-- `MinPlayersOverride` and `EnforceMaxPlayers`, which limit how many people a room takes.
+- `MinPlayersOverride`, which sets how many people a room needs.
 - The built-in CnCNet room's co-op seats.
 - Randomized map code (`RandomizedMapCodeIniNames`), `MultiplayerGlobalCode.ini`, the difficulty drop-down's overlays,
   and options that disable sides (`DisallowedSideIndices`).

@@ -83,7 +83,7 @@ bool Lan_Lobby_Settle_Seats(void)
 	if (!layout.Coop) {
 		return(false);
 	}
-	Session.Options.AIPlayers = (int)layout.Enemies.size();
+	Session.Options.AIPlayers = (int)layout.Computers().size();
 	if (layout.Difficulty >= 0) {
 		Session.Options.AIDifficulty = (DiffType)Opposite_Difficulty(layout.Difficulty);
 	}
@@ -197,7 +197,7 @@ void Seat_Layout_Computers(LobbyLayoutType const & layout)
 	if (!layout.Coop) {
 		return;
 	}
-	for (LobbyEnemyType const & enemy : layout.Enemies) {
+	for (LobbyEnemyType const & enemy : layout.Computers()) {
 		NodeNameType * node = new NodeNameType;
 		node->Player.House = enemy.Side;
 		node->Player.Color = enemy.Color;
@@ -206,8 +206,8 @@ void Seat_Layout_Computers(LobbyLayoutType const & layout)
 		std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_Difficulty_Name(Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL)));
 		Session.Computers.Add(node);
 	}
-	Session.Options.AIPlayers = (int)layout.Enemies.size();
-	DebugString("[Lobby] Co-op layout: %d computer players seated from the map.\n", (int)layout.Enemies.size());
+	Session.Options.AIPlayers = (int)layout.Computers().size();
+	DebugString("[Lobby] Co-op layout: %d computer players seated from the map.\n", (int)layout.Computers().size());
 }
 
 }

@@ -21,6 +21,11 @@
 // each name dropped and empty entries passed over.
 std::vector<std::string> Parse_Mod_List(char const * list);
 
+// The folder inside a Mods folder where the launcher stages a mod download while it installs. It is not a
+// mod: the mod lists skip it.
+inline constexpr char const * const ModStagingFolder = "openyr-download.tmp";
+bool Is_Mod_Staging_Folder(std::string const & name);
+
 // The value Mods= holds for a list. An INI file cannot hold an empty value, so a list naming no
 // mod is a lone comma, which still overrides a deployment's list.
 std::string Mod_List_Setting(std::string const & list);

@@ -181,6 +181,7 @@ class CnCNetRoomClass
 		std::vector<CnCNetRoomSendType> Take_Outgoing(void);
 
 		static std::string Encode_Map(std::map<std::string, std::string> const & values);
+		static std::string Options_Digest(std::map<std::string, std::string> const & options);
 		static std::map<std::string, std::string> Decode_Map(std::string_view text);
 		static std::string Encode_Players(std::vector<CnCNetRoomPlayerType> const & players);
 		static std::vector<CnCNetRoomPlayerType> Decode_Players(std::string_view text);

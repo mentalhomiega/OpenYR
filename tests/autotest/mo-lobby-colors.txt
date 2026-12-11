@@ -1,0 +1,6 @@
+; Needs Mental Omega (game\Mods\MentalOmega). The lobbies list the 13 colors the mod's [MPColors] names, with their swatches, and a
+; player who picks one is drawn in the matching rules color: the log has "AUTOTEST   lobbycolors count 13" and one "lobbycolor" line
+; each, for example "lobbycolor 2 name Aqua swatch 0,255,255 scheme 7 LightBlue" and "lobbycolor 4 name Purple ... Purple".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/mo-lobby-colors.txt -Mods MentalOmega -Seconds 90 -Filter "lobbycolor|Exception"
+10 lobbycolors
+20 quit

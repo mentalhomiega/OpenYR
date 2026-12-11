@@ -502,6 +502,7 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 		shot.FramesLeft = deferment;
 		shot.CellX = cell.X;
 		shot.CellY = cell.Y;
+		shot.SkyDrop = IsOneTime && IsPresent;
 		Pending.push_back(shot);
 		if (player) {
 			Map.IsTargettingMode = SUPER_NONE;
@@ -561,11 +562,14 @@ void SuperClass::Update_Deferred(void)
 			continue;
 		}
 		Cell const cell(shot.CellX, shot.CellY);
+		bool const sky_drop = shot.SkyDrop;
 		Pending.erase(Pending.begin() + index);
 		if (House != NULL && Class != NULL) {
 			bool const was_ready = IsReady;
 			IsReady = true;
+			IsDeferredSkyDrop = sky_drop;
 			Place(cell, false);
+			IsDeferredSkyDrop = false;
 			IsReady = was_ready;
 		}
 	}
@@ -577,6 +581,7 @@ void SuperClass::PendingShot::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FramesLeft);
 	stream.Serialize(CellX);
 	stream.Serialize(CellY);
+	stream.Serialize(SkyDrop);
 }
 
 
@@ -589,6 +594,16 @@ bool SuperClass::ChargeDrainsExist = false;
 bool SuperClass::Is_Drain_Active(void) const
 {
 	return(Class->UseChargeDrain && ChargeDrainState == FIRESTORM_ON);
+}
+
+
+/// <summary>
+/// Is a charge-drain weapon draining or recharging after a drain? It cannot be fired then: a shot while it drains switches it
+/// off, and its ready flag stays set while it recharges.
+/// </summary>
+bool SuperClass::Is_Drain_Busy(void) const
+{
+	return(Class->UseChargeDrain && ChargeDrainState != READY);
 }
 
 
@@ -892,9 +907,10 @@ void SuperClass::EM_Pulse_Launch(Cell const & cell) const
 
 /// <summary>
 /// Applies the computer's target requirements to a cell: SW.AIRequiresTarget and SW.AIRequiresHouse,
-/// then the target rules every shot meets.
+/// then the target rules every shot meets. SW.AIRequiresHouse is not applied to an empty cell when
+/// the targeting mode picks empty cells (picks_empty_cell).
 /// </summary>
-bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const & cell) const
+bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const & cell, bool picks_empty_cell) const
 {
 	if (!Map.In_Radar(cell)) {
 		return(false);
@@ -906,7 +922,9 @@ bool SuperWeaponTypeClass::Fits_AI_Target(HouseClass const * house, Cell const &
 			return(false);
 		}
 		if (Keys.AIRequiresHouse != 0xFFFFFFFFu) {
-			if (occupancy.Owner == NULL || !House_Passes(Keys.AIRequiresHouse, occupancy.Owner == house, house->Is_Ally(occupancy.Owner))) {
+			// An empty cell has no owner to test, so a mode that only picks empty cells would never fire under the filter.
+			if (!(picks_empty_cell && occupancy.Kind == Occupant::Nothing)
+					&& (occupancy.Owner == NULL || !House_Passes(Keys.AIRequiresHouse, occupancy.Owner == house, house->Is_Ally(occupancy.Owner)))) {
 				return(false);
 			}
 		}

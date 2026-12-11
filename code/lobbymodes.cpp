@@ -287,12 +287,16 @@ LobbyCoopMapType Coop_Of(LobbyIniClass const & ini, std::string const & path)
 	}
 	coop.DisallowedSides = Numbers_Of(ini.Get(path, "DisallowedPlayerSides"));
 	coop.DisallowedColors = Numbers_Of(ini.Get(path, "DisallowedPlayerColors"));
-	for (int index = 0; ini.Has(path, "EnemyHouse" + std::to_string(index)); index++) {
-		std::vector<int> const seat = Numbers_Of(ini.Get(path, "EnemyHouse" + std::to_string(index)));
-		if (seat.size() >= 3) {
-			coop.Enemies.push_back(LobbyEnemyType{seat[0], seat[1], seat[2]});
+	auto const read_seats = [&](std::string const & key, std::vector<LobbyEnemyType> & seats) {
+		for (int index = 0; ini.Has(path, key + std::to_string(index)); index++) {
+			std::vector<int> const seat = Numbers_Of(ini.Get(path, key + std::to_string(index)));
+			if (seat.size() >= 3) {
+				seats.push_back(LobbyEnemyType{seat[0], seat[1], seat[2]});
+			}
 		}
-	}
+	};
+	read_seats("EnemyHouse", coop.Enemies);
+	read_seats("AllyHouse", coop.Allies);
 	return(coop);
 }
 
@@ -533,6 +537,29 @@ bool LobbyDeclarationsClass::Read(LobbyIniClass const & maps, LobbyIniClass cons
 	}
 	ForcedLaunch = Keys_From(options, "ForcedSpawnIniOptions");
 
+	Selectors.clear();
+	LobbyIniClass::SectionType const * selectors = options.Find("RandomSelectors");
+	if (selectors != nullptr) {
+		for (LobbyIniClass::EntryType const & entry : selectors->Entries) {
+			LobbySelectorType selector{entry.Key, Numbers_Of(entry.Value)};
+			if (!selector.Name.empty() && !selector.Sides.empty()) {
+				Selectors.push_back(selector);
+			}
+		}
+	}
+
+	Colors.clear();
+	LobbyIniClass::SectionType const * colors = options.Find("MPColors");
+	if (colors != nullptr) {
+		for (LobbyIniClass::EntryType const & entry : colors->Entries) {
+			std::vector<int> const values = Numbers_Of(entry.Value);
+			if (!entry.Key.empty() && Is_Drawable(entry.Key) && values.size() >= 3) {
+				auto const byte = [](int value) { return static_cast<unsigned char>(std::clamp(value, 0, 255)); };
+				Colors.push_back({entry.Key, byte(values[0]), byte(values[1]), byte(values[2]), values.size() > 3 ? values[3] : (int)Colors.size()});
+			}
+		}
+	}
+
 	LobbyIniClass::SectionType const * list = maps.Find("MultiMaps");
 	if (list != nullptr) {
 		for (LobbyIniClass::EntryType const & entry : list->Entries) {
@@ -682,9 +709,18 @@ bool LobbyLayoutType::Color_Allowed(int color) const
 }
 
 
+std::vector<LobbyEnemyType> LobbyLayoutType::Computers(void) const
+{
+	std::vector<LobbyEnemyType> seats = Allies;
+	seats.insert(seats.end(), Enemies.begin(), Enemies.end());
+	return(seats);
+}
+
+
 bool LobbyLayoutType::Start_Reserved(int start) const
 {
-	return(std::any_of(Enemies.begin(), Enemies.end(), [start](LobbyEnemyType const & enemy) { return(enemy.Start == start); }));
+	std::vector<LobbyEnemyType> const seats = Computers();
+	return(std::any_of(seats.begin(), seats.end(), [start](LobbyEnemyType const & seat) { return(seat.Start == start); }));
 }
 
 
@@ -695,6 +731,9 @@ std::string LobbyLayoutType::Describe(void) const
 	text += NoTeams ? " noteams" : "";
 	text += RandomStarts ? " randomstarts" : "";
 	text += HumansOnly ? " humansonly" : "";
+	for (LobbyEnemyType const & ally : Allies) {
+		text += " ally " + std::to_string(ally.Side) + "/" + std::to_string(ally.Color) + "/" + std::to_string(ally.Start);
+	}
 	for (LobbyEnemyType const & enemy : Enemies) {
 		text += " enemy " + std::to_string(enemy.Side) + "/" + std::to_string(enemy.Color) + "/" + std::to_string(enemy.Start);
 	}
@@ -722,6 +761,7 @@ LobbyLayoutType LobbyDeclarationsClass::Layout(int mode, std::string_view file) 
 	LobbyCoopMapType const & coop = Maps[map].Coop;
 	layout.Coop = true;
 	layout.Enemies = coop.Enemies;
+	layout.Allies = coop.Allies;
 	layout.DisallowedSides = coop.DisallowedSides;
 	layout.DisallowedColors = coop.DisallowedColors;
 	layout.Difficulty = chosen.CoopDifficulty;

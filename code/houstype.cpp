@@ -127,6 +127,7 @@ HouseTypeClass::HouseTypeClass(char const * ininame) :
 	IsGivesBounty(true),
 	IsWallOwner(true),
 	IsSmartAI(false),
+	IsStartWithConst(false),
 	ParentCountry(HOUSE_NONE)
 {
 	Create_ID();
@@ -300,6 +301,7 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 		}
 		IsWallOwner = ini.Get_Bool(Name(), "WallOwner", IsWallOwner);
 		IsSmartAI = ini.Get_Bool(Name(), "SmartAI", IsSmartAI);
+		IsStartWithConst = ini.Get_Bool(Name(), "StartInMultiplayer.WithConst", IsStartWithConst);
 
 		SideType oldside = Side;
 		Side = ini.Get_Side(Name(), "Side", Side);
@@ -411,6 +413,7 @@ void HouseTypeClass::Inherit_Country(HouseTypeClass const & parent)
 	IsGivesBounty = parent.IsGivesBounty;
 	IsWallOwner = parent.IsWallOwner;
 	IsSmartAI = parent.IsSmartAI;
+	IsStartWithConst = parent.IsStartWithConst;
 	LoadScreenFile = parent.LoadScreenFile;
 	LoadScreenPalette = parent.LoadScreenPalette;
 	LoadScreenName = parent.LoadScreenName;

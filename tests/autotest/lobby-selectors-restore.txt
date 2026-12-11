@@ -1,0 +1,23 @@
+; Needs the lobby modes test mod. The person picks the random country selector "Only Russians" and plays a game, which settles on Russians and ends at once in a loss (continuelose).
+; When the lobby opens again it must still show the selector, not Russians: the "AUTOTEST lobby row 0" line of the second opening
+; names the selector's value (-2) as the side, like the first opening's own pick did after it was set.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/lobby-selectors-restore.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Mods src-agent54/tests/autotest/lobby-modes -Filter "AUTOTEST lobby row|game over|Exception"
+; Regress: a menu wait of 60 seconds is capped and runs while the game plays, so the frames played depend on speed
+0 continuelose
+0 skipscore
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui set side0 11
+ui wait 800
+ui click ok
+ui wait 60000
+60 log SKIRMISH_FIRST_GAME
+ui waitfor ok
+ui wait 1000
+ui click cancel
+ui wait 1500
+ui quit

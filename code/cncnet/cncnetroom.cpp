@@ -30,6 +30,8 @@ char const * const REQUEST = "OYRREQ";
 char const * const READY = "OYRREADY";
 char const * const REFUSE = "OYRREFUSE";
 char const * const START = "OYRSTART";
+// START carries this digest of the host's options so a guest holding stale ones refuses the start.
+char const * const OPTIONS_DIGEST_KEY = "OptDigest";
 
 
 // Commas separate the fields of a player row, so a name needs them escaped; an option value is cut at ';'
@@ -391,6 +393,16 @@ void CnCNetRoomClass::Guest_Start(IRCEventType const & event)
 		return;
 	}
 	std::map<std::string, std::string> info = Decode_Map(event.Text);
+	// A START without a digest comes from an older build and is taken as before.
+	auto const digest = info.find(OPTIONS_DIGEST_KEY);
+	if (digest != info.end()) {
+		bool const same = digest->second == Options_Digest(OptionList);
+		info.erase(digest);
+		if (!same) {
+			ProblemText = "The host started with room options this machine has not received, so it stayed in the room.";
+			return;
+		}
+	}
 	if (Config.Start_Refusal) {
 		std::string const reason = Config.Start_Refusal(info);
 		if (!reason.empty()) {
@@ -639,7 +651,8 @@ void CnCNetRoomClass::Remove_Player(std::string const & name, std::string const 
 bool CnCNetRoomClass::Can_Start(void) const
 {
 	// Somebody in the channel who has not said hello may be a stock client, which cannot play this match.
-	if (!IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM || PlayerList.size() < 2 || !Pending.empty()) {
+	// Options too long to send leave the guests on old ones, so the host cannot start until they fit again.
+	if (!IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM || PlayerList.size() < 2 || !Pending.empty() || OptionsTooLong) {
 		return(false);
 	}
 	// A player on another build, or not on OpenYR, holds the start back even when it is ready.
@@ -651,9 +664,14 @@ bool CnCNetRoomClass::Can_Start(void) const
 bool CnCNetRoomClass::Start(std::map<std::string, std::string> info)
 {
 	if (!Can_Start()) {
+		if (OptionsTooLong && ProblemText.empty()) {
+			ProblemText = "The room options are too long to send, so guests do not have them. Use a shorter map name before starting.";
+		}
 		return(false);
 	}
-	std::string const arguments = Encode_Map(info);
+	std::map<std::string, std::string> wire = info;
+	wire[OPTIONS_DIGEST_KEY] = Options_Digest(OptionList);
+	std::string const arguments = Encode_Map(wire);
 	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, START, arguments);
 	if (length > CNCNET_ROOM_LINE_LIMIT) {
 		ProblemText = "The start message is " + std::to_string(length) + " bytes, over the " + std::to_string(CNCNET_ROOM_LINE_LIMIT)
@@ -666,6 +684,12 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info)
 	Changed();
 	Send_CTCP(START, arguments);
 	return(true);
+}
+
+
+std::string CnCNetRoomClass::Options_Digest(std::map<std::string, std::string> const & options)
+{
+	return(CnCNet_SHA1_Hex(Encode_Map(options)).substr(0, 12));
 }
 
 

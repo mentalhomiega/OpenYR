@@ -85,6 +85,17 @@ namespace VoxelDrawSystem
 
 	void Clear_Buffer(void);
 
+	// Clips a rectangle to the voxel buffer, so a voxel larger than the buffer cannot reach past it. An empty result has no width or height.
+	inline void Clip_To_Buffer(int & x, int & y, int & width, int & height)
+	{
+		int const right = (x + width < VOXEL_BITMAP_WIDTH) ? x + width : VOXEL_BITMAP_WIDTH;
+		int const bottom = (y + height < VOXEL_BITMAP_HEIGHT) ? y + height : VOXEL_BITMAP_HEIGHT;
+		x = (x > 0) ? x : 0;
+		y = (y > 0) ? y : 0;
+		width = (right > x) ? right - x : 0;
+		height = (bottom > y) ? bottom - y : 0;
+	}
+
 	// Writes value into the emissive mask buffer over a rectangle of the voxel buffer.
 	void Fill_Mask(Rect const & bounds, unsigned char value);
 

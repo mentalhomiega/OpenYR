@@ -990,6 +990,7 @@ restart:
 	**	[Re]set any globals that need it, in preparation for a new scenario
 	*/
 	GameActive = true;
+	Load_Forget_Unplayable();
 	PlayerPtr = NULL;
 	DoList.clear();
 	OutList.clear();
@@ -2036,6 +2037,9 @@ void Init_Random(void)
 		}
 		if (CustomSeed != 0) {
 			Seed = CustomSeed;
+		} else if (AutoTest_Active()) {
+			// A scripted run starts every match from the same seed, as a launch file's Seed=1 does.
+			Seed = 1;
 		} else {
 			CryptRandom.Get(&Seed, sizeof(Seed));
 			Seed = GetTickCount();

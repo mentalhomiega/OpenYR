@@ -10,6 +10,8 @@
 #pragma once
 
 #include <algorithm>
+#include <cstdlib>
+#include <vector>
 
 
 /*
@@ -88,5 +90,44 @@ namespace CellSpread
 	inline int Radius_For(float cell_spread)
 	{
 		return(std::clamp((int)(cell_spread + 0.99f), 0, CELL_SPREAD_MAX));
+	}
+
+	struct Extra {
+		int X;
+		int Y;
+	};
+
+	// The longer offset plus half the shorter one, rounded down: the distance rule of the table's rings 0 to 10.
+	inline int Octagonal_Distance(int x, int y)
+	{
+		int const ax = std::abs(x);
+		int const ay = std::abs(y);
+		return(std::max(ax, ay) + std::min(ax, ay) / 2);
+	}
+
+	// The cells within radius of a blast that the table does not list, nearest first, for a radius above
+	// CELL_SPREAD_MAX. Each cell appears once and none is a table entry.
+	inline std::vector<Extra> Cells_Beyond_Table(int radius)
+	{
+		std::vector<Extra> extra;
+		if (radius <= CELL_SPREAD_MAX) {
+			return(extra);
+		}
+		int const size = 2 * radius + 1;
+		std::vector<bool> listed((size_t)size * size, false);
+		for (int index = 0; index < Count(CELL_SPREAD_MAX); index++) {
+			listed[(size_t)(Table[index].Y + radius) * size + (Table[index].X + radius)] = true;
+		}
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x++) {
+				if (Octagonal_Distance(x, y) <= radius && !listed[(size_t)(y + radius) * size + (x + radius)]) {
+					extra.push_back({x, y});
+				}
+			}
+		}
+		std::stable_sort(extra.begin(), extra.end(), [](Extra const & a, Extra const & b) {
+			return(Octagonal_Distance(a.X, a.Y) < Octagonal_Distance(b.X, b.Y));
+		});
+		return(extra);
 	}
 }

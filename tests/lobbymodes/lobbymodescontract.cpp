@@ -89,6 +89,15 @@ char const * const OPTIONS =
 	"[ForcedSpawnIniOptions]\n"
 	"FogOfWar=No\n"
 	"Credits=1\n"
+	"[MPColors]\n"
+	"Teal=0,168,168,0\n"
+	"Aqua=0, 255, 255, 2 ; bright\n"
+	"Odd=300,5,7\n"
+	"Short=1,2\n"
+	"[RandomSelectors]\n"
+	"Any Pair=0, 2\n"
+	"No Members=\n"
+	"Not Numbers=x,y\n"
 	"[chkAlpha]\n"
 	"Text=Alpha Rule\n"
 	"ToolTip=Tip A\n"
@@ -375,6 +384,8 @@ void Check_Co_Op_Layout()
 		"EnemyHouse0=4,1,2 ; Confederation, Red\n"
 		"EnemyHouse1=4,7,3\n"
 		"EnemyHouse3=9,9,9\n"
+		"AllyHouse0=2,3,4\n"
+		"AllyHouse1=1,5,6\n"
 		"[Maps\\Std\\plain]\n"
 		"GameModes=Open,Locked\n");
 	LobbyDeclarationsClass lobby;
@@ -387,6 +398,9 @@ void Check_Co_Op_Layout()
 	Check(hard.Side_Allowed(0) && !hard.Side_Allowed(2) && hard.Side_Allowed(4) && !hard.Side_Allowed(-1), "barred countries are refused, and random with them");
 	Check(hard.Color_Allowed(2) && !hard.Color_Allowed(1), "barred colors are refused");
 	Check(hard.Start_Reserved(2) && hard.Start_Reserved(3) && !hard.Start_Reserved(0), "a computer seat reserves its start");
+	Check(hard.Allies.size() == 2 && hard.Allies[0].Side == 2 && hard.Allies[1].Start == 6, "the people's computer seats are the map's AllyHouse entries");
+	Check(hard.Computers().size() == 4 && hard.Computers()[0].Side == 2 && hard.Computers()[2].Side == 4, "the allies come before the enemies in the seat list");
+	Check(hard.Start_Reserved(4) && hard.Start_Reserved(6), "an allied computer seat reserves its start too");
 	Check(lobby.Layout(lobby.Find_Mode("Challenge Easy"), "duo.map").Difficulty == 2, "another mode sets another difficulty");
 	Check(!lobby.Layout(lobby.Find_Mode("Open"), "duo.map").Coop, "a map in a mode that does not list it fixes no seats");
 	Check(!lobby.Layout(lobby.Find_Mode("Open"), "plain.map").Coop && !lobby.Layout(lobby.Find_Mode("Open"), "plain.map").NoTeams,
@@ -423,6 +437,15 @@ int main(void)
 	Check(decl.Modes[2].MapCode == "INI\\Map Code\\Teams.ini", "MapCodeIniName names the mode's map code");
 	Check(decl.Modes[2].MultiplayerOnly && decl.Modes[2].HumanPlayersOnly, "MultiplayerOnly and HumanPlayersOnly are read");
 	Check(Keys_Text(decl.Modes[1].ForcedLaunch) == "GameMode=4;Credits=999;", "a mode's <name>ForcedSpawnIniOptions are read in order");
+
+	// Random country selectors: a name with at least one country number is kept, with its numbers in order.
+	Check(decl.Selectors.size() == 1 && decl.Selectors[0].Name == "Any Pair" && decl.Selectors[0].Sides == std::vector<int>({0, 2}),
+		"a random selector with countries is read, and one with none is left out");
+
+	// [MPColors]: a color needs a name and three numbers; the fourth is its place in the game's list, else its place here.
+	Check(decl.Colors.size() == 3 && decl.Colors[0].Name == "Teal" && decl.Colors[0].Green == 168 && decl.Colors[0].Index == 0
+		&& decl.Colors[1].Name == "Aqua" && decl.Colors[1].Blue == 255 && decl.Colors[1].Index == 2, "the mod's colors are read with their swatches and indexes");
+	Check(decl.Colors[2].Name == "Odd" && decl.Colors[2].Red == 255 && decl.Colors[2].Index == 2, "a swatch value is held to a byte and a missing index counts from the list");
 
 	// Options: check boxes first, then drop-downs, each in its list's order.
 	Check(decl.Options.size() == 5, "the lobby section lists five options");

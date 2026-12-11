@@ -1,0 +1,25 @@
+; A save made in the modern interface with the support powers tab holds the superweapons in column 4, which the classic sidebar never shows.
+; The player is granted three superweapons in the modern sidebar, the game is saved, the interface is switched to classic, and the save is loaded.
+; Expected: before the save the superweapons are in column 4 and the tab shown is 4; after the switch and the load they are in column 1
+; (holds tab 1, column 4 empty), so they can be seen and fired. Then the interface goes back to modern and the superweapons return to column 4.
+; Before the fix the classic load left them in column 4.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent44 -Script src-agent44/tests/autotest/sidebar-support-tab-load-classic.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nInterfaceStyle=Modern" -Filter "AUTOTEST +(supertab|interfacestyle|frame \d+: log)|LOADING GAME|Exception"
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAPILL 50 46
+30 supercameo IronCurtainSpecial
+31 supercameo ChronoSphereSpecial
+32 supercameo NukeSpecial
+60 log modern, before the save
+61 command SupportPowersTab
+63 supertab
+65 command QuickSave
+70 interfacestyle classic
+75 command QuickLoad
+130 log classic, after the load
+131 supertab
+140 interfacestyle modern
+160 log modern again
+161 supertab
+170 quit

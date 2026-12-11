@@ -1,0 +1,27 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mo-deployer-deploys-into.txt -Mods MentalOmega -Map gtest_b.map -Country 0 -AIPlayers 0 -Seconds 100 -Uncapped -Filter "AUTOTEST   where"
+; Needs the Mental Omega files in game\Mods\MentalOmega. Mental Omega gives its Quad (QUAD), Fury Drone (FDRON), Boid (BOID), Scorpion Miner
+; (SMIN) and other deployable vehicles Deployer=yes together with DeploysInto. UnitClass::Do_Special_Unload took the Deployer branch
+; (fire AreaFire where it stands) before the DeploysInto branch, so these vehicles never unfolded. Expected: after DeployObject each of the
+; four vehicles is gone and its building (YAQUAD, NAFURY, FABOID, YAMREF) stands where it was.
+30 reveal
+50 grantunit QUAD 60 100
+50 grantunit FDRON 66 100
+50 grantunit BOID 72 100
+50 grantunit SMIN 78 100
+100 select QUAD
+100 command DeployObject
+100 select FDRON
+100 command DeployObject
+100 select BOID
+100 command DeployObject
+100 select SMIN
+100 command DeployObject
+300 where QUAD
+300 where FDRON
+300 where BOID
+300 where SMIN
+300 where YAQUAD
+300 where NAFURY
+300 where FABOID
+300 where YAMREF
+301 quit

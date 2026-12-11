@@ -383,6 +383,10 @@ bool Send_Remote_File ( char const *file_name, bool send_to_all, bool show_progr
 	**	Send the file info to the remote machine(s)
 	*/
 	net_file_info.Command = NET_FILE_INFO;
+	if (strlen(file_name) >= sizeof(net_file_info.ScenarioInfo.ShortFileName)) {
+		DebugString("File name %s does not fit the 8.3 name field, not sending it\n", file_name);
+		return(false);
+	}
 	strcpy (net_file_info.ScenarioInfo.ShortFileName, file_name);
 //		DebugString( "Uploading '%s'\n", file_name );
 //		DebugString( "ShortFileName is '%s'\n", net_file_info.ScenarioInfo.ShortFileName );

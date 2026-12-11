@@ -172,6 +172,9 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VoxSuspend);
 	stream.Serialize(RechargeTime);
 	stream.Serialize(Type);
+	if (stream.Is_Loading() && Type == SUPER_BATTERY) {
+		BatteryTypesExist = true;
+	}
 	// CameoData -- artwork, fetched from the mix files again as this loads.
 	stream.Serialize(CameoSortOrder);
 	stream.Serialize(CameoPriority);
@@ -316,7 +319,6 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		Keys.MoneyAmount = ini.Get_Int(IniName, "Money.Amount", Keys.MoneyAmount);
 		Keys.MoneyDrainAmount = ini.Get_Int(IniName, "Money.DrainAmount", Keys.MoneyDrainAmount);
 		Keys.MoneyDrainDelay = ini.Get_Int(IniName, "Money.DrainDelay", Keys.MoneyDrainDelay);
-		Keys.MoneyDrainStops = ini.Get_Bool(IniName, "Money.DrainStops", Keys.MoneyDrainStops);
 		Keys.Deferment = ini.Get_Int(IniName, "SW.Deferment", Keys.Deferment);
 		Keys.Shots = ini.Get_Int(IniName, "SW.Shots", Keys.Shots);
 		Keys.MaxCount = ini.Get_Int(IniName, "SW.MaxCount", Keys.MaxCount);

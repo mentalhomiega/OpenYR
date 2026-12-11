@@ -523,8 +523,9 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		first->Stop_Pre_Click_Anim();
 		first->IsReady = false;
 		if (first->IsOneTime) {
+			bool const removed = first->Remove();
 			first->IsOneTime = false;
-			return(first->Remove());
+			return(removed);
 		}
 		first->OldStage = -1;
 		first->Control = first->Get_Recharge_Time();
@@ -567,8 +568,9 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		}
 		IsReady = false;
 		if (IsOneTime) {
+			bool const removed = Remove();
 			IsOneTime = false;
-			return(Remove());
+			return(removed);
 		} else {
 			if (Class->IsManualControl) {
 				Control = Get_Recharge_Time();
@@ -1700,7 +1702,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 		case SUPER_CHEM_MISSILE:
 			if (IsReady) {
 				// A one-time weapon, and a MultiMissile with Nuke.SiloLaunch=no, flies in from the map edge rather than from a silo.
-				if ((IsOneTime && IsPresent) || (Class->Type == SUPER_MULTI_MISSILE && !Class->Keys.NukeSiloLaunch)) {
+				if ((IsOneTime && IsPresent) || IsDeferredSkyDrop || (Class->Type == SUPER_MULTI_MISSILE && !Class->Keys.NukeSiloLaunch)) {
 					/*
 					 * A one-time missile needs no silo. Its NukePayload shell appears 20000 leptons
 					 * above the target and falls straight down at 100 leptons a frame, under the
@@ -1736,7 +1738,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 
 					// The warning belongs to the shell and goes when the shell does (HouseClass::PsiWarn, 0x43B5E0).
 					AnimTypeClass const * warning = Class->Keys.Psi_Warning_Anim();
-					if (warning != NULL) {
+					if (warning != NULL && bullet != NULL) {
 						AnimClass * marker = new AnimClass(warning, target.As_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 						marker->OwnerHouse = (HousesType)House->HeapID;
 						Set_Ref(marker, marker->AttachedBullet, bullet);
@@ -1806,21 +1808,29 @@ void SuperClass::Stop_Drain_Active(bool player)
 
 
 /// <summary>
-/// The Ares Money.DrainAmount payment: while a charge-drain weapon is active its owner is paid the amount (or charged, when it
-/// is negative) every Money.DrainDelay frames. A house that cannot pay misses the payment, or with Money.DrainStops
-/// switches the weapon off. Which of the two Ares does has not been observed, so the key lets a mod choose.
+/// The Ares Money.DrainAmount payment: a charge-drain weapon pays its owner the amount (takes it, when negative) every
+/// Money.DrainDelay frames of its remaining active time, so the payments are counted back from the end of the active
+/// period: none at the start or at the end, and the first comes (active time mod delay) frames after the start. A house
+/// that cannot afford a payment pays nothing and the weapon ends at once, with its charge starting again from empty.
+/// Both match real Mental Omega runs.
 /// </summary>
 void SuperClass::Pay_Money_Drain(bool player)
 {
 	SuperWeaponKeys const & keys = Class->Keys;
-	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || Frame % keys.MoneyDrainDelay != 0) {
+	int left = Control.Value();
+	if (keys.MoneyDrainAmount == 0 || keys.MoneyDrainDelay <= 0 || ChargeDrainState != FIRESTORM_ON || left <= 0 || left % keys.MoneyDrainDelay != 0) {
+		return;
+	}
+	// SW.AutoFire switches the weapon on before its update on the same frame, so the full active time is the activation frame,
+	// which pays nothing, as when the weapon is fired by hand.
+	if (left == static_cast<int>(Get_Recharge_Time() * Drain_Ratio())) {
 		return;
 	}
 	if (!SuperRules::Can_Afford(House->Available_Money(), keys.MoneyDrainAmount)) {
 		DebugString("SUPER %s cannot pay its drain of %d\n", Class->Name(), keys.MoneyDrainAmount);
-		if (keys.MoneyDrainStops) {
-			Stop_Drain_Active(player);
-		}
+		ChargeDrainState = CHARGING;
+		Deactivate_Firestorm(0, player);
+		Control = Get_Recharge_Time();
 		return;
 	}
 	if (keys.MoneyDrainAmount < 0) {
@@ -1905,6 +1915,17 @@ bool SuperClass::Should_Flash_Tab(void) const
 		return(true);
 	}
 	return(frames != 0 && Frame < ReadyFrame + frames);
+}
+
+
+/// <summary>
+/// Did the weapon's charge reach full on the previous frame or this one? A recharge that finished, a
+/// forced charge, SW.InitialReady and a full Set_Charge all count, because each leaves the charge timer
+/// at zero from that frame on. A held weapon does not count until it is released.
+/// </summary>
+bool SuperClass::Became_Ready_Last_Frame(void) const
+{
+	return(IsReady && Control.Ticks_Past_Zero() <= 1);
 }
 
 

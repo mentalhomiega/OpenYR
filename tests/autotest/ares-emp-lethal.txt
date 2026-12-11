@@ -1,0 +1,13 @@
+; An EMP.Duration warhead that hits a flying aircraft destroys it, whatever its Verses against the armor (the hit becomes a
+; forced C4 hit). A Harrier (ORCA) in flight is hit by EmpAir, whose Verses are 25%: "airborne" shows it in the air and
+; "hit ORCA" must say strength 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/ares-emp-lethal.txt -Mods src-agent54/tests/autotest/ares-damage-refusal -Seconds 60 -Filter "AUTOTEST   (hit|airborne)|Exception"
+30 command CenterBase
+35 reveal
+40 own MTNK 60 20
+45 grantunit ORCA 58 26
+50 move ORCA 58 10
+100 airborne ORCA
+101 hit ORCA:EmpAir@MTNK 100
+110 airborne ORCA
+150 quit

@@ -1,0 +1,25 @@
+; Mental Omega skirmish soak for the computer players: four Brutal houses, one per faction (Europeans, Latin, ScorpionCell, Guild2), play on Alert Status Red for 25 game minutes. The census and supers steps run every 3000 frames, and the TEAMTRACE lines name each AI trigger a house picks and each superweapon it fires, so a faction that stalls, never attacks or never fires a superweapon shows up. Needs the Mental Omega files in game\Mods\MentalOmega.
+; Countries 0 to 11 are the three Allied, three Soviet, three Epsilon and three Foehn countries. The local player is a live human allied with every computer player (mo-ai-soak4.ini), so the game goes on after a computer defeat. The run ends at frame 22505 with no exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent55 -Script tests/autotest/mo-ai-soak.txt -SpawnIni tests/autotest/mo-ai-soak4.ini -Mods MentalOmega -Map alertstatusred.map -AICountries 1,4,7,10 -AIPlayers 4 -Width 1024 -Height 768 -Seconds 1500 -Uncapped -Filter "AUTOTEST +(frame|census|supers|quit)|TEAMTRACE.*(chosen|fired)|Exception"
+1 teamtrace 1
+10 log mo ai soak start
+20 census
+300 census
+1000 census
+3000 census
+3000 supers
+6000 census
+6000 supers
+9000 census
+9000 supers
+12000 census
+12000 supers
+15000 census
+15000 supers
+18000 census
+18000 supers
+21000 census
+21000 supers
+22500 census
+22500 supers
+22505 quit

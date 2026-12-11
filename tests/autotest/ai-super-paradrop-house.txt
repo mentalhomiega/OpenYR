@@ -1,0 +1,11 @@
+; A ParaDrop-mode super weapon picks an empty 5 by 5 area near the favourite enemy's base. With SW.AIRequiresHouse=enemies (as on the Mental Omega
+; Risen Monolith and Flame Tower) the computer used to refuse that cell, since an empty cell has no owner, so the weapon never fired. The overlay
+; ai-super-paradrop-house.ini gives ParaDropSpecial those keys. `aimpick` asks whether the computer would fire it and at which cell.
+; Expected: aimpick ParaDropSpecial reports fire 1 with a cell near the enemy's start once the house has an enemy.
+; Before the fix it reported fire 0 throughout.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent55 -Script src-agent55/tests/autotest/ai-super-paradrop-house.txt -AICountries 5 -Seconds 90 -Uncapped -Filter "AUTOTEST   aim|Exception"
+10 rules ai-super-paradrop-house.ini
+30 command CenterBase
+400 aimpick ParaDropSpecial
+800 aimpick ParaDropSpecial
+900 quit
