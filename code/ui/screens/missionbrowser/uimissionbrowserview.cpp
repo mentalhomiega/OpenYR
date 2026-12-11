@@ -57,6 +57,7 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 				return(false);
 			}
 			row.RegisterMember("header", &UIBrowserRow::Header);
+			row.RegisterMember("collapsed", &UIBrowserRow::Collapsed);
 			row.RegisterMember("selected", &UIBrowserRow::Selected);
 			row.RegisterMember("disabled", &UIBrowserRow::Disabled);
 			row.RegisterMember("index", &UIBrowserRow::Index);

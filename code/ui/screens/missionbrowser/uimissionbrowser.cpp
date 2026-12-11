@@ -107,6 +107,7 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state)
 
 		UIBrowserRow header;
 		header.Header = true;
+		header.Collapsed = !group.Expanded;
 		header.Index = group_index;
 		header.Text = std::string(group.Expanded ? "[-] " : "[+] ") + UI_Mission_Browser_Group_Title(group.Type)
 			+ " (" + std::to_string(group.Missions.size()) + ")";

@@ -79,6 +79,9 @@ struct UIBrowserGroup
 struct UIBrowserRow
 {
 	bool Header = false;
+
+	/// True for the header of a closed group, which the arrow keys open instead of passing over.
+	bool Collapsed = false;
 	bool Selected = false;
 	bool Disabled = false;
 
