@@ -1378,6 +1378,7 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 	std::wstring const archive = stage + L"\\package.zip";
 	std::wstring const unpack = stage + L"\\unpack";
 	std::wstring const old = stage + L"\\old";
+	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 
 	std::error_code made;
 	fs::create_directories(fs::path(stage), made);
