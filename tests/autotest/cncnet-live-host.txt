@@ -6,6 +6,7 @@
 ;   [CnCNet] HostMap=XArena.MAP   MatchArguments=-AUTOTEST=<path with no spaces to cncnet-live-match.txt>
 ; Start the host first and the guests 10 seconds apart. The match copies log SYNC frame lines; compare them.
 ; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
 ui waitfor backdrop
 ui wait 2000
 ui press CnCNet (experimental)
