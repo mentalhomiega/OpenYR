@@ -1,0 +1,19 @@
+; Classic campaign picker: the arrow keys move the selection as soon as the dialog opens, with no click or Tab first. The log must
+; show Allied, then Soviet after Down, then Allied again after Up.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/campaign-list-keys.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST selected|UISCRIPT press|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1500
+ui press New Campaign
+ui waitfor campaigns
+ui wait 1000
+ui selected campaigns
+ui key down
+ui wait 300
+ui selected campaigns
+ui shot campaign-list-down
+ui key up
+ui wait 300
+ui selected campaigns
+ui quit
