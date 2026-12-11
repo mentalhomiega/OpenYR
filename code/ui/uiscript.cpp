@@ -412,6 +412,55 @@ bool Step_Ids(Rml::Context * context, UIStepType const &, long long)
 }
 
 
+// Logs one AUTOTEST audit line for each button, heading, label, form control and scroll bar of a visible screen: its tag, id and classes, its font size
+// and box in dp, its text colour and the space around it, so a screen can be compared with the others.
+void Log_Audit_Element(Rml::Element * element, float dp)
+{
+	if (!element->IsVisible()) {
+		return;
+	}
+	std::string const tag = element->GetTagName();
+	bool const wanted = tag == "button" || tag == "h1" || tag == "h2" || tag == "h3" || tag == "label" || tag == "input" || tag == "select" ||
+		tag == "textarea" || tag == "scrollbarvertical" || tag == "sliderbar" || element->IsClassSet("title") || element->IsClassSet("heading") ||
+		element->IsClassSet("hint") || element->IsClassSet("row") || element->IsClassSet("panel");
+	if (wanted) {
+		Rml::Vector2f const offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+		Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+		Rml::Colourb const colour = element->GetComputedValues().color();
+		Rml::Colourb const back = element->GetComputedValues().background_color();
+		Rml::Box const & box = element->GetBox();
+		std::string classes = element->GetClassNames();
+		std::replace(classes.begin(), classes.end(), ' ', '.');
+		DebugString("AUTOTEST audit <%s>%s%s%s font %.1f at %.1f,%.1f size %.1fx%.1f pad %.1f,%.1f color #%02x%02x%02x back #%02x%02x%02x%02x radius %.1f weight %d \"%s\"\n",
+			tag.c_str(), element->GetId().empty() ? "" : "#", element->GetId().c_str(), classes.empty() ? "" : (" ." + classes).c_str(),
+			element->GetComputedValues().font_size() / dp, offset.x / dp, offset.y / dp, size.x / dp, size.y / dp,
+			box.GetEdge(Rml::BoxArea::Padding, Rml::BoxEdge::Top) / dp, box.GetEdge(Rml::BoxArea::Padding, Rml::BoxEdge::Left) / dp,
+			colour.red, colour.green, colour.blue, back.red, back.green, back.blue, back.alpha,
+			element->GetComputedValues().border_top_left_radius() / dp, (int)element->GetComputedValues().font_weight(),
+			tag == "button" || tag == "h1" || tag == "h2" || tag == "label" || element->IsClassSet("title") ? Plain_Text(element).substr(0, 40).c_str() : "");
+	}
+	for (int child = 0; child < element->GetNumChildren(); child++) {
+		Log_Audit_Element(element->GetChild(child), dp);
+	}
+}
+
+
+// "audit" logs the AUTOTEST audit lines of every visible screen, under an AUTOTEST audit screen line with the window's size.
+bool Step_Audit(Rml::Context * context, UIStepType const & step, long long)
+{
+	float const dp = context->GetDensityIndependentPixelRatio();
+	for (int index = 0; index < context->GetNumDocuments(); index++) {
+		Rml::ElementDocument * document = context->GetDocument(index);
+		if (document != nullptr && document->IsVisible()) {
+			DebugString("AUTOTEST audit screen %s %s dp %.2f\n", step.Argument.c_str(), document->GetSourceURL().c_str(), dp);
+			Log_Audit_Element(document, dp);
+		}
+	}
+	return(false);
+}
+
+
+
 bool Step_Box(Rml::Context * context, UIStepType const & step, long long)
 {
 	Rml::Element * element = Find_Element(context, step.Argument);
@@ -856,17 +905,34 @@ bool Step_Selected(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// Reads the two element ids that open a step's argument, then the number that may follow them, and finds both elements. Logs the missing
+// one and returns false when either is absent.
+bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, std::string & first_id, std::string & second_id, float * number,
+	Rml::Element *& first, Rml::Element *& second)
+{
+	std::istringstream fields(step.Argument);
+	fields >> first_id >> second_id;
+	if (number != nullptr) {
+		fields >> *number;
+	}
+	first = Find_Element(context, first_id);
+	second = Find_Element(context, second_id);
+	if (first == nullptr || second == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+	return(true);
+}
+
+
 // "id id" logs whether the two elements' right edges lie within a pixel of each other: AUTOTEST rightedge <id> <id>: 1 or 0.
 bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::istringstream fields(step.Argument);
 	std::string first_id;
 	std::string second_id;
-	fields >> first_id >> second_id;
-	Rml::Element * first = Find_Element(context, first_id);
-	Rml::Element * second = Find_Element(context, second_id);
-	if (first == nullptr || second == nullptr) {
-		Log_No_Element(step, "");
+	Rml::Element * first = nullptr;
+	Rml::Element * second = nullptr;
+	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
 		return(false);
 	}
 
@@ -882,15 +948,12 @@ bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 // least the minimum: AUTOTEST gap <id> <id> <gap>dp (min <minimum>dp): 1 or 0.
 bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::istringstream fields(step.Argument);
 	std::string first_id;
 	std::string second_id;
 	float minimum = 0.0f;
-	fields >> first_id >> second_id >> minimum;
-	Rml::Element * first = Find_Element(context, first_id);
-	Rml::Element * second = Find_Element(context, second_id);
-	if (first == nullptr || second == nullptr) {
-		Log_No_Element(step, "");
+	Rml::Element * first = nullptr;
+	Rml::Element * second = nullptr;
+	if (!Find_Element_Pair(context, step, first_id, second_id, &minimum, first, second)) {
 		return(false);
 	}
 
@@ -898,6 +961,45 @@ bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 	float const bottom = first->GetAbsoluteOffset(Rml::BoxArea::Border).y + first->GetBox().GetSize(Rml::BoxArea::Border).y;
 	float const gap = (second->GetAbsoluteOffset(Rml::BoxArea::Border).y - bottom) / ratio;
 	DebugString("AUTOTEST gap %s %s %.0fdp (min %.0fdp): %d\n", first_id.c_str(), second_id.c_str(), gap, minimum, gap >= minimum ? 1 : 0);
+	return(false);
+}
+
+
+// "id id" logs the size in dp of two elements and whether they match: AUTOTEST samesize <id> <w>x<h>dp | <id> <w>x<h>dp: 1 or 0.
+bool Step_Samesize(Rml::Context * context, UIStepType const & step, long long)
+{
+	std::string first_id;
+	std::string second_id;
+	Rml::Element * first = nullptr;
+	Rml::Element * second = nullptr;
+	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+		return(false);
+	}
+
+	float const ratio = context->GetDensityIndependentPixelRatio();
+	Rml::Vector2f const a = first->GetBox().GetSize(Rml::BoxArea::Border) / ratio;
+	Rml::Vector2f const b = second->GetBox().GetSize(Rml::BoxArea::Border) / ratio;
+	bool const same = std::fabs(a.x - b.x) < 0.6f && std::fabs(a.y - b.y) < 0.6f;
+	DebugString("AUTOTEST samesize %s %.0fx%.0fdp | %s %.0fx%.0fdp: %d\n", first_id.c_str(), a.x, a.y, second_id.c_str(), b.x, b.y, same ? 1 : 0);
+	return(false);
+}
+
+
+// "id id" logs whether the first element lies left of the second on one row: AUTOTEST order <id> <id> left: 1 or 0.
+bool Step_Order(Rml::Context * context, UIStepType const & step, long long)
+{
+	std::string first_id;
+	std::string second_id;
+	Rml::Element * first = nullptr;
+	Rml::Element * second = nullptr;
+	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+		return(false);
+	}
+
+	Rml::Vector2f const a = first->GetAbsoluteOffset(Rml::BoxArea::Border);
+	Rml::Vector2f const b = second->GetAbsoluteOffset(Rml::BoxArea::Border);
+	bool const left = a.x + first->GetBox().GetSize(Rml::BoxArea::Border).x <= b.x + 0.5f && std::fabs(a.y - b.y) < 20.0f;
+	DebugString("AUTOTEST order %s %s left: %d\n", first_id.c_str(), second_id.c_str(), left ? 1 : 0);
 	return(false);
 }
 
@@ -1046,6 +1148,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"battleoutcome", Step_Battleoutcome},
 		{"ids", Step_Ids},
 		{"box", Step_Box},
+		{"audit", Step_Audit},
 		{"click", Step_Click},
 		{"set", Step_Set},
 		{"pointer", Step_Pointer},
@@ -1069,6 +1172,8 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},
+		{"samesize", Step_Samesize},
+		{"order", Step_Order},
 		{"samefont", Step_Samefont},
 		{"setting", Step_Setting},
 		{"problems", Step_Problems},

@@ -623,6 +623,8 @@ The menu script step `ui samefont <selector> | <selector>` logs `AUTOTEST samefo
 
 The menu script step `ui disabled <id>` logs `AUTOTEST disabled <id> 1` when the element has the `disabled` class or attribute, otherwise 0. `ui wkey <name>` presses and releases a key through the shell's window events, as a player's keyboard does, where `ui key` hands the key to the document directly.
 
+The menu script step `ui audit <name>` logs `AUTOTEST audit screen <name> <document> dp <ratio>`, then one `AUTOTEST audit` line for each button, heading, label, field, slider, scroll bar, panel and row of the visible screens: its tag, id and classes, font size, position, size and padding in dp, text and background colour, corner radius, weight and text. `tests/autotest/ui-tour-main.txt`, `ui-tour-play.txt`, `ui-tour-dialogs.txt` and `ui-tour-classic.txt` take a shot and an audit of each screen; [UI_CONSISTENCY.md](UI_CONSISTENCY.md) names the values the audit is read against. `ui samesize <id> <id>` logs `AUTOTEST samesize <id> <w>x<h>dp | <id> <w>x<h>dp: 1` when the two elements have the same size to within half a dp, otherwise `: 0`. `ui order <id> <id>` logs `AUTOTEST order <id> <id> left: 1` when the first element ends left of the second and on the same row. `tests/autotest/ui-consistency-modern.txt` and `ui-consistency-classic.txt` use them to keep the dismiss button left of the confirm button, both of one size, on the lobbies, the mission browser, the colour picker, the options pages and the Mods page of the modern style, and OK before Cancel in the classic one.
+
 The menu script step `ui checked <id>` logs `AUTOTEST checked <id> 1` or `0`, for whether the element has its `checked`
 attribute. A check box has it while ticked.
 
