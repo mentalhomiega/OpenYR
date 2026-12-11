@@ -634,10 +634,20 @@ Rml::ElementFormControlSelect * UIRmlViewClass::Open_Select(void) const
 
 
 // The list the arrow keys walk while nothing has the focus: the one marked default-list, so a screen whose main control
-// is a list answers the keys as it opens.
+// is a list answers the keys as it opens. A screen with several such lists, such as the Allied and Soviet missions, walks
+// the one that holds the selected row, or the first when none does.
 Rml::Element * UIRmlViewClass::Default_List(void) const
 {
-	return(Doc != nullptr ? Doc->QuerySelector(".list.default-list") : nullptr);
+	Rml::ElementList lists;
+	if (Doc != nullptr) {
+		Doc->QuerySelectorAll(lists, ".list.default-list");
+	}
+	for (Rml::Element * list : lists) {
+		if (Selected_Row(Rows_Of(list)) >= 0) {
+			return(list);
+		}
+	}
+	return(lists.empty() ? nullptr : lists.front());
 }
 
 

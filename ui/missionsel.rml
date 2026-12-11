@@ -18,13 +18,13 @@
 	<div id="sides">
 		<div class="side">
 			<span class="caption">Allied</span>
-			<div id="allied" class="list"><div class="rows">
+			<div id="allied" class="list default-list"><div class="rows">
 				<div class="item" data-for="row : allied" data-class-selected="row.index == selected" data-event-click="queue('select', row.index)">{{row.name}}</div>
 			</div></div>
 		</div>
 		<div class="side soviet">
 			<span class="caption">Soviet</span>
-			<div id="soviet" class="list"><div class="rows">
+			<div id="soviet" class="list default-list"><div class="rows">
 				<div class="item" data-for="row : soviet" data-class-selected="row.index == selected" data-event-click="queue('select', row.index)">{{row.name}}</div>
 			</div></div>
 		</div>

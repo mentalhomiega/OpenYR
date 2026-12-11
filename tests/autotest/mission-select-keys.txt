@@ -1,0 +1,30 @@
+; Classic Mission Select (the debug-only list of single missions): the arrow keys move the selection as soon as the screen opens, with
+; no click or Tab first. The log must show the first Allied mission selected after the first Down, the second after the next,
+; and the same Allied row still selected after Up; with a Soviet mission clicked, Down moves down the Soviet list.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-select-keys.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST selected|UISCRIPT waitfor|UISCRIPT   |Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1500
+ui press New Campaign
+ui waitfor campaigns
+ui wait 1000
+ui press Mission Select
+ui waitfor allied
+ui wait 1000
+ui selected allied
+ui selected soviet
+ui key down
+ui wait 300
+ui selected allied
+ui shot mission-select-down
+ui key down
+ui wait 300
+ui selected allied
+ui key up
+ui wait 300
+ui selected allied
+ui wkey down
+ui wait 300
+ui selected allied
+ui quit
