@@ -124,7 +124,7 @@
    say what they mean on hover, and the room's name sits on the Players line. */
 .teams #players { height: 84dp; }
 #roomtitle { left: 80dp; top: 67dp; width: 170dp; height: 17dp; line-height: 17dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#roomchannel, #player-head, #cap-chat, #netline, #startnote { display: none; }
+#roomchannel, #player-head, #cap-chat, #netline { display: none; }
 #players .cell-side, #players .cell-color, #players .cell-status { display: none; }
 #cap-team { left: 27dp; top: 182dp; }
 #team { box-sizing: border-box; margin: 0; left: 64dp; top: 179dp; width: 56dp; height: 22dp; }
@@ -400,7 +400,7 @@
 }
 
 /* What Go! or Accept is waiting for, in the gap between the kick button and the others. */
-.teams #startnote { display: block; left: 64dp; top: 352dp; width: 362dp; height: 28dp; line-height: 14dp; overflow: hidden; font-size: 12dp; }
+#startnote { display: block; left: 64dp; top: 352dp; width: 362dp; height: 28dp; line-height: 14dp; overflow: hidden; font-size: 12dp; }
 .guest #startnote { left: 27dp; width: 385dp; }
 
 #cancel, #leave { left: 436dp; top: 357dp; width: 80dp; }

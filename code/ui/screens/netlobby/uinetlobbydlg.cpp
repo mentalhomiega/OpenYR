@@ -240,6 +240,22 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 };
 
 
+// Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
+std::string Host_Start_Problem(std::string const & note)
+{
+	if (Session.Players.Count() < 2) {
+		return("Go! waits for another player to join the game.");
+	}
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType const * who = Session.Players[index];
+		if (who->Player.Status == 0 && std::strcmp(who->Name, Session.GameName) != 0) {
+			return("Go! waits for " + std::string(who->Name) + " to press Accept.");
+		}
+	}
+	return(note);
+}
+
+
 void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 {
 	state.Kind = Kind_Of(Net2LobbyPhase);
@@ -369,6 +385,10 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
 		&& Lan_Lobby_Guest_Problem().empty();
 	state.CanGo = true;
+	if (state.Kind == UI_NET_LOBBY_HOST) {
+		state.StartNote = Host_Start_Problem(state.StartNote);
+		state.CanGo = state.StartNote.empty();
+	}
 }
 
 
