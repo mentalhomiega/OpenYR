@@ -67,18 +67,15 @@ static UINetLobbyKind Kind_Of(Net2LobbyPhaseType phase)
 
 
 /// <summary>
-/// Gives a player row the picture and the name of the country's side.
+/// Gives a player row the picture of the country's side and the name of the country.
 /// </summary>
 static void Show_House(UINetPlayerRow & row, int country)
 {
-	SideType side = (country >= HOUSE_FIRST && country < HouseTypes.Count()) ? HouseTypes[country]->Side : SIDE_NONE;
-	if (side == SIDE_GDI) {
-		row.House = "gdii.pcx";
-		row.Hint = Fetch_String(TXT_GDI);
-	} else {
-		row.House = "nodi.pcx";
-		row.Hint = (side == SIDE_NOD || side == SIDE_NONE) ? Fetch_String(TXT_NOD) : (char const *)HouseTypes[country]->GivenName;
-	}
+	bool const known = country >= HOUSE_FIRST && country < HouseTypes.Count();
+	SideType side = known ? HouseTypes[country]->Side : SIDE_NONE;
+	row.House = side == SIDE_GDI ? "gdii.pcx" : "nodi.pcx";
+	// The country, as the side drop-down and the room's side column name it.
+	row.Hint = known ? (char const *)HouseTypes[country]->Full_Name() : Fetch_String(TXT_NOD);
 }
 
 
@@ -393,12 +390,11 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			int const stock = who->Player.Color;
 			row.ColorName = UI_Color_Button_Name(Index_In_Range(stock, state.Colors.size()) ? state.Colors[stock].Label : std::string(), who->Player.CustomColor);
 
-			if (std::strcmp(who->Name, Session.GameName) == 0) {
+			bool const hosts = std::strcmp(who->Name, Session.GameName) == 0;
+			if (hosts) {
 				who->Player.Status = 1;
-				row.Mark = "wolhost.pcx";
-			} else if (who->Player.Status != 0) {
-				row.Mark = "wolacpt.pcx";
 			}
+			row.Set_Standing(hosts, who->Player.Status != 0);
 
 			state.Players.push_back(row);
 		}

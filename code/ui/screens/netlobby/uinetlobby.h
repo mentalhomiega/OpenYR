@@ -98,6 +98,20 @@ struct UINetPlayerRow
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
 	bool Selected = false;
 	bool Kickable = true;   // False for the host's own row.
+
+	/// Sets the status text, the mark picture and its hint from whether the player hosts the room or has accepted, as a LAN
+	/// and a CnCNet room both show them.
+	void Set_Standing(bool host, bool ready)
+	{
+		Status = host ? "Host" : ready ? "Ready" : "Not ready";
+		if (host) {
+			Mark = "wolhost.pcx";
+			MarkHint = "Host: this player runs the room and starts the game";
+		} else if (ready) {
+			Mark = "wolacpt.pcx";
+			MarkHint = "Ready: this player has accepted and is waiting for the host to start";
+		}
+	}
 };
 
 

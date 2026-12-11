@@ -815,11 +815,6 @@ body.lobby .chip
 	border-radius: 2dp;
 }
 
-body.lobby .colour-name
-{
-	font-size: 13dp;
-}
-
 body.lobby #switches
 {
 	margin-top: 12dp;
@@ -986,31 +981,27 @@ body.netgame #side { left: 110dp; top: 24dp; width: 200dp; height: 30dp; }
 body.netgame #cap-color { left: 336dp; top: 29dp; }
 body.netgame #color-pick { left: 420dp; top: 24dp; width: 248dp; height: 30dp; }
 
-body.netgame #cap-players { left: 28dp; top: 70dp; }
-body.netgame #players { left: 28dp; top: 94dp; width: 640dp; height: 216dp; }
-body.netgame.teams #players { height: 178dp; }
+body.netgame #cap-players { left: 28dp; top: 64dp; }
+body.netgame #players { left: 28dp; top: 102dp; width: 640dp; height: 208dp; }
+body.netgame.teams #players { height: 168dp; }
 body.netgame #players .item { height: 24dp; line-height: 24dp; }
 body.netgame #players .cell-mark { width: 24dp; margin-left: 6dp; }
 body.netgame #players .cell-house { width: 26dp; }
-body.netgame #players .cell-name { width: 250dp; }
-body.netgame #players .cell-color { display: inline-block; vertical-align: top; width: 170dp; overflow: hidden; white-space: nowrap; color: var(--t-muted, #a99bc9); }
-body.netgame #players .cell-detail { width: 150dp; }
 
-/* The CnCNet room has a column for everything a player has chosen, spelled out, under headings: the host's and
-   the ready mark are pictures, and the name's color is not the only way to tell the players apart. */
-body.netgame.teams #cap-players { top: 64dp; }
-body.netgame.teams #roomtitle { left: 100dp; top: 64dp; width: 330dp; height: 20dp; line-height: 20dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t-text-hot, #ffffff); }
-body.netgame.teams #roomchannel { display: block; left: 440dp; top: 64dp; width: 228dp; height: 20dp; line-height: 20dp; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12dp; color: var(--t-muted, #a99bc9); }
-body.netgame.teams #player-head { display: block; left: 32dp; top: 86dp; width: 636dp; height: 16dp; line-height: 16dp; font-size: 12dp; color: var(--t-muted, #a99bc9); }
-body.netgame.teams #player-head span { display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
-body.netgame.teams #player-head .head-mark { width: 24dp; margin-left: 6dp; }
-body.netgame.teams #player-head .head-house { width: 26dp; }
-body.netgame.teams #player-head .head-name, body.netgame.teams #players .cell-name { width: 170dp; }
-body.netgame.teams #player-head .head-side, body.netgame.teams #players .cell-side { display: inline-block; vertical-align: top; width: 110dp; overflow: hidden; white-space: nowrap; }
-body.netgame.teams #player-head .head-color, body.netgame.teams #players .cell-color { display: inline-block; vertical-align: top; width: 84dp; overflow: hidden; white-space: nowrap; }
-body.netgame.teams #player-head .head-status, body.netgame.teams #players .cell-status { display: inline-block; vertical-align: top; width: 90dp; overflow: hidden; white-space: nowrap; }
-body.netgame.teams #player-head .head-detail, body.netgame.teams #players .cell-detail { width: 110dp; text-align: left; }
-body.netgame.teams #players { top: 102dp; height: 168dp; }
+/* Every room has a column for everything a player has chosen, spelled out, under headings: the host's and
+   the ready mark are pictures, and the name's color is not the only way to tell the players apart. The LAN room
+   has no team or start, so its Team / Start column stays empty. */
+body.netgame #roomtitle { left: 100dp; top: 64dp; width: 330dp; height: 20dp; line-height: 20dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t-text-hot, #ffffff); }
+body.netgame #roomchannel { display: block; left: 440dp; top: 64dp; width: 228dp; height: 20dp; line-height: 20dp; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12dp; color: var(--t-muted, #a99bc9); }
+body.netgame #player-head { display: block; left: 32dp; top: 86dp; width: 636dp; height: 16dp; line-height: 16dp; font-size: 12dp; color: var(--t-muted, #a99bc9); }
+body.netgame #player-head span { display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
+body.netgame #player-head .head-mark { width: 24dp; margin-left: 6dp; }
+body.netgame #player-head .head-house { width: 26dp; }
+body.netgame #player-head .head-name, body.netgame #players .cell-name { width: 170dp; }
+body.netgame #player-head .head-side, body.netgame #players .cell-side { display: inline-block; vertical-align: top; width: 110dp; overflow: hidden; white-space: nowrap; }
+body.netgame #player-head .head-color, body.netgame #players .cell-color { display: inline-block; vertical-align: top; width: 84dp; overflow: hidden; white-space: nowrap; }
+body.netgame #player-head .head-status, body.netgame #players .cell-status { display: inline-block; vertical-align: top; width: 90dp; overflow: hidden; white-space: nowrap; }
+body.netgame #player-head .head-detail, body.netgame #players .cell-detail { width: 110dp; text-align: left; }
 
 body.netgame #cap-team { left: 28dp; top: 287dp; }
 body.netgame #team { left: 76dp; top: 282dp; width: 120dp; height: 28dp; }
@@ -1047,23 +1038,23 @@ body.netgame #settings > .row > .caption { width: 104dp; margin-right: 0; text-a
 body.netgame #settings input[type='range'] { margin-left: 8dp; width: 140dp; }
 
 body.netgame #row-speed { top: 302dp; }
-body.netgame #row-aiplayers { top: 330dp; }
-body.netgame #row-ailevel { top: 358dp; }
-body.netgame #row-units { top: 386dp; }
-body.netgame #row-tech { top: 414dp; }
-body.netgame #row-credits { top: 442dp; }
+body.netgame #row-aiplayers { top: 329dp; }
+body.netgame #row-ailevel { top: 356dp; }
+body.netgame #row-units { top: 383dp; }
+body.netgame #row-tech { top: 410dp; }
+body.netgame #row-credits { top: 437dp; }
 
 /* The declared game mode and options take the right column from the speed row down, one option to a line. */
 body.netgame #lobby { width: 1040dp; height: 640dp; }
 body.netgame #cap-mode { left: 696dp; top: 307dp; width: 90dp; text-align: left; }
 body.netgame #lobby-mode { left: 790dp; top: 302dp; width: 222dp; height: 28dp; }
-body.netgame.declared #row-ailevel { left: 696dp; top: 358dp; }
+body.netgame.declared #row-ailevel { left: 696dp; top: 356dp; }
 body.netgame #lobby-options
 {
 	left: 696dp;
 	top: 392dp;
 	width: 316dp;
-	height: 188dp;
+	height: 176dp;
 	padding: 6dp 10dp 4dp 10dp;
 	background-color: var(--t-field-list, #0b0812a0);
 	border-radius: 4dp;
@@ -1077,11 +1068,11 @@ body.netgame #switch-allies, body.netgame #switch-truce, body.netgame #switch-ba
 body.netgame #switch-redeploy, body.netgame #switch-fog { left: 696dp; }
 body.netgame #switch-bridges, body.netgame #switch-crates, body.netgame #switch-short,
 body.netgame #switch-engineer { left: 860dp; width: 152dp; }
-body.netgame #switch-allies, body.netgame #switch-bridges { top: 480dp; }
-body.netgame #switch-truce, body.netgame #switch-crates { top: 502dp; }
-body.netgame #switch-bases, body.netgame #switch-short { top: 524dp; }
-body.netgame #switch-redeploy, body.netgame #switch-engineer { top: 546dp; }
-body.netgame #switch-fog { top: 568dp; }
+body.netgame #switch-allies, body.netgame #switch-bridges { top: 470dp; }
+body.netgame #switch-truce, body.netgame #switch-crates { top: 491dp; }
+body.netgame #switch-bases, body.netgame #switch-short { top: 512dp; }
+body.netgame #switch-redeploy, body.netgame #switch-engineer { top: 533dp; }
+body.netgame #switch-fog { top: 554dp; }
 
 /* The kick button says what it does instead of showing the boot. It kicks the player picked in the list. */
 body.netgame #kick, body.netgame #kick:active

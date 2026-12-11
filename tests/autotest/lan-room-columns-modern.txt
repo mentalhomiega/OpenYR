@@ -1,0 +1,22 @@
+; Hosts a LAN game and checks the colour button uses the font of the side drop-down beside it, and that the player list has the same
+; columns as the CnCNet room (modern menus): the Color heading, our colour in words and the Host status. The classic room is too small to
+; show the columns, so only the modern shot has them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent59 -Script src-agent59/tests/autotest/lan-room-columns-modern.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (samefont|text)"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui samefont #color-pick .colour-name | #side
+ui text #player-head .head-color
+ui text #player-head .head-status
+ui text #players .item:nth-child(1) .cell-color
+ui text #players .item:nth-child(1) .cell-status
+ui shot columns
+ui click cancel
+ui wait 1200
+ui quit

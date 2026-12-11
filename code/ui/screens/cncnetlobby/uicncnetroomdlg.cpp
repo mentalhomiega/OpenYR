@@ -777,7 +777,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		row.Note = TheRoom.Build_Problem(player);
 		row.Kickable = !player.Host;
 		row.ColorName = (player.Color >= 0 && player.Color < (int)state.Colors.size()) ? state.Colors[player.Color].Label : std::string("Random");
-		row.Status = player.Host ? "Host" : player.Ready ? "Ready" : "Not ready";
+		row.Set_Standing(player.Host, player.Ready);
 		row.Color = (player.Color >= 0 && player.Color < MAX_MPLAYER_COLORS) ? UI_Color_Text(PlayerColorTable[player.Color]) : std::string(PLAIN);
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
 			row.House = "nodi.pcx";
@@ -796,13 +796,6 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		}
 		if (player.Start >= 0) {
 			row.Detail += (row.Detail.empty() ? "#" : " #") + std::to_string(player.Start + 1);
-		}
-		if (player.Host) {
-			row.Mark = "wolhost.pcx";
-			row.MarkHint = "Host: this player runs the room and starts the game";
-		} else if (player.Ready) {
-			row.Mark = "wolacpt.pcx";
-			row.MarkHint = "Ready: this player has accepted and is waiting for the host to start";
 		}
 		state.Players.push_back(row);
 

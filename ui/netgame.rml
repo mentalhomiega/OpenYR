@@ -29,17 +29,17 @@
 	<span class="caption" id="cap-players">Players:</span>
 	<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
 	<span id="roomchannel" data-if="roomtitle != ''">{{roomchannel}}</span>
-	<div id="player-head" data-if="hasteams">
-		<span class="head-mark"></span><span class="head-house"></span><span class="head-name">Player</span><span class="head-side">Side</span><span class="head-color">Color</span><span class="head-status">Status</span><span class="head-detail">Team / Start</span>
+	<div id="player-head">
+		<span class="head-mark"></span><span class="head-house"></span><span class="head-name">Player</span><span class="head-side">Side</span><span class="head-color">Color</span><span class="head-status">Status</span><span class="head-detail" data-if="hasteams">Team / Start</span>
 	</div>
 	<div id="players" class="list"><div class="rows">
 		<div class="item" data-for="row : players" data-class-selected="row.selected" data-class-noted="row.note != ''" data-event-click="queue('pick', it_index)">
 			<span class="cell-mark" data-attr-tip="row.markhint"><img data-if="row.mark != ''" data-attr-src="row.mark"/></span>
 			<span class="cell-house" data-attr-tip="row.hint"><img data-attr-src="row.house"/></span>
 			<span class="cell-name" data-style-color="row.color">{{row.name}}</span>
-			<span class="cell-side" data-if="hasteams">{{row.hint}}</span>
+			<span class="cell-side">{{row.hint}}</span>
 			<span class="cell-color">{{row.colorname}}</span>
-			<span class="cell-status" data-if="hasteams">{{row.status}}</span>
+			<span class="cell-status">{{row.status}}</span>
 			<span class="cell-detail" data-if="hasteams">{{row.detail}}</span>
 			<div class="cell-note" data-if="row.note != ''">{{row.note}}</div>
 		</div>

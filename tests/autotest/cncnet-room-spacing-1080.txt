@@ -1,0 +1,25 @@
+; Hosts a room against the local CnCNet stand-in at 1920x1080 in the modern style and checks the Go! button keeps at least 20dp below
+; the last switch row, the colour button uses the font of the side drop-down, and the room's player list heading says Color.
+; Start the stand-in first, as cncnet-room-ui.txt describes, then run with -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent59 -Script src-agent59/tests/autotest/cncnet-room-spacing-1080.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST (gap|inside|samefont|text)"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 12000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 8000
+ui gap switch-fog go 20
+ui inside go reveal
+ui samefont #color-pick .colour-name | #side
+ui text #player-head .head-color
+ui shot room
+ui press Close room
+ui wait 2000
+ui quit

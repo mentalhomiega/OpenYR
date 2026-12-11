@@ -878,6 +878,56 @@ bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "id id minimum" logs the vertical gap in dp from the first element's bottom edge to the second's top edge, and whether it is at
+// least the minimum: AUTOTEST gap <id> <id> <gap>dp (min <minimum>dp): 1 or 0.
+bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
+{
+	std::istringstream fields(step.Argument);
+	std::string first_id;
+	std::string second_id;
+	float minimum = 0.0f;
+	fields >> first_id >> second_id >> minimum;
+	Rml::Element * first = Find_Element(context, first_id);
+	Rml::Element * second = Find_Element(context, second_id);
+	if (first == nullptr || second == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+
+	float const ratio = context->GetDensityIndependentPixelRatio();
+	float const bottom = first->GetAbsoluteOffset(Rml::BoxArea::Border).y + first->GetBox().GetSize(Rml::BoxArea::Border).y;
+	float const gap = (second->GetAbsoluteOffset(Rml::BoxArea::Border).y - bottom) / ratio;
+	DebugString("AUTOTEST gap %s %s %.0fdp (min %.0fdp): %d\n", first_id.c_str(), second_id.c_str(), gap, minimum, gap >= minimum ? 1 : 0);
+	return(false);
+}
+
+
+// "selector | selector" logs the font size in dp of the first element each CSS selector finds on a visible screen, and whether
+// the two match: AUTOTEST samefont <selector> <size>dp | <selector> <size>dp: 1 or 0.
+bool Step_Samefont(Rml::Context * context, UIStepType const & step, long long)
+{
+	size_t const bar = step.Argument.find(" | ");
+	if (bar == std::string::npos) {
+		Log_No_Element(step, " or no second selector");
+		return(false);
+	}
+
+	std::string const selectors[2] = {step.Argument.substr(0, bar), step.Argument.substr(bar + 3)};
+	float sizes[2] = {0.0f, 0.0f};
+	for (int index = 0; index < 2; index++) {
+		Rml::Element * element = First_Visible(context, [&](Rml::ElementDocument * document) { return document->QuerySelector(selectors[index]); });
+		if (element == nullptr) {
+			Log_No_Element(step, "");
+			return(false);
+		}
+		sizes[index] = element->GetComputedValues().font_size() / context->GetDensityIndependentPixelRatio();
+	}
+	DebugString("AUTOTEST samefont %s %.1fdp | %s %.1fdp: %d\n", selectors[0].c_str(), sizes[0], selectors[1].c_str(), sizes[1],
+		std::fabs(sizes[0] - sizes[1]) < 0.1f ? 1 : 0);
+	return(false);
+}
+
+
 // "id" logs the value a drop-down or other form control holds: AUTOTEST value <id> <value>.
 bool Step_Value(Rml::Context * context, UIStepType const & step, long long)
 {
@@ -1018,6 +1068,8 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"text", Step_Text},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
+		{"gap", Step_Gap},
+		{"samefont", Step_Samefont},
 		{"setting", Step_Setting},
 		{"problems", Step_Problems},
 		{"hudrows", Step_Hudrows},

@@ -65,7 +65,6 @@
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	font-size: 13dp;
 	line-height: 17dp;
 }
 

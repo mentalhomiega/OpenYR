@@ -1,0 +1,21 @@
+; Hosts a LAN game in the modern style at 1280x720 and checks the Go! button keeps at least 20dp below the last switch row, and that
+; the switches and buttons lie inside the panel.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent59 -Script src-agent59/tests/autotest/lan-room-spacing-720.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (gap|inside)"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui gap switch-fog go 20
+ui gap switch-engineer go 20
+ui inside switch-fog reveal
+ui inside go reveal
+ui inside cancel reveal
+ui shot spacing
+ui click cancel
+ui wait 1200
+ui quit
