@@ -35,6 +35,7 @@
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/screens/netlobby/uinetlobby.h"
+#include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
@@ -286,6 +287,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	state.CanJoin = state.Game >= 1;
 
+	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Players.clear();
 	if (state.Kind == UI_NET_LOBBY_GAMES && Net2CurrentGame() == 0) {
 		UINetPlayerRow row;
@@ -308,6 +310,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			row.Color = Player_Color_Is_Custom(who->Player.CustomColor) ? UI_Color_CSS(Player_Color_Preview(who->Player.CustomColor)) : UI_Color_Text(Lobby_Color_Ref(who->Player.Color));
 
 			Show_House(row, who->Player.House);
+			int const stock = who->Player.Color;
+			row.ColorName = UI_Color_Button_Name(Index_In_Range(stock, state.Colors.size()) ? state.Colors[stock].Label : std::string(), who->Player.CustomColor);
 
 			if (std::strcmp(who->Name, Session.GameName) == 0) {
 				who->Player.Status = 1;
@@ -345,7 +349,6 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
 	}
 
-	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Color = (Session.ColorIdx >= 0 && Session.ColorIdx < (int)state.Colors.size()) ? Session.ColorIdx : 0;
 	state.CustomColor = Player_Color_Is_Custom(Session.CustomColor) ? Session.CustomColor : 0;
 	state.Rivals.clear();
