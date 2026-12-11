@@ -716,6 +716,10 @@ void CnCNetRoomServiceClass::Fill_Sides(UINetLobbyState & state, CnCNetRoomPlaye
 {
 	state.Sides.clear();
 	state.Side = 0;
+	UINetOption random;
+	random.Label = "Random";
+	random.Value = -1;
+	state.Sides.push_back(random);
 	UI_Fill_Multiplay_Sides(state.Sides, self != nullptr ? self->Side : -1, &state.Side);
 	UINetOption watch;
 	watch.Label = "Spectator";
@@ -1003,7 +1007,13 @@ void CnCNetRoomServiceClass::Own_Setup(int side, int color, int start, int team)
 
 void CnCNetRoomServiceClass::Set_Side(int index)
 {
-	int const house = UI_Multiplay_House_At(index);
+	if (index == 0) {
+		if (CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick)) {
+			Own_Setup(-1, self->Color, self->Start, self->Team);
+		}
+		return;
+	}
+	int const house = UI_Multiplay_House_At(index - 1);
 	if (house >= 0) {
 		Session.House = house;
 		if (CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick)) {
@@ -1011,7 +1021,7 @@ void CnCNetRoomServiceClass::Set_Side(int index)
 		}
 		return;
 	}
-	if (index == UI_Multiplay_House_Count()) {
+	if (index == UI_Multiplay_House_Count() + 1) {
 		if (CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick)) {
 			Own_Setup(CNCNET_SPECTATOR_SIDE, self->Color, -1, -1);
 		}
