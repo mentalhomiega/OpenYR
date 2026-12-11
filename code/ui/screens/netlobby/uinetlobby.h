@@ -193,6 +193,7 @@ struct UINetLobbyState
 
 	bool CanAccept = false;
 	bool CanGo = true;
+	bool CanJoin = false;   // The Network games list has a game picked other than the lobby itself.
 	/// Set by the presenter: whether a player the host may remove is picked in the list, and the kick button's tip.
 	bool CanKick = false;
 	std::string KickTip;

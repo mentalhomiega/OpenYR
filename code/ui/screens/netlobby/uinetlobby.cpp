@@ -97,6 +97,7 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 	} else if (intent.Name == "game") {
 		if (Index_In_Range(intent.Value, State.Games.size()) && intent.Value != State.Game) {
 			State.Game = intent.Value;
+			State.CanJoin = State.Game >= 1;
 			Service.Select_Game(State.Game);
 		}
 	} else if (intent.Name == "say") {
@@ -193,7 +194,9 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 	} else if (intent.Name == "new") {
 		Service.Host();
 	} else if (intent.Name == "join") {
-		Service.Join();
+		if (State.CanJoin) {
+			Service.Join();
+		}
 	} else if (intent.Name == "go") {
 		if (State.CanGo && Service.Can_Start()) {
 			Choice = UI_NET_GO;
@@ -455,7 +458,7 @@ class UINetBrowserViewClass : public UINetLobbyViewClass
 		virtual void Sync(void) override
 		{
 			Sync_Shared();
-			Dirty({"games", "game", "handle"});
+			Dirty({"games", "game", "canjoin", "handle"});
 		}
 
 	protected:
@@ -465,6 +468,7 @@ class UINetBrowserViewClass : public UINetLobbyViewClass
 			return(Bind_Shared(model)
 				&& model.Bind("games", &state.Games)
 				&& model.Bind("game", &state.Game)
+				&& model.Bind("canjoin", &state.CanJoin)
 				&& model.Bind("handle", &state.Handle));
 		}
 };

@@ -32,7 +32,7 @@
 		<div class="item" data-for="row : players">{{row.name}}</div>
 	</div></div>
 	<button id="cancel" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
-	<button id="join" class="primary" data-event-click="queue('join')">[[TXT_JOIN]]</button>
+	<button id="join" class="primary" data-class-disabled="!canjoin" tip="Pick a game from the list first" data-event-click="queue('join')">[[TXT_JOIN]]</button>
 	<button id="new" data-event-click="queue('new')">[[TXT_NEW]]</button>
 </body>
 </rml>

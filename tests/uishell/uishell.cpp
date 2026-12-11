@@ -6196,6 +6196,10 @@ void Test_Net_Browser_Screen(Rml::Context & context, CountingSystemInterfaceClas
 	Rml::Element * games = document->GetElementById("games");
 	Check(games != nullptr && games->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(170.0f, 111.0f), "the game list is its template's rect");
 
+	Rml::Element * join = document->GetElementById("join");
+	Drive(presenter, "join");
+	Check(service.Joins == 0 && join != nullptr && join->IsClassSet("disabled"), "Join does nothing and shows as off while only the lobby row is picked");
+
 	Drive(presenter, "game", 2);
 	Check(presenter.State.Game == 2 && service.Games == 1 && service.LastGame == 2, "moving the highlight asks the wire about that game");
 	Drive(presenter, "game", 2);
@@ -6214,6 +6218,9 @@ void Test_Net_Browser_Screen(Rml::Context & context, CountingSystemInterfaceClas
 	Drive(presenter, "say", 0, "typ");
 	Drive(presenter, "join");
 	presenter.Refresh();
+	view->Sync();
+	context.Update();
+	Check(join != nullptr && !join->IsClassSet("disabled"), "Join shows as on once a game is picked");
 	Check(service.Joins == 1 && !presenter.Result.has_value() && presenter.State.Say == "typ", "the join button asks to join and keeps the browser up with its chat line");
 	Drive(presenter, "new");
 	presenter.Refresh();

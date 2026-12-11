@@ -284,6 +284,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		state.Game = Net2CurrentGame() < 0 ? 0 : Net2CurrentGame();
 	}
 
+	state.CanJoin = state.Game >= 1;
+
 	state.Players.clear();
 	if (state.Kind == UI_NET_LOBBY_GAMES && Net2CurrentGame() == 0) {
 		UINetPlayerRow row;

@@ -2448,6 +2448,14 @@ body.netlobby #join:active
 	decorator: vertical-gradient(var(--t-accent, #b46bff) var(--t-accent-strong, #d29bff));
 }
 
+/* Join stays dim until a game is picked from the list. */
+body.netlobby #join.disabled, body.netlobby #join.disabled:hover, body.netlobby #join.disabled:active
+{
+	color: var(--t-disabled-text, #5f5873);
+	border-color: var(--t-disabled-edge, #2c2638);
+	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
+}
+
 /* The main menu shows the game's logo above its panel. titlelogo is cut from the installed title
    picture until a drawn logo replaces it; with a replaced picture it is empty. */
 #logo
