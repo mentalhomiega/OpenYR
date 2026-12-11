@@ -24,7 +24,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"psoffset", "particlepalette", "triggerlog", "dumpfile", "mixof", "superbar", "sidecounters", "planning",
 	"planstate", "select", "selectadd", "selectany", "view", "panview", "windowmove", "windowresize",
 	"shroudhash", "shotlog", "follow", "ini", "speak", "speaknow", "speakas", "stopspeaking", "evalines",
-	"evafile", "musicstage", "musicscan", "musicmode", "musiclist", "musicopen", "maps", "inifile", "pcxcameo",
+	"evafile", "evatypes", "evavoice", "musicstage", "musicscan", "musicmode", "musiclist", "musicopen", "maps", "inifile", "pcxcameo",
 	"truecolour", "truecolourdir", "extract", "exportshape", "exportpal", "versus", "typesounds",
 	"cratesounds", "pickable", "helptext", "cellpixel", "previewcell", "radarcell", "overlayradarcolors",
 	"dirtyarea", "hoverat", "pips", "pickat", "schemes", "lobbycolors", "detaillog", "cameos", "queuestate",
@@ -84,7 +84,7 @@ static std::string_view const STATE_STEPS[] = {
 	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "team", "teamtrace", "damagetrace",
 	"buildtrace", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
-	"observer", "anims", "wall", "ewall", "holdmove", "dump", "lansession", "sceneheight", "statedump",
+	"observer", "anims", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
 	"gamespeed", "classicspeeds", "slowframe", "syncrec", "stall", "loadstall", "rounding",
 };
 
