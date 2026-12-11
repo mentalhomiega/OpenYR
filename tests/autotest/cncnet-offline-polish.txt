@@ -1,0 +1,19 @@
+; Walks the CnCNet client page and the online lobby with no server to reach, so the failed connection screens show. Shots only.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/cncnet-offline-polish.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16699" -Filter "UISCRIPT"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton CnCNet client 60
+ui press CnCNet client
+ui wait 2500
+ui shot cn-1-client
+ui press OK
+ui wait 1500
+ui press Online lobby
+ui wait 3000
+ui shot cn-2-online-3s
+ui wait 8000
+ui shot cn-3-online-11s
+ui ids
+ui wait 500
+ui quit

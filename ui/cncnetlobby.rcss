@@ -99,10 +99,10 @@
 }
 
 /* A name that does not fit ends in an ellipsis, and the row's hover tip gives the whole game and map. */
-.col-name { width: 170dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.col-map { width: 150dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.col-players { width: 54dp; white-space: nowrap; }
-.col-status { width: 90dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.col-name { width: 160dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.col-map { width: 130dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.col-players { width: 76dp; white-space: nowrap; }
+.col-status { width: 96dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 #games
 {

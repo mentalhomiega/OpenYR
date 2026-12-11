@@ -991,7 +991,8 @@ body.netgame.teams #players { height: 178dp; }
 body.netgame #players .item { height: 24dp; line-height: 24dp; }
 body.netgame #players .cell-mark { width: 24dp; margin-left: 6dp; }
 body.netgame #players .cell-house { width: 26dp; }
-body.netgame #players .cell-name { width: 420dp; }
+body.netgame #players .cell-name { width: 250dp; }
+body.netgame #players .cell-color { display: inline-block; vertical-align: top; width: 170dp; overflow: hidden; white-space: nowrap; color: var(--t-muted, #a99bc9); }
 body.netgame #players .cell-detail { width: 150dp; }
 
 /* The CnCNet room has a column for everything a player has chosen, spelled out, under headings: the host's and
@@ -1118,8 +1119,8 @@ body.netgame.guest #settings input[type='range'] sliderbar
 	background-color: var(--t-disabled-check, #5f4a80);
 }
 
-/* The CnCNet lobby's column headings start where the rows' text does: the row's 8dp padding and 3dp edge. */
-body[data-model="cncnetlobby"] .heading
+/* The CnCNet lobby's and the map picker's column headings start where the rows' text does: the row's 8dp padding and 3dp edge. */
+body[data-model="cncnetlobby"] .heading, body[data-model="scenario"] .heading
 {
 	padding-left: 12dp;
 }
@@ -2446,6 +2447,14 @@ body.netlobby #join:hover
 body.netlobby #join:active
 {
 	decorator: vertical-gradient(var(--t-accent, #b46bff) var(--t-accent-strong, #d29bff));
+}
+
+/* Join stays dim until a game is picked from the list. */
+body.netlobby #join.disabled, body.netlobby #join.disabled:hover, body.netlobby #join.disabled:active
+{
+	color: var(--t-disabled-text, #5f5873);
+	border-color: var(--t-disabled-edge, #2c2638);
+	decorator: vertical-gradient(var(--t-disabled-top, #1c1825) var(--t-disabled-bottom, #141119));
 }
 
 /* The main menu shows the game's logo above its panel. titlelogo is cut from the installed title

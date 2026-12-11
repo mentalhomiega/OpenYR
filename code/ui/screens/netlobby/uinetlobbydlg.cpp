@@ -35,6 +35,7 @@
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/screens/netlobby/uinetlobby.h"
+#include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
@@ -240,6 +241,22 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 };
 
 
+// Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
+std::string Host_Start_Problem(std::string const & note)
+{
+	if (Session.Players.Count() < 2) {
+		return("Go! waits for another player to join the game.");
+	}
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType const * who = Session.Players[index];
+		if (who->Player.Status == 0 && std::strcmp(who->Name, Session.GameName) != 0) {
+			return("Go! waits for " + std::string(who->Name) + " to press Accept.");
+		}
+	}
+	return(note);
+}
+
+
 void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 {
 	state.Kind = Kind_Of(Net2LobbyPhase);
@@ -268,6 +285,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		state.Game = Net2CurrentGame() < 0 ? 0 : Net2CurrentGame();
 	}
 
+	state.CanJoin = state.Game >= 1;
+
+	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Players.clear();
 	if (state.Kind == UI_NET_LOBBY_GAMES && Net2CurrentGame() == 0) {
 		UINetPlayerRow row;
@@ -290,6 +310,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			row.Color = Player_Color_Is_Custom(who->Player.CustomColor) ? UI_Color_CSS(Player_Color_Preview(who->Player.CustomColor)) : UI_Color_Text(Lobby_Color_Ref(who->Player.Color));
 
 			Show_House(row, who->Player.House);
+			int const stock = who->Player.Color;
+			row.ColorName = UI_Color_Button_Name(Index_In_Range(stock, state.Colors.size()) ? state.Colors[stock].Label : std::string(), who->Player.CustomColor);
 
 			if (std::strcmp(who->Name, Session.GameName) == 0) {
 				who->Player.Status = 1;
@@ -327,7 +349,6 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
 	}
 
-	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Color = (Session.ColorIdx >= 0 && Session.ColorIdx < (int)state.Colors.size()) ? Session.ColorIdx : 0;
 	state.CustomColor = Player_Color_Is_Custom(Session.CustomColor) ? Session.CustomColor : 0;
 	state.Rivals.clear();
@@ -369,6 +390,10 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
 		&& Lan_Lobby_Guest_Problem().empty();
 	state.CanGo = true;
+	if (state.Kind == UI_NET_LOBBY_HOST) {
+		state.StartNote = Host_Start_Problem(state.StartNote);
+		state.CanGo = state.StartNote.empty();
+	}
 }
 
 
