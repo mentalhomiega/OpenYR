@@ -6,7 +6,7 @@ ui press Single Player
 ui wait 1500
 ui press Skirmish
 ui wait 3000
-ui press Multiplay Map
+ui press Map
 ui wait 2000
 ui set search territorial
 ui wait 800

@@ -39,12 +39,12 @@
 	</div>
 	<div id="buttons">
 		<div id="difficulty-row">
-			<span class="caption" id="difficulty-caption">Difficulty</span>
+			<span class="caption" id="difficulty-caption">Difficulty<span class="colon">:</span></span>
 			<select id="difficulty" data-event-change="queue('difficulty', ev.value)"><option data-for="entry : difficulties" data-attr-value="it_index" data-attrif-selected="it_index == difficulty">{{entry.label}}</option></select>
 		</div>
 		<div id="play-note" data-if="!playable">Play is off. {{notice}}</div>
 		<div id="actions">
-			<button id="back" class="big" data-event-click="queue('cancel')">Back</button>
+			<button id="back" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 			<button id="play" class="big primary" data-class-disabled="!playable" data-event-click="queue('ok')">Play</button>
 		</div>
 	</div>

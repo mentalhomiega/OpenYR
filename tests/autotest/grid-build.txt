@@ -3,7 +3,7 @@
 ; twelve types, so Q starts the first one (a power plant for the Africans). V is the twelfth key and WaypointMode
 ; without the modifier; with it held, V must not switch WaypointMode on, and without it, V must. The screenshot
 ; is taken while the modifier is held, so the grid keys show on the cameos.
-; Run: scripts/run_autotest.ps1 -Build agent15 -Script src-agent15/tests/autotest/grid-build.txt -Width 1024 -Height 768 -Seconds 120 -Filter "AUTOTEST|Exception" -Settings $'[Options]
+; Run: scripts/run_autotest.ps1 -Build agent15 -Script src-agent15/tests/autotest/grid-build.txt -Width 1024 -Height 768 -Seconds 120 -Filter "AUTOTEST|Exception" -Settings $'[Options]
 InterfaceStyle=Modern' -ShotDir "E:/Claude ra2 decomp/shots/controls"
 30 scheme Modern
 32 view 60 42

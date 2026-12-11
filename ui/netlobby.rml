@@ -15,19 +15,19 @@
 </head>
 <body class="netlobby" template="dialog" data-model="netlobby">
 	<p id="title">Network games</p>
-	<span class="caption" id="cap-name">Your Name:</span>
+	<span class="caption" id="cap-name">Your Name<span class="colon">:</span></span>
 	<input type="text" id="handle" maxlength="16" data-value="handle" data-event-change="queue('handle', 0, ev.value)"/>
 	<span class="caption" id="cap-chat">Lobby chat</span>
 	<div id="chat" class="list log"><div class="rows">
 		<p class="line" data-for="line : chat" data-style-color="line.color">{{line.text}}</p>
 	</div></div>
 	<input type="text" id="say" maxlength="255" data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/>
-	<span class="caption" id="cap-games">Games:</span>
+	<span class="caption" id="cap-games">Games<span class="colon">:</span></span>
 	<div id="games" class="list"><div class="rows">
 		<div class="item" data-for="entry : games" data-class-channel="it_index == 0" data-class-selected="it_index == game" data-event-click="queue('game', it_index)" data-event-dblclick="queue('join')"><span class="hash" data-if="it_index == 0">#</span>{{entry.label}}</div>
 		<p id="nogames" data-if="games.size &lt; 2">No games found on your network.</p>
 	</div></div>
-	<span class="caption" id="cap-players">Players:</span>
+	<span class="caption" id="cap-players">Players<span class="colon">:</span></span>
 	<div id="players" class="list"><div class="rows">
 		<div class="item" data-for="row : players">{{row.name}}</div>
 	</div></div>

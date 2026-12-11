@@ -21,7 +21,7 @@
 	<div id="columns">
 		<div id="left">
 			<div class="row" id="filters">
-				<span id="searchlabel">Search:</span><input type="text" id="filter" maxlength="40" tip="Search game names, maps and hosts" data-value="filter" data-event-change="queue('filter', 0, ev.value)"/>
+				<span id="searchlabel">Search<span class="colon">:</span></span><input type="text" id="filter" maxlength="40" tip="Search game names, maps and hosts" data-value="filter" data-event-change="queue('filter', 0, ev.value)"/>
 				<label class="check" tip="Hide games that are locked or need a password"><input type="checkbox" data-attrif-checked="hidelocked" data-event-click="queue('hidelocked', hidelocked ? 0 : 1)"/>Hide locked</label>
 				<label class="check" tip="Hide games from other versions, which this build cannot join"><input type="checkbox" data-attrif-checked="hideother" data-event-click="queue('hideother', hideother ? 0 : 1)"/>Hide other versions</label>
 			</div>
@@ -34,7 +34,7 @@
 			<p id="gamecount">{{gamecount}}</p>
 			<p id="detail">{{detail}}</p>
 			<div class="row" id="gamebuttons">
-				<span id="passwordlabel">Password:</span><input type="text" id="password" maxlength="20" tip="The password for the game you join or host" data-value="password" data-event-change="queue('password', 0, ev.value)"/>
+				<span id="passwordlabel">Password<span class="colon">:</span></span><input type="text" id="password" maxlength="20" tip="The password for the game you join or host" data-value="password" data-event-change="queue('password', 0, ev.value)"/>
 				<button id="join" data-class-disabled="!canjoin" data-attr-tip="jointip" data-event-click="queue('join')">[[TXT_JOIN]]</button>
 				<button id="host" data-class-disabled="!canhost" data-attr-tip="hosttip" data-event-click="queue('host')">Host game</button>
 			</div>
@@ -57,7 +57,7 @@
 					<button id="whisper" data-class-disabled="!canwhisper" tip="Open a private conversation with the selected player (or double-click a name)" data-event-click="queue('whisper', -1)">Message</button>
 				</div>
 			</div>
-			<div class="row" id="sayrow"><span id="saylabel">Chat:</span><input type="text" id="say" maxlength="400" tip="Enter sends. /me does an action; /msg name text sends a private message." data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/></div>
+			<div class="row" id="sayrow"><span id="saylabel">Chat<span class="colon">:</span></span><input type="text" id="say" maxlength="400" tip="Enter sends. /me does an action; /msg name text sends a private message." data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/></div>
 		</div>
 	</div>
 	<div class="row" id="buttons">

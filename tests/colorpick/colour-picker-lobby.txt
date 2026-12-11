@@ -21,12 +21,12 @@ ui wait 1000
 ui box picker-chip
 ui box field-marker
 ui shot picker-wheel-seat0
-ui press Back
+ui click picker-back
 ui wait 1000
 ui click swatch1
 ui wait 1500
 ui shot picker-open-seat1
-ui press Back
+ui click picker-back
 ui wait 1000
 ui shot lobby-end
 ui quit

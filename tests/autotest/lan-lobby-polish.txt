@@ -16,7 +16,7 @@ ui shot lan-2-host
 ui click color-pick
 ui wait 800
 ui shot lan-3-colorpick
-ui press Back
+ui click picker-back
 ui wait 500
 ui click pick
 ui wait 2500

@@ -21,7 +21,7 @@ ui wait 1000
 ui pointer colorfield 0.22 0.35
 ui wait 1000
 ui shot netgame-picker-wheel
-ui press Back
+ui click picker-back
 ui wait 1000
 ui shot netgame-end
 ui quit

@@ -20,7 +20,7 @@ ui shot lobby-preset
 ui click swatch1
 ui wait 1500
 ui shot picker-taken
-ui press Back
+ui click picker-back
 ui wait 1000
 ui click swatch0
 ui wait 1000

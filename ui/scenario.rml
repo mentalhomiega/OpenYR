@@ -14,13 +14,13 @@
 	<link type="text/rcss" href="scenario.rcss"/>
 </head>
 <body template="dialog" data-model="scenario">
-	<p id="title">Select Multiplayer Map</p>
+	<p id="title">Select Map</p>
 	<div id="filters">
-		<span class="caption" id="searchlabel">Search:</span><input type="text" id="search" maxlength="40" tip="Type part of a map's name or file name. Up and Down choose a map, Enter picks it." data-value="filter" data-event-change="queue('search', 0, ev.value)"/>
-		<span class="caption" id="playerslabel">Players:</span><select id="players" tip="Show only maps with this many start positions" data-event-change="queue('players', ev.value)">
+		<span class="caption" id="searchlabel">Search<span class="colon">:</span></span><input type="text" id="search" maxlength="40" tip="Type part of a map's name or file name. Up and Down choose a map, Enter picks it." data-value="filter" data-event-change="queue('search', 0, ev.value)"/>
+		<span class="caption" id="playerslabel">Players<span class="colon">:</span></span><select id="players" tip="Show only maps with this many start positions" data-event-change="queue('players', ev.value)">
 			<option data-for="c : counts" data-attr-value="c.value" data-attrif-selected="c.value == players">{{c.label}}</option>
 		</select>
-		<span class="caption" id="orderlabel">Sort by:</span><select id="order" tip="The order of the list" data-event-change="queue('order', ev.value)">
+		<span class="caption" id="orderlabel">Sort by<span class="colon">:</span></span><select id="order" tip="The order of the list" data-event-change="queue('order', ev.value)">
 			<option value="0" data-attrif-selected="order == 0">Name</option>
 			<option value="1" data-attrif-selected="order == 1">Players</option>
 		</select>
