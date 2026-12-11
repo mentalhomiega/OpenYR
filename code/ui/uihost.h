@@ -74,6 +74,9 @@ class UIShellHostClass
 		// Is the menu battle drawn behind the menus, in place of the title art?
 		virtual bool Live_Background(void) const { return(false); }
 
+		// Has the title picture no art, so the classic style must not cut its column and bar from it?
+		virtual bool Title_Art_Missing(void) const { return(false); }
+
 		// Brings the data of the HUD documents up to date before an interface pass.
 		virtual void Update_Hud(void) {}
 };

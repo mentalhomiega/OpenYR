@@ -32,7 +32,8 @@ void Load_Progress_Begin(char const * text, bool backdrop)
 	}
 
 	Notice = std::make_unique<UIWaitBoxClass>();
-	if (!Notice->Show(text, true, !backdrop)) {
+	// Over a loading picture the picture's own bar shows the progress, so the notice has none.
+	if (!Notice->Show(text, backdrop, !backdrop)) {
 		Notice.reset();
 	}
 }
@@ -57,6 +58,7 @@ void Load_Progress_Step(char const * text, double fraction)
 
 	Notice->Set_Step(text, fraction);
 	AutoTest_Load_Progress_Shown(text, fraction);
+	AutoTest_Load_Notice_Shown(*Notice);
 }
 
 

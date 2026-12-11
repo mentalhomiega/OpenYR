@@ -308,6 +308,11 @@ class UIEngineHostClass : public UIShellHostClass
 			return(Shellmap_Running());
 		}
 
+		virtual bool Title_Art_Missing(void) const override
+		{
+			return(UI_Theme_Title_Art_Missing());
+		}
+
 		virtual void Log(char const * text) override
 		{
 			DebugString("%s", text);

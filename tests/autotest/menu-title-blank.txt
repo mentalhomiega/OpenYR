@@ -1,0 +1,13 @@
+; The classic main menu when a mod's Title.PCX has no art, such as Mental Omega's warning screen (a line of text on black). The
+; classic style cuts its right-hand column and bottom bar from that picture, so the menu showed fragments of the text. With no art
+; in the picture it draws plain dark panels instead. The log holds "Title picture Title.PCX: <n>% of it is one colour, so it has
+; no art"; with stock Yuri's Revenge data it says "has art" and the shot shows the stock column and bar. The test mod's picture is
+; made for this check; Mental Omega itself (-Mods MentalOmega) gives the same result.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent57 -Script src-agent57/tests/autotest/menu-title-blank.txt -Menus -MenuStyle Classic -Mods tests/autotest/blank-title -Width 1280 -Height 720 -Seconds 100 -Filter "Title picture|UISCRIPT waitfor|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shot title-blank
+ui press Single Player
+ui wait 1200
+ui shot title-blank-singleplayer
+ui quit

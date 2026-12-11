@@ -248,6 +248,8 @@ bool Key_From_Name(std::string const & name, Rml::Input::KeyIdentifier & key)
 		{"right", Rml::Input::KI_RIGHT},
 		{"pageup", Rml::Input::KI_PRIOR},
 		{"pagedown", Rml::Input::KI_NEXT},
+		{"home", Rml::Input::KI_HOME},
+		{"end", Rml::Input::KI_END},
 		{"shift", Rml::Input::KI_LSHIFT},
 		{"ctrl", Rml::Input::KI_LCONTROL},
 		{"alt", Rml::Input::KI_LMENU},

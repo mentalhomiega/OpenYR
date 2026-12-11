@@ -59,8 +59,11 @@ void AutoTest_Require_RA2_Numbering(bool numbered);
 // no script step runs while it shows.
 bool AutoTest_Post_Win(void);
 
+class UIWaitBoxClass;
+
 void AutoTest_Loading_Screen_Shown(void);
 void AutoTest_Load_Progress_Shown(char const * text, double fraction);
+void AutoTest_Load_Notice_Shown(UIWaitBoxClass const & notice);
 void AutoTest_Rules_Read(void);
 
 // Saves the window once the multiplayer score screen is drawn in full, when a script is running.

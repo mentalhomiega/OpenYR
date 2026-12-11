@@ -11,10 +11,16 @@
 
 #include "ui/uitheme.h"
 
+#include "ccfile.h"
+#include "dbgprint.h"
 #include "globals.h"
 #include "goptions.h"
+#include "pcx.h"
+#include "surface.h"
 
+#include <algorithm>
 #include <filesystem>
+#include <memory>
 #include <random>
 
 namespace {
@@ -67,6 +73,43 @@ UIMenuTintType UI_Theme_Tint(void)
 		Random_Tint = (int)(device() % (unsigned int)UI_TINT_COUNT);
 	}
 	return((UIMenuTintType)Random_Tint);
+}
+
+
+// A title picture of which this share of the pixels, in percent, is one colour has no art. A mod's warning screen is such a
+// picture, a line of text on black (94%); the stock title picture, whose column is one flat colour, is at 69%.
+static const int BLANK_PICTURE_PERCENT = 85;
+
+
+bool UI_Theme_Title_Art_Missing(void)
+{
+	static int missing = -1;
+	if (missing >= 0) {
+		return(missing != 0);
+	}
+
+	missing = 0;
+	CCFileClass file("Title.PCX");
+	std::unique_ptr<Surface> picture(Read_PCX_File(file));
+	if (picture != nullptr && picture->Bytes_Per_Pixel() == 1) {
+		SurfaceLock const lock(*picture);
+		unsigned char const * pixels = lock.As<unsigned char>();
+		if (lock.Is_Valid()) {
+			int counts[256] = {};
+			int const width = picture->Get_Width();
+			int const height = picture->Get_Height();
+			for (int y = 0; y < height; y++) {
+				for (int x = 0; x < width; x++) {
+					counts[pixels[y * picture->Stride() + x]]++;
+				}
+			}
+			int const most = *std::max_element(counts, counts + 256);
+			missing = ((long long)most * 100 >= (long long)width * height * BLANK_PICTURE_PERCENT) ? 1 : 0;
+			DebugString("Title picture Title.PCX: %d%% of it is one colour, so it has %s\n", (int)((long long)most * 100 / (width * height)),
+				missing != 0 ? "no art" : "art");
+		}
+	}
+	return(missing != 0);
 }
 
 
