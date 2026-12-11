@@ -16,7 +16,7 @@ ui choose [-] Test Act One (2)
 ui wait 500
 ui choose [+] Test Act One (2)
 ui wait 500
-ui choose Allied 01: turned off
+ui choose Allied 01: turned off  (cannot start)
 ui wait 800
 ui shot mission-list-disabled
 ui choose Soviet 01: first of Act Two
