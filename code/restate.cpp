@@ -34,7 +34,8 @@
 
 /*
  * The scenario's briefing: the string table text its MISSIONMD.INI entry names, else the text
- * the scenario holds, else its text in the mission INI. When none of these gives text but
+ * the scenario holds, else its text in the mission INI, else the string table text that MISSION.INI labels (Red Alert 2's
+ * maps). When none of these gives text but
  * MISSIONMD.INI exists, the briefing is the text of the label Brief:Error.
  */
 static std::string Briefing_Text(ScenarioClass * scen)
@@ -71,6 +72,14 @@ static std::string Briefing_Text(ScenarioClass * scen)
 			if (strlen(buffer)) {
 				ini.Get_TextBlock(buffer, text, sizeof(text));
 			}
+		}
+	}
+
+	if (text[0] == '\0') {
+		std::string const labelled = Mission_Ini_Label_Briefing(scen->ScenarioName);
+		if (!labelled.empty()) {
+			DebugString("Restate: Fetching briefing label from Mission.ini\n");
+			return(labelled);
 		}
 	}
 

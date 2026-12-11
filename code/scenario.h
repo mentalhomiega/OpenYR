@@ -684,6 +684,10 @@ std::string Mission_Label_Text(char const * label, bool log_missing);
 // The label MISSIONMD.INI gives a map's briefing, empty when it names none. has_database is whether MISSIONMD.INI exists.
 std::string Mission_Database_Briefing_Label(char const * map, bool & has_database);
 
+// The text of the string table label that MISSION.INI gives a map's briefing, as Red Alert 2's maps do. Empty when the file,
+// the entry or the label is missing.
+std::string Mission_Ini_Label_Briefing(char const * map);
+
 void Lock_Scenario_Input(void);
 void Unlock_Scenario_Input(void);
 

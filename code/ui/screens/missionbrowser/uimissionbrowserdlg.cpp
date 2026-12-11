@@ -69,15 +69,17 @@ std::string Mission_Briefing(char const * map)
 	}
 
 	if (text[0] == '\0') {
+		// Red Alert 2 names a string table label in MISSION.INI, and Yuri's Revenge's text blocks name a section.
+		std::string const labelled = Mission_Ini_Label_Briefing(map);
+		if (!labelled.empty()) {
+			return(labelled);
+		}
+
 		CCFileClass mission_file("MISSION.INI");
 		if (mission_file.Is_Available()) {
 			CCINIClass ini;
 			ini.Load(mission_file, false);
-			// Red Alert 2 names a string table label here, and Yuri's Revenge's text blocks name a section.
 			std::string const entry = ini.Get_String(map, "Briefing");
-			if (!entry.empty() && StringTable.Find(entry.c_str()) != nullptr) {
-				return(Mission_Label_Text(entry.c_str(), false));
-			}
 			if (!entry.empty()) {
 				ini.Get_TextBlock(entry.c_str(), text, sizeof(text));
 			}

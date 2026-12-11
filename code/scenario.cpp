@@ -2120,6 +2120,18 @@ std::string Mission_Database_Briefing_Label(char const * map, bool & has_databas
 }
 
 
+std::string Mission_Ini_Label_Briefing(char const * map)
+{
+	CCFileClass file("MISSION.INI");
+	if (!file.Is_Available()) {
+		return(std::string());
+	}
+	CCINIClass ini;
+	ini.Load(file, false);
+	return(Mission_UI_Text(ini.Get_String(map, "Briefing")).value_or(std::string()));
+}
+
+
 // Writes a problem found in a map's lines to the debug log.
 static void Log_Map_Problem(char const * text)
 {

@@ -383,6 +383,11 @@ site_exclusions:
     keys: [Briefing]
     classification: excluded
     reason: A campaign mission's briefing label, read from MISSIONMD.INI and then MISSION.INI; the objectives screen shows the text it names, so it is menu text rather than game data.
+  - path: code/scenario.cpp
+    function: Mission_Ini_Label_Briefing
+    keys: [Briefing]
+    classification: excluded
+    reason: A Red Alert 2 map's briefing label in MISSION.INI, which the briefing page and the mission browser show as menu text; the label is not game or mod data.
   - path: code/ui/screens/missionbrowser/uimissionbrowserdlg.cpp
     function: Mission_Title
     keys: [UIName]
