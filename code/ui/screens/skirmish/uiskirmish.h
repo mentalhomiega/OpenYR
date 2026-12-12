@@ -10,6 +10,7 @@
 #pragma once
 
 #include "lobbymodes.h"
+#include "ui/uimappins.h"
 #include "ui/uipreview.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/uiscreen.h"
@@ -123,6 +124,10 @@ struct UISkirmishState
 
 	std::string MapName;
 	UIMapPreviewImage Preview;
+	/// Where the map's numbered starts lie on the preview (set with Starts), and the pins the lobby draws there: free, or
+	/// taken by the seat that holds the start. The presenter keeps the pins in step with the rows.
+	std::vector<UIMapPinSpot> PinSpots;
+	std::vector<UIMapPin> Pins;
 
 	bool Bases = true;
 	bool Crates = true;
@@ -183,6 +188,7 @@ class UISkirmishPresenterClass : public UIPresenterClass
 
 	private:
 		void Settle_Slots(void);
+		void Settle_Pins(void);
 		void Take_Lobby_Rows(void);
 		void Choose(int row, int field, int index);
 		void Take_Color(int row, int index);

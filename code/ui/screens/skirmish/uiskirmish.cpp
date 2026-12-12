@@ -149,6 +149,33 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		slot.ColorName = UI_Color_Button_Name(stock, slot.Custom);
 		slot.ColorTip = UI_Color_Name(stock, slot.Custom);
 	}
+
+	Settle_Pins();
+}
+
+
+/// <summary>
+/// Builds the pins over the map preview: one for each numbered start, taken by the playing row that holds it, in that row's
+/// colour, and free otherwise. A row set to Random holds no pin until the game starts.
+/// </summary>
+void UISkirmishPresenterClass::Settle_Pins(void)
+{
+	UISkirmishState & state = State;
+	state.Pins.clear();
+	for (UIMapPinSpot const & spot : state.PinSpots) {
+		std::string occupant;
+		std::string color;
+		for (int row = 0; row < state.Rows && occupant.empty(); row++) {
+			UISkirmishSlot const & slot = state.Slots[row];
+			if (state.Is_Active(row) && slot.Start > 0 && slot.Start < (int)state.Starts.size() && state.Starts[slot.Start].Value == spot.Number) {
+				occupant = row == 0 ? (state.Handle.empty() ? std::string("You") : state.Handle) : state.Kinds[slot.Kind].Label + " computer";
+				color = slot.Swatch;
+			}
+		}
+		UIMapPin pin = UI_Map_Pin_Make(spot, occupant, color);
+		pin.Choice = UI_Skirmish_Option_Index(state.Starts, spot.Number);
+		state.Pins.push_back(pin);
+	}
 }
 
 
@@ -286,6 +313,13 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		Choose(intent.Value, FIELD_SIDE, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "slotstart") {
 		Choose(intent.Value, FIELD_START, std::atoi(intent.Text.c_str()));
+	} else if (intent.Name == "pinstart") {
+		// A click on a free pin gives the person's own seat that start; a pin another seat holds is left alone.
+		for (UIMapPin const & pin : State.Pins) {
+			if (pin.Choice == intent.Value && !pin.Taken) {
+				Choose(0, FIELD_START, intent.Value);
+			}
+		}
 	} else if (intent.Name == "slotteam") {
 		Choose(intent.Value, FIELD_TEAM, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "bases") {
@@ -508,6 +542,7 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			}
 
 			Show_Surface("preview", Shown, Data.State.Preview);
+			Fit_Overlay("preview", "pins", Data.State.Preview, PinFit);
 			Show_Picker(Data.State.Picker);
 		}
 
@@ -575,6 +610,19 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			slot.RegisterMember("colorname", &UISkirmishSlot::ColorName);
 			slot.RegisterMember("colortip", &UISkirmishSlot::ColorTip);
 
+			Rml::StructHandle<UIMapPin> pin = model.RegisterStruct<UIMapPin>();
+			if (!pin) {
+				return(false);
+			}
+			pin.RegisterMember("number", &UIMapPin::Number);
+			pin.RegisterMember("left", &UIMapPin::Left);
+			pin.RegisterMember("top", &UIMapPin::Top);
+			pin.RegisterMember("taken", &UIMapPin::Taken);
+			pin.RegisterMember("color", &UIMapPin::Color);
+			pin.RegisterMember("textcolor", &UIMapPin::TextColor);
+			pin.RegisterMember("tip", &UIMapPin::Tip);
+			pin.RegisterMember("choice", &UIMapPin::Choice);
+
 			if (!UI_Register_Color_Structs(model)) {
 				return(false);
 			}
@@ -590,6 +638,8 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			return(UI_Rml_Setting_Rows_Bind(model, "settingrows", state.LobbyRows)
 				&& model.RegisterArray<std::vector<UISkirmishOption>>()
 				&& model.RegisterArray<std::vector<UISkirmishSlot>>()
+				&& model.RegisterArray<std::vector<UIMapPin>>()
+				&& live("pins", &state.Pins)
 				&& model.RegisterArray<std::vector<UIColorPresetOption>>()
 				&& model.RegisterArray<std::vector<UIColorRampStep>>()
 				&& live("handle", &state.Handle)
@@ -643,6 +693,8 @@ class UISkirmishViewClass : public UIColorPickViewClass
 		// The names of the bound values Sync dirties, filled in by Bind.
 		std::vector<char const *> Live;
 		int Shown;
+		// Where the pins' layer lies over the preview (see Fit_Overlay).
+		int PinFit[4] = {-1, -1, -1, -1};
 		int Chosen[UI_SKIRMISH_MAX_SLOTS][FIELDS];
 		// The same for the lobby's drop-downs, by element id.
 		std::map<std::string, int> LobbyChosen;
