@@ -303,6 +303,27 @@ void MissionClass::AI(void)
 }
 
 
+/// <summary>
+/// Switches to a mission at once, without queuing it (MissionClass::ForceMission, 0x5B2FD0). The queued mission is dropped, the
+/// mission state machine restarts and the next frame runs the new mission's handler. A Wait mission is not left for Guard.
+/// </summary>
+/// <param name="mission">The mission to take up.</param>
+void MissionClass::Force_Mission(MissionType mission)
+{
+	if (CurrentMission == MISSION_WAIT && mission == MISSION_GUARD) {
+		return;
+	}
+	Sync_Record_Mission(*this, CurrentMission, mission, SYNC_MISSION_ASSIGN, (unsigned)(uintptr_t)_ReturnAddress());
+	CurrentMission = mission;
+	MissionQueue = MISSION_NONE;
+	IsMissionUnloadStandby = false;
+	Status = 0;
+	MissionStartFrame = Frame;
+	MissionAccumulateTime = 0;
+	Timer = 0;
+}
+
+
 /***********************************************************************************************
  * MissionClass::Commence -- Start script with new order.                                      *
  *                                                                                             *
