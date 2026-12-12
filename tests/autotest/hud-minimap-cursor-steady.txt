@@ -1,0 +1,33 @@
+; The pointer over the modern panel's radar keeps one shape. With a tank selected, the radar's gadget shows the move cursor (18, MOUSE_CAN_MOVE)
+; where an order is possible; the tactical map's hover and the panel's arrow must not take it back, which showed as a flicker.
+; shapechanges counts how many times the shape changed since the last shapechanges step: it is 1 or 0 over a rest, never one per frame.
+; Expected: after the first move, shapechanges is 0 on every later line and shape reads shown 18 with the tank selected, at all three radar points;
+; at 300,300 on the map it still reads 18. Before the fix shapechanges counts in the thousands and shape reads shown 0 (the arrow).
+; Run: scripts/run_autotest.ps1 -Build agent72 -Script src-agent72/tests/autotest/hud-minimap-cursor-steady.txt -Width 1280 -Height 720 -Country 0 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Modern" -Filter "AUTOTEST   (shape|shapechanges|selected)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAAIRC 50 46
+20 view 56 40
+25 grantunit MTNK 52 44
+310 select MTNK
+315 selected
+320 windowmove 1139 98
+322 shapechanges
+324 shape
+340 shape
+360 shape
+380 shape
+400 shapechanges
+402 shape
+410 windowmove 1188 128
+430 shapechanges
+432 shape
+460 shapechanges
+462 shape
+470 windowmove 1100 100
+490 shapechanges
+492 shape
+520 shapechanges
+610 windowmove 300 300
+620 shape
+700 quit
