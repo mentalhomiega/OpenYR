@@ -1,0 +1,33 @@
+; Mission browser without debug mode: the Testing group, whose missions are named by their map files, is not listed at all, so the
+; arrow keys, Page Down and End can never reach it. The rows are the group headers and the two missions of Yuri's Revenge ("[-] Yuri's
+; Revenge: Allied (1)", the Allied mission, "[-] Yuri's Revenge: Soviet (1)", the Soviet mission): `AUTOTEST count #missions .item` is 4, and no row
+; reads Testing. After End, then Down, Page Down and Down again the selection stays on the Soviet mission and the count stays 4. `UISCRIPT choose` for the Testing header reports no such visible text.
+; mission-browser-keys-end.txt runs the same keys in debug mode, where the group shows closed.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/mission-browser-testing-hidden.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 100 -Filter "AUTOTEST selected|AUTOTEST count|AUTOTEST shown|UISCRIPT +choose|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui count #missions .item
+ui choose [+] Testing (12)
+ui wait 300
+ui selected missions
+ui key end
+ui wait 300
+ui selected missions
+ui key down
+ui wait 300
+ui selected missions
+ui key pagedown
+ui wait 300
+ui selected missions
+ui key down
+ui wait 300
+ui selected missions
+ui count #missions .item
+ui shot mission-browser-testing-hidden
+ui quit
+
