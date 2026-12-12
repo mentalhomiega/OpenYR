@@ -304,7 +304,9 @@ void UINetLobbyPresenterClass::Refresh(void)
 	if (State.Kind == UI_NET_LOBBY_HOST || State.Kind == UI_NET_LOBBY_GUEST) {
 		std::vector<std::string> names;
 		for (UINetPlayerRow const & row : State.Players) {
-			names.push_back(row.Name);
+			if (!row.Computer) {
+				names.push_back(row.Name);
+			}
 		}
 		for (UILobbyCue const cue : Cues.Changes(names, State.LastSaid, State.Starting)) {
 			UI_Lobby_Cue(cue);

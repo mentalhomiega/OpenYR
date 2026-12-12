@@ -99,6 +99,7 @@ struct UINetPlayerRow
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
 	bool Selected = false;
 	bool Kickable = true;   // False for the host's own row.
+	bool Computer = false;  // A computer seat, which makes no sound when it comes or goes.
 
 	/// Sets the status text, the mark picture and its hint from whether the player hosts the room or has accepted, as a LAN
 	/// and a CnCNet room both show them.

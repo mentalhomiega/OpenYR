@@ -113,6 +113,7 @@ static void Show_Layout_Computers(UINetLobbyState & state, LobbyLayoutType const
 		Show_House(row, enemy.Side);
 		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
 		row.Kickable = false;
+		row.Computer = true;
 		state.Players.push_back(row);
 	}
 }
