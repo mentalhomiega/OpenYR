@@ -27,6 +27,31 @@ The rules below apply to every menu, settings page, lobby and dialog. The modern
 7. **Focus.** A button the keyboard has reached gets a thicker edge, and a check box label an underline, besides the brighter text.
 8. **Panels.** A panel has a 1 dp edge, a 6 dp corner and a 16 dp title over a rule.
 
+## The Bracket theme
+
+The modern style draws every panel, inner box and button in the "Bracket" look: cut-corner frames in the faction's colour round dark tinted fills. The in-game build panel and command bar use the same frame ([INGAME_UI.md](INGAME_UI.md#the-look-of-the-panels)), so the menus and the game match. The classic style is unchanged.
+
+| File | What it holds |
+| --- | --- |
+| `ui/themes/modern/tint-allied.rcss`, `tint-soviet.rcss`, `tint-yuri.rcss` | The colours of each tint, as 39 `--t-` variables. The Soviet tint is a true red (`#f32112` for the accent), not a salmon. |
+| `ui/themes/modern/frames.rcss` | The shapes, read after `theme.rcss` and the tints: the sprite boxes of `pframes.png`, the panel, inner box and button frames, the headings and the primary button. Every size is a token above and every colour a `--t-` variable. |
+| `ui/pframes.png` | The frame sprites, grey on transparency, so `image-color` gives each the faction's colour. Our own drawing: `tools/uitheme/make_frames.py` draws it and prints the boxes `frames.rcss` and `hud.rcss` declare. |
+| `tools/uitheme/make_tokens.py` | Writes the three tint sheets and `code/ui/uitinttable.inc`, the same recipe for the tints a mod adds, from one hue per faction. |
+
+The rules of the look, which the screens follow:
+
+- **Panels** stand in the large cut-corner frame; the boxes inside a panel (the lobby's player list, switches and settings, the mission briefing) in a quieter frame of the same shape.
+- **Headings** are small tracked capitals in the caption colour, over a rule. The text in the file keeps its case; `text-transform` capitalises it, so a mod that wants mixed case overrides one rule.
+- **Buttons** have the small frame. The one under the pointer takes the bright accent, the pressed one a darker fill, and a disabled one is flat grey with a dim frame, so no state relies on colour alone.
+- **The confirming button** (`primary`) is brighter and bold, and has a solid bar at its left, so it reads without its colour.
+- **Focus** keeps the thicker edge of rule 7, which the frame sprites do not replace.
+
+### One place for mods
+
+A mod recolours the menus by replacing the tint sheets, or changes the whole look by replacing `frames.rcss` (and `pframes.png`). It adds a tint with an accent colour in its `mod.ini` instead, and the game derives the colours; see [the manual](../manual/content/formats/mod-ini.md). The tint list is data: the game's three and the tints the mods in force add (`UI_Theme_Tint_Count`, `UI_Theme_Tint_Info` in `code/ui/uitheme.h`). A mod's tint sets its `--t-` variables on each document, over the sheets' defaults, and shows its logo on the title menu. The Menu theme setting is saved by the tint's name; a name no tint has, such as the tint of a mod no longer in force, is treated as Random without losing the saved value. `tests/autotest/menu-tint-mod.txt` and its mod folder test it.
+
+The side style sheets (`side-gdi.rcss` and the others) never reach the menus: while the menu battle runs the shell applies none, since the battle is a scenario played as a side but no match (`ui-side-sheet-menu.txt`).
+
 ## What the checks read
 
 `ui audit` lists the font size, size and colours of every control of a screen, and `ui samesize` and `ui order` keep the confirm pair of a screen in one size and one order. [AUTOTEST.md](AUTOTEST.md) describes the steps.

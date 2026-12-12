@@ -259,12 +259,24 @@ and ignores the settings.
 The build panel, the command bar and the modern tooltip share one chrome, which the rules of `ui/hud.rcss` (`.chrome`) draw from
 the colours the game gives. Every state below differs in brightness or shape, not in colour alone.
 
+The frame is the "Bracket" frame of the modern menus ([UI_CONSISTENCY.md](UI_CONSISTENCY.md#the-bracket-theme)): a cut-corner outline, with the
+top right and bottom left corners taken off, with a clear middle. It is a nine-slice sprite of `ui/pframes.png` (`hud-line`), drawn by
+`tools/uitheme/make_frames.py`, so it comes from no game file and stays sharp at every size.
+
 | Layer, from the outside in | What shows |
 |---|---|
-| Outer line | One frame pixel of near black round the panel, which sets its edge off from a bright map. |
-| Border | One pixel in the side's colour, three pixels along the top edge. |
-| Inner line | One pixel in the side's dark shade. |
-| Background | The background colour at the Sidebar opacity percent, under a shade that darkens it a little at the top and more at the bottom. |
+| Fill | A sprite of the frame's shape (`hud-fill`) that the model colours with the panel's background colour at the Sidebar opacity percent, so the setting works and the fill stays inside the cut corners. |
+| Frame | The `hud-line` sprite coloured with the side's colour: a two pixel line, a dark gap and an inner line, with the corners cut. It reaches one frame pixel beyond the panel's box. |
+
+The side's colour and the background colour come from the game as before (`hud.ini` `[Colors]`, or a side's own interface colour), and
+`data-style-image-color` on the two layers of `hudpanel.rml` and `hudcommandbar.rml` gives them to the sprites. The dark outer line, the
+sheen, the inner line and the cap along the top that the earlier chrome drew are gone, and so is the sheen of the tooltip, whose frame
+is a plain border in the side's colour.
+
+**Sidebar opacity.** The setting is a percent from 0 to 100 and starts at 40, so the map shows through most of the panel. A mod forces the
+value for every player with `SidebarOpacity=` in the `[Display]` section of its `mod.ini` (`Sidebar_Opacity_Forced`, `Sidebar_Opacity_In_Force`
+in `hud.h`); 100 gives a solid panel and 0 a clear one. The Graphics page then shows the mod's value on a greyed slider. The game's own code
+reads the value in force, never `Options.SidebarOpacity`, so every drawing of the panel agrees.
 
 Inside the build panel, from `ui/hudpanel.rcss`:
 

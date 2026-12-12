@@ -55,6 +55,8 @@ needs them.
 |---|---|---|
 | `Lower(text)`, `Upper(text)` | `strutil.h` | Copies with each byte passed through `tolower` or `toupper`, so the letters changed follow the C locale. |
 | `Trim_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at either end. It points into `text`. |
+| `Sidebar_Opacity_In_Force()`, `Sidebar_Opacity_Forced()` | `hud.h` | The percent of the in-game panels' background that stays solid, a mod's `[Display] SidebarOpacity=` when it forces one, else the player's setting; and whether a mod forces it. Read this, never `Options.SidebarOpacity`, wherever the panel is drawn. |
+| `UI_Theme_Tint_Count()`, `UI_Theme_Tint_Info(tint)`, `UI_Theme_Tint_Find(id)`, `UI_Theme_Derive_Tokens(accent)` | `ui/uitheme.h` | The menu tints there are (the game's three and those the mods in force add), one by index or name, and the `--t-` colour variables made from an accent colour. `UIHostClass::Menu_Tint_Count` and `Menu_Tint_Info` give the shell the same list. |
 | `Force_Choice(text)`, `FORCE_NONE` | `uicontrol.h` | The value of a mod's force key such as `SupportPowersTab`: 1 for yes, 0 for no, and `FORCE_NONE` for any other value, such as `auto`, which leaves the choice to the player. |
 | `Trimmed(text, blanks)`, `TRIM_SPACE_TAB`, `TRIM_SPACE_TAB_EOL`, `TRIM_ISSPACE` | `strutil.h` | The same trim as an owned string, and the three blank sets callers pass: space and tab, those plus CR and LF, and the six bytes `isspace` accepts in the C locale. Pick the set the file format needs. |
 | `Trim_End_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at its end only. |
