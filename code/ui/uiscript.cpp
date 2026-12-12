@@ -979,6 +979,28 @@ bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "id id" logs how far the second element's horizontal centre lies from the first's, in dp, and the first's width as a share of the second's.
+bool Step_Centred(Rml::Context * context, UIStepType const & step, long long)
+{
+	std::string first_id;
+	std::string second_id;
+	Rml::Element * first = nullptr;
+	Rml::Element * second = nullptr;
+	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+		return(false);
+	}
+
+	float const ratio = context->GetDensityIndependentPixelRatio();
+	Rml::Vector2f const a_size = first->GetBox().GetSize(Rml::BoxArea::Border);
+	Rml::Vector2f const b_size = second->GetBox().GetSize(Rml::BoxArea::Border);
+	float const a_centre = first->GetAbsoluteOffset(Rml::BoxArea::Border).x + a_size.x / 2.0f;
+	float const b_centre = second->GetAbsoluteOffset(Rml::BoxArea::Border).x + b_size.x / 2.0f;
+	DebugString("AUTOTEST centred %s %s off %.1fdp width %.0f%%\n", first_id.c_str(), second_id.c_str(), (a_centre - b_centre) / ratio,
+		b_size.x > 0.0f ? a_size.x * 100.0f / b_size.x : 0.0f);
+	return(false);
+}
+
+
 // "id id" logs the size in dp of two elements and whether they match: AUTOTEST samesize <id> <w>x<h>dp | <id> <w>x<h>dp: 1 or 0.
 bool Step_Samesize(Rml::Context * context, UIStepType const & step, long long)
 {
@@ -1287,6 +1309,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},
 		{"samesize", Step_Samesize},
+		{"centred", Step_Centred},
 		{"order", Step_Order},
 		{"samefont", Step_Samefont},
 		{"setting", Step_Setting},

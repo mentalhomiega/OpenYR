@@ -916,6 +916,10 @@ static void Apply_Mod_Theme(Rml::ElementDocument & document, UIModTheme const * 
 	document.SetAttribute("data-modtokens", Rml::String());
 	document.SetAttribute("data-modtheme", key);
 	document.SetClass("mod-theme", theme != nullptr);
+	if (document.GetAttribute<Rml::String>("data-modlogo", "") == "1" && (theme == nullptr || theme->Logo.empty())) {
+		document.SetClass("tint-logo", false);
+		document.SetAttribute("data-modlogo", Rml::String());
+	}
 	if (theme == nullptr) {
 		return;
 	}
@@ -929,10 +933,7 @@ static void Apply_Mod_Theme(Rml::ElementDocument & document, UIModTheme const * 
 
 	if (!theme->Logo.empty()) {
 		document.SetClass("tint-logo", true);
-		Rml::Element * logo = document.GetElementById("logo");
-		if (logo != nullptr) {
-			logo->SetProperty("decorator", "image(" + theme->Logo + " contain center)");
-		}
+		document.SetAttribute("data-modlogo", "1");
 	}
 
 	if (document.GetAttribute<Rml::String>("data-modstyle", "") != theme->Folder + theme->Name) {

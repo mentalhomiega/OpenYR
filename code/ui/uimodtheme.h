@@ -51,8 +51,23 @@ struct UIModTheme
 	std::string HoverSound;
 	std::string Font;
 
-	// A picture that shows above the title menu in place of the game's logo, drawn at 400 by 128 dp and scaled to fit.
+	// A picture that shows above the main menu's panel in place of the game's logo. Only its opaque part is drawn, scaled to
+	// LogoScale percent of the panel's width (at most 130) with its proportions kept, LogoGap dp above the panel.
 	std::string Logo;
+
+	// LogoAlign= left, center or right places the logo against the panel's left edge, centre or right edge; LogoOffset= moves it
+	// by x,y dp from there; LogoScale= and LogoGap= are above.
+	std::string LogoAlign = "center";
+	int LogoOffsetX = 0;
+	int LogoOffsetY = 0;
+	int LogoScale = 120;
+	int LogoGap = 16;
+
+	// The opaque part of the logo picture in pixels (the whole picture when it cannot be read).
+	int LogoLeft = 0;
+	int LogoTop = 0;
+	int LogoWidth = 0;
+	int LogoHeight = 0;
 
 	// The name of a game theme (a music track of the mods' theme files) that plays in the menus in place of the game's menu theme.
 	// Empty for the game's own. ClientIni's MainMenuTheme gives it when the section does not.

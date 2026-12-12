@@ -25,9 +25,17 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
+#include <vector>
+
+#define STBI_NO_STDIO
+#include <stb_image.h>
 
 namespace {
+
+// Pixels at or below this alpha are faint glow, not part of the logo.
+int const LOGO_ALPHA_THRESHOLD = 48;
 
 struct Rgb
 {
@@ -146,6 +154,69 @@ void Read_Client_Colours(UIModTheme & theme, std::string const & file)
 	}
 }
 
+// The opaque part of a PNG: the box of the pixels whose alpha is above a faint-glow threshold. Left whole when the file cannot be decoded.
+void Find_Opaque_Bounds(UIModTheme & theme, std::string const & path)
+{
+	theme.LogoLeft = 0;
+	theme.LogoTop = 0;
+	int width = 0;
+	int height = 0;
+	int channels = 0;
+	std::ifstream file(path, std::ios::binary);
+	std::vector<unsigned char> const bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	unsigned char * pixels = bytes.empty() ? nullptr : stbi_load_from_memory(bytes.data(), static_cast<int>(bytes.size()), &width, &height, &channels, 4);
+	if (pixels == nullptr) {
+		return;
+	}
+
+	int left = width;
+	int top = height;
+	int right = -1;
+	int bottom = -1;
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < width; x++) {
+			if (pixels[(static_cast<std::size_t>(y) * width + x) * 4 + 3] > LOGO_ALPHA_THRESHOLD) {
+				left = std::min(left, x);
+				right = std::max(right, x);
+				top = std::min(top, y);
+				bottom = std::max(bottom, y);
+			}
+		}
+	}
+	stbi_image_free(pixels);
+	if (right >= left && bottom >= top) {
+		theme.LogoLeft = left;
+		theme.LogoTop = top;
+		theme.LogoWidth = right - left + 1;
+		theme.LogoHeight = bottom - top + 1;
+	}
+}
+
+void Read_Logo_Settings(UIModTheme & theme, INIClass const & ini, std::string const & folder)
+{
+	std::string const align = Lower(Trimmed(ini.Get_String("MenuTheme", "LogoAlign", "center"), TRIM_SPACE_TAB));
+	if (align == "left" || align == "center" || align == "right") {
+		theme.LogoAlign = align;
+	} else {
+		DebugString("[MenuTheme] LogoAlign=%s is not left, center or right, so center is used.\n", align.c_str());
+	}
+	std::string const offset = Trimmed(ini.Get_String("MenuTheme", "LogoOffset", "0,0"), TRIM_SPACE_TAB);
+	int x = 0;
+	int y = 0;
+	if (std::sscanf(offset.c_str(), "%d , %d", &x, &y) == 2) {
+		theme.LogoOffsetX = std::clamp(x, -400, 400);
+		theme.LogoOffsetY = std::clamp(y, -400, 400);
+	} else if (offset != "0,0") {
+		DebugString("[MenuTheme] LogoOffset=%s is not x,y in dp, so no offset is used.\n", offset.c_str());
+	}
+	theme.LogoScale = std::clamp(ini.Get_Int("MenuTheme", "LogoScale", theme.LogoScale), 20, 130);
+	theme.LogoGap = std::clamp(ini.Get_Int("MenuTheme", "LogoGap", theme.LogoGap), 0, 200);
+	Find_Opaque_Bounds(theme, folder + theme.Logo);
+	DebugString("[MenuTheme] Logo drawn from %d,%d %dx%d of the picture, %s, %d%% of the panel's width, %ddp above it, offset %d,%d dp.\n",
+		theme.LogoLeft, theme.LogoTop, theme.LogoWidth, theme.LogoHeight, theme.LogoAlign.c_str(), theme.LogoScale, theme.LogoGap,
+		theme.LogoOffsetX, theme.LogoOffsetY);
+}
+
 }	// namespace
 
 
@@ -208,7 +279,10 @@ UIModTheme UI_Mod_Theme_Read(INIClass const & ini, std::string const & folder)
 	theme.ClickSound = Read_File(ini, folder, "ClickSound");
 	theme.HoverSound = Read_File(ini, folder, "HoverSound");
 	theme.Font = Read_File(ini, folder, "Font");
-	theme.Logo = Read_File(ini, folder, "Logo");
+	theme.Logo = Read_File(ini, folder, "Logo", &theme.LogoWidth, &theme.LogoHeight);
+	if (!theme.Logo.empty()) {
+		Read_Logo_Settings(theme, ini, folder);
+	}
 	if (!theme.MenuMusic.empty()) {
 		DebugString("[MenuTheme] MenuMusic: %s.\n", theme.MenuMusic.c_str());
 	}
@@ -350,6 +424,27 @@ std::string UI_Mod_Theme_Style(UIModTheme const & theme)
 	if (!theme.PanelArt.empty() && theme.PanelWidth > 0) {
 		sprite("mtpanel", theme.PanelArt, theme.PanelWidth, theme.PanelHeight, theme.PanelSlice);
 		css += "body.mod-theme #wallpaper, body.mod-theme #profile, body.mod-theme #update { decorator: ninepatch(mtpanel, mtpanel-inner); image-color: #ffffff; }\n";
+	}
+	if (!theme.Logo.empty() && theme.LogoWidth > 0 && theme.LogoHeight > 0) {
+		// The panel is 300dp wide at 7% of the window, and its height depends on its button count, so the logo is placed from the
+		// panel's top: half the panel's height above the window's middle, then the gap, then the logo's own height.
+		float const panel_width = 300.0f;
+		float const width = panel_width * theme.LogoScale / 100.0f;
+		float const height = width * theme.LogoHeight / theme.LogoWidth;
+		float const left = (theme.LogoAlign == "left") ? 0.0f : (theme.LogoAlign == "right") ? panel_width - width : (panel_width - width) / 2.0f;
+		auto const number = [](float value) {
+			char text[32];
+			std::snprintf(text, sizeof(text), "%.1f", value);
+			return(std::string(text));
+		};
+		css += "@spritesheet mt-mtlogo { src: " + theme.Logo + "; mtlogo: " + std::to_string(theme.LogoLeft) + "px " + std::to_string(theme.LogoTop) + "px "
+			+ std::to_string(theme.LogoWidth) + "px " + std::to_string(theme.LogoHeight) + "px; }\n";
+		struct { char const * Selector; float Half; } const heights[] = {{"", 164.0f}, {".count-7", 188.0f}, {".count-8", 212.0f}};
+		for (auto const & panel : heights) {
+			css += std::string("body.mod-theme.main") + panel.Selector + " #logo { width: " + number(width) + "dp; height: " + number(height)
+				+ "dp; margin: " + number(-(panel.Half + theme.LogoGap + height) + theme.LogoOffsetY) + "dp 0 0 " + number(left + theme.LogoOffsetX)
+				+ "dp; decorator: image(mtlogo contain center); }\n";
+		}
 	}
 	if (!theme.Font.empty()) {
 		css += "body.mod-theme { font-family: modtheme; }\n";

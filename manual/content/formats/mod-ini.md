@@ -145,7 +145,11 @@ A mod gives the modern menus its own look with a `[MenuTheme]` section. The them
 | `Panel` | The fill of the panels, lists and pop-ups. The game makes the darker fills of fields and the shade over the background from it. |
 | `Disabled` | The text colour of a disabled control. A disabled control stays flat and dim, so it never relies on this colour alone. |
 | `ClientIni` | A CnCNet client's colours file, such as `Resources\DTACnCNetClient.ini`, a path in the mod folder. Its `[General]` keys `UILabelColor`, `AltUIColor`, `AltUIBackgroundColor` and `DisabledButtonColor` give `Text`, `AltText`, `Panel` and `Disabled`, and its `MainMenuTheme` gives `MenuMusic`, unless the section gives them itself. The file is read when the game starts; if it is missing, those colours keep the default. |
-| `Logo` | A picture that shows above the title menu in place of the game's logo, scaled to fit 400 by 128 dp. |
+| `Logo` | A picture that shows above the main menu's panel in place of the game's logo. Only the part of the picture that is not transparent is drawn, with its proportions kept. |
+| `LogoAlign` | `left`, `center` (the default) or `right`: which edge of the panel the logo lines up with. |
+| `LogoOffset` | `x,y` in dp that moves the logo from there, up to 400 either way. Default `0,0`. |
+| `LogoScale` | The logo's width as a percent of the panel's width, from 20 to 130. Default 120. |
+| `LogoGap` | The space in dp between the logo and the panel, from 0 to 200. Default 16. |
 | `MenuMusic` | The name of a theme in the mods' theme files (for example `ChaoticImpulse`) that plays in the menus in place of the game's menu theme. A name no theme has leaves the game's own. `ClientIni` gives it from `MainMenuTheme` when the section does not. |
 | `Background` | A picture behind every menu, scaled to cover the window, in place of the menu battle and the game's art. |
 | `MenuArt` | A picture behind the title menu, in place of `Background`. |
