@@ -5266,6 +5266,22 @@ static void Panelframes_Step(StepType const &)
 }
 
 
+// The frame pixel of a part of the build panel or command bar for a hudclick or hudmove step: the part's centre, or the given
+// percentages of its box across and down, which follow the words from index at. False when no part has that name.
+static bool Part_Point(StepType const & step, std::string const & name, std::size_t at, Point2D & point)
+{
+	int const across = Word(step.Words, at).empty() ? 50 : std::atoi(Word(step.Words, at).c_str());
+	int const down = Word(step.Words, at + 1).empty() ? 50 : std::atoi(Word(step.Words, at + 1).c_str());
+	for (PanelPart const & part : Pointer_Parts()) {
+		if (part.Name == name) {
+			point = Point2D(part.Box.X + part.Box.Width * across / 100, part.Box.Y + part.Box.Height * down / 100);
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
 // hudclick <part> [right] [x% y%]: moves the pointer to a part of the modern build panel that panelparts names and clicks
 // there through the game window, as a player's click arrives, so a document or a gadget takes it. The point is the
 // part's centre, or the given percentages of its box across and down.
@@ -5273,24 +5289,33 @@ static void Hudclick_Step(StepType const & step)
 {
 	std::string const name = Word(step.Words, 2);
 	bool const right = Word(step.Words, 3) == "right";
-	std::size_t const at = right ? 4 : 3;
-	int const across = Word(step.Words, at).empty() ? 50 : std::atoi(Word(step.Words, at).c_str());
-	int const down = Word(step.Words, at + 1).empty() ? 50 : std::atoi(Word(step.Words, at + 1).c_str());
-	for (PanelPart const & part : Pointer_Parts()) {
-		if (part.Name != name) {
-			continue;
-		}
-		Rect const & box = part.Box;
-		Point2D point(box.X + box.Width * across / 100, box.Y + box.Height * down / 100);
-		DebugString("AUTOTEST   hudclick %s %s at %d,%d\n", name.c_str(), right ? "right" : "left", point.X, point.Y);
-		Game_Point_To_Window(point);
-		WindowEvent event = Move_Pointer(point.X, point.Y);
-		event.Button = right ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
-		event.Clicks = 1;
-		Send_Click(event, ScriptReceiver::GAME_WINDOW);
+	Point2D point;
+	if (!Part_Point(step, name, right ? 4 : 3, point)) {
+		DebugString("AUTOTEST   hudclick %s: no such part\n", name.c_str());
 		return;
 	}
-	DebugString("AUTOTEST   hudclick %s: no such part\n", name.c_str());
+	DebugString("AUTOTEST   hudclick %s %s at %d,%d\n", name.c_str(), right ? "right" : "left", point.X, point.Y);
+	Game_Point_To_Window(point);
+	WindowEvent event = Move_Pointer(point.X, point.Y);
+	event.Button = right ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
+	event.Clicks = 1;
+	Send_Click(event, ScriptReceiver::GAME_WINDOW);
+}
+
+
+// hudmove <part> [x% y%]: moves the pointer to a part of the build panel or command bar as hudclick does, without a click,
+// for a hover over the panel.
+static void Hudmove_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 2);
+	Point2D point;
+	if (!Part_Point(step, name, 3, point)) {
+		DebugString("AUTOTEST   hudmove %s: no such part\n", name.c_str());
+		return;
+	}
+	DebugString("AUTOTEST   hudmove %s at %d,%d\n", name.c_str(), point.X, point.Y);
+	Game_Point_To_Window(point);
+	Move_Pointer(point.X, point.Y);
 }
 
 
@@ -11147,6 +11172,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"panelparts", Panelparts_Step},
 		{"panelframes", Panelframes_Step},
 		{"hudclick", Hudclick_Step},
+		{"hudmove", Hudmove_Step},
 		{"hudpreview", Hudpreview_Step},
 		{"hudrevert", Hudrevert_Step},
 		{"nukeflash", Nukeflash_Step},

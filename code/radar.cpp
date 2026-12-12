@@ -434,6 +434,29 @@ Point2D RadarClass::Target_Point(Point2D const & point) const
 
 
 /// <summary>
+/// Converts a screen point into a point of the surface the radar draws on, the way the radar's input gadget reads the mouse.
+/// </summary>
+Point2D RadarClass::Radar_Surface_Point(Point2D const & screen_point) const
+{
+	Point2D const at = Hud_Panel_Input_Point(screen_point);
+	return(Target_Point(Point2D(at.X - Sidebar_Screen_X(), at.Y - Sidebar_Screen_Y())));
+}
+
+
+/// <summary>
+/// Is the screen point on the active radar map, where the radar's input gadget sets the pointer's shape?
+/// The tactical map leaves the pointer alone there, so the radar is its only owner.
+/// </summary>
+bool RadarClass::Pointer_Over_Radar(Point2D const & screen_point)
+{
+	if (!Is_Radar_Tactical()) {
+		return(false);
+	}
+	return(RadarRect.Is_Valid() && RadarRect.Is_Point_Within(Radar_Surface_Point(screen_point)));
+}
+
+
+/// <summary>
 /// Draws the empty radar well over the whole screen picture, its outline as wide as the radar's outlines.
 /// </summary>
 void RadarClass::Draw_Screen_Well(void)
@@ -993,8 +1016,7 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 		y = Get_Mouse_Y();
 	}
 
-	Point2D const at = Hud_Panel_Input_Point(Point2D(x, y));
-	Point2D const on_radar = Map.Target_Point(Point2D(at.X - Sidebar_Screen_X(), at.Y - Sidebar_Screen_Y()));
+	Point2D const on_radar = Map.Radar_Surface_Point(Point2D(x, y));
 	x = on_radar.X;
 	y = on_radar.Y;
 
