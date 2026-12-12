@@ -2461,7 +2461,8 @@ body.netlobby #new { left: 448dp; }
 body.netlobby #join { left: 596dp; }
 
 /* The main menu shows the game's logo above its panel. titlelogo is cut from the installed title
-   picture until a drawn logo replaces it; with a replaced picture it is empty. */
+   picture until a drawn logo replaces it; with a replaced picture it is empty. A tint a mod adds may bring a logo of its own,
+   which shows in its place whether or not the menu battle runs (the shell sets tint-logo and the picture). */
 #logo
 {
 	display: none;
@@ -2475,7 +2476,7 @@ body.netlobby #join { left: 596dp; }
 	pointer-events: none;
 }
 
-body.titlemenu.main.live #logo
+body.titlemenu.main.live #logo, body.titlemenu.main.tint-logo #logo
 {
 	display: block;
 }

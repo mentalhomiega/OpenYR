@@ -19,6 +19,7 @@
 	<link type="text/rcss" href="tint-allied.rcss"/>
 	<link type="text/rcss" href="tint-soviet.rcss"/>
 	<link type="text/rcss" href="tint-yuri.rcss"/>
+	<link type="text/rcss" href="frames.rcss"/>
 </head>
 <body>
 	<div id="screen-bg"><div id="screen-art"></div><div id="screen-shade"></div><div id="screen-vignette"></div></div>

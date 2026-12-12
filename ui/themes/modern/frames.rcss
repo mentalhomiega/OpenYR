@@ -1,0 +1,170 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The modern menu style's shapes: "Bracket". Panels and buttons stand in cut-corner frames in the faction's colour
+   round a dark tinted fill, as the in-game build panel does. The frames are nine-slice sprites of pframes.png,
+   drawn grey by tools/uitheme/make_frames.py and coloured here with image-color, so one sheet serves every faction
+   and every size. It is read after theme.rcss and the tints; every colour is a --t- token of the tint, and every size
+   a token of kit.rcss. Headings are small tracked capitals, and the confirming button is brighter, with a bar at its
+   left, so it reads by brightness and shape as well as colour. */
+
+@spritesheet pframes
+{
+	src: pframes.png;
+	resolution: 3x;
+
+	panel: 0px 0px 180px 180px;
+	panel-inner: 60px 60px 60px 60px;
+	card: 182px 0px 90px 90px;
+	card-inner: 212px 30px 30px 30px;
+	btn: 274px 0px 90px 90px;
+	btn-inner: 301px 27px 36px 36px;
+	btn-on: 366px 0px 90px 90px;
+	btn-on-inner: 393px 27px 36px 36px;
+	btn-pri: 458px 0px 90px 90px;
+	btn-pri-inner: 485px 27px 36px 36px;
+}
+
+body
+{
+	--k-track: 1.5dp;
+}
+
+/* A thin frame round the window in the faction's colour. */
+#frame
+{
+	border-width: 2dp;
+}
+
+/* Panels: the cut-corner frame in place of the border and the fill. */
+body.titlemenu #wallpaper, body.lobby #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper,
+body.waitbox #wallpaper, body.cncnet #wallpaper, body.netlobby #wallpaper, #wallpaper, #profile, #update
+{
+	border: 0dp #00000000;
+	border-radius: 0dp;
+	background-color: transparent;
+	decorator: ninepatch(panel, panel-inner);
+	image-color: var(--t-edge);
+}
+
+.settings-backdrop #wallpaper
+{
+	decorator: none;
+}
+
+/* The boxes inside a panel: a quieter frame of the same shape. */
+body.lobby #players, body.lobby #switches, body.lobby #settings, body.lobby #lobby-options, body.lobby #lobby-mode-frame,
+body.netgame #lobby-options, body.missionbrowser #briefing, body.page-mods #about
+{
+	border-radius: 0dp;
+	background-color: transparent;
+	decorator: ninepatch(card, card-inner);
+	image-color: var(--t-edge-dim);
+}
+
+/* Headings: tracked capitals in the caption colour over the rule. */
+body.titlemenu #title, body.lobby #title, body.dlg #title, body.missionbrowser #list-caption, body.page-mods #title,
+body.cncnet #title, body.page-settings .section, body.page-settings #side-title, body.lobby #headings > .caption
+{
+	font-size: 12dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: var(--k-track);
+	color: var(--t-caption);
+}
+
+/* Buttons: the small cut-corner frame. Its colour and fill change with the state, and the confirming button has a
+   bright fill and a solid bar at its left. */
+button, button.wide, button.tall, button.big, button.mid, body.titlemenu #content > button, #tabs button.tab,
+body.netgame #kick, body.netgame #kick:active
+{
+	border-color: transparent;
+	border-radius: 0dp;
+	decorator: ninepatch(btn, btn-inner);
+	image-color: var(--t-edge);
+}
+
+button:hover, button.wide:hover, button.tall:hover, button.big:hover, button.mid:hover, #tabs button.tab:hover,
+body.netgame #kick:hover
+{
+	border-color: transparent;
+	decorator: ninepatch(btn, btn-inner);
+	image-color: var(--t-accent-strong);
+}
+
+button:active, button.wide:active, button.tall:active, button.big:active, button.mid:active, #tabs button.tab:active
+{
+	border-color: transparent;
+	decorator: ninepatch(btn-on, btn-on-inner);
+	image-color: var(--t-accent-strong);
+}
+
+button.disabled, button:disabled, button.wide.disabled, button.wide:disabled, button.tall.disabled, button.tall:disabled,
+button.disabled:active, button:disabled:active, button.wide.disabled:active, button.wide:disabled:active,
+button.tall.disabled:active, button.tall:disabled:active, button.big.disabled, button.big:disabled, button.mid.disabled,
+button.mid:disabled, body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #kick.disabled:hover
+{
+	border-color: transparent;
+	decorator: ninepatch(btn-on, btn-on-inner);
+	image-color: var(--t-disabled-text);
+}
+
+button.primary, button.primary:hover
+{
+	border-color: transparent;
+	font-weight: bold;
+	color: var(--t-text-hot);
+	decorator: ninepatch(btn-pri, btn-pri-inner);
+	image-color: var(--t-accent);
+}
+
+button.primary:hover
+{
+	image-color: var(--t-accent-strong);
+	color: var(--t-ink);
+}
+
+button.primary:active
+{
+	border-color: transparent;
+	decorator: ninepatch(btn-on, btn-on-inner);
+	image-color: var(--t-accent-strong);
+}
+
+button.primary.disabled, button.primary:disabled, button.primary.disabled:active, button.primary:disabled:active
+{
+	border-color: transparent;
+	font-weight: normal;
+	color: var(--t-disabled-text);
+	decorator: ninepatch(btn-on, btn-on-inner);
+	image-color: var(--t-disabled-text);
+}
+
+/* The tabs of the Settings screen: plain names, and the tab of the page on show in the bright frame. */
+#tabs button.tab
+{
+	decorator: none;
+}
+
+#tabs button.tab.active, #tabs button.tab.active:hover, #tabs button.tab.active:active
+{
+	border-color: transparent;
+	border-left-width: 1dp;
+	font-weight: bold;
+	color: var(--t-text-hot);
+	background-color: transparent;
+	decorator: ninepatch(btn-pri, btn-pri-inner);
+	image-color: var(--t-accent);
+}
+
+/* Square corners on the small parts. */
+input[type='checkbox'], input[type='range'] sliderbar, scrollbarvertical sliderbar, body.lobby .chip
+{
+	border-radius: 0dp;
+}
