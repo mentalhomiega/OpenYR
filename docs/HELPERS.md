@@ -35,6 +35,7 @@ needs them.
 | `MapParse::Next_Int(fallback)`, `Begin_Map`, `Begin_Line`, `Report` | `mapparse.h` | Reads the next number of a `strtok` comma list, giving the fallback and an INI-check style report (map, section, key) when the line is short. Use it in place of `atoi(strtok(NULL, ","))`. |
 | `Read_Placed_Foot_Fields` | `foot.h` | Reads strength, cell, facing, mission, tag, veterancy and group of a placed unit or aircraft map line. Used by `UnitClass` and `AircraftClass::Read_INI`. |
 | `MapParse::Size_Fits`, `Index_Fits`, `Copy_Text` | `mapparse.h` | Range checks for a map's size and list indices, and a copy that always ends the text and says when it was cut. |
+| `Sale_Passenger_Cell_Index(passenger, cells)` | `saleplace.h` | The foundation cell the nth passenger of a sold Bio Reactor is set down on: its own number up to the last cell, then the list again (gamemd reads past the list there). -1 when there are no cells. |
 | `Read_File_Bytes(file, bytes)` | `data.h` | Reads a whole `FileClass` (a mix member, a search-path file or a `RawFileClass`). Returns false, with `bytes` empty, for a missing, empty or short read. |
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |

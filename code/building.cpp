@@ -199,6 +199,7 @@
 #include "weapon.h"
 
 #include "color.hh"
+#include "saleplace.h"
 #include "simmath.h"
 
 #include <algorithm>
@@ -10862,7 +10863,8 @@ bool BuildingClass::Release_Absorbed(void)
 /// begins, as BuildingClass::Mission_Selling (0x449C30) does: the nth passenger goes to the nth foundation cell
 /// (a soldier on the nearest free spot of that cell), facing the way the structure faces. A passenger that cannot
 /// be set down is recorded as destroyed and deleted. gamemd reads one foundation entry per passenger and goes on
-/// past the list's end when a structure holds more passengers than it has cells; we start the list again.
+/// past the list's end when a structure holds more passengers than it has cells; we start the list again
+/// (Sale_Passenger_Cell_Index in saleplace.h says what gamemd reads there).
 /// </summary>
 /// <param name="foundation">The foundation cells, as offsets from the structure's cell.</param>
 /// <param name="cells">How many foundation cells there are.</param>
@@ -10872,9 +10874,10 @@ void BuildingClass::Release_Passengers_On_Sale(Cell const * foundation, int cell
 	for (int index = 0; Held_Cargo().Is_Something_Attached(); index++) {
 		Held_Cargo().Attached_Object()->Remove_From_Team();
 		FootClass * passenger = Held_Cargo().Detach_Object();
-		Cell const cell = PositionCell + foundation[cells > 0 ? index % cells : 0];
+		int const slot = Sale_Passenger_Cell_Index(index, cells);
 		bool placed = false;
-		if (cells > 0 && Map.Is_Valid(cell)) {
+		Cell const cell = PositionCell + foundation[std::max(slot, 0)];
+		if (slot >= 0 && Map.Is_Valid(cell)) {
 			Coord coord = Map[cell].Center_Coord();
 			if (passenger->RTTI != RTTI_UNIT) {
 				coord = Map[cell].Closest_Free_Spot(coord + Coord(0, 36, 0), false);
