@@ -431,8 +431,13 @@ void Log_Audit_Element(Rml::Element * element, float dp)
 		Rml::Colourb const colour = element->GetComputedValues().color();
 		Rml::Colourb const back = element->GetComputedValues().background_color();
 		Rml::Box const & box = element->GetBox();
-		std::string classes = element->GetClassNames();
-		std::replace(classes.begin(), classes.end(), ' ', '.');
+		// RmlUi keeps an element's classes in no fixed order, so they are sorted for stable logs.
+		std::vector<std::string> class_list = Split_List(element->GetClassNames(), ' ', TRIM_SPACE_TAB, true);
+		std::sort(class_list.begin(), class_list.end());
+		std::string classes;
+		for (std::string const & name : class_list) {
+			classes += (classes.empty() ? "" : ".") + name;
+		}
 		DebugString("AUTOTEST audit <%s>%s%s%s font %.1f at %.1f,%.1f size %.1fx%.1f pad %.1f,%.1f color #%02x%02x%02x back #%02x%02x%02x%02x radius %.1f weight %d \"%s\"\n",
 			tag.c_str(), element->GetId().empty() ? "" : "#", element->GetId().c_str(), classes.empty() ? "" : (" ." + classes).c_str(),
 			element->GetComputedValues().font_size() / dp, offset.x / dp, offset.y / dp, size.x / dp, size.y / dp,
