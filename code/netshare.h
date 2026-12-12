@@ -48,6 +48,9 @@ std::vector<int> RandomMapStartPositions(int index);
 /// Where each numbered start of the multiplayer scenario with that index lies on the map's preview picture, in numbered
 /// order. Empty for a map that places none, such as a generated one, or that cannot be read.
 std::vector<UIMapPinSpot> Scenario_Start_Spots(int index);
+
+/// The same for the scenario with that file name, read again only when the name changes.
+std::vector<UIMapPinSpot> const & Scenario_Start_Spots_Named(char const * file_name);
 bool Scenario_Dialog(void);
 
 unsigned int Wstring_Hash(Wstring & string);

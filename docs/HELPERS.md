@@ -258,6 +258,7 @@ a default and returns it when the section or entry is missing.
 | `Is_Present(section, entry)`, `Section_Present` | Test for a key or section without reading it. |
 | `Entry_Names_With_Prefix(section, prefix)` | The names of the section's keys that start with the prefix, with the prefix taken off, in file order and matched with case as lookups are. Lets a reader of a family of keys, such as `Versus.<armor>`, ask only for the members a section names. |
 | `TGet_TypeList(ini, section, entry, default, size)` | `findmake.h`. Reads a list of type names into a `TypeList`. |
+| `Scenario_Start_Spots_Named(file)` | `netshare.h` | Where each numbered start of a multiplayer map lies on its preview, for the start pins; read once per file name. |
 | `LobbyIniClass` | `lobbymodes.h`. INI text in file order that keeps empty values, which `INIClass` drops; names match without regard to case. For files written for the CnCNet client. |
 
 ## Colour

@@ -794,6 +794,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		} else if (player.Team >= 0) {
 			row.Detail = std::string(1, static_cast<char>('A' + player.Team));
 		}
+		row.Start = player.Start >= 0 ? player.Start + 1 : 0;
 		if (player.Start >= 0) {
 			row.Detail += (row.Detail.empty() ? "#" : " #") + std::to_string(player.Start + 1);
 		}
@@ -891,6 +892,7 @@ bool CnCNetRoomServiceClass::Fill_Map_Status(UINetLobbyState & state)
 		}
 	}
 	state.Preview = Preview;
+	state.PinSpots = Scenario_Start_Spots_Named(Session.ScenarioFileName);
 	return(map_ready);
 }
 

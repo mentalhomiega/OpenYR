@@ -114,6 +114,17 @@
 	line-height: 18dp;
 }
 
+/* A pin of a room that cannot choose a start does not answer the pointer. */
+.pin.fixed, .pin.fixed:hover
+{
+	cursor: default;
+	border-color: #f0f0f0;
+	width: 20dp;
+	height: 20dp;
+	margin: -10dp 0 0 -10dp;
+	line-height: 16dp;
+}
+
 .pin.taken
 {
 	line-height: 14dp;

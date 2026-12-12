@@ -808,6 +808,27 @@ std::vector<UIMapPinSpot> Scenario_Start_Spots(int index)
 }
 
 
+std::vector<UIMapPinSpot> const & Scenario_Start_Spots_Named(char const * file_name)
+{
+	static std::string last_name;
+	static std::vector<UIMapPinSpot> last_spots;
+	if (file_name == nullptr) {
+		file_name = "";
+	}
+	if (_stricmp(last_name.c_str(), file_name) != 0) {
+		last_name = file_name;
+		last_spots.clear();
+		for (int index = 0; index < Session.Scenarios.Count() && !last_name.empty(); index++) {
+			if (_stricmp(Session.Scenarios[index]->Get_Filename(), file_name) == 0) {
+				last_spots = Scenario_Start_Spots(index);
+				break;
+			}
+		}
+	}
+	return(last_spots);
+}
+
+
 /// <summary>
 /// Lets the host choose the scenario for the game.
 /// </summary>

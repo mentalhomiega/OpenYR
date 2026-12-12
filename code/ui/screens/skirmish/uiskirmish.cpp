@@ -610,18 +610,9 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			slot.RegisterMember("colorname", &UISkirmishSlot::ColorName);
 			slot.RegisterMember("colortip", &UISkirmishSlot::ColorTip);
 
-			Rml::StructHandle<UIMapPin> pin = model.RegisterStruct<UIMapPin>();
-			if (!pin) {
+			if (!UI_Register_Map_Pin(model)) {
 				return(false);
 			}
-			pin.RegisterMember("number", &UIMapPin::Number);
-			pin.RegisterMember("left", &UIMapPin::Left);
-			pin.RegisterMember("top", &UIMapPin::Top);
-			pin.RegisterMember("taken", &UIMapPin::Taken);
-			pin.RegisterMember("color", &UIMapPin::Color);
-			pin.RegisterMember("textcolor", &UIMapPin::TextColor);
-			pin.RegisterMember("tip", &UIMapPin::Tip);
-			pin.RegisterMember("choice", &UIMapPin::Choice);
 
 			if (!UI_Register_Color_Structs(model)) {
 				return(false);

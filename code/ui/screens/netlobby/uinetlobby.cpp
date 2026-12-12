@@ -131,6 +131,14 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 			State.Start = intent.Value;
 			Service.Set_Start(State.Start);
 		}
+	} else if (intent.Name == "pinstart") {
+		// A click on a free pin asks for that start; a pin another player holds, or one of a lobby that cannot choose, is left alone.
+		for (UIMapPin const & pin : State.Pins) {
+			if (pin.Choice == intent.Value && pin.Choice >= 0 && !pin.Taken && Index_In_Range(pin.Choice, State.Starts.size())) {
+				State.Start = pin.Choice;
+				Service.Set_Start(State.Start);
+			}
+		}
 	} else if (intent.Name == "pickopen") {
 		UI_Color_Pick_Open(State.Picker, 0, State.CustomColor, State.Color, State.Rivals);
 	} else if (intent.Name == "pickok") {
@@ -299,6 +307,7 @@ void UINetLobbyPresenterClass::Refresh(void)
 	}
 
 	Mark_Picked();
+	Settle_Pins();
 
 	// A room plays a cue as players come and go, messages arrive and the host starts the game.
 	if (State.Kind == UI_NET_LOBBY_HOST || State.Kind == UI_NET_LOBBY_GUEST) {
@@ -311,6 +320,32 @@ void UINetLobbyPresenterClass::Refresh(void)
 		for (UILobbyCue const cue : Cues.Changes(names, State.LastSaid, State.Starting)) {
 			UI_Lobby_Cue(cue);
 		}
+	}
+}
+
+
+/// <summary>
+/// Builds the pins over the map preview: one for each numbered start, taken by the player who holds it, in that player's
+/// colour, and free otherwise. A pin can be clicked only where the lobby lets a player choose a start.
+/// </summary>
+void UINetLobbyPresenterClass::Settle_Pins(void)
+{
+	State.Pins.clear();
+	for (UIMapPinSpot const & spot : State.PinSpots) {
+		UINetPlayerRow const * holder = nullptr;
+		for (UINetPlayerRow const & row : State.Players) {
+			if (row.Start == spot.Number) {
+				holder = &row;
+				break;
+			}
+		}
+		UIMapPin pin = UI_Map_Pin_Make(spot, holder != nullptr ? holder->Name : std::string(), holder != nullptr ? holder->Color : std::string());
+		for (size_t index = 0; index < State.Starts.size(); index++) {
+			if (State.Starts[index].Value == spot.Number - 1) {
+				pin.Choice = static_cast<int>(index);
+			}
+		}
+		State.Pins.push_back(pin);
 	}
 }
 
@@ -423,10 +458,15 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 			row.RegisterMember("note", &UINetPlayerRow::Note);
 			row.RegisterMember("selected", &UINetPlayerRow::Selected);
 
+			if (!UI_Register_Map_Pin(model)) {
+				return(false);
+			}
+
 			UINetLobbyState & state = Data.State;
 			return(model.RegisterArray<std::vector<UINetOption>>()
 				&& model.RegisterArray<std::vector<UINetChatLine>>()
 				&& model.RegisterArray<std::vector<UINetPlayerRow>>()
+				&& model.RegisterArray<std::vector<UIMapPin>>()
 				&& model.Bind("players", &state.Players)
 				&& model.Bind("chat", &state.Chat)
 				&& model.Bind("say", &state.Say)
@@ -518,10 +558,11 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
 				"redeploy", "speed", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
-				"declared", "modes", "mode", "modetip", "settingrows"});
+				"declared", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 
 			Show_Surface("preview", Shown, Data.State.Preview);
+			Fit_Overlay("preview", "pins", Data.State.Preview, PinFit);
 			Show_Picker(Data.State.Picker);
 		}
 
@@ -564,6 +605,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("colorstyle", &state.ColorStyle)
 				&& Bind_Color_Picker(model, state.Picker)
 				&& model.Bind("mapname", &state.MapName)
+				&& model.Bind("pins", &state.Pins)
 				&& model.Bind("bases", &state.Bases)
 				&& model.Bind("crates", &state.Crates)
 				&& model.Bind("shortgame", &state.ShortGame)
@@ -599,6 +641,8 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 	private:
 		// The lobby's drop-downs' chosen options by element id, for UI_Rml_Show_Selection.
 		std::map<std::string, int> LobbyChosen;
+		// Where the pins' layer lies over the preview (see Fit_Overlay).
+		int PinFit[4] = {-1, -1, -1, -1};
 };
 
 }
