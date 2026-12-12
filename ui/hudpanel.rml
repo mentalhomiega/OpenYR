@@ -12,6 +12,7 @@
 	<title>Build panel</title>
 	<link type="text/rcss" href="hud.rcss"/>
 	<link type="text/rcss" href="hudpanel.rcss"/>
+	<link type="text/rcss" href="hudlook.rcss"/>
 </head>
 <body data-model="hudpanel" data-class-art="art_on">
 	<!-- The classic panel art, a picture of the whole panel that stands under every other box while the Classic panel art setting is on. -->
@@ -21,13 +22,25 @@
 	<div class="box chrome" data-for="box : frames" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-font-size="box.unit">
 		<div class="chrome-fill" data-style-image-color="fill"></div>
 		<div class="chrome-edge" data-style-image-color="border"></div>
+		<div class="chrome-trim"></div>
 	</div>
 	<!-- The strip behind the top row of buttons and the column behind the tabs. -->
 	<div id="header" class="box strip" data-style-left="header.left" data-style-top="header.top" data-style-width="header.width" data-style-height="header.height" data-style-z-index="header.z" data-style-opacity="header.opacity" data-class-hidden="header.hidden" data-style-font-size="header.unit"></div>
 	<div id="rail" class="box strip" data-style-left="rail.left" data-style-top="rail.top" data-style-width="rail.width" data-style-height="rail.height" data-style-z-index="rail.z" data-style-opacity="rail.opacity" data-class-hidden="rail.hidden" data-style-font-size="rail.unit"></div>
-	<!-- The wells of the readouts and of the power bar. -->
-	<div class="box well" data-for="box : wells" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-font-size="box.unit" data-style-background-color="well_fill" data-style-border-color="well_line"><div class="well-shade"></div></div>
-	<div id="power-well" class="box well" data-style-left="power_well.left" data-style-top="power_well.top" data-style-width="power_well.width" data-style-height="power_well.height" data-style-z-index="power_well.z" data-style-opacity="power_well.opacity" data-class-hidden="power_well.hidden" data-style-font-size="power_well.unit" data-style-background-color="well_fill" data-style-border-color="well_line"></div>
+	<!-- The wells of the readouts and of the power bar. A well has four layers, which the look (hudlook.rcss) gives their sprites: the fill
+	     in the well colour, the edge in the well's line colour, the accent in the side's colour and the trim in the sprite's own colours. -->
+	<div class="box well" data-for="box : wells" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-font-size="box.unit">
+		<div class="well-fill" data-style-image-color="well_fill"></div>
+		<div class="well-edge" data-style-image-color="well_line"></div>
+		<div class="well-accent" data-style-image-color="border"></div>
+		<div class="well-trim"></div>
+	</div>
+	<div id="power-well" class="box well" data-style-left="power_well.left" data-style-top="power_well.top" data-style-width="power_well.width" data-style-height="power_well.height" data-style-z-index="power_well.z" data-style-opacity="power_well.opacity" data-class-hidden="power_well.hidden" data-style-font-size="power_well.unit">
+		<div class="well-fill" data-style-image-color="well_fill"></div>
+		<div class="well-edge" data-style-image-color="well_line"></div>
+		<div class="well-accent" data-style-image-color="border"></div>
+		<div class="well-trim"></div>
+	</div>
 	<!-- The slots of the cameo grid, under the cameos the game draws. A slot the shown tab has no cameo for is empty. -->
 	<div class="box cell" data-for="cell : cells" data-attr-id="'cell' + it_index" data-class-empty="cell.empty" data-style-left="cell.box.left" data-style-top="cell.box.top" data-style-width="cell.box.width" data-style-height="cell.box.height" data-style-z-index="cell.box.z" data-style-opacity="cell.box.opacity" data-class-hidden="cell.box.hidden" data-style-font-size="cell.box.unit"><div class="cell-socket"></div></div>
 	<!-- The frame round the radar, with a bracket at each corner. -->

@@ -1,0 +1,108 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+/* The look of the modern in-game panels, "Bracket". Written by tools/uitheme/make_hud_look.py --look bracket; change the look
+   there, or replace this file and hudframes.png from a mod. The build panel and the command bar read it after hud.rcss
+   and their own sheet. Lengths are in em of the chrome's unit, one pixel of the game's frame (hud.rcss). */
+@spritesheet hudframes
+{
+	src: hudframes.png;
+	resolution: 3x;
+	chip-line: 0px 0px 54px 54px;
+	chip-line-inner: 18px 18px 18px 18px;
+	chip-fill: 56px 0px 54px 54px;
+	chip-fill-inner: 74px 18px 18px 18px;
+	box-line: 112px 0px 27px 27px;
+	box-line-inner: 121px 9px 9px 9px;
+	solid: 141px 0px 9px 9px;
+	solid-inner: 144px 3px 3px 3px;
+	ticks: 152px 0px 54px 54px;
+	ticks-inner: 170px 18px 18px 18px;
+}
+
+/* The layers a look gives its sprites. */
+.chrome-trim
+{
+	display: none;
+}
+.well-fill
+{
+	decorator: ninepatch(solid, solid-inner, 1em);
+}
+.well-edge,
+.well-accent,
+.well-trim
+{
+	display: none;
+}
+
+/* Bracket: the panels stand in the cut-corner frame of the modern menus (hud.rcss), and so does every framed part
+   inside them, in a thinner line. Nothing else is boxed: the buttons stand on the panel itself over a rule, the radar
+   has one line in the side's colour, and a slot that waits for a cameo shows four corner marks. */
+.strip
+{
+	background-color: transparent;
+}
+#header
+{
+	border-bottom: 1em #ffffff26;
+}
+/* A readout is a chip with the frame's cut corners: the well colour inside a line in the side's colour. */
+.well-fill
+{
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+}
+.well-accent
+{
+	display: block;
+	decorator: ninepatch(chip-line, chip-line-inner, 6em);
+}
+/* The power bar keeps a plain well with a quiet line, since its pips fill the box. */
+#power-well .well-fill
+{
+	decorator: ninepatch(solid, solid-inner, 1em);
+}
+#power-well .well-accent
+{
+	display: none;
+}
+#power-well .well-edge
+{
+	display: block;
+	decorator: ninepatch(box-line, box-line-inner, 3em);
+}
+.cell
+{
+	border: 1em #000000d8;
+	background-color: #000000a0;
+}
+.cell.empty
+{
+	border-color: #00000000;
+	background-color: #00000040;
+}
+.cell.empty .cell-socket
+{
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	border-width: 0;
+	decorator: ninepatch(ticks, ticks-inner, 6em);
+	image-color: #ffffff78;
+}
+#bezel
+{
+	border-width: 1em;
+	background-color: #000000;
+}
+.bracket
+{
+	display: none;
+}
