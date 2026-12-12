@@ -311,19 +311,7 @@ UIModTheme const * UI_Mod_Theme(void)
 	if (found == nullptr || Options.IsClassicMenus) {
 		return(nullptr);
 	}
-	return(found->Force.value_or(Options.ModMenuTheme) ? found : nullptr);
-}
-
-
-bool UI_Mod_Theme_Forced(void)
-{
-	UIModTheme const * found = nullptr;
-	for (ModClass const & mod : Active_Mods()) {
-		if (!mod.MenuTheme.Is_Empty()) {
-			found = &mod.MenuTheme;
-		}
-	}
-	return(found != nullptr && found->Force.has_value());
+	return(found->Force.value_or(true) ? found : nullptr);
 }
 
 

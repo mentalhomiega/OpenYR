@@ -1,13 +1,13 @@
 ---
-title: Add LobbyPresets to save and load skirmish setups
+title: Add presets for skirmish setups
 category: feature
 release: 0.2.0
 targets:
-- type: key
-  id: LobbyPresets
-  effect: added
+- type: format
+  id: mod-ini
+  effect: changed
 credit:
 - MentalHomiega
 ---
 
-[`LobbyPresets`](/keys/lobbypresets/) adds Save, Load and Delete for named skirmish setups to the skirmish lobby. It is on by default, with a **Lobby presets** switch on the Graphics settings page. A mod can force it with `Presets` in `[Lobby]`.
+The skirmish lobby has Save, Load and Delete for named setups, kept per player. A mod can turn them off with `Presets=no` in `[Lobby]` of its `mod.ini`.

@@ -15,7 +15,6 @@
 #include "_deploymentconfig.h"
 #include "ccini.h"
 #include "deploymentconfig.h"
-#include "goptions.h"
 #include "ui/uimapfavs.h"
 #include "ui/uiuserini.h"
 
@@ -49,7 +48,7 @@ void Write_List(CCINIClass & ini, char const * section, std::vector<std::string>
 
 bool UI_Map_Favorites_In_Force(void)
 {
-	return(DeploymentConfig.MapFavorites.value_or(Options.MapFavorites));
+	return(DeploymentConfig.MapFavorites.value_or(true));
 }
 
 

@@ -438,17 +438,6 @@ class OptionsClass {
 		// Plays a sound when a player joins or leaves a multiplayer room, a message arrives and the game is about to start. A mod's
 		// [Lobby] Sounds= overrides it.
 		bool LobbySounds;
-		// Shows a star beside each map in the map picker, with the Favourites and Recent lists, and remembers the last maps
-		// played. A mod's [Lobby] MapFavorites= overrides it.
-		bool MapFavorites;
-		// Offers named lobby presets (save, load, delete) in the skirmish lobby. A mod's [Lobby] Presets= overrides it.
-		bool LobbyPresets;
-		// Shows how many missions of each group the player has won in the mission list. A mod's [Missions] Progress= overrides it.
-		bool MissionProgress;
-
-		// Shows the modern menus in the look a mod declares under [MenuTheme] in its mod.ini. A mod's Force= overrides it.
-		bool ModMenuTheme;
-
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
 

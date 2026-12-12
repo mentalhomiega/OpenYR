@@ -1,0 +1,8 @@
+; The test mod menu-theme-mod with the removed ModMenuTheme=0 still saved in RA2MD.INI.
+; Expected: the saved value is ignored, so the menus show the theme as in menu-theme-mod.txt and the audit equals that run.
+; Run: scripts/run_autotest.ps1 -Build agent74 -Script src-agent74/tests/autotest/menu-theme-old-setting.txt -Mods src-agent74/tests/autotest/menu-theme-mod -Menus -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nMenuTheme=Soviet`nModMenuTheme=0" -Filter "MenuTheme|AUTOTEST audit|UI error|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shot theme-off-title
+ui audit title
+ui quit

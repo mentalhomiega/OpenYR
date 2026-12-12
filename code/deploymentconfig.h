@@ -117,12 +117,12 @@ class DeploymentConfigClass
 		std::optional<bool> LobbySounds;
 		std::string LobbySoundNames[4];
 
-		// A mod's [Lobby] MapFavorites= and Presets=: yes or no forces the player's "Favourite and recent maps" and "Lobby presets"
-		// settings on or off, and nothing leaves them to the player.
+		// A mod's [Lobby] MapFavorites= and Presets=: no turns the map favourites and the lobby presets off, and nothing
+		// leaves them on.
 		std::optional<bool> MapFavorites;
 		std::optional<bool> LobbyPresets;
 
-		// A mod's [Missions] Progress=: yes or no forces the player's "Mission progress" setting on or off.
+		// A mod's [Missions] Progress=: no turns the mission progress counts off.
 		std::optional<bool> MissionProgress;
 
 		// The file a player's own settings are read from and written back to.

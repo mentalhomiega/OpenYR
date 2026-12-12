@@ -138,7 +138,7 @@ A mod gives the modern menus its own look with a `[MenuTheme]` section. The them
 | Key | Meaning |
 |---|---|
 | `Name` | The theme's name in the log. The default is the mod's folder name. |
-| `Force` | `yes` or `no` forces the player's "Use the mod's menu theme" setting on or off for every player. Without it the player's setting decides, and it is on by default. |
+| `Force` | `no` turns the theme off, so the menus keep the faction tint of the Menu theme setting. Without it, or with `yes`, the theme shows. |
 | `Accent` | The colour the buttons, frames and selections are made from, written `#rrggbb` or `red,green,blue`. The game keeps its hue and makes the rest by the recipe of a [menu tint](#menu-tints). The theme's colours replace the player's Menu theme tint while it is in force. |
 | `Text` | The colour of captions, headings and labels. |
 | `AltText` | The colour of the text on controls: buttons, lists and drop-downs. |
@@ -171,7 +171,7 @@ ButtonArt=scarlet-button.png
 ButtonHoverArt=scarlet-button-hover.png
 ```
 
-The player's setting is **Use the mod's menu theme** on the Graphics page, `[Options] ModMenuTheme`, on by default. Off keeps the faction tint of the Menu theme setting.
+The Classic menu style never shows a theme.
 
 ## How overlays are read
 
@@ -205,8 +205,7 @@ List=INI\BattleClient.ini
 | Key | Meaning |
 | --- | --- |
 | `List` | The mission list file, relative to the mod's folder. `no` turns the list off for this mod. Without the key the game uses `INI\BattleClient.ini` or `INI\Battle.ini` from the folder when one is there. |
-
-| `Progress` | `yes` or `no` forces the player's [Mission progress](/keys/missionprogress/) setting for every player while the mod is active. Leave it out to let each player decide. |
+| `Progress` | `no` turns off the count of won missions in the group headers of the mission list. Without the key, or with `yes`, the counts show. |
 
 The browser reads the list's `[Battles]` section in order, as the client does. A value that names a section without `Scenario=` is a group heading, and its `Description=` is the group's title, with the dashes around it dropped; a heading with a blank description only spaces the client's list and is not shown. Any other section is a mission. Its `Scenario=` names the map of a campaign the game offers, `Description=` is its name in the list, `LongDescription=` is its briefing text with each `@` a line break, and `Enabled=no` shows it greyed out so it cannot start. A value that names no section is passed over, and so is a mission whose map is no campaign of the game.
 
@@ -270,8 +269,8 @@ CustomMapModes=Standard,No Bases
 | `CoopEnemiesAllied` | `yes` (the default) puts the computer seats a co-op or challenge map fixes on one team, allied with each other. `no` leaves each of them on its own. |
 | `TidyMapNames` | `yes` (the default) passes over a map name that is a placeholder (`No Name`, `<none>`), gives the words of a name written in one case, or made from a file name, capitals, and lists the maps by those names. `no` shows the names as the map list and the maps give them. |
 | `Sounds` | `yes` or `no` forces the player's [Lobby sounds](/keys/lobbysounds/) setting for every player while the mod is active. Leave it out to let each player decide. |
-| `MapFavorites` | `yes` or `no` forces the player's [Favourite and recent maps](/keys/mapfavorites/) setting for every player while the mod is active. Leave it out to let each player decide. |
-| `Presets` | `yes` or `no` forces the player's [Lobby presets](/keys/lobbypresets/) setting for every player while the mod is active. Leave it out to let each player decide. |
+| `MapFavorites` | `no` hides the stars and the Favourites and Recent lists in the map picker and stops remembering played maps. Without the key, or with `yes`, they are on. |
+| `Presets` | `no` hides the preset bar of the skirmish lobby. Without the key, or with `yes`, it is shown. |
 | `SoundJoin`, `SoundLeave`, `SoundMessage`, `SoundStart` | The sound the lobby plays when a player joins, a player leaves, a chat message from someone else arrives, and the game is about to start. Each is a sound name from `sound.ini`, or `none` for silence. Without them the lobby plays the game's `PlayerJoined`, `PlayerLeft`, `IncomingMessage` and `GameForming` sounds. |
 
 The skirmish lobby and the room of the built-in CnCNet lobby then show a game mode list and the declared options in place of their own switches and sliders, and list only the maps the chosen mode offers. In a room the host chooses and every other player sees the choice, and a player whose files differ from the host's cannot get ready. When several mods name `Maps`, the last one is used. A game in which no mod names `Maps` keeps the lobby as it was. How the game reads the declarations and applies them to a match is described in `docs/LOBBY_MODES.md` in the source tree.

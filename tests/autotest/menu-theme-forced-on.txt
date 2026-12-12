@@ -1,5 +1,5 @@
-; The test mod menu-theme-forced-on-mod forces its menu theme on with Force=yes, while the player's Use the mod's menu theme setting is off.
-; Expected: the menus take the theme's amber captions and green accent although the setting is off.
+; The test mod menu-theme-forced-on-mod forces its menu theme on with Force=yes, with the removed ModMenuTheme=0 still saved in RA2MD.INI, which is ignored.
+; Expected: the menus take the theme's amber captions and green accent as it does without the saved value.
 ; Run: scripts/run_autotest.ps1 -Build agent74 -Script src-agent74/tests/autotest/menu-theme-forced-on.txt -Mods src-agent74/tests/autotest/menu-theme-forced-on-mod -Menus -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nMenuTheme=Soviet`nModMenuTheme=0" -Filter "MenuTheme|AUTOTEST audit|UI error|Exception"
 ui waitfor backdrop
 ui wait 2500

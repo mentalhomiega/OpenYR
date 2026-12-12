@@ -282,10 +282,6 @@ struct Old_Gpu
 	bool BlockedPlacementCross = true;
 	bool OriginalGameFont = true;
 	bool GlyphFallback = true;
-	bool ModMenuTheme = true;
-	bool MapFavorites = true;
-	bool LobbyPresets = true;
-	bool MissionProgress = true;
 	bool HudFramework = false;
 	int SidebarRows = 4;
 	int SidebarOpacity = 40;
@@ -335,10 +331,6 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
-	old.ModMenuTheme = ini.Get_Bool("Options", "ModMenuTheme", old.ModMenuTheme);
-	old.MapFavorites = ini.Get_Bool("Options", "MapFavorites", old.MapFavorites);
-	old.LobbyPresets = ini.Get_Bool("Options", "LobbyPresets", old.LobbyPresets);
-	old.MissionProgress = ini.Get_Bool("Options", "MissionProgress", old.MissionProgress);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
 	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 40), 0, 100);
@@ -385,10 +377,6 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
-	ini.Put_Bool("Options", "ModMenuTheme", old.ModMenuTheme);
-	ini.Put_Bool("Options", "MapFavorites", old.MapFavorites);
-	ini.Put_Bool("Options", "LobbyPresets", old.LobbyPresets);
-	ini.Put_Bool("Options", "MissionProgress", old.MissionProgress);
 	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
 	ini.Put_Int("Options", "SidebarRows", old.SidebarRows);
 	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
@@ -460,7 +448,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "ModMenuTheme", "MapFavorites", "LobbyPresets", "MissionProgress", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
 		"SoundMix", "DuckEffects", "LobbySounds",
 	};
@@ -478,7 +466,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
-		"Interface", "Show airstrike recharge", "Original game font", "Glyph fallback", "Use the mod's menu theme", "Favourite and recent maps", "Lobby presets", "Mission progress",
+		"Interface", "Show airstrike recharge", "Original game font", "Glyph fallback",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");

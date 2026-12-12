@@ -28,8 +28,7 @@ struct UIModTheme
 	// The label shown in the log and on the title menu.
 	std::string Name;
 
-	// [MenuTheme] Force=: yes or no forces the player's "Use the mod's menu theme" setting on or off, and nothing leaves it
-	// to the player.
+	// [MenuTheme] Force=: no turns the theme off; yes or nothing leaves it on.
 	std::optional<bool> Force;
 
 	// The colours as 0xRRGGBB. Accent is the colour the buttons, frames and selections are made from (the recipe of a tint);
@@ -91,12 +90,9 @@ struct UIModTheme
 // supplies the colours the section does not give itself. Returns an empty theme when the section is absent.
 UIModTheme UI_Mod_Theme_Read(INIClass const & ini, std::string const & folder);
 
-// The theme in force: the one the last active mod declares, unless the player's setting or the mod's Force= turns it off or the
-// menu style is Classic. Null for none.
+// The theme in force: the one the last active mod declares, unless the mod's Force=no turns it off or the menu style is
+// Classic. Null for none.
 UIModTheme const * UI_Mod_Theme(void);
-
-// Whether the mod that declares the theme forces the choice, so that the player's setting does nothing.
-bool UI_Mod_Theme_Forced(void);
 
 // The --t- colour variables the theme sets over the tint in force, as name and CSS colour.
 std::vector<std::pair<std::string, std::string>> UI_Mod_Theme_Tokens(UIModTheme const & theme);
