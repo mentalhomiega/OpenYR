@@ -1021,6 +1021,7 @@ class HouseClass : public AbstractClass
 		void Start_Computer_Base(BuildingClass const & yard);
 		int Acted_Mask(void) const;
 		int Own_Mask(void) const;
+		char const * Own_Country_Name(void) const;
 		SideClass const * Acted_Side(void) const;
 		bool Is_Acted_Tower(BuildingTypeClass const * type) const;
 		template<typename T> T const * Get_First_Acted(DynamicVectorClass<T const *> const & list) const;

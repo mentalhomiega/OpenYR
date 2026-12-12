@@ -1,0 +1,18 @@
+; Mental Omega Soviet Act 2 (STHREAD.MAP): the Latin Battle Lab NATECHC must be buildable once the player owns a
+; Soviet Construction Yard and a Radar Dish. Needs the Mental Omega files in game\Mods\MentalOmega.
+; The Battle Lab lists FactoryOwners=Latin, which names a country; the scenario house is called "Latin House", and the
+; check read the house's name in place of its country's. Expected canbuild lines of house Latin House: NATECHC 0 at frame
+; 60 (no yard), 1 at frame 120 (was 0 before the fix); NATECHR 0 at frame 130 (Owner=USSR); GATECH 0 at frame 140 (FactoryOwners names Allied countries).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent69 -Script src-agent69/tests/autotest/mo-latin-battle-lab.txt -Mods MentalOmega -Map STHREAD.MAP -Campaign -Country 4 -Width 800 -Height 600 -Seconds 120 -Filter "house Latin House|Exception"
+1 detaillog 0
+60 canbuild NATECHC
+70 own NACNST 100 100
+80 own NAPOWR 105 100
+82 own NAREFN 110 100
+84 own NAWEAP 100 112
+90 own NARADR 100 106
+100 canbuild NARADR
+120 canbuild NATECHC
+130 canbuild NATECHR
+140 canbuild GATECH
+200 quit
