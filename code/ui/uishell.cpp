@@ -833,12 +833,14 @@ void UIShellClass::On_Archives_Change(int side)
 
 
 /// <summary>
-/// The mounted side's style sheet name, empty before a side is mounted; the file may not exist.
+/// The mounted side's style sheet name, empty before a side is mounted or while the menu battle runs; the file may not exist.
+/// The menu battle is a scenario read as a side, which leaves that side's archives mounted, but it is no match: the menus
+/// behind which it runs take no side sheet.
 /// </summary>
 std::string UIShellClass::Side_Sheet(void) const
 {
 	std::string const name = Host.Side_Name(Side);
-	if (Side < 0 || name.empty()) {
+	if (Side < 0 || name.empty() || Host.Live_Background()) {
 		return(std::string());
 	}
 

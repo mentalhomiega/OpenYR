@@ -1,0 +1,10 @@
+; The title menu over the menu battle. The menu battle is a scenario played as GDI, which leaves GDI's archives mounted, but it is no match, so side-gdi.rcss must not style the menus.
+; Expected: the log holds no "side-gdi.rcss styles" line (the manual says that no side sheet applies in the menus). Before the fix it held one for menu.rml.
+; Run: scripts/run_autotest.ps1 -Build agent63 -Script src-agent63/tests/autotest/ui-side-sheet-menu.txt -Menus -Width 1280 -Height 720 -Seconds 60 -Filter "styles|Exception"
+ui waitfor backdrop
+ui wait 4000
+ui press Single Player
+ui wait 1500
+ui press Back
+ui wait 1000
+ui quit
