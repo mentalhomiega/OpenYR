@@ -5376,7 +5376,7 @@ bool BuildingClass::Change_Owner(HouseClass * newowner, bool announce, bool capt
 	// FactoryOwners.Permanent (Ares): the capturing house keeps the plans of the country that first owned the structure.
 	if (capture && Class->IsFactoryOwnersPermanent) {
 		HouseClass const * first = OriginallyOwnedByHouse != NULL ? OriginallyOwnedByHouse : House;
-		std::string const country = first->Class->Name();
+		std::string const country = first->Own_Country_Name();
 		if (std::find(newowner->FactoryPlans.begin(), newowner->FactoryPlans.end(), country) == newowner->FactoryPlans.end()) {
 			newowner->FactoryPlans.push_back(country);
 		}

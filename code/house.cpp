@@ -1445,7 +1445,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 				BuildingClass const * factory = Buildings[index];
 				if (factory->House == this && !factory->IsInLimbo && factory->Class->ToBuild == type->RTTI) {
 					HouseClass const * first = factory->OriginallyOwnedByHouse != NULL ? factory->OriginallyOwnedByHouse : factory->House;
-					countries.push_back(first->Class->Name());
+					countries.push_back(first->Own_Country_Name());
 				}
 			}
 			countries.insert(countries.end(), FactoryPlans.begin(), FactoryPlans.end());
@@ -8659,6 +8659,20 @@ int HouseClass::Own_Mask(void) const
 	}
 	// gamemd shifts by the index modulo 32 (0x4F7870 uses 1 << (ArrayIndex2 & 0x1F)).
 	return(1 << (OwnCountry & 31));
+}
+
+
+/// <summary>
+/// Fetches the name of the country this house is, which FactoryOwners lists name. It is the country's
+/// name and not the house's, so a scenario house called "Latin House" of country Latin gives "Latin".
+/// </summary>
+/// <returns>Returns with the country's name, or the house's own name for a house with no country.</returns>
+char const * HouseClass::Own_Country_Name(void) const
+{
+	if (OwnCountry < HOUSE_FIRST || OwnCountry >= HouseTypes.Count()) {
+		return(Class->Name());
+	}
+	return(HouseTypes[OwnCountry]->Name());
 }
 
 
