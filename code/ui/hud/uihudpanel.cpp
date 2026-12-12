@@ -574,7 +574,7 @@ class UIHudPanelClass : public UIHudElementClass
 			changed |= Assign(State.Border, Css_Colour(border, 255), "border");
 			changed |= Assign(State.Shade, Css_Colour(shade, 255), "shade");
 			changed |= Assign(State.Fill, Css_Colour(Hud_Fill_Color(), alpha), "fill");
-			changed |= Assign(State.WellFill, Css_Colour(Hud_Well_Color(), alpha), "well_fill");
+			changed |= Assign(State.WellFill, Css_Colour(Hud_Well_Color(), std::max(alpha, WELL_MIN_OPACITY * 255 / 100)), "well_fill");
 			changed |= Assign(State.WellLine, Css_Colour(Hud_Well_Line_Color(), 255), "well_line");
 			changed |= Assign(State.Ring, Css_Colour(Hud_Active_Color(), 255), "ring");
 			changed |= Assign(State.Flash, Css_Colour(Hud_Flash_Color(), 255), "flash");
@@ -845,6 +845,8 @@ class UIHudPanelClass : public UIHudElementClass
 
 		static constexpr int GLYPH_SIZE = 12;	// The readout symbols' size in frame pixels, as tools/hudicons draws them.
 		static constexpr int GLYPH_INSET = 4;
+		// The least opacity of a well's fill, in percent, so the readouts keep their contrast over a clear panel.
+		static constexpr int WELL_MIN_OPACITY = 70;
 
 		static constexpr long long CUE_FLASH_MS = 450;
 		static constexpr long long CUE_PULSE_MS = 1000;
