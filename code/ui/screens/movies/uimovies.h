@@ -12,6 +12,7 @@
 #include "ui/uiscreen.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,12 @@ struct UIMovieRow
 
 	// The movie file, extension included.
 	std::string File;
+
+	// True for a section heading, which shows its name and cannot be picked.
+	bool Header = false;
+
+	// For an epilogue that is a map, not a movie: the campaign that starts the map, which the game plays as a cinematic. -1 for a movie.
+	int Campaign = -1;
 };
 
 
@@ -51,5 +58,6 @@ class UIMoviesPresenterClass : public UIPresenterClass
 
 std::unique_ptr<UIViewClass> UI_Movies_View(UIMoviesPresenterClass & presenter);
 
-// Lists the campaign movies and plays the one picked, again and again, until the player goes back.
-void UI_Movies_Dialog(void);
+// Lists the campaign movies and plays the one picked, again and again, until the player goes back. A mod's epilogues follow in a
+// section of their own. Picking one that is a map ends the dialog and returns its campaign, for the game to play as a cinematic.
+std::optional<int> UI_Movies_Dialog(void);

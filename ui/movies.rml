@@ -16,7 +16,7 @@
 <body class="dlg dlg-movies" template="dialog" data-model="movies">
 	<p id="title">{{title}}</p>
 	<div id="movies" class="list"><div class="rows">
-		<div class="item" data-for="row : rows" data-class-selected="it_index == selected" data-event-click="queue('select', it_index)" data-event-dblclick="queue('open')">{{row.name}}</div>
+		<div class="item" data-for="row : rows" data-class-selected="it_index == selected" data-class-header="row.header" data-event-click="queue('select', it_index)" data-event-dblclick="queue('open')">{{row.name}}</div>
 	</div></div>
 	<div id="buttons">
 		<button id="play" class="big primary" data-class-disabled="selected &lt; 0" data-event-click="queue('play')">{{playcaption}}</button>
