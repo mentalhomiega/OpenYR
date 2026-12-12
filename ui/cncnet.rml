@@ -30,11 +30,11 @@
 		</div>
 		<div class="stat" data-if="copyrepair">
 			<div class="mark todo">!</div>
-			<div class="stat-body"><p class="stat-head">OpenYR copy needs repair</p><p class="stat-sub">Client edits or Game.exe are missing. Repair copy puts them back.</p></div>
+			<div class="stat-body"><p class="stat-head">OpenYR copy needs repair</p><p class="stat-sub">Client edits or OpenYRGame.exe are missing. Repair copy puts them back.</p></div>
 		</div>
 		<div class="stat" data-if="copyoutdated">
 			<div class="mark todo">!</div>
-			<div class="stat-body"><p class="stat-head">OpenYR copy is out of date</p><p class="stat-sub">Its Game.exe differs from this build's. Update copy replaces it.</p></div>
+			<div class="stat-body"><p class="stat-head">OpenYR copy is out of date</p><p class="stat-sub">Its OpenYRGame.exe differs from this build's. Update copy replaces it.</p></div>
 		</div>
 		<div class="stat" data-if="copycurrent">
 			<div class="mark ok"><div class="tick"></div></div>
@@ -84,7 +84,7 @@
 	<div id="notes">
 		<p class="line"><span class="label">Safe play:</span> leave Red Alert 2 mode, Lock Game Speed and Crates Appear off.</p>
 		<p class="line">Play only in a lobby with a password. Never play ranked games or Quick Match with this build.</p>
-		<p class="line">After each match, send the Debug folder beside Game.exe from every player.</p>
+		<p class="line">After each match, send the Debug folder beside OpenYRGame.exe from every player.</p>
 	</div>
 	<div id="buttons">
 		<button id="lobby" data-if="nativelobby" data-class-disabled="busy" tip="Preview of the built-in CnCNet lobby: chat and the game list" data-event-click="queue('lobby')">Online lobby</button>

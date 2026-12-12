@@ -145,7 +145,7 @@ void Make_Install(std::string const & root)
 
 void Make_Build(std::string const & build, std::string const & engine)
 {
-	Write_Text(Join(build, "Game.exe"), engine);
+	Write_Text(Join(build, "OpenYRGame.exe"), engine);
 	Write_Text(Join(build, "Language.dll"), "lang-" + engine);
 	Write_Text(Join(build, "ui\\a.png"), "png-" + engine);
 	Write_Text(Join(build, "ui\\sub\\b.txt"), "text-" + engine);
@@ -246,7 +246,7 @@ int main(void)
 	Check(!Exists(copy), "planning makes no folder");
 
 	std::string const bad_build = Join(root, "bad-build");
-	Write_Text(Join(bad_build, "Game.exe"), "x");
+	Write_Text(Join(bad_build, "OpenYRGame.exe"), "x");
 	Check(!CNCNet_Plan(install, copy, bad_build).Problem.empty(), "a build without Language.dll and ui is refused");
 	Check(!CNCNet_Plan(build, copy, build).Problem.empty(), "a folder that is not an install is refused");
 	Check(CNCNet_Plan(install, "", build).Problem.find("Choose the folder") != std::string::npos, "an empty copy folder is refused");
@@ -267,18 +267,18 @@ int main(void)
 		Check(job.State() == CNCNetJobStateType::Done, "the copy finishes");
 	}
 
-	Check(Read_Text(Join(copy, "Game.exe")) == "openyr-engine-v1", "the copy's Game.exe is the build's");
+	Check(Read_Text(Join(copy, "OpenYRGame.exe")) == "openyr-engine-v1", "the copy's OpenYRGame.exe is the build's");
 	Check(Read_Text(Join(copy, "Language.dll")) == "lang-openyr-engine-v1", "the copy has Language.dll from the build");
 	Check(Read_Text(Join(copy, "ui\\sub\\b.txt")) == "text-openyr-engine-v1", "the copy has the ui folder from the build");
-	Check(Read_Text(Join(copy, "game.exe.cncnet-orig")) == "stock-game-exe", "the stock game.exe is kept as game.exe.cncnet-orig");
+	Check(Read_Text(Join(copy, "game.exe")) == "stock-game-exe" && !Exists(Join(copy, "game.exe.cncnet-orig")), "the client's own game.exe is left as it is, with no backup");
 	Check(Read_Text(Join(copy, "Maps\\Standard.map")) == "map-placeholder", "the copy holds the install's other files");
 
 	std::string const edited = Read_Text(Join(copy, "Resources\\ClientDefinitions.ini"));
-	Check(Count(edited, "GameExecutableNames=Game.exe") == 1 && Count(edited, "GameExecutableNames=Syringe.exe") == 0,
+	Check(Count(edited, "GameExecutableNames=OpenYRGame.exe") == 1 && Count(edited, "GameExecutableNames=Syringe.exe") == 0,
 		"GameExecutableNames is replaced in [Settings]");
 	Check(Count(edited, "ExtraCommandLineParams=-SYNCLOG\r\n") == 1, "ExtraCommandLineParams is replaced by -SYNCLOG");
-	Check(Count(edited, "CompatibilityCheckExecutables=CnCNetYRLauncher.exe,gamemd.exe,gamemd-spawn.exe,Game.exe\r\n") == 1,
-		"Game.exe is appended to CompatibilityCheckExecutables");
+	Check(Count(edited, "CompatibilityCheckExecutables=CnCNetYRLauncher.exe,gamemd.exe,gamemd-spawn.exe,OpenYRGame.exe\r\n") == 1,
+		"OpenYRGame.exe is appended to CompatibilityCheckExecutables");
 	Check(Count(edited, "[Other]\r\nKey=1\r\n") == 1 && Count(edited, "Name=Client\r\n") == 1,
 		"lines outside the edited keys are kept");
 	Check(Read_Text(Join(copy, "Resources\\ClientDefinitions.ini.cncnet-orig")) == stock_definitions,
@@ -307,7 +307,7 @@ int main(void)
 
 	CNCNetStatusType status = CNCNet_Status(copy, build);
 	Check(status.Copy_Present && status.Edits_Intact && status.Engine_Matches, "the status reads a finished copy as intact and current");
-	Check(status.Build_Game_Size == status.Copy_Game_Size, "the status reports the copy's Game.exe size");
+	Check(status.Build_Game_Size == status.Copy_Game_Size, "the status reports the copy's OpenYRGame.exe size");
 	Check(CNCNet_Status(copy, Join(root, "nothing-here")).Copy_Present, "a status from another build folder still finds the copy at its destination");
 	Check(!CNCNet_Status(Join(root, "no-copy-here"), build).Copy_Present, "a folder without the marker is not reported as a copy");
 	Check(CNCNet_Default_Destination(install, copy, games) == copy, "a build that is a copy defaults to its own folder");
@@ -327,16 +327,16 @@ int main(void)
 		Finish(job);
 		Check(job.State() == CNCNetJobStateType::Done, "the update finishes");
 	}
-	Check(Read_Text(Join(copy, "Game.exe")) == "openyr-engine-v2", "the update replaces the copy's Game.exe");
-	Check(Read_Text(Join(copy, "game.exe.cncnet-orig")) == "stock-game-exe", "the update keeps the stock game.exe, not the OpenYR one");
+	Check(Read_Text(Join(copy, "OpenYRGame.exe")) == "openyr-engine-v2", "the update replaces the copy's OpenYRGame.exe");
+	Check(Read_Text(Join(copy, "game.exe")) == "stock-game-exe", "the update leaves the client's game.exe alone");
 	std::string const edited_again = Read_Text(Join(copy, "Resources\\ClientDefinitions.ini"));
 	Check(edited_again == edited, "an update leaves the edited ClientDefinitions.ini as it was");
 	Check(Read_Text(Join(copy, "Resources\\ClientDefinitions.ini.cncnet-orig")) == stock_definitions, "an update keeps the first backup");
-	Check(Count(edited_again, ",Game.exe") == 1, "an update does not add Game.exe to the compatibility list twice");
+	Check(Count(edited_again, ",OpenYRGame.exe") == 1, "an update does not add OpenYRGame.exe to the compatibility list twice");
 
 	// After a client update changes the edits, the status asks for a repair and the repair restores them.
 	std::string broken = edited;
-	broken.replace(broken.find("GameExecutableNames=Game.exe"), 28, "GameExecutableNames=Syringe.exe");
+	broken.replace(broken.find("GameExecutableNames=OpenYRGame.exe"), 34, "GameExecutableNames=Syringe.exe");
 	fs::permissions(fs::path(Join(copy, "Resources\\ClientDefinitions.ini")), fs::perms::owner_write, fs::perm_options::add);
 	Write_Text(Join(copy, "Resources\\ClientDefinitions.ini"), broken);
 	Check(!CNCNet_Status(copy, build).Edits_Intact, "a changed edit makes the status report that the edits are not intact");
@@ -347,6 +347,30 @@ int main(void)
 		Check(job.State() == CNCNetJobStateType::Done, "the repair finishes");
 	}
 	Check(CNCNet_Status(copy, build).Edits_Intact, "the repair restores the edits");
+
+	// A copy made before the rename has OpenYR's Game.exe in place of game.exe, the stock file as a backup, and Game.exe in the client's lists.
+	// An update puts the stock file back, starts OpenYRGame.exe and drops Game.exe from the compatibility list.
+	std::string legacy = edited;
+	legacy.replace(legacy.find("GameExecutableNames=OpenYRGame.exe"), 34, "GameExecutableNames=Game.exe");
+	legacy.replace(legacy.find("gamemd-spawn.exe,OpenYRGame.exe"), 31, "gamemd-spawn.exe,Game.exe");
+	fs::permissions(fs::path(Join(copy, "Resources\\ClientDefinitions.ini")), fs::perms::owner_write, fs::perm_options::add);
+	Write_Text(Join(copy, "Resources\\ClientDefinitions.ini"), legacy);
+	fs::remove(fs::path(Join(copy, "OpenYRGame.exe")));
+	Write_Text(Join(copy, "game.exe"), "openyr-engine-old");
+	Write_Text(Join(copy, "game.exe.cncnet-orig"), "stock-game-exe");
+	Check(!CNCNet_Status(copy, build).Edits_Intact, "a copy that still names Game.exe is reported as needing a repair");
+	{
+		CNCNetJobClass job;
+		Check(job.Start_Copy(CNCNet_Plan(install, copy, build), build), "the update of an older copy starts");
+		Finish(job);
+		Check(job.State() == CNCNetJobStateType::Done, "the update of an older copy finishes");
+	}
+	Check(Read_Text(Join(copy, "game.exe")) == "stock-game-exe" && !Exists(Join(copy, "game.exe.cncnet-orig")), "the update puts the stock game.exe back and removes its backup");
+	Check(Read_Text(Join(copy, "OpenYRGame.exe")) == "openyr-engine-v2", "the update of an older copy installs OpenYRGame.exe");
+	std::string const migrated = Read_Text(Join(copy, "Resources\\ClientDefinitions.ini"));
+	Check(Count(migrated, "GameExecutableNames=OpenYRGame.exe") == 1 && Count(migrated, "gamemd-spawn.exe,OpenYRGame.exe\r\n") == 1 && Count(migrated, ",Game.exe") == 0,
+		"the client's lists name OpenYRGame.exe and no longer Game.exe");
+	Check(CNCNet_Status(copy, build).Edits_Intact, "the migrated copy is intact");
 
 	// The stub launcher at the copy's path is started from the copy folder, and it writes a file there.
 	std::string const stub = Join(Own_Folder(), "cncnetdummylauncher.exe");

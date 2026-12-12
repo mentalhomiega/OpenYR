@@ -29,7 +29,7 @@ struct CNCNetStatusType
 	// The copy's edited files hold the values the copy needs.
 	bool Edits_Intact = false;
 
-	// The copy's Game.exe is the same file as the running build's.
+	// The copy's OpenYRGame.exe is the same file as the running build's.
 	bool Engine_Matches = false;
 
 	std::string Copy_Folder;
@@ -112,7 +112,7 @@ class CNCNetJobClass
 		bool Start_Copy(CNCNetPlanType const & plan, std::string const & build);
 
 		// Starts removal of a marked copy. False when the folder has no marker, or when it is the folder
-		// this build runs from, whose Game.exe cannot be deleted while it runs.
+		// this build runs from, whose OpenYRGame.exe cannot be deleted while it runs.
 		bool Start_Remove(std::string const & destination, std::string const & build);
 
 		// Asks the run to stop. A copy that is stopped removes what it created.

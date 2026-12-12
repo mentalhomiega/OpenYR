@@ -40,7 +40,7 @@ std::string To_Narrow(std::wstring const & wide)
 }
 
 
-// The folder the running Game.exe is in, which holds Language.dll and ui beside it.
+// The folder the running OpenYRGame.exe is in, which holds Language.dll and ui beside it.
 std::string Build_Folder(void)
 {
 	wchar_t path[MAX_PATH];
