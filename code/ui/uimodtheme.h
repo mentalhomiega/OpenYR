@@ -51,6 +51,13 @@ struct UIModTheme
 	std::string HoverSound;
 	std::string Font;
 
+	// A picture that shows above the title menu in place of the game's logo, drawn at 400 by 128 dp and scaled to fit.
+	std::string Logo;
+
+	// The name of a game theme (a music track of the mods' theme files) that plays in the menus in place of the game's menu theme.
+	// Empty for the game's own. ClientIni's MainMenuTheme gives it when the section does not.
+	std::string MenuMusic;
+
 	// How many pixels of the button art and the panel art are edge, the same on all four sides, for the nine-slice.
 	int ButtonSlice = 4;
 	int PanelSlice = 8;

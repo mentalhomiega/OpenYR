@@ -141,6 +141,9 @@ void Read_Client_Colours(UIModTheme & theme, std::string const & file)
 	take(theme.AltText, "AltUIColor");
 	take(theme.Panel, "AltUIBackgroundColor");
 	take(theme.Disabled, "DisabledButtonColor");
+	if (theme.MenuMusic.empty()) {
+		theme.MenuMusic = Trimmed(client.Get_String("General", "MainMenuTheme", ""), TRIM_SPACE_TAB);
+	}
 }
 
 }	// namespace
@@ -149,7 +152,7 @@ void Read_Client_Colours(UIModTheme & theme, std::string const & file)
 bool UIModTheme::Is_Empty(void) const
 {
 	return(!Accent && !Text && !AltText && !Panel && !Disabled && Background.empty() && MenuArt.empty() && ButtonArt.empty()
-		&& ButtonHoverArt.empty() && PanelArt.empty() && ClickSound.empty() && HoverSound.empty() && Font.empty() && !Force);
+		&& ButtonHoverArt.empty() && PanelArt.empty() && ClickSound.empty() && HoverSound.empty() && Font.empty() && Logo.empty() && MenuMusic.empty() && !Force);
 }
 
 
@@ -191,6 +194,7 @@ UIModTheme UI_Mod_Theme_Read(INIClass const & ini, std::string const & folder)
 	theme.Panel = Read_Colour(ini, "MenuTheme", "Panel");
 	theme.Disabled = Read_Colour(ini, "MenuTheme", "Disabled");
 
+	theme.MenuMusic = Trimmed(ini.Get_String("MenuTheme", "MenuMusic", ""), TRIM_SPACE_TAB);
 	std::string const client = Trimmed(ini.Get_String("MenuTheme", "ClientIni", ""), TRIM_SPACE_TAB);
 	if (!client.empty()) {
 		Read_Client_Colours(theme, folder + client);
@@ -204,6 +208,10 @@ UIModTheme UI_Mod_Theme_Read(INIClass const & ini, std::string const & folder)
 	theme.ClickSound = Read_File(ini, folder, "ClickSound");
 	theme.HoverSound = Read_File(ini, folder, "HoverSound");
 	theme.Font = Read_File(ini, folder, "Font");
+	theme.Logo = Read_File(ini, folder, "Logo");
+	if (!theme.MenuMusic.empty()) {
+		DebugString("[MenuTheme] MenuMusic: %s.\n", theme.MenuMusic.c_str());
+	}
 	theme.ButtonSlice = std::clamp(ini.Get_Int("MenuTheme", "ButtonSlice", theme.ButtonSlice), 1, 64);
 	theme.PanelSlice = std::clamp(ini.Get_Int("MenuTheme", "PanelSlice", theme.PanelSlice), 1, 64);
 
@@ -335,9 +343,9 @@ std::string UI_Mod_Theme_Style(UIModTheme const & theme)
 		sprite("mtbtnh", hover, theme.ButtonWidth, theme.ButtonHeight, theme.ButtonSlice);
 		char const * const idle = "body.mod-theme button, body.mod-theme.titlemenu #content > button, body.mod-theme #tabs button.tab, body.mod-theme button.primary";
 		char const * const lit = "body.mod-theme button:hover, body.mod-theme button:active, body.mod-theme #tabs button.tab:hover, body.mod-theme button.primary:hover";
-		css += std::string(idle) + " { decorator: ninepatch(mtbtn, mtbtn-inner); image-color: #ffffff; }\n";
-		css += std::string(lit) + " { decorator: ninepatch(mtbtnh, mtbtnh-inner); image-color: #ffffff; }\n";
-		css += "body.mod-theme button:disabled, body.mod-theme button.disabled { decorator: ninepatch(mtbtn, mtbtn-inner); image-color: #ffffff60; }\n";
+		css += std::string(idle) + " { decorator: ninepatch(mtbtn, mtbtn-inner); image-color: #ffffffa8; }\n";
+		css += std::string(lit) + " { decorator: ninepatch(mtbtnh, mtbtnh-inner); image-color: #ffffffd0; }\n";
+		css += "body.mod-theme button:disabled, body.mod-theme button.disabled { decorator: ninepatch(mtbtn, mtbtn-inner); image-color: #ffffff48; }\n";
 	}
 	if (!theme.PanelArt.empty() && theme.PanelWidth > 0) {
 		sprite("mtpanel", theme.PanelArt, theme.PanelWidth, theme.PanelHeight, theme.PanelSlice);
