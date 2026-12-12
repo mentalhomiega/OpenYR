@@ -13,6 +13,7 @@
 
 #include "_ui.h"
 #include "bgfxbackend.h"
+#include "ui/dialogpreview.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
@@ -1124,6 +1125,16 @@ bool Step_Minimised(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// A dialog no menu path reaches, filled with sample data (see ui/dialogpreview.h).
+bool Step_Preview(Rml::Context *, UIStepType const & step, long long)
+{
+	if (!UI_Show_Sample_Dialog(step.Argument)) {
+		DebugString("UISCRIPT   no preview named %s\n", step.Argument.c_str());
+	}
+	return(false);
+}
+
+
 bool Step_Quit(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("UISCRIPT quit\n");
@@ -1181,6 +1192,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"devicelost", Step_Devicelost},
 		{"devicestate", Step_Devicestate},
 		{"minimised", Step_Minimised},
+		{"preview", Step_Preview},
 		{"quit", Step_Quit},
 	};
 	for (auto const & entry : handlers) {
@@ -1254,7 +1266,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed) and quit.
+/// install record), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {
