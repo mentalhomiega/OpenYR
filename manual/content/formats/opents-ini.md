@@ -159,7 +159,7 @@ UserDirectory=user
 
 `DataDirectory` names the game data directory, and `UserDirectory` names the user data directory. They take the place of [`-DATADIR`](/using/command-line/data-directory/) and [`-USERDIR`](/using/command-line/user-directory/). A relative path is relative to the game's own directory. Each key applies only where its command line option is not given.
 
-The game reads these keys from the file beside `Game.exe`, or from that directory's `INI` or `MIX` folder. `DataDirectory` takes effect only without `-DATADIR`. When it takes effect this way, the file beside the game is the deployment's file, and the copy in the data directory is not read. A data directory that does not exist stops startup, as it does for `-DATADIR`. The user directory is created when it is missing.
+The game reads these keys from the file beside `OpenYRGame.exe`, or from that directory's `INI` or `MIX` folder. `DataDirectory` takes effect only without `-DATADIR`. When it takes effect this way, the file beside the game is the deployment's file, and the copy in the data directory is not read. A data directory that does not exist stops startup, as it does for `-DATADIR`. The user directory is created when it is missing.
 
 ## Where the file is looked for
 

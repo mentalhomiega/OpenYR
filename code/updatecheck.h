@@ -36,7 +36,7 @@ struct UpdateOfferType
 };
 
 
-// Starts the check once per run, from the install record beside Game.exe and [Update] in OPENTS.INI.
+// Starts the check once per run, from the install record beside OpenYRGame.exe and [Update] in OPENTS.INI.
 // Nothing happens without a record, with [Update] Check=no, or after the first call.
 void Update_Check_Begin(void);
 

@@ -12,7 +12,7 @@ related:
     id: game-data
 ---
 
-OpenTS continues the reconstructed Tiberian Sun engine as an actively developed project. Each release provides a standalone `Game.exe` and its `Language.dll` for 64-bit Windows, published with the engine source and this manual.
+OpenTS continues the reconstructed Tiberian Sun engine as an actively developed project. Each release provides a standalone `OpenYRGame.exe` and its `Language.dll` for 64-bit Windows, published with the engine source and this manual.
 
 Release 0.1.0 runs the full Tiberian Sun 2.03 Firestorm game, with the fixes and changes listed in its release notes. The GDI, Nod and Firestorm campaigns, skirmish, and saving and loading have had full play-through testing. LAN multiplayer is playable and has had more limited testing. No user-visible regression from the original game is currently known. CnCNet play is not yet supported.
 

@@ -32,7 +32,7 @@ A mod is a folder of files that the game reads ahead of its own. A file in a mod
 Choose mods in [the launcher](#the-launcher-picker) or on the [Mods screen](#the-mods-screen), list them in [`Mods=` in `RA2MD.INI`](/keys/mods/) or [in `OPENTS.INI`](/formats/opents-ini/#the-mods-it-starts-with), or name each one with [`-MOD=`](/using/command-line/mod/) on the command line:
 
 ```text
-Game.exe -MOD=HighTech -MOD="D:\Mods\Map Pack"
+OpenYRGame.exe -MOD=HighTech -MOD="D:\Mods\Map Pack"
 ```
 
 The game takes the mods the list names first, then the command line's mods in the order given, and reads them in that order. The list is the player's `Mods=` under `[Options]` in `RA2MD.INI` when the file has that key, and otherwise the `Mods=` under `[Paths]` in `OPENTS.INI`, which a deployment can ship as a default. A player's list replaces the deployment's; it does not add to it, and `Mods=,` in `RA2MD.INI` turns off every mod the deployment lists. Where two mods hold the same file or write the same key, the later mod's version is used. The mods are chosen at startup and stay in force until the game exits.
