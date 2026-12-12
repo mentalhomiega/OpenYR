@@ -64,6 +64,7 @@ void Prepare_Theater_Roster(void);
 void Prepare_Side_Roster(void);
 
 void Delete_All_Objects(void);
+void Forget_Failed_Load_Objects(void);
 
 void Init_Theater(TheaterType theater);
 bool Prep_For_Side(SideType side);
