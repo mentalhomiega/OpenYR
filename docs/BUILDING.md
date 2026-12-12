@@ -32,7 +32,7 @@ We build the 64-bit game only. The 64-bit build ran 12 to 51% more frames a seco
 our measurements ([PERFORMANCE.md](PERFORMANCE.md#build-variants)), and the two builds do not compute the same game,
 so they could not share network games or replays. The flight of homing projectiles differs in the last bits of its
 double-precision math, which we put down to the two C runtimes' math functions, and the difference grows: on a large
-Mental Omega mission the two builds' state hashes were equal to frame 5,555 and different from frame 5,556.
+Mental Omega mission the two builds' state hashes were equal to frame 5,555 and different from frame 5,556. On that mission, one frame before the first different hash the saved state of nine projectiles already differs in the last bits of their velocity, and the first different event is where a missile leaves its smoke. A homing projectile steers with double-precision math through the C runtime (`std::sin` in `BulletClass`, and the angle and length functions of its velocity); we have not narrowed the difference to one function.
 
 What this means for a player who comes from a 32-bit build:
 

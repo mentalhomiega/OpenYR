@@ -974,12 +974,4 @@ What each variant does:
   EMIGDAL (16.2 to 6.0 ms a draw).
 - **Both together** add up: 31 to 61% more frames a second.
 
-The 64-bit build does not play the same game as the 32-bit build. Each repeats its own hash lines in every run, and
-the two agree on coop_awither and DYZ to frame 4,000, but their hashes part on Unthinkable at frame 5,556, on EMIGDAL
-between frames 4,651 and 4,680, and on coop_paradoxPVP between frames 1,861 and 1,890. On Unthinkable, one frame
-before the first different hash the saved state of nine projectiles already differs in the last bits of their
-velocity, and the first different event is where a missile leaves its smoke. A homing projectile steers with
-double-precision math through the C runtime (`std::sin` in `BulletClass`, and the angle and length functions of its
-velocity), and we take the 32-bit and 64-bit runtimes to round some of those results differently; we have not narrowed
-it to one function. [BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only) lists what follows for network games,
-replays, saves and movies.
+The 64-bit build does not play the same game as the 32-bit build. Each repeats its own hash lines in every run, and the two agree on coop_awither and DYZ to frame 4,000, but their hashes part on Unthinkable at frame 5,556, on EMIGDAL between frames 4,651 and 4,680, and on coop_paradoxPVP between frames 1,861 and 1,890. [BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only) gives the cause, which we have not narrowed to one function, and what follows for network games, replays, saves and movies.
