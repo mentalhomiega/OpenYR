@@ -752,7 +752,7 @@ bool Write_Marker(RunType & run, std::string const & install, std::string const 
 		"OpenYR tester copy of a CnCNet Yuri's Revenge install\r\n"
 		"Written:  " + std::string(stamp) + "\r\n"
 		"Install:  " + install + "\r\n"
-		"Build:    " + build + "\r\n"
+		"Build:    " + build + "\r\n" +
 		std::string(ENGINE_EXE) + ": " + Game_Info(size, hash) + "\r\n"
 		"\r\n"
 		"Changes made by the last run:\r\n";
