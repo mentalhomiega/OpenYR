@@ -4043,6 +4043,8 @@ const char * InfantryClass::Full_Name(void) const
  *    This routine intercepts the normal attack mission and if an engineer is detected and the *
  *    target is a building, then the engineer will be automatically assigned the capture       *
  *    mission. In other cases, the normal attack logic will proceed.                           *
+ *    The capture mission is forced at once (MissionClass::ForceMission 0x5B2FD0), as          *
+ *    InfantryClass::Mission_Attack (0x51F3E0) does, not queued.                               *
  *                                                                                             *
  * INPUT:   none                                                                               *
  *                                                                                             *
@@ -4085,8 +4087,8 @@ int InfantryClass::Do_MISSION_ATTACK(void)
 
 /// <summary>
 /// The hunt mission for a soldier. A computer's soldier that holds a structure as its target goes to it when it infiltrates or can
-/// garrison it, and a dug-in one with no target packs up, as InfantryClass::Mission_Hunt (0x51F540) does. Anything else is
-/// FootClass::Mission_Hunt.
+/// garrison it, and a dug-in one with no target packs up, as InfantryClass::Mission_Hunt (0x51F540) does. It switches to Capture at once
+/// through MissionClass::ForceMission (0x5B2FD0). Anything else is FootClass::Mission_Hunt.
 /// </summary>
 /// <returns>The delay in game frames before the hunt mission runs again.</returns>
 int InfantryClass::Do_MISSION_HUNT(void)
@@ -4109,12 +4111,12 @@ bool InfantryClass::Try_Capture_Building_Target(void)
 	if (!House->Is_Human_Player() && TarCom != NULL && TarCom->RTTI == RTTI_BUILDING) {
 		if (Class->IsCapture) {
 			Assign_Destination(TarCom);
-			Assign_Mission(MISSION_CAPTURE);
+			Force_Mission(MISSION_CAPTURE);
 			return(true);
 		}
 		if ((Class->IsOccupier || Class->IsAssaulter) && ((BuildingClass const *)TarCom)->Can_Be_Occupied_By(this)) {
 			Assign_Destination(TarCom);
-			Assign_Mission(MISSION_CAPTURE);
+			Force_Mission(MISSION_CAPTURE);
 			return(true);
 		}
 	}

@@ -1821,7 +1821,7 @@ void TeamClass::Coordinate_Attack(void)
 					unit->Assign_Mission(MISSION_CAPTURE);
 					unit->Assign_Target(Target);
 				} else {
-					if (unit->Mission != MISSION_ATTACK && unit->Mission != MISSION_ENTER && unit->Mission != MISSION_CAPTURE && (unit->Mission != MISSION_UNLOAD || !unit->Deploy_To_Fire())) {
+					if (unit->Mission != MISSION_ATTACK && unit->Mission != MISSION_ENTER && unit->Mission != MISSION_CAPTURE && unit->Mission != MISSION_SABOTAGE && (unit->Mission != MISSION_UNLOAD || !unit->Deploy_To_Fire())) {
 						unit->Transmit_Message(RADIO_OVER_OUT);
 						unit->Assign_Mission(MISSION_ATTACK);
 						unit->Assign_Target(NULL);
