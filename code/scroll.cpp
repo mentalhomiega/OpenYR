@@ -34,6 +34,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "cinematic.h"
 
 #include "scroll.h"
 
@@ -672,6 +673,12 @@ void ScrollClass::Handle_Window_Event(WindowEvent const & event)
 	}
 
 	if (SpecialDialog != SDLG_NONE) {
+		return;
+	}
+
+	// A click ends a cinematic, which the player only watches.
+	if (Cinematic_Active() && event.Type == WINDOW_EVENT_MOUSE_DOWN) {
+		Cinematic_Request_End();
 		return;
 	}
 

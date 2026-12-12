@@ -73,6 +73,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "cinematic.h"
 
 #include "sidebar.h"
 #include "sidebargrid.h"
@@ -1743,6 +1744,11 @@ bool SidebarClass::Activate(int control)
 
 	if (Session.Play && Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH)
 		return(old);
+
+	// A cinematic has no sidebar, radar or command bar, whoever asks for them.
+	if (Cinematic_Active()) {
+		control = 0;
+	}
 
 	/*
 	**	Determine the new state of the sidebar.

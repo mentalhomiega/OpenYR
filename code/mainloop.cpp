@@ -12,6 +12,7 @@
  ******************************************************************************/
 
 #include "always.h"
+#include "cinematic.h"
 
 #include "mainloop.h"
 
@@ -671,7 +672,19 @@ bool Main_Loop(void)
 	Call_Back();
 
 	bool done = false;
-	if (PlayerWins || PlayerLoses || PlayerRestarts || PlayerAborts) {
+	if (Cinematic_Active()) {
+		// A cinematic only plays: the map's own win or lose, or Esc or a click, ends it with no result.
+		if (Cinematic_End_Requested() || PlayerWins || PlayerLoses || PlayerRestarts || PlayerAborts) {
+			PlayerWins = false;
+			PlayerLoses = false;
+			PlayerRestarts = false;
+			PlayerAborts = false;
+			Do_Cinematic_End();
+			done = true;
+		} else if (!Scen->IsInputLocked) {
+			Lock_Scenario_Input();
+		}
+	} else if (PlayerWins || PlayerLoses || PlayerRestarts || PlayerAborts) {
 		if (PlayerWins || PlayerLoses) {
 			if (UIShell.Screen_Shown()) {
 				BEnd(BENCH_GAME_FRAME);
@@ -802,7 +815,11 @@ void Keyboard_Process(KeyNumType & input)
 				released->Release();
 			}
 		} else if (unmodified == KN_ESC) {
-			Queue_Options();
+			if (Cinematic_Active()) {
+				Cinematic_Request_End();
+			} else {
+				Queue_Options();
+			}
 		}
 		return;
 	}

@@ -10,11 +10,13 @@
 // The step list is in docs/AUTOTEST.md. The handler table maps each command name to its handler.
 
 #include "always.h"
+#include "cinematic.h"
 
 #include "astar.h"
 #include "_astar.h"
 #include "custompalette.h"
 #include "autotest.h"
+#include "cinematic.h"
 #include "autotestgate.h"
 #include "isotype.h"
 #include "theater.h"
@@ -10177,6 +10179,15 @@ static void Scriptzoom_Step(StepType const &)
 }
 
 
+// cinematic: whether a cinematic plays, whether the sidebar shows and whether the player's input is locked and the pointer hidden.
+static void Cinematic_Step(StepType const &)
+{
+	DebugString("AUTOTEST cinematic frame %d active %d sidebar %d locked %d ignore %d pointer hidden %d scenario %s\n", Frame, (int)Cinematic_Active(),
+		(int)Map.IsSidebarActive, Scen != NULL ? (int)Scen->IsInputLocked : -1, (int)IgnoreInput,
+		MouseCursor != NULL ? (int)MouseCursor->Is_Hidden() : -1, Scen != NULL ? Scen->ScenarioName : "");
+}
+
+
 // statedump <path>: writes the state a save would hold, and an index of its records, for comparing two runs.
 static void Statedump_Step(StepType const & step)
 {
@@ -11365,6 +11376,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"msgpanel", Msgpanel_Step},
 		{"superlabel", Superlabel_Step},
 		{"scriptzoom", Scriptzoom_Step},
+		{"cinematic", Cinematic_Step},
 		{"statedump", Statedump_Step},
 		{"typecrc", Typecrc_Step},
 		{"hashparts", Hashparts_Step},
