@@ -113,6 +113,7 @@ static void Show_Layout_Computers(UINetLobbyState & state, LobbyLayoutType const
 		Show_House(row, enemy.Side);
 		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
 		row.Kickable = false;
+		row.Computer = true;
 		state.Players.push_back(row);
 	}
 }
@@ -411,12 +412,17 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	}
 
 	state.Chat.clear();
+	state.LastSaid.clear();
 	for (NetChatLineType const & line : Net2_Chat_Log()) {
 		UINetChatLine copy;
 		copy.Text = line.Text;
 		copy.Color = (line.Color == -1) ? UI_NET_PLAIN : UI_Color_Text((COLORREF)line.Color);
 		state.Chat.push_back(copy);
+		if (line.Color != -1 && !(state.Handle.size() > 0 && line.Text.rfind(state.Handle + ": ", 0) == 0)) {
+			state.LastSaid = line.Text;
+		}
 	}
+	state.Starting = Net2Response() == UI_NET_STARTED;
 
 	state.Sides.clear();
 	state.Side = 0;

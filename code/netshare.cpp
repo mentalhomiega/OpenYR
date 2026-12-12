@@ -773,6 +773,41 @@ std::vector<int> RandomMapStartPositions(int index)
 }
 
 
+std::vector<UIMapPinSpot> Scenario_Start_Spots(int index)
+{
+	std::vector<UIMapPinSpot> spots;
+	if (index < 0 || index >= Session.Scenarios.Count()) {
+		return(spots);
+	}
+
+	CCFileClass file(Session.Scenarios[index]->Get_Filename());
+	INIClass ini;
+	if (!ini.Load(file)) {
+		return(spots);
+	}
+
+	// "left,top,width,height" of a [Map] key.
+	auto const read_rect = [&ini](char const * key, int (&values)[4]) {
+		char text[64];
+		ini.Get_String("Map", key, "", text, sizeof(text));
+		return(std::sscanf(text, "%d,%d,%d,%d", &values[0], &values[1], &values[2], &values[3]) == 4);
+	};
+	int size[4];
+	int local[4];
+	if (!read_rect("Size", size) || !read_rect("LocalSize", local)) {
+		return(spots);
+	}
+
+	for (int number = 0; number < MAX_PLAYERS; number++) {
+		int const waypoint = ini.Get_Int("Waypoints", std::to_string(number).c_str(), -1);
+		if (waypoint >= 0) {
+			spots.push_back(UI_Map_Pin_Spot(number + 1, waypoint % 1000, waypoint / 1000, size[2], local[0], local[1], local[2], local[3]));
+		}
+	}
+	return(spots);
+}
+
+
 /// <summary>
 /// Lets the host choose the scenario for the game.
 /// </summary>

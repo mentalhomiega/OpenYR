@@ -205,6 +205,7 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		}
 	} else if (intent.Name == "go") {
 		if (State.CanGo && Service.Can_Start()) {
+			UI_Lobby_Cue(UILobbyCue::START);
 			Choice = UI_NET_GO;
 			Result = UI_RESULT_ACCEPTED;
 		}
@@ -298,6 +299,19 @@ void UINetLobbyPresenterClass::Refresh(void)
 	}
 
 	Mark_Picked();
+
+	// A room plays a cue as players come and go, messages arrive and the host starts the game.
+	if (State.Kind == UI_NET_LOBBY_HOST || State.Kind == UI_NET_LOBBY_GUEST) {
+		std::vector<std::string> names;
+		for (UINetPlayerRow const & row : State.Players) {
+			if (!row.Computer) {
+				names.push_back(row.Name);
+			}
+		}
+		for (UILobbyCue const cue : Cues.Changes(names, State.LastSaid, State.Starting)) {
+			UI_Lobby_Cue(cue);
+		}
+	}
 }
 
 

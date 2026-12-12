@@ -1,0 +1,31 @@
+; The tip line under the skirmish lobby's options (modern style, no mod): the lobby's own options and controls explain
+; themselves under the pointer and under the keyboard focus, and the line is empty, at the same size, over a control with no text.
+; The log should show the text of each control after its hover or focus, an empty line after "headings", and one box size
+; for #lobbytip throughout.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-tipbar-own.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|UISCRIPT   box|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor setting-units 60
+ui wait 1000
+ui text #lobbytip
+ui box lobbytip
+ui hover setting-units
+ui text #lobbytip
+ui hover setting-speed
+ui text #lobbytip
+ui hover pick
+ui text #lobbytip
+ui hover kind1
+ui text #lobbytip
+ui hover start0
+ui text #lobbytip
+ui hover headings
+ui text #lobbytip
+ui box lobbytip
+ui focus credits
+ui text #lobbytip
+ui box lobbytip
+ui quit

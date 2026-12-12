@@ -36,11 +36,12 @@ int UI_Lobby_Build_Rows(LobbyDeclarationsClass const & lobby, LobbyChoiceType co
 			std::string const by = resolved[index].ForcedBy.empty() ? "the map" : resolved[index].ForcedBy;
 			row.Locked = true;
 			row.Note = "Set by " + by;
-			row.Tip += (row.Tip.empty() ? "" : " ") + std::string("Locked: ") + by + " sets this option.";
+			row.Tip = "Set by " + by + "." + std::string(row.Tip.empty() ? "" : " ") + row.Tip;
 			locked++;
 		} else if (read_only) {
 			row.Locked = true;
 			row.Note = "Set by the host";
+			row.Tip = std::string("Set by the host.") + (row.Tip.empty() ? "" : " ") + row.Tip;
 		}
 		rows.push_back(row);
 	}

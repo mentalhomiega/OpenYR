@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "ui/uimappins.h"
 #include "dict.h"
 #include "globals.h"
 #include "preview.h"
@@ -43,6 +44,10 @@ int CountAliveTeams(HouseClass * house);
 
 int RandomMapWaypointCount(int index);
 std::vector<int> RandomMapStartPositions(int index);
+
+/// Where each numbered start of the multiplayer scenario with that index lies on the map's preview picture, in numbered
+/// order. Empty for a map that places none, such as a generated one, or that cannot be read.
+std::vector<UIMapPinSpot> Scenario_Start_Spots(int index);
 bool Scenario_Dialog(void);
 
 unsigned int Wstring_Hash(Wstring & string);

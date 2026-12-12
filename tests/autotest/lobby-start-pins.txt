@@ -1,0 +1,44 @@
+; The numbered start pins over the skirmish lobby's map preview, on The Alamo (2 starts). Each start has a pin with its number;
+; a pin is free (a round, hollow pin) until a seat holds the start, then taken (a square, solid, in the seat's colour with a
+; thick edge), and the number shows either way. Clicking a free pin gives the person's own seat that start; clicking a taken
+; pin changes nothing. The log should show two pins, both free, then one taken and one free, then the start box holding 2.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-start-pins.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor pin1 60
+ui wait 1000
+ui count .pin
+ui count .pin.free
+ui text #pin1
+ui text #pin2
+ui attr #pin1 tip
+ui inside pin1 map
+ui inside pin2 map
+ui set start0 1
+ui wait 800
+ui count .pin.taken
+ui count .pin.free
+ui attr #pin1 tip
+ui attr #pin2 tip
+ui hover pin1
+ui text #lobbytip
+ui click pin2
+ui wait 800
+ui value start0
+ui count .pin.taken
+ui attr #pin1 tip
+ui attr #pin2 tip
+ui click pin2
+ui wait 500
+ui value start0
+ui set kind1 3
+ui set start1 1
+ui wait 800
+ui value start0
+ui value start1
+ui attr #pin1 tip
+ui attr #pin2 tip
+ui quit

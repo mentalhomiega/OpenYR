@@ -71,6 +71,10 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		// Sets the image on the surface element with the id and stores the image's generation in shown. Nothing
 		// happens when shown already holds that generation, or when the document or the surface is missing.
 		void Show_Surface(char const * id, int & shown, UIMapPreviewImage const & image);
+		// Lays the element overlay_id over the part of the surface surface_id that the image covers (a surface draws its
+		// picture whole, centred in its box), so a child placed by fractions of the overlay lands on the picture. The overlay
+		// must be absolutely placed in the surface's parent. last holds what was set, so nothing changes while the box does not.
+		void Fit_Overlay(char const * surface_id, char const * overlay_id, UIMapPreviewImage const & image, int (&last)[4]);
 
 		Rml::DataModelHandle Model;
 

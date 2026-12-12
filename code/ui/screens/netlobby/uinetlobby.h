@@ -13,6 +13,7 @@
 #include "ui/uipreview.h"
 #include "ui/uisettingrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uiscreen.h"
 
 #include <memory>
@@ -98,6 +99,7 @@ struct UINetPlayerRow
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
 	bool Selected = false;
 	bool Kickable = true;   // False for the host's own row.
+	bool Computer = false;  // A computer seat, which makes no sound when it comes or goes.
 
 	/// Sets the status text, the mark picture and its hint from whether the player hosts the room or has accepted, as a LAN
 	/// and a CnCNet room both show them.
@@ -143,6 +145,9 @@ struct UINetLobbyState
 
 	std::vector<UINetPlayerRow> Players;
 	std::vector<UINetChatLine> Chat;
+	/// For the lobby's sound cues: the newest chat line another player wrote, and whether the host has started the game.
+	std::string LastSaid;
+	bool Starting = false;
 
 	std::vector<UINetOption> Sides;
 	int Side = 0;
@@ -267,6 +272,7 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 
 		UINetLobbyServiceClass & Service;
 		UINetLobbyKind Opened;
+		UILobbyCuesClass Cues;
 
 		std::vector<std::string> Picked;
 };

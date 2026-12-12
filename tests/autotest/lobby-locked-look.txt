@@ -1,0 +1,30 @@
+; The look of an option a game mode forces: Power Down of the lobby modes test mod forces No Refinery on. The row shows a padlock
+; (".lock", drawn by our own glyph sheet), is disabled, says "Set by Power Down" beside it, and its tip begins "Set by Power Down.".
+; Choosing Open Field takes all of it away again. The log should show one .lock and the note under Power Down and none under
+; Open Field, the box checked and disabled under Power Down, and the tip text with the mode's name.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-locked-look.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods src-agent75/tests/autotest/lobby-modes -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui count .lock
+ui set lobby-mode 1
+ui wait 1000
+ui count .lock
+ui text #lobby-options .lock
+ui text #lobby-options .note
+ui checked lobby-optionchk-no-refinery
+ui disabled lobby-optionchk-no-refinery
+ui hover lobby-optionchk-no-refinery
+ui text #lobbytip
+ui disabled lobby-optionchk-short
+ui set lobby-mode 0
+ui wait 1000
+ui count .lock
+ui hover headings
+ui hover lobby-optionchk-no-refinery
+ui text #lobbytip
+ui quit

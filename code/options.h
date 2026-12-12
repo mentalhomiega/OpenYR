@@ -435,6 +435,9 @@ class OptionsClass {
 
 		// Draws the characters GAME.FNT lacks from a system TrueType font (Make_Glyph_Fallback). A mod's [Display] GlyphFallback= overrides it.
 		bool GlyphFallback;
+		// Plays a sound when a player joins or leaves a multiplayer room, a message arrives and the game is about to start. A mod's
+		// [Lobby] Sounds= overrides it.
+		bool LobbySounds;
 
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
