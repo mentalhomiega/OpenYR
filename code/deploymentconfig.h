@@ -117,6 +117,14 @@ class DeploymentConfigClass
 		std::optional<bool> LobbySounds;
 		std::string LobbySoundNames[4];
 
+		// A mod's [Lobby] MapFavorites= and Presets=: yes or no forces the player's "Favourite and recent maps" and "Lobby presets"
+		// settings on or off, and nothing leaves them to the player.
+		std::optional<bool> MapFavorites;
+		std::optional<bool> LobbyPresets;
+
+		// A mod's [Missions] Progress=: yes or no forces the player's "Mission progress" setting on or off.
+		std::optional<bool> MissionProgress;
+
 		// The file a player's own settings are read from and written back to.
 		std::string SettingsFile = "RA2MD.INI";
 

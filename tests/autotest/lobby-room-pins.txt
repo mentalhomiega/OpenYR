@@ -1,0 +1,49 @@
+; The numbered start pins over the map preview of the CnCNet room, which shares the LAN room's page: the same look as the skirmish
+; lobby's, a hollow round pin for a free start and a filled square with a thick edge for a taken one. The room can ask for a start,
+; so clicking a free pin gives the person's own seat that start (the Start box follows) and the pin turns taken; clicking a taken
+; pin changes nothing. Start the stand-in first:
+;   python scripts/cncnet_irc_standin.py --port 16675 --bots 3 --game-version 9.3.5
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16675".
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 25000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 15000
+ui count .pin
+ui count .pin.free
+ui count .pin.taken
+ui attr #pin1 tip
+ui attr #pin2 tip
+ui shot lobby-room-pins-cncnet-before
+ui inside pin1 map
+ui inside pin2 map
+ui click pin2
+ui wait 2500
+ui value start
+ui count .pin.taken
+ui attr #pin1 tip
+ui attr #pin2 tip
+ui hover pin1
+ui text #lobbytip
+ui click pin2
+ui wait 1500
+ui value start
+ui click pin1
+ui wait 2500
+ui value start
+ui count .pin.taken
+ui attr #pin1 tip
+ui attr #pin2 tip
+ui shot lobby-room-pins-cncnet
+ui press Close room
+ui wait 1000
+ui quit

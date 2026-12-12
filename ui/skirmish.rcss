@@ -399,3 +399,51 @@
 {
 	width: 120dp;
 }
+
+/* The preset bar: a name box and Save, then the saved presets with Load and Delete. */
+/* The bar sits in the title row so it adds no height to the panel. */
+#columns
+{
+	position: relative;
+}
+
+#presetbar
+{
+	position: absolute;
+	top: -34dp;
+	left: 120dp;
+	display: flex;
+	align-items: center;
+	height: 30dp;
+}
+
+#presetbar > *
+{
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+#presetcap
+{
+	margin-right: 4dp;
+}
+
+#presetname
+{
+	width: 96dp;
+	height: 18dp;
+	margin-right: 4dp;
+}
+
+#presetbar button
+{
+	height: 24dp;
+	padding: 0 8dp;
+	margin-right: 4dp;
+}
+
+#presetlist
+{
+	width: 120dp;
+	margin-right: 4dp;
+}

@@ -10,6 +10,7 @@
 #pragma once
 
 #include "lobbymodes.h"
+#include "ui/uimappins.h"
 #include "ui/uipreview.h"
 #include "ui/uisettingrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
@@ -100,6 +101,7 @@ struct UINetPlayerRow
 	bool Selected = false;
 	bool Kickable = true;   // False for the host's own row.
 	bool Computer = false;  // A computer seat, which makes no sound when it comes or goes.
+	int Start = 0;          // The number of the map start the player holds, from 1; 0 for none or where the lobby has no starts.
 
 	/// Sets the status text, the mark picture and its hint from whether the player hosts the room or has accepted, as a LAN
 	/// and a CnCNet room both show them.
@@ -179,6 +181,10 @@ struct UINetLobbyState
 
 	std::string MapName;
 	UIMapPreviewImage Preview;
+	/// Where the map's numbered starts lie on the preview (set by the service), and the pins the lobby draws there: free, or
+	/// taken by the player who holds the start. The presenter keeps the pins in step with the players.
+	std::vector<UIMapPinSpot> PinSpots;
+	std::vector<UIMapPin> Pins;
 
 	bool Bases = true;
 	bool Crates = true;
@@ -269,6 +275,7 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 		void Move(UINetSlider which, int value);
 		int Reading(UINetSlider which) const;
 		void Mark_Picked(void);
+		void Settle_Pins(void);
 
 		UINetLobbyServiceClass & Service;
 		UINetLobbyKind Opened;

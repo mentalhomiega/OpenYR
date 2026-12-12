@@ -1,0 +1,35 @@
+; The classic menu style opens the older Mission Select list, which has no group headers, so this script checks that it still opens
+; and lists missions before and after a win is recorded. The mission browser headers are checked by lobby-mission-progress.txt.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent79 -Script src-agent79/tests/autotest/lobby-mission-progress-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui forget
+ui press New Campaign
+ui waitfor campaigns
+ui wait 800
+ui press Mission Select
+ui waitfor allied
+ui wait 2200
+ui text #allied .item:nth-child(1)
+ui shot lobby-mission-progress-classic-before
+ui click back
+ui wait 800
+ui key escape
+ui wait 1200
+ui won ALL01UMD.MAP
+ui press New Campaign
+ui waitfor campaigns
+ui wait 800
+ui press Mission Select
+ui waitfor allied
+ui wait 2200
+ui text #allied .item:nth-child(1)
+ui shot lobby-mission-progress-classic-after
+ui click back
+ui wait 800
+ui key escape
+ui wait 1200
+ui forget
+ui quit

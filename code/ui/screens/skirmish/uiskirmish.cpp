@@ -18,10 +18,12 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Elements/ElementFormControlSelect.h>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <string>
+#include <string_view>
 #include <utility>
 
 
@@ -54,6 +56,27 @@ int UI_Skirmish_Option_Index(std::vector<UISkirmishOption> const & options, int 
 }
 
 
+std::string UI_Skirmish_Preset_Name(std::string const & typed)
+{
+	std::string name;
+	for (char const letter : typed) {
+		if ((unsigned char)letter >= ' ' && letter != '\x7f' && std::string_view("[]=;").find(letter) == std::string_view::npos) {
+			name += letter;
+		}
+	}
+	size_t const first = name.find_first_not_of(' ');
+	size_t const last = name.find_last_not_of(' ');
+	name = first == std::string::npos ? std::string() : name.substr(first, last - first + 1);
+	if (name.size() > 32) {
+		name.resize(32);
+		while (!name.empty() && ((unsigned char)name.back() & 0xC0) == 0x80) {
+			name.pop_back();
+		}
+	}
+	return(name);
+}
+
+
 int UISkirmishState::Computer_Count(void) const
 {
 	int count = 0;
@@ -79,7 +102,31 @@ UISkirmishPresenterClass::UISkirmishPresenterClass(UISkirmishServiceClass & serv
 	State(std::move(state)),
 	Service(service)
 {
+	Take_Presets("");
 	Settle_Slots();
+}
+
+
+/// <summary>
+/// Reads the preset names again and shows the one called pick; with no such name the list keeps its place as far as it can.
+/// </summary>
+void UISkirmishPresenterClass::Take_Presets(std::string const & pick)
+{
+	if (!State.PresetsOn) {
+		return;
+	}
+	State.PresetList.clear();
+	int pick_at = std::clamp(State.PresetPick, 0, 1000);
+	for (std::string const & name : Service.Preset_Names()) {
+		UISkirmishOption option;
+		option.Label = name;
+		option.Value = (int)State.PresetList.size();
+		if (name == pick) {
+			pick_at = option.Value;
+		}
+		State.PresetList.push_back(option);
+	}
+	State.PresetPick = State.PresetList.empty() ? 0 : std::min(pick_at, (int)State.PresetList.size() - 1);
 }
 
 
@@ -355,6 +402,40 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		State.TechLevel = Clamp_Low_Wins(intent.Value, 1, State.TechLevelMax);
 	} else if (intent.Name == "speed") {
 		State.GameSpeed = Clamp_Low_Wins(intent.Value, 0, 6);
+	} else if (intent.Name == "presetname") {
+		State.PresetName = intent.Text;
+	} else if (intent.Name == "presetpick") {
+		State.PresetPick = intent.Value;
+	} else if (intent.Name == "presetsave" && State.PresetsOn) {
+		std::string const name = UI_Skirmish_Preset_Name(State.PresetName);
+		if (name.empty()) {
+			State.Notice = "Type a name for the preset first.";
+		} else if (Service.Save_Preset(name, State)) {
+			State.Notice = "Saved preset " + name + ".";
+			Take_Presets(name);
+		} else {
+			State.Notice = "The preset could not be saved.";
+		}
+	} else if (intent.Name == "presetload" && State.PresetsOn) {
+		if (Index_In_Range(State.PresetPick, State.PresetList.size())) {
+			std::string const name = State.PresetList[State.PresetPick].Label;
+			if (Service.Load_Preset(name, State)) {
+				Settle_Slots();
+				State.Notice = "Loaded preset " + name + ".";
+			} else {
+				State.Notice = "The preset could not be loaded.";
+				Take_Presets("");
+			}
+		} else {
+			State.Notice = "There is no preset to load.";
+		}
+	} else if (intent.Name == "presetdelete" && State.PresetsOn) {
+		if (Index_In_Range(State.PresetPick, State.PresetList.size())) {
+			std::string const name = State.PresetList[State.PresetPick].Label;
+			Service.Delete_Preset(name);
+			State.Notice = "Deleted preset " + name + ".";
+			Take_Presets("");
+		}
 	} else if (intent.Name == "map") {
 		Service.Pick_Map(State);
 		State.Notice.clear();
@@ -576,6 +657,7 @@ class UISkirmishViewClass : public UIColorPickViewClass
 
 			// A mode or a map can change a lobby drop-down's value, which leaves the old text showing in the same way.
 			UI_Rml_Show_Selection(document, "lobby-mode", LobbyChosen);
+			UI_Rml_Show_Selection(document, "presetlist", LobbyChosen);
 			for (UISettingRow const & row : Data.State.LobbyRows) {
 				if (row.Kind == UISettingRowKind::CHOICE) {
 					UI_Rml_Show_Selection(document, row.ElementId, LobbyChosen);
@@ -610,18 +692,9 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			slot.RegisterMember("colorname", &UISkirmishSlot::ColorName);
 			slot.RegisterMember("colortip", &UISkirmishSlot::ColorTip);
 
-			Rml::StructHandle<UIMapPin> pin = model.RegisterStruct<UIMapPin>();
-			if (!pin) {
+			if (!UI_Register_Map_Pin(model)) {
 				return(false);
 			}
-			pin.RegisterMember("number", &UIMapPin::Number);
-			pin.RegisterMember("left", &UIMapPin::Left);
-			pin.RegisterMember("top", &UIMapPin::Top);
-			pin.RegisterMember("taken", &UIMapPin::Taken);
-			pin.RegisterMember("color", &UIMapPin::Color);
-			pin.RegisterMember("textcolor", &UIMapPin::TextColor);
-			pin.RegisterMember("tip", &UIMapPin::Tip);
-			pin.RegisterMember("choice", &UIMapPin::Choice);
 
 			if (!UI_Register_Color_Structs(model)) {
 				return(false);
@@ -640,6 +713,10 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& model.RegisterArray<std::vector<UISkirmishSlot>>()
 				&& model.RegisterArray<std::vector<UIMapPin>>()
 				&& live("pins", &state.Pins)
+				&& live("presetson", &state.PresetsOn)
+				&& live("presetlist", &state.PresetList)
+				&& live("presetpick", &state.PresetPick)
+				&& live("presetname", &state.PresetName)
 				&& model.RegisterArray<std::vector<UIColorPresetOption>>()
 				&& model.RegisterArray<std::vector<UIColorRampStep>>()
 				&& live("handle", &state.Handle)

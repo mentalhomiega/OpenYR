@@ -1,0 +1,47 @@
+; The map picker's stars and its Favourites and Recent lists in the classic menu style, with the same steps as the modern style. Every map has
+; and the Favourites view then lists only the starred maps. A map the player has played joins the Recent view, newest first. The
+; log should show the stars, none solid, then one solid with its tip, one row in the Favourites view, the star taken away again,
+; and the first row of the Recent view being the map noted as played. The script puts every star back as it found it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent79 -Script src-agent79/tests/autotest/lobby-map-favorites-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor pick 60
+ui wait 1000
+ui click pick
+ui waitfor maps 60
+ui wait 1000
+ui count .star.on
+ui attr #star0 tip
+ui shot lobby-map-favorites-classic-before
+ui click star0
+ui wait 500
+ui count .star.on
+ui attr #star0 tip
+ui set view 1
+ui wait 500
+ui shot lobby-map-favorites-classic-after
+ui count #maps .item
+ui click star0
+ui wait 500
+ui text #nomaps
+ui set view 0
+ui wait 500
+ui count .star.on
+ui played XMP29U2.MAP
+ui click cancel
+ui wait 800
+ui click pick
+ui waitfor maps 60
+ui wait 1000
+ui set view 2
+ui wait 500
+ui text #maps .item:nth-child(1) .col-name
+ui set view 0
+ui wait 300
+ui shot lobby-map-favorites-classic
+ui click cancel
+ui wait 800
+ui quit

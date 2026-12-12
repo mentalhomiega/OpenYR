@@ -20,6 +20,8 @@
 	key: 50px 0px 48px 48px;
 	play: 100px 0px 48px 48px;
 	warn: 150px 0px 48px 48px;
+	star: 200px 0px 48px 48px;
+	starline: 250px 0px 48px 48px;
 }
 
 /* The tip line stands at the foot of the options and keeps its height with no text, so nothing under it jumps. */
@@ -114,10 +116,40 @@
 	line-height: 18dp;
 }
 
+/* A pin of a room that cannot choose a start does not answer the pointer. */
+.pin.fixed, .pin.fixed:hover
+{
+	cursor: default;
+	border-color: #f0f0f0;
+	width: 20dp;
+	height: 20dp;
+	margin: -10dp 0 0 -10dp;
+	line-height: 16dp;
+}
+
 .pin.taken
 {
 	line-height: 14dp;
 	border: 3dp #ffffff;
 	border-radius: 2dp;
 	cursor: default;
+}
+
+/* The star of the map picker: an outline until the map is a favourite, then solid, so the two differ by shape. */
+.star
+{
+	display: inline-block;
+	width: 14dp;
+	height: 14dp;
+	margin-right: 4dp;
+	vertical-align: middle;
+	decorator: image(starline);
+	image-color: var(--t-muted, #c8c8c8);
+	cursor: pointer;
+}
+
+.star.on
+{
+	decorator: image(star);
+	image-color: var(--t-accent-strong, #ffcc33);
 }

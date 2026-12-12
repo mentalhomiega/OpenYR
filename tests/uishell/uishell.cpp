@@ -3588,7 +3588,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(Fixture_Row(presenter.State, "GraphicsQuality")->Value == 3, "ticking the vehicle switch by hand makes the graphics quality read Custom");
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("declared settings", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000000") != service.Calls.end(), "accepting applies the declared switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000000000") != service.Calls.end(), "accepting applies the declared switches together");
 
 		view->Release();
 		context.Update();
@@ -3637,6 +3637,8 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Rml::Element * stretch = document->GetElementById("stretch");
 		Check(stretch != nullptr, "the graphics screen has the movie switch");
 		if (stretch != nullptr) {
+			stretch->ScrollIntoView();
+			context.Update();
 			Click(context, stretch);
 			presenter.Drain();
 			view->Sync();
@@ -4033,7 +4035,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "mod-menu-theme", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "mod-menu-theme", "map-favorites", "lobby-presets", "mission-progress", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
 			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
@@ -4056,7 +4058,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "mod-menu-theme", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "mod-menu-theme", "map-favorites", "lobby-presets", "mission-progress", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {
@@ -5703,6 +5705,12 @@ class RecordingScenarioServiceClass : public UIScenarioServiceClass
 			Generated++;
 			return(Made);
 		}
+
+		std::string Starred;
+		virtual void Set_Favorite(std::string const & file, bool starred) override
+		{
+			Starred = file + (starred ? " on" : " off");
+		}
 };
 
 
@@ -5784,6 +5792,63 @@ void Test_Scenario_Duplicates(void)
 	Check(text == "Dustbowl (2)|Ice Age|The Alamo (2) (XMP29MW)|The Alamo (2) (XMP29U2)|", "a file listed twice shows once, and two files with one name show their file names");
 	Check(presenter.State.Selected == 1, "a highlight on the second listing of a file moves to its first");
 	Check(presenter.State.Summary == "4 maps", "the summary counts files, not listings");
+}
+
+
+void Test_Scenario_Favorites(void)
+{
+	struct Map { char const * Label; char const * File; bool Favorite; int Recent; };
+	static Map const maps[] = {
+		{"Alamo", "A.MAP", false, 2},
+		{"Dustbowl", "D.MAP", true, 0},
+		{"Ice Age", "I.MAP", true, 1},
+		{"Zebra", "Z.MAP", false, 0},
+	};
+
+	RecordingScenarioServiceClass service;
+	UIScenarioState state;
+	state.FavoritesOn = true;
+	for (Map const & map : maps) {
+		UIScenarioEntry entry;
+		entry.Label = map.Label;
+		entry.File = map.File;
+		entry.Players = 2;
+		entry.Favorite = map.Favorite;
+		entry.Recent = map.Recent;
+		state.Entries.push_back(entry);
+	}
+
+	auto const labels = [](UIScenarioPresenterClass const & presenter) {
+		std::string text;
+		for (UIScenarioRow const & row : presenter.State.Rows) {
+			text += row.Label + "|";
+		}
+		return(text);
+	};
+
+	UIScenarioPresenterClass presenter(service, std::move(state));
+	Check(labels(presenter) == "Alamo|Dustbowl|Ice Age|Zebra|", "the All maps view lists every map");
+	presenter.Execute(UIIntent{"view", UI_SCENARIO_VIEW_FAVORITES, ""});
+	Check(labels(presenter) == "Dustbowl|Ice Age|", "the Favourites view lists the starred maps");
+	presenter.Execute(UIIntent{"view", UI_SCENARIO_VIEW_RECENT, ""});
+	Check(labels(presenter) == "Ice Age|Alamo|", "the Recent view lists the played maps, newest first");
+	presenter.Execute(UIIntent{"view", UI_SCENARIO_VIEW_ALL, ""});
+	presenter.Execute(UIIntent{"star", 3, ""});
+	Check(service.Starred == "Z.MAP on" && presenter.State.Rows[3].Favorite, "a click on a star stars the map and tells the service");
+	presenter.Execute(UIIntent{"view", UI_SCENARIO_VIEW_FAVORITES, ""});
+	Check(labels(presenter) == "Dustbowl|Ice Age|Zebra|", "the new favourite joins the Favourites view");
+	presenter.Execute(UIIntent{"star", 1, ""});
+	Check(service.Starred == "D.MAP off" && labels(presenter) == "Ice Age|Zebra|", "a map whose star is taken away leaves the Favourites view");
+
+	UIScenarioState plain;
+	UIScenarioEntry entry;
+	entry.Label = "Alamo";
+	entry.File = "A.MAP";
+	plain.Entries.push_back(entry);
+	UIScenarioPresenterClass off(service, std::move(plain));
+	off.Execute(UIIntent{"star", 0, ""});
+	off.Execute(UIIntent{"view", UI_SCENARIO_VIEW_FAVORITES, ""});
+	Check(!off.State.Entries[0].Favorite && off.State.Rows.size() == 1, "with the feature off a star and a view change do nothing");
 }
 
 
@@ -6437,6 +6502,25 @@ class RecordingSkirmishServiceClass : public UISkirmishServiceClass
 			Asked++;
 			return(Startable);
 		}
+
+		std::vector<std::string> Presets;
+		std::string Loaded;
+		virtual std::vector<std::string> Preset_Names(void) override { return(Presets); }
+		virtual bool Save_Preset(std::string const & name, UISkirmishState const &) override
+		{
+			Presets.push_back(name);
+			return(true);
+		}
+		virtual bool Load_Preset(std::string const & name, UISkirmishState & state) override
+		{
+			Loaded = name;
+			state.Credits = 7777;
+			return(true);
+		}
+		virtual void Delete_Preset(std::string const & name) override
+		{
+			Presets.erase(std::remove(Presets.begin(), Presets.end(), name), Presets.end());
+		}
 };
 
 
@@ -6587,6 +6671,44 @@ static void Fill_Skirmish_Lists(UISkirmishState & state)
 static void Choose_Slot(UIPresenterClass & presenter, char const * field, int row, int index)
 {
 	Drive(presenter, field, row, std::to_string(index).c_str());
+}
+
+
+void Test_Skirmish_Presets(void)
+{
+	Check(UI_Skirmish_Preset_Name("  Duel [1]=x;  ") == "Duel 1x" && UI_Skirmish_Preset_Name(" [] ").empty(), "a preset name is trimmed and loses the characters an INI file cannot hold");
+	Check(UI_Skirmish_Preset_Name(std::string(40, 'a')).size() == 32, "a preset name keeps at most 32 bytes");
+
+	UISkirmishState state;
+	state.Handle = "Player";
+	Fill_Skirmish_Lists(state);
+	state.Slots.resize(UI_SKIRMISH_MAX_SLOTS);
+	state.PresetsOn = true;
+	state.CreditsMin = 2500;
+	state.CreditsMax = 10000;
+	state.Credits = 5000;
+
+	RecordingSkirmishServiceClass service;
+	service.Presets = {"Old"};
+	UISkirmishPresenterClass presenter(service, state);
+	Check(presenter.State.PresetList.size() == 1 && presenter.State.PresetList[0].Label == "Old", "the lobby lists the saved presets");
+
+	presenter.Execute(UIIntent{"presetsave", 0, ""});
+	Check(presenter.State.Notice == "Type a name for the preset first." && service.Presets.size() == 1, "a save with no name is refused");
+	presenter.Execute(UIIntent{"presetname", 0, "Duel"});
+	presenter.Execute(UIIntent{"presetsave", 0, ""});
+	Check(service.Presets.size() == 2 && presenter.State.PresetList.size() == 2 && presenter.State.PresetPick == 1, "a save adds the preset and shows it");
+	presenter.Execute(UIIntent{"presetpick", 0, ""});
+	presenter.Execute(UIIntent{"presetload", 0, ""});
+	Check(service.Loaded == "Old" && presenter.State.Credits == 7777, "a load puts the chosen preset into the lobby");
+	presenter.Execute(UIIntent{"presetdelete", 0, ""});
+	Check(service.Presets.size() == 1 && service.Presets[0] == "Duel" && presenter.State.PresetList.size() == 1, "a delete removes the chosen preset");
+
+	state.PresetsOn = false;
+	UISkirmishPresenterClass off(service, state);
+	off.Execute(UIIntent{"presetname", 0, "Nope"});
+	off.Execute(UIIntent{"presetsave", 0, ""});
+	Check(service.Presets.size() == 1, "with the feature off a save does nothing");
 }
 
 
@@ -7826,6 +7948,8 @@ void Test_Documents(void)
 		Test_Scenario_Screen(*context, system);
 		Test_Scenario_List(*context, system);
 		Test_Scenario_Duplicates();
+		Test_Scenario_Favorites();
+		Test_Skirmish_Presets();
 		Test_Net_Browser_Screen(*context, system);
 		Test_Net_Setup_Screen(*context, system);
 		Test_Net_Setup_Declared_Lobby(*context, system);

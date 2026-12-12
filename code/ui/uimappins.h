@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 
+namespace Rml { class DataModelConstructor; }
+
 
 /// Where a numbered start lies on the preview, as fractions of the picture (0 is the left or top edge).
 struct UIMapPinSpot
@@ -49,3 +51,6 @@ UIMapPinSpot UI_Map_Pin_Spot(int number, int cell_x, int cell_y, int map_width, 
 
 /// A pin for a spot: free when occupant is empty, otherwise taken by that player in the colour given (a CSS colour).
 UIMapPin UI_Map_Pin_Make(UIMapPinSpot const & spot, std::string const & occupant, std::string const & color);
+
+/// Registers UIMapPin with a data model so markup can read its fields; false when RmlUi refuses.
+bool UI_Register_Map_Pin(Rml::DataModelConstructor & model);

@@ -55,7 +55,7 @@
 		<button id="pick" class="mid" desc="Choose another map to play on." data-if="host" data-event-click="queue('map')">Change Map</button>
 		<span class="caption" id="cap-map" data-if="!host">Map<span class="colon">:</span></span>
 		<span class="caption" id="mapname">{{mapname}}</span>
-		<div id="map" class="frame"><surface id="preview"/></div>
+		<div id="map" class="frame"><surface id="preview"/><div id="pins"><span class="pin" data-for="pin : pins" data-attr-id="'pin' + pin.number" data-class-taken="pin.taken" data-class-free="!pin.taken" data-class-fixed="pin.choice < 0 && !pin.taken" data-style-left="pin.left" data-style-top="pin.top" data-style-background-color="pin.color" data-style-color="pin.textcolor" data-attr-tip="pin.tip" data-attr-desc="pin.tip" data-event-click="queue('pinstart', pin.choice)">{{pin.number}}</span></div></div>
 		<div id="settings">
 			<div class="row" id="row-speed" desc="How fast the game runs, from the slowest to the fastest." data-if="!declared"><span class="caption">Game Speed<span class="colon">:</span></span><input type="range" id="speed" step="1" min="0" max="6" data-attr-value="speed" data-attrif-disabled="!host" data-event-change="queue('speed', ev.value)"/><span class="trough">{{speed}}</span><span class="trough-edge"></span></div>
 			<div class="row" id="row-aiplayers" desc="How many computer players join the game."><span class="caption">AI Players<span class="colon">:</span></span><input type="range" id="aiplayers" step="1" min="0" max="6" data-attr-max="aiplayersmax" data-attr-value="aiplayers" data-attrif-disabled="!host || ailocked" data-event-change="queue('aiplayers', ev.value)"/><span class="trough">{{aiplayers}}</span><span class="trough-edge"></span></div>

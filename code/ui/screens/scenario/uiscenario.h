@@ -37,6 +37,8 @@ class UIScenarioServiceClass
 		virtual void Preview(int index, UIMapPreviewImage & image) = 0;
 		virtual void Read(UIScenarioState & state) = 0;
 		virtual int Random(void) = 0;
+		/// The player starred the map, or took its star away. Screens with no favourites keep this.
+		virtual void Set_Favorite(std::string const &, bool) {}
 };
 
 
@@ -48,6 +50,15 @@ enum UIScenarioOrder
 };
 
 
+/// Which maps the list shows.
+enum UIScenarioView
+{
+	UI_SCENARIO_VIEW_ALL,
+	UI_SCENARIO_VIEW_FAVORITES,
+	UI_SCENARIO_VIEW_RECENT,
+};
+
+
 /// One map the engine offers. Players is the number of start positions, or 0 when the map could not be read.
 struct UIScenarioEntry
 {
@@ -56,6 +67,9 @@ struct UIScenarioEntry
 	int Players = 0;
 	// False for a map the chosen game mode does not offer, which the list never shows.
 	bool InMode = true;
+	// Starred by the player, and its place among the last maps played (1 for the newest, 0 for none).
+	bool Favorite = false;
+	int Recent = 0;
 };
 
 
@@ -66,6 +80,7 @@ struct UIScenarioRow
 	std::string Label;
 	std::string Count;
 	int Index = 0;
+	bool Favorite = false;
 };
 
 
@@ -82,6 +97,13 @@ struct UIScenarioState
 	std::string Filter;
 	int Players = 0;
 	int Order = UI_SCENARIO_ORDER_NAME;
+
+	// Whether the list shows stars and the choice of Favourites and Recent (the player's Favourite and recent maps setting),
+	// and which of the views is chosen.
+	bool FavoritesOn = false;
+	int View = UI_SCENARIO_VIEW_ALL;
+	// What the empty list says.
+	std::string Nothing;
 
 	// Text the screen shows: how many maps pass the filter, and the highlighted map's players and file.
 	std::string Summary;

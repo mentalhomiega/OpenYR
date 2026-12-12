@@ -55,6 +55,16 @@
 					</div>
 				</div>
 			</div>
+			<div id="presetbar" data-if="presetson">
+				<span class="caption" id="presetcap">Presets<span class="colon">:</span></span>
+				<input type="text" id="presetname" maxlength="32" desc="The name to save the current setup under: the map, the game mode and options, and each seat with its country, colour, start and team." data-value="presetname" data-event-change="queue('presetname', 0, ev.value)"/>
+				<button id="presetsave" desc="Saves the current setup as a preset with the name you typed. A preset with that name is replaced." data-event-click="queue('presetsave')">Save</button>
+				<select id="presetlist" desc="Your saved presets." data-event-change="queue('presetpick', ev.value)">
+					<option data-for="entry : presetlist" data-attr-value="it_index" data-attrif-selected="it_index == presetpick">{{entry.label}}</option>
+				</select>
+				<button id="presetload" desc="Puts the chosen preset into the lobby." data-class-disabled="presetlist.size == 0" data-event-click="queue('presetload')">Load</button>
+				<button id="presetdelete" desc="Deletes the chosen preset." data-class-disabled="presetlist.size == 0" data-event-click="queue('presetdelete')">Delete</button>
+			</div>
 			<div id="lobby-options" class="frame" data-if="declared">
 				<template src="setting-rows"/>
 			</div>

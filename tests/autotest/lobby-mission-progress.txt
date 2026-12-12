@@ -1,0 +1,26 @@
+; The mission browser's group headers count the missions the player has won: "(1 / 12 completed)" in place of the plain count. The
+; script clears the record, wins one mission as a game would, and the header counts it. The log should show the header with 0
+; completed, then with 1 completed, the same total in both.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent79 -Script src-agent79/tests/autotest/lobby-mission-progress.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui forget
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui text #missions .item:nth-child(1)
+ui shot lobby-mission-progress-before
+ui click back
+ui wait 1200
+ui won ALL01UMD.MAP
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui text #missions .item:nth-child(1)
+ui shot lobby-mission-progress-after
+ui click back
+ui wait 1200
+ui forget
+ui quit

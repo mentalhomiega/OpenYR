@@ -210,6 +210,9 @@
 #include "rulescheck.h"
 #include "typelookup.h"
 
+#include "mapgen.h"
+#include "ui/uimapfavs.h"
+#include "ui/uimissionprogress.h"
 #include <algorithm>
 #include <optional>
 #include <utility>
@@ -451,6 +454,9 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	LoadScreen.Clear_Campaign_Briefing();
 	if (!Read_Scenario(name)) {
 		return(false);
+	}
+	if (campaign == CAMPAIGN_NONE && Session.Type != GAME_NORMAL && !Session.Play && stricmp(name, RANDOM_MAP_FILE_NAME) != 0) {
+		UI_Map_Played(name);
 	}
 	// Yuri's Revenge prints a campaign mission's briefing on its loading screen and has no page for it.
 	bool const briefing_on_loading_screen = LoadScreen.Shows_Campaign_Briefing();
@@ -1438,6 +1444,10 @@ void Do_Win(void)
 		GameActive = false;
 		Show_Mouse();
 		return;
+	}
+
+	if (!Session.Play && Scen->Campaign != CAMPAIGN_NONE) {
+		UI_Mission_Won(Scen->ScenarioName);
 	}
 
 	Play_Movie(Scen->WinMovie);

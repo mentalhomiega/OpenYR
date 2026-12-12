@@ -12,6 +12,7 @@
 #include "ui/uimappins.h"
 
 
+#include <RmlUi/Core/DataModelHandle.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -75,4 +76,22 @@ UIMapPin UI_Map_Pin_Make(UIMapPinSpot const & spot, std::string const & occupant
 	pin.Color = pin.Taken ? color : "#141414c0";
 	pin.TextColor = pin.Taken ? Label_On(color) : "#ffffff";
 	return(pin);
+}
+
+
+bool UI_Register_Map_Pin(Rml::DataModelConstructor & model)
+{
+	Rml::StructHandle<UIMapPin> pin = model.RegisterStruct<UIMapPin>();
+	if (!pin) {
+		return(false);
+	}
+	pin.RegisterMember("number", &UIMapPin::Number);
+	pin.RegisterMember("left", &UIMapPin::Left);
+	pin.RegisterMember("top", &UIMapPin::Top);
+	pin.RegisterMember("taken", &UIMapPin::Taken);
+	pin.RegisterMember("color", &UIMapPin::Color);
+	pin.RegisterMember("textcolor", &UIMapPin::TextColor);
+	pin.RegisterMember("tip", &UIMapPin::Tip);
+	pin.RegisterMember("choice", &UIMapPin::Choice);
+	return(true);
 }

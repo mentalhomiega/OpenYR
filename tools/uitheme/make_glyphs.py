@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 OpenTS contributors
-"""Draws the small status glyphs of the lobbies into ui/glyphs.png: a padlock, a key, a play mark and a warning triangle.
+"""Draws the small status glyphs of the lobbies into ui/glyphs.png: a padlock, a key, a play mark, a warning triangle and a
+filled and an outlined star.
 
     python tools/uitheme/make_glyphs.py            writes ui/glyphs.png
     python tools/uitheme/make_glyphs.py out.png    writes another file
@@ -12,6 +13,7 @@ The sheet is drawn at SCALE pixels per dp, which the @spritesheet rule of ui/lob
 boxes that rule declares are the ones this script prints.
 """
 
+import math
 import os
 import sys
 from PIL import Image, ImageDraw
@@ -48,7 +50,28 @@ def warn(pen, k):
     pen.ellipse([6.9 * k, 10.9 * k, 9.1 * k, 13.1 * k], fill=CLEAR)
 
 
-GLYPHS = {'lock': lock, 'key': key, 'play': play, 'warn': warn}
+def star_points(k):
+    # A five-pointed star centred in the cell, one point up.
+    points = []
+    for step in range(10):
+        radius = (7.6 if step % 2 == 0 else 3.2) * k
+        angle = math.radians(-90 + 36 * step)
+        points.append((8 * k + radius * math.cos(angle), 8.6 * k + radius * math.sin(angle)))
+    return points
+
+
+def star(pen, k):
+    pen.polygon(star_points(k), fill=WHITE)
+
+
+def starline(pen, k):
+    # The same star with its inside cut out, so the two read apart by shape and not by colour.
+    pen.polygon(star_points(k), fill=WHITE)
+    inner = [(8 * k + (x - 8 * k) * 0.45, 8.6 * k + (y - 8.6 * k) * 0.45) for x, y in star_points(k)]
+    pen.polygon(inner, fill=CLEAR)
+
+
+GLYPHS = {'lock': lock, 'key': key, 'play': play, 'warn': warn, 'star': star, 'starline': starline}
 
 
 def draw(shape):

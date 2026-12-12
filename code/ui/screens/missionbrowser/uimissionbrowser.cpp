@@ -264,7 +264,9 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state)
 		header.Collapsed = !group.Expanded;
 		header.Index = group_index;
 		header.Text = std::string(group.Expanded ? "[-] " : "[+] ") + UI_Mission_Browser_Group_Name(state, group)
-			+ " (" + std::to_string(group.Missions.size()) + ")";
+			+ " (" + (state.ShowProgress ? std::to_string(std::count_if(group.Missions.begin(), group.Missions.end(), [&state](int index) {
+				return(state.Missions[index].Completed);
+			})) + " / " + std::to_string(group.Missions.size()) + " completed" : std::to_string(group.Missions.size())) + ")";
 		state.Rows.push_back(header);
 
 		if (!group.Expanded) {

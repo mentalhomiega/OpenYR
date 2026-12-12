@@ -45,20 +45,26 @@
 
 #search
 {
-	width: 150dp;
+	width: 110dp;
 	height: 18dp;
-	margin: 0 12dp 0 0;
+	margin: 0 8dp 0 0;
 }
 
 #players
 {
-	width: 112dp;
-	margin: 0 12dp 0 0;
+	width: 100dp;
+	margin: 0 8dp 0 0;
 }
 
 #order
 {
-	width: 86dp;
+	width: 76dp;
+	margin: 0 8dp 0 0;
+}
+
+#view
+{
+	width: 96dp;
 	margin: 0;
 }
 

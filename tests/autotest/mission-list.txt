@@ -12,9 +12,9 @@ ui waitfor missions
 ui wait 1500
 ui shot mission-list-open
 ui problems
-ui choose [-] Test Act One (2)
+ui choose [-] Test Act One (0 / 2 completed)
 ui wait 500
-ui choose [+] Test Act One (2)
+ui choose [+] Test Act One (0 / 2 completed)
 ui wait 500
 ui choose Allied 01: turned off  (cannot start)
 ui wait 800
