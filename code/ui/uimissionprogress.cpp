@@ -12,7 +12,6 @@
 #include "_deploymentconfig.h"
 #include "ccini.h"
 #include "deploymentconfig.h"
-#include "goptions.h"
 #include "strutil.h"
 #include "ui/uimissionprogress.h"
 #include "ui/uiuserini.h"
@@ -47,7 +46,7 @@ std::set<std::string> & Won_Maps(void)
 
 bool UI_Mission_Progress_In_Force(void)
 {
-	return(DeploymentConfig.MissionProgress.value_or(Options.MissionProgress));
+	return(DeploymentConfig.MissionProgress.value_or(true));
 }
 
 

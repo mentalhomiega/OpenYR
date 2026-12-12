@@ -1015,7 +1015,7 @@ void UI_Skirmish_State(UISkirmishState & state)
 	Restore_Remembered_Options(state);
 	Fill_Lobby(state);
 	Fill_Slots(state);
-	state.PresetsOn = DeploymentConfig.LobbyPresets.value_or(Options.LobbyPresets);
+	state.PresetsOn = DeploymentConfig.LobbyPresets.value_or(true);
 	// Fill_Lobby's layout pass ran on empty rows; the player's rows are kept only from here.
 	state.OwnKept = false;
 	Apply_Layout(state);

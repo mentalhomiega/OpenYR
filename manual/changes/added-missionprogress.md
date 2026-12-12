@@ -1,13 +1,13 @@
 ---
-title: Add MissionProgress to count won missions in the mission list
+title: Count won missions in the mission list
 category: feature
 release: 0.2.0
 targets:
-- type: key
-  id: MissionProgress
-  effect: added
+- type: format
+  id: mod-ini
+  effect: changed
 credit:
 - MentalHomiega
 ---
 
-[`MissionProgress`](/keys/missionprogress/) shows how many missions of each group the player has won beside the group header of the mission list. It is on by default, with a **Mission progress** switch on the Graphics settings page. A mod can force it with `Progress` in `[Missions]`.
+Each group header of the mission list shows how many of its missions the player has won, such as 5 / 12 completed. A mod can turn the counts off with `Progress=no` in `[Missions]` of its `mod.ini`.

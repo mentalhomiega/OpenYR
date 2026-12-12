@@ -176,7 +176,7 @@ struct UISkirmishState
 	bool TeamsLocked = false;
 	bool StartsLocked = false;
 
-	/// Whether the lobby offers its presets (the Lobby presets setting), their names, the one the list shows, and the name
+	/// Whether the lobby offers its presets (a mod can turn them off), their names, the one the list shows, and the name
 	/// typed for a save.
 	bool PresetsOn = false;
 	std::vector<UISkirmishOption> PresetList;

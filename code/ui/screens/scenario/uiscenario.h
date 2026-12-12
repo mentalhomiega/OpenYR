@@ -98,7 +98,7 @@ struct UIScenarioState
 	int Players = 0;
 	int Order = UI_SCENARIO_ORDER_NAME;
 
-	// Whether the list shows stars and the choice of Favourites and Recent (the player's Favourite and recent maps setting),
+	// Whether the list shows stars and the choice of Favourites and Recent (a mod can turn them off),
 	// and which of the views is chosen.
 	bool FavoritesOn = false;
 	int View = UI_SCENARIO_VIEW_ALL;

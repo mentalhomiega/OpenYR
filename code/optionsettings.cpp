@@ -269,30 +269,6 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
-		.Section = "Options", .Key = "ModMenuTheme",
-		.Flag = &OptionsClass::ModMenuTheme, .Default = true,
-		.Page = GRAPHICS, .Group = "Interface", .Label = "Use the mod's menu theme",
-		.Tip = "Shows the modern menus in the colours, art and sounds of the mod you play, when it has a menu theme. Off keeps the faction tint of the Menu theme setting. The Classic menu style is not affected. A mod can force it on or off for every player.",
-	},
-	{
-		.Section = "Options", .Key = "MapFavorites",
-		.Flag = &OptionsClass::MapFavorites, .Default = true,
-		.Page = GRAPHICS, .Group = "Interface", .Label = "Favourite and recent maps",
-		.Tip = "Shows a star beside each map in the map picker, with a list of your favourites and the last ten maps you played, and remembers the maps you play. Off hides them and stops remembering. A mod can force it on or off for every player.",
-	},
-	{
-		.Section = "Options", .Key = "LobbyPresets",
-		.Flag = &OptionsClass::LobbyPresets, .Default = true,
-		.Page = GRAPHICS, .Group = "Interface", .Label = "Lobby presets",
-		.Tip = "Shows the Save, Load and Delete buttons for named skirmish setups in the skirmish lobby. A mod can force it on or off for every player.",
-	},
-	{
-		.Section = "Options", .Key = "MissionProgress",
-		.Flag = &OptionsClass::MissionProgress, .Default = true,
-		.Page = GRAPHICS, .Group = "Interface", .Label = "Mission progress",
-		.Tip = "Shows beside each group in the mission list how many of its missions you have won, such as 5 / 12 completed. A mod can force it on or off for every player.",
-	},
-	{
 		.Section = "Options", .Key = "HudFramework",
 		.Flag = &OptionsClass::HudFramework, .Default = false,
 		.Page = "interface", .Group = "Experimental", .Label = "Document-drawn HUD (experimental)",
