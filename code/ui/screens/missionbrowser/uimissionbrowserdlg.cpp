@@ -269,6 +269,17 @@ UIMissionBrowserState Mission_Browser_State(void)
 			(int)groups.Groups.Headings.size(), (int)groups.Epilogues.size());
 	}
 
+	// The testing campaigns, kept for testing only and named by their map files, show only in debug mode, the way the identifiers
+	// do. A mod's list places a mission in a group of its own, which keeps it. A game with nothing else to offer shows them.
+	if (!Options.DebugMode) {
+		auto const is_testing = [](UIBrowserMission const & mission) {
+			return(mission.Group == UI_BROWSER_TESTING && mission.ListGroup < 0);
+		};
+		if (!std::all_of(state.Missions.begin(), state.Missions.end(), is_testing)) {
+			state.Missions.erase(std::remove_if(state.Missions.begin(), state.Missions.end(), is_testing), state.Missions.end());
+		}
+	}
+
 	// The mission chosen last time is selected again; otherwise the first mission that can start is.
 	for (int index = 0; index < (int)state.Missions.size(); index++) {
 		if (_stricmp(state.Missions[index].Key.c_str(), Options.LastMission.c_str()) == 0) {

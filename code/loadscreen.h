@@ -43,6 +43,9 @@ class LoadScreenClass
 
 		bool Is_Active(void) const {return(Active);}
 
+		// True when the screen drawn is a match's, with its player rows and map preview, rather than a campaign mission's.
+		bool Is_Match(void) const {return(Match);}
+
 		// True when the campaign loading screen drawn by the last Begin printed a mission briefing.
 		bool Shows_Campaign_Briefing(void) const {return(CampaignBriefing);}
 		void Clear_Campaign_Briefing(void) {CampaignBriefing = false;}

@@ -76,7 +76,36 @@ body
 	decorator: image(title-bar fill);
 }
 
-/* A mod's Title.PCX with no art, such as a warning screen, has no column or bar to cut: plain dark panels stand in. */
+/* A mod's Title.PCX with no art, such as a warning screen, has no column or bar to cut: plain dark panels stand in, and the art's
+   place shows the mod's name over a dark gradient. */
+#stage-name
+{
+	display: none;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 632dp;
+	height: 568dp;
+	margin: 0;
+	padding-top: 230dp;
+	font-size: 44dp;
+	font-weight: bold;
+	letter-spacing: 2dp;
+	text-align: center;
+	color: #e8dcff;
+	pointer-events: none;
+}
+
+.no-title-art #stage-name
+{
+	display: block;
+}
+
+.no-title-art #stage-art
+{
+	decorator: vertical-gradient(#2e2828 #0d0a0a);
+}
+
 .no-title-art #stage-column
 {
 	decorator: horizontal-gradient(#2e2828 #181414);

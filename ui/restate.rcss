@@ -74,7 +74,9 @@ body
 }
 
 /* The button art is 20 rows tall, with a 7 column left cap and an 8 column right cap, so the button is as tall as the art and the
-   borders are as wide as the caps; the kit's 24 row box left a grey strip below the art and a grey fill under the right cap. */
+   borders are as wide as the caps; the kit's 24 row box left a grey strip below the art and a grey fill under the right cap. The
+   middle piece is 50 columns wide and the button 150, so it repeats across the middle instead of standing alone at its centre
+   between two grey gaps, as the kit's wide buttons do. */
 #frame button
 {
 	position: absolute;
@@ -83,13 +85,14 @@ body
 	border-width: 0 8dp 0 7dp;
 	padding: 0;
 	line-height: 20dp;
+	decorator: image(bue_li24.pcx scale-none left top) border-box, image(bue_ri24.pcx scale-none right top) border-box, image(bue_mi24.pcx repeat-x left top) padding-box;
 }
 
 #frame button:active
 {
 	border-width: 0 8dp 0 7dp;
 	padding: 1dp 0 0 0;
-	decorator: image(bde_li24.pcx scale-none left top) border-box, image(bde_ri24.pcx scale-none right top) border-box, image(bde_mi24.pcx scale-none center top) padding-box;
+	decorator: image(bde_li24.pcx scale-none left top) border-box, image(bde_ri24.pcx scale-none right top) border-box, image(bde_mi24.pcx repeat-x left top) padding-box;
 }
 
 #more

@@ -1127,22 +1127,51 @@ bool Step_Focus(Rml::Context * context, UIStepType const & step, long long now)
 }
 
 
+// Splits a step's argument into a CSS selector and the word after the last space, and finds the first element the selector
+// matches on a visible screen. False, with the problem logged, when there is no word or no such element.
+static bool Find_By_Selector_And_Word(Rml::Context * context, UIStepType const & step, char const * missing_word, std::string & selector,
+	std::string & word, Rml::Element * & element)
+{
+	size_t const bar = step.Argument.rfind(' ');
+	if (bar == std::string::npos) {
+		Log_No_Element(step, missing_word);
+		return(false);
+	}
+	selector = step.Argument.substr(0, bar);
+	word = step.Argument.substr(bar + 1);
+	element = First_Visible(context, [&](Rml::ElementDocument * document) { return document->QuerySelector(selector); });
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+	return(true);
+}
+
+
 // "selector attribute" logs an attribute of the first element a CSS selector finds on a visible screen:
 // AUTOTEST attr <selector> <attribute> <value>, or (none) when the element lacks it.
 bool Step_Attr(Rml::Context * context, UIStepType const & step, long long)
 {
-	size_t const bar = step.Argument.rfind(' ');
-	if (bar == std::string::npos) {
-		Log_No_Element(step, " or no attribute");
-		return(false);
-	}
-	std::string const selector = step.Argument.substr(0, bar);
-	std::string const attribute = step.Argument.substr(bar + 1);
-	Rml::Element * element = First_Visible(context, [&](Rml::ElementDocument * document) { return document->QuerySelector(selector); });
-	if (element == nullptr) {
-		Log_No_Element(step, "");
-	} else {
+	std::string selector;
+	std::string attribute;
+	Rml::Element * element = nullptr;
+	if (Find_By_Selector_And_Word(context, step, " or no attribute", selector, attribute, element)) {
 		DebugString("AUTOTEST attr %s %s %s\n", selector.c_str(), attribute.c_str(), element->GetAttribute<Rml::String>(attribute, "(none)").c_str());
+	}
+	return(false);
+}
+
+
+// "selector property" logs a style property of the first element a CSS selector finds on a visible screen, as its style sheets set
+// it for the state the element is in now: AUTOTEST style <selector> <property> <value>, or (none) when no rule sets it.
+bool Step_Style(Rml::Context * context, UIStepType const & step, long long)
+{
+	std::string selector;
+	std::string property;
+	Rml::Element * element = nullptr;
+	if (Find_By_Selector_And_Word(context, step, " or no property", selector, property, element)) {
+		Rml::Property const * value = element->GetProperty(property);
+		DebugString("AUTOTEST style %s %s %s\n", selector.c_str(), property.c_str(), value != nullptr ? value->ToString().c_str() : "(none)");
 	}
 	return(false);
 }
@@ -1331,6 +1360,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"hover", Step_Hover},
 		{"focus", Step_Focus},
 		{"attr", Step_Attr},
+		{"style", Step_Style},
 		{"count", Step_Count},
 		{"cue", Step_Cue},
 		{"played", Step_Played},
@@ -1443,7 +1473,7 @@ bool UIScript_Pending(void)
 /// press (a button's label, ignoring case), choose (the text of a list row or drop-down entry, or "id|text" to look only
 /// inside the element with that id), key (escape, return, tab, space, page up or down, an arrow, a letter, a digit, shift
 /// or ctrl, with ctrl+, shift+ or alt+ in front to hold that key),
-/// frames (logs the game frame count and the clock), battlerate (start, or the lowest and highest frames a second the menu battle may have run at since the start: logs PASS or FAIL), keydown and keyup (a key name, pressed or released, with the
+/// style (a selector and a style property: logs the property's value as the style sheets set it), frames (logs the game frame count and the clock), battlerate (start, or the lowest and highest frames a second the menu battle may have run at since the start: logs PASS or FAIL), keydown and keyup (a key name, pressed or released, with the
 /// shift, ctrl and alt keys that keydown holds), inside (an element id and optionally a container id: logs whether the element lies wholly inside the container, or the screen), shot (a name for a .tga in the screenshots folder), ids (logs the ids and buttons of every
 /// visible screen), box (logs where an element and each element around it lie), theme (sets the menu tint to allied, soviet, yuri or random, as the MenuTheme setting does), movie (plays the
 /// movie of that file name, as a campaign does), stall (milliseconds to hold the main thread

@@ -1,0 +1,9 @@
+; The loading screen of a skirmish (a match's picture, with its player rows, map and preview), shot as the match loads. This script needs no
+; -Campaign or -Map: the default run is a skirmish. The notice is a one-line caption in the strip at the foot, below the map preview,
+; which ends at 91% of the height, left of the middle so as to clear the preview's frame: each `AUTOTEST loadnotice bar=0 rows <top>-<bottom> of <height>` line has bar=0 (the picture draws
+; its own bar, so the screen shows one) and rows that start at or below 91% of the height (rows 990 and below of 1080). The
+; first lines, over the menu backdrop at start-up, keep their bar (bar=1). match-flow-load-1.tga is the loading screen.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/mission-load-screen-match.txt -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadstep|AUTOTEST loadnotice|Exception"
+1 loadshot match-flow-load
+1 loadsteps match-flow-step
+100 quit

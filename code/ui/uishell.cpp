@@ -881,6 +881,22 @@ static void Apply_Tint(Rml::ElementDocument & document, UIMenuTint const & tint,
 }
 
 
+/// <summary>
+/// Prints the name the classic style shows in place of missing title art on a document that has the place for it. The document
+/// remembers the name, so a pass that changes nothing costs one comparison.
+/// </summary>
+static void Show_Title_Art_Name(Rml::ElementDocument & document, std::string const & name)
+{
+	Rml::Element * place = document.GetElementById("stage-name");
+	if (place == nullptr || document.GetAttribute<Rml::String>("data-stagename", "") == name) {
+		return;
+	}
+
+	document.SetAttribute("data-stagename", name);
+	place->SetInnerRML(Rml::StringUtilities::EncodeRml(name));
+}
+
+
 // Loads the theme's font once, under the family name modtheme, which the theme's style sheet gives the menus.
 static void Load_Mod_Theme_Font(UIModTheme const * theme)
 {
@@ -974,6 +990,9 @@ void UIShellClass::Tick(void)
 			document->SetClass("ingame", ingame);
 			document->SetClass("live", live);
 			document->SetClass("no-title-art", no_title_art);
+			if (no_title_art) {
+				Show_Title_Art_Name(*document, Host.Title_Art_Name());
+			}
 			// The tints that are off go first: they all set the same colour variables, so a tint taken off after the one put on would
 			// clear the new colours.
 			for (int choice = 0; choice < tint_count; choice++) {

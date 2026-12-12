@@ -97,15 +97,20 @@ close; one made in a game applies on the way back to the main menu.
 
 With the modern menus, a long load shows the loading notice: the wait box at the centre of the
 screen, with a line of text naming the part of the load under way and a bar below it whose filled
-length shows how far the load has come, against an outlined track. During a scenario load it stands
-over the loading picture, whose own bar along the bottom still moves; at start-up it stands on the
-menu backdrop. With the classic menus nothing is shown, and the loading screens keep only their own
+length shows how far the load has come, against an outlined track. At start-up it stands on the
+menu backdrop. During a scenario load it stands over the loading picture, and the screen shows one
+bar only: where the picture draws its own bar along the bottom, the notice is a short line with no
+bar, and where nothing draws one (the Red Alert 2 mission picture of a single-player game, which
+prints only lines of text) the notice has the bar. It never covers the art: under the three
+portraits of a campaign picture, a one-line caption in the strip below the map preview on a
+match's picture (skirmish, LAN, online), and at the foot of the window under a Red Alert 2
+picture. With the classic menus nothing is shown, and the loading screens keep only their own
 bars.
 
 Start-up, scenario loading (missions, skirmish and network games) and saved game loading use it.
 Other code uses `code/loadprogress.h`:
 
-- `Load_Progress_Begin(text, backdrop)` and `Load_Progress_End()` show and hide the notice, or
+- `Load_Progress_Begin(text, backdrop, kind)` (`kind` is `LoadNoticeKind`, the picture under the notice) and `Load_Progress_End()` show and hide the notice, or
   `LoadProgressScopeClass` does both for its lifetime. Pairs nest: the outermost pair shows and
   hides the notice, and an inner pair shares it, so a saved game loaded from a dialog that already
   shows the notice keeps one box. The notice leaves the screen under it in view; with `backdrop`

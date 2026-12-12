@@ -11851,6 +11851,12 @@ void AutoTest_Frame(void)
 	if (!Active || PlayerPtr == NULL) {
 		return;
 	}
+	// A game that began with no loading screen, such as a debug map, leaves loadshot nothing to save; say so once.
+	static bool warned_no_load_shot = false;
+	if (!LoadShotName.empty() && LoadShotCount == 0 && !warned_no_load_shot) {
+		warned_no_load_shot = true;
+		DebugString("AUTOTEST loadshot: no loading screen was shown before the game began, so no picture is saved. Start a skirmish or a campaign mission, or use -Menus and a ui flow that plays one\n");
+	}
 	if (StopAfterSteps && Next >= Steps.size() && !UIScript_Pending()) {
 		DebugString("AUTOTEST steps done\n");
 		std::exit(0);

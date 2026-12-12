@@ -31,6 +31,7 @@
 #include "lobbycolor.h"
 #include "mainloop.h"
 #include "mixfile.h"
+#include "mods.h"
 #include "movies.h"
 #include "msgloop.h"
 #include "netshare.h"
@@ -340,6 +341,12 @@ class UIEngineHostClass : public UIShellHostClass
 		virtual bool Title_Art_Missing(void) const override
 		{
 			return(UI_Theme_Title_Art_Missing());
+		}
+
+		virtual std::string Title_Art_Name(void) const override
+		{
+			std::vector<ModClass> const & mods = Active_Mods();
+			return(mods.empty() || mods.back().Name.empty() ? std::string("OpenYR") : mods.back().Name);
 		}
 
 		virtual void Log(char const * text) override

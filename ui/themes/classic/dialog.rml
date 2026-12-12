@@ -20,6 +20,7 @@
 	<div id="screen-bg">
 		<div id="stage">
 			<div id="stage-art"></div>
+			<p id="stage-name"></p>
 			<div id="stage-column"></div>
 			<div id="stage-bar"></div>
 		</div>

@@ -1,7 +1,10 @@
 ; The More and Resume buttons of a Red Alert 2 mission's briefing page match the button art: 20 rows tall, as the art is, so the
 ; two buttons stand one above the other without overlapping (More at row 340 of the 400 row page, Resume at row 360), and no grey
 ; strip shows under the art. Each `UISCRIPT   box` line gives a button's position and size: both 150x20, Resume 20 rows below More.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent57 -Script src-agent57/tests/autotest/mission-briefing-buttons.txt -Menus -MenuStyle Modern -Mods tests/autotest/ra2-campaigns -Width 1280 -Height 720 -Seconds 200 -Filter "UISCRIPT   box #(more|resume) |Exception"
+; The art's middle piece is 50 columns wide and each button 150, so the middle repeats across the button (`repeat-x`) rather than standing
+; once at the centre with grey on both sides; `AUTOTEST style #more decorator` and `AUTOTEST style #resume decorator` name the art: both end with `bue_mi24.pcx repeat-x left top`. The page shows the
+; mission the test picks by name (the Red Alert 2 group is closed at first), so it does not depend on the list's order.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent57 -Script src-agent57/tests/autotest/mission-briefing-buttons.txt -Menus -MenuStyle Modern -Mods tests/autotest/ra2-campaigns -Settings "[Options]`nMenuTheme=Soviet" -Width 1280 -Height 720 -Seconds 200 -Filter "UISCRIPT   box #(more|resume) |AUTOTEST style|Exception"
 ui waitfor backdrop
 ui wait 1500
 ui press Single Player
@@ -9,17 +12,20 @@ ui wait 1200
 ui press New Campaign
 ui waitfor missions
 ui wait 1200
-ui key down
-ui key down
+ui choose [+] Red Alert 2: Allied (12)
 ui wait 600
+ui choose Operation: Lone Guardian
+ui wait 800
 ui press Play
 ui waitfor more 120
 ui wait 800
 ui shot briefing-more
 ui box more
+ui style #more decorator
 ui click more
 ui waitfor resume 60
 ui wait 800
 ui shot briefing-resume
 ui box resume
+ui style #resume decorator
 ui quit

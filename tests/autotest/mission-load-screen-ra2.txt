@@ -1,0 +1,8 @@
+; The loading screen of a Red Alert 2 mission, which the older single-player screen draws as a picture and lines of text with no bar of
+; its own. The notice therefore has the bar, so the screen shows one bar: each `AUTOTEST loadnotice` line has bar=1 for the mission's own
+; steps, with the panel at the foot of the window, below the picture. The `ui briefing` line clicks through the briefing page that follows.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/mission-load-screen-ra2.txt -Campaign -Map ALL01T.MAP -Mods tests/autotest/ra2-campaigns -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 200 -Filter "AUTOTEST loadshot|AUTOTEST loadstep|AUTOTEST loadnotice|Exception"
+1 loadshot ra2-flow-load
+1 loadsteps ra2-flow-step
+ui briefing
+100 quit
