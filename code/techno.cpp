@@ -133,6 +133,7 @@
 #include "perfstat.h"
 
 #include "playerdisplay.h"
+#include "agentbridge.h"
 #include "techno.h"
 #include "flyingtext.h"
 
@@ -8074,6 +8075,12 @@ void TechnoClass::Convert_On_Promotion(int rank)
 ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
 	bool negative = damage < 0;
+
+	// The agent bridge's logic coverage mode keeps the player's objects whole; a forced hit (a script's own kill) still lands.
+	if (damage > 0 && !forced && AgentBridge_Protects(House)) {
+		damage = 0;
+		return(RESULT_NONE);
+	}
 
 	int const raw_damage = damage;
 	int const strength_before = Strength;

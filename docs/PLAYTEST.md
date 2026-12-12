@@ -34,6 +34,8 @@ One line is one JSON object, in UTF-8, at most 1 MiB. The client sends commands 
 | `observe` | `full`, `grid` | Replies with the observation. `full` adds the whole trigger list with the events and actions of each trigger. `grid` (0 to 64, default 12) sizes the coarse map; 0 leaves it out. |
 | `step` | `frames` (1 to 100000, default 1), `actions`, `render` | Issues the actions, plays that many frames, and replies with the observation and one result for each action. |
 | `reset` | `mod`, `map`, `campaign`, `difficulty`, `seed` | Refused by the game. A process plays one scenario, so the runner (`env.py`) starts a new game for a reset. The fields are the ones the runner reads. |
+| `coverage` | `invulnerable`, `credits`, `reveal` | The test-only logic coverage mode, described below. Replies `{"ok":true,"coverage":bool}`. |
+| `save` | `name` | Writes a save game of the running match (letters, digits, `-`, `_` and `.`, at most 64) into the game's saved-games folder, and replies `{"ok":true,"saved":bool}`. A new game can start from it. |
 | `quit` | | Replies `{"ok":true,"bye":true}` and ends the game with code 0. |
 
 A reply is `{"ok":true,"tag":...,"results":[...],"obs":{...}}` or `{"ok":false,"error":"..."}`. A command that does not parse, or names an action that does not exist, gets an error and changes nothing.
@@ -90,6 +92,20 @@ An `id` is the number an observation gives an object. It identifies the object f
 
 A `role` is one of builder (a construction yard or a deployable construction vehicle), power, refinery, factory, barracks, airfield, radar, wall, defense, harvester, combat, support or other. It comes from the type's rules, so it follows a mod's rules.
 
+## Logic coverage mode and starting from a save
+
+Both are for tests. They exist so that a run can walk a mission's trigger chain even when the explorer would lose a fair fight, which separates "the mission's logic is broken" from "the bot cannot win the fight".
+
+The `coverage` command turns on any of three things, and each is off unless asked for:
+
+- `invulnerable`: the player's objects take no damage from unforced hits. A forced hit, such as a mission script's own kill, still lands.
+- `credits`: the player's money is topped up to that amount every second.
+- `reveal`: the whole map is revealed, again every 30 seconds.
+
+The mode needs the bridge, so it needs an unattended run, and a network game is refused as always. It is not part of a save and does not touch the sync check. Without the command nothing is different; `AgentBridge_Protects` is false in every game that did not ask. `env.py` sends it for `reset(options={"coverage": {"invulnerable": True, "credits": 50000, "reveal": True}})`.
+
+A `save` command writes a save of the match, and a game started with the launch file settings `LoadSaveGame=yes` and `SaveGameName=<file>` resumes it, which is what the game's own spawner does. The runner's `reset(options={"save": "NAME.SAV"})` writes those settings, so a run can begin in the middle of a mission. Coverage mode has to be asked for again after a load.
+
 ## Safety and compatibility
 
 - The pipe is local to the machine and accepts one client. The game never opens a network connection for the bridge.
@@ -104,9 +120,12 @@ A `role` is one of builder (a construction yard or a deployable construction veh
 | --- | --- |
 | `scripts/playtest/env.py` | `OpenYREnv`, a Gymnasium-style environment: `reset(options={"map":..., "mod":...})`, `step(actions)`, `observe()`, `close()`. It starts the game through `run_autotest.ps1`, waits while the user is playing (`scratch-agent/user-game.ps1`), and reports a crash with the crash reports and the log's tail. `bin_copy=<folder>` runs a copy of the build's `bin\Release` folder (passed to `run_autotest.ps1 -BinDir`), so two games can play at once. |
 | `scripts/playtest/explorer.py` | The agent. It deploys a construction vehicle (and builds a new one when the yard is gone), keeps power positive, builds refineries, harvesters, barracks, factory and defenses, and makes combat units. Its army answers attackers near the base, pulls units under 30 percent health back, and visits the places a trigger waits for (`hints.py`) before it attack-moves toward the nearest visible enemy or the least explored block. Engineers follow the army and capture a visible enemy building of the type the objective text names once no enemy unit stands near it. Text with "hold", "survive" or "defend" makes the army stay put. An enemy that takes four attack orders without losing health is not a target again. |
+| `scripts/playtest/goals.py` | Reads a map's trigger graph (which trigger enables, forces or destroys which, which actions set the variables others wait for, which actions win) and derives the mission's chain and its goals: enter a cell, destroy, touch or infiltrate a tagged object, destroy a house or the buildings a house needs, own a type, wait. `goals.py <mod> <map>` prints them, `goals.py <mod> --all` counts them. The explorer follows the nearest-to-the-win armed goal; a run's report holds how far along the chain it got. |
 | `scripts/playtest/hints.py`, `mapinfo.py`, `modfiles.py` | Read a mod's campaign missions (`BATTLEMO.INI`) and a map's triggers from the mod's MIX files, and list the cells and objects that player-caused trigger events wait for. `mapinfo.py <mod> <map> [trigger]` prints triggers with their events and actions by name. |
 | `scripts/playtest/run.py` | Plays one mission with the explorer and writes `<label>.json`, `<label>.md`, the action trace and the game log to `scratch-agent/playtest/runs/`. `--determinism` plays the recorded actions again and compares the state hashes. |
-| `scripts/playtest/sweep.py`, `sweep_report.py` | Play every campaign mission of a mod, two at a time in `scratch-agent/playtest/bin-1` and `bin-2`, with a replay check of the first 3000 frames, and write the findings as `SWEEP.md`. |
+| `scripts/playtest/sweep.py`, `sweep_report.py` | Play every campaign mission of a mod, two at a time in `scratch-agent/playtest/bin-1` and `bin-2`, with a replay check of the first frames, and write the findings as `SWEEP.md`. `sweep.py --coverage` plays in the logic coverage mode, and the report puts phase 2, the fair pass and the coverage pass side by side. |
+| `scripts/playtest/record_all.py`, `dataset.py`, `bc.py` | Record every scripted campaign win as a trace, count a dataset of traces (episodes, steps, the share of actions the bridge can express), and train and run a small behaviour-cloning policy (PyTorch, in a venv under `scratch-agent/playtest/venv` only). `run.py --dump-steps` adds the explorer's own episodes to the dataset. |
+| `scripts/playtest/chain_compare.py` | How far each mission's chain got in two sweeps. |
 | `scripts/playtest/record_script.py` | Plays a scripted campaign win (`tests/campaign/win-*.txt`) with the bridge watching and saves, for each script line, the observation before it and the line as bridge actions. Lines that change the game by force are saved as `force` entries. |
 | `scripts/playtest/selftest.py` | Checks the protocol against a real game: needs game data. |
 

@@ -101,7 +101,7 @@ class JsonWriter
 /*
  * What a client can ask for.
  */
-enum class CommandKind {OBSERVE, STEP, RESET, QUIT};
+enum class CommandKind {OBSERVE, STEP, RESET, QUIT, COVERAGE, SAVE};
 
 // One order given through the paths a player's input takes. Which fields apply depends on Type:
 //
@@ -139,6 +139,16 @@ struct ResetRequest
 	int Seed = 1;
 };
 
+// The test-only logic coverage mode: it lets a run walk a mission's trigger chain that a fair fight would lose. The
+// player's objects take no damage from unforced hits, the player's money is kept at or above Credits, and the whole map
+// stays revealed. Each part is off unless asked for.
+struct CoverageRequest
+{
+	bool Invulnerable = false;
+	int Credits = 0;
+	bool Reveal = false;
+};
+
 struct Command
 {
 	CommandKind Kind = CommandKind::OBSERVE;
@@ -147,6 +157,9 @@ struct Command
 	int Frames = 1;
 	std::vector<Action> Actions;
 	ResetRequest Reset;
+	CoverageRequest Coverage;
+	// The file name a save command writes (letters, digits, - _ and ., at most 64).
+	std::string SaveName;
 	// What an observe or a step reply holds beyond the usual: the full trigger inventory, and the
 	// size of the coarse map grid (0 leaves the map out).
 	bool FullTriggers = false;

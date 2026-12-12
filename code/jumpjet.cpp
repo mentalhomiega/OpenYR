@@ -738,7 +738,8 @@ bool JumpjetLocomotionClass::Relocate_If_Claimed(Cell const & cell)
 	}
 
 	Cell const neighbour = Adjacent_Cell(cell, (FacingType)Random_Pick(0, 7));
-	if (!Map.Is_Valid(neighbour)) {
+	// Is_Valid does not range check, and a jumpjet at the edge of the map has neighbours off it.
+	if (Map.Cell_Slot(neighbour) < 0 || !Map.Is_Valid(neighbour)) {
 		return(false);
 	}
 
