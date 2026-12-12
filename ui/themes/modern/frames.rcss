@@ -70,7 +70,8 @@ body.netgame #lobby-options, body.missionbrowser #briefing, body.page-mods #abou
 
 /* Headings: tracked capitals in the caption colour over the rule. */
 body.titlemenu #title, body.lobby #title, body.dlg #title, body.missionbrowser #list-caption, body.page-mods #title,
-body.cncnet #title, body.page-settings .section, body.page-settings #side-title, body.lobby #headings > .caption
+body.cncnet #title, body.page-settings .section, body.page-settings #side-title, body.lobby #headings > .caption,
+body.netlobby #title, body.netlobby #cap-chat, body.netlobby #cap-games, body.netlobby #cap-players, body.dlg #heads > span
 {
 	font-size: 12dp;
 	font-weight: bold;
@@ -113,6 +114,11 @@ button.mid:disabled, body.netgame #kick.disabled, body.netgame #kick.disabled:ac
 	border-color: transparent;
 	decorator: ninepatch(btn-on, btn-on-inner);
 	image-color: var(--t-disabled-text);
+}
+
+button
+{
+	white-space: nowrap;
 }
 
 button.primary, button.primary:hover
