@@ -168,18 +168,8 @@ states left out, before a draw is kept across game frames.
 
 **The checks.**
 
-- `keptdrawcheck` ([AUTOTEST.md](AUTOTEST.md)) holds the game and records the scene four times: with every draw
-  made, with the kept draws, and twice more with every draw made. Its `GPU_KEPT` line gives the kept draws and how
-  many of them differ from the same object's draw in the third pass (`, first <type>` names one), the click list
-  entries that differ, the blits and writes in which the second and third pass differ as wholes with the same count
-  for the third and fourth as a control, and with `GpuVoxels=no` the pixels in which the passes differ when replayed
-  in software. `tests/autotest/gpu-kept-draws.txt` and `gpu-kept-draws-software.txt` run it.
-- `drawkeycheck 1` or `OPENYR_DRAWKEY_CHECK=1` in the environment turns the keeping off and compares each object's
-  draw with its draw in the pass before, blit for blit, by what is drawn and where. It logs
-  `DRAW_KEY DIFFERENCE <class> <type> <part>: ...` once for each kind of object whose blits changed while its bytes,
-  `Outside_Of` and place did not, with the first value that differs then and now (at most 40 lines), and when the
-  step turns it off (every 1,000 passes with the environment variable alone) the counts for each class and part.
-  `tests/autotest/draw-key-check.txt` runs it.
+- `keptdrawcheck` records the scene four times and compares the kept draws with fresh ones; `tests/autotest/gpu-kept-draws.txt` and `gpu-kept-draws-software.txt` run it. [AUTOTEST.md](AUTOTEST.md) describes the step and its `GPU_KEPT` line.
+- `drawkeycheck 1` turns the keeping off and compares each object's draw with its draw in the pass before; `tests/autotest/draw-key-check.txt` runs it. [AUTOTEST.md](AUTOTEST.md) describes the step, the environment variable and the `DRAW_KEY` lines.
 
 **Measured** (2026-12-05, x64 Release, 3840x2160 map view at the furthest zoom).
 

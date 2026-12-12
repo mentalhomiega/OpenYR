@@ -253,14 +253,7 @@ save runs with the simulation thread stopped. The scene is not saved; a load fil
 - Selection and orders act on what the player sees, which is up to one game frame older than the simulation. Today
   the same holds between two draws of one frame.
 
-**Stage 1: the draw purity check.** `-DRAWPURECHECK=<interval>` on the command line,
-`OPENYR_DRAW_PURE_CHECK=<interval>` in the environment, or the autotest step `drawpurecheck <interval>` frames every
-draw (`GScreenClass::Render`), or every second one with 2 and so on, with two snapshots of the game state and
-compares them (`code/drawpure.cpp`). A snapshot is the save stream of the whole game
-(`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the
-sync checksum of every object. The random generator is in the snapshot. A `DRAW_PURE` line names each object and
-value a draw changed, with the source line that saves the value. `tests/autotest/draw-purity.txt` runs the check in
-regress and expects no change.
+**Stage 1: the draw purity check** (`code/drawpure.cpp`). The `drawpurecheck` autotest step, the command line and the environment variable ([AUTOTEST.md](AUTOTEST.md)) frame every draw (`GScreenClass::Render`) with two snapshots of the game state and compare them. A snapshot is the save stream of the whole game (`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the sync checksum of every object; the random generator is in the snapshot. `tests/autotest/draw-purity.txt` runs the check in regress and expects no change.
 
 What the check found drawing to write, and what we did:
 
@@ -365,16 +358,7 @@ view stay out of the item and are worked out by the draw: the screen position, t
 level of a deferred fade (below). Each place that draws the kind asks the scene for the object's item, hands both
 ways of drawing to `RenderCheck_Compare`, and draws from the item when there is one.
 
-**The render item check** (`code/rendercheck.h`). The autotest step `renderitemcheck 1`, or
-`OPENYR_RENDER_ITEM_CHECK=1` in the environment, makes each step of a draw pass for a converted object twice with
-nothing drawn, from the object and from the item, and compares the `Draw_Shape` calls of the two argument by
-argument. When they differ it fills a fresh item from the object and draws from that: equal calls mean the scene's
-item was stale, and unequal calls mean the item or its draw lacks a value. A `RENDER_ITEM DIFFERENCE` line is
-logged once for each kind of object, pass and cause, and `renderitemcheck 0` logs
-`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`, then a `RENDER_SCENE kind` line for
-each kind with the steps it compared, those that drew and those that differed. The check fills the scene even
-with `RenderItems=no`. `tests/autotest/render-items-terrain.txt`, `render-items-anims.txt` and `render-items-infantry.txt` run it in
-regress and expect no difference.
+**The render item check** (`code/rendercheck.h`). The `renderitemcheck` autotest step ([AUTOTEST.md](AUTOTEST.md)) makes each step of a draw pass for a converted object twice with nothing drawn, from the object and from the item, and compares the `Draw_Shape` calls argument by argument. When they differ it fills a fresh item from the object and draws from that, so a difference is either a stale item or an item or draw that lacks a value. The check fills the scene even with `RenderItems=no`. `tests/autotest/render-items-terrain.txt`, `render-items-anims.txt` and `render-items-infantry.txt` run it in regress and expect no difference.
 
 The check compares `Draw_Shape` calls and not the blits the GPU map pass records, because static terrain is drawn
 into the tile layer, which that pass does not record, and because the check must also run with `GpuRender=no`.

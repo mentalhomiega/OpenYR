@@ -323,9 +323,7 @@ Four environment variables are for development. `OPENYR_PATH_AHEAD=<threads>` ov
 The presenter keeps a copy of what each texture holds and compares the next picture with it in tiles of
 32 by 16 pixels. It sends the tiles that differ, as rectangles, and sends nothing when no tile differs.
 The frame, the map layer under it and the emissive masks all go this way. A texture that was just created
-is sent whole, and so is a picture of which half or more has changed. `uploadverify 1` in an autotest
-script checks every update against the picture and `uploadverify 0` writes the counts of checks and
-mismatches.
+is sent whole, and so is a picture of which half or more has changed. The `uploadverify` autotest step checks every update against the picture ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Scrolling a large map view
 
