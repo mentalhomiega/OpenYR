@@ -1,0 +1,109 @@
+# Automated playtesting: the agent bridge
+
+The agent bridge lets a program outside the game play a match one step at a time. It exists to find soft-locks, triggers that never spring, crashes, desyncs and missions that run far too long, by playing the campaign without a person. Scripted tests ([AUTOTEST.md](AUTOTEST.md)) check what a test author thought of. An agent that plays checks what the mission lets a player do.
+
+The bridge is off unless the game is started with `-AGENTBRIDGE=<name>` in an unattended run (`-AUTOTEST=<script>`). Without the switch no bridge code runs, and the game plays, logs and saves exactly as before.
+
+## Starting a bridged game
+
+`scripts/run_autotest.ps1`, in the tools workspace that hosts this tree, starts the game hidden with its muted settings and a launch file. Give it an empty script and the switch:
+
+```
+powershell -File scripts/run_autotest.ps1 -Script empty.txt -Build agent62 -Map EMIGDAL.MAP -Mods MentalOmega -Campaign -Uncapped -Seconds 1500 -AgentBridge my-pipe
+```
+
+`scripts/playtest/env.py` does this and connects. `-Uncapped` removes the frame limit, so a step takes as long as its frames need on this machine.
+
+The game creates the Windows named pipe `\\.\pipe\<name>` when it reads the switch, before the match loads, and waits for one client when the match has started. A name is 1 to 64 letters, digits, `-`, `_` or `.`. The pipe rejects clients on other computers, so nothing outside this machine can reach it. The game ends with an exit code other than 0 when:
+
+| Cause | Exit code |
+| --- | --- |
+| The pipe name is not valid or the pipe cannot be created | 2 |
+| The match is a network game | 3 |
+| The client closes the pipe or a reply cannot be written | 4 |
+| No client connects within 3 minutes, or none sends a command for 20 minutes, or the match ends before a client connected | 5 |
+
+On other platforms than Windows the switch is read and the game stops with code 2.
+
+## The protocol
+
+One line is one JSON object, in UTF-8, at most 1 MiB. The client sends commands and the game answers each with one line. When a client connects the game sends two lines: a hello (`{"ok":true,"hello":true,"protocol":1,...}`) and an observation tagged `ready` that holds the full trigger list. The client may put `"tag"` in any command; the reply repeats it.
+
+| Command | Fields | Effect |
+| --- | --- | --- |
+| `observe` | `full`, `grid` | Replies with the observation. `full` adds the whole trigger list with the events and actions of each trigger. `grid` (0 to 64, default 12) sizes the coarse map; 0 leaves it out. |
+| `step` | `frames` (1 to 100000, default 1), `actions` | Issues the actions, plays that many frames, and replies with the observation and one result for each action. |
+| `reset` | `mod`, `map`, `campaign`, `difficulty`, `seed` | Refused by the game. A process plays one scenario, so the runner (`env.py`) starts a new game for a reset. The fields are the ones the runner reads. |
+| `quit` | | Replies `{"ok":true,"bye":true}` and ends the game with code 0. |
+
+A reply is `{"ok":true,"tag":...,"results":[...],"obs":{...}}` or `{"ok":false,"error":"..."}`. A command that does not parse, or names an action that does not exist, gets an error and changes nothing.
+
+### How a step runs
+
+The game runs inside its normal main loop. The bridge acts once per frame, after the frame's logic and before its queued events run, in the place the scripted steps run. A step issues its actions in that place, then lets `frames` frames pass, and replies from the same place after the last one. The reply's `frame` is therefore `frames` more than the frame the actions were issued on. Between steps the game is stopped; it does not advance on its own.
+
+The game plays as many frames as the machine allows, with the window hidden and the real keyboard and mouse ignored, as in any unattended run. A step of 30 frames is two seconds of game time at the normal speed.
+
+### Actions
+
+Orders go through the paths a player's input takes: production, placement, sell, deploy, stop and scatter are queued events, and unit orders are queued missions. They run the next time the game runs its event queue, so an order given in a step takes effect in that step's first frame. The bridge does not change the simulation directly, and an order that a player could not give is refused with a reason in the step's results.
+
+| `type` | Fields | Order |
+| --- | --- | --- |
+| `produce` | `name` | Start or resume building a type, as a click on its cameo does. |
+| `abandon` | `name` | Cancel the type's production and refund it. |
+| `place` | `name`, optional `x`, `y` | Place a finished structure. Without a cell the first legal cell around the first construction yard. For a finished vehicle, soldier or aircraft, send it out of its factory. |
+| `deploy` | `ids` | Deploy each object (a construction vehicle, for example). |
+| `sell` | `ids` | Sell each structure. |
+| `move` | `ids`, `x`, `y` | Move to a cell. |
+| `attack_move` | `ids`, `x`, `y` | Move to a cell and attack what comes into range. |
+| `attack` | `ids`, `target` | Attack one object. |
+| `guard` | `ids` | Guard where they stand. |
+| `stop` | `ids` | Stop and go idle. |
+| `scatter` | `ids` | Scatter. |
+| `select` | `ids` | Select exactly these objects. Orders carry their own ids, so selecting is only for the view. |
+
+An `id` is the number an observation gives an object. It identifies the object for as long as it exists. An action's result is `ok` (or `ok <n>` when it ordered `n` objects), or `refused: <reason>`.
+
+### The observation
+
+| Field | Content |
+| --- | --- |
+| `frame`, `scenario`, `house` | The game frame, the map name and the player's house. |
+| `credits`, `power` | Money, and the power `output` and `drain`. |
+| `score` | `kills` and `losses` of structures and units, and `value`, their sum. |
+| `own` | The player's objects: `id`, `type`, `kind` (building, unit, infantry or aircraft), `x`, `y`, `hp`, `max_hp`, `mission`, `role` and `can_deploy`. |
+| `enemies` | Objects of houses that are not allied with the player and that the player sees clearly now, at most 500: `id`, `type`, `kind`, `house`, `x`, `y`, `hp_percent`. |
+| `options` | Every type the player may build now, with `class` (structure, vehicle, soldier or aircraft), `cost`, `role`, `progress` (percent, or -1), `ready` (finished and waiting to be placed) and `producing`. |
+| `triggers` | `total` and `sprung` counts, and `new`, the triggers that sprang since the last observation, each with `name`, `given`, `fired`, `first` and `last` frame. With `full`, `all` lists every trigger with its house, whether it is enabled, and its event and action numbers. |
+| `timers` | The mission timer: `left` in frames (-1 when it does not run) and its label text. |
+| `messages` | Mission text shown since the last observation, each as `frame: text`. |
+| `variables` | The numbers of the local and global variables that are set. |
+| `game_over` | `null`, or `{"won":bool,"frame":n}`. When the match ends the game replies once with the final observation, and then answers `observe` and `quit` only. |
+| `state_hash` | The game's own hash of the state that decides play (`Compute_Sim_State_Hash`): sixteen hex digits, the state word then the target word. |
+| `map` | The playfield `width` and `height`, the playable region (`local_*`), `explored_percent`, and `grid` by `grid` blocks over the playable region with the percent explored and the number of own and visible enemy objects in each. |
+
+A `role` is one of builder (a construction yard or a deployable construction vehicle), power, refinery, factory, barracks, airfield, radar, wall, defense, harvester, combat, support or other. It comes from the type's rules, so it follows a mod's rules.
+
+## Safety and compatibility
+
+- The pipe is local to the machine and accepts one client. The game never opens a network connection for the bridge.
+- A network game, or a campaign or skirmish that turns into one, is refused: the game stops with code 3.
+- The bridge reads state and queues events through the paths a player's input uses. It changes no simulation state of its own, and it computes the state hash only to report it. It does not take part in the network checksum.
+- The bridge needs an unattended run, which already ignores input and keeps the window hidden. A run without `-AGENTBRIDGE` takes no bridge code path other than testing a flag, so logs and saves are the same as before.
+- Saves and replays are not read or written by the bridge.
+
+## Tools
+
+| File | Purpose |
+| --- | --- |
+| `scripts/playtest/env.py` | `OpenYREnv`, a Gymnasium-style environment: `reset(options={"map":..., "mod":...})`, `step(actions)`, `observe()`, `close()`. It starts the game through `run_autotest.ps1`, waits while the user is playing (`scratch-agent/user-game.ps1`), and reports a crash with the crash reports and the log's tail. |
+| `scripts/playtest/explorer.py` | The first agent. It deploys a construction vehicle, builds power, refinery, barracks, factory and defenses in that order, makes combat units, and sends idle units to attack-move toward the nearest visible enemy or the least explored block of the map. |
+| `scripts/playtest/run.py` | Plays one mission with the explorer and writes `<label>.json`, `<label>.md`, the action trace and the game log to `scratch-agent/playtest/runs/`. `--determinism` plays the recorded actions again and compares the state hashes. |
+| `scripts/playtest/selftest.py` | Checks the protocol against a real game: needs game data. |
+
+A report holds the outcome (won, lost, timeout, stalled, wall_limit, crash or error), the frame and play time, the triggers by frame, the triggers that never sprang with their event and action numbers, the stalls (stretches with no trigger, no score change and no new ground explored), the refused actions, the mission text and a state hash every 300 frames.
+
+## Tests
+
+`tests/agentprotocol` is a unit test of the message parsing and the observation JSON; it needs no game data and runs in `ctest`. `tests/autotest/agentbridge-protocol.txt` is a manual script: it names the command that plays a real match through the bridge and checks it.

@@ -38,6 +38,7 @@ left, and logs `AUTOTEST steps done`. `run_autotest.ps1` passes them as `-Uncapp
 | `-WindowWidth <n>`, `-WindowHeight <n>` | The hidden window's size, apart from the frame. 0 uses the frame's size. |
 | `-RenderFrameRate <n>` | Writes `RenderFrameRate` to the settings file. |
 | `-Uncapped`, `-StopAfterSteps` | Play without the frame limit, and end the run after the script's last step. |
+| `-AgentBridge <name>` | Opens the agent bridge on the named pipe `<name>`, so a program can play the match step by step. Give it an empty `-Script`. See [PLAYTEST.md](PLAYTEST.md). |
 | `-DataDir <folder>` | The game data folder. The default is `game` in the workspace. |
 | `-InstallDir <folder>` | Runs the copy that `OpenYR-Setup.exe` installed in that folder, with its own `OPENTS.INI` and `user\` folder. |
 
