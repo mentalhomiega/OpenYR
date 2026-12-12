@@ -26,6 +26,10 @@ bool AgentBridge_Parse_Option(char const * option);
 
 bool AgentBridge_Active(void);
 
+// True while the client has asked for frames without drawing. The main loop then skips its per-frame draw, which
+// reads the simulation and never changes it.
+bool AgentBridge_Skip_Render(void);
+
 // Called once per game frame after the script's steps. Runs the step the client asked for, and waits for the next
 // command once it is done.
 void AgentBridge_Frame(void);

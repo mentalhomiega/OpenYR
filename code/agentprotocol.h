@@ -151,6 +151,8 @@ struct Command
 	// size of the coarse map grid (0 leaves the map out).
 	bool FullTriggers = false;
 	int Grid = 12;
+	// "render" in a command: 1 draws every frame, 0 skips the draw, -1 (absent) leaves the setting as it is.
+	int Render = -1;
 };
 
 // Reads one line as a command. On a fault it returns false and error says why.

@@ -32,11 +32,13 @@ One line is one JSON object, in UTF-8, at most 1 MiB. The client sends commands 
 | Command | Fields | Effect |
 | --- | --- | --- |
 | `observe` | `full`, `grid` | Replies with the observation. `full` adds the whole trigger list with the events and actions of each trigger. `grid` (0 to 64, default 12) sizes the coarse map; 0 leaves it out. |
-| `step` | `frames` (1 to 100000, default 1), `actions` | Issues the actions, plays that many frames, and replies with the observation and one result for each action. |
+| `step` | `frames` (1 to 100000, default 1), `actions`, `render` | Issues the actions, plays that many frames, and replies with the observation and one result for each action. |
 | `reset` | `mod`, `map`, `campaign`, `difficulty`, `seed` | Refused by the game. A process plays one scenario, so the runner (`env.py`) starts a new game for a reset. The fields are the ones the runner reads. |
 | `quit` | | Replies `{"ok":true,"bye":true}` and ends the game with code 0. |
 
 A reply is `{"ok":true,"tag":...,"results":[...],"obs":{...}}` or `{"ok":false,"error":"..."}`. A command that does not parse, or names an action that does not exist, gets an error and changes nothing.
+
+`render` (on `step` and `observe`) is a boolean that stays set until the next command that names it. `false` skips the per-frame draw, which makes a run about 1.3 times faster on a large mission; the state hashes are the same with and without it. `scripts/playtest/env.py` sends `false` unless it is created with `render=True`.
 
 ### How a step runs
 

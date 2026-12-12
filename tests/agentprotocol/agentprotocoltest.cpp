@@ -61,6 +61,8 @@ int main()
 	Command command;
 	Check(Parse_Command("{\"cmd\":\"observe\",\"tag\":\"t1\",\"full\":true,\"grid\":4}", command, error)
 		&& command.Kind == CommandKind::OBSERVE && command.Tag == "t1" && command.FullTriggers && command.Grid == 4, "reads observe");
+	Check(Parse_Command("{\"cmd\":\"observe\",\"render\":false}", command, error) && command.Render == 0, "reads render off");
+	Check(Parse_Command("{\"cmd\":\"observe\"}", command, error) && command.Render == -1, "leaves render unset");
 	Check(Parse_Command("{\"cmd\":\"quit\"}", command, error) && command.Kind == CommandKind::QUIT, "reads quit");
 	Check(Parse_Command("{\"cmd\":\"reset\",\"mod\":\"MentalOmega\",\"map\":\"EMIGDAL.MAP\",\"campaign\":true,\"difficulty\":2,\"seed\":7}", command, error)
 		&& command.Kind == CommandKind::RESET && command.Reset.Mod == "MentalOmega" && command.Reset.Campaign && command.Reset.Difficulty == 2 && command.Reset.Seed == 7, "reads reset");

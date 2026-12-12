@@ -197,6 +197,7 @@ std::string PipeName;
 PipeServer Link;
 bool Connected = false;
 bool Over = false;
+bool SkipRender = false;
 bool Won = false;
 int OverFrame = -1;
 int StepRemaining = 0;
@@ -614,6 +615,9 @@ void Reply_Observation(std::string const & tag, bool with_results, bool full_tri
 // Serves one command. Returns true when it started a step.
 bool Serve_Command(Command const & command)
 {
+	if (command.Render >= 0) {
+		SkipRender = command.Render == 0;
+	}
 	switch (command.Kind) {
 		case CommandKind::OBSERVE:
 			Reply_Observation(command.Tag, false, command.FullTriggers, command.Grid);
@@ -702,6 +706,12 @@ bool AgentBridge_Parse_Option(char const * option)
 bool AgentBridge_Active(void)
 {
 	return(Enabled);
+}
+
+
+bool AgentBridge_Skip_Render(void)
+{
+	return(Enabled && SkipRender);
 }
 
 

@@ -541,6 +541,9 @@ bool Parse_Command(std::string_view line, Command & command, std::string & error
 	if (JsonValue const * detail = root.Find("full")) {
 		command.FullTriggers = detail->Type == JsonValue::Kind::BOOLEAN && detail->Boolean;
 	}
+	if (JsonValue const * render = root.Find("render"); render != nullptr && render->Type == JsonValue::Kind::BOOLEAN) {
+		command.Render = render->Boolean ? 1 : 0;
+	}
 	if (!Read_Int(root, "grid", command.Grid, error)) {
 		return(false);
 	}

@@ -27,6 +27,7 @@
 #include "_ui.h"
 #include "_xmouse.h"
 #include "audio/audioengine.h"
+#include "agentbridge.h"
 #include "autotest.h"
 #include "beacon.h"
 #include "bench.h"
@@ -596,9 +597,11 @@ bool Main_Loop(void)
 			}
 			Apply_Pending_View_Zoom();
 			Update_Fogged_Objects();
-			std::int64_t const render_start = Monotonic_Nanoseconds();
-			Map.Render();
-			Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
+			if (!AgentBridge_Skip_Render()) {
+				std::int64_t const render_start = Monotonic_Nanoseconds();
+				Map.Render();
+				Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
+			}
 		} else {
 			Hotkey_Reset_Pending();
 		}
