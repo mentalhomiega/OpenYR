@@ -1,6 +1,6 @@
 ; Walks the campaign list, the skirmish lobby with its colour and map pickers, and the LAN list and hosted lobby with its pickers,
 ; with a shot and the audit lines of each screen.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-play.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST audit|UISCRIPT|no such"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-play.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST audit|UISCRIPT|no such"
 ui waitfor backdrop
 ui wait 2000
 ui press Single Player

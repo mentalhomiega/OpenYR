@@ -1,6 +1,6 @@
 ; Walks the title menu, Single Player, Multiplayer and Options with its pages, logging a shot and the audit lines of each screen.
 ; The shot and screen names end in the style and size given by the caller in the file name; edit them with sed for each run.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-main.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST audit|UISCRIPT (waitfor|press|click)|no such"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-main.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST audit|UISCRIPT (waitfor|press|click)|no such"
 ui waitfor backdrop
 ui wait 2500
 ui shot TOUR-title
