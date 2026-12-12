@@ -1,0 +1,16 @@
+; The look of the modern build panel and command bar at 3840x2160 with HudFramework=yes: the readouts' font, the places of the frames and
+; the layout of the panel's parts. The player owns an Allied construction yard and a power plant, so the first tab lists buildings.
+; Expected: hudfont gives both readouts the family hud-sans at weight 600 and a size of 14 frame pixels times the frame's scale (14 at
+; 1280x720 and 1920x1080, 26 at 3840x2160, where the scale is 1.875), with the text starting 20 frame pixels right of the well's left
+; edge, so the number does not move while it counts. panelframes gives one frame, the panel's box. hudlayout gives the panel 250 frame
+; pixels wide in the top right corner and the command bar in the bottom left corner. The tabs with nothing to build have the class
+; "disabled" and the first tab "active".
+; Run: scripts/run_autotest.ps1 -Build agent67 -Script src-agent67/tests/autotest/hud-look-2160.txt -Width 3840 -Height 2160 -Country 0 -Seconds 90 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (hudfont|hudclass|panelframe)|AUTOTEST hudlayout (frame|build-panel|button-row|radar|readouts|credits|power|tabs|cameo-grid|command-bar)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+20 view 54 34
+30 hudlayout
+40 panelframes
+50 hudfont credits power
+60 hudclasses key-T0 key-T2 key-SL cell0 cell11
+70 quit

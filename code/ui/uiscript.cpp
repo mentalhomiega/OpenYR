@@ -14,6 +14,7 @@
 #include "_ui.h"
 #include "bgfxbackend.h"
 #include "ui/dialogpreview.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
@@ -1057,6 +1058,90 @@ bool Step_Text(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "id" moves the mouse to the middle of the element without pressing, so the hover state and the pages' tip lines follow
+// as they do for a player's pointer.
+bool Step_Hover(Rml::Context * context, UIStepType const & step, long long now)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+	Rml::Vector2f const origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+	Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+	context->ProcessMouseMove((int)(origin.x + size.x / 2), (int)(origin.y + size.y / 2), 0);
+	return(Settle(now));
+}
+
+
+// "id" gives the element the keyboard focus, as Tab would, and marks the keyboard as in use.
+bool Step_Focus(Rml::Context * context, UIStepType const & step, long long now)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+	element->Focus();
+	return(Settle(now));
+}
+
+
+// "selector attribute" logs an attribute of the first element a CSS selector finds on a visible screen:
+// AUTOTEST attr <selector> <attribute> <value>, or (none) when the element lacks it.
+bool Step_Attr(Rml::Context * context, UIStepType const & step, long long)
+{
+	size_t const bar = step.Argument.rfind(' ');
+	if (bar == std::string::npos) {
+		Log_No_Element(step, " or no attribute");
+		return(false);
+	}
+	std::string const selector = step.Argument.substr(0, bar);
+	std::string const attribute = step.Argument.substr(bar + 1);
+	Rml::Element * element = First_Visible(context, [&](Rml::ElementDocument * document) { return document->QuerySelector(selector); });
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+	} else {
+		DebugString("AUTOTEST attr %s %s %s\n", selector.c_str(), attribute.c_str(), element->GetAttribute<Rml::String>(attribute, "(none)").c_str());
+	}
+	return(false);
+}
+
+
+// "join|leave|message|start" plays the lobby cue of that name, as a room does when its players change, and logs it as
+// AUTOTEST lobby cue <name> played or muted.
+bool Step_Cue(Rml::Context *, UIStepType const & step, long long)
+{
+	for (UILobbyCue cue : {UILobbyCue::JOIN, UILobbyCue::LEAVE, UILobbyCue::MESSAGE, UILobbyCue::START}) {
+		if (step.Argument == UI_Lobby_Cue_Name(cue)) {
+			UI_Lobby_Cue(cue);
+			return(false);
+		}
+	}
+	DebugString("UISCRIPT   cue %s: no such cue\n", step.Argument.c_str());
+	return(false);
+}
+
+
+// "selector" logs how many elements of the visible screens a CSS selector finds: AUTOTEST count <selector> <n>.
+bool Step_Count(Rml::Context * context, UIStepType const & step, long long)
+{
+	int count = 0;
+	for (int index = 0; index < context->GetNumDocuments(); index++) {
+		Rml::ElementDocument * document = context->GetDocument(index);
+		if (document != nullptr && document->IsVisible()) {
+			Rml::ElementList found;
+			document->QuerySelectorAll(found, step.Argument);
+			for (Rml::Element * element : found) {
+				count += element->IsVisible(true) ? 1 : 0;
+			}
+		}
+	}
+	DebugString("AUTOTEST count %s %d\n", step.Argument.c_str(), count);
+	return(false);
+}
+
+
 // "Key Key ..." logs the value each named client setting holds now: AUTOTEST setting <Key> <value>, in one line.
 bool Step_Setting(Rml::Context *, UIStepType const & step, long long)
 {
@@ -1179,6 +1264,11 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"inside", Step_Inside},
 		{"value", Step_Value},
 		{"text", Step_Text},
+		{"hover", Step_Hover},
+		{"focus", Step_Focus},
+		{"attr", Step_Attr},
+		{"count", Step_Count},
+		{"cue", Step_Cue},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},
@@ -1242,6 +1332,27 @@ void UIScript_Log_Hud_Classes(std::string const & ids)
 			}
 			DebugString("AUTOTEST   hudclass %s [%s]\n", id.c_str(), classes.c_str());
 		}
+	}
+}
+
+
+void UIScript_Log_Hud_Fonts(std::string const & ids)
+{
+	Rml::Context * context = UIShell.Rml_Context();
+	for (std::string const & id : Split_List(ids, ' ', TRIM_SPACE_TAB, true)) {
+		Rml::Element * element = context != nullptr ? Find_Element(context, id) : nullptr;
+		if (element == nullptr) {
+			DebugString("AUTOTEST   hudfont %s missing\n", id.c_str());
+			continue;
+		}
+		Rml::Element * line = element->QuerySelector(".line");
+		Rml::Element * text = (line != nullptr) ? line : element;
+		Rml::Vector2f const offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+		Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+		Rml::Style::ComputedValues const & values = text->GetComputedValues();
+		DebugString("AUTOTEST   hudfont %s family %s weight %d size %.0f text at %.0f in box %.0f,%.0f %.0fx%.0f\n", id.c_str(),
+			values.font_family().c_str(), (int)values.font_weight(), values.font_size(),
+			text->GetAbsoluteOffset(Rml::BoxArea::Content).x - offset.x, offset.x, offset.y, size.x, size.y);
 	}
 }
 

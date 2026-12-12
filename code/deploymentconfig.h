@@ -111,6 +111,12 @@ class DeploymentConfigClass
 		// leaves it to the player.
 		std::optional<bool> GlyphFallback;
 
+		// A mod's [Lobby] Sounds=: yes or no forces the player's "Lobby sounds" setting on or off, and nothing leaves it to the
+		// player. SoundJoin=, SoundLeave=, SoundMessage= and SoundStart= name the sound each lobby cue plays instead of the
+		// rules' own, "none" for silence; an empty name keeps the rules' sound. Indexed by UILobbyCue.
+		std::optional<bool> LobbySounds;
+		std::string LobbySoundNames[4];
+
 		// The file a player's own settings are read from and written back to.
 		std::string SettingsFile = "RA2MD.INI";
 

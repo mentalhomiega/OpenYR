@@ -453,6 +453,7 @@ static void Fill_Starts(UISkirmishState & state)
 		option.Value = waypoint + 1;
 		state.Starts.push_back(option);
 	}
+	state.PinSpots = Scenario_Start_Spots(Session.Options.ScenarioIndex);
 }
 
 

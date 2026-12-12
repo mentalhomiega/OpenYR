@@ -9,6 +9,7 @@
 
 #include "numparse.h"
 #include "strutil.h"
+#include "ui/rml/rmlimage.h"
 #include "ui/rml/rmlsurface.h"
 #include "ui/rml/rmlview.h"
 
@@ -1024,21 +1025,39 @@ void UIRmlViewClass::Serve_Tip(void)
 	}
 }
 
+// The desc attribute of the nearest element at or above the one given, or empty.
+static Rml::String Description_Of(Rml::ElementDocument * doc, Rml::Element * element)
+{
+	for (Rml::Element * step = element; step != nullptr && step != doc; step = step->GetParentNode()) {
+		Rml::String const text = step->GetAttribute<Rml::String>("desc", Rml::String());
+		if (!text.empty()) {
+			return(text);
+		}
+	}
+	return(Rml::String());
+}
+
+
+static void Set_Inner_Text(Rml::Element * panel, Rml::String const & text)
+{
+	if (panel != nullptr && panel->GetInnerRML() != text) {
+		panel->SetInnerRML(text);
+	}
+}
+
+
 // Shows the desc attribute of the setting an element belongs to in the page's description element, if the page has one.
+// A lobby's tip line (the element lobbytip) shows the same text, and goes empty when the pointer or the focus is on
+// something with none, so it never keeps the words of a control that is no longer pointed at.
 static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 {
 	if (doc == nullptr) {
 		return;
 	}
-	for (Rml::Element * step = element; step != nullptr && step != doc; step = step->GetParentNode()) {
-		Rml::String const text = step->GetAttribute<Rml::String>("desc", Rml::String());
-		if (!text.empty()) {
-			Rml::Element * panel = doc->GetElementById("description");
-			if (panel != nullptr && panel->GetInnerRML() != text) {
-				panel->SetInnerRML(text);
-			}
-			return;
-		}
+	Rml::String const text = Description_Of(doc, element);
+	Set_Inner_Text(doc->GetElementById("lobbytip"), text);
+	if (!text.empty()) {
+		Set_Inner_Text(doc->GetElementById("description"), text);
 	}
 }
 
@@ -1211,6 +1230,34 @@ void UIRmlViewClass::Show_Surface(char const * id, int & shown, UIMapPreviewImag
 
 	shown = image.Generation;
 	surface->Set_Image(image.Width, image.Height, image.Pixels);
+}
+
+
+void UIRmlViewClass::Fit_Overlay(char const * surface_id, char const * overlay_id, UIMapPreviewImage const & image, int (&last)[4])
+{
+	Rml::Element * surface = Doc != nullptr ? Doc->GetElementById(surface_id) : nullptr;
+	Rml::Element * overlay = Doc != nullptr ? Doc->GetElementById(overlay_id) : nullptr;
+	Rml::Element * parent = overlay != nullptr ? overlay->GetParentNode() : nullptr;
+	if (surface == nullptr || parent == nullptr) {
+		return;
+	}
+
+	Rml::Vector2f const size = surface->GetBox().GetSize(Rml::BoxArea::Content);
+	int box[4] = {0, 0, 0, 0};
+	if (image.Width > 0 && UI_Surface_Fit(image.Width, image.Height, (int)size.x, (int)size.y, box[0], box[1], box[2], box[3])) {
+		Rml::Vector2f const from = surface->GetAbsoluteOffset(Rml::BoxArea::Content) - parent->GetAbsoluteOffset(Rml::BoxArea::Padding);
+		box[0] += (int)from.x;
+		box[1] += (int)from.y;
+	}
+	if (std::memcmp(box, last, sizeof(box)) == 0) {
+		return;
+	}
+	std::memcpy(last, box, sizeof(box));
+
+	static Rml::PropertyId const ids[4] = {Rml::PropertyId::Left, Rml::PropertyId::Top, Rml::PropertyId::Width, Rml::PropertyId::Height};
+	for (int part = 0; part < 4; part++) {
+		overlay->SetProperty(ids[part], Rml::Property((float)box[part], Rml::Unit::PX));
+	}
 }
 
 

@@ -36,6 +36,7 @@ bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * na
 	row.RegisterMember("max", &UISettingRow::Max);
 	row.RegisterMember("items", &UISettingRow::Items);
 	row.RegisterMember("note", &UISettingRow::Note);
+	row.RegisterMember("locked", &UISettingRow::Locked);
 	return(model.Bind(name, &rows));
 }
 

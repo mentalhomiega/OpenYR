@@ -27,6 +27,8 @@ The rules below apply to every menu, settings page, lobby and dialog. The modern
 7. **Focus.** A button the keyboard has reached gets a thicker edge, and a check box label an underline, besides the brighter text.
 8. **Panels.** A panel has a 1 dp edge, a 6 dp corner and a 16 dp title over a rule.
 
+9. **Lobby tips.** The skirmish lobby and the LAN and CnCNet rooms keep one `#lobbytip` line at the foot of their options. It shows the `desc` of the control under the pointer or the keyboard focus (`Describe_Setting`, `code/ui/rml/rmlview.cpp`) and is empty, at the same height, over a control with none. A mod's option shows its `ToolTip`; our own options carry short texts in the page. A row a game mode forces carries a padlock (`.lock`, drawn from `ui/glyphs.png`, made by `tools/uitheme/make_glyphs.py`) and its tip begins "Set by <mode>.". The sheet `ui/lobbyextras.rcss` holds the tip line, padlock, start pin and game list glyph styles so the theme files stay untouched. Pins and glyphs never rely on colour: a free pin is a hollow disc and a taken one a square with a thick edge, and each game list glyph is a shape with a tip.
+
 ## The Bracket theme
 
 The modern style draws every panel, inner box and button in the "Bracket" look: cut-corner frames in the faction's colour round dark tinted fills. The in-game build panel and command bar use the same frame ([INGAME_UI.md](INGAME_UI.md#the-look-of-the-panels)), so the menus and the game match. The classic style is unchanged.
@@ -36,6 +38,7 @@ The modern style draws every panel, inner box and button in the "Bracket" look: 
 | `ui/themes/modern/tint-allied.rcss`, `tint-soviet.rcss`, `tint-yuri.rcss` | The colours of each tint, as 39 `--t-` variables. The Soviet tint is a true red (`#f32112` for the accent), not a salmon. |
 | `ui/themes/modern/frames.rcss` | The shapes, read after `theme.rcss` and the tints: the sprite boxes of `pframes.png`, the panel, inner box and button frames, the headings and the primary button. Every size is a token above and every colour a `--t-` variable. |
 | `ui/pframes.png` | The frame sprites, grey on transparency, so `image-color` gives each the faction's colour. Our own drawing: `tools/uitheme/make_frames.py` draws it and prints the boxes `frames.rcss` and `hud.rcss` declare. |
+| `ui/hudlook.rcss`, `ui/hudframes.png` | The look of the parts inside the in-game panels: the readout chips with the frame's cut corners, the cameo slots and the radar's frame. `tools/uitheme/make_hud_look.py` writes both ([INGAME_UI.md](INGAME_UI.md#the-look-of-the-panels)). |
 | `tools/uitheme/make_tokens.py` | Writes the three tint sheets and `code/ui/uitinttable.inc`, the same recipe for the tints a mod adds, from one hue per faction. |
 
 The rules of the look, which the screens follow:
@@ -45,6 +48,7 @@ The rules of the look, which the screens follow:
 - **Buttons** have the small frame. The one under the pointer takes the bright accent, the pressed one a darker fill, and a disabled one is flat grey with a dim frame, so no state relies on colour alone.
 - **The confirming button** (`primary`) is brighter and bold, and has a solid bar at its left, so it reads without its colour.
 - **Focus** keeps the thicker edge of rule 7, which the frame sprites do not replace.
+- **In-game numbers** follow rule 1: the credits and power readouts of the build panel print in the menus' face at 14 frame pixels, semi-bold, with digits of one width.
 
 ### One place for mods
 

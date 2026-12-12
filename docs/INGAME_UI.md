@@ -169,9 +169,14 @@ All HUD documents size and name their text by one rule.
   and on the same baseline. The face is wider than the bitmap font, which matters only where a box is measured with the bitmap font,
   as the tooltip's is: there the text takes the semi-bold weight at 0.73 of the box height, a little smaller than the other
   texts, and stays inside the box. If the game has no such font file, the modern face is used in both styles.
+- **Readouts.** The credits and the power numbers of the modern build panel follow the modern menus instead of the bitmap
+  font: the same face at the menus' text size, 14 frame pixels ([UI_CONSISTENCY.md](UI_CONSISTENCY.md#tokens)), in the
+  semi-bold weight (`.readout` in `ui/hudpanel.rcss`). Every digit of the face has one width, and the number starts at a
+  fixed place 20 frame pixels from the well's left edge, right of its symbol, so no digit moves while the credits count.
 
 The scripts `hud-text-size` and the `hudtexts` step log each text's glyph height in window pixels (`font`), so a change of the
-rule shows in the logs. At 1280x720 and 1920x1080 the counts and timers log `font 16` in the classic style and `font 12` in the
+rule shows in the logs. The `hudfont` step logs the family, weight and size of the readouts and where their text starts
+(`hud-look-720`, `hud-look-1080`, `hud-look-2160`). At 1280x720 and 1920x1080 the counts and timers log `font 16` in the classic style and `font 12` in the
 modern style; at 3840x2160 with the interface scale at Auto the scale is 1.875 and they log 30 and 24.
 
 The message list keeps its own logic. `MessageListClass` still wraps a line at the width of the map view, expires it after its
@@ -225,7 +230,7 @@ the screen shows changes.
   scroll to shows its disabled frame; its gadget still takes the click and does nothing.
 - **Readouts:** the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
   pace, and the document changes only when the number does. The power readout shows the power used and the power made. Both
-  numbers are the same size. While the base uses more power than it makes, the lightning bolt is in two pieces and red, and the
+  numbers are the same size and start at the same distance from their symbol ([Text size and font](#text-size-and-font)). While the base uses more power than it makes, the lightning bolt is in two pieces and red, and the
   numbers are red, so the shortage shows by shape as well as colour. The symbols are the pictures `ui/hudglyph-*-large.png`,
   resized to their size on the screen as the icons are. The readouts also carry the status cues ([below](#status-cues)).
 - **Drawn by the game:** the radar, the power bar's pips and the cameos (pictures, names, countdown shading, queue counts, hold
@@ -267,40 +272,63 @@ top right and bottom left corners taken off, with a clear middle. It is a nine-s
 |---|---|
 | Fill | A sprite of the frame's shape (`hud-fill`) that the model colours with the panel's background colour at the Sidebar opacity percent, so the setting works and the fill stays inside the cut corners. |
 | Frame | The `hud-line` sprite coloured with the side's colour: a two pixel line, a dark gap and an inner line, with the corners cut. It reaches one frame pixel beyond the panel's box. |
+| Trim | Empty in the shipped look. A look gives it a sprite that keeps its own colours. |
 
 The side's colour and the background colour come from the game as before (`hud.ini` `[Colors]`, or a side's own interface colour), and
-`data-style-image-color` on the two layers of `hudpanel.rml` and `hudcommandbar.rml` gives them to the sprites. The dark outer line, the
-sheen, the inner line and the cap along the top that the earlier chrome drew are gone, and so is the sheen of the tooltip, whose frame
+`data-style-image-color` on the layers of `hudpanel.rml` and `hudcommandbar.rml` gives them to the sprites. The tooltip's frame
 is a plain border in the side's colour.
 
 **Sidebar opacity.** The setting is a percent from 0 to 100 and starts at 40, so the map shows through most of the panel. A mod forces the
 value for every player with `SidebarOpacity=` in the `[Display]` section of its `mod.ini` (`Sidebar_Opacity_Forced`, `Sidebar_Opacity_In_Force`
 in `hud.h`); 100 gives a solid panel and 0 a clear one. The Graphics page then shows the mod's value on a greyed slider. The game's own code
-reads the value in force, never `Options.SidebarOpacity`, so every drawing of the panel agrees.
+reads the value in force, never `Options.SidebarOpacity`, so every drawing of the panel agrees. The fill of the two readout wells and of
+the power bar's well never goes below 70 percent, so the numbers keep their contrast over a clear panel.
 
-Inside the build panel, from `ui/hudpanel.rcss`:
+**The look.** What stands inside the panel is the look, `ui/hudlook.rcss` with its sprites in `ui/hudframes.png`. Both documents read it
+after `hud.rcss` and their own sheet. `tools/uitheme/make_hud_look.py` writes both files, and the shipped look is its `bracket`:
 
 | Part | What shows |
 |---|---|
-| Top row | A darker strip from margin to margin behind the buttons, with a faint light line under it. |
-| Radar | A line in the side's colour two frame pixels outside the picture, black between them, and a short bracket in the lightened side colour round each corner. |
-| Readouts and power bar | A well: the well colour inside a line, darker under its top edge. |
-| Tabs | A darker column behind them. |
+| Top row | The buttons on the panel itself, over a faint light line from margin to margin. |
+| Radar | A line in the side's colour two frame pixels outside the picture, black between them. |
+| Readouts | A chip with the frame's cut corners: the well colour inside a one pixel line in the side's colour. |
+| Power bar | A plain well: the well colour inside the well's line colour. |
+| Tabs | The tab icons on the panel itself. |
 | Cameo slot with a cameo | A near-black line round the picture. |
-| Empty cameo slot | A shallow dark recess inside a faint line, with a fainter rectangle three pixels in. The slots the shown tab does not fill read as places for cameos without drawing the eye. |
+| Empty cameo slot | A faint dark fill with a short mark at each corner, so the slots the shown tab does not fill read as places for cameos without drawing the eye. |
 
-A button's three frames are a dark tile in the side's colour with a white symbol (normal), a bright tile with a dark symbol
-one pixel lower (pressed, a mode that is on, the shown tab) and a dark grey tile with a grey symbol (disabled).
+The layers a look styles:
+
+| Element | Layers | Colour the model gives |
+|---|---|---|
+| `.chrome` (each frame of the panel, and the command bar) | `.chrome-fill`, `.chrome-edge`, `.chrome-trim` | Background at the Sidebar opacity, side's colour, none |
+| `.well` (each readout) and `#power-well` | `.well-fill`, `.well-edge`, `.well-accent`, `.well-trim` | Well colour, well's line colour, side's colour, none |
+| `#header`, `#rail` (`.strip`) | The element itself | None |
+| `.cell`, `.cell.empty` | The element and `.cell-socket` | None |
+| `#bezel` | The element and four `.bracket` corners | Side's colour, lightened side's colour |
+
+The generator holds two more looks for comparison, which the game does not ship. `python tools/uitheme/make_hud_look.py --look plate --out <folder>`
+writes a look into a folder as a mod, with its icon sheets, and `-MOD=<folder>` shows it:
+
+| Look | What differs |
+|---|---|
+| `plate` | One thin line round the panel. The top row, the tabs and the readouts stand on dark plates with the frame's cut corners, each readout with a bar in the side's colour at its left, and the tabs are dark tiles with bright symbols. |
+| `steel` | The panel stands in a band of brushed steel, after the rims of the buttons, with a line in the side's colour inside it. The readouts and the radar are sunk and the cameo slots raised, each by a one pixel bevel. |
+
+A button's three frames are a glossy tile in the side's colour inside a steel rim with a recessed symbol (normal), the same tile lit
+and one pixel lower (pressed, a mode that is on, the shown tab) and a dark tile in the side's hue without the gloss, whose symbol is a
+dim shade of the hue (disabled). The tabs use the same tiles as the buttons.
 
 The chrome's lengths are in em, and the document sets the font size of each chrome box to its unit: one pixel of the game's
 frame at the part's scale, in whole window pixels (`UI_Hud_Unit`). A half rounds down, so the unit is 1 pixel at 1920x1080 at a
 HUD size of 100, 125 and 150 percent and 2 pixels at 3840x2160 with the interface scale at Auto, and the lines stay sharp at
-every size.
+every size. The look's nine-slices give their edges in em too.
 
 The script `hud-design-shots` takes pictures of the panel, the command bar and a tooltip for a look at the design: the radar under
 the shroud and revealed, a button under the pointer, a flashing tab, a mode that is on and a base short of power. Run it for each
 side at 1920x1080 and 3840x2160, with `HudScale` 100 and 150 and with `PanelArt=Classic`. The script `hud-panel-cells` logs the
-classes of the cameo slots, the tabs and the scroll buttons.
+classes of the cameo slots, the tabs and the scroll buttons, and the `hud-look` scripts log the readouts' font, the frames and the
+layout at three screen sizes.
 
 ### Icon sheets
 
@@ -310,7 +338,10 @@ Each icon of the panel and the command bar has three files in `ui`, drawn by `to
 |---|---|---|
 | `HUD<side><code>.png` | 28 pixels, 24 for the scroll arrows | The gadgets of the code-drawn panel and command bar (`HudFramework=no`), whose size is the frame's. |
 | `HUD<side><code>-large.png` | Three times that | The documents. |
-| `HUD<side><code>-classic-large.png` | Three times that | The documents with the classic panel art: a glossy tile with a recessed symbol, after Yuri's Revenge's buttons, whose pressed frame is the lit one. |
+| `HUD<side><code>-classic-large.png` | Three times that | The documents with the classic panel art: the same glossy tile, after Yuri's Revenge's buttons, with a grey disabled frame. |
+
+The generator's `--style` and `--tabs` options draw the modern sheets in another style (`gloss`, the shipped one, `glass` or `flat`), and
+`--out` writes them into another folder.
 
 A document shows a sheet resized to the button's height in window pixels, so a pixel of the picture is a pixel of the window
 at every HUD size and interface scale. It asks for the sheet by a name with the height in it, such as `HUDSPW~H42.png`, and the
@@ -685,6 +716,10 @@ code as above. Classic cuts them from the Yuri's Revenge sidebar shapes of the p
 like the classic sidebar while keeping the modern layout, icons and cameo grid. The Interface page shows the key as the Classic panel
 art switch above the selected part. It needs `HudFramework=yes` and the modern interface style, since the document draws the frames;
 without them the switch is greyed and the code-drawn frames stay.
+
+The pieces are cut at the places of Yuri's Revenge's shapes. A mod that redraws the sidebar, as Mental Omega does, keeps other art at
+those places, so the edges, the wells and the slots show parts of its sidebar that were drawn for another layout. Leave the switch off
+with such a mod.
 
 The game reads the shapes from the side's mounted archives (`SIDEC01.MIX` for the Allies, `SIDEC02.MIX` for the Soviets and for Yuri,
 whose own `SIDEC02MD.MIX` adds only the radar logo), so a mod that replaces a shape or an archive changes the art. Palette index 0
@@ -1068,8 +1103,10 @@ ahead of an earlier one's. The replacement stands in for the whole file, so a mo
 keeps the data model names it binds. The default documents keep shapes and symbols beside colour, and a mod that restyles
 them should as well.
 
-The panels' chrome is in `hud.rcss` (`.chrome` and its layers, and the buttons' states under `.key`), and the build panel's own
-parts are in `hudpanel.rcss` (`.strip`, `.well`, `.cell`, `#bezel`, `.bracket`, `.readout`, `.mark`). Their lengths are in em
+The panels' chrome is in `hud.rcss` (`.chrome` and its layers, and the buttons' states under `.key`), the places of the build
+panel's own parts and the readouts' text are in `hudpanel.rcss` (`.readout`, `.mark`), and what the parts show is in `hudlook.rcss`
+(`.strip`, `.well` and its layers, `.cell`, `#bezel`, `.bracket`; [The look of the panels](#the-look-of-the-panels)). A mod that
+only wants another look replaces `hudlook.rcss` and `hudframes.png`. Their lengths are in em
 of the chrome's unit ([The look of the panels](#the-look-of-the-panels)), so a restyled line keeps whole pixels at every HUD
 size. The icons are replaced by their files ([Icon sheets](#icon-sheets)).
 ### Elements a mod adds

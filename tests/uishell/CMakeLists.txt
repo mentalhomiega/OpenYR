@@ -63,6 +63,7 @@ opents_add_test(UIShell
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
         ui/screens/skirmish/uiskirmish.cpp
+        ui/uimappins.cpp
         ui/screens/hudsettings/uihudsettings.cpp
         ui/screens/settingspage/uisettingspage.cpp
         ui/screens/sound/uisound.cpp

@@ -17,6 +17,7 @@
 #include "theme.h"
 #include "voc.h"
 #include "ui/screens/sound/uisound.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
@@ -82,6 +83,11 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 			Apply_Sound_Mix();
 		}
 
+		virtual void Set_Lobby_Sounds(bool on) override
+		{
+			Options.LobbySounds = on;
+		}
+
 		virtual std::vector<UISoundTrack> Tracks(void) override
 		{
 			std::vector<UISoundTrack> tracks;
@@ -144,6 +150,8 @@ void UI_Sound_State(UISoundState & state)
 	state.DuckEffects = Speech_Duck_In_Force();
 	state.ModernMixLocked = Sound_Mix_Forced();
 	state.DuckEffectsLocked = Speech_Duck_Forced();
+	state.LobbySounds = UI_Lobby_Sounds_In_Force();
+	state.LobbySoundsLocked = UI_Lobby_Sounds_Forced();
 	state.CustomMusics = { { "Stock and custom tracks" }, { "Stock tracks only" }, { "Custom tracks only" } };
 	state.Enabled = AudioEngine.Is_Available();
 	state.InGame = GameActive;

@@ -294,6 +294,7 @@ struct Old_Gpu
 	int HudScale = 100;
 	int SoundMix = SOUND_MIX_MODERN;
 	bool DuckEffects = true;
+	bool LobbySounds = true;
 };
 
 
@@ -345,6 +346,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Audio", "SoundMix", "Modern", name, sizeof(name));
 	old.SoundMix = Enum_From_Name(SoundMix_Names, name, SOUND_MIX_MODERN);
 	old.DuckEffects = ini.Get_Bool("Audio", "DuckEffects", old.DuckEffects);
+	old.LobbySounds = ini.Get_Bool("Audio", "LobbySounds", old.LobbySounds);
 }
 
 
@@ -389,6 +391,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Int("Options", "HudScale", old.HudScale);
 	ini.Put_String("Audio", "SoundMix", Enum_Name(SoundMix_Names, old.SoundMix, "Modern"));
 	ini.Put_Bool("Audio", "DuckEffects", old.DuckEffects);
+	ini.Put_Bool("Audio", "LobbySounds", old.LobbySounds);
 }
 
 
@@ -450,7 +453,7 @@ void Test_Real_Table(void)
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "ModMenuTheme", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
-		"SoundMix", "DuckEffects",
+		"SoundMix", "DuckEffects", "LobbySounds",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the HUD switches and the panel art, the game speed switch and the sound mix switches");
 
@@ -504,7 +507,7 @@ void Test_Real_Table(void)
 		"[Video]\r\nPerfOverlay=Loud\r\n",
 		"[Video]\r\nZoomOutView=4K\r\n",
 		"[Video]\r\nZoomOutView=Unlimited\r\n",
-		"[Audio]\r\nSoundMix=Classic\r\nDuckEffects=no\r\n",
+		"[Audio]\r\nSoundMix=Classic\r\nDuckEffects=no\r\nLobbySounds=no\r\n",
 		"[Audio]\r\nSoundMix=Loud\r\n",
 		"[Video]\r\nWeather=Bogus\r\nGpuVoxelPath=Sideways\r\nGpuVoxelCloak=Invisible\r\nGpuVoxels=true\r\nCloudShadowStrength=not a number\r\nWaterRipples=0\r\nShockwaves=TRUE\r\n",
 		"[Video]\r\nGpuRender=yes\r\nSoftShadows=no\r\nSoftShadowRadius=3\r\nShockwaves=no\r\nBloom=no\r\nBloomStrength=100\r\nWaterRipples=no\r\nWaterRippleStrength=100\r\nCloudShadows=no\r\nCloudShadowStrength=100\r\nGpuVoxels=no\r\nGpuVoxelSmooth=no\r\nGpuVoxelScale=1\r\nWeather=None\r\nWeatherStrength=100\r\n",

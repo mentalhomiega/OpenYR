@@ -26,53 +26,36 @@
 	display: none;
 }
 
-/* The strip behind the top row of buttons and the column behind the tabs: darker than the panel, so the buttons read as
-   one group, with a light line under the strip. */
+/* The look of the parts is in hudlook.rcss, which tools/uitheme/make_hud_look.py writes: what the strips, the wells,
+   the cameo slots and the radar's frame show. The rules here only place their layers. */
 .strip
 {
 	box-sizing: border-box;
-	background-color: #00000058;
 }
-
-#header
-{
-	border-bottom: 1em #ffffff1c;
-}
-
-/* A well holds a readout or the power bar: the well colour inside a line, darker under its top edge. */
+/* A well holds a readout or the power bar. Its layers fill it: the fill, the edge, the accent and the trim. */
 .well
 {
 	box-sizing: border-box;
-	border-width: 1em;
 }
-
-.well-shade
+.well-fill,
+.well-edge,
+.well-accent,
+.well-trim
 {
 	position: absolute;
 	display: block;
 	left: 0;
 	top: 0;
 	right: 0;
-	height: 45%;
-	decorator: vertical-gradient(#00000078 #00000000);
+	bottom: 0;
+	box-sizing: border-box;
 }
-
-/* A slot of the cameo grid. A cameo covers all of its slot but the line round it, which is near black so that the
-   picture stands out. An empty slot is a shallow dark recess with a faint line and a fainter one inside it, so the rows
-   to come read as places for cameos without drawing the eye. */
+/* A slot of the cameo grid, under the cameo the game draws, which covers all of it but a line of one pixel round it.
+   The socket is a layer for the mark of a slot that waits for a cameo. */
 .cell
 {
 	box-sizing: border-box;
-	border: 1em #000000d0;
-	background-color: #000000a0;
 }
-
-.cell.empty
-{
-	border-color: #ffffff16;
-	background-color: #00000050;
-}
-
 .cell-socket
 {
 	position: absolute;
@@ -82,23 +65,12 @@
 	right: 3em;
 	bottom: 3em;
 	box-sizing: border-box;
-	border: 1em #ffffff0c;
 }
-
-.cell.empty .cell-socket
-{
-	display: block;
-}
-
-/* The radar's frame: a line in the side's colour two frame pixels outside the picture, black between them, and a short
-   bracket in the lightened colour round each corner. */
+/* The radar's frame stands two frame pixels outside the picture, with a bracket for each corner. */
 #bezel
 {
 	box-sizing: border-box;
-	border-width: 1em;
-	background-color: #000000;
 }
-
 .bracket
 {
 	position: absolute;
@@ -108,31 +80,26 @@
 	box-sizing: border-box;
 	border-width: 0;
 }
-
 .bracket.top
 {
 	top: -2em;
 	border-top-width: 2em;
 }
-
 .bracket.bottom
 {
 	bottom: -2em;
 	border-bottom-width: 2em;
 }
-
 .bracket.left
 {
 	left: -2em;
 	border-left-width: 2em;
 }
-
 .bracket.right
 {
 	right: -2em;
 	border-right-width: 2em;
 }
-
 /* The classic panel art draws the frame, the wells, the radar's frame and the cameo slots itself. */
 body.art .strip,
 body.art .cell,
@@ -142,24 +109,36 @@ body.art #bezel
 	display: none;
 }
 
-/* The readouts' numbers, in the colours of their symbols (tools/hudicons). */
+/* The readouts' numbers, in the colours of their symbols (tools/hudicons). The modern style prints them in the face of
+   the modern menus at the menus' text size, 14 of the 16 frame pixels the box's font size stands for, in the semi-bold
+   weight. The face's digits are all one width, and the number starts at a fixed place right of its symbol (20 frame
+   pixels from the well's edge), so no digit moves while the number counts. The classic style keeps the game's font,
+   centred as the classic credits are. */
 .readout
 {
 	text-align: center;
 	white-space: nowrap;
-	color: #ffb240;
+	color: #ffc060;
 }
-
+body.hud-modern .readout
+{
+	text-align: left;
+}
+body.hud-modern .readout .line
+{
+	top: 0.06em;
+	margin-left: 1.43em;
+	font-size: 0.875em;
+	font-weight: 600;
+}
 #power
 {
-	color: #40d080;
+	color: #58e098;
 }
-
 #power.short
 {
-	color: #f04034;
+	color: #ff5a4c;
 }
-
 /* The shown tab shows its bright pressed frame with a thin outline in the lightened side colour. A tab that holds a
    finished item blinks a thicker white outline. */
 .tab.active img.up

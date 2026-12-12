@@ -1,0 +1,30 @@
+; The tip line of the CnCNet room, which shares the LAN room's page: hosting a game against the local stand-in shows the same
+; texts under the pointer. Start the stand-in first:
+;   python scripts/cncnet_irc_standin.py --port 16675 --bots 3 --game-version 9.3.5
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16675". The log should show
+; the texts of the crates switch, the credits row and the map button, and an empty line over the chat box.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 25000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 15000
+ui hover switch-crates
+ui text #lobbytip
+ui hover row-credits
+ui text #lobbytip
+ui hover pick
+ui text #lobbytip
+ui hover chat
+ui text #lobbytip
+ui press Close room
+ui wait 1000
+ui quit

@@ -11,7 +11,7 @@ player announces, says hello and gets ready. The build must be the game's build 
 log prints as "[CnCNet] Room build id".
 
   python scripts/cncnet_irc_standin.py [--port 6667] [--bots 3] [--game-version 1.001]
-      [--log FILE] [--openyr-build TEXT --room-password TEXT] [--guest-colour N]
+      [--log FILE] [--openyr-build TEXT --room-password TEXT] [--guest-colour N] [--variety]
 
 Nothing here leaves the machine: the server binds to the loopback address only.
 """
@@ -364,8 +364,13 @@ class Bot:
     LINES = ['anyone up for a 2v2?', 'gg', 'need one more for Lake Blitz', 'brb', 'who wants a rematch',
              'hosting now, join up']
 
-    def __init__(self, server, nick, game_version, hosts, greets=False):
+    # What --variety makes each bot's game: its flag characters (locked, password, closed, loaded, ladder), how many
+    # players beyond the host sit in it, and whether it runs another version.
+    FLAVOURS = [('00000', 0, False), ('01000', 0, False), ('10000', 2, False), ('00000', 1, True), ('10000', 0, False)]
+
+    def __init__(self, server, nick, game_version, hosts, greets=False, flavour=None):
         self.server = server
+        self.flavour = flavour
         self.greets = greets
         self.client = Client(server, None)
         self.client.bot = self
@@ -379,6 +384,10 @@ class Bot:
         self.room = '%s-game%d' % (CHAT, number)
         self.map_name, self.max_players = random.choice(MAPS)
         self.players = [nick]
+        if flavour is not None:
+            self.players += ['Guest%d' % (n + 1) for n in range(flavour[1])]
+            if flavour[2]:
+                self.game_version = '0.0.1'
 
     def receive(self, line):
         message = parse(line)
@@ -393,6 +402,8 @@ class Bot:
 
     def listing(self, closed=False):
         flags = '0%s%s00' % ('0', '1' if closed else '0')
+        if self.flavour is not None:
+            flags = self.flavour[0][:2] + ('1' if closed else '0') + self.flavour[0][3:]
         fields = ['A', self.game_version, str(self.max_players), self.room, "%s's game" % self.client.nick,
                   flags, ','.join(self.players), self.map_name, 'Standard', '[DYN]', '0', '0',
                   hashlib.sha1(self.map_name.encode()).hexdigest(), '']
@@ -523,6 +534,7 @@ async def main():
     parser.add_argument('--log', default='')
     parser.add_argument('--openyr-build', default='')
     parser.add_argument('--room-password', default='')
+    parser.add_argument('--variety', action='store_true', help='every bot hosts a different kind of game: open, password, locked and in progress, another version, locked')
     parser.add_argument('--guest-colour', type=int, default=None, help='the colour the hosting bot seats a joining player with (-1 is Random); the next free one when unset')
     args = parser.parse_args()
 
@@ -544,7 +556,8 @@ async def main():
 
     listener = await asyncio.start_server(connection, '127.0.0.1', args.port)
     server.bots = []
-    bots = [Bot(server, name, args.game_version, hosts=index % 2 == 0, greets=index == 0)
+    bots = [Bot(server, name, args.game_version, hosts=args.variety or index % 2 == 0, greets=index == 0,
+                flavour=Bot.FLAVOURS[index % len(Bot.FLAVOURS)] if args.variety else None)
             for index, name in enumerate(['Tanya', 'Yuri_Fan', 'Boris', 'Lt_Eva', 'Kirov'][:args.bots])]
     if args.openyr_build and args.room_password:
         bots.append(OpenYRHostBot(server, 'Eva_Host', args.game_version, args.openyr_build, args.room_password, args.guest_colour))

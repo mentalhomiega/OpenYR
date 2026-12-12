@@ -337,6 +337,11 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Audio", .Key = "DuckEffects",
 		.Flag = &OptionsClass::DuckEffects, .Default = true,
 	},
+	{
+		// No row of its own here: the audio page shows it.
+		.Section = "Audio", .Key = "LobbySounds",
+		.Flag = &OptionsClass::LobbySounds, .Default = true,
+	},
 };
 
 }

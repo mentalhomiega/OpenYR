@@ -13,6 +13,7 @@
 #pragma once
 
 #include "cncnet/cncnetlobby.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uiscreen.h"
 
 #include <cstdint>
@@ -24,15 +25,25 @@ class CnCNetSessionClass;
 class UIViewClass;
 
 
+// One status glyph of a game row: a shape (lock, key, play or warn) and the words it stands for, so no state is shown by colour
+// alone.
+struct UICnCNetGlyph
+{
+	std::string Name;
+	std::string Tip;
+};
+
+
 struct UICnCNetGameRow
 {
 	std::string Host;
 	std::string Name;
 	std::string Map;
 	std::string Players;
-	std::string Status;         // "Open", "Locked", "Password", "Full" or "Other version"; never shown by colour alone.
+	std::string Status;         // "Open", "Locked", "In progress", "Password", "Full" or "Other version"; never shown by colour alone.
 	std::string Tip;
 	std::string Hover;          // The whole row in words, for the hover tip: the columns cut long names short.
+	std::vector<UICnCNetGlyph> Glyphs;  // A padlock for a locked game, a key for a password, a play mark for one in progress, a warning for another version.
 	bool Joinable = false;
 	bool Selected = false;
 };
@@ -148,6 +159,9 @@ class UICnCNetLobbyPresenterClass : public UIPresenterClass
 		std::vector<std::string> OpenedTabs;
 		std::vector<std::string> SeenPrivate;
 		std::string ViewedSent;
+		// The sound cue for a message from someone else in the tab shown; it starts again when another tab is shown.
+		UILobbyCuesClass Cues;
+		std::string CuedChannel;
 };
 
 

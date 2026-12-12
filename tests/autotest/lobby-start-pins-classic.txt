@@ -1,0 +1,18 @@
+; The start pins in the classic menu style: the same pins, numbers and clicks as the modern style.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-start-pins-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor pin1 60
+ui wait 1000
+ui count .pin
+ui count .pin.free
+ui inside pin1 map
+ui inside pin2 map
+ui click pin2
+ui wait 800
+ui value start0
+ui count .pin.taken
+ui quit

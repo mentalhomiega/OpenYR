@@ -435,6 +435,9 @@ class OptionsClass {
 
 		// Draws the characters GAME.FNT lacks from a system TrueType font (Make_Glyph_Fallback). A mod's [Display] GlyphFallback= overrides it.
 		bool GlyphFallback;
+		// Plays a sound when a player joins or leaves a multiplayer room, a message arrives and the game is about to start. A mod's
+		// [Lobby] Sounds= overrides it.
+		bool LobbySounds;
 
 		// Shows the modern menus in the look a mod declares under [MenuTheme] in its mod.ini. A mod's Force= overrides it.
 		bool ModMenuTheme;

@@ -1,0 +1,27 @@
+; The lobby sound cues and their setting. The Sound page's Lobby sounds switch is on by default: each cue (join, leave, message,
+; start) logs "AUTOTEST lobby cue <name> played". With the switch off the cues log "muted"; the switch's value is saved as
+; [Audio] LobbySounds. The cue step plays the same cue a room plays on the change.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-sounds.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui cue join
+ui cue leave
+ui cue message
+ui cue start
+ui waitbutton Options 60
+ui press Options
+ui wait 1500
+ui click tab-audio
+ui waitfor lobbysounds 60
+ui wait 1000
+ui checked lobbysounds
+ui setting LobbySounds
+ui click lobbysounds
+ui wait 500
+ui checked lobbysounds
+ui cue join
+ui cue message
+ui click lobbysounds
+ui wait 500
+ui checked lobbysounds
+ui cue leave
+ui quit
