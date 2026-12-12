@@ -60,7 +60,7 @@ body.waitbox #wallpaper, body.cncnet #wallpaper, body.netlobby #wallpaper, #wall
 
 /* The boxes inside a panel: a quieter frame of the same shape. */
 body.lobby #players, body.lobby #switches, body.lobby #settings, body.lobby #lobby-options, body.lobby #lobby-mode-frame,
-body.netgame #lobby-options, body.missionbrowser #briefing, body.page-mods #about
+body.netgame #lobby-options, body.netgame #settings, body.netgame #switches, body.missionbrowser #briefing, body.page-mods #about
 {
 	border-radius: 0dp;
 	background-color: transparent;
@@ -71,7 +71,7 @@ body.netgame #lobby-options, body.missionbrowser #briefing, body.page-mods #abou
 /* Headings: tracked capitals in the caption colour over the rule. */
 body.titlemenu #title, body.lobby #title, body.dlg #title, body.missionbrowser #list-caption, body.page-mods #title,
 body.cncnet #title, body.page-settings .section, body.page-settings #side-title, body.lobby #headings > .caption,
-body.netlobby #title, body.netlobby #cap-chat, body.netlobby #cap-games, body.netlobby #cap-players, body.dlg #heads > span
+body.dlg-scenario .heading, body[data-model="cncnetlobby"] #title, body.netlobby #title, body.netlobby #cap-chat, body.netlobby #cap-games, body.netlobby #cap-players, body.dlg #heads > span
 {
 	font-size: 12dp;
 	font-weight: bold;

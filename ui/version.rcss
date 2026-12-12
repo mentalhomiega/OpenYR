@@ -21,6 +21,11 @@
 	padding: 19dp 33dp 0 33dp;
 }
 
+#title
+{
+	display: none;
+}
+
 #lines
 {
 	height: 90dp;

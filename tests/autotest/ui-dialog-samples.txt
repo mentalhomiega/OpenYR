@@ -1,0 +1,41 @@
+; Opens the dialogs no menu path reaches with sample data (version, message, abort, desync, reconnect) in the modern style and checks
+; their buttons lie inside the panel, the same size and clear of the text above them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent64 -Script src-agent64/tests/autotest/ui-dialog-samples.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (inside|samesize|gap)|UISCRIPT"
+ui waitfor backdrop
+ui preview version
+ui waitfor ok 30
+ui wait 800
+ui inside ok reveal
+ui shot dlg-version
+ui click ok
+ui wait 800
+ui preview message
+ui wait 800
+ui shot dlg-message
+ui key escape
+ui wait 800
+ui preview abort
+ui waitfor abort 30
+ui wait 800
+ui inside abort reveal
+ui samesize abort cancel
+ui samesize abort restart
+ui shot dlg-abort
+ui click cancel
+ui wait 800
+ui preview desync
+ui waitfor quit 30
+ui wait 800
+ui inside quit reveal
+ui inside load reveal
+ui samesize quit load
+ui samesize quit continue
+ui shot dlg-desync
+ui click quit
+ui wait 800
+ui preview reconnect
+ui waitfor cancel 30
+ui wait 800
+ui inside cancel reveal
+ui shot dlg-reconnect
+ui quit

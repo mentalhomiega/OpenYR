@@ -13,7 +13,7 @@
 	<link type="text/template" href="dialog.rml"/>
 	<link type="text/rcss" href="scenario.rcss"/>
 </head>
-<body template="dialog" data-model="scenario">
+<body class="dlg dlg-scenario" template="dialog" data-model="scenario">
 	<p id="title">Select Map</p>
 	<div id="filters">
 		<span class="caption" id="searchlabel">Search<span class="colon">:</span></span><input type="text" id="search" maxlength="40" tip="Type part of a map's name or file name. Up and Down choose a map, Enter picks it." data-value="filter" data-event-change="queue('search', 0, ev.value)"/>
@@ -42,9 +42,9 @@
 		</div>
 	</div>
 	<div id="buttons">
-		<button id="ok" data-class-disabled="rows.size == 0" data-event-click="queue('ok')">[[TXT_OK]]</button>
-		<button id="random" data-event-click="queue('random')">Create Random Map</button>
-		<button id="cancel" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
+		<button id="ok" class="big primary" data-class-disabled="rows.size == 0" data-event-click="queue('ok')">[[TXT_OK]]</button>
+		<button id="random" class="big" data-event-click="queue('random')">Create Random Map</button>
+		<button id="cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 	</div>
 </body>
 </rml>

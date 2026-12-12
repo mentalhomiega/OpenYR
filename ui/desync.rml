@@ -13,9 +13,9 @@
 	<link type="text/template" href="dialog.rml"/>
 	<link type="text/rcss" href="desync.rcss"/>
 </head>
-<body template="dialog" data-model="desync" data-class-counting="counting">
+<body class="dlg dlg-desync" template="dialog" data-model="desync" data-class-counting="counting">
 	<p id="header">Synchronization Error</p>
-	<span id="cap-players" class="caption">Players:</span>
+	<span id="cap-players" class="caption">Players<span class="colon">:</span></span>
 
 	<div id="players" class="list"><div class="rows">
 		<div class="item" data-for="row : players">
@@ -46,8 +46,8 @@
 	<span id="countdown" data-if="counting">{{countdowntext}}</span>
 	<div id="countdown-frame" class="frame" data-if="counting"><div id="countdown-bar"></div></div>
 
-	<button id="load" class="host-only" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
-	<button id="continue" class="host-only" data-class-disabled="!continueenabled" data-event-click="queue('continue')">Continue</button>
-	<button id="quit" data-class-disabled="!quitenabled" data-event-click="queue('quit')">Quit</button>
+	<button id="load" class="host-only big primary" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
+	<button id="continue" class="host-only big" data-class-disabled="!continueenabled" data-event-click="queue('continue')">Continue</button>
+	<button id="quit" class="big" data-class-disabled="!quitenabled" data-event-click="queue('quit')">Quit</button>
 </body>
 </rml>

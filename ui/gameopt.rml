@@ -13,14 +13,15 @@
 	<link type="text/template" href="dialog.rml"/>
 	<link type="text/rcss" href="gameopt.rcss"/>
 </head>
-<body template="dialog" data-model="gameopt" data-class-solo="solo" data-class-internet="internet">
-	<button id="controls" data-event-click="queue('controls')">Game Controls</button>
-	<button id="briefing" data-if="solo" data-class-disabled="!briefingenabled" data-event-click="queue('briefing')">Restate Briefing</button>
-	<button id="load" data-if="solo || internet" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
-	<button id="save" data-if="solo || internet" data-class-disabled="!saveenabled" data-event-click="queue('save')">Save Game</button>
-	<button id="delete" data-if="solo" data-class-disabled="!deleteenabled" data-event-click="queue('delete')">Delete Game</button>
-	<button id="abort" data-event-click="queue('abort')">Abort Mission</button>
-	<button id="resume" data-event-click="queue('resume')">Resume Mission</button>
+<body class="dlg dlg-gameopt" template="dialog" data-model="gameopt" data-class-solo="solo" data-class-internet="internet" data-class-flat="!internet">
+	<p id="title">Game Options</p>
+	<button id="controls" class="big" data-event-click="queue('controls')">Game Controls</button>
+	<button id="briefing" class="big" data-if="solo" data-class-disabled="!briefingenabled" data-event-click="queue('briefing')">Restate Briefing</button>
+	<button id="load" class="big" data-if="solo || internet" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
+	<button id="save" class="big" data-if="solo || internet" data-class-disabled="!saveenabled" data-event-click="queue('save')">Save Game</button>
+	<button id="delete" class="big" data-if="solo" data-class-disabled="!deleteenabled" data-event-click="queue('delete')">Delete Game</button>
+	<button id="abort" class="big" data-event-click="queue('abort')">Abort Mission</button>
+	<button id="resume" class="big primary" data-event-click="queue('resume')">Resume Mission</button>
 
 	<div id="timing" class="group" data-if="internet">
 		<div class="rule"><span></span><label>Internet Game Controls</label><span></span></div>
