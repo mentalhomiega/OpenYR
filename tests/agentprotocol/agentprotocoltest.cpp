@@ -100,8 +100,8 @@ int main()
 	o.Credits = 5000;
 	o.PowerOutput = 200;
 	o.PowerDrain = 150;
-	o.Own.push_back({1234, "GAPILE", 'B', 40, 41, 500, 600, "Guard", false});
-	o.Own.push_back({77, "E1\"x", 'I', 10, 11, 125, 125, "Hunt", false});
+	o.Own.push_back({1234, "GAPILE", 'B', 40, 41, 500, 600, "Guard", "barracks", false, false});
+	o.Own.push_back({77, "E1\"x", 'I', 10, 11, 125, 125, "Hunt", "combat", true, false});
 	o.Enemies.push_back({9, "NAHAND", 'B', "Soviet", 60, 61, 80});
 	o.Options.push_back({"GAPOWR", "structure", 800, "power", 40, false, true});
 	TriggerState trigger;
@@ -137,7 +137,7 @@ int main()
 	JsonValue const * obs = value.Find("obs");
 	Check(value.Find("ok") != nullptr && value.Find("ok")->Boolean && value.Find("tag")->String == "abc" && obs != nullptr, "wraps the observation with ok and the tag");
 	Check(obs->Find("frame")->Number == 120 && obs->Find("credits")->Number == 5000 && obs->Find("power")->Find("drain")->Number == 150, "reports frame, credits and power");
-	Check(obs->Find("own")->Items.size() == 2 && obs->Find("own")->Items[0].Find("kind")->String == "building" && obs->Find("own")->Items[0].Find("id")->Number == 1234, "lists own objects");
+	Check(obs->Find("own")->Items.size() == 2 && obs->Find("own")->Items[0].Find("kind")->String == "building" && obs->Find("own")->Items[0].Find("id")->Number == 1234 && obs->Find("own")->Items[0].Find("role")->String == "barracks" && obs->Find("own")->Items[1].Find("can_deploy") != nullptr, "lists own objects");
 	Check(obs->Find("own")->Items[1].Find("type")->String == "E1\"x", "escapes names");
 	Check(obs->Find("enemies")->Items[0].Find("house")->String == "Soviet" && obs->Find("options")->Items[0].Find("progress")->Number == 40, "lists enemies and build options");
 	Check(obs->Find("triggers")->Find("new")->Items[0].Find("name")->String == "01000001" && obs->Find("triggers")->Find("all")->Items[0].Find("events")->Items.size() == 2, "reports triggers");

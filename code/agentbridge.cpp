@@ -258,6 +258,9 @@ TechnoClass * Player_Techno(int id)
 }
 
 
+std::string Building_Role(BuildingTypeClass const * type);
+std::string Unit_Role(TechnoTypeClass const * type);
+
 template<class T>
 void Add_Own(DynamicVectorClass<T *> & list, Observation & observation)
 {
@@ -274,6 +277,12 @@ void Add_Own(DynamicVectorClass<T *> & list, Observation & observation)
 		own.Health = object->Strength;
 		own.MaxHealth = object->Class->MaxStrength;
 		own.Mission = MissionClass::Mission_Name(object->Get_Mission());
+		if constexpr (std::is_same_v<T, BuildingClass>) {
+			own.Role = Building_Role(object->Class);
+		} else {
+			own.Role = Unit_Role(object->Class);
+		}
+		own.CanDeploy = object->Can_Deploy_Now();
 		observation.Own.push_back(std::move(own));
 	}
 }
@@ -330,6 +339,7 @@ TriggerState Describe_Trigger(TriggerTypeClass const * type, bool detail)
 {
 	TriggerState state;
 	state.Name = (char const *)type->IniName;
+	state.Given = (char const *)type->GivenName;
 	auto const found = Records.find(type);
 	if (found != Records.end()) {
 		state.Fired = found->second.Fired;
@@ -337,7 +347,6 @@ TriggerState Describe_Trigger(TriggerTypeClass const * type, bool detail)
 		state.LastFrame = found->second.Last;
 	}
 	if (detail) {
-		state.Given = (char const *)type->GivenName;
 		state.House = type->House != NULL ? type->House->Class->Name() : "";
 		state.Enabled = type->Is_Enabled();
 		for (TEventClass const * event = type->FirstEvent; event != NULL; event = event->Next) {

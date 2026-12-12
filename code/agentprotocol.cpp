@@ -627,9 +627,9 @@ void Write_Ints(JsonWriter & w, char const * name, std::vector<int> const & valu
 
 void Write_Trigger(JsonWriter & w, TriggerState const & trigger, bool detail)
 {
-	w.Begin_Object().Field("name", trigger.Name).Field("fired", trigger.Fired).Field("first", trigger.FirstFrame).Field("last", trigger.LastFrame);
+	w.Begin_Object().Field("name", trigger.Name).Field("given", trigger.Given).Field("fired", trigger.Fired).Field("first", trigger.FirstFrame).Field("last", trigger.LastFrame);
 	if (detail) {
-		w.Field("given", trigger.Given).Field("house", trigger.House).Field("persistent", trigger.Persistent).Field("enabled", trigger.Enabled);
+		w.Field("house", trigger.House).Field("persistent", trigger.Persistent).Field("enabled", trigger.Enabled);
 		Write_Ints(w, "events", trigger.Events);
 		Write_Ints(w, "actions", trigger.Actions);
 	}
@@ -660,7 +660,10 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 	w.Key("own").Begin_Array();
 	for (OwnObject const & object : o.Own) {
 		w.Begin_Object().Field("id", object.Id).Field("type", object.Type).Field("kind", Kind_Name(object.Kind));
-		w.Field("x", object.X).Field("y", object.Y).Field("hp", object.Health).Field("max_hp", object.MaxHealth).Field("mission", object.Mission);
+		w.Field("x", object.X).Field("y", object.Y).Field("hp", object.Health).Field("max_hp", object.MaxHealth).Field("mission", object.Mission).Field("role", object.Role);
+		if (object.CanDeploy) {
+			w.Field("can_deploy", true);
+		}
 		if (object.Selected) {
 			w.Field("selected", true);
 		}

@@ -175,6 +175,9 @@ struct OwnObject
 	int Health = 0;
 	int MaxHealth = 0;
 	std::string Mission;
+	// What the object is for, as BuildOption::Role says, and whether a Deploy order would take effect now.
+	std::string Role;
+	bool CanDeploy = false;
 	bool Selected = false;
 };
 

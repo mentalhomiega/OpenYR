@@ -1,0 +1,7 @@
+; Manual: plays a real match through the agent bridge from outside the game, which regress.py cannot do.
+; Run: python scripts/playtest/selftest.py --build agent62 --map SOV05UMD.MAP
+; Needs the game data in game\ and the Yuri's Revenge campaign map SOV05UMD. The Python client starts the game itself with
+; scripts/run_autotest.ps1 -AgentBridge and an empty script (this file is never played by the game).
+; Expected: "0 failure(s)". It checks the hello, the full trigger list, that observe does not advance the game, that a step
+; plays its frames, that bad commands are refused without changing the game, that reset is refused, and that two games given
+; the same actions give the same state hashes.
