@@ -1,8 +1,9 @@
 ; A save with an orphan pointer fails to load after the running game was torn down, so the game must be marked unplayable
 ; (the options menu's Resume then ends the match instead of running half-loaded state), and a good load leaves none.
-; Expects "good load succeeded, unplayable 0" then "broken load failed, unplayable 1", and no exception.
+; A third load after the failed one must clear what it left and succeed (it crashed in Clear_Scenario before the objects of a failed load were let go).
+; Expects "good load succeeded, unplayable 0", "broken load failed, unplayable 1" then "reload succeeded, unplayable 0", and no exception.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/autotest/load-orphan-unplayable.txt -Seconds 120 -Filter "AUTOTEST orphanload|Exception|FAILED"
 30 command CenterBase
 130 command QuickSave
-200 orphanload
+200 orphanload again
 300 quit

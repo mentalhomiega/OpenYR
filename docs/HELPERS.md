@@ -35,6 +35,7 @@ needs them.
 | `MapParse::Next_Int(fallback)`, `Begin_Map`, `Begin_Line`, `Report` | `mapparse.h` | Reads the next number of a `strtok` comma list, giving the fallback and an INI-check style report (map, section, key) when the line is short. Use it in place of `atoi(strtok(NULL, ","))`. |
 | `Read_Placed_Foot_Fields` | `foot.h` | Reads strength, cell, facing, mission, tag, veterancy and group of a placed unit or aircraft map line. Used by `UnitClass` and `AircraftClass::Read_INI`. |
 | `MapParse::Size_Fits`, `Index_Fits`, `Copy_Text` | `mapparse.h` | Range checks for a map's size and list indices, and a copy that always ends the text and says when it was cut. |
+| `Sale_Passenger_Cell_Index(passenger, cells)` | `saleplace.h` | The foundation cell the nth passenger of a sold Bio Reactor is set down on: its own number up to the last cell, then the list again (gamemd reads past the list there). -1 when there are no cells. |
 | `Read_File_Bytes(file, bytes)` | `data.h` | Reads a whole `FileClass` (a mix member, a search-path file or a `RawFileClass`). Returns false, with `bytes` empty, for a missing, empty or short read. |
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |
@@ -450,6 +451,7 @@ a default and returns it when the section or entry is missing.
 | `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
 | `Original_Game_Font_In_Force()`, `Original_Game_Font_Forced()`, `Read_Game_Font(image, source)` | `gamefont.h` | Whether the original game font is wanted (a mod's `[Display] OriginalGameFont=` force, else the player's option), whether a mod forces it, and the `GAME.FNT` image from the base game's archives or from the first archive that has it. |
 | `Glyph_Fallback_In_Force()`, `Glyph_Fallback_Forced()`, `Make_Glyph_Fallback(height)` | `gamefont.h` | Whether missing game font characters are drawn from a system font (a mod's `[Display] GlyphFallback=` force, else the player's option), whether a mod forces it, and the glyph cache the fonts share. |
+| `Keep_Movies_Playing_In_Background()` | `movies.h` | Whether a movie plays on while the window is out of focus: the `[AudioVisual] KeepMoviesPlaying` force, else the player's option. |
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |

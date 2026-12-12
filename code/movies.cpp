@@ -16,9 +16,13 @@
 #include "binkmovie.h"
 #include "audio/audioengine.h"
 #include "dsurface.h"
+#include "_rules.h"
+#include "goptions.h"
+#include "rules.h"
 #include "movieskip.h"
 #include "surface.h"
 #include "theme.h"
+#include "uicontrol.h"
 #include "vqa.h"
 #include "vqoption.h"
 #include "win.h"
@@ -385,6 +389,18 @@ bool Movie_Advance_Frame(VQHandle * handle, bool &finished)
 bool Movie_Is_Playing(void)
 {
 	return(CurrentVQ != NULL || Bink_Is_Playing());
+}
+
+
+/// <summary>
+/// Whether a movie goes on playing while the window is out of focus: [AudioVisual] KeepMoviesPlaying in the rules or a mod's overlay
+/// decides when it is yes or no, and the player's KeepMoviesPlaying option otherwise. Off pauses the movie, as gamemd does.
+/// </summary>
+/// <returns>bool; Does the movie play on without the window's focus?</returns>
+bool Keep_Movies_Playing_In_Background(void)
+{
+	int const force = Rule != NULL ? Rule->KeepMoviesPlayingForce : FORCE_NONE;
+	return(force == FORCE_NONE ? Options.KeepMoviesPlaying : force != 0);
 }
 
 
