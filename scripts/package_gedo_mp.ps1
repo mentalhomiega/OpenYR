@@ -66,9 +66,9 @@ RenderFrameRate=240
 # The package sits inside the Mental Omega folder, which is the game data folder: the one above it, or this folder
 # itself when the build was unpacked straight into the game folder.
 $findData = "set DATA=%~dp0..`r`nif exist `"%~dp0ra2md.mix`" set DATA=%~dp0.`r`n"
-"@echo off`r`n$($findData)start `"`" `"%~dp0Game.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=MentalOmega" |
+"@echo off`r`n$($findData)start `"`" `"%~dp0OpenYRGame.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=MentalOmega" |
     Set-Content -Encoding ascii (Join-Path $stage 'Play Mental Omega.cmd')
-"@echo off`r`n$($findData)start `"`" `"%~dp0Game.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=GedoEdition" |
+"@echo off`r`n$($findData)start `"`" `"%~dp0OpenYRGame.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=GedoEdition" |
     Set-Content -Encoding ascii (Join-Path $stage 'Play Gedo Edition.cmd')
 "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0setup_gedo_mp.ps1`" %*`r`npause" |
     Set-Content -Encoding ascii (Join-Path $stage 'Set up Mental Omega.cmd')

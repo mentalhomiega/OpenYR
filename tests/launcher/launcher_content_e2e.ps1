@@ -105,7 +105,7 @@ Check ($asked.Log -match 'The content window opens \(/CONTENT\)' -and (Test-Path
 
 # /CONTENT /NOGAME is a way in on its own: the window closes and nothing starts.
 $only = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/only.bmp") 'only'
-Check ($only.Code -eq 0 -and $only.Log -match 'The content window opens' -and $only.Log -match 'Nothing is started' -and $only.Log -notmatch 'Not starting Game.exe') '/CONTENT /NOGAME ends with the window and starts nothing'
+Check ($only.Code -eq 0 -and $only.Log -match 'The content window opens' -and $only.Log -match 'Nothing is started' -and $only.Log -notmatch 'Not starting OpenYRGame.exe') '/CONTENT /NOGAME ends with the window and starts nothing'
 
 # Install from file, without the dialog: a zip with a top folder, then one that has no mod.ini.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
