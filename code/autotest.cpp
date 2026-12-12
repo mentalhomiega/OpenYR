@@ -2837,6 +2837,28 @@ static void Weapons_Step(StepType const & step)
 }
 
 
+// weaponrange <type>: asks the type for the weapons of slots inside and outside its list, normal and elite. An index outside
+// the list must serve an empty slot; one inside serves the slot of that number.
+static void Weapon_Range_Step(StepType const & step)
+{
+	TechnoTypeClass const * type = Find_Type(step.Argument);
+	if (type == NULL) {
+		DebugString("AUTOTEST weaponrange %s: no such type\n", step.Argument.c_str());
+		return;
+	}
+	int const indexes[] = {-1000000, -1, 0, TechnoTypeClass::WEAPON_SLOT_COUNT - 1, TechnoTypeClass::WEAPON_SLOT_COUNT, 1000000};
+	for (int const index : indexes) {
+		for (int elite = 0; elite < 2; elite++) {
+			WeaponDataStruct const * data = elite ? type->Get_Elite_Weapon(index) : type->Get_Weapon(index);
+			WeaponDataStruct const * list = elite ? type->EliteWeapons : type->Weapons;
+			bool const inside = data >= list && data < list + TechnoTypeClass::WEAPON_SLOT_COUNT;
+			DebugString("AUTOTEST   weaponrange %s %s index %d: slot %s, weapon %s\n", type->Name(), elite ? "elite" : "normal", index,
+				inside ? std::to_string((int)(data - list)).c_str() : "outside the list", data->Weapon != NULL ? data->Weapon->Name() : "none");
+		}
+	}
+}
+
+
 static void Weapon_Info_Line(char const * owner, char const * slot, WeaponTypeClass const * weapon, std::vector<ArmorType> const & armors)
 {
 	if (weapon == NULL) {
@@ -10512,6 +10534,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"weapons", Weapons_Step},
 		{"weaponkeys", Weapon_Keys_Step},
 		{"weaponinfo", Weapon_Info_Step},
+		{"weaponrange", Weapon_Range_Step},
 		{"airborne", Airborne_Step},
 		{"rocket", Rocket_Step},
 		{"typedump", Type_Dump_Step},

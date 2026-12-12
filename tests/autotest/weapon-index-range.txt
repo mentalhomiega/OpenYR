@@ -1,0 +1,7 @@
+; TechnoTypeClass::Get_Weapon and Get_Elite_Weapon index a fixed list of WEAPON_SLOT_COUNT slots (gamemd adds the index to the list's start without a check).
+; A caller reads ->Weapon of the answer, so an index below 0 or at WEAPON_SLOT_COUNT and above must serve an empty slot (no weapon) rather than memory outside the list.
+; Expected: HTNK (the Rhino Tank) serves its own slots for 0 and 126 (normal slot 0 is 120mm, elite slot 0 is 120mmE, an empty elite slot serves the normal one, so elite 126 reads "outside the list" of elite slots with no weapon),
+; and the indexes -1000000, -1, 127 and 1000000 serve "outside the list" with weapon none, normal and elite. Before the check the out of range indexes read other memory (the run crashed).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent70 -Script src-agent70/tests/autotest/weapon-index-range.txt -Uncapped -Seconds 60 -Filter "weaponrange|Exception"
+5 weaponrange HTNK
+20 quit
