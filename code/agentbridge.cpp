@@ -544,6 +544,28 @@ std::string Do_Action(Action const & action)
 		return(result == "ok" ? result : "refused: " + result);
 	}
 
+	if (action.Type == "select" && action.Ids.empty()) {
+		// The click a player makes on a marked object that is not theirs (a mission that asks the player to pick one of two task forces tags such an object):
+		// the object of the type nearest the cell, of any house, is selected, which springs a trigger tagged to it as a click does.
+		TechnoTypeClass const * type = AutoTest_Find_Type(action.Name);
+		if (type == NULL) return("refused: no such type");
+		TechnoClass * best = NULL;
+		int best_distance = 0;
+		for (int index = 0; index < Technos.Count(); index++) {
+			TechnoClass * techno = Technos[index];
+			if (techno->TClass != type || techno->IsInLimbo || !techno->IsActive) continue;
+			Cell const at = techno->Get_Cell();
+			int const distance = action.HasCell ? std::abs(at.X - action.X) + std::abs(at.Y - action.Y) : 0;
+			if (best == NULL || distance < best_distance) {
+				best = techno;
+				best_distance = distance;
+			}
+		}
+		if (best == NULL) return("refused: no such object");
+		Unselect_All();
+		return(best->Select() ? "ok 1" : "refused: it cannot be selected");
+	}
+
 	std::vector<TechnoClass *> subjects;
 	for (int const id : action.Ids) {
 		if (TechnoClass * techno = Player_Techno(id)) {
@@ -599,6 +621,10 @@ std::string Do_Action(Action const & action)
 		} else if (action.Type == "stop") {
 			ok = techno->Can_Player_Move() || techno->Can_Player_Fire();
 			if (ok) OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::IDLE, TargetClass(techno)));
+		} else if (action.Type == "harvest") {
+			// What a player does to an idle harvester: send it to work. Only a harvester takes the order.
+			ok = techno->RTTI == RTTI_UNIT && static_cast<UnitClass *>(techno)->Class->IsToHarvest;
+			if (ok) techno->Player_Assign_Mission(MISSION_HARVEST);
 		} else if (action.Type == "scatter") {
 			ok = techno->Is_Foot();
 			if (ok) OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SCATTER, TargetClass(techno)));

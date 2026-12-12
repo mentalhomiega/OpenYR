@@ -65,6 +65,8 @@ Orders go through the paths a player's input takes: production, placement, sell,
 | `guard` | `ids` | Guard where they stand. |
 | `stop` | `ids` | Stop and go idle. |
 | `scatter` | `ids` | Scatter. |
+| `select` by type | `name`, optional `x`, `y` | With no `ids`: select the object of that type nearest the cell, of any house, as a click on a marked object does. Missions that ask the player to pick one of two task forces tag such an object. |
+| `harvest` | `ids` | Send each harvester to work (the Harvest mission). Refused for anything that is not a harvester. |
 | `select` | `ids` | Select exactly these objects. Orders carry their own ids, so selecting is only for the view. |
 | `capture` | `ids`, `target` | Send each infantryman that can capture buildings (an engineer) to capture the building. |
 | `interact` | `ids`, `target` | The click a player makes on the target: enter or board it, capture it, or attack it, whichever the game offers that object. Refused when the game offers nothing. |
@@ -98,7 +100,7 @@ Both are for tests. They exist so that a run can walk a mission's trigger chain 
 
 The `coverage` command turns on any of three things, and each is off unless asked for:
 
-- `invulnerable`: the player's objects take no damage from unforced hits. A forced hit, such as a mission script's own kill, still lands.
+- `invulnerable`: the player's objects take no damage from unforced hits, including hits that would deal no damage (the game lifts those to one point), and are not crushed by vehicles. A forced hit that an enemy object deals, such as a drone's or hunter-seeker's strike, is stopped too. A forced hit with no enemy source, such as a mission script's own kill, still lands.
 - `credits`: the player's money is topped up to that amount every second.
 - `reveal`: the whole map is revealed, again every 30 seconds.
 

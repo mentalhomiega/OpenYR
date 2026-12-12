@@ -93,6 +93,10 @@ int main()
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"produce\"}]}", "name"), "produce needs a name");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"sell\",\"ids\":[]}]}", "ids"), "sell needs ids");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"attack\",\"ids\":[1]}]}", "target"), "attack needs a target");
+	Check(Parse_Command("{\"cmd\":\"step\",\"actions\":[{\"type\":\"harvest\",\"ids\":[4]},{\"type\":\"select\",\"name\":\"MDUMMY1\",\"x\":3,\"y\":4}]}", command, error)
+		&& command.Actions.size() == 2 && command.Actions[0].Type == "harvest" && command.Actions[1].Ids.empty() && command.Actions[1].Name == "MDUMMY1", "reads harvest and select by type");
+	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"select\"}]}", "ids"), "select needs ids or a type name");
+	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"harvest\",\"ids\":[]}]}", "ids"), "harvest needs ids");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"interact\",\"ids\":[1]}]}", "target"), "interact needs a target");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":3}", "array"), "actions must be an array");
 	Check(Refused("{\"cmd\":\"dance\"}", "unknown cmd"), "refuses an unknown command");
