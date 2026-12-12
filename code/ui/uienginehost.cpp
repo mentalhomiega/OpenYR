@@ -42,6 +42,7 @@
 #include "ui/hud/uihud.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/uishell.h"
+#include "ui/uimodtheme.h"
 #include "ui/uitheme.h"
 #include "video.h"
 #include "voc.h"
@@ -157,7 +158,25 @@ class UIEngineHostClass : public UIShellHostClass
 
 		virtual void Play_Click(void) override
 		{
+			UIModTheme const * theme = UI_Mod_Theme();
+			if (theme != nullptr && !theme->ClickSound.empty() && Options.SoundVolume > 0.0) {
+				AudioEngine.Open_Stream(theme->ClickSound.c_str(), AUDIO_GROUP_SFX, 0.8f, false);
+				return;
+			}
 			Sound_Effect(Rule->GenericClick);
+		}
+
+		virtual void Play_Hover(void) override
+		{
+			UIModTheme const * theme = UI_Mod_Theme();
+			if (theme != nullptr && !theme->HoverSound.empty() && Options.SoundVolume > 0.0) {
+				AudioEngine.Open_Stream(theme->HoverSound.c_str(), AUDIO_GROUP_SFX, 0.5f, false);
+			}
+		}
+
+		virtual UIModTheme const * Mod_Theme(void) const override
+		{
+			return(UI_Mod_Theme());
 		}
 
 		virtual bool Animate_Screens(void) const override

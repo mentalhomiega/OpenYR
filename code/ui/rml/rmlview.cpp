@@ -107,6 +107,7 @@ bool UIRmlViewClass::Prepare(Rml::Context & context)
 	Doc->AddEventListener(Rml::EventId::Textinput, this, true);
 	Doc->AddEventListener(Rml::EventId::Mousedown, this);
 	Doc->AddEventListener(Rml::EventId::Mousemove, this, true);
+	Doc->AddEventListener(Rml::EventId::Mouseover, this, true);
 	Doc->AddEventListener(Rml::EventId::Focus, this, true);
 	Loaded();
 	Apply_Tabs();
@@ -1046,6 +1047,14 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 {
 	if (event.GetId() == Rml::EventId::Focus) {
 		Describe_Setting(Doc, event.GetTargetElement());
+	}
+
+	if (event.GetId() == Rml::EventId::Mouseover) {
+		Rml::Element const * target = event.GetTargetElement();
+		if (Shell != nullptr && target != nullptr && target->GetTagName() == "button" && !Is_Disabled(target)) {
+			Shell->Play_Hover();
+		}
+		return;
 	}
 
 	if (event.GetId() == Rml::EventId::Mousemove) {

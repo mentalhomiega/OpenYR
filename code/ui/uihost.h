@@ -10,6 +10,7 @@
 #pragma once
 
 #include "ui/uiinput.h"
+#include "ui/uimodtheme.h"
 #include "ui/uitheme.h"
 #include "win.h"
 
@@ -72,6 +73,12 @@ class UIShellHostClass
 		virtual UIMenuTintType Menu_Tint(void) const { return(UI_TINT_ALLIED); }
 		virtual int Menu_Tint_Count(void) const { return(UI_TINT_BUILTIN_COUNT); }
 		virtual UIMenuTint const & Menu_Tint_Info(UIMenuTintType tint) const { return(UI_Theme_Builtin_Tint(tint)); }
+
+		// The menu theme of the mod in force, or null for none.
+		virtual UIModTheme const * Mod_Theme(void) const { return(nullptr); }
+
+		// Plays the theme's hover sound when it has one.
+		virtual void Play_Hover(void) {}
 
 		// Is the menu battle drawn behind the menus, in place of the title art?
 		virtual bool Live_Background(void) const { return(false); }

@@ -881,6 +881,65 @@ static void Apply_Tint(Rml::ElementDocument & document, UIMenuTint const & tint,
 }
 
 
+// Loads the theme's font once, under the family name modtheme, which the theme's style sheet gives the menus.
+static void Load_Mod_Theme_Font(UIModTheme const * theme)
+{
+	static std::string loaded;
+	if (theme == nullptr || theme->Font.empty() || loaded == theme->Folder + theme->Font) {
+		return;
+	}
+	loaded = theme->Folder + theme->Font;
+	if (!Rml::LoadFontFace(theme->Folder + theme->Font, "modtheme", Rml::Style::FontStyle::Normal, Rml::Style::FontWeight::Auto, false)) {
+		Rml::Log::Message(Rml::Log::LT_WARNING, "[MenuTheme] The font %s could not be loaded, so the menus keep their own.", theme->Font.c_str());
+	}
+}
+
+
+/// <summary>
+/// Layers a mod's menu theme over a document: its colour variables, its style sheet of art, and the mod-theme class that
+/// selects that sheet. A null theme takes the layer off. The document remembers what it shows, so a pass that changes nothing
+/// costs one comparison.
+/// </summary>
+static void Apply_Mod_Theme(Rml::ElementDocument & document, UIModTheme const * theme, int tint)
+{
+	std::string const key = (theme == nullptr) ? std::string() : theme->Folder + "|" + theme->Name + "|" + std::to_string(tint);
+	if (document.GetAttribute<Rml::String>("data-modtheme", "") == key) {
+		return;
+	}
+
+	Rml::String const previous = document.GetAttribute<Rml::String>("data-modtokens", "");
+	for (std::size_t from = 0; from < previous.size();) {
+		std::size_t const end = previous.find(',', from);
+		document.RemoveProperty(previous.substr(from, end == std::string::npos ? std::string::npos : end - from));
+		from = (end == std::string::npos) ? previous.size() : end + 1;
+	}
+	document.SetAttribute("data-modtokens", Rml::String());
+	document.SetAttribute("data-modtheme", key);
+	document.SetClass("mod-theme", theme != nullptr);
+	if (theme == nullptr) {
+		return;
+	}
+
+	Rml::String names;
+	for (auto const & token : UI_Mod_Theme_Tokens(*theme)) {
+		document.SetProperty(token.first, token.second);
+		names += (names.empty() ? "" : ",") + token.first;
+	}
+	document.SetAttribute("data-modtokens", names);
+
+	if (document.GetAttribute<Rml::String>("data-modstyle", "") != theme->Folder + theme->Name) {
+		std::string const css = UI_Mod_Theme_Style(*theme);
+		if (!css.empty() && document.GetStyleSheetContainer() != nullptr) {
+			Rml::SharedPtr<Rml::StyleSheetContainer> const sheet = Rml::Factory::InstanceStyleSheetString(css);
+			if (sheet != nullptr) {
+				document.SetStyleSheetContainer(document.GetStyleSheetContainer()->CombineStyleSheetContainer(*sheet));
+			}
+		}
+		document.SetAttribute("data-modstyle", theme->Folder + theme->Name);
+	}
+}
+
+
 /// <summary>
 /// Advances the interface by one pass. A call made while the toolkit is already running is
 /// ignored rather than nested, so it is safe from anywhere.
@@ -899,6 +958,8 @@ void UIShellClass::Tick(void)
 		int const tint_count = Host.Menu_Tint_Count();
 		bool const live = Host.Live_Background();
 		bool const no_title_art = Host.Title_Art_Missing();
+		UIModTheme const * const mod_theme = Host.Mod_Theme();
+		Load_Mod_Theme_Font(mod_theme);
 		for (int index = 0; index < Context->GetNumDocuments(); index++) {
 			Rml::ElementDocument * document = Context->GetDocument(index);
 			document->SetClass("ingame", ingame);
@@ -914,6 +975,7 @@ void UIShellClass::Tick(void)
 			if (tint >= 0 && tint < tint_count) {
 				Apply_Tint(*document, Host.Menu_Tint_Info(tint), true);
 			}
+			Apply_Mod_Theme(*document, mod_theme, tint);
 		}
 
 		UIReentryGuardClass ticking(InTick);
@@ -1479,6 +1541,12 @@ void UIShellClass::Hide_Modeless(UIViewClass & view)
 void UIShellClass::Play_Click(void)
 {
 	Host.Play_Click();
+}
+
+
+void UIShellClass::Play_Hover(void)
+{
+	Host.Play_Hover();
 }
 
 

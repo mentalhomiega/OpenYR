@@ -68,6 +68,7 @@ class UIShellClass
 
 		UIClockClass & Clock(void);
 		void Play_Click(void);
+		void Play_Hover(void);
 
 		void On_Video_Change(void);
 		// Around a renderer restart after a lost graphics device: the first frees every renderer resource the
