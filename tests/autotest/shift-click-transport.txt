@@ -1,0 +1,43 @@
+; Shift-click on an own transport adds it to the selection, as gamemd's MouseOverObject does for every own object: Infantry, Unit,
+; Aircraft and Building all return ToggleSelect straight after the base class does, before any enter or load order is looked at.
+; An empty IFV (FV) stands at 62,60 and an Amphibious Transport (SAPC) at 62,63. The soldier E1 and the tank MTNK stand west of them.
+; Case 1: E1 selected, Shift held, click the IFV. Expected: selected 2: E1 FV, and no Enter order, so E1 stays in Guard.
+; Case 2: MTNK selected, Shift held, click the IFV. Expected: selected 2: MTNK FV.
+; Case 3: E1 selected, Shift held, click the Amphibious Transport. Expected: selected 2: E1 SAPC, E1 in Guard.
+; Case 4: Shift-click the IFV again while E1 and it are selected. Expected: it leaves the selection, selected 1: E1.
+; Case 5: E1 selected, no Shift, click the IFV. Expected: E1 is ordered aboard, mission Enter.
+; Run: scripts/run_autotest.ps1 -Build agent68 -Script src-agent68/tests/autotest/shift-click-transport.txt -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   (selected|where (E1|FV|SAPC|MTNK))|Exception"
+10 view 60 60
+15 reveal
+20 grantunit E1 58 60
+22 grantunit MTNK 58 62
+24 grantunit FV 62 60
+26 grantunit SAPC 62 63
+40 select E1
+42 hold 16
+44 windowcell click 62 60
+46 release 16
+50 selected
+52 where E1
+60 select MTNK
+62 hold 16
+64 windowcell click 62 60
+66 release 16
+70 selected
+80 select E1
+82 hold 16
+84 windowcell click 62 63
+86 release 16
+90 selected
+92 where E1
+100 select E1
+101 selectadd FV
+102 hold 16
+104 windowcell click 62 60
+106 release 16
+110 selected
+120 select E1
+122 windowcell click 62 60
+140 selected
+150 where E1
+200 quit
