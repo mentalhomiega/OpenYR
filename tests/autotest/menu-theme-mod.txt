@@ -15,4 +15,7 @@ ui press Options
 ui wait 1500
 ui shot theme-options
 ui audit options
+ui hover Options
+ui wait 300
+; The quit that follows shuts the shell down with the hover listener installed; an exception report here fails the run.
 ui quit
