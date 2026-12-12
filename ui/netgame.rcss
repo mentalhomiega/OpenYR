@@ -423,3 +423,14 @@
 
 .guest #cancel, .guest #leave { left: 418dp; top: 352dp; width: 88dp; }
 #accept { left: 525dp; top: 352dp; width: 88dp; }
+
+/* The tip line. The classic style places it under the start note; the modern theme lays it out as flow in the map column. */
+#lobbytip
+{
+	left: 58dp;
+	top: 364dp;
+	width: 400dp;
+	height: 18dp;
+	line-height: 18dp;
+	font-size: 11dp;
+}

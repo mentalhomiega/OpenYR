@@ -1,0 +1,26 @@
+; The tip line with a mod's game options: the ToolTip text of each declared option of the lobby modes test mod shows under the
+; pointer and under the keyboard focus, a drop-down's too, and the game mode box shows the line that says how many options the
+; mode sets. The test mod's options carry "Refineries cannot be built.", "A player with no buildings loses." and "The highest
+; tech level anyone can build at.".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-tipbar-mod.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods src-agent75/tests/autotest/lobby-modes -Filter "AUTOTEST|UISCRIPT   box|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui text #lobbytip
+ui box lobbytip
+ui hover lobby-optionchk-short
+ui text #lobbytip
+ui hover lobby-optioncmb-tech
+ui text #lobbytip
+ui hover lobby-mode
+ui text #lobbytip
+ui focus lobby-optionchk-no-refinery
+ui text #lobbytip
+ui hover headings
+ui text #lobbytip
+ui box lobbytip
+ui quit

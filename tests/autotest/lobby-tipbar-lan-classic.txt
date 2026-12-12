@@ -1,0 +1,32 @@
+; The tip line of the LAN room in the classic menu style: a switch, a slider row and the map button explain themselves under the pointer
+; and under the keyboard focus, and the line is empty over a control with no text. The log should show the text of each control and
+; an empty line after the chat box.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-tipbar-lan-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|UISCRIPT   box|Exception"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 1500
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui text #lobbytip
+ui box lobbytip
+ui hover switch-crates
+ui text #lobbytip
+ui hover row-credits
+ui text #lobbytip
+ui hover pick
+ui text #lobbytip
+ui hover color-pick
+ui text #lobbytip
+ui hover chat
+ui text #lobbytip
+ui box lobbytip
+ui focus pick
+ui text #lobbytip
+ui click cancel
+ui wait 800
+ui quit
