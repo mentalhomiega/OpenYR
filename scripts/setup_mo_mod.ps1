@@ -11,6 +11,9 @@
 #   the client's mission list, INI\BattleClient.ini, which the mission browser finds in the mod folder without a mod.ini key
 # The mod's uimd.ini hides the Single Player and Skirmish buttons, which suits the launcher the mod is played through, so mod.ini
 # sets FollowMenuButtons=no to keep them. Remove that line to follow the mod's menu.
+#   the client's look for our menus (docs/UI_CONSISTENCY.md, the manual's mod.ini page): its colours file, Resources\DTACnCNetClient.ini,
+#   and a few pictures and a sound, copied flat under the names mt-*.png and mt-*.wav, with a [MenuTheme] section in mod.ini. A missing
+#   file is left out and its key with it, so that menu part keeps the default look. The art stays in the player's own data folder.
 # It never copies a DLL, an EXE, a save or any client file but the lobby files above. The base game's archives (ra2md.mix, langmd.mix and so on)
 # stay in the data directory; the mod needs its own copy of the game, as Mental Omega does.
 #
@@ -87,6 +90,29 @@ foreach ($relative in $lobby) {
 	if ($relative -eq 'INI\MentalOmegaMaps.ini') { $lobbyFound = $true }
 }
 
+# The client's look. Each entry is the file in the install and the name it takes in the mod folder.
+$themeFiles = [ordered]@{
+	'Resources\gamelobbybg.png' = 'mt-background.png'
+	'Resources\MainMenu\mainmenubg.png' = 'mt-menu.png'
+	'Resources\110pxbtn.png' = 'mt-button.png'
+	'Resources\110pxbtn_c.png' = 'mt-button-hover.png'
+	'Resources\button.wav' = 'mt-click.wav'
+}
+$themeHave = @{}
+foreach ($relative in $themeFiles.Keys) {
+	$file = Join-Path $sourceFull $relative
+	if (Test-Path -LiteralPath $file -PathType Leaf) {
+		Install-File (Get-Item -LiteralPath $file) (Join-Path $destFull $themeFiles[$relative])
+		$themeHave[$themeFiles[$relative]] = $true
+	}
+}
+$themeClient = Join-Path $sourceFull 'Resources\DTACnCNetClient.ini'
+$themeClientFound = Test-Path -LiteralPath $themeClient -PathType Leaf
+if ($themeClientFound) {
+	New-Item -ItemType Directory -Force -Path (Join-Path $destFull 'Resources') | Out-Null
+	Install-File (Get-Item -LiteralPath $themeClient) (Join-Path $destFull 'Resources\DTACnCNetClient.ini')
+}
+
 # The modes the client also offers for maps its list does not name.
 $customModes = ''
 $definitions = Join-Path $sourceFull 'Resources\ClientDefinitions.ini'
@@ -137,6 +163,15 @@ Maps=INI\MentalOmegaMaps.ini
 Options=Resources\GameOptions.ini
 CustomMapModes=$customModes
 "@
+}
+# The accent is the purple of the mod's logo; the client's INI has no accent. Its DisabledButtonColor is red, which reads as an error on a
+# disabled control, so Disabled= takes the grey of its LockedGameColor instead.
+if ($themeHave.Count -gt 0 -or $themeClientFound) {
+	$manifest += "`r`n`r`n[MenuTheme]`r`nName=Mental Omega`r`nAccent=#b232dc`r`nDisabled=138,118,118"
+	if ($themeClientFound) { $manifest += "`r`nClientIni=Resources\DTACnCNetClient.ini" }
+	foreach ($pair in @(@('Background', 'mt-background.png'), @('MenuArt', 'mt-menu.png'), @('ButtonArt', 'mt-button.png'), @('ButtonHoverArt', 'mt-button-hover.png'), @('ClickSound', 'mt-click.wav'))) {
+		if ($themeHave.ContainsKey($pair[1])) { $manifest += "`r`n$($pair[0])=$($pair[1])" }
+	}
 }
 Set-Content -LiteralPath (Join-Path $destFull 'mod.ini') -Value $manifest -Encoding ascii
 
