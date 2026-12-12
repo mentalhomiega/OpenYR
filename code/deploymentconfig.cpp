@@ -15,6 +15,8 @@
 #include "ini.h"
 #include "rawfile.h"
 
+#include <algorithm>
+
 static char const * const ConfigName = "OPENTS.INI";
 
 /*
@@ -72,6 +74,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	FollowMenuButtons = ini.Get_Bool("Menu", "FollowMenuButtons", FollowMenuButtons);
 	if (ini.Is_Present("Display", "OriginalGameFont")) {
 		OriginalGameFont = ini.Get_Bool("Display", "OriginalGameFont", true);
+	}
+	if (ini.Is_Present("Display", "SidebarOpacity")) {
+		SidebarOpacity = std::clamp(ini.Get_Int("Display", "SidebarOpacity", 0), 0, 100);
 	}
 	if (ini.Is_Present("Display", "GlyphFallback")) {
 		GlyphFallback = ini.Get_Bool("Display", "GlyphFallback", true);

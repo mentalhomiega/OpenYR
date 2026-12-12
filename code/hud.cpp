@@ -13,12 +13,14 @@
 #include "hudlayout.h"
 #include "hudmod.h"
 
+#include "_deploymentconfig.h"
 #include "_map.h"
 #include "_mixfile.h"
 #include "_rect.h"
 #include "_surface.h"
 #include "bsurface.h"
 #include "csf.h"
+#include "deploymentconfig.h"
 #include "dsurface.h"
 #include "emissive.h"
 #include "emissive_surface.h"
@@ -623,6 +625,18 @@ RGBClass Hud_Fill_Color(void)
 }
 
 
+bool Sidebar_Opacity_Forced(void)
+{
+	return(DeploymentConfig.SidebarOpacity.has_value());
+}
+
+
+int Sidebar_Opacity_In_Force(void)
+{
+	return(std::clamp(DeploymentConfig.SidebarOpacity.value_or(Options.SidebarOpacity), 0, 100));
+}
+
+
 RGBClass Hud_Well_Color(void)
 {
 	return(Hud_Mod_Color(HUD_COLOR_WELL).value_or(RGBClass(8, 9, 11)));
@@ -1126,7 +1140,7 @@ void Panel_Span(unsigned short const * in, unsigned short * out, int count, HudP
 
 /// <summary>
 /// Copies a part of the sidebar surface onto the frame for the modern build panel.
-/// The panel's fill and well pixels are blended over the map beneath them at Options.SidebarOpacity
+/// The panel's fill and well pixels are blended over the map beneath them at the Sidebar opacity in force
 /// percent. Where the frame holds the video map layer key instead of the map, they become the layer's tint keys,
 /// which the presenter blends over the map layer. Every other pixel is copied as drawn, including all of the radar
 /// and the buttons.
@@ -1139,7 +1153,7 @@ void Panel_Span(unsigned short const * in, unsigned short * out, int count, HudP
 /// <param name="source_rect">The part of the sidebar surface to copy, the same size as dest.</param>
 void Blit_Hud_Panel(Surface & surface, Rect const & dest, Surface const & source, Rect const & source_rect)
 {
-	int const opacity = std::clamp(Options.SidebarOpacity, 0, 100);
+	int const opacity = std::clamp(Sidebar_Opacity_In_Force(), 0, 100);
 	bool const fits = dest.Width == source_rect.Width && dest.Height == source_rect.Height
 		&& Rect_Holds(surface.Get_Rect(), dest) && Rect_Holds(source.Get_Rect(), source_rect);
 	if (opacity >= 100 || !fits || surface.Bytes_Per_Pixel() != 2 || source.Bytes_Per_Pixel() != 2) {

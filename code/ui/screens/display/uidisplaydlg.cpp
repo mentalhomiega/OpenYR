@@ -576,7 +576,8 @@ void UI_Display_State(UIDisplayState & state)
 	state.ScreenShake = Options.ScreenShake;
 	state.ScriptedCameraZoom = Options.ScriptedCameraZoom;
 	state.ReduceMotion = Options.ReduceMotion;
-	state.SidebarOpacity = Options.SidebarOpacity;
+	state.SidebarOpacityForced = Sidebar_Opacity_Forced();
+	state.SidebarOpacity = state.SidebarOpacityForced ? Sidebar_Opacity_In_Force() : Options.SidebarOpacity;
 
 	// The rows the current screen fits, from one up. The page starts on the saved count, or on the most
 	// the frame allows when the saved count is more.

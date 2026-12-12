@@ -284,7 +284,7 @@ struct Old_Gpu
 	bool GlyphFallback = true;
 	bool HudFramework = false;
 	int SidebarRows = 4;
-	int SidebarOpacity = 80;
+	int SidebarOpacity = 40;
 	bool ShowFPS = false;
 	bool ShowFrameGraph = false;
 	bool ClassicGameSpeeds = false;
@@ -332,7 +332,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
-	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 80), 0, 100);
+	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 40), 0, 100);
 	old.ShowFPS = ini.Get_Bool("Video", "ShowFPS", old.ShowFPS);
 	old.ShowFrameGraph = ini.Get_Bool("Video", "ShowFrameGraph", old.ShowFrameGraph);
 	old.ClassicGameSpeeds = ini.Get_Bool("Options", "ClassicGameSpeeds", old.ClassicGameSpeeds);

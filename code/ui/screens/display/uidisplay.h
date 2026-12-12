@@ -154,6 +154,8 @@ struct UIDisplayState
 	int RowCount = 0;
 	// How solid the modern build panel's background is, in percent, from the SidebarOpacity setting.
 	int SidebarOpacity = 0;
+	// Whether a mod forces the Sidebar opacity, so that the slider shows the mod's value and does nothing.
+	bool SidebarOpacityForced = false;
 	// The screen the page starts on, used for the preview when no resolution is picked.
 	int ScreenWidth = 0;
 	int ScreenHeight = 0;

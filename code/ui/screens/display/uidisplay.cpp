@@ -197,7 +197,9 @@ void UIDisplayPresenterClass::Reset_Page(void)
 		State.StretchMovies = false;
 		State.Brightness = 100;
 		State.Gamma = 100;
-		State.SidebarOpacity = HUD_DEFAULT_OPACITY;
+		if (!State.SidebarOpacityForced) {
+			State.SidebarOpacity = HUD_DEFAULT_OPACITY;
+		}
 
 		int const row = Index_Of(State.RowCounts, HUD_DEFAULT_ROWS, ShownRowIndex);
 		if (Index_In_Range(row, State.RowCounts.size())) {
@@ -518,7 +520,9 @@ void UIDisplayPresenterClass::Execute_Intent(UIIntent const & intent)
 		}
 
 	} else if (intent.Name == "sidebaropacity") {
-		State.SidebarOpacity = std::clamp(intent.Value, 0, 100);
+		if (!State.SidebarOpacityForced) {
+			State.SidebarOpacity = std::clamp(intent.Value, 0, 100);
+		}
 
 	} else if (intent.Name == "ok") {
 		Apply_Settings();
@@ -768,6 +772,7 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("rowcounts", &state.RowCounts)
 				&& model.Bind("rowcount", &state.RowCount)
 				&& model.Bind("sidebaropacity", &state.SidebarOpacity)
+				&& model.Bind("sidebaropacityforced", &state.SidebarOpacityForced)
 				&& UI_Rml_Setting_Preview_Bind(model, "preview", state.Preview));
 		}
 

@@ -1385,7 +1385,7 @@ void SidebarClass::Draw_Build_Area(void)
 /// Does the modern build panel block the map at this screen point?
 /// The panel is drawn from pieces (Blit_Hud_Panel): the radar, buttons and options are solid, the
 /// readouts, power bar, tabs, scroll arrows and shown cameos are drawn over it, and the rest is background
-/// that lets the map show at Options.SidebarOpacity. Only a point on a piece, on the frame, or anywhere
+/// that lets the map show at the Sidebar opacity in force. Only a point on a piece, on the frame, or anywhere
 /// when the panel is fully opaque blocks the map; the empty cameo slots and the gaps pass clicks to it.
 /// </summary>
 /// <param name="screen_point">The point in screen pixels.</param>
@@ -1396,7 +1396,7 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 	if (!layout.Panel.Is_Point_Within(screen_point)) {
 		return(false);
 	}
-	if (Options.SidebarOpacity >= 100) {
+	if (Sidebar_Opacity_In_Force() >= 100) {
 		return(true);
 	}
 
@@ -1435,7 +1435,7 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 
 /// <summary>
 /// Copies the build panel onto the frame at its place on the right, over the map, for the modern
-/// interface. The panel's background lets the map show through at Options.SidebarOpacity.
+/// interface. The panel's background lets the map show through at the Sidebar opacity in force.
 /// </summary>
 void SidebarClass::Draw_Panels(Surface & surface)
 {

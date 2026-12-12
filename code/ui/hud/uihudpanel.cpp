@@ -227,7 +227,7 @@ class UIHudPanelClass : public UIHudElementClass
 		virtual bool Update(UIHudFrameType const & frame, HudLayoutClass & layout) override
 		{
 			HudLayout const panel = Hud_Layout();
-			UIHudPanelPlace place = {layout.Box(HUD_BUILD_PANEL), panel.Panel, {}, frame, Map.ActiveTab, Hud_Side_Pixel(), Options.SidebarOpacity};
+			UIHudPanelPlace place = {layout.Box(HUD_BUILD_PANEL), panel.Panel, {}, frame, Map.ActiveTab, Hud_Side_Pixel(), Sidebar_Opacity_In_Force()};
 			unsigned const moved = layout.Moved_Parts();
 			std::span<HudElementId const> const parts = Hud_Panel_Parts();
 			for (size_t index = 0; index < parts.size(); index++) {
@@ -525,7 +525,7 @@ class UIHudPanelClass : public UIHudElementClass
 			RGBClass border;
 			RGBClass shade;
 			Hud_Frame_Colors(border, shade);
-			int const alpha = std::clamp(Options.SidebarOpacity, 0, 100) * 255 / 100;
+			int const alpha = std::clamp(Sidebar_Opacity_In_Force(), 0, 100) * 255 / 100;
 			float const readout_unit = unit_of(Part_Of(panel, panel.Readouts));
 
 			std::vector<UIHudBox> wells = {box(panel.Credits), box(panel.PowerReadout)};
@@ -603,7 +603,7 @@ class UIHudPanelClass : public UIHudElementClass
 				return(false);
 			}
 			SidebarClass::StripClass const & strip = Map.Column[Map.ActiveTab];
-			ArtPanel = Hud_Art_Panel(ArtSet, panel, std::clamp(Options.SidebarOpacity, 0, 100), std::max(0, strip.BuildableCount - strip.TopIndex));
+			ArtPanel = Hud_Art_Panel(ArtSet, panel, std::clamp(Sidebar_Opacity_In_Force(), 0, 100), std::max(0, strip.BuildableCount - strip.TopIndex));
 			element->Set_Stretched(true);
 			element->Set_Image(ArtPanel.Image.Width, ArtPanel.Image.Height, ArtPanel.Image.Rgba);
 			Hud_Art_Set_Shown(true);

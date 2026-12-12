@@ -87,7 +87,7 @@ enum HudEnums {
 	HUD_TIP_PADDING=3,
 	HUD_BUTTON_SIZE=28,
 	HUD_BUTTON_GAP=4,
-	HUD_DEFAULT_OPACITY=80,	// The Sidebar opacity setting's default: the percent of the panel background that stays solid.
+	HUD_DEFAULT_OPACITY=40,	// The Sidebar opacity setting's default: the percent of the panel background that stays solid.
 	HUD_ICON_RADIUS=4,		// The corner radius of the icons in the ui folder.
 	HUD_TIMER_LINE_HEIGHT=16,	// The height of a line of the superweapon and mission timers, before any scale.
 	HUD_MESSAGE_LINES=6,		// The most lines the message list shows, with the chat line being typed.
@@ -216,6 +216,11 @@ int Hud_Active_Pixel(void);		// The side colour lightened, to mark the chosen ic
 void Hud_Frame_Colors(RGBClass & border, RGBClass & shade);
 RGBClass Hud_Active_Color(void);
 RGBClass Hud_Fill_Color(void);
+
+// The percent of the panels' background that stays solid, from 0 to 100: a mod's [Display] SidebarOpacity= when it forces one, else the
+// player's Sidebar opacity setting. Whether a mod forces the value, so that the setting does nothing.
+int Sidebar_Opacity_In_Force(void);
+bool Sidebar_Opacity_Forced(void);
 RGBClass Hud_Well_Color(void);
 RGBClass Hud_Well_Line_Color(void);
 RGBClass Hud_Flash_Color(void);		// The outline of a tab that holds a finished item.

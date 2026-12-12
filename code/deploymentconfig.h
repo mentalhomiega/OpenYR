@@ -87,6 +87,10 @@ class DeploymentConfigClass
 		// nothing leaves it to the player.
 		std::optional<bool> OriginalGameFont;
 
+		// A mod's [Display] SidebarOpacity=: a percent from 0 to 100 forces the Sidebar opacity setting to that value, 100 for
+		// a solid panel and 0 for a clear one, and nothing leaves it to the player.
+		std::optional<int> SidebarOpacity;
+
 		// A mod's [Display] GlyphFallback=: yes or no forces the player's "Glyph fallback" setting on or off, and nothing
 		// leaves it to the player.
 		std::optional<bool> GlyphFallback;
