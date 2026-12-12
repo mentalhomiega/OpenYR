@@ -736,6 +736,7 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 		Write_Ints(w, "explored", m.Explored);
 		Write_Ints(w, "own", m.Own);
 		Write_Ints(w, "enemy", m.Enemy);
+		Write_Ints(w, "centers", m.Centers);
 		w.End_Object();
 	}
 	w.End_Object();

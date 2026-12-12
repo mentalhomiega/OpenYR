@@ -370,38 +370,48 @@ void Fill_Map(Observation & observation, int grid)
 	summary.LocalWidth = Map.LocalRect.Width;
 	summary.LocalHeight = Map.LocalRect.Height;
 	summary.Grid = grid;
-	if (grid > 0) {
-		summary.Explored.assign(grid * grid, 0);
-		summary.Own.assign(grid * grid, 0);
-		summary.Enemy.assign(grid * grid, 0);
-	}
-	std::vector<int> cells(std::max(grid, 1) * std::max(grid, 1), 0);
-	int total = 0;
-	int seen = 0;
 	int const width = std::max(summary.LocalWidth, 1);
 	int const height = std::max(summary.LocalHeight, 1);
-	for (int y = summary.LocalY; y < summary.LocalY + summary.LocalHeight; y++) {
-		for (int x = summary.LocalX; x < summary.LocalX + summary.LocalWidth; x++) {
-			Cell const cell(x, y);
+	auto block_of = [&](int lx, int ly) {
+		if (lx < 0 || ly < 0 || lx >= width || ly >= height) return(-1);
+		return((ly * grid / height) * grid + lx * grid / width);
+	};
+	std::vector<int> cells(std::max(grid, 1) * std::max(grid, 1), 0);
+	std::vector<int> seen_cells(cells.size(), 0);
+	int total = 0;
+	int seen = 0;
+	for (int ly = 0; ly < summary.LocalHeight; ly++) {
+		for (int lx = 0; lx < summary.LocalWidth; lx++) {
+			Cell const cell = Map.LocalRect_To_Cell(Cell(lx, ly));
 			if (!Map.In_Local_Radar(cell)) continue;
 			bool const mapped = Map[cell].IsMapped[PlayerPtr];
 			total++;
 			seen += mapped ? 1 : 0;
 			if (grid > 0) {
-				int const block = ((y - summary.LocalY) * grid / height) * grid + (x - summary.LocalX) * grid / width;
+				int const block = block_of(lx, ly);
 				cells[block]++;
-				summary.Explored[block] += mapped ? 1 : 0;
+				seen_cells[block] += mapped ? 1 : 0;
 			}
 		}
 	}
 	summary.ExploredPercent = total > 0 ? seen * 100 / total : 0;
 	if (grid > 0) {
+		summary.Explored.assign(cells.size(), 0);
+		summary.Own.assign(cells.size(), 0);
+		summary.Enemy.assign(cells.size(), 0);
 		for (std::size_t block = 0; block < cells.size(); block++) {
-			summary.Explored[block] = cells[block] > 0 ? summary.Explored[block] * 100 / cells[block] : 0;
+			summary.Explored[block] = cells[block] > 0 ? seen_cells[block] * 100 / cells[block] : 0;
+			int const bx = (int)block % grid;
+			int const by = (int)block / grid;
+			Cell const middle = Map.LocalRect_To_Cell(Cell((bx * 2 + 1) * width / (grid * 2), (by * 2 + 1) * height / (grid * 2)));
+			bool const valid = Map.In_Local_Radar(middle);
+			summary.Centers.push_back(valid ? middle.X : -1);
+			summary.Centers.push_back(valid ? middle.Y : -1);
 		}
 		auto place = [&](std::vector<int> & counts, int x, int y) {
-			if (x < summary.LocalX || y < summary.LocalY || x >= summary.LocalX + summary.LocalWidth || y >= summary.LocalY + summary.LocalHeight) return;
-			counts[((y - summary.LocalY) * grid / height) * grid + (x - summary.LocalX) * grid / width]++;
+			Cell const local = Map.Cell_To_LocalRect(Cell(x, y));
+			int const block = block_of(local.X, local.Y);
+			if (block >= 0) counts[block]++;
 		};
 		for (OwnObject const & own : observation.Own) place(summary.Own, own.X, own.Y);
 		for (EnemyObject const & enemy : observation.Enemies) place(summary.Enemy, enemy.X, enemy.Y);

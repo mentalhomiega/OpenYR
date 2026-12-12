@@ -235,7 +235,8 @@ struct MapSummary
 {
 	int Width = 0;
 	int Height = 0;
-	// The playable region in cells: left, top, width and height.
+	// The playable region in playfield space: the corner and the size. The map is a diamond of cells, so the region is
+	// not a rectangle of cells.
 	int LocalX = 0;
 	int LocalY = 0;
 	int LocalWidth = 0;
@@ -246,6 +247,9 @@ struct MapSummary
 	std::vector<int> Explored;
 	std::vector<int> Own;
 	std::vector<int> Enemy;
+	// The cell at the middle of each block as x, y pairs, or -1, -1 when that cell is off the playable map. Orders
+	// take cells, and the blocks are laid out in playfield space, so an agent reads a block's cell from here.
+	std::vector<int> Centers;
 	int ExploredPercent = 0;
 };
 

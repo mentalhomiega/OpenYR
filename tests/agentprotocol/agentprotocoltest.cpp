@@ -131,6 +131,7 @@ int main()
 	o.Map.Explored = {10, 20, 30, 40};
 	o.Map.Own = {1, 0, 0, 1};
 	o.Map.Enemy = {0, 0, 0, 1};
+	o.Map.Centers = {5, 6, -1, -1, 7, 8, 9, 10};
 
 	std::string const reply = Write_Reply("abc", o, nullptr);
 	Check(Json_Parse(reply, value, error), "an observation reply is valid JSON");
@@ -143,7 +144,7 @@ int main()
 	Check(obs->Find("triggers")->Find("new")->Items[0].Find("name")->String == "01000001" && obs->Find("triggers")->Find("all")->Items[0].Find("events")->Items.size() == 2, "reports triggers");
 	Check(obs->Find("timers")->Items[0].Find("left")->Number == 900 && obs->Find("messages")->Items[0].String == "100: Hello \"commander\"", "reports timers and messages");
 	Check(obs->Find("game_over")->Find("won")->Boolean && obs->Find("state_hash")->String == "DEADBEEF00001234", "reports the end and the state hash");
-	Check(obs->Find("map")->Find("explored")->Items.size() == 4 && obs->Find("variables")->Find("locals")->Items[0].Number == 3, "reports the map and variables");
+	Check(obs->Find("map")->Find("explored")->Items.size() == 4 && obs->Find("map")->Find("centers")->Items.size() == 8 && obs->Find("variables")->Find("locals")->Items[0].Number == 3, "reports the map and variables");
 
 	o.GameOver = false;
 	o.HasMap = false;
