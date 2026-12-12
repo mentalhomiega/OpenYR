@@ -48,9 +48,39 @@ body.clear #screen-art, body.clear #screen-shade, body.clear #screen-vignette, b
 	display: none;
 }
 
-/* Over a loading picture the notice is a short line with no bar, since the picture has its own, and sits in the empty map
-   area under the three portraits and above the picture's bottom frame, so it covers none of the art. */
+/* A picture that draws no bar of its own, such as the older single-player screen with its lines of text, gets the notice with
+   its bar, at the foot of the window under the picture. */
 body.clear #reveal
 {
+	top: 99%;
+	margin-top: -105dp;
+}
+
+/* Over a loading picture that draws its own bar the notice is a short line with no bar, and sits in the empty map area under the
+   three portraits and above the picture's bottom frame, so it covers none of the art. */
+body.clear.nobar #reveal
+{
 	top: 86%;
+}
+
+/* A match's loading picture fills the screen with the player rows, the map and its preview, which ends at 91% of the height, so
+   the notice there is a one-line caption in the strip below the preview, a little left of the middle so it clears the preview's frame,
+   which reaches down to 94% of the height. */
+body.waitbox.clear.caption #backdrop #reveal
+{
+	height: 44dp;
+	top: 95%;
+	left: -12%;
+	margin-top: -22dp;
+}
+
+body.waitbox.clear.caption #content
+{
+	padding: 4dp 33dp 0 33dp;
+}
+
+body.waitbox.clear.caption #text
+{
+	height: 36dp;
+	line-height: 36dp;
 }

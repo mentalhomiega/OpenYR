@@ -31,6 +31,8 @@ class UIWaitBoxPresenterClass : public UIPresenterClass
 		int Percent = 0;
 		// The box stands alone over what the screen holds, with no menu backdrop or shade behind it.
 		bool Clear = false;
+		// Over a loading picture full of other things, the box is a one-line caption at the foot of the screen.
+		bool Caption = false;
 };
 
 
@@ -43,7 +45,7 @@ class UIWaitBoxClass
 		UIWaitBoxClass(void);
 		~UIWaitBoxClass(void);
 
-		bool Show(char const * text, bool bar = false, bool clear = false);
+		bool Show(char const * text, bool bar = false, bool clear = false, bool caption = false);
 		void Set_Text(char const * text);
 		void Set_Fraction(double fraction);
 		void Set_Step(char const * text, double fraction);

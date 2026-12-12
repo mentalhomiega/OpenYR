@@ -64,7 +64,7 @@ class UIWaitBoxViewClass : public UIRmlViewClass
 	protected:
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
-			return(model.Bind("text", &Data.Text) && model.Bind("bar", &Data.Bar) && model.Bind("clear", &Data.Clear)
+			return(model.Bind("text", &Data.Text) && model.Bind("bar", &Data.Bar) && model.Bind("clear", &Data.Clear) && model.Bind("caption", &Data.Caption)
 				&& model.Bind("percent", &Data.Percent));
 		}
 

@@ -18,7 +18,18 @@
  * saved game loaded from a dialog that began its own notice, shares it. The notice leaves the screen
  * under it in view, such as a loading picture, unless the outermost Begin asks for the menu backdrop.
  */
-void Load_Progress_Begin(char const * text, bool backdrop = false);
+// What the notice stands over, which decides where it sits and whether it has a bar:
+//   Campaign picture: the picture draws the bar. The notice is a short line in the empty map area under the portraits.
+//   Match picture: the picture draws a bar too, but its player rows and map preview fill the screen, so the notice is a
+//   one-line caption in the strip at the foot, below the preview.
+//   Bare picture: nothing on the screen draws a bar, so the notice has one.
+enum class LoadNoticeKind {
+	CampaignPicture,
+	MatchPicture,
+	BarePicture
+};
+
+void Load_Progress_Begin(char const * text, bool backdrop = false, LoadNoticeKind kind = LoadNoticeKind::CampaignPicture);
 void Load_Progress_End(void);
 
 // Names the part of the load now starting and moves the bar to fraction, from 0 to 1.
@@ -43,7 +54,7 @@ class LoadProgressMuteClass
 class LoadProgressScopeClass
 {
 	public:
-		explicit LoadProgressScopeClass(char const * text);
+		explicit LoadProgressScopeClass(char const * text, LoadNoticeKind kind = LoadNoticeKind::CampaignPicture);
 		~LoadProgressScopeClass(void);
 
 		LoadProgressScopeClass(LoadProgressScopeClass const &) = delete;

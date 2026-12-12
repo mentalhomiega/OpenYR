@@ -25,15 +25,16 @@ static int Depth = 0;
 static int Muted = 0;
 
 
-void Load_Progress_Begin(char const * text, bool backdrop)
+void Load_Progress_Begin(char const * text, bool backdrop, LoadNoticeKind kind)
 {
 	if (Depth++ > 0 || Options.IsClassicMenus) {
 		return;
 	}
 
 	Notice = std::make_unique<UIWaitBoxClass>();
-	// Over a loading picture the picture's own bar shows the progress, so the notice has none.
-	if (!Notice->Show(text, backdrop, !backdrop)) {
+	// Over a loading picture that draws its own bar the picture shows the progress, so the notice has none: one bar on the screen.
+	bool const bar = backdrop || kind == LoadNoticeKind::BarePicture;
+	if (!Notice->Show(text, bar, !backdrop, !backdrop && kind == LoadNoticeKind::MatchPicture)) {
 		Notice.reset();
 	}
 }
@@ -79,9 +80,9 @@ LoadProgressMuteClass::~LoadProgressMuteClass(void)
 }
 
 
-LoadProgressScopeClass::LoadProgressScopeClass(char const * text)
+LoadProgressScopeClass::LoadProgressScopeClass(char const * text, LoadNoticeKind kind)
 {
-	Load_Progress_Begin(text);
+	Load_Progress_Begin(text, false, kind);
 }
 
 
