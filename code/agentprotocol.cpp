@@ -420,7 +420,7 @@ JsonWriter & JsonWriter::Null(void)
 
 bool Is_Known_Action(std::string_view type)
 {
-	static char const * const known[] = {"produce", "abandon", "place", "deploy", "sell", "move", "attack_move", "attack", "guard", "stop", "scatter", "select"};
+	static char const * const known[] = {"produce", "abandon", "place", "deploy", "sell", "move", "attack_move", "attack", "guard", "stop", "scatter", "select", "interact", "capture"};
 	for (char const * name : known) {
 		if (type == name) {
 			return(true);
@@ -491,7 +491,7 @@ bool Read_Action(JsonValue const & value, Action & action, std::string & error)
 	}
 	bool const needs_name = action.Type == "produce" || action.Type == "abandon";
 	bool const needs_ids = action.Type == "deploy" || action.Type == "sell" || action.Type == "move" || action.Type == "attack_move"
-		|| action.Type == "attack" || action.Type == "guard" || action.Type == "stop" || action.Type == "scatter" || action.Type == "select";
+		|| action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "guard" || action.Type == "stop" || action.Type == "scatter" || action.Type == "select";
 	bool const needs_cell = action.Type == "move" || action.Type == "attack_move";
 	if ((needs_name || action.Type == "place") && action.Name.empty()) {
 		error = action.Type + " needs a name";
@@ -505,8 +505,8 @@ bool Read_Action(JsonValue const & value, Action & action, std::string & error)
 		error = action.Type + " needs x and y";
 		return(false);
 	}
-	if (action.Type == "attack" && action.Target == 0) {
-		error = "attack needs a target";
+	if ((action.Type == "attack" || action.Type == "interact" || action.Type == "capture") && action.Target == 0) {
+		error = action.Type + " needs a target";
 		return(false);
 	}
 	return(true);
@@ -720,6 +720,7 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 	Write_Ints(w, "globals", o.GlobalsSet);
 	w.End_Object();
 
+	w.Field("input_locked", o.InputLocked);
 	w.Key("game_over");
 	if (o.GameOver) {
 		w.Begin_Object().Field("won", o.Won).Field("frame", o.GameOverFrame).End_Object();

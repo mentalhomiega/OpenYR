@@ -496,6 +496,7 @@ Observation Build_Observation(bool full_triggers, int grid)
 	o.Messages = std::move(NewMessages);
 	NewMessages.clear();
 
+	o.InputLocked = Scen != NULL && Scen->IsInputLocked;
 	o.GameOver = Over;
 	o.Won = Won;
 	o.GameOverFrame = OverFrame;
@@ -553,7 +554,7 @@ std::string Do_Action(Action const & action)
 	}
 	TargetClass target_id;
 	TechnoClass * target = NULL;
-	if (action.Type == "attack") {
+	if (action.Type == "attack" || action.Type == "interact" || action.Type == "capture") {
 		target_id.Decode(action.Target);
 		target = target_id.As_Techno();
 		if (target == NULL || !target->IsActive || target->IsInLimbo) return("refused: no such target");
@@ -578,6 +579,14 @@ std::string Do_Action(Action const & action)
 		} else if (action.Type == "attack") {
 			ok = techno->Is_Weapon_Equipped();
 			if (ok) techno->Player_Assign_Mission(MISSION_ATTACK, target);
+		} else if (action.Type == "capture") {
+			// What a capturing infantryman does on a click on an enemy building.
+			ok = techno->RTTI == RTTI_INFANTRY && static_cast<InfantryClass *>(techno)->Class->IsCapture && target->RTTI == RTTI_BUILDING;
+			if (ok) techno->Player_Assign_Mission(MISSION_CAPTURE, NULL, target);
+		} else if (action.Type == "interact") {
+			// The click a player makes on the object: enter, capture, board or attack, whichever the game offers.
+			ActionType const click = techno->What_Action(target);
+			ok = click != ACTION_NONE && click != ACTION_NO_ENTER && click != ACTION_NO_ENTER_TUNNEL && techno->Active_Click_With(click, target, false);
 		} else if (action.Type == "guard") {
 			ok = techno->Is_Foot();
 			if (ok) techno->Player_Assign_Mission(MISSION_GUARD);

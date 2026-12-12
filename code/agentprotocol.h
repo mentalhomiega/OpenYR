@@ -280,6 +280,8 @@ struct Observation
 	std::vector<std::string> Messages;
 	std::vector<int> LocalsSet;
 	std::vector<int> GlobalsSet;
+	// The mission has locked the player's input, as a cutscene does; a player's clicks do nothing until it unlocks.
+	bool InputLocked = false;
 	bool GameOver = false;
 	bool Won = false;
 	int GameOverFrame = -1;

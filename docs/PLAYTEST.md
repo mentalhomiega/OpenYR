@@ -64,6 +64,8 @@ Orders go through the paths a player's input takes: production, placement, sell,
 | `stop` | `ids` | Stop and go idle. |
 | `scatter` | `ids` | Scatter. |
 | `select` | `ids` | Select exactly these objects. Orders carry their own ids, so selecting is only for the view. |
+| `capture` | `ids`, `target` | Send each infantryman that can capture buildings (an engineer) to capture the building. |
+| `interact` | `ids`, `target` | The click a player makes on the target: enter or board it, capture it, or attack it, whichever the game offers that object. Refused when the game offers nothing. |
 
 An `id` is the number an observation gives an object. It identifies the object for as long as it exists. An action's result is `ok` (or `ok <n>` when it ordered `n` objects), or `refused: <reason>`.
 
@@ -81,6 +83,7 @@ An `id` is the number an observation gives an object. It identifies the object f
 | `timers` | The mission timer: `left` in frames (-1 when it does not run) and its label text. |
 | `messages` | Mission text shown since the last observation, each as `frame: text`. |
 | `variables` | The numbers of the local and global variables that are set. |
+| `input_locked` | True while the mission has locked the player's input, as a cutscene does. Orders still work through the bridge, but a person could not give them. |
 | `game_over` | `null`, or `{"won":bool,"frame":n}`. When the match ends the game replies once with the final observation, and then answers `observe` and `quit` only. |
 | `state_hash` | The game's own hash of the state that decides play (`Compute_Sim_State_Hash`): sixteen hex digits, the state word then the target word. |
 | `map` | The playfield `width` and `height`, the playable region (`local_*`), `explored_percent`, and `grid` by `grid` blocks over the playable region with the percent explored and the number of own and visible enemy objects in each. |
