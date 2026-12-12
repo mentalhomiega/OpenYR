@@ -5223,6 +5223,11 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 {
 	ActionType action = BASECLASS::What_Action(object, disallow_force);
 
+	// A Shift-click toggles the selection of any own object, a transport included (UnitClass::MouseOverObject, 0x73FD50).
+	if (action == ACTION_TOGGLE_SELECT) {
+		return(action);
+	}
+
 	/*
 	**	If the unit doesn't have a weapon, but can crush the object, then consider
 	**	the object as a movable location.
