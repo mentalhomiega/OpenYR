@@ -269,6 +269,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
+		.Section = "Options", .Key = "ModMenuTheme",
+		.Flag = &OptionsClass::ModMenuTheme, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Use the mod's menu theme",
+		.Tip = "Shows the modern menus in the colours, art and sounds of the mod you play, when it has a menu theme. Off keeps the faction tint of the Menu theme setting. The Classic menu style is not affected. A mod can force it on or off for every player.",
+	},
+	{
 		.Section = "Options", .Key = "HudFramework",
 		.Flag = &OptionsClass::HudFramework, .Default = false,
 		.Page = "interface", .Group = "Experimental", .Label = "Document-drawn HUD (experimental)",

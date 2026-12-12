@@ -436,6 +436,9 @@ class OptionsClass {
 		// Draws the characters GAME.FNT lacks from a system TrueType font (Make_Glyph_Fallback). A mod's [Display] GlyphFallback= overrides it.
 		bool GlyphFallback;
 
+		// Shows the modern menus in the look a mod declares under [MenuTheme] in its mod.ini. A mod's Force= overrides it.
+		bool ModMenuTheme;
+
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
 
