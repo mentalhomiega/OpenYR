@@ -631,10 +631,21 @@ static void Queue_Place(BuildingTypeClass const * building, Cell const & cell)
 
 
 // The first cell around the player's first construction yard where the structure can legally go, searched in growing rings.
+// A mission that gives the player a stand-in base building without a yard flag (a placement-only dummy) is searched around that building instead.
 static bool Near_Yard_Cell(BuildingTypeClass const * building, Cell & found)
 {
-	if (PlayerPtr->ConYards.Count() == 0) return(false);
-	Cell const center = PlayerPtr->ConYards[0]->Get_Cell();
+	Cell center;
+	if (PlayerPtr->ConYards.Count() > 0) {
+		center = PlayerPtr->ConYards[0]->Get_Cell();
+	} else {
+		BuildingClass const * base = NULL;
+		for (int index = 0; index < Buildings.Count() && base == NULL; index++) {
+			BuildingClass const * candidate = Buildings[index];
+			if (candidate->IsActive && !candidate->IsInLimbo && candidate->House == PlayerPtr && candidate->Class->IsBase) base = candidate;
+		}
+		if (base == NULL) return(false);
+		center = base->Get_Cell();
+	}
 	for (int radius = 1; radius < 24; radius++) {
 		for (int dy = -radius; dy <= radius; dy++) {
 			for (int dx = -radius; dx <= radius; dx++) {
