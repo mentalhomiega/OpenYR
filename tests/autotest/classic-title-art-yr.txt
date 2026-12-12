@@ -1,0 +1,8 @@
+; Classic menu style on stock Yuri's Revenge, whose title picture has art: the name that stands in for missing art is not shown
+; (`AUTOTEST shown stage-name` is 0) and the title art shows as always. classic-title-no-art-mo.txt covers a title picture with no art.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/classic-title-art-yr.txt -Menus -MenuStyle Classic -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 100 -Filter "Title picture|AUTOTEST text|AUTOTEST shown|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shown stage-name
+ui shot classic-title-art
+ui quit

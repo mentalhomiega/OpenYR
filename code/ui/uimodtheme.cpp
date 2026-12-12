@@ -402,6 +402,13 @@ std::string UI_Mod_Theme_Style(UIModTheme const & theme)
 			+ std::to_string(std::max(1, width - 2 * slice)) + "px " + std::to_string(std::max(1, height - 2 * slice)) + "px; }\n";
 	};
 
+	if (!theme.Background.empty() || !theme.MenuArt.empty()) {
+		// The classic style shows the theme's art in the title art's place, and so has no name to print there.
+		std::string const art = theme.MenuArt.empty() ? std::string() : "image(" + theme.MenuArt + " contain center)";
+		std::string const back = theme.Background.empty() ? std::string() : "image(" + theme.Background + " cover center)";
+		css += "body.mod-theme #stage-art { decorator: " + art + (art.empty() || back.empty() ? "" : ", ") + back + "; }\n";
+		css += "body.mod-theme #stage-name { display: none; }\n";
+	}
 	if (!theme.Background.empty()) {
 		css += "body.mod-theme #screen-art { decorator: image(" + theme.Background + " cover center); }\n";
 	}

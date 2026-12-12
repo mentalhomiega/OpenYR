@@ -1,0 +1,12 @@
+; Classic menu style on a mod whose title picture has no art (Mental Omega's Title.PCX is a warning screen, 94% one colour): the art's
+; place is not left as a blank panel but shows the mod's name over a dark gradient. `AUTOTEST text #stage-name` is the mod's name
+; (Mental Omega), `AUTOTEST shown stage-name` is 1, and the log says the title picture has no art. A mod theme that brings its own
+; background or menu art (`[MenuTheme]` Background= or MenuArt=) shows that in the same place and hides the name; classic-title-art-yr.txt
+; covers the stock picture, which keeps its art and shows no name.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/classic-title-no-art-mo.txt -Menus -MenuStyle Classic -Mods MentalOmega -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 100 -Filter "Title picture|AUTOTEST text|AUTOTEST shown|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui text #stage-name
+ui shown stage-name
+ui shot classic-title-no-art
+ui quit

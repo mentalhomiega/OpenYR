@@ -86,6 +86,9 @@ class UIShellHostClass
 		// Has the title picture no art, so the classic style must not cut its column and bar from it?
 		virtual bool Title_Art_Missing(void) const { return(false); }
 
+		// The name the classic style prints in the title art's place when the art is missing: the mod in force, else the game's.
+		virtual std::string Title_Art_Name(void) const { return(std::string()); }
+
 		// Brings the data of the HUD documents up to date before an interface pass.
 		virtual void Update_Hud(void) {}
 };
