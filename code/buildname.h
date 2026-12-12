@@ -35,12 +35,12 @@ std::string Build_File_Value(std::string const & text);
 
 #if defined(_WIN32)
 
-// The build the running Game.exe was installed or unpacked as, named by the install record beside it,
+// The build the running OpenYRGame.exe was installed or unpacked as, named by the install record beside it,
 // then by an OPENYR-BUILD.txt beside it, then by the name baked in at build time. Read once; empty for
 // a dev build.
 std::string Build_Name_Running(void);
 
-// The folder that holds Game.exe, without a trailing separator.
+// The folder that holds OpenYRGame.exe, without a trailing separator.
 std::wstring Game_Folder(void);
 
 // The "Build=" value of the install record (openyr-install.ini) in the folder; empty without a record.

@@ -1,19 +1,19 @@
-# Sets up a copy of a CnCNet Yuri's Revenge install that starts OpenYR's Game.exe through the
+# Sets up a copy of a CnCNet Yuri's Revenge install that starts OpenYRGame.exe through the
 # CnCNet client. The original install is only read. Everything is written into a new folder.
 #
-# Testers double-click "CnCNet setup.bat" beside Game.exe; make_cncnet_setup_bat.ps1 builds it from
+# Testers double-click "CnCNet setup.bat" beside OpenYRGame.exe; make_cncnet_setup_bat.ps1 builds it from
 # this script. With no arguments it asks whether to make or remove a copy. Making one finds the
 # install or asks for it, shows the copy folder, and asks before copying anything.
-# From a prompt, run it from the folder that holds Game.exe and Language.dll (the unpacked OpenYR zip):
+# From a prompt, run it from the folder that holds OpenYRGame.exe and Language.dll (the unpacked OpenYR zip):
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File cncnet_tester_setup.ps1 -InstallPath "C:\Games\Command & Conquer Red Alert II"
 # Without -Destination the copy goes beside the install as "<install> - OpenYR" when that folder is
 # writable, and otherwise to "<system drive>\Games\OpenYR CnCNet".
 #
 # It makes the new folder, copies the install into it, and then changes these files in the new folder only:
-#   game.exe                       replaced by Game.exe; the original is kept as game.exe.cncnet-orig
+#   OpenYRGame.exe                 added from the OpenYR build; the client's own game.exe is left as it is
 #   Language.dll, ui\              added from the OpenYR build
-#   Resources\ClientDefinitions.ini  GameExecutableNames=Game.exe, ExtraCommandLineParams=-SYNCLOG,
-#                                    Game.exe added to CompatibilityCheckExecutables; original kept as .cncnet-orig
+#   Resources\ClientDefinitions.ini  GameExecutableNames=OpenYRGame.exe, ExtraCommandLineParams=-SYNCLOG,
+#                                    OpenYRGame.exe added to CompatibilityCheckExecutables; original kept as .cncnet-orig
 #   OPENTS.INI                     [Files] Settings=OPENYR.INI, so OpenYR does not share RA2MD.INI with the client
 #   updateconfig.ini and Resources\Config\UpdaterConfig_*.ini
 #                                  update mirror pointed at 127.0.0.1:9 (nothing listens there); originals kept as .cncnet-orig
@@ -213,8 +213,8 @@ foreach ($need in @('CnCNetYRLauncher.exe', 'ra2md.mix', 'updateconfig.ini', 'Re
 		throw "'$src' does not look like a CnCNet Yuri's Revenge install: $need is missing."
 	}
 }
-if (-not (Test-Path -LiteralPath (Join-Path $build 'Game.exe'))) {
-	throw "No Game.exe in '$build'. Run this script from the unpacked OpenYR folder or pass -BuildPath."
+if (-not (Test-Path -LiteralPath (Join-Path $build 'OpenYRGame.exe'))) {
+	throw "No OpenYRGame.exe in '$build'. Run this script from the unpacked OpenYR folder or pass -BuildPath."
 }
 
 if (-not $Destination) { $Destination = Get-DefaultDestination $src }
@@ -244,8 +244,8 @@ if ($Interactive) {
 	Write-Host 'Ready to:'
 	Write-Host ("  copy {0}" -f $src)
 	Write-Host ("  to   {0} (about {1:N1} GB)" -f $dst, ($needBytes / 1GB))
-	Write-Host "  put OpenYR's Game.exe, Language.dll and ui folder from $build into the copy"
-	Write-Host '  set the copy''s CnCNet client to start Game.exe, and turn off its updater'
+	Write-Host "  put OpenYRGame.exe, Language.dll and ui folder from $build into the copy"
+	Write-Host '  set the copy''s CnCNet client to start OpenYRGame.exe, and turn off its updater'
 	Write-Host "Every change is printed, and listed afterwards in $Marker in the copy."
 	if (-not (Confirm-Step 'Go ahead?')) {
 		Write-Host 'Nothing was copied or changed.'
@@ -260,14 +260,9 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE."
 Add-Change "copied    install folder -> $dst (robocopy exit $LASTEXITCODE)"
 
 # ---------------------------------------------------------------- engine files from the build
-$gameExe = Join-Path $dst 'Game.exe'
-$stockGame = Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -ieq 'game.exe' } | Select-Object -First 1
-if ($stockGame) {
-	Copy-Item -LiteralPath $stockGame.FullName -Destination (Join-Path $dst 'game.exe.cncnet-orig') -Force
-	Add-Change "backup    $($stockGame.Name) -> game.exe.cncnet-orig (the stock file, kept)"
-}
-Copy-Item -LiteralPath (Join-Path $build 'Game.exe') -Destination $gameExe -Force
-Add-Change "replaced  Game.exe ($((Get-Item -LiteralPath $gameExe).Length) bytes, from $build)"
+$gameExe = Join-Path $dst 'OpenYRGame.exe'
+Copy-Item -LiteralPath (Join-Path $build 'OpenYRGame.exe') -Destination $gameExe -Force
+Add-Change "added     OpenYRGame.exe ($((Get-Item -LiteralPath $gameExe).Length) bytes, from $build; the client's own game.exe is left as it is)"
 
 if (Test-Path -LiteralPath (Join-Path $build 'Language.dll')) {
 	Copy-Item -LiteralPath (Join-Path $build 'Language.dll') -Destination (Join-Path $dst 'Language.dll') -Force
@@ -289,17 +284,17 @@ Copy-Item -LiteralPath $defs -Destination ($defs + '.cncnet-orig') -Force
 Add-Change 'backup    Resources\ClientDefinitions.ini -> Resources\ClientDefinitions.ini.cncnet-orig'
 $defsLines = Read-Lines $defs
 $edits = @()
-$edits += ,@('GameExecutableNames', (Set-IniValue $defsLines 'Settings' 'GameExecutableNames' 'Game.exe' $script:NewLineStyle))
+$edits += ,@('GameExecutableNames', (Set-IniValue $defsLines 'Settings' 'GameExecutableNames' 'OpenYRGame.exe' $script:NewLineStyle))
 $edits += ,@('ExtraCommandLineParams', (Set-IniValue $defsLines 'Settings' 'ExtraCommandLineParams' '-SYNCLOG' $script:NewLineStyle))
 if ($SkipCompatibilityEntry) {
-	Add-Change 'skipped   CompatibilityCheckExecutables (-SkipCompatibilityEntry): Game.exe is not added'
+	Add-Change 'skipped   CompatibilityCheckExecutables (-SkipCompatibilityEntry): OpenYRGame.exe is not added'
 } else {
 	$compat = $null
 	for ($i = 0; $i -lt $defsLines.Count; $i++) {
 		if ($defsLines[$i] -match '^\s*CompatibilityCheckExecutables\s*=(.*)$') { $compat = $Matches[1].Trim() }
 	}
-	if ($compat -and -not (($compat -split ',') | Where-Object { $_.Trim() -ieq 'Game.exe' })) {
-		$edits += ,@('CompatibilityCheckExecutables', (Set-IniValue $defsLines 'Settings' 'CompatibilityCheckExecutables' ($compat + ',Game.exe') $script:NewLineStyle))
+	if ($compat -and -not (($compat -split ',') | Where-Object { $_.Trim() -ieq 'OpenYRGame.exe' })) {
+		$edits += ,@('CompatibilityCheckExecutables', (Set-IniValue $defsLines 'Settings' 'CompatibilityCheckExecutables' ($compat + ',OpenYRGame.exe') $script:NewLineStyle))
 	}
 }
 Write-Lines $defs $defsLines

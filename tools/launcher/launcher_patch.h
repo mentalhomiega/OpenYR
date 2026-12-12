@@ -44,7 +44,7 @@ struct FileListType
 
 // Reads OpenYR-<tag>-files.json. The paths must be names the setup would install, so a list can not
 // name the player's own files (user\, OPENTS.INI, the install record) or leave the install folder.
-// The list must hold Game.exe and no name twice. On failure, error says why.
+// The list must hold OpenYRGame.exe and no name twice. On failure, error says why.
 bool Parse_File_List(std::string const & json, FileListType & list, std::wstring & error);
 
 // The SHA-256 digest of the bytes in lower-case hex, or an empty string when the system has none.

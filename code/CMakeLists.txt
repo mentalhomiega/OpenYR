@@ -68,10 +68,10 @@ set_target_properties(OpenTS PROPERTIES
 
     # Built under the shipped names, so the executable, the symbol file the debug record
     # names, and the map reach the run directory without a rename.
-    OUTPUT_NAME_DEBUG "GameD"
-    OUTPUT_NAME_RELEASE "Game"
-    PDB_NAME_DEBUG "GameD"
-    PDB_NAME_RELEASE "Game"
+    OUTPUT_NAME_DEBUG "OpenYRGameD"
+    OUTPUT_NAME_RELEASE "OpenYRGame"
+    PDB_NAME_DEBUG "OpenYRGameD"
+    PDB_NAME_RELEASE "OpenYRGame"
 )
 
 set_target_properties(OpenTS PROPERTIES

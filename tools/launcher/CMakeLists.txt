@@ -1,4 +1,4 @@
-# OpenYR.exe, the launcher that starts Game.exe and offers the beta updates. Its logic is a static
+# OpenYR.exe, the launcher that starts OpenYRGame.exe and offers the beta updates. Its logic is a static
 # library, so tests/launcher drives the feed, the decision and the INI code without the network.
 # The window, WinHTTP and the process code are in the executable.
 
@@ -22,7 +22,7 @@ set_target_properties(OpenYRLauncherCore PROPERTIES FOLDER "Tools")
 
 # The file-level update: the file list, the patch zip and the swap with rollback. It uses the setup's
 # install record and file helpers and miniz (from bimg, as the engine does) to read deflated patch zips.
-# The engine does not link it, so miniz's symbols stay out of Game.exe.
+# The engine does not link it, so miniz's symbols stay out of OpenYRGame.exe.
 add_library(OpenYRLauncherPatch STATIC
     launcher_patch.cpp
     "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps/miniz/miniz.c"
@@ -39,7 +39,7 @@ set_target_properties(OpenYRLauncherPatch PROPERTIES FOLDER "Tools")
 add_library(OpenYRLauncherSystem STATIC launcher_system.cpp)
 target_include_directories(OpenYRLauncherSystem PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(OpenYRLauncherSystem PUBLIC cxx_std_20)
-target_link_libraries(OpenYRLauncherSystem PUBLIC OpenYRLauncherCore comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
+target_link_libraries(OpenYRLauncherSystem PUBLIC OpenYRLauncherCore OpenYRSetupCore comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
 target_compile_definitions(OpenYRLauncherSystem PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRLauncherSystem PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
 set_property(TARGET OpenYRLauncherSystem PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

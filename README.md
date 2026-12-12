@@ -52,10 +52,10 @@ Settings and saves are in the `user` folder inside the OpenYR folder. Most setti
 
 ## Running a build
 
-To run a build you made yourself, start `Game.exe` and name the Yuri's Revenge folder with `-DATADIR` and a folder for your settings and saves with `-USERDIR`:
+To run a build you made yourself, start `OpenYRGame.exe` and name the Yuri's Revenge folder with `-DATADIR` and a folder for your settings and saves with `-USERDIR`:
 
 ```
-Game.exe -DATADIR="C:\Games\Yuri's Revenge" -USERDIR="C:\Games\OpenYR-user" -SPAWN -WIN
+OpenYRGame.exe -DATADIR="C:\Games\Yuri's Revenge" -USERDIR="C:\Games\OpenYR-user" -SPAWN -WIN
 ```
 
 The tested way to play from a build is a skirmish launched with `-SPAWN`, which reads the game setup from `SPAWN.INI` in the user folder:

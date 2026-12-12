@@ -335,11 +335,11 @@ void UICNCNetPresenterClass::Show(void)
 			? std::string("Client edits: intact.")
 			: std::string("Client edits: missing or changed, for example after a client update. Repair puts them back.");
 		if (!status.Copy_Game_Present) {
-			State.VersionText = "Game.exe: the copy has none. Repair copy restores it.";
+			State.VersionText = "OpenYRGame.exe: the copy has none. Repair copy restores it.";
 		} else if (status.Engine_Matches) {
-			State.VersionText = "Game.exe: the same as this build's.";
+			State.VersionText = "OpenYRGame.exe: the same as this build's.";
 		} else {
-			State.VersionText = "Game.exe: differs from this build's. Update copy replaces it.";
+			State.VersionText = "OpenYRGame.exe: differs from this build's. Update copy replaces it.";
 		}
 	}
 

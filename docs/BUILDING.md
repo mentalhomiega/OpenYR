@@ -134,8 +134,8 @@ window are reported as not run when the pointer cannot be moved there.
 
 | Configuration | Runtime files |
 | --- | --- |
-| Debug | `GameD.exe`, `GameD.pdb`, `GameD.map`, `Language.dll`, `ui/` |
-| Release | `Game.exe`, `Game.pdb`, `Game.map`, `Language.dll`, `ui/` |
+| Debug | `OpenYRGameD.exe`, `OpenYRGameD.pdb`, `OpenYRGameD.map`, `Language.dll`, `ui/` |
+| Release | `OpenYRGame.exe`, `OpenYRGame.pdb`, `OpenYRGame.map`, `Language.dll`, `ui/` |
 
 `ui/` is the repository's directory of UI documents, styles, and font. The
 `OpenTSUIFiles` target places it beside the executable, so an edited document
@@ -144,7 +144,7 @@ reaches the output without a relink.
 Run a build from its output directory, naming the game data with `-DATADIR=`:
 
 ```powershell
-build\bin\Debug\GameD.exe -DATADIR=Run
+build\bin\Debug\OpenYRGameD.exe -DATADIR=Run
 ```
 
 `OPENTS_GAME_DIR` names that data directory for the generated Visual Studio
@@ -158,7 +158,7 @@ the executable's own directory, so a build writes beside itself unless
 `scripts/package_modern.ps1` in the workspace and `scripts/package_gedo_mp.ps1` package a build that already exists.
 Both package
 `build-<Build>\bin\Release`, where `<Build>` is the `-Build` name, `modern` by default; `-BinDir <folder>` packages
-another build output folder instead. The scripts read the platform of `Game.exe`, `Language.dll` and, for the setup
+another build output folder instead. The scripts read the platform of `OpenYRGame.exe`, `Language.dll` and, for the setup
 package, `OpenYR.exe` and `OpenYR-Setup.exe` from each file's header and stop without writing a package when one is
 not 64-bit, such as a file left from a 32-bit build. Build the `OpenTS`, `Language`, `OpenYRSetup` and
 `OpenYRLauncher` targets in the same build directory. The package needs 64-bit Windows.
@@ -166,7 +166,7 @@ not 64-bit, such as a file left from a 32-bit build. Build the `OpenTS`, `Langua
 ## Whole-program and profile-guided builds
 
 Two CMake options change how the Release game is optimised. Both are off by default, and a build without them
-compiles and links with the same flags as before. They need the MSVC compiler and apply to `Game.exe` and the
+compiles and links with the same flags as before. They need the MSVC compiler and apply to `OpenYRGame.exe` and the
 static libraries it links; Debug builds, the tests and the tools are unchanged. Use a build directory of its own,
 since every object file is compiled differently.
 
@@ -175,7 +175,7 @@ since every object file is compiled differently.
 | `-DOPENTS_LTO=ON` | Compiles with `/GL` and links with `/LTCG`, so the linker generates the code and inlines across source files |
 | `-DOPENTS_PGO=INSTRUMENT` | As `OPENTS_LTO`, and links a game that counts how it runs (`/GENPROFILE`) |
 | `-DOPENTS_PGO=OPTIMIZE` | As `OPENTS_LTO`, and links with the counts in the profile database (`/USEPROFILE`) |
-| `-DOPENTS_PGO_DATA=<file>` | The profile database. The default is `<build directory>/bin/Release/Game.pgd`, beside the game |
+| `-DOPENTS_PGO_DATA=<file>` | The profile database. The default is `<build directory>/bin/Release/OpenYRGame.pgd`, beside the game |
 
 The floating-point flag (`/fp:precise`) is the same in all of them.
 
@@ -191,7 +191,7 @@ A profile-guided build takes two links of the same objects with a training run b
 ```powershell
 cmake -S . -B build/pgo -G "Visual Studio 17 2022" -A x64 -DOPENTS_PGO=INSTRUMENT
 cmake --build build/pgo --config Release --target OpenTS
-# Play the training scenes with build\pgo\bin\Release\Game.exe and let each game exit normally.
+# Play the training scenes with build\pgo\bin\Release\OpenYRGame.exe and let each game exit normally.
 cmake build/pgo -DOPENTS_PGO=OPTIMIZE
 cmake --build build/pgo --config Release --target OpenTS
 ```
@@ -202,7 +202,7 @@ cmake --build build/pgo --config Release --target OpenTS
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/pgo_build.ps1 -Build agent50
 ```
 
-The script builds the instrumented game, plays six training scenes hidden through the workspace's `scripts/run_autotest.ps1`, merges the `.pgc` files into `Game.pgd` with `pgomgr`, deletes them, and links the optimised game. `-Stage instrument`, `train` or `optimize` runs one step, and `-Scenes` limits the training to the named scenes. A scene that leaves no `.pgc` file stops the script. The scenes are:
+The script builds the instrumented game, plays six training scenes hidden through the workspace's `scripts/run_autotest.ps1`, merges the `.pgc` files into `OpenYRGame.pgd` with `pgomgr`, deletes them, and links the optimised game. `-Stage instrument`, `train` or `optimize` runs one step, and `-Scenes` limits the training to the named scenes. A scene that leaves no `.pgc` file stops the script. The scenes are:
 
 | Scene | Script | What it plays |
 | --- | --- | --- |
@@ -213,17 +213,17 @@ The script builds the instrumented game, plays six training scenes hidden throug
 | `mo-skirmish` | `tests/pgo/mo-skirmish.txt` | Mental Omega skirmish on `XMP08T2` against three computer players, 4,000 frames |
 | `menus` | `tests/autotest/menu-layout-fit.txt` | The title menu and every Settings page |
 
-The scenes need the Mental Omega and Gedo Edition mods in the game folder. The training takes about 25 minutes. The profile data stays in the build directory: `bin/Release/Game.pgd`, plus a copy of it and `training.txt` (the scenes and the commit) in `pgo-profile`. `*.pgd` and `*.pgc` are ignored by git.
+The scenes need the Mental Omega and Gedo Edition mods in the game folder. The training takes about 25 minutes. The profile data stays in the build directory: `bin/Release/OpenYRGame.pgd`, plus a copy of it and `training.txt` (the scenes and the commit) in `pgo-profile`. `*.pgd` and `*.pgc` are ignored by git.
 
-The optimised game plays the same game as the plain build. `/fp:precise`, the `_controlfp_s` round-toward-zero call and `Sim_Math_Init()` (`_set_FMA3_enable(0)`) are unchanged, and `/LTCG` keeps the calls in `WinMain` in that order. The disassembly of the optimised and the plain `Game.exe` holds the same 438 FMA instructions, all in runtime and library code. The profile changes which functions are compiled for speed (22% of them in the first profile) and how they are laid out, not what floating-point operations they use. Check a new profile the same way: run the regress against `expected-dev` and a network game between the optimised and the plain `Game.exe`.
+The optimised game plays the same game as the plain build. `/fp:precise`, the `_controlfp_s` round-toward-zero call and `Sim_Math_Init()` (`_set_FMA3_enable(0)`) are unchanged, and `/LTCG` keeps the calls in `WinMain` in that order. The disassembly of the optimised and the plain `OpenYRGame.exe` holds the same 438 FMA instructions, all in runtime and library code. The profile changes which functions are compiled for speed (22% of them in the first profile) and how they are laid out, not what floating-point operations they use. Check a new profile the same way: run the regress against `expected-dev` and a network game between the optimised and the plain `OpenYRGame.exe`.
 
-A release package would use the optimised folder in place of the plain one: run `scripts/pgo_build.ps1` on the build directory, then `scripts/package_modern.ps1 -Build <name>` as before, since the packager reads `Game.exe` from `build-<name>\bin\Release`. The packager runs no PGO step yet, and the release packages are still plain builds.
+A release package would use the optimised folder in place of the plain one: run `scripts/pgo_build.ps1` on the build directory, then `scripts/package_modern.ps1 -Build <name>` as before, since the packager reads `OpenYRGame.exe` from `build-<name>\bin\Release`. The packager runs no PGO step yet, and the release packages are still plain builds.
 
 The instrumented game runs several times slower than a Release build and loads `pgort140.dll`, which the build
-copies beside it from the compiler's folder. Each game that exits normally writes one `Game!<n>.pgc` file into
+copies beside it from the compiler's folder. Each game that exits normally writes one `OpenYRGame!<n>.pgc` file into
 the folder it ran in; a game that is killed writes none. The `OPTIMIZE` link merges every `.pgc` file that is
 beside the profile database into it. A game run from the build's output directory writes them there; move the
-files of a copy that ran elsewhere beside the database first. Delete `Game.pgd` and the `.pgc` files before a
+files of a copy that ran elsewhere beside the database first. Delete `OpenYRGame.pgd` and the `.pgc` files before a
 new `INSTRUMENT` build to start from an empty profile. The `OPTIMIZE` configuration stops with an error when the
 database does not exist.
 
@@ -238,11 +238,11 @@ measured. The release packages are plain Release builds.
 
 ## The setup program
 
-The `OpenYRSetup` target builds `OpenYR-Setup.exe` into `<build directory>/bin/<configuration>/`, beside `Game.exe`. Its logic is in `tools/setup/`, and the `setup` ctest drives that logic against temporary folders only.
+The `OpenYRSetup` target builds `OpenYR-Setup.exe` into `<build directory>/bin/<configuration>/`, beside `OpenYRGame.exe`. Its logic is in `tools/setup/`, and the `setup` ctest drives that logic against temporary folders only.
 
 The executable carries no game data. `scripts/package_modern.ps1 -Build <name>` builds a package from `build-<name>` and `src-<name>`. It appends the package's files, stored without compression, and a 24-byte trailer to a copy of the executable, and writes `build/packages/OpenYR-<version>-Setup.exe`. The zip the script already wrote stays as the fallback. The script stops when `OpenYR-Setup.exe` has not been built in that build directory.
 
-The `OpenYRLauncher` target builds `OpenYR.exe`, the launcher that starts the game and offers beta updates. The setup installs it beside `Game.exe`. See [The launcher and beta updates](LAUNCHER.md).
+The `OpenYRLauncher` target builds `OpenYR.exe`, the launcher that starts the game and offers beta updates. The setup installs it beside `OpenYRGame.exe`. See [The launcher and beta updates](LAUNCHER.md).
 
 Without switches the setup shows a wizard. These switches run it silently:
 
@@ -265,13 +265,13 @@ An install writes to the OpenYR folder, the player's Start Menu and desktop, and
 
 | File or folder | Contents |
 | --- | --- |
-| `OpenYR.exe`, `Game.exe`, `Language.dll`, `ui\`, `licenses\`, `LICENSE.md`, `TESTERS.md`, `CnCNet setup.bat` | The program files. The launcher is `OpenYR.exe`. The Play scripts and `README.txt` are not installed; the zip carries them. |
+| `OpenYR.exe`, `OpenYRGame.exe`, `Language.dll`, `ui\`, `licenses\`, `LICENSE.md`, `TESTERS.md`, `CnCNet setup.bat` | The program files. The launcher is `OpenYR.exe`. The Play scripts and `README.txt` are not installed; the zip carries them. |
 | `OPENTS.INI` | `[Paths] DataDirectory=` names the Yuri's Revenge folder and `UserDirectory=user` names the folder for the player's files, so the game reads its data from there and keeps its own files in `user\`. Each install and update rewrites only those two keys; other lines, such as `[Update]`, are kept. |
 | `openyr-install.ini` | The build, the commit, the Yuri's Revenge folder and the program files written. Updates and uninstall read it. |
 | `Uninstall OpenYR.exe` | A copy of the setup without its package. |
 | `user\` | `RA2MD.INI` and `SPAWN.INI`, copied only when missing. The game's settings, saves and screenshots also go here. |
 
-The shortcuts are `OpenYR.lnk` on the desktop, when asked for, and `OpenYR.lnk` and `Uninstall OpenYR.lnk` in `Start Menu\Programs\OpenYR`. The `OpenYR.lnk` files start `OpenYR.exe`. A package without the launcher starts `Game.exe` instead. The Apps & Features entry is `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenYR`.
+The shortcuts are `OpenYR.lnk` on the desktop, when asked for, and `OpenYR.lnk` and `Uninstall OpenYR.lnk` in `Start Menu\Programs\OpenYR`. The `OpenYR.lnk` files start `OpenYR.exe`. A package without the launcher starts `OpenYRGame.exe` instead. The Apps & Features entry is `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenYR`.
 
 An install over an existing one replaces the program files, removes the program files the earlier build wrote that the new one does not ship, and leaves `user\` as it is. Uninstall removes what `openyr-install.ini` lists, the shortcuts and the registry entry. `user\` and `Debug\` stay unless `/DELETEDATA` is given.
 
@@ -343,7 +343,7 @@ target platform, so a 32-bit save still loads. The build number that LAN games
 and launch-file matches compare adds the platform in its top byte; see
 [Why the build is 64-bit only](#why-the-build-is-64-bit-only).
 
-The version resources in `Game.exe` and `Language.dll`, the title screen,
+The version resources in `OpenYRGame.exe` and `Language.dll`, the title screen,
 version dialog, crash report, and debug log banner all read these headers. A
 normal build shows the version and commit, such as `0.1.0 (ab12cd3)`, plus a
 marker when tracked files are modified. The commit identifies the build for
@@ -438,7 +438,7 @@ pull-request comment with direct nightly.link downloads.
 
 Publishing a GitHub release runs `Engine release`. It builds the release commit
 for `x64` with `-DOPENTS_OFFICIAL_BUILD=ON`, and packages its
-`Game.exe`, `Language.dll`, `Game.pdb`, `ui/`, and the project and third-party
+`OpenYRGame.exe`, `Language.dll`, `OpenYRGame.pdb`, `ui/`, and the project and third-party
 license notices in a zip named after the release tag and the platform, such as
 `OpenTS-v0.2.0-x64.zip`. It attaches the zip to the release, and appends notes
 generated from the manual's change records by

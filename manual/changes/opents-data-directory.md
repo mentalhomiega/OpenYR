@@ -10,4 +10,4 @@ credit:
 - MentalHomiega
 ---
 
-`OPENTS.INI` can name the game data directory and the user directory under `[Paths]`, with `DataDirectory=` and `UserDirectory=`. The game reads them from the file beside `Game.exe`, so a copy installed apart from its data finds that data without a command line option. A `-DATADIR=` or `-USERDIR=` option given on the command line takes its place.
+`OPENTS.INI` can name the game data directory and the user directory under `[Paths]`, with `DataDirectory=` and `UserDirectory=`. The game reads them from the file beside `OpenYRGame.exe`, so a copy installed apart from its data finds that data without a command line option. A `-DATADIR=` or `-USERDIR=` option given on the command line takes its place.

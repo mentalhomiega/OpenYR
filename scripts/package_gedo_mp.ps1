@@ -3,12 +3,12 @@
 #
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\package_gedo_mp.ps1 [-Version <text>] [-Build modern]
 #
-# The zip holds only our engine (Game.exe, Language.dll, the ui folder), the licences, the mod.ini files with the lobby
+# The zip holds only our engine (OpenYRGame.exe, Language.dll, the ui folder), the licences, the mod.ini files with the lobby
 # declarations that give the lobbies Mental Omega's and Gedo Edition's game modes (scripts\gedo_mp), the setup script that
 # makes the mod folders out of the player's own Mental Omega install, launchers and a README. It holds no Mental Omega,
 # Gedo Edition or Westwood file: each player unpacks it inside their own Mental Omega folder and runs the setup.
 # -Build agent32 packages build-agent32 and src-agent32 instead of build-modern and src-modern.
-# The package holds the build in build-<Build>\bin\Release, or in the folder -BinDir names. Game.exe and Language.dll
+# The package holds the build in build-<Build>\bin\Release, or in the folder -BinDir names. OpenYRGame.exe and Language.dll
 # must be 64-bit, or nothing is written.
 param([string]$Version = (Get-Date -Format 'yyyy-MM-dd'), [string]$Build = 'modern', [string]$BinDir = '')
 
@@ -21,7 +21,7 @@ $stage = Join-Path $out $name
 $zip = Join-Path $out "$name-$Version.zip"
 $files = Join-Path $PSScriptRoot 'gedo_mp'
 
-foreach ($needed in 'Game.exe', 'Language.dll', 'ui') {
+foreach ($needed in 'OpenYRGame.exe', 'Language.dll', 'ui') {
     if (-not (Test-Path (Join-Path $bin $needed))) { throw "No $needed in $bin. Build the Release configuration first." }
 }
 # Returns x64 or x86 for a Windows program or DLL, from the machine field of its PE header.
@@ -33,7 +33,7 @@ function Get-FileArch([string]$path) {
     if ($machine -eq 0x014C) { return 'x86' }
     return ('machine 0x{0:X4}' -f $machine)
 }
-foreach ($program in 'Game.exe', 'Language.dll') {
+foreach ($program in 'OpenYRGame.exe', 'Language.dll') {
     $path = Join-Path $bin $program
     if ((Get-FileArch $path) -ne 'x64') { throw "$path is $(Get-FileArch $path), not x64. Configure its build folder with -A x64 (docs\BUILDING.md)." }
 }
@@ -42,7 +42,7 @@ if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force }
 New-Item -ItemType Directory -Force $stage, (Join-Path $stage 'setup'), (Join-Path $stage 'licenses'), (Join-Path $stage 'user') | Out-Null
 
-Copy-Item (Join-Path $bin 'Game.exe'), (Join-Path $bin 'Language.dll') $stage
+Copy-Item (Join-Path $bin 'OpenYRGame.exe'), (Join-Path $bin 'Language.dll') $stage
 Copy-Item (Join-Path $bin 'ui') $stage -Recurse
 Copy-Item (Join-Path $source 'LICENSE.md') $stage
 Copy-Item (Join-Path $source 'thirdparty\licenses\*') (Join-Path $stage 'licenses')
@@ -66,9 +66,9 @@ RenderFrameRate=240
 # The package sits inside the Mental Omega folder, which is the game data folder: the one above it, or this folder
 # itself when the build was unpacked straight into the game folder.
 $findData = "set DATA=%~dp0..`r`nif exist `"%~dp0ra2md.mix`" set DATA=%~dp0.`r`n"
-"@echo off`r`n$($findData)start `"`" `"%~dp0Game.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=MentalOmega" |
+"@echo off`r`n$($findData)start `"`" `"%~dp0OpenYRGame.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=MentalOmega" |
     Set-Content -Encoding ascii (Join-Path $stage 'Play Mental Omega.cmd')
-"@echo off`r`n$($findData)start `"`" `"%~dp0Game.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=GedoEdition" |
+"@echo off`r`n$($findData)start `"`" `"%~dp0OpenYRGame.exe`" -DATADIR=`"%DATA%`" -USERDIR=`"%~dp0user`" -MOD=GedoEdition" |
     Set-Content -Encoding ascii (Join-Path $stage 'Play Gedo Edition.cmd')
 "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0setup_gedo_mp.ps1`" %*`r`npause" |
     Set-Content -Encoding ascii (Join-Path $stage 'Set up Mental Omega.cmd')

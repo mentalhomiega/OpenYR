@@ -1,6 +1,6 @@
 # End-to-end test of OpenYR.exe and its update copy, against a local feed and fake packages.
 #
-# The packages hold a dummy Game.exe, so nothing runs the game: the launcher and the update copy get
+# The packages hold a dummy OpenYRGame.exe, so nothing runs the game: the launcher and the update copy get
 # /NOGAME. The setup gets /NOSHORTCUTS, so no Start Menu, desktop or Apps & Features entry is written.
 # The launcher gets /QUIET, so no message box can wait for a click. Everything is written under a
 # temporary folder that the script removes. The Yuri's Revenge folder is a fake holding two dummy archives.
@@ -262,7 +262,7 @@ function New-Setup([string]$version, [string]$engine, [string]$output, [hashtabl
 	$stage = Join-Path $root ('stage-' + $version)
 	Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 	New-Item -ItemType Directory -Force (Join-Path $stage 'user'), (Join-Path $stage 'ui') | Out-Null
-	[IO.File]::WriteAllText((Join-Path $stage 'Game.exe'), $engine, [Text.Encoding]::ASCII)
+	[IO.File]::WriteAllText((Join-Path $stage 'OpenYRGame.exe'), $engine, [Text.Encoding]::ASCII)
 	Copy-Item -LiteralPath $Launcher -Destination (Join-Path $stage 'OpenYR.exe')
 	[IO.File]::WriteAllText((Join-Path $stage 'Language.dll'), 'language', [Text.Encoding]::ASCII)
 	[IO.File]::WriteAllText((Join-Path $stage 'LICENSE.md'), 'licence', [Text.Encoding]::ASCII)
@@ -380,7 +380,7 @@ try {
 	Check ($code -eq 0) 'the setup installs beta22 silently with exit code 0'
 	$record = Read-Text (Join-Path $install 'openyr-install.ini')
 	Check ($record.Contains('Build=beta22')) 'the install record names beta22'
-	Check (Test-Path -LiteralPath (Join-Path $install 'OpenYR.exe')) 'the launcher is installed beside Game.exe'
+	Check (Test-Path -LiteralPath (Join-Path $install 'OpenYR.exe')) 'the launcher is installed beside OpenYRGame.exe'
 
 	# The player's own settings: a feed under [Update], and files under user that an update must keep.
 	Add-Content -LiteralPath (Join-Path $install 'OPENTS.INI') -Value "[Update]`r`nFeedURL=$feed23`r`n" -Encoding ascii
@@ -394,7 +394,7 @@ try {
 	Check ($text.Contains('would ask to update from Beta 22 to Beta 23')) 'the check reads the feed from [Update] FeedURL and offers beta23'
 	Check ($text.Contains('Nothing was downloaded or changed')) 'the check-only run says it changed nothing'
 	Check ($text.Contains('the update copy would start as:') -and $text.Contains('/UPDATE=beta23') -and $text.Contains('/WAITFOR=')) 'the check-only run prints the update copy command it would start'
-	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta22') 'and Game.exe is still beta22'
+	Check ((Read-Text (Join-Path $install 'OpenYRGame.exe')) -eq 'engine beta22') 'and OpenYRGame.exe is still beta22'
 
 	$log = Join-Path $logs 'check-same.log'
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /FEED="' + $feed22 + '" /LOG="' + $log + '"')
@@ -436,7 +436,7 @@ try {
 
 	$log = Join-Path $logs 'normal-run.log'
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/NOGAME /QUIET /NOSHORTCUTS /FEED="' + $feed22 + '" /LOG="' + $log + '"')
-	Check ($code -eq 0 -and (Read-Text $log).Contains('Not starting Game.exe (/NOGAME).')) 'a normal run with nothing newer starts the game path and exits with 0'
+	Check ($code -eq 0 -and (Read-Text $log).Contains('Not starting OpenYRGame.exe (/NOGAME).')) 'a normal run with nothing newer starts the game path and exits with 0'
 
 	# The mod choice. /SETMOD writes the player's Mods= to user\RA2MD.INI, where the game's Mods screen reads it.
 	New-Item -ItemType Directory -Force (Join-Path $yuri 'Mods\Omega') | Out-Null
@@ -483,7 +483,7 @@ try {
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/UPDATENOW=' + $waiter.Id + ' /NOGAME /QUIET /NOSHORTCUTS /FEED="' + $feed22 + '" /LOG="' + $log + '"')
 	$text = Read-Text $log
 	Check ($code -eq 0 -and $text.Contains('has closed.') -and $text.Contains('There is no update to install now.')) 'an update asked for in the game, with nothing newer in the feed, installs nothing'
-	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta22') 'and Game.exe is still beta22'
+	Check ((Read-Text (Join-Path $install 'OpenYRGame.exe')) -eq 'engine beta22') 'and OpenYRGame.exe is still beta22'
 
 	$log = Join-Path $logs 'update-now.log'
 	$waiter = Start-Waiter 3
@@ -493,7 +493,7 @@ try {
 	$text = Read-Text $log
 	Check ($code -eq 0 -and $text.Contains('has closed.') -and $text.Contains('requested in the game.')) 'an update asked for in the game waits for the game to close and starts the update copy without a question'
 	Check ($text.Contains('Updated to Beta 23.')) 'and the update copy installs beta23'
-	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta23') 'Game.exe is now the beta23 package'
+	Check ((Read-Text (Join-Path $install 'OpenYRGame.exe')) -eq 'engine beta23') 'OpenYRGame.exe is now the beta23 package'
 
 	# The update itself: download, check, run the setup over the install, then start the game (not here).
 	$helper = Join-Path $root 'helper-update'
@@ -508,8 +508,8 @@ try {
 	Check ($code -eq 0) 'the update copy exits with 0 when the update installs'
 	Check ($text.Contains('has closed.')) 'the update copy waits for the process named by /WAITFOR before it runs the setup'
 	Check ($text.Contains('Updated to Beta 23.')) 'the log says the install is now beta23'
-	Check ($text.Contains('Not starting Game.exe (/NOGAME).')) 'and it would start Game.exe, which the test skips'
-	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta23') 'Game.exe is now the beta23 package'
+	Check ($text.Contains('Not starting OpenYRGame.exe (/NOGAME).')) 'and it would start OpenYRGame.exe, which the test skips'
+	Check ((Read-Text (Join-Path $install 'OpenYRGame.exe')) -eq 'engine beta23') 'OpenYRGame.exe is now the beta23 package'
 	Check ((Read-Text (Join-Path $install 'openyr-install.ini')).Contains('Build=beta23')) 'the install record names beta23'
 	$config = Read-Text (Join-Path $install 'OPENTS.INI')
 	Check ($config.Contains('[Update]') -and $config.Contains("FeedURL=$feed23")) 'the update keeps the [Update] settings in OPENTS.INI'
@@ -523,7 +523,7 @@ try {
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/CHECKONLY /QUIET /NOSHORTCUTS /LOG="' + $log + '"')
 	Check ((Read-Text $log).Contains('not newer than the Beta 23 installed')) 'after the update the same feed offers nothing'
 
-	# The file-level update. beta24 changes Game.exe, adds a ui file and drops Language.dll; the feed offers the
+	# The file-level update. beta24 changes OpenYRGame.exe, adds a ui file and drops Language.dll; the feed offers the
 	# patch from beta23 beside the full setup.
 	$list23 = Join-Path $root 'files23.json'
 	[void](Write-InstallFileList (Join-Path $root 'stage-beta23') 'beta23' 'e2e' $list23)
@@ -545,7 +545,7 @@ try {
 	$text = Wait-Log $log 'Updated to Beta 24'
 	Check ($text.Contains('Patch plan: 2 file(s) to write, 1 to remove.')) 'the update copy plans two files to write and one to remove from the installed files'
 	Check ($text.Contains('Updated to Beta 24 (patch).') -and -not $text.Contains('Updating OpenYR in')) 'the update is done by the patch, and the setup does not run'
-	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta24 with changes' -and (Read-Text (Join-Path $install 'ui\added.txt')) -eq 'added page') 'Game.exe is changed and the new ui file is added'
+	Check ((Read-Text (Join-Path $install 'OpenYRGame.exe')) -eq 'engine beta24 with changes' -and (Read-Text (Join-Path $install 'ui\added.txt')) -eq 'added page') 'OpenYRGame.exe is changed and the new ui file is added'
 	Check (-not (Test-Path -LiteralPath (Join-Path $install 'Language.dll'))) 'the file beta24 dropped is removed'
 	$record = Read-Text (Join-Path $install 'openyr-install.ini')
 	Check ($record.Contains('Build=beta24') -and $record.Contains('ui\added.txt') -and $record.Contains('Uninstall OpenYR.exe') -and -not $record.Contains('Language.dll')) 'the install record names beta24, the new file and the uninstaller, and not the dropped file'
@@ -558,7 +558,7 @@ try {
 	$tamper = Join-Path $root 'stage-tamper'
 	Remove-Item -LiteralPath $tamper -Recurse -Force -ErrorAction SilentlyContinue
 	Copy-Item -LiteralPath (Join-Path $root 'stage-beta25') -Destination $tamper -Recurse
-	[IO.File]::WriteAllText((Join-Path $tamper 'Game.exe'), 'tampered engine', [Text.Encoding]::ASCII)
+	[IO.File]::WriteAllText((Join-Path $tamper 'OpenYRGame.exe'), 'tampered engine', [Text.Encoding]::ASCII)
 	[void](New-PatchZip $tamper (Get-InstallFileList $tamper) (Read-OldFileList $list24 $root) $assets25['OpenYR-beta25-patch-from-beta24.zip'])
 	$feed25 = Join-Path $root 'feed-beta25.json'
 	New-AssetFeed 'beta25' $assets25 $feed25
@@ -568,7 +568,7 @@ try {
 	$code = Run-Exe 'launcher' (Join-Path $install 'OpenYR.exe') ('/UPDATENOW=' + $waiter.Id + ' /NOGAME /QUIET /NOSHORTCUTS /FEED="' + $feed25 + '" /LOG="' + $log + '"')
 	$text = Wait-Log $log 'Updated to Beta 25'
 	Check ($text.Contains('in the patch does not match the file list') -and $text.Contains('The update continues with the full setup.')) 'a patch file that fails the list is refused and the update falls back to the setup'
-	Check ((Read-Text (Join-Path $install 'Game.exe')) -eq 'engine beta25' -and (Read-Text (Join-Path $install 'openyr-install.ini')).Contains('Build=beta25')) 'the setup installs beta25, and nothing of the tampered file is left'
+	Check ((Read-Text (Join-Path $install 'OpenYRGame.exe')) -eq 'engine beta25' -and (Read-Text (Join-Path $install 'openyr-install.ini')).Contains('Build=beta25')) 'the setup installs beta25, and nothing of the tampered file is left'
 }
 finally {
 	$realAfter = Get-Real-State

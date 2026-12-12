@@ -88,7 +88,7 @@ The six training scenes are in `tests/pgo` and `menu-layout-fit.txt`. What is mi
   list must cover start-up, loading and the menus as well as the battles. The script's scenes cover part of it.
 - The package script takes a switch that runs the three steps (instrumented build, training, optimised link) and
   packages the result.
-- The release check runs the dev check and regress on the profile-guided `Game.exe`, since that is the file players
+- The release check runs the dev check and regress on the profile-guided `OpenYRGame.exe`, since that is the file players
   get.
 
 **Determinism and saves.** The profile-guided builds gave the plain build's state hashes in every run of 2026-12-04:

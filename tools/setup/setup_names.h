@@ -24,6 +24,11 @@ inline constexpr wchar_t const * const RecordName = L"openyr-install.ini";
 inline constexpr wchar_t const * const UserFolder = L"user";
 inline constexpr wchar_t const * const DebugFolder = L"Debug";
 
+// The game executable. Builds before the rename shipped it as Game.exe, which NVIDIA's overlay mistakes for another game.
+// An update or setup over such an install installs the new name and removes the old one.
+inline constexpr wchar_t const * const GameExeName = L"OpenYRGame.exe";
+inline constexpr wchar_t const * const LegacyGameExeName = L"Game.exe";
+
 namespace names {
 
 inline wchar_t Upper(wchar_t character)

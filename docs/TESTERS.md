@@ -54,7 +54,7 @@ mission. Pick one, set the difficulty and press Play. With the classic menus, us
 Campaign > **Mission Select**.
 
 `Play mission.bat` also starts any campaign mission without playing the ones before it. It comes with the zip, not the setup; keep it in
-the same folder as `Game.exe`.
+the same folder as `OpenYRGame.exe`.
 
 - **Double-click it**, type the mission (`A1` to `A7` for Allied, `S1` to `S7` for Soviet) and
   press Enter, then type the difficulty (0 easy, 1 normal, 2 hard) or press Enter for normal.
@@ -68,7 +68,7 @@ include the mission and difficulty.
 are lost at the next launch. Change them before launching instead:
 
 - Start `Play.bat`, set them in Options, leave the menu, and close the game; or
-- edit `user\RA2MD.INI` in Notepad. The `user` folder is next to `Game.exe`, not in Documents.
+- edit `user\RA2MD.INI` in Notepad. The `user` folder is next to `OpenYRGame.exe`, not in Documents.
   For example, under `[Video]`:
 
   ```
@@ -115,7 +115,7 @@ this with other testers, everyone on the same OpenYR build:
    changed. When the copy is ready, choose Start CnCNet. It starts the CnCNet client from the new
    folder, and this game closes.
 
-   Without the page, double-click `CnCNet setup.bat` in the OpenYR folder, beside `Game.exe`
+   Without the page, double-click `CnCNet setup.bat` in the OpenYR folder, beside `OpenYRGame.exe`
    (`%LOCALAPPDATA%\Programs\OpenYR` unless you chose another folder), and choose 1. It makes the
    same copy, asks before changing anything, and prints every file it changes.
 2. Players on the same home network can use a LAN lobby. Players in different places use a
@@ -129,10 +129,10 @@ this with other testers, everyone on the same OpenYR build:
    [CnCNet page](CNCNET_TESTING.md#game-modes) lists each mode.
 4. To chat during a match, press Enter for a message to everyone or Backspace for your allies, type it,
    and press Enter to send.
-5. After the match, desync or not, send the `Debug` folder beside `Game.exe` from every player.
+5. After the match, desync or not, send the `Debug` folder beside `OpenYRGame.exe` from every player.
 6. If the client updates and the game stops starting OpenYR, open the CnCNet page. If it says the
    client edits are missing, choose Repair copy. Without the page, check that the copy's
-   `Resources\ClientDefinitions.ini` still has `GameExecutableNames=Game.exe`, and run
+   `Resources\ClientDefinitions.ini` still has `GameExecutableNames=OpenYRGame.exe`, and run
    `CnCNet setup.bat` again with a new folder if it does not.
 7. To remove the copy, choose Remove OpenYR copy on the CnCNet page and confirm, or run
    `CnCNet setup.bat` and choose 2. Either deletes only that folder.
@@ -221,14 +221,19 @@ Send each problem with:
 - **What you did**, step by step, and the map or mission.
 - **What you expected** and **what happened**.
 - **A screenshot**, if you can.
-- **The game's log:** the newest file in the `Debug` folder next to `Game.exe`.
-- **After a crash:** the newest folder in `Exceptions` next to `Game.exe`.
+- **The game's log:** the newest file in the `Debug` folder next to `OpenYRGame.exe`.
+- **After a crash:** the newest folder in `Exceptions` next to `OpenYRGame.exe`.
 
 Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
 - **Since Beta 35.3 (in development):**
+  - **Game file name:**
+    - The game is `OpenYRGame.exe`, not `Game.exe`, so NVIDIA ShadowPlay and GeForce Experience no longer take it
+      for another game. The setup and the launcher's update install the new name and remove the old file. A
+      shortcut you made yourself to `Game.exe` has to be pointed at `OpenYR.exe` or `OpenYRGame.exe`. A CnCNet
+      copy shows Repair copy once; Update copy moves it to the new name and puts the client's own `game.exe` back.
   - **Mental Omega:**
     - ConYard Start gives every house a built construction yard in place of its MCV, for Allied, Soviet, Epsilon
       and Foehn countries.
@@ -835,7 +840,7 @@ Copy the form below once for your details, and the issue block once per problem.
     hand, but later betas can be installed this way.
   - **CnCNet after an update:** your CnCNet copy keeps the old game until you refresh it. After
     each update, open the main menu's CnCNet page and press **Update copy**. If the page says
-    `Game.exe` differs from this build's, the copy is out of date.
+    `OpenYRGame.exe` differs from this build's, the copy is out of date.
   - **Custom maps online:** maps from the CnCNet client's map list made with map editors (such as
     Reconcile) failed to load and ended the match at once with a win. They now load as in the
     original. If a map really can't be read, the game now closes instead of starting an empty

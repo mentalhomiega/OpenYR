@@ -233,7 +233,7 @@ std::vector<PayloadFileType> Package(char const * engine, char const * build, bo
 		files.push_back(file);
 	};
 
-	add("Game.exe", engine);
+	add("OpenYRGame.exe", engine);
 	add("OpenYR.exe", "launcher");
 	add("content.ini", "content");
 	add("Language.dll", "language");
@@ -355,14 +355,14 @@ void Test_Cmd_Paths(void)
 void Test_Zip(void)
 {
 	std::string const engine = "engine bytes";
-	std::string const zip = Make_Zip({{"Game.exe", engine}, {"ui/theme.txt", "theme"}, {"../escape.txt", "x"}, {"sub/", ""}});
+	std::string const zip = Make_Zip({{"OpenYRGame.exe", engine}, {"ui/theme.txt", "theme"}, {"../escape.txt", "x"}, {"sub/", ""}});
 
 	std::vector<PayloadFileType> files;
 	std::wstring error;
 	bool const ok = setup::Load_Zip_Payload(zip, files, error);
 	Check(ok, "a stored zip reads");
 	Check(files.size() == 2, "entries with a '..' step are skipped and directories hold no file");
-	Check(files.size() == 2 && files[0].Name == L"Game.exe" && files[0].Data == engine, "a stored file comes back with its bytes");
+	Check(files.size() == 2 && files[0].Name == L"OpenYRGame.exe" && files[0].Data == engine, "a stored file comes back with its bytes");
 	Check(files.size() == 2 && files[1].Name == L"ui\\theme.txt", "a name with forward slashes is read with backslashes");
 
 	std::string corrupt = zip;
@@ -370,7 +370,7 @@ void Test_Zip(void)
 	std::vector<PayloadFileType> broken;
 	Check(!setup::Load_Zip_Payload(corrupt, broken, error), "an entry failing its checksum is refused");
 
-	std::string const deflated = Make_Zip({{"Game.exe", engine}}, true);
+	std::string const deflated = Make_Zip({{"OpenYRGame.exe", engine}}, true);
 	std::vector<PayloadFileType> compressed;
 	Check(!setup::Load_Zip_Payload(deflated, compressed, error), "a compressed entry is refused, since the setup reads stored entries");
 
@@ -384,7 +384,7 @@ void Test_Zip(void)
 void Test_Zip_Hostile_Names(void)
 {
 	std::vector<std::pair<std::string, std::string>> entries = {
-		{"Game.exe", "engine"},
+		{"OpenYRGame.exe", "engine"},
 		{"C:/evil.txt", "x"},
 		{"C:evil.txt", "x"},
 		{"/absolute.txt", "x"},
@@ -392,7 +392,7 @@ void Test_Zip_Hostile_Names(void)
 		{"ui/../../escape.txt", "x"},
 		{"ui\\..\\..\\escape.txt", "x"},
 		{"ui/..", "x"},
-		{"Game.exe:stream", "x"},
+		{"OpenYRGame.exe:stream", "x"},
 		{"ui//double.txt", "x"},
 		{"ui/dot.", "x"},
 		{"ui/space ", "x"},
@@ -408,11 +408,11 @@ void Test_Zip_Hostile_Names(void)
 	std::wstring error;
 	Check(setup::Load_Zip_Payload(Make_Zip(entries), files, error), "a zip with hostile names still reads");
 	Check(files.size() == 2, "only the two plain names are kept");
-	Check(files.size() == 2 && files[0].Name == L"Game.exe" && files[1].Name == L"ui\\ok.txt", "and they are the plain ones");
+	Check(files.size() == 2 && files[0].Name == L"OpenYRGame.exe" && files[1].Name == L"ui\\ok.txt", "and they are the plain ones");
 
 	// An entry whose data header is placed near the top of the 32-bit range must not be read, even
 	// where adding the header size to the offset would wrap around.
-	std::string damaged = Make_Zip({{"Game.exe", "engine"}});
+	std::string damaged = Make_Zip({{"OpenYRGame.exe", "engine"}});
 	std::string::size_type const central = damaged.find("PK\x01\x02");
 	Check(central != std::string::npos, "the test zip has a directory entry to damage");
 	if (central != std::string::npos) {
@@ -424,14 +424,14 @@ void Test_Zip_Hostile_Names(void)
 	}
 
 	std::vector<PayloadFileType> dotted;
-	Check(setup::Load_Zip_Payload(Make_Zip({{"./Game.exe", "engine"}}), dotted, error) && dotted.size() == 1 && dotted[0].Name == L"Game.exe", "a leading './' is dropped from a name");
+	Check(setup::Load_Zip_Payload(Make_Zip({{"./OpenYRGame.exe", "engine"}}), dotted, error) && dotted.size() == 1 && dotted[0].Name == L"OpenYRGame.exe", "a leading './' is dropped from a name");
 }
 
 
 void Test_Embedded(void)
 {
 	std::string const stub(4096, 'M');
-	std::string const zip = Make_Zip({{"Game.exe", "engine"}});
+	std::string const zip = Make_Zip({{"OpenYRGame.exe", "engine"}});
 
 	std::string trailer;
 	std::uint64_t const offset = stub.size();
@@ -521,7 +521,7 @@ void Test_Install_And_Uninstall(void)
 	std::string const yuri_ini_before = Read_Text(Path_Of(Yuri, L"RA2MD.INI"));
 
 	Check(Install(folder, version1, true, error), "a fresh install succeeds");
-	Check(Read_Text(Path_Of(folder, L"Game.exe")) == "engine v1", "Game.exe is the package's");
+	Check(Read_Text(Path_Of(folder, L"OpenYRGame.exe")) == "engine v1", "OpenYRGame.exe is the package's");
 	Check(Exists(Path_Of(folder, L"Language.dll")) && Exists(Path_Of(folder, L"ui\\theme.txt")), "Language.dll and ui are installed");
 	Check(Exists(Path_Of(folder, L"licenses\\old-library.txt")), "licences are installed");
 	Check(Exists(Path_Of(folder, L"LICENSE.md")) && Exists(Path_Of(folder, L"TESTERS.md")), "LICENSE.md and TESTERS.md are installed");
@@ -538,7 +538,7 @@ void Test_Install_And_Uninstall(void)
 	setup::InstalledType record = setup::Read_Installed(folder);
 	Check(record.Present && record.Build == L"2026-10-14i" && record.Commit == L"abc1234", "the record holds the build and commit");
 	Check(record.Files.size() == 10, "the record lists the nine program files and the uninstaller");
-	Check(Exists(Path_Of(folder, L"OpenYR.exe")), "the launcher is installed beside Game.exe");
+	Check(Exists(Path_Of(folder, L"OpenYR.exe")), "the launcher is installed beside OpenYRGame.exe");
 
 	std::wstring target;
 	Check(setup::Shortcut_Target(Path_Of(Programs, L"OpenYR\\OpenYR.lnk"), target) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")), "the Start Menu entry starts the launcher");
@@ -560,7 +560,7 @@ void Test_Install_And_Uninstall(void)
 	auto const version2 = Package("engine v2 with more", "2026-10-15a", true, false);
 	Check(setup::Read_Installed(folder).Build == L"2026-10-14i", "before an update the install reports the old build");
 	Check(Install(folder, version2, true, error), "an update over the install succeeds");
-	Check(Read_Text(Path_Of(folder, L"Game.exe")) == "engine v2 with more", "the update replaces Game.exe");
+	Check(Read_Text(Path_Of(folder, L"OpenYRGame.exe")) == "engine v2 with more", "the update replaces OpenYRGame.exe");
 	Check(Exists(Path_Of(folder, L"ui\\new-panel.txt")), "a file new in the update is installed");
 	Check(!Exists(Path_Of(folder, L"licenses\\old-library.txt")), "a file the update no longer ships is removed");
 	Check(Read_Text(Path_Of(folder, L"user\\RA2MD.INI")) == "[Video]\r\nScreenWidth=1920\r\n", "an update keeps the player's settings");
@@ -574,7 +574,7 @@ void Test_Install_And_Uninstall(void)
 	uninstall_request.Where = Where();
 	std::vector<std::wstring> left;
 	Check(setup::Uninstall_Package(uninstall_request, nullptr, error, left), "uninstall keeping the data succeeds");
-	Check(!Exists(Path_Of(folder, L"Game.exe")) && !Exists(Path_Of(folder, L"Language.dll")), "uninstall removes the program files");
+	Check(!Exists(Path_Of(folder, L"OpenYRGame.exe")) && !Exists(Path_Of(folder, L"Language.dll")), "uninstall removes the program files");
 	Check(!Exists(Path_Of(folder, L"OPENTS.INI")) && !Exists(Path_Of(folder, L"openyr-install.ini")), "uninstall removes the configuration and the record");
 	Check(!Exists(Path_Of(Desktop, L"OpenYR.lnk")), "uninstall removes the desktop shortcut");
 	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR.lnk")), "uninstall removes the Start Menu entry");
@@ -644,7 +644,7 @@ void Test_Damaged_Record(void)
 	Check(setup::Uninstall_Package(request, nullptr, error, left), "an uninstall over a damaged record succeeds");
 	Check(Read_Text(outside) == "keep me", "an uninstall deletes nothing outside the install folder");
 	Check(Read_Text(Path_Of(folder, L"user\\RA2MD.INI")) == "settings" && Read_Text(Path_Of(folder, L"Debug\\log.txt")) == "log", "and keeps the settings and the log a damaged line named");
-	Check(!Exists(Path_Of(folder, L"Game.exe")), "while the program files are removed");
+	Check(!Exists(Path_Of(folder, L"OpenYRGame.exe")), "while the program files are removed");
 }
 
 
@@ -697,7 +697,7 @@ void Test_Junction(void)
 	}
 
 	Check(setup::Crosses_Link(folder, L"ui\\theme.txt"), "a file below a junction is reported as crossing a link");
-	Check(!setup::Crosses_Link(folder, L"ui") && !setup::Crosses_Link(folder, L"Game.exe") && !setup::Crosses_Link(folder, L"other\\file.txt"), "a link itself, a plain file and a missing folder are not crossings");
+	Check(!setup::Crosses_Link(folder, L"ui") && !setup::Crosses_Link(folder, L"OpenYRGame.exe") && !setup::Crosses_Link(folder, L"other\\file.txt"), "a link itself, a plain file and a missing folder are not crossings");
 
 	Check(!Install(folder, files, false, error) && !error.empty(), "an update refuses to write through a junction");
 	Check(Read_Text(Path_Of(target, L"theme.txt")) == "precious", "and the folder the junction points at is unchanged");
@@ -710,7 +710,7 @@ void Test_Junction(void)
 	Check(!setup::Uninstall_Package(request, nullptr, error, left), "an uninstall reports the file it left behind a junction");
 	Check(Read_Text(Path_Of(target, L"theme.txt")) == "precious", "and deletes nothing in the folder the junction points at");
 	Check(setup::Is_Directory(folder + L"\\ui"), "and the junction itself is kept");
-	Check(!Exists(Path_Of(folder, L"Game.exe")), "while the program files beside it are removed");
+	Check(!Exists(Path_Of(folder, L"OpenYRGame.exe")), "while the program files beside it are removed");
 
 	// DeleteData removes a junction at user\ as a link, without emptying what it points at.
 	Make_File(Path_Of(Root + L"\\user-target", L"saves.sav"), "a save");
@@ -785,7 +785,7 @@ void Test_Shortcuts(void)
 	std::wstring const folder = Installs + L"\\Shortcuts";
 	std::wstring const desktop_link = Path_Of(Desktop, L"OpenYR.lnk");
 	std::wstring const launcher = Path_Of(folder, L"OpenYR.exe");
-	std::wstring const game = Path_Of(folder, L"Game.exe");
+	std::wstring const game = Path_Of(folder, L"OpenYRGame.exe");
 	std::wstring target;
 
 	std::vector<PayloadFileType> no_launcher;
@@ -797,7 +797,7 @@ void Test_Shortcuts(void)
 
 	setup::Delete_File_Forced(desktop_link);
 	Check(Install_Keeping_Desktop(folder, no_launcher, false, error), "a package without the launcher installs");
-	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, game), "without a launcher the shortcut starts Game.exe");
+	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, game), "without a launcher the shortcut starts OpenYRGame.exe");
 	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")), "without a launcher there is no content entry");
 
 	Check(Install_Keeping_Desktop(folder, Package("engine", "beta23", false, false), true, error), "an update that keeps the desktop shortcut succeeds");
@@ -833,6 +833,26 @@ void Test_Shortcuts(void)
 	Check(setup::Uninstall_Package(quiet_uninstall, nullptr, error, left), "an uninstall with no shortcuts succeeds");
 	std::wstring version;
 	Check(Exists(desktop_link) && setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey.c_str(), L"DisplayName", version), "and it leaves the desktop shortcut and the Apps & Features entry in place");
+
+	// An install made before the rename holds Game.exe, lists it in the record and has a desktop shortcut that starts it.
+	Check(Install_Keeping_Desktop(folder, Package("engine", "beta23", false, false), false, error), "an install to turn into an older one succeeds");
+	std::wstring const legacy = Path_Of(folder, L"Game.exe");
+	Make_File(legacy, "old engine");
+	setup::InstalledType older = setup::Read_Installed(folder);
+	older.Files.push_back(L"Game.exe");
+	setup::BuildType old_build;
+	old_build.Build = L"beta22";
+	Check(setup::Write_Install_Record(folder, old_build, older.Yuri, older.Files, error), "the older install's record lists Game.exe");
+	setup::Delete_File_Forced(desktop_link);
+	Check(setup::Create_Shortcut(desktop_link, legacy, folder, legacy, 0, L"OpenYR", error), "a shortcut to the older Game.exe is in place");
+	Check(Install_Keeping_Desktop(folder, Package("engine", "beta24", false, false), true, error), "an update over the older install succeeds");
+	Check(Exists(game) && !Exists(legacy), "it installs OpenYRGame.exe and removes the older Game.exe");
+	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, launcher), "the older shortcut is refreshed to start the launcher");
+
+	// A Game.exe the record does not name is not ours to remove.
+	Make_File(legacy, "someone else's file");
+	Check(Install_Keeping_Desktop(folder, Package("engine", "beta25", false, false), true, error) && Exists(legacy), "an update leaves a Game.exe that the record does not list");
+	setup::Delete_File_Forced(legacy);
 	setup::Delete_File_Forced(desktop_link);
 	setup::Remove_Tree(folder, error);
 }
@@ -844,15 +864,15 @@ void Test_Refusals(void)
 	std::vector<PayloadFileType> files = Package("engine", "2026-10-14i", false, false);
 
 	Check(!Install(Yuri + L"\\inside", files, false, error), "an install inside the Yuri's Revenge folder is refused");
-	Check(!Exists(Path_Of(Yuri + L"\\inside", L"Game.exe")), "and nothing is written there");
+	Check(!Exists(Path_Of(Yuri + L"\\inside", L"OpenYRGame.exe")), "and nothing is written there");
 
 	std::vector<PayloadFileType> no_engine;
 	for (PayloadFileType const & file : files) {
-		if (file.Name != L"Game.exe") {
+		if (file.Name != L"OpenYRGame.exe") {
 			no_engine.push_back(file);
 		}
 	}
-	Check(!Install(Installs + L"\\no-engine", no_engine, false, error), "a package without Game.exe is refused");
+	Check(!Install(Installs + L"\\no-engine", no_engine, false, error), "a package without OpenYRGame.exe is refused");
 	Check(!setup::Is_Directory(Installs + L"\\no-engine"), "and the folder is not created for it");
 
 	std::wstring folder_error;
