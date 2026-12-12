@@ -13,7 +13,7 @@ WHAT YOU NEED
 INSTALL
 1. If your Mental Omega folder is under Program Files, copy the whole folder to a place you can write to, such as
    D:\Games\Mental Omega. The setup writes a Mods folder in it.
-2. Unpack this package inside the Mental Omega folder, so that Game.exe is at <Mental Omega>\OpenYR-GedoMP\Game.exe.
+2. Unpack this package inside the Mental Omega folder, so that OpenYRGame.exe is at <Mental Omega>\OpenYR-GedoMP\OpenYRGame.exe.
    Its files may also go straight into the Mental Omega folder; the setup and the Play launchers find it either way.
 3. Run "Set up Mental Omega.cmd" once. It makes <Mental Omega>\Mods\MentalOmega, and <Mental Omega>\Mods\GedoEdition
    when it finds GedoRules.ini in the Mental Omega folder. The big files are links to your own files, so they take
@@ -52,4 +52,4 @@ KNOWN LIMITS
   servers were not.
 
 Report a problem with the room or a match in the OpenYR test channel and attach the newest file in the Debug folder
-next to Game.exe.
+next to OpenYRGame.exe.

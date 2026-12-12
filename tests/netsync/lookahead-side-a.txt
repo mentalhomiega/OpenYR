@@ -4,7 +4,7 @@
 ; wait; the later ones come after the first evaluations at frames 64, 128 and 256.
 ; Expect: MaxAhead is 9 at the start (StartRoundTrip=80) and stays 9 (no timing event), order delays of 9 to 11
 ; frames, and IN SYNC. Without -MeasuredMaxAhead the same run starts at 60 and moves to 3/15 at frame 318.
-; Run: scripts/run_netsync.ps1 -GameExe <Game.exe> -DataDir <game data> -Tunnel -LatencyMs 40 -RelayBuffer 2048 -GameSpeed 0 -FrameSendRate 3 -MeasuredMaxAhead -StartRoundTripMs 80 -Seconds 120 -ScriptA tests/netsync/lookahead-side-a.txt -ScriptB tests/netsync/lookahead-side-b.txt
+; Run: scripts/run_netsync.ps1 -GameExe <OpenYRGame.exe> -DataDir <game data> -Tunnel -LatencyMs 40 -RelayBuffer 2048 -GameSpeed 0 -FrameSendRate 3 -MeasuredMaxAhead -StartRoundTripMs 80 -Seconds 120 -ScriptA tests/netsync/lookahead-side-a.txt -ScriptB tests/netsync/lookahead-side-b.txt
 1 log netsync side A: measured look-ahead orders
 12 order AMCV 54 97
 13 order AMCV 52 97

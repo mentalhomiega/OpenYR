@@ -1,12 +1,12 @@
-# Runs two copies of one build's Game.exe on this machine as a two-player network match over
+# Runs two copies of one build's OpenYRGame.exe on this machine as a two-player network match over
 # loopback, each with -SYNCLOG, then compares the frame check values the two copies logged.
 # It reports the ticks each side played, whether either side reported an out-of-sync game, and the
 # first frame whose check values differ. When the game reports a desync it also lists the first
 # lines where the two out-of-sync reports differ, from their object sections on.
 #
-# -GameExe is the Game.exe to run and -DataDir the Yuri's Revenge folder that holds the game data.
+# -GameExe is the OpenYRGame.exe to run and -DataDir the Yuri's Revenge folder that holds the game data.
 # -WorkDir holds each copy's user folder and the relay log; it defaults to a netsync folder beside
-# Game.exe. -Map is a skirmish map in the game data.
+# OpenYRGame.exe. -Map is a skirmish map in the game data.
 # -Seconds is how long both copies run before they are stopped. -AI seats that many computer players,
 # the same way on both copies. -AICountries gives their countries in order, from the third seat on.
 # -ScriptA and -ScriptB are optional autotest scripts for each copy. The runner adds a log line at
@@ -18,8 +18,8 @@
 #
 # Each copy binds 127.0.0.1 (the BindAddress key), so nothing listens on the network and no firewall
 # rule is needed. Both copies run hidden and muted, with unattended settings: no movies, and no
-# question about sending problem reports. The copies share the Debug folder beside Game.exe, so
-# runs of one Game.exe take turns, and at most four games run at once on the machine. Only the
+# question about sending problem reports. The copies share the Debug folder beside OpenYRGame.exe, so
+# runs of one OpenYRGame.exe take turns, and at most four games run at once on the machine. Only the
 # PIDs this runner started are stopped.
 #
 # Each port the run uses is held by a machine-wide lock. When no port parameter is given, a run whose
@@ -44,7 +44,7 @@ param(
     [string]$Map = 'XMP29U2.MAP',
     [ValidateRange(0, 6)][int]$AI = 2,
     [string]$AICountries = '',
-    # The Game.exe to run, and the Yuri's Revenge folder with the game data. Both are required.
+    # The OpenYRGame.exe to run, and the Yuri's Revenge folder with the game data. Both are required.
     [string]$GameExe = '',
     [string]$DataDir = '',
     [string]$WorkDir = '',
@@ -124,7 +124,7 @@ param(
 
 $root = Split-Path $PSScriptRoot -Parent
 if (-not $GameExe -or -not (Test-Path -LiteralPath $GameExe -PathType Leaf)) {
-    "netsync: -GameExe must name an existing Game.exe"
+    "netsync: -GameExe must name an existing OpenYRGame.exe"
     exit 1
 }
 if (-not $DataDir -or -not (Test-Path -LiteralPath $DataDir -PathType Container)) {
@@ -183,7 +183,7 @@ foreach ($script in @($ScriptA, $ScriptB, $ScriptC)) {
     }
 }
 
-# One lock per Game.exe folder, so runs of one build take turns. A runner that was killed leaves
+# One lock per OpenYRGame.exe folder, so runs of one build take turns. A runner that was killed leaves
 # its lock abandoned, which the next one takes over. A stuck runner makes the next one give up.
 $lockMinutes = 30
 $lockId = ([BitConverter]::ToString([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($bin.ToLowerInvariant()))) -replace '-', '').Substring(0, 16)
