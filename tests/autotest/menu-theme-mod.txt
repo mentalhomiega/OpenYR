@@ -1,7 +1,7 @@
 ; The modern menus with the test mod menu-theme-mod, whose [MenuTheme] gives made-up colours and pictures: a green accent, amber labels, cyan text on controls, a dark red panel, a background, title art and red and orange button pictures.
 ; Expected: the log has "[MenuTheme] Test theme: accent #20a060, text #ffd000, alt text #00e0ff, panel #301010, disabled #808000" and a "[MenuTheme] Background: theme-bg.png, 320x180" line for each of the four pictures; the audit lines of the buttons show the cyan control text (rgba 0,224,255) and the captions amber; the title menu shows the purple title art, the other screens the green background, and the buttons are the red picture, orange under the pointer.
 ; The logo picture has a transparent border: the log has "Logo drawn from 20,8 160x48", and on the title menu the logo box is centred on the panel (centred logo reveal off 0.0dp), 120% of its width, with a gap of 16dp above it.
-; Run: scripts/run_autotest.ps1 -Build agent74 -Script src-agent74/tests/autotest/menu-theme-mod.txt -Mods src-agent74/tests/autotest/menu-theme-mod -Menus -Width 1280 -Height 720 -Seconds 90 -Filter "MenuTheme|AUTOTEST audit|UI error|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent74 -Script src-agent74/tests/autotest/menu-theme-mod.txt -Mods src-agent74/tests/autotest/menu-theme-mod -Menus -Width 1280 -Height 720 -Seconds 90 -Filter "MenuTheme|AUTOTEST audit|AUTOTEST (centred|gap)|UISCRIPT +box #(logo|reveal)|UI error|Exception"
 ui waitfor backdrop
 ui wait 2500
 ui shot theme-title
