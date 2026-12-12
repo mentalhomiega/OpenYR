@@ -27,6 +27,8 @@ The rules below apply to every menu, settings page, lobby and dialog. The modern
 7. **Focus.** A button the keyboard has reached gets a thicker edge, and a check box label an underline, besides the brighter text.
 8. **Panels.** A panel has a 1 dp edge, a 6 dp corner and a 16 dp title over a rule.
 
+9. **Lobby tips.** The skirmish lobby and the LAN and CnCNet rooms keep one `#lobbytip` line at the foot of their options. It shows the `desc` of the control under the pointer or the keyboard focus (`Describe_Setting`, `code/ui/rml/rmlview.cpp`) and is empty, at the same height, over a control with none. A mod's option shows its `ToolTip`; our own options carry short texts in the page. A row a game mode forces carries a padlock (`.lock`, drawn from `ui/glyphs.png`, made by `tools/uitheme/make_glyphs.py`) and its tip begins "Set by <mode>.". The sheet `ui/lobbyextras.rcss` holds the tip line, padlock, start pin and game list glyph styles so the theme files stay untouched. Pins and glyphs never rely on colour: a free pin is a hollow disc and a taken one a square with a thick edge, and each game list glyph is a shape with a tip.
+
 ## The Bracket theme
 
 The modern style draws every panel, inner box and button in the "Bracket" look: cut-corner frames in the faction's colour round dark tinted fills. The in-game build panel and command bar use the same frame ([INGAME_UI.md](INGAME_UI.md#the-look-of-the-panels)), so the menus and the game match. The classic style is unchanged.

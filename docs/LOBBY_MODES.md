@@ -69,6 +69,10 @@ and its tip says the same. A `[RandomSelectors]` entry (`Any Soviets=3,4,5`) add
 the list does not name when the mode is in `CustomMapModes`. Choosing a mode the shown map is not in moves the lobby
 to the first map on hand that the mode offers.
 
+The skirmish map preview carries a numbered pin on each start the map places (`#pins`, `code/ui/uimappins.*`). The pin lies
+where the preview's own start mark does, from the map's `[Waypoints]` and `[Map]` `Size` and `LocalSize`. A free pin is a hollow
+disc with the number; a seat's pin is a square in the seat's colour. Clicking a free pin gives the player's own seat that start.
+
 ## The CnCNet room
 
 The room of the built-in CnCNet lobby shows the same declarations under the options file's `[MultiplayerGameLobby]`
