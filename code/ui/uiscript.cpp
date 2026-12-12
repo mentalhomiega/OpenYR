@@ -1057,6 +1057,75 @@ bool Step_Text(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "id" moves the mouse to the middle of the element without pressing, so the hover state and the pages' tip lines follow
+// as they do for a player's pointer.
+bool Step_Hover(Rml::Context * context, UIStepType const & step, long long now)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+	Rml::Vector2f const origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+	Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+	context->ProcessMouseMove((int)(origin.x + size.x / 2), (int)(origin.y + size.y / 2), 0);
+	return(Settle(now));
+}
+
+
+// "id" gives the element the keyboard focus, as Tab would, and marks the keyboard as in use.
+bool Step_Focus(Rml::Context * context, UIStepType const & step, long long now)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+		return(false);
+	}
+	element->Focus();
+	return(Settle(now));
+}
+
+
+// "selector attribute" logs an attribute of the first element a CSS selector finds on a visible screen:
+// AUTOTEST attr <selector> <attribute> <value>, or (none) when the element lacks it.
+bool Step_Attr(Rml::Context * context, UIStepType const & step, long long)
+{
+	size_t const bar = step.Argument.rfind(' ');
+	if (bar == std::string::npos) {
+		Log_No_Element(step, " or no attribute");
+		return(false);
+	}
+	std::string const selector = step.Argument.substr(0, bar);
+	std::string const attribute = step.Argument.substr(bar + 1);
+	Rml::Element * element = First_Visible(context, [&](Rml::ElementDocument * document) { return document->QuerySelector(selector); });
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+	} else {
+		DebugString("AUTOTEST attr %s %s %s\n", selector.c_str(), attribute.c_str(), element->GetAttribute<Rml::String>(attribute, "(none)").c_str());
+	}
+	return(false);
+}
+
+
+// "selector" logs how many elements of the visible screens a CSS selector finds: AUTOTEST count <selector> <n>.
+bool Step_Count(Rml::Context * context, UIStepType const & step, long long)
+{
+	int count = 0;
+	for (int index = 0; index < context->GetNumDocuments(); index++) {
+		Rml::ElementDocument * document = context->GetDocument(index);
+		if (document != nullptr && document->IsVisible()) {
+			Rml::ElementList found;
+			document->QuerySelectorAll(found, step.Argument);
+			for (Rml::Element * element : found) {
+				count += element->IsVisible(true) ? 1 : 0;
+			}
+		}
+	}
+	DebugString("AUTOTEST count %s %d\n", step.Argument.c_str(), count);
+	return(false);
+}
+
+
 // "Key Key ..." logs the value each named client setting holds now: AUTOTEST setting <Key> <value>, in one line.
 bool Step_Setting(Rml::Context *, UIStepType const & step, long long)
 {
@@ -1179,6 +1248,10 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"inside", Step_Inside},
 		{"value", Step_Value},
 		{"text", Step_Text},
+		{"hover", Step_Hover},
+		{"focus", Step_Focus},
+		{"attr", Step_Attr},
+		{"count", Step_Count},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},
