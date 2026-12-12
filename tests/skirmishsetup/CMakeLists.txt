@@ -9,6 +9,7 @@ opents_add_test(SkirmishSetup
         ../uishell/updatestub.cpp
         ../uishell/uiscriptstub.cpp
         ../uishell/uitexturestub.cpp
+        ../uishell/uimodthemestub.cpp
     ENGINE
         dbgprint.cpp
         ui/uiscreen.cpp

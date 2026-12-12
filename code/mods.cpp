@@ -199,6 +199,7 @@ static void Read_Manifest(ModClass & mod)
 	mod.LobbyCoopEnemiesAllied = ini.Get_Bool("Lobby", "CoopEnemiesAllied", true);
 	mod.LobbyTidyMapNames = ini.Get_Bool("Lobby", "TidyMapNames", true);
 	mod.MissionListFile = Mission_List_Path(ini, mod.Folder);
+	mod.MenuTheme = UI_Mod_Theme_Read(ini, mod.Folder);
 }
 
 

@@ -12,6 +12,7 @@
 #include "dbgprint.h"
 #include "modchoice.h"
 #include "rawfile.h"
+#include "ui/uimodtheme.h"
 
 #include <filesystem>
 #include <string>
@@ -72,6 +73,9 @@ class ModClass
 		// [Missions] List=: the full path of the client mission list the mission browser shows, or empty for none. Without
 		// the key it is INI\BattleClient.ini or INI\Battle.ini in the folder when one is there; List=no turns it off.
 		std::string MissionListFile;
+
+		// [MenuTheme]: the look the mod gives the modern menus; empty when the mod declares none.
+		UIModTheme MenuTheme;
 
 		std::string const & Overlay(ModOverlayType type) const;
 };

@@ -4,7 +4,7 @@
 
 opents_add_test(Mods
     NAME mods
-    SOURCES modscontract.cpp
+    SOURCES modscontract.cpp ../uishell/uimodthemestub.cpp
     ENGINE
         mods.cpp
         deploymentconfig.cpp
