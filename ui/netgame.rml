@@ -22,9 +22,6 @@
 	</select>
 	<span class="caption" id="cap-color">Your Color<span class="colon">:</span></span>
 	<button id="color-pick" class="mid" data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-attr-style="colorstyle"></span><span class="colour-name">{{colorname}}</span></button>
-	<button id="pick" class="mid" data-if="host" data-event-click="queue('map')">Change Map</button>
-	<span class="caption" id="cap-map" data-if="!host">Map<span class="colon">:</span></span>
-	<span class="caption" id="mapname">{{mapname}}</span>
 
 	<span class="caption" id="cap-players">Players<span class="colon">:</span></span>
 	<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
@@ -53,35 +50,41 @@
 		<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == start">{{entry.label}}</option>
 	</select>
 
-	<div id="settings">
-		<div class="row" id="row-speed" data-if="!declared"><span class="caption">Game Speed<span class="colon">:</span></span><input type="range" id="speed" step="1" min="0" max="6" data-attr-value="speed" data-attrif-disabled="!host" data-event-change="queue('speed', ev.value)"/><span class="trough">{{speed}}</span><span class="trough-edge"></span></div>
-		<div class="row" id="row-aiplayers"><span class="caption">AI Players<span class="colon">:</span></span><input type="range" id="aiplayers" step="1" min="0" max="6" data-attr-max="aiplayersmax" data-attr-value="aiplayers" data-attrif-disabled="!host || ailocked" data-event-change="queue('aiplayers', ev.value)"/><span class="trough">{{aiplayers}}</span><span class="trough-edge"></span></div>
-		<div class="row" id="row-ailevel"><span class="caption">AI Level<span class="colon">:</span></span><input type="range" id="ailevel" step="1" min="0" max="2" data-attr-value="ailevel" data-attrif-disabled="!host || ailocked" data-event-change="queue('ailevel', ev.value)"/><span class="trough">{{ailevel}}</span><span class="trough-edge"></span></div>
-		<div class="row" id="row-units" data-if="!declared"><span class="caption">Unit Count<span class="colon">:</span></span><input type="range" id="units" step="1" min="1" max="10" data-attr-min="unitsmin" data-attr-max="unitsmax" data-attr-value="units" data-attrif-disabled="!host" data-event-change="queue('units', ev.value)"/><span class="trough">{{units}}</span><span class="trough-edge"></span></div>
-		<div class="row" id="row-tech" data-if="!declared"><span class="caption">Tech Level<span class="colon">:</span></span><input type="range" id="tech" step="1" min="1" max="10" data-attr-max="techmax" data-attr-value="tech" data-attrif-disabled="!host" data-event-change="queue('tech', ev.value)"/><span class="trough">{{tech}}</span><span class="trough-edge"></span></div>
-		<div class="row" id="row-credits" data-if="!declared"><span class="caption">Credits<span class="colon">:</span></span><input type="range" id="credits" step="100" min="2500" max="10000" data-attr-step="creditsstep" data-attr-min="creditsmin" data-attr-max="creditsmax" data-attr-value="credits" data-attrif-disabled="!host" data-event-change="queue('credits', ev.value)"/><span class="trough">{{credits}}</span><span class="trough-edge"></span></div>
-	</div>
-
-	<div id="lobby" data-if="declared">
-		<span class="caption" id="cap-mode">Game Mode<span class="colon">:</span></span>
-		<select id="lobby-mode" data-attrif-disabled="!host" data-attr-tip="modetip" data-event-change="queue('lobbymode', ev.value)">
-			<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
-		</select>
-		<div id="lobby-options" class="frame">
-			<template src="setting-rows"/>
+	<div id="rightcol">
+		<button id="pick" class="mid" data-if="host" data-event-click="queue('map')">Change Map</button>
+		<span class="caption" id="cap-map" data-if="!host">Map<span class="colon">:</span></span>
+		<span class="caption" id="mapname">{{mapname}}</span>
+		<div id="map" class="frame"><surface id="preview"/></div>
+		<div id="settings">
+			<div class="row" id="row-speed" data-if="!declared"><span class="caption">Game Speed<span class="colon">:</span></span><input type="range" id="speed" step="1" min="0" max="6" data-attr-value="speed" data-attrif-disabled="!host" data-event-change="queue('speed', ev.value)"/><span class="trough">{{speed}}</span><span class="trough-edge"></span></div>
+			<div class="row" id="row-aiplayers"><span class="caption">AI Players<span class="colon">:</span></span><input type="range" id="aiplayers" step="1" min="0" max="6" data-attr-max="aiplayersmax" data-attr-value="aiplayers" data-attrif-disabled="!host || ailocked" data-event-change="queue('aiplayers', ev.value)"/><span class="trough">{{aiplayers}}</span><span class="trough-edge"></span></div>
+			<div class="row" id="row-ailevel"><span class="caption">AI Level<span class="colon">:</span></span><input type="range" id="ailevel" step="1" min="0" max="2" data-attr-value="ailevel" data-attrif-disabled="!host || ailocked" data-event-change="queue('ailevel', ev.value)"/><span class="trough">{{ailevel}}</span><span class="trough-edge"></span></div>
+			<div class="row" id="row-units" data-if="!declared"><span class="caption">Unit Count<span class="colon">:</span></span><input type="range" id="units" step="1" min="1" max="10" data-attr-min="unitsmin" data-attr-max="unitsmax" data-attr-value="units" data-attrif-disabled="!host" data-event-change="queue('units', ev.value)"/><span class="trough">{{units}}</span><span class="trough-edge"></span></div>
+			<div class="row" id="row-tech" data-if="!declared"><span class="caption">Tech Level<span class="colon">:</span></span><input type="range" id="tech" step="1" min="1" max="10" data-attr-max="techmax" data-attr-value="tech" data-attrif-disabled="!host" data-event-change="queue('tech', ev.value)"/><span class="trough">{{tech}}</span><span class="trough-edge"></span></div>
+			<div class="row" id="row-credits" data-if="!declared"><span class="caption">Credits<span class="colon">:</span></span><input type="range" id="credits" step="100" min="2500" max="10000" data-attr-step="creditsstep" data-attr-min="creditsmin" data-attr-max="creditsmax" data-attr-value="credits" data-attrif-disabled="!host" data-event-change="queue('credits', ev.value)"/><span class="trough">{{credits}}</span><span class="trough-edge"></span></div>
 		</div>
-	</div>
 
-	<div id="switches" data-if="!declared">
-		<label class="check" id="switch-allies"><input type="checkbox" data-attrif-checked="allies" data-attrif-disabled="!host" data-event-click="queue('allies', allies ? 0 : 1)"/>Allies allowed</label>
-		<label class="check" id="switch-truce"><input type="checkbox" data-attrif-checked="truce" data-attrif-disabled="!host" data-event-click="queue('truce', truce ? 0 : 1)"/>Harvester Truce</label>
-		<label class="check" id="switch-bases"><input type="checkbox" data-attrif-checked="bases" data-attrif-disabled="!host" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
-		<label class="check" id="switch-redeploy"><input type="checkbox" data-attrif-checked="redeploy" data-attrif-disabled="!host" data-event-click="queue('redeploy', redeploy ? 0 : 1)"/>Re-Deployable MCV</label>
-		<label class="check" id="switch-fog"><input type="checkbox" data-attrif-checked="fog" data-attrif-disabled="!host" data-event-click="queue('fog', fog ? 0 : 1)"/>Fog Of War</label>
-		<label class="check" id="switch-bridges"><input type="checkbox" data-attrif-checked="bridges" data-attrif-disabled="!host" data-event-click="queue('bridges', bridges ? 0 : 1)"/>Bridges Destroyable</label>
-		<label class="check" id="switch-crates"><input type="checkbox" data-attrif-checked="crates" data-attrif-disabled="!host" data-event-click="queue('crates', crates ? 0 : 1)"/>Crates</label>
-		<label class="check" id="switch-short"><input type="checkbox" data-attrif-checked="shortgame" data-attrif-disabled="!host" data-event-click="queue('short', shortgame ? 0 : 1)"/>Short Game</label>
-		<label class="check" id="switch-engineer"><input type="checkbox" data-attrif-checked="engineer" data-attrif-disabled="!host" data-event-click="queue('engineer', engineer ? 0 : 1)"/>Multi Engineer</label>
+		<div id="lobby" data-if="declared">
+			<span class="caption" id="cap-mode">Game Mode<span class="colon">:</span></span>
+			<select id="lobby-mode" data-attrif-disabled="!host" data-attr-tip="modetip" data-event-change="queue('lobbymode', ev.value)">
+				<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
+			</select>
+			<div id="lobby-options" class="frame">
+				<template src="setting-rows"/>
+			</div>
+		</div>
+
+		<div id="switches" data-if="!declared">
+			<label class="check" id="switch-allies"><input type="checkbox" data-attrif-checked="allies" data-attrif-disabled="!host" data-event-click="queue('allies', allies ? 0 : 1)"/>Allies allowed</label>
+			<label class="check" id="switch-truce"><input type="checkbox" data-attrif-checked="truce" data-attrif-disabled="!host" data-event-click="queue('truce', truce ? 0 : 1)"/>Harvester Truce</label>
+			<label class="check" id="switch-bases"><input type="checkbox" data-attrif-checked="bases" data-attrif-disabled="!host" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
+			<label class="check" id="switch-redeploy"><input type="checkbox" data-attrif-checked="redeploy" data-attrif-disabled="!host" data-event-click="queue('redeploy', redeploy ? 0 : 1)"/>Re-Deployable MCV</label>
+			<label class="check" id="switch-fog"><input type="checkbox" data-attrif-checked="fog" data-attrif-disabled="!host" data-event-click="queue('fog', fog ? 0 : 1)"/>Fog Of War</label>
+			<label class="check" id="switch-bridges"><input type="checkbox" data-attrif-checked="bridges" data-attrif-disabled="!host" data-event-click="queue('bridges', bridges ? 0 : 1)"/>Bridges Destroyable</label>
+			<label class="check" id="switch-crates"><input type="checkbox" data-attrif-checked="crates" data-attrif-disabled="!host" data-event-click="queue('crates', crates ? 0 : 1)"/>Crates</label>
+			<label class="check" id="switch-short"><input type="checkbox" data-attrif-checked="shortgame" data-attrif-disabled="!host" data-event-click="queue('short', shortgame ? 0 : 1)"/>Short Game</label>
+			<label class="check" id="switch-engineer"><input type="checkbox" data-attrif-checked="engineer" data-attrif-disabled="!host" data-event-click="queue('engineer', engineer ? 0 : 1)"/>Multi Engineer</label>
+		</div>
 	</div>
 
 	<span class="caption" id="cap-chat" data-if="hasteams">Chat (Enter sends)<span class="colon">:</span></span>
@@ -91,14 +94,14 @@
 	</div></div>
 	<input type="text" id="say" maxlength="255" tip="Type here, then press Enter to send your message to everyone in the room." data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/>
 
-	<div id="map" class="frame"><surface id="preview"/></div>
-
-	<button id="kick" class="mid" data-if="host" data-class-disabled="!cankick" data-attr-tip="kicktip" data-event-click="queue('kick')"><span class="label">Kick Player</span></button>
-	<span id="startnote" data-if="startnote != ''">{{startnote}}</span>
-	<button id="cancel" class="big" data-if="leavelabel == ''" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
-	<button id="leave" class="big" data-if="leavelabel != ''" data-attr-tip="leavetip" data-event-click="queue('cancel')">{{leavelabel}}</button>
-	<button id="go" class="big primary" data-if="host" data-class-disabled="!cango" data-attr-tip="startnote" data-event-click="queue('go')">Go!</button>
-	<button id="accept" class="big primary" data-if="!host" data-class-disabled="!canaccept" data-attr-tip="startnote" data-event-click="queue('accept')">Accept</button>
+	<div id="roombar">
+		<button id="kick" class="mid" data-if="host" data-class-disabled="!cankick" data-attr-tip="kicktip" data-event-click="queue('kick')"><span class="label">Kick Player</span></button>
+		<span id="startnote" data-if="startnote != ''">{{startnote}}</span>
+		<button id="cancel" class="big" data-if="leavelabel == ''" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
+		<button id="leave" class="big" data-if="leavelabel != ''" data-attr-tip="leavetip" data-event-click="queue('cancel')">{{leavelabel}}</button>
+		<button id="go" class="big primary" data-if="host" data-class-disabled="!cango" data-attr-tip="startnote" data-event-click="queue('go')">Go!</button>
+		<button id="accept" class="big primary" data-if="!host" data-class-disabled="!canaccept" data-attr-tip="startnote" data-event-click="queue('accept')">Accept</button>
+	</div>
 	<div id="picker" data-class-open="pickopen">
 		<div id="picker-panel" class="frame">
 			<span class="caption">Choose a color</span>

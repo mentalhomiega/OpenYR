@@ -22,9 +22,25 @@
 	padding: 0;
 }
 
-#content > *
+#content > *, #rightcol > *, #roombar > *
 {
 	position: absolute;
+}
+
+/* The map column and the button row are groups for the modern style, which lays them out as flow. The classic style
+   places each part itself, so a group covers the whole room and lets the pointer through to its parts. */
+#rightcol, #roombar
+{
+	left: 0;
+	top: 0;
+	width: 640dp;
+	height: 391dp;
+	pointer-events: none;
+}
+
+#rightcol > *, #roombar > *
+{
+	pointer-events: auto;
 }
 
 .caption
