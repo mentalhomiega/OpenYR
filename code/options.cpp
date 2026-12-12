@@ -226,7 +226,6 @@ OptionsClass::OptionsClass(void) :
 	ScreenShake(true),
 	ReduceMotion(false),
 	IsClassicMenus(false),
-	MenuTheme(MENU_THEME_RANDOM),
 	MenuBattle(true),
 	ToolTips(true),
 	AircraftBodyPick(true),
@@ -497,12 +496,6 @@ static NameEntry const ColorBlind_Mode_Names[] = {
 	{ "Protanopia", COLORBLIND_PROTANOPIA },
 	{ "Deuteranopia", COLORBLIND_DEUTERANOPIA },
 	{ "Tritanopia", COLORBLIND_TRITANOPIA },
-};
-
-static NameEntry const Menu_Theme_Names[] = {
-	{ "Allied", MENU_THEME_ALLIED },
-	{ "Soviet", MENU_THEME_SOVIET },
-	{ "Yuri", MENU_THEME_YURI },
 };
 
 static NameEntry const Player_Color_View_Names[] = {
@@ -815,9 +808,11 @@ void OptionsClass::Load_Menu_Style(void)
 	ConfigINI.Get_String("Options", "MenuStyle", "Modern", menustyle, sizeof(menustyle));
 	IsClassicMenus = (stricmp(menustyle, "Classic") == 0);
 
-	char theme[16];
-	ConfigINI.Get_String("Options", "MenuTheme", "Random", theme, sizeof(theme));
-	MenuTheme = (MenuThemeType)Enum_From_Name(Menu_Theme_Names, theme, MENU_THEME_RANDOM);
+	// The name of a tint a mod adds may not be known yet, so it is kept as written and found when the menus are drawn.
+	MenuTheme = ConfigINI.Get_String("Options", "MenuTheme", "Random");
+	if (stricmp(MenuTheme.c_str(), "Random") == 0) {
+		MenuTheme.clear();
+	}
 	MenuBattle = ConfigINI.Get_Bool("Options", "MenuBattle", MenuBattle);
 }
 
@@ -915,7 +910,7 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "ScreenShake", ScreenShake);
 	ConfigINI.Put_Bool("Options", "ReduceMotion", ReduceMotion);
 	ConfigINI.Put_String("Options", "MenuStyle", IsClassicMenus ? "Classic" : "Modern");
-	ConfigINI.Put_String("Options", "MenuTheme", Enum_Name(Menu_Theme_Names, MenuTheme, "Random"));
+	ConfigINI.Put_String("Options", "MenuTheme", MenuTheme.empty() ? "Random" : MenuTheme.c_str());
 	ConfigINI.Put_Bool("Options", "MenuBattle", MenuBattle);
 	ConfigINI.Put_String("Options", "InterfaceStyle", IsModernInterfaceChosen ? "Modern" : "Classic");
 	ConfigINI.Put_Bool("Options", "DebugMode", DebugMode);

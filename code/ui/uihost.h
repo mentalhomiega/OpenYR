@@ -68,8 +68,10 @@ class UIShellHostClass
 		// Is a game in progress behind the menus?
 		virtual bool Game_Running(void) const { return(false); }
 
-		// The faction tint the modern menus are coloured with.
+		// The faction tint the modern menus are coloured with, and the tints there are to choose from.
 		virtual UIMenuTintType Menu_Tint(void) const { return(UI_TINT_ALLIED); }
+		virtual int Menu_Tint_Count(void) const { return(UI_TINT_BUILTIN_COUNT); }
+		virtual UIMenuTint const & Menu_Tint_Info(UIMenuTintType tint) const { return(UI_Theme_Builtin_Tint(tint)); }
 
 		// Is the menu battle drawn behind the menus, in place of the title art?
 		virtual bool Live_Background(void) const { return(false); }

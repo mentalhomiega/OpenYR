@@ -23,6 +23,7 @@
 #include "ui/screens/display/uidisplay.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
+#include "ui/uitheme.h"
 #include "ui/uisettingpreview.h"
 #include "ui/uiview.h"
 #include "sdl/sdlwindow.h"
@@ -180,7 +181,8 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 
 		virtual void Set_Menu_Theme(int theme) override
 		{
-			Options.MenuTheme = (MenuThemeType)theme;
+			// The value is 0 for Random, else one more than the tint's index.
+			Options.MenuTheme = (theme <= 0 || theme > UI_Theme_Tint_Count()) ? std::string() : UI_Theme_Tint_Info(theme - 1).Id;
 		}
 
 		virtual void Set_Menu_Battle(bool on) override
@@ -547,12 +549,15 @@ void UI_Display_State(UIDisplayState & state)
 		{3, "3x"},
 		{4, "4x"}
 	}, (Options.CursorScale < 0) ? 1 : Options.CursorScale, "%dx");
-	state.MenuTheme = Fill_Choices(state.MenuThemes, {
-		{MENU_THEME_RANDOM, "Random"},
-		{MENU_THEME_ALLIED, "Allied"},
-		{MENU_THEME_SOVIET, "Soviet"},
-		{MENU_THEME_YURI, "Yuri"}
-	}, (int)Options.MenuTheme, "%d");
+	// Random, then every tint there is: the game's three and those the mods in force add.
+	state.MenuThemes.push_back({0, "Random"});
+	for (int tint = 0; tint < UI_Theme_Tint_Count(); tint++) {
+		state.MenuThemes.push_back({tint + 1, UI_Theme_Tint_Info(tint).Name});
+	}
+	state.MenuTheme = 0;
+	if (!Options.MenuTheme.empty() && UI_Theme_Tint_Find(Options.MenuTheme) >= 0) {
+		state.MenuTheme = UI_Theme_Tint_Find(Options.MenuTheme) + 1;
+	}
 	state.MenuBattle = Options.MenuBattle;
 	state.Renderer = Fill_Choices(state.Renderers, {
 		{BACKEND_RENDERER_AUTO, "Auto"},

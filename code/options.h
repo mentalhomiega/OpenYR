@@ -93,14 +93,6 @@ enum GpuVoxelCloakMode {
 	GPU_VOXEL_CLOAK_RIPPLE
 };
 
-// The faction tint of the modern menus. Random picks one of the three when the game starts.
-enum MenuThemeType {
-	MENU_THEME_RANDOM,
-	MENU_THEME_ALLIED,
-	MENU_THEME_SOVIET,
-	MENU_THEME_YURI
-};
-
 // Turns the emissive masks on or off from the HDR highlights setting and the debug view.
 void Apply_HDR_Highlights(void);
 
@@ -254,7 +246,8 @@ class OptionsClass {
 		bool IsClassicMenus;
 
 		// The faction tint of the modern menus, from the MenuTheme setting.
-		MenuThemeType MenuTheme;
+		// The name of the tint, such as Soviet or a tint a mod adds; empty for Random, which picks one when the game starts.
+		std::string MenuTheme;
 
 		// A battle between computer players runs behind the modern menus (MenuBattle in the settings).
 		bool MenuBattle;

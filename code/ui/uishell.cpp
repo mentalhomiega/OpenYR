@@ -849,6 +849,39 @@ std::string UIShellClass::Side_Sheet(void) const
 
 
 /// <summary>
+/// Puts a tint's class on a document, or takes it off. A tint a mod added also sets its colour variables on the document,
+/// where they win over the sheets' defaults, and shows its logo, if it has one, in place of the game's.
+/// </summary>
+static void Apply_Tint(Rml::ElementDocument & document, UIMenuTint const & tint, bool on)
+{
+	if (document.IsClassSet(tint.Class) == on) {
+		return;
+	}
+
+	document.SetClass(tint.Class, on);
+	for (auto const & token : tint.Tokens) {
+		if (on) {
+			document.SetProperty(token.first, token.second);
+		} else {
+			document.RemoveProperty(token.first);
+		}
+	}
+
+	if (!tint.Logo.empty()) {
+		document.SetClass("tint-logo", on);
+		Rml::Element * logo = document.GetElementById("logo");
+		if (logo != nullptr) {
+			if (on) {
+				logo->SetProperty("decorator", "image(" + tint.Logo + " contain center)");
+			} else {
+				logo->RemoveProperty("decorator");
+			}
+		}
+	}
+}
+
+
+/// <summary>
 /// Advances the interface by one pass. A call made while the toolkit is already running is
 /// ignored rather than nested, so it is safe from anywhere.
 /// </summary>
@@ -863,6 +896,7 @@ void UIShellClass::Tick(void)
 		// Each document carries the class of the tint in force, so only that tint's colours apply.
 		bool const ingame = Host.Game_Running();
 		UIMenuTintType const tint = Host.Menu_Tint();
+		int const tint_count = Host.Menu_Tint_Count();
 		bool const live = Host.Live_Background();
 		bool const no_title_art = Host.Title_Art_Missing();
 		for (int index = 0; index < Context->GetNumDocuments(); index++) {
@@ -870,8 +904,15 @@ void UIShellClass::Tick(void)
 			document->SetClass("ingame", ingame);
 			document->SetClass("live", live);
 			document->SetClass("no-title-art", no_title_art);
-			for (int choice = 0; choice < UI_TINT_COUNT; choice++) {
-				document->SetClass(UI_Theme_Tint_Class((UIMenuTintType)choice), choice == tint);
+			// The tints that are off go first: they all set the same colour variables, so a tint taken off after the one put on would
+			// clear the new colours.
+			for (int choice = 0; choice < tint_count; choice++) {
+				if (choice != tint) {
+					Apply_Tint(*document, Host.Menu_Tint_Info(choice), false);
+				}
+			}
+			if (tint >= 0 && tint < tint_count) {
+				Apply_Tint(*document, Host.Menu_Tint_Info(tint), true);
 			}
 		}
 

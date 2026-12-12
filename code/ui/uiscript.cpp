@@ -14,6 +14,7 @@
 #include "_ui.h"
 #include "bgfxbackend.h"
 #include "ui/uishell.h"
+#include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
 #include "ui/rml/rmlsystem.h"
 #include "dbgprint.h"
@@ -677,16 +678,9 @@ bool Step_Keydown_Or_Keyup(Rml::Context * context, UIStepType const & step, long
 // Sets the MenuTheme setting in memory, so the menus shown next take that tint.
 bool Step_Theme(Rml::Context *, UIStepType const & step, long long now)
 {
-	std::string const name = Lower(step.Argument);
-	if (name == "allied") {
-		Options.MenuTheme = MENU_THEME_ALLIED;
-	} else if (name == "soviet") {
-		Options.MenuTheme = MENU_THEME_SOVIET;
-	} else if (name == "yuri") {
-		Options.MenuTheme = MENU_THEME_YURI;
-	} else {
-		Options.MenuTheme = MENU_THEME_RANDOM;
-	}
+	// A tint's name, or anything else for Random.
+	int const tint = UI_Theme_Tint_Find(step.Argument);
+	Options.MenuTheme = (tint >= 0) ? UI_Theme_Tint_Info(tint).Id : std::string();
 	return(Settle(now));
 }
 

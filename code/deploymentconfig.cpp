@@ -14,10 +14,60 @@
 #include "dbgprint.h"
 #include "ini.h"
 #include "rawfile.h"
+#include "strutil.h"
 
 #include <algorithm>
+#include <cstdio>
 
 static char const * const ConfigName = "OPENTS.INI";
+
+namespace {
+
+// The colour of a mod's tint as 0xRRGGBB, written #rrggbb or as red,green,blue from 0 to 255.
+std::optional<unsigned> Parse_Accent(std::string const & text)
+{
+	unsigned hex = 0;
+	int red = 0;
+	int green = 0;
+	int blue = 0;
+	if (text.size() == 7 && text[0] == '#' && std::sscanf(text.c_str() + 1, "%6x", &hex) == 1) {
+		return(hex);
+	}
+	if (std::sscanf(text.c_str(), "%d , %d , %d", &red, &green, &blue) == 3 && red >= 0 && red <= 255 && green >= 0 && green <= 255 && blue >= 0 && blue <= 255) {
+		return((unsigned)(red << 16 | green << 8 | blue));
+	}
+	return(std::nullopt);
+}
+
+
+// Adds the tints a mod's [Menu] Tints= names, or changes the ones an earlier mod added.
+void Read_Menu_Tints(INIClass const & ini, std::vector<DeploymentConfigClass::MenuTintConfig> & tints)
+{
+	for (std::string const & id : Split_List(ini.Get_String("Menu", "Tints", ""), ',', TRIM_SPACE_TAB, true)) {
+		std::string const section = "MenuTint." + id;
+		DeploymentConfigClass::MenuTintConfig tint;
+		auto known = std::find_if(tints.begin(), tints.end(), [&](auto const & other) { return(Equals_No_Case(other.Id, id)); });
+		if (known != tints.end()) {
+			tint = *known;
+		}
+		tint.Id = id;
+		tint.Name = ini.Get_String(section.c_str(), "Name", tint.Name.empty() ? id.c_str() : tint.Name.c_str());
+		tint.Logo = ini.Get_String(section.c_str(), "Logo", tint.Logo.c_str());
+		if (ini.Is_Present(section.c_str(), "Accent")) {
+			tint.Accent = Parse_Accent(Trimmed(ini.Get_String(section.c_str(), "Accent", ""), TRIM_SPACE_TAB));
+			if (!tint.Accent.has_value()) {
+				DebugString("[DeploymentConfig] Menu tint %s: Accent must be #rrggbb or red,green,blue.\n", id.c_str());
+			}
+		}
+		if (known != tints.end()) {
+			*known = tint;
+		} else {
+			tints.push_back(tint);
+		}
+	}
+}
+
+}	// namespace
 
 /*
  * The folders the file itself is looked for in, relative to the data directory.
@@ -72,6 +122,7 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	CachePrefixes = ini.Get_String("Archives", "CachePrefix", CachePrefixes.c_str());
 	ThemeArchive = ini.Get_String("Archives", "Theme", ThemeArchive.c_str());
 	FollowMenuButtons = ini.Get_Bool("Menu", "FollowMenuButtons", FollowMenuButtons);
+	Read_Menu_Tints(ini, MenuTints);
 	if (ini.Is_Present("Display", "OriginalGameFont")) {
 		OriginalGameFont = ini.Get_Bool("Display", "OriginalGameFont", true);
 	}

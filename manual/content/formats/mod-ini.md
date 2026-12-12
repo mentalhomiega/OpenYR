@@ -10,6 +10,7 @@ source_files:
   - code/deploymentconfig.cpp
   - code/init.cpp
   - code/gamefont.cpp
+  - code/ui/uitheme.cpp
   - code/rules.cpp
   - code/rulesreload.cpp
   - code/rulescheck.cpp
@@ -100,6 +101,35 @@ OriginalGameFont=no
 [Display]
 GlyphFallback=yes
 ```
+
+`[Display]` `SidebarOpacity` forces the player's [Sidebar opacity](/keys/sidebaropacity/) setting to a whole number of percent from 0 to 100 for every player while the mod is active: 100 draws the build panel and the command bar solid and 0 leaves their backgrounds clear. The slider on the Graphics page then shows the mod's value and has no say, and the value applies at once. A mod leaves the key out to let each player decide, and where two mods write the key the later mod's value is used.
+
+```ini title="mod.ini"
+[Display]
+SidebarOpacity=100
+```
+
+## Menu tints
+
+The modern menus take their colours from a faction tint, one of Allied blue, Soviet red and Yuri purple. `[Menu]` `Tints` adds more to the list the Menu theme setting offers and the Random choice draws from: a comma separated list of names, each described by its own `[MenuTint.<name>]` section. A name the game knows needs no section. The game knows `Epsilon` (amber) and `Foehn` (teal), so a mod for Mental Omega only lists them. A tint with no accent colour and no known name is left out, as is a name that a tint already has. Where two mods name the same tint, the later mod's keys win.
+
+| Key | Meaning |
+|---|---|
+| `Name` | The label on the Menu theme list. The default is the tint's name. |
+| `Accent` | The tint's colour, written `#rrggbb` or `red,green,blue` from 0 to 255. The game makes the panel fills, frames, buttons and text colours of the tint from its hue, by the recipe of the shipped tints, so the menus stay legible and keep every state apart by brightness and shape. |
+| `Logo` | A picture, a file of the mod, that shows above the title menu's panel in place of the game's logo while the tint is in force. It is drawn at 400 by 128 dp, scaled to fit, so a picture of that shape fills it. |
+
+```ini title="mod.ini"
+[Menu]
+Tints=Epsilon,Foehn,Scarlet
+
+[MenuTint.Scarlet]
+Name=Scarlet Dawn
+Accent=#d0305a
+Logo=scarlet-logo.png
+```
+
+The tints a mod adds never change what the game shows without that mod: the three shipped tints keep their own colour sheets, and a mod that wants to recolour one of them replaces its `tint-<name>.rcss` file in the way [UI files](/systems/ui-files/) describes.
 
 ## How overlays are read
 

@@ -11,6 +11,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 class INIClass;
 
@@ -90,6 +91,18 @@ class DeploymentConfigClass
 		// A mod's [Display] SidebarOpacity=: a percent from 0 to 100 forces the Sidebar opacity setting to that value, 100 for
 		// a solid panel and 0 for a clear one, and nothing leaves it to the player.
 		std::optional<int> SidebarOpacity;
+
+		// The faction tints the mods in force add to the modern menus, in the order the mods name them: each mod's
+		// [Menu] Tints= lists the names, and a section [MenuTint.<name>] gives the accent colour, the label and a logo
+		// picture. A name the game knows (Epsilon, Foehn) needs no section.
+		struct MenuTintConfig
+		{
+			std::string Id;
+			std::string Name;
+			std::string Logo;
+			std::optional<unsigned> Accent;
+		};
+		std::vector<MenuTintConfig> MenuTints;
 
 		// A mod's [Display] GlyphFallback=: yes or no forces the player's "Glyph fallback" setting on or off, and nothing
 		// leaves it to the player.

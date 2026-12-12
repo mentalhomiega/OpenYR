@@ -303,6 +303,16 @@ class UIEngineHostClass : public UIShellHostClass
 			return(UI_Theme_Tint());
 		}
 
+		virtual int Menu_Tint_Count(void) const override
+		{
+			return(UI_Theme_Tint_Count());
+		}
+
+		virtual UIMenuTint const & Menu_Tint_Info(UIMenuTintType tint) const override
+		{
+			return(UI_Theme_Tint_Info(tint));
+		}
+
 		virtual bool Live_Background(void) const override
 		{
 			return(Shellmap_Running());
