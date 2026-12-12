@@ -2,7 +2,7 @@
 ; When the lobby opens again it must still show the selector, not Russians: the "AUTOTEST lobby row 0" line of the second opening
 ; names the selector's value (-2) as the side, like the first opening's own pick did after it was set.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/lobby-selectors-restore.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Mods src-agent54/tests/autotest/lobby-modes -Filter "AUTOTEST lobby row|game over|Exception"
-; Regress: a menu wait of 60 seconds is capped and runs while the game plays, so the frames played depend on speed
+; The first game's loss is made by a defeat step at frame 100, so the game over frame no longer depends on how far the computer player's attack got (it came at frame 36222 or 36224); the menu waits for the lobby to come back, not for a time.
 0 continuelose
 0 skipscore
 ui waitfor backdrop
@@ -14,9 +14,10 @@ ui wait 3000
 ui set side0 11
 ui wait 800
 ui click ok
-ui wait 60000
 60 log SKIRMISH_FIRST_GAME
-ui waitfor ok
+100 defeat player
+ui wait 3000
+ui waitfor ok 300
 ui wait 1000
 ui click cancel
 ui wait 1500

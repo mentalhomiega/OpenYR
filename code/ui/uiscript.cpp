@@ -389,8 +389,11 @@ bool Step_Battlerate(Rml::Context *, UIStepType const & step, long long now)
 	fields >> low >> high;
 	double const seconds = std::max(1, (int)(now - startTime)) / 1000.0;
 	double const rate = (frames - startFrames) / seconds;
-	DebugString("UISCRIPT battle rate %.2f frames a second over %.1f seconds, expected %.1f to %.1f: %s\n", rate, seconds, low, high,
-		rate >= low && rate <= high ? "PASS" : "FAIL");
+	if (rate >= low && rate <= high) {
+		DebugString("UISCRIPT battle rate within %.1f to %.1f frames a second over %d seconds: PASS\n", low, high, (int)(seconds + 0.5));
+	} else {
+		DebugString("UISCRIPT battle rate %.2f frames a second over %.1f seconds, expected %.1f to %.1f: FAIL\n", rate, seconds, low, high);
+	}
 	return(false);
 }
 

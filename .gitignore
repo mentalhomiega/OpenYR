@@ -5,6 +5,7 @@
 !/Run/place_steam_build_here
 *.obj
 *.exe
+!/tests/autotest/cncnet-tour/**/*.exe
 *.dll
 *.lib
 *.res
