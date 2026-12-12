@@ -625,7 +625,9 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 	}
 
 
-	x -= Sidebar_Screen_X();
+	Point2D const surface_point = Map.Radar_Surface_Point(Point2D(x, y));
+	x = surface_point.X;
+	y = surface_point.Y;
 
 	/*
 	**	See if the mouse is over the radar general area, but not yet
@@ -2171,6 +2173,28 @@ void RadarClass::Radar_Activate(int control)
 bool RadarClass::Is_Radar_Tactical(void)
 {
 	return(RadarMode == RMODE_TACTICAL && RadarState == RSTATE_ACTIVE);
+}
+
+
+/// <summary>
+/// Converts a screen point into a point of the surface the radar draws on, the way the radar's input gadget reads the mouse.
+/// </summary>
+Point2D RadarClass::Radar_Surface_Point(Point2D const & screen_point) const
+{
+	return(Point2D(screen_point.X - Sidebar_Screen_X(), screen_point.Y));
+}
+
+
+/// <summary>
+/// Is the screen point on the active radar map, where the radar's input gadget sets the pointer's shape?
+/// The tactical map leaves the pointer alone there, so the radar is its only owner.
+/// </summary>
+bool RadarClass::Pointer_Over_Radar(Point2D const & screen_point)
+{
+	if (!Is_Radar_Tactical()) {
+		return(false);
+	}
+	return(RadarRect.Is_Valid() && RadarRect.Is_Point_Within(Radar_Surface_Point(screen_point)));
 }
 
 

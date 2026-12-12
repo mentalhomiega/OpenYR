@@ -144,6 +144,8 @@ class RadarClass: public DisplayClass
 		bool Cell_On_Radar(Cell const & cell);
 		bool Is_Radar_Active(void);
 		bool Is_Radar_Tactical(void);
+		bool Pointer_Over_Radar(Point2D const & screen_point);
+		Point2D Radar_Surface_Point(Point2D const & screen_point) const;
 		bool Is_Radar_Existing(void);
 
 		void Flag_Background_Update(Cell const & cell) {Radar_Background(cell); }
