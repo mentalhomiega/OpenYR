@@ -166,6 +166,14 @@ int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroups
 			return(_stricmp(mission.Map.c_str(), epilogue.Scenario.c_str()) == 0);
 		}));
 	});
+	// The mod's grouping data wins over the heading an earlier list gave a mission.
+	for (UIBrowserMission & mission : state.Missions) {
+		if (std::any_of(groups.Groups.Missions.begin(), groups.Groups.Missions.end(), [&mission](MissionListMissionType const & entry) {
+			return(_stricmp(mission.Map.c_str(), entry.Scenario.c_str()) == 0);
+		})) {
+			mission.ListGroup = -1;
+		}
+	}
 	return(Place_Missions(state, groups.Groups, false));
 }
 
