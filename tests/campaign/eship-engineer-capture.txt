@@ -1,0 +1,11 @@
+; Manual: records a suspected fault, so a passing run is not expected. Epsilon 04 (ESHIP): the player owns nothing until the drop-pod engineer of ScorpionCell
+; captures the Europeans' construction yard. In the playtest bot's runs the engineer lands at frame 440, dithers between Attack and Capture for about 120 frames
+; (its target flips to none and back), reaches the yard at about frame 640 and is shot by a Humvee, so the yard never changes hands and the mission never starts.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/eship-engineer-capture.txt -Campaign -Map ESHIP.MAP -Mods MentalOmega -Seconds 100 -Uncapped -Filter "AUTOTEST   (where SENGINEER|wait)"
+; Expected from gamemd, to be confirmed: the yard is captured within a few hundred frames and "wait done" is logged.
+440 where SENGINEER
+500 where SENGINEER
+560 where SENGINEER
+620 where SENGINEER
+680 where SENGINEER
+700 waitowns ScorpionCell GACNST 1 1500
