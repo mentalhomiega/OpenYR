@@ -19,6 +19,7 @@
 #include "preview.h"
 #include "session.h"
 #include "ui/screens/scenario/uiscenario.h"
+#include "ui/uimapfavs.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
@@ -64,6 +65,12 @@ class UIScenarioEngineServiceClass : public UIScenarioServiceClass
 		virtual int Random(void) override
 		{
 			return(CreateRandomMap());
+		}
+
+		virtual void Set_Favorite(std::string const & file, bool starred) override
+		{
+			UI_Map_Favorites().Set_Favorite(file, starred);
+			UI_Map_Favorites_Save();
 		}
 };
 
@@ -124,6 +131,8 @@ static int Start_Count(int index)
 
 void UI_Scenario_State(UIScenarioState & state)
 {
+	state.FavoritesOn = UI_Map_Favorites_In_Force();
+	UIMapFavoritesClass const & favorites = UI_Map_Favorites();
 	state.Entries.clear();
 	for (int index = 0; index < Session.Scenarios.Count(); index++) {
 		UIScenarioEntry entry;
@@ -131,6 +140,10 @@ void UI_Scenario_State(UIScenarioState & state)
 		entry.File = Session.Scenarios[index]->Get_Filename();
 		entry.InMode = !ModeFilter || ModeFilter(entry.File);
 		entry.Players = entry.InMode ? Start_Count(index) : 0;
+		if (state.FavoritesOn) {
+			entry.Favorite = favorites.Is_Favorite(entry.File);
+			entry.Recent = favorites.Recent_Rank(entry.File);
+		}
 		state.Entries.push_back(entry);
 	}
 

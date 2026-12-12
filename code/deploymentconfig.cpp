@@ -134,6 +134,15 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Lobby", "Sounds")) {
 		LobbySounds = ini.Get_Bool("Lobby", "Sounds", true);
 	}
+	if (ini.Is_Present("Lobby", "MapFavorites")) {
+		MapFavorites = ini.Get_Bool("Lobby", "MapFavorites", true);
+	}
+	if (ini.Is_Present("Missions", "Progress")) {
+		MissionProgress = ini.Get_Bool("Missions", "Progress", true);
+	}
+	if (ini.Is_Present("Lobby", "Presets")) {
+		LobbyPresets = ini.Get_Bool("Lobby", "Presets", true);
+	}
 	static char const * const cue_keys[4] = {"SoundJoin", "SoundLeave", "SoundMessage", "SoundStart"};
 	for (int cue = 0; cue < 4; cue++) {
 		if (ini.Is_Present("Lobby", cue_keys[cue])) {

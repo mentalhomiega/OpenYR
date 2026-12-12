@@ -160,6 +160,9 @@ void UIScenarioPresenterClass::Rebuild(void)
 		if (State.Players != 0 && entry.Players != State.Players) {
 			continue;
 		}
+		if (State.FavoritesOn && ((State.View == UI_SCENARIO_VIEW_FAVORITES && !entry.Favorite) || (State.View == UI_SCENARIO_VIEW_RECENT && entry.Recent == 0))) {
+			continue;
+		}
 		std::string const label = Lower(entry.Label);
 		std::string const file = Lower(entry.File);
 		bool all = true;
@@ -175,13 +178,17 @@ void UIScenarioPresenterClass::Rebuild(void)
 				std::size_t const dot = Extension_Start(entry.File);
 				text += " (" + entry.File.substr(0, dot == std::string::npos ? std::string::npos : dot) + ")";
 			}
-			State.Rows.push_back(UIScenarioRow{text, Count_Text(entry.Players), index});
+			State.Rows.push_back(UIScenarioRow{text, Count_Text(entry.Players), index, entry.Favorite});
 		}
 	}
 
 	// Maps of unknown size come last when the list is ordered by players.
 	bool const by_players = State.Order == UI_SCENARIO_ORDER_PLAYERS;
+	bool const by_recent = State.FavoritesOn && State.View == UI_SCENARIO_VIEW_RECENT;
 	std::stable_sort(State.Rows.begin(), State.Rows.end(), [&](UIScenarioRow const & left, UIScenarioRow const & right) {
+		if (by_recent) {
+			return(State.Entries[left.Index].Recent < State.Entries[right.Index].Recent);
+		}
 		if (by_players) {
 			int const a = State.Entries[left.Index].Players;
 			int const b = State.Entries[right.Index].Players;
@@ -215,6 +222,12 @@ void UIScenarioPresenterClass::Rebuild(void)
 		State.Summary = std::to_string(maps) + (maps == 1 ? " map" : " maps");
 	} else {
 		State.Summary = "Showing " + std::to_string(State.Rows.size()) + " of " + std::to_string(maps) + " maps";
+	}
+
+	State.Nothing = "No map matches.";
+	if (State.FavoritesOn && State.Rows.empty() && State.Filter.empty() && State.Players == 0) {
+		State.Nothing = State.View == UI_SCENARIO_VIEW_FAVORITES ? "No favourites yet. Click the star beside a map to add it."
+			: State.View == UI_SCENARIO_VIEW_RECENT ? "No maps played yet." : State.Nothing;
 	}
 
 	State.Detail.clear();
@@ -280,6 +293,18 @@ void UIScenarioPresenterClass::Execute(UIIntent const & intent)
 			State.Order = intent.Value;
 			Rebuild();
 		}
+	} else if (intent.Name == "view") {
+		if (State.FavoritesOn && intent.Value != State.View && intent.Value >= UI_SCENARIO_VIEW_ALL && intent.Value <= UI_SCENARIO_VIEW_RECENT) {
+			State.View = intent.Value;
+			Rebuild();
+		}
+	} else if (intent.Name == "star") {
+		if (State.FavoritesOn && Index_In_Range(intent.Value, State.Entries.size())) {
+			UIScenarioEntry & entry = State.Entries[intent.Value];
+			entry.Favorite = !entry.Favorite;
+			Service.Set_Favorite(entry.File, entry.Favorite);
+			Rebuild();
+		}
 	} else if (intent.Name == "ok") {
 		for (UIScenarioRow const & row : State.Rows) {
 			if (row.Index == State.Selected) {
@@ -295,6 +320,7 @@ void UIScenarioPresenterClass::Execute(UIIntent const & intent)
 			// The new map is shown even when the search or the player count would hide it.
 			State.Filter.clear();
 			State.Players = 0;
+			State.View = UI_SCENARIO_VIEW_ALL;
 			State.Selected = scenario;
 			Service.Preview(State.Selected, State.Preview);
 		}
@@ -350,6 +376,7 @@ class UIScenarioViewClass : public UIRmlViewClass
 			row.RegisterMember("label", &UIScenarioRow::Label);
 			row.RegisterMember("count", &UIScenarioRow::Count);
 			row.RegisterMember("index", &UIScenarioRow::Index);
+			row.RegisterMember("favorite", &UIScenarioRow::Favorite);
 			count.RegisterMember("label", &UIChoice::Label);
 			count.RegisterMember("value", &UIChoice::Value);
 
@@ -362,6 +389,9 @@ class UIScenarioViewClass : public UIRmlViewClass
 				&& model.Bind("filter", &state.Filter)
 				&& model.Bind("players", &state.Players)
 				&& model.Bind("order", &state.Order)
+				&& model.Bind("favorites", &state.FavoritesOn)
+				&& model.Bind("view", &state.View)
+				&& model.Bind("nothing", &state.Nothing)
 				&& model.Bind("summary", &state.Summary)
 				&& model.Bind("detail", &state.Detail)
 				&& model.Bind("file", &state.File));
