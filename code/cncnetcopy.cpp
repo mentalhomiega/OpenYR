@@ -32,6 +32,11 @@ namespace
 namespace fs = std::filesystem;
 
 char const * const BACKUP_SUFFIX = ".cncnet-orig";
+
+// The name of the game executable. Builds before the rename were called Game.exe, which NVIDIA's overlay mistakes for another
+// game, and which earlier copies replaced the client's stock game.exe with.
+char const * const ENGINE_EXE = "OpenYRGame.exe";
+char const * const LEGACY_ENGINE_EXE = "Game.exe";
 char const * const DEFINITIONS = "Resources\\ClientDefinitions.ini";
 char const * const UPDATER_FILE = "updateconfig.ini";
 char const * const UPDATER_DIR = "Resources\\Config";
@@ -257,6 +262,20 @@ bool List_Has(std::string const & list, std::string const & item)
 }
 
 
+// The list without the item, in the same order and with the entries trimmed.
+std::string List_Without(std::string const & list, std::string const & item)
+{
+	std::string kept;
+	for (std::string const & entry : Split_Parts(list, ',')) {
+		std::string const name = Trimmed(entry, TRIM_SPACE_TAB_EOL);
+		if (!name.empty() && !CnCNet_Equals_No_Case(name, item)) {
+			kept += (kept.empty() ? "" : ",") + name;
+		}
+	}
+	return(kept);
+}
+
+
 bool Hash_File(std::string const & path, std::uint64_t & size, std::uint64_t & hash)
 {
 	std::ifstream in(Path(path), std::ios::binary);
@@ -275,19 +294,6 @@ bool Hash_File(std::string const & path, std::uint64_t & size, std::uint64_t & h
 	}
 	hash = value;
 	return(true);
-}
-
-
-bool Same_Content(std::string const & left, std::string const & right)
-{
-	std::uint64_t left_size = 0;
-	std::uint64_t left_hash = 0;
-	std::uint64_t right_size = 0;
-	std::uint64_t right_hash = 0;
-	if (!Hash_File(left, left_size, left_hash) || !Hash_File(right, right_size, right_hash)) {
-		return(false);
-	}
-	return(left_size == right_size && left_hash == right_hash);
 }
 
 
@@ -340,10 +346,10 @@ std::string Marker_Install(std::string const & copy)
 }
 
 
-// The Game.exe a copy is made from is the build's own, so the copy's Game.exe matches it when they are equal.
+// The executable a copy is made from is the build's own, so the copy's matches it when they are equal.
 std::string Build_Exe(std::string const & build)
 {
-	return(Under(build, "Game.exe"));
+	return(Under(build, ENGINE_EXE));
 }
 
 
@@ -527,39 +533,48 @@ bool Open_For_Edit(RunType & run, std::string const & path, std::string const & 
 }
 
 
-// Copies Game.exe, Language.dll and the ui folder from the build. A stock game.exe is kept once as game.exe.cncnet-orig.
-bool Install_Engine(RunType & run, std::string const & build, std::string const & destination, std::string & error)
+// Puts the stock game.exe back in a copy made by an earlier build, which replaced it with its own Game.exe and kept the
+// stock file as game.exe.cncnet-orig. The client starts OpenYRGame.exe now, so game.exe is the client's again.
+bool Restore_Stock_Game(RunType & run, std::string const & destination, std::string & error)
 {
-	if (Same_Folder(build, destination)) {
-		run.Changes.push_back("kept      Game.exe, Language.dll and ui\\ (this build runs from the copy)");
+	std::string const backup = Under(destination, std::string("game.exe") + BACKUP_SUFFIX);
+	if (!Is_File(backup)) {
 		return(true);
 	}
 
-	std::string const build_exe = Build_Exe(build);
-	std::string const copy_exe = Under(destination, "Game.exe");
-
 	std::error_code ec;
-	fs::path stock;
-	for (fs::directory_iterator it(Path(destination), ec), end; !ec && it != end; it.increment(ec)) {
-		std::error_code entry_ec;
-		if (it->is_regular_file(entry_ec) && CnCNet_Equals_No_Case(it->path().filename().string(), "game.exe")) {
-			stock = it->path();
-			break;
-		}
+	fs::copy_file(Path(backup), Path(Under(destination, "game.exe")), fs::copy_options::overwrite_existing, ec);
+	if (ec) {
+		error = "Could not put the stock game.exe back.";
+		return(false);
+	}
+	fs::remove(Path(backup), ec);
+	run.Changes.push_back("restored  game.exe from game.exe.cncnet-orig (the copy starts OpenYRGame.exe now)");
+	return(true);
+}
+
+
+// Copies OpenYRGame.exe, Language.dll and the ui folder from the build. The client's stock game.exe is left alone.
+bool Install_Engine(RunType & run, std::string const & build, std::string const & destination, std::string & error)
+{
+	if (Same_Folder(build, destination)) {
+		run.Changes.push_back("kept      OpenYRGame.exe, Language.dll and ui\\ (this build runs from the copy)");
+		return(true);
 	}
 
-	std::string const backup = Under(destination, std::string("game.exe") + BACKUP_SUFFIX);
-	if (!stock.empty() && !Is_File(backup) && !Same_Content(stock.string(), build_exe)) {
-		if (!Keep_Original(run, stock, backup, "Could not keep the stock game.exe.", "backup    game.exe -> game.exe.cncnet-orig (the stock file, kept)", error)) {
-			return(false);
-		}
+	if (!Restore_Stock_Game(run, destination, error)) {
+		return(false);
 	}
+
+	std::string const build_exe = Build_Exe(build);
+	std::string const copy_exe = Under(destination, ENGINE_EXE);
 
 	std::optional<std::uint64_t> const exe_size = Copy_File(run, build_exe, copy_exe, error);
 	if (!exe_size) {
 		return(false);
 	}
-	run.Changes.push_back("replaced  Game.exe (" + std::to_string(*exe_size) + " bytes, from " + build + ")");
+	run.Changes.push_back(std::string("added     ") + ENGINE_EXE + " (" + std::to_string(*exe_size) + " bytes, from " + build + ")");
+	std::error_code ec;
 
 	if (!Copy_File(run, Under(build, "Language.dll"), Under(destination, "Language.dll"), error)) {
 		return(false);
@@ -588,7 +603,7 @@ bool Install_Engine(RunType & run, std::string const & build, std::string const 
 }
 
 
-// Makes the edits to Resources\ClientDefinitions.ini that start OpenYR with -SYNCLOG and list Game.exe in the compatibility check.
+// Makes the edits to Resources\ClientDefinitions.ini that start OpenYR with -SYNCLOG and list OpenYRGame.exe in the compatibility check.
 bool Edit_Definitions(RunType & run, std::string const & destination, std::string & error)
 {
 	std::string const path = Under(destination, DEFINITIONS);
@@ -604,7 +619,7 @@ bool Edit_Definitions(RunType & run, std::string const & destination, std::strin
 
 	std::vector<std::pair<std::string, EditType>> edits;
 	EditType edit;
-	if (Set_Ini_Value(text.Lines, "Settings", "GameExecutableNames", "Game.exe", edit)) {
+	if (Set_Ini_Value(text.Lines, "Settings", "GameExecutableNames", ENGINE_EXE, edit)) {
 		edits.emplace_back("GameExecutableNames", edit);
 	}
 	if (Set_Ini_Value(text.Lines, "Settings", "ExtraCommandLineParams", "-SYNCLOG", edit)) {
@@ -621,8 +636,10 @@ bool Edit_Definitions(RunType & run, std::string const & destination, std::strin
 			compat = Trimmed(value, TRIM_SPACE_TAB_EOL);
 		}
 	}
-	if (has_compat && !compat.empty() && !List_Has(compat, "Game.exe")) {
-		if (Set_Ini_Value(text.Lines, "Settings", "CompatibilityCheckExecutables", compat + ",Game.exe", edit)) {
+	if (has_compat && !compat.empty()) {
+		// A copy made by an earlier build lists Game.exe, which is the client's stock file again.
+		std::string const wanted = List_Without(compat, LEGACY_ENGINE_EXE) + (List_Has(compat, ENGINE_EXE) ? "" : std::string(",") + ENGINE_EXE);
+		if (wanted != compat && Set_Ini_Value(text.Lines, "Settings", "CompatibilityCheckExecutables", wanted, edit)) {
 			edits.emplace_back("CompatibilityCheckExecutables", edit);
 		}
 	}
@@ -736,7 +753,7 @@ bool Write_Marker(RunType & run, std::string const & install, std::string const 
 		"Written:  " + std::string(stamp) + "\r\n"
 		"Install:  " + install + "\r\n"
 		"Build:    " + build + "\r\n"
-		"Game.exe: " + Game_Info(size, hash) + "\r\n"
+		std::string(ENGINE_EXE) + ": " + Game_Info(size, hash) + "\r\n"
 		"\r\n"
 		"Changes made by the last run:\r\n";
 	for (std::string const & change : run.Changes) {
@@ -939,18 +956,18 @@ CNCNetStatusType CNCNet_Status(std::string const & destination, std::string cons
 		return(status);
 	}
 
-	status.Copy_Game_Present = Is_File(Under(status.Copy_Folder, "Game.exe"));
+	status.Copy_Game_Present = Is_File(Under(status.Copy_Folder, ENGINE_EXE));
 	if (status.Copy_Game_Present) {
-		Hash_File(Under(status.Copy_Folder, "Game.exe"), status.Copy_Game_Size, status.Copy_Game_Hash);
+		Hash_File(Under(status.Copy_Folder, ENGINE_EXE), status.Copy_Game_Size, status.Copy_Game_Hash);
 	}
 	status.Engine_Matches = status.Copy_Game_Present && status.Copy_Game_Size == status.Build_Game_Size && status.Copy_Game_Hash == status.Build_Game_Hash;
 
 	TextType definitions;
 	std::string value;
 	bool intact = Read_Lines(Under(status.Copy_Folder, DEFINITIONS), definitions);
-	intact = intact && Ini_Value(definitions.Lines, "Settings", "GameExecutableNames", value) && value == "Game.exe";
+	intact = intact && Ini_Value(definitions.Lines, "Settings", "GameExecutableNames", value) && value == ENGINE_EXE;
 	intact = intact && Ini_Value(definitions.Lines, "Settings", "ExtraCommandLineParams", value) && value == "-SYNCLOG";
-	intact = intact && Ini_Value(definitions.Lines, "Settings", "CompatibilityCheckExecutables", value) && List_Has(value, "Game.exe");
+	intact = intact && Ini_Value(definitions.Lines, "Settings", "CompatibilityCheckExecutables", value) && List_Has(value, ENGINE_EXE) && !List_Has(value, LEGACY_ENGINE_EXE);
 
 	TextType updater;
 	bool mirror = Read_Lines(Under(status.Copy_Folder, UPDATER_FILE), updater);
@@ -977,7 +994,7 @@ CNCNetPlanType CNCNet_Plan(std::string const & install, std::string const & dest
 		return(plan);
 	}
 	if (!Has_Engine(build)) {
-		plan.Problem = "This build's folder needs Game.exe, Language.dll and a ui folder beside it.";
+		plan.Problem = "This build's folder needs OpenYRGame.exe, Language.dll and a ui folder beside it.";
 		return(plan);
 	}
 	if (destination.empty()) {
@@ -1032,9 +1049,9 @@ CNCNetPlanType CNCNet_Plan(std::string const & install, std::string const & dest
 		plan.Lines.push_back("Update the copy at " + plan.Destination + " in place. Its install files are not copied again.");
 	}
 
-	plan.Lines.push_back("Replace the copy's Game.exe with " + Build_Exe(build) + ". The stock game.exe is kept as game.exe.cncnet-orig.");
+	plan.Lines.push_back("Add " + Build_Exe(build) + " to the copy. The client's own game.exe is left as it is.");
 	plan.Lines.push_back("Add Language.dll and the ui folder from " + build + ".");
-	plan.Lines.push_back(std::string("Edit ") + DEFINITIONS + ": GameExecutableNames=Game.exe, ExtraCommandLineParams=-SYNCLOG, and Game.exe in CompatibilityCheckExecutables. The original is kept as ClientDefinitions.ini.cncnet-orig.");
+	plan.Lines.push_back(std::string("Edit ") + DEFINITIONS + ": GameExecutableNames=OpenYRGame.exe, ExtraCommandLineParams=-SYNCLOG, and OpenYRGame.exe in CompatibilityCheckExecutables. The original is kept as ClientDefinitions.ini.cncnet-orig.");
 	plan.Lines.push_back("Add OPENTS.INI with Settings=OPENYR.INI, so OpenYR keeps its settings apart from RA2MD.INI.");
 	plan.Lines.push_back(std::string("Edit updateconfig.ini and ") + UPDATER_DIR + "\\UpdaterConfig_*.ini: the update mirror becomes https://127.0.0.1:9/, where nothing listens. The originals are kept as .cncnet-orig.");
 	plan.Lines.push_back(std::string("Make ") + DEFINITIONS + " read-only, so the updater cannot write its stock copy back.");
