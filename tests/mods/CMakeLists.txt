@@ -7,6 +7,9 @@ opents_add_test(Mods
     SOURCES modscontract.cpp
     ENGINE
         mods.cpp
+        missionlist.cpp
+        lobbymodes.cpp
+        lobbymapcode.cpp
         deploymentconfig.cpp
         modchoice.cpp
         gamedirs.cpp

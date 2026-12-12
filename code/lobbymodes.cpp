@@ -11,6 +11,7 @@
 
 #include "diskfile.h"
 #include "strutil.h"
+#include "utf8.h"
 
 #include <algorithm>
 #include <cctype>
@@ -361,6 +362,13 @@ void LobbyIniClass::Parse(std::string_view text)
 	}
 
 	for (std::string_view line : Split_Views(text, '\n')) {
+		// A client file written in the Windows code page (a Mental Omega description keeps its curly apostrophe as the
+		// byte 0x92) is turned into UTF-8 line by line, so every byte from 0x80 to 0x9F shows as its character.
+		std::string converted;
+		if (!UTF8::Is_Valid(line)) {
+			converted = UTF8::From_Windows_1252(line);
+			line = converted;
+		}
 		std::size_t const comment = line.find(';');
 		if (comment != std::string_view::npos) {
 			line = line.substr(0, comment);
