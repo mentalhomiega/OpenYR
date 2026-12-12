@@ -511,6 +511,7 @@ RulesClass::RulesClass(void) :
 	CameoLabelPlatesForce(FORCE_NONE),
 	AirstrikeRechargeCueForce(FORCE_NONE),
 	BlockedPlacementCrossForce(FORCE_NONE),
+	KeepMoviesPlayingForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1473,6 +1474,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	}
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
+	}
+	if (ini.Is_Present(AUDIOVISUAL, "KeepMoviesPlaying")) {
+		KeepMoviesPlayingForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "KeepMoviesPlaying", ""));
 	}
 	if (ini.Is_Present(AUDIOVISUAL, "BlockedPlacementCross")) {
 		BlockedPlacementCrossForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "BlockedPlacementCross", ""));

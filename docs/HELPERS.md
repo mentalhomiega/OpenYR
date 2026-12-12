@@ -451,6 +451,7 @@ a default and returns it when the section or entry is missing.
 | `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
 | `Original_Game_Font_In_Force()`, `Original_Game_Font_Forced()`, `Read_Game_Font(image, source)` | `gamefont.h` | Whether the original game font is wanted (a mod's `[Display] OriginalGameFont=` force, else the player's option), whether a mod forces it, and the `GAME.FNT` image from the base game's archives or from the first archive that has it. |
 | `Glyph_Fallback_In_Force()`, `Glyph_Fallback_Forced()`, `Make_Glyph_Fallback(height)` | `gamefont.h` | Whether missing game font characters are drawn from a system font (a mod's `[Display] GlyphFallback=` force, else the player's option), whether a mod forces it, and the glyph cache the fonts share. |
+| `Keep_Movies_Playing_In_Background()` | `movies.h` | Whether a movie plays on while the window is out of focus: the `[AudioVisual] KeepMoviesPlaying` force, else the player's option. |
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |

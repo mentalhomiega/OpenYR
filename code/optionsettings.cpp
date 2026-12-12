@@ -263,6 +263,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
+		.Section = "Options", .Key = "KeepMoviesPlaying",
+		.Flag = &OptionsClass::KeepMoviesPlaying, .Default = false,
+		.Page = GRAPHICS, .Group = "Movies", .Label = "Keep movies playing in the background",
+		.Tip = "Lets a movie go on playing when the game window loses focus. Off pauses it until the window is back, as the original game does. A mod can turn it on or off for every player.",
+	},
+	{
 		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,

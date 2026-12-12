@@ -34,6 +34,7 @@
 #include "init.h"
 #include "monotonic.h"
 #include "shellmap.h"
+#include "win.h"
 
 #include <algorithm>
 #include <cctype>
@@ -924,6 +925,12 @@ bool UIScript_Fullscreen_Tick(void)
 			Next++;
 			DebugString("UISCRIPT %s %s\n", step.Command.c_str(), step.Argument.c_str());
 			Find_Step_Handler(step.Command)(nullptr, step, now);
+			return(false);
+		} else if (step.Command == "focus") {
+			// "0" or "1": the game window counts as out of focus or in it, which a run that hides its window never otherwise sees.
+			Next++;
+			DebugString("UISCRIPT %s %s\n", step.Command.c_str(), step.Argument.c_str());
+			GameInFocus = std::atoi(step.Argument.c_str()) != 0;
 			return(false);
 		} else if (step.Command == "key" && step.Argument == "escape") {
 			Next++;
