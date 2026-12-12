@@ -34,7 +34,7 @@ float UI_Theme_Reference_Height(void);
 bool UI_Theme_Title_Art_Missing(void);
 
 // The faction tints of the modern menus. The colours of each tint are set by its own sheet. The first three are the
-// game's own; a mod adds more in its mod.ini ([Menu] Tints=, see UI_THEME.md), which follow in the order the mods name them.
+// game's own; a mod adds more in its mod.ini ([Menu] Tints=, see UI_CONSISTENCY.md), which follow in the order the mods name them.
 using UIMenuTintType = int;
 
 enum
