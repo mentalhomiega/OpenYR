@@ -19,7 +19,7 @@ ui wait 800
 ui set sidebar-opacity 50
 ui wait 800
 ui shot graphics-opacity-50
-ui press Back
+ui press Cancel
 ui wait 1500
 ui shot graphics-cancel
 ui quit

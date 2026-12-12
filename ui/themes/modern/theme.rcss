@@ -1106,7 +1106,7 @@ body.netgame #switch-fog { top: 554dp; }
 body.netgame #kick, body.netgame #kick:active
 {
 	left: 28dp;
-	top: 588dp;
+	top: 594dp;
 	width: var(--btn-pair-w);
 	height: var(--btn-mid);
 	border: 1dp var(--t-edge-dim, #4d3d6b);
@@ -1154,12 +1154,12 @@ body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #k
 }
 
 /* What Go! or Accept is waiting for, in words, in the gap beside the buttons. */
-body.netgame #startnote { left: 176dp; top: 584dp; width: 532dp; height: 40dp; line-height: 15dp; overflow: hidden; font-size: var(--font-small); }
+body.netgame #startnote { left: 176dp; top: 594dp; width: 532dp; height: 40dp; line-height: 15dp; overflow: hidden; font-size: var(--font-small); }
 body.netgame.guest #startnote { left: 28dp; width: 680dp; }
 
 body.netgame #cancel, body.netgame #leave, body.netgame #go, body.netgame #accept
 {
-	top: 584dp;
+	top: 594dp;
 	width: var(--btn-pair-w);
 }
 

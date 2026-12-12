@@ -22,7 +22,7 @@ ui shot menu-modern-on-rows-2
 ui click modern-interface
 ui wait 800
 ui shot menu-modern-off-rows-2
-ui press Back
+ui press Cancel
 ui wait 1500
 ui shot menu-cancel
 ui quit
