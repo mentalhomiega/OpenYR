@@ -1,5 +1,5 @@
 ; The modern menus with the test mod menu-tint-mod, which adds the tints Epsilon, Foehn and Teal. Each tint is chosen with the theme step and photographed on the title menu, with the audit lines of its buttons.
-; Expected: the log lists the tints Epsilon (accent #e0a21a), Foehn (accent #2fd37a, with a logo) and Teal (accent #00aaa0), and says that Nameless has no accent; the menu is amber, green with the mod's logo above the panel, then teal; the button colours of the three audits differ. Without -Mods the tints are the game's three.
+; Expected: the log lists the tints Epsilon (accent #e0a21a), Foehn (accent #2fd37a, with a logo) and Teal (accent #00aaa0), and says that Nameless has no accent; the menu is amber, green with the mod's logo above the panel, then teal; the button colours of the three audits differ, and the audit of Allied2 equals the audit of Allied (the game derives a tint the way it writes its own). Without -Mods the tints are the game's three.
 ; Run: scripts/run_autotest.ps1 -Build agent63 -Script src-agent63/tests/autotest/menu-tint-mod.txt -Mods src-agent63/tests/autotest/menu-tint-mod -Menus -Width 1280 -Height 720 -Seconds 60 -Filter "Menu tint|AUTOTEST audit <button|UISCRIPT theme|UI error|Exception"
 ui waitfor backdrop
 ui wait 1500
@@ -15,6 +15,12 @@ ui theme Teal
 ui wait 800
 ui shot tint-teal
 ui audit teal
+ui theme Allied
+ui wait 800
+ui audit allied
+ui theme Allied2
+ui wait 800
+ui audit allied2
 ui theme Soviet
 ui wait 800
 ui shot tint-soviet-back
