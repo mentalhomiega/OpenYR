@@ -14,11 +14,6 @@
 	display: block;
 }
 
-body.hud-classic .tip-chrome
-{
-	display: none;
-}
-
 #text
 {
 	position: absolute;

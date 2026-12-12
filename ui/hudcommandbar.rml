@@ -18,12 +18,8 @@
 	<div id="bar" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height" data-style-font-size="unit">
 		<surface id="art" class="frame" data-class-hidden="!art"/>
 		<div class="frame chrome" data-class-hidden="art">
-			<div class="chrome-outer"></div>
-			<div class="chrome-fill" data-style-background-color="fill"></div>
-			<div class="chrome-shade"></div>
-			<div class="chrome-edge" data-style-border-color="border"></div>
-			<div class="chrome-inner" data-style-border-color="shade"></div>
-			<div class="chrome-cap" data-style-background-color="border"></div>
+			<div class="chrome-fill" data-style-image-color="fill"></div>
+			<div class="chrome-edge" data-style-image-color="border"></div>
 		</div>
 		<div class="key" data-for="button : buttons" data-class-disabled="button.disabled" data-style-left="button.left" data-style-top="button.top" data-style-width="button.size" data-style-height="button.size" data-event-click="queue('command', button.index)">
 			<img class="up" data-attr-src="button.icon" data-attr-rect="button.up"/>

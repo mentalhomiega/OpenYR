@@ -19,12 +19,8 @@
 	<!-- Every box takes the look of the part of the panel it belongs to: its stacking order (z), opacity and visibility. Its font size is
 	     one pixel of the game's frame at the part's scale (unit), so the rules give the chrome's lines and corners in em. -->
 	<div class="box chrome" data-for="box : frames" data-style-left="box.left" data-style-top="box.top" data-style-width="box.width" data-style-height="box.height" data-style-z-index="box.z" data-style-opacity="box.opacity" data-class-hidden="box.hidden" data-style-font-size="box.unit">
-		<div class="chrome-outer"></div>
-		<div class="chrome-fill" data-style-background-color="fill"></div>
-		<div class="chrome-shade"></div>
-		<div class="chrome-edge" data-style-border-color="border"></div>
-		<div class="chrome-inner" data-style-border-color="shade"></div>
-		<div class="chrome-cap" data-style-background-color="border"></div>
+		<div class="chrome-fill" data-style-image-color="fill"></div>
+		<div class="chrome-edge" data-style-image-color="border"></div>
 	</div>
 	<!-- The strip behind the top row of buttons and the column behind the tabs. -->
 	<div id="header" class="box strip" data-style-left="header.left" data-style-top="header.top" data-style-width="header.width" data-style-height="header.height" data-style-z-index="header.z" data-style-opacity="header.opacity" data-class-hidden="header.hidden" data-style-font-size="header.unit"></div>
