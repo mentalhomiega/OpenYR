@@ -1,0 +1,12 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. Epsilon 04 (ESHIP): the player owns nothing until the drop-pod engineer of ScorpionCell captures the
+; Europeans' construction yard. The engineer's team script is Attack Waypoint, and its leader can never fire at the yard (the DefuseKit weapon disarms bombs
+; only), so the team drops and re-picks its target every eighth frame. The engineer takes the Capture mission at once (InfantryClass::Mission_Attack 0x51F3E0
+; forces it through MissionClass::ForceMission, 0x5B2FD0) and walks on to the yard. Expected: the engineer is on the Capture mission with the yard as its target
+; from the frame it lands (about 560), the Capture trigger "[BRIEF1]/3.Conyard Change + Reinfo" springs at frame 632 and the yard is PsiCorps's, so
+; "AUTOTEST wait done" is logged. Before the fix the mission restarted from Attack after each retarget, the engineer wandered towards a Humvee and was shot
+; before it reached the yard, so the wait timed out.
+; Run: scripts/run_autotest.ps1 -Build agent77 -Script src-agent77/tests/campaign/eship-engineer-capture.txt -Campaign -Map ESHIP.MAP -Mods MentalOmega -Seconds 100 -Uncapped -StopAfterSteps -Filter "AUTOTEST   where SENGINEER|AUTOTEST (wait|frame)|sprung 01000015|Exception"
+500 waitowns PsiCorps GACNST 1 400
+570 where SENGINEER
+590 where SENGINEER
+610 where SENGINEER

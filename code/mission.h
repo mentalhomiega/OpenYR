@@ -91,6 +91,7 @@ class MissionClass : public ObjectClass
 		virtual MissionType Get_Mission(void) const override;
 		virtual void  Assign_Mission(MissionType mission) override;
 		virtual bool Commence(void);
+		void Force_Mission(MissionType mission);
 		virtual bool Ready_To_Commence(void) {return(true);};
 		virtual void AI(void) override;
 		virtual void Serialize(SaveStreamClass & stream) override;

@@ -4109,12 +4109,12 @@ bool InfantryClass::Try_Capture_Building_Target(void)
 	if (!House->Is_Human_Player() && TarCom != NULL && TarCom->RTTI == RTTI_BUILDING) {
 		if (Class->IsCapture) {
 			Assign_Destination(TarCom);
-			Assign_Mission(MISSION_CAPTURE);
+			Force_Mission(MISSION_CAPTURE);
 			return(true);
 		}
 		if ((Class->IsOccupier || Class->IsAssaulter) && ((BuildingClass const *)TarCom)->Can_Be_Occupied_By(this)) {
 			Assign_Destination(TarCom);
-			Assign_Mission(MISSION_CAPTURE);
+			Force_Mission(MISSION_CAPTURE);
 			return(true);
 		}
 	}
