@@ -1,0 +1,2 @@
+OpenYR tester copy of a CnCNet Yuri's Revenge install
+Install:  (a fixture: the tour page only reads this folder)
