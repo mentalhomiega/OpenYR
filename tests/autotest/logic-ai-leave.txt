@@ -1,0 +1,21 @@
+; An object that leaves the logic list during its own AI makes the next object miss its AI that frame, as in gamemd
+; (LogicClass::Update, 0055afb0: the loop counts up against the live Count and never re-checks the slot after the call).
+; logic-ai-leave.ini (read at frame 10) turns the Grizzly cannon into a suicide weapon. A Grizzly (MTNK) is placed, then an
+; Apocalypse tank (HTNK) that is next in the logic list, then a computer truck (TRUCKA) in the Grizzly's range; at frame 60 the
+; Grizzly is ordered to attack the truck and destroys itself with its first shot.
+; Expected: the "logicai" lines list the objects' AI in list order. The Grizzly fires and dies at frame 74 ("Suicide: MTNK fires 105mm"):
+; that frame has no HTNK line although the Apocalypse tank is alive, the truck's AI follows the Grizzly's directly, and from frame 75
+; on the Apocalypse tank is back. At frame 100 only the Apocalypse tank is listed by "where", at its full strength of 400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent82 -Script src-agent82/tests/autotest/logic-ai-leave.txt -Seconds 120 -Filter "logicai frame \d+ \d+ (MTNK|HTNK|TRUCKA)|AUTOTEST   where|Suicide|Exception"
+10 rules logic-ai-leave.ini
+20 command CenterBase
+25 reveal
+35 own MTNK 70 42
+36 own HTNK 70 44
+37 enemy TRUCKA 73 42
+50 logicailog 1
+60 strike MTNK 73 42
+100 logicailog 0
+100 where MTNK
+100 where HTNK
+110 quit

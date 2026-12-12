@@ -9418,6 +9418,16 @@ static void Firelog_Step(StepType const & step)
 }
 
 
+// logicailog <0|1>: 1 writes "AUTOTEST logicai frame <n> <slot> <type>" for each object the logic list gives its AI to, in list order; 0 stops.
+static bool LogicAILogging = false;
+
+
+static void Logicailog_Step(StepType const & step)
+{
+	LogicAILogging = step.Argument_Int() != 0;
+}
+
+
 static void Sounds_Step(StepType const & step)
 {
 	LogSoundEffects = step.Argument_Int() != 0;
@@ -11364,6 +11374,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"dump", Dump_Step},
 		{"sounds", Sounds_Step},
 		{"firelog", Firelog_Step},
+		{"logicailog", Logicailog_Step},
 		{"audiocapture", Audiocapture_Step},
 		{"audiodump", Audiodump_Step},
 		{"volume", Volume_Step},
@@ -11500,6 +11511,12 @@ void AutoTest_Cursor_Position(int & x, int & y)
 bool AutoTest_Fire_Logging(void)
 {
 	return(FireLogging);
+}
+
+
+bool AutoTest_Logic_AI_Logging(void)
+{
+	return(LogicAILogging);
 }
 
 

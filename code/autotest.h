@@ -35,6 +35,9 @@ bool AutoTest_Detail_Logging(void);
 // True after a firelog 1 step: each projectile a weapon fires writes an "AUTOTEST fire" line with its frame and origin.
 bool AutoTest_Fire_Logging(void);
 
+// True after a logicailog 1 step: LogicClass::AI writes an "AUTOTEST logicai" line for each object whose AI it runs.
+bool AutoTest_Logic_AI_Logging(void);
+
 bool AutoTest_Key_Held(int virtualkey);
 
 // Where an unattended run's pointer rests, in window pixels. A script moves it with the windowmove
