@@ -13,6 +13,7 @@
 #pragma once
 
 #include "cncnet/cncnetlobby.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uiscreen.h"
 
 #include <cstdint>
@@ -158,6 +159,9 @@ class UICnCNetLobbyPresenterClass : public UIPresenterClass
 		std::vector<std::string> OpenedTabs;
 		std::vector<std::string> SeenPrivate;
 		std::string ViewedSent;
+		// The sound cue for a message from someone else in the tab shown; it starts again when another tab is shown.
+		UILobbyCuesClass Cues;
+		std::string CuedChannel;
 };
 
 

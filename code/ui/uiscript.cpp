@@ -14,6 +14,7 @@
 #include "_ui.h"
 #include "bgfxbackend.h"
 #include "ui/dialogpreview.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
@@ -1107,6 +1108,21 @@ bool Step_Attr(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// "join|leave|message|start" plays the lobby cue of that name, as a room does when its players change, and logs it as
+// AUTOTEST lobby cue <name> played or muted.
+bool Step_Cue(Rml::Context *, UIStepType const & step, long long)
+{
+	for (UILobbyCue cue : {UILobbyCue::JOIN, UILobbyCue::LEAVE, UILobbyCue::MESSAGE, UILobbyCue::START}) {
+		if (step.Argument == UI_Lobby_Cue_Name(cue)) {
+			UI_Lobby_Cue(cue);
+			return(false);
+		}
+	}
+	DebugString("UISCRIPT   cue %s: no such cue\n", step.Argument.c_str());
+	return(false);
+}
+
+
 // "selector" logs how many elements of the visible screens a CSS selector finds: AUTOTEST count <selector> <n>.
 bool Step_Count(Rml::Context * context, UIStepType const & step, long long)
 {
@@ -1252,6 +1268,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"focus", Step_Focus},
 		{"attr", Step_Attr},
 		{"count", Step_Count},
+		{"cue", Step_Cue},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},

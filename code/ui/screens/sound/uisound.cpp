@@ -90,6 +90,12 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 			Service.Set_Duck_Effects(State.DuckEffects);
 		}
 
+	} else if (intent.Name == "lobbysounds") {
+		if (!State.LobbySoundsLocked) {
+			State.LobbySounds = (intent.Value != 0);
+			Service.Set_Lobby_Sounds(State.LobbySounds);
+		}
+
 	} else if (intent.Name == "custommusic") {
 		if (intent.Value >= 0 && intent.Value < 3 && intent.Value != State.CustomMusic) {
 			State.CustomMusic = intent.Value;
@@ -135,6 +141,9 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		if (!State.DuckEffects) {
 			Execute(UIIntent{ "duckeffects", 1, "" });
 		}
+		if (!State.LobbySounds) {
+			Execute(UIIntent{ "lobbysounds", 1, "" });
+		}
 
 	} else if (intent.Name == "cancel") {
 		// Cancel puts back the levels and switches the screen opened with.
@@ -155,6 +164,9 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		}
 		if (State.DuckEffects != Start.DuckEffects) {
 			Service.Set_Duck_Effects(Start.DuckEffects);
+		}
+		if (State.LobbySounds != Start.LobbySounds) {
+			Service.Set_Lobby_Sounds(Start.LobbySounds);
 		}
 		Result = UI_RESULT_CANCELLED;
 	}
@@ -219,7 +231,7 @@ class UISoundViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Dirty({"score", "sound", "voice", "unit", "movie", "shuffle", "repeat", "custommusic", "tracks",
-				"selected", "modernmix", "duckeffects"});
+				"selected", "modernmix", "duckeffects", "lobbysounds"});
 		}
 
 	protected:
@@ -254,6 +266,8 @@ class UISoundViewClass : public UIRmlViewClass
 				&& model.Bind("duckeffects", &state.DuckEffects)
 				&& model.Bind("modernmixlocked", &state.ModernMixLocked)
 				&& model.Bind("duckeffectslocked", &state.DuckEffectsLocked)
+				&& model.Bind("lobbysounds", &state.LobbySounds)
+				&& model.Bind("lobbysoundslocked", &state.LobbySoundsLocked)
 				&& model.Bind("enabled", &state.Enabled)
 				&& model.Bind("ingame", &state.InGame)
 				&& model.Bind("tracks", &state.Tracks)

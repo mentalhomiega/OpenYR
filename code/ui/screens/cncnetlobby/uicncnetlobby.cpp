@@ -458,6 +458,19 @@ void UICnCNetLobbyPresenterClass::Build_Chat(void)
 			State.Users.push_back(UICnCNetUserRow{user.Nick, user.Operator ? "@" : "", false});
 		}
 	}
+	if (SelectedChannel != CuedChannel) {
+		CuedChannel = SelectedChannel;
+		Cues = UILobbyCuesClass();
+	}
+	std::string last_said;
+	for (UICnCNetLineRow const & row : State.Lines) {
+		if (row.Kind == "chat" || row.Kind == "action") {
+			last_said = row.Nick + row.Text;
+		}
+	}
+	for (UILobbyCue const cue : Cues.Changes({}, last_said, false)) {
+		UI_Lobby_Cue(cue);
+	}
 	if (State.Lines.empty() && State.Online) {
 		bool const lobby = CnCNetLobbyClass::Same_Nick(SelectedChannel, ChatChannel);
 		State.Lines.push_back(UICnCNetLineRow{std::string(), std::string(), lobby

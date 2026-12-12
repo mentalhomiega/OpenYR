@@ -21,6 +21,7 @@ Settings are in the options screens (Settings in the modern menu style): the tab
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
 | Modern sound mix | Audio | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
 | Lower effects under speech | Audio | `[Audio] DuckEffects` | on |
+| Lobby sounds | Audio | `[Audio] LobbySounds` | on |
 | Render on a separate thread, Use the fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
 
 - Show power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
@@ -188,7 +189,7 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings
 
-Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix` and `DuckEffects`. The preset choice `GraphicsQuality` is declared too, with no key.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbySounds`. The preset choice `GraphicsQuality` is declared too, with no key.
 
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `StockArtFixes` and `ClassicGameSpeeds` have no row. The game controls dialog shows the `ClassicGameSpeeds` switch beside the speed slider, and it changes only the frame length of a solo game. `StockArtFixes` is read from the settings file only, at the next start.
 - `RenderThread` and `FastestGpu` are rows of the Performance page, as are the path search keys `ParallelPaths` and `PathThreads`.

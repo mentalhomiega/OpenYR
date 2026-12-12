@@ -13,6 +13,7 @@
 #include "ui/uipreview.h"
 #include "ui/uisettingrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
+#include "ui/uilobbysounds.h"
 #include "ui/uiscreen.h"
 
 #include <memory>
@@ -143,6 +144,9 @@ struct UINetLobbyState
 
 	std::vector<UINetPlayerRow> Players;
 	std::vector<UINetChatLine> Chat;
+	/// For the lobby's sound cues: the newest chat line another player wrote, and whether the host has started the game.
+	std::string LastSaid;
+	bool Starting = false;
 
 	std::vector<UINetOption> Sides;
 	int Side = 0;
@@ -267,6 +271,7 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 
 		UINetLobbyServiceClass & Service;
 		UINetLobbyKind Opened;
+		UILobbyCuesClass Cues;
 
 		std::vector<std::string> Picked;
 };

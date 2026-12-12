@@ -811,6 +811,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 {
 	state.Chat.clear();
+	state.LastSaid.clear();
 	if (TheRoom.Status() == CnCNetRoomStatus::WAITING_HOST || TheRoom.Status() == CnCNetRoomStatus::JOINING) {
 		Add_Notice(state, "Waiting for the host to answer...");
 	}
@@ -851,8 +852,12 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 			line.Color = (speaker != nullptr && speaker->Color >= 0 && speaker->Color < MAX_MPLAYER_COLORS)
 				? UI_Color_Text(PlayerColorTable[speaker->Color]) : std::string(PLAIN);
 			state.Chat.push_back(line);
+			if (entry.Kind != CnCNetLineKind::SYSTEM && !entry.Nick.empty() && !CnCNetLobbyClass::Same_Nick(entry.Nick, Setup.Nick)) {
+				state.LastSaid = line.Text;
+			}
 		}
 	}
+	state.Starting = TheRoom.Status() == CnCNetRoomStatus::STARTING;
 }
 
 

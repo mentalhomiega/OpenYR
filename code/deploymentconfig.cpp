@@ -132,6 +132,15 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Display", "GlyphFallback")) {
 		GlyphFallback = ini.Get_Bool("Display", "GlyphFallback", true);
 	}
+	if (ini.Is_Present("Lobby", "Sounds")) {
+		LobbySounds = ini.Get_Bool("Lobby", "Sounds", true);
+	}
+	static char const * const cue_keys[4] = {"SoundJoin", "SoundLeave", "SoundMessage", "SoundStart"};
+	for (int cue = 0; cue < 4; cue++) {
+		if (ini.Is_Present("Lobby", cue_keys[cue])) {
+			LobbySoundNames[cue] = ini.Get_String("Lobby", cue_keys[cue], "");
+		}
+	}
 }
 
 
