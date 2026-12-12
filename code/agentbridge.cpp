@@ -28,6 +28,7 @@
 #include "infatype.h"
 #include "mission.h"
 #include "queue.h"
+#include "savemgr.h"
 #include "scenario.h"
 #include "session.h"
 #include "statehash.h"
@@ -198,6 +199,11 @@ PipeServer Link;
 bool Connected = false;
 bool Over = false;
 bool SkipRender = false;
+// The logic coverage mode (agentprotocol.h, CoverageRequest). Nothing here is set unless a client asks for it.
+CoverageRequest Coverage;
+bool CoverageOn = false;
+constexpr int COVERAGE_REVEAL_EVERY = 450;
+constexpr int COVERAGE_MONEY_EVERY = 15;
 bool Won = false;
 int OverFrame = -1;
 int StepRemaining = 0;
@@ -621,6 +627,35 @@ void Reply_Observation(std::string const & tag, bool with_results, bool full_tri
 }
 
 
+// Applies the coverage mode's standing parts: the money floor and the revealed map. A first call reveals at once.
+void Apply_Coverage(bool first)
+{
+	if (!CoverageOn || PlayerPtr == NULL) {
+		return;
+	}
+	if (Coverage.Credits > 0 && (first || Frame % COVERAGE_MONEY_EVERY == 0) && PlayerPtr->Credits < Coverage.Credits) {
+		PlayerPtr->Credits = Coverage.Credits;
+	}
+	if (Coverage.Reveal && (first || Frame % COVERAGE_REVEAL_EVERY == 0)) {
+		Map.Reveal_The_Map(PlayerPtr, true);
+	}
+}
+
+
+void Write_Simple_Reply(std::string const & tag, char const * key, bool value)
+{
+	JsonWriter w;
+	w.Begin_Object().Field("ok", true).Field(key, value);
+	if (!tag.empty()) {
+		w.Field("tag", tag);
+	}
+	w.End_Object();
+	if (!Link.Write_Line(w.Text())) {
+		Shut_Down("client gone while writing", 4);
+	}
+}
+
+
 // Serves one command. Returns true when it started a step.
 bool Serve_Command(Command const & command)
 {
@@ -637,6 +672,24 @@ bool Serve_Command(Command const & command)
 		case CommandKind::RESET:
 			Link.Write_Line(Write_Error(command.Tag, "reset needs a new process; the runner starts it"));
 			return(false);
+		case CommandKind::COVERAGE:
+			Coverage = command.Coverage;
+			CoverageOn = Coverage.Invulnerable || Coverage.Credits > 0 || Coverage.Reveal;
+			DebugString("AGENTBRIDGE coverage invulnerable %d credits %d reveal %d\n", (int)Coverage.Invulnerable, Coverage.Credits, (int)Coverage.Reveal);
+			Apply_Coverage(true);
+			Write_Simple_Reply(command.Tag, "coverage", CoverageOn);
+			return(false);
+		case CommandKind::SAVE: {
+			std::string file = command.SaveName;
+			if (file.find('.') == std::string::npos) {
+				file += ".SAV";
+			}
+			bool const saved = (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH)
+				&& SaveManager.Request_Save_Game(file.c_str(), "Agent bridge save", true, SaveManagerClass::NoticeType::None);
+			DebugString("AGENTBRIDGE save %s %s at frame %d\n", file.c_str(), saved ? "written" : "failed", Frame);
+			Write_Simple_Reply(command.Tag, "saved", saved);
+			return(false);
+		}
 		case CommandKind::STEP:
 			break;
 	}
@@ -712,6 +765,12 @@ bool AgentBridge_Parse_Option(char const * option)
 }
 
 
+bool AgentBridge_Protects(HouseClass const * house)
+{
+	return(Enabled && CoverageOn && Coverage.Invulnerable && house != NULL && house == PlayerPtr);
+}
+
+
 bool AgentBridge_Active(void)
 {
 	return(Enabled);
@@ -746,6 +805,7 @@ void AgentBridge_Frame(void)
 		Serve_Until_Step();
 		return;
 	}
+	Apply_Coverage(false);
 	if (StepActive) {
 		if (--StepRemaining > 0) {
 			return;

@@ -66,6 +66,11 @@ int main()
 	Check(Parse_Command("{\"cmd\":\"quit\"}", command, error) && command.Kind == CommandKind::QUIT, "reads quit");
 	Check(Parse_Command("{\"cmd\":\"reset\",\"mod\":\"MentalOmega\",\"map\":\"EMIGDAL.MAP\",\"campaign\":true,\"difficulty\":2,\"seed\":7}", command, error)
 		&& command.Kind == CommandKind::RESET && command.Reset.Mod == "MentalOmega" && command.Reset.Campaign && command.Reset.Difficulty == 2 && command.Reset.Seed == 7, "reads reset");
+	Check(Parse_Command("{\"cmd\":\"coverage\",\"invulnerable\":true,\"credits\":20000,\"reveal\":true}", command, error)
+		&& command.Kind == CommandKind::COVERAGE && command.Coverage.Invulnerable && command.Coverage.Credits == 20000 && command.Coverage.Reveal, "reads coverage");
+	Check(Refused("{\"cmd\":\"coverage\",\"credits\":-5}", "credits"), "coverage checks the credits");
+	Check(Parse_Command("{\"cmd\":\"save\",\"name\":\"mid-01\"}", command, error) && command.Kind == CommandKind::SAVE && command.SaveName == "mid-01", "reads save");
+	Check(Refused("{\"cmd\":\"save\",\"name\":\"..\\\\x\"}", "save name"), "save refuses a path");
 	Check(Refused("{\"cmd\":\"reset\"}", "needs a map"), "reset needs a map");
 	Check(Refused("{\"cmd\":\"reset\",\"map\":\"A.MAP\",\"difficulty\":3}", "difficulty"), "reset checks the difficulty");
 

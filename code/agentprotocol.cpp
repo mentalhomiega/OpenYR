@@ -560,6 +560,40 @@ bool Parse_Command(std::string_view line, Command & command, std::string & error
 		command.Kind = CommandKind::QUIT;
 		return(true);
 	}
+	if (cmd->String == "coverage") {
+		command.Kind = CommandKind::COVERAGE;
+		CoverageRequest & coverage = command.Coverage;
+		if (JsonValue const * item = root.Find("invulnerable")) {
+			coverage.Invulnerable = item->Type == JsonValue::Kind::BOOLEAN && item->Boolean;
+		}
+		if (JsonValue const * item = root.Find("reveal")) {
+			coverage.Reveal = item->Type == JsonValue::Kind::BOOLEAN && item->Boolean;
+		}
+		if (!Read_Int(root, "credits", coverage.Credits, error)) {
+			return(false);
+		}
+		if (coverage.Credits < 0 || coverage.Credits > 1000000) {
+			error = "credits must be 0 to 1000000";
+			return(false);
+		}
+		return(true);
+	}
+	if (cmd->String == "save") {
+		command.Kind = CommandKind::SAVE;
+		JsonValue const * name = root.Find("name");
+		if (name == nullptr || !name->Is_String() || name->String.empty() || name->String.size() > 64) {
+			error = "save needs a name of 1 to 64 characters";
+			return(false);
+		}
+		for (char const letter : name->String) {
+			if (!(std::isalnum((unsigned char)letter) || letter == '-' || letter == '_' || letter == '.')) {
+				error = "a save name holds letters, digits, - _ and . only";
+				return(false);
+			}
+		}
+		command.SaveName = name->String;
+		return(true);
+	}
 	if (cmd->String == "reset") {
 		command.Kind = CommandKind::RESET;
 		ResetRequest & reset = command.Reset;

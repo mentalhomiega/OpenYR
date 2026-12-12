@@ -11,6 +11,7 @@
 
 #include <string>
 
+class HouseClass;
 class TechnoTypeClass;
 class TriggerTypeClass;
 
@@ -25,6 +26,10 @@ class TriggerTypeClass;
 bool AgentBridge_Parse_Option(char const * option);
 
 bool AgentBridge_Active(void);
+
+// True when the logic coverage mode (docs/PLAYTEST.md) keeps this house's objects from taking unforced damage. It is
+// false in every game without the bridge, and in a bridge game that never asked for the mode.
+bool AgentBridge_Protects(HouseClass const * house);
 
 // True while the client has asked for frames without drawing. The main loop then skips its per-frame draw, which
 // reads the simulation and never changes it.
