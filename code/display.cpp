@@ -4056,6 +4056,11 @@ char const * DisplayClass::Help_Text(int id)
 		return(NULL);
 	}
 
+	// A map object under the HUD is not hovered, so it gets no tooltip either (the same test as the hover cursor's).
+	if (!Point_Over_Map(Get_Mouse_Point())) {
+		return(NULL);
+	}
+
 	Cell cell;
 	Coord coord;
 	ObjectClass * object;
