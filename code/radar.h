@@ -173,6 +173,7 @@ class RadarClass: public DisplayClass
 		bool Cell_On_Radar(Cell const & cell);
 		bool Is_Radar_Active(void);
 		bool Is_Radar_Tactical(void);
+		bool Pointer_Over_Radar(Point2D const & screen_point);
 		bool Is_Radar_Existing(void);
 
 		void Flag_Background_Update(Cell const & cell) {Radar_Background(cell); }
@@ -490,6 +491,7 @@ class RadarClass: public DisplayClass
 		Surface & Radar_Target(void) const;
 		Rect Image_Area(void) const;
 		Point2D Target_Point(Point2D const & point) const;
+		Point2D Radar_Surface_Point(Point2D const & screen_point) const;
 		void Draw_Screen_Well(void);
 		int Shroud_Pixel(Point2D const & point) const;
 		void Draw_Outline(Rect const & rect, int color);

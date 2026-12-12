@@ -614,7 +614,8 @@ void ScrollClass::Scroll_AI(void)
 				}
 			} else {
 				HoverObject = NULL;
-				if (Map_Under_Hud() && !Point_Over_Map(mouse)) {
+				// Over the radar its own gadget sets the shape (the move cursor when an order is possible), so the arrow is left to it.
+				if (Map_Under_Hud() && !Point_Over_Map(mouse) && !Pointer_Over_Radar(mouse)) {
 					Override_Mouse_Shape(MOUSE_NORMAL, false);
 				}
 			}
