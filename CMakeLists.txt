@@ -36,7 +36,7 @@ set(OPENTS_PGO "OFF" CACHE STRING "Profile-guided optimisation step: OFF, INSTRU
 set_property(CACHE OPENTS_PGO PROPERTY STRINGS OFF INSTRUMENT OPTIMIZE)
 # The instrumented game writes its counts beside itself, and the OPTIMIZE link looks for them
 # beside the database, so the default keeps the database in the Release output directory.
-set(OPENTS_PGO_DATA "${CMAKE_BINARY_DIR}/bin/Release/Game.pgd" CACHE FILEPATH
+set(OPENTS_PGO_DATA "${CMAKE_BINARY_DIR}/bin/Release/OpenYRGame.pgd" CACHE FILEPATH
     "Profile database that the INSTRUMENT step creates and the OPTIMIZE step reads")
 if(NOT OPENTS_PGO MATCHES "^(OFF|INSTRUMENT|OPTIMIZE)$")
     message(FATAL_ERROR "OPENTS_PGO must be OFF, INSTRUMENT or OPTIMIZE, not '${OPENTS_PGO}'.")

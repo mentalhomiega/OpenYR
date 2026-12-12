@@ -83,8 +83,8 @@ jobs:
           # names those files rather than taking the output directory wholesale. The symbol
           # file answers everything the linker map would, and is what the crash handler reads.
           # The whole ui directory is copied, because the game opens its files by name at runtime.
-          engine=Game
-          if [ "${{ matrix.configuration }}" = "Debug" ]; then engine=GameD; fi
+          engine=OpenYRGame
+          if [ "${{ matrix.configuration }}" = "Debug" ]; then engine=OpenYRGameD; fi
           built=build/bin/${{ matrix.configuration }}
           cp "${built}/${engine}.exe" "${built}/${engine}.pdb" "${built}/Language.dll" artifact/
           cp -r "${built}/ui" artifact/ui

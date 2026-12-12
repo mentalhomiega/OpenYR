@@ -2,22 +2,22 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug OpenTS: Debug build (GameD.exe)",
+      "name": "Debug OpenTS: Debug build (OpenYRGameD.exe)",
       "type": "cppvsdbg",
       "request": "launch",
       "preLaunchTask": "Build OpenTS: Debug",
-      "program": "${workspaceFolder}/build/bin/Debug/GameD.exe",
+      "program": "${workspaceFolder}/build/bin/Debug/OpenYRGameD.exe",
       "args": ["-DATADIR=${workspaceFolder}/Run"],
       "cwd": "${workspaceFolder}/build/bin/Debug",
       "console": "internalConsole",
       "symbolSearchPath": "${workspaceFolder}/build/bin/Debug"
     },
     {
-      "name": "Debug OpenTS: Release build (Game.exe)",
+      "name": "Debug OpenTS: Release build (OpenYRGame.exe)",
       "type": "cppvsdbg",
       "request": "launch",
       "preLaunchTask": "Build OpenTS: Release",
-      "program": "${workspaceFolder}/build/bin/Release/Game.exe",
+      "program": "${workspaceFolder}/build/bin/Release/OpenYRGame.exe",
       "args": ["-DATADIR=${workspaceFolder}/Run"],
       "cwd": "${workspaceFolder}/build/bin/Release",
       "console": "internalConsole",
