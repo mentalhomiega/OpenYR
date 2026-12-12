@@ -1,0 +1,22 @@
+; A vehicle standing on a tree cell cannot be ordered out of it, whatever its type or attached effects; gamemd does the same.
+; AStarClass::Find_Path (0042c900) compares the movement zone of the start cell with the destination's (0x42cb22) and
+; returns no path at once when they differ, and a tree cell is a zone of its own. FootClass::SetDestination (4D94B0) checks
+; nothing, so the order is accepted and then dropped when the path search fails.
+; attach-anim-order.ini gives the Apocalypse tank (HTNK) an endless RING1 and the Grizzly (MTNK) FIRE3, as in attach-anim-order.txt,
+; which had to move its tanks off the tree cell 70,40. Here the HTNK starts on that cell and the MTNK on a free one, both
+; are ordered to a free cell, and a second MTNK is put on the tree cell as well.
+; Expected at frame 300: the HTNK is still on 70,40 with no destination, and the MTNK that started on 70,44 is on 76,48.
+; The "where MTNK" line for the one on 70,40 shows the same standing still, so the type and the effect do not matter.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent82 -Script src-agent82/tests/autotest/order-from-tree-cell.txt -Seconds 120 -Filter "AUTOTEST   where|Exception"
+5 art attach-anim-order.ini
+10 command CenterBase
+20 reveal
+30 view 72 40
+35 own HTNK 70 40
+36 own MTNK 70 44
+37 own MTNK 70 40
+60 order HTNK 76 46
+60 order MTNK 76 48
+300 where HTNK
+300 where MTNK
+301 quit

@@ -75,6 +75,9 @@
 #include "session.h"
 #include "tactical.h"
 #include "tag.h"
+#include "autotest.h"
+#include "dbgprint.h"
+#include "techno.h"
 #include "terrain.h"
 #include "tiberium.h"
 #include "unit.h"
@@ -457,10 +460,14 @@ void LogicClass::AI(void)
 		PerfScope objects_scope(PERF_FRAME_OBJECTS);
 		// One clock read per object: an object's time runs from the end of the object before it.
 		bool const timed = Perf_Enabled;
+		bool const traced = AutoTest_Active() && AutoTest_Logic_AI_Logging();
 		std::int64_t lap = timed ? Monotonic_Nanoseconds() : 0;
 		for (index = 0; index < Count(); index++) {
 			ObjectClass * obj = (*this)[index];
 
+			if (traced) {
+				DebugString("AUTOTEST logicai frame %d %d %s\n", (int)Frame, index, obj->Is_Techno() ? ((TechnoClass *)obj)->TClass->Name() : "-");
+			}
 			BStart(BENCH_AI);
 			PerfPhase const kind = Perf_Object_AI_Phase(obj->RTTI);
 			Perf_Count(PERF_COUNT_OBJECT_AI);
@@ -472,14 +479,9 @@ void LogicClass::AI(void)
 			}
 			BEnd(BENCH_AI);
 
-			/*
-			**	If the object was destroyed in the process of performing its AI, then
-			**	adjust the index so that no object gets skipped.
-			*/
-			// gamemd does not adjust the index either (LogicClass::Update, 0055afb0): an object leaving the list skips the next one.
-			//if (obj != (*this)[index]) {
-			//	index--;
-			//}
+			// No index adjustment after obj->AI(), as in gamemd: its LogicClass::Update (0055afb0) walks the logic list with
+			// i++ against a fresh Count each pass and never re-checks the slot, so an object that leaves the list during its own
+			// AI (LogicClass::RemoveObject 0055bae0 shifts the tail down) makes the next object miss its AI this frame.
 		}
 		Path_Ahead_Late();
 	}
