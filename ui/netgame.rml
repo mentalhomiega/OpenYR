@@ -22,7 +22,7 @@
 	</select>
 	<span class="caption" id="cap-color">Your Color<span class="colon">:</span></span>
 	<button id="color-pick" class="mid" data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-attr-style="colorstyle"></span><span class="colour-name">{{colorname}}</span></button>
-	<button id="pick" class="mid" data-if="host" data-event-click="queue('map')">Map<span class="pick-arrow"></span></button>
+	<button id="pick" class="mid" data-if="host" data-event-click="queue('map')">Change Map</button>
 	<span class="caption" id="cap-map" data-if="!host">Map<span class="colon">:</span></span>
 	<span class="caption" id="mapname">{{mapname}}</span>
 

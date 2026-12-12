@@ -32,7 +32,7 @@ ui wait 500
 ui choose Dasha_Guest
 ui wait 600
 ui shot room-screens-5-host-picked
-ui press Map
+ui press Change Map
 ui wait 2500
 ui shot room-screens-6-map
 ui key escape

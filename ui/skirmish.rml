@@ -75,7 +75,7 @@
 				<span id="preview-caption">Preview</span>
 			</div>
 			<span class="caption" id="mapname">{{mapname}}</span>
-			<button id="pick" class="mid" data-event-click="queue('map')">Map<span class="pick-arrow"></span></button>
+			<button id="pick" class="mid" data-event-click="queue('map')">Change Map</button>
 			<div id="lobby-mode-frame" class="frame" data-if="declared">
 				<span class="caption">Game Mode</span>
 				<select id="lobby-mode" data-event-change="queue('lobbymode', ev.value)">

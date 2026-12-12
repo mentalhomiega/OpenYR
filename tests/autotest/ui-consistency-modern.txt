@@ -1,5 +1,5 @@
 ; The modern menu style's shared rules: in every pair the dismiss button stands left of the confirm button and both have one size,
-; and the map button reads Map with its arrow. The captions keep their colon in the text and the modern style hides it, so the text lines show the colon. Logs AUTOTEST order, samesize and text lines for the skirmish lobby, the
+; and the map button reads Change Map. The captions keep their colon in the text and the modern style hides it, so the text lines show the colon. Logs AUTOTEST order, samesize and text lines for the skirmish lobby, the
 ; mission browser, the LAN lobby and its colour picker, the Network games list and the options pages and Mods page.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-consistency-modern.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 200 -Filter "AUTOTEST (order|samesize|text|samefont)|no such"
 ui waitfor backdrop

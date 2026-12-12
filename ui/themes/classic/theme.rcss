@@ -894,13 +894,3 @@ body.lobby .cell > .handle
 	font-family: dlgsys;
 	font-size: 16dp;
 }
-
-.pick-arrow
-{
-	top: 0;
-	right: 0;
-	width: 25dp;
-	height: 100%;
-	background-color: #2a1c44;
-	decorator: image(arrow-down.png fill);
-}

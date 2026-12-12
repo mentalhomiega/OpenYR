@@ -16,7 +16,7 @@ ui shot ch-1-browser
 ui press Host game
 ui wait 8000
 ui shot ch-2-room
-ui press Map
+ui press Change Map
 ui wait 2500
 ui shot ch-3-map
 ui key escape

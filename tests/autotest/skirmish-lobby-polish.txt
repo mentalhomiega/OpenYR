@@ -7,7 +7,7 @@ ui wait 1500
 ui press Skirmish
 ui wait 3000
 ui shot sk-1-default
-ui press Map
+ui press Change Map
 ui wait 2000
 ui set search territorial
 ui wait 800
@@ -30,7 +30,7 @@ ui wait 800
 ui shot sk-4-colorpick
 ui click picker-back
 ui wait 500
-ui press Map
+ui press Change Map
 ui wait 2500
 ui shot sk-5-maps
 ui key escape

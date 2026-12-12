@@ -2506,13 +2506,3 @@ button.preset, button.preset:active
 	margin-left: var(--gap-3);
 	margin-right: 0;
 }
-
-.pick-arrow
-{
-	top: 0;
-	right: 0;
-	width: var(--btn-mid);
-	height: 100%;
-	background-color: var(--t-face-top, #2e2640);
-	decorator: image(arrow-down.png fill);
-}

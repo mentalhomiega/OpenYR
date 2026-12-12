@@ -734,20 +734,3 @@ surface
 {
 	display: inline;
 }
-
-/* A button that opens a picker, such as the map picker, carries the drop-down arrow at its right edge, as a drop-down does. */
-.lobby #pick
-{
-	position: relative;
-}
-
-.pick-arrow
-{
-	display: block;
-	position: absolute;
-	right: 1dp;
-	top: 1dp;
-	width: 18dp;
-	height: 22dp;
-	decorator: image(dnarrowr.pcx scale-none left top);
-}
