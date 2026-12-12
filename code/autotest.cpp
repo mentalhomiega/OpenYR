@@ -6354,6 +6354,17 @@ static void Hudclasses_Step(StepType const & step)
 }
 
 
+// hudfont <id> [id ...]: writes the font of the text of the HUD document elements with those ids.
+static void Hudfont_Step(StepType const & step)
+{
+	std::string ids;
+	for (size_t index = 2; index < step.Words.size(); index++) {
+		ids += step.Words[index] + " ";
+	}
+	UIScript_Log_Hud_Fonts(ids);
+}
+
+
 // aimcell <offensive|defensive|clear> x y: sets the first computer house's offensive or defensive super weapon cell, as trigger
 // actions 135 and 140 do, or clears both.
 static void Aimcell_Step(StepType const & step)
@@ -11142,6 +11153,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"messagelines", Messagelines_Step},
 		{"hudtexts", Hudtexts_Step},
 		{"hudclasses", Hudclasses_Step},
+		{"hudfont", Hudfont_Step},
 		{"hudlayout", Hudlayout_Step},
 		{"hudart", Hudart_Step},
 		{"panelparts", Panelparts_Step},

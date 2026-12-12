@@ -1246,6 +1246,27 @@ void UIScript_Log_Hud_Classes(std::string const & ids)
 }
 
 
+void UIScript_Log_Hud_Fonts(std::string const & ids)
+{
+	Rml::Context * context = UIShell.Rml_Context();
+	for (std::string const & id : Split_List(ids, ' ', TRIM_SPACE_TAB, true)) {
+		Rml::Element * element = context != nullptr ? Find_Element(context, id) : nullptr;
+		if (element == nullptr) {
+			DebugString("AUTOTEST   hudfont %s missing\n", id.c_str());
+			continue;
+		}
+		Rml::Element * line = element->QuerySelector(".line");
+		Rml::Element * text = (line != nullptr) ? line : element;
+		Rml::Vector2f const offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+		Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+		Rml::Style::ComputedValues const & values = text->GetComputedValues();
+		DebugString("AUTOTEST   hudfont %s family %s weight %d size %.0f text at %.0f in box %.0f,%.0f %.0fx%.0f\n", id.c_str(),
+			values.font_family().c_str(), (int)values.font_weight(), values.font_size(),
+			text->GetAbsoluteOffset(Rml::BoxArea::Content).x - offset.x, offset.x, offset.y, size.x, size.y);
+	}
+}
+
+
 bool UIScript_Pending(void)
 {
 	return(Next < Steps.size());

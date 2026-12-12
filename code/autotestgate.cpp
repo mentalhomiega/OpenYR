@@ -39,7 +39,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"showfps", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
 	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps",
 	"typesread", "quit",
-	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudframework", "hudlayout", "hudpreview",
+	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudfont", "hudframework", "hudlayout", "hudpreview",
 	"hudrevert", "hudtexts", "message", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",
 	"powerbar", "radaranim", "radarping", "radarwell", "reducemotion", "sidebarstate", "timerlines", "tooltip", "tooltips",
 };
