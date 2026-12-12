@@ -1,19 +1,29 @@
 """Draws the modern in-game interface's button icons and readout symbols into ui/.
 
-Each icon sheet holds three square frames: normal, pressed and disabled. Two looks are drawn:
+Each icon sheet holds three square frames: normal, pressed and disabled. The modern panel's
+sheets are HUD<side><code>.png at the gadgets' size and HUD<side><code>-large.png three times
+as large; the classic panel art's are HUD<side><code>-classic-large.png. The styles:
 
-  modern   a flat tile in the side's colour with a bright glyph. The pressed frame turns the
-           brightness round (a bright tile with a dark glyph), so a button that is on shows by
-           brightness and not by hue. Written as HUD<side><code>.png at the gadgets' size and
-           as HUD<side><code>-large.png three times as large.
-  classic  a glossy tile with a recessed glyph, after the look of Yuri's Revenge's sidebar
-           buttons, for the classic panel art. Written as HUD<side><code>-classic-large.png.
+  gloss    a glossy tile in the side's colour inside a steel rim, with a recessed glyph. The
+           pressed frame is lit and one pixel lower. The disabled frame keeps the side's hue:
+           a dark tile without the gloss and with a dim glyph, so it differs in brightness and
+           in shape and still belongs to the set. The modern sheets' style.
+  glass    a dark tile inside a rim in the side's colour, with a bright glyph. The pressed
+           frame is the gloss style's lit tile. For a look whose tabs should read apart from
+           the buttons (--tabs glass).
+  flat     a flat tile in the side's colour with a bright glyph, the earlier modern style
+           (--style flat).
+  classic  the gloss tile with a grey disabled frame, after Yuri's Revenge's sidebar buttons.
+           The classic sheets' style, which no option changes.
 
 The game resizes a large sheet to the button's size on the screen. The readout symbols
 (hudglyph-*-large.png) are single pictures used the same way.
 
-Run it from anywhere: python tools/hudicons/make_hud_icons.py
+    python tools/hudicons/make_hud_icons.py                    writes the shipped set into ui/
+    python tools/hudicons/make_hud_icons.py --out <folder>     writes the modern sheets elsewhere
+    python tools/hudicons/make_hud_icons.py --style flat --tabs glass --out <folder>
 """
+import argparse
 import math
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
@@ -109,6 +119,45 @@ def classic_frames(kind, size, side):
     return normal, classic_pressed(normal), classic_disabled(normal)
 
 
+# ---- The gloss and glass styles -----------------------------------------------------------
+
+def dark_tile(size, side, rim_top, rim_bottom, radius=4):
+    """A tile without gloss: a rim shaded from top to bottom round a dark face in the side's hue."""
+    c = SIDES[side]
+    W, R = size * SS, radius * SS
+    rim = gradient(W, W, rim_top, rim_bottom)
+    rim.putalpha(rounded_mask(W, W, R))
+    face = gradient(W - 2 * SS, W - 2 * SS, lerp(c['dark'], (0, 0, 0), 0.35), lerp(c['dark'], (0, 0, 0), 0.62))
+    face.putalpha(rounded_mask(W - 2 * SS, W - 2 * SS, R - SS))
+    rim.alpha_composite(face, (SS, SS))
+    return rim
+
+def gloss_disabled(kind, size, side):
+    """The disabled frame in the side's hue: a dark tile, no gloss, and the glyph a dim shade of the hue."""
+    c = SIDES[side]
+    mask = glyph(kind, size * SS, size * SS)
+    img = dark_tile(size, side, (96, 100, 110), (40, 43, 52))
+    off = max(1, SS // 2)
+    img.alpha_composite(layer(ImageChops.offset(mask, -off, -off), (0, 0, 0), 170))
+    img.alpha_composite(layer(mask, lerp(c['base'], c['dark'], 0.45)))
+    return img
+
+def gloss_frames(kind, size, side):
+    normal, pressed, _ = classic_frames(kind, size, side)
+    return normal, pressed, gloss_disabled(kind, size, side)
+
+def glass_frames(kind, size, side):
+    c = SIDES[side]
+    W = size * SS
+    mask = glyph(kind, W, W)
+    normal = dark_tile(size, side, lerp(c['base'], c['light'], 0.35), c['base'])
+    normal.alpha_composite(layer(ImageChops.offset(mask, 0, SS), (0, 0, 0), 150))
+    normal.alpha_composite(layer(mask, lerp(c['light'], (255, 255, 255), 0.6)))
+    disabled = dark_tile(size, side, (70, 74, 84), (40, 43, 52))
+    disabled.alpha_composite(layer(mask, lerp(c['dark'], (110, 114, 124), 0.5)))
+    return normal, gloss_frames(kind, size, side)[1], disabled
+
+
 # ---- The modern look --------------------------------------------------------------------
 
 def flat_tile(size, rim, top, bottom, lip, radius=4):
@@ -161,18 +210,21 @@ def glyph(kind, W, H):
     u = s / 28.0  # glyphs are laid out on a 28-unit square
     def P(x, y):
         return (cx + (x - 14) * u, cy + (y - 14) * u)
-    if kind == 'build':  # a factory: roof and walls with a door
-        d.polygon([P(5, 13), P(14, 6), P(23, 13)], fill=255)
-        d.rectangle((*P(7, 13), *P(21, 22)), fill=255)
-        d.rectangle((*P(12, 16), *P(16, 22)), fill=0)
-    elif kind == 'defense':  # a shield
-        pts = [P(14, 5), P(22, 8), P(21, 16), P(14, 23), P(7, 16), P(6, 8)]
-        d.polygon(pts, fill=255)
+    if kind == 'build':  # a house: a roof standing clear of the walls, and a door
+        d.polygon([P(3.4, 13.6), P(14, 4.4), P(24.6, 13.6), P(22.6, 15.9), P(14, 8.5), P(5.4, 15.9)], fill=255)
+        d.polygon([P(7.6, 15.6), P(14, 10.1), P(20.4, 15.6), P(20.4, 23), P(7.6, 23)], fill=255)
+        d.rectangle((*P(12.1, 17.2), *P(15.9, 23)), fill=0)
+    elif kind == 'defense':  # a shield: a rim round a solid heart
+        def ring(scale):
+            return [P(14 + (x - 14) * scale, 13.6 + (y - 13.6) * scale) for x, y in ((14, 4), (22.6, 7.2), (21.6, 16.4), (14, 24), (6.4, 16.4), (5.4, 7.2))]
+        d.polygon(ring(1.0), fill=255)
+        d.polygon(ring(0.74), fill=0)
+        d.polygon(ring(0.48), fill=255)
     elif kind == 'infantry':  # a soldier
-        d.ellipse((*P(11.5, 4.5), *P(16.5, 9.5)), fill=255)
-        d.rounded_rectangle((*P(9.5, 10.5), *P(18.5, 17)), 2 * u, fill=255)
-        d.rectangle((*P(10.5, 16), *P(13.3, 23.5)), fill=255)
-        d.rectangle((*P(14.7, 16), *P(17.5, 23.5)), fill=255)
+        d.ellipse((*P(11.2, 3.8), *P(16.8, 9.4)), fill=255)
+        d.rounded_rectangle((*P(8.6, 10.4), *P(19.4, 17.4)), 2.4 * u, fill=255)
+        d.rectangle((*P(10.2, 16), *P(13.3, 24)), fill=255)
+        d.rectangle((*P(14.7, 16), *P(17.8, 24)), fill=255)
     elif kind == 'vehicle':  # a tank in profile
         d.rounded_rectangle((*P(4, 15), *P(24, 21)), 3 * u, fill=255)
         d.rounded_rectangle((*P(8, 11), *P(18, 15.5)), 1.5 * u, fill=255)
@@ -300,19 +352,50 @@ def sheet(frames, size):
     return out
 
 
-def write_all(folder):
+STYLES = {'gloss': gloss_frames, 'glass': glass_frames, 'flat': modern_frames}
+TABS = ('T0', 'T1', 'T2', 'T3', 'T4')
+
+
+def write_modern(folder, style='gloss', tabs=None, large_only=False):
+    """Writes the modern panel's sheets: every icon in one style, or the tabs in a style of their own."""
     for side, letter in LETTERS.items():
         for stem, kind in ICONS:
             size = SIZES.get(kind, 28)
-            modern = modern_frames(kind, size, side)
-            sheet(modern, size).save(os.path.join(folder, 'HUD%s%s.png' % (letter, stem)), optimize=True)
-            sheet(modern, size * LARGE).save(os.path.join(folder, 'HUD%s%s-large.png' % (letter, stem)), optimize=True)
+            frames = STYLES[tabs if (tabs and stem in TABS) else style](kind, size, side)
+            if not large_only:
+                sheet(frames, size).save(os.path.join(folder, 'HUD%s%s.png' % (letter, stem)), optimize=True)
+            sheet(frames, size * LARGE).save(os.path.join(folder, 'HUD%s%s-large.png' % (letter, stem)), optimize=True)
+
+
+def write_classic(folder):
+    for side, letter in LETTERS.items():
+        for stem, kind in ICONS:
+            size = SIZES.get(kind, 28)
             sheet(classic_frames(kind, size, side), size * LARGE).save(os.path.join(folder, 'HUD%s%s-classic-large.png' % (letter, stem)), optimize=True)
+
+
+def write_symbols(folder):
     for kind in SYMBOLS:
         size = SYMBOL * LARGE
         symbol(kind).resize((size, size), Image.LANCZOS).save(os.path.join(folder, 'hudglyph-%s-large.png' % kind), optimize=True)
 
 
-if __name__ == '__main__':
+def main():
+    parser = argparse.ArgumentParser(description='Draws the modern HUD icon sheets and readout symbols.')
+    parser.add_argument('--style', choices=sorted(STYLES), default='gloss', help='the style of the modern sheets')
+    parser.add_argument('--tabs', choices=sorted(STYLES), help='another style for the tab icons')
+    parser.add_argument('--out', help='write only the modern large sheets into this folder, as a mod ships them')
+    args = parser.parse_args()
+    if args.out:
+        os.makedirs(args.out, exist_ok=True)
+        write_modern(args.out, args.style, args.tabs, large_only=True)
+        return
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    write_all(os.path.join(root, 'ui'))
+    folder = os.path.join(root, 'ui')
+    write_modern(folder, args.style, args.tabs)
+    write_classic(folder)
+    write_symbols(folder)
+
+
+if __name__ == '__main__':
+    main()
