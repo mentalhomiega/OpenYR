@@ -90,6 +90,7 @@
 #include "abstract.h"
 #include "addon.h"
 #include "autotest.h"
+#include "agentbridge.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "aitrig.h"
@@ -1608,6 +1609,10 @@ static bool Parse_Launch_Option(char const * string, char * original)
 
 	if (stricmp(string, "-AUTOTEST-STOP-AFTER-STEPS") == 0) {
 		AutoTest_Set_Stop_After_Steps();
+		return(true);
+	}
+
+	if (AgentBridge_Parse_Option(string)) {
 		return(true);
 	}
 

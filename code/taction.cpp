@@ -98,6 +98,7 @@
 #include "csf.h"
 #include "dbgprint.h"
 #include "autotest.h"
+#include "agentbridge.h"
 #include "theme.h"
 #include "tracker.h"
 #include "trigger.h"
@@ -1439,6 +1440,7 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 			color = scheme;
 		}
 	}
+	AgentBridge_Note_Message(message);
 	Session.Messages.Add_Message(NULL, 0, message, color, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE);
 	return(true);
 }

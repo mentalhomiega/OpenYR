@@ -16,6 +16,7 @@
 #include "custompalette.h"
 #include "autotest.h"
 #include "autotestgate.h"
+#include "agentbridge.h"
 #include "isotype.h"
 #include "theater.h"
 #include "mainloop.h"
@@ -629,6 +630,26 @@ static void Queue_Place(BuildingTypeClass const * building, Cell const & cell)
 }
 
 
+// The first cell around the player's first construction yard where the structure can legally go, searched in growing rings.
+static bool Near_Yard_Cell(BuildingTypeClass const * building, Cell & found)
+{
+	if (PlayerPtr->ConYards.Count() == 0) return(false);
+	Cell const center = PlayerPtr->ConYards[0]->Get_Cell();
+	for (int radius = 1; radius < 24; radius++) {
+		for (int dy = -radius; dy <= radius; dy++) {
+			for (int dx = -radius; dx <= radius; dx++) {
+				if (std::abs(dx) != radius && std::abs(dy) != radius) continue;
+				Cell const cell = center + Cell(dx, dy);
+				if (!Placement_Legal(building, cell)) continue;
+				found = cell;
+				return(true);
+			}
+		}
+	}
+	return(false);
+}
+
+
 static void Place_Step(StepType const & step)
 {
 	std::string const & name = step.Argument;
@@ -646,18 +667,11 @@ static void Place_Step(StepType const & step)
 	}
 
 	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
-	Cell const center = PlayerPtr->ConYards[0]->Get_Cell();
-	for (int radius = 1; radius < 24; radius++) {
-		for (int dy = -radius; dy <= radius; dy++) {
-			for (int dx = -radius; dx <= radius; dx++) {
-				if (std::abs(dx) != radius && std::abs(dy) != radius) continue;
-				Cell const cell = center + Cell(dx, dy);
-				if (!Placement_Legal(building, cell)) continue;
-				DebugString("AUTOTEST place %s at %d,%d\n", name.c_str(), cell.X, cell.Y);
-				Queue_Place(building, cell);
-				return;
-			}
-		}
+	Cell cell;
+	if (Near_Yard_Cell(building, cell)) {
+		DebugString("AUTOTEST place %s at %d,%d\n", name.c_str(), cell.X, cell.Y);
+		Queue_Place(building, cell);
+		return;
 	}
 	DebugString("AUTOTEST place %s: no legal cell found\n", name.c_str());
 }
@@ -11453,12 +11467,15 @@ void AutoTest_Frame(void)
 	if (AiSampleInterval > 0 && (Frame % AiSampleInterval) == 0) {
 		Log_Ai_Timers();
 	}
+
+	AgentBridge_Frame();
 }
 
 
 void AutoTest_Scenario_Cleared(void)
 {
 	TriggerSprings.clear();
+	AgentBridge_Scenario_Cleared();
 	Produced_Tally.clear();
 	TaggedTrigger = NULL;
 	TaggedObject = NULL;
@@ -11475,6 +11492,7 @@ void AutoTest_Trigger_Sprung(TriggerTypeClass const * type)
 		return;
 	}
 	TriggerSprings[type]++;
+	AgentBridge_Trigger_Sprung(type);
 	if (TriggerLog) {
 		DebugString("AUTOTEST trigger fired frame %d: %s %s house %s\n", Frame, (char const *)type->IniName, (char const *)type->GivenName, type->House != NULL ? type->House->Class->Name() : "NOHOUSE");
 	}
@@ -11498,6 +11516,7 @@ void AutoTest_Game_Over(bool won)
 		return;
 	}
 	DebugString("AUTOTEST game over frame %d: %s\n", Frame, won ? "won" : "lost");
+	AgentBridge_Game_Over(won);
 	if (won && ContinueAfterWin) {
 		PostGameContinue = true;
 		return;
@@ -11528,4 +11547,34 @@ void AutoTest_Require_RA2_Numbering(bool numbered)
 bool AutoTest_Post_Win(void)
 {
 	return(Active && PostGameContinue);
+}
+
+
+std::string AutoTest_Place_For_Agent(std::string const & name, bool at_cell, int x, int y)
+{
+	TechnoTypeClass const * type = Find_Type(name);
+	if (type == NULL) {
+		return("no such type");
+	}
+	if (type->Fetch_RTTI() != RTTI_BUILDINGTYPE) {
+		RTTIType const kind = type->Fetch_RTTI() == RTTI_UNITTYPE ? RTTI_UNIT : type->Fetch_RTTI() == RTTI_AIRCRAFTTYPE ? RTTI_AIRCRAFT : RTTI_INFANTRY;
+		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PLACE, kind, type->Fetch_Heap_ID(), CELL_NONE));
+		return("ok");
+	}
+	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
+	Cell cell(x, y);
+	if (!at_cell && !Near_Yard_Cell(building, cell)) {
+		return("no legal cell near the construction yard");
+	}
+	if (at_cell && !Placement_Legal(building, cell)) {
+		return("not legal there");
+	}
+	Queue_Place(building, cell);
+	return("ok");
+}
+
+
+TechnoTypeClass const * AutoTest_Find_Type(std::string const & name)
+{
+	return(Find_Type(name));
 }
