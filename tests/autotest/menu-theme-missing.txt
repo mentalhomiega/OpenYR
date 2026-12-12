@@ -1,0 +1,12 @@
+; The modern menus with the test mod menu-theme-missing-mod, whose [MenuTheme] names a client INI, five pictures, a sound and a font that do not exist.
+; Expected: the log has one "is not in the mod's folder, so the default look stays" line for each missing file, and a "ClientIni=... cannot be read" line; the only effect is the green accent, so the menus keep the default art, button frames and sounds, and no UI error or exception follows.
+; Run: scripts/run_autotest.ps1 -Build agent74 -Script src-agent74/tests/autotest/menu-theme-missing.txt -Mods src-agent74/tests/autotest/menu-theme-missing-mod -Menus -Width 1280 -Height 720 -Seconds 90 -Filter "MenuTheme|AUTOTEST audit|UI error|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shot theme-missing-title
+ui audit title
+ui press Single Player
+ui wait 1500
+ui shot theme-missing-single
+ui audit single
+ui quit

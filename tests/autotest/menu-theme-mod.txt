@@ -1,0 +1,18 @@
+; The modern menus with the test mod menu-theme-mod, whose [MenuTheme] gives made-up colours and pictures: a green accent, amber labels, cyan text on controls, a dark red panel, a background, title art and red and orange button pictures.
+; Expected: the log has "[MenuTheme] Test theme: accent #20a060, text #ffd000, alt text #00e0ff, panel #301010, disabled #808000" and a "[MenuTheme] Background: theme-bg.png, 320x180" line for each of the four pictures; the audit lines of the buttons show the cyan control text (rgba 0,224,255) and the captions amber; the title menu shows the purple title art, the other screens the green background, and the buttons are the red picture, orange under the pointer.
+; Run: scripts/run_autotest.ps1 -Build agent74 -Script src-agent74/tests/autotest/menu-theme-mod.txt -Mods src-agent74/tests/autotest/menu-theme-mod -Menus -Width 1280 -Height 720 -Seconds 90 -Filter "MenuTheme|AUTOTEST audit|UI error|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shot theme-title
+ui audit title
+ui press Single Player
+ui wait 1500
+ui shot theme-single
+ui audit single
+ui press Back
+ui wait 1200
+ui press Options
+ui wait 1500
+ui shot theme-options
+ui audit options
+ui quit

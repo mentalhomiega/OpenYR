@@ -18,6 +18,7 @@ Settings are in the options screens (Settings in the modern menu style): the tab
 | Cross on blocked building spots | Accessibility | `[Options] BlockedPlacementCross` | on |
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Glyph fallback | Graphics | `[Options] GlyphFallback` | on |
+| Use the mod's menu theme | Graphics | `[Options] ModMenuTheme` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
 | Modern sound mix | Audio | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
 | Lower effects under speech | Audio | `[Audio] DuckEffects` | on |
@@ -30,6 +31,7 @@ Settings are in the options screens (Settings in the modern menu style): the tab
 - Cross on blocked building spots: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.
 - Glyph fallback: see [`GlyphFallback`](../manual/content/keys/glyphfallback--client-settings.md). The log lines `Game font: glyph fallback` and `Glyph fallback:` show the setting and the faces in use.
+- Use the mod's menu theme: shows the modern menus in the colours, art and sounds a mod declares under `[MenuTheme]` in its `mod.ini`. A mod can force the choice with `Force=` ([mod.ini page](../manual/content/formats/mod-ini.md#menu-themes)). The Classic menu style is not affected. The log lines starting `[MenuTheme]` list what a theme loaded.
 - Motion smoothing Off draws one picture for each game frame, as the original does; the other values draw extra pictures between frames to show movement smoothly. Gameplay is the same.
 - Modern sound mix and Lower effects under speech: see [`SoundMix`](../manual/content/keys/soundmix--client-settings.md) and [`DuckEffects`](../manual/content/keys/duckeffects--client-settings.md).
 - A mod can name its own music archive with `[Archives] Theme=` in its `mod.ini`; the manual's [mod.ini page](../manual/content/formats/mod-ini.md) describes it.

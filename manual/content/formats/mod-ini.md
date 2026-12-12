@@ -131,6 +131,42 @@ Logo=scarlet-logo.png
 
 The tints a mod adds never change what the game shows without that mod: the three shipped tints keep their own colour sheets, and a mod that wants to recolour one of them replaces its `tint-<name>.rcss` file in the way [UI files](/systems/ui-files/) describes.
 
+## Menu themes
+
+A mod gives the modern menus its own look with a `[MenuTheme]` section. The theme sits over the modern layout and keeps the cut-corner frames; it replaces a frame only where the mod gives button or panel art. The menus scale with the window as before, and the Classic menu style ignores the theme. Every key is optional. A file that is missing, or a picture that is not a PNG, is left out with a line in the log, and that part of the menus keeps the default look. Where two mods have a theme, the later mod's theme is used.
+
+| Key | Meaning |
+|---|---|
+| `Name` | The theme's name in the log. The default is the mod's folder name. |
+| `Force` | `yes` or `no` forces the player's "Use the mod's menu theme" setting on or off for every player. Without it the player's setting decides, and it is on by default. |
+| `Accent` | The colour the buttons, frames and selections are made from, written `#rrggbb` or `red,green,blue`. The game keeps its hue and makes the rest by the recipe of a [menu tint](#menu-tints). The theme's colours replace the player's Menu theme tint while it is in force. |
+| `Text` | The colour of captions, headings and labels. |
+| `AltText` | The colour of the text on controls: buttons, lists and drop-downs. |
+| `Panel` | The fill of the panels, lists and pop-ups. The game makes the darker fills of fields and the shade over the background from it. |
+| `Disabled` | The text colour of a disabled control. A disabled control stays flat and dim, so it never relies on this colour alone. |
+| `ClientIni` | A CnCNet client's colours file, such as `Resources\DTACnCNetClient.ini`, a path in the mod folder. Its `[General]` keys `UILabelColor`, `AltUIColor`, `AltUIBackgroundColor` and `DisabledButtonColor` give `Text`, `AltText`, `Panel` and `Disabled` unless the section gives them itself. The file is read when the game starts; if it is missing, those colours keep the default. |
+| `Background` | A picture behind every menu, scaled to cover the window. |
+| `MenuArt` | A picture behind the title menu, in place of `Background`. |
+| `ButtonArt`, `ButtonHoverArt` | A button picture and the one under the pointer or while pressed, stretched as a nine-slice. Without `ButtonHoverArt` the button picture is used for both. |
+| `ButtonSlice` | How many pixels at each edge of the button picture stay unstretched, 1 to 64. The default is 4. |
+| `PanelArt`, `PanelSlice` | The same for the panels, with a default slice of 8. |
+| `ClickSound`, `HoverSound` | A sound played when a control is clicked, and when the pointer reaches a button. |
+| `Font` | A TrueType font for the menus. |
+
+Name each picture, sound and font by its file name; the file lies at the top of the mod's folder, as a tint's `Logo` does. Pictures are PNG. Mod art stays with the mod: the game ships none of it.
+
+```ini title="mod.ini"
+[MenuTheme]
+Name=Scarlet Dawn
+Accent=#d0305a
+ClientIni=Resources\DTACnCNetClient.ini
+Background=scarlet-bg.png
+ButtonArt=scarlet-button.png
+ButtonHoverArt=scarlet-button-hover.png
+```
+
+The player's setting is **Use the mod's menu theme** on the Graphics page, `[Options] ModMenuTheme`, on by default. Off keeps the faction tint of the Menu theme setting.
+
 ## How overlays are read
 
 An overlay is read into the same database as the file it changes. A key it writes replaces the earlier value, a section or key it adds is added, and everything else keeps its earlier value. [INI syntax](/formats/ini-syntax/#repeats-and-later-files) covers how a replaced key moves within its section, which matters for type lists.
