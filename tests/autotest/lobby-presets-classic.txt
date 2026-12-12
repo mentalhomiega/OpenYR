@@ -1,0 +1,45 @@
+; The skirmish lobby's presets in the classic menu style, with the same steps as the modern style. A setup is saved under a typed name (the map, the options and each seat with its country, colour,
+; start and team), listed in the preset box, loaded back after the lobby was changed, and deleted. The log should show the preset
+; box empty, the saved name listed, the changed seat and the credits coming back with the load, and the box empty after the
+; delete. The script deletes what it saves.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent79 -Script src-agent79/tests/autotest/lobby-presets-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor presetsave 60
+ui wait 1000
+ui count #presetlist option
+ui set kind1 4
+ui set team1 2
+ui set credits 7000
+ui set presetname Hard duel
+ui click presetsave
+ui wait 800
+ui text #notice
+ui count #presetlist option
+ui value presetlist
+ui set kind1 2
+ui set team1 0
+ui set credits 3000
+ui wait 500
+ui value kind1
+ui value team1
+ui value credits
+ui shot lobby-presets-classic-before
+ui click presetload
+ui wait 1000
+ui value kind1
+ui value team1
+ui value credits
+ui shot lobby-presets-classic-after
+ui click presetdelete
+ui wait 800
+ui text #notice
+ui count #presetlist option
+ui click presetload
+ui wait 500
+ui click cancel
+ui wait 800
+ui quit

@@ -894,3 +894,10 @@ body.lobby .cell > .handle
 	font-family: dlgsys;
 	font-size: 16dp;
 }
+
+/* The classic skirmish lobby has no title row, so the preset bar takes its own row above the options. */
+body.lobby #presetbar
+{
+	position: static;
+	margin-top: 4dp;
+}

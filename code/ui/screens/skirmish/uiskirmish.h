@@ -62,6 +62,11 @@ class UISkirmishServiceClass
 		virtual bool Can_Start(UISkirmishState const & state) = 0;
 		// Brings a declared lobby's rows in line with the choice and the map. A new mode first moves to a map it offers.
 		virtual void Settle_Lobby(UISkirmishState &, bool) {}
+		// The named presets of the player's skirmish setups, in the order saved. Screens with none keep these.
+		virtual std::vector<std::string> Preset_Names(void) { return(std::vector<std::string>()); }
+		virtual bool Save_Preset(std::string const &, UISkirmishState const &) { return(false); }
+		virtual bool Load_Preset(std::string const &, UISkirmishState &) { return(false); }
+		virtual void Delete_Preset(std::string const &) {}
 };
 
 
@@ -171,9 +176,21 @@ struct UISkirmishState
 	bool TeamsLocked = false;
 	bool StartsLocked = false;
 
+	/// Whether the lobby offers its presets (the Lobby presets setting), their names, the one the list shows, and the name
+	/// typed for a save.
+	bool PresetsOn = false;
+	std::vector<UISkirmishOption> PresetList;
+	int PresetPick = 0;
+	std::string PresetName;
+
 	int Computer_Count(void) const;
 	bool Is_Active(int row) const;
 };
+
+
+/// A preset name as the lobby keeps it: trimmed, with no control character or any of "[]=;" and at most 32 bytes. Empty
+/// when nothing is left.
+std::string UI_Skirmish_Preset_Name(std::string const & typed);
 
 
 class UISkirmishPresenterClass : public UIPresenterClass
@@ -189,6 +206,7 @@ class UISkirmishPresenterClass : public UIPresenterClass
 	private:
 		void Settle_Slots(void);
 		void Settle_Pins(void);
+		void Take_Presets(std::string const & pick);
 		void Take_Lobby_Rows(void);
 		void Choose(int row, int field, int index);
 		void Take_Color(int row, int index);

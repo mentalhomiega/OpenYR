@@ -6502,6 +6502,25 @@ class RecordingSkirmishServiceClass : public UISkirmishServiceClass
 			Asked++;
 			return(Startable);
 		}
+
+		std::vector<std::string> Presets;
+		std::string Loaded;
+		virtual std::vector<std::string> Preset_Names(void) override { return(Presets); }
+		virtual bool Save_Preset(std::string const & name, UISkirmishState const &) override
+		{
+			Presets.push_back(name);
+			return(true);
+		}
+		virtual bool Load_Preset(std::string const & name, UISkirmishState & state) override
+		{
+			Loaded = name;
+			state.Credits = 7777;
+			return(true);
+		}
+		virtual void Delete_Preset(std::string const & name) override
+		{
+			Presets.erase(std::remove(Presets.begin(), Presets.end(), name), Presets.end());
+		}
 };
 
 
@@ -6652,6 +6671,44 @@ static void Fill_Skirmish_Lists(UISkirmishState & state)
 static void Choose_Slot(UIPresenterClass & presenter, char const * field, int row, int index)
 {
 	Drive(presenter, field, row, std::to_string(index).c_str());
+}
+
+
+void Test_Skirmish_Presets(void)
+{
+	Check(UI_Skirmish_Preset_Name("  Duel [1]=x;  ") == "Duel 1x" && UI_Skirmish_Preset_Name(" [] ").empty(), "a preset name is trimmed and loses the characters an INI file cannot hold");
+	Check(UI_Skirmish_Preset_Name(std::string(40, 'a')).size() == 32, "a preset name keeps at most 32 bytes");
+
+	UISkirmishState state;
+	state.Handle = "Player";
+	Fill_Skirmish_Lists(state);
+	state.Slots.resize(UI_SKIRMISH_MAX_SLOTS);
+	state.PresetsOn = true;
+	state.CreditsMin = 2500;
+	state.CreditsMax = 10000;
+	state.Credits = 5000;
+
+	RecordingSkirmishServiceClass service;
+	service.Presets = {"Old"};
+	UISkirmishPresenterClass presenter(service, state);
+	Check(presenter.State.PresetList.size() == 1 && presenter.State.PresetList[0].Label == "Old", "the lobby lists the saved presets");
+
+	presenter.Execute(UIIntent{"presetsave", 0, ""});
+	Check(presenter.State.Notice == "Type a name for the preset first." && service.Presets.size() == 1, "a save with no name is refused");
+	presenter.Execute(UIIntent{"presetname", 0, "Duel"});
+	presenter.Execute(UIIntent{"presetsave", 0, ""});
+	Check(service.Presets.size() == 2 && presenter.State.PresetList.size() == 2 && presenter.State.PresetPick == 1, "a save adds the preset and shows it");
+	presenter.Execute(UIIntent{"presetpick", 0, ""});
+	presenter.Execute(UIIntent{"presetload", 0, ""});
+	Check(service.Loaded == "Old" && presenter.State.Credits == 7777, "a load puts the chosen preset into the lobby");
+	presenter.Execute(UIIntent{"presetdelete", 0, ""});
+	Check(service.Presets.size() == 1 && service.Presets[0] == "Duel" && presenter.State.PresetList.size() == 1, "a delete removes the chosen preset");
+
+	state.PresetsOn = false;
+	UISkirmishPresenterClass off(service, state);
+	off.Execute(UIIntent{"presetname", 0, "Nope"});
+	off.Execute(UIIntent{"presetsave", 0, ""});
+	Check(service.Presets.size() == 1, "with the feature off a save does nothing");
 }
 
 
@@ -7891,6 +7948,8 @@ void Test_Documents(void)
 		Test_Scenario_Screen(*context, system);
 		Test_Scenario_List(*context, system);
 		Test_Scenario_Duplicates();
+		Test_Scenario_Favorites();
+		Test_Skirmish_Presets();
 		Test_Net_Browser_Screen(*context, system);
 		Test_Net_Setup_Screen(*context, system);
 		Test_Net_Setup_Declared_Lobby(*context, system);
@@ -7948,7 +8007,6 @@ void Test_Shell(void)
 
 		host.OnClear = [&](void) {
 			if (host.Clears == 1) {
-		Test_Scenario_Favorites();
 				consumedWhileOpening = Press(shell, WINDOW_BUTTON_LEFT, PointType{ 10, 10 });
 			}
 		};

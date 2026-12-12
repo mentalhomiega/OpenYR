@@ -12,9 +12,12 @@
 #include "_rules.h"
 #include "_ui.h"
 #include "csf.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "lobbycolor.h"
 #include "autotest.h"
 #include "ccfile.h"
+#include "ccini.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "globals.h"
@@ -41,6 +44,7 @@
 #include "ui/uilobbyrows.h"
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
+#include "ui/uiuserini.h"
 #include "ui/uiview.h"
 #include "utf8.h"
 #include "win.h"
@@ -242,27 +246,33 @@ static SkirmishOption const SKIRMISH_OPTIONS[] = {
 
 
 /// <summary>
-/// Reads the remembered setup from the settings file the first time it is needed in a run. A key
-/// that is absent leaves that part of the setup to the rules' defaults.
+/// Reads a saved setup from a section of an INI file: the settings file's [Skirmish] section for the remembered
+/// setup, or a section of the presets file. A key that is absent leaves that part of the setup to the rules' defaults.
 /// </summary>
+static void Read_Setup(INIClass const & ini, char const * section, SkirmishMemory & memory)
+{
+	memory.Map = ini.Get_String(section, "Map", "");
+	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
+		char key[16];
+		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
+		memory.Slots[row] = ini.Get_String(section, key, "");
+	}
+
+	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
+		memory.*option.Saved = ini.Get_Int(section, option.Key, -1);
+	}
+	memory.Lobby = ini.Get_String(section, "Lobby", "");
+}
+
+
+/// Reads the remembered setup from the settings file the first time it is needed in a run.
 static void Load_Memory(void)
 {
 	if (Memory.Loaded) {
 		return;
 	}
 	Memory.Loaded = true;
-
-	Memory.Map = ConfigINI.Get_String(SKIRMISH_SECTION, "Map", "");
-	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
-		char key[16];
-		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
-		Memory.Slots[row] = ConfigINI.Get_String(SKIRMISH_SECTION, key, "");
-	}
-
-	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
-		Memory.*option.Saved = ConfigINI.Get_Int(SKIRMISH_SECTION, option.Key, -1);
-	}
-	Memory.Lobby = ConfigINI.Get_String(SKIRMISH_SECTION, "Lobby", "");
+	Read_Setup(ConfigINI, SKIRMISH_SECTION, Memory);
 }
 
 
@@ -276,8 +286,31 @@ static UISkirmishState Own_State(UISkirmishState const & state)
 
 
 /// <summary>
-/// Records the lobby's setup as the remembered one and writes it to the settings file. The map is
-/// the session's file name, which the lobby's own map choice sets.
+/// Writes the lobby's setup to a section of an INI file: the map (the session's file name, which the lobby's own map
+/// choice sets), the rows, the options and, with a declared lobby, its choice.
+/// </summary>
+static void Write_Setup(INIClass & ini, char const * section, UISkirmishState const & state)
+{
+	ini.Put_String(section, "Map", Session.ScenarioFileName);
+	// A co-op map's seats are its own; the person's rows are the ones kept.
+	UISkirmishState const & own = state.OwnKept ? Own_State(state) : state;
+	for (int row = 0; row < (int)state.Slots.size(); row++) {
+		char key[16];
+		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
+		ini.Put_String(section, key, UI_Skirmish_Slot_Text(own, row).c_str());
+	}
+	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
+		ini.Put_Int(section, option.Key, option.Read(state));
+	}
+	// A game without declarations leaves the remembered choice for the next run of the mod.
+	if (state.Declared) {
+		ini.Put_String(section, "Lobby", state.Lobby.To_Text().c_str());
+	}
+}
+
+
+/// <summary>
+/// Records the lobby's setup as the remembered one and writes it to the settings file.
 /// </summary>
 static void Remember_Preferences(UISkirmishState const & state)
 {
@@ -288,31 +321,10 @@ static void Remember_Preferences(UISkirmishState const & state)
 		Session.Set_Local_Look(side >= 0 ? side : Session.House, state.Slots[0].Color, state.Slots[0].Custom);
 	}
 
-	Memory.Loaded = true;
-	Memory.Map = Session.ScenarioFileName;
-	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
-		Memory.*option.Saved = option.Read(state);
-	}
-
 	// Written to the settings file by the Session.Write_MultiPlayer_Settings call that follows.
-	ConfigINI.Put_String(SKIRMISH_SECTION, "Map", Memory.Map.c_str());
-	// A co-op map's seats are its own; the settings keep the rows the person set up.
-	UISkirmishState const & own = state.OwnKept ? Own_State(state) : state;
-	for (int row = 0; row < (int)state.Slots.size(); row++) {
-		char key[16];
-		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
-		Memory.Slots[row] = UI_Skirmish_Slot_Text(own, row);
-		ConfigINI.Put_String(SKIRMISH_SECTION, key, Memory.Slots[row].c_str());
-	}
-	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
-		ConfigINI.Put_Int(SKIRMISH_SECTION, option.Key, Memory.*option.Saved);
-	}
-
-	// A game without declarations leaves the remembered choice for the next run of the mod.
-	if (state.Declared) {
-		Memory.Lobby = state.Lobby.To_Text();
-		ConfigINI.Put_String(SKIRMISH_SECTION, "Lobby", Memory.Lobby.c_str());
-	}
+	Write_Setup(ConfigINI, SKIRMISH_SECTION, state);
+	Memory.Loaded = true;
+	Read_Setup(ConfigINI, SKIRMISH_SECTION, Memory);
 }
 
 
@@ -716,6 +728,116 @@ static void Pick_Map(UISkirmishState & state)
 }
 
 
+// The rows of a setup that holds nothing: one opponent, each row in its own color.
+static void Default_Slots(UISkirmishState & state)
+{
+	state.Slots.assign(UI_SKIRMISH_MAX_SLOTS, UISkirmishSlot());
+	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
+		state.Slots[row].Kind = row == 1 ? UI_SKIRMISH_SLOT_MEDIUM : UI_SKIRMISH_SLOT_OPEN;
+		state.Slots[row].Color = row;
+	}
+}
+
+
+// The named presets live in LobbyPresets.ini of the user folder, one "Preset <name>" section each, in the layout of the
+// remembered setup.
+static char const PRESET_FILE[] = "LobbyPresets.ini";
+static char const PRESET_PREFIX[] = "Preset ";
+
+static std::string Preset_Section(std::string const & name)
+{
+	return(PRESET_PREFIX + name);
+}
+
+
+static std::vector<std::string> Preset_Names(void)
+{
+	CCINIClass ini;
+	std::vector<std::string> names;
+	if (UI_User_Ini_Load(ini, PRESET_FILE)) {
+		for (int index = 0; index < ini.Section_Count(); index++) {
+			std::string const section = ini.Section_Name(index);
+			if (section.starts_with(PRESET_PREFIX)) {
+				names.push_back(section.substr(sizeof(PRESET_PREFIX) - 1));
+			}
+		}
+	}
+	return(names);
+}
+
+
+static bool Save_Preset(std::string const & name, UISkirmishState const & state)
+{
+	CCINIClass ini;
+	UI_User_Ini_Load(ini, PRESET_FILE);
+	ini.Clear(Preset_Section(name).c_str());
+	ini.Put_Int("Format", "Version", 1);
+	Write_Setup(ini, Preset_Section(name).c_str(), state);
+	return(UI_User_Ini_Save(ini, PRESET_FILE));
+}
+
+
+static void Delete_Preset(std::string const & name)
+{
+	CCINIClass ini;
+	if (UI_User_Ini_Load(ini, PRESET_FILE)) {
+		ini.Clear(Preset_Section(name).c_str());
+		UI_User_Ini_Save(ini, PRESET_FILE);
+	}
+}
+
+
+/// <summary>
+/// Puts a saved preset into the lobby: the options, the mode a declared lobby offers, the map when its file is on hand, and
+/// the rows. Returns false when no preset has that name.
+/// </summary>
+static bool Load_Preset(std::string const & name, UISkirmishState & state)
+{
+	CCINIClass ini;
+	std::string const section = Preset_Section(name);
+	if (!UI_User_Ini_Load(ini, PRESET_FILE) || !ini.Section_Present(section.c_str())) {
+		return(false);
+	}
+	SkirmishMemory saved;
+	Read_Setup(ini, section.c_str(), saved);
+
+	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
+		int const value = saved.*option.Saved;
+		if (value >= 0) {
+			option.Restore(state, value);
+		}
+	}
+
+	if (state.Declared && !saved.Lobby.empty()) {
+		LobbyDeclarationsClass const & lobby = Mod_Lobby();
+		state.Lobby = LobbyChoiceType::From_Text(saved.Lobby);
+		for (std::size_t index = 0; index < state.Modes.size(); index++) {
+			if (Equals_No_Case(lobby.Modes[state.Modes[index].Value].Name, state.Lobby.Mode) && !state.Modes[index].Disabled) {
+				state.Mode = (int)index;
+			}
+		}
+	}
+
+	// A preset's map that is not on hand leaves the lobby on its map.
+	int const index = Find_Available_Scenario(saved.Map.c_str());
+	if (index >= 0 && Set_Scenario_Info_From_Index(index)) {
+		Session.Options.ScenarioIndex = index;
+		Refresh_Preview();
+		Show_Session_Map(state);
+	}
+	Settle_Lobby(state, false);
+
+	Default_Slots(state);
+	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
+		UI_Skirmish_Slot_Parse(state, row, saved.Slots[row]);
+	}
+	state.Slots[0].Kind = UI_SKIRMISH_SLOT_OPEN;
+	state.OwnKept = false;
+	Apply_Layout(state);
+	return(true);
+}
+
+
 namespace
 {
 
@@ -730,6 +852,26 @@ class UISkirmishEngineServiceClass : public UISkirmishServiceClass
 		virtual void Settle_Lobby(UISkirmishState & state, bool mode_changed) override
 		{
 			::Settle_Lobby(state, mode_changed);
+		}
+
+		virtual std::vector<std::string> Preset_Names(void) override
+		{
+			return(::Preset_Names());
+		}
+
+		virtual bool Save_Preset(std::string const & name, UISkirmishState const & state) override
+		{
+			return(::Save_Preset(name, state));
+		}
+
+		virtual bool Load_Preset(std::string const & name, UISkirmishState & state) override
+		{
+			return(::Load_Preset(name, state));
+		}
+
+		virtual void Delete_Preset(std::string const & name) override
+		{
+			::Delete_Preset(name);
 		}
 
 		virtual bool Can_Start(UISkirmishState const & state) override
@@ -839,11 +981,7 @@ static void Restore_Remembered_Options(UISkirmishState & state)
 static void Fill_Slots(UISkirmishState & state)
 {
 	// The last setup comes back from the remembered copy; a first run has one opponent.
-	state.Slots.assign(UI_SKIRMISH_MAX_SLOTS, UISkirmishSlot());
-	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
-		state.Slots[row].Kind = row == 1 ? UI_SKIRMISH_SLOT_MEDIUM : UI_SKIRMISH_SLOT_OPEN;
-		state.Slots[row].Color = row;
-	}
+	Default_Slots(state);
 
 	bool remembered = false;
 	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
@@ -877,6 +1015,7 @@ void UI_Skirmish_State(UISkirmishState & state)
 	Restore_Remembered_Options(state);
 	Fill_Lobby(state);
 	Fill_Slots(state);
+	state.PresetsOn = DeploymentConfig.LobbyPresets.value_or(Options.LobbyPresets);
 	// Fill_Lobby's layout pass ran on empty rows; the player's rows are kept only from here.
 	state.OwnKept = false;
 	Apply_Layout(state);
