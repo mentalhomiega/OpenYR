@@ -276,9 +276,25 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 		row.Map = listing.MapName;
 		row.Players = std::to_string(listing.Players.size()) + "/" + std::to_string(listing.MaxPlayers);
 		bool const full = static_cast<int>(listing.Players.size()) >= listing.MaxPlayers;
+		// The listing has no flag for a started match, so a locked game with two or more players in it counts as in progress;
+		// a lone host's lock stays a lock.
+		bool const in_progress = listing.Locked && listing.Players.size() >= 2;
+		if (!game->Compatible) {
+			row.Glyphs.push_back({"warn", "Other version: this build cannot join it."});
+		}
+		if (listing.Locked) {
+			row.Glyphs.push_back(in_progress ? UICnCNetGlyph{"play", "In progress: the match has started or the host has locked it."}
+				: UICnCNetGlyph{"lock", "Locked: the host does not let anyone in."});
+		}
+		if (listing.CustomPassword) {
+			row.Glyphs.push_back({"key", "Password: joining needs the password the host set."});
+		}
 		if (!game->Compatible) {
 			row.Status = "Other version";
 			row.Tip = "This game runs version " + UI_CnCNet_Plain_Markup(listing.GameVersion) + ", so it cannot be joined from this build.";
+		} else if (in_progress) {
+			row.Status = "In progress";
+			row.Tip = "This game has started or the host has locked it.";
 		} else if (listing.Locked) {
 			row.Status = "Locked";
 			row.Tip = "The host has locked this game.";
@@ -489,10 +505,15 @@ class UICnCNetLobbyViewClass : public UIRmlViewClass
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
 			Rml::StructHandle<UICnCNetGameRow> game = model.RegisterStruct<UICnCNetGameRow>();
+			Rml::StructHandle<UICnCNetGlyph> glyph = model.RegisterStruct<UICnCNetGlyph>();
 			Rml::StructHandle<UICnCNetTabRow> tab = model.RegisterStruct<UICnCNetTabRow>();
 			Rml::StructHandle<UICnCNetUserRow> user = model.RegisterStruct<UICnCNetUserRow>();
 			Rml::StructHandle<UICnCNetLineRow> line = model.RegisterStruct<UICnCNetLineRow>();
-			if (!game || !tab || !user || !line) {
+			if (!game || !glyph || !tab || !user || !line) {
+				return(false);
+			}
+			// A member that is an array needs the array registered before the struct names it.
+			if (!model.RegisterArray<std::vector<UICnCNetGlyph>>()) {
 				return(false);
 			}
 			game.RegisterMember("name", &UICnCNetGameRow::Name);
@@ -503,6 +524,9 @@ class UICnCNetLobbyViewClass : public UIRmlViewClass
 			game.RegisterMember("hover", &UICnCNetGameRow::Hover);
 			game.RegisterMember("joinable", &UICnCNetGameRow::Joinable);
 			game.RegisterMember("selected", &UICnCNetGameRow::Selected);
+			game.RegisterMember("glyphs", &UICnCNetGameRow::Glyphs);
+			glyph.RegisterMember("name", &UICnCNetGlyph::Name);
+			glyph.RegisterMember("tip", &UICnCNetGlyph::Tip);
 			tab.RegisterMember("label", &UICnCNetTabRow::Label);
 			tab.RegisterMember("selected", &UICnCNetTabRow::Selected);
 			tab.RegisterMember("unread", &UICnCNetTabRow::Unread);

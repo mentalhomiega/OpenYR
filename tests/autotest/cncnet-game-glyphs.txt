@@ -1,0 +1,31 @@
+; The online game list marks each game that cannot be joined plainly with a glyph and a tip beside its name: a padlock for a
+; locked game, a key for a password, a play mark for a game in progress, a warning mark for another game version. Start the
+; stand-in first, hosting one game of each kind:
+;   python scripts/cncnet_irc_standin.py --port 16675 --bots 5 --variety --game-version 9.3.5
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16675".
+; The log should show five rows with one glyph each (the open game has none), and the tips Locked, Needs a password,
+; In progress and Other game version. Screenshot: cncnet-game-glyphs.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 30000
+ui click hideother
+ui wait 1000
+ui count .glyph
+ui count .glyph.g-lock
+ui count .glyph.g-key
+ui count .glyph.g-play
+ui count .glyph.g-warn
+ui attr .glyph.g-lock tip
+ui attr .glyph.g-key tip
+ui attr .glyph.g-play tip
+ui attr .glyph.g-warn tip
+ui hover headings
+ui shot cncnet-game-glyphs
+ui quit

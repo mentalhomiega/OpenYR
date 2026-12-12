@@ -12,6 +12,7 @@
 	<title>CnCNet lobby</title>
 	<link type="text/template" href="dialog.rml"/>
 	<link type="text/rcss" href="cncnetlobby.rcss"/>
+	<link type="text/rcss" href="lobbyextras.rcss"/>
 </head>
 <body template="dialog" data-model="cncnetlobby">
 	<div id="top">
@@ -23,12 +24,12 @@
 			<div class="row" id="filters">
 				<span id="searchlabel">Search<span class="colon">:</span></span><input type="text" id="filter" maxlength="40" tip="Search game names, maps and hosts" data-value="filter" data-event-change="queue('filter', 0, ev.value)"/>
 				<label class="check" tip="Hide games that are locked or need a password"><input type="checkbox" data-attrif-checked="hidelocked" data-event-click="queue('hidelocked', hidelocked ? 0 : 1)"/>Hide locked</label>
-				<label class="check" tip="Hide games from other versions, which this build cannot join"><input type="checkbox" data-attrif-checked="hideother" data-event-click="queue('hideother', hideother ? 0 : 1)"/>Hide other versions</label>
+				<label class="check" tip="Hide games from other versions, which this build cannot join"><input type="checkbox" id="hideother" data-attrif-checked="hideother" data-event-click="queue('hideother', hideother ? 0 : 1)"/>Hide other versions</label>
 			</div>
 			<div class="row heading"><span class="col-name">Game</span><span class="col-map">Map</span><span class="col-players">Players</span><span class="col-status">Status</span></div>
 			<div id="games" class="list"><div class="rows">
 				<div class="item game" data-for="entry : games" data-class-selected="entry.selected" data-class-closed="!entry.joinable" data-attr-tip="entry.hover" data-event-click="queue('game', it_index)" data-event-dblclick="queue('join')">
-					<span class="col-name">{{entry.name}}</span><span class="col-map">{{entry.map}}</span><span class="col-players">{{entry.players}}</span><span class="col-status">{{entry.status}}</span>
+					<span class="col-name"><span class="glyph" data-for="g : entry.glyphs" data-attr-class="'glyph g-' + g.name" data-attr-tip="g.tip"></span>{{entry.name}}</span><span class="col-map">{{entry.map}}</span><span class="col-players">{{entry.players}}</span><span class="col-status">{{entry.status}}</span>
 				</div>
 			</div></div>
 			<p id="gamecount">{{gamecount}}</p>
