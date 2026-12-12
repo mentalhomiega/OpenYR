@@ -2,12 +2,12 @@
 #
 # 1. Configures the build folder with OPENTS_PGO=INSTRUMENT and builds the instrumented game.
 # 2. Plays the training scenes hidden through scripts/run_autotest.ps1 in the workspace that holds this worktree
-#    (the folder above the worktree, with build-<Build>). Each game that exits normally leaves one Game!<n>.pgc file
-#    beside Game.exe.
-# 3. Merges the .pgc files into the profile database Game.pgd (pgomgr) and removes them.
+#    (the folder above the worktree, with build-<Build>). Each game that exits normally leaves one OpenYRGame!<n>.pgc file
+#    beside OpenYRGame.exe.
+# 3. Merges the .pgc files into the profile database OpenYRGame.pgd (pgomgr) and removes them.
 # 4. Configures with OPENTS_PGO=OPTIMIZE and links the optimised game from the same objects.
 #
-# The profile data stays in the build folder (bin\Release\Game.pgd and Game!*.pgc, and a copy of the merged database
+# The profile data stays in the build folder (bin\Release\OpenYRGame.pgd and OpenYRGame!*.pgc, and a copy of the merged database
 # with the list of training scenes in <build folder>\pgo-profile), never in the repository.
 #
 # The training scenes are the ones in the $trainingScenes table below; their scripts are in tests\pgo, apart from the menu tour,
@@ -36,7 +36,7 @@ $workspace = Split-Path $root -Parent
 $runner = Join-Path $workspace 'scripts\run_autotest.ps1'
 $buildDir = if ($Build -eq 'src') { Join-Path $workspace 'build\src' } else { Join-Path $workspace "build-$Build" }
 $bin = Join-Path $buildDir 'bin\Release'
-$pgd = Join-Path $bin 'Game.pgd'
+$pgd = Join-Path $bin 'OpenYRGame.pgd'
 $saved = Join-Path $buildDir 'pgo-profile'
 $tests = Join-Path $root 'tests'
 
@@ -90,7 +90,7 @@ function Build-Game([string]$mode) {
 	Invoke-Native $cmake @('--build', $buildDir, '--config', 'Release', '--parallel', $Parallel)
 }
 
-function Get-ProfileFiles { @(Get-ChildItem -LiteralPath $bin -Filter 'Game!*.pgc' -ErrorAction SilentlyContinue) }
+function Get-ProfileFiles { @(Get-ChildItem -LiteralPath $bin -Filter 'OpenYRGame!*.pgc' -ErrorAction SilentlyContinue) }
 
 if ($Stage -in 'all', 'instrument') {
 	"pgo_build: instrumented build in $buildDir"
@@ -118,7 +118,7 @@ if ($Stage -in 'all', 'train') {
 	$files = Get-ProfileFiles
 	"pgo_build: merging $($files.Count) profile files"
 	Push-Location $bin
-	try { Invoke-Native (Find-Pgomgr) @('/merge', 'Game.pgd') } finally { Pop-Location }
+	try { Invoke-Native (Find-Pgomgr) @('/merge', 'OpenYRGame.pgd') } finally { Pop-Location }
 	New-Item -ItemType Directory -Force $saved | Out-Null
 	Copy-Item -LiteralPath $pgd -Destination $saved -Force
 	@("Profile recorded $(Get-Date -Format 'yyyy-MM-dd HH:mm') from $(git -C $root rev-parse --short HEAD)", 'Scenes: ' + ($trained -join ', ')) |
@@ -131,5 +131,5 @@ if ($Stage -in 'all', 'optimize') {
 	if (-not (Test-Path -LiteralPath $pgd)) { throw "pgo_build: no $pgd; run the instrument and train stages first" }
 	"pgo_build: optimised build in $buildDir"
 	Build-Game 'OPTIMIZE'
-	"pgo_build: done, $(Join-Path $bin 'Game.exe')"
+	"pgo_build: done, $(Join-Path $bin 'OpenYRGame.exe')"
 }
