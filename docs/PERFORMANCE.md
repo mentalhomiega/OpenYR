@@ -7,7 +7,7 @@ screen. The code is in `code/perfstat.h` and `code/perfstat.cpp`.
 
 The measurements further down name `SoftShadows`, `Bloom`, `Shockwaves` and `CloudShadows`. We removed those GPU effects on 2026-11-20 ([GPU_MAP.md](GPU_MAP.md#settings)), so the keys no longer exist. The runs stay as the record of their time.
 
-The sections from Texture updates on are mostly measurement records. Each names the scene, the settings and the build change it compared, and its figures stay as measured then; later builds are not re-measured. A key or script a record names can be one that no longer exists.
+The sections from Texture updates on describe what each performance change does now and keep the figures that show its size. Each figure is as measured on the date and scene given, and later builds are not re-measured: [PERF_REWORKS.md](PERF_REWORKS.md#where-a-frame-goes-now) has the current split of a frame. Run-by-run tables of finished changes are left out; the git history of this file holds them. A key or script a record names can be one that no longer exists.
 
 ## Recording
 
@@ -394,17 +394,7 @@ the zoom range follows the map's visible area. When the zoom returns to 1, the m
 the depth and alpha buffers keep their size, until the screen's map area changes. The picture is drawn whole,
 in the same buffers, while a light fade is deferred and with `OPENYR_NO_ZOOM_KEEP=1` in the environment.
 
-Memory the map surfaces and the depth and alpha buffers use once the zoom has changed, as the `Map view` and
-`Map surfaces` lines of the log give it. Before this change the same amount was used at the furthest zoom,
-and less at a nearer one. Each emissive plane, kept while Enhanced HDR highlights need it, adds one byte for each pixel
-of its surface's size.
-
-| Screen, map | Largest view | Map surfaces | Depth and alpha | All |
-|---|---|---|---|---|
-| 1920x1080, XMP22S8 | 3840x2160 | 50 MB | 33 MB | 83 MB |
-| 3840x2160, XMP04T8 | 7546x4245 | 199 MB, made for 7680x4320 | 128 MB | 327 MB |
-
-These rows are the sizes at the furthest zoom before the zoom-out limit, which is what `DebugMode=yes` still gives. With the limit, the four buffers the first zoom change makes take these amounts (the `Map view` line of the log):
+The map surfaces and the depth and alpha buffers take the memory below once the zoom has changed, as the `Map view` and `Map surfaces` lines of the log give it (measured 2026-11-18). Each emissive plane, kept while Enhanced HDR highlights need it, adds one byte for each pixel of its surface's size. The last column gives the figure without the limit, which `DebugMode=yes` still allows.
 
 | Screen | Furthest zoom | Largest view | Buffers made | Before the limit |
 |---|---|---|---|---|
@@ -413,90 +403,21 @@ These rows are the sizes at the furthest zoom before the zoom-out limit, which i
 | 3840x2160, scale 1 | none | 3840x2160 | none | 320 MB |
 | 3840x2160, scale 2 (automatic) | 0.75 | 2560x1440 | 37 MB | 320 MB |
 
-The tile layer takes two thirds of the map surfaces' share, because its memory holds twice its largest
-picture for scrolling ([GPU_MAP.md](GPU_MAP.md#uploads)). At 3840x2160 the map surfaces were made at the
-first zoom change of the game, when the largest view was 7680x4320, and were large enough for every later view.
+The tile layer takes two thirds of the map surfaces' share, because its memory holds twice its largest picture for scrolling ([GPU_MAP.md](GPU_MAP.md#uploads)).
 
-The settled picture is the one a full redraw gives. `tests/autotest/zoom-glide.txt` glides ten mouse-wheel
-steps out and ten back in on XMP22S8. Its `mapbuffers` lines show that the glide out changed the drawn zoom
-five times and that only the first change made buffers. It logs the map digest of the settled view as left
-and after a full redraw with `drawdigest 2`, which leaves out draws that repeat a frame's picture. The
-number of draws in a game frame depends on the clock, so with every draw logged two runs gave different
-frame and draw numbers for the same hashes; five runs now give the same log. At 1920x1080, window shots
-taken during both glides and after them matched pixel for pixel the shots of a run with
-`OPENYR_NO_ZOOM_KEEP=1`, in software and GPU drawing, and in GPU drawing also with `SoftShadows`, `Bloom`
-and Enhanced HDR highlights on; the shots after the glides also matched with `RenderThread=yes`. The shots
-after the glides matched those of the build before this change at 1920x1080 on XMP22S8 and at 3840x2160 on
-XMP04T8.
+The settled picture is the one a full redraw gives. `tests/autotest/zoom-glide.txt` glides ten mouse-wheel steps out and ten back in on XMP22S8. Its `mapbuffers` lines show that the glide out changed the drawn zoom five times and that only the first change made buffers. It logs the map digest of the settled view as left and after a full redraw with `drawdigest 2`, which leaves out draws that repeat a frame's picture. Window shots taken during and after both glides matched pixel for pixel the shots of a run with `OPENYR_NO_ZOOM_KEEP=1`, in software and GPU drawing, at 1920x1080 on XMP22S8.
 
-Each step of the glide out, before and after, from one run each with the GPU busy with another program, so
-the times are those of the processor only. Time is the zoom change itself in software drawing (making or
-reusing the surfaces and buffers and moving the kept picture), as the `Map view` line gives it; drawing the
-new edges is the same as before. Sent is what the GPU map pass sent of its textures in the passes that
-followed the step, in GPU drawing.
+After a step the GPU receives only the edges of the tile layer and of the depth and alpha buffers; a rectangle named by both the buffers and the background pass goes up once. The first step sends the whole of the new tile layer and buffers. Measured 2026-11-17, every step after the first of a glide out took 0.3 to 3 ms in the zoom change itself and sent 5 to 55 MB (XMP22S8 and XMP04T8 at their own screen sizes); when each step made new surfaces and buffers it took 6 to 86 ms and sent 27 to 321 MB.
 
-| Screen, map | Step view | Made before | after | Time before | after | Sent before | after |
-|---|---|---|---|---|---|---|---|
-| 1920x1080, XMP22S8 | 2133x1200 | 4 buffers, 26 MB | 4 buffers, 83 MB | 6.2 ms | 13.5 ms | 27 MB | 91 MB |
-| | 2400x1350 | 4, 32 MB | none | 8.5 ms | 0.3 ms | 33 MB | 5.1 MB |
-| | 2742x1542 | 4, 42 MB | none | 10.8 ms | 0.4 ms | 43 MB | 6.9 MB |
-| | 3200x1800 | 4, 58 MB | none | 15.3 ms | 0.5 ms | 59 MB | 9.9 MB |
-| | 3840x2160 | 4, 83 MB | none | 19.7 ms | 0.8 ms | 84 MB | 15.7 MB |
-| 3840x2160, XMP04T8 | 4266x2400 | 4, 102 MB | 2 buffers, 128 MB | 27.4 ms | 39.3 ms | 103 MB | 133 MB |
-| | 4800x2700 | 4, 130 MB | none | 35.4 ms | 1.0 ms | 130 MB | 17 MB |
-| | 5485x3085 | 4, 169 MB | none | 43.6 ms | 1.4 ms | 170 MB | 24 MB |
-| | 6400x3600 | 4, 230 MB | none | 57.5 ms | 2.1 ms | 231 MB | 37 MB |
-| | 7546x4245 | 4, 320 MB | none | 86.2 ms | 2.9 ms | 321 MB | 55 MB |
-
-What is sent after a step is now the edges of the tile layer and of the depth and alpha buffers. A rectangle
-that was named twice, as the strips a step brings in are by both the buffers and the background pass, goes
-up once. The first step sends the whole of the new tile layer and buffers.
-
-Some costs remain. In software drawing the presenter sends the whole map picture with every present, zoomed or not.
-At 3840x2160 on XMP04T8 the view shot as the glide out left it differs from a run with `OPENYR_NO_ZOOM_KEEP=1` in 57
-pixels, and the settled view after the glide in differs in 66 pixels even when it is redrawn whole; the build before this
-change shows the same pictures as this one, and the cause is not yet known.
+Two costs remain, measured 2026-11-17. In software drawing the presenter sends the whole map picture with every present, zoomed or not. At 3840x2160 on XMP04T8 the view shot as the glide out left it differs from a run with `OPENYR_NO_ZOOM_KEEP=1` in 57 pixels, and the settled view after the glide in differs in 66 pixels even when it is redrawn whole; the build before the picture was kept shows the same pictures, and the cause is not known.
 
 ### GPU textures at a zoom step
 
-A step used to make about ten GPU textures again when the drawn view changed size: the scene target, its depth
-attachment, the post target, the readback, the snapshot, the two soft shadow masks, the tile shadow plane, the emissive
-mask and the two glow pictures. In a ten-notch glide out at 3840x2160 that was 90 textures and 830 MB made, on ETOTAL with
-`ZoomOutView=4K` and `InterfaceScale=2`. The first step also made the stores of the map surfaces and sent them whole, which
-took about 42 ms to present and 35 ms to draw.
+A texture is made when a pass first uses it. A ten-notch glide out at 3840x2160 on ETOTAL (`ZoomOutView=4K`, `InterfaceScale=2`) makes 10 textures (150 MB), one scene target for each size the view takes; it made 90 textures (830 MB) when every step made the scene target, its depth attachment, the post target and the other full-view textures again. The shadow mask of `ShadowStacking=no` is made for the largest view the zoom allows and used from its corner, so a step makes none. The scene target, the emissive mask target and the depth attachments keep the exact size of the pass, because the presenter finds a map pixel by texture coordinate, and a larger texture moves some pixels (a magnification of 1.5 puts a texel boundary on every third column). The first step presents in about 16 ms and draws in about 25 ms, since the map surfaces are made at load and kept as spares while the zoom is 1 (the depth and alpha buffers are made at load for the largest view the limit allows), so the first wheel notch makes no buffer.
 
-Now a texture is made when a pass first uses it. The shadow mask of `ShadowStacking=no` is made for the largest view the
-zoom allows and used from its corner, so a step makes none. The scene target, the emissive mask target and the depth
-attachments keep the exact size of the pass, because the presenter finds a map pixel by texture coordinate, and a
-larger texture moves some pixels (a magnification of 1.5 puts a texel boundary on every third column). The same ten-notch
-glide makes 10 textures (150 MB), one scene target for each size the view takes. The first step presents in about 16 ms and
-draws in about 25 ms, since the map surfaces are made at load and kept as spares while the zoom is 1 (the depth and alpha
-buffers are made at load for the largest view the limit allows), so the first wheel notch makes no buffer.
+The remaining cost of a step is the software drawing of the edges the new view adds, which grew with each step from 4 to 29 ms of `draw.terrain` at the 3840x2160 view. [Drawing the new edges](#drawing-the-new-edges) spreads it over the glide.
 
-The remaining cost of a step was the software drawing of the edges the new view adds, which grew with each step from 4 to
-29 ms of `draw.terrain` at the 3840x2160 view. [Drawing the new edges](#drawing-the-new-edges) spreads it over the glide.
-
-`tests/autotest/zoom-glide.txt`-style glides of ten notches out on ETOTAL after its opening scene, one build before and one
-after, two runs of each, with the machine busy (three to five other games and compilers). Worst frame and stall are from
-the `perfwindow` line of the glide out, in ms; a run with another program's hitch is marked with an asterisk. Video memory
-is the textures and render targets bgfx holds after the glide, in MB, and the textures made are those of the glide.
-
-| Screen, `ZoomOutView` | Drawing | Worst frame before | after | Stall before | after | Memory before | after | Made before | after |
-|---|---|---|---|---|---|---|---|---|---|
-| 3840x2160, 4K | software | 51, 56 | 177*, 48 | 178, 216 | 855*, 158 | 196 | 196 | 20 | 20 |
-| 3840x2160, 4K | GPU | 42, 174* | 32, 36 | 244, 2064* | 206, 206 | 406 | 275 | 101 | 11 |
-| 3840x2160, 4K | GPU voxels | 58, 48 | 45, 49 | 263, 264 | 246, 242 | 573 | 450 | 131 | 51 |
-| 3840x2160, Original | software | 154*, 28 | 27, 67* | 1112*, 135 | 151, 633* | 182 | 182 | 10 | 10 |
-| 3840x2160, Original | GPU | 21, 22 | 16, 21 | 99, 142 | 88, 133 | 279 | 221 | 51 | 6 |
-| 3840x2160, Original | GPU voxels | 27, 31 | 139*, 22 | 122, 134 | 1428*, 102 | 576 | 437 | 66 | 26 |
-| 1920x1080, Original | software | 31, 32 | 30, 35 | 125, 117 | 134, 115 | 64 | 64 | 6 | 6 |
-| 1920x1080, Original | GPU | 35, 28 | 27, 19 | 124, 119 | 99, 87 | 160 | 102 | 33 | 4 |
-| 1920x1080, Original | GPU voxels | 41, 48 | 27, 23 | 137, 179 | 124, 132 | 289 | 234 | 42 | 16 |
-
-The worst frame and the stall fall where the GPU draws, by about a fifth at 3840x2160 with the 4K limit and by more at
-1920x1080, and stay within the spread of the runs elsewhere. A step costs about what it did, because the new edges take
-most of it. The default view (the 2560x1440 limit) holds about 60 MB less video memory with GPU drawing than before, and
-about 140 MB less with `GpuVoxels`. The render thread was off in these runs.
+Measured 2026-11-18 in ten-notch glides out on ETOTAL after its opening scene (two runs of each build, the machine busy with three to five other games and compilers): with GPU drawing the worst frame and the stall fell by about a fifth at 3840x2160 with the 4K limit and by more at 1920x1080, and stayed within the spread of the runs elsewhere. A step costs about what it did, because the new edges take most of it. The default view (the 2560x1440 limit) holds about 60 MB less video memory with GPU drawing than before, and about 140 MB less with `GpuVoxels`. The render thread was off.
 
 ### Drawing the new edges
 
@@ -513,90 +434,30 @@ ring. The cost was simply the size of the ring:
 | 3200x1800 | 0.86 million | 1,397 | 8.9 ms | 10.9 ms |
 | 3840x2160 | 1.44 million | 1,982 | 14.3 ms | 15.5 ms |
 
-That is 5 to 8 microseconds a cell, about what a scroll strip costs (4.7 microseconds a cell for 12-pixel strips on a 1600x900
-view). With GPU drawing about 40% of it is the first write to each memory page of the tile layer and the depth and alpha
-buffers after the GPU pass took their written pages: the depth reset of the ring took 1.0 ms with GPU drawing and 0.1 ms in
-software. A step also cleared the ring in the depth and alpha buffers when it moved them, about 1 ms each with GPU drawing,
-and the edges were cleared again when drawn. The step now leaves the ring as it was (`RingBuffer16::Move_Area` with `clear_edges` false, the base of
-`ZBuffer` and `ABuffer`), since the edges are registered as dirty areas and drawing them resets those entries first. A step's
-buffer fitting fell from about 2.3 ms to under 0.1 ms at the 3840x2160 view.
+That is 5 to 8 microseconds a cell, about what a scroll strip costs (4.7 microseconds a cell for 12-pixel strips on a 1600x900 view). With GPU drawing about 40% of it is the first write to each memory page of the tile layer and the depth and alpha buffers after the GPU pass took their written pages. A step leaves the ring in the depth and alpha buffers as it was (`RingBuffer16::Move_Area` with `clear_edges` false, the base of `ZBuffer` and `ABuffer`), since the edges are registered as dirty areas and drawing them resets those entries first; that took a step's buffer fitting from about 2.3 ms to under 0.1 ms at the 3840x2160 view.
 
 A glide shows the new edges only gradually, so a draw now adds only the part of them on screen (`Tactical::Register_Undrawn_Edges`).
 The largest edge drawing in one draw at the 3840x2160 view fell from 15.5 ms to about 7 ms; the total is the same, spread over
 the frames the glide takes. Drawing more than is shown in each frame, up to 150,000 or 300,000 pixels, did not lower the worst
 frames, because most of a step's edges come on screen in the two or three frames after its notch; it is not in the build.
 
-The first step out from zoom 1 used to make the GPU texture of the map's tile layer (3840x4320 values) and send it whole, and
-the step back to 1 made the screen tile layer's texture again; the presenter then took 10.6 ms. The GPU now keeps the
-textures of both tile layers, makes the map's when the map surfaces are made at load, and sends only what was written to a
-layer since it was last read ([GPU_MAP.md](GPU_MAP.md#uploads)); the first step presents in 3.7 ms. The spare map surface is
-cleared when it is put aside at the end of a glide back to 1 instead of when the first step takes it. The first step still
-copies the kept picture into the map's tile layer, which took about 2.8 ms, 2 ms of it to allocate and zero the new tile
-layer's emissive and shadow masks. The masks of the spare surfaces now stay bound while the zoom is 1 and are cleared with
-the spare when it is put aside, so the copy takes about 0.5 ms and the first presented frame after the step allocates no
-mask of the composite either. With the emissive masks on, the spare masks hold about 7 MB at the default view (2560x1440)
-and 17 MB at the 4K view while the zoom is 1; a glide held them before and freed them at its end.
-`tests/autotest/zoom-spare-masks.txt` checks that they are bound and zero ([AUTOTEST.md](AUTOTEST.md)).
+The GPU keeps the textures of both tile layers, makes the map's when the map surfaces are made at load, and sends only what was written to a layer since it was last read ([GPU_MAP.md](GPU_MAP.md#uploads)); the first step out from zoom 1 presents in 3.7 ms where it took 10.6 ms. The spare map surface is cleared when it is put aside at the end of a glide back to 1. The first step still copies the kept picture into the map's tile layer, which takes about 0.5 ms because the masks of the spare surfaces stay bound and are cleared with the spare; with the emissive masks on, the spare masks hold about 7 MB at the default view (2560x1440) and 17 MB at the 4K view while the zoom is 1. `tests/autotest/zoom-spare-masks.txt` checks that they are bound and zero ([AUTOTEST.md](AUTOTEST.md)).
 
-Ten-notch glides out on ETOTAL at 3840x2160 (`InterfaceScale=Auto`, `GpuRender=yes`, no frame limit, no dev mode), two runs
-of the build before and after, alternating, with one other game running. The time of the glide's `Set_View_Dimensions`
-calls is the sum of the `Map view` log lines of the steps; the glide out takes 5 steps with the default `ZoomOutView` and
-10 with `4K`. Worst frame / total stall of the `perfwindow` line in ms:
+Measured 2026-11-18 on ETOTAL at 3840x2160 (`InterfaceScale=Auto`, `GpuRender=yes`, no frame limit, no dev mode, two alternating runs of each build, one other game running): the `Map view` log lines of a glide out added up to 21.8 to 22.2 ms with `ZoomOutView=4K` (10 steps) and 12.0 to 12.1 ms with the default (5 steps) before, and 1.5 to 2.0 ms after. The worst frame and the stall stayed within the spread of the runs, because the worst frame of a glide is a draw, not a step; a frame of this scene takes 30 to 37 ms at this view on this machine.
 
-| `ZoomOutView` | Steps, before | after | Worst frame / stall, before | after |
-|---|---|---|---|---|
-| Original (2560x1440) | 12.0, 12.1 ms | 2.0, 2.0 ms | 19.4 / 130, 17.9 / 130 | 18.5 / 129, 18.7 / 133 |
-| 4K | 22.2, 21.8 ms | 1.5, 1.6 ms | 57.0 / 140, 64.1 / 242 | 55.8 / 130, 62.7 / 181 |
+With the edges drawn gradually, the longest frame of a ten-notch glide out on ETOTAL (`InterfaceScale=Auto`, which is 2 here; two runs of each build, one other game running) fell by a quarter to a third at the 4K view (GPU drawing 30.3 to 31.3 ms to 19.6 to 24.5 ms; software 45.6 to 52.6 ms to 38.6 to 40.9 ms) and stayed within the spread at the default view. The total stall does not fall, since the same edges are drawn and the frames that draw them now lie above the median. The glide back in is unchanged. A settled frame at the 3840x2160 view takes about 8 ms with GPU drawing, so the frames of a glide out, about 20 ms at its end, are still twice that; what remains is the drawing of the edges the glide shows and the clearing of the depth and alpha buffers at each step.
 
-The steps cost a tenth of what they did, and the worst frame and the stall stay within the spread of the runs: the worst
-frame of a glide is a draw, not a step. A frame of this scene takes 30 to 37 ms at this view on this machine, so the
-2 ms of a step is within the noise of one frame.
+Window shots of ten-notch glides out and in at 21 frames matched the build before pixel for pixel in software drawing on XMP22S8, and differed in at most a few dozen pixels in one to five blocks of 16 by 16 pixels elsewhere, as two runs of one build do. `tests/autotest/zoom-glide-steps.txt` shoots the view after every step for this comparison against a run with `OPENYR_NO_ZOOM_KEEP=1`.
 
-Ten-notch glides out on ETOTAL after its opening scene (`InterfaceScale=Auto`, which is 2 here), two runs of the build before
-and after, alternating, with one other game running in most runs and none of ours played; longest frame / total stall in ms
-from the `perfwindow` line:
+We did not try showing the kept picture stretched while the edges are drawn later: such a frame would differ from a full redraw at that frame's zoom.
 
-| `ZoomOutView` | Drawing | Before | After |
-|---|---|---|---|
-| 4K | GPU | 31.3 / 166, 30.3 / 149 | 24.5 / 216, 19.6 / 173 |
-| 4K | software | 52.6 / 154, 45.6 / 157 | 38.6 / 166, 40.9 / 166 |
-| Original (2560x1440) | GPU | 15.8 / 74, 16.8 / 86 | 15.9 / 93, 14.3 / 89 |
-| Original (2560x1440) | software | 21.1 / 93, 19.5 / 78 | 19.4 / 78, 19.9 / 104 |
+### History of the zoom change
 
-The longest frame falls by a quarter to a third at the 4K view; the stall does not, since the same edges are drawn and the
-frames that draw them now lie above the median. The glide back in is unchanged. A settled frame at the 3840x2160 view takes
-about 8 ms with GPU drawing, so the frames of a glide out, about 20 ms at its end, are still twice that; what remains is the
-drawing of the edges the glide shows and the clearing of the depth and alpha buffers at each step.
-
-We compared window shots of the build before and after at 21 frames of a ten-notch glide out and in (one, two or three
-frames after a notch, and after the glide), as the frames left the view and after a full redraw, on XMP22S8 at 3840x2160
-(`InterfaceScale=2`) and 1920x1080 with both `ZoomOutView` values, in software drawing, GPU drawing, and GPU drawing with
-`GpuVoxels`, the render thread, `Bloom`, `SoftShadows` and `Shockwaves`; and on ETOTAL at 3840x2160 with `ZoomOutView=4K` in the
-same three modes. All shots in software drawing on XMP22S8 are the same pixel for pixel. The others differ in at most a few
-dozen pixels in one to five blocks of 16 by 16 pixels, in shots after a full redraw as well as in shots as left, and the
-same differences appear between two runs of one build. `tests/autotest/zoom-glide-steps.txt` shoots the view after every
-step for this comparison against a run with `OPENYR_NO_ZOOM_KEEP=1`.
-
-We did not try showing the kept picture stretched while the edges are drawn later: such a frame would differ from a full
-redraw at that frame's zoom.
-
-### Checking the pictures
-
-We took window shots at the settled 1920x1080 view, mid-glide, settled after the glide out and after the glide back in, with
-the glide result as left, after a full redraw and after setting the zoom directly in the same game frame, on a stock skirmish
-(XMP04T8) and on ETOTAL, at the 3840x2160 and 2560x1440 views, with `GpuRender` yes and no, the render thread on and off,
-`SoftShadows` on and off and `GpuVoxels` on and off. Apart from the sidebar, whose animation depends on the clock, every
-shot of the skirmish equals the shot of the build before the change, pixel for pixel. The shots of ETOTAL differ in a few
-dozen pixels in the same three or four blocks of 16 by 16 pixels, as two runs of the build before the change do. A glide's
-result equals a full redraw and, apart from those blocks, setting the zoom directly.
-
-Before the picture was kept across zoom changes, one step at 3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes (14 ms for the two map surfaces, 9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting), and a step to the furthest zoom on XMP04T8 about 100, 250 and 85 ms for the same three parts. The change that kept the picture, still with new buffers at each step, cut the glide out on XMP04T8 at 3840x2160 from about 2,200 ms to about 1,100 ms in software drawing and from about 1,400 ms to about 925 ms with GPU drawing, and the longest frame from about 370 ms to about 235 ms in software drawing (two runs each, `zoom-glide.txt` without the frame limit).
+Before the picture was kept across zoom changes, one step at 3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes (14 ms for the two map surfaces, 9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting), and a step to the furthest zoom on XMP04T8 about 100, 250 and 85 ms for the same three parts. Keeping the picture, still with new buffers at each step, cut the glide out on XMP04T8 at 3840x2160 from about 2,200 ms to about 1,100 ms in software drawing and from about 1,400 ms to about 925 ms with GPU drawing (two runs each, `zoom-glide.txt` without the frame limit). Window shots of the settled view, mid-glide and after a full redraw, in both drawing modes, with the render thread on and off, matched the build before the change except in the few blocks where two runs of that build differ. The git history of this file holds the tables.
 
 ## Start-up with a large mod
 
-Measured with Mental Omega (790 loose maps, rules of about 2 MB) to the title menu with the menu battle on, on
-a computer that had read the files before, the start fell from 6.2 s to 4.6 s. The next section has the later figures. On a first start after the computer was switched on the same build took about 20 seconds, most of it reading
-the head of every loose map from the disk; that reading is what the first item below removes.
+A start with Mental Omega (790 loose maps, rules of about 2 MB) to the title menu with the menu battle on took 6.2 s, and about 20 s on a first start after the computer was switched on, most of it reading the head of every loose map from the disk. [Start-up time and file reads](#start-up-time-and-file-reads) has the later figures. These four changes removed most of the difference:
 
 - With a mod active, the only time loose `.MAP` files are listed, the name and flags of each are kept in `mapinfo.cache` in the player's folder, with the
   file's size and time of last change. A file that changed, or a new one, is read as before.
@@ -607,8 +468,6 @@ the head of every loose map from the disk; that reading is what the first item b
 - The menu battle picks its map by trying maps in a shuffled order and reading each as it is tried, where it
   used to read the start positions of every listed map first; the count of each map is kept for the session.
 - The loading notice names the part of the start-up in progress and shows a bar.
-
-What remains is reading the rules for the menu battle (about 1.6 s) and its tile sets (0.7 s).
 
 ## Start-up time and file reads
 
@@ -653,11 +512,7 @@ as in a normal start. "Battle" is the menu battle on a fixed map; the plain game
 - A loose map file is no longer looked for again when the scenario list is built, and the string tables are read whole
   before they are parsed instead of a few bytes at a time.
 
-The `typesread` checksums of the menu battle's rules are the same before and after, the multiplayer `Sync` checksum among
-them, for the plain game and for Mental Omega; the Rules, BulletTypes and All checksums differ between two runs of one
-build and are left out. The string table counts, the scores found and the scenario list did not change.
-`tests/autotest/startup-marks.txt` and `tests/autotest/mo-startup-marks.txt` check the step order and these checksums,
-and the `mixmembers` unit test checks that a member reads the same through a view as through a file handle.
+The `typesread` checksums of the menu battle's rules, the multiplayer `Sync` checksum among them, are the same before and after for the plain game and for Mental Omega; the string table counts, the scores found and the scenario list did not change. `tests/autotest/startup-marks.txt` and `tests/autotest/mo-startup-marks.txt` check the step order and these checksums, and the `mixmembers` unit test checks that a member reads the same through a view as through a file handle.
 
 What is left: the renderer's start, about 0.3 s before the first frame; the four main archives and the theater
 archives, about 80 MB, which are read whole because their digest is checked; and with Mental Omega, the menu battle's
@@ -685,13 +540,7 @@ map. Measured on the step alone in test runs, while other test games ran on the 
   most of the time spent on warheads, and the warheads are read twice. A warhead now looks up only the armor
   types its own `Versus.` keys name: 0.20 s and 0.19 s became 0.03 s each.
 
-Every type comes out the same. The `typesread` test command checksums the rules and every type list after the
-step, both as a save holds them and as the multiplayer checksum covers them. For each load above the multiplayer
-checksum was the same before and after, and the saved form of every type was the same byte for byte except for
-members no code sets: the wave colour of a weapon without one (now zero) and a few bytes of the projectile types
-and the rules, which also differ between two runs of one build. In the test runs the INI check of the map lists its findings on every load,
-about 0.2 s of the Mental Omega step that a normal game skips for a map it checked before. Building the voxel
-models of the vehicle types (0.2 s with Mental Omega) is now the largest part left.
+Every type comes out the same: for each load above the multiplayer checksum (`typesread` test command) was the same before and after, and the saved form of every type was the same byte for byte except for members no code sets (the wave colour of a weapon without one, now zero) and a few bytes of the projectile types and the rules, which also differ between two runs of one build. In the test runs the INI check of the map lists its findings on every load, about 0.2 s of the Mental Omega step that a normal game skips for a map it checked before. Building the voxel models of the vehicle types (0.2 s with Mental Omega) is now the largest part left.
 
 ## First frame after a load
 
@@ -795,42 +644,22 @@ The walk over every holder (`Walk_Object_Holders`) is still used in four cases:
 
 **The check.** With `OPENYR_DETACH_CHECK=1` (or `2`, which stops the game at a failure), or from the autotest step `detachlists on`, every broadcast for an object takes the walk, so each holder of the numerous kinds is visited, and the check compares the holder before and after: its own bytes, and the image its `Serialize` writes, which includes the lists and managers it owns. The list is read when the holder's turn comes, as the broadcast without the check reads it. A holder that changed without being on the removed object's list then is a missed pointer, one the broadcast without the check would not have visited: `DETACH LISTS MISSED` names the `Serialize` call of each member that pointed at the object. A listed holder that is no longer among the tracked holders logs `DETACH LISTS STALE`. Every 256 frames, and at the `detachlists` step, an audit reads every pointer the holders store, through the same visitor, and logs `DETACH LISTS UNLISTED` when a holder is not on the list of an object it points at. The audit finds a store that bypassed `Set_Ref` before the object is ever removed. It matters for more than that one pointer: when such a pointer is later cleared through `Set_Ref`, the holder's count on that list drops by one too many, and a second, properly stored pointer of the same holder to the same object loses its entry. `OPENYR_DETACH_CHECK_DEEP=N` compares the `Serialize` image at every Nth broadcast only, for a scene with many thousands of holders. `OPENYR_DETACH_CHECK_LOG=<file>` adds the run's totals to a file when the game ends, and the step `detachlists` logs them. Broadcasts made while a scenario is cleared, and those for a bullet or particle that already walk the short holder list, are not counted.
 
-The totals count, for cloak broadcasts (friendly pointers stay) and full removals apart, the visits the walk makes to the numerous kinds and the visits the lists would make instead:
+With the check on (measured 2026-12-06), the lists would make under 0.04% of the walk's visits to the numerous kinds in every scene, with no missed, stale or unlisted pointer: on the ETOTAL intro 8,862 removal broadcasts and 589 cloak broadcasts took 12.4 million walk visits against 3,110 list visits; on `coop_paradoxPVP` to frame 8,000 (image compared every 4th broadcast) 110,317 broadcasts took 410 million against 21,300; the whole regress suite (1,327 scripts) took 305 million against 66,000, with 265,133 audited pointers. Of the suite's scripts, 1,309 gave their recorded logs. Twelve wrote a hang report because the check held the main thread for five seconds or ran into their time limit, with the log otherwise the same, and six changed for reasons the check does not cause: the two tests of the lists themselves, two `save-mixed-units` scripts whose object checksum includes the wall clock, and two unrelated to the lists. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
 
-| Scene | Frames | Cloak broadcasts | Walk visits | List visits | Removal broadcasts | Walk visits | List visits | Missed | Stale | Audited pointers, unlisted |
-|---|---|---|---|---|---|---|---|---|---|---|
-| ETOTAL intro (Mental Omega), no input | 3,000 | 589 | 1,331,545 | 23 | 8,862 | 11,108,217 | 3,087 | 0 | 0 | 13,024, 0 |
-| Gedo `coop_paradoxPVP`, no input, image every 4th broadcast | 8,000 | 61,130 | 293,202,294 | 13,316 | 49,187 | 116,708,687 | 7,984 | 0 | 0 | 53,637, 0 |
-| Mental Omega skirmish of six computer players (`mo-soak-skirmish.txt`) | 120,005 | 304 | 371,579 | 105 | 37,835 | 42,777,762 | 6,498 | 0 | 0 | 84,998, 0 |
-| 252 regress scripts (save, load, removal, capture, mind control, transports, spawners, teams, and the first four Allied and Soviet missions) | - | 353 | 401,315 | 43 | 253,164 | 31,719,187 | 1,755 | 0 | 0 | 6,443, 0 |
-| The whole regress suite, 1,327 scripts, with the list read at each holder's turn | - | 10,033 | 17,572,025 | 2,340 | 1,473,240 | 287,574,369 | 63,923 | 0 | 0 | 265,133, 0 |
-
-The lists would make under 0.04% of the walk's visits to these kinds in every scene. The skirmish and, of the 252 scripts, the 251 with a recorded log gave the same log under the check as the one recorded without it; one more Mental Omega script, `mo-libra-reload.txt`, wrote a hang report while the older type check slowed its exit, so its totals are missing. Of the whole suite under the check, 1,309 scripts gave the recorded log. Twelve wrote a hang report while the check held the main thread for five seconds or ran into their time limit, with the log otherwise the same, and the changed ones were the two tests of the lists themselves, the two `save-mixed-units` scripts, whose object checksum then included the wall clock, and two unrelated to the lists. The other holders (houses, teams, particle systems, waves, alpha shapes, factories) are not in the lists and stay on the walk.
-
-Two things came out of the runs. The first run of `coop_paradoxPVP` missed 9 pointers by frame 2,000: reinforcements chained their members through `Next` without `Set_Ref`, the chain was later cleared through it, and members of one team lost the entry for their team link. The audit was added after that. And the older check logged a false `DETACH CHECK DIFFERENCE` for every unit and soldier that holds an animation of an attached effect, 936,000 lines by frame 1,120 of ETOTAL, because it did not know their size; it now compares them as the skipped-holder check does.
+The first run of `coop_paradoxPVP` missed 9 pointers by frame 2,000: reinforcements chained their members through `Next` without `Set_Ref`, the chain was later cleared through it, and members of one team lost the entry for their team link. The audit was added after that.
 
 `tests/autotest/detach-lists-removals.txt` runs the check on a small battle with cloaking units, a loaded transport, mind control, spawned missiles, a chrono legionnaire, a terror drone and a quick save and load, and expects 0 missed, 0 stale and 0 unlisted. `tests/autotest/detach-lists-driven.txt` plays the same scene without the check, so the lists drive its broadcasts, and its state hashes are those of the checked run.
 
-**Time.** One build played each scene in turn with the lists, with the walk and no lists (`OPENYR_REFERRER_WALK=1`, the game as it was) and with the walk and the lists kept (`OPENYR_REFERRER_WALK=2`), twice each, at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and no input. Four to six other games and builds were running on the machine, so the whole-logic numbers spread widely and only the `detach` phase is a clean comparison. Milliseconds a game frame, lowest and highest run:
+**Time.** Played with the lists, against the walk (`OPENYR_REFERRER_WALK=1`, the game as it was), at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and no input, the `detach` phase took (ms a game frame, 2026-12-06 and 2026-12-07, quietest pair of runs):
 
-| Scene | Frames | `detach`, walk | `detach`, walk and lists kept | `detach`, lists | Logic, walk | Logic, walk and lists kept | Logic, lists |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| ETOTAL intro (Mental Omega) | 3,000 | 0.23 to 0.27 | 0.23 to 0.26 | 0.027 to 0.031 | 3.24 to 3.58 | 3.05 to 3.47 | 2.98 to 3.56 |
-| Gedo `coop_paradoxPVP` | 8,000 | 3.03 to 3.46 | 3.67 to 3.72 | 0.32 to 0.36 | 18.0 to 21.1 | 20.5 to 20.6 | 16.4 to 18.9 |
+What keeping the lists costs does not show between the two columns, so it is timed directly: `OPENYR_REFERRER_TIME=1` reads the clock around every call that changes a list (a store that changes a pointer, and each object that is deleted) and adds a `detach lists keeping` line to the `detachlists` report. On `coop_paradoxPVP` that was 1,297,845 calls and 404 ms to frame 8,000, at most 0.05 ms a frame against about 3 ms saved; on the ETOTAL intro 444,466 calls and 70 ms to frame 3,000, at most 0.023 ms a frame against about 0.2 ms saved. Both figures include the clock reads and the stores made while the map loads, so the cost in play is lower.
 
-The state hashes, one every 30 frames, are the same in every run of a scene: 101 lines in the six ETOTAL runs and 267 lines in the seven `coop_paradoxPVP` runs.
+| Scene | Frames | `detach`, walk | `detach`, lists | Logic, walk | Logic, lists |
+|---|---:|---:|---:|---:|---:|
+| ETOTAL intro (Mental Omega) | 3,000 | 0.157 | 0.020 | 2.38 | 2.41 |
+| Gedo `coop_paradoxPVP` | 8,000 | 2.20 | 0.23 | 14.35 | 11.93 |
 
-A later round played the lists and the walk in turn, twice each, with fewer programs running: no other game during the ETOTAL runs, at most two during the first `coop_paradoxPVP` pair and three or four during the second.
-
-| Scene | `detach`, walk | `detach`, lists | Logic, walk | Logic, lists |
-|---|---:|---:|---:|---:|
-| ETOTAL intro | 0.157, 0.159 | 0.020, 0.016 | 2.38, 2.31 | 2.41, 2.18 |
-| `coop_paradoxPVP`, first pair | 2.20 | 0.23 | 14.35 | 11.93 |
-| `coop_paradoxPVP`, second pair | 4.03 | 0.29 | 22.4 | 15.6 |
-
-The hashes were the same again. To frame 8,000 of `coop_paradoxPVP` the lists drove 110,297 broadcasts and made 88,022 visits to listed holders, where the walk made about 410 million to those kinds; on the ETOTAL intro 9,451 broadcasts made 6,240.
-
-What keeping the lists costs does not show between the two walk columns, so it is timed directly: `OPENYR_REFERRER_TIME=1` reads the clock around every call that changes a list (a store that changes a pointer, and each object that is deleted) and adds a `detach lists keeping` line to the `detachlists` report. On `coop_paradoxPVP` that was 1,297,845 calls and 404 ms to frame 8,000, at most 0.05 ms a frame against about 3 ms saved; on the ETOTAL intro 444,466 calls and 70 ms to frame 3,000, at most 0.023 ms a frame against about 0.2 ms saved. Both figures include the clock reads and the stores made while the map loads, so the cost in play is lower.
+The state hashes, one every 30 frames, are the same in every run of a scene (101 lines on the ETOTAL intro, 267 on `coop_paradoxPVP`). Other games ran during some runs, so logic time spreads widely between runs and only the `detach` phase compares cleanly. To frame 8,000 of `coop_paradoxPVP` the lists drove 110,297 broadcasts and made 88,022 visits to listed holders, where the walk made about 410 million to those kinds.
 
 What is left in `detach` is the short holder list, which every broadcast still visits whole, and the bullet and particle removals that walk it alone. On `coop_paradoxPVP` from frame 100 to 1,500 the lists drove 9,469 broadcasts with 1.07 million visits, 9,507 of them to listed holders and the rest to the short list, which held 166 entries at frame 1,500 (116 for particle systems, 35 teams, 10 factories, 5 houses). While that map loads, the short list is far longer: 29,497 broadcasts made 160.7 million visits before frame 100. The `Detach` of a particle system, a wave, an alpha shape and a factory only clears members that name the object, so these kinds could be listed as well; their stores do not go through `Set_Ref` yet.
 
@@ -867,28 +696,9 @@ A true-colour sprite ([TRUECOLOUR.md](TRUECOLOUR.md)) drawn in the map view also
 
 ## Zoomed out on a large Mental Omega mission
 
-We measured the Mental Omega mission ETOTAL at 3840x2160, revealed and zoomed as far out as the build then allowed (a 4500x2531 map view), from game frame 1,400 to 4,000 with no input, with `GpuRender=yes`, `RenderThread=yes`, `CloudShadows=yes`, Enhanced HDR highlights, `GpuVoxelSmooth=yes` and the frame limit off. A draw visited about 2,940 objects, recorded about 2,100 blits and 520 voxel parts, and drew one GPU pass, with no pass drawn in software. Where the draw time went before the changes below, from one run with temporary timers around each part and a sampling profiler (ms a draw):
+We measured the Mental Omega mission ETOTAL at 3840x2160 on 2026-11-18, revealed and zoomed as far out as the build then allowed (a 4500x2531 map view), from game frame 1,400 to 4,000 with no input, with `GpuRender=yes`, `RenderThread=yes`, `CloudShadows=yes` (removed since), Enhanced HDR highlights, `GpuVoxelSmooth=yes` and the frame limit off. A draw visited about 2,940 objects, recorded about 2,100 blits and 520 voxel parts, and drew one GPU pass, with no pass drawn in software. Before the changes below, a draw took 8.8 ms with `GpuVoxels=yes` and 6.0 ms with `GpuVoxels=no`: recording the objects (`draw.objects`) took 3.8 and 3.6 ms, submitting the GPU pass at the present 2.6 and 1.2 ms, reading the emissive mask of the map view 0.96 ms (`yes` only) and the background pass about 0.5 ms. The GPU took about 3 ms a frame with `GpuVoxels=yes` and 1.6 ms without (`present.gputime`).
 
-| Part | `GpuVoxels=yes` | `GpuVoxels=no` | Grows with |
-|---|---:|---:|---|
-| Recording the objects (`draw.objects`) | 3.8 | 3.6 | Objects on the map, since every object is visited, and the pixels of the shapes drawn |
-| of which clearing emissive values under shapes | 1.05 | 0.3 | Rows of each shape drawn |
-| of which voxels drawn in software | - | 1.0 | Voxel bodies with no cached image |
-| Submitting the GPU pass at the present | 2.6 | 1.2 | |
-| of which uploading the emissive mask and building the voxel mask | 1.0 | - | Pixels of the map view |
-| of which the draw calls | 0.7 | 0.5 | Blits and voxel parts |
-| of which uploading the depth, alpha and blit pixel stores | 0.5 | 0.6 | Blit pixels and changed rows |
-| of which the voxel parts (`GpuVoxel_Submit`) | 0.25 | - | Voxel parts |
-| Reading the emissive mask of the map view | 0.96 | - | Pixels of the map view |
-| Background pass (`draw.terrain` and the reset of the emissive mask) | 0.6 | 0.5 | Pixels of the map view |
-| Interface, HUD and frame copy | 0.4 | 0.4 | Pixels of the screen |
-| `draw.total` | 8.8 | 6.0 | |
-
-The GPU itself took about 3 ms a frame with `GpuVoxels=yes` and 1.6 ms without, as `present.gputime` gives it.
-
-Most of the work that grows with the pixels of the view was the emissive mask, which HDR highlights keep. The map view's mask is 7,680 bytes wide, the size its surface was made for, while the zoomed view uses 4,500 of them. A row was marked as possibly holding a value until a clear covered the whole row, so after the first frame every row counted as lit. Each pass then cleared all 11 MB, every shape cleared the mask under each of its rows, and the GPU pass compared all 11 MB and sent every changed row whole, about 5 MB a draw.
-
-Five changes, none of which changes a pixel:
+Most of the work that grows with the pixels of the view was the emissive mask, which HDR highlights keep. The map view's mask is 7,680 bytes wide, the size its surface was made for, while the zoomed view uses 4,500 of them. A row was marked as possibly holding a value until a clear covered the whole row, so after the first frame every row counted as lit. Each pass then cleared all 11 MB, every shape cleared the mask under each of its rows, and the GPU pass compared all 11 MB and sent every changed row whole, about 5 MB a draw. Five changes, none of which changes a pixel, fixed this:
 
 - **Lit columns.** Each lit row of an emissive mask keeps the range of columns that may hold a value. A clear that covers that range unlights the row, and a clear of a lit row writes only that range.
 - **Clears that change nothing.** A shape drawn with an emissive strength of zero clears the mask under it only in rows whose lit columns overlap it and hold a value there.
@@ -896,7 +706,7 @@ Five changes, none of which changes a pixel:
 - **Mask tiles.** The GPU pass's emissive mask is compared in tiles of 32 by 16 pixels and only the changed tiles go up ([GPU_MAP.md](GPU_MAP.md#uploads)). Upload bytes fell from 5.2 MB to 1.7 MB a draw.
 - **Joined draws.** Neighbouring blit quads that share a blend state are drawn in one draw call. No such quad tests or writes depth or stencil, and quads in one draw blend in their order.
 
-We checked this with window shots taken at three zooms (4500x2531, 3840x2160 and 1920x1080 map views) and logged `drawdigest 2` on ETOTAL and on a stock skirmish, with `GpuRender` on and off, `GpuVoxels` on and off and the render thread on and off, for the build before the changes, after each change and after all of them. Two runs of the build before the changes already differ in a few small spots (a few dozen pixels in three to nine blocks of 16 by 16 pixels, on one structure on ETOTAL and on small objects in the skirmish), and the software map digests differ between such runs too. Every pixel the changed builds differ in lies in those blocks, and with `GpuRender` on the ETOTAL map digests match draw for draw. The GPU, zoom, upload and emissive autotests gave the same logs before and after.
+Window shots at three zooms (4500x2531, 3840x2160 and 1920x1080 map views) and `drawdigest 2` logs on ETOTAL and on a stock skirmish, in both drawing modes, with `GpuVoxels` and the render thread on and off, differ from the build before only in the few blocks where two runs of that build differ; with `GpuRender` on the ETOTAL map digests match draw for draw.
 
 Measured on ETOTAL at 3840x2160 with the settings above, from game frame 60 to 4,000 with no input (the mission's opening scene holds a 1600x900 view to about frame 1,300), three alternating runs of each without the frame limit and one with it, ms a draw unless marked:
 
@@ -907,9 +717,7 @@ Measured on ETOTAL at 3840x2160 with the settings above, from game frame 60 to 4
 | 2560x1440, yes | 3.3 | 2.9 | 4.8 | 4.6 | 1.5 MB | 0.8 MB | | |
 | 2560x1440, no | 2.3 | 2.1 | 3.7 | 3.1 | 0.9 MB | 0.9 MB | | |
 
-The 2560x1440 rows are two runs each. Other games ran on the computer during some runs, and the runs of one setting spread by up to 2 ms. With the frame limit on, the game held 44 to 45 frames a second in all runs; the hidden test window does not wait for the display, so the drawn rate is not what a visible window shows. `present.gputime` did not fall. It read about the same before and after with the frame limit on and at 3840x2160, and rose from 3.3 to 5.0 ms in the unlimited runs at the 4500x2531 view; we have not found why.
-
-What is left, in the order of the time it would save: recording the objects (3.5 ms), most of it the drawing of the objects in view ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)); the voxel parts take about 0.5 ms of draw calls and 0.25 ms in `GpuVoxel_Submit`; reading the emissive mask still compares the whole view (0.7 ms) where the lit columns could narrow it; the pixel store of the blits (about 700 KB) is copied and sent again every pass (0.25 ms).
+The 2560x1440 rows are two runs each. Other games ran on the computer during some runs, and the runs of one setting spread by up to 2 ms. With the frame limit on, the game held 44 to 45 frames a second in all runs; the hidden test window does not wait for the display, so the drawn rate is not what a visible window shows. `present.gputime` did not fall with the frame limit on or at 3840x2160, and rose from 3.3 to 5.0 ms in the unlimited runs at the 4500x2531 view; the cause is not known.
 
 ## GPU voxels at a 4K map view
 
@@ -936,16 +744,7 @@ moved by up to 1.2 ms between runs of one setting here.
 
 On ETOTAL at the 3840x2160 view a present took about 1.5 ms, and about a quarter of it went to work the pass before had already done. Six changes, none of which changes a pixel, took the present to about 1.2 ms and the draw from 3.7 to 3.2 ms with `GpuVoxels=yes`.
 
-A sampling profiler (the function and its callers about once a millisecond, tagged draw or present) and counters in the recorder gave these figures for one pass of the build before, with `GpuVoxels=yes`:
-
-| Cost | Share | What it was |
-|---|---:|---|
-| Copying the pass's blit pixels into the index texture (`Fill_Index`) | 13% of the present | About 600 KB a pass (750 KB with `GpuVoxels=no`): about 420 KB for the 13 spot lights, whose 256 by 128 shapes were copied whole every pass, 110 to 250 KB of pictures blitted without run-length rows, and the runs of the glow lines |
-| The translator and lighting remap stacks | about 3% of the present | 190 KB and 131 KB built, copied and sent every pass, and the remap scanned for its highest band |
-| The shape atlas filling | | The 4 MB atlas was emptied one or two times in 100 passes with `GpuVoxels=no`, and 5 to 7 MB of shapes were decoded again in those 100 passes |
-| The key of a prepared voxel object (`Prep_Key_Hash`) | about 6% of the draw without the present | A 64-bit multiplication for each of the key's 132 bytes, which the 32-bit build makes with a library call |
-| `GetWriteWatch` and `ResetWriteWatch` for the depth, alpha and tile stores | about 7% of the present | Two system calls a store, and a page list allocated for each |
-| Comparing the frame with the presenter's copy (`TileDiffClass::Compare`) | 4.5% of the present | Every row the copy to the visible surface wrote was compared across its whole width, although the build panel and the message text each cover a small part of it |
+A sampling profiler and counters in the recorder found these costs in one pass of the build before (2026-12-04, `GpuVoxels=yes`): copying the pass's blit pixels into the index texture (`Fill_Index`, 13% of the present, about 600 KB a pass, 420 KB of it the 13 spot lights' 256 by 128 shapes copied whole); the translator and lighting remap stacks (about 3% of the present, 190 KB and 131 KB built, copied and sent every pass); the shape atlas, emptied once or twice in 100 passes with `GpuVoxels=no`; `Prep_Key_Hash` (about 6% of the draw without the present); `GetWriteWatch` and `ResetWriteWatch` for the depth, alpha and tile stores (about 7% of the present); and comparing the frame with the presenter's copy (`TileDiffClass::Compare`, 4.5% of the present).
 
 The changes:
 
@@ -956,22 +755,18 @@ The changes:
 - **Write watch.** `WriteWatch_Take` lists and resets the written pages in one `GetWriteWatch` call when it resets every page, and keeps its page list between calls.
 - **Row eighths.** The copy to the visible surface names the eighths of each row it wrote (`Tile_Row_Eighths` in `tilediff.h`), and the presenter's compare reads only those. A row the copy did not name in full used to be compared whole.
 
-ETOTAL at 3840x2160, `GpuRender=yes`, `ZoomOutView=4K`, no input, no frame limit, no dev mode, game frames 1,400 to 4,000, three alternating runs of each build (ms a draw, means of the runs). Other performance runs played games beside five of the twelve runs, so the first pair, which ran alone, is given as well:
+ETOTAL at 3840x2160, `GpuRender=yes`, `ZoomOutView=4K`, no input, no frame limit, no dev mode, game frames 1,400 to 4,000, three alternating runs of each build (means; other games ran beside five of the twelve runs, so the pair that ran alone is given too):
 
-| Map view, `GpuVoxels` | Frames a second before | after | `draw.total` before | after | `draw.objects` before | after | `present.total` before | after |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 3840x2160, yes | 132.7 | 142.7 | 3.73 | 3.23 | 1.57 | 1.43 | 1.54 | 1.19 |
-| 3840x2160, no | 122.7 | 128.2 | 4.31 | 3.93 | 2.11 | 2.11 | 1.58 | 1.20 |
-| 3840x2160, yes, the pair that ran alone | 134.1 | 147.6 | 3.68 | 3.14 | 1.55 | 1.39 | 1.52 | 1.15 |
-| 3840x2160, no, the pair that ran alone | 127.4 | 135.3 | 4.16 | 3.77 | 2.07 | 2.03 | 1.50 | 1.15 |
-| 2560x1440, yes, one pair | 169.9 | 175.1 | 2.21 | 2.07 | 0.87 | 0.80 | 0.85 | 0.77 |
-| 2560x1440, no, one pair | 161.9 | 179.0 | 2.23 | 2.00 | 0.91 | 0.85 | 0.81 | 0.67 |
-| Stock battle on XMP04T8, 3840x2160 view, yes, one pair | 641 | 675 | 1.06 | 0.95 | 0.32 | 0.28 | 0.48 | 0.43 |
-| Stock battle on XMP04T8, 3840x2160 view, no, one pair | 798 | 822 | 0.76 | 0.73 | 0.17 | 0.17 | 0.35 | 0.31 |
+| Map view, `GpuVoxels` | Frames a second before | after | `draw.total` before | after | `present.total` before | after |
+|---|---:|---:|---:|---:|---:|---:|
+| 3840x2160, yes | 132.7 | 142.7 | 3.73 | 3.23 | 1.54 | 1.19 |
+| 3840x2160, no | 122.7 | 128.2 | 4.31 | 3.93 | 1.58 | 1.20 |
+| 3840x2160, yes, the pair that ran alone | 134.1 | 147.6 | 3.68 | 3.14 | 1.52 | 1.15 |
+| 2560x1440, yes, one pair | 169.9 | 175.1 | 2.21 | 2.07 | 0.85 | 0.77 |
 
 The frames a second also follow the game logic, about 3.4 to 3.9 ms a frame in these runs, which none of the changes touch.
 
-The pictures are the same. The map digests (`drawdigest 2`) of all 3,500 draws of ETOTAL from the mission start are equal before and after, with `GpuVoxels` yes and no. Window shots at frames 400, 900, 1,500, 2,500 and 3,500 differ only in the three 16 by 16 blocks at the base of one structure where two runs of one build differ ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)), and at frame 3,500 in the message text, where a slower run has dropped one more line: a message leaves after a time on the clock. `uploadverify 1` checked 10,575 texture updates of that run against the picture with no mismatch, and the `uilogic` unit test compares a texture updated from named eighths with the picture.
+The pictures are the same: the map digests (`drawdigest 2`) of all 3,500 draws of ETOTAL from the mission start are equal before and after, with `GpuVoxels` yes and no, and `uploadverify 1` checked 10,575 texture updates of that run against the picture with no mismatch. Window shots differ only in the three 16 by 16 blocks where two runs of one build differ, and in the message text, where a slower run has dropped one more line (a message leaves after a time on the clock).
 
 ### A large Gedo Edition battle
 
@@ -980,32 +775,23 @@ The Gedo Edition co-op map `coop_paradoxPVP`, every seat filled, no input, at th
 - **Passes drawn in software.** Three to five passes in 100 fell back to the software ([GPU pass fallbacks](#gpu-pass-fallbacks)), because the darkening blitter of a shape without run-length rows (`BlitTransDarken`, the shadow of such a shape) had no `Describe`. A fallback renders every voxel part of the pass in software and replays the record, which took about 20% of the draw outside the present. The blitter now describes itself as its run-length twin does, and the `blitdescribe` unit test holds the two to the same description.
 - **Visible sets.** In a battle the vehicles keep turning, so about 3.5 visible sets a pass were made ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)), and each walked its layer and removed the hidden voxels again: about 27% of the present. The walk of a layer is now kept by its model key after the first set made from it, up to 4,194,304 voxels in all, and forgotten when the model texture is emptied.
 
-Thread processor cycles a draw from frame 1,400 to 4,000, one run of the sampling build before and after the two changes (millions):
-
-| | `draw.total` | `draw.objects` | `present.total` |
-|---|---:|---:|---:|
-| Before | 38.0 | 11.0 | 12.9 |
-| After | 24.6 | 9.0 | 8.2 |
-
-In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games, and its two runs differed by more than a factor of two in logic time, so it compares nothing.
-
-What remained there was making a visible set (`Gpu_Voxel_Visible`, about 9% of the present) and the frame compare (about 8%).
+Measured 2026-12-04 in the sampling build, the two changes took thread processor cycles a draw from frame 1,400 to 4,000 from 38.0 to 24.6 million for `draw.total` and from 12.9 to 8.2 million for `present.total`. In one pair of plain runs with the same load (the game logic took 14.0 and 13.6 ms a frame), a draw took 7.8 ms before and 5.1 ms after, of which the present 2.7 and 1.8 ms, and the game ran at 40 and 43 frames a second. A second pair ran beside other games and compares nothing.
 
 The co-op map `coop_awither` is light at this view: a draw takes about 2.0 ms and the game holds its 45 frames a second.
 
 ### Kept copies compared only after a change
 
-After the six changes a pass still compared every kept copy with its source once: each translator table and lighting remap a blit draws through, and each spot light shape in view. On ETOTAL at the 3840x2160 view with `GpuVoxels=yes`, game frames 1,400 to 6,000, that was 166 KB of translator rows, 174 KB of remaps and 34 KB of light shapes a pass (one light in view; 32,768 bytes for each further light). A pass uploaded about 290 KB in all there: 198 KB of blit pixels outside the atlas (109 KB of pictures blitted without run-length rows and 87 KB of line runs), 58 KB of changed depth, alpha and tile layer values, 28 KB of the frame, 4 KB of depth shapes, 3 KB of new atlas images and 0.5 KB of translator rows.
+After the six changes a pass still compared every kept copy with its source once: each translator table and lighting remap a blit draws through, and each spot light shape in view. On ETOTAL at the 3840x2160 view with `GpuVoxels=yes`, game frames 1,400 to 6,000, that was 166 KB of translator rows, 174 KB of remaps and 34 KB of light shapes a pass (one light in view; 32,768 bytes for each further light), against about 290 KB uploaded in all.
 
-The writers of those tables now count their changes, and a pass compares a copy only when the count has moved ([GPU_MAP.md](GPU_MAP.md#kept-copies)). The count moved 0.02 times a pass in that run, and the compares fell to under 100 bytes a pass. Building the translator stacks (`Build_Translator_Stacks`) took about 190,000 processor cycles a pass before and 53,000 after, in two runs beside other games; what is left is one look-up for each blit. That is about 0.03 ms of a draw of about 2.6 ms, less than two runs of one build differ by, so the frames a second do not show it. The x64 builds before and after were timed in alternating runs beside other games and compiler runs on the computer, where two runs of one build differ by up to a factor of two. The one pair with no other game gave 120.3 and 120.8 frames a second on ETOTAL with `GpuVoxels=yes` (draw 4.79 and 4.63 ms, game logic 4.44 and 4.52 ms). The bytes uploaded a draw are the same before and after, since the kept copies were already not sent: 287 KB on ETOTAL with `GpuVoxels=yes` and 431 KB with `no`, 865 to 870 KB on Epsilon 24 (EMIGDAL) and 278 KB on the Gedo Edition map `coop_paradoxPVP`, all at the 3840x2160 view. The game state hashes every 30 frames are equal before and after on all three (202, 202 and 135 lines).
+The writers of those tables now count their changes, and a pass compares a copy only when the count has moved ([GPU_MAP.md](GPU_MAP.md#kept-copies)). The count moved 0.02 times a pass in that run, and the compares fell to under 100 bytes a pass. Building the translator stacks (`Build_Translator_Stacks`) took about 190,000 processor cycles a pass before and 53,000 after; that is about 0.03 ms of a draw of about 2.6 ms, less than two runs of one build differ by, so the frames a second do not show it (one pair with no other game: 120.3 and 120.8 frames a second on ETOTAL with `GpuVoxels=yes`). The bytes uploaded a draw are unchanged, since the kept copies were already not sent: 287 KB on ETOTAL with `GpuVoxels=yes` and 431 KB with `no`, 865 to 870 KB on Epsilon 24 (EMIGDAL) and 278 KB on the Gedo Edition map `coop_paradoxPVP`, all at the 3840x2160 view. The game state hashes are equal before and after on all three.
 
-The pictures are the same: the map digests (`drawdigest 2`) of 3,500 draws of ETOTAL and of 3,000 draws of a stock skirmish on XMP29U2 are equal before and after, with `GpuVoxels` yes and no; the window shots of the skirmish are identical, and those of ETOTAL differ only where two runs of the build before differ. With `OPENYR_UPLOAD_CHECK=1`, which compares every copy in every pass, ETOTAL to frame 6,000 with `GpuVoxels` yes and no, Epsilon 24 (EMIGDAL) and the stock battle on XMP04T8 logged no changed copy. A build with the count left out of `ConvertClass` and `LightConvertClass` logged three on ETOTAL and six in `tests/autotest/kept-tables-check.txt`, so the check finds a writer that does not count.
+The pictures are the same: the map digests (`drawdigest 2`) of 3,500 draws of ETOTAL and of 3,000 draws of a stock skirmish on XMP29U2 are equal before and after, with `GpuVoxels` yes and no. With `OPENYR_UPLOAD_CHECK=1`, which compares every copy in every pass, ETOTAL to frame 6,000, Epsilon 24 (EMIGDAL) and the stock battle on XMP04T8 logged no changed copy. A build with the count left out of `ConvertClass` and `LightConvertClass` logged three on ETOTAL and six in `tests/autotest/kept-tables-check.txt`, so the check finds a writer that does not count.
 
 ### What is left in a present
 
 After the changes the present of ETOTAL spends about half its time in bgfx and Direct3D: a pass makes about 400 draw calls for its voxel blits, one for each blit, and each sets its own textures and uniforms. Several body blits could share a draw, since each layer already carries its own depth slice; the blit's own values (`u_blit`) would have to become per-layer rows in `vs_voxelscene.sc` and `fs_voxelscene.sc`. A shadow blit takes a stencil value of its own so that it darkens a pixel once, so shadows can share a draw only where their rectangles do not touch. We did not start this.
 
-Smaller costs that remain: ordering the blits (`Gpu_Blit_Order`, about 4% of the present), the vertices of the blit quads (about 630 KB written and copied a pass, a quad for every blit including the voxel blits that draw none), and comparing every table of the translator stacks with its source once a pass (about 2%; now done only after a table has changed, see above).
+Smaller costs that remain (2026-12-04): ordering the blits (`Gpu_Blit_Order`, about 4% of the present) and the vertices of the blit quads (about 630 KB written and copied a pass, a quad for every blit including the voxel blits that draw none). [PERF_REWORKS.md](PERF_REWORKS.md) has the current split of a frame.
 
 ## The object walk on a large Mental Omega mission
 
@@ -1026,66 +812,31 @@ Most of the time `Tactical::Draw_Objects` (`draw.objects`) takes on ETOTAL goes 
 
 An object out of view costs the layer loop, for vehicles, soldiers and aircraft a fog look-up and a `Destination_Coord` call whose result is discarded, and one `Coord_To_Pixel`; animations and structures also enter their `Render`, which returns at its own view test. A spatial index over the layers would save at most that 0.15 ms, so we did not build one. The ground layer's sort is a single pass of the game logic each game frame, not part of the draw.
 
-Inside the walk at the 3840x2160 view, the profiler gave these shares:
+Inside the walk at the 3840x2160 view (2026-11-18, profiler) about 21% went to clearing emissive values under shapes, 19 to 21% to walking shapes for the GPU recorder, 17 to 18% to recording blits and voxel parts, about 20% to the screen position and depth of each object, 4% to voxel draw matrices and 1.4% to fog and shroud look-ups.
 
-| What | Share of the walk |
-|---|---:|
-| Emissive mask: clearing the values under each shape row by row (`Emissive_RLE_Row` with its depth test, the `Bytes_Are_Zero` row test), and copying and clearing it under turret composites (`Emissive_Copy_Rect`, `Emissive_Fill_Rect`) | 21 to 22% |
-| Walking shapes for the GPU recorder (`Draw_Shape`, `RLE_Blit` set-up and row skips) | 19 to 21% |
-| Recording blits and voxel parts (`Atlas_Image`, the prepared voxel look-up, list growth) | 17 to 18% |
-| Screen position and depth of each object (`Coord_To_Pixel`, `Get_Z_Adjust`, `Get_Z_Fudge_Cliff`, `Get_Z_Fudge_Column`, cell heights), some of it the timers' own position test | about 20% |
-| Voxel draw matrices | 4% |
-| Fog and shroud look-ups | 1.4% |
-
-The emissive values under a drawn shape are mostly set: in a test build that cleared only the columns from a row's first value to its last, that span covered nearly the whole shape and the time did not change. One change leaves every pixel as it was:
+The emissive values under a drawn shape are mostly set
 
 - **Emissive rows.** `Emissive_RLE_Row` indexes the mask, depth and depth-shape entries of a row directly when the row's depth entries do not run past the end of the depth buffer, instead of testing for that wrap at every pixel. A draw with strength zero skips the depth test where the value is already zero, since it would write zero over zero. The function's share of the walk fell from about 10.7% to 8.9%, about 0.08 ms a draw.
 
 With `GpuVoxels=no`, the `voxels` phase takes about 1.2 ms a draw at the 3840x2160 view. About 4 voxel bodies a draw are drawn without the cache, and all of them are of one Mental Omega vehicle type that sets `DisableVoxelCache=yes`, which gamemd honours too; every other body was found in the cache or added to it, with about 0.2 misses a draw.
 
-The change gave the same pictures as the build before it. We took window shots at the 3840x2160, 2560x1440 and 1920x1080 views and logged `drawdigest 2` on ETOTAL (from frame 1,400) and on the stock skirmish map XMP29U2 with three computer players, with `GpuRender` on and off, `GpuVoxels` on and off and the render thread on and off, twice with the build before the change and once with it. Two runs of the build before the change already differ, in the same 16 by 16 blocks every time: on ETOTAL in three blocks along the base of one structure at the 3840x2160 view (40 to 85 pixels, brightness steps of up to about 50), fewer at 2560x1440 and none at 1920x1080; on the skirmish in four to nine blocks around small objects in a town. Every block the changed build differs in is one of those blocks. With `GpuRender` on, the ETOTAL map digests matched draw for draw across all three runs, so there the run-to-run difference arises after the map is recorded; we have not found its cause. The game state hashes of the skirmish matched in all runs, while its map digests differ between any two runs from the second frame they log, in every mode, as do the software digests on ETOTAL in most draws. That fits a draw between two game frames placing moving objects part way by the clock; the window shots are drawn at the game frame itself. The GPU, emissive, upload, zoom, digest, camera-determinism and selection autotests gave the same logs before and after, except for counts that follow the number of draws (`uploadverify checks`, the frames `gpu-voxel-compare` samples), with no upload mismatch in either.
+The change gave the same pictures as the build before it (window shots at three views and `drawdigest 2` on ETOTAL and the stock skirmish XMP29U2, both drawing modes, `GpuVoxels` and the render thread on and off). Two runs of the build before the change already differ in the same 16 by 16 blocks every time: on ETOTAL in three blocks along the base of one structure at the 3840x2160 view (40 to 85 pixels, brightness steps of up to about 50), and on the skirmish in four to nine blocks around small objects in a town. With `GpuRender` on the ETOTAL map digests matched draw for draw across all runs, so there the run-to-run difference arises after the map is recorded; its cause is not known. The skirmish's map digests differ between any two runs from the second frame they log, which fits a draw between two game frames placing moving objects part way by the clock; the window shots are drawn at the game frame itself. The game state hashes matched in all runs.
 
-ETOTAL at 3840x2160, three alternating runs of each build without the frame limit and one with it, with one to seven other games running on the computer (ms a draw, mean of the runs):
-
-| Map view, `GpuVoxels` | Draw avg before | after | p95 before | after | `draw.objects` before | after | Drawn a second before | after |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 3840x2160, yes | 6.8 | 7.3 | 9.5 | 12.5 | 3.4 | 3.7 | 79 | 76 |
-| 3840x2160, no | 4.2 | 6.3 | 5.5 | 11.5 | 2.8 | 3.9 | 110 | 79 |
-| 2560x1440, yes | 4.4 | 3.9 | 7.2 | 5.8 | 2.4 | 2.1 | 100 | 107 |
-| 2560x1440, no | 2.1 | 3.0 | 3.1 | 4.1 | 1.4 | 1.9 | 142 | 115 |
-
-The runs of one setting spread by up to 4 ms a draw (3840x2160 without `GpuVoxels`: 4.2, 7.8 and 6.8 ms after the change), far more than the change, so these runs show the load on the computer rather than the change; the profiler share above is the measure of it. The quietest run of each setting gave 5.8 and 5.3 ms (3840x2160, `GpuVoxels=yes`, before and after), 4.0 and 4.2 ms (`GpuVoxels=no`), 3.3 and 3.1 ms and 2.1 and 1.8 ms at 2560x1440.
+The timed runs (three alternating runs of each build, one to seven other games on the computer) spread by up to 4 ms a draw, far more than the change: the quietest run of each setting gave 5.8 and 5.3 ms (3840x2160, `GpuVoxels=yes`, before and after), 4.0 and 4.2 ms (`GpuVoxels=no`), 3.3 and 3.1 ms and 2.1 and 1.8 ms at 2560x1440. The profiler share above is the measure of the change.
 
 ### The emissive mask on the GPU
 
 A pass the GPU draws now lists its writes to the emissive mask, and the GPU makes them when it needs the mask ([EMISSIVE_MASK.md](EMISSIVE_MASK.md#writes-of-a-pass-the-gpu-draws)). This also covers the copy and the mark under turret composites, which are now two list entries. At the 3840x2160 view with `GpuVoxels=yes`, the emissive mask's share of the walk fell from 19 to 20% to under 1%, and the walk, timed in the profiling build from frame 1,700, from 2.4 to 2.8 ms to 1.7 to 2.1 ms a draw. With `GpuVoxels=no` the share fell from about 3.7% to 1.3%, and the walk from 2.5 to 2.7 ms to 2.3 to 2.5 ms; there the software voxels take about 40% of the walk.
 
-Plain runs, three of each build alternating and one with the frame limit, with up to three other games and 3 to 22 build processes running (ms a draw, mean of the runs):
+In plain runs (three of each build alternating, up to three other games and 3 to 22 build processes running), the draw fell from 4.95 to 3.79 ms (`draw.objects` 2.59 to 2.09 ms) at 3840x2160 with `GpuVoxels=yes`, and from 2.67 to 2.53 ms at 2560x1440; without `GpuVoxels` it fell from 3.61 to 3.43 ms and from 1.91 to 1.63 ms. One run at 2560x1440 with `GpuVoxels=yes` after the change took 3.97 ms; the other two took 1.88 and 1.73 ms.
 
-| Map view, `GpuVoxels` | Draw avg before | after | `draw.objects` before | after | Drawn a second before | after |
-|---|---:|---:|---:|---:|---:|---:|
-| 3840x2160, yes | 4.95 | 3.79 | 2.59 | 2.09 | 102 | 108 |
-| 3840x2160, no | 3.61 | 3.43 | 2.49 | 2.33 | 127 | 127 |
-| 2560x1440, yes | 2.67 | 2.53 | 1.64 | 1.55 | 140 | 133 |
-| 2560x1440, no | 1.91 | 1.63 | 1.29 | 1.09 | 158 | 172 |
+The change gave the same pictures as the build before it, checked as for the emissive rows above and also with `Bloom` on and off, `HDRHighlights` Classic and Enhanced, and `EmissiveDebugView` on. The `maskcheck` step found no differing list and no differing GPU mask on ETOTAL across the 3840x2160, 2560x1440 and 1920x1080 views and the zoom changes between them, and on the skirmish.
 
-One run at 2560x1440 with `GpuVoxels=yes` after the change took 3.97 ms; the other two took 1.88 and 1.73 ms. With the frame limit, the draw took 4.59 and 3.05 ms at 3840x2160 and 2.76 and 1.92 ms at 2560x1440, before and after.
-
-The change gave the same pictures as the build before it, checked as for the emissive rows above: window shots and `drawdigest 2` on ETOTAL and the XMP29U2 skirmish with `GpuRender` on and off, `GpuVoxels` on and off, the render thread on and off, `Bloom` on and off, `HDRHighlights` Classic and Enhanced, and `EmissiveDebugView` on. Every 16 by 16 block the changed build differs in is one where two runs of the build before it also differ. The `maskcheck` step found no differing list and no differing GPU mask on ETOTAL across the 3840x2160, 2560x1440 and 1920x1080 views and the zoom changes between them, and on the skirmish. The GPU, emissive, upload, zoom, digest, camera-determinism and selection autotests gave the same logs, except for the frames that `gpu-voxel-compare` and `target-line-gpu` sample and the `uploadverify checks` counts, which follow the number of draws.
-
-What is left in the walk, in the order of the time it would save: the screen position and depth of each object (about 28% of the walk after the change), worked out again every draw although most objects did not move; a cache of them did not pay ([Screen position and depth](#screen-position-and-depth)). Next is the GPU recorder's look-up of each shape in the atlas (about 5%), most of it comparing the shape's rows with the copy kept from when it was decoded, once a pass. Comparing the rows with `Bytes_Equal` instead of the inlined `std::memcmp` did not help: the rows are short, and the look-up's share rose to about 6%.
+After the change the screen position and depth of each object take about 28% of the walk and are worked out again every draw although most objects did not move; a cache of them did not pay ([Screen position and depth](#screen-position-and-depth)). The GPU recorder's look-up of each shape in the atlas takes about 5%, most of it comparing the shape's rows with the copy kept from when it was decoded, once a pass; comparing the rows with `Bytes_Equal` instead of the inlined `std::memcmp` did not help, since the rows are short.
 
 ### Screen position and depth
 
-We tried caching each object's depth adjustment between draws and did not keep it: on ETOTAL at the 3840x2160 view without the frame limit, the only cache we could prove correct made the walk slower. We timed the parts with a processor-cycle timer around each function, from game frame 1,400 to 4,000 with no input, `GpuRender=yes` and `GpuVoxels=yes`, the mission not revealed:
-
-| Function | Calls a draw | Share of the walk |
-|---|---:|---:|
-| `Get_Z_Adjust`, with the bridge, tunnel and cliff fudges it calls | 740 | about 8% |
-| `Coord_To_Pixel` | 4,300 | about 2%, once the timers' own cost is taken off |
-| Ground height, height above ground and depth gradient (`CellClass::Get_Height`, `Get_Height_AGL`, `Get_Z_Gradient`) | 3,400 | 1 to 3% |
-
-`Coord_To_Pixel` is a few multiplications, and a cache look-up costs as much. The profiler's 28% also counted samples of the callers around these functions. That leaves the depth adjustment, whose inputs are:
+We tried caching each object's depth adjustment between draws and did not keep it: on ETOTAL at the 3840x2160 view (2026-11-18, `GpuRender=yes`, `GpuVoxels=yes`, no input, the mission not revealed) the only cache we could prove correct made the walk slower. With a processor-cycle timer around each function, `Get_Z_Adjust` (with the bridge, tunnel and cliff fudges it calls) took about 8% of the walk in 740 calls a draw, `Coord_To_Pixel` about 2% in 4,300 calls once the timers' own cost is taken off, and the ground height, height above ground and depth gradient (`CellClass::Get_Height`, `Get_Height_AGL`, `Get_Z_Gradient`) 1 to 3% in 3,400 calls. `Coord_To_Pixel` is a few multiplications, and a cache look-up costs as much. The profiler's 28% also counted samples of the callers around these functions. That leaves the depth adjustment, whose inputs are:
 
 | Objects | Screen position | Depth adjustment |
 |---|---|---|
@@ -1100,103 +851,40 @@ A cache that holds across game frames needs those cell values in its key. Readin
 
 A cache that holds for one game frame needs no cell values, since the cells change only in game logic. It needs the position and facing in its key all the same. A checking mode that worked every cached value out again found 23,560 differences in 6.3 million hits with a key of the game frame alone: the facing is drawn part way back between frames, and `AircraftClass::Draw_It` lowers the aircraft to the ground for its voxel shadow and raises it again, so one draw asks at two heights. With the game frame, position and facing in the key and the tunnel locomotor left out, a run with the frame limit had 6.6 million hits and no difference. A shipped version would also have had to clear the cache when the draws between two game frames take player input.
 
-The walk in million cycles a draw, the same build with the cache switched on and off, two alternating runs each:
-
-| | Draws a game frame | Walk before | after | `Get_Z_Adjust` share before | after |
-|---|---:|---:|---:|---:|---:|
-| No frame limit | 1 | 7.44, 7.59 | 7.56, 7.71 | 8.4% | 9.0 to 9.2% |
-| Frame limit on | about 3.3 | 8.08, 8.03 | 7.47, 7.63 | 8.5% | 3.8 to 4.0% |
-
-Without the frame limit, only the repeats within one draw hit the cache, and the facing that the key needs costs more than they save. With the frame limit the walk is about 6% shorter, but the gain depends on how many draws fit in a game frame, and the hidden test window draws more of them than a window that waits for the display.
+The same build with the cache switched on and off (two alternating runs each) had a walk of 7.44 and 7.59 million cycles a draw without it and 7.56 and 7.71 with it, with no frame limit, where one draw is made a game frame and only the repeats within one draw hit the cache, so the facing that the key needs costs more than they save. With the frame limit on (about 3.3 draws a game frame) the walk was about 6% shorter (8.08 and 8.03 against 7.47 and 7.63), but the gain depends on how many draws fit in a game frame, and the hidden test window draws more of them than a window that waits for the display.
 
 Two changes need no cache, and we made both:
 
 - **One value for a vehicle's blits.** `UnitClass::Unit_Draw_Voxel` opens a `ZAdjustOnceScope`, and the blits of its shadow, hull, turret, barrel and turret composite read the adjustment through `TechnoClass::Draw_Z_Adjust`, which works it out on the first call and repeats it. Aircraft do not use the scope: `AircraftClass::Draw_It` lowers the aircraft for its shadow, so the shadow and the body ask at different heights, and each asks once anyway.
 - **A cheaper `FootClass::Get_Z_Adjust`.** `MapClass::operator[]` for a cell is now inline, with the off-map scratch cell in `Off_Map_Cell`, so the 30 look-ups no longer call out. `Is_Z_Fudge_Bridge` runs once and is passed to `Get_Z_Fudge_Column(bool)`, and `TechnoClass::Get_Z_Adjust` reads the facing once instead of ten times.
 
-Both changes leave every value as it was. During development a check ran the old code beside the new on every call, and a sweep also evaluated both at eight other cells of the map for each call. The shared value against a fresh one: 7.7 million checks (ETOTAL and several hundred regress script runs, stock and Mental Omega, with bridges, cliffs and aircraft) with no mismatch. The new function against the old: 22 million calls and 9.2 million swept cells, no mismatch, with the bridge (105,000 calls), cliff (410,000), aircraft (141,000) and, in the sweep, column (4,500) fudges all non-zero. No tunnel fudge came up in either, so the tunnel path is covered only by it being unchanged apart from the inline look-up. The check is not kept in the tree.
-
-ETOTAL at 3840x2160, `GpuRender=yes`, `GpuVoxels=yes`, no input, no frame limit, no dev mode, game frames 1,400 to 4,000, with the cycle timers, two alternating runs of each build (thousand cycles a draw):
-
-| | `Get_Z_Adjust` calls a draw | Time in `Get_Z_Adjust` | Walk |
-|---|---:|---:|---:|
-| Before | 758 | 684, 725 | 7,452, 8,015 |
-| One value per vehicle | 564 | 509, 598 | 7,158, 7,853 |
-| Both changes | 564 | 487, 427 | 7,902, 7,276 |
-
-`Get_Z_Adjust` falls by about 35%, from about 9.1% of the walk to about 6%. The walk itself varies by about 8% between runs of one build, more than the 0.25 million cycles saved, so its total did not measurably change.
+Both changes leave every value as it was. During development a check ran the old code beside the new on every call, and a sweep also evaluated both at eight other cells of the map for each call: the shared value against a fresh one over 7.7 million checks (ETOTAL and several hundred regress script runs, with bridges, cliffs and aircraft), and the new function against the old over 22 million calls and 9.2 million swept cells, with no mismatch. No tunnel fudge came up in either, so the tunnel path is covered only by it being unchanged apart from the inline look-up. The check is not kept in the tree. `Get_Z_Adjust` calls fell from 758 to 564 a draw and its time by about 35% (from about 9.1% of the walk to about 6%); the walk itself varies by about 8% between runs of one build, more than the 0.25 million cycles saved, so its total did not measurably change.
 
 ## Main-thread costs outside the voxels
 
-We looked for small costs on the main thread outside voxel drawing with a sampling profiler that recorded the function and its callers about once a millisecond and tagged each sample with the part of the frame it fell in (logic, draw or present). The scenes were ETOTAL from game frame 1,400 to 4,000 with no input at the 3840x2160 view (`ZoomOutView=4K`) and at the 2560x1440 view, and the two skirmish benchmarks on XMP08T2 and XMP04T8 ([Benchmark](#benchmark)) with the default zoom limit, each with `GpuVoxels=no` and `yes`, `GpuRender=yes`, no frame limit, a 3840x2160 window and the automatic interface scale.
+We looked for small costs on the main thread outside voxel drawing on 2026-11-28 with a sampling profiler that tagged each sample with the part of the frame it fell in. The scenes were ETOTAL from game frame 1,400 to 4,000 with no input at the 3840x2160 view (`ZoomOutView=4K`) and at the 2560x1440 view, and the two skirmish benchmarks on XMP08T2 and XMP04T8 ([Benchmark](#benchmark)), with `GpuRender=yes`, no frame limit, a 3840x2160 window and the automatic interface scale. The skirmish benchmarks run at 800 to 1,150 frames a second, with logic of 0.2 to 0.4 ms and a draw of 0.6 to 0.7 ms, so ETOTAL decides what is worth changing. There a game frame's logic takes about 3.4 to 3.8 ms, and at the 3840x2160 view a draw takes 4.4 ms with `GpuVoxels=no` and 5.5 ms with `yes`, of which the present is 1.5 and 3.1 ms.
 
-The skirmish benchmarks run at 800 to 1,150 frames a second, with logic of 0.2 to 0.4 ms and a draw of 0.6 to 0.7 ms, so ETOTAL decides what is worth changing. There a game frame's logic takes about 3.4 to 3.8 ms in every setting. At the 3840x2160 view a draw takes 4.4 ms with `GpuVoxels=no` and 5.5 ms with `yes`, of which the present is 1.5 and 3.1 ms; at the 2560x1440 view 2.2 and 3.2 ms, of which the present is 0.8 and 1.6 ms.
-
-What the profiler found outside the voxels and the GPU map pass, at the 3840x2160 view. A share of logic is of `frame.logic`, a share of the draw of `draw.total` without the present:
-
-| Cost | Where | Share | About |
-|---|---|---:|---:|
-| Ring scans of the target search (`Scan_Threats_Ring`) | Logic | 9% | 0.3 ms a frame |
-| Removal broadcast (`Detach_This_From_All`, the holders' `Detach`) | Logic | 4% | 0.15 ms |
-| Casts in `FootClass::AI` (`Piggyback_Of`, the teleport test of `Is_Chrono_Warping`) and in `Evaluate_Cell` | Logic | 2.5% | 0.08 ms |
-| `HouseClass::Battery_Affects`, a walk over the house's super weapons for each structure each frame | Logic | 2% | 0.07 ms |
-| `HouseClass::Is_Being_Drained`, a walk over the house's structures for each power plant | Logic | 1.3% | 0.04 ms |
-| `BuildingClass::Overpowerer_Count`, a walk over every soldier for each overpowerable structure | Logic | 1.2% | 0.04 ms |
-| `FootClass::Is_Recruitable` from the computer houses' production | Logic | 1% | 0.03 ms |
-| Message text (`TextLabelClass`, `BitFontClass::Print`) | Draw, `ui` | 5 to 10% | 0.2 ms a draw |
-| The true-colour sheet of each shape drawn, looked up by an upper-case copy of its name (`Record_For` in `truecolour.cpp`) | Draw, `objects` and `ui` | 3% | 0.1 ms |
-| Psychic detector lines: every structure tested for every enemy soldier and vehicle | Draw, `fx` | 2 to 4% | 0.08 ms |
-| The two modern HUD icon checks of each draw (`Hud_Icon` in `Draw_Build_Area` and `Draw_Command_Bar`), each a file lookup through every MIX file | Draw | 1.5 to 2.5% | 0.08 ms |
-| The GPU recorder's atlas look-up of each shape (`Atlas_Image`) | Draw, `objects` | 3 to 4% | 0.15 ms |
-| Health bars, pips and selection marks (`Draw_Post_Render`) | Draw, `objects` | 2.5 to 3% | 0.12 ms |
-
-The present's own time goes mostly to bgfx (draw submission and state hashing) and to the GPU map pass's stores, which this work left alone.
-
-Three changes leave every picture and the game state as they were:
+At the 3840x2160 view the profiler found these costs outside the voxels and the GPU map pass. In logic, as shares of `frame.logic`: the ring scans of the target search (`Scan_Threats_Ring`, 9%), the removal broadcast (4%), casts in `FootClass::AI` and `Evaluate_Cell` (2.5%), and the walks of `HouseClass::Battery_Affects`, `HouseClass::Is_Being_Drained` and `BuildingClass::Overpowerer_Count` (2%, 1.3% and 1.2%). In the draw, as shares of `draw.total` without the present: message text (5 to 10%), the true-colour sheet look-up of each shape (3%), the psychic detector lines (2 to 4%), the two modern HUD icon checks of each draw (1.5 to 2.5%), the GPU recorder's atlas look-up of each shape (3 to 4%) and health bars, pips and selection marks (2.5 to 3%). The present's own time goes mostly to bgfx (draw submission and state hashing) and to the GPU map pass's stores. The logic costs are in [Game logic on large missions](#game-logic-on-large-missions-december-2026). Three draw costs were fixed here, and each change leaves every picture and the game state as they were:
 
 - **Sheet records.** Each shape keeps a pointer to its true-colour sheet record, found once, instead of making an upper-case copy of its file name and hashing it on every draw. Records are never removed, so the pointer stays valid; a shape noted again starts without one. `tests/autotest/truecolour-record-cache.txt` reports a PNG-only HUD icon and a plain shape before and after the interface has drawn them.
 - **Psychic detectors.** `Tactical::Draw_Psychic_Lines` lists the player's working detectors once per draw and returns at once when there are none, instead of testing every structure for every enemy soldier and vehicle. `Is_Psychic_Seen` gives the same answer as before. The `psychiclines` autotest step logs how many order lines the last draw showed, and `tests/autotest/psychic-sensor-orders.txt` expects 0 before the orders and 2 after them.
 - **Glyph runs.** `BitFontClass::Draw_Glyph` clips the rows and columns once per glyph and walks each row by runs, skipping empty bytes (`For_Each_Glyph_Run` in `bitfont.h`), instead of testing the clip and the bit of every column. The `bitfontcontract` unit test compares the runs with a column-by-column walk for 400 rows and every clip.
 
-Three alternating runs of the build before and after for each setting, with no other game running, means of the one-second windows from frame 1,400 to 4,000 (ms; the skirmish rows cover their whole benchmark):
+Three alternating runs of the build before and after for each setting, with no other game running: `fx` fell from about 0.08 to 0.01 ms a draw and `ui` from about 0.23 to 0.18 ms in every ETOTAL run, and `draw.total` from 4.40 to 4.17 ms (ETOTAL, 3840x2160 view, `GpuVoxels=no`) and from 5.47 to 5.17 ms (`yes`). The frame rates follow the logic, which none of the changes touch and which varied between runs by up to 0.5 ms.
 
-| Scene, `GpuVoxels` | Frames a second before | after | `draw.total` before | after | `fx` before | after | `ui` before | after | `objects` before | after |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| ETOTAL 3840x2160 view, no | 123 | 128 | 4.40 | 4.17 | 0.077 | 0.009 | 0.227 | 0.181 | 2.15 | 2.07 |
-| ETOTAL 3840x2160 view, yes | 107 | 113 | 5.47 | 5.17 | 0.078 | 0.008 | 0.221 | 0.182 | 1.64 | 1.55 |
-| ETOTAL 2560x1440 view, no | 170 | 164 | 2.23 | 2.18 | 0.077 | 0.010 | 0.230 | 0.190 | 0.89 | 0.90 |
-| ETOTAL 2560x1440 view, yes | 139 | 147 | 3.24 | 3.00 | 0.081 | 0.008 | 0.240 | 0.189 | 0.95 | 0.90 |
-| XMP08T2 battle, no | 1,137 | 1,140 | 0.60 | 0.60 | 0.000 | 0.000 | 0.075 | 0.077 | 0.071 | 0.071 |
-| XMP04T8 battle, no | 837 | 858 | 0.72 | 0.70 | 0.006 | 0.000 | 0.076 | 0.073 | 0.164 | 0.153 |
+Window shots of ETOTAL at frames 400, 900, 1,500, 2,500 and 3,500 and of the psychic sensor test with its order lines on screen differ from the build before only in blocks where two runs of that build differ too (on ETOTAL at the base of one structure, in the psychic test in the radar's opening animation, which follows the clock); the GPU map digests of all 3,500 ETOTAL draws match.
 
-`fx` and `ui` fell by the same amount in every run. The frame rates and `draw.total` follow the logic, which none of the changes touch and which varied between runs by up to 0.5 ms; the 2560x1440 view without `GpuVoxels` happened to have slower logic in the runs after the change.
-
-We compared window shots of ETOTAL at frames 400, 900, 1,500, 2,500 and 3,500 at the 3840x2160 view with `GpuRender` on and off, and of the psychic sensor test with its order lines on screen. The GPU map digests of all 3,500 ETOTAL draws match. Every shot differs from the build before only in blocks where two runs of that build differ too: on ETOTAL at the base of one structure ([The object walk](#the-object-walk-on-a-large-mental-omega-mission)), in the psychic test in the radar's opening animation, which follows the clock.
-
-What is left, in the order of the time it would save:
-
-- Message text costs about 0.15 ms a draw even after the change. Most of it is drawing every glyph again each frame; keeping each message's drawn rows would save most of it.
-- The atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`.
-- `Overpowerer_Count` (about 0.04 ms a frame) still walks every soldier for each structure that is off or short of power. `Battery_Affects` and `Is_Being_Drained` were fixed afterwards ([Game logic on large missions, December 2026](#game-logic-on-large-missions-december-2026)).
-- The two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
+Still open (2026-11-28): message text costs about 0.15 ms a draw, most of it drawing every glyph again each frame, which keeping each message's drawn rows would save; the atlas look-up of each shape (0.15 ms) is the GPU recorder's, in `gpudraw.cpp`; and the two HUD icon checks of each draw (0.08 ms) could compare the icon's file name instead of looking the file up, if a MIX change is shown to always set the icons again.
 
 ## Target scans
 
-`TechnoClass::Passes_Before_Disguise_Roll` ran the weapon selection and `Can_Fire` first for every candidate, 111,000 times a second in the large battle, although most candidates fail a cheap test such as the type mask or the owner. The fire test now runs after every other rejection in that function, and the type mask test runs right after the limbo and strength test. Every test involved only reads (the fire test, the weapon choice, the line of fire, the range and the capture and parasite checks draw no random number and assign nothing), so the targets chosen and the random draws are the same. A shadow build that ran the old order beside the new one on every candidate and compared the result and the random draw count checked 12.6 million candidates of the 7200-frame large battle with no mismatch; it is not kept in the tree. In the large battle `frame.threat` fell from about 0.82 to about 0.08 ms a game frame and weapon selects from 111,000 to about 600 a second.
+`TechnoClass::Passes_Before_Disguise_Roll` ran the weapon selection and `Can_Fire` first for every candidate, 111,000 times a second in the large battle, although most candidates fail a cheap test such as the type mask or the owner. The fire test now runs after every other rejection in that function, and the type mask test runs right after the limbo and strength test. Every test involved only reads (the fire test, the weapon choice, the line of fire, the range and the capture and parasite checks draw no random number and assign nothing), so the targets chosen and the random draws are the same. In the large battle `frame.threat` fell from about 0.82 to about 0.08 ms a game frame and weapon selects from 111,000 to about 600 a second (2026-11-08). A shadow build that ran the old order beside the new one on 12.6 million candidates of the 7200-frame large battle found no mismatch; it is not kept in the tree.
 
-A map-wide scan (a hunt order) visits every object on the ground. In the late-game benchmark (7 computer houses, 1,519 objects) 30,588 such scans visited 29.3 million objects in three minutes. About 68% failed the movement zone test, 16% passed every test and cost about 3,000 cycles each (the fire test about 1,400, the weapon choice twice, the threat score), and the rest failed a cheaper test. The zone test now runs right after the limbo and type tests, so most rejected objects are not read any further. The distance to a candidate is measured only when the scan has a range limit, which a map-wide scan does not. The weapon choice made against a candidate by the rejection tests is handed to `Target_Threat` and not made again, and the bridge test in `Passes_After_Disguise_Roll` reads the two cells only when the two objects differ on a bridge. Every moved test only reads, so the targets chosen and the random draws are the same. A shadow build that ran the old rejection tests beside the new ones checked 44.4 million candidates in the late-game benchmark (30,588 full scans, 4.6 million handed-over weapon choices) and 12.8 million in the large battle (57,516 full scans) with no mismatch; it is not kept in the tree. In the late-game benchmark, mean `frame.threat` fell from about 0.95 to 0.85 ms, the worst frame from 207 to 180 ms, and weapon selects from 163,000 to 136,000 a second (two runs each).
+A map-wide scan (a hunt order) visits every object on the ground. In the late-game benchmark (7 computer houses, 1,519 objects) 30,588 such scans visited 29.3 million objects in three minutes. About 68% failed the movement zone test, 16% passed every test and cost about 3,000 cycles each, and the rest failed a cheaper test. The zone test now runs right after the limbo and type tests, so most rejected objects are not read any further. The distance to a candidate is measured only when the scan has a range limit, which a map-wide scan does not. The weapon choice made against a candidate by the rejection tests is handed to `Target_Threat` and not made again, and the bridge test in `Passes_After_Disguise_Roll` reads the two cells only when the two objects differ on a bridge. Every moved test only reads, so the targets chosen and the random draws are the same (a shadow build compared 44.4 million candidates in the late-game benchmark and 12.8 million in the large battle with no mismatch; it is not kept in the tree). In the late-game benchmark, mean `frame.threat` fell from about 0.95 to 0.85 ms, the worst frame from 207 to 180 ms, and weapon selects from 163,000 to 136,000 a second (two runs each).
 
 ## Game logic on a large Mental Omega mission
 
-On the Mental Omega Epsilon mission ETOTAL, played without input to frame 6,000 at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and the Perf lines on, a game frame's logic took 5.0 to 5.7 ms on average. About 2,800 objects run their AI each frame. Where it went, from the Perf lines and a sampling profiler that recorded the function and its caller about once a millisecond while logic ran:
-
-| Phase | ms a frame | Share of logic | What spends it |
-|---|---:|---:|---|
-| `threat` | 1.6 to 1.9 | 32% | 31 target scans a frame walk about 21,000 ring cells; the walk itself is 1.4 to 1.7 ms of it |
-| `building` | 1.7 to 1.9 | 33% | Base defences' target scans, and the count of soldiers overpowering a structure: about 12% of all logic, a pass over every unit, soldier and aircraft for each overpowerable structure each frame |
-| `infantry`, `unit` | 1.1, 1.0 | 23%, 20% | Spread over movement, vision and weapon choice; no single function above 2% |
-| `detach` | 0.8 | 16% | 39 removals a frame, mostly particles and bullets, each a walk over about 3,000 holders |
-| `other` | 0.8 | 15% | Particle systems, bullets and animations |
+On the Mental Omega Epsilon mission ETOTAL, played without input to frame 6,000 at 1280x720 with `GpuRender=yes`, `GpuVoxels=no`, the frame limit off and the Perf lines on, a game frame's logic took 5.0 to 5.7 ms on average, with about 2,800 objects running their AI each frame (first pass, 2026-11-14). `threat` took 32% of it (31 target scans a frame walked about 21,000 ring cells), `building` 33% (base defences' target scans, and the count of soldiers overpowering a structure, about 12% of all logic), `infantry` and `unit` 23% and 20% with no single function above 2%, `detach` 16% (39 removals a frame, mostly particles and bullets, each a walk over about 3,000 holders) and `other` (particle systems, bullets and animations) 15%.
 
 Frames whose logic took over 30 ms were mostly not slow work. A per-frame check of the thread's processor time against the clock showed the game thread not running for most of such a frame while other programs used the machine. The frames that did that much work were one-offs: the mission start (reshrouding and revealing the map, 21 and 26 ms, and removing 4,975 overlay objects, 23 ms), a trigger that gives a group of units to another house (11 ms, and 535 target scans in that frame, 17 ms), and a time-freezing super weapon at about frame 1,010 whose blast reached several hundred objects (38 to 52 ms).
 
@@ -1207,18 +895,9 @@ Four changes leave the game state the same:
 - **Removal broadcast.** The kind of each holder is kept beside `ObjectPtrTracker` ([Object removal broadcast](#object-removal-broadcast)). While recording, the visit count used to take a second walk over every holder, which the `detach` phase and the overlay's logic time included; the walk now counts its own visits.
 - **Slow frame counts.** The `logic over 20 ms`, `logic over 33 ms` and `logic over 50 ms` counters ([Perf lines](#perf-lines)).
 
-Each change was compared with the build before it on ETOTAL and EMIGDAL to frame 6,000 (a `hash` every 30 frames, 200 lines each) and on the `camera-determinism-still.txt` skirmish (35 lines): every line was the same. During development the ring scan ran the old walk beside the new one, with the random-number state put back between them: 186,000 scans gave the same target, value and result. `OPENYR_DETACH_CHECK=1` over ETOTAL checked 230 million skipped visits with no difference, and a check of every cached holder kind against the holder found no difference.
+Each change gave the same `hash` lines (every 30 frames) as the build before it on ETOTAL and EMIGDAL to frame 6,000 and on the `camera-determinism-still.txt` skirmish. During development the ring scan ran the old walk beside the new one, with the random-number state put back between them: 186,000 scans gave the same target, value and result. `OPENYR_DETACH_CHECK=1` over ETOTAL checked 230 million skipped visits with no difference.
 
-Two batches of three alternating pairs of ETOTAL runs, before and after, with two to four other games running on the machine. The table gives the means of the second batch (ms; a frame count is per run of about 5,400 frames):
-
-| | Logic average | p95 | Worst | Frames over 20 ms | over 33 ms | over 50 ms |
-|---|---:|---:|---:|---:|---:|---:|
-| Before | 5.7 | 10.8 | 48 | 4.3 | 1.7 | 0.3 |
-| After | 4.0 | 8.4 | 53 | 3.0 | 1.7 | 0.7 |
-
-In the first batch the averages were 5.5 and 4.1 ms; one of its pairs had other load in both runs and gave 108 and 69 frames over 20 ms. The worst frames are the one-off frames above and frames where the game thread did not run, so they did not change. `threat` fell from 1.95 to 1.34 ms, `building` from 1.89 to 1.09 ms and `detach` from 0.85 to 0.37 ms.
-
-What was left: the ring walk itself (about 1 ms), `HouseClass::Battery_Affects` (2% of logic), `HouseClass::Is_Being_Drained` (1%), the `Map` cell lookup and `In_Radar` (4%), the cross-cast to `IPiggyback` in `FootClass::AI` (1%), and the clock reads of the per-object and per-candidate scopes while recording (about 9% of logic). The next section says which of these are done: the two house walks, the cast, `In_Radar` and the clock reads are, the ring walk is the rest.
+Over two batches of three alternating pairs of ETOTAL runs (two to four other games running), the logic average fell from 5.7 to 4.0 ms (p95 10.8 to 8.4 ms): `threat` from 1.95 to 1.34 ms, `building` from 1.89 to 1.09 ms and `detach` from 0.85 to 0.37 ms. The worst frames (48 and 53 ms) are the one-off frames above and frames where the game thread did not run, so they did not change.
 
 ## Game logic on large missions, December 2026
 
@@ -1233,13 +912,13 @@ Each change leaves the game state the same:
 - **Piggyback lookup.** `Piggyback_Of` calls the locomotor's `IPiggyback::As_Piggyback` (`ipiggy.h`) instead of a `dynamic_cast` across the class hierarchy, which every unit and soldier made each frame.
 - **Timing.** `LogicClass::AI` reads the clock once per object instead of twice: an object's time runs from the end of the object before it. With recording on, the clock reads were about 10% of the recorded logic time; this removes about a quarter of them.
 
-How it was checked. The `hash` lines (one every 30 frames) of the branch and of dev were compared on ETOTAL and EMIGDAL to frame 6,000 (202 lines each), on Gedo coop_awither and DYZ to frame 8,000 (268 lines each), on the late-game benchmark (361 lines), the large battle (241 lines) and the `camera-determinism-still.txt` skirmish (36 lines): every line was the same. `OPENYR_OCCUPANCY_CHECK=1` reads every cell a scan skips and logs `CELL OCCUPANCY CHECK DIFFERENCE` for one that is missing or occupied; `OPENYR_DETACH_CHECK=1` is described in [Object removal broadcast](#object-removal-broadcast). Both switches were on for ETOTAL (110 million skipped cells, 280 million skipped visits), EMIGDAL (215 million and 1,065 million), and coop_awither and DYZ to frame 1,500, with no difference logged. `tests/autotest/removal-and-scan-skips.txt` is a small battle to run with both switches.
+How it was checked. The `hash` lines (one every 30 frames) of the builds before and after were the same on ETOTAL and EMIGDAL to frame 6,000, on Gedo coop_awither and DYZ to frame 8,000, on the late-game benchmark, the large battle and the `camera-determinism-still.txt` skirmish. `OPENYR_OCCUPANCY_CHECK=1` reads every cell a scan skips and logs `CELL OCCUPANCY CHECK DIFFERENCE` for one that is missing or occupied; `OPENYR_DETACH_CHECK=1` is described in [Object removal broadcast](#object-removal-broadcast). Both switches were on for ETOTAL (110 million skipped cells, 280 million skipped visits), EMIGDAL (215 million and 1,065 million), and coop_awither and DYZ to frame 1,500, with no difference logged. `tests/autotest/removal-and-scan-skips.txt` is a small battle to run with both switches.
 
-Two dev runs of one scene do not always give the same hashes, which limits what a comparison can show there. Gedo coop_paradoxPVP differs between two dev runs from frame 330 every time, so it was used for timing only. One of three dev runs of EMIGDAL differed from the other two from frame 810; the three runs of the branch matched the other two.
+Two runs of the build before of one scene do not always give the same hashes, which limits what a comparison can show there. Gedo coop_paradoxPVP differs between two such runs from frame 330 every time, so it was used for timing only. One of three runs of the build before of EMIGDAL differed from the other two from frame 810; the three runs after matched the other two.
 
-Logic time, ms a game frame, dev and the branch run in turn with no other game running:
+Logic time in ms a game frame, the build before the changes and the build after run in turn with no other game running (2026-12-04):
 
-| Scene | Frames | Runs each | dev | Branch | Change | What fell most |
+| Scene | Frames | Runs each | Before | After | Change | What fell most |
 |---|---:|---:|---:|---:|---:|---|
 | ETOTAL | 6,000 | 3 | 3.10 | 2.48 | -20% | `building` 0.86 to 0.63, `ring` 0.73 to 0.54, `detach` 0.33 to 0.18 |
 | EMIGDAL | 6,000 | 2 of 3 | 3.94 | 2.88 | -27% | `building` 1.59 to 1.01, `ring` 1.01 to 0.64, `detach` 0.61 to 0.29 |
@@ -1249,24 +928,11 @@ Logic time, ms a game frame, dev and the branch run in turn with no other game r
 | Late-game benchmark | 10,800 | 1 | 4.83 | 4.52 | -6% | `detach` 0.13 to 0.07; `pathfind` is 2.2 of it and did not change |
 | Large battle | 7,200 | 1 | 0.25 | 0.24 | | |
 
-On ETOTAL the median of the per-second p95 values fell from 4.4 to 3.6 ms. Its worst frame (51 to 58 ms) and its frames over 20 ms (7 a run) are the one-off frames listed in the section above and did not change. The first EMIGDAL pair is left out: other load during its dev run gave 6.06 ms against 3.21 ms.
+On ETOTAL the median of the per-second p95 values fell from 4.4 to 3.6 ms. Its worst frame (51 to 58 ms) and its frames over 20 ms (7 a run) are the one-off frames listed in the section above and did not change. The first EMIGDAL pair is left out: other load during its run before gave 6.06 ms against 3.21 ms.
 
-Where structures spend their time, measured on the branch with temporary counters (frames 1 to 6,000):
+Structures spend their time as follows, measured after the changes with temporary counters (frames 1 to 6,000). Target scans are about a third of `building` (31% on ETOTAL, 32% on DYZ); before the changes the ring walk was larger, so their share was higher. The rest is work every structure does each frame, so the number of structures matters as much as the range of the defences. On ETOTAL armed structures (209 a frame) take 57% of `building` at 1.83 microseconds each, factories (39) 8%, power plants (77) 6% and the rest (297) 29%; on DYZ armed structures (821) take 53% at 1.25 microseconds each and factories (81) 13% at 3.06. The ring walk that is left, without the evaluation of the candidates it finds, is 0.12 ms a frame on ETOTAL and 0.40 ms on DYZ.
 
-| Scene | Kind of structure | A frame | Share of `building` | Microseconds per structure | Of that: target scan |
-|---|---|---:|---:|---:|---:|
-| ETOTAL | Armed | 209 | 57% | 1.83 | 55% |
-| | Factories | 39 | 8% | 1.39 | 0 |
-| | Power | 77 | 6% | 0.52 | 0 |
-| | Other | 297 | 29% | 0.65 | 0 |
-| Gedo DYZ | Armed | 821 | 53% | 1.25 | 61% |
-| | Factories | 81 | 13% | 3.06 | 0 |
-| | Power | 95 | 2% | 0.49 | 0 |
-| | Other | 1,441 | 32% | 0.43 | 0 |
-
-Target scans are about a third of `building` on the branch (31% on ETOTAL, 32% on DYZ); in dev the ring walk was larger, so their share was higher. The rest is work every structure does each frame, so the number of structures matters as much as the range of the defences. The ring walk that is left, without the evaluation of the candidates it finds, is 0.12 ms a frame on ETOTAL and 0.40 ms on DYZ.
-
-What is left, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: the removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames, each a walk over about 8,000 holders), path searches (2.3 ms a frame), and the sorted insert into the map layers for each new animation (2.5%).
+Still open on 2026-12-04, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: the removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames, each a walk over about 8,000 holders), path searches (2.3 ms a frame), and the sorted insert into the map layers for each new animation (2.5%).
 
 ## Build variants
 
