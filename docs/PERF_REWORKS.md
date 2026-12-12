@@ -163,13 +163,7 @@ holders whose `Detach` changed anything with the holders the lists name. Log the
 save. Run it on `coop_paradoxPVP`, Unthinkable, Babel and the regress suite. Nothing uses the lists yet, so the game
 state cannot change.
 
-**First step, 2026-12-06.** The lists exist under the check switch and cover full removals as well as cloak
-broadcasts: each object lists the units, soldiers, aircraft, buildings, bullets and animations that point at it
-through any member a `Detach` clears, not only targets and destinations
-([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). On `coop_paradoxPVP` to frame 8,000 the walk made 293 million
-visits to those kinds for 61,130 cloak broadcasts and 117 million for 49,187 removals; the lists name 13,316 and
-7,984 holders. No holder that a visit changed was missing from a list there, on the ETOTAL intro, in a Mental Omega
-skirmish or in the regress scripts played under the check. Nothing reads the lists in play.
+**First step, 2026-12-06.** The lists exist under the check switch and cover full removals as well as cloak broadcasts: each object lists the units, soldiers, aircraft, buildings, bullets and animations that point at it through any member a `Detach` clears, not only targets and destinations. The visit counts and check results are in [PERFORMANCE.md](PERFORMANCE.md#referrer-lists). Nothing read the lists in play.
 
 What the second step still needs:
 
@@ -182,13 +176,7 @@ What the second step still needs:
 - The cost of keeping the lists with the check off is not measured: the lists are kept only under the check, in two
   hash tables. A list kept in the object, or indexed by heap ID, is the likely form for play.
 
-**Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the
-object itself in tracker order, and the lists are always kept ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)).
-`detach` fell from 2.2 ms a frame to 0.23 ms on `coop_paradoxPVP` (4.0 to 0.29 ms with other games running) and
-from 0.16 to 0.02 ms on the ETOTAL intro, with the same state hashes; keeping the lists costs at most 0.05 and 0.023 ms a
-frame there. `OPENYR_REFERRER_WALK=1` brings the walk back. Still open from the list above: the `Detach` that
-changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its
-time on, and particle systems, waves, alpha shapes and factories could be listed too.
+**Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the object itself in tracker order, and the lists are always kept; `OPENYR_REFERRER_WALK=1` brings the walk back. `detach` fell to about a tenth of its time on `coop_paradoxPVP` and to about an eighth on the ETOTAL intro, with the same state hashes ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists) has the figures and the cost of keeping the lists). Still open from the list above: the `Detach` that changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its time on, and particle systems, waves, alpha shapes and factories could be listed too.
 
 **Expected gain.** Removal broadcast: most of `detach`, so up to 17% of logic on `coop_paradoxPVP` and 8% on the
 Mental Omega missions; the basis is the phase times above and the 2026-12-04 result that narrowing the broadcast for
