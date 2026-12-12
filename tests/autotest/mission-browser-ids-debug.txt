@@ -1,0 +1,17 @@
+; The map file name under a mission's title is a raw identifier, so the mission browser shows it only in debug mode (DebugMode=yes in
+; [Options]). This script runs with debug mode on and shows the name, such as ALL02UMD.MAP. `AUTOTEST shown mapname` is 1 only in debug mode; "Press Play to start this mission." is gone in both.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent66 -Script src-agent66/tests/autotest/mission-browser-ids-debug.txt -Menus -MenuStyle Modern -Mods "E:\Claude ra2 decomp\src-agent66\tests\autotest\mission-groups-mod" -Settings "[Options]`nMenuTheme=Soviet`nDebugMode=yes" -Width 1920 -Height 1080 -Seconds 100 -Filter "AUTOTEST text|AUTOTEST shown|AUTOTEST ui problems|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui shot mission-browser-ids-debug
+ui problems
+ui shown mapname
+ui text #mapname
+ui shown notice
+ui text #summary
+ui quit

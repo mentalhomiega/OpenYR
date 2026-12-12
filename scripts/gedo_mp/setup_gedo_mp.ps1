@@ -122,6 +122,12 @@ if ($Mods -ne 'GedoEdition') {
 	Put-Maps (Join-Path $source 'MapsMO') $dest
 	$lobbyFiles = Put-Lobby $source $dest
 	Write-Manifest 'MentalOmega' $dest $source
+	# Our grouping of the missions by faction and act; the client's own list does not carry the epilogue maps.
+	$groups = Join-Path $manifests 'MentalOmega.missiongroups.ini'
+	if (Test-Path -LiteralPath $groups -PathType Leaf) {
+		New-Item -ItemType Directory -Force -Path (Join-Path $dest 'INI') | Out-Null
+		Copy-Item -LiteralPath $groups -Destination (Join-Path $dest 'INI\MissionGroups.ini') -Force
+	}
 	"Mental Omega: $dest ($lobbyFiles lobby files)"
 }
 

@@ -160,15 +160,28 @@ body.missionbrowser #content
 {
 	margin-top: 16dp;
 	height: 268dp;
-	padding: 10dp 12dp;
+	padding: 12dp 20dp;
 	overflow-y: auto;
 }
 
+/* The briefing is body text: 14 dp on a 21 dp line, with a paragraph's single line breaks kept (an objective list stays a
+   list) and a gap between paragraphs. */
 #briefing-text
 {
-	white-space: pre-wrap;
-	line-height: 19dp;
-	font-size: var(--font-head);
+	white-space: pre-line;
+	line-height: 21dp;
+	font-size: var(--font-body);
+}
+
+#briefing-text .para
+{
+	display: block;
+	margin-bottom: var(--gap-3);
+}
+
+#briefing-text .para:last-child
+{
+	margin-bottom: 0;
 }
 
 #buttons

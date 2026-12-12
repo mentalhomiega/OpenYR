@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <initializer_list>
 #include <system_error>
 
 static char const * const ModsFolder = "Mods";
@@ -144,12 +145,13 @@ static std::string Overlay_Path(INIClass const & ini, std::string const & folder
 
 
 /// <summary>
-/// The mission list file of a mod: the path [Missions] List= gives, nothing for List=no, or else the client's own file
-/// name, INI\BattleClient.ini (Mental Omega) or INI\Battle.ini, when the folder holds one.
+/// A mission file of a mod: the path [Missions] gives under key, nothing for no, or else the first of the default file names
+/// the folder holds. The mission list defaults to the client's own file name, INI\BattleClient.ini (Mental Omega) or
+/// INI\Battle.ini, and the grouping to INI\MissionGroups.ini.
 /// </summary>
-static std::string Mission_List_Path(INIClass const & ini, std::string const & folder)
+static std::string Mission_File_Path(INIClass const & ini, std::string const & folder, char const * key, std::initializer_list<char const *> defaults)
 {
-	std::string const named = Trimmed(ini.Get_String("Missions", "List"), TRIM_SPACE_TAB);
+	std::string const named = Trimmed(ini.Get_String("Missions", key), TRIM_SPACE_TAB);
 	if (Equals_No_Case(named, "no") || Equals_No_Case(named, "off") || Equals_No_Case(named, "false")) {
 		return(std::string());
 	}
@@ -157,7 +159,7 @@ static std::string Mission_List_Path(INIClass const & ini, std::string const & f
 		return(folder + named);
 	}
 
-	for (char const * file : {"INI/BattleClient.ini", "INI/Battle.ini"}) {
+	for (char const * file : defaults) {
 		std::error_code error;
 		if (std::filesystem::is_regular_file(std::filesystem::path(folder + file), error)) {
 			return(folder + file);
@@ -198,7 +200,9 @@ static void Read_Manifest(ModClass & mod)
 	mod.LobbyHideUnplayableModes = Equals_No_Case(ini.Get_String("Lobby", "UnplayableModes"), "hide");
 	mod.LobbyCoopEnemiesAllied = ini.Get_Bool("Lobby", "CoopEnemiesAllied", true);
 	mod.LobbyTidyMapNames = ini.Get_Bool("Lobby", "TidyMapNames", true);
-	mod.MissionListFile = Mission_List_Path(ini, mod.Folder);
+	mod.MissionListFile = Mission_File_Path(ini, mod.Folder, "List", {"INI/BattleClient.ini", "INI/Battle.ini"});
+	mod.MissionListJoinWraps = ini.Get_Bool("Missions", "JoinWrappedLines", true);
+	mod.MissionGroupsFile = Mission_File_Path(ini, mod.Folder, "Groups", {"INI/MissionGroups.ini"});
 }
 
 
@@ -479,6 +483,59 @@ std::string Active_Mission_List_File(void)
 		}
 	}
 	return(file);
+}
+
+
+/// <summary>
+/// Whether the mod that gave the mission list wants its wrapped description lines joined.
+/// </summary>
+bool Active_Mission_List_Joins_Wraps(void)
+{
+	bool joins = true;
+	for (ModClass const & mod : Mods) {
+		if (!mod.MissionListFile.empty()) {
+			joins = mod.MissionListJoinWraps;
+		}
+	}
+	return(joins);
+}
+
+
+/// <summary>
+/// The grouping file of the last active mod that has one.
+/// </summary>
+std::string Active_Mission_Groups_File(void)
+{
+	std::string file;
+	for (ModClass const & mod : Mods) {
+		if (!mod.MissionGroupsFile.empty()) {
+			file = mod.MissionGroupsFile;
+		}
+	}
+	return(file);
+}
+
+
+std::vector<MissionEpilogueType> Active_Mission_Epilogues(void)
+{
+	std::string const file = Active_Mission_Groups_File();
+	return(file.empty() ? std::vector<MissionEpilogueType>() : Mission_Groups_Load(file).Epilogues);
+}
+
+
+bool Mission_Is_Epilogue(char const * scenario)
+{
+	// The file is read once for each path, since the campaign lists ask about every campaign.
+	static std::string cached_file;
+	static std::vector<MissionEpilogueType> cached;
+	std::string const file = Active_Mission_Groups_File();
+	if (file != cached_file) {
+		cached = file.empty() ? std::vector<MissionEpilogueType>() : Mission_Groups_Load(file).Epilogues;
+		cached_file = file;
+	}
+	return(scenario != nullptr && std::any_of(cached.begin(), cached.end(), [scenario](MissionEpilogueType const & epilogue) {
+		return(Equals_No_Case(epilogue.Scenario, scenario));
+	}));
 }
 
 

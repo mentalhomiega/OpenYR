@@ -166,7 +166,44 @@ List=INI\BattleClient.ini
 
 The browser reads the list's `[Battles]` section in order, as the client does. A value that names a section without `Scenario=` is a group heading, and its `Description=` is the group's title, with the dashes around it dropped; a heading with a blank description only spaces the client's list and is not shown. Any other section is a mission. Its `Scenario=` names the map of a campaign the game offers, `Description=` is its name in the list, `LongDescription=` is its briefing text with each `@` a line break, and `Enabled=no` shows it greyed out so it cannot start. A value that names no section is passed over, and so is a mission whose map is no campaign of the game.
 
-The listed missions come first, in the list's groups and order. Missions the list does not name keep their usual groups after them, except a campaign whose map sets `EndOfGame=yes`, which goes in an Endings group. A campaign with no `Description=` in its battle file is named by its map's `Name=` under `[Basic]`. When several mods have a list, the last one is used. A game in which no mod has a list keeps the browser's own groups. The game logs the file it read and the missions it could not place on a `Mission browser:` line.
+The listed missions come first, in the list's groups and order. Missions the list does not name keep their usual groups after them. A campaign with no `Description=` in its battle file is named by its map's `Name=` under `[Basic]`. When several mods have a list, the last one is used. A game in which no mod has a list keeps the browser's own groups. The game logs the file it read and the missions it could not place on a `Mission browser:` line.
+
+A long description is one text with paragraphs. The client's `@` is a line break; a run of them makes one blank line, which the browser shows as a gap between paragraphs. The client's file was also wrapped by hand, so an `@` inside a sentence (the next word starts in lower case) is read as a space. A mod whose descriptions use `@` that way for real breaks turns the joining off with `JoinWrappedLines=no` in `[Missions]`. A client file in the Windows code page (a curly apostrophe is the byte 0x92) is read as such, so every character from 0x80 to 0x9F shows as itself.
+
+### Grouping the missions
+
+A mod can group its missions itself, in a small file of its own, when it has no client list or the list does not cover them. The file is `INI\MissionGroups.ini` in the mod's folder, or the one `[Missions]` names.
+
+```ini title="mod.ini"
+[Missions]
+Groups=INI\MissionGroups.ini
+```
+
+```ini title="INI\MissionGroups.ini"
+[Groups]
+1=Allied — Act 1
+2=Allied — Act 2
+
+[Missions]
+AREDDAWN.MAP=1
+ASIREN.MAP=2
+
+[Epilogues]
+ALLEND.MAP=| Allied Epilogue
+FINALE.MAP=END.BIK | The End
+```
+
+| Key | Meaning |
+| --- | --- |
+| `Groups` (in `mod.ini`) | The grouping file, relative to the mod's folder. `no` turns it off for this mod. Without the key the game uses `INI\MissionGroups.ini` when the folder has one. |
+| `JoinWrappedLines` (in `mod.ini`) | Whether the long descriptions of the mission list join a wrapped line, as above. On by default. |
+| `[Groups]` | The group headings, numbered. The numbers are only names for `[Missions]`; the headings show in the order of their keys. |
+| `[Missions]` | A map file, then the number of its heading. The missions of a heading keep the order of the keys. A map that no campaign starts, or a number no heading has, is passed over. |
+| `[Epilogues]` | A map file that is an epilogue, not a mission, then the movie that shows it and, after a `\|`, the name the Movies list gives it. No campaign list offers the map as a mission. The Movies list shows it in an Epilogues section: with a movie, picking it plays that video (when the game finds the file); with nothing before the `\|`, picking it plays the map as a cinematic, which the player only watches. Both the movie and the title are optional. |
+
+A cinematic loads like a mission, without the briefing, and runs with no sidebar, radar or command bar and no input: nothing can be selected or ordered. Esc or a click ends it, as does the map's own win or lose action, and the game returns to Movies & Credits. It shows no win, lose or score screen and writes no campaign progress, autosave or replay. Epilogue maps with no `\|` title are named by their file name.
+
+The headings of the client's mission list come first, then the grouping's headings, then the missions that neither names in their usual groups. The mission list wins over the grouping for a mission both name. Stock Yuri's Revenge and Red Alert 2 have no such file, so their groups do not change. Mental Omega's file groups the missions by faction and act from the `SideName=` and `Act=` keys of its client list; `scripts/make_mission_groups.py` writes it.
 
 
 ## Game modes and game options

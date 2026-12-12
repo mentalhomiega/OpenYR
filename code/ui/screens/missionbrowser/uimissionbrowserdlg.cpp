@@ -198,6 +198,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 		state.Difficulties.push_back(option);
 	}
 	state.Difficulty = Options.Difficulty;
+	state.ShowIds = Options.DebugMode;
 
 	for (int index = 0; index < Campaigns.Count(); index++) {
 		CampaignClass * campaign = Campaigns[index];
@@ -217,7 +218,9 @@ UIMissionBrowserState Mission_Browser_State(void)
 
 		if (!CCFileClass(mission.Map.c_str()).Is_Available()) {
 			mission.Playable = false;
-			mission.Reason = "This mission cannot start: its map " + mission.Map + " is not in the game files.";
+			// The file name is a raw identifier, so only debug mode names it.
+			mission.Reason = Options.DebugMode ? "This mission cannot start: its map " + mission.Map + " is not in the game files."
+				: std::string("This mission cannot start: its map is not in the game files.");
 		}
 
 		int existing = -1;
@@ -236,7 +239,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 	// A mod's mission list, in the CnCNet client's format, gives the groups, order, names and descriptions.
 	std::string const list_file = Active_Mission_List_File();
 	if (!list_file.empty()) {
-		MissionListType const list = Mission_List_Load(list_file);
+		MissionListType const list = Mission_List_Load(list_file, Active_Mission_List_Joins_Wraps());
 		int const placed = UI_Mission_Browser_Apply_List(state, list);
 		DebugString("Mission browser: %s lists %d missions, %d of them placed among %d.\n", list_file.c_str(), (int)list.Missions.size(),
 			placed, (int)state.Missions.size());
@@ -252,6 +255,15 @@ UIMissionBrowserState Mission_Browser_State(void)
 				DebugString("Mission browser: %s (%s) is not in the list.\n", mission.Key.c_str(), mission.Map.c_str());
 			}
 		}
+	}
+
+	// A mod's own grouping puts the missions the list does not place under headings, and names the epilogues, which are movies.
+	std::string const groups_file = Active_Mission_Groups_File();
+	if (!groups_file.empty()) {
+		MissionGroupsType const groups = Mission_Groups_Load(groups_file);
+		int const placed = UI_Mission_Browser_Apply_Groups(state, groups);
+		DebugString("Mission browser: %s groups %d missions under %d headings and names %d epilogues.\n", groups_file.c_str(), placed,
+			(int)groups.Groups.Headings.size(), (int)groups.Epilogues.size());
 	}
 
 	// The mission chosen last time is selected again; otherwise the first mission that can start is.

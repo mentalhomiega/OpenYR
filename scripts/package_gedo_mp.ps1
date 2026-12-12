@@ -47,7 +47,7 @@ Copy-Item (Join-Path $bin 'ui') $stage -Recurse
 Copy-Item (Join-Path $source 'LICENSE.md') $stage
 Copy-Item (Join-Path $source 'thirdparty\licenses\*') (Join-Path $stage 'licenses')
 
-Copy-Item (Join-Path $files 'MentalOmega.mod.ini'), (Join-Path $files 'GedoEdition.mod.ini') (Join-Path $stage 'setup')
+Copy-Item (Join-Path $files 'MentalOmega.mod.ini'), (Join-Path $files 'MentalOmega.missiongroups.ini'), (Join-Path $files 'GedoEdition.mod.ini') (Join-Path $stage 'setup')
 Copy-Item (Join-Path $files 'setup_gedo_mp.ps1') $stage
 
 $commit = (& git -C $source rev-parse --short HEAD).Trim()

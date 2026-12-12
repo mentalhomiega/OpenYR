@@ -41,6 +41,8 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			Model.DirtyVariable("subtitle");
 			Model.DirtyVariable("mapname");
 			Model.DirtyVariable("briefing");
+			Model.DirtyVariable("paragraphs");
+			Model.DirtyVariable("showids");
 			Model.DirtyVariable("notice");
 			Model.DirtyVariable("playable");
 			Model.DirtyVariable("haspreview");
@@ -68,6 +70,7 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			UIMissionBrowserState & state = Data.State;
 			return(model.RegisterArray<std::vector<UIBrowserRow>>()
 				&& model.RegisterArray<std::vector<UIChoice>>()
+				&& model.RegisterArray<std::vector<std::string>>()
 				&& model.Bind("rows", &Shown_Rows)
 				&& model.Bind("difficulties", &state.Difficulties)
 				&& model.Bind("difficulty", &state.Difficulty)
@@ -75,6 +78,8 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 				&& model.Bind("subtitle", &state.Subtitle)
 				&& model.Bind("mapname", &state.MapName)
 				&& model.Bind("briefing", &state.Briefing)
+				&& model.Bind("paragraphs", &state.Paragraphs)
+				&& model.Bind("showids", &state.ShowIds)
 				&& model.Bind("notice", &state.Notice)
 				&& model.Bind("playable", &state.Playable)
 				&& model.Bind("haspreview", &state.HasPreview));
