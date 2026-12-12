@@ -230,12 +230,12 @@ bool Parse_File_List(std::string const & json, FileListType & list, std::wstring
 			return Fail(error, L"The file list gives no SHA-256 digest for " + entry.Path + L".");
 		}
 
-		has_game = has_game || Same_Name(entry.Path, L"Game.exe");
+		has_game = has_game || Same_Name(entry.Path, setup::GameExeName);
 		list.Files.push_back(std::move(entry));
 	}
 
 	if (!has_game) {
-		return Fail(error, L"The file list has no Game.exe.");
+		return Fail(error, L"The file list has no OpenYRGame.exe.");
 	}
 	return true;
 }
@@ -367,7 +367,10 @@ bool Apply_Patch(std::wstring const & folder, FileListType const & target, Patch
 		ok = Swap_File(folder, stage, plan.Changed[index].Path, true, steps, error);
 	}
 	for (std::size_t index = 0; ok && index < plan.Removed.size(); index++) {
-		ok = Swap_File(folder, stage, plan.Removed[index], false, steps, error);
+		// The Game.exe of a build before the rename goes last and may stay: a file that cannot be removed is no reason to undo the update.
+		if (!Same_Name(plan.Removed[index], setup::LegacyGameExeName)) {
+			ok = Swap_File(folder, stage, plan.Removed[index], false, steps, error);
+		}
 	}
 	ok = ok && Swap_File(folder, stage, setup::RecordName, true, steps, error);
 
@@ -388,6 +391,9 @@ bool Apply_Patch(std::wstring const & folder, FileListType const & target, Patch
 
 	setup::Remove_Tree(stage, stage_error);
 	for (std::wstring const & name : plan.Removed) {
+		if (Same_Name(name, setup::LegacyGameExeName)) {
+			setup::Delete_File_Forced(Join(folder, name));
+		}
 		Remove_Empty_Parents(folder, name);
 	}
 	return true;

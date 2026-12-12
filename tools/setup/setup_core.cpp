@@ -24,7 +24,7 @@
 namespace setup {
 namespace {
 
-wchar_t const * const GameName = L"Game.exe";
+wchar_t const * const GameName = GameExeName;
 wchar_t const * const LauncherName = L"OpenYR.exe";
 wchar_t const * const ShortcutName = L"OpenYR.lnk";
 wchar_t const * const UninstallShortcutName = L"Uninstall OpenYR.lnk";
@@ -50,7 +50,7 @@ enum class KindType
 KindType Classify(std::wstring const & name)
 {
 	static wchar_t const * const Programs[] = {
-		L"Game.exe",
+		GameExeName,
 		L"OpenYR.exe",
 		L"content.ini",
 		L"Language.dll",
@@ -209,12 +209,12 @@ bool Shortcut_Starts(std::wstring const & link, std::wstring const & target)
 
 
 /*
- * True when the shortcut starts this install's launcher or Game.exe. A shortcut the player made under
- * the same name does not count. Shortcuts from earlier builds start Game.exe.
+ * True when the shortcut starts this install's launcher or game. A shortcut the player made under
+ * the same name does not count. Shortcuts from earlier builds start Game.exe, which is OpenYRGame.exe now.
  */
 bool Own_Shortcut(std::wstring const & link, std::wstring const & folder)
 {
-	return(Shortcut_Starts(link, Join(folder, LauncherName)) || Shortcut_Starts(link, Join(folder, GameName)));
+	return(Shortcut_Starts(link, Join(folder, LauncherName)) || Shortcut_Starts(link, Join(folder, GameName)) || Shortcut_Starts(link, Join(folder, LegacyGameExeName)));
 }
 
 
@@ -538,7 +538,7 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 	}
 
 	if (!has_game) {
-		error = L"This setup's package has no Game.exe. Download the setup again.";
+		error = L"This setup's package has no OpenYRGame.exe. Download the setup again.";
 		return(false);
 	}
 
@@ -594,7 +594,7 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 
 		if (!Write_File_Replacing(path, file->Data.data(), file->Data.size(), error)) {
 			if (_wcsicmp(file->Name.c_str(), GameName) == 0) {
-				error = L"Could not update Game.exe. Close OpenYR if it is running, then run this setup again.";
+				error = L"Could not update OpenYRGame.exe. Close OpenYR if it is running, then run this setup again.";
 			}
 			return(false);
 		}
@@ -668,7 +668,7 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 		return(false);
 	}
 
-	// Shortcuts start the launcher, which checks for updates first. A package without one starts Game.exe.
+	// Shortcuts start the launcher, which checks for updates first. A package without one starts OpenYRGame.exe.
 	// A shortcut or entry that cannot be made is reported, not fatal.
 	std::wstring const game = Join(folder, GameName);
 	std::wstring const start = Is_File(Join(folder, LauncherName)) ? Join(folder, LauncherName) : game;
