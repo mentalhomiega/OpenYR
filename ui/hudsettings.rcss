@@ -47,7 +47,7 @@ body.page-hud.settings-backdrop
 body.page-hud #tabs
 {
 	z-index: 0;
-	background-color: #0a081466;
+	background-color: #0a0814b3;
 }
 
 .page-hud #reveal
