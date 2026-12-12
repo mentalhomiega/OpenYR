@@ -163,7 +163,7 @@ struct UninstallType
 // the uninstaller running from the folder is one of them.
 bool Uninstall_Package(UninstallType const & request, ReportType const & report, std::wstring & error, std::vector<std::wstring> & left);
 
-// Starts the launcher in the folder, or Game.exe when the install has none, with the folder as its working directory. False when it cannot start.
+// Starts the launcher in the folder, or OpenYRGame.exe when the install has none, with the folder as its working directory. False when it cannot start.
 bool Launch_Game(std::wstring const & folder, std::wstring & error);
 
 // The text of a path or name that a setup run prints or stores; false when it has characters

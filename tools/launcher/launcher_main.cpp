@@ -8,19 +8,19 @@
  ******************************************************************************/
 
 /*
- * OpenYR.exe, the launcher beside Game.exe. It starts Game.exe, which checks the release feed for a newer
+ * OpenYR.exe, the launcher beside OpenYRGame.exe. It starts OpenYRGame.exe, which checks the release feed for a newer
  * beta and offers it on its title menus. It never updates without the player's yes, and it does not
  * start a second game while one from this install is running. With [Update] AskInLauncher=yes in
  * OPENTS.INI it checks the feed and asks before it starts the game, as the earlier betas did.
  *
  * An update does not run from this folder. The launcher copies itself to a temporary folder and starts
  * the copy, which downloads and checks the setup, runs it silently over this install, and then starts
- * Game.exe. The setup replaces OpenYR.exe here, so nothing in this folder may be running during it.
+ * OpenYRGame.exe. The setup replaces OpenYR.exe here, so nothing in this folder may be running during it.
  *
  *   /FEED=<url or path>  the release feed for this run (default: [Update] FeedURL= in OPENTS.INI)
  *   /LOG=<file>          the log (default: user\OpenYR-Launcher.log in the install)
  *   /CHECKONLY           report what would happen; nothing is asked, downloaded, changed or started
- *   /NOGAME              do not start Game.exe (for the tests)
+ *   /NOGAME              do not start OpenYRGame.exe (for the tests)
  *   /QUIET               no message boxes; the log still has the text (for the tests)
  *   /NOSHORTCUTS         the setup writes no shortcuts or registry entries (for the tests)
  *   /NOPICKER            do not show the mod picker this time
@@ -34,7 +34,7 @@
  *   /UPDATENOW=<pid>     the player pressed Update in the game with that process id: wait for it to
  *                        close, then update without asking
  *
- * Other arguments are passed to Game.exe, and so is anything after "--". The update copy takes its own
+ * Other arguments are passed to OpenYRGame.exe, and so is anything after "--". The update copy takes its own
  * switches, /UPDATE=, /SETUPURL=, /SUMURL=, /PATCHURL=, /FILESURL=, /FOLDER=, /YR= and /WAITFOR=, which the
  * launcher writes itself. /WAITFOR names the launcher's process, which the copy waits for before the
  * install changes. With /PATCHURL= and /FILESURL= the copy first tries to patch only the files that
@@ -239,19 +239,19 @@ void Tell(OptionsType const & options, std::wstring const & log, std::wstring co
 }
 
 
-// Starts Game.exe in the install with the arguments given. The launcher does not wait for it.
+// Starts the game in the install with the arguments given. The launcher does not wait for it.
 int Start_Game(OptionsType const & options, std::wstring const & folder, std::wstring const & log)
 {
 	if (options.CheckOnly) {
-		Say(options, log, L"CHECKONLY: Game.exe would start in " + folder + L".");
+		Say(options, log, L"CHECKONLY: OpenYRGame.exe would start in " + folder + L".");
 		return 0;
 	}
 	if (options.NoGame) {
-		Say(options, log, L"Not starting Game.exe (/NOGAME).");
+		Say(options, log, L"Not starting OpenYRGame.exe (/NOGAME).");
 		return 0;
 	}
 
-	std::wstring command = launcher::Quote_Argument(folder + L"\\Game.exe");
+	std::wstring command = launcher::Quote_Argument(launcher::Game_Exe_Path(folder));
 	for (std::wstring const & arg : options.GameArgs) {
 		command += L" " + launcher::Quote_Argument(arg);
 	}
@@ -259,13 +259,13 @@ int Start_Game(OptionsType const & options, std::wstring const & folder, std::ws
 	PROCESS_INFORMATION info{};
 	std::wstring error;
 	if (!launcher::Start_Process(command, folder, 0, info, error)) {
-		Tell(options, log, L"OpenYR could not start Game.exe. " + error, true);
+		Tell(options, log, L"OpenYR could not start OpenYRGame.exe. " + error, true);
 		return 1;
 	}
 
 	CloseHandle(info.hThread);
 	CloseHandle(info.hProcess);
-	Say(options, log, L"Started Game.exe.");
+	Say(options, log, L"Started OpenYRGame.exe.");
 	return 0;
 }
 
@@ -637,7 +637,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 	}
 
 	if (launcher::Game_Running(folder)) {
-		Say(options, log, L"Game.exe from this install is running. Nothing is started and no update is checked.");
+		Say(options, log, L"OpenYRGame.exe from this install is running. Nothing is started and no update is checked.");
 		Tell(options, log, L"OpenYR is already running.", false);
 		return 0;
 	}
@@ -822,7 +822,7 @@ PatchResultType Try_Patch(OptionsType const & options, std::wstring const & labe
 /*
  * The update copy: patches the changed files when the release offers a patch, and otherwise downloads
  * the setup and its checksum, checks the download and runs the setup silently over the install. It
- * starts Game.exe whether or not the update worked.
+ * starts OpenYRGame.exe whether or not the update worked.
  */
 int Run_Update(OptionsType const & options)
 {

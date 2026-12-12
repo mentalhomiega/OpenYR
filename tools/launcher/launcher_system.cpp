@@ -10,6 +10,7 @@
 #include "launcher_system.h"
 
 #include "launcher_core.h"
+#include "setup_names.h"
 
 #include <bcrypt.h>
 #include <commctrl.h>
@@ -585,10 +586,21 @@ bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring &
 }
 
 
-bool Game_Running(std::wstring const & folder)
+std::wstring Game_Exe_Path(std::wstring const & folder)
 {
-	std::wstring const game = folder + L"\\Game.exe";
+	std::wstring const current = folder + L"\\" + setup::GameExeName;
+	std::wstring const legacy = folder + L"\\" + setup::LegacyGameExeName;
+	bool const has_current = GetFileAttributesW(current.c_str()) != INVALID_FILE_ATTRIBUTES;
+	bool const has_legacy = GetFileAttributesW(legacy.c_str()) != INVALID_FILE_ATTRIBUTES;
+	return !has_current && has_legacy ? legacy : current;
+}
 
+
+namespace {
+
+// True when a process named exe_name runs from exactly this path.
+bool Process_Running_From(wchar_t const * exe_name, std::wstring const & path_wanted)
+{
 	HANDLE const snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
 	if (snapshot == INVALID_HANDLE_VALUE) {
 		return false;
@@ -599,7 +611,7 @@ bool Game_Running(std::wstring const & folder)
 	entry.dwSize = sizeof(entry);
 	if (Process32FirstW(snapshot, &entry)) {
 		do {
-			if (_wcsicmp(entry.szExeFile, L"Game.exe") != 0) {
+			if (_wcsicmp(entry.szExeFile, exe_name) != 0) {
 				continue;
 			}
 
@@ -610,7 +622,7 @@ bool Game_Running(std::wstring const & folder)
 
 			wchar_t path[MAX_PATH * 4] = {};
 			DWORD size = MAX_PATH * 4;
-			if (QueryFullProcessImageNameW(process, 0, path, &size) && _wcsicmp(path, game.c_str()) == 0) {
+			if (QueryFullProcessImageNameW(process, 0, path, &size) && _wcsicmp(path, path_wanted.c_str()) == 0) {
 				running = true;
 			}
 			CloseHandle(process);
@@ -619,6 +631,15 @@ bool Game_Running(std::wstring const & folder)
 
 	CloseHandle(snapshot);
 	return running;
+}
+
+}
+
+
+bool Game_Running(std::wstring const & folder)
+{
+	return Process_Running_From(setup::GameExeName, folder + L"\\" + setup::GameExeName)
+		|| Process_Running_From(setup::LegacyGameExeName, folder + L"\\" + setup::LegacyGameExeName);
 }
 
 

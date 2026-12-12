@@ -64,7 +64,10 @@ bool Download_To_File(std::wstring const & source, std::wstring const & path, Do
 // result is false with an empty error.
 bool Sha256_File(std::wstring const & path, std::string & digest, std::wstring & error, ContinueType const & keep_going = nullptr);
 
-// True when a Game.exe is running from this folder. Other copies of Game.exe do not count.
+// The game executable of an install: OpenYRGame.exe, or the Game.exe of a build before the rename when only that is there.
+std::wstring Game_Exe_Path(std::wstring const & folder);
+
+// True when the game (OpenYRGame.exe, or the older Game.exe) is running from this folder. Other copies do not count.
 bool Game_Running(std::wstring const & folder);
 
 // The full path of this executable.
