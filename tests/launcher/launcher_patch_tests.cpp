@@ -228,7 +228,9 @@ void Test_Zip(void)
 	Check(launcher::Load_Patch_Zip(stored, files, error) && files.size() == 1 && files[0].Data == "plain", "a stored entry reads too");
 
 	std::string damaged = archive;
-	damaged[40] = static_cast<char>(damaged[40] ^ 0x5A);
+	// The first entry's data starts after the 30-byte local header and its name.
+	std::size_t const damaged_at = 30 + std::string("OpenYRGame.exe").size() + 2;
+	damaged[damaged_at] = static_cast<char>(damaged[damaged_at] ^ 0x5A);
 	Check(!launcher::Load_Patch_Zip(damaged, files, error), "a patch zip with a damaged entry is refused");
 	Check(!setup::Load_Zip_Payload(archive, files, error), "the setup's own reader, with no inflater, still refuses deflated entries");
 }
