@@ -519,6 +519,8 @@ a default and returns it when the section or entry is missing.
 | `UINetPlayerRow::Set_Standing(host, ready)` | `ui/screens/netlobby/uinetlobby.h` | The Host, Ready or Not ready status text, with the mark picture and its hover text, for a player row of the LAN room and the CnCNet room. |
 | `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |
 | `Mission_List_Load(path)`, `Mission_List_Parse(text)`, `Active_Mission_List_File()` | `missionlist.h`, `mods.h` | A mod's CnCNet client mission list (`INI\Battle.ini`, `INI\BattleClient.ini`): the headings, order, names and long descriptions the mission browser groups by, and the file the active mods give. |
+| `Mission_Groups_Load(path)`, `Mission_Groups_Parse(text)`, `Active_Mission_Groups_File()`, `Active_Mission_Epilogues()` | `missionlist.h`, `mods.h` | A mod's own grouping of its missions (`INI\MissionGroups.ini`): the headings, the map each mission sits under and the epilogue maps, which the Movies list offers. |
+| `UI_Mission_Browser_Paragraphs(text)` | `ui/screens/missionbrowser/uimissionbrowser.h` | Splits a briefing into trimmed paragraphs at its blank lines. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
 
 ## Release names

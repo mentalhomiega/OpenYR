@@ -8,7 +8,8 @@
 #   with -Maps, the .map files under MapsMO, flat into the folder, so a skirmish can name them
 #   the client's game modes and game options: INI\MentalOmegaMaps.ini, INI\Map Code\*.ini, INI\Game Options\*.ini and
 #   Resources\GameOptions.ini, kept in their folders, and a [Lobby] section in mod.ini that names them (docs/LOBBY_MODES.md)
-#   the client's mission list, INI\BattleClient.ini, which the mission browser finds in the mod folder without a mod.ini key
+#   the client's mission list, INI\BattleClient.ini, which the mission browser finds in the mod folder without a mod.ini key, and
+#   our own INI\MissionGroups.ini (scripts\gedo_mp\MentalOmega.missiongroups.ini), which groups the missions by faction and act
 # The mod's uimd.ini hides the Single Player and Skirmish buttons, which suits the launcher the mod is played through, so mod.ini
 # sets FollowMenuButtons=no to keep them. Remove that line to follow the mod's menu.
 #   the client's look for our menus (docs/UI_CONSISTENCY.md, the manual's mod.ini page): its colours file, Resources\DTACnCNetClient.ini,
@@ -110,6 +111,14 @@ $themeClientFound = Test-Path -LiteralPath $themeClient -PathType Leaf
 if ($themeClientFound) {
 	New-Item -ItemType Directory -Force -Path (Join-Path $destFull 'Resources') | Out-Null
 	Install-File (Get-Item -LiteralPath $themeClient) (Join-Path $destFull 'Resources\DTACnCNetClient.ini')
+}
+
+# The mission grouping (faction and act of each mission, and the epilogue maps) is ours, not the client's: the file beside this script.
+$groups = Join-Path $PSScriptRoot 'gedo_mp\MentalOmega.missiongroups.ini'
+if (Test-Path -LiteralPath $groups -PathType Leaf) {
+	$target = Join-Path $destFull 'INI\MissionGroups.ini'
+	New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+	Copy-Item -LiteralPath $groups -Destination $target -Force
 }
 
 # The modes the client also offers for maps its list does not name.

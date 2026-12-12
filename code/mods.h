@@ -10,6 +10,7 @@
 #pragma once
 
 #include "dbgprint.h"
+#include "missionlist.h"
 #include "modchoice.h"
 #include "rawfile.h"
 #include "ui/uimodtheme.h"
@@ -74,6 +75,14 @@ class ModClass
 		// the key it is INI\BattleClient.ini or INI\Battle.ini in the folder when one is there; List=no turns it off.
 		std::string MissionListFile;
 
+		// [Missions] JoinWrappedLines=: whether the list's long descriptions join a line the client's file wrapped inside a sentence.
+		// On by default.
+		bool MissionListJoinWraps = true;
+
+		// [Missions] Groups=: the full path of the mod's own grouping of its missions (MissionGroupsType in missionlist.h), or empty
+		// for none. Without the key it is INI\MissionGroups.ini in the folder when one is there; Groups=no turns it off.
+		std::string MissionGroupsFile;
+
 		// [MenuTheme]: the look the mod gives the modern menus; empty when the mod declares none.
 		UIModTheme MenuTheme;
 
@@ -121,6 +130,18 @@ std::vector<ModClass> const & Active_Mods(void);
 
 // The client mission list of the last active mod that has one, or an empty string.
 std::string Active_Mission_List_File(void);
+
+// Whether the mod that gave the mission list wants its wrapped description lines joined.
+bool Active_Mission_List_Joins_Wraps(void);
+
+// The grouping file of the last active mod that has one, or an empty string.
+std::string Active_Mission_Groups_File(void);
+
+// The epilogues the active grouping file declares, which the Movies list offers; empty when there is none.
+std::vector<MissionEpilogueType> Active_Mission_Epilogues(void);
+
+// Whether the active grouping file declares the map as an epilogue, a map the Movies list offers and no mission list does.
+bool Mission_Is_Epilogue(char const * scenario);
 
 /*
  * Makes the file names and archive prefixes the active mods give in [Files], [Palettes] and

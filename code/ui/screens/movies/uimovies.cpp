@@ -22,17 +22,17 @@ UIMoviesPresenterClass::UIMoviesPresenterClass(UIMoviesState state) :
 
 
 /// <summary>
-/// Carries out a request from the screen. Picking a row selects it, and Play or a double-click
+/// Carries out a request from the screen. Picking a row selects it (a section heading is not a movie), and Play or a double-click
 /// accepts the screen with that row selected; a screen with no rows cannot be accepted.
 /// </summary>
 void UIMoviesPresenterClass::Execute(UIIntent const & intent)
 {
 	if (intent.Name == "select") {
-		if (Index_In_Range(intent.Value, State.Rows.size())) {
+		if (Index_In_Range(intent.Value, State.Rows.size()) && !State.Rows[intent.Value].Header) {
 			State.Selected = intent.Value;
 		}
 	} else if (intent.Name == "open" || intent.Name == "play") {
-		if (Index_In_Range(State.Selected, State.Rows.size())) {
+		if (Index_In_Range(State.Selected, State.Rows.size()) && !State.Rows[State.Selected].Header) {
 			Result = UI_RESULT_ACCEPTED;
 		}
 	} else if (intent.Name == "cancel") {
@@ -71,6 +71,7 @@ class UIMoviesViewClass : public UIRmlViewClass
 				return(false);
 			}
 			row.RegisterMember("name", &UIMovieRow::Name);
+			row.RegisterMember("header", &UIMovieRow::Header);
 
 			UIMoviesState & state = Data.State;
 			return(model.RegisterArray<std::vector<UIMovieRow>>()

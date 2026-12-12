@@ -165,6 +165,8 @@
 #include "mainopt.h"
 #include "misc.h"
 #include "mixfile.h"
+#include <optional>
+#include "cinematic.h"
 #include "mods.h"
 #include "mono.h"
 #include "movie.h"
@@ -811,7 +813,9 @@ bool Campaign_Available(CampaignClass * campaign)
 /// <returns>bool; Should the campaign pickers list the campaign?</returns>
 bool Campaign_Is_Offered(CampaignClass * campaign)
 {
-	return(campaign != NULL && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName));
+	// A mod's epilogue is watched from the Movies list, so no campaign list offers it as a mission.
+	return(campaign != NULL && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName)
+		&& !Mission_Is_Epilogue(campaign->ScenarioName));
 }
 
 
@@ -1128,7 +1132,9 @@ restart:
 				case SEL_CAMPAIGN_GAME: {
 					new (&Environment) EnvironmentClass;
 
-					Scen->Campaign = Choose_Campaign();
+					// The Movies list can ask for a campaign's map to be watched as a cinematic, in place of the choice.
+					int cinematic_campaign = CAMPAIGN_NONE;
+					Scen->Campaign = Cinematic_Take_Request(cinematic_campaign) ? (CampaignType)cinematic_campaign : Choose_Campaign();
 					if (Scen->Campaign == CAMPAIGN_NONE) {
 						process = true;
 						selection = SEL_NONE;
@@ -1413,7 +1419,8 @@ restart:
 				}
 			}
 		} else {
-			if (!Start_Scenario(Campaigns[Scen->Campaign]->ScenarioName, true, Scen->Campaign)) {
+			// A cinematic has no briefing, loading movies or objectives page.
+			if (!Start_Scenario(Campaigns[Scen->Campaign]->ScenarioName, !Cinematic_Active(), Scen->Campaign)) {
 				if (Debug_Map || Spawner_Is_Active()) {
 					return(false);
 				} else {
@@ -1429,7 +1436,8 @@ restart:
 			}
 		}
 
-		if (!Replay_Begin()) {
+		// A cinematic is not a match, so no replay is recorded for it.
+		if (!Cinematic_Active() && !Replay_Begin()) {
 			return(false);
 		}
 
@@ -3423,7 +3431,12 @@ static int Movies_Menu(void)
 		} else if (choice == MENU_PLAY_MOVIES) {
 			choice = Button_Choice(UI_BUTTON_PLAY_MOVIES, "TXT_PLAYMOVIESBUTTON_MSG", choice);
 			if (choice == MENU_PLAY_MOVIES) {
-				UI_Movies_Dialog();
+				std::optional<int> const cinematic = UI_Movies_Dialog();
+				if (cinematic.has_value()) {
+					// An epilogue that is a map: start it as a game that only plays.
+					Cinematic_Request(*cinematic);
+					return(SEL_CAMPAIGN_GAME);
+				}
 			}
 			continue;
 		} else if (choice == MENU_CREDITS) {
@@ -3534,7 +3547,11 @@ int Main_Menu(unsigned int timeout)
 		UI_Menu_Place(menu);
 
 		int choice = MENU_SINGLE_PLAYER;
-		if (!ReopenSinglePlayerMenu) {
+		if (Cinematic_Take_Reopen()) {
+			// A cinematic ended: back to Movies & Credits, where it was started from.
+			ReopenSinglePlayerMenu = false;
+			choice = MENU_MOVIES;
+		} else if (!ReopenSinglePlayerMenu) {
 			choice = UI_Menu_Dialog(menu, SEL_NONE, Main_Menu_Keys);
 			if (choice == SEL_NONE) {
 				choice = (MainMenuKeyResult != SEL_NONE) ? MainMenuKeyResult : SEL_EXIT;

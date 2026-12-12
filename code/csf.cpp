@@ -298,6 +298,14 @@ std::string Wide_To_UTF8(wchar_t const * wide)
 			code = 0x10000 + ((code - 0xD800) << 10) + ((char32_t)wide[1] - 0xDC00);
 			wide++;
 		}
+		// A string table written in the Windows code page keeps its curly quotes and dashes as the control units 0x80 to 0x9F (Mental
+		// Omega's "Pacific Front's" has U+0092), which no font draws; they are the characters the code page gives those bytes.
+		if (code >= 0x80 && code <= 0x9F) {
+			char32_t const mapped = UTF8::Windows_Code(1252, (unsigned char)code);
+			if (mapped != 0) {
+				code = mapped;
+			}
+		}
 		char sequence[UTF8::MAX_SEQUENCE];
 		text.append(sequence, UTF8::Encode(code, sequence));
 	}

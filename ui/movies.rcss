@@ -51,3 +51,11 @@ button
 	margin-left: 66dp;
 	margin-right: 36dp;
 }
+
+/* A section heading such as Epilogues: set apart from the movies under it, like a group header in the mission browser. */
+#movies .item.header
+{
+	margin-top: var(--gap-2);
+	border-left: 3dp #4d3d6b;
+	font-size: var(--font-body);
+}

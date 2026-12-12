@@ -97,6 +97,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "campaign.h"
+#include "cinematic.h"
 #include "ccfile.h"
 #include "ccrand.h"
 #include "cctooltip.h"
@@ -517,9 +518,11 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	Update_Visible_Surface();
 
 	Scen->ElapsedTimer.Start();
-	SaveManager.Autosave.Schedule(Frame);
+	if (!Cinematic_Active()) {
+		SaveManager.Autosave.Schedule(Frame);
+	}
 
-	if (Session.Type == GAME_NORMAL) {
+	if (Session.Type == GAME_NORMAL && !Cinematic_Active()) {
 		/*
 		 * A mission is named by how hard it is rather than by the slot the computer plays at,
 		 * and the two run opposite ways: the computer on its easiest table is the hardest game.
@@ -1640,6 +1643,31 @@ void Do_Lose(void)
 	} else {
 		GameActive = false;
 	}
+}
+
+
+/// <summary>
+/// Ends a cinematic the player only watched. Like an abort it leaves the game loop, but it asks for no confirmation, speaks
+/// nothing, shows no score or result and keeps the scenario counter, so nothing about the run is remembered.
+/// </summary>
+void Do_Cinematic_End(void)
+{
+	DebugString("AUTOTEST cinematic ended frame %d\n", Frame);
+	ScenarioActive = false;
+	TacticalActive = false;
+
+	Scen->ElapsedTimer.Stop();
+	Stop_Ingame_Movie();
+	Unlock_Scenario_Input();
+	Keyboard->Clear();
+
+	Map.Set_Default_Mouse(MOUSE_NORMAL);
+	IonStormClass::Stop_Audio();
+	Stop_Speaking();
+	Theme.Queue_Song(THEME_QUIET);
+
+	Cinematic_Finished();
+	GameActive = false;
 }
 
 

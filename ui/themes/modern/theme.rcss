@@ -1756,6 +1756,12 @@ body.dlg-movies #movies
 	height: 270dp;
 }
 
+body.dlg-movies #movies .item.header
+{
+	color: var(--t-text-hot, #ffffff);
+	border-left-color: var(--t-edge-dim, #4d3d6b);
+}
+
 body.dlg-movies #buttons
 {
 	margin-top: 16dp;

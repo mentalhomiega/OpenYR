@@ -110,6 +110,8 @@ void Test_Lookup(void)
 	Check(Load(table, b.Data()), "a well-formed table loads");
 	Check(table.Count() == 4, "with every label");
 	Check(Is(table.Find("GUI:Ok"), L"OK"), "a label finds its string");
+	Check(Wide_To_UTF8(L"Front\x0092s \x0096 \x0081") == "Front\xE2\x80\x99s \xE2\x80\x93 \xC2\x81",
+		"a control unit 0x80 to 0x9F is the character of the Windows code page, and an undefined one stays");
 	Check(Is(table.Find("gui:ok"), L"OK"), "whatever the case of the label asked for");
 	Check(table.Find("GUI:Nope") == nullptr, "an unknown label finds nothing");
 

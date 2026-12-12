@@ -35,7 +35,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"blendshot", "blendprobe", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
 	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
-	"scriptzoom", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
+	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
 	"showfps", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
 	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps",
 	"typesread", "quit",

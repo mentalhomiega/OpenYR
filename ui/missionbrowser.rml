@@ -30,11 +30,11 @@
 				<div id="summary">
 					<span class="caption" id="subtitle">{{subtitle}}</span>
 					<span class="caption" id="title">{{title}}</span>
-					<span class="caption" id="mapname">{{mapname}}</span>
-					<span id="notice">{{notice}}</span>
+					<span class="caption" id="mapname" data-if="showids">{{mapname}}</span>
+					<span id="notice" data-if="!playable">{{notice}}</span>
 				</div>
 			</div>
-			<div id="briefing" class="frame"><div id="briefing-text">{{briefing}}</div></div>
+			<div id="briefing" class="frame"><div id="briefing-text"><div class="para" data-for="text : paragraphs">{{text}}</div></div></div>
 		</div>
 	</div>
 	<div id="buttons">

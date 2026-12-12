@@ -739,6 +739,19 @@ bool Step_Disabled(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// Logs AUTOTEST shown <id> 1 when the element and its ancestors are displayed (a data-if that is false hides one), else 0.
+bool Step_Shown(Rml::Context * context, UIStepType const & step, long long)
+{
+	Rml::Element * element = Find_Element(context, step.Argument);
+	if (element == nullptr) {
+		Log_No_Element(step, "");
+	} else {
+		DebugString("AUTOTEST shown %s %d\n", step.Argument.c_str(), element->IsVisible(true) ? 1 : 0);
+	}
+	return(false);
+}
+
+
 // Logs each text of a HUD document: the text, the content box of its element in window pixels (where the glyphs start, not the
 // plate's padding), its color and the height of
 // its glyphs (the font size) in window pixels.
@@ -1261,6 +1274,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"movie", Step_Movie},
 		{"checked", Step_Checked},
 		{"disabled", Step_Disabled},
+		{"shown", Step_Shown},
 		{"inside", Step_Inside},
 		{"value", Step_Value},
 		{"text", Step_Text},

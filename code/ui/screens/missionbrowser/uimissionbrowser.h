@@ -30,7 +30,6 @@ enum UIBrowserGroupType
 	UI_BROWSER_YR_SOVIET,
 	UI_BROWSER_RA2_ALLIED,
 	UI_BROWSER_RA2_SOVIET,
-	UI_BROWSER_ENDINGS,
 	UI_BROWSER_OTHER,
 	UI_BROWSER_TESTING,
 	UI_BROWSER_GROUP_COUNT
@@ -60,7 +59,8 @@ struct UIBrowserMission
 	/// The long description the mod's mission list gives, shown as the briefing; empty when the list gives none.
 	std::string Description;
 
-	/// Whether the map ends the game (its EndOfGame=yes), as a mod's epilogue map does.
+	/// Whether the map ends the game (its EndOfGame=yes), as a mod's epilogue map does. A mod's grouping file declares which
+	/// maps are epilogues, which the browser does not list.
 	bool Ending = false;
 
 	/// The campaign's index in the game's campaign list, which starting the mission selects.
@@ -127,10 +127,16 @@ struct UIMissionBrowserState
 	std::string Title;
 	std::string MapName;
 	std::string Briefing;
+
+	/// The briefing's paragraphs, which the page shows one block each, with space between them.
+	std::vector<std::string> Paragraphs;
 	UIMapPreviewImage Preview;
 
-	/// The line under the list: why Play is off, or how to start.
+	/// The line under the list: why Play is off, empty when it is on.
 	std::string Notice;
+
+	/// Whether the raw identifiers of the mission, its map file name, show. They do only in debug mode.
+	bool ShowIds = false;
 
 	/// Whether Play starts the selected mission.
 	bool Playable = false;
@@ -202,11 +208,23 @@ std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, U
 /// <summary>
 /// Puts the mod's mission list over the missions. A mission whose map the list names as Scenario takes the list's name
 /// and long description, joins the list's group for it, and sorts into the list's order ahead of the missions the list
-/// does not name, which keep their order and their own groups, except an unlisted mission that ends the game, which joins
-/// the endings group. A mission the list turns off cannot start. A list entry
+/// does not name, which keep their order and their own groups. A mission the list turns off cannot start. A list entry
 /// that names no mission is passed over. Returns how many missions the list placed.
 /// </summary>
 int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list);
+
+/// <summary>
+/// Puts the mod's own grouping over the missions. The epilogues it declares are taken out of the list, since they are movies
+/// and not missions. Each mission it names, that the mission list did not already place, joins its heading, after the
+/// mission list's headings and in the grouping's order. Returns how many missions it placed.
+/// </summary>
+int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups);
+
+/// <summary>
+/// Splits a briefing into paragraphs at its blank lines, each one trimmed and with its single line breaks kept. An empty
+/// briefing gives no paragraph.
+/// </summary>
+std::vector<std::string> UI_Mission_Browser_Paragraphs(std::string const & briefing);
 
 std::unique_ptr<UIViewClass> UI_Mission_Browser_View(UIMissionBrowserPresenterClass & presenter);
 

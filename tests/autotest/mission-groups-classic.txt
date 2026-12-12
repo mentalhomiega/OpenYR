@@ -1,0 +1,16 @@
+; The classic menus with a mod's grouping: the classic campaign and Mission Select screens keep their own lists and must still open
+; and show their missions; the grouping only changes the modern browser.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent66 -Script src-agent66/tests/autotest/mission-groups-classic.txt -Menus -MenuStyle Classic -Mods "E:\Claude ra2 decomp\src-agent66\tests\autotest\mission-groups-mod" -Width 1920 -Height 1080 -Seconds 100 -Filter "AUTOTEST selected|AUTOTEST ui problems|UISCRIPT waitfor|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1500
+ui press New Campaign
+ui waitfor campaigns
+ui wait 1000
+ui shot mission-groups-classic
+ui key down
+ui wait 300
+ui selected campaigns
+ui problems
+ui quit
