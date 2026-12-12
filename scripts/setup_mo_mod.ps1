@@ -12,7 +12,7 @@
 # The mod's uimd.ini hides the Single Player and Skirmish buttons, which suits the launcher the mod is played through, so mod.ini
 # sets FollowMenuButtons=no to keep them. Remove that line to follow the mod's menu.
 #   the client's look for our menus (docs/UI_CONSISTENCY.md, the manual's mod.ini page): its colours file, Resources\DTACnCNetClient.ini,
-#   and a few pictures and a sound, copied flat under the names mt-*.png and mt-*.wav, with a [MenuTheme] section in mod.ini. A missing
+#   and its logo, button pictures and a click sound, copied flat under the names mt-*.png and mt-*.wav, with a [MenuTheme] section in mod.ini. A missing
 #   file is left out and its key with it, so that menu part keeps the default look. The art stays in the player's own data folder.
 # It never copies a DLL, an EXE, a save or any client file but the lobby files above. The base game's archives (ra2md.mix, langmd.mix and so on)
 # stay in the data directory; the mod needs its own copy of the game, as Mental Omega does.
@@ -92,8 +92,7 @@ foreach ($relative in $lobby) {
 
 # The client's look. Each entry is the file in the install and the name it takes in the mod folder.
 $themeFiles = [ordered]@{
-	'Resources\gamelobbybg.png' = 'mt-background.png'
-	'Resources\MainMenu\mainmenubg.png' = 'mt-menu.png'
+	'Resources\splashScreen.png' = 'mt-logo.png'
 	'Resources\110pxbtn.png' = 'mt-button.png'
 	'Resources\110pxbtn_c.png' = 'mt-button-hover.png'
 	'Resources\button.wav' = 'mt-click.wav'
@@ -169,7 +168,7 @@ CustomMapModes=$customModes
 if ($themeHave.Count -gt 0 -or $themeClientFound) {
 	$manifest += "`r`n`r`n[MenuTheme]`r`nName=Mental Omega`r`nAccent=#b232dc`r`nDisabled=138,118,118"
 	if ($themeClientFound) { $manifest += "`r`nClientIni=Resources\DTACnCNetClient.ini" }
-	foreach ($pair in @(@('Background', 'mt-background.png'), @('MenuArt', 'mt-menu.png'), @('ButtonArt', 'mt-button.png'), @('ButtonHoverArt', 'mt-button-hover.png'), @('ClickSound', 'mt-click.wav'))) {
+	foreach ($pair in @(@('Logo', 'mt-logo.png'), @('ButtonArt', 'mt-button.png'), @('ButtonHoverArt', 'mt-button-hover.png'), @('ClickSound', 'mt-click.wav'))) {
 		if ($themeHave.ContainsKey($pair[1])) { $manifest += "`r`n$($pair[0])=$($pair[1])" }
 	}
 }

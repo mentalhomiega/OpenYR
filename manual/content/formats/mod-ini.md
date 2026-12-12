@@ -144,10 +144,12 @@ A mod gives the modern menus its own look with a `[MenuTheme]` section. The them
 | `AltText` | The colour of the text on controls: buttons, lists and drop-downs. |
 | `Panel` | The fill of the panels, lists and pop-ups. The game makes the darker fills of fields and the shade over the background from it. |
 | `Disabled` | The text colour of a disabled control. A disabled control stays flat and dim, so it never relies on this colour alone. |
-| `ClientIni` | A CnCNet client's colours file, such as `Resources\DTACnCNetClient.ini`, a path in the mod folder. Its `[General]` keys `UILabelColor`, `AltUIColor`, `AltUIBackgroundColor` and `DisabledButtonColor` give `Text`, `AltText`, `Panel` and `Disabled` unless the section gives them itself. The file is read when the game starts; if it is missing, those colours keep the default. |
-| `Background` | A picture behind every menu, scaled to cover the window. |
+| `ClientIni` | A CnCNet client's colours file, such as `Resources\DTACnCNetClient.ini`, a path in the mod folder. Its `[General]` keys `UILabelColor`, `AltUIColor`, `AltUIBackgroundColor` and `DisabledButtonColor` give `Text`, `AltText`, `Panel` and `Disabled`, and its `MainMenuTheme` gives `MenuMusic`, unless the section gives them itself. The file is read when the game starts; if it is missing, those colours keep the default. |
+| `Logo` | A picture that shows above the title menu in place of the game's logo, scaled to fit 400 by 128 dp. |
+| `MenuMusic` | The name of a theme in the mods' theme files (for example `ChaoticImpulse`) that plays in the menus in place of the game's menu theme. A name no theme has leaves the game's own. `ClientIni` gives it from `MainMenuTheme` when the section does not. |
+| `Background` | A picture behind every menu, scaled to cover the window, in place of the menu battle and the game's art. |
 | `MenuArt` | A picture behind the title menu, in place of `Background`. |
-| `ButtonArt`, `ButtonHoverArt` | A button picture and the one under the pointer or while pressed, stretched as a nine-slice. Without `ButtonHoverArt` the button picture is used for both. |
+| `ButtonArt`, `ButtonHoverArt` | A button picture and the one under the pointer or while pressed, stretched as a nine-slice and drawn a little translucent, so the dark frame behind still shows. Without `ButtonHoverArt` the button picture is used for both. |
 | `ButtonSlice` | How many pixels at each edge of the button picture stay unstretched, 1 to 64. The default is 4. |
 | `PanelArt`, `PanelSlice` | The same for the panels, with a default slice of 8. |
 | `ClickSound`, `HoverSound` | A sound played when a control is clicked, and when the pointer reaches a button. |
