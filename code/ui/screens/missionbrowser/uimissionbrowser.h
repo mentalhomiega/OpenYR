@@ -66,6 +66,9 @@ struct UIBrowserMission
 	/// The campaign's index in the game's campaign list, which starting the mission selects.
 	int Campaign = -1;
 
+	/// Whether the player has won the mission before.
+	bool Completed = false;
+
 	/// Whether Play can start the mission. A mission that cannot start stays listed, greyed out, with Reason.
 	bool Playable = true;
 	std::string Reason;
@@ -134,6 +137,9 @@ struct UIMissionBrowserState
 
 	/// The line under the list: why Play is off, empty when it is on.
 	std::string Notice;
+
+	/// Whether a group's header counts the missions won (the Mission progress setting).
+	bool ShowProgress = false;
 
 	/// Whether the raw identifiers of the mission, its map file name, show. They do only in debug mode.
 	bool ShowIds = false;

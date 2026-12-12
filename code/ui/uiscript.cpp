@@ -15,6 +15,8 @@
 #include "bgfxbackend.h"
 #include "ui/dialogpreview.h"
 #include "ui/uilobbysounds.h"
+#include "ui/uimapfavs.h"
+#include "ui/uimissionprogress.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
@@ -1158,6 +1160,29 @@ bool Step_Cue(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// "played <map file>" notes a game on the map for the map picker's Recent list, "won <map file>" records a won campaign
+// mission and "forget" clears the won missions, as a game would, so a script can set up what the lists show.
+bool Step_Played(Rml::Context *, UIStepType const & step, long long)
+{
+	UI_Map_Played(step.Argument.c_str());
+	return(false);
+}
+
+
+bool Step_Won(Rml::Context *, UIStepType const & step, long long)
+{
+	UI_Mission_Won(step.Argument.c_str());
+	return(false);
+}
+
+
+bool Step_Forget(Rml::Context *, UIStepType const &, long long)
+{
+	UI_Mission_Progress_Forget();
+	return(false);
+}
+
+
 // "selector" logs how many elements of the visible screens a CSS selector finds: AUTOTEST count <selector> <n>.
 bool Step_Count(Rml::Context * context, UIStepType const & step, long long)
 {
@@ -1305,6 +1330,9 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"attr", Step_Attr},
 		{"count", Step_Count},
 		{"cue", Step_Cue},
+		{"played", Step_Played},
+		{"won", Step_Won},
+		{"forget", Step_Forget},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},

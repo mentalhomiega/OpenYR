@@ -35,6 +35,7 @@
 #include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
+#include "ui/uimissionprogress.h"
 #include "ui/uiview.h"
 #include "winstub.h"
 
@@ -199,6 +200,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 	}
 	state.Difficulty = Options.Difficulty;
 	state.ShowIds = Options.DebugMode;
+	state.ShowProgress = UI_Mission_Progress_In_Force();
 
 	for (int index = 0; index < Campaigns.Count(); index++) {
 		CampaignClass * campaign = Campaigns[index];
@@ -211,6 +213,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 		mission.Map = campaign->ScenarioName;
 		mission.Campaign = index;
 		mission.Group = Group_Of(*campaign);
+		mission.Completed = UI_Mission_Is_Won(mission.Map.c_str());
 
 		std::string map_name;
 		Read_Map_Basic(mission.Map.c_str(), map_name, mission.Ending);

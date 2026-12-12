@@ -10,15 +10,15 @@ ui press New Campaign
 ui waitfor missions
 ui wait 800
 ui problems
-ui choose [+] Testing (12)
+ui choose [+] Testing (0 / 12 completed)
 ui wait 800
 ui shot mission-browser-rows-open
 ui problems
-ui choose [-] Testing (12)
+ui choose [-] Testing (0 / 12 completed)
 ui wait 800
 ui shot mission-browser-rows-closed
 ui problems
-ui choose [+] Testing (12)
+ui choose [+] Testing (0 / 12 completed)
 ui wait 800
 ui problems
 ui quit

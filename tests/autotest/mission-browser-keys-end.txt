@@ -28,7 +28,7 @@ ui shot mission-browser-keys-end-closed
 ui key up
 ui wait 300
 ui selected missions
-ui choose [+] Testing (12)
+ui choose [+] Testing (0 / 12 completed)
 ui wait 600
 ui key down
 ui wait 300

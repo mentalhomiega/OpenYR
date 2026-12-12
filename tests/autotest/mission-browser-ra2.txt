@@ -13,10 +13,10 @@ ui press New Campaign
 ui waitfor missions
 ui wait 800
 ui shot mission-browser-default
-ui choose [-] Red Alert 2: Allied (12)
+ui choose [-] Red Alert 2: Allied (0 / 12 completed)
 ui wait 600
 ui shot mission-browser-group-closed
-ui choose [+] Red Alert 2: Allied (12)
+ui choose [+] Red Alert 2: Allied (0 / 12 completed)
 ui wait 600
 ui shot mission-browser-ra2-names
 ui choose Operation: Lone Guardian
