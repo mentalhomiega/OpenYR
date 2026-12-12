@@ -21,8 +21,6 @@
 
 static char const * const ConfigName = "OPENTS.INI";
 
-namespace {
-
 // The colour of a mod's tint as 0xRRGGBB, written #rrggbb or as red,green,blue from 0 to 255.
 std::optional<unsigned> Parse_Accent(std::string const & text)
 {
@@ -39,6 +37,7 @@ std::optional<unsigned> Parse_Accent(std::string const & text)
 	return(std::nullopt);
 }
 
+namespace {
 
 // Adds the tints a mod's [Menu] Tints= names, or changes the ones an earlier mod added.
 void Read_Menu_Tints(INIClass const & ini, std::vector<DeploymentConfigClass::MenuTintConfig> & tints)

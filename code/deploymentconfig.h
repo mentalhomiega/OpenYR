@@ -15,6 +15,9 @@
 
 class INIClass;
 
+// A colour written #rrggbb or as red,green,blue from 0 to 255, as 0xRRGGBB; nothing when the text is neither.
+std::optional<unsigned> Parse_Accent(std::string const & text);
+
 /*
  * What a deployment asks of the game in its own OPENTS.INI, as against RA2MD.INI, which holds
  * a player's settings. Reading cannot fail: an unwritten key keeps its default.
