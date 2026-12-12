@@ -221,6 +221,7 @@
 #include "tube.h"
 #include "tutorial.h"
 #include "ui/dev/uiperfoverlay.h"
+#include "ui/uimodtheme.h"
 #include "ui/screens/campaign/uicampaign.h"
 #include "ui/screens/missionbrowser/uimissionbrowser.h"
 #include "ui/screens/cncnet/uicncnet.h"
@@ -8897,6 +8898,14 @@ SideType Prep_Speech_For_Side_Or_First(SideType side)
 /// expansion is running.</returns>
 ThemeType Fetch_Main_Menu_Theme(void)
 {
+	UIModTheme const * modtheme = UI_Mod_Theme();
+	if (modtheme != nullptr && !modtheme->MenuMusic.empty()) {
+		ThemeType const theme = Theme.From_Name(modtheme->MenuMusic.c_str());
+		if (theme != THEME_NONE) {
+			return(theme);
+		}
+		DebugString("[MenuTheme] The theme %s is not in the theme files, so the game's menu theme plays.\n", modtheme->MenuMusic.c_str());
+	}
 	if (Addon_Enabled(ADDON_FIRESTORM)) {
 		ThemeType theme = Theme.From_Name("FSMENU");
 		if (theme != THEME_NONE) {

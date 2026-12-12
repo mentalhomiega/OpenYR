@@ -927,6 +927,14 @@ static void Apply_Mod_Theme(Rml::ElementDocument & document, UIModTheme const * 
 	}
 	document.SetAttribute("data-modtokens", names);
 
+	if (!theme->Logo.empty()) {
+		document.SetClass("tint-logo", true);
+		Rml::Element * logo = document.GetElementById("logo");
+		if (logo != nullptr) {
+			logo->SetProperty("decorator", "image(" + theme->Logo + " contain center)");
+		}
+	}
+
 	if (document.GetAttribute<Rml::String>("data-modstyle", "") != theme->Folder + theme->Name) {
 		std::string const css = UI_Mod_Theme_Style(*theme);
 		if (!css.empty() && document.GetStyleSheetContainer() != nullptr) {
