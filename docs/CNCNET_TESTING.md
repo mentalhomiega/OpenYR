@@ -1,10 +1,10 @@
 # Testing OpenYR with the CnCNet client
 
-This page covers how the CnCNet client starts OpenYR's `Game.exe`, what our build does with the launch file, and which lobby options and game modes testers can use. The findings come from the client's config files and log, the copied lobby files, our own code, and one two-player match that testers played through the client with build 21, which stayed in sync. We have not run the client against later builds.
+This page covers how the CnCNet client starts OpenYR's `OpenYRGame.exe`, what our build does with the launch file, and which lobby options and game modes testers can use. The findings come from the client's config files and log, the copied lobby files, our own code, and one two-player match that testers played through the client with build 21, which stayed in sync. We have not run the client against later builds.
 
 ## Summary
 
-- The client starts the executable named by `GameExecutableNames` with `-SPAWN`, followed by `ExtraCommandLineParams`. Our `Game.exe` reads the `SPAWN.INI` the client writes and plays the match it describes.
+- The client starts the executable named by `GameExecutableNames` with `-SPAWN`, followed by `ExtraCommandLineParams`. Our `OpenYRGame.exe` reads the `SPAWN.INI` the client writes and plays the match it describes.
 - Our build needs no injected DLL. Ares, Phobos and the CnCNet spawner DLL are not needed for the options and modes below. [What Ares and Phobos give the setup](#what-ares-and-phobos-give-the-setup) lists each thing they provide.
 - Some lobby options and modes do not work in our build. Testers avoid them; see [Lobby options](#lobby-options) and [Game modes](#game-modes).
 - The main menu's CnCNet (experimental) entry is a lobby built into the game and needs no client. The play-test notes describe it. This page covers the CnCNet entry, which starts the client.
@@ -15,7 +15,7 @@ This page covers how the CnCNet client starts OpenYR's `Game.exe`, what our buil
 
 ### The CnCNet page
 
-Open the main menu and choose CnCNet. The page uses the install and the copy folder it remembers. Without a remembered install, it looks for one in this order: the `installpath` value under `HKLM\SOFTWARE\Westwood\Yuri's Revenge`, which the stock installer writes; the folder that holds the running `Game.exe`; and that folder's parent. A folder counts as an install when it holds `Resources\ClientDefinitions.ini` and `CnCNetYRLauncher.exe`. Choose folder... picks another install.
+Open the main menu and choose CnCNet. The page uses the install and the copy folder it remembers. Without a remembered install, it looks for one in this order: the `installpath` value under `HKLM\SOFTWARE\Westwood\Yuri's Revenge`, which the stock installer writes; the folder that holds the running `OpenYRGame.exe`; and that folder's parent. A folder counts as an install when it holds `Resources\ClientDefinitions.ini` and `CnCNetYRLauncher.exe`. Choose folder... picks another install.
 
 The copy goes to a destination folder, shown on the page's OpenYR copy line. Without a remembered destination, the default is:
 
@@ -23,7 +23,7 @@ The copy goes to a destination folder, shown on the page's OpenYR copy line. Wit
 - otherwise `<install> - OpenYR` beside the install, when the install's parent folder can be written;
 - otherwise `OpenYR CnCNet` in a `Games` folder on the drive Windows is on.
 
-Testers extract the package inside their Yuri's Revenge folder, so the running `Game.exe` is often inside the install. The default never puts a new copy in the running build's folder, because the copy would then sit inside the install.
+Testers extract the package inside their Yuri's Revenge folder, so the running `OpenYRGame.exe` is often inside the install. The default never puts a new copy in the running build's folder, because the copy would then sit inside the install.
 
 Change destination... picks another folder. The folder must be empty, or hold an OpenYR copy of the same install. The page never asks for administrator rights, so a folder it cannot write to is refused and the page says so.
 
@@ -44,9 +44,9 @@ The page reports three things about the copy:
 
 - whether the copy exists and where it is;
 - whether its edited files still hold the values the copy needs;
-- whether its `Game.exe` is the same file as this build's.
+- whether its `OpenYRGame.exe` is the same file as this build's.
 
-When the client update has undone the edits, the button reads Repair copy. Repair and Update copy run the same job: they copy `Game.exe`, `Language.dll` and the `ui` folder again and make the edits again. They do not copy the install again.
+When the client update has undone the edits, the button reads Repair copy. Repair and Update copy run the same job: they copy `OpenYRGame.exe`, `Language.dll` and the `ui` folder again and make the edits again. They do not copy the install again. A copy made before the game was renamed from `Game.exe` to `OpenYRGame.exe` is migrated by an update: the stock `game.exe` is put back from `game.exe.cncnet-orig` (which is removed), `OpenYRGame.exe` is added, and `GameExecutableNames` and `CompatibilityCheckExecutables` name `OpenYRGame.exe` in place of `Game.exe`. Until then the page reads Repair copy.
 
 Remove OpenYR copy asks for confirmation. It deletes only a folder that holds the marker file. Start CnCNet runs `CnCNetYRLauncher.exe` from the copy and then ends this game, as Exit Game does.
 
@@ -54,7 +54,7 @@ The page's screenshots come from a fake install. `tests/autotest/cncnet-page-fix
 
 ### The script
 
-Double-click `CnCNet setup.bat` in the unpacked OpenYR folder, which holds `Game.exe` and `Language.dll`. It asks whether to make a copy or remove one.
+Double-click `CnCNet setup.bat` in the unpacked OpenYR folder, which holds `OpenYRGame.exe` and `Language.dll`. It asks whether to make a copy or remove one.
 - Making a copy finds the CnCNet install or asks for it with a folder picker, shows where the copy will go, and asks before it copies anything. It can also add an "OpenYR CnCNet" desktop shortcut to the copy's `CnCNetYRLauncher.exe`.
 - Removing one asks for the copy folder and confirms before deleting it.
 
@@ -74,9 +74,9 @@ The script prints each change as it makes it:
 
 | File in the copy | Change | Why |
 | --- | --- | --- |
-| `game.exe` | Replaced by `Game.exe`; the stock file is kept as `game.exe.cncnet-orig` | The client starts the game from `GameExecutableNames` |
+| `OpenYRGame.exe` | Added from the build; the client's own `game.exe` is left as it is | The client starts the game from `GameExecutableNames` |
 | `Language.dll`, `ui\` | Added from the build | The engine needs them |
-| `Resources\ClientDefinitions.ini` | `GameExecutableNames=Game.exe`, `ExtraCommandLineParams=-SYNCLOG`, `Game.exe` added to `CompatibilityCheckExecutables`; the original is kept | Starts OpenYR and adds it to the compatibility check |
+| `Resources\ClientDefinitions.ini` | `GameExecutableNames=OpenYRGame.exe`, `ExtraCommandLineParams=-SYNCLOG`, `OpenYRGame.exe` added to `CompatibilityCheckExecutables`; the original is kept | Starts OpenYR and adds it to the compatibility check |
 | `OPENTS.INI` | New file: `[Files]` `Settings=OPENYR.INI` | Keeps our settings out of `RA2MD.INI`, which the client also uses |
 | `updateconfig.ini`, `Resources\Config\UpdaterConfig_*.ini` | Update mirror set to `https://127.0.0.1:9/`; originals kept | See [Updater](#updater) |
 | `Resources\ClientDefinitions.ini` | Made read-only | See [Updater](#updater) |
@@ -95,7 +95,7 @@ We tested the script against a scratch copy with the text files of the client fo
 
 ## Updater
 
-The client checks its installed files at start. The `version` file lists each installed file with a hash, including `Resources/ClientDefinitions.ini`, `INI/MPMaps.ini` and the lobby configs. An edited `ClientDefinitions.ini` no longer matches its entry, so an update would write the stock copy back. `Game.exe` is not in the list.
+The client checks its installed files at start. The `version` file lists each installed file with a hash, including `Resources/ClientDefinitions.ini`, `INI/MPMaps.ini` and the lobby configs. An edited `ClientDefinitions.ini` no longer matches its entry, so an update would write the stock copy back. `OpenYRGame.exe` is not in the list.
 
 The update channel decides which mirror the client uses. `Resources\OptionsWindow.ini` maps each channel to a file in `Resources\Config\`, and the client copies that file over `updateconfig.ini` (`OverwriteOnMismatch`). The setup script therefore changes all four channel files and `updateconfig.ini`, and marks `ClientDefinitions.ini` read-only.
 
@@ -204,7 +204,7 @@ If you start the game yourself with `-USERDIR`, you can set `SyncLog=yes` under 
 
 ## Where the logs go
 
-The game writes its logs to a `Debug` folder beside `Game.exe`:
+The game writes its logs to a `Debug` folder beside `OpenYRGame.exe`:
 
 - `DEBUG_<date>_<time>.LOG` is the debug log of one game.
 - `SYNC_H<heap>_<date>_<time>_F<frame>.LOG` is the out-of-sync report, written when a game goes out of sync.
@@ -222,12 +222,12 @@ Send us, from every machine in the match:
 
 | Item | Status |
 | --- | --- |
-| Launch file reader (`SPAWN.INI`: seats, tunnel, mode index) | Built into `Game.exe`; `spawncontract` in ctest |
-| CnCNet page: copy, destination, edits, marker, update, removal, start, remembered choices | Built into `Game.exe`; `cncnetcopy` in ctest and the page screenshots. Not run with the client |
+| Launch file reader (`SPAWN.INI`: seats, tunnel, mode index) | Built into `OpenYRGame.exe`; `spawncontract` in ctest |
+| CnCNet page: copy, destination, edits, marker, update, removal, start, remembered choices | Built into `OpenYRGame.exe`; `cncnetcopy` in ctest and the page screenshots. Not run with the client |
 | Superweapons key | Read case-insensitively from this build on, as gamemd does. See [Lobby options](#lobby-options) |
 | Unknown command-line switches | Ignored by the parser. Not seen in a running game |
 | The exact command line the client builds | Not verified. `client.log` does not record it |
-| The client starts `Game.exe` from the copy | Played in one match with build 21. Not repeated on later builds |
+| The client starts `OpenYRGame.exe` from the copy | Played in one match with build 21. Not repeated on later builds |
 | The updater leaves the copy's edits alone | Not verified |
 | The public CnCNet tunnel accepts OpenYR packets | Not verified. We have only our local relay, `scripts/cncnet_tunnel_relay.py` |
 | Lobby options and map code | Checked against our key catalog; see the tables |
@@ -238,7 +238,7 @@ Send us, from every machine in the match:
 The client builds the command line in its own code, so the copied files do not show the final string. From `Resources\ClientDefinitions.ini` we expect:
 
 ```text
-Game.exe -SPAWN -SYNCLOG
+OpenYRGame.exe -SPAWN -SYNCLOG
 ```
 
 - `GameExecutableNames` names the program. Only its first entry is used.
@@ -250,7 +250,7 @@ The stock config passes Syringe's `-i=` DLL options and `gamemd-spawn.exe --args
 
 ### Switches the stock config passes
 
-| Switch | Game.exe | Needed for OpenYR |
+| Switch | OpenYRGame.exe | Needed for OpenYR |
 | --- | --- | --- |
 | `-LOG` | Ignored | No. Use `-SYNCLOG` for the per-frame log |
 | `-CD` | Ignored. We found no disc check in the code to switch off | No |
@@ -261,19 +261,19 @@ Command-line switches are matched exactly, or by a fixed prefix, in `Parse_Comma
 
 ### Compatibility check
 
-The client compares `CnCNetYRLauncher.exe`, `gamemd.exe` and `gamemd-spawn.exe`. Its log also lists `Resources\clientdx.exe`. `Game.exe` is not in the stock list, so two testers on different OpenYR builds would not be refused. The setup script adds `Game.exe` to `CompatibilityCheckExecutables`. Whether the client then refuses a mismatched join is not verified.
+The client compares `CnCNetYRLauncher.exe`, `gamemd.exe` and `gamemd-spawn.exe`. Its log also lists `Resources\clientdx.exe`. `OpenYRGame.exe` is not in the stock list, so two testers on different OpenYR builds would not be refused. The setup script adds `OpenYRGame.exe` to `CompatibilityCheckExecutables`. Whether the client then refuses a mismatched join is not verified.
 
 Both testers still run the same build, as the tester guide says. Our build also checks this itself: each player sends the others its game build, data and mods when the match starts, and a player whose build, data or mods differ ends the start with a message that names the difference ([Peer check](NETCODE.md#peer-check)). The client's own check is not needed for this.
 
 ## What Ares and Phobos give the setup
 
-Each row says whether `Game.exe` already does the job, could do it natively, or does not need it. "Size" is our rough estimate of the native work.
+Each row says whether `OpenYRGame.exe` already does the job, could do it natively, or does not need it. "Size" is our rough estimate of the native work.
 
 We recounted the unread keys on 2026-12-03 with [inicheck](INICHECK.md), run on the rules file with each client file added after it. The count is of distinct key names; it is approximate, because the check skips sections it cannot place. The older counts (289, 324 and 79) predate the keys that Ares and Phobos add for mods.
 
-| Feature | Provided by | Used by the lobby options above | Game.exe | Native size |
+| Feature | Provided by | Used by the lobby options above | OpenYRGame.exe | Native size |
 | --- | --- | --- | --- | --- |
-| Starting the game through a loader (`-i=` DLL options, `gamemd-spawn.exe --args=`) | Syringe, `gamemd-spawn.exe` | Yes, in the stock config | Not needed. `Game.exe` is the executable | None |
+| Starting the game through a loader (`-i=` DLL options, `gamemd-spawn.exe --args=`) | Syringe, `gamemd-spawn.exe` | Yes, in the stock config | Not needed. `OpenYRGame.exe` is the executable | None |
 | The `-SPAWN` start | `gamemd-spawn.exe` | Yes | Native: `Spawner_Request` in `code/init.cpp` | None |
 | Launch file reader: seats, options, GameMode, saves, waits | `CnCNet-Spawner.dll` | Yes | Native: `code/spawnerconfig.cpp` and `code/spawner.cpp` | None for the keys above |
 | Tunnel: `[Tunnel]`, tunnel numbers | `CnCNet-Spawner.dll` and the CnCNet tunnel servers | Online lobbies | Client side is native (`Ipx.Configure_Tunnel`). The wire format against the public servers is not verified | Verification first. Protocol work if it differs |
@@ -294,7 +294,7 @@ We recounted the unread keys on 2026-12-03 with [inicheck](INICHECK.md), run on 
 If the CnCNet client were to run OpenYR as its own game type, it would need these changes. We describe them here only. Any contact with the CnCNet maintainers is a decision for us to make first.
 
 - A `ClientGameType` for OpenYR, alongside `Ares`. The type would select its own option list, with the RA2 mode, Ares-era AI and ladder maps left out.
-- `GameExecutableNames=Game.exe` and `Game.exe` in `CompatibilityCheckExecutables` as stock entries, so two builds are compared by the client itself.
+- `GameExecutableNames=OpenYRGame.exe` and `OpenYRGame.exe` in `CompatibilityCheckExecutables` as stock entries, so two builds are compared by the client itself.
 - Its own update channel, so an OpenYR install is not overwritten by the YR channel.
 - Its own presence identifier in place of `CnCNetLiveStatusIdentifier=cncnet5_yr`, so OpenYR lobbies are not listed with stock YR games.
 - Tunnel acceptance for the OpenYR packets, which needs a test with the CnCNet side.
@@ -307,6 +307,6 @@ Our `SPAWN.INI` reader already reads the file the client writes for a stock matc
 - Does a Land Rush match on index 6 play as the client's Land Rush? The index is the one the client sends; the rules behind it are not checked.
 - Does the public CnCNet tunnel accept our packets?
 - Does the client start cleanly with the update mirrors and the read-only file in place?
-- Does the client refuse a join with a different `Game.exe`, now that it is in the compatibility list?
+- Does the client refuse a join with a different `OpenYRGame.exe`, now that it is in the compatibility list?
 - What do `SpecialHouseIsAlly`, `DefeatedBecomesObserver` and `Observer.ShowAIOnSidebar` change in the client?
 - Which maps are safe? The copied client folder has no `.map` files, so the map check is still open.

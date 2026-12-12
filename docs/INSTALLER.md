@@ -25,8 +25,8 @@ A launcher with no `content.ini` beside it logs that and goes on without the win
 
 | What | Where |
 | --- | --- |
-| Package files | The install folder, beside `Game.exe`. The game looks there before any other folder. The player's own copy of the game, named by `DataDirectory=`, is read and never written. |
-| Mods | `Mods\<folder>` in the install folder, beside `Game.exe`. The game and the mod picker read it before the `Mods` folder of the data directory. |
+| Package files | The install folder, beside `OpenYRGame.exe`. The game looks there before any other folder. The player's own copy of the game, named by `DataDirectory=`, is read and never written. |
+| Mods | `Mods\<folder>` in the install folder, beside `OpenYRGame.exe`. The game and the mod picker read it before the `Mods` folder of the data directory. |
 
 A package counts as installed when its files are in the install folder or the data directory. A `-DATADIR=` argument replaces the data directory for the check.
 
@@ -46,7 +46,7 @@ A file is hard-linked when the source is on the same volume, and copied otherwis
 | `Optional` | Patterns that are copied when a source has them and never change the state. |
 | `Known` | `name,size,sha256`, repeatable. An installed file of another size makes the package Update available. A copied file that does not match is deleted. |
 
-The required files are those `Game.exe` mounts at startup: `RA2.MIX`, `LANGUAGE.MIX`, `RA2MD.MIX`, `LANGMD.MIX` and one of `AUDIOMD.MIX` or `AUDIO.MIX`. `EXPANDMD01.MIX` and the other expansion, map and cache archives are optional in the game, so they are in `Optional`.
+The required files are those `OpenYRGame.exe` mounts at startup: `RA2.MIX`, `LANGUAGE.MIX`, `RA2MD.MIX`, `LANGMD.MIX` and one of `AUDIOMD.MIX` or `AUDIO.MIX`. `EXPANDMD01.MIX` and the other expansion, map and cache archives are optional in the game, so they are in `Optional`.
 
 ### Source
 

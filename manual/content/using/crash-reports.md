@@ -63,7 +63,7 @@ If one section faults while it is being written, the section ends with a note an
 
 ## Addresses and symbols
 
-The crash handler looks for the symbol file (`Game.pdb` or `GameD.pdb`) in the executable's directory, whatever directory the game was launched from. Keep the symbol file beside the executable to get function names and source lines in the report.
+The crash handler looks for the symbol file (`OpenYRGame.pdb` or `OpenYRGameD.pdb`) in the executable's directory, whatever directory the game was launched from. Keep the symbol file beside the executable to get function names and source lines in the report.
 
 Without a usable symbol file, the report still identifies every address by module name and offset. The `Symbols` line in the header gives the reason:
 
@@ -94,14 +94,14 @@ The report is a block in the debug log that starts `HANG: main thread stuck for 
 
 The `Exceptions` folder beside the executable gets a folder named `exception-hang-...`, which holds `minidump.dmp` and `stall.txt`. `stall.txt` has the log block's lines plus:
 
-- `Linked` and `PDB id`, the link time and the GUID and age of the executable's symbol file. A minidump can be read with a `Game.pdb` only when both match.
+- `Linked` and `PDB id`, the link time and the GUID and age of the executable's symbol file. A minidump can be read with a `OpenYRGame.pdb` only when both match.
 - `Waiting on`, when the main thread is waiting for a critical section: its address, whether it is the process heap's lock, its owner, and how many threads wait for it.
 - A `Threads` list with every thread in the process: its identifier, its name when it has one, the processor time it has used, whether another thread had suspended it or it stopped in a system wait, and its top frames. Threads with the same stack share one entry.
 - The status of the minidump.
 
 The game suspends each thread only for the moment it copies the thread's registers and the top of its stack. Listing the threads, copying them and writing a first `stall.txt` use no memory from the process heap, so a stall caused by a blocked heap still leaves that file. It has module offsets in place of symbol names and no thread names, and says `Symbols     : not resolved yet`. The game then writes `stall.txt` again with names, symbols and the minidump status. If the symbol handler stays busy for 2 seconds, the file says so and no minidump is written. The minidump writer suspends threads and allocates; if it stops, `stall.txt` still ends with `Minidump    : being written`, and the log lines after the first one do not appear.
 
-A run of an autotest script also copies `Game.pdb` to `Exceptions\symbols\Game.pdb\<GUID and age>`, once per build, and `stall.txt` and `except.txt` name that folder as `pdb copy`. Players' runs keep no copy, since the file is over 100 MB. The linker adds one to the pdb's age at every link, so a pdb from a later build of the same sources does not match an earlier dump.
+A run of an autotest script also copies `OpenYRGame.pdb` to `Exceptions\symbols\OpenYRGame.pdb\<GUID and age>`, once per build, and `stall.txt` and `except.txt` name that folder as `pdb copy`. Players' runs keep no copy, since the file is over 100 MB. The linker adds one to the pdb's age at every link, so a pdb from a later build of the same sources does not match an earlier dump.
 
 Nothing is timed before the first message pump after the game's one-time initialization. A scenario load is reported only after 60 seconds, or after `HangSeconds` when that is longer. The wait starts again when the load ends. A native message box waiting for an answer is not reported.
 

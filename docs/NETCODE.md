@@ -468,7 +468,7 @@ A player who sent no report, as every build before this check does, is logged as
 
 | Value | Effect |
 | --- | --- |
-| `Refuse` (default, also any other text) | Shows a message that names each player who differs and how, writes it to the debug log as `[PeerCheck]` lines, and ends the start. `Game.exe` exits, so the client or lobby that started it sees it go. Every machine that sees a difference ends its own start, so all players get a message. A machine that ends the start keeps its network open for up to three seconds so that the others receive its report. |
+| `Refuse` (default, also any other text) | Shows a message that names each player who differs and how, writes it to the debug log as `[PeerCheck]` lines, and ends the start. `OpenYRGame.exe` exits, so the client or lobby that started it sees it go. Every machine that sees a difference ends its own start, so all players get a message. A machine that ends the start keeps its network open for up to three seconds so that the others receive its report. |
 | `Warn` | Writes the same `[PeerCheck]` lines and starts the match. It is likely to go out of sync. |
 | `Off` | Sends no report and judges none, like an older build. |
 

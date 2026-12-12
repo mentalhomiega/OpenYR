@@ -810,7 +810,7 @@ DRAW_PROBE count 125746 stack 0002f1a3 00056c10 ...
 DRAW_PROBE_BLIT count 252190 pixels 1016212261 kind class RLEBlitTransXlatAlphaZRead<unsigned short>
 ```
 
-- A `DRAW_PROBE` line gives how many locks came from one call stack, most frequent first, as the return addresses of up to six callers relative to `Game.exe`. Add the image base 0x400000 and pass them to `llvm-symbolizer --obj=Game.exe` with the build's `Game.pdb` to get the functions. The stacks are recorded on Windows only.
+- A `DRAW_PROBE` line gives how many locks came from one call stack, most frequent first, as the return addresses of up to six callers relative to `OpenYRGame.exe`. Add the image base 0x400000 and pass them to `llvm-symbolizer --obj=OpenYRGame.exe` with the build's `OpenYRGame.pdb` to get the functions. The stacks are recorded on Windows only.
 - A `DRAW_PROBE_BLIT` line gives the number of blits of one blitter type and the clipped pixels they covered.
 
 ## Comparing map draws
@@ -840,10 +840,10 @@ It pairs the lines by frame and by their order within that frame, so a line miss
 
 ## Two-copy sync test
 
-`scripts/run_netsync.ps1` runs two copies of one build as a two-player match over 127.0.0.1. It then reports whether the copies stayed in step. Both copies run hidden and muted, with no movies and no question about sending problem reports. `-GameExe` names the `Game.exe` to run and `-DataDir` the Yuri's Revenge folder that holds the game data; the runner only reads that folder.
+`scripts/run_netsync.ps1` runs two copies of one build as a two-player match over 127.0.0.1. It then reports whether the copies stayed in step. Both copies run hidden and muted, with no movies and no question about sending problem reports. `-GameExe` names the `OpenYRGame.exe` to run and `-DataDir` the Yuri's Revenge folder that holds the game data; the runner only reads that folder.
 
 ```text
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -GameExe build\bin\Release\Game.exe -DataDir "C:\Games\Yuri's Revenge" -Seconds 400
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -GameExe build\bin\Release\OpenYRGame.exe -DataDir "C:\Games\Yuri's Revenge" -Seconds 400
 ```
 
 Each copy starts with `-SYNCLOG`, which writes one line to its debug log for every game frame:
@@ -865,9 +865,9 @@ The exit code is `0` when the copies agree on every common frame, `3` when they 
 
 | Parameter | Default | Effect |
 | --- | --- | --- |
-| `-GameExe` | required | The `Game.exe` both copies run |
+| `-GameExe` | required | The `OpenYRGame.exe` both copies run |
 | `-DataDir` | required | The Yuri's Revenge folder with the game data |
-| `-WorkDir` | `netsync` beside `Game.exe` | Holds each copy's user folder and the relay log |
+| `-WorkDir` | `netsync` beside `OpenYRGame.exe` | Holds each copy's user folder and the relay log |
 | `-Map` | `XMP29U2.MAP` | The skirmish map |
 | `-Seconds` | `120` | How long both copies run before the runner stops them |
 | `-AI` | `2` | Computer players, seated the same way on both copies |
@@ -906,7 +906,7 @@ Each copy has its own user folder, `side-a-user` or `side-b-user` in the work fo
 - The runner writes `0 log NETSYNC_SIDE_A` (or `_B`) as the first line of each copy's script, and finds each copy's debug log by that marker.
 - Both copies write to the build's `Debug` folder. Each run deletes the `DEBUG_*.LOG` and `SYNC_*.LOG` files there first, so use `-KeepDir` to keep a run's logs.
 - Runs of different builds can run at once, so each port a run uses is held by a machine-wide lock for the run. A run given no port parameter moves all of its ports (game, third seat, relay and bridges) up by 100, up to 15 times, until none is locked or bound. A run given a port waits for that port instead. If a copy still fails to bind its port, the runner prints `RESULT: PORT IN USE` and exits with `1`: the other copy would otherwise play whatever program answers on the peer port and report a desync.
-- Runs of one `Game.exe` take turns. The runner holds two of four game slots that every runner on the machine shares, so at most four copies run at once.
+- Runs of one `OpenYRGame.exe` take turns. The runner holds two of four game slots that every runner on the machine shares, so at most four copies run at once.
 
 ### The harness in a network game
 

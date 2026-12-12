@@ -27,8 +27,8 @@ If CMake cannot find a Visual Studio installation through the Visual Studio Inst
 
 Builds write their runnable files to `build/bin/<configuration>/` and copy nothing into `Run/`:
 
-- Debug: `GameD.exe`, `GameD.pdb`, `GameD.map`, `Language.dll`, and the `ui/` directory
-- Release: `Game.exe`, `Game.pdb`, `Game.map`, `Language.dll`, and the `ui/` directory
+- Debug: `OpenYRGameD.exe`, `OpenYRGameD.pdb`, `OpenYRGameD.map`, `Language.dll`, and the `ui/` directory
+- Release: `OpenYRGame.exe`, `OpenYRGame.pdb`, `OpenYRGame.map`, `Language.dll`, and the `ui/` directory
 
 ## The executable cannot initialize game data
 

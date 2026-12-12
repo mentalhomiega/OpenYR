@@ -1,6 +1,6 @@
 # The OpenYR launcher and beta updates
 
-`OpenYR.exe` is the launcher the setup program (`OpenYR-beta<N>-Setup.exe`) installs beside `Game.exe`. The setup is the supported way to install and update; the zip is a fallback and has no install record, so the game offers no updates for it. The Start Menu and desktop shortcuts start it. It starts `Game.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
+`OpenYR.exe` is the launcher the setup program (`OpenYR-beta<N>-Setup.exe`) installs beside `OpenYRGame.exe`. The setup is the supported way to install and update; the zip is a fallback and has no install record, so the game offers no updates for it. The Start Menu and desktop shortcuts start it. It starts `OpenYRGame.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
 
 The game checks our GitHub releases for a newer beta and offers it on its title menus. We never update without the player pressing Update, and the check never delays the menus.
 
@@ -11,6 +11,19 @@ The game checks our GitHub releases for a newer beta and offers it on its title 
 - To stop update checks, set `Check=no` under `[Update]` in `OPENTS.INI`. The game and the launcher still start.
 - A failed update leaves the installed version as it was and starts it. Run the newest `OpenYR-beta<N>-Setup.exe` over the install to update by hand; settings and saves are kept.
 - To stop the mod picker from opening, tick "Do not ask again" in it, or turn off "Ask which mod to use when OpenYR starts" on the in-game Mods page. The launcher's `/PICKER` switch shows it again for one run.
+
+## The game executable's name
+
+The game is `OpenYRGame.exe`. Builds before the rename shipped it as `Game.exe`, a name that NVIDIA's overlay and GeForce Experience match to another game. The debug build is `OpenYRGameD.exe`, and the symbol and map files follow the new name.
+
+An install that still has `Game.exe` keeps working:
+
+- The launcher starts `OpenYRGame.exe`, and starts `Game.exe` only when `OpenYRGame.exe` is missing. It counts a running game of either name as running.
+- The setup writes `OpenYRGame.exe` and then removes `Game.exe`, which the install record names. A `Game.exe` the record does not name is not ours, and stays. Shortcuts that the setup made earlier, to the launcher or to `Game.exe`, are made again to start the launcher.
+- A file-level update writes `OpenYRGame.exe` first and removes `Game.exe` last. A `Game.exe` that cannot be removed stays, and the update still counts. The record no longer names it.
+- A launcher from before the rename refuses a file list without `Game.exe`, so it falls back to the setup, which does the same work.
+- Shortcuts that the player made to `Game.exe` itself are not changed. They stop working once `Game.exe` is removed and have to be pointed at `OpenYR.exe` or `OpenYRGame.exe`.
+- Settings, saves and the user folder do not depend on the executable's name.
 
 ## What the game does
 
@@ -25,10 +38,10 @@ The game checks our GitHub releases for a newer beta and offers it on its title 
 
 1. It waits for the game's process to close, up to 60 seconds.
 2. It reads the feed again, as the check above does, and stops with a message if nothing newer is offered. It does not ask a question.
-3. It copies itself to a temporary folder and starts the copy. When the offer includes a patch, the copy tries the file-level update below first. Otherwise, or when that fails, it downloads the setup and its checksum, checks the SHA-256 digest, waits for the launcher to close, runs the setup silently over the install, and then starts `Game.exe`.
+3. It copies itself to a temporary folder and starts the copy. When the offer includes a patch, the copy tries the file-level update below first. Otherwise, or when that fails, it downloads the setup and its checksum, checks the SHA-256 digest, waits for the launcher to close, runs the setup silently over the install, and then starts `OpenYRGame.exe`.
 4. A failed download, a checksum that does not match, or a setup that does not finish stops the update. The copy tells the player and starts the version already installed.
 
-Both routes run only after the game has closed: the launcher waits for the game's process (step 1), the copy checks that no `Game.exe` from the install is running, and the install is changed only once the launcher has closed too.
+Both routes run only after the game has closed: the launcher waits for the game's process (step 1), the copy checks that no `OpenYRGame.exe` from the install is running, and the install is changed only once the launcher has closed too.
 
 The copy runs from the temporary folder because the setup replaces `OpenYR.exe` in the install. The launcher exits as soon as the copy starts, so nothing in the install folder is in use while the setup runs.
 
@@ -79,7 +92,7 @@ The picker is not shown, and the log says why, when:
 
 The launcher writes the choice as `Mods=` under `[Options]` in the settings file the game writes: `RA2MD.INI` (or the file `[Files] Settings=` names) in the user directory. It changes that line alone and keeps every other line and its line ends. When the user directory has no copy, the new file starts from the copy the game would read, in the install folder or the data directory. Choosing no mods writes `Mods=,`, which overrides a list in `OPENTS.INI`, as the in-game Mods page does.
 
-The in-game Mods page and the picker read and write the same key with the same rules, so each shows what the other chose. A mod chosen in the launcher is in force the next time `Game.exe` starts, and a list saved in the game is the picker's starting point. The launcher compiles `code/modchoice.cpp`, the code behind the in-game page, for the list syntax and the rules for which folder names a list can hold. A folder whose name holds a comma or semicolon, or starts or ends with a space, is not offered.
+The in-game Mods page and the picker read and write the same key with the same rules, so each shows what the other chose. A mod chosen in the launcher is in force the next time `OpenYRGame.exe` starts, and a list saved in the game is the picker's starting point. The launcher compiles `code/modchoice.cpp`, the code behind the in-game page, for the list syntax and the rules for which folder names a list can hold. A folder whose name holds a comma or semicolon, or starts or ends with a space, is not offered.
 
 "Do not ask again" writes `ModPicker=no` under `[Launcher]` in the same file. The launcher and the game read the value as a boolean: a value starting with `N`, `F` or `0` is no, and anything else, or no key, is yes. The in-game Mods page has a check box, "Ask which mod to use when OpenYR starts", for the same setting.
 
@@ -93,7 +106,7 @@ The in-game Mods page and the picker read and write the same key with the same r
 | `[Update] OfferExperimental=` | `yes` | `no`, `0`, `off` or `false` stops pre-releases from being offered. |
 | `[Update] PatchMaxPercent=` | `80` | A patch is used only when its size is at most this percent of the setup's. `0` turns patches off, and the update always downloads the setup. A value that is not a number from 0 to 100 reads as 80. |
 | `[Paths] DataDirectory=` | set by the setup | The Yuri's Revenge folder. The update passes it to the setup. |
-| `[Paths] UserDirectory=` | `user` | The folder for settings, saves and the launcher log. A relative path is taken from the install folder. The mod picker writes its choice to the settings file in this folder, and beside `Game.exe` when the key is absent, as the game does. |
+| `[Paths] UserDirectory=` | `user` | The folder for settings, saves and the launcher log. A relative path is taken from the install folder. The mod picker writes its choice to the settings file in this folder, and beside `OpenYRGame.exe` when the key is absent, as the game does. |
 | `[Paths] Mods=` | empty | The mods used while the player's settings hold no list. The picker reads it and never writes it. |
 | `[Files] Settings=` | `RA2MD.INI` | The name of the player's settings file. |
 
@@ -101,14 +114,14 @@ The launcher reads comments as the game does: a `;` ends the value, so `Check=no
 
 ## Switches
 
-The launcher passes any argument it does not know to `Game.exe`, and so does anything after `--`. These switches are the launcher's own:
+The launcher passes any argument it does not know to `OpenYRGame.exe`, and so does anything after `--`. These switches are the launcher's own:
 
 | Switch | Effect |
 | --- | --- |
 | `/FEED=<url or path>` | The feed for this run, instead of `[Update] FeedURL=`. |
 | `/LOG=<file>` | The log file. The default is `user\OpenYR-Launcher.log`. |
 | `/CHECKONLY` | Reports what it would do, as if `AskInLauncher=yes`, and exits. It asks nothing, downloads nothing, changes nothing and starts nothing. |
-| `/NOGAME` | Does not start `Game.exe`. |
+| `/NOGAME` | Does not start `OpenYRGame.exe`. |
 | `/QUIET` | Shows no message box and asks no question. The log keeps the text. |
 | `/NOSHORTCUTS` | Passed to the setup on an update. The setup writes no shortcuts or registry entry. |
 | `/NOPICKER` | Does not show the mod picker this run. |
