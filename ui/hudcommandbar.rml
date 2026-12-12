@@ -12,6 +12,7 @@
 	<title>Command bar</title>
 	<link type="text/rcss" href="hud.rcss"/>
 	<link type="text/rcss" href="hudcommandbar.rcss"/>
+	<link type="text/rcss" href="hudlook.rcss"/>
 </head>
 <body data-model="hudcommandbar">
 	<!-- The bar's font size is one pixel of the game's frame at the bar's scale, so the chrome's and the buttons' rules are in em (hud.rcss). -->
@@ -20,6 +21,7 @@
 		<div class="frame chrome" data-class-hidden="art">
 			<div class="chrome-fill" data-style-image-color="fill"></div>
 			<div class="chrome-edge" data-style-image-color="border"></div>
+			<div class="chrome-trim"></div>
 		</div>
 		<div class="key" data-for="button : buttons" data-class-disabled="button.disabled" data-style-left="button.left" data-style-top="button.top" data-style-width="button.size" data-style-height="button.size" data-event-click="queue('command', button.index)">
 			<img class="up" data-attr-src="button.icon" data-attr-rect="button.up"/>

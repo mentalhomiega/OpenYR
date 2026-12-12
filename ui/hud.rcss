@@ -101,7 +101,8 @@ body.hud-classic.boxed .plate .text
    pframes.png with a clear middle (drawn by tools/uitheme/make_frames.py), coloured by the model with the side's
    colour. The fill is a sprite of the same shape that the model colours with the background colour at the Sidebar
    opacity, so that setting works and the fill stays inside the cut corners. The frame reaches one frame pixel beyond
-   the box, as the dark outer line did. */
+   the box, as the dark outer line did. A third layer, the trim, is for a sprite that keeps its own colours; the look
+   of the build panel and the command bar (hudlook.rcss) may give each layer another sprite. */
 @spritesheet pframes
 {
 	src: pframes.png;
@@ -127,7 +128,8 @@ body.hud-classic.boxed .plate .text
 }
 
 .chrome-fill,
-.chrome-edge
+.chrome-edge,
+.chrome-trim
 {
 	position: absolute;
 	display: block;
