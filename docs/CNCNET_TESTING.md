@@ -110,7 +110,8 @@ has unit tests in `tests/cncnet/cncnettest.cpp` (`Test_Host_Controls`, `Test_Aut
 
 | Script | What it checks |
 | --- | --- |
-| `cncnet-host-tools.txt` | Hosts a room; the guest bot joins. Ban removes it and it stays out after its next try; Lock and Unlock show in the room and the game list; Auto-start starts the match when the guest is ready. |
+| `cncnet-host-tools.txt` | Hosts a room; the guest bot joins. Ban removes it (the stand-in log shows MODE +b, then KICK) and it stays out after its next try; Lock and Unlock show in the room and the game list; the Auto-start box can be ticked. |
+| `cncnet-host-autostart.txt` | Hosts a room with Auto-start on; when the guest is ready the match starts without pressing Go. Needs `MatchArguments=-AUTOTEST=<child script>` in the settings. |
 | `cncnet-ignore.txt` | Ignores a lobby user and a room guest: their chat is hidden, the list file holds the nick, Unignore shows the chat again. |
 
 The stand-in also lets a test see what the game sent: `--log FILE` writes each line to and from every client, so a `MODE #... +b nick!*@*`
