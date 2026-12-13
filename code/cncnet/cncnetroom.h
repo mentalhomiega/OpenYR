@@ -160,6 +160,24 @@ class CnCNetRoomClass
 		void Remove_Player(std::string const & name, std::string const & reason);
 		bool Can_Start(void) const;
 
+		// Host only: removes the player as Remove_Player does and refuses the nick for the rest of this room's session.
+		// The channel gets a ban on "<nick>!*@*" first (MODE +b), so the chat network keeps the nick out as well, and
+		// Admit refuses the nick should it get in anyway. A ban is never written to a file.
+		void Ban_Player(std::string const & name, std::string const & reason);
+		bool Is_Banned(std::string const & name) const;
+		std::vector<std::string> const & Banned(void) const { return(BanList); }
+
+		// Host only: locks the room, so nobody new gets in (MODE +i, the channel's invite-only mode, with the players
+		// already in staying), or unlocks it again (MODE -i). The game list shows a locked room with its padlock.
+		void Set_Locked(bool locked);
+		bool Locked(void) const { return(IsLocked); }
+
+		// Host only, and never sent to anybody: whether the host's screen starts the match by itself the moment
+		// Can_Start holds, which is when every guest is ready.
+		void Set_Auto_Start(bool on) { AutoStart = on; }
+		bool Auto_Start(void) const { return(AutoStart); }
+		bool Auto_Start_Due(void) const { return(IsHost && AutoStart && Can_Start()); }
+
 		// Host only: how many people have joined the channel but not said hello yet; they hold the start back.
 		std::size_t Pending_Count(void) const { return(Pending.size()); }
 
@@ -233,6 +251,9 @@ class CnCNetRoomClass
 		uint64_t JoinedAt = 0;
 		std::vector<CnCNetRoomPlayerType> PlayerList;
 		std::vector<PendingType> Pending;
+		std::vector<std::string> BanList;
+		bool IsLocked = false;
+		bool AutoStart = false;
 		std::map<std::string, std::string> OptionList;
 		std::map<std::string, std::string> StartList;
 		std::map<std::string, std::string> StartOptions;

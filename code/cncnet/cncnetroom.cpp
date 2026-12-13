@@ -475,6 +475,14 @@ void CnCNetRoomClass::Seat_Joiner(CnCNetRoomPlayerType player)
 
 bool CnCNetRoomClass::Admit(CnCNetRoomPlayerType const & player)
 {
+	if (Is_Banned(player.Name)) {
+		Refuse(player.Name, "The host banned you from this room.");
+		return(false);
+	}
+	if (IsLocked) {
+		Refuse(player.Name, "The room is locked.");
+		return(false);
+	}
 	if (CurrentStatus == CnCNetRoomStatus::STARTING) {
 		Refuse(player.Name, "The game has already started.");
 		return(false);
@@ -645,6 +653,34 @@ void CnCNetRoomClass::Remove_Player(std::string const & name, std::string const 
 	if (IsHost && !CnCNetLobbyClass::Same_Nick(name, Config.OwnNick)) {
 		Refuse(name, reason);
 	}
+}
+
+
+void CnCNetRoomClass::Ban_Player(std::string const & name, std::string const & reason)
+{
+	if (!IsHost || CnCNetLobbyClass::Same_Nick(name, Config.OwnNick) || Is_Banned(name)) {
+		return;
+	}
+	BanList.push_back(name);
+	Outgoing.push_back({CnCNetRoomSendKind::MODE, Config.Channel, std::string(), std::string(), std::string(), {"+b", name + "!*@*"}});
+	Refuse(name, reason);
+}
+
+
+bool CnCNetRoomClass::Is_Banned(std::string const & name) const
+{
+	return(std::any_of(BanList.begin(), BanList.end(), [&name](std::string const & banned) { return(CnCNetLobbyClass::Same_Nick(banned, name)); }));
+}
+
+
+void CnCNetRoomClass::Set_Locked(bool locked)
+{
+	if (!IsHost || IsLocked == locked || CurrentStatus == CnCNetRoomStatus::CLOSED) {
+		return;
+	}
+	IsLocked = locked;
+	Outgoing.push_back({CnCNetRoomSendKind::MODE, Config.Channel, std::string(), std::string(), std::string(), {locked ? "+i" : "-i"}});
+	Changed();
 }
 
 
