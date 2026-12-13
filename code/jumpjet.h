@@ -14,6 +14,7 @@
 #include "loco.h"
 
 #include <memory>
+#include <vector>
 
 
 class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
@@ -70,6 +71,9 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		void Arrive_Aloft(void);
 		bool Let_Go_At_Arrival(void);
 		bool Cell_Claimed_By_Other(Cell const & cell) const;
+		bool Cell_Claimed_By_Other_Object(Cell const & cell) const;
+		bool Holds_Cell(FootClass const * foot, Cell const & cell) const;
+		static std::vector<JumpjetLocomotionClass const *> & All_Jumpjets(void);
 		bool Relocate_If_Claimed(Cell const & cell);
 		void Process_Cruise(void);
 		void Process_Descent(void);
