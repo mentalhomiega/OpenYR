@@ -207,6 +207,8 @@ SideFill=no
 | `SideFill` | `no` leaves the bars black, as the classic menu style does. Without the key, or with `yes`, the modern style fills them. A mod's own widescreen picture is drawn whatever this key says. |
 | `SideFillBlur` | How far the blur spreads, as a percent of the picture's width, from 1 to 25. Without the key, 7. |
 | `SideFillBrightness` | How bright the filled bars are, as a percent of the picture's own brightness, from 0 to 100. Without the key, 50. |
+| `NativeBars` | `no` keeps the original title bar, progress strip and player bars under the modern style, which otherwise draws them at the screen's own resolution. |
+| `NativeFlags` | `no` keeps the original country flag pictures under the modern style, which otherwise draws the stock countries' flags itself. A flag picture the mod replaces is kept without this key. |
 
 ## Mission list
 

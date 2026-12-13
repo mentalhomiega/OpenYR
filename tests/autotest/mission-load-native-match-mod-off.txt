@@ -1,0 +1,4 @@
+; The same mod on a skirmish's loading screen: the original flags and bars stay. The AUTOTEST loadnative line is 'bars=original flags=original text=bitmap'.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent87 -Script src-agent87/tests/autotest/mission-load-native-match-mod-off.txt -Width 3840 -Height 2160 -Mods tests/autotest/native-loading-off -Seconds 200 -Filter "AUTOTEST loadshot|AUTOTEST loadnative|Exception"
+1 loadshot mission-load-native-match-mod-off
+100 quit

@@ -129,6 +129,11 @@ class DeploymentConfigClass
 		int LoadScreenFillBlur = 7;
 		int LoadScreenFillBrightness = 50;
 
+		// A mod's [LoadScreen] NativeBars= and NativeFlags=: no keeps the original art, the title bar and progress bars, or the country
+		// flags, under the modern menu style, which draws them itself at the screen's resolution otherwise.
+		bool LoadScreenNativeBars = true;
+		bool LoadScreenNativeFlags = true;
+
 		// A mod's [Missions] Progress=: no turns the mission progress counts off.
 		std::optional<bool> MissionProgress;
 

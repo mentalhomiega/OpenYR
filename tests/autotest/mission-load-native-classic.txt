@@ -1,0 +1,4 @@
+; The same campaign loading screen in the classic menu style: the original title bar and strip art, enlarged. The AUTOTEST loadnative line is 'bars=original flags=original text=bitmap'.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent87 -Script src-agent87/tests/autotest/mission-load-native-classic.txt -Campaign -Map ALL01UMD.MAP -Width 3840 -Height 2160 -MenuStyle Classic -Seconds 200 -Filter "AUTOTEST loadshot|AUTOTEST loadnative|Exception"
+1 loadshot mission-load-native-classic
+100 quit
