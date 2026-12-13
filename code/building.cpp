@@ -12529,6 +12529,7 @@ void BuildingClass::Create_Gap(void)
 	For_Each_Gap_Cell(this, [houses](CellClass & cell) {
 		cell.GapShrouded |= houses;
 		cell.IsMapped &= ~houses;
+		Note_Cell_Mapping(cell);
 		cell.IsVisible &= ~houses;
 		cell.IsFogMapped &= ~houses;
 		cell.IsFogVisible &= ~houses;

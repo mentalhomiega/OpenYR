@@ -4585,6 +4585,9 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	SERIALIZE_BIT(stream, IsPlot);
 	SERIALIZE_BIT(stream, IsCursorHere);
 	stream.Serialize(IsMapped);
+	if (stream.Is_Loading()) {
+		Invalidate_Shroud_Filter();
+	}
 	stream.Serialize(IsVisible);
 	stream.Serialize(IsFogVisible);
 	stream.Serialize(IsFogMapped);

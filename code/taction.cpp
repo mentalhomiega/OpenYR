@@ -3841,6 +3841,7 @@ bool TActionClass::TAction_RESHROUD_AT(HouseClass * , ObjectClass * , TriggerCla
 				}
 				CellClass & cellptr = Map[cell];
 				cellptr.IsMapped.Clear(house);
+				Note_Cell_Mapping(cellptr);
 				cellptr.IsVisible.Clear(house);
 				cellptr.IsFogMapped.Clear(house);
 				cellptr.IsFogVisible.Clear(house);

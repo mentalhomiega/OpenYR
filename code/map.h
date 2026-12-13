@@ -48,6 +48,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <optional>
 
 class AbstractClass;
 class ObjectClass;
@@ -366,6 +367,8 @@ class MapClass: public GScreenClass
 		 */
 		bool Is_Shrouded(Coord const & coord);
 		bool Is_Shrouded(Coord const & coord, HouseClass const * house);
+		std::optional<bool> Is_Shrouded_By_Filter(Coord const & coord);
+		bool Is_Shrouded_By_Cells(Coord const & coord, HouseClass const * house);
 		bool Is_Fogged(Coord const & coord);
 		bool Is_Fogged(Coord const & coord, HouseClass const * house);
 		void Init_Fog_System(void);
@@ -647,9 +650,27 @@ extern unsigned CellOccupancyColumnBits[MAP_CELL_TOTAL / 32];
 extern bool IsCellOccupancyStale;
 extern bool IsCellOccupancyChecked;
 
+// Shroud filter for MapClass::Is_Shrouded. A slot has its bit in CellMappedBits when the map holds a cell there
+// that the local player has mapped, and its bit in CellShroudedBits when the map holds one the player has not
+// mapped. A slot with neither bit must be read. Any code that changes the IsMapped of a cell must call
+// Note_Cell_Mapping for it, or Invalidate_Shroud_Filter after changing many. Invalidate_Cell_Occupancy
+// invalidates this filter too. OPENYR_SHROUD_CHECK=1 reads the cells behind every answer of the filter and logs
+// "SHROUD FILTER CHECK DIFFERENCE" when they say otherwise.
+extern unsigned CellMappedBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellShroudedBits[MAP_CELL_TOTAL / 32];
+extern bool IsShroudFilterStale;
+
+inline void Invalidate_Shroud_Filter(void)
+{
+	IsShroudFilterStale = true;
+}
+
+void Note_Cell_Mapping(CellClass const & cell);
+
 inline void Invalidate_Cell_Occupancy(void)
 {
 	IsCellOccupancyStale = true;
+	IsShroudFilterStale = true;
 }
 
 inline void Note_Cell_Occupied(Cell const & cell)
