@@ -838,6 +838,7 @@ static void Present(void)
 	}
 	{
 		PerfScope gpu_scope(PERF_PRESENT_GPU);
+		AutoTest_Frame_Dump_Present();
 		std::int64_t const handed = Monotonic_Nanoseconds();
 		Backend_End_Frame();
 		if (_PresentPace.Presented(start, handed, Monotonic_Nanoseconds())) {

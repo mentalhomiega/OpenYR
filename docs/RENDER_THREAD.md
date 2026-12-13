@@ -35,7 +35,7 @@ The frame rate limit is checked on the main thread before the busy test, as it i
 | Resize | `bgfx::reset` and the rebuilt targets are recorded like any other call and take effect with the next frame. |
 | Device loss | The bgfx callback records the loss on the render thread, and the main thread stops the thread with the renderer and starts both again ([DEVICE_LOSS.md](DEVICE_LOSS.md)). |
 | Screenshots | A `windowshot` is written by the render thread after the frame it was requested in, so the file can appear after the step has returned. An autotest script holds until the file is written (`docs/AUTOTEST.md`). Under HDR the game writes the file from the read-back pixels on the main thread. |
-| `framedump` | The game has no such path. |
+| `framedump` (autotest) | Each present asks for a window capture just before it hands the frame to the renderer, as a `windowshot` does, so the render thread writes the file. A frame due while a capture is still being written is skipped (`docs/AUTOTEST.md`). It is off unless a test script starts it. |
 
 ## Measurements
 

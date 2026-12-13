@@ -1,0 +1,9 @@
+; The frame dump and the load pace: a campaign mission's loading screen is held 150 ms at each step while every presented frame is saved, then the dump
+; is stopped. Expected: the log has 'AUTOTEST framedump fdtest started at every present', a 'loadstep' line for each step, and 'stopped after N frames' with N above 10;
+; fdtest-times.txt lists the frames in the Screenshots folder with times that never go down. Nothing is saved when the lines are left out.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent92 -Script src-agent92/tests/autotest/framedump-loadpace.txt -Campaign -Map ALL01UMD.MAP -Width 960 -Height 540 -Seconds 200 -Filter "AUTOTEST framedump|AUTOTEST loadstep|Exception"
+1 loadpace 150
+1 loadsteps
+1 framedump all fdtest
+30 framedump 0
+40 quit

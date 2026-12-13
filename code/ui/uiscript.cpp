@@ -12,6 +12,7 @@
 #include "ui/uiscript.h"
 
 #include "_ui.h"
+#include "autotest.h"
 #include "bgfxbackend.h"
 #include "ui/dialogpreview.h"
 #include "ui/uilobbysounds.h"
@@ -1317,6 +1318,14 @@ bool Step_Preview(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// "<fps|all|0> [name]": starts or stops the frame dump of the autotest (see AutoTest_Frame_Dump).
+bool Step_Framedump(Rml::Context *, UIStepType const & step, long long)
+{
+	AutoTest_Frame_Dump(step.Argument.c_str());
+	return(false);
+}
+
+
 bool Step_Quit(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("UISCRIPT quit\n");
@@ -1386,6 +1395,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"devicestate", Step_Devicestate},
 		{"minimised", Step_Minimised},
 		{"preview", Step_Preview},
+		{"framedump", Step_Framedump},
 		{"quit", Step_Quit},
 	};
 	for (auto const & entry : handlers) {

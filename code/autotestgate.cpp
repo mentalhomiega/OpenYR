@@ -37,7 +37,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
 	"showfps", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
-	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps",
+	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps", "loadpace", "framedump",
 	"typesread", "quit",
 	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudfont", "hudframework", "hudlayout", "hudmove", "hudpreview",
 	"hudrevert", "hudtexts", "message", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",

@@ -84,6 +84,12 @@ class AutoTestHiresStage
 		std::vector<std::string> Files;
 };
 void AutoTest_Load_Progress_Shown(char const * text, double fraction);
+
+// The frame dump saves presented frames with their times, and the load pace holds each loading step, for filming a run (docs/AUTOTEST.md).
+// AutoTest_Frame_Dump takes "<fps|all|0> [name]"; the present calls AutoTest_Frame_Dump_Present as it hands a frame over.
+void AutoTest_Frame_Dump(char const * argument);
+void AutoTest_Frame_Dump_Present(void);
+void AutoTest_Load_Pace(void);
 void AutoTest_Load_Notice_Shown(UIWaitBoxClass const & notice);
 void AutoTest_Rules_Read(void);
 
