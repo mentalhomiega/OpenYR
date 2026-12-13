@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <cstring>
 #include <cstdlib>
+#include <unordered_map>
 #include <xmmintrin.h>
 #include <utility>
 
@@ -2697,6 +2698,17 @@ bool AStarClass::Replay_Fail_Probe(PathFailProbe const & probe, FootClass * foot
 
 static void Print_No_Hierarchy(int from_x, int from_y, int to_x, int to_y)
 {
+	// A soldier that stands on the cell it is sent to (a garrison structure's own cell) searches again each time its Capture mission sets
+	// the destination, as gamemd does. The log gets the first of those searches for a cell and then one line in every
+	// SAME_CELL_LOG_INTERVAL.
+	if (from_x == to_x && from_y == to_y) {
+		unsigned const SAME_CELL_LOG_INTERVAL = 1000;
+		static std::unordered_map<int, unsigned> repeats;
+		unsigned const count = ++repeats[from_y * 65536 + from_x];
+		if (count != 1 && count % SAME_CELL_LOG_INTERVAL != 0) {
+			return;
+		}
+	}
 	DebugString("Warning.  A* without HS: (%d,%d) to (%d, %d)\n", from_x, from_y, to_x, to_y);
 }
 
