@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 // Checks the pixel art enlargement on pictures made here: sizes, flat colours, a smoothed diagonal, the outline of the solid
-// part and shaded art. Run as "pixelscale_test <in.ppm> <width> <height> <out.ppm> [ground]" to enlarge a picture, whose magenta
+// part and the whole-number enlargement. Run as "pixelscale_test <in.ppm> <width> <height> <out.ppm> [ground]" to enlarge a picture, whose magenta
 // pixels are clear and show the ground colour, RRGGBB, black when none is given. Needs no GPU or game data.
 
 #include "pixelscale.h"
@@ -170,18 +170,31 @@ int main(int argc, char ** argv)
 	}
 	Expect_True("edge is smoothed", edge_found);
 
-	// Shaded art, where no pixel has a neighbour of its colour, blends between its pixels.
+	// A whole-number enlargement: every pixel becomes a square of its own colour, clear ones stay clear and nothing is blended.
+	Image patch = PixelScale::Blank(3, 2);
+	Set(patch, 0, 0, 0x102030);
+	Set(patch, 1, 0, 0x405060);
+	Set(patch, 0, 1, 0x708090);
+	Set(patch, 2, 1, 0xA0B0C0);
+	Image const repeated = PixelScale::Repeated(patch, 3);
+	bool squares = repeated.Width == 9 && repeated.Height == 6;
+	for (int index = 0; squares && index < 9 * 6; index++) {
+		std::size_t const from = ((std::size_t)(index / 9 / 3) * 3 + index % 9 / 3) * 4;
+		squares = std::equal(&repeated.Rgba[(std::size_t)index * 4], &repeated.Rgba[(std::size_t)index * 4] + 4, &patch.Rgba[from]);
+	}
+	Expect_True("repeating makes equal squares", squares);
+	Expect_True("repeating keeps clear pixels", Solid(repeated, 8, 0) == 0 && Solid(repeated, 5, 5) == 0 && Solid(repeated, 6, 3) == 255);
+	Expect_True("repeating once is the picture", PixelScale::Repeated(patch, 1).Rgba == patch.Rgba);
+	Expect_True("repeating no times", PixelScale::Repeated(patch, 0).Is_Empty() && PixelScale::Repeated(Image(), 2).Is_Empty());
+
+	// Art in which no pixel has a neighbour of its colour keeps its colours where one source pixel covers the whole result pixel.
 	Image shade = PixelScale::Blank(4, 1);
 	Set(shade, 0, 0, 0x000000);
 	Set(shade, 1, 0, 0x404040);
 	Set(shade, 2, 0, 0x808080);
 	Set(shade, 3, 0, 0xC0C0C0);
 	Image const large_shade = PixelScale::Enlarged(shade, 16, 4);
-	bool rising = true;
-	for (int x = 3; x < 13; x++) {
-		rising = rising && large_shade.Rgba[((std::size_t)16 + x + 1) * 4] > large_shade.Rgba[((std::size_t)16 + x) * 4];
-	}
-	Expect_True("shaded art blends", rising);
+	Expect_True("unmatched pixels keep their colours", Pixel_Is(large_shade, 1, 1, 0x000000) && Pixel_Is(large_shade, 6, 2, 0x404040) && Pixel_Is(large_shade, 9, 1, 0x808080) && Pixel_Is(large_shade, 14, 2, 0xC0C0C0));
 
 	// A line of one-colour text: only the one colour comes out, more or less solid.
 	Image glyph = PixelScale::Blank(5, 5);

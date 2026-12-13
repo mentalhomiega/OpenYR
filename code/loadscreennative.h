@@ -19,7 +19,8 @@
 
 // The pieces of the loading screen that the modern menu style draws at the screen's own resolution, in the Bracket look of the menus:
 // a campaign mission's title bar and progress strip, a match's player rows with their bars and flags, and the text in them.
-// The text is the game font's and the flags are the game's own pictures, both enlarged by PixelScale so they stay sharp.
+// The text is the game font's, enlarged by PixelScale so it stays sharp, and the flags are the game's own pictures, enlarged by a
+// whole number so that every pixel of them is a square.
 // The layout around them is drawn at 800x600 and enlarged, so these pieces are painted over it after each enlargement. They are
 // given in layout pixels and drawn in screen pixels.
 class LoadNativeUI
@@ -93,6 +94,7 @@ class LoadNativeUI
 		void Draw_Strip(NativePaint::Painter & painter, Rect const & clip);
 		void Draw_Row(NativePaint::Painter & painter, Rect const & clip, Row & row);
 		void Draw_Track(NativePaint::Painter & painter, Rect const & clip, Rect const & track, NativePaint::Colour const & edge, NativePaint::Colour const & lit_top, NativePaint::Colour const & lit_bottom, int segments, double fraction);
+		int Flag_Times(void) const;
 		Rect Flag_Box(Row const & row) const;
 		PixelScale::Image const & Printed(std::string const & text);
 		void Print(NativePaint::Painter & painter, Rect const & clip, Point2D const & at, std::string const & text, NativePaint::Colour const & colour);

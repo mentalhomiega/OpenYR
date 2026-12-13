@@ -12,8 +12,8 @@
 #include <vector>
 
 
-// Enlarges small pixel art, such as a 47 by 23 flag or a line of the bitmap font, to any size without the blur of a plain
-// enlargement. The loading screen's modern style draws the game's own flags and text with it at the screen's resolution.
+// Enlarges small pixel art, such as a 47 by 23 flag or a line of the bitmap font, without the blur of a plain enlargement.
+// The loading screen's modern style draws the game's own flags and text with it at the screen's resolution.
 namespace PixelScale {
 
 // A picture of four bytes for each pixel, red, green, blue and how solid it is (0 is clear), row after row.
@@ -33,9 +33,11 @@ Image Blank(int width, int height);
 // art in which no two neighbours match comes out as plain doubled pixels.
 Image Doubled(Image const & source);
 
-// The picture at width by height. Flat art, where a pixel has a neighbour of its own colour, is doubled three times and averaged
-// down to the size, so its edges are sharp and its diagonals smooth. Shaded art, where it has none, is blended smoothly between
-// the pixels instead, since doubling leaves it blocky. The outline of the solid part always comes from the doubling.
+// The picture with every pixel drawn as a square of times by times pixels, so that all its pixels stay the same size.
+Image Repeated(Image const & source, int times);
+
+// The picture at width by height: doubled three times and averaged down to the size, so its edges are sharp and its diagonals
+// smooth. It suits art of few colours, such as a line of text.
 Image Enlarged(Image const & source, int width, int height);
 
 }

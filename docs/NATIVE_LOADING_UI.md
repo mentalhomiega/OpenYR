@@ -12,7 +12,7 @@ Our own software drawing, no RmlUi: the loading screen runs on the game's 16-bit
 | --- | --- |
 | `code/nativecolour.h` | `Colour`, `Hex_Colour`, `Mix`. |
 | `code/nativepaint.h/.cpp` | `Painter` (alpha blend with an ordered dither on the 16-bit surface), the Bracket frame (cut corners at the top right and bottom left, a line, a gradient fill, an optional left bar) from a signed distance, and `Draw_Image`, which blends a picture or a line of text. |
-| `code/pixelscale.h/.cpp` | `PixelScale::Enlarged`, which enlarges the flag pictures and the lines of game font text. |
+| `code/pixelscale.h/.cpp` | `PixelScale::Repeated`, which enlarges the flag pictures by a whole number, and `PixelScale::Enlarged`, which enlarges the lines of game font text. |
 | `code/loadscreennative.h/.cpp` | The pieces and their layout, in layout pixels turned into frame pixels. |
 
 Sizes are layout pixels times the layout's scale in the frame, so the pieces keep the layout's positions and proportions. The colours are the three menu tints' (`ui/themes/modern/tint-*.rcss`): the Allied tint for an Allied campaign or country or an observer, Soviet for the others, and Yuri's for a country of the third side.
@@ -36,7 +36,9 @@ The notice over a loading screen also takes that screen's tint, Allied, Soviet o
 
 ## Flags
 
-A flag is the game's own picture, `USAI.PCX` and the others, or the flag file a country names with `File.Flag`, enlarged by `PixelScale::Enlarged` to the layout's scale and drawn where the layout draws it. Magenta pixels stay clear. A mod's flag pictures are enlarged the same way. A flag picture that cannot be read is left to the layout, as before.
+A flag is the game's own picture, `USAI.PCX` and the others, or the flag file a country names with `File.Flag`, enlarged by the nearest pixel: `PixelScale::Repeated` draws every pixel of it as a square of the same size, with nothing smoothed or blended, so it is the original art, only larger. Magenta pixels stay clear. A mod's flag pictures are enlarged the same way.
+
+The square's side is the whole number nearest the layout's scale in the frame, the smaller of two equally near (`LoadNativeUI::Flag_Times`), and the flag is centred on the place the layout gives it. The largest whole number that fits that place would often leave the flag far too small: a 1920x1080 frame draws the layout 1.8 times as large, where the place is 84 by 42 pixels and a flag at 1 time fills half of it each way. At 2 times it is 94 by 46, 5 pixels wider each side and 2 taller than the place, which stays inside the row's plate and clear of the bar and the name. A 3840x2160 screen at the default interface scale doubles that frame, so every pixel of the flag is 4 by 4 screen pixels. A layout scale of 2.4 gives 2 times as well (94 by 46 in a place of 113 by 55) and 3.6 gives 4 times (188 by 92 in 169 by 83). A flag picture that cannot be read is left to the layout, as before.
 
 The repository holds no flag art. We drew our own flags from public domain designs at first; they were removed because they did not look like the game's, and with them the question of their sources' licences.
 
@@ -47,13 +49,15 @@ Compared on the eleven stock flags, 47 by 23 pixels, each a faction emblem besid
 | Method | Result |
 | --- | --- |
 | Smooth enlargement with the layout (the classic style) | Blurred. |
-| Nearest pixel | True to the art, but blocky, with stepped diagonals. |
+| **Nearest pixel, by a whole number** | Chosen. True to the art: every pixel a square of the same size, with stepped diagonals as in the original. |
 | Scale2x three times, averaged down to the size | Sharp stripe edges, smooth diagonals on the Union Flag and the Cuban triangle, stars and the Iraqi script kept. Shaded art (the observer's eye, Yuri's emblem) stays blocky, since no two neighbouring pixels match. |
 | The same with colours within a tolerance counted as equal | Little gain on the emblems, and stray joins at higher tolerances. |
 | Real-ESRGAN general x4v3, anime 6B, x4plus | Smoother emblems, but the stars of the American flag smear, red runs into the Union Flag's white and the Iraqi script is lost. Needs the converter and a model for eleven small pictures. |
-| **Scale2x for flat art, a smooth blend for shaded art** | Chosen. A pixel with a neighbour of its own colour is flat art and takes the Scale2x result; one without is shaded art and is blended between its neighbours. The outline always comes from Scale2x. |
+| Scale2x for flat art, a smooth blend for shaded art | Our first choice. Smooth diagonals and emblems, but it reads as redrawn art, not as the game's flags. |
 
 xBRZ was not compared: the one Python package for it needs a compiler and its source archive lacks headers. hqx's package does not load with the current Pillow. Both blend similar colours as the tolerance variant does.
+
+We first used the last row. The plain pixels were preferred on seeing both, since they are the flags as the game shows them. The text keeps the Scale2x enlargement, since letters at a scale that is not a whole number would come out with uneven strokes.
 
 The enlargement runs in the game, so it needs no converted files, and `scripts/loadscreen_hires.py` does not handle flags.
 
@@ -63,4 +67,4 @@ A mod turns the flags' enlargement off with `[LoadScreen] NativeFlags=no` and th
 
 ## Checks
 
-`tests/pixelscale` (ctest) checks the enlargement on pictures it makes itself. `pixelscale_test <in.ppm> <width> <height> <out.ppm> [ground]` enlarges a picture, with magenta as clear, over the ground colour. The autotests `mission-load-native-*.txt` log `AUTOTEST loadnative`, which lists the style, the tint and the rectangles in the frame, with each row's flag rectangle or `flag=original`, and `notice=` with the tint the loading screen gives the notice.
+`tests/pixelscale` (ctest) checks both enlargements on pictures it makes itself. `pixelscale_test <in.ppm> <width> <height> <out.ppm> [ground]` enlarges a picture the way the text is, with magenta as clear, over the ground colour. The autotests `mission-load-native-*.txt` log `AUTOTEST loadnative`, which lists the style, the tint and the rectangles in the frame, with each row's flag rectangle or `flag=original`, and `notice=` with the tint the loading screen gives the notice.
