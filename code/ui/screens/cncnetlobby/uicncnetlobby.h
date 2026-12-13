@@ -63,6 +63,7 @@ struct UICnCNetUserRow
 	std::string Name;
 	std::string Mark;           // "@" for a channel operator.
 	bool Selected = false;
+	bool Ignored = false;       // Their chat is hidden; the row says "ignored" in words as well.
 };
 
 
@@ -104,6 +105,8 @@ struct UICnCNetLobbyState
 	bool CanHost = false;
 	bool CanWhisper = false;
 	bool CanClose = false;
+	bool CanIgnore = false;
+	std::string IgnoreLabel = "Ignore";     // "Unignore" while the player picked is ignored.
 	std::string JoinTip;
 	std::string HostTip;
 };

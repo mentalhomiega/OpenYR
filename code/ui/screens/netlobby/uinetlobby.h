@@ -100,6 +100,8 @@ struct UINetPlayerRow
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
 	bool Selected = false;
 	bool Kickable = true;   // False for the host's own row.
+	bool Own = false;       // The row of this player, who cannot kick, ban or ignore themselves.
+	bool Ignored = false;   // This player's chat is hidden for us (CnCNet rooms); the row says so in words.
 	bool Computer = false;  // A computer seat, which makes no sound when it comes or goes.
 	int Start = 0;          // The number of the map start the player holds, from 1; 0 for none or where the lobby has no starts.
 
@@ -227,6 +229,21 @@ struct UINetLobbyState
 	/// Set by the presenter: whether a player the host may remove is picked in the list, and the kick button's tip.
 	bool CanKick = false;
 	std::string KickTip;
+
+	/// CnCNet rooms only. RoomTools shows the room's own controls: the ban, lock and auto-start buttons for the host
+	/// (HostTools), and the ignore button for everyone. Locked and AutoStart are the host's two switches; AutoStartDue
+	/// is set by the service when AutoStart is on and the match can start, and the presenter then acts as Go! does.
+	bool RoomTools = false;
+	bool HostTools = false;
+	bool Locked = false;
+	bool AutoStart = false;
+	bool AutoStartDue = false;
+	/// Set by the presenter from the picked players, like CanKick.
+	bool CanBan = false;
+	std::string BanTip;
+	bool CanIgnore = false;
+	std::string IgnoreLabel = "Ignore";
+	std::string IgnoreTip;
 };
 
 
@@ -251,6 +268,13 @@ class UINetLobbyServiceClass
 		virtual void Set_Lobby_Mode(int) {}
 		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const &) {}
 		virtual void Kick(std::vector<std::string> const & names) = 0;
+		/// CnCNet rooms only: the host removes the players and refuses them for the rest of the room's session; the host
+		/// locks or unlocks the room, or sets whether the match starts by itself once everyone is ready; a player hides
+		/// the chat of another or shows it again. The LAN lobby has none of these.
+		virtual void Ban(std::vector<std::string> const &) {}
+		virtual void Set_Locked(bool) {}
+		virtual void Set_Auto_Start(bool) {}
+		virtual void Set_Ignored(std::string const &, bool) {}
 		virtual void Accept(void) = 0;
 		virtual void Pick_Map(void) = 0;
 

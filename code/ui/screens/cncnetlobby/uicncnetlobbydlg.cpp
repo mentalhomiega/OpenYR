@@ -23,6 +23,7 @@
 #include "gamedirs.h"
 #include "globals.h"
 #include "session.h"
+#include "ui/uicncnetignore.h"
 #include "ui/uienginehost.h"
 #include "ui/screens/cncnetlobby/uicncnetroom.h"
 #include "ui/uiview.h"
@@ -174,6 +175,7 @@ bool UI_CnCNet_Lobby_Dialog(void)
 	config.Channels = {chat, config.Lobby.BroadcastChannel};
 
 	CnCNetSessionClass session(config);
+	session.Set_Ignored(UI_CnCNet_Ignored());
 	session.Start();
 
 	UICnCNetLobbyPresenterClass presenter(session, chat);
