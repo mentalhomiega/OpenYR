@@ -36,6 +36,9 @@ std::string Directory;
 // The tint Random drew for this run, or -1 before the first draw.
 int Random_Tint = -1;
 
+// The tint UI_Theme_Force_Tint put in force, or -1.
+int Forced_Tint = -1;
+
 }	// namespace
 
 
@@ -237,8 +240,24 @@ UIMenuTintType UI_Theme_Tint_Find(std::string const & id)
 }
 
 
+void UI_Theme_Force_Tint(UIMenuTintType tint)
+{
+	Forced_Tint = tint;
+}
+
+
+UIMenuTintType UI_Theme_Forced_Tint(void)
+{
+	return(Forced_Tint >= 0 && Forced_Tint < UI_Theme_Tint_Count() ? Forced_Tint : -1);
+}
+
+
 UIMenuTintType UI_Theme_Tint(void)
 {
+	if (UI_Theme_Forced_Tint() >= 0) {
+		return(Forced_Tint);
+	}
+
 	int const named = Options.MenuTheme.empty() ? -1 : UI_Theme_Tint_Find(Options.MenuTheme);
 	if (named >= 0) {
 		return(named);

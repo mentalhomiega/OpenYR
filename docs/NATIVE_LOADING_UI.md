@@ -30,7 +30,9 @@ The text is the game's own font, the one the layout prints the briefing and the 
 
 We tried the shipped `Arimo.ttf` first. Its letters are sharper, but a wide modern sans next to the layout's narrow bitmap letters reads as a different screen, so it is no longer used here.
 
-The loading notice over a loading picture (`ui/wait.rml`, the box that names the step) prints in the game font too. `Notice_Font_Ready` in `code/loadprogress.cpp` gives the document engine the font enlarged by `PixelScale::Enlarged` to the exact pixel size the notice prints at, 20dp, as the family `game-smooth`. The engine draws a bitmap strike at another size without smoothing, which is why the strike is made for that size. A notice over a menu or the running game keeps the menus' font.
+The loading notice over a loading picture (`ui/wait.rml`, the box that names the step) prints in the game font too. `Notice_Font_Ready` in `code/loadprogress.cpp` gives the document engine the font enlarged by `PixelScale::Enlarged` to the exact pixel size the notice prints at, 20dp, as the family `game-smooth`. The engine draws a bitmap strike at another size without smoothing, which is why the strike is made for that size. A notice over a menu or the running game keeps the menus' font.
+
+The notice over a loading screen also takes that screen's tint, Allied, Soviet or Yuri, through `UI_Theme_Force_Tint`, until the load ends. The menus' own tint is drawn at random for each run when the player picked none, so without this the notice's frame could be red on an Allied screen.
 
 ## Flags
 
@@ -61,4 +63,4 @@ A mod turns the flags' enlargement off with `[LoadScreen] NativeFlags=no` and th
 
 ## Checks
 
-`tests/pixelscale` (ctest) checks the enlargement on pictures it makes itself. `pixelscale_test <in.ppm> <width> <height> <out.ppm>` enlarges a picture, with magenta as clear. The autotests `mission-load-native-*.txt` log `AUTOTEST loadnative`, which lists the style, the tint and the rectangles in the frame, with each row's flag rectangle or `flag=original`.
+`tests/pixelscale` (ctest) checks the enlargement on pictures it makes itself. `pixelscale_test <in.ppm> <width> <height> <out.ppm> [ground]` enlarges a picture, with magenta as clear, over the ground colour. The autotests `mission-load-native-*.txt` log `AUTOTEST loadnative`, which lists the style, the tint and the rectangles in the frame, with each row's flag rectangle or `flag=original`, and `notice=` with the tint the loading screen gives the notice.

@@ -59,6 +59,8 @@ class LoadScreenClass
 
 		// How the screen's title bar, progress bars and flags are drawn, one line for the autotests.
 		std::string Native_Report(void) const;
+		// The faction tint of the screen that is up.
+		LoadNativeUI::Tint Tint(void) const {return(Native.Shown_Tint());}
 
 		// What fills the screen outside the layout: nothing needed, black, the blurred copy of the picture, or a widescreen picture.
 		enum class SidesType {None, Black, Blurred, WidePicture};

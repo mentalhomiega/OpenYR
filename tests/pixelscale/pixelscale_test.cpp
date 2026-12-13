@@ -8,8 +8,8 @@
  ******************************************************************************/
 
 // Checks the pixel art enlargement on pictures made here: sizes, flat colours, a smoothed diagonal, the outline of the solid
-// part and shaded art. Run as "pixelscale_test <in.ppm> <width> <height> <out.ppm>" to enlarge a picture, whose magenta pixels
-// are clear and come out on black. Needs no GPU or game data.
+// part and shaded art. Run as "pixelscale_test <in.ppm> <width> <height> <out.ppm> [ground]" to enlarge a picture, whose magenta
+// pixels are clear and show the ground colour, RRGGBB, black when none is given. Needs no GPU or game data.
 
 #include "pixelscale.h"
 
@@ -73,7 +73,7 @@ bool Read_Token(FILE * file, int & value)
 	return(std::fscanf(file, "%d", &value) == 1);
 }
 
-int Enlarge_File(char const * in, int width, int height, char const * out)
+int Enlarge_File(char const * in, int width, int height, char const * out, unsigned ground)
 {
 	FILE * file = std::fopen(in, "rb");
 	char magic[3] = {};
@@ -106,7 +106,11 @@ int Enlarge_File(char const * in, int width, int height, char const * out)
 	std::fprintf(file, "P6\n%d %d\n255\n", large.Width, large.Height);
 	for (int index = 0; index < large.Width * large.Height; index++) {
 		unsigned char const * pixel = &large.Rgba[(std::size_t)index * 4];
-		unsigned char const rgb[3] = {(unsigned char)(pixel[0] * pixel[3] / 255), (unsigned char)(pixel[1] * pixel[3] / 255), (unsigned char)(pixel[2] * pixel[3] / 255)};
+		unsigned char rgb[3];
+		for (int channel = 0; channel < 3; channel++) {
+			int const under = (int)((ground >> (16 - channel * 8)) & 255);
+			rgb[channel] = (unsigned char)(under + (pixel[channel] - under) * pixel[3] / 255);
+		}
 		std::fwrite(rgb, 1, 3, file);
 	}
 	std::fclose(file);
@@ -118,8 +122,8 @@ int Enlarge_File(char const * in, int width, int height, char const * out)
 
 int main(int argc, char ** argv)
 {
-	if (argc == 5) {
-		return(Enlarge_File(argv[1], std::atoi(argv[2]), std::atoi(argv[3]), argv[4]));
+	if (argc == 5 || argc == 6) {
+		return(Enlarge_File(argv[1], std::atoi(argv[2]), std::atoi(argv[3]), argv[4], argc == 6 ? (unsigned)std::strtoul(argv[5], nullptr, 16) : 0));
 	}
 
 	using PixelScale::Image;

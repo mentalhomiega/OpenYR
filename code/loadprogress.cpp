@@ -22,6 +22,7 @@
 #include "ui/rml/rmlfontgame.h"
 #include "ui/screens/waitbox/uiwaitbox.h"
 #include "ui/uishell.h"
+#include "ui/uitheme.h"
 
 #include <memory>
 
@@ -55,6 +56,12 @@ void Load_Progress_Begin(char const * text, bool backdrop, LoadNoticeKind kind)
 		return;
 	}
 
+	// Over a loading screen the notice takes the screen's tint, as its title bar and progress bars do, whatever tint the menus have.
+	if (!backdrop && LoadScreen.Is_Active()) {
+		static UIMenuTintType const TINTS[] = {UI_TINT_ALLIED, UI_TINT_SOVIET, UI_TINT_YURI};
+		UI_Theme_Force_Tint(TINTS[(int)LoadScreen.Tint()]);
+	}
+
 	Notice = std::make_unique<UIWaitBoxClass>();
 	// Over a loading picture that draws its own bar the picture shows the progress, so the notice has none: one bar on the screen.
 	bool const bar = backdrop || kind == LoadNoticeKind::BarePicture;
@@ -73,6 +80,7 @@ void Load_Progress_End(void)
 	}
 
 	Notice.reset();
+	UI_Theme_Force_Tint(-1);
 }
 
 

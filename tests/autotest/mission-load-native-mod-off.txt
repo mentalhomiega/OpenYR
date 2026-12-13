@@ -1,4 +1,4 @@
-; A mod's [LoadScreen] NativeBars=no and NativeFlags=no keep the original art under the modern menu style, for a campaign mission. The AUTOTEST loadnative line is 'bars=original flags=original text=bitmap'.
+; A mod's [LoadScreen] NativeBars=no and NativeFlags=no keep the original art under the modern menu style, for a campaign mission. The AUTOTEST loadnative line is 'bars=original flags=original text=bitmap notice=Allied': the notice still takes the screen's tint.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent87 -Script src-agent87/tests/autotest/mission-load-native-mod-off.txt -Campaign -Map ALL01UMD.MAP -Width 3840 -Height 2160 -Mods tests/autotest/native-loading-off -Seconds 200 -Filter "AUTOTEST loadshot|AUTOTEST loadnative|Exception"
 1 loadshot mission-load-native-mod-off
 100 quit

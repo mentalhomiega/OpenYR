@@ -127,6 +127,7 @@
 #include "hud.h"
 #include "hudart.h"
 #include "hudlayout.h"
+#include "ui/uitheme.h"
 #include "ui/uisettingpreview.h"
 #include "linetrail.h"
 #include "ambient.h"
@@ -11618,7 +11619,9 @@ static void Log_Loading_Sides(void)
 		}
 	}
 	DebugString("AUTOTEST loadsides %s left=%s right=%s\n", kinds[(int)LoadScreen.Fill_Kind()], sides[0], sides[1]);
-	DebugString("AUTOTEST loadnative %s\n", LoadScreen.Native_Report().c_str());
+	// The notice's tint is logged only while a loading screen sets it: the menus' own tint may be drawn at random.
+	UIMenuTintType const notice = UI_Theme_Forced_Tint();
+	DebugString("AUTOTEST loadnative %s%s%s\n", LoadScreen.Native_Report().c_str(), notice >= 0 ? " notice=" : "", notice >= 0 ? UI_Theme_Tint_Info(notice).Id.c_str() : "");
 }
 
 

@@ -38,6 +38,7 @@ class LoadNativeUI
 		bool Draws_Bars(void) const {return(Bars);}
 		bool Draws_Flags(void) const {return(Flags);}
 		bool Is_Enabled(void) const {return(Bars || Flags);}
+		Tint Shown_Tint(void) const {return(Faction);}
 
 		// A campaign's title bar and the message printed in it from text_at, and the strip that holds the progress track and its box.
 		void Set_Title(Rect const & title, Point2D const & text_at, std::string const & message, NativePaint::Colour const & colour);
