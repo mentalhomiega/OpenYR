@@ -1806,13 +1806,13 @@ static int _DrawnBlits = 0;
 static int _QuadDraws = 0;
 
 
-// The order Submit_Draws draws the list's blits in. A pass with voxel parts gathers the blits that take the same
-// program and state (Gpu_Blit_Order), because each change between a voxel part's draws and the quads costs time;
-// a sonic wave, an ion blast and a rippled cloak read the picture before them, so nothing moves across them. Any other pass keeps
+// The order Submit_Draws draws the list's blits in. With grouping on, the pass gathers the blits that take the same
+// program and state (Gpu_Blit_Order), because each change of state starts a new draw call; a sonic wave, an ion blast
+// and a rippled cloak read the picture before them, so nothing moves across them. With grouping off the pass keeps
 // the list's order.
 static std::vector<int> Draw_Order(GpuDrawList const & list, Rect const & area, bool shadowed)
 {
-	if (!_GroupBlits || list.Voxels.empty()) {
+	if (!_GroupBlits) {
 		std::vector<int> order(list.Blits.size());
 		std::iota(order.begin(), order.end(), 0);
 		return(order);
