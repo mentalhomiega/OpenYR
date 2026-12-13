@@ -66,7 +66,6 @@
 #include "laser.h"
 #include "light.h"
 #include "mono.h"
-#include "monotonic.h"
 #include "object.h"
 #include "ovrlight.h"
 #include "partsys.h"
@@ -461,7 +460,7 @@ void LogicClass::AI(void)
 		// One clock read per object: an object's time runs from the end of the object before it.
 		bool const timed = Perf_Enabled;
 		bool const traced = AutoTest_Active() && AutoTest_Logic_AI_Logging();
-		std::int64_t lap = timed ? Monotonic_Nanoseconds() : 0;
+		std::int64_t lap = timed ? Perf_Ticks() : 0;
 		for (index = 0; index < Count(); index++) {
 			ObjectClass * obj = (*this)[index];
 
@@ -473,8 +472,8 @@ void LogicClass::AI(void)
 			Perf_Count(PERF_COUNT_OBJECT_AI);
 			obj->AI();
 			if (timed) {
-				std::int64_t const now = Monotonic_Nanoseconds();
-				Perf_Add_Time(kind, (double)(now - lap) / 1000000.0);
+				std::int64_t const now = Perf_Ticks();
+				Perf_Add_Ticks(kind, now - lap);
 				lap = now;
 			}
 			BEnd(BENCH_AI);
