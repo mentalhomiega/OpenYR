@@ -1,0 +1,64 @@
+; The host controls of a CnCNet room, against the local IRC stand-in (never the live network). The host picks a guest with Ban:
+; the guest leaves the list, the stand-in's log shows MODE +b nick!*@* then KICK, and the guest bot's next try to join is
+; refused. Lock and Unlock show in words ("Room locked") and as the stand-in's MODE +i / -i. Auto-start is a switch that
+; only the host sees. Start the stand-in first (the build id is the "[CnCNet] Room build id" line of the game's debug log):
+;   python scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --log standin.log
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690". Add
+; "[Options]`nMenuTheme=Soviet" for the Soviet tint, and -MenuStyle Classic for the classic style. Screenshots: host-tools-1 to 6.
+; The log should show 2 players, the Ban button disabled until a guest is picked, then enabled; Lock turning into Unlock with
+; "Room locked" shown; after the Ban 1 player, still 1 after the guest bot's retry; Auto-start checked.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 34000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 24000
+ui count #players .item
+ui count #tools button
+ui shown ban
+ui shown autostart
+ui disabled ban
+ui disabled ignore
+ui shot host-tools-1-room
+ui choose Dasha_Guest
+ui wait 600
+ui disabled ban
+ui disabled ignore
+ui attr #ban tip
+ui text #ignore
+ui shot host-tools-2-picked
+ui press Lock
+ui wait 1500
+ui text #lock
+ui text #lockstate
+ui shown lockstate
+ui shot host-tools-3-locked
+ui press Unlock
+ui wait 1500
+ui text #lock
+ui shown lockstate
+ui press Ban
+ui wait 14000
+ui count #players .item
+ui shot host-tools-4-banned
+ui wait 36000
+ui count #players .item
+ui text #chat
+ui click autostartbox
+ui wait 800
+ui checked autostartbox
+ui text #startnote
+ui shot host-tools-5-autostart
+ui press Close room
+ui wait 2000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

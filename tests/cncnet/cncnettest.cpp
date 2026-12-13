@@ -14,6 +14,7 @@
 // tunnel bridge. Only the bridge and TCP stream tests open sockets, all on the loopback address.
 
 #include "cncnet/cncnetgame.h"
+#include "cncnet/cncnetignore.h"
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnetroom.h"
 #include "cncnet/cncnetsha1.h"
@@ -1826,6 +1827,169 @@ void Test_TCP_Stop(void)
 }
 
 
+// Seats a guest in a hosted room, the host ready to take more joins.
+void Seat_Guest(CnCNetRoomClass & host, std::string const & nick, uint64_t now)
+{
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(Room_Config(nick, "b1"), now);
+	guest.Apply(Room_Event(IRCEventKind::JOINED, nick, ROOM), now);
+	host.Apply(Room_Event(IRCEventKind::JOINED, nick, ROOM), now);
+	Deliver(guest, nick, {&host}, now);
+	host.Take_Outgoing();
+}
+
+
+bool Mode_Sent(std::vector<CnCNetRoomSendType> const & sent, std::vector<std::string> const & modes)
+{
+	for (CnCNetRoomSendType const & send : sent) {
+		if (send.Kind == CnCNetRoomSendKind::MODE && send.Modes == modes) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+void Test_Host_Controls(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	host.Take_Outgoing();
+	Seat_Guest(host, "Rowdy", 100);
+	Seat_Guest(host, "Pal", 100);
+	Check(host.Players().size() == 3, "host controls: the host and two guests are seated");
+
+	// Ban: the channel gets a ban on the nick, then the kick; the nick cannot come back in this session.
+	host.Ban_Player("Rowdy", "The host banned you from this room.");
+	std::vector<CnCNetRoomSendType> sent = host.Take_Outgoing();
+	Check(Mode_Sent(sent, {"+b", "Rowdy!*@*"}) && Sent(sent, CnCNetRoomSendKind::KICK, "Rowdy") && Sent(sent, CnCNetRoomSendKind::CTCP, "OYRREFUSE"),
+		"host controls: a ban sets +b on nick!*@*, tells the guest and kicks it");
+	Check(sent.size() >= 2 && sent[0].Kind == CnCNetRoomSendKind::MODE, "host controls: the ban goes out before the kick");
+	host.Apply(Room_Event(IRCEventKind::KICKED, "Host", ROOM, std::string(), "Rowdy"), 200);
+	Check(host.Find_Player("Rowdy") == nullptr && host.Is_Banned("rowdy") && host.Banned().size() == 1, "host controls: the banned guest leaves the list and stays banned (any case)");
+	host.Apply(Room_Event(IRCEventKind::JOINED, "ROWDY", ROOM), 300);
+	sent = host.Take_Outgoing();
+	Check(host.Find_Player("ROWDY") == nullptr && Sent(sent, CnCNetRoomSendKind::KICK, "ROWDY"), "host controls: a banned nick that gets in anyway is kicked again and not seated");
+	host.Ban_Player("Host", "x");
+	host.Ban_Player("Rowdy", "x");
+	Check(host.Banned().size() == 1 && host.Take_Outgoing().empty(), "host controls: the host cannot ban itself, and a ban is set once");
+
+	// Plain kick sets no ban.
+	host.Remove_Player("Pal", "The host removed you from the room.");
+	sent = host.Take_Outgoing();
+	host.Apply(Room_Event(IRCEventKind::KICKED, "Host", ROOM, std::string(), "Pal"), 400);
+	Check(Sent(sent, CnCNetRoomSendKind::KICK, "Pal") && !Mode_Sent(sent, {"+b", "Pal!*@*"}) && !host.Is_Banned("Pal"), "host controls: a kick keeps no ban");
+	Seat_Guest(host, "Pal", 500);
+	Check(host.Find_Player("Pal") != nullptr, "host controls: a kicked guest may join again");
+
+	// Lock.
+	host.Set_Locked(true);
+	sent = host.Take_Outgoing();
+	Check(host.Locked() && Mode_Sent(sent, {"+i"}), "host controls: locking sets +i, the invite-only mode");
+	host.Set_Locked(true);
+	Check(host.Take_Outgoing().empty(), "host controls: locking twice sends nothing more");
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Late", ROOM), 600);
+	sent = host.Take_Outgoing();
+	Check(host.Find_Player("Late") == nullptr && Sent(sent, CnCNetRoomSendKind::KICK, "Late") && host.Find_Player("Pal") != nullptr,
+		"host controls: a locked room seats nobody new and keeps the players in it");
+	host.Set_Locked(false);
+	sent = host.Take_Outgoing();
+	Check(!host.Locked() && Mode_Sent(sent, {"-i"}), "host controls: unlocking sets -i");
+	Seat_Guest(host, "Late", 700);
+	Check(host.Find_Player("Late") != nullptr, "host controls: an unlocked room takes joiners again");
+
+	// A guest has none of the host's powers.
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(Room_Config("Guest", "b1"), 0);
+	guest.Apply(Room_Event(IRCEventKind::JOINED, "Guest", ROOM), 0);
+	guest.Take_Outgoing();
+	guest.Ban_Player("Host", "x");
+	guest.Set_Locked(true);
+	Check(guest.Take_Outgoing().empty() && !guest.Locked() && guest.Banned().empty(), "host controls: a guest cannot ban or lock");
+}
+
+
+void Test_Auto_Start(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	host.Take_Outgoing();
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(Room_Config("Guest", "b1"), 100);
+	guest.Apply(Room_Event(IRCEventKind::JOINED, "Guest", ROOM), 100);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Guest", ROOM), 100);
+	Deliver(guest, "Guest", {&host}, 200);
+	Deliver(host, "Host", {&guest}, 200);
+
+	Check(!host.Auto_Start() && !host.Auto_Start_Due(), "auto start: off by default");
+	host.Set_Auto_Start(true);
+	Check(host.Auto_Start() && !host.Auto_Start_Due(), "auto start: not due while a guest is not ready");
+	guest.Set_Ready(true);
+	Deliver(guest, "Guest", {&host}, 300);
+	host.Take_Outgoing();
+	Check(host.Auto_Start_Due(), "auto start: due once every guest is ready");
+	host.Set_Auto_Start(false);
+	Check(!host.Auto_Start_Due() && host.Can_Start(), "auto start: off again, the host can still start by hand");
+	Check(host.Take_Outgoing().empty(), "auto start: the setting is never sent to anybody");
+	CnCNetRoomClass alone = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	alone.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	alone.Set_Auto_Start(true);
+	Check(!alone.Auto_Start_Due(), "auto start: a lone host never starts");
+}
+
+
+void Test_Ignore(void)
+{
+	CnCNetIgnoreListClass list;
+	Check(list.Add("Pest") && !list.Add("pest") && list.Contains("PEST") && list.Names().size() == 1, "ignore list: a nick is listed once, without regard to case");
+	Check(!list.Add("") && !list.Add("two words") && !list.Add("a,b"), "ignore list: empty and unsafe nicks are refused");
+	Check(list.Add("Jo[1]") && list.Contains("jo{1}"), "ignore list: the chat network's folding of brackets applies");
+	Check(list.Toggle("Pest") == false && !list.Contains("Pest") && list.Toggle("Pest") && list.Contains("Pest"), "ignore list: toggling flips it");
+	Check(list.Remove("pest") && !list.Remove("pest"), "ignore list: remove says whether the nick was listed");
+	CnCNetIgnoreListClass loaded;
+	loaded.Assign({"A", "a", "", "B c", "Bob"});
+	Check(loaded.Names() == std::vector<std::string>{"A", "Bob"}, "ignore list: assigning drops repeats and unusable nicks");
+
+	CnCNetLobbyConfigType config;
+	CnCNetLobbyClass lobby(config);
+	lobby.Apply(Make_Event(IRCEventKind::WELCOME, "", "", "Me"), 0);
+	lobby.Apply(Make_Event(IRCEventKind::JOINED, "Me", "#cncnet-yr", "yr.abc"), 1);
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "Pest", "#cncnet-yr", "spam"), 2);
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "Pal", "#cncnet-yr", "hello"), 3);
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "Pest", "Me", "buy gold"), 4);
+	CnCNetIgnoreListClass pest;
+	pest.Add("pest");
+	pest.Add("Me");
+	lobby.Set_Ignored(pest);
+	CnCNetChannelType const * chat = lobby.Find_Channel("#cncnet-yr");
+	Check(chat != nullptr && chat->Lines.size() == 1 && chat->Lines[0].Nick == "Pal" && chat->Unread == 1, "ignore: lines already shown from an ignored nick are dropped, and not counted unread");
+	Check(lobby.Find_Channel("Pest") == nullptr, "ignore: a private conversation with an ignored nick is dropped");
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "PEST", "#cncnet-yr", "more spam"), 5);
+	lobby.Apply(Make_Event(IRCEventKind::NOTICE, "Pest", "#cncnet-yr", "notice spam"), 6);
+	lobby.Apply(Make_Event(IRCEventKind::CTCP, "Pest", "#cncnet-yr", "shouts", "ACTION"), 7);
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "Pest", "Me", "buy gold"), 8);
+	lobby.Add_Own_Line("#cncnet-yr", "me talking", 9);
+	chat = lobby.Find_Channel("#cncnet-yr");
+	Check(chat != nullptr && chat->Lines.size() == 2 && lobby.Find_Channel("pest") == nullptr, "ignore: new chat, notices, actions and whispers from an ignored nick are dropped");
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "Me", "#cncnet-yr", "echo of mine"), 10);
+	chat = lobby.Find_Channel("#cncnet-yr");
+	Check(chat != nullptr && chat->Lines.size() == 3, "ignore: our own nick is never ignored");
+	lobby.Apply(Make_Event(IRCEventKind::JOINED, "Pest", "#cncnet-yr", "yr.pest"), 11);
+	chat = lobby.Find_Channel("#cncnet-yr");
+	Check(chat != nullptr && std::any_of(chat->Users.begin(), chat->Users.end(), [](CnCNetUserType const & user) { return(user.Nick == "Pest"); }),
+		"ignore: an ignored nick still shows in the user list");
+	lobby.Set_Ignored(CnCNetIgnoreListClass());
+	lobby.Apply(Make_Event(IRCEventKind::MESSAGE, "Pest", "#cncnet-yr", "hi again"), 12);
+	chat = lobby.Find_Channel("#cncnet-yr");
+	Check(chat != nullptr && chat->Lines.back().Text == "hi again", "ignore: taken off the list, their chat shows again");
+
+	// The room's CTCP game messages are not chat, so an ignored host still runs the room.
+	CnCNetLobbyClass room_lobby(config);
+	room_lobby.Apply(Make_Event(IRCEventKind::WELCOME, "", "", "Me"), 0);
+	room_lobby.Set_Ignored(pest);
+	room_lobby.Apply(Make_Event(IRCEventKind::JOINED, "Me", "#cncnet-yr-game1", "yr.abc"), 1);
+	room_lobby.Apply(Make_Event(IRCEventKind::CTCP, "Pest", "#cncnet-yr-game1", "1;b1", "OYRHELLO"), 2);
+	Check(room_lobby.Take_Room_Messages().size() >= 1, "ignore: room messages from an ignored nick still reach the room");
+}
+
+
 int main(void)
 {
 	Test_Parse();
@@ -1849,6 +2013,9 @@ int main(void)
 	Test_Room_Channel_And_Password();
 	Test_Option_Number();
 	Test_Room_Notice();
+	Test_Host_Controls();
+	Test_Auto_Start();
+	Test_Ignore();
 	Test_Guest_Start();
 	Test_Guest_Start_Refusal();
 	Test_Build_Identity();

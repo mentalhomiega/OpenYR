@@ -168,6 +168,42 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 			Picked.clear();
 			Mark_Picked();
 		}
+	} else if (intent.Name == "ban") {
+		std::vector<std::string> banning;
+		for (std::string const & name : Picked) {
+			std::vector<UINetPlayerRow>::const_iterator const row = std::find_if(State.Players.begin(), State.Players.end(),
+				[&name](UINetPlayerRow const & entry) { return(entry.Name == name); });
+			if (State.HostTools && row != State.Players.end() && row->Kickable) {
+				banning.push_back(name);
+			}
+		}
+		if (!banning.empty()) {
+			Service.Ban(banning);
+			Picked.clear();
+			Mark_Picked();
+		}
+	} else if (intent.Name == "lock") {
+		if (State.HostTools) {
+			State.Locked = !State.Locked;
+			Service.Set_Locked(State.Locked);
+		}
+	} else if (intent.Name == "autostart") {
+		if (State.HostTools) {
+			State.AutoStart = intent.Value != 0;
+			Service.Set_Auto_Start(State.AutoStart);
+		}
+	} else if (intent.Name == "ignore") {
+		if (State.RoomTools && State.CanIgnore) {
+			bool const on = State.IgnoreLabel == "Ignore";
+			std::vector<std::string> const names = Picked;
+			for (std::string const & name : names) {
+				std::vector<UINetPlayerRow>::const_iterator const row = std::find_if(State.Players.begin(), State.Players.end(),
+					[&name](UINetPlayerRow const & entry) { return(entry.Name == name); });
+				if (row != State.Players.end() && !row->Own && !row->Computer) {
+					Service.Set_Ignored(name, on);
+				}
+			}
+		}
 	} else if (intent.Name == "accept") {
 		if (State.CanAccept) {
 			State.CanAccept = false;
@@ -309,6 +345,13 @@ void UINetLobbyPresenterClass::Refresh(void)
 	Mark_Picked();
 	Settle_Pins();
 
+	// A host who asked for it starts the match the moment everyone is ready, as a press of Go! does.
+	if (State.AutoStartDue && !Result.has_value() && State.CanGo && Service.Can_Start()) {
+		UI_Lobby_Cue(UILobbyCue::START);
+		Choice = UI_NET_GO;
+		Result = UI_RESULT_ACCEPTED;
+	}
+
 	// A room plays a cue as players come and go, messages arrive and the host starts the game.
 	if (State.Kind == UI_NET_LOBBY_HOST || State.Kind == UI_NET_LOBBY_GUEST) {
 		std::vector<std::string> names;
@@ -359,9 +402,15 @@ void UINetLobbyPresenterClass::Mark_Picked(void)
 
 	std::string removable;
 	bool host_picked = false;
+	int others = 0;
+	int others_ignored = 0;
 	for (UINetPlayerRow & row : State.Players) {
 		row.Selected = std::find(Picked.begin(), Picked.end(), row.Name) != Picked.end();
 		if (row.Selected) {
+			if (!row.Own && !row.Computer) {
+				++others;
+				others_ignored += row.Ignored ? 1 : 0;
+			}
 			if (row.Kickable) {
 				removable += (removable.empty() ? "" : ", ") + row.Name;
 			} else {
@@ -379,6 +428,18 @@ void UINetLobbyPresenterClass::Mark_Picked(void)
 	} else {
 		State.KickTip = "Click a player in the list first, then use this to remove that player from the game.";
 	}
+
+	// Ban is Kick that also keeps the player out of this room until it closes.
+	State.CanBan = State.HostTools && State.CanKick;
+	State.BanTip = State.CanBan ? "Remove " + removable + " and refuse them if they try to join this room again."
+		: "Click a player in the list first, then use this to remove that player and keep them out of this room.";
+
+	// Ignore hides the chat of the players picked; it reads Unignore when every one of them is ignored already.
+	State.CanIgnore = State.RoomTools && others > 0;
+	State.IgnoreLabel = others > 0 && others_ignored == others ? "Unignore" : "Ignore";
+	State.IgnoreTip = !State.CanIgnore ? "Click another player in the list first, then use this to hide that player's chat."
+		: State.IgnoreLabel == "Ignore" ? "Hide the chat of the player picked, in the lobby and in rooms."
+		: "Show the chat of the player picked again.";
 }
 
 
@@ -457,6 +518,7 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 			row.RegisterMember("detail", &UINetPlayerRow::Detail);
 			row.RegisterMember("note", &UINetPlayerRow::Note);
 			row.RegisterMember("selected", &UINetPlayerRow::Selected);
+			row.RegisterMember("ignored", &UINetPlayerRow::Ignored);
 
 			if (!UI_Register_Map_Pin(model)) {
 				return(false);
@@ -479,7 +541,16 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 				&& model.Bind("leavelabel", &state.LeaveLabel)
 				&& model.Bind("leavetip", &state.LeaveTip)
 				&& model.Bind("cankick", &state.CanKick)
-				&& model.Bind("kicktip", &state.KickTip));
+				&& model.Bind("kicktip", &state.KickTip)
+				&& model.Bind("roomtools", &state.RoomTools)
+				&& model.Bind("hosttools", &state.HostTools)
+				&& model.Bind("locked", &state.Locked)
+				&& model.Bind("autostart", &state.AutoStart)
+				&& model.Bind("canban", &state.CanBan)
+				&& model.Bind("bantip", &state.BanTip)
+				&& model.Bind("canignore", &state.CanIgnore)
+				&& model.Bind("ignorelabel", &state.IgnoreLabel)
+				&& model.Bind("ignoretip", &state.IgnoreTip));
 		}
 
 		void Sync_Shared(void)
@@ -487,7 +558,8 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 			Dirty({"players", "chat"});
 
 			Dirty({"say", "roomtitle", "roomchannel", "roomtip", "networkline", "networktip", "startnote",
-				"leavelabel", "leavetip", "cankick", "kicktip"});
+				"leavelabel", "leavetip", "cankick", "kicktip", "roomtools", "hosttools", "locked", "autostart", "canban", "bantip",
+				"canignore", "ignorelabel", "ignoretip"});
 
 			Show_Newest_Chat();
 		}

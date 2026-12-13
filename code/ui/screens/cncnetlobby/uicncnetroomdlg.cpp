@@ -46,6 +46,7 @@
 #include "strutil.h"
 #include "theme.h"
 #include "ui/screens/netlobby/uinetlobby.h"
+#include "ui/uicncnetignore.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/uienginehost.h"
 #include "ui/uilobbyrows.h"
@@ -363,6 +364,10 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Lobby_Mode(int index) override;
 		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override;
 		virtual void Kick(std::vector<std::string> const & names) override;
+		virtual void Ban(std::vector<std::string> const & names) override;
+		virtual void Set_Locked(bool locked) override;
+		virtual void Set_Auto_Start(bool on) override;
+		virtual void Set_Ignored(std::string const & name, bool ignored) override;
 		virtual void Accept(void) override;
 		virtual void Pick_Map(void) override;
 		virtual void Join(void) override {}
@@ -521,6 +526,7 @@ void CnCNetRoomServiceClass::Broadcast(bool closed)
 	listing.RoomChannel = TheRoom.Channel();
 	listing.RoomName = Setup.RoomName;
 	listing.CustomPassword = true;
+	listing.Locked = TheRoom.Locked();
 	listing.Closed = closed;
 	for (CnCNetRoomPlayerType const & player : TheRoom.Players()) {
 		listing.Players.push_back(player.Name);
@@ -703,6 +709,11 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	state.CanAccept = !TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready && map_ready
 		&& LobbyProblem.empty() && !TheRoom.Build_Differs_From_Host();
 	state.CanGo = Can_Start();
+	state.RoomTools = true;
+	state.HostTools = TheRoom.Is_Host();
+	state.Locked = TheRoom.Locked();
+	state.AutoStart = TheRoom.Auto_Start();
+	state.AutoStartDue = state.CanGo && TheRoom.Auto_Start_Due();
 
 	state.RoomTitle = Setup.RoomName.empty() ? (TheRoom.Is_Host() ? Setup.Nick : Setup.HostNick) + "'s game" : Setup.RoomName;
 	state.RoomChannel = TheRoom.Channel();
@@ -776,6 +787,11 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		row.Name = player.Name;
 		row.Note = TheRoom.Build_Problem(player);
 		row.Kickable = !player.Host;
+		row.Own = CnCNetLobbyClass::Same_Nick(player.Name, Setup.Nick);
+		row.Ignored = !row.Own && UI_CnCNet_Ignored().Contains(player.Name);
+		if (row.Ignored) {
+			row.Note += (row.Note.empty() ? "Ignored: their chat is hidden" : "; ignored");
+		}
 		row.ColorName = (player.Color >= 0 && player.Color < (int)state.Colors.size()) ? state.Colors[player.Color].Label : std::string("Random");
 		row.Set_Standing(player.Host, player.Ready);
 		row.Color = (player.Color >= 0 && player.Color < MAX_MPLAYER_COLORS) ? UI_Color_Text(PlayerColorTable[player.Color]) : std::string(PLAIN);
@@ -986,7 +1002,7 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players.");
 	}
-	return("Everyone is ready. Press Go! to start the game.");
+	return(TheRoom.Auto_Start() ? "Everyone is ready. The game starts now." : "Everyone is ready. Press Go! to start the game.");
 }
 
 
@@ -1135,6 +1151,38 @@ void CnCNetRoomServiceClass::Kick(std::vector<std::string> const & names)
 		TheRoom.Remove_Player(name, "The host removed you from the room.");
 	}
 	Flush();
+}
+
+
+void CnCNetRoomServiceClass::Ban(std::vector<std::string> const & names)
+{
+	for (std::string const & name : names) {
+		TheRoom.Ban_Player(name, "The host banned you from this room.");
+		Note(name + " was banned from this room.");
+	}
+	Flush();
+}
+
+
+void CnCNetRoomServiceClass::Set_Locked(bool locked)
+{
+	TheRoom.Set_Locked(locked);
+	Note(locked ? "The room is locked. Nobody new can join." : "The room is open again.");
+	Flush();
+	Broadcast(false);
+}
+
+
+void CnCNetRoomServiceClass::Set_Auto_Start(bool on)
+{
+	TheRoom.Set_Auto_Start(on);
+}
+
+
+void CnCNetRoomServiceClass::Set_Ignored(std::string const & name, bool ignored)
+{
+	UI_CnCNet_Set_Ignored(Network, name, ignored);
+	Note(ignored ? "You ignore " + name + ". Their chat is hidden." : "You no longer ignore " + name + ".");
 }
 
 

@@ -46,6 +46,7 @@ void CnCNetSessionClass::Start(void)
 	{
 		std::lock_guard<std::mutex> guard(Lock);
 		Lobby = CnCNetLobbyClass(Config.Lobby);
+		Lobby.Set_Ignored(Ignored);
 		Lobby.Set_Status(CnCNetStatus::CONNECTING, std::string());
 		Changed();
 	}
@@ -127,6 +128,15 @@ void CnCNetSessionClass::Set_Topic(std::string const & channel, std::string cons
 void CnCNetSessionClass::Kick(std::string const & channel, std::string const & nick, std::string const & reason)
 {
 	Post([channel, nick, reason](IRCClientClass & client) { client.Kick(channel, nick, reason); });
+}
+
+
+void CnCNetSessionClass::Set_Ignored(CnCNetIgnoreListClass const & ignored)
+{
+	std::lock_guard<std::mutex> guard(Lock);
+	Ignored = ignored;
+	Lobby.Set_Ignored(Ignored);
+	Changed();
 }
 
 

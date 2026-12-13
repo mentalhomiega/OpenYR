@@ -237,11 +237,13 @@
 	flex: 1;
 }
 
-#whisper
+#whisper, #ignore
 {
 	margin-top: 4dp;
 	width: 130dp;
 }
+
+#users .tag { color: #c8c8c8; }
 
 #sayrow
 {

@@ -1,0 +1,69 @@
+; The ignore list of the CnCNet lobby and rooms, against the local IRC stand-in (never the live network). Tanya greets the player in
+; the lobby chat; Ignore on her name hides her lines, marks her "(ignored)" in the user list and writes her nick to CnCNetIgnore.ini in
+; the user folder; Unignore on the same row shows the chat again (the lines she said while hidden stay gone). In a hosted room the
+; guest bot says one line, which Ignore on its row hides. Start the stand-in first (the build id is the "[CnCNet] Room build id"
+; line of the game's debug log):
+;   python scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --guest-chat "hello from the guest"
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690". Add
+; "[Options]`nMenuTheme=Soviet" for the Soviet tint, and -MenuStyle Classic for the classic style. Screenshots: ignore-1 to 6.
+; The log should show Tanya's greeting in the chat, then the chat without it, her row ending "(ignored)" and the button reading
+; Unignore, then the room's chat with and without the guest's line.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 34000
+ui text #chat
+ui text #ignore
+ui disabled ignore
+ui shot ignore-1-lobby
+ui choose Tanya
+ui wait 600
+ui disabled ignore
+ui shot ignore-2-picked
+ui press Ignore
+ui wait 1500
+ui text #chat
+ui count #users .item.ignored
+ui text #users .item.ignored
+ui text #ignore
+ui shot ignore-3-hidden
+ui press Unignore
+ui wait 1500
+ui text #ignore
+ui count #users .item.ignored
+ui text #users .item.ignored
+ui press Ignore
+ui wait 1000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 24000
+ui text #chat
+ui count #players .item
+ui count #players .item.ignored
+ui shot ignore-4-room
+ui choose Dasha_Guest
+ui wait 600
+ui press Ignore
+ui wait 1500
+ui text #chat
+ui count #players .item.ignored
+ui text #ignore
+ui shot ignore-5-room-hidden
+ui press Unignore
+ui wait 1000
+ui text #ignore
+ui press Close room
+ui wait 2000
+ui count #users .item.ignored
+ui text #users .item.ignored
+ui shot ignore-6-lobby-after
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

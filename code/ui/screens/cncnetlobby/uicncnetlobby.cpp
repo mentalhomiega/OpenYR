@@ -18,6 +18,8 @@
 #include "ui/uiclamp.h"
 #include "wallclock.h"
 
+#include "ui/uicncnetignore.h"
+
 #include <algorithm>
 #include <cctype>
 #include <ctime>
@@ -140,6 +142,13 @@ void UICnCNetLobbyPresenterClass::Execute(UIIntent const & intent)
 		Select_User(intent.Value);
 		if (!SelectedUser.empty() && !CnCNetLobbyClass::Same_Nick(SelectedUser, Lobby.Own_Nick())) {
 			Open_Conversation(SelectedUser);
+		}
+	} else if (intent.Name == "ignore") {
+		Select_User(intent.Value);
+		if (!SelectedUser.empty() && !CnCNetLobbyClass::Same_Nick(SelectedUser, Lobby.Own_Nick())) {
+			bool const on = !UI_CnCNet_Ignored().Contains(SelectedUser);
+			UI_CnCNet_Set_Ignored(Session, SelectedUser, on);
+			Session.Note(Current_Channel(), on ? "You ignore " + SelectedUser + ". Their chat is hidden." : "You no longer ignore " + SelectedUser + ".");
 		}
 	} else if (intent.Name == "closetab") {
 		std::string const channel = Current_Channel();
@@ -455,7 +464,8 @@ void UICnCNetLobbyPresenterClass::Build_Chat(void)
 			State.Lines.push_back(std::move(row));
 		}
 		for (CnCNetUserType const & user : channel->Users) {
-			State.Users.push_back(UICnCNetUserRow{user.Nick, user.Operator ? "@" : "", false});
+			State.Users.push_back(UICnCNetUserRow{user.Nick, user.Operator ? "@" : "", false,
+				!CnCNetLobbyClass::Same_Nick(user.Nick, Lobby.Own_Nick()) && UI_CnCNet_Ignored().Contains(user.Nick)});
 		}
 	}
 	if (SelectedChannel != CuedChannel) {
@@ -478,8 +488,8 @@ void UICnCNetLobbyPresenterClass::Build_Chat(void)
 			: "Messages here go only to " + SelectedChannel + ".", "system"});
 	}
 	if (State.Tabs[State.Tab].Channel.front() != '#' && State.Users.empty()) {
-		State.Users.push_back(UICnCNetUserRow{Lobby.Own_Nick(), "", false});
-		State.Users.push_back(UICnCNetUserRow{SelectedChannel, "", false});
+		State.Users.push_back(UICnCNetUserRow{Lobby.Own_Nick(), "", false, false});
+		State.Users.push_back(UICnCNetUserRow{SelectedChannel, "", false, UI_CnCNet_Ignored().Contains(SelectedChannel)});
 	}
 	for (std::size_t index = 0; index < State.Users.size(); ++index) {
 		if (CnCNetLobbyClass::Same_Nick(State.Users[index].Name, SelectedUser)) {
@@ -489,6 +499,8 @@ void UICnCNetLobbyPresenterClass::Build_Chat(void)
 	}
 	State.UserCount = channel != nullptr && !channel->Private ? std::to_string(State.Users.size()) + " online" : std::string();
 	State.CanWhisper = State.User >= 0 && !CnCNetLobbyClass::Same_Nick(SelectedUser, Lobby.Own_Nick());
+	State.CanIgnore = State.CanWhisper;
+	State.IgnoreLabel = State.CanIgnore && UI_CnCNet_Ignored().Contains(SelectedUser) ? "Unignore" : "Ignore";
 	State.CanClose = SelectedChannel.front() != '#';
 }
 
@@ -546,6 +558,7 @@ class UICnCNetLobbyViewClass : public UIRmlViewClass
 			user.RegisterMember("name", &UICnCNetUserRow::Name);
 			user.RegisterMember("mark", &UICnCNetUserRow::Mark);
 			user.RegisterMember("selected", &UICnCNetUserRow::Selected);
+			user.RegisterMember("ignored", &UICnCNetUserRow::Ignored);
 			line.RegisterMember("time", &UICnCNetLineRow::Time);
 			line.RegisterMember("nick", &UICnCNetLineRow::Nick);
 			line.RegisterMember("text", &UICnCNetLineRow::Text);
@@ -579,6 +592,8 @@ class UICnCNetLobbyViewClass : public UIRmlViewClass
 				&& model.Bind("canhost", &state.CanHost)
 				&& model.Bind("canwhisper", &state.CanWhisper)
 				&& model.Bind("canclose", &state.CanClose)
+				&& model.Bind("canignore", &state.CanIgnore)
+				&& model.Bind("ignorelabel", &state.IgnoreLabel)
 				&& model.Bind("jointip", &state.JoinTip)
 				&& model.Bind("hosttip", &state.HostTip));
 		}

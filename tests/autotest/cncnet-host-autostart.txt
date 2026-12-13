@@ -1,0 +1,31 @@
+; Auto-start in a CnCNet room, against the local IRC stand-in (never the live network). The guest bot joins the hosted room and gets
+; ready; the host turns Auto-start on, and the room starts the match at once, as a press of Go! does, without Go! being pressed.
+; Start the stand-in first (the build id is the "[CnCNet] Room build id" line of the game's debug log):
+;   python scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690`nMatchArguments=-AUTOTEST=<a copy of
+; cncnet-match-child.txt at a path with no spaces>". The match copy waits for peers that never come (the guest is a bot), so stop it
+; after the run. The log should show the switch off and the start note "Everyone is ready. Press Go! to start the game.", then the
+; switch on, the start cue and "[CnCNet] Room screen closed: choice 2" (the room went to the match) with no Go! pressed.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 34000
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 24000
+ui count #players .item
+ui checked autostartbox
+ui text #startnote
+ui shot autostart-1-ready
+ui click autostartbox
+ui wait 6000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

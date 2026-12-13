@@ -123,6 +123,9 @@ void CnCNetLobbyClass::Apply(IRCEventType const & event, uint64_t now)
 
 		case IRCEventKind::MESSAGE:
 		case IRCEventKind::NOTICE: {
+			if (Is_Ignored(event.Nick)) {
+				break;
+			}
 			CnCNetChannelType * channel = Incoming_Channel(event);
 			if (channel != nullptr) {
 				Add_Line(*channel, event.Kind == IRCEventKind::NOTICE ? CnCNetLineKind::NOTICE : CnCNetLineKind::CHAT, event.Nick, event.Text, now);
@@ -244,6 +247,9 @@ void CnCNetLobbyClass::Apply_CTCP(IRCEventType const & event, uint64_t now)
 			Game_Listing(event.Nick, event.Text, now);
 		}
 	} else if (event.Command == "ACTION") {
+		if (Is_Ignored(event.Nick)) {
+			return;
+		}
 		CnCNetChannelType * channel = Incoming_Channel(event);
 		if (channel != nullptr) {
 			Add_Line(*channel, CnCNetLineKind::ACTION, event.Nick, event.Text, now);
@@ -369,6 +375,26 @@ CnCNetChannelType const * CnCNetLobbyClass::Find_Channel(std::string const & nam
 		}
 	}
 	return(nullptr);
+}
+
+
+bool CnCNetLobbyClass::Is_Ignored(std::string const & nick) const
+{
+	return(!Same_Nick(nick, OwnNick) && Ignored.Contains(nick));
+}
+
+
+void CnCNetLobbyClass::Set_Ignored(CnCNetIgnoreListClass const & ignored)
+{
+	Ignored = ignored;
+	std::erase_if(ChannelList, [this](CnCNetChannelType const & channel) { return(channel.Private && Is_Ignored(channel.Name)); });
+	for (CnCNetChannelType & channel : ChannelList) {
+		std::erase_if(channel.Lines, [this](CnCNetChatLineType const & line) {
+			return(line.Kind != CnCNetLineKind::SYSTEM && Is_Ignored(line.Nick));
+		});
+		channel.Unread = std::min(channel.Unread, static_cast<int>(std::count_if(channel.Lines.begin(), channel.Lines.end(),
+			[](CnCNetChatLineType const & line) { return(line.Kind != CnCNetLineKind::SYSTEM); })));
+	}
 }
 
 

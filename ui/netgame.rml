@@ -16,7 +16,7 @@
 	<link type="text/rcss" href="lobbyextras.rcss"/>
 	<link type="text/rcss" href="colorpick.rcss"/>
 </head>
-<body class="netgame" template="dialog" data-model="netlobby" data-class-declared="declared">
+<body class="netgame" template="dialog" data-model="netlobby" data-class-declared="declared" data-class-tools="roomtools">
 	<span class="caption" id="cap-side">Your Side<span class="colon">:</span></span>
 	<select id="side" desc="Your country. Random picks one when the game starts." data-attr-tip="sidetip" data-event-change="queue('side', ev.value)">
 		<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
@@ -31,7 +31,7 @@
 		<span class="head-mark"></span><span class="head-house"></span><span class="head-name">Player</span><span class="head-side">Side</span><span class="head-color">Color</span><span class="head-status">Status</span><span class="head-detail" data-if="hasteams">Team / Start</span>
 	</div>
 	<div id="players" class="list"><div class="rows">
-		<div class="item" data-for="row : players" data-class-selected="row.selected" data-class-noted="row.note != ''" data-event-click="queue('pick', it_index)">
+		<div class="item" data-for="row : players" data-class-selected="row.selected" data-class-noted="row.note != ''" data-class-ignored="row.ignored" data-event-click="queue('pick', it_index)">
 			<span class="cell-mark" data-attr-tip="row.markhint"><img data-if="row.mark != ''" data-attr-src="row.mark"/></span>
 			<span class="cell-house" data-attr-tip="row.hint"><img data-attr-src="row.house"/></span>
 			<span class="cell-name" data-style-color="row.color">{{row.name}}</span>
@@ -96,6 +96,13 @@
 	</div></div>
 	<input type="text" id="say" maxlength="255" tip="Type here, then press Enter to send your message to everyone in the room." data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/>
 
+	<div id="tools" data-if="roomtools">
+		<button id="ban" class="mid" data-if="hosttools" data-class-disabled="!canban" data-attr-tip="bantip" data-event-click="queue('ban')"><span class="label">Ban</span></button>
+		<button id="lock" class="mid" data-if="hosttools" data-attr-tip="locked ? 'Open the room again so new players can join.' : 'Lock the room so nobody new can join. Players in it stay.'" data-event-click="queue('lock')"><span class="label">{{locked ? 'Unlock' : 'Lock'}}</span></button>
+		<label class="check" id="autostart" data-if="hosttools" tip="Start the game by itself as soon as every player is ready."><input type="checkbox" id="autostartbox" data-attrif-checked="autostart" data-event-click="queue('autostart', autostart ? 0 : 1)"/>Auto-start</label>
+		<button id="ignore" class="mid" data-if="roomtools" data-class-disabled="!canignore" data-attr-tip="ignoretip" data-event-click="queue('ignore')"><span class="label">{{ignorelabel}}</span></button>
+		<span id="lockstate" data-if="locked">Room locked</span>
+	</div>
 	<div id="roombar">
 		<button id="kick" class="mid" data-if="host" data-class-disabled="!cankick" data-attr-tip="kicktip" data-event-click="queue('kick')"><span class="label">Kick Player</span></button>
 		<span id="startnote" data-if="startnote != ''">{{startnote}}</span>

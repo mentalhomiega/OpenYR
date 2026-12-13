@@ -75,6 +75,8 @@ class CnCNetSessionClass
 		void Set_Topic(std::string const & channel, std::string const & topic);
 		void Kick(std::string const & channel, std::string const & nick, std::string const & reason);
 		void Mark_Read(std::string const & channel);
+		// The nicks whose chat the lobby hides, now and after a reconnect; see CnCNetLobbyClass::Set_Ignored.
+		void Set_Ignored(CnCNetIgnoreListClass const & ignored);
 		void Set_Viewed(std::string const & channel);
 		// Adds a line of our own to a channel's chat, or to every public channel when the channel is empty.
 		void Note(std::string const & channel, std::string const & text);
@@ -99,6 +101,7 @@ class CnCNetSessionClass
 		mutable std::mutex Lock;
 		std::vector<Command> Commands;
 		CnCNetLobbyClass Lobby;
+		CnCNetIgnoreListClass Ignored;
 		uint64_t Revision = 1;
 		std::string LastReason;        // Why the last connection ended.
 };
