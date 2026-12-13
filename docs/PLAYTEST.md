@@ -69,6 +69,8 @@ Orders go through the paths a player's input takes: production, placement, sell,
 | `harvest` | `ids` | Send each harvester to work (the Harvest mission). Refused for anything that is not a harvester. |
 | `select` | `ids` | Select exactly these objects. Orders carry their own ids, so selecting is only for the view. |
 | `capture` | `ids`, `target` | Send each infantryman that can capture buildings (an engineer) to capture the building. |
+| `superweapon` | `name`, optional `x`, `y` | Press a superweapon or special-action cameo the player has (the `supers` list of the observation), as a click on it does. A weapon that needs no target (a hero choice, a power the mission hands over) fires at once; an aimed one needs `x` and `y`. Refused when it is not present, not charged or suspended. |
+| `ability` | `ids`, `target` | The special weapon of a mind controller (an object marked `mind_control` in the observation), aimed at the target even where the game would offer no click. Refused for anything that does not take its target over. |
 | `interact` | `ids`, `target` | The click a player makes on the target: enter or board it, capture it, or attack it, whichever the game offers that object. Refused when the game offers nothing. |
 
 An `id` is the number an observation gives an object. It identifies the object for as long as it exists. An action's result is `ok` (or `ok <n>` when it ordered `n` objects), or `refused: <reason>`.
@@ -80,7 +82,8 @@ An `id` is the number an observation gives an object. It identifies the object f
 | `frame`, `scenario`, `house` | The game frame, the map name and the player's house. |
 | `credits`, `power` | Money, and the power `output` and `drain`. |
 | `score` | `kills` and `losses` of structures and units, and `value`, their sum. |
-| `own` | The player's objects: `id`, `type`, `kind` (building, unit, infantry or aircraft), `x`, `y`, `hp`, `max_hp`, `mission`, `role` and `can_deploy`. |
+| `own` | The player's objects: `id`, `type`, `kind` (building, unit, infantry or aircraft), `x`, `y`, `hp`, `max_hp`, `mission`, `role` and `can_deploy`; `mind_control` is present and true for an object whose weapon takes its target over. |
+| `supers` | The superweapon and special-action cameos the player has: `name`, `ready` (charged and not suspended), `needs_target` (false when a press fires it) and `charge` (0 to 100). |
 | `enemies` | Objects of houses that are not allied with the player and that the player sees clearly now, at most 500: `id`, `type`, `kind`, `house`, `x`, `y`, `hp_percent`. |
 | `options` | Every type the player may build now, with `class` (structure, vehicle, soldier or aircraft), `cost`, `role`, `progress` (percent, or -1), `ready` (finished and waiting to be placed) and `producing`. |
 | `triggers` | `total` and `sprung` counts, and `new`, the triggers that sprang since the last observation, each with `name`, `given`, `fired`, `first` and `last` frame. With `full`, `all` lists every trigger with its house, whether it is enabled, and its event and action numbers. |
