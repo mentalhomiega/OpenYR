@@ -523,6 +523,14 @@ class FootClass : public TechnoClass
 		bool IsToEnterBattleBunker;
 		bool IsToGarrisonStructure;
 
+		/*
+		 * Log-only state of the retry above (not saved): the structure cell the last logged retry
+		 * named and the retries since the flag was set, so that a retry every frame of a
+		 * structure nobody can reach logs a line when the outcome changes and then now and then.
+		 */
+		Cell RetryLogCell;
+		unsigned RetryLogCount;
+
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
 		*/

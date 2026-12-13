@@ -231,6 +231,8 @@ FootClass::FootClass(HouseClass * house) :
 	IsToEnterBioReactor(false),
 	IsToEnterBattleBunker(false),
 	IsToGarrisonStructure(false),
+	RetryLogCell(-1, -1),
+	RetryLogCount(0),
 	CurrentPath(PATH_NONE),
 	WaypointOffsetCell(0,0),
 	WaypointTargetCell(0,0),
@@ -1157,7 +1159,24 @@ bool FootClass::Retry_Structure_Entry(void)
 	}
 	TechnoClass const * structure = found && NavCom != NULL ? NavCom->As_TechnoClass() : NULL;
 	Cell const cell = structure != NULL ? structure->Get_Cell() : Cell(-1, -1);
-	DebugString("%s at %d,%d looks again for a structure to enter: %s at %d,%d\n", TClass->Name(), Get_Cell().X, Get_Cell().Y, structure != NULL ? structure->TClass->Name() : "none", cell.X, cell.Y);
+
+	// The search runs on every call of the guard mission, so an unreachable structure repeats it each frame (as in gamemd). The log
+	// gets the first retry, each change of the outcome and then one line in every RETRY_LOG_INTERVAL.
+	unsigned const RETRY_LOG_INTERVAL = 1000;
+	RetryLogCount++;
+	bool const changed = RetryLogCount == 1 || cell != RetryLogCell;
+	if (changed || RetryLogCount % RETRY_LOG_INTERVAL == 0) {
+		char again[24] = "";
+		if (!changed) {
+			snprintf(again, sizeof(again), " (retry %u)", RetryLogCount);
+		}
+		DebugString("%s at %d,%d looks again for a structure to enter: %s at %d,%d%s\n", TClass->Name(), Get_Cell().X, Get_Cell().Y, structure != NULL ? structure->TClass->Name() : "none", cell.X, cell.Y, again);
+		RetryLogCell = cell;
+	}
+	if (!found) {
+		RetryLogCount = 0;
+		RetryLogCell = Cell(-1, -1);
+	}
 	return(true);
 }
 

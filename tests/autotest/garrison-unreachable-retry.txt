@@ -3,7 +3,7 @@
 ; 0x4D3920 queues Area_Guard), the Area Guard mission looks again (FootClass::Mission_AreaGuard 0x4D6AA0 while ShouldGarrisonStructure is set) and
 ; GarrisonStructure sets the same destination and the Capture mission again. This test measures that cycle: it does not assert a rate.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/garrison-unreachable-retry.txt -Seconds 120 -Filter "AUTOTEST   where|looks again|Exception"
-; Expected: each of the three E2 logs one "looks again ... CAHSE02 at 60,42" line per game frame from frame 112 to the end (3297 lines up to frame 1210).
+; Expected: each of the three E2 logs its first "looks again ... CAHSE02 at 60,42" line, then a line with "(retry 1000)" on its 1000th retry (the search itself still runs once per game frame, as in gamemd; only the log is thinned, 6 lines in all).
 30 reveal
 31 wall GAWALL 57 39
 32 wall GAWALL 57 47
