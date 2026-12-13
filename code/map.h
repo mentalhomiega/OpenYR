@@ -640,7 +640,8 @@ Cell Off_Map_Cell_Logic_Location(void);
 // Next_Cell_May_Be_Occupied walks either a word at a time.
 // Any code that fills or removes a slot of Map.Array, or copies one cell over another, must call
 // Invalidate_Cell_Occupancy. OPENYR_OCCUPANCY_CHECK=1 reads every cell a scan skips and logs
-// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied.
+// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied. It also compares the cells a ring
+// scan takes from the two bitmaps with the cell-by-cell walk and logs "RING WALK CHECK DIFFERENCE".
 extern unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
 extern unsigned CellOccupancyColumnBits[MAP_CELL_TOTAL / 32];
 extern bool IsCellOccupancyStale;

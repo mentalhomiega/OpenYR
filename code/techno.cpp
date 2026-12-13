@@ -3663,7 +3663,7 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 	 * Visit_Ring_Cell would be called for them: by position along the sides, the near side's cell before the
 	 * far side's. The sides are rows near_line and far_line, or columns when by_column is set.
 	 */
-	auto Visit_Ring_Sides = [&](bool by_column, int near_line, int far_line, int first, int last) {
+	auto Walk_Ring_Sides = [&](bool by_column, int near_line, int far_line, int first, int last, auto && visit) {
 		int const lines[2] = {near_line, far_line};
 		int ends[2];
 		int next[2];
@@ -3678,8 +3678,45 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		}
 		while (next[0] <= ends[0] || next[1] <= ends[1]) {
 			int const side = next[0] <= ends[0] && (next[1] > ends[1] || next[0] <= next[1]) ? 0 : 1;
-			Visit_Cell_Occupiers(by_column ? Cell(lines[side], next[side]) : Cell(next[side], lines[side]));
+			visit(by_column ? Cell(lines[side], next[side]) : Cell(next[side], lines[side]));
 			next[side] = Next_Cell_May_Be_Occupied(by_column, lines[side], next[side] + 1, ends[side]);
+		}
+	};
+	auto Walk_Ring_By_Sides = [&](int radius, auto && visit) {
+		Walk_Ring_Sides(false, cell.Y - radius, cell.Y + radius, cell.X - radius, cell.X + radius, visit);
+		Walk_Ring_Sides(true, cell.X - radius, cell.X + radius, cell.Y - radius + 1, cell.Y + radius - 1, visit);
+	};
+	auto Walk_Ring_By_Cells = [&](int radius, auto && visit) {
+		for (int x = -radius; x <= radius; x++) {
+			visit(cell + Cell(x, -radius));
+			visit(cell + Cell(x, radius));
+		}
+		for (int y = -(radius-1); y < radius; y++) {
+			visit(cell + Cell(-radius, y));
+			visit(cell + Cell(radius, y));
+		}
+	};
+	// With OPENYR_OCCUPANCY_CHECK=1 every ring is walked cell by cell, after a comparison with the walk by sides.
+	auto Check_Ring_By_Sides = [&](int radius) {
+		static std::vector<Cell> by_sides_cells;
+		static std::vector<Cell> by_cells_cells;
+		by_sides_cells.clear();
+		by_cells_cells.clear();
+		int const counted_before = visited.Cells;
+		Walk_Ring_By_Sides(radius, [&](Cell const & newcell) { by_sides_cells.push_back(newcell); });
+		int const counted_by_sides = visited.Cells - counted_before;
+		visited.Cells = counted_before;
+		int counted_by_cells = 0;
+		Walk_Ring_By_Cells(radius, [&](Cell const & newcell) {
+			if (Map.In_Radar(newcell)) {
+				counted_by_cells++;
+				if (Cell_May_Be_Occupied(newcell)) {
+					by_cells_cells.push_back(newcell);
+				}
+			}
+		});
+		if (counted_by_sides != counted_by_cells || by_sides_cells != by_cells_cells) {
+			DebugString("RING WALK CHECK DIFFERENCE at %d,%d radius %d frame %d\n", cell.X, cell.Y, radius, Frame);
 		}
 	};
 	// Without walls to value or skipped cells to check, only the cells the filter leaves need a visit.
@@ -3688,26 +3725,14 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 	for (int radius = 0; scan_cells && radius < crange; radius++) {
 
 		bool const on_array = cell.X - radius >= 0 && cell.Y - radius >= 0 && cell.X + radius < MAP_CELL_W && cell.Y + radius < MAP_CELL_H;
+		// The top and bottom rows of the box, then its left and right columns.
 		if (by_sides && on_array) {
-			Visit_Ring_Sides(false, cell.Y - radius, cell.Y + radius, cell.X - radius, cell.X + radius);
-			Visit_Ring_Sides(true, cell.X - radius, cell.X + radius, cell.Y - radius + 1, cell.Y + radius - 1);
+			Walk_Ring_By_Sides(radius, Visit_Cell_Occupiers);
 		} else {
-
-			/*
-			**	Scan the top and bottom rows of the "box".
-			*/
-			for (int x = -radius; x <= radius; x++) {
-				Visit_Ring_Cell(cell + Cell(x, -radius));
-				Visit_Ring_Cell(cell + Cell(x, radius));
+			if (IsCellOccupancyChecked && on_array) {
+				Check_Ring_By_Sides(radius);
 			}
-
-			/*
-			**	Scan the left and right columns of the "box".
-			*/
-			for (int y = -(radius-1); y < radius; y++) {
-				Visit_Ring_Cell(cell + Cell(-radius, y));
-				Visit_Ring_Cell(cell + Cell(radius, y));
-			}
+			Walk_Ring_By_Cells(radius, Visit_Ring_Cell);
 		}
 
 		/*
