@@ -15,6 +15,7 @@
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
+#include "bullettype.h"
 #include "cell.h"
 #include "dbgprint.h"
 #include "event.h"
@@ -32,6 +33,10 @@
 #include "scenario.h"
 #include "session.h"
 #include "statehash.h"
+#include "super.h"
+#include "suprtype.h"
+#include "warhead.h"
+#include "weapon.h"
 #include "trigger.h"
 #include "trigtype.h"
 #include "tevent.h"
@@ -40,6 +45,7 @@
 #include "unittype.h"
 #include "_map.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <deque>
@@ -268,6 +274,51 @@ TechnoClass * Player_Techno(int id)
 std::string Building_Role(BuildingTypeClass const * type);
 std::string Unit_Role(TechnoTypeClass const * type);
 
+// True when a predicate holds for the warhead or the projectile of one of the type's two weapons.
+template<class Test>
+bool Any_Weapon(TechnoTypeClass const * type, Test test)
+{
+	for (int slot = 0; slot < 2; slot++) {
+		WeaponTypeClass const * weapon = type->Weapons[slot].Weapon;
+		if (weapon != NULL && test(*weapon)) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// True when one of the type's weapons takes its target over (a mind controller, as the Yuri Prime and the Yuri clone are).
+bool Takes_Over_Target(TechnoTypeClass const * type)
+{
+	return(Any_Weapon(type, [](WeaponTypeClass const & weapon) {return(weapon.WarheadPtr != NULL && weapon.WarheadPtr->IsMindControl);}));
+}
+
+
+// True when one of the type's weapons can hit aircraft.
+bool Hits_Aircraft(TechnoTypeClass const * type)
+{
+	return(Any_Weapon(type, [](WeaponTypeClass const & weapon) {return(weapon.Bullet != NULL && weapon.Bullet->IsAntiAircraft);}));
+}
+
+
+// The house's superweapon and special-action cameos, with their charge.
+void Add_Supers(Observation & observation)
+{
+	for (int index = 0; index < PlayerPtr->SuperWeapon.Count(); index++) {
+		SuperClass const * super = PlayerPtr->SuperWeapon[index];
+		if (super == NULL || !super->Is_Present()) continue;
+		SuperState state;
+		state.Name = super->Class->Name();
+		state.Ready = super->Can_Place();
+		state.NeedsTarget = super->Class->Needs_Target();
+		int const total = super->Get_Recharge_Time();
+		state.ChargePercent = super->Is_Ready() ? 100 : (total > 0 ? std::clamp(100 - super->Control.Value() * 100 / total, 0, 100) : 0);
+		observation.Supers.push_back(std::move(state));
+	}
+}
+
+
 template<class T>
 void Add_Own(DynamicVectorClass<T *> & list, Observation & observation)
 {
@@ -290,6 +341,7 @@ void Add_Own(DynamicVectorClass<T *> & list, Observation & observation)
 			own.Role = Unit_Role(object->Class);
 		}
 		own.CanDeploy = object->Can_Deploy_Now();
+		own.MindControl = Takes_Over_Target(object->Class);
 		observation.Own.push_back(std::move(own));
 	}
 }
@@ -332,6 +384,7 @@ void Add_Options(DynamicVectorClass<T *> & types, char const * class_name, bool 
 		option.Class = class_name;
 		option.Cost = type->Cost_Of(PlayerPtr);
 		option.Role = structure ? Building_Role(reinterpret_cast<BuildingTypeClass const *>(type)) : Unit_Role(type);
+		option.AntiAir = Hits_Aircraft(type);
 		if (FactoryClass * factory = PlayerPtr->Fetch_Factory(type->Fetch_RTTI(), type->Fetch_Heap_ID())) {
 			option.Producing = true;
 			option.Progress = factory->Completion() * 100 / FactoryClass::STEP_COUNT;
@@ -442,22 +495,24 @@ Observation Build_Observation(bool full_triggers, int grid)
 	Add_Own(Infantry, o);
 	Add_Own(Aircraft, o);
 
-	for (int index = 0; index < Technos.Count() && o.Enemies.size() < MAX_ENEMIES; index++) {
+	for (int index = 0; index < Technos.Count() && o.Enemies.size() < MAX_ENEMIES && o.Allies.size() < MAX_ENEMIES; index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr)) continue;
+		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House == PlayerPtr) continue;
+		bool const allied = techno->House->Is_Ally(PlayerPtr);
 		Cell const cell = techno->Get_Cell();
 		if (!Map.In_Local_Radar(cell) || !Map[cell].IsVisible[PlayerPtr] || techno->Visual_Character(false) == 5) continue;
-		EnemyObject enemy;
-		enemy.Id = Id_Of(techno);
-		enemy.Type = techno->TClass->Name();
-		enemy.Kind = Kind_Of(techno->RTTI);
-		enemy.House = techno->House->Class->Name();
-		enemy.X = cell.X;
-		enemy.Y = cell.Y;
-		enemy.HealthPercent = techno->TClass->MaxStrength > 0 ? techno->Strength * 100 / techno->TClass->MaxStrength : 100;
-		o.Enemies.push_back(std::move(enemy));
+		EnemyObject object;
+		object.Id = Id_Of(techno);
+		object.Type = techno->TClass->Name();
+		object.Kind = Kind_Of(techno->RTTI);
+		object.House = techno->House->Class->Name();
+		object.X = cell.X;
+		object.Y = cell.Y;
+		object.HealthPercent = techno->TClass->MaxStrength > 0 ? techno->Strength * 100 / techno->TClass->MaxStrength : 100;
+		(allied ? o.Allies : o.Enemies).push_back(std::move(object));
 	}
 
+	Add_Supers(o);
 	Add_Options(BuildingTypes, "structure", true, o);
 	Add_Options(UnitTypes, "vehicle", false, o);
 	Add_Options(InfantryTypes, "soldier", false, o);
@@ -544,6 +599,20 @@ std::string Do_Action(Action const & action)
 		return(result == "ok" ? result : "refused: " + result);
 	}
 
+	if (action.Type == "superweapon") {
+		// What a press on the cameo does (SidebarClass::Press_Super_Weapon), then a click on the cell for a weapon that needs one.
+		SuperWeaponType const id = SuperWeaponTypeClass::From_Name(action.Name.c_str());
+		if (id == SUPER_NONE || (unsigned)id >= (unsigned)PlayerPtr->SuperWeapon.Count() || !PlayerPtr->SuperWeapon[id]->Is_Present()) return("refused: no such superweapon");
+		SuperClass const * super = PlayerPtr->SuperWeapon[id];
+		if (!super->Can_Place()) return("refused: not ready");
+		bool const needs_target = super->Class->Needs_Target();
+		if (needs_target && !action.HasCell) return("refused: it needs a cell");
+		Cell const where = needs_target ? Cell(action.X, action.Y) : Cell(0, 0);
+		if (needs_target && !Map.In_Local_Radar(where)) return("refused: cell off the map");
+		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, super->Class->HeapID, where));
+		return("ok");
+	}
+
 	if (action.Type == "select" && action.Ids.empty()) {
 		// The click a player makes on a marked object that is not theirs (a mission that asks the player to pick one of two task forces tags such an object):
 		// the object of the type nearest the cell, of any house, is selected, which springs a trigger tagged to it as a click does.
@@ -582,7 +651,7 @@ std::string Do_Action(Action const & action)
 	}
 	TargetClass target_id;
 	TechnoClass * target = NULL;
-	if (action.Type == "attack" || action.Type == "interact" || action.Type == "capture") {
+	if (action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "ability") {
 		target_id.Decode(action.Target);
 		target = target_id.As_Techno();
 		if (target == NULL || !target->IsActive || target->IsInLimbo) return("refused: no such target");
@@ -615,6 +684,10 @@ std::string Do_Action(Action const & action)
 			// The click a player makes on the object: enter, capture, board or attack, whichever the game offers.
 			ActionType const click = techno->What_Action(target);
 			ok = click != ACTION_NONE && click != ACTION_NO_ENTER && click != ACTION_NO_ENTER_TUNNEL && techno->Active_Click_With(click, target, false);
+		} else if (action.Type == "ability") {
+			// The special weapon of a mind controller, aimed at the target (even an object the game would not offer an attack on).
+			ok = Takes_Over_Target(techno->TClass) && techno->Is_Weapon_Equipped();
+			if (ok) techno->Player_Assign_Mission(MISSION_ATTACK, target);
 		} else if (action.Type == "guard") {
 			ok = techno->Is_Foot();
 			if (ok) techno->Player_Assign_Mission(MISSION_GUARD);

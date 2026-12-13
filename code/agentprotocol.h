@@ -194,6 +194,20 @@ struct OwnObject
 	std::string Role;
 	bool CanDeploy = false;
 	bool Selected = false;
+	// The object's weapon takes its target over (a mind controller): the "ability" action uses it.
+	bool MindControl = false;
+};
+
+// A superweapon or special-action cameo the player has: fire it with the "superweapon" action.
+struct SuperState
+{
+	std::string Name;
+	// Charged, and not suspended: a "superweapon" action fires it now.
+	bool Ready = false;
+	// It must be aimed at a cell; false when a press on the cameo fires it.
+	bool NeedsTarget = true;
+	// How far it has charged, 0 to 100.
+	int ChargePercent = 0;
 };
 
 struct EnemyObject
@@ -222,6 +236,8 @@ struct BuildOption
 	bool Ready = false;
 	// This type is held in its factory, queued, or on hold.
 	bool Producing = false;
+	// One of its weapons can hit aircraft.
+	bool AntiAir = false;
 };
 
 struct TriggerState
@@ -278,7 +294,11 @@ struct Observation
 	int PowerDrain = 0;
 	std::vector<OwnObject> Own;
 	std::vector<EnemyObject> Enemies;
+	// Objects of houses allied with the player (a mission's allied computer houses) that the player sees clearly now. Missions often
+	// fail when one of these is destroyed, so an agent that protects them needs to know where they are. The player's own objects are not listed.
+	std::vector<EnemyObject> Allies;
 	std::vector<BuildOption> Options;
+	std::vector<SuperState> Supers;
 	// Structures, soldiers, vehicles and aircraft the player has lost or destroyed, and a score made from them.
 	int Kills = 0;
 	int Losses = 0;

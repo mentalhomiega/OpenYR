@@ -98,6 +98,13 @@ int main()
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"select\"}]}", "ids"), "select needs ids or a type name");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"harvest\",\"ids\":[]}]}", "ids"), "harvest needs ids");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"interact\",\"ids\":[1]}]}", "target"), "interact needs a target");
+	Check(Parse_Command("{\"cmd\":\"step\",\"actions\":[{\"type\":\"superweapon\",\"name\":\"CarSuper\"},{\"type\":\"superweapon\",\"name\":\"NukeSW\",\"x\":5,\"y\":6},{\"type\":\"ability\",\"ids\":[8],\"target\":21}]}", command, error)
+		&& command.Actions.size() == 3 && command.Actions[0].Name == "CarSuper" && !command.Actions[0].HasCell && command.Actions[1].HasCell && command.Actions[1].X == 5
+		&& command.Actions[2].Type == "ability" && command.Actions[2].Target == 21, "reads superweapon with and without a cell, and ability");
+	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"superweapon\"}]}", "name"), "superweapon needs a name");
+	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"superweapon\",\"name\":\"X\",\"x\":3}]}", "go together"), "superweapon's cell needs both coordinates");
+	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"ability\",\"ids\":[8]}]}", "target"), "ability needs a target");
+	Check(Refused("{\"cmd\":\"step\",\"actions\":[{\"type\":\"ability\",\"target\":8}]}", "ids"), "ability needs ids");
 	Check(Refused("{\"cmd\":\"step\",\"actions\":3}", "array"), "actions must be an array");
 	Check(Refused("{\"cmd\":\"dance\"}", "unknown cmd"), "refuses an unknown command");
 	Check(Refused("[1]", "object"), "a command is an object");
@@ -115,7 +122,12 @@ int main()
 	o.Own.push_back({1234, "GAPILE", 'B', 40, 41, 500, 600, "Guard", "barracks", false, false});
 	o.Own.push_back({77, "E1\"x", 'I', 10, 11, 125, 125, "Hunt", "combat", true, false});
 	o.Enemies.push_back({9, "NAHAND", 'B', "Soviet", 60, 61, 80});
+	o.Own[1].MindControl = true;
+	o.Supers.push_back({"CarSuper", true, false, 100});
+	o.Supers.push_back({"NukeSW", false, true, 37});
+	o.Allies.push_back({31, "CADEFN", 'U', "Allies", 20, 21, 55});
 	o.Options.push_back({"GAPOWR", "structure", 800, "power", 40, false, true});
+	o.Options.push_back({"NASAM", "structure", 500, "defense", -1, false, false, true});
 	TriggerState trigger;
 	trigger.Name = "01000001";
 	trigger.Fired = 2;
@@ -152,6 +164,11 @@ int main()
 	Check(obs->Find("frame")->Number == 120 && obs->Find("credits")->Number == 5000 && obs->Find("power")->Find("drain")->Number == 150, "reports frame, credits and power");
 	Check(obs->Find("own")->Items.size() == 2 && obs->Find("own")->Items[0].Find("kind")->String == "building" && obs->Find("own")->Items[0].Find("id")->Number == 1234 && obs->Find("own")->Items[0].Find("role")->String == "barracks" && obs->Find("own")->Items[1].Find("can_deploy") != nullptr, "lists own objects");
 	Check(obs->Find("own")->Items[1].Find("type")->String == "E1\"x", "escapes names");
+	Check(obs->Find("own")->Items[1].Find("mind_control") != nullptr && obs->Find("own")->Items[0].Find("mind_control") == nullptr, "marks a mind controller");
+	Check(obs->Find("supers")->Items.size() == 2 && obs->Find("supers")->Items[0].Find("ready")->Boolean && !obs->Find("supers")->Items[0].Find("needs_target")->Boolean
+		&& obs->Find("supers")->Items[1].Find("charge")->Number == 37, "lists superweapons with their charge");
+	Check(obs->Find("allies")->Items.size() == 1 && obs->Find("allies")->Items[0].Find("type")->String == "CADEFN" && obs->Find("allies")->Items[0].Find("hp_percent")->Number == 55, "lists allied objects");
+	Check(obs->Find("options")->Items[1].Find("anti_air") != nullptr && obs->Find("options")->Items[0].Find("anti_air") == nullptr, "marks a type that hits aircraft");
 	Check(obs->Find("enemies")->Items[0].Find("house")->String == "Soviet" && obs->Find("options")->Items[0].Find("progress")->Number == 40, "lists enemies and build options");
 	Check(obs->Find("triggers")->Find("new")->Items[0].Find("name")->String == "01000001" && obs->Find("triggers")->Find("all")->Items[0].Find("events")->Items.size() == 2, "reports triggers");
 	Check(obs->Find("timers")->Items[0].Find("left")->Number == 900 && obs->Find("messages")->Items[0].String == "100: Hello \"commander\"", "reports timers and messages");

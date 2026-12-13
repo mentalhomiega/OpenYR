@@ -420,7 +420,7 @@ JsonWriter & JsonWriter::Null(void)
 
 bool Is_Known_Action(std::string_view type)
 {
-	static char const * const known[] = {"produce", "abandon", "place", "deploy", "sell", "move", "attack_move", "attack", "guard", "stop", "scatter", "select", "interact", "capture", "harvest"};
+	static char const * const known[] = {"produce", "abandon", "place", "deploy", "sell", "move", "attack_move", "attack", "guard", "stop", "scatter", "select", "interact", "capture", "harvest", "superweapon", "ability"};
 	for (char const * name : known) {
 		if (type == name) {
 			return(true);
@@ -491,9 +491,9 @@ bool Read_Action(JsonValue const & value, Action & action, std::string & error)
 	}
 	bool const needs_name = action.Type == "produce" || action.Type == "abandon";
 	bool const needs_ids = action.Type == "deploy" || action.Type == "sell" || action.Type == "move" || action.Type == "attack_move"
-		|| action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "guard" || action.Type == "stop" || action.Type == "scatter" || action.Type == "select" || action.Type == "harvest";
+		|| action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "guard" || action.Type == "stop" || action.Type == "scatter" || action.Type == "select" || action.Type == "harvest" || action.Type == "ability";
 	bool const needs_cell = action.Type == "move" || action.Type == "attack_move";
-	if ((needs_name || action.Type == "place") && action.Name.empty()) {
+	if ((needs_name || action.Type == "place" || action.Type == "superweapon") && action.Name.empty()) {
 		error = action.Type + " needs a name";
 		return(false);
 	}
@@ -506,7 +506,7 @@ bool Read_Action(JsonValue const & value, Action & action, std::string & error)
 		error = action.Type + " needs x and y";
 		return(false);
 	}
-	if ((action.Type == "attack" || action.Type == "interact" || action.Type == "capture") && action.Target == 0) {
+	if ((action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "ability") && action.Target == 0) {
 		error = action.Type + " needs a target";
 		return(false);
 	}
@@ -705,7 +705,16 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 		if (object.Selected) {
 			w.Field("selected", true);
 		}
+		if (object.MindControl) {
+			w.Field("mind_control", true);
+		}
 		w.End_Object();
+	}
+	w.End_Array();
+
+	w.Key("supers").Begin_Array();
+	for (SuperState const & super : o.Supers) {
+		w.Begin_Object().Field("name", super.Name).Field("ready", super.Ready).Field("needs_target", super.NeedsTarget).Field("charge", super.ChargePercent).End_Object();
 	}
 	w.End_Array();
 
@@ -716,10 +725,21 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 	}
 	w.End_Array();
 
+	w.Key("allies").Begin_Array();
+	for (EnemyObject const & ally : o.Allies) {
+		w.Begin_Object().Field("id", ally.Id).Field("type", ally.Type).Field("kind", Kind_Name(ally.Kind)).Field("house", ally.House);
+		w.Field("x", ally.X).Field("y", ally.Y).Field("hp_percent", ally.HealthPercent).End_Object();
+	}
+	w.End_Array();
+
 	w.Key("options").Begin_Array();
 	for (BuildOption const & option : o.Options) {
 		w.Begin_Object().Field("type", option.Type).Field("class", option.Class).Field("cost", option.Cost).Field("role", option.Role);
-		w.Field("progress", option.Progress).Field("ready", option.Ready).Field("producing", option.Producing).End_Object();
+		w.Field("progress", option.Progress).Field("ready", option.Ready).Field("producing", option.Producing);
+		if (option.AntiAir) {
+			w.Field("anti_air", true);
+		}
+		w.End_Object();
 	}
 	w.End_Array();
 
