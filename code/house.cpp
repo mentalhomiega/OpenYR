@@ -12169,16 +12169,19 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell)
 			break;
 
 		case AITarget::Attack:
+			if (!Is_Human_Player() && !Rule->IsAIAttackModesFire) return(false);
 			if (!attacked) return(false);
 			needs_cell = false;
 			break;
 
 		case AITarget::LowPower:
+			if (!Is_Human_Player() && !Rule->IsAIAttackModesFire) return(false);
 			if (!low_power) return(false);
 			needs_cell = false;
 			break;
 
 		case AITarget::LowPowerAttack:
+			if (!Is_Human_Player() && !Rule->IsAIAttackModesFire) return(false);
 			if (!low_power || !attacked) return(false);
 			needs_cell = false;
 			break;

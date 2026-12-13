@@ -6135,6 +6135,16 @@ static void Aimpick_Step(StepType const & step)
 }
 
 
+// aimattacked: marks the first computer house as attacked at this frame, as a hit on one of its buildings does (LATime).
+static void Aimattacked_Step(StepType const &)
+{
+	HouseClass * house = First_Computer_House(false);
+	if (house == NULL) return;
+	house->LATime = Frame;
+	DebugString("AUTOTEST   aimattacked %s at frame %d\n", house->Class->Name(), Frame);
+}
+
+
 // nukeflash: writes whether the map-wide nuclear flash is fading in or fading out.
 static void Nukeflash_Step(StepType const &)
 {
@@ -10784,6 +10794,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"nukeflash", Nukeflash_Step},
 		{"aimcell", Aimcell_Step},
 		{"aimpick", Aimpick_Step},
+		{"aimattacked", Aimattacked_Step},
 		{"fire", Fire_Step},
 		{"rules", Rules_Step},
 		{"reload", Reload_Step},

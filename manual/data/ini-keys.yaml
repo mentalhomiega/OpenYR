@@ -158,6 +158,24 @@ AIAlternateProductionCreditCutoff:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AIAttackModesFire:
+  key: AIAttackModesFire
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: IsAIAttackModesFire
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AIAttackMoveTargetingDelay:
   key: AIAttackMoveTargetingDelay
   scopes:
