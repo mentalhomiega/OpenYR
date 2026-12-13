@@ -67,6 +67,29 @@ int main(void)
 	Check(Gamemd_Length_3D(2, 3, 6) == 7, "2, 3, 6 reads 7");
 	Check(Within_Truncation(Gamemd_Length_3D(123456, -7890, 4321), std::sqrt(123456.0 * 123456.0 + 7890.0 * 7890.0 + 4321.0 * 4321.0)),
 		"a 3D length is within a truncation step of the true root");
+	// The whole-number lengths take a path without floating-point arithmetic for components below 2^25.
+	bool lengths_match = true;
+	std::uint32_t state = 12345u;
+	auto const next = [&state](int bits) {
+		state = state * 1664525u + 1013904223u;
+		int const magnitude = int(state >> (32 - bits));
+		state = state * 1664525u + 1013904223u;
+		return (state & 0x80000000u) != 0 ? -magnitude : magnitude;
+	};
+	for (int round = 0; round < 400000 && lengths_match; round++) {
+		int const bits = 1 + round % 27;
+		int const x = next(bits);
+		int const y = next(1 + (round / 27) % 27);
+		int const z = next(1 + (round / 729) % 27);
+		lengths_match = Gamemd_Length_2D(x, y) == int(Gamemd_Magnitude_2D(double(x), double(y)))
+			&& Gamemd_Length_3D(x, y, z) == int(Gamemd_Magnitude_3D(double(x), double(y), double(z)));
+	}
+	Check(lengths_match, "whole-number lengths equal the truncated double magnitudes for 400,000 vectors");
+	int const edge = (1 << 25) - 1;
+	Check(Gamemd_Length_3D(edge, -edge, edge) == int(Gamemd_Magnitude_3D(double(edge), double(-edge), double(edge)))
+		&& Gamemd_Length_3D(edge + 1, edge, edge) == int(Gamemd_Magnitude_3D(double(edge + 1), double(edge), double(edge)))
+		&& Gamemd_Length_2D(edge + 1, -edge - 1) == int(Gamemd_Magnitude_2D(double(edge + 1), double(-edge - 1))),
+		"lengths at the limit of the whole-number path equal the double magnitudes");
 	Check(Gamemd_Magnitude_2D(3.0, 4.0) == 5.0f, "a double 2D magnitude of 3, 4 is 5");
 	Check(Gamemd_Magnitude_3D(2.0, 3.0, 6.0) == 7.0f, "a double 3D magnitude of 2, 3, 6 is 7");
 
