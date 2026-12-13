@@ -218,6 +218,7 @@
 #include "typelookup.h"
 
 #include <algorithm>
+#include <limits>
 #include <cassert>
 #include <unordered_map>
 #include <vector>
@@ -4658,6 +4659,18 @@ void HouseClass::Degrade_Structures(void)
 			building->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
 		}
 	}
+}
+
+
+/// <summary>
+/// Adds to the power the house has whatever its buildings make (Ares's Auxiliary Power). A negative amount drains, and
+/// the sum is kept inside the range of an int.
+/// </summary>
+void HouseClass::Add_Auxiliary_Power(int amount)
+{
+	int64_t const total = (int64_t)AuxiliaryPower + amount;
+	AuxiliaryPower = (int)std::clamp<int64_t>(total, std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
+	RecalcPower = true;
 }
 
 

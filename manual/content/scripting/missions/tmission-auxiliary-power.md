@@ -2,13 +2,21 @@
 type: mission
 id: TMISSION_AUXILIARY_POWER
 title: Auxiliary power
-summary: Holds the line number Ares gives Auxiliary power; the team does nothing on it.
+summary: Adds the parameter to the permanent power of the team's house.
+valid_values:
+  - The parameter is a whole number of power units. A negative number drains power.
 caveats:
-  - This is Ares line 65. We keep the number and the editor name so that a script written for Ares keeps its numbering, and we do not run the line.
-  - A team that reaches the line stays on it and takes no later line, as it does for any number the game does not run. A script written for us does not use it.
+  - This is an Ares line, number 65.
+  - The power is permanent and repeated lines add up, as the [Auxiliary Power](/mapping/actions/taction-auxiliary-power/) trigger action does. The team takes the next line on the same turn.
 related:
   - type: system
     id: ai-team-execution
   - type: action
     id: TACTION_AUXILIARY_POWER
 ---
+
+```ini title="AI.INI, AIFS.INI, or map file"
+[PowerScript] ; defined under [ScriptTypes]
+Name=Add power
+0=65,200 ; the house gains 200 power for good
+```

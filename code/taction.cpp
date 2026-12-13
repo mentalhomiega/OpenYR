@@ -2024,9 +2024,7 @@ bool TActionClass::TAction_AUXILIARY_POWER(HouseClass * , ObjectClass * , Trigge
 		return(false);
 	}
 
-	int64_t const total = (int64_t)target->AuxiliaryPower + Extra;
-	target->AuxiliaryPower = (int)std::clamp<int64_t>(total, std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
-	target->RecalcPower = true;
+	target->Add_Auxiliary_Power(Extra);
 	AUTOTEST_LOG("  auxiliary power %+d for %s, now %d\n", Extra, target->Class->Name(), target->AuxiliaryPower);
 	return(true);
 }

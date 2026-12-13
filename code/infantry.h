@@ -254,6 +254,7 @@ class InfantryClass : public FootClass
 		bool Can_Drive(AbstractClass const * object) const;
 		bool Is_Vehicle_Captor(AbstractClass const * object) const;
 		bool Is_Theft_Refused(TechnoClass const * vehicle) const;
+		bool Can_Take_Vehicle(TechnoClass const * vehicle) const;
 		void Break_Mind_Control_For_Theft(TechnoClass * vehicle) const;
 
 		/*

@@ -86,9 +86,9 @@ enum TeamMissionType {
 	TMISSION_ENTER_BIO_REACTOR,
 	TMISSION_ENTER_BATTLE_BUNKER,
 	TMISSION_GARRISON_STRUCTURE,
-	TMISSION_AUXILIARY_POWER,				/// Ares 65, not implemented: the team stays on the line.
-	TMISSION_KILL_DRIVERS,					/// Ares 66, not implemented.
-	TMISSION_TAKE_VEHICLES,					/// Ares 67, not implemented.
+	TMISSION_AUXILIARY_POWER,				/// Ares 65: the team's house gains the line's parameter as permanent power.
+	TMISSION_KILL_DRIVERS,					/// Ares 66: the team's vehicles lose their drivers and go to Special.
+	TMISSION_TAKE_VEHICLES,					/// Ares 67: each soldier that can take a vehicle leaves the team for the nearest one.
 	TMISSION_CONVERT_TYPE,					/// Ares 68: team members convert to their Convert.Script type.
 
 	TMISSION_COUNT,

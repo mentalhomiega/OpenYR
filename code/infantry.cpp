@@ -4605,6 +4605,24 @@ bool InfantryClass::Is_Theft_Refused(TechnoClass const * vehicle) const
 
 
 /// <summary>
+/// Tells whether this soldier may go and take the vehicle over: it is a vehicle thief the vehicle's type allows and no
+/// mind controller keeps from it, or a CanDrive soldier that Can_Drive accepts. The vehicle must belong to a house that
+/// is no ally.
+/// </summary>
+bool InfantryClass::Can_Take_Vehicle(TechnoClass const * vehicle) const
+{
+	if (vehicle == NULL || !vehicle->IsActive || vehicle->IsInLimbo || vehicle->Strength <= 0 || vehicle->RTTI == RTTI_BUILDING
+			|| !vehicle->Considered_Vehicle() || House->Is_Ally(vehicle)) {
+		return(false);
+	}
+	if (Class->IsVehicleThief) {
+		return(!vehicle->TClass->IsTrain && vehicle->TClass->IsVehicleThiefAllowed && !Is_Theft_Refused(vehicle));
+	}
+	return(Can_Drive(vehicle));
+}
+
+
+/// <summary>
 /// Frees a vehicle this thief is about to take from the mind controller that holds it, so the controller keeps no link
 /// to it (Ares VehicleThief.BreakMindControl). The vehicle first returns to the house it was taken from.
 /// </summary>

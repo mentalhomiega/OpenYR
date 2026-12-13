@@ -773,6 +773,9 @@ void TeamClass::AI(void)
 			INVOKE(ENTER_BIO_REACTOR);
 			INVOKE(ENTER_BATTLE_BUNKER);
 			INVOKE(CONVERT_TYPE);
+			INVOKE(AUXILIARY_POWER);
+			INVOKE(KILL_DRIVERS);
+			INVOKE(TAKE_VEHICLES);
 
 			// A line with a number the engine does not know does nothing, and the team stays on it, as in gamemd.
 			// A script that has just been replaced sits before its first line, which also lands here.
@@ -2628,6 +2631,85 @@ void TeamClass::TMission_CONVERT_TYPE(TeamMissionClass *, bool)
 			InfantryClass * soldier = (InfantryClass *)unit;
 			soldier->Convert_To(soldier->Class->ConvertScript);
 		}
+	}
+	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Adds the line's parameter to the permanent power of the team's house (Ares script line 65). The step ends at once.
+/// </summary>
+void TeamClass::TMission_AUXILIARY_POWER(TeamMissionClass * mission, bool)
+{
+	if (House != NULL) {
+		House->Add_Auxiliary_Power(mission->Data.Value);
+		DebugString("Team %s adds %d auxiliary power to %s\n", Class->Name(), mission->Data.Value, House->Class->Name());
+	}
+	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Takes the driver of every vehicle in the team and gives the vehicle to the country Special (Ares script line 66).
+/// A vehicle whose driver is protected, or that stands under the Iron Curtain or a force shield, is left as it was.
+/// The step ends at once.
+/// </summary>
+void TeamClass::TMission_KILL_DRIVERS(TeamMissionClass *, bool)
+{
+	HouseClass * special = House_From_Name("Special");
+	if (special != NULL) {
+		// A vehicle changes houses and so leaves the team's member list as it is taken, so the next member is read first.
+		FootClass * member = Member;
+		while (member != NULL) {
+			FootClass * next = member->Member;
+			if (member->What_Am_I() == RTTI_UNIT) {
+				UnitClass * vehicle = static_cast<UnitClass *>(member);
+				if (vehicle->Can_Lose_Driver(1.0) && vehicle->Take_Driver(special, false)) {
+					DebugString("Team %s killed the driver of %s\n", Class->Name(), vehicle->TClass->Name());
+				}
+			}
+			member = next;
+		}
+	}
+	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Sends each soldier of the team that can take a vehicle (a vehicle thief, or a CanDrive soldier) after the nearest
+/// enemy vehicle it can take (Ares script line 67). The soldier leaves the team on its capture order; one whose
+/// vehicle is lost picks the next from its own threat search. A team with no such soldier ends the step, and so does
+/// one that has sent them all.
+/// </summary>
+void TeamClass::TMission_TAKE_VEHICLES(TeamMissionClass *, bool)
+{
+	std::set<TechnoClass const *> taken;
+	FootClass * member = Member;
+	while (member != NULL) {
+		FootClass * next = member->Member;
+		InfantryClass * soldier = member->What_Am_I() == RTTI_INFANTRY ? static_cast<InfantryClass *>(member) : NULL;
+		if (soldier != NULL && soldier->IsActive && !soldier->IsInLimbo && soldier->Strength > 0) {
+			UnitClass * best = NULL;
+			int best_distance = INT_MAX;
+			for (int index = 0; index < Units.Count(); index++) {
+				UnitClass * vehicle = Units[index];
+				if (!taken.contains(vehicle) && soldier->Can_Take_Vehicle(vehicle)) {
+					int const distance = soldier->Distance(vehicle->Center_Coord());
+					if (distance < best_distance) {
+						best_distance = distance;
+						best = vehicle;
+					}
+				}
+			}
+			if (best != NULL) {
+				DebugString("Team %s sends %s after %s\n", Class->Name(), soldier->TClass->Name(), best->TClass->Name());
+				taken.insert(best);
+				Remove(soldier, -1, false);
+				soldier->Assign_Mission(MISSION_CAPTURE);
+				soldier->Assign_Destination(best);
+			}
+		}
+		member = next;
 	}
 	IsNextMission = true;
 }
