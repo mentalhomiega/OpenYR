@@ -22,6 +22,7 @@ class MixFileClass;
 class ProgressScreenClass;
 class ShapeSet;
 class Surface;
+struct RgbPictureType;
 
 // The Yuri's Revenge loading screen. A campaign mission shows the picture MISSIONMD.INI names
 // for it between a title bar, which holds the mission's loading message, and a strip that holds
@@ -29,7 +30,9 @@ class Surface;
 // multiplayer match shows the local player's country with its name, special unit and
 // description, the map's preview, and a row for each player with a progress bar, a flag and a
 // name. The screen is laid out at 800x600, or at 640x480 on a screen 640 pixels wide, and is
-// drawn centred on the screen, smoothly enlarged to fill its height at any resolution.
+// drawn centred on the screen, smoothly enlarged to fill its height at any resolution. On a screen wider than
+// that, the bars at its sides show a mod's widescreen picture of the screen, which fills the whole screen with the
+// layout over it, or else a blurred and darkened copy of the screen's own picture in the modern menu style, or else black.
 class LoadScreenClass
 {
 	public:
@@ -51,6 +54,19 @@ class LoadScreenClass
 		void Clear_Campaign_Briefing(void) {CampaignBriefing = false;}
 		std::string const & Picture_Name(void) const {return(PictureName);}
 
+		// What fills the screen outside the layout: nothing needed, black, the blurred copy of the picture, or a widescreen picture.
+		enum class SidesType {None, Black, Blurred, WidePicture};
+		SidesType Fill_Kind(void) const {return(Sides_Kind);}
+
+		// The average colour, each gun from 0 to 255, of what the screen shows in the bar at its left or its right
+		// side, outside the layout. False when the screen has no such bar.
+		bool Sample_Side(bool left, int & red, int & green, int & blue) const;
+
+		// Fills the screen around the older loading screen's PCX picture, which is drawn at its own size in the middle of the hidden
+		// surface, the way the layout's sides are filled: with a blurred copy of the picture in the modern menu style, and
+		// nothing otherwise. Call right after the picture is drawn.
+		void Fill_Around_Picture(char const * picture_file);
+
 		// Mounts the archives the loading art is in. A loading screen mounts them in Begin; anything else that draws
 		// the art mounts them here, and End or the destructor releases them.
 		void Mount_Art(void);
@@ -59,11 +75,11 @@ class LoadScreenClass
 		void Play_Theme(void);
 
 		// Draws a campaign mission's loading picture with its top left at the point given. False, with nothing drawn, when
-		// the picture or its palette cannot be read. Palette is the 800 by 600 palette file; small picks the side palette.
-		static bool Draw_Campaign_Picture(std::string const & picture, std::string const & palette, bool small, CCINIClass const * mission, Surface & surface, Point2D at);
+		// the picture or its palette cannot be read. Palette is the 800 by 600 palette file; compact picks the side palette.
+		static bool Draw_Campaign_Picture(std::string const & picture, std::string const & palette, bool compact, CCINIClass const * mission, Surface & surface, Point2D at);
 
 		// The size of a campaign mission's picture, which fills the loading screen between the title bar and the strip.
-		static Point2D Campaign_Picture_Size(bool small);
+		static Point2D Campaign_Picture_Size(bool compact);
 
 	private:
 		class ShapeFile;
@@ -71,6 +87,9 @@ class LoadScreenClass
 		bool Begin_Campaign(char const * scenario, CCINIClass const * mission);
 		bool Begin_Match(char const * scenario, CCINIClass const * ini, int players);
 		void Draw_Preview(void);
+		static std::unique_ptr<RgbPictureType> Load_Wide_Picture(std::string const & name, std::string const & palette);
+		void Prepare_Sides(Rect const & region, std::string const & wide_picture, std::string const & wide_palette);
+		void Draw_Sides(void);
 		void Draw_Rows(int players);
 		void Draw_Campaign_Progress(ProgressScreenClass const & progress);
 		void Draw_Match_Progress(ProgressScreenClass const & progress);
@@ -80,6 +99,11 @@ class LoadScreenClass
 		bool CampaignBriefing = false;
 		bool Match = false;
 		std::string PictureName;
+
+		// What fills the screen outside the layout, the picture it is made from, and the part of the screen a widescreen picture covers.
+		SidesType Sides_Kind = SidesType::None;
+		std::unique_ptr<RgbPictureType> SidesPicture;
+		Rect WideCover;
 
 		// The layout's size, and where and how large it is drawn on the hidden surface.
 		int Width = 0;

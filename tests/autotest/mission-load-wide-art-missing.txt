@@ -1,0 +1,4 @@
+; A widescreen picture the mod does not have falls back to the blurred copy of the screen's own picture: the AUTOTEST loadsides line is 'blurred' for the campaign mission here.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent85 -Script src-agent85/tests/autotest/mission-load-wide-art-missing.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Mods tests/autotest/wide-loading-missing -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadshot mission-load-wide-art-missing
+100 quit

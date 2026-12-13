@@ -143,6 +143,7 @@ void ProgressScreenClass::Set_Graphic_Data(const char * progbar, const char * ba
 	if (background != NULL) {
 		Background = background;
 		Load_Title_Page(Background, false);
+		LoadScreen.Fill_Around_Picture(Background);
 	}
 
 	ColorScheme * scheme = Fetch_Scheme_By_Name("Yellow");

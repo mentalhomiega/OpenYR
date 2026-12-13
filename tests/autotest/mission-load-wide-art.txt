@@ -1,0 +1,4 @@
+; A mod's widescreen picture (LSWideBkgdName= in its mission file) fills a 16:9 screen behind the campaign loading layout: the generated picture is red on its left quarter and blue on its right quarter, so the AUTOTEST loadsides line is 'widepicture' with left=7,0,0 and right=0,0,7.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent85 -Script src-agent85/tests/autotest/mission-load-wide-art.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Mods tests/autotest/wide-loading -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadshot mission-load-wide-art
+100 quit

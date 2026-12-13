@@ -33,6 +33,8 @@ A value that names text is a label of the game's [string table](/formats/csf/). 
 | `LS800BkgdName=` | The loading picture, a [SHP](/formats/shp/) file. Write the file name with its extension. |
 | `LS640BkgdName=` | The loading picture on a screen 640 pixels wide. |
 | `LS800BkgdPal=` | The palette file the 800 by 600 picture is drawn with. The 640 by 480 picture uses its side's loading palette instead. |
+| `LSWideBkgdName=` | An OpenYR key: a picture for screens wider than 4:3, a PNG, JPEG, PCX or [SHP](/formats/shp/) file. Write the file name with its extension. Omitted, or when the game cannot read the file, the loading screen fills the bars beside the layout [as usual](/systems/loading-screens/#a-wide-screen). |
+| `LSWideBkgdPal=` | The palette file a SHP `LSWideBkgdName=` is drawn with. The other kinds have their own colours. |
 | `LS800BriefLocX=`, `LS800BriefLocY=` | Where the loading briefing's top-left corner sits, in pixels right of and below the picture's top-left corner. Each is `0` when omitted. |
 | `LS640BriefLocX=`, `LS640BriefLocY=` | The same position for the picture on a screen 640 pixels wide. |
 | `LoadScreenText.Color=` | A scheme from the rules `[Colors]` section for the title bar and briefing text, in place of the campaign's color. A name that matches no scheme is ignored. An Ares key; [Loading screens](/systems/loading-screens/) gives the color without it. |

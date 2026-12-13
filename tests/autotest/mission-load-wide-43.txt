@@ -1,0 +1,4 @@
+; The campaign loading screen on a 4:3 screen: the layout fills it, so there are no bars and nothing to fill. The AUTOTEST loadsides line is 'none' with left=none right=none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent85 -Script src-agent85/tests/autotest/mission-load-wide-43.txt -Campaign -Map ALL01UMD.MAP -Width 1024 -Height 768 -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadshot mission-load-wide-43
+100 quit

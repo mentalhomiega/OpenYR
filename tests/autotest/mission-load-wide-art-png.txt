@@ -1,0 +1,4 @@
+; A widescreen picture that is a PNG file (LSWideBkgdName=WIDETEST.PNG) is used at 24-bit colour and dithered to the 16-bit screen: left=7,0,0 and right=0,0,7.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent85 -Script src-agent85/tests/autotest/mission-load-wide-art-png.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Mods tests/autotest/wide-loading-png -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadshot mission-load-wide-art-png
+100 quit

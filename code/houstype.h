@@ -153,6 +153,8 @@ class HouseTypeClass : public AbstractTypeClass
 		 */
 		std::string LoadScreenFile;
 		std::string LoadScreenPalette;
+		std::string LoadScreenWideFile;
+		std::string LoadScreenWidePalette;
 		std::string LoadScreenName;
 		std::string LoadScreenSpecialName;
 		std::string LoadScreenBrief;

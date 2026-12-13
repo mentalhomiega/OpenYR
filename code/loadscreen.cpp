@@ -30,6 +30,7 @@
 #include "dsurface.h"
 #include "font.h"
 #include "globals.h"
+#include "goptions.h"
 #include "gscreen.h"
 #include "house.h"
 #include "houstype.h"
@@ -55,12 +56,27 @@
 #include "utf8.h"
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <cstdio>
+#include <numeric>
 #include <string>
 #include <vector>
 
+#define STBI_NO_STDIO
+#include <stb_image.h>
+
 
 LoadScreenClass LoadScreen;
+
+
+// A picture held with 8 bits for each colour, which the 16-bit screen is drawn from with dithering, so that smooth art shows no bands.
+// Rgb holds three bytes for each pixel, row after row.
+struct RgbPictureType {
+	int Width = 0;
+	int Height = 0;
+	std::vector<unsigned char> Rgb;
+};
 
 
 namespace {
@@ -73,6 +89,17 @@ int const BRIEFING_WIDTH = 400;
 
 // How dark the picture is made behind text, in percent.
 unsigned int const TEXT_SHADE = 62;
+
+// The width of the small picture the blurred fill is made from. It is enlarged smoothly to the screen, so the blur is done on few pixels.
+int const FILL_WIDTH = 96;
+
+// The largest side of a widescreen picture the game will decode, so that a damaged or hostile file cannot ask for gigabytes.
+int const MAX_WIDE_SIDE = 16384;
+
+// The least average brightness, of 255, the blurred fill keeps, and the most it lifts a dark picture to get there. A picture made
+// for the dark UI is nearly black after the darkening, and the fill then shows nothing.
+float const FILL_MIN_MEAN = 44.0f;
+float const FILL_MAX_GAIN = 3.0f;
 
 
 // The art and text of a match's loading screen for one country, in the stock [Countries] order.
@@ -466,6 +493,208 @@ void Blit_Smooth(Surface & dest, Point2D const & origin, Point2D const & dest_si
 }
 
 
+
+// Where a picture of the given size goes to cover the whole of a screen: enlarged until it fills the screen both ways, with
+// its proportions kept, and centred, so that the part past the screen is cut off.
+Rect Cover_Rect(Point2D const & screen, int width, int height)
+{
+	double const scale = std::max((double)screen.X / width, (double)screen.Y / height);
+	int const covered_width = std::max(screen.X, (int)(width * scale + 0.5));
+	int const covered_height = std::max(screen.Y, (int)(height * scale + 0.5));
+	return(Rect((screen.X - covered_width) / 2, (screen.Y - covered_height) / 2, covered_width, covered_height));
+}
+
+
+// Blurs one colour of a picture held as numbers, with three passes of a box blur that reach the radius given, each way.
+// The edges repeat their own pixels.
+void Blur_Channel(std::vector<float> & values, int width, int height, int radius)
+{
+	std::vector<float> line(std::max(width, height));
+	float const weight = 1.0f / (2 * radius + 1);
+
+	for (int pass = 0; pass < 6; pass++) {
+		bool const across = (pass % 2) == 0;
+		int const length = across ? width : height;
+		int const lines = across ? height : width;
+		int const step = across ? 1 : width;
+		int const lead = across ? width : 1;
+
+		for (int index = 0; index < lines; index++) {
+			float * first = &values[index * lead];
+			for (int at = 0; at < length; at++) {
+				float sum = 0;
+				for (int offset = -radius; offset <= radius; offset++) {
+					sum += first[std::clamp(at + offset, 0, length - 1) * step];
+				}
+				line[at] = sum * weight;
+			}
+			for (int at = 0; at < length; at++) {
+				first[at * step] = line[at];
+			}
+		}
+	}
+}
+
+
+// Makes a small, blurred and darkened copy of part of a 16-bit surface, to be enlarged behind a loading screen. The blur is the
+// distance it spreads each pixel, in percent of the region's width; the brightness is the percent of the picture's own it keeps.
+std::unique_ptr<RgbPictureType> Blurred_Copy(Surface const & source, Rect const & region, int blur_percent, int brightness_percent)
+{
+	if (source.Bytes_Per_Pixel() != 2 || region.Width <= 0 || region.Height <= 0) {
+		return(nullptr);
+	}
+
+	int const width = FILL_WIDTH;
+	int const height = std::max(1, width * region.Height / region.Width);
+	ChannelType const channel[3] = {
+		Hicolor_Channel(DSurface::RedRight, DSurface::RedLeft),
+		Hicolor_Channel(DSurface::GreenRight, DSurface::GreenLeft),
+		Hicolor_Channel(DSurface::BlueRight, DSurface::BlueLeft)};
+
+	// Each small pixel is the average of the block of the picture it stands for.
+	std::vector<float> colours[3];
+	for (std::vector<float> & values : colours) {
+		values.assign((std::size_t)width * height, 0.0f);
+	}
+	{
+		SurfaceLock lock(source);
+		char const * pixels = lock.As<char const>();
+		if (pixels == NULL) {
+			return(nullptr);
+		}
+		for (int y = 0; y < height; y++) {
+			int const top = region.Y + y * region.Height / height;
+			int const bottom = std::max(top + 1, region.Y + (y + 1) * region.Height / height);
+			for (int x = 0; x < width; x++) {
+				int const left = region.X + x * region.Width / width;
+				int const right = std::max(left + 1, region.X + (x + 1) * region.Width / width);
+				int sum[3] = {0, 0, 0};
+				for (int sy = top; sy < bottom; sy++) {
+					unsigned short const * row = (unsigned short const *)(pixels + sy * source.Stride());
+					for (int sx = left; sx < right; sx++) {
+						for (int index = 0; index < 3; index++) {
+							sum[index] += ((row[sx] >> channel[index].Shift) & channel[index].Max) * 255 / channel[index].Max;
+						}
+					}
+				}
+				int const count = (bottom - top) * (right - left);
+				for (int index = 0; index < 3; index++) {
+					colours[index][(std::size_t)y * width + x] = (float)sum[index] / count;
+				}
+			}
+		}
+	}
+
+	int const radius = std::max(1, (blur_percent * width + 50) / 100);
+	float brightness = brightness_percent / 100.0f;
+	double total = 0;
+	for (std::vector<float> const & values : colours) {
+		total += std::accumulate(values.begin(), values.end(), 0.0);
+	}
+	float const mean = (float)(total / (3.0 * width * height)) * brightness;
+	if (mean > 0.0f && mean < FILL_MIN_MEAN) {
+		brightness *= std::min(FILL_MAX_GAIN, FILL_MIN_MEAN / mean);
+	}
+	std::unique_ptr<RgbPictureType> copy = std::make_unique<RgbPictureType>();
+	copy->Width = width;
+	copy->Height = height;
+	copy->Rgb.resize((std::size_t)width * height * 3);
+	for (int index = 0; index < 3; index++) {
+		Blur_Channel(colours[index], width, height, radius);
+		for (std::size_t at = 0; at < colours[index].size(); at++) {
+			copy->Rgb[at * 3 + index] = (unsigned char)std::min(255.0f, colours[index][at] * brightness + 0.5f);
+		}
+	}
+	return(copy);
+}
+
+
+// A copy of a picture with its sides halved again and again, until another halving would leave it narrower than the width wanted,
+// so that a picture drawn much smaller is averaged rather than skipped through. Returns null when the picture is already near that size.
+std::unique_ptr<RgbPictureType> Reduced_Picture(RgbPictureType const & picture, int wanted_width)
+{
+	std::unique_ptr<RgbPictureType> reduced;
+	RgbPictureType const * current = &picture;
+	while (current->Width / 2 >= std::max(1, wanted_width) && current->Height >= 2) {
+		std::unique_ptr<RgbPictureType> half = std::make_unique<RgbPictureType>();
+		half->Width = current->Width / 2;
+		half->Height = current->Height / 2;
+		half->Rgb.resize((std::size_t)half->Width * half->Height * 3);
+		for (int y = 0; y < half->Height; y++) {
+			for (int x = 0; x < half->Width; x++) {
+				for (int index = 0; index < 3; index++) {
+					int const sum = current->Rgb[((std::size_t)(y * 2) * current->Width + x * 2) * 3 + index]
+						+ current->Rgb[((std::size_t)(y * 2) * current->Width + x * 2 + 1) * 3 + index]
+						+ current->Rgb[((std::size_t)(y * 2 + 1) * current->Width + x * 2) * 3 + index]
+						+ current->Rgb[((std::size_t)(y * 2 + 1) * current->Width + x * 2 + 1) * 3 + index];
+					half->Rgb[((std::size_t)y * half->Width + x) * 3 + index] = (unsigned char)((sum + 2) / 4);
+				}
+			}
+		}
+		reduced = std::move(half);
+		current = reduced.get();
+	}
+	return(reduced);
+}
+
+
+// Draws a picture enlarged or reduced to the rectangle given, which may reach past the surface, in the part of it within clip. Each
+// pixel is blended from the four around it, and the result is dithered to the 16-bit screen so that smooth art shows no bands.
+void Draw_Picture(Surface & dest, Rect const & cover, Rect const & clip, RgbPictureType const & picture)
+{
+	Rect const reach = Intersect(Intersect(cover, dest.Get_Rect()), clip);
+	if (dest.Bytes_Per_Pixel() != 2 || !reach.Is_Valid() || reach.Width <= 0 || reach.Height <= 0 || cover.Width <= 0 || cover.Height <= 0) {
+		return;
+	}
+
+	// How much of a pixel's value the 16-bit screen drops, for each colour.
+	float const step[3] = {(float)(1 << DSurface::RedLeft), (float)(1 << DSurface::GreenLeft), (float)(1 << DSurface::BlueLeft)};
+	int const shift[3] = {DSurface::RedRight, DSurface::GreenRight, DSurface::BlueRight};
+	int const left[3] = {DSurface::RedLeft, DSurface::GreenLeft, DSurface::BlueLeft};
+	static float const BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+
+	// The picture column each screen column blends from, and by how much.
+	std::vector<int> column(reach.Width);
+	std::vector<float> column_weight(reach.Width);
+	for (int x = 0; x < reach.Width; x++) {
+		float const at = std::clamp(((reach.X + x - cover.X) + 0.5f) * picture.Width / cover.Width - 0.5f, 0.0f, picture.Width - 1.0f);
+		column[x] = std::min((int)at, picture.Width - 1);
+		column_weight[x] = at - column[x];
+	}
+
+	SurfaceLock lock(dest);
+	char * pixels = lock.As<char>();
+	if (pixels == NULL) {
+		return;
+	}
+	for (int y = 0; y < reach.Height; y++) {
+		float const at = std::clamp(((reach.Y + y - cover.Y) + 0.5f) * picture.Height / cover.Height - 0.5f, 0.0f, picture.Height - 1.0f);
+		int const top = std::min((int)at, picture.Height - 1);
+		int const bottom = std::min(top + 1, picture.Height - 1);
+		float const wy = at - top;
+		unsigned char const * upper_row = &picture.Rgb[(std::size_t)top * picture.Width * 3];
+		unsigned char const * lower_row = &picture.Rgb[(std::size_t)bottom * picture.Width * 3];
+		unsigned short * row = (unsigned short *)(pixels + (reach.Y + y) * dest.Stride()) + reach.X;
+
+		for (int x = 0; x < reach.Width; x++) {
+			int const first = column[x] * 3;
+			int const second = std::min(column[x] + 1, picture.Width - 1) * 3;
+			float const wx = column_weight[x];
+			float const dither = (BAYER[(reach.Y + y) & 3][(reach.X + x) & 3] + 0.5f) / 16.0f;
+			int pixel = 0;
+			for (int index = 0; index < 3; index++) {
+				float const upper = upper_row[first + index] * (1 - wx) + upper_row[second + index] * wx;
+				float const lower = lower_row[first + index] * (1 - wx) + lower_row[second + index] * wx;
+				float const value = upper * (1 - wy) + lower * wy;
+				int const level = std::min((int)((value + dither * step[index]) / step[index]), (255 >> left[index]));
+				pixel |= level << shift[index];
+			}
+			row[x] = (unsigned short)pixel;
+		}
+	}
+}
+
+
 }
 
 
@@ -565,9 +794,251 @@ bool LoadScreenClass::Begin(char const * scenario, CCINIClass const * ini, int p
 
 	Screen->Blit_From(*Backdrop);
 	HiddenSurface->Fill(0);
+	auto const sides_start = std::chrono::steady_clock::now();
+	Draw_Sides();
+	DebugString("Loading screen: the sides beside the layout are %s, drawn in %d ms\n", Sides_Kind == SidesType::WidePicture ? "a widescreen picture" : Sides_Kind == SidesType::Blurred ? "a blurred copy of the picture" : Sides_Kind == SidesType::Black ? "black" : "not needed",
+		(int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - sides_start).count());
 	Active = true;
 	Present(Screen->Get_Rect());
 	return(true);
+}
+
+
+/// <summary>
+/// Loads a picture a mod supplies for a wide screen: a PNG or JPEG picture at 24-bit colour, a PCX picture, or a SHP shape drawn with a
+/// palette file.
+/// </summary>
+/// <param name="name">The picture's file name; its extension picks the kind, and one that is none of .PNG, .JPG, .JPEG and .PCX is a SHP file.</param>
+/// <param name="palette">The palette file a SHP picture is drawn with. The other kinds need none.</param>
+/// <returns>The picture, or null when the name is empty or the picture or its palette cannot be read.</returns>
+std::unique_ptr<RgbPictureType> LoadScreenClass::Load_Wide_Picture(std::string const & name, std::string const & palette)
+{
+	if (name.empty()) {
+		return(nullptr);
+	}
+
+	std::unique_ptr<RgbPictureType> result = std::make_unique<RgbPictureType>();
+	if (Ends_With_No_Case(name, ".PNG") || Ends_With_No_Case(name, ".JPG") || Ends_With_No_Case(name, ".JPEG")) {
+		CCFileClass file(name.c_str());
+		std::vector<unsigned char> bytes;
+		int channels = 0;
+		if (!file.Is_Available() || !Read_File_Bytes(file, bytes) || !stbi_info_from_memory(bytes.data(), (int)bytes.size(), &result->Width, &result->Height, &channels)
+			|| result->Width <= 0 || result->Height <= 0 || result->Width > MAX_WIDE_SIDE || result->Height > MAX_WIDE_SIDE) {
+			result.reset();
+		} else {
+			unsigned char * pixels = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &result->Width, &result->Height, &channels, 3);
+			if (pixels == NULL) {
+				result.reset();
+			} else {
+				result->Rgb.assign(pixels, pixels + (std::size_t)result->Width * result->Height * 3);
+				stbi_image_free(pixels);
+			}
+		}
+	} else {
+		// A PCX picture or a SHP shape is read onto a surface, then taken from it as 8 bits for each colour.
+		std::unique_ptr<Surface> picture;
+		std::unique_ptr<ConvertClass> drawer;
+		PaletteClass colours;
+		if (Ends_With_No_Case(name, ".PCX")) {
+			CCFileClass file(name.c_str());
+			picture.reset(Read_PCX_File(file, &colours));
+		} else {
+			ShapeFile const shape(name.c_str());
+			if (shape.Get() != NULL) {
+				std::unique_ptr<DSurface> drawn = std::make_unique<DSurface>(shape.Get()->Get_Width(), shape.Get()->Get_Height());
+				drawn->Fill(0);
+				drawer = Load_Drawer(palette, *drawn);
+				if (drawer != nullptr) {
+					Draw_Shape(*drawn, *drawer, shape.Get(), 0, Point2D(0, 0), drawn->Get_Rect(), SHAPE_WIN_REL);
+					picture = std::move(drawn);
+				}
+			}
+		}
+
+		if (picture != nullptr && picture->Get_Width() > 0 && picture->Get_Height() > 0) {
+			result->Width = picture->Get_Width();
+			result->Height = picture->Get_Height();
+			result->Rgb.resize((std::size_t)result->Width * result->Height * 3);
+			ChannelType const channel[3] = {
+				Hicolor_Channel(DSurface::RedRight, DSurface::RedLeft),
+				Hicolor_Channel(DSurface::GreenRight, DSurface::GreenLeft),
+				Hicolor_Channel(DSurface::BlueRight, DSurface::BlueLeft)};
+			SurfaceLock lock(*picture);
+			unsigned char const * pixels = lock.As<unsigned char const>();
+			if (pixels == NULL || (picture->Bytes_Per_Pixel() != 1 && picture->Bytes_Per_Pixel() != 2)) {
+				result.reset();
+			} else {
+				for (int y = 0; y < result->Height; y++) {
+					unsigned char const * row = pixels + (std::size_t)y * picture->Stride();
+					for (int x = 0; x < result->Width; x++) {
+						unsigned char * out = &result->Rgb[((std::size_t)y * result->Width + x) * 3];
+						if (picture->Bytes_Per_Pixel() == 1) {
+							RGBClass const & rgb = colours[row[x]];
+							out[0] = (unsigned char)rgb.Get_Red();
+							out[1] = (unsigned char)rgb.Get_Green();
+							out[2] = (unsigned char)rgb.Get_Blue();
+						} else {
+							unsigned short const pixel = ((unsigned short const *)row)[x];
+							for (int index = 0; index < 3; index++) {
+								out[index] = (unsigned char)(((pixel >> channel[index].Shift) & channel[index].Max) * 255 / channel[index].Max);
+							}
+						}
+					}
+				}
+			}
+		} else {
+			result.reset();
+		}
+	}
+
+	if (result == nullptr) {
+		DebugString("The widescreen loading picture %s cannot be read.\n", name.c_str());
+	}
+	return(result);
+}
+
+
+/// <summary>
+/// Decides what fills the screen outside the layout, now that the layout's picture is drawn on the backdrop. A mod's widescreen picture,
+/// when the screen is wider than the layout and the picture can be read, is drawn under the layout's picture region too, so the
+/// two meet. Else, in the modern menu style, a blurred and darkened copy of the picture region is kept to fill the sides; in the
+/// classic one the sides stay black.
+/// </summary>
+/// <param name="region">The layout's picture region, which the widescreen picture replaces and the blurred copy is made from.</param>
+/// <param name="wide_picture">The mod's widescreen picture file name, or empty.</param>
+/// <param name="wide_palette">The palette file for a SHP widescreen picture.</param>
+void LoadScreenClass::Prepare_Sides(Rect const & region, std::string const & wide_picture, std::string const & wide_palette)
+{
+	SidesPicture.reset();
+	Sides_Kind = SidesType::None;
+	if (Origin.X <= 0 && Origin.Y <= 0) {
+		return;
+	}
+	Sides_Kind = SidesType::Black;
+
+	// The widescreen picture covers the whole screen; the layout shows the part of it beneath its own picture region. A picture the
+	// size of the screen, 16:9, so has the stock 4:3 picture's place in the middle of it, as the layout draws it.
+	if (Origin.X > 0) {
+		SidesPicture = Load_Wide_Picture(wide_picture, wide_palette);
+		if (SidesPicture != nullptr) {
+			WideCover = Cover_Rect(Point2D(HiddenSurface->Get_Width(), HiddenSurface->Get_Height()), SidesPicture->Width, SidesPicture->Height);
+			double const across = (double)Width / Shown.X;
+			double const down = (double)Height / Shown.Y;
+			Rect const placed((int)std::lround((WideCover.X - Origin.X) * across), (int)std::lround((WideCover.Y - Origin.Y) * down),
+				(int)std::lround(WideCover.Width * across), (int)std::lround(WideCover.Height * down));
+			std::unique_ptr<RgbPictureType> const reduced = Reduced_Picture(*SidesPicture, placed.Width);
+			Draw_Picture(*Backdrop, placed, region, reduced != nullptr ? *reduced : *SidesPicture);
+			Sides_Kind = SidesType::WidePicture;
+			return;
+		}
+	}
+
+	if (DeploymentConfig.LoadScreenSideFill && !Options.IsClassicMenus) {
+		auto const blur_start = std::chrono::steady_clock::now();
+		SidesPicture = Blurred_Copy(*Backdrop, region, DeploymentConfig.LoadScreenFillBlur, DeploymentConfig.LoadScreenFillBrightness);
+		DebugString("Loading screen: the blurred copy was made in %d ms\n", (int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - blur_start).count());
+		if (SidesPicture != nullptr) {
+			Sides_Kind = SidesType::Blurred;
+		}
+	}
+}
+
+
+void LoadScreenClass::Fill_Around_Picture(char const * picture_file)
+{
+	End();
+	int width = 0;
+	int height = 0;
+	CCFileClass file(picture_file);
+	if (HiddenSurface == NULL || !DeploymentConfig.LoadScreenSideFill || Options.IsClassicMenus || !Read_PCX_Size(file, width, height)) {
+		return;
+	}
+
+	// The picture is centred, as Load_Title_Screen draws it, and the fill goes in the screen around it.
+	Rect const picture((HiddenSurface->Get_Width() - width) / 2, (HiddenSurface->Get_Height() - height) / 2, width, height);
+	if (picture.X <= 0 && picture.Y <= 0) {
+		return;
+	}
+	Origin = picture.Top_Left();
+	Shown = Point2D(width, height);
+	SidesPicture = Blurred_Copy(*HiddenSurface, picture, DeploymentConfig.LoadScreenFillBlur, DeploymentConfig.LoadScreenFillBrightness);
+	if (SidesPicture != nullptr) {
+		Sides_Kind = SidesType::Blurred;
+		Draw_Sides();
+	}
+}
+
+
+bool LoadScreenClass::Sample_Side(bool left, int & red, int & green, int & blue) const
+{
+	if (HiddenSurface == NULL || HiddenSurface->Bytes_Per_Pixel() != 2) {
+		return(false);
+	}
+	int const first = left ? 0 : Origin.X + Shown.X;
+	int const last = left ? Origin.X : HiddenSurface->Get_Width();
+	if (last <= first) {
+		return(false);
+	}
+
+	ChannelType const channel[3] = {
+		Hicolor_Channel(DSurface::RedRight, DSurface::RedLeft),
+		Hicolor_Channel(DSurface::GreenRight, DSurface::GreenLeft),
+		Hicolor_Channel(DSurface::BlueRight, DSurface::BlueLeft)};
+	long long sum[3] = {0, 0, 0};
+	int count = 0;
+	SurfaceLock lock(*HiddenSurface);
+	char const * pixels = lock.As<char const>();
+	if (pixels == NULL) {
+		return(false);
+	}
+	for (int y = 0; y < HiddenSurface->Get_Height(); y += 4) {
+		unsigned short const * row = (unsigned short const *)(pixels + y * HiddenSurface->Stride());
+		for (int x = first; x < last; x += 4) {
+			for (int index = 0; index < 3; index++) {
+				sum[index] += ((row[x] >> channel[index].Shift) & channel[index].Max) * 255 / channel[index].Max;
+			}
+			count++;
+		}
+	}
+	red = (int)(sum[0] / count);
+	green = (int)(sum[1] / count);
+	blue = (int)(sum[2] / count);
+	return(true);
+}
+
+
+/// <summary>
+/// Draws what Prepare_Sides decided on the hidden surface, outside the layout, once for the loading screen.
+/// The widescreen picture is drawn over the whole screen, since the layout is drawn over it after.
+/// </summary>
+void LoadScreenClass::Draw_Sides(void)
+{
+	if (SidesPicture == nullptr) {
+		return;
+	}
+	Point2D const screen(HiddenSurface->Get_Width(), HiddenSurface->Get_Height());
+
+	if (Sides_Kind == SidesType::WidePicture) {
+		std::unique_ptr<RgbPictureType> const reduced = Reduced_Picture(*SidesPicture, WideCover.Width);
+		Draw_Picture(*HiddenSurface, WideCover, HiddenSurface->Get_Rect(), reduced != nullptr ? *reduced : *SidesPicture);
+		return;
+	}
+	if (Sides_Kind != SidesType::Blurred) {
+		return;
+	}
+
+	// The blurred copy is drawn only in the bars, to leave the layout's own area to the layout.
+	Rect const cover = Cover_Rect(screen, SidesPicture->Width, SidesPicture->Height);
+	Rect const bars[4] = {
+		Rect(0, 0, Origin.X, screen.Y),
+		Rect(Origin.X + Shown.X, 0, screen.X - (Origin.X + Shown.X), screen.Y),
+		Rect(0, 0, screen.X, Origin.Y),
+		Rect(0, Origin.Y + Shown.Y, screen.X, screen.Y - (Origin.Y + Shown.Y))};
+	for (Rect const & bar : bars) {
+		if (bar.Width > 0 && bar.Height > 0) {
+			Draw_Picture(*HiddenSurface, cover, bar, *SidesPicture);
+		}
+	}
 }
 
 
@@ -649,6 +1120,7 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	if (!Draw_Campaign_Picture(PictureName, ini.Get_String(scenario, "LS800BkgdPal"), small, mission, *Backdrop, art.Top_Left())) {
 		return(false);
 	}
+	Prepare_Sides(art, ini.Get_String(scenario, "LSWideBkgdName"), ini.Get_String(scenario, "LSWideBkgdPal"));
 
 	ShapeFile const strip_art(small ? "SPLDBRS.SHP" : "SPLDBRL.SHP");
 	BarDrawer = Load_Drawer("SPLDBR.PAL", *Backdrop);
@@ -809,6 +1281,7 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 		return(false);
 	}
 	Draw_Shape(*Backdrop, *drawer, shape.Get(), 0, Point2D(0, 0), Backdrop->Get_Rect(), SHAPE_WIN_REL);
+	Prepare_Sides(Backdrop->Get_Rect(), type != NULL ? type->LoadScreenWideFile : std::string(), type != NULL ? type->LoadScreenWidePalette : std::string());
 
 	PreviewBox = layout.Preview;
 	if (ini != NULL && !Scen->IsRandom && ini->Is_Present("Preview")) {
@@ -1112,6 +1585,8 @@ void LoadScreenClass::End(void)
 	BarDrawer.reset();
 	Rows = 0;
 	Preview.reset();
+	SidesPicture.reset();
+	Sides_Kind = SidesType::None;
 	Screen.reset();
 	Backdrop.reset();
 	BaseLoadMix.reset();

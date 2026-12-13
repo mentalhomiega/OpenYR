@@ -1,0 +1,4 @@
+; The loading screen of a campaign mission on a 16:9 screen in the modern menu style: the bars beside the 4:3 layout hold a blurred, darkened copy of the mission's own picture. The AUTOTEST loadsides line is 'blurred', with both bars lit (an average colour that is not 0,0,0).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent85 -Script src-agent85/tests/autotest/mission-load-wide-fill-campaign.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadshot mission-load-wide-fill-campaign
+100 quit

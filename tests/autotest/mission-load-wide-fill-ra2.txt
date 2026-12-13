@@ -1,0 +1,4 @@
+; The older loading screen, which a Red Alert 2 mission shows (a 800 by 600 picture in the middle of the window), gets the same blurred copy of its picture in the bars around it in the modern menu style: the AUTOTEST loadsides line is 'blurred' with the layout taken as the picture's own area, and both bars are lit.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent85 -Script src-agent85/tests/autotest/mission-load-wide-fill-ra2.txt -Campaign -Map ALL01T.MAP -Mods tests/autotest/ra2-campaigns -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadshot mission-load-wide-fill-ra2
+100 quit

@@ -122,6 +122,13 @@ class DeploymentConfigClass
 		std::optional<bool> MapFavorites;
 		std::optional<bool> LobbyPresets;
 
+		// A mod's [LoadScreen] SideFill=, SideFillBlur= and SideFillBrightness=: no turns off the blurred copy of the picture that
+		// fills the bars beside a loading screen on a wide screen; the blur is a percent of the picture's width and the brightness
+		// a percent of the picture's own.
+		bool LoadScreenSideFill = true;
+		int LoadScreenFillBlur = 7;
+		int LoadScreenFillBrightness = 50;
+
 		// A mod's [Missions] Progress=: no turns the mission progress counts off.
 		std::optional<bool> MissionProgress;
 

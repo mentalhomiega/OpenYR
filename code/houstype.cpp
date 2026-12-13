@@ -267,6 +267,8 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 
 		LoadScreenFile = ini.Get_String(Name(), "File.LoadScreen", LoadScreenFile.c_str());
 		LoadScreenPalette = ini.Get_String(Name(), "File.LoadScreenPAL", LoadScreenPalette.c_str());
+		LoadScreenWideFile = ini.Get_String(Name(), "File.LoadScreenWide", LoadScreenWideFile.c_str());
+		LoadScreenWidePalette = ini.Get_String(Name(), "File.LoadScreenWidePAL", LoadScreenWidePalette.c_str());
 		LoadScreenName = ini.Get_String(Name(), "LoadScreenText.Name", LoadScreenName.c_str());
 		LoadScreenSpecialName = ini.Get_String(Name(), "LoadScreenText.SpecialName", LoadScreenSpecialName.c_str());
 		LoadScreenBrief = ini.Get_String(Name(), "LoadScreenText.Brief", LoadScreenBrief.c_str());
@@ -416,6 +418,8 @@ void HouseTypeClass::Inherit_Country(HouseTypeClass const & parent)
 	IsStartWithConst = parent.IsStartWithConst;
 	LoadScreenFile = parent.LoadScreenFile;
 	LoadScreenPalette = parent.LoadScreenPalette;
+	LoadScreenWideFile = parent.LoadScreenWideFile;
+	LoadScreenWidePalette = parent.LoadScreenWidePalette;
 	LoadScreenName = parent.LoadScreenName;
 	LoadScreenSpecialName = parent.LoadScreenSpecialName;
 	LoadScreenBrief = parent.LoadScreenBrief;

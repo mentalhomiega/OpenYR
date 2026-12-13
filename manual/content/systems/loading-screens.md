@@ -19,6 +19,16 @@ A launch file's [`CustomLoadScreen`](/formats/spawn-ini/#what-a-player-is-shown)
 
 The game looks for the screen's files as for any other, and also inside `LOADMD.MIX` and `LOAD.MIX`, which it mounts only while the screen is up. Text is printed in the game font. A string table label the table does not have shows as `MISSING:'<label>'`.
 
+## A wide screen
+
+The screen is laid out on 800 by 600 pixels (640 by 480 on a screen 640 pixels wide) and drawn centred, enlarged to the height of the window. On a window wider than 4:3 that leaves a bar on each side, which the game fills in this order:
+
+1. **A widescreen picture from the mod.** A campaign mission's [`LSWideBkgdName=`](/formats/missionmd-ini/) in MISSIONMD.INI, or a country's [`File.LoadScreenWide=`](/keys/file.loadscreenwide/), names a PNG, JPEG, PCX or SHP picture (a SHP one needs [`LSWideBkgdPal=`](/formats/missionmd-ini/) or [`File.LoadScreenWidePAL=`](/keys/file.loadscreenwidepal/)). A PNG or JPEG picture keeps its 24-bit colour, and every kind is dithered to the screen's 16-bit colour so that a dark gradient shows no bands (a 24-bit PCX picture is read at 16 bits, so a mod with smooth art should use PNG). The picture is enlarged until it covers the whole window, keeping its proportions and cutting what passes the edges, and it is drawn behind the layout. The layout's own picture is replaced by the part of the wide picture beneath it, so the two meet without a seam. The title bar, the strip, the briefing, the country's texts and the player rows keep their places in the 4:3 layout in the middle. A picture of 3840 by 2160 pixels on a window of that size puts the layout's 800 by 520 picture at x 480 to 3360 and y 144 to 2016 of it, so art made around that box lines up. The part of the picture under the layout is drawn at the layout's resolution, so a mod keeps its fine detail to the sides.
+2. **A blurred copy of the screen's own picture**, in the modern menu style: the campaign mission's picture or the country's art, enlarged to cover the window, blurred and darkened to half its brightness. The layout stays as it is on top. It is made once while the screen is drawn, from a small copy of the picture, and the [`[LoadScreen]`](/formats/mod-ini/#loading-screen-sides) section of `mod.ini` can turn it off or change its blur and brightness.
+3. **Black**, in the classic menu style (the player's menu style setting) and when a mod turns the fill off, as in Yuri's Revenge.
+
+A window narrower than 4:3 gets bars above and below, filled the same way except for the widescreen picture. A 4:3 window, and the 640 by 480 layout on a 640 by 480 window, have no bars and are drawn as before.
+
 ## A campaign mission
 
 A campaign mission shows the picture [MISSIONMD.INI](/formats/missionmd-ini/) names for it, laid out on 800 by 600 pixels:

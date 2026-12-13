@@ -137,6 +137,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Lobby", "MapFavorites")) {
 		MapFavorites = ini.Get_Bool("Lobby", "MapFavorites", true);
 	}
+	LoadScreenSideFill = ini.Get_Bool("LoadScreen", "SideFill", LoadScreenSideFill);
+	LoadScreenFillBlur = std::clamp(ini.Get_Int("LoadScreen", "SideFillBlur", LoadScreenFillBlur), 1, 25);
+	LoadScreenFillBrightness = std::clamp(ini.Get_Int("LoadScreen", "SideFillBrightness", LoadScreenFillBrightness), 0, 100);
 	if (ini.Is_Present("Missions", "Progress")) {
 		MissionProgress = ini.Get_Bool("Missions", "Progress", true);
 	}

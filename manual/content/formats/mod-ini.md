@@ -193,6 +193,21 @@ A type that a rules overlay adds to a type list, such as `[InfantryTypes]`, is c
 
 At startup and after each Reload rules, the game checks each mod's rules and art overlays for keys the engine does not read and values it cannot parse, and writes each finding to the debug log as an `INI check:` line under the overlay's path. The check runs only when `inicheck-catalog.tsv` is beside the executable. A type section in a rules overlay is checked when the rules file, an earlier mod's rules overlay or the overlay itself lists the type.
 
+## Loading screen sides
+
+On a screen wider than 4:3 the [loading screen](/systems/loading-screens/#a-wide-screen) fills the bars beside its 4:3 layout with a blurred, darkened copy of its own picture in the modern menu style. `[LoadScreen]` changes that for the mod.
+
+```ini title="mod.ini"
+[LoadScreen]
+SideFill=no
+```
+
+| Key | Meaning |
+| --- | --- |
+| `SideFill` | `no` leaves the bars black, as the classic menu style does. Without the key, or with `yes`, the modern style fills them. A mod's own widescreen picture is drawn whatever this key says. |
+| `SideFillBlur` | How far the blur spreads, as a percent of the picture's width, from 1 to 25. Without the key, 7. |
+| `SideFillBrightness` | How bright the filled bars are, as a percent of the picture's own brightness, from 0 to 100. Without the key, 50. |
+
 ## Mission list
 
 A mod played through a CnCNet client can give the mission browser the client's own mission list, which orders and groups the missions as the client does. The list is the client's `INI\Battle.ini`, or `INI\BattleClient.ini` as Mental Omega names it. The game finds either file in the mod's folder without a key, or reads the file `[Missions]` names.

@@ -82,6 +82,7 @@
 #include "dbgprint.h"
 #include "event.h"
 #include "globals.h"
+#include "loadscreen.h"
 #include "goptions.h"
 #include "gscreen.h"
 #include "inline.h"
@@ -11586,9 +11587,32 @@ static void Capture_Load_Shot(char const * command, std::string const & name, in
 }
 
 
+/// <summary>
+/// Logs what fills the loading screen beside its layout: "AUTOTEST loadsides <kind> left=R,G,B right=R,G,B", each gun
+/// of the average colour of the bar given in eighths (0 to 7), or "none" for a bar the screen does not have.
+/// </summary>
+static void Log_Loading_Sides(void)
+{
+	static char const * const kinds[] = {"none", "black", "blurred", "widepicture"};
+	char sides[2][16];
+	for (int bar = 0; bar < 2; bar++) {
+		int red;
+		int green;
+		int blue;
+		if (LoadScreen.Sample_Side(bar == 0, red, green, blue)) {
+			std::snprintf(sides[bar], sizeof(sides[bar]), "%d,%d,%d", red / 32, green / 32, blue / 32);
+		} else {
+			std::snprintf(sides[bar], sizeof(sides[bar]), "none");
+		}
+	}
+	DebugString("AUTOTEST loadsides %s left=%s right=%s\n", kinds[(int)LoadScreen.Fill_Kind()], sides[0], sides[1]);
+}
+
+
 void AutoTest_Loading_Screen_Shown(void)
 {
 	if (Active && !LoadShotName.empty()) {
+		Log_Loading_Sides();
 		Capture_Load_Shot("loadshot", LoadShotName, LoadShotCount);
 	}
 }

@@ -198,7 +198,7 @@ set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/writepng.cpp" "${CMAKE_CURRENT_
 )
 
 # The texture loader and the true-colour sprites decode images with the stb_image header from bimg.
-set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmltexture.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/truecolour.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/ui/uimodtheme.cpp" APPEND PROPERTY
+set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/ui/rml/rmltexture.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/truecolour.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/ui/uimodtheme.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/loadscreen.cpp" APPEND PROPERTY
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/stb"
 )
 
