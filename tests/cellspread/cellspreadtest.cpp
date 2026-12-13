@@ -227,6 +227,7 @@ void Test_Beyond_Table(void)
 	Check(CellSpread::Cells_Beyond_Table(CELL_SPREAD_MAX).empty(), "radius 11 needs no extra cells");
 	for (int radius = CELL_SPREAD_MAX + 1; radius <= 20; radius++) {
 		std::vector<CellSpread::Extra> const extra = CellSpread::Cells_Beyond_Table(radius);
+		Check(&CellSpread::Cells_Beyond_Table(radius) == &CellSpread::Cells_Beyond_Table(radius), "a radius keeps its list of extra cells");
 		std::map<Cell2, int> hits;
 		bool outside = false;
 		for (int index = 0; index < CellSpread::Count(CELL_SPREAD_MAX); index++) {

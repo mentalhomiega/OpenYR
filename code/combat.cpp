@@ -295,15 +295,10 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 
 	// The table ends at CELL_SPREAD_MAX cells, which is as far as Yuri's Revenge lets a blast reach. Ares has no
 	// such limit, so a larger CellSpread goes on over the cells past the table, by the table's distance rule.
-	std::vector<Cell> beyond;
-	for (CellSpread::Extra const & offset : CellSpread::Cells_Beyond_Table((int)(warhead->CellSpread + 0.99f))) {
-		if (Map.In_Radar(cell + Cell(offset.X, offset.Y))) {
-			beyond.push_back(Cell(offset.X, offset.Y));
-		}
-	}
+	std::vector<CellSpread::Extra> const & beyond = CellSpread::Cells_Beyond_Table((int)(warhead->CellSpread + 0.99f));
 
 	for (int index = 0; index < count + (int)beyond.size(); index++) {
-		Cell const where = cell + (index < count ? Cell_Spread_Offset(index) : beyond[index - count]);
+		Cell const where = cell + (index < count ? Cell_Spread_Offset(index) : Cell(beyond[index - count].X, beyond[index - count].Y));
 		if (!Map.In_Radar(where)) continue;
 		CellClass * cptr = &Map[where];
 
@@ -314,7 +309,6 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 		 * for each of its cells in reach. The firer is spared unless its type is DamageSelf or
 		 * the blast is CrushWarhead's. Harvesters are spared in a scenario that protects them.
 		 */
-		Coord const cell_coord = cptr->Center_Coord();
 		for (ObjectClass * object = cptr->Cell_Occupier(isbridge); object != NULL; object = object->Next) {
 			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead) continue;
 			if (!object->IsActive) continue;
@@ -323,6 +317,7 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 
 			int distance;
 			if (object->RTTI == RTTI_BUILDING) {
+				Coord const cell_coord = cptr->Center_Coord();
 				if (index != 0) {
 					distance = (cell_coord - coord).Gamemd_Length();
 				} else if (coord.Z - cell_coord.Z > 2 * LEVEL_LEPTON_H) {

@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <map>
 #include <vector>
 
 
@@ -106,10 +107,16 @@ namespace CellSpread
 	}
 
 	// The cells within radius of a blast that the table does not list, nearest first, for a radius above
-	// CELL_SPREAD_MAX. Each cell appears once and none is a table entry.
-	inline std::vector<Extra> Cells_Beyond_Table(int radius)
+	// CELL_SPREAD_MAX. Each cell appears once and none is a table entry. The list of a radius is made on the first
+	// call and kept, so only one thread may call this.
+	inline std::vector<Extra> const & Cells_Beyond_Table(int radius)
 	{
-		std::vector<Extra> extra;
+		static std::map<int, std::vector<Extra>> kept;
+		std::map<int, std::vector<Extra>>::const_iterator const found = kept.find(radius);
+		if (found != kept.end()) {
+			return(found->second);
+		}
+		std::vector<Extra> & extra = kept[radius];
 		if (radius <= CELL_SPREAD_MAX) {
 			return(extra);
 		}
