@@ -186,6 +186,7 @@
 #include "color.hh"
 #include "simmath.h"
 #include "tube.hh"
+#include "agentbridge.h"
 
 #include <algorithm>
 #include <cmath>
@@ -6238,7 +6239,8 @@ void UnitClass::Overrun_Square(Cell const & cell, bool threaten)
 			bool crushed_vehicle = false;
 			std::vector<std::pair<int, WarheadTypeClass const *>> crush_damages;
 			while (object != NULL) {
-				if (Can_Crush(object) && (!House->Is_Ally(object) || Class->IsTrain) && !object->IsFalling && Relative_Distance(object->Center_Coord()) < CELL_LEPTON*64) {
+				if (Can_Crush(object) && (!House->Is_Ally(object) || Class->IsTrain) && !object->IsFalling && Relative_Distance(object->Center_Coord()) < CELL_LEPTON*64
+					&& !(object->Is_Techno() && AgentBridge_Protects(static_cast<TechnoClass const *>(object)->House))) {
 
 					/*
 					**	If we're running over infantry, let's see if the infantry we're

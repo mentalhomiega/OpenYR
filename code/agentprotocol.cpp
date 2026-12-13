@@ -420,7 +420,7 @@ JsonWriter & JsonWriter::Null(void)
 
 bool Is_Known_Action(std::string_view type)
 {
-	static char const * const known[] = {"produce", "abandon", "place", "deploy", "sell", "move", "attack_move", "attack", "guard", "stop", "scatter", "select", "interact", "capture"};
+	static char const * const known[] = {"produce", "abandon", "place", "deploy", "sell", "move", "attack_move", "attack", "guard", "stop", "scatter", "select", "interact", "capture", "harvest"};
 	for (char const * name : known) {
 		if (type == name) {
 			return(true);
@@ -491,13 +491,14 @@ bool Read_Action(JsonValue const & value, Action & action, std::string & error)
 	}
 	bool const needs_name = action.Type == "produce" || action.Type == "abandon";
 	bool const needs_ids = action.Type == "deploy" || action.Type == "sell" || action.Type == "move" || action.Type == "attack_move"
-		|| action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "guard" || action.Type == "stop" || action.Type == "scatter" || action.Type == "select";
+		|| action.Type == "attack" || action.Type == "interact" || action.Type == "capture" || action.Type == "guard" || action.Type == "stop" || action.Type == "scatter" || action.Type == "select" || action.Type == "harvest";
 	bool const needs_cell = action.Type == "move" || action.Type == "attack_move";
 	if ((needs_name || action.Type == "place") && action.Name.empty()) {
 		error = action.Type + " needs a name";
 		return(false);
 	}
-	if (needs_ids && action.Ids.empty()) {
+	// A select may name a type instead: the click on a marked object of any house (see Do_Action).
+	if (needs_ids && action.Ids.empty() && !(action.Type == "select" && !action.Name.empty())) {
 		error = action.Type + " needs ids";
 		return(false);
 	}

@@ -8077,7 +8077,9 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	bool negative = damage < 0;
 
 	// The agent bridge's logic coverage mode keeps the player's objects whole; a forced hit (a script's own kill) still lands.
-	if (damage > 0 && !forced && AgentBridge_Protects(House)) {
+	// A hit of no damage is stopped too: the rest of this function lifts it to one point, which wore a soldier down to a sliver.
+	// A forced hit that an enemy object deals (a kamikaze drone's strike, a hunter-seeker's, a crush) is an attack and not a script's kill, so it is stopped as well.
+	if (damage >= 0 && (!forced || (source != NULL && source->House != NULL && !source->House->Is_Ally(House))) && AgentBridge_Protects(House)) {
 		damage = 0;
 		return(RESULT_NONE);
 	}
