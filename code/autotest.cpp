@@ -417,6 +417,19 @@ static bool LogTypesRead = false;
 std::string StepShotName;
 int StepShotCount = 0;
 
+// Set by framedump: every present, or every present at least 1000/fps ms after the last one saved, is saved as <name>-<index>.tga in the
+// screenshots folder, and <name>-times.txt lists each file with the ms since the dump began that it was presented.
+// FrameDumpFps is -1 while off, 0 for every present.
+static int FrameDumpFps = -1;
+static std::string FrameDumpName;
+static int FrameDumpCount = 0;
+static int FrameDumpSkipped = 0;
+static unsigned int FrameDumpStart = 0;
+static unsigned int FrameDumpLast = 0;
+static std::FILE * FrameDumpTimes = nullptr;
+// Set by loadpace: each step of the loading notice is held this many ms, presenting frames, so the progress can be filmed.
+static unsigned int LoadPaceMs = 0;
+
 // Set by a continuewin step; a won mission then carries on instead of ending the run.
 bool ContinueAfterWin = false;
 // Set by a continuelose line; a lost game then carries on to its score screen instead of ending the run.
@@ -9872,6 +9885,13 @@ static void Keptdrawcheck_Step(StepType const & step)
 }
 
 
+// framedump <fps|all|0> [name]: see AutoTest_Frame_Dump. A line on frame 1 or earlier takes effect when the script is read.
+static void Framedump_Step(StepType const & step)
+{
+	AutoTest_Frame_Dump(step.Argument.c_str());
+}
+
+
 // windowshot <name> [asis]: saves what the window shows, map layer included, as <name>.tga in the screenshots folder.
 // The view is drawn afresh first; with asis it is shown as the last frames left it, so a part of the tile layer
 // that should have been redrawn and was not shows in the picture. The script holds until the file is written.
@@ -11468,6 +11488,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"searchdir", No_Action_Step},
 		{"loadshot", No_Action_Step},
 		{"loadsteps", No_Action_Step},
+		{"loadpace", No_Action_Step},
+		{"framedump", Framedump_Step},
 		{"typesread", No_Action_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
@@ -11596,6 +11618,93 @@ static void Capture_Load_Shot(char const * command, std::string const & name, in
 		Video_Present();
 		Sleep(1);
 	} while (Backend_Window_Capture_Pending() && timeGetTime() - started <= Capture_Timeout);
+}
+
+
+/// <summary>
+/// Starts or stops the frame dump: "<fps> [name]" saves presented frames at that rate, "all [name]" every presented frame, and
+/// "0" or "off" stops. Also logs "AUTOTEST framedump ..." lines. The name defaults to "frames".
+/// </summary>
+void AutoTest_Frame_Dump(char const * argument)
+{
+	if (!Active) {
+		return;
+	}
+	char what[32] = "";
+	char name[128] = "";
+	std::sscanf(argument, "%31s %127s", what, name);
+	if (FrameDumpFps >= 0) {
+		DebugString("AUTOTEST framedump %s stopped after %d frames, %d skipped\n", FrameDumpName.c_str(), FrameDumpCount, FrameDumpSkipped);
+		if (FrameDumpTimes != nullptr) {
+			std::fclose(FrameDumpTimes);
+			FrameDumpTimes = nullptr;
+		}
+		FrameDumpFps = -1;
+	}
+	bool const every = std::strcmp(what, "all") == 0;
+	int const fps = every ? 0 : std::atoi(what);
+	if (!every && (fps <= 0 || fps > 240)) {
+		return;
+	}
+	FrameDumpName = name[0] != '\0' ? name : "frames";
+	FrameDumpCount = 0;
+	FrameDumpSkipped = 0;
+	FrameDumpStart = timeGetTime();
+	FrameDumpLast = 0;
+	FrameDumpTimes = std::fopen(Screenshot_Name((FrameDumpName + "-times.txt").c_str()).c_str(), "w");
+	FrameDumpFps = fps;
+	DebugString("AUTOTEST framedump %s started %s\n", FrameDumpName.c_str(), every ? "at every present" : (std::string(what) + " fps").c_str());
+}
+
+
+/// <summary>
+/// Called by each present just before the frame is handed over: saves it when the frame dump is on and it is due. A frame that is
+/// due while the last one is still being written is left out, and the times file shows the gap.
+/// </summary>
+void AutoTest_Frame_Dump_Present(void)
+{
+	if (!Active || FrameDumpFps < 0) {
+		return;
+	}
+	unsigned int const now = timeGetTime() - FrameDumpStart;
+	if (FrameDumpCount > 0 && FrameDumpFps > 0 && now - FrameDumpLast < 1000u / (unsigned int)FrameDumpFps) {
+		return;
+	}
+	if (Backend_Window_Capture_Pending()) {
+		FrameDumpSkipped++;
+		return;
+	}
+	// The request keeps the path's address until the frame is shown.
+	static std::string path;
+	char index[16];
+	std::snprintf(index, sizeof(index), "%06d", FrameDumpCount);
+	path = Screenshot_Name((FrameDumpName + "-" + index + ".tga").c_str());
+	if (!Backend_Request_Window_Capture(path.c_str())) {
+		return;
+	}
+	if (FrameDumpTimes != nullptr) {
+		std::fprintf(FrameDumpTimes, "%d %u\n", FrameDumpCount, now);
+		std::fflush(FrameDumpTimes);
+	}
+	FrameDumpCount++;
+	FrameDumpLast = now;
+}
+
+
+/// <summary>
+/// Holds the loading step just shown for the script's loadpace time, presenting frames, so the progress bar can be filmed.
+/// </summary>
+void AutoTest_Load_Pace(void)
+{
+	if (!Active || LoadPaceMs == 0) {
+		return;
+	}
+	unsigned int const started = timeGetTime();
+	while (timeGetTime() - started < LoadPaceMs) {
+		Video_Present();
+		Call_Back();
+		Sleep(1);
+	}
 }
 
 
@@ -11763,10 +11872,13 @@ static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
-		"binding", "scheme", "missiontext", "glyphs", "hirestage"};
+		"binding", "scheme", "missiontext", "glyphs", "hirestage", "framedump"};
 	return(names.contains(command));
 }
 
+
+// The frame of the script line being read.
+static int ReadingFrame = 0;
 
 // Applies a command that takes effect when the script is read. Returns true when the command needs no step.
 static bool Apply_Load_Time_Command(char const * command, std::string const & text)
@@ -11803,6 +11915,17 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 	}
 	if (std::strcmp(command, "typesread") == 0) {
 		LogTypesRead = true;
+		return(true);
+	}
+	// loadpace <ms>: each loading step is held that long. framedump on frame 1 or earlier starts before any game frame, so it covers
+	// the menus and the loading screens.
+	if (std::strcmp(command, "loadpace") == 0) {
+		LoadPaceMs = (unsigned int)std::max(0, std::atoi(text.c_str()));
+		return(true);
+	}
+	if (std::strcmp(command, "framedump") == 0 && ReadingFrame <= 1) {
+		Active = true;
+		AutoTest_Frame_Dump(text.c_str());
 		return(true);
 	}
 	// recordreplay and playreplay take effect when the script is read, before the game starts.
@@ -11874,6 +11997,7 @@ static bool Read_Script(char const * filename, int depth)
 			}
 			continue;
 		}
+		ReadingFrame = frame;
 		if (Apply_Load_Time_Command(command, text)) {
 			continue;
 		}

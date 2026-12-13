@@ -94,6 +94,7 @@ void Load_Progress_Step(char const * text, double fraction)
 	Notice->Set_Step(text, fraction);
 	AutoTest_Load_Progress_Shown(text, fraction);
 	AutoTest_Load_Notice_Shown(*Notice);
+	AutoTest_Load_Pace();
 }
 
 
