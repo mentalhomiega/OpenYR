@@ -182,6 +182,9 @@ fixed-point class.
 | `Map[cell]`, `Map.Is_Valid(cell)`, `Map.In_Radar(cell)` | `map.h` | Cell lookup, bounds test and the radar-area test. |
 | `Refresh_Cell_Occupancy()`, `Cell_May_Be_Occupied(cell)`, `Invalidate_Cell_Occupancy()` | `map.h` | Bit filter for area scans: a clear bit means the cell exists and has no occupier, so the scan need not read it. Refresh before a scan; invalidate after filling or removing a `Map.Array` slot or copying a cell. |
 | `Next_Cell_May_Be_Occupied(by_column, line, first, last)`, `Map.Radar_Span(line, first, last)` | `map.h` | The next place along a row or column whose cell the filter does not know to be empty, a word of the filter at a time, and the part of a row or column inside the radar area. |
+| `Note_Cell_Mapping(cell)`, `Invalidate_Shroud_Filter()` | `map.h` | Keep the shroud filter that `Map.Is_Shrouded` answers the local player from. Call the first after changing one cell's `IsMapped`, the second after changing many. `Invalidate_Cell_Occupancy` invalidates this filter too. |
+| `CellSpread::Is_Beyond_Table(x, y, radius)`, `CellSpread::Sort_Nearest_First(offsets)`, `CellSpread::Is_Table_Cell(x, y)` | `cellspread.h` | Whether `Cells_Beyond_Table` lists an offset for a radius, and the order of that list for offsets taken row by row, so a blast with a very large spread can visit a few of those cells in the order of all of them. |
+| `JumpjetLocomotionClass::All_Jumpjets()` | `jumpjet.h` | Every jumpjet locomotor that exists, in no order. Ask these in place of every object when only objects that move by a jumpjet matter. |
 | `Cell::As_Coord(z)`, `Coord::As_Cell()` | `coord.h` | Between a cell and its centre coordinate. |
 | `Map_Cell_Index(cell)`, `Map_Cell_Count()` | `astar.h` | Flat index of a cell and the cell total. |
 | `Follow_Path(cell, count, path)` | `astar.h` | The cell reached by following a move list. Tunnel moves are followed to their far mouth. |

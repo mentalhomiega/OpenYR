@@ -1154,6 +1154,157 @@ against 3.07 ms on FCAPSULE, with the same hash lines. Both differences are insi
 - The marks of a blast with a very large cell spread: one read of each cell of its square.
 - Between the timed parts of a frame: `RenderScene_Fill`, `LayerClass::Sort` and the deferred deletions.
 
+## Jumpjet claims, shroud tests and blast walks, December 2026
+
+A third round on 2026-12-13 started from samples of the main thread on ETOTAL and FCAPSULE, after the changes of
+[the section above](#voxel-pictures-target-scans-and-large-blasts-december-2026). The shares below are of the logic
+samples of a scene.
+
+| What | ETOTAL | FCAPSULE |
+|---|---:|---:|
+| `JumpjetLocomotionClass::Relocate_If_Claimed` | 2.9% | 9.5% |
+| `TechnoClass::Update_Radar_Position`, of which `MapClass::Is_Shrouded` | 4.5%, 1.9% | 8.0%, 4.9% |
+| Map-wide target scans (`Scan_Threats_Full`) | 5.7% | none |
+| `Collect_Cell_Hits` with the marks of a large blast | none | 4.0% |
+| `FootClass::Is_Recruitable` from the production of the computer houses | 2.5% | 2.3% |
+| `BuildingClass::Overpowerer_Count` | 2.0% | 1.4% |
+
+The jumpjet test was not on the list of the round before and was the largest cost on FCAPSULE, so we took it first.
+
+We timed the nine scenes of [the set above](#a-set-of-scenes-at-a-4k-map-view-december-2026) again under the same
+conditions and with the same method. Two to eight other games and compilers ran on the PC during the runs. The
+build before and the build after ran in turn, twice each. The table gives the mean of the two runs.
+
+| Scene | Build | Frames a second | Frame | Logic | Draw | Present | Upload | Worst 1% |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the headline | before | 214 | 4.68 | 2.30 | 2.01 | 0.57 | 0.35 | 8.3 |
+|  | after | 226 | 4.43 | 2.10 | 1.97 | 0.56 | 0.34 | 7.8 |
+| The same, `GpuVoxels=yes` | before | 200 | 5.00 | 2.15 | 2.50 | 0.89 | 0.51 | 8.4 |
+|  | after | 211 | 4.73 | 1.93 | 2.46 | 0.87 | 0.50 | 7.8 |
+| Mental Omega skirmish c_battlecity, five computer players | before | 584 | 1.71 | 0.49 | 1.10 | 0.38 | 0.21 | 3.3 |
+|  | after | 606 | 1.65 | 0.46 | 1.07 | 0.37 | 0.20 | 3.2 |
+| Mental Omega Special Ops "Time Capsule" (FCAPSULE), large and dark | before | 224 | 4.47 | 2.73 | 1.23 | 0.36 | 0.21 | 10.0 |
+|  | after | 245 | 4.09 | 2.33 | 1.24 | 0.36 | 0.21 | 10.7 |
+| Mental Omega FBEYOND, the mission with the most ships | before | 418 | 2.39 | 1.08 | 1.14 | 0.36 | 0.21 | 4.2 |
+|  | after | 451 | 2.22 | 0.91 | 1.13 | 0.37 | 0.20 | 3.9 |
+| Mental Omega ENIGHT, a night mission | before | 326 | 3.08 | 1.39 | 1.37 | 0.39 | 0.25 | 5.5 |
+|  | after | 345 | 2.90 | 1.29 | 1.31 | 0.38 | 0.23 | 5.4 |
+| Mental Omega skirmish octagonymega, seven computer players | before | 561 | 1.79 | 0.85 | 0.72 | 0.25 | 0.15 | 3.6 |
+|  | after | 572 | 1.75 | 0.83 | 0.71 | 0.25 | 0.15 | 3.3 |
+| Stock Allied mission 7 (ALL07SMD) | before | 1,209 | 0.83 | 0.17 | 0.59 | 0.24 | 0.14 | 1.4 |
+|  | after | 1,241 | 0.81 | 0.17 | 0.58 | 0.24 | 0.14 | 1.4 |
+| Stock Soviet mission 7 (SOV07TMD) | before | 889 | 1.12 | 0.40 | 0.62 | 0.25 | 0.15 | 1.9 |
+|  | after | 885 | 1.13 | 0.40 | 0.63 | 0.25 | 0.15 | 2.0 |
+
+A first round is not in the table: compilers of other work started during several of its runs, and ETOTAL after
+gave 4.82 ms of logic in it against 2.04 and 2.16 ms in the two rounds used. One pair of FBEYOND runs was repeated
+for the same reason. In the rounds used, two runs of one build differ by up to 15% in logic time (ENIGHT before:
+1.29 and 1.50 ms), so the rows of c_battlecity, ENIGHT, octagonymega and the two stock missions show no change we
+can claim. On FCAPSULE the two runs gave 2.60 and 2.86 ms of logic before and 2.22 and 2.44 ms after. The time of
+its units fell from 0.83 to 0.57 ms a frame, which is the jumpjet test, and the time of its houses from 0.15 to
+0.09 ms, which is the count of recruitable objects.
+
+The `hash` lines (one every 30 frames) of the four runs of each scene are the same. No run logged a GPU pass
+fallback. The timed build lacks the last change of this section, the added invalidations in `Set_Map_Dimensions`.
+With that change in, window pictures of ETOTAL and FCAPSULE at frames 400, 900, 1,500, 2,500 and 3,500 are the same
+file, byte for byte, as from the build before, and one run of each scene with all four check switches of this
+section set gave the same hash lines again and logged no difference.
+
+### Cells held by a jumpjet
+
+A jumpjet that reaches a cell another jumpjet holds moves on to a neighbour
+(`JumpjetLocomotionClass::Relocate_If_Claimed`). A hovering jumpjet at its destination asks on every frame, and the
+test (`Cell_Claimed_By_Other`) walked every object of the game and looked up the type of its locomotor. FCAPSULE
+draws about 4,100 objects and has a few such jumpjets.
+
+`JumpjetLocomotionClass::All_Jumpjets` now lists every jumpjet locomotor that exists, and the test asks those. A
+locomotor counts when its object still moves by it. The answer is one yes or no, so the order of the list does not
+matter.
+
+`OPENYR_JUMPJET_CHECK=1` also walks every object as before and logs `JUMPJET CLAIM CHECK DIFFERENCE` when the two
+answers differ.
+
+### The local player's shroud
+
+`Update_Radar_Position` asks `Map.Is_Shrouded` for every object the local player has not discovered, on every
+frame, and `Is_Radar_Visible` asks again for every object of another house. Each answer read one or two cells. On a
+dark map most objects are undiscovered: FCAPSULE spent 4.9% of its logic there.
+
+The map now keeps a shroud filter beside the cells (`CellMappedBits` and `CellShroudedBits`, `map.h`): one bit for
+each cell the local player has mapped and one for each cell the player has not. `Is_Shrouded` answers the local
+player from the bits and reads a cell only when neither bit is set, which is the case for a location with no cell.
+Such a location is still looked up as before, so the scratch cell for locations off the map moves as it did.
+
+The four places that change the `IsMapped` of one cell call `Note_Cell_Mapping`. `Shroud_The_Map`, which changes
+every cell, calls `Invalidate_Shroud_Filter`; a load invalidates the filter, and so does everything that
+invalidates the occupancy filter.
+The filter is made again when it is next asked, and when the local player is another house than it was made for.
+`Set_Map_Dimensions` now invalidates both filters after each step that makes or moves cells, not only at its start.
+
+`OPENYR_SHROUD_CHECK=1` reads the cells behind every answer and logs `SHROUD FILTER CHECK DIFFERENCE`.
+
+`Is_Shrouded` fell from 4.9% to 2.7% of the logic samples on FCAPSULE and from 1.9% to 0.1% on ETOTAL. What is left
+of `Update_Radar_Position` (6% on FCAPSULE, 4% on ETOTAL) is `Is_Radar_Visible`: the local radar test, which reads
+the height of the object's cell, and the height of the object above the ground.
+
+### The walk of a large blast
+
+A blast with `CellSpread=225` still walked the 165,000 cells past the spread table in order of distance and asked
+its marks about each one. That walk was a larger part of a blast than the marks themselves.
+
+The marked cells are few. `BlastCellMarks::Marked_Beyond_Table` now takes them from the marks, a word of
+64 cells at a time, keeps the ones the list holds (`CellSpread::Is_Beyond_Table`) and sorts them into the order of
+the list (`CellSpread::Sort_Nearest_First`): nearest first, and cells of one distance row by row. `Collect_Cell_Hits`
+visits only those. The marks pass now takes the part of each row inside the radar area from `Map.Radar_Span` and
+does not test each cell for it. It still reads every such cell once, because a cell's overlay is known only from the
+cell.
+
+`OPENYR_SPREAD_CHECK=1` walks the whole list as before, logs `CELL SPREAD CHECK DIFFERENCE` for an unmarked cell
+that has something for the blast, and logs it when the marked cells do not come in the order of that walk.
+`tests/cellspread` compares the order of a chosen few cells with the whole list for radius 12, 20 and 225.
+
+The slowest logic frame of each second on FCAPSULE had a median of 8.9 and 9.7 ms in the two runs before and 8.4
+and 7.2 ms after. The worst 1% of frame times did not move: 10.0 ms before and 10.7 ms after, inside the spread
+between runs. The slowest frames of the scene are single events that this round did not touch: a trigger that
+changes the map and makes its zones again (about 28 ms of logic), a death weapon whose damage reaches many
+structures (about 22 ms) and a trigger that shrouds the map (about 13 ms).
+
+### Counts that walked every soldier
+
+- `HouseClass::AI_Unit`, `AI_Infantry` and `AI_Aircraft` count, for each type a team still wants, the objects a team
+  could recruit. They walked every vehicle, soldier or aircraft of the game for each computer house, even when no
+  team wanted anything. `Deduct_Recruitable` (`house.cpp`) now ends the walk when no type is wanted any more.
+- `BuildingClass::Overpowerer_Count` walked every soldier for each structure that is off or short of power. A
+  soldier that targets the structure is on its referrer list ([Referrer lists](#referrer-lists)), so the count now
+  asks that list when the lists are whole. `OPENYR_OVERPOWER_CHECK=1` counts over every soldier as well and logs
+  `OVERPOWER CHECK DIFFERENCE`.
+
+### Map-wide target scans
+
+ETOTAL ran 92 map-wide scans in 500 frames, about 0.7 ms each. The samples put that time in the tests each
+candidate must pass and in its value: the fire test (1.8% of logic), the weapon the scanner would use and the weapon
+the candidate would use against it (1.5%), the rest of the threat value (0.5%), the height above ground (0.4%) and
+the zone (0.4%). We found nothing in it that runs twice.
+
+Putting the cheap rejections first (the alliance test before the zone and height tests) would save part of the
+last two, but those tests look up the candidate's cell, and a lookup off the map moves the scratch cell, whose
+location is game state. A candidate that is off the map would then leave it elsewhere. We left the order alone.
+Less time here needs fewer candidates, which is the candidate index of
+[PERF_REWORKS.md](PERF_REWORKS.md#rework-f-hot-data-arrays-and-indexes-for-logic).
+
+### Open after this round
+
+- `CellClass::Is_Cloaked`, 2.5% of the logic on both scenes: every object reads the cloak count of its cell on
+  every frame. Most houses never cloak a cell, but the count is known only from the cell.
+- `BuildingClass::Animation_AI`, 5% on ETOTAL and 7% on FCAPSULE: every structure sets the drawer and translucency
+  of each of its animations on every frame.
+- The candidates of the ring scans (`Evaluate_Cell`), 7% on ETOTAL and 17% on FCAPSULE: the fire test, the weapon
+  choice and `Is_Close_Enough`.
+- The map-wide target scans above.
+- The marks of a large blast: one read of each cell of its square.
+- An autotest run logs every trigger that springs. FCAPSULE springs about 16 a frame, and the log lines are 1.6% of
+  its logic time in these measurements. A player's game does not write them.
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source
