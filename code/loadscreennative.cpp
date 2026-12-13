@@ -49,16 +49,11 @@ float const BAR_ACCENT = 7.0f;
 float const RULE = 2.0f;
 float const CAMPAIGN_TRACK_HEIGHT = 14.0f;
 float const ROW_TRACK_HEIGHT = 12.0f;
-float const TITLE_TEXT = 17.0f;
-float const NAME_TEXT = 15.0f;
-float const PERCENT_TEXT = 15.0f;
 float const SEGMENT_GAP = 1.5f;
 float const CAP = 2.0f;
+float const PERCENT_GAP = 12.0f;
 int const CAMPAIGN_SEGMENTS = 24;
 int const ROW_SEGMENTS = 10;
-
-// How much of a line of text's pixel size stands above the baseline for a capital letter, which centres the text in its box.
-float const CAPITAL_HEIGHT = 0.72f;
 
 Colour From_Hex(unsigned rgb)
 {
@@ -70,25 +65,6 @@ Rect Inflate(Rect const & rect, int amount)
 	return(Rect(rect.X - amount, rect.Y - amount, rect.Width + amount * 2, rect.Height + amount * 2));
 }
 
-
-// Draws a rendered flag in a box with the Bracket frame's cut corners, and a line round it.
-void Draw_Flag_Image(Painter & painter, Rect const & clip, Rect const & box, float cut, float line, Colour const & outline, LoadFlags::Image const & image)
-{
-	if (image.Width <= 0 || image.Height <= 0) {
-		return;
-	}
-	painter.Paint(Intersect(clip, Inflate(box, 1)), [&](float x, float y) {
-		float const depth = NativePaint::Frame_Depth(box, cut, x, y);
-		int const column = std::clamp((int)(x - box.X), 0, image.Width - 1);
-		int const row = std::clamp((int)(y - box.Y), 0, image.Height - 1);
-		unsigned char const * pixel = &image.Rgb[((std::size_t)row * image.Width + column) * 3];
-
-		// The line round the flag lies over its edge.
-		float const edge = std::clamp(depth + 0.5f, 0.0f, 1.0f);
-		float const inner = std::clamp(depth - line + 0.5f, 0.0f, 1.0f);
-		return(NativePaint::Shade{Mix(Colour{pixel[0], pixel[1], pixel[2]}, outline, edge - inner), edge});
-	});
-}
 
 }
 
@@ -105,16 +81,16 @@ void LoadNativeUI::Reset(void)
 {
 	Bars = false;
 	Flags = false;
-	NativeText = false;
 	HasTitle = false;
 	HasStrip = false;
 	CampaignFraction = 0.0;
 	Rows.clear();
-	FlagImages.clear();
+	Texts.clear();
+	Printer = nullptr;
 }
 
 
-void LoadNativeUI::Begin(Tint tint, bool bars, bool flags, Point2D const & origin, Point2D const & shown, Point2D const & layout)
+void LoadNativeUI::Begin(Tint tint, bool bars, bool flags, Point2D const & origin, Point2D const & shown, Point2D const & layout, TextPrinter printer)
 {
 	Reset();
 	Faction = tint;
@@ -123,21 +99,7 @@ void LoadNativeUI::Begin(Tint tint, bool bars, bool flags, Point2D const & origi
 	Origin = origin;
 	Shown = shown;
 	LayoutSize = layout;
-}
-
-
-bool LoadNativeUI::Can_Print(std::vector<std::string> const & texts)
-{
-	NativePaint::TextFace & face = NativePaint::Interface_Face();
-	if (!face.Is_Ready()) {
-		return(false);
-	}
-	for (std::string const & text : texts) {
-		if (!face.Has_Glyphs(text)) {
-			return(false);
-		}
-	}
-	return(true);
+	Printer = std::move(printer);
 }
 
 
@@ -153,10 +115,11 @@ Rect LoadNativeUI::To_Screen(Rect const & layout) const
 }
 
 
-void LoadNativeUI::Set_Title(Rect const & title, std::string const & message, Colour const & colour)
+void LoadNativeUI::Set_Title(Rect const & title, Point2D const & text_at, std::string const & message, Colour const & colour)
 {
 	HasTitle = true;
 	TitleBox = title;
+	TitleTextAt = text_at;
 	TitleText = message;
 	TitleColour = colour;
 }
@@ -174,15 +137,15 @@ void LoadNativeUI::Set_Strip(Rect const & strip, Rect const & track)
 }
 
 
-void LoadNativeUI::Add_Row(Rect const & plate, Rect const & track, Rect const & flag, LoadFlags::Kind kind, Rect const & name, std::string const & text, Colour const & colour)
+void LoadNativeUI::Add_Row(Rect const & plate, Rect const & track, Point2D const & flag_at, PixelScale::Image flag, Rect const & name, std::string const & text, Colour const & colour)
 {
 	Row row;
 	row.Plate = plate;
 	int const centre = track.Y + track.Height / 2;
 	int const height = (int)ROW_TRACK_HEIGHT;
 	row.Track = Rect(track.X, centre - height / 2, track.Width, height);
-	row.Flag = flag;
-	row.Kind = kind;
+	row.FlagAt = flag_at;
+	row.Flag = std::move(flag);
 	row.Name = name;
 	row.Text = text;
 	row.Colour = colour;
@@ -202,12 +165,28 @@ void LoadNativeUI::Set_Fraction(int row, double fraction)
 }
 
 
-void LoadNativeUI::Print(Painter & painter, Rect const & clip, Rect const & box, std::string const & text, float layout_pixels, Colour const & colour)
+Rect LoadNativeUI::Flag_Box(Row const & row) const
 {
-	NativePaint::TextFace & face = NativePaint::Interface_Face();
-	int const pixels = std::max(6, (int)std::lround(Pixels(layout_pixels)));
-	int const baseline = box.Y + (int)std::lround((box.Height + pixels * CAPITAL_HEIGHT) / 2);
-	face.Print(painter, Intersect(clip, box), text, pixels, box.X, baseline, colour);
+	return(To_Screen(Rect(row.FlagAt.X, row.FlagAt.Y, row.Flag.Width, row.Flag.Height)));
+}
+
+
+// The line of text in the game font, enlarged to the screen's scale. It is made once for each text of a loading screen.
+PixelScale::Image const & LoadNativeUI::Printed(std::string const & text)
+{
+	auto found = Texts.find(text);
+	if (found == Texts.end()) {
+		PixelScale::Image const line = Printer ? Printer(text) : PixelScale::Image();
+		Rect const box = To_Screen(Rect(0, 0, line.Width, line.Height));
+		found = Texts.emplace(text, PixelScale::Enlarged(line, box.Width, box.Height)).first;
+	}
+	return(found->second);
+}
+
+
+void LoadNativeUI::Print(Painter & painter, Rect const & clip, Point2D const & at, std::string const & text, Colour const & colour)
+{
+	NativePaint::Draw_Image(painter, clip, at, Printed(text), &colour);
 }
 
 
@@ -284,10 +263,8 @@ void LoadNativeUI::Draw_Title(Painter & painter, Rect const & clip)
 	int const rule = std::max(1, (int)std::lround(Pixels(RULE)));
 	painter.Fill(Intersect(clip, Rect(box.X, box.Y + box.Height - rule, box.Width, rule)), tint.Edge);
 
-	if (NativeText && !TitleText.empty()) {
-		Rect const text(box.X + (int)std::lround(Pixels(BAR_ACCENT + 12)), box.Y, box.Width - (int)std::lround(Pixels(BAR_ACCENT + 24)), box.Height - rule);
-		Print(painter, clip, text, TitleText, TITLE_TEXT, TitleColour);
-	}
+	Rect const text_at = To_Screen(Rect(TitleTextAt.X, TitleTextAt.Y, 0, 0));
+	Print(painter, Intersect(clip, box), text_at.Top_Left(), TitleText, TitleColour);
 }
 
 
@@ -315,16 +292,15 @@ void LoadNativeUI::Draw_Strip(Painter & painter, Rect const & clip)
 	Draw_Track(painter, clip, track, tint.Edge, tint.AccentStrong, tint.Accent, CAMPAIGN_SEGMENTS, CampaignFraction);
 
 	// The share as a number, so that the progress reads without colour or the bar's length.
-	if (NativeText) {
-		char percent[8];
-		std::snprintf(percent, sizeof(percent), "%d%%", (int)(CampaignFraction * 100.0));
-		Rect const text(track.X + track.Width + (int)std::lround(Pixels(12)), box.Y + rule, (int)std::lround(Pixels(60)), box.Height - rule);
-		Print(painter, clip, text, percent, PERCENT_TEXT, tint.Text);
-	}
+	char percent[8];
+	std::snprintf(percent, sizeof(percent), "%d%%", (int)(CampaignFraction * 100.0));
+	int const text_height = Printed(percent).Height;
+	Point2D const text_at(track.X + track.Width + (int)std::lround(Pixels(PERCENT_GAP)), box.Y + rule + (box.Height - rule - text_height) / 2);
+	Print(painter, Intersect(clip, box), text_at, percent, TitleColour);
 }
 
 
-void LoadNativeUI::Draw_Row(Painter & painter, Rect const & clip, Row const & row)
+void LoadNativeUI::Draw_Row(Painter & painter, Rect const & clip, Row & row)
 {
 	Palette const tint = Colours();
 
@@ -345,17 +321,17 @@ void LoadNativeUI::Draw_Row(Painter & painter, Rect const & clip, Row const & ro
 		Draw_Track(painter, clip, To_Screen(row.Track), row.Colour, bright, deep, ROW_SEGMENTS, row.Fraction);
 	}
 
-	if (Flags && row.Kind != LoadFlags::Kind::Count) {
-		Rect const box = To_Screen(row.Flag);
-		auto found = FlagImages.find((int)row.Kind);
-		if (found == FlagImages.end()) {
-			found = FlagImages.emplace((int)row.Kind, LoadFlags::Render(row.Kind, box.Width, box.Height)).first;
+	if (Flags && !row.Flag.Is_Empty()) {
+		Rect const box = Flag_Box(row);
+		if (row.FlagShown.Is_Empty()) {
+			row.FlagShown = PixelScale::Enlarged(row.Flag, box.Width, box.Height);
 		}
-		Draw_Flag_Image(painter, clip, box, std::max(2.0f, box.Height * 0.2f), std::max(1.0f, Pixels(1.0f)), tint.Edge, found->second);
+		NativePaint::Draw_Image(painter, clip, box.Top_Left(), row.FlagShown);
 	}
 
-	if (NativeText && !row.Text.empty()) {
-		Print(painter, clip, To_Screen(row.Name), row.Text, NAME_TEXT, row.Colour);
+	if (Bars) {
+		Rect const name = To_Screen(row.Name);
+		Print(painter, Intersect(clip, name), name.Top_Left(), row.Text, row.Colour);
 	}
 }
 
@@ -376,7 +352,7 @@ void LoadNativeUI::Draw(Surface & dest, Rect const & layout_area)
 	if (Bars && HasStrip) {
 		Draw_Strip(painter, clip);
 	}
-	for (Row const & row : Rows) {
+	for (Row & row : Rows) {
 		if (Intersect(clip, Inflate(To_Screen(row.Plate), 1)).Is_Valid()) {
 			Draw_Row(painter, clip, row);
 		}
@@ -393,7 +369,7 @@ std::string LoadNativeUI::Describe(void) const
 		return(std::string(part));
 	};
 
-	std::string result = std::string("bars=") + (Bars ? "bracket" : "original") + " flags=" + (Flags ? "native" : "original") + " text=" + (NativeText ? "native" : "bitmap");
+	std::string result = std::string("bars=") + (Bars ? "bracket" : "original") + " flags=" + (Flags ? "native" : "original") + " text=" + (Bars ? "native" : "bitmap");
 	std::snprintf(text, sizeof(text), " tint=%s", TINT_NAMES[(int)Faction]);
 	result += text;
 	if (Bars && HasTitle) {
@@ -408,7 +384,7 @@ std::string LoadNativeUI::Describe(void) const
 	}
 	for (std::size_t index = 0; index < Rows.size(); index++) {
 		Row const & row = Rows[index];
-		result += " row" + std::to_string(index) + "(bar=" + rect(To_Screen(row.Track)) + " flag=" + (Flags && row.Kind != LoadFlags::Kind::Count ? LoadFlags::Name(row.Kind) : "original") + ")";
+		result += " row" + std::to_string(index) + "(bar=" + rect(To_Screen(row.Track)) + " flag=" + (Flags && !row.Flag.Is_Empty() ? rect(Flag_Box(row)) : std::string("original")) + ")";
 	}
 	return(result);
 }

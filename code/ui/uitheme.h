@@ -94,6 +94,13 @@ UIMenuTintType UI_Theme_Tint_Find(std::string const & id);
 // the tint of a mod that is no longer in force) the one drawn the first time it is asked for in this run.
 UIMenuTintType UI_Theme_Tint(void);
 
+// Makes UI_Theme_Tint give this tint whatever the setting says, until it is lifted with -1. The loading notice takes the
+// tint of the loading screen it stands over with it.
+void UI_Theme_Force_Tint(UIMenuTintType tint);
+
+// The tint in force by UI_Theme_Force_Tint, or -1.
+UIMenuTintType UI_Theme_Forced_Tint(void);
+
 // The colour variables of a tint made from an accent colour (0xRRGGBB), by the recipe tools/uitheme/make_tokens.py writes the
 // game's own tints from, which keeps only the accent's hue.
 std::vector<std::pair<std::string, std::string>> UI_Theme_Derive_Tokens(unsigned accent);

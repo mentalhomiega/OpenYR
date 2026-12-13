@@ -33,6 +33,8 @@ class UIWaitBoxPresenterClass : public UIPresenterClass
 		bool Clear = false;
 		// Over a loading picture full of other things, the box is a one-line caption at the foot of the screen.
 		bool Caption = false;
+		// Over a loading picture the text is printed in the game's own font, as the picture's text is.
+		bool GameFont = false;
 };
 
 
@@ -45,7 +47,7 @@ class UIWaitBoxClass
 		UIWaitBoxClass(void);
 		~UIWaitBoxClass(void);
 
-		bool Show(char const * text, bool bar = false, bool clear = false, bool caption = false);
+		bool Show(char const * text, bool bar = false, bool clear = false, bool caption = false, bool game_font = false);
 		void Set_Text(char const * text);
 		void Set_Fraction(double fraction);
 		void Set_Step(char const * text, double fraction);

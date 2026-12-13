@@ -28,13 +28,14 @@ UIWaitBoxClass::~UIWaitBoxClass(void)
 }
 
 
-bool UIWaitBoxClass::Show(char const * text, bool bar, bool clear, bool caption)
+bool UIWaitBoxClass::Show(char const * text, bool bar, bool clear, bool caption, bool game_font)
 {
 	Hide();
 
 	Presenter = std::make_unique<UIWaitBoxPresenterClass>((text != NULL) ? text : "", bar);
 	Presenter->Clear = clear;
 	Presenter->Caption = caption;
+	Presenter->GameFont = game_font;
 	View = UI_Wait_Box_View(*Presenter);
 
 	if (!UIShell.Show_Modeless(*View)) {

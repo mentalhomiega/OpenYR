@@ -84,3 +84,12 @@ body.waitbox.clear.caption #text
 	height: 36dp;
 	line-height: 36dp;
 }
+
+/* Over a loading picture the notice prints in the game's own font, as the picture's text does, and about as large as the
+   picture's text. The game makes the font for this size (NOTICE_FONT_DP in code/loadprogress.cpp). */
+body.waitbox.gamefont #text
+{
+	font-family: game-smooth;
+	font-size: 20dp;
+	line-height: 20dp;
+}

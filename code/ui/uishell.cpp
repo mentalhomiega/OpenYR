@@ -1527,7 +1527,7 @@ bool UIShellClass::Show_Hud(UIViewClass & view)
 
 bool UIShellClass::Load_Game_Font(UIRasterStrike const & strike)
 {
-	return(Ready && Fonts->Load_Strikes(UI_GAME_FONT_FAMILY, {strike}, true));
+	return(Ready && Fonts->Load_Strikes(strike.Face, {strike}, true));
 }
 
 

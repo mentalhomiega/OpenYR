@@ -11,30 +11,15 @@
 
 #include "nativepaint.h"
 
-#include "ccfile.h"
-#include "data.h"
-#include "dbgprint.h"
 #include "dsurface.h"
-#include "utf8.h"
 
 #include <algorithm>
 #include <cmath>
-#include <map>
-
-#include <ft2build.h>
-#include FT_FREETYPE_H
 
 
 namespace NativePaint {
 
 namespace {
-
-// The shipped interface face, found through the game's file system like the menus' own fonts.
-char const * const FACE_FILE = "Arimo.ttf";
-
-// The smallest and largest pixel size a glyph is drawn at.
-int const MIN_PIXELS = 6;
-int const MAX_PIXELS = 400;
 
 float Clamp01(float value)
 {
@@ -171,161 +156,18 @@ void Draw_Frame(Painter & painter, Rect const & clip, FrameType const & frame)
 }
 
 
-namespace {
-
-// One glyph's coverage, drawn at one pixel size.
-struct Glyph {
-	int Width = 0;
-	int Height = 0;
-	int Left = 0;
-	int Top = 0;
-	int Advance = 0;
-	std::vector<unsigned char> Alpha;
-};
-
-}
-
-
-struct TextFace::State
+void Draw_Image(Painter & painter, Rect const & clip, Point2D const & at, PixelScale::Image const & image, Colour const * tint)
 {
-	~State(void)
-	{
-		if (Face != nullptr) {
-			FT_Done_Face(Face);
-		}
-		if (Library != nullptr) {
-			FT_Done_FreeType(Library);
+	Rect const reach = Intersect(Intersect(clip, Rect(at.X, at.Y, image.Width, image.Height)), painter.Bounds());
+	if (!reach.Is_Valid()) {
+		return;
+	}
+	for (int y = reach.Y; y < reach.Y + reach.Height; y++) {
+		for (int x = reach.X; x < reach.X + reach.Width; x++) {
+			unsigned char const * pixel = &image.Rgba[((std::size_t)(y - at.Y) * image.Width + (x - at.X)) * 4];
+			painter.Blend(x, y, tint != nullptr ? *tint : Colour{pixel[0], pixel[1], pixel[2]}, pixel[3] / 255.0f);
 		}
 	}
-
-	bool Open(void)
-	{
-		if (Tried) {
-			return(Face != nullptr);
-		}
-		Tried = true;
-		CCFileClass file(FACE_FILE);
-		if (!file.Is_Available() || !Read_File_Bytes(file, Bytes) || FT_Init_FreeType(&Library) != 0
-			|| FT_New_Memory_Face(Library, Bytes.data(), (FT_Long)Bytes.size(), 0, &Face) != 0) {
-			DebugString("Native text: the face %s cannot be opened, so the bitmap font is used.\n", FACE_FILE);
-			Face = nullptr;
-		}
-		return(Face != nullptr);
-	}
-
-	Glyph const * Find(char32_t code, int pixels)
-	{
-		pixels = std::clamp(pixels, MIN_PIXELS, MAX_PIXELS);
-		unsigned long long const key = ((unsigned long long)code << 16) | (unsigned)pixels;
-		auto found = Cache.find(key);
-		if (found != Cache.end()) {
-			return(&found->second);
-		}
-		if (!Open() || FT_Set_Pixel_Sizes(Face, 0, pixels) != 0 || FT_Get_Char_Index(Face, code) == 0 || FT_Load_Char(Face, code, FT_LOAD_RENDER) != 0) {
-			return(nullptr);
-		}
-
-		FT_GlyphSlot const slot = Face->glyph;
-		Glyph glyph;
-		glyph.Width = (int)slot->bitmap.width;
-		glyph.Height = (int)slot->bitmap.rows;
-		glyph.Left = slot->bitmap_left;
-		glyph.Top = slot->bitmap_top;
-		glyph.Advance = (int)((slot->advance.x + 32) >> 6);
-		glyph.Alpha.assign((std::size_t)glyph.Width * glyph.Height, 0);
-		for (int row = 0; row < glyph.Height; row++) {
-			std::copy_n(slot->bitmap.buffer + row * slot->bitmap.pitch, glyph.Width, glyph.Alpha.begin() + (std::size_t)row * glyph.Width);
-		}
-		return(&Cache.emplace(key, std::move(glyph)).first->second);
-	}
-
-	FT_Library Library = nullptr;
-	FT_Face Face = nullptr;
-	std::vector<unsigned char> Bytes;
-	std::map<unsigned long long, Glyph> Cache;
-	bool Tried = false;
-};
-
-
-TextFace::TextFace(void) :
-	Inner(std::make_unique<State>())
-{
-}
-
-
-TextFace::~TextFace(void) = default;
-
-
-bool TextFace::Is_Ready(void) const
-{
-	return(Inner->Open());
-}
-
-
-bool TextFace::Has_Glyphs(std::string const & text)
-{
-	char const * cursor = text.c_str();
-	while (*cursor != '\0') {
-		char32_t const code = UTF8::Decode(cursor);
-		if (code >= 0x20 && Inner->Find(code, 16) == nullptr) {
-			return(false);
-		}
-	}
-	return(true);
-}
-
-
-int TextFace::Width(std::string const & text, int pixels)
-{
-	int width = 0;
-	char const * cursor = text.c_str();
-	while (*cursor != '\0') {
-		Glyph const * glyph = Inner->Find(UTF8::Decode(cursor), pixels);
-		width += glyph != nullptr ? glyph->Advance : pixels / 3;
-	}
-	return(width);
-}
-
-
-int TextFace::Ascent(int pixels)
-{
-	if (!Inner->Open() || FT_Set_Pixel_Sizes(Inner->Face, 0, std::clamp(pixels, MIN_PIXELS, MAX_PIXELS)) != 0) {
-		return(pixels);
-	}
-	return((int)((Inner->Face->size->metrics.ascender + 63) >> 6));
-}
-
-
-void TextFace::Print(Painter & painter, Rect const & clip, std::string const & text, int pixels, int x, int baseline, Colour const & colour)
-{
-	char const * cursor = text.c_str();
-	while (*cursor != '\0') {
-		Glyph const * glyph = Inner->Find(UTF8::Decode(cursor), pixels);
-		if (glyph == nullptr) {
-			x += pixels / 3;
-			continue;
-		}
-		for (int row = 0; row < glyph->Height; row++) {
-			int const y = baseline - glyph->Top + row;
-			if (y < clip.Y || y >= clip.Y + clip.Height) {
-				continue;
-			}
-			for (int column = 0; column < glyph->Width; column++) {
-				int const px = x + glyph->Left + column;
-				if (px >= clip.X && px < clip.X + clip.Width) {
-					painter.Blend(px, y, colour, glyph->Alpha[(std::size_t)row * glyph->Width + column] / 255.0f);
-				}
-			}
-		}
-		x += glyph->Advance;
-	}
-}
-
-
-TextFace & Interface_Face(void)
-{
-	static TextFace face;
-	return(face);
 }
 
 }

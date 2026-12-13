@@ -9,9 +9,9 @@
 
 #pragma once
 
-#include "loadscreenflags.h"
 #include "nativepaint.h"
 
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -19,6 +19,7 @@
 
 // The pieces of the loading screen that the modern menu style draws at the screen's own resolution, in the Bracket look of the menus:
 // a campaign mission's title bar and progress strip, a match's player rows with their bars and flags, and the text in them.
+// The text is the game font's and the flags are the game's own pictures, both enlarged by PixelScale so they stay sharp.
 // The layout around them is drawn at 800x600 and enlarged, so these pieces are painted over it after each enlargement. They are
 // given in layout pixels and drawn in screen pixels.
 class LoadNativeUI
@@ -27,25 +28,26 @@ class LoadNativeUI
 		// Which faction's colours the pieces take, as in the three menu tints.
 		enum class Tint {Allied, Soviet, Yuri};
 
-		// What is drawn natively: the title bar, strip, rows and bars, and the flags.
-		void Begin(Tint tint, bool bars, bool flags, Point2D const & origin, Point2D const & shown, Point2D const & layout);
+		// Prints one line of text in the game font as a picture as high as the font, solid where the letters are.
+		using TextPrinter = std::function<PixelScale::Image(std::string const &)>;
+
+		// What is drawn natively: the title bar, strip, rows and bars with their text, and the flags.
+		void Begin(Tint tint, bool bars, bool flags, Point2D const & origin, Point2D const & shown, Point2D const & layout, TextPrinter printer);
 		void Reset(void);
 
 		bool Draws_Bars(void) const {return(Bars);}
 		bool Draws_Flags(void) const {return(Flags);}
 		bool Is_Enabled(void) const {return(Bars || Flags);}
+		Tint Shown_Tint(void) const {return(Faction);}
 
-		// True when the text can be printed natively: the face is there and has every character of the texts given.
-		static bool Can_Print(std::vector<std::string> const & texts);
-		void Print_Text_Natively(bool on) {NativeText = on;}
-
-		// A campaign's title bar and the message printed in it, and the strip that holds the progress track and its box.
-		void Set_Title(Rect const & title, std::string const & message, NativePaint::Colour const & colour);
+		// A campaign's title bar and the message printed in it from text_at, and the strip that holds the progress track and its box.
+		void Set_Title(Rect const & title, Point2D const & text_at, std::string const & message, NativePaint::Colour const & colour);
 		void Set_Strip(Rect const & strip, Rect const & track);
 
-		// One player's row of a match: the plate behind it, the progress track, the flag's box (kind Count keeps the original
-		// art, which the caller draws), the box the name stands in and the player's colour.
-		void Add_Row(Rect const & plate, Rect const & track, Rect const & flag, LoadFlags::Kind kind, Rect const & name, std::string const & text, NativePaint::Colour const & colour);
+		// One player's row of a match: the plate behind it, the progress track, the flag's picture and where its top left corner
+		// goes (an empty picture leaves the flag to the caller), the box the name is printed in from its top left corner, and
+		// the player's colour.
+		void Add_Row(Rect const & plate, Rect const & track, Point2D const & flag_at, PixelScale::Image flag, Rect const & name, std::string const & text, NativePaint::Colour const & colour);
 
 		// How far the scenario has been read, from 0 to 1, for the campaign's bar (row 0) or a match's row.
 		void Set_Fraction(int row, double fraction);
@@ -63,9 +65,10 @@ class LoadNativeUI
 		struct Row {
 			Rect Plate;
 			Rect Track;
-			Rect Flag;
+			Point2D FlagAt;
+			PixelScale::Image Flag;
+			PixelScale::Image FlagShown;
 			Rect Name;
-			LoadFlags::Kind Kind = LoadFlags::Kind::Count;
 			std::string Text;
 			NativePaint::Colour Colour;
 			double Fraction = 0.0;
@@ -88,20 +91,23 @@ class LoadNativeUI
 		float Pixels(float layout_length) const {return(layout_length * Scale());}
 		void Draw_Title(NativePaint::Painter & painter, Rect const & clip);
 		void Draw_Strip(NativePaint::Painter & painter, Rect const & clip);
-		void Draw_Row(NativePaint::Painter & painter, Rect const & clip, Row const & row);
+		void Draw_Row(NativePaint::Painter & painter, Rect const & clip, Row & row);
 		void Draw_Track(NativePaint::Painter & painter, Rect const & clip, Rect const & track, NativePaint::Colour const & edge, NativePaint::Colour const & lit_top, NativePaint::Colour const & lit_bottom, int segments, double fraction);
-		void Print(NativePaint::Painter & painter, Rect const & clip, Rect const & box, std::string const & text, float layout_pixels, NativePaint::Colour const & colour);
+		Rect Flag_Box(Row const & row) const;
+		PixelScale::Image const & Printed(std::string const & text);
+		void Print(NativePaint::Painter & painter, Rect const & clip, Point2D const & at, std::string const & text, NativePaint::Colour const & colour);
 
 		bool Bars = false;
 		bool Flags = false;
-		bool NativeText = false;
 		Tint Faction = Tint::Allied;
 		Point2D Origin;
 		Point2D Shown;
 		Point2D LayoutSize;
+		TextPrinter Printer;
 
 		bool HasTitle = false;
 		Rect TitleBox;
+		Point2D TitleTextAt;
 		std::string TitleText;
 		NativePaint::Colour TitleColour;
 
@@ -111,5 +117,5 @@ class LoadNativeUI
 		double CampaignFraction = 0.0;
 
 		std::vector<Row> Rows;
-		std::map<int, LoadFlags::Image> FlagImages;
+		std::map<std::string, PixelScale::Image> Texts;
 };
